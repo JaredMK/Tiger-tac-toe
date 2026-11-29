@@ -7129,3 +7129,92 @@ button.jgcell { cursor: pointer; touch-action: none; }
 .hppct.boom { background: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .hpwhere.fly, .hpwhere.fly .hpbomb, .hptk, .hpmboom, .hpboom svg, .hpspark path { animation: none; } }
 /* [/hot-potato] */
+/* [hibachi-chef] Hibachi Chef (src/games/hibachi-chef/view.js; its moments are rules.js HBT, set on the scene as --t0
+   the flick, --fly the flight, --t the landing, --sit, --bnc). The scene: the diners in a row behind a wooden counter
+   (each a button), the chef at the grill in front in the mover's colour, the shrimp arcing over; a catch: the mouth open
+   as it lands, a chomp, the diner down behind the counter with a napkin and token in the thrower's colour; a miss: the
+   shrimp off the target and away, the diner who did open ringed. Flat tokens, ink outlines. */
+.g-hb { width: min(var(--gw), 460px); height: min(var(--gh), 560px); display: flex; flex-direction: column; gap: 8px; --pc: var(--x); }
+.g-hb.pc-O { --pc: var(--o); }
+.g-hb > * { flex: none; }
+.hbscene { position: relative; flex: 1 1 0; min-height: 150px; container-type: size; border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); background: var(--wall); overflow: hidden;
+  --fh: min(46cqh, calc(140cqw / var(--n, 5))); --my: calc(52cqh - .5 * var(--fh)); --sx: calc(50cqw + 16cqh); --sy: 68cqh; }
+.hbscene::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9cqh; border-bottom: 3px solid var(--ink); background: repeating-linear-gradient(90deg, var(--felt-blue) 0 calc(25cqw - 3px), var(--ink) calc(25cqw - 3px) 25cqw); }   /* a shop curtain along the top of the wall */
+.hbrow { position: absolute; left: 0; right: 0; top: 6cqh; height: 46cqh; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); overflow: hidden; }
+.hbd { position: relative; min-width: 0; height: 100%; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
+.hbfig { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--fh); display: block; overflow: visible; transition: none; }
+button.hbd:not(:disabled):active .hbfig { transform: scale(.93); transform-origin: 50% 100%; }
+button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px; }
+.hbbody { fill: var(--sea); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.hbd.c1 .hbbody { fill: var(--purple); } .hbd.c2 .hbbody { fill: var(--green); } .hbd.c3 .hbbody { fill: var(--wood-2); } .hbd.c4 .hbbody { fill: var(--felt-pink); }
+.hbhead { fill: var(--cream); stroke: var(--ink); stroke-width: 3; }
+.hbhair { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.hbd.c1 .hbhair { fill: var(--wood-2); } .hbd.c2 .hbhair { fill: var(--wood); } .hbd.c3 .hbhair { fill: var(--muted); } .hbhat { fill: var(--sea); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.hbeye { fill: var(--ink); } .hbmouth { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.hbgape { fill: var(--ink); } .hbtongue { fill: var(--x); } .hbcheek { fill: var(--felt-pink); opacity: .8; }
+.hbbib { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; opacity: 0; }
+.hbf1, .hbf2 { opacity: 0; }
+/* seated: down behind the counter (the row clips it), the happy face, the napkin and the token of whoever fed them */
+.hbd.sat .hbfig { translate: 0 34%; }
+.hbd.sat .hbf0 { opacity: 0; } .hbd.sat .hbf2 { opacity: 1; }
+.hbd.sat .hbbib { opacity: 1; } .hbd.sX .hbbib { fill: var(--x); } .hbd.sO .hbbib { fill: var(--o); }
+.hbwho { position: absolute; left: 50%; top: calc(100% - var(--fh) * .66 - var(--tk) * 1.25); translate: -50% 0; --tk: clamp(18px, 6.5cqw, 30px); }
+/* the catch as it happens (.fresh): waiting, open at the landing, a chomp, then down and happy */
+.hbd.sat.fresh .hbf0 { animation: hboff 10ms var(--t) both; }
+.hbd.sat.fresh .hbf1 { animation: hbblink 200ms var(--t) both; }
+.hbd.sat.fresh .hbf2, .hbd.sat.fresh .hbbib { animation: hbon 10ms calc(var(--t) + 200ms) both; }
+.hbd.sat.fresh .hbfig { animation: hbchomp 200ms var(--t) both, hbsit calc(var(--sit) - 200ms) calc(var(--t) + 200ms) cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 50% 100%; }
+.hbd.sat.fresh .hbwho { animation: appearin .3s calc(var(--t) + var(--sit) - 120ms) ease-out both; }
+/* a miss: the diner who did open (.op: ringed, open until the result clears), the target's flinch (.dodge) */
+.hbd.op .hbf0 { animation: hboff 10ms var(--t) both; } .hbd.op .hbf1 { animation: hbon 10ms var(--t) both; }
+.hbd.op::before { content: ''; position: absolute; left: 50%; bottom: calc(var(--fh) * .34); width: calc(var(--fh) * .58); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; border: 3px dashed var(--gold); animation: hbring .4s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; }
+.hbd.dodge .hbfig { animation: hbflinch .34s var(--t) ease-out both; transform-origin: 50% 100%; }
+@keyframes hboff { from { opacity: 1; } to { opacity: 0; } }
+@keyframes hbon { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hbblink { 0% { opacity: 0; } 2%, 98% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hbchomp { 0% { transform: none; } 45% { transform: scale(1.1, .92); } 100% { transform: none; } }
+@keyframes hbsit { from { translate: 0 0; } to { translate: 0 34%; } }
+@keyframes hbring { from { opacity: 0; scale: .5; } to { opacity: 1; scale: 1; } }
+@keyframes hbflinch { 0%, 100% { transform: none; } 30% { transform: rotate(-9deg); } 65% { transform: rotate(6deg); } }
+.hbcounter { position: absolute; left: 0; right: 0; top: 52cqh; height: 7cqh; background: var(--wood); border-block: 3px solid var(--ink); box-shadow: inset 0 -2cqh 0 var(--wood-2); }
+.hbchef { position: absolute; left: 50cqw; top: 55cqh; height: 31cqh; aspect-ratio: 120 / 96; translate: -50% 0; }
+.hbchefsvg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hbjacket, .hbsleeve { fill: #fff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.hbline2 { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.hbtoque { fill: #fff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .hbband { fill: var(--pc); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.hbspat { fill: var(--stone); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; } .hbsph { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.hbarm { transform-box: view-box; transform-origin: 84px 80px; }
+.hbscene.throw .hbarm { animation: hbflick calc(var(--t0) + 220ms) cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes hbflick { 0% { transform: rotate(16deg); } 40% { transform: rotate(-18deg); } 100% { transform: none; } }
+.hbgrill { position: absolute; left: 7cqw; right: 7cqw; bottom: 2.5cqh; height: 15cqh; }
+.hbgrillsvg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hbgbase { fill: var(--wood-2); stroke: var(--ink); stroke-width: 3; } .hbgtop { fill: var(--muted); stroke: var(--ink); stroke-width: 3; }
+.hbgshine { fill: none; stroke: var(--paper); stroke-width: 2.5; stroke-linecap: round; opacity: .5; } .hbsteam { fill: none; stroke: var(--paper); stroke-width: 2.2; stroke-linecap: round; opacity: .55; }
+/* the shrimp: across from the spatula to the diner's mouth (left/top), up and over on its own arc (the svg) */
+.hbfood { position: absolute; left: var(--sx); top: var(--sy); width: clamp(22px, 9cqw, 40px); aspect-ratio: 1; translate: -50% -50%; opacity: 0; pointer-events: none; z-index: 3; }
+.hbshr { width: 100%; height: 100%; display: block; overflow: visible; }
+.hbsb { fill: var(--felt-pink); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .hbsl { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; opacity: .6; } .hbst { fill: var(--x-soft); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.hbfood.go { animation: hbfx var(--fly) linear var(--t0) both, hbon 10ms var(--t0) both; }
+.hbfood.go.hit { animation: hbfx var(--fly) linear var(--t0) both, hbon 10ms var(--t0) both, hbgulp 90ms var(--t) forwards; }
+.hbfood.go.miss { animation: hbfx var(--fly) linear var(--t0) both, hbon 10ms var(--t0) both, hbbounce var(--bnc) var(--t) forwards; }
+.hbfood.go .hbshr { animation: hbarc var(--fly) var(--t0) both; }
+@keyframes hbfx { from { left: var(--sx); top: var(--sy); } to { left: var(--tx); top: var(--my); } }
+@keyframes hbarc { 0% { transform: none; animation-timing-function: cubic-bezier(.2, .6, .5, 1); } 50% { transform: translateY(-26cqh) rotate(250deg); animation-timing-function: cubic-bezier(.5, 0, .8, .4); } 100% { transform: rotate(500deg); } }
+@keyframes hbgulp { to { opacity: 0; scale: .3; } }
+@keyframes hbbounce { 0% { left: var(--tx); top: var(--my); opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .5, 1); } 30% { left: calc(var(--tx) + var(--dx) * .45); top: calc(var(--my) - 9cqh); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .9, .5); } 85% { opacity: 1; } 100% { left: calc(var(--tx) + var(--dx)); top: 50cqh; opacity: 0; rotate: 200deg; } }
+.hbline { margin: 0; height: 28px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.hbline.ok { color: var(--green); } .hbline.no { color: var(--muted); }
+/* the miniature */
+.tart.thbw { gap: 2.5cqw; width: 94cqw; } .tart.thbw .tpic { width: 92cqw; } .thb { width: 100%; height: auto; display: block; overflow: visible; }
+.tart.thbw.col .tpip { width: auto; display: flex; flex-direction: row; justify-content: center; gap: 5cqw; }   /* (the two tallies side by side under the picture) */
+.tart.thbw .tpip .tr { --pw: min(7.5cqw, calc(27cqw / var(--n, 3))); gap: 1.4cqw; }
+.thb .ttok circle:first-child { stroke: var(--ink); stroke-width: 2; }
+.thbh { fill: var(--cream); stroke: var(--ink); stroke-width: 2; } .thbe { fill: var(--ink); } .thbm { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+.thbc { fill: var(--wood); stroke: var(--ink); stroke-width: 2; } .thbt { fill: #fff; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.thbg { fill: var(--muted); stroke: var(--ink); stroke-width: 2; } .thbs { fill: none; stroke: var(--paper); stroke-width: 1.6; stroke-linecap: round; opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  .hbd.sat.fresh .hbf0, .hbd.sat.fresh .hbf1, .hbd.sat.fresh .hbf2, .hbd.sat.fresh .hbbib, .hbd.sat.fresh .hbfig, .hbd.sat.fresh .hbwho, .hbd.op .hbf0, .hbd.op .hbf1, .hbd.op::before, .hbd.dodge .hbfig, .hbscene.throw .hbarm, .hbfood.go, .hbfood.go .hbshr { animation: none; }
+  .hbd.op .hbf0 { opacity: 0; } .hbd.op .hbf1 { opacity: 1; }
+}
+/* [/hibachi-chef] */
+

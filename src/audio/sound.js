@@ -678,6 +678,15 @@ def('hpTick', 0.28, (c, d, t) => { sfxTone(c, d, t, 1900, .03, { type: 'square',
 def('hpBoom', 0.9, (c, d, t) => { sfxNoise(c, d, t, .7, { f: 900, to: 120, filter: 'lowpass', vol: .9, att: .003 }); sfxTone(c, d, t, 110, .6, { to: 38, vol: .8, att: .004 }); sfxNoise(c, d, t + .18, .5, { f: 2600, to: 900, q: .9, vol: .18, att: .02 }); }, { level: .62 });
 // [/hot-potato]
 //
+// [hibachi-chef] Hibachi Chef: its sounds (names start `hb`)
+// The flick: the spatula's clink on the steel and the bite's whoosh up. A catch: a chomp (a soft pop, then a pleased
+// two-note hum). The diner sitting down: a soft seat thump. A miss: a wooden bonk and the bite ticking away.
+def('hbFlick', 0.42, (c, d, t) => { sfxTone(c, d, t, 2300, .05, { type: 'square', vol: .16, att: .001 }); sfxTone(c, d, t + .02, 3100, .07, { type: 'triangle', vol: .14, att: .001 }); sfxNoise(c, d, t + .06, .32, { f: 1100, to: 3000, q: 1.2, vol: .22, att: .05 }); }, { level: .34 });
+def('hbCatch', 0.42, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 900, filter: 'lowpass', vol: .5, att: .002 }); sfxTone(c, d, t, 260, .07, { to: 150, vol: .45, att: .002 }); sfxTone(c, d, t + .12, 523, .1, { type: 'triangle', vol: .3, att: .01 }); sfxTone(c, d, t + .22, 784, .16, { type: 'triangle', vol: .3, att: .01 }); }, { level: .4 });
+def('hbSit', 0.24, (c, d, t) => { sfxTone(c, d, t, 150, .14, { to: 80, vol: .5, att: .004 }); sfxNoise(c, d, t, .1, { f: 500, filter: 'lowpass', vol: .25, att: .004 }); }, { level: .34 });
+def('hbBonk', 0.4, (c, d, t) => { sfxTone(c, d, t, 420, .09, { to: 250, type: 'triangle', vol: .5, att: .002 }); sfxNoise(c, d, t, .04, { f: 1600, q: 1.5, vol: .3, att: .001 }); sfxTone(c, d, t + .24, 1300, .03, { type: 'square', vol: .1, att: .001 }); }, { level: .36 });
+// [/hibachi-chef]
+//
 // [rally] Road Race: its sounds (names start `rr`)
 def('rrSqueal', 0.3, (c, d, t) => { sfxNoise(c, d, t, .26, { f: 2300, to: 1700, q: 9, vol: .5, att: .02 }); sfxTone(c, d, t, 1480, .24, { to: 1260, type: 'sawtooth', vol: .1, att: .03 }); }, { level: .3 });   // tyres at a hard lock: a narrow band of noise sliding down, a thin whine under it
 // [/rally]

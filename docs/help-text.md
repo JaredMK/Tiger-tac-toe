@@ -306,6 +306,12 @@ Play: Claim a hex. X connects left to right, O connects top to bottom.
 Win: Complete your path.
 Lineup card: Claim hexes. X joins left to right, O top to bottom. Complete your path first.
 
+## Hibachi Chef [hibachi-chef]
+Category: More luck
+Play: Tap a standing diner to toss them a bite. Each throw, one diner at random opens wide: if it is yours, they catch it, you score and they sit down for good.
+Win: First to {goal} catches.{outText}
+Lineup card: Toss bites to the diners. Only one opens wide each throw. It gets easier as diners sit down.
+
 ## Higher/Lower [hilo]
 Category: More luck
 Play: Guess a number from 1 to {hi}. You'll be told higher or lower.

@@ -118,6 +118,7 @@ import * as hiveR from './hive/rules.js'; import * as hiveA from './hive/ai.js';
 import * as barrelR from './barrel/rules.js'; import * as barrelA from './barrel/ai.js'; import * as barrelM from './barrel/meta.js'; add('barrel', barrelR, barrelA, barrelM);
 import * as doorsR from './doors/rules.js'; import * as doorsA from './doors/ai.js'; import * as doorsM from './doors/meta.js'; add('doors', doorsR, doorsA, doorsM);
 import * as hotR from './hot-potato/rules.js'; import * as hotA from './hot-potato/ai.js'; import * as hotM from './hot-potato/meta.js'; add('hot-potato', hotR, hotA, hotM);
+import * as hibR from './hibachi-chef/rules.js'; import * as hibA from './hibachi-chef/ai.js'; import * as hibM from './hibachi-chef/meta.js'; add('hibachi-chef', hibR, hibA, hibM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);
