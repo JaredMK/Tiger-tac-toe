@@ -122,6 +122,12 @@ export function stopListening() {                                 // (the match'
 }
 
 // ---------- the host: opens a room (the server picks its code), shares it, sets the match up, starts it ----------
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';               // (the server's alphabet: no I or O)
+export function drawCode() {
+  const a = new Uint32Array(5);
+  try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 5; i++) a[i] = Math.floor(Math.random() * 1e9); }
+  return Array.from(a, v => CODE_LETTERS[v % CODE_LETTERS.length]).join('');
+}
 export async function hostRoom(code, resume) {
   if (!resume) {
     state.setup.hostPick = 'random';            // the host is Player 1, the friend Player 2: X and O are drawn when each match starts (the server's startRoom)
@@ -133,13 +139,16 @@ export async function hostRoom(code, resume) {
   }
   setNet('connecting', resume ? `Reopening room ${state.online.code}…` : 'Opening the room…');
   commit();
+  if (!resume && !validCode(state.online.code)) { state.online.code = drawCode(); commit(); }   // (the code on screen before anything goes to the server)
   if (!(await connectFirebase()) || !isHost()) return;
   const o = state.online;
   if (!resume) {
     try {
       const name = String((acct.profile && acct.profile.username) || '').slice(0, NAME_MAX) || 'Player 1';   // (hosting needs an account: always its username; the server holds to it too)
       state.setup.names[o.me] = name;
-      const r = await call('openRoom', { name, side: o.me, setup: { games: restrictGames(Object.assign({}, state.setup.games), visibleTypes()), timer: state.setup.timer || 0, clock: setupSpec(state.setup), hostPick: 'random', chaos: !!o.chaos } });
+      if (!validCode(o.code)) o.code = drawCode();             // the code, drawn here and shown at once (the server opens the room under it: functions/index.js openRoom)
+      commit();
+      const r = await call('openRoom', { want: o.code, name, side: o.me, setup: { games: restrictGames(Object.assign({}, state.setup.games), visibleTypes()), timer: state.setup.timer || 0, clock: setupSpec(state.setup), hostPick: 'random', chaos: !!o.chaos } });
       if (state.online !== o) { if (r && r.ok) closeSeat(r.code, r.side, true); return; }   // went back while the room was opening
       if (r && r.reason === 'name') { setNet('error', 'Please pick another name.'); commit(); return; }   // (a guest's name the server's filter refused)
       if (!r || !r.ok) throw new Error('refused');
@@ -199,6 +208,7 @@ function startLanded() {
 }
 
 // ---------- the guest: joins with the code (or the shared link) and takes the free seat ----------
+export const JOIN_WAIT_MS = 15000, JOIN_RETRY_MS = 1500;   // (a room still opening on the host's phone: up to 15 s, asked every 1.5 s)
 export async function joinRoom(code, name, resume) {
   if (!resume) {
     code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '');
@@ -213,7 +223,16 @@ export async function joinRoom(code, name, resume) {
   if (!(await connectFirebase()) || !isGuest()) return;
   const o = state.online;
   try {
-    const r = await call('joinRoom', Object.assign({ code: o.code }, resume ? {} : { name: String(o.name || '').trim().slice(0, NAME_MAX) || 'Friend' }));   // the server seats this phone (the free seat, or its own from before)
+    // A code shared the moment it showed can reach a friend before its room is open (the host's phone draws it at once):
+    // a room not there yet is "Connecting to room…" and asked for again for JOIN_WAIT_MS before it is said to be missing.
+    const ask = () => call('joinRoom', Object.assign({ code: o.code }, resume ? {} : { name: String(o.name || '').trim().slice(0, NAME_MAX) || 'Friend' }));   // the server seats this phone (the free seat, or its own from before)
+    let r = await ask();
+    for (const t0 = Date.now(); r && r.reason === 'missing' && state.online === o && Date.now() - t0 < JOIN_WAIT_MS;) {
+      setNet('connecting', 'Connecting to room…'); commit();
+      await new Promise(ok => setTimeout(ok, JOIN_RETRY_MS));
+      if (state.online !== o) break;
+      r = await ask();
+    }
     if (state.online !== o) { if (r && r.ok && !resume) closeSeat(o.code, r.side, false); return; }   // went back while joining
     if (r && r.reason === 'name') { state.online = null; setNet('error', 'Please pick another name.'); commit(); return; }   // (a guest's name the server's filter refused: the form again, to change it)
     if (!r || !r.ok) {

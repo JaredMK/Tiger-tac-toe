@@ -1512,22 +1512,29 @@ const TEST_SEATS = () => process.env.FUNCTIONS_EMULATOR === 'true';   // (the te
 const roomSide = (room, uid) => (room && room.players ? ['X', 'O'].find(s => room.players[s] && room.players[s].uid === uid) || null : null);
 // A player with a username always plays a friend room under it (no name of their own choosing); a guest without one names themselves.
 async function usernameOf(uid) { try { return (await db.ref(`users/${uid}/username`).get()).val() || null; } catch (e) { return null; } }
-exports.openRoom = onCall(CALL, async req => {
-  const uid = await needAccount(req), d = req.data || {}, t = now(), client = await needCurrent(req);   // hosting needs an account (as the page asks before Host)
+// Hosting (November 2026: the code took seconds to appear, a cold start and four reads one after the other, and players texted
+// it before the room existed): the phone draws the code itself and shows it at once (`want`); this call, kept warm (HOT),
+// reads what it needs together and opens the room under that code if it is free (else a fresh one, which the phone then
+// shows: a clash is about one in eight million); a friend who arrives first is told "Connecting to room…" and tries
+// again for a few seconds (net/room.js joinRoom).
+exports.openRoom = onCall(HOT, async req => {
+  const d = req.data || {}, t = now();
+  const [uid, client, rel] = await Promise.all([needAccount(req), needCurrent(req), releasesNow()]);   // hosting needs an account (as the page asks before Host)
   const admin = !!(req.auth.token && req.auth.token.admin === true);
   const uname = await usernameOf(uid);
   if (badGuestName(uname, d.name)) return { ok: false, reason: 'name' };   // (a guest's name held to the usernames' filter)
   const side = d.side === 'O' ? 'O' : 'X', name = roomName(uname || d.name, side);
-  const setup = Object.assign(roomSetupOf(d.setup, await releasesNow(), admin), { hostSide: side });
+  const setup = Object.assign(roomSetupOf(d.setup, rel, admin), { hostSide: side });
+  const want = roomCodeOf(d.want);
   for (let k = 0; k < 8; k++) {
-    const code = newRoomCode();
+    const code = k === 0 && roomCodeOk(want) ? want : newRoomCode();
     const made = await db.ref(`rooms/${code}`).transaction(cur => (cur ? undefined : { created: t, host: uid, status: 'lobby', players: { [side]: { uid, name, joined: t, client } }, setup }), undefined, false);
     if (made.committed) return { ok: true, code, side };
   }
   throw new HttpsError('resource-exhausted', 'Could not open a room. Try again.');
 });
 // A friend joins with the code: the free seat (or their own seat again, back after a reload; a new name goes with it).
-exports.joinRoom = onCall(CALL, async req => {
+exports.joinRoom = onCall(HOT, async req => {
   const uid = needUid(req), d = req.data || {}, code = roomCodeOf(d.code), client = await needCurrent(req);
   if (!roomCodeOk(code)) return { ok: false, reason: 'code' };
   const uname = await usernameOf(uid);
@@ -1621,8 +1628,21 @@ async function sweepRooms(t, up) {
 
 /* ===================== the sweep: every minute ===================== */
 // Timeouts for games nobody is watching, results not yet recorded, and finished games past a day.
+// The scheduled days made real (November 2026: a game's release date and its Remove from rotation days, New York's, were
+// only worked out as the switches were read): every minute the switches due by today are written (core/games.js scheduleDue:
+// released, or off everywhere or on a platform; the date's entry cleared), so every reader has them within a minute with
+// no admin page open, an older app's included; each logged in admin/scheduleLog.
+async function applySchedule(t) {
+  const { up, did } = E.scheduleDue((await db.ref('releases').get()).val() || {}, nyDay(t));
+  if (!did.length) return 0;
+  await db.ref('releases').update(up);
+  for (const d of did) await db.ref('admin/scheduleLog').push(Object.assign({ at: t }, d));
+  logger.info('schedule: release switches applied', { did });
+  return did.length;
+}
 async function sweep() {
   const t = now();
+  const scheduled = await applySchedule(t).catch(e => { logger.error('schedule', e); return 0; });
   const bots = (await db.ref('botGames').orderByChild('live').equalTo(true).get()).val() || {};
   let botMoves = 0;
   for (const id of Object.keys(bots)) if (await runBot(id).catch(() => false)) botMoves++;   // a player who is away: the bot still plays its turn
@@ -1649,7 +1669,7 @@ async function sweep() {
   if (Object.keys(up).length) await db.ref().update(up);
   if (logs) logger.info('match logs deleted', logs);
   if (retired) logger.info('retention: entries deleted', retired);
-  return { timeouts, finished, deleted, botMoves, rooms, retired, drops };
+  return { timeouts, finished, deleted, botMoves, rooms, retired, drops, scheduled };
 }
 // Retention (the privacy policy): device logs, a device not seen for 90 days (with its log), an account's last activity
 // and the alert log are kept 90 days. Each sweep takes a bounded bite: whole devices gone quiet (devices/{h}/last), the
@@ -1697,7 +1717,7 @@ async function pruneSeen(t, up) {
 }
 exports.sweep = onSchedule({ schedule: 'every 1 minutes', timeZone: 'Etc/UTC', retryCount: 0 }, async () => {
   const r = await sweep();
-  if (r.timeouts || r.finished || r.deleted || r.botMoves || r.rooms || r.drops) logger.info('sweep', r);
+  if (r.timeouts || r.finished || r.deleted || r.botMoves || r.rooms || r.drops || r.scheduled) logger.info('sweep', r);
 });
 // The emulator cannot fire schedules: the tests run the same sweep through this hook, which exists
 // only in the emulator.

@@ -283,7 +283,7 @@ const SOON_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const soonSet = t => soonRaw(t) === true || (typeof soonRaw(t) === 'string' && SOON_RE.test(soonRaw(t)));
 const soonDateOf = t => (typeof soonRaw(t) === 'string' && SOON_RE.test(soonRaw(t)) ? soonRaw(t) : '');   // the release date (a plain date, display only)
 const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const soonLate = t => soonShown(t) && !!soonDateOf(t) && soonDateOf(t) < todayLocal();   // its date has passed and it is still not released: players see "Coming soon"
+const soonLate = t => soonShown(t) && !!soonDateOf(t) && soonDateOf(t) <= nyDayAdmin();   // its date (New York's) has come and the switch is not written yet: the server's minute sweep releases it
 const soonWhere = t => (depriOf(t) ? '' : !isReleased(t) ? 'web, iOS' : iosOff(t) ? 'iOS' : '');   // the platforms it may be coming soon on (never a deprioritized game)
 const soonShown = t => soonSet(t) && !!soonWhere(t);
 const leaveSet = t => leaveRaw(t) === true || (typeof leaveRaw(t) === 'string' && SOON_RE.test(leaveRaw(t)));
@@ -311,6 +311,15 @@ function retireCard() {
     <div class="tw"><table class="tbl"><thead><tr><th>Game</th><th>Where</th><th>From (New York day)</th><th>Status</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>
     <p class="note">From its day a game is dealt to no new match there (the Mini-games checklists, Find Match, friend rooms, the Game lineup); matches already under way keep it. Clear puts it back as its release switches say.</p></div>`;
 }
+// What players get today, as the game and the server read the switches (core/games.js inRotation, New York's day: release
+// dates reached are released, removal days reached are off), with what is scheduled next.
+function effectiveLine(t) {
+  if (!GCORE) return '';
+  const eff = GCORE.inRotation(ctl.releases || {}, nyDayAdmin()), w = GCORE.releasedOn(t, eff, 'web'), i = GCORE.releasedOn(t, eff, 'ios');
+  const now = w && i ? 'released on web and iOS' : w ? 'released on the web, not on iOS' : i ? 'released on iOS, not on the web' : depriOf(t) ? 'deprioritized: dealt to nobody' : 'not released (admin only)';
+  const next = [soonDateOf(t) && soonDateOf(t) > nyDayAdmin() ? `releases ${shortDay(soonDateOf(t))}` : '', ...RET_PLATS.map(([p, lab]) => (retRaw(p, t) && !retGone(p, t) ? `leaves ${p === 'ios' ? 'iOS ' : ''}${shortDay(retRaw(p, t))}` : ''))].filter(Boolean);
+  return `<p class="note eff" id="effLine"><b>Players now:</b> ${esc(now)}${next.length ? ` · scheduled: ${esc(next.join(', '))} (New York day; applied within a minute, no page needed)` : ''}</p>`;
+}
 // A game's release switches, at the top of its page (#games/<type>): the web's (Released or Admin only) and iOS's (on, or off for a released game).
 function releaseCard(t) {
   const on = isReleased(t), ios = !iosOff(t), m = META[t] || {};
@@ -323,13 +332,13 @@ function releaseCard(t) {
     <div class="row leaverow"><label class="sw leave"><input type="checkbox" data-leaving="${t}"${leaveShown(t) ? ' checked' : ''}${on ? '' : ' disabled'}><span class="${leaveShown(t) ? 'good' : ''}">${leaveShown(t) ? 'Leaving soon' : on ? 'Not leaving' : 'Leaving soon: not released'}</span></label>
       <label class="rf leavedate"><span>Leaving date</span><input type="date" data-leavedate="${t}" value="${esc(leaveDateOf(t))}"${leaveShown(t) ? '' : ' disabled'}></label>${leaveShown(t) && !leaveDateOf(t) && retRaw('all', t) ? `<span class="note" style="margin:0">Banner: the removal day, ${esc(shortDay(retRaw('all', t)))}</span>` : ''}</div>
     <div class="row retrow"><h3>Remove from rotation</h3>${RET_PLATS.map(([p, lab]) => `<label class="rf"><span>${lab}${retGone(p, t) ? ' (out)' : ''}</span><input type="date" data-retire="${p}" data-rt="${t}" value="${esc(retRaw(p, t))}"></label>${retRaw(p, t) ? `<button class="btn sm" data-retclear="${t}" data-p="${p}">Clear</button>` : ''}`).join('')}</div>
-    ${soonLate(t) ? `<p class="note warn" id="soonLate">The release date (${esc(soonDateOf(t))}) has passed and the game is still not released${soonWhere(t) === 'iOS' ? ' on iOS' : ''}: players see "Coming soon". Release it, or set a new date.</p>` : ''}
+    ${effectiveLine(t)}${soonLate(t) ? `<p class="note warn" id="soonLate">The release date (${esc(soonDateOf(t))}) has come: the game goes live within a minute (the server's sweep releases it).</p>` : ''}
     <p class="note">${esc(catName(t))} · ${esc((m.info && m.info.hint) || '')}${from}</p>
     <p class="note">A tap releases or un-releases at once, for new matches; matches under way are not affected. Admin only: the game exists for nobody but you (not in the Advanced checklist, How to Play, random draws, Find Match or anyone else's rooms); you play it in local matches and friend games you host, and your guest plays it in that match only. Find Match deals released games only, even for you; squares of admin-only games are counted under "Admin-only games (testing)" in the stats. iOS off keeps a released game out of the iOS app (its local matches, and any online match with an iOS player in it) while the web still has it: it only ever takes a released game away from iOS, never gives iOS one the web lacks.</p>
-    <p class="note">Coming soon lists the game first in the main menu's Game lineup, on each platform where it is not released (never Released and Coming soon on one platform), with a sticker from its release date as each player's own day has it ("Out today!", "Coming tomorrow", "Coming Wednesday", "Coming Dec 3"; no date, or a date passed: "Coming soon"). The date is display only: releasing stays the switch above. Releasing it everywhere takes it off Coming soon.</p>
+    <p class="note">Coming soon lists the game first in the main menu's Game lineup, on each platform where it is not released (never Released and Coming soon on one platform), with a sticker from its release date as each player's own day has it ("Out today!", "Coming tomorrow", "Coming Wednesday", "Coming Dec 3"; no date, or a date passed: "Coming soon"). On its release date (New York's day) the game is released by itself, everywhere it was coming soon, within a minute (the server's minute sweep writes the switches; no page needs to be open). Releasing it everywhere takes it off Coming soon.</p>
     <p class="note">Status: Released (everyone), Testing (admin only: you alone see and play it) or Deprioritized (kept in the code, its page and numbers here, but dealt to nobody, you included: off your Mini-games checklists and templates, How to Play, Practice and the Game lineup, Coming soon too). Releasing it clears Deprioritized; deprioritizing takes it off Coming soon.</p>
     <p class="note">Leaving soon puts a banner across the game's card in the Game lineup's In rotation list, with its day as each player's own day has it ("Leaving today", "Leaving tomorrow", "Leaving Friday", "Leaving Dec 3"; no date, or a date passed: "Leaving soon"; no date of its own: its Remove from rotation day, where one is set). Display only: the game stays playable until it is switched off (Testing, or its removal day below). Un-releasing it clears the flag.</p>
-    <p class="note">Remove from rotation: from that day (New York's) the game is dealt to no new match, everywhere or on iOS alone, as if un-released there; matches already under way keep it. Clear: back to what the switches above say. Scheduled removals are listed at the top of the Games list.</p></div>`;
+    <p class="note">Remove from rotation: from that day (New York's) the game is dealt to no new match, everywhere or on iOS alone, as if un-released there (the server's minute sweep then switches it off and clears the date); matches already under way keep it. Clear: back to what the switches above say. Scheduled removals are listed at the top of the Games list.</p></div>`;
 }
 // A game's Game lineup card (the main menu's lineup, src/ui/lineup.js): the back's line (at most 120 characters), where it
 // sits from luck (1) to skill (5) and race or head-to-head. Its meta.js gives the defaults (lineupBlurb, luckSkill, format);
@@ -728,12 +737,14 @@ function testPlay(t) {
 const CATS = [['luck', 'Luck'], ['skill', 'Skill'], ['brain', 'Brain']];
 const TGROUPS = ['Board', 'Rules', 'Timing', 'Computer', 'Computer: Easy', 'Computer: Normal', 'Computer: Hard'];   // (core/tune.js TUNE_GROUPS: a game's own groups, e.g. Shell Game's Level 1-5, come after Timing; then Computer, what the levels share, and the per-level groups in Easy, Normal, Hard order)
 let META = {}, TUNE = null, CLIENT = null, RACE = null;      // each game's meta.js; core/tune.js (tuneValue, tuneNorm); core/client.js (versions); core/race.js (RACE_TYPES)
+let GCORE = null;
 async function loadMetas() {
   if (TUNE) return;
   const reg = await import('./src/games/index.js'), ts = Object.keys(GAMES), ms = ts.map(t => (reg.GAMES[t] && reg.GAMES[t].meta) || {});   // (the registry: each game's meta, in the order the game loads them)
   META = Object.fromEntries(ts.map((t, i) => [t, ms[i]]));
   TUNE = await import('./src/core/tune.js');   // (the registry has registered every game's settings)
   CLIENT = await import('./src/core/client.js');
+  GCORE = await import('./src/core/games.js');   // (the release switches as they stand today: inRotation, the game's and the server's own)
   RACE = await import('./src/core/race.js');   // (after the registry: the metas import its MODE_TUNE)
   BAL = await import('./src/admin/balance.js');   // a game's version card (its saves)
   P = await import('./src/admin/pages.js');       // the pages, with the metrics layer (P.X) and the table (P.T)
@@ -807,7 +818,7 @@ function gamesIndex() {
   const ts = Object.keys(GAMES).sort((a, b) => GAMES[a].localeCompare(GAMES[b]));   // alphabetical by the shown name
   const row = t => {
     const k = tuneList(t).length + legacyCount(t);
-    return `<li><a class="grow" href="#games/${t}">${gameIcon(t)}<span class="gnm"><b>${esc(GAMES[t])}</b><small>${esc(catName(t))} · ${k} setting${k === 1 ? '' : 's'}</small></span><span class="gbadges">${badge(...STATUS_BADGE[statusOf(t)])}${leaveShown(t) ? badge('ret', leaveDateOf(t) ? 'Leaving ' + esc(shortDay(leaveDateOf(t))) : 'Leaving soon') : ''}${iosOff(t) ? badge('ios', 'iOS off') : ''}${soonShown(t) ? badge('soon', soonLate(t) ? 'Coming soon · date passed' : 'Coming soon') : ''}${retBadges(t)}${raceOn(t) ? badge('race', 'Race') : ''}${gameChanged(t) ? badge('chg', 'changed') : ''}</span></a></li>`;
+    return `<li><a class="grow" href="#games/${t}">${gameIcon(t)}<span class="gnm"><b>${esc(GAMES[t])}</b><small>${esc(catName(t))} · ${k} setting${k === 1 ? '' : 's'}</small></span><span class="gbadges">${badge(...STATUS_BADGE[statusOf(t)])}${leaveShown(t) ? badge('ret', leaveDateOf(t) ? 'Leaving ' + esc(shortDay(leaveDateOf(t))) : 'Leaving soon') : ''}${iosOff(t) ? badge('ios', 'iOS off') : ''}${soonShown(t) ? badge('soon', soonDateOf(t) ? (soonLate(t) ? 'Releasing now' : 'Releases ' + esc(shortDay(soonDateOf(t)))) : 'Coming soon') : ''}${retBadges(t)}${raceOn(t) ? badge('race', 'Race') : ''}${gameChanged(t) ? badge('chg', 'changed') : ''}</span></a></li>`;
   };
   // Three groups, each alphabetical: Released, Testing (admin only), Deprioritized (kept, dealt to nobody).
   const rows = STATUS.map(([k, lab]) => { const g = ts.filter(t => statusOf(t) === k); return g.length ? `<h3 class="ggrp" id="ggrp-${k}">${lab} <small>${g.length}</small></h3><ul class="glist">${g.map(row).join('')}</ul>` : ''; }).join('');

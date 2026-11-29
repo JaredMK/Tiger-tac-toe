@@ -45,3 +45,22 @@ test('the rules: only the admin writes releases/retire, a plain day under all, w
   const page = fs.readFileSync(path.join(__dirname, '../../src/net/releases.js'), 'utf8');
   assert.match(page, /export const visibleTypes = \(\) => \{ const r = nowReleases\(\);/);
 });
+
+test('release dates: from its New York day a game coming soon is released everywhere it was coming soon; the sweep writes it into the switches', () => {
+  const rel = { war: false, rps: true, platform: { ios: { rps: false } }, soon: { war: '2026-12-10', rps: '2026-12-10', claw: true, bingo: '2026-12-20' }, depri: { pool: true }, retire: { all: { hex: '2026-12-10' }, ios: { coins: '2026-12-10' } } };
+  rel.soon.pool = '2026-12-01';
+  const before = E.inRotation(rel, '2026-12-09');
+  assert.equal(E.isReleased('war', before), false); assert.equal(before.platform.ios.rps, false);
+  const on = E.inRotation(rel, '2026-12-10');
+  assert.equal(E.isReleased('war', on), true, 'released on its day');
+  assert.equal(on.platform.ios.rps, undefined, 'coming soon on iOS: released there on its day');
+  assert.ok(!('war' in on.soon) && on.soon.claw === true && on.soon.bingo === '2026-12-20', 'no date or a later one: still coming soon');
+  assert.equal(E.isReleased('pool', on), !E.TEST_TYPES.includes('pool'), 'a deprioritized game is never released by a date');
+  assert.equal(rel.war, false, 'the stored node untouched');
+  const { up, did } = E.scheduleDue(rel, '2026-12-10');
+  assert.equal(up.war, true); assert.equal(up['soon/war'], null); assert.equal(up['platform/ios/rps'], null); assert.equal(up.rps, true);
+  assert.equal(up.hex, false); assert.equal(up['retire/all/hex'], null); assert.equal(up['platform/ios/coins'], false); assert.equal(up['retire/ios/coins'], null);
+  assert.ok(!('bingo' in up) && !('claw' in up) && !('pool' in up));
+  assert.deepEqual(did.map(d => d.t + ':' + d.what).sort(), ['coins:retired on ios', 'hex:retired', 'rps:released', 'war:released']);
+  assert.deepEqual(E.scheduleDue(rel, '2026-12-09').did, [], 'nothing due the day before');
+});

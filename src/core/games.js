@@ -141,13 +141,38 @@ export function retireList(releases) {
 // The release switches as they stand on `today`: a game retired everywhere is no longer released (releases[t] false, and
 // its Coming soon flag dropped), one retired on a platform is off there (releases.platform[p][t] false). Every other reader
 // (isReleased, releasedOn, platformOff, clientTypes, the lineup) then needs nothing more. The raw node is left as it was.
+// A release date (November 2026: the Coming soon date was display only, so a game never went live on it): from that New York
+// day the game is released everywhere it was coming soon (released, its platforms' off switches dropped, Coming soon
+// cleared), here as the switches are read, and written into the switches by the server's minute sweep (scheduleDue), so
+// every reader, an older app's too, has it within a minute. A removal day the same day or later still wins.
+const dueSoon = (r, today) => Object.keys(r.soon && typeof r.soon === 'object' ? r.soon : {}).filter(t => { const d = soonDate(t, r); return d && d <= today && !(r.depri && r.depri[t] === true); });
 export function inRotation(releases, today) {
   const r = releases && typeof releases === 'object' ? releases : {};
-  if (!r.retire || typeof r.retire !== 'object' || typeof today !== 'string') return r;
+  if (typeof today !== 'string' || (!(r.retire && typeof r.retire === 'object') && !dueSoon(r, today).length)) return r;
   const out = Object.assign({}, r, { platform: JSON.parse(JSON.stringify(r.platform && typeof r.platform === 'object' ? r.platform : {})), soon: Object.assign({}, r.soon && typeof r.soon === 'object' ? r.soon : {}) });
+  for (const t of dueSoon(r, today)) { out[t] = true; for (const p of Object.keys(out.platform)) if (out.platform[p] && out.platform[p][t] === false) delete out.platform[p][t]; delete out.soon[t]; }
   for (const { t, p, date } of retireList(r)) {
     if (today < date) continue;
     if (p === 'all') { out[t] = false; delete out.soon[t]; } else (out.platform[p] = out.platform[p] || {})[t] = false;
   }
   return out;
 }
+// The writes that make the scheduled days real in the switches themselves (the server's minute sweep: functions/index.js
+// applySchedule): { path: value } for every release date and removal day reached by `today` (New York's), and what each did.
+export function scheduleDue(releases, today) {
+  const r = releases && typeof releases === 'object' ? releases : {}, up = {}, did = [];
+  if (typeof today !== 'string') return { up, did };
+  for (const t of dueSoon(r, today)) {
+    up[t] = true; up[`soon/${t}`] = null;
+    for (const p of Object.keys(r.platform || {})) if (r.platform[p] && r.platform[p][t] === false) up[`platform/${p}/${t}`] = null;
+    did.push({ t, what: 'released', date: soonDate(t, r) });
+  }
+  for (const { t, p, date } of retireList(r)) {
+    if (today < date) continue;
+    if (p === 'all') { up[t] = false; up[`soon/${t}`] = null; up[`leaving/${t}`] = null; } else up[`platform/${p}/${t}`] = false;
+    up[`retire/${p}/${t}`] = null;
+    did.push({ t, what: p === 'all' ? 'retired' : `retired on ${p}`, date });
+  }
+  return { up, did };
+}
+

@@ -2435,3 +2435,27 @@ test('Compare environments: the admin reads both, copies one setting either way 
   await denied(plain.read('admin/envLog'), 'a player reading the copy log');
   assert.ok(await boss.read('admin/envLog'), 'the admin reads it');
 });
+
+// ---------- Scheduled days and the host's own code (November 2026) ----------
+test('scheduled days: the minute sweep releases a game on its release date and switches a removed one off, logged; the host\'s code is the one it drew, a friend arriving first finds it once open', async () => {
+  const ny = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(Date.now() - 86400000));
+  const before = await get('releases');
+  await patch('releases', { bingo: false, soon: { bingo: ny }, retire: { all: { war: ny } } });
+  const r = await sweep();
+  assert.ok(r.scheduled >= 2, JSON.stringify(r));
+  assert.equal(await get('releases/bingo'), true, 'released on its day');
+  assert.equal(await get('releases/soon/bingo'), null);
+  assert.equal(await get('releases/war'), false, 'off on its removal day');
+  assert.equal(await get('releases/retire/all/war'), null);
+  const log = Object.values(await get('admin/scheduleLog') || {});
+  assert.ok(log.some(e => e.t === 'bingo' && e.what === 'released') && log.some(e => e.t === 'war' && e.what === 'retired'));
+  assert.equal((await sweep()).scheduled, 0, 'once');
+  await put('releases', before);
+  const host = await player('CodeHost'), friend = await player('CodeFriend');
+  assert.deepEqual(await friend.call('joinRoom', { code: 'QWRTY', name: 'F' }), { ok: false, reason: 'missing' }, 'before the room is open: missing (the page asks again)');
+  const o = await host.call('openRoom', { want: 'QWRTY', name: 'H', side: 'X', setup: { games: { ttt: true }, timer: 0 } });
+  assert.deepEqual([o.ok, o.code], [true, 'QWRTY'], 'the code the host\'s phone drew');
+  assert.equal((await friend.call('joinRoom', { code: 'QWRTY', name: 'F' })).ok, true);
+  const o2 = await (await player('CodeHost2')).call('openRoom', { want: 'QWRTY', name: 'H2', side: 'X', setup: { games: { ttt: true }, timer: 0 } });
+  assert.ok(o2.ok && o2.code !== 'QWRTY' && /^[A-Z]{5}$/.test(o2.code), 'a code taken: a fresh one');
+});

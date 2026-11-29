@@ -6259,7 +6259,7 @@ button.gbp { cursor: pointer; touch-action: manipulation; }
 .g-sp.pc-O .spk.hit { background: var(--o-soft); border-color: #b8860b; }
 .spk.hit.late { animation: sphit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes sphit { from { background: #fff; border-color: var(--ink); transform: scale(1); } 60% { transform: scale(1.12); } to { transform: scale(1); } }
-.tspw.col .tpic { width: 46cqw; } .tsp { width: 100%; display: block; } .tspshape { fill: #ffb199; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; } .tspcut { stroke: var(--ink); stroke-width: 4; stroke-dasharray: 9 6; stroke-linecap: round; fill: none; }
+.tspw.col .tpic { width: 46cqw; } svg.tsp { width: 100%; display: block; } .tspshape { fill: #ffb199; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; } .tspcut { stroke: var(--ink); stroke-width: 4; stroke-dasharray: 9 6; stroke-linecap: round; fill: none; }
 
 /* Mystery Face: tallies, what is known so far (a slot a feature), the grid of faces (each a button, its clue under it),
    the result line. */
@@ -6532,7 +6532,7 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .sbcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sbline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .sbline.ok { color: var(--green); } .sbline.no { color: var(--muted); }
-.tsbw .tpic { width: 20cqw; } .tsb { width: 100%; display: block; } .tsbl { fill: #ecc07c; } .tsbo { fill: none; stroke: var(--ink); stroke-width: 3; }
+.tsbw .tpic { width: 20cqw; } svg.tsb { width: 100%; display: block; } .tsbl { fill: #ecc07c; } .tsbo { fill: none; stroke: var(--ink); stroke-width: 3; }
 .tsbz.z0 { fill: #8fd3f4; } .tsbz.z1 { fill: #ffd166; } .tsbz.z2 { fill: #ff8a65; } .tsbz { stroke: var(--ink); stroke-width: 1.2; }
 .tsbp { stroke: var(--ink); stroke-width: 2.4; } .tsbp.X { fill: var(--x); } .tsbp.O { fill: var(--o); }
 

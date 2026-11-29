@@ -822,6 +822,13 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .luflip.on .luin { transform: rotateY(180deg); }
 .luflip .luface { grid-area: 1 / 1; min-width: 0; box-sizing: border-box; background: #fff; border: 3px solid var(--ink); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .luflip .lub { transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; }
+/* (November 2026: a front's tilted Coming soon sticker or Leaving tape, each with a transform of its own, showed through the
+   back mirrored in WebKit, beside the back's own sticker. Each face is hidden outright from the turn's midpoint, the front
+   as the card turns over and the back as it turns back, and its transformed parts take the face's backface rule too; the
+   back says its status once, its own upright sticker.) */
+.luflip .luface * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.luflip .luf, .luflip .lub { transition: visibility 0s linear calc(var(--lufm, 400ms) / 2); }
+.luflip.on .luf, .luflip:not(.on) .lub { visibility: hidden; }
 .luflip .lufin, .luflip .lubin { display: flex; min-width: 0; }
 .luflip .lubin { flex-direction: column; align-items: flex-start; gap: 6px; }
 .lunowc .lub { padding: 8px 8px 9px; }
@@ -843,6 +850,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
   .luflip .luin, .luflip.on .luin { transition: none; transform: none; }
   .luflip .luface { -webkit-backface-visibility: visible; backface-visibility: visible; transition: opacity var(--lufm, 400ms) ease !important; }   /* (!important over styles.css's reduced-motion `* { transition: none !important }`: the owner's crossfade is the reduced-motion form) */
   .luflip .lub { transform: none; opacity: 0; }
+  .luflip.on .luf { visibility: visible !important; } .luflip.on .lub { visibility: visible !important; }   /* (the crossfade: the front stays under the back as it fades in) */
   .luflip.on .lub { opacity: 1; }   /* (the back fades in over the front, which stays put: never the page showing through between the two) */
 }
 @media (prefers-reduced-motion: reduce) { .lupage, .lusoonc, .lunowc, .cc .menu-top .lucard .lunew { animation: none; } }
