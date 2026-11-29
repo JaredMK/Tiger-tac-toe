@@ -94,9 +94,9 @@ Lineup card: Stop the aim, curve and power meters to roll. Knock down enough pin
 
 ## Brick Break [bricks]
 Category: More skill
-Play: Drag the paddle to bounce the ball into the bricks. Broken bricks stay broken. Miss the ball and your go ends.
-Win: Clear your wall first.
-Lineup card: Bounce the ball into your wall of bricks. Broken bricks stay broken. Clear your wall first.
+Play: Drag the paddle to bounce the ball into the wall. {targets} of its bricks carry your mark. Broken bricks stay broken. Miss the ball and your go ends.{boardText}
+Win: Break all {targets} of your own bricks first.
+Lineup card: Bounce the ball into the wall. Some bricks carry your mark: break all of yours before the other player breaks theirs.
 
 ## Bullseye [bullseye]
 Category: More skill
@@ -405,6 +405,12 @@ Win: Sink your ball first.
 Super Chaos Play: Drag back to aim and set power, then let go to lock in your shot.
 Super Chaos Win: Sink your ball.
 Lineup card: Drag to aim and putt past slopes, sand, water and windmills. Sink your ball first.
+
+## Mole Bonk [moles]
+Category: More skill
+Play: A turn is one round of {secs} seconds. Moles pop up wearing a mark: bonk the ones wearing yours for a point each. Bonk one wearing the other player's mark and the point is theirs.{bombText}
+Win: First to {target} points.
+Lineup card: Moles pop up wearing a mark. Bonk yours for points; bonk the other player's and you help them. Reach the target first.
 
 ## Muncher [muncher]
 Category: More skill

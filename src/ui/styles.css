@@ -4325,6 +4325,10 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .tbrk { width: 90cqw; } .tbrk svg { width: 100%; height: auto; display: block; overflow: visible; }   /* the miniature: each player's wall, paddle and ball */
 .tbrk .tbrkf { fill: #263360; stroke: var(--ink); stroke-width: 1.2; }
 .tbrk .tbrkb { fill: #f09a3a; stroke: var(--ink); stroke-width: .5; } .tbrk .tbrkw.X .tbrkb { fill: var(--x); } .tbrk .tbrkw.O .tbrkb { fill: var(--o); }   /* each wall in its player's colour, as on the field */
+.tbrk .tbrkn { fill: #b9c2e0; fill-opacity: .5; stroke: var(--ink); stroke-width: .4; } .tbrk .tbrkw.X .tbrkn.own { fill: var(--x); fill-opacity: 1; } .tbrk .tbrkw.O .tbrkn.own { fill: var(--o); fill-opacity: 1; }   /* plain bricks: stone, set back (a square from before: the whole wall its player's) */
+.tbrk .tbrkb.X { fill: var(--x); } .tbrk .tbrkb.O { fill: var(--o); } .tbrk .tbrkb { stroke-width: .8; }   /* a target brick standing: its owner's colour */
+.tbrk .tbrkg.X { stroke: var(--x); stroke-width: .9; } .tbrk .tbrkg.O { stroke: var(--o); stroke-width: .9; } .tbrk .tbrkp.N { fill: var(--paper); }
+.tart.tbrk.tbrks { width: 94cqw; gap: 2cqw; padding-right: 6cqw; box-sizing: border-box; } .tart.tbrks .tpic { width: 44cqw; } .tart.tbrks .tpip { gap: 5cqw; } .tart.tbrks .tpip .tr { --pw: min(6.4cqw, calc(26cqw / var(--n, 5))); gap: 1cqw; } .tart.tbrks .tpip i.psq { width: var(--pw); height: var(--pw); border-width: 1.1cqw; flex: none; }   /* the shared wall: the one field, each player's targets broken beside it */
 .tbrk .tbrkg { fill: none; stroke: #8a93b0; stroke-width: .5; stroke-dasharray: 1.2 1; } .tbrk .tbrkt { fill: none; stroke: var(--paper); stroke-width: 1.6; stroke-linecap: round; opacity: .35; }
 .tbrk .tbrkp { stroke: var(--ink); stroke-width: 1; } .tbrk .tbrkp.X { fill: var(--x); } .tbrk .tbrkp.O { fill: var(--o); }
 .tbrk .tbrko { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
@@ -6570,6 +6574,18 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .fsline.ok { color: var(--green); } .fsline.no { color: var(--muted); }
 .g-fs .fsbtn { height: 54px; }
 .tfsw.col .tpic { width: 62cqw; } .tfs { width: 100%; display: block; } .tfsa { fill: #3fa34d; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; } .tfsf { stroke: #f25f5c; stroke-width: 5; stroke-linecap: round; } .tfss { stroke: #fff; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 1px var(--ink)); }
+/* [moles] Mole Bonk: the tallies, the lawn (a canvas, 100 by 112), the result's line in its own room, Go */
+.g-ml { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
+.g-ml > * { flex: none; }
+.g-ml .mlbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.mlfield { position: relative; width: min(100cqw, 89.2cqh); aspect-ratio: 100 / 112; border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #7cc45c; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.mlfield.live { cursor: pointer; }
+.mlcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mlline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.mlline.ok { color: var(--green); } .mlline.no { color: var(--muted); }
+.g-ml .mlbtn { height: 54px; }
+.tmlw.col .tpic { width: 60cqw; } .tml { width: 100%; display: block; } .tmle { fill: #7a5a34; stroke: var(--ink); stroke-width: 2; } .tmlb { fill: #9a6a44; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .tmlh { fill: var(--sea); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .tmly { fill: var(--ink); } .tmln { fill: #f08aa0; stroke: var(--ink); stroke-width: 1; } .tmlm { stroke: var(--wood-2); stroke-width: 3.4; stroke-linecap: round; } .tmlk { fill: var(--wood); stroke: var(--ink); stroke-width: 2; }
+/* [/moles] */
 
 /* Rhythm Tap: tallies, the stage (a canvas, 100 by 120), the result line, Go. */
 .g-rt { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }

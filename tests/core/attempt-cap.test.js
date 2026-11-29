@@ -11,7 +11,7 @@ const GAMES = [
   { t: 'snake', k: 'runCap', v: 10, end: 'out', score: m => m.score.X },
   { t: 'muncher', k: 'runSecs', v: 4, end: 'time', score: m => (m.ate ? m.ate.X.length : 0) + (m.gh ? m.gh.X : 0) },
   { t: 'swarm', k: 'maxSecs', v: 10, end: 'out', score: m => m.score.X },
-  { t: 'bricks', k: 'runSecs', v: 10, end: 'out', score: m => m.wall.X.filter(b => !b).length },
+  { t: 'bricks', k: 'runSecs', v: 10, end: 'out', score: m => (m.wall.S || m.wall.X).filter(b => !b).length },
 ];
 test('attempt time limit: the setting is each game\'s own, labelled alike, at most a turn\'s 60 s', () => {
   for (const g of GAMES) {

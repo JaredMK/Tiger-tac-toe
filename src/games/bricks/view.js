@@ -1,13 +1,15 @@
 // Brick Break: the screen, the miniature, the move's words and sounds, and the inputs.
-// A square opens on the player's wall as it stands (the bricks they have broken gone), the paddle under it with the
-// ball on it, and Start below. Start begins one go: the ball is served and the finger, anywhere on the screen, slides
+// A square opens on the wall as it stands for the player on the move (the one wall both share, or their own): plain
+// bricks in stone, each player's target bricks in that player's colour with their drawn mark (the mover's own lit, a
+// broken one a dashed ghost in its colour), the paddle under it with the ball on it, and Start below. Over the field
+// each player's row: a bar of their targets broken and how many are left. Start begins one go: the ball is served and the finger, anywhere on the screen, slides
 // the paddle (a drag, one to one with the field). The go is stepped here with the engine's own simulation (rules.js:
 // fixed steps, the finger's place recorded as it changes), so it goes in as its inputs and the server plays them
 // through again. Someone else's go (the computer's, the other phone's) plays here first, from its inputs, then the
 // result; the go this phone just played is not replayed to it (its last moment stays while the result shows).
 import { liveRun } from '../../net/live.js';
 import { tune } from '../../core/tune.js';
-import { BRK, brkBroken, brkClampX, brkLog, brkMs, brkRaw, brkRecorder, brkResult, brkStart, brkStep, brkTotal, brkUnlog } from './rules.js';
+import { BRK, brkBroken, brkClampX, brkLog, brkMs, brkRaw, brkRecorder, brkResult, brkShared, brkStart, brkStep, brkTargets, brkTotal, brkUnlog, brkWall } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
@@ -19,7 +21,7 @@ import { clockLeft } from '../../ui/clock.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { markSvgG } from '../../ui/thumbs.js';
+import { markSvgG, pipRows, thumbArt } from '../../ui/thumbs.js';
 import { drawTimeBar, outlined, rr, runCanvas, runColours, runInputAt } from '../../ui/runner.js';
 import { banner, impact, jolt, starPath } from '../../ui/runfx.js';
 import { cpuTurn, skipFlash } from '../../ui/turns.js';
@@ -38,7 +40,7 @@ export const brkPinned = () => !!(draft && state.screen === 'mini' && state.zoom
 export function brkPre(f, sq) { return f && f.brk && !f.brk.auto && !f.timeout && !REDUCED && !isOwn(f, sq) ? brkMs(f.brk) + (BRK.end[f.brk.end] || 0) : 0; }
 // The square as it was before a go (the bricks it broke standing again): a replay starts there.
 function brkBefore(mini, b) {
-  const m = JSON.parse(JSON.stringify(mini)), w = m.wall[b.by];
+  const m = JSON.parse(JSON.stringify(mini)), w = brkWall(m, b.by);
   for (const k of b.broke || []) w[k] = 1;
   m.tries[b.by] = b.try;
   return m;
@@ -85,6 +87,8 @@ export function brkVoice() {
   let run = 0;
   return sim => {
     const l = sim.last;
+    if (l === 'brick' && sim.hitOwn && !sim.legacy) return [sim.hitOwn === sim.p ? 'brkStar' : 'brkOops', undefined];   // a target: the mover's own rings, the other player's (a gift to them) sinks
+    if (l === 'block') return ['clink', undefined];              // the other player's brick: it does not break
     if (l === 'brick') return ['brkBrick', run++ ? Math.min(1.6, 1 + 0.075 * (run - 1)) : undefined];
     if (l === 'pad') { run = 0; return ['brkPaddle', undefined]; }
     return l === 'serve' ? ['pop', undefined] : l === 'wall' || l === 'top' ? ['brkWall', undefined] : null;
@@ -98,19 +102,19 @@ function brkTick(v, sim, tx, voice) {
   const l = sim.last;
   if (sim.flying && sim.n % 2 === 0) { const tr = v.trail || (v.trail = []); tr.push(sim.x, sim.y); if (tr.length > BRKV.trail * 2) tr.splice(0, 2); }
   if (!l) return;
-  if (l === 'brick') v.broke[sim.hit] = sim.t; else if (l === 'pad') v.padAt = sim.t;
+  if (l === 'brick') v.broke[sim.hit] = sim.t; else if (l === 'pad') v.padAt = sim.t; else if (l === 'block') (v.blocked || (v.blocked = {}))[sim.hit] = sim.t;
   const fx = v.fx || (v.fx = []);
   fx.push({ k: l, t: sim.t, x: l === 'wall' ? (sim.x < BRK.w / 2 ? 0 : BRK.w) : sim.x, y: l === 'top' ? BRK.h : l === 'pad' || l === 'serve' ? BRK.padY : sim.y });
   if (fx.length > 10) fx.shift();
   const s = voice ? voice(sim) : null;
   if (s) SND.play(s[0], { rate: s[1] });
-  if (voice && (l === 'brick' || l === 'pad')) haptic('tap');
+  if (voice) { if (l === 'brick' && sim.hitOwn && !sim.legacy) haptic(sim.hitOwn === sim.p ? 'medium' : 'error'); else if (l === 'brick' || l === 'pad' || l === 'block') haptic('tap'); }
 }
 // The go has ended (a miss, the wall cleared, the time up): its end plays, then it goes in.
 function brkEnd(fd, end, now) {
   if (fd.phase !== 'play') return;
   fd.phase = 'end'; fd.end = end; fd.endAt = now; fd.ptr = null;
-  if (end === 'clear') { SND.play('sparkle'); haptic('success'); }
+  if (end === 'clear' && fd.sim.won !== (fd.p === 'X' ? 'O' : 'X')) { SND.play('sparkle'); haptic('success'); }
   else { SND.play('thud'); haptic('medium'); }
 }
 // The go goes in: as it ended, or as it stands (the time ran out, the screen went away).
@@ -134,18 +138,20 @@ function brkCount(n) {
   if (!REDUCED && typeof hud.animate === 'function') hud.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 190, easing: 'cubic-bezier(.4,0,.2,1)' });
 }
 function brkHud(fd) {
-  brkCount(fd.sim.broke.length);
-  const row = app.querySelector(`.brkp.${fd.p}`), total = brkTotal(fd.mini), at = brkBroken(fd.mini, fd.p) + fd.sim.broke.length;
-  if (!row) return;
-  const bi = row.querySelector('.rbar i'), w = (100 * Math.min(1, at / total)).toFixed(2) + '%';
-  if (bi) { bi.classList.remove('grow'); bi.style.setProperty('--w0', w); bi.style.setProperty('--w1', w); }
-  const sm = row.querySelector('small');
-  if (sm) sm.textContent = brkSay(at, total);
+  brkCount(fd.sim.got[fd.p]);
+  for (const p of ['X', 'O']) {                                    // (both rows: on a shared wall the other player's targets can fall to this ball too)
+    const row = app.querySelector(`.brkp.${p}`), total = brkTotal(fd.mini, p), at = brkBroken(fd.mini, p) + (fd.sim.shared || p === fd.p ? fd.sim.got[p] : 0);
+    if (!row) continue;
+    const bi = row.querySelector('.rbar i'), w = (100 * Math.min(1, at / Math.max(1, total))).toFixed(2) + '%';
+    if (bi) { bi.classList.remove('grow'); bi.style.setProperty('--w0', w); bi.style.setProperty('--w1', w); }
+    const sm = row.querySelector('small');
+    if (sm) sm.textContent = brkSay(at, total);
+  }
 }
-const brkSay = (at, total) => `${fmt(at)} / ${fmt(total)}`;
+const brkSay = (at, total) => `${fmt(Math.max(0, total - at))} left`;
 
 // ---- what the field shows: the go under way, a replay, the last moment, or the clean start ----
-const brkDraftView = (fd, now) => ({ p: fd.p, sim: fd.sim, broke: fd.broke, fx: fd.fx, trail: fd.trail, padAt: fd.padAt, end: fd.end, endAt: fd.endAt, tx: fd.tx });
+const brkDraftView = (fd, now) => ({ p: fd.p, sim: fd.sim, broke: fd.broke, blocked: fd.blocked, fx: fd.fx, trail: fd.trail, padAt: fd.padAt, end: fd.end, endAt: fd.endAt, tx: fd.tx });
 const brkStill = (mini, p) => ({ p, sim: brkStart(mini, p), broke: {}, still: true });
 // Someone else's go, ready to play from its inputs (stepped as the replay goes).
 function brkReplayOf(f) {
@@ -161,7 +167,7 @@ function brkReplayOf(f) {
 }
 // A replay's view at T seconds into the go (the sim stepped on to there).
 function brkRepView(rep, T, now) {
-  if (!rep.sim || rep.sim.n > T / BRK.step + 1) { rep.sim = brkStart(rep.mini0, rep.p); rep.k = 0; rep.broke = {}; rep.fx = []; rep.trail = []; rep.padAt = null; rep.tx = rep.sim.px; rep.endAt = null; }
+  if (!rep.sim || rep.sim.n > T / BRK.step + 1) { rep.sim = brkStart(rep.mini0, rep.p); rep.k = 0; rep.broke = {}; rep.blocked = {}; rep.fx = []; rep.trail = []; rep.padAt = null; rep.tx = rep.sim.px; rep.endAt = null; }
   const sim = rep.sim, want = Math.min(rep.steps, Math.floor(T / BRK.step + 1e-6));
   while (sim.n < want && !sim.end) {
     let tx = null;
@@ -170,7 +176,7 @@ function brkRepView(rep, T, now) {
   }
   if (sim.n >= rep.steps && !sim.end) sim.end = rep.end;         // (the go ran out of time: as sent)
   if (sim.end && rep.endAt == null) rep.endAt = now;
-  return { p: rep.p, sim, broke: rep.broke, fx: rep.fx, trail: rep.trail, padAt: rep.padAt, end: sim.end, endAt: rep.endAt, tx: rep.tx };
+  return { p: rep.p, sim, broke: rep.broke, blocked: rep.blocked, fx: rep.fx, trail: rep.trail, padAt: rep.padAt, end: sim.end, endAt: rep.endAt, tx: rep.tx };
 }
 // After every render (view.js screen queues it): the field of a Brick Break square.
 export function brkPaint() {
@@ -197,7 +203,7 @@ function brkRepFrame(now) {
     if (rep) {
       const e = Math.max(0, now - start), T = (Math.min(e, rep.ms) * rep.speed) / 1000, v = brkRepView(rep, T, now);
       brkDraw(cv, v, now);
-      brkCount(v.sim.broke.length);
+      brkCount(v.sim.got[v.p]);
       return e < pre + 1200;
     }
   }
@@ -212,7 +218,7 @@ function brkRepFrame(now) {
 // bounces, the ball's last places) and the go's own clock (te: its seconds, running on through its end), so a replay
 // draws the very frames the player saw. The still parts (the stone either side, the field, its rails, the pit under the
 // paddle) are painted once into a layer (brkBackdrop); the wall, the paddle, the ball and their effects go over it.
-export const BRKV = { shard: 0.45, flash: 0.08, ring: 0.22, spark: 0.24, go: 0.7, trail: 8, padH: 0.42 };   // seconds: a broken brick's pieces, its flash, a bounce's ring, the paddle's sparks, the GO! before the serve; trail: the ball's places kept; padH: the paddle's body as drawn (its top is the rules' line)
+export const BRKV = { stone: '#b9c2e0', shard: 0.45, flash: 0.08, ring: 0.22, spark: 0.24, go: 0.7, trail: 8, padH: 0.42 };   // seconds: a broken brick's pieces, its flash, a bounce's ring, the paddle's sparks, the GO! before the serve; trail: the ball's places kept; padH: the paddle's body as drawn (its top is the rules' line)
 const cl01 = u => Math.max(0, Math.min(1, u)), ease = u => 1 - (1 - cl01(u)) ** 3;
 const rgbOf = h => {                                             // a colour's parts, from '#rgb', '#rrggbb' or 'rgb(r, g, b)'
   const t = String(h).trim(), m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(t), q = m ? null : /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(t);
@@ -271,29 +277,53 @@ export function brkDraw(cv, v, now) {
   if (v.end === 'miss') jolt(c, W, H, { crash: true }, rd, now);     // the ball lost: the field kicks (ui/runfx.js); the time bar over it stays still
   c.fillStyle = '#141a2e'; c.fillRect(-6, -6, W + 12, H + 12);       // (under the layer: the kick never shows a bare rim)
   c.drawImage(brkBackdrop(W, H, c.canvas.width / W, k, ox, oy, P), 0, 0, W, H);
-  const bw = sim.bw * k, bh = BRK.bh * k, gap = Math.max(1.5, k * 0.06), sh = brkShades(col, sim.rows, P), w = bw - 2 * gap, h = bh - 2 * gap, rad = Math.min(5, h * 0.3), fresh = [];
+  const bw = sim.bw * k, bh = BRK.bh * k, gap = Math.max(1.5, k * 0.06), sh = brkShades(sim.legacy ? col : BRKV.stone, sim.rows, P), w = bw - 2 * gap, h = bh - 2 * gap, rad = Math.min(5, h * 0.3), fresh = [];
+  const own = sim.legacy ? [] : sim.own, tcol = o => (o === 'O' ? P.O : P.X), tsh = o => [tcol(o), mix(tcol(o), P.ink, 0.25)];
   const rbox = (x, y, ww, hh, r0) => { c.moveTo(x + r0, y); c.arcTo(x + ww, y, x + ww, y + hh, r0); c.arcTo(x + ww, y + hh, x, y + hh, r0); c.arcTo(x, y + hh, x, y, r0); c.arcTo(x, y, x + ww, y, r0); c.closePath(); };
   const at = (i, j) => [X(j * sim.bw) + gap, Y(BRK.top - i * BRK.bh) + gap];
   c.beginPath();                                                    // the wall, a layer at a time (a path a row: a phone draws 35 bricks in a dozen strokes): every standing brick's shadow on the field
   for (let idx = 0; idx < sim.wall.length; idx++) if (sim.wall[idx]) { const [x, y] = at(Math.floor(idx / sim.cols), idx % sim.cols); rbox(x + k * 0.07, y + k * 0.13, w, h, rad); }
   c.fillStyle = 'rgba(6,8,20,.38)'; c.fill();
   c.beginPath();                                                    // the broken ones: a faint outline where each stood
+  const ghosts = [];
   for (let idx = 0; idx < sim.wall.length; idx++) if (!sim.wall[idx]) {
     const i = Math.floor(idx / sim.cols), [x, y] = at(i, idx % sim.cols), t0 = v.broke[idx];
-    rbox(x, y, w, h, 3);
-    if (t0 != null && te - t0 < BRKV.shard) fresh.push([x + w / 2, y + h / 2, w, h, (te - t0) / BRKV.shard, sh[i], idx]);
+    if (own[idx]) ghosts.push([x, y, own[idx]]); else rbox(x, y, w, h, 3);
+    if (t0 != null && te - t0 < BRKV.shard) fresh.push([x + w / 2, y + h / 2, w, h, (te - t0) / BRKV.shard, own[idx] ? tsh(own[idx]) : sh[i], idx, own[idx]]);
   }
   c.save(); c.setLineDash([3, 3]); c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 1; c.stroke(); c.restore();
+  for (const [x, y, o] of ghosts) {                                 // a broken target: its place kept, dashed in its owner's colour with a tick
+    c.save(); c.setLineDash([4, 3]); c.strokeStyle = tcol(o); c.globalAlpha = 0.75; c.lineWidth = Math.max(1.5, lw * 0.9); c.beginPath(); rbox(x, y, w, h, 3); c.stroke(); c.setLineDash([]);
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(1.6, h * 0.14); c.beginPath(); c.moveTo(x + w / 2 - h * 0.3, y + h * 0.52); c.lineTo(x + w / 2 - h * 0.08, y + h * 0.72); c.lineTo(x + w / 2 + h * 0.32, y + h * 0.28); c.stroke(); c.restore();
+  }
   for (let i = 0; i < sim.rows; i++) {                              // then row by row in its shade: the bodies, their darker lips, the light along their tops, the ink round them
     const xs = [];
-    for (let j = 0; j < sim.cols; j++) if (sim.wall[i * sim.cols + j]) xs.push(at(i, j));
+    for (let j = 0; j < sim.cols; j++) if (sim.wall[i * sim.cols + j] && !own[i * sim.cols + j]) xs.push(at(i, j));
     if (!xs.length) continue;
     c.beginPath(); for (const [x, y] of xs) rbox(x, y, w, h, rad); c.fillStyle = sh[i][0]; c.fill();
     c.fillStyle = sh[i][1]; for (const [x, y] of xs) c.fillRect(x + lw * 0.5, y + h * 0.64, w - lw, h * 0.36 - lw * 0.5);
     c.fillStyle = 'rgba(255,255,255,.42)'; for (const [x, y] of xs) c.fillRect(x + lw + 1.5, y + lw + 0.5, Math.max(0, w - 2 * lw - 3), Math.max(1.2, h * 0.17));
     c.beginPath(); for (const [x, y] of xs) rbox(x, y, w, h, rad); c.lineWidth = lw; c.strokeStyle = P.ink; c.stroke();
   }
-  for (const f of fresh) brkShards(c, f[0], f[1], f[2], f[3], f[4], f[5], f[6], P, lw);   // the bricks just broken, over the wall
+  for (let idx = 0; idx < sim.wall.length; idx++) if (sim.wall[idx] && own[idx]) {   // the targets standing: each in its owner's colour with their drawn mark; the mover's own lit, the other player's set back
+    const o = own[idx], mine = o === v.p, [x, y] = at(Math.floor(idx / sim.cols), idx % sim.cols), body = mine ? tcol(o) : mix(tcol(o), '#1b2446', 0.2), cx = x + w / 2, cy = y + h / 2, m = h * 0.27;
+    const hitAt = v.blocked && v.blocked[idx] != null ? te - v.blocked[idx] : 9, shake = hitAt < 0.18 && !REDUCED ? Math.sin(hitAt * 70) * (1 - hitAt / 0.18) * k * 0.05 : 0;
+    c.save(); c.translate(shake, 0);
+    if (mine && !REDUCED && !v.end) { const pulse = 0.5 + 0.5 * Math.sin(te * 5 + idx); c.beginPath(); rbox(x - 2.5, y - 2.5, w + 5, h + 5, rad + 2); c.strokeStyle = `rgba(255,248,232,${(0.35 + 0.4 * pulse).toFixed(2)})`; c.lineWidth = 2.2; c.stroke(); }   // (the mover's own: a soft light round each, breathing)
+    c.beginPath(); rbox(x, y, w, h, rad); c.fillStyle = body; c.fill();
+    c.fillStyle = mix(body, P.ink, 0.25); c.fillRect(x + lw * 0.5, y + h * 0.7, w - lw, h * 0.3 - lw * 0.5);
+    c.fillStyle = 'rgba(255,255,255,.38)'; c.fillRect(x + lw + 1.5, y + lw + 0.5, Math.max(0, w - 2 * lw - 3), Math.max(1.2, h * 0.14));
+    c.beginPath(); rbox(x, y, w, h, rad); c.lineWidth = lw * (mine ? 1.25 : 1); c.strokeStyle = P.ink; c.stroke();
+    c.lineCap = 'round';
+    for (const [stroke, wd] of [[P.ink, Math.max(3.4, h * 0.3)], [mine ? '#fff' : 'rgba(255,255,255,.72)', Math.max(1.8, h * 0.16)]]) {   // the mark: ink under, white over
+      c.strokeStyle = stroke; c.lineWidth = wd; c.beginPath();
+      if (o === 'X') { c.moveTo(cx - m, cy - m); c.lineTo(cx + m, cy + m); c.moveTo(cx + m, cy - m); c.lineTo(cx - m, cy + m); } else c.arc(cx, cy, m * 1.05, 0, Math.PI * 2);
+      c.stroke();
+    }
+    if (hitAt < 0.18) { c.beginPath(); rbox(x, y, w, h, rad); c.fillStyle = `rgba(255,255,255,${(0.5 * (1 - hitAt / 0.18)).toFixed(2)})`; c.fill(); }   // (struck by the other player's ball: a flash, a shiver, and it stands)
+    c.restore();
+  }
+  for (const f of fresh) brkShards(c, f[0], f[1], f[2], f[3], f[4], f[5], f[6], P, lw, f[7] ? tcol(f[7]) : null);   // the bricks just broken, over the wall
   const r = BRK.r * k;
   for (const e of v.fx || []) {                                     // the bounces of the last moment: a ring where the ball touched, sparks off the paddle
     const u = (te - e.t) / (e.k === 'pad' ? BRKV.spark : BRKV.ring);
@@ -326,7 +356,8 @@ export function brkDraw(cv, v, now) {
     c.fillStyle = '#fff'; c.beginPath(); c.arc(bx - r * 0.3, by - r * 0.32, r * 0.24, 0, Math.PI * 2); c.fill();
   }
   if (v.end === 'miss' && v.endAt) impact(c, X(Math.max(0.5, Math.min(BRK.w - 0.5, sim.x))), Y(0.2), k * 0.95, rd, now, P, '#aab6de');   // the ball gone into the pit
-  if (v.end === 'clear' && v.endAt && !REDUCED) {                   // the wall cleared: stars fly out from where it stood
+  if (v.end === 'clear' && v.endAt && !REDUCED) {                   // the last target down: stars fly out from the wall, in its owner's colour
+    const col = sim.won === 'O' ? P.O : sim.won === 'X' ? P.X : (v.p === 'O' ? P.O : P.X);
     const u = Math.min(1, (now - v.endAt) / BRK.end.clear), cx = X(BRK.w / 2), cy = Y(BRK.top - (sim.rows * BRK.bh) / 2);
     c.globalAlpha = 1 - u * u * u;
     for (let s = 0; s < 16; s++) { const a = (s / 16) * Math.PI * 2 + 0.2, d = k * (0.8 + (3.4 + 1.6 * (s % 3)) * ease(u)); starPath(c, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.6 + u * u * k * 1.5, k * (0.26 + 0.12 * (s % 2)), 5, a + u * 3); outlined(c, s % 2 ? P.paper : col, P.ink, 1.6); }
@@ -336,12 +367,12 @@ export function brkDraw(cv, v, now) {
   c.restore();
   if (v.still) return;
   if (te < BRKV.go && !v.end) banner(c, W, H, 'GO!', { at: now - te * 1000 }, now, P, 0.52, (te - (BRKV.go - 0.22)) / 0.22);   // the go begins: the word pops under the wall and is gone as the ball is served
-  if (v.end === 'clear' && v.endAt) banner(c, W, H, 'CLEAR!', rd, now, P, 0.52);
+  if (v.end === 'clear' && v.endAt) banner(c, W, H, sim.won && sim.won !== v.p ? 'OOPS!' : sim.legacy ? 'CLEAR!' : 'GOT THEM!', rd, now, P, 0.52);
   else if (v.end === 'out' && v.endAt) banner(c, W, H, 'TIME!', rd, now, P, 0.52);
   // the attempt's time limit: a bar along the top, clear of the score at the top left (ui/runner.js drawTimeBar), while the attempt runs or replays
   const x0 = Math.round(W * 0.36); c.save(); c.translate(x0, 0); drawTimeBar(c, W - x0, H, 1 - sim.t / sim.cfg.runSecs, P); c.restore();
 }
-function brkShards(c, cx, cy, w, h, u, sh, idx, P, lw) {            // a brick just broken: a white flash where it stood, six pieces flying apart, turning and falling, a little dust
+function brkShards(c, cx, cy, w, h, u, sh, idx, P, lw, star) {            // a brick just broken: a white flash where it stood, six pieces flying apart, turning and falling, a little dust
   if (u < BRKV.flash / BRKV.shard) { const f = u / (BRKV.flash / BRKV.shard); c.fillStyle = `rgba(255,255,255,${(1 - f * f).toFixed(2)})`; rr(c, cx - (w / 2) * (1 + 0.16 * f), cy - (h / 2) * (1 + 0.3 * f), w * (1 + 0.16 * f), h * (1 + 0.3 * f), 3); c.fill(); }
   if (REDUCED) return;
   const q = ease(u);
@@ -352,6 +383,7 @@ function brkShards(c, cx, cy, w, h, u, sh, idx, P, lw) {            // a brick j
     rr(c, -w * 0.15, -h * 0.2, w * 0.3, h * 0.4, 1.5); c.fillStyle = i % 2 ? sh[0] : sh[1]; c.fill(); c.lineWidth = Math.max(1, lw * 0.7); c.strokeStyle = P.ink; c.stroke();
     c.restore();
   }
+  if (star) for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + idx, d = q * w * 0.9; starPath(c, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75, h * (0.34 - 0.14 * u), 5, a + u * 4); outlined(c, i % 2 ? P.paper : star, P.ink, 1.3); }   // a target: stars in its colour
   c.fillStyle = '#fff';
   for (let i = 0; i < 4; i++) { const a = hash01(idx * 3 + i + 40) * Math.PI * 2, d = q * w * (0.5 + 0.5 * hash01(idx + i + 60)); c.beginPath(); c.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7, Math.max(1, h * 0.12 * (1 - u)), 0, Math.PI * 2); c.fill(); }
   c.restore();
@@ -359,26 +391,26 @@ function brkShards(c, cx, cy, w, h, u, sh, idx, P, lw) {            // a brick j
 
 // ---- the square: both players' walls as bars, the field, a line of words, Start ----
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
-  const b = a && a.brk ? a.brk : null, pre = b ? brkPre(a, state.zoom) : 0, total = brkTotal(mini), zoom = state.zoom;
+  const b = a && a.brk ? a.brk : null, pre = b ? brkPre(a, state.zoom) : 0, total = brkTotal(mini, turn), zoom = state.zoom, shared = brkShared(mini);
   const lv = draft && draft.sq === zoom ? draft : null, own = b ? isOwn(a, zoom) : false;
   const mine = !view && !b && !d && !cpuTurn() && !remoteTurn();   // this phone's go to make
   const W = p => `<b class="${p}">${N(p)}</b>`;
   const row = p => {
-    const fresh2 = b && a.by === p, here = lv && lv.p === p;
-    const at = here ? brkBroken(mini, p) + lv.sim.broke.length : fresh2 ? b.to : brkBroken(mini, p);
-    const grow = fresh2 && pre > 0, w1 = 100 * Math.min(1, at / total), w0 = grow ? 100 * Math.min(1, b.from / total) : w1;
-    const say = grow ? `<span class="sbn"><span class="tu" style="--u:${pre}ms">${brkSay(b.from, total)}</span><span class="tf" style="--f:${pre}ms">${brkSay(at, total)}</span></span>` : brkSay(at, total);
-    return `<div class="rprog brkp ${p}${!view && turn === p ? ' now' : ''}"><b class="${p}">${N(p)}</b><div class="rbar" role="progressbar" aria-valuenow="${Math.floor(at)}" aria-valuemax="${total}"><i class="${grow ? 'grow' : ''}" style="--w0:${w0.toFixed(1)}%;--w1:${w1.toFixed(1)}%;--d:900ms${grow ? `;--t:${pre}ms` : ''}"></i></div><small>${say}</small></div>`;
+    const tot = Math.max(1, brkTotal(mini, p)), mover = b && a.by === p, moved = b && (mover || (shared && b.oto > b.ofrom)), here = lv && (lv.p === p || lv.sim.shared);   // (the other player's row moves too when this ball broke theirs)
+    const at = here ? brkBroken(mini, p) + lv.sim.got[p] : moved ? (mover ? b.to : b.oto) : brkBroken(mini, p), from = moved ? (mover ? b.from : b.ofrom) : at;
+    const grow = moved && pre > 0, w1 = 100 * Math.min(1, at / tot), w0 = grow ? 100 * Math.min(1, from / tot) : w1;
+    const say = grow ? `<span class="sbn"><span class="tu" style="--u:${pre}ms">${brkSay(from, tot)}</span><span class="tf" style="--f:${pre}ms">${brkSay(at, tot)}</span></span>` : brkSay(at, tot);
+    return `<div class="rprog brkp ${p}${!view && turn === p ? ' now' : ''}"><b class="${p}">${N(p)}</b><div class="rbar" role="progressbar" aria-label="${p}'s target bricks broken" aria-valuenow="${Math.floor(at)}" aria-valuemax="${tot}"><i class="${grow ? 'grow' : ''}" style="--w0:${w0.toFixed(1)}%;--w1:${w1.toFixed(1)}%;--d:900ms${grow ? `;--t:${pre}ms` : ''}"></i></div><small>${say}</small></div>`;
   };
   const shown = b || ((d || view) && mini.last && !mini.last.auto ? mini.last : null), who = b ? a.by : shown ? shown.by : turn;
-  const said = shown ? brkResultText(shown, total, W(who)) : { text: '', ok: false };
+  const said = shown ? brkResultText(shown, brkTotal(mini, who), W(who)) : { text: '', ok: false };
   const words = b ? (pre ? `<span class="tu" style="--u:${pre}ms">${W(who)} is having a go…</span><span ${lateAt('arcres ' + (said.ok ? 'ok' : 'no'), pre)} role="status">${said.text}</span>` : `<span class="arcres ${said.ok ? 'ok' : 'no'}" role="status">${said.text}</span>`)
     : lv ? '<span></span>'
     : view ? (shown ? `<span>${said.text}</span>` : '')
     : '<span></span>';   // (how to play is in the ? explainer; whose turn it is, the header says)
-  const hudV = lv ? lv.sim.broke.length : b && !own && pre ? 0 : null;
+  const hudV = lv ? lv.sim.got[lv.p] : b && !own && pre ? 0 : null;
   const hud = `<div class="rhud brkhud" data-brk="hud">${hudV == null ? '' : `+${hudV}`}</div>`;
-  const scene = `<div class="brkscene" data-brk="scene" aria-label="The wall of bricks, the paddle and the ball"><canvas data-brk="cv"></canvas>${hud}</div>`;
+  const scene = `<div class="brkscene" data-brk="scene" aria-label="The wall of bricks with each player's target bricks, the paddle and the ball"><canvas data-brk="cv"></canvas>${hud}</div>`;
   const go = mine && !lv && !locked;
   const btn = view ? '' : `<div class="cbtns one${go ? '' : ' hold'}"><button class="big ${turn}" data-act="brk-start"${go ? '' : ' disabled tabindex="-1" aria-hidden="true"'}>Start</button></div>`;   // always there (hidden while it can't be used), so the field never moves
   if (typeof queueMicrotask === 'function' && typeof HTMLCanvasElement !== 'undefined') {   // (once this markup is on the page; never in the tests' stubbed page)
@@ -387,18 +419,20 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   }
   return `<div class="g-arc"><div class="brkw${lv ? ' run' : ''}"><div class="rprogs">${row('X')}${row('O')}</div>${scene}<p class="atwords brkwords">${words}</p></div>${btn}</div>`;
 }
-// What a go came to, in words (text) and whether it gained anything (ok).
+// What a go came to, in words (text) and whether it gained anything (ok): the mover's own targets broken and how many
+// they have left; on a shared wall where any ball breaks any brick, the other player's it broke.
 function brkResultText(s, total, who) {
   if (s.auto) return { text: `${who} ran out of time`, ok: false };
-  const gain = s.to - s.from, left = total - s.to;   // (one short line: the words' room is two lines at most with a long name)
-  if (s.to >= total) return { text: `${who} cleared the wall!`, ok: true };
-  return { text: gain > 0 ? `${who} broke ${gain} brick${gain === 1 ? '' : 's'} · ${left} left` : `${who} broke none · ${left} left`, ok: gain > 0 };
+  const gain = s.to - s.from, left = Math.max(0, total - s.to), gave = (s.oto || 0) - (s.ofrom || 0);   // (one short line: the words' room is two lines at most with a long name)
+  if (s.won && s.won !== s.by) return { text: `${who} broke the other side's last one!`, ok: false };
+  if (left <= 0) return { text: `${who} broke the last one!`, ok: true };
+  const more = gave > 0 ? ` · ${gave} of the other side's` : '';
+  return { text: gain > 0 ? `${who} broke ${gain} target${gain === 1 ? '' : 's'}${more} · ${left} left` : `${who} broke no targets${more} · ${left} left`, ok: gain > 0 };
 }
 export function moveText(f, who) {
   const b = f.brk;
   if (!b || b.auto) return `${who} ran out of time`;
-  const g = b.to - b.from;
-  return b.to >= b.total ? `${who} cleared the wall` : g > 0 ? `${who} broke ${g} brick${g === 1 ? '' : 's'} · ${b.total - b.to} left` : `${who} broke none · ${b.total - b.to} left`;
+  return brkResultText(b, b.total, who).text.replace(/!$/, '');
 }
 // The sounds of a go, for moveSounds: someone else's as it replays (from its inputs, at the replay's speed: the serve,
 // the bounces, each brick, its end), then the result for them: a ding for a gain, a thud for none. This phone's own go
@@ -419,22 +453,29 @@ export function sounds(f, add, won, mini, last) {
       if (!s || n > 220) continue;
       add(s[0], at(sim.t), s[1]); n++;
     }
-    add(rep.end === 'clear' ? 'sparkle' : 'thud', rep.ms);
+    add(rep.end === 'clear' && !(b.won && b.won !== b.by) ? 'sparkle' : 'thud', rep.ms);
   }
   add(b.auto ? 'thud' : b.to > b.from ? 'ding' : 'thud', pre + 250);
 }
-// The miniature: each player's wall in their own colour (the bricks they still have to break solid, the broken ones
-// faint), their paddle and ball under it, side by side, each field under its player's drawn mark.
+// The miniature. A shared wall: the one wall (plain bricks faint, each player's targets standing in their colour, a
+// broken one a dashed outline) with each player's targets broken as pips beside it. A wall each: the two fields side
+// by side under their players' drawn marks, each with its own targets standing, its paddle and ball.
 const MINI_W = 42, MINI_H = 26;
 export function miniature(mini, final) {
-  const total = brkTotal(mini), t = tune(mini), fits = t.rows * t.cols === total, rows = fits ? t.rows : Math.max(1, Math.round(Math.sqrt(total * 5 / 7))), cols = fits ? t.cols : Math.ceil(total / rows);
-  const label = `X: ${brkBroken(mini, 'X')} of ${total} bricks broken, O: ${brkBroken(mini, 'O')} of ${total}`;
-  const half = (p, x0) => {
-    const w = mini.wall[p], bw = MINI_W / cols, bh = MINI_H / rows;
-    let up = '', down = '';
-    for (let k = 0; k < total; k++) { const i = Math.floor(k / cols), j = k % cols, d = `M${(x0 + j * bw + 0.5).toFixed(1)} ${(4 + i * bh + 0.4).toFixed(1)}h${(bw - 1).toFixed(1)}v${(bh - 0.8).toFixed(1)}h-${(bw - 1).toFixed(1)}z`; if (w[k]) up += d; else down += d; }
-    return `<g class="tbrkw ${p}">${down ? `<path class="tbrkg" d="${down}"/>` : ''}${up ? `<path class="tbrkb" d="${up}"/>` : ''}<path class="tbrkt" d="M${(x0 + MINI_W / 2 + 1.2).toFixed(1)} 46.5l2.5-6"/><rect class="tbrkp ${p}" x="${(x0 + MINI_W / 2 - 8).toFixed(1)}" y="52" width="16" height="4.5" rx="2.2"/><circle class="tbrko" cx="${(x0 + MINI_W / 2).toFixed(1)}" cy="49" r="2.6"/><g class="tbrkl ${p}" transform="translate(${(x0 + 5).toFixed(1)} 55.5)">${markSvgG(p, 3.2)}</g></g>`;   // (the player's mark drawn: a letter would be too small to read)
+  const t = tune(mini), n = brkWall(mini, 'X').length, fits = t.rows * t.cols === n, rows = fits ? t.rows : Math.max(1, Math.round(Math.sqrt(n * 5 / 7))), cols = fits ? t.cols : Math.ceil(n / rows);
+  const total = brkTotal(mini, 'X'), legacy = !mini.tg, label = `Brick Break: X ${brkBroken(mini, 'X')} of ${brkTotal(mini, 'X')} target bricks broken, O ${brkBroken(mini, 'O')} of ${brkTotal(mini, 'O')}`;
+  const cellD = (x0, y0, bw, bh, k) => { const i = Math.floor(k / cols), j = k % cols; return `M${(x0 + j * bw + 0.5).toFixed(1)} ${(y0 + i * bh + 0.4).toFixed(1)}h${(bw - 1).toFixed(1)}v${(bh - 0.8).toFixed(1)}h-${(bw - 1).toFixed(1)}z`; };
+  const wallG = (w, x0, y0, W, H, who) => {                        // a wall's bricks: plain standing, each owner's targets standing and broken
+    const bw = W / cols, bh = H / rows, own = Array(n).fill(null), d = { plain: '', X: '', O: '', gX: '', gO: '' };
+    for (const q of who) for (const k of brkTargets(mini, q)) own[k] = q;
+    for (let k = 0; k < n; k++) { const o = legacy ? null : own[k]; if (o) d[(w[k] ? '' : 'g') + o] += cellD(x0, y0, bw, bh, k); else if (w[k]) d.plain += cellD(x0, y0, bw, bh, k); }
+    return `${d.plain ? `<path class="tbrkn${legacy ? ' own' : ''}" d="${d.plain}"/>` : ''}${['X', 'O'].map(q => `${d['g' + q] ? `<path class="tbrkg ${q}" d="${d['g' + q]}"/>` : ''}${d[q] ? `<path class="tbrkb ${q}" d="${d[q]}"/>` : ''}`).join('')}`;
   };
+  if (brkShared(mini)) {
+    const art = `<svg viewBox="0 0 66 62" aria-hidden="true"><rect class="tbrkf" x="0" y="0" width="66" height="62" rx="3"/>${wallG(mini.wall.S, 3, 4, 60, 34, ['X', 'O'])}<path class="tbrkt" d="M34.5 47l3-6.500"/><rect class="tbrkp N" x="23" y="53" width="20" height="4.800" rx="2.400"/><circle class="tbrko" cx="33" cy="49.500" r="2.800"/></svg>`;
+    return thumbArt(art, pipRows({ X: brkBroken(mini, 'X'), O: brkBroken(mini, 'O') }, total, true), 'tbrk tbrks', label);
+  }
+  const half = (p, x0) => `<g class="tbrkw ${p}">${wallG(mini.wall[p], x0, 4, MINI_W, MINI_H, [p])}<path class="tbrkt" d="M${(x0 + MINI_W / 2 + 1.2).toFixed(1)} 46.5l2.5-6"/><rect class="tbrkp ${p}" x="${(x0 + MINI_W / 2 - 8).toFixed(1)}" y="52" width="16" height="4.5" rx="2.2"/><circle class="tbrko" cx="${(x0 + MINI_W / 2).toFixed(1)}" cy="49" r="2.6"/><g class="tbrkl ${p}" transform="translate(${(x0 + 5).toFixed(1)} 55.5)">${markSvgG(p, 3.2)}</g></g>`;   // (the player's mark drawn: a letter would be too small to read)
   return `<div class="tbrk" aria-label="${label}"><svg viewBox="0 0 100 62" aria-hidden="true"><rect class="tbrkf" x="0" y="0" width="47" height="62" rx="3"/><rect class="tbrkf" x="53" y="0" width="47" height="62" rx="3"/>${half('X', 2.5)}${half('O', 55.5)}</svg></div>`;
 }
 export const actions = { 'brk-start': () => { ownPress(); brkGo(); } };

@@ -21,7 +21,7 @@ const back = st => E.endFlash(st);                             // (the result ov
 
 test('hot-potato: Admin only, luck, shared, 1.36.0, never in Super Chaos; its settings', () => {
   assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format], ['admin', 'luck', '1.36.0', false, false, 'shared']);
-  assert.equal(E.CLIENT_VERSION, '1.37.0');
+  assert.equal(E.CLIENT_VERSION, '1.38.0');
   assert.deepEqual(E.gameFields(T).map(f => [f.k, f.def]), [['start', 10], ['grace', 5], ['inc', 1], ['every', 2], ['cap', 100]]);
   assert.ok(E.TYPES.includes(T) && E.TEST_TYPES.includes(T));
   assert.deepEqual(E.newMini(T, E.makeRng('a')), { type: T, v: 1, holder: null, n: 0, tosses: { X: 0, O: 0 }, last: null, tick: null, boom: null });
