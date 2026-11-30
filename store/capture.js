@@ -1,11 +1,12 @@
 'use strict';
 // App Store screenshots, step 1: the real game UI, captured from this checkout's page in Playwright's Chromium at
-// 440x956 @3 (1320x2868, the 6.9" iPhone). A clean guest session: src/env.js stubbed (no Firebase project, so no staging
+// SIZE (default 402x874 @3 = 1206x2622). A clean guest session: src/env.js stubbed (no Firebase project, so no staging
 // badge, nothing online, nothing reported), the launch lineup's release switches, the state set through the page's own
 // names (src/ui/debug.js), as scripts/app-screenshots.js does. Writes store/raw/*.png (not committed).
 //   node store/capture.js [name,…]     then: node store/compose.js
 const fs = require('node:fs'), http = require('node:http'), path = require('node:path');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'raw');
+const [VW, VH] = (process.env.SIZE || '402x874').split('x').map(Number);   // the phone's CSS size, captured at 3x: 402x874 = 1206x2622, 393x852 = 1179x2556
+const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'raw', `${VW * 3}x${VH * 3}`);
 const ONLY = process.argv[2] ? process.argv[2].split(',') : null;
 const LAUNCH = ['bullseye', 'bump', 'candy', 'coins', 'wordle', 'ttt', 'c4', 'bs', 'hangman', 'hilo', 'pig', 'rl', 'plinko', 'snakes', 'rps', 'war', 'claw', 'mastermind'];
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
@@ -65,7 +66,7 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const rel = {}; for (const t of fs.readdirSync(path.join(ROOT, 'src', 'games'))) if (!['shared', 'index.js'].includes(t)) rel[t] = LAUNCH.includes(t);
   const page = async () => {
-    const ctx = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const ctx = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
     await ctx.addInitScript(rel => { try { localStorage.setItem('tiger-tac-toe.v4.onboard', JSON.stringify({ done: true, quiet: true, n: 9, speed: false })); localStorage.setItem('tiger-tac-toe.v4.releases', JSON.stringify(rel)); } catch (e) { /* (none) */ } }, rel);
     await ctx.route('**/src/env.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.TTC_ENV={};' }));
     await ctx.route(/gstatic|firebase|cdnjs|googleapis|recaptcha/, r => r.abort());
@@ -75,7 +76,7 @@ async function main() {
   };
   const shot = async (p, name, wait = 500) => { await p.evaluate(() => document.fonts.ready); await sleep(wait); await p.screenshot({ path: path.join(OUT, name + '.png') }); console.log('  ' + name + '.png'); };
   const want = n => !ONLY || ONLY.includes(n);
-  const BOARD = [['candy', 'bullseye', 'c4', 'plinko', 'claw', 'bs', 'snakes', 'rl', 'pig'], { 0: 'X', 2: 'O', 4: 'X', 7: 'O' }, [0, 3, 0, 3, 0, 5, 6, 0, 3], 'store'];
+  const BOARD = [['candy', 'bullseye', 'c4', 'plinko', 'hangman', 'bs', 'snakes', 'rl', 'pig'], { 0: 'X', 2: 'O', 4: 'X', 7: 'O' }, [0, 3, 0, 3, 0, 5, 6, 0, 3], 'store'];
   module.exports.steps && await module.exports.steps({ page, shot, want, board, openMini, BOARD, sleep, url });
   await b.close(); srv.close();
 }
