@@ -6586,6 +6586,130 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .g-ml .mlbtn { height: 54px; }
 .tmlw.col .tpic { width: 60cqw; } .tml { width: 100%; display: block; } .tmle { fill: #7a5a34; stroke: var(--ink); stroke-width: 2; } .tmlb { fill: #9a6a44; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .tmlh { fill: var(--sea); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .tmly { fill: var(--ink); } .tmln { fill: #f08aa0; stroke: var(--ink); stroke-width: 1; } .tmlm { stroke: var(--wood-2); stroke-width: 3.4; stroke-linecap: round; } .tmlk { fill: var(--wood); stroke: var(--ink); stroke-width: 2; }
 /* [/moles] */
+/* [reversi] Reversi: the tallies, the felt board (n by n, sized from the room it has), the line in its own room */
+.g-rv { width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 8px; }
+.g-rv > * { flex: none; }
+.g-rv .rvbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.rvboard { width: min(100cqw, 100cqh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); gap: 3px; padding: 5px; box-sizing: border-box; background: var(--ink); border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); touch-action: none; }
+.rvc { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 7px; background: var(--felt-green); container-type: size; font: inherit; }
+.rvc:nth-child(odd) { background: color-mix(in srgb, var(--felt-green) 88%, #fff); }
+.rvc > .rvd { --tk: 76cqw; grid-area: 1 / 1; }
+.rvc.last::after { content: ''; position: absolute; inset: 6%; border: 2.5px dashed var(--paper); border-radius: 6px; opacity: .8; pointer-events: none; }
+button.rvc.can { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.rvc.can > i { width: 30cqw; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed var(--ink); background: var(--x); opacity: .55; }
+button.rvc.can.O > i { background: var(--o); }
+button.rvc.can:active > i { opacity: 1; transform: scale(1.5); }
+button.rvc.can:disabled > i { opacity: .2; }
+.rvboard.play .rvc.new > .rvd { animation: rvdrop var(--pl) cubic-bezier(.3, 1.5, .5, 1) both; }
+.rvboard.play .rvc.flip > .rvd.old { animation: rvout calc(var(--fl) / 2) var(--t) ease-in both; }
+.rvboard.play .rvc.flip > .rvd.nw { animation: rvin calc(var(--fl) / 2) calc(var(--t) + var(--fl) / 2) cubic-bezier(.3, 1.4, .5, 1) both; }
+.rvboard:not(.play) .rvc.flip > .rvd.old { display: none; }
+@keyframes rvdrop { from { transform: scale(1.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes rvout { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes rvin { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.rvline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 20px/28px var(--font-display); letter-spacing: .02em; }
+.trvw.col .tpic { width: 44cqw; } .trvs { width: 100%; display: block; } .trvb { fill: var(--felt-green); stroke: var(--ink); stroke-width: 2; } .trvl { stroke: var(--ink); stroke-width: .9; opacity: .55; fill: none; } .trvd { stroke: var(--ink); stroke-width: 1.2; } .trvd.X { fill: var(--x); } .trvd.O { fill: var(--o); }
+/* [/reversi] */
+/* [paintball] Paintball (src/games/paintball/view.js; its moments are rules.js PBT, on the field as --fly the ball's
+   flight, --t its landing, --spl the splat, --shw the other player shown). The field: the walls being shot at along the
+   top, the shooter's own along the bottom, the shooter between them. Flat tokens, ink outlines. */
+.g-pb { width: min(var(--gw), 460px); height: min(var(--gh), 560px); display: flex; flex-direction: column; gap: 8px; --pc: var(--x); --qc: var(--o); }
+.g-pb.pc-O { --pc: var(--o); --qc: var(--x); }
+.g-pb > * { flex: none; }
+.pbfield { position: relative; flex: 1 1 0; min-height: 170px; container-type: size; display: grid; grid-template-rows: 36fr 28fr 36fr; border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); background: linear-gradient(#9bd873, #63b24c); overflow: hidden; touch-action: none; }
+.pbrow { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 3cqw; padding: 0 4cqw; align-items: end; min-height: 0; }
+.pbrow.top { padding-top: 9cqh; } .pbrow.bot { padding-bottom: 3cqh; }
+.pbw { position: relative; display: block; min-width: 0; height: min(100%, 26cqh); margin: 0; padding: 0; border: 0; background: none; box-shadow: none; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; font: inherit; }
+.pbwsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.pbpost { fill: var(--wood-2); stroke: var(--ink); stroke-width: 1.6; } .pbplank { fill: var(--wood); stroke: var(--ink); stroke-width: 1.8; } .pbnail { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+button.pbw { cursor: pointer; }
+button.pbw.tg .pbaim { position: absolute; z-index: 2; left: 50%; top: 50%; width: min(34%, 9cqh); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle, var(--pc) 0 22%, #fff 23% 48%, var(--pc) 49%); box-shadow: 0 2px 0 var(--ink); }
+button.pbw.tg.wait .pbaim { opacity: .28; filter: grayscale(1); }
+button.pbw.tg:not(:disabled):active .pbaim { scale: 1.25; }
+button.pbw.own.ask .pbplank { animation: pbask 1s ease-in-out infinite alternate; }
+button.pbw.own.sel .pbplank { fill: color-mix(in srgb, var(--wood) 70%, var(--pc)); }
+@keyframes pbask { from { fill: var(--wood); } to { fill: color-mix(in srgb, var(--wood) 55%, #fff); } }
+.pbwho { position: absolute; left: 50%; bottom: 62%; translate: -50% 0; display: grid; place-items: center; z-index: 0; --tk: min(11cqh, 15cqw); }
+.pbwho > * { grid-area: 1 / 1; }
+.pbwho.mine { bottom: 74%; opacity: .95; }
+.pbw > .pbwsvg { z-index: 1; }
+.pbwho .pbsplat { width: 150%; height: 150%; z-index: 2; }
+.pbsplat { display: block; overflow: visible; } .pbsplat path, .pbsplat circle { fill: var(--pc); stroke: var(--ink); stroke-width: 1.4; }
+.pbhit { position: absolute; left: 50%; top: 52%; width: min(70%, 17cqh); aspect-ratio: 1; translate: -50% -50%; z-index: 2; }
+.pbhit .pbsplat { width: 100%; height: 100%; }
+.pbfield.shot .pbhit { animation: pbsplat var(--spl) var(--t) cubic-bezier(.3, 1.6, .5, 1) both; }
+.pbfield.shot .pbwho.hit, .pbfield.shot .pbwho.safe { animation: pbpeek var(--shw) calc(var(--t) + var(--spl) * .5) cubic-bezier(.3, 1.4, .5, 1) both; bottom: 78%; }
+.pbfield.shot .pbwho.hit .pbsplat { animation: pbsplat var(--spl) calc(var(--t) + var(--spl) * .7) cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes pbsplat { from { scale: .1; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes pbpeek { from { translate: -50% 110%; opacity: 0; } 30% { opacity: 1; } to { translate: -50% 0; opacity: 1; } }
+.pbmid { position: relative; min-height: 0; }
+.pbgun { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; display: grid; place-items: center; --tk: min(13cqh, 17cqw); }
+.pbgun .pbbar { position: absolute; left: 50%; bottom: 82%; width: 22%; height: 46%; translate: -50% 0; border: 2.5px solid var(--ink); border-radius: 4px 4px 2px 2px; background: #5b6b7a; }
+.pbfield.shot .pbgun { animation: pbkick calc(var(--fly) * .6) ease-out both; }
+@keyframes pbkick { 0% { translate: -50% 0; } 25% { translate: -50% 14%; } 100% { translate: -50% 0; } }
+.pbball { position: absolute; left: 50%; bottom: 60%; width: min(5cqh, 7cqw); aspect-ratio: 1; margin-left: calc(min(5cqh, 7cqw) / -2); border-radius: 50%; border: 2.5px solid var(--ink); background: var(--pc); z-index: 3; animation: pbfly var(--fly) cubic-bezier(.3, .1, .7, 1) both; }
+@keyframes pbfly { from { translate: 0 0; opacity: 1; } 96% { opacity: 1; } to { translate: calc((var(--tx) - 50) * .92cqw) -46cqh; opacity: 0; } }
+.pbline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.pbline.ok { color: var(--green); } .pbline.no { color: var(--muted); }
+.tpbw.col .tpic { width: 62cqw; } .tpb { width: 100%; display: block; } .tpbp { fill: var(--wood-2); stroke: var(--ink); stroke-width: 1; } .tpbk { fill: var(--wood); stroke: var(--ink); stroke-width: 1.3; } .tpbs { fill: var(--sea); stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
+/* [/paintball] */
+/* [timeline] History Line (src/games/timeline/view.js; its moments are rules.js TLT, on the pieces as --t, --j the
+   verdict, --pl, --mv, --dl). The line down the screen (rows share its room: --rows), the gaps between them, the mover's
+   hand under it, Place. Flat rows, ink outlines; a row's left edge in its placer's colour while its move plays. */
+.g-hy { width: min(var(--gw), 460px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 6px; --pc: var(--x); }
+.g-hy.pc-O { --pc: var(--o); }
+.g-hy > * { flex: none; }
+.g-hy .hybox { flex: 1 1 0; min-height: 90px; container-type: size; }
+.hyboard { position: relative; height: 100cqh; display: flex; flex-direction: column; justify-content: center; padding: 2px 4px 2px 16px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); overflow: hidden;
+  --rh: min(30px, calc((100cqh - 10px) / (var(--rows) + (var(--rows) + 1) * .34))); --fs: clamp(10px, calc(var(--rh) * .56), 14.5px); }
+.hyboard::before { content: ''; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--ink); opacity: .8; }
+.hyrow, .hytry { position: relative; flex: none; height: var(--rh); display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 7px; background: #fff; font-size: var(--fs); line-height: 1; }
+.hyrow::before { content: ''; position: absolute; left: -12.5px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--ink); }
+.hyy { flex: none; min-width: 3.2em; font: 400 1.12em/1 var(--font-display); letter-spacing: .02em; }
+.hyt { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; padding-right: .15em; }
+.hygap { position: relative; flex: none; height: calc(var(--rh) * .34); min-height: 0; margin: 0; padding: 0; border: 0; background: none; display: block; width: 100%; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
+.hygap > i { position: absolute; left: 0; right: 0; top: 50%; height: 0; border-top: 2.5px dashed transparent; }
+button.hygap.live { cursor: pointer; z-index: 2; }
+button.hygap.live::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, min(26px, calc(var(--rh) * 1.1))); translate: 0 -50%; }   /* (the tap's room: the gap and half a row either side) */
+button.hygap.live > i { border-top-color: color-mix(in srgb, var(--ink) 45%, transparent); }
+button.hygap.live > i::after { content: '+'; position: absolute; right: 2px; top: 50%; translate: 0 -54%; width: 1.3em; height: 1.3em; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; font: 700 calc(var(--fs) * .95)/1 var(--font-text); }
+button.hygap.on > i { border-top: 4px solid var(--pc); }
+button.hygap.on > i::after { content: ''; background: var(--pc); }
+.hygap.bad > i { border-top: 3px solid var(--x); animation: hybad .5s var(--t) both; }
+@keyframes hybad { from { opacity: 0; } 30% { opacity: 1; } to { opacity: .0; } }
+.hyboard.play .hyrow.new { border-left: 6px solid var(--pc); animation: hyin var(--pl) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; }
+.hyboard.play .hyrow.new .hyy { animation: appearin .2s var(--j) both; }
+.hyboard.play .hyrow.new.ok { animation: hyin var(--pl) cubic-bezier(.3, 1.4, .5, 1) both, hyok .5s var(--j) both; }
+.hyrow.last { border-left: 6px solid var(--muted); } .hyrow.last.ok { border-left-color: var(--green); }
+@keyframes hyin { from { opacity: 0; scale: 1.12 1.5; } to { opacity: 1; scale: 1; } }
+@keyframes hyok { 0% { background: #fff; } 35% { background: color-mix(in srgb, var(--green) 45%, #fff); } 100% { background: #fff; } }
+.hytry { position: absolute; left: 16px; right: 4px; top: calc(50% - (var(--n) * var(--rh) + (var(--n) + 1) * var(--rh) * .34) / 2 + var(--at) * var(--rh) * 1.34 - var(--rh) * .33); z-index: 3; border-left: 6px solid var(--pc); box-shadow: 0 3px 0 var(--ink); animation: hyin var(--pl) cubic-bezier(.3, 1.4, .5, 1) both, hygone .22s var(--j) forwards; }
+@keyframes hygone { to { opacity: 0; scale: .9; visibility: hidden; } }
+.hysay { margin: 0; height: 24px; text-align: center; white-space: nowrap; font: 400 20px/26px var(--font-display); letter-spacing: .02em; }
+.hysay.ok { color: var(--green); } .hysay.no { color: var(--x); }
+.hyhand { display: grid; grid-template-rows: repeat(var(--h, 5), 25px); gap: 3px; }
+.hycard { display: flex; align-items: center; min-width: 0; height: 25px; margin: 0; padding: 0 8px; box-sizing: border-box; border: 2px solid var(--ink); border-left: 7px solid var(--pc); border-radius: 7px; background: #fff; font: 700 13px/1 var(--font-text); color: var(--ink); text-align: left; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
+button.hycard { cursor: pointer; box-shadow: 0 2px 0 var(--ink); }
+button.hycard.sel { background: var(--ink); color: var(--o); box-shadow: none; translate: 0 2px; }
+button.hycard:disabled { opacity: .6; }
+.hyhand.play .hycard.new { animation: hyin var(--dl) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; }
+.g-hy .hybtn { height: 46px; }
+@media (max-height: 700px) { .hyhand { grid-template-rows: repeat(var(--h, 5), 22px); gap: 2px; } .hycard { height: 22px; font-size: 12.5px; } .g-hy .hybtn { height: 42px; } }
+.thyw.col .tpic { width: 46cqw; } .thy { width: 100%; display: block; } .thys { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; } .thyd { fill: var(--ink); } .thyr { fill: #fff; stroke: var(--ink); stroke-width: 1.8; } .thyn { fill: var(--gold); stroke: var(--ink); stroke-width: 1.8; } .thya { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* [/timeline] */
+/* [roadhop] Road Hop: the tallies, the road (a canvas, 7 squares across by its lanes and two kerbs), the line, Go */
+.g-rh { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
+.g-rh > * { flex: none; }
+.g-rh .rhbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.rhfield { position: relative; width: min(100cqw, calc(100cqh * 7 / var(--rows, 7))); aspect-ratio: 7 / var(--rows, 7); border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #3d4455; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+main.scr.mini:has(.g-rh.run), main.scr.mini:has(.g-rh.run) * { touch-action: none; -webkit-user-select: none; user-select: none; }
+main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }   /* an attempt under way: held to the square until it goes in */
+.rhcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rhline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.rhline.ok { color: var(--green); } .rhline.no { color: var(--muted); }
+.g-rh .rhbtn { height: 54px; }
+.trhw.col .tpic { width: 60cqw; } .trh { width: 100%; display: block; } .trhg { fill: #7cc45c; stroke: var(--ink); stroke-width: 2; } .trhr { fill: #3d4455; } .trhd { stroke: #fff; stroke-width: 1.6; opacity: .6; } .trhc { fill: var(--sea); stroke: var(--ink); stroke-width: 1.5; } .trhc.b { fill: var(--purple); } .trht { fill: var(--gold); stroke: var(--ink); stroke-width: 1.4; } .trhh { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .trha { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* [/roadhop] */
 
 /* Rhythm Tap: tallies, the stage (a canvas, 100 by 120), the result line, Go. */
 .g-rt { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }

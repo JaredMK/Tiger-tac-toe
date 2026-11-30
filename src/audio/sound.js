@@ -692,6 +692,22 @@ def('mlPop', 0.12, (c, d, t) => { sfxTone(c, d, t, 300, .09, { to: 620, type: 't
 def('mlBonk', 0.3, (c, d, t) => { sfxNoise(c, d, t, .045, { f: 700, filter: 'lowpass', vol: .7, att: .001 }); sfxTone(c, d, t, 210, .08, { to: 110, vol: .6, att: .002 }); sfxTone(c, d, t + .05, 660, .07, { to: 990, type: 'triangle', vol: .3, att: .004 }); sfxTone(c, d, t + .12, 880, .12, { to: 1320, type: 'triangle', vol: .24, att: .004 }); }, { level: .6 });   // one of your own bonked: the mallet's thwack and a springy boing up
 def('mlOops', 0.34, (c, d, t) => { sfxNoise(c, d, t, .045, { f: 700, filter: 'lowpass', vol: .6, att: .001 }); sfxTone(c, d, t, 210, .08, { to: 110, vol: .5, att: .002 }); sfxTone(c, d, t + .06, 392, .12, { to: 277, type: 'square', vol: .2, att: .004 }); sfxTone(c, d, t + .18, 277, .14, { to: 185, type: 'square', vol: .2, att: .004 }); }, { level: .5 });   // the other player's bonked: the thwack, then two notes sagging
 def('mlWhiff', 0.16, (c, d, t) => { sfxNoise(c, d, t, .07, { f: 1500, q: .8, vol: .22, att: .02 }); sfxTone(c, d, t + .05, 130, .07, { to: 80, vol: .4, att: .003 }); }, { level: .34, vary: true });   // a miss: the swish of the mallet and its thud on the grass
+// [reversi] Reversi
+def('rvPlace', 0.14, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 1200, filter: 'lowpass', vol: .5, att: .001 }); sfxTone(c, d, t, 240, .09, { to: 150, vol: .5, att: .002 }); }, { level: .5, vary: true });   // a disc set down on the felt: a soft knock
+def('rvFlip', 0.1, (c, d, t) => { sfxTone(c, d, t, 720, .05, { to: 980, type: 'triangle', vol: .4, att: .002 }); sfxNoise(c, d, t, .02, { f: 3000, q: 1.5, vol: .16, att: .001 }); }, { level: .4 });   // a disc turning over: a short rising click (played higher down a run)
+// [paintball] Paintball
+def('pbShot', 0.14, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 1800, q: .9, vol: .5, att: .001 }); sfxTone(c, d, t, 520, .08, { to: 180, vol: .45, att: .002 }); }, { level: .5, vary: true });   // the marker fires: a hollow pop of air
+def('pbSplat', 0.2, (c, d, t) => { sfxNoise(c, d, t, .11, { f: 650, filter: 'lowpass', vol: .7, att: .002 }); sfxTone(c, d, t, 170, .09, { to: 90, vol: .4, att: .002 }); }, { level: .5, vary: true });   // paint on wood: a wet slap
+def('pbHit', 0.36, (c, d, t) => { sfxTone(c, d, t, 660, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .09, 880, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .18, 1320, .16, { type: 'triangle', vol: .34, att: .004 }); }, { level: .5 });   // a hit: three notes up
+def('pbMiss', 0.2, (c, d, t) => { sfxTone(c, d, t, 300, .1, { to: 210, type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .1, 210, .09, { to: 160, type: 'triangle', vol: .3, att: .004 }); }, { level: .4 });   // a miss: two notes sagging
+// [timeline] History Line
+def('tlRight', 0.3, (c, d, t) => { sfxTone(c, d, t, 784, .1, { type: 'triangle', vol: .42, att: .004 }); sfxTone(c, d, t + .1, 1175, .18, { type: 'triangle', vol: .4, att: .004 }); }, { level: .5 });   // an event in its right place: two notes up
+def('tlWrong', 0.3, (c, d, t) => { sfxTone(c, d, t, 233, .13, { to: 196, type: 'square', vol: .24, att: .004 }); sfxTone(c, d, t + .13, 175, .15, { to: 147, type: 'square', vol: .24, att: .004 }); }, { level: .42 });   // an event in the wrong place: two low notes down
+// [roadhop] Road Hop
+def('rhHop', 0.09, (c, d, t) => sfxTone(c, d, t, 430, .06, { to: 640, type: 'triangle', vol: .36, att: .003 }), { level: .36, vary: true });   // a hop: a short rising blip
+def('rhPick', 0.22, (c, d, t) => { sfxTone(c, d, t, 880, .07, { type: 'triangle', vol: .4, att: .003 }); sfxTone(c, d, t + .07, 1320, .12, { type: 'triangle', vol: .36, att: .003 }); }, { level: .5 });   // one of your tokens picked up: two bright notes (higher for each one carried)
+def('rhCrash', 0.34, (c, d, t) => { sfxNoise(c, d, t, .16, { f: 500, filter: 'lowpass', vol: .8, att: .001 }); sfxTone(c, d, t, 160, .14, { to: 60, vol: .6, att: .002 }); sfxTone(c, d, t + .05, 620, .1, { to: 420, type: 'square', vol: .16, att: .004 }); }, { level: .6 });   // under a car: a thump, a crunch and a short horn
+def('rhHome', 0.4, (c, d, t) => { sfxTone(c, d, t, 660, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .09, 880, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .18, 1320, .18, { type: 'triangle', vol: .36, att: .004 }); }, { level: .55 });   // the far kerb: three notes up
 // [/hibachi-chef]
 //
 // [rally] Road Race: its sounds (names start `rr`)

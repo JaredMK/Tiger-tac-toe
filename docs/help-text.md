@@ -322,6 +322,12 @@ Race Play: You each have your own number from 1 to {hi}. Guess yours: you'll be 
 Race Win: Guess your number first. No guess limit.
 Lineup card: Guess the number and hear higher or lower. Find it before your guesses run out.
 
+## History Line [timeline]
+Category: More brain
+Play: The line shows events in the order they happened. Pick one of your {hand} events, pick the gap where it belongs, and place it. Right: it stays. Wrong: it moves to its true place and you draw a new event.
+Win: Empty your hand first.
+Lineup card: Place each event where it belongs in history. Mostly knowledge; a little luck in the events you draw.
+
 ## Home Run Heroes [homer]
 Category: More skill
 Play: Step up for {pitches} pitches. Tap to swing as the ball crosses the plate. Perfect timing is a home run; close is only a hit.
@@ -436,6 +442,12 @@ Play: Reveal, then tap the odd shade within {secs} seconds.{goAgain}
 Win: Find {goal}.
 Lineup card: Reveal the tiles, then tap the odd shade out before time runs out. Find enough first.
 
+## Paintball [paintball]
+Category: More luck
+Play: The other player hides behind one of {walls} walls. Tap a wall to shoot it: a hit if they are behind it.{hideText}
+Win: First to {hits} hits.
+Lineup card: Shoot the wall the other player hides behind. Mostly luck: a one-in-three guess a shot.
+
 ## Patterns [patterns]
 Category: More brain
 Play: Pick what comes next, or what's missing.
@@ -504,6 +516,12 @@ Play: You both build one picture puzzle. Draw a piece: it fits next to a piece o
 Win: Place more than half of the pieces.
 Lineup card: Build one picture puzzle together, a piece a go. Place more than half the pieces to win.
 
+## Reversi [reversi]
+Category: More brain
+Play: Place a disc so that a straight line of the other player's discs is trapped between it and another of yours: they all flip to you. No such move? You pass.
+Win: When neither player can move, most discs wins.
+Lineup card: Trap the other player's discs between yours to flip them. All skill: every move is yours to read.
+
 ## Rhythm Tap [rhythm]
 Category: More skill
 Play: A turn is one round of {secs} seconds. Notes come down three lanes to the beat. Tap a lane as its note reaches the line: right on the beat is Perfect, 2 points; close is Good, 1 point.{livesText}
@@ -527,6 +545,12 @@ Category: More luck
 Play: Spin the safe wheel or the risky one. Keep spinning to build points, then bank. A skull loses them. The risky wheel pays more, with more skulls.
 Win: Reach {target} first.
 Lineup card: Spin the safe wheel or the risky one, then bank. A skull loses your points. Reach the target first.
+
+## Road Hop [roadhop]
+Category: More skill
+Play: A turn is one crossing. Swipe or tap to hop a square at a time. Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, or a token with the other player's mark, ends your turn and you drop what you carry.
+Win: First to bank {target} tokens.
+Lineup card: Hop across traffic, grab your tokens and bank them on the far side. Mostly skill: your timing, your nerve.
 
 ## Road Race [rally]
 Category: More skill

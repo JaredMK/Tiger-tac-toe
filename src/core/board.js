@@ -214,7 +214,8 @@ export function playMove(state, i, m, rng, opts) {
   };
   const game = rulesOf(mini.type);
   if (game.moveFlash) game.moveFlash(m, p, range, bjFrom, mini, flash);
-  const sm = repMove(m), rep = repNorm(opts.rep);                 // the replay: the move (small enough to ride) and the mover's inputs before it (core/replay.js)
+  const priv = typeof game.privateMove === 'function' && !!game.privateMove(mini, m);   // a move that holds something the other player must not see (Paintball's pick of a wall to hide behind): neither it nor the taps that made it ride the flash
+  const sm = priv ? undefined : repMove(m), rep = priv ? null : repNorm(opts.rep);   // the replay: the move (small enough to ride) and the mover's inputs before it (core/replay.js)
   if (sm !== undefined) flash.m = sm;
   if (rep) flash.rep = rep;
   if (outcome === 'win') {

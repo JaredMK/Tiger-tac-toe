@@ -14,7 +14,7 @@ const fresh = (tune, seed) => { E.setTune(T, tune || null); try { return E.newMi
 
 test('hibachi-chef: Admin only, luck, shared, 1.37.0, never in Super Chaos; its settings and its start', () => {
   assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'luck', '1.37.0', false, false, 'shared', 1]);
-  assert.equal(E.CLIENT_VERSION, '1.38.0');
+  assert.equal(E.CLIENT_VERSION, '1.39.0');
   assert.deepEqual(E.gameFields(T).map(f => [f.k, f.def]), [['diners', 5], ['goal', 3]]);
   assert.ok(E.TYPES.includes(T) && E.TEST_TYPES.includes(T));
   assert.deepEqual(fresh(), { type: T, v: 1, seat: [null, null, null, null, null], score: { X: 0, O: 0 }, throws: 0, last: null });

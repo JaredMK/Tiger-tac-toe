@@ -1,0 +1,216 @@
+// Road Hop: the screen, the miniature, the move's words and sounds, and this phone's attempt.
+// The field is a canvas, seen from above: the near kerb at the bottom, the lanes of the mover's own road, the far
+// kerb at the top. Cars (never a player's colour) run along their lanes; tokens lie on the road, each a disc in its
+// owner's colour with their drawn mark: the mover's own ringed in light (pick these up), the other player's ringed
+// dark and dashed (never touch). The hopper is the mover's own disc: it hops a square at a time, in an arc with a
+// shadow, the tokens it carries stacked on its back. This phone's attempt is live from Go (ui/round.js), stepped with
+// the engine's own simulation (rules.js: fixed steps, each hop logged at its step), so it goes in as its inputs and the
+// server plays them through again: a swipe (each 16 px of it a hop, so a long drag is several) or a tap on the side
+// of the hopper to go, or the arrow keys. It ends on the far kerb (BANKED!), under a car (SPLAT!), on the other
+// player's token (OOPS!) or out of time. Someone else's attempt plays here from its inputs, step for step, then its
+// result; the attempt this phone just played is not replayed to it.
+import { RH, rhBefore, rhCarX, rhCfg, rhLog, rhMs, rhRaw, rhStart, rhStep, rhUnlog } from './rules.js';
+import { SND, ownPress } from '../../audio/sound.js';
+import { haptic } from '../../net/platform.js';
+import { REDUCED, app, state } from '../../ui/app.js';
+import { shownSq } from '../../ui/chaos.js';
+import { fxAt } from '../../ui/fx.js';
+import { arcTally, lateAt, pips } from '../../ui/progress.js';
+import { makeRound } from '../../ui/round.js';
+import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
+import { stage } from '../../ui/stage.js';
+import { pipRows, thumbArt } from '../../ui/thumbs.js';
+import { skipFlash } from '../../ui/turns.js';
+
+export const ownLine = true;
+export const replay = { synth: () => [] };                         // the move is an attempt: played from its inputs, in the flash
+const other = p => (p === 'X' ? 'O' : 'X');
+let src = null, hooked = false, ptr = null, mineKey = null, outro = null;   // mineKey: the attempt this phone just made { sq, p, try }; outro: its last moment, kept while its result shows
+const reps = new WeakMap(), skipped = new WeakSet();
+const isOwn = (a, zoom) => !!(a && a.rh && mineKey && mineKey.sq === zoom && a.rh.by === mineKey.p && a.rh.try === mineKey.try && !a.rh.auto);
+// One step of an attempt shown here (this phone's own, or a replay's), noting what it did for the drawing and, with
+// `loud`, sounding it (buzzing too for this phone's own).
+function tick(v, d, loud, own) {
+  const sim = v.sim; rhStep(sim, d);
+  if (sim.last === 'hop' || sim.last === 'pick') { if (loud) SND.play(sim.last === 'pick' ? 'rhPick' : 'rhHop', sim.last === 'pick' ? { rate: 1 + 0.12 * (sim.carry - 1) } : undefined); if (own) haptic(sim.last === 'pick' ? 'medium' : 'tap'); }
+  if (sim.end && v.endN == null) { v.endN = sim.n; if (loud) SND.play(sim.end === 'home' ? 'rhHome' : sim.end === 'car' ? 'rhCrash' : sim.end === 'opp' ? 'buzz' : 'thud'); if (own) haptic(sim.end === 'home' ? 'success' : 'error'); }
+}
+const round = makeRound('roadhop', {
+  mine: () => !!src && src.mine,
+  begin: (mini, p) => ({ sim: rhStart(mini, p), pairs: [], queue: [], endN: null, endAt: null, try: mini.n[p] }),
+  step: (L, ms) => {
+    const want = Math.floor(ms * RH.hz / 1000);
+    while (L.sim.n < want && !L.sim.end) {
+      let d = null;
+      if (L.queue.length && L.sim.want == null && L.sim.cool <= 1) { d = L.queue.shift(); L.pairs.push([L.sim.n, d]); }   // (a hop asked for goes in as the last one is done: up to two wait)
+      tick(L, d, true, true);
+    }
+    if (L.sim.end && L.endAt == null) L.endAt = ms;
+    return !(L.sim.end && ms > L.endAt + (RH.end[L.sim.end] || 500));
+  },
+  move: L => {
+    if (L.sim.n === 0) tick(L, null, false, false);              // (at least one step: an attempt of none is no attempt)
+    mineKey = { sq: L.sq, p: L.p, try: L.try }; outro = { L, sq: L.sq };
+    return { log: rhLog(L.pairs), steps: L.sim.n, end: L.sim.end || 'stop', got: L.sim.carry };
+  },
+  go: () => go(),
+});
+const ask = d => { const L = round.live; if (!L || L.sim.end) return; if (L.queue.length < 2) L.queue.push(d); };
+function hook() {
+  if (hooked || !app || typeof app.addEventListener !== 'function') return;
+  hooked = true;
+  const on = e => !!round.live && state.screen === 'mini' && runInputAt(e.target) && e.target.closest && !!e.target.closest('.g-rh');
+  app.addEventListener('pointerdown', e => { if (!on(e)) return; ownPress(); ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, hops: 0 }; e.preventDefault(); }, { passive: false });
+  app.addEventListener('pointermove', e => {
+    if (!ptr || ptr.id !== e.pointerId || !round.live) return;
+    const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
+    ask(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy < 0 ? 0 : 2)); ptr.x = e.clientX; ptr.y = e.clientY; ptr.hops++;
+  });
+  const up = e => {
+    const p0 = ptr; if (!p0 || p0.id !== e.pointerId) return; ptr = null;
+    const L = round.live, cv = app.querySelector('canvas.rhcv');
+    if (!L || !cv || p0.hops || Math.hypot(e.clientX - p0.x0, e.clientY - p0.y0) > 10) return;
+    const b = cv.getBoundingClientRect(), u = b.width / RH.cols, rows = L.sim.c.lanes + 2, hx = b.left + (L.sim.x + 0.5) * u, hy = b.top + (rows - 1 - L.sim.y + 0.5) * u, dx = e.clientX - hx, dy = e.clientY - hy;   // a tap: the side of the hopper it fell on
+    ask(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy < 0 ? 0 : 2));
+  };
+  app.addEventListener('pointerup', up); app.addEventListener('pointercancel', () => { ptr = null; });
+  ['touchstart', 'touchmove'].forEach(ev => app.addEventListener(ev, e => { if (round.live && runInputAt(e.target) && e.target.closest && e.target.closest('.g-rh') && e.cancelable) e.preventDefault(); }, { passive: false }));
+  if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') document.addEventListener('keydown', e => { const k = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (k != null && round.live) { e.preventDefault(); ask(k); } });
+}
+export const actions = { 'rh-go': () => { ownPress(); if (!round.live) { SND.play('go'); round.start(); } } };
+
+// ---- the drawing (u: a square in pixels; row 0 is the near kerb, at the bottom) ----
+const CARS = ['#5b6fb5', '#4e9d8a', '#8b6fc0', '#e9e9f0', '#6b7a8f', '#3f8fbf'];
+function mark(c, p, x, y, r, w, ink) {
+  c.lineCap = 'round';
+  for (const [col, lw] of [[ink, w * 2.1], ['#fff', w]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); if (p === 'X') { c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); } else c.arc(x, y, r * 1.1, 0, 7); c.stroke(); }
+}
+function disc(c, P, p, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = p === 'O' ? P.O : P.X; c.fill(); c.lineWidth = Math.max(1.5, r * 0.16); c.strokeStyle = P.ink; c.stroke(); mark(c, p, x, y, r * 0.42, Math.max(1.2, r * 0.17), P.ink); }
+function burst(c, u, x, y, k, col, P, word) {
+  c.save(); c.translate(x, y); c.rotate(-0.1); c.globalAlpha = k > 0.75 ? Math.max(0, 1 - (k - 0.75) / 0.25) : 1; c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, u * 0.05); c.lineJoin = 'round';
+  const s = 0.6 + 0.5 * Math.min(1, k * 5);
+  c.beginPath(); for (let a = 0; a < 20; a++) { const rr = (a % 2 ? 0.62 : 1) * u * s, an = a * Math.PI / 10; c.lineTo(Math.cos(an) * rr * 1.35, Math.sin(an) * rr * 0.8); } c.closePath(); c.fill(); c.stroke();
+  c.font = `400 ${Math.round(u * 0.5 * s)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText(word, 0, u * 0.04);
+  c.restore();
+}
+// A road at one moment: sim (an attempt as it stands), frac (how far into its next step, for the cars' and the hop's
+// glide), v its notes (endN: the step it ended on), now for the lights that breathe.
+function scene(c, W, H, P, sim, frac, v, now) {
+  const rows = sim.c.lanes + 2, u = W / RH.cols, Y = r => (rows - 1 - r) * u, by = sim.p, t = sim.n + (sim.end ? 0 : frac);
+  c.fillStyle = '#7cc45c'; c.fillRect(0, 0, W, H);                                                   // the kerbs: grass, with a paved edge to the road
+  c.fillStyle = '#3d4455'; c.fillRect(0, Y(sim.c.lanes), W, sim.c.lanes * u);                        // the road
+  c.fillStyle = '#d9d4c7'; c.fillRect(0, Y(0) - u * 0.1, W, u * 0.1); c.fillRect(0, Y(sim.c.lanes), W, u * 0.1);
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1.5, u * 0.05); c.setLineDash([u * 0.32, u * 0.3]);
+  for (let r = 2; r <= sim.c.lanes; r++) { c.beginPath(); c.moveTo(0, Y(r - 1)); c.lineTo(W, Y(r - 1)); c.stroke(); }
+  c.setLineDash([]);
+  for (let x = 0; x < RH.cols; x++) { c.fillStyle = x % 2 ? (by === 'O' ? P.O : P.X) : '#fff'; c.fillRect(x * u, Y(sim.c.lanes + 1), u, u * 0.16); }   // the far kerb's edge: a banner in the mover's colour
+  c.fillStyle = P.ink; c.fillRect(0, Y(sim.c.lanes + 1) + u * 0.16, W, Math.max(1.5, u * 0.04));
+  for (const tk of sim.tok) {                                                                        // the tokens on the road
+    const x = (tk[1] + 0.5) * u, y = Y(tk[0]) + u * 0.5, own = tk[2] === by;
+    if (own) { c.beginPath(); c.arc(x, y, u * (0.4 + 0.03 * Math.sin(now / 220 + tk[1])), 0, 7); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(2, u * 0.07); c.stroke(); }
+    else { c.beginPath(); c.arc(x, y, u * 0.41, 0, 7); c.setLineDash([u * 0.12, u * 0.1]); c.strokeStyle = P.ink; c.lineWidth = Math.max(2, u * 0.07); c.stroke(); c.setLineDash([]); }
+    disc(c, P, tk[2], x, y, u * 0.29);
+  }
+  const f = sim.end ? 1 : Math.max(0, Math.min(1, (t - sim.hopAt) / (RH.hop * 0.8))), e = f < 1 ? 1 - (1 - f) * (1 - f) : 1;   // the hopper: gliding from its last square, up in an arc
+  const hx = (sim.px + (sim.x - sim.px) * e + 0.5) * u, hy = Y(sim.py + (sim.y - sim.py) * e) + u * 0.5, lift = f < 1 ? Math.sin(Math.PI * f) * u * 0.3 : 0, dead = sim.end === 'car';
+  const drawHopper = () => {
+    c.fillStyle = 'rgba(10,12,24,.3)'; c.beginPath(); c.ellipse(hx, hy + u * 0.3, u * 0.3 * (1 - lift / u * 0.6), u * 0.12, 0, 0, 7); c.fill();
+    c.save(); c.translate(hx, hy - lift); if (dead) c.scale(1.3, 0.55); else c.scale(1 + lift / u * 0.25, 1 + lift / u * 0.25);
+    disc(c, P, by, 0, 0, u * 0.36);
+    for (let k = 0; k < sim.carry && !dead; k++) disc(c, P, by, u * (0.24 - k * 0.2), -u * (0.36 + k * 0.02), u * 0.14);   // what it carries, on its back
+    c.restore();
+  };
+  if (!dead) drawHopper();
+  sim.lanes.forEach((lane, i) => {                                                                   // the cars
+    const y = Y(i + 1) + u * 0.17, h = u * 0.66;
+    lane.cars.forEach((car, k) => {
+      const x = rhCarX(lane, car, t, sim.phase) / RH.Q * u, w = car.len / RH.Q * u;
+      if (x > W || x + w < 0) return;
+      c.fillStyle = 'rgba(10,12,24,.28)'; c.beginPath(); c.roundRect(x + u * 0.05, y + u * 0.09, w, h, u * 0.16); c.fill();
+      c.fillStyle = CARS[(i * 2 + k) % CARS.length]; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, u * 0.055); c.beginPath(); c.roundRect(x, y, w, h, u * 0.16); c.fill(); c.stroke();
+      const front = lane.dir > 0 ? x + w : x, sgn = lane.dir > 0 ? -1 : 1;
+      c.fillStyle = '#bfe3f2'; c.beginPath(); c.roundRect(front + sgn * w * 0.42 - (sgn < 0 ? 0 : 0) - (sgn > 0 ? 0 : w * 0.2), y + h * 0.16, w * 0.2, h * 0.68, u * 0.05); c.fill(); c.stroke();   // the windscreen, towards its front
+      c.fillStyle = '#fff6c9'; c.beginPath(); c.arc(front + sgn * u * 0.07, y + h * 0.24, u * 0.055, 0, 7); c.arc(front + sgn * u * 0.07, y + h * 0.76, u * 0.055, 0, 7); c.fill();
+    });
+  });
+  if (dead) drawHopper();
+  if (sim.end && v && v.endN != null) {                                                              // how it ended, where it ended
+    const k = Math.min(1, ((v.endAtMs != null ? now - v.endAtMs : 0)) / 650), col = sim.end === 'home' ? (by === 'O' ? P.O : P.X) : sim.end === 'car' ? '#fff' : sim.end === 'opp' ? '#fff' : '#e9e9f0';
+    burst(c, u, Math.max(u * 1.3, Math.min(W - u * 1.3, hx)), Math.max(u * 0.9, hy - u * 0.55), REDUCED ? 0.4 : k, col, P, sim.end === 'home' ? (sim.carry ? `+${sim.carry}!` : 'ACROSS') : sim.end === 'car' ? 'SPLAT!' : sim.end === 'opp' ? 'OOPS!' : 'TIME!');
+  }
+}
+// Someone else's attempt, ready to play from its inputs.
+function repOf(f) {
+  if (reps.has(f)) return reps.get(f);
+  const sq = shownSq(f.square), b = f.rh; let rep = null;
+  if (sq && b && !b.auto) { const raw = rhRaw(b), ms = rhMs(b); rep = { p: b.by, mini0: rhBefore(sq.mini, b), log: rhUnlog(b.log, b.steps) || [], steps: b.steps, ms, speed: ms > 0 ? raw / ms : 1, end: b.end, sim: null, k: 0, endN: null, endAtMs: null }; }
+  reps.set(f, rep); return rep;
+}
+function repTo(rep, T, now) {                                       // the replay stepped on to T seconds into the attempt
+  if (!rep.sim || rep.sim.n > T * RH.hz + 1) { rep.sim = rhStart(rep.mini0, rep.p); rep.k = 0; rep.endN = null; rep.endAtMs = null; }
+  const want = Math.min(rep.steps, Math.floor(T * RH.hz + 1e-6));
+  while (rep.sim.n < want && !rep.sim.end) { let d = null; if (rep.k < rep.log.length && rep.log[rep.k][0] === rep.sim.n) d = rep.log[rep.k++][1]; tick(rep, d, false, false); }
+  if (rep.sim.n >= rep.steps && !rep.sim.end) { rep.sim.end = rep.end === 'stop' ? 'time' : rep.end; rep.endN = rep.sim.n; }
+  if (rep.sim.end && rep.endAtMs == null) rep.endAtMs = now;
+}
+export function rhPre(f, zoom) { return f && f.rh && !f.rh.auto && !f.timeout && !REDUCED && !isOwn(f, zoom) ? rhMs(f.rh) + (RH.end[f.rh.end] || 0) : 0; }
+const go = stage('canvas.rhcv', (c, W, H, now) => {
+  round.tick(now);
+  if (!src) return false;
+  const P = runColours(), L = round.live && round.on(src.zoom) ? round.live : null;
+  c.clearRect(0, 0, W, H);
+  if (L) {                                                          // this phone's attempt
+    const ms = now - L.t0; if (L.sim.end && L.endAtMs == null) L.endAtMs = now;
+    scene(c, W, H, P, L.sim, ms * RH.hz / 1000 - Math.floor(ms * RH.hz / 1000), L, now);
+    drawTimeBar(c, W, H, 1 - L.sim.n / L.sim.max, P);
+    return true;
+  }
+  const a = src.a, pre = a ? rhPre(a, src.zoom) : 0, start = a ? fxAt('move', a) : null;
+  if (pre && start != null) {                                       // someone else's attempt, as it played
+    const rep = repOf(a);
+    if (rep) { const e = Math.max(0, now - start), T = Math.min(e, rep.ms) * rep.speed / 1000; repTo(rep, T, now); scene(c, W, H, P, rep.sim, rep.sim.end ? 0 : T * RH.hz - Math.floor(T * RH.hz), rep, now); drawTimeBar(c, W, H, 1 - rep.sim.n / rep.sim.max, P); return e < pre + 1200; }
+  }
+  const O = outro && outro.sq === src.zoom && (a ? isOwn(a, src.zoom) : mineKey && src.mini.n[mineKey.p] === mineKey.try) ? outro : null;
+  if (O) { scene(c, W, H, P, O.L.sim, 0, O.L, now); return now - (O.L.endAtMs || now) < 900; }   // this phone's own, just made: its last moment while it goes in and its result shows
+  scene(c, W, H, P, rhStart(src.mini, src.by), 0, null, now);        // at rest: the road of the player on the move, as their next attempt will find it
+  return false;
+});
+function words(l) {
+  if (l.auto) return 'Out of time';
+  if (l.end === 'home') return l.banked ? `Banked ${l.banked}!` : 'Across with nothing';
+  const drop = l.got ? `: dropped ${l.got}` : '';
+  return l.end === 'car' ? `Hit by a car${drop}` : l.end === 'opp' ? `Wrong token${drop}` : `Out of time${drop}`;
+}
+export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
+  hook();
+  const c = rhCfg(mini), s = a && a.rh ? a.rh : null, o = { view, locked, turn }, on = round.on(state.zoom), own = !!s && isOwn(a, state.zoom), pre = s ? rhPre(a, state.zoom) : 0;
+  const rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest, by = s ? s.by : turn, mine = !view && !s && !locked && !d;
+  const tal = p => arcTally(p, o, pips(p, mini.bank[p], c.target, !!(s && s.banked && s.by === p), pre + 150));
+  const line = s ? `<p ${lateAt('rhline ' + (s.banked ? 'ok' : 'no'), pre)} role="status">${words(s)}</p>` : `<p class="rhline${l && !on ? (l.banked ? ' ok' : ' no') : ''}">${l && !on ? words(l) : ''}</p>`;
+  src = { mini, a: s ? a : null, by, mine, zoom: state.zoom };
+  const btn = view ? '' : `<button class="big ${turn} rhbtn" data-act="rh-go"${mine && !on ? '' : ' disabled'}>${on ? 'Hop!' : 'Go'}</button>`;
+  go();
+  if (own && typeof queueMicrotask === 'function' && !skipped.has(a)) queueMicrotask(() => { if (state.flash === a && fxAt('move', a) != null && !skipped.has(a)) { skipped.add(a); skipFlash(); } });   // this phone's own attempt: seen as it was played, so its result comes at once
+  return `<div class="g-rh pc-${by}${on ? ' run' : ''}"><div class="ctals${c.target > 5 ? ' two' : ''}">${tal('X')}${tal('O')}</div><div class="rhbox"><div class="rhfield${on ? ' live' : ''}" style="--rows:${mini.lanes + 2}"><canvas class="rhcv" aria-label="The road: lanes of cars, tokens to pick up, the far side"></canvas></div></div>${line}${btn}</div>`;
+}
+// The miniature: a strip of road with a car, a token and the hopper setting out, over each player's tokens banked as pips.
+export function miniature(mini, final) {
+  const c = rhCfg(mini);
+  const art = '<svg class="trh" viewBox="0 0 60 44" aria-hidden="true"><rect class="trhg" x="1" y="1" width="58" height="42" rx="4"/><rect class="trhr" x="1" y="9" width="58" height="24"/><path class="trhd" d="M4 21h8M18 21h8M32 21h8M46 21h8"/><rect class="trhc" x="30" y="11.500" width="20" height="7.500" rx="2.500"/><rect class="trhc b" x="8" y="23" width="18" height="7.500" rx="2.500"/><circle class="trht" cx="16" cy="15" r="3.400"/><circle class="trhh" cx="38" cy="38" r="4.200"/><path class="trha" d="M38 32v-6m-2.600 2.600L38 26l2.600 2.600"/></svg>';
+  return thumbArt(art, pipRows(mini.bank, c.target), 'trhw col', `Road Hop: X ${mini.bank.X}, O ${mini.bank.O} of ${c.target} tokens banked`);
+}
+export function moveText(f, who) { const s = f.rh; return !s ? `${who} tried a crossing` : s.auto ? `${who} ran out of time` : s.end === 'home' ? `${who} crossed and banked ${s.banked}` : s.end === 'car' ? `${who} was hit by a car` : s.end === 'opp' ? `${who} touched the wrong token` : `${who} ran out of time`; }
+// Someone else's attempt, as it replays: each hop and pick-up at its moment (from the inputs), its end, then the
+// result. This phone's own sounded as it was played.
+export function sounds(f, add, won, mini, last) {
+  const s = f.rh; if (!s || isOwn(f, f.square)) return;
+  const pre = rhPre(f, f.square), rep = pre ? repOf(f) : null;
+  if (rep) {
+    const sim = rhStart(rep.mini0, rep.p), at = n => Math.round(n * 1000 / RH.hz / rep.speed); let k = 0, n = 0;
+    add('go', 0);
+    while (sim.n < rep.steps && !sim.end) { let d = null; if (k < rep.log.length && rep.log[k][0] === sim.n) d = rep.log[k++][1]; rhStep(sim, d); if ((sim.last === 'hop' || sim.last === 'pick') && n++ < 80) add(sim.last === 'pick' ? 'rhPick' : 'rhHop', at(sim.n)); }
+    add(s.end === 'home' ? 'rhHome' : s.end === 'car' ? 'rhCrash' : s.end === 'opp' ? 'buzz' : 'thud', rep.ms);
+  }
+  add(s.banked ? 'ding' : 'thud', pre + 250);
+}
