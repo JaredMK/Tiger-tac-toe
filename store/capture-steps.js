@@ -7,7 +7,7 @@ module.exports = async ({ page, shot, want, board, openMini, BOARD }) => {
     await shot(p, 'board', 900); await ctx.close();
   }
   // Mini-games in action: a square of the board opened, a few real moves played into it.
-  for (const [name, i, plays] of [['candy', 0, 7], ['bullseye', 1, 6], ['plinko', 3, 5], ['claw', 4, 4], ['bs', 5, 6], ['snakes', 6, 7], ['rl', 7, 4], ['c4', 2, 9]]) {
+  for (const [name, i, plays] of [['candy', 0, 7], ['bullseye', 1, 6], ['plinko', 3, 5], ['claw', 4, 4], ['bs', 5, 6], ['snakes', 6, 7], ['rl', 7, 4], ['c4', 2, 16]]) {
     if (!want(name) && !want('minis')) continue;
     const { ctx, p } = await page();
     const B = [BOARD[0], {}, BOARD[0].map((t, k) => (k === i ? plays : 0)), 'store-' + name];

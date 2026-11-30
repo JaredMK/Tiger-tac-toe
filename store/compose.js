@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, '..'), RAW = path.join(__dirname, 'raw'), OUT 
 const STICKERS = [['FREE TO PLAY', 'y'], ['NO ADS', 'r'], ['NEW GAMES<br>EVERY WEEK', 'c']];
 const SHOTS = [
   { out: '01-every-square-is-a-game', raw: 'board', head: 'Tic tac toe, but<br><em>every square</em><br>is a game', stickers: 'board' },
-  { out: '02-win-the-game-take-the-square', raw: 'mini-bullseye-700', head: 'Win the game,<br><em>take the square</em>' },
+  { out: '02-win-the-game-take-the-square', raw: 'mini-c4', head: 'Win the game,<br><em>take the square</em>' },
   { out: '03-different-games-every-match', raw: 'mini-snakes', head: '<em>Different games</em><br>every match' },
   { out: '04-three-in-a-row-wins', raw: 'win', head: '<em>Three in a row</em><br>wins' },
   { out: '05-play-a-friend-with-a-code', raw: 'room', head: 'Play a friend<br><em>with a code</em>' },
