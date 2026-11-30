@@ -12,6 +12,11 @@ module.exports = async ({ page, shot, want, board, openMini, BOARD }) => {
     const { ctx, p } = await page();
     const B = [BOARD[0], {}, BOARD[0].map((t, k) => (k === i ? plays : 0)), 'store-' + name];
     await p.evaluate(board, B); await p.evaluate(openMini, [i]);
+    if (name === 'bullseye') {   // a throw landing in the bullseye (the aiming lines fade as the dart flies): no sweep line across the board
+      await p.waitForTimeout(800);
+      await p.evaluate(() => attemptMove({ x: 0.5, y: 0.452 }));
+      for (const ms of [700, 1000, 1300]) { await p.waitForTimeout(ms === 700 ? 700 : 300); await p.screenshot({ path: require('node:path').join(__dirname, 'raw', `mini-bullseye-${ms}.png`) }); }
+    }
     await shot(p, 'mini-' + name, 1500); await ctx.close();
   }
   if (want('win')) {
