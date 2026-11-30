@@ -2,6 +2,39 @@
 import { randInt } from '../../core/random.js';
 import { goAgain, tune } from '../../core/tune.js';
 import { bsCandidates, bsN, bsPlacements, bsSea } from './rules.js';
+import { fleetHeat, fleetHitsBy, fleetOther, fleetTotal } from './fleet.js';
+
+// The shared grid (fleet.js): the computer fires where the other side's ships still most often fit, never at its own;
+// round a hit not yet part of a sunk ship first. Easy: any open cell, or beside a loose hit (aiTargetEasy %); Normal
+// the hottest cell; Hard the hottest, keeping to one colour of a checkerboard while it hunts (every ship of 2 or more
+// crosses both). needs: the other side's cells still afloat, plus the search to find them.
+function fleetNeeds(pm, p) {
+  const total = fleetTotal(pm.sizes || [1]), got = fleetHitsBy(pm, p).length, left = Math.max(0, total - got);
+  const open = (pm.revealed || []).filter(r => !r).length - Math.max(0, total - fleetHitsBy(pm, fleetOther(p)).length);
+  if (!left) return 1;
+  return Math.max(1, left + Math.log2(Math.max(1, open / left)) / (goAgain(pm) ? 2 : 1));
+}
+function fleetBest(pm, me, rng, ctx) {
+  const N = pm.n, mine = pm.mine || [], { heat, loose, own } = fleetHeat(pm, me, mine);
+  const open = pm.revealed.map((r, k) => (!r && !own.has(k) ? k : -1)).filter(k => k >= 0);
+  if (!open.length) return { move: 0, q: 0, shared: true };
+  const pick = list => list[randInt(rng, list.length)];
+  const level = ctx && ctx.level;
+  if (level === 'easy') {
+    const near = open.filter(k => loose.some(h => Math.abs(h - k) === N || (Math.abs(h - k) === 1 && Math.floor(h / N) === Math.floor(k / N))));
+    const t = tune(pm).aiTargetEasy, pct = t != null && t !== '' && Number.isFinite(Number(t)) ? Number(t) : 90;
+    return { move: pick(near.length && rng() * 100 < pct ? near : open), q: 0, shared: true };
+  }
+  let pool = open;
+  if (level === 'hard' && !loose.length && Math.min(...(pm.sizes || [1])) >= 2) {
+    const col = k => (Math.floor(k / N) + k % N) % 2, sum = c => open.filter(k => col(k) === c).reduce((a, k) => a + heat[k], 0);
+    const c = sum(0) >= sum(1) ? 0 : 1; pool = open.filter(k => col(k) === c); if (!pool.length) pool = open;
+  }
+  const top = Math.max(...pool.map(k => heat[k]));
+  const best = top > 0 ? pool.filter(k => heat[k] === top) : pool;
+  const tot = open.reduce((a, k) => a + heat[k], 0) || 1;
+  return { move: pick(best), q: top / tot, shared: true };
+}
 
 // Race mode (core/race.js, `rv: 2`): the computer fires at its own sea (pm.side[me]) for its own ship; the other
 // side's sea is open too (their needs from their own shots), and a shot of its own tells nothing of theirs: Hard plays
@@ -13,6 +46,7 @@ const raceEst = (sh, len, N) => {                                // about how ma
   return Math.max(1, through * Math.pow(1 - miss / Math.max(1, cells - hits), len - hits));
 };
 export function needs(pm, p) {
+  if (pm.fleet) return fleetNeeds(pm, p);
   if (pm.race && !(pm.side && pm.side[p])) {                     // (a race square from before the rework: the other side from their shape)
     const sh = (pm.shape && pm.shape[p]) || {}, n = raceEst(sh, pm.len, bsN(pm));
     return Math.max(1, pm.len - (sh.hits || 0) + (n <= 1 ? 0 : Math.log2(n) / 2));
@@ -21,6 +55,7 @@ export function needs(pm, p) {
   return Math.max(1, sea.len - sea.hits.length + (n <= 1 ? 0 : Math.log2(n) / (goAgain(pm) ? 2 : 1)));   // ("Go again on success" off: a shot a turn)
 }
 export function best(pm, me, rng, style, ctx) {
+  if (pm.fleet) return fleetBest(pm, me, rng, ctx);
   // Fire where the ship most often still fits, given every hit and miss (so around a hit once there
   // is one); between equals, the shot most likely to sink it.
   const race = !!pm.race;

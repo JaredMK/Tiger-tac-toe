@@ -2,6 +2,7 @@
 import { randInt } from '../../core/random.js';
 import { RACE_V, raceDealt, raceSide } from '../../core/race.js';
 import { goAgain, tuneLive } from '../../core/tune.js';
+import { fleetApply, fleetCells, fleetCreate, fleetOther, fleetSizes, fleetView } from './fleet.js';
 
 // Sea Battle: one hidden ship on a 4x4 grid, 1 to 4 cells long, lying across or down. Both players fire at it.
 export const BS = { n: 4, names: { 4: 'Carrier', 3: 'Submarine', 2: 'Destroyer', 1: 'Patrol Boat' }, sc: 5, scLen: 3 };   // sc, scLen: Super Chaos's sea and ship (a Submarine on 5x5)
@@ -43,7 +44,9 @@ export function bsPlacements(len, N = BS.n) {
   return out;
 }
 export function create(type, rng, opts) {
-  const c = tuneLive(type), N = c.n, ship = bsShip(rng, N, c.len === 'Random' ? 0 : Number(c.len) || 3, 1, 4);   // (the admin's settings: the sea, the ship's length or Random 1 to 4, the mode)
+  const c = tuneLive(type);
+  if (c.board === 'grid' && !(opts && opts.shared)) return fleetCreate(type, rng, Number(c.gridN) || 5, fleetSizes(c.ships, Number(c.gridN) || 5));   // the shared grid (fleet.js); two on one phone always the classic sea (each must not see the other's ships)
+  const N = c.n, ship = bsShip(rng, N, c.len === 'Random' ? 0 : Number(c.len) || 3, 1, 4);   // (the admin's settings: the sea, the ship's length or Random 1 to 4, the mode)
   const base = Object.assign({ type }, N !== BS.n ? { n: N } : {}, { len: ship.length });
   if (raceDealt(type, opts)) {                                    // a race: a ship each, the same length, placed apart (redrawn while the two lie the same)
     let other = bsShip(rng, N, ship.length);
@@ -56,6 +59,7 @@ export function apply(mini, p, m, rng, idx, sc) {   // (sc: a Super Chaos round,
   // One shot at one cell. A hit or a miss is shown; the ship's direction never is. A hit that does not
   // sink it fires again at once (the turn goes on until a miss or the sinking shot); the shot that
   // hits its last cell sinks it and claims the square. (Race: the shot lands on p's own sea alone.)
+  if (mini.fleet) return fleetApply(mini, p, m, idx, !!sc || goAgain(mini));
   const ship = bsShipOf(mini, p), part = mini.race ? raceSide(mini, p) : mini;
   if (!part || !ship) return { ok: false, reason: 'bad' };
   if (mini.race) { const sea = bsSea(mini, p); part.revealed = sea.revealed; part.hits = sea.hits; }   // (a race part as the database may have left it: its lists whole again)
@@ -67,7 +71,8 @@ export function apply(mini, p, m, rng, idx, sc) {   // (sc: a Super Chaos round,
   if (ship.every(k => part.hits.includes(k))) return { ok: true, outcome: 'win', cells: ship.slice(), note: 'sunk' };
   return { ok: true, outcome: 'continue', note: 'hit', again: !!sc || goAgain(mini) };   // (a hit fires again only with "Go again on success" on; always in a Super Chaos round)
 }
-export function publicView(mini) {
+export function publicView(mini, forSide) {
+  if (mini.fleet) return fleetView(mini, forSide);
   const v = Object.assign({ type: 'bs', len: mini.len }, mini.n ? { n: mini.n } : {});
   if (mini.race) return Object.assign(v, { race: true, side: JSON.parse(JSON.stringify(mini.side || {})) });   // (a race: both players' seas, open; the ships stay out)
   return Object.assign(v, { revealed: mini.revealed.slice(), hits: mini.hits.slice() });
@@ -84,24 +89,38 @@ export function bsCandidates(pm) {
   return bsPlacements(pm.len, bsN(pm)).filter(cells => pm.hits.every(h => cells.includes(h)) && !cells.some(k => miss.has(k)));
 }
 export function randomMove(mini, p, rng, from, empties) {
+  if (mini.fleet) { const own = new Set(fleetCells(mini.ships && mini.ships[p])); return from(mini.revealed.map((c, k) => (!c && !own.has(k) ? k : -1)).filter(k => k >= 0)); }
   return from(empties(bsSea(mini, p).revealed, c => !c));
 }
 export function moveFlash(m, p, range, bjFrom, mini, flash) {
+  if (mini.fleet) {                                              // the shared grid: a hit, and the ship it sank (public from then on)
+    flash.fleet = true; flash.hit = (mini.hits || []).includes(m); flash.len = mini.len;
+    const s = ((mini.sunk || {})[fleetOther(p)] || []).find(c => c.includes(m)); if (s) flash.sank = s.slice();
+    return;
+  }
   flash.hit = (bsSea(mini, p).hits || []).includes(m); flash.len = mini.len; return;
 }
 export function secret(mini) {
+  if (mini.fleet) return mini.ships ? { ships: JSON.parse(JSON.stringify(mini.ships)) } : null;   // (both fleets, top-level: fullState puts them back whole)
   if (mini.race && mini.tg) return { tg: JSON.parse(JSON.stringify(mini.tg)) };   // (a race: both players' ships, top-level: core/records.js fullState puts them back with Object.assign)
   return mini.ship ? { ship: mini.ship.slice() } : null;
 }
 export function hide(m, k, st) {
-  delete m.ship; delete m.tg; return;
+  delete m.ship; delete m.tg; if (m.fleet) delete m.ships; return;
+}
+// The shared grid: each side's own fleet on its own channel (games/{id}/sides/{side}), never the other's.
+export function sidePart(mini, p) { return mini.fleet && mini.ships && Array.isArray(mini.ships[p]) ? { own: JSON.parse(JSON.stringify(mini.ships[p])) } : null; }
+export function sideMerge(mini, p, part) {
+  if (!mini.fleet || !part || !Array.isArray(part.own)) return;
+  const N = mini.n, ok = part.own.every(s => Array.isArray(s) && s.every(k => Number.isInteger(k) && k >= 0 && k < N * N));
+  if (ok) mini.ships = Object.assign({ X: null, O: null }, mini.ships, { [p]: part.own });
 }
 // A shot's timings (ms, at the game's pace; the stylesheet's Sea Battle figures are these): the shell lands at `land`;
 // a miss's ripples or a hit's burst have played by `shot`; the sinking shot: the ship surfaces, then goes under from
 // `under`, all of it over by `sunk`.
 export const BST = { land: 340, shot: 800, under: 950, sunk: 1600 };
 export function flashMs(f, winLen, won) {
-  return won ? BST.sunk : BST.shot;
+  return won || (f && f.fleet && f.sank) ? BST.sunk : BST.shot;
 }
 // Super Chaos: a Submarine (3 cells, across or down) on a 5x5 sea. A move fires as in a match: a hit fires
 // again, until a miss or the shot that hits its last part (the timeout rule: one shot); that shot is a plain

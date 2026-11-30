@@ -1,5 +1,5 @@
 // Shuffleboard: its names, its "?" explainer, its icon, its release default and its settings.
-import { FLICK_TUNE } from '../shared/flick.js';
+import { flickTune } from '../shared/flick.js';
 
 export const info = { name: 'Shuffleboard', hint: 'Flick a puck up the lane. The far zones score most. First to 10 wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
@@ -24,7 +24,7 @@ export const TUNE = [
   { k: 'spread', label: 'Spread: how far off its aim a puck may stop (% of the distance)', def: 3, min: 0, max: 15, step: 0.5, group: 'Board' },
   { k: 'knock', label: 'Shared lane: a struck puck goes on this much of the way left (%)', def: 70, min: 20, max: 100, step: 5, group: 'Board' },
   { k: 'knockLoss', label: 'Shared lane: a puck knocked off costs its owner this much of its points (%)', def: 50, min: 0, max: 100, step: 10, group: 'Board' },
-  ...FLICK_TUNE,
+  ...flickTune(0.3, 2.1),   // (the view's flatter curve: the softest reaches 45, the hardest 112, view.js SHUF_FLICK)
   { k: 'aiErr', label: 'Distance error (%)', def: 16, min: 0, max: 40, step: 0.5, group: 'Computer: Normal' },
   { k: 'aiErrHard', label: 'Distance error (%)', def: 10.5, min: 0, max: 40, step: 0.5, group: 'Computer: Hard' },
   { k: 'aiErrEasy', label: 'Distance error (%)', def: 22, min: 0, max: 40, step: 0.5, group: 'Computer: Easy' },

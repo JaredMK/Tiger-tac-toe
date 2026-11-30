@@ -1379,6 +1379,11 @@ b.O { box-shadow: inset 0 -.38em 0 var(--o-soft); }
 .d3d { transform: rotateY(-90deg) translateZ(calc(var(--ds) / 2)); }
 .d3e { transform: rotateX(90deg) translateZ(calc(var(--ds) / 2)); }
 .d3g { background: #e4d6b4; transform: rotateX(-90deg) translateZ(calc(var(--ds) / 2)); }
+/* a solid die (die3d o.solid): an ink core a hair inside each face, so where the faces' rounded corners meet the die shows its own edge, never the table */
+.d3k { position: absolute; inset: 0; background: var(--ink); border-radius: 3%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.d3k.d3a { transform: translateZ(calc(var(--ds) / 2 - 1.5px)); } .d3k.d3b { transform: rotateY(180deg) translateZ(calc(var(--ds) / 2 - 1.5px)); }
+.d3k.d3c { transform: rotateY(90deg) translateZ(calc(var(--ds) / 2 - 1.5px)); } .d3k.d3d { transform: rotateY(-90deg) translateZ(calc(var(--ds) / 2 - 1.5px)); }
+.d3k.d3e { transform: rotateX(90deg) translateZ(calc(var(--ds) / 2 - 1.5px)); } .d3k.d3g { background: var(--ink); transform: rotateX(-90deg) translateZ(calc(var(--ds) / 2 - 1.5px)); }
 .d3octa .d3solid { transform: rotateX(-35.264deg) rotateY(-45deg); }   /* the octahedron turned so its first face looks at the player, point up */
 .d3t { position: absolute; left: 10.15%; width: 79.7%; height: 69.02%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }   /* a triangular face, its middle on the die's middle */
 .d3t svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -6710,6 +6715,13 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .g-rh .rhbtn { height: 54px; }
 .trhw.col .tpic { width: 60cqw; } .trh { width: 100%; display: block; } .trhg { fill: #7cc45c; stroke: var(--ink); stroke-width: 2; } .trhr { fill: #3d4455; } .trhd { stroke: #fff; stroke-width: 1.6; opacity: .6; } .trhc { fill: var(--sea); stroke: var(--ink); stroke-width: 1.5; } .trhc.b { fill: var(--purple); } .trht { fill: var(--gold); stroke: var(--ink); stroke-width: 1.4; } .trhh { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .trha { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* [/roadhop] */
+/* Rock Paper Scissors, opponent picks: the row that sets the other player's next throw (small hands), lit until one is chosen */
+.rpsset { display: grid; grid-template-columns: auto repeat(3, 44px); gap: 6px; align-items: center; justify-content: center; height: 46px; flex: none; }
+.rpssetl { font: 700 14px/1.1 'Comic Neue', 'Comic Sans MS', sans-serif; white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
+.rpssetb { width: 44px; height: 44px; padding: 3px; display: grid; place-items: center; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--paper); box-shadow: 0 2px 0 var(--ink); cursor: pointer; }
+.rpssetb .rpsv { width: 100%; height: 100%; } .rpssetb.on { background: var(--ink); box-shadow: none; translate: 0 2px; } .rpssetb.on .rpcf { fill: var(--o); }
+.rpsset.ask .rpssetb { animation: rpsask 1s ease-in-out infinite alternate; } @keyframes rpsask { to { background: #fff3c4; } }
+.g-risky.pgd .rrnums .pgface { display: grid; place-items: center; width: 100%; height: 100%; } .g-risky.pgd .rrnums .pgface svg { width: 84%; height: 84%; display: block; }   /* Pig: the pig-out number drawn as the pig */
 
 /* Rhythm Tap: tallies, the stage (a canvas, 100 by 120), the result line, Go. */
 .g-rt { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
@@ -6741,6 +6753,7 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .bdwell { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * var(--r)); border: 3.5px solid var(--ink); border-radius: 10px; background-color: #26324a; background-image: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: var(--u) var(--u); background-position: -1px -1px; box-shadow: 0 4px 0 var(--ink); box-sizing: border-box; }
 .bdc { position: absolute; left: calc(var(--u) * var(--x)); bottom: calc(var(--u) * var(--y)); width: var(--u); height: var(--u); box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 22%; background: var(--bk); box-shadow: inset 0 calc(var(--u) * .14) 0 rgba(255, 255, 255, .45), inset 0 calc(var(--u) * -.12) 0 rgba(22, 18, 16, .18); pointer-events: none; }
 .k1 { --bk: #35c2b4; } .k2 { --bk: #a77be8; } .k3 { --bk: #6ecf58; } .k4 { --bk: #f29a3f; } .k9 { --bk: #8b93a1; }
+.bdc.k5, .bdnext.k5 { --bk: #35c2e0; } .bdc.k6, .bdnext.k6 { --bk: #f4cf3a; } .bdc.k7, .bdnext.k7 { --bk: #a77be8; } .bdc.k8, .bdnext.k8 { --bk: #6ecf58; } .bdgrid.v2 .bdc.k9, .bdnext.k9 { --bk: #f0707a; } .bdc.k10, .bdnext.k10 { --bk: #4f7ee0; } .bdc.k11, .bdnext.k11 { --bk: #f29a3f; } .bdc.k30 { --bk: #8b93a1; }   /* the seven tetrominoes (v 2: I O T S Z J L), and their junk rows */
 .bdc.ghost { background: transparent; border-style: dashed; border-color: rgba(255, 255, 255, .7); box-shadow: none; }
 .bdc.drop { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both; }
 @keyframes bdfall { from { transform: translateY(calc(var(--u) * var(--from) * -1)); } 85% { transform: translateY(0) scaleY(.9); } to { transform: none; } }
@@ -7358,3 +7371,27 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 }
 /* [/hibachi-chef] */
 
+/* Sea Battle's shared grid (bs fleet.js): bigger seas, this phone's own ships, the two fleets under the sea, the miniature */
+.bsgrid.n6 { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); --bgp: 4px; gap: var(--bgp); }
+.bsgrid.n7 { grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr); --bgp: 3px; gap: var(--bgp); --bp: 5px; }
+.bsgrid.n8 { grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); --bgp: 3px; gap: var(--bgp); --bp: 5px; }
+.bsgrid.n6 .cell.sea, .bsgrid.n7 .cell.sea, .bsgrid.n8 .cell.sea { border-width: 2px; border-radius: 10px 7px 10px 8px; }
+.g-bs.bsfl { --bg: min(var(--gw), calc(var(--gh) - 104px), 560px); gap: 8px; }
+.bsgrid .cell.sea.ship.bsmine .bseg { transform: none; }
+.bsgrid .cell.sea.ship.bsmine { --bsf: color-mix(in srgb, var(--sky) 70%, #fff); }
+.bsgrid .cell.sea.ship.bshitship .bseg .hull { filter: brightness(.82); }
+.bsfleet { width: var(--bg); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.bsfr { display: flex; flex-direction: column; gap: 3px; min-height: 50px; padding: 4px 8px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px 10px 15px 11px / 11px 15px 10px 14px; min-width: 0; }
+.bsfr small { font-size: var(--txt-min); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: .2em; }
+.bsfr > span { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.bsfr .sil { height: 14px; width: auto; flex: none; overflow: visible; }
+.bsfr .sil .hull { fill: #fff; stroke: var(--ink); stroke-width: 10; stroke-linejoin: round; }
+.bsfr .sil .port { fill: var(--ink); }
+.bsfr .sil .hull.hit.X { fill: var(--x); } .bsfr .sil .hull.hit.O { fill: var(--o); }
+.bsfr .sil.sunk { opacity: .9; }
+.tg.sea.gn { grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); width: 50cqw; height: 50cqw; gap: 1px; }
+.tbsfp { display: flex; flex-direction: column; gap: 2cqw; }
+.tbsfp span { display: flex; gap: 1.5cqw; justify-content: center; }
+.tbsfp i { width: 7cqw; height: 7cqw; min-width: 6px; min-height: 6px; border-radius: 2px; border: 1.5px solid var(--ink); background: #fff; }
+.tbsfp .X i.on { background: var(--x); } .tbsfp .O i.on { background: var(--o); }
+.tbs.tbsf { flex-direction: row; gap: 4cqw; }

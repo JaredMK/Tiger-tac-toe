@@ -45,11 +45,18 @@ const SC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const scNow = () => !!(state.sc && ['board', 'mini'].includes(state.screen)) || (state.screen === 'setup' && chaosSetup());
 // Race mode (core/race.js): the open square's own mode, else the mode the game would be dealt in now (never on a shared phone).
 const raceNow = t => { const sq = state.screen === 'mini' && state.squares && state.squares[state.zoom]; if (sq && sq.mini && sq.mini.type === t) return isRace(sq.mini); return raceDealt(t, dealOpts(state)); };
+// A game's own other words for the square open or the one dealt now (meta.js explainerFor(mini | null, settings): Sea Battle's shared grid).
+function altExplainer(t) {
+  const f = GAMES[t] && GAMES[t].meta.explainerFor; if (!f) return null;
+  const sq = state.screen === 'mini' && state.squares && state.squares[state.zoom], open = sq && sq.mini && sq.mini.type === t ? sq.mini : null;
+  if (!open && dealOpts(state).shared) return null;   // (two on one phone: always the classic sea)
+  try { return f(open, open ? tune(open) : tuneLive(t)) || null; } catch (e) { return null; }
+}
 export function explainOf(t) {
   if (t === 'superchaos') return SC_EXPLAIN;
   if (t === 'mode') return MODE_EXPLAIN;
   if (t === 'timer') return TIMER_EXPLAIN;
-  return fillTune(t, (scNow() && GAMES[t] && GAMES[t].meta.scExplainer) || (GAMES[t] && GAMES[t].meta.raceExplainer && raceNow(t) && GAMES[t].meta.raceExplainer) || EXPLAIN[t]);
+  return fillTune(t, (scNow() && GAMES[t] && GAMES[t].meta.scExplainer) || altExplainer(t) || (GAMES[t] && GAMES[t].meta.raceExplainer && raceNow(t) && GAMES[t].meta.raceExplainer) || EXPLAIN[t]);
 }
 // A setting in the text ({k}: meta.js TUNE, or a game's own config named in its EXPLAIN_KEYS): the square's own
 // value when it is open, else the one dealt now.

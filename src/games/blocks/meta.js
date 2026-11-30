@@ -2,7 +2,7 @@
 
 export const info = { name: 'Block Drop', hint: 'Drop pieces to fill rows. A full row clears. First to 4 rows wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
-export const minVersion = '1.25.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.40.0';   // (1.40.0: November 2026, see CLAUDE.md) the oldest client version that has this game (core/client.js)
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const explainer = { name: 'Block Drop', play: 'You get {pieces} pieces a turn. Tap a column to line the piece up, turn it if you like, then drop it. A full row clears and counts. If a piece will not fit, your board is cleared and you lose a row.{junkText}', win: 'First to clear {lines} rows.{evenText}' };

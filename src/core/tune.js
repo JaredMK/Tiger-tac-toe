@@ -18,6 +18,11 @@ export const gameFields = type => tuneFields(type).filter(f => !f.lv);   // (the
 export const tuneDefaults = type => Object.assign({}, DEF[type]);
 // One field's value checked: in its range (or one of its choices), on its step; else null.
 export function tuneValue(f, v) {
+  if (f.list) {                                                   // a list of whole numbers (Sea Battle's ships: "3,2,2"), each in its range, at most f.list of them; kept as written, tidied
+    const a = String(v == null ? '' : v).split(/[\s,;]+/).filter(Boolean).map(Number);
+    if (!a.length || a.length > f.list || a.some(n => !Number.isInteger(n) || n < f.min || n > f.max)) return null;
+    return a.join(',');
+  }
   if (f.opts) { const o = f.opts.find(x => String(x) === String(v)); return o === undefined ? null : o; }
   const n = Number(v);
   if (v === null || v === '' || !Number.isFinite(n)) return null;

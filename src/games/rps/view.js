@@ -1,6 +1,8 @@
 // Rock Paper Scissors: the screen, the miniature, the move's words and sounds, and the inputs.
 import { RPS, RPS_NAME, RPST, rpsCfg, rpsTimes } from './rules.js';
-import { N, mv } from '../../ui/app.js';
+import { SND, ownPress } from '../../audio/sound.js';
+import { N, mv, state } from '../../ui/app.js';
+import { render } from '../../ui/render.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 
@@ -21,6 +23,20 @@ const ART = {
   s: '<rect class="rpg" x="17.5" y="5" width="9.5" height="38" rx="4.75" transform="rotate(-13 22.25 43)"/><rect class="rpg" x="33" y="5" width="9.5" height="38" rx="4.75" transform="rotate(13 37.75 43)"/><path class="rpg" d="M12 44c0-7 5-12 12-12h16c7 0 12 5 12 12v6c0 8-6 13-14 13H26c-8 0-14-5-14-13z"/><path class="rpl" d="M42.5 33v8"/><path class="rpg" d="M13 49c6-4 14-3 18 2 2 4-1 7-5 7-5 0-8-1-13-3z"/>',
 };
 export const rpsSvg = (k, cls) => `<svg class="rpsv ${k}${cls ? ' ' + cls : ''}" viewBox="0 0 64 78" aria-hidden="true">${ART[k]}${CUFF}</svg>`;
+// Opponent picks (the square's mode 'pick'): this phone's set throw for the other player's next go, chosen first (a
+// draft, this phone's alone, kept until the throw that sends it); then a throw button is the move { t, h }.
+let draft = null;                                                  // { sq, n (moves so far: the record's last throw), h }
+const draftOf = mini => (draft && draft.sq === state.zoom && draft.key === JSON.stringify(mini.last || null) + mini.score.X + mini.score.O ? draft : null);
+export const actions = {
+  'rps-set': el => {
+    const sq = state.squares && state.squares[state.zoom], mini = sq && sq.mini, k = el && el.dataset ? el.dataset.k : null;
+    if (!mini || mini.type !== 'rps' || mini.mode !== 'pick' || !RPS.kinds.includes(k)) return;
+    ownPress(); SND.play('pop');
+    draft = { sq: state.zoom, key: JSON.stringify(mini.last || null) + mini.score.X + mini.score.O, h: k };
+    render();
+  },
+};
+export const replay = { synth: (m, mini) => (mini && mini.mode === 'pick' ? [] : null) };   // (picks: the throw shows from the flash; the set throw is never shown)
 const beats = k => `${RPS_NAME[k][0].toUpperCase() + RPS_NAME[k].slice(1)} ${k === 's' ? 'beat' : 'beats'} ${RPS_NAME[RPS.beats[k]]}`;
 function rpsTable(mini, a, o) {
   const f = a && a.rps ? a.rps : null, T = f ? rpsTimes(f) : null;
@@ -43,10 +59,13 @@ function rpsTable(mini, a, o) {
   const line = s => (s.res === 'tie' ? 'Tie! Throw again' : s.res === 'win' ? `${beats(s.t)}!` : beats(s.h));   // (the move alone: whose hand won, the strike and the tally say)
   const res = f ? `<p ${lateAt('rpsres ' + f.res, T.judge)} role="status">${line(f)}</p>`
     : `<p class="rpsres ${shown ? shown.res : 'none'}">${shown ? line(shown) : '&nbsp;'}</p>`;
-  const btn = k => `<button class="rpsbtn ${o.turn}" data-act="move" ${mv(k)} aria-label="${RPS_NAME[k]}"${o.locked ? ' disabled' : ''}>${rpsSvg(k)}<span>${RPS_NAME[k][0].toUpperCase() + RPS_NAME[k].slice(1)}</span></button>`;
-  const btns = o.view ? '<div class="rpsbtns none"></div>' : `<div class="rpsbtns">${RPS.kinds.map(btn).join('')}</div>`;
+  const pick = mini.mode === 'pick', dr = pick && !o.view && !f ? draftOf(mini) : null, ready = !pick || !!dr;
+  const btn = k => `<button class="rpsbtn ${o.turn}" data-act="move" ${mv(pick ? { t: k, h: dr ? dr.h : 'r' } : k)} aria-label="${RPS_NAME[k]}"${o.locked || !ready ? ' disabled' : ''}>${rpsSvg(k)}<span>${RPS_NAME[k][0].toUpperCase() + RPS_NAME[k].slice(1)}</span></button>`;
+  const opp = o.turn === 'X' ? 'O' : 'X';
+  const setRow = pick && !o.view ? `<div class="rpsset${dr ? '' : ' ask'}"><span class="rpssetl">Set <b class="${opp}">${N(opp)}</b>'s next:</span>${RPS.kinds.map(k => `<button class="rpssetb${dr && dr.h === k ? ' on' : ''}" data-act="rps-set" data-k="${k}" aria-label="Set ${RPS_NAME[k]} for the other player's next throw"${o.locked || f ? ' disabled' : ''}>${rpsSvg(k)}</button>`).join('')}</div>` : '';
+  const btns = o.view ? '<div class="rpsbtns none"></div>' : `${setRow}<div class="rpsbtns">${RPS.kinds.map(btn).join('')}</div>`;
   return `<div class="g-rps pc-${by}"><div class="ctals">${tal('X')}${tal('O')}</div>
-    <div class="rpsarena${shown ? ' res-' + shown.res : ''}"><span class="rpswho h">House</span>${arm('house')}${res}${arm('me')}<span class="rpswho m"><b class="${by}">${N(by)}</b></span></div>${btns}</div>`;
+    <div class="rpsarena${shown ? ' res-' + shown.res : ''}"><span class="rpswho h">${shown && shown.picked ? `<b class="${by === 'X' ? 'O' : 'X'}">${N(by === 'X' ? 'O' : 'X')}</b>'s pick` : 'House'}</span>${arm('house')}${res}${arm('me')}<span class="rpswho m"><b class="${by}">${N(by)}</b></span></div>${btns}</div>`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   g = rpsTable(mini, a, { view, locked, turn, done: !!d }); return g;

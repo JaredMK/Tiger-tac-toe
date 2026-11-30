@@ -4,7 +4,7 @@
 // it leaves at once along its aim and, as the move comes back, runs on to where it landed (MARB.roll): into a hole
 // (it drops, a "+N" rises) or to a stop (it fades), or off the table. Anyone else's flick plays the same from the move.
 import { tune } from '../../core/tune.js';
-import { MARB, marbleAim, marbleCfg } from './rules.js';
+import { MARB, marbleAim, marbleCfg, marbleRollMs } from './rules.js';
 import { flickMove } from '../shared/flick.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
@@ -31,6 +31,15 @@ const hook = flickPad('.mbfield.live', fl => {
   ownPress(); SND.play('mbFlick', { rate: 0.9 + m.p * 0.3 }); haptic('tap');
   attemptMove(m); go();
 });
+// Where a v 2 marble is t ms into its roll (rules.js marbleRoll: a straight line slowing at a constant rate towards its
+// aim's landing tx, ty; it ends at x, y, dropped in a hole or at rest, at s.t): [x, y, hop], hop a little lift over a
+// hole it ran over too fast (its skip's moment).
+export function marbleAt(s, t) {
+  const [fx, fy] = MARB.from, dx = s.tx - fx, dy = s.ty - fy, L = Math.hypot(dx, dy) || 1e-6, T = MARB.roll * Math.sqrt(L / MARB.far);
+  const tt = Math.max(0, Math.min(s.t, t)), q = L * (1 - (1 - Math.min(1, tt / Math.max(1, T))) ** 2), endQ = Math.hypot(s.x - fx, s.y - fy);
+  const d = Math.min(q, endQ), hop = (s.skips || []).reduce((m, k) => Math.max(m, 1 - Math.abs(t - k.t) / 90), 0);
+  return [fx + dx / L * d, fy + dy / L * d, Math.max(0, hop)];
+}
 const ease = u => (u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.pow(1 - u, 2.4));
 function ball(c, u, x, y, r, col, P, alpha) {
   c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
@@ -47,7 +56,7 @@ const go = stage('canvas.mbcv', (c, W, H, now) => {
   c.strokeStyle = 'rgba(120,72,24,.22)'; c.lineWidth = Math.max(1, 0.5 * u); for (let k = 1; k < 7; k++) { c.beginPath(); c.moveTo(k * W / 7 + (k % 2 ? 2 : -2) * u, 0); c.bezierCurveTo(k * W / 7 - 3 * u, H * 0.3, k * W / 7 + 3 * u, H * 0.7, k * W / 7, H); c.stroke(); }
   c.strokeStyle = 'rgba(22,18,16,.35)'; c.setLineDash([2 * u, 2 * u]); c.lineWidth = 0.6 * u; c.beginPath(); c.moveTo(6 * u, 101 * u); c.lineTo(94 * u, 101 * u); c.stroke(); c.setLineDash([]);
   const s = a ? a.mb : null, at = s ? (src.own && pend && pend.sq === src.zoom ? pend.t0 : fxAt('move', a)) : null, t = s ? (at == null ? Infinity : now - at) : 0;
-  const landed = s && t >= MARB.roll, k2 = s ? Math.max(0, Math.min(1, (t - MARB.roll) / MARB.drop)) : 0;
+  const R = s ? marbleRollMs(s) : MARB.roll, landed = s && t >= R, k2 = s ? Math.max(0, Math.min(1, (t - R) / MARB.drop)) : 0;
   mini.holes.forEach((h, i) => {
     const hit = s && s.hole === i && landed;
     c.fillStyle = '#3b2412'; c.strokeStyle = P.ink; c.lineWidth = 0.8 * u; c.beginPath(); c.arc(h.x * u, h.y * u, h.r * u, 0, 7); c.fill(); c.stroke();
@@ -58,11 +67,11 @@ const go = stage('canvas.mbcv', (c, W, H, now) => {
   let more = false;
   const [fx, fy] = MARB.from;
   if (s) {
-    const e = ease(t / MARB.roll), x = fx + (s.x - fx) * e, y = fy + (s.y - fy) * e;
-    if (!landed) ball(c, u, x, y, MARB.r, col, P);
-    else if (s.hole >= 0) { const h = mini.holes[s.hole]; if (k2 < 1) ball(c, u, s.x + (h.x - s.x) * k2, s.y + (h.y - s.y) * k2, MARB.r * (1 - 0.65 * k2), col, P, 1 - k2 * 0.6); const r2 = Math.min(1, (t - MARB.roll) / 420); c.save(); c.globalAlpha = Math.max(0, 1 - Math.max(0, (t - MARB.roll - 500) / 300)); c.font = `400 ${Math.round(12 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 2 * u; c.strokeStyle = P.ink; c.fillStyle = '#ffd23f'; c.strokeText('+' + s.pts, h.x * u, (h.y - h.r - 2 - r2 * 6) * u); c.fillText('+' + s.pts, h.x * u, (h.y - h.r - 2 - r2 * 6) * u); c.restore(); }
+    if (!landed && s.v === 2) { const [x, y, hop] = marbleAt(s, t); ball(c, u, x, y - hop * 1.6, MARB.r * (1 + hop * 0.18), col, P); }
+    else if (!landed) { const e = ease(t / MARB.roll), x = fx + (s.x - fx) * e, y = fy + (s.y - fy) * e; ball(c, u, x, y, MARB.r, col, P); }
+    else if (s.hole >= 0) { const h = mini.holes[s.hole]; if (k2 < 1) ball(c, u, s.x + (h.x - s.x) * k2, s.y + (h.y - s.y) * k2, MARB.r * (1 - 0.65 * k2), col, P, 1 - k2 * 0.6); const r2 = Math.min(1, (t - R) / 420); c.save(); c.globalAlpha = Math.max(0, 1 - Math.max(0, (t - R - 500) / 300)); c.font = `400 ${Math.round(12 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 2 * u; c.strokeStyle = P.ink; c.fillStyle = '#ffd23f'; c.strokeText('+' + s.pts, h.x * u, (h.y - h.r - 2 - r2 * 6) * u); c.fillText('+' + s.pts, h.x * u, (h.y - h.r - 2 - r2 * 6) * u); c.restore(); }
     else if (!s.off) ball(c, u, s.x, s.y, MARB.r, col, P, Math.max(0.25, 1 - k2 * 0.75));
-    more = t < MARB.roll + 900;
+    more = t < R + 900;
   } else if (pend && pend.sq === src.zoom) {                      // flicked here, the move still on its way: off along its aim
     const [ax, ay] = marbleAim(pend.m), e = ease((now - pend.t0) / MARB.roll) * 0.85;
     ball(c, u, fx + (ax - fx) * e, fy + (ay - fy) * e, MARB.r, col, P); more = now - pend.t0 < 6000;
@@ -77,7 +86,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const c = marbleCfg(mini), s = a && a.mb ? a.mb : null, own = !!s && ownMove(a), o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
   const by = s ? a.by : rest ? rest.by : turn, mine = !view && !locked && !s && !d;
   if (pend && (s || pend.sq !== state.zoom) && !(s && own)) pend = null;
-  const land = MARB.roll + (s && s.hole >= 0 ? MARB.drop : 0);
+  const land = (s ? marbleRollMs(s) : MARB.roll) + (s && s.hole >= 0 ? MARB.drop : 0);
   const tal = p => ptsTally(p, o, c.target, mini.score[p], s && a.by === p ? s.from : null, land);
   const line = s ? `<p ${lateAt('mbline ' + (s.hole >= 0 ? 'ok' : 'no'), land)} role="status">${words(s)}</p>` : `<p class="mbline${l ? (l.hole >= 0 ? ' ok' : ' no') : ''}">${l ? words(l) : ''}</p>`;
   const left = s ? s.left : mini.run && mini.run.by === turn ? mini.run.left : mine ? c.marbles : 0;
@@ -99,6 +108,8 @@ export function moveText(f, who) { const s = f.mb; return !s ? `${who} flicked` 
 export function sounds(f, add, won, mini, last) {
   const s = f.mb; if (!s) return;
   if (!ownMove(f)) add('mbFlick', 0, 0.9 + s.p * 0.3);
+  const R = marbleRollMs(s);
   add('mbRoll', 40);
-  if (s.hole >= 0) { add('mbDrop', MARB.roll + MARB.drop * 0.6); add('ding', MARB.roll + MARB.drop); } else add(s.off ? 'thud' : 'mbStop', MARB.roll);
+  for (const k of s.skips || []) add('clink', k.t);                // (a hole it ran over too fast: a tick as it skips)
+  if (s.hole >= 0) { add('mbDrop', R + MARB.drop * 0.6); add('ding', R + MARB.drop); } else add(s.off ? 'thud' : 'mbStop', R);
 }

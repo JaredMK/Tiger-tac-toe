@@ -385,8 +385,8 @@ function frame(c, G, now) {
   } else {
     const own0 = pLive && pLive.sq === src.zoom && pLive.p === src.who ? pLive : null;
     bar = pushBar(cfg, 0, own0 && !g && own0.n === mini.moves[src.who] ? own0.ph : restPh(mini)); dx = pushDropX(cfg, 0, idleDp(cfg, now));   // (the bar frozen where the last move left it)
-    const own = pLive && pLive.sq === src.zoom && pLive.p === src.who ? pLive : null;
-    list = (own && !g ? own.coins : pushShelf(mini, src.who)).map(q => [q[0] / PUSH.Q, q[1] / PUSH.Q, kindOf(q[2], q[3])]);
+    const own = pLive && pLive.sq === src.zoom && pLive.p === src.who ? pLive : null, going = own && !g && own.n === mini.moves[src.who];   // (going: a move made here not yet on the record: its own last frame; once the record has it, or a later move of either player, the record's shelf)
+    list = (going ? own.coins : pushShelf(mini, src.who)).map(q => [q[0] / PUSH.Q, q[1] / PUSH.Q, kindOf(q[2], q[3])]);
     if (own && (g || own.n === mini.moves[src.who]) && now - own.at < 6000) { gone = own.gone; tm = Infinity; }   // (a move made here, its result on show or going in: its coins still lie in the tray)
     left = src.mine ? n : 0;
   }

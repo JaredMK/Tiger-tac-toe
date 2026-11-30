@@ -394,7 +394,7 @@ Lineup card: Sow seeds round the board from your pits into your bank. Bank enoug
 
 ## Marble Toss [marble]
 Category: More skill
-Play: Flick up the table to roll a marble: a faster flick rolls further. You get {marbles} marbles a turn. A marble that drops in a hole scores the number on it. A miss scores nothing.
+Play: Flick up the table to roll a marble: a faster flick rolls further. You get {marbles} marbles a turn. A marble rolling slowly over a hole drops in and scores its number; a fast one skips over. A miss scores nothing.
 Win: First to {target} points.
 Lineup card: Flick marbles up the table into the holes. Each hole scores its number. Reach the target first.
 
@@ -566,7 +566,7 @@ Lineup card: Claim edges of the honeycomb as random edges get blocked. Build the
 
 ## Rock Paper Scissors [rps]
 Category: More luck
-Play: Pick rock, paper or scissors against the house. Tie? Throw again.{goAgain}
+Play: Pick rock, paper or scissors{versus}. Tie? Throw again.{goAgain}
 Win: Win {goal} throws.
 Lineup card: Throw rock, paper or scissors against the house. Win enough throws first.
 
@@ -596,6 +596,8 @@ Super Chaos Play: Fire at a square. Hit? Fire again.
 Super Chaos Win: Hit its last square. If you both do in the same round, the square resets.
 Race Play: Each of you has your own ship, {shipLen} long, hidden in your own sea. Fire at a square.{goAgain} The other player's shots show on their sea.
 Race Win: Sink your ship first.
+Grid Play: One sea for both. Your ships are shown; theirs are hidden. Fire at any square that isn't one of your ships.{goAgain}
+Grid Win: Sink all their ships first.
 Lineup card: Fire at the sea to find the hidden ship. Sink it to win.
 
 ## Seating [seating]

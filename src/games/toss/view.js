@@ -7,8 +7,7 @@
 // drops in or bounces out onto the floor, or lands on the floor and rolls (TOSS.drop). Anyone else's throw plays the
 // same from the move. The projection: `proj(x, y, z)`, floor units, x across, y up the room, z height.
 import { tune } from '../../core/tune.js';
-import { TOSS, tossAim, tossCfg } from './rules.js';
-import { flickMove } from '../shared/flick.js';
+import { TOSS, tossAim, tossCfg, tossFlickAt } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
@@ -28,7 +27,8 @@ let src = null, pend = null;
 const hook = flickPad('.tsfield.live', fl => {
   const sq = state.squares && state.squares[state.zoom], mini = sq && sq.mini;
   if (!mini || mini.type !== 'toss' || !src || !src.mine || state.flash || state.done || blocked()) return;
-  const m = flickMove(fl.ang, fl.v, tune(mini));
+  const m = tossScreenFlick(fl.ang, fl.v, tune(mini));
+  if (!m) return;                                                // (slower than the softest throw: nothing, the turn kept)
   pend = { sq: state.zoom, m, t0: performance.now() };
   ownPress(); SND.play('pongThrow', { rate: 0.9 + m.p * 0.25 }); haptic('tap');
   attemptMove(m); go();
@@ -41,6 +41,21 @@ const CAM = { back: 35.7, h: 25.6, f: 1.446, hor: 0.3 };
 function camera(W, H) {
   const F = H * CAM.f, hy = H * CAM.hor;
   return (x, y, z) => { const d = Math.max(4, y + CAM.back), k = F / d; return [W / 2 + (x - TOSS.w / 2) * k, hy + (CAM.h - z) * k, k]; };
+}
+// The flick as the picture shows it (November 2026, docs/flick-games-diagnosis.md; the view alone: the move stays
+// { a, p }, the rules, server and computer untouched). The speed sets the depth on a flatter line, the softest throw
+// (`flickMin`, 0.3 px/ms) at TOSS_FLICK.near and the hardest (`flickMax`, 2.05) at TOSS_FLICK.far, in front of the back
+// wall; the swipe is a ray on the screen from the drawn ball, and the throw goes at the floor point at that depth
+// whose drawing at the bin's rim height lies on it (as Cup Pong's pongFlick): a swipe at the drawn bin goes at the bin.
+// Slower than the softest: null (no throw).
+export const TOSS_FLICK = { near: 40, far: 110 };
+export function tossScreenFlick(ang, v, t) {
+  const lo = t && t.flickMin != null ? t.flickMin : 0.3, hi = t && t.flickMax != null ? t.flickMax : 2.05;
+  if (!(v >= lo)) return null;
+  const u = clamp((v - lo) / Math.max(0.05, hi - lo)), y = TOSS_FLICK.near + (TOSS_FLICK.far - TOSS_FLICK.near) * u;
+  const proj = camera(1, 1), B = proj(TOSS.w / 2, 3, 9), Q = proj(TOSS.w / 2, y, TOSS.binH);
+  const x = TOSS.w / 2 + Math.tan(Math.max(-1.2, Math.min(1.2, ang))) * (B[1] - Q[1]) / Q[2];
+  return tossFlickAt(x, y);
 }
 function paper(c, P, X, Y, k, rot, alpha) {                        // a crumpled ball at (X, Y), k its scale (px a floor unit)
   const r = TOSS.r * k;

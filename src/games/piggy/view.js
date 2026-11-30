@@ -9,14 +9,18 @@ import { dieFace } from '../../ui/art.js';
 import { DIE_BOUNCE, die3d } from '../../ui/dice.js';
 import { lateAt } from '../../ui/progress.js';
 
-export const ownLine = true;                                      // its result is said in its own reserved line (ui/mini.js)
+export const ownLine = true;
+// The pig-out face (original drawing, 24 by 24): a pink pig's face, ears up, two eyes and a snout with its nostrils,
+// drawn on the die's face for every bust number (the admin's setting) in place of its pips or number, and in the strip.
+export const PIG_FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.500 4.300 2.800 9 5.200zM19 7.500l.7-4.700L15 5.200z" fill="#f48fb1" stroke="#161210" stroke-width="1.300" stroke-linejoin="round"/><circle cx="12" cy="13" r="8" fill="#f8a8c4" stroke="#161210" stroke-width="1.400"/><circle cx="8.700" cy="10.600" r="1.200" fill="#161210"/><circle cx="15.300" cy="10.600" r="1.200" fill="#161210"/><ellipse cx="12" cy="15.300" rx="3.900" ry="2.900" fill="#f06292" stroke="#161210" stroke-width="1.300"/><ellipse cx="10.600" cy="15.300" rx=".8" ry="1.200" fill="#161210"/><ellipse cx="13.400" cy="15.300" rx=".8" ry="1.200" fill="#161210"/></svg>';
+const pigFace = c => v => (v === c.bust ? PIG_FACE : null);                                      // its result is said in its own reserved line (ui/mini.js)
 // A move's timings (ms from the move; the stylesheet reads them off the screen's own style; inside rules.js flashMs).
 export const PGT = { land: 560 + DIE_MORE, pot: 800 + DIE_MORE, count: 250, bank: 350, lose: 700 + DIE_MORE };
 export const hold = f => (f.kind === 'again' ? 0 : null);         // a roll that keeps the turn: Roll again the moment its points are in the pot
 
 export function miniature(mini, final) {
   const c = piggyCfg(mini), pct = n => Math.min(100, n / c.target * 100);
-  const tray = `<div class="tmtray tpgtray" aria-hidden="true"><i class="tmd8 d6">${dieFace(mini.last && mini.last.roll <= 6 ? mini.last.roll : c.bust <= 6 ? c.bust : 1)}</i><i class="tmpot${mini.turn && mini.turn.pot ? ' on' : ''}"></i></div>`;
+  const tray = `<div class="tmtray tpgtray" aria-hidden="true"><i class="tmd8 d6">${(v => (v === c.bust ? PIG_FACE : dieFace(v)))(mini.last && mini.last.roll <= 6 ? mini.last.roll : c.bust <= 6 ? c.bust : 1)}</i><i class="tmpot${mini.turn && mini.turn.pot ? ' on' : ''}"></i></div>`;
   const row = p => { const pend = mini.turn && mini.turn.by === p ? mini.turn.pot : 0, b = pct(mini.bank[p]); return `<div class="tr ${p}"><b class="${p}">${p}</b><div class="bar"><i style="width:${b}%"></i>${pend ? `<i class="mp" style="left:${b}%;width:${Math.min(100 - b, pct(pend))}%"></i>` : ''}</div><span>${mini.bank[p]}</span></div>`; };
   return `<div class="tdice" aria-label="Pig: X ${mini.bank.X}, O ${mini.bank.O} of ${c.target}">${tray}${row('X')}${row('O')}</div>`;
 }
@@ -33,10 +37,10 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     return `<div class="pscore ${p}${!view && turn === p ? ' now' : ''}${gain ? ' gain' : ''}"><div class="nm"><b class="${p}">${N(p)}</b></div><div class="val"><span><b class="vnum">${gain ? `<b class="cnt" data-from="${prev}" data-delay="${PGT.bank}" data-ms="500">${banked}</b>` : banked}</b> <small>/ ${goal}</small></span></div><div class="bar">${ghost}<i style="width:${pct(banked)}%;--pw:${pct(prev)}%"></i></div></div>`;
   };
   // the die's numbers: the bust number marked; the one just rolled pops as its die lands (the bust number shakes)
-  const nums = Array.from({ length: c.sides }, (_, k) => k + 1).map(n => `<i class="${n === c.bust ? 'pgbad' : ''}${note === 'roll' && n === s.roll ? ' pgnew' : ''}${note === 'bust' && n === s.roll ? ' dup' : ''}">${n}</i>`).join('');
+  const nums = Array.from({ length: c.sides }, (_, k) => k + 1).map(n => `<i class="${n === c.bust ? 'pgbad' : ''}${note === 'roll' && n === s.roll ? ' pgnew' : ''}${note === 'bust' && n === s.roll ? ' dup' : ''}">${n === c.bust ? `<span class="pgface" aria-label="${n}">${PIG_FACE}</span>` : n}</i>`).join('');
   const shown = s ? s.roll : t ? t.roll : (view || d) && mini.last ? mini.last.roll : null;
   const rolling = (note === 'roll' || note === 'bust') && shown != null;
-  const die = `<div class="rrdie${note === 'bust' ? ' bust' : ''}" role="img" aria-label="Die${shown ? ': ' + shown : ''}">${die3d(shown, { sides: c.sides, roll: rolling ? PGT.land : 0 })}</div>`;
+  const die = `<div class="rrdie${note === 'bust' ? ' bust' : ''}" role="img" aria-label="Die${shown ? ': ' + shown : ''}">${die3d(shown, { sides: c.sides, roll: rolling ? PGT.land : 0, face: pigFace(c), solid: true })}</div>`;
   const potNum = note === 'roll' ? `<b class="cnt" data-from="${was}" data-delay="${PGT.pot}" data-ms="${PGT.count}">${pot}</b>` : pot;
   const potCls = note === 'roll' ? (was ? ' bump' : ' first') : note === 'bank' ? ` bank to${a.by}` : note === 'bust' ? ' lost' : '';
   const shards = note === 'bust' && pot ? `<i class="rrsh l" aria-hidden="true">+${pot}</i><i class="rrsh r" aria-hidden="true">+${pot}</i>` : '';
@@ -65,10 +69,10 @@ export function moveText(f, who) {
   const s = f.pg || {};
   return f.note === 'bust' ? `${who} rolled a ${s.roll} and lost ${s.pot || 0}` : f.note === 'bank' ? `${who} banked ${s.pot}` : `${who} rolled a ${s.roll}`;
 }
-// A roll: the rattle, the die's first touch of the tray, its landing, then its points in the pot (a bust: the oink as
-// the pot breaks); a bank: the pot reaching the score.
+// A roll: the rattle, the die's first touch of the tray, its landing, then its points in the pot (a bust: a mocking
+// oink, oink-oink and a snorting laugh, as the pot breaks); a bank: the pot reaching the score.
 export function sounds(f, add, won, mini, last) {
   if (f.note === 'bank') { add('bank', PGT.bank); return; }
   add('rattle', 0); add('diceTap', Math.round(PGT.land * DIE_BOUNCE)); add('thunk', PGT.land);
-  if (f.note === 'bust') { add('pgOink', PGT.land + 60); add('bust', PGT.lose); } else add('point', PGT.pot);
+  if (f.note === 'bust') { add('pgMock', PGT.land + 60); add('bust', PGT.lose); } else add('point', PGT.pot);
 }

@@ -841,9 +841,9 @@ function gamePage(t) {
   const fields = tuneList(t).filter(f => f.k !== 'mode' || !isRaceGame(t)), saved = (ctl.tune && ctl.tune[t]) || {}, own = legacyCard(t);
   const inp = f => {
     const v = saved[f.k] !== undefined ? saved[f.k] : f.def, ch = saved[f.k] !== undefined && saved[f.k] !== f.def;
-    const box = f.opts ? `<select data-tune="${t}" data-k="${f.k}">${f.opts.map(o => `<option value="${esc(o)}"${String(o) === String(v) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+    const box = f.list ? `<input type="text" inputmode="numeric" data-tune="${t}" data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.def)}">` : f.opts ? `<select data-tune="${t}" data-k="${f.k}">${f.opts.map(o => `<option value="${esc(o)}"${String(o) === String(v) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`
       : `<input type="number" inputmode="decimal" data-tune="${t}" data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step || 1}" value="${esc(v)}">`;
-    return `<label class="rf${ch ? ' chg' : ''}"><span>${esc(f.label)}</span>${box}<small>Default ${esc(f.def)}${f.opts ? '' : ` · ${f.min}–${f.max}`}</small></label>`;
+    return `<label class="rf${ch ? ' chg' : ''}"><span>${esc(f.label)}</span>${box}<small>Default ${esc(f.def)}${f.list ? ` · up to ${f.list}, each ${f.min}–${f.max}, commas between` : f.opts ? '' : ` · ${f.min}–${f.max}`}</small></label>`;
   };
   const groups = TGROUPS.slice(0, 3).concat([...new Set(fields.map(f => f.group).filter(g => !TGROUPS.includes(g)))], TGROUPS.slice(3)).map(g => [g, fields.filter(f => (f.group || 'Rules') === g)]).filter(([, fs]) => fs.length);
   const body = fields.length ? groups.map(([g, fs]) => `<h3>${esc(g)}</h3><div class="rform tform">${fs.map(inp).join('')}</div>`).join('') : `<p class="note">${own ? 'No settings beyond its tuning above.' : 'No settings.'}</p>`;
@@ -968,7 +968,7 @@ async function saveGame(t, btn) {
     if (el.type === 'radio' && !el.checked) continue;
     const f = tuneList(t).find(x => x.k === el.dataset.k), v = f && TUNE.tuneValue(f, el.value);
     if (!f) continue;
-    if (v === null || (!f.opts && Number(el.value) !== v)) { said(btn, false, `${f.label}: ${f.opts ? 'one of ' + f.opts.join(', ') : `a number from ${f.min} to ${f.max}${f.step && f.step !== 1 ? ` in steps of ${f.step}` : ''}`}`); return; }
+    if (v === null || (!f.opts && !f.list && Number(el.value) !== v)) { said(btn, false, `${f.label}: ${f.list ? `up to ${f.list} whole numbers from ${f.min} to ${f.max}, with commas between` : f.opts ? 'one of ' + f.opts.join(', ') : `a number from ${f.min} to ${f.max}${f.step && f.step !== 1 ? ` in steps of ${f.step}` : ''}`}`); return; }
     out[f.k] = v;
   }
   const bad = META[t] && typeof META[t].tuneCheck === 'function' && META[t].tuneCheck(Object.assign(TUNE.tuneDefaults(t), out));   // (the game's own check of its values together)

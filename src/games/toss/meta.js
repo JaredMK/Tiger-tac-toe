@@ -1,6 +1,6 @@
 // Bin Shot (the Paper Toss of the second December 2026 batch, under a name of its own: that one is another game's):
 // its names, its "?" explainer, its icon, its release default and its settings.
-import { FLICK_TUNE } from '../shared/flick.js';
+import { flickTune } from '../shared/flick.js';
 
 export const info = { name: 'Bin Shot', hint: 'Flick the paper into the bin. Mind the fan. First to 3 wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
@@ -21,7 +21,7 @@ export const TUNE = [
   { k: 'rim', label: 'Rim width: how far outside the bin still hits the rim (floor units)', def: 3.5, min: 0, max: 8, step: 0.5, group: 'Board' },
   { k: 'rimIn', label: 'Rim forgiveness: a ball on the rim drops in (%)', def: 40, min: 0, max: 100, step: 5, group: 'Rules' },
   { k: 'spread', label: 'Spread: how far off its aim a throw may land (floor units)', def: 2, min: 0, max: 10, step: 0.5, group: 'Board' },
-  ...FLICK_TUNE,
+  ...flickTune(0.3, 2.05),   // (the view's flatter curve: the softest at depth 40, the hardest at 110, view.js TOSS_FLICK)
   { k: 'aiErr', label: 'Aim error (floor units)', def: 8, min: 0, max: 30, step: 0.5, group: 'Computer: Normal' },
   { k: 'aiErrHard', label: 'Aim error (floor units)', def: 6, min: 0, max: 30, step: 0.5, group: 'Computer: Hard' },
   { k: 'aiErrEasy', label: 'Aim error (floor units)', def: 10, min: 0, max: 30, step: 0.5, group: 'Computer: Easy' },

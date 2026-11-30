@@ -1,5 +1,6 @@
 // Rock Paper Scissors: the computer's play. The house throws at random, each as likely, so every throw is as good as
-// another: at every level the computer throws at random. A turn decides one throw (a tie throws again): won half the time.
+// another: at every level the computer throws at random (and, with picks, sets the other player's throw at random:
+// any pattern would be one to read). A turn decides one throw (a tie throws again): won half the time.
 import { randInt } from '../../core/random.js';
 import { goAgain } from '../../core/tune.js';
 import { RPS, rpsCfg } from './rules.js';
@@ -13,6 +14,6 @@ export function needs(pm, p) {
   return Math.max(1, goAgain(pm) ? 1 + (k - RPS_WIN) * (1 - RPS_WIN) / RPS_WIN : k / RPS_WIN);
 }
 export function best(pm, me, rng, style, ctx) {
-  const move = rpsPick(pm, me, rng), k = Math.max(1, rpsCfg(pm).goal - pm.score[me]);
+  const t = rpsPick(pm, me, rng), move = pm.mode === 'pick' ? { t, h: rpsPick(pm, me, rng) } : t, k = Math.max(1, rpsCfg(pm).goal - pm.score[me]);
   return { move, q: k <= 1 ? RPS_WIN : goAgain(pm) ? RPS_WIN ** k : 0 };   // q: the chance this turn takes the square
 }

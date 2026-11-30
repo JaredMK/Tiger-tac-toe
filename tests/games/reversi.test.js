@@ -12,7 +12,7 @@ const board = rows => rows.join('').split('').map(ch => (ch === '.' ? null : ch)
 
 test('reversi: Admin only, brain, shared, 1.39.0; a 4x4 board by default (6x6 a setting) with the four middle squares filled two each', () => {
   assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'brain', '1.39.0', false, false, 'shared', 5]);
-  assert.equal(E.CLIENT_VERSION, '1.39.0'); assert.ok(E.TYPES.includes('reversi') && E.TEST_TYPES.includes('reversi'));
+  assert.equal(E.CLIENT_VERSION, '1.40.0'); assert.ok(E.TYPES.includes('reversi') && E.TEST_TYPES.includes('reversi'));
   const m = mini();
   assert.equal(m.n, 4); assert.deepEqual(m.cells, board(['....', '.OX.', '.XO.', '....']));
   const six = mini(1, { size: 6 }); assert.equal(six.n, 6); assert.equal(six.cells.length, 36); assert.deepEqual([six.cells[14], six.cells[15], six.cells[20], six.cells[21]], ['O', 'X', 'X', 'O']);

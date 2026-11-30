@@ -7,19 +7,26 @@ const R = require('../../src/games/blocks/rules.js');
 const M = require('../../src/games/blocks/meta.js');
 
 const rows = (...r) => r.reverse().map(s => s.split('').map(ch => (ch === '.' ? 0 : 1)));   // a grid written top row first
+const v1 = m => { delete m.v; return m; };   // a square dealt before the tetrominoes (its pieces of two, three and four cells): the hand-built boards below are written for them
 const pad = (g, n) => { while (g.length < n) g.push(Array(g[0].length).fill(0)); return g; };
 // a square whose next pieces for `p` are the kinds asked for (found by trying seeds)
-const withKinds = (p, kinds, tune) => { for (let s = 0; s < 20000; s++) { const m = E.newMini('blocks', E.makeRng('k' + s)); if (kinds.every((k, i) => R.blockKind(m, p, i) === k)) return m; } throw new Error('no such square'); };
+const withKinds = (p, kinds, tune) => { for (let s = 0; s < 20000; s++) { const m = v1(E.newMini('blocks', E.makeRng('k' + s))); if (kinds.every((k, i) => R.blockKind(m, p, i) === k)) return m; } throw new Error('no such square'); };
 
 test('blocks: Admin only, brain; allowed in Find Match (the server makes the same move); its settings; pieces of its own', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, !!M.realTime], ['admin', 'brain', '1.25.0', false, false]);
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, !!M.realTime], ['admin', 'brain', '1.40.0', false, false]);
   assert.ok(!E.FIND_MATCH_HOLD.includes('blocks'));
   assert.deepEqual(E.gameFields('blocks').map(f => f.k), ['pieces', 'lines', 'cols', 'rows', 'even', 'junk', 'aiLookEasy', 'aiLookNormal', 'aiLookHard', 'aiLooseEasy', 'aiLooseNormal', 'aiLooseHard', 'aiShareEasy', 'aiShareNormal', 'aiShareHard']);
   const m = E.newMini('blocks', E.makeRng('a')), c = R.blocksCfg(m);
   assert.deepEqual([m.cols, m.rows, c.lines, c.pieces, c.junk, c.even, E.secretOf(m)], [6, 8, 4, 3, false, true, null]);
-  assert.deepEqual(R.KINDS.map(k => [k.id, k.rot.length, k.rot[0].length]), [['two', 2, 2], ['three', 2, 3], ['corner', 4, 3], ['square', 1, 4]]);
-  const seen = [0, 0, 0, 0]; for (let k = 0; k < 4000; k++) seen[R.blockKind(m, 'X', k)]++;
-  seen.forEach((n, i) => assert.ok(Math.abs(n / 4000 - R.KINDS[i].w / 8) < 0.03, `${R.KINDS[i].id} comes up by its weight`));
+  assert.equal(m.v, 2, 'dealt with the seven tetrominoes');
+  assert.deepEqual(R.KINDS.slice(4).map(k => [k.id, k.rot.length, k.rot[0].length]), [['I', 2, 4], ['O', 1, 4], ['T', 4, 4], ['S', 2, 4], ['Z', 2, 4], ['J', 4, 4], ['L', 4, 4]]);
+  for (const k of R.KINDS.slice(4)) for (const rot of k.rot) { assert.equal(new Set(rot.map(q => q.join())).size, 4); assert.equal(Math.min(...rot.map(q => q[0])), 0); assert.equal(Math.min(...rot.map(q => q[1])), 0); }
+  const seen = {}; for (let k = 0; k < 7000; k++) { const i = R.blockKind(m, 'X', k); seen[i] = (seen[i] || 0) + 1; }
+  assert.deepEqual(Object.keys(seen).map(Number).sort((a, b) => a - b), [4, 5, 6, 7, 8, 9, 10]);
+  for (const n of Object.values(seen)) assert.ok(Math.abs(n / 7000 - 1 / 7) < 0.02, 'each tetromino as often as another');
+  const old = v1(E.newMini('blocks', E.makeRng('a'))), oseen = [0, 0, 0, 0]; for (let k = 0; k < 4000; k++) oseen[R.blockKind(old, 'X', k)]++;
+  oseen.forEach((n, i) => assert.ok(Math.abs(n / 4000 - R.KINDS[i].w / 8) < 0.03, `a square from before: ${R.KINDS[i].id} comes up by its weight`));
+  assert.equal(R.blockJunk(m), 30); assert.equal(R.blockJunk(old), 9);
   assert.notDeepEqual(Array.from({ length: 12 }, (_, k) => R.blockKind(m, 'X', k)), Array.from({ length: 12 }, (_, k) => R.blockKind(m, 'O', k)), 'each player their own run of pieces');
 });
 
@@ -49,7 +56,7 @@ test('blocks: three pieces a turn; rows count; first to 4 with equal turns off; 
     for (const bad of [null, {}, { r: 0 }, { r: 5, c: 0 }, { r: 0, c: 9 }, { r: 0, c: 1.5 }, 'x']) assert.equal(E.applyMove(m, 'O', bad, E.makeRng('x')).ok, false, JSON.stringify(bad));
     m.lines.X = 3; m.grid.X[0] = [1, 1, 1, 1, 0, 0];
     r = E.applyMove(m, 'X', { r: 0, c: 4 }, E.makeRng('x')); assert.deepEqual([r.outcome, r.note, m.lines.X], ['win', 'won', 4]);
-    const o = E.newMini('blocks', E.makeRng('o')); o.lines.O = 2; o.grid.O = pad(rows('#.....', '#.....', '#.....', '#.....', '#.....', '#.....', '#.....', '#.....'), 8);
+    const o = v1(E.newMini('blocks', E.makeRng('o'))); o.lines.O = 2; o.grid.O = pad(rows('#.....', '#.....', '#.....', '#.....', '#.....', '#.....', '#.....', '#.....'), 8);
     r = E.applyMove(o, 'O', { r: R.blockKind(o, 'O', 0) === 0 ? 1 : 0, c: 0 }, E.makeRng('x'));
     assert.deepEqual([r.note, !!r.again, o.lines.O, o.last.over, o.grid.O.flat().some(v => v), o.run], ['over', false, 1, true, false, null], 'the board filled: cleared, a row lost, the turn over');
   } finally { E.setTune('blocks', null); }
@@ -58,7 +65,7 @@ test('blocks: three pieces a turn; rows count; first to 4 with equal turns off; 
 test('blocks: equal turns: the first to move reaching the target is answered: fewer pieces wins, then the cleaner board, then a draw; unanswered, it is theirs', () => {
   const set = (m, p, k, grid0) => { m.lines[p] = 3; m.k[p] = k; m.grid[p][0] = grid0.slice(); };
   const fill = (m, p) => { const kind = R.blockKind(m, p, m.k[p]), w = R.blockWide(R.blockCells(kind, 0)); m.grid[p][0] = Array.from({ length: 6 }, (_, x) => (x < w ? 0 : 1)); if (kind === 3) m.grid[p][1] = [0, 0, 1, 1, 1, 1]; return { r: 0, c: 0 }; };
-  const reach = (kx, ko) => { const m = E.newMini('blocks', E.makeRng('e' + kx + ko)); m.turns = { X: 2, O: 2 }; set(m, 'X', kx, [0, 0, 0, 0, 0, 0]); set(m, 'O', ko, [0, 0, 0, 0, 0, 0]); const r = E.applyMove(m, 'X', fill(m, 'X'), E.makeRng('x')); return [m, r]; };
+  const reach = (kx, ko) => { const m = v1(E.newMini('blocks', E.makeRng('e' + kx + ko))); m.turns = { X: 2, O: 2 }; set(m, 'X', kx, [0, 0, 0, 0, 0, 0]); set(m, 'O', ko, [0, 0, 0, 0, 0, 0]); const r = E.applyMove(m, 'X', fill(m, 'X'), E.makeRng('x')); return [m, r]; };
   let [m, r] = reach(7, 6);
   assert.deepEqual([r.outcome, r.note, !!r.again, m.final.by, m.final.k, m.run], ['continue', 'reached', false, 'X', 8, null], 'X has had a turn more: O answers');
   r = E.applyMove(m, 'O', fill(m, 'O'), E.makeRng('x')); assert.deepEqual([r.outcome, r.winner, r.note, m.last.ans.k], ['win', undefined, 'passed', 7], 'O got there in fewer pieces');
@@ -69,7 +76,7 @@ test('blocks: equal turns: the first to move reaching the target is answered: fe
   assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'X', 'held'], 'the answering turn fell short');
   [m, r] = reach(7, 2); r = E.applyMove(m, 'X', { r: 0, c: 0 }, E.makeRng('x')); assert.deepEqual([r.outcome, r.note], ['win', 'unanswered']);
   [m, r] = reach(7, 2); m.lines.O = 0; E.applyMove(m, 'O', { r: 0, c: 0 }, E.makeRng('x')); r = E.applyMove(m, 'O', 'end', E.makeRng('x')); assert.deepEqual([r.outcome, r.winner], ['win', 'X'], 'the answer ran out of time');
-  const t = E.newMini('blocks', E.makeRng('s')); t.turns = { X: 3, O: 2 }; set(t, 'O', 6, [0, 0, 0, 0, 0, 0]); r = E.applyMove(t, 'O', fill(t, 'O'), E.makeRng('x')); assert.deepEqual([r.outcome, r.note], ['win', 'won'], 'the second to move, level on turns: theirs at once');
+  const t = v1(E.newMini('blocks', E.makeRng('s'))); t.turns = { X: 3, O: 2 }; set(t, 'O', 6, [0, 0, 0, 0, 0, 0]); r = E.applyMove(t, 'O', fill(t, 'O'), E.makeRng('x')); assert.deepEqual([r.outcome, r.note], ['win', 'won'], 'the second to move, level on turns: theirs at once');
 });
 
 test('blocks: junk rows; the computer by level; the flash; whole squares end', () => {

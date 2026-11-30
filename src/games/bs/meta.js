@@ -9,6 +9,9 @@ export const category = 'luck';   // the game's kind, shown in its "?" explainer
 export const superChaos = true;   // Super Chaos: dealt in simultaneous rounds
 export const explainer = { name: 'Sea Battle', play: "The hidden ship is {shipLen} long. Fire at a square.{goAgain}", win: 'Sink the ship.' };
 export const raceExplainer = { name: 'Sea Battle', play: "Each of you has your own ship, {shipLen} long, hidden in your own sea. Fire at a square.{goAgain} The other player's shots show on their sea.", win: 'Sink your ship first.' };   // Race mode (core/race.js)
+export const gridExplainer = { name: 'Sea Battle', play: "One sea for both. Your ships are shown; theirs are hidden. Fire at any square that isn't one of your ships.{goAgain}", win: 'Sink all their ships first.' };   // the shared grid (Board mode 'grid': fleet.js)
+// The open square's own board, else the one dealt now (ui/explainer.js explainerFor): the shared grid's words, or none.
+export const explainerFor = (mini, v) => ((mini ? mini.fleet : v && v.board === 'grid') ? gridExplainer : null);
 export const scExplainer = { name: 'Sea Battle', play: 'Fire at a square. Hit? Fire again.', win: 'Hit its last square. If you both do in the same round, the square resets.' };   // in Super Chaos ({scN}, {scLen}: its settings, TUNE below)
 // Its settings (the admin's Mini-game Settings; core/tune.js): dealt into each square (n, len). {shipLen} in the explainers: the ship's length in words (ui/explainer.js CFG_KEYS: the open square's, else the setting's).
 export const shipWords = len => (len === 'Random' ? '1 to 4 squares' : `${len} square${Number(len) === 1 ? '' : 's'}`);
@@ -17,6 +20,9 @@ export const goAgainText = { on: ' Hit? Fire again.', off: '' };
 export const TUNE = [
   AGAIN_TUNE,
   MODE_TUNE,
+  { k: 'board', label: 'Board mode (current: a hidden ship to hunt, as ever; grid: one shared sea, a fleet each placed at the deal, each player sees their own ships)', def: 'current', opts: ['current', 'grid'], group: 'Rules' },
+  { k: 'ships', label: 'Shared grid: ships per side (sizes, commas between; the same fleet for both)', def: '3', list: 5, min: 1, max: 5, step: 1, group: 'Rules' },
+  { k: 'gridN', label: 'Shared grid: sea size (cells across)', def: 5, opts: [4, 5, 6, 7, 8], group: 'Board' },
   { k: 'n', label: 'Sea size (cells across)', def: 4, opts: [4, 5], group: 'Board' },
   { k: 'len', label: 'Ship length (cells; Random: 1 to 4 each square)', def: 3, opts: [1, 2, 3, 4, 'Random'], group: 'Rules' },
   { k: 'scN', label: 'Super Chaos sea size (cells across)', def: 5, opts: [4, 5], group: 'Board' },

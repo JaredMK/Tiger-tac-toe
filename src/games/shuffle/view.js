@@ -4,8 +4,8 @@
 // once along its aim and, as the move comes back, runs on to where it stopped (rules.js: each puck's slide a segment
 // with its own times; on a shared lane a struck puck goes on from the touch). A puck over the end or a side drops away.
 import { tune } from '../../core/tune.js';
-import { SHUF, shufAim, shufAt, shufCfg, shufEnd } from './rules.js';
-import { flickMove } from '../shared/flick.js';
+import { SHUF, shufAim, shufAt, shufCfg } from './rules.js';
+import { flickReach } from '../shared/flick.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
@@ -22,16 +22,62 @@ import { barRows, ptsTally } from '../../ui/tok.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is the flick: played from the flash
-let src = null, pend = null;
+let src = null, pend = null, drag = null;
+// The flick (November 2026, docs/flick-games-diagnosis.md; the view alone: the move stays { a, p }, the rules, server
+// and computer untouched): the finger's speed sets the reach on a flatter line, the softest (`flickMin`, 0.3 px/ms) at
+// SHUF_FLICK.near and the hardest (`flickMax`, 2.1) at SHUF_FLICK.far; slower than the softest: no throw.
+export const SHUF_FLICK = { near: 45, far: 112, tip: 12, chalk: 2 };
+export function shufScreenFlick(ang, v, t, cfg) {
+  const d = flickReach(v, t, SHUF_FLICK.near, SHUF_FLICK.far); if (d == null) return null;
+  const r3 = x => Math.round(x * 1000) / 1000 + 0;
+  return { a: r3(Math.max(-0.75, Math.min(0.75, ang))), p: r3(Math.max(0, Math.min(1, d * cfg.friction / 100 / SHUF.reach))) };
+}
+// The slides as drawn: each one's time by its length (constant friction: a full slide's time × √(its length / the
+// lane's reach), never more than the record's own, so the result never waits on the drawing), in order. A puck over the
+// end or a side tips off at the line it crosses: `cross` (the share of its way at the line) and `tc` (that moment).
+const VSEGS = new WeakMap();
+export function shufViewSegs(s) {
+  if (VSEGS.has(s)) return VSEGS.get(s);
+  const e = v => 1 - (1 - Math.max(0, Math.min(1, v))) ** 2, inv = f => 1 - Math.sqrt(1 - Math.max(0, Math.min(1, f)));
+  let t = 0;
+  const out = s.segs.map(g => {
+    const L = Math.hypot(g.x1 - g.x0, g.y1 - g.y0), frac = e((g.t1 - g.t0) / Math.max(1, g.d)) || 1, Lf = L / frac;
+    const cap = g.id < 0 ? SHUF.slide : SHUF.knock, d = Math.max(140, Math.min(cap, SHUF.slide * Math.sqrt(Math.max(0, Lf) / SHUF.reach)));
+    const dur = d * (g.t1 - g.t0) / Math.max(1, g.d), v = Object.assign({}, g, { t0: Math.round(t), t1: Math.round(t + dur), d: Math.round(d) });
+    if (g.out) {                                                  // where its way crosses the lane's end or side
+      let f = 1;
+      const dx = g.x1 - g.x0, dy = g.y1 - g.y0;
+      if (g.y1 > SHUF.len && dy > 0) f = Math.min(f, (SHUF.len - g.y0) / dy);
+      if (g.x1 < 0 && dx < 0) f = Math.min(f, (0 - g.x0) / dx);
+      if (g.x1 > SHUF.w && dx > 0) f = Math.min(f, (SHUF.w - g.x0) / dx);
+      v.cross = Math.max(0, Math.min(1, f));
+      v.tc = Math.round(v.t0 + (v.t1 - v.t0) * inv(v.cross * frac) / Math.max(1e-6, inv(frac)) * 1);
+    }
+    t += dur;
+    return v;
+  });
+  VSEGS.set(s, out);
+  return out;
+}
+export const shufViewEnd = s => { const g = shufViewSegs(s); return g.reduce((m, q) => Math.max(m, q.out ? q.tc + 260 : q.t1), 0); };
+// This phone's chalk marks: each player's last stops on this square (the lane each: a flick's puck is gone by the next).
+const CHALK = new Map();
+function noteChalk(key, s) {
+  const k = key + ':' + s.by, list = CHALK.get(k) || [], g = s.segs[0], id = `${s.n != null ? s.n : ''}:${g.x1}:${g.y1}`;
+  if (list.some(q => q.id === id)) return;
+  list.push({ id, x: Math.max(0, Math.min(SHUF.w, g.x1)), y: Math.min(SHUF.len + 4, g.y1) });
+  CHALK.set(k, list.slice(-SHUF_FLICK.chalk));
+}
 const VIEW = { x0: -5, w: 60, y0: -15, h: 122 };                   // the lane's surroundings on the canvas (lane units)
 const hook = flickPad('.sbfield.live', fl => {
   const sq = state.squares && state.squares[state.zoom], mini = sq && sq.mini;
   if (!mini || mini.type !== 'shuffle' || !src || !src.mine || state.flash || state.done || blocked()) return;
-  const m = flickMove(fl.ang, fl.v, tune(mini));
+  const m = shufScreenFlick(fl.ang, fl.v, tune(mini), shufCfg(mini));
+  if (!m) return;                                                // (slower than the softest: nothing, the turn kept)
   pend = { sq: state.zoom, m, t0: performance.now() };
   ownPress(); SND.play('mbFlick', { rate: 0.8 + m.p * 0.3 }); haptic('tap');
   attemptMove(m); go();
-});
+}, d => { drag = d && src && src.mine ? d : null; go(); });
 const ZCOL = ['#8fd3f4', '#ffd166', '#ff8a65'];
 function puck(c, u, X, Y, x, y, col, P, k) {                       // k: 1 on the lane .. 0 gone (dropping away)
   const r = SHUF.r * u * (0.5 + 0.5 * k);
@@ -57,15 +103,31 @@ const go = stage('canvas.sbcv', (c, W, H, now) => {
   c.setLineDash([2 * u, 2 * u]); c.lineWidth = 0.6 * u; c.strokeStyle = 'rgba(22,18,16,.4)'; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(SHUF.w), Y(0)); c.stroke(); c.setLineDash([]);
   const s = a ? a.sb : null, at = s ? (src.own && pend && pend.sq === src.zoom ? pend.t0 : fxAt('move', a)) : null, t = s ? (at == null ? Infinity : now - at) : 0;
   let more = false;
-  if (s && t < shufEnd(s) + 500) {                               // a flick playing: the lane as it was, each puck along its slide
-    const drop = seg => (seg.out && t > seg.t1 ? Math.max(0, 1 - (t - seg.t1) / 260) : 1);
-    s.was.forEach((q, i) => { const segs = s.segs.filter(g2 => g2.id === i), seg = segs[0]; if (!seg || t < seg.t0) puck(c, u, X, Y, q.x, q.y, col(q.by), P, 1); else { const e = shufAt(seg, t); puck(c, u, X, Y, seg.x0 + (seg.x1 - seg.x0) * e, seg.y0 + (seg.y1 - seg.y0) * e, col(q.by), P, drop(seg)); } });
-    const m0 = s.segs[0], e0 = shufAt(m0, t); puck(c, u, X, Y, m0.x0 + (m0.x1 - m0.x0) * e0, -7 * (1 - Math.min(1, e0 * 12)) + m0.y0 + (m0.y1 - m0.y0) * e0, col(s.by), P, drop(m0));
+  // chalk: the side about to flick, its last stops (lane each)
+  if (!mini.shared) for (const q of CHALK.get(src.zoom + ':' + by) || []) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 0.6 * u; const cx = X(q.x), cy = Y(Math.min(q.y, SHUF.len + 2)), h = 1.6 * u; c.beginPath(); c.moveTo(cx - h, cy - h); c.lineTo(cx + h, cy + h); c.moveTo(cx + h, cy - h); c.lineTo(cx - h, cy + h); c.stroke(); }
+  const vs = s ? shufViewSegs(s) : null;
+  if (s && t < shufViewEnd(s) + 500) {                           // a flick playing: the lane as it was, each puck along its slide (timed by its length), a puck off the lane tipping at the line
+    const drop = seg => (seg.out && t > seg.tc ? Math.max(0, 1 - (t - seg.tc) / 260) : 1);
+    const along = (seg, tt) => { const e = shufAt(seg, tt); return seg.out ? Math.min(e, seg.cross + (e - seg.cross) * 0.35) : e; };   // past the line: slowed, as it tips
+    s.was.forEach((q, i) => { const segs = vs.filter(g2 => g2.id === i), seg = segs[0]; if (!seg || t < seg.t0) puck(c, u, X, Y, q.x, q.y, col(q.by), P, 1); else { const e = along(seg, t); puck(c, u, X, Y, seg.x0 + (seg.x1 - seg.x0) * e, seg.y0 + (seg.y1 - seg.y0) * e, col(q.by), P, drop(seg)); } });
+    const m0 = vs[0], e0 = along(m0, t); puck(c, u, X, Y, m0.x0 + (m0.x1 - m0.x0) * e0, -7 * (1 - Math.min(1, e0 * 12)) + m0.y0 + (m0.y1 - m0.y0) * e0, col(s.by), P, drop(m0));
     more = true;
   } else {
     if (mini.shared) mini.pucks.forEach(q => puck(c, u, X, Y, q.x, q.y, col(q.by), P, 1));
     else if (src.rest && !src.rest.out) puck(c, u, X, Y, src.rest.segs[0].x1, src.rest.segs[0].y1, col(src.rest.by), P, 1);
-    if (pend && pend.sq === src.zoom && !s) { const [ax, ay] = shufAim(cfg, pend.m), e = Math.min(0.85, 1 - (1 - Math.min(1, (now - pend.t0) / SHUF.slide)) ** 2); puck(c, u, X, Y, SHUF.w / 2 + (ax - SHUF.w / 2) * e, -7 + (ay + 7) * e, col(by), P, 1); more = now - pend.t0 < 6000; }
+    if (pend && pend.sq === src.zoom && !s) { const [ax, ay] = shufAim(cfg, pend.m), dd = Math.max(140, Math.min(SHUF.slide, SHUF.slide * Math.sqrt(Math.hypot(ax - SHUF.w / 2, ay) / SHUF.reach))), e = Math.min(0.85, 1 - (1 - Math.min(1, (now - pend.t0) / dd)) ** 2); puck(c, u, X, Y, SHUF.w / 2 + (ax - SHUF.w / 2) * e, -7 + (ay + 7) * e, col(by), P, 1); more = now - pend.t0 < 6000; }
+    else if (src.mine && drag) {                                 // the finger on the puck: it rides under the finger (below the launch line) and a tick on each edge of the lane shows how far a flick now would send it
+      const px = Math.max(SHUF.r, Math.min(SHUF.w - SHUF.r, SHUF.w / 2 + drag.dx / u)), py = Math.max(VIEW.y0 + SHUF.r + 1, Math.min(-SHUF.r, -7 + drag.dy / u));
+      puck(c, u, X, Y, px, py, col(by), P, 1);
+      const reach = flickReach(drag.v, cfg.t, SHUF_FLICK.near, SHUF_FLICK.far);
+      if (reach != null) {
+        const ry = Math.min(SHUF.len + 6, Math.min(reach, SHUF.reach * 100 / cfg.friction) * Math.cos(Math.max(-0.75, Math.min(0.75, drag.ang))));
+        c.strokeStyle = col(by); c.lineWidth = 1.2 * u; c.lineCap = 'round';
+        for (const ex of [0, SHUF.w]) { c.beginPath(); c.moveTo(X(ex) + (ex ? 0.6 : -0.6) * u, Y(ry)); c.lineTo(X(ex) + (ex ? -3.4 : 3.4) * u, Y(ry)); c.stroke(); }
+        c.setLineDash([1.2 * u, 1.6 * u]); c.lineWidth = 0.4 * u; c.globalAlpha = 0.6; c.beginPath(); c.moveTo(X(0), Y(ry)); c.lineTo(X(SHUF.w), Y(ry)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; c.lineCap = 'butt';
+      }
+      more = true;
+    }
     else if (src.mine) puck(c, u, X, Y, SHUF.w / 2, -7, col(by), P, 1);
   }
   return more;
@@ -74,7 +136,8 @@ const words = l => (l.pts > 0 ? `+${l.pts}!` : l.out === 'end' ? 'Off the end' :
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   hook();
   const c = shufCfg(mini), s = a && a.sb ? a.sb : null, own = !!s && ownMove(a), o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
-  const by = s ? a.by : rest ? rest.by : turn, mine = !view && !locked && !s && !d, end = s ? shufEnd(s) : 0;
+  if (s && !mini.shared) noteChalk(state.zoom, Object.assign({ n: mini.n ? mini.n[s.by] : null }, s));
+  const by = s ? a.by : rest ? rest.by : turn, mine = !view && !locked && !s && !d, end = s ? shufViewEnd(s) : 0;
   if (pend && (s || pend.sq !== state.zoom) && !(s && own)) pend = null;
   const tal = p => ptsTally(p, o, c.target, mini.score[p], s ? s.from[p] : null, end);
   const line = s ? `<p ${lateAt('sbline ' + (s.pts > 0 ? 'ok' : 'no'), end)} role="status">${words(s)}</p>` : `<p class="sbline${l ? (l.pts > 0 ? ' ok' : ' no') : ''}">${l ? words(l) : ''}</p>`;
@@ -97,6 +160,6 @@ export function sounds(f, add, won, mini, last) {
   const s = f.sb; if (!s) return;
   if (!ownMove(f)) add('mbFlick', 0, 0.8 + s.p * 0.3);
   add('sbSlide', 30);
-  s.segs.forEach((g, k) => { if (g.hit) add('sbClack', g.t1); if (g.out) add('thud', g.t1 + 120); else if (!g.hit) add('mbStop', g.t1); });
-  if (s.pts > 0) add('ding', shufEnd(s));
+  shufViewSegs(s).forEach((g, k) => { if (g.hit) add('sbClack', g.t1); if (g.out) add('thud', g.tc + 90); else if (!g.hit) add('mbStop', g.t1); });   // (the slides as drawn: timed by their length; a puck tipping off at its line)
+  if (s.pts > 0) add('ding', shufViewEnd(s));
 }

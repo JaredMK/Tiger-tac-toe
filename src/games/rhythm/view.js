@@ -5,7 +5,7 @@
 // then the notes; a tap on a lane plays the note at the line in that lane, each with its own pitch, so a round played
 // well is a tune: PERFECT or GOOD pops over the lane, a note let past is a MISS and a life gone (the hearts at the top).
 // Anyone else's round is never streamed: its result is laid out, its Perfects, Goods and misses counted, then the points.
-import { RHYTHM, rhythmCfg, rhythmChart, rhythmJudge, rhythmScore, rhythmShowMs } from './rules.js';
+import { RHYTHM, rhythmCfg, rhythmChart, rhythmJudge, rhythmScore, rhythmShowMs, rhythmStretch } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { haptic } from '../../net/platform.js';
 import { app, state } from '../../ui/app.js';
@@ -24,17 +24,35 @@ export const replay = { synth: () => [] };                         // the move i
 let src = null, hooked = false, skipped = null;
 const LANE = ['#4aa3e8', '#5ccf7a', '#b07be8'], GEO = { w: 100, h: 120, x0: 8, lw: 28, line: 97, top: 10 };
 const rate = tone => Math.pow(2, RHYTHM.scale[tone] / 12);
+// A track's audio for a round (an <audio> element: assets/rhythm/<file>), started at its stretch from the tap on Go; the
+// round's clock follows the audio's own clock once it plays (so the notes keep to the music whatever its start-up
+// lag), and the music fades out at the round's end. Its volume follows Settings' sound.
+let pre = null;                                                    // { file, el }: the square's track, loaded ahead while its Go waits
+function trackEl(tr) { if (typeof Audio !== 'function') return null; if (pre && pre.file === tr.file) return pre.el; const el = new Audio(`assets/rhythm/${encodeURIComponent(tr.file)}`); el.preload = 'auto'; pre = { file: tr.file, el }; return el; }
+function trackAudio(tr, at) {
+  const el = trackEl(tr); if (!el) return null;
+  try { el.currentTime = at / 1000; el.volume = SND.muted ? 0 : Math.max(0, Math.min(1, SND.volume == null ? 1 : SND.volume)); const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { return null; }
+  return { el, at, synced: false };
+}
+function trackSync(L, ms) { const a = L.audio; if (!a || a.el.paused || a.el.readyState < 2) return; const t = a.el.currentTime * 1000 - a.at; if (t > 0 && Math.abs(t - ms) > 25) L.t0 -= t - ms; }   // (the round's clock eased onto the music's)
+function trackFade(L) { const a = L.audio; if (!a || a.fading) return; a.fading = true; const el = a.el, v0 = el.volume, t0 = performance.now(); const f = () => { const k = (performance.now() - t0) / 500; if (k >= 1) { try { el.pause(); } catch (e) { /* (gone) */ } el.volume = v0; return; } el.volume = v0 * (1 - k); requestAnimationFrame(f); }; f(); }
 const round = makeRound('rhythm', {
   mine: () => !!src && src.mine,
-  begin: (mini, p) => { const c = rhythmCfg(mini), notes = rhythmChart(mini, p); return { c, notes, d: notes.map(() => undefined), res: [], pops: [], miss: 0, pts: 0, out: null, sched: -1, press: [0, 0, 0] }; },
+  begin: (mini, p) => {
+    const c = rhythmCfg(mini), notes = rhythmChart(mini, p), L = { c, notes, d: notes.map(() => undefined), res: [], pops: [], miss: 0, pts: 0, out: null, sched: -1, press: [0, 0, 0] };
+    if (c.track) { L.at = rhythmStretch(mini, p, c.track); L.audio = trackAudio(c.track, L.at); }   // the square's track: its stretch for this round, played from Go (the tap that starts it)
+    return L;
+  },
   step(L, ms) {
-    // the beat, scheduled a little ahead of the round's own clock; the notes let past; the round's end
+    // the beat, scheduled a little ahead of the round's own clock (none with a track: the track is the beat); the
+    // notes let past; the round's end
     const T = L.c.secs * 1000, half = L.c.beat / 2;
-    for (let k = L.sched + 1; k * half <= ms + 180 && k * half <= T && L.out == null; k++) { L.sched = k; SND.play(k % 2 ? 'rtHat' : 'rtKick', { at: Math.max(0, (k * half - ms) / 1000), rate: k < RHYTHM.count * 2 && k % 2 === 0 ? 1.5 : 1 }); }
+    if (L.audio) { trackSync(L, ms); if (L.out != null || ms > T) trackFade(L); }
+    else for (let k = L.sched + 1; k * half <= ms + 180 && k * half <= T && L.out == null; k++) { L.sched = k; SND.play(k % 2 ? 'rtHat' : 'rtKick', { at: Math.max(0, (k * half - ms) / 1000), rate: k < RHYTHM.count * 2 && k % 2 === 0 ? 1.5 : 1 }); }
     L.notes.forEach((n, i) => { if (L.d[i] === undefined && L.out == null && ms > n.t + L.c.win) judge(L, i, null, ms); });
     return !(L.out != null ? ms > L.out + RHYTHM.out : ms > T);
   },
-  move: L => ({ d: L.d.map(v => (v === undefined ? null : v)) }),
+  move: L => { trackFade(L); return { d: L.d.map(v => (v === undefined ? null : v)) }; },
   go: () => go(),
 });
 function judge(L, i, dt, ms) {
@@ -124,6 +142,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const tal = p => ptsTally(p, o, c.target, mini.score[p], s && !own && a.by === p ? s.from : null, end);
   const line = s && !own ? `<p ${lateAt('rtline ' + (s.pts ? 'ok' : 'no'), end)} role="status">${words(s)}</p>` : `<p class="rtline${l && !on ? (l.pts ? ' ok' : ' no') : ''}">${l && !on ? words(l) : ''}</p>`;
   src = { mini, a: s && !own ? a : null, show: on ? null : l, by, mine, zoom: state.zoom };
+  if (mine && c.track) trackEl(c.track);                          // (the square's track loaded ahead, so Go starts it at once)
   const btn = view ? '' : `<button class="big ${turn} rtbtn" data-act="rt-go"${mine && !on ? '' : ' disabled'}>${on ? 'Tap the lanes!' : 'Go'}</button>`;
   go();
   return `<div class="g-rt pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="rtbox"><div class="rtfield${on ? ' live' : ''}"><canvas class="rtcv" aria-label="Three lanes of notes"></canvas></div></div>${line}${btn}</div>`;

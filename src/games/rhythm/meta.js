@@ -2,7 +2,7 @@
 
 export const info = { name: 'Rhythm Tap', hint: 'Tap each note as it reaches the line, on the beat. First to 60 wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
-export const minVersion = '1.25.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.40.0';   // (1.40.0: November 2026, see CLAUDE.md) the oldest client version that has this game (core/client.js)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const realTime = true;   // its move is a timed round (core/timer.js moveRate)
@@ -17,7 +17,8 @@ export const TUNE = [
   { k: 'secs', label: 'Round length (s)', def: 10, min: 5, max: 20, step: 1, group: 'Rules' },
   { k: 'target', label: 'Points to take the square', def: 60, min: 8, max: 200, step: 1, group: 'Rules' },
   { k: 'lives', label: 'Misses that end the round (0: never)', def: 2, min: 0, max: 8, step: 1, group: 'Rules' },
-  { k: 'tempo', label: 'Tempo (beats a minute)', def: 100, min: 60, max: 160, step: 2, group: 'Timing' },
+  { k: 'music', label: 'Music (tracks: a licensed track from assets/rhythm, charted by scripts/rhythm-chart.js, when there are any; synth: the synthesised beat)', def: 'tracks', opts: ['tracks', 'synth'], group: 'Rules' },
+  { k: 'tempo', label: 'Tempo (beats a minute; the synthesised beat)', def: 100, min: 60, max: 160, step: 2, group: 'Timing' },
   { k: 'window', label: 'Timing window (ms either side of the beat)', def: 150, min: 60, max: 300, step: 5, group: 'Timing' },
   { k: 'dense', label: 'Notes between beats (% of beats)', def: 25, min: 0, max: 80, step: 5, group: 'Board' },
   { k: 'aiMs', label: 'Timing error tapping a note (ms, a typical miss)', def: 75, min: 0, max: 250, step: 1, group: 'Computer: Normal' },

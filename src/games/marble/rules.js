@@ -17,10 +17,39 @@ export const LAYOUTS = {
   corners: [[50, 62, 0], [23, 78, 1], [77, 78, 1], [22, 26, 2], [78, 26, 2]],
 };
 const RAD = [11, 8.5, 6.5];
-export function marbleCfg(mini) { const t = tune(mini); return { target: t.target, marbles: t.marbles, spread: t.spread, ai: { easy: t.aiErrEasy, normal: t.aiErr, hard: t.aiErrHard }, t }; }
+export function marbleCfg(mini) { const t = tune(mini); return { target: t.target, marbles: t.marbles, spread: t.spread, capSpeed: t.capSpeed == null ? 40 : t.capSpeed, capR: t.capR == null ? 85 : t.capR, ai: { easy: t.aiErrEasy, normal: t.aiErr, hard: t.aiErrHard }, t }; }
+// The roll (November 2026, `v: 2` squares; docs/flick-games-diagnosis.md): the marble rolls the straight line from
+// MARB.from to where it stops (its aim, give or take the spread, as before), slowing at a constant rate, and drops into
+// the first hole whose middle it passes within `capR`% of the hole's radius while its speed is at or under `capSpeed`%
+// of a full flick's launch speed (with constant slowing, v² falls in step with the way left: at or under cap² × MARB.far
+// units left to roll); over a hole faster than that, it skips on (each skip kept for the drawing). Off the table: gone.
+// Exact (+ − × ÷ √ only), worked out the same on every phone and the server. Its time: a full roll's `MARB.roll` ×
+// √(its length / MARB.far), the drop at the moment it reaches its place on the way.
+export function marbleRoll(c, holes, tx, ty) {
+  const [fx, fy] = MARB.from, dx = tx - fx, dy = ty - fy, L = Math.sqrt(dx * dx + dy * dy), ux = L > 0 ? dx / L : 0, uy = L > 0 ? dy / L : -1;
+  const cap = c.capSpeed / 100, slow = cap * cap * MARB.far, k = c.capR / 100, T = MARB.roll * Math.sqrt(L / MARB.far);
+  const timeAt = q => (L <= 0 ? 0 : Math.round(T * (1 - Math.sqrt(Math.max(0, 1 - q / L)))));
+  let exit = Infinity;
+  if (ux < 0) exit = Math.min(exit, (0 - fx) / ux); if (ux > 0) exit = Math.min(exit, (MARB.w - fx) / ux);
+  if (uy < 0) exit = Math.min(exit, (0 - fy) / uy); if (uy > 0) exit = Math.min(exit, (MARB.h - fy) / uy);
+  const end = Math.min(L, exit);
+  let best = -1, at = Infinity;
+  const pass = [];
+  holes.forEach((h, j) => {
+    const R = h.r * k, sc = (h.x - fx) * ux + (h.y - fy) * uy, q2 = (h.x - fx) ** 2 + (h.y - fy) ** 2 - sc * sc;
+    if (q2 > R * R) return;
+    const half = Math.sqrt(R * R - q2), sIn = Math.max(0, sc - half), sOut = Math.min(end, sc + half);
+    if (sIn > sOut) return;
+    const q = Math.max(sIn, L - slow);
+    if (q <= sOut) { if (q < at) { at = q; best = j; } } else pass.push({ hole: j, s: sc });
+  });
+  const stop = best >= 0 ? at : end, r1 = v => Math.round(v * 10) / 10 + 0;
+  const skips = pass.filter(q => q.s < stop).sort((a, b) => a.s - b.s).map(q => ({ hole: q.hole, t: timeAt(q.s) }));
+  return { hole: best, off: best < 0 && exit < L, x: r1(fx + ux * stop), y: r1(fy + uy * stop), t: timeAt(stop), skips };
+}
 export function create(type, rng) {
   const t = tuneLive(type), lay = LAYOUTS[t.layout] ? t.layout : 'classic', vals = [t.v1, t.v2, t.v3];
-  return { type, lay, holes: LAYOUTS[lay].map(([x, y, k]) => ({ x, y, r: Math.round(RAD[k] * t.hole) / 100, v: vals[k] })), score: { X: 0, O: 0 }, run: null, n: { X: 0, O: 0 }, last: null };
+  return { type, v: 2, lay, holes: LAYOUTS[lay].map(([x, y, k]) => ({ x, y, r: Math.round(RAD[k] * t.hole) / 100, v: vals[k] })), score: { X: 0, O: 0 }, run: null, n: { X: 0, O: 0 }, last: null };
 }
 // Where a flick is aimed, and the flick that is aimed at a point (the computer's, the tests').
 export const marbleAim = m => { const d = MARB.near + (MARB.far - MARB.near) * m.p; return [MARB.from[0] + Math.sin(m.a) * d, MARB.from[1] - Math.cos(m.a) * d]; };
@@ -33,10 +62,11 @@ export function apply(mini, p, m, rng, idx) {
   if (m === 'end') { if (!mine) return { ok: false, reason: 'norun' }; mini.run = null; return { ok: true, outcome: 'continue', note: 'end' }; }
   if (!flickOk(m)) return { ok: false, reason: 'bad' };
   const r = needRng(rng), [ax, ay] = marbleAim(m), x = Math.round((ax + gaussOf(r) * c.spread) * 10) / 10, y = Math.round((ay + gaussOf(r) * c.spread) * 10) / 10;
-  const hole = mini.holes.findIndex(h => Math.hypot(h.x - x, h.y - y) <= h.r), off = hole < 0 && (x < 0 || x > MARB.w || y < 0 || y > MARB.h);
+  const roll = mini.v === 2 ? marbleRoll(c, mini.holes, x, y) : null;   // (a square from before: the landing point alone)
+  const hole = roll ? roll.hole : mini.holes.findIndex(h => Math.hypot(h.x - x, h.y - y) <= h.r), off = roll ? roll.off : hole < 0 && (x < 0 || x > MARB.w || y < 0 || y > MARB.h);
   const left = (mine ? mini.run.left : c.marbles) - 1, k = c.marbles - left, from = mini.score[p], pts = hole >= 0 ? mini.holes[hole].v : 0;
   mini.score[p] = Math.min(c.target, from + pts); mini.n[p]++;
-  mini.last = { by: p, a: m.a, p: m.p, x, y, hole, off, pts, from, to: mini.score[p], left, k };
+  mini.last = Object.assign({ by: p, a: m.a, p: m.p, x, y, hole, off, pts, from, to: mini.score[p], left, k }, roll ? { v: 2, tx: x, ty: y, x: roll.x, y: roll.y, t: roll.t, skips: roll.skips } : {});   // (v 2: x, y where it stopped or dropped; tx, ty its aim's landing; t the roll's time; skips the holes it ran over)
   if (mini.score[p] >= c.target) { mini.run = null; return { ok: true, outcome: 'win', note: 'won' }; }
   mini.run = left > 0 ? { by: p, left } : null;
   return { ok: true, outcome: 'continue', note: hole >= 0 ? 'in' : 'miss', again: left > 0 };
@@ -45,4 +75,5 @@ export function timeoutClose(mini, p) { return mini.run && mini.run.by === p ? '
 export function publicView(mini) { return JSON.parse(JSON.stringify(mini)); }
 export function randomMove(mini, p, rng, from, empties) { const h = from(mini.holes), r = needRng(rng); return marbleFlickAt(h.x + (r() - 0.5) * 10, h.y + (r() - 0.5) * 10); }
 export function moveFlash(m, p, range, bjFrom, mini, flash) { if (m !== 'end') flash.mb = JSON.parse(JSON.stringify(mini.last)); }
-export function flashMs(f, winLen, won) { return f.mb ? MARB.roll + MARB.drop + MARB.hold + (won ? 500 : 0) : 0; }
+export const marbleRollMs = l => (l && l.v === 2 && Number.isFinite(l.t) ? l.t : MARB.roll);
+export function flashMs(f, winLen, won) { return f.mb ? marbleRollMs(f.mb) + MARB.drop + MARB.hold + (won ? 500 : 0) : 0; }

@@ -3,6 +3,7 @@ import { BS, BST, bsN, bsSea, bsShipOf } from './rules.js';
 import { N, esc, mv, state } from '../../ui/app.js';
 import { playerName } from '../../core/match.js';
 import { raceBoards, raceMe, raceThem, raceThumb } from '../../ui/race.js';
+import { fleetAfloat, fleetCells, fleetOther } from './fleet.js';
 
 // Race mode (core/race.js, `rv: 2`): this phone's own sea large (its shots at its own ship), the other player's sea
 // small under it (ui/race.js raceBoards), live: their shot lands there, its splash or burst from the move's flash. Each
@@ -87,7 +88,45 @@ function bsVert(len, hits) {
     return `<path class="hull${k < hits ? ' hit' : ''}" d="${d}"/><circle class="port" cx="50" cy="${y + (bow ? 42 : 52)}" r="11"/>`;
   }).join('');
 }
+// The shared grid (fleet.js): one sea. This phone's own ships drawn in its colour (never a button: you can't fire at
+// your own), the other side's hidden until sunk (then drawn in their colour, going under as they sink), every shot in
+// its firer's colour, open to both. Under the sea: the two fleets, yours with the parts hit, theirs with the sunk.
+function fleetScreen(sq, mini, view, locked, a, anim, fresh) {
+  const n = mini.n, me = raceMe(), them = fleetOther(me), hits = mini.hits || [], end = !!sq.owner || !!view;
+  const ships = mini.ships || {}, mine = Array.isArray(ships[me]) ? ships[me] : [];
+  const shown = [];                                              // [ship, owner, sinking] drawn on the sea
+  for (const s of mine) shown.push([s, me, false]);
+  for (const p of ['X', 'O']) for (const s of ((mini.sunk || {})[p] || [])) if (p !== me) shown.push([s, p, !!(a && a.sank && a.sank.join() === s.join())]);
+  if (end) for (const p of ['X', 'O']) if (p !== me && Array.isArray(ships[p])) for (const s of ships[p]) if (!shown.some(x => x[0] === s || x[0].join() === s.join())) shown.push([s, p, false]);
+  const at = k => shown.find(x => x[0].includes(k));
+  const cellsHtml = mini.revealed.map((r, i) => {
+    const r0 = Math.floor(i / n) + 1, c0 = i % n + 1, fire = anim === i, hit = hits.includes(i), by1 = r === 'X' || r === 'O' ? r : null, sh = at(i);
+    const lab = `Row ${r0} column ${c0}`;
+    if (sh) {
+      const [ship, ow, sinking] = sh, own = ow === me && !end, gone = !own && ((mini.sunk || {})[ow] || []).some(x => x.join() === ship.join());
+      const cls = `cell sea ship ${own ? ow + ' bsmine' : gone || end ? ow : 'ghost'}${sinking ? ' sink' : ''}${hit ? ' bshitship' : ''}${fire ? ' flipin' : ''}${by1 ? ' by' + by1 : ''}`;
+      return `<button class="${cls}" data-act="move" ${mv(i)} style="--k:${ship.indexOf(i)}" aria-label="${lab}, ${ow === me ? 'your ship' : 'their ship'}${hit ? ', hit' : ''}" disabled>${shipSeg(ship, i, n)}${hit && !sinking ? HITFX : ''}${sinking ? HITFX + BUBBLES : ''}</button>`;
+    }
+    const cls = hit ? ' bshit' : r ? ' miss' : '', last = r && mini.last === i && !view ? ' last' : '';
+    return `<button class="cell sea${cls}${fire ? ' flipin' : ''}${by1 ? ' by' + by1 : ''}${last}" data-act="move" ${mv(i)} aria-label="${lab}${hit ? ', hit' : r ? ', miss' : ''}${by1 ? ` (${esc(playerName(state, by1))})` : ''}"${r || locked || end ? ' disabled' : ''}>${hit ? HITFX + SMOKE : ''}${by1 ? `<i class="bsby ${by1}"></i>` : ''}${fire && !hit ? RIPPLES : ''}</button>`;
+  }).join('');
+  const shell = a && Number.isInteger(anim) && (mini.revealed[anim] === 'X' || mini.revealed[anim] === 'O') ? shot(anim, n, mini.revealed[anim], hits.includes(anim)) : '';
+  // the fleets: yours with each ship's parts hit (in the other side's colour), theirs as sizes with the sunk filled
+  const yours = mine.slice().sort((x, y) => y.length - x.length).map(s => shipSil(s.length, s.filter(k => hits.includes(k)).map(() => them), 'sil'));
+  const sunkThem = ((mini.sunk || {})[them] || []).map(s => s.length), afloat = fleetAfloat(mini.sizes || [], (mini.sunk || {})[them]);
+  const theirs = sunkThem.map(l => shipSil(l, Array.from({ length: l }, () => me), 'sil sunk')).concat(afloat.map(l => shipSil(l, 0, 'sil')));
+  const left = fleetCells(mine).filter(k => !hits.includes(k)).length;
+  return `<div class="g-bs bsfl ${me}"><div class="bsgrid n${n}">${cellsHtml}${shell}</div>
+    <div class="bsfleet"><div class="bsfr ${me}"><small>Your fleet</small><span>${yours.join('')}</span></div><div class="bsfr ${them}"><small>${esc(playerName(state, them))}'s fleet</small><span>${theirs.join('')}</span></div></div>
+    <span class="sr">${left} of your parts afloat</span></div>`;
+}
 export function miniature(mini, final) {
+  if (mini.fleet) {                                              // the shared grid: the sea's shots and the sunk ships (public alone), and each side's sunk count as pips
+    const n = mini.n, sunk = mini.sunk || {}, owner = k => ['X', 'O'].find(p => (sunk[p] || []).some(s => s.includes(k)));
+    const tot = (mini.sizes || []).length, pip = p => Array.from({ length: tot }, (_, k) => `<i class="${k < ((sunk[fleetOther(p)] || []).length) ? 'on ' + p : ''}"></i>`).join('');
+    return `<div class="tbs tbsf"><div class="tg sea gn" style="--n:${n}">${mini.revealed.map((r, i) => { const o = owner(i); return `<i class="${o ? 'ship ' + o : (mini.hits || []).includes(i) ? 'hit' : r ? 'miss' : ''}${(r === 'X' || r === 'O') && !o ? ' by' + r : ''}"></i>`; }).join('')}</div>
+      <div class="tbsfp" aria-label="Ships sunk: X ${(sunk.O || []).length}, O ${(sunk.X || []).length} of ${tot}"><span class="X">${pip('X')}</span><span class="O">${pip('O')}</span></div></div>`;
+  }
   if (mini.race) {                                                                                // a race: each player's ship, the parts they have hit filled in their colour (where they fired: their own sea, open, but too small to draw here)
     const len = mini.len || 1;
     const art = p => { const h = Math.min(len, bsSea(mini, p).hits.length); return `<svg class="bsv" viewBox="0 0 100 ${len * 100}" style="--len:${len}" aria-hidden="true">${bsVert(len, h)}</svg>`; };
@@ -102,6 +141,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   // One hidden ship on a 4x4 sea (Super Chaos: a Submarine on 5x5). A shot shows a hit (a burst) or a miss (a splash), never which
   // way the ship lies; the shot that sinks it reveals the whole ship, which then goes under.
   if (mini.race) return bsRaceScreen(sq, mini, view, locked, a, fresh);
+  if (mini.fleet) return fleetScreen(sq, mini, view, locked, a, anim, fresh);
   const n = bsN(mini), sea = mini;
   const hits = sea.hits || [], ship = mini.ship || null, sunk = !!sq.owner && !!ship;
   const shown = ship && (sunk || view) ? ship : [];             // the ship's cells, once it may be seen (Super Chaos: only once the round's end has judged it)
@@ -120,9 +160,10 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 }
 export function moveText(f, who) {
   const hit = f.hit !== undefined ? f.hit : !!(f.race && f.race.hit);   // (f.race: a race square from before the rework, its shot redacted)
+  if (f.fleet && f.sank) return `${who} sank a ship!`;
   return hit ? `${who} hit!` : 'Miss!';
 }
 export function sounds(f, add, won, mini, last) {
   const hit = f.hit !== undefined ? f.hit : !!(f.race && f.race.hit);
-  add('fire', 0); if (hit) { add('boom', BST.land); if (won) add('sink', BST.under - 250); } else add('splash', BST.land); return;   // (the whistle of the shell, then its landing: rules.js BST)
+  add('fire', 0); if (hit) { add('boom', BST.land); if (won || (f.fleet && f.sank)) add('sink', BST.under - 250); } else add('splash', BST.land); return;   // (the whistle of the shell, then its landing: rules.js BST)
 }

@@ -147,6 +147,12 @@ function loadModel(read, oldTypes) {
       if (!rp || !rw) throw new Error(`${file}: raceExplainer is not plain play/win strings`);
       fields.push(fld('Race Play', site(file, rp), { kind: 'text' }), fld('Race Win', site(file, rw), { kind: 'text' }));
     }
+    const gm2 = /^export const gridExplainer = /m.exec(src);   // Sea Battle's shared grid: its own words, shown while that board is on
+    if (gm2) {
+      const ga = gm2.index, gb = lineEnd(src, ga), gp = keyLiteral(src, ga, gb, 'play'), gw = keyLiteral(src, ga, gb, 'win');
+      if (!gp || !gw) throw new Error(`${file}: gridExplainer is not plain play/win strings`);
+      fields.push(fld('Grid Play', site(file, gp), { kind: 'text' }), fld('Grid Win', site(file, gw), { kind: 'text' }));
+    }
     const lm = /^export const explainerList = /m.exec(src);   // a list under Play and Win (Dice Combo's combos): each entry its own line
     if (lm) {
       const la = lm.index, lb = lineEnd(src, la);
