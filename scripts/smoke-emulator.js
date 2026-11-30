@@ -128,9 +128,10 @@ async function playOne(host, guest, type, out) {
   await host.page.click('[data-act="adv"]').catch(() => {});
   await host.page.waitForSelector('[data-act="games-none"]', { timeout: 5000 }).catch(() => {});
   await host.page.click('[data-act="games-none"]').catch(() => {});
-  const box = await host.page.$(`label.chk input[data-t="${type}"]`);
-  if (!box) { fails.push(`${type}: not in the host's checklist`); return fails; }
-  await box.click();
+  await sleep(250);                                                                   // (Deselect all redraws the sheet: a box found before it is gone)
+  const sel = `label.chk input[data-t="${type}"]`;
+  if (!(await host.page.$(sel))) { fails.push(`${type}: not in the host's checklist`); return fails; }
+  for (let k = 0; k < 3; k++) { try { await host.page.click(sel, { timeout: 5000 }); break; } catch (e) { if (k === 2) throw e; await sleep(300); } }
   await host.page.click('.gsheet [data-act="adv"]', { timeout: 5000 }).catch(() => {});   // Done: the checklist is a sheet over the lobby (December 2026), closed before Start
   await sleep(400);                                                                  // (the setup's write to the room)
   // the friend joins with the code

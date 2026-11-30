@@ -148,11 +148,15 @@ export async function hostRoom(code, resume) {
       state.setup.names[o.me] = name;
       if (!validCode(o.code)) o.code = drawCode();             // the code, drawn here and shown at once (the server opens the room under it: functions/index.js openRoom)
       commit();
-      const r = await call('openRoom', { want: o.code, name, side: o.me, setup: { games: restrictGames(Object.assign({}, state.setup.games), visibleTypes()), timer: state.setup.timer || 0, clock: setupSpec(state.setup), hostPick: 'random', chaos: !!o.chaos } });
+      const setupNow = () => ({ games: restrictGames(Object.assign({}, state.setup.games), visibleTypes()), timer: state.setup.timer || 0, clock: setupSpec(state.setup) });
+      const sent = setupNow();
+      const r = await call('openRoom', { want: o.code, name, side: o.me, setup: Object.assign({}, sent, { hostPick: 'random', chaos: !!o.chaos }) });
       if (state.online !== o) { if (r && r.ok) closeSeat(r.code, r.side, true); return; }   // went back while the room was opening
       if (r && r.reason === 'name') { setNet('error', 'Please pick another name.'); commit(); return; }   // (a guest's name the server's filter refused)
       if (!r || !r.ok) throw new Error('refused');
       o.code = r.code; o.me = r.side;
+      const now = setupNow();                                    // (the checklist or timer changed while the room was opening: that write was refused, the room did not exist yet; send it now)
+      if (JSON.stringify(now) !== JSON.stringify(sent)) await dbSetup(now);
     } catch (e) {
       if (state.online !== o) return;
       if (e && e.details && e.details.verify) { state.online = null; state.setup.mode = 'two'; setNet('idle', ''); setAfterLogin('host'); commit(); return; }   // an email not yet proved: "Verify your email" is up (connect.js call); the room opens once it is
