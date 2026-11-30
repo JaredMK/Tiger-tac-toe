@@ -214,17 +214,16 @@ the studio's logo: `assets/brand/jarhad-labs-logo.svg`). No third-party art anyw
 - **`npm run app-icons`** (`scripts/make-app-icons.js`, Playwright's Chromium) writes `assets/app/`:
   - `icon-1024.png`: the App Store icon (Face-off, `scripts/icon-options.js` `APP_ICON`; `npm run app-icons -- icon` redraws it alone), 1024×1024, no transparency (Apple masks the corners itself; everything sits
     inside the middle 80%).
-  - `launch-2048.png`: the launch screen's picture, the title on the plain cream (`#f4e6c8`), 2048×2048.
+  - `launch.png`: the launch screen's picture (November 2026: the Face-off icon as a full page, the logo above the two
+    characters), 1290×2796, phone-tall; everything that matters inside the crop of the shortest iPhone (`scripts/icon-options.js` `LAUNCH_SAFE`).
   - `jarhad-mark-512.png`: the JarHad Labs mark on a transparent background, for an About row or the launch screen's corner.
 - **The icon in Xcode** (Xcode 14 or later): open `ios/App/App/Assets.xcassets`, select **AppIcon**, set the attributes
   inspector's iOS size to **Single Size**, and drop `icon-1024.png` on the one slot (Capacitor's template ships a
   placeholder `AppIcon-512@2x.png` there: replace it). The same image is the App Store icon in App Store Connect.
-- **The launch screen:** Capacitor's template has `LaunchScreen.storyboard` showing the `Splash` image set with *Aspect
-  Fill*. Either replace the three `splash-2732x2732*.png` files in `Assets.xcassets/Splash.imageset` with
-  `launch-2048.png` (upscaled 2732 copies, or the one file in each slot: it is centred art on a flat colour, so any fit
-  works), or in the storyboard set the image view's **Content Mode** to *Center* (or *Aspect Fit*) and the view's
-  **Background** to the cream (`#f4e6c8`, sRGB 244/230/200), so the picture sits in the middle with the same cream
-  around it on every screen size. Set the status bar style to dark content (the launch background is light).
+- **The launch screen:** `scripts/ios-setup.js` sets it on every `npm run ios:build`: `launch.png` copied into the three
+  `Splash.imageset` slots, the storyboard's image view *Aspect Fill* (the picture fills every iPhone, a shorter one losing
+  some of its top and bottom), its background the game's yellow as a fixed sRGB colour (the same in Dark Mode; the app is
+  always light). iOS caches a launch screen: delete the app (or restart the phone) to see a new one.
 - **`npm run app-shots`** (`scripts/app-screenshots.js`) serves this folder, stubs `src/env.js` (no project, no network)
   and captures the main menu, the board mid-match, two mini-games (Higher/Lower and Five Letters by default,
   `SHOT_MINIS=`) and the match-end screen at App Store Connect's sizes: iPhone 6.9" 1320×2868 (440×956 @3), iPhone 6.5"

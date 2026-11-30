@@ -177,9 +177,9 @@ const sunburst = (cx, cy, n, col, op, rot = 0) => Array.from({ length: n }, (_, 
   return `<polygon points="${cx},${cy} ${f(cx + R * Math.cos(a0))},${f(cy + R * Math.sin(a0))} ${f(cx + R * Math.cos(a1))},${f(cy + R * Math.sin(a1))}" fill="${col}" fill-opacity="${op}"/>`;
 }).join('');
 // Halftone: dots on a diagonal grid, big at (px, py) and shrinking to nothing `reach` away.
-function halftone(px, py, reach, col, op, step = 38, maxR = 14) {
+function halftone(px, py, reach, col, op, step = 38, maxR = 14, W = S, H = S) {
   let out = '';
-  for (let j = -2; j * step / 2 < S + step; j++) for (let i = -2; i * step < S + step; i++) {
+  for (let j = -2; j * step / 2 < H + step; j++) for (let i = -2; i * step < W + step; i++) {
     const x = i * step + (j % 2 ? step / 2 : 0), y = j * step / 2, d = Math.hypot(x - px, y - py), r = maxR * (1 - d / reach);
     if (r > 1.6) out += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/>`;
   }
@@ -284,4 +284,25 @@ const APP_ICON = ccFaceoff;
 // The same at a browser tab's 16 and 32 px, where two faces are a blur: the two marks on the two halves, no faces, rays or dots.
 const APP_ICON_SMALL = () => wrap(CC.O, `<polygon points="102,0 1024,0 1024,1024 922,1024" fill="${CC.X}"/>`
   + oMark(706, 318, 176, CC.O, 108, 108) + xMark(316, 704, 176, CC.X, 124, 108));
-module.exports = { OPTIONS, PATCHWORK, COMIC, FACEOFF, APP_ICON, APP_ICON_SMALL, INK };
+// The iOS app's launch screen (November 2026), the icon's Face-off as a tall page: the same red and yellow halves split by
+// the ink line, the rays, the halftone corners, the clash burst and the two characters squaring up, with the game's logo
+// (TIC TAC over the CHAOS! burst) above them. W x H is a phone's shape at its tallest (1290 x 2796, a 6.9" iPhone);
+// the storyboard fills the screen with it (aspect fill), so a shorter phone crops its top and bottom (the 4.7" iPhone SE
+// about 9% each) and a narrower one its sides: everything that matters stays inside LAUNCH_SAFE, clear of both crops and
+// of the status bar and home indicator. The logo is the caller's (a font), placed in the band `top`..`top + logo`.
+const LAUNCH_W = 1290, LAUNCH_H = 2796;
+const LAUNCH_SAFE = { top: 0.13, bottom: 0.86 };
+function launchArt(W = LAUNCH_W, H = LAUNCH_H) {
+  const cx = W / 2, cy = H * 0.61, k = W / 1024 * 1.08, x0 = W * 0.1, x1 = W * 0.9;
+  const back = `<polygon points="${x0},0 ${W},0 ${W},${H} ${x1},${H}" fill="${CC.X}"/>`
+    + `<g transform="translate(${f(cx - 512)} ${f(cy - 512)})">${sunburst(512, 512, 18, '#fff', 0.17, 0.13)}</g>`
+    + halftone(0, 0, 760, INK, 0.22, 44, 16, W, H) + halftone(W, H, 760, INK, 0.26, 44, 16, W, H)
+    + halftone(W, 0, 420, INK, 0.16, 44, 12, W, H) + halftone(0, H, 420, INK, 0.16, 44, 12, W, H)
+    + line(x0, -20, x1, H + 20, INK, 18);
+  const fight = `<g transform="translate(${f(cx)} ${f(cy)}) scale(${f(k * 1000) / 1000}) translate(-512 -512)">`
+    + ccBurst(512, 512, 205, 205, 11, 4, '#fff', 16, 0.2)
+    + mascot('O', 688, 360, 484, 9, { look: [-2.2, 2.4], shadow: 2.6, eyes: 1.12, brows: 1, mouth: 'grin' })
+    + mascot('X', 348, 648, 504, -8, { look: [2.3, -0.6], shadow: 2.6, eyes: 1.25, brows: 1, mouth: 'grin' }) + '</g>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${CC.O}"/>${back}${fight}</svg>`;
+}
+module.exports = { OPTIONS, PATCHWORK, COMIC, FACEOFF, APP_ICON, APP_ICON_SMALL, INK, launchArt, LAUNCH_W, LAUNCH_H, LAUNCH_SAFE };
