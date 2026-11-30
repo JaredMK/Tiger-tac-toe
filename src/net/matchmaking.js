@@ -15,6 +15,7 @@ import {
 } from '../ui/app.js';
 import { setTimeoutTry, timeoutTry } from '../ui/clock.js';
 import { KEY } from '../ui/config.js';
+import { settleTurn } from '../core/board.js';
 import { lackedTypes } from '../core/client.js';
 import { parseMatch } from '../core/records.js';
 import { clientInfo } from './platform.js';
@@ -173,6 +174,7 @@ export function freshVisit() {
   if (o && isMM() && !state.winner) holdResume(o);
   else if (o && !isMM() && /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/.test(o.code || '') && o.me) connectQuiet().then(ok => { if (ok) closeSeat(o.code, o.me, o.role === 'host'); }).catch(() => {});
   if (o) { state.online = null; state.sc = null; state.setup.mode = 'two'; state.timer = newTimer(0); }
+  else settleTurn(state);                                       // a local match's move cut short: settled as it would have played (the turn passed), never dropped
   state.flash = null; state.done = null; state.spot = null; state.zoom = null; state.confirm = null; state.notice = null;
   state.screen = 'menu';
 }

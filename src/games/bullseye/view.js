@@ -1,6 +1,6 @@
 // Bullseye: the screen, the miniature, the move's words and sounds, and the inputs.
 import { r3 } from '../../core/util.js';
-import { BULLS, BULLT, bullsAim, bullsConfig, bullsGeom, bullsPeriod, bullsPeriodY, bullsPlan, bullsPoint, bullsWave, setBullsConfig } from './rules.js';
+import { BULLS, BULLT, bullsAim, bullsCircle, bullsConfig, bullsGeom, bullsPeriod, bullsPeriodY, bullsPlan, bullsPoint, bullsRing, bullsWave, setBullsConfig } from './rules.js';
 import { tune } from '../../core/tune.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { FIREBASE_CONFIG, configured } from '../../net/connect.js';
@@ -34,7 +34,8 @@ import { runCanvas, runColours } from '../../ui/runner.js';
 const HAND = BULLS.hand, AT = BULLS.at, LAUNCH_MS = 220, POP_MS = 260, RING_MS = 380, WOB = { ms: BULLT.stick, a: 0.3, per: 85 };
 const LEN = 22, DEPTH = 0.7;                   // the dart's length in the hand (wall units), and how much smaller it is at the wall: 1 / (1 + DEPTH)
 export const bullsWord = g => (g.zone === 'bull' ? `BULLSEYE! +${g.pts}` : g.zone === 'mid' ? `Inner ring +${g.pts}` : g.zone === 'board' ? `Outer ring +${g.pts}` : 'Missed');
-let aim = null;                                // this phone's two taps: { key, t0 (the first line began), stage (1: the sideways line sweeps, 2: the up-down one, 3: thrown), x (where the first stopped), t1 (the second began), y }
+let aim = null;                                // this phone's taps: { key, t0 (the first line began), stage (1: the sideways line sweeps, 2: the up-down one, 3: the accuracy circle pulses (Accuracy as third tap), then thrown: 3 with two taps, 4 with the circle), x (where the first stopped), t1 (the second began), y, t2 (the circle began), r }
+const THROWN = c => (c ? 4 : 3);
 let launch = null;                             // this phone's throw let go online, before the server's record: { sq, p, at, fx, fy }
 let src = null;                                // what the last render drew: { mini, f, turn, view, zoom, mine, pend, done, key, per, perY }
 let raf = 0, lastF = null, popAt = 0;
@@ -68,9 +69,10 @@ function bullsTable(mini, a, o) {
     : o.done && l ? `<p class="arcres ${l.pts ? 'ok' : 'no'}">${bullsWord(l)}</p>`
     : o.view ? `<p class="arcnote">${l ? `<b class="${l.by}">${N(l.by)}</b>: ${bullsWord(l)}` : ''}</p>`
     : `<p class="arcnote">${mine || pend ? '' : waitLine(turn)}</p>`;
-  src = { mini, f: g ? a : null, turn, view: o.view, zoom: o.zoom, mine, pend, done: o.done, key, per, perY: bullsPeriodY(per) };
-  const step2 = (aim && aim.key === key && aim.stage >= 2) || pend;
-  const label = A ? `<span class="bswap"><span class="tu" style="--u:${A.t1}ms">Stop</span><span class="tf" style="--f:${A.t1}ms">Throw!</span></span>` : step2 ? 'Throw!' : 'Stop';   // someone else's throw: the button as theirs read
+  const circ = bullsCircle(mini);                                // (Accuracy as third tap: the circle after the two lines)
+  src = { mini, f: g ? a : null, turn, view: o.view, zoom: o.zoom, mine, pend, done: o.done, key, per, perY: bullsPeriodY(per), circ };
+  const last = (aim && aim.key === key && aim.stage >= (circ ? 3 : 2)) || pend, swapAt = A ? (A.c0 != null ? A.t2 : A.t1) : 0;   // (the tap that throws: the second, or the third with the circle)
+  const label = A ? `<span class="bswap"><span class="tu" style="--u:${swapAt}ms">Stop</span><span class="tf" style="--f:${swapAt}ms">Throw!</span></span>` : last ? 'Throw!' : 'Stop';   // someone else's throw: the button as theirs read
   const btn = o.view ? '' : `<div class="cbtns one"><button class="big ${g ? a.by : turn}" data-act="bulls"${mine ? '' : ' disabled'}>${label}</button></div>`;
   return `<div class="g-arc${mine ? ' bl-live' : ''}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="bulls${mine ? ' live' : ''}" data-bulls="area"><canvas class="bdcv" data-bulls="cv" aria-label="The dartboard: ${NT('X')} ${mini.pts.X}, ${NT('O')} ${mini.pts.O} of ${goal}"></canvas>${res}</div>${btn}</div>`;
 }
@@ -89,7 +91,7 @@ export function moveText(f, who) {
 export function sounds(f, add, won, mini, last) {
   const g = flashOf(f), pre = bullsPre(f);
   if (!g) return;
-  if (pre) { const A = bullsAim(g); add('mark', A.t1); add('mark', A.t2); }
+  if (pre) { const A = bullsAim(g); add('mark', A.t1); add('mark', A.t2); if (A.t3 != null) add('mark', A.t3); }
   if (!(state.online && state.online.me && f.by === state.online.me)) add('dartThrow', pre);
   const P = bullsPlan(pre);
   add(g.zone === 'bull' ? 'dartBull' : g.pts ? 'dartHit' : 'dartMiss', P.hit);
@@ -104,7 +106,8 @@ export function sounds(f, add, won, mini, last) {
 function bullsLines(now) {
   if (!aim || !src || aim.key !== src.key) return null;
   if (aim.stage === 1) return { x: bullsWave(now - aim.t0, src.per), y: null };
-  return { x: aim.x, y: aim.stage === 2 ? bullsWave(now - aim.t1, src.perY) : aim.y };
+  const r = !src.circ || aim.stage < 3 ? null : aim.stage === 3 ? bullsRing(src.circ, now - aim.t2) : aim.r;   // (the circle: pulsing, or stopped)
+  return { x: aim.x, y: aim.stage === 2 ? bullsWave(now - aim.t1, src.perY) : aim.y, r };
 }
 // A tap (the press itself, on the wall, the button or anywhere on the game area): the first stops the sideways line, the second the up-down one and throws.
 // `at`: the moment of the press (ui/press.js pressTime: the finger's own moment, never when the page got to it); the lines stop where they were then.
@@ -113,17 +116,24 @@ function bullsTap(at = performance.now()) {
   if (!sq || sq.mini.type !== 'bullseye' || sq.owner || state.flash || state.done || blocked() || !src || !src.mine) return false;
   const now = performance.now();
   if (!aim || aim.key !== src.key) aim = { key: src.key, t0: at, stage: 1 };
-  const t = Math.max(at, aim.stage === 2 ? aim.t1 : aim.t0);
+  const t = Math.max(at, aim.stage === 3 ? aim.t2 : aim.stage === 2 ? aim.t1 : aim.t0);
   if (aim.stage === 1) {
     aim.x = r3(bullsWave(t - aim.t0, src.per)); aim.stage = 2; aim.t1 = t;
     SND.play('mark'); haptic('tap');
     render();                                                      // (the button reads Throw! now)
     return true;
   }
-  if (aim.stage !== 2) return false;
-  aim.y = r3(bullsWave(t - aim.t1, src.perY)); aim.stage = 3;
-  const move = { x: aim.x, y: aim.y };
-  launch = { sq: state.zoom, p: state.turn, at: now, fx: move.x, fy: move.y };
+  if (aim.stage === 2 && src.circ) {                               // Accuracy as third tap: the second stops the up-down line, and the circle begins
+    aim.y = r3(bullsWave(t - aim.t1, src.perY)); aim.stage = 3; aim.t2 = t;
+    SND.play('mark'); haptic('tap');
+    render();                                                      // (the button reads Throw! now)
+    return true;
+  }
+  if (aim.stage !== (src.circ ? 3 : 2)) return false;
+  if (src.circ) { aim.r = Math.round(bullsRing(src.circ, t - aim.t2) * 10) / 10; aim.stage = 4; }
+  else { aim.y = r3(bullsWave(t - aim.t1, src.perY)); aim.stage = 3; }
+  const move = src.circ ? { x: aim.x, y: aim.y, r: aim.r } : { x: aim.x, y: aim.y };
+  launch = { sq: state.zoom, p: state.turn, at: now, fx: move.x, fy: move.y, r: move.r != null ? move.r : null };
   if (state.online) SND.play('dartThrow');                         // (the whoosh at the tap itself: the server's record, and the flight's sounds, come after)
   attemptMove(move);
   if (!state.online) launch = null;                                // (here, the move played at once: the flight is the flash's, from this same frame)
@@ -238,7 +248,15 @@ function drawLines(c, G, ln, col, Pal, al) {
   };
   if (wx != null) line(wx, top, wx, bot, ln.setX);
   if (wy != null) line(left, wy, right, wy, ln.setY);
-  if (wx != null && wy != null) {                                  // where the dart will land
+  if (wx != null && wy != null && ln.r != null) {                  // the accuracy circle round the crossing (Accuracy as third tap): the dart lands inside it
+    c.save(); c.globalAlpha = al;
+    c.beginPath(); c.arc(wx, wy, Math.max(1, ln.r * k), 0, Math.PI * 2);
+    c.fillStyle = col; c.globalAlpha = al * 0.22; c.fill(); c.globalAlpha = al;
+    c.lineWidth = Math.max(2.6, 0.8 * k) + 2.2; c.strokeStyle = Pal.ink; if (ln.setR) c.setLineDash([k * 2, k * 1.3]); c.stroke();
+    c.lineWidth = Math.max(2.6, 0.8 * k); c.strokeStyle = col; c.stroke();
+    c.restore();
+  }
+  if (wx != null && wy != null) {                                  // where the dart will land (the circle's middle)
     c.save(); c.globalAlpha = al;
     c.beginPath(); c.arc(wx, wy, 2.6 * k, 0, Math.PI * 2); c.lineWidth = Math.max(2.6, 0.9 * k) + 2; c.strokeStyle = Pal.ink; c.stroke();
     c.lineWidth = Math.max(2.6, 0.9 * k); c.strokeStyle = '#fff'; c.stroke();
@@ -274,15 +292,16 @@ function bullsFrame(c, G, now) {
         const A = bullsAim(g), hy = t - A.h0;
         lines = t < A.t1 ? { x: Math.min(A.vx.it, t / A.per), y: null }
           : { x: g.fx, y: hy > 0 ? Math.min(A.vy.it, hy / A.perY) : null, setX: true, setY: hy >= A.vy.ms };
-      } else { lines = { x: g.fx, y: g.fy, setX: true, setY: true }; al = 1 - clamp01((t - P.pre) / BULLT.fly); }
+        if (A.c0 != null && t >= A.c0) { const rm = g.rmax || g.r; lines.r = rm + (g.r - rm) * clamp01((t - A.c0) / Math.max(1, A.t3 - A.c0)); lines.setR = t >= A.t3; }   // their circle, shrunk straight to where they stopped it
+      } else { lines = { x: g.fx, y: g.fy, setX: true, setY: true, r: g.r != null ? g.r : null, setR: true }; al = 1 - clamp01((t - P.pre) / BULLT.fly); }
     }
   } else if (src.pend && launch) {
     const p = launchPos(launch, now - launch.at), [tx, ty] = bullsPoint(launch.fx, launch.fy);
     fly = { x: p[0], y: p[1], w: p[2], dir: unit(tx - HAND[0], ty - HAND[1]) }; flyBy = launch.p; more = true;
-    lines = { x: launch.fx, y: launch.fy, setX: true, setY: true }; linesBy = launch.p; al = 1 - clamp01((now - launch.at) / 900);
+    lines = { x: launch.fx, y: launch.fy, setX: true, setY: true, r: launch.r, setR: true }; linesBy = launch.p; al = 1 - clamp01((now - launch.at) / 900);
   } else if (src.mine) {
     const ln = bullsLines(now) || (() => { aim = { key: src.key, t0: (fx.enter && now - fx.enter.at < 600 ? fx.enter.at : now), stage: 1 }; return bullsLines(now); })();
-    lines = { x: ln.x, y: ln.y, setX: aim.stage >= 2, setY: aim.stage >= 3 }; linesBy = src.turn; more = true;
+    lines = { x: ln.x, y: ln.y, r: ln.r, setX: aim.stage >= 2, setY: aim.stage >= 3, setR: aim.stage >= THROWN(src.circ) }; linesBy = src.turn; more = true;
     const pop = popAt && now - popAt < POP_MS ? Math.sin(Math.PI * (now - popAt) / POP_MS) * 0.12 : 0;   // back in the hand: a small pop
     const tx = ln.x * BULLS.w, ty = ln.y == null ? 22 : ln.y * BULLS.wall;
     fly = { x: HAND[0], y: HAND[1], w: 0, dir: unit(tx - HAND[0], ty - HAND[1]), pop };          // the dart in the hand points at where the lines now cross

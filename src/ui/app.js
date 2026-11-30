@@ -1,6 +1,6 @@
 // The page's state and its shared bits: the match state (saved on this phone), the timings, names and
 // small helpers every screen uses.
-import { leaveSquare, mainResult } from '../core/board.js';
+import { mainResult, settleTurn } from '../core/board.js';
 import { newState, normLocal, normSetup, playerName } from '../core/match.js';
 import { upgradeMini } from '../core/minis.js';
 import { makeRng } from '../core/random.js';
@@ -65,14 +65,19 @@ export function commit() { trackEnd(); reportLocal(); save(); render(); schedule
 export const sbx = { on: false, type: null, cfg: null, cpu: true, sc: false, status: 'checking', at: 0 };
 export function save() {
   if (sbx.on) return;                                         // (the sandbox never touches the saved match)
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* no storage: just play without resume */ }
+  // The match as it will stand once the result on show has played (core/board.js settleTurn): a move and its turn's pass
+  // are saved together, before any of its animation, so a page closed or put away mid-move comes back with the turn
+  // already passed (never the mover's again). The animation only shows what is saved.
+  const s = state.flash || state.done ? Object.assign({}, state) : state;
+  if (s !== state) settleTurn(s);
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* no storage: just play without resume */ }
 }
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && s.v === 4 && Array.isArray(s.squares) && s.squares.length === 9 && (s.turn === 'X' || s.turn === 'O') && s.setup) {
       if (s.lock != null && !s.winner) { s.screen = 'mini'; s.zoom = s.lock; }
-      else if (s.done && !s.flash && !s.winner) leaveSquare(s, !!s.practice);   // a result that was still on show: the board was next anyway
+      else if ((s.done || s.flash) && !s.online) settleTurn(s);   // a result that was still on show: settled as it would have (the turn passed)
       s.notice = null; s.sel = []; s.stamp = null; s.stamps = null; s.spot = null;
       s.practice = null;                                          // (a practice match, How to Play's: never restored, ui/explainer.js)
       if (s.sc && typeof s.sc === 'object' && !s.online) {        // Super Chaos: a recap cut short goes straight on to the next round; the round's clock gives at least 10 s back

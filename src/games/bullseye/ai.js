@@ -1,11 +1,12 @@
 // Bullseye: the computer's play.
-import { BULLS, bullsAimAt } from './rules.js';
+import { BULLS, bullsAimAt, bullsCircle } from './rules.js';
 import { tune } from '../../core/tune.js';
 
 // The computer stops its two lines as a hand would: a bullseye, the inner ring, the rest of the board or a miss at
 // its rates (the admin's: aiBull, aiMid, aiBoard, each counting the ones inside it), slipping as its lines speed up
 // (a faster sweep is harder to stop where it wants). Easy a fifth worse, Hard an eighth better.
-const LEVEL = { easy: 0.7, normal: 1, hard: 1.25 };           // (the defaults of aiSkillEasy / aiSkillHard, %)
+const LEVEL = { easy: 0.7, normal: 1, hard: 1.25 };
+const CIRCLE_AT = { easy: 0.55, normal: 0.3, hard: 0.12 };      // (Accuracy as third tap: where it stops the circle, from smallest 0 to largest 1)           // (the defaults of aiSkillEasy / aiSkillHard, %)
 const skill = (t, level) => { const v = level === 'easy' ? t.aiSkillEasy : level === 'hard' ? t.aiSkillHard : null; return v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) / 100 : (LEVEL[level] || 1); };
 export function bullsRates(speed, t, level) {   // (t: the square's settings; the rates are chances of landing in that ring and no other)
   const f = Math.pow(1 / Math.max(1, speed), BULLS.ai.worse) * skill(t, level);
@@ -30,5 +31,10 @@ export function best(pm, me, rng, style, ctx) {   // a ring at its rates, and a 
   }
   let q = 0; const need = t.goal - pm.pts[me];
   if (need <= t.bullPts) q += r.bull; if (need <= BULLS.midPts) q += r.mid; if (need <= BULLS.boardPts) q += r.board;
-  return { move: bullsAimAt(pt[0], pt[1]), q: Math.min(0.95, q) };
+  // Accuracy as third tap: the computer stops the circle too, at a share of the way from its smallest to its largest by level
+  // (CIRCLE_AT), aimed where it means the dart to go; the dart lands inside the circle, so it lands there less often than
+  // its rates say (its rates are not re-tuned for the circle: the setting is off by default).
+  const circ = bullsCircle(pm), move = bullsAimAt(pt[0], pt[1]);
+  if (circ) move.r = Math.round((circ.rmin + (circ.rmax - circ.rmin) * (CIRCLE_AT[(ctx && ctx.level) || 'normal'] || CIRCLE_AT.normal)) * 10) / 10;
+  return { move, q: Math.min(0.95, q) };
 }

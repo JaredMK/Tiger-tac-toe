@@ -5,13 +5,15 @@
 // A placement played (rules.js TLT): the event is set in the gap chosen (TLT.place), a beat, then its year shows
 // (TLT.judge): right, it stays there with a tick; wrong, a cross marks the gap tried and the event lands in its own
 // place (TLT.move), and the new event is dealt into the hand (TLT.deal). Every moment is timed from the move's event
-// (--t on the pieces; the stylesheet's [timeline] block). The rows share the room there is: more events, lower rows.
+// (--t on the pieces; the stylesheet's [timeline] block). The rows share the room there is, down to a readable floor
+// (26px rows, 14px type: --txt-min); a longer line scrolls (.hyscroll), and the newest placement is scrolled into view
+// as it plays (hyFollow). "↑ Earlier" over the line and "↓ Later" under it are always on show.
 // The miniature: a small line of events with one going in, over each player's events left as pips.
 import { EVENTS, yearText } from './events.js';
 import { TLT, tlCfg, tlMs } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { blocked } from '../../net/room.js';
-import { mv, state } from '../../ui/app.js';
+import { REDUCED, mv, state } from '../../ui/app.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
@@ -23,6 +25,7 @@ const draftOf = mini => (draft && draft.sq === state.zoom && draft.n === mini.mo
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const title = id => esc(EVENTS[id][1]), year = id => yearText(EVENTS[id][0]);
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
+  hyFollow(mini, a && a.hy ? a.hy : null);
   const c = tlCfg(mini), s = a && a.hy ? a.hy : null, o = { view, locked, turn }, by = s ? s.by : turn, T = TLT.place + TLT.judge;
   const rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest, mine = !view && !s && !d, dr = mine ? draftOf(mini) : null;
   const left = p => mini.hand[p].length, tal = p => arcTally(p, o, pips(p, Math.max(0, c.hand - left(p)), c.hand, !!(s && s.ok && s.by === p), T));
@@ -36,7 +39,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const row = (id, k) => {
     const fresh2 = !!(s && s.c === id), cls = `hyrow${fresh2 ? ` new ${s.ok ? 'ok' : 'no'} ${s.by}` : ''}${rest && rest.c === id ? ` last ${rest.ok ? 'ok' : 'no'}` : ''}`;
     const st = fresh2 ? ` style="--t:${s.ok ? 0 : T}ms;--j:${T}ms"` : '';
-    return `<div class="${cls}"${st}><b class="hyy">${year(id)}</b><span class="hyt">${title(id)}</span></div>`;
+    return `<div class="${cls}" data-c="${id}"${st}><b class="hyy">${year(id)}</b><span class="hyt">${title(id)}</span></div>`;
   };
   let line = gap(0);
   mini.line.forEach((id, k) => { line += row(id, k) + gap(k + 1); });
@@ -52,8 +55,27 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const words = l ? `${l.ok ? 'Right' : 'Wrong'}: ${year(l.c)}` : '';
   const say = s ? `<p ${lateAt('hysay ' + (s.ok ? 'ok' : 'no'), T)} role="status">${words}</p>` : `<p class="hysay${l ? (l.ok ? ' ok' : ' no') : ''}">${words}</p>`;
   return `<div class="g-hy pc-${by}"><div class="ctals${c.hand > 5 ? ' two' : ''}">${tal('X')}${tal('O')}</div>
-    <div class="hybox"><div class="hyboard${s ? ' play' : ''}${dr && dr.c != null ? ' pick' : ''}" style="--rows:${mini.line.length};--pl:${TLT.place}ms;--mv:${TLT.move}ms;--dl:${TLT.deal}ms">${line}${tried}</div></div>${say}
+    <div class="hybox"><div class="hyboard${s ? ' play' : ''}${dr && dr.c != null ? ' pick' : ''}" style="--rows:${mini.line.length};--pl:${TLT.place}ms;--mv:${TLT.move}ms;--dl:${TLT.deal}ms"><div class="hyend top" aria-hidden="true">↑ Earlier</div><div class="hyscroll" data-hy="sc"><div class="hylist">${line}${tried}</div></div><div class="hyend bot" aria-hidden="true">↓ Later</div></div></div>${say}
     <div class="hyhand${s ? ' play' : ''}" style="--h:${Math.max(c.hand, mini.hand[by].length)};--dl:${TLT.deal}ms">${hand}</div>${btn}</div>`;
+}
+// A line too long for its room scrolls: the newest placement is brought into view as it plays (the event set down, or a
+// wrong one where it was tried), and on opening the square the last one placed; once per placement, so a player's own
+// scrolling is never fought. After the render (the next frame), from the move's event, never from a redraw alone.
+let followed = null;
+function hyFollow(mini, s) {
+  const key = `${state.zoom}:${mini.moves}:${s ? 'f' : 'r'}`;
+  if (followed === key) return;
+  followed = key;
+  const id = s ? s.c : mini.last ? mini.last.c : null;
+  if (id == null || typeof requestAnimationFrame !== 'function') return;
+  requestAnimationFrame(() => {
+    const sc = document.querySelector('[data-hy="sc"]');
+    if (!sc || sc.scrollHeight <= sc.clientHeight + 1) return;
+    const el = (s && !s.ok && sc.querySelector('.hytry')) || sc.querySelector(`.hyrow[data-c="${id}"]`);
+    if (!el) return;
+    const top = el.offsetTop - (sc.clientHeight - el.offsetHeight) / 2;
+    sc.scrollTo({ top: Math.max(0, top), behavior: REDUCED ? 'auto' : 'smooth' });
+  });
 }
 // The miniature: a little line of events (bars on a spine) with one going in, over each player's events placed as pips.
 export function miniature(mini, final) {
