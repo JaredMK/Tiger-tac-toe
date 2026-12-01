@@ -75,6 +75,34 @@ test('the committed iOS project: the client\'s version, light appearance, the cr
   assert.ok(fs.readFileSync(path.join(root, 'assets', 'app', 'icon-1024.png')).equals(fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Assets.xcassets', 'AppIcon.appiconset', 'AppIcon-512@2x.png'))), 'the app icon is the Face-off one');
 });
 
+// No Facebook SDK (December 2026): the sign-in plugin's Swift package brings Google Sign-In and Facebook's SDK by default
+// (traits "Google" and "Facebook"); the game signs in with Google and Apple only, so its traits are ["Google"], set in
+// capacitor.config.json (written by ios-setup before every `cap sync`) and in the Package.swift `cap sync` writes from it.
+test('the sign-in plugin without Facebook: traits ["Google"] in the config, ios-setup and the committed Package.swift', () => {
+  const root = path.join(__dirname, '..', '..'), { capConfigText, AUTH_PLUGIN, AUTH_TRAITS } = require('../../scripts/ios-setup.js');
+  assert.deepEqual(AUTH_TRAITS, ['Google']);
+  const cfgText = fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8');
+  assert.equal(capConfigText(cfgText), cfgText, 'the committed config is the one ios-setup writes');
+  const spm = JSON.parse(cfgText).experimental.ios.spm;
+  assert.equal(spm.swiftToolsVersion, '6.1', 'package traits need Swift tools 6.1');
+  assert.deepEqual(spm.packageTraits[AUTH_PLUGIN], ['Google']);
+  // a config without it (as `cap init` would write) gets it, keeping everything else; run twice, the same
+  const bare = JSON.stringify({ appId: 'a', plugins: { FirebaseAuthentication: { providers: ['google.com', 'apple.com'] } } });
+  const fixed = capConfigText(bare), c = JSON.parse(fixed);
+  assert.deepEqual(c.experimental.ios.spm.packageTraits[AUTH_PLUGIN], ['Google']);
+  assert.deepEqual(c.plugins.FirebaseAuthentication.providers, ['google.com', 'apple.com']);
+  assert.equal(capConfigText(fixed), fixed);
+  // a config that asked for Facebook's trait is put back to Google alone
+  assert.deepEqual(JSON.parse(capConfigText(JSON.stringify({ experimental: { ios: { spm: { packageTraits: { [AUTH_PLUGIN]: ['Google', 'Facebook'] } } } } }))).experimental.ios.spm.packageTraits[AUTH_PLUGIN], ['Google']);
+  // the plugin is never asked for Facebook sign-in
+  assert.ok(!JSON.parse(cfgText).plugins.FirebaseAuthentication.providers.includes('facebook.com'));
+  // the committed Package.swift (cap sync's): tools 6.1, the plugin with traits ["Google"], nothing of Facebook
+  const pkg = fs.readFileSync(path.join(root, 'ios', 'App', 'CapApp-SPM', 'Package.swift'), 'utf8');
+  assert.match(pkg, /^\/\/ swift-tools-version: 6\.1/);
+  assert.match(pkg, /\.package\(name: "CapacitorFirebaseAuthentication", path: "[^"]+", traits: \["Google"\]\)/);
+  assert.doesNotMatch(pkg, /facebook/i);
+});
+
 // The app's privacy manifest (App Store Review: required): no tracking, every data type docs/app-privacy-labels.md says the
 // code collects, each linked to the account, and the file whole in the project (reference, App group, Resources).
 test('the privacy manifest: no tracking, the labels\' data types, in the app\'s resources', () => {
