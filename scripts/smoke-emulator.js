@@ -186,10 +186,10 @@ async function playOne(host, guest, type, out) {
     }
     const seq0 = await mover.ev(() => JSON.parse(window.room.match.state).seq), moves0 = await mover.ev(() => window.state.moves);
     if (tap) {                                                                        // a real tap on the control: the mark shows at once (net/moves.js PREDICT)
-      const btn = await mover.page.$('main.mini [data-act="move"]:not([disabled])');
-      if (!btn) { fails.push(`${type}: no control to tap (round ${k + 1}; ${await where(mover)})`); await shot(mover, `${type}-${k}-notap`); break; }
+      const sel = 'main.mini [data-act="move"]:not([disabled])';
+      if (!(await mover.page.$(sel))) { fails.push(`${type}: no control to tap (round ${k + 1}; ${await where(mover)})`); await shot(mover, `${type}-${k}-notap`); break; }
       const tapAt = Date.now();
-      await btn.click();
+      for (let q = 0; q < 4; q++) { try { await mover.page.click(sel, { timeout: 4000 }); break; } catch (e) { if (q === 3) throw e; await sleep(250); } }   // (the page may redraw the control between the lookup and the tap: look it up again)
       const shown = await until(mover, () => window.state.moves > 0 && (window.state.flash || window.state.done || window.state.screen === 'board' || window.state.turn !== window.state.online.me), 1500, `the mark showed at once after the tap (round ${k + 1})`);
       if (shown) { fails.push(shown); await shot(mover, `${type}-${k}-tap`); break; }
       t.tapShown = Math.max(t.tapShown || 0, Date.now() - tapAt);
