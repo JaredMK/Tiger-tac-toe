@@ -24,7 +24,7 @@ export function placeOf(path, games) {
     if (REL_WORD[p[1]] && games[p[2]]) return { group: p[2], game: p[2], label: REL_WORD[p[1]] + (p.length > 3 ? ' · ' + p.slice(3).join(' · ') : ''), release: true };
     return { group: 'Releases', label: p.slice(1).join(' · '), release: true };
   }
-  if (p[0] === 'config' && (p[1] === 'tune' || p[1] === 'lineup') && games[p[2]]) return { group: p[2], game: p[2], label: (p[1] === 'lineup' ? 'Lineup card · ' : '') + p.slice(3).join(' · '), key: p[1] === 'tune' ? p[3] : null };
+  if (p[0] === 'config' && (p[1] === 'tune' || p[1] === 'lineup' || p[1] === 'text') && games[p[2]]) return { group: p[2], game: p[2], label: (p[1] === 'lineup' ? 'Lineup card · ' : p[1] === 'text' ? 'Game text · ' : '') + p.slice(3).join(' · '), key: p[1] === 'tune' ? p[3] : null };
   if (p[0] === 'config' && CARD_GAME[p[1]]) return { group: CARD_GAME[p[1]], game: CARD_GAME[p[1]], label: 'Tuning card · ' + p.slice(2).join(' · ') };
   const root = SECTION[p[0]] ? p[0] : p.slice(0, 2).join('/');
   return { group: SECTION[root] || root, label: p.slice(root.split('/').length).join(' · ') || root };

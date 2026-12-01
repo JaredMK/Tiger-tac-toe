@@ -1,5 +1,6 @@
 // The page's entry: every mini-game's view is loaded, the listeners go on in the page's original order,
 // the sounds are rendered and the page boots.
+import { setGameText } from './core/gametext.js';
 import { init as bowlingInit } from './games/bowling/view.js';
 import { fetchBullsConfig, init as bullseyeInit } from './games/bullseye/view.js';
 import { init as echoInit } from './games/echo/view.js';
@@ -92,7 +93,8 @@ function loadConfigs() {
   fetchAttConfig('versions', setTuneVersions, true);              // and their settings versions (config/versions: a square is dealt under its game's own)
   fetchAttConfig('ai', setAiWeights, true);                       // the Hard computer's weights (npm run tune-ai: config/ai), likewise
   fetchAttConfig('anim', v => { setAnimSpeed(v && v.speed); setAnimFast(v && v.fast); setAnimFx(v && v.fx); }, true);   // the admin's Animation speed (everyone) and Speed mode's multiplier and effects (config/anim)
-  fetchAttConfig('lineup', setLineupCfg, true);                   // the Game lineup cards' backs as the admin edited them (config/lineup: ui/lineup.js)
+  fetchAttConfig('lineup', setLineupCfg, true);
+  fetchAttConfig('text', setGameText, true);                      // every game's words as the admin edited them (config/text: core/gametext.js; the code's own where there is none, the last read kept for the next visit)                   // the Game lineup cards' backs as the admin edited them (config/lineup: ui/lineup.js)
   fetchAttConfig('clients', v => { const was = updateNeeded(); setClientMins(v); if (updateNeeded() !== was) render(); }, true);   // the oldest version still allowed per platform (config/clients): below it, "Please update"
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !sandboxParams() && Date.now() - configsAt > 60000) loadConfigs(); });

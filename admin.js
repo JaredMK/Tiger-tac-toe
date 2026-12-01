@@ -72,6 +72,7 @@ function draw() {
     health: () => P.health(ctx),
     settings: () => settingsPage(),
     envs: () => envsView(),
+    text: () => textView(),
     drill: () => P.drill(ctx, location.hash.replace(/^#\/?drill\//, '')),
   };
   const title = game ? `${gameIcon(sub)}${esc(GAMES[sub])}` : where === 'players' && sub ? 'Player' : where === 'matches' && sub ? 'Match' : where === 'drill' ? 'The rows behind a number' : (NAV.find(x => x[0] === where) || NAV[0])[1];
@@ -83,7 +84,7 @@ function draw() {
 }
 // ---------- the sections (December 2026): one bar on every page; a game's page is #games/<type>, a person #players/<id>,
 // a match #matches/<id>, the rows behind a number #drill/<metric> ----------
-const NAV = [['overview', 'Overview'], ['players', 'Players'], ['matches', 'Matches'], ['games', 'Games'], ['growth', 'Growth'], ['health', 'Health'], ['settings', 'Settings'], ['envs', 'Compare environments']];
+const NAV = [['overview', 'Overview'], ['players', 'Players'], ['matches', 'Matches'], ['games', 'Games'], ['growth', 'Growth'], ['health', 'Health'], ['settings', 'Settings'], ['text', 'Game text'], ['envs', 'Compare environments']];
 // The pages from before (bookmarks): each opens where its content went.
 const ALIAS = { playtest: 'players', devices: 'settings', stats: 'games', balance: 'games', bots: 'settings', access: 'settings', releases: 'games' };
 function route() {
@@ -156,6 +157,95 @@ async function envApply() {
   env.applying = false; env.confirm = false; env.msg = '';
   await envLoad();
   window.scrollTo(0, 0);
+}
+// ---------- Game text (December 2026): every game's words, edited here and read by the game as it starts ----------
+// (src/admin/gametext.js draws it from core/gametext.js's fields). The drafts are the page's (txt.drafts: game -> field ->
+// value); typing patches the field, its count and the game's marks in place (no redraw) and saves that game a moment
+// after the typing stops (TX_AUTO); Save all saves every game with a change now. A save is one multi-path update: each
+// changed field's override (or null for one back at its default: config/text/{t}/{k}, the lineup back at
+// config/lineup/{t}/blurb) and its log line (admin/textLog: at, uid, email, game, field, old, new), all or none.
+let TX = null, TXC = null;
+const TX_AUTO = 1500;
+if (typeof window !== 'undefined') window.addEventListener('beforeunload', e => { if (Object.values(txt.drafts).some(d => d && Object.keys(d).length)) { e.preventDefault(); e.returnValue = ''; } });   // (an edit not yet saved: the browser asks first)
+const txt = { drafts: {}, query: '', msg: '', busy: false, timers: {} };
+function textView() {
+  if (!TX || !TXC) { Promise.all([import('./src/admin/gametext.js'), import('./src/core/gametext.js')]).then(([a, b]) => { TX = a; TXC = b; render(); }); return '<div class="card"><p>Loading…</p></div>'; }
+  const types = Object.keys(GAMES).filter(t => META[t]).sort((a, b) => GAMES[a].localeCompare(GAMES[b], undefined, { numeric: true, sensitivity: 'base' }));
+  return TX.textPage({ types, names: GAMES, meta: META, text: ctl.text || {}, lineup: ctl.lineup || {}, drafts: txt.drafts, query: txt.query, msg: txt.msg, busy: txt.busy, gameIcon });
+}
+const txFields = t => TXC.gameTextFields(t, META[t]);
+const txStored = t => TX.storedText(t, ctl.text || {}, ctl.lineup || {});
+// One game's card as its drafts now say (the counts, the marks, the errors), patched in place.
+function txPatch(t) {
+  const card = app.querySelector(`[data-txg="${t}"]`); if (!card) return;
+  const stored = txStored(t), fs = txFields(t).map(f => TX.fieldState(f, stored, txt.drafts[t]));
+  for (const f of fs) {
+    const el = card.querySelector(`[data-txf="${t}:${f.k}"]`); if (!el) continue;
+    el.classList.toggle('dirty', f.dirty); el.classList.toggle('bad', !!f.bad); el.classList.toggle('over', f.over);
+    el.querySelector('[data-txn]').textContent = `${f.value.length} / ${f.max}`;
+    el.querySelector('[data-txerr]').textContent = f.bad || '';
+    el.querySelector('[data-txph]').textContent = f.ph ? `Placeholders ${f.ph.lost.length ? 'missing: ' + f.ph.lost.join(' ') : ''}${f.ph.lost.length && f.ph.added.length ? '; ' : ''}${f.ph.added.length ? 'not known: ' + f.ph.added.join(' ') : ''} (the game fills {…} in from its settings)` : '';
+    const rs = el.querySelector('[data-txreset]'); if (rs) rs.hidden = !f.over && !f.dirty;
+  }
+  card.classList.toggle('dirty', fs.some(f => f.dirty));
+  const dirty = app.querySelectorAll('.tx-g.dirty').length, d = app.querySelector('[data-txdirty]'); if (d) d.textContent = String(dirty);
+}
+function txInput(el) {
+  const [t, k] = el.dataset.tx.split(':');
+  (txt.drafts[t] = txt.drafts[t] || {})[k] = el.value;
+  txPatch(t);
+  clearTimeout(txt.timers[t]); txt.timers[t] = setTimeout(() => txSave([t], false), TX_AUTO);
+}
+function txReset(a) {
+  const [t, k] = a.dataset.txreset.split(':'), f = txFields(t).find(x => x.k === k); if (!f) return;
+  (txt.drafts[t] = txt.drafts[t] || {})[k] = f.def;
+  const box = app.querySelector(`[data-tx="${t}:${k}"]`); if (box) box.value = f.def;
+  txPatch(t); clearTimeout(txt.timers[t]); txt.timers[t] = setTimeout(() => txSave([t], false), 300);
+}
+// Save these games' drafts: one update for all of them. all: Save all (its summary at the top); else a game's autosave (said on its card).
+async function txSave(ts, all) {
+  const up = {}, done = [], skipped = [], now = Date.now(), email = (user && user.email) || null, uid = (user && user.uid) || null, logs = [];
+  for (const t of ts) {
+    clearTimeout(txt.timers[t]);
+    const d = txt.drafts[t]; if (!d) continue;
+    const stored = txStored(t);
+    for (const f of txFields(t)) {
+      if (typeof d[f.k] !== 'string') continue;
+      const v = TXC.textValue(f, d[f.k]);
+      if (v === null) { skipped.push(`${GAMES[t]}: ${f.label}`); continue; }
+      const was = typeof stored[f.k] === 'string' ? stored[f.k] : f.def;
+      if (v === was) { delete d[f.k]; continue; }
+      const val = v === f.def ? null : v;
+      up[f.k === 'blurb' ? `config/lineup/${t}/blurb` : `config/text/${t}/${f.k}`] = val;
+      logs.push({ at: now, uid, email, game: t, field: f.k, old: typeof stored[f.k] === 'string' ? stored[f.k] : null, new: val });
+      done.push([t, f.k, val]);
+    }
+  }
+  if (!done.length) { if (all) { txt.msg = skipped.length ? `Nothing saved: ${skipped.length} field${skipped.length === 1 ? '' : 's'} can't be saved as written (${skipped.slice(0, 3).join('; ')}${skipped.length > 3 ? '…' : ''}).` : 'Nothing to save.'; render(); } else for (const t of ts) txPatch(t); return; }
+  for (const l of logs) up[`admin/textLog/${fb.dbM.push(fb.dbM.ref(fb.db, 'admin/textLog')).key}`] = l;
+  if (all) { txt.busy = true; render(); }
+  for (const t of ts) { const st = app.querySelector(`[data-txst="${t}"]`); if (st) st.textContent = 'Saving…'; }
+  try {
+    await fb.dbM.update(fb.dbM.ref(fb.db), up);
+    for (const [t, k, val] of done) {
+      if (k === 'blurb') { const l = Object.assign({}, (ctl.lineup || {})[t]); if (val === null) delete l.blurb; else l.blurb = val; ctl.lineup = Object.assign({}, ctl.lineup, { [t]: l }); if (!Object.keys(l).length) delete ctl.lineup[t]; }
+      else { const x = Object.assign({}, (ctl.text || {})[t]); if (val === null) delete x[k]; else x[k] = val; ctl.text = Object.assign({}, ctl.text, { [t]: x }); if (!Object.keys(x).length) delete ctl.text[t]; }
+      if (txt.drafts[t]) { const box = app.querySelector(`[data-tx="${t}:${k}"]`); if (!box || TXC.textValue(txFields(t).find(f => f.k === k), box.value) === (val === null ? txFields(t).find(f => f.k === k).def : val)) delete txt.drafts[t][k]; }   // (typed on since: kept as a draft)
+    }
+    const games = new Set(done.map(x => x[0]));
+    txt.msg = all ? `Saved ${done.length} change${done.length === 1 ? '' : 's'} in ${games.size} game${games.size === 1 ? '' : 's'}, live now.${skipped.length ? ` Not saved: ${skipped.join('; ')}.` : ''}` : txt.msg;
+    if (all) { txt.busy = false; render(); }
+    else for (const t of games) { const card = app.querySelector(`[data-txg="${t}"]`); if (card) { card.classList.toggle('over', txFields(t).some(f => typeof txStored(t)[f.k] === 'string')); } txPatch(t); const st = app.querySelector(`[data-txst="${t}"]`); if (st) { st.textContent = `Saved ${new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`; } }
+    const ov = app.querySelector('[data-txover]'); if (ov) ov.textContent = String(Object.keys(GAMES).filter(t => META[t] && txFields(t).some(f => typeof txStored(t)[f.k] === 'string')).length);
+  } catch (e) {
+    txt.busy = false;
+    if (all) { txt.msg = `Not saved: ${failed(e)}`; render(); }
+    else for (const t of ts) { const st = app.querySelector(`[data-txst="${t}"]`); if (st) st.textContent = `Not saved: ${failed(e)}`; }
+  }
+}
+function txSearch(el) {
+  txt.query = el.value; const q = el.value.trim().toLowerCase();
+  for (const c of app.querySelectorAll('[data-txg]')) c.hidden = !!q && !String(c.dataset.hay || '').includes(q);
 }
 // Settings: everything that is not one game's (moved here from the Games list and the old Bot Settings, Staging Access and
 // Devices pages): the pace, Super Chaos and the platforms' minimum versions, the timer, Find Match and its bots, the
@@ -1261,7 +1351,7 @@ async function loadCtl() {
   const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
     fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), loadMetas()]);
   ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
-    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, lineup: (await g('config/lineup')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist' };
+    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist' };
 }
 async function signIn(how) {
   view.error = '';
@@ -1313,6 +1403,8 @@ app.addEventListener('click', e => {
   const tip = tipOf(e);
   if (tip) { tipShow(tip); return; }
   tipHide();
+  const txr = e.target.closest && e.target.closest('a[data-txreset]');
+  if (txr) { e.preventDefault(); txReset(txr); return; }
   const b = e.target.closest('button'), jump = !b && e.target.closest('a[data-jump]');
   if (jump) { e.preventDefault(); const el = document.getElementById(jump.dataset.jump); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }   // (Settings: a card on the page)
   if (!b) {                                                  // a row that opens something (a person, a match): anywhere on it but a link or a control
@@ -1336,6 +1428,7 @@ app.addEventListener('click', e => {
   if (b.dataset.mlexport) { mlExport(b.dataset.mlexport); return; }
   if (b.dataset.retclear) { saveRetire(b, true); return; }
   if (b.dataset.abexport) { abExport(); return; }
+  if (b.dataset.txsaveall !== undefined) { txSave(Object.keys(txt.drafts), true); return; }
   if (b.dataset.envapply !== undefined) { if (env.sel.size) { env.confirm = true; render(); } return; }
   if (b.dataset.envgo !== undefined) { envApply(); return; }
   if (b.dataset.envno !== undefined) { if (!env.applying) { env.confirm = false; render(); } return; }
@@ -1359,6 +1452,8 @@ app.addEventListener('click', e => {
   else if (b.dataset.act === 'test-alert') testAlert(b);
 });
 app.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.tx) { txInput(e.target); return; }
+  if (e.target.dataset && e.target.dataset.txq !== undefined) { txSearch(e.target); return; }
   const d = e.target.dataset || {}, id = d.tq || d.tf;
   if (id && P) {                                             // a table's search or a column's filter: as it is typed, the caret kept
     const st = tstate(id), at = e.target.selectionStart, sel = d.tq ? `input[data-tq="${CSS.escape(id)}"]` : `input[data-tf="${CSS.escape(id)}"][data-k="${CSS.escape(d.k)}"]`;

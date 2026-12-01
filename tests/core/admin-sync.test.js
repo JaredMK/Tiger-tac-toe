@@ -63,12 +63,12 @@ test('admin page: the games\' own tuning cards are exactly the paths copy-settin
   const cards = new Set(E.TYPES.map(legacyPath).filter(Boolean).map(p => p.replace(/^config\/run\/.*/, 'config/run')));
   const copy = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'copy-settings.js'), 'utf8').match(/^const PATHS = (\[[\s\S]*?\]);$/m);
   assert.ok(copy, 'copy-settings.js lists its PATHS');
-  const shared = ['releases', 'features', 'config/tune', 'config/ai', 'config/anim', 'config/timer', 'config/lineup', 'admin/config'];   // (config/lineup: the Lineup card on every game's page, not a tuning card)
+  const shared = ['releases', 'features', 'config/tune', 'config/ai', 'config/anim', 'config/timer', 'config/lineup', 'config/text', 'admin/config'];   // (config/text: the Game text page)   // (config/lineup: the Lineup card on every game's page, not a tuning card)
   assert.deepEqual([...cards].sort(), new Function(`return ${copy[1]};`)().filter(p => !shared.includes(p)).sort(), 'every game card the copy carries has a page here, and nothing else writes a config node');
   assert.match(admin, /import\('\.\/src\/core\/race\.js'\)/, 'the race games come from the engine');
   assert.doesNotMatch(admin, /^const RACE_TYPES/m, 'no copy of the race list');
   assert.deepEqual(literal('ALIAS'), { playtest: 'players', devices: 'settings', stats: 'games', balance: 'games', bots: 'settings', access: 'settings', releases: 'games' }, 'every page from before opens where its content went');
-  assert.deepEqual(literal('NAV').map(x => x[0]), ['overview', 'players', 'matches', 'games', 'growth', 'health', 'settings', 'envs'], 'the seven sections and Compare environments');
+  assert.deepEqual(literal('NAV').map(x => x[0]), ['overview', 'players', 'matches', 'games', 'growth', 'health', 'settings', 'text', 'envs'], 'the seven sections, Game text and Compare environments');
   assert.doesNotMatch(admin, /data-(runsave|bullsave|wheelsave|plinkosave|pigsave|roadssave|oddsave|attsave|fingsave|tunesave)=/, 'no Save of a card\'s own: the page\'s Save covers it');
   assert.equal((admin.match(/<button class="btn go" data-gamesave=/g) || []).length, 1, 'one Save button template'); assert.equal((admin.match(/<button class="btn" data-tunereset=/g) || []).length, 1, 'one Reset');
 });

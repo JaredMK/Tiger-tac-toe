@@ -9,6 +9,7 @@ import { closeIntro, showSides } from '../net/matchmaking.js';
 import { pigConfig, pigGoal } from '../games/pig/rules.js';
 import { wheelsConfig } from '../games/wheels/rules.js';
 import { tune, tuneLive } from '../core/tune.js';
+import { gameText, withGameText } from '../core/gametext.js';
 import { PHYS_TYPES } from '../games/shared/physics.js';
 import { GAMES, SC_ONLY } from '../games/index.js';
 import { SUPER_CHAOS_ENABLED } from '../core/config.js';
@@ -56,7 +57,9 @@ export function explainOf(t) {
   if (t === 'superchaos') return SC_EXPLAIN;
   if (t === 'mode') return MODE_EXPLAIN;
   if (t === 'timer') return TIMER_EXPLAIN;
-  return fillTune(t, (scNow() && GAMES[t] && GAMES[t].meta.scExplainer) || altExplainer(t) || (GAMES[t] && GAMES[t].meta.raceExplainer && raceNow(t) && GAMES[t].meta.raceExplainer) || EXPLAIN[t]);
+  const m = GAMES[t] && GAMES[t].meta, sc = scNow() && m && m.scExplainer, alt = !sc && altExplainer(t), race = !sc && !alt && m && m.raceExplainer && raceNow(t) && m.raceExplainer;
+  const base = sc || alt || race || EXPLAIN[t];
+  return fillTune(t, sc ? base : withGameText(t, base, alt ? 'grid' : race ? 'race' : 'base'));   // (the admin's Game text, config/text: core/gametext.js; the code's words where there is none)
 }
 // A setting in the text ({k}: meta.js TUNE, or a game's own config named in its EXPLAIN_KEYS): the square's own
 // value when it is open, else the one dealt now.
@@ -66,16 +69,16 @@ function fillTune(t, x) {
   const sq = state.screen === 'mini' && state.squares && state.squares[state.zoom], open = sq && sq.mini && sq.mini.type === t ? sq.mini : null;
   const v = Object.assign({}, CFG_KEYS[t] ? CFG_KEYS[t](open) : {}, open ? tune(open) : tuneLive(t));
   const ga = GAMES[t] && GAMES[t].meta.goAgainText;   // {goAgain}: the game's words for "Go again on success" on or off (core/tune.js AGAIN_TUNE)
-  if (ga) v.goAgain = v.again === 'on' ? ga.on : ga.off;
+  if (ga) v.goAgain = v.again === 'on' ? gameText(t, 'goAgainOn', ga.on) : gameText(t, 'goAgainOff', ga.off);
   const ev = GAMES[t] && GAMES[t].meta.evenText;      // {evenText}: Bowling's words for "Equal rolls" on or off (its TUNE `even`)
-  if (ev) v.evenText = v.even === 'on' ? ev.on : ev.off;
+  if (ev) v.evenText = v.even === 'on' ? gameText(t, 'evenOn', ev.on) : gameText(t, 'evenOff', ev.off);
   const xv = GAMES[t] && GAMES[t].meta.explainVars;   // a game's own words from its settings (meta.js explainVars(values) -> { key: text })
   if (xv) Object.assign(v, xv(v));
   const f = s => s.replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? String(v[k]) : m));
   return { name: x.name, play: f(x.play), win: f(x.win) };
 }
 // A game's list under Play and Win (meta.js explainerList: { key: 'Label: meaning' }, e.g. Dice Combo's combos).
-const exList = t => { const l = GAMES[t] && GAMES[t].meta.explainerList; if (!l) return ''; return `<ul class="exlist">${Object.values(l).map(v => { const i = v.indexOf(': '); return `<li>${i > 0 ? `<b>${v.slice(0, i)}</b> ${v.slice(i + 2)}` : v}</li>`; }).join('')}</ul>`; };
+const exList = t => { const l = GAMES[t] && GAMES[t].meta.explainerList; if (!l) return ''; return `<ul class="exlist">${Object.entries(l).map(([k, v0]) => gameText(t, 'list_' + k, v0)).map(v => { const i = v.indexOf(': '); return `<li>${i > 0 ? `<b>${v.slice(0, i)}</b> ${v.slice(i + 2)}` : v}</li>`; }).join('')}</ul>`; };
 export let explainT = null;                          // the mini-game whose explainer is open
 export const qBtn = (t, cls) => `<button class="qbtn${cls ? ' ' + cls : ''}" data-act="explain" data-t="${t}" aria-label="How to play ${explainOf(t).name}">${cls === 'sm' ? '<i>?</i>' : '?'}</button>`;   // the small one: a 26px sticker in a 40px tap target
 const CAT_LABEL = { luck: 'More luck', skill: 'More skill', brain: 'More brain' };   // a game's kind (meta.js category), at the top of its "?"

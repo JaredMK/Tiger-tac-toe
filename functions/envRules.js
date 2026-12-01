@@ -13,6 +13,7 @@
 //   config/anim       the pace (Animation speed, Speed's multiplier and effects)
 //   config/timer      Find Match's and friend games' default timer
 //   config/lineup     the Game lineup cards' backs (blurb, luck/skill, format)
+//   config/text       every game's words as the admin's Game text page edited them (core/gametext.js)
 //   config/<card>     the games' own tuning cards: wheels, pig, run, bulls, plinko, oddone, headcount, flash, snapshot,
 //                     skyhop, scoop, pinball, roads, bowling
 //   admin/config      the bots (level, waits) and the alerts' settings
@@ -23,7 +24,7 @@
 //   admin/secrets, admin/secretsSet, admin/ownerToken (keys and links), devmeta (owner devices), templates (per account),
 //   and every play and analytics node (users, profiles, games, rooms, mfacts, finds, devices, devlog, matchLogs, reports…).
 const CARDS = ['wheels', 'pig', 'run', 'bulls', 'plinko', 'oddone', 'headcount', 'flash', 'snapshot', 'skyhop', 'scoop', 'pinball', 'roads', 'bowling'];
-const ROOTS = ['releases', 'features', 'config/tune', 'config/ai', 'config/anim', 'config/timer', 'config/lineup'].concat(CARDS.map(c => 'config/' + c), ['admin/config']);
+const ROOTS = ['releases', 'features', 'config/tune', 'config/ai', 'config/anim', 'config/timer', 'config/lineup', 'config/text'].concat(CARDS.map(c => 'config/' + c), ['admin/config']);
 const PROD = 'tic-tac-chaos', STAGE = 'tic-tac-chaos-staging';
 // The other environment's project (null: neither of the two, e.g. the emulator's demo project; the tests give theirs).
 const peerOf = p => (p === PROD ? STAGE : p === STAGE ? PROD : null);

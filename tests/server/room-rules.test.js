@@ -265,3 +265,25 @@ test('release rules: Deprioritized (releases/depri/{type}) and Leaving soon (rel
   await admin.write('releases/depri/hex', null);
   assert.equal(await anon.read('releases/depri/hex'), null, 'cleared');
 });
+test('game text rules: config/text/{type}/{field} the admin\'s alone, plain text within its length, anyone reads it; its log (admin/textLog) the admin\'s, entries never rewritten', async () => {
+  const app = initializeApp({ apiKey: 'test', projectId: PROJECT, databaseURL: `https://${NS}.firebaseio.com`, appId: '1:1:web:1' }, 'c' + (++n));
+  const db = D.getDatabase(app);
+  D.connectDatabaseEmulator(db, HOST, PORT, { mockUserToken: { sub: 'uid-admin', user_id: 'uid-admin', admin: true } });
+  const admin = { app, db, write: (p, v) => D.set(D.ref(db, p), v), update: v => D.update(D.ref(db), v), read: p => D.get(D.ref(db, p)).then(s => s.val()) };
+  clients.push(admin);
+  const me = client('uid-player'), anon = client(null);
+  await admin.update({ 'config/text/rps/play': 'Throw a hand.', 'admin/textLog/l1': { at: 1, uid: 'uid-admin', game: 'rps', field: 'play', old: null, new: 'Throw a hand.' } });
+  assert.equal(await anon.read('config/text/rps/play'), 'Throw a hand.', 'a public read');
+  await denied(me.write('config/text/rps/play', 'Mine now.'), 'a player editing the words');
+  await denied(admin.write('config/text/rps/play', 'A <b>bold</b> move.'), 'markup');
+  await denied(admin.write('config/text/rps/play', 'x'.repeat(601)), 'too long');
+  await denied(admin.write('config/text/rps/play', 7), 'not a string');
+  await denied(admin.write('config/text/rps/bad field!', 'x'), 'a field name that is not one');
+  await denied(admin.write('config/text/Not-A-Game/play', 'x'), 'a name that is not a type');
+  await denied(me.read('admin/textLog'), 'a player reading the log');
+  assert.ok(await admin.read('admin/textLog/l1'), 'the admin reads it');
+  await denied(admin.write('admin/textLog/l1', { at: 2, uid: 'x', game: 'rps', field: 'win' }), 'a log line rewritten');
+  await denied(admin.write('admin/textLog/l2', { at: 'now', uid: 'x', game: 'rps', field: 'win' }), 'a line not of its shape');
+  await admin.write('config/text/rps', null);
+  assert.equal(await anon.read('config/text/rps'), null, 'cleared');
+});
