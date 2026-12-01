@@ -230,6 +230,27 @@ function appDelegate() {
   log('AppDelegate: ambient audio session');
 }
 
+// ---- The sign-in plugin's SDKs (December 2026): @capacitor-firebase/authentication brings Google Sign-In and Facebook's SDK
+// in by default (its Swift package's traits "Google" and "Facebook"). The game signs in with Google and Apple only, so the
+// plugin's traits are set to ["Google"] in capacitor.config.json (its README's supported way: Capacitor's
+// experimental.ios.spm.packageTraits, which needs swiftToolsVersion 6.1 and writes `traits: ["Google"]` into
+// CapApp-SPM/Package.swift at `cap sync`): Facebook's frameworks, and their privacy manifests (which declare tracking),
+// are left out of the app. Kept here so a config written afresh never brings them back (npm run ios:build runs this
+// before `cap sync`). Apple sign-in is the plugin's own code (AuthenticationServices), in every trait.
+const AUTH_PLUGIN = '@capacitor-firebase/authentication', AUTH_TRAITS = ['Google'];
+function capConfigText(text) {
+  const c = JSON.parse(text);
+  const spm = (((c.experimental = c.experimental || {}).ios = c.experimental.ios || {}).spm = c.experimental.ios.spm || {});
+  spm.swiftToolsVersion = '6.1';
+  (spm.packageTraits = spm.packageTraits || {})[AUTH_PLUGIN] = AUTH_TRAITS.slice();
+  return JSON.stringify(c, null, 2) + '\n';
+}
+function capConfig() {
+  const p = path.join(ROOT, 'capacitor.config.json'), was = rd(p), now = capConfigText(was);
+  if (now !== was) wr(p, now);
+  log(`capacitor.config.json: ${AUTH_PLUGIN} traits ${JSON.stringify(AUTH_TRAITS)} (no Facebook SDK)`);
+}
+
 function main() {
   const args = process.argv.slice(2), env = args.includes('staging') ? 'staging' : 'production';
   const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
@@ -241,7 +262,7 @@ function main() {
   const fb = firebasePlist(env, opt('--plists'));
   fs.copyFileSync(fb.file, path.join(APP, 'GoogleService-Info.plist'));
   log(`GoogleService-Info.plist: ${path.basename(fb.file)} (project ${fb.project})`);
-  infoPlist(fb.reversed); entitlements(); privacy(); project(build); art(); appDelegate();
+  infoPlist(fb.reversed); entitlements(); privacy(); project(build); art(); appDelegate(); capConfig();
 }
 if (require.main === module) main();
-module.exports = { plistValue, findPlist, projectText, privacyText, COLLECTED, LAUNCH_SLOTS };
+module.exports = { plistValue, findPlist, projectText, privacyText, COLLECTED, LAUNCH_SLOTS, capConfigText, AUTH_PLUGIN, AUTH_TRAITS };
