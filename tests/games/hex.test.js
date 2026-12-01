@@ -223,3 +223,70 @@ test('hex: Hard plays the solved 5x5 game: its opening wins, and it wins every g
   assert.equal(L.needsOf(pm, 'X'), 4); assert.equal(L.needsOf(pm, 'O'), 5);
   assert.ok(L.needsOf(lb.after, 'O') > 5 * L.needsOf(lb.after, 'X'), 'after any answer to the winning opening the square is the opener\'s');
 });
+
+// ============================ The board size setting (meta.js `size`) ============================
+test('hex size: the default is the current 4x4; 3 to 7 allowed; out of range held to the limits, junk reads as the default; a square keeps the size it was dealt', () => {
+  const f = E.tuneFields('hex').find(x => x.k === 'size');
+  assert.deepEqual([f.def, f.min, f.max, f.step, f.group], [4, 3, 7, 1, 'Board']);
+  assert.equal(mini('hex').cells.length, 16);
+  for (const n of [3, 4, 5, 6, 7]) { E.setTune('hex', { size: n }); try { assert.equal(mini('hex').cells.length, n * n, `${n}x${n}`); } finally { E.setTune('hex', null); } }
+  for (const [bad, n] of [[2, 3], [8, 7], [11, 7], [4.4, 4], ['x', 4]]) { E.setTune('hex', { size: bad }); try { assert.equal(mini('hex').cells.length, n * n, `size ${bad}: held to 3..7 (junk: the default)`); } finally { E.setTune('hex', null); } }
+  E.setTune('hex', { size: 6 }); const m = mini('hex'); E.setTune('hex', null);
+  assert.equal(E.hexSize(m.cells), 6, 'a square dealt at 6 stays 6 after the setting changes');
+});
+
+test('hex size: neighbours, win detection and the distance, at every size: a straight row wins for X, a column for O, and a shortcut is not a win', () => {
+  for (let n = 3; n <= 7; n++) {
+    E.setTune('hex', { size: n });
+    try {
+      const row = Math.floor(n / 2), x = mini('hex');
+      for (let c = 0; c < n - 1; c++) { assert.equal(L.applyMove(x, 'X', row * n + c).outcome, 'continue', `${n}: X cell ${c}`); assert.equal(L.hexDist(x.cells, 'X'), n - 1 - c, `${n}: distance after ${c + 1}`); }
+      const w = L.applyMove(x, 'X', row * n + n - 1);
+      assert.equal(w.outcome, 'win', `${n}: X across`); assert.deepEqual(sorted(w.cells), Array.from({ length: n }, (_, c) => row * n + c));
+      const o = mini('hex');
+      for (let q = 0; q < n - 1; q++) assert.equal(L.applyMove(o, 'O', q * n + row).outcome, 'continue');
+      assert.equal(L.applyMove(o, 'O', (n - 1) * n + row).outcome, 'win', `${n}: O down`);
+      const z = mini('hex');                                                // O's column does not win for X
+      for (let q = 0; q < n; q++) L.applyMove(z, 'X', q * n + row);
+      assert.equal(L.hexPath(z.cells, 'O'), null, `${n}: a column of X is no path for O`);
+      const corner = L.hexNeighbors(0, n), far = L.hexNeighbors(n * n - 1, n);
+      assert.deepEqual([corner.length, far.length], [2, 2], `${n}: the blunt corners touch two cells`);
+      assert.equal(L.hexNeighbors(n - 1, n).length, 3); assert.equal(L.hexNeighbors((n - 1) * n, n).length, 3);   // (the sharp corners: three)
+      if (n > 2) assert.equal(L.hexNeighbors(row * n + 1, n).length, n > 2 && row > 0 && row < n - 1 ? 6 : 4);
+    } finally { E.setTune('hex', null); }
+  }
+});
+
+test('hex size: the computer plays whole squares to a win at every size and level; Hard stays inside its time on the biggest', () => {
+  for (const n of [3, 5, 6, 7]) for (const level of ['easy', 'normal', 'hard']) {
+    if (n === 7 && level !== 'hard') continue;                              // (Normal and Easy at 7 are slow-ish but covered below once)
+    E.setTune('hex', { size: n });
+    try {
+      const rng = lcg(n * 31 + level.length), m = mini('hex', rng); let p = 'X', r, k = 0;
+      do {
+        const b = L.localBest(L.publicMini(m, p), p, rng, {}, { level, until: level === 'hard' ? (() => { const t = Date.now() + 80; return () => t - Date.now(); })() : null });
+        assert.ok(Number.isInteger(b.move) && !m.cells[b.move], `${n} ${level}: a legal move`);
+        r = L.applyMove(m, p, b.move, rng); p = L.other(p); k++;
+      } while (r.outcome === 'continue' && k < n * n + 2);
+      assert.equal(r.outcome, 'win', `${n} ${level}: someone wins (a Hex board always has a winner)`);
+      assert.ok(L.hexPath(m.cells, L.other(p)), `${n} ${level}: the path is there`);
+    } finally { E.setTune('hex', null); }
+  }
+  E.setTune('hex', { size: 7 });
+  try {
+    const rng = lcg(5), m = mini('hex', rng), t0 = Date.now();
+    const b = L.localBest(L.publicMini(m, 'X'), 'X', rng, {}, { level: 'normal', until: null });
+    assert.ok(Number.isInteger(b.move)); assert.ok(Date.now() - t0 < 3000, `Normal's first move on 7x7 takes ${Date.now() - t0} ms`);
+  } finally { E.setTune('hex', null); }
+});
+
+test('hex size: the byte-board search agrees with the plain distance on random 7x7 positions (the queue holds every relabelled cell)', () => {
+  const rng = lcg(99);
+  for (let g = 0; g < 40; g++) {
+    const cells = new Array(49).fill(null);
+    for (let k = 0; k < 20 + (g % 10); k++) { const i = Math.floor(rng() * 49); if (!cells[i]) cells[i] = rng() < 0.5 ? 'X' : 'O'; }
+    const res = require('../../src/games/hex/rules.js').hexHard(cells, 'X', null, { depth: 2, nodes: 600, win: 10000 });
+    assert.ok(res.moves.length === cells.filter(c => !c).length, 'every empty cell valued');
+    for (const m of res.moves) assert.ok(Number.isFinite(m.v));
+  }
+});

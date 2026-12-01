@@ -1,9 +1,12 @@
 // Hex: the rules (pure: no page, no clock; the server runs the same code).
 import { other } from '../../core/util.js';
+import { tuneLive } from '../../core/tune.js';
 
 // Hex: a new square is 4x4 again (November 2026), no swap rule; a 5x5 square dealt before plays on as it was, its size
 // from its cells (and Hard plays it by the solved 5x5 book, ai.js).
-export const HEX_N = 4;
+export const HEX_N = 4;                                          // the default (the admin's `size` setting, meta.js: 3 to HEX_MAX)
+export const HEX_MIN = 3, HEX_MAX = 7;                           // (7: a cell stays about 30 px wide on a 360 px phone, hex/view.js)
+export const hexSizeOf = t => { const n = Math.round(Number(t && t.size)); return n >= HEX_MIN && n <= HEX_MAX ? n : HEX_N; };
 export const hexSize = cells => Math.round(Math.sqrt(cells.length));
 // Hex: rows are shifted half a cell to the right, so (r, c) touches (r-1, c+1) and (r+1, c-1) as well as the four orthogonal cells.
 export function hexNeighbors(i, n = HEX_N) {
@@ -29,7 +32,8 @@ export function hexPath(cells, p) {
 }
 export const hexT = (i, n = HEX_N) => (i % n) * n + Math.floor(i / n);   // (r, c) -> (c, r)
 export function create(type, rng) {
-  return { type, cells: new Array(HEX_N * HEX_N).fill(null), last: null };
+  const n = hexSizeOf(tuneLive(type));                           // (the admin's board size; a square keeps the size it was dealt: hexSize reads it from its cells)
+  return { type, cells: new Array(n * n).fill(null), last: null };
 }
 export function apply(mini, p, m, rng, idx) {
   if (!idx(mini.cells.length)) return { ok: false, reason: 'bad' };
@@ -107,7 +111,7 @@ function hexTables(n) {
   const HEDGE = { X: [hmask(i => i % n === 0), hmask(i => i % n === n - 1)], O: [hmask(i => i < n), hmask(i => i >= HN - n)] };
   const mid = (n - 1) / 2, far = i => { const dr = Math.floor(i / n) - mid, dc = i % n - mid; return Math.max(Math.abs(dr), Math.abs(dc), Math.abs(dr + dc)); };   // (hex distance from the middle)
   const order = n === 4 ? HEX_ORDER : Array.from({ length: HN }, (_, i) => i).sort((x, y) => far(x) - far(y) || x - y);
-  return (HTABLES[n] = { n, HN, hzob, HNB, HEDGE, order, HQ: new Int8Array(HN * 8), HSEEN: new Uint8Array(HN) });
+  return (HTABLES[n] = { n, HN, hzob, HNB, HEDGE, order, HQ: new Int8Array(HN * HN), HSEEN: new Uint8Array(HN) });
 }
 const HTT_N = 1 << 14, HTT = { key: new Float64Array(HTT_N), v: new Int32Array(HTT_N), d: new Int8Array(HTT_N), f: new Int8Array(HTT_N), m: new Int8Array(HTT_N) };
 // hexDist on the byte board for side s (the edges those of letter p) from edge `from` (0 its start, 1 its

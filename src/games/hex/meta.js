@@ -7,6 +7,7 @@ export const category = 'brain';   // the game's kind, shown in its "?" explaine
 export const explainer = { name: 'Hex', play: 'Claim a hex. X connects left to right, O connects top to bottom.', win: 'Complete your path.' };
 // Its settings (the admin's Mini-game Settings; core/tune.js): read through tune(mini).
 export const TUNE = [
+  { k: 'size', label: 'Board size (cells per side: a new square is this many by this many; 7 is the most that stays comfortable to tap on a phone)', def: 4, min: 3, max: 7, step: 1, group: 'Board' },
   { k: 'aiLookEasy', label: "Easy: how often it thinks about the other side's reply (% of moves)", def: 90, min: 0, max: 100, step: 5, group: 'Computer: Easy' },
   { k: 'aiBlockEasy', label: "Easy: how often it notices the other side's winning cell and blocks it (%)", def: 90, min: 0, max: 100, step: 5, group: 'Computer: Easy' },
   { k: 'aiPoolEasy', label: 'Easy: picks at random among this many of the cells that look best', def: 2, min: 1, max: 16, step: 1, group: 'Computer: Easy' },
