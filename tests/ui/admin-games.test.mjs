@@ -415,30 +415,32 @@ test('Coming soon: a switch and a release date beside Released and iOS; never fo
   assert.match(html, /data-soondate="ttt" value="" disabled>/);
   assert.match(draw('#games'), /badge soon[^>]*>Releasing now</, 'the list says so too');
 });
-test('a game\'s Lineup card: the back\'s line with its count, luck or skill and the format, its meta.js the defaults; Save keeps what differs at config/lineup, Reset clears it', async () => {
+test('a game\'s Lineup card: luck or skill and the format, its meta.js the defaults; the words shown with a link to Game text (no second editor); Save keeps what differs at config/lineup and never touches the words; Reset clears the meter and the tag', async () => {
   await A.loadMetas();
   const db = mockDb(); A.fb = db.fb; A.ctl = ctl0();
   const m = E.metaOf('coins');
   let html = draw('#games/coins');
   assert.ok(html.indexOf('id="relCard"') < html.indexOf('id="lineupCard"') && html.indexOf('id="lineupCard"') < html.indexOf('id="tuneCard"'), 'under the release switches');
-  assert.match(html, new RegExp(`<textarea data-lublurb="coins" maxlength="120" rows="3">${m.lineupBlurb.replace(/'/g, '&#39;').replace(/[.?*+()]/g, '\\$&')}</textarea>`));
-  assert.match(html, new RegExp(`id="luCount">${m.lineupBlurb.length} / 120<`));
+  assert.doesNotMatch(html, /data-lublurb|<textarea[^>]*lu/, 'no editor for the words here: Game text alone');
+  assert.match(html, new RegExp(`<p class="lushow">${m.lineupBlurb.replace(/'/g, '&#39;').replace(/[.?*+()]/g, '\\$&')}</p>`), 'the words shown');
+  assert.match(html, /<a href="#text" data-txjump="coins">Edit on Game text<\/a>/);
   assert.match(html, new RegExp(`<option value="${m.luckSkill}" selected>`)); assert.match(html, /data-lureset="coins" disabled/, 'nothing saved: nothing to reset');
   const save = { dataset: { lusave: 'coins' }, tagName: 'BUTTON', disabled: false, closest: () => null, insertAdjacentElement() {} };
   await A.saveLineup('coins', save, false);
   assert.deepEqual(db.writes.pop(), ['config/lineup/coins', null], 'as the defaults: nothing kept');
-  type(el => el.dataset.lublurb === 'coins', { value: '  Flip   them all.  ' }); type(el => el.dataset.luls === 'coins', { value: '2' });
+  type(el => el.dataset.luls === 'coins', { value: '2' });
   await A.saveLineup('coins', save, false);
-  assert.deepEqual(db.writes.pop(), ['config/lineup/coins', { blurb: 'Flip them all.', luckSkill: 2 }], 'what differs, tidied');
+  assert.deepEqual(db.writes.pop(), ['config/lineup/coins', { luckSkill: 2 }], 'what differs');
   assert.equal(db.versions.length, 0, 'display text: no settings version');
+  A.ctl = Object.assign(A.ctl, { lineup: { coins: { blurb: 'Words from Game text.', luckSkill: 2 } } });
   app.edits = []; html = draw('#games/coins');
-  assert.match(html, /<textarea data-lublurb="coins"[^>]*>Flip them all\.<\/textarea>/); assert.match(html, /badge chg">changed</);
-  type(el => el.dataset.lublurb === 'coins', { value: 'x'.repeat(121) });
+  assert.match(html, /<p class="lushow">Words from Game text\.<\/p>/); assert.match(html, /overridden there/); assert.match(html, /badge chg">changed</);
+  type(el => el.dataset.lufmt === 'coins', { value: 'race' });
   await A.saveLineup('coins', save, false);
-  assert.equal(db.writes.length, 0, 'too long: nothing written');
+  assert.deepEqual(db.writes.pop(), ['config/lineup/coins', { blurb: 'Words from Game text.', luckSkill: 2, format: 'race' }], 'the words kept as they are');
   app.edits = [];
   await A.saveLineup('coins', { dataset: { lureset: 'coins' }, tagName: 'BUTTON', disabled: false, closest: () => null, insertAdjacentElement() {} }, true);
-  assert.deepEqual(db.writes.pop(), ['config/lineup/coins', null]); assert.equal(A.ctl.lineup.coins, undefined);
+  assert.deepEqual(db.writes.pop(), ['config/lineup/coins', { blurb: 'Words from Game text.' }], 'Reset: the meter and the tag back, the words kept');
 });
 test('Remove from rotation: a date everywhere and one for iOS on a game\'s Release card, saved to releases/retire and cleared; badges and the Scheduled removals list on Games', async () => {
   await A.loadMetas();

@@ -458,35 +458,32 @@ function releaseCard(t) {
     <p class="note">Leaving soon puts a banner across the game's card in the Game lineup's In rotation list, with its day as each player's own day has it ("Leaving today", "Leaving tomorrow", "Leaving Friday", "Leaving Dec 3"; no date, or a date passed: "Leaving soon"; no date of its own: its Remove from rotation day, where one is set). Display only: the game stays playable until it is switched off (Testing, or its removal day below). Un-releasing it clears the flag.</p>
     <p class="note">Remove from rotation: from that day (New York's) the game is dealt to no new match, everywhere or on iOS alone, as if un-released there (the server's minute sweep then switches it off and clears the date); matches already under way keep it. Clear: back to what the switches above say. Scheduled removals are listed at the top of the Games list.</p></div>`;
 }
-// A game's Game lineup card (the main menu's lineup, src/ui/lineup.js): the back's line (at most 120 characters), where it
-// sits from luck (1) to skill (5) and race or head-to-head. Its meta.js gives the defaults (lineupBlurb, luckSkill, format);
-// Save keeps only what differs from them at config/lineup/{type} (public read, admin write: database.rules.json), which
-// every page reads as it starts; Reset to defaults clears it. Display text, not a rule: no settings version (bumpVersion
-// is for what a square is dealt with), and saved on its own, apart from the page's Save.
-const LU_MAX = 120;
+// A game's Game lineup card (the main menu's lineup, src/ui/lineup.js): where it sits from luck (1) to skill (5) and race or
+// head-to-head. Its meta.js gives the defaults (luckSkill, format); Save keeps only what differs from them at
+// config/lineup/{type} (public read, admin write: database.rules.json), which every page reads as it starts; Reset to
+// defaults clears them. The card's words (the back's line, config/lineup/{type}/blurb) are edited on Game text alone
+// (#text, src/admin/gametext.js): shown here, kept as they are by Save and Reset. Display, not a rule: no settings
+// version (bumpVersion is for what a square is dealt with), and saved on its own, apart from the page's Save.
 const luDef = t => { const m = META[t] || {}; return { blurb: m.lineupBlurb || '', luckSkill: m.luckSkill || 3, format: m.format === 'race' ? 'race' : 'shared' }; };
 const luSaved = t => ((ctl.lineup || {})[t]) || {};
 const luNow = t => Object.assign(luDef(t), luSaved(t));
 const LU_LS = [[1, 'Pure luck'], [2, 'Mostly luck'], [3, 'Half and half'], [4, 'Mostly skill'], [5, 'Pure skill']];
 function lineupCard(t) {
-  const v = luNow(t), d = luDef(t), sv = luSaved(t), ch = Object.keys(sv).length > 0;
+  const v = luNow(t), d = luDef(t), sv = luSaved(t), ch = sv.luckSkill !== undefined || sv.format !== undefined;
   return `<div class="card ctl" id="lineupCard"><div class="row"><h2>Lineup card</h2>${ch ? badge('chg', 'changed') : ''}</div>
     <div class="rform luform">
-      <label class="rf lublurb${sv.blurb !== undefined ? ' chg' : ''}"><span>Back of the card <small class="lucount" id="luCount">${v.blurb.length} / ${LU_MAX}</small></span><textarea data-lublurb="${t}" maxlength="${LU_MAX}" rows="3">${esc(v.blurb)}</textarea><small>Default: ${esc(d.blurb)}</small></label>
+      <div class="rf lublurb"><span>Back of the card</span><p class="lushow">${esc(v.blurb)}</p><small><a href="#text" data-txjump="${t}">Edit on Game text</a>${sv.blurb !== undefined ? ' · overridden there' : ''}</small></div>
       <label class="rf${sv.luckSkill !== undefined ? ' chg' : ''}"><span>Luck or skill</span><select data-luls="${t}">${LU_LS.map(([k, lab]) => `<option value="${k}"${k === v.luckSkill ? ' selected' : ''}>${k} · ${lab}</option>`).join('')}</select><small>Default ${d.luckSkill}</small></label>
       <label class="rf${sv.format !== undefined ? ' chg' : ''}"><span>Format</span><select data-lufmt="${t}">${[['race', 'Race (each their own board)'], ['shared', 'Head-to-head (one shared board)']].map(([k, lab]) => `<option value="${k}"${k === v.format ? ' selected' : ''}>${lab}</option>`).join('')}</select><small>Default ${d.format === 'race' ? 'Race' : 'Head-to-head'}</small></label>
     </div>
     <div class="tbar"><button class="btn go" data-lusave="${t}">Save card</button><button class="btn" data-lureset="${t}"${ch ? '' : ' disabled'}>Reset to defaults</button></div>
-    <p class="note">What the back of this game's card says in the main menu's Game lineup: what the game is and how you win, a luck-to-skill meter (five pips, this one filled) and a Race or Head-to-head tag. Saved on its own (not with the settings below, and no new settings version); every player's page reads it as it starts. Reset to defaults: back to the game's meta.js.</p></div>`;
+    <p class="note">The back of this game's card in the main menu's Game lineup: its words (edited on Game text), a luck-to-skill meter (five pips, this one filled) and a Race or Head-to-head tag. Saved on its own (not with the settings below, and no new settings version); every player's page reads it as it starts. Reset to defaults: the meter and the tag back to the game's meta.js (the words stay as Game text has them).</p></div>`;
 }
 async function saveLineup(t, btn, reset) {
-  const box = app.querySelector(`[data-lublurb="${t}"]`), ls = app.querySelector(`[data-luls="${t}"]`), fm = app.querySelector(`[data-lufmt="${t}"]`), d = luDef(t);
-  let out = {};
+  const ls = app.querySelector(`[data-luls="${t}"]`), fm = app.querySelector(`[data-lufmt="${t}"]`), d = luDef(t), sv = luSaved(t);
+  const out = typeof sv.blurb === 'string' ? { blurb: sv.blurb } : {};   // (the words are Game text's: kept as they are)
   if (!reset) {
-    const blurb = box ? box.value.replace(/\s+/g, ' ').trim() : d.blurb, k = ls ? Number(ls.value) : d.luckSkill, f = fm ? fm.value : d.format;
-    if (!blurb) { said(btn, false, 'Write a line, or Reset to defaults'); return; }
-    if (blurb.length > LU_MAX) { said(btn, false, `At most ${LU_MAX} characters`); return; }
-    if (blurb !== d.blurb) out.blurb = blurb;
+    const k = ls ? Number(ls.value) : d.luckSkill, f = fm ? fm.value : d.format;
     if (Number.isInteger(k) && k >= 1 && k <= 5 && k !== d.luckSkill) out.luckSkill = k;
     if ((f === 'race' || f === 'shared') && f !== d.format) out.format = f;
   }
@@ -1403,6 +1400,8 @@ app.addEventListener('click', e => {
   const tip = tipOf(e);
   if (tip) { tipShow(tip); return; }
   tipHide();
+  const txj = e.target.closest && e.target.closest('a[data-txjump]');
+  if (txj) { e.preventDefault(); const t = txj.dataset.txjump; location.hash = '#text'; let k = 0; const go = () => { const c = app.querySelector(`[data-txg="${t}"]`); if (c) c.scrollIntoView({ block: 'start' }); else if (++k < 30) setTimeout(go, 100); }; setTimeout(go, 60); return; }   // (the page's modules may still be loading)
   const txr = e.target.closest && e.target.closest('a[data-txreset]');
   if (txr) { e.preventDefault(); txReset(txr); return; }
   const b = e.target.closest('button'), jump = !b && e.target.closest('a[data-jump]');
@@ -1462,7 +1461,6 @@ app.addEventListener('input', e => {
     const i = app.querySelector(sel); if (i) { i.focus(); try { i.setSelectionRange(at, at); } catch (x) { /* (a type without a caret) */ } }
     return;
   }
-  if (d.lublurb) { const c = document.getElementById('luCount'); if (c) { c.textContent = `${e.target.value.length} / ${LU_MAX}`; c.classList.toggle('over', e.target.value.length > LU_MAX); } return; }   // the Lineup card's line: its count as it is typed
   if (d.gf) return;                                          // (a filter: on its change)
   if (note) { note = null; showNote(); } dirtyMark(e.target);   // (an edit after a save: its note goes; on a game's page the edit is marked unsaved)
 });
