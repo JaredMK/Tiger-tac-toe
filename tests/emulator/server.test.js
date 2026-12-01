@@ -2436,6 +2436,42 @@ test('Compare environments: the admin reads both, copies one setting either way 
   assert.ok(await boss.read('admin/envLog'), 'the admin reads it');
 });
 
+// The page's bulk apply (December 2026, envApply): many settings in one request and one atomic update on the target; any
+// stale or bad item writes nothing; each change logged on both sides; a game's settings changes make one new version.
+test('Compare environments, bulk apply: all or nothing, one request, logged on both; refused for a player, a stale side or a bad path', async () => {
+  const PEER = `${PROJECT}-peer`;
+  const peer = async (method, path, body) => { const r = await fetch(`http://${DB_HOST}/${path}.json?ns=${PEER}-default-rtdb`, { method, headers: { Authorization: 'Bearer owner' }, body: body === undefined ? undefined : JSON.stringify(body) }); if (!r.ok) throw new Error(`${method} ${path}: ${r.status}`); return r.json(); };
+  const keep = { rel: await get('releases/hex'), tune: await get('config/tune/hex'), fx: await get('config/anim/fx') };
+  await put('releases/hex', true); await peer('PUT', 'releases/hex', false);
+  await put('config/tune/hex/size', 6); await peer('PUT', 'config/tune/hex', null);
+  await put('config/anim/fx', 1.5); await peer('PUT', 'config/anim/fx', 1);
+  await peer('PUT', 'config/versions/hex', 4);
+  const boss = await player('EnvBulk'); await runScript('make-admin.js', 'EnvBulk', 'grant'); await boss.auth.currentUser.getIdToken(true);
+  const plain = await player('EnvBulkPlain');
+  const items = [{ path: 'releases/hex', from: true, was: false }, { path: 'config/tune/hex/size', from: 6, was: null }, { path: 'config/anim/fx', from: 1.5, was: 1 }];
+  await assert.rejects(plain.call('envApply', { to: 'peer', items }), e => /permission/i.test(String(e.code || e.message)), 'a player applying');
+  const logN = async () => Object.keys(await peer('GET', 'admin/envLog') || {}).length, log0 = await logN();
+  await assert.rejects(boss.call('envApply', { to: 'peer', items: items.concat([{ path: 'admin/staging/allow/x', from: null, was: null }]) }), /invalid|not a setting/i, 'one bad path: the whole request refused');
+  await assert.rejects(boss.call('envApply', { to: 'peer', items: [items[0], items[0]] }), /twice/i);
+  const stale = await boss.call('envApply', { to: 'peer', items: [items[0], items[1], { path: 'config/anim/fx', from: 1.5, was: 2 }] });
+  assert.equal(stale.ok, false); assert.deepEqual(stale.changed, ['config/anim/fx']);
+  assert.equal(await peer('GET', 'releases/hex'), false, 'a stale item: nothing written, not even the good ones');
+  assert.equal(await peer('GET', 'config/tune/hex/size'), null); assert.equal(await logN(), log0, 'nor logged');
+  const r = await boss.call('envApply', { to: 'peer', items });
+  assert.equal(r.ok, true); assert.equal(r.applied, 3); assert.deepEqual(r.versions, { hex: 5 });
+  assert.equal(await peer('GET', 'releases/hex'), true); assert.equal(await peer('GET', 'config/tune/hex/size'), 6); assert.equal(await peer('GET', 'config/anim/fx'), 1.5);
+  assert.equal(await peer('GET', 'config/versions/hex'), 5, 'one new settings version for the game');
+  assert.equal((await peer('GET', 'config/versionLog/hex/v5')).ch.size.to, 6);
+  const lp = Object.values(await peer('GET', 'admin/envLog')).filter(e => e.batch === 3), lh = Object.values(await get('admin/envLog')).filter(e => e.batch === 3);
+  assert.equal(lp.length, 3); assert.equal(lh.length, 3, 'each change logged on both');
+  assert.ok(lp.every(e => e.uid === boss.uid && e.at === lp[0].at), 'one moment, the admin');
+  const again = await boss.call('envApply', { to: 'peer', items: [{ path: 'releases/hex', from: true, was: true }] });
+  assert.equal(again.ok, true); assert.equal(again.applied, 0, 'already the same: nothing to write');
+  const back = await boss.call('envApply', { to: 'here', items: [{ path: 'config/anim/fx', from: 1.5, was: 1.5 }] });
+  assert.equal(back.applied, 0);
+  await put('releases/hex', keep.rel); await put('config/tune/hex', keep.tune); await put('config/anim/fx', keep.fx);   // (the suite's own values back)
+});
+
 // ---------- Scheduled days and the host's own code (November 2026) ----------
 test('scheduled days: the minute sweep releases a game on its release date and switches a removed one off, logged; the host\'s code is the one it drew, a friend arriving first finds it once open', async () => {
   const ny = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(Date.now() - 86400000));

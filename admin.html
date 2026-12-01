@@ -229,6 +229,15 @@ tr.envrel.envdiff td { background: color-mix(in srgb, var(--x) 9%, #fff); }
 tr.envdiff td code { font-weight: 700; }
 .btn.warn { border-color: var(--x); color: var(--x); }
 .btn.go.warn { background: var(--x); color: #fff; }
+.envdir { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 6px 0 10px; } .envdir > span { font-weight: 700; }
+td.envck { width: 34px; text-align: center; } td.envck input, .envsecl input, [data-envselall] { width: 20px; height: 20px; vertical-align: middle; cursor: pointer; }
+tr.envon td { background: color-mix(in srgb, var(--o, #f6c21b) 18%, #fff) !important; }
+.envbar { position: sticky; bottom: 0; z-index: 20; display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 10px 14px; margin-top: 12px; background: #fff; border-top: 2px solid #161210; box-shadow: 0 -4px 12px rgba(0,0,0,.08); }
+.envbar [data-envcount] { font-weight: 700; margin-right: auto; }
+.envconf { max-width: 860px !important; max-height: calc(100vh - 32px); display: flex; flex-direction: column; } .envconf .envlist { overflow: auto; flex: 1; min-height: 0; margin: 6px 0 12px; } .envconf h3 { margin: 12px 0 4px; }
+.envconf .envba th, .envconf .envba td { text-align: left !important; padding: 6px 10px 6px 0; vertical-align: top; }
+.envba tr.envrel td { background: color-mix(in srgb, var(--x, #e5432a) 12%, #fff); }
+.envres.ok { border-left: 6px solid #3b8f4a; } .envres.no { border-left: 6px solid #e5432a; }
 .envask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; z-index: 50; padding: 16px; }
 .envask .card { max-width: 560px; width: 100%; }
 .envba { width: 100%; border-collapse: collapse; margin: 8px 0 12px; } .envba th { text-align: left; padding: 6px 8px 6px 0; white-space: nowrap; vertical-align: top; } .envba td { padding: 6px 0; word-break: break-all; }

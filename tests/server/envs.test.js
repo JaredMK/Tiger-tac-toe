@@ -17,6 +17,17 @@ test('the settings compared: every admin settings node, none of the play data or
   assert.deepEqual(ENV.flatten({ a: { b: 1, c: null }, d: {} }, 'x'), { 'x/a/b': 1 });
 });
 
+test('a bulk apply\'s list: every path a setting, none twice, none inside another, not empty, not too long', () => {
+  const it = path => ({ path, from: 1, was: 2 });
+  assert.equal(ENV.applyProblem([it('releases/war'), it('config/tune/rps/goal')]), null);
+  assert.match(ENV.applyProblem([]), /Nothing/); assert.match(ENV.applyProblem(null), /Nothing/);
+  assert.match(ENV.applyProblem([it('releases/war'), it('users/u1')]), /Not a setting/);
+  assert.match(ENV.applyProblem([it('releases/war'), it('releases/war')]), /twice/);
+  assert.match(ENV.applyProblem([it('config/tune/rps'), it('config/tune/rps/goal')]), /inside/);
+  assert.equal(ENV.applyProblem([it('config/tune/rps'), it('config/tune/rps2')]), null, 'a sibling whose name starts the same is not inside it');
+  assert.match(ENV.applyProblem(Array.from({ length: ENV.APPLY_MAX + 1 }, (_, k) => it('config/tune/g' + k))), /At most/);
+});
+
 test('the page: differences only by default, grouped by game, release switches marked, the confirm shows before and after', async () => {
   const V = await import('../../src/admin/envs.js');
   const roots = ENV.ROOTS;
@@ -35,11 +46,29 @@ test('the page: differences only by default, grouped by game, release switches m
   assert.equal(by['releases/rps'].diff, false);
   let html = V.envsPage({ data, all: false, names: games });
   assert.match(html, /3<\/b> settings differ/); assert.doesNotMatch(html, /releases\/rps</, 'the same on both: hidden by default');
-  assert.match(html, /class="envdiff envrel"/); assert.match(html, /data-envcopy="production" data-path="releases\/war"/); assert.match(html, /data-envcopy="staging" data-path="releases\/war"/);
+  assert.match(html, /class="envdiff envrel"/); assert.doesNotMatch(html, /data-envcopy/, 'no per-row copy buttons any more');
+  assert.match(html, /data-envsel="releases\/war"/); assert.match(html, /data-envsel="config\/tune\/rps\/goal"/); assert.match(html, /data-envsec="war"/); assert.match(html, /data-envselall/);
+  assert.match(html, /data-envdir="production" checked/); assert.match(html, /Staging → Production/); assert.match(html, /Production → Staging/);
+  assert.match(html, /class="envbar"><span data-envcount>0 selected/); assert.match(html, /data-envapply disabled>Apply 0 changes/);
   html = V.envsPage({ data, all: true, names: games });
   assert.match(html, /releases\/rps</, 'Show all');
-  html = V.envsPage({ data, all: false, names: games, ask: { path: 'releases/war', to: 'production', release: true, from: true, was: false } });
-  assert.match(html, /Copy to production\?/); assert.match(html, /production now<\/th><td><code>false<\/code>/); assert.match(html, /production after<\/th><td><code>true<\/code>/);
+  assert.doesNotMatch(html, /data-envsel="releases\/rps"/, 'a setting the same on both: no checkbox');
+  const sel = new Set(['releases/war', 'config/tune/rps/goal']);
+  html = V.envsPage({ data, all: false, names: games, sel });
+  assert.match(html, /data-envsel="releases\/war" checked/); assert.match(html, /2 selected/); assert.match(html, /data-envapply>Apply 2 changes/);
+  assert.match(html, /data-envselall checked|data-envselall data-mixed/);
+  html = V.envsPage({ data, all: false, names: games, sel, to: 'production', confirm: true });
+  assert.match(html, /Copy 2 settings from staging to production\?/); assert.match(html, /1 release switch/);
+  assert.match(html, /<th>production now<\/th><th>production after<\/th>/);
+  assert.match(html, /envrel"><td><b class="relmark">LIVE<\/b> Released<br><small class="dim">releases\/war<\/small><\/td><td><code>false<\/code><\/td><td><code>true<\/code>/, 'a release switch: marked, before and after');
+  assert.match(html, /data-envgo>Apply 2 changes to production/);
+  const picked = V.envPicked(data, games, sel, 'staging');
+  assert.deepEqual(picked.map(p => [p.path, p.from, p.was]), [['config/tune/rps/goal', undefined, 4], ['releases/war', false, true]], 'production → staging: the source is production');
+  assert.deepEqual(V.envPicked(data, games, new Set(['releases/rps']), 'production'), [], 'a setting that does not differ is never sent');
+  html = V.envsPage({ data, names: games, result: { ok: true, applied: 2, to: 'production', versions: { rps: 3 } } });
+  assert.match(html, /Applied 2 changes to production/); assert.match(html, /rps v3/);
+  html = V.envsPage({ data, names: games, result: { ok: false, changed: ['releases/war'], to: 'production' } });
+  assert.match(html, /Nothing applied/); assert.match(html, /<code>releases\/war<\/code>/);
   html = V.envsPage({ err: { message: 'x', details: { setup: true, peer: 'tic-tac-chaos', account: 'sa@x.iam.gserviceaccount.com', role: 'roles/firebasedatabase.admin' } }, names: games });
   assert.match(html, /gcloud projects add-iam-policy-binding tic-tac-chaos/); assert.match(html, /sa@x\.iam\.gserviceaccount\.com/);
 });

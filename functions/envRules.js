@@ -45,4 +45,23 @@ function flatten(v, at, out = {}) {
 const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
 // The game a config/tune path belongs to (a copy there makes a new settings version for it), else null.
 const tuneGame = path => { const m = /^config\/tune\/([A-Za-z0-9_-]+)(\/|$)/.exec(path); return m ? m[1] : null; };
-module.exports = { CARDS, ROOTS, PROD, STAGE, peerOf, envOf, allowed, flatten, same, tuneGame };
+// A bulk apply's list (functions/index.js envApply): { path, from, was } items, every path a setting this page may copy, no
+// path twice, none inside another (one multi-path update must not write a node and a leaf under it); at most APPLY_MAX.
+// Returns the reason it is refused, or null.
+const APPLY_MAX = 500;
+function applyProblem(items) {
+  if (!Array.isArray(items) || !items.length) return 'Nothing to apply.';
+  if (items.length > APPLY_MAX) return `At most ${APPLY_MAX} settings at once.`;
+  const paths = [];
+  for (const it of items) {
+    if (!it || typeof it !== 'object' || !allowed(it.path)) return `Not a setting this page may copy: ${String(it && it.path).slice(0, 80)}`;
+    paths.push(it.path);
+  }
+  const sorted = paths.slice().sort();
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === sorted[i - 1]) return `${sorted[i]} is listed twice.`;
+    if (sorted[i].startsWith(sorted[i - 1] + '/')) return `${sorted[i]} is inside ${sorted[i - 1]}.`;
+  }
+  return null;
+}
+module.exports = { CARDS, ROOTS, PROD, STAGE, APPLY_MAX, peerOf, envOf, allowed, flatten, same, tuneGame, applyProblem };
