@@ -46,7 +46,7 @@ const num = (v, d = 1) => (v == null ? '–' : (Math.round(v * 10 ** d) / 10 ** 
 const pad = x => String(x).padStart(2, '0');
 
 // ---------- the page ----------
-function render() { draw(); showNote(); }
+function render() { draw(); showNote(); if (ENVS && env.data) envSync(); }
 function draw() {
   if (view.status === 'loading') { app.innerHTML = '<div class="card msg"><h1>Tic Tac Chaos Stats</h1><p>Loading…</p></div>'; return; }
   if (view.status === 'signin') {
@@ -96,38 +96,66 @@ function route() {
   if (!NAV.some(x => x[0] === parts[0]) && parts[0] !== 'drill') parts[0] = 'overview';
   return parts;
 }
-// ---------- Compare environments (November 2026): staging's and production's admin settings, one copied at a time ----------
-// (src/admin/envs.js draws it; the server reads both projects and copies, functions/index.js envCompare and envCopy)
+// ---------- Compare environments (November 2026; bulk apply December 2026): staging's and production's admin settings ----------
+// (src/admin/envs.js draws it; the server reads both projects, functions/index.js envCompare, and applies the checked ones
+// together, envApply). The checks are this page's alone: a Set of paths, kept through Show all and every Read again (the
+// ones that no longer differ dropped), toggled with no network and no redraw (envSync patches the boxes and the bar).
 let ENVS = null;
-const env = { data: null, err: null, all: false, ask: null, msg: '', busy: false, at: 0 };
+const env = { data: null, err: null, all: false, msg: '', busy: false, at: 0, sel: new Set(), to: 'production', confirm: false, applying: false, result: null, diffs: new Set() };
 function envsView() {
   if (!ENVS) { import('./src/admin/envs.js').then(m => { ENVS = m; render(); }); return '<div class="card"><p>Loading…</p></div>'; }
   if (!env.data && !env.err && !env.busy) envLoad();
-  const label = (t, k) => { const f = tuneList(t).find(x => x.k === k); return f ? `${f.label} (${k})` : null; };
-  return ENVS.envsPage({ data: env.data, err: env.err, all: env.all, ask: env.ask, msg: env.msg, busy: env.busy, names: GAMES, gameIcon, label });
+  return ENVS.envsPage({ data: env.data, err: env.err, all: env.all, msg: env.msg, busy: env.busy, names: GAMES, gameIcon, label: envLabel, sel: env.sel, to: env.to, confirm: env.confirm, applying: env.applying, result: env.result });
 }
+const envLabel = (t, k) => { const f = tuneList(t).find(x => x.k === k); return f ? `${f.label} (${k})` : null; };
 async function envLoad() {
   env.busy = true; env.err = null; render();
-  try { env.data = (await fb.fnM.httpsCallable(fb.fns, 'envCompare')({})).data; env.at = Date.now(); }
-  catch (e) { env.err = { message: e.message, details: e.details || null }; env.data = null; }
+  try {
+    env.data = (await fb.fnM.httpsCallable(fb.fns, 'envCompare')({})).data; env.at = Date.now();
+    env.diffs = new Set(ENVS.envRows(env.data, GAMES).filter(r => r.diff).map(r => r.path));
+    for (const p of Array.from(env.sel)) if (!env.diffs.has(p)) env.sel.delete(p);   // (applied, or the same now: no longer a difference to check)
+  } catch (e) { env.err = { message: e.message, details: e.details || null }; env.data = null; }
   env.busy = false; render();
 }
-function envAsk(b) {
-  const r = ENVS.envRows(env.data, GAMES).find(x => x.path === b.dataset.path);
-  if (!r) return;
-  const to = b.dataset.envcopy, toProd = to === 'production';
-  env.ask = { path: r.path, to, release: !!r.release, from: toProd ? r.stage : r.prod, was: toProd ? r.prod : r.stage }; env.msg = ''; render();
+// The boxes and the bar as the Set has them, on the page as drawn (no redraw: a check is instant at any size).
+function envSync() {
+  for (const cb of app.querySelectorAll('input[data-envsel]')) { const on = env.sel.has(cb.dataset.envsel); cb.checked = on; const tr = cb.closest('tr'); if (tr) tr.classList.toggle('envon', on); }
+  const tri = (box, boxes) => { const n = boxes.filter(b => b.checked).length; box.checked = boxes.length > 0 && n === boxes.length; box.indeterminate = n > 0 && n < boxes.length; };
+  for (const sec of app.querySelectorAll('input[data-envsec]')) { const card = sec.closest('[data-envgroup]'); if (card) tri(sec, Array.from(card.querySelectorAll('input[data-envsel]'))); }
+  const all = app.querySelector('input[data-envselall]'), n = Array.from(env.sel).filter(p => env.diffs.has(p)).length;
+  if (all) { all.checked = env.diffs.size > 0 && n === env.diffs.size; all.indeterminate = n > 0 && n < env.diffs.size; }
+  const cnt = app.querySelector('[data-envcount]'), btn = app.querySelector('[data-envapply]'), dir = app.querySelector('.envbar .dim');
+  if (cnt) cnt.textContent = `${n} selected`;
+  if (btn) { btn.disabled = !n; btn.textContent = `Apply ${n} change${n === 1 ? '' : 's'}`; }
+  if (dir) dir.textContent = env.to === 'staging' ? 'production → staging' : 'staging → production';
 }
-async function envCopy() {
-  const a = env.ask;
-  if (!a || a.busy) return;
-  a.busy = true; render();
+function envCheck(el) {
+  const d = el.dataset;
+  if (d.envsel !== undefined) { if (el.checked) env.sel.add(d.envsel); else env.sel.delete(d.envsel); }
+  else if (d.envsec !== undefined) {                             // a section's box: all of it on, unless all of it was on already (a part-checked box turns all on)
+    const card = el.closest('[data-envgroup]'), paths = card ? Array.from(card.querySelectorAll('input[data-envsel]'), cb => cb.dataset.envsel) : [];
+    const on = !paths.every(p => env.sel.has(p));
+    for (const p of paths) { if (on) env.sel.add(p); else env.sel.delete(p); }
+  }
+  else if (d.envselall !== undefined) { const on = !Array.from(env.diffs).every(p => env.sel.has(p)); if (on) for (const p of env.diffs) env.sel.add(p); else env.sel.clear(); }   // (the page's: the same)
+  else if (d.envdir !== undefined) env.to = d.envdir === 'staging' ? 'staging' : 'production';
+  env.result = null;
+  envSync();
+}
+async function envApply() {
+  if (env.applying || !env.data) return;
+  const items = ENVS.envPicked(env.data, GAMES, env.sel, env.to);
+  if (!items.length) { env.confirm = false; render(); return; }
+  env.applying = true; render();
+  const to = env.to;
   try {
-    const r = (await fb.fnM.httpsCallable(fb.fns, 'envCopy')({ path: a.path, to: env.data.here.env === a.to ? 'here' : 'peer', from: a.from === undefined ? null : a.from, was: a.was === undefined ? null : a.was })).data;
-    env.msg = r.changed ? `Not copied: ${a.path} changed on one side since the page read it. Read again and check it.` : r.same ? `${a.path}: already the same.` : `Copied ${a.path} to ${a.to}.`;
-  } catch (e) { env.msg = `Not copied: ${e.message}`; }
-  env.ask = null;
+    const r = (await fb.fnM.httpsCallable(fb.fns, 'envApply')({ to: env.data.here.env === to ? 'here' : 'peer', items: items.map(i => ({ path: i.path, from: i.from === undefined ? null : i.from, was: i.was === undefined ? null : i.was })) })).data;
+    env.result = Object.assign({ to }, r);
+    if (r.ok) for (const i of items) env.sel.delete(i.path);
+  } catch (e) { env.result = { ok: false, error: e.message, to }; }
+  env.applying = false; env.confirm = false; env.msg = '';
   await envLoad();
+  window.scrollTo(0, 0);
 }
 // Settings: everything that is not one game's (moved here from the Games list and the old Bot Settings, Staging Access and
 // Devices pages): the pace, Super Chaos and the platforms' minimum versions, the timer, Find Match and its bots, the
@@ -1308,9 +1336,9 @@ app.addEventListener('click', e => {
   if (b.dataset.mlexport) { mlExport(b.dataset.mlexport); return; }
   if (b.dataset.retclear) { saveRetire(b, true); return; }
   if (b.dataset.abexport) { abExport(); return; }
-  if (b.dataset.envcopy) { envAsk(b); return; }
-  if (b.dataset.envyes !== undefined) { envCopy(); return; }
-  if (b.dataset.envno !== undefined) { env.ask = null; render(); return; }
+  if (b.dataset.envapply !== undefined) { if (env.sel.size) { env.confirm = true; render(); } return; }
+  if (b.dataset.envgo !== undefined) { envApply(); return; }
+  if (b.dataset.envno !== undefined) { if (!env.applying) { env.confirm = false; render(); } return; }
   if (b.dataset.envload !== undefined) { env.msg = ''; envLoad(); return; }
   if (b.dataset.act === 'google') signIn('google');
   else if (b.dataset.act === 'email') signIn('email');
@@ -1349,6 +1377,7 @@ app.addEventListener('change', e => {
   if (d.gf) { setFilter(d.gf, e.target.type === 'checkbox' ? e.target.checked : e.target.value); return; }   // the page's filters: every page's, kept in this browser
   if (d.tq || d.tf) return;
   if (d.envall !== undefined) { env.all = e.target.checked; render(); return; }
+  if (d.envsel !== undefined || d.envsec !== undefined || d.envselall !== undefined || d.envdir !== undefined) { envCheck(e.target); return; }
   if (d.devex) { devExclude(d.devex, e.target.checked, e.target); return; }
   if (['tmKind', 'tmMins', 'tmInc', 'tmSecs'].includes(e.target.id)) saveTimer();
   else if (d.cfg) saveCfg(e.target);

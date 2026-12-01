@@ -1217,6 +1217,53 @@ exports.envCopy = onCall(CALL, async req => {
   return { ok: true, at };
   } catch (e) { envFail('The copy', e); }
 });
+// Many settings applied at once (the page's checkboxes and Apply, December 2026): d { to: 'here' | 'peer', items: [{ path,
+// from, was }] } (from: the source's value the page showed, was: the target's). Every item is checked first: a path this
+// page may copy, none twice or inside another (envRules applyProblem), and both sides still as the page showed them; any
+// failure writes nothing and says which. Then ONE multi-path update on the target holds every value (the source's as read
+// now, never the page's), each changed game's new settings version and its log line, and the copy log's entries
+// (admin/envLog), so they all land together or none do; the log on the source side follows.
+exports.envApply = onCall(Object.assign({ timeoutSeconds: 60 }, CALL), async req => {
+  const uid = needAdmin(req), d = req.data || {};
+  const bad = ENV.applyProblem(d.items);
+  if (bad) throw new HttpsError('invalid-argument', bad);
+  if (d.to !== 'here' && d.to !== 'peer') throw new HttpsError('invalid-argument', 'Apply to where?');
+  const peer = peerOf();
+  const src = d.to === 'here' ? peer : { db, project: projectId }, dst = d.to === 'here' ? { db, project: projectId } : peer;
+  const items = d.items.map(it => ({ path: it.path, from: it.from === undefined ? null : it.from, was: it.was === undefined ? null : it.was }));
+  let now0;
+  try {                                                             // both sides as they are now, read together
+    now0 = await inTime(Promise.all(items.map(async it => { const [a, b] = await Promise.all([src.db.ref(it.path).get(), dst.db.ref(it.path).get()]); return { from: a.val(), was: b.val() }; })), 30000);
+  } catch (e) { await noPeer(e, peer.project); }
+  try {
+    const changed = items.filter((it, k) => !ENV.same(now0[k].from, it.from) || !ENV.same(now0[k].was, it.was)).map(it => it.path);
+    if (changed.length) return { ok: false, changed, applied: 0 };   // (a side changed since the page read it: nothing written; look again)
+    const todo = items.map((it, k) => Object.assign({}, it, { from: now0[k].from, was: now0[k].was })).filter(it => !ENV.same(it.from, it.was));
+    if (!todo.length) return { ok: true, applied: 0, same: items.length };
+    const email = (req.auth.token && req.auth.token.email) || null, at = now(), up = {}, entries = [];
+    for (const it of todo) up[it.path] = it.from === undefined ? null : it.from;
+    const games = {};                                               // each game whose settings change: one new settings version for all of its changes (core/tune.js)
+    for (const it of todo) { const g = ENV.tuneGame(it.path); if (g) (games[g] = games[g] || []).push(it); }
+    const vers = await inTime(Promise.all(Object.keys(games).map(async g => [g, (await dst.db.ref(`config/versions/${g}`).get()).val()])));
+    for (const [g, cur] of vers) {
+      const v = (Number.isInteger(cur) && cur >= 1 ? cur : 1) + 1, ch = {};
+      for (const it of games[g]) ch[it.path.slice(`config/tune/${g}/`.length) || '(all)'] = { from: it.was == null ? 'default' : it.was, to: it.from == null ? 'default' : it.from };
+      up[`config/versions/${g}`] = v;
+      up[`config/versionLog/${g}/v${v}`] = { at, by: email || uid, ch, note: `copied from ${ENV.envOf(src.project)}` };
+    }
+    for (const it of todo) {
+      const entry = { at, uid, email, path: it.path, from: ENV.envOf(src.project), to: ENV.envOf(dst.project), old: it.was == null ? null : JSON.stringify(it.was), new: it.from == null ? null : JSON.stringify(it.from), batch: todo.length };
+      entries.push(entry);
+      up[`admin/envLog/${dst.db.ref('admin/envLog').push().key}`] = entry;
+    }
+    await inTime(dst.db.ref().update(up), 30000);                   // the one atomic write: every setting, the versions and the target's log together
+    const other = src.db, more = {};                                // the log on the source side too (a second database: after, never part of the change)
+    for (const e of entries) more[`admin/envLog/${other.ref('admin/envLog').push().key}`] = e;
+    await inTime(other.ref().update(more)).catch(err => logger.warn('envs: the source side\'s log not written', { err: String(err && err.message || err) }));
+    logger.info('envs: settings applied', { n: todo.length, to: ENV.envOf(dst.project), paths: todo.map(it => it.path) });
+    return { ok: true, applied: todo.length, same: items.length - todo.length, at, versions: Object.fromEntries(vers.map(([g, cur]) => [g, (Number.isInteger(cur) && cur >= 1 ? cur : 1) + 1])) };
+  } catch (e) { envFail('Applying the settings', e); }
+});
 exports.testAlert = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), async req => {
   needAdmin(req);
   const ac = B.alertConfig(await adminConfig()), d = req.data || {};

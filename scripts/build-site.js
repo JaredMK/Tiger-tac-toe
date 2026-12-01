@@ -102,11 +102,12 @@ async function crawlLive(base, fetchFile) {
 const SITES = { production: 'https://tictacchaos.com', staging: 'https://staging.tictacchaos.com' };
 async function fetchLive(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status} ${url}`); return Buffer.from(await r.arrayBuffer()); }
 function robots(env) { return env === 'staging' ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\n'; }
-function build(env, sha, out) {
+function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scripts/build-app.js: no web-only pages)
   const OUT = out || OUT_SITE;
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT);
   for (const f of ['index.html', 'privacy.html', 'admin.html', 'admin.js', 'trivia.json', 'styles.html']) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));   // (privacy.html: the privacy policy, on both sites and in the app's build)
+  if (!(opts && opts.app) && fs.existsSync(path.join(ROOT, 'support.html'))) fs.copyFileSync(path.join(ROOT, 'support.html'), path.join(OUT, 'support.html'));   // (the web site's public support page: never in the app's build: opts.app, scripts/build-app.js)
   fs.cpSync(path.join(ROOT, 'src'), path.join(OUT, 'src'), { recursive: true });
   const matter = path.join(ROOT, 'node_modules', 'matter-js', 'build', 'matter.min.js');
   if (fs.existsSync(matter)) fs.copyFileSync(matter, path.join(OUT, 'matter.min.js'));
@@ -132,7 +133,7 @@ function build(env, sha, out) {
     fs.copyFileSync(path.join(ROOT, 'turn-indicator.html'), path.join(OUT, 'turn-indicator.html'));
     fs.cpSync(path.join(ROOT, 'assets', 'turn-indicator'), path.join(OUT, 'assets', 'turn-indicator'), { recursive: true });
   }
-  if (env === 'staging') for (const f of ['index.html', 'privacy.html', 'admin.html', 'styles.html', 'icons.html', 'icons-patchwork.html', 'icons-comic.html', 'icons-faceoff.html', 'design-review.html', 'turn-indicator.html']) { const p = path.join(OUT, f); if (fs.existsSync(p)) fs.writeFileSync(p, noindex(fs.readFileSync(p, 'utf8'))); }
+  if (env === 'staging') for (const f of ['index.html', 'privacy.html', 'support.html', 'admin.html', 'styles.html', 'icons.html', 'icons-patchwork.html', 'icons-comic.html', 'icons-faceoff.html', 'design-review.html', 'turn-indicator.html']) { const p = path.join(OUT, f); if (fs.existsSync(p)) fs.writeFileSync(p, noindex(fs.readFileSync(p, 'utf8'))); }
   fs.writeFileSync(path.join(OUT, 'robots.txt'), robots(env));
   const links = aasa(require('./app-config.js'));
   if (links) { fs.mkdirSync(path.join(OUT, '.well-known'), { recursive: true }); fs.writeFileSync(path.join(OUT, '.well-known', 'apple-app-site-association'), JSON.stringify(links) + '\n'); }

@@ -38,3 +38,15 @@ test('privacy: linked from the main menu, the login screen and the credits, thro
   for (const f of ['src/ui/screens/menu.js', 'src/ui/screens/account.js', 'src/ui/explainer.js']) assert.match(read(path.join(ROOT, f)), /privacyUrl\(\)/, f);
   assert.match(read(path.join(ROOT, 'src/net/platform.js')), /export function privacyUrl\(\) \{ return NATIVE \? siteUrl\(\) \+ 'privacy\.html' : 'privacy\.html'; \}/);
 });
+
+test('support: the public support page is on the web site (staging noindex) and never in the app\'s build; email, privacy and X links, no scripts', async () => {
+  const sup = read(path.join(ROOT, 'support.html'));
+  assert.match(sup, /href="mailto:tictacchaos@gmail\.com"/); assert.match(sup, /href="privacy\.html"/); assert.match(sup, /href="https:\/\/x\.com\/jarheadlabs"/);
+  assert.doesNotMatch(sup, /<script/); assert.match(sup, /Bangers/); assert.match(sup, /<link rel="stylesheet" href="src\/ui\/fonts\.css">/);
+  const out = site.build('staging', 'abc1234567', fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ttc-sup-')) + '/s');
+  assert.match(read(path.join(out, 'support.html')), /noindex/);
+  site.build('production', 'abc1234567', out);
+  assert.equal(read(path.join(out, 'support.html')), sup, 'as it is on production');
+  const app = await buildApp('production', 'abc1234567', { noSdk: true });
+  assert.ok(!fs.existsSync(path.join(app.out, 'support.html')), 'not in the app');
+});
