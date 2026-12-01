@@ -117,7 +117,7 @@ export function setTimeoutTry(v) { timeoutTry = v; }
 export const STUCK_MS = 4000;
 let stuckSince = 0;
 function stuckWatch() {
-  if (!state.online || state.sc) { stuckSince = 0; return; }
+  if (state.sc) { stuckSince = 0; return; }                    // (local play too: a result whose timer died while the app was put away)
   const flashStuck = !!state.flash && !state.flash.live && !flashTimer && !repActive() && !physPendOn() && flashLeft() <= 0;
   const spotStuck = !!state.spot && !spotTimer;
   if (!flashStuck && !spotStuck) { stuckSince = 0; return; }

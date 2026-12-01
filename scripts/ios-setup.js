@@ -8,7 +8,7 @@
 //   - Info.plist: arm64 only, no export-compliance question (the app uses only the system's encryption), the URL scheme,
 //     the light appearance always (UIUserInterfaceStyle: the page is a light one, so the status bar's text stays dark
 //     over it with the phone in Dark Mode, where it would turn white on the cream),
-//   - the app icon and the launch screen from `npm run app-icons` (assets/app/), the launch background the game's cream,
+//   - the app icon and the launch screen from `npm run app-icons` (assets/app/), the launch picture filling the screen over the game's yellow,
 //   - AppDelegate: the ambient audio session (the silent switch mutes the game, as in a web page).
 //   node scripts/ios-setup.js [production|staging] [--build N] [--plists DIR]
 // The Firebase config files are not in the repository (ios-config/ is ignored): they are looked for in --plists, $IOS_PLIST_DIR,
@@ -196,19 +196,26 @@ function projectText(s, build) {
 }
 
 // ---- icon and launch screen
+// The launch screen (November 2026): the Face-off page (assets/app/launch.png, scripts/make-app-icons.js), a phone-tall
+// picture filling the screen (aspect fill), behind it the game's yellow (--o, #f6c21b) as a fixed sRGB colour, so nothing
+// changes in Dark Mode. iOS caches a launch screen: after changing it, delete the app (or restart the phone) to see the new one.
+// The Splash set's slots (Capacitor's names) and the picture each takes: 3x, 2x, 1x.
+const LAUNCH_SLOTS = [['splash-2732x2732.png', 'launch.png'], ['splash-2732x2732-1.png', 'launch@2x.png'], ['splash-2732x2732-2.png', 'launch@1x.png']];
+const LAUNCH_BG = '<color key="backgroundColor" red="0.96470588235294119" green="0.76078431372549016" blue="0.10588235294117647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>';
 function art() {
-  const icon = path.join(ROOT, 'assets', 'app', 'icon-1024.png'), launch = path.join(ROOT, 'assets', 'app', 'launch-2048.png');
-  for (const f of [icon, launch]) if (!fs.existsSync(f)) die(`${f} is missing: run npm run app-icons`);
+  const icon = path.join(ROOT, 'assets', 'app', 'icon-1024.png'), launch = LAUNCH_SLOTS.map(([, a]) => path.join(ROOT, 'assets', 'app', a));
+  for (const f of [icon, ...launch]) if (!fs.existsSync(f)) die(`${f} is missing: run npm run app-icons`);
   const set = path.join(APP, 'Assets.xcassets', 'AppIcon.appiconset');
   fs.copyFileSync(icon, path.join(set, 'AppIcon-512@2x.png'));          // (the template's one slot, Single Size, now the game's icon)
   const splash = path.join(APP, 'Assets.xcassets', 'Splash.imageset');
-  for (const f of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) fs.copyFileSync(launch, path.join(splash, f));
+  LAUNCH_SLOTS.forEach(([slot], i) => fs.copyFileSync(launch[i], path.join(splash, slot)));
   const sb = path.join(APP, 'Base.lproj', 'LaunchScreen.storyboard');
   let s = rd(sb);
-  s = s.replace('contentMode="scaleAspectFill"', 'contentMode="scaleAspectFit"');                          // (the whole picture, its cream edges all round)
-  s = s.replace('<color key="backgroundColor" systemColor="systemBackgroundColor"/>', '<color key="backgroundColor" red="0.9568627450980393" green="0.9019607843137255" blue="0.7843137254901961" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>');   // #f4e6c8
+  s = s.replace('contentMode="scaleAspectFit"', 'contentMode="scaleAspectFill"');                          // (the phone-tall picture fills every screen: assets/app/launch.png, its art inside the crop of the shortest iPhone)
+  s = s.replace(/<color key="backgroundColor" (systemColor="systemBackgroundColor"|red="[^"]*" green="[^"]*" blue="[^"]*")[^/]*\/>/, LAUNCH_BG);   // (a fixed colour, never the system's: the same in Dark Mode)
+  s = s.replace(/<image name="Splash" width="\d+" height="\d+"\/>/, '<image name="Splash" width="430" height="932"/>');
   wr(sb, s);
-  log('icon (Single Size 1024) and launch screen (cream, picture fitted) from assets/app/');
+  log('icon (Single Size 1024) and launch screen (the Face-off page, filling the screen) from assets/app/');
 }
 
 // ---- AppDelegate: the ambient audio session
@@ -237,4 +244,4 @@ function main() {
   infoPlist(fb.reversed); entitlements(); privacy(); project(build); art(); appDelegate();
 }
 if (require.main === module) main();
-module.exports = { plistValue, findPlist, projectText, privacyText, COLLECTED };
+module.exports = { plistValue, findPlist, projectText, privacyText, COLLECTED, LAUNCH_SLOTS };

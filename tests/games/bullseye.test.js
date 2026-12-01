@@ -205,3 +205,34 @@ test('bullseye: the admin\'s Mini-game Settings deal a square that plays by them
   assert.match(M.tuneCheck({ aiBull: 30, aiMid: 20, aiBoard: 85 }), /can't be more/);
   assert.match(M.tuneCheck({ aiBull: 10, aiMid: 90, aiBoard: 85 }), /can't be more/);
 });
+
+// Accuracy as third tap (December 2026; off by default): the two lines, then a circle round their crossing stopped by a
+// third tap; the dart lands at a random point inside it (the move's rng), as Target Practice's throw.
+test('Bullseye: Accuracy as third tap off by default (the dart lands where the lines cross); on, it lands inside the circle', () => {
+  const E2 = require('../engine.js');
+  E2.setTune('bullseye', null);
+  const off = E2.newMini('bullseye', E2.makeRng('off'));
+  let r = E2.applyMove(off, 'X', { x: 0.5, y: 0.45 }, E2.makeRng('a'));
+  assert.ok(r.ok); assert.equal(off.last.x, 50); assert.equal(off.last.y, 37.8); assert.equal(off.last.r, undefined, 'two taps: no circle');
+  E2.setTune('bullseye', { aim: 'on', circleMin: 2, circleMax: 14 });
+  const on = E2.newMini('bullseye', E2.makeRng('on'));
+  E2.setTune('bullseye', null);                                     // (the square keeps what it was dealt with)
+  for (let k = 0; k < 200; k++) {
+    const m = { x: 0.5, y: 0.45, r: 2 + (k % 13) };
+    assert.ok(E2.applyMove(on, 'X', m, E2.makeRng('t' + k)).ok, 'a throw with its circle');
+    const l = on.last;
+    assert.ok(Math.hypot(l.x - l.ax, l.y - l.ay) <= m.r + 0.01, `inside the circle (${l.x}, ${l.y} of ${l.ax}, ${l.ay}, r ${m.r})`);
+    assert.equal(l.r, m.r);
+    on.pts = { X: 0, O: 0 };
+  }
+  assert.equal(E2.applyMove(on, 'X', { x: 0.5, y: 0.45, r: 30 }, E2.makeRng('b')).ok, false, 'a circle larger than its largest is refused');
+  assert.equal(E2.applyMove(on, 'X', { x: 0.5, y: 0.45, r: 1 }, E2.makeRng('b')).ok, false, 'and smaller than its smallest');
+  assert.ok(E2.applyMove(on, 'X', { x: 0.5, y: 0.45 }, E2.makeRng('c')).ok); assert.equal(on.last.r, 14, 'a client from before (no r): the widest circle');
+  const f = { kind: 'move', by: 'X' }; require('../../src/games/bullseye/rules.js').moveFlash(null, 'X', null, 0, on, f);
+  assert.equal(f.bull.r, 14); assert.ok(f.bull.rmax === 14 && Number.isFinite(f.bull.ax), 'the flash carries the circle for the replay');
+  const A = require('../../src/games/bullseye/rules.js').bullsAim(f.bull);
+  assert.ok(A.t3 > A.t2 && A.fly > A.t3, 'someone else\'s throw shows the circle after the two lines, then the dart');
+  const pm = E2.publicMini(on, 'O'), b = require('../../src/games/bullseye/ai.js').best(pm, 'O', E2.makeRng('ai'), {}, { level: 'hard' });
+  assert.ok(b.move.r >= 2 && b.move.r <= 14, 'the computer stops the circle too');
+  assert.ok(E2.applyMove(on, 'O', b.move, E2.makeRng('d')).ok);
+});

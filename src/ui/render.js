@@ -1,4 +1,5 @@
 // Rendering: everything drawn from state, kept in place (no element is replaced when it need not be).
+import { settleTurn } from '../core/board.js';
 import { liveNote } from '../net/live.js';
 import { busFly } from '../games/bus/view.js';
 import { cardFly } from './cardfly.js';
@@ -52,6 +53,7 @@ export function render() {
     renderFails++;
     devError('render', `${state.screen}${state.zoom != null ? ' ' + state.zoom : ''}${state.flash ? ' flash ' + (state.flash.type || '') : ''}: ${e && e.message}`);
     if (renderFails === 1 && !state.winner) {                   // what was on show, let go: the board again, the square's result or glow gone
+      settleTurn(state);                                        // (a local match: the move on show settled, its turn passed, before it is let go)
       state.flash = null; state.done = null; state.spot = null; state.screen = ['board', 'mini', 'review-mini'].includes(state.screen) ? 'board' : state.screen; state.zoom = null;
       repStop();
       try { renderNow(); renderFails = 0; } catch (e2) { renderFails++; fallback(e2); }

@@ -55,9 +55,24 @@ test('the committed iOS project: the client\'s version, light appearance, the cr
   assert.match(fs.readFileSync(path.join(root, 'scripts', 'ios-setup.js'), 'utf8'), /UIUserInterfaceStyle/, 'ios-setup writes it every build');
   const cap = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
   assert.equal(cap.ios.backgroundColor, '#f4e6c8'); assert.equal(cap.ios.contentInset, 'never'); assert.equal(cap.webDir, '_app');
-  const launch = fs.readFileSync(path.join(root, 'assets', 'app', 'launch-2048.png'));
-  for (const f of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) assert.ok(launch.equals(fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Assets.xcassets', 'Splash.imageset', f))), f + ' is the launch art');
-  assert.ok(fs.readFileSync(path.join(root, 'assets', 'app', 'icon-1024.png')).equals(fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Assets.xcassets', 'AppIcon.appiconset', 'AppIcon-512@2x.png'))), 'the app icon is the Patchwork one');
+  const { LAUNCH_SLOTS } = require('../../scripts/ios-setup.js');
+  const sizes = { 'launch.png': [1290, 2796], 'launch@2x.png': [860, 1864], 'launch@1x.png': [430, 932] };
+  for (const [slot, art] of LAUNCH_SLOTS) {
+    const a = fs.readFileSync(path.join(root, 'assets', 'app', art));
+    assert.ok(a.equals(fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Assets.xcassets', 'Splash.imageset', slot))), slot + ' is ' + art);
+    assert.deepEqual([a.readUInt32BE(16), a.readUInt32BE(20)], sizes[art], art + ': phone-tall, its own scale\'s size');
+  }
+  const set = JSON.parse(fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Assets.xcassets', 'Splash.imageset', 'Contents.json'), 'utf8'));
+  assert.deepEqual(Object.fromEntries(set.images.map(i => [i.scale, i.filename])), { '3x': LAUNCH_SLOTS[0][0], '2x': LAUNCH_SLOTS[1][0], '1x': LAUNCH_SLOTS[2][0] });
+  // The launch screen (November 2026): the Face-off page filling the screen (aspect fill) over a fixed yellow, the same in
+  // Dark Mode (no system colour), and ios-setup writes it so every build.
+  const sb = fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Base.lproj', 'LaunchScreen.storyboard'), 'utf8');
+  assert.match(sb, /image="Splash"/); assert.match(sb, /contentMode="scaleAspectFill"/);
+  assert.match(sb, /<color key="backgroundColor" red="0\.9647\d*" green="0\.7607\d*" blue="0\.1058\d*" alpha="1" colorSpace="custom" customColorSpace="sRGB"\/>/, 'the game\'s yellow, fixed');
+  assert.doesNotMatch(sb, /systemColor="systemBackgroundColor"\/>\s*<\/imageView>/, 'never the system background (it turns black in Dark Mode)');
+  const setup = fs.readFileSync(path.join(root, 'scripts', 'ios-setup.js'), 'utf8');
+  assert.match(setup, /'launch\.png'/); assert.match(setup, /scaleAspectFill/);
+  assert.ok(fs.readFileSync(path.join(root, 'assets', 'app', 'icon-1024.png')).equals(fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Assets.xcassets', 'AppIcon.appiconset', 'AppIcon-512@2x.png'))), 'the app icon is the Face-off one');
 });
 
 // The app's privacy manifest (App Store Review: required): no tracking, every data type docs/app-privacy-labels.md says the

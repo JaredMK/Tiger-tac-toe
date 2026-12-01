@@ -276,6 +276,26 @@ export function endFlash(state, hold) {
   return true;
 }
 
+// A move's result settled at once, as the board will stand once it has played (December 2026: a turn finishing while the
+// app was closed or put away). playMove makes the move and decides the pass in the same update (state.done.next); the
+// result's animation and the zoom out only show it. Whatever lets go of a result before it has played (the saved match,
+// a reload, the app reopened, a render that failed) takes this instead of dropping it, so the turn is never left with
+// the player who has just moved: the pass applied (done.next), a bonus move kept (its lock: back in its square), the
+// match's end kept. Top-level fields only, so it can run on a shallow copy (ui/app.js save). Local play: an online
+// match's turn is the record's (the server passes it in the same transaction as the move, core/records.js settle).
+export function settleTurn(state) {
+  if (!state || state.sc || state.online) return false;
+  const f = state.flash, d = state.done;
+  if (!f && !d) return false;
+  state.flash = null;
+  state.draft = ''; state.pick = null; state.sel = [];
+  if (state.winner) { state.done = null; state.screen = 'win'; state.zoom = null; return true; }
+  if (d) { state.turn = d.next; state.done = null; state.lock = null; }
+  if (state.lock != null) { state.screen = 'mini'; state.zoom = state.lock; }
+  else if (!state.practice) { state.screen = 'board'; state.zoom = null; }
+  return true;
+}
+
 // Back to the board. This is where the turn passes: the mover keeps the turn indicator while the
 // result is on show, and the next player takes over as the board comes back. Just looking at a
 // square passes nothing. Refused while a result is still playing out, while a bonus move is owed,

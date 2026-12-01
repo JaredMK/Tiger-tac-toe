@@ -10,7 +10,7 @@ import { tune } from '../../core/tune.js';
 // (its top) down to BULLS.wall, the floor below it, the board's middle at BULLS.at, the thrower's hand at
 // BULLS.hand. A throw is aimed in two steps: a vertical line sweeps left and right across the wall (a tap stops
 // it), then a horizontal line sweeps up and down (a tap stops it); the dart lands where they cross, exactly
-// there (no scatter: the skill is the two taps). The move is { x, y }: where the lines stopped, as fractions of the
+// there (no scatter: the skill is the two taps; with Accuracy as third tap on, a circle stopped after them, bullsCircle). The move is { x, y }: where the lines stopped, as fractions of the
 // wall's width and height. The board has three rings (config/bulls, the admin's dashboard, copied into each square as it is dealt:
 // board, mid and bull, their radii, and the lines' speed): the bullseye scores bullPts (3), the inner ring 2, the
 // outer ring 1, off the board 0; first to goal (7) takes the square (at 3 a dart at most, never in two throws).
@@ -65,21 +65,47 @@ export function bullUp(mini) {
 export function create(type, rng) {
   return { type, v: 3, cfg: bullsConfig(), pts: { X: 0, O: 0 }, speed: { X: 1, O: 1 }, darts: [], n: 0, last: null };
 }
-export function apply(mini, p, m, rng, idx) {   // where the two lines stopped: the dart lands at their crossing and scores by its ring
+// Accuracy as third tap (TUNE `aim` 'on', December 2026; 'off', the default, is the two taps above): after the two lines a
+// circle round their crossing shrinks from `circleMax` to `circleMin` and grows back (`pulseMs` each way), a third tap
+// stops it, and the dart lands at a point drawn at random inside it (the move's rng: the server's online), as Target
+// Practice's throw. The move is then { x, y, r } (r in wall units); a move without r (a client from before) throws the
+// widest circle. The square keeps the setting it was dealt with (tune(mini)). null: the two taps.
+export function bullsCircle(mini) {
+  const t = tune(mini);
+  if (t.aim !== 'on') return null;
+  const a = Number(t.circleMin), b = Number(t.circleMax), lo = Math.max(0.5, Math.min(a, b)), hi = Math.max(lo, Math.max(a, b));
+  return { rmin: lo, rmax: hi, pulse: Math.max(100, Number(t.pulseMs) || 700) };
+}
+const tri = u => { const f = u - Math.floor(u); return f < 0.5 ? f * 2 : 2 - f * 2; };
+// The circle's size t ms after it began: largest, down to smallest, back up.
+export const bullsRing = (c, t) => c.rmax - (c.rmax - c.rmin) * tri(Math.max(0, t) / (2 * c.pulse));
+export function apply(mini, p, m, rng, idx) {   // where the two lines stopped: the dart lands at their crossing (or inside the circle stopped there) and scores by its ring
   bullUp(mini);
-  let x, y;
+  let x, y, r = null;
+  const circ = m === 'auto' ? null : bullsCircle(mini);
   if (m === 'auto') { rng = needRng(rng); x = unitOf(rng()); y = unitOf(rng()); }
   else {
     x = m && typeof m === 'object' ? Number(m.x) : NaN; y = m && typeof m === 'object' ? Number(m.y) : NaN;
     if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 1 || y < 0 || y > 1) return { ok: false, reason: 'bad' };
     x = r3(x); y = r3(y);
+    if (circ) {
+      r = m.r == null ? circ.rmax : Number(m.r);
+      if (!Number.isFinite(r) || r < circ.rmin - 0.01 || r > circ.rmax + 0.01) return { ok: false, reason: 'bad' };
+      r = Math.round(Math.max(circ.rmin, Math.min(circ.rmax, r)) * 10) / 10;
+    }
   }
-  const t = tune(mini), [px, py] = bullsPoint(x, y), sc = bullsScore(mini.cfg, px, py, t.bullPts), per = Math.round(bullsPeriod(mini.cfg, mini.speed[p] || 1));   // per: the sweep these lines ran at
+  const [ax, ay] = bullsPoint(x, y);
+  let px = ax, py = ay;
+  if (circ) {                                                     // the circle: somewhere inside it, every point as likely
+    const R = needRng(rng), d = r * Math.sqrt(R()), th = R() * Math.PI * 2;
+    px = r3(Math.max(0, Math.min(BULLS.w, ax + Math.cos(th) * d))); py = r3(Math.max(0, Math.min(BULLS.wall, ay + Math.sin(th) * d)));
+  }
+  const t = tune(mini), sc = bullsScore(mini.cfg, px, py, t.bullPts), per = Math.round(bullsPeriod(mini.cfg, mini.speed[p] || 1));   // per: the sweep these lines ran at
   mini.pts[p] += sc.pts;
   if (sc.pts) mini.speed[p] = r3((mini.speed[p] || 1) * mini.cfg.ramp);
   mini.darts.push([p, px, py]); while (mini.darts.length > BULLS.keep) mini.darts.shift();
   mini.n = (mini.n || 0) + 1;
-  mini.last = { by: p, fx: x, fy: y, x: px, y: py, d: sc.d, zone: sc.zone, pts: sc.pts, per };
+  mini.last = Object.assign({ by: p, fx: x, fy: y, x: px, y: py, d: sc.d, zone: sc.zone, pts: sc.pts, per }, circ ? { r, ax, ay, rmax: circ.rmax, pulse: circ.pulse } : {});   // (the circle: its size when stopped, the lines' crossing it was round, and its pulse for the replay)
   const note = sc.zone === 'bull' ? 'bull' : sc.pts ? 'board' : 'miss';
   if (mini.pts[p] >= t.goal) return { ok: true, outcome: 'win', note: note === 'miss' ? 'board' : note };
   return { ok: true, outcome: 'continue', note };
@@ -94,20 +120,24 @@ export function randomMove(mini, p, rng, from, empties) {
   return bullsAimAt(BULLS.at[0] + (rng() - 0.5) * 80, BULLS.at[1] + (rng() - 0.5) * 80);
 }
 export function moveFlash(m, p, range, bjFrom, mini, flash) {
-  const l = mini.last; flash.bull = { fx: l.fx, fy: l.fy, x: l.x, y: l.y, d: l.d, zone: l.zone, pts: l.pts, k: mini.n, per: l.per || Math.round(bullsPeriod(mini.cfg || bullsConfig(), (mini.speed && mini.speed[p]) || 1)), total: { X: mini.pts.X, O: mini.pts.O } }; return;   // (k: this dart's number: the darts before it are the ones in the board as it flies)
+  const l = mini.last; flash.bull = { fx: l.fx, fy: l.fy, x: l.x, y: l.y, d: l.d, zone: l.zone, pts: l.pts, k: mini.n, ...(l.r != null ? { r: l.r, ax: l.ax, ay: l.ay, rmax: l.rmax, pulse: l.pulse } : {}), per: l.per || Math.round(bullsPeriod(mini.cfg || bullsConfig(), (mini.speed && mini.speed[p]) || 1)), total: { X: mini.pts.X, O: mini.pts.O } }; return;   // (k: this dart's number: the darts before it are the ones in the board as it flies)
 }
 // The throw as drawn (ms, from the move): someone else's two taps show first (the lines sweep from their edges and
 // stop where they stopped: bullsAim), then the dart flies (fly) and sticks, quivering (stick); the points count on as it lands.
-export const BULLT = { fly: 460, stick: 300, gap: 280 };
+export const BULLT = { fly: 460, stick: 300, gap: 280, ring: 420 };   // (ring: someone else's circle shrinking to where they stopped it, at most)
 // Someone else's throw, as their screen looked: the sideways line sweeps from the left edge straight to where
 // they stopped it and stays there (never past it and back: the marker stops exactly where it was tapped), a beat,
 // then the up-down line likewise from the top, a beat, then the dart. ms from the move: t1 and t2 where each
 // stops, fly where the dart leaves.
 export function bullsLeg(per, f) { const it = r3(Math.max(0.05, Math.min(1, f))); return { it, ms: Math.round(per * it) }; }
+// With the circle (b.r: Accuracy as third tap), a beat after the second stop the circle shrinks from its largest straight to
+// the size it was stopped at (vc, over BULLT.ring), a beat, then the dart.
 export function bullsAim(b) {
   const per = b.per || BULL_DEFAULTS.sweep, perY = bullsPeriodY(per), vx = bullsLeg(per, b.fx), vy = bullsLeg(perY, b.fy);
   const t1 = vx.ms, h0 = t1 + BULLT.gap, t2 = h0 + vy.ms;
-  return { per, perY, vx, vy, t1, h0, t2, fly: t2 + BULLT.gap };
+  if (b.r == null) return { per, perY, vx, vy, t1, h0, t2, fly: t2 + BULLT.gap };
+  const c0 = t2 + BULLT.gap, rmax = b.rmax || b.r, k = rmax > 0 ? Math.max(0.15, Math.min(1, (rmax - b.r) / rmax)) : 0.15, t3 = c0 + Math.round(BULLT.ring * k);
+  return { per, perY, vx, vy, t1, h0, t2, c0, t3, fly: t3 + BULLT.gap };
 }
 export function bullsPlan(pre = 0) { const hit = pre + BULLT.fly; return { pre, hit, end: hit + BULLT.stick }; }
 export function flashMs(f, winLen, won) {

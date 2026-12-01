@@ -100,7 +100,7 @@ Lineup card: Bounce the ball into the wall. Some bricks carry your mark: break a
 
 ## Bullseye [bullseye]
 Category: More skill
-Play: Stop the sideways line, then the up-down line. The dart lands where they cross. Bullseye is {bullPts}, the inner ring 2, the outer ring 1.
+Play: {aimText} Bullseye is {bullPts}, the inner ring 2, the outer ring 1.
 Win: First to {goal}.
 Lineup card: Stop two sweeping lines to throw a dart where they cross. Score the target first.
 
