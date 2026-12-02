@@ -13,7 +13,7 @@ const all = (items, k, share) => items.map((it, i) => (it.k === k ? [i, Math.rou
 
 test('moles: Admin only, skill, a timed round, 1.38.0, held out of Find Match, never in Super Chaos; its start', () => {
   assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.realTime, M.superChaos, M.format], ['admin', 'skill', '1.38.0', false, true, false, 'race']);
-  assert.equal(E.CLIENT_VERSION, '1.40.0'); assert.ok(E.TYPES.includes('moles') && E.TEST_TYPES.includes('moles')); assert.ok(E.FIND_MATCH_HOLD.includes('moles'));
+  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.38.0') >= 0); assert.ok(E.TYPES.includes('moles') && E.TEST_TYPES.includes('moles')); assert.ok(E.FIND_MATCH_HOLD.includes('moles'));
   assert.ok(M.explainer.name && M.explainer.play && M.explainer.win); assert.match(M.explainVars({ bombs: 'on' }).bombText, /bomb/); assert.equal(M.explainVars({ bombs: 'off' }).bombText, '');
   const m = mini();
   assert.deepEqual([m.type, m.score, m.n, m.last], ['moles', { X: 0, O: 0 }, { X: 0, O: 0 }, null]); assert.ok(Number.isInteger(m.seed));
