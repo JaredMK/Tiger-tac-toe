@@ -954,3 +954,42 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .somorecard .row.col { flex-direction: column; align-items: stretch; }
 .cc .sopick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 6px 8px 0; }
 .cc .sopick .pk { min-height: 48px; padding: 6px 4px; min-width: 0; }
+
+/* ----- A player's stats page (December 2026: ui/screens/statspage.js) ----- */
+.cc .sttiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cc .sttiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cc .sttile { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "lb lb" "ic nm" "ic sb"; column-gap: 8px; align-items: center; padding: 8px 10px; background: #fff; border: 2.5px solid #161210; min-width: 0; }
+.cc .sttile > small { grid-area: lb; font: 700 13px 'Comic Neue', sans-serif; text-transform: uppercase; letter-spacing: .03em; color: #4a3f36; }
+.cc .sttile > .gic { grid-area: ic; width: 34px; height: 34px; }
+.cc .sttile > b { grid-area: nm; font: 700 15px 'Comic Neue', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .2em; }
+.cc .sttile > span { grid-area: sb; font: 400 14px 'Comic Neue', sans-serif; color: #4a3f36; }
+.cc .sttile.none > b { grid-area: ic / ic / sb / nm; }
+.cc .sttile.hl { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lb" "nm" "sb"; text-align: center; padding: 8px 4px; }
+.cc .sttile.hl > b.stbig { font: 400 30px/1.1 'Bangers', sans-serif; letter-spacing: .02em; }
+.cc .sttile.hl > span { font-size: 13px; line-height: 1.2; }
+.cc .stall { align-self: flex-start; min-height: 44px; padding: 0 2px; }
+.cc .stlist { display: flex; flex-direction: column; gap: 4px; }
+.cc .strow { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 64px 40px; gap: 8px; align-items: center; min-height: 34px; padding: 2px 8px; background: #fff; border: 2px solid #161210; }
+.cc .strow .gic { width: 26px; height: 26px; }
+.cc .strow .stn { font: 700 15px 'Comic Neue', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc .strow small { font: 400 13px 'Comic Neue', sans-serif; color: #4a3f36; }
+.cc .strow .stbar { height: 10px; border: 2px solid #161210; background: #fff; }
+.cc .strow .stbar > i { display: block; height: 100%; background: #2fa35a; }
+.cc .strow > b { font: 700 15px 'Comic Neue', sans-serif; text-align: right; }
+.cc .stnote { margin: 2px 2px 6px; font: 400 13px 'Comic Neue', sans-serif; color: #6b5e52; }
+.cc .sthm { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: min(100%, 320px); aspect-ratio: 1; margin: 4px auto 6px; }
+.cc .sthm > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.cc .sthc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 7%; border-radius: 12px; background: var(--hc, transparent); }
+.cc .sthc.none { background: transparent; }
+.cc .sthc > b { font: 400 30px/1 'Bangers', sans-serif; letter-spacing: .02em; color: #161210; }
+.cc .sthc.none > b { color: #b9ab9b; }
+.cc .sthc > small { font: 400 12px 'Comic Neue', sans-serif; color: #4a3f36; }
+.cc .sthc .stmk { position: absolute; left: 50%; transform: translateX(-50%); padding: 1px 6px; border: 2px solid #161210; font: 700 11px/1.2 'Comic Neue', sans-serif; text-transform: uppercase; white-space: nowrap; font-style: normal; z-index: 2; }
+.cc .sthc .stmk.op { top: 3px; background: #35c4e0; }
+.cc .sthc .stmk.fw { bottom: 3px; background: #f6c21b; }
+.cc .sthc:has(.stmk.op) { padding-top: 12px; } .cc .sthc:has(.stmk.fw) { padding-bottom: 12px; }
+.cc .stfacts { list-style: none; margin: 0 0 6px; padding: 0 2px; display: flex; flex-direction: column; gap: 4px; font: 400 15px 'Comic Neue', sans-serif; }
+.cc .stfacts b { font-weight: 700; }
+.cc .stfacts li:first-child b::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: #35c4e0; border: 2px solid #161210; vertical-align: -1px; }
+.cc .stfacts li:last-child b::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: #f6c21b; border: 2px solid #161210; vertical-align: -1px; }
+.cc .stfacts small { color: #6b5e52; font-size: 13px; }

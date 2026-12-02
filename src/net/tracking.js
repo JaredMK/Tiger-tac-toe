@@ -1,4 +1,5 @@
 // Anonymous stats and playtest activity: matches reported to the server, this device's events.
+import { orderFacts } from '../core/playerstats.js';
 import { dropParam, reloadOnce, startLink } from './platform.js';
 import { playerName } from '../core/match.js';
 import { matchStats } from '../core/stats.js';
@@ -371,7 +372,9 @@ export function pendingLocal(list) {
 function localReport() {
   const side = state.setup.human === 'O' ? 'O' : 'X', opp = other(side);
   const final = { squares: state.squares, winner: state.winner, winLine: state.winLine, winReason: state.winReason, resigned: state.resigned || null, counts: state.counts, moves: state.moves, games: state.games, names: { X: playerName(state, 'X'), O: playerName(state, 'O') } };
-  return JSON.parse(JSON.stringify({ id: state.stats.id, side, opponent: { name: playerName(state, opp), cpu: !!(state.cpu && state.cpu.includes(opp)) }, final }));
+  let pf = null;
+  try { pf = orderFacts(matchStats(state).squares, state.mp, side); } catch (e) { pf = null; }   // the order facts for the stats page (core/playerstats.js)
+  return JSON.parse(JSON.stringify(Object.assign({ id: state.stats.id, side, opponent: { name: playerName(state, opp), cpu: !!(state.cpu && state.cpu.includes(opp)) }, final }, pf ? { pf } : {})));
 }
 const localDone = () => !state.online && !state.practice && state.winner && state.stats && state.stats.mode !== 'cvc' && state.stats.mode !== 'chaos' && !(window.TTT_FIREBASE && window.TTT_FIREBASE.uid);   // local matches only (started here; Super Chaos: counted in the game stats only, for now)
 export function reportLocal() {

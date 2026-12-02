@@ -57,6 +57,7 @@ import { cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from '.
 import { closeReport, openReport } from './report.js';
 import { answer, cancelSent, challenge, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
 import { setMoreFor } from './screens/social.js';
+import { toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
 import { shareResult } from './sharecard.js';
 
@@ -360,6 +361,8 @@ export function init() {
       openProfile(null, 'menu');
     } else if (act === 'pview') {                 // your stats: Online, Local or All
       if (prof) { prof.view = ['online', 'local', 'all'].includes(el.dataset.v) ? el.dataset.v : 'online'; render(); }
+    } else if (act === 'st-all') {              // a stats page: every mini-game's win %, shown or folded (ui/screens/statspage.js)
+      toggleAllMinis(); render();
     } else if (act === 'prof-hist') {
       state.screen = 'profhist'; render();
     } else if (act === 'intro-close') {

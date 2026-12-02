@@ -444,9 +444,14 @@ exports.claimUsername = onCall(CALL, async req => {
 // The profile is always made from the account as it is now, never from a trigger's snapshot: a trigger delivered late
 // once wrote an older record over a newer one. After writing, the account is read again and the write repeated if it
 // moved on meanwhile, so the last sync to finish always leaves the current record. No write when nothing public changed.
+// A player's stats page (users/{uid}/ps, src/core/playerstats.js): one match added, as a transaction (two ends at once).
+async function psAdd(uid, entry) {
+  if (!uid || !entry) return;
+  try { await db.ref(`users/${uid}/ps`).transaction(cur => E.addEntry(cur, entry)); } catch (e) { logger.warn('ps', uid, e && e.message); }
+}
 async function syncProfile(uid) {
   try {
-    const pub = async () => R.publicProfile((await db.ref(`users/${uid}`).get()).val());
+    const pub = async () => { const [u, loc] = await Promise.all([db.ref(`users/${uid}`).get(), db.ref(`localStats/${uid}`).get()]); return R.publicProfile(u.val(), loc.val()); };
     let p = await pub();
     for (let i = 0; i < 4; i++) {
       const have = (await db.ref(`profiles/${uid}`).get()).val();
@@ -1404,11 +1409,15 @@ async function finishGame(id) {
       up[`leaderboard/${uid}`] = games >= R.LEADERBOARD_MIN_GAMES ? Object.assign({ username: p.username, rating: next[s], games }, result.records[s]) : null;
     }
   }
+  const psFor = [];                                                 // each player's stats page, counted once the match is written (psAdd)
   for (const s of ['X', 'O']) {
     const me = pub.players[s], them = pub.players[E.other(s)];
     if (friend && !named[s]) continue;                            // (no account: nothing kept for them)
     const opp = friend && !named[E.other(s)] ? { uid: null, name: them.name } : them;   // (only an opponent with a registered username counts as someone: Top opponents)
     up[`history/${me.uid}/${id}`] = historyRecord(pub.mode, s, opp, st, final, t, result.ratings && result.ratings[s]);
+    const pf = pub.chaos ? null : E.orderFacts(E.matchStats(st).squares, st.mp, s);   // the order facts (src/core/playerstats.js): the stats page's openers, first wins, comebacks
+    if (pf) up[`history/${me.uid}/${id}`].pf = pf;
+    psFor.push([me.uid, E.entryOf(up[`history/${me.uid}/${id}`])]);
     if (!bg) oppUp(up, me.uid, opp, R.resultFor(st, s), t);   // (a game against a bot: no one's Top opponents)
     if (!friend) up[`active/${me.uid}`] = null;
   }
@@ -1434,6 +1443,7 @@ async function finishGame(id) {
     Object.assign(up, { [`botGames/${id}/live`]: null, [`botGames/${id}/next`]: null, [`botGames/${id}/done`]: true, [`botGames/${id}/winner`]: st.winner || null });
   }
   await db.ref().update(up);                                   // all of it at once: both ratings, records, leaderboard, history, stats
+  for (const [uid, e] of psFor) if (!bg || uid !== bg.bot) await psAdd(uid, e);
   for (const s of ['X', 'O']) if (named[s]) await syncProfile(pub.players[s].uid);   // the public profiles, with the new records
   await seenNow(['X', 'O'].filter(s => (!bg || pub.players[s].uid !== bg.bot) && (!friend || named[s])).map(s => 'u:' + pub.players[s].uid), t).catch(e => logger.error('seen', e));
   return true;
@@ -1472,6 +1482,8 @@ exports.recordLocal = onCall(CALL, async req => {
   const h = historyRecord('local', rep.side, { uid: null, name: rep.opponent }, rep.final, rep.final, at, null);
   h.opponent.cpu = rep.cpu;
   if (rep.carried) h.carried = true;
+  const pf = E.cleanPf(req.data && req.data.pf);                  // the order facts the phone worked out (core/playerstats.js orderFacts; an older page sends none)
+  if (pf) h.pf = pf;
   const tx = await db.ref(`localHistory/${uid}/l_${rep.id}`).transaction(cur => (cur ? undefined : h));
   if (!tx.committed) return { ok: true, seen: true };          // reported already
   const up = {};
@@ -1481,6 +1493,8 @@ exports.recordLocal = onCall(CALL, async req => {
     if (v.lost) up[`localStats/${uid}/minis/${t}/lost`] = ServerValue.increment(v.lost);
   }
   if (Object.keys(up).length) await db.ref().update(up);
+  await psAdd(uid, E.entryOf(h));
+  await syncProfile(uid);                                         // (the public profile carries the vs Computer record and the stats page now)
   return { ok: true, result: h.result };
 });
 

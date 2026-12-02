@@ -1,0 +1,39 @@
+// The stats page's numbers (src/core/playerstats.js): the order facts of a match, a match added, the streaks, the views.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../engine.js');
+
+const play = (i, k, f, end, w, e) => ({ i, k, f, end, w, e });
+test('order facts: the square opened first, the first square won, the deficit, who reached match point first', () => {
+  const plays = [play(4, 0, 'X', 'won', 'O', 9000), play(0, 1, 'O', 'won', 'O', 3000), play(2, 2, 'X', 'won', 'X', 12000), play(8, 3, 'O', 'draw', null, 13000), play(6, 4, 'X', 'won', 'X', 15000), play(1, 5, 'O', 'won', 'X', 16000)];
+  assert.deepEqual(E.orderFacts(plays, 'O', 'X'), { o: 4, fw: 2, d: 2, m: -1 }, 'X opened the centre; O won 0 then 4 (X two down) before X\'s first, at 2');
+  assert.deepEqual(E.orderFacts(plays, 'O', 'O'), { o: 0, fw: 0, d: 1, m: 1 });
+  assert.equal(E.orderFacts([{ t: 'ttt', end: 'won', w: 'X' }], null, 'X'), null, 'plays with no squares (from before): none');
+});
+test('a match added: the heat map, the openers, comebacks, match points and streaks; bad order facts dropped', () => {
+  const own = ['X', 'X', 'X', null, 'O', null, null, null, 'O'];
+  let s = E.addEntry(null, { at: 1, res: 'win', side: 'X', own, pf: { o: 4, fw: 0, d: 2, m: -1 } });
+  assert.equal(s.n, 1); assert.deepEqual(s.h[0], { w: 1, l: 0 }); assert.deepEqual(s.h[4], { w: 0, l: 1 }); assert.deepEqual(s.h[3], { w: 0, l: 0 });
+  assert.equal(s.o[4], 1); assert.equal(s.f[0], 1); assert.equal(s.cb, 1); assert.equal(s.cbn, 1); assert.deepEqual(s.mp, { n: 0, w: 0 });
+  s = E.addEntry(s, { at: 2, res: 'win', side: 'O', own, pf: { o: 1, fw: 4, d: 0, m: 1 } });
+  assert.deepEqual(s.mp, { n: 1, w: 1 }); assert.equal(s.sc, 2); assert.equal(s.sb, 2);
+  s = E.addEntry(s, { at: 3, res: 'loss', side: 'X', own, pf: { o: 99, fw: 0, d: 0, m: 0 } });
+  assert.equal(s.n, 3); assert.equal(s.po, 2, 'order facts out of range: not counted'); assert.equal(s.sc, 0); assert.equal(s.sb, 2);
+  const db = JSON.parse(JSON.stringify(s)); db.o = { 4: 1, 1: 1 };   // (as the database gives an array with holes back)
+  assert.deepEqual(E.readStats(db).o, [0, 1, 0, 0, 1, 0, 0, 0, 0]);
+});
+test('from game history: the same numbers in date order, whatever order the entries come in', () => {
+  const h = (date, result, side, owners) => ({ date, result, side, final: JSON.stringify({ squares: owners.map(o => ({ owner: o, mini: { type: 'ttt' } })) }) });
+  const own = ['X', 'X', 'X', 'O', null, null, null, null, null];
+  const list = [h(3, 'win', 'X', own), h(1, 'loss', 'O', own), h(2, 'win', 'X', own)].map(x => E.entryOf(x));
+  const s = E.statsFrom(list);
+  assert.equal(s.n, 3); assert.equal(s.sb, 2); assert.equal(s.sc, 2); assert.equal(s.po, 0);
+  assert.deepEqual(s.h[0], { w: 2, l: 1 }); assert.deepEqual(s.h[3], { w: 1, l: 2 });
+});
+test('the views: most and least played, best and worst (3 squares at least), the square most opened', async () => {
+  const P = await import('../../src/core/playerstats.js');
+  const m = P.miniPicks([{ t: 'a', name: 'A', won: 8, lost: 2 }, { t: 'b', name: 'B', won: 1, lost: 1 }, { t: 'c', name: 'C', won: 1, lost: 4 }]);
+  assert.equal(m.most.t, 'a'); assert.equal(m.least.t, 'b'); assert.equal(m.best.t, 'a'); assert.equal(m.worst.t, 'c', 'B has only 2 squares: not rated');
+  const v = P.statsView(E.addEntry(null, { at: 1, res: 'win', side: 'X', own: [], pf: { o: 4, fw: 4, d: 0, m: 0 } }));
+  assert.deepEqual(v.open, { i: 4, n: 1, pct: 100 }); assert.equal(v.heat[0].pct, null);
+});

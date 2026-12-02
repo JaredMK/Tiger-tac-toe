@@ -245,7 +245,7 @@ function checkLocal(d, types, mainResult, majorityResult) {
   const final = { squares: f.squares, winner, winLine: Array.isArray(f.winLine) ? f.winLine : null, winReason: reason, resigned: reason === 'resign' ? side : null,
     counts: f.counts || null, moves: Number.isInteger(f.moves) ? f.moves : 0, games: Array.isArray(f.games) ? f.games.filter(t => types.includes(t)) : null, names };
   const at = Number.isFinite(d.at) && d.at > 0 ? Math.floor(d.at) : null;   // (a guest's match carried over to a new account: when it ended, held to the past year by the caller)
-  return { id, side, cpu: opp.cpu === true, opponent: names[o], final, at, carried: d.carried === true };
+  return { id, side, cpu: opp.cpu === true, opponent: names[o], final, at, carried: d.carried === true };   // (its order facts, d.pf: checked by the caller, core/playerstats.js cleanPf)
 }
 
 // A player's public profile (profiles/{uid}: what any logged-in player may read of another, security review F9/F11/F15),
@@ -253,11 +253,16 @@ function checkLocal(d, types, mainResult, majorityResult) {
 // (with the games by side), the squares won and lost per mini-game, and when they joined. Never the email, the rating
 // or anything else. null for an account without a username (nothing to show yet).
 const PROFILE_KEYS = ['wins', 'losses', 'draws', 'games'];
-function publicProfile(u) {
+// (December 2026, the stats page) also the vs Computer record and its squares per mini-game (localStats/{uid}: `local`,
+// `lminis`) and the stats page's numbers (users/{uid}/ps: the board heat map, openers, comebacks, streaks); never a
+// match, an opponent or the history itself.
+function publicProfile(u, loc) {
   if (!u || typeof u !== 'object' || typeof u.username !== 'string' || !u.username) return null;
   const rec = r => { const out = {}; for (const k of PROFILE_KEYS) out[k] = Number(r && r[k]) || 0; if (r && r.sides && typeof r.sides === 'object') out.sides = r.sides; return out; };
   const p = Object.assign({ username: u.username, joined: Number(u.joined) || 0 }, rec(u), { friend: rec(u.friend) });
   if (u.minis && typeof u.minis === 'object') p.minis = u.minis;
+  if (loc && typeof loc === 'object') { p.local = rec(loc); if (loc.minis && typeof loc.minis === 'object') p.lminis = loc.minis; }
+  if (u.ps && typeof u.ps === 'object') p.ps = u.ps;
   return p;
 }
 

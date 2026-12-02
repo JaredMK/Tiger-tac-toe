@@ -1,6 +1,7 @@
 // Profiles, My Stats, game history and the leaderboard.
 import { hashSvg } from '../hash.js';
 import { profileActions } from './social.js';
+import { statsSections } from './statspage.js';
 const SNAP_HASH = hashSvg('hash', 16);   // the history snapshot's # (a bolder stroke: it is drawn 46px across)
 import { newState } from '../../core/match.js';
 import { upgradeMini } from '../../core/minis.js';
@@ -53,7 +54,7 @@ export async function openProfile(uid, back) {
   if (prof && prof.uid === uid && prof.user && state.screen === 'profhist') { state.screen = 'profile'; render(); return; }   // back from its game history
   const prev = state.screen === 'profile' && prof && prof.uid !== uid && prof.user ? prof : null;   // a Top opponent's, from a profile: Back returns to that one
   const own = !!(acct.user ? uid === acct.user.uid : early && uid === early.uid);
-  prof = { uid, own, user: own && early && early.uid === uid ? early.profile : null, hist: null, local: null, opps: null, cached: false, prev, view: prof && prof.uid === uid ? prof.view : 'online', back: back || (NAV_SCREENS.includes(state.screen) ? state.screen : state.screen === 'win' ? 'win' : 'menu'), error: null };
+  prof = { uid, own, user: own && early && early.uid === uid ? early.profile : null, hist: null, local: null, opps: null, cached: false, prev, view: prof && prof.uid === uid ? prof.view : 'all', back: back || (NAV_SCREENS.includes(state.screen) ? state.screen : state.screen === 'win' ? 'win' : 'menu'), error: null };
   const kept = own ? readStats(uid) : null;                      // the last stats kept on this device: shown at once, refreshed in place below (a "Loading…" only when there is no copy)
   if (kept) { prof.user = kept.user; prof.hist = kept.hist; prof.local = kept.local; prof.opps = kept.opps; prof.cached = true; }
   state.screen = 'profile'; commit();
@@ -141,10 +142,11 @@ export function renderProfile() {
   else {
     // Your own stats: Online (Find Match and friend games together), vs Computer, or All. Someone else's: online only.
     // (The record by side and the squares per mini-game are the admin's: admin.html's player detail.)
-    const view = own ? (p.view || 'online') : 'online';
-    const rec = viewRec(u, own ? p.local : null, view);
+    const loc = own ? p.local : (u.local || u.lminis ? Object.assign({}, u.local, { minis: u.lminis }) : null);   // the vs Computer record: mine, or the public profile's (December 2026)
+    const view = p.view || 'all';
+    const rec = viewRec(u, loc, view);
     const games = rec.wins + rec.losses + rec.draws;
-    const tabs = own ? `<div class="ptabs" role="tablist" aria-label="Which games">${[['online', 'Online'], ['local', 'vs Computer'], ['all', 'All']].map(([v, l]) => `<button class="seg${view === v ? ' on' : ''}" role="tab" aria-selected="${view === v}" data-act="pview" data-v="${v}">${l}</button>`).join('')}</div>` : '';
+    const tabs = own || loc ? `<div class="ptabs" role="tablist" aria-label="Which games">${[['online', 'Online'], ['local', 'vs Computer'], ['all', 'All']].map(([v, l]) => `<button class="seg${view === v ? ' on' : ''}" role="tab" aria-selected="${view === v}" data-act="pview" data-v="${v}">${l}</button>`).join('')}</div>` : '';
     const label = { online: 'Online record', local: 'vs Computer record', all: 'All games' }[view];
     const card = `${tabs}<div class="pcard rec">${RATINGS_ENABLED ? `<div class="prt"><small>Rating</small><b>${u.rating}</b></div>` : ''}
       <div class="prec"><small>${label}</small><b>${record(rec)}</b><small>wins-losses-draws · ${games} game${games === 1 ? '' : 's'}</small></div>
@@ -159,9 +161,10 @@ export function renderProfile() {
     const oppBox = `<h3 class="hh hopp"><span>Top opponents</span><small>W-L-D</small></h3><div class="popps">${[0, 1, 2].map(i => oppRow(opps[i], i)).join('')}</div>`;
     const nh = p.hist ? p.hist.length : null;
     // Someone else's profile: the public record alone; their game history and opponents are theirs to see (security review F9/F11).
+    const stats = statsSections(u, loc, own ? 'You' : u.username);   // the stats page (ui/screens/statspage.js): mini-games, the board heat map, highlights
     body = own ? `<button class="btn wide phist" data-act="prof-hist"${p.hist ? '' : ' disabled'}>Game history${nh != null ? ` (${nh})` : ''}</button>
-      ${card}${oppBox}`   // the game history first, then the record and the top opponents
-      : `${profileActions(p.uid, u.username || 'Player')}${card}<p class="hint center ppriv">Game history and opponents are private.</p>`;
+      ${card}${stats}${oppBox}`   // the game history first, then the record, the stats and the top opponents
+      : `${profileActions(p.uid, u.username || 'Player')}${card}${stats}<p class="hint center ppriv">Game history and opponents are private.</p>`;
   }
   return `<main class="scr setup acct-scr prof-scr cc calm">
     <div class="bar"><button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>

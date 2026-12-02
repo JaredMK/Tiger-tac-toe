@@ -1,0 +1,106 @@
+// A player's stats page (December 2026): what a player's matches say about them, counted the same way by the server (at a
+// match's end, functions/index.js psAdd), the one-time back-fill (scripts/backfill-pstats.js) and the tests. Pure.
+//
+// One match is an entry { at, res: 'win'|'loss'|'draw', side, own: [9 owners, 'X'|'O'|null], pf }:
+//   own is the final board (who holds each square, 0-8 left to right, top to bottom), from the match's final record;
+//   pf is the order facts (orderFacts below), present only where the match's plays were recorded in order.
+// The stats (users/{uid}/ps, copied to the public profile):
+//   n matches counted; h[i] = { w, l } squares at position i won and lost (claimed by either side: the board heat map);
+//   po matches with order facts; o[i] how often the player opened that square first; f[i] where they won their first square;
+//   cb comeback wins (won after being 2 squares down, or after the other side reached match point first) of cbn such matches;
+//   mp = { n, w } matches where the player reached match point first, and won; sb the best win streak, sc the current one.
+export const PS_VERSION = 1;
+const SQ = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+// The order facts of one match for one side, from its plays (core/stats.js matchStats squares, or a match row's `sq`):
+// o the square they opened first (-1 none), fw the first square they won (-1 none), d the most squares they were ever
+// behind (claims in the order they were made), m 1 if they reached match point first, -1 if the other side did, 0 neither.
+// null when the plays carry no squares (a match from before the plays were recorded in order).
+export function orderFacts(plays, mp, side) {
+  const ps = (Array.isArray(plays) ? plays : []).filter(p => p && Number.isInteger(p.i) && p.i >= 0 && p.i <= 8);
+  if (!ps.length || (side !== 'X' && side !== 'O')) return null;
+  const byK = ps.filter(p => Number.isInteger(p.k)).sort((a, b) => a.k - b.k);
+  const opened = byK.find(p => p.f === side);
+  const at = p => (Number.isFinite(p.e) ? p.e : Number.isInteger(p.k) ? 1e12 + p.k : 2e12);
+  const claims = ps.filter(p => p.end === 'won' && (p.w === 'X' || p.w === 'O')).sort((a, b) => at(a) - at(b));
+  const fw = claims.find(p => p.w === side);
+  let me = 0, them = 0, d = 0;
+  for (const c of claims) { if (c.w === side) me++; else them++; d = Math.max(d, them - me); }
+  return { o: opened ? opened.i : -1, fw: fw ? fw.i : -1, d, m: mp === side ? 1 : mp === 'X' || mp === 'O' ? -1 : 0 };
+}
+// pf as stored, checked (from a phone's report or an old row).
+export function cleanPf(pf) {
+  if (!pf || typeof pf !== 'object') return null;
+  const sq = v => (Number.isInteger(v) && v >= -1 && v <= 8 ? v : null);
+  const o = sq(pf.o), fw = sq(pf.fw);
+  if (o === null || fw === null || !Number.isInteger(pf.d) || pf.d < 0 || pf.d > 9 || ![-1, 0, 1].includes(pf.m)) return null;
+  return { o, fw, d: pf.d, m: pf.m };
+}
+
+export const blankStats = () => ({ v: PS_VERSION, n: 0, h: SQ.map(() => ({ w: 0, l: 0 })), po: 0, o: SQ.map(() => 0), f: SQ.map(() => 0), cb: 0, cbn: 0, mp: { n: 0, w: 0 }, sb: 0, sc: 0 });
+// The database keeps arrays as objects when a slot is 0 or missing: read any of them back as nine numbers.
+const nine = (a, f) => SQ.map(i => f(a && a[i]));
+const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+export function readStats(ps) {
+  if (!ps || typeof ps !== 'object') return blankStats();
+  return { v: PS_VERSION, n: num(ps.n), h: nine(ps.h, c => ({ w: num(c && c.w), l: num(c && c.l) })), po: num(ps.po), o: nine(ps.o, num), f: nine(ps.f, num),
+    cb: num(ps.cb), cbn: num(ps.cbn), mp: { n: num(ps.mp && ps.mp.n), w: num(ps.mp && ps.mp.w) }, sb: num(ps.sb), sc: num(ps.sc) };
+}
+// One match added (entries in the order they ended: the streaks read them so).
+export function addEntry(ps, e) {
+  const s = readStats(ps);
+  if (!e || !['win', 'loss', 'draw'].includes(e.res) || (e.side !== 'X' && e.side !== 'O')) return s;
+  s.n++;
+  const own = Array.isArray(e.own) ? e.own : [];
+  for (const i of SQ) { if (own[i] === e.side) s.h[i].w++; else if (own[i] === 'X' || own[i] === 'O') s.h[i].l++; }
+  const pf = cleanPf(e.pf);
+  if (pf) {
+    s.po++;
+    if (pf.o >= 0) s.o[pf.o]++;
+    if (pf.fw >= 0) s.f[pf.fw]++;
+    if (pf.d >= 2 || pf.m === -1) { s.cbn++; if (e.res === 'win') s.cb++; }
+    if (pf.m === 1) { s.mp.n++; if (e.res === 'win') s.mp.w++; }
+  }
+  s.sc = e.res === 'win' ? s.sc + 1 : 0;
+  s.sb = Math.max(s.sb, s.sc);
+  return s;
+}
+export const statsFrom = entries => (entries || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0)).reduce(addEntry, blankStats());
+// An entry from a game-history record (history/{uid} or localHistory/{uid}: its side, result, final board and pf).
+export function entryOf(h, pf) {
+  if (!h || typeof h !== 'object') return null;
+  let f = h.final;
+  try { if (typeof f === 'string') f = JSON.parse(f); } catch (e) { f = null; }
+  const own = f && Array.isArray(f.squares) ? f.squares.map(q => (q && (q.owner === 'X' || q.owner === 'O') ? q.owner : null)) : [];
+  return { at: Number(h.date) || 0, res: h.result, side: h.side, own, pf: cleanPf(pf || h.pf) };
+}
+
+// ---------- what the page shows ----------
+export const SQUARE_NAMES = ['top left', 'top middle', 'top right', 'middle left', 'centre', 'middle right', 'bottom left', 'bottom middle', 'bottom right'];
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
+// The square counted most (its index, its share of the matches counted), or null.
+function most(arr, of) {
+  let i = -1;
+  arr.forEach((v, k) => { if (v > 0 && (i < 0 || v > arr[i])) i = k; });
+  return i < 0 ? null : { i, n: arr[i], pct: pct(arr[i], of) };
+}
+// The heat map, the openers and the highlights, read for the page.
+export function statsView(ps) {
+  const s = readStats(ps);
+  return {
+    n: s.n,
+    heat: s.h.map(c => ({ w: c.w, l: c.l, n: c.w + c.l, pct: pct(c.w, c.w + c.l) })),
+    order: s.po,
+    open: most(s.o, s.po), first: most(s.f, s.po),
+    cb: s.cb, cbn: s.cbn, mp: { n: s.mp.n, w: s.mp.w, pct: pct(s.mp.w, s.mp.n) }, best: s.sb, cur: s.sc,
+  };
+}
+// The mini-games picked out: most and least played, best and worst by win % (at least MIN_SQ squares each for the last two).
+export const MIN_SQ = 3;
+export function miniPicks(rows) {
+  const r = (rows || []).map(x => Object.assign({}, x, { n: x.won + x.lost, pct: pct(x.won, x.won + x.lost) })).filter(x => x.n > 0);
+  if (!r.length) return null;
+  const byN = r.slice().sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  const rated = r.filter(x => x.n >= MIN_SQ).sort((a, b) => b.pct - a.pct || b.n - a.n || a.name.localeCompare(b.name));
+  return { all: byN, most: byN[0], least: byN.length > 1 ? byN[byN.length - 1] : null, best: rated[0] || null, worst: rated.length > 1 ? rated[rated.length - 1] : null };
+}

@@ -214,6 +214,8 @@ jobs:
         run: node scripts/backfill-opponents.js
       - name: Back-fill every account's public profile (profiles/, once; the server keeps them from then on)
         run: node scripts/backfill-profiles.js
+      - name: Back-fill every player's stats page (users/{uid}/ps, once; the server keeps them from then on)
+        run: node scripts/backfill-pstats.js
       - name: Check existing usernames against the word list (once per rules version)
         run: node scripts/check-usernames.js
       - name: Release switches set by request (once each)
