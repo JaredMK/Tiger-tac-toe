@@ -88,19 +88,19 @@ test('match clock: the increment goes on after every move made in time', () => {
   assert.equal(serverMove(none, b, tttSquare(E.fullState(none)), 4, T0 + 1000).rec.state.timer.bank[b], 3 * MIN - 1000, 'no increment: nothing back');
 });
 
-test('match clock: a move that keeps the turn holds the clock while it plays out (Risky Rolls rolls)', () => {
+test('match clock: a move that keeps the turn does not hold the clock: it runs for the whole turn, the mini-game included (Risky Rolls rolls)', () => {
   const rec = match('m5+0', ['pig']), p = rec.state.turn, sq = 0;
   const dl0 = E.clockDeadline(rec.state.timer);
   const r = serverMove(rec, p, sq, 'roll', T0 + 3000);
   if (r.rec.state.turn === p && !r.rec.state.winner) {
     const t = r.rec.state.timer, play = E.replayMs(r.entries);
     assert.ok(play > 0);
-    assert.equal(t.deadline, dl0 + play, 'the roll\'s animation is not on their clock');
+    assert.equal(t.deadline, dl0, 'the roll\'s animation is on their clock too: nothing held');
     assert.equal(t.bank[p], 5 * MIN, 'nothing settled until the turn passes');
     const r2 = E.applyOnlineMove(r.rec, p, sq, 'bank', lcg(2));
     assert.equal(r2.ok, true);
     E.armClock(r2.rec.state, r2.entries, T0 + 3000 + play + 4000);
-    assert.equal(r2.rec.state.timer.bank[p], 5 * MIN - 7000, '3 s before the roll, 4 s after it: 7 s used, the roll\'s replay not');
+    assert.equal(r2.rec.state.timer.bank[p], 5 * MIN - 7000 - play, '3 s before the roll, its replay and 4 s after it: all of it used');
   } else assert.equal(r.rec.state.timer.bank[p], 5 * MIN - 3000, '(a bust: the turn passed, 3 s used)');
   assert.equal(E.turnOpen(E.fullState(match('m5+0', ['pig'])), 0), false, 'a match clock has no 60 s games: opening a square changes nothing');
 });

@@ -1,35 +1,105 @@
-// Daily games on screen (December 2026, docs/daily-games-design.md §2): "Your games" (Your turn, soonest deadline first;
-// Their turn, the latest move first; Recent, finished in the last 14 days, with Rematch), reached from the main menu's Daily games. The list itself: net/daily.js.
-import { dailyGroups, agoText, leftText, now } from '../../net/daily.js';
+// Active Games (December 2026 rework, in place of "Your games"): every game under way on one list, by whose turn it is:
+// the daily games (net/daily.js: Your turn, soonest deadline first; Their turn, the latest move first), a live online match
+// (a Find Match or code room match left for the menu, or held from the last visit: net/matchmaking.js), the game against the
+// computer (one at a time: net/tracking.js holdingLocal), and a Daily Random search waiting for its opponent (Cancel).
+// Then the daily games finished lately, with Rematch. The main menu's Active Games is greyed out while none is under way.
+import { dailyGroups, agoText, leftText, now, seeking, dailyAny } from '../../net/daily.js';
+import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js';
+import { holdingLocal } from '../../net/tracking.js';
+import { acct, loggedIn } from '../../net/accounts.js';
+import { fb } from '../../net/connect.js';
 import { note } from '../../net/social.js';
-import { esc } from '../app.js';
+import { esc, menuNote, state } from '../app.js';
 import { CHEV, toon } from '../art.js';
+import { render } from '../render.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
 // A 3x3 of the board: who holds each square (the history snapshot's look, small).
 const snap = sq => `<span class="dgsnap" aria-hidden="true">${String(sq || '.........').split('').slice(0, 9).map(c => `<i class="${c === 'X' ? 'X' : c === 'O' ? 'O' : ''}"></i>`).join('')}</span>`;
 const score = (g) => { const s = String(g.sq || ''), me = s.split(g.side).length - 1, them = s.split(g.side === 'X' ? 'O' : 'X').length - 1; return `${me}–${them}`; };
 const RES = { win: 'You won', loss: 'You lost', draw: 'Draw' };
+const kindTag = k => `<i class="dgkind ${k}">${k === 'live' ? 'Live' : k === 'cpu' ? 'Computer' : 'Daily'}</i>`;
 export function gameRow(g, t = now()) {
   const sub = g.over ? `${RES[g.over.res] || 'Over'}${g.over.how === 'timeout' ? ' · missed turns' : g.over.how === 'resign' ? ' · resigned' : ''}`
     : g.turn === 'me' ? `<b class="dgurg${g.dl && g.dl - t < 2 * 3600000 ? ' low' : ''}">Your turn · ${leftText(g.dl ? g.dl - t : null)}</b>`
     : `Their turn · moved ${agoText(t, g.upd)}`;
   const warn = !g.over && g.turn === 'me' && g.miss >= 1 ? '<span class="dgwarn">1 miss: miss again and you lose</span>' : '';
   return `<div class="dgrow${g.turn === 'me' && !g.over ? ' mine' : ''}"><button class="dgopen" data-act="daily-open" data-id="${esc(g.id)}" aria-label="Your daily game against ${esc(g.oppName)}">
-      ${snap(g.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side)}</i>vs ${esc(g.oppName)}</span><small>${sub}</small>${warn}</span><b class="dgsc">${score(g)}</b></button>
+      ${snap(g.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side)}</i>vs ${esc(g.oppName)}${g.over ? '' : kindTag('daily')}</span><small>${sub}</small>${warn}</span><b class="dgsc">${score(g)}</b></button>
       ${g.over && g.opp ? `<button class="pk sopill" data-act="so-chdaily" data-uid="${esc(g.opp)}" data-name="${esc(g.oppName)}" aria-label="Rematch ${esc(g.oppName)}: a daily challenge">Rematch</button>` : ''}</div>`;
 }
+
+// The live online match under way (one at a time): its id and side, from the server's `active` (Find Match) or the match
+// held at the page's load (a code room's too). Whose turn it is comes from its record, read once when the list is shown.
+function liveGame() {
+  const a = activeElsewhere() ? acct.active : null;
+  if (a && a.game) return { id: a.game, me: a.side };
+  if (resumable && resumable.game) return { id: resumable.game, me: resumable.me };
+  return null;
+}
+const liveInfo = {};                                              // game id -> { turn: 'me'|'them'|null, opp, sq } (read once)
+function liveRead(g) {
+  if (liveInfo[g.id] || !fb || !fb.m) return;
+  liveInfo[g.id] = { turn: null, opp: '', sq: '' };
+  fb.m.get(fb.m.ref(fb.db, `games/${g.id}/pub`)).then(s => {
+    const p = s.val();
+    if (!p) return;
+    let st = null; try { st = JSON.parse(p.state || 'null'); } catch (e) { st = null; }
+    const opp = g.me === 'X' ? 'O' : 'X';
+    liveInfo[g.id] = { turn: p.status !== 'playing' ? 'over' : st && st.turn ? (st.turn === g.me ? 'me' : 'them') : null,
+      opp: (p.players && p.players[opp] && p.players[opp].name) || '', sq: st && Array.isArray(st.squares) ? st.squares.map(q => (q && q.owner === 'X' ? 'X' : q && q.owner === 'O' ? 'O' : '.')).join('') : '' };
+    render();
+  }).catch(() => {});
+}
+// The computer game (held: left for the menu, or from the last visit).
+function cpuGame() {
+  if (!holdingLocal() || !Array.isArray(state.squares)) return null;
+  const me = state.setup.human === 'O' ? 'O' : 'X';
+  return { me, turn: state.turn === me ? 'me' : 'them', sq: state.squares.map(q => (q && q.owner === 'X' ? 'X' : q && q.owner === 'O' ? 'O' : '.')).join('') };
+}
+// What the main menu's Active Games counts: the games under way (and a search), and those waiting on this player.
+export function activeCount() {
+  const g = loggedIn() ? dailyGroups() : { mine: [], theirs: [] };
+  return g.mine.length + g.theirs.length + (loggedIn() && seeking ? 1 : 0) + (liveGame() ? 1 : 0) + (cpuGame() ? 1 : 0);
+}
+export function activeWaiting() {
+  const lg = liveGame(), li = lg && liveInfo[lg.id];
+  return (loggedIn() ? dailyGroups().mine.length : 0) + (li && li.turn === 'me' ? 1 : 0);
+}
+function liveRow(lg) {
+  liveRead(lg);
+  const li = liveInfo[lg.id] || {};
+  const sub = li.turn === 'me' ? '<b class="dgurg">Your turn</b>' : li.turn === 'them' ? 'Their turn' : li.turn === 'over' ? 'Over' : 'In progress';
+  const busy = resumeBusy ? ' disabled' : '';
+  return `<div class="dgrow${li.turn === 'me' ? ' mine' : ''}"><button class="dgopen" data-act="live-open"${busy} aria-label="Your live match${li.opp ? ` against ${esc(li.opp)}` : ''}">
+      ${snap(li.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${lg.me}" aria-hidden="true">${toon(lg.me)}</i>vs ${esc(li.opp || 'your opponent')}${kindTag('live')}</span><small>${sub}</small></span></button></div>`;
+}
+function cpuRow(c) {
+  const s = c.sq, me = s.split(c.me).length - 1, them = s.split(c.me === 'X' ? 'O' : 'X').length - 1;
+  return `<div class="dgrow${c.turn === 'me' ? ' mine' : ''}"><button class="dgopen" data-act="continue" aria-label="Your game against the computer">
+      ${snap(c.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${c.me}" aria-hidden="true">${toon(c.me)}</i>vs Computer${kindTag('cpu')}</span><small>${c.turn === 'me' ? '<b class="dgurg">Your turn</b>' : "Computer's turn"}</small></span><b class="dgsc">${me}–${them}</b></button></div>`;
+}
+const seekRow = () => `<div class="dgrow dgseek"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">Daily Random${kindTag('daily')}</span><small>Looking for an opponent…</small></span></span>
+    <button class="pk sopill" data-act="daily-unseek" aria-label="Stop looking for a daily opponent">Cancel</button></div>`;
+
 export function renderGames() {
-  const g = dailyGroups(), t = now();
-  const sec = (title, list, empty) => `<h3 class="hh"><span>${title}</span><small>${list.length || ''}</small></h3><div class="dglist">${list.length ? list.map(x => gameRow(x, t)).join('') : `<p class="sohint">${empty}</p>`}</div>`;
+  const g = loggedIn() ? dailyGroups() : { mine: [], theirs: [], done: [] }, t = now();
+  const lg = liveGame(), li = lg ? (liveRead(lg), liveInfo[lg.id] || {}) : null, cpu = cpuGame();
+  const mine = [], theirs = [];
+  if (lg) (li.turn === 'them' ? theirs : mine).push(liveRow(lg));
+  if (cpu) (cpu.turn === 'me' ? mine : theirs).push(cpuRow(cpu));
+  mine.push(...g.mine.map(x => gameRow(x, t)));
+  theirs.push(...g.theirs.map(x => gameRow(x, t)));
+  if (loggedIn() && seeking) theirs.unshift(seekRow());
+  const sec = (title, rows, empty) => `<h3 class="hh"><span>${title}</span><small>${rows.length || ''}</small></h3><div class="dglist">${rows.length ? rows.join('') : `<p class="sohint">${empty}</p>`}</div>`;
+  const msg = note || menuNote;
   return `<main class="scr setup games-scr cc calm">
-    <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Your games</b><small>A day a move</small></div></div>
+    <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Active Games</b></div></div>
     <div class="setup-box" data-keep-scroll="games">
-      ${sec('Your turn', g.mine, 'Nothing waiting on you.')}
-      ${sec('Their turn', g.theirs, 'None.')}
-      ${g.done.length ? sec('Recent', g.done, '') : ''}
-      ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
-      <p class="sohint dgnew">To start one: Play a Friend, pick Daily, then Challenge a player.</p>
-      <button class="link dgall" data-act="friend-go">Play a Friend ›</button>
+      ${msg ? `<p class="sonote" role="status">${esc(msg)}</p>` : ''}
+      ${sec('Your turn', mine, 'Nothing waiting on you.')}
+      ${sec('Their turn', theirs, 'None.')}
+      ${g.done.length ? `<h3 class="hh"><span>Recent</span><small>${g.done.length}</small></h3><div class="dglist">${g.done.map(x => gameRow(x, t)).join('')}</div>` : ''}
+      ${!mine.length && !theirs.length && !dailyAny() ? '<button class="link dgall" data-act="human-go">Play Human ›</button>' : ''}
     </div></main>`;
 }

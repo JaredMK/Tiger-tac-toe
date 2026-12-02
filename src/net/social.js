@@ -10,7 +10,7 @@
 import { fb, call } from './connect.js';
 import { connectQuiet, loggedIn, savePref } from './accounts.js';
 import { enterChallengeRoom } from './room.js';
-import { daily, openDaily } from './daily.js';
+import { openDailySoon } from './daily.js';
 import { SND } from '../audio/sound.js';
 import { commit, state } from '../ui/app.js';
 import { render } from '../ui/render.js';
@@ -150,7 +150,7 @@ export async function answer(id, yes) {
     const r = await call('challengeRespond', { id, accept: true });
     answering = null;
     if (r && r.ok && r.code) { enterChallengeRoom(r.code, 'guest'); return; }
-    if (r && r.ok && r.daily && r.game) { await waitDaily(r.game); openDaily(r.game); return; }   // (a daily game: made at once, into it)
+    if (r && r.ok && r.daily && r.game) { await openDailySoon(r.game); return; }   // (a daily game: made at once, into it)
     if (r && r.reason && WHY[r.reason]) { note = WHY[r.reason](c ? c.name : ''); render(); return; }
     note = r && r.reason === 'expired' ? `${c ? c.name + "'s" : 'That'} challenge ran out.` : 'That challenge is no longer open.';
   } catch (e) { answering = null; note = (e && e.details && e.details.update) ? 'Update the game to play this challenge.' : 'No connection. Try again.'; }
@@ -178,7 +178,6 @@ export function setSent(v) { sent = v; }
 export function setNote(v) { note = v; }
 
 // A daily game just made: its entry on my list arrives a moment after the answer (the server writes both together).
-async function waitDaily(id) { for (let k = 0; k < 20 && !daily[id]; k++) await new Promise(ok => setTimeout(ok, 150)); }
 // What a Challenge sends (December 2026): Live (a game now; 5 minutes to answer) or Daily (a day a move; 3 days to answer),
 // the switch at the top of Play a Friend (ui/screens/social.js renderFriend), the last pick remembered on this device.
 const KIND_KEY = 'tiger-tac-toe.v4.chkind';

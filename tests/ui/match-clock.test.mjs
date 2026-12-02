@@ -51,23 +51,17 @@ test('top bar: a per-turn match keeps its one countdown, no player clocks', () =
   assert.deepEqual(clocks(html), {});
   assert.match(html, /id="clock"[^>]*>0:(29|30)</);
 });
-test('lobby: a player host sees No limit and a match clock of 3, 5 or 10 minutes (+5 s a move) with its "?"; the admin every timer, per turn included', () => {
-  Object.assign(state, E.newMatch(E.makeRng('cm'), { games: ['ttt'] }), { screen: 'setup', online: { role: 'host', code: 'ABCDE', me: 'X', joined: false } });
-  acct.profile = { username: 'hosty' }; acct.user = { uid: 'h' }; acct.admin = false;
-  setTimerDefault('t30'); state.setup.clock = 'm5+5';
-  let html = renderSetup();
-  assert.deepEqual([...html.matchAll(/data-act="clock" data-v="([^"]+)"/g)].map(m => m[1]), ['off', 'm3+5', 'm5+5', 'm10+5'], 'no per-turn option for players, whatever the admin set');
-  assert.match(html, /aria-pressed="true">5</);
-  assert.match(html, /<span><i class="cap">Minutes<\/i><button class="qbtn sm" data-act="explain" data-t="timer"/, 'the "?" beside the minutes');
-  assert.doesNotMatch(html, /Per turn|30 ?s/);
-  acct.admin = true; state.setup.clock = 'm10+5';
-  html = renderSetup();
-  const vs = [...html.matchAll(/data-act="clock" data-v="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(vs.slice(0, 3), ['off', 'm10+5', 't30'], 'type: No limit, Match clock, Per turn (admin only)');
-  assert.deepEqual(vs.slice(3), ['m3+5', 'm5+5', 'm10+5', 'm10+0', 'm10+2', 'm10+5'], 'its minutes and increments');
-  state.setup.clock = 't60';
-  assert.deepEqual([...renderSetup().matchAll(/data-act="clock" data-v="([^"]+)"/g)].map(m => m[1]), ['off', 'm5+5', 't60', 't30', 't60'], 'per turn: 30 or 60 seconds');
-  assert.match(renderSetup(), />30s</, 'labelled 30s'); assert.match(renderSetup(), />60s</);
+test('lobby (December 2026): no timer to choose, for anyone, the admin too: the code\'s line says the fixed live clock', () => {
+  Object.assign(state, E.newMatch(E.makeRng('cm'), { games: ['ttt'] }), { screen: 'setup', online: { role: 'host', code: 'ABCDE', me: 'X', joined: false, roomKind: 'live' } });
+  acct.profile = { username: 'hosty' }; acct.user = { uid: 'h' };
+  for (const admin of [false, true]) {
+    acct.admin = admin;
+    const html = renderSetup();
+    assert.doesNotMatch(html, /data-act="clock"/, 'no timer options');
+    assert.match(html, /<b>Live<\/b> 5 minutes each, \+5 s a move/);
+  }
+  state.online.roomKind = 'daily';
+  assert.match(renderSetup(), /<b>Daily<\/b> a day a move/);
   acct.admin = false; setTimerDefault('m5+5');
 });
 test('the timer "?": minutes for the whole game, +5 s a move, run out and you lose', async () => {

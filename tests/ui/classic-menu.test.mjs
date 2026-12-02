@@ -1,8 +1,8 @@
 // Classic only, the new main menu, hosting as Player 1 and 2, the side reveal and the invite:
-//   the main menu: Play Computer, Play a Friend, Find Match (no Play Local / Play Online, no mode);
+//   the main menu: Play Computer, Play Human, Active Games (greyed out when none), then How to Play and Settings;
 //   Play Computer: its setup (You vs Computer, your side Random by default, Mini-games, difficulty Normal by default), then Start (core/match.js startCpu);
-//   Play a Friend: Host, Join and a small Same phone; Same phone is two people (no computer, no mode);
-//   the host's room: Player 1 (you) and Player 2 (friend), no X/O choice; the join screen likewise;
+//   Play Human: Join with a code; Live or Daily; Random, Challenge a friend, Invite with a code; no Same phone (December 2026);
+//   the code room's lobby: Player 1 (you) and Player 2 (friend), no options, starts as the friend joins;
 //   every match opens with the side reveal ("You are X", or who is which on a shared phone);
 //   the invite is one text carrying the room's code and its link (shared with no separate url), and Copy invite copies it;
 //   logged-in players play friend games under their username (no name field); against the computer, no waiting band.
@@ -32,31 +32,38 @@ const { state } = await import('../../src/ui/app.js');
 
 const board = () => E.newMatch(E.makeRng('cm'), { games: ['ttt'] });
 test('Super Chaos is off in the code, for everyone', () => assert.equal(SUPER_CHAOS_ENABLED, false));
-test('the main menu: Play Computer, Play a Friend, Play Random, then How to Play and Settings; no Play screen, Play Local, Play Online or mode', () => {
-  Object.assign(state, board(), { screen: 'menu', online: null });
+test('the main menu: Play Computer, Play Human, Active Games, then How to Play and Settings; no Play Random, Same phone or mode', () => {
+  Object.assign(state, board(), { screen: 'menu', online: null, stats: null });
   MM.setFindOn(true); acct.admin = true;
   const html = renderMenu();
   const acts = [...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]);
-  for (const a of ['cpu-go', 'friend-go', 'find-go', 'howto', 'settings', 'login']) assert.ok(acts.includes(a), a);
-  assert.ok(!acts.includes('play-go'), 'no Play screen');
-  const order = acts.filter(a => ['cpu-go', 'friend-go', 'find-go', 'howto'].includes(a));
-  assert.deepEqual(order, ['cpu-go', 'friend-go', 'find-go', 'howto'], 'the three ways to play in that order, then How to Play');
-  assert.match(html, />Play Computer</); assert.match(html, />Play a Friend</); assert.match(html, />Play Random</);
+  const order = acts.filter(a => ['cpu-go', 'human-go', 'games', 'howto', 'settings'].includes(a));
+  assert.deepEqual(order, ['cpu-go', 'human-go', 'games', 'howto', 'settings'], 'the three ways in, then How to Play and Settings');
+  for (const a of ['find-go', 'friend-go', 'same-go', 'resume', 'continue', 'play-go']) assert.ok(!acts.includes(a), a + ': not on the menu');
+  assert.match(html, />Play Computer</); assert.match(html, /<b>Play Human/); assert.match(html, /<b>Active Games/);
+  assert.match(html, /data-act="games" disabled aria-disabled="true"/, 'Active Games greyed out with nothing under way');
   assert.doesNotMatch(html, /Play Local|Play Online|mode-go|online-go|Super Chaos/);
   acct.admin = false;
-  assert.doesNotMatch(renderMenu(), /data-act="find-go"/, 'Play Random (Find Match) the admin\'s alone (the launch lineup): not shown to anyone else');
-  acct.admin = true;
-  MM.setFindOn(false);
-  assert.doesNotMatch(renderMenu(), /data-act="find-go"|soon/, 'switched off on the admin page: not shown (no "soon" tag)');
-  MM.setFindOn(true);
 });
-test('Play a Friend: a logged-out player is asked to log in to find friends; Host, Join and a small Same phone below; back to the menu', () => {
-  const html = renderFriend();
-  assert.match(html, /data-act="so-login"/);
-  assert.doesNotMatch(html, /id="sosearch"/, 'no search without an account (usernames are never listed to a guest)');
-  assert.match(html, /data-act="host"/); assert.match(html, /data-act="join-go"/);
-  assert.match(html, /<button class="link wide same" data-act="same-go">Same phone<\/button>/);
+test('Play Human: Join with a code at the top, then Live or Daily, then Random, Challenge a friend and Invite with a code; back to the menu', async () => {
+  const { renderHuman } = await import('../../src/ui/screens/social.js');
+  MM.setFindOn(true); MM.setFindAdminOnly(false);
+  const html = renderHuman();
+  const acts = [...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]).filter(a => a !== 'menu');
+  assert.deepEqual(acts, ['join-go', 'so-kind', 'so-kind', 'rand-go', 'friend-go', 'host'], 'in that order');
+  assert.match(html, /<b>Join with a code<\/b>/); assert.match(html, /<b>Random<\/b>/); assert.match(html, /<b>Challenge a friend/); assert.match(html, /<b>Invite with a code<\/b>/);
+  assert.match(html, /5 minutes each, \+5 s a move/, 'Live: the fixed clock, said');
   assert.match(html, /class="back" data-act="menu"/);
+  assert.doesNotMatch(html, /same-go|Same phone|data-act="clock"/, 'no Same phone, no options');
+  MM.setFindOn(false);
+  assert.match(renderHuman(), /<button class="pn w soon" disabled[^>]*><b>Random<\/b>/, 'Random switched off on the admin page: greyed');
+  MM.setFindOn(true); MM.setFindAdminOnly(true);
+  // Challenge a friend: logged out, the login; no codes or Same phone here; back to Play Human
+  const fr = renderFriend();
+  assert.match(fr, /data-act="so-login"/);
+  assert.doesNotMatch(fr, /id="sosearch"/, 'no search without an account (usernames are never listed to a guest)');
+  assert.doesNotMatch(fr, /data-act="host"|data-act="join-go"|same-go/);
+  assert.match(fr, /class="back" data-act="human-go"/);
 });
 test('Play Computer: you against the computer, your side as picked (Random drawn), its level, the ticked mini-games; the Same phone setup untouched', () => {
   const st = board(), sides = new Set(), rng = E.makeRng('cpu');
@@ -92,14 +99,12 @@ test('Play Computer: its setup screen: You vs Computer, your side (Random), Mini
   assert.doesNotMatch(html, /data-ln=|data-act="kind"|data-act="gmode"/, 'no name to type, no mode');
   state.setup.vs = 'same';
 });
-test('Same phone: two people on this phone, no computer, no level, no mode; back to Play a Friend', () => {
+test('Same phone is gone: a setup saved on it opens Play Computer', () => {
   Object.assign(state, board(), { screen: 'setup', online: null });
   state.setup.vs = 'same';
   const html = renderSetup();
-  assert.match(html, /<b>Same phone<\/b>/);
-  assert.doesNotMatch(html, /data-act="kind"|data-act="level"|Computer|data-act="gmode"/);
-  assert.match(html, /data-act="lside" data-side="random"/, "player 1's side: X, O or Random, as before");
-  assert.match(html, /class="back" data-act="friend-go"/);
+  assert.match(html, /<b>Play Computer<\/b>/);
+  assert.doesNotMatch(html, /Same phone|data-act="lside"|data-ln=/);
 });
 test("hosting: the host is Player 1 and the friend Player 2, X and O drawn when the match starts: no side to pick", () => {
   Object.assign(state, board(), { screen: 'setup', online: { role: 'host', code: 'ABCDE', me: 'X', joined: false } });
@@ -110,16 +115,17 @@ test("hosting: the host is Player 1 and the friend Player 2, X and O drawn when 
   assert.doesNotMatch(html, /data-p=|placeholder="Your name"/, 'no name field to edit');
   assert.match(html, /<span>Player 2 · friend<\/span>/);
   assert.doesNotMatch(html, /data-act="side"|You play|X player|O player|goes first/);
-  assert.match(html, /data-act="clock"/, 'the timer stays'); assert.match(html, /data-act="adv"/, 'and the mini-games');
+  assert.doesNotMatch(html, /data-act="clock"|data-act="adv"|data-act="start"/, 'no options and no Start: the match starts as the friend joins');
+  assert.match(html, /<b>Live<\/b> 5 minutes each, \+5 s a move · starts when your friend joins/);
+  state.online.roomKind = 'daily';
+  assert.match(renderSetup(), /<b>Daily<\/b> a day a move/);
   assert.match(html, /data-act="share">Share invite<\/button><button class="btn" data-act="copy-invite">Copy invite<\/button>/, 'Share invite and Copy invite');
   // the friend's join screen, seated: Player 1 the host, Player 2 them, the sides drawn; no mode
   state.online = { role: 'guest', code: 'ABCDE', me: 'O', joined: true };
   setRoom({ players: { X: { uid: 'h', name: 'Hosty' }, O: { uid: 'g', name: 'Gus' } }, setup: { games: { ttt: true }, timer: 60, hostPick: 'random' }, status: 'lobby' });
   const join = renderJoin();
-  assert.match(join, /<span>Opponent<\/span><div class="namebox">Hosty/);
-  assert.doesNotMatch(join, /Player 1|Player 2|Sides|drawn at random/, 'the join screen: Opponent, Timer and Mini-games only (November 2026)');
-  assert.match(join, /<span>Timer<\/span>/); assert.match(join, /Mini-games/);
-  assert.doesNotMatch(join, /Mode|Super Chaos|You play/);
+  assert.match(join, /Joined <b>Hosty<\/b>'s game · starting…/);
+  assert.doesNotMatch(join, /Player 1|Player 2|Sides|Timer|Mini-games|Mode|Super Chaos|You play/, 'the join screen: no options (the code carries them)');
   setRoom(null);
   // the join form: a logged-in player joins under their username (no name field); a guest types a name
   state.online = null;

@@ -18,6 +18,7 @@ const { renderSetup, chaosSetup } = await import('../../src/ui/screens/setup.js'
 const R = await import('../../src/net/releases.js');
 const { acct } = await import('../../src/net/accounts.js');
 const { state } = await import('../../src/ui/app.js');
+(await import('../../src/ui/onboard.js')).obState.done = true;   // (a returning player's menu)
 
 const board = () => E.newMatch(E.makeRng('fv'), { games: ['ttt'] });
 test('a fresh visit: a local match saved on the board, in a square or on setup opens the main menu; nothing is held for Resume', () => {
@@ -27,20 +28,22 @@ test('a fresh visit: a local match saved on the board, in a square or on setup o
     MM.freshVisit();
     assert.equal(state.screen, 'menu', `${screen}: the main menu`);
     assert.equal(MM.resumable, null);
-    assert.doesNotMatch(renderMenu(), /Resume match/);
+    assert.doesNotMatch(renderMenu(), /data-act="resume"|1 going/, 'no online match held');
   }
 });
-test('a fresh visit: an online match in progress opens the main menu with Resume match (never entered by itself); a finished one has no Resume', () => {
+test('a fresh visit: an online match in progress opens the main menu, listed in Active Games (never entered by itself); a finished one is not', async () => {
+  const { renderGames } = await import('../../src/ui/screens/games.js');
   Object.assign(state, board(), { screen: 'board', winner: null, online: { kind: 'mm', game: 'game-12345', me: 'O', joined: true, room: 'ABCDE' } });
   MM.freshVisit();
   assert.equal(state.screen, 'menu'); assert.equal(state.online, null, 'not in the match until Resume');
   assert.deepEqual(MM.resumable, { game: 'game-12345', me: 'O', room: 'ABCDE' });
-  assert.match(renderMenu(), /data-act="resume"[^>]*>(?:<i class="ptag"[^>]*>[^<]*<\/i>)?<b>Resume match<\/b>/);
+  assert.match(renderMenu(), /data-act="games" style="--k:4"><i class="ptag" aria-hidden="true">1 going<\/i>/, 'Active Games counts it');
+  assert.match(renderGames(), /data-act="live-open"/, 'Active Games: the live match, tapped to go back in');
   MM.holdResume(null);
   Object.assign(state, board(), { screen: 'win', winner: 'X', online: { kind: 'mm', game: 'game-12345', me: 'O', joined: true } });
   MM.freshVisit();
   assert.equal(state.screen, 'menu'); assert.equal(MM.resumable, null, 'over: nothing to resume');
-  assert.doesNotMatch(renderMenu(), /Resume match/);
+  assert.doesNotMatch(renderMenu(), /data-act="resume"|1 going/, 'no online match held');
   Object.assign(state, board(), { screen: 'setup', online: { role: 'host', code: 'ABCDE', me: 'X' } });
   MM.freshVisit();
   assert.deepEqual([state.screen, state.online, MM.resumable], ['menu', null, null], 'a lobby: let go of, no Resume');

@@ -44,6 +44,7 @@ function timerRows(cur) {
 }
 export function renderSetup() {
   const s = state.setup;
+  if (!isHost() && s.vs !== 'cpu') s.vs = 'cpu';   // (Same phone is gone, December 2026: a setup saved on it opens Play Computer)
   const VT = setupTypes(), on = enabledGames(s).filter(t => VT.includes(t)).length;   // (an admin-only game does not exist here for anyone but the admin)
   const host = isHost();
   const sc = chaosSetup();
@@ -57,7 +58,7 @@ export function renderSetup() {
   const room = host ? `<div class="room"><small>Room code</small><b class="code">${esc(state.online.code)}</b>
       <div class="row"><button class="btn" data-act="share">Share invite</button><button class="btn" data-act="copy-invite">Copy invite</button></div>
       ${state.notice ? `<div class="notice" role="status"${fxAttr(fxAt('notice', noticeSeq))}>${esc(state.notice)}</div>` : ''}
-      <div class="status${net.status === 'connected' ? ' ok' : net.status === 'error' ? ' bad' : ''}">${net.status === 'connected' ? `<b>${esc(s.names[guest])}</b> joined` : esc(net.msg || 'Waiting for friend…')}</div>
+      <div class="status${net.status === 'connected' ? ' ok' : net.status === 'error' ? ' bad' : ''}">${net.status === 'connected' ? `<b>${esc(s.names[guest])}</b> joined · starting…` : esc(net.msg || 'Waiting for friend…')}</div>
       ${net.status === 'error' ? '<button class="btn" data-act="host-retry">Try again</button>' : ''}</div>` : '';
   const ready = setupReady(s);
   const vsCpu = !host && s.vs === 'cpu';
@@ -88,6 +89,22 @@ export function renderSetup() {
   // Play Computer in Comic Chaos (comic.css, the calm level): a VS card with the real X and O (the one you will be and
   // the computer's; Random: both, taking turns), your side and the level as skewed panels, the chosen one inverted to
   // ink and yellow, the mini-games, and Start as the one big panel under it all.
+  // The code room's lobby (December 2026): the code to share, who is in, and what kind of game it is. No options: a Live
+  // room plays 5 minutes each (+5 s a move) and a Daily one a day a move, with every released mini-game; the match starts
+  // as the friend joins (functions/index.js autoStart). Start shows only if that start has not come a few seconds after.
+  if (host) {
+    const o = state.online, daily = o.roomKind === 'daily';
+    const late = o.joined && o.joinedAt && Date.now() - o.joinedAt > 4000 && !daily;
+    return `<main class="scr setup cc calm hostset">
+    <div class="bar"><button class="back" data-act="lobby-back" aria-label="Close the room and go back">${CHEV}Back</button>
+      <div class="ttl"><b>Invite with a code</b></div></div>
+    <div class="setup-box" data-keep-scroll="setup">
+    ${room}
+    <div class="names">${field(o.me)}${field(guest)}</div>
+    <p class="hostkind"><b>${daily ? 'Daily' : 'Live'}</b> ${daily ? 'a day a move' : '5 minutes each, +5 s a move'} · starts when your friend joins</p>
+    </div>
+    ${late || starting() ? `<div class="setup-foot"><button class="pn y big m-start${starting() ? ' busy' : ''}" data-act="start"${connected && !starting() ? '' : ' disabled'}${starting() ? ' aria-busy="true" aria-live="polite"' : ''}>${starting() ? '<i class="spinr" aria-hidden="true"></i>' : ''}<b>${starting() ? 'Starting…' : 'Start!'}</b></button></div>` : ''}</main>`;
+  }
   if (vsCpu) {
     const C = normCpu(s), c1 = C.pick !== 'random' ? C.pick : null, c2 = c1 ? other(c1) : null, you = (loggedIn() && acct.profile.username) || 'You';
     const who = (side, ph) => (side ? `<span class="vsface">${toonT(side)}</span>` : `<span class="vsface rflip${ph ? ' ph' : ''}" aria-label="X or O, drawn every match">${toon('X')}${toon('O')}</span>`);

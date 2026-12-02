@@ -13,6 +13,8 @@ import { esc, state } from '../app.js';
 import { CHEV, toon } from '../art.js';
 import { bubble, panel } from '../comic.js';
 import { pushSupported } from '../../net/push.js';
+import { findVisible } from '../../net/matchmaking.js';
+import { seekBusy, seeking } from '../../net/daily.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
 const pill = (act, label, attrs = '', cls = '') => `<button class="pk sopill${cls ? ' ' + cls : ''}" data-act="${act}"${attrs}>${label}</button>`;
@@ -23,7 +25,32 @@ const nameBtn = (uid, name) => `<button class="sonm" data-act="profile" data-uid
 const row = (uid, name, btns, sub = '', wide = false) => `<div class="sorow${wide ? ' wide' : ''}">${nameBtn(uid, name)}${sub ? `<small class="sosub">${sub}</small>` : ''}<span class="sobtns">${btns}</span></div>`;
 const more = (uid, name, where, ch) => pill('so-more', '⋯', `${uidA(uid, name)} data-where="${where}"${ch ? ` data-ch="${esc(ch)}"` : ''} aria-label="More: block or report ${esc(name)}"`, 'somore');
 
-// Play a Friend.
+// Play Human (December 2026 rework): Join with a code at the top (the code carries Live or Daily); otherwise Live or Daily,
+// then Random (paired with anyone: live, Find Match; daily, the next player waiting, or the queue), Challenge a friend
+// (the challenges and friend requests waiting counted on it) or Invite with a code (a room that starts as the friend joins).
+const KIND_TX = { live: '5 minutes each, +5 s a move. Run out of time and you lose.', daily: 'A day for each move. Play many at once.' };
+export function renderHuman() {
+  const dly = challengeKind === 'daily', nf = loggedIn() ? inboxCount() : 0;
+  const randOk = findVisible(), seek = dly && loggedIn() && seeking;
+  const kindRow = `<div class="sokind" role="radiogroup" aria-label="Live or Daily">${[['live', 'Live', 'play now'], ['daily', 'Daily', 'a day a move']].map(([v, l, sub]) => `<button class="pk${challengeKind === v ? ' on' : ''}" role="radio" aria-checked="${challengeKind === v}" data-act="so-kind" data-v="${v}"><b>${l}</b><small>${sub}</small></button>`).join('')}</div>`;
+  const rand = !randOk ? '<button class="pn w soon" disabled style="--k:3"><b>Random</b><i class="ptag">soon</i></button>'
+    : panel('rand-go', seek ? 'Looking…' : seekBusy ? 'Joining…' : 'Random', { tag: dly ? 'next player waiting' : 'anyone online', cls: 'c', k: 3, attrs: seek || seekBusy ? ' disabled' : '' });
+  return `<main class="scr setup human-scr cc calm">
+    <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Play Human</b></div></div>
+    <div class="setup-box" data-keep-scroll="human">
+    ${panel('join-go', 'Join with a code', { tag: 'got a code?', cls: 'y', k: 1 })}
+    <h3 class="hh"><span>Or start a game</span></h3>
+    ${kindRow}
+    <p class="sohint sokindtx">${KIND_TX[dly ? 'daily' : 'live']}</p>
+    <div class="hmways">${rand}
+    ${panel('friend-go', `Challenge a friend${nf ? `<i class="sobadge" aria-label="${nf} waiting">${nf}</i>` : ''}`, { tag: 'by username', cls: 'r fr', k: 4 })}
+    ${panel('host', 'Invite with a code', { tag: 'make a room', cls: 'w', k: 5 })}</div>
+    ${seek ? '<p class="sohint" role="status">Looking for a daily opponent. Your game shows up in Active Games. <button class="delq" data-act="games">Active Games ›</button></p>' : ''}
+    ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
+    </div></main>`;
+}
+
+// Challenge a friend (Play Human's): find a player by username, the challenges and requests waiting, your friends.
 export function renderFriend() {
   const t = now();
   let top;
@@ -42,20 +69,15 @@ export function renderFriend() {
     ];
     const friends = friendList();
     const dly = challengeKind === 'daily';
-    const kindRow = `<div class="sokind" role="radiogroup" aria-label="What a challenge starts">${[['live', 'Live', 'play now'], ['daily', 'Daily', 'a day a move']].map(([v, l, sub]) => `<button class="pk${challengeKind === v ? ' on' : ''}" role="radio" aria-checked="${challengeKind === v}" data-act="so-kind" data-v="${v}"><b>${l}</b><small>${sub}</small></button>`).join('')}</div>
-      <p class="sohint sokindtx">${dly ? 'Daily: a day for each move, many games at once. They have 3 days to accept. <button class="delq sogames" data-act="games">Your games ›</button>' : 'Live: you play now. They have 5 minutes to accept.'}</p>`;
-    top = `${kindRow}<div class="sosec"><label class="sosearch"><span class="sr">Find a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Find a player by username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
+    top = `<p class="sohint sokindtx">${dly ? '<b>Daily</b> challenges: a day a move. They have 3 days to accept.' : '<b>Live</b> challenges: 5 minutes each, +5 s a move. They have 5 minutes to accept.'}</p><div class="sosec"><label class="sosearch"><span class="sr">Find a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Find a player by username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
       <div class="sores" aria-live="polite">${res}</div></div>
       ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
       ${inbox.length ? `<h3 class="hh"><span>Waiting for you</span></h3><div class="solist">${inbox.join('')}</div>` : ''}
       <h3 class="hh"><span>Friends</span><small>${friends.length || ''}</small></h3><div class="solist">${friends.length ? friends.map(f => row(f.uid, f.name, pill('so-ch', challengeKind === 'daily' ? 'Daily' : 'Challenge', uidA(f.uid, f.name), 'go'))).join('') : '<p class="sohint">No friends yet. Find a player above and tap Add.</p>'}</div>`;
   }
   return `<main class="scr setup friend-scr cc calm">
-    <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Play a Friend</b></div></div>
-    <div class="setup-box" data-keep-scroll="friend">${top}
-    <h3 class="hh soinv"><span>Or invite with a code</span></h3>
-    <div class="soinvrow">${panel('host', 'Host game', { tag: 'make a room', cls: 'y', k: 4 })}${panel('join-go', 'Join game', { tag: 'code', cls: 'c fr', k: 5 })}</div>
-    <button class="link wide same" data-act="same-go">Same phone</button></div></main>`;
+    <div class="bar">${back('human-go', 'Back', 'Back to Play Human')}<div class="ttl"><b>Challenge a friend</b></div></div>
+    <div class="setup-box" data-keep-scroll="friend">${top}</div></main>`;
 }
 
 // The challenger's wait: the 5 minutes counting down, Cancel; then what came of it.
@@ -100,9 +122,9 @@ export function profileActions(uid, name) {
 
 // An incoming challenge, over the menus (never over a match): the first one waiting, its clock, Accept or Decline, and
 // See all (Play a Friend, where Block and Report are).
-const BANNER_SCREENS = ['menu', 'play', 'settings', 'howto', 'profile', 'profhist', 'blocked', 'games', 'setup', 'lineup'];
+const BANNER_SCREENS = ['menu', 'play', 'human', 'settings', 'howto', 'profile', 'profhist', 'blocked', 'games', 'setup', 'lineup'];
 export function renderChallengeBanner() {
-  if (!loggedIn() || state.online || !BANNER_SCREENS.includes(state.screen) || (state.screen === 'setup' && state.setup.vs !== 'cpu' && state.setup.vs !== 'same')) return '';
+  if (!loggedIn() || state.online || !BANNER_SCREENS.includes(state.screen) || (state.screen === 'setup' && state.setup.vs !== 'cpu')) return '';
   const all = incoming(), c = all[0];
   if (!c) return '';
   return `<div class="chban" role="alert"><span class="chbtx"><b>${esc(c.name)}</b> challenges you${c.daily ? ' to a daily game' : ''}! <b class="sotime${c.daily ? ' long' : ''}" data-exp="${c.exp}">${leftText(c.exp - now())}</b></span>

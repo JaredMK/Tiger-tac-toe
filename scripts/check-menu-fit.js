@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// The main menu fits every iPhone in the app (December 2026): with and without "Continue match" (a local match left part
-// way: the page reloaded mid-match), at each iPhone's size with its safe areas (the app's WKWebView runs full screen with
+// The main menu fits every iPhone in the app (December 2026): Play Computer, Play Human, Active Games (greyed out with
+// nothing under way, live with a game held: the page reloaded mid-match; with badges on both), How to Play, Settings, at each iPhone's size with its safe areas (the app's WKWebView runs full screen with
 // viewport-fit=cover, so --sat/--sab are the notch's and the home bar's). Every control of the menu must lie inside the
 // screen less its safe areas, none over another, and nothing may scroll. Run: node scripts/check-menu-fit.js
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -25,17 +25,15 @@ srv.listen(0, '127.0.0.1', async () => {
     const p = await ctx.newPage();
     for (const [cont, find] of [[false, false], [true, false], [true, true]]) {
       await p.goto(url); await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
-      if (cont && !(await p.$('[data-act="continue"]'))) {
+      if (cont && !(await p.$('main.menu [data-act="games"]:not([disabled])'))) {
         await p.click('[data-act=\"cpu-go\"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]');
         await p.waitForTimeout(800);
-        await p.reload(); await p.waitForSelector('[data-act="continue"]', { timeout: 20000 });
+        await p.reload(); await p.waitForSelector('main.menu [data-act="games"]:not([disabled])', { timeout: 20000 });
       }
       await p.waitForTimeout(1200);                                   // (the panels' entrances)
-      if (find && !(await p.$('main.menu [data-act="find-go"]'))) await p.evaluate(() => {   // (the fullest menu: logged in with Daily games, and an online match in progress elsewhere: Back to your match; stood in by copies of Play a Friend)
-        const f = document.querySelector('main.menu [data-act="friend-go"]'), c = f.cloneNode(true);
-        c.dataset.act = 'find-go'; c.querySelector('b').textContent = 'Back to your match'; c.style.animation = 'none'; f.after(c);
-        if (!document.querySelector('main.menu [data-act="games"]')) { const d = f.cloneNode(true); d.dataset.act = 'games'; d.querySelector('b').innerHTML = 'Daily games<i class="sobadge">3</i>'; d.style.animation = 'none'; f.after(d); }   // (logged in: Daily games too)
-        dispatchEvent(new Event('resize'));   // (no entrance; measured at once: a later draw of the menu would drop the copy)
+      if (find) await p.evaluate(() => {                              // (the fullest: counts waiting on both Play Human and Active Games)
+        for (const a of ['human-go', 'games']) { const b = document.querySelector(`main.menu [data-act="${a}"] b`); if (b && !b.querySelector('.sobadge')) b.insertAdjacentHTML('beforeend', '<i class="sobadge">3</i>'); }
+        dispatchEvent(new Event('resize'));
       });
       const r = await p.evaluate(([sat, sab]) => {
         const H = innerHeight, W = innerWidth, out = [];
@@ -49,9 +47,9 @@ srv.listen(0, '127.0.0.1', async () => {
         if (document.scrollingElement.scrollHeight > H + 1) out.push('the page scrolls');
         return { out, acts: rs.map(x => x.e).join(' '), fit: (document.querySelector('main.menu') || {}).dataset.fit || 0 };
       }, [sat, sab]);
-      console.log(`${r.out.length ? 'FAIL' : 'ok  '} ${name} ${w}x${h} ${cont ? 'with Continue' : 'plain'}${find ? ' + Find Match' : ''} (fit ${r.fit})${r.out.length ? ': ' + r.out.join('; ') : ''}`);
+      console.log(`${r.out.length ? 'FAIL' : 'ok  '} ${name} ${w}x${h} ${cont ? 'a game held' : 'nothing held'}${find ? ' + counts' : ''} (fit ${r.fit})${r.out.length ? ': ' + r.out.join('; ') : ''}`);
       if (r.out.length) bad++;
-      if ((r.out.length || process.env.MENU_ALL) && process.env.MENU_SHOTS) { await p.screenshot({ path: path.join(process.env.MENU_SHOTS, `${name.replace(/\W+/g, '_')}-${cont ? 'cont' : 'plain'}${find ? '-find' : ''}.png`) }); }
+      if ((r.out.length || process.env.MENU_ALL) && process.env.MENU_SHOTS) { await p.screenshot({ path: path.join(process.env.MENU_SHOTS, `${name.replace(/\W+/g, '_')}-${cont ? 'held' : 'plain'}${find ? '-counts' : ''}.png`) }); }
     }
     await ctx.close();
   }

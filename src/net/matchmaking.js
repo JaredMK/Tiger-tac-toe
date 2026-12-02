@@ -35,9 +35,12 @@ export function setFindOn(on) {
   if (!on && search.on) { cancelSearch(); return; }   // switched off mid-search: out of the queue, back to the main menu
   render();
 }
-// Find Match is the admin's alone for now (December 2026, the launch lineup): shown, and opened, only for an admin account
-// while the switch is on; the server refuses everyone else too (functions/index.js findMatch, features/findMatchAdmin).
-export const findVisible = () => findOn && !!(acct && acct.admin);
+// Find Match (Play Human's Random, Live and Daily) is the admin's alone while features/findMatchAdmin is true (the launch
+// lineup, December 2026; the server refuses everyone else too: functions/index.js findMatch, dailySeek); with it false
+// (staging, scripts/set-releases.js findOpen1) every player has it while the switch is on. Unread: the admin's alone.
+export let findAdminOnly = true;
+export function setFindAdminOnly(v) { if (v === findAdminOnly) return; findAdminOnly = v; render(); }
+export const findVisible = () => findOn && (!findAdminOnly || !!(acct && acct.admin));
 export function isMM() { return !!(state.online && state.online.kind === 'mm'); }
 
 /* ----- Find Match: a queue on the server; the phone checks in every few seconds while it waits ----- */

@@ -40,7 +40,7 @@ test('the page and the server agree: 5 minutes a challenge, two letters to searc
   assert.deepEqual(S.PRIVACY.map(p => p[0]), SOC.PRIVACY);
 });
 
-test('Play a Friend, signed in: the search, what is waiting (live challenges only), the sent ones, the friends, then the code', () => {
+test('Challenge a friend, signed in: the search, what is waiting (live challenges only), the sent ones, the friends', () => {
   signIn(); seed();
   const html = V.renderFriend();
   assert.match(html, /id="sosearch"/);
@@ -49,8 +49,9 @@ test('Play a Friend, signed in: the search, what is waiting (live challenges onl
   assert.match(html, /Maya<\/button><small class="sosub">wants to be friends/);
   assert.match(html, /Priya<\/button><small class="sosub">waiting/, 'my challenge to Priya, still pending');
   assert.doesNotMatch(html, /Sam<\/button><small class="sosub">waiting/, 'a declined one is not waiting');
-  for (const a of ['so-yes', 'so-no', 'so-more', 'so-fyes', 'so-fno', 'so-cancel', 'so-ch', 'host', 'join-go', 'same-go']) assert.ok(acts(html).includes(a), a);
-  assert.ok(html.indexOf('id="sosearch"') < html.indexOf('Waiting for you') && html.indexOf('Waiting for you') < html.indexOf('<span>Friends</span>') && html.indexOf('<span>Friends</span>') < html.indexOf('Or invite with a code'), 'in that order');
+  for (const a of ['so-yes', 'so-no', 'so-more', 'so-fyes', 'so-fno', 'so-cancel', 'so-ch']) assert.ok(acts(html).includes(a), a);
+  for (const a of ['host', 'join-go', 'same-go']) assert.ok(!acts(html).includes(a), a + ': on Play Human, not here');
+  assert.ok(html.indexOf('id="sosearch"') < html.indexOf('Waiting for you') && html.indexOf('Waiting for you') < html.indexOf('<span>Friends</span>') && html.indexOf('<span>Friends</span>') > 0, 'in that order');
 });
 
 test('the search: nothing under two letters; results with Challenge and Add, or Friend / Requested', () => {
@@ -65,10 +66,11 @@ test('the search: nothing under two letters; results with Challenge and Add, or 
   Object.assign(S.search, { q: '', users: null });
 });
 
-test('the counts: Play a Friend on the menu counts the live challenges and the friend requests', () => {
+test('the counts: Play Human on the menu, and its Challenge a friend, count the live challenges and the friend requests', () => {
   signIn(); seed();
   assert.equal(S.inboxCount(), 2);
-  assert.match(renderMenu(), /data-act="friend-go"[^>]*>.*?<b>Play a Friend<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s);
+  assert.match(renderMenu(), /data-act="human-go"[^>]*>.*?<b>Play Human<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s);
+  assert.match(V.renderHuman(), /data-act="friend-go"[^>]*>.*?<b>Challenge a friend<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s);
 });
 
 test('the banner: the first live challenge over the menus, with its clock, Accept, Decline and More; never in a match or on Play a Friend', () => {
@@ -132,7 +134,7 @@ test('the report dialog: a reason before Send, a note, Also block; then Thanks',
   S.reportClose(); assert.equal(V.renderReport(), '');
 });
 
-test('a guest\'s Play a Friend: Log in to find friends (no search), the code and Same phone', () => {
+test('a guest\'s Challenge a friend: Log in to find friends (no search)', () => {
   A.setAcct({ user: null, profile: null, active: null, ready: true });
   const html = V.renderFriend();
   assert.ok(acts(html).includes('so-login'));

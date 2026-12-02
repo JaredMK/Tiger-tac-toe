@@ -172,7 +172,7 @@ export function quitOnBoot(navType) {
 export function holdingLocal() {
   if (!liveLocal()) return false;
   if (heldLocal && state.stats.id === heldLocal.id) return true;
-  if (state.screen !== 'menu') return false;
+  if (state.screen !== 'menu' && state.screen !== 'games' && state.screen !== 'human') return false;   // (the menu, or the screens it leads to: Active Games lists it)
   heldLocal = { reason: 'closed', at: Number(state.lastAt) || Date.now(), id: state.stats.id, sq: -1 };
   return true;
 }

@@ -24,7 +24,7 @@ import { renderUpdate, updateNeeded } from './update.js';
 import { renderFind, renderIntro } from './screens/find.js';
 import { fitMenu, renderMenu } from './screens/menu.js';
 import { renderJoin, renderJoinAsk, renderNewAsk } from './screens/online.js';
-import { renderBlocked, renderChallenge, renderChallengeBanner, renderFriend, renderMore, renderReport } from './screens/social.js';
+import { renderBlocked, renderChallenge, renderChallengeBanner, renderFriend, renderHuman, renderMore, renderReport } from './screens/social.js';
 import { renderGames } from './screens/games.js';
 import { renderHistory, renderLeaderboard, renderProfHist, renderProfile } from './screens/profile.js';
 import { renderSandbox } from './sandbox.js';
@@ -171,6 +171,7 @@ export function renderMain() {
   if (!VIEWS.ready && VIEW_SCREENS.includes(state.screen)) return renderViewsLoading();   // (the games' views still on their way, in the first seconds of a visit: games/index.js VIEWS)
   if (state.screen === 'menu') { menuShown(); return renderMenu(); }   // (the stats refreshed in the background, at most every few minutes)
   if (state.screen === 'play') { state.screen = 'menu'; return renderMenu(); }   // (the Play screen is gone: a page held there opens the menu)
+  if (state.screen === 'human') return renderHuman();
   if (state.screen === 'friend') return renderFriend();
   if (state.screen === 'challenge') return renderChallenge();
   if (state.screen === 'blocked') return renderBlocked();

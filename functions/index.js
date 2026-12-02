@@ -495,7 +495,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily']) up[`${node}/${uid}`] = null;   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue']) up[`${node}/${uid}`] = null;   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`review/flaggedNames/names/${uid}`] = null;
   await socialGoneUp(uid, up);                                         // (friends, requests, blocks, challenges and push tokens: both sides' halves)
   await db.ref().update(up);
@@ -619,14 +619,18 @@ async function timerNow() {
   }
   return timerCur;
 }
-// A friend room's clock: the host's choice in the lobby (setup.clock, a code; an older room's setup.timer, seconds).
-// An admin host may pick any; anyone else the players' choices (no limit, or a match clock of 3, 5 or 10 minutes, +5 s
-// a move: E.PLAYER_TIMERS), else the admin's default when it is one of those, else 5 minutes.
-function friendTimer(setup, admin, def) {
+// Every live online match's clock (December 2026, the owner's rule: no options): a match clock of 5 minutes each with 5 s
+// added a move (E.TIMER_DEFAULT, 'm5+5'), running for the player's whole turn (core/timer.js holdClock holds nothing).
+// The emulator alone still takes the admin's Timer (config/timer), so the server's tests keep their 30 s turns.
+async function liveTimer() { return process.env.FUNCTIONS_EMULATOR === 'true' ? timerNow() : E.TIMER_DEFAULT; }
+// (the emulator's tests alone: a room they hold for themselves, hostPick 'X', keeps the room's own timer and its manual Start,
+// as rooms were before December 2026, so their moves and clocks stay theirs to set; every other room is the fixed live clock)
+function testRoomTimer(setup, admin, def) {
   const s = setup || {}, want = s.clock != null ? E.timerSpec(s.clock) : E.timerSpec(Number(s.timer) || 0);
   if (admin || E.PLAYER_TIMERS.includes(want)) return want;
   return E.PLAYER_TIMERS.includes(def) ? def : E.TIMER_DEFAULT;
 }
+const testHeld = setup => process.env.FUNCTIONS_EMULATOR === 'true' && !!setup && setup.hostPick === 'X';
 async function runConfigNow() {
   if (now() - runCfgAt < 20000) return;
   const [run, bulls, wheels, plinko, odd, head, flash, snap, hop, scoop, pin, pig, roads, tune, ai, anim, versions] = await Promise.all(['run', 'bulls', 'wheels', 'plinko', 'oddone', 'headcount', 'flash', 'snapshot', 'skyhop', 'scoop', 'pinball', 'pig', 'roads', 'tune', 'ai', 'anim', 'versions'].map(k => db.ref('config/' + k).get()));
@@ -711,8 +715,8 @@ async function createBotGame(key, uid, id, bot) {
 // credited as friend games (finishGame).
 async function makeGame(key, id, X, O, opts) {
   const bot = opts && opts.bot, daily = opts && opts.daily, friend = (opts && opts.friend) || (daily ? { setup: {}, admin: !!daily.admin, code: null } : null);   // (a daily game: as a friend room's match, with no room: every game both have, released or the admin's, none held back)
-  const def = await timerNow();
-  const Q = daily ? { mode: 'daily', chaos: false, timer: SOC.DAILY_TIMER } : friend ? { mode: 'friend', chaos: !!friend.setup.chaos, timer: friendTimer(friend.setup, !!friend.admin, def) } : Object.assign({}, R.QUEUES[key], R.QUEUES[key] && !R.QUEUES[key].chaos ? { timer: def } : {}), t = now();   // (the clock: a code, core/timer.js timerSpec)
+  const live = await liveTimer();                                // every live game's clock: 5 minutes each, +5 s a move, no options (December 2026)
+  const Q = daily ? { mode: 'daily', chaos: false, timer: SOC.DAILY_TIMER } : friend ? { mode: 'friend', chaos: !!friend.setup.chaos, timer: testHeld(friend.setup) ? testRoomTimer(friend.setup, !!friend.admin, live) : live } : Object.assign({}, R.QUEUES[key], R.QUEUES[key] && !R.QUEUES[key].chaos ? { timer: live } : {}), t = now();   // (the clock: a code, core/timer.js timerSpec)
   const rng = seedRng();
   await runConfigNow();
   const rel = await releasesNow();
@@ -1283,7 +1287,6 @@ async function changeGame(id, uid, step, what) {   // what: the kind of change, 
     // The turn's clock is set once, when the turn passes on: an action within the turn (a Risky Rolls roll,
     // a Sea Battle or Hangman follow-up, Find the Pair's first card) keeps the deadline the turn started with.
     if (r.entries && (r.rec.state.turn !== turn0 || r.rec.state.winner)) E.armClock(r.rec.state, r.entries, t);
-    else if (r.entries && r.entries.length) E.holdClock(r.rec.state, r.entries);   // (a match clock stands still while a move that keeps the turn plays out)
     else if (r.rec.state.turn !== turn0 && E.isDaily(r.rec.state.timer)) E.armClock(r.rec.state, [], t);   // (a daily game's turn passed with nothing to play back, a missed turn: the next day starts now)
     E.dailyLapseDone(r.rec.state);                                // (a daily game's attempt in: its lapse goes with the square let go)
     pub.state = JSON.stringify(r.rec.state); cur.sec = JSON.stringify(r.rec.secrets || {});
@@ -1577,11 +1580,16 @@ exports.openRoom = onCall(HOT, async req => {
   if (badGuestName(uname, d.name)) return { ok: false, reason: 'name' };   // (a guest's name held to the usernames' filter)
   const side = d.side === 'O' ? 'O' : 'X', name = roomName(uname || d.name, side);
   const setup = Object.assign(roomSetupOf(d.setup, rel, admin), { hostSide: side });
-  const want = roomCodeOf(d.want);
+  const want = roomCodeOf(d.want), kind = d.kind === 'daily' ? 'daily' : 'live';   // (the code carries Live or Daily: a daily code's match is a daily game, December 2026)
+  if (kind === 'daily') {
+    if (!uname) return { ok: false, reason: 'username' };
+    if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
+    if ((await dailyRunning(uid)) >= SOC.DAILY_MAX) return { ok: false, reason: 'dmax' };
+  }
   for (let k = 0; k < 8; k++) {
     const code = k === 0 && roomCodeOk(want) ? want : newRoomCode();
-    const made = await db.ref(`rooms/${code}`).transaction(cur => (cur ? undefined : { created: t, host: uid, status: 'lobby', players: { [side]: { uid, name, joined: t, client } }, setup }), undefined, false);
-    if (made.committed) return { ok: true, code, side };
+    const made = await db.ref(`rooms/${code}`).transaction(cur => (cur ? undefined : { created: t, host: uid, status: 'lobby', kind, players: { [side]: { uid, name, joined: t, client } }, setup }), undefined, false);
+    if (made.committed) return { ok: true, code, side, kind };
   }
   throw new HttpsError('resource-exhausted', 'Could not open a room. Try again.');
 });
@@ -1589,11 +1597,16 @@ exports.openRoom = onCall(HOT, async req => {
 exports.joinRoom = onCall(HOT, async req => {
   const uid = needUid(req), d = req.data || {}, code = roomCodeOf(d.code), client = await needCurrent(req);
   if (!roomCodeOk(code)) return { ok: false, reason: 'code' };
-  const uname = await usernameOf(uid);
+  const [uname, kind0] = await Promise.all([usernameOf(uid), db.ref(`rooms/${code}/kind`).get().then(s => s.val())]);
   if (badGuestName(uname, d.name)) return { ok: false, reason: 'name' };
+  if (kind0 === 'daily') {                                      // a daily code: an account with a username, a page that has daily games, room for one more
+    if (!uname) return { ok: false, reason: 'username', kind: 'daily' };
+    if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
+  }
   const name = roomName(uname || d.name, '');
-  let out = { ok: false, reason: 'missing' };
+  let out = { ok: false, reason: 'missing' }, seated = false;
   await db.ref(`rooms/${code}`).transaction(cur => {
+    seated = false;
     if (cur === null) { out = { ok: false, reason: 'missing' }; return cur; }   // (a first guess from an empty cache: retried with the real value)
     const t = now(), p = cur.players || {};
     const mine = ['X', 'O'].find(s => p[s] && p[s].uid === uid);
@@ -1603,11 +1616,45 @@ exports.joinRoom = onCall(HOT, async req => {
     if (!free) { out = { ok: false, reason: 'full' }; return undefined; }
     if (cur.status !== 'lobby') { out = { ok: false, reason: 'started' }; return undefined; }
     p[free] = { uid, name: name || 'Friend', joined: t, client }; cur.players = p;
-    out = { ok: true, side: free, status: 'lobby' };
+    out = { ok: true, side: free, status: 'lobby', kind: cur.kind === 'daily' ? 'daily' : 'live' }; seated = true;
     return cur;
   }, undefined, false);
+  if (out.ok && out.status === 'lobby') {                       // the friend is in: the match starts at once, no lobby options (December 2026)
+    const r = await autoStart(code).catch(e => { logger.error('auto start', code, e); return { ok: false }; });
+    if (r && r.ok && r.game) Object.assign(out, { status: 'playing', game: r.game, daily: !!r.daily });
+    else if (seated && r && r.reason) out.start = r.reason;
+  }
   return out;
 });
+// A code room with both seats filled starts by itself: a live code's match as the host's Start made it (startRoomFor, the
+// sides drawn), a daily code's a daily game for the two (no room after: rematches are daily challenges). Safe to call twice.
+async function autoStart(code) {
+  const room = (await db.ref(`rooms/${code}`).get()).val();
+  if (!room || !room.players || room.status !== 'lobby') return { ok: !!(room && room.game), game: room && room.game, daily: room && room.kind === 'daily' };
+  if (testHeld(room.setup)) return { ok: false };                // (a test's own room: started by its startRoom, as before)
+  const hs = roomSide(room, room.host), gs = hs && E.other(hs);
+  if (!hs || !(room.players[gs] && room.players[gs].uid)) return { ok: false, reason: 'alone' };
+  if (room.kind !== 'daily') return startRoomFor(code, room.host, room.players[hs].client || null);
+  const t = now();
+  const lock = await db.ref(`rooms/${code}/starting`).transaction(cur => (cur && t - cur < 20000 ? undefined : t), undefined, false);
+  if (!lock.committed) return { ok: true, started: false };
+  const h = room.players[hs], g = room.players[gs];
+  if ((await dailyRunning(h.uid)) >= SOC.DAILY_MAX || (await dailyRunning(g.uid)) >= SOC.DAILY_MAX) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'dmax' }; }
+  const gid = await startDaily(h.uid, h.client, g.uid, g.client);
+  if (!gid) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'games' }; }
+  await db.ref(`rooms/${code}`).update({ status: 'playing', game: gid, starting: null });
+  return { ok: true, started: true, game: gid, daily: true };
+}
+// A daily game for two players (an accepted daily challenge, a daily code, Daily Random): the sides drawn, made at once
+// with no room (makeGame's daily option); a: the one who asked for it (the challenger, the host, the one waiting longest),
+// whose admin switch picks the games as a room's host's does. Its id, or null when nothing could be dealt.
+async function startDaily(aUid, aClient, bUid, bClient) {
+  const [admin, aName, bName, ra, rb] = await Promise.all([isAdminUser(aUid), usernameOf(aUid), usernameOf(bUid), db.ref(`users/${aUid}`).get().then(s => s.val() || {}), db.ref(`users/${bUid}`).get().then(s => s.val() || {})]);
+  const a = { uid: aUid, account: true, e: { name: aName || 'Player', client: aClient || bClient, rec: recordOf(ra) } }, b = { uid: bUid, account: true, e: { name: bName || 'Player', client: bClient || aClient, rec: recordOf(rb) } };
+  const [X, O] = crypto.randomInt(2) === 0 ? [a, b] : [b, a];
+  const gid = db.ref('games').push().key;
+  return (await makeGame(null, gid, X, O, { daily: { admin } })) ? gid : null;
+}
 // The host takes the other side in the lobby: the seats (and the friend's, if there is one) move over.
 exports.roomSide = onCall(CALL, async req => {
   const uid = needUid(req), d = req.data || {}, code = roomCodeOf(d.code), side = d.side === 'O' ? 'O' : 'X';
@@ -1720,7 +1767,7 @@ async function apartUp(a, b, up) {
 // opts (daily games, December 2026): x, what the words need (pushText); badge, the app icon's count set to the player's
 // daily games waiting on them; a player's notification switches (prefs/{uid}/notify/{turn|remind|over}: off is false) are
 // read for the daily kinds; a daily game's notifications replace one another per game (the collapse id: its id).
-const NOTIFY_PREF = { turn: 'turn', missed: 'turn', remind: 'remind', over: 'over' };
+const NOTIFY_PREF = { turn: 'turn', missed: 'turn', dpaired: 'turn', remind: 'remind', over: 'over' };
 async function pushTo(uid, kind, name, data, opts) {
   try {
     const o = opts || {};
@@ -1774,6 +1821,45 @@ async function dailyChanged(id, d, t) {
   if (d.missed) await pushTo(from.uid, 'missed', to.name, { game: id }, { badge: true });   // (the one who missed it)
   const here = (await db.ref(`gpresence/${id}/${st.turn}`).get()).val();
   if (!(here && here.online && !here.away)) await pushTo(to.uid, 'turn', from.name, { game: id }, { badge: true });
+}
+// Daily Random (December 2026): pair with the next player waiting. dailySeek: the oldest entry in dailyQueue/{uid} that is
+// not this player, not blocked either way, is taken (a transaction: one taker)
+// and the two get a daily game at once (startDaily; the one who waited is told, push 'dpaired'); nobody waiting: this
+// player's entry goes in and they carry on (Active Games shows "Looking for an opponent", net/daily.js). dailyUnseek
+// takes it out. An entry waits DAILY_SEEK_MS at most (the sweep). The owner reads their own entry; the server alone writes.
+const DAILY_SEEK_MS = 7 * 86400 * 1000;
+exports.dailySeek = onCall(HOT, async req => {
+  const { uid, name } = await needNamed(req), client = await needCurrent(req), t = now();
+  if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
+  const admin = !!(req.auth.token && req.auth.token.admin === true);
+  if (!admin && (await db.ref('features/findMatchAdmin').get()).val() === true) return { ok: false, reason: 'closed' };   // (Random, Live and Daily, under the one switch)
+  if ((await dailyRunning(uid)) >= SOC.DAILY_MAX) return { ok: false, reason: 'dmax' };
+  const q = (await db.ref('dailyQueue').orderByChild('at').limitToFirst(50).get()).val() || {};   // (the next player waiting, whoever: a game with them already going is no bar, as the owner asked)
+  const cands = Object.entries(q).filter(([u, e]) => u !== uid && e && SOC.uidOk(u)).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+  for (const [other, e] of cands) {
+    if (await blockedEither(uid, other)) continue;
+    let took = null;
+    const r = await db.ref(`dailyQueue/${other}`).transaction(cur => { if (cur === null) return cur; if (cur.at !== e.at) return undefined; took = cur; return null; }, undefined, false);
+    if (!r.committed || !took) continue;
+    const gid = await startDaily(other, took.client || null, uid, client);
+    if (!gid) { await db.ref(`dailyQueue/${other}`).set(took); return { ok: false, reason: 'games' }; }
+    await db.ref(`dailyQueue/${uid}`).remove();
+    await pushTo(other, 'dpaired', name, { game: gid }, { badge: true }).catch(() => {});
+    const pl = (await db.ref(`games/${gid}/pub/players`).get()).val() || {};
+    return { ok: true, paired: true, game: gid, side: pl.X && pl.X.uid === uid ? 'X' : 'O' };
+  }
+  await db.ref(`dailyQueue/${uid}`).set({ at: t, client });
+  return { ok: true, waiting: true };
+});
+exports.dailyUnseek = onCall(CALL, async req => {
+  const uid = needUid(req);
+  await db.ref(`dailyQueue/${uid}`).remove();
+  return { ok: true };
+});
+async function sweepDailyQueue(t, up) {
+  const old = (await db.ref('dailyQueue').orderByChild('at').endAt(t - DAILY_SEEK_MS).limitToFirst(50).get()).val() || {};
+  for (const u of Object.keys(old)) up[`dailyQueue/${u}`] = null;
+  return Object.keys(old).length;
 }
 // The reminders due (dailyDue/{game}: a few hours before a turn's deadline), each sent once: the turn still the same and
 // unplayed (its deadline as it was), then the entry goes.
@@ -1897,7 +1983,7 @@ exports.challengeSend = onCall(CALL, async req => {
   if (!may.ok) return { ok: false, reason: may.reason, name: toName };
   const kind = req.data && req.data.kind === 'daily' ? 'daily' : 'live';   // (December 2026: a daily game, a day a move, or a live one now)
   if (kind === 'daily') {
-    if (E.cmpVersion(client.v, SOC.DAILY_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
+    if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
     if ((await dailyRunning(uid)) >= SOC.DAILY_MAX) return { ok: false, reason: 'dmax' };
   }
   const waiting = Object.entries(outs).filter(([, c]) => SOC.challengeState(c, t) === 'pending');
@@ -1949,15 +2035,12 @@ exports.challengeRespond = onCall(HOT, async req => {
   if (out.kind === 'daily') {                                     // a daily game: made at once, no room (makeGame's daily option); both lists say so
     if (E.cmpVersion(client.v, SOC.DAILY_MIN_CLIENT) < 0) { await db.ref(`challengesOut/${from}/${id}/status`).set('pending'); return { ok: false, reason: 'update' }; }   // (an older page: put back for a newer one)
     if ((await dailyRunning(uid)) >= SOC.DAILY_MAX || (await dailyRunning(from)) >= SOC.DAILY_MAX) return fail('dmax');
-    const [rel0, admin0, fromName0, rec0, rec1] = await Promise.all([releasesNow(), isAdminUser(from), usernameOf(from), db.ref(`users/${from}`).get().then(s => s.val() || {}), db.ref(`users/${uid}`).get().then(s => s.val() || {})]);
-    void rel0;
-    const a = { uid: from, account: true, e: { name: fromName0 || 'Player', client: out.client || client, rec: recordOf(rec0) } }, b = { uid, account: true, e: { name, client, rec: recordOf(rec1) } };
-    const [X, O] = crypto.randomInt(2) === 0 ? [a, b] : [b, a];
-    const gid = db.ref('games').push().key;
-    if (!(await makeGame(null, gid, X, O, { daily: { admin: admin0 } }))) return fail('games');
+    const gid = await startDaily(from, out.client || client, uid, client);
+    if (!gid) return fail('games');
     await db.ref().update({ [`challengesOut/${from}/${id}/status`]: 'accepted', [`challengesOut/${from}/${id}/game`]: gid, [`challenges/${uid}/${id}`]: null });
     await pushTo(from, 'turn', name, { game: gid }, { badge: true }).catch(() => {});   // (the challenger: the game is on; their turn or not, it is in their list)
-    return { ok: true, game: gid, side: X.uid === uid ? 'X' : 'O', daily: true };
+    const pl = (await db.ref(`games/${gid}/pub/players`).get()).val() || {};
+    return { ok: true, game: gid, side: pl.X && pl.X.uid === uid ? 'X' : 'O', daily: true };
   }
   const [rel, admin, fromName] = await Promise.all([releasesNow(), isAdminUser(from), usernameOf(from)]);
   const setup = Object.assign(roomSetupOf({}, rel, admin), { hostSide: 'X' });
@@ -2035,6 +2118,7 @@ async function sweep() {
   const rooms = await sweepRooms(t, up).catch(e => { logger.error('room sweep', e); return 0; });
   await sweepChallenges(t, up).catch(e => logger.error('challenge sweep', e));
   await sweepDailyDue(t, up).catch(e => logger.error('daily reminders', e));
+  await sweepDailyQueue(t, up).catch(e => logger.error('daily queue', e));
   for (const [id, g] of Object.entries(old)) if (g.pub && g.pub.recorded && g.pub.recorded.done) { up[`games/${id}`] = null; up[`gpresence/${id}`] = null; up[`glive/${id}`] = null; up[`botGames/${id}`] = null; up[`reacts/${id}`] = null; deleted++; }
   await pruneSeen(t, up).catch(e => logger.error('stats prune', e));
   await pruneRate(t, up).catch(e => logger.error('rate prune', e));

@@ -37,17 +37,13 @@ test('the stylesheet and the two faces are the page\'s', () => {
   assert.match(fonts, /Open Font License/);
 });
 
-test('the main menu: a panel with a caption tag for each way to play, then How to Play and Settings; Play Random not shown while off', async () => {
-  Object.assign(state, board(), { screen: 'menu', online: null });
-  MM.setFindOn(true); ACCT.admin = true;
-  let html = renderMenu();
+test('the main menu: a panel with a caption tag for each way to play, then How to Play and Settings; Active Games greyed out while none is going', async () => {
+  Object.assign(state, board(), { screen: 'menu', online: null, stats: null });
+  const html = renderMenu();
   assert.match(html, /<main class="scr menu cc loud">/);
-  for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['friend-go', 'Play a Friend', 'live or daily'], ['find-go', 'Play Random', 'anyone online']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
-  assert.deepEqual(panels(html).map(p => p.act), ['cpu-go', 'friend-go', 'find-go', 'howto', 'settings']);
-  MM.setFindOn(false);
-  html = renderMenu();
-  assert.ok(!panels(html).some(p => p.act === 'find-go'), 'never a dead panel');
-  MM.setFindOn(true);
+  for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['human-go', 'Play Human', 'live or daily'], ['games', 'Active Games', 'none yet']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
+  assert.deepEqual(panels(html).map(p => p.act), ['cpu-go', 'human-go', 'games', 'howto', 'settings']);
+  assert.match(html, /class="pn y none" data-act="games" disabled/, 'greyed out');
 });
 
 test('tappable panels are 44 px or more, skewed, shadowed and press in; information never takes the panel\'s look', () => {
@@ -167,7 +163,13 @@ test('the remaining screens are Comic Chaos (calm); their dialogs and cards are 
   Object.assign(state, board(), { screen: 'friend', online: null });
   const fr = renderFriend();
   assert.match(fr, /<main class="scr setup friend-scr cc calm">/);
-  assert.deepEqual(panels(fr).map(p => p.act), ['so-login', 'host', 'join-go'], 'Log in (to find friends), Host and Join as panels');
+  assert.deepEqual(panels(fr).map(p => p.act), ['so-login'], 'Log in (to find friends) as a panel');
+  const { renderHuman } = await import('../../src/ui/screens/social.js');
+  MM.setFindOn(true); MM.setFindAdminOnly(false);
+  const hu = renderHuman();
+  MM.setFindAdminOnly(true);
+  assert.match(hu, /<main class="scr setup human-scr cc calm">/);
+  assert.deepEqual(panels(hu).map(p => p.act), ['join-go', 'rand-go', 'friend-go', 'host'], 'Play Human: Join with a code, Random, Challenge a friend, Invite with a code as panels');
   assert.match(renderJoin(), /<main class="scr setup cc calm join-scr">/);
   assert.match(renderSettings(), /<main class="scr setup settings-scr cc calm">/);
   const { settingsBody } = await import('../../src/ui/settings.js');
@@ -176,7 +178,7 @@ test('the remaining screens are Comic Chaos (calm); their dialogs and cards are 
   assert.doesNotMatch(settingsBody(), /set-report/, 'the in-game Settings step: its menu has Report a problem already');
   assert.match(settingsBody(), /mailto:tictacchaos@gmail\.com/, 'Contact support in the in-game Settings too');
   state.setup.vs = 'same';
-  assert.match(renderSetup(), /<main class="scr setup cc calm sameset">/);
+  assert.match(renderSetup(), /<main class="scr setup cc calm cpuset">/, 'Same phone is gone: Play Computer');
   const rule = sel => { const m = new RegExp(sel.replace(/[.()[\]]/g, '\\$&') + '[^{]*\\{([^}]*)\\}').exec(CSS); return m ? m[1] : ''; };
   assert.match(rule('.flash.pause .card, .excard'), /box-shadow: none/, 'a dialog\'s card: flat');
   assert.match(CSS, /\n\.cc \.pcard \{[^}]*box-shadow: none/, 'a stats card: flat');

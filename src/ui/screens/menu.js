@@ -1,8 +1,8 @@
 // The main menu.
 import { acct, loggedIn, pendingMe } from '../../net/accounts.js';
-import { activeElsewhere, findVisible, resumable, resumeBusy } from '../../net/matchmaking.js';
+import { activeElsewhere, resumable } from '../../net/matchmaking.js';
 import { inboxCount } from '../../net/social.js';
-import { dailyWaiting } from '../../net/daily.js';
+import { activeCount, activeWaiting } from './games.js';
 import { holdingLocal } from '../../net/tracking.js';
 import { privacyUrl } from '../../net/platform.js';
 import { esc, menuNote } from '../app.js';
@@ -29,23 +29,22 @@ export function renderMenu() {
     <h1 class="title ccpunch"><span class="sr">Tic Tac Chaos</span><span class="ttop wob" aria-hidden="true">${'TIC TAC'.split('').map((c, k) => c === ' ' ? '<span>&nbsp;</span>' : `<span style="animation-delay:${(k * .09).toFixed(2)}s">${c}</span>`).join('')}</span><span class="chaos wob">${burstSvg('CHAOS!', 'w', 300, 150, 54)}</span></h1>
     <div class="ccpals" aria-hidden="true"><span class="pal X">${toon('X')}</span>${bubble(first ? 'First time?' : "Who's playing?", '', 'ccpunch')}<span class="pal O">${toon('O')}</span></div>${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
     ${first ? `${panel('first-go', 'Play!', { tag: 'start here', cls: 'k firstgo', k: 2, aria: 'Play: you against the computer' })}
-    ${panel('friend-go', 'Play a Friend', { tag: '2 players', cls: 'r fr', k: 3 })}` : `${resumable ? panel('resume', 'Resume match', { tag: 'live', cls: 'g', k: 1, attrs: resumeBusy ? ' disabled' : '' }) : held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
+    ${panel('human-go', 'Play Human', { tag: '2 players', cls: 'r fr', k: 3 })}` : `${DEMO && held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
     ${DEMO ? `${panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 })}
     ${storeLink('c', 3)}` : playPanels()}`}
     <div class="ccsmall">${smallPanel('howto', CICON.help, 'How to play', { k: 5 })}${smallPanel('settings', CICON.cog, 'Settings', { cls: 'w fr', k: 6 })}</div>
   </div><div class="menu-foot"><a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
 }
-// The ways to play, on the main menu itself (December 2026: one Play button led to a screen of these, so they came back
-// here): Play Computer; Play a Friend (live or daily: the challenges and friend requests waiting counted on it); Daily
-// games (signed in: Your games, the games waiting on me counted); Play Random (Find Match, while the admin has it on) or,
-// with an online match under way, Back to your match.
+// The ways to play (December 2026 rework): Play Computer; Play Human (Live or Daily: Random, Challenge a friend, Invite
+// with a code, and Join with a code; the challenges and friend requests waiting counted on it); Active Games (every live,
+// daily and computer game under way, and a Daily Random search: greyed out when there is none; the games waiting on this
+// player counted on it).
 const badge = n => (n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : '');
 function playPanels() {
-  const nf = loggedIn() ? inboxCount() : 0, nd = loggedIn() ? dailyWaiting() : 0, back = activeElsewhere();
+  const nf = loggedIn() ? inboxCount() : 0, na = activeCount(), nw = activeWaiting();
   return `${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
-    ${panel('friend-go', `Play a Friend${badge(nf)}`, { tag: 'live or daily', cls: 'r fr', k: 3 })}
-    ${loggedIn() ? panel('games', `Daily games${badge(nd)}`, { tag: 'a day a move', cls: 'y', k: 4 }) : ''}
-    ${back ? panel('find-go', 'Back to your match', { tag: 'online', cls: 'c fr', k: 5 }) : findVisible() ? panel('find-go', 'Play Random', { tag: 'anyone online', cls: 'c fr', k: 5 }) : ''}`;
+    ${panel('human-go', `Play Human${badge(nf)}`, { tag: 'live or daily', cls: 'r fr', k: 3 })}
+    ${panel('games', `Active Games${badge(nw)}`, { tag: na ? `${na} going` : 'none yet', cls: `y${na ? '' : ' none'}`, k: 4, attrs: na ? '' : ' disabled aria-disabled="true"' })}`;
 }
 // The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).
 export let acctLoading = false;                     // a returning player's account is being fetched at start

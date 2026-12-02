@@ -23,17 +23,19 @@ test('Coin Flip: a miss says so ("Missed, still O"), a hit how many turned', () 
   assert.equal(E.PLAY.flash.move, 1000, 'a move\'s result held a second once it has landed');
 });
 
-test('Continue match: a local match left by a reload is offered on the menu, and goes once it is continued or given up', () => {
+test('Continue match: a local match left by a reload is listed in Active Games, and goes once it is continued or given up', async () => {
+  const { renderGames } = await import('../../src/ui/screens/games.js');
   Object.assign(state, E.newMatch(E.makeRng('cm'), { games: ['ttt', 'c4', 'coins', 'hilo', 'pig', 'bs', 'hangman', 'snakes', 'wordle'] }));
   state.online = null; state.practice = null; state.winner = null; state.screen = 'menu';
   state.stats = { id: 'abc', mode: 'cpu', sent: false };
-  assert.match(renderMenu(), /data-act="continue"/, 'a match under way with the menu over it: offered whichever way it was left');
+  assert.match(renderMenu(), /data-act="games" style="--k:4"><i class="ptag" aria-hidden="true">1 going/, 'a match under way with the menu over it: Active Games, whichever way it was left');
   T.quitOnBoot('reload');
-  assert.match(renderMenu(), /data-act="continue"[\s\S]*Continue match/);
+  state.screen = 'games';
+  assert.match(renderGames(), /data-act="continue" aria-label="Your game against the computer"[\s\S]*vs Computer/);
   assert.ok(T.continueHeld()); state.screen = 'board';   // (continued: on its board)
-  assert.doesNotMatch(renderMenu(), /data-act="continue"/);
+  assert.doesNotMatch(renderMenu(), /1 going/);
   state.screen = 'menu'; T.quitOnBoot('reload'); state.winner = 'X';
-  assert.doesNotMatch(renderMenu(), /data-act="continue"/, 'a match that has ended: nothing to continue');
+  assert.doesNotMatch(renderMenu(), /1 going/, 'a match that has ended: nothing to continue');
 });
 
 test('the turn bubble\'s tail: placed from the side on the move, never at a fixed spot under Menu', () => {
@@ -51,10 +53,9 @@ test('each game\'s rules once on this phone: kept under their own key, never aga
   assert.equal(OB.seenOnce('rps'), false);
 });
 
-test('Start a new game?: every new-match path goes through guardNew; the dialog offers Keep playing (the default) and Start new', async () => {
+test('Game in progress: every new-match path goes through guardNew; the dialog offers Continue (the default) and New game', async () => {
   const src = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
-  for (const path of ["guardNew(() => playStarter(true))", "guardNew(() => playComputer())", "guardNew(() => practiceStart(", "guardNew(openFind)", "guardNew(() => hostRoom(null, false))", "guardNew(() => joinRoom(joinCode, joinName, false))"]) assert.ok(src.includes(path), path);
-  assert.match(src, /guardNew\(\(\) => \{\s*seatLocal/, 'Same phone\'s Start');
+  for (const path of ["guardNew(() => playStarter(true))", "guardNew(() => playComputer())", "guardNew(() => practiceStart(", "guardNew(openFind)", "guardNew(() => hostRoom(null, false, challengeKind))", "guardNew(() => joinRoom(joinCode, joinName, false))"]) assert.ok(src.includes(path), path);
   assert.match(src, /act === 'cpu-go'[^\n]*\n\s*guardNew\(/, 'Play Computer: asked right at the tap on the main menu'); for (const p of ["guardNew(() => challenge(uid, name, 'live'))", 'guardNew(() => answer(id, true))']) assert.ok(src.includes(p), p + ': a challenge sent or accepted starts a match, so it asks too (Play and Play a Friend themselves start nothing)');
   const main = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
   assert.equal((main.match(/guardNew\(/g) || []).length, 5, 'the links: Find Match and a room, at the start and while it runs');
@@ -67,8 +68,8 @@ test('Start a new game?: every new-match path goes through guardNew; the dialog 
   let went = 0; I.guardNew(() => { went++; });
   assert.equal(went, 0, 'asked first');
   const html = renderNewAsk();
-  assert.match(html, /Start a new game\?/); assert.match(html, /Your current match will be lost\./);
-  assert.match(html, /class="btn go" data-act="new-keep"[^>]*>Keep playing/); assert.match(html, /data-act="new-start">Start new/);
+  assert.match(html, /Game in progress/); assert.match(html, /You have a game against the computer going\./);
+  assert.match(html, /class="btn go" data-act="new-keep"[^>]*>Continue/); assert.match(html, /data-act="new-start">New game/);
   I.setNewAsk(null); T.continueHeld();
   I.guardNew(() => { went++; });
   assert.equal(went, 1, 'no saved match: straight on');

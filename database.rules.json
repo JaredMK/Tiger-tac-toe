@@ -902,6 +902,12 @@
     "dailyDue": {
       ".indexOn": ["at"]
     },
+    "dailyQueue": {
+      ".indexOn": ["at"],
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
     "daily": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

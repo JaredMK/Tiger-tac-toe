@@ -29,6 +29,7 @@ const NOTE_MAX = 300, TOKENS_MAX = 10;
 const DAILY_CHALLENGE_MS = 72 * 3600 * 1000, DAILY_MAX = 30, DAILY_KEEP_MS = 14 * 86400 * 1000, DAILY_REMIND_MS = 3 * 3600 * 1000;
 const DAILY_MIN_CLIENT = '1.42.0';                  // the first page and app with daily games: an older one is never dealt one
 const DAILY_TIMER = 'd1';
+const DAILY_CODE_MIN_CLIENT = '1.43.0';             // the first page and app with daily codes and Daily Random (Play Human, December 2026)
 // A player's entry for one daily game, from the match as it stands (pub: its players; st: its state): who they play, their
 // side, whose turn and its deadline, the moves made, the board (who holds each square: 'X', 'O' or '.'), the result once over.
 function dailyEntry(pub, st, side, t) {
@@ -80,6 +81,7 @@ function pushText(kind, name, x) {
   if (kind === 'challenge') return { title: `${n} challenges you!`, body: 'Tap to accept. The challenge ends in 5 minutes.' };
   if (kind === 'dchallenge') return { title: `${n} challenges you to a daily game!`, body: 'A day a move. Tap to accept: the challenge stays open 3 days.' };
   if (kind === 'turn') return { title: 'Your move', body: x && x.n > 1 ? `Your move against ${n}. ${x.n} games are waiting for you.` : `Your move against ${n}.` };
+  if (kind === 'dpaired') return { title: 'Daily game found', body: `You're playing ${n}: a day a move.` };
   if (kind === 'remind') return { title: 'Time is running out', body: `${Math.round(DAILY_REMIND_MS / 3600000)} hours left to move against ${n}.` };
   if (kind === 'missed') return { title: 'You missed a move', body: `Your move against ${n} was skipped. Miss another in a row and you lose.` };
   if (kind === 'over') {
@@ -96,6 +98,6 @@ const tokenOk = t => typeof t === 'string' && t.length >= 20 && t.length <= 4096
 module.exports = {
   CHALLENGE_MS, CH_KEEP_MS, CH_OUT_MAX, REQ_OUT_MAX, FRIENDS_MAX, SEARCH_MIN, SEARCH_MAX, SEARCH_PER_MIN, SOCIAL_PER_MIN, CHALLENGE_PER_MIN, PREPORT_PER_MIN, PREPORT_ALERTS,
   PRIVACY, REPORT_WHY, NOTE_MAX, TOKENS_MAX, CHALLENGE_WHY,
-  DAILY_CHALLENGE_MS, DAILY_MAX, DAILY_KEEP_MS, DAILY_REMIND_MS, DAILY_MIN_CLIENT, DAILY_TIMER, dailyEntry,
+  DAILY_CHALLENGE_MS, DAILY_MAX, DAILY_KEEP_MS, DAILY_REMIND_MS, DAILY_MIN_CLIENT, DAILY_CODE_MIN_CLIENT, DAILY_TIMER, dailyEntry,
   uidOk, idOk, searchKey, privacyOf, challengeAllowed, challengeState, checkPlayerReport, reportText, pushText, tokenOk,
 };

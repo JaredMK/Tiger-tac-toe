@@ -17,11 +17,11 @@ const { playStarter } = await import('../../src/ui/input.js');
 const { state } = await import('../../src/ui/app.js');
 const { renderBoard } = await import('../../src/ui/board.js');
 
-test('a first visit: one big Play (and Play a Friend), no setup to decide; a returning player the normal menu', () => {
+test('a first visit: one big Play (and Play Human), no setup to decide; a returning player the normal menu', () => {
   state.screen = 'menu';
   const html = renderMenu();
   assert.match(html, /data-act="first-go"/);
-  assert.match(html, /data-act="friend-go"/);
+  assert.match(html, /data-act="human-go"/);
   assert.doesNotMatch(html, /data-act="cpu-go"/);
   assert.ok(OB.firstVisit({ wins: 0, losses: 0, draws: 0 }));
   assert.ok(!OB.firstVisit({ wins: 2, losses: 1, draws: 0 }), 'an account that has played elsewhere: no first visit');

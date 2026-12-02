@@ -1,7 +1,7 @@
 // The connection: the Firebase project's config, the SDK fetched on first use, the server's time and
 // its callable functions.
 import { onAuthUser, redirectPending } from './accounts.js';
-import { setFindOn } from './matchmaking.js';
+import { setFindOn, setFindAdminOnly } from './matchmaking.js';
 import { NATIVE, clientInfo } from './platform.js';
 import { setReleases, setTimerDefault } from './releases.js';
 import { presenceUp, setNet } from './room.js';
@@ -78,6 +78,7 @@ export function loadFirebase() {
     m.onValue(m.ref(db, '.info/serverTimeOffset'), s => { serverOffset = s.val() || 0; });
     m.onValue(m.ref(db, '.info/connected'), s => onConnected(!!s.val()));
     m.onValue(m.ref(db, 'features/findMatch'), s => setFindOn(s.val() === true), () => {});
+    m.onValue(m.ref(db, 'features/findMatchAdmin'), s => setFindAdminOnly(s.val() !== false), () => {});
     m.onValue(m.ref(db, 'releases'), s => setReleases(s.val() || {}), () => {});
     m.onValue(m.ref(db, 'config/timer/spec'), s => setTimerDefault(s.val()), () => {});   // (the admin's Timer: Find Match's clock, a friend room's default)
     if (!mock) { onAuthUser(f.auth.currentUser); authM.onAuthStateChanged(f.auth, u => onAuthUser(u)); }

@@ -15,7 +15,7 @@ import { applyAccountPrefs } from '../ui/settings.js';
 import { render } from '../ui/render.js';
 import { openProfile, prof, setProf } from '../ui/screens/profile.js';
 
-import { listenSocial, socialReset } from './social.js';
+import { challengeKind, listenSocial, socialReset } from './social.js';
 import { dailyReset, listenDaily, openDaily } from './daily.js';
 import { pushStart, pushStop } from './push.js';
 export let acct = { user: null, profile: null, active: null, ready: false };   // the logged-in player (user null: a guest)
@@ -127,7 +127,7 @@ export function finishLogin() {
     if (msg && !(acct.user)) { loginMsg = msg; state.screen = 'login'; save(); return; }
   }
   if (!go || !acct.user) return;
-  afterLogin = ['find', 'profile', 'host', 'friend'].includes(go) ? go : null;
+  afterLogin = ['find', 'profile', 'host', 'friend', 'human'].includes(go) ? go : null;
   loginFinishing = true;
   if (state.screen !== 'username') state.screen = 'login';   // shows "Logging you in…" until the profile is in
   afterAccount();
@@ -239,8 +239,8 @@ export function afterAccount() {
   loginFinishing = false;
   const go = afterLogin; afterLogin = null;
   if (go === 'profile') { openProfile(acct.user.uid, 'menu'); return; }
-  if (go === 'host') { hostRoom(null, false); return; }       // logged in on the way to hosting: the room opens at once
-  state.screen = go === 'find' ? 'find' : go === 'friend' ? 'friend' : 'menu';
+  if (go === 'host') { hostRoom(null, false, challengeKind); return; }       // logged in on the way to hosting: the room opens at once
+  state.screen = go === 'find' ? 'find' : go === 'friend' ? 'friend' : go === 'human' ? 'human' : 'menu';
   save();
   if (go === 'find') startSearch();             // logged in on the way to Find Match: searching at once
 }

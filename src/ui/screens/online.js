@@ -1,16 +1,10 @@
 // The online screens: Play a Friend, Join.
-import { scTypes } from '../../core/chaos.js';
 import { NAME_MAX, playerName } from '../../core/match.js';
-import { setupSpec, timerLabel } from '../../core/timer.js';
 import { other } from '../../core/util.js';
-import { INFO, SC_ONLY, TYPES } from '../../games/index.js';
 import { acct, loggedIn } from '../../net/accounts.js';
-import { visibleTypes } from '../../net/releases.js';
 import { joinCode, joinName, leaveLoses, net, online, room } from '../../net/room.js';
-import { advOpen, esc, state } from '../app.js';
-import { byName, gamesCount } from './setup.js';
-import { CHEV, ICONS, gameIcon, toon } from '../art.js';
-import { bubble, panel } from '../comic.js';
+import { esc, state } from '../app.js';
+import { CHEV } from '../art.js';
 import { joinAsk, newAsk } from '../input.js';
 
 /* ----- online screens ----- */
@@ -18,27 +12,15 @@ export function renderJoin() {
   const o = online(), seated = !!(o && o.me && o.joined);
   const hostSide = o && o.me ? other(o.me) : null;
   const hostName = seated && room && room.players && room.players[hostSide] ? room.players[hostSide].name : null;
-  const timer = room && room.setup ? setupSpec(room.setup) : 'off';
-  // Seated: the game as separate labelled lines, like the other setup screens.
-  const sc = !!(room && room.setup && room.setup.chaos);
-  const pool = TYPES.filter(t => (visibleTypes().includes(t) || (room && room.setup && room.setup.games && room.setup.games[t])) && (sc ? scTypes().includes(t) : !SC_ONLY.includes(t)));   // the games this guest knows of, and the host's (an admin host may deal games on test); Super Chaos deals only its own
-  const games = room && room.setup && room.setup.games ? pool.filter(t => room.setup.games[t] !== false) : pool;
-  const on = new Set(games), list = byName(pool);
-  const info = seated && room ? `<div class="jinfo">
-      <div class="field"><span>Opponent</span><div class="namebox">${esc(hostName || 'the host')}</div></div>
-      ${sc ? '' : `<div class="field"><span>Timer</span><div class="namebox">${timerLabel(timer)}</div></div>`}
-      <div class="adv jgames${advOpen ? ' open' : ''}"><button class="adv-h" data-act="adv" aria-expanded="${advOpen}"><span>Mini-games</span><small>${gamesCount(games.length, pool.length)}</small><i class="chev">${CHEV}</i></button>
-        ${advOpen ? `<div class="games">${list.map(t => `<div class="chk ro${on.has(t) ? '' : ' off'}"><input type="checkbox" disabled${on.has(t) ? ' checked' : ''} aria-label="${esc(INFO[t].name)}: ${on.has(t) ? 'on' : 'off'}">${gameIcon(t)}<span>${INFO[t].name.replace(/\//g, '/<wbr>')}</span></div>`).join('')}</div>` : ''}</div>
-    </div>` : '';
   const status = net.status === 'error' ? `<div class="warn">${esc(net.msg)}</div>`
-    : seated && room ? `${info}<div class="status ok">Waiting for <b>${esc(hostName || 'the host')}</b> to start…</div>`
+    : seated && room ? `<div class="status ok">Joined <b>${esc(hostName || 'the host')}</b>'s game · starting…</div>`
     : o && net.status === 'connecting' ? `<div class="status">${esc(net.msg)}</div>`
     : o ? '<div class="status">Connected · waiting for the host…</div>' : '';
   const form = o ? '' : `${loggedIn() ? `<div class="field"><span>You play as</span><div class="namebox">${esc(acct.profile.username)}</div></div>` : `<label class="field"><span>Your name</span><input id="jname" value="${esc(joinName)}" maxlength="${NAME_MAX}" placeholder="Your name" autocomplete="off" autocapitalize="words"></label>`}
     <label class="field"><span>Room code</span><input id="jcode" class="codein" value="${esc(joinCode)}" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="latin"></label>`;
   return `<main class="scr setup cc calm join-scr">
-    <div class="bar"><button class="back" data-act="lobby-back" aria-label="${o ? 'Leave the room and go back' : 'Back to Play a Friend'}">${CHEV}Back</button>
-      <div class="ttl"><b>Join game</b><small>${o ? `Room ${esc(o.code)}` : ''}</small></div></div>
+    <div class="bar"><button class="back" data-act="lobby-back" aria-label="${o ? 'Leave the room and go back' : 'Back to Play Human'}">${CHEV}Back</button>
+      <div class="ttl"><b>Join with a code</b><small>${o ? `Room ${esc(o.code)}` : ''}</small></div></div>
     <div class="setup-box" data-keep-scroll="setup">${form}${status}${o && net.status === 'error' ? '<button class="primary" data-act="rejoin">Try again</button>' : ''}</div>
     ${o ? '' : `<div class="setup-foot"><button class="primary" data-act="join">Join</button></div>`}</main>`;
 }
@@ -54,8 +36,8 @@ export function renderJoinAsk() {
 // the big button, goes back into it; Start new gives it up. A flat ink-framed card like the other dialogs.
 export function renderNewAsk() {
   if (!newAsk) return '';
-  return `<div class="flash pause ask newask" role="dialog" aria-modal="true" aria-label="Start a new game?"><div class="card"><h2>Start a new game?</h2>
-    <p>Your current match will be lost.</p>
-    <div class="row"><button class="btn go" data-act="new-keep" autofocus>Keep playing</button><button class="btn" data-act="new-start">Start new</button></div></div></div>`;
+  return `<div class="flash pause ask newask" role="dialog" aria-modal="true" aria-label="Game in progress"><div class="card"><h2>Game in progress</h2>
+    <p>You have a game against the computer going. Continue it, or start a new game? (A new game ends that one.)</p>
+    <div class="row"><button class="btn go" data-act="new-keep" autofocus>Continue</button><button class="btn" data-act="new-start">New game</button></div></div></div>`;
 }
 

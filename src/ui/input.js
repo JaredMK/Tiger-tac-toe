@@ -59,7 +59,7 @@ import { challengeKind, setChallengeKind, setNotify, answer, cancelSent, challen
 import { setMoreFor } from './screens/social.js';
 import { toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
-import { daily, dailyNext, isDailyMatch, leaveDaily, openDaily } from '../net/daily.js';
+import { daily, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, openDaily } from '../net/daily.js';
 import { shareResult } from './sharecard.js';
 
 
@@ -274,8 +274,6 @@ export function init() {
       guardNew(() => { const v = normCpu(state.setup); v.pick = 'X'; v.level = 'easy'; state.setup.mode = 'two'; state.setup.vs = 'cpu'; playComputer(); });
     } else if (act === 'cpu-go') {               // the main menu: Play Computer, its setup (You vs Computer, your side, mini-games, level), then Start
       guardNew(() => { state.setup.mode = 'two'; state.setup.vs = 'cpu'; normSetup(state.setup); normCpu(state.setup); state.screen = 'setup'; setAdvOpen(false); commit(); });   // (a saved match: asked right here, as the player taps to play a new game)
-    } else if (act === 'same-go') {              // Play a Friend: Same phone, two people on this phone (its setup: names, sides, mini-games)
-      state.setup.mode = 'two'; state.setup.vs = 'same'; normSetup(state.setup); normLocal(state.setup).p2 = scPicked() ? 'cpu' : 'human'; state.screen = 'setup'; setAdvOpen(false); commit();
     } else if (act === 'cside') {                // Play Computer: your side, X, O or Random (drawn at every start)
       normCpu(state.setup).pick = ['X', 'O', 'random'].includes(el.dataset.side) ? el.dataset.side : 'random'; save(); commit();
     } else if (act === 'clevel') {               // Play Computer: the computer's level, Easy, Normal or Hard
@@ -285,8 +283,6 @@ export function init() {
       if (isHost()) { state.online.chaos = scMode(); commit(); dbSetup({ chaos: state.online.chaos }); return; }   // (only the Super Chaos games among those on are dealt)
       if (scPicked() && state.screen === 'setup') normLocal(state.setup).p2 = 'cpu';
       commit();
-    } else if (act === 'lside') {                // Same phone: player 1's side, X, O or Random (drawn at every start)
-      normLocal(state.setup).pick = ['X', 'O', 'random'].includes(el.dataset.side) ? el.dataset.side : 'X'; commit();
     } else if (act === 'review') {               // the results screen: look back over the final board
       if (state.winner) { state.screen = 'review'; state.zoom = null; render(); }
     } else if (act === 'review-sq') {
@@ -329,7 +325,16 @@ export function init() {
       rematchCancel();
     } else if (act === 'play-go') {               // (the Play screen is gone: its ways to play are on the main menu)
       state.screen = 'menu'; setNote(''); commit();
-    } else if (act === 'friend-go') {             // Play: Play a Friend (find a player and challenge them, friends, what is waiting; Host, Join, or Same phone)
+    } else if (act === 'human-go') {              // the main menu: Play Human (Join with a code; Live or Daily: Random, Challenge a friend, Invite with a code)
+      state.screen = 'human'; setNet('idle', ''); setNote(''); setMenuNote(''); commit(); connectQuiet();
+    } else if (act === 'rand-go') {               // Play Human's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
+      if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('human'); return; } dailySeek(); return; }
+      if (activeElsewhere()) openFind(); else guardNew(openFind);
+    } else if (act === 'live-open') {             // Active Games: the live match under way (held at the page's load, or left for the menu)
+      if (activeElsewhere()) openFind(); else resumeMatch();
+    } else if (act === 'daily-unseek') {          // Active Games: stop looking for a daily opponent
+      dailyUnseek();
+    } else if (act === 'friend-go') {             // Play Human: Challenge a friend (find a player and challenge them, friends, what is waiting)
       state.screen = 'friend'; setNet('idle', ''); setNote(''); commit(); connectQuiet();
       if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for here, the first time, never at its start: net/push.js)
     } else if (act.startsWith('so-')) {           // friends, challenges, blocks, reports (net/social.js, ui/screens/social.js)
@@ -385,15 +390,15 @@ export function init() {
     } else if (act === 'hist-close') {
       setHist(null); state.screen = 'profhist'; render();
     } else if (act === 'lobby-back') {           // the online screens go back one step; a lobby is left cleanly
-      if (state.online) leaveLobby(); else { state.screen = 'friend'; setNet('idle', ''); commit(); }
+      if (state.online) leaveLobby(); else { state.screen = 'human'; setNet('idle', ''); commit(); }
     } else if (act === 'host') {                  // hosting needs an account: logged out, the login first, then straight back to Host
       setAdvOpen(false);
       if (!loggedIn()) { needAccount('host'); return; }
-      guardNew(() => hostRoom(null, false));
+      guardNew(() => hostRoom(null, false, challengeKind));
     } else if (act === 'share-result') {          // the win screen: the result card, through the share sheet (ui/sharecard.js)
       shareResult();
     } else if (act === 'host-retry') {
-      hostRoom(state.online && room ? state.online.code : null, !!room);
+      hostRoom(state.online && room ? state.online.code : null, !!room, state.online && state.online.roomKind);
     } else if (act === 'join-go') {
       state.screen = 'join'; state.online = null; setNet('idle', ''); render();
     } else if (act === 'join') {

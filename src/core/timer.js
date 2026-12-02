@@ -190,14 +190,10 @@ export function settleClock(t, now, inc) {
   t.bank[p] = Math.max(0, Math.round(t.bank[p] - Math.max(0, now - start)));
   if (inc && t.bank[p] > 0) t.bank[p] += (t.inc || 0) * 1000;
 }
-// A move that keeps the turn (a Risky Rolls roll, a Sea Battle hit, a letter found): a match clock stands still while
-// it plays out (its replay's length), so the player's time runs only while they can act.
-export function holdClock(st, entries) {
-  const t = st.timer;
-  if (!matchClock(t) || st.winner || t.deadline == null || !entries || !entries.length) return false;
-  t.deadline += replayMs(entries);
-  return true;
-}
+// A move that keeps the turn (a Risky Rolls roll, a Sea Battle hit, a letter found). Until December 2026 a match clock
+// stood still while it played out; now (the owner's rule for live games: the clock runs for the player's whole turn,
+// the mini-game included) nothing is held: the deadline stays where the turn set it. Kept as a name for older callers.
+export function holdClock(st, entries) { void st; void entries; return false; }
 // Each player's time left now (ms), as both phones show it: the player on the move's counts down from their
 // turn's start (not begun: their full bank), the other's stands. null without a match clock.
 export function clockLeft(t, now) {

@@ -3,7 +3,7 @@
 // the moves they have seen played back); a game is opened from it as Resume match opens one (net/matchmaking.js enterGame),
 // the other side's moves since `seen` played back once, condensed (net/room.js applyMatch); leaving one is never a
 // resignation (Your games); the in-game menu's Resign is. Never a live layer, never the 2-minute offline rule (the server's).
-import { fb } from './connect.js';
+import { fb, call } from './connect.js';
 import { connectQuiet } from './accounts.js';
 import { enterGame } from './matchmaking.js';
 import { presenceDown, stopLobby, stopListening } from './room.js';
@@ -14,10 +14,37 @@ import { render } from '../ui/render.js';
 export const DAILY_KEEP_MS = 14 * 86400 * 1000;
 export let daily = {};                                        // game id -> its entry
 let uidNow = null;
-export function dailyReset() { daily = {}; uidNow = null; }
+export let seeking = null;                                    // Daily Random: { at } while this player waits in the queue (dailyQueue/{uid})
+export function dailyReset() { daily = {}; uidNow = null; seeking = null; }
 export function listenDaily(uid) {
   uidNow = uid;
-  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { daily = s.val() || {}; render(); }, () => {})];
+  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { daily = s.val() || {}; render(); }, () => {}),
+    fb.m.onValue(fb.m.ref(fb.db, `dailyQueue/${uid}`), s => { seeking = s.val() || null; render(); }, () => {})];
+}
+// Daily Random (December 2026): the next player waiting, or the queue. Paired: into the game at once. Waiting: back to
+// Active Games, where "Looking for an opponent" stands with Cancel until someone comes (a push tells them, 'dpaired').
+const SEEK_WHY = { update: 'Update the game to play daily games.', dmax: 'You have too many daily games going. Finish some first.', closed: 'Random is not open yet.', games: "Couldn't deal a game. Try again." };
+export let seekBusy = false;
+export async function dailySeek() {
+  if (seekBusy) return;
+  seekBusy = true; setMenuNote(''); render();
+  try {
+    const r = await call('dailySeek', {});
+    seekBusy = false;
+    if (r && r.ok && r.paired && r.game) { await openDailySoon(r.game); return; }
+    if (r && r.ok && r.waiting) { seeking = seeking || { at: Date.now() }; setMenuNote("You're in the queue. Your game shows up here when someone joins."); state.screen = 'games'; commit(); return; }
+    setMenuNote(SEEK_WHY[r && r.reason] || "Couldn't join the queue. Try again."); commit();
+  } catch (e) { seekBusy = false; setMenuNote((e && e.details && e.details.update) ? SEEK_WHY.update : 'No connection. Try again.'); commit(); }
+}
+export async function dailyUnseek() {
+  seeking = null; setMenuNote(''); render();
+  try { await call('dailyUnseek', {}); } catch (e) { /* the entry ages out on the server */ }
+}
+// A game just made (a daily code joined, Daily Random paired, a challenge accepted): its entry reaches this phone's list a
+// moment after the server answers; wait for it (3 s at most), then open it.
+export async function openDailySoon(id) {
+  for (let k = 0; k < 20 && !daily[id]; k++) await new Promise(ok => setTimeout(ok, 150));
+  return openDaily(id);
 }
 const list = () => Object.entries(daily || {}).map(([id, g]) => Object.assign({ id }, g || {}));
 export const now = () => Date.now();

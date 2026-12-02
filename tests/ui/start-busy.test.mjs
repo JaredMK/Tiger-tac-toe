@@ -1,4 +1,5 @@
-// Start game (the host's lobby): the button answers the tap at once ("Starting…" with a spinner, disabled, no more taps),
+// Start game (the host's lobby; December 2026: a code room starts by itself as the friend joins, and Start shows only as a
+// fallback once the friend has been in 4 s without a start): the button answers the tap at once ("Starting…" with a spinner, disabled, no more taps),
 // and the start request is sent once however many taps come while it runs; it stays busy until the match's board comes
 // (the room's game: enterRoomGame) and lets go on a refusal or an error. Rendered in Node with the browser's names stubbed.
 import test from 'node:test';
@@ -14,7 +15,7 @@ const C = await import('../../src/net/connect.js');
 const R = await import('../../src/net/room.js');
 
 const lobby = () => {
-  state.online = { role: 'host', code: 'ABCDE', me: 'X', joined: true, shownSeq: null, matchId: null };
+  state.online = { role: 'host', code: 'ABCDE', me: 'X', joined: true, joinedAt: Date.now() - 5000, shownSeq: null, matchId: null };
   state.setup.mode = 'online'; state.screen = 'setup'; state.setup.names = { X: 'Ann', O: 'Bo' };
   R.setLobby({ players: { X: { uid: 'a', name: 'Ann' }, O: { uid: 'b', name: 'Bo' } }, status: 'lobby', setup: {} });
   R.setNet('connected', '');
@@ -24,16 +25,16 @@ C.setConnected(true);
 
 test('Start game: one tap turns the button into Starting… (disabled, a spinner) before the server answers; more taps send nothing more', async () => {
   lobby();
-  assert.match(renderMain(), /data-act="start"[^>]*>Start match</, 'the lobby ready: Start match');
+  assert.match(renderMain(), /data-act="start"[^>]*><b>Start!</, 'the lobby ready: Start match');
   const calls = [];
   let answer = null;
   C.setCall((name, data) => { calls.push({ name, data }); return new Promise(ok => { answer = ok; }); });
   const p1 = R.startOnline();
   assert.equal(R.starting(), true, 'busy at once, before any answer');
   const html = renderMain();
-  assert.match(html, /<button class="primary busy" data-act="start" disabled[^>]*>.*Starting…<\/button>/, 'the button says Starting… and takes no taps');
+  assert.match(html, /<button class="pn y big m-start busy" data-act="start" disabled[^>]*>.*Starting…<\/b><\/button>/, 'the button says Starting… and takes no taps');
   assert.match(html, /class="spinr"/, 'with a spinner');
-  assert.doesNotMatch(html, />Start match</);
+  assert.doesNotMatch(html, /<b>Start!</);
   await R.startOnline(); await R.startOnline();                                   // two more taps while it starts
   assert.equal(calls.length, 1, 'one startRoom request, however many taps');
   assert.equal(calls[0].name, 'startRoom'); assert.equal(calls[0].data.code, 'ABCDE');
@@ -51,7 +52,7 @@ test('Start game refused or failed: the button comes back, with the reason in th
   await R.startOnline();
   assert.equal(R.starting(), false);
   assert.match(R.net.msg, /No mini-game can be dealt/);
-  assert.match(renderMain(), /data-act="start"[^>]*>Start match</);
+  assert.match(renderMain(), /data-act="start"[^>]*><b>Start!</);
   lobby();
   C.setCall(() => Promise.reject(new Error('offline')));
   await R.startOnline();

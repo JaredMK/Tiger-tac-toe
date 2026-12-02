@@ -1025,3 +1025,17 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .sokind .pk small { font: 400 13px 'Comic Neue', sans-serif; text-transform: none; letter-spacing: 0; }
 .cc .sokindtx { margin: 0 2px 4px; }
 .cc .sokindtx .sogames { display: inline; min-height: 0; padding: 0; margin-left: 4px; }
+/* The December 2026 rework: Play Human, the code room's lobby, Active Games. */
+.human-scr.cc .setup-box { gap: 12px; }
+.human-scr.cc .setup-box > .pn { min-height: 62px; margin: 10px 8px 0; }
+.cc .hmways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 6px 8px 4px; }
+.cc .hmways > .pn { min-height: 60px; }
+.cc .hmways > .pn .sobadge, .menu .pn .sobadge { margin-left: 8px; }
+.cc .hostkind { margin: 4px 2px 0; font: 400 16px 'Comic Neue', sans-serif; text-align: center; }
+.cc .hostkind b { font-family: 'Bangers', sans-serif; font-weight: 400; letter-spacing: .04em; font-size: 19px; margin-right: 4px; }
+.scr.menu .pn.none { filter: grayscale(.8); }
+.cc .dgkind { flex: none; margin-left: 4px; padding: 0 5px; border: 2px solid #161210; font: 700 11px 'Comic Neue', sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: .04em; line-height: 15px; }
+.cc .dgkind.live { background: #e5432a; color: #fff; } .cc .dgkind.daily { background: #fff7d6; } .cc .dgkind.cpu { background: #2a8bd6; color: #fff; }
+.cc .dgseek .dgopen.ro { display: grid; grid-template-columns: 44px minmax(0, 1fr); background: #fff; border-style: dashed; }
+.cc .dgsnap.spin { background: #fff; border: 3px solid #161210; border-top-color: #e5432a; border-radius: 50%; padding: 0; width: 32px; height: 32px; margin: 4px; animation: dgspin 1s linear infinite; }
+@keyframes dgspin { to { transform: rotate(360deg); } }

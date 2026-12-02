@@ -122,6 +122,9 @@ async function login(p, email, uname) {
 async function challengeFlow(host, guest) {
   const fails = [];
   const gname = await guest.ev(() => window.acct.profile.username);
+  await host.page.click('[data-act="human-go"]');                 // Play Human: Live, then Challenge a friend (December 2026)
+  await host.page.click('[data-act="so-kind"][data-v="live"]');
+  await shot(host, 'c0-human');
   await host.page.click('[data-act=\"friend-go\"]');
   await host.page.waitForSelector('#sosearch', { timeout: 10000 });
   await host.page.fill('#sosearch', gname.slice(0, 6));
@@ -130,16 +133,16 @@ async function challengeFlow(host, guest) {
   await host.page.click(`.sores [data-act="so-add"][data-name="${gname}"]`);
   await host.page.waitForSelector(`.sores [data-name="${gname}"] ~ .sotag, .sorow:has([data-name="${gname}"]) .sotag`, { timeout: 10000 }).catch(() => fails.push('host: the friend request did not show as Requested'));
   await shot(host, 'c1-search');
-  if (await host.page.$('[data-act="so-kind"][data-v="live"]')) await host.page.click('[data-act="so-kind"][data-v="live"]');   // (the switch: Live)
   await host.page.click(row);
   const sentOk = await until(host, () => window.state.screen === 'challenge' && /Waiting for/.test(document.body.textContent), 10000, 'the challenge sent: its waiting screen');
   if (sentOk) return fails.concat(sentOk);
   await shot(host, 'c2-waiting');
   const ban = await until(guest, () => !!document.querySelector('.chban [data-act="so-yes"]'), 10000, 'the challenge banner on the guest\'s menu');
   if (ban) return fails.concat(ban);
-  const badge = await guest.ev(() => (document.querySelector('[data-act="friend-go"] .sobadge') || {}).textContent || '');
-  if (badge !== '2') fails.push(`guest: Play's count reads "${badge}", not 2 (the challenge and the friend request)`);
+  const badge = await guest.ev(() => (document.querySelector('[data-act="human-go"] .sobadge') || {}).textContent || '');
+  if (badge !== '2') fails.push(`guest: Play Human's count reads "${badge}", not 2 (the challenge and the friend request)`);
   await shot(guest, 'c3-banner');
+  await guest.page.click('[data-act="human-go"]');
   await guest.page.click('[data-act=\"friend-go\"]');
   await guest.page.waitForSelector('.soin [data-act="so-yes"]', { timeout: 10000 }).catch(() => fails.push('guest: the challenge not listed on Play a Friend'));
   await shot(guest, 'c4-inbox');
@@ -173,14 +176,15 @@ async function dailyFlow(host, guest) {
   const fails = [];
   const gname = await guest.ev(() => window.acct.profile.username);
   for (const p of [host, guest]) for (let k = 0; k < 20 && !(await p.ev(() => !!document.querySelector('[data-act="cpu-go"]'))); k++) { const b = await p.page.$('[data-act="menu"], [data-act="leave"]'); if (b) await b.click().catch(() => {}); await sleep(300); }
+  await host.page.click('[data-act="human-go"]');
+  await host.page.click('[data-act="so-kind"][data-v="daily"]');   // (Play Human's switch: Daily)
+  await host.page.waitForSelector('[data-act="so-kind"][data-v="daily"][aria-checked="true"]', { timeout: 5000 });
+  await shot(host, 'd1-daily-switch');
   await host.page.click('[data-act=\"friend-go\"]');
   await host.page.waitForSelector('#sosearch', { timeout: 10000 });
   await host.page.fill('#sosearch', gname.slice(0, 6));
   const row = `.sores [data-act="so-ch"][data-name="${gname}"]`;
   try { await host.page.waitForSelector(row, { timeout: 10000 }); } catch (e) { return [`host: ${gname} not found by search`]; }
-  await host.page.click('[data-act="so-kind"][data-v="daily"]');   // (the switch: Daily)
-  await host.page.waitForSelector('[data-act="so-kind"][data-v="daily"][aria-checked="true"]', { timeout: 5000 });
-  await shot(host, 'd1-daily-switch');
   await host.page.click(row);
   const sent = await until(host, () => /Daily challenge sent/.test(document.body.textContent), 10000, 'the daily challenge sent');
   if (sent) return [sent];
@@ -195,11 +199,11 @@ async function dailyFlow(host, guest) {
   const [onMove, waiting] = mine ? [guest, host] : [host, guest];
   // the host: the main menu's Daily games opens Your games, the game on it (its turn or theirs)
   await host.ev(() => { window.state.screen = 'menu'; window.render(); });
-  await host.page.waitForSelector('main.menu [data-act="games"]', { timeout: 10000 }).catch(() => fails.push('host: no Daily games on the main menu'));
+  await host.page.waitForSelector('main.menu [data-act="games"]', { timeout: 10000 }).catch(() => fails.push('host: no Active Games on the main menu'));
   await shot(host, 'd3-menu');
   await host.page.click('main.menu [data-act="games"]').catch(() => {});
   for (let k = 0; k < 20 && !(await host.ev(() => !!document.querySelector('[data-act="daily-open"]'))); k++) await sleep(300);
-  if (!(await host.ev(() => !!document.querySelector('[data-act="daily-open"]')))) fails.push('host: the daily game not on Your games');
+  if (!(await host.ev(() => !!document.querySelector('[data-act="daily-open"]')))) fails.push('host: the daily game not on Active Games');
   await shot(host, 'd3-games');
   if (onMove === host) { await host.page.click('[data-act="daily-open"]'); await until(host, () => window.state.online && window.state.online.mode === 'daily' && window.state.screen === 'board', 15000, 'the host in the game'); await sleep(3800); }
   const clock = await onMove.ev(() => (document.getElementById('clock') || document.querySelector('.pclk, .clock') || {}).textContent || document.body.textContent.match(/\d+h \d+m/) && document.body.textContent.match(/\d+h \d+m/)[0] || '');
@@ -218,38 +222,83 @@ async function dailyFlow(host, guest) {
   return fails;
 }
 
+// Back to the main menu from wherever a phone is (a daily game's menu, a list, a result).
+async function toMenu(p) {
+  for (let k = 0; k < 20 && !(await p.ev(() => !!document.querySelector('main.menu [data-act="cpu-go"]'))); k++) {
+    if (await p.ev(() => window.state.online && window.state.online.mode === 'daily')) { await p.page.click('[data-act="pause"]').catch(() => {}); await p.page.click('[data-act="daily-back"]', { timeout: 3000 }).catch(() => {}); }
+    const b = await p.page.$('[data-act="menu"], [data-act="leave"], [data-act="lobby-back"]'); if (b) await b.click().catch(() => {}); await sleep(300);
+  }
+}
+// A daily code (December 2026): the host, on Play Human with Daily, invites with a code; the friend joins with it and both
+// land in the daily game at once (no Start), which then sits on each one's Active Games.
+async function dailyCodeFlow(host, guest) {
+  const fails = [];
+  for (const p of [host, guest]) await toMenu(p);
+  await host.page.click('[data-act="human-go"]');
+  await host.page.click('[data-act="so-kind"][data-v="daily"]');
+  await host.page.click('[data-act="host"]');
+  const open = await until(host, () => window.state.online && window.state.online.code && /Waiting for friend/.test(document.body.textContent), 20000, 'the daily room opened');
+  if (open) return [open];
+  await shot(host, 'k1-daily-lobby');
+  const code = await host.ev(() => window.state.online.code);
+  await guest.page.click('[data-act="human-go"]');
+  await guest.page.click('[data-act="join-go"]'); await guest.page.waitForSelector('#jcode', { timeout: 10000 });
+  await guest.page.fill('#jcode', code);
+  await guest.page.click('[data-act="join"]');
+  for (const p of [guest, host]) { const bad = await until(p, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'in the daily game from the code'); if (bad) fails.push(bad); }
+  const [g1, g2] = [await host.ev(() => window.state.online && window.state.online.game), await guest.ev(() => window.state.online && window.state.online.game)];
+  if (!fails.length && g1 !== g2) fails.push(`daily code: different games (${g1}, ${g2})`);
+  await sleep(3800); await shot(guest, 'k2-daily-board');
+  for (const p of [host, guest]) await toMenu(p);
+  return fails;
+}
+// Daily Random (December 2026): the first player waits (back on Active Games, the search with Cancel); the second is
+// paired with them at once and lands in the game; the first finds it on Active Games.
+async function dailyRandomFlow(host, guest) {
+  const fails = [];
+  for (const p of [host, guest]) await toMenu(p);
+  await host.page.click('[data-act="human-go"]');
+  await host.page.click('[data-act="so-kind"][data-v="daily"]');
+  await shot(host, 'q0-human-daily');
+  await host.page.click('[data-act="rand-go"]');
+  const wait = await until(host, () => window.state.screen === 'games' && !!document.querySelector('.dgseek [data-act="daily-unseek"]'), 15000, 'Daily Random: waiting on Active Games');
+  if (wait) return [wait];
+  await shot(host, 'q1-seeking');
+  await guest.page.click('[data-act="human-go"]');
+  await guest.page.click('[data-act="so-kind"][data-v="daily"]');
+  await guest.page.click('[data-act="rand-go"]');
+  const paired = await until(guest, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'Daily Random: the second player in the game');
+  if (paired) fails.push(paired);
+  const listed = await until(host, () => !document.querySelector('.dgseek') && document.querySelectorAll('[data-act="daily-open"]').length > 0, 15000, 'Daily Random: the game on the first player\'s Active Games');
+  if (listed) fails.push(listed);
+  await shot(host, 'q2-active');
+  for (const p of [host, guest]) await toMenu(p);
+  return fails;
+}
+
 // One game: a fresh room, the friend in it, the mini-games set to this one, Start game, the first move.
 async function playOne(host, guest, type, out) {
   const fails = [], t = {};
   const fail = s => { if (s) fails.push(s); return !!s; };
-  // the host opens a room
-  await host.page.click('[data-act=\"friend-go\"]'); await host.page.waitForSelector('[data-act="host"]', { timeout: 10000 });
+  // the host opens a room (Play Human, Live, Invite with a code: December 2026, no options, it starts as the friend joins)
+  for (const p of [host, guest]) if (await p.ev(() => !!document.querySelector('main.menu [data-act="human-go"]'))) await p.page.click('[data-act="human-go"]');
+  await host.page.waitForSelector('[data-act="host"]', { timeout: 10000 });
+  await host.page.click('[data-act="so-kind"][data-v="live"]').catch(() => {});
   await host.page.click('[data-act="host"]');
-  if (fail(await until(host, () => window.state.online && window.state.online.code && window.state.online.code.length === 5, 20000, 'the room opened'))) return fails;
+  if (fail(await until(host, () => window.state.online && window.state.online.code && window.state.online.code.length === 5 && /Waiting for friend/.test(document.body.textContent), 20000, 'the room opened'))) return fails;
   const code = await host.ev(() => window.state.online.code);
-  // the mini-games: this one alone (the lobby's own checklist: Deselect all, then its box)
-  await host.page.click('[data-act="adv"]').catch(() => {});
-  await host.page.waitForSelector('[data-act="games-none"]', { timeout: 5000 }).catch(() => {});
-  await host.page.click('[data-act="games-none"]').catch(() => {});
-  await sleep(250);                                                                   // (Deselect all redraws the sheet: a box found before it is gone)
-  const sel = `label.chk input[data-t="${type}"]`;
-  if (!(await host.page.$(sel))) { fails.push(`${type}: not in the host's checklist`); return fails; }
-  for (let k = 0; k < 3; k++) { try { await host.page.click(sel, { timeout: 5000 }); break; } catch (e) { if (k === 2) throw e; await sleep(300); } }
-  await host.page.click('.gsheet [data-act="adv"]', { timeout: 5000 }).catch(() => {});   // Done: the checklist is a sheet over the lobby (December 2026), closed before Start
-  await sleep(400);                                                                  // (the setup's write to the room)
-  // the friend joins with the code
-  await guest.page.click('[data-act=\"friend-go\"]'); await guest.page.waitForSelector('[data-act="join-go"]', { timeout: 10000 });
+  // this game alone (the room's own setup, as an admin's tools would: the page itself deals every released mini-game)
+  await host.ev(async t => { await window.fb.m.update(window.roomRef('setup'), { games: { [t]: true } }); }, type);
+  if (!out.length) await shot(host, 'r1-lobby');
+  // the friend joins with the code: the match starts at once
+  await guest.page.waitForSelector('[data-act="join-go"]', { timeout: 10000 });
   await guest.page.click('[data-act="join-go"]'); await guest.page.waitForSelector('#jcode', { timeout: 10000 });
   await guest.page.fill('#jcode', code);
-  await guest.page.click('[data-act="join"]');
-  if (fail(await until(guest, () => window.state.online && window.state.online.joined && window.state.online.me, 20000, 'joined the room'))) return fails;
-  if (fail(await until(host, () => window.state.online && window.state.online.me && !!document.querySelector('[data-act="start"]:not([disabled])'), 20000, 'Start game ready (the friend seated)'))) return fails;
-  // Start game: the button answers at once, the server makes the match, both phones reach the board
+  if (!out.length) await shot(guest, 'r2-join');
   const t0 = Date.now();
   const startedAt = host.calls.length;
-  await host.page.click('[data-act="start"]');
-  t.busy = await host.ev(() => new Promise(ok => { const t0 = performance.now(); const f = () => { const b = document.querySelector('[data-act="start"]'); if (!b || b.disabled || /Starting/.test(b.textContent) || window.state.screen !== 'setup') return ok(Math.round(performance.now() - t0)); if (performance.now() - t0 > 5000) return ok(-1); requestAnimationFrame(f); }; f(); }));
-  await host.ev(() => { const b = document.querySelector('[data-act="start"]'); if (b) b.click(); });   // a second tap while it starts (a disabled button takes none): one match, no error
+  await guest.page.click('[data-act="join"]');
+  t.busy = 0;
   const onBoard = async p => {                                                        // the match reached (its board, or the side reveal over it)
     for (let k = 0; ; k++) {
       const ok = await p.ev(() => !!(window.state.online && window.state.online.kind === 'mm' && window.state.squares && window.state.squares.length === 9 && (window.state.screen === 'board' || document.querySelector('.vsintro'))));
@@ -261,9 +310,9 @@ async function playOne(host, guest, type, out) {
   };
   const bothIn = await Promise.all([host, guest].map(onBoard));
   t.boards = Date.now() - t0;
-  log(`    ${type}: start tapped; busy after ${t.busy} ms; host on the board after ${t.hostBoard} ms, guest after ${t.guestBoard} ms; calls: ${host.calls.slice(startedAt).map(c => c.fn + ' ' + c.ms + 'ms').join(', ') || 'none seen'}`);
+  log(`    ${type}: joined; host on the board after ${t.hostBoard} ms, guest after ${t.guestBoard} ms; calls: ${host.calls.slice(startedAt).map(c => c.fn + ' ' + c.ms + 'ms').join(', ') || 'none seen'}`);
   if (bothIn.some(Boolean)) { bothIn.filter(Boolean).forEach(fail); await shot(host, type + '-start'); await shot(guest, type + '-start'); return fails; }
-  const sc = host.calls.slice(startedAt).find(c => c.fn === 'startRoom'); t.server = sc ? sc.ms : null;
+  const sc = guest.calls.slice(0).reverse().find(c => c.fn === 'joinRoom'); t.server = sc ? sc.ms : null;
   const games = await host.ev(() => window.state.online.game); const gamesG = await guest.ev(() => window.state.online.game);
   if (games !== gamesG) fails.push(`${type}: the two phones are in different matches (${games} / ${gamesG})`);
   for (const p of [host, guest]) { const b = await p.page.$('[data-act="intro-close"]'); if (b) await b.click().catch(() => {}); }   // the side reveal
@@ -331,6 +380,28 @@ async function playOne(host, guest, type, out) {
   return fails;
 }
 
+// One computer game at a time (December 2026): a computer match left for the menu is in Active Games, and Play Computer
+// asks first (Continue or New game). SMOKE_SHOTS saves the menu, the question and Active Games (g1-g3).
+async function cpuHeldFlow(host) {
+  const fails = [], fail = m => m && fails.push(m);
+  await toMenu(host);
+  await host.page.click('[data-act="cpu-go"]'); await sleep(600);
+  await host.page.click('[data-act="start"]');
+  if (fail(await until(host, () => window.state.screen === 'board' && Array.isArray(window.state.squares), 10000, 'the computer match'))) return fails;
+  await sleep(4000);                                              // (the side reveal)
+  await host.ev(() => { window.state.screen = 'menu'; window.commit(); });
+  await sleep(800); await shot(host, 'g1-menu-held');
+  await host.page.click('[data-act="cpu-go"]');
+  if (fail(await until(host, () => !!document.querySelector('[data-act="new-keep"]'), 5000, 'the Continue / New game question'))) return fails;
+  await shot(host, 'g2-cpu-ask');
+  await host.page.click('[data-act="new-keep"]');
+  if (fail(await until(host, () => window.state.screen === 'board', 5000, 'Continue back into the match'))) return fails;
+  await host.ev(() => { window.state.screen = 'games'; window.commit(); });
+  if (fail(await until(host, () => !!document.querySelector('[data-act="continue"]'), 5000, 'the computer game in Active Games'))) return fails;
+  await shot(host, 'g3-active-cpu');
+  await toMenu(host);
+  return fails;
+}
 async function main() {
   const { chromium } = require('playwright');
   const srv = await serveSite();
@@ -354,6 +425,12 @@ async function main() {
       log(`${f.length ? 'FAIL' : 'ok  '} daily game${f.length ? ': ' + f.join('; ') : ''}`);
       fails.push(...f);
     }
+    for (const [name, flow] of [['daily code', dailyCodeFlow], ['daily random', dailyRandomFlow]]) {
+      if (fails.length || process.env.SMOKE_NO_CHALLENGE) break;
+      const f = await flow(host, guest).catch(e => [`${name}: threw ${e && e.message}`]);
+      log(`${f.length ? 'FAIL' : 'ok  '} ${name}${f.length ? ': ' + f.join('; ') : ''}`);
+      fails.push(...f);
+    }
     if (!fails.length && process.env.SMOKE_CHALLENGE_ONLY) { /* (the challenge alone) */ } else if (!fails.length) {
       for (const type of types) {
         const f = await playOne(host, guest, type, timings).catch(e => [`${type}: threw ${e && e.message}`]);
@@ -361,12 +438,17 @@ async function main() {
         fails.push(...f);
       }
     }
+    if (!fails.length && !process.env.SMOKE_NO_CHALLENGE) {
+      const f = await cpuHeldFlow(host).catch(e => [`computer held: threw ${e && e.message}`]);
+      log(`${f.length ? 'FAIL' : 'ok  '} one computer game at a time${f.length ? ': ' + f.join('; ') : ''}`);
+      fails.push(...f);
+    }
     for (const p of [host, guest]) fails.push(...p.errors);
   } finally { await browser.close(); srv.close(); }
   if (timings.length) {
     const ms = k => timings.map(x => x[k]).filter(v => typeof v === 'number' && v >= 0);
     const med = a => (a.length ? a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)] : null), max = a => (a.length ? Math.max(...a) : null);
-    log(`Start game: tap to busy ${med(ms('busy'))} ms median (max ${max(ms('busy'))}); startRoom ${med(ms('server'))} ms median (max ${max(ms('server'))}); to both boards ${med(ms('boards'))} ms median (max ${max(ms('boards'))}); instant tap shown ${med(ms('tapShown'))} ms (${timings.length} rooms)`);
+    log(`Join to match: joinRoom (with its start) ${med(ms('server'))} ms median (max ${max(ms('server'))}); to both boards ${med(ms('boards'))} ms median (max ${max(ms('boards'))}); instant tap shown ${med(ms('tapShown'))} ms (${timings.length} rooms)`);
   }
   if (fails.length) { log(`\n${fails.length} problem(s):`); fails.forEach(f => log(' - ' + f)); process.exitCode = 1; }
   else log(`OK: one real move in each of ${types.length} games through the live emulators`);

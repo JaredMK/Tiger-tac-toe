@@ -98,15 +98,15 @@ test('craps: the Hard computer has no choice to make (Roll rolls the round out):
   }
 });
 
-test('craps: a hot streak: a round won keeps the turn (online too, the match clock held while it plays), a round lost passes it, the square won ends it', () => {
+test('craps: a hot streak: a round won keeps the turn (online too, the match clock running on), a round lost passes it, the square won ends it', () => {
   const games = Object.fromEntries(E.TYPES.map(g => [g, g === 'craps']));
   const rec0 = E.newOnlineMatch({ names: { X: 'A', O: 'B' }, games, timer: 'm5+0' }, lcg(3), 'hs');
   E.armClock(rec0.state, [], 1000);
   const p = rec0.state.turn, o = p === 'X' ? 'O' : 'X', dl0 = E.clockDeadline(rec0.state.timer);
   let r = E.applyOnlineMove(rec0, p, 4, 'roll', dice([3, 4]));
   assert.deepEqual([r.ok, r.entries[0].kind, r.entries[0].by, r.rec.state.turn, r.rec.state.lock], [true, 'again', p, p, 4], 'a round won: the same player again, held to the square');
-  assert.equal(E.holdClock(r.rec.state, r.entries), true);
-  assert.equal(r.rec.state.timer.deadline, dl0 + E.replayMs(r.entries), 'the clock stands still while the round plays out');
+  assert.equal(E.holdClock(r.rec.state, r.entries), false);
+  assert.equal(r.rec.state.timer.deadline, dl0, 'the clock runs on while the round plays out (the whole turn is the player\'s)');
   assert.equal(E.applyOnlineMove(r.rec, o, 4, 'roll', dice([3, 4])).reason, 'turn', 'not the other player\'s turn');
   assert.equal(E.applyOnlineMove(r.rec, p, 3, 'roll', dice([3, 4])).reason, 'locked', 'only in this square');
   r = E.applyOnlineMove(r.rec, p, 4, 'roll', dice([2, 2], [2, 2]));

@@ -40,7 +40,7 @@ test('the groups: my turn soonest deadline first, theirs latest move first, fini
   assert.equal(D.leftText(5 * H + 1000), '5h left'); assert.equal(D.leftText(50 * H), '2d left'); assert.equal(D.leftText(40 * 60000), '40m left');
   assert.equal(fmtClock(23 * H + 59 * 60000), '23h 59m'); assert.equal(fmtClock(90000), '1:30');
 });
-test('Your games: the rows, the urgency and the miss warning, Rematch on a finished one; the menu\'s count', () => {
+test('Active Games: the rows, the urgency and the miss warning, Rematch on a finished one; the menu\'s count', () => {
   const html = G.renderGames();
   assert.match(html, /Your turn<\/span><small>2/); assert.match(html, /Their turn<\/span><small>1/); assert.match(html, /Recent<\/span><small>1/);
   assert.ok(html.indexOf('vs Tom') < html.indexOf('vs Sam'), 'soonest deadline first');
@@ -48,22 +48,23 @@ test('Your games: the rows, the urgency and the miss warning, Rematch on a finis
   assert.match(html, /Their turn · moved 2h ago/); assert.match(html, /You won/);
   assert.match(html, /data-act="so-chdaily" data-uid="u4" data-name="Bea"[^>]*>Rematch/);
   assert.doesNotMatch(html, /vs Old/, 'past 14 days: gone');
-  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>Daily games<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s, 'Daily games on the menu counts the games waiting on me');
+  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>Active Games<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s, 'Active Games on the menu counts the games waiting on me');
 });
-test('Play a Friend says Live or Daily at the top, and the Challenge buttons follow it; the menu has Daily games always; a daily challenge reads its days in hours', () => {
+test('Play Human says Live or Daily, and Challenge a friend\'s buttons follow it; a daily challenge reads its days in hours', () => {
   S.setSocial({ friends: { u1: { name: 'Sam' } } });
   S.setChallengeKind('live');
+  const h = V.renderHuman();
+  assert.match(h, /class="sokind"[^>]*>.*data-act="so-kind" data-v="live"><b>Live<\/b>.*data-act="so-kind" data-v="daily"><b>Daily<\/b>/s);
+  assert.match(h, /aria-checked="true" data-act="so-kind" data-v="live"/);
   let f = V.renderFriend();
-  assert.match(f, /class="sokind"[^>]*>.*data-act="so-kind" data-v="live"><b>Live<\/b>.*data-act="so-kind" data-v="daily"><b>Daily<\/b>/s);
-  assert.match(f, /aria-checked="true" data-act="so-kind" data-v="live"/); assert.match(f, /Live: you play now/);
+  assert.match(f, /<b>Live<\/b> challenges: 5 minutes each/);
   assert.match(f, /data-act="so-ch"[^>]*>Challenge</);
   S.setChallengeKind('daily');
+  assert.match(V.renderHuman(), /A day for each move/);
   f = V.renderFriend();
-  assert.match(f, /aria-checked="true" data-act="so-kind" data-v="daily"/); assert.match(f, /Daily: a day for each move/); assert.match(f, /data-act="games">Your games/);
+  assert.match(f, /<b>Daily<\/b> challenges: a day a move/);
   assert.match(f, /data-act="so-ch"[^>]*>Daily</, 'the buttons say what they send');
-  assert.ok(f.indexOf('class="sokind"') < f.indexOf('id="sosearch"'), 'above the search');
   S.setChallengeKind('live');
-  assert.match(renderMenu(), /data-act="games"[^>]*><i class="ptag" aria-hidden="true">a day a move<\/i><b>Daily games<i class="sobadge"/);
   S.setSocial({ chIn: { x: { from: 'u9', name: 'Kim', at: T, exp: T + 70 * H, kind: 'daily' } } });
   state.screen = 'menu';
   assert.match(V.renderChallengeBanner(), /Kim<\/b> challenges you to a daily game! <b class="sotime long" data-exp="\d+">(70h 00m|69h 5\dm)/);

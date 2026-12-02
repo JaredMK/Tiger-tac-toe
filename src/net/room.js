@@ -20,7 +20,7 @@ import { isMM, listenGame, onGameValue, resignMM } from './matchmaking.js';
 import { scFollow } from './chaos.js';
 import { dbGo, moveSeen, predicted, setPredicted, showNotice } from './moves.js';
 import { liveElapsed, liveSeen, liveStop, watch } from './live.js';
-import { dailySeen } from './daily.js';
+import { dailySeen, openDailySoon } from './daily.js';
 import { listenReacts, stopReacts } from './reactions.js';
 import { scMode, timerDefault, visibleTypes } from './releases.js';
 import { matchLog, noteLeave, reportLocal, trackEnd, trackLeft, devAct } from './tracking.js';
@@ -122,6 +122,17 @@ export function stopListening() {                                 // (the match'
   roomUnsub = presUnsub = null; room = pendingRoom = null; presence = null;
 }
 
+// Why a daily code room could not be opened or joined (functions/index.js openRoom, joinRoom).
+const ROOM_WHY = { username: 'Daily games need an account with a username. Log in first.', update: 'Update the game to play daily games.', dmax: 'You have too many daily games going. Finish some first.' };
+// A daily code room's game has started (the friend joined: functions/index.js autoStart): this phone lets go of the room and
+// opens the daily game, as from Active Games.
+function enterDailyRoom(id) {
+  const o = state.online;
+  if (o && o.me) presenceDown(o.me);
+  stopListening(); stopLobby();
+  state.online = null; state.setup.mode = 'two'; setNet('idle', '');
+  openDailySoon(id);
+}
 // ---------- the host: opens a room (the server picks its code), shares it, sets the match up, starts it ----------
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';               // (the server's alphabet: no I or O)
 export function drawCode() {
@@ -129,11 +140,12 @@ export function drawCode() {
   try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 5; i++) a[i] = Math.floor(Math.random() * 1e9); }
   return Array.from(a, v => CODE_LETTERS[v % CODE_LETTERS.length]).join('');
 }
-export async function hostRoom(code, resume) {
+export async function hostRoom(code, resume, kind) {
   if (!resume) {
+    const roomKind = kind === 'daily' ? 'daily' : 'live';   // (December 2026: a code room is Live or Daily, chosen on Play Human; it starts as the friend joins)
     state.setup.hostPick = 'random';            // the host is Player 1, the friend Player 2: X and O are drawn when each match starts (the server's startRoom)
     state.stats = null;                         // an online match: never recorded as a local one
-    state.online = { role: 'host', code: '', me: 'X', joined: false, shownSeq: null, matchId: null, chaos: scMode() }; state.sc = null;   // (the room's mode: this device's choice to begin with; the code comes from the server)
+    state.online = { role: 'host', code: '', me: 'X', joined: false, shownSeq: null, matchId: null, chaos: scMode(), roomKind }; state.sc = null;   // (the room's mode: this device's choice to begin with; the code comes from the server)
     state.setup.mode = 'online'; state.screen = 'setup';
     state.setup.timer = normTimer(state.setup.timer);           // an older 1 or 3 minute choice: 30 seconds
     state.setup.clock = acct.admin || PLAYER_TIMERS.includes(timerDefault) ? timerDefault : TIMER_DEFAULT;   // the room's clock: the admin's Timer to begin with, a player's own choices only (an admin host may pick any)
@@ -149,11 +161,13 @@ export async function hostRoom(code, resume) {
       state.setup.names[o.me] = name;
       if (!validCode(o.code)) o.code = drawCode();             // the code, drawn here and shown at once (the server opens the room under it: functions/index.js openRoom)
       commit();
-      const setupNow = () => ({ games: restrictGames(Object.assign({}, state.setup.games), visibleTypes()), timer: state.setup.timer || 0, clock: setupSpec(state.setup) });
+      const setupNow = () => ({ games: Object.fromEntries(visibleTypes().map(t => [t, true])),   // (December 2026: a code room deals every released mini-game, no options)
+        timer: state.setup.timer || 0, clock: setupSpec(state.setup) });
       const sent = setupNow();
-      const r = await call('openRoom', { want: o.code, name, side: o.me, setup: Object.assign({}, sent, { hostPick: 'random', chaos: !!o.chaos }) });
+      const r = await call('openRoom', { want: o.code, name, side: o.me, kind: o.roomKind || 'live', setup: Object.assign({}, sent, { hostPick: 'random', chaos: !!o.chaos }) });
       if (state.online !== o) { if (r && r.ok) closeSeat(r.code, r.side, true); return; }   // went back while the room was opening
       if (r && r.reason === 'name') { setNet('error', 'Please pick another name.'); commit(); return; }   // (a guest's name the server's filter refused)
+      if (r && r.reason && ROOM_WHY[r.reason]) { setNet('error', ROOM_WHY[r.reason]); commit(); return; }
       if (!r || !r.ok) throw new Error('refused');
       o.code = r.code; o.me = r.side;
       const now = setupNow();                                    // (the checklist or timer changed while the room was opening: that write was refused, the room did not exist yet; send it now)
@@ -253,6 +267,7 @@ export async function joinRoom(code, name, resume) {
     }
     if (state.online !== o) { if (r && r.ok && !resume) closeSeat(o.code, r.side, false); return; }   // went back while joining
     if (r && r.reason === 'name') { state.online = null; setNet('error', 'Please pick another name.'); commit(); return; }   // (a guest's name the server's filter refused: the form again, to change it)
+    if (r && r.reason && ROOM_WHY[r.reason]) { state.online = null; setNet('error', ROOM_WHY[r.reason]); commit(); return; }
     if (!r || !r.ok) {
       const why = r && r.reason;
       setNet('error', why === 'full' ? 'That room is full: two players are in it already.' : why === 'started' ? 'That match has already started without you.'
@@ -261,6 +276,7 @@ export async function joinRoom(code, name, resume) {
     }
     o.me = r.side;
     if (!resume) devAct('invite-join');                           // (the growth events: a room joined)
+    if (r.daily && r.game) { enterDailyRoom(r.game); return; }    // (a daily code: the game made as this phone joined; into it)
   } catch (e) {
     if (state.online !== o) return;
     setNet('error', e && /permission/i.test(String(e.code)) ? String(e.message) : 'No connection. Check your internet (switching to Wi-Fi helps) and try again.');
@@ -294,6 +310,8 @@ function onRoomValue(r) {
   o.joined = !!(r.players.X && r.players.X.uid && r.players.O && r.players.O.uid);
   if (r.rematch && r.rematch.X && r.rematch.O && !r.left && inGame && state.winner) rematchStart();   // both want a rematch: the server starts it (either phone asks; it makes one match)
   if (wasJoined === false && o.joined && !inGame) SND.play('join');
+  if (o.joined && !o.joinedAt) { o.joinedAt = Date.now(); setTimeout(() => { if (state.online === o) render(); }, 4500); }   // (the match starts as the friend joins; a start that failed shows the host a Start after a few seconds: ui/screens/setup.js)
+  if (r.kind === 'daily' && r.game && r.status === 'playing') { enterDailyRoom(r.game); return; }   // (a daily code room: the game is the friend list's now, net/daily.js)
   if (r.game && (r.status === 'playing' || r.status === 'over')) {   // the match (the server runs it): into it, or the rematch's new one
     if (!inGame) enterRoomGame(r.game, mine); else render();
     return;
@@ -569,7 +587,7 @@ export function leaveLobby() {
   clearTimeout(moveTimer); moveWait = null; presentingSeq = null; awayNote = '';
   state.online = null;
   setNet('idle', '');
-  state.screen = host ? 'friend' : 'join'; state.setup.mode = 'two'; state.notice = null; state.timer = newTimer(0);
+  state.screen = host ? 'human' : 'join'; state.setup.mode = 'two'; state.notice = null; state.timer = newTimer(0);
   commit();
 }
 // The database side of leaving a lobby: this phone's presence first (the rules want the seat still
