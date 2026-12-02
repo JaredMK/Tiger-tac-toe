@@ -2658,7 +2658,8 @@ test('a daily challenge: open 3 days, a push; accepted, the match is made at onc
   assert.equal((await old.call('challengeSend', { uid: b.uid, kind: 'daily' })).reason, 'update');
 });
 test('a daily game: a missed turn passes it (a new day for the other side, pushes for both), never resigned for being offline; two misses in a row lose', async () => {
-  const { gid, X, O } = await dailyGame('Dm_Xa', 'Dm_Ob');
+  const { gid, X, O, a } = await dailyGame('Dm_Xa', 'Dm_Ob');
+  const xName = X === a ? 'Dm_Xa' : 'Dm_Ob';                  // (the sides are drawn: X is either player)
   const m1 = await dayPasses(gid, O);
   assert.equal(m1.ok, true, JSON.stringify(m1));
   let st = JSON.parse((await get(`games/${gid}/pub`)).state);
@@ -2678,7 +2679,7 @@ test('a daily game: a missed turn passes it (a new day for the other side, pushe
   assert.equal((await get(`daily/${X.uid}/${gid}`)).over.res, 'loss'); assert.equal((await get(`daily/${O.uid}/${gid}`)).over.res, 'win');
   for (let k = 0; k < 40 && !(await pushes(O.uid, 'over')).length; k++) await new Promise(r => setTimeout(r, 250));
   const ov = await pushes(O.uid, 'over');
-  assert.ok(ov.some(p => /You beat Dm_Xa/.test(p.title)), JSON.stringify(ov));
+  assert.ok(ov.some(p => p.title === `You beat ${xName}!`), JSON.stringify(ov));
   assert.equal((await get(`history/${O.uid}/${gid}`)).mode, 'daily');
   assert.equal((await get(`users/${O.uid}/friend/wins`)), 1, 'counted with the friends\' record');
 });
