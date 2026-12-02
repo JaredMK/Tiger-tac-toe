@@ -35,8 +35,8 @@ async function boardPage(browser, base, w, h) {
   const p = await ctx.newPage(), errors = [];
   p.on('pageerror', e => errors.push(String(e.message)));
   await p.goto(base + '/', { waitUntil: 'load' });
-  await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
-  await p.tap('[data-act="cpu-go"]'); await p.tap('[data-act="start"]');
+  await p.waitForSelector('[data-act="play-go"]', { timeout: 20000 });
+  await p.tap('[data-act="play-go"]'); await p.tap('[data-act="cpu-go"]'); await p.tap('[data-act="start"]');
   await p.waitForFunction(() => window.state.screen === 'board' && !document.querySelector('.vsintro'), null, { timeout: 15000 });
   await p.evaluate(() => document.fonts.ready);
   return { ctx, p, errors };

@@ -71,6 +71,10 @@ function infoPlist(reversed) {
 			</array>
 		</dict>
 	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIUserInterfaceStyle</key>
@@ -92,6 +96,8 @@ function entitlements() {
 	<array>
 		<string>Default</string>
 	</array>
+	<key>aps-environment</key>
+	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:tictacchaos.com</string>
@@ -100,7 +106,7 @@ function entitlements() {
 </dict>
 </plist>
 `);
-  log('App.entitlements: Sign in with Apple, applinks:tictacchaos.com and applinks:staging.tictacchaos.com');
+  log('App.entitlements: Sign in with Apple, push notifications (aps-environment: Xcode makes it production for TestFlight and the App Store), applinks:tictacchaos.com and applinks:staging.tictacchaos.com');
 }
 
 // ---- the Xcode project (project.pbxproj): the two files it must know, the signing and version settings
@@ -218,16 +224,36 @@ function art() {
   log('icon (Single Size 1024) and launch screen (the Face-off page, filling the screen) from assets/app/');
 }
 
-// ---- AppDelegate: the ambient audio session
+// ---- AppDelegate: the ambient audio session, and the push notifications' device token handed to the plugin
+// (@capacitor-firebase/messaging's README: the two methods post Capacitor's notifications, which the plugin turns into the
+// FCM token; net/push.js).
+const PUSH_SWIFT = `
+    // Push notifications (net/push.js): APNs' device token, or its failure, handed to the Firebase Messaging plugin.
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+`;
+function appDelegateText(s) {
+  if (!s.includes('AVAudioSession')) {
+    s = s.replace('import Capacitor\n', 'import Capacitor\nimport AVFoundation\n');
+    s = s.replace('        // Override point for customization after application launch.\n', '        // The game\'s sound is ambient: it mixes with other audio and the silent switch mutes it, as in a web page.\n        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])\n        try? AVAudioSession.sharedInstance().setActive(true)\n');
+    if (!s.includes('AVAudioSession')) die('AppDelegate.swift: the didFinishLaunching override point was not found');
+  }
+  if (!s.includes('didRegisterForRemoteNotificationsWithDeviceToken')) {
+    const at = s.lastIndexOf('\n}');
+    if (at < 0) die('AppDelegate.swift: the end of the class was not found');
+    s = s.slice(0, at) + '\n' + PUSH_SWIFT + s.slice(at);
+  }
+  return s;
+}
 function appDelegate() {
-  const p = path.join(APP, 'AppDelegate.swift');
-  let s = rd(p);
-  if (s.includes('AVAudioSession')) return;
-  s = s.replace('import Capacitor\n', 'import Capacitor\nimport AVFoundation\n');
-  s = s.replace('        // Override point for customization after application launch.\n', '        // The game\'s sound is ambient: it mixes with other audio and the silent switch mutes it, as in a web page.\n        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])\n        try? AVAudioSession.sharedInstance().setActive(true)\n');
-  if (!s.includes('AVAudioSession')) die('AppDelegate.swift: the didFinishLaunching override point was not found');
-  wr(p, s);
-  log('AppDelegate: ambient audio session');
+  const p = path.join(APP, 'AppDelegate.swift'), was = rd(p), s = appDelegateText(was);
+  if (s !== was) wr(p, s);
+  log('AppDelegate: ambient audio session, push notification token');
 }
 
 // ---- The sign-in plugin's SDKs (December 2026): @capacitor-firebase/authentication brings Google Sign-In and Facebook's SDK
@@ -237,12 +263,14 @@ function appDelegate() {
 // CapApp-SPM/Package.swift at `cap sync`): Facebook's frameworks, and their privacy manifests (which declare tracking),
 // are left out of the app. Kept here so a config written afresh never brings them back (npm run ios:build runs this
 // before `cap sync`). Apple sign-in is the plugin's own code (AuthenticationServices), in every trait.
-const AUTH_PLUGIN = '@capacitor-firebase/authentication', AUTH_TRAITS = ['Google'];
+const AUTH_PLUGIN = '@capacitor-firebase/authentication', AUTH_TRAITS = ['Google'], PUSH_PLUGIN = '@capacitor-firebase/messaging';
 function capConfigText(text) {
   const c = JSON.parse(text);
   const spm = (((c.experimental = c.experimental || {}).ios = c.experimental.ios || {}).spm = c.experimental.ios.spm || {});
   spm.swiftToolsVersion = '6.1';
   (spm.packageTraits = spm.packageTraits || {})[AUTH_PLUGIN] = AUTH_TRAITS.slice();
+  ((spm.packageOptions = spm.packageOptions || {})[PUSH_PLUGIN] = spm.packageOptions[PUSH_PLUGIN] || {}).symlink = true;   // (its README: a SwiftPM package identity collision otherwise)
+  ((c.plugins = c.plugins || {}).FirebaseMessaging = c.plugins.FirebaseMessaging || {}).presentationOptions = ['alert', 'badge', 'sound'];
   return JSON.stringify(c, null, 2) + '\n';
 }
 function capConfig() {
@@ -265,4 +293,4 @@ function main() {
   infoPlist(fb.reversed); entitlements(); privacy(); project(build); art(); appDelegate(); capConfig();
 }
 if (require.main === module) main();
-module.exports = { plistValue, findPlist, projectText, privacyText, COLLECTED, LAUNCH_SLOTS, capConfigText, AUTH_PLUGIN, AUTH_TRAITS };
+module.exports = { plistValue, findPlist, projectText, privacyText, COLLECTED, LAUNCH_SLOTS, capConfigText, appDelegateText, AUTH_PLUGIN, AUTH_TRAITS, PUSH_PLUGIN };

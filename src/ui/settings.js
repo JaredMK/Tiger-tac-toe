@@ -14,6 +14,7 @@ import { APP_VERSION, SUPPORT_EMAIL } from './config.js';
 import { setPace } from './pace.js';
 import { render } from './render.js';
 import { CHEV } from './art.js';
+import { PRIVACY, social } from '../net/social.js';
 
 const pick = (act, v, on, label) => `<button class="pk${on ? ' on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
 const row = (name, body, cls) => `<div class="setrow${cls ? ' ' + cls : ''}" role="group" aria-label="${name}"><span class="setname">${name}</span><span class="setctl">${body}</span></div>`;
@@ -28,6 +29,7 @@ export function settingsBody(o) {
     ${row('Volume', `<input id="setvol" class="setvol" type="range" min="0" max="100" step="5" value="${volPct()}" aria-label="Volume"${SND.muted ? ' disabled' : ''}><b class="volnum" aria-hidden="true">${volPct()}</b>`, 'vol')}
     ${row('Animation', pick('anim-set', 'normal', ANIM.mode !== 'speed', 'Normal') + pick('anim-set', 'speed', ANIM.mode === 'speed', 'Speed'))}
     ${canVibrate() ? row('Vibration', pick('set-vib', 'on', vibOn, 'On') + pick('set-vib', 'off', !vibOn, 'Off')) : ''}
+    ${o && o.account && loggedIn() ? row('Challenges', `<button class="pk sochal" data-act="so-blocked" aria-label="Who can challenge you, and blocked players: ${PRIVACY.find(p => p[0] === social.privacy)[1]}">${PRIVACY.find(p => p[0] === social.privacy)[1]} ›</button>`) : ''}
     ${help}
     ${o && o.account && loggedIn() ? accountRow() : ''}
     ${buildLine(o)}</div>`;   // (the build on this phone: a stale page is seen for what it is)

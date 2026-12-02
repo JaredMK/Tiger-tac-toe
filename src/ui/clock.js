@@ -1,5 +1,7 @@
 // The turn clock on screen: one deadline a turn, counted the same on both phones; timeouts.
 import { liveTick } from '../net/live.js';
+import { render } from './render.js';
+import { incoming, leftText, sentTick } from '../net/social.js';
 import { applyOnlineTimeout } from '../core/records.js';
 import { armClock, clockDeadline, clockLeft as timesLeft, matchClock, turnLimit } from '../core/timer.js';
 import { SND } from '../audio/sound.js';
@@ -54,7 +56,7 @@ export function fmtClock(ms) { const sec = Math.ceil(ms / 1000); return `${Math.
 // Runs four times a second: keeps the clock on screen current and, online, calls time when it is up.
 let tickSec = null;
 export function tick() {
-  stuckWatch(); liveTick();
+  stuckWatch(); liveTick(); socialTick();
   const w = search.on && document.getElementById('mmwait');
   if (w) w.textContent = fmtClock(Date.now() - search.since);
   const el = document.getElementById('clock');
@@ -128,3 +130,13 @@ function stuckWatch() {
   if (spotStuck) { state.spot = null; setSpotTimer(null); }
   if (flashStuck) dismissFlash(); else applyPending();
 }
+
+// The social screens' clocks (a challenge's 5 minutes: ui/screens/social.js .sotime): their text in place, and the
+// challenger's wait told when it runs out (net/social.js sentTick).
+function socialTick() {
+  const t = Date.now();
+  sentTick(t);
+  for (const el of document.querySelectorAll('.sotime[data-exp]')) { const v = leftText(Number(el.dataset.exp) - t); if (el.textContent !== v) el.textContent = v; }
+  if (incoming(t).length !== shownIn) { shownIn = incoming(t).length; render(); }   // (a challenge past its time leaves the banner and the lists)
+}
+let shownIn = 0;

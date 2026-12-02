@@ -1,6 +1,7 @@
 // The main menu.
 import { acct, loggedIn, pendingMe } from '../../net/accounts.js';
-import { activeElsewhere, findVisible, resumable, resumeBusy } from '../../net/matchmaking.js';
+import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js';
+import { inboxCount } from '../../net/social.js';
 import { holdingLocal } from '../../net/tracking.js';
 import { privacyUrl } from '../../net/platform.js';
 import { esc, menuNote } from '../app.js';
@@ -28,19 +29,18 @@ export function renderMenu() {
     <div class="ccpals" aria-hidden="true"><span class="pal X">${toon('X')}</span>${bubble(first ? 'First time?' : "Who's playing?", '', 'ccpunch')}<span class="pal O">${toon('O')}</span></div>${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
     ${first ? `${panel('first-go', 'Play!', { tag: 'start here', cls: 'k firstgo', k: 2, aria: 'Play: you against the computer' })}
     ${panel('friend-go', 'Play a Friend', { tag: '2 players', cls: 'r fr', k: 3 })}` : `${resumable ? panel('resume', 'Resume match', { tag: 'live', cls: 'g', k: 1, attrs: resumeBusy ? ' disabled' : '' }) : held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
-    ${DEMO ? panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 }) : panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
-    ${DEMO ? storeLink('c', 3) : `${panel('friend-go', 'Play a Friend', { tag: '2 players', cls: 'r fr', k: 3 })}
-    ${findBtn()}`}`}
+    ${DEMO ? `${panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 })}
+    ${storeLink('c', 3)}` : `${playBtn()}
+    ${activeElsewhere() ? panel('find-go', 'Back to your match', { tag: 'online', cls: 'c fr', k: 3 }) : ''}`}`}
     <div class="ccsmall">${smallPanel('howto', CICON.help, 'How to play', { k: 5 })}${smallPanel('settings', CICON.cog, 'Settings', { cls: 'w fr', k: 6 })}</div>
   </div><div class="menu-foot"><a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
 }
-// Find Match: a panel like the others while it is on (back into the match in progress if there is one); while the
-// admin has it off, nothing.
-function findBtn() {
-  const back = activeElsewhere();
-  if (back) return panel('find-go', 'Back to your match', { tag: 'online', cls: 'c', k: 4 });
-  if (findVisible()) return panel('find-go', 'Find Match', { tag: 'online', cls: 'c', k: 4 });
-  return '';                                        // (switched off on the admin page: not shown at all; no "soon" tag, December 2026)
+// Play (December 2026, one Play menu): Play Computer, Play a Friend and Play Random (Find Match) on the next screen
+// (ui/screens/social.js renderPlay); a count of the challenges and friend requests waiting on it. Back into an online
+// match in progress is its own panel under it.
+function playBtn() {
+  const n = loggedIn() ? inboxCount() : 0;
+  return panel('play-go', `Play${n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : ''}`, { tag: 'computer · friend · random', cls: 'k', k: 2, aria: n ? `Play: ${n} challenge${n === 1 ? '' : 's'} or request${n === 1 ? '' : 's'} waiting` : '' });
 }
 // The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).
 export let acctLoading = false;                     // a returning player's account is being fetched at start

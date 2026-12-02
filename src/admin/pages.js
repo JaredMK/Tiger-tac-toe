@@ -127,7 +127,19 @@ export function players(ctx) {
   const seen = ctx.S.people().filter(p => [...p.days].some(n => n >= d0 && n <= d1) || (p.joined && ctx.S.inT(p.joined)) || (p.kind === 'account' && p.last && ctx.S.inT(p.last)));
   return `${filterBar(ctx)}${kpis(ctx, ['active', 'played', 'newPlayers', 'newAccounts', 'sessions', 'sessionLen'])}
     <div class="card"><h2>Active players per day</h2>${activeChart(ctx)}</div>
-    <div class="card"><h2>Players</h2>${peopleTable(ctx, 'people', seen, { note: 'Everyone seen in the range: an account with every device it has signed in on, or a guest by their device. Sessions and matches are counted in the range. Tap a row for the person.' })}</div>`;
+    <div class="card"><h2>Players</h2>${peopleTable(ctx, 'people', seen, { note: 'Everyone seen in the range: an account with every device it has signed in on, or a guest by their device. Sessions and matches are counted in the range. Tap a row for the person.' })}</div>
+    ${playerReportsCard(ctx)}`;
+}
+// Player reports (December 2026): one player reporting another from a profile, a challenge or a friend request
+// (functions/index.js reportPlayer: playerReports/{id}; App Store 1.2). Their own list, apart from the problem reports
+// (Health); the latest 500, every one (no date filter: a report waits until it is dealt with). Each is also emailed.
+const WHY = { name: 'Offensive name', cheating: 'Cheating', harassment: 'Harassment', other: 'Something else' };
+export function playerReportsCard(ctx) {
+  const rows = Object.entries(ctx.playerReports || {}).map(([id, r]) => Object.assign({ id }, r || {}));
+  const who = (uid, name) => personLink(ctx, uid ? 'u:' + uid : null, name || 'Player');
+  const cols = [tm('at', 'When', r => r.at), C('who', 'Reported', r => r.whoName || '', { html: r => who(r.who, r.whoName) }), C('by', 'By', r => r.byName || '', { html: r => who(r.by, r.byName) }),
+    C('why', 'Why', r => WHY[r.why] || r.why || ''), C('where', 'From', r => r.where || ''), C('note', 'Note', r => r.note || ''), C('blk', 'Blocked', r => (r.block ? 'Yes' : 'No'))];
+  return `<div class="card"><h2>Player reports</h2>${T.html('preports', cols, rows, ctx.ts('preports', { sort: { k: 'at', dir: -1 } }), { note: 'Players reporting other players (a profile, a challenge, a friend request). Each is also emailed (Settings: Alerts). The latest 500.', empty: 'No player reports.' })}</div>`;
 }
 export function profile(ctx, id) {
   const p = ctx.S.M.people.get(id);

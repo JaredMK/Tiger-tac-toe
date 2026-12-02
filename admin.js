@@ -34,7 +34,8 @@ function setFilter(k, v) {
   scopeNow = null; render();
 }
 const tstate = (id, def) => { if (!tstates.has(id)) tstates.set(id, P.T.newState(def)); return tstates.get(id); };
-const ctxOf = () => ({ S: scopeOf(), names: GAMES, released: isReleased, versions: ctl.versions || {}, ts: tstate, drills, logs: mlEvents, devEdit, devMsg, PS, accounts: accts, alertLog: ctl.alertLog || [], alertStats: ctl.alertStats || {} });
+let playerReports = {};                                    // playerReports/{id}: a player reported by another (functions/index.js reportPlayer), the latest 500
+const ctxOf = () => ({ S: scopeOf(), names: GAMES, released: isReleased, versions: ctl.versions || {}, ts: tstate, drills, logs: mlEvents, devEdit, devMsg, PS, accounts: accts, playerReports, alertLog: ctl.alertLog || [], alertStats: ctl.alertStats || {} });
 const META_KEY = /^[0-9a-f]{6,20}$/;
 const metaKey = v => { const k = String(v == null ? '' : v).trim().toLowerCase().replace(/[^0-9a-f]/g, ''); return META_KEY.test(k) ? k : null; };
 
@@ -1329,6 +1330,7 @@ async function load() {
     if (!PS) PS = await import('./src/ui/pstats.js').catch(() => null);
     const [mf, fi, devices, logs, users, local, seen, reports, mlRecent, mlRep, fl, tok, tpl] = await Promise.all([days('mfacts'), days('finds'), g('devices'), g('devlog'), g('users'), g('localStats'), g('lastSeen'), g('reports'),
       ix('last', [M.limitToLast(500)]), ix('reported', [M.startAt(1), M.limitToLast(200)]), g('review/flaggedNames'), g('admin/ownerToken'), g(`templates/${user.uid}`)]);
+    playerReports = (await M.get(M.query(M.ref(fb.db, 'playerReports'), M.orderByChild('at'), M.limitToLast(500))).then(x => x.val()).catch(() => null)) || {};   // (players reporting players: their own list on Players, apart from the problem reports)
     await loadCtl();
     devmeta = probe.val() || {}; ownerToken = typeof tok === 'string' ? tok : null; flagged = fl; templates = tpl || {}; mlEvents = {};
     setRaw({ matches: mf || {}, finds: fi || {}, devices: devices || {}, logs: logs || {}, users: users || {}, local: local || {}, seen: seen || {}, reports: reports || {}, logIndex: Object.assign({}, mlRecent || {}, mlRep || {}) });

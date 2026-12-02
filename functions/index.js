@@ -491,6 +491,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
   for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill']) up[`${node}/${uid}`] = null;   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`review/flaggedNames/names/${uid}`] = null;
+  await socialGoneUp(uid, up);                                         // (friends, requests, blocks, challenges and push tokens: both sides' halves)
   await db.ref().update(up);
   await admin.auth().deleteUser(uid).catch(e => { if (e.code !== 'auth/user-not-found') throw e; });
   logger.info('account deleted', { h: S.hashId('u:' + uid) });
@@ -1612,6 +1613,10 @@ function drawSeats(players, host) {
 exports.startRoom = onCall(HOT, async req => {
   const uid = needUid(req), code = roomCodeOf((req.data || {}).code), client = await needCurrent(req);
   if (!roomCodeOk(code)) return { ok: false, reason: 'code' };
+  return startRoomFor(code, uid, client);
+});
+// (startRoom's work: also an accepted challenge's, which opens its room and starts it at once: challengeRespond.)
+async function startRoomFor(code, uid, client) {
   const room = (await db.ref(`rooms/${code}`).get()).val();
   if (!room || !room.players) return { ok: false, reason: 'missing' };
   const side = roomSide(room, uid);
@@ -1646,12 +1651,256 @@ exports.startRoom = onCall(HOT, async req => {
     await db.ref().update(up);
     return { ok: true, started: true, game: id };
   } catch (e) { await db.ref(`rooms/${code}/starting`).remove().catch(() => {}); throw e; }
-});
+}
 // Rooms nobody can still be playing in (older than a day), with their presence and reactions (from the sweep).
 async function sweepRooms(t, up) {
   const old = (await db.ref('rooms').orderByChild('created').endAt(t - ROOM_TTL_MS).limitToFirst(50).get()).val() || {};
   for (const code of Object.keys(old)) { up[`rooms/${code}`] = null; up[`presence/${code}`] = null; up[`reacts/${code}`] = null; }
   return Object.keys(old).length;
+}
+
+
+/* ===================== friends, challenges, blocks, player reports, push (December 2026) ===================== */
+// The Play menu's Play a Friend (functions/socialRules.js has the nodes and the limits): find a player by the start of their
+// username (never a list of everyone), add them as a friend, challenge them to a match (live: five minutes to answer; the
+// recipient gets it in the game and, in the app, as a push notification), block or report them. An accepted challenge is
+// a friend room opened and started here at once (the challenger hosts it), so the match, its rematch and its records are
+// a friend game's as ever. Every node is its owner's to read and the server's alone to write (database.rules.json).
+const SOC = require('./socialRules.js');
+async function needNamed(req) {
+  const uid = await needAccount(req), name = await usernameOf(uid);
+  if (!name) throw new HttpsError('failed-precondition', 'Pick a username first.', { username: true });
+  return { uid, name };
+}
+const blockedEither = async (a, b) => { const [x, y] = await Promise.all([db.ref(`blocks/${a}/${b}`).get(), db.ref(`blocks/${b}/${a}`).get()]); return x.exists() || y.exists(); };
+const areFriends = async (a, b) => (await db.ref(`friends/${a}/${b}`).get()).exists();
+function needOther(d, uid) {
+  const to = d && d.uid;
+  if (!SOC.uidOk(to) || to === uid) throw new HttpsError('invalid-argument', 'Not a player.');
+  return to;
+}
+// The updates that make two players friends (and clear any request between them).
+function friendsUp(a, aName, b, bName, t) {
+  return { [`friends/${a}/${b}`]: { name: bName, since: t }, [`friends/${b}/${a}`]: { name: aName, since: t },
+    [`friendReqs/${a}/${b}`]: null, [`friendReqs/${b}/${a}`]: null, [`friendOut/${a}/${b}`]: null, [`friendOut/${b}/${a}`]: null };
+}
+// Everything between two players that a block (or an unfriend) ends: the friendship, requests, waiting challenges.
+async function apartUp(a, b, up) {
+  Object.assign(up, { [`friends/${a}/${b}`]: null, [`friends/${b}/${a}`]: null, [`friendReqs/${a}/${b}`]: null, [`friendReqs/${b}/${a}`]: null, [`friendOut/${a}/${b}`]: null, [`friendOut/${b}/${a}`]: null });
+  for (const [from, to] of [[a, b], [b, a]]) {
+    const out = (await db.ref(`challengesOut/${from}`).orderByChild('to').equalTo(to).get()).val() || {};
+    for (const [id, c] of Object.entries(out)) if (c && c.status === 'pending') { up[`challengesOut/${from}/${id}/status`] = 'cancelled'; up[`challenges/${to}/${id}`] = null; }
+  }
+}
+// A push notification to a player's app (pushTokens/{uid}: the app's tokens, registerPush). Tokens the service no longer
+// knows are dropped. In the emulator nothing is sent: the message is written to pushTest/{uid} for the tests to read.
+async function pushTo(uid, kind, name, data) {
+  try {
+    const toks = (await db.ref(`pushTokens/${uid}`).get()).val() || {};
+    const list = Object.entries(toks).filter(([, v]) => v && SOC.tokenOk(v.t));
+    const msg = SOC.pushText(kind, name);
+    if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push(Object.assign({ kind, at: now(), tokens: list.length }, msg)); return list.length; }
+    if (!list.length) return 0;
+    const r = await admin.messaging().sendEachForMulticast({
+      tokens: list.map(([, v]) => v.t),
+      notification: msg,
+      data: Object.assign({ kind }, Object.fromEntries(Object.entries(data || {}).map(([k, v]) => [k, String(v)]))),
+      apns: { payload: { aps: { sound: 'default' } } },
+    });
+    const gone = {};
+    r.responses.forEach((x, i) => { if (!x.success && /not-registered|invalid-registration|invalid-argument/.test(String(x.error && x.error.code))) gone[`pushTokens/${uid}/${list[i][0]}`] = null; });
+    if (Object.keys(gone).length) await db.ref().update(gone);
+    return r.successCount;
+  } catch (e) { logger.warn('push', kind, e && e.message); return 0; }
+}
+// The app's notification token (the Capacitor Firebase Messaging plugin's FCM token, src/net/push.js), kept per account.
+exports.registerPush = onCall(CALL, async req => {
+  const uid = needLogin(req), d = req.data || {};
+  if (!SOC.tokenOk(d.token)) throw new HttpsError('invalid-argument', 'Not a token.');
+  if (!(await rateOk('push', uid, SOC.SOCIAL_PER_MIN))) return { ok: false, reason: 'rate' };
+  const key = S.hashId('tok:' + d.token), have = (await db.ref(`pushTokens/${uid}`).get()).val() || {};
+  const up = { [`pushTokens/${uid}/${key}`]: { t: d.token, p: d.p === 'ios' ? 'ios' : 'other', at: now() } };
+  const old = Object.entries(have).filter(([k]) => k !== key).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(SOC.TOKENS_MAX - 1);
+  for (const [k] of old) up[`pushTokens/${uid}/${k}`] = null;
+  await db.ref().update(up);
+  return { ok: true };
+});
+exports.unregisterPush = onCall(CALL, async req => {
+  const uid = needUid(req), d = req.data || {};
+  if (!SOC.tokenOk(d.token)) return { ok: true };
+  await db.ref(`pushTokens/${uid}/${S.hashId('tok:' + d.token)}`).remove();
+  return { ok: true };
+});
+// Find a player by the start of their username: at most SEARCH_MAX names (never yourself, never someone who blocked you).
+exports.searchUsers = onCall(CALL, async req => {
+  const { uid } = await needNamed(req), q = SOC.searchKey((req.data || {}).q);
+  if (!q) return { ok: true, users: [] };
+  if (!(await rateOk('search', uid, SOC.SEARCH_PER_MIN))) return { ok: false, reason: 'rate' };
+  const hits = (await db.ref('usernames').orderByKey().startAt(q).endAt(q + '').limitToFirst(SOC.SEARCH_MAX + 1).get()).val() || {};
+  const ids = Object.values(hits).filter(u => SOC.uidOk(u) && u !== uid).slice(0, SOC.SEARCH_MAX);
+  const rows = await Promise.all(ids.map(async u => ((await db.ref(`blocks/${u}/${uid}`).get()).exists() ? null : { uid: u, name: await usernameOf(u) })));
+  return { ok: true, users: rows.filter(r => r && r.name) };
+});
+// A friend request (or, when they asked first, the friendship at once).
+exports.friendRequest = onCall(CALL, async req => {
+  const { uid, name } = await needNamed(req), to = needOther(req.data, uid), t = now();
+  if (!(await rateOk('friend', uid, SOC.SOCIAL_PER_MIN))) return { ok: false, reason: 'rate' };
+  const toName = await usernameOf(to);
+  if (!toName) return { ok: false, reason: 'missing' };
+  if (await blockedEither(uid, to)) return { ok: false, reason: 'blocked' };
+  if (await areFriends(uid, to)) return { ok: true, friends: true };
+  if ((await db.ref(`friendReqs/${uid}/${to}`).get()).exists()) {           // they asked first: friends now
+    await db.ref().update(friendsUp(uid, name, to, toName, t));
+    await pushTo(to, 'friended', name, {});
+    return { ok: true, friends: true };
+  }
+  const [mine, outs] = await Promise.all([db.ref(`friends/${uid}`).get(), db.ref(`friendOut/${uid}`).get()]);
+  if (mine.numChildren() >= SOC.FRIENDS_MAX || outs.numChildren() >= SOC.REQ_OUT_MAX) return { ok: false, reason: 'many' };
+  if (outs.hasChild(to)) return { ok: true, sent: true };
+  await db.ref().update({ [`friendReqs/${to}/${uid}`]: { name, at: t }, [`friendOut/${uid}/${to}`]: { name: toName, at: t } });
+  await pushTo(to, 'friend', name, {});
+  return { ok: true, sent: true };
+});
+// A request answered: accepted (friends) or declined (gone, the sender not told).
+exports.friendRespond = onCall(CALL, async req => {
+  const { uid, name } = await needNamed(req), from = needOther(req.data, uid), t = now();
+  const r = (await db.ref(`friendReqs/${uid}/${from}`).get()).val();
+  if (!r) return { ok: false, reason: 'gone' };
+  if (!(req.data && req.data.accept === true)) { await db.ref().update({ [`friendReqs/${uid}/${from}`]: null, [`friendOut/${from}/${uid}`]: null }); return { ok: true, friends: false }; }
+  const fromName = await usernameOf(from);
+  if (!fromName || await blockedEither(uid, from)) { await db.ref().update({ [`friendReqs/${uid}/${from}`]: null, [`friendOut/${from}/${uid}`]: null }); return { ok: false, reason: 'gone' }; }
+  await db.ref().update(friendsUp(uid, name, from, fromName, t));
+  await pushTo(from, 'friended', name, {});
+  return { ok: true, friends: true };
+});
+// Unfriend (or take back a request): both sides at once.
+exports.friendRemove = onCall(CALL, async req => {
+  const uid = await needAccount(req), them = needOther(req.data, uid);
+  if (!(await rateOk('friend', uid, SOC.SOCIAL_PER_MIN))) return { ok: false, reason: 'rate' };
+  await db.ref().update({ [`friends/${uid}/${them}`]: null, [`friends/${them}/${uid}`]: null, [`friendReqs/${uid}/${them}`]: null, [`friendReqs/${them}/${uid}`]: null, [`friendOut/${uid}/${them}`]: null, [`friendOut/${them}/${uid}`]: null });
+  return { ok: true };
+});
+// Block (or unblock): they can no longer find, befriend or challenge you; a friendship and anything waiting between you ends.
+exports.blockUser = onCall(CALL, async req => {
+  const uid = await needAccount(req), them = needOther(req.data, uid), t = now();
+  if (!(await rateOk('block', uid, SOC.SOCIAL_PER_MIN))) return { ok: false, reason: 'rate' };
+  if (req.data && req.data.block === false) { await db.ref(`blocks/${uid}/${them}`).remove(); return { ok: true, blocked: false }; }
+  const up = { [`blocks/${uid}/${them}`]: { name: (await usernameOf(them)) || 'Player', at: t } };
+  await apartUp(uid, them, up);
+  await db.ref().update(up);
+  return { ok: true, blocked: true };
+});
+// A player reported (App Store guideline 1.2): kept on the admin's list (playerReports/: admin.html, Players, Player reports)
+// and alerted to the admin (at most PREPORT_ALERTS a day). Reporting from a challenge can block at the same time.
+exports.reportPlayer = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), async req => {
+  const uid = await needAccount(req), t = now(), r = SOC.checkPlayerReport(req.data);
+  if (!r || r.who === uid) throw new HttpsError('invalid-argument', 'Not a report.');
+  if (!(await rateOk('preport', uid, SOC.PREPORT_PER_MIN))) return { ok: false, reason: 'rate' };
+  const [byName, whoName] = await Promise.all([usernameOf(uid), usernameOf(r.who)]);
+  const rec = Object.assign({ at: t, by: uid, byName: byName || '', whoName: whoName || '', block: !!(req.data && req.data.block === true) }, r);
+  const ref = db.ref('playerReports').push();
+  const up = { [`playerReports/${ref.key}`]: rec };
+  if (req.data && req.data.block === true) { up[`blocks/${uid}/${r.who}`] = { name: whoName || 'Player', at: t }; await apartUp(uid, r.who, up); }
+  await db.ref().update(up);
+  const env = projectId === 'tic-tac-chaos' ? 'production' : 'staging', dk = S.periodKeys(t).d;
+  const n = (await db.ref(`playerReportsDay/${dk}`).transaction(cur => (cur || 0) + 1, undefined, false)).snapshot.val() || 0;
+  try {
+    if (n <= SOC.PREPORT_ALERTS) await opsAlert(`preport-${ref.key}`, 'Player report', SOC.reportText(rec, env), { also: [SUPPORT_EMAIL] });
+  } catch (e) { logger.error('player report alert', e); }
+  return { ok: true, blocked: !!(req.data && req.data.block === true) };
+});
+// A challenge: live for CHALLENGE_MS. Refused when either player blocked the other or the recipient's setting does not
+// allow it (prefs/{uid}/challenge: everyone, friends or none); one waiting per recipient, CH_OUT_MAX waiting at most.
+exports.challengeSend = onCall(CALL, async req => {
+  const { uid, name } = await needNamed(req), to = needOther(req.data, uid), client = await needCurrent(req), t = now();
+  if (!(await rateOk('challenge', uid, SOC.CHALLENGE_PER_MIN))) return { ok: false, reason: 'rate' };
+  const toName = await usernameOf(to);
+  if (!toName) return { ok: false, reason: 'missing' };
+  const [blocked, friends, privacy, outs] = await Promise.all([blockedEither(uid, to), areFriends(uid, to), db.ref(`prefs/${to}/challenge`).get().then(s => s.val()), db.ref(`challengesOut/${uid}`).get().then(s => s.val() || {})]);
+  const may = SOC.challengeAllowed({ privacy, blocked, friends });
+  if (!may.ok) return { ok: false, reason: may.reason, name: toName };
+  const waiting = Object.entries(outs).filter(([, c]) => SOC.challengeState(c, t) === 'pending');
+  const same = waiting.find(([, c]) => c.to === to);
+  if (same) return { ok: true, id: same[0], exp: same[1].exp, again: true };
+  if (waiting.length >= SOC.CH_OUT_MAX) return { ok: false, reason: 'many' };
+  const id = db.ref('chIndex').push().key, exp = t + SOC.CHALLENGE_MS;
+  await db.ref().update({
+    [`challenges/${to}/${id}`]: { from: uid, name, at: t, exp },
+    [`challengesOut/${uid}/${id}`]: { to, name: toName, at: t, exp, status: 'pending', client },
+    [`chIndex/${id}`]: { from: uid, to, exp },
+  });
+  await pushTo(to, 'challenge', name, { id });
+  return { ok: true, id, exp };
+});
+// The challenger takes it back.
+exports.challengeCancel = onCall(CALL, async req => {
+  const uid = needUid(req), id = (req.data || {}).id;
+  if (!SOC.idOk(id)) throw new HttpsError('invalid-argument', 'Not a challenge.');
+  let to = null;
+  await db.ref(`challengesOut/${uid}/${id}`).transaction(c => { if (c === null) return c; if (c.status !== 'pending') return undefined; to = c.to; c.status = 'cancelled'; return c; }, undefined, false);
+  if (to) await db.ref(`challenges/${to}/${id}`).remove();
+  return { ok: true };
+});
+// The recipient answers. Declined: the challenger is told. Accepted (in time, still pending): a friend room is opened with the
+// challenger as its host and started at once (startRoomFor); both phones go into its match (the challenger by its list).
+exports.challengeRespond = onCall(HOT, async req => {
+  const { uid, name } = await needNamed(req), d = req.data || {}, id = d.id, client = await needCurrent(req), t = now();
+  if (!SOC.idOk(id)) throw new HttpsError('invalid-argument', 'Not a challenge.');
+  const c = (await db.ref(`challenges/${uid}/${id}`).get()).val();
+  if (!c || !SOC.uidOk(c.from)) return { ok: false, reason: 'gone' };
+  const from = c.from;
+  if (d.accept !== true) {
+    await db.ref(`challengesOut/${from}/${id}`).transaction(o => { if (o === null) return o; if (o.status !== 'pending') return undefined; o.status = 'declined'; return o; }, undefined, false);
+    await db.ref(`challenges/${uid}/${id}`).remove();
+    return { ok: true, declined: true };
+  }
+  let out = null;
+  const took = await db.ref(`challengesOut/${from}/${id}`).transaction(o => {
+    if (o === null) return o;                                    // (a first guess from an empty cache: run again with the real value)
+    if (o.status !== 'pending' || o.to !== uid) return undefined;
+    if (t >= (o.exp || 0)) { o.status = 'expired'; return o; }
+    o.status = 'starting'; out = o; return o;
+  }, undefined, false);
+  if (!took.committed || !out) { await db.ref(`challenges/${uid}/${id}`).remove(); return { ok: false, reason: took.committed ? 'expired' : 'gone' }; }
+  const fail = async reason => { await db.ref().update({ [`challengesOut/${from}/${id}/status`]: 'failed', [`challenges/${uid}/${id}`]: null }); return { ok: false, reason }; };
+  if (await blockedEither(uid, from)) return fail('gone');
+  const [rel, admin, fromName] = await Promise.all([releasesNow(), isAdminUser(from), usernameOf(from)]);
+  const setup = Object.assign(roomSetupOf({}, rel, admin), { hostSide: 'X' });
+  let code = null;
+  for (let k = 0; k < 8 && !code; k++) {
+    const c2 = newRoomCode();
+    const made = await db.ref(`rooms/${c2}`).transaction(cur => (cur ? undefined : { created: t, host: from, status: 'lobby', challenge: id, setup,
+      players: { X: { uid: from, name: fromName || 'Player', joined: t, client: out.client || null }, O: { uid, name, joined: t, client } } }), undefined, false);
+    if (made.committed) code = c2;
+  }
+  if (!code) return fail('busy');
+  const r = await startRoomFor(code, from, out.client || client);
+  if (!r.ok || !r.started) { await db.ref(`rooms/${code}`).remove(); return fail(r.reason || 'games'); }
+  await db.ref().update({ [`challengesOut/${from}/${id}/status`]: 'accepted', [`challengesOut/${from}/${id}/code`]: code, [`challenges/${uid}/${id}`]: null });
+  return { ok: true, code, game: r.game };
+});
+// The sweep: a challenge's time up, it goes from the recipient's list and reads expired on the sender's; CH_KEEP_MS after
+// its time the sender's entry and the index go too.
+async function sweepChallenges(t, up) {
+  const due = (await db.ref('chIndex').orderByChild('exp').endAt(t).limitToFirst(100).get()).val() || {};
+  for (const [id, c] of Object.entries(due)) {
+    if (!c || !SOC.uidOk(c.from) || !SOC.uidOk(c.to)) { up[`chIndex/${id}`] = null; continue; }
+    up[`challenges/${c.to}/${id}`] = null;
+    if (t >= (c.exp || 0) + SOC.CH_KEEP_MS) { up[`challengesOut/${c.from}/${id}`] = null; up[`chIndex/${id}`] = null; continue; }
+    const st = (await db.ref(`challengesOut/${c.from}/${id}/status`).get()).val();
+    if (st === 'pending') up[`challengesOut/${c.from}/${id}/status`] = 'expired';
+  }
+  return Object.keys(due).length;
+}
+// An account deleted: its friendships, requests, blocks, challenges and tokens go (the other side's halves too).
+async function socialGoneUp(uid, up) {
+  const [fr, rin, rout, cin, cout] = await Promise.all(['friends', 'friendReqs', 'friendOut', 'challenges', 'challengesOut'].map(n => db.ref(`${n}/${uid}`).get().then(s => s.val() || {})));
+  for (const f of Object.keys(fr)) up[`friends/${f}/${uid}`] = null;
+  for (const f of Object.keys(rin)) up[`friendOut/${f}/${uid}`] = null;
+  for (const f of Object.keys(rout)) up[`friendReqs/${f}/${uid}`] = null;
+  for (const [id, c] of Object.entries(cin)) if (c && SOC.uidOk(c.from)) up[`challengesOut/${c.from}/${id}/status`] = 'cancelled';
+  for (const [id, c] of Object.entries(cout)) if (c && SOC.uidOk(c.to)) up[`challenges/${c.to}/${id}`] = null;
+  for (const n of ['friends', 'friendReqs', 'friendOut', 'blocks', 'challenges', 'challengesOut', 'pushTokens', 'pushTest']) up[`${n}/${uid}`] = null;
 }
 
 /* ===================== the sweep: every minute ===================== */
@@ -1689,6 +1938,7 @@ async function sweep() {
   const up = {};
   let deleted = 0;
   const rooms = await sweepRooms(t, up).catch(e => { logger.error('room sweep', e); return 0; });
+  await sweepChallenges(t, up).catch(e => logger.error('challenge sweep', e));
   for (const [id, g] of Object.entries(old)) if (g.pub && g.pub.recorded && g.pub.recorded.done) { up[`games/${id}`] = null; up[`gpresence/${id}`] = null; up[`glive/${id}`] = null; up[`botGames/${id}`] = null; up[`reacts/${id}`] = null; deleted++; }
   await pruneSeen(t, up).catch(e => logger.error('stats prune', e));
   await pruneRate(t, up).catch(e => logger.error('rate prune', e));

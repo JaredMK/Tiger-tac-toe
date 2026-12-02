@@ -14,18 +14,6 @@ import { bubble, panel } from '../comic.js';
 import { joinAsk, newAsk } from '../input.js';
 
 /* ----- online screens ----- */
-// Play a Friend: host a room and share its code, or join one; or Same phone, two people taking turns on this phone.
-export function renderFriend() {
-  return `<main class="scr setup online-scr cc calm">
-    <div class="bar"><button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>
-      <div class="ttl"><b>Play a Friend</b></div></div>
-    <div class="online-mid" data-keep-scroll="friend"><div class="menu-card">
-    <p class="ccfr" aria-hidden="true"><span class="pal X">${toon('X')}</span><span class="pal O">${toon('O')}</span></p>
-    ${panel('host', 'Host game', { tag: 'make a room', cls: 'y', k: 1 })}
-    ${panel('join-go', 'Join game', { tag: 'code', cls: 'c fr', k: 2 })}
-    <button class="link wide same" data-act="same-go">Same phone</button>
-  </div></div></main>`;
-}
 export function renderJoin() {
   const o = online(), seated = !!(o && o.me && o.joined);
   const hostSide = o && o.me ? other(o.me) : null;

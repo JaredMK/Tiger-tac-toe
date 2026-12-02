@@ -212,6 +212,20 @@ function startLanded() {
 
 // ---------- the guest: joins with the code (or the shared link) and takes the free seat ----------
 export const JOIN_WAIT_MS = 15000, JOIN_RETRY_MS = 1500;   // (a room still opening on the host's phone: up to 15 s, asked every 1.5 s)
+// A challenge accepted (net/social.js): the server has opened a friend room for the two and started its match, the
+// challenger seated as the host. Each phone goes straight into it: the room's node names the match (onRoomValue), and
+// from there it is a friend room's match like any other (rematches, Leave, the record).
+export async function enterChallengeRoom(code, role) {
+  if (!validCode(code)) return;
+  stopLobby(); stopListening();
+  state.stats = null; state.sc = null;
+  state.online = { role: role === 'host' ? 'host' : 'guest', code, me: null, name: loggedIn() ? acct.profile.username : '', joined: true, shownSeq: null, matchId: null };
+  state.setup.mode = 'online'; state.screen = 'join';
+  setNet('connecting', 'Starting the match…');
+  commit();
+  if (!(await connectFirebase()) || !state.online || state.online.code !== code) return;
+  listenRoom(code);
+}
 export async function joinRoom(code, name, resume) {
   if (!resume) {
     code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '');

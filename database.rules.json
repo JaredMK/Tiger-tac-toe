@@ -158,6 +158,9 @@
         "vib": {
           ".validate": "newData.isBoolean()"
         },
+        "challenge": {
+          ".validate": "newData.isString() && (newData.val() === 'everyone' || newData.val() === 'friends' || newData.val() === 'none')"
+        },
         "$other": {
           ".validate": false
         }
@@ -187,7 +190,7 @@
       }
     },
     "usernames": {
-      ".read": "auth != null"
+      ".read": "auth != null && auth.token.admin === true"
     },
     "leaderboard": {
       ".read": "auth != null",
@@ -325,11 +328,21 @@
       "$key": {
         ".write": "auth != null && auth.token.admin === true",
         ".validate": "$key.matches(/^[0-9a-f]{6,20}$/) && newData.hasChildren(['ex'])",
-        "ex": { ".validate": "newData.isBoolean()" },
-        "nick": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "why": { ".validate": "newData.isString() && newData.val().matches(/^(set|admin|self|link|manual)$/)" },
-        "at": { ".validate": "newData.isNumber()" },
-        "$other": { ".validate": false }
+        "ex": {
+          ".validate": "newData.isBoolean()"
+        },
+        "nick": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "why": {
+          ".validate": "newData.isString() && newData.val().matches(/^(set|admin|self|link|manual)$/)"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "statsSeen": {
@@ -853,6 +866,50 @@
     "matchLogRoom": {
       ".indexOn": [
         "t"
+      ]
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "friendReqs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "friendOut": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "blocks": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "challenges": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "challengesOut": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".indexOn": [
+          "to"
+        ]
+      }
+    },
+    "chIndex": {
+      ".indexOn": [
+        "exp"
+      ]
+    },
+    "playerReports": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".indexOn": [
+        "at"
       ]
     }
   }

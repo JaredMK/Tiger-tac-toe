@@ -90,7 +90,7 @@ async function seat(b, url, type, me, opt) {
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) out.pageErrors.push('console: ' + m.text().slice(0, 160)); });
   const shot = async name => { const f = path.join(OUT, `${type}-${name}.png`); try { await p.screenshot({ path: f }); out.shots.push(path.basename(f)); } catch (e) { /* (the page went) */ } };
   try {
-    await p.goto(url); await p.waitForSelector('[data-act="cpu-go"]', { timeout: 30000 });
+    await p.goto(url); await p.waitForSelector('[data-act="play-go"]', { timeout: 30000 });
     if (opt.throttle) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); }
     await p.evaluate(setup, [type, me, `audit:${type}:${me}`]);
     const t0 = Date.now(); let seenReplay = false, fresh = false, lastStatus = '', since = Date.now(), midBoard = false;

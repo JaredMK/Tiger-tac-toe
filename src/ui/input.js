@@ -55,6 +55,9 @@ import { hist, openHistory, openLeaderboard, openProfile, prof, profileBack, set
 import { chaosSetup, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
+import { answer, cancelSent, challenge, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
+import { setMoreFor } from './screens/social.js';
+import { pushStart } from '../net/push.js';
 import { shareResult } from './sharecard.js';
 
 
@@ -318,8 +321,13 @@ export function init() {
       if (state.sc ? startChaos(state, RNG) : startMatch(state, RNG)) { noteBoard(state); carry(); trackStart(); if (!state.sc) revealSides(); commit(); }   // (a Super Chaos match: another)
     } else if (act === 'rematch-cancel') {        // the rematch asked for, taken back
       rematchCancel();
-    } else if (act === 'friend-go') {             // the main menu: Play a Friend (Host, Join, or Same phone)
-      guardNew(() => { state.screen = 'friend'; setNet('idle', ''); commit(); connectQuiet(); });
+    } else if (act === 'play-go') {               // the main menu: Play (Play Computer, Play a Friend, Play Random)
+      state.screen = 'play'; setNote(''); commit();
+    } else if (act === 'friend-go') {             // Play: Play a Friend (find a player and challenge them, friends, what is waiting; Host, Join, or Same phone)
+      state.screen = 'friend'; setNet('idle', ''); setNote(''); commit(); connectQuiet();
+      if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for here, the first time, never at its start: net/push.js)
+    } else if (act.startsWith('so-')) {           // friends, challenges, blocks, reports (net/social.js, ui/screens/social.js)
+      socialAct(act, el);
     } else if (act === 'find-go') {               // the main menu: Find Match (or back to the match in progress)
       if (activeElsewhere()) openFind(); else guardNew(openFind);
     } else if (act === 'search-bot') {           // the search screen's offer, about 20 s alone: the computer (net/matchmaking.js searchBot)
@@ -467,6 +475,8 @@ export function init() {
     const el = e.target;
     if (el.matches && el.matches('input[data-ln]') && state.setup) { normLocal(state.setup)[el.dataset.ln === 'n2' ? 'n2' : 'n1'] = el.value.slice(0, NAME_MAX); save(); }
     if (el.id === 'jname') setJoinName(el.value);
+    if (el.id === 'sosearch') searchInput(el.value);
+    if (el.id === 'sorepnote') reportSet('note', el.value.slice(0, 300));
     if (el.id === 'lemail') setLoginMail(el.value);
     if (el.id === 'lpass') setLoginPass(el.value);
     if (el.id === 'uname') setUnameDraft(el.value);
@@ -503,3 +513,29 @@ export function init() {
 
 // Setters for the names other modules reassign (an imported name is read-only there).
 export function setJoinAsk(v) { joinAsk = v; }
+
+// Friends, challenges, blocks and reports: one place for their taps (net/social.js does the calls).
+function socialAct(act, el) {
+  const uid = el.dataset.uid, name = el.dataset.name || 'Player', id = el.dataset.id;
+  if (act === 'so-login') { needAccount('friend'); return; }
+  if (act === 'so-ch') { setMoreFor(null); guardNew(() => challenge(uid, name)); return; }
+  if (act === 'so-unsend') { cancelSent(); return; }
+  if (act === 'so-done') { sentDone(); return; }
+  if (act === 'so-yes') { guardNew(() => answer(id, true)); return; }
+  if (act === 'so-no') { answer(id, false); return; }
+  if (act === 'so-add') { friendAdd(uid, name); return; }
+  if (act === 'so-fyes') { friendAnswer(uid, true); return; }
+  if (act === 'so-fno') { friendAnswer(uid, false); return; }
+  if (act === 'so-unfriend') { friendDrop(uid); return; }
+  if (act === 'so-block') { setMoreFor(null); setBlock(uid, true); return; }
+  if (act === 'so-unblock') { setBlock(uid, false); return; }
+  if (act === 'so-more') { setMoreFor({ uid, name, where: el.dataset.where || 'profile', ch: el.dataset.ch || null }); render(); return; }
+  if (act === 'so-moreclose') { setMoreFor(null); render(); return; }
+  if (act === 'so-report') { setMoreFor(null); reportOpen(uid, name, el.dataset.where, el.dataset.ch); return; }
+  if (act === 'so-why') { reportSet('why', el.dataset.v); return; }
+  if (act === 'so-repblock') { reportSet('block', !!el.checked); return; }
+  if (act === 'so-repsend') { reportSend(); return; }
+  if (act === 'so-repclose') { reportClose(); return; }
+  if (act === 'so-privacy') { setPrivacy(el.dataset.v); return; }
+  if (act === 'so-blocked') { state.screen = 'blocked'; commit(); return; }
+}

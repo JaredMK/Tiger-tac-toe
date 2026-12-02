@@ -52,7 +52,7 @@ test('the lineup card: hidden before a match is finished here, never on a first 
   assert.equal((html.match(/class="lufc f\d"/g) || []).length, 3, 'a fan of three previews');
   assert.match(html, /<span class="luword"><b>Game<\/b><b>Lineup<\/b><\/span>/);
   assert.match(html, /class="lunew"/, 'never opened: NEW');
-  assert.ok(html.indexOf('data-act="lineup"') < html.indexOf('data-act="cpu-go"'), 'on the top row, above Play');
+  assert.ok(html.indexOf('data-act="lineup"') < html.indexOf('data-act="play-go"'), 'on the top row, above Play');
   LU.setLineupOpen(true);
   const page = LU.renderLineup('menu');
   assert.match(page, /class="lupage cc loud"/, 'full screen, the loud page');

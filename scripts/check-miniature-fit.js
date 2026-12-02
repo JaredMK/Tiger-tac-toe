@@ -27,8 +27,8 @@ const srv = http.createServer((req, res) => { let p = decodeURIComponent(new URL
     await ctx.route('**/src/env.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.TTC_ENV={};' }));
     await ctx.route(/gstatic|firebase|cdnjs|googleapis|recaptcha/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
-    await p.click('[data-act="cpu-go"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]'); await p.waitForTimeout(300);
+    await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForSelector('[data-act="play-go"]', { timeout: 20000 });
+    await p.click('[data-act="play-go"]'); await p.click('[data-act="cpu-go"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]'); await p.waitForTimeout(300);
     if (await p.$('[data-act="intro-close"]')) await p.click('[data-act="intro-close"]');
     await p.evaluate(async () => { await document.fonts.ready; const G = await import('/src/games/index.js'); for (let k = 0; k < 150 && !G.VIEWS.ready; k++) await new Promise(r => setTimeout(r, 100)); for (let k = 0; k < 60 && !physicsReady(); k++) await new Promise(r => setTimeout(r, 100)); });
     const types = await p.evaluate(async () => { const G = await import('/src/games/index.js'); return G.TYPES.filter(t => !(G.OLD_TYPES || []).includes(t) && !(G.SC_ONLY || []).includes(t)); }).then(t => (ONLY ? t.filter(x => ONLY.includes(x)) : t));

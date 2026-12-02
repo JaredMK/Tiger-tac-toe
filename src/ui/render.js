@@ -23,7 +23,8 @@ import { busyKey, renderBusy } from './busy.js';
 import { renderUpdate, updateNeeded } from './update.js';
 import { renderFind, renderIntro } from './screens/find.js';
 import { fitMenu, renderMenu } from './screens/menu.js';
-import { renderFriend, renderJoin, renderJoinAsk, renderNewAsk } from './screens/online.js';
+import { renderJoin, renderJoinAsk, renderNewAsk } from './screens/online.js';
+import { renderBlocked, renderChallenge, renderChallengeBanner, renderFriend, renderMore, renderPlay, renderReport } from './screens/social.js';
 import { renderHistory, renderLeaderboard, renderProfHist, renderProfile } from './screens/profile.js';
 import { renderSandbox } from './sandbox.js';
 import { renderGameSheet, renderSetup } from './screens/setup.js';
@@ -84,7 +85,7 @@ function renderNow() {
   const boards = entering ? [] : KEEP_BOARDS.map(sel => [sel, app.querySelector(sel)]).filter(([, e]) => e);
   const stale = matchStale();                                   // (a match with a mini-game this version lacks: its screen alone, no turn bar, menu or reactions around it)
   app.classList.toggle('rxon', reactOn() && !stale);             // (an online match: the reactions' strip at the bottom, kept the whole match)
-  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + renderNewAsk() + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
+  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + renderMore() + renderReport() + renderNewAsk() + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
   if (!boards.length) app.innerHTML = html;
   else {
     const fresh = document.createElement('div');
@@ -168,7 +169,10 @@ export function renderMain() {
   if (state.screen === 'sandbox') return renderSandbox();     // (the admin's test play, while it checks or when it cannot run)
   if (!VIEWS.ready && VIEW_SCREENS.includes(state.screen)) return renderViewsLoading();   // (the games' views still on their way, in the first seconds of a visit: games/index.js VIEWS)
   if (state.screen === 'menu') { menuShown(); return renderMenu(); }   // (the stats refreshed in the background, at most every few minutes)
+  if (state.screen === 'play') return renderPlay();
   if (state.screen === 'friend') return renderFriend();
+  if (state.screen === 'challenge') return renderChallenge();
+  if (state.screen === 'blocked') return renderBlocked();
   if (state.screen === 'join') return renderJoin();
   if (state.screen === 'setup') return renderSetup();
   if (state.screen === 'login') return renderLogin();

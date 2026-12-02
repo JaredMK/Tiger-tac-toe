@@ -899,3 +899,58 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall .pn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; gap: 6px; }
 .scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall .pn b { font-size: 17px; white-space: nowrap; }
 @media (max-width: 340px) { .scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall .pn b { font-size: 15px; letter-spacing: .02em; } .scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall .pn svg { width: 24px; height: 24px; } }
+
+/* ----- The Play menu and the social screens (December 2026: ui/screens/social.js) ----- */
+.cc .pn .sobadge, .cc .sobadge { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; margin-left: 10px; border-radius: 13px; background: var(--red, #e5432a); color: #fff; border: 2.5px solid #161210; font: 700 15px/1 'Comic Neue', sans-serif; font-style: normal; vertical-align: middle; transform: skewX(7deg); }
+.play-scr.cc .online-mid, .chal-scr.cc .online-mid { justify-content: flex-start; padding-top: 4px; }
+.play-scr.cc .menu-card, .chal-scr.cc .menu-card { gap: 22px; padding: 10px 8px 12px; }
+.play-scr.cc .menu-card > .pn { min-height: clamp(84px, calc(14 * var(--u)), 108px); }
+.friend-scr.cc .setup-box { gap: 10px; }
+.cc .sosec { display: flex; flex-direction: column; gap: 8px; }
+.cc .sosearch input { width: 100%; min-height: 48px; padding: 10px 14px; font: 700 17px 'Comic Neue', sans-serif; border: 3px solid #161210; border-radius: 0; background: #fff; color: #161210; }
+.cc .sores, .cc .solist { display: flex; flex-direction: column; gap: 6px; }
+.cc .sorow { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm btns" "sub btns"; align-items: center; column-gap: 8px; min-height: 52px; padding: 6px 8px 6px 12px; background: #fff; border: 2.5px solid #161210; }
+.cc .sorow .sonm { grid-area: nm; justify-self: start; max-width: 100%; min-height: 32px; padding: 0; border: 0; background: none; color: #161210; font: 700 17px 'Comic Neue', sans-serif; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.cc .sorow .sonm.ro { text-decoration: none; }
+.cc .sorow .sosub { grid-area: sub; font: 400 14px 'Comic Neue', sans-serif; color: #4a3f36; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc .sorow:not(:has(.sosub)) .sonm { grid-row: 1 / 3; }
+.cc .sorow.wide { grid-template-columns: minmax(0, 1fr); grid-template-areas: "nm" "sub" "btns"; row-gap: 4px; padding-bottom: 8px; }
+.cc .sorow.wide .sobtns { justify-content: flex-start; }
+.cc .sorow.wide .sobtns .pk.sopill:not(.somore) { flex: 1 1 0; }
+.cc .sobtns { grid-area: btns; display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
+.cc .pk.sopill { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 15px; }
+.cc .pk.sopill.go { background: var(--cc-y, #f6c21b); }
+.cc .pk.sopill.somore { padding: 6px 10px; font-size: 20px; line-height: 1; }
+.cc .sotag { font: 700 14px 'Comic Neue', sans-serif; color: #4a3f36; padding: 0 6px; }
+.cc .sohint { margin: 4px 2px; font: 400 15px 'Comic Neue', sans-serif; color: #4a3f36; }
+.cc .sonote { margin: 2px; padding: 8px 10px; background: #fff7d6; border: 2px solid #161210; font: 700 15px 'Comic Neue', sans-serif; }
+.cc .soinvrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 14px 8px 4px; }
+.cc .soinvrow > .pn { min-height: 64px; }
+.friend-scr.cc .link.same { width: auto; align-self: center; padding: 3px 22px 0; }
+.cc .sotime { font-variant-numeric: tabular-nums; }
+.cc .soprof { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 2px 0 10px; }
+.chal-scr .chvs { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.chal-scr .chvs .pal { width: 70px; height: 70px; } .chal-scr .chvs .pal .pc { width: 100%; height: 100%; }
+.chal-scr .chvs > b { font: 400 40px 'Bangers', sans-serif; color: var(--red, #e5432a); -webkit-text-stroke: 1.5px #161210; }
+.chal-scr .chname { margin: 0; text-align: center; font: 400 30px 'Bangers', sans-serif; letter-spacing: .02em; overflow-wrap: anywhere; }
+.chal-scr .chsay { align-self: center; text-align: center; font-size: 18px; min-height: 2.6em; display: grid; place-items: center; }
+.chal-scr .chclock { margin: 0; text-align: center; font: 400 34px 'Bangers', sans-serif; min-height: 1.2em; }
+/* An incoming challenge's banner over the menus. */
+#app > .chban, .chban { position: fixed; z-index: 60; left: calc(var(--sal, 0px) + 8px); right: calc(var(--sar, 0px) + 8px); bottom: calc(var(--sab, 0px) + 8px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; background: #fff; border: 3px solid #161210; box-shadow: 4px 4px 0 #161210; max-width: 600px; margin: 0 auto; animation: chban .32s cubic-bezier(.4,0,.2,1) both; }
+@keyframes chban { from { transform: translateY(140%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .chban { animation: none; } }
+.chban .chbtx { flex: 1 1 160px; min-width: 0; font: 400 16px 'Comic Neue', sans-serif; color: #161210; }
+.chban .chbtx b:first-child { font-weight: 700; }
+.chban .sobtns { margin-left: auto; }
+.chban .pk.sopill { min-height: 44px; padding: 6px 12px; font: 700 15px 'Comic Neue', sans-serif; border: 2.5px solid #161210; background: #fff; color: #161210; }
+.chban .pk.sopill.go { background: #f6c21b; }
+/* The report dialog and the ⋯ card. */
+.flash.pause .soreport .card, .flash.pause.soreport .card { max-width: 380px; }
+.soreport .sowhy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.soreport .sowhy .pk { min-height: 44px; }
+.soreport .sonotein textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; font: 400 16px 'Comic Neue', sans-serif; border: 2.5px solid #161210; resize: none; }
+.soreport .soblk { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; min-height: 44px; font: 700 15px 'Comic Neue', sans-serif; }
+.soreport .soblk input { width: 22px; height: 22px; }
+.somorecard .row.col { flex-direction: column; align-items: stretch; }
+.cc .sopick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 6px 8px 0; }
+.cc .sopick .pk { min-height: 48px; padding: 6px 4px; min-width: 0; }

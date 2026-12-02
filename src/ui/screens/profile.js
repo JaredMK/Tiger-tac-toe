@@ -1,5 +1,6 @@
 // Profiles, My Stats, game history and the leaderboard.
 import { hashSvg } from '../hash.js';
+import { profileActions } from './social.js';
 const SNAP_HASH = hashSvg('hash', 16);   // the history snapshot's # (a bolder stroke: it is drawn 46px across)
 import { newState } from '../../core/match.js';
 import { upgradeMini } from '../../core/minis.js';
@@ -160,7 +161,7 @@ export function renderProfile() {
     // Someone else's profile: the public record alone; their game history and opponents are theirs to see (security review F9/F11).
     body = own ? `<button class="btn wide phist" data-act="prof-hist"${p.hist ? '' : ' disabled'}>Game history${nh != null ? ` (${nh})` : ''}</button>
       ${card}${oppBox}`   // the game history first, then the record and the top opponents
-      : `${card}<p class="hint center ppriv">Game history and opponents are private.</p>`;
+      : `${profileActions(p.uid, u.username || 'Player')}${card}<p class="hint center ppriv">Game history and opponents are private.</p>`;
   }
   return `<main class="scr setup acct-scr prof-scr cc calm">
     <div class="bar"><button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>

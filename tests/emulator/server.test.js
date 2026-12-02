@@ -2480,3 +2480,126 @@ test('scheduled days: the minute sweep releases a game on its release date and s
   const o2 = await (await player('CodeHost2')).call('openRoom', { want: 'QWRTY', name: 'H2', side: 'X', setup: { games: { ttt: true }, timer: 0 } });
   assert.ok(o2.ok && o2.code !== 'QWRTY' && /^[A-Z]{5}$/.test(o2.code), 'a code taken: a fresh one');
 });
+
+// ---------- Play a Friend: search, friends, challenges, blocks, player reports, push (functions/socialRules.js) ----------
+test('search: a prefix of two or more finds at most ten names, never yourself, never someone who blocked you; a guest is refused', async () => {
+  const a = await player('Srch_Ann'), b = await player('Srch_Bob'), c = await player('Srch_Cal');
+  let r = await a.call('searchUsers', { q: 'srch_' });
+  assert.deepEqual(r.users.map(u => u.name).sort(), ['Srch_Bob', 'Srch_Cal'], 'case-insensitive prefix, not yourself');
+  assert.deepEqual((await a.call('searchUsers', { q: 's' })).users, [], 'one letter: nothing');
+  assert.deepEqual((await a.call('searchUsers', { q: '' })).users, [], 'nothing: nothing (no list of everyone)');
+  assert.deepEqual((await a.call('searchUsers', { q: 'srch_b' })).users.map(u => u.name), ['Srch_Bob']);
+  await c.call('blockUser', { uid: a.uid });
+  r = await a.call('searchUsers', { q: 'srch_' });
+  assert.deepEqual(r.users.map(u => u.name), ['Srch_Bob'], 'Cal blocked Ann: Ann never finds Cal');
+  const g = await player(null, { anonymous: true });
+  await assert.rejects(g.call('searchUsers', { q: 'srch' }), /Log in first|unauthenticated/);
+  await denied(a.read('usernames'), 'the usernames are never listed to a phone');
+});
+
+test('friends: a request, its acceptance (both lists), asking back makes friends at once, unfriend clears both sides; only the owner reads them; a phone writes none', async () => {
+  const a = await player('Fr_Ann'), b = await player('Fr_Bob'), c = await player('Fr_Cal');
+  assert.deepEqual(await a.call('friendRequest', { uid: b.uid }), { ok: true, sent: true });
+  assert.equal((await b.read(`friendReqs/${b.uid}/${a.uid}`)).name, 'Fr_Ann');
+  assert.equal((await a.read(`friendOut/${a.uid}/${b.uid}`)).name, 'Fr_Bob');
+  assert.equal((await get(`pushTest/${b.uid}`)) && Object.values(await get(`pushTest/${b.uid}`))[0].kind, 'friend', 'Bob is notified');
+  await denied(c.read(`friendReqs/${b.uid}`), "another's requests");
+  await denied(b.write(`friends/${b.uid}/${c.uid}`, { name: 'x', since: 1 }), 'a phone writing a friendship');
+  assert.deepEqual(await b.call('friendRespond', { uid: a.uid, accept: true }), { ok: true, friends: true });
+  assert.equal((await a.read(`friends/${a.uid}/${b.uid}`)).name, 'Fr_Bob'); assert.equal((await b.read(`friends/${b.uid}/${a.uid}`)).name, 'Fr_Ann');
+  assert.equal(await get(`friendReqs/${b.uid}/${a.uid}`), null); assert.equal(await get(`friendOut/${a.uid}/${b.uid}`), null);
+  await c.call('friendRequest', { uid: a.uid });
+  assert.deepEqual(await a.call('friendRequest', { uid: c.uid }), { ok: true, friends: true }, 'asking back: friends at once');
+  assert.ok(await get(`friends/${c.uid}/${a.uid}`));
+  await a.call('friendRemove', { uid: b.uid });
+  assert.equal(await get(`friends/${a.uid}/${b.uid}`), null); assert.equal(await get(`friends/${b.uid}/${a.uid}`), null);
+  const d = await player('Fr_Dee');
+  await d.call('friendRequest', { uid: a.uid });
+  assert.deepEqual(await a.call('friendRespond', { uid: d.uid, accept: false }), { ok: true, friends: false });
+  assert.equal(await get(`friendOut/${d.uid}/${a.uid}`), null, 'declined: gone from both lists');
+});
+
+test('challenge privacy: Everyone, Friends, No one (the owner\'s own setting); a block either way refuses it and never says so', async () => {
+  const a = await player('Ch_Ann'), b = await player('Ch_Bob');
+  await b.write(`prefs/${b.uid}/challenge`, 'none');
+  await denied(b.write(`prefs/${b.uid}/challenge`, 'anyone'), 'a setting not in the list');
+  assert.equal((await a.call('challengeSend', { uid: b.uid })).reason, 'none');
+  await b.write(`prefs/${b.uid}/challenge`, 'friends');
+  assert.equal((await a.call('challengeSend', { uid: b.uid })).reason, 'friends');
+  await a.call('friendRequest', { uid: b.uid }); await b.call('friendRespond', { uid: a.uid, accept: true });
+  const r = await a.call('challengeSend', { uid: b.uid });
+  assert.equal(r.ok, true, 'friends: allowed');
+  await a.call('challengeCancel', { id: r.id });
+  await b.write(`prefs/${b.uid}/challenge`, 'everyone');
+  await b.call('blockUser', { uid: a.uid });
+  assert.equal(await get(`friends/${a.uid}/${b.uid}`), null, 'a block ends the friendship');
+  assert.equal((await a.call('challengeSend', { uid: b.uid })).reason, 'blocked');
+  assert.equal((await b.call('challengeSend', { uid: a.uid })).reason, 'blocked', 'either way');
+  assert.equal((await a.call('friendRequest', { uid: b.uid })).reason, 'blocked');
+  await b.call('blockUser', { uid: a.uid, block: false });
+  assert.equal((await a.call('challengeSend', { uid: b.uid })).ok, true, 'unblocked');
+});
+
+test('a challenge: the recipient\'s list and a push; accepted, a friend room is opened and its match started with both seated; declined, cancelled and expired are told to the sender', async () => {
+  const a = await player('Cx_Ann'), b = await player('Cx_Bob');
+  const r = await a.call('challengeSend', { uid: b.uid });
+  assert.equal(r.ok, true); assert.ok(r.exp - Date.now() > 4 * 60000 && r.exp - Date.now() <= 5 * 60000 + 2000, 'five minutes');
+  const inbox = await b.read(`challenges/${b.uid}`);
+  assert.equal(inbox[r.id].name, 'Cx_Ann'); assert.equal(inbox[r.id].from, a.uid);
+  assert.ok(Object.values(await get(`pushTest/${b.uid}`)).some(p => p.kind === 'challenge' && /Cx_Ann challenges you/.test(p.title)), 'pushed');
+  assert.deepEqual((await a.call('challengeSend', { uid: b.uid })).id, r.id, 'one waiting per recipient');
+  const ok = await b.call('challengeRespond', { id: r.id, accept: true });
+  assert.equal(ok.ok, true, JSON.stringify(ok)); assert.ok(/^[A-Z]{5}$/.test(ok.code)); assert.ok(ok.game);
+  const out = await a.read(`challengesOut/${a.uid}/${r.id}`);
+  assert.equal(out.status, 'accepted'); assert.equal(out.code, ok.code);
+  const room = await get(`rooms/${ok.code}`);
+  assert.equal(room.status, 'playing'); assert.equal(room.game, ok.game); assert.equal(room.host, a.uid);
+  assert.deepEqual(['X', 'O'].map(s => room.players[s].uid).sort(), [a.uid, b.uid].sort());
+  const g = await get(`games/${ok.game}/pub`);
+  assert.equal(g.mode, 'friend'); assert.equal(g.status, 'playing');
+  assert.equal(await get(`challenges/${b.uid}/${r.id}`), null);
+  assert.equal((await b.call('challengeRespond', { id: r.id, accept: true })).reason, 'gone', 'once only');
+  // declined
+  const c = await player('Cx_Cal');
+  const r2 = await c.call('challengeSend', { uid: b.uid });
+  assert.deepEqual(await b.call('challengeRespond', { id: r2.id, accept: false }), { ok: true, declined: true });
+  assert.equal((await get(`challengesOut/${c.uid}/${r2.id}`)).status, 'declined');
+  // cancelled
+  const r3 = await c.call('challengeSend', { uid: b.uid });
+  await c.call('challengeCancel', { id: r3.id });
+  assert.equal((await get(`challengesOut/${c.uid}/${r3.id}`)).status, 'cancelled'); assert.equal(await get(`challenges/${b.uid}/${r3.id}`), null);
+  // expired: the sweep, and an answer too late
+  const r4 = await c.call('challengeSend', { uid: b.uid });
+  await patch(`challengesOut/${c.uid}/${r4.id}`, { exp: Date.now() - 1000 }); await patch(`challenges/${b.uid}/${r4.id}`, { exp: Date.now() - 1000 }); await patch(`chIndex/${r4.id}`, { exp: Date.now() - 1000 });
+  assert.equal((await b.call('challengeRespond', { id: r4.id, accept: true })).reason, 'expired');
+  const r5 = await c.call('challengeSend', { uid: b.uid });
+  await patch(`chIndex/${r5.id}`, { exp: Date.now() - 1000 });
+  await sweep();
+  assert.equal(await get(`challenges/${b.uid}/${r5.id}`), null); assert.equal((await get(`challengesOut/${c.uid}/${r5.id}`)).status, 'expired');
+  await patch(`chIndex/${r5.id}`, { exp: Date.now() - 11 * 60000 });
+  await sweep();
+  assert.equal(await get(`challengesOut/${c.uid}/${r5.id}`), null, 'gone from the sender\'s list after a while'); assert.equal(await get(`chIndex/${r5.id}`), null);
+  // nobody else reads them
+  await denied(c.read(`challenges/${b.uid}`), "another's challenges"); await denied(b.read(`challengesOut/${a.uid}`), "another's sent challenges");
+});
+
+test('player reports: kept for the admin (never readable by a player), rate-limited, optionally blocking; a push token registered and dropped with the account', async () => {
+  const a = await player('Rp_Ann'), b = await player('Rp_Bob');
+  assert.deepEqual(await a.call('reportPlayer', { uid: b.uid, why: 'harassment', note: '<b>rude</b> in chat', where: 'challenge', block: true }), { ok: true, blocked: true });
+  const reps = Object.values((await get('playerReports')) || {}).filter(r => r.by === a.uid);
+  assert.equal(reps.length, 1);
+  assert.deepEqual([reps[0].who, reps[0].whoName, reps[0].byName, reps[0].why, reps[0].where, reps[0].note], [b.uid, 'Rp_Bob', 'Rp_Ann', 'harassment', 'challenge', 'b rude /b in chat']);
+  assert.ok(await get(`blocks/${a.uid}/${b.uid}`), 'reported and blocked');
+  await denied(a.read('playerReports'), 'a player reading the reports');
+  await assert.rejects(a.call('reportPlayer', { uid: b.uid, why: 'nonsense' }), /Not a report|invalid/);
+  await assert.rejects(a.call('reportPlayer', { uid: a.uid, why: 'other' }), /Not a report|invalid/, 'not yourself');
+  // push tokens: registered, never readable, gone with the account
+  const tok = 'fcmToken_' + 'a'.repeat(40);
+  assert.deepEqual(await b.call('registerPush', { token: tok, p: 'ios' }), { ok: true });
+  const toks = await get(`pushTokens/${b.uid}`);
+  assert.equal(Object.values(toks)[0].t, tok);
+  await denied(b.read(`pushTokens/${b.uid}`), 'the tokens are the server\'s alone');
+  await b.call('friendRequest', { uid: (await player('Rp_Cal')).uid });
+  assert.deepEqual(await b.call('deleteAccount', {}), { ok: true });
+  assert.equal(await get(`pushTokens/${b.uid}`), null); assert.equal(await get(`friendOut/${b.uid}`), null);
+});

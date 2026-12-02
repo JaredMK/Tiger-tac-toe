@@ -37,18 +37,20 @@ test('the stylesheet and the two faces are the page\'s', () => {
   assert.match(fonts, /Open Font License/);
 });
 
-test('the main menu: a panel with a caption tag for each way to play (no second line: the copy sweep); Find Match not shown while off', () => {
+test('the main menu: one Play panel with its caption tag; the Play screen a panel with a caption tag for each way to play; Play Random not shown while off', async () => {
+  const { renderPlay } = await import('../../src/ui/screens/social.js');
   Object.assign(state, board(), { screen: 'menu', online: null });
-  MM.setFindOn(true); ACCT.admin = false;
-  assert.doesNotMatch(renderMenu(), /data-act="find-go"/, 'Find Match the admin\'s alone: not shown to anyone else');
-  ACCT.admin = true;
+  MM.setFindOn(true); ACCT.admin = true;
   let html = renderMenu();
   assert.match(html, /<main class="scr menu cc loud">/);
-  for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['friend-go', 'Play a Friend', '2 players'], ['find-go', 'Find Match', 'online']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
-  assert.deepEqual(panels(html).map(p => p.act), ['cpu-go', 'friend-go', 'find-go', 'howto', 'settings']);
+  assert.match(html, /class="pn [^"]*" data-act="play-go"[^>]*><i class="ptag" aria-hidden="true">computer · friend · random<\/i><b>Play<\/b><\/button>/);
+  assert.deepEqual(panels(html).map(p => p.act), ['play-go', 'howto', 'settings']);
+  html = renderPlay();
+  assert.match(html, /<main class="scr setup play-scr cc calm">/);
+  for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['friend-go', 'Play a Friend', 'challenge or invite'], ['find-go', 'Play Random', 'anyone online']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
+  assert.deepEqual(panels(html).map(p => p.act), ['cpu-go', 'friend-go', 'find-go']);
   MM.setFindOn(false);
-  html = renderMenu();
-  assert.doesNotMatch(html, /data-act="find-go"/);
+  html = renderPlay();
   assert.ok(!panels(html).some(p => p.act === 'find-go'), 'never a dead panel');
   MM.setFindOn(true);
 });
@@ -164,12 +166,13 @@ test('a mini-game\'s icon in the menus: in a white disc tinted by its kind, in t
 });
 
 test('the remaining screens are Comic Chaos (calm); their dialogs and cards are flat, their buttons panels; no inner class takes a panel\'s look', async () => {
-  const { renderFriend, renderJoin } = await import('../../src/ui/screens/online.js');
+  const { renderJoin } = await import('../../src/ui/screens/online.js');
+  const { renderFriend } = await import('../../src/ui/screens/social.js');
   const { renderSettings } = await import('../../src/ui/settings.js');
   Object.assign(state, board(), { screen: 'friend', online: null });
   const fr = renderFriend();
-  assert.match(fr, /<main class="scr setup online-scr cc calm">/);
-  assert.deepEqual(panels(fr).map(p => p.act), ['host', 'join-go'], 'Host and Join as panels');
+  assert.match(fr, /<main class="scr setup friend-scr cc calm">/);
+  assert.deepEqual(panels(fr).map(p => p.act), ['so-login', 'host', 'join-go'], 'Log in (to find friends), Host and Join as panels');
   assert.match(renderJoin(), /<main class="scr setup cc calm join-scr">/);
   assert.match(renderSettings(), /<main class="scr setup settings-scr cc calm">/);
   const { settingsBody } = await import('../../src/ui/settings.js');

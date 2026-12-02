@@ -105,15 +105,15 @@ test('the win screen shows Share result in every mode (and the draw screen)', ()
   }
   assert.match(shareBtn(), /data-act="share-result"/);
 });
-test('the main menu: Play Computer, Play a Friend, Find Match, How to Play; no Challenge a friend (as production\'s)', () => {
+test('the main menu: Play (its three ways on the next screen), How to Play; no Challenge a friend on the menu itself', () => {
   Object.assign(state, finished('.........', null, null, {}), { screen: 'menu', winner: null, online: null });
   MM.setFindOn(true); ACCT.admin = false;
   assert.doesNotMatch(renderMenu(), /data-act="find-go"/, 'Find Match the admin\'s alone (the launch lineup): not shown to anyone else');
   ACCT.admin = true;
   const html = renderMenu();
   assert.doesNotMatch(html, /challenge|Challenge a friend/);
-  const acts = [...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]).filter(a => ['cpu-go', 'friend-go', 'find-go', 'howto'].includes(a));
-  assert.deepEqual(acts, ['cpu-go', 'friend-go', 'find-go', 'howto']);
+  const acts = [...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]).filter(a => ['play-go', 'cpu-go', 'friend-go', 'find-go', 'howto'].includes(a));
+  assert.deepEqual(acts, ['play-go', 'howto']);
 });
 test('the characters for the canvas: self-contained SVGs in the palette (no page styles needed), as data: URLs', () => {
   const pal = { ink: '#161210', x: '#e5432a', o: '#f6c21b' };
