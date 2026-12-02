@@ -294,7 +294,10 @@ async function playOne(host, guest, type, out) {
   if (fail(await until(host, () => window.state.online && window.state.online.code && window.state.online.code.length === 5 && /Waiting for friend/.test(document.body.textContent), 20000, 'the room opened'))) return fails;
   const code = await host.ev(() => window.state.online.code);
   // this game alone (the room's own setup, as an admin's tools would: the page itself deals every released mini-game)
-  await host.ev(async t => { await window.fb.m.update(window.roomRef('setup'), { games: { [t]: true } }); }, type);
+  await host.ev(async t => {                                       // (this game alone: every other one the room has turned off, as an admin's checklist would)
+    const r = window.roomRef('setup/games'), cur = (await window.fb.m.get(r)).val() || {};
+    await window.fb.m.set(r, Object.assign(Object.fromEntries(Object.keys(cur).map(k => [k, false])), { [t]: true }));
+  }, type);
   if (!out.length) await shot(host, 'r1-lobby');
   // the friend joins with the code: the match starts at once
   await guest.page.waitForSelector('[data-act="join-go"]', { timeout: 10000 });
