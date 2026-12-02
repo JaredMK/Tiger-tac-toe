@@ -72,6 +72,20 @@ async function variant(browser, v, base, files) {
   const shot = n => page.screenshot({ path: path.join(SHOTS, `${v.id}-${n}.png`) });
   const has = async sel => !!(await f.$(sel)) && (await f.isVisible(sel));
   const dbg = fn => f.evaluate(fn);
+  // on load: straight into a match against the computer on Easy, you as X (no menu, no setup)
+  await f.waitForSelector('.board .sq', { timeout: 20000 });
+  ok(!(await has('[data-act="cpu-go"]')) && !(await has('[data-act="start"]')) && !(await has('[data-act="howto"]')), 'on load there is no menu and no setup: the board is up');
+  try { await f.click('.vsintro', { timeout: 2500 }); } catch (e) { /* (gone already) */ }
+  await wait(900);
+  const first = await dbg(() => { const s = window.TTC_DEMO_DEBUG.state; return { screen: s.screen, cpu: s.cpu, level: s.cpuLevel, vs: s.setup.vs, types: s.squares.map(q => q.mini.type), moves: s.moves }; });
+  ok(first.screen === 'board' && first.cpu === 'O' && first.level === 'easy' && first.vs === 'cpu', 'the match is you (X) against the computer on Easy', JSON.stringify(first));
+  ok(JSON.stringify(first.types) === JSON.stringify(TYPES), 'and its board is the fixed one of nine');
+  await shot('board');
+  // the menu is reached from in the match: Menu, Main menu, Yes
+  await act('[data-act="pause"]'); await wait(500);
+  ok(await has('[data-act="pause-resume"]') && await has('[data-act="pause-main"]') && await has('[data-act="pause-settings"]') && !(await has('.repbtn')), 'the in-game menu: Resume, Main menu, Settings (no Report a problem)');
+  await shot('pause');
+  await act('[data-act="pause-main"]'); await wait(400); await act('[data-act="pause-leave"]');
   await f.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
   await wait(1500);                                           // (the panels' entrances)
   ok(await has('[data-act="cpu-go"]') && await has('[data-act="howto"]') && await has('[data-act="settings"]'), 'the menu: Play Computer, How to play, Settings');
@@ -103,20 +117,21 @@ async function variant(browser, v, base, files) {
   ok(how.length === 9, 'How to Play lists the nine games and no others', JSON.stringify(how));
   await shot('howto'); await act('[data-act="menu"]'); await wait(400);
 
-  await act('[data-act="cpu-go"]'); await wait(900);
-  ok(await has('[data-act="start"]') && !(await has('.gsum')) && !(await has('.gsheet')), 'Play Computer: side and difficulty, Start, and no Mini-games row');
-  await shot('setup');
-  await act('[data-act="start"]');
+  // the menu's "New match": a new match at once, no setup screen
+  ok(/New match/.test(await f.textContent('[data-act="cpu-go"]')), 'the menu\'s button is "New match"');
+  await act('[data-act="cpu-go"]');
   await f.waitForSelector('.board .sq', { timeout: 15000 });
-  try { await f.click('.vsintro', { timeout: 1500 }); } catch (e) { /* (gone already) */ }
+  ok(!(await has('[data-act="start"]')), 'New match goes straight to the board (no setup screen)');
+  try { await f.click('.vsintro', { timeout: 2500 }); } catch (e) { /* (gone already) */ }
   await wait(900);
   const names = await f.$$eval('.board .sq .lnm', els => els.map(e => e.textContent.replace(/­/g, '').trim()));
   ok(JSON.stringify(names) === JSON.stringify(BOARD), 'the board is the fixed one of nine, in order', JSON.stringify(names));
-  ok(JSON.stringify(await dbg(() => window.TTC_DEMO_DEBUG.state.squares.map(s => s.mini.type))) === JSON.stringify(TYPES), 'the squares are those games');
-  await shot('board');
+  const again = await dbg(() => { const s = window.TTC_DEMO_DEBUG.state; return { cpu: s.cpu, level: s.cpuLevel, types: s.squares.map(q => q.mini.type).join() }; });
+  ok(again.cpu === 'O' && again.level === 'easy' && again.types === TYPES.join(), 'a new match is again you (X) against the computer on Easy', JSON.stringify(again));
 
   // a square played for real against the computer: Tic-Tac-Toe, square 0
-  const me = await dbg(() => (window.TTC_DEMO_DEBUG.state.cpu === 'X' ? 'O' : 'X'));        // (the side was drawn: Random is the default)
+  await dbg(() => { window.TTC_DEMO_DEBUG.state.cpuLevel = 'normal'; });                    // (Easy never searches, so never needs its worker: Normal for this match, to prove the worker runs from its blob)
+  const me = await dbg(() => (window.TTC_DEMO_DEBUG.state.cpu === 'X' ? 'O' : 'X'));
   const mineNow = () => f.evaluate(([me]) => { const s = window.TTC_DEMO_DEBUG.state; return s.turn === me && !s.flash && !s.done && !s.spot; }, [me]);
   for (let i = 0; i < 80 && !(await mineNow()); i++) await wait(250);                      // (the computer's own opening move, if it has the first turn)
   await f.click('.board .sq >> nth=0'); await wait(1200);
@@ -174,12 +189,17 @@ async function variant(browser, v, base, files) {
       await f.click('.win-scr a.demostore'); await wait(1200);
       if (v.popups) ok(popups.length > n && popupNav.includes(STORE), 'the button opens the App Store page in a new tab', popupNav.join(' '));
       else console.log('  (this frame has no allow-popups: the browser refuses new tabs from it; the link is still a plain target=_blank link)');
-      // a rematch: the same fixed board
-      await act('[data-act="rematch"]'); await wait(1500);
-      try { await f.click('.vsintro', { timeout: 1200 }); } catch (e) { /* (gone) */ }
+      // "Play again!": a new match at once (you X, Easy), the same fixed board, no best-of-3 anywhere
+      ok(/Play again/.test(await f.textContent('.win-scr [data-act="rematch"]')) && !(await has('.win-scr .series')), 'the results\' big button is "Play again!" (no best-of-3 badge)');
+      await act('[data-act="rematch"]');
+      await f.waitForSelector('.board .sq', { timeout: 15000 });
+      ok(!(await has('[data-act="start"]')) && !(await has('[data-act="cpu-go"]')), 'Play again starts the match directly (no menu, no setup)');
+      try { await f.click('.vsintro', { timeout: 2500 }); } catch (e) { /* (gone) */ }
       await wait(600);
-      const again = await f.$$eval('.board .sq .lnm', els => els.map(e => e.textContent.replace(/­/g, '').trim()));
-      ok(JSON.stringify(again) === JSON.stringify(BOARD), 'after a rematch the board is the same', JSON.stringify(again));
+      const replay = await f.$$eval('.board .sq .lnm', els => els.map(e => e.textContent.replace(/­/g, '').trim()));
+      ok(JSON.stringify(replay) === JSON.stringify(BOARD), 'after Play again the board is the same', JSON.stringify(replay));
+      const lv = await dbg(() => { const s = window.TTC_DEMO_DEBUG.state; return s.cpu + ' ' + s.cpuLevel; });
+      ok(lv === 'O easy', 'and it is again you (X) against the computer on Easy', lv);
     }
   }
   // a drawn square deals the same game again (the fixed board)

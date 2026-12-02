@@ -28,7 +28,7 @@ export function renderMenu() {
     <div class="ccpals" aria-hidden="true"><span class="pal X">${toon('X')}</span>${bubble(first ? 'First time?' : "Who's playing?", '', 'ccpunch')}<span class="pal O">${toon('O')}</span></div>${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
     ${first ? `${panel('first-go', 'Play!', { tag: 'start here', cls: 'k firstgo', k: 2, aria: 'Play: you against the computer' })}
     ${panel('friend-go', 'Play a Friend', { tag: '2 players', cls: 'r fr', k: 3 })}` : `${resumable ? panel('resume', 'Resume match', { tag: 'live', cls: 'g', k: 1, attrs: resumeBusy ? ' disabled' : '' }) : held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
-    ${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
+    ${DEMO ? panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 }) : panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
     ${DEMO ? storeLink('c', 3) : `${panel('friend-go', 'Play a Friend', { tag: '2 players', cls: 'r fr', k: 3 })}
     ${findBtn()}`}`}
     <div class="ccsmall">${smallPanel('howto', CICON.help, 'How to play', { k: 5 })}${smallPanel('settings', CICON.cog, 'Settings', { cls: 'w fr', k: 6 })}</div>

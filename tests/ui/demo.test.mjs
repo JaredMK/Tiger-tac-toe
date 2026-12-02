@@ -41,6 +41,7 @@ test('the menu: Play Computer, the App Store link, How to play, Settings; nothin
   const html = renderMenu();
   const acts = [...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(acts.filter(a => ['cpu-go', 'friend-go', 'find-go', 'howto', 'settings', 'login', 'profile', 'leaderboard', 'lineup', 'first-go'].includes(a)), ['cpu-go', 'howto', 'settings']);
+  assert.match(html, /<b>New match<\/b>/, 'the button starts a new match at once (src/ui/input.js: no setup screen in the demo)');
   assert.match(html, LINK);
   assert.ok(html.indexOf('data-act="cpu-go"') < html.search(LINK) && html.search(LINK) < html.indexOf('data-act="howto"'), 'under Play Computer, over How to play');
   assert.doesNotMatch(html, /lucard|class="privacy"|Privacy|Play a Friend|Find Match/);
@@ -54,7 +55,8 @@ test('the results carry the link (the match is over: Rematch stays), and no acco
   Object.assign(state, st);
   const html = renderWin();
   assert.match(html, LINK);
-  assert.match(html, /data-act="rematch"/);
+  assert.match(html, /data-act="rematch"[^>]*>.*?<b>Play again!<\/b>/s, 'the big button is Play again!');
+  assert.doesNotMatch(html, /Best of 3|Decider|Rematch!/, 'no best-of-3 in the demo');
   for (let n = 0; n < 6; n++) { askMatchDone('m' + n); assert.equal(askShowing('m' + n), false, `match ${n}`); }   // (a guest is asked to create an account after their 2nd match: never in the demo)
   assert.doesNotMatch(renderWin(), /acctask|Create account/);
   assert.equal(typeof endKey(state), 'string');

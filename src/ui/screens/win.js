@@ -78,6 +78,7 @@ function mmResult() {
 }
 // The best-of-3 as this phone sees it (ui/series.js), with the names: this phone's player and the other.
 function series() {
+  if (DEMO) return null;                                       // (the offline demo: no best-of-3, just Play again)
   const opp = state.online && room && room.pub && room.pub.players ? room.pub.players[other(state.online.me)] : null;
   const v = seriesView(state, lobby, acct.user && acct.user.uid, opp && opp.uid);
   if (!v) return null;
@@ -104,7 +105,7 @@ const BIG = (act, b, sm, extra = '') => panel(act, b, { tag: 'again?', sub: sm, 
 function againBtns() {
   if (isMM() && !state.online.room) return findAgainBtn();
   const v = series();
-  if (!state.online) return BIG('rematch', v && v.decider ? 'Decider!' : 'Rematch!', bigSub(v));
+  if (!state.online) return DEMO ? BIG('rematch', 'Play again!', 'new match') : BIG('rematch', v && v.decider ? 'Decider!' : 'Rematch!', bigSub(v));
   if (!lobby || lobby.status === 'over' || lobby.left) return '';   // the room closed (a forfeit), or the other player left: no rematch
   const me = state.online.me, rm = lobby.rematch || {};
   if (rm[me]) return `<span class="rmwrap"><button class="pn y big rmbtn" disabled style="--k:6"><b>Waiting for ${esc(N(other(me)))}…</b></button></span>`;   // (the same size as Rematch: .rmbtn)

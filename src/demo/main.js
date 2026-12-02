@@ -1,9 +1,10 @@
 // The offline demo's entry (scripts/build-demo.js bundles it, with the registry cut to its nine games, into one page): the
 // game's own modules, the same screens, but a fixed board of nine mini-games, the computer as the only opponent, and no
 // network of any kind (no Firebase, no accounts, no analytics: the demo's page names no project, so every net/ module finds
-// itself unconfigured and does nothing; its content security policy lets nothing out either). A trimmed copy of src/main.js:
+// itself unconfigured and does nothing; its content security policy lets nothing out either). It opens straight into a match
+// against the computer on Easy (no menu, no setup); the menu is reached from in the match. A trimmed copy of src/main.js:
 // only what these nine games and the computer need is started. window.TTC_DEMO is set by the page before this runs.
-import { setFixedBoard } from '../core/match.js';
+import { normCpu, setFixedBoard } from '../core/match.js';
 import { setTuneVersions, setTunes } from '../core/tune.js';
 import { AI_CLOCK } from '../core/ai.js';
 import { setAiWeights } from '../core/aiw.js';
@@ -12,16 +13,15 @@ import { GAMES, VIEWS } from '../games/index.js';
 import { SND, init as soundInit } from '../audio/sound.js';
 import { freshVisit } from '../net/matchmaking.js';
 import { setReleases } from '../net/releases.js';
-import { init as trackingInit } from '../net/tracking.js';
+import { abandonHeld, holdingLocal, init as trackingInit } from '../net/tracking.js';
 import { initPlatform } from '../net/platform.js';
 import { commit, setClockTimer, state } from '../ui/app.js';
 import { obState } from '../ui/onboard.js';
 import { paceInit } from '../ui/pace.js';
 import { init as settingsInit } from '../ui/settings.js';
 import { tick } from '../ui/clock.js';
-import { init as inputInit } from '../ui/input.js';
+import { init as inputInit, playComputer } from '../ui/input.js';
 import { render } from '../ui/render.js';
-import { playFlash } from '../ui/turns.js';
 import { DEMO_BOARD } from './board.js';
 import SETTINGS from 'demo:settings';                      // (build-demo.js: the settings baked in: the games' own settings, the computer's weights, the pace)
 
@@ -53,8 +53,9 @@ AI_CLOCK.now = () => performance.now();
 paceInit();
 initPlatform();
 setClockTimer(setInterval(tick, 250));
-freshVisit();                                             // a fresh visit: the main menu ("Continue match" where this page kept one)
-if (state.flash && !state.spot) playFlash(true);
-commit();
+freshVisit();                                             // a fresh visit starts from the menu's state...
+if (holdingLocal()) abandonHeld();                        // ...a match left by a reload is let go (no report is sent: nothing is)
+{ const v = normCpu(state.setup); v.pick = 'X'; v.level = 'easy'; state.setup.mode = 'two'; state.setup.vs = 'cpu'; }   // ...and on load the player is X against the computer on Easy, with no menu or setup between
+if (!playComputer()) commit();                            // the match starts at once (the menu is still there if no game could be dealt)
 SND.load();
 if (window.TTC_DEMO_TEST) window.TTC_DEMO_DEBUG = { state, render, commit };   // (scripts/check-demo.js sets TTC_DEMO_TEST first: the match state to drive and read; nothing for a player)

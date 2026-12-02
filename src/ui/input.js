@@ -4,6 +4,7 @@ import { busyNow } from './busy.js';
 import { startChaos } from '../core/chaos.js';
 import { restrictGames } from '../core/games.js';
 import { levelOf } from '../core/aiw.js';
+import { DEMO } from './demo.js';
 import { NAME_MAX, dealable, normCpu, normLocal, normSetup, seatLocal, startCpu, startMatch } from '../core/match.js';
 import { fillNine, noteBoard, prepDeal } from './rotation.js';
 import { resignLocal } from '../core/records.js';
@@ -263,6 +264,8 @@ export function init() {
       resumeMatch();
     } else if (act === 'first-go') {             // a first visit's one big Play (ui/onboard.js): the starter board, at once
       guardNew(() => playStarter(true));
+    } else if (act === 'cpu-go' && DEMO) {       // the offline demo's menu: a new match at once, you as X against the computer on Easy (no setup screen)
+      guardNew(() => { const v = normCpu(state.setup); v.pick = 'X'; v.level = 'easy'; state.setup.mode = 'two'; state.setup.vs = 'cpu'; playComputer(); });
     } else if (act === 'cpu-go') {               // the main menu: Play Computer, its setup (You vs Computer, your side, mini-games, level), then Start
       guardNew(() => { state.setup.mode = 'two'; state.setup.vs = 'cpu'; normSetup(state.setup); normCpu(state.setup); state.screen = 'setup'; setAdvOpen(false); commit(); });   // (a saved match: asked right here, as the player taps to play a new game)
     } else if (act === 'same-go') {              // Play a Friend: Same phone, two people on this phone (its setup: names, sides, mini-games)
