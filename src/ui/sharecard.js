@@ -1,13 +1,21 @@
 import { devAct } from '../net/tracking.js';
-// The growth loop's result card (Comic Chaos, December 2026: an ink-outlined comic panel, the headline on a burst, the # board with comic claim bursts, X red and O yellow, Bangers and Comic Neue): a match's result as a square picture (1080 x 1080: the board is square, and a square
-// fills a chat bubble, a feed or a story without cropping; 1200 x 630 is the link preview's shape, not a picture's) with
-// the final board, both names, the result and the site's address (no rematch code: November 2026). The win screen's Share result makes it on a canvas and hands it to the share sheet as a PNG
-// (net/platform.js shareFile); where there is none it is saved and its text copied. The text and the layout are worked
-// out apart from the canvas (cardData, fitSize, toonSvg: tests/ui/sharecard.test.mjs); paintCard alone draws.
+// The growth loop's result card (redesigned December 2026 to read at a glance as a small picture in a chat): a match's result
+// as a square picture (1080 x 1080: a square fills a chat bubble without cropping) in the game's own look (Comic Chaos: an
+// ink-outlined panel, Bangers and Comic Neue, the # board with the X and O characters, the palette's colours). What it says
+// first is who won, in one huge word on a burst, and the whole card changes with it:
+//   a win   "I WON!"   red on a yellow burst, the loud page (the menu's red and yellow, rays, halftone);
+//   a loss  "I LOST!"  blue on a white burst, the results' loss page (sea blue over stone), no rays;
+//   a draw  "DRAW!"    red on a white burst, plain cream paper;
+//   a shared phone (nobody is "me"): "<NAME> WINS!" on the winner's colour, the loud page.
+// Under it one caption line (who beat whom), the final board with the winning line struck through, the logo and "Get it on
+// the App Store". The share text ends with the App Store link (APP_STORE_URL); no rematch code. The win screen's Share
+// makes it on a canvas and hands it to the share sheet as a PNG (net/platform.js shareFile); where there is none it is
+// saved and its text copied. The text and the layout are worked out apart from the canvas (cardData, fitSize, toonSvg:
+// tests/ui/sharecard.test.mjs); paintCard alone draws. `node scripts/share-card-shots.js` writes every kind as PNGs.
 import { hashPath } from './hash.js';
 import { playerName } from '../core/match.js';
 import { other } from '../core/util.js';
-import { copyText, downloadFile, shareFile, siteUrl } from '../net/platform.js';
+import { copyText, downloadFile, shareFile } from '../net/platform.js';
 import { esc, state } from './app.js';
 import { toonG } from './art.js';
 import { CICON, smallPanel } from './comic.js';
@@ -15,6 +23,7 @@ import { render } from './render.js';
 
 export const CARD = 1080;                          // the picture's side, in pixels
 export const CARD_FILE = 'tic-tac-chaos-result.png';
+export const APP_STORE_URL = 'https://apps.apple.com/us/app/tic-tac-chaos/id6841026107';   // the link every shared result carries (the game's App Store page)
 const LG = "'Bangers', 'Luckiest Guy', 'Arial Black', sans-serif", PH = "'Comic Neue', 'Comic Sans MS', cursive";   // (Comic Chaos: Bangers for the headline, Comic Neue for small text)
 
 // ----- what the card says (pure) -----
@@ -26,30 +35,31 @@ export function perspective(st) {
 }
 const isCpu = (st, p) => !st.online && !!st.cpu && st.cpu.includes(p);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-// Everything the card and its text need, from the finished match. opts: site (the address; siteUrl() by default).
+// Everything the card and its text need, from the finished match. opts: link (the link the text ends with; the App Store's by default).
 export function cardData(st, opts = {}) {
   const w = st.winner, me = perspective(st), won = w === 'X' || w === 'O';
   const names = { X: playerName(st, 'X'), O: playerName(st, 'O') };
   const said = p => (isCpu(st, p) ? 'the computer' : names[p]);               // in a sentence, the computer is "the computer"
   const counts = { X: (st.counts && st.counts.X) || 0, O: (st.counts && st.counts.O) || 0 };
-  const site = opts.site || siteUrl(), link = site;   // (no rematch code on the card or in its link: November 2026)
+  const link = opts.link || APP_STORE_URL;                                   // (no rematch code on the card or in its link: November 2026)
   const outcome = !won ? 'draw' : me == null ? 'named' : w === me ? 'win' : 'loss';
-  let title, text;
+  const get = `Get the game: ${link}`;
+  let title, text, head;
   if (!won) {
-    title = "It's a draw!";
-    text = me ? `I just drew with ${said(other(me))} at Tic Tac Chaos! Play me: ${link}` : `${said('X')} and ${said('O')} just drew at Tic Tac Chaos! Play it: ${link}`;
+    title = me ? `${names[me]} and ${said(other(me))} drew` : `${said('X')} and ${said('O')} drew`;
+    head = 'DRAW!';
+    text = me ? `I just drew with ${said(other(me))} at Tic Tac Chaos! ${get}` : `${said('X')} and ${said('O')} just drew at Tic Tac Chaos! ${get}`;
   } else {
     const l = other(w);
     title = `${said(w)} beat ${said(l)}`;
-    text = outcome === 'win' ? `I just beat ${said(l)} at Tic Tac Chaos! Play me: ${link}`
-      : outcome === 'loss' ? `${said(w)} just beat me at Tic Tac Chaos! Play me: ${link}`
-      : `${said(w)} just beat ${said(l)} at Tic Tac Chaos! Play it: ${link}`;
+    head = outcome === 'win' ? 'I WON!' : outcome === 'loss' ? 'I LOST!' : `${names[w].toUpperCase()} WINS!`;
+    text = outcome === 'win' ? `I just beat ${said(l)} at Tic Tac Chaos! Think you can beat me? ${get}`
+      : outcome === 'loss' ? `${said(w)} just beat me at Tic Tac Chaos! Think you can do better? ${get}`
+      : `${said(w)} just beat ${said(l)} at Tic Tac Chaos! ${get}`;
   }
   title = cap(title); text = cap(text);                                      // ("the computer" at the start of a sentence)
-  let host = 'tictacchaos.com';
-  try { host = new URL(site).host || host; } catch (e) { /* (the default) */ }
   return {
-    outcome, winner: won ? w : null, me, names, counts, site, link, host, title, text,
+    outcome, winner: won ? w : null, me, names, counts, link, head, title, text,
     owners: (st.squares || []).map(s => (s && (s.owner === 'X' || s.owner === 'O') ? s.owner : null)),
     winLine: Array.isArray(st.winLine) ? st.winLine.slice() : [],
   };
@@ -67,8 +77,8 @@ export function toonSvg(p, pal) {
 }
 export const toonUrl = (p, pal) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(toonSvg(p, pal));
 // The colours, from the page's style tokens (styles.css :root), with the same values as fallbacks.
-const FALLBACK = { bg: '#f4e6c8', paper: '#fff8e8', panel2: '#efe0bf', ink: '#161210', muted: '#6b5a45', x: '#e5432a', o: '#f6c21b', xs: '#f9c7b6', os: '#fbe39a', green: '#4e9d3a' };
-const TOKEN = { bg: '--bg', paper: '--paper', panel2: '--panel-2', ink: '--ink', muted: '--muted', x: '--x', o: '--o', xs: '--x-soft', os: '--o-soft', green: '--green' };
+const FALLBACK = { bg: '#f4e6c8', paper: '#fff8e8', panel2: '#efe0bf', ink: '#161210', muted: '#6b5a45', x: '#e5432a', o: '#f6c21b', xs: '#f9c7b6', os: '#fbe39a', green: '#4e9d3a', sea: '#3f8fbf', sea2: '#58a8cf', stone: '#d9c7a6' };
+const TOKEN = { bg: '--bg', paper: '--paper', panel2: '--panel-2', ink: '--ink', muted: '--muted', x: '--x', o: '--o', xs: '--x-soft', os: '--o-soft', green: '--green', sea: '--sea', sea2: '--sea-2', stone: '--stone' };
 export function palette() {
   const pal = Object.assign({}, FALLBACK);
   try {
@@ -81,12 +91,18 @@ export function palette() {
 // ----- the layout (one square: every box in card pixels) -----
 export const LAYOUT = {
   frame: { inset: 22, line: 10 },                 // the comic panel's ink outline
-  logoY: 112, logoSize: 84,
-  burst: { y: 150, h: 190, w: 900 }, titleY: 262, titleSize: 76, titleW: 640,
-  board: { top: 372, cell: 156, gap: 12 },        // 156 * 3 + 12 * 2 = 492 wide, in a white panel, centred
-  namesY: 942, nameSize: 46, nameW: 330, toon: 66,
-  tagY: 1008, tagH: 58, tagSize: 36,
+  burst: { y: 34, h: 330, w: 1000 }, headY: 262, headSize: 216, headMin: 84, headW: 760,   // the one huge word
+  capY: 392, capH: 68, capSize: 42, capW: 820,    // who beat whom, on a white caption
+  board: { top: 474, cell: 136, gap: 10 },        // 136 * 3 + 10 * 2 = 428 wide, in a white panel, centred
+  footY: 1002, logoSize: 58, tagH: 60, tagSize: 34, tag: 'Get it on the App Store',
 };
+// The card's colours by its outcome: the page (two colours either side of a slant, or one), rays or none, the burst and its word.
+export function cardLook(outcome, winner, pal) {
+  if (outcome === 'win') return { top: pal.x, bottom: pal.o, rays: true, burst: pal.o, word: pal.x };
+  if (outcome === 'loss') return { top: pal.sea2, bottom: pal.stone, rays: false, burst: '#ffffff', word: pal.sea };
+  if (outcome === 'named') return { top: pal.x, bottom: pal.o, rays: true, burst: '#ffffff', word: winner === 'O' ? pal.o : pal.x };
+  return { top: pal.bg, bottom: pal.bg, rays: false, burst: '#ffffff', word: pal.x };
+}
 
 // ----- the drawing (the browser only) -----
 // A box with hand-drawn corners: radii, one per corner, like the squares' border-radius.
@@ -147,79 +163,80 @@ function burstPath(ctx, x, y, rx, ry, seed) {
   }
   ctx.closePath();
 }
-// A light halftone fading out from a corner (decoration: dots, never a pattern a tap could mean).
-function halftone(ctx, x0, y0, dx, dy, pal) {
-  ctx.save(); ctx.fillStyle = pal.ink; ctx.globalAlpha = 0.13;
-  for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
-    const fade = 1 - (i + j) / 22; if (fade <= 0) continue;
-    ctx.beginPath(); ctx.arc(x0 + dx * i * 16, y0 + dy * j * 16, 6.5 * fade, 0, Math.PI * 2); ctx.fill();
-  }
+// The page's halftone: small ink dots over the whole panel (decoration).
+function halftone(ctx, x, y, w, h, pal, alpha) {
+  ctx.save(); ctx.fillStyle = pal.ink; ctx.globalAlpha = alpha;
+  for (let j = 0, yy = y; yy < y + h; yy += 22, j++) for (let xx = x + (j % 2 ? 11 : 0); xx < x + w; xx += 22) { ctx.beginPath(); ctx.arc(xx, yy, 4.2, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
 }
 // The whole card on a 2d context (CARD x CARD): d from cardData, pal from palette, imgs the two characters' Images (or null).
-// Comic Chaos: a panel with a thick ink outline on cream paper, a light halftone, the headline on a burst, the # board
-// on a white panel with a comic burst behind each claimed square, both names with their characters, the logo and the link.
 export function paintCard(ctx, d, pal, imgs) {
-  const L = LAYOUT, W = CARD, cx = W / 2;
+  const L = LAYOUT, W = CARD, cx = W / 2, look = cardLook(d.outcome, d.winner, pal);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = pal.ink; ctx.fillRect(0, 0, W, W);                          // (the page the panel sits on)
-  const f = L.frame.inset, fw = W - 2 * f;
-  ctx.fillStyle = pal.bg; ctx.fillRect(f, f, fw, fw);
+  ctx.fillStyle = pal.ink; ctx.fillRect(0, 0, W, W);                          // (the ink the panel sits on)
+  const f = L.frame.inset, fw = W - 2 * f, b = L.burst, by = b.y + b.h / 2;
   ctx.save(); ctx.beginPath(); ctx.rect(f, f, fw, fw); ctx.clip();
-  halftone(ctx, f + 6, f + 6, 1, 1, pal); halftone(ctx, W - f - 6, W - f - 6, -1, -1, pal);
+  ctx.fillStyle = look.bottom; ctx.fillRect(f, f, fw, fw);                     // the page: two colours either side of a slant (the menu's, the loss screen's), or one
+  if (look.top !== look.bottom) { ctx.fillStyle = look.top; ctx.beginPath(); ctx.moveTo(f, f); ctx.lineTo(W - f, f); ctx.lineTo(W - f, 330); ctx.lineTo(f, 640); ctx.closePath(); ctx.fill(); }
+  if (look.rays) {                                                            // rays out of the headline (a win's alone)
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
+    for (let k = 0; k < 14; k++) { const a = k * Math.PI / 7 + 0.1, a2 = a + Math.PI / 16; ctx.beginPath(); ctx.moveTo(cx, by); ctx.lineTo(cx + Math.cos(a) * 1700, by + Math.sin(a) * 1700); ctx.lineTo(cx + Math.cos(a2) * 1700, by + Math.sin(a2) * 1700); ctx.closePath(); ctx.fill(); }
+  }
+  halftone(ctx, f, f, fw, fw, pal, look.top === look.bottom ? 0.07 : 0.12);
   ctx.restore();
   ctx.lineWidth = L.frame.line; ctx.strokeStyle = pal.ink; ctx.lineJoin = 'miter'; ctx.strokeRect(f, f, fw, fw);
-  // TIC TAC CHAOS
-  outlined(ctx, 'TIC TAC CHAOS', cx, L.logoY, L.logoSize, pal.o, pal, 14, [4, 6]);
-  // the headline on a burst: the winner's colour (a draw: white)
-  const b = L.burst, bc = d.winner === 'X' ? pal.x : d.winner === 'O' ? pal.o : '#ffffff', by = b.y + b.h / 2;
+  // the one huge word on its burst
   ctx.save(); ctx.lineJoin = 'round';
-  ctx.fillStyle = pal.ink; burstPath(ctx, cx + 8, by + 10, b.w / 2, b.h / 2, 3); ctx.fill();
-  ctx.fillStyle = bc; burstPath(ctx, cx, by, b.w / 2, b.h / 2, 3); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = pal.ink; ctx.stroke();
+  ctx.fillStyle = pal.ink; burstPath(ctx, cx + 12, by + 14, b.w / 2, b.h / 2, 3); ctx.fill();
+  ctx.fillStyle = look.burst; burstPath(ctx, cx, by, b.w / 2, b.h / 2, 3); ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = pal.ink; ctx.stroke();
   ctx.restore();
-  const tSize = fitSize(measurer(ctx, LG), d.title, L.titleW, L.titleSize, 34);
-  outlined(ctx, d.title.toUpperCase(), cx, L.titleY, tSize, '#ffffff', pal, 12, [3, 5]);
+  const hSize = fitSize(measurer(ctx, LG), d.head, L.headW, L.headSize, L.headMin);
+  outlined(ctx, d.head, cx, L.headY - (L.headSize - hSize) * 0.34, hSize, look.word, pal, Math.max(14, hSize * 0.11), [6, 9]);
+  // who beat whom: one caption line
+  ctx.font = `bold ${L.capSize}px ${PH}`;
+  const cSize = fitSize((t, sz) => { ctx.font = `bold ${sz}px ${PH}`; return ctx.measureText(t).width; }, d.title, L.capW - 56, L.capSize, 26);
+  ctx.font = `bold ${cSize}px ${PH}`; const cw = Math.min(L.capW, ctx.measureText(d.title).width + 64);
+  box(ctx, cx - cw / 2, L.capY - L.capH / 2, cw, L.capH, [4, 4, 4, 4], '#ffffff', pal, 6);
+  ctx.fillStyle = pal.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d.title, cx, L.capY + 2);
   // the board: a white comic panel, each claimed square a small burst in its colour under its character, the winning
-  // line's bursts in the full colour; the # (ui/hash.js, as on the page) over them
+  // line's bursts in the full colour; the # (ui/hash.js, as on the page) over them; the winning line struck through
   const { cell, gap, top } = L.board, size = cell * 3 + gap * 2, left = (W - size) / 2, sp = size / 3;
-  box(ctx, left - 28, top - 26, size + 56, size + 52, [6, 6, 6, 6], '#ffffff', pal, 8);
+  box(ctx, left - 30, top - 28, size + 60, size + 56, [6, 6, 6, 6], '#ffffff', pal, 10);
+  const mid = i => [left + (i % 3) * sp + sp / 2, top + Math.floor(i / 3) * sp + sp / 2];
   for (let i = 0; i < 9; i++) {
     const own = d.owners[i]; if (!own) continue;
-    const r = Math.floor(i / 3), c = i % 3, mx = left + c * sp + sp / 2, my = top + r * sp + sp / 2, win = d.winLine.includes(i);
+    const [mx, my] = mid(i), win = d.winLine.includes(i);
     ctx.save(); ctx.lineJoin = 'round';
     ctx.fillStyle = win ? (own === 'X' ? pal.x : pal.o) : (own === 'X' ? pal.xs : pal.os);
     burstPath(ctx, mx, my, sp * 0.5, sp * 0.5, i + 1); ctx.fill(); ctx.lineWidth = win ? 5 : 3; ctx.strokeStyle = pal.ink; ctx.stroke();
     ctx.restore();
   }
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = pal.ink; ctx.lineWidth = 14;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = pal.ink; ctx.lineWidth = 13;
   hashPath(ctx, left, top, size); ctx.stroke(); ctx.restore();
+  if (d.winLine.length === 3) {                                               // three in a row: struck through, end to end, under the characters (their faces stay)
+    const [x1, y1] = mid(d.winLine[0]), [x2, y2] = mid(d.winLine[2]), n = Math.hypot(x2 - x1, y2 - y1) || 1, ex = (x2 - x1) / n * sp * 0.42, ey = (y2 - y1) / n * sp * 0.42;
+    ctx.save(); ctx.lineCap = 'round';
+    for (const [w, col] of [[30, pal.ink], [14, '#ffffff']]) { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(x1 - ex, y1 - ey); ctx.lineTo(x2 + ex, y2 + ey); ctx.stroke(); }
+    ctx.restore();
+  }
   for (let i = 0; i < 9; i++) {
     const own = d.owners[i]; if (!own) continue;
     const r = Math.floor(i / 3), c = i % 3, x = left + c * sp, y = top + r * sp;
     mark(ctx, own, imgs && imgs[own], x + sp * 0.17, y + sp * 0.17, sp * 0.66, pal);
   }
-  // both names, each beside their character
-  const nm = measurer(ctx, LG), tn = L.toon;
-  const side = (p, right) => {
-    const s = fitSize(nm, d.names[p], L.nameW, L.nameSize, 26);
-    ctx.font = font(LG, s); ctx.fillStyle = p === 'X' ? pal.x : pal.o; ctx.textBaseline = 'middle'; ctx.lineWidth = 8; ctx.strokeStyle = pal.ink; ctx.lineJoin = 'round';
-    const wN = ctx.measureText(d.names[p]).width, x0 = right ? W - 100 - tn - 14 - wN : 100 + tn + 14;
-    ctx.textAlign = 'left'; ctx.strokeText(d.names[p], x0, L.namesY); ctx.fillText(d.names[p], x0, L.namesY);
-    mark(ctx, p, imgs && imgs[p], right ? W - 100 - tn : 100, L.namesY - tn / 2, tn, pal);
-  };
-  side('X', false); side('O', true);
-  ctx.font = `bold ${40}px ${PH}`; ctx.fillStyle = pal.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('VS', cx, L.namesY);
-  // the site's address, in a tag
-  ctx.font = `bold ${L.tagSize}px ${PH}`; const tw = ctx.measureText(d.host).width + 72;
-  box(ctx, cx - tw / 2, L.tagY - L.tagH / 2, tw, L.tagH, [4, 4, 4, 4], pal.o, pal, 6);
-  ctx.fillStyle = pal.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d.host, cx, L.tagY + 2);
+  // the foot: the logo, and where to get the game
+  ctx.font = font(LG, L.logoSize); const lw = ctx.measureText('TIC TAC CHAOS').width;
+  ctx.font = `bold ${L.tagSize}px ${PH}`; const tw = ctx.measureText(L.tag).width + 56, all = lw + 34 + tw, x0 = cx - all / 2;
+  outlined(ctx, 'TIC TAC CHAOS', x0 + lw / 2, L.footY + L.logoSize * 0.36, L.logoSize, pal.o, pal, 12, [3, 5]);
+  box(ctx, x0 + lw + 34, L.footY - L.tagH / 2, tw, L.tagH, [4, 4, 4, 4], '#ffffff', pal, 6);
+  ctx.font = `bold ${L.tagSize}px ${PH}`; ctx.fillStyle = pal.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(L.tag, x0 + lw + 34 + tw / 2, L.footY + 2);
 }
 const wait = ms => new Promise(res => setTimeout(res, ms));
 // The two fonts (embedded data: fonts, fonts.css: loaded the first time they are asked for), within a short wait.
 function fontsReady() {
   try {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    return Promise.all([document.fonts.load(`${LAYOUT.logoSize}px 'Bangers'`), document.fonts.load(`bold ${LAYOUT.tagSize}px 'Comic Neue'`)]).catch(() => {});
+    return Promise.all([document.fonts.load(`${LAYOUT.headSize}px 'Bangers'`), document.fonts.load(`bold ${LAYOUT.tagSize}px 'Comic Neue'`)]).catch(() => {});
   } catch (e) { return Promise.resolve(); }
 }
 function toonImage(p, pal) {
@@ -256,7 +273,7 @@ export async function shareResult() {
   if (shareBusy || !state.winner) return;
   shareBusy = true; setNote('Making your card…'); render();
   try {
-    const d = cardData(state), key = JSON.stringify([d.owners, d.title, d.link]);
+    const d = cardData(state), key = JSON.stringify([d.owners, d.head, d.title, d.link]);
     if (!cache || cache.key !== key) {
       const blob = await toBlob(await renderCard(d));
       if (!blob) throw new Error('canvas');

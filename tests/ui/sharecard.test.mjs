@@ -15,7 +15,7 @@ for (const k of ['document', 'window', 'localStorage', 'sessionStorage', 'naviga
 }
 const require = createRequire(import.meta.url);
 const E = require('../engine.js');
-const { CARD, cardData, fitSize, perspective, shareBtn, toonSvg, toonUrl, LAYOUT } = await import('../../src/ui/sharecard.js');
+const { APP_STORE_URL, CARD, cardData, cardLook, fitSize, perspective, shareBtn, toonSvg, toonUrl, LAYOUT } = await import('../../src/ui/sharecard.js');
 const { renderWin } = await import('../../src/ui/screens/win.js');
 const { renderMenu } = await import('../../src/ui/screens/menu.js');
 (await import('../../src/ui/onboard.js')).obState.done = true;   // (a returning player's menu: the first visit's is tests/ui/onboard.test.mjs)
@@ -23,7 +23,7 @@ const { acct: ACCT } = await import('../../src/net/accounts.js');
 const MM = await import('../../src/net/matchmaking.js');
 const { state } = await import('../../src/ui/app.js');
 
-const SITE = 'https://tictacchaos.com/';
+const SITE = 'https://apps.apple.com/us/app/tic-tac-chaos/id6841026107';   // (every shared result ends with the App Store link)
 // A finished match: the owners of the nine squares (X, O or ''), the winner and how.
 function finished(owners, winner, how, names) {
   const st = E.newMatch(E.makeRng('card'), { games: ['ttt'] });
@@ -39,53 +39,53 @@ test('the card is square', () => { assert.equal(CARD, 1080); assert.ok(LAYOUT.bo
 test('a win against the computer: the result, first person, no code', () => {
   const st = vsCpu(finished('XXXO.O...', 'X', 'line', { X: 'Alex' }), 'O');
   assert.equal(perspective(st), 'X');
-  const d = cardData(st, { site: SITE });
+  const d = cardData(st);
   assert.equal(d.outcome, 'win');
   assert.equal(d.title, 'Alex beat the computer');
   assert.equal(d.sub, undefined, 'no score line on the card');
-  assert.equal(d.text, 'I just beat the computer at Tic Tac Chaos! Play me: https://tictacchaos.com/');
-  assert.equal(d.link, SITE); assert.equal(d.host, 'tictacchaos.com');
+  assert.equal(d.text, `I just beat the computer at Tic Tac Chaos! Think you can beat me? Get the game: ${SITE}`);
+  assert.equal(d.link, SITE); assert.equal(APP_STORE_URL, SITE); assert.equal(d.host, undefined, 'no site tag'); assert.equal(d.head, 'I WON!');
   assert.deepEqual(d.owners, ['X', 'X', 'X', 'O', null, 'O', null, null, null]); assert.deepEqual(d.winLine, [0, 1, 2]);
   assert.deepEqual(d.names, { X: 'Alex', O: 'Computer' }, 'the names row keeps the name');
-  const lost = cardData(vsCpu(finished('OOOX.X...', 'O', 'line', { X: 'Alex' }), 'O'), { site: SITE });
+  const lost = cardData(vsCpu(finished('OOOX.X...', 'O', 'line', { X: 'Alex' }), 'O'));
   assert.equal(lost.outcome, 'loss'); assert.equal(lost.title, 'The computer beat Alex', 'a sentence starts with a capital');
-  assert.equal(lost.text, 'The computer just beat me at Tic Tac Chaos! Play me: https://tictacchaos.com/');
+  assert.equal(lost.text, `The computer just beat me at Tic Tac Chaos! Think you can do better? Get the game: ${SITE}`); assert.equal(lost.head, 'I LOST!');
 });
 test('a loss online: the other player beat me; most squares', () => {
   const st = finished('XXOOXXOOX', 'X', 'most', { X: 'Sam', O: 'Alex' });
   st.online = { kind: 'mm', game: 'g1', me: 'O' };
-  const d = cardData(st, { site: SITE });
+  const d = cardData(st);
   assert.equal(d.outcome, 'loss');
   assert.equal(d.title, 'Sam beat Alex');
-  assert.equal(d.text, 'Sam just beat me at Tic Tac Chaos! Play me: https://tictacchaos.com/');
+  assert.equal(d.text, `Sam just beat me at Tic Tac Chaos! Think you can do better? Get the game: ${SITE}`);
 });
 test('a draw, a forfeit and a leaver', () => {
   const st = finished('XOXXOOOXX', 'draw', 'blocked', { X: 'Alex', O: 'Sam' });
   st.online = { kind: 'mm', game: 'g1', me: 'X' };
-  let d = cardData(st, { site: SITE });
+  let d = cardData(st);
   assert.equal(d.outcome, 'draw'); assert.equal(d.winner, null);
-  assert.equal(d.title, "It's a draw!");
-  assert.equal(d.text, 'I just drew with Sam at Tic Tac Chaos! Play me: https://tictacchaos.com/');
-  d = cardData(Object.assign(st, { winner: 'X', winReason: 'timeout' }), { site: SITE });
-  assert.equal(d.title, 'Alex beat Sam'); assert.equal(d.text, 'I just beat Sam at Tic Tac Chaos! Play me: https://tictacchaos.com/');
-  d = cardData(Object.assign(st, { winner: 'O', winReason: 'resign' }), { site: SITE });
+  assert.equal(d.title, 'Alex and Sam drew'); assert.equal(d.head, 'DRAW!');
+  assert.equal(d.text, `I just drew with Sam at Tic Tac Chaos! Get the game: ${SITE}`);
+  d = cardData(Object.assign(st, { winner: 'X', winReason: 'timeout' }));
+  assert.equal(d.title, 'Alex beat Sam'); assert.equal(d.text, `I just beat Sam at Tic Tac Chaos! Think you can beat me? Get the game: ${SITE}`);
+  d = cardData(Object.assign(st, { winner: 'O', winReason: 'resign' }));
   assert.equal(d.title, 'Sam beat Alex');
 });
 test('two people on one phone: nobody is "me"', () => {
-  const d = cardData(finished('XXX.OO...', 'X', 'line', { X: 'Ann', O: 'Bo' }), { site: SITE });
-  assert.equal(d.outcome, 'named'); assert.equal(d.me, null);
-  assert.equal(d.text, 'Ann just beat Bo at Tic Tac Chaos! Play it: https://tictacchaos.com/');
-  const dr = cardData(finished('XOXXOOOXX', 'draw', 'blocked', { X: 'Ann', O: 'Bo' }), { site: SITE });
-  assert.equal(dr.text, 'Ann and Bo just drew at Tic Tac Chaos! Play it: https://tictacchaos.com/');
+  const d = cardData(finished('XXX.OO...', 'X', 'line', { X: 'Ann', O: 'Bo' }));
+  assert.equal(d.outcome, 'named'); assert.equal(d.me, null); assert.equal(d.head, 'ANN WINS!');
+  assert.equal(d.text, `Ann just beat Bo at Tic Tac Chaos! Get the game: ${SITE}`);
+  const dr = cardData(finished('XOXXOOOXX', 'draw', 'blocked', { X: 'Ann', O: 'Bo' }));
+  assert.equal(dr.text, `Ann and Bo just drew at Tic Tac Chaos! Get the game: ${SITE}`);
 });
 test('no rematch code on the card or in its link, a friend room included (November 2026)', () => {
   const st = finished('XXXO.O...', 'X', 'line', { X: 'Alex', O: 'Sam' });
   st.online = { kind: 'mm', game: 'g1', room: 'ABCDE', me: 'X' };
-  const d = cardData(st, { site: SITE });
-  assert.equal(d.code, undefined); assert.equal(d.link, 'https://tictacchaos.com/');
-  assert.equal(d.text, 'I just beat Sam at Tic Tac Chaos! Play me: https://tictacchaos.com/');
+  const d = cardData(st);
+  assert.equal(d.code, undefined); assert.equal(d.link, SITE);
+  assert.equal(d.text, `I just beat Sam at Tic Tac Chaos! Think you can beat me? Get the game: ${SITE}`);
   assert.doesNotMatch(JSON.stringify(d), /ABCDE/);
-  assert.equal(cardData(st, { site: 'https://staging.tictacchaos.com/' }).host, 'staging.tictacchaos.com', 'the tag names the site the game runs on');
+  assert.equal(LAYOUT.tag, 'Get it on the App Store');
 });
 test('the win screen shows Share result in every mode (and the draw screen)', () => {
   const modes = {
@@ -135,6 +135,11 @@ test('type sized to fit: shrunk in steps of 2 until it fits, never below the min
 test('the card is Comic Chaos: Bangers for the headline, Comic Neue for small text, an ink-outlined panel, bursts, no rematch code', async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../../src/ui/sharecard.js', import.meta.url), 'utf8');
+  const pal = { x: 'X', o: 'O', sea: 'S', sea2: 'S2', stone: 'ST', bg: 'BG' };
+  assert.deepEqual(cardLook('win', 'X', pal), { top: 'X', bottom: 'O', rays: true, burst: 'O', word: 'X' }, 'a win: the loud page, rays');
+  assert.deepEqual(cardLook('loss', 'X', pal), { top: 'S2', bottom: 'ST', rays: false, burst: '#ffffff', word: 'S' }, 'a loss: the loss page, blue, no rays');
+  assert.equal(cardLook('draw', null, pal).top, 'BG'); assert.equal(cardLook('named', 'O', pal).word, 'O');
+  assert.ok(LAYOUT.headSize >= 200, 'the one word reads in a small chat preview');
   assert.match(src, /'Bangers'/); assert.match(src, /'Comic Neue'/); assert.match(src, /burstPath/); assert.match(src, /halftone/);
   assert.doesNotMatch(src.replace(/\/\/.*$/gm, ''), /rematch|\?room=/i);
 });
