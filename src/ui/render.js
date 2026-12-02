@@ -100,7 +100,7 @@ function renderNow() {
   animate();
   busFly();
   try { aimTail(app); } catch (e) { /* (no layout here: the tail at its default) */ }                                             // the turn bubble's tail at the side on the move (ui/turnbar.js)
-  fitMenu(app);                                               // the main menu tightened until it fits the screen less its safe areas (ui/screens/menu.js)
+  if (state.screen === 'menu') { try { fitMenu(app); } catch (e) { /* (a nicety: never what breaks a render) */ } }   // the main menu tightened until it fits the screen less its safe areas (ui/screens/menu.js)
   fitLineupArt(app);                                          // the Game lineup's art: each board miniature scaled to its card (ui/lineup.js)
   cardFly();                                                  // cards and tiles a move moves: each from where it was (ui/cardfly.js), before anchorFx sets their time
   anchorFx();
