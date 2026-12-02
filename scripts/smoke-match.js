@@ -1,6 +1,6 @@
 'use strict';
 // A friend match end to end on a live environment, through the server as the phones play it: a smoke account opens a
-// room, a second one joins with the code, the host starts it, and the match the server made is there (nine squares, a
+// room, a second one joins with the code, which starts it (December 2026: a code room starts as the friend joins), and the match the server made is there (nine squares, a
 // player to move, both seats). Then the room, the match, its presence, its log and its row for the admin's numbers are deleted, and the seats freed:
 // nothing reaches anyone's record, history or the stats (the match never finishes). Run by the Deploy workflow after the
 // live check (scripts/smoke-live.js) and so after every release.
@@ -53,11 +53,10 @@ async function call(idToken, name, data) {
     check(!!(open && open.ok && code), `a room opens (code ${code || 'none'})`);
     const join = await call(guest, 'joinRoom', { code, name: 'Smoke guest' });
     check(!!(join && join.ok), `the friend joins with the code (${join && (join.side || join.reason)})`);
-    const start = await call(host, 'startRoom', { code });
-    game = start && start.game;
-    check(!!(start && start.ok && start.started && game), `the host starts the match (game ${game || 'none'})`);
-    const again = await call(host, 'startRoom', { code });     // the same request twice (a second tap, a retry): one match (started: false while the first is still making it; 'playing' once it has)
-    check(!!(again && !again.game && ((again.ok && !again.started) || (!again.ok && again.reason === 'playing'))), `a second start of the same room makes no second match (${JSON.stringify(again).slice(0, 80)})`);
+    game = join && join.game;
+    check(!!(join && join.status === 'playing' && game), `the join starts the match (game ${game || 'none'})`);
+    const again = await call(host, 'startRoom', { code });     // a late Start (the host's fallback button, a retry): no second match
+    check(!!(again && again.started !== true && (!again.game || again.game === game)), `a Start after the join makes no second match (${JSON.stringify(again).slice(0, 80)})`);
     if (game) {
       const pub = (await db.ref(`games/${game}/pub`).get()).val() || {};
       let g = {};
