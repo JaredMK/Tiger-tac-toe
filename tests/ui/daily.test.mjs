@@ -70,11 +70,11 @@ test('Play Human says Live or Daily, and Challenge a friend\'s buttons follow it
   assert.match(V.renderChallengeBanner(), /Kim<\/b> challenges you to a daily game! <b class="sotime long" data-exp="\d+">(70h 00m|69h 5\dm)/);
   S.setSocial({});
 });
-test('in a daily game: the menu leaves it for Your games (Resign apart); the line under the board offers Next game', () => {
+test('in a daily game: the menu leaves it for Active Games (Resign apart); the line under the board offers Next game', () => {
   Object.assign(state, { screen: 'board', online: { kind: 'mm', mode: 'daily', game: 'c', me: 'X', joined: true }, winner: null });
   app.setMenuOpen(true); app.setMenuStep('main');
   const m = pauseMenu();
-  assert.match(m, /A day a move: this game waits for you/); assert.match(m, /data-act="daily-back">Your games/); assert.match(m, /data-act="pause-main">Resign/);
+  assert.match(m, /A day a move: this game waits for you/); assert.match(m, /data-act="daily-back">Active Games/); assert.match(m, /data-act="pause-main">Resign/);
   app.setMenuStep('confirm');
   assert.match(pauseMenu(), /Resign this game\?/);
   app.setMenuOpen(false); app.setMenuStep('main');
