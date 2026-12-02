@@ -411,6 +411,9 @@ async function cpuHeldFlow(host) {
 async function main() {
   const { chromium } = require('playwright');
   const srv = await serveSite();
+  for (const [k, v] of [['features/findMatch', true], ['features/findMatchAdmin', false]]) {   // (Random, Live and Daily, open to everyone as on staging: the emulator's database starts empty)
+    await fetch(`http://${DB[0]}:${DB[1]}/${k}.json?ns=${NS}`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify(v) }).catch(e => log(`could not set ${k}: ${e.message}`));
+  }
   const E = require(path.join(ROOT, 'tests', 'engine.js'));
   const G = require(path.join(ROOT, 'src', 'games', 'index.js'));
   const released = E.TYPES.filter(t => G.GAMES[t].meta.release === 'released');
