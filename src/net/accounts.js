@@ -16,6 +16,7 @@ import { render } from '../ui/render.js';
 import { openProfile, prof, setProf } from '../ui/screens/profile.js';
 
 import { listenSocial, socialReset } from './social.js';
+import { dailyReset, listenDaily, openDaily } from './daily.js';
 import { pushStart, pushStop } from './push.js';
 export let acct = { user: null, profile: null, active: null, ready: false };   // the logged-in player (user null: a guest)
 let acctUnsubs = [];
@@ -150,7 +151,7 @@ export function onAuthUser(u, again) {
   if (!again && (acct.user ? acct.user.uid : null) === uid && (acct.ready || uid)) return;
   for (const off of acctUnsubs) off();
   acctUnsubs = [];
-  socialReset();
+  socialReset(); dailyReset();
   acct = { user: uid ? { uid, email: u.email || '' } : null, profile: null, active: null, ready: !uid, admin: false };
   rememberAccount(!!uid);
   const c = cachedMe(); if (c && c.uid !== uid) { cacheMe(null); clearStats(); }    // a guest or another account now: the cached one goes
@@ -162,7 +163,8 @@ export function onAuthUser(u, again) {
     acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, 'users/' + uid), s => { acct.profile = s.val(); acct.ready = true; cacheMe(uid, acct.profile); if (acct.profile && acct.profile.username) { refreshStats(false); pushStart(openFriends, false); } afterAccount(); render(); }, () => {}));
     acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, 'active/' + uid), s => { acct.active = s.val(); onActive(); render(); }, () => {}));
     acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `prefs/${uid}`), s => applyAccountPrefs(s.val()), () => {}));
-    for (const off of listenSocial(uid)) acctUnsubs.push(off);   // friends, requests, challenges, blocks, the challenge setting (net/social.js)   // the Settings (sound, volume, animation, vibration): the account's, else this device's put on it (ui/settings.js)
+    for (const off of listenSocial(uid)) acctUnsubs.push(off);
+    for (const off of listenDaily(uid)) acctUnsubs.push(off);   // the daily games' list (net/daily.js)   // friends, requests, challenges, blocks, the challenge setting (net/social.js)   // the Settings (sound, volume, animation, vibration): the account's, else this device's put on it (ui/settings.js)
   }
   render();
 }
@@ -396,4 +398,7 @@ export function setLoginPass(v) { loginPass = v; }
 export function setUnameDraft(v) { unameDraft = v; }
 
 // A tap on a push notification: Play a Friend, where the challenge or request is waiting (net/push.js).
-function openFriends() { if (!state.online) { state.screen = 'friend'; commit(); } }
+function openFriends(data) {
+  if (data && typeof data.game === 'string' && !(state.online && state.online.mode !== 'daily' && !state.winner)) { openDaily(data.game); return; }   // (a daily game's notification: that game, unless a live match is under way)
+  if (!state.online) { state.screen = data && data.game ? 'games' : 'friend'; commit(); }
+}

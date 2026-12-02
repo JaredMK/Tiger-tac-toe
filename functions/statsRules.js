@@ -18,7 +18,7 @@
  */
 const crypto = require('node:crypto');
 
-const MODES = ['local', 'cpu', 'cvc', 'friend', 'match', 'bot', 'casual', 'ranked', 'chaos'];   // two people on one phone, vs the computer, computer vs computer, friend code, Find Match, Find Match against a bot (casual and ranked: before it was one queue), Super Chaos (simultaneous rounds, vs the computer)
+const MODES = ['local', 'cpu', 'cvc', 'friend', 'match', 'bot', 'casual', 'ranked', 'chaos', 'daily'];   // (daily: a daily game, a day a move, December 2026)   // two people on one phone, vs the computer, computer vs computer, friend code, Find Match, Find Match against a bot (casual and ranked: before it was one queue), Super Chaos (simultaneous rounds, vs the computer)
 const CLIENT_MODES = ['local', 'cpu', 'cvc', 'chaos'];                 // the ones a phone reports; the server records the online ones itself
 const MAX_MS = 3 * 3600 * 1000;                                        // a match "lasting" longer was left and picked up again: no time for it
 const ENDS = ['won', 'draw', 'open'];
@@ -122,7 +122,7 @@ function checkRun(r) {
   return out;
 }
 // ---------- match rows ----------
-const TIMER_CODE = /^(off|t\d{1,3}|m\d{1,2}\+\d{1,2})$/;
+const TIMER_CODE = /^(off|t\d{1,3}|m\d{1,2}\+\d{1,2}|d\d{1,2})$/;
 const timerOf = v => (typeof v === 'string' && TIMER_CODE.test(v) ? v : 'none');
 const clean = o => { const out = {}; for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== null && v !== false && v !== '') out[k] = v; return out; };
 // One player of a match, as its row keeps them: p { s, u, h, pl, cv, bot }.

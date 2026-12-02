@@ -2,6 +2,7 @@
 import { acct, loggedIn, pendingMe } from '../../net/accounts.js';
 import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js';
 import { inboxCount } from '../../net/social.js';
+import { dailyWaiting } from '../../net/daily.js';
 import { holdingLocal } from '../../net/tracking.js';
 import { privacyUrl } from '../../net/platform.js';
 import { esc, menuNote } from '../app.js';
@@ -39,7 +40,7 @@ export function renderMenu() {
 // (ui/screens/social.js renderPlay); a count of the challenges and friend requests waiting on it. Back into an online
 // match in progress is its own panel under it.
 function playBtn() {
-  const n = loggedIn() ? inboxCount() : 0;
+  const n = loggedIn() ? inboxCount() + dailyWaiting() : 0;   // (and the daily games waiting on me: net/daily.js)
   return panel('play-go', `Play${n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : ''}`, { tag: 'computer · friend · random', cls: 'k', k: 2, aria: n ? `Play: ${n} challenge${n === 1 ? '' : 's'} or request${n === 1 ? '' : 's'} waiting` : '' });
 }
 // The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).

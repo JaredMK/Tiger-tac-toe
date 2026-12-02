@@ -20,6 +20,7 @@ import { isMM, listenGame, onGameValue, resignMM } from './matchmaking.js';
 import { scFollow } from './chaos.js';
 import { dbGo, moveSeen, predicted, setPredicted, showNotice } from './moves.js';
 import { liveElapsed, liveSeen, liveStop, watch } from './live.js';
+import { dailySeen } from './daily.js';
 import { listenReacts, stopReacts } from './reactions.js';
 import { scMode, timerDefault, visibleTypes } from './releases.js';
 import { matchLog, noteLeave, reportLocal, trackEnd, trackLeft, devAct } from './tracking.js';
@@ -74,7 +75,7 @@ export function presenceUp() {
   fb.m.onDisconnect(r).update({ online: false, at: fb.m.serverTimestamp() }).catch(() => {});
   fb.m.update(r, { online: true, away: document.visibilityState === 'hidden', at: fb.m.serverTimestamp() }).catch(() => {});
 }
-function presenceDown(side) {
+export function presenceDown(side) {
   if (!fb || !state.online || !side) return;
   const r = presRef(side);
   fb.m.onDisconnect(r).cancel().catch(() => {});
@@ -398,6 +399,7 @@ export function showLatest(st) {
   if (live && state.winner && !state.flash) SND.play(matchEndSound());   // the match ended while this phone was on the board (not on a reload)
   state.flash = null; state.done = null; state.spot = null;
   o.shownSeq = st.seq;
+  if (o.mode === 'daily') dailySeen(o.game, st.seq);              // (a daily game: the moves seen here, for the next time it is opened: net/daily.js)
   if (state.winner) { if (!['review', 'review-mini'].concat(NAV_SCREENS).includes(state.screen)) state.screen = 'win'; }   // looking back over the final board, or at a profile: stay there
   else if (!['board', 'mini'].includes(state.screen)) state.screen = 'board';
   if (!state.winner && state.lock != null && state.turn === o.me) { state.screen = 'mini'; state.zoom = state.lock; }   // our bonus move

@@ -480,6 +480,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const uid = needLogin(req), t = now();
   const busy = () => { throw new HttpsError('failed-precondition', 'Finish or leave your match first.', { playing: true }); };
   if (await activeGame(uid)) busy();
+  for (const [gid, g] of Object.entries((await db.ref(`daily/${uid}`).get()).val() || {})) if (g && !g.over) await changeGame(gid, uid, (rec, side) => E.applyOnlineResign(rec, side), 'resign').catch(e => logger.warn('daily resign', gid, e && e.message));   // (daily games: resigned, never in the way of deleting; the other player keeps the win)
   const rooms = await roomsOf(uid);
   for (const room of Object.values(rooms)) {
     if (room.status !== 'playing' || !room.game) continue;
@@ -494,7 +495,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill']) up[`${node}/${uid}`] = null;   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily']) up[`${node}/${uid}`] = null;   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`review/flaggedNames/names/${uid}`] = null;
   await socialGoneUp(uid, up);                                         // (friends, requests, blocks, challenges and push tokens: both sides' halves)
   await db.ref().update(up);
@@ -709,9 +710,9 @@ async function createBotGame(key, uid, id, bot) {
 // its time per turn and its Super Chaos switch; no queue, no `active` entry (Find Match stays free), the records
 // credited as friend games (finishGame).
 async function makeGame(key, id, X, O, opts) {
-  const bot = opts && opts.bot, friend = opts && opts.friend;
+  const bot = opts && opts.bot, daily = opts && opts.daily, friend = (opts && opts.friend) || (daily ? { setup: {}, admin: !!daily.admin, code: null } : null);   // (a daily game: as a friend room's match, with no room: every game both have, released or the admin's, none held back)
   const def = await timerNow();
-  const Q = friend ? { mode: 'friend', chaos: !!friend.setup.chaos, timer: friendTimer(friend.setup, !!friend.admin, def) } : Object.assign({}, R.QUEUES[key], R.QUEUES[key] && !R.QUEUES[key].chaos ? { timer: def } : {}), t = now();   // (the clock: a code, core/timer.js timerSpec)
+  const Q = daily ? { mode: 'daily', chaos: false, timer: SOC.DAILY_TIMER } : friend ? { mode: 'friend', chaos: !!friend.setup.chaos, timer: friendTimer(friend.setup, !!friend.admin, def) } : Object.assign({}, R.QUEUES[key], R.QUEUES[key] && !R.QUEUES[key].chaos ? { timer: def } : {}), t = now();   // (the clock: a code, core/timer.js timerSpec)
   const rng = seedRng();
   await runConfigNow();
   const rel = await releasesNow();
@@ -742,7 +743,7 @@ async function makeGame(key, id, X, O, opts) {
     if (!rec) return false;
     if (!rec.state.squares.every(q => types.includes(q.mini.type)) || !rec.state.games.every(g => types.includes(g))) { logger.error('makeGame', id, 'dealt outside the clients\' games', rec.state.games); return false; }   // (never expected: the deal and every reset stay within the match's list, which is these)
     E.armClock(rec.state, [], t + MATCH_GRACE_MS);
-    const pub = Object.assign({ mode: Q.mode, queue: key, timer: E.turnSecsOf(Q.timer), players, status: 'playing', created: t, updated: t, state: JSON.stringify(rec.state) }, friend ? { room: friend.code } : {}, Q.chaos ? {} : { clock: E.timerSpec(Q.timer) });   // (timer: seconds a turn, 0 for none or a match clock, as older apps read it; clock: the code)
+    const pub = Object.assign({ mode: Q.mode, queue: key, timer: E.turnSecsOf(Q.timer), players, status: 'playing', created: t, updated: t, state: JSON.stringify(rec.state) }, friend && friend.code ? { room: friend.code } : {}, Q.chaos ? {} : { clock: E.timerSpec(Q.timer) });   // (timer: seconds a turn, 0 for none or a match clock, as older apps read it; clock: the code)
     node = { pub, sec: JSON.stringify(rec.secrets), sides: packSides(rec.sides), dl: E.clockDeadline(rec.state.timer) };
   }
   const made = await db.ref(`games/${id}`).transaction(cur => (cur ? undefined : node), undefined, false);
@@ -759,10 +760,11 @@ async function makeGame(key, id, X, O, opts) {
       up[`botGames/${id}`] = bgNew;
       up[`gpresence/${id}/${side}`] = { online: true, away: false, at: t };
     }
+    if (daily) Object.assign(up, await dailyIndexUp(id, node.pub, rec.state, t));   // (each player's list of daily games)
     if (Object.keys(up).length) await db.ref().update(up);
-    const lmode = bot ? 'bot' : friend ? (Q.chaos ? 'friend-sc' : 'friend') : 'match';
+    const lmode = bot ? 'bot' : daily ? 'daily' : friend ? (Q.chaos ? 'friend-sc' : 'friend') : 'match';
     await mlogSafe(ML.mmKey(id), [{ t, k: 'start', mode: lmode, queue: friend ? undefined : key, timer: Q.timer, games: rec.state.squares.map(q => q.mini.type).join(' '), bot: bot ? bot.key : undefined, src: 'srv' }],
-      Object.assign({ srv: true, mode: lmode, players: { X: { name: X.e.name, uid: X.uid }, O: { name: O.e.name, uid: O.uid } } }, friend ? { room: friend.code } : {}));
+      Object.assign({ srv: true, mode: lmode, players: { X: { name: X.e.name, uid: X.uid }, O: { name: O.e.name, uid: O.uid } } }, friend && friend.code ? { room: friend.code } : {}));
     const own = await anyOwner([X, O].filter(p => !bot || p.uid !== bot.uid).map(p => p.uid)).catch(() => false);   // a match with the owner in it (an admin, or an owner device)
     const who = await Promise.all([['X', X], ['O', O]].map(async ([sd, p]) => {
       const isBot = !!(bot && p.uid === bot.uid), cl = isBot ? {} : E.normClient(p.e.client);
@@ -770,7 +772,7 @@ async function makeGame(key, id, X, O, opts) {
     }));
     const su = Q.chaos ? undefined : S.factSetup({ av: avail, ex: avail ? avail.filter(g => !rec.state.games.includes(g)) : [], b: rec.state.squares.map(q => q.mini.type), f1: rec.state.turn,
       lv: bot ? B.botConfig(await adminConfig()).level : undefined, rp: friend && friend.prev ? friend.prev : undefined }, E.TYPES);   // (its setup: statsRules.js factSetup)
-    await factSafe(db.ref(factPath(t, id)).update(S.factStart(bot ? 'bot' : Q.mode, t, who, { timer: Q.chaos ? 'none' : E.timerSpec(Q.timer), own, sc: !!Q.chaos, room: friend ? friend.code : undefined, su })));   // the match's row (statsRules.js)
+    await factSafe(db.ref(factPath(t, id)).update(S.factStart(bot ? 'bot' : Q.mode, t, who, { timer: Q.chaos ? 'none' : E.timerSpec(Q.timer), own, sc: !!Q.chaos, room: friend && friend.code ? friend.code : undefined, su })));   // the match's row (statsRules.js)
     await seenNow([X, O].filter(p => (!bot || p.uid !== bot.uid) && (!friend || p.account)).map(p => 'u:' + p.uid), t).catch(e => logger.error('seen', e));
     if (bgNew) await (Q.chaos ? planScBot(id, rec.state.sc.round, bgNew, t + MATCH_GRACE_MS) : planBot(id, rec.state, rec.secrets, bgNew, t + MATCH_GRACE_MS, false)).catch(e => logger.error('bot plan', id, e));
   }
@@ -1040,6 +1042,7 @@ async function dropCheck(id, t, pres) {
   const gone = ['X', 'O'].find(s => p[s] && p[s].online === false && Number(p[s].at) > 0 && t - Number(p[s].at) >= DROP_RESIGN_MS);
   if (!gone) return false;
   if ((await db.ref(`games/${id}/pub/status`).get()).val() !== 'playing') return false;   // (a match over, its presence kept until it goes)
+  if ((await db.ref(`games/${id}/pub/mode`).get()).val() === 'daily') return false;       // (a daily game: being away is the normal state)
   const r = await changeGame(id, null, (rec, side, pub) => (pub && pub.chaos ? { ok: false, reason: 'chaos' } : E.applyOnlineResign(rec, gone, 'drop')), 'resign');
   if (r && r.ok) logger.info('drop: resigned', id, gone);
   return !!(r && r.ok);
@@ -1265,7 +1268,7 @@ exports.testAlert = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), asyn
 // `step(rec, side, pub)` returns the engine's answer; on success the new record is written, the turn
 // clock started and, if the match is over, the result recorded afterwards.
 async function changeGame(id, uid, step, what) {   // what: the kind of change, for the match's log ('move', 'pick', 'reveal', 'start', 'open', 'timeout', 'resign', 'bot')
-  let out = { ok: false, reason: 'missing' }, over = false, info = null, who = null, end = null;
+  let out = { ok: false, reason: 'missing' }, over = false, info = null, who = null, end = null, daily = null;
   const res = await db.ref(`games/${id}`).transaction(cur => {
     if (cur === null) { out = { ok: false, reason: 'missing' }; return cur; }   // (a first guess from an empty cache: retried with the real value)
     const pub = cur.pub;
@@ -1281,6 +1284,8 @@ async function changeGame(id, uid, step, what) {   // what: the kind of change, 
     // a Sea Battle or Hangman follow-up, Find the Pair's first card) keeps the deadline the turn started with.
     if (r.entries && (r.rec.state.turn !== turn0 || r.rec.state.winner)) E.armClock(r.rec.state, r.entries, t);
     else if (r.entries && r.entries.length) E.holdClock(r.rec.state, r.entries);   // (a match clock stands still while a move that keeps the turn plays out)
+    else if (r.rec.state.turn !== turn0 && E.isDaily(r.rec.state.timer)) E.armClock(r.rec.state, [], t);   // (a daily game's turn passed with nothing to play back, a missed turn: the next day starts now)
+    E.dailyLapseDone(r.rec.state);                                // (a daily game's attempt in: its lapse goes with the square let go)
     pub.state = JSON.stringify(r.rec.state); cur.sec = JSON.stringify(r.rec.secrets || {});
     if (r.rec.sides) cur.sides = packSides(r.rec.sides);          // (each side's own parts of the race squares: that side alone reads its node)
     pub.updated = t;
@@ -1291,6 +1296,7 @@ async function changeGame(id, uid, step, what) {   // what: the kind of change, 
     else cur.dl = E.clockDeadline(r.rec.state.timer) || null;
     out = Object.assign({ ok: true, seq: r.rec.state.seq }, r.out || {});   // (out: what goes back to the phone with it, e.g. an attention game's round at Start)
     info = { entries: r.entries || null, sameTurn: r.rec.state.turn === turn0 };
+    if (pub.mode === 'daily') daily = { pub: { players: pub.players }, st: r.rec.state, turn0, missed: r.missed || null };   // (each player's list, and their notifications: after the write)
     return cur;
   }, undefined, false);
   if (!res.committed && out.ok) out = { ok: false, reason: 'busy' };
@@ -1304,6 +1310,7 @@ async function changeGame(id, uid, step, what) {   // what: the kind of change, 
   } else if (!['stale', 'early', 'missing', 'same'].includes(out.reason) && await rateOk('reject', uid || id, 20)) ev.push({ t, k: 'reject', s: who || undefined, what: lw, why: out.reason, src: 'srv' });   // (stale, early: the server's own timing checks, not a refusal of anyone's move; a loop of bad moves: logged 20 times a minute at most)
   await Promise.all([
     ev.length ? mlogSafe(ML.mmKey(id), ev) : null,
+    res.committed && out.ok && daily && !over ? dailyChanged(id, daily, t).catch(e => logger.error('daily', id, e)) : null,
     res.committed && over ? finishGame(id).catch(e => logger.error('finishGame', id, e)) : null,
     res.committed && out.ok && info && info.entries && !over ? afterBotChange(id, info).catch(e => logger.error('bot plan', id, e)) : null,   // (a game against a bot: its next move)
   ]);
@@ -1320,7 +1327,7 @@ exports.move = onCall(HOT, async req => {
     return changeGame(id, uid, (rec, side) => E.applyOnlinePick(rec, side, i, card), 'pick');
   }
   if (d.kind === 'reveal') return changeGame(id, uid, (rec, side) => E.applyOnlineReveal(rec, side, i), 'reveal');   // Trivia: the question turned up (the turn goes on)
-  if (d.kind === 'start') return changeGame(id, uid, (rec, side) => E.applyOnlineStart(rec, side, i, now()), 'start');
+  if (d.kind === 'start') return changeGame(id, uid, (rec, side) => { const r = E.applyOnlineStart(rec, side, i, now()); if (r.ok) E.dailyLapse(r.rec.state, i, now()); return r; }, 'start');   // (a daily game: an attempt begun lapses on its own, core/timer.js dailyLapse)
   if (d.kind === 'open') return changeGame(id, uid, (rec, side) => E.applyOnlineOpen(rec, side, i), 'open');   // a game with time of its own opened (runners, Sky Hop, Echo, Risky Rolls...): the turn takes its time and is held to the square   // Headcount, Flash, Snapshot, Sky Hop, Scoop Stack, Pinball: Start (held to the square, the round or attempt timed from now; an attention game's round goes back with it; a timeout answers that round)
   if (d.move === undefined) return { ok: false, reason: 'bad' };
   await runConfigNow();
@@ -1382,7 +1389,7 @@ async function finishGame(id) {
   const how = R.howEnded(st), t = pub.ended || now();
   const up = {};
   const result = { winner: st.winner === 'X' || st.winner === 'O' ? st.winner : null, how, records: {} };   // (a draw: no winner)
-  const friend = pub.mode === 'friend';                           // a friend room's match: the friends record, for players with an account (a guest without one: no record, no history)
+  const friend = pub.mode === 'friend' || pub.mode === 'daily';   // a friend room's match (or a daily game, December 2026: the friends' record too): the friends record, for players with an account (a guest without one: no record, no history)
   const [px, po] = await Promise.all(['X', 'O'].map(s => db.ref(`users/${pub.players[s].uid}`).get().then(v => v.val() || {})));
   const named = { X: !!px.username, O: !!po.username };
   for (const [s, p] of [['X', px], ['O', po]]) {                 // every Find Match game: both records and the mini-game stats
@@ -1442,8 +1449,10 @@ async function finishGame(id) {
   if (bg) {
     Object.assign(up, { [`botGames/${id}/live`]: null, [`botGames/${id}/next`]: null, [`botGames/${id}/done`]: true, [`botGames/${id}/winner`]: st.winner || null });
   }
+  if (pub.mode === 'daily') { Object.assign(up, await dailyIndexUp(id, pub, st, t)); up[`dailyDue/${id}`] = null; }   // (each player's list: the result)
   await db.ref().update(up);                                   // all of it at once: both ratings, records, leaderboard, history, stats
   for (const [uid, e] of psFor) if (!bg || uid !== bg.bot) await psAdd(uid, e);
+  if (pub.mode === 'daily') for (const s of ['X', 'O']) await pushTo(pub.players[s].uid, 'over', pub.players[E.other(s)].name, { game: id }, { x: { res: R.resultFor(st, s), how: st.winReason }, badge: true });   // (the result, on the phone)
   for (const s of ['X', 'O']) if (named[s]) await syncProfile(pub.players[s].uid);   // the public profiles, with the new records
   await seenNow(['X', 'O'].filter(s => (!bg || pub.players[s].uid !== bg.bot) && (!friend || named[s])).map(s => 'u:' + pub.players[s].uid), t).catch(e => logger.error('seen', e));
   return true;
@@ -1708,24 +1717,77 @@ async function apartUp(a, b, up) {
 }
 // A push notification to a player's app (pushTokens/{uid}: the app's tokens, registerPush). Tokens the service no longer
 // knows are dropped. In the emulator nothing is sent: the message is written to pushTest/{uid} for the tests to read.
-async function pushTo(uid, kind, name, data) {
+// opts (daily games, December 2026): x, what the words need (pushText); badge, the app icon's count set to the player's
+// daily games waiting on them; a player's notification switches (prefs/{uid}/notify/{turn|remind|over}: off is false) are
+// read for the daily kinds; a daily game's notifications replace one another per game (the collapse id: its id).
+const NOTIFY_PREF = { turn: 'turn', missed: 'turn', remind: 'remind', over: 'over' };
+async function pushTo(uid, kind, name, data, opts) {
   try {
+    const o = opts || {};
+    if (NOTIFY_PREF[kind] && (await db.ref(`prefs/${uid}/notify/${NOTIFY_PREF[kind]}`).get()).val() === false) return 0;
     const toks = (await db.ref(`pushTokens/${uid}`).get()).val() || {};
     const list = Object.entries(toks).filter(([, v]) => v && SOC.tokenOk(v.t));
-    const msg = SOC.pushText(kind, name);
-    if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push(Object.assign({ kind, at: now(), tokens: list.length }, msg)); return list.length; }
+    const badge = o.badge ? await dailyWaiting(uid) : null;
+    const msg = SOC.pushText(kind, name, Object.assign({ n: badge }, o.x || {}));
+    if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push(Object.assign({ kind, at: now(), tokens: list.length }, badge != null ? { badge } : {}, data && data.game ? { game: data.game } : {}, msg)); return list.length; }
     if (!list.length) return 0;
+    const group = data && (data.game || data.id) ? String(data.game || data.id) : null;
     const r = await admin.messaging().sendEachForMulticast({
       tokens: list.map(([, v]) => v.t),
       notification: msg,
       data: Object.assign({ kind }, Object.fromEntries(Object.entries(data || {}).map(([k, v]) => [k, String(v)]))),
-      apns: { payload: { aps: { sound: 'default' } } },
+      apns: Object.assign({ payload: { aps: Object.assign({ sound: 'default' }, badge != null ? { badge } : {}, group ? { 'thread-id': group } : {}) } }, group && NOTIFY_PREF[kind] ? { headers: { 'apns-collapse-id': group.slice(0, 64) } } : {}),
+      android: group && NOTIFY_PREF[kind] ? { collapseKey: group } : undefined,
     });
     const gone = {};
     r.responses.forEach((x, i) => { if (!x.success && /not-registered|invalid-registration|invalid-argument/.test(String(x.error && x.error.code))) gone[`pushTokens/${uid}/${list[i][0]}`] = null; });
     if (Object.keys(gone).length) await db.ref().update(gone);
     return r.successCount;
   } catch (e) { logger.warn('push', kind, e && e.message); return 0; }
+}
+/* ----- daily games (December 2026, docs/daily-games-design.md) ----- */
+// Each player's list of their daily games (daily/{uid}/{game}: socialRules.js dailyEntry), written with every change to a
+// game (its `seen`, the owner's, never touched here); a finished one past DAILY_KEEP_MS dropped as a new one is written.
+async function dailyIndexUp(id, pub, st, t) {
+  const up = {};
+  for (const s of ['X', 'O']) {
+    const uid = pub.players[s] && pub.players[s].uid;
+    if (!uid) continue;
+    const e = SOC.dailyEntry(pub, st, s, t);
+    for (const [k, v] of Object.entries(e)) up[`daily/${uid}/${id}/${k}`] = v;
+    const mine = (await db.ref(`daily/${uid}`).get()).val() || {};
+    for (const [gid, g] of Object.entries(mine)) if (gid !== id && g && g.over && t - (g.over.at || 0) > SOC.DAILY_KEEP_MS) up[`daily/${uid}/${gid}`] = null;
+  }
+  return up;
+}
+// A player's daily games now running, and those waiting on them (the app icon's count).
+const dailyRunning = async uid => Object.values((await db.ref(`daily/${uid}`).get()).val() || {}).filter(g => g && !g.over).length;
+const dailyWaiting = async uid => Object.values((await db.ref(`daily/${uid}`).get()).val() || {}).filter(g => g && !g.over && g.turn === 'me').length;
+// A daily game changed (not over: finishGame has that): both lists, the reminder for the new turn, and the notifications:
+// the turn come round to a player (not while they are looking at the game: their phone's presence in it), or missed.
+async function dailyChanged(id, d, t) {
+  const st = d.st, up = await dailyIndexUp(id, d.pub, st, t), passed = st.turn !== d.turn0;
+  if (passed && st.timer && st.timer.deadline) up[`dailyDue/${id}`] = { at: st.timer.deadline - SOC.DAILY_REMIND_MS, uid: d.pub.players[st.turn].uid, side: st.turn, dl: st.timer.deadline };
+  await db.ref().update(up);
+  if (!passed) return;
+  const to = d.pub.players[st.turn], from = d.pub.players[E.other(st.turn)];
+  if (d.missed) await pushTo(from.uid, 'missed', to.name, { game: id }, { badge: true });   // (the one who missed it)
+  const here = (await db.ref(`gpresence/${id}/${st.turn}`).get()).val();
+  if (!(here && here.online && !here.away)) await pushTo(to.uid, 'turn', from.name, { game: id }, { badge: true });
+}
+// The reminders due (dailyDue/{game}: a few hours before a turn's deadline), each sent once: the turn still the same and
+// unplayed (its deadline as it was), then the entry goes.
+async function sweepDailyDue(t, up) {
+  const due = (await db.ref('dailyDue').orderByChild('at').endAt(t).limitToFirst(50).get()).val() || {};
+  for (const [id, r] of Object.entries(due)) {
+    up[`dailyDue/${id}`] = null;
+    const pub = (await db.ref(`games/${id}/pub`).get()).val();
+    if (!pub || pub.status !== 'playing' || !r) continue;
+    let st = null; try { st = JSON.parse(pub.state); } catch (e) { st = null; }
+    if (!st || st.turn !== r.side || !st.timer || st.timer.deadline !== r.dl) continue;
+    await pushTo(r.uid, 'remind', pub.players[E.other(r.side)].name, { game: id }, { badge: true });
+  }
+  return Object.keys(due).length;
 }
 // The app's notification token (the Capacitor Firebase Messaging plugin's FCM token, src/net/push.js), kept per account.
 exports.registerPush = onCall(CALL, async req => {
@@ -1833,18 +1895,24 @@ exports.challengeSend = onCall(CALL, async req => {
   const [blocked, friends, privacy, outs] = await Promise.all([blockedEither(uid, to), areFriends(uid, to), db.ref(`prefs/${to}/challenge`).get().then(s => s.val()), db.ref(`challengesOut/${uid}`).get().then(s => s.val() || {})]);
   const may = SOC.challengeAllowed({ privacy, blocked, friends });
   if (!may.ok) return { ok: false, reason: may.reason, name: toName };
+  const kind = req.data && req.data.kind === 'daily' ? 'daily' : 'live';   // (December 2026: a daily game, a day a move, or a live one now)
+  if (kind === 'daily') {
+    if (E.cmpVersion(client.v, SOC.DAILY_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
+    if ((await dailyRunning(uid)) >= SOC.DAILY_MAX) return { ok: false, reason: 'dmax' };
+  }
   const waiting = Object.entries(outs).filter(([, c]) => SOC.challengeState(c, t) === 'pending');
-  const same = waiting.find(([, c]) => c.to === to);
-  if (same) return { ok: true, id: same[0], exp: same[1].exp, again: true };
+  const same = waiting.find(([, c]) => c.to === to && (c.kind || 'live') === kind);
+  if (same) return { ok: true, id: same[0], exp: same[1].exp, again: true, kind };
   if (waiting.length >= SOC.CH_OUT_MAX) return { ok: false, reason: 'many' };
-  const id = db.ref('chIndex').push().key, exp = t + SOC.CHALLENGE_MS;
+  const id = db.ref('chIndex').push().key, exp = t + (kind === 'daily' ? SOC.DAILY_CHALLENGE_MS : SOC.CHALLENGE_MS);
+  const k = kind === 'daily' ? { kind } : {};
   await db.ref().update({
-    [`challenges/${to}/${id}`]: { from: uid, name, at: t, exp },
-    [`challengesOut/${uid}/${id}`]: { to, name: toName, at: t, exp, status: 'pending', client },
+    [`challenges/${to}/${id}`]: Object.assign({ from: uid, name, at: t, exp }, k),
+    [`challengesOut/${uid}/${id}`]: Object.assign({ to, name: toName, at: t, exp, status: 'pending', client }, k),
     [`chIndex/${id}`]: { from: uid, to, exp },
   });
-  await pushTo(to, 'challenge', name, { id });
-  return { ok: true, id, exp };
+  await pushTo(to, kind === 'daily' ? 'dchallenge' : 'challenge', name, { id });
+  return { ok: true, id, exp, kind };
 });
 // The challenger takes it back.
 exports.challengeCancel = onCall(CALL, async req => {
@@ -1878,6 +1946,19 @@ exports.challengeRespond = onCall(HOT, async req => {
   if (!took.committed || !out) { await db.ref(`challenges/${uid}/${id}`).remove(); return { ok: false, reason: took.committed ? 'expired' : 'gone' }; }
   const fail = async reason => { await db.ref().update({ [`challengesOut/${from}/${id}/status`]: 'failed', [`challenges/${uid}/${id}`]: null }); return { ok: false, reason }; };
   if (await blockedEither(uid, from)) return fail('gone');
+  if (out.kind === 'daily') {                                     // a daily game: made at once, no room (makeGame's daily option); both lists say so
+    if (E.cmpVersion(client.v, SOC.DAILY_MIN_CLIENT) < 0) { await db.ref(`challengesOut/${from}/${id}/status`).set('pending'); return { ok: false, reason: 'update' }; }   // (an older page: put back for a newer one)
+    if ((await dailyRunning(uid)) >= SOC.DAILY_MAX || (await dailyRunning(from)) >= SOC.DAILY_MAX) return fail('dmax');
+    const [rel0, admin0, fromName0, rec0, rec1] = await Promise.all([releasesNow(), isAdminUser(from), usernameOf(from), db.ref(`users/${from}`).get().then(s => s.val() || {}), db.ref(`users/${uid}`).get().then(s => s.val() || {})]);
+    void rel0;
+    const a = { uid: from, account: true, e: { name: fromName0 || 'Player', client: out.client || client, rec: recordOf(rec0) } }, b = { uid, account: true, e: { name, client, rec: recordOf(rec1) } };
+    const [X, O] = crypto.randomInt(2) === 0 ? [a, b] : [b, a];
+    const gid = db.ref('games').push().key;
+    if (!(await makeGame(null, gid, X, O, { daily: { admin: admin0 } }))) return fail('games');
+    await db.ref().update({ [`challengesOut/${from}/${id}/status`]: 'accepted', [`challengesOut/${from}/${id}/game`]: gid, [`challenges/${uid}/${id}`]: null });
+    await pushTo(from, 'turn', name, { game: gid }, { badge: true }).catch(() => {});   // (the challenger: the game is on; their turn or not, it is in their list)
+    return { ok: true, game: gid, side: X.uid === uid ? 'X' : 'O', daily: true };
+  }
   const [rel, admin, fromName] = await Promise.all([releasesNow(), isAdminUser(from), usernameOf(from)]);
   const setup = Object.assign(roomSetupOf({}, rel, admin), { hostSide: 'X' });
   let code = null;
@@ -1953,6 +2034,7 @@ async function sweep() {
   let deleted = 0;
   const rooms = await sweepRooms(t, up).catch(e => { logger.error('room sweep', e); return 0; });
   await sweepChallenges(t, up).catch(e => logger.error('challenge sweep', e));
+  await sweepDailyDue(t, up).catch(e => logger.error('daily reminders', e));
   for (const [id, g] of Object.entries(old)) if (g.pub && g.pub.recorded && g.pub.recorded.done) { up[`games/${id}`] = null; up[`gpresence/${id}`] = null; up[`glive/${id}`] = null; up[`botGames/${id}`] = null; up[`reacts/${id}`] = null; deleted++; }
   await pruneSeen(t, up).catch(e => logger.error('stats prune', e));
   await pruneRate(t, up).catch(e => logger.error('rate prune', e));

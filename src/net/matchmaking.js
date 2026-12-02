@@ -170,7 +170,7 @@ export let resumeBusy = false;
 // behind lets go of its seat; a local match is left as it was (a new one is set up from Play Local).
 export function freshVisit() {
   const o = state.online;
-  if (o && isMM() && !state.winner) holdResume(o);
+  if (o && isMM() && !state.winner && o.mode !== 'daily') holdResume(o);   // (a daily game: in Your games, never Resume match)
   else if (o && !isMM() && /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/.test(o.code || '') && o.me) connectQuiet().then(ok => { if (ok) closeSeat(o.code, o.me, o.role === 'host'); }).catch(() => {});
   if (o) { state.online = null; state.sc = null; state.setup.mode = 'two'; state.timer = newTimer(0); }
   else settleTurn(state);                                       // a local match's move cut short: settled as it would have played (the turn passed), never dropped

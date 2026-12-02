@@ -27,7 +27,7 @@ let shown = null;                                            // the other side's
 export let watch = null;                                     // watching the other side's turn: { sq } (the square followed), or null
 
 const other = p => (p === 'X' ? 'O' : 'X');
-const on = () => !!(fb && state.online && isMM() && !state.sc && state.online.game);
+const on = () => !!(fb && state.online && isMM() && !state.sc && state.online.game && state.online.mode !== 'daily');   // (a daily game: no live layer, docs/daily-games-design.md)
 
 export function liveListen(id) {
   liveStop();

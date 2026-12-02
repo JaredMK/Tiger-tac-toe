@@ -13,6 +13,14 @@ export const TIMER_OPTIONS = [0, 30];   // seconds per turn in a friend game: no
 // A time per turn from an older room or setup (1 or 3 minutes) becomes 30 seconds; anything else, no limit.
 export function normTimer(v) { return TIMER_OPTIONS.includes(v) ? v : [60, 180].includes(v) ? 30 : 0; }
 export const TURN_SECS = [30, 60], CLOCK_MINS = [3, 5, 10], CLOCK_INCS = [0, 2, 5];
+// Daily games (December 2026, docs/daily-games-design.md): 'd1', a day a turn. The turn's deadline is set when the turn
+// passes (never waiting on a replay: armClock), a missed turn passes it and two in a row lose, as a time per turn does;
+// a square opened gives no time of its own (turnOpen); an attempt begun with Start (a run, a shot, a round) lapses on its
+// own after DAILY_LAPSE past its game's own time (dailyLapse), ending as a timeout would (no miss), so no turn is held
+// to a square for a day.
+export const DAILY_DAYS = [1];
+export const DAILY_LAPSE = { minSecs: 60, slackMs: 60000 };
+export const isDaily = t => !!t && t.kind === 'daily';
 // A timer's code from anything: a code already ('off', 't30', 't60', 'm3+0' ... 'm10+5'), or an older number of
 // seconds a turn (normTimer: no limit, or 30 s). Anything else: 'off'.
 export function timerSpec(v) {
@@ -20,6 +28,8 @@ export function timerSpec(v) {
   if (typeof v !== 'string') return 'off';
   let m = /^t(\d+)$/.exec(v);
   if (m && TURN_SECS.includes(Number(m[1]))) return v;
+  m = /^d(\d+)$/.exec(v);
+  if (m && DAILY_DAYS.includes(Number(m[1]))) return v;
   m = /^m(\d+)\+(\d+)$/.exec(v);
   return m && CLOCK_MINS.includes(Number(m[1])) && CLOCK_INCS.includes(Number(m[2])) ? v : 'off';
 }
@@ -27,6 +37,7 @@ export function specParts(v) {
   const s = timerSpec(v);
   if (s[0] === 't') return { kind: 'turn', secs: Number(s.slice(1)) };
   if (s[0] === 'm') { const [a, b] = s.slice(1).split('+').map(Number); return { kind: 'match', mins: a, inc: b }; }
+  if (s[0] === 'd') return { kind: 'daily', days: Number(s.slice(1)), secs: Number(s.slice(1)) * 86400 };
   return { kind: 'off' };
 }
 // A setup's clock: its code (setup.clock), or an older room's seconds a turn (setup.timer).
@@ -36,7 +47,7 @@ export const turnSecsOf = v => { const p = specParts(v); return p.kind === 'turn
 export const timerKind = v => specParts(v).kind;                // 'off' | 'turn' | 'match'
 export function timerLabel(v) {
   const p = specParts(v);
-  return p.kind === 'turn' ? `${p.secs}s/turn` : p.kind === 'match' ? `${p.mins} min each${p.inc ? ` + ${p.inc}s/move` : ''}` : 'No limit';   // ("30s/turn", "5 min each + 5s/move")
+  return p.kind === 'daily' ? `${p.days} day${p.days === 1 ? '' : 's'} / move` : p.kind === 'turn' ? `${p.secs}s/turn` : p.kind === 'match' ? `${p.mins} min each${p.inc ? ` + ${p.inc}s/move` : ''}` : 'No limit';   // ("30s/turn", "5 min each + 5s/move")
 }
 // Every code there is, in order (the admin's Timer setting and an admin host's lobby offer them all).
 export const TIMER_SPECS = ['off', ...TURN_SECS.map(s => 't' + s), ...CLOCK_MINS.flatMap(m => CLOCK_INCS.map(i => `m${m}+${i}`))];
@@ -52,6 +63,7 @@ export function newTimer(v) {
   }
   const p = specParts(v), t = { limit: p.kind === 'turn' ? p.secs : 0, deadline: null, for: null, pausedAt: null, timeouts: { X: 0, O: 0 }, streak: { X: 0, O: 0 } };
   if (p.kind === 'match') Object.assign(t, { kind: 'match', spec: timerSpec(v), inc: p.inc, bank: { X: p.mins * 60000, O: p.mins * 60000 } });
+  else if (p.kind === 'daily') Object.assign(t, { kind: 'daily', spec: timerSpec(v), limit: p.secs });
   else if (p.kind === 'turn') t.spec = timerSpec(v);
   return t;
 }
@@ -67,7 +79,7 @@ export function turnLimit(t) { return !t ? 0 : matchClock(t) ? Math.max(0, (t.ba
 // turn's start, and holds the turn to the square (as Start does); false if nothing changes. Once a turn.
 export function turnOpen(st, i) {
   const t = st.timer, sq = st.squares && st.squares[i];
-  if (!t || !t.limit || matchClock(t) || st.winner || !sq || sq.owner || t.secs || t.for !== st.turn) return false;   // (a match clock: no time of a game's own, the player's bank is what they have)
+  if (!t || !t.limit || matchClock(t) || isDaily(t) || st.winner || !sq || sq.owner || t.secs || t.for !== st.turn) return false;   // (a daily game: a day is time enough; nothing held by opening)   // (a match clock: no time of a game's own, the player's bank is what they have)
   if (st.lock != null) return false;                              // (already held: by a move or a Start, the turn's time stays)
   const s = turnSecs(sq.mini.type);
   if (!s || s <= t.limit) return false;
@@ -165,6 +177,7 @@ export function armClock(st, entries, now) {
   if (matchClock(t)) settleClock(t, now, st.winReason !== 'clock');
   if (st.winner) { t.deadline = null; t.for = null; t.startBy = null; t.secs = null; return; }
   t.for = st.turn; t.secs = null;
+  if (isDaily(t)) { t.deadline = now + turnLimit(t) * 1000; t.startBy = null; t.lapse = null; t.rem = null; return; }   // (a daily game: the day starts as the turn passes)
   if (entries && entries.length) { t.deadline = null; t.startBy = now + Math.min(replayMs(entries), (TURN_REPLAY.ms + TURN_REPLAY.lead) / ANIM.admin) + CLOCK.startSlackMs; }
   else { t.deadline = now + turnLimit(t) * 1000; t.startBy = null; }
 }
@@ -206,8 +219,24 @@ export function startClock(st, side, now) {
 }
 // The turn's deadline: the one set, or the latest it can be (its start not reported yet); null with no clock.
 // When the turn began (its deadline less its time): a run or an attempt is no longer than that (core/verify.js).
-export function turnBegan(t) { const dl = clockDeadline(t); return dl == null ? null : dl - turnLimit(t) * 1000; }
+export function turnBegan(t) { if (isDaily(t)) return t.deadline == null ? null : t.deadline - turnLimit(t) * 1000; const dl = clockDeadline(t); return dl == null ? null : dl - turnLimit(t) * 1000; }
 export function clockDeadline(t) {
   if (!clockOn(t) || (matchClock(t) && t.for !== 'X' && t.for !== 'O')) return null;
+  if (isDaily(t) && t.deadline != null && t.lapse != null) return Math.min(t.deadline, t.lapse);   // (an attempt begun and left: it lapses before the day is out)
   return t.deadline != null ? t.deadline : t.startBy != null ? t.startBy + turnLimit(t) * 1000 : null;
+}
+
+// A daily game's attempt begun with Start (core/records.js applyOnlineStart, the server's): it must go in within its game's
+// own time (meta.js turnSecs, else DAILY_LAPSE.minSecs) and a minute more, or it lapses (clockDeadline gives that moment;
+// the timeout then ends the attempt as it stands, no miss: core/board.js timeoutMove). Cleared once the square is let go.
+export function dailyLapse(st, i, now) {
+  const t = st.timer, sq = st.squares && st.squares[i];
+  if (!isDaily(t) || !sq || st.winner || t.lapse != null) return false;
+  t.lapse = now + Math.max(DAILY_LAPSE.minSecs, turnSecs(sq.mini.type) || 0) * 1000 + DAILY_LAPSE.slackMs;
+  return true;
+}
+export function dailyLapseDone(st) {
+  const t = st.timer;
+  if (isDaily(t) && t.lapse != null && st.lock == null) { t.lapse = null; return true; }
+  return false;
 }

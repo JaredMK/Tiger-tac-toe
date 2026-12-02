@@ -50,7 +50,7 @@ function incCheck() {
 }
 // A match clock's two times left now (ms), both phones counting the same from the record (server time); null without one.
 export function matchLeft() { return matchClock(state.timer) ? timesLeft(state.timer, serverNow()) : null; }
-export function fmtClock(ms) { const sec = Math.ceil(ms / 1000); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }
+export function fmtClock(ms) { const sec = Math.ceil(ms / 1000); return sec >= 3600 ? `${Math.floor(sec / 3600)}h ${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')}m` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }   // (a daily game's day: hours and minutes)
 // The clock for the turn just started: the time limit, plus what the move just made takes to play
 // back, so the countdown is seen to begin once the animation is over.
 // Runs four times a second: keeps the clock on screen current and, online, calls time when it is up.

@@ -14,7 +14,7 @@ import { practiceBack } from './explainer.js';
 // The game screen's top: a slim row with Menu and the clock in its own fixed box, then the turn bar:
 // X and O with their names on each side (the player on the move bouncing gently), and whose turn it is.
 export function renderHeader() {
-  if (['setup', 'menu', 'online', 'play', 'friend', 'challenge', 'blocked', 'join', 'win'].includes(state.screen) || NAV_SCREENS.includes(state.screen)) return '';   // (the match-end screen: its one menu button is at the bottom)
+  if (['setup', 'menu', 'online', 'play', 'friend', 'challenge', 'blocked', 'games', 'join', 'win'].includes(state.screen) || NAV_SCREENS.includes(state.screen)) return '';   // (the match-end screen: its one menu button is at the bottom)
   const won = state.winner && !state.spot;                      // (a winning move about to be played back: not yet)
   const drawn = won && state.winner === 'draw';                  // a draw: nobody can make a line any more
   const t = won && !drawn ? state.winner : state.turn;

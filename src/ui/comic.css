@@ -993,3 +993,31 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .stfacts li:first-child b::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: #35c4e0; border: 2px solid #161210; vertical-align: -1px; }
 .cc .stfacts li:last-child b::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: #f6c21b; border: 2px solid #161210; vertical-align: -1px; }
 .cc .stfacts small { color: #6b5e52; font-size: 13px; }
+
+/* ----- Daily games (December 2026: ui/screens/games.js) ----- */
+.cc .dglist { display: flex; flex-direction: column; gap: 6px; }
+.cc .dgrow { display: flex; align-items: stretch; gap: 6px; }
+.cc .dgopen { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 60px; padding: 6px 10px; background: #fff; border: 2.5px solid #161210; text-align: left; color: #161210; font: inherit; }
+.cc .dgrow.mine .dgopen { background: #fff7d6; box-shadow: 3px 3px 0 #161210; }
+.cc .dgrow > .pk.sopill { align-self: center; }
+.cc .dgsnap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 40px; height: 40px; padding: 2px; background: #161210; }
+.cc .dgsnap > i { background: #fff; }
+.cc .dgsnap > i.X { background: var(--x, #e5432a); } .cc .dgsnap > i.O { background: var(--o, #f6c21b); }
+.cc .dgtx { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.cc .dgnm { display: flex; align-items: center; gap: 5px; font: 700 16px 'Comic Neue', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc .dgme { display: inline-block; width: 18px; height: 18px; flex: none; } .cc .dgme .pc { width: 100%; height: 100%; }
+.cc .dgtx > small { font: 400 14px 'Comic Neue', sans-serif; color: #4a3f36; }
+.cc .dgurg { font-weight: 700; color: #161210; } .cc .dgurg.low { color: #c2321c; }
+.cc .dgwarn { align-self: flex-start; margin-top: 2px; padding: 0 6px; background: #e5432a; color: #fff; font: 700 12px 'Comic Neue', sans-serif; border: 2px solid #161210; }
+.cc .dgsc { font: 400 22px 'Bangers', sans-serif; letter-spacing: .03em; }
+.cc .dgall { align-self: flex-start; min-height: 44px; padding: 0 2px; }
+.play-scr.cc.hasgames .menu-card { gap: 16px; }
+.play-scr.cc.hasgames .menu-card > .pn { min-height: clamp(64px, calc(10 * var(--u)), 84px); }
+.play-scr .dgplay { display: flex; flex-direction: column; gap: 6px; }
+.sochoose .row.col { flex-direction: column; align-items: stretch; gap: 10px; }
+.sochoose .row.col .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; }
+.sochoose .row.col .btn small { font: 400 14px 'Comic Neue', sans-serif; text-transform: none; }
+.foot .wband .wnext { margin-left: 6px; white-space: nowrap; }
+.flash.pause .btn.dresign { margin-top: 6px; }
+#app:has(.chban) .cc .setup-box { padding-bottom: 120px; }        /* (the banner over a list: the list's end scrolls clear of it) */
+.sochoose .row.col .btn:not(:has(small)) { min-height: 48px; justify-content: center; }

@@ -161,6 +161,12 @@
         "challenge": {
           ".validate": "newData.isString() && (newData.val() === 'everyone' || newData.val() === 'friends' || newData.val() === 'none')"
         },
+        "notify": {
+          "turn": { ".validate": "newData.isBoolean()" },
+          "remind": { ".validate": "newData.isBoolean()" },
+          "over": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        },
         "$other": {
           ".validate": false
         }
@@ -891,6 +897,20 @@
     "challenges": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "dailyDue": {
+      ".indexOn": ["at"]
+    },
+    "daily": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$game": {
+          "seen": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().exists()",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+          }
+        }
       }
     },
     "challengesOut": {

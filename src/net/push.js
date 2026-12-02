@@ -24,7 +24,7 @@ function listen() {
   listening = true;
   try {
     P.addListener('tokenReceived', e => { if (e && e.token) send(e.token); });
-    P.addListener('notificationActionPerformed', () => { if (onOpen) onOpen(); });
+    P.addListener('notificationActionPerformed', e => { if (onOpen) onOpen((e && e.notification && e.notification.data) || {}); });   // (a daily game's: its game, opened; a challenge's or a request's: Play a Friend)
   } catch (e) { /* (an older plugin: the token below still goes) */ }
 }
 async function send(t) {

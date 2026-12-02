@@ -23,6 +23,23 @@ const SEARCH_PER_MIN = 20, SOCIAL_PER_MIN = 20, CHALLENGE_PER_MIN = 6, PREPORT_P
 const PRIVACY = ['everyone', 'friends', 'none'];
 const REPORT_WHY = { name: 'Offensive username', cheating: 'Cheating', harassment: 'Harassment or spam', other: 'Something else' };
 const NOTE_MAX = 300, TOKENS_MAX = 10;
+// Daily games (December 2026, docs/daily-games-design.md): a day a move (core/timer.js 'd1'), started from a daily challenge
+// (open DAILY_CHALLENGE_MS), at most DAILY_MAX running a player; each player's list daily/{uid}/{game} (dailyEntry, the
+// server's; the owner writes only `seen`); a finished one kept DAILY_KEEP_MS; the reminder DAILY_REMIND_MS before a deadline.
+const DAILY_CHALLENGE_MS = 72 * 3600 * 1000, DAILY_MAX = 30, DAILY_KEEP_MS = 14 * 86400 * 1000, DAILY_REMIND_MS = 3 * 3600 * 1000;
+const DAILY_MIN_CLIENT = '1.42.0';                  // the first page and app with daily games: an older one is never dealt one
+const DAILY_TIMER = 'd1';
+// A player's entry for one daily game, from the match as it stands (pub: its players; st: its state): who they play, their
+// side, whose turn and its deadline, the moves made, the board (who holds each square: 'X', 'O' or '.'), the result once over.
+function dailyEntry(pub, st, side, t) {
+  const opp = side === 'X' ? 'O' : 'X', p = (pub && pub.players) || {};
+  const tm = (st && st.timer) || {};
+  const res = st && st.winner ? (st.winner === side ? 'win' : st.winner === opp ? 'loss' : 'draw') : null;
+  return { opp: (p[opp] && p[opp].uid) || null, oppName: String((p[opp] && p[opp].name) || opp).slice(0, 16), side, turn: res ? null : st.turn === side ? 'me' : 'them',
+    dl: res ? null : Number(tm.deadline) || null, n: Number(st.moves) || 0, seq: Number(st.seq) || 0,
+    sq: (st.squares || []).map(q => (q && (q.owner === 'X' || q.owner === 'O') ? q.owner : '.')).join(''),
+    miss: res ? 0 : Number(tm.streak && tm.streak[side]) || 0, upd: t, over: res ? { res, how: st.winReason || null, at: t } : null };
+}
 
 const uidOk = u => typeof u === 'string' && /^[A-Za-z0-9_-]{6,128}$/.test(u);
 const idOk = id => typeof id === 'string' && /^[A-Za-z0-9_-]{8,40}$/.test(id);
@@ -43,7 +60,7 @@ function challengeAllowed({ privacy, blocked, friends }) {
 // What a refused challenge says to the sender (never that they were blocked: "isn't taking challenges" covers it).
 const CHALLENGE_WHY = {
   blocked: "isn't taking challenges from you", none: "isn't taking challenges right now", friends: 'only takes challenges from friends',
-  many: 'You have too many challenges waiting. Cancel one first.', busy: 'is already waiting on your challenge', missing: 'This player no longer exists.',
+  many: 'You have too many challenges waiting. Cancel one first.', dmax: 'Too many daily games are running. Finish one first.', update: 'Update the game to play daily games.', busy: 'is already waiting on your challenge', missing: 'This player no longer exists.',
 };
 // A challenge's state for the sender at a moment: its status, or 'expired' once its time is up while still pending.
 const challengeState = (c, t) => (!c ? 'gone' : c.status === 'pending' && t >= (c.exp || 0) ? 'expired' : c.status || 'pending');
@@ -56,10 +73,19 @@ function checkPlayerReport(d) {
   return Object.assign({ who: o.uid, why: o.why, note, where }, idOk(o.ch) ? { ch: o.ch } : {});
 }
 const reportText = (r, env) => `Tic Tac Chaos (${env}): ${r.byName || 'a player'} reported ${r.whoName || 'a player'} (${REPORT_WHY[r.why]}) from ${r.where}.${r.note ? `\n\n"${r.note}"` : ''}\n\nThe admin page: Players, Player reports.`;
-// A push notification's words: a challenge, a friend request, an accepted request.
-function pushText(kind, name) {
+// A push notification's words: a challenge, a friend request, an accepted request; a daily game's (December 2026): a daily
+// challenge, your turn, a few hours left, a missed turn, the game over (x: the result, 'win' | 'loss' | 'draw', and how).
+function pushText(kind, name, x) {
   const n = String(name || 'Someone').slice(0, 16);
   if (kind === 'challenge') return { title: `${n} challenges you!`, body: 'Tap to accept. The challenge ends in 5 minutes.' };
+  if (kind === 'dchallenge') return { title: `${n} challenges you to a daily game!`, body: 'A day a move. Tap to accept: the challenge stays open 3 days.' };
+  if (kind === 'turn') return { title: 'Your move', body: x && x.n > 1 ? `Your move against ${n}. ${x.n} games are waiting for you.` : `Your move against ${n}.` };
+  if (kind === 'remind') return { title: 'Time is running out', body: `${Math.round(DAILY_REMIND_MS / 3600000)} hours left to move against ${n}.` };
+  if (kind === 'missed') return { title: 'You missed a move', body: `Your move against ${n} was skipped. Miss another in a row and you lose.` };
+  if (kind === 'over') {
+    const how = x && x.how === 'timeout' ? (x.res === 'win' ? ` ${n} missed two moves.` : ' Two moves missed in a row.') : '';
+    return { title: x && x.res === 'win' ? `You beat ${n}!` : x && x.res === 'loss' ? `${n} won` : `A draw with ${n}`, body: (x && x.res === 'win' ? 'You won the daily game.' : x && x.res === 'loss' ? 'The daily game is over.' : 'The daily game ended level.') + how };
+  }
   if (kind === 'friend') return { title: 'Friend request', body: `${n} wants to be friends on Tic Tac Chaos.` };
   if (kind === 'friended') return { title: 'New friend', body: `${n} accepted your friend request.` };
   return { title: 'Tic Tac Chaos', body: n };
@@ -70,5 +96,6 @@ const tokenOk = t => typeof t === 'string' && t.length >= 20 && t.length <= 4096
 module.exports = {
   CHALLENGE_MS, CH_KEEP_MS, CH_OUT_MAX, REQ_OUT_MAX, FRIENDS_MAX, SEARCH_MIN, SEARCH_MAX, SEARCH_PER_MIN, SOCIAL_PER_MIN, CHALLENGE_PER_MIN, PREPORT_PER_MIN, PREPORT_ALERTS,
   PRIVACY, REPORT_WHY, NOTE_MAX, TOKENS_MAX, CHALLENGE_WHY,
+  DAILY_CHALLENGE_MS, DAILY_MAX, DAILY_KEEP_MS, DAILY_REMIND_MS, DAILY_MIN_CLIENT, DAILY_TIMER, dailyEntry,
   uidOk, idOk, searchKey, privacyOf, challengeAllowed, challengeState, checkPlayerReport, reportText, pushText, tokenOk,
 };

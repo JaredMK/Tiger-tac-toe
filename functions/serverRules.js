@@ -184,7 +184,7 @@ function recountHistory(entries) {
   const main = { wins: 0, losses: 0, draws: 0, games: 0 }, friend = { wins: 0, losses: 0, draws: 0, games: 0 }, minis = {};
   for (const h of entries) {
     if (!h || !['win', 'loss', 'draw'].includes(h.result)) continue;
-    const rec = h.mode === 'friend' ? friend : FIND_MATCH_MODES.includes(h.mode) ? main : null;
+    const rec = h.mode === 'friend' || h.mode === 'daily' ? friend : FIND_MATCH_MODES.includes(h.mode) ? main : null;   // (a daily game counts with the friends' record)
     if (!rec) continue;
     const d = recordDelta(h.result);
     for (const k of Object.keys(rec)) rec[k] += d[k];
@@ -208,7 +208,7 @@ function recountSides(entries, skip) {
   const out = { main: blank(), friend: blank(), local: blank() };
   for (const h of entries) {
     if (!h || !['win', 'loss', 'draw'].includes(h.result) || (h.side !== 'X' && h.side !== 'O')) continue;
-    const k = h.mode === 'friend' ? 'friend' : h.mode === 'local' ? 'local' : FIND_MATCH_MODES.includes(h.mode) ? 'main' : null;
+    const k = h.mode === 'friend' || h.mode === 'daily' ? 'friend' : h.mode === 'local' ? 'local' : FIND_MATCH_MODES.includes(h.mode) ? 'main' : null;
     if (!k || (skip && skip(h))) continue;
     const d = recordDelta(h.result), r = out[k][h.side];
     for (const f of Object.keys(r)) r[f] += d[f];

@@ -55,10 +55,11 @@ import { hist, openHistory, openLeaderboard, openProfile, prof, profileBack, set
 import { chaosSetup, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
-import { answer, cancelSent, challenge, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
+import { setChooseFor, setNotify, answer, cancelSent, challenge, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
 import { setMoreFor } from './screens/social.js';
 import { toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
+import { daily, dailyNext, isDailyMatch, leaveDaily, openDaily } from '../net/daily.js';
 import { shareResult } from './sharecard.js';
 
 
@@ -221,6 +222,7 @@ export function init() {
     if (act === 'pause-main') { setMenuStep('confirm'); startFx('menu', menuStep); render(); return; }
     if (act === 'pause-back') { setMenuStep('main'); startFx('menu', menuStep); render(); return; }
     if (act === 'pause-leave') { quitMatch(); return; }
+    if (act === 'daily-back') { leaveDaily(); return; }          // a daily game's menu: back to Your games, nothing lost (net/daily.js)
     if (act === 'pause-report') { openReport(); return; }
     if (act === 'set-mine') { setMarkNote('busy'); render(); markMine().then(ok => { setMarkNote(ok ? 'ok' : 'fail'); render(); }); return; }   // (Settings, admin only: this device's stats left out by default, net/owner.js)
     if (act === 'set-report') { openReport('settings'); return; }                     // (Settings: a report from anywhere, outside a match too)                            // (a dialog of its own over the menu: ui/report.js)
@@ -309,6 +311,9 @@ export function init() {
       if (isHost()) { state.setup.timer = normTimer(Number(el.dataset.v)); commit(); dbSetup({ timer: state.setup.timer }); }
     } else if (act === 'clock') {                   // the host's timer (ui/screens/setup.js timerRows): a code, core/timer.js timerSpec
       if (isHost()) { state.setup.clock = timerSpec(el.dataset.v); commit(); dbSetup({ clock: state.setup.clock }); }
+    } else if (act === 'rematch' && isDailyMatch()) {   // a daily game's rematch: a daily challenge to the same player
+      const g = daily[state.online.game];
+      if (g && g.opp) challenge(g.opp, g.oppName, 'daily').then(() => leaveDaily());
     } else if (act === 'rematch') {               // the same settings again (a Random side drawn again)
       devAct('rematch');
       if (state.online) { rematchOnline(); return; }
@@ -403,7 +408,15 @@ export function init() {
     } else if (act === 'copy-invite') {
       copyInvite();
     } else if (act === 'leave') {
+      if (isDailyMatch() && state.winner) { leaveDaily(); return; }   // (a daily game over: back to Your games)
       leaveRoom();
+    } else if (act === 'games') {                 // Your games (the daily games: ui/screens/games.js)
+      state.screen = 'games'; commit();
+    } else if (act === 'daily-open' || act === 'daily-next') {   // a daily game opened (from the list, Next game)
+      const id = act === 'daily-next' ? (dailyNext() || {}).id : el.dataset.id;
+      if (!id) { leaveDaily(); return; }
+      if (state.online && state.online.mode !== 'daily' && !state.winner) { setMenuNote('Finish your live match first.'); state.screen = 'menu'; commit(); return; }
+      guardNew(() => openDaily(id));
     } else if (act === 'acct-not' || act === 'acct-ask') {   // a guest's "Create an account" on the results (ui/acctask.js): Not now, or on to the sign-up
       if (askAct(act) === 'login') { setAfterLogin(null); setLoginMsg(null); state.screen = 'login'; commit(); connectQuiet(); } else render();
     } else if (act === 'lineup') {               // the main menu's Game lineup: open or shut its sheet (ui/lineup.js)
@@ -521,7 +534,10 @@ export function setJoinAsk(v) { joinAsk = v; }
 function socialAct(act, el) {
   const uid = el.dataset.uid, name = el.dataset.name || 'Player', id = el.dataset.id;
   if (act === 'so-login') { needAccount('friend'); return; }
-  if (act === 'so-ch') { setMoreFor(null); guardNew(() => challenge(uid, name)); return; }
+  if (act === 'so-ch') { setMoreFor(null); setChooseFor({ uid, name }); return; }   // Challenge: Live or Daily first (ui/screens/social.js renderChooser)
+  if (act === 'so-choose-x') { setChooseFor(null); return; }
+  if (act === 'so-chlive') { setChooseFor(null); guardNew(() => challenge(uid, name, 'live')); return; }
+  if (act === 'so-chdaily') { setChooseFor(null); challenge(uid, name, 'daily').then(() => { if (state.screen !== 'friend' && state.screen !== 'games') { state.screen = 'games'; commit(); } }); return; }   // (a daily challenge starts nothing now: its note on Play a Friend or Your games)
   if (act === 'so-unsend') { cancelSent(); return; }
   if (act === 'so-done') { sentDone(); return; }
   if (act === 'so-yes') { guardNew(() => answer(id, true)); return; }
@@ -540,5 +556,6 @@ function socialAct(act, el) {
   if (act === 'so-repsend') { reportSend(); return; }
   if (act === 'so-repclose') { reportClose(); return; }
   if (act === 'so-privacy') { setPrivacy(el.dataset.v); return; }
+  if (act === 'so-notify') { setNotify(el.dataset.k, el.dataset.v === 'on'); return; }
   if (act === 'so-blocked') { state.screen = 'blocked'; commit(); return; }
 }

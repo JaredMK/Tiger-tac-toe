@@ -131,6 +131,8 @@ async function challengeFlow(host, guest) {
   await host.page.waitForSelector(`.sores [data-name="${gname}"] ~ .sotag, .sorow:has([data-name="${gname}"]) .sotag`, { timeout: 10000 }).catch(() => fails.push('host: the friend request did not show as Requested'));
   await shot(host, 'c1-search');
   await host.page.click(row);
+  await host.page.waitForSelector('[data-act="so-chlive"]', { timeout: 5000 }).catch(() => {});
+  await host.page.click('[data-act="so-chlive"]');                // (the chooser: Live)
   const sentOk = await until(host, () => window.state.screen === 'challenge' && /Waiting for/.test(document.body.textContent), 10000, 'the challenge sent: its waiting screen');
   if (sentOk) return fails.concat(sentOk);
   await shot(host, 'c2-waiting');
@@ -162,6 +164,56 @@ async function challengeFlow(host, guest) {
     if (!(await p.ev(() => !!document.querySelector('[data-act="play-go"]')))) fails.push(`${p.name}: not back on the main menu after the challenge's match (${await where(p)})`);
   }
   await shot(host, 'c6-menu');
+  return fails;
+}
+
+// A daily game (December 2026): the host challenges the guest to a daily game (the chooser's Daily); the guest accepts from
+// the banner and is in the game at once; the player on the move sees the day's clock, the other "Their turn" with Your
+// games; both lists show it; the player on the move leaves it for Your games (nothing lost). SMOKE_SHOTS saves d1-d6.
+async function dailyFlow(host, guest) {
+  const fails = [];
+  const gname = await guest.ev(() => window.acct.profile.username);
+  for (const p of [host, guest]) for (let k = 0; k < 20 && !(await p.ev(() => !!document.querySelector('[data-act="play-go"]'))); k++) { const b = await p.page.$('[data-act="menu"], [data-act="leave"]'); if (b) await b.click().catch(() => {}); await sleep(300); }
+  await host.page.click('[data-act="play-go"]'); await host.page.click('main [data-act="friend-go"]');
+  await host.page.waitForSelector('#sosearch', { timeout: 10000 });
+  await host.page.fill('#sosearch', gname.slice(0, 6));
+  const row = `.sores [data-act="so-ch"][data-name="${gname}"]`;
+  try { await host.page.waitForSelector(row, { timeout: 10000 }); } catch (e) { return [`host: ${gname} not found by search`]; }
+  await host.page.click(row);
+  await host.page.waitForSelector('[data-act="so-chdaily"]', { timeout: 5000 });
+  await shot(host, 'd1-chooser');
+  await host.page.click('[data-act="so-chdaily"]');
+  const sent = await until(host, () => /Daily challenge sent/.test(document.body.textContent), 10000, 'the daily challenge sent');
+  if (sent) return [sent];
+  const ban = await until(guest, () => /to a daily game/.test((document.querySelector('.chban') || {}).textContent || ''), 10000, 'the daily challenge\'s banner');
+  if (ban) return [ban];
+  await shot(guest, 'd2-banner');
+  await guest.page.click('.chban [data-act="so-yes"]');
+  const inGame = await until(guest, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'the guest in the daily game');
+  if (inGame) return [inGame];
+  await sleep(3800);                                                // (the side reveal)
+  const mine = await guest.ev(() => window.state.turn === window.state.online.me);
+  const [onMove, waiting] = mine ? [guest, host] : [host, guest];
+  if (!mine) { await host.page.click('[data-act="play-go"]').catch(() => {}); }
+  await host.page.waitForFunction(() => window.state.screen !== 'friend' || true).catch(() => {});
+  // the host: Play shows the game (its turn or theirs)
+  for (let k = 0; k < 20 && !(await host.ev(() => !!document.querySelector('[data-act="daily-open"]'))); k++) { if (await host.ev(() => window.state.screen !== 'play')) await host.ev(() => { window.state.screen = 'play'; window.render(); }); await sleep(300); }
+  if (!(await host.ev(() => !!document.querySelector('[data-act="daily-open"]')))) fails.push('host: the daily game not on Play');
+  await shot(host, 'd3-play');
+  if (onMove === host) { await host.page.click('[data-act="daily-open"]'); await until(host, () => window.state.online && window.state.online.mode === 'daily' && window.state.screen === 'board', 15000, 'the host in the game'); await sleep(3800); }
+  const clock = await onMove.ev(() => (document.getElementById('clock') || document.querySelector('.pclk, .clock') || {}).textContent || document.body.textContent.match(/\d+h \d+m/) && document.body.textContent.match(/\d+h \d+m/)[0] || '');
+  if (!/\d+h \d+m/.test(clock)) fails.push(`${onMove.name}: no day clock on the board (${clock})`);
+  await shot(onMove, 'd4-yourturn');
+  if (waiting === guest) await shot(guest, 'd5-theirturn');
+  else { await host.page.click('[data-act="daily-open"]').catch(() => {}); await sleep(3800); await shot(host, 'd5-theirturn'); }
+  // the player on the move: Menu, Your games (nothing lost)
+  await onMove.page.click('[data-act="pause"]').catch(() => {});
+  await onMove.page.waitForSelector('[data-act="daily-back"]', { timeout: 5000 }).catch(() => {});
+  await shot(onMove, 'd6-menu');
+  await onMove.page.click('[data-act="daily-back"]').catch(() => {});
+  const back = await until(onMove, () => window.state.screen === 'games' && !!document.querySelector('.dgrow.mine'), 10000, 'back on Your games with the game waiting');
+  if (back) fails.push(back);
+  await shot(onMove, 'd7-games');
   return fails;
 }
 
@@ -294,6 +346,11 @@ async function main() {
     if (!fails.length && !process.env.SMOKE_NO_CHALLENGE) {
       const f = await challengeFlow(host, guest).catch(e => [`challenge: threw ${e && e.message}`]);
       log(`${f.length ? 'FAIL' : 'ok  '} challenge${f.length ? ': ' + f.join('; ') : ''}`);
+      fails.push(...f);
+    }
+    if (!fails.length && !process.env.SMOKE_NO_CHALLENGE) {
+      const f = await dailyFlow(host, guest).catch(e => [`daily: threw ${e && e.message}`]);
+      log(`${f.length ? 'FAIL' : 'ok  '} daily game${f.length ? ': ' + f.join('; ') : ''}`);
       fails.push(...f);
     }
     if (!fails.length && process.env.SMOKE_CHALLENGE_ONLY) { /* (the challenge alone) */ } else if (!fails.length) {

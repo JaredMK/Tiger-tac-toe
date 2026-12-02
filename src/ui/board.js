@@ -1,5 +1,6 @@
 // The main board: the nine squares and their miniatures (each game's view.js: miniature).
 import { hashSvg } from './hash.js';
+import { dailyNext, isDailyMatch } from '../net/daily.js';
 import { isRace, raceView } from '../core/race.js';
 import { playerName } from '../core/match.js';
 import { liveSquare } from '../net/live.js';
@@ -48,7 +49,7 @@ export function waitBand(spot) {
   if (sc) {
     const st = sc.recap ? scRecapStage() : null, waits = sc.recap ? !st || st === 'wait' : (sc.me && !sc.oppIn) || sc.missed === sc.round || scHeld();   // (until the other player's replay is ready to play: the recap's start; online, the other phone still in its recap)
     if (live && waits) { side = other(scHuman(state)); txt = `Waiting for ${esc(playerName(state, side))}…`; }
-  } else if (live && remoteTurn()) { side = state.turn; txt = `${esc(playerName(state, side))} is playing…`; }   // (online only; Classic shows it as a small bar under the board, November 2026: never across it; the computer moves at once, shown by its square lighting up and its replay: no band)
+  } else if (live && remoteTurn()) { side = state.turn; txt = isDailyMatch() ? `${esc(playerName(state, side))}'s turn` : `${esc(playerName(state, side))} is playing…`; }   // (a daily game: their day to move, Next game beside it)   // (online only; Classic shows it as a small bar under the board, November 2026: never across it; the computer moves at once, shown by its square lighting up and its replay: no band)
   const now = performance.now(), key = side ? `${state.id || 'm'}:${sc ? 'r' + sc.round : state.moves}:${side}` : null;
   if (key && (!band || band.key !== key || band.out)) band = { key, side, txt, at: now, out: false };
   else if (key) band.txt = txt;
@@ -56,7 +57,7 @@ export function waitBand(spot) {
   if (!band || (band.out && now - band.at > 400)) return { on: false, html: '' };
   const left = !band.out ? clockLeft() : null;
   const lv = !sc && !band.out ? liveSquare() : null;            // (the square they have open: Watch takes this phone there, read-only, net/live.js)
-  const html = `<div class="wband ${band.side}${band.out ? ' out' : ''}${lv != null ? ' haswatch' : ''}" role="status" aria-live="polite"${fxAttr(band.at)}><span class="wtoon">${toon(band.side)}</span><span class="wtxt">${band.txt}</span>${left != null ? `<span class="wleft">${fmtClock(left)}</span>` : ''}${lv != null ? `<button class="wwatch" data-act="watch" aria-label="Watch ${esc(playerName(state, band.side))} play">${EYE}Watch</button>` : ''}</div>`;
+  const html = `<div class="wband ${band.side}${band.out ? ' out' : ''}${lv != null ? ' haswatch' : ''}" role="status" aria-live="polite"${fxAttr(band.at)}><span class="wtoon">${toon(band.side)}</span><span class="wtxt">${band.txt}</span>${left != null ? `<span class="wleft">${fmtClock(left)}</span>` : ''}${lv != null ? `<button class="wwatch" data-act="watch" aria-label="Watch ${esc(playerName(state, band.side))} play">${EYE}Watch</button>` : ''}${isDailyMatch() && !band.out ? (dailyNext() ? '<button class="wwatch wnext" data-act="daily-next" aria-label="Your next daily game">Next game ›</button>' : '<button class="wwatch wnext" data-act="daily-back" aria-label="Back to your games">Your games</button>') : ''}</div>`;
   return { on: !band.out, html };
 }
 // Match drama (December 2026, CL-3): a square that would complete a line for a side (its two partners in a line that

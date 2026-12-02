@@ -7,12 +7,14 @@
 import { loggedIn, acct } from '../../net/accounts.js';
 import { activeElsewhere, findVisible } from '../../net/matchmaking.js';
 import {
-  PRIVACY, REPORT_WHY, answering, social, askedMe, blockedList, friendList, inboxCount, incoming, isBlocked, isFriend, leftText, note, now,
-  outgoing, reportFor, requested, requests, search, sent,
+  NOTIFY, PRIVACY, REPORT_WHY, answering, social, askedMe, blockedList, friendList, inboxCount, incoming, isBlocked, isFriend, leftText, note, now,
+  chooseFor, outgoing, reportFor, requested, requests, search, sent,
 } from '../../net/social.js';
 import { esc, state } from '../app.js';
 import { CHEV, toon } from '../art.js';
 import { bubble, panel } from '../comic.js';
+import { playSection } from './games.js';
+import { pushSupported } from '../../net/push.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
 const pill = (act, label, attrs = '', cls = '') => `<button class="pk sopill${cls ? ' ' + cls : ''}" data-act="${act}"${attrs}>${label}</button>`;
@@ -22,10 +24,11 @@ const uidA = (uid, name) => ` data-uid="${esc(uid)}" data-name="${esc(name)}"`;
 export function renderPlay() {
   const n = loggedIn() ? inboxCount() : 0;
   const elsewhere = activeElsewhere();
-  return `<main class="scr setup play-scr cc calm">
+  const games = loggedIn() ? playSection() : '';                 // (daily games: what is waiting, at the top: ui/screens/games.js)
+  return `<main class="scr setup play-scr cc calm${games ? ' hasgames' : ''}">
     <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Play</b></div></div>
     <div class="online-mid"><div class="menu-card">
-    <p class="ccfr" aria-hidden="true"><span class="pal X">${toon('X')}</span><span class="pal O">${toon('O')}</span></p>
+    ${games || `<p class="ccfr" aria-hidden="true"><span class="pal X">${toon('X')}</span><span class="pal O">${toon('O')}</span></p>`}
     ${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 1 })}
     ${panel('friend-go', `Play a Friend${n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : ''}`, { tag: 'challenge or invite', cls: 'r fr', k: 2 })}
     ${elsewhere ? panel('find-go', 'Back to your match', { tag: 'online', cls: 'c', k: 3 }) : findVisible() ? panel('find-go', 'Play Random', { tag: 'anyone online', cls: 'c', k: 3 }) : ''}
@@ -50,9 +53,9 @@ export function renderFriend() {
       : users.length ? users.map(u => row(u.uid, u.name, `${pill('so-ch', 'Challenge', uidA(u.uid, u.name), 'go')}${isFriend(u.uid) ? '<span class="sotag">Friend</span>' : requested(u.uid) ? '<span class="sotag">Requested</span>' : askedMe(u.uid) ? pill('so-fyes', 'Accept', uidA(u.uid, u.name)) : pill('so-add', 'Add', uidA(u.uid, u.name) + ` aria-label="Add ${esc(u.name)} as a friend"`)}`)).join('')
       : `<p class="sohint">${esc(search.msg || 'No players found.')}</p>`;
     const inbox = [
-      ...incoming(t).map(c => `<div class="sorow soin wide">${nameBtn(c.uid, c.name)}<small class="sosub">challenges you · <b class="sotime" data-exp="${c.exp}">${leftText(c.exp - t)}</b></small><span class="sobtns">${pill('so-yes', answering === c.id ? 'Starting…' : 'Accept', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`, 'go')}${pill('so-no', 'Decline', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`)}${more(c.uid, c.name, 'challenge', c.id)}</span></div>`),
+      ...incoming(t).map(c => `<div class="sorow soin wide">${nameBtn(c.uid, c.name)}<small class="sosub">${c.daily ? 'daily game · ' : ''}challenges you · <b class="sotime${c.daily ? ' long' : ''}" data-exp="${c.exp}">${leftText(c.exp - t)}</b></small><span class="sobtns">${pill('so-yes', answering === c.id ? 'Starting…' : 'Accept', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`, 'go')}${pill('so-no', 'Decline', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`)}${more(c.uid, c.name, 'challenge', c.id)}</span></div>`),
       ...requests().map(r => row(r.uid, r.name, `${pill('so-fyes', 'Accept', uidA(r.uid, r.name), 'go')}${pill('so-fno', 'Decline', uidA(r.uid, r.name))}${more(r.uid, r.name, 'friend')}`, 'wants to be friends', true)),
-      ...outgoing(t).map(c => row(c.uid, c.name, pill('so-cancel', 'Cancel', ` data-id="${esc(c.id)}"`), `waiting · <b class="sotime" data-exp="${c.exp}">${leftText(c.exp - t)}</b>`)),
+      ...outgoing(t).map(c => row(c.uid, c.name, pill('so-cancel', 'Cancel', ` data-id="${esc(c.id)}"`), `${c.daily ? 'daily · ' : ''}waiting · <b class="sotime${c.daily ? ' long' : ''}" data-exp="${c.exp}">${leftText(c.exp - t)}</b>`)),
     ];
     const friends = friendList();
     top = `<div class="sosec"><label class="sosearch"><span class="sr">Find a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Find a player by username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
@@ -96,6 +99,8 @@ export function renderBlocked() {
     <div class="setup-box" data-keep-scroll="blocked">
     <h3 class="hh"><span>Who can challenge me</span></h3>
     <div class="sopick" role="radiogroup" aria-label="Who can challenge me">${PRIVACY.map(([v, l]) => `<button class="pk${social.privacy === v ? ' on' : ''}" role="radio" aria-checked="${social.privacy === v}" data-act="so-privacy" data-v="${v}">${l}</button>`).join('')}</div>
+    ${pushSupported() ? `<h3 class="hh"><span>Daily game notifications</span></h3>
+    <div class="sonotif">${NOTIFY.map(([k, l]) => { const on = social.notify[k] !== false; return `<div class="setrow"><span class="setname">${l}</span><span class="setctl"><button class="pk${on ? ' on' : ''}" data-act="so-notify" data-k="${k}" data-v="on" aria-pressed="${on}">On</button><button class="pk${on ? '' : ' on'}" data-act="so-notify" data-k="${k}" data-v="off" aria-pressed="${!on}">Off</button></span></div>`; }).join('')}</div>` : ''}
     <h3 class="hh"><span>Blocked players</span><small>${list.length || ''}</small></h3><div class="solist">${list.length ? list.map(b => `<div class="sorow"><span class="sonm ro">${esc(b.name)}</span><span class="sobtns">${pill('so-unblock', 'Unblock', uidA(b.uid, b.name))}</span></div>`).join('') : '<p class="sohint">Nobody is blocked.</p>'}</div>
     <p class="sohint">A blocked player can't challenge you, send you a friend request or find you in search.</p></div></main>`;
 }
@@ -109,12 +114,12 @@ export function profileActions(uid, name) {
 
 // An incoming challenge, over the menus (never over a match): the first one waiting, its clock, Accept or Decline, and
 // See all (Play a Friend, where Block and Report are).
-const BANNER_SCREENS = ['menu', 'play', 'settings', 'howto', 'profile', 'profhist', 'blocked', 'setup', 'lineup'];
+const BANNER_SCREENS = ['menu', 'play', 'settings', 'howto', 'profile', 'profhist', 'blocked', 'games', 'setup', 'lineup'];
 export function renderChallengeBanner() {
   if (!loggedIn() || state.online || !BANNER_SCREENS.includes(state.screen) || (state.screen === 'setup' && state.setup.vs !== 'cpu' && state.setup.vs !== 'same')) return '';
   const all = incoming(), c = all[0];
   if (!c) return '';
-  return `<div class="chban" role="alert"><span class="chbtx"><b>${esc(c.name)}</b> challenges you! <b class="sotime" data-exp="${c.exp}">${leftText(c.exp - now())}</b></span>
+  return `<div class="chban" role="alert"><span class="chbtx"><b>${esc(c.name)}</b> challenges you${c.daily ? ' to a daily game' : ''}! <b class="sotime${c.daily ? ' long' : ''}" data-exp="${c.exp}">${leftText(c.exp - now())}</b></span>
     <span class="sobtns">${pill('so-yes', answering === c.id ? 'Starting…' : 'Accept', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`, 'go')}${pill('so-no', 'Decline', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`)}${pill('friend-go', all.length > 1 ? `All ${all.length}` : 'More', ' aria-label="See all challenges"')}</span></div>`;
 }
 
@@ -140,4 +145,15 @@ export function renderReport() {
     <label class="soblk"><input type="checkbox" data-act="so-repblock"${r.block ? ' checked' : ''}${busy ? ' disabled' : ''}> Also block ${esc(r.name)}</label>
     ${r.state === 'error' ? '<div class="warn" role="status">Not sent. Try again.</div>' : ''}
     <div class="row">${pill('so-repclose', 'Cancel', busy ? ' disabled' : '')}${pill('so-repsend', busy ? 'Sending…' : 'Send report', r.why && !busy ? '' : ' disabled', 'go')}</div></div></div>`;
+}
+
+// A challenge's kind, picked as it is sent: Live (now, 5 minutes to answer) or Daily (a day a move, 3 days to answer).
+export function renderChooser() {
+  const c = chooseFor;
+  if (!c) return '';
+  const a = uidA(c.uid, c.name);
+  return `<div class="flash pause ask sochoose" role="dialog" aria-label="Challenge ${esc(c.name)}"><div class="card"><h2>Challenge ${esc(c.name)}</h2>
+    <div class="row col"><button class="btn go soch-live" data-act="so-chlive"${a}><b>Live</b><small>play now · 5 min each</small></button>
+    <button class="btn soch-daily" data-act="so-chdaily"${a}><b>Daily</b><small>a day a move · many at once</small></button>
+    <button class="btn" data-act="so-choose-x">Cancel</button></div></div></div>`;
 }

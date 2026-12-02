@@ -2621,3 +2621,77 @@ test('the stats page: a local match with its order facts counts on users/ps and 
   assert.equal(ps2.n, 2); assert.equal(ps2.po, 1, 'order facts that do not hold together are dropped, the match still counted');
   assert.equal(ps2.sb, 2); assert.equal(ps2.sc, 2, 'two wins in a row');
 });
+/* ===================================== daily games ===================================== */
+// A daily game's turn deadline moved into the past (the server's own record, as a day passing would), then the timeout.
+async function dayPasses(gid, who) {
+  const pub = await get(`games/${gid}/pub`), st = JSON.parse(pub.state);
+  st.timer.deadline = Date.now() - 1000;
+  await patch(`games/${gid}/pub`, { state: JSON.stringify(st) });
+  return who.call('timeout', { game: gid });
+}
+const pushes = async (uid, kind) => Object.values((await get(`pushTest/${uid}`)) || {}).filter(p => p.kind === kind);
+async function dailyGame(an, bn) {
+  const a = await player(an), b = await player(bn);
+  const r = await a.call('challengeSend', { uid: b.uid, kind: 'daily' });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.kind, 'daily');
+  const ok = await b.call('challengeRespond', { id: r.id, accept: true });
+  assert.equal(ok.ok, true, JSON.stringify(ok)); assert.equal(ok.daily, true);
+  const pub = await get(`games/${ok.game}/pub`), st = JSON.parse(pub.state);
+  const by = { [pub.players.X.uid]: 'X', [pub.players.O.uid]: 'O' };
+  const pl = s => (by[a.uid] === s ? a : b);
+  return { a, b, r, gid: ok.game, pub, st, X: pl('X'), O: pl('O') };
+}
+test('a daily challenge: open 3 days, a push; accepted, the match is made at once (a day a move, no room), on both players\' lists; an older client is refused', async () => {
+  const { a, b, r, gid, pub, st } = await dailyGame('Dy_Ann', 'Dy_Bob');
+  assert.ok(r.exp - Date.now() > 71 * 3600000, 'three days to answer');
+  assert.ok((await pushes(b.uid, 'dchallenge')).length, 'the recipient pushed');
+  assert.equal(pub.mode, 'daily'); assert.equal(pub.clock, 'd1'); assert.equal(pub.room, undefined, 'no room');
+  assert.equal(st.timer.kind, 'daily'); assert.ok(st.timer.deadline - Date.now() > 23.9 * 3600000, 'a day for the first move');
+  const da = await a.read(`daily/${a.uid}/${gid}`), db = await b.read(`daily/${b.uid}/${gid}`);
+  assert.equal(da.oppName, 'Dy_Bob'); assert.equal(db.oppName, 'Dy_Ann');
+  assert.deepEqual([da.turn, db.turn].sort(), ['me', 'them']); assert.equal(da.sq, '.........');
+  assert.equal((await a.read(`challengesOut/${a.uid}/${r.id}`)).game, gid);
+  await a.write(`daily/${a.uid}/${gid}/seen`, 3);
+  await denied(a.write(`daily/${a.uid}/${gid}/turn`, 'me'), 'only seen is the player\'s to write');
+  await denied(b.read(`daily/${a.uid}`), 'another\'s list');
+  const old = await player('Dy_Old', { client: { v: '1.41.0', p: 'web' } });
+  assert.equal((await old.call('challengeSend', { uid: b.uid, kind: 'daily' })).reason, 'update');
+});
+test('a daily game: a missed turn passes it (a new day for the other side, pushes for both), never resigned for being offline; two misses in a row lose', async () => {
+  const { gid, X, O } = await dailyGame('Dm_Xa', 'Dm_Ob');
+  const m1 = await dayPasses(gid, O);
+  assert.equal(m1.ok, true, JSON.stringify(m1));
+  let st = JSON.parse((await get(`games/${gid}/pub`)).state);
+  assert.equal(st.turn, 'O'); assert.equal(st.timer.streak.X, 1); assert.ok(st.timer.deadline - Date.now() > 23.9 * 3600000, 'O has a whole day');
+  assert.equal((await get(`daily/${X.uid}/${gid}`)).miss, 1, 'X warned: one miss');
+  assert.ok((await pushes(X.uid, 'missed')).length, 'the misser told'); assert.ok((await pushes(O.uid, 'turn')).length, 'the other: your move');
+  assert.ok((await get(`dailyDue/${gid}`)).at > Date.now(), 'a reminder set for O\'s turn');
+  await patch(`gpresence/${gid}`, { X: { online: false, away: true, at: Date.now() - 10 * 60000 } });
+  await sweep();
+  assert.equal((await get(`games/${gid}/pub/status`)), 'playing', 'offline ten minutes: nothing (a live match would resign)');
+  await dayPasses(gid, X);                                    // O misses (one), then X again: X's second in a row
+  await dayPasses(gid, O);
+  const pub = await get(`games/${gid}/pub`);
+  assert.equal(pub.status, 'over'); st = JSON.parse(pub.state);
+  assert.equal(st.winner, 'O'); assert.equal(st.winReason, 'timeout');
+  for (let k = 0; k < 40 && !((await get(`daily/${X.uid}/${gid}`)) || {}).over; k++) await new Promise(r => setTimeout(r, 250));
+  assert.equal((await get(`daily/${X.uid}/${gid}`)).over.res, 'loss'); assert.equal((await get(`daily/${O.uid}/${gid}`)).over.res, 'win');
+  for (let k = 0; k < 40 && !(await pushes(O.uid, 'over')).length; k++) await new Promise(r => setTimeout(r, 250));
+  const ov = await pushes(O.uid, 'over');
+  assert.ok(ov.some(p => /You beat Dm_Xa/.test(p.title)), JSON.stringify(ov));
+  assert.equal((await get(`history/${O.uid}/${gid}`)).mode, 'daily');
+  assert.equal((await get(`users/${O.uid}/friend/wins`)), 1, 'counted with the friends\' record');
+});
+test('a daily game: the reminder goes once, a few hours before the deadline; deleting an account resigns its daily games', async () => {
+  const { gid, X, O } = await dailyGame('Dr_Xa', 'Dr_Ob');
+  const st = JSON.parse((await get(`games/${gid}/pub`)).state);
+  await put(`dailyDue/${gid}`, { at: Date.now() - 1000, uid: X.uid, side: 'X', dl: st.timer.deadline });
+  await sweep();
+  assert.equal((await pushes(X.uid, 'remind')).length, 1); assert.equal(await get(`dailyDue/${gid}`), null);
+  await sweep();
+  assert.equal((await pushes(X.uid, 'remind')).length, 1, 'once');
+  await X.call('deleteAccount', {});
+  const pub = await get(`games/${gid}/pub`);
+  assert.equal(pub.status, 'over'); assert.equal(JSON.parse(pub.state).winner, 'O');
+  assert.equal(await get(`daily/${X.uid}`), null);
+});

@@ -1,6 +1,6 @@
 # Daily games: design (December 2026)
 
-**Status:** this is a design only. Nothing here is built.
+**Status:** steps 1-3 built (December 2026, on staging): see CLAUDE.md "Daily games". Decided: no total length cap; every mini-game is dealt in daily games, timed-tap and real-time ones included, with no exclusion setting (this overrides §1.4's hold and Risks 2-3 below).
 
 Daily games are multi-day online matches, like chess.com Daily:
 

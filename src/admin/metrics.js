@@ -9,11 +9,12 @@
 // Days are New York's. A person is an account, or a guest's device.
 
 export const GAP = 30 * 60000;                 // a session ends after this long with nothing from the device
-export const LIVE_MS = 3 * 3600000;            // a match started this long ago and never ended was left unfinished
+export const LIVE_MS = 3 * 3600000;
+export const DAILY_LIVE_MS = 60 * 86400000;     // a daily game (a day a move): unfinished only after two months with no end            // a match started this long ago and never ended was left unfinished
 export const ABANDONED = ['resign', 'timeout', 'left', 'closed'];   // (closed, December 2026: a local match whose page or app went away part way, reported when the device next opens)
-export const MODE_GROUP = { cpu: 'cpu', local: 'friend', friend: 'friend', match: 'find', bot: 'find', casual: 'find', ranked: 'find', chaos: 'other', cvc: 'other' };
+export const MODE_GROUP = { cpu: 'cpu', local: 'friend', friend: 'friend', daily: 'friend', match: 'find', bot: 'find', casual: 'find', ranked: 'find', chaos: 'other', cvc: 'other' };
 export const GROUP_LABEL = { cpu: 'vs Computer', friend: 'Friend', find: 'Find Match', other: 'Other' };
-export const MODE_LABEL = { cpu: 'vs Computer', local: 'Same phone', friend: 'Friend room', match: 'Find Match', bot: 'Find Match (took the computer)', chaos: 'Super Chaos', cvc: 'Computer vs computer' };
+export const MODE_LABEL = { cpu: 'vs Computer', local: 'Same phone', friend: 'Friend room', daily: 'Daily game', match: 'Find Match', bot: 'Find Match (took the computer)', chaos: 'Super Chaos', cvc: 'Computer vs computer' };
 export const END_LABEL = { line: 'Three in a row', blocked: 'Draw', majority: 'Majority', both: 'Draw', clock: 'Clock ran out', resign: 'Resigned', timeout: 'Two missed turns', left: 'Left part way', closed: 'Closed part way' };
 export const RETAIN = [1, 7, 30];
 export const FLAG_MOVES = 6, FLAG_SAMPLE = 30;
@@ -200,7 +201,7 @@ export function build(data, now = Date.now()) {
       const m = { id, day: nyDay(r.t0), t0: r.t0, t1: r.t1 || null, mode: r.m || 'local', group: MODE_GROUP[r.m] || 'other', timer: r.tm || 'none', end: r.end || null, w: r.w || null, turns: r.n || 0, ms: Number.isFinite(r.ms) ? r.ms : null,
         who, sc: !!r.sc, room: r.rm || '', pls: new Set(humans.map(w => w.pl || (w.h && devs.get(w.h) ? devs.get(w.h).pl : 'web'))), sq: sq.map(e => Object.assign({ X: 0, O: 0, v: 1 }, e)),
         own: !!r.own || humans.some(w => (w.h && devs.get(w.h) && devs.get(w.h).owner) || (w.pid && people.get(w.pid) && people.get(w.pid).owner)) };
-      m.status = m.t1 ? (ABANDONED.includes(m.end) ? 'abandoned' : 'finished') : now - m.t0 > LIVE_MS ? 'unfinished' : 'playing';
+      m.status = m.t1 ? (ABANDONED.includes(m.end) ? 'abandoned' : 'finished') : now - m.t0 > (typeof m.timer === 'string' && m.timer[0] === 'd' ? DAILY_LIVE_MS : LIVE_MS) ? 'unfinished' : 'playing';
       try { m.su = r.su ? JSON.parse(r.su) : null; } catch (e) { m.su = null; }   // (its setup, December 2026: factSetup)
       m.mp = r.mp || null; m.ab = Number.isInteger(r.ab) ? r.ab : null; m.tmo = r.tmo || null;
       m.q = r.q && typeof r.q === 'object' && m.status !== 'finished' ? r.q : null;   // (its quit facts, December 2026: src/core/quit.js; a finished match has none)
