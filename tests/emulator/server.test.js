@@ -755,7 +755,7 @@ const sqOf = r => JSON.parse((r && r.sq) || '[]');
 const day = () => S.periodKeys(Date.now());
 
 test('stats: a phone reports its local matches; each is one row, written once; bad reports are refused', async () => {
-  const guest = await player('Kd_NoName', { noName: true });   // (an account with no username yet)
+  const guest = await player(null, { anonymous: true });
   const id = 'loc' + Date.now(), dev = 'dtest' + Date.now();
   const squares = [{ t: 'ttt', end: 'won', w: 'X', X: 3, O: 2, v: 2, f: 'O', ms: 12000 }, { t: 'ttt', end: 'draw', w: null, X: 4, O: 4 }, { t: 'coins', end: 'open', w: null, X: 2, O: 0 }];
   const rows = await newFacts(async () => {
@@ -834,7 +834,7 @@ test('stats: a Find Match game is one row, written by the server: its players wh
 });
 
 test('stats: a friend-room match is one row, start and end once each', async () => {
-  const host = await player('StatHost'), guest = await player('Kd_NoName', { noName: true });   // (an account with no username yet) guest.name = 'G';
+  const host = await player('StatHost'), guest = await player(null, { anonymous: true }); guest.name = 'G';
   let id;
   const rows = await newFacts(async () => {
     ({ id } = await friendRoom(host, guest, { games: only('hilo'), timer: 0 }));
@@ -2043,7 +2043,7 @@ test('match logs: a Find Match game (its start, a refused move with its reason, 
   assert.ok(evs.every(e => Number.isFinite(e.t) && e.src === 'srv'));
 
   // a friend room's match: the server's log (mode friend, the room), moves, a phone off and on again, the end
-  const host = await player('LogHost'), guest = await player('Kd_NoName', { noName: true });   // (an account with no username yet) guest.name = 'G';
+  const host = await player('LogHost'), guest = await player(null, { anonymous: true }); guest.name = 'G';
   const fr = await friendRoom(host, guest, { games: only('hilo'), timer: 0 });
   const code = fr.code, fkey = 'm' + fr.id;
   const logged = k => until(async () => { const v = await get(`matchLogs/${fkey}`); return v && Object.values(v).some(e => e.k === k) ? v : null; }, 10000, `${k} in the log`);
