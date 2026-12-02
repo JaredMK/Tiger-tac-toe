@@ -327,8 +327,8 @@ export function init() {
       if (state.sc ? startChaos(state, RNG) : startMatch(state, RNG)) { noteBoard(state); carry(); trackStart(); if (!state.sc) revealSides(); commit(); }   // (a Super Chaos match: another)
     } else if (act === 'rematch-cancel') {        // the rematch asked for, taken back
       rematchCancel();
-    } else if (act === 'play-go') {               // the main menu: Play (Play Computer, Play a Friend, Play Random)
-      state.screen = 'play'; setNote(''); commit();
+    } else if (act === 'play-go') {               // (the Play screen is gone: its ways to play are on the main menu)
+      state.screen = 'menu'; setNote(''); commit();
     } else if (act === 'friend-go') {             // Play: Play a Friend (find a player and challenge them, friends, what is waiting; Host, Join, or Same phone)
       state.screen = 'friend'; setNet('idle', ''); setNote(''); commit(); connectQuiet();
       if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for here, the first time, never at its start: net/push.js)

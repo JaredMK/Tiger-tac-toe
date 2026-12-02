@@ -23,8 +23,8 @@ async function cpuMatch(ctx) {
   const cpu = await ctx.newPage(), perr = [];
   cpu.on('pageerror', e => perr.push(String(e.message).slice(0, 160)));
   await cpu.goto(SITE + '/', { waitUntil: 'load', timeout: 30000 });
-  await cpu.waitForSelector('[data-act="play-go"]', { timeout: 20000 });
-  await cpu.click('[data-act="play-go"]'); await cpu.click('[data-act="cpu-go"]');
+  await cpu.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
+  await cpu.click('[data-act=\"cpu-go\"]');
   await cpu.waitForSelector('[data-act="start"]', { timeout: 10000 });
   await cpu.click('[data-act="start"]');
   const r = await cpu.evaluate(async () => {

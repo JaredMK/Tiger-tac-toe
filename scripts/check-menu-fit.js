@@ -24,16 +24,18 @@ srv.listen(0, '127.0.0.1', async () => {
     }, [sat, sab]);
     const p = await ctx.newPage();
     for (const [cont, find] of [[false, false], [true, false], [true, true]]) {
-      await p.goto(url); await p.waitForSelector('[data-act="play-go"]', { timeout: 20000 });
+      await p.goto(url); await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
       if (cont && !(await p.$('[data-act="continue"]'))) {
-        await p.click('[data-act="play-go"]'); await p.click('[data-act="cpu-go"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]');
+        await p.click('[data-act=\"cpu-go\"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]');
         await p.waitForTimeout(800);
         await p.reload(); await p.waitForSelector('[data-act="continue"]', { timeout: 20000 });
       }
       await p.waitForTimeout(1200);                                   // (the panels' entrances)
-      if (find && !(await p.$('main.menu [data-act="find-go"]'))) await p.evaluate(() => {   // (an online match in progress elsewhere: Back to your match, a panel under Play, stood in by a copy of Play)
-        const f = document.querySelector('main.menu [data-act="play-go"]'), c = f.cloneNode(true);
-        c.dataset.act = 'find-go'; c.querySelector('b').textContent = 'Back to your match'; c.style.animation = 'none'; f.after(c); dispatchEvent(new Event('resize'));   // (no entrance; measured at once: a later draw of the menu would drop the copy)
+      if (find && !(await p.$('main.menu [data-act="find-go"]'))) await p.evaluate(() => {   // (the fullest menu: logged in with Daily games, and an online match in progress elsewhere: Back to your match; stood in by copies of Play a Friend)
+        const f = document.querySelector('main.menu [data-act="friend-go"]'), c = f.cloneNode(true);
+        c.dataset.act = 'find-go'; c.querySelector('b').textContent = 'Back to your match'; c.style.animation = 'none'; f.after(c);
+        if (!document.querySelector('main.menu [data-act="games"]')) { const d = f.cloneNode(true); d.dataset.act = 'games'; d.querySelector('b').innerHTML = 'Daily games<i class="sobadge">3</i>'; d.style.animation = 'none'; f.after(d); }   // (logged in: Daily games too)
+        dispatchEvent(new Event('resize'));   // (no entrance; measured at once: a later draw of the menu would drop the copy)
       });
       const r = await p.evaluate(([sat, sab]) => {
         const H = innerHeight, W = innerWidth, out = [];

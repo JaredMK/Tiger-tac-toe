@@ -21,7 +21,7 @@ const MM = await import('../../src/net/matchmaking.js');
 const { renderMenu } = await import('../../src/ui/screens/menu.js');
 (await import('../../src/ui/onboard.js')).obState.done = true;   // (a returning player's menu: the first visit's is tests/ui/onboard.test.mjs)
 const { renderJoin } = await import('../../src/ui/screens/online.js');
-const { renderFriend, renderPlay } = await import('../../src/ui/screens/social.js');
+const { renderFriend } = await import('../../src/ui/screens/social.js');
 const { renderIntro } = await import('../../src/ui/screens/find.js');
 const { renderSetup } = await import('../../src/ui/screens/setup.js');
 const { setRoom, shareRoom, copyInvite } = await import('../../src/net/room.js');
@@ -32,31 +32,31 @@ const { state } = await import('../../src/ui/app.js');
 
 const board = () => E.newMatch(E.makeRng('cm'), { games: ['ttt'] });
 test('Super Chaos is off in the code, for everyone', () => assert.equal(SUPER_CHAOS_ENABLED, false));
-test('the main menu: one Play, then How to Play and Settings; Play opens Play Computer, Play a Friend, Play Random; no Play Local, Play Online or mode', () => {
+test('the main menu: Play Computer, Play a Friend, Play Random, then How to Play and Settings; no Play screen, Play Local, Play Online or mode', () => {
   Object.assign(state, board(), { screen: 'menu', online: null });
   MM.setFindOn(true); acct.admin = true;
   const html = renderMenu();
   const acts = [...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]);
-  for (const a of ['play-go', 'howto', 'settings', 'login']) assert.ok(acts.includes(a), a);
-  for (const a of ['cpu-go', 'friend-go', 'find-go']) assert.ok(!acts.includes(a), a + ': on the Play screen, not the menu');
+  for (const a of ['cpu-go', 'friend-go', 'find-go', 'howto', 'settings', 'login']) assert.ok(acts.includes(a), a);
+  assert.ok(!acts.includes('play-go'), 'no Play screen');
+  const order = acts.filter(a => ['cpu-go', 'friend-go', 'find-go', 'howto'].includes(a));
+  assert.deepEqual(order, ['cpu-go', 'friend-go', 'find-go', 'howto'], 'the three ways to play in that order, then How to Play');
+  assert.match(html, />Play Computer</); assert.match(html, />Play a Friend</); assert.match(html, />Play Random</);
   assert.doesNotMatch(html, /Play Local|Play Online|mode-go|online-go|Super Chaos/);
   acct.admin = false;
-  assert.doesNotMatch(renderPlay(), /data-act="find-go"/, 'Play Random (Find Match) the admin\'s alone (the launch lineup): not shown to anyone else');
+  assert.doesNotMatch(renderMenu(), /data-act="find-go"/, 'Play Random (Find Match) the admin\'s alone (the launch lineup): not shown to anyone else');
   acct.admin = true;
-  const play = renderPlay(), pa = [...play.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(pa, ['menu', 'cpu-go', 'friend-go', 'find-go'], 'Back, then the three ways to play in that order');
-  assert.match(play, />Play Computer</); assert.match(play, />Play a Friend</); assert.match(play, />Play Random</);
   MM.setFindOn(false);
-  assert.doesNotMatch(renderPlay(), /data-act="find-go"|soon/, 'switched off on the admin page: not shown (no "soon" tag)');
+  assert.doesNotMatch(renderMenu(), /data-act="find-go"|soon/, 'switched off on the admin page: not shown (no "soon" tag)');
   MM.setFindOn(true);
 });
-test('Play a Friend: a logged-out player is asked to log in to find friends; Host, Join and a small Same phone below; back to Play', () => {
+test('Play a Friend: a logged-out player is asked to log in to find friends; Host, Join and a small Same phone below; back to the menu', () => {
   const html = renderFriend();
   assert.match(html, /data-act="so-login"/);
   assert.doesNotMatch(html, /id="sosearch"/, 'no search without an account (usernames are never listed to a guest)');
   assert.match(html, /data-act="host"/); assert.match(html, /data-act="join-go"/);
   assert.match(html, /<button class="link wide same" data-act="same-go">Same phone<\/button>/);
-  assert.match(html, /class="back" data-act="play-go"/);
+  assert.match(html, /class="back" data-act="menu"/);
 });
 test('Play Computer: you against the computer, your side as picked (Random drawn), its level, the ticked mini-games; the Same phone setup untouched', () => {
   const st = board(), sides = new Set(), rng = E.makeRng('cpu');

@@ -62,11 +62,11 @@ async function main() {
     let n = 0;
     const shot = async name => { await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400); const f = path.join(dir, `${String(++n).padStart(2, '0')}-${name}.png`); await p.screenshot({ path: f }); console.log(`${dev.label}: ${path.relative(ROOT, f)}`); };
     await p.goto(url, { waitUntil: 'load' });
-    await p.waitForSelector('[data-act="play-go"]', { timeout: 20000 });
+    await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
     await shot('menu');
     // A match against the computer, as the player: Sam (X) against the computer, mid-match (three squares claimed, the last by the
     // computer, with its badge), the player on the move.
-    await p.click('[data-act="play-go"]'); await p.click('[data-act="cpu-go"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]');
+    await p.click('[data-act=\"cpu-go\"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]');
     await p.waitForTimeout(200);
     if (await p.$('[data-act="intro-close"]')) await p.click('[data-act="intro-close"]');
     await p.evaluate(() => {

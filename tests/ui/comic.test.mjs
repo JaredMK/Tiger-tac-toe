@@ -37,20 +37,15 @@ test('the stylesheet and the two faces are the page\'s', () => {
   assert.match(fonts, /Open Font License/);
 });
 
-test('the main menu: one Play panel with its caption tag; the Play screen a panel with a caption tag for each way to play; Play Random not shown while off', async () => {
-  const { renderPlay } = await import('../../src/ui/screens/social.js');
+test('the main menu: a panel with a caption tag for each way to play, then How to Play and Settings; Play Random not shown while off', async () => {
   Object.assign(state, board(), { screen: 'menu', online: null });
   MM.setFindOn(true); ACCT.admin = true;
   let html = renderMenu();
   assert.match(html, /<main class="scr menu cc loud">/);
-  assert.match(html, /class="pn [^"]*" data-act="play-go"[^>]*><i class="ptag" aria-hidden="true">computer · friend · random<\/i><b>Play<\/b><\/button>/);
-  assert.deepEqual(panels(html).map(p => p.act), ['play-go', 'howto', 'settings']);
-  html = renderPlay();
-  assert.match(html, /<main class="scr setup play-scr cc calm">/);
   for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['friend-go', 'Play a Friend', 'live or daily'], ['find-go', 'Play Random', 'anyone online']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
-  assert.deepEqual(panels(html).map(p => p.act), ['cpu-go', 'friend-go', 'find-go']);
+  assert.deepEqual(panels(html).map(p => p.act), ['cpu-go', 'friend-go', 'find-go', 'howto', 'settings']);
   MM.setFindOn(false);
-  html = renderPlay();
+  html = renderMenu();
   assert.ok(!panels(html).some(p => p.act === 'find-go'), 'never a dead panel');
   MM.setFindOn(true);
 });

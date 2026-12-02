@@ -65,11 +65,10 @@ test('the search: nothing under two letters; results with Challenge and Add, or 
   Object.assign(S.search, { q: '', users: null });
 });
 
-test('the counts: Play on the menu and Play a Friend on Play count the live challenges and the friend requests', () => {
+test('the counts: Play a Friend on the menu counts the live challenges and the friend requests', () => {
   signIn(); seed();
   assert.equal(S.inboxCount(), 2);
-  assert.match(renderMenu(), /data-act="play-go"[^>]*>.*<b>Play<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s);
-  assert.match(V.renderPlay(), /<b>Play a Friend<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/);
+  assert.match(renderMenu(), /data-act="friend-go"[^>]*>.*?<b>Play a Friend<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s);
 });
 
 test('the banner: the first live challenge over the menus, with its clock, Accept, Decline and More; never in a match or on Play a Friend', () => {

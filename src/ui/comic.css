@@ -893,6 +893,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .scr.menu.cc[data-fit="4"] .title .ttop { font-size: 32px; }
 .scr.menu.cc[data-fit="4"] .title .chaos { width: min(160px, 50vw); margin: -6px auto -8px; }
 .scr.menu.cc[data-fit="4"] .menu-card > .pn { height: 46px; }
+.scr.menu.cc[data-fit="4"] .menu-card { gap: 7px; }   /* (the fullest menu, logged in with Daily games and an online match under way, on a 320x568 phone) */
 .scr.menu.cc[data-fit="4"] .menu-card > .pn > b { font-size: 24px; }
 .scr.menu.cc[data-fit="4"] .ccsmall .pn { min-height: 44px; }
 .scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall { flex-wrap: nowrap; gap: 10px; padding-right: 6px; }   /* How to Play and Settings share one row on the narrowest phone too */
@@ -902,9 +903,8 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 
 /* ----- The Play menu and the social screens (December 2026: ui/screens/social.js) ----- */
 .cc .pn .sobadge, .cc .sobadge { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; margin-left: 10px; border-radius: 13px; background: var(--red, #e5432a); color: #fff; border: 2.5px solid #161210; font: 700 15px/1 'Comic Neue', sans-serif; font-style: normal; vertical-align: middle; transform: skewX(7deg); }
-.play-scr.cc .online-mid, .chal-scr.cc .online-mid { justify-content: flex-start; padding-top: 4px; }
-.play-scr.cc .menu-card, .chal-scr.cc .menu-card { gap: 22px; padding: 10px 8px 12px; }
-.play-scr.cc .menu-card > .pn { min-height: clamp(84px, calc(14 * var(--u)), 108px); }
+.chal-scr.cc .online-mid { justify-content: flex-start; padding-top: 4px; }
+.chal-scr.cc .menu-card { gap: 22px; padding: 10px 8px 12px; }
 .friend-scr.cc .setup-box { gap: 10px; }
 .cc .sosec { display: flex; flex-direction: column; gap: 8px; }
 .cc .sosearch input { width: 100%; min-height: 48px; padding: 10px 14px; font: 700 17px 'Comic Neue', sans-serif; border: 3px solid #161210; border-radius: 0; background: #fff; color: #161210; }
@@ -1011,9 +1011,6 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .dgwarn { align-self: flex-start; margin-top: 2px; padding: 0 6px; background: #e5432a; color: #fff; font: 700 12px 'Comic Neue', sans-serif; border: 2px solid #161210; }
 .cc .dgsc { font: 400 22px 'Bangers', sans-serif; letter-spacing: .03em; }
 .cc .dgall { align-self: flex-start; min-height: 44px; padding: 0 2px; }
-.play-scr.cc.hasgames .menu-card { gap: 16px; }
-.play-scr.cc.hasgames .menu-card > .pn { min-height: clamp(64px, calc(10 * var(--u)), 84px); }
-.play-scr .dgplay { display: flex; flex-direction: column; gap: 6px; }
 .sochoose .row.col { flex-direction: column; align-items: stretch; gap: 10px; }
 .sochoose .row.col .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; }
 .sochoose .row.col .btn small { font: 400 14px 'Comic Neue', sans-serif; text-transform: none; }

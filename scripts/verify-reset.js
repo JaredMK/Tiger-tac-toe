@@ -85,8 +85,8 @@ async function main() {
   let uid = null, played = null;
   try {
     await page.goto(SITE + '/', { waitUntil: 'load', timeout: 30000 });
-    await page.waitForSelector('[data-act="play-go"]', { timeout: 20000 });
-    await page.click('[data-act="play-go"]'); await page.click('[data-act="cpu-go"]');
+    await page.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
+    await page.click('[data-act=\"cpu-go\"]');
     await page.waitForSelector('[data-act="start"]', { timeout: 10000 });
     await page.evaluate(() => setGames(g => { for (const k of Object.keys(g)) g[k] = false; g.ttt = true; }));   // tic-tac-toe alone: a short match
     await page.click('[data-act="start"]');

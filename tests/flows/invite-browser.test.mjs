@@ -42,7 +42,7 @@ async function page(browser, base, init) {
 // The host's room on show (as a hosted room is drawn: the code, Share invite and Copy invite), then both buttons tapped.
 async function tapBoth(p, base) {
   await p.goto(base + '/', { waitUntil: 'load' });
-  await p.waitForSelector('[data-act="play-go"]', { timeout: 20000 });
+  await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
   await p.evaluate(code => { state.online = { role: 'host', code, me: 'X', joined: false }; state.screen = 'setup'; state.setup.vs = null; render(); }, CODE);
   await p.waitForSelector('[data-act="share"]');
   await p.tap('[data-act="share"]'); await p.waitForTimeout(200);

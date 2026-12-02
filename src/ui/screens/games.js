@@ -1,7 +1,5 @@
 // Daily games on screen (December 2026, docs/daily-games-design.md §2): "Your games" (Your turn, soonest deadline first;
-// Their turn, the latest move first; Recent, finished in the last 14 days, with Rematch), the same rows at the top of the
-// Play screen (up to three, then See all), the chooser a challenge opens (Live or Daily), and the line under the board in
-// a daily game (whose turn, the day's clock, Next game). The list itself: net/daily.js.
+// Their turn, the latest move first; Recent, finished in the last 14 days, with Rematch), reached from the main menu's Daily games. The list itself: net/daily.js.
 import { dailyGroups, agoText, leftText, now } from '../../net/daily.js';
 import { note } from '../../net/social.js';
 import { esc } from '../app.js';
@@ -21,20 +19,11 @@ export function gameRow(g, t = now()) {
       ${snap(g.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side)}</i>vs ${esc(g.oppName)}</span><small>${sub}</small>${warn}</span><b class="dgsc">${score(g)}</b></button>
       ${g.over && g.opp ? `<button class="pk sopill" data-act="so-chdaily" data-uid="${esc(g.opp)}" data-name="${esc(g.oppName)}" aria-label="Rematch ${esc(g.oppName)}: a daily challenge">Rematch</button>` : ''}</div>`;
 }
-// The Play screen's section: what is waiting first, up to three rows, then See all.
-export function playSection() {
-  const g = dailyGroups(), rows = g.mine.concat(g.theirs);
-  if (!rows.length && !g.done.length) return '';
-  const top = rows.slice(0, 3);
-  return `<div class="dgplay"><h3 class="hh"><span>Your games</span><small>${g.mine.length ? `your turn (${g.mine.length})` : ''}</small></h3>
-    <div class="dglist">${top.length ? top.map(x => gameRow(x)).join('') : '<p class="sohint">No daily games running.</p>'}</div>
-    </div>`;
-}
 export function renderGames() {
   const g = dailyGroups(), t = now();
   const sec = (title, list, empty) => `<h3 class="hh"><span>${title}</span><small>${list.length || ''}</small></h3><div class="dglist">${list.length ? list.map(x => gameRow(x, t)).join('') : `<p class="sohint">${empty}</p>`}</div>`;
   return `<main class="scr setup games-scr cc calm">
-    <div class="bar">${back('play-go', 'Back', 'Back to Play')}<div class="ttl"><b>Your games</b><small>A day a move</small></div></div>
+    <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Your games</b><small>A day a move</small></div></div>
     <div class="setup-box" data-keep-scroll="games">
       ${sec('Your turn', g.mine, 'Nothing waiting on you.')}
       ${sec('Their turn', g.theirs, 'None.')}

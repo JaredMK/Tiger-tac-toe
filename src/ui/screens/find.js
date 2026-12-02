@@ -28,7 +28,7 @@ export function renderIntro() {
 // a bubble and a yellow panel. Information is flat (the card, the clock, the bubbles); the panels are the taps.
 export function renderFind() {
   const p = acct.profile || {}, me = esc(p.username || 'You'), rec = RATINGS_ENABLED ? `rating ${p.rating || 1200}` : `record ${record(p)}`;
-  const back = `<div class="bar">${search.on ? '' : `<button class="back" data-act="play-go" aria-label="Back to Play">${CHEV}Back</button>`}<div class="ttl"><b>Play Random</b></div></div>`;
+  const back = `<div class="bar">${search.on ? '' : `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>`}<div class="ttl"><b>Play Random</b></div></div>`;
   const card = found => `<div class="fmcard${found ? ' found' : ''}"><div class="fmside"><span class="fmface">${toon('X')}</span><b>${me}</b>${cap(rec, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
       <div class="fmside">${found ? `<span class="fmface">${toon('O')}</span><b>Rival</b>${cap('found!', 'fmrec')}` : '<span class="fmface fmq" aria-hidden="true">?</span><b>Rival</b>' + cap('searching', 'fmrec')}</div></div>`;

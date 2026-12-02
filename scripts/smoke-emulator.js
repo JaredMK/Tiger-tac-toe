@@ -83,7 +83,7 @@ async function phone(browser, name) {
   page.on('requestfailed', req => { const t0 = started.get(req); if (t0 == null) return; started.delete(req); calls.push({ fn: req.url().split('/').pop().split('?')[0] + '!failed', ms: Date.now() - t0, at: t0 }); });
   if (LAG) await page.route('**/us-central1/**', async route => { await sleep(LAG); await route.continue(); });   // (a slow server: every callable's answer held back, the record arriving first as it does live)
   await page.goto(SITE + '/', { waitUntil: 'load', timeout: 30000 });
-  await page.waitForFunction(() => typeof window.state === 'object' && document.querySelector('[data-act="play-go"]'), null, { timeout: 20000 }).catch(e => { throw new Error(`${name}: the page did not boot (${e.message.split('\n')[0]}); errors: ${errors.join(' | ') || 'none'}`); });
+  await page.waitForFunction(() => typeof window.state === 'object' && document.querySelector('[data-act="cpu-go"]'), null, { timeout: 20000 }).catch(e => { throw new Error(`${name}: the page did not boot (${e.message.split('\n')[0]}); errors: ${errors.join(' | ') || 'none'}`); });
   return { name, ctx, page, errors, calls, ev: (fn, arg) => page.evaluate(fn, arg) };
 }
 // Wait for a condition on the page (a function of the page's names), a plain string of why not when it does not come.
@@ -92,7 +92,7 @@ async function until(p, fn, ms, what) {
 }
 // Where a phone is, for a failure's line: its screen, its online state and the connection's status (ui/debug.js puts the names on window).
 const where = p => p.ev(() => { const s = window.state, o = s.online || {}; return `screen=${s.screen} online=${o.kind || o.role || '-'} code=${o.code || '-'} me=${o.me || '-'} joined=${!!o.joined} turn=${s.turn} moves=${s.moves} zoom=${s.zoom} flash=${!!s.flash} done=${!!s.done} lock=${s.lock} net=${window.net && window.net.status}:${window.net && window.net.msg} conn=${window.connected} notice=${s.notice || ''}`; }).catch(e => 'no page: ' + e.message);
-async function shot(p, tag) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await p.page.screenshot({ path: path.join(SHOTS, `${tag}-${p.name}.png`) }).catch(() => {}); }
+async function shot(p, tag) { if (!SHOTS) return; await sleep(1400); fs.mkdirSync(SHOTS, { recursive: true }); await p.page.screenshot({ path: path.join(SHOTS, `${tag}-${p.name}.png`) }).catch(() => {}); }
 
 // The account: created through the page's own sign-in screen (the auth emulator takes any address), then back on the menu.
 async function login(p, email, uname) {
@@ -107,12 +107,12 @@ async function login(p, email, uname) {
   if (await p.page.$('#uname')) { await p.page.fill('#uname', uname); await p.page.click('[data-act="uname-save"]'); }
   const named = await until(p, () => window.acct && window.acct.profile && window.acct.profile.username, 20000, 'the username saved');
   if (named) return named;
-  for (let k = 0; k < 40 && !(await p.ev(() => document.querySelector('[data-act="play-go"]'))); k++) {
+  for (let k = 0; k < 40 && !(await p.ev(() => document.querySelector('[data-act="cpu-go"]'))); k++) {
     const back = await p.page.$('[data-act="menu"], [data-act="back"]');
     if (back) await back.click().catch(() => {});
     await sleep(250);
   }
-  return (await p.ev(() => !!document.querySelector('[data-act="play-go"]'))) ? null : `${p.name}: no main menu after signing in (screen ${await p.ev(() => window.state.screen)})`;
+  return (await p.ev(() => !!document.querySelector('[data-act="cpu-go"]'))) ? null : `${p.name}: no main menu after signing in (screen ${await p.ev(() => window.state.screen)})`;
 }
 
 // A challenge (December 2026, net/social.js): the host finds the guest by the start of their username on Play a Friend,
@@ -122,7 +122,7 @@ async function login(p, email, uname) {
 async function challengeFlow(host, guest) {
   const fails = [];
   const gname = await guest.ev(() => window.acct.profile.username);
-  await host.page.click('[data-act="play-go"]'); await host.page.click('[data-act="friend-go"]');
+  await host.page.click('[data-act=\"friend-go\"]');
   await host.page.waitForSelector('#sosearch', { timeout: 10000 });
   await host.page.fill('#sosearch', gname.slice(0, 6));
   const row = `.sores [data-act="so-ch"][data-name="${gname}"]`;
@@ -137,10 +137,10 @@ async function challengeFlow(host, guest) {
   await shot(host, 'c2-waiting');
   const ban = await until(guest, () => !!document.querySelector('.chban [data-act="so-yes"]'), 10000, 'the challenge banner on the guest\'s menu');
   if (ban) return fails.concat(ban);
-  const badge = await guest.ev(() => (document.querySelector('[data-act="play-go"] .sobadge') || {}).textContent || '');
+  const badge = await guest.ev(() => (document.querySelector('[data-act="friend-go"] .sobadge') || {}).textContent || '');
   if (badge !== '2') fails.push(`guest: Play's count reads "${badge}", not 2 (the challenge and the friend request)`);
   await shot(guest, 'c3-banner');
-  await guest.page.click('[data-act="play-go"]'); await guest.page.click('main [data-act="friend-go"]');
+  await guest.page.click('[data-act=\"friend-go\"]');
   await guest.page.waitForSelector('.soin [data-act="so-yes"]', { timeout: 10000 }).catch(() => fails.push('guest: the challenge not listed on Play a Friend'));
   await shot(guest, 'c4-inbox');
   await guest.page.click('.soin [data-act="so-yes"]');
@@ -155,12 +155,12 @@ async function challengeFlow(host, guest) {
   // out of the match (the guest resigns: the room closes), both back to the main menu for the games after
   await guest.ev(() => import('/src/net/room.js').then(m => m.quitMatch()));   // (the page's own Leave: the served checkout is unbundled)
   for (const p of [guest, host]) {
-    for (let k = 0; k < 40 && !(await p.ev(() => !!document.querySelector('[data-act="play-go"]'))); k++) {
+    for (let k = 0; k < 40 && !(await p.ev(() => !!document.querySelector('[data-act="cpu-go"]'))); k++) {
       const b = await p.page.$('[data-act="menu"], [data-act="leave"], [data-act="ask-leave"]');
       if (b) await b.click().catch(() => {});
       await sleep(300);
     }
-    if (!(await p.ev(() => !!document.querySelector('[data-act="play-go"]')))) fails.push(`${p.name}: not back on the main menu after the challenge's match (${await where(p)})`);
+    if (!(await p.ev(() => !!document.querySelector('[data-act="cpu-go"]')))) fails.push(`${p.name}: not back on the main menu after the challenge's match (${await where(p)})`);
   }
   await shot(host, 'c6-menu');
   return fails;
@@ -172,8 +172,8 @@ async function challengeFlow(host, guest) {
 async function dailyFlow(host, guest) {
   const fails = [];
   const gname = await guest.ev(() => window.acct.profile.username);
-  for (const p of [host, guest]) for (let k = 0; k < 20 && !(await p.ev(() => !!document.querySelector('[data-act="play-go"]'))); k++) { const b = await p.page.$('[data-act="menu"], [data-act="leave"]'); if (b) await b.click().catch(() => {}); await sleep(300); }
-  await host.page.click('[data-act="play-go"]'); await host.page.click('main [data-act="friend-go"]');
+  for (const p of [host, guest]) for (let k = 0; k < 20 && !(await p.ev(() => !!document.querySelector('[data-act="cpu-go"]'))); k++) { const b = await p.page.$('[data-act="menu"], [data-act="leave"]'); if (b) await b.click().catch(() => {}); await sleep(300); }
+  await host.page.click('[data-act=\"friend-go\"]');
   await host.page.waitForSelector('#sosearch', { timeout: 10000 });
   await host.page.fill('#sosearch', gname.slice(0, 6));
   const row = `.sores [data-act="so-ch"][data-name="${gname}"]`;
@@ -193,12 +193,14 @@ async function dailyFlow(host, guest) {
   await sleep(3800);                                                // (the side reveal)
   const mine = await guest.ev(() => window.state.turn === window.state.online.me);
   const [onMove, waiting] = mine ? [guest, host] : [host, guest];
-  if (!mine) { await host.page.click('[data-act="play-go"]').catch(() => {}); }
-  await host.page.waitForFunction(() => window.state.screen !== 'friend' || true).catch(() => {});
-  // the host: Play shows the game (its turn or theirs)
-  for (let k = 0; k < 20 && !(await host.ev(() => !!document.querySelector('[data-act="daily-open"]'))); k++) { if (await host.ev(() => window.state.screen !== 'play')) await host.ev(() => { window.state.screen = 'play'; window.render(); }); await sleep(300); }
-  if (!(await host.ev(() => !!document.querySelector('[data-act="daily-open"]')))) fails.push('host: the daily game not on Play');
-  await shot(host, 'd3-play');
+  // the host: the main menu's Daily games opens Your games, the game on it (its turn or theirs)
+  await host.ev(() => { window.state.screen = 'menu'; window.render(); });
+  await host.page.waitForSelector('main.menu [data-act="games"]', { timeout: 10000 }).catch(() => fails.push('host: no Daily games on the main menu'));
+  await shot(host, 'd3-menu');
+  await host.page.click('main.menu [data-act="games"]').catch(() => {});
+  for (let k = 0; k < 20 && !(await host.ev(() => !!document.querySelector('[data-act="daily-open"]'))); k++) await sleep(300);
+  if (!(await host.ev(() => !!document.querySelector('[data-act="daily-open"]')))) fails.push('host: the daily game not on Your games');
+  await shot(host, 'd3-games');
   if (onMove === host) { await host.page.click('[data-act="daily-open"]'); await until(host, () => window.state.online && window.state.online.mode === 'daily' && window.state.screen === 'board', 15000, 'the host in the game'); await sleep(3800); }
   const clock = await onMove.ev(() => (document.getElementById('clock') || document.querySelector('.pclk, .clock') || {}).textContent || document.body.textContent.match(/\d+h \d+m/) && document.body.textContent.match(/\d+h \d+m/)[0] || '');
   if (!/\d+h \d+m/.test(clock)) fails.push(`${onMove.name}: no day clock on the board (${clock})`);
@@ -221,7 +223,7 @@ async function playOne(host, guest, type, out) {
   const fails = [], t = {};
   const fail = s => { if (s) fails.push(s); return !!s; };
   // the host opens a room
-  await host.page.click('[data-act="play-go"]'); await host.page.click('[data-act="friend-go"]'); await host.page.waitForSelector('[data-act="host"]', { timeout: 10000 });
+  await host.page.click('[data-act=\"friend-go\"]'); await host.page.waitForSelector('[data-act="host"]', { timeout: 10000 });
   await host.page.click('[data-act="host"]');
   if (fail(await until(host, () => window.state.online && window.state.online.code && window.state.online.code.length === 5, 20000, 'the room opened'))) return fails;
   const code = await host.ev(() => window.state.online.code);
@@ -236,7 +238,7 @@ async function playOne(host, guest, type, out) {
   await host.page.click('.gsheet [data-act="adv"]', { timeout: 5000 }).catch(() => {});   // Done: the checklist is a sheet over the lobby (December 2026), closed before Start
   await sleep(400);                                                                  // (the setup's write to the room)
   // the friend joins with the code
-  await guest.page.click('[data-act="play-go"]'); await guest.page.click('[data-act="friend-go"]'); await guest.page.waitForSelector('[data-act="join-go"]', { timeout: 10000 });
+  await guest.page.click('[data-act=\"friend-go\"]'); await guest.page.waitForSelector('[data-act="join-go"]', { timeout: 10000 });
   await guest.page.click('[data-act="join-go"]'); await guest.page.waitForSelector('#jcode', { timeout: 10000 });
   await guest.page.fill('#jcode', code);
   await guest.page.click('[data-act="join"]');
@@ -316,14 +318,14 @@ async function playOne(host, guest, type, out) {
   const leaver = host;
   for (const act of ['pause', 'pause-main', 'pause-leave']) { await leaver.page.click(`[data-act="${act}"]`, { timeout: 5000 }).catch(() => {}); await sleep(200); }
   for (const p of [host, guest]) {
-    const back = await p.page.waitForFunction(() => window.state.screen === 'win' || !!document.querySelector('[data-act="play-go"]'), null, { timeout: 20000 }).then(() => null, async () => `${p.name}: no result screen after leaving (${await where(p)})`);
+    const back = await p.page.waitForFunction(() => window.state.screen === 'win' || !!document.querySelector('[data-act="cpu-go"]'), null, { timeout: 20000 }).then(() => null, async () => `${p.name}: no result screen after leaving (${await where(p)})`);
     if (fail(back)) { await shot(p, `${type}-leave`); continue; }
     // Menu, tapped until the main menu is up (a tap while the result's panels are still coming in can land on nothing)
-    for (let k = 0; k < 12 && !(await p.ev(() => !!document.querySelector('[data-act="play-go"]'))); k++) {
+    for (let k = 0; k < 12 && !(await p.ev(() => !!document.querySelector('[data-act="cpu-go"]'))); k++) {
       await sleep(500);
       await p.page.locator('main.win-scr [data-act="leave"], main.win-scr [data-act="menu"]').first().click({ timeout: 3000 }).catch(() => {});
     }
-    const home = await p.page.waitForFunction(() => !!document.querySelector('[data-act="play-go"]'), null, { timeout: 15000 }).then(() => null, async () => `${p.name}: not back on the main menu (${await where(p)})`);
+    const home = await p.page.waitForFunction(() => !!document.querySelector('[data-act="cpu-go"]'), null, { timeout: 15000 }).then(() => null, async () => `${p.name}: not back on the main menu (${await where(p)})`);
     if (fail(home)) await shot(p, `${type}-home`);
   }
   return fails;

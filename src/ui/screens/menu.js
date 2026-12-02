@@ -1,6 +1,6 @@
 // The main menu.
 import { acct, loggedIn, pendingMe } from '../../net/accounts.js';
-import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js';
+import { activeElsewhere, findVisible, resumable, resumeBusy } from '../../net/matchmaking.js';
 import { inboxCount } from '../../net/social.js';
 import { dailyWaiting } from '../../net/daily.js';
 import { holdingLocal } from '../../net/tracking.js';
@@ -31,17 +31,21 @@ export function renderMenu() {
     ${first ? `${panel('first-go', 'Play!', { tag: 'start here', cls: 'k firstgo', k: 2, aria: 'Play: you against the computer' })}
     ${panel('friend-go', 'Play a Friend', { tag: '2 players', cls: 'r fr', k: 3 })}` : `${resumable ? panel('resume', 'Resume match', { tag: 'live', cls: 'g', k: 1, attrs: resumeBusy ? ' disabled' : '' }) : held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
     ${DEMO ? `${panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 })}
-    ${storeLink('c', 3)}` : `${playBtn()}
-    ${activeElsewhere() ? panel('find-go', 'Back to your match', { tag: 'online', cls: 'c fr', k: 3 }) : ''}`}`}
+    ${storeLink('c', 3)}` : playPanels()}`}
     <div class="ccsmall">${smallPanel('howto', CICON.help, 'How to play', { k: 5 })}${smallPanel('settings', CICON.cog, 'Settings', { cls: 'w fr', k: 6 })}</div>
   </div><div class="menu-foot"><a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
 }
-// Play (December 2026, one Play menu): Play Computer, Play a Friend and Play Random (Find Match) on the next screen
-// (ui/screens/social.js renderPlay); a count of the challenges and friend requests waiting on it. Back into an online
-// match in progress is its own panel under it.
-function playBtn() {
-  const n = loggedIn() ? inboxCount() + dailyWaiting() : 0;   // (and the daily games waiting on me: net/daily.js)
-  return panel('play-go', `Play${n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : ''}`, { tag: 'computer · friend · random', cls: 'k', k: 2, aria: n ? `Play: ${n} challenge${n === 1 ? '' : 's'} or request${n === 1 ? '' : 's'} waiting` : '' });
+// The ways to play, on the main menu itself (December 2026: one Play button led to a screen of these, so they came back
+// here): Play Computer; Play a Friend (live or daily: the challenges and friend requests waiting counted on it); Daily
+// games (signed in: Your games, the games waiting on me counted); Play Random (Find Match, while the admin has it on) or,
+// with an online match under way, Back to your match.
+const badge = n => (n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : '');
+function playPanels() {
+  const nf = loggedIn() ? inboxCount() : 0, nd = loggedIn() ? dailyWaiting() : 0, back = activeElsewhere();
+  return `${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
+    ${panel('friend-go', `Play a Friend${badge(nf)}`, { tag: 'live or daily', cls: 'r fr', k: 3 })}
+    ${loggedIn() ? panel('games', `Daily games${badge(nd)}`, { tag: 'a day a move', cls: 'y', k: 4 }) : ''}
+    ${back ? panel('find-go', 'Back to your match', { tag: 'online', cls: 'c fr', k: 5 }) : findVisible() ? panel('find-go', 'Play Random', { tag: 'anyone online', cls: 'c fr', k: 5 }) : ''}`;
 }
 // The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).
 export let acctLoading = false;                     // a returning player's account is being fetched at start

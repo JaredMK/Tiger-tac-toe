@@ -5,7 +5,6 @@
 // (from Settings), the report dialog, an incoming challenge's banner over the menus, and the actions on another player's
 // profile. Information flat, taps panels and pills (Comic Chaos). The state and the calls: net/social.js.
 import { loggedIn, acct } from '../../net/accounts.js';
-import { activeElsewhere, findVisible } from '../../net/matchmaking.js';
 import {
   NOTIFY, PRIVACY, REPORT_WHY, answering, social, askedMe, blockedList, friendList, inboxCount, incoming, isBlocked, isFriend, leftText, note, now,
   challengeKind, outgoing, reportFor, requested, requests, search, sent,
@@ -13,29 +12,11 @@ import {
 import { esc, state } from '../app.js';
 import { CHEV, toon } from '../art.js';
 import { bubble, panel } from '../comic.js';
-import { playSection } from './games.js';
-import { dailyWaiting } from '../../net/daily.js';
 import { pushSupported } from '../../net/push.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
 const pill = (act, label, attrs = '', cls = '') => `<button class="pk sopill${cls ? ' ' + cls : ''}" data-act="${act}"${attrs}>${label}</button>`;
 const uidA = (uid, name) => ` data-uid="${esc(uid)}" data-name="${esc(name)}"`;
-
-// Play: the three ways to play, one screen (the main menu's Play).
-export function renderPlay() {
-  const n = loggedIn() ? inboxCount() : 0;
-  const elsewhere = activeElsewhere();
-  const games = loggedIn() ? playSection() : '';                 // (daily games: what is waiting, at the top: ui/screens/games.js)
-  return `<main class="scr setup play-scr cc calm${games ? ' hasgames' : ''}">
-    <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Play</b></div></div>
-    <div class="online-mid"><div class="menu-card">
-    ${games || `<p class="ccfr" aria-hidden="true"><span class="pal X">${toon('X')}</span><span class="pal O">${toon('O')}</span></p>`}
-    ${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 1 })}
-    ${panel('friend-go', `Play a Friend${n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : ''}`, { tag: 'live or daily', cls: 'r fr', k: 2 })}
-    ${loggedIn() ? panel('games', `Daily games${dailyWaiting() ? `<i class="sobadge" aria-label="${dailyWaiting()} waiting">${dailyWaiting()}</i>` : ''}`, { tag: 'a day a move', cls: 'y', k: 3 }) : ''}
-    ${elsewhere ? panel('find-go', 'Back to your match', { tag: 'online', cls: 'c', k: 3 }) : findVisible() ? panel('find-go', 'Play Random', { tag: 'anyone online', cls: 'c', k: 3 }) : ''}
-  </div></div></main>`;
-}
 
 // A player's row: the name (opens their profile) and its buttons.
 const nameBtn = (uid, name) => `<button class="sonm" data-act="profile" data-uid="${esc(uid)}" aria-label="${esc(name)}: open their profile">${esc(name)}</button>`;
@@ -70,7 +51,7 @@ export function renderFriend() {
       <h3 class="hh"><span>Friends</span><small>${friends.length || ''}</small></h3><div class="solist">${friends.length ? friends.map(f => row(f.uid, f.name, pill('so-ch', challengeKind === 'daily' ? 'Daily' : 'Challenge', uidA(f.uid, f.name), 'go'))).join('') : '<p class="sohint">No friends yet. Find a player above and tap Add.</p>'}</div>`;
   }
   return `<main class="scr setup friend-scr cc calm">
-    <div class="bar">${back('play-go', 'Back', 'Back to Play')}<div class="ttl"><b>Play a Friend</b></div></div>
+    <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Play a Friend</b></div></div>
     <div class="setup-box" data-keep-scroll="friend">${top}
     <h3 class="hh soinv"><span>Or invite with a code</span></h3>
     <div class="soinvrow">${panel('host', 'Host game', { tag: 'make a room', cls: 'y', k: 4 })}${panel('join-go', 'Join game', { tag: 'code', cls: 'c fr', k: 5 })}</div>
