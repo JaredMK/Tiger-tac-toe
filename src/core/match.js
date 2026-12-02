@@ -19,7 +19,14 @@ export function newSquare(games, rng, opts) { return { owner: null, mini: newMin
 // recent (November 2026, the rotation): the games this player was dealt lately, most recent first (ui/rotation.js); the
 // nine come first from the games not among them, at random, then from the least recent of them, so a player with
 // 18 games to deal from meets them all before the same nine come round again. None given: nine at random, as ever.
+// A fixed board (the offline demo, scripts/build-demo.js: src/demo/main.js): the games in their squares, 0 to 8, the same
+// every match, and a square that resets deals the same game again (a new one of it). Never set anywhere else: the page and
+// the server deal at random as ever.
+let FIXED = null;
+export function setFixedBoard(layout) { FIXED = Array.isArray(layout) && layout.length === 9 && new Set(layout).size === 9 ? layout.slice() : null; }
+export const fixedBoard = () => FIXED;
 export function dealNine(games, rng, opts, recent) {
+  if (FIXED && FIXED.every(t => games.includes(t))) return FIXED.map(t => ({ owner: null, mini: newMini(t, rng, opts) }));
   if (games.length < 9) return Array.from({ length: 9 }, () => newSquare(games, rng, opts));
   if (!Array.isArray(recent) || !recent.length) {               // (as ever: the seeded deals of the tests stay as they were)
     const bag = games.slice();
@@ -37,6 +44,7 @@ export function dealNine(games, rng, opts, recent) {
 // the start, played, or on the board now), then one not on the board now (the open squares and the one
 // resetting), then one not on the other open squares, then any.
 export function pickReset(state, pool, rng, at) {
+  if (FIXED && pool.includes(FIXED[at])) return FIXED[at];                       // (the demo's fixed board: the square's own game again)
   const sqs = state.squares || [], old = sqs[at] && sqs[at].mini ? sqs[at].mini.type : null;
   const open = new Set(sqs.filter((q, k) => k !== at && q && !q.owner && q.mini).map(q => q.mini.type));
   const used = new Set((state.sqlog || []).map(e => e.t).concat(sqs.filter(q => q && q.mini).map(q => q.mini.type)));

@@ -10,6 +10,7 @@ import { burstSvg } from '../fx.js';
 import { CICON, bubble, panel, rays, smallPanel } from '../comic.js';
 import { firstVisit } from '../onboard.js';
 import { lineupButton } from '../lineup.js';
+import { DEMO, storeLink } from '../demo.js';
 
 /* ----- main menu ----- */
 // The studio credit at the foot of the main menu: the JarHead Labs jar (assets/brand/jarhad-labs-logo.svg, the studio's logo, without its background) and a link to its X account.
@@ -28,10 +29,10 @@ export function renderMenu() {
     ${first ? `${panel('first-go', 'Play!', { tag: 'start here', cls: 'k firstgo', k: 2, aria: 'Play: you against the computer' })}
     ${panel('friend-go', 'Play a Friend', { tag: '2 players', cls: 'r fr', k: 3 })}` : `${resumable ? panel('resume', 'Resume match', { tag: 'live', cls: 'g', k: 1, attrs: resumeBusy ? ' disabled' : '' }) : held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
     ${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
-    ${panel('friend-go', 'Play a Friend', { tag: '2 players', cls: 'r fr', k: 3 })}
-    ${findBtn()}`}
+    ${DEMO ? storeLink('c', 3) : `${panel('friend-go', 'Play a Friend', { tag: '2 players', cls: 'r fr', k: 3 })}
+    ${findBtn()}`}`}
     <div class="ccsmall">${smallPanel('howto', CICON.help, 'How to play', { k: 5 })}${smallPanel('settings', CICON.cog, 'Settings', { cls: 'w fr', k: 6 })}</div>
-  </div><div class="menu-foot"><a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a><a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a></div></main>`;
+  </div><div class="menu-foot"><a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
 }
 // Find Match: a panel like the others while it is on (back into the match in progress if there is one); while the
 // admin has it off, nothing.
@@ -45,6 +46,7 @@ function findBtn() {
 export let acctLoading = false;                     // a returning player's account is being fetched at start
 function menuTop(first) {
   const p = acct.profile;
+  if (DEMO) return `<div class="menu-top"><div class="menu-left"></div></div>`;   // (the offline demo: no account, no lineup)
   const chip = loggedIn() ? (RATINGS_ENABLED ? `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(p.username)}, rating ${p.rating}"><span>${esc(p.username)}</span><b>${p.rating}</b></button>`
       : `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(p.username)}"><span>${esc(p.username)}</span></button>`)
     : pendingMe() ? `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(pendingMe().username)}"><span>${esc(pendingMe().username)}</span></button>`   // (the last account on this phone, while its sign-in comes back: never "…")

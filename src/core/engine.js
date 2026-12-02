@@ -10,7 +10,7 @@ export { SC, scTypes, isChaos, scHuman, scSquareMini, startChaos, scBegin, scCpu
 export { cfgKit, lohi, SUPER_CHAOS_ENABLED } from './config.js';
 export { isReleased, releasedTypes, allowedTypes, restrictGames, FIND_MATCH_HOLD, findMatchTypes, inRotation, scheduleDue, retireDate, retiredOn, retireList, depriOn, gameStatus, leavingOn, leavingDate } from './games.js';
 export { CLIENT_VERSION, PLATFORMS, BASE_CLIENT, versionOk, cmpVersion, normClient, minVersionOf, clientHas, platformOff, clientTypes, lackedTypes, normMins, needsUpdate } from './client.js';
-export { dealable, normLocal, seatLocal, NAME_MAX, pickType, pickReset, dealNine, newSquare, CPU_NAME, defaultSetup, cpuSide, normSetup, syncNames, enabledGames, playerName, newState, startMatch, normCpu, startCpu, newMatch } from './match.js';
+export { dealable, normLocal, seatLocal, NAME_MAX, pickType, pickReset, setFixedBoard, fixedBoard, dealNine, newSquare, CPU_NAME, defaultSetup, cpuSide, normSetup, syncNames, enabledGames, playerName, newState, startMatch, normCpu, startCpu, newMatch } from './match.js';
 export { canMove, upgradeMini, anyMove, newMini, withTune, applyMove, publicMini, randomLegalMove } from './minis.js';
 export { RACE_TYPES, RACE_V, MODE_TUNE, raceDealt, isRace, raceOld, raceSide, raceShape, raceSides, raceHide, raceView, raceFlashHide } from './race.js';
 export { LEVELS, LEVEL_NAME, levelOf, AI_DEFAULTS, AI_LIMITS, AI_CFG, aiNorm, setAiWeights, aiWeights, levelCfg } from './aiw.js';

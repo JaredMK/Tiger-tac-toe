@@ -1,0 +1,13 @@
+/* The offline demo (html.demo, scripts/build-demo.js): what is merely hidden. The friend, Find Match, login, lineup and
+   support parts are never drawn (src/ui/demo.js); these are the pieces deeper in that the demo has no use for. */
+.demo .scr.menu.cc { padding-top: var(--pad); }                          /* (no account row above the title) */
+.demo .sethelp, .demo .acctrow, .demo .settings .build { display: none !important; }   /* Settings: no support, report or account; no build line */
+.demo .repbtn { display: none !important; }                              /* the in-game menu's Report a problem */
+.demo .gsum, .demo .gsheet-root { display: none !important; }            /* Play Computer: no Mini-games row (the board is fixed) */
+.demo [data-act="share-result"], .demo .shline { display: none !important; }   /* the result card's share (a sandboxed frame cannot always share) */
+.demo .priv { display: none; }                                           /* credits: the privacy page is the site's */
+.demo .demostore { text-decoration: none; color: inherit; display: flex; }
+/* "Get the full game on iPhone": two short lines, never cut off with an ellipsis (a name or line of text is shown whole at 360, 390 and 430 px). */
+.demo .cc .pn.demostore { height: auto; min-height: 58px; padding-top: 8px; padding-bottom: 6px; }
+.demo .cc .pn.demostore > b { overflow: visible; text-overflow: clip; white-space: normal; text-align: center; text-wrap: balance; font-size: clamp(21px, 6.2vw, 27px); line-height: 1.04; }
+.demo .cc .menu-card > .pn.demostore { height: auto; min-height: clamp(58px, calc(10 * var(--u)), 78px); }

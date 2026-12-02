@@ -9,6 +9,7 @@ import { devAct, guestCount, guestRecord, guestTapped, isGuest } from '../net/tr
 import { KEY } from './config.js';
 import { obState } from './onboard.js';
 import { panel } from './comic.js';
+import { DEMO } from './demo.js';
 
 const SESSION_KEY = KEY + '.askedThisSession';
 // The match just over, as the results screen names it (ui/render.js counts it once by this key).
@@ -22,7 +23,7 @@ const markSession = () => { askedHere = true; try { sessionStorage.setItem(SESSI
 // on it when it is due.
 export function askMatchDone(key) {
   const n = guestCount(key);
-  if (!n || obState.quiet || !due(n) || askedSession()) return;
+  if (DEMO || !n || obState.quiet || !due(n) || askedSession()) return;   // (the offline demo has no accounts)
   askFor = key; markSession();
   devAct('acct-shown');
 }
