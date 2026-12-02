@@ -28,7 +28,7 @@ export function playSection() {
   const top = rows.slice(0, 3);
   return `<div class="dgplay"><h3 class="hh"><span>Your games</span><small>${g.mine.length ? `your turn (${g.mine.length})` : ''}</small></h3>
     <div class="dglist">${top.length ? top.map(x => gameRow(x)).join('') : '<p class="sohint">No daily games running.</p>'}</div>
-    <button class="link dgall" data-act="games">See all${rows.length + g.done.length > 3 ? ` (${rows.length + g.done.length})` : ''} ›</button></div>`;
+    </div>`;
 }
 export function renderGames() {
   const g = dailyGroups(), t = now();
@@ -40,7 +40,7 @@ export function renderGames() {
       ${sec('Their turn', g.theirs, 'None.')}
       ${g.done.length ? sec('Recent', g.done, '') : ''}
       ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
-      <p class="sohint dgnew">Start one: Play a Friend, Challenge, Daily.</p>
+      <p class="sohint dgnew">To start one: Play a Friend, pick Daily, then Challenge a player.</p>
       <button class="link dgall" data-act="friend-go">Play a Friend ›</button>
     </div></main>`;
 }

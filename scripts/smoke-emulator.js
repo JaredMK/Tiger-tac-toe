@@ -130,9 +130,8 @@ async function challengeFlow(host, guest) {
   await host.page.click(`.sores [data-act="so-add"][data-name="${gname}"]`);
   await host.page.waitForSelector(`.sores [data-name="${gname}"] ~ .sotag, .sorow:has([data-name="${gname}"]) .sotag`, { timeout: 10000 }).catch(() => fails.push('host: the friend request did not show as Requested'));
   await shot(host, 'c1-search');
+  if (await host.page.$('[data-act="so-kind"][data-v="live"]')) await host.page.click('[data-act="so-kind"][data-v="live"]');   // (the switch: Live)
   await host.page.click(row);
-  await host.page.waitForSelector('[data-act="so-chlive"]', { timeout: 5000 }).catch(() => {});
-  await host.page.click('[data-act="so-chlive"]');                // (the chooser: Live)
   const sentOk = await until(host, () => window.state.screen === 'challenge' && /Waiting for/.test(document.body.textContent), 10000, 'the challenge sent: its waiting screen');
   if (sentOk) return fails.concat(sentOk);
   await shot(host, 'c2-waiting');
@@ -179,10 +178,10 @@ async function dailyFlow(host, guest) {
   await host.page.fill('#sosearch', gname.slice(0, 6));
   const row = `.sores [data-act="so-ch"][data-name="${gname}"]`;
   try { await host.page.waitForSelector(row, { timeout: 10000 }); } catch (e) { return [`host: ${gname} not found by search`]; }
+  await host.page.click('[data-act="so-kind"][data-v="daily"]');   // (the switch: Daily)
+  await host.page.waitForSelector('[data-act="so-kind"][data-v="daily"][aria-checked="true"]', { timeout: 5000 });
+  await shot(host, 'd1-daily-switch');
   await host.page.click(row);
-  await host.page.waitForSelector('[data-act="so-chdaily"]', { timeout: 5000 });
-  await shot(host, 'd1-chooser');
-  await host.page.click('[data-act="so-chdaily"]');
   const sent = await until(host, () => /Daily challenge sent/.test(document.body.textContent), 10000, 'the daily challenge sent');
   if (sent) return [sent];
   const ban = await until(guest, () => /to a daily game/.test((document.querySelector('.chban') || {}).textContent || ''), 10000, 'the daily challenge\'s banner');

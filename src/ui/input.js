@@ -55,7 +55,7 @@ import { hist, openHistory, openLeaderboard, openProfile, prof, profileBack, set
 import { chaosSetup, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
-import { setChooseFor, setNotify, answer, cancelSent, challenge, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
+import { challengeKind, setChallengeKind, setNotify, answer, cancelSent, challenge, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
 import { setMoreFor } from './screens/social.js';
 import { toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
@@ -534,10 +534,9 @@ export function setJoinAsk(v) { joinAsk = v; }
 function socialAct(act, el) {
   const uid = el.dataset.uid, name = el.dataset.name || 'Player', id = el.dataset.id;
   if (act === 'so-login') { needAccount('friend'); return; }
-  if (act === 'so-ch') { setMoreFor(null); setChooseFor({ uid, name }); return; }   // Challenge: Live or Daily first (ui/screens/social.js renderChooser)
-  if (act === 'so-choose-x') { setChooseFor(null); return; }
-  if (act === 'so-chlive') { setChooseFor(null); guardNew(() => challenge(uid, name, 'live')); return; }
-  if (act === 'so-chdaily') { setChooseFor(null); challenge(uid, name, 'daily').then(() => { if (state.screen !== 'friend' && state.screen !== 'games') { state.screen = 'games'; commit(); } }); return; }   // (a daily challenge starts nothing now: its note on Play a Friend or Your games)
+  if (act === 'so-kind') { setChallengeKind(el.dataset.v); return; }   // Play a Friend's Live | Daily: what a Challenge sends
+  if (act === 'so-ch') { setMoreFor(null); if (challengeKind === 'daily') challenge(uid, name, 'daily'); else guardNew(() => challenge(uid, name, 'live')); return; }
+  if (act === 'so-chdaily') { challenge(uid, name, 'daily').then(() => { if (state.screen !== 'friend' && state.screen !== 'games') { state.screen = 'games'; commit(); } }); return; }   // (a daily challenge starts nothing now: its note on Play a Friend or Your games)
   if (act === 'so-unsend') { cancelSent(); return; }
   if (act === 'so-done') { sentDone(); return; }
   if (act === 'so-yes') { guardNew(() => answer(id, true)); return; }

@@ -179,7 +179,8 @@ export function setNote(v) { note = v; }
 
 // A daily game just made: its entry on my list arrives a moment after the answer (the server writes both together).
 async function waitDaily(id) { for (let k = 0; k < 20 && !daily[id]; k++) await new Promise(ok => setTimeout(ok, 150)); }
-// The kind picked for a challenge (Live or Daily): the chooser's card (ui/screens/social.js renderChooser), the last pick
-// remembered on this device.
-export let chooseFor = null;
-export function setChooseFor(v) { chooseFor = v; render(); }
+// What a Challenge sends (December 2026): Live (a game now; 5 minutes to answer) or Daily (a day a move; 3 days to answer),
+// the switch at the top of Play a Friend (ui/screens/social.js renderFriend), the last pick remembered on this device.
+const KIND_KEY = 'tiger-tac-toe.v4.chkind';
+export let challengeKind = (() => { try { return localStorage.getItem(KIND_KEY) === 'daily' ? 'daily' : 'live'; } catch (e) { return 'live'; } })();
+export function setChallengeKind(v) { challengeKind = v === 'daily' ? 'daily' : 'live'; try { localStorage.setItem(KIND_KEY, challengeKind); } catch (e) { /* this visit only */ } note = ''; render(); }

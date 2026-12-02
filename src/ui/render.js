@@ -24,7 +24,7 @@ import { renderUpdate, updateNeeded } from './update.js';
 import { renderFind, renderIntro } from './screens/find.js';
 import { fitMenu, renderMenu } from './screens/menu.js';
 import { renderJoin, renderJoinAsk, renderNewAsk } from './screens/online.js';
-import { renderBlocked, renderChallenge, renderChallengeBanner, renderChooser, renderFriend, renderMore, renderPlay, renderReport } from './screens/social.js';
+import { renderBlocked, renderChallenge, renderChallengeBanner, renderFriend, renderMore, renderPlay, renderReport } from './screens/social.js';
 import { renderGames } from './screens/games.js';
 import { renderHistory, renderLeaderboard, renderProfHist, renderProfile } from './screens/profile.js';
 import { renderSandbox } from './sandbox.js';
@@ -86,7 +86,7 @@ function renderNow() {
   const boards = entering ? [] : KEEP_BOARDS.map(sel => [sel, app.querySelector(sel)]).filter(([, e]) => e);
   const stale = matchStale();                                   // (a match with a mini-game this version lacks: its screen alone, no turn bar, menu or reactions around it)
   app.classList.toggle('rxon', reactOn() && !stale);             // (an online match: the reactions' strip at the bottom, kept the whole match)
-  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + renderMore() + renderChooser() + renderReport() + renderNewAsk() + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
+  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + renderMore() + renderReport() + renderNewAsk() + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
   if (!boards.length) app.innerHTML = html;
   else {
     const fresh = document.createElement('div');

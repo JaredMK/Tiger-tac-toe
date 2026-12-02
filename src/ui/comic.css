@@ -1021,3 +1021,10 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .flash.pause .btn.dresign { margin-top: 6px; }
 #app:has(.chban) .cc .setup-box { padding-bottom: 120px; }        /* (the banner over a list: the list's end scrolls clear of it) */
 .sochoose .row.col .btn:not(:has(small)) { min-height: 48px; justify-content: center; }
+/* Play a Friend's Live | Daily switch (December 2026): what every Challenge on the screen sends. */
+.cc .sokind { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-right: 6px; }
+.cc .sokind .pk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; padding: 4px 6px; }
+.cc .sokind .pk b { font: inherit; line-height: 1.1; }
+.cc .sokind .pk small { font: 400 13px 'Comic Neue', sans-serif; text-transform: none; letter-spacing: 0; }
+.cc .sokindtx { margin: 0 2px 4px; }
+.cc .sokindtx .sogames { display: inline; min-height: 0; padding: 0; margin-left: 4px; }

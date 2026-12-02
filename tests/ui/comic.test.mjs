@@ -47,7 +47,7 @@ test('the main menu: one Play panel with its caption tag; the Play screen a pane
   assert.deepEqual(panels(html).map(p => p.act), ['play-go', 'howto', 'settings']);
   html = renderPlay();
   assert.match(html, /<main class="scr setup play-scr cc calm">/);
-  for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['friend-go', 'Play a Friend', 'challenge or invite'], ['find-go', 'Play Random', 'anyone online']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
+  for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['friend-go', 'Play a Friend', 'live or daily'], ['find-go', 'Play Random', 'anyone online']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
   assert.deepEqual(panels(html).map(p => p.act), ['cpu-go', 'friend-go', 'find-go']);
   MM.setFindOn(false);
   html = renderPlay();
