@@ -41,14 +41,14 @@ test('a win against the computer: the result, first person, no code', () => {
   assert.equal(perspective(st), 'X');
   const d = cardData(st);
   assert.equal(d.outcome, 'win');
-  assert.equal(d.title, 'Alex beat the computer');
+  assert.equal(d.title, 'I beat the computer');
   assert.equal(d.sub, undefined, 'no score line on the card');
   assert.equal(d.text, `I just beat the computer at Tic Tac Chaos! Think you can beat me? Get the game: ${SITE}`);
   assert.equal(d.link, SITE); assert.equal(APP_STORE_URL, SITE); assert.equal(d.host, undefined, 'no site tag'); assert.equal(d.head, 'I WON!');
   assert.deepEqual(d.owners, ['X', 'X', 'X', 'O', null, 'O', null, null, null]); assert.deepEqual(d.winLine, [0, 1, 2]);
   assert.deepEqual(d.names, { X: 'Alex', O: 'Computer' }, 'the names row keeps the name');
   const lost = cardData(vsCpu(finished('OOOX.X...', 'O', 'line', { X: 'Alex' }), 'O'));
-  assert.equal(lost.outcome, 'loss'); assert.equal(lost.title, 'The computer beat Alex', 'a sentence starts with a capital');
+  assert.equal(lost.outcome, 'loss'); assert.equal(lost.title, 'The computer beat me', 'a sentence starts with a capital');
   assert.equal(lost.text, `The computer just beat me at Tic Tac Chaos! Think you can do better? Get the game: ${SITE}`); assert.equal(lost.head, 'I LOST!');
 });
 test('a loss online: the other player beat me; most squares', () => {
@@ -56,7 +56,7 @@ test('a loss online: the other player beat me; most squares', () => {
   st.online = { kind: 'mm', game: 'g1', me: 'O' };
   const d = cardData(st);
   assert.equal(d.outcome, 'loss');
-  assert.equal(d.title, 'Sam beat Alex');
+  assert.equal(d.title, 'Sam beat me');
   assert.equal(d.text, `Sam just beat me at Tic Tac Chaos! Think you can do better? Get the game: ${SITE}`);
 });
 test('a draw, a forfeit and a leaver', () => {
@@ -64,12 +64,12 @@ test('a draw, a forfeit and a leaver', () => {
   st.online = { kind: 'mm', game: 'g1', me: 'X' };
   let d = cardData(st);
   assert.equal(d.outcome, 'draw'); assert.equal(d.winner, null);
-  assert.equal(d.title, 'Alex and Sam drew'); assert.equal(d.head, 'DRAW!');
+  assert.equal(d.title, 'I drew with Sam'); assert.equal(d.head, 'DRAW!');
   assert.equal(d.text, `I just drew with Sam at Tic Tac Chaos! Get the game: ${SITE}`);
   d = cardData(Object.assign(st, { winner: 'X', winReason: 'timeout' }));
-  assert.equal(d.title, 'Alex beat Sam'); assert.equal(d.text, `I just beat Sam at Tic Tac Chaos! Think you can beat me? Get the game: ${SITE}`);
+  assert.equal(d.title, 'I beat Sam'); assert.equal(d.text, `I just beat Sam at Tic Tac Chaos! Think you can beat me? Get the game: ${SITE}`);
   d = cardData(Object.assign(st, { winner: 'O', winReason: 'resign' }));
-  assert.equal(d.title, 'Sam beat Alex');
+  assert.equal(d.title, 'Sam beat me');
 });
 test('two people on one phone: nobody is "me"', () => {
   const d = cardData(finished('XXX.OO...', 'X', 'line', { X: 'Ann', O: 'Bo' }));

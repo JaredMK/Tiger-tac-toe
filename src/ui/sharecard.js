@@ -46,12 +46,12 @@ export function cardData(st, opts = {}) {
   const get = `Get the game: ${link}`;
   let title, text, head;
   if (!won) {
-    title = me ? `${names[me]} and ${said(other(me))} drew` : `${said('X')} and ${said('O')} drew`;
+    title = me ? `I drew with ${said(other(me))}` : `${said('X')} and ${said('O')} drew`;
     head = 'DRAW!';
     text = me ? `I just drew with ${said(other(me))} at Tic Tac Chaos! ${get}` : `${said('X')} and ${said('O')} just drew at Tic Tac Chaos! ${get}`;
   } else {
     const l = other(w);
-    title = `${said(w)} beat ${said(l)}`;
+    title = outcome === 'win' ? `I beat ${said(l)}` : outcome === 'loss' ? `${said(w)} beat me` : `${said(w)} beat ${said(l)}`;   // (first person where this phone played a side, as the headline and the text are)
     head = outcome === 'win' ? 'I WON!' : outcome === 'loss' ? 'I LOST!' : `${names[w].toUpperCase()} WINS!`;
     text = outcome === 'win' ? `I just beat ${said(l)} at Tic Tac Chaos! Think you can beat me? ${get}`
       : outcome === 'loss' ? `${said(w)} just beat me at Tic Tac Chaos! Think you can do better? ${get}`
