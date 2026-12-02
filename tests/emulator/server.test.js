@@ -1169,6 +1169,7 @@ test('reports: "Report a problem" from anywhere is kept for the admin, flags its
   await put('admin/secrets', { resendKey: 're_test' });
   await put('admin/config/alerts', { enabled: false, sms: false, email: true, to: 'ops@example.com' });
   const guest = await player(null, { anonymous: true }), dev = 'r' + Date.now().toString(16) + 'cc33';
+  if (Date.now() % 60000 > 40000) await wait(60000 - (Date.now() % 60000) + 200);   // (the limit is per calendar minute: all four reports in one, never straddling a minute's turn)
   assert.deepEqual(await guest.call('report', { dev, o: 'rep00001', note: 'The menu froze', where: 'settings', v: 'b9' }), { ok: true });
   assert.deepEqual(await guest.call('report', { dev, o: 'rep00002', note: 'A square stuck', where: 'board', g: 'lrep00001', mode: 'cpu', s: 'X' }), { ok: true });
   const reps = Object.values((await get('reports')) || {});
