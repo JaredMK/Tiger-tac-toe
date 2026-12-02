@@ -19,6 +19,7 @@
     "import:help": "node scripts/help-text.js import",
     "check:envs": "node scripts/check-envs.js",
     "build:app": "node scripts/build-app.js",
+    "check:menu": "node scripts/check-menu-fit.js",
     "check:headers": "node scripts/check-headers.js",
     "ios:build": "node scripts/ios-build.js",
     "ios:update": "node scripts/ios-update.js",

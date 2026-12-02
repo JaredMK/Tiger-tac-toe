@@ -47,9 +47,8 @@
  * `track` callable (which checks and trims what it is sent); online matches are counted here, where
  * they are run or saved. The admin is the account with the `admin` custom claim (scripts/make-admin.js).
  *
- * Accounts and their data (App Store guideline 5.1.1, the privacy policy at /privacy.html): an email-and-password
- * account must have proved its address before it is let into anything that needs an account (needAccount: the server
- * answers { verify: true }; the page shows "Verify your email"); a player deletes their own account from their profile
+ * Accounts and their data (App Store guideline 5.1.1, the privacy policy at /privacy.html): any logged-in account is let
+ * into what needs one (needAccount; no email verification since December 2026); a player deletes their own account from their profile
  * (deleteAccount: every node of theirs, then the Auth user); the sweep keeps device logs, lastSeen and the alert log
  * 90 days (RETAIN_MS), match logs 30 (matchLogRules.js LOG_KEEP_MS).
  */
@@ -176,27 +175,10 @@ function needLogin(req) {
   if (isAnon(req)) throw new HttpsError('unauthenticated', 'Log in first.');
   return uid;
 }
-// An account let into what needs one (Find Match, hosting, the username, the records): an email-and-password account
-// must have proved its address (Google's and Apple's are proved by the provider). Refused with { verify: true }: the
-// page shows "Verify your email" (src/net/accounts.js). Accounts made before the cutoff are grandfathered: treated as
-// verified (config/verify/since, ms, set once per environment by its deploy, scripts/set-releases.js: on production, the
-// release that brought verification in). No cutoff yet: every account is from before it.
-const passwordUnverified = t => !!(t && t.firebase && t.firebase.sign_in_provider === 'password' && t.email_verified !== true);
-let sinceAt = 0, sinceNow = null;
-async function verifySince() {
-  if (now() - sinceAt > 20000 || process.env.FUNCTIONS_EMULATOR === 'true') { const v = (await db.ref('config/verify/since').get()).val(); sinceNow = Number.isFinite(v) ? v : null; sinceAt = now(); }   // (the emulator: afresh, its tests change it)
-  return sinceNow;
-}
-async function grandfathered(uid) {
-  const since = await verifySince();
-  if (since == null) return true;
-  try { const made = Date.parse((await admin.auth().getUser(uid)).metadata.creationTime); return Number.isFinite(made) && made < since; }
-  catch (e) { return false; }
-}
+// An account let into what needs one (Find Match, hosting, the username, the records): any logged-in account. Email
+// verification was removed (December 2026): an email-and-password account goes straight in, unverified ones from before too.
 async function needAccount(req) {
-  const uid = needLogin(req);
-  if (passwordUnverified(req.auth.token) && !(await grandfathered(uid))) throw new HttpsError('failed-precondition', 'Verify your email first.', { verify: true });
-  return uid;
+  return needLogin(req);
 }
 // The client that sent a call (its version and platform: src/core/client.js, src/net/connect.js call), and the admin's oldest
 // version still allowed to play on each platform (config/clients { web, ios }; read afresh after 20 s). A client below its
@@ -299,7 +281,6 @@ exports.stagingAccess = callable(CALL, async req => {
   if (!t || (t.firebase && t.firebase.sign_in_provider === 'anonymous')) return { ok: false, reason: 'login' };
   if (t.admin === true || t.staging === true) return { ok: true };
   if (!(await allowed(t.email))) return { ok: false, reason: 'denied' };
-  if (t.email_verified !== true && !(await grandfathered(req.auth.uid))) return { ok: false, reason: 'unverified' };   // (an address on the list is proved before it gets in, unless its account is from before the cutoff)
   await setStagingFlag(req.auth.uid, true);
   return { ok: true, refresh: true };
 });

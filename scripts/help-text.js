@@ -231,24 +231,21 @@ function loadModel(read, oldTypes) {
     fld('Privacy note', region(EXPLAINER, /<p class="priv">(.*?): <a href="\$\{privacyUrl\(\)\}"/, 'tpl')),
     fld('Privacy link', region(EXPLAINER, /<p class="priv">[^<]*<a href="\$\{privacyUrl\(\)\}"[^>]*>(.*?)<\/a>/, 'tpl')),
   ]);
-  // The account screens: the login's privacy line and the "Verify your email" screen (ui/screens/account.js).
+  // The account screens: the login's privacy line (ui/screens/account.js).
   sec('other', 'account', 'Account screens', [
     fld('Agree', region(ACCOUNT, /<p class="agree">(.*?)<\/p>/, 'tpl', { link: "${privacyLink('Privacy policy')}" })),
-    fld('Verify title', region(ACCOUNT, /verify-scr login-scr cc calm">\n\s+<div class="bar">.*\n\s+<div class="ttl"><b>(.*?)<\/b>/, 'tpl')),
-    fld('Verify hint', region(ACCOUNT, /data-keep-scroll="verify">\n\s+<div class="acchead">.*?\$\{bubble\(`(.*?)`, ''\)\}/, 'tpl', { email: '${esc(verifyEmail())}' })),
   ]);
   // A phone held on its side (the web): the page's own notice (index.html, shown by styles.css).
   sec('other', 'rotate', 'Phone on its side', [
     fld('Rotate', region(SHELL, /<div class="rotate" role="alert">.*?<p>(.*?)<\/p><\/div>/, 'tpl')),
   ]);
-  const em = { email: '${esc(gateEmail)}' }, em2 = { email: "${esc(gateEmail || 'This account')}" };
+  const em2 = { email: "${esc(gateEmail || 'This account')}" };
   const shellAt = (title, q, ph) => region(ACCOUNT, new RegExp(`shell\\('${title}', ${q}<p class="hint">(.*?)</p>`), q === '`' ? 'tpl' : 'sq', ph);
   sec('other', 'staging', 'Staging notices', [
     fld('Banner', [region(ACCOUNT, /<div class="ttl"><b>\$\{title\}<\/b><small>(.*?)<\/small>/, 'tpl'),
       region(ACCOUNT, /gated \? '((?:[^'\\]|\\.)+)' :/, 'sq')]),
     fld('Checking', region(ACCOUNT, /shell\('Staging', `[^`]*?<h2>(.*?)<\/h2>/, 'tpl')),
     fld('Not on the list', shellAt('Not on the list', '`', em2)),
-    fld('Verify email', shellAt('Verify your email', '`', em)),
     fld('No connection', shellAt('No connection', "'")),
     fld('Badge', region(ENVJS, /b\.textContent = '((?:[^'\\]|\\.)*)'/, 'sq')),
   ]);

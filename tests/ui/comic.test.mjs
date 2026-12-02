@@ -188,7 +188,7 @@ test('the remaining screens are Comic Chaos (calm); their dialogs and cards are 
 
 test('Find Match (searching, found) and the account screens in Comic Chaos: a VS card and bubbles as information, the actions as panels; the Google button keeps its own look; the screen titles never clipped; no Speed offer after a match', async () => {
   const { renderFind } = await import('../../src/ui/screens/find.js');
-  const { renderLogin, renderVerify, renderUsername } = await import('../../src/ui/screens/account.js');
+  const { renderLogin, renderUsername } = await import('../../src/ui/screens/account.js');
   ACCT.profile = { username: 'Bartholomew_Longname', wins: 3, losses: 2, draws: 0 }; ACCT.user = null;
   MM.search.on = true; MM.search.found = false; MM.search.since = Date.now();
   let html = renderFind();
@@ -201,7 +201,7 @@ test('Find Match (searching, found) and the account screens in Comic Chaos: a VS
   assert.equal(panels(html).length, 0, 'nothing to tap while the match loads');
   MM.search.on = false; MM.search.found = false;
   ACCT.profile = null;
-  for (const [name, h] of [['login', renderLogin()], ['verify', renderVerify()], ['username', renderUsername()]]) {
+  for (const [name, h] of [['login', renderLogin()], ['username', renderUsername()]]) {
     assert.match(h, /login-scr cc calm">/, name); assert.match(h, /class="acchead"[^>]*>.*?<span class="bub/, `${name}: a bubble says what it is for`);
   }
   assert.match(renderLogin(), /<button class="sso google"/, 'the Google button: its own guidelines\' look, never a panel');

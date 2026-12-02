@@ -55,5 +55,26 @@ function menuTop(first) {
   return `<div class="menu-top"><div class="menu-left">${left}${first ? '' : lineupButton()}</div>${chip}</div>`;   // (the Game lineup: once a match is finished here, ui/lineup.js)   // (sound and the rest: Settings)
 }
 
+// The menu always fits its screen (December 2026: in the iOS app, with "Continue match" up, How to Play, Settings and the
+// credit went below the home bar). The sizes come from the viewport (--u), but the app's screen is the viewport less its safe
+// areas (the notch, the home bar), and a fifth panel (Continue or Resume, Find Match) adds a row. After every draw of the
+// menu (ui/render.js) and on a resize, the menu is tightened a step at a time (data-fit 1 to 4, comic.css: smaller gaps,
+// the pals' row folded away, a smaller title and burst, lower panels, never under 44px a tap) until nothing overflows.
+export const MENU_FIT_MAX = 4;
+export function fitMenu(root) {
+  const m = root && root.querySelector && root.querySelector('main.scr.menu');
+  if (!m) return 0;
+  const foot = m.querySelector('.menu-foot') || m.lastElementChild;
+  const over = () => {                                  // (the foot pushed past the screen's content box: a transform mid-entrance never counts)
+    const mb = m.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(m).paddingBottom) || 0);
+    return !!foot && foot.getBoundingClientRect().bottom > mb + 1;
+  };
+  let k = 0;
+  m.removeAttribute('data-fit');
+  while (over() && k < MENU_FIT_MAX) m.dataset.fit = String(++k);
+  return k;
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { try { fitMenu(document.getElementById('app')); } catch (e) { /* (a nicety) */ } });
+
 // Setters for the names other modules reassign (an imported name is read-only there).
 export function setAcctLoading(v) { acctLoading = v; }

@@ -1,4 +1,5 @@
 // Accounts: signing in (Google, Apple, email: net/auth.js for the providers), the username, the account kept on this phone.
+import { busyOff, busyOn } from '../ui/busy.js';
 import { ownerAuto } from './owner.js';
 import { PLATFORM } from './platform.js';
 import { PROVIDERS, appleRevoke, providerSignIn, providerSignOut } from './auth.js';
@@ -72,7 +73,7 @@ export let loginFinishing = false;
  * page with no Firebase project set up have no gate. The admin's switch (config/staging/mode) Open takes the gate away:
  * read once as the page starts (fetchStagingMode), so switching back to Allowlist gates every new session. */
 export const GATED = typeof window !== 'undefined' && !!(window.TTC_ENV && window.TTC_ENV.staging) && !window.TTT_FIREBASE;
-export let gate = GATED ? 'checking' : 'ok';          // 'checking' | 'login' | 'verify' | 'denied' | 'offline' | 'ok'
+export let gate = GATED ? 'checking' : 'ok';          // 'checking' | 'login' | 'denied' | 'offline' | 'ok'
 export let gateEmail = '';
 export function gateOn() { return GATED && configured() && gate !== 'ok'; }
 function setGate(g) { if (gate !== g) { gate = g; render(); } }
@@ -99,15 +100,14 @@ function gateAsk(u, n) {
       onAuthUser(u, true); setGate('ok'); fetchReleases(); afterAccount(); commit();
       return;
     }
-    setGate(res && res.reason === 'unverified' ? 'verify' : 'denied');
+    setGate('denied');
   })().catch(() => { if (n === gateSeq) setGate('offline'); });
 }
-// The gate's buttons: check again (after verifying the email, or a network failure), send the verification link again, log out.
+// The gate's buttons: check again (after a network failure, or once added to the list), log out.
 export async function gateAct(act) {
   if (act === 'gate-out') { await logout(); gateEmail = ''; setGate('login'); return; }
   if (!(await connectQuiet())) { setGate('offline'); return; }
   const u = fb.auth.currentUser;
-  if (act === 'gate-resend' && u && !u.isAnonymous) { await fb.authM.sendEmailVerification(u).catch(() => {}); loginMsg = { ok: true, text: 'Sent. Check your inbox.' }; render(); return; }
   if (u) await u.reload().catch(() => {});
   gateUser(fb.auth.currentUser);
 }
@@ -224,11 +224,9 @@ export function deleteTemplate(id) {
   tplWrite(id, null);
   return true;
 }
-// Logged in: a proved email first (an email-and-password account), a username if there is none yet, then wherever the
-// player was heading.
+// Logged in: a username if there is none yet, then wherever the player was heading (no email verification: December 2026).
 export function afterAccount() {
   if (!acct.user || !acct.ready) return;
-  if (unverified()) { if (['login', 'username'].includes(state.screen)) { state.screen = 'verify'; loginMsg = null; loginFinishing = false; save(); } return; }
   if (loggedIn()) { flushLocal(); flushGuest().then(c => { if (c) refreshStats(true); }).catch(() => {}); }   // local matches still waiting to be recorded; a new account's guest matches from this device (tracking.js)
   if (!acct.profile || !acct.profile.username) { if (state.screen === 'login') { state.screen = 'username'; unameMsg = null; loginFinishing = false; save(); } return; }
   if (state.screen !== 'login' && state.screen !== 'username') return;
@@ -250,7 +248,7 @@ export async function needAccount(next) {
   afterLogin = next;
   if (loggedIn()) return true;
   loginMsg = null;
-  state.screen = acct.user && acct.ready ? (unverified() ? 'verify' : 'username') : 'login';
+  state.screen = acct.user && acct.ready ? 'username' : 'login';
   commit();
   if (!(await connectQuiet())) { loginMsg = { text: 'No connection. Check your internet and try again.' }; render(); }
   else if (loggedIn()) { afterAccount(); return false; }
@@ -305,7 +303,7 @@ export async function loginWith(how) {
     if (!loginMail) { loginMsg = { text: 'Enter your email address.' }; render(); return; }
     if (!loginPass) { loginMsg = { text: 'Enter a password.' }; render(); return; }
   }
-  loginBusy = true; loginMsg = null; render();
+  loginBusy = true; loginMsg = null; busyOn(how === 'create' ? 'Setting up your account…' : 'Signing in…'); render();   // (the overlay until the screen moves on, or the error: ui/busy.js)
   try {
     if (!(await connectQuiet())) throw { code: 'auth/network-request-failed' };
     const A = fb.authM;
@@ -314,10 +312,10 @@ export async function loginWith(how) {
       if (r === 'away') return;                                 // (the page is off to the provider; it comes back signed in)
       onAuthUser(fb.auth.currentUser);                          // signed in: on to the username or the menu, without waiting for the event
     }
-    else if (how === 'create') { const c = await A.createUserWithEmailAndPassword(fb.auth, loginMail, loginPass); A.sendEmailVerification(c.user).catch(() => {}); }   // (the address is proved before Find Match, hosting or a username: "Verify your email" next)
+    else if (how === 'create') await A.createUserWithEmailAndPassword(fb.auth, loginMail, loginPass);   // (straight in: no email verification, December 2026)
     else await A.signInWithEmailAndPassword(fb.auth, loginMail, loginPass);
     loginPass = '';
-  } catch (e) { logAuthError(e, how); loginMsg = authError(e, how); }
+  } catch (e) { logAuthError(e, how); loginMsg = authError(e, how); busyOff(); }
   loginBusy = false; render();
 }
 export async function loginReset() {
@@ -337,12 +335,12 @@ export async function saveUsername() {
   const el = document.getElementById('uname');
   unameDraft = el ? el.value.trim() : unameDraft;
   if (!/^[A-Za-z0-9_]{3,16}$/.test(unameDraft)) { unameMsg = '3 to 16 letters, numbers or underscores.'; render(); return; }
-  loginBusy = true; unameMsg = null; render();
+  loginBusy = true; unameMsg = null; busyOn('Setting up your account…'); render();
   try {
     const r = await call('claimUsername', Object.assign({ username: unameDraft }, testerTag() ? { tag: testerTag() } : {}));   // (the ?t= tag this phone first opened with: the sign-up's source)
-    if (!r.ok) unameMsg = r.reason;
+    if (!r.ok) { unameMsg = r.reason; busyOff(); }
     else { devAct('acct-made', guestSignedUp() ? 'prompt' : 'other'); flushGuest().then(c => { if (c) refreshStats(true); }).catch(() => {}); }   // (the profile may already be in: then here, else afterAccount)   // a new account: this device's guest matches go over to it (flushGuest, once logged in); from the prompt or not
-  } catch (e) { unameMsg = "Couldn't save it. Check your connection and try again."; }
+  } catch (e) { unameMsg = "Couldn't save it. Check your connection and try again."; busyOff(); }
   loginBusy = false; render();                   // once saved, the profile arrives and the screen moves on
 }
 export async function logout() {
@@ -350,57 +348,9 @@ export async function logout() {
   if (fb && fb.auth) await fb.authM.signOut(fb.auth).catch(() => {});
   await providerSignOut();
   rememberAccount(false); cacheMe(null); clearStats();
-  loginFinishing = false; loginPending(null); verifyAsked = false;
+  loginFinishing = false; loginPending(null);
   acct = { user: null, profile: null, active: null, ready: true };
   setProf(null); state.screen = 'menu'; commit();
-}
-
-/* ----- email verification: an email-and-password account proves its address first -----
- * Find Match, hosting and the username need a verified email (the server refuses an unproved one with { verify: true }:
- * functions/index.js needAccount); Google's and Apple's accounts are proved by the provider. The sign-up sends the link;
- * the "Verify your email" screen (ui/screens/account.js renderVerify) has Continue, Send the link again and Log out. */
-export let verifyAsked = false;                     // the server refused a call until the email is proved
-// This account still has to prove its address: an email-and-password account whose email is not verified, made after
-// the cutoff (config/verify/since, as the server has it: functions/index.js grandfathered). An account from before it is
-// grandfathered, treated as verified; with no cutoff set yet, every account is.
-export let verifySince = null;
-export function setVerifySince(v) { verifySince = Number.isFinite(v) ? v : null; }
-export function grandfathered(u) {
-  if (verifySince == null) return true;
-  const made = Date.parse(u && u.metadata && u.metadata.creationTime);
-  return Number.isFinite(made) && made < verifySince;
-}
-export function unverified() {
-  const u = fb && fb.auth && fb.auth.currentUser;
-  return !!(u && !u.isAnonymous && !u.emailVerified && (u.providerData || []).some(p => p && p.providerId === 'password') && !grandfathered(u));
-}
-export function verifyEmail() { const u = fb && fb.auth && fb.auth.currentUser; return (u && u.email) || (acct.user && acct.user.email) || ''; }
-// The server refused a call until the email is proved (connect.js call): the verify screen, where the player was on
-// their way into an account feature (never over a match or a game screen: a stray report from there changes nothing).
-export function needVerify() {
-  verifyAsked = true;
-  if (!['login', 'username', 'find', 'friend', 'profile', 'menu', 'verify'].includes(state.screen) && !(state.screen === 'setup' && state.online && state.online.role === 'host')) return;
-  if (state.screen !== 'verify') { state.screen = 'verify'; loginMsg = null; render(); }
-}
-// The verify screen's buttons: Continue (the account read afresh; verified, a fresh token, then on to wherever the player
-// was heading: the username, Find Match, hosting, the menu), Send the link again.
-export async function verifyAct(act) {
-  if (loginBusy) return;
-  if (!(await connectQuiet())) { loginMsg = { text: 'No connection. Check your internet and try again.' }; render(); return; }
-  const u = fb.auth.currentUser;
-  if (!u || u.isAnonymous) { state.screen = 'login'; commit(); return; }
-  loginBusy = true; loginMsg = null; render();
-  if (act === 'verify-resend') {
-    try { await fb.authM.sendEmailVerification(u); loginMsg = { ok: true, text: 'Sent. Check your inbox.' }; }
-    catch (e) { loginMsg = authError(e) || { text: "Couldn't send it. Try again in a minute." }; }
-    loginBusy = false; render(); return;
-  }
-  try { await u.reload(); } catch (e) { /* (offline: the flag as it was) */ }
-  loginBusy = false;
-  if (!u.emailVerified) { loginMsg = { text: 'Not verified yet. Open the link in the email, then tap Continue.' }; render(); return; }
-  await u.getIdToken(true).catch(() => {});                      // (the server reads the flag from the token)
-  verifyAsked = false; loginFinishing = true; state.screen = 'login';   // "Logging you in…" until the profile says where next
-  afterAccount(); commit();
 }
 
 /* ----- deleting the account (the profile's Delete account, after a Yes) -----
@@ -413,23 +363,23 @@ export function askDelete() { delState = 'ask'; render(); }
 export function cancelDelete() { if (delState !== 'busy') { delState = null; render(); } }
 export async function deleteAccount() {
   if (delState === 'busy' || !acct.user) return;
-  delState = 'busy'; render();
+  delState = 'busy'; busyOn('Deleting account…'); render();
   try {
     if (!(await connectQuiet())) throw { code: 'auth/network-request-failed' };
     let apple = 'none';                                          // an account that signs in with Apple: its Apple token revoked first (net/auth.js appleRevoke)
     try { apple = await appleRevoke(fb); }
     catch (e) { logAuthError(e, 'apple-revoke'); }               // (a revocation that fails is logged; the deletion goes ahead)
-    if (apple === 'cancelled') { delState = { error: 'Confirm with Apple to delete your account.' }; render(); return; }
+    if (apple === 'cancelled') { delState = { error: 'Confirm with Apple to delete your account.' }; busyOff(); render(); return; }
     await call('deleteAccount', {});
   } catch (e) {
     const d = (e && e.details) || {};
     delState = { error: d.playing ? 'Finish or leave your match first.' : /network/.test(String(e && e.code)) ? 'No connection. Check your internet and try again.' : "Couldn't delete the account. Try again." };
-    render(); return;
+    busyOff(); render(); return;
   }
   delState = null;
   pendingLocal([]); holdResume(null);                            // nothing of the account stays on this phone
   await logout();
-  setMenuNote('Account deleted'); render();
+  busyOff(); setMenuNote('Account deleted'); render();
 }
 
 // Setters for the names other modules reassign (an imported name is read-only there).

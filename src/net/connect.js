@@ -1,6 +1,6 @@
 // The connection: the Firebase project's config, the SDK fetched on first use, the server's time and
 // its callable functions.
-import { needVerify, onAuthUser, redirectPending, setVerifySince } from './accounts.js';
+import { onAuthUser, redirectPending } from './accounts.js';
 import { setFindOn } from './matchmaking.js';
 import { NATIVE, clientInfo } from './platform.js';
 import { setReleases, setTimerDefault } from './releases.js';
@@ -78,7 +78,6 @@ export function loadFirebase() {
     m.onValue(m.ref(db, '.info/serverTimeOffset'), s => { serverOffset = s.val() || 0; });
     m.onValue(m.ref(db, '.info/connected'), s => onConnected(!!s.val()));
     m.onValue(m.ref(db, 'features/findMatch'), s => setFindOn(s.val() === true), () => {});
-    m.onValue(m.ref(db, 'config/verify/since'), s => setVerifySince(s.val()), () => {});   // (email verification's cutoff: accounts made before it are grandfathered, accounts.js)
     m.onValue(m.ref(db, 'releases'), s => setReleases(s.val() || {}), () => {});
     m.onValue(m.ref(db, 'config/timer/spec'), s => setTimerDefault(s.val()), () => {});   // (the admin's Timer: Find Match's clock, a friend room's default)
     if (!mock) { onAuthUser(f.auth.currentUser); authM.onAuthStateChanged(f.auth, u => onAuthUser(u)); }
@@ -170,7 +169,6 @@ async function appCheck(app, base, hook) {
 export function call(name, data) {
   return fb.fnM.httpsCallable(fb.fns, name)(Object.assign({}, data || {}, { client: clientInfo() })).then(r => r.data, e => {
     if (e && e.details && e.details.update === true) { mustUpdate(); render(); }   // too old for the server: "Please update" (ui/update.js)
-    if (e && e.details && e.details.verify === true) needVerify();                 // an email not yet proved: "Verify your email" (net/accounts.js)
     throw e;
   });
 }

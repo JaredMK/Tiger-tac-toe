@@ -17,11 +17,12 @@ import { renderMini } from './mini.js';
 import { physPaint } from './physics.js';
 import { repMark, repStop } from './replay.js';
 import { runPaint } from './runner.js';
-import { renderGate, renderLogin, renderUsername, renderVerify } from './screens/account.js';
-import { gateOn } from '../net/accounts.js';
+import { renderGate, renderLogin, renderUsername } from './screens/account.js';
+import { gate, gateOn } from '../net/accounts.js';
+import { busyKey, renderBusy } from './busy.js';
 import { renderUpdate, updateNeeded } from './update.js';
 import { renderFind, renderIntro } from './screens/find.js';
-import { renderMenu } from './screens/menu.js';
+import { fitMenu, renderMenu } from './screens/menu.js';
 import { renderFriend, renderJoin, renderJoinAsk, renderNewAsk } from './screens/online.js';
 import { renderHistory, renderLeaderboard, renderProfHist, renderProfile } from './screens/profile.js';
 import { renderSandbox } from './sandbox.js';
@@ -45,6 +46,7 @@ import { playFlash } from './turns.js';
 // too shows a plain card with Main menu, so there is always a way on. (November 2026: a claimed Race square's
 // miniature threw and the board never came back from the square.)
 let rendering = 0, renderFails = 0;
+busyKey(() => (gateOn() ? 'gate:' + gate : state.screen), () => render());   // (the busy overlay ends when the screen it was raised on is left: ui/busy.js)
 export function render() {
   if (rendering) return;                                        // (a render from inside a render: the one under way draws the state as it stands)
   rendering = 1;
@@ -82,7 +84,7 @@ function renderNow() {
   const boards = entering ? [] : KEEP_BOARDS.map(sel => [sel, app.querySelector(sel)]).filter(([, e]) => e);
   const stale = matchStale();                                   // (a match with a mini-game this version lacks: its screen alone, no turn bar, menu or reactions around it)
   app.classList.toggle('rxon', reactOn() && !stale);             // (an online match: the reactions' strip at the bottom, kept the whole match)
-  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + renderNewAsk() + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '');
+  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + renderNewAsk() + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
   if (!boards.length) app.innerHTML = html;
   else {
     const fresh = document.createElement('div');
@@ -98,6 +100,7 @@ function renderNow() {
   animate();
   busFly();
   try { aimTail(app); } catch (e) { /* (no layout here: the tail at its default) */ }                                             // the turn bubble's tail at the side on the move (ui/turnbar.js)
+  fitMenu(app);                                               // the main menu tightened until it fits the screen less its safe areas (ui/screens/menu.js)
   fitLineupArt(app);                                          // the Game lineup's art: each board miniature scaled to its card (ui/lineup.js)
   cardFly();                                                  // cards and tiles a move moves: each from where it was (ui/cardfly.js), before anchorFx sets their time
   anchorFx();
@@ -172,7 +175,6 @@ export function renderMain() {
   if (state.screen === 'howto') return renderHowTo();
   if (state.screen === 'settings') return renderSettings();
   if (state.screen === 'username') return renderUsername();
-  if (state.screen === 'verify') return renderVerify();     // an email-and-password account proving its address first
   if (state.screen === 'find') return renderFind();
   if (state.screen === 'leaderboard') return renderLeaderboard();
   if (state.screen === 'profile') return renderProfile();

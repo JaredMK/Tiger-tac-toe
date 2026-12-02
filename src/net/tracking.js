@@ -4,7 +4,7 @@ import { playerName } from '../core/match.js';
 import { matchStats } from '../core/stats.js';
 import { quitFacts } from '../core/quit.js';
 import { other } from '../core/util.js';
-import { acct, connectQuiet, hadAccount, loggedIn, unverified } from './accounts.js';
+import { acct, connectQuiet, hadAccount, loggedIn } from './accounts.js';
 import { call, configured, fb } from './connect.js';
 import { isMM } from './matchmaking.js';
 import { setupTypes } from '../ui/screens/setup.js';
@@ -297,7 +297,7 @@ export function matchLog(e) {
 // server's `report` keeps it and alerts the admin; true only once it answered ok, so "Thanks" is never shown for a
 // report that did not arrive (no connection, refused, too many in a minute).
 const REPORT_WHERE = { board: 'board', mini: 'mini', win: 'win', review: 'review', 'review-mini': 'review', menu: 'menu', howto: 'howto', profile: 'profile', setup: 'setup', join: 'join', find: 'find' };
-export const reportWhere = () => REPORT_WHERE[state.screen] || (/^(login|signup|verify|username|account|gate)/.test(String(state.screen)) ? 'account' : 'other');
+export const reportWhere = () => REPORT_WHERE[state.screen] || (/^(login|signup|username|account|gate)/.test(String(state.screen)) ? 'account' : 'other');
 export const reportMatch = () => devMatch();
 export async function sendReport(note, where) {
   if (!configured()) return false;
@@ -413,7 +413,7 @@ export function guestTapped() { gs.tapped = true; gsave(); }
 export function guestSignedUp() { const via = gs.tapped; gs.carry = gs.list.length > 0; gs.tapped = false; gsave(); return via; }
 let flushingGuest = false;
 export async function flushGuest() {
-  if (!gs.carry || flushingGuest || !loggedIn() || !fb || !fb.fns || unverified()) return false;
+  if (!gs.carry || flushingGuest || !loggedIn() || !fb || !fb.fns) return false;
   flushingGuest = true;
   try {
     while (gs.list.length) {
@@ -427,7 +427,7 @@ export async function flushGuest() {
   return true;
 }
 export async function flushLocal() {
-  if (flushingLocal || !loggedIn() || !fb || !fb.fns || unverified()) return;   // (an email not yet proved: the server would refuse; kept for later)
+  if (flushingLocal || !loggedIn() || !fb || !fb.fns) return;
   flushingLocal = true;
   try {
     for (const r of pendingLocal()) {

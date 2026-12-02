@@ -1,5 +1,5 @@
-// The login, username and "Verify your email" screens.
-import { acct, gate, gateEmail, loginBusy, loginFinishing, loginMail, loginMsg, loginPass, unameDraft, unameMsg, verifyEmail } from '../../net/accounts.js';
+// The login and username screens (no email verification: December 2026).
+import { acct, gate, gateEmail, loginBusy, loginFinishing, loginMail, loginMsg, loginPass, unameDraft, unameMsg } from '../../net/accounts.js';
 import { PLATFORM, privacyUrl } from '../../net/platform.js';
 import { esc } from '../app.js';
 import { connectWhy } from '../../net/connect.js';
@@ -24,8 +24,6 @@ export function renderGate() {
     <div class="setup-box">${body}</div></main>`;
   const out = '<button class="btn" data-act="gate-out">Log out</button>';
   if (gate === 'login') return renderLogin(true);
-  if (gate === 'verify') return shell('Verify your email', `<p class="hint">Open the verification link sent to <b>${esc(gateEmail)}</b>, then tap Continue.</p>
-    ${loginMsg ? `<div class="status ok" role="status">${esc(loginMsg.text)}</div>` : ''}<button class="primary" data-act="gate-retry">Continue</button><button class="btn" data-act="gate-resend">Send the link again</button>${out}`);
   if (gate === 'denied') return shell('Not on the list', `<p class="hint"><b>${esc(gateEmail || 'This account')}</b> is not on the staging list. Ask the admin to add it, then tap Check again.</p>
     <button class="primary" data-act="gate-retry">Check again</button>${out}`);
   if (gate === 'offline') return shell('No connection', '<p class="hint">Check your internet, then try again.</p><button class="primary" data-act="gate-retry">Try again</button>' + (connectWhy ? `<p class="hint" style="font-size:11px;opacity:.7;word-break:break-word">${esc(connectWhy)}</p>` : ''));   // (what failed, small, so a phone with no developer tools can say why)
@@ -54,21 +52,6 @@ export function renderLogin(gated) {
       <div class="row2"><button class="btn go" data-act="login-email"${off}>Log in</button><button class="btn" data-act="login-create"${off}>Create account</button></div>
       <button class="link wide" data-act="login-reset"${off}>Forgot password?</button>
       <p class="agree">By continuing you agree to the ${privacyLink('Privacy policy')}.</p>
-    </div></main>`;
-}
-// An email-and-password account proves its address before Find Match, hosting or a username (the server refuses until
-// then: { verify: true }, net/accounts.js needVerify). Continue checks again, the link can be sent again, or log out.
-export function renderVerify() {
-  const off = loginBusy ? ' disabled' : '';
-  return `<main class="scr setup acct-scr verify-scr login-scr cc calm">
-    <div class="bar"><button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>
-      <div class="ttl"><b>Verify your email</b></div></div>
-    <div class="setup-box" data-keep-scroll="verify">
-      <div class="acchead"><span class="accfaces" aria-hidden="true">${toon('X')}${toon('O')}</span>${bubble(`We sent a link to <b>${esc(verifyEmail())}</b>. Open it, then tap Continue.`, '')}</div>
-      ${loginMsg ? `<div class="${loginMsg.ok ? 'status ok' : 'warn'}" role="status">${esc(loginMsg.text)}</div>` : ''}
-      <button class="primary" data-act="verify-retry"${off}>Continue</button>
-      <button class="btn" data-act="verify-resend"${off}>Send the link again</button>
-      <button class="link wide" data-act="logout">Log out</button>
     </div></main>`;
 }
 export function renderUsername() {

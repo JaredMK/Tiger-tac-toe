@@ -859,8 +859,6 @@ Privacy link: Privacy policy
 
 ## Account screens [account]
 Agree: By continuing you agree to the {link}.
-Verify title: Verify your email
-Verify hint: We sent a link to <b>{email}</b>. Open it, then tap Continue.
 
 ## Phone on its side [rotate]
 Rotate: Rotate your phone
@@ -869,6 +867,5 @@ Rotate: Rotate your phone
 Banner: Staging: for testers on the list only
 Checking: Checking access…
 Not on the list: <b>{email}</b> is not on the staging list. Ask the admin to add it, then tap Check again.
-Verify email: Open the verification link sent to <b>{email}</b>, then tap Continue.
 No connection: Check your internet, then try again.
 Badge: STAGING

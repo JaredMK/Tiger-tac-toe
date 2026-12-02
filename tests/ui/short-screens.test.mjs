@@ -43,3 +43,13 @@ test('Play Computer says "Computer difficulty" (not "Level"), in both of its set
   assert.match(setup, /<span>Computer difficulty<\/span>/);
   assert.doesNotMatch(setup, /cap\('level'\)/);
 });
+
+test('the main menu fits the app\'s screen with "Continue match" (December 2026): tightened a step at a time after each draw and on a resize (checked in Chromium on every iPhone size by npm run check:menu)', () => {
+  const menu = readFileSync(new URL('../../src/ui/screens/menu.js', import.meta.url), 'utf8'), render = readFileSync(new URL('../../src/ui/render.js', import.meta.url), 'utf8');
+  assert.match(menu, /export function fitMenu\(root\)/);
+  assert.match(menu, /while \(over\(\) && k < MENU_FIT_MAX\) m\.dataset\.fit = String\(\+\+k\);/);
+  assert.match(render, /fitMenu\(app\);/);
+  assert.match(comic, /\.scr\.menu\.cc\[data-fit\] \.menu-card \{ gap: 10px; \}/, "step 1 (any step)");
+  for (const k of [2, 3, 4]) assert.match(comic, new RegExp(`data-fit="${k}"`), `step ${k}`);
+  assert.match(comic, /\[data-fit="4"\] \.menu-card > \.pn \{ height: 46px; \}/, 'a panel never under 44px');
+});

@@ -3730,7 +3730,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .explain, .vsintro { padding: max(20px, var(--sat)) max(16px, var(--sar)) max(20px, var(--sab)) max(16px, var(--sal)); }
 #app > .ask, .flash.repdlg { padding: var(--sat) var(--sar) var(--sab) var(--sal); }
 
-/* ---------- the privacy policy's links, "Verify your email", Delete account (App Store requirements) ---------- */
+/* ---------- the privacy policy's links, Delete account (App Store requirements) ---------- */
 .menu-foot { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
 .menu-foot .credit { margin-top: 0; }
 .privacy { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--muted); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }

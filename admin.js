@@ -352,7 +352,7 @@ function accessCard() {
     <div class="tabs seg" role="group" aria-label="Staging access"><button data-stmode="open" aria-pressed="${open}">Open</button><button data-stmode="allowlist" aria-pressed="${!open}">Allowlist</button></div>
     <p class="note">${open ? 'Open: anyone with the link can play staging, locally without logging in, and log in or sign up for online play. The list below is kept for switching back.' : 'Allowlist: only the accounts below (and you) get past the gate.'} New sessions follow a change at once; the admin page and Admin only games stay yours either way.</p></div>
     <div class="card ctl" id="accessCard"><h2>Who can use staging</h2>
-    <p class="note">${open ? 'Used while access is Allowlist. ' : ''}Only these accounts can open staging.tictacchaos.com (and you, the admin). A new tester logs in with Google, or creates an account with this email and verifies it.</p>
+    <p class="note">${open ? 'Used while access is Allowlist. ' : ''}Only these accounts can open staging.tictacchaos.com (and you, the admin). A new tester logs in with Google or Apple, or creates an account with this email.</p>
     <ul class="rels">${rows.map(([k, e]) => `<li><span class="rn">${esc(e)}</span><button class="btn" data-allowdel="${esc(k)}">Remove</button></li>`).join('') || '<li><span class="rn">Nobody yet</span></li>'}</ul>
     <div class="tbar"><input id="allowAdd" type="email" placeholder="email@example.com" autocomplete="off" style="min-width:min(100%,260px)"><button class="btn" data-act="allowadd">Add</button></div></div>`;
 }

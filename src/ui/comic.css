@@ -868,3 +868,34 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
   .cc .win-card:has(.acctask) .endhero .winburst svg { max-height: calc(14 * var(--u)); }
   .cc .acctask { margin-top: 4px; padding: 6px 8px; } .cc .acctask > p { font-size: 15px; margin-bottom: 4px; } .cc .acctask .pn { height: 44px; }
 }
+
+/* ----- The busy overlay (December 2026, ui/busy.js): signing in, setting up or deleting the account. It covers the whole page
+   (safe areas included), takes every tap, and shows a spinner and a short line in an ink-framed card. ----- */
+#app > .busyov, .busyov { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: color-mix(in srgb, var(--paper, #fff8e7) 78%, transparent); touch-action: none; -webkit-user-select: none; user-select: none; animation: busyin .18s ease-out both; }
+.busyov .busycard { display: flex; align-items: center; gap: 14px; padding: 16px 22px; margin: 0 16px; max-width: calc(100% - 32px); box-sizing: border-box; background: #fff; border: 3px solid var(--ink); border-radius: 14px; font: 400 22px/1.15 'Bangers', sans-serif; letter-spacing: .04em; color: var(--ink); }
+.busyov .busyspin { flex: none; width: 30px; height: 30px; box-sizing: border-box; border: 4px solid var(--ink); border-right-color: transparent; border-radius: 50%; animation: lvspin .8s linear infinite; }
+@keyframes busyin { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .busyov { animation: none; } .busyov .busyspin { animation-duration: 2s; } }
+
+/* ----- The main menu tightened to fit (December 2026, ui/screens/menu.js fitMenu: data-fit 1 to 4, a step at a time until
+   nothing overflows the screen less its safe areas; "Continue match" or Find Match adds a panel). Taps stay 44px or more. ----- */
+.scr.menu.cc[data-fit] { padding-top: calc(var(--pad) + 50px); padding-bottom: 6px; }
+.scr.menu.cc[data-fit] .menu-card { gap: 10px; }
+.scr.menu.cc[data-fit] .ccpals { margin: -8px 0 -2px; }
+.scr.menu.cc[data-fit] .ccpals .pal { width: 44px; height: 44px; }
+.scr.menu.cc[data-fit] .menu-card > .pn { height: 54px; }
+.scr.menu.cc[data-fit] .menu-foot .credit { min-height: 40px; }
+.scr.menu.cc[data-fit="2"] .title .ttop, .scr.menu.cc[data-fit="3"] .title .ttop, .scr.menu.cc[data-fit="4"] .title .ttop { font-size: 38px; }
+.scr.menu.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .title .chaos { width: min(210px, 62vw); margin: -8px auto -10px; }
+.scr.menu.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .menu-card > .pn { height: 50px; }
+.scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccpals { display: none; }   /* (the pals and their bubble are decoration: folded away before any control shrinks further) */
+.scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .menu-card { gap: 9px; }
+.scr.menu.cc[data-fit="4"] .title .ttop { font-size: 32px; }
+.scr.menu.cc[data-fit="4"] .title .chaos { width: min(160px, 50vw); margin: -6px auto -8px; }
+.scr.menu.cc[data-fit="4"] .menu-card > .pn { height: 46px; }
+.scr.menu.cc[data-fit="4"] .menu-card > .pn > b { font-size: 24px; }
+.scr.menu.cc[data-fit="4"] .ccsmall .pn { min-height: 44px; }
+.scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall { flex-wrap: nowrap; gap: 10px; padding-right: 6px; }   /* How to Play and Settings share one row on the narrowest phone too */
+.scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall .pn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; gap: 6px; }
+.scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall .pn b { font-size: 17px; white-space: nowrap; }
+@media (max-width: 340px) { .scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall .pn b { font-size: 15px; letter-spacing: .02em; } .scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccsmall .pn svg { width: 24px; height: 24px; } }

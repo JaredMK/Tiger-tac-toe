@@ -148,29 +148,14 @@ test('rules: a phone cannot write ratings, records, profiles, usernames, the lea
   await denied(p.write(`profiles/${p.uid}/wins`, 50), 'your public profile');
 });
 
-test('email verification: an email-and-password account made after the cutoff proves its address before a username, Find Match or hosting ({ verify: true } until then); one made before it is grandfathered; a guest still joins a room', async () => {
-  await put('config/verify/since', null);
-  const old = await player(null, { noName: true, unverified: true });                    // made before any cutoff (production's accounts before the release)
-  assert.deepEqual(await old.call('claimUsername', { username: 'Oldtimer' }), { ok: true, username: 'Oldtimer' }, 'no cutoff yet: every account is grandfathered');
-  const older = await player(null, { noName: true, unverified: true });
-  await wait(1100); await put('config/verify/since', Date.now()); await wait(1100);     // the cutoff (the release's deploy, scripts/set-releases.js verify1)
+test('no email verification (December 2026): an email-and-password account whose address was never proved claims a username, finds a match, hosts and records, whatever config/verify/since says', async () => {
+  await put('config/verify/since', Date.now() - 60000);                               // (the old cutoff still in the database: read by nothing now)
   const p = await player(null, { noName: true, unverified: true });
-  const refused = (promise, what) => assert.rejects(promise, e => /failed-precondition/.test(String(e.code)) && !!(e.details && e.details.verify === true) && /Verify your email/.test(String(e.message)), `${what} should ask for the email to be verified`);
-  await refused(p.call('claimUsername', { username: 'Unproved' }), 'a username');
-  await refused(p.call('findMatch', {}), 'Find Match');
-  await refused(p.call('openRoom', { name: 'U', side: 'X', setup: { games: { ttt: true }, timer: 0, hostPick: 'X' } }), 'hosting');
-  await refused(p.call('recordLocal', { id: 'unproved01', side: 'X', final: {} }), 'a local record');
-  assert.equal(await get(`usernames/unproved`), null, 'nothing claimed');
-  const host = await player('Proved_Host');
-  const code = await openRoom(host, { games: { ttt: true }, timer: 0 });
-  assert.equal((await p.call('joinRoom', { code, name: 'Guesty' })).ok, true, 'joining a friend room needs no proved email (a guest without an account may too)');
-  await verifyEmailOf(p.uid); await p.auth.currentUser.getIdToken(true);     // the link in the email opened: a fresh token carries the flag
   assert.deepEqual(await p.call('claimUsername', { username: 'Unproved' }), { ok: true, username: 'Unproved' });
   assert.equal((await p.call('findMatch', {})).status, 'searching');
   await p.call('cancelSearch', {});
-  assert.deepEqual(await older.call('claimUsername', { username: 'Older_One' }), { ok: true, username: 'Older_One' }, 'an unproved account from before the cutoff: grandfathered, as if verified');
-  assert.equal((await older.call('findMatch', {})).status, 'searching');
-  await older.call('cancelSearch', {});
+  const code = await openRoom(p, { games: { ttt: true }, timer: 0 });
+  assert.ok(code, 'hosting');
   await put('config/verify/since', null);
 });
 

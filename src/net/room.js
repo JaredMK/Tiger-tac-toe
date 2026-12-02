@@ -159,7 +159,6 @@ export async function hostRoom(code, resume) {
       if (JSON.stringify(now) !== JSON.stringify(sent)) await dbSetup(now);
     } catch (e) {
       if (state.online !== o) return;
-      if (e && e.details && e.details.verify) { state.online = null; state.setup.mode = 'two'; setNet('idle', ''); setAfterLogin('host'); commit(); return; }   // an email not yet proved: "Verify your email" is up (connect.js call); the room opens once it is
       setNet('error', e && /permission/i.test(String(e.code)) ? String(e.message) : "Couldn't open a room. Check your internet connection (switching to Wi-Fi helps) and try again."); commit(); return;
     }
   }
