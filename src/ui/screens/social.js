@@ -25,28 +25,29 @@ const nameBtn = (uid, name) => `<button class="sonm" data-act="profile" data-uid
 const row = (uid, name, btns, sub = '', wide = false) => `<div class="sorow${wide ? ' wide' : ''}">${nameBtn(uid, name)}${sub ? `<small class="sosub">${sub}</small>` : ''}<span class="sobtns">${btns}</span></div>`;
 const more = (uid, name, where, ch) => pill('so-more', '⋯', `${uidA(uid, name)} data-where="${where}"${ch ? ` data-ch="${esc(ch)}"` : ''} aria-label="More: block or report ${esc(name)}"`, 'somore');
 
-// Play Human (December 2026 rework): Join with a code at the top (the code carries Live or Daily); otherwise Live or Daily,
-// then Random (paired with anyone: live, Find Match; daily, the next player waiting, or the queue), Challenge a friend
-// (the challenges and friend requests waiting counted on it) or Invite with a code (a room that starts as the friend joins).
-const KIND_TX = { live: '5 minutes each, +5 s a move. Run out of time and you lose.', daily: 'A day for each move. Play many at once.' };
+// Play Human (December 2026 rework; laid out again the same month): "Start a game": Game length (Live or Daily), then
+// Play against: Challenge a friend (by username, or a code to share: the challenges and friend requests waiting counted
+// on it) or Find opponent (paired with anyone: live, Find Match; daily, the next player waiting, or the queue); then, set
+// apart at the bottom, Join with a code (the code carries Live or Daily).
+const KIND_TX = { live: '+5 s a move. Run out of time, you lose.', daily: 'Play many daily games at once.' };
 export function renderHuman() {
   const dly = challengeKind === 'daily', nf = loggedIn() ? inboxCount() : 0;
   const randOk = findVisible(), seek = dly && loggedIn() && seeking;
-  const kindRow = `<div class="sokind" role="radiogroup" aria-label="Live or Daily">${[['live', 'Live', 'play now'], ['daily', 'Daily', 'a day a move']].map(([v, l, sub]) => `<button class="pk${challengeKind === v ? ' on' : ''}" role="radio" aria-checked="${challengeKind === v}" data-act="so-kind" data-v="${v}"><b>${l}</b><small>${sub}</small></button>`).join('')}</div>`;
-  const rand = !randOk ? '<button class="pn w soon" disabled style="--k:3"><b>Random</b><i class="ptag">soon</i></button>'
-    : panel('rand-go', seek ? 'Looking…' : seekBusy ? 'Joining…' : 'Random', { tag: dly ? 'next player waiting' : 'anyone online', cls: 'c', k: 3, attrs: seek || seekBusy ? ' disabled' : '' });
+  const kindRow = `<div class="sokind" role="radiogroup" aria-label="Game length">${[['live', 'Live', '5 min each'], ['daily', 'Daily', '24h per move']].map(([v, l, sub]) => `<button class="pk${challengeKind === v ? ' on' : ''}" role="radio" aria-checked="${challengeKind === v}" data-act="so-kind" data-v="${v}"><b>${l}</b><small>${sub}</small></button>`).join('')}</div>`;
+  const rand = !randOk ? '<button class="pn w soon" disabled style="--k:4"><b>Find opponent</b><i class="ptag">soon</i></button>'
+    : panel('rand-go', seek ? 'Looking…' : seekBusy ? 'Joining…' : 'Find opponent', { tag: dly ? 'next player waiting' : 'anyone online', cls: 'c', k: 4, attrs: seek || seekBusy ? ' disabled' : '' });
   return `<main class="scr setup human-scr cc calm">
-    <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Play Human</b></div></div>
+    <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Start a game</b></div></div>
     <div class="setup-box" data-keep-scroll="human">
-    ${panel('join-go', 'Join with a code', { tag: 'got a code?', cls: 'y', k: 1 })}
-    <h3 class="hh"><span>Or start a game</span></h3>
+    <h3 class="hh"><span>Game length</span></h3>
     ${kindRow}
     <p class="sohint sokindtx">${KIND_TX[dly ? 'daily' : 'live']}</p>
-    <div class="hmways">${rand}
-    ${panel('friend-go', `Challenge a friend${nf ? `<i class="sobadge" aria-label="${nf} waiting">${nf}</i>` : ''}`, { tag: 'by username', cls: 'r fr', k: 4 })}
-    ${panel('host', 'Invite with a code', { tag: 'make a room', cls: 'w', k: 5 })}</div>
+    <h3 class="hh"><span>Play against</span></h3>
+    <div class="hmways">${panel('friend-go', `Challenge a friend${nf ? `<i class="sobadge" aria-label="${nf} waiting">${nf}</i>` : ''}`, { tag: 'username or code', cls: 'r fr', k: 3 })}
+    ${rand}</div>
     ${seek ? '<p class="sohint" role="status">Looking for a daily opponent. Your game shows up in Active Games. <button class="delq" data-act="games">Active Games ›</button></p>' : ''}
     ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
+    <div class="hmjoin"><p class="sohint">Friend sent you a code?</p>${panel('join-go', 'Join with a code', { cls: 'y', k: 5 })}</div>
     </div></main>`;
 }
 
@@ -55,7 +56,7 @@ export function renderFriend() {
   const t = now();
   let top;
   if (!loggedIn()) {
-    top = `<div class="sosec"><p class="sohint">Log in to find friends by username and challenge them.</p>${panel('so-login', 'Log in', { cls: 'y', k: 1 })}</div>`;
+    top = `<div class="sosec"><p class="sohint">Log in to challenge a friend by username or share a code.</p>${panel('so-login', 'Log in', { cls: 'y', k: 1 })}</div>`;
   } else {
     const users = search.users;
     const res = users == null ? (search.busy ? '<p class="sohint" role="status">Searching…</p>' : '')
@@ -71,6 +72,7 @@ export function renderFriend() {
     const dly = challengeKind === 'daily';
     top = `<p class="sohint sokindtx">${dly ? '<b>Daily</b> challenges: a day a move. They have 3 days to accept.' : '<b>Live</b> challenges: 5 minutes each, +5 s a move. They have 5 minutes to accept.'}</p><div class="sosec"><label class="sosearch"><span class="sr">Find a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Find a player by username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
       <div class="sores" aria-live="polite">${res}</div></div>
+      <div class="sosec soinv"><h3 class="hh"><span>Or invite with a code</span></h3><p class="sohint">The game starts when your friend joins.</p><div class="soinvb">${pill('host-share', 'Share code', '', 'go')}${pill('host-copy', 'Copy invite')}</div></div>
       ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
       ${inbox.length ? `<h3 class="hh"><span>Waiting for you</span></h3><div class="solist">${inbox.join('')}</div>` : ''}
       <h3 class="hh"><span>Friends</span><small>${friends.length || ''}</small></h3><div class="solist">${friends.length ? friends.map(f => row(f.uid, f.name, pill('so-ch', challengeKind === 'daily' ? 'Daily' : 'Challenge', uidA(f.uid, f.name), 'go'))).join('') : '<p class="sohint">No friends yet. Find a player above and tap Add.</p>'}</div>`;

@@ -2,6 +2,7 @@
 import { arcTally } from '../../ui/progress.js';
 import { HILO, hiloLeft, hiloLimit, hiloOpen, hiloPart, hiloTarget, hiloTop } from './rules.js';
 import { N, esc, mv } from '../../ui/app.js';
+import { mySide } from '../../ui/haptics.js';
 import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { raceBar, raceBoards, raceMe, raceThumb } from '../../ui/race.js';
 
@@ -14,8 +15,12 @@ const RES = { higher: 'up', lower: 'dn', hit: 'hit' };
 const lastOf = part => part.guesses[part.guesses.length - 1];
 // The range as it is drawn: the right guess closes it onto its number (a Shared square keeps its last range).
 const shown = part => { const g = lastOf(part); return g && g.res === 'hit' ? [g.n, g.n] : [part.lo, part.hi]; };
-// Each player's guesses left, as pips (filled: left; hollow: used; `spent`: the one this move used up, emptying as it lands). A square from before the limit: none.
-const pips = (mini, p, spent) => { const k = hiloLimit(mini), left = hiloLeft(mini, p); return `<i class="hpips ${p}" aria-label="${p}: ${left} guess${left === 1 ? '' : 'es'} left">${Array.from({ length: k }, (_, j) => `<i class="${j < left ? 'on' : spent && j === left ? 'use' : ''}"></i>`).join('')}</i>`; };
+// Each player's guesses left, as hearts (full: left; a crossed-out grey heart: used; `spent`: the one this move used up,
+// breaking as it lands) with the count beside them: never dots, which elsewhere mean squares won. A square from before the limit: none.
+const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A5.6 5.6 0 0 1 12 3.9a5.6 5.6 0 0 1 9.4 7.7Z"/></svg>';
+const pips = (mini, p, spent) => { const k = hiloLimit(mini), left = hiloLeft(mini, p); return `<i class="hlives ${p}" aria-label="${p}: ${left} guess${left === 1 ? '' : 'es'} left"><i class="hlh">${Array.from({ length: k }, (_, j) => `<i class="${j < left ? 'on' : spent && j === left ? 'use' : 'off'}">${HEART}</i>`).join('')}</i><b class="hlc${left <= 1 ? ' low' : ''}">${left}</b></i>`; };
+// The last guess: this phone's player on the move with one guess left (two people on one phone: whoever holds it).
+const lastWarn = (mini, turn) => !!turn && hiloLimit(mini) && hiloLeft(mini, turn) === 1 && (mySide() == null || mySide() === turn);
 // The miniature: the numbers as a line with the range still open on it and each guess a pin in its guesser's colour
 // (the target never), the range's ends as figures, and each player's guesses left.
 export function miniature(mini, final) {
@@ -60,13 +65,14 @@ function board(part, mini, p, locked, a, d, view, turn) {
   const lastG = lastOf(part), hit = !!lastG && lastG.res === 'hit';
   const hist = part.guesses.slice(-3).map(x => `<span class="he">${mini.race ? '' : `<b class="${x.by} hn">${N(x.by)}</b> `}${x.n}: ${x.res === 'hit' ? 'yes!' : esc(x.res)}</span>`).join('');   // (each guess whole on its line; the newest always shows: styles.css .hist; a race board's guesses are all its own player's: no names, one line)
   const t = view && !hit ? hiloTarget(mini, p) : null;
-  const result = (a || d) && lastG                                                      // the fresh guess, with its arrow (held while the result stays up)
+  const result = !a && lastWarn(mini, turn) && !locked ? `<div class="hist hwarn">Last guess — wrong and you lose the square.</div>`   // (over the held result: the range above still shows where the last guess left it)
+    : (a || d) && lastG                                                      // the fresh guess, with its arrow (held while the result stays up)
     ? `<div class="guess${a ? ' fresh' : ''}">${(a || d).note === 'out' ? `<b class="n ${lastG.by}">${lastG.n}</b>` : `<b class="${lastG.by} hn">${N(lastG.by)}</b> said <b class="n">${lastG.n}</b>`}${hit ? '<span class="arrow yes">✓</span><b class="hres">Yes!</b>'
           : `<span class="arrow ${lastG.res === 'higher' ? 'up' : 'dn'}">${lastG.res === 'higher' ? '▲' : '▼'}</span><b class="hres">${lastG.res === 'higher' ? 'Higher' : 'Lower'}!</b>${(a || d).note === 'out' ? '<span class="hout">No guesses left</span>' : ''}`}</div>`
     : Number.isInteger(t) ? `<div class="hist">The number was <b class="n">${t}</b></div>`  // (a finished square: the number, revealed; a race: this side's own)
     : `<div class="hist">${hist || 'No guesses yet'}</div>`;
   const out = n => !!(was && lastG && n !== lastG.n && n >= was[0] && n <= was[1] && (n < lo || n > hi));   // numbers this guess ruled out
-  const left = hiloLimit(mini) ? `<div class="ctals hleft">${['X', 'O'].map(q => arcTally(q, { view, turn }, pips(mini, q, !!a && a.by === q))).join('')}</div>` : '';   // each player's guesses left (always there: the pad never moves; a race has no limit)
+  const left = hiloLimit(mini) ? `<div class="hlwrap"><div class="hlcap">Guesses left</div><div class="ctals hleft">${['X', 'O'].map(q => arcTally(q, { view, turn }, pips(mini, q, !!a && a.by === q))).join('')}</div></div>` : '';   // each player's guesses left (always there: the pad never moves; a race has no limit)
   // The pad: a number still possible is a raised key (pressed flat while it is not this phone's move); one ruled out is
   // shut (a fresh one shuts in its turn, away from the guess: --d); a guessed one carries its guesser's colour and its answer.
   const key = n => {

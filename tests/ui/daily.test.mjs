@@ -60,7 +60,7 @@ test('Play Human says Live or Daily, and Challenge a friend\'s buttons follow it
   assert.match(f, /<b>Live<\/b> challenges: 5 minutes each/);
   assert.match(f, /data-act="so-ch"[^>]*>Challenge</);
   S.setChallengeKind('daily');
-  assert.match(V.renderHuman(), /A day for each move/);
+  assert.match(V.renderHuman(), /24h per move[^]*Play many daily games at once/);
   f = V.renderFriend();
   assert.match(f, /<b>Daily<\/b> challenges: a day a move/);
   assert.match(f, /data-act="so-ch"[^>]*>Daily</, 'the buttons say what they send');

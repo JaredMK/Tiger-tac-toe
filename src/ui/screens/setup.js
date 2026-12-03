@@ -96,7 +96,7 @@ export function renderSetup() {
     const o = state.online, daily = o.roomKind === 'daily';
     const late = o.joined && o.joinedAt && Date.now() - o.joinedAt > 4000 && !daily;
     return `<main class="scr setup cc calm hostset">
-    <div class="bar"><button class="back" data-act="lobby-back" aria-label="Close the room and go back">${CHEV}Back</button>
+    <div class="bar"><button class="back" data-act="lobby-back" aria-label="Close the room and go back to Challenge a friend">${CHEV}Back</button>
       <div class="ttl"><b>Invite with a code</b></div></div>
     <div class="setup-box" data-keep-scroll="setup">
     ${room}
@@ -122,7 +122,7 @@ export function renderSetup() {
     <div class="setup-foot"><button class="pn y big m-start" data-act="start"${ready ? '' : ' disabled'} style="--k:8"><i class="ptag" aria-hidden="true">go!</i><b>Start!</b></button>${(w => `<small class="warn${w ? '' : ' info'}" role="status">${w || modeNote || CPU_HINT}</small>`)(setupWarn(s))}</div></main>`;
   }
   return `<main class="scr setup cc calm ${host ? 'hostset' : 'sameset'}">
-    <div class="bar">${host ? `<button class="back" data-act="lobby-back" aria-label="Close the room and go back">${CHEV}Back</button>` : vsCpu ? `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>` : `<button class="back" data-act="friend-go" aria-label="Back to Play a Friend">${CHEV}Back</button>`}
+    <div class="bar">${host ? `<button class="back" data-act="lobby-back" aria-label="Close the room and go back to Challenge a friend">${CHEV}Back</button>` : vsCpu ? `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>` : `<button class="back" data-act="friend-go" aria-label="Back to Play a Friend">${CHEV}Back</button>`}
       <div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>
     <div class="setup-box" data-keep-scroll="setup">
     ${room}

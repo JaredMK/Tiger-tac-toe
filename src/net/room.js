@@ -587,7 +587,7 @@ export function leaveLobby() {
   clearTimeout(moveTimer); moveWait = null; presentingSeq = null; awayNote = '';
   state.online = null;
   setNet('idle', '');
-  state.screen = host ? 'human' : 'join'; state.setup.mode = 'two'; state.notice = null; state.timer = newTimer(0);
+  state.screen = host ? 'friend' : 'join'; state.setup.mode = 'two'; state.notice = null; state.timer = newTimer(0);
   commit();
 }
 // The database side of leaving a lobby: this phone's presence first (the rules want the seat still

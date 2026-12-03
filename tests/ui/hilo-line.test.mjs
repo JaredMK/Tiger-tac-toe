@@ -42,7 +42,9 @@ test('a guess: its pin flies from its key to the line, the ruled-out side sweeps
   assert.deepEqual(key(html, 13), ['', ' disabled'], 'still possible (the pad locked while the move plays)');
   assert.match(html, /<b class="cnt" data-from="1" data-delay="\d+" data-ms="\d+">13<\/b><span>and<\/span><b>30<\/b>/, 'the bound that moved counts over as the line closes');
   assert.match(html, /class="guess fresh"><b class="X hn">Xena<\/b> said <b class="n">12<\/b><span class="arrow up">▲<\/span><b class="hres">Higher!<\/b>/);
-  assert.match(html, /class="hpips X"[^>]*><i class="on"><\/i><i class="on"><\/i><i class="on"><\/i><i class="on"><\/i><i class="use"><\/i>/, 'the guess spent, its pip emptying');
+  assert.match(html, /class="hlives X" aria-label="X: 4 guesses left"><i class="hlh">(<i class="on"><svg[^]*?<\/i>){4}<i class="use"><svg/, 'the guess spent, its heart breaking');
+  assert.match(html, /<div class="hlcap">Guesses left<\/div>/, 'labelled, never bare dots');
+  assert.match(html, /<b class="hlc">4<\/b>/, 'the count beside the hearts');
   assert.doesNotMatch(html, /hlnum|number was/, 'the number stays out of the page');
   const snd = moveSounds(state.flash).map(s => s[0]);
   assert.deepEqual(snd, ['hiloBlip', 'higher']); assert.ok(RESULT_SOUNDS.has('higher') && RESULT_SOUNDS.has('lower'), 'the answer buzzes as a result');

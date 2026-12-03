@@ -127,6 +127,7 @@ async function challengeFlow(host, guest) {
   await shot(host, 'c0-human');
   await host.page.click('[data-act=\"friend-go\"]');
   await host.page.waitForSelector('#sosearch', { timeout: 10000 });
+  await shot(host, 'c0b-friend');
   await host.page.fill('#sosearch', gname.slice(0, 6));
   const row = `.sores [data-act="so-ch"][data-name="${gname}"]`;
   try { await host.page.waitForSelector(row, { timeout: 10000 }); } catch (e) { return [`host: ${gname} not found by search`]; }
@@ -242,7 +243,9 @@ async function dailyCodeFlow(host, guest) {
   for (const p of [host, guest]) await toMenu(p);
   await host.page.click('[data-act="human-go"]');
   await host.page.click('[data-act="so-kind"][data-v="daily"]');
-  await host.page.click('[data-act="host"]');
+  await host.page.click('[data-act="friend-go"]');
+  await host.page.waitForSelector('[data-act="host-copy"]', { timeout: 10000 });
+  await host.page.click('[data-act="host-copy"]');
   const open = await until(host, () => window.state.online && window.state.online.code && /Waiting for friend/.test(document.body.textContent), 20000, 'the daily room opened');
   if (open) return [open];
   await shot(host, 'k1-daily-lobby');
@@ -286,11 +289,13 @@ async function dailyRandomFlow(host, guest) {
 async function playOne(host, guest, type, out) {
   const fails = [], t = {};
   const fail = s => { if (s) fails.push(s); return !!s; };
-  // the host opens a room (Play Human, Live, Invite with a code: December 2026, no options, it starts as the friend joins)
+  // the host opens a room (Play Human, Live, Challenge a friend, Copy invite: December 2026, no options, it starts as the friend joins)
   for (const p of [host, guest]) if (await p.ev(() => !!document.querySelector('main.menu [data-act="human-go"]'))) await p.page.click('[data-act="human-go"]');
-  await host.page.waitForSelector('[data-act="host"]', { timeout: 10000 });
+  await host.page.waitForSelector('[data-act="friend-go"]', { timeout: 10000 });
   await host.page.click('[data-act="so-kind"][data-v="live"]').catch(() => {});
-  await host.page.click('[data-act="host"]');
+  await host.page.click('[data-act="friend-go"]');
+  await host.page.waitForSelector('[data-act="host-copy"]', { timeout: 10000 });
+  await host.page.click('[data-act="host-copy"]');
   if (fail(await until(host, () => window.state.online && window.state.online.code && window.state.online.code.length === 5 && /Waiting for friend/.test(document.body.textContent), 20000, 'the room opened'))) return fails;
   const code = await host.ev(() => window.state.online.code);
   // this game alone (the room's own setup, as an admin's tools would: the page itself deals every released mini-game)

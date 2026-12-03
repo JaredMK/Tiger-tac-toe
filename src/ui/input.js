@@ -325,7 +325,7 @@ export function init() {
       rematchCancel();
     } else if (act === 'play-go') {               // (the Play screen is gone: its ways to play are on the main menu)
       state.screen = 'menu'; setNote(''); commit();
-    } else if (act === 'human-go') {              // the main menu: Play Human (Join with a code; Live or Daily: Random, Challenge a friend, Invite with a code)
+    } else if (act === 'human-go') {              // the main menu: Play Human (Game length: Live or Daily; Challenge a friend (by username or a code), Find opponent; Join with a code)
       state.screen = 'human'; setNet('idle', ''); setNote(''); setMenuNote(''); commit(); connectQuiet();
     } else if (act === 'rand-go') {               // Play Human's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
       if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('human'); return; } dailySeek(); return; }
@@ -395,6 +395,10 @@ export function init() {
       setAdvOpen(false);
       if (!loggedIn()) { needAccount('host'); return; }
       guardNew(() => hostRoom(null, false, challengeKind));
+    } else if (act === 'host-share' || act === 'host-copy') {   // Challenge a friend's invite: the room opens (its code drawn here at once) and the invite goes in the same tap
+      setAdvOpen(false);
+      if (!loggedIn()) { needAccount('host'); return; }
+      guardNew(() => { hostRoom(null, false, challengeKind); if (state.online && state.online.code) (act === 'host-share' ? shareRoom : copyInvite)(); });
     } else if (act === 'share-result') {          // the win screen: the result card, through the share sheet (ui/sharecard.js)
       shareResult();
     } else if (act === 'host-retry') {

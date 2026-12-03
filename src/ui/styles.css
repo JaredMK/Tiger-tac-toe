@@ -7401,3 +7401,25 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .tbsfp i { width: 7cqw; height: 7cqw; min-width: 6px; min-height: 6px; border-radius: 2px; border: 1.5px solid var(--ink); background: #fff; }
 .tbsfp .X i.on { background: var(--x); } .tbsfp .O i.on { background: var(--o); }
 .tbs.tbsf { flex-direction: row; gap: 4cqw; }
+
+/* Higher/Lower's guesses left (December 2026): hearts and a count under a "Guesses left" caption, never dots (dots
+   elsewhere mean squares won); the caption and the tallies one block, so the pad loses only the caption's line. */
+.g-hilo .hlwrap { flex: none; display: flex; flex-direction: column; gap: 2px; }
+.g-hilo .hlcap { text-align: center; font-weight: 700; font-size: 14px; line-height: 16px; color: var(--ink); }
+.g-hilo:not(.t30):has(.hlcap) .pad button { height: clamp(28px, calc((var(--gh) - 268px) / 4 - 8px), 52px); }
+.g-hilo.t30:has(.hlcap) .pad button { height: clamp(26px, calc((var(--gh) - 248px) / 5 - 7px), 46px); }
+.hlives { display: inline-flex; align-items: center; gap: 5px; font-style: normal; flex: none; }
+.hlives .hlh { display: inline-flex; gap: 2px; font-style: normal; }
+.hlives .hlh i { display: block; width: 15px; height: 14px; font-style: normal; position: relative; }
+.hlives .hlh svg { display: block; width: 100%; height: 100%; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.hlives.X .hlh i.on svg { fill: var(--x); } .hlives.O .hlh i.on svg { fill: var(--o); }
+.hlives .hlh i.off svg, .hlives .hlh i.use svg { fill: #d9d4c7; stroke: #9a9488; }
+.hlives .hlh i.off::after, .hlives .hlh i.use::after { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 2px; background: #6e685d; transform: translate(-50%, -50%) rotate(-40deg); border-radius: 1px; }
+.hlives .hlh i.use { animation: hpuse .42s .26s cubic-bezier(.4, 0, .2, 1) both; }
+.hlives .hlc { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1; min-width: .7em; text-align: center; }
+.hlives .hlc.low { color: var(--danger, #d23); }
+.g-hilo .hist.hwarn { align-content: center; font-weight: 700; color: var(--danger, #c4122f); }
+@media (max-width: 370px) { .hlives .hlh i { width: 12px; height: 11px; } .hlives .hlh { gap: 1px; } .hlives { gap: 3px; } }
+/* the miniature's hearts */
+.thpips .hlives { gap: 1cqw; } .thpips .hlh { gap: .8cqw; } .thpips .hlh i { width: 6.5cqw; height: 6cqw; } .thpips .hlc { font-size: 8cqw; }
+.thpips .hlh i.off::after { width: 6.5cqw; height: 1px; }

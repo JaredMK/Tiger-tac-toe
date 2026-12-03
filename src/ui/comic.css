@@ -1039,3 +1039,14 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .dgseek .dgopen.ro { display: grid; grid-template-columns: 44px minmax(0, 1fr); background: #fff; border-style: dashed; }
 .cc .dgsnap.spin { background: #fff; border: 3px solid #161210; border-top-color: #e5432a; border-radius: 50%; padding: 0; width: 32px; height: 32px; margin: 4px; animation: dgspin 1s linear infinite; }
 @keyframes dgspin { to { transform: rotate(360deg); } }
+
+/* Play Human, laid out again (December 2026): the Live/Daily choice padded on both sides so a skewed panel's corners stay
+   whole; Join with a code set apart at the foot. */
+.human-scr.cc .sokind { padding: 4px 10px 6px 12px; }
+.human-scr.cc .hmjoin { margin-top: 14px; padding-top: 12px; border-top: 2px dashed rgba(26, 22, 18, .35); display: flex; flex-direction: column; gap: 4px; }
+.human-scr.cc .hmjoin .sohint { text-align: center; margin: 0; }
+.human-scr.cc .hmjoin > .pn { min-height: 56px; margin: 4px 8px 0; }
+.friend-scr.cc .soinvb { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 2px 6px; }
+.friend-scr.cc .soinvb .pk { min-height: 46px; }
+.friend-scr.cc .soinv .sohint { margin-top: 0; }
+.human-scr.cc .sokindtx { min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
