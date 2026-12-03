@@ -64,7 +64,7 @@ function netInfo() {
   if (net.status === 'connecting') return { cls: 'connecting', html: esc(net.msg || 'Connecting…') };
   if (!connected) return netLost ? { cls: 'lost', html: 'Connection lost — reconnecting…' } : null;   // (a blip shows nothing: net/connect.js lostWatch, after NET_LOST.afterMs)
   if (awayNote) return { cls: 'note', html: esc(awayNote) };
-  if (o.me && o.joined && room && room.status === 'playing' && !state.winner && presence) {   // (presence null: not read yet)
+  if (o.me && o.joined && o.mode !== 'daily' && room && room.status === 'playing' && !state.winner && presence) {   // (presence null: not read yet; a daily game: being away is the normal state, never said, December 2026)
     const them = other(o.me), p = presence[them];
     if (!p || !p.online || p.away) return { cls: 'away', html: `${N(them)} is away` };
   }

@@ -63,6 +63,7 @@ export const now = () => Date.now();
 export const incoming = (t = now()) => Object.entries(social.chIn).filter(([, c]) => live(c, t)).map(([id, c]) => ({ id, uid: c.from, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily' })).sort((a, b) => (a.daily - b.daily) || a.exp - b.exp);
 export const requests = () => Object.entries(social.reqs).map(([uid, r]) => ({ uid, name: (r && r.name) || 'Player', at: (r && r.at) || 0 })).sort((a, b) => b.at - a.at);
 export const outgoing = (t = now()) => Object.entries(social.chOut).filter(([, c]) => c && c.status === 'pending' && live(c, t)).map(([id, c]) => ({ id, uid: c.to, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily' }));
+export const dailyPending = uid => outgoing().some(c => c.daily && c.uid === uid);   // (a daily challenge to them still waiting: no second, December 2026)
 export const friendList = () => Object.entries(social.friends).map(([uid, f]) => ({ uid, name: (f && f.name) || 'Player' })).sort((a, b) => a.name.localeCompare(b.name));
 export const blockedList = () => Object.entries(social.blocks).map(([uid, b]) => ({ uid, name: (b && b.name) || 'Player' })).sort((a, b) => a.name.localeCompare(b.name));
 export const isFriend = uid => !!social.friends[uid];
@@ -79,8 +80,10 @@ export function searchInput(q) {
   clearTimeout(searchTimer);
   const key = search.q.toLowerCase().replace(/[^a-z0-9_]/g, '');
   if (key.length < SEARCH_MIN) { search.users = null; search.busy = false; search.msg = ''; render(); return; }
+  const was = search.busy;
   search.busy = true;
-  searchTimer = setTimeout(() => runSearch(key), 300);
+  if (!was) render();                                               // (the spinner at once, not when the answer comes)
+  searchTimer = setTimeout(() => runSearch(key), 250);
 }
 async function runSearch(key) {
   const n = ++searchSeq;
@@ -118,6 +121,7 @@ export async function challenge(uid, name, kind) {
   if (!loggedIn()) return;
   note = '';
   if (kind === 'daily') {                                      // a daily game (December 2026): sent, and on its way; no waiting screen (three days to answer)
+    if (dailyPending(uid)) { note = `A daily challenge to ${name} is already waiting.`; render(); return; }   // (one at a time to a player, until it is answered or runs out; the server holds to it too)
     const r = await act('challengeSend', { uid, kind: 'daily' }, x => (x.again ? `A daily challenge to ${name} is already waiting.` : `Daily challenge sent to ${name}. They have 3 days to accept.`));
     void r; return;
   }

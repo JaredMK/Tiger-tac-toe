@@ -1050,3 +1050,8 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .friend-scr.cc .soinvb .pk { min-height: 46px; }
 .friend-scr.cc .soinv .sohint { margin-top: 0; }
 .human-scr.cc .sokindtx { min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The username search's spinner (December 2026): shown from the key that starts a search until the answer. */
+.cc .sobusy { display: flex; align-items: center; gap: 8px; }
+.cc .sospin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--ink) 22%, transparent); border-top-color: var(--ink); animation: spinr .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cc .sospin { animation-duration: 2.4s; } }
+.cc .sotag.sosent { opacity: .8; }

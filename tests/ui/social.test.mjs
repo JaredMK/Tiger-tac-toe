@@ -19,6 +19,7 @@ const A = await import('../../src/net/accounts.js');
 const S = await import('../../src/net/social.js');
 const V = await import('../../src/ui/screens/social.js');
 const { renderMenu } = await import('../../src/ui/screens/menu.js');
+const { renderGames } = await import('../../src/ui/screens/games.js');
 const { renderSettings } = await import('../../src/ui/settings.js');
 const { state } = await import('../../src/ui/app.js');
 const SOC = require('../../functions/socialRules.js');
@@ -40,16 +41,19 @@ test('the page and the server agree: 5 minutes a challenge, two letters to searc
   assert.deepEqual(S.PRIVACY.map(p => p[0]), SOC.PRIVACY);
 });
 
-test('Challenge a friend, signed in: the search, what is waiting (live challenges only), the sent ones, the friends', () => {
+test('Challenge a friend, signed in: the search, the friend requests, the sent ones, the friends; the challenges to answer on Active Games', () => {
   signIn(); seed();
   const html = V.renderFriend();
   assert.match(html, /id="sosearch"/);
-  assert.match(html, /Alex<\/button><small class="sosub">challenges you/);
-  assert.doesNotMatch(html, />Old</, 'a challenge past its 5 minutes is gone');
+  assert.doesNotMatch(html, /challenges you/, 'the challenges to answer are on Active Games (December 2026)');
+  const games = renderGames();
+  assert.match(games, /<span>Challenges<\/span>[\s\S]*Alex<\/button><small class="sosub">challenges you/);
+  assert.doesNotMatch(games, />Old</, 'a challenge past its 5 minutes is gone');
+  for (const a of ['so-yes', 'so-no', 'so-more']) assert.ok(acts(games).includes(a), a + ' on Active Games');
   assert.match(html, /Maya<\/button><small class="sosub">wants to be friends/);
   assert.match(html, /Priya<\/button><small class="sosub">waiting/, 'my challenge to Priya, still pending');
   assert.doesNotMatch(html, /Sam<\/button><small class="sosub">waiting/, 'a declined one is not waiting');
-  for (const a of ['so-yes', 'so-no', 'so-more', 'so-fyes', 'so-fno', 'so-cancel', 'so-ch']) assert.ok(acts(html).includes(a), a);
+  for (const a of ['so-more', 'so-fyes', 'so-fno', 'so-cancel', 'so-ch']) assert.ok(acts(html).includes(a), a);
   for (const a of ['host', 'join-go', 'same-go']) assert.ok(!acts(html).includes(a), a + ': on Play Human, not here');
   assert.ok(html.indexOf('id="sosearch"') < html.indexOf('Waiting for you') && html.indexOf('Waiting for you') < html.indexOf('<span>Friends</span>') && html.indexOf('<span>Friends</span>') > 0, 'in that order');
 });
@@ -66,11 +70,26 @@ test('the search: nothing under two letters; results with Challenge and Add, or 
   Object.assign(S.search, { q: '', users: null });
 });
 
-test('the counts: Play Human on the menu, and its Challenge a friend, count the live challenges and the friend requests', () => {
+test('the counts: Active Games counts the challenges to answer (and opens for them alone); Play Human and its Challenge a friend the friend requests', () => {
   signIn(); seed();
   assert.equal(S.inboxCount(), 2);
-  assert.match(renderMenu(), /data-act="human-go"[^>]*>.*?<b>Play Human<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s);
-  assert.match(V.renderHuman(), /data-act="friend-go"[^>]*>.*?<b>Challenge a friend<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s);
+  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>Active Games<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s);
+  assert.doesNotMatch(renderMenu(), /data-act="games"[^>]*disabled/, 'a challenge alone opens Active Games');
+  assert.match(renderMenu(), /data-act="human-go"[^>]*>.*?<b>Play Human<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s);
+  assert.match(V.renderHuman(), /data-act="friend-go"[^>]*>.*?<b>Challenge a friend<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s);
+});
+test('a daily challenge already waiting on a player: Sent in place of Daily, no second one sent', async () => {
+  signIn(); seed();
+  S.setChallengeKind('daily');
+  S.setSocial(Object.assign({}, S.social, { chOut: { k3: { to: 'f1', name: 'Sam', at: T, exp: T + 86400000, status: 'pending', kind: 'daily' } } }));
+  const html = V.renderFriend();
+  assert.match(html, /Sam<\/button><span class="sobtns"><span class="sotag sosent"[^>]*>Sent<\/span>/);
+  assert.match(html, /Priya<\/button><span class="sobtns"><button class="pk sopill go" data-act="so-ch"/);
+  assert.doesNotMatch(V.profileActions('f1', 'Sam'), /data-act="so-ch"/);
+  await S.challenge('f1', 'Sam', 'daily');
+  assert.match(S.note, /already waiting/);
+  S.setChallengeKind('live'); assert.match(V.profileActions('f1', 'Sam'), /data-act="so-ch"/, 'a live challenge is its own');
+  seed();
 });
 
 test('the banner: the first live challenge over the menus, with its clock, Accept, Decline and More; never in a match or on Play a Friend', () => {
@@ -78,8 +97,8 @@ test('the banner: the first live challenge over the menus, with its clock, Accep
   state.screen = 'menu'; state.online = null;
   const b = V.renderChallengeBanner();
   assert.match(b, /class="chban"/); assert.match(b, /<b>Alex<\/b> challenges you!/); assert.match(b, /class="sotime" data-exp="\d+">[0-2]:\d\d</);
-  assert.deepEqual(acts(b), ['so-yes', 'so-no', 'friend-go']);
-  state.screen = 'friend'; assert.equal(V.renderChallengeBanner(), '', 'Play a Friend lists it itself');
+  assert.deepEqual(acts(b), ['so-yes', 'so-no', 'games']);
+  state.screen = 'games'; assert.equal(V.renderChallengeBanner(), '', 'Active Games lists it itself');
   state.screen = 'board'; assert.equal(V.renderChallengeBanner(), '', 'never over a match');
   state.screen = 'menu'; state.online = { role: 'host', code: 'ABCDE' }; assert.equal(V.renderChallengeBanner(), '', 'never in an online room');
   state.online = null;

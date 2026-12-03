@@ -1,7 +1,7 @@
 // The main menu.
 import { acct, loggedIn, pendingMe } from '../../net/accounts.js';
 import { activeElsewhere, resumable } from '../../net/matchmaking.js';
-import { inboxCount } from '../../net/social.js';
+import { requests } from '../../net/social.js';
 import { activeCount, activeWaiting } from './games.js';
 import { holdingLocal } from '../../net/tracking.js';
 import { privacyUrl } from '../../net/platform.js';
@@ -41,10 +41,10 @@ export function renderMenu() {
 // player counted on it).
 const badge = n => (n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : '');
 function playPanels() {
-  const nf = loggedIn() ? inboxCount() : 0, na = activeCount(), nw = activeWaiting();
+  const nf = loggedIn() ? requests().length : 0, na = activeCount(), nw = activeWaiting();   // (Play Human: friend requests; Active Games: its games waiting and the challenges to answer)
   return `${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
     ${panel('human-go', `Play Human${badge(nf)}`, { tag: 'live or daily', cls: 'r fr', k: 3 })}
-    ${panel('games', `Active Games${badge(nw)}`, { tag: na ? `${na} going` : 'none yet', cls: `y${na ? '' : ' none'}`, k: 4, attrs: na ? '' : ' disabled aria-disabled="true"' })}`;
+    ${panel('games', `Active Games${badge(nw)}`, { tag: na ? `${na} going` : nw ? 'challenges' : 'none yet', cls: `y${na || nw ? '' : ' none'}`, k: 4, attrs: na || nw ? '' : ' disabled aria-disabled="true"' })}`;   // (a challenge to answer opens it too)
 }
 // The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).
 export let acctLoading = false;                     // a returning player's account is being fetched at start

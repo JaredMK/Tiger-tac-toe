@@ -8,7 +8,8 @@ import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js
 import { holdingLocal } from '../../net/tracking.js';
 import { acct, loggedIn } from '../../net/accounts.js';
 import { fb } from '../../net/connect.js';
-import { note } from '../../net/social.js';
+import { incoming, note } from '../../net/social.js';
+import { incomingRows } from './social.js';
 import { esc, menuNote, state } from '../app.js';
 import { CHEV, toon } from '../art.js';
 import { render } from '../render.js';
@@ -64,7 +65,7 @@ export function activeCount() {
 }
 export function activeWaiting() {
   const lg = liveGame(), li = lg && liveInfo[lg.id];
-  return (loggedIn() ? dailyGroups().mine.length : 0) + (li && li.turn === 'me' ? 1 : 0);
+  return (loggedIn() ? dailyGroups().mine.length + incoming().length : 0) + (li && li.turn === 'me' ? 1 : 0);   // (and the challenges to answer: the badge, December 2026)
 }
 function liveRow(lg) {
   liveRead(lg);
@@ -93,13 +94,15 @@ export function renderGames() {
   if (loggedIn() && seeking) theirs.unshift(seekRow());
   const sec = (title, rows, empty) => `<h3 class="hh"><span>${title}</span><small>${rows.length || ''}</small></h3><div class="dglist">${rows.length ? rows.join('') : `<p class="sohint">${empty}</p>`}</div>`;
   const msg = note || menuNote;
+  const ch = loggedIn() ? incomingRows(t) : [];                    // (challenges to accept or decline, live and daily: here, December 2026, not on Play Human)
   return `<main class="scr setup games-scr cc calm">
     <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Active Games</b></div></div>
     <div class="setup-box" data-keep-scroll="games">
       ${msg ? `<p class="sonote" role="status">${esc(msg)}</p>` : ''}
+      ${ch.length ? `<h3 class="hh"><span>Challenges</span><small>${ch.length}</small></h3><div class="solist dgch">${ch.join('')}</div>` : ''}
       ${sec('Your turn', mine, 'Nothing waiting on you.')}
       ${sec('Their turn', theirs, 'None.')}
       ${g.done.length ? `<h3 class="hh"><span>Recent</span><small>${g.done.length}</small></h3><div class="dglist">${g.done.map(x => gameRow(x, t)).join('')}</div>` : ''}
-      ${!mine.length && !theirs.length && !dailyAny() ? '<button class="link dgall" data-act="human-go">Play Human ›</button>' : ''}
+      ${!mine.length && !theirs.length && !ch.length && !dailyAny() ? '<button class="link dgall" data-act="human-go">Play Human ›</button>' : ''}
     </div></main>`;
 }

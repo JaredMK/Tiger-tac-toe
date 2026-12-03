@@ -1894,13 +1894,17 @@ exports.unregisterPush = onCall(CALL, async req => {
   return { ok: true };
 });
 // Find a player by the start of their username: at most SEARCH_MAX names (never yourself, never someone who blocked you).
-exports.searchUsers = onCall(CALL, async req => {
-  const { uid } = await needNamed(req), q = SOC.searchKey((req.data || {}).q);
+// The search (December 2026: about 5 s on staging, a cold start and five reads one after the other): kept warm (HOT), the
+// caller's name, the rate count and the lookup read together, then each hit's block and name together.
+exports.searchUsers = onCall(HOT, async req => {
+  const uid = await needAccount(req), q = SOC.searchKey((req.data || {}).q);
   if (!q) return { ok: true, users: [] };
-  if (!(await rateOk('search', uid, SOC.SEARCH_PER_MIN))) return { ok: false, reason: 'rate' };
-  const hits = (await db.ref('usernames').orderByKey().startAt(q).endAt(q + '').limitToFirst(SOC.SEARCH_MAX + 1).get()).val() || {};
+  const [name, rate, snap] = await Promise.all([usernameOf(uid), rateOk('search', uid, SOC.SEARCH_PER_MIN), db.ref('usernames').orderByKey().startAt(q).endAt(q + '').limitToFirst(SOC.SEARCH_MAX + 1).get()]);
+  if (!name) throw new HttpsError('failed-precondition', 'Pick a username first.', { username: true });
+  if (!rate) return { ok: false, reason: 'rate' };
+  const hits = snap.val() || {};
   const ids = Object.values(hits).filter(u => SOC.uidOk(u) && u !== uid).slice(0, SOC.SEARCH_MAX);
-  const rows = await Promise.all(ids.map(async u => ((await db.ref(`blocks/${u}/${uid}`).get()).exists() ? null : { uid: u, name: await usernameOf(u) })));
+  const rows = await Promise.all(ids.map(async u => { const [b, n] = await Promise.all([db.ref(`blocks/${u}/${uid}`).get(), usernameOf(u)]); return b.exists() ? null : { uid: u, name: n }; }));
   return { ok: true, users: rows.filter(r => r && r.name) };
 });
 // A friend request (or, when they asked first, the friendship at once).
