@@ -18,7 +18,7 @@ import { scHuman } from '../core/chaos.js';
 import { other, PRACTICE_SQ } from '../core/util.js';
 import { BURST_MS, burstPick, burstSvg, drawOld, fxAt, fxAttr, myTurnNow } from './fx.js';
 import { pauseMenu } from './mini.js';
-import { coachLine } from './onboard.js';
+import { coachLine, coachSquare } from './onboard.js';
 import { needsOf } from '../core/ai.js';
 import { publicMini } from '../core/minis.js';
 import { LINES } from '../core/board.js';
@@ -110,8 +110,10 @@ export function renderBoard(review) {
   const drawI = drawAt != null && (performance.now() - drawAt) * durRate('ui') < DRAW_MS ? state.drawStamp : null;   // (after it, the new game simply sits there: nothing replays it)
   const lastP = review ? null : scLastPlayed();                       // Super Chaos: the square each player played last, a badge in their colour on it
   const rc = !review && state.sc && state.sc.recap;
+  const csq = !review && !spot && state.guided && state.turn === (state.setup && state.setup.human) ? coachSquare(state) : null;   // the first match: the square to tap (ui/onboard.js)
   const sqs = state.squares.map((sq, i) => {
     const cls = ['sq'];
+    if (i === csq) cls.push('coachsq');
     if (spot && spot.square === i && spot.before) sq = spot.before;     // a move about to be played back: the square as it was until then
     if (!review) sq = scShown(i) || sq;                                  // Super Chaos's recap: both moves in, nothing claimed yet
     const vd = review ? null : scVerdict(i);                          // Super Chaos's results: this square's, now playing

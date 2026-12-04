@@ -51,11 +51,25 @@ export function coachOpen(state) {
   if (g.step === 0) g.step = 1;
   else if (g.step === 2) g.step = 3;
 }
+// The square the first match points at (December 2026): an easy game, picked once (Four in a Row, else Sea Battle, else
+// tic-tac-toe, else the first open square); it glows until a square is opened (step 0).
+export const COACH_PICK = ['c4', 'bs', 'ttt'];
+export function coachSquare(state) {
+  const g = state.guided;
+  if (!g || g.step !== 0 || state.winner) return null;
+  if (!(Number.isInteger(g.sq) && state.squares[g.sq] && !state.squares[g.sq].owner)) {
+    let i = -1;
+    for (const t of COACH_PICK) { i = state.squares.findIndex(q => !q.owner && q.mini && q.mini.type === t); if (i >= 0) break; }
+    if (i < 0) i = state.squares.findIndex(q => !q.owner);
+    g.sq = i >= 0 ? i : null;
+  }
+  return g.sq;
+}
 export function coachLine(state, me) {
   const g = state.guided;
   if (!g || state.winner || state.screen !== 'board') return '';
   if (g.step === 1 && state.squares.some(q => q.owner)) g.step = 2;
-  if (g.step === 0 && state.turn === me) return '<b>Every square is a mini-game.</b> Tap one to play a move in it.';
+  if (g.step === 0 && state.turn === me) return '<b>Every square is a mini-game.</b> Tap the glowing one to play.';
   if (g.step === 2) {
     const mine = state.squares.some(q => q.owner === me);
     return mine ? '<b>That square is yours!</b> Claim three in a row to win the match.' : '<b>Square claimed!</b> Three in a row wins the match.';

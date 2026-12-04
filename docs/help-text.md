@@ -808,7 +808,7 @@ End screen back: How to play
 
 ## First match tips [coach]
 Tap a square (bold): Every square is a mini-game.
-Tap a square: Tap one to play a move in it.
+Tap a square: Tap the glowing one to play.
 Your claim (bold): That square is yours!
 Your claim: Claim three in a row to win the match.
 Their claim (bold): Square claimed!

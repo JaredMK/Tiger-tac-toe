@@ -25,8 +25,8 @@ const { acct: ACCT } = await import('../../src/net/accounts.js');
 const MM = await import('../../src/net/matchmaking.js');
 const { state } = await import('../../src/ui/app.js');
 
-const STORE = 'https://apps.apple.com/us/app/tic-tac-chaos/id6841026107';
-const LINK = /<a class="pn [a-z ]*demostore" href="https:\/\/apps\.apple\.com\/us\/app\/tic-tac-chaos\/id6841026107" target="_blank" rel="noopener noreferrer"[^>]*>.*?<b>Get the full game on iPhone<\/b><\/a>/;
+const STORE = 'https://apps.apple.com/app/apple-store/id6841026107?pt=PT&ct=share&mt=8';
+const LINK = /<a class="pn [a-z ]*demostore" href="https:\/\/apps\.apple\.com\/app\/apple-store\/id6841026107\?pt=PT&amp;ct=share&amp;mt=8" target="_blank" rel="noopener noreferrer"[^>]*>.*?<b>Get the full game on iPhone<\/b><\/a>/;
 
 test('the flag is on here, and the link is the App Store page, a new tab, no opener', () => {
   assert.equal(DEMO, true);

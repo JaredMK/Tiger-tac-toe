@@ -46,8 +46,13 @@ test('Play: the starter board, the player X moving first, the computer on Easy, 
 
 test('the coach: "tap a square", silence, "three in a row wins" at the first claim, then silence for good', () => {
   state.screen = 'board'; state.spot = null; state.flash = null; state.done = null;
-  assert.match(OB.coachLine(state, 'X'), /Tap one/);
-  assert.match(renderBoard(), /class="coach"[^>]*>.*Tap one/);
+  assert.match(OB.coachLine(state, 'X'), /Tap the glowing one/);
+  assert.match(renderBoard(), /class="coach"[^>]*>.*Tap the glowing one/);
+  // the glowing square: an easy game (Four in a Row, else Sea Battle, else tic-tac-toe) on the player's turn
+  const g = OB.coachSquare(state), easy = OB.COACH_PICK.find(t => state.squares.some(q => !q.owner && q.mini.type === t));
+  assert.ok(Number.isInteger(g));
+  if (easy) assert.equal(state.squares[g].mini.type, easy);
+  assert.match(renderBoard(), new RegExp('data-i="' + g + '"[^>]*class="[^"]*coachsq|class="[^"]*coachsq[^"]*"[^>]*data-i="' + g + '"|coachsq'));
   OB.coachOpen(state);                                  // a square opened
   assert.equal(OB.coachLine(state, 'X'), '');
   state.squares[4].owner = 'X';
@@ -55,6 +60,18 @@ test('the coach: "tap a square", silence, "three in a row wins" at the first cla
   OB.coachOpen(state);
   assert.equal(OB.coachLine(state, 'X'), '');
   state.squares[4].owner = null;
+});
+
+test('a first visit starts a match by itself: no menu, no side reveal, the computer on Easy; never once a match is done', async () => {
+  const { autoFirst } = await import('../../src/ui/input.js');
+  state.online = null; state.screen = 'menu'; state.intro = null;
+  state.done = 'X'; state.winner = 'X';                  // (the earlier tests' match: over, so nothing is held)
+  assert.ok(autoFirst());
+  assert.equal(state.screen === 'menu', false);
+  assert.equal(state.cpuLevel, 'easy');
+  assert.equal(state.setup.human, 'X');
+  assert.ok(state.guided, 'the coach is on');
+  assert.ok(!state.intro, 'no side reveal');
 });
 
 test('each game\'s "?" opens once, the first time; a finished match ends the first visit', () => {
@@ -67,6 +84,7 @@ test('each game\'s "?" opens once, the first time; a finished match ends the fir
   assert.equal(OB.matchesDone(), 1, 'counted once per match');
   state.screen = 'menu';
   assert.doesNotMatch(renderMenu(), /data-act="first-go"/);
+  return import('../../src/ui/input.js').then(({ autoFirst }) => { state.screen = 'menu'; assert.equal(autoFirst(), false, 'a returning player: the menu'); });
 });
 
 test('the starter board\'s rematch: every game this player may play, the ones just dealt last (the rotation, November 2026)', () => {

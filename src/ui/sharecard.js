@@ -23,7 +23,8 @@ import { render } from './render.js';
 
 export const CARD = 1080;                          // the picture's side, in pixels
 export const CARD_FILE = 'tic-tac-chaos-result.png';
-export const APP_STORE_URL = 'https://apps.apple.com/us/app/tic-tac-chaos/id6841026107';   // the link every shared result carries (the game's App Store page)
+import { APP_STORE_URL } from '../net/platform.js';
+export { APP_STORE_URL };   // the link every shared result carries (the campaign link: net/platform.js)
 const LG = "'Bangers', 'Luckiest Guy', 'Arial Black', sans-serif", PH = "'Comic Neue', 'Comic Sans MS', cursive";   // (Comic Chaos: Bangers for the headline, Comic Neue for small text)
 
 // ----- what the card says (pure) -----

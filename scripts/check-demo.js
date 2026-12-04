@@ -18,7 +18,7 @@ const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const ZIP = path.join(ROOT, 'dist-demo.zip'), SHOTS = path.resolve(process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, '_shots', 'demo'));
-const STORE = 'https://apps.apple.com/us/app/tic-tac-chaos/id6841026107';
+const STORE = 'https://apps.apple.com/app/apple-store/id6841026107?pt=PT&ct=share&mt=8';
 const BOARD = ['Tic-Tac-Toe', 'Coin Flip', 'Candy Race', 'Higher/Lower', 'Four in a Row', 'Claw Machine', 'Shape Split', 'Bump', 'Hangman'];
 const TYPES = ['ttt', 'coins', 'candy', 'hilo', 'c4', 'claw', 'split', 'bump', 'hangman'];
 

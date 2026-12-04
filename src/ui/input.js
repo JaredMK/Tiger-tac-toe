@@ -39,7 +39,7 @@ import { RATINGS_ENABLED } from './config.js';
 import { closeExplain, explainT, openExplain, practiceEnd, practiceStart, resetCredits, toggleCredits } from './explainer.js';
 import { fingGo } from './finger.js';
 import { myTurnStop, startFx, tapPop } from './fx.js';
-import { STARTER, coachOpen, seenOnce } from './onboard.js';
+import { STARTER, coachOpen, firstVisit, seenOnce } from './onboard.js';
 import { nextSeries } from './series.js';
 import { setPace } from './pace.js';
 import { backspace, submitWord, typeLetter } from './keyboard.js';
@@ -130,7 +130,7 @@ function revealSides() {
 // (Random drawn again each time), its level, the mini-games ticked.
 // The guided first match (ui/onboard.js): the starter board, the player X and moving first, the computer on Easy; the
 // setup's own checklist, side and level left as they were. coach: the first match's three tips (its rematches: none).
-export function playStarter(coach, then) {
+export function playStarter(coach, then, quiet) {   // (quiet: no side reveal: the first visit's own match, straight onto the board)
   const s = state.setup, keep = { games: s.games, vsCpu: s.vsCpu, vs: s.vs, mode: s.mode };
   s.vs = 'cpu'; s.mode = 'two';
   const vis = visibleTypes();
@@ -150,8 +150,16 @@ export function playStarter(coach, then) {
   state.starter = true; state.guided = coach ? { step: 0 } : null;
   noteBoard(state);
   if (then) then();
-  trackStart(); revealSides(); commit();
+  trackStart(); if (!quiet) revealSides(); commit();
   return true;
+}
+// A first visit (December 2026: 57% of new players never started a match): no menu, no side reveal, straight onto the
+// starter board's first match against the computer on Easy, a square glowing to tap (ui/onboard.js coachSquare). Only a
+// device with no match finished and no account ever signed in on it, nothing held, no link being followed. Its end is the
+// usual result screen; the menu after it is the normal one (onboard.js matchDone).
+export function autoFirst() {
+  if (DEMO || state.online || holdingLocal() || state.screen !== 'menu' || !firstVisit(null)) return false;
+  return playStarter(true, null, true);
 }
 export function playComputer(then) {
   const name = (loggedIn() ? acct.profile.username : '') || 'You';
@@ -161,7 +169,7 @@ export function playComputer(then) {
   if (!startCpu(state, RNG, name)) return false;
   noteBoard(state);
   if (typeof then === 'function') then();
-  trackStart(); revealSides(); commit();
+  trackStart(); if (!quiet) revealSides(); commit();
   return true;
 }
 

@@ -183,7 +183,7 @@ function loadModel(read, oldTypes) {
   ]);
   // The guided first match's coach (ui/onboard.js coachLine): three tips in the board's foot, the first match only.
   sec('other', 'coach', 'First match tips', [
-    fld('Tap a square (bold)', region(ONBOARD, /return '<b>([^<']*)<\/b> Tap one/, 'sq')),
+    fld('Tap a square (bold)', region(ONBOARD, /return '<b>([^<']*)<\/b> Tap the glowing/, 'sq')),
     fld('Tap a square', region(ONBOARD, /mini-game\.<\/b> ([^<']*)';/, 'sq')),
     fld('Your claim (bold)', region(ONBOARD, /mine \? '<b>([^<']*)<\/b>/, 'sq')),
     fld('Your claim', region(ONBOARD, /mine \? '<b>[^<']*<\/b> ([^<']*)' :/, 'sq')),
