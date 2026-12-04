@@ -6981,6 +6981,48 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .tart.tgumw { --pb: 40cqw; gap: 3cqw; } .tgumw .tpic { width: 40cqw; } .tgum { width: 100%; display: block; } .tgum .gumbc { stroke-width: 1; } .tgum .gumrim, .tgum .gumred, .tgum .gumdark, .tgum .gumchute { stroke-width: 2; }
 .tart.tgumw .tpip .tr { --pw: min(9cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .76)); gap: min(2.6cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .24)); } .tart.tgumw .tpip i { border-width: min(1.3cqw, calc(var(--pw) * .2)); }
 /* [/gumball] */
+/* [mtiles] Merge Tiles (src/games/mtiles/view.js; its moments are rules.js MT, on the board as --sl the slide, --pp a
+   merged tile's pop, --sp a new tile's, --wp a fresh board's wipe; a tile's own moment is --t). The tallies, the ink
+   tray (n by n, sized from the room it has), the four arrows, the line in its own room. A tile's place is --c, --r;
+   its tints (.s1 a 2 ... .s9) are the game's own cool scale, never a player's colour. */
+.g-mt { position: relative; width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 8px; }
+.g-mt > * { flex: none; }
+.g-mt .mtbox { position: relative; flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.mtboard { width: min(100cqw, 100cqh); aspect-ratio: 1; padding: 6px; box-sizing: border-box; background: #2b2a4a; border: 3.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mtin { position: relative; width: 100%; height: 100%; container-type: size; }
+.mtlay { position: absolute; inset: 0; }
+.mtw, .mtt { position: absolute; left: calc(var(--c) * 100% / var(--n)); top: calc(var(--r) * 100% / var(--n)); width: calc(100% / var(--n)); height: calc(100% / var(--n)); }
+.mtw::after { content: ''; position: absolute; inset: 5%; border-radius: 18%; background: #403e68; }
+.mtt > b { position: absolute; inset: 5%; display: grid; place-items: center; border: 2.5px solid var(--ink); border-radius: 18%; box-shadow: inset 0 -5px 0 rgba(22, 18, 16, .16), inset 0 3px 0 rgba(255, 255, 255, .45); background: var(--mtc, #dff5e6); color: var(--mtk, var(--ink)); font: 400 calc(100cqw / var(--n) * .5)/1 var(--font-display); letter-spacing: .02em; }
+.mtt.wide > b { font-size: calc(100cqw / var(--n) * .38); }
+.mtt.s1, .tmtt.s1 { --mtc: #e2f6e4; } .mtt.s2, .tmtt.s2 { --mtc: #b3ead0; } .mtt.s3, .tmtt.s3 { --mtc: #7fdcd2; } .mtt.s4, .tmtt.s4 { --mtc: #6cc0ee; } .mtt.s5, .tmtt.s5 { --mtc: #8aa2f2; }
+.mtt.s6, .tmtt.s6 { --mtc: #a98bea; } .mtt.s7, .tmtt.s7 { --mtc: #cf86dc; } .mtt.s8, .tmtt.s8 { --mtc: #6a55c4; --mtk: #fff; } .mtt.s9, .tmtt.s9 { --mtc: #3a2f86; --mtk: #fff; }
+.mtt.nx > b { outline: 2.5px dashed var(--paper); outline-offset: -7px; }
+.mtboard.play .mtt.sl { animation: mtslide var(--sl) cubic-bezier(.3, .8, .4, 1) both; }
+.mtboard.play .mtt.sl.gone { animation: mtslide var(--sl) cubic-bezier(.3, .8, .4, 1) both, mtgone 1ms var(--sl) both; }
+.mtboard.play .mtt.pop { z-index: 1; animation: mtpop var(--pp) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; }
+.mtboard.play .mtt.spn { animation: mtspn var(--sp) var(--t) cubic-bezier(.3, 1.5, .5, 1) both; }
+.mtboard.play .mtlay.old { animation: mtwipe calc(var(--wp) / 2) var(--t) ease-in both; }
+@keyframes mtslide { from { transform: translate(calc(var(--dc) * 100%), calc(var(--dr) * 100%)); } to { transform: none; } }
+@keyframes mtgone { from { opacity: 1; } to { opacity: 0; } }
+@keyframes mtpop { 0% { transform: scale(.7); opacity: 0; } 1% { transform: scale(.7); opacity: 1; } 55% { transform: scale(1.22); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes mtspn { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mtwipe { from { transform: none; opacity: 1; } to { transform: scale(.86) rotate(-4deg); opacity: 0; } }
+.mtfly { position: absolute; left: 50%; top: 42%; z-index: 3; margin: -22px 0 0 -40px; width: 80px; text-align: center; pointer-events: none; font: 400 40px/44px var(--font-display); color: var(--x); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); animation: mtfly 620ms var(--t) cubic-bezier(.4, 0, .6, 1) both; --fx: -24cqw; }
+.mtfly.fO { color: var(--o); --fx: 24cqw; }
+@keyframes mtfly { 0% { transform: scale(.5); opacity: 0; } 18% { transform: scale(1.25); opacity: 1; } 45% { transform: scale(1); opacity: 1; } 100% { transform: translate(var(--fx), -56cqh) scale(.5); opacity: 0; } }
+.mtpad { position: relative; height: 52px; display: flex; justify-content: center; align-items: flex-start; gap: 10px; }
+.mtarw { width: 58px; height: 46px; padding: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); box-shadow: 0 4px 0 var(--ink); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.mtarw svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.mtarw:active:not(:disabled), .mtarw.rpress { transform: translateY(4px); box-shadow: none; background: var(--o-soft); }
+.g-mt.pc-X .mtarw:active:not(:disabled), .g-mt.pc-X .mtarw.rpress { background: var(--x-soft); }
+.mtarw:disabled { opacity: .35; cursor: default; }
+.g-mt.race .mtpad { justify-content: flex-start; gap: 7px; } .g-mt.race .mtarw { width: 52px; }
+.mtopp { position: absolute; right: 0; top: -2px; height: 52px; display: flex; align-items: center; gap: 4px; } .mtopp > .mtot { --tk: 22px; } .mtos { width: 50px; height: 50px; display: block; }
+.mtline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 20px/28px var(--font-display); letter-spacing: .02em; }
+.tmtw0.col .tpic { width: 46cqw; } .tmtw0.col.race .tpic { width: 78cqw; } .tmts { width: 100%; display: block; } .tmtr { display: flex; gap: 4cqw; } .tmtr > .tmts { flex: 1 1 0; min-width: 0; }
+.tmtb { fill: #2b2a4a; stroke: var(--ink); stroke-width: 2; } .tmte { fill: #403e68; } .tmtt { fill: var(--mtc, #dff5e6); stroke: var(--ink); stroke-width: 1; }
+/* [/mtiles] */
 /* Rock Paper Scissors, opponent picks: the row that sets the other player's next throw (small hands), lit until one is chosen */
 .rpsset { display: grid; grid-template-columns: auto repeat(3, 44px); gap: 6px; align-items: center; justify-content: center; height: 46px; flex: none; }
 .rpssetl { font: 700 14px/1.1 'Comic Neue', 'Comic Sans MS', sans-serif; white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }

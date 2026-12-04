@@ -428,6 +428,12 @@ Play: Pick a way and your runner dashes until the path forks or ends. The maze s
 Win: First to the flag wins.
 Lineup card: Pick a way and your runner dashes to the next fork. A dead end ends your turn. First to the flag wins.
 
+## Merge Tiles [mtiles]
+Category: More brain
+Play: Swipe up, down, left or right: every tile slides that way. Two equal tiles that meet merge into one of double the value, and you score that value. A new tile appears after each swipe.{boardsText}
+Win: First to {target} points.
+Lineup card: Swipe to slide the tiles: equal ones merge and score. Grab the big merges before the other player does.
+
 ## Mini Golf [golf]
 Category: More skill
 Play: Drag to aim and set power, then let go. Slopes bend a putt, sand slows it, water costs a stroke and puts you back, and windmills turn. Balls can knock each other.

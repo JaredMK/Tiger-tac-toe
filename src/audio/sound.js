@@ -733,6 +733,11 @@ def('crHit', 0.26, (c, d, t) => { sfxNoise(c, d, t, .015, { f: 5200, q: 2, vol: 
 def('crMiss', 0.1, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 1500, filter: 'lowpass', vol: .4, att: .001 }); sfxTone(c, d, t, 520, .07, { to: 380, vol: .26, att: .002 }); }, { level: .36, vary: true });   // a coin landing wrong side up: a dull flat tick
 def('crTense', 1.0, (c, d, t) => { for (let i = 0; i < 9; i++) sfxTone(c, d, t + i * .105, 330 + i * 34, .05, { type: 'triangle', vol: .12 + i * .022, att: .003 }); }, { level: .4 });   // the last coin in the air: a roll of soft ticks, climbing
 def('crAll', 0.5, (c, d, t) => { sfxTone(c, d, t, 784, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .09, 988, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .18, 1175, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .27, 1568, .2, { type: 'triangle', vol: .36, att: .004 }); }, { level: .55 });   // every coin right side up: four notes up
+// [mtiles] Merge Tiles
+def('mtSlide', 0.14, (c, d, t) => { sfxNoise(c, d, t, .11, { f: 900, filter: 'lowpass', vol: .34, att: .012 }); sfxTone(c, d, t + .09, 190, .05, { to: 130, vol: .3, att: .002 }); }, { level: .42, vary: true });   // the tiles sliding to the wall: a soft swish and a knock
+def('mtMerge', 0.2, (c, d, t) => { sfxTone(c, d, t, 520, .06, { to: 780, type: 'triangle', vol: .42, att: .003 }); sfxTone(c, d, t + .05, 1040, .13, { type: 'triangle', vol: .3, att: .003 }); }, { level: .5 });   // two tiles becoming one: a rising pop and a bright note (played higher for a bigger tile)
+def('mtNew', 0.07, (c, d, t) => sfxTone(c, d, t, 660, .05, { to: 880, type: 'sine', vol: .26, att: .003 }), { level: .34, vary: true });   // the next tile appearing: a small blip
+def('mtWipe', 0.4, (c, d, t) => { sfxNoise(c, d, t, .3, { f: 1400, filter: 'bandpass', q: .8, vol: .4, att: .05 }); sfxTone(c, d, t + .2, 330, .16, { to: 494, type: 'triangle', vol: .3, att: .004 }); }, { level: .45 });   // a board with no swipe left swept clean and dealt afresh
 // [/hibachi-chef]
 //
 // [rally] Road Race: its sounds (names start `rr`)
