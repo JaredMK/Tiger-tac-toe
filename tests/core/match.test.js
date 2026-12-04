@@ -601,7 +601,7 @@ test('a random wordle move is a dictionary word, a random hangman letter is ungu
   for (let k = 0; k < 30; k++) { const [a, b] = L.randomLegalMove(mem, 'X', rng); assert.notEqual(a, b); assert.ok(a >= 0 && a < 9 && b >= 0 && b < 9); }
 });
 
-const noMarks = sqs => JSON.stringify(sqs.map(q => Object.assign({}, q, { to: undefined, mini: Object.assign({}, q.mini, { marks: undefined }) })));   // (to: the play's turns run out, counted on its square)   // (the coins the next player's flips would turn are dealt as a turn begins)
+const noMarks = sqs => JSON.stringify(sqs.map(q => Object.assign({}, q, { to: undefined, mini: Object.assign({}, q.mini, { marks: undefined }, q.mini.type === 'hot-potato' ? { n: undefined, tick: undefined } : null) })));   // (Hot Potato's bomb ticks with the board's turns, a missed one too: boardTick)   // (to: the play's turns run out, counted on its square)   // (the coins the next player's flips would turn are dealt as a turn begins)
 test('a timeout plays nothing: the turn is missed and passes, counted', () => {
   const st = matchWith(['ttt', 'c4', 'hex', 'bs', 'hunt', 'hilo', 'coins', 'dice', 'candy']);
   st.timer = L.newTimer(30);

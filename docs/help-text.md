@@ -450,9 +450,9 @@ Lineup card: Reveal the tiles, then tap the odd shade out before time runs out. 
 
 ## Paintball [paintball]
 Category: More luck
-Play: The other player hides behind one of {walls} walls. Tap a wall to shoot it: a hit if they are behind it.{hideText}
+Play: You each hide behind one of your {walls} covers. Tap one of theirs to shoot it: a hit if they are behind it.{knockText}{hideText}
 Win: First to {hits} hits.
-Lineup card: Shoot the wall the other player hides behind. Mostly luck: a one-in-three guess a shot.
+Lineup card: Shoot the cover the other player hides behind. Every miss knocks one down, so the next shot is surer.
 
 ## Patterns [patterns]
 Category: More brain
