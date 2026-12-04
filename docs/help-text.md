@@ -558,6 +558,12 @@ Play: Drag to aim and shoot.{goAgain} Sink the white and a ball comes back for y
 Win: Sink all your balls on the table first. Sink the black ball and you lose. Both last balls down on one shot: a draw.
 Lineup card: Drag to aim and shoot. Sink all your balls first, and never the black.
 
+## Pool Soccer [psoccer]
+Category: More skill
+Play: Each turn, flick one of your discs: pull back on it like a slingshot and let go. Discs bounce off each other, the ball and the walls. Knock the ball into the other player's goal. Careful: an own goal counts for them.
+Win: {goalText}
+Lineup card: Flick your discs like a slingshot to knock the ball past the keeper. First goal takes it.
+
 ## Puzzle Build [jigsaw]
 Category: More brain
 Play: You both build one picture puzzle. Draw a piece: it fits next to a piece on the board.{rotText} Tap its place, or drag it there, within {secs} seconds. Right: it locks in and scores you a point. Wrong or too slow: it goes back in the pile.{edgeText}{goAgain}

@@ -7301,6 +7301,22 @@ button.gsc { cursor: pointer; touch-action: none; }
 .tcss { fill: #d9d3c4; stroke: var(--ink); stroke-width: 2.6; } .tcsw { fill: #cb9257; stroke: var(--ink); stroke-width: 2.6; } .tcsg { fill: #9a6cf0; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; } .tcsl { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
 /* [/castle] */
 
+/* [psoccer] Pool Soccer */
+/* (games/psoccer/view.js: the pitch is a canvas, 110 across and 166 tall (100 by 140 and the nets' room: PSV.padX,
+   PSV.padY), as big as its box allows; the result line keeps its own room under it.) */
+.g-psc { width: min(var(--gw), 460px); height: min(var(--gh), 680px); display: flex; flex-direction: column; gap: 6px; }
+.g-psc > * { flex: none; }
+.g-psc .pscbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.pscfield { position: relative; width: min(100cqw, calc(100cqh * 110 / 166)); aspect-ratio: 110 / 166; border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pscfield.live { cursor: grab; }
+.psccv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pscline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.pscline.ok { color: var(--green); } .pscline.no { color: var(--x); }
+/* the miniature: the pitch with the discs and the ball as dots, beside each player's goals as a bar */
+.tpsw .tpic { width: 37cqw; } svg.tpss { width: 100%; display: block; }
+.tpsp { fill: #4fae55; stroke: var(--ink); stroke-width: 2; } .tpsn { fill: #fff; stroke: var(--ink); stroke-width: 1.2; } .tpsl { fill: none; stroke: #fff; stroke-width: .9; opacity: .8; }
+.tpsd { stroke: var(--ink); stroke-width: 1; } .tpsd.X { fill: var(--x); } .tpsd.O { fill: var(--o); } .tpsb { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }
+/* [/psoccer] */
 /* [tanks] Tank Duel */
 /* (games/tanks/view.js: the field is a canvas, 100 across (TANK.w) and at least 72 tall (TANK.top; more sky on a taller
    phone, up to 96), sized from the room the tallies, the result line and the two rows of controls leave; the controls: angle and power with their steppers, then the drive with its fuel
