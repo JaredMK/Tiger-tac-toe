@@ -174,6 +174,19 @@ export function call(name, data) {
   });
 }
 
+// Warm-up pings (December 2026): the calls a screen is about to need are woken as the screen opens (a function quiet for a
+// while starts cold, 3 to 5 s: the ping takes that wait while the player reads the screen, so their tap is answered warm).
+// Each name at most every WARM_EVERY_MS; nothing is waited for, nothing shown, a failure ignored.
+const WARM_EVERY_MS = 8 * 60 * 1000, warmAt = {};
+export function warm(names) {
+  if (!fb || !fb.fnM || !fb.fns) return;
+  const t = Date.now();
+  for (const n of names) {
+    if (warmAt[n] && t - warmAt[n] < WARM_EVERY_MS) continue;
+    warmAt[n] = t;
+    try { fb.fnM.httpsCallable(fb.fns, n)({ warm: true }).catch(() => { warmAt[n] = 0; }); } catch (e) { /* (a nicety) */ }
+  }
+}
 // Setters for the names other modules reassign (an imported name is read-only there).
 export function setCall(v) { call = v; }
 export function setConnected(v) { connected = v; }

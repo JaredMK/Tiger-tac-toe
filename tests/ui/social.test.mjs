@@ -50,12 +50,14 @@ test('Challenge a friend, signed in: the search, the friend requests, the sent o
   assert.match(games, /<span>Challenges<\/span>[\s\S]*Alex<\/button><small class="sosub">challenges you/);
   assert.doesNotMatch(games, />Old</, 'a challenge past its 5 minutes is gone');
   for (const a of ['so-yes', 'so-no', 'so-more']) assert.ok(acts(games).includes(a), a + ' on Active Games');
-  assert.match(html, /Maya<\/button><small class="sosub">wants to be friends/);
+  assert.doesNotMatch(html, /wants to be friends|Waiting for you/, 'friend requests are on the account page (December 2026)');
+  assert.match(V.friendRequests(), /<span>Friend requests<\/span><small>1<\/small>[^]*Maya<\/button><small class="sosub">wants to be friends/);
+  for (const a of ['so-fyes', 'so-fno', 'so-more']) assert.ok(acts(V.friendRequests()).includes(a), a + ' on the account page');
   assert.match(html, /Priya<\/button><small class="sosub">waiting/, 'my challenge to Priya, still pending');
   assert.doesNotMatch(html, /Sam<\/button><small class="sosub">waiting/, 'a declined one is not waiting');
-  for (const a of ['so-more', 'so-fyes', 'so-fno', 'so-cancel', 'so-ch']) assert.ok(acts(html).includes(a), a);
+  for (const a of ['so-cancel', 'so-ch']) assert.ok(acts(html).includes(a), a);
   for (const a of ['host', 'join-go', 'same-go']) assert.ok(!acts(html).includes(a), a + ': on Play Human, not here');
-  assert.ok(html.indexOf('id="sosearch"') < html.indexOf('Waiting for you') && html.indexOf('Waiting for you') < html.indexOf('<span>Friends</span>') && html.indexOf('<span>Friends</span>') > 0, 'in that order');
+  assert.ok(html.indexOf('id="sosearch"') < html.indexOf('<span>Sent</span>') && html.indexOf('<span>Sent</span>') < html.indexOf('<span>Friends</span>') && html.indexOf('<span>Friends</span>') > 0, 'in that order');
 });
 
 test('the search: nothing under two letters; results with Challenge and Add, or Friend / Requested', () => {
@@ -75,8 +77,8 @@ test('the counts: Active Games counts the challenges to answer (and opens for th
   assert.equal(S.inboxCount(), 2);
   assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>Active Games<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s);
   assert.doesNotMatch(renderMenu(), /data-act="games"[^>]*disabled/, 'a challenge alone opens Active Games');
-  assert.match(renderMenu(), /data-act="human-go"[^>]*>.*?<b>Play Human<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s);
-  assert.match(V.renderHuman(), /data-act="friend-go"[^>]*>.*?<b>Challenge a friend<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s);
+  assert.match(renderMenu(), /data-act="profile" aria-label="Your profile: Jared, 1 friend request"><span>Jared<\/span><i class="sobadge chipb" aria-hidden="true">1<\/i>/, 'the friend request: counted on the name');
+  assert.doesNotMatch(renderMenu(), /<b>Play Human<i class="sobadge"/); assert.doesNotMatch(V.renderHuman(), /<b>Challenge a friend<i class="sobadge"/);
 });
 test('a daily challenge already waiting on a player: Sent in place of Daily, no second one sent', async () => {
   signIn(); seed();
@@ -158,4 +160,53 @@ test('a guest\'s Challenge a friend: Log in to find friends (no search)', () => 
   const html = V.renderFriend();
   assert.ok(acts(html).includes('so-login'));
   assert.doesNotMatch(html, /sosearch|Waiting for you|<span>Friends<\/span>/);
+});
+
+// Shown at once (December 2026): a tap's change is on the lists before the server answers; a refusal puts it back.
+test('a friend request, an accept, a block, a daily challenge and a decline show at once, the call behind them; a refusal takes it back', async () => {
+  const C = await import('../../src/net/connect.js'), was = C.call, fb0 = C.fb;
+  C.setFb({ auth: {} });                                           // (connected: a stand-in SDK)
+  signIn(); seed();
+  let release, calls = [];
+  C.setCall((name, data) => { calls.push(name); return new Promise(ok => { release = ok; }); });
+  const tick = () => new Promise(ok => setTimeout(ok, 5));
+  try {
+    const p1 = S.friendAdd('n1', 'Nia'); await tick();
+    assert.ok(S.requested('n1'), 'Requested before the server answers');
+    release({ ok: false, reason: 'rate' }); await p1; await tick();
+    assert.ok(!S.requested('n1'), 'refused: back as it was'); assert.match(S.note, /Slow down/);
+    const p2 = S.friendAnswer('r1', true); await tick();
+    assert.ok(S.isFriend('r1') && !S.askedMe('r1'), 'accepted: a friend, off the requests, at once');
+    release({ ok: true }); await p2;
+    const p3 = S.setBlock('f1', true, 'Sam'); await tick();
+    assert.ok(S.isBlocked('f1') && !S.isFriend('f1'), 'blocked at once, and no longer a friend');
+    release({ ok: true }); await p3;
+    const p4 = S.challenge('f2x', 'Zoe', 'daily'); await tick();
+    assert.ok(S.dailyPending('f2x'), 'the daily challenge: Sent at once'); assert.match(S.note, /Daily challenge sent to Zoe/);
+    release({ ok: false, reason: 'dmax' }); await p4; await tick();
+    assert.ok(!S.dailyPending('f2x')); assert.match(S.note, /Too many daily games/);
+    const p5 = S.answer('c1', false); await tick();
+    assert.ok(!S.incoming().some(c => c.id === 'c1'), 'declined: off the list at once');
+    release({ ok: true }); await p5;
+    assert.deepEqual(calls, ['friendRequest', 'friendRespond', 'blockUser', 'challengeSend', 'challengeRespond']);
+  } finally { C.setCall(was); C.setFb(fb0); }
+});
+test('a search already answered, or one that can only narrow a full answer, is answered here: no call, no spinner', async () => {
+  const C = await import('../../src/net/connect.js'), was = C.call, fb0 = C.fb;
+  C.setFb({ auth: {} });
+  signIn(); seed();
+  let n = 0;
+  C.setCall(async (name, d) => { n++; return { ok: true, users: [{ uid: 'a1', name: 'Samir' }, { uid: 'a2', name: 'Sandy' }] }; });
+  const wait = ms => new Promise(ok => setTimeout(ok, ms));
+  try {
+    S.searchInput('sa'); assert.equal(S.search.busy, true);
+    await wait(260);
+    assert.equal(n, 1); assert.equal(S.search.users.length, 2);
+    S.searchInput('sam');                                          // (narrows the two it has)
+    assert.equal(S.search.busy, false); assert.deepEqual(S.search.users.map(u => u.name), ['Samir']);
+    S.searchInput('sa');                                           // (the same again)
+    assert.equal(S.search.busy, false); assert.equal(S.search.users.length, 2);
+    await wait(200);
+    assert.equal(n, 1, 'one call in all');
+  } finally { C.setCall(was); C.setFb(fb0); S.searchInput(''); }
 });

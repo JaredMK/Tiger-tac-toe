@@ -71,7 +71,9 @@ async function stagingOpen() {
   return stagingMode.v === 'open';
 }
 const onStaging = async req => { const t = req.auth && req.auth.token; if (STAGING && !R.stagingAllows(t, false) && !R.stagingAllows(t, await stagingOpen())) throw new HttpsError('permission-denied', 'Staging is for testers on the list'); };
-const onCall = (opts, fn) => callable(opts, async req => { await onStaging(req); return fn(req); });
+// A warm-up ping ({ warm: true }: the page sends one to the calls a screen is about to need, net/connect.js warm) answers
+// at once, before any check or read: it only wakes the function's instance, so the tap that follows skips the cold start.
+const onCall = (opts, fn) => callable(opts, async req => { if (req.data && req.data.warm === true) return { warm: true }; await onStaging(req); return fn(req); });
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { onValueWritten } = require('firebase-functions/v2/database');
 const { onTaskDispatched } = require('firebase-functions/v2/tasks');

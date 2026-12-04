@@ -28,14 +28,18 @@ const SEEK_WHY = { update: 'Update the game to play daily games.', dmax: 'You ha
 export let seekBusy = false;
 export async function dailySeek() {
   if (seekBusy) return;
-  seekBusy = true; setMenuNote(''); render();
+  // Shown at once (December 2026): Active Games with "Looking for an opponent" on it, the call behind it. Paired: into the
+  // game (if the player is still on the menus); refused: the row goes and the reason is said.
+  const was = seeking;
+  seekBusy = true; seeking = seeking || { at: Date.now(), soon: true }; setMenuNote(''); state.screen = 'games'; commit();
+  const onMenus = () => ['games', 'human', 'menu'].includes(state.screen) && !state.online;
   try {
     const r = await call('dailySeek', {});
     seekBusy = false;
-    if (r && r.ok && r.paired && r.game) { await openDailySoon(r.game); return; }
-    if (r && r.ok && r.waiting) { seeking = seeking || { at: Date.now() }; setMenuNote("You're in the queue. Your game shows up here when someone joins."); state.screen = 'games'; commit(); return; }
-    setMenuNote(SEEK_WHY[r && r.reason] || "Couldn't join the queue. Try again."); commit();
-  } catch (e) { seekBusy = false; setMenuNote((e && e.details && e.details.update) ? SEEK_WHY.update : 'No connection. Try again.'); commit(); }
+    if (r && r.ok && r.paired && r.game) { if (seeking && seeking.soon) seeking = null; if (onMenus()) await openDailySoon(r.game); else render(); return; }
+    if (r && r.ok && r.waiting) { render(); return; }
+    seeking = was; setMenuNote(SEEK_WHY[r && r.reason] || "Couldn't join the queue. Try again."); commit();
+  } catch (e) { seekBusy = false; seeking = was; setMenuNote((e && e.details && e.details.update) ? SEEK_WHY.update : 'No connection. Try again.'); commit(); }
 }
 export async function dailyUnseek() {
   seeking = null; setMenuNote(''); render();
@@ -51,14 +55,21 @@ const list = () => Object.entries(daily || {}).map(([id, g]) => Object.assign({ 
 export const now = () => Date.now();
 // The three groups: on my turn (the soonest deadline first), on theirs (the latest move first), finished lately.
 export function dailyGroups(t = now()) {
-  const all = list();
+  const all = list(), fresh = g => g.over && !g.ack && t - (g.over.at || 0) < DAILY_KEEP_MS;
   return {
-    mine: all.filter(g => !g.over && g.turn === 'me').sort((a, b) => (a.dl || 0) - (b.dl || 0)),
+    // (a game the other side's last move ended, that move not yet watched here: still "Your turn", first, until it has
+    // played back and its result has been seen; only then is it under Recent: dailyUnseen, December 2026)
+    mine: all.filter(g => fresh(g) && dailyUnseen(g)).sort((a, b) => (b.over.at || 0) - (a.over.at || 0)).concat(all.filter(g => !g.over && g.turn === 'me').sort((a, b) => (a.dl || 0) - (b.dl || 0))),
     theirs: all.filter(g => !g.over && g.turn !== 'me').sort((a, b) => (b.upd || 0) - (a.upd || 0)),
-    done: all.filter(g => g.over && !g.ack && t - (g.over.at || 0) < DAILY_KEEP_MS).sort((a, b) => (b.over.at || 0) - (a.over.at || 0)),
+    done: all.filter(g => fresh(g) && !dailyUnseen(g)).sort((a, b) => (b.over.at || 0) - (a.over.at || 0)),
   };
 }
-export const dailyWaiting = () => list().filter(g => !g.over && g.turn === 'me').length;
+// A finished game whose ending this player has not watched: it ended by a move (never a resignation or missed turns:
+// nothing to watch) and the moves seen here stop short of it (`seen` under `seq`: the one who made the last move has
+// seen it, their phone played it).
+const ENDED_QUIETLY = ['resign', 'timeout', 'clock'];
+export const dailyUnseen = g => !!(g && g.over && !g.ack && !ENDED_QUIETLY.includes(g.over.how) && Number.isInteger(g.seq) && g.seq > 0 && (g.seen || 0) < g.seq);
+export const dailyWaiting = () => dailyGroups().mine.length;
 export const dailyAny = () => list().length > 0;
 export const isDailyMatch = () => !!(state.online && state.online.kind === 'mm' && state.online.mode === 'daily');
 // The next game waiting on me, other than the one on screen.
@@ -91,6 +102,7 @@ export async function openDaily(id) {
   enterGame(id, e.side);
   const o = state.online;
   o.mode = 'daily'; o.matchId = id;                            // (the moves since I last looked play back, condensed: room.js applyMatch from `seen`)
+  o.ending = dailyUnseen(e);                                   // (the other side's last move ended it and is watched now: its result seen this way leaves the game under Recent, never off the list)
   o.shownSeq = Number.isInteger(e.seen) && e.seen <= (e.seq || 0) ? e.seen : Math.max(0, (e.seq || 0) - 1);
   state.screen = 'board'; commit();
 }
@@ -156,3 +168,4 @@ export function cancelDailyCode(code) {
 }
 // (the tests)
 export function setDaily(v) { daily = v || {}; }
+export function setSeeking(v) { seeking = v; }

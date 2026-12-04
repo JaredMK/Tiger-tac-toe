@@ -1,6 +1,6 @@
 // Profiles, My Stats, game history and the leaderboard.
 import { hashSvg } from '../hash.js';
-import { profileActions } from './social.js';
+import { friendRequests, profileActions } from './social.js';
 import { statsSections } from './statspage.js';
 const SNAP_HASH = hashSvg('hash', 16);   // the history snapshot's # (a bolder stroke: it is drawn 46px across)
 import { newState } from '../../core/match.js';
@@ -47,7 +47,7 @@ export async function openLeaderboard() {
 }
 
 /* ----- profiles and game history ----- */
-export async function openProfile(uid, back) {
+export async function openProfile(uid, back, name) {
   const early = pendingMe();                                     // the last account on this phone, its sign-in still coming back
   if (!uid && early) uid = early.uid;
   if (!uid) { if (!(await needAccount('profile'))) return; uid = acct.user.uid; }
@@ -55,6 +55,7 @@ export async function openProfile(uid, back) {
   const prev = state.screen === 'profile' && prof && prof.uid !== uid && prof.user ? prof : null;   // a Top opponent's, from a profile: Back returns to that one
   const own = !!(acct.user ? uid === acct.user.uid : early && uid === early.uid);
   prof = { uid, own, user: own && early && early.uid === uid ? early.profile : null, hist: null, local: null, opps: null, cached: false, prev, view: prof && prof.uid === uid ? prof.view : 'all', back: back || (NAV_SCREENS.includes(state.screen) ? state.screen : state.screen === 'win' ? 'win' : 'menu'), error: null };
+  if (name && !own) prof.name = String(name).slice(0, 24);       // (opened from a row that names them: the name and their buttons show at once, the record as it comes)
   const kept = own ? readStats(uid) : null;                      // the last stats kept on this device: shown at once, refreshed in place below (a "Loading…" only when there is no copy)
   if (kept) { prof.user = kept.user; prof.hist = kept.hist; prof.local = kept.local; prof.opps = kept.opps; prof.cached = true; }
   state.screen = 'profile'; commit();
@@ -138,7 +139,7 @@ export function renderProfile() {
   const u = p.user;
   let body = '';
   if (p.error) body = `<div class="warn">${esc(p.error)}</div>`;
-  else if (!u) body = '<p class="hint center">Loading…</p>';
+  else if (!u) body = `${!own && p.name ? profileActions(p.uid, p.name) : ''}<p class="hint center">Loading…</p>`;
   else {
     // Your own stats: Online (Find Match and friend games together), vs Computer, or All. Someone else's: online only.
     // (The record by side and the squares per mini-game are the admin's: admin.html's player detail.)
@@ -162,13 +163,13 @@ export function renderProfile() {
     const nh = p.hist ? p.hist.length : null;
     // Someone else's profile: the public record alone; their game history and opponents are theirs to see (security review F9/F11).
     const stats = statsSections(u, loc, own ? 'You' : u.username);   // the stats page (ui/screens/statspage.js): mini-games, the board heat map, highlights
-    body = own ? `<button class="btn wide phist" data-act="prof-hist"${p.hist ? '' : ' disabled'}>Game history${nh != null ? ` (${nh})` : ''}</button>
+    body = own ? `${friendRequests()}<button class="btn wide phist" data-act="prof-hist"${p.hist ? '' : ' disabled'}>Game history${nh != null ? ` (${nh})` : ''}</button>
       ${card}${stats}${oppBox}`   // the game history first, then the record, the stats and the top opponents
       : `${profileActions(p.uid, u.username || 'Player')}${card}${stats}<p class="hint center ppriv">Game history and opponents are private.</p>`;
   }
   return `<main class="scr setup acct-scr prof-scr cc calm">
     <div class="bar"><button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>
-      <div class="ttl"><b>${own ? 'My Stats' : esc(u ? u.username : 'Profile')}</b><small>${own ? esc(u ? u.username : '') : 'Player profile'}</small></div></div>
+      <div class="ttl"><b>${own ? 'My Stats' : esc(u ? u.username : p.name || 'Profile')}</b><small>${own ? esc(u ? u.username : '') : 'Player profile'}</small></div></div>
     <div class="setup-box" data-keep-scroll="profile">${body}${own ? accountRow() : ''}</div>${own ? deleteDialog() : ''}</main>`;
 }
 // A past game's final main board, small: X, O and empty squares, the profile's own squares outlined.

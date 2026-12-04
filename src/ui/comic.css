@@ -1069,3 +1069,19 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 @keyframes coachsq { 50% { box-shadow: 0 0 0 6px #f6c21b, 0 0 26px 10px rgba(246, 194, 27, .9); } }
 @keyframes coachtap { 50% { transform: translate(-4px, -6px) scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .board .sq.coachsq::before, .board .sq.coachsq::after { animation: none; } }
+
+/* Online menus polish (December 2026). The working screens' panels come in sooner (the menu's 80 ms a step from 140 ms
+   left Join with a code half a second behind the tap). */
+:is(.human-scr, .friend-scr, .games-scr, .chal-scr).cc .pn { animation-duration: .3s; animation-delay: calc(var(--k, 0) * 45ms + 30ms); }
+/* Friend requests: the badge on the name (the main menu's account chip), their list at the top of the account's page. */
+.menu .chip.req { position: relative; overflow: visible; }
+.menu .chip .chipb { position: absolute; top: -9px; right: -9px; margin: 0; min-width: 24px; height: 24px; font-size: 14px; }
+.prof-scr .hreq { margin-top: 2px; } .prof-scr .soreqs { margin-bottom: 10px; }
+/* Daily Random's search, on Play Human: a speech bubble and a small panel to Active Games (information flat, the tap a panel). */
+.cc .soseek { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin: 12px 8px 2px; }
+.cc .soseek .soseekb { display: block; margin: 0; padding: 8px 12px; font: 700 15px/1.25 'Comic Neue', sans-serif; text-align: left; }
+.cc .soseek .soseekb b { font-weight: 700; color: #c2321c; }
+.cc .soseek .soseekgo { align-self: flex-end; width: auto; min-width: 0; min-height: 46px; padding: 6px 18px; margin: 0 8px 0 0; animation: none; }
+.cc .soseek .soseekgo b { font: 400 17px/1 'Bangers', sans-serif; letter-spacing: .04em; white-space: nowrap; }
+/* A daily game the other side's last move ended, not yet watched (Active Games, Your turn): Watch, never the result. */
+.cc .dgrow.dgend .dgwatch { font-size: 18px; padding: 4px 10px; background: var(--yellow, #f6c21b); border: 2.5px solid #161210; transform: skew(-7deg); }

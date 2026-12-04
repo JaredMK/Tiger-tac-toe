@@ -368,7 +368,8 @@ export function applyMatch(r) {
     if (JSON.stringify(st.squares) === predicted.squares) o.shownSeq = Math.max(o.shownSeq || 0, predicted.seq);
     setPredicted(null);
   }
-  if (o.matchId !== st.id) { o.matchId = st.id; o.shownSeq = st.seq; presentingSeq = null; moveWait = null; state.endPick = null; }   // a new match: nothing to play back
+  if (o.quitting && o.matchId === st.id) { if (!st.winner) return; o.quitting = false; }   // (resigned here, shown at once, lossNow: the record's own resignation is waited for)
+  if (o.matchId !== st.id) { o.matchId = st.id; o.shownSeq = st.seq; presentingSeq = null; moveWait = null; state.endPick = null; o.quitting = false; }   // a new match: nothing to play back
   if (o.shownSeq == null) o.shownSeq = st.seq;
   let missed = (st.recent || []).filter(e => e.seq > o.shownSeq).sort((a, b) => a.seq - b.seq);
   // The other side's turn still under way (their last action kept the turn, held to its square: Risky Rolls' rolls, a
@@ -547,7 +548,7 @@ export function tellLeft() {
   const o = state.online;
   if (!fb || !o || !validCode(o.code) || !o.me || !lobby || lobby.left) return Promise.resolve();
   const code = o.code, left = { side: o.me, name: playerName(state, o.me), at: fb.m.serverTimestamp() };
-  const resign = o.kind === 'mm' && o.game && !state.winner ? call('resign', { game: o.game }).catch(() => {}) : Promise.resolve();   // a match under way: it ends as a loss for the one leaving
+  const resign = o.kind === 'mm' && o.game && (!state.winner || o.quitting) ? call('resign', { game: o.game }).catch(() => {}) : Promise.resolve();   // a match under way: it ends as a loss for the one leaving
   return resign.then(() => fb.m.set(fb.m.ref(fb.db, `rooms/${code}/left`), left));
 }
 // Leaving a friend match under way through the menu: it ends as a loss for this side (the server's record), and this phone
@@ -558,8 +559,25 @@ export function leaveMatch() {
   setMenuOpen(false); setMenuStep('main'); state.confirm = null;
   if (!fb || !o || !validCode(o.code) || !lobby) { leaveRoom(false); return; }
   if (state.winner || o.kind !== 'mm' || !o.game) { leaveRoom(false); return; }   // over already (or no match yet): the main menu
-  moveWait = Date.now(); render();
-  tellLeft().then(() => { moveWait = null; render(); }).catch(() => { moveWait = null; if (state.online && state.online.code === o.code) { setMenuNote('You left the match: it counts as a loss.'); leaveRoom(true); } });
+  lossNow();                                                      // (the loss screen at once; the server is told behind it)
+  tellLeft().catch(() => { if (state.online && state.online.code === o.code && state.online.quitting) { setMenuNote('You left the match: it counts as a loss.'); leaveRoom(true); } });
+}
+// Resigning shows its result at once (December 2026: the loss screen waited for the server's answer, seconds after a
+// quiet spell): the resignation is applied to this phone's copy of the match as the server will apply it to the record
+// (core/records.js resignLocal: the other side wins, 'resign'), the loss screen with its sound comes up, and the call
+// runs behind it. Until the record says the same, anything else it brings (the other side's move, landed in between) is
+// left alone (applyMatch: `quitting`), so the screen never goes back to the board.
+export function lossNow() {
+  const o = state.online;
+  if (!o || !o.me || state.winner) return false;
+  clearTimeout(spotTimer); setSpotTimer(null); clearTimeout(flashTimer); setFlashTimer(null); clearTimeout(holdTimer); setHoldTimer(null);
+  clearTimeout(moveTimer); moveWait = null; presentingSeq = null; repStop();
+  if (!resignLocal(state, o.me)) return false;
+  o.quitting = true;
+  state.zoom = null; state.confirm = null; state.endPick = null; state.screen = 'win';
+  SND.play('swish'); SND.play(matchEndSound(), { at: 0.25 });
+  commit();
+  return true;
 }
 // Leaving through the menu or from the result: the other player is told (a match under way is lost) and this phone
 // goes to the main menu.

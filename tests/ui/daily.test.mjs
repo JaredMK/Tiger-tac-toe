@@ -28,7 +28,7 @@ D.setDaily({
   a: { opp: 'u1', oppName: 'Sam', side: 'X', turn: 'me', dl: T + 5 * H, sq: 'X........', upd: T - H, seq: 3 },
   b: { opp: 'u2', oppName: 'Tom', side: 'O', turn: 'me', dl: T + H, sq: '.........', upd: T - 20 * H, seq: 2, miss: 1 },
   c: { opp: 'u3', oppName: 'May', side: 'X', turn: 'them', dl: T + 20 * H, sq: 'XO.......', upd: T - 2 * H, seq: 5 },
-  d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', upd: T - 30 * H, seq: 9, over: { res: 'win', how: 'line', at: T - 30 * H } },
+  d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', upd: T - 30 * H, seq: 9, seen: 9, over: { res: 'win', how: 'line', at: T - 30 * H } },
   e: { opp: 'u5', oppName: 'Old', side: 'O', turn: null, sq: '.........', upd: T - 20 * 86400000, over: { res: 'loss', at: T - 20 * 86400000 } },
 });
 Object.assign(state, E.newMatch(E.makeRng('dg'), { games: ['ttt'] }), { screen: 'games', online: null });
@@ -58,12 +58,12 @@ test('Play Human says Live or Daily, and Challenge a friend\'s buttons follow it
   assert.match(h, /class="sokind"[^>]*>.*data-act="so-kind" data-v="live"><b>Live<\/b>.*data-act="so-kind" data-v="daily"><b>Daily<\/b>/s);
   assert.match(h, /aria-checked="true" data-act="so-kind" data-v="live"/);
   let f = V.renderFriend();
-  assert.match(f, /<b>Live<\/b> challenges: 5 minutes each/);
+  assert.match(f, /<b>Live<\/b> challenge: they have 5 minutes to accept/);
   assert.match(f, /data-act="so-ch"[^>]*>Challenge</);
   S.setChallengeKind('daily');
   assert.match(V.renderHuman(), /24h per move/); assert.doesNotMatch(V.renderHuman(), /Play many daily games/);   // (Daily: no line under the switch)
   f = V.renderFriend();
-  assert.match(f, /<b>Daily<\/b> challenges: a day a move/);
+  assert.match(f, /<b>Daily<\/b> challenge: they have 3 days to accept/);
   assert.match(f, /data-act="so-ch"[^>]*>Challenge</, 'the button says Challenge: the switch says which kind');
   S.setChallengeKind('live');
   S.setSocial({ chIn: { x: { from: 'u9', name: 'Kim', at: T, exp: T + 70 * H, kind: 'daily' } } });
@@ -110,4 +110,24 @@ test('Recent keeps a finished game until it is seen or dismissed; the menu opens
   D.setDaily({ d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', seq: 9, ack: true, over: { res: 'loss', how: 'timeout', at: T - H } } });
   assert.doesNotMatch(G.renderGames(), /Recent/, 'seen or dismissed: gone');
   assert.match(renderMenu(), /data-act="games"[^>]*disabled/);
+});
+
+test("the other side's last move ended a game: under Your turn (Watch, nothing of the result) until it is watched; then Recent, not off the list", () => {
+  const was = D.daily;
+  D.setDaily(Object.assign({}, was, {
+    f: { opp: 'u6', oppName: 'Zed', side: 'X', turn: null, sq: 'OOOXX....', upd: T - H, seq: 12, seen: 11, over: { res: 'loss', how: 'line', at: T - H } },
+    r: { opp: 'u7', oppName: 'Quit', side: 'X', turn: null, sq: 'X........', upd: T - H, seq: 4, seen: 3, over: { res: 'win', how: 'resign', at: T - H } },
+  }));
+  let g = D.dailyGroups(T);
+  assert.equal(g.mine[0].id, 'f', 'first under Your turn');
+  assert.ok(g.done.some(x => x.id === 'r') && !g.mine.some(x => x.id === 'r'), 'a resignation has nothing to watch: Recent');
+  assert.ok(!g.done.some(x => x.id === 'f'));
+  const row = G.gameRow(D.daily.f, T);
+  assert.match(row, /They moved · game over/); assert.match(row, /Watch/);
+  assert.doesNotMatch(row, /You lost|Rematch|daily-ack|class="O"/, 'no result, no final board, no Rematch yet');
+  D.daily.f.seen = 12;                                             // watched (net/room.js showLatest writes it)
+  g = D.dailyGroups(T);
+  assert.ok(g.done.some(x => x.id === 'f') && !g.mine.some(x => x.id === 'f'), 'watched: Recent');
+  assert.match(G.gameRow(D.daily.f, T), /You lost[^]*Rematch/);
+  D.setDaily(was);
 });

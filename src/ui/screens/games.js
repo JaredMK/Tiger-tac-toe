@@ -3,7 +3,7 @@
 // (a Find Match or code room match left for the menu, or held from the last visit: net/matchmaking.js), the game against the
 // computer (one at a time: net/tracking.js holdingLocal), and a Daily Random search waiting for its opponent (Cancel).
 // Then the daily games finished lately, with Rematch. The main menu's Active Games is greyed out while none is under way.
-import { dailyGroups, agoText, leftText, now, seeking, dailyAny, dailyDone, dailyCodes, checkDailyCodes } from '../../net/daily.js';
+import { dailyGroups, agoText, leftText, now, seeking, dailyAny, dailyDone, dailyCodes, checkDailyCodes, dailyUnseen } from '../../net/daily.js';
 import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js';
 import { holdingLocal } from '../../net/tracking.js';
 import { acct, loggedIn } from '../../net/accounts.js';
@@ -21,6 +21,10 @@ const score = (g) => { const s = String(g.sq || ''), me = s.split(g.side).length
 const RES = { win: 'You won', loss: 'You lost', draw: 'Draw' };
 const kindTag = k => `<i class="dgkind ${k}">${k === 'live' ? 'Live' : k === 'cpu' ? 'Computer' : 'Daily'}</i>`;
 export function gameRow(g, t = now()) {
+  if (dailyUnseen(g)) {                                           // the other side's last move ended it: nothing of the result here (no words, no score, no final board): it is watched first
+    return `<div class="dgrow mine dgend"><button class="dgopen" data-act="daily-open" data-id="${esc(g.id)}" aria-label="Your daily game against ${esc(g.oppName)}: they made the last move. Watch it">
+      ${snap('')}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side)}</i>vs ${esc(g.oppName)}${kindTag('daily')}</span><small><b class="dgurg">They moved · game over</b></small></span><b class="dgsc dgwatch">Watch</b></button></div>`;
+  }
   const sub = g.over ? `${RES[g.over.res] || 'Over'}${g.over.how === 'timeout' ? ' · missed turns' : g.over.how === 'resign' ? ' · resigned' : ''}`
     : g.turn === 'me' ? `<b class="dgurg${g.dl && g.dl - t < 2 * 3600000 ? ' low' : ''}">Your turn · ${leftText(g.dl ? g.dl - t : null)}</b>`
     : `Their turn · moved ${agoText(t, g.upd)}`;

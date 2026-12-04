@@ -41,18 +41,18 @@ export function renderMenu() {
 // player counted on it).
 const badge = n => (n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : '');
 function playPanels() {
-  const nf = loggedIn() ? requests().length : 0, na = activeCount(), nw = activeWaiting(), nd = activeDone();   // (Play Human: friend requests; Active Games: its games waiting and the challenges to answer)
+  const na = activeCount(), nw = activeWaiting(), nd = activeDone();   // (Active Games: its games waiting and the challenges to answer; friend requests: the badge on the name, menuTop)
   return `${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
-    ${panel('human-go', `Play Human${badge(nf)}`, { tag: 'live or daily', cls: 'r fr', k: 3 })}
+    ${panel('human-go', 'Play Human', { tag: 'live or daily', cls: 'r fr', k: 3 })}
     ${panel('games', `Active Games${badge(nw)}`, { tag: na ? `${na} going` : nd ? `${nd} finished` : nw ? 'challenges' : 'none yet', cls: `y${na || nw ? '' : ' none'}`, k: 4, attrs: na || nw ? '' : ' disabled aria-disabled="true"' })}`;   // (a challenge to answer opens it too)
 }
 // The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).
 export let acctLoading = false;                     // a returning player's account is being fetched at start
 function menuTop(first) {
-  const p = acct.profile;
+  const p = acct.profile, nf = loggedIn() ? requests().length : 0;   // (friend requests waiting: counted on the name, whose page lists them)
   if (DEMO) return `<div class="menu-top"><div class="menu-left"></div></div>`;   // (the offline demo: no account, no lineup)
   const chip = loggedIn() ? (RATINGS_ENABLED ? `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(p.username)}, rating ${p.rating}"><span>${esc(p.username)}</span><b>${p.rating}</b></button>`
-      : `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(p.username)}"><span>${esc(p.username)}</span></button>`)
+      : `<button class="btn chip in${nf ? ' req' : ''}" data-act="profile" aria-label="Your profile: ${esc(p.username)}${nf ? `, ${nf} friend request${nf === 1 ? '' : 's'}` : ''}"><span>${esc(p.username)}</span>${nf ? `<i class="sobadge chipb" aria-hidden="true">${nf}</i>` : ''}</button>`)
     : pendingMe() ? `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(pendingMe().username)}"><span>${esc(pendingMe().username)}</span></button>`   // (the last account on this phone, while its sign-in comes back: never "…")
     : acct.user && acct.ready ? '<button class="btn chip" data-act="login">Pick a username</button>'
     : acct.user || acctLoading ? '<button class="btn chip" disabled aria-label="Loading your account">…</button>'

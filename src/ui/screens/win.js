@@ -169,7 +169,7 @@ function shutOutEasy() {
   if (v.level !== 'easy') { v.level = 'easy'; save(); }
 }
 function endScreen(w, title, why, acts) {
-  if (isDailyMatch()) dailyAck(state.online.game);              // (a daily game's result seen: it leaves Active Games' Recent)
+  if (isDailyMatch() && !state.online.ending) dailyAck(state.online.game);   // (a daily game's result seen: it leaves Active Games' Recent; one whose ending was just watched from "Your turn" goes to Recent first: net/daily.js)
   const shut = acts == null && shutOut();
   if (shut) { title = CHEER; shutOutEasy(); }
   const m = endMessage(), hero = w === 'draw' ? `<span class="big-g both">${toonT('X')}${toonT('O')}</span>` : `<span class="big-g ${w}">${toonT(w)}</span>`;

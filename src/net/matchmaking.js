@@ -1,11 +1,11 @@
 // Find Match: the queue, the search, and a matchmaking game read live (its moves go to the server).
 import { SND } from '../audio/sound.js';
 import { acct, connectQuiet, loggedIn, needAccount } from './accounts.js';
-import { call, fb } from './connect.js';
+import { call, fb, warm } from './connect.js';
 import { liveListen } from './live.js';
 import { listenReacts } from './reactions.js';
 import {
-  applyMatch, awayNote, leaveRoom, moveTimer, moveWait, net, pendingRoom, presUnsub, presence, presenceUp,
+  applyMatch, awayNote, leaveRoom, lossNow, moveTimer, moveWait, net, pendingRoom, presUnsub, presence, presenceUp,
   presenting, presentingSeq, room, roomUnsub, setAwayNote, setMoveWait, setNet, setPendingRoom, setPresUnsub,
   setPresence, setPresentingSeq, setRoom, setRoomUnsub, setTimeoutBusy, stopListening, stopLobby, takeFields, setMySides, mergeMySides, tellLeft, timeoutBusy, listenLobby, closeSeat
 } from './room.js';
@@ -132,6 +132,7 @@ export function enterGame(id, side) {
   commit();
   listenGame(id);
   presenceUp();
+  warm(['resign', 'tick', 'timeout']);                 // (the calls a match may need in a hurry, woken now: net/connect.js)
 }
 /* ----- a fresh visit: the main menu, an online match in progress held for its "Resume match" button ----- */
 // A page load always opens the main menu (main.js boot); a match of this phone's still being played online is
@@ -283,13 +284,12 @@ export async function resignMM() {
   const id = state.online.game, over = !!state.winner, friend = !!state.online.room;
   setMenuOpen(false); setMenuStep('main');
   if (over) { leaveRoom(true); return; }
-  setMoveWait(Date.now()); render();
+  lossNow();                                                      // (the loss screen at once: net/room.js; the server is told behind it)
   try {
-    await call('resign', { game: id });                          // the record comes back with the loss: its summary shows first (the win screen), then the main menu
+    await call('resign', { game: id });                          // the record comes back with the loss, as shown
     if (friend) await tellLeft().catch(() => {});                // (a friend room: marked left, so the other phone offers no rematch)
-    setMoveWait(null); render();
   } catch (e) {                                                   // not reached: the clock runs out for this side; the main menu now
-    setMoveWait(null);
+    if (!(state.online && state.online.game === id && state.online.quitting)) return;   // (moved on meanwhile)
     setMenuNote('You left the match: it counts as a loss.');
     leaveRoom(true);
   }

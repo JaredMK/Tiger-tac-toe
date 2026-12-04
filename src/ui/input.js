@@ -55,7 +55,7 @@ import { hist, openHistory, openLeaderboard, openProfile, prof, profileBack, set
 import { chaosSetup, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
-import { challengeKind, setChallengeKind, setNotify, answer, cancelSent, challenge, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
+import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
 import { setMoreFor } from './screens/social.js';
 import { toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
@@ -169,7 +169,7 @@ export function playComputer(then) {
   if (!startCpu(state, RNG, name)) return false;
   noteBoard(state);
   if (typeof then === 'function') then();
-  trackStart(); if (!quiet) revealSides(); commit();
+  trackStart(); revealSides(); commit();
   return true;
 }
 
@@ -334,7 +334,7 @@ export function init() {
     } else if (act === 'play-go') {               // (the Play screen is gone: its ways to play are on the main menu)
       state.screen = 'menu'; setNote(''); commit();
     } else if (act === 'human-go') {              // the main menu: Play Human (Game length: Live or Daily; Challenge a friend (by username or a code), Find opponent; Join with a code)
-      state.screen = 'human'; setNet('idle', ''); setNote(''); setMenuNote(''); commit(); connectQuiet();
+      state.screen = 'human'; setNet('idle', ''); setNote(''); setMenuNote(''); commit(); connectQuiet().then(ok => { if (ok) warmSocial(); });   // (its calls woken while the screen is read: net/connect.js warm)
     } else if (act === 'rand-go') {               // Play Human's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
       if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('human'); return; } dailySeek(); return; }
       if (activeElsewhere()) openFind(); else guardNew(openFind);
@@ -349,7 +349,7 @@ export function init() {
     } else if (act === 'daily-unseek') {          // Active Games: stop looking for a daily opponent
       dailyUnseek();
     } else if (act === 'friend-go') {             // Play Human: Challenge a friend (find a player and challenge them, friends, what is waiting)
-      state.screen = 'friend'; setNet('idle', ''); setNote(''); commit(); connectQuiet();
+      state.screen = 'friend'; setNet('idle', ''); setNote(''); commit(); connectQuiet().then(ok => { if (ok) warmSocial(); });
       if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for here, the first time, never at its start: net/push.js)
     } else if (act.startsWith('so-')) {           // friends, challenges, blocks, reports (net/social.js, ui/screens/social.js)
       socialAct(act, el);
@@ -392,7 +392,7 @@ export function init() {
     } else if (act === 'intro-close') {
       closeIntro();
     } else if (act === 'profile') {
-      openProfile(el.dataset.uid || null);
+      openProfile(el.dataset.uid || null, null, el.dataset.name || null);
     } else if (act === 'prof-back') {
       profileBack();
     } else if (act === 'hist-open') {
@@ -561,6 +561,7 @@ function socialAct(act, el) {
   if (act === 'so-ch') { setMoreFor(null); if (challengeKind === 'daily') challenge(uid, name, 'daily'); else guardNew(() => challenge(uid, name, 'live')); return; }
   if (act === 'so-chdaily') { challenge(uid, name, 'daily').then(() => { if (state.screen !== 'friend' && state.screen !== 'games') { state.screen = 'games'; commit(); } }); return; }   // (a daily challenge starts nothing now: its note on Play a Friend or Your games)
   if (act === 'so-unsend') { cancelSent(); return; }
+  if (act === 'so-cancel') { cancelOut(id); return; }            // (the Sent list's Cancel: off the list at once)
   if (act === 'so-done') { sentDone(); return; }
   if (act === 'so-yes') { guardNew(() => answer(id, true)); return; }
   if (act === 'so-no') { answer(id, false); return; }
@@ -568,7 +569,7 @@ function socialAct(act, el) {
   if (act === 'so-fyes') { friendAnswer(uid, true); return; }
   if (act === 'so-fno') { friendAnswer(uid, false); return; }
   if (act === 'so-unfriend') { friendDrop(uid); return; }
-  if (act === 'so-block') { setMoreFor(null); setBlock(uid, true); return; }
+  if (act === 'so-block') { setMoreFor(null); setBlock(uid, true, name); return; }
   if (act === 'so-unblock') { setBlock(uid, false); return; }
   if (act === 'so-more') { setMoreFor({ uid, name, where: el.dataset.where || 'profile', ch: el.dataset.ch || null }); render(); return; }
   if (act === 'so-moreclose') { setMoreFor(null); render(); return; }

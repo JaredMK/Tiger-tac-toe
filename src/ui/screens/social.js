@@ -14,7 +14,7 @@ import { CHEV, toon } from '../art.js';
 import { bubble, panel } from '../comic.js';
 import { pushSupported } from '../../net/push.js';
 import { findVisible } from '../../net/matchmaking.js';
-import { seekBusy, seeking } from '../../net/daily.js';
+import { seeking } from '../../net/daily.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
 const pill = (act, label, attrs = '', cls = '') => `<button class="pk sopill${cls ? ' ' + cls : ''}" data-act="${act}"${attrs}>${label}</button>`;
@@ -24,7 +24,7 @@ const chBtn = (uid, name, label) => challengeKind === 'daily' && dailyPending(ui
 const uidA = (uid, name) => ` data-uid="${esc(uid)}" data-name="${esc(name)}"`;
 
 // A player's row: the name (opens their profile) and its buttons.
-const nameBtn = (uid, name) => `<button class="sonm" data-act="profile" data-uid="${esc(uid)}" aria-label="${esc(name)}: open their profile">${esc(name)}</button>`;
+const nameBtn = (uid, name) => `<button class="sonm" data-act="profile" data-uid="${esc(uid)}" data-name="${esc(name)}" aria-label="${esc(name)}: open their profile">${esc(name)}</button>`;
 const row = (uid, name, btns, sub = '', wide = false) => `<div class="sorow${wide ? ' wide' : ''}">${nameBtn(uid, name)}${sub ? `<small class="sosub">${sub}</small>` : ''}<span class="sobtns">${btns}</span></div>`;
 const more = (uid, name, where, ch) => pill('so-more', '⋯', `${uidA(uid, name)} data-where="${where}"${ch ? ` data-ch="${esc(ch)}"` : ''} aria-label="More: block or report ${esc(name)}"`, 'somore');
 
@@ -32,25 +32,23 @@ const more = (uid, name, where, ch) => pill('so-more', '⋯', `${uidA(uid, name)
 // Play against: Challenge a friend (by username, or a code to share: the challenges and friend requests waiting counted
 // on it) or Find opponent (paired with anyone: live, Find Match; daily, the next player waiting, or the queue); then, set
 // apart at the bottom, Join with a code (the code carries Live or Daily).
-const KIND_TX = { live: '+5 s a move. Run out of time, you lose.', daily: '' };   // (Daily: no line under the switch, December 2026; its room kept, so nothing moves)
 export function renderHuman() {
-  const dly = challengeKind === 'daily', nf = loggedIn() ? requests().length : 0;   // (friend requests: the challenges are on Active Games)
+  const dly = challengeKind === 'daily';                          // (friend requests: on the account's own page, the name on the main menu; challenges: Active Games)
   const randOk = findVisible(), seek = dly && loggedIn() && seeking;
   const kindRow = `<div class="sokind" role="radiogroup" aria-label="Game length">${[['live', 'Live', '5 min each'], ['daily', 'Daily', '24h per move']].map(([v, l, sub]) => `<button class="pk${challengeKind === v ? ' on' : ''}" role="radio" aria-checked="${challengeKind === v}" data-act="so-kind" data-v="${v}"><b>${l}</b><small>${sub}</small></button>`).join('')}</div>`;
   const rand = !randOk ? '<button class="pn w soon" disabled style="--k:4"><b>Find opponent</b><i class="ptag">soon</i></button>'
-    : panel('rand-go', seek ? 'Looking…' : seekBusy ? 'Joining…' : 'Find opponent', { tag: dly ? 'next player waiting' : 'anyone online', cls: 'c', k: 4, attrs: seek || seekBusy ? ' disabled' : '' });
+    : panel('rand-go', seek ? 'Looking…' : 'Find opponent', { cls: 'c', k: 1, attrs: seek ? ' disabled' : '' });   // (no caption tags on these two, December 2026)
   return `<main class="scr setup human-scr cc calm">
     <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Start a game</b></div></div>
     <div class="setup-box" data-keep-scroll="human">
     <h3 class="hh"><span>Game length</span></h3>
     ${kindRow}
-    <p class="sohint sokindtx">${KIND_TX[dly ? 'daily' : 'live']}</p>
     <h3 class="hh"><span>Play against</span></h3>
-    <div class="hmways">${panel('friend-go', `Challenge a friend${nf ? `<i class="sobadge" aria-label="${nf} waiting">${nf}</i>` : ''}`, { tag: 'username or code', cls: 'r fr', k: 3 })}
+    <div class="hmways">${panel('friend-go', 'Challenge a friend', { cls: 'r fr', k: 0 })}
     ${rand}</div>
-    ${seek ? '<p class="sohint" role="status">Looking for a daily opponent. Your game shows up in Active Games. <button class="delq" data-act="games">Active Games ›</button></p>' : ''}
+    ${seek ? `<div class="soseek" role="status">${bubble('Looking for a daily opponent! Your game shows up in <b>Active Games</b>.', '', 'soseekb')}<button class="pn w soseekgo" data-act="games" aria-label="Open Active Games"><b>Active Games</b></button></div>` : ''}
     ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
-    <div class="hmjoin"><p class="sohint">Friend sent you a code?</p>${panel('join-go', 'Join with a code', { cls: 'y', k: 5 })}</div>
+    <div class="hmjoin"><p class="sohint">Friend sent you a code?</p>${panel('join-go', 'Join with a code', { cls: 'y', k: 2 })}</div>
     </div></main>`;
 }
 
@@ -69,19 +67,15 @@ export function renderFriend() {
       : search.busy ? busy
       : users.length ? users.map(u => row(u.uid, u.name, `${chBtn(u.uid, u.name, 'Challenge')}${isFriend(u.uid) ? '<span class="sotag">Friend</span>' : requested(u.uid) ? '<span class="sotag">Requested</span>' : askedMe(u.uid) ? pill('so-fyes', 'Accept', uidA(u.uid, u.name)) : pill('so-add', 'Add', uidA(u.uid, u.name) + ` aria-label="Add ${esc(u.name)} as a friend"`)}`)).join('')
       : `<p class="sohint">${esc(search.msg || 'No players found.')}</p>`;
-    const inbox = [
-      ...requests().map(r => row(r.uid, r.name, `${pill('so-fyes', 'Accept', uidA(r.uid, r.name), 'go')}${pill('so-fno', 'Decline', uidA(r.uid, r.name))}${more(r.uid, r.name, 'friend')}`, 'wants to be friends', true)),
-    ];
     const sentRows = [                                              // (challenges this player sent: their own heading, never "Waiting for you")
       ...outgoing(t).map(c => row(c.uid, c.name, pill('so-cancel', 'Cancel', ` data-id="${esc(c.id)}"`), `${c.daily ? 'daily · ' : ''}waiting · <b class="sotime${c.daily ? ' long' : ''}" data-exp="${c.exp}">${leftText(c.exp - t)}</b>`)),
     ];
     const friends = friendList();
     const dly = challengeKind === 'daily';
-    top = `<p class="sohint sokindtx">${dly ? '<b>Daily</b> challenges: a day a move. They have 3 days to accept.' : '<b>Live</b> challenges: 5 minutes each, +5 s a move. They have 5 minutes to accept.'}</p><div class="sosec"><label class="sosearch"><span class="sr">Find a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Find a player by username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
+    top = `<p class="sohint sokindtx">${dly ? '<b>Daily</b> challenge: they have 3 days to accept.' : '<b>Live</b> challenge: they have 5 minutes to accept.'}</p><div class="sosec"><label class="sosearch"><span class="sr">Find a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Find a player by username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
       <div class="sores" aria-live="polite">${res}</div></div>
       <div class="sosec soinv"><h3 class="hh"><span>Or invite with a code</span></h3><p class="sohint">The game starts when your friend joins.</p><div class="soinvb">${pill('host-share', 'Share code', '', 'go')}${pill('host-copy', 'Copy invite')}</div></div>
       ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
-      ${inbox.length ? `<h3 class="hh"><span>Waiting for you</span></h3><div class="solist">${inbox.join('')}</div>` : ''}
       ${sentRows.length ? `<h3 class="hh"><span>Sent</span></h3><div class="solist sosentl">${sentRows.join('')}</div>` : ''}
       <h3 class="hh"><span>Friends</span><small>${friends.length || ''}</small></h3><div class="solist">${friends.length ? friends.map(f => row(f.uid, f.name, chBtn(f.uid, f.name, 'Challenge'))).join('') : '<p class="sohint">No friends yet. Find a player above and tap Add.</p>'}</div>`;
   }
@@ -98,7 +92,7 @@ export function renderChallenge() {
     : s.state === 'declined' ? `${nm} declined.` : s.state === 'expired' ? `No answer from ${nm}.` : s.state === 'cancelled' ? 'Challenge cancelled.' : s.state === 'error' ? esc(s.msg) : 'That challenge is closed.';
   const waiting = s.state === 'sending' || s.state === 'pending';
   return `<main class="scr setup chal-scr cc calm">
-    <div class="bar">${waiting ? '' : back('so-done', 'Back', 'Back to Start a game')}<div class="ttl"><b>Challenge</b></div></div>
+    <div class="bar">${waiting ? '' : back('so-done', 'Back', 'Back to Challenge a friend')}<div class="ttl"><b>Challenge</b></div></div>
     <div class="online-mid"><div class="menu-card">
     <div class="chvs" aria-hidden="true"><span class="pal X">${toon('X')}</span><b>VS</b><span class="pal O">${toon('O')}</span></div>
     <p class="chname">${nm}</p>
@@ -123,6 +117,14 @@ export function renderBlocked() {
     <p class="sohint">A blocked player can't challenge you, send you a friend request or find you in search.</p></div></main>`;
 }
 
+// Friend requests (December 2026: on the account's own page, the name on the main menu, which carries their count; never on
+// Challenge a friend): each with Accept, Decline and the "⋯" (Block, Report). Nothing when there are none.
+export function friendRequests() {
+  if (!loggedIn()) return '';
+  const rs = requests();
+  if (!rs.length) return '';
+  return `<h3 class="hh hreq"><span>Friend requests</span><small>${rs.length}</small></h3><div class="solist soreqs">${rs.map(r => row(r.uid, r.name, `${pill('so-fyes', 'Accept', uidA(r.uid, r.name), 'go')}${pill('so-fno', 'Decline', uidA(r.uid, r.name))}${more(r.uid, r.name, 'friend')}`, 'wants to be friends', true)).join('')}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
+}
 // Another player's profile: Challenge, Add or Remove friend, Block or Unblock, Report.
 export function profileActions(uid, name) {
   if (!loggedIn() || !uid || (acct.user && uid === acct.user.uid)) return '';

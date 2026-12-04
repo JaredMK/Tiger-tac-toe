@@ -7,7 +7,7 @@
 // (5 minutes); accepted, the server opens a friend room for the two and starts its match at once (the challenger the host),
 // and both phones go into it here (net/room.js enterChallengeRoom). Usernames are never listed: a search is a prefix of at
 // least two letters, answered by the server with at most ten, rate-limited.
-import { fb, call } from './connect.js';
+import { fb, call, warm } from './connect.js';
 import { connectQuiet, loggedIn, savePref } from './accounts.js';
 import { enterChallengeRoom } from './room.js';
 import { openDailySoon } from './daily.js';
@@ -33,7 +33,7 @@ export let note = '';              // a line on the Play a Friend screen (a requ
 export let reportFor = null;       // the report dialog: { uid, name, where, ch, why, note, block, state: 'edit'|'busy'|'done'|'error' }
 let offs = [];
 
-export function socialReset() { social = blank(); search = { q: '', busy: false, users: null, msg: '' }; sent = null; answering = null; note = ''; reportFor = null; offs = []; seenIn = new Set(); primed = false; }
+export function socialReset() { searchMemo = new Map(); pend = {}; social = blank(); search = { q: '', busy: false, users: null, msg: '' }; sent = null; answering = null; note = ''; reportFor = null; offs = []; seenIn = new Set(); primed = false; }
 // The account's nodes, followed while it is signed in (net/accounts.js onAuthUser: the offs go with its other listeners).
 export function listenSocial(uid) {
   const on = (path, key) => fb.m.onValue(fb.m.ref(fb.db, path), s => { social[key] = s.val() || {}; changed(key); }, () => {});
@@ -67,16 +67,16 @@ function changed(key) {
 // The lists, as the screens show them.
 const live = (c, t) => c && c.exp > t;
 export const now = () => Date.now();
-export const incoming = (t = now()) => Object.entries(social.chIn).filter(([, c]) => live(c, t)).map(([id, c]) => ({ id, uid: c.from, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily' })).sort((a, b) => (a.daily - b.daily) || a.exp - b.exp);
-export const requests = () => Object.entries(social.reqs).map(([uid, r]) => ({ uid, name: (r && r.name) || 'Player', at: (r && r.at) || 0 })).sort((a, b) => b.at - a.at);
-export const outgoing = (t = now()) => Object.entries(social.chOut).filter(([, c]) => c && c.status === 'pending' && live(c, t)).map(([id, c]) => ({ id, uid: c.to, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily' }));
+export const incoming = (t = now()) => Object.entries(shown('chIn')).filter(([, c]) => live(c, t)).map(([id, c]) => ({ id, uid: c.from, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily' })).sort((a, b) => (a.daily - b.daily) || a.exp - b.exp);
+export const requests = () => Object.entries(shown('reqs')).map(([uid, r]) => ({ uid, name: (r && r.name) || 'Player', at: (r && r.at) || 0 })).sort((a, b) => b.at - a.at);
+export const outgoing = (t = now()) => Object.entries(shown('chOut')).filter(([, c]) => c && c.status === 'pending' && live(c, t)).map(([id, c]) => ({ id, uid: c.to, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily' }));
 export const dailyPending = uid => outgoing().some(c => c.daily && c.uid === uid);   // (a daily challenge to them still waiting: no second, December 2026)
-export const friendList = () => Object.entries(social.friends).map(([uid, f]) => ({ uid, name: (f && f.name) || 'Player' })).sort((a, b) => a.name.localeCompare(b.name));
-export const blockedList = () => Object.entries(social.blocks).map(([uid, b]) => ({ uid, name: (b && b.name) || 'Player' })).sort((a, b) => a.name.localeCompare(b.name));
-export const isFriend = uid => !!social.friends[uid];
-export const isBlocked = uid => !!social.blocks[uid];
-export const requested = uid => !!social.out[uid];
-export const askedMe = uid => !!social.reqs[uid];
+export const friendList = () => Object.entries(shown('friends')).map(([uid, f]) => ({ uid, name: (f && f.name) || 'Player' })).sort((a, b) => a.name.localeCompare(b.name));
+export const blockedList = () => Object.entries(shown('blocks')).map(([uid, b]) => ({ uid, name: (b && b.name) || 'Player' })).sort((a, b) => a.name.localeCompare(b.name));
+export const isFriend = uid => !!shown('friends')[uid];
+export const isBlocked = uid => !!shown('blocks')[uid];
+export const requested = uid => !!shown('out')[uid];
+export const askedMe = uid => !!shown('reqs')[uid];
 export const inboxCount = () => incoming().length + requests().length;
 export const leftText = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 3600 ? `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };   // (a daily challenge's 3 days: hours and minutes)
 
@@ -87,10 +87,27 @@ export function searchInput(q) {
   clearTimeout(searchTimer);
   const key = search.q.toLowerCase().replace(/[^a-z0-9_]/g, '');
   if (key.length < SEARCH_MIN) { search.users = null; search.busy = false; search.msg = ''; render(); return; }
+  // Answered here where it can be (December 2026): a search already made this visit, or one whose shorter form came back
+  // with every match (fewer than the server's ten: the longer search can only narrow it): no call, no wait.
+  const hit = searchCached(key);
+  if (hit) { searchSeq++; search.busy = false; search.users = hit; search.msg = hit.length ? '' : 'No players found.'; render(); return; }
   const was = search.busy;
   search.busy = true;
-  if (!was) render();                                               // (the spinner at once, not when the answer comes)
-  searchTimer = setTimeout(() => runSearch(key), 250);
+  if (search.users && search.users.length) search.users = search.users.filter(u => String(u.name || '').toLowerCase().startsWith(key));   // (what is on show narrows at once; the server's answer replaces it)
+  if (!was || search.users) render();                               // (the spinner at once, not when the answer comes)
+  searchTimer = setTimeout(() => runSearch(key), SEARCH_WAIT_MS);
+}
+const SEARCH_WAIT_MS = 120, SEARCH_FULL = 10, SEARCH_KEEP_MS = 60000;
+let searchMemo = new Map();                                         // key -> { users, at }
+function searchCached(key) {
+  const t = now();
+  for (let n = key.length; n >= SEARCH_MIN; n--) {
+    const m = searchMemo.get(key.slice(0, n));
+    if (!m || t - m.at > SEARCH_KEEP_MS) continue;
+    if (n === key.length) return m.users;
+    if (m.users.length < SEARCH_FULL) return m.users.filter(u => String(u.name || '').toLowerCase().startsWith(key));
+  }
+  return null;
 }
 async function runSearch(key) {
   const n = ++searchSeq;
@@ -100,7 +117,7 @@ async function runSearch(key) {
     if (n !== searchSeq) return;
     search.busy = false;
     if (!r || !r.ok) { search.msg = WHY[r && r.reason] ? WHY[r.reason]('') : 'Try again.'; search.users = []; }
-    else { search.users = r.users || []; search.msg = search.users.length ? '' : 'No players found.'; }
+    else { search.users = r.users || []; search.msg = search.users.length ? '' : 'No players found.'; searchMemo.set(key, { users: search.users, at: now() }); }
   } catch (e) { if (n === searchSeq) { search.busy = false; search.users = []; search.msg = 'No connection. Try again.'; } }
   render();
 }
@@ -115,10 +132,42 @@ async function act(name, data, ok) {
     render(); return r;
   } catch (e) { note = (e && e.details && e.details.username) ? 'Pick a username first.' : 'That didn\'t work. Try again.'; render(); return null; }
 }
-export const friendAdd = (uid, name) => act('friendRequest', { uid }, r => (r.friends ? `You and ${name} are friends.` : `Friend request sent to ${name}.`));
-export const friendAnswer = (uid, yes) => act('friendRespond', { uid, accept: !!yes }, () => '');
-export const friendDrop = uid => act('friendRemove', { uid }, () => '');
-export const setBlock = (uid, on) => act('blockUser', { uid, block: !!on }, () => '');
+// Shown at once (December 2026): what a tap changes is put on this phone's lists before the server answers (the request
+// marked Requested, the friend added or gone, the player blocked, a challenge declined), the call running behind it; the
+// server's own nodes then say the same, and a refusal puts the list back as it was with its line. `pend` holds what is
+// still on its way, so a node's value arriving in between (another change) never undoes it on screen.
+let pend = {};                                                     // 'key/id' -> the value shown meanwhile (null: gone)
+const shown = key => {
+  const v = Object.assign({}, social[key]);
+  for (const [k, x] of Object.entries(pend)) {
+    const [kk, id] = k.split('/');
+    if (kk !== key) continue;
+    if (x == null) delete v[id];
+    else if (!(id[0] === '~' && Object.values(social[key] || {}).some(c => c && c.to === x.to && c.kind === x.kind && c.status === 'pending'))) v[id] = x;   // (a challenge shown as sent: the server's own entry takes its place)
+  }
+  return v;
+};
+async function soon(changes, name, data, ok) {
+  for (const [k, v] of changes) pend[k] = v;
+  render();
+  const r = await act(name, data, ok);
+  setTimeout(() => { for (const [k] of changes) delete pend[k]; render(); }, r && r.ok ? 1500 : 0);   // (done: the server's node has it by now; refused: back as it was)
+  return r;
+}
+export function friendAdd(uid, name) {
+  note = '';
+  const mutual = askedMe(uid);                                     // (they asked first: friends at once)
+  return soon(mutual ? [[`friends/${uid}`, { name }], [`reqs/${uid}`, null]] : [[`out/${uid}`, { name }]], 'friendRequest', { uid }, r => (r.friends ? `You and ${name} are friends.` : `Friend request sent to ${name}.`));
+}
+export function friendAnswer(uid, yes) {
+  const r = social.reqs[uid];
+  return soon(yes ? [[`friends/${uid}`, { name: (r && r.name) || 'Player' }], [`reqs/${uid}`, null]] : [[`reqs/${uid}`, null]], 'friendRespond', { uid, accept: !!yes }, () => '');
+}
+export const friendDrop = uid => soon([[`friends/${uid}`, null]], 'friendRemove', { uid }, () => '');
+export function setBlock(uid, on, name) {
+  const was = social.blocks[uid] || social.friends[uid] || social.reqs[uid];
+  return soon(on ? [[`blocks/${uid}`, { name: name || (was && was.name) || 'Player' }], [`friends/${uid}`, null], [`reqs/${uid}`, null]] : [[`blocks/${uid}`, null]], 'blockUser', { uid, block: !!on }, () => '');
+}
 export const NOTIFY = [['turn', 'Your turn'], ['remind', 'Reminders'], ['over', 'Results']];   // a daily game's notifications (the app): each on unless switched off (prefs/{uid}/notify)
 export function setNotify(k, on) { if (!NOTIFY.some(n => n[0] === k)) return; social.notify = Object.assign({}, social.notify, { [k]: !!on }); savePref('notify/' + k, !!on); render(); }
 export function setPrivacy(v) { if (!['everyone', 'friends', 'none'].includes(v)) return; social.privacy = v; savePref('challenge', v); render(); }
@@ -129,8 +178,9 @@ export async function challenge(uid, name, kind) {
   note = '';
   if (kind === 'daily') {                                      // a daily game (December 2026): sent, and on its way; no waiting screen (three days to answer)
     if (dailyPending(uid)) { note = `A daily challenge to ${name} is already waiting.`; render(); return; }   // (one at a time to a player, until it is answered or runs out; the server holds to it too)
-    const r = await act('challengeSend', { uid, kind: 'daily' }, x => (x.again ? `A daily challenge to ${name} is already waiting.` : `Daily challenge sent to ${name}. They have 3 days to accept.`));
-    void r; return;
+    note = `Daily challenge sent to ${name}. They have 3 days to accept.`;   // (said and marked Sent at once; a refusal takes both back with its reason)
+    await soon([[`chOut/~${uid}`, { to: uid, name, kind: 'daily', status: 'pending', exp: now() + 72 * 3600000 }]], 'challengeSend', { uid, kind: 'daily' }, x => (x.again ? `A daily challenge to ${name} is already waiting.` : `Daily challenge sent to ${name}. They have 3 days to accept.`));
+    return;
   }
   sent = { id: null, to: uid, name, exp: now() + CHALLENGE_MS, state: 'sending', msg: '' };
   state.screen = 'challenge'; commit();
@@ -154,7 +204,7 @@ export function sentTick(t = now()) { if (sent && sent.state === 'pending' && t 
 export async function answer(id, yes) {
   if (answering) return;
   const c = incoming().find(x => x.id === id);
-  if (!yes) { await act('challengeRespond', { id, accept: false }, () => ''); return; }
+  if (!yes) { await soon([[`chIn/${id}`, null]], 'challengeRespond', { id, accept: false }, () => ''); return; }   // (declined: off the list at once)
   answering = id; note = ''; render();
   try {
     if (!(await connectQuiet())) throw new Error('offline');
@@ -194,3 +244,8 @@ export function setNote(v) { note = v; }
 const KIND_KEY = 'tiger-tac-toe.v4.chkind';
 export let challengeKind = (() => { try { return localStorage.getItem(KIND_KEY) === 'daily' ? 'daily' : 'live'; } catch (e) { return 'live'; } })();
 export function setChallengeKind(v) { challengeKind = v === 'daily' ? 'daily' : 'live'; try { localStorage.setItem(KIND_KEY, challengeKind); } catch (e) { /* this visit only */ } note = ''; render(); }
+
+// A waiting challenge taken back from the Sent list: off it at once.
+export function cancelOut(id) { return soon([[`chOut/${id}`, null]], 'challengeCancel', { id }, () => ''); }
+// The calls Play Human's screens are about to make, woken as they open (net/connect.js warm).
+export function warmSocial() { warm(['challengeSend', 'challengeCancel', 'friendRequest', 'friendRespond', 'cancelSearch', 'blockUser']); }

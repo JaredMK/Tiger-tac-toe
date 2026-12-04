@@ -55,7 +55,7 @@ test('Play Human: Start a game: Game length (Live or Daily), Play against (Chall
   assert.match(html, /<b>Live<\/b><small>5 min each<\/small>/); assert.match(html, /<b>Daily<\/b><small>24h per move<\/small>/);
   assert.match(html, /<b>Find opponent<\/b>/); assert.match(html, /<b>Challenge a friend/); assert.doesNotMatch(html, /Random|Invite with a code|data-act="host"/);
   assert.match(html, /<div class="hmjoin"><p class="sohint">Friend sent you a code\?<\/p>[^]*<b>Join with a code<\/b>/, 'Join with a code at the foot, set apart');
-  assert.match(html, /5 min each<\/small>[^]*\+5 s a move/, 'Live: the fixed clock, said');
+  assert.doesNotMatch(html, /\+5 s a move|username or code|anyone online|next player waiting|class="ptag"/, 'no line under the switch, no caption tags on the two ways (December 2026)');
   assert.match(html, /class="back" data-act="menu"/);
   assert.doesNotMatch(html, /same-go|Same phone|data-act="clock"/, 'no Same phone, no options');
   MM.setFindOn(false);

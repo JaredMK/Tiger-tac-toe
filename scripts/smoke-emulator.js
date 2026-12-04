@@ -140,8 +140,8 @@ async function challengeFlow(host, guest) {
   await shot(host, 'c2-waiting');
   const ban = await until(guest, () => !!document.querySelector('.chban [data-act="so-yes"]'), 10000, 'the challenge banner on the guest\'s menu');
   if (ban) return fails.concat(ban);
-  const badge = await guest.ev(() => [(document.querySelector('[data-act="games"] .sobadge') || {}).textContent || '', (document.querySelector('[data-act="human-go"] .sobadge') || {}).textContent || '']);
-  if (badge[0] !== '1' || badge[1] !== '1') fails.push(`guest: the counts read Active Games "${badge[0]}" and Play Human "${badge[1]}", not 1 and 1 (the challenge on Active Games, the friend request on Play Human)`);
+  const badge = await guest.ev(() => [(document.querySelector('[data-act="games"] .sobadge') || {}).textContent || '', (document.querySelector('.menu-top [data-act="profile"] .sobadge') || {}).textContent || '', (document.querySelector('[data-act="human-go"] .sobadge') || {}).textContent || '']);
+  if (badge[0] !== '1' || badge[1] !== '1' || badge[2]) fails.push(`guest: the counts read Active Games "${badge[0]}", the name "${badge[1]}" and Play Human "${badge[2]}", not 1, 1 and none (the challenge on Active Games, the friend request on the name)`);
   await shot(guest, 'c3-banner');
   await guest.page.click('main.menu [data-act="games"]');                 // (the challenges to answer are on Active Games, December 2026)
   await guest.page.waitForSelector('.soin [data-act="so-yes"]', { timeout: 10000 }).catch(() => fails.push('guest: the challenge not listed on Active Games'));
