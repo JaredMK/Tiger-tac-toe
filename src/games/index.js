@@ -121,6 +121,7 @@ import * as hotR from './hot-potato/rules.js'; import * as hotA from './hot-pota
 import * as hibR from './hibachi-chef/rules.js'; import * as hibA from './hibachi-chef/ai.js'; import * as hibM from './hibachi-chef/meta.js'; add('hibachi-chef', hibR, hibA, hibM);
 import * as molesR from './moles/rules.js'; import * as molesA from './moles/ai.js'; import * as molesM from './moles/meta.js'; add('moles', molesR, molesA, molesM);
 import * as revR from './reversi/rules.js'; import * as revA from './reversi/ai.js'; import * as revM from './reversi/meta.js'; add('reversi', revR, revA, revM);
+import * as bloxR from './blox/rules.js'; import * as bloxA from './blox/ai.js'; import * as bloxM from './blox/meta.js'; add('blox', bloxR, bloxA, bloxM);
 import * as pbR from './paintball/rules.js'; import * as pbA from './paintball/ai.js'; import * as pbM from './paintball/meta.js'; add('paintball', pbR, pbA, pbM);
 import * as tlR from './timeline/rules.js'; import * as tlA from './timeline/ai.js'; import * as tlM from './timeline/meta.js'; add('timeline', tlR, tlA, tlM);
 import * as rhR from './roadhop/rules.js'; import * as rhA from './roadhop/ai.js'; import * as rhM from './roadhop/meta.js'; add('roadhop', rhR, rhA, rhM);

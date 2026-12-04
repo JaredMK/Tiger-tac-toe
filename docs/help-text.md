@@ -86,6 +86,12 @@ Play: You get {pieces} pieces a turn. Tap a column to line the piece up, turn it
 Win: First to clear {lines} rows.{evenText}
 Lineup card: Drop your pieces to fill rows on your board. A full row clears. Clear enough rows first.
 
+## Blocks [blox]
+Category: More brain
+Play: You both share one board. Each turn you get {offer} shapes: pick one, tap the board to put it where you want it, then Place. Fill a whole row, column or 3-by-3 box and it clears: each one counts for you.
+Win: First to {clears} clears.
+Lineup card: Share one board: place a shape a turn and fill rows, columns and boxes to clear them. Mostly skill, a little luck in the shapes.
+
 ## Bowling [bowling]
 Category: More skill
 Play: Three meters sweep in turn: tap to stop the aim, then the curve, then the power. A curve hooks the ball late, into the pins. One roll a turn at a fresh rack.

@@ -6659,6 +6659,41 @@ button.cwc.can.last::after { display: none; }
 .cwline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 20px/28px var(--font-display); letter-spacing: .02em; }
 .tcwv.col .tpic { width: 46cqw; } .tcws { width: 100%; display: block; } .tcwb { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 2; } .tcww { fill: rgba(0, 0, 0, .3); } .tcwd { stroke: var(--ink); stroke-width: 1.1; } .tcwd.X { fill: var(--x); } .tcwd.O { fill: var(--o); }
 /* [/colorwars] */
+/* [blox] Blocks: the tallies, the shared 9 by 9 board in its nine boxes (sized from the room it has), the line in its own room, the turn's shapes and Place */
+.g-bx { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 7px; --bxp: var(--x); --bxn: color-mix(in srgb, var(--ink) 42%, var(--stone)); }
+.g-bx.pc-O { --bxp: var(--o); }
+.g-bx > * { flex: none; }
+.g-bx .bxwrap { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.bxgrid { width: min(100cqw, 100cqh - 4px); aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; box-sizing: border-box; background: var(--ink); border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
+.bxbox { --bxe: var(--card); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1.5px; min-width: 0; min-height: 0; }
+.bxbox:nth-child(even) { --bxe: var(--panel-2); }
+.bxc { position: relative; display: block; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 4px; background: var(--bxe); font: inherit; }
+button.bxc { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.bxc.f { box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .34), inset -2px -3px 0 rgba(22, 18, 16, .24); }
+.bxc.f.N { background: var(--bxn); } .bxc.f.X { background: var(--x); } .bxc.f.O { background: var(--o); }
+.bxc.last::after { content: ''; position: absolute; inset: 22%; border-radius: 50%; background: var(--paper); opacity: .85; pointer-events: none; }
+.bxc.gh:not(.f) { background: color-mix(in srgb, var(--bxp) 62%, var(--bxe)); box-shadow: inset 0 0 0 2.5px var(--ink); }
+.bxc.gh.bad::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(45deg, var(--ink) 0 2.5px, transparent 2.5px 6px); opacity: .75; pointer-events: none; }
+.bxc.gh.bad:not(.f) { background: var(--bxe); }
+.bxc.will { box-shadow: inset 0 0 0 3px var(--green); }
+.bxc.will.f { box-shadow: inset 0 0 0 3px var(--green), inset -2px -3px 0 rgba(22, 18, 16, .24); }
+.bxgrid.play .bxc.new { animation: bxdrop var(--pl) cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.bxgrid.play .bxc.clr { animation: bxclr var(--cl) var(--t) ease-in forwards; }
+.bxgrid.play .bxc.new.clr { animation: bxdrop var(--pl) cubic-bezier(.3, 1.5, .5, 1) backwards, bxclr var(--cl) var(--t) ease-in forwards; }
+@keyframes bxdrop { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bxclr { 30% { background: #fff; box-shadow: none; transform: scale(1.14); } 70% { background: #fff; box-shadow: none; transform: scale(.4); } 100% { background: var(--bxe); box-shadow: none; transform: scale(1); } }
+.bxline { margin: 0; height: 24px; text-align: center; white-space: nowrap; overflow: hidden; font: 400 20px/26px var(--font-display); letter-spacing: .02em; }
+.bxctl { display: grid; grid-template-columns: repeat(var(--k, 3), minmax(0, 66px)) minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.bxpick { height: 62px; min-width: 0; padding: 3px; margin: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 13px 10px 14px 9px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+.bxpick .bxs { width: 100%; height: 100%; display: block; } .bxpick .bxs rect { fill: var(--bxp); stroke: var(--ink); stroke-width: 1.5; }
+.bxpick.on { background: var(--ink); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); } .bxpick.on .bxs rect { stroke: var(--paper); }
+.bxpick.no { opacity: .32; } .bxpick.no .bxs rect { fill: var(--stone); }
+.bxpick:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.g-bx .bxgo { height: 62px; min-width: 0; }
+.tart.tbxw { --pb: 30cqw; gap: 3cqw; } .tbxw .tpic { width: 52cqw; } .tbx { width: 100%; display: block; } .tbxb { fill: var(--ink); } .tbxc.e { fill: var(--card); } .tbxc.N { fill: color-mix(in srgb, var(--ink) 42%, var(--stone)); } .tbxc.X { fill: var(--x); } .tbxc.O { fill: var(--o); }
+.tart.tbxw .tpip .tr { --pw: min(9cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .76)); gap: min(2.6cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .24)); }
+.tart.tbxw .tpip i { border-width: min(1.3cqw, calc(var(--pw) * .2)); }
+/* [/blox] */
    flight, --t its landing, --spl the splat, --shw the other player shown). The field: the walls being shot at along the
    top, the shooter's own along the bottom, the shooter between them. Flat tokens, ink outlines. */
 .g-pb > * { flex: none; }

@@ -700,6 +700,9 @@ def('rvFlip', 0.1, (c, d, t) => { sfxTone(c, d, t, 720, .05, { to: 980, type: 't
 def('cwDot', 0.1, (c, d, t) => { sfxTone(c, d, t, 520, .06, { to: 780, type: 'triangle', vol: .42, att: .002 }); sfxNoise(c, d, t, .02, { f: 2400, q: 1.2, vol: .14, att: .001 }); }, { level: .42, vary: true });   // a dot added to a circle: a short rising blip
 def('cwBurst', 0.16, (c, d, t) => { sfxNoise(c, d, t, .07, { f: 900, filter: 'lowpass', vol: .6, att: .001 }); sfxTone(c, d, t, 300, .1, { to: 620, type: 'triangle', vol: .45, att: .002 }); }, { level: .5 });   // a circle bursts: a soft pop and a rising note (played higher wave by wave down a chain)
 def('cwTake', 0.1, (c, d, t) => { sfxTone(c, d, t, 880, .05, { to: 1320, type: 'triangle', vol: .36, att: .002 }); sfxTone(c, d, t + .04, 1320, .05, { type: 'triangle', vol: .26, att: .002 }); }, { level: .42 });   // a circle taken as the dots land: two bright ticks
+// [blox] Blocks
+def('bxPlace', 0.14, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 900, filter: 'lowpass', vol: .55, att: .001 }); sfxTone(c, d, t, 200, .09, { to: 120, vol: .55, att: .002 }); sfxTone(c, d, t + .02, 520, .04, { type: 'triangle', vol: .18, att: .002 }); }, { level: .5, vary: true });   // a shape set down on the board: a short wooden clack
+def('bxClear', 0.3, (c, d, t) => { sfxNoise(c, d, t, .2, { f: 2400, q: 1.2, vol: .22, att: .03 }); sfxTone(c, d, t, 440, .2, { to: 1100, type: 'triangle', vol: .36, att: .01 }); sfxTone(c, d, t + .12, 1320, .12, { type: 'triangle', vol: .22, att: .004 }); }, { level: .5 });   // a full line swept away: a rising sweep with a bright note at its end (higher for each more)
 // [paintball] Paintball
 def('pbShot', 0.14, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 1800, q: .9, vol: .5, att: .001 }); sfxTone(c, d, t, 520, .08, { to: 180, vol: .45, att: .002 }); }, { level: .5, vary: true });   // the marker fires: a hollow pop of air
 def('pbSplat', 0.2, (c, d, t) => { sfxNoise(c, d, t, .11, { f: 650, filter: 'lowpass', vol: .7, att: .002 }); sfxTone(c, d, t, 170, .09, { to: 90, vol: .4, att: .002 }); }, { level: .5, vary: true });   // paint on wood: a wet slap
@@ -754,6 +757,7 @@ const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pi
   'set-sound': 'toggle', 'set-vib': 'toggle', settings: 'open', 'settings-back': 'close', 'pause-settings': 'open', 'games-all': 'select', 'games-none': 'deselect', share: 'copy', back: 'tap' };   // (back: the Board button in a square, a plain tap)
 TAP_SOUND['brl-fire'] = null;
 TAP_SOUND['lu-flip'] = null;   // a Game lineup card turning over: its own flip (ui/lineup.js flipCard), never the click as well   // [barrel] Barrel Launch's Fire: the shot's own thump, from its press
+TAP_SOUND['bx-pick'] = null; TAP_SOUND['bx-at'] = null; TAP_SOUND['bx-go'] = null;   // [blox] Blocks: picking a shape, moving its ghost and Place play their own sounds
 // A press on a Comic Chaos screen (main.cc): the bam for the one big action, the zip going back, the pip-pip for an
 // option picked, the blip for every other panel.
 const CC_GO = ['start', 'rematch', 'find-again', 'practice', 'test-again'];
