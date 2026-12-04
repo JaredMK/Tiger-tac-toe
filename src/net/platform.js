@@ -163,8 +163,8 @@ export function reloadOnce(now = Date.now()) {
 // "Please update": the App Store in the app (its id, once it has one: docs/ios-plan.md); the web page loads the latest by itself.
 export const APP_STORE_ID = '6841026107';   // (its Apple id, App Store Connect)
 // Every App Store link the game gives (the share card's text, the demo, "Please update" in the app): the campaign link, so
-// App Store Connect counts what each brings in. APP_STORE_PT: the provider token, from App Store Connect (to be filled in).
-export const APP_STORE_PT = 'PT';
+// App Store Connect counts what each brings in. APP_STORE_PT: the provider token, from App Store Connect (129342784).
+export const APP_STORE_PT = '129342784';
 export const APP_STORE_URL = `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APP_STORE_PT}&ct=share&mt=8`;
 export function openUpdate() {
   if (NATIVE) { openExternal(APP_STORE_URL); return; }

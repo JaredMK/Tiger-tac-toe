@@ -23,7 +23,7 @@ const { acct: ACCT } = await import('../../src/net/accounts.js');
 const MM = await import('../../src/net/matchmaking.js');
 const { state } = await import('../../src/ui/app.js');
 
-const SITE = 'https://apps.apple.com/app/apple-store/id6841026107?pt=PT&ct=share&mt=8';   // (every shared result ends with the App Store link)
+const SITE = 'https://apps.apple.com/app/apple-store/id6841026107?pt=129342784&ct=share&mt=8';   // (every shared result ends with the App Store link)
 // A finished match: the owners of the nine squares (X, O or ''), the winner and how.
 function finished(owners, winner, how, names) {
   const st = E.newMatch(E.makeRng('card'), { games: ['ttt'] });
