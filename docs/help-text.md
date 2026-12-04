@@ -90,7 +90,7 @@ Lineup card: Drop your pieces to fill rows on your board. A full row clears. Cle
 Category: More brain
 Play: You both share one board. Each turn you get {offer} shapes: pick one, tap the board to put it where you want it, then Place. Fill a whole row, column or 3-by-3 box and it clears: each one counts for you.
 Win: First to {clears} clears.
-Lineup card: Share one board: place a shape a turn and fill rows, columns and boxes to clear them. Mostly skill, a little luck in the shapes.
+Lineup card: Place a shape a turn on one shared board. Fill a row, column or box to clear it. Mostly skill.
 
 ## Bowling [bowling]
 Category: More skill

@@ -31,7 +31,7 @@ export function create(type, rng) {
   cells[a * n + a] = 'O'; cells[b * n + b] = 'O'; cells[a * n + b] = 'X'; cells[b * n + a] = 'X';
   return { type, v: 1, n, cells, last: null };
 }
-export function canMove(mini, p) { return revMoves(mini.cells, mini.n, 'X').length + revMoves(mini.cells, mini.n, 'O').length > 0; }   // (a player with no move of their own passes: the square is only stuck when neither has one, and it ends there)
+export function canMove(mini, p) { return revMoves(mini.cells, mini.n, p).length > 0; }   // (a player with no move here has none to make: the turn is played elsewhere or passes, core/board.js anyMove; neither having one never rests: apply ends the square there)
 export function apply(mini, p, m, rng, idx) {
   const n = mini.n, q = other(p), flips = Number.isInteger(m) && m >= 0 && m < n * n ? revFlips(mini.cells, n, p, m) : [];
   if (!flips.length) return { ok: false, reason: 'bad' };
