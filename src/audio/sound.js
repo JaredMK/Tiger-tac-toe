@@ -741,6 +741,10 @@ def('mtSlide', 0.14, (c, d, t) => { sfxNoise(c, d, t, .11, { f: 900, filter: 'lo
 def('mtMerge', 0.2, (c, d, t) => { sfxTone(c, d, t, 520, .06, { to: 780, type: 'triangle', vol: .42, att: .003 }); sfxTone(c, d, t + .05, 1040, .13, { type: 'triangle', vol: .3, att: .003 }); }, { level: .5 });   // two tiles becoming one: a rising pop and a bright note (played higher for a bigger tile)
 def('mtNew', 0.07, (c, d, t) => sfxTone(c, d, t, 660, .05, { to: 880, type: 'sine', vol: .26, att: .003 }), { level: .34, vary: true });   // the next tile appearing: a small blip
 def('mtWipe', 0.4, (c, d, t) => { sfxNoise(c, d, t, .3, { f: 1400, filter: 'bandpass', q: .8, vol: .4, att: .05 }); sfxTone(c, d, t + .2, 330, .16, { to: 494, type: 'triangle', vol: .3, att: .004 }); }, { level: .45 });   // a board with no swipe left swept clean and dealt afresh
+// [fmerge] Fruit Merge
+def('fmDrop', 0.14, (c, d, t) => { sfxTone(c, d, t, 760, .12, { to: 330, type: 'sine', vol: .34, att: .004 }); sfxNoise(c, d, t, .05, { f: 2400, q: 1, vol: .12, att: .004 }); }, { level: .36 });   // the fruit let go: a soft falling whistle
+def('fmLand', 0.14, (c, d, t) => { sfxTone(c, d, t, 210, .11, { to: 120, type: 'sine', vol: .5, att: .002 }); sfxNoise(c, d, t, .04, { f: 700, filter: 'lowpass', vol: .3, att: .001 }); }, { level: .42, vary: true });   // it lands on the pile: a soft plump knock (lower for a bigger fruit)
+def('fmMerge', 0.24, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 1900, q: 1.4, vol: .34, att: .001 }); sfxTone(c, d, t, 420, .1, { to: 880, type: 'sine', vol: .5, att: .003 }); sfxTone(c, d, t + .06, 1320, .14, { type: 'triangle', vol: .2, att: .004 }); }, { level: .5 });   // two fruit merge: a juicy pop with a bright ring (played higher for each merge of a chain)
 // [/hibachi-chef]
 //
 // [rally] Road Race: its sounds (names start `rr`)

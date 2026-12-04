@@ -6895,6 +6895,20 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .g-cr .wtal { gap: 10px; } .g-cr .wbar { width: clamp(70px, 36vw, 170px); height: 14px; } .g-cr .wtal small { min-width: 0; } .g-cr .npts { font-size: 22px; align-items: center; } .g-cr .npts small { font-size: 15px; }   /* the count, "7/10", beside its gauge: a set width (two figures' room), so nothing beside it moves */
 .tcrw.col .tpic { width: 44cqw; } .tcrs { width: 100%; display: block; } .tcrb { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 2; } .tcrl { stroke: var(--ink); stroke-width: 1; opacity: .5; fill: none; stroke-dasharray: 2 2; }
 .tcrc { stroke: var(--ink); stroke-width: 1.1; } .tcrc.X { fill: var(--x); } .tcrc.O { fill: var(--o); } .tcrc.no { fill: var(--glass); opacity: .5; }
+/* ---------- Fruit Merge (fmerge/view.js): the tallies (drops left as pips, the points), the jar's canvas in the room left, the result line's reserved row ---------- */
+.g-fm { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 6px; }
+.g-fm > * { flex: none; }
+.g-fm .fmbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.fmfield { position: relative; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.fmfield.live { cursor: grab; }
+.fmcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fmline { margin: 0; height: 28px; text-align: center; white-space: nowrap; font: 400 22px/28px var(--font-display); letter-spacing: .02em; }
+.fmline.ok.X { color: var(--x); } .fmline.ok.O { color: var(--mo, var(--o)); } .fmline.ok { -webkit-text-stroke: .6px var(--ink); } .fmline.no { color: var(--muted); }
+.g-fm .fmtal { justify-content: space-between; gap: 8px; } .g-fm .npts { font-size: 22px; }
+.g-fm .ctal .pips.fmdrops { gap: 3px; } .g-fm .ctal .pips.fmdrops i { width: 12px; height: 12px; border-width: 2px; } .g-fm .ctal .pips.fmdrops.many i { width: 10px; height: 10px; }
+.g-fm .ctal.X .pips.fmdrops i.on { background: var(--x); } .g-fm .ctal.O .pips.fmdrops i.on { background: var(--o); }
+.tfmw .tpic { width: 44cqw; } .tfm { width: 100%; display: block; } .tfmj { fill: #dff1f8; } .tfmg { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.tfk { stroke: var(--ink); stroke-width: 1.6; } .tfk.k0 { fill: #5b7be6; } .tfk.k1 { fill: #d9296b; } .tfk.k2 { fill: #9a5ad6; } .tfk.k3 { fill: #a6d93a; } .tfk.k4 { fill: #f7912a; } .tfk.k5 { fill: #9a6a45; } .tfk.k6 { fill: #ffb394; } .tfk.k7 { fill: #3fae63; }
 /* [/coinrace] */
 /* [gumball] Gumball Guess (src/games/gumball/view.js; its moments are rules.js GUMT, on the game as --coin the quarter
    in the slot, --crank the crank's start and --turn its turn, --out the gumball out of the globe, --rolls its roll down

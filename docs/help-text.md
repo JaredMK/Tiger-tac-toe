@@ -272,6 +272,12 @@ Play: Drop a piece into a column.
 Win: {k} in a row, any direction.
 Lineup card: Drop pieces into the columns. Line up four in a row, any direction, to win.
 
+## Fruit Merge [fmerge]
+Category: More skill
+Play: You share one jar. On your turn, slide your fruit along the top and let go to drop it. Two fruit of the same kind that touch merge into a bigger one, and that can set off more merges. Every merge your drop causes scores for you: bigger fruit score more.
+Win: You each get {turns} drops. Most points wins.
+Lineup card: Drop fruit into a shared jar. Two of a kind merge into a bigger one. Chains score big. Most points wins.
+
 ## Fruit Reels [reels]
 Category: More luck
 Play: Spin the reels: nine pictures, three by three. Five lines score: the three rows and the two diagonals. Three alike on a line: cherries {tri1}, lemons {tri2}, bells {tri3}.{starText}
