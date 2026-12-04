@@ -296,6 +296,12 @@ Play: Hop to a platform in the next row. Safe glass holds and you hop again. Wea
 Win: First across wins.
 Lineup card: Hop across the glass bridge row by row. Weak glass breaks and sends you back. First across wins.
 
+## Gumball Guess [gumball]
+Category: More luck
+Play: One machine, {balls} gumballs. The chips show how many of each colour are left. Tap the colour you think comes out next. The gumball is gone either way.{goAgain}
+Win: Guess right {goal} times.
+Lineup card: Guess the colour of the next gumball out of the machine. Count what is left: two right guesses win.
+
 ## Hangman [hangman]
 Category: More luck
 Play: Guess a letter.{goAgain}

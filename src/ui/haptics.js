@@ -44,6 +44,7 @@ for (const n of ['tlWrong']) BAD_SOUNDS.add(n);   // [timeline] bad
 for (const n of ['rhHome', 'rhPick']) RESULT_SOUNDS.add(n);   // [roadhop] results
 for (const n of ['rhCrash']) BAD_SOUNDS.add(n);   // [roadhop] bad
 for (const n of ['crHit', 'crAll']) RESULT_SOUNDS.add(n);   // [coinrace] results
+for (const n of ['gumKnock', 'gumPop']) RESULT_SOUNDS.add(n);   // [gumball] results (the gumball in the tray, the bubble's pop)
 for (const n of ['pgMock']) BAD_SOUNDS.add(n);   // Pig's pig-out
 //
 for (const n of []) RESULT_SOUNDS.add(n);   // [rally] results
