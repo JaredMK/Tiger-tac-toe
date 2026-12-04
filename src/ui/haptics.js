@@ -48,6 +48,8 @@ for (const n of ['gumKnock', 'gumPop']) RESULT_SOUNDS.add(n);   // [gumball] res
 for (const n of ['mtMerge']) RESULT_SOUNDS.add(n);   // [mtiles] results
 for (const n of ['pmSwirl']) RESULT_SOUNDS.add(n);   // [paintmix] results (the paints turning into the one colour)
 for (const n of ['fmMerge']) RESULT_SOUNDS.add(n);   // [fmerge] results
+for (const n of ['hpChomp', 'hpClear']) RESULT_SOUNDS.add(n);   // [hippo] results
+for (const n of ['hpYuck']) BAD_SOUNDS.add(n);   // [hippo] bad
 for (const n of ['pgMock']) BAD_SOUNDS.add(n);   // Pig's pig-out
 //
 for (const n of []) RESULT_SOUNDS.add(n);   // [rally] results

@@ -352,6 +352,12 @@ Race Play: You each have your own number from 1 to {hi}. Guess yours: you'll be 
 Race Win: Guess your number first. No guess limit.
 Lineup card: Guess the number and hear higher or lower. Find it before your guesses run out.
 
+## Hippo Gobble [hippo]
+Category: More skill
+Play: A turn is one round of up to {secs} seconds. Drag or tap and your hippo swims to your finger. Touch a ball of your colour to eat it: eaten balls stay eaten. {penaltyText}
+Win: First to eat all {balls} balls of their colour.{evenText}
+Lineup card: Steer your hippo round the pond and gobble every ball of your colour. One bite of the other colour ends your round.
+
 ## History Line [timeline]
 Category: More brain
 Play: The line shows events in the order they happened. Pick one of your {hand} events, pick the gap where it belongs, and place it. Right: it stays. Wrong: it moves to its true place and you draw a new event.

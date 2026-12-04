@@ -17,6 +17,7 @@ import { munRawMs } from '../games/muncher/rules.js';
 import { swarmRaw } from '../games/swarm/rules.js';
 import { brkRaw } from '../games/bricks/rules.js';
 import { rhRaw } from '../games/roadhop/rules.js';
+import { hippoRaw } from '../games/hippo/rules.js';
 import { snakeRunMs } from '../games/snake/rules.js';
 import { pushRunMs } from '../games/pusher/rules.js';
 
@@ -25,8 +26,8 @@ export const AUTO_FROM_PHONE = ['oddone'];
 // in real time from the square's own Start (no server Start: the turn's start is its clock, as the runners'), sent
 // as its inputs (`log`) and its length in steps or ticks; the game's rules play it through again (its own check,
 // in apply) and here it is held to the time the turn has lasted, by its own step length (TIMED_RUN_MS).
-export const TIMED_RUN_TYPES = ['muncher', 'swarm', 'bricks', 'snake', 'roadhop'];
-const TIMED_RUN_MS = { muncher: (mini, p, m) => munRawMs(m), swarm: (mini, p, m) => swarmRaw(m), bricks: (mini, p, m) => brkRaw(m), snake: snakeRunMs, roadhop: (mini, p, m) => rhRaw(m) };
+export const TIMED_RUN_TYPES = ['muncher', 'swarm', 'bricks', 'snake', 'roadhop', 'hippo'];
+const TIMED_RUN_MS = { muncher: (mini, p, m) => munRawMs(m), swarm: (mini, p, m) => swarmRaw(m), bricks: (mini, p, m) => brkRaw(m), snake: snakeRunMs, roadhop: (mini, p, m) => rhRaw(m), hippo: (mini, p, m) => hippoRaw(m) };
 export const timedRunMs = (mini, p, m) => (TIMED_RUN_MS[mini.type] ? TIMED_RUN_MS[mini.type](mini, p, m) : 0);
 const pinHz = () => (PHYSICS.lib && PHYSICS.lib.PIN ? PHYSICS.lib.PIN.hz : 480);
 // mini: the square's mini-game (the full one); p: the side; m: the move as sent; now: server time; since: when
