@@ -152,6 +152,12 @@ Play: Flip up to {flips} coins that aren't yours.
 Win: All {n} coins show your side.
 Lineup card: Flip the coins that aren't yours. Win when every coin shows your side.
 
+## Coin Flip Race [coinrace]
+Category: More luck
+Play: You each have {coins} coins, all wrong side up. Tap Flip to toss every coin of yours that is still wrong side up. A coin that lands right side up stays.
+Win: First with every coin right side up.{evenText}
+Lineup card: Toss every coin of yours that is still wrong side up. First to get them all right side up wins. Pure luck, all nerves.
+
 ## Coin Pusher [pusher]
 Category: More luck
 Play: Tap to drop {perMove} coins a go from the sliding dropper. Your coins score whenever they fall off the front, on anyone's turn. Silver coins score for whoever pushes them off. Stars are worth {starWorth}.{goAgain}

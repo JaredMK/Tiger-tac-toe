@@ -124,6 +124,7 @@ import * as revR from './reversi/rules.js'; import * as revA from './reversi/ai.
 import * as pbR from './paintball/rules.js'; import * as pbA from './paintball/ai.js'; import * as pbM from './paintball/meta.js'; add('paintball', pbR, pbA, pbM);
 import * as tlR from './timeline/rules.js'; import * as tlA from './timeline/ai.js'; import * as tlM from './timeline/meta.js'; add('timeline', tlR, tlA, tlM);
 import * as rhR from './roadhop/rules.js'; import * as rhA from './roadhop/ai.js'; import * as rhM from './roadhop/meta.js'; add('roadhop', rhR, rhA, rhM);
+import * as crR from './coinrace/rules.js'; import * as crA from './coinrace/ai.js'; import * as crM from './coinrace/meta.js'; add('coinrace', crR, crA, crM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);

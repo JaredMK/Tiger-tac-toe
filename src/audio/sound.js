@@ -709,6 +709,11 @@ def('rhHop', 0.09, (c, d, t) => sfxTone(c, d, t, 430, .06, { to: 640, type: 'tri
 def('rhPick', 0.22, (c, d, t) => { sfxTone(c, d, t, 880, .07, { type: 'triangle', vol: .4, att: .003 }); sfxTone(c, d, t + .07, 1320, .12, { type: 'triangle', vol: .36, att: .003 }); }, { level: .5 });   // one of your tokens picked up: two bright notes (higher for each one carried)
 def('rhCrash', 0.34, (c, d, t) => { sfxNoise(c, d, t, .16, { f: 500, filter: 'lowpass', vol: .8, att: .001 }); sfxTone(c, d, t, 160, .14, { to: 60, vol: .6, att: .002 }); sfxTone(c, d, t + .05, 620, .1, { to: 420, type: 'square', vol: .16, att: .004 }); }, { level: .6 });   // under a car: a thump, a crunch and a short horn
 def('rhHome', 0.4, (c, d, t) => { sfxTone(c, d, t, 660, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .09, 880, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .18, 1320, .18, { type: 'triangle', vol: .36, att: .004 }); }, { level: .55 });   // the far kerb: three notes up
+// [coinrace] Coin Flip Race
+def('crHit', 0.26, (c, d, t) => { sfxNoise(c, d, t, .015, { f: 5200, q: 2, vol: .3, att: .001 }); sfxTone(c, d, t, 2640, .22, { vol: .36 }); sfxTone(c, d, t, 3960, .14, { vol: .16 }); }, { level: .45, vary: true });   // a coin landing right side up: a bright ringing clink (played higher down a run)
+def('crMiss', 0.1, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 1500, filter: 'lowpass', vol: .4, att: .001 }); sfxTone(c, d, t, 520, .07, { to: 380, vol: .26, att: .002 }); }, { level: .36, vary: true });   // a coin landing wrong side up: a dull flat tick
+def('crTense', 1.0, (c, d, t) => { for (let i = 0; i < 9; i++) sfxTone(c, d, t + i * .105, 330 + i * 34, .05, { type: 'triangle', vol: .12 + i * .022, att: .003 }); }, { level: .4 });   // the last coin in the air: a roll of soft ticks, climbing
+def('crAll', 0.5, (c, d, t) => { sfxTone(c, d, t, 784, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .09, 988, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .18, 1175, .09, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .27, 1568, .2, { type: 'triangle', vol: .36, att: .004 }); }, { level: .55 });   // every coin right side up: four notes up
 // [/hibachi-chef]
 //
 // [rally] Road Race: its sounds (names start `rr`)

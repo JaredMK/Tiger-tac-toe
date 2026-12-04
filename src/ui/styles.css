@@ -6721,6 +6721,73 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .g-rh .rhbtn { height: 54px; }
 .trhw.col .tpic { width: 60cqw; } .trh { width: 100%; display: block; } .trhg { fill: #7cc45c; stroke: var(--ink); stroke-width: 2; } .trhr { fill: #3d4455; } .trhd { stroke: #fff; stroke-width: 1.6; opacity: .6; } .trhc { fill: var(--sea); stroke: var(--ink); stroke-width: 1.5; } .trhc.b { fill: var(--purple); } .trht { fill: var(--gold); stroke: var(--ink); stroke-width: 1.4; } .trhh { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .trha { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* [/roadhop] */
+/* [coinrace] Coin Flip Race (src/games/coinrace/view.js; its moments are rules.js CRT, on the game as --land a coin
+   down, --len its whole toss, --gap between coins, --solo a single last coin's longer toss; a coin's --k its place in
+   the toss, a row's --w the last coin settled). One felt table, the other player's tray at the top and this phone's
+   at the bottom, each coin sized from its tray's room; the line between them in its own room. */
+.g-cr { width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 8px; }
+.g-cr > * { flex: none; }
+.crtable { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 8px; box-sizing: border-box; background: var(--felt-blue); border: 3.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); touch-action: none; }
+.crside { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.crside > .ctals { flex: none; }
+.crbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.crrow { --sp: 7px; --cs: min(calc((100cqw - (var(--n) - 1) * var(--sp)) / var(--n)), calc((100cqh - (var(--rows) - 1) * var(--sp) - 6px) / var(--rows)), 74px); display: grid; grid-template-columns: repeat(var(--n), var(--cs)); gap: var(--sp); justify-content: center; }
+.crc { position: relative; display: block; width: var(--cs); aspect-ratio: 1; border-radius: 50%; background: rgba(22, 18, 16, .22); }   /* a coin's place on the felt: the coin itself (.crj) is tossed above it */
+.crc .crj, .crc .cri { position: absolute; inset: 0; display: block; border-radius: 50%; }
+.crc .cri { transform-style: preserve-3d; }
+.crc .crf { position: absolute; inset: 0; display: block; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.crc .crf.rv { transform: rotateX(180deg); }
+.crc .crf.up.X { background: var(--x); } .crc .crf.up.O { background: var(--o); }
+.crc .crf.bk { background: var(--glass); }
+.crc svg { width: 100%; height: 100%; display: block; }
+.crc .crrim { fill: none; stroke: rgba(22, 18, 16, .32); stroke-width: 1; stroke-dasharray: .9 1.5; }
+.crc .crdot { fill: none; stroke: rgba(22, 18, 16, .3); stroke-width: 1.4; }
+.crc .up.X .tmk { stroke: #fff; } .crc .up.O .tmk { stroke: var(--ink); }
+.crc .crsh { position: absolute; left: 7%; right: 7%; bottom: -8%; height: 26%; border-radius: 50%; background: rgba(22, 18, 16, .4); opacity: 0; }
+.crc.X { --cc: var(--x); } .crc.O { --cc: var(--o); }
+.crc.lone .crj { animation: crlone .9s ease-in-out infinite; }   /* one coin left: it rocks, waiting */
+.crrow.play .crc.toss { z-index: 2; --d: var(--len); --at: calc(var(--k, 0) * var(--gap)); }
+.crrow.play .crc.toss.solo { --d: calc(var(--len) * var(--solo)); }
+.crrow.play .crc.toss .crj { animation: crfly var(--d) var(--at) both; }
+.crrow.play .crc.toss.solo .crj { animation-name: crflyhi; }
+.crrow.play .crc.toss .cri { animation: crspin var(--d) var(--at) linear both; }
+.crrow.play .crc.toss.solo .cri { animation-name: crspinhi; }
+.crrow.play .crc.toss .crsh { animation: crsh var(--d) var(--at) linear both; }
+.crrow.play .crc.toss.hit::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 4px solid var(--cc); opacity: 0; pointer-events: none; animation: crburst .5s calc(var(--at) + var(--d) * .78) cubic-bezier(.2, .7, .3, 1) both; }
+.crrow.play .crc.toss.hit::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #fff; opacity: 0; z-index: 3; pointer-events: none; animation: crglint .32s calc(var(--at) + var(--d) * .78) ease-out both; }
+@keyframes crfly {
+  0% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.33, .66, .66, 1); }
+  39% { transform: translateY(-125%) scale(1.2); animation-timing-function: cubic-bezier(.33, 0, .66, .33); }
+  78% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
+  83% { transform: translateY(3%) scale(1.12, .86); animation-timing-function: cubic-bezier(.33, .66, .66, 1); }
+  91% { transform: translateY(-14%) scale(1); animation-timing-function: cubic-bezier(.33, 0, .66, .33); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes crflyhi {
+  0% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.33, .66, .66, 1); }
+  39% { transform: translateY(-210%) scale(1.5); animation-timing-function: cubic-bezier(.33, 0, .66, .33); }
+  78% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
+  83% { transform: translateY(4%) scale(1.16, .82); animation-timing-function: cubic-bezier(.33, .66, .66, 1); }
+  91% { transform: translateY(-20%) scale(1); animation-timing-function: cubic-bezier(.33, 0, .66, .33); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes crspin { 0% { transform: perspective(420px) rotateX(var(--r0, -1440deg)); } 78%, 100% { transform: perspective(420px) rotateX(0deg); } }
+@keyframes crspinhi { 0% { transform: perspective(420px) rotateX(calc(var(--r0, -1440deg) - 720deg)); } 78%, 100% { transform: perspective(420px) rotateX(0deg); } }   /* (two turns more: it hangs longer) */
+@keyframes crsh { 0% { opacity: 0; transform: scale(1); } 6% { opacity: 1; } 39% { opacity: .45; transform: scale(.55); } 78% { opacity: 1; transform: scale(1); } 86%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes crburst { 0% { opacity: 0; transform: scale(.9); } 12% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes crglint { 0% { opacity: 0; } 6% { opacity: .85; } 100% { opacity: 0; } }
+@keyframes crlone { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg) scale(1.05); } }
+/* the flip that turns the last of them: once the last coin is down (--w) the row hops in a wave */
+.crrow.all .crc { animation: crwave .5s calc(var(--w, 1s) + var(--i, 0) * 45ms) cubic-bezier(.4, 0, .2, 1); }
+@keyframes crwave { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-30%) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .crrow.play .crc.toss .crj, .crrow.play .crc.toss .cri, .crrow.play .crc.toss .crsh, .crc.lone .crj, .crrow.all .crc { animation: none; } }   /* (no toss: the coins just show what they landed as) */
+.crline { margin: 0; flex: none; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 21px/30px var(--font-display); letter-spacing: .02em; color: #fff; }
+.crline.no { color: rgba(255, 255, 255, .72); } .crline b.X { color: var(--x-soft); } .crline b.O { color: var(--o); }
+.g-cr .crbtn { height: 56px; }
+.g-cr .wtal { gap: 10px; } .g-cr .wbar { width: clamp(70px, 36vw, 170px); height: 14px; } .g-cr .wtal small { min-width: 0; } .g-cr .npts { font-size: 22px; align-items: center; } .g-cr .npts small { font-size: 15px; }   /* the count, "7/10", beside its gauge: a set width (two figures' room), so nothing beside it moves */
+.tcrw.col .tpic { width: 44cqw; } .tcrs { width: 100%; display: block; } .tcrb { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 2; } .tcrl { stroke: var(--ink); stroke-width: 1; opacity: .5; fill: none; stroke-dasharray: 2 2; }
+.tcrc { stroke: var(--ink); stroke-width: 1.1; } .tcrc.X { fill: var(--x); } .tcrc.O { fill: var(--o); } .tcrc.no { fill: var(--glass); opacity: .5; }
+/* [/coinrace] */
 /* Rock Paper Scissors, opponent picks: the row that sets the other player's next throw (small hands), lit until one is chosen */
 .rpsset { display: grid; grid-template-columns: auto repeat(3, 44px); gap: 6px; align-items: center; justify-content: center; height: 46px; flex: none; }
 .rpssetl { font: 700 14px/1.1 'Comic Neue', 'Comic Sans MS', sans-serif; white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
