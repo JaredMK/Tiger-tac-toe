@@ -472,6 +472,12 @@ Play: Reveal, then tap the odd shade within {secs} seconds.{goAgain}
 Win: Find {goal}.
 Lineup card: Reveal the tiles, then tap the odd shade out before time runs out. Find enough first.
 
+## Paint Mix [paintmix]
+Category: More skill
+Play: Match your colour. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The nearer your mix, the more you score: a {band1}% match or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.
+Win: First to {target} points.{evenText}
+Lineup card: Squirt red, yellow, blue, black and white into the bowl to match your colour. The nearer your mix, the more you score.
+
 ## Paintball [paintball]
 Category: More luck
 Play: You each hide behind one of your {walls} covers. Tap one of theirs to shoot it: a hit if they are behind it.{knockText}{hideText}

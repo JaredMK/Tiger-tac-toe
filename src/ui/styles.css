@@ -7725,3 +7725,49 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 /* the miniature's hearts */
 .thpips .hlives { gap: 1cqw; } .thpips .hlh { gap: .8cqw; } .thpips .hlh i { width: 6.5cqw; height: 6cqw; } .thpips .hlc { font-size: 8cqw; }
 .thpips .hlh i.off::after { width: 6.5cqw; height: 1px; }
+
+/* [paintmix] Paint Mix: tallies, the table (an SVG: the target's chip, the bowl), the result line, the bands' key, the five
+   pots, Undo / Clear / Mix. Times from the rules' PMT (set on .g-pm by the view while a mix plays): --tm the swirl's
+   start, --tw its length, --tc the colour (the slide's start), --tl the slide, --ts the bowl alongside. Red and yellow are
+   paints here: no state wears a player's colour (ink outlines, the players' tokens). */
+.g-pm { width: min(var(--gw), 440px); height: min(var(--gh), 580px); display: flex; flex-direction: column; gap: 8px; }
+.g-pm > * { flex: none; }
+.g-pm .pmbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.pmsvg { width: min(100cqw - 8px, (100cqh - 10px) * 200 / 124); aspect-ratio: 200 / 124; display: block; border: 3.5px solid var(--ink); border-radius: 14px; background: #efe4cb; box-shadow: 0 4px 0 var(--ink); overflow: hidden; }
+.pmcard { fill: #fffdf6; } .pmcard.ol { fill: none; stroke: var(--ink); stroke-width: 2.6; } .pmstrip { stroke: var(--ink); stroke-width: 2; }
+.pmown circle { fill: var(--x); stroke: var(--ink); stroke-width: 1.6; } .pmown.O circle { fill: var(--o); } .pmown .tmk { stroke: #fff; } .pmown.O .tmk { stroke: var(--ink); }
+.pmrim { fill: #fbf8ef; stroke: var(--ink); stroke-width: 2.6; } .pmwell { fill: #e6dfcd; } .pmedge { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.pmmk { fill: #fbf8ef; stroke: var(--ink); stroke-width: 1.1; } .pmmk.on { fill: var(--ink); }
+.pmblob { stroke: var(--ink); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; }
+.pmblob.late { animation: pmdrop .17s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes pmdrop { from { transform: scale(0); opacity: 0; } }
+.pmblobs, .pmarms { transform-origin: 147px 62px; }
+.pmblobs.gone { opacity: 0; }
+.pmblobs.go { animation: pmswirl var(--tw) var(--tm) cubic-bezier(.45, 0, .7, 1) both; }
+@keyframes pmswirl { from { transform: none; opacity: 1; } 55% { opacity: 1; } to { transform: rotate(620deg) scale(.7); opacity: 0; } }
+.pmfin.go { animation: appear calc(var(--tw) * .5) calc(var(--tm) + var(--tw) * .5) ease-in both; }
+.pmarms { fill: none; stroke-width: 9; stroke-linecap: round; opacity: 0; animation: pmswl var(--tw) var(--tm) cubic-bezier(.3, 0, .6, 1) both; }
+@keyframes pmswl { from { opacity: 0; transform: rotate(0deg) scale(1.15); } 18% { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; transform: rotate(800deg) scale(.9); } }
+.pmbowl.at { transform: translateX(-24px); } .pmbowl.go { animation: pmslide var(--tl) var(--tc) cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes pmslide { from { transform: none; } to { transform: translateX(-24px); } }
+.pmdab { stroke: var(--ink); stroke-width: 2; transform-box: fill-box; transform-origin: 100% 50%; } .pmdab.go { animation: pmdab .24s var(--ts) cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes pmdab { from { transform: scale(0); } }
+.pmline { margin: 0; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 22px/30px var(--font-display); letter-spacing: .02em; color: var(--ink); }
+.pmline b { font-weight: 400; } .pmline .cnt { display: inline-block; min-width: 1.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.pmline.ok .pmtail { color: var(--green); } .pmline.no .pmtail { color: var(--muted); }
+.pmline.note { font: 700 16px/28px 'Comic Neue', 'Patrick Hand', sans-serif; letter-spacing: 0; } .pmline.note b { font-weight: 700; }
+.pmlegend { height: 24px; display: flex; justify-content: center; align-items: center; gap: 6px; }
+.pmk { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 clamp(12px, 3.6vw, 14px)/18px 'Comic Neue', 'Patrick Hand', sans-serif; }
+.pmk b { font-weight: 700; } .pmk.hit { background: var(--ink); color: #fff; }
+.pmk.hit.late { animation: pmhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes pmhit { from { background: #fff; color: var(--ink); transform: scale(1); } 60% { transform: scale(1.14); } to { transform: scale(1); } }
+.pmpots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pmpot { position: relative; height: clamp(54px, 11dvh, 80px); margin: 0; padding: 4px 0 2px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fffaf0; box-shadow: 0 4px 0 var(--ink); cursor: pointer; touch-action: manipulation; display: grid; place-items: center; }
+.pmpot svg { height: 100%; max-width: 100%; display: block; overflow: visible; }
+.pmpot:disabled { box-shadow: 0 1px 0 var(--ink); translate: 0 3px; cursor: default; } .pmpot:disabled svg { opacity: .45; }
+.pmpot:not(:disabled):active { box-shadow: none; translate: 0 4px; }
+.pmtin { fill: #d9d4c7; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .pmlab { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .pmtop { stroke: var(--ink); stroke-width: 2.2; } .pmdrip { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .pmsh { fill: #fff; opacity: .45; }
+.pmn { position: absolute; right: -5px; top: -7px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 2px 4px 0; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font: 400 15px/16px var(--font-display); font-style: normal; text-align: center; visibility: hidden; } .pmn.on { visibility: visible; }
+.g-pm .cbtns .big { height: 50px; font-size: 19px; } .g-pm .cbtns .big:disabled { opacity: .45; }
+.pmgo { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: #fff; white-space: nowrap; } .pmgo .ntok { --tk: 24px; box-shadow: 0 0 0 2px #fff; }
+.tpmw.col .tpic { width: 44cqw; } svg.tpm { width: 100%; display: block; } .tpmr { fill: #fbf8ef; stroke: var(--ink); stroke-width: 3.5; } .tpmw .tpmw, circle.tpmw { fill: #e6dfcd; } .tpme { fill: none; stroke: var(--ink); stroke-width: 3; } .tpmd { stroke: var(--ink); stroke-width: 2; }

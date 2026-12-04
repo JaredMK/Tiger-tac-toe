@@ -1,0 +1,106 @@
+// Paint Mix: the screen, the miniature, the move's words and sounds, and this phone's bowl.
+// The table (an SVG, 200 by 124): the mover's target on a paint chip at the left (their mark on its strip), the mixing
+// bowl at the right with a measure mark on its rim for every squirt it holds. Under it the five pots (a tap is a squirt:
+// a dollop of that paint in the bowl, lying unmixed; with the `preview` setting the bowl shows the blended colour too),
+// then Undo, Clear and Mix. Only the recipe is sent, never the filling. A mix plays from the move (rules.js PMT,
+// paintTimes): its squirts drop in one after the other, the paints swirl into the one colour, the bowl slides over to the
+// chip and dabs the mix onto it, edge to edge with the target; the match counts up, then the points land (the band's
+// chip lit, the tally counting on). Red and yellow are paints here, so nothing but the tallies' own gauges wears a
+// player's colour: the mover is marked by their token (on the chip, on Mix) and by ink outlines.
+// The miniature: the bowl (the last mix in it; three dollops before any) over each player's points as a bar.
+import { PM_KEYS, PM_PAINT, PMT, paintCfg, paintMix, paintSum, paintTarget, paintTimes, paintWaits } from './rules.js';
+import { SND, ownPress } from '../../audio/sound.js';
+import { haptic } from '../../net/platform.js';
+import { blocked } from '../../net/room.js';
+import { N, mv, state } from '../../ui/app.js';
+import { lateAt } from '../../ui/progress.js';
+import { render } from '../../ui/render.js';
+import { markSvgG, thumbArt } from '../../ui/thumbs.js';
+import { barRows, ptsTally, tok } from '../../ui/tok.js';
+
+export const ownLine = true;
+export const replay = { synth: () => [] };                         // the mix plays from the move: its squirts go in, then the swirl (never the filling, the undoing)
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+const BOWL = { x: 147, y: 62, rim: 47, r: 39, slide: -24 };       // the bowl on the table; how far it slides to the chip
+const CHIP = { x: 12, y: 12, w: 78, h: 100, strip: 24, rx: 9 };
+// Where the i-th dollop lies in the bowl (a sunflower's spiral: the first in the middle), and how big.
+export function pmSlot(i, n) { const a = i * 2.39996, d = n <= 1 ? 0 : 10.5 * Math.sqrt(i + 0.25); return [BOWL.x + Math.cos(a) * d, BOWL.y + Math.sin(a) * d, n <= 3 ? 12 : n <= 5 ? 10.5 : 9.5]; }
+const seqOf = m => { const out = []; for (const k of PM_KEYS) for (let i = 0; i < (m[k] || 0); i++) out.push(k); return out; };
+const counts = seq => { const m = { r: 0, y: 0, b: 0, k: 0, w: 0 }; for (const k of seq) m[k]++; return m; };
+let draft = null;                                                  // this phone's bowl being filled: { sq, p, n (the round), seq: [paints in the order squirted] }
+const draftOf = (sq, p, mini) => (draft && draft.sq === sq && draft.p === p && draft.n === mini.n[p] ? draft : null);
+const live = () => { const sq = state.squares && state.squares[state.zoom], m = sq && sq.mini; return m && m.type === 'paintmix' && !sq.owner && !state.flash && !state.done && !blocked() && !paintWaits(m, state.turn) ? m : null; };
+function here() { const m = live(); if (!m) return null; let d = draftOf(state.zoom, state.turn, m); if (!d) d = draft = { sq: state.zoom, p: state.turn, n: m.n[state.turn], seq: [] }; return { m, d }; }
+function plop() {                                                  // the dollop just squirted pops in (from the tap itself, once: never from a redraw)
+  const el = typeof document !== 'undefined' && document.querySelector && document.querySelector('.pmblob.nw');
+  if (el && el.animate) el.animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 190, easing: 'ease-out' });
+}
+export const actions = {
+  'pm-add': el => { const h = here(); if (!h) return; ownPress(); const k = el.dataset.v; if (!PM_KEYS.includes(k) || h.d.seq.length >= paintCfg(h.m).squirts) return; h.d.seq.push(k); SND.play('pmSquirt', { rate: 0.9 + h.d.seq.length * 0.05 }); haptic('tap'); render(); plop(); },
+  'pm-undo': () => { const h = here(); if (!h || !h.d.seq.length) return; ownPress(); h.d.seq.pop(); SND.play('cardSlide'); haptic('tap'); render(); },
+  'pm-clr': () => { const h = here(); if (!h || !h.d.seq.length) return; ownPress(); h.d.seq = []; SND.play('cardSlide'); render(); },
+};
+// A pot of paint (a squat tin seen from the front: the paint in its open top, a drip down its side).
+const pot = (k, n, on) => {
+  const c = rgb(PM_PAINT[k].c);
+  return `<button class="pmpot" data-act="pm-add" data-v="${k}"${on ? '' : ' disabled'} aria-label="${PM_PAINT[k].name}${n ? `: ${n} in the bowl` : ''}"><svg viewBox="0 0 44 46" aria-hidden="true"><path class="pmtin" d="M6 14v22c0 3.600 6.300 6.500 16 6.500s16-2.900 16-6.500V14z"/><path class="pmlab" d="M6 22v9c0 3.600 6.300 6.500 16 6.500s16-2.900 16-6.500v-9c0 3.600-6.300 6.500-16 6.500S6 25.600 6 22z" fill="${c}"/><ellipse class="pmtop" cx="22" cy="14" rx="16" ry="6.500" fill="${c}"/><path class="pmdrip" d="M30 18.500c0 3 .300 6.500 2.200 6.500s2.200-3.200 2.300-8.200z" fill="${c}"/><ellipse class="pmsh" cx="17" cy="12.500" rx="6" ry="1.800"/></svg><i class="pmn${n ? ' on' : ''}">${n || ''}</i></button>`;
+};
+export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
+  const c = paintCfg(mini), s = a && a.pm ? a.pm : null, o = { view, locked, turn };
+  const l = s || ((view || d) && mini.last ? mini.last : null), by = l ? l.by : turn;
+  const waits = !l && paintWaits(mini, turn);                      // the mover has reached the target and was never answered: the square is theirs to take
+  const mine = !view && !locked && !s && !d, dr = mine && !waits ? draftOf(state.zoom, turn, mini) : null;
+  const seq = l ? seqOf(l.m) : dr ? dr.seq : [], n = seq.length, T = s ? paintTimes(s) : null;
+  const target = l ? l.t : paintTarget(mini, turn).c, mixed = l ? l.c : paintMix(counts(seq));
+  const tal = p => ptsTally(p, o, c.target, mini.score[p], s && s.by === p ? s.from : null, T ? T.say : 0);
+  // the bowl: its rim and measure marks, the dollops (dropping in one by one while a move plays), the blended colour
+  const marks = Array.from({ length: c.squirts }, (_, i) => { const ang = Math.PI * (0.5 + (i - (c.squirts - 1) / 2) * 0.19), x = BOWL.x + Math.cos(ang) * 43, y = BOWL.y + Math.sin(ang) * 43; return `<circle class="pmmk${i < n ? ' on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3"${s && i < n ? ` style="--t:${i * PMT.drop}ms"` : ''}/>`; }).join('');
+  const blobs = seq.map((k, i) => { const [x, y, r] = pmSlot(i, n); return `<circle class="pmblob${s ? ' late' : ''}${!l && i === n - 1 ? ' nw' : ''}${k === 'w' ? ' wh' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${c.preview && !l ? r * 0.55 : r}" fill="${rgb(PM_PAINT[k].c)}"${s ? ` style="--t:${i * PMT.drop}ms"` : ''}/>`; }).join('');
+  const fin = l ? `<circle class="pmfin${s ? ' go' : ''}" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}" fill="${rgb(mixed)}"/>` : c.preview && n ? `<circle class="pmfin" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}" fill="${rgb(mixed)}"/>` : '';
+  // the swirl: an arm of each paint in the recipe winding into the middle, turning as the dollops smear into the one colour
+  const arms = s ? PM_KEYS.filter(k => l.m[k]) : [], arm = `M${BOWL.x} ${BOWL.y}m0-5a5 5 0 0 1 5 5a10 10 0 0 1-10 10a16 16 0 0 1-16-16a23 23 0 0 1 23-23a30 30 0 0 1 30 30`;
+  const swirl = s ? `<g class="pmswl" clip-path="url(#pmwellc)"><g class="pmarms">${arms.map((k, i) => `<path d="${arm}" stroke="${rgb(PM_PAINT[k].c)}" transform="rotate(${Math.round(360 * i / arms.length)} ${BOWL.x} ${BOWL.y})"/>`).join('')}</g></g>` : '';
+  const bowl = `<g class="pmbowl${l ? (s ? ' go' : ' at') : ''}"><circle class="pmrim" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.rim}"/><circle class="pmwell" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}"/>${fin && !l ? fin : ''}<g class="pmblobs${l ? (s ? ' go' : ' gone') : ''}">${blobs}</g>${swirl}${l ? fin : ''}<circle class="pmedge" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}"/>${marks}</g>`;
+  // the chip: the target, its owner's mark on the strip; a mix dabbed onto it, edge to edge with the target
+  const dab = l ? `<g clip-path="url(#pmclip)"><circle class="pmdab${s ? ' go' : ''}" cx="${CHIP.x + CHIP.w - 17}" cy="${CHIP.y + (CHIP.h - CHIP.strip) / 2}" r="25" fill="${rgb(mixed)}"/></g>` : '';
+  const top = CHIP.h - CHIP.strip, R = CHIP.rx;
+  const chip = `<g class="pmchip"><rect class="pmcard" x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${CHIP.h}" rx="${R}"/><rect x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${top}" fill="${rgb(target)}" clip-path="url(#pmclip)"/>${dab}<path class="pmstrip" d="M${CHIP.x} ${CHIP.y + top}h${CHIP.w}"/><rect class="pmcard ol" x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${CHIP.h}" rx="${R}"/><g class="pmown ${by}" transform="translate(${CHIP.x + CHIP.w / 2} ${CHIP.y + CHIP.h - CHIP.strip / 2})"><circle r="8"/>${markSvgG(by, 3.6)}</g></g>`;
+  const defs = `<defs><clipPath id="pmclip"><path d="M${CHIP.x} ${CHIP.y + R}a${R} ${R} 0 0 1 ${R}-${R}h${CHIP.w - 2 * R}a${R} ${R} 0 0 1 ${R} ${R}v${top - R}h-${CHIP.w}z"/></clipPath><clipPath id="pmwellc"><circle cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}"/></clipPath></defs>`;
+  const art = `<svg class="pmsvg" viewBox="0 0 200 124" role="img" aria-label="The colour to match, and the mixing bowl">${defs}${chip}${bowl}</svg>`;
+  // the words: the match counting up as the bowl comes alongside, then the points
+  const W = p => `<b>${N(p)}</b>`, ansWords = { passed: ' · takes it!', held: ' · not enough', tie: ' · dead level!' };
+  let line = '<p class="pmline"></p>';
+  if (l) {
+    const pct = s ? `<b class="cnt" data-from="0" data-delay="${Math.round(T.side)}" data-ms="${PMT.count}">${l.pct}</b>` : `<b>${l.pct}</b>`;
+    const tail = `${l.pts ? ` · +${l.pts}` : ' · no points'}${l.ans ? ansWords[l.ans] : ''}`;
+    line = `<p ${s ? lateAt('pmline ' + (l.pts ? 'ok' : 'no'), T.side) : `class="pmline ${l.pts ? 'ok' : 'no'}"`} role="status">${pct}% match<span ${s ? lateAt('pmtail', T.say) : 'class="pmtail"'}>${tail}</span></p>`;
+  } else if (waits) line = `<p class="pmline note">${W(turn)} was not answered</p>`;
+  else if (!view && mini.final) line = `<p class="pmline note">${W(mini.final.by)} is there: one mix to answer</p>`;
+  const hitBand = l && l.pts ? l.band : -1;
+  const key = c.bands.map((bd, i) => (bd[1] > 0 ? `<span ${i === hitBand ? (s ? lateAt('pmk', T.say, 'hit late') : 'class="pmk hit"') : 'class="pmk"'}><b>${bd[0]}%+</b> = ${bd[1]}</span>` : '')).join('');
+  const m = counts(dr ? dr.seq : []), can = mine && !waits && n < c.squirts;
+  const pots = `<div class="pmpots">${PM_KEYS.map(k => pot(k, mine ? m[k] : 0, can)).join('')}</div>`;
+  const go = waits ? `<button class="big pmgo" data-act="move" ${mv('claim')}${mine ? '' : ' disabled'}>${tok(turn)}Take it</button>`
+    : `<button class="big pmgo" data-act="move" ${mv(mine && n ? m : null)}${mine && n ? '' : ' disabled'}>${tok(turn)}Mix!</button>`;
+  const btns = `<div class="cbtns three pmbtns"${view ? ' style="visibility:hidden" aria-hidden="true"' : ''}><button class="big" data-act="pm-undo"${mine && n && !waits ? '' : ' disabled'}>Undo</button><button class="big" data-act="pm-clr"${mine && n && !waits ? '' : ' disabled'}>Clear</button>${go}</div>`;
+  const vars = T ? `--tm:${T.mixAt}ms;--tw:${PMT.swirl}ms;--tc:${T.col}ms;--tl:${PMT.slide}ms;--ts:${T.side}ms` : '';
+  return `<div class="g-pm" style="${vars}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="pmbox">${art}</div>${line}<div class="pmlegend" aria-label="Scoring: how near a match scores">${key}</div>${pots}${btns}</div>`;
+}
+// The miniature: the bowl with the last mix in it (three dollops before any), over each player's points as a bar.
+export function miniature(mini, final) {
+  const c = paintCfg(mini), l = mini.last;
+  const inside = l ? `<circle cx="30" cy="30" r="20" fill="${rgb(l.c)}"/>` : ['r', 'y', 'b'].map((k, i) => `<circle class="tpmd" cx="${[22, 38, 30][i]}" cy="${[25, 25, 38][i]}" r="8.500" fill="${rgb(PM_PAINT[k].c)}"/>`).join('');
+  const art = `<svg class="tpm" viewBox="0 0 60 60"><circle class="tpmr" cx="30" cy="30" r="26"/><circle class="tpmw" cx="30" cy="30" r="20"/>${inside}<circle class="tpme" cx="30" cy="30" r="20"/></svg>`;
+  return thumbArt(art, barRows(mini.score, c.target), 'tpmw col', `Paint Mix: X ${mini.score.X}, O ${mini.score.O} of ${c.target} points`);
+}
+export function moveText(f, who) { const l = f.pm; return !l ? `${who} took the square` : `${who} mixed a ${l.pct}% match for ${l.pts}`; }
+// A squirt as each dollop drops in (climbing), the swirl, a soft slide as the bowl comes alongside, ticks as the match
+// counts up, then the verdict: a ding (with a sparkle for the best band), a thud for no points.
+export function sounds(f, add, won, mini, last) {
+  const l = f.pm; if (!l) return;
+  const T = paintTimes(l), n = paintSum(l.m);
+  for (let i = 0; i < n; i++) add('pmSquirt', i * PMT.drop, 0.9 + (i + 1) * 0.05);
+  add('pmSwirl', T.mixAt); add('cardSlide', T.col);
+  for (let i = 0; i < 4; i++) add('rtTick', T.side + i * PMT.count / 4, 1 + i * 0.08);
+  if (!l.pts) add('thud', T.say); else { add('ding', T.say); if (l.band === 0) add('sparkle', T.say + 130); }
+}
