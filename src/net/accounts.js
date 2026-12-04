@@ -17,6 +17,8 @@ import { openProfile, prof, setProf } from '../ui/screens/profile.js';
 
 import { challengeKind, listenSocial, socialReset } from './social.js';
 import { dailyReset, listenDaily, openDaily } from './daily.js';
+import { showNotice } from './moves.js';
+import { guardNew } from '../ui/input.js';
 import { pushStart, pushStop } from './push.js';
 export let acct = { user: null, profile: null, active: null, ready: false };   // the logged-in player (user null: a guest)
 let acctUnsubs = [];
@@ -399,6 +401,9 @@ export function setUnameDraft(v) { unameDraft = v; }
 
 // A tap on a push notification: Play a Friend, where the challenge or request is waiting (net/push.js).
 function openFriends(data) {
-  if (data && typeof data.game === 'string' && !(state.online && state.online.mode !== 'daily' && !state.winner)) { openDaily(data.game); return; }   // (a daily game's notification: that game, unless a live match is under way)
+  if (data && typeof data.game === 'string') {                  // a daily game's notification: that game, asked for as any other way in (a computer game under way is asked about first); a live match under way stays, with a note
+    if (state.online && state.online.mode !== 'daily' && !state.winner) { showNotice('Your daily game is in Active Games', 2600); return; }
+    guardNew(() => openDaily(data.game)); return;
+  }
   if (!state.online) { state.screen = data && data.game ? 'games' : 'friend'; commit(); }
 }

@@ -51,6 +51,7 @@ async function call(idToken, name, data) {
     const open = await call(host, 'openRoom', { name: 'Smoke', setup: {} });
     code = open && open.code;
     check(!!(open && open.ok && code), `a room opens (code ${code || 'none'})`);
+    if (code && open.side) await db.ref(`presence/${code}/${open.side}`).set({ online: true, away: false, at: Date.now() });   // (the host on the lobby screen: a live code starts only while they are there)
     const join = await call(guest, 'joinRoom', { code, name: 'Smoke guest' });
     check(!!(join && join.ok), `the friend joins with the code (${join && (join.side || join.reason)})`);
     game = join && join.game;

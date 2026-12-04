@@ -96,12 +96,12 @@ export function renderSetup() {
     const o = state.online, daily = o.roomKind === 'daily';
     const late = o.joined && o.joinedAt && Date.now() - o.joinedAt > 4000 && !daily;
     return `<main class="scr setup cc calm hostset">
-    <div class="bar"><button class="back" data-act="lobby-back" aria-label="Close the room and go back to Challenge a friend">${CHEV}Back</button>
+    <div class="bar"><button class="back" data-act="lobby-back" aria-label="${daily ? 'Back: the code stays open' : 'Close the room and go back to Challenge a friend'}">${CHEV}Back</button>
       <div class="ttl"><b>Invite with a code</b></div></div>
     <div class="setup-box" data-keep-scroll="setup">
     ${room}
     <div class="names">${field(o.me)}${field(guest)}</div>
-    <p class="hostkind"><b>${daily ? 'Daily' : 'Live'}</b> ${daily ? 'a day a move' : '5 minutes each, +5 s a move'} · starts when your friend joins</p>
+    <p class="hostkind"><b>${daily ? 'Daily' : 'Live'}</b> ${daily ? 'a day a move' : '5 minutes each, +5 s a move'} · starts when your friend joins${daily ? '. You can leave this screen: the code stays open for 3 days.' : ''}</p>
     </div>
     ${late || starting() ? `<div class="setup-foot"><button class="pn y big m-start${starting() ? ' busy' : ''}" data-act="start"${connected && !starting() ? '' : ' disabled'}${starting() ? ' aria-busy="true" aria-live="polite"' : ''}>${starting() ? '<i class="spinr" aria-hidden="true"></i>' : ''}<b>${starting() ? 'Starting…' : 'Start!'}</b></button></div>` : ''}</main>`;
   }

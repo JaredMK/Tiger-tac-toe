@@ -20,7 +20,7 @@ import { isMM, listenGame, onGameValue, resignMM } from './matchmaking.js';
 import { scFollow } from './chaos.js';
 import { dbGo, moveSeen, predicted, setPredicted, showNotice } from './moves.js';
 import { liveElapsed, liveSeen, liveStop, watch } from './live.js';
-import { dailySeen, openDailySoon } from './daily.js';
+import { dailySeen, dropDailyCode, keepDailyCode, openDailySoon } from './daily.js';
 import { listenReacts, stopReacts } from './reactions.js';
 import { scMode, timerDefault, visibleTypes } from './releases.js';
 import { matchLog, noteLeave, reportLocal, trackEnd, trackLeft, devAct } from './tracking.js';
@@ -128,6 +128,7 @@ const ROOM_WHY = { username: 'Daily games need an account with a username. Log i
 // opens the daily game, as from Active Games.
 function enterDailyRoom(id) {
   const o = state.online;
+  if (o && o.code) dropDailyCode(o.code);
   if (o && o.me) presenceDown(o.me);
   stopListening(); stopLobby();
   state.online = null; state.setup.mode = 'two'; setNet('idle', '');
@@ -193,7 +194,7 @@ export async function dbSetup(patch) {
 // send twice: the server takes a `starting` lock on the room and makes one match (functions/index.js startRoom; a second
 // call answers { started: false } and the room's listener brings that phone along). The start's lag (the tap to the
 // server's answer, then to the board) goes to the match log (`note` 'start': the admin's Match inspector).
-let startBusy = false, startTap = null, startNote = null;
+let startBusy = false, startTap = null, startNote = null, autoStartT = null;
 export const starting = () => startBusy;
 // The host's Start, shown at once (December 2026): the moment it is tapped, the side reveal comes up drawing the sides
 // (both names, the marks shuffling between them) while the server makes the match in the background; the real "You are
@@ -318,6 +319,11 @@ function onRoomValue(r) {
   }
   // the lobby
   room = r;
+  // A live code whose friend joined while this host was away (the server holds the start: functions/index.js autoStart):
+  // back in front, the host's phone starts it. Safe beside the server's own start (one match: the room's lock).
+  if (isHost() && o.joined && r.status === 'lobby' && r.kind !== 'daily' && !startBusy && !autoStartT && document.visibilityState === 'visible') {
+    autoStartT = setTimeout(() => { autoStartT = null; if (state.online === o && lobby && lobby.status === 'lobby' && o.joined && !startBusy) startOnline(); }, 1500);
+  }
   if (isHost()) setNet(o.joined ? 'connected' : 'waiting', o.joined ? '' : 'Waiting for friend…');
   else if (net.status !== 'error') setNet('connected', '');
   const screen = isHost() ? 'setup' : 'join';
@@ -582,6 +588,16 @@ export function leaveLobby() {
   if (!o) return;
   if (o.kind === 'mm' && o.game) { leaveRoom(); return; }           // a match is on: leaving it tells the other player
   const host = o.role === 'host';
+  if (host && o.roomKind === 'daily' && fb && validCode(o.code) && o.me && lobby && lobby.status === 'lobby') {   // a daily code outlives its lobby screen (December 2026): the room stays, listed on Active Games (net/daily.js)
+    keepDailyCode(o.code, o.me);
+    const pr = fb.m.ref(fb.db, `presence/${o.code}/${o.me}`); fb.m.onDisconnect(pr).cancel().catch(() => {}); fb.m.remove(pr).catch(() => {});
+    stopListening(); stopLobby();
+    clearTimeout(moveTimer); moveWait = null; presentingSeq = null; awayNote = '';
+    setMenuNote(`Code ${o.code} stays open for 3 days. Your game starts when a friend joins.`);
+    state.online = null; setNet('idle', '');
+    state.screen = 'games'; state.setup.mode = 'two'; state.notice = null; state.timer = newTimer(0);
+    commit(); return;
+  }
   if (fb && validCode(o.code) && o.me) closeSeat(o.code, o.me, host);
   stopListening(); stopLobby();
   clearTimeout(moveTimer); moveWait = null; presentingSeq = null; awayNote = '';
@@ -636,8 +652,8 @@ export async function shareRoom() {
   await copyInvite(true);                                          // (no share sheet here: the invite is copied instead)
 }
 // Copy invite: the same text, on the clipboard.
-export async function copyInvite(fallback) {
-  const text = buildInvite(state.online.code);
+export async function copyInvite(fallback, code) {                // (code: a daily code still open, copied again from Active Games)
+  const text = buildInvite(code || state.online.code);
   if (!fallback) devAct('invite', 'copy');
   let note = 'Invite copied';
   try { await copyText(text); } catch (e) { note = text; }

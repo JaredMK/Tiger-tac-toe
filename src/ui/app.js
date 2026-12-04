@@ -47,7 +47,9 @@ export const viewer = () => mySide();
 // way to the server, played here already: Classic never waits on its own move); against the computer, of the computer
 // alone. A game screen's waiting line goes through waitLine (and ui/mini.js drops any other that names this side).
 export const waitsOn = p => (state.online ? p !== state.online.me : !state.cpu || state.cpu.includes(p));
-export const waitLine = p => (waitsOn(p) ? `Waiting for <b class="${p}">${N(p)}</b>…` : '');
+// A daily game never says "Waiting for" (December 2026: the other player may be a day away): its lines say whose turn it is.
+export const dailyNow = () => !!(state.online && state.online.mode === 'daily');
+export const waitLine = p => (waitsOn(p) && !dailyNow() ? `Waiting for <b class="${p}">${N(p)}</b>…` : '');
 export const pickKey = () => (state.pick == null ? null : `${state.pickSq}:${state.pick}`);   // Find the Pair: the first card turned up, as an event key
 export let advOpen = false;                    // the setup screen's Mini-games section (the mini-game list)
 export const mv = x => `data-m='${JSON.stringify(x)}'`;

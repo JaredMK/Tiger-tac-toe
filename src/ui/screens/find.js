@@ -28,10 +28,10 @@ export function renderIntro() {
 // a bubble and a yellow panel. Information is flat (the card, the clock, the bubbles); the panels are the taps.
 export function renderFind() {
   const p = acct.profile || {}, me = esc(p.username || 'You'), rec = RATINGS_ENABLED ? `rating ${p.rating || 1200}` : `record ${record(p)}`;
-  const back = `<div class="bar">${search.on ? '' : `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>`}<div class="ttl"><b>Play Random</b></div></div>`;
+  const back = `<div class="bar">${search.on ? '' : `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>`}<div class="ttl"><b>Find opponent</b></div></div>`;
   const card = found => `<div class="fmcard${found ? ' found' : ''}"><div class="fmside"><span class="fmface">${toon('X')}</span><b>${me}</b>${cap(rec, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
-      <div class="fmside">${found ? `<span class="fmface">${toon('O')}</span><b>Rival</b>${cap('found!', 'fmrec')}` : '<span class="fmface fmq" aria-hidden="true">?</span><b>Rival</b>' + cap('searching', 'fmrec')}</div></div>`;
+      <div class="fmside">${found ? `<span class="fmface">${toon('O')}</span><b>Opponent</b>${cap('found!', 'fmrec')}` : '<span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>' + cap('searching', 'fmrec')}</div></div>`;
   if (search.found) {
     return `<main class="scr setup acct-scr find-scr cc calm">${back}<div class="setup-box"><div class="searching found" role="status">${card(true)}
       <div class="fmshout">${rays()}${burstBadge('Match found!', 'y fmbang')}</div><p class="fmhint">${esc(net.msg || 'Loading the match…')}</p></div></div></main>`;

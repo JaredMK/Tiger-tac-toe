@@ -132,7 +132,7 @@ export async function dbMove(i, m, rep) {
 let heldAt = 0;
 function tapHeld(i) {
   const why = !fb || !room ? 'no-match' : moveWait ? 'sending' : !connected ? 'offline' : remoteTurn() ? 'their-turn' : 'blocked';
-  if (Date.now() - heldAt > 400) { heldAt = Date.now(); SND.play('error'); showNotice(why === 'sending' ? 'Still sending your last move…' : why === 'offline' ? 'No connection' : why === 'their-turn' ? `Waiting for ${N(state.turn)}` : 'Not now', 1200); }
+  if (Date.now() - heldAt > 400) { heldAt = Date.now(); SND.play('error'); showNotice(why === 'sending' ? 'Still sending your last move…' : why === 'offline' ? 'No connection' : why === 'their-turn' ? (state.online && state.online.mode === 'daily' ? `${N(state.turn)}'s turn` : `Waiting for ${N(state.turn)}`) : 'Not now', 1200); }
   matchLog({ k: 'note', what: 'tap', q: i, why, turn: state.turn, scr: state.screen });
 }
 export function moveRejected(reason) {

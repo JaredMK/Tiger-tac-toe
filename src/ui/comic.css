@@ -1055,3 +1055,10 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .sospin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--ink) 22%, transparent); border-top-color: var(--ink); animation: spinr .8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .cc .sospin { animation-duration: 2.4s; } }
 .cc .sotag.sosent { opacity: .8; }
+
+/* Online audit fixes (December 2026): a finished daily game's dismiss on Active Games' Recent; the daily result's way back. */
+.cc .dgrow > .dgx { align-self: center; flex: 0 0 auto; width: 44px; height: 44px; border: 0; background: none; color: #161210; font: 700 24px/1 'Comic Neue', sans-serif; cursor: pointer; opacity: .6; }
+.cc .dgrow > .dgx:active { opacity: 1; }
+.win-scr .endgo .pn.dgback { margin-top: 12px; min-height: 44px; }
+.clock.att { position: relative; }
+.clock.att::after { content: 'attempt'; position: absolute; left: -8px; right: -8px; top: 100%; font: 700 10px/12px 'Comic Neue', sans-serif; text-align: center; color: #161210; letter-spacing: .02em; }

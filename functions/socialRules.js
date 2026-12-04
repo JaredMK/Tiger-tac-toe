@@ -81,6 +81,11 @@ function pushText(kind, name, x) {
   if (kind === 'challenge') return { title: `${n} challenges you!`, body: 'Tap to accept. The challenge ends in 5 minutes.' };
   if (kind === 'dchallenge') return { title: `${n} challenges you to a daily game!`, body: 'A day a move. Tap to accept: the challenge stays open 3 days.' };
   if (kind === 'turn') return { title: 'Your move', body: x && x.n > 1 ? `Your move against ${n}. ${x.n} games are waiting for you.` : `Your move against ${n}.` };
+  if (kind === 'dstart') {                                      // a daily game began (a challenge accepted, a code joined, Daily Random paired): who, and whose move
+    const go = x && x.mine ? 'Your move.' : `${n} moves first.`;
+    if (x && x.how === 'random') return { title: 'Daily game found', body: `You're playing ${n}: a day a move. ${go}` };
+    return { title: x && x.how === 'code' ? `${n} joined your daily game` : `${n} accepted your challenge`, body: `Game on. ${go}` };
+  }
   if (kind === 'dpaired') return { title: 'Daily game found', body: `You're playing ${n}: a day a move.` };
   if (kind === 'remind') return { title: 'Time is running out', body: `${Math.round(DAILY_REMIND_MS / 3600000)} hours left to move against ${n}.` };
   if (kind === 'missed') return { title: 'You missed a move', body: `Your move against ${n} was skipped. Miss another in a row and you lose.` };

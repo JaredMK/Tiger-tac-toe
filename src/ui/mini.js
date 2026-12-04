@@ -52,7 +52,7 @@ export function renderMini(sq, review, popup) {
     : mini.type === 'bus' ? (a ? '' : `<b class="${turn}">${N(turn)}</b>'s run`) : mini.type === 'bs' ? `<b class="${turn}">${N(turn)}</b> hit · goes again` : mini.type === 'pool' ? `<b class="${turn}">${N(turn)}</b> sank one · goes again` : `<b class="${turn}">${N(turn)}</b> guessed right · goes again`) : '';
   if (popup) sub = joint ? 'Both moves' : '2× speed';
   else if (f && f.scr) sub = 'Both moves together';   // Super Chaos's round end: what both moves add up to here (a Bump knock, the Roulette spin)
-  else if (!view && !f && !d && remoteTurn()) sub = `Waiting for <b class="${turn}">${N(turn)}</b>…`;
+  else if (!view && !f && !d && remoteTurn()) sub = isDailyMatch() ? `<b class="${turn}">${N(turn)}</b>'s turn` : `Waiting for <b class="${turn}">${N(turn)}</b>…`;
   else if (!view && !f && !d && scWaiting() && state.sc.online && state.sc.fail) sub = '<span class="scfail">Move not saved · trying again…</span>';   // Super Chaos in a friend room: the record would not take the move yet
   else if (!view && !f && !d && scWaiting()) sub = '';            // Super Chaos: the move is in, the other's not ready to play yet: the waiting band says so (below)
   if (view) sub = sq.owner ? wonBy(sq.owner) : 'Not won by anyone';   // (a finished square: who won it, nothing more)
@@ -78,7 +78,7 @@ export function renderMini(sq, review, popup) {
 // side or "Sending your move" (the header neither: the pressed control shows the press, ui/input.js). The views say who
 // is awaited through waitLine (ui/app.js: the other side alone); a view that still words it itself is held to it here.
 const OWN_WAIT = /Waiting for <b class="([XO])">(?:(?!<\/b>)[\s\S])*<\/b>…|Sending your (?:move|run|go|attempt)…/g;
-export const noOwnWait = html => (html ? html.replace(OWN_WAIT, (m, p) => (p && waitsOn(p) ? m : '')) : html);
+export const noOwnWait = html => (html ? html.replace(OWN_WAIT, (m, p) => (p && waitsOn(p) && !isDailyMatch() ? m : '')) : html);
 const REPLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>';
 // The in-game menu: a pause card with Resume and Main menu (which asks first).
 export function pauseMenu() {
@@ -86,7 +86,7 @@ export function pauseMenu() {
   if (menuStep === 'confirm') {
     const note = '';
     const text = state.winner ? 'The match is over.' : leaveLoses() ? `<b>It will count as a loss.</b>${note}` : `The match ends here.${note}`;
-    if (isDailyMatch() && !state.winner) return `<div class="flash pause" role="dialog" aria-label="Resign this game?"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Resign this game?</h2><p><b>It will count as a loss.</b> To leave it for later, go back to Your games instead.</p>
+    if (isDailyMatch() && !state.winner) return `<div class="flash pause" role="dialog" aria-label="Resign this game?"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Resign this game?</h2><p><b>It will count as a loss.</b> To leave it for later, go back to Active Games instead.</p>
       <div class="row"><button class="btn" data-act="pause-back">No</button><button class="btn go" data-act="pause-leave">Resign</button></div></div></div>`;   // (a daily game: leaving is Your games; this is resigning)
     return `<div class="flash pause" role="dialog" aria-label="Leave this match?"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Leave this match?</h2><p>${text}</p>
       <div class="row"><button class="btn" data-act="pause-back">No</button><button class="btn go" data-act="pause-leave">Yes</button></div></div></div>`;

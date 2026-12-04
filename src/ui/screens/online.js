@@ -2,7 +2,7 @@
 import { NAME_MAX, playerName } from '../../core/match.js';
 import { other } from '../../core/util.js';
 import { acct, loggedIn } from '../../net/accounts.js';
-import { joinCode, joinName, leaveLoses, net, online, room } from '../../net/room.js';
+import { joinCode, joinName, leaveLoses, net, online, presence, room } from '../../net/room.js';
 import { esc, state } from '../app.js';
 import { CHEV } from '../art.js';
 import { joinAsk, newAsk } from '../input.js';
@@ -12,7 +12,9 @@ export function renderJoin() {
   const o = online(), seated = !!(o && o.me && o.joined);
   const hostSide = o && o.me ? other(o.me) : null;
   const hostName = seated && room && room.players && room.players[hostSide] ? room.players[hostSide].name : null;
+  const hp = seated && presence ? presence[hostSide] : null, hostAway = seated && room && !!presence && room.kind !== 'daily' && !(hp && hp.online && !hp.away);   // (presence null: not read yet; once read it holds this phone's own seat at least)   // (a live code: it starts only while the host is there)
   const status = net.status === 'error' ? `<div class="warn">${esc(net.msg)}</div>`
+    : seated && room && hostAway ? `<div class="status"><b>${esc(hostName || 'The host')}</b> isn't here right now. The match starts when they are back.</div>`
     : seated && room ? `<div class="status ok">Joined <b>${esc(hostName || 'the host')}</b>'s game · starting…</div>`
     : o && net.status === 'connecting' ? `<div class="status">${esc(net.msg)}</div>`
     : o ? '<div class="status">Connected · waiting for the host…</div>' : '';

@@ -48,7 +48,8 @@ test('Active Games: the rows, the urgency and the miss warning, Rematch on a fin
   assert.match(html, /Their turn · moved 2h ago/); assert.match(html, /You won/);
   assert.match(html, /data-act="so-chdaily" data-uid="u4" data-name="Bea"[^>]*>Rematch/);
   assert.doesNotMatch(html, /vs Old/, 'past 14 days: gone');
-  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>Active Games<i class="sobadge" aria-label="2 waiting">2<\/i><\/b>/s, 'Active Games on the menu counts the games waiting on me');
+  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>Active Games<i class="sobadge" aria-label="3 waiting">3<\/i><\/b>/s, 'Active Games on the menu counts the games waiting on me and the finished one not yet seen');
+  assert.match(html, /data-act="daily-ack" data-id="[^"]+"[^>]*>×/, 'a finished game can be dismissed');
 });
 test('Play Human says Live or Daily, and Challenge a friend\'s buttons follow it; a daily challenge reads its days in hours', () => {
   S.setSocial({ friends: { u1: { name: 'Sam' } } });
@@ -63,7 +64,7 @@ test('Play Human says Live or Daily, and Challenge a friend\'s buttons follow it
   assert.match(V.renderHuman(), /24h per move/); assert.doesNotMatch(V.renderHuman(), /Play many daily games/);   // (Daily: no line under the switch)
   f = V.renderFriend();
   assert.match(f, /<b>Daily<\/b> challenges: a day a move/);
-  assert.match(f, /data-act="so-ch"[^>]*>Daily</, 'the buttons say what they send');
+  assert.match(f, /data-act="so-ch"[^>]*>Challenge</, 'the button says Challenge: the switch says which kind');
   S.setChallengeKind('live');
   S.setSocial({ chIn: { x: { from: 'u9', name: 'Kim', at: T, exp: T + 70 * H, kind: 'daily' } } });
   state.screen = 'menu';
@@ -80,4 +81,33 @@ test('in a daily game: the menu leaves it for Active Games (Resign apart); the l
   app.setMenuOpen(false); app.setMenuStep('main');
   assert.equal(D.dailyNext().id, 'b', 'the next game waiting on me, not this one');
   state.online = null;
+});
+// The online audit's fixes (December 2026, docs/online-audit.md).
+test('a daily game never says "Waiting for": its lines say whose turn; a live match still waits', () => {
+  Object.assign(state, { screen: 'mini', turn: 'O', winner: null, online: { kind: 'mm', mode: 'daily', game: 'c', me: 'X', joined: true } });
+  assert.equal(app.waitLine('O'), '', 'no waiting line in a daily game');
+  state.online.mode = 'friend';
+  assert.match(app.waitLine('O'), /Waiting for/);
+  state.online = null;
+});
+test('a finished daily game: Rematch and Back to Active Games, never a live search; two missed turns are not a resignation', async () => {
+  const { renderWin } = await import('../../src/ui/screens/win.js');
+  Object.assign(state, { screen: 'win', winner: 'X', winReason: 'timeout', winLine: null, online: { kind: 'mm', mode: 'daily', game: 'c', me: 'X', joined: true } });
+  let w = renderWin();
+  assert.match(w, /data-act="rematch"[^>]*>.*?Rematch!/s); assert.match(w, /data-act="leave"[^>]*>.*?Back to Active Games/s);
+  assert.doesNotMatch(w, /find-again|Find Match|Find opponent/, 'no live search from a daily result');
+  assert.match(w, /missed two turns/); assert.doesNotMatch(w, /resigned/);
+  S.setSocial({ chOut: { c9: { to: 'u3', name: 'May', exp: Date.now() + H, status: 'pending', kind: 'daily' } } });
+  w = renderWin();
+  assert.match(w, /Challenge sent/); assert.doesNotMatch(w, /data-act="rematch"/, 'one daily challenge to a player at a time');
+  S.setSocial({}); state.online = null; state.winner = null; state.screen = 'games';
+});
+test('Recent keeps a finished game until it is seen or dismissed; the menu opens Active Games for it', () => {
+  D.setDaily({ d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', seq: 9, over: { res: 'loss', how: 'timeout', at: T - H } } });
+  assert.match(G.renderGames(), /Recent<\/span><small>1/);
+  assert.match(renderMenu(), /data-act="games"[^>]*><i class="ptag"[^>]*>1 finished<\/i>/, 'enabled, and says so');
+  assert.doesNotMatch(renderMenu(), /data-act="games"[^>]*disabled/);
+  D.setDaily({ d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', seq: 9, ack: true, over: { res: 'loss', how: 'timeout', at: T - H } } });
+  assert.doesNotMatch(G.renderGames(), /Recent/, 'seen or dismissed: gone');
+  assert.match(renderMenu(), /data-act="games"[^>]*disabled/);
 });

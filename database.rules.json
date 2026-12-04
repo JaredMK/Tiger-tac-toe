@@ -915,6 +915,10 @@
           "seen": {
             ".write": "auth != null && auth.uid === $uid && data.parent().exists()",
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+          },
+          "ack": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().exists()",
+            ".validate": "newData.val() === true"
           }
         }
       }

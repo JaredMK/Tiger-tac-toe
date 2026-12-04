@@ -665,6 +665,7 @@ test('friend rooms: the host\'s Random draws the sides each match; with both pho
   const host = await player('RndHost'), guest = await player('RndGuest');
   await runScript('make-admin.js', 'RndHost', 'grant'); await host.auth.currentUser.getIdToken(true);   // (30 s a turn is the admin's alone now: players have the match clock)
   const code = await openRoom(host, { games: only('hilo'), timer: 30, hostPick: 'random' });
+  await host.write(`presence/${code}/X`, { online: true, away: false, at: D.serverTimestamp() });   // (the host is there: a live code starts only then)
   const j = await guest.call('joinRoom', { code, name: 'RndGuest' });   // (a room not held for a test starts as the friend joins: December 2026)
   assert.deepEqual([j.ok, j.status], [true, 'playing'], JSON.stringify(j));
   const room = await host.read(`rooms/${code}`), pub = await get(`games/${room.game}/pub`);
@@ -2705,6 +2706,7 @@ test('a live code: the match starts as the friend joins (no Start, no lobby opti
   const o = await h.call('openRoom', { name: 'Kc_Host', side: 'X', kind: 'live', setup: { hostPick: 'random', clock: 'off', games: only('ttt', 'c4') } });
   assert.deepEqual([o.ok, o.kind], [true, 'live'], JSON.stringify(o));
   assert.equal((await get(`rooms/${o.code}`)).status, 'lobby', 'waiting for the friend');
+  await h.write(`presence/${o.code}/X`, { online: true, away: false, at: D.serverTimestamp() });   // (the host on the lobby screen)
   const j = await g.call('joinRoom', { code: o.code, name: 'Kc_Gst' });
   assert.equal(j.ok, true, JSON.stringify(j)); assert.equal(j.status, 'playing'); assert.ok(j.game, 'the match made at once');
   const room = await get(`rooms/${o.code}`);
@@ -2718,6 +2720,35 @@ test('a live code: the match starts as the friend joins (no Start, no lobby opti
   const late = await h.call('startRoom', { code: o.code });
   assert.notEqual(late.started, true, 'a late Start makes no second match: ' + JSON.stringify(late));
   assert.equal((await get(`rooms/${o.code}`)).game, j.game);
+});
+test('a live code never starts against a host who has gone: the friend is seated and told; the host, back, starts it', async () => {
+  const h = await player('Ka_Host'), g = await player('Ka_Gst');
+  const o = await h.call('openRoom', { name: 'Ka_Host', side: 'X', kind: 'live', setup: { hostPick: 'random', games: only('ttt', 'c4') } });
+  const j = await g.call('joinRoom', { code: o.code, name: 'Ka_Gst' });          // (no presence: the host closed the app)
+  assert.deepEqual([j.ok, j.status, j.start, j.game], [true, 'lobby', 'away', undefined], JSON.stringify(j));
+  assert.equal((await get(`rooms/${o.code}`)).status, 'lobby', 'no match, no clock running');
+  await h.write(`presence/${o.code}/X`, { online: true, away: true, at: D.serverTimestamp() });
+  assert.equal((await g.call('joinRoom', { code: o.code, name: 'Ka_Gst' })).status, 'lobby', 'the app in the background: still away');
+  const s = await h.call('startRoom', { code: o.code });
+  assert.deepEqual([s.ok, s.started], [true, true], 'the host is back: their phone starts it ' + JSON.stringify(s));
+});
+test('a daily game\'s start: the one who was not on screen is told who is in and whose move it is; the first turn has its reminder; a daily code stays open 3 days', async () => {
+  const { a, b, gid, st, pub } = await dailyGame('Ds_Ann', 'Ds_Bob');
+  const ps = await pushes(a.uid, 'dstart');
+  assert.equal(ps.length, 1, 'the challenger told once'); assert.match(ps[0].title, /Ds_Bob accepted your challenge/);
+  assert.match(ps[0].body, pub.players[st.turn].uid === a.uid ? /Your move\./ : /Ds_Bob moves first\./, 'whose move it is, truthfully');
+  assert.equal((await pushes(a.uid, 'turn')).length, 0, 'never "Your move" by default'); assert.equal((await pushes(b.uid, 'dstart')).length, 0, 'the accepter is on screen');
+  const due = await get(`dailyDue/${gid}`);
+  assert.deepEqual([due.side, due.dl, due.uid], [st.turn, st.timer.deadline, pub.players[st.turn].uid], 'the first turn\'s reminder is armed');
+  const h = await player('Ds_Host'), g = await player('Ds_Gst');
+  const o = await h.call('openRoom', { name: 'Ds_Host', side: 'X', kind: 'daily', setup: { hostPick: 'random' } });
+  await put(`rooms/${o.code}/created`, Date.now() - 50 * 3600000);              // (two days on, the host long gone)
+  await sweep();
+  assert.equal((await get(`rooms/${o.code}`)).status, 'lobby', 'the sweep keeps a daily code for 3 days');
+  const j = await g.call('joinRoom', { code: o.code, name: 'Ds_Gst' });
+  assert.deepEqual([j.ok, j.status, j.daily], [true, 'playing', true], JSON.stringify(j));
+  const hp = await pushes(h.uid, 'dstart');
+  assert.equal(hp.length, 1, 'the host, away, is told'); assert.match(hp[0].title, /Ds_Gst joined your daily game/);
 });
 test('a daily code: an account with a username; joined, a daily game for the two (a day a move), the room pointing at it; a guest is refused', async () => {
   const h = await player('Kd_Host'), g = await player('Kd_Gst'), guest = await player('Kd_NoName', { noName: true });   // (an account with no username yet)
@@ -2745,7 +2776,8 @@ test('Daily Random: the first waits in the queue (their own entry, the server\'s
   const pub = await get(`games/${p.game}/pub`);
   assert.equal(pub.mode, 'daily'); assert.deepEqual(Object.values(pub.players).map(x => x.uid).sort(), [a.uid, b.uid].sort());
   assert.equal(await get(`dailyQueue/${a.uid}`), null, 'taken out of the queue');
-  assert.ok((await pushes(a.uid, 'dpaired')).length, 'the one waiting told');
+  const dp = await pushes(a.uid, 'dstart');
+  assert.equal(dp.length, 1, 'the one waiting told'); assert.match(dp[0].title, /Daily game found/); assert.match(dp[0].body, /Your move\.|Dq_Bob moves first\./);
   assert.equal((await c.call('dailySeek', {})).waiting, true);
   await c.call('dailyUnseek', {});
   assert.equal(await get(`dailyQueue/${c.uid}`), null, 'Cancel');

@@ -15,7 +15,7 @@ export const REACTS = [['👋', 'Wave'], ['😂', 'Laugh'], ['😮', 'Wow'], ['�
 const RX_COOL_MS = 2000, RX_SHOW_MS = 2500;
 export let reactUnsub = null, rx = freshRx();
 function freshRx() { return { tray: false, card: null, seen: null, ready: false, pending: false, until: 0, mute: false, hide: null, cool: null }; }
-export const reactOn = () => !!state.online && !!mySide() && ['board', 'mini'].includes(state.screen);
+export const reactOn = () => !!state.online && state.online.mode !== 'daily' && !!mySide() && ['board', 'mini'].includes(state.screen);
 export const reactKey = () => (isMM() ? state.online.game : state.online.code);
 export const reactCooling = () => rx.pending || Date.now() < rx.until;
 export function listenReacts(key) {

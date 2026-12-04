@@ -59,7 +59,7 @@ import { challengeKind, setChallengeKind, setNotify, answer, cancelSent, challen
 import { setMoreFor } from './screens/social.js';
 import { toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
-import { daily, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, openDaily } from '../net/daily.js';
+import { cancelDailyCode, daily, dailyAck, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, openDaily } from '../net/daily.js';
 import { shareResult } from './sharecard.js';
 
 
@@ -332,6 +332,12 @@ export function init() {
       if (activeElsewhere()) openFind(); else guardNew(openFind);
     } else if (act === 'live-open') {             // Active Games: the live match under way (held at the page's load, or left for the menu)
       if (activeElsewhere()) openFind(); else resumeMatch();
+    } else if (act === 'dcode-cancel') {          // Active Games: a daily code still open, cancelled (its room closed)
+      cancelDailyCode(el.dataset.code);
+    } else if (act === 'dcode-copy') {
+      copyInvite(null, el.dataset.code);
+    } else if (act === 'daily-ack') {             // Active Games' Recent: a finished daily game dismissed
+      dailyAck(el.dataset.id); render();
     } else if (act === 'daily-unseek') {          // Active Games: stop looking for a daily opponent
       dailyUnseek();
     } else if (act === 'friend-go') {             // Play Human: Challenge a friend (find a player and challenge them, friends, what is waiting)

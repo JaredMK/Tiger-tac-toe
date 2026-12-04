@@ -222,6 +222,80 @@ async function dailyFlow(host, guest) {
   return fails;
 }
 
+// The online audit's daily items (December 2026, docs/online-audit.md), on the game dailyFlow left running: a square opened
+// on the other player's day never says "Waiting for"; the first-move push went to the challenger and said whose move it is;
+// a resignation ends on a result whose big button is Rematch (a daily challenge, never a live search) with Back to Active
+// Games; the player who was away finds it under Recent (the menu's Active Games open and counting it) until it is seen.
+// SMOKE_SHOTS saves e1-e6.
+const pushesOf = async uid => Object.values((await fetch(`http://${DB[0]}:${DB[1]}/pushTest/${uid}.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' } }).then(r => r.json()).catch(() => null)) || {});
+async function dailyEndFlow(host, guest) {
+  const fails = [];
+  for (const p of [host, guest]) await toMenu(p);
+  const info = p => p.ev(() => import('/src/net/daily.js').then(m => { const id = Object.keys(m.daily).find(k => !m.daily[k].over); return id ? { id, turn: m.daily[id].turn } : null; }));
+  const hi = await info(host);
+  if (!hi) return ['daily end: no daily game running on the host\'s list'];
+  const [mover, waiter] = hi.turn === 'me' ? [host, guest] : [guest, host];
+  const hostUid = await host.ev(() => window.acct.user.uid), ps = await pushesOf(hostUid);
+  const start = ps.filter(x => x.kind === 'dstart');
+  if (start.length !== 1 || !/accepted your challenge/.test(start[0].title) || !(hi.turn === 'me' ? /Your move\./ : /moves first\./).test(start[0].body)) fails.push(`the challenger's start push is wrong: ${JSON.stringify(start).slice(0, 200)}`);
+  if (ps.some(x => x.kind === 'turn' && x.game === hi.id) && hi.turn !== 'me') fails.push('the challenger was pushed "Your move" on the other player\'s turn');
+  // the waiting player opens the game and a square: whose turn it is, never "Waiting for"
+  await waiter.page.click('main.menu [data-act="games"]');
+  await waiter.page.click(`[data-act="daily-open"][data-id="${hi.id}"]`);
+  let bad = await until(waiter, () => window.state.online && window.state.online.mode === 'daily' && window.state.screen === 'board' && !document.querySelector('.vsintro'), 20000, 'the waiting player in the daily game');
+  if (bad) return fails.concat(bad);
+  await sleep(600);
+  await waiter.page.click('.board .sq').catch(() => {});
+  bad = await until(waiter, () => window.state.screen === 'mini', 8000, 'a square open on the other player\'s day');
+  if (bad) fails.push(bad);
+  await sleep(700);
+  const txt = await waiter.ev(() => document.querySelector('#app').textContent);
+  if (/Waiting for/.test(txt)) fails.push(`daily: "Waiting for" inside a mini-game (${(txt.match(/Waiting for[^\n]*/) || [''])[0]})`);
+  if (!/'s turn/.test(txt)) fails.push('daily: the open square does not say whose turn it is');
+  if (await waiter.ev(() => !!document.querySelector('.rdock, [data-act="react-open"]'))) fails.push('daily: the reactions dock is shown');
+  await shot(waiter, 'e1-their-day-square');
+  await toMenu(waiter);
+  // the mover resigns from the game's menu: the result
+  await mover.page.click('main.menu [data-act="games"]');
+  await mover.page.click(`[data-act="daily-open"][data-id="${hi.id}"]`);
+  bad = await until(mover, () => window.state.online && window.state.online.mode === 'daily' && window.state.screen === 'board' && !document.querySelector('.vsintro'), 20000, 'the mover in the daily game');
+  if (bad) return fails.concat(bad);
+  await mover.page.click('[data-act="pause"]'); await mover.page.click('[data-act="pause-main"]'); await mover.page.click('[data-act="pause-leave"]');
+  bad = await until(mover, () => window.state.screen === 'win' && !!document.querySelector('.win-scr [data-act="rematch"]'), 20000, 'the daily result with Rematch');
+  if (bad) return fails.concat(bad);
+  const res = await mover.ev(() => ({ t: document.querySelector('.win-scr').textContent, find: !!document.querySelector('.win-scr [data-act="find-again"]'), back: (document.querySelector('.win-scr .endgo [data-act="leave"]') || {}).textContent || '', fit: document.documentElement.scrollHeight <= window.innerHeight + 1 }));
+  if (res.find || /Find Match|Find opponent/.test(res.t)) fails.push('the daily result offers a live search');
+  if (!/Back to Active Games/i.test(res.back)) fails.push(`the daily result's second button reads "${res.back}"`);
+  if (/\d+-\d+-\d+/.test(res.t)) fails.push('the daily result shows a Find Match record');
+  await shot(mover, 'e2-daily-result');
+  // the one who was away: the menu's Active Games is open and counts the finished game; Recent has it with Rematch
+  bad = await until(waiter, () => { const b = document.querySelector('main.menu [data-act="games"]'); return b && !b.disabled && /1 finished/i.test(b.textContent) && !!b.querySelector('.sobadge'); }, 15000, 'the away player\'s menu: Active Games open, "1 finished", a badge');
+  if (bad) fails.push(bad);
+  await shot(waiter, 'e3-menu-finished');
+  await waiter.page.click('main.menu [data-act="games"]');
+  bad = await until(waiter, () => /Recent/i.test(document.querySelector('.games-scr').textContent) && !!document.querySelector('.dgrow [data-act="so-chdaily"]') && !!document.querySelector('.dgrow [data-act="daily-ack"]'), 10000, 'Recent: the finished game with Rematch and its dismiss');
+  if (bad) fails.push(bad);
+  await shot(waiter, 'e4-active-recent');
+  await waiter.page.click(`[data-act="daily-open"][data-id="${hi.id}"]`);
+  bad = await until(waiter, () => window.state.screen === 'win' && /wins? the match/i.test(document.querySelector('.win-scr').textContent) && !!document.querySelector('.win-scr [data-act="rematch"]'), 20000, 'the away player opens the result: You win, Rematch');
+  if (bad) fails.push(bad);
+  await shot(waiter, 'e5-result-winner');
+  // Rematch: a daily challenge to the same player, then Active Games (the result seen: no longer under Recent)
+  await waiter.page.click('.win-scr [data-act="rematch"]');
+  bad = await until(waiter, () => window.state.screen === 'games' && /Daily challenge sent/i.test(document.querySelector('.games-scr').textContent) && !/Recent/i.test(document.querySelector('.games-scr').textContent), 15000, 'Rematch: a daily challenge sent, back on Active Games, the seen result gone from Recent');
+  if (bad) fails.push(bad);
+  await mover.page.click('.win-scr .endgo [data-act="leave"]');
+  bad = await until(mover, () => window.state.screen === 'games' && !!document.querySelector('.dgch [data-act="so-yes"]'), 15000, 'Back to Active Games, the rematch challenge there to answer');
+  if (bad) fails.push(bad);
+  await shot(mover, 'e6-rematch-challenge');
+  await mover.page.click('.dgch [data-act="so-yes"]').catch(() => {});
+  bad = await until(mover, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'the rematch accepted: a new daily game');
+  if (bad) fails.push(bad);
+  bad = await until(waiter, () => /accepted\. Game on\./i.test(document.querySelector('#app').textContent), 10000, 'the challenger\'s line: accepted, game on');
+  if (bad) fails.push(bad);
+  return fails;
+}
+
 // Back to the main menu from wherever a phone is (a daily game's menu, a list, a result).
 async function toMenu(p) {
   for (let k = 0; k < 20 && !(await p.ev(() => !!document.querySelector('main.menu [data-act="cpu-go"]'))); k++) {
@@ -249,13 +323,28 @@ async function dailyCodeFlow(host, guest) {
   if (open) return [open];
   await shot(host, 'k1-daily-lobby');
   const code = await host.ev(() => window.state.online.code);
+  // the host leaves the lobby (the audit's 3): the code stays open, listed on Active Games with Copy and Cancel
+  const n0 = await host.ev(() => import('/src/net/daily.js').then(m => Object.keys(m.daily).length));
+  await host.page.click('[data-act="lobby-back"]');
+  let bad = await until(host, () => window.state.screen === 'games' && !!document.querySelector('.dgcode [data-act="dcode-cancel"]') && !!document.querySelector('.dgcode [data-act="dcode-copy"]'), 10000, 'the daily code still open on Active Games after Back');
+  if (bad) return [bad];
+  if (!(await host.ev(c => document.querySelector('.dgcode').textContent.includes(c), code))) fails.push('the open code\'s row does not name the code');
+  await shot(host, 'k1b-code-open');
+  await toMenu(host);
   await guest.page.click('[data-act="human-go"]');
   await guest.page.click('[data-act="join-go"]'); await guest.page.waitForSelector('#jcode', { timeout: 10000 });
   await guest.page.fill('#jcode', code);
   await guest.page.click('[data-act="join"]');
-  for (const p of [guest, host]) { const bad = await until(p, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'in the daily game from the code'); if (bad) fails.push(bad); }
-  const [g1, g2] = [await host.ev(() => window.state.online && window.state.online.game), await guest.ev(() => window.state.online && window.state.online.game)];
-  if (!fails.length && g1 !== g2) fails.push(`daily code: different games (${g1}, ${g2})`);
+  bad = await until(guest, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'the friend in the daily game from the code, the host away');
+  if (bad) fails.push(bad);
+  const gid = await guest.ev(() => window.state.online && window.state.online.game);
+  await host.page.click('main.menu [data-act="games"]').catch(() => {});
+  bad = await until(host, () => !document.querySelector('.dgcode') && document.querySelectorAll('[data-act="daily-open"]').length > 0, 15000, 'the host\'s Active Games: the game there, the code\'s row gone');
+  if (bad) fails.push(bad);
+  if (!fails.length && !(await host.ev(id => import('/src/net/daily.js').then(m => !!m.daily[id]), gid))) fails.push('daily code: the game is not on the host\'s list');
+  const hp = (await pushesOf(await host.ev(() => window.acct.user.uid))).filter(x => x.kind === 'dstart' && x.game === gid);
+  if (hp.length !== 1 || !/joined your daily game/.test(hp[0].title)) fails.push(`daily code: the host was not told the friend joined (${JSON.stringify(hp).slice(0, 160)})`);
+  void n0;
   await sleep(3800); await shot(guest, 'k2-daily-board');
   for (const p of [host, guest]) await toMenu(p);
   return fails;
@@ -441,7 +530,7 @@ async function main() {
       log(`${f.length ? 'FAIL' : 'ok  '} daily game${f.length ? ': ' + f.join('; ') : ''}`);
       fails.push(...f);
     }
-    for (const [name, flow] of [['daily code', dailyCodeFlow], ['daily random', dailyRandomFlow]]) {
+    for (const [name, flow] of [['daily result, Recent, rematch', dailyEndFlow], ['daily code', dailyCodeFlow], ['daily random', dailyRandomFlow]]) {
       if (fails.length || process.env.SMOKE_NO_CHALLENGE) break;
       const f = await flow(host, guest).catch(e => [`${name}: threw ${e && e.message}`]);
       log(`${f.length ? 'FAIL' : 'ok  '} ${name}${f.length ? ': ' + f.join('; ') : ''}`);

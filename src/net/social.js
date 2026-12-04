@@ -43,12 +43,19 @@ export function listenSocial(uid) {
     fb.m.onValue(fb.m.ref(fb.db, `prefs/${uid}/notify`), s => { social.notify = s.val() || {}; render(); }, () => {})];
   return offs;
 }
-let seenIn = new Set(), primed = false;
+let seenIn = new Set(), primed = false, seenAcc = new Set(), accPrimed = false;
 function changed(key) {
   if (key === 'chIn') {                                    // a new challenge: its chime (once, never for those there before the page)
     const ids = Object.keys(social.chIn);
     if (primed && ids.some(id => !seenIn.has(id))) SND.play('yourTurn');
     seenIn = new Set(ids); primed = true;
+  }
+  if (key === 'chOut') {                                   // a daily challenge accepted: the "sent" line gives way to the news (once, never for those accepted before the page)
+    const acc = Object.entries(social.chOut).filter(([, c]) => c && c.kind === 'daily' && c.status === 'accepted');
+    const fresh = accPrimed ? acc.find(([id]) => !seenAcc.has(id)) : null;
+    if (fresh) note = `${fresh[1].name || 'Your friend'} accepted. Game on.`;
+    else if (/^Daily challenge sent to /.test(note) && !outgoing().some(c => c.daily)) note = '';
+    seenAcc = new Set(acc.map(([id]) => id)); accPrimed = true;
   }
   if (key === 'chOut' && sent && sent.state === 'pending') {   // the challenge this phone is waiting on: answered?
     const c = social.chOut[sent.id];

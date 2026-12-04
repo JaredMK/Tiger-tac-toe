@@ -5,8 +5,9 @@
 // resignation (Your games); the in-game menu's Resign is. Never a live layer, never the 2-minute offline rule (the server's).
 import { fb, call } from './connect.js';
 import { connectQuiet } from './accounts.js';
-import { enterGame } from './matchmaking.js';
-import { presenceDown, stopLobby, stopListening } from './room.js';
+import { enterGame, resumable } from './matchmaking.js';
+import { closeSeat, presenceDown, stopLobby, stopListening } from './room.js';
+import { KEY } from '../ui/config.js';
 import { setMenuOpen, setMenuStep, setMenuNote, commit, state } from '../ui/app.js';
 import { newTimer } from '../core/timer.js';
 import { render } from '../ui/render.js';
@@ -18,7 +19,7 @@ export let seeking = null;                                    // Daily Random: {
 export function dailyReset() { daily = {}; uidNow = null; seeking = null; }
 export function listenDaily(uid) {
   uidNow = uid;
-  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { daily = s.val() || {}; render(); }, () => {}),
+  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { const n0 = Object.keys(daily).length; daily = s.val() || {}; if (Object.keys(daily).length !== n0) checkDailyCodes(true); render(); }, () => {}),
     fb.m.onValue(fb.m.ref(fb.db, `dailyQueue/${uid}`), s => { seeking = s.val() || null; render(); }, () => {})];
 }
 // Daily Random (December 2026): the next player waiting, or the queue. Paired: into the game at once. Waiting: back to
@@ -54,7 +55,7 @@ export function dailyGroups(t = now()) {
   return {
     mine: all.filter(g => !g.over && g.turn === 'me').sort((a, b) => (a.dl || 0) - (b.dl || 0)),
     theirs: all.filter(g => !g.over && g.turn !== 'me').sort((a, b) => (b.upd || 0) - (a.upd || 0)),
-    done: all.filter(g => g.over && t - (g.over.at || 0) < DAILY_KEEP_MS).sort((a, b) => (b.over.at || 0) - (a.over.at || 0)),
+    done: all.filter(g => g.over && !g.ack && t - (g.over.at || 0) < DAILY_KEEP_MS).sort((a, b) => (b.over.at || 0) - (a.over.at || 0)),
   };
 }
 export const dailyWaiting = () => list().filter(g => !g.over && g.turn === 'me').length;
@@ -84,6 +85,7 @@ export async function openDaily(id) {
   const e = daily[id];
   if (!e || (e.side !== 'X' && e.side !== 'O')) { setMenuNote('That game is no longer there.'); state.screen = 'games'; commit(); return; }
   if (state.online && state.online.kind === 'mm' && state.online.game === id) { state.screen = 'board'; commit(); return; }
+  if (resumable && resumable.game && resumable.game !== id) { setMenuNote('Finish your live match first: it is in Active Games.'); state.screen = 'games'; commit(); return; }   // (a live match held for Resume is never dropped by opening a daily game: its clock is running)
   if (isDailyMatch()) leaveDaily(true);                        // (another daily game on screen: let go of it, nothing lost)
   if (!(await connectQuiet())) { setMenuNote('Daily games need an internet connection.'); commit(); return; }
   enterGame(id, e.side);
@@ -103,6 +105,15 @@ export function dailySeen(id, seq) {
   seenAt = t;
   fb.m.set(fb.m.ref(fb.db, `daily/${uidNow}/${id}/seen`), seq).catch(() => {});
 }
+// A finished game seen (its result opened here) or dismissed from Recent: it leaves the list (daily/{uid}/{game}/ack, this
+// player's own mark, as `seen` is). Until then it stays under Recent, so its result and Rematch can be reached.
+export function dailyAck(id) {
+  const g = daily[id];
+  if (!uidNow || !id || !g || g.ack) return;
+  g.ack = true;
+  fb.m.set(fb.m.ref(fb.db, `daily/${uidNow}/${id}/ack`), true).catch(() => {});
+}
+export const dailyDone = () => dailyGroups().done.length;       // (finished and not yet seen: the menu's Active Games counts them)
 // Back to the list: the game stays as it is (the clock keeps running), nothing resigned.
 export function leaveDaily(quiet) {
   const o = state.online;
@@ -112,6 +123,36 @@ export function leaveDaily(quiet) {
   state.flash = null; state.done = null; state.spot = null; state.lock = null; state.zoom = null;
   setMenuOpen(false); setMenuStep('main');
   if (!quiet) { state.screen = 'games'; commit(); }
+}
+// Daily codes still open (the audit's 3): a daily code room outlives its host's lobby screen. Leaving the lobby keeps the
+// room (net/room.js leaveLobby) and the code is remembered on this device ({ code, side, at, uid }), listed on Active Games
+// ("Code ABCDE · waiting for a friend", Copy and Cancel) until a friend joins (the game is then on the list, and a push says
+// so), it is cancelled, or its 3 days are up (functions/index.js joinRoom).
+const CODES_KEY = KEY + '.dcodes', CODE_MS = 72 * 3600 * 1000;
+function codesAll() { try { const v = JSON.parse(localStorage.getItem(CODES_KEY) || '[]'); return Array.isArray(v) ? v.filter(c => c && typeof c.code === 'string') : []; } catch (e) { return []; } }
+function codesSave(v) { try { localStorage.setItem(CODES_KEY, JSON.stringify(v.slice(-5))); } catch (e) { /* no storage */ } }
+export const dailyCodes = (t = now()) => (uidNow ? codesAll().filter(c => c.uid === uidNow && t - (c.at || 0) < CODE_MS) : []);
+export function keepDailyCode(code, side) {
+  const uid = uidNow || (fb && fb.uid);
+  if (!uid || !code) return;
+  codesSave(codesAll().filter(c => c.code !== code).concat([{ code, side, at: now(), uid }]));
+}
+export function dropDailyCode(code) { codesSave(codesAll().filter(c => c.code !== code)); }
+let codesAt = 0;
+export function checkDailyCodes(force, again) {                      // (a code whose room has gone or started is forgotten)
+  const t = now();
+  if (!fb || !fb.m || (!force && t - codesAt < 5000)) return;
+  codesAt = t;
+  for (const c of dailyCodes(t)) {
+    fb.m.get(fb.m.ref(fb.db, `rooms/${c.code}`)).then(s => { const r = s.val(); if (!r || r.status !== 'lobby' || r.host !== c.uid) { dropDailyCode(c.code); render(); } else if (force && !again) setTimeout(() => checkDailyCodes(true, true), 2500); })   // (a game just listed: its room says so a moment later)
+      .catch(e => { if (e && /permission/i.test(String(e.code || e.message))) { dropDailyCode(c.code); render(); } });
+  }
+}
+export function cancelDailyCode(code) {
+  const c = dailyCodes().find(x => x.code === code);
+  dropDailyCode(code);
+  if (c && fb) closeSeat(c.code, c.side === 'O' ? 'O' : 'X', true);
+  render();
 }
 // (the tests)
 export function setDaily(v) { daily = v || {}; }

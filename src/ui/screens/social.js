@@ -67,10 +67,12 @@ export function renderFriend() {
     const busy = '<p class="sohint sobusy" role="status" aria-live="polite"><i class="sospin" aria-hidden="true"></i>Searching…</p>';   // (shown from the first key that starts a search: the spinner while the server answers)
     const res = users == null ? (search.busy ? busy : '')
       : search.busy ? busy
-      : users.length ? users.map(u => row(u.uid, u.name, `${chBtn(u.uid, u.name, challengeKind === 'daily' ? 'Daily' : 'Challenge')}${isFriend(u.uid) ? '<span class="sotag">Friend</span>' : requested(u.uid) ? '<span class="sotag">Requested</span>' : askedMe(u.uid) ? pill('so-fyes', 'Accept', uidA(u.uid, u.name)) : pill('so-add', 'Add', uidA(u.uid, u.name) + ` aria-label="Add ${esc(u.name)} as a friend"`)}`)).join('')
+      : users.length ? users.map(u => row(u.uid, u.name, `${chBtn(u.uid, u.name, 'Challenge')}${isFriend(u.uid) ? '<span class="sotag">Friend</span>' : requested(u.uid) ? '<span class="sotag">Requested</span>' : askedMe(u.uid) ? pill('so-fyes', 'Accept', uidA(u.uid, u.name)) : pill('so-add', 'Add', uidA(u.uid, u.name) + ` aria-label="Add ${esc(u.name)} as a friend"`)}`)).join('')
       : `<p class="sohint">${esc(search.msg || 'No players found.')}</p>`;
     const inbox = [
       ...requests().map(r => row(r.uid, r.name, `${pill('so-fyes', 'Accept', uidA(r.uid, r.name), 'go')}${pill('so-fno', 'Decline', uidA(r.uid, r.name))}${more(r.uid, r.name, 'friend')}`, 'wants to be friends', true)),
+    ];
+    const sentRows = [                                              // (challenges this player sent: their own heading, never "Waiting for you")
       ...outgoing(t).map(c => row(c.uid, c.name, pill('so-cancel', 'Cancel', ` data-id="${esc(c.id)}"`), `${c.daily ? 'daily · ' : ''}waiting · <b class="sotime${c.daily ? ' long' : ''}" data-exp="${c.exp}">${leftText(c.exp - t)}</b>`)),
     ];
     const friends = friendList();
@@ -80,7 +82,8 @@ export function renderFriend() {
       <div class="sosec soinv"><h3 class="hh"><span>Or invite with a code</span></h3><p class="sohint">The game starts when your friend joins.</p><div class="soinvb">${pill('host-share', 'Share code', '', 'go')}${pill('host-copy', 'Copy invite')}</div></div>
       ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
       ${inbox.length ? `<h3 class="hh"><span>Waiting for you</span></h3><div class="solist">${inbox.join('')}</div>` : ''}
-      <h3 class="hh"><span>Friends</span><small>${friends.length || ''}</small></h3><div class="solist">${friends.length ? friends.map(f => row(f.uid, f.name, chBtn(f.uid, f.name, challengeKind === 'daily' ? 'Daily' : 'Challenge'))).join('') : '<p class="sohint">No friends yet. Find a player above and tap Add.</p>'}</div>`;
+      ${sentRows.length ? `<h3 class="hh"><span>Sent</span></h3><div class="solist sosentl">${sentRows.join('')}</div>` : ''}
+      <h3 class="hh"><span>Friends</span><small>${friends.length || ''}</small></h3><div class="solist">${friends.length ? friends.map(f => row(f.uid, f.name, chBtn(f.uid, f.name, 'Challenge'))).join('') : '<p class="sohint">No friends yet. Find a player above and tap Add.</p>'}</div>`;
   }
   return `<main class="scr setup friend-scr cc calm">
     <div class="bar">${back('human-go', 'Back', 'Back to Play Human')}<div class="ttl"><b>Challenge a friend</b></div></div>
@@ -95,7 +98,7 @@ export function renderChallenge() {
     : s.state === 'declined' ? `${nm} declined.` : s.state === 'expired' ? `No answer from ${nm}.` : s.state === 'cancelled' ? 'Challenge cancelled.' : s.state === 'error' ? esc(s.msg) : 'That challenge is closed.';
   const waiting = s.state === 'sending' || s.state === 'pending';
   return `<main class="scr setup chal-scr cc calm">
-    <div class="bar">${waiting ? '' : back('so-done', 'Back', 'Back to Play a Friend')}<div class="ttl"><b>Challenge</b></div></div>
+    <div class="bar">${waiting ? '' : back('so-done', 'Back', 'Back to Start a game')}<div class="ttl"><b>Challenge</b></div></div>
     <div class="online-mid"><div class="menu-card">
     <div class="chvs" aria-hidden="true"><span class="pal X">${toon('X')}</span><b>VS</b><span class="pal O">${toon('O')}</span></div>
     <p class="chname">${nm}</p>

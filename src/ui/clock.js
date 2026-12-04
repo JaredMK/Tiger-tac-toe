@@ -2,6 +2,7 @@
 import { liveTick } from '../net/live.js';
 import { render } from './render.js';
 import { incoming, leftText, sentTick } from '../net/social.js';
+import { checkDailyCodes } from '../net/daily.js';
 import { applyOnlineTimeout } from '../core/records.js';
 import { armClock, clockDeadline, clockLeft as timesLeft, matchClock, turnLimit } from '../core/timer.js';
 import { SND } from '../audio/sound.js';
@@ -26,6 +27,8 @@ export function clockLeft() {
   if (dl == null) return null;
   return Math.max(0, Math.min(turnLimit(t) * 1000, dl - serverNow()));   // (this turn's time: the match's, or its game's once opened)
 }
+// A daily game's attempt under way (Start tapped: core/timer.js dailyLapse): the clock shows the attempt's own minutes.
+export const attemptClock = () => !!(state.online && state.online.mode === 'daily' && state.timer && state.timer.lapse != null && !state.winner);
 export function clockText() {
   const left = clockLeft();
   if (left == null && state.sc) return state.sc.online ? fmtClock(state.sc.limit * 1000) : '';   // (against the computer a round has no clock)
@@ -64,6 +67,7 @@ export function tick() {
     const left = clockLeft();
     el.textContent = clockText();
     el.classList.toggle('low', left != null && left <= 10000);
+    el.classList.toggle('att', attemptClock());
     el.classList.toggle('held', !!state.online && !connected);
     if (left != null && left <= 10000 && left > 0) { const sec = Math.ceil(left / 1000); if (sec !== tickSec) { tickSec = sec; SND.play(sec <= 3 ? 'tickLoud' : 'tickSoft'); } }
     else tickSec = null;
@@ -136,6 +140,7 @@ function stuckWatch() {
 function socialTick() {
   const t = Date.now();
   sentTick(t);
+  if (state.screen === 'games' && document.querySelector('.dgcode')) checkDailyCodes();   // (a daily code still open on Active Games: is it still? At most every 5 s)
   for (const el of document.querySelectorAll('.sotime[data-exp]')) { const v = leftText(Number(el.dataset.exp) - t); if (el.textContent !== v) el.textContent = v; }
   if (incoming(t).length !== shownIn) { shownIn = incoming(t).length; render(); }   // (a challenge past its time leaves the banner and the lists)
 }

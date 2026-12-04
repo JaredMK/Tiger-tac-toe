@@ -3,7 +3,7 @@
 // (a Find Match or code room match left for the menu, or held from the last visit: net/matchmaking.js), the game against the
 // computer (one at a time: net/tracking.js holdingLocal), and a Daily Random search waiting for its opponent (Cancel).
 // Then the daily games finished lately, with Rematch. The main menu's Active Games is greyed out while none is under way.
-import { dailyGroups, agoText, leftText, now, seeking, dailyAny } from '../../net/daily.js';
+import { dailyGroups, agoText, leftText, now, seeking, dailyAny, dailyDone, dailyCodes, checkDailyCodes } from '../../net/daily.js';
 import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js';
 import { holdingLocal } from '../../net/tracking.js';
 import { acct, loggedIn } from '../../net/accounts.js';
@@ -27,7 +27,7 @@ export function gameRow(g, t = now()) {
   const warn = !g.over && g.turn === 'me' && g.miss >= 1 ? '<span class="dgwarn">1 miss: miss again and you lose</span>' : '';
   return `<div class="dgrow${g.turn === 'me' && !g.over ? ' mine' : ''}"><button class="dgopen" data-act="daily-open" data-id="${esc(g.id)}" aria-label="Your daily game against ${esc(g.oppName)}">
       ${snap(g.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side)}</i>vs ${esc(g.oppName)}${g.over ? '' : kindTag('daily')}</span><small>${sub}</small>${warn}</span><b class="dgsc">${score(g)}</b></button>
-      ${g.over && g.opp ? `<button class="pk sopill" data-act="so-chdaily" data-uid="${esc(g.opp)}" data-name="${esc(g.oppName)}" aria-label="Rematch ${esc(g.oppName)}: a daily challenge">Rematch</button>` : ''}</div>`;
+      ${g.over && g.opp ? `<button class="pk sopill" data-act="so-chdaily" data-uid="${esc(g.opp)}" data-name="${esc(g.oppName)}" aria-label="Rematch ${esc(g.oppName)}: a daily challenge">Rematch</button>` : ''}${g.over ? `<button class="dgx" data-act="daily-ack" data-id="${esc(g.id)}" aria-label="Dismiss the finished game against ${esc(g.oppName)}">×</button>` : ''}</div>`;
 }
 
 // The live online match under way (one at a time): its id and side, from the server's `active` (Find Match) or the match
@@ -38,18 +38,21 @@ function liveGame() {
   if (resumable && resumable.game) return { id: resumable.game, me: resumable.me };
   return null;
 }
+const LIVE_EVERY_MS = 4000;
 const liveInfo = {};                                              // game id -> { turn: 'me'|'them'|null, opp, sq } (read once)
 function liveRead(g) {
-  if (liveInfo[g.id] || !fb || !fb.m) return;
-  liveInfo[g.id] = { turn: null, opp: '', sq: '' };
+  const was = liveInfo[g.id], t = Date.now();
+  if (!fb || !fb.m || (was && t - was.at < LIVE_EVERY_MS)) return;   // (read again whenever the list is drawn, at most every few seconds: a live match moves on)
+  liveInfo[g.id] = Object.assign({ turn: null, opp: '', sq: '' }, was, { at: t });
   fb.m.get(fb.m.ref(fb.db, `games/${g.id}/pub`)).then(s => {
     const p = s.val();
     if (!p) return;
     let st = null; try { st = JSON.parse(p.state || 'null'); } catch (e) { st = null; }
     const opp = g.me === 'X' ? 'O' : 'X';
-    liveInfo[g.id] = { turn: p.status !== 'playing' ? 'over' : st && st.turn ? (st.turn === g.me ? 'me' : 'them') : null,
+    const before = JSON.stringify(liveInfo[g.id]);
+    liveInfo[g.id] = { at: liveInfo[g.id].at, turn: p.status !== 'playing' ? 'over' : st && st.turn ? (st.turn === g.me ? 'me' : 'them') : null,
       opp: (p.players && p.players[opp] && p.players[opp].name) || '', sq: st && Array.isArray(st.squares) ? st.squares.map(q => (q && q.owner === 'X' ? 'X' : q && q.owner === 'O' ? 'O' : '.')).join('') : '' };
-    render();
+    if (JSON.stringify(liveInfo[g.id]) !== before) render();
   }).catch(() => {});
 }
 // The computer game (held: left for the menu, or from the last visit).
@@ -61,11 +64,12 @@ function cpuGame() {
 // What the main menu's Active Games counts: the games under way (and a search), and those waiting on this player.
 export function activeCount() {
   const g = loggedIn() ? dailyGroups() : { mine: [], theirs: [] };
-  return g.mine.length + g.theirs.length + (loggedIn() && seeking ? 1 : 0) + (liveGame() ? 1 : 0) + (cpuGame() ? 1 : 0);
+  return g.mine.length + g.theirs.length + (loggedIn() && seeking ? 1 : 0) + (loggedIn() ? dailyCodes().length : 0) + (liveGame() ? 1 : 0) + (cpuGame() ? 1 : 0);
 }
+export const activeDone = () => (loggedIn() ? dailyDone() : 0);    // (daily games finished and not yet seen: Recent)
 export function activeWaiting() {
   const lg = liveGame(), li = lg && liveInfo[lg.id];
-  return (loggedIn() ? dailyGroups().mine.length + incoming().length : 0) + (li && li.turn === 'me' ? 1 : 0);   // (and the challenges to answer: the badge, December 2026)
+  return (loggedIn() ? dailyGroups().mine.length + incoming().length + dailyDone() : 0) + (li && li.turn === 'me' ? 1 : 0);   // (and the challenges to answer: the badge, December 2026)
 }
 function liveRow(lg) {
   liveRead(lg);
@@ -83,15 +87,21 @@ function cpuRow(c) {
 const seekRow = () => `<div class="dgrow dgseek"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">Daily Random${kindTag('daily')}</span><small>Looking for an opponent…</small></span></span>
     <button class="pk sopill" data-act="daily-unseek" aria-label="Stop looking for a daily opponent">Cancel</button></div>`;
 
+// A daily code still open (net/daily.js dailyCodes): waiting for a friend, with Copy (the invite again) and Cancel.
+const codeRow = (c, t) => `<div class="dgrow dgseek dgcode"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">Code ${esc(c.code)}${kindTag('daily')}</span><small>Waiting for a friend · ${leftText(72 * 3600000 - (t - c.at))}</small></span></span>
+    <button class="pk sopill" data-act="dcode-copy" data-code="${esc(c.code)}" aria-label="Copy the invite for code ${esc(c.code)}">Copy</button><button class="pk sopill" data-act="dcode-cancel" data-code="${esc(c.code)}" aria-label="Cancel code ${esc(c.code)}">Cancel</button></div>`;
+
 export function renderGames() {
   const g = loggedIn() ? dailyGroups() : { mine: [], theirs: [], done: [] }, t = now();
   const lg = liveGame(), li = lg ? (liveRead(lg), liveInfo[lg.id] || {}) : null, cpu = cpuGame();
   const mine = [], theirs = [];
-  if (lg) (li.turn === 'them' ? theirs : mine).push(liveRow(lg));
+  if (lg) (li.turn === 'me' ? mine : theirs).push(liveRow(lg));   // (only a turn known to be mine goes under Your turn)
   if (cpu) (cpu.turn === 'me' ? mine : theirs).push(cpuRow(cpu));
   mine.push(...g.mine.map(x => gameRow(x, t)));
   theirs.push(...g.theirs.map(x => gameRow(x, t)));
   if (loggedIn() && seeking) theirs.unshift(seekRow());
+  const codes = loggedIn() ? dailyCodes(t) : [];
+  if (codes.length) { checkDailyCodes(); theirs.unshift(...codes.map(c => codeRow(c, t))); }
   const sec = (title, rows, empty) => `<h3 class="hh"><span>${title}</span><small>${rows.length || ''}</small></h3><div class="dglist">${rows.length ? rows.join('') : `<p class="sohint">${empty}</p>`}</div>`;
   const msg = note || menuNote;
   const ch = loggedIn() ? incomingRows(t) : [];                    // (challenges to accept or decline, live and daily: here, December 2026, not on Play Human)

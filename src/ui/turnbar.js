@@ -6,7 +6,7 @@ import { awayNote, net, presence, room } from '../net/room.js';
 import { N, NAV_SCREENS, esc, menuOpen, state, isYou } from './app.js';
 import { toon } from './art.js';
 import { scTurnText } from './chaos.js';
-import { clockText, incShow, matchLeft, fmtClock } from './clock.js';
+import { attemptClock, clockText, incShow, matchLeft, fmtClock } from './clock.js';
 import { animMs, fx, fxAt, fxAttr, myTurnNow, startFx } from './fx.js';
 import { flashLine } from './mini.js';
 import { practiceBack } from './explainer.js';
@@ -20,7 +20,7 @@ export function renderHeader() {
   const t = won && !drawn ? state.winner : state.turn;
   const sc = state.sc;                                          // Super Chaos: the round and the round's clock (against the computer, or in a friend room)
   const clock = sc && sc.online ? `<span class="clock" id="clock" aria-label="Time left this round">${clockText()}</span>`   // (kept to the results screen: the bar never changes shape; against the computer a round has no clock)
-    : state.timer && state.timer.limit && !state.winner ? `<span class="clock" id="clock" aria-label="Time left this turn">${clockText()}</span>` : '';
+    : state.timer && state.timer.limit && !state.winner ? `<span class="clock${attemptClock() ? ' att' : ''}" id="clock" aria-label="${attemptClock() ? 'Time left for this attempt' : 'Time left this turn'}">${clockText()}</span>` : '';   // (a daily game's attempt begun with Start: its own minutes, labelled, so the day is not thought lost)
   // A match clock (online): each player's time left under their name, the one on the move lit, red and pulsing in its
   // last 30 seconds (ui/clock.js tick keeps them current); the turn line's own clock box stays, empty.
   const ml = state.online && !sc ? matchLeft() : null;

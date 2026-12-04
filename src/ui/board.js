@@ -149,7 +149,7 @@ export function renderBoard(review) {
   if (review) return `<main class="scr board-scr review-scr"><div class="revhead"><button class="back" data-act="${reviewCtx.back}" aria-label="${reviewCtx.backAria}">${CHEV}${reviewCtx.backLabel}</button>
       <div class="ttl"><b>${reviewCtx.title}</b><small>Tap any square to see how it ended</small></div></div><div class="board">${sqs}${HASH_SVG}</div>
     <div class="foot"><span class="hint"></span></div>${pauseMenu()}</main>`;
-  const hint = state.sc && !state.winner ? scHint() : spot ? (cpuPlays(spot.by) ? CPU_ICON : '') + esc(spot.label) : cpuTurn() ? `${N(state.turn)} is thinking…` : remoteTurn() ? `Waiting for ${N(state.turn)}…`
+  const hint = state.sc && !state.winner ? scHint() : spot ? (cpuPlays(spot.by) ? CPU_ICON : '') + esc(spot.label) : cpuTurn() ? `${N(state.turn)} is thinking…` : remoteTurn() && !isDailyMatch() ? `Waiting for ${N(state.turn)}…`
     : '';   // (your move: the header's bubble says so; the open squares are plain to see)
   const st = el < BOARD_BURST[1] + BURST_MS ? state.stamp : null;    // a fresh claim: two bursts around it, gone after about a second
   const bw = st == null ? null : burstPick('board:' + state.stampId), bend = k => Math.round(stampAt + dur(BOARD_BURST[k] + BURST_MS));

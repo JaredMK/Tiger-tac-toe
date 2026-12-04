@@ -21,7 +21,9 @@ The eight that matter most:
 | 7 | "Waiting for [name]…" shows inside every mini-game in daily. | Medium |
 | 8 | Two missed days read as "[name] resigned" on the result screen. | Medium |
 
-27 issues in all: 6 high, 12 medium, 9 low. One is already fixed and one partly.
+27 issues in all: 6 high, 12 medium, 9 low.
+
+**Fix pass (December 2026):** all 6 high and all 12 medium are fixed (2 in `ca0c24a`, the rest in the commit that added the status lines below); of the 9 low, 20 is fixed and 8 are skipped. Each issue carries its status.
 
 ## How it was tested
 
@@ -41,6 +43,7 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 ## High
 
 ### 1. A finished daily game offers "Find Match", not Rematch
+> **Status:** Fixed. The result's big button is Rematch (a daily challenge to the same player), with Back to Active Games under it; no live search from a daily result.
 **Played.** Daily only.
 
 - **Reproduce:** play a daily game to its end (resign is quickest: Menu, Resign). Look at either phone's result screen.
@@ -49,6 +52,7 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 - **Fix:** in `againBtns()`, before that line: `if (isDailyMatch()) return BIG('rematch', 'Rematch!', 'daily game')`.
 
 ### 2. "[name] is away" in every daily game
+> **Status:** Fixed earlier, in `ca0c24a`.
 **Fixed in `ca0c24a`** (`netInfo()` now skips daily). **Played** at `4ada525`. Daily only.
 
 - **Reproduce:** accept a daily challenge. The banner "[name] is away" is on the board at once, while the other player is simply elsewhere in the app. It returns whenever they leave the game or hide the page.
@@ -56,6 +60,7 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 - **Fix:** add `&& !isDailyMatch()` to that presence branch. Done.
 
 ### 3. A daily code only works while the host sits on the lobby screen
+> **Status:** Fixed. Back keeps a daily code's room: it is listed on Active Games (Copy, Cancel), lasts 72 hours, and the host is pushed when the friend joins. The list of open codes is kept on the device, so a second device does not show it.
 **Played.** Daily codes.
 
 - **Reproduce:** Play Human, Daily, Challenge a friend, Copy invite. Tap Back. On the second phone, Join with a code.
@@ -67,6 +72,7 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
   - In `autoStart`, push the host when the game starts (see 6).
 
 ### 4. A daily game that ends while you are away disappears
+> **Status:** Fixed. A finished daily game stays under Recent until its result is opened or it is dismissed (x); the menu's Active Games stays open and counts it ("1 finished", in the badge).
 **Played.** Daily only.
 
 - **Reproduce:** with one daily game running, let a player miss two days (or have the other resign) while the first is on the main menu.
@@ -75,6 +81,7 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 - **Fix:** count recent finished games too (or keep the panel open while any exist), and mark an unseen result ("1 finished") the way waiting games are counted. (`ca0c24a` opens the panel for a waiting challenge, but not for a finished game.)
 
 ### 5. A live code starts the clock against an absent host
+> **Status:** Fixed. A live code starts on join only while the host's lobby presence is online and in front; otherwise the friend is seated and told the host isn't there, and the host's phone starts it when they return. The 15-minute life for live codes was not added: the presence check covers it.
 **Played.** Live codes; live challenges by code.
 
 - **Reproduce:** Play Human, Live, Challenge a friend, Copy invite. Close the host's tab or app (don't tap Back). Join on the second phone.
@@ -83,6 +90,7 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 - **Fix:** start a live room on join only if the host's `presence/{code}` is online and not away. Otherwise tell the friend "[host] isn't here right now" and keep the lobby. Consider a short life for live codes (15 minutes).
 
 ### 6. First-move notifications go to the wrong player or to nobody
+> **Status:** Fixed. `startDaily` sends one `dstart` push to the player who was not on screen (accepted / joined / paired, and whose move it is) and arms the first turn's reminder; the old "Your move" push in `challengeRespond` and `dpaired` in `dailySeek` are gone.
 **Played and code.** Daily only.
 
 - **Reproduce:** A challenges B to a daily game. B accepts and draws X.
@@ -100,6 +108,7 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 ## Medium
 
 ### 7. "Waiting for [name]…" inside every mini-game in daily
+> **Status:** Fixed. A daily game never says "Waiting for": the subtitle reads "[name]'s turn", `waitLine` returns nothing (Bullseye's second line too), the board's hint and the tap notice follow.
 **Played**, all 18 launch games.
 
 - **Reproduce:** in a daily game, on the other player's day, open any square.
@@ -108,24 +117,28 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 - **Fix:** in daily, make `waitLine` and the subtitle return "[name]'s turn". One change covers every game.
 
 ### 8. Two missed days read as "[name] resigned"
+> **Status:** Fixed. A daily game lost on two missed days reads "[name] missed two turns".
 **Code**; the push for the same ending says "missed two moves".
 
 - **Why:** `src/ui/screens/win.js:184` maps `winReason === 'timeout'` to "resigned". True enough for live. Wrong for a player who was on holiday.
 - **Fix:** in daily, "[name] missed two turns", matching the push and Active Games.
 
 ### 9. The daily result shows a Find Match record
+> **Status:** Fixed. `mmResult()` returns nothing for daily, so the head-to-head badge shows.
 **Played.**
 
 - **What happens:** the result's badges read "you're 0-0-0 · vs [name] 0-0-0", the Find Match record from before the game. It never changes, because daily counts as a friend game. It also takes the place of the head-to-head badge, which is the right one.
 - **Fix:** `mmResult()` in `win.js` returns '' for daily, so the head-to-head shows.
 
 ### 10. Admin-only games can be dealt to ordinary players
+> **Status:** Fixed. Daily Random never deals admin-only games; a challenge (daily or live) deals them only when both players are admins. A code room still follows its host (kept on purpose: an admin's own invite to a tester).
 **Code.** Breaks the standing rule that admin-only games never reach non-admins.
 
 - **Why:** `startDaily` passes the first player's admin switch (`functions/index.js` `startDaily`) and `makeGame` deals with it. In Daily Random the "first player" is whoever was waiting. So a stranger paired with a waiting admin gets unreleased games. A daily or live challenge from an admin does the same.
 - **Fix:** for Daily Random, never deal admin-only games. For challenges and codes, decide: both admins, or keep today's behaviour on purpose.
 
 ### 11. Delete account resigns daily games before it refuses
+> **Status:** Fixed. `deleteAccount` runs every refusal check before it resigns the daily games.
 **Code.**
 
 - **Reproduce:** a player with daily games running and a live code match under way taps Delete account.
@@ -133,18 +146,21 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 - **Fix:** run every refusal check first, then resign.
 
 ### 12. Opening a daily game drops a held live match
+> **Status:** Fixed. `openDaily` refuses while a live match is held for Resume ("Finish your live match first"), on every path in.
 **Code.**
 
 - **Why:** `enterGame` starts with `holdResume(null)` (`src/net/matchmaking.js:118`) and `openDaily` calls it. A live match held for "Resume" after a reload vanishes from the menu and Active Games while its clock runs. The guard on `daily-open` only looks at `state.online`, which is empty for a held match.
 - **Fix:** refuse `daily-open` while a live match is held ("Finish your live match first"), as it already does for one on screen.
 
 ### 13. A notification tap can overwrite a computer game, or do nothing
+> **Status:** Fixed. A notification tap goes through `guardNew` (a computer game is asked about first); during a live match it shows "Your daily game is in Active Games".
 **Code.**
 
 - **Why:** `src/net/accounts.js:401` `openFriends` calls `openDaily` directly. A held computer game is replaced without the "Game in progress" question every other path asks. During a live match the tap is ignored silently.
 - **Fix:** route it through `guardNew`. During a live match show a note ("Your daily game is in Active Games").
 
 ### 14. Challenge a friend: wrong heading, stale notice
+> **Status:** Fixed. Sent challenges have their own "Sent" heading; the "sent" line is replaced by "[name] accepted. Game on." when it is accepted; the button reads Challenge in both modes.
 **Played** at `4ada525`. Partly fixed in `ca0c24a`.
 
 - A challenge you **sent** is listed under "Waiting for you" ("bob · daily · waiting · 72h 00m · Cancel"). Still so at `ca0c24a`. Give sent challenges their own heading, "Sent".
@@ -153,6 +169,7 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 - In daily mode a search result's button reads "Daily". "Challenge" is clearer; the switch already says which kind.
 
 ### 15. Old names on the search and result screens
+> **Status:** Fixed. "Find opponent" on the search screen, its card and the result's button; the aria label says Start a game.
 **Played.**
 
 - Find opponent's search screen is titled "Play Random", then "Rival found!". The menu calls it "Find opponent".
@@ -161,18 +178,21 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 - **Fix:** one name everywhere. "Find opponent" matches the menu.
 
 ### 16. Reactions are lost in daily
+> **Status:** Fixed. The reactions dock is hidden in daily games.
 **Code.**
 
 - **Why:** `src/net/reactions.js` turns the dock on for any online match. A reaction only shows if the other phone is listening at that moment. In daily it almost never is, so the reaction goes nowhere and the sender isn't told.
 - **Fix:** hide the dock in daily, or keep the last reaction and show it when the game is next opened.
 
 ### 17. Active Games: the live row goes stale
+> **Status:** Fixed. The live row is read again whenever the list is drawn (at most every 4 s), and only a turn known to be mine goes under Your turn. The "23h left" texts still update on a redraw only.
 **Code.**
 
 - **Why:** `src/ui/screens/games.js` reads a live match's turn once per game and never again. A live match can sit under Your turn when it isn't, or after it has ended. A match whose turn is unknown is filed under Your turn. "23h left" and "moved 5m ago" update only on a redraw.
 - **Fix:** read the live game again each time the screen is shown. Put only a known "my turn" under Your turn.
 
 ### 18. The daily clock jumps to minutes after Start, unexplained
+> **Status:** Fixed, not seen on screen. The clock carries an "attempt" label while a daily attempt's own limit is running. No real-time game with Start is in the launch lineup, so this was checked in code only.
 **Code.** Affects real-time games with Start. None are in the launch lineup today.
 
 - **What happens:** tapping Start on a run or attempt arms the attempt's own limit. The header clock drops from "18h 22m" to a minute or two, with ticks and the red pulse near zero. Nothing says the day is still there.
@@ -183,33 +203,42 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 ## Low
 
 ### 19. The side reveal repeats, with the wrong records
+> **Status:** Skipped: low, not asked for.
 **Played.** Until the first move is made, every open of a daily game replays "You are X / [name] goes first". It also shows Find Match records. Show it once, and treat daily like a friend game.
 
 ### 20. "Your games" vs "Active Games"
+> **Status:** Fixed in passing: the resign question says Active Games.
 **Played.** The resign question says "go back to Your games instead". The button beside it and the board's button say "Active Games".
 
 ### 21. The "over" push never says resigned; the app badge goes stale
+> **Status:** Skipped: low, not asked for.
 **Played and code.** A resignation pushes "You beat bob! / You won the daily game." with no reason. The icon's badge is set only when a push arrives, so after you move it still shows the old count.
 
 ### 22. Two Daily Random seekers at the same moment both wait
+> **Status:** Skipped: low, not asked for.
 **Code.** Each reads an empty queue, then writes its own entry (`dailySeek`). Neither is paired until a third player comes. Re-read the queue once after writing.
 
 ### 23. Daily Random: smaller gaps
+> **Status:** Skipped: low, not asked for.
 **Code.**
 - A search that runs out after 7 days ends silently.
 - Seeking again resets your place in the queue.
 - The waiting player's 30-game limit isn't re-checked when they are paired.
 
 ### 24. Live and daily challenges share one cap of five
+> **Status:** Skipped: low, not asked for.
 **Code.** Five daily challenges out (open 72 hours) block every live challenge for three days. Count the kinds apart.
 
 ### 25. A daily board left open calls the server every 2.5 seconds
+> **Status:** Skipped: low, not asked for.
 **Code.** `src/ui/clock.js:91` nudges the server on the other side's turn in any matchmaking game. A phone left on a daily board makes about 24 calls a minute for a turn that can last a day. Skip the nudge in daily.
 
 ### 26. The minute sweep reads every game's presence
+> **Status:** Skipped: low, not asked for.
 **Code.** `sweep` reads the whole `gpresence` tree each minute, and daily games keep their entries for days. The cost grows with daily games running. Either don't write presence for daily (which also helps issue 2) or index live games. In the same sweep, a reminder entry is cleared in a late batch write and can wipe a newer reminder written meanwhile; clear each with a conditional write.
 
 ### 27. A stale sound flag after opening a daily game
+> **Status:** Skipped: low, not asked for.
 **Code, not reproduced.** `enterGame` sets `search.found` and `openDaily` skips the screen that clears it, so the next game opened may play the "match found" sound. Reset it in `openDaily`.
 
 ---
