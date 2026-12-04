@@ -696,6 +696,10 @@ def('mlWhiff', 0.16, (c, d, t) => { sfxNoise(c, d, t, .07, { f: 1500, q: .8, vol
 // [reversi] Reversi
 def('rvPlace', 0.14, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 1200, filter: 'lowpass', vol: .5, att: .001 }); sfxTone(c, d, t, 240, .09, { to: 150, vol: .5, att: .002 }); }, { level: .5, vary: true });   // a disc set down on the felt: a soft knock
 def('rvFlip', 0.1, (c, d, t) => { sfxTone(c, d, t, 720, .05, { to: 980, type: 'triangle', vol: .4, att: .002 }); sfxNoise(c, d, t, .02, { f: 3000, q: 1.5, vol: .16, att: .001 }); }, { level: .4 });   // a disc turning over: a short rising click (played higher down a run)
+// [colorwars] Color Wars
+def('cwDot', 0.1, (c, d, t) => { sfxTone(c, d, t, 520, .06, { to: 780, type: 'triangle', vol: .42, att: .002 }); sfxNoise(c, d, t, .02, { f: 2400, q: 1.2, vol: .14, att: .001 }); }, { level: .42, vary: true });   // a dot added to a circle: a short rising blip
+def('cwBurst', 0.16, (c, d, t) => { sfxNoise(c, d, t, .07, { f: 900, filter: 'lowpass', vol: .6, att: .001 }); sfxTone(c, d, t, 300, .1, { to: 620, type: 'triangle', vol: .45, att: .002 }); }, { level: .5 });   // a circle bursts: a soft pop and a rising note (played higher wave by wave down a chain)
+def('cwTake', 0.1, (c, d, t) => { sfxTone(c, d, t, 880, .05, { to: 1320, type: 'triangle', vol: .36, att: .002 }); sfxTone(c, d, t + .04, 1320, .05, { type: 'triangle', vol: .26, att: .002 }); }, { level: .42 });   // a circle taken as the dots land: two bright ticks
 // [paintball] Paintball
 def('pbShot', 0.14, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 1800, q: .9, vol: .5, att: .001 }); sfxTone(c, d, t, 520, .08, { to: 180, vol: .45, att: .002 }); }, { level: .5, vary: true });   // the marker fires: a hollow pop of air
 def('pbSplat', 0.2, (c, d, t) => { sfxNoise(c, d, t, .11, { f: 650, filter: 'lowpass', vol: .7, att: .002 }); sfxTone(c, d, t, 170, .09, { to: 90, vol: .4, att: .002 }); }, { level: .5, vary: true });   // paint on wood: a wet slap

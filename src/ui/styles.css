@@ -6621,6 +6621,46 @@ button.rvc.can:disabled > i { opacity: .2; }
    behind this phone's player: the other row of covers along the top, their own along the bottom. Ink outlines. */
 .g-pb { width: min(var(--gw), 460px); height: min(var(--gh), 580px); display: flex; flex-direction: column; gap: 8px; --pc: var(--x); --qc: var(--o); }
 .g-pb.pc-O { --pc: var(--o); --qc: var(--x); }                                          /* (--pc: the shooter's colour: the ball, the splat, the crosshairs) */
+/* [colorwars] Color Wars (src/games/colorwars/view.js; its moments are rules.js CW, on the board as --pp the dot's
+ * pop and --wv a wave): the tallies, the tray of n by n wells (sized from the room it has), the line in its own room.
+ * A well's looks over a move are layers (.cwl), each on show from --a to --b; a burst's ring and its flying dots lie
+ * over the wells in the same grid (--dc, --dr: the columns and rows a dot flies). */
+.g-cw { width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 8px; }
+.g-cw > * { flex: none; }
+.g-cw .cwbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.cwboard { --gp: 5px; width: min(100cqw, 100cqh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); gap: var(--gp); padding: 7px; box-sizing: border-box; background: var(--felt-blue); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); touch-action: none; }
+.cwc { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--felt-blue) 62%, #000); box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28); container-type: size; font: inherit; color: inherit; }
+.cwl { grid-area: 1 / 1; width: 90cqw; aspect-ratio: 1; display: block; font-style: normal; }
+.cwd { width: 100%; height: 100%; display: block; overflow: visible; }
+.cwd .cwb { fill: var(--x); stroke: var(--ink); stroke-width: 1.5; } .cwd.O .cwb { fill: var(--o); }
+.cwd .cwp { fill: #fff; stroke: var(--ink); stroke-width: .8; } .cwd.O .cwp { fill: var(--ink); stroke: none; }
+button.cwc.can { cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28), 0 0 0 2.5px #fff; }
+button.cwc.can:active .cwl { transform: scale(1.14); }
+button.cwc.can:disabled { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28); }
+.cwc.last::after { content: ''; position: absolute; inset: -3px; border: 2.5px dashed #fff; border-radius: 50%; opacity: .75; pointer-events: none; }
+button.cwc.can.last::after { display: none; }
+.cwboard.play .cwl { animation: var(--ai, none), var(--ao, none); }
+.cwl.tap { --ai: cwtap var(--pp) cubic-bezier(.3, 1.6, .5, 1) both; }
+.cwl.in { --ai: cwin calc(var(--wv) * .9) var(--a) cubic-bezier(.3, 1.5, .5, 1) both; }
+.cwl.in.flip { --ai: cwflip calc(var(--wv) * 1.2) var(--a) ease-out both; }
+.cwl.out { --ao: cwoff 1ms var(--b) linear forwards; }
+.cwring, .cwfly { min-width: 0; min-height: 0; pointer-events: none; opacity: 0; z-index: 2; }
+.cwring { border: 6px solid var(--x); border-radius: 50%; box-sizing: border-box; } .cwring.O { border-color: var(--o); }
+.cwfly { display: grid; place-items: center; z-index: 3; }
+.cwfly::before { content: ''; width: 30%; aspect-ratio: 1; border-radius: 50%; background: var(--x); border: 2px solid var(--ink); box-sizing: border-box; } .cwfly.O::before { background: var(--o); }
+.cwboard.play .cwring { animation: cwringk calc(var(--wv) * 1.5) var(--a) ease-out both; }
+.cwboard.play .cwfly { animation: cwflyk var(--wv) var(--a) cubic-bezier(.3, 0, .5, 1) both; }
+@keyframes cwtap { from { transform: scale(.8); } to { transform: scale(1); } }
+@keyframes cwin { from { opacity: 0; transform: scale(.45); } to { opacity: 1; transform: scale(1); } }
+@keyframes cwflip { 0% { opacity: 0; transform: scaleX(0); } 1% { opacity: 1; transform: scaleX(0); } 100% { opacity: 1; transform: scaleX(1); } }
+@keyframes cwoff { to { opacity: 0; visibility: hidden; } }
+@keyframes cwringk { 0% { opacity: 0; transform: scale(.55); } 1% { opacity: 1; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.45); } }
+@keyframes cwflyk { 0% { opacity: 0; translate: 0 0; } 1% { opacity: 1; translate: 0 0; } 99% { opacity: 1; translate: calc(var(--dc) * (100% + var(--gp))) calc(var(--dr) * (100% + var(--gp))); } 100% { opacity: 0; translate: calc(var(--dc) * (100% + var(--gp))) calc(var(--dr) * (100% + var(--gp))); } }
+.cwline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 20px/28px var(--font-display); letter-spacing: .02em; }
+.tcwv.col .tpic { width: 46cqw; } .tcws { width: 100%; display: block; } .tcwb { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 2; } .tcww { fill: rgba(0, 0, 0, .3); } .tcwd { stroke: var(--ink); stroke-width: 1.1; } .tcwd.X { fill: var(--x); } .tcwd.O { fill: var(--o); }
+/* [/colorwars] */
+   flight, --t its landing, --spl the splat, --shw the other player shown). The field: the walls being shot at along the
+   top, the shooter's own along the bottom, the shooter between them. Flat tokens, ink outlines. */
 .g-pb > * { flex: none; }
 .pbfield { position: relative; flex: 1 1 0; min-height: 200px; container-type: size; border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); background: repeating-linear-gradient(#97d674 0 12.5%, #86cb63 12.5% 25%); overflow: hidden; touch-action: none; }
 .pbline0 { position: absolute; left: 7cqw; right: 7cqw; top: 50cqh; border-top: 3px dashed rgba(255, 255, 255, .6); }   /* the field's middle line */

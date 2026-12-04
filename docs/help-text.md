@@ -164,6 +164,12 @@ Play: Tap to drop {perMove} coins a go from the sliding dropper. Your coins scor
 Win: First to {target}.
 Lineup card: Drop coins into the machine. Your coins score when they fall off the front. Reach the target first.
 
+## Color Wars [colorwars]
+Category: More brain
+Play: Tap one of your circles to add a dot. At {burst} dots it bursts: a dot flies to each space beside it, and any circle there becomes yours. Those can burst too.
+Win: {winText}
+Lineup card: Load your circles with dots until they burst and take the ones around them. All skill: set off the bigger chain.
+
 ## Cup Pong [pong]
 Category: More skill
 Play: Flick up to throw. A faster flick goes further.{goAgain}

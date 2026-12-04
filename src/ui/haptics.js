@@ -36,6 +36,7 @@ for (const n of ['hpBoom']) RESULT_SOUNDS.add(n);   // [hot-potato] results
 for (const n of ['hbCatch']) RESULT_SOUNDS.add(n);   // [hibachi-chef] results
 for (const n of ['brkStar']) RESULT_SOUNDS.add(n);   // Brick Break: one of the mover's own target bricks broken
 for (const n of ['mlBonk']) RESULT_SOUNDS.add(n);   // [moles] results
+for (const n of ['cwTake']) RESULT_SOUNDS.add(n);   // [colorwars] results
 for (const n of ['pbHit', 'pbSplat']) RESULT_SOUNDS.add(n);   // [paintball] results
 for (const n of ['tlRight']) RESULT_SOUNDS.add(n);   // [timeline] results
 for (const n of ['tlWrong']) BAD_SOUNDS.add(n);   // [timeline] bad
