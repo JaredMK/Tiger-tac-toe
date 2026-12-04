@@ -434,6 +434,12 @@ Play: Flick up the table to roll a marble: a faster flick rolls further. You get
 Win: First to {target} points.
 Lineup card: Flick marbles up the table into the holes. Each hole scores its number. Reach the target first.
 
+## Maze Paint [mpaint]
+Category: More brain
+Play: {boardText} Swipe to roll your paint ball: it keeps rolling until it hits a wall, and paints every space it crosses in your colour. You get {rollsText} a turn.{overText}
+Win: {winText}
+Lineup card: Roll a paint ball through a maze you share. Hold more than half of it to win. Mostly skill.
+
 ## Maze Runner [maze]
 Category: More luck
 Play: Pick a way and your runner dashes until the path forks or ends. The maze shows only where a runner has been. Keep going until a dead end stops you: that ends your turn.{energyText}{boardText}

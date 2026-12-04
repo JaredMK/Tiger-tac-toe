@@ -711,6 +711,11 @@ def('psWhistle', 0.6, (c, d, t) => { for (const [dt, len] of [[0, .16], [.22, .3
 // [blox] Blocks
 def('bxPlace', 0.14, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 900, filter: 'lowpass', vol: .55, att: .001 }); sfxTone(c, d, t, 200, .09, { to: 120, vol: .55, att: .002 }); sfxTone(c, d, t + .02, 520, .04, { type: 'triangle', vol: .18, att: .002 }); }, { level: .5, vary: true });   // a shape set down on the board: a short wooden clack
 def('bxClear', 0.3, (c, d, t) => { sfxNoise(c, d, t, .2, { f: 2400, q: 1.2, vol: .22, att: .03 }); sfxTone(c, d, t, 440, .2, { to: 1100, type: 'triangle', vol: .36, att: .01 }); sfxTone(c, d, t + .12, 1320, .12, { type: 'triangle', vol: .22, att: .004 }); }, { level: .5 });   // a full line swept away: a rising sweep with a bright note at its end (higher for each more)
+// [mpaint] Maze Paint
+def('mpRoll', 0.3, (c, d, t) => { sfxNoise(c, d, t, .28, { f: 240, to: 520, filter: 'lowpass', q: .8, vol: .5, att: .03 }); sfxTone(c, d, t, 90, .26, { to: 140, type: 'triangle', vol: .22, att: .03 }); }, { level: .4, vary: true });   // the paint ball rolling: a low soft rumble, rising (played faster for a short roll)
+def('mpTick', 0.07, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 1900, q: 1.4, vol: .3, att: .002 }); sfxTone(c, d, t, 620, .06, { to: 760, type: 'triangle', vol: .34, att: .003 }); }, { level: .38, vary: true });   // a cell taking paint: a small wet tick (higher for each more in the roll)
+def('mpThunk', 0.16, (c, d, t) => { sfxNoise(c, d, t, .04, { f: 700, filter: 'lowpass', vol: .5, att: .001 }); sfxTone(c, d, t, 170, .13, { to: 80, vol: .6, att: .002 }); }, { level: .5, vary: true });   // the ball stopped by a wall: a soft rubbery thunk
+def('mpBonk', 0.1, (c, d, t) => { sfxTone(c, d, t, 210, .08, { to: 150, type: 'triangle', vol: .4, att: .002 }); sfxNoise(c, d, t, .02, { f: 500, filter: 'lowpass', vol: .25, att: .001 }); }, { level: .34 });   // a roll straight into a wall: a dull knock, no move
 // [paintball] Paintball
 def('pbShot', 0.14, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 1800, q: .9, vol: .5, att: .001 }); sfxTone(c, d, t, 520, .08, { to: 180, vol: .45, att: .002 }); }, { level: .5, vary: true });   // the marker fires: a hollow pop of air
 def('pbSplat', 0.2, (c, d, t) => { sfxNoise(c, d, t, .11, { f: 650, filter: 'lowpass', vol: .7, att: .002 }); sfxTone(c, d, t, 170, .09, { to: 90, vol: .4, att: .002 }); }, { level: .5, vary: true });   // paint on wood: a wet slap
@@ -792,6 +797,7 @@ const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pi
   'set-sound': 'toggle', 'set-vib': 'toggle', settings: 'open', 'settings-back': 'close', 'pause-settings': 'open', 'games-all': 'select', 'games-none': 'deselect', share: 'copy', back: 'tap' };   // (back: the Board button in a square, a plain tap)
 TAP_SOUND['brl-fire'] = null;
 TAP_SOUND['lu-flip'] = null;   // a Game lineup card turning over: its own flip (ui/lineup.js flipCard), never the click as well   // [barrel] Barrel Launch's Fire: the shot's own thump, from its press
+TAP_SOUND['mp-go'] = null;   // [mpaint] Maze Paint's arrows: the roll's own sounds
 TAP_SOUND['bx-pick'] = null; TAP_SOUND['bx-at'] = null; TAP_SOUND['bx-go'] = null;   // [blox] Blocks: picking a shape, moving its ghost and Place play their own sounds
 // A press on a Comic Chaos screen (main.cc): the bam for the one big action, the zip going back, the pip-pip for an
 // option picked, the blip for every other panel.

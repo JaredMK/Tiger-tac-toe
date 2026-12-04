@@ -6694,6 +6694,53 @@ button.bxc { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-ac
 .tart.tbxw .tpip .tr { --pw: min(9cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .76)); gap: min(2.6cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .24)); }
 .tart.tbxw .tpip i { border-width: min(1.3cqw, calc(var(--pw) * .2)); }
 /* [/blox] */
+/* [mpaint] Maze Paint: the tallies, the share bar with its half line (a race: both mazes small), the maze (sized from the room it has: ink walls, a cream floor, wet paint), the line in its own room, the four arrows round the turn's rolls. A roll's timings are rules.js MPT (--mcell a cell, --mth the squash; a cell's --t its moment, the ball's --ms its roll). */
+.g-mp { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 7px; --mpp: var(--x); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.g-mp.pc-O { --mpp: var(--o); }
+.g-mp > * { flex: none; }
+.g-mp .wtal { gap: 8px; } .g-mp .wtal small { min-width: 0; }
+.mpshare { position: relative; height: 18px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 99px; background: var(--card); overflow: hidden; }
+.mpsh { position: absolute; top: 0; bottom: 0; width: var(--mto); } .mpsh.X { left: 0; background: var(--x); } .mpsh.O { right: 0; background: var(--o); }
+.mpsh.mv { animation: mpshare 300ms var(--t) ease-out backwards; }
+@keyframes mpshare { from { width: var(--mfrom); } }
+.mphalf { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.mpboth { height: 58px; display: flex; justify-content: center; gap: 22px; }
+.mpsm { height: 100%; display: flex; align-items: center; gap: 6px; opacity: .55; } .mpsm .ntok { width: 22px; height: 22px; flex: none; } .mpsm.on { opacity: 1; } .mpsm .tmp { height: 100%; width: auto; display: block; }
+.g-mp .mpwrap { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.mpmaze { position: relative; box-sizing: content-box; width: min(100cqw - 8px, (100cqh - 14px) * var(--mw) / var(--mh)); aspect-ratio: var(--mw) / var(--mh); border: 4px solid var(--ink); border-radius: 13px; background: var(--ink); box-shadow: 0 5px 0 var(--ink); margin-bottom: 5px; }
+.mpgrid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--mw), minmax(0, 1fr)); grid-template-rows: repeat(var(--mh), minmax(0, 1fr)); background: var(--card); border-radius: 9px; overflow: hidden; }
+.mpc { position: relative; display: block; min-width: 0; min-height: 0; }
+.mpc.fl { box-shadow: inset 0 0 0 .5px rgba(22, 18, 16, .13); }
+.mpc.wl { background: var(--ink); border-radius: 22%; box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .16), 0 0 0 1.5px var(--ink); z-index: 1; }
+.mpc.pt.X, .mpc.new.nX::before { background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, .3), transparent 58%), var(--x); }
+.mpc.pt.O, .mpc.new.nO::before { background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, .42), transparent 58%), var(--o); }
+.mpc.dry::after, .mpc.new.ndry::after { content: ''; position: absolute; inset: 41%; border-radius: 50%; background: var(--ink); opacity: .5; }
+.mpc.new::before { content: ''; position: absolute; inset: 0; animation: mpwet 280ms var(--t) cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.mpc.new.ndry::after { animation: mpdot 200ms calc(var(--t) + 120ms) ease-out backwards; }
+@keyframes mpwet { from { transform: scale(.15); border-radius: 50%; opacity: 0; filter: brightness(1.4); } 55% { transform: scale(1.14); border-radius: 32%; opacity: 1; filter: brightness(1.2); } to { transform: scale(1); border-radius: 0; filter: none; } }
+@keyframes mpdot { from { transform: scale(0); opacity: 0; } }
+.mpball { position: absolute; left: calc(var(--mc) * 100% / var(--mw)); top: calc(var(--mr) * 100% / var(--mh)); width: calc(100% / var(--mw)); height: calc(100% / var(--mh)); display: grid; place-items: center; pointer-events: none; z-index: 2; }
+.mpball.top { z-index: 3; }
+.mpball > i { display: block; box-sizing: border-box; width: 70%; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 32% 28%, #fff 0 13%, transparent 15%), var(--x); box-shadow: 0 3px 0 rgba(22, 18, 16, .4); }
+.mpball.O > i { background: radial-gradient(circle at 32% 28%, #fff 0 13%, transparent 15%), var(--o); }
+.mpball.both.X > i { margin-right: 26%; } .mpball.both.O > i { margin-left: 26%; }
+.mpmaze.live .mpball.top > i { animation: mpready 1.1s ease-in-out infinite alternate; }
+@keyframes mpready { to { transform: scale(1.1); } }
+.mpball.roll { animation: mproll var(--ms) linear backwards; }
+@keyframes mproll { from { transform: translate(calc(var(--mdx) * 100%), calc(var(--mdy) * 100%)); } }
+.mpball.roll.hz > i { animation: mpsqh var(--mth) var(--ms) ease-out backwards; } .mpball.roll.vt > i { animation: mpsqv var(--mth) var(--ms) ease-out backwards; }
+@keyframes mpsqh { 0% { transform: none; } 35% { transform: scale(.66, 1.2); } 70% { transform: scale(1.08, .95); } 100% { transform: none; } }
+@keyframes mpsqv { 0% { transform: none; } 35% { transform: scale(1.2, .66); } 70% { transform: scale(.95, 1.08); } 100% { transform: none; } }
+.mpline { margin: 0; height: 24px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 20px/26px var(--font-display); letter-spacing: .02em; }
+.mpctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.mpar { height: 52px; min-width: 0; padding: 0; margin: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 13px 10px 14px 9px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.mpar svg { width: 32px; height: 32px; display: block; } .mpar path { fill: var(--mpp); stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
+.mpar:disabled { cursor: default; } .mpar.no { opacity: .34; }
+.mpar:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.mprolls { display: flex; gap: 5px; padding: 0 3px; } .mprolls i { width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--card); } .mprolls i.on { background: var(--mpp); }
+.tart.tmpw.col { gap: 3cqw; } .tmpw.col .tpic { width: 42cqw; } .tmpw.col.race .tpic { width: 76cqw; } .tmp { width: 100%; display: block; } .tmp2 { display: flex; gap: 4cqw; } .tmp2 .tmp { flex: 1 1 0; min-width: 0; }
+.tmpb { fill: var(--ink); } .tmpf { fill: var(--card); } .tmpl { fill: var(--ink); } .tmpp.X { fill: var(--x); } .tmpp.O { fill: var(--o); } .tmpk { stroke: var(--ink); stroke-width: .13; } .tmpk.X { fill: var(--x); } .tmpk.O { fill: var(--o); }
+/* [/mpaint] */
    flight, --t its landing, --spl the splat, --shw the other player shown). The field: the walls being shot at along the
    top, the shooter's own along the bottom, the shooter between them. Flat tokens, ink outlines. */
 .g-pb > * { flex: none; }

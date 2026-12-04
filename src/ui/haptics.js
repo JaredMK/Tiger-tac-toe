@@ -39,6 +39,7 @@ for (const n of ['mlBonk']) RESULT_SOUNDS.add(n);   // [moles] results
 for (const n of ['cwTake']) RESULT_SOUNDS.add(n);   // [colorwars] results
 for (const n of ['bxClear']) RESULT_SOUNDS.add(n);   // [blox] results
 for (const n of ['psNet']) RESULT_SOUNDS.add(n);   // [psoccer] results
+for (const n of ['mpThunk']) RESULT_SOUNDS.add(n);   // [mpaint] results
 for (const n of ['pbHit', 'pbSplat']) RESULT_SOUNDS.add(n);   // [paintball] results
 for (const n of ['tlRight']) RESULT_SOUNDS.add(n);   // [timeline] results
 for (const n of ['tlWrong']) BAD_SOUNDS.add(n);   // [timeline] bad

@@ -133,6 +133,7 @@ import * as gumR from './gumball/rules.js'; import * as gumA from './gumball/ai.
 import * as mtR from './mtiles/rules.js'; import * as mtA from './mtiles/ai.js'; import * as mtM from './mtiles/meta.js'; add('mtiles', mtR, mtA, mtM);
 import * as pmxR from './paintmix/rules.js'; import * as pmxA from './paintmix/ai.js'; import * as pmxM from './paintmix/meta.js'; add('paintmix', pmxR, pmxA, pmxM);
 import * as fmR from './fmerge/rules.js'; import * as fmA from './fmerge/ai.js'; import * as fmM from './fmerge/meta.js'; add('fmerge', fmR, fmA, fmM);
+import * as mpaintR from './mpaint/rules.js'; import * as mpaintA from './mpaint/ai.js'; import * as mpaintM from './mpaint/meta.js'; add('mpaint', mpaintR, mpaintA, mpaintM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);
