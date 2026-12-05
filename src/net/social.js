@@ -14,6 +14,8 @@ import { openDailySoon } from './daily.js';
 import { SND } from '../audio/sound.js';
 import { commit, state } from '../ui/app.js';
 import { render } from '../ui/render.js';
+import { friendPick, pickOk } from './releases.js';
+import { pickText } from '../core/games.js';
 
 export const CHALLENGE_MS = 5 * 60 * 1000;
 export const SEARCH_MIN = 2;
@@ -21,7 +23,7 @@ export const PRIVACY = [['everyone', 'Everyone'], ['friends', 'Friends'], ['none
 export const REPORT_WHY = [['name', 'Offensive name'], ['harassment', 'Harassment'], ['cheating', 'Cheating'], ['other', 'Something else']];
 const WHY = {
   blocked: n => `${n} isn't taking challenges from you.`, none: n => `${n} isn't taking challenges right now.`, friends: n => `${n} only takes challenges from friends.`,
-  many: () => 'You have too many challenges waiting. Cancel one first.', dmax: () => 'Too many daily games are running. Finish one first.', update: () => 'Update the game to play daily games.', missing: () => 'This player no longer exists.', rate: () => 'Slow down a moment and try again.',
+  many: () => 'You have too many challenges waiting. Cancel one first.', few: () => 'Pick at least 9 mini-games.', dmax: () => 'Too many daily games are running. Finish one first.', update: () => 'Update the game to play daily games.', missing: () => 'This player no longer exists.', rate: () => 'Slow down a moment and try again.',
 };
 const blank = () => ({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {}, privacy: 'everyone', notify: {} });
 export let social = blank();
@@ -67,7 +69,8 @@ function changed(key) {
 // The lists, as the screens show them.
 const live = (c, t) => c && c.exp > t;
 export const now = () => Date.now();
-export const incoming = (t = now()) => Object.entries(shown('chIn')).filter(([, c]) => live(c, t)).map(([id, c]) => ({ id, uid: c.from, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily' })).sort((a, b) => (a.daily - b.daily) || a.exp - b.exp);
+export const incoming = (t = now()) => Object.entries(shown('chIn')).filter(([, c]) => live(c, t)).map(([id, c]) => ({ id, uid: c.from, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily', n: gamesN(c.games) })).sort((a, b) => (a.daily - b.daily) || a.exp - b.exp);
+const gamesN = g => (typeof g === 'string' && g.trim() ? g.trim().split(/\s+/).length : 0);   // (a challenge's picked mini-games: how many, shown to the one challenged)
 export const requests = () => Object.entries(shown('reqs')).map(([uid, r]) => ({ uid, name: (r && r.name) || 'Player', at: (r && r.at) || 0 })).sort((a, b) => b.at - a.at);
 export const outgoing = (t = now()) => Object.entries(shown('chOut')).filter(([, c]) => c && c.status === 'pending' && live(c, t)).map(([id, c]) => ({ id, uid: c.to, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily' }));
 export const dailyPending = uid => outgoing().some(c => c.daily && c.uid === uid);   // (a daily challenge to them still waiting: no second, December 2026)
@@ -173,20 +176,21 @@ export function setNotify(k, on) { if (!NOTIFY.some(n => n[0] === k)) return; so
 export function setPrivacy(v) { if (!['everyone', 'friends', 'none'].includes(v)) return; social.privacy = v; savePref('challenge', v); render(); }
 
 // Challenges: sent (the waiting screen counts down its 5 minutes; Cancel takes it back), and answered.
-export async function challenge(uid, name, kind) {
+export async function challenge(uid, name, kind, pick) {   // pick: the mini-games (a rematch: the finished game's); none: the friend set picked on Challenge a friend
   if (!loggedIn()) return;
   note = '';
+  if (!pick && !pickOk()) { note = 'Pick at least 9 mini-games.'; render(); return; }
   if (kind === 'daily') {                                      // a daily game (December 2026): sent, and on its way; no waiting screen (three days to answer)
     if (dailyPending(uid)) { note = `A daily challenge to ${name} is already waiting.`; render(); return; }   // (one at a time to a player, until it is answered or runs out; the server holds to it too)
     note = `Daily challenge sent to ${name}. They have 3 days to accept.`;   // (said and marked Sent at once; a refusal takes both back with its reason)
-    await soon([[`chOut/~${uid}`, { to: uid, name, kind: 'daily', status: 'pending', exp: now() + 72 * 3600000 }]], 'challengeSend', { uid, kind: 'daily' }, x => (x.again ? `A daily challenge to ${name} is already waiting.` : `Daily challenge sent to ${name}. They have 3 days to accept.`));
+    await soon([[`chOut/~${uid}`, { to: uid, name, kind: 'daily', status: 'pending', exp: now() + 72 * 3600000 }]], 'challengeSend', { uid, kind: 'daily', pick: pickText(pick || friendPick()) }, x => (x.again ? `A daily challenge to ${name} is already waiting.` : `Daily challenge sent to ${name}. They have 3 days to accept.`));
     return;
   }
   sent = { id: null, to: uid, name, exp: now() + CHALLENGE_MS, state: 'sending', msg: '' };
   state.screen = 'challenge'; commit();
   try {
     if (!(await connectQuiet())) throw new Error('offline');
-    const r = await call('challengeSend', { uid, kind: 'live' });
+    const r = await call('challengeSend', { uid, kind: 'live', pick: pickText(pick || friendPick()) });   // (the friend set: the server deals only from it)
     if (!sent || sent.to !== uid) return;
     if (!r || !r.ok) { sent.state = 'error'; sent.msg = WHY[r && r.reason] ? WHY[r.reason](name) : 'That didn\'t work. Try again.'; render(); return; }
     Object.assign(sent, { id: r.id, exp: r.exp || sent.exp, state: 'pending' });

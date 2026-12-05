@@ -118,15 +118,20 @@ async function login(p, email, uname) {
 // A challenge (December 2026, net/social.js): the host finds the guest by the start of their username on Play a Friend,
 // adds them as a friend and challenges them; the guest, on the main menu, sees the banner and Play's count (the challenge
 // and the request), accepts, and both phones land in the same friend-room match; then the guest leaves it (a resignation),
-// both back to the menu for the games after. SMOKE_SHOTS saves each step (c1-c6).
+// both back to the menu for the games after. The host's friend set is nine games (the Mini-games row): the guest's
+// challenge says so and the match deals those nine alone; the set is put back to every game for the flows after.
+// SMOKE_SHOTS saves each step (c1-c6).
 async function challengeFlow(host, guest) {
   const fails = [];
   const gname = await guest.ev(() => window.acct.profile.username);
   await host.page.click('[data-act="human-go"]');                 // Play Human: Live, then Challenge a friend (December 2026)
   await host.page.click('[data-act="so-kind"][data-v="live"]');
   await shot(host, 'c0-human');
+  const pick = await host.ev(() => import('/src/net/releases.js').then(m => { const all = m.friendTypes(false), on = all.slice(0, 9); window.state.setup.foff = all.slice(9); return on; }));
   await host.page.click('[data-act=\"friend-go\"]');
   await host.page.waitForSelector('#sosearch', { timeout: 10000 });
+  const row9 = await host.ev(() => (document.querySelector('.sopick .gsum small') || {}).textContent || '');
+  if (!/^9 of \d+$/.test(row9)) fails.push(`host: the Mini-games row reads "${row9}", not 9 of N`);
   await shot(host, 'c0b-friend');
   await host.page.fill('#sosearch', gname.slice(0, 6));
   const row = `.sores [data-act="so-ch"][data-name="${gname}"]`;
@@ -145,6 +150,8 @@ async function challengeFlow(host, guest) {
   await shot(guest, 'c3-banner');
   await guest.page.click('main.menu [data-act="games"]');                 // (the challenges to answer are on Active Games, December 2026)
   await guest.page.waitForSelector('.soin [data-act="so-yes"]', { timeout: 10000 }).catch(() => fails.push('guest: the challenge not listed on Active Games'));
+  const said = await guest.ev(() => (document.querySelector('.soin') || {}).textContent || '');
+  if (!/9 mini-games/.test(said)) fails.push('guest: the challenge does not say 9 mini-games');
   await shot(guest, 'c4-inbox');
   await guest.page.click('.soin [data-act="so-yes"]');
   for (const p of [guest, host]) { const bad = await until(p, () => window.state.online && window.state.online.kind === 'mm' && window.state.online.game && ['board', 'mini'].includes(window.state.screen), 20000, 'in the challenge\'s match'); if (bad) fails.push(bad); }
@@ -153,6 +160,11 @@ async function challengeFlow(host, guest) {
   if (g1 !== g2) fails.push(`the two phones are in different matches (${g1}, ${g2})`);
   const [r1, r2] = [await host.ev(() => window.state.online.role), await guest.ev(() => window.state.online.role)];
   if (r1 !== 'host' || r2 !== 'guest') fails.push(`roles ${r1}/${r2}, not host/guest`);
+  for (const p of [host, guest]) {
+    const dealt = await p.ev(() => (window.state.games || []).slice());
+    if (dealt.slice().sort().join() !== pick.slice().sort().join() || !(await p.ev(() => window.state.squares.every(sq => !sq.mini || window.state.games.includes(sq.mini.type))))) fails.push(`${p.name}: the match deals ${dealt.join(' ')}, not the nine picked (${pick.join(' ')})`);
+  }
+  await host.ev(() => { window.state.setup.foff = []; });
   await sleep(3500);
   await shot(host, 'c5-match'); await shot(guest, 'c5-match');
   // out of the match (the guest resigns: the room closes), both back to the main menu for the games after

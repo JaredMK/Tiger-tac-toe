@@ -30,6 +30,18 @@ export const gameStatus = (t, releases) => (isReleased(t, releases) ? 'released'
 // answer out; the server times the answer (verify.js) but cannot tell a watched pick from a computed one.
 export const FIND_MATCH_HOLD = ['shell', 'homer', 'target', 'cricket', 'slice', 'rhythm', 'rally', 'keydrop', 'pint', 'jigsaw', 'hive', 'barrel', 'moles'];   // (Split It: where the drink was stopped; Puzzle Build: its piece timer; Letter Hive: its timed burst: each the phone's word, the six games of December 2026; Home Run Heroes and Target Practice, December 2026: a swing's moment and a throw's three stops are the phone's word alone; Darts Cricket, the second batch: its two stops, as Bullseye's, which the owner chose to allow: Cricket is held until they say the same of it; Fruit Slice and Rhythm Tap: what a round sliced, and when each note was tapped, are the phone's word; Road Race: the server drives the lap again from its steering, but how fast the steps were played is the phone's word)
 export const findMatchTypes = types => types.filter(t => !FIND_MATCH_HOLD.includes(t));
+// A friend game's mini-game picker (December 2026): the player picks which mini-games a challenge, a code or Same phone
+// may deal; at least PICK_MIN of them. The set travels as a string of type ids (`pickText`), or an array; `pickedTypes`
+// reads either back as the known types among `allowed` (those that player may deal), in `allowed`'s order. Find opponent and
+// Daily Random never read one: they deal the released lineup.
+export const PICK_MIN = 9;
+export function pickedTypes(v, allowed) {
+  const list = Array.isArray(v) ? v : typeof v === 'string' ? v.split(/[\s,]+/) : [];
+  const want = new Set(list.filter(t => typeof t === 'string'));
+  return (allowed || []).filter(t => want.has(t));
+}
+export const pickText = list => (Array.isArray(list) ? list.join(' ') : '');
+export const pickMap = (list, types) => Object.fromEntries(types.map(t => [t, list.includes(t)]));   // (as a room's setup.games: true or false by type)
 export function restrictGames(games, allowed) {
   if (!games || typeof games !== 'object') return games;
   for (const t of Object.keys(games)) if (games[t] && !allowed.includes(t)) games[t] = false;

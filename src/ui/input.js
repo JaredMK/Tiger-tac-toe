@@ -2,7 +2,7 @@
 // scrolling lists, and joining by link.
 import { busyNow } from './busy.js';
 import { startChaos } from '../core/chaos.js';
-import { restrictGames } from '../core/games.js';
+import { PICK_MIN, restrictGames } from '../core/games.js';
 import { levelOf } from '../core/aiw.js';
 import { DEMO } from './demo.js';
 import { NAME_MAX, dealable, normCpu, normLocal, normSetup, seatLocal, startCpu, startMatch } from '../core/match.js';
@@ -20,7 +20,7 @@ import {
 import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, onIntroClosed, openFind, resignMM, resumeMatch, search, showSides, startSearch } from '../net/matchmaking.js';
 import { attemptMove, dbOpen, setTapEl, tapEl } from '../net/moves.js';
 import { reactCooling, rx, sendReact } from '../net/reactions.js';
-import { scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
+import { friendPick, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
   applyMatch, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
@@ -52,7 +52,7 @@ import { scJointFrame, scPopup, scSkip } from './chaos.js';
 import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
 import { hist, openHistory, openLeaderboard, openProfile, prof, profileBack, setHist } from './screens/profile.js';
-import { chaosSetup, setGames, setupTypes, tplAct } from './screens/setup.js';
+import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
 import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
@@ -173,6 +173,13 @@ export function playComputer(then) {
   return true;
 }
 
+// Same phone's match (and its rematch): dealt from the friend set (net/releases.js friendPick: never a game with hidden
+// hands), as Play Computer's checklist is left as it was; the match keeps its own list for its resets (state.games).
+function startSame() {
+  const s = state.setup, keep = s.games, pick = friendPick(true);
+  s.games = Object.fromEntries(TYPES.map(t => [t, pick.includes(t)]));
+  try { return startMatch(state, RNG); } finally { s.games = keep; }
+}
 const sq0Owned = i => !!(state.squares[i] && state.squares[i].owner);
 // Its listeners: main.js calls this once, in the page's original order of listeners.
 export function init() {
@@ -318,7 +325,7 @@ export function init() {
       if (isHost()) { state.setup.clock = timerSpec(el.dataset.v); commit(); dbSetup({ clock: state.setup.clock }); }
     } else if (act === 'rematch' && isDailyMatch()) {   // a daily game's rematch: a daily challenge to the same player
       const g = daily[state.online.game];
-      if (g && g.opp) challenge(g.opp, g.oppName, 'daily').then(() => leaveDaily());
+      if (g && g.opp) challenge(g.opp, g.oppName, 'daily', Array.isArray(state.games) && state.games.length >= PICK_MIN ? state.games : null).then(() => leaveDaily());
     } else if (act === 'rematch') {               // the same settings again (a Random side drawn again)
       devAct('rematch');
       if (state.online) { rematchOnline(); return; }
@@ -329,7 +336,7 @@ export function init() {
       if (state.quick && !state.sc) { playComputer(carry); return; }   // (Play Computer's: another, the side drawn again)
       seatLocal(state.setup, RNG);
       prepDeal(state);
-      if (state.sc ? startChaos(state, RNG) : startMatch(state, RNG)) { noteBoard(state); carry(); trackStart(); if (!state.sc) revealSides(); commit(); }   // (a Super Chaos match: another)
+      if (state.sc ? startChaos(state, RNG) : state.setup.vs === 'same' ? startSame() : startMatch(state, RNG)) { noteBoard(state); carry(); trackStart(); if (!state.sc) revealSides(); commit(); }   // (a Super Chaos match: another)
     } else if (act === 'rematch-cancel') {        // the rematch asked for, taken back
       rematchCancel();
     } else if (act === 'play-go') {               // (the Play screen is gone: its ways to play are on the main menu)
@@ -349,8 +356,12 @@ export function init() {
       dailyAck(el.dataset.id); render();
     } else if (act === 'daily-unseek') {          // Active Games: stop looking for a daily opponent
       dailyUnseek();
+    } else if (act === 'same-go') {               // Play Human: Same phone, two people on this phone (its setup: names, player 1's side, the mini-games; no clock, no account)
+      state.setup.mode = 'two'; state.setup.vs = 'same'; normSetup(state.setup); normLocal(state.setup).p2 = 'human'; state.screen = 'setup'; setAdvOpen(false); commit();
+    } else if (act === 'lside') {                 // Same phone: player 1's side, X, O or Random (drawn at every start)
+      normLocal(state.setup).pick = ['X', 'O', 'random'].includes(el.dataset.side) ? el.dataset.side : 'X'; save(); commit();
     } else if (act === 'friend-go') {             // Play Human: Challenge a friend (find a player and challenge them, friends, what is waiting)
-      state.screen = 'friend'; setNet('idle', ''); setNote(''); commit(); connectQuiet().then(ok => { if (ok) warmSocial(); });
+      setAdvOpen(false); state.screen = 'friend'; setNet('idle', ''); setNote(''); commit(); connectQuiet().then(ok => { if (ok) warmSocial(); });
       if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for here, the first time, never at its start: net/push.js)
     } else if (act.startsWith('so-')) {           // friends, challenges, blocks, reports (net/social.js, ui/screens/social.js)
       socialAct(act, el);
@@ -450,9 +461,9 @@ export function init() {
     } else if (act === 'adv') {
       setAdvOpen(!advOpen); render();
     } else if (act === 'games-none') {            // Deselect all: every mini-game off, in place (Start waits for one)
-      if (state.screen === 'setup') setGames(g => { for (const t of chaosSetup() ? setupTypes() : TYPES) g[t] = false; });
+      if (state.screen === 'setup' || state.screen === 'friend') setGames(g => { for (const t of chaosSetup() || friendPicker() ? setupTypes() : TYPES) g[t] = false; });
     } else if (act === 'games-all') {             // Select all: every mini-game on, in place
-      if (state.screen === 'setup') setGames(g => { for (const t of setupTypes()) g[t] = true; });
+      if (state.screen === 'setup' || state.screen === 'friend') setGames(g => { for (const t of setupTypes()) g[t] = true; });
     } else if (act === 'fing-start') {           // Sky Hop, Scoop Stack, Pinball: the attempt starts now; from here the player stays in the square until it ends
       fingGo();
     } else if (act === 'run-go') {                // Dash, Lane Rush: the count, then the run
@@ -479,7 +490,7 @@ export function init() {
         seatLocal(state.setup, RNG);
         restrictGames(state.setup.games, visibleTypes());           // never a game this player may not see
         prepDeal(state);
-        if (chaosSetup() ? startChaos(state, RNG) : startMatch(state, RNG)) { noteBoard(state); trackStart(); if (!state.sc) revealSides(); commit(); }
+        if (chaosSetup() ? startChaos(state, RNG) : startSame()) { noteBoard(state); trackStart(); if (!state.sc) revealSides(); commit(); }
       });
     } else {                                       // a mini-game's own control: its view's actions
       const own = gameAction(act);

@@ -3,7 +3,7 @@
 // the server), and the opponent's moves played back on this phone.
 import { copyText, shareText } from './platform.js';
 import { buildInvite } from './invite.js';
-import { restrictGames } from '../core/games.js';
+import { pickText, restrictGames } from '../core/games.js';
 import { NAME_MAX, playerName } from '../core/match.js';
 import { upgradeMini } from '../core/minis.js';
 import { isRace } from '../core/race.js';
@@ -22,7 +22,7 @@ import { dbGo, moveSeen, predicted, setPredicted, showNotice } from './moves.js'
 import { liveElapsed, liveSeen, liveStop, watch } from './live.js';
 import { dailySeen, dropDailyCode, keepDailyCode, openDailySoon } from './daily.js';
 import { listenReacts, stopReacts } from './reactions.js';
-import { scMode, timerDefault, visibleTypes } from './releases.js';
+import { friendPick, scMode, timerDefault, visibleTypes } from './releases.js';
 import { matchLog, noteLeave, reportLocal, trackEnd, trackLeft, devAct } from './tracking.js';
 import {
   NAV_SCREENS, spotMs, commit, cpuPlan, cpuTimer, flashTimer, holdTimer, menuNote, menuOpen, menuStep,
@@ -123,7 +123,7 @@ export function stopListening() {                                 // (the match'
 }
 
 // Why a daily code room could not be opened or joined (functions/index.js openRoom, joinRoom).
-const ROOM_WHY = { username: 'Daily games need an account with a username. Log in first.', update: 'Update the game to play daily games.', dmax: 'You have too many daily games going. Finish some first.' };
+const ROOM_WHY = { username: 'Daily games need an account with a username. Log in first.', update: 'Update the game to play daily games.', dmax: 'You have too many daily games going. Finish some first.', few: 'Pick at least 9 mini-games.' };
 // A daily code room's game has started (the friend joined: functions/index.js autoStart): this phone lets go of the room and
 // opens the daily game, as from Active Games.
 function enterDailyRoom(id) {
@@ -162,10 +162,11 @@ export async function hostRoom(code, resume, kind) {
       state.setup.names[o.me] = name;
       if (!validCode(o.code)) o.code = drawCode();             // the code, drawn here and shown at once (the server opens the room under it: functions/index.js openRoom)
       commit();
-      const setupNow = () => ({ games: Object.fromEntries(visibleTypes().map(t => [t, true])),   // (December 2026: a code room deals every released mini-game, no options)
+      const pick = friendPick();                                   // (the mini-games picked on Challenge a friend: the server deals only those, at least PICK_MIN)
+      const setupNow = () => ({ games: Object.fromEntries(visibleTypes().map(t => [t, pick.includes(t)])),
         timer: state.setup.timer || 0, clock: setupSpec(state.setup) });
       const sent = setupNow();
-      const r = await call('openRoom', { want: o.code, name, side: o.me, kind: o.roomKind || 'live', setup: Object.assign({}, sent, { hostPick: 'random', chaos: !!o.chaos }) });
+      const r = await call('openRoom', { want: o.code, name, side: o.me, kind: o.roomKind || 'live', pick: pickText(pick), setup: Object.assign({}, sent, { hostPick: 'random', chaos: !!o.chaos }) });
       if (state.online !== o) { if (r && r.ok) closeSeat(r.code, r.side, true); return; }   // went back while the room was opening
       if (r && r.reason === 'name') { setNet('error', 'Please pick another name.'); commit(); return; }   // (a guest's name the server's filter refused)
       if (r && r.reason && ROOM_WHY[r.reason]) { setNet('error', ROOM_WHY[r.reason]); commit(); return; }

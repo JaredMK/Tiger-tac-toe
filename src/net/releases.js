@@ -2,7 +2,8 @@
 import { SUPER_CHAOS_ENABLED } from '../core/config.js';
 import { platformOff } from '../core/client.js';
 import { timerSpec, TIMER_DEFAULT } from '../core/timer.js';
-import { allowedTypes, inRotation, isReleased } from '../core/games.js';
+import { PICK_MIN, allowedTypes, inRotation, isReleased } from '../core/games.js';
+import { NO_SAME_PHONE, SC_ONLY } from '../games/index.js';
 import { PLATFORM } from './platform.js';
 import { acct } from './accounts.js';
 import { FIREBASE_CONFIG, configured } from './connect.js';
@@ -52,6 +53,14 @@ const isAdmin = () => !!(acct && acct.admin);
 // The games this player may see and play: the released ones (every one for the admin), less any the admin has switched
 // off for this platform (releases/platform/{p}/{type} false: core/client.js; the admin still sees them, to test).
 export const visibleTypes = () => { const r = nowReleases(); return allowedTypes(r, isAdmin()).filter(t => isAdmin() || !platformOff(t, r, PLATFORM)); };
+// The friend games' picker (December 2026: a challenge, a code, Same phone): the mini-games this player picked, kept on the
+// device as the ones they turned OFF (setup.foff), so a game released later, or one they never saw, is on by default. The
+// picked set is those of the visible games not turned off (on one phone: never a game with hidden hands). Sent with a
+// challenge or a code (the server deals from it, at least PICK_MIN); Find opponent and Daily Random never send it.
+export const friendOff = setup => new Set(setup && Array.isArray(setup.foff) ? setup.foff : []);
+export const friendTypes = same => visibleTypes().filter(t => !SC_ONLY.includes(t) && !(same && NO_SAME_PHONE.includes(t)));
+export function friendPick(same) { const off = friendOff(state.setup); return friendTypes(same).filter(t => !off.has(t)); }
+export const pickOk = same => friendPick(same).length >= PICK_MIN;
 export const testBadge = t => (nowReleases(), !isReleased(t, releases) ? '<i class="tst">Testing</i>' : platformOff(t, releases, PLATFORM) ? `<i class="tst">Off on ${PLATFORM === 'ios' ? 'iOS' : PLATFORM}</i>` : '');   // (only the admin ever sees one)
 // Super Chaos (simultaneous rounds) is off everywhere for now, admins included (core/config.js SUPER_CHAOS_ENABLED):
 // every match is Classic and no mode is offered anywhere. Its code stays: with the switch back on, it is always open

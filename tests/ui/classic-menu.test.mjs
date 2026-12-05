@@ -23,7 +23,8 @@ const { renderMenu } = await import('../../src/ui/screens/menu.js');
 const { renderJoin } = await import('../../src/ui/screens/online.js');
 const { renderFriend } = await import('../../src/ui/screens/social.js');
 const { renderIntro } = await import('../../src/ui/screens/find.js');
-const { renderSetup } = await import('../../src/ui/screens/setup.js');
+const { renderSetup, setupTypes } = await import('../../src/ui/screens/setup.js');
+const { NO_SAME_PHONE } = await import('../../src/games/index.js');
 const { setRoom, shareRoom, copyInvite } = await import('../../src/net/room.js');
 const { waitBand } = await import('../../src/ui/board.js');
 const { acct } = await import('../../src/net/accounts.js');
@@ -45,19 +46,20 @@ test('the main menu: Play Computer, Play Human, Active Games, then How to Play a
   assert.doesNotMatch(html, /Play Local|Play Online|mode-go|online-go|Super Chaos/);
   acct.admin = false;
 });
-test('Play Human: Start a game: Game length (Live or Daily), Play against (Challenge a friend, Find opponent), Join with a code set apart at the foot; back to the menu', async () => {
+test('Play Human: Start a game: Game length (Live or Daily), Play against (Challenge a friend, Find opponent), Same phone under them, Join with a code set apart at the foot; back to the menu', async () => {
   const { renderHuman } = await import('../../src/ui/screens/social.js');
   MM.setFindOn(true); MM.setFindAdminOnly(false);
   const html = renderHuman();
   const acts = [...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]).filter(a => a !== 'menu');
-  assert.deepEqual(acts, ['so-kind', 'so-kind', 'friend-go', 'rand-go', 'join-go'], 'in that order');
+  assert.deepEqual(acts, ['so-kind', 'so-kind', 'friend-go', 'rand-go', 'same-go', 'join-go'], 'in that order: Same phone below Play against (restored December 2026)');
   assert.match(html, /<div class="ttl"><b>Start a game<\/b>/); assert.match(html, /<span>Game length<\/span>[^]*<span>Play against<\/span>/);
   assert.match(html, /<b>Live<\/b><small>5 min each<\/small>/); assert.match(html, /<b>Daily<\/b><small>24h per move<\/small>/);
   assert.match(html, /<b>Find opponent<\/b>/); assert.match(html, /<b>Challenge a friend/); assert.doesNotMatch(html, /Random|Invite with a code|data-act="host"/);
   assert.match(html, /<div class="hmjoin"><p class="sohint">Friend sent you a code\?<\/p>[^]*<b>Join with a code<\/b>/, 'Join with a code at the foot, set apart');
   assert.doesNotMatch(html, /\+5 s a move|username or code|anyone online|next player waiting|class="ptag"/, 'no line under the switch, no caption tags on the two ways (December 2026)');
   assert.match(html, /class="back" data-act="menu"/);
-  assert.doesNotMatch(html, /same-go|Same phone|data-act="clock"/, 'no Same phone, no options');
+  assert.match(html, /<div class="hmways hmsame">[^]*data-act="same-go"[^]*<b>Same phone<\/b>/, 'Same phone, under the two ways');
+  assert.doesNotMatch(html, /data-act="clock"/, 'no options');
   MM.setFindOn(false);
   assert.match(renderHuman(), /<button class="pn w soon" disabled[^>]*><b>Find opponent<\/b>/, 'Find opponent switched off on the admin page: greyed');
   MM.setFindOn(true); MM.setFindAdminOnly(true);
@@ -102,12 +104,27 @@ test('Play Computer: its setup screen: You vs Computer, your side (Random), Mini
   assert.doesNotMatch(html, /data-ln=|data-act="kind"|data-act="gmode"/, 'no name to type, no mode');
   state.setup.vs = 'same';
 });
-test('Same phone is gone: a setup saved on it opens Play Computer', () => {
+test('Same phone (restored December 2026): two names, player 1\'s side, the friend set\'s mini-games (at least 9), no clock; back to Play Human', () => {
   Object.assign(state, board(), { screen: 'setup', online: null });
-  state.setup.vs = 'same';
-  const html = renderSetup();
-  assert.match(html, /<b>Play Computer<\/b>/);
-  assert.doesNotMatch(html, /Same phone|data-act="lside"|data-ln=/);
+  state.setup.vs = 'same'; state.setup.foff = [];
+  let html = renderSetup();
+  assert.match(html, /<b>Same phone<\/b>/);
+  assert.match(html, /data-act="lside" data-side="X"[^]*data-act="lside" data-side="O"[^]*data-act="lside" data-side="random"/, 'player 1: X, O or Random');
+  assert.match(html, /data-ln="n1"[^]*data-ln="n2"/, 'the two names');
+  assert.doesNotMatch(html, /data-act="clock"|Timer|Minutes/, 'no clock: it is on one phone');
+  assert.match(html, /class="back" data-act="human-go"/, 'back to Play Human');
+  assert.match(html, /<button class="primary" data-act="start">Start match<\/button>/, 'Start, with the whole set on');
+  const VT = setupTypes();
+  assert.ok(VT.length >= 9 && NO_SAME_PHONE.every(t => !VT.includes(t)), 'never a game with hidden hands on one phone');
+  state.setup.foff = VT.slice(8);                                   // eight left on: under the minimum
+  html = renderSetup();
+  assert.match(html, /data-act="start" disabled>Start match/, 'Start disabled under 9');
+  assert.match(html, /<small class="warn" role="status">Pick at least 9<\/small>/, 'said in the reserved line');
+  state.setup.foff = VT.slice(9);
+  assert.doesNotMatch(renderSetup(), /data-act="start" disabled|Pick at least/, 'nine: Start');
+  // Play Computer's checklist is apart from the friend set
+  state.setup.games = Object.fromEntries(E.TYPES.map(t => [t, t === 'ttt'])); state.setup.vs = 'cpu';
+  assert.doesNotMatch(renderSetup(), /data-act="start" disabled|Pick at least/, 'Play Computer: one game is enough, its own checklist');
 });
 test("hosting: the host is Player 1 and the friend Player 2, X and O drawn when the match starts: no side to pick", () => {
   Object.assign(state, board(), { screen: 'setup', online: { role: 'host', code: 'ABCDE', me: 'X', joined: false } });

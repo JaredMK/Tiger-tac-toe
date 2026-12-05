@@ -1087,3 +1087,15 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .soseek .soseekgo b { font: 400 17px/1 'Bangers', sans-serif; letter-spacing: .04em; white-space: nowrap; }
 /* A daily game the other side's last move ended, not yet watched (Active Games, Your turn): Watch, never the result. */
 .cc .dgrow.dgend .dgwatch { font-size: 18px; padding: 4px 10px; background: var(--yellow, #f6c21b); border: 2.5px solid #161210; transform: skew(-7deg); }
+/* Friend games' mini-game picker and Same phone (December 2026): Challenge a friend's Mini-games row (every challenge and the
+   code invite deal from it) with its reserved "Pick at least 9" line; the sheet's count with that line under it; Play Human's
+   Same phone under Play against. */
+.friend-scr.cc .sopick { display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 0; }
+.friend-scr.cc .sopick .adv-h { height: 48px; }
+.cc .pickwarn, .cc .gsh-warn { display: block; min-height: 1.25em; font: 700 14px/1.25 'Comic Neue', sans-serif; font-style: normal; color: #c8321e; }
+.friend-scr.cc .pickwarn { padding-left: 6px; }
+.gsh-c { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gsh-c > small { font: 700 16px/1.1 'Comic Neue', 'Patrick Hand', sans-serif; }
+.cc .pk.needpick:disabled { opacity: .45; }
+.human-scr.cc .hmways.hmsame { padding-top: 0; }
+.human-scr.cc .hmsame > .pn { min-height: 56px; }

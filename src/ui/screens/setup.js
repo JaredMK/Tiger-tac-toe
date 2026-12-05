@@ -1,8 +1,8 @@
 // The setup screen: sides, names, the timer and the mini-game checklist.
 import { scTypes } from '../../core/chaos.js';
 import { SUPER_CHAOS_ENABLED } from '../../core/config.js';
-import { restrictGames } from '../../core/games.js';
-import { CPU_NAME, NAME_MAX, dealable, enabledGames, normCpu, normLocal } from '../../core/match.js';
+import { PICK_MIN, restrictGames } from '../../core/games.js';
+import { CPU_NAME, NAME_MAX, dealable, normCpu, normLocal } from '../../core/match.js';
 import { LEVELS, LEVEL_NAME } from '../../core/aiw.js';
 import { TPL_NAME_MAX, acct, deleteTemplate, loggedIn, renameTemplate, saveTemplate, templateList, templates } from '../../net/accounts.js';
 import { CLOCK_INCS, CLOCK_MINS, TURN_SECS, setupSpec, specParts } from '../../core/timer.js';
@@ -10,7 +10,7 @@ import { other } from '../../core/util.js';
 import { GAMES, INFO, NO_SAME_PHONE, SC_ONLY, TYPES } from '../../games/index.js';
 import { connected } from '../../net/connect.js';
 import { noticeSeq } from '../../net/moves.js';
-import { chaosBadge, chaosVisible, scPicked, testBadge, visibleTypes } from '../../net/releases.js';
+import { chaosBadge, chaosVisible, friendOff, friendTypes, scPicked, testBadge, visibleTypes } from '../../net/releases.js';
 import { dbSetup, isHost, net, starting } from '../../net/room.js';
 import { advOpen, app, esc, save, state } from '../app.js';
 import { CHEV, ICONS, gameIcon, toon, toonT } from '../art.js';
@@ -23,8 +23,18 @@ import { render } from '../render.js';
 // Super Chaos (simultaneous rounds) is on for the next match: its switch on (a friend room: the room's, set by the
 // host), and the mode visible here (admin only until released). Its checklist holds only the Super Chaos games.
 export const chaosSetup = () => (isHost() ? !!state.online.chaos && chaosVisible() : state.setup.vs === 'cpu' && scPicked());   // (Play Local: Super Chaos against the computer is always open; a host's room: only where the switch is on)
-export const setupTypes = () => (chaosSetup() ? visibleTypes().filter(t => scTypes().includes(t)) : visibleTypes().filter(t => !SC_ONLY.includes(t) && !(samePhone() && NO_SAME_PHONE.includes(t))));   // (a Super Chaos only game: in its checklist only; Dominoes never on one phone)
-export const samePhone = () => !isHost() && state.setup.vs === 'same';   // two people on one phone (Play a Friend's Same phone)
+export const setupTypes = () => (state.screen === 'friend' ? friendTypes(false) : chaosSetup() ? visibleTypes().filter(t => scTypes().includes(t)) : visibleTypes().filter(t => !SC_ONLY.includes(t) && !(samePhone() && NO_SAME_PHONE.includes(t))));   // (a Super Chaos only game: in its checklist only; Dominoes never on one phone)
+export const samePhone = () => !isHost() && state.setup.vs === 'same';   // two people on one phone (Play Human's Same phone)
+// The friend games' picker (December 2026): Challenge a friend's Mini-games row (every challenge and the code invite) and Same
+// phone's checklist read and write the friend set (net/releases.js friendPick: setup.foff, the games turned off), never Play
+// Computer's checklist (setup.games); at least PICK_MIN to send or start.
+export const friendPicker = () => state.screen === 'friend' || (state.screen === 'setup' && samePhone());
+export function gmap() {
+  if (!friendPicker()) return state.setup.games;
+  const off = friendOff(state.setup);
+  return Object.fromEntries(TYPES.map(t => [t, !off.has(t)]));
+}
+const need = () => (friendPicker() ? PICK_MIN : 1);   // (the fewest a start or a send needs)
 // The Mode selector, Super Chaos | Classic (Play Local, the host's room, Find Match): only where Super Chaos is open
 // to this player; its "?" explains Super Chaos.
 export const modeRow = sc => (!isHost() || chaosVisible() ? `<div class="timerrow scmode" role="group" aria-label="Mode"><span>Mode ${qBtn('mode', 'sm')}</span><button class="seg${sc ? ' on' : ''}" data-act="gmode" data-v="chaos" aria-pressed="${sc}">Super Chaos${isHost() ? chaosBadge() : ''}</button><button class="seg${sc ? '' : ' on'}" data-act="gmode" data-v="classic" aria-pressed="${!sc}">Classic</button></div>` : '');
@@ -44,8 +54,8 @@ function timerRows(cur) {
 }
 export function renderSetup() {
   const s = state.setup;
-  if (!isHost() && s.vs !== 'cpu') s.vs = 'cpu';   // (Same phone is gone, December 2026: a setup saved on it opens Play Computer)
-  const VT = setupTypes(), on = enabledGames(s).filter(t => VT.includes(t)).length;   // (an admin-only game does not exist here for anyone but the admin)
+  if (!isHost() && s.vs !== 'cpu' && s.vs !== 'same') s.vs = 'cpu';   // (Play Computer or Same phone, restored December 2026)
+  const G = gmap(), VT = setupTypes(), on = VT.filter(t => G[t]).length;   // (an admin-only game does not exist here for anyone but the admin)
   const host = isHost();
   const sc = chaosSetup();
   const guest = host ? other(state.online.me) : null;
@@ -53,14 +63,14 @@ export function renderSetup() {
   const field = p => (p === guest
     ? `<div class="field"><span>Player 2 · friend</span><div class="namebox">${state.online.joined ? esc(s.names[p]) : '<i>not joined yet</i>'}</div></div>`
     : `<div class="field"><span>Player 1 · you</span><div class="namebox">${esc((acct.profile && acct.profile.username) || s.names[p] || 'You')}</div></div>`);   // (hosting needs an account: always its username)
-  const chk = t => `<label class="chk${s.games[t] ? '' : ' off'}${dealable(t) ? '' : ' wait'}" title="${dealable(t) ? '' : `Loading its ${t === 'trivia' ? 'questions' : 'physics'}… (needs a connection the first time)`}"><input type="checkbox" data-t="${t}"${s.games[t] ? ' checked' : ''}>${gameIcon(t)}<span>${INFO[t].name.replace(/\//g, '/<wbr>')}</span>${testBadge(t)}${dealable(t) ? '' : '<i class="tst wait">Loading</i>'}${qBtn(t, 'sm')}</label>`;
+  const chk = chkOf(G);
   const timer = host && !sc ? timerRows(setupSpec(s)) : '';
   const room = host ? `<div class="room"><small>Room code</small><b class="code">${esc(state.online.code)}</b>
       <div class="row"><button class="btn" data-act="share">Share invite</button><button class="btn" data-act="copy-invite">Copy invite</button></div>
       ${state.notice ? `<div class="notice" role="status"${fxAttr(fxAt('notice', noticeSeq))}>${esc(state.notice)}</div>` : ''}
       <div class="status${net.status === 'connected' ? ' ok' : net.status === 'error' ? ' bad' : ''}">${net.status === 'connected' ? `<b>${esc(s.names[guest])}</b> joined · starting…` : esc(net.msg || 'Waiting for friend…')}</div>
       ${net.status === 'error' ? '<button class="btn" data-act="host-retry">Try again</button>' : ''}</div>` : '';
-  const ready = setupReady(s);
+  const ready = setupReady();
   const vsCpu = !host && s.vs === 'cpu';
   const title = host ? 'Host game' : vsCpu ? 'Play Computer' : 'Same phone';
   const sub = '';   // (December 2026's copy sweep: the title says it; the screen shows the rest)
@@ -119,10 +129,10 @@ export function renderSetup() {
       <div class="pickrow" role="group" aria-label="Computer difficulty"><span class="cap" style="--k:3.5">computer difficulty</span><div class="opts">${LEVELS.map((v, k) => opt('clevel', 'data-v', v, `${meter(k + 1)}${LEVEL_NAME[v]}`, C.level === v, k + 4)).join('')}</div></div>
       ${gamesPanel(VT, on, chk)}
     </div>
-    <div class="setup-foot"><button class="pn y big m-start" data-act="start"${ready ? '' : ' disabled'} style="--k:8"><i class="ptag" aria-hidden="true">go!</i><b>Start!</b></button>${(w => `<small class="warn${w ? '' : ' info'}" role="status">${w || modeNote || CPU_HINT}</small>`)(setupWarn(s))}</div></main>`;
+    <div class="setup-foot"><button class="pn y big m-start" data-act="start"${ready ? '' : ' disabled'} style="--k:8"><i class="ptag" aria-hidden="true">go!</i><b>Start!</b></button>${(w => `<small class="warn${w ? '' : ' info'}" role="status">${w || modeNote || CPU_HINT}</small>`)(setupWarn())}</div></main>`;
   }
   return `<main class="scr setup cc calm ${host ? 'hostset' : 'sameset'}">
-    <div class="bar">${host ? `<button class="back" data-act="lobby-back" aria-label="Close the room and go back to Challenge a friend">${CHEV}Back</button>` : vsCpu ? `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>` : `<button class="back" data-act="friend-go" aria-label="Back to Play a Friend">${CHEV}Back</button>`}
+    <div class="bar">${host ? `<button class="back" data-act="lobby-back" aria-label="Close the room and go back to Challenge a friend">${CHEV}Back</button>` : vsCpu ? `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>` : `<button class="back" data-act="human-go" aria-label="Back to Start a game">${CHEV}Back</button>`}
       <div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>
     <div class="setup-box" data-keep-scroll="setup">
     ${room}
@@ -131,7 +141,7 @@ export function renderSetup() {
     ${timer}
     ${gamesPanel(VT, on, chk)}
   </div>
-  <div class="setup-foot">${host && starting() ? '<button class="primary busy" data-act="start" disabled aria-busy="true" aria-live="polite"><i class="spinr" aria-hidden="true"></i>Starting…</button>' : `<button class="primary" data-act="start"${ready ? '' : ' disabled'}>Start match</button>`}${(w => `<small class="warn${w ? '' : modeNote ? ' info' : ''}" role="status">${w || modeNote}</small>`)(setupWarn(s))}</div></main>`;
+  <div class="setup-foot">${host && starting() ? '<button class="primary busy" data-act="start" disabled aria-busy="true" aria-live="polite"><i class="spinr" aria-hidden="true"></i>Starting…</button>' : `<button class="primary" data-act="start"${ready ? '' : ' disabled'}>Start match</button>`}${(w => `<small class="warn${w ? '' : modeNote ? ' info' : ''}" role="status">${w || modeNote}</small>`)(setupWarn())}</div></main>`;
 }
 // A brief note in the setup's foot (its reserved line): Human chosen for player 2 while Super Chaos was on
 // switched the mode to Classic.
@@ -153,9 +163,9 @@ export const tplOn = () => !!acct.admin && !!state.setup;
 // The template the checklist matches exactly (its games among those this screen may deal; the chosen one first), or null: "Custom".
 export function tplMatch(VT) {
   if (!templates || !state.setup) return null;
-  const mine = VT.filter(t => state.setup.games[t]);
+  const G = gmap(), mine = VT.filter(t => G[t]);
   if (!mine.length) return null;
-  const same = t => { const g = VT.filter(k => t.games[k] === true); return g.length === mine.length && g.every(k => state.setup.games[k]); };
+  const same = t => { const g = VT.filter(k => t.games[k] === true); return g.length === mine.length && g.every(k => G[k]); };
   const list = templateList(), first = list.find(t => t.id === tpl.base);
   const hit = (first && same(first) ? first : list.find(same));
   return hit ? hit.id : null;
@@ -171,7 +181,7 @@ export function tplSync() {
   for (const a of ['tpl-update', 'tpl-rename', 'tpl-del']) { const b = app.querySelector(`[data-act="${a}"]`); if (b) b.disabled = !(base && templates && templates[base]); }
 }
 // The checklist's selection as a template's games: the games on, among those this screen may deal.
-const tplSelection = VT => Object.fromEntries(TYPES.filter(t => state.setup.games[t] && VT.includes(t)).map(t => [t, true]));
+const tplSelection = VT => { const G = gmap(); return Object.fromEntries(TYPES.filter(t => G[t] && VT.includes(t)).map(t => [t, true])); };
 export function templatesRow(VT) {
   if (!tplOn()) return '';
   const f = app.querySelector && app.querySelector('#tplname');                   // (a redraw while a name is being typed: the text as it stands comes along)
@@ -195,7 +205,7 @@ export function templatesRow(VT) {
 }
 // The Templates row's buttons (ui/input.js hands every tpl-* action here).
 export function tplAct(act, el) {
-  if (!tplOn() || state.screen !== 'setup') return;
+  if (!tplOn() || (state.screen !== 'setup' && state.screen !== 'friend')) return;
   const VT = setupTypes(), cur = templates && templates[tpl.sel || tpl.base];
   tpl.note = '';
   if (act === 'tpl-pick') {                                                        // (choosing a template checks exactly its games, at once)
@@ -219,6 +229,10 @@ export function tplAct(act, el) {
   render();
   if (tpl.mode) { const f = app.querySelector && app.querySelector('#tplname'); if (f && f.focus) f.focus({ preventScroll: true }); }
 }
+// A checklist box: the game, ticked from the map in use (gmap: Play Computer's checklist, or the friend set).
+const chkOf = G => t => `<label class="chk${G[t] ? '' : ' off'}${dealable(t) ? '' : ' wait'}" title="${dealable(t) ? '' : `Loading its ${t === 'trivia' ? 'questions' : 'physics'}… (needs a connection the first time)`}"><input type="checkbox" data-t="${t}"${G[t] ? ' checked' : ''}>${gameIcon(t)}<span>${INFO[t].name.replace(/\//g, '/<wbr>')}</span>${testBadge(t)}${dealable(t) ? '' : '<i class="tst wait">Loading</i>'}${qBtn(t, 'sm')}</label>`;
+// Challenge a friend's Mini-games row (ui/screens/social.js): the friend set's summary, its sheet behind it.
+export function friendGamesRow() { const G = gmap(), VT = setupTypes(); return gamesPanel(VT, VT.filter(t => G[t]).length, chkOf(G)); }
 // How many mini-games are on: "All", or "x/N".
 export const gamesCount = (on, n) => (on === n ? 'All' : `${on}/${n}`);
 // The summary the setup's Mini-games row shows (December 2026): "All 17", or "5 of 17".
@@ -234,29 +248,34 @@ function gamesPanel(VT, on, chk) {
   const row = `<button class="adv-h gsum" data-act="adv" aria-haspopup="dialog" aria-expanded="${advOpen}"><span>Mini-games</span><small>${gamesSummary(on, VT.length)}</small><i class="chev">${CHEV}</i></button>`;
   if (advOpen && !sheetWas) sheetAt = performance.now();
   sheetWas = advOpen;
-  const kind = isHost() ? 'hostset' : state.setup.vs === 'cpu' ? 'cpuset' : 'sameset';   // (the screen's own classes on the sheet's root, display: contents: the checklist keeps the screen's look)
-  sheetHtml = !advOpen ? '' : `<div class="gsheet-root setup cc calm ${kind}"${fxAttr(Math.round(sheetAt))}><div class="gsheet-dim" data-act="adv" aria-hidden="true"></div><div class="gsheet in" role="dialog" aria-modal="true" aria-label="Mini-games"><div class="gsh-bar"><b>Mini-games</b><small class="gsh-n">${gamesSummary(on, VT.length)}</small><button class="pn y gdone" data-act="adv"><b>Done</b></button></div>
+  const kind = state.screen === 'friend' ? 'friend-scr' : isHost() ? 'hostset' : state.setup.vs === 'cpu' ? 'cpuset' : 'sameset';   // (the screen's own classes on the sheet's root, display: contents: the checklist keeps the screen's look)
+  sheetHtml = !advOpen ? '' : `<div class="gsheet-root setup cc calm ${kind}"${fxAttr(Math.round(sheetAt))}><div class="gsheet-dim" data-act="adv" aria-hidden="true"></div><div class="gsheet in" role="dialog" aria-modal="true" aria-label="Mini-games"><div class="gsh-bar"><b>Mini-games</b><span class="gsh-c"><small class="gsh-n">${gamesSummary(on, VT.length)}</small>${friendPicker() ? `<i class="gsh-warn" role="status">${on < PICK_MIN ? pickLine : ''}</i>` : ''}</span><button class="pn y gdone" data-act="adv"><b>Done</b></button></div>
       <div class="gsh-body" data-keep-scroll="gsheet">${templatesRow(VT)}<div class="games-top"><button class="btn selall" data-act="games-none"${on === 0 ? ' disabled' : ''}>Deselect all</button><button class="btn selall" data-act="games-all"${on === VT.length ? ' disabled' : ''}>Select all</button></div><div class="games">${byName(VT).map(chk).join('')}</div></div></div></div>`;
   return `<div class="adv">${row}</div>`;
 }
 // The sheet, drawn after the screen (ui/render.js): only while a setup screen with it open is on show.
-export function renderGameSheet() { return state.screen === 'setup' && advOpen ? sheetHtml : ''; }
+export function renderGameSheet() { return (state.screen === 'setup' || state.screen === 'friend') && advOpen ? sheetHtml : ''; }
+export const pickLine = `Pick at least ${PICK_MIN}`;   // (the friend set under PICK_MIN: said in the reserved line, the send and start controls disabled)
 // The Mini-games checklist: one list in alphabetical order (a game's kind, meta.js category, is in its "?").
 export const byName = types => types.slice().sort((a, b) => INFO[a].name.localeCompare(INFO[b].name));
 // Start opens once at least one mini-game is on (online, also once the friend is in).
-const onGames = s => enabledGames(s).filter(t => setupTypes().includes(t));   // the games on, among those this player may see (Super Chaos: its own)
-function setupReady(s) { const on = onGames(s).length; return isHost() ? !!(on && state.online.joined && connected) : !!on; }
+const onGames = () => { const G = gmap(); return setupTypes().filter(t => G[t]); };   // the games on, among those this player may see (Super Chaos: its own)
+function setupReady() { const on = onGames().length; return isHost() ? !!(on && state.online.joined && connected) : on >= need(); }
 const CPU_HINT = '';   // Play Computer's foot with nothing to warn of: nothing (the rules are How to Play's)
-function setupWarn(s) { return !onGames(s).length ? 'pick a mini-game or two' : ''; }   // (the host waiting: the friend's slot says so)
+function setupWarn() { const on = onGames().length; return !on && !friendPicker() ? 'pick a mini-game or two' : on < need() ? pickLine : ''; }   // (the host waiting: the friend's slot says so)
 // Ticking a mini-game (or Select all) changes the screen in place, with no re-render, so the list
 // stays exactly where it was scrolled and Mini-games stays open. The choice is saved for the next match.
 export function setGames(change) {
-  const s = state.setup;
-  change(s.games);
+  const s = state.setup, VT = setupTypes();
+  if (friendPicker()) {                                            // the friend set: kept as the games turned off (a game this screen does not show keeps its own state)
+    const m = gmap(), was = friendOff(s);
+    change(m);
+    s.foff = TYPES.filter(t => (VT.includes(t) ? !m[t] : was.has(t)));
+  } else change(s.games);
   save();
-  const VT = setupTypes(), on = onGames(s).length;
+  const G = gmap(), on = onGames().length;
   for (const box of app.querySelectorAll('input[data-t]')) {
-    const v = !!s.games[box.dataset.t];
+    const v = !!G[box.dataset.t];
     box.checked = v;
     box.closest('.chk').classList.toggle('off', !v);
   }
@@ -264,8 +283,11 @@ export function setGames(change) {
   tplSync();
   const all = app.querySelector('[data-act="games-all"]'); if (all) all.disabled = on === VT.length;
   const none = app.querySelector('[data-act="games-none"]'); if (none) none.disabled = on === 0;
-  const start = app.querySelector('[data-act="start"]'); if (start && !start.classList.contains('busy')) start.disabled = !setupReady(s);
-  const warn = app.querySelector('.setup-foot .warn'), w = setupWarn(s);
+  const start = app.querySelector('[data-act="start"]'); if (start && !start.classList.contains('busy')) start.disabled = !setupReady();
+  const ok = on >= need();
+  for (const b of app.querySelectorAll('.needpick')) b.disabled = !ok;   // (Challenge a friend: every Challenge and the code invite, PICK_MIN or more)
+  for (const n of app.querySelectorAll('.gsh-warn, .pickwarn')) n.textContent = friendPicker() && !ok ? pickLine : '';
+  const warn = app.querySelector('.setup-foot .warn'), w = setupWarn();
   if (warn) { warn.textContent = w || modeNote || (app.querySelector('main.cpuset') ? CPU_HINT : ''); warn.classList.toggle('info', !w); }
-  dbSetup({ games: restrictGames(Object.assign({}, s.games), VT) });   // (the room never holds a game its host may not deal)
+  if (!friendPicker()) dbSetup({ games: restrictGames(Object.assign({}, s.games), VT) });   // (the room never holds a game its host may not deal)
 }

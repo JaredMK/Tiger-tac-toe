@@ -2782,3 +2782,61 @@ test('Daily Random: the first waits in the queue (their own entry, the server\'s
   await c.call('dailyUnseek', {});
   assert.equal(await get(`dailyQueue/${c.uid}`), null, 'Cancel');
 });
+test('friend picker: a challenge\'s or a code\'s picked set (at least 9 of the games the sender may deal) is what the server deals, the rematch too; Find opponent and Daily Random ignore one', async () => {
+  const rel = E.releasedTypes((await get('releases')) || {});
+  assert.ok(rel.length >= 10, 'enough released games to pick from');
+  const nine = rel.slice(0, 9), eight = rel.slice(0, 8), sorted = l => l.slice().sort();
+  const gamesOf = async id => JSON.parse((await get(`games/${id}/pub`)).state).games;
+  // a challenge: under 9 refused; an unknown or admin-only game dropped first
+  const a = await player('Pk_Ann'), b = await player('Pk_Bob');
+  const adminOnly = E.TYPES.find(t => !rel.includes(t));
+  const few = await a.call('challengeSend', { uid: b.uid, pick: eight.concat(['nope', adminOnly]).join(' ') });
+  assert.deepEqual([few.ok, few.reason], [false, 'few'], JSON.stringify(few));
+  const r = await a.call('challengeSend', { uid: b.uid, pick: nine.concat(['nope']).join(' ') });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.deepEqual(sorted((await b.read(`challenges/${b.uid}/${r.id}`)).games.split(' ')), sorted(nine), 'kept compact on the recipient\'s challenge');
+  assert.deepEqual(sorted((await a.read(`challengesOut/${a.uid}/${r.id}`)).games.split(' ')), sorted(nine), 'and on the sender\'s');
+  const ok = await b.call('challengeRespond', { id: r.id, accept: true });
+  assert.equal(ok.ok, true, JSON.stringify(ok));
+  assert.deepEqual(sorted(await gamesOf(ok.game)), sorted(nine), 'the live match deals from the set');
+  const room = await get(`rooms/${ok.code}`);
+  assert.deepEqual(sorted(Object.keys(room.setup.games).filter(t => room.setup.games[t])), sorted(nine), 'the room keeps the set for its rematch');
+  // a daily challenge
+  const c = await player('Pk_Cat'), d = await player('Pk_Dan');
+  const rd = await c.call('challengeSend', { uid: d.uid, kind: 'daily', pick: nine.join(' ') });
+  assert.equal(rd.ok, true, JSON.stringify(rd));
+  const okd = await d.call('challengeRespond', { id: rd.id, accept: true });
+  assert.equal(okd.daily, true, JSON.stringify(okd));
+  assert.deepEqual(sorted(await gamesOf(okd.game)), sorted(nine), 'the daily match deals from the set');
+  // an older page that sends no set: every game, as before
+  const e = await player('Pk_Eve'), f = await player('Pk_Fay');
+  const r0 = await e.call('challengeSend', { uid: f.uid });
+  assert.equal((await f.read(`challenges/${f.uid}/${r0.id}`)).games, undefined);
+  const ok0 = await f.call('challengeRespond', { id: r0.id, accept: true });
+  assert.ok((await gamesOf(ok0.game)).length > 9, 'no set: every game');
+  // a live code and a daily code
+  const h = await player('Pk_Host'), g = await player('Pk_Gst');
+  assert.equal((await h.call('openRoom', { name: 'Pk_Host', side: 'X', setup: { hostPick: 'X' }, pick: eight.join(' ') })).reason, 'few');
+  const o = await h.call('openRoom', { name: 'Pk_Host', side: 'X', setup: { hostPick: 'X' }, pick: nine.join(' ') });
+  assert.equal(o.ok, true, JSON.stringify(o));
+  await g.call('joinRoom', { code: o.code, name: 'Pk_Gst' });
+  const st = await h.call('startRoom', { code: o.code });
+  assert.equal(st.started, true, JSON.stringify(st));
+  assert.deepEqual(sorted(await gamesOf(st.game)), sorted(nine), 'a code\'s match deals from the set');
+  const h2 = await player('Pk_DHost'), g2 = await player('Pk_DGst');
+  const od = await h2.call('openRoom', { name: 'Pk_DHost', side: 'X', kind: 'daily', setup: { hostPick: 'random' }, pick: nine.join(' ') });
+  assert.equal(od.ok, true, JSON.stringify(od));
+  const jd = await g2.call('joinRoom', { code: od.code, name: 'Pk_DGst' });
+  assert.equal(jd.daily, true, JSON.stringify(jd));
+  assert.deepEqual(sorted(await gamesOf(jd.game)), sorted(nine), 'a daily code\'s match deals from the set');
+  // Find opponent and Daily Random take no set
+  const m1 = await player('Pk_M1'), m2 = await player('Pk_M2');
+  let ra = { status: 'searching' }, rb = ra;
+  for (let k = 0; k < 20 && (ra.status !== 'matched' || rb.status !== 'matched'); k++) [ra, rb] = await Promise.all([m1.call('findMatch', { pick: nine.join(' ') }), m2.call('findMatch', { pick: nine.join(' ') })]);
+  assert.deepEqual(sorted(await gamesOf(ra.game)), sorted(rel), 'Find opponent: every released game');
+  const q1 = await player('Pk_Q1'), q2 = await player('Pk_Q2');
+  await q1.call('dailySeek', { pick: nine.join(' ') });
+  const p = await q2.call('dailySeek', { pick: nine.join(' ') });
+  assert.equal(p.paired, true, JSON.stringify(p));
+  assert.ok((await gamesOf(p.game)).length > 9, 'Daily Random: not the set');
+});
