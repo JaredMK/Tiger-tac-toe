@@ -7118,6 +7118,20 @@ main.scr.mini:has(.g-shk.run) .back { visibility: hidden; pointer-events: none; 
 .g-shk .shkbtn { height: 54px; }
 .tshkw2.col .tpic { width: 60cqw; } .tshk { width: 100%; display: block; } .tshkw { fill: var(--sea); stroke: var(--ink); stroke-width: 2; } .tshkr { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; opacity: .55; } .tshkb { fill: #8da1b5; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; } .tshkf { fill: #6f8499; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; } .tshkm { fill: #fff; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .tshke { fill: #fff; stroke: var(--ink); stroke-width: 1; } .tshkn { fill: var(--ink); } .tshkg { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linecap: round; opacity: .6; } .tshkx { fill: var(--x); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .tshko path, .tshko circle { fill: var(--o); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
 /* [/hippo] */
+/* [frenzy] Fish Frenzy (src/games/frenzy/view.js): the sea is a canvas; a round under way holds the player to the square */
+.g-ff { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 8px; }
+.g-ff > * { flex: none; }
+.g-ff .ffbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.fffield { position: relative; width: min(100cqw, calc(100cqh * 100 / 120)); aspect-ratio: 100 / 120; border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #4fb4dd; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+main.scr.mini:has(.g-ff.run), main.scr.mini:has(.g-ff.run) * { touch-action: none; -webkit-user-select: none; user-select: none; }
+main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }   /* a round under way: held to the square until it goes in */
+.ffcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ffline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.ffline.ok { color: var(--green); } .ffline.no { color: var(--muted); }
+.g-ff .ffbtn { height: 54px; }
+.tffw2.col .tpic { width: 60cqw; } .tff { width: 100%; display: block; } .tffw { fill: var(--sea); stroke: var(--ink); stroke-width: 2; } .tffs { fill: #f3dfa6; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .tffu { fill: none; stroke: #fff; stroke-width: 1; opacity: .75; } .tffg { fill: #74dc9f; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+.tffp .tffb, .tffp .tfft { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .tffp.X .tffb, .tffp.X .tfft { fill: var(--x); } .tffp.O .tffb, .tffp.O .tfft { fill: var(--o); } .tffe { fill: #fff; stroke: var(--ink); stroke-width: .8; vector-effect: non-scaling-stroke; } .tffi { fill: var(--ink); }
+/* [/frenzy] */
 /* Rock Paper Scissors, opponent picks: the row that sets the other player's next throw (small hands), lit until one is chosen */
 .rpsset { display: grid; grid-template-columns: auto repeat(3, 44px); gap: 6px; align-items: center; justify-content: center; height: 46px; flex: none; }
 .rpssetl { font: 700 14px/1.1 'Comic Neue', 'Comic Sans MS', sans-serif; white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }

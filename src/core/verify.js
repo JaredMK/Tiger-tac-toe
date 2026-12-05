@@ -19,6 +19,7 @@ import { brkRaw } from '../games/bricks/rules.js';
 import { rhRaw } from '../games/roadhop/rules.js';
 import { hippoRaw } from '../games/hippo/rules.js';
 import { sharkRaw } from '../games/shark/rules.js';
+import { frenzyRaw } from '../games/frenzy/rules.js';
 import { snakeRunMs } from '../games/snake/rules.js';
 import { pushRunMs } from '../games/pusher/rules.js';
 

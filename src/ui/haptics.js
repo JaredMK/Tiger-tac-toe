@@ -54,6 +54,8 @@ for (const n of ['hpChomp', 'hpClear']) RESULT_SOUNDS.add(n);   // [hippo] resul
 for (const n of ['hpYuck']) BAD_SOUNDS.add(n);   // [hippo] bad
 for (const n of ['skChomp', 'skClear']) RESULT_SOUNDS.add(n);   // [shark] results
 for (const n of ['skYuck']) BAD_SOUNDS.add(n);   // [shark] bad
+for (const n of ['ffGrow', 'ffTop']) RESULT_SOUNDS.add(n);   // [frenzy] results
+for (const n of ['ffChomp']) BAD_SOUNDS.add(n);   // [frenzy] bad
 for (const n of ['pgMock']) BAD_SOUNDS.add(n);   // Pig's pig-out
 //
 for (const n of []) RESULT_SOUNDS.add(n);   // [rally] results

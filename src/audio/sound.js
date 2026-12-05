@@ -756,6 +756,11 @@ def('skChomp', 0.24, (c, d, t) => { sfxNoise(c, d, t, .04, { f: 800, filter: 'lo
 def('skYuck', 0.42, (c, d, t) => { sfxTone(c, d, t, 330, .14, { to: 190, type: 'sawtooth', vol: .34, att: .005 }); sfxTone(c, d, t + .15, 220, .22, { to: 110, type: 'sawtooth', vol: .34, att: .005 }); sfxNoise(c, d, t, .06, { f: 600, filter: 'lowpass', vol: .4, att: .002 }); }, { level: .5 });   // the other colour bitten: a sour two-note "bleh" down
 def('skSpit', 0.2, (c, d, t) => { sfxNoise(c, d, t, .09, { f: 1400, to: 3200, q: 1.1, vol: .4, att: .004 }); sfxTone(c, d, t + .03, 480, .12, { to: 880, type: 'triangle', vol: .3, att: .004 }); }, { level: .42 });   // a fish coughed back into the sea: a "ptoo" and a plip
 def('skClear', 0.6, (c, d, t) => { [523, 659, 784, 1047].forEach((f, i) => sfxTone(c, d, t + i * .085, f, .12, { type: 'triangle', vol: .36, att: .004 })); sfxTone(c, d, t + .38, 150, .2, { to: 90, vol: .4, att: .01 }); }, { level: .55 });   // every fish eaten: four notes up and a contented low burp
+// [frenzy] Fish Frenzy
+def('ffGulp', 0.17, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 900, filter: 'lowpass', vol: .4, att: .002 }); sfxTone(c, d, t, 330, .06, { to: 170, vol: .5, att: .002 }); sfxTone(c, d, t + .06, 480, .08, { to: 820, type: 'triangle', vol: .3, att: .004 }); }, { level: .45 });   // a smaller fish eaten: a quick gulp down and a bubble up (higher for each one eaten in the round)
+def('ffGrow', 0.36, (c, d, t) => { [523, 698, 932].forEach((f, i) => sfxTone(c, d, t + i * .07, f, .13, { to: f * 1.06, type: 'triangle', vol: .34, att: .004 })); sfxNoise(c, d, t + .05, .18, { f: 1800, to: 4200, q: 1, vol: .12, att: .03 }); }, { level: .5 });   // grown past a size of fish (it is food now): three notes swelling up
+def('ffChomp', 0.42, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 700, filter: 'lowpass', vol: .8, att: .001 }); sfxTone(c, d, t, 210, .1, { to: 70, vol: .65, att: .002 }); sfxNoise(c, d, t + .11, .05, { f: 500, filter: 'lowpass', vol: .6, att: .001 }); sfxTone(c, d, t + .11, 150, .22, { to: 50, type: 'sawtooth', vol: .34, att: .004 }); }, { level: .6 });   // eaten by a bigger fish: two snaps of the jaws and a low gulp
+def('ffTop', 0.56, (c, d, t) => { [587, 740, 880, 1175].forEach((f, i) => sfxTone(c, d, t + i * .08, f, .12, { type: 'triangle', vol: .36, att: .004 })); sfxTone(c, d, t + .36, 1568, .18, { type: 'triangle', vol: .26, att: .004 }); }, { level: .55 });   // the target reached: five notes up
 // [coinrace] Coin Flip Race
 def('crHit', 0.26, (c, d, t) => { sfxNoise(c, d, t, .015, { f: 5200, q: 2, vol: .3, att: .001 }); sfxTone(c, d, t, 2640, .22, { vol: .36 }); sfxTone(c, d, t, 3960, .14, { vol: .16 }); }, { level: .45, vary: true });   // a coin landing right side up: a bright ringing clink (played higher down a run)
 def('crMiss', 0.1, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 1500, filter: 'lowpass', vol: .4, att: .001 }); sfxTone(c, d, t, 520, .07, { to: 380, vol: .26, att: .002 }); }, { level: .36, vary: true });   // a coin landing wrong side up: a dull flat tick
@@ -806,6 +811,7 @@ TAP_SOUND['brl-fire'] = null;
 TAP_SOUND['lu-flip'] = null;   // a Game lineup card turning over: its own flip (ui/lineup.js flipCard), never the click as well   // [barrel] Barrel Launch's Fire: the shot's own thump, from its press
 TAP_SOUND['mp-go'] = null;   // [mpaint] Maze Paint's arrows: the roll's own sounds
 TAP_SOUND['hgb-go'] = null;   // [hippo] Hippo Gobble's Go and, in a round, Chomp!: the round's own sounds (go, the lunge)
+TAP_SOUND['ff-go'] = null;   // [frenzy] Fish Frenzy's Go: the round's own start sound
 TAP_SOUND['bx-pick'] = null; TAP_SOUND['bx-at'] = null; TAP_SOUND['bx-go'] = null;   // [blox] Blocks: picking a shape, moving its ghost and Place play their own sounds
 // A press on a Comic Chaos screen (main.cc): the bam for the one big action, the zip going back, the pip-pip for an
 // option picked, the blip for every other panel.

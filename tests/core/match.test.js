@@ -80,7 +80,7 @@ test('setup: the app opens on the main menu with default names and every game ti
   assert.equal(st.screen, 'menu', 'the main menu comes first');
   assert.deepEqual(st.setup.names, { X: 'X', O: 'O' });
   assert.deepEqual(L.enabledGames(st.setup), L.TYPES);
-  assert.equal(L.TYPES.length, 122);
+  assert.equal(L.TYPES.length, 123);
   assert.ok(st.setup.games.coins && st.setup.games.pig && st.setup.games.hunt && st.setup.games.snakes && st.setup.games.bump, 'the newer games are on by default');
   assert.ok(st.setup.games.bj && st.setup.games.bus && st.setup.games.rl, 'and the card games and the wheel too');
   assert.ok(L.TEST_TYPES.every(t => st.setup.games[t] && L.TYPES.includes(t)), 'the games on test are in the pool and on by default (for the admin, who alone sees them)');
@@ -722,6 +722,7 @@ test('an online move is checked for the turn and the rules, then settled: the tu
   const st = matchWith(['ttt', 'wordle', 'hangman', 'pig', 'memory', 'ttt', 'ttt', 'ttt', 'ttt'], lcg(3));
   st.squares[4].mini = L.newMini('memory', lcg(5));   // (its own deal: the match's deal moves with every game added)
   st.squares[1].mini.word = 'CRANE'; st.squares[2].mini.word = 'APPLE';
+  st.squares[4].mini = L.newMini('memory', lcg(5));   // (its own deal: the match's rng moves with the number of games, and cards 3 and 5 must not be a pair)
   st.id = 'm'; st.seq = 0; st.recent = [];
   let rec = L.matchRecord(st);
   assert.equal(L.applyOnlineMove(rec, 'O', 0, 4, lcg(1)).reason, 'turn', 'not O\'s turn');

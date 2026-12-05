@@ -238,6 +238,12 @@ Race Play: You each have the same cards, laid out your own way. Flip two of your
 Race Win: Find a matching pair first.
 Lineup card: Flip two cards at a time. Find a matching pair to win.
 
+## Fish Frenzy [frenzy]
+Category: More skill
+Play: A turn is one round of up to {secs} seconds. Drag or tap and your fish swims to your finger. Touch a smaller fish (green) to eat it: you score and grow, so bigger fish become food. Touch a fish your size or bigger (purple) and your round is over. {keepText}
+Win: {winText}{evenText}
+Lineup card: Steer your fish through the frenzy. Eat the smaller fish to grow, dodge the bigger ones. Score the target first.
+
 ## Five Letters [wordle]
 Category: More brain
 Play: Guess a 5-letter word. Green: right spot. Blue: wrong spot. Grey: not in the word.
