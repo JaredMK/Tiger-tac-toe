@@ -1,24 +1,30 @@
 'use strict';
-// Simulations: Hippo Gobble. Slow, so never part of npm test:
-// npm run sim -- hippo
+// Simulations: Hippo Gobble (the December 2026 rework: the hippo fixed at its bank, lunging). Slow, so never part of
+// npm test:  npm run sim -- hippo
 // The computer against itself on tests/sim/duel.js (the targets: a median of 3 to 6 turns each, the first mover 45 to
-// 60%). The computer stands in for a finger: it looks again every so often, aims a little off and notices a ball of
-// the other colour coming most of the time (Normal: every 380 ms, 8 units off, 75%). December 2026:
-//   the defaults (16 balls each, 12 of the other colour in a pond each, balls at 24 units a second, the hippo at 28,
-//   a mouth of 4.5, a wrong bite ends the round), Normal v Normal, 1,500 squares:
-//     4.0 turns each (median 4; the winner's median 4), first mover 58.6%; a first round eats 5.6 of 16 in about 4 s
-//     (a round nearly always ends on a wrong bite, so the 30 s limit is a ceiling that hardly ever binds)
-//   Hard v Hard: 3.1 turns (median 3), 57% · Easy v Easy: 5.0 turns (median 5), 57%
-//   Hard beats Normal 68%, Normal beats Easy 64%
-//   12 balls: 3.5 turns, 55% · 20 balls: 4.5 turns, 57% · 14 of the other colour: 4.8 turns, 56% · 8: 2.6 turns, 56%
-//   ONE SHARED POND (the other colour is what the other player has left): 2.7 turns (median 2.5), first mover 50%:
-//     the fairest, but short of the 3-turn floor: a player ahead empties the other's pond of danger, so the one behind
-//     catches up and squares end in a rush. A pond each is the default (the owner's ask, and the longer square).
-//   Equal turns (a pond each): 4.2 turns, first mover 52%, but 15% of squares drawn (reset): off by default.
-//   A wrong bite that only spits one back, or stuns: every round then runs its whole time and adds about the same,
-//     so a 30 s round nearly clears a pond in a turn (spit: 1.2 turns each, first mover 75%). With short rounds:
-//     spit, 8 s: 4.0 turns, 55% (53% with equal turns, 13% draws); stun, 6 s: 3.3 turns, 66%. So 'end' is the
-//     default: it is what keeps a 30 s round from deciding the square.
+// 60%). The computer stands in for a finger: it looks every so often, judges the moment of the snap a little off and
+// notices the other mark in the bite most of the time (Normal: every 260 ms, 90 ms off, 75%). December 2026:
+//   the defaults (12 pieces each, 12 of the other mark in a pond each, food at 24 units a second, reach 52, a bite 28
+//   wide, aimed up to 34 to a side, 900 ms between lunges, an 8 s round, each of the other mark bitten puts 1 back),
+//   Normal v Normal, 1,500 squares:
+//     4.4 turns each (median 4; the winner's median 4), first mover 55.4%; a first round is 6.8 lunges that eat 11.3,
+//     bite 5.0 of the other mark and keep 6.4 of 12 (a bite this wide is rarely clean: that is the game)
+//   Hard v Hard: 3.5 turns (median 3.5), 54% · Easy v Easy: 5.3 turns (median 4.5), 53%
+//   Hard beats Normal 62%, Normal beats Easy 60%
+//   16 pieces: 4.7 turns, 57% · 8 of the other mark: 2.6 turns, 60% · 16 of the other mark: 10 turns, 54%
+//   a 6 s round: 5.9 turns, 53% · a 10 s round: 3.6 turns, 56%
+//   a bite 20 wide (with the 8 s round): 3.0 turns, 60%; (with a 6 s round: 4.0 turns, 59%)
+//   THE PENALTY DECIDES THE LENGTH: none: 1.4 turns each, first mover 84% (a round clears a pond); 2 put back: a
+//     median 14 turns (with 12 of the other mark about, a round can lose as much as it gains). 1 is the default.
+//   straight ahead only (aim 0): a median 12.5 turns, 52% (one spot to watch: the board game's way, but long here)
+//   ONE SHARED POND (the other mark is what the other player has left): 2.0 turns each (median 2), first mover 53.5%:
+//     under the 3-turn floor (whoever is ahead leaves the other an emptier, cleaner pond, so squares end in a rush).
+//     A pond each is the default.
+//   Equal turns (a pond each): 4.6 turns, first mover 49.7%, 10% of squares drawn (reset): off by default.
+// Every round runs its whole time and adds about the same, which is the shape that favours the first to move
+// (CLAUDE.md): what keeps it under 60% here is the short round, as many of the other mark as of your own (so few
+// bites are clean, and a round's gain varies a lot), and the piece put back. Equal turns (a setting) takes the rest
+// away at the cost of drawn squares.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');
@@ -28,9 +34,9 @@ const { duel, line } = require('./duel.js');
 
 function solo(level, N, tune) {
   E.setTune('hippo', tune || null);
-  const ends = {}; let got = 0, secs = 0;
-  try { for (let s = 0; s < N; s++) { const m = E.newMini('hippo', E.makeRng('so' + s)), r = R.hippoAi(m, 'X', E.makeRng('x' + s), R.hippoHand(m, level)); ends[r.move.end] = (ends[r.move.end] || 0) + 1; got += r.sim.ate; secs += r.move.steps / R.HIP.hz; } } finally { E.setTune('hippo', null); }
-  return `a wrong bite ${(100 * (ends.bite || 0) / N).toFixed(0)}%, out of time ${(100 * (ends.time || 0) / N).toFixed(0)}%, all eaten ${(100 * (ends.won || 0) / N).toFixed(0)}%; ${(got / N).toFixed(2)} eaten a first round, ${(secs / N).toFixed(1)} s`;
+  let got = 0, net = 0, lunges = 0, bites = 0;
+  try { for (let s = 0; s < N; s++) { const m = E.newMini('hippo', E.makeRng('so' + s)), r = R.hippoAi(m, 'X', E.makeRng('x' + s), R.hippoHand(m, level)); got += r.sim.got; net += r.sim.ate; lunges += r.sim.lunges; bites += r.sim.bites; } } finally { E.setTune('hippo', null); }
+  return `${(lunges / N).toFixed(1)} lunges, ${(got / N).toFixed(2)} eaten, ${(bites / N).toFixed(2)} of the other mark bitten, ${(net / N).toFixed(2)} kept`;
 }
 test('hippo gobble: Normal against Normal: it ends, a median of 3 to 6 turns each, the first mover 45 to 60%', () => {
   console.log('  a first round, normal: ' + solo('normal', 400));
@@ -42,16 +48,17 @@ test('hippo gobble: other settings and levels (reported)', () => {
   console.log('  a first round, hard: ' + solo('hard', 300)); console.log('  a first round, easy: ' + solo('easy', 300));
   console.log(line('hard v hard', duel('hippo', 'hard', 'hard', 1000, null, { cap: 400 })));
   console.log(line('easy v easy', duel('hippo', 'easy', 'easy', 1000, null, { cap: 400 })));
-  console.log(line('12 balls', duel('hippo', 'normal', 'normal', 1000, { balls: 12 }, { cap: 400 })));
-  console.log(line('20 balls', duel('hippo', 'normal', 'normal', 1000, { balls: 20 }, { cap: 400 })));
-  console.log(line('8 of the other colour', duel('hippo', 'normal', 'normal', 1000, { hazards: 8 }, { cap: 400 })));
-  console.log(line('14 of the other colour', duel('hippo', 'normal', 'normal', 1000, { hazards: 14 }, { cap: 400 })));
+  console.log(line('16 pieces', duel('hippo', 'normal', 'normal', 1000, { balls: 16 }, { cap: 400 })));
+  console.log(line('8 of the other mark', duel('hippo', 'normal', 'normal', 1000, { hazards: 8 }, { cap: 400 })));
+  console.log(line('16 of the other mark', duel('hippo', 'normal', 'normal', 1000, { hazards: 16 }, { cap: 400 })));
+  console.log(line('a 6 s round', duel('hippo', 'normal', 'normal', 1000, { secs: 6 }, { cap: 400 })));
+  console.log(line('a 10 s round', duel('hippo', 'normal', 'normal', 1000, { secs: 10 }, { cap: 400 })));
+  console.log(line('no penalty', duel('hippo', 'normal', 'normal', 1000, { penalty: 0 }, { cap: 400 })));
+  console.log(line('2 put back', duel('hippo', 'normal', 'normal', 1000, { penalty: 2 }, { cap: 600 })));
+  console.log(line('straight ahead only (aim 0)', duel('hippo', 'normal', 'normal', 600, { aim: 0 }, { cap: 600 })));
+  console.log(line('a bite 20 wide', duel('hippo', 'normal', 'normal', 1000, { bite: 20 }, { cap: 400 })));
   console.log(line('one shared pond', duel('hippo', 'normal', 'normal', 1500, { boards: 'shared' }, { cap: 400 })));
   console.log(line('equal turns', duel('hippo', 'normal', 'normal', 1000, { even: 'on' }, { cap: 400 })));
-  console.log(line('spit, 8 s rounds', duel('hippo', 'normal', 'normal', 600, { penalty: 'spit', secs: 8 }, { cap: 400 })));
-  console.log(line('spit, 8 s rounds, equal turns', duel('hippo', 'normal', 'normal', 600, { penalty: 'spit', secs: 8, even: 'on' }, { cap: 400 })));
-  console.log(line('stun, 6 s rounds', duel('hippo', 'normal', 'normal', 600, { penalty: 'stun', secs: 6 }, { cap: 400 })));
-  console.log(line('spit, 30 s rounds', duel('hippo', 'normal', 'normal', 200, { penalty: 'spit' }, { cap: 400 })));
 });
 test('hippo gobble: the levels: Hard beats Normal, Normal beats Easy (the first mover alternating)', () => {
   const share = (a, b) => { const x = duel('hippo', a, b, 600, null, { seed: 'a', cap: 400 }), y = duel('hippo', b, a, 600, null, { seed: 'b', cap: 400 }); return (x.first + (1 - y.first)) / 2; };

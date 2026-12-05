@@ -128,6 +128,7 @@ import * as tlR from './timeline/rules.js'; import * as tlA from './timeline/ai.
 import * as rhR from './roadhop/rules.js'; import * as rhA from './roadhop/ai.js'; import * as rhM from './roadhop/meta.js'; add('roadhop', rhR, rhA, rhM);
 import * as crR from './coinrace/rules.js'; import * as crA from './coinrace/ai.js'; import * as crM from './coinrace/meta.js'; add('coinrace', crR, crA, crM);
 import * as hippoR from './hippo/rules.js'; import * as hippoA from './hippo/ai.js'; import * as hippoM from './hippo/meta.js'; add('hippo', hippoR, hippoA, hippoM);
+import * as sharkR from './shark/rules.js'; import * as sharkA from './shark/ai.js'; import * as sharkM from './shark/meta.js'; add('shark', sharkR, sharkA, sharkM);
 import * as colorwarsR from './colorwars/rules.js'; import * as colorwarsA from './colorwars/ai.js'; import * as colorwarsM from './colorwars/meta.js'; add('colorwars', colorwarsR, colorwarsA, colorwarsM);
 import * as gumR from './gumball/rules.js'; import * as gumA from './gumball/ai.js'; import * as gumM from './gumball/meta.js'; add('gumball', gumR, gumA, gumM);
 import * as mtR from './mtiles/rules.js'; import * as mtA from './mtiles/ai.js'; import * as mtM from './mtiles/meta.js'; add('mtiles', mtR, mtA, mtM);

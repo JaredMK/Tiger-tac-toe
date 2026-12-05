@@ -354,9 +354,9 @@ Lineup card: Guess the number and hear higher or lower. Find it before your gues
 
 ## Hippo Gobble [hippo]
 Category: More skill
-Play: A turn is one round of up to {secs} seconds. Drag or tap and your hippo swims to your finger. Touch a ball of your colour to eat it: eaten balls stay eaten. {penaltyText}
-Win: First to eat all {balls} balls of their colour.{evenText}
-Lineup card: Steer your hippo round the pond and gobble every ball of your colour. One bite of the other colour ends your round.
+Play: A turn is one round of {secs} seconds. Your hippo stays at your side of the pond. Tap and it lunges out and takes a big bite{aimText}. Food with your mark caught in the bite is eaten, and stays eaten. {penaltyText}
+Win: First to eat all {balls} pieces with their mark.{evenText}
+Lineup card: Tap and your hippo lunges for a big bite. Gobble all the food with your mark; bite the other and one comes back.
 
 ## History Line [timeline]
 Category: More brain
@@ -671,6 +671,12 @@ Category: More skill
 Play: Drag one straight line across your shape to cut it into two equal halves. The nearer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
 Win: First to {target} points.
 Lineup card: Cut your shape in two with one straight line. The nearer to half and half, the more you score.
+
+## Shark Snack [shark]
+Category: More skill
+Play: A turn is one round of {secs} seconds. Drag or tap and your shark swims to your finger. Touch a fish of your colour to eat it: eaten fish stay eaten. {penaltyText}
+Win: First to eat all {balls} fish of their colour.{evenText}
+Lineup card: Steer your shark and snap up every little fish of your colour. Bite the other colour and one of yours swims free.
 
 ## Shell Game [shell]
 Category: More skill

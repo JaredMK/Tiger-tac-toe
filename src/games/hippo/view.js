@@ -1,14 +1,17 @@
 // Hippo Gobble: the screen, the miniature, the move's words and sounds, and this phone's round.
-// The field is a canvas: a pond seen from above. The balls are discs in their players' colours with the drawn mark
-// (the mover's own ringed in light: eat these; the other colour's ringed dark and dashed: keep away). The hippo is an
-// original drawing in the mover's colour: a round body, a head with ears, eyes and a broad snout; its head turns to
-// the nearest ball of its own colour and its mouth opens as that ball comes near; a ball eaten is a gulp (the cheeks
-// swell), a splash and a +1; a wrong bite is a YUCK! (its eyes crossed out, stars round its head while stunned).
+// The field is a canvas: a pond seen from above with the mover's bank along the bottom. The food is discs in the
+// players' colours with the drawn mark (the mover's own ringed in light: eat these; the other mark's ringed dark and
+// dashed: leave them). The hippo is an original drawing in the mover's colour and it never leaves its bank: its body
+// sits in the mud, and a tap shoots its head out on its neck, jaws wide, to snap shut where the bite lands (a ring
+// closes on the bite zone, so what was caught is plain); then it draws back. Food eaten is a gulp, a splash and a
+// +1; the other mark bitten is a YUCK! (its eyes crossed out, green about the gills) and the piece put back pops out
+// of its mouth with a -1. A faint dotted arc shows where bites can land.
 // This phone's round is live from Go (ui/round.js), stepped with the engine's own simulation (rules.js: fixed steps,
-// the finger's place logged at its step), so it goes in as its inputs and the server plays them through again: drag
-// anywhere on the game, or tap, and the hippo swims there. Someone else's round plays here from its inputs, step for
-// step and twice as fast, then its result; the round this phone just played is not replayed to it.
-import { HIP, hippoBefore, hippoCell, hippoCfg, hippoLog, hippoMs, hippoRaw, hippoStart, hippoStep, hippoUnlog } from './rules.js';
+// each lunge logged at its step with its aim), so it goes in as its inputs and the server plays them through again:
+// tap anywhere on the game and the hippo lunges, towards the tap when it is in the pond, straight ahead otherwise.
+// Someone else's round plays here from its inputs, step for step and twice as fast, then its result; the round this
+// phone just played is not replayed to it.
+import { HIP, hippoAim, hippoBefore, hippoBite, hippoCfg, hippoLog, hippoMouth, hippoMs, hippoRaw, hippoReady, hippoStart, hippoStep, hippoUnlog } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { haptic } from '../../net/platform.js';
 import { REDUCED, app, state } from '../../ui/app.js';
@@ -24,33 +27,40 @@ import { skipFlash } from '../../ui/turns.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is a round: played from its inputs, in the flash
-export const HIPV = { gulp: 260, splash: 520, word: 700, near: 16 };   // ms: the gulp, a splash, a burst word; near: the mouth starts to open this far from a meal (units)
+export const HIPV = { gulp: 260, splash: 520, word: 700, snap: 300, early: 8 };   // ms: the gulp, a splash, a burst word, the bite's ring; early: a tap this many steps before the hippo is ready still counts
 const other = p => (p === 'X' ? 'O' : 'X');
-let src = null, hooked = false, ptr = null, mineKey = null, outro = null;   // mineKey: the round this phone just played { sq, p, try }; outro: its last moment, kept while its result shows
+let src = null, hooked = false, mineKey = null, outro = null;   // mineKey: the round this phone just played { sq, p, try }; outro: its last moment, kept while its result shows
 const reps = new WeakMap(), skipped = new WeakSet();
-const isOwn = (a, zoom) => !!(a && a.hp && mineKey && mineKey.sq === zoom && a.hp.by === mineKey.p && a.hp.try === mineKey.try);
+const isOwn = (a, zoom) => !!(a && a.hg && mineKey && mineKey.sq === zoom && a.hg.by === mineKey.p && a.hg.try === mineKey.try);
 const notes = () => ({ fx: [], endN: null, endAtMs: null, ang: -Math.PI / 2, gulpN: -999, biteN: -999 });
 // One step of a round shown here (this phone's own, or a replay's), noting what it did for the drawing and, with
 // `loud`, sounding it (buzzing too for this phone's own).
 function tick(v, d, loud, own) {
-  const sim = v.sim; hippoStep(sim, d);
+  const sim = v.sim, L0 = sim.L; hippoStep(sim, d);
+  const L = sim.L || L0;
+  let ate = 0, yuck = 0;
   for (const [kind, i] of sim.ev) {
-    const b = sim.balls[i]; v.fx.push({ kind, x: b.x, y: b.y, n: sim.n, k: b.k });
-    if (kind === 'eat') { v.gulpN = sim.n; if (loud) SND.play('hpChomp', { rate: 0.9 + Math.min(12, sim.got) * 0.035 }); if (own) haptic('medium'); }
-    else if (kind === 'bite') { v.biteN = sim.n; if (loud) SND.play('hpYuck'); if (own) haptic('error'); }
+    const b = i >= 0 ? sim.balls[i] : null;
+    if (kind === 'lunge') { if (loud) SND.play('hpLunge'); if (own) haptic('tap'); continue; }
+    if (kind === 'miss') { v.fx.push({ kind: 'snap', x: L.bx, y: L.by, n: sim.n, hit: false }); if (loud) SND.play('hpSnap'); continue; }
+    if (kind !== 'bite' || !yuck) v.fx.push({ kind, x: b.x, y: b.y, n: sim.n, k: b.k });   // (one YUCK! a bite, however many of the other mark were in it)
+    if (kind === 'eat') { v.gulpN = sim.n; if (!ate++) { v.fx.push({ kind: 'snap', x: L.bx, y: L.by, n: sim.n, hit: true }); if (loud) SND.play('hpChomp', { rate: 0.9 + Math.min(12, sim.got) * 0.035 }); if (own) haptic('medium'); } }
+    else if (kind === 'bite') { if (!yuck++) { v.biteN = sim.n; if (!ate) v.fx.push({ kind: 'snap', x: L.bx, y: L.by, n: sim.n, hit: true }); if (loud) SND.play('hpYuck'); if (own) haptic('error'); } }
     else if (loud) SND.play('hpSpit');
   }
-  if (v.fx.length > 30) v.fx.splice(0, v.fx.length - 30);
+  if (v.fx.length > 40) v.fx.splice(0, v.fx.length - 40);
   if (sim.end && v.endN == null) { v.endN = sim.n; if (sim.end === 'won') { if (loud) SND.play('hpClear'); if (own) haptic('success'); } else if (sim.end === 'time' && loud) SND.play('thud'); }
 }
 const round = makeRound('hippo', {
   mine: () => !!src && src.mine,
-  begin: (mini, p) => Object.assign(notes(), { sim: hippoStart(mini, p), pairs: [], pend: null, cur: null, endAt: null, try: mini.n[p] }),
+  begin: (mini, p) => Object.assign(notes(), { sim: hippoStart(mini, p), pairs: [], pend: null, endAt: null, try: mini.n[p] }),
   step: (L, ms) => {
     const want = Math.floor(ms * HIP.hz / 1000);
     while (L.sim.n < want && !L.sim.end) {
       let d = null;
-      if (L.pend != null && L.pend !== L.cur && L.sim.n % HIP.every === 0) { d = L.cur = L.pend; L.pairs.push([L.sim.n, d]); }   // (the finger's place, as it changes: at most every HIP.every steps)
+      if (L.pend != null) {                                         // a tap: a lunge when the hippo is ready (one made a moment early waits for it; earlier than that it is dropped)
+        if (hippoReady(L.sim)) { d = L.pend; L.pend = null; L.pairs.push([L.sim.n, d]); } else if (L.sim.cool > HIPV.early) L.pend = null;
+      }
       tick(L, d, true, true);
     }
     if (L.sim.end && L.endAt == null) L.endAt = ms;
@@ -59,24 +69,22 @@ const round = makeRound('hippo', {
   move: L => { mineKey = { sq: L.sq, p: L.p, try: L.try }; outro = { L, sq: L.sq }; return { log: hippoLog(L.pairs), steps: L.sim.n, end: L.sim.end || 'stop', got: L.sim.ate }; },
   go: () => go(),
 });
-function place(e) {                                                 // the finger's place in the pond
-  const L = round.live, cv = app && app.querySelector ? app.querySelector('canvas.hpcv') : null;
-  if (!L || !cv) return;
-  const b = cv.getBoundingClientRect(); if (b.width < 2) return;
-  L.pend = hippoCell((e.clientX - b.left) / b.width * HIP.W, (e.clientY - b.top) / b.height * HIP.H);
+function tap(e) {                                                   // a tap: its aim, from where it was in the pond
+  const L = round.live, cv = app && app.querySelector ? app.querySelector('canvas.hgbcv') : null;
+  if (!L) return;
+  let v = HIP.aims;
+  if (cv) { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * HIP.W, y = (e.clientY - b.top) / b.height * HIP.H; if (b.width > 2 && x >= 0 && x <= HIP.W && y >= 0 && y <= HIP.H) v = hippoAim(L.sim.c, x, y); }
+  L.pend = v;
 }
 function hook() {
   if (hooked || !app || typeof app.addEventListener !== 'function') return;
   hooked = true;
-  const on = e => !!round.live && state.screen === 'mini' && runInputAt(e.target) && e.target.closest && !!e.target.closest('.g-hp');
-  app.addEventListener('pointerdown', e => { if (!on(e)) return; ownPress(); ptr = e.pointerId; place(e); e.preventDefault(); }, { passive: false });
-  app.addEventListener('pointermove', e => { if (ptr === e.pointerId && round.live) place(e); });
-  const up = e => { if (ptr === e.pointerId) ptr = null; };
-  app.addEventListener('pointerup', up); app.addEventListener('pointercancel', up);
-  ['touchstart', 'touchmove'].forEach(ev => app.addEventListener(ev, e => { if (round.live && runInputAt(e.target) && e.target.closest && e.target.closest('.g-hp') && e.cancelable) e.preventDefault(); }, { passive: false }));
+  const on = e => !!round.live && state.screen === 'mini' && runInputAt(e.target) && e.target.closest && !!e.target.closest('.g-hgb');
+  app.addEventListener('pointerdown', e => { if (!on(e)) return; ownPress(); tap(e); e.preventDefault(); }, { passive: false });
+  ['touchstart', 'touchmove'].forEach(ev => app.addEventListener(ev, e => { if (round.live && runInputAt(e.target) && e.target.closest && e.target.closest('.g-hgb') && e.cancelable) e.preventDefault(); }, { passive: false }));
 }
-export const hippoLive = () => round.live;                          // the round under way on this phone, if any (the browser checks steer by it)
-export const actions = { 'hp-go': () => { ownPress(); if (!round.live) { SND.play('go'); round.start(); } } };
+export const hippoLive = () => round.live;                          // the round under way on this phone, if any (the browser checks play by it)
+export const actions = { 'hgb-go': () => { if (!round.live) { ownPress(); SND.play('go'); round.start(); } } };
 
 // ---- the drawing (u: a pond unit in pixels) ----
 function mark(c, p, x, y, r, w, ink) {
@@ -90,7 +98,6 @@ function ball(c, u, P, who, x, y, r, own, now, i) {
   mark(c, who, x, y, r * 0.36, Math.max(1.1, r * 0.17), P.ink);
   if (own) { c.beginPath(); c.arc(x, y, r * (1.34 + 0.05 * Math.sin(now / 200 + i)), 0, 7); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = Math.max(1.5, r * 0.16); c.stroke(); }
 }
-function star(c, x, y, r, rot) { c.beginPath(); for (let a = 0; a < 10; a++) { const rr = a % 2 ? r * 0.45 : r, an = rot + a * Math.PI / 5; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } c.closePath(); }
 function burst(c, u, x, y, k, col, P, word) {
   c.save(); c.translate(x, y); c.rotate(-0.1); c.globalAlpha = k > 0.75 ? Math.max(0, 1 - (k - 0.75) / 0.25) : 1; c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, u * 0.6); c.lineJoin = 'round';
   const s = 0.6 + 0.5 * Math.min(1, k * 5), len = Math.max(1, word.length / 5);
@@ -98,97 +105,115 @@ function burst(c, u, x, y, k, col, P, word) {
   c.font = `400 ${Math.round(7.6 * u * s)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText(word, 0, u * 0.5);
   c.restore();
 }
-// The hippo from above, its mouth's middle at (0, 0), facing along +x: a round body with four feet and a tail, a
-// head with ears behind, eyes bulging at its sides and a broad snout with two nostril bumps. Its mouth opens forwards:
-// the lower jaw slides out from under the snout, showing the dark of its mouth, its tongue and two tusks.
-// r: the mouth's reach (px); open: 0 shut to 1 wide; gulp: 0..1 through a swallow; sick: a wrong bite just made;
-// T: a clock for what wobbles (ms); swim: its feet paddle.
-function hippo(c, P, col, r, open, gulp, sick, T, swim) {
-  const lw = Math.max(1.6, r * 0.13), puff = gulp > 0 ? 1 + 0.18 * Math.sin(Math.PI * gulp) : 1, light = 'rgba(255,255,255,.34)';
+function word(c, u, P, txt, x, y, col, alpha) {
+  c.font = `400 ${Math.round(6.6 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.5 * u; c.strokeStyle = P.ink; c.fillStyle = col; c.globalAlpha = alpha; c.strokeText(txt, x, y); c.fillText(txt, x, y); c.globalAlpha = 1;
+}
+// The hippo's head from above, its mouth's middle at (0, 0), facing along +x: ears behind, eyes bulging at its sides
+// and a broad snout with two nostril bumps. Its mouth opens forwards: the lower jaw slides out from under the snout,
+// showing the dark of its mouth, its tongue and two tusks.
+// r: the head's scale (px); open: 0 shut to 1 wide; gulp: 0..1 through a swallow; sick: the other mark just bitten.
+function head(c, P, col, r, open, gulp, sick) {
+  const lw = Math.max(1.8, r * 0.13), puff = gulp > 0 ? 1 + 0.2 * Math.sin(Math.PI * gulp) : 1, light = 'rgba(255,255,255,.34)';
   const el = (x, y, rx, ry, fill, line) => { c.beginPath(); c.ellipse(x * r, y * r, rx * r, ry * r, 0, 0, 7); if (fill) { c.fillStyle = fill; c.fill(); } if (line !== false) c.stroke(); };
   c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = P.ink; c.lineWidth = lw;
-  const pad = swim ? Math.sin(T / 90) * 0.14 : 0;
-  for (const [fx, fy, s] of [[-3.05, -1.0, 1], [-3.05, 1.0, -1], [-1.75, -1.18, -1], [-1.75, 1.18, 1]]) el(fx + pad * s, fy, 0.42, 0.3, col);   // its feet
-  c.beginPath(); c.moveTo(-3.85 * r, 0); c.quadraticCurveTo(-4.3 * r, Math.sin(T / 120) * 0.3 * r, -4.15 * r, -0.38 * r); c.stroke();          // its little tail
-  el(-2.4, 0, 1.5, 1.2, col);                                       // the body
-  el(-2.75, -0.3, 0.7, 0.4, light, false);
-  for (const s of [-1, 1]) { el(-1.2, s * 0.6, 0.3, 0.26, col); el(-1.2, s * 0.6, 0.13, 0.11, P.pink, false); }   // the ears
+  for (const s of [-1, 1]) { el(-1.25, s * 0.62, 0.32, 0.28, col); el(-1.25, s * 0.62, 0.14, 0.12, P.pink, false); }   // the ears
   if (open > 0.03) {                                                // the lower jaw, out from under the snout
-    el(0.5 + 0.8 * open, 0, 0.64, 0.8, col);
-    el(0.42 + 0.62 * open, 0, 0.2 + 0.42 * open, 0.62, '#7a1f2b');
-    el(0.5 + 0.72 * open, 0, 0.08 + 0.22 * open, 0.34, '#ff7f96', false);
-    if (open > 0.3) for (const s of [-1, 1]) { c.fillStyle = '#fff'; c.lineWidth = lw * 0.7; c.beginPath(); c.roundRect((0.74 + 0.8 * open) * r, (s * 0.44 - 0.11) * r, 0.24 * r, 0.22 * r, 0.06 * r); c.fill(); c.stroke(); c.lineWidth = lw; }   // its two tusks
+    el(0.5 + 0.95 * open, 0, 0.7, 0.86, col);
+    el(0.42 + 0.72 * open, 0, 0.2 + 0.5 * open, 0.68, '#7a1f2b');
+    el(0.5 + 0.84 * open, 0, 0.08 + 0.26 * open, 0.38, '#ff7f96', false);
+    if (open > 0.3) for (const s of [-1, 1]) { c.fillStyle = '#fff'; c.lineWidth = lw * 0.7; c.beginPath(); c.roundRect((0.8 + 0.95 * open) * r, (s * 0.48 - 0.12) * r, 0.26 * r, 0.24 * r, 0.06 * r); c.fill(); c.stroke(); c.lineWidth = lw; }   // its two tusks
   }
-  el(-0.55, 0, 0.78, 0.74 * puff, col);                             // the head
-  el(0.4, 0, 0.74, 0.88 * puff, col);                               // the snout, broader than the head
-  c.fillStyle = col; c.beginPath(); c.rect(-0.45 * r, -0.6 * r, 0.6 * r, 1.2 * r); c.fill();   // (head and snout as one shape)
+  el(-0.55, 0, 0.8, 0.76 * puff, col);                              // the head
+  el(0.4, 0, 0.76, 0.9 * puff, col);                                // the snout, broader than the head
+  c.fillStyle = col; c.beginPath(); c.rect(-0.45 * r, -0.62 * r, 0.6 * r, 1.24 * r); c.fill();   // (head and snout as one shape)
   el(0.46, 0, 0.52, 0.64, light, false);
   for (const s of [-1, 1]) { el(0.86, s * 0.4, 0.2, 0.2, col); el(0.9, s * 0.4, 0.07, 0.1, P.ink, false); }   // the nostrils' bumps
   for (const s of [-1, 1]) {                                        // the eyes, bulging at the head's sides
-    const ex = -0.5, ey = s * 0.56;
-    el(ex, ey, 0.27, 0.27, '#fff');
+    const ex = -0.5, ey = s * 0.58;
+    el(ex, ey, 0.28, 0.28, '#fff');
     if (sick) { c.lineWidth = lw * 0.8; c.beginPath(); c.moveTo((ex - 0.13) * r, (ey - 0.13) * r); c.lineTo((ex + 0.13) * r, (ey + 0.13) * r); c.moveTo((ex + 0.13) * r, (ey - 0.13) * r); c.lineTo((ex - 0.13) * r, (ey + 0.13) * r); c.stroke(); c.lineWidth = lw; }
     else el(ex + 0.1, ey, 0.12, 0.12, P.ink, false);
   }
-  if (sick) el(0.1, 0, 0.95, 0.7, 'rgba(110,190,80,.42)', false);   // (green about the gills)
+  if (sick) el(0.1, 0, 0.95, 0.7, 'rgba(120,200,90,.3)', false);   // (green about the gills)
 }
-const PADS = [[7, 56, 5.6, 0.5], [90, 20, 5.2, 2.2], [13, 97, 5.6, 4], [88, 100, 6.8, 1.2]];   // lily pads by the banks: [x, y, size, turn]
+const PADS = [[7, 52, 5.6, 0.5], [91, 18, 5.2, 2.2], [9, 12, 4.4, 4], [93, 76, 5.4, 1.2]];   // lily pads by the banks: [x, y, size, turn]
 function pond(c, W, H, u, P, now) {
-  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6cc7e6'); g.addColorStop(1, '#3a9ccc'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const F = HIP.floor * u, g = c.createLinearGradient(0, 0, 0, F); g.addColorStop(0, '#6cc7e6'); g.addColorStop(1, '#3a9ccc'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = Math.max(1, 0.5 * u); c.lineCap = 'round';
-  for (let k = 0; k < 9; k++) { const x = ((k * 37 + 11) % 90 + 5) * u, y = ((k * 53 + 17) % 100 + 6) * u, w = (4 + (k % 3) * 2) * u, s = REDUCED ? 0 : Math.sin(now / 900 + k) * u; c.beginPath(); c.moveTo(x - w + s, y); c.quadraticCurveTo(x + s, y - 1.2 * u, x + w + s, y); c.stroke(); }   // ripples
+  for (let k = 0; k < 8; k++) { const x = ((k * 37 + 11) % 90 + 5) * u, y = ((k * 53 + 17) % 84 + 6) * u, w = (4 + (k % 3) * 2) * u, s = REDUCED ? 0 : Math.sin(now / 900 + k) * u; c.beginPath(); c.moveTo(x - w + s, y); c.quadraticCurveTo(x + s, y - 1.2 * u, x + w + s, y); c.stroke(); }   // ripples
   for (const [x, y, s, t] of PADS) {
     c.fillStyle = '#4fae5d'; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.2, 0.45 * u); c.lineJoin = 'round';
     c.beginPath(); c.moveTo(x * u, y * u); c.arc(x * u, y * u, s * u, t, t + 5.6); c.closePath(); c.fill(); c.stroke();
     c.strokeStyle = 'rgba(22,18,16,.25)'; c.beginPath(); c.moveTo(x * u, y * u); c.lineTo((x + Math.cos(t + 2.8) * s * 0.8) * u, (y + Math.sin(t + 2.8) * s * 0.8) * u); c.stroke();
   }
 }
+// The mover's bank along the bottom: mud with a wavy edge and reeds at its corners.
+function bank(c, W, H, u, P) {
+  const F = HIP.floor * u;
+  c.fillStyle = '#b98f5c'; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.6, 0.6 * u); c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(-2 * u, F + 1.5 * u); for (let x = 0; x <= 100; x += 10) c.quadraticCurveTo((x + 5) * u, F + (x % 20 ? -0.6 : 2.6) * u, (x + 10) * u, F + 1.5 * u); c.lineTo(W + 2 * u, H + 2 * u); c.lineTo(-2 * u, H + 2 * u); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(22,18,16,.12)'; for (const [x, y, r] of [[14, 104, 2.2], [27, 100.5, 1.3], [78, 103, 1.8], [90, 100, 1.2]]) { c.beginPath(); c.ellipse(x * u, y * u, r * 1.6 * u, r * 0.7 * u, 0, 0, 7); c.fill(); }
+  for (const [x, lean] of [[5, -1], [9.5, 0.4], [91, -0.4], [95.5, 1]]) {   // reeds
+    c.strokeStyle = P.ink; c.lineWidth = Math.max(3, 1.5 * u); c.lineCap = 'round'; c.beginPath(); c.moveTo(x * u, 109 * u); c.quadraticCurveTo((x + lean) * u, 100 * u, (x + lean * 2) * u, 91 * u); c.stroke();
+    c.strokeStyle = '#4fae5d'; c.lineWidth = Math.max(1.4, 0.8 * u); c.stroke();
+    c.fillStyle = '#8a5a34'; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.2, 0.45 * u); c.beginPath(); c.ellipse((x + lean * 2) * u, 89.5 * u, 1.3 * u, 3 * u, lean * 0.12, 0, 7); c.fill(); c.stroke();
+  }
+}
 // A pond at one moment: sim (a round as it stands), frac (how far into its next step), v its notes (the effects, the
 // head's turn), now for what breathes.
 function scene(c, W, H, P, sim, frac, v, now) {
-  const u = W / HIP.W, Q = HIP.Q, by = sim.p, q = other(by), k = u / Q, br = HIP.ball * u, back = sim.end ? 0 : 1 - frac;
-  pond(c, W, H, u, P, now);
+  const u = W / HIP.W, Q = HIP.Q, by = sim.p, q = other(by), k = u / Q, br = HIP.ball * u, back = sim.end ? 0 : 1 - frac, cfg = sim.c, col = by === 'O' ? P.O : P.X;
+  pond(c, W, H, u, P, now); bank(c, W, H, u, P);
   const T = sim.end && v && v.endAtMs != null ? sim.n + (now - v.endAtMs) * HIP.hz / 1000 : sim.n + (sim.end ? 0 : frac), ms = n => (T - n) * 1000 / HIP.hz;   // the round's clock, in steps, running on past its end for the last effects
-  const hx = (sim.px + (sim.hx - sim.px) * (sim.end ? 1 : frac)) * k, hy = (sim.py + (sim.hy - sim.py) * (sim.end ? 1 : frac)) * k;
-  let near = null, nd = Infinity;
+  const px = HIP.px * u, py = HIP.py * u;
+  c.setLineDash([0.1, 3.4 * u]); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1.6, 0.9 * u); c.beginPath();   // where bites can land: a dotted arc
+  for (let a = 0; a <= 2 * HIP.aims; a++) { const [bx, byy] = hippoBite(cfg, cfg.aim > 0 ? a : HIP.aims); if (a) c.lineTo(bx * k, byy * k); else c.moveTo(bx * k, byy * k); }
+  c.stroke(); c.setLineDash([]);
   sim.balls.forEach((b, i) => {
     if (!b.on) return;
     const x = (b.x - b.vx * back) * k, y = (b.y - b.vy * back) * k;
-    if (b.k === 0) { const d = Math.hypot(x - hx, y - hy); if (d < nd) { nd = d; near = [x, y]; } }
     ball(c, u, P, b.k === 0 ? by : q, x, y, br, b.k === 0, now, i);
     if (b.k === 1) { c.beginPath(); c.arc(x, y, br * 1.36, 0, 7); c.setLineDash([br * 0.42, br * 0.34]); c.strokeStyle = 'rgba(22,18,16,.6)'; c.lineWidth = Math.max(1.3, br * 0.14); c.stroke(); c.setLineDash([]); }
   });
-  const st = v || { ang: -Math.PI / 2, gulpN: -999, biteN: -999, fx: [] }, moving = sim.hx !== sim.px || sim.hy !== sim.py;
-  let want = st.ang;
-  if (near && nd < 26 * u) want = Math.atan2(near[1] - hy, near[0] - hx); else if (moving) want = Math.atan2(sim.hy - sim.py, sim.hx - sim.px);
-  let da = want - st.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-  st.ang += da * (REDUCED ? 1 : 0.22);
-  const gulp = ms(st.gulpN) < HIPV.gulp ? Math.max(0, ms(st.gulpN)) / HIPV.gulp : 0, sick = ms(st.biteN) < 900 || sim.stun > 0 || sim.end === 'bite';
-  const reach = sim.R * k, open = sim.end === 'won' ? 0.5 + 0.3 * Math.sin(now / 120) : sick ? 0.55 : gulp ? 0 : near ? Math.max(0, Math.min(1, 1 - (nd - reach) / (HIPV.near * u))) : 0;
-  if (moving && !sim.end) { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = Math.max(1, 0.5 * u); for (const w of [1, 2]) { c.beginPath(); c.arc(hx - Math.cos(st.ang) * (11 + w * 4) * u, hy - Math.sin(st.ang) * (11 + w * 4) * u, (2.5 + w * 1.6) * u, st.ang + 1.9, st.ang + 4.4); c.stroke(); } }   // its wake
-  c.save(); c.translate(hx, hy); c.rotate(st.ang); c.fillStyle = 'rgba(8,40,70,.22)'; c.beginPath(); c.ellipse(-1.4 * sim.c.mouth * u, 0.5 * u, 2.6 * sim.c.mouth * u, 1.3 * sim.c.mouth * u, 0, 0, 7); c.fill();
-  hippo(c, P, by === 'O' ? P.O : P.X, sim.c.mouth * u * 1.15, open, gulp, sick, now, moving && !sim.end); c.restore();
-  if (sim.stun > 0) { c.fillStyle = '#fff'; c.strokeStyle = P.ink; c.lineWidth = Math.max(1, 0.4 * u); for (let s = 0; s < 3; s++) { const an = now / 160 + s * 2.09; star(c, hx + Math.cos(an) * 6.5 * u, hy - 1 * u + Math.sin(an) * 3 * u, 1.9 * u, an); c.fill(); c.stroke(); } }
-  for (const f of st.fx) {                                           // what has just happened: a splash and a +1 for a meal, a word for a wrong bite, a pop for a ball spat out
-    const t = ms(f.n); if (t < 0 || t > HIPV.word) continue;
-    const x = f.x * k, y = f.y * k, e = t / HIPV.splash, col = (f.k === 0 ? by : q) === 'O' ? P.O : P.X;
-    if (f.kind === 'eat') {
-      if (e < 1) { c.strokeStyle = `rgba(255,255,255,${(0.9 * (1 - e)).toFixed(2)})`; c.lineWidth = Math.max(1.5, 0.7 * u * (1 - e)); c.beginPath(); c.arc(x, y, (3 + e * 9) * u, 0, 7); c.stroke(); c.fillStyle = `rgba(255,255,255,${(0.9 * (1 - e)).toFixed(2)})`; for (let s = 0; s < 6; s++) { const an = s * 1.05 + f.n; c.beginPath(); c.arc(x + Math.cos(an) * (4 + e * 9) * u, y + Math.sin(an) * (4 + e * 9) * u - Math.sin(e * Math.PI) * 2 * u, (1.1 - e * 0.6) * u, 0, 7); c.fill(); } }
-      const g = t / HIPV.word; c.font = `400 ${Math.round(6.6 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.5 * u; c.strokeStyle = P.ink; c.fillStyle = col; c.globalAlpha = Math.max(0, 1 - g * g); c.strokeText('+1', x, y - (6 + g * 9) * u); c.fillText('+1', x, y - (6 + g * 9) * u); c.globalAlpha = 1;
-    } else if (f.kind === 'bite' && sim.end !== 'bite') burst(c, u, Math.max(17 * u, Math.min(W - 17 * u, x)), Math.max(12 * u, y - 9 * u), REDUCED ? 0.4 : t / HIPV.word, '#fff', P, 'YUCK!');
-    else if (f.kind === 'spit' && e < 1) { c.strokeStyle = `rgba(255,255,255,${(0.8 * (1 - e)).toFixed(2)})`; c.lineWidth = Math.max(1.5, 0.6 * u); c.beginPath(); c.arc(hx, hy, (5 + e * 8) * u, 0, 7); c.stroke(); }
+  const st = v || { ang: -Math.PI / 2, gulpN: -999, biteN: -999, fx: [] }, L = sim.L, t = L ? sim.n - L.n0 + (sim.end ? 0 : frac) : null, m = hippoMouth(sim, t);
+  const want = L ? Math.atan2(L.by * k - py, L.bx * k - px) : -Math.PI / 2;
+  st.ang += (want - st.ang) * (REDUCED ? 1 : L ? 0.6 : 0.25);
+  const dist = (HIP.rest + (cfg.reach - HIP.rest) * m[2]) * u, hx = px + Math.cos(st.ang) * dist, hy = py + Math.sin(st.ang) * dist, hr = Math.max(6, Math.min(9.5, cfg.bite * 0.42)) * u;
+  const gulp = ms(st.gulpN) < HIPV.gulp ? Math.max(0, ms(st.gulpN)) / HIPV.gulp : 0, sick = ms(st.biteN) < 650;
+  const ready = hippoReady(sim), open = sim.end === 'won' ? 0.5 + 0.3 * Math.sin(now / 120) : L ? (t < sim.out ? 0.35 + 0.65 * Math.min(1, t / (sim.out * 0.5)) : sick ? 0.5 : 0) : sick ? 0.5 : ready ? 0.3 + (REDUCED ? 0 : 0.06 * Math.sin(now / 260)) : 0.06;
+  // its body in the mud, its feet, then its neck out to its head
+  c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.8, hr * 0.13);
+  c.fillStyle = 'rgba(22,18,16,.16)'; c.beginPath(); c.ellipse(px, (HIP.py + 1) * u, 26 * u, 12 * u, 0, 0, 7); c.fill();
+  c.fillStyle = col; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(px + s * 17 * u, (HIP.py - 6) * u, 4.2 * u, 3.2 * u, s * 0.5, 0, 7); c.fill(); c.stroke(); }
+  c.beginPath(); c.ellipse(px, (HIP.py + 4) * u, 21 * u, 12.5 * u, 0, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(px - 10 * u, (HIP.py - 3) * u, 6.5 * u, 2.6 * u, -0.25, 0, 7); c.fill();
+  const nx = hx - Math.cos(st.ang) * hr * 1.0, ny = hy - Math.sin(st.ang) * hr * 1.0;
+  c.strokeStyle = P.ink; c.lineWidth = hr * 0.95 + Math.max(3.6, hr * 0.26); c.beginPath(); c.moveTo(px, py - 2 * u); c.lineTo(nx, ny); c.stroke();
+  c.strokeStyle = col; c.lineWidth = hr * 0.95; c.beginPath(); c.moveTo(px, py - 2 * u); c.lineTo(nx, ny); c.stroke();
+  if (m[2] > 0.3) { c.strokeStyle = 'rgba(22,18,16,.22)'; c.lineWidth = Math.max(1.2, hr * 0.09); for (const f of [0.3, 0.5, 0.7]) { const wx = px + (nx - px) * f, wy = py - 2 * u + (ny - py + 2 * u) * f, ox = Math.cos(st.ang + Math.PI / 2) * hr * 0.5, oy = Math.sin(st.ang + Math.PI / 2) * hr * 0.5; c.beginPath(); c.moveTo(wx - ox, wy - oy); c.lineTo(wx + ox, wy + oy); c.stroke(); } }   // creases on the stretched neck
+  c.save(); c.translate(hx, hy); c.rotate(st.ang); head(c, P, col, hr, Math.max(0, Math.min(1, open)), gulp, sick); c.restore();
+  const R = sim.R * k;
+  for (const f of st.fx) {                                           // what has just happened: the bite's ring, a splash and a +1 for a meal, a word for the other mark, a pop and a -1 for a piece put back
+    const tt = ms(f.n); if (tt < 0 || tt > HIPV.word) continue;
+    const x = f.x * k, y = f.y * k, e = tt / HIPV.splash, fc = (f.k === 0 ? by : q) === 'O' ? P.O : P.X;
+    if (f.kind === 'snap') { const s = Math.min(1, tt / HIPV.snap); if (s < 1) { c.strokeStyle = P.ink; c.globalAlpha = 1 - s; c.lineWidth = Math.max(4, 1.9 * u); c.beginPath(); c.arc(x, y, R * (1.25 - 0.25 * Math.min(1, s * 3)), 0, 7); c.stroke(); c.strokeStyle = f.hit ? '#fff' : 'rgba(255,255,255,.75)'; c.lineWidth = Math.max(2, 1.0 * u); c.stroke(); c.globalAlpha = 1; } }
+    else if (f.kind === 'eat') {
+      if (e < 1) { c.fillStyle = `rgba(255,255,255,${(0.9 * (1 - e)).toFixed(2)})`; for (let s = 0; s < 6; s++) { const an = s * 1.05 + f.n; c.beginPath(); c.arc(x + Math.cos(an) * (4 + e * 9) * u, y + Math.sin(an) * (4 + e * 9) * u - Math.sin(e * Math.PI) * 2 * u, (1.1 - e * 0.6) * u, 0, 7); c.fill(); } }
+      const g = tt / HIPV.word; word(c, u, P, '+1', x, y - (5 + g * 9) * u, fc, Math.max(0, 1 - g * g));
+    } else if (f.kind === 'bite') burst(c, u, Math.max(17 * u, Math.min(W - 17 * u, x)), Math.max(12 * u, y - 10 * u), REDUCED ? 0.4 : tt / HIPV.word, '#fff', P, 'YUCK!');
+    else if (f.kind === 'spit') { if (e < 1) { c.strokeStyle = `rgba(255,255,255,${(0.8 * (1 - e)).toFixed(2)})`; c.lineWidth = Math.max(1.5, 0.6 * u); c.beginPath(); c.arc(x, y, (4 + e * 8) * u, 0, 7); c.stroke(); } const g = tt / HIPV.word; word(c, u, P, '-1', x, y + (7 + g * 6) * u, '#fff', Math.max(0, 1 - g * g)); }
   }
-  if (sim.end && v && v.endN != null && sim.end !== 'stop') {        // how it ended, over the hippo
+  if (sim.end && v && v.endN != null && sim.end !== 'stop') {        // how it ended, over the pond
     const e = Math.min(1, (v.endAtMs != null ? now - v.endAtMs : 0) / 650);
-    burst(c, u, Math.max(20 * u, Math.min(W - 20 * u, hx)), Math.max(13 * u, hy - 17 * u), REDUCED ? 0.4 : e * 0.74, sim.end === 'won' ? (by === 'O' ? P.O : P.X) : '#fff', P, sim.end === 'won' ? 'ALL GONE!' : sim.end === 'bite' ? 'YUCK!' : 'TIME!');
+    burst(c, u, W / 2, 46 * u, REDUCED ? 0.4 : e * 0.74, sim.end === 'won' ? col : '#fff', P, sim.end === 'won' ? 'ALL GONE!' : 'TIME!');
   }
-  c.font = `400 ${Math.round(7.4 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.6 * u; c.strokeStyle = P.ink; c.fillStyle = by === 'O' ? P.O : P.X;   // the count: eaten of all
-  const txt = `${sim.ate}/${sim.c.balls}`; c.strokeText(txt, 3.4 * u, 9.4 * u); c.fillText(txt, 3.4 * u, 9.4 * u);
+  c.font = `400 ${Math.round(7.4 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.6 * u; c.strokeStyle = P.ink; c.fillStyle = col;   // the count: eaten of all
+  const txt = `${sim.ate}/${cfg.balls}`; c.strokeText(txt, 3.4 * u, 9.4 * u); c.fillText(txt, 3.4 * u, 9.4 * u);
 }
 // Someone else's round, ready to play from its inputs.
 function repOf(f) {
   if (reps.has(f)) return reps.get(f);
-  const sq = shownSq(f.square), b = f.hp; let rep = null;
+  const sq = shownSq(f.square), b = f.hg; let rep = null;
   if (sq && b && b.steps > 0) { const raw = hippoRaw(b), ms = hippoMs(b); rep = Object.assign(notes(), { p: b.by, mini0: hippoBefore(sq.mini, b), log: hippoUnlog(b.log, b.steps) || [], steps: b.steps, ms, speed: ms > 0 ? raw / ms : 1, end: b.end, sim: null, k: 0 }); }
   reps.set(f, rep); return rep;
 }
@@ -199,8 +224,8 @@ function repTo(rep, T, now) {                                       // the repla
   if (rep.sim.n >= rep.steps && !rep.sim.end) { rep.sim.end = rep.end === 'stop' ? 'time' : rep.end; rep.endN = rep.sim.n; }
   if (rep.sim.end && rep.endAtMs == null) rep.endAtMs = now;
 }
-export function hippoPre(f, zoom) { return f && f.hp && f.hp.steps > 0 && !f.timeout && !REDUCED && !isOwn(f, zoom) ? HIP.pre + hippoMs(f.hp) + (HIP.end[f.hp.end] || 0) : 0; }
-const go = stage('canvas.hpcv', (c, W, H, now) => {
+export function hippoPre(f, zoom) { return f && f.hg && f.hg.steps > 0 && !f.timeout && !REDUCED && !isOwn(f, zoom) ? HIP.pre + hippoMs(f.hg) + (HIP.end[f.hg.end] || 0) : 0; }
+const go = stage('canvas.hgbcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
   const P = runColours(), L = round.live && round.on(src.zoom) ? round.live : null;
@@ -221,36 +246,36 @@ const go = stage('canvas.hpcv', (c, W, H, now) => {
   scene(c, W, H, P, hippoStart(src.mini, src.by), 0, null, now);    // at rest: the pond of the player on the move, as their next round will find it
   return false;
 });
-function words(l, c) {
+function words(l) {
   if (l.end === 'won') return 'All gone!';
-  const ate = l.got ? `Ate ${l.got}` : 'Nothing eaten';
-  return `${ate}${l.spat ? ` · spat ${l.spat}` : ''}${l.end === 'bite' ? ' · Yuck!' : l.bites ? ` · ${l.bites} wrong` : ''}`;
+  const net = l.to - l.from;
+  return `${l.got ? `Ate ${l.got}` : 'Nothing eaten'}${l.spat ? ` · ${l.spat} put back` : l.bites ? ` · ${l.bites} wrong` : ''}${l.spat && net !== l.got ? ` · ${net > 0 ? '+' : ''}${net}` : ''}`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   hook();
-  const c = hippoCfg(mini), s = a && a.hp ? a.hp : null, o = { view, locked, turn }, on = round.on(state.zoom), own = !!s && isOwn(a, state.zoom), pre = s ? hippoPre(a, state.zoom) : 0;
+  const c = hippoCfg(mini), s = a && a.hg ? a.hg : null, o = { view, locked, turn }, on = round.on(state.zoom), own = !!s && isOwn(a, state.zoom), pre = s ? hippoPre(a, state.zoom) : 0;
   const rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest, by = s ? s.by : turn, mine = !view && !s && !locked && !d;
   const tal = p => ptsTally(p, o, c.balls, mini.ate[p], s && s.by === p ? s.from : null, pre + 150);
-  const ok = l && (l.got > (l.spat || 0));
+  const ok = l && l.to > l.from;
   const wait = !l && mini.final && !on ? `<b class="${mini.final.by}">${mini.final.by}</b> ate them all · one round to answer` : '';
-  const line = s ? `<p ${lateAt('hpline ' + (ok ? 'ok' : 'no'), pre)} role="status">${words(s, c)}</p>` : `<p class="hpline${l && !on ? (ok ? ' ok' : ' no') : ''}">${l && !on ? words(l, c) : wait}</p>`;
+  const line = s ? `<p ${lateAt('hgbline ' + (ok ? 'ok' : 'no'), pre)} role="status">${words(s)}</p>` : `<p class="hgbline${l && !on ? (ok ? ' ok' : ' no') : ''}">${l && !on ? words(l) : wait}</p>`;
   src = { mini, a: s ? a : null, by, mine, zoom: state.zoom };
-  const btn = view ? '' : `<button class="big ${turn} hpbtn" data-act="hp-go"${mine && !on ? '' : ' disabled'}>${on ? 'Gobble!' : 'Go'}</button>`;
+  const btn = view ? '' : `<button class="big ${turn} hgbbtn" data-act="hgb-go"${on || (mine && !on) ? '' : ' disabled'}>${on ? 'Chomp!' : 'Go'}</button>`;
   go();
   if (own && typeof queueMicrotask === 'function' && !skipped.has(a)) queueMicrotask(() => { if (state.flash === a && fxAt('move', a) != null && !skipped.has(a)) { skipped.add(a); skipFlash(); } });   // this phone's own round: seen as it was played, so its result comes at once
-  return `<div class="g-hp pc-${by}${on ? ' run' : ''}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="hpbox"><div class="hpfield${on ? ' live' : ''}"><canvas class="hpcv" aria-label="The pond: balls of both colours and the hippo"></canvas></div></div>${line}${btn}</div>`;
+  return `<div class="g-hgb pc-${by}${on ? ' run' : ''}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="hgbbox"><div class="hgbfield${on ? ' live' : ''}"><canvas class="hgbcv" aria-label="The pond: food of both marks, and the hippo at its bank"></canvas></div></div>${line}${btn}</div>`;
 }
-// The miniature: the pond with a hippo's head and a ball of each colour, over each player's balls eaten as a bar.
+// The miniature: the pond with the hippo's head at its bank and a piece of each mark, over each player's pieces eaten as a bar.
 export function miniature(mini, final) {
   const c = hippoCfg(mini);
-  const art = '<svg class="thp" viewBox="0 0 60 44" aria-hidden="true"><rect class="thpw" x="1" y="1" width="58" height="42" rx="9"/><path class="thpr" d="M7 9q4-2.500 8 0M42 37q4-2.500 8 0"/><ellipse class="thpb" cx="17" cy="27" rx="11" ry="8.500"/><circle class="thpb" cx="18.500" cy="19.200" r="2.300"/><circle class="thpb" cx="18.500" cy="34.800" r="2.300"/><ellipse class="thpb" cx="28" cy="27" rx="8.500" ry="7.500"/><ellipse class="thps" cx="34" cy="27" rx="6.200" ry="6.600"/><circle class="thpe" cx="27.500" cy="23.600" r="1.900"/><circle class="thpe" cx="27.500" cy="30.400" r="1.900"/><circle class="thpn" cx="37.300" cy="24.800" r=".9"/><circle class="thpn" cx="37.300" cy="29.200" r=".9"/><circle class="thpx" cx="48.500" cy="12" r="5"/><circle class="thpo" cx="50" cy="29.500" r="5"/></svg>';
-  return thumbArt(art, barRows(mini.ate, c.balls), 'thpw2 col', `Hippo Gobble: X has eaten ${mini.ate.X}, O ${mini.ate.O} of ${c.balls} balls`);
+  const art = '<svg class="thgb" viewBox="0 0 60 44" aria-hidden="true"><rect class="thgbw" x="1" y="1" width="58" height="42" rx="9"/><path class="thgbr" d="M7 9q4-2.500 8 0M44 22q4-2.500 8 0"/><path class="thgbm" d="M2 36q7-3 14 0t14 0 14 0 14 0v2a5 5 0 0 1-5 5h-46a5 5 0 0 1-5-5z"/><ellipse class="thgbb" cx="30" cy="41" rx="13" ry="6.500"/><circle class="thgbb" cx="23.800" cy="30.500" r="2.300"/><circle class="thgbb" cx="36.200" cy="30.500" r="2.300"/><ellipse class="thgbb" cx="30" cy="28.500" rx="7.500" ry="7"/><ellipse class="thgbs" cx="30" cy="21.500" rx="8.200" ry="6.400"/><circle class="thgbe" cx="25.800" cy="27.500" r="1.900"/><circle class="thgbe" cx="34.200" cy="27.500" r="1.900"/><circle class="thgbn" cx="27.300" cy="18.600" r=".9"/><circle class="thgbn" cx="32.700" cy="18.600" r=".9"/><circle class="thgbx" cx="12" cy="18" r="5"/><path class="thgbk" d="M10 16l4 4M14 16l-4 4"/><circle class="thgbo" cx="48.500" cy="11.500" r="5"/><circle class="thgbk" cx="48.500" cy="11.500" r="2"/></svg>';
+  return thumbArt(art, barRows(mini.ate, c.balls), 'thgbw2 col', `Hippo Gobble: X has eaten ${mini.ate.X}, O ${mini.ate.O} of ${c.balls} pieces`);
 }
-export function moveText(f, who) { const s = f.hp; return !s ? `${who} played a round` : s.end === 'won' ? `${who} ate the last of their balls` : `${who} ate ${s.got}${s.end === 'bite' ? ', then bit the wrong colour' : ''}`; }
-// Someone else's round, as it replays: each meal and wrong bite at its moment (from the inputs), its end, then the
-// result. This phone's own sounded as it was played.
+export function moveText(f, who) { const s = f.hg; return !s ? `${who} played a round` : s.end === 'won' ? `${who} ate the last of their pieces` : `${who} ate ${s.got}${s.spat ? ` and had ${s.spat} put back` : ''}`; }
+// Someone else's round, as it replays: each lunge, meal and wrong bite at its moment (from the inputs), its end, then
+// the result. This phone's own sounded as it was played.
 export function sounds(f, add, won, mini, last) {
-  const s = f.hp; if (!s || isOwn(f, f.square)) return;
+  const s = f.hg; if (!s || isOwn(f, f.square)) return;
   const pre = hippoPre(f, f.square), rep = pre ? repOf(f) : null;
   if (rep) {
     const sim = hippoStart(rep.mini0, rep.p), at = n => HIP.pre + Math.round(n * 1000 / HIP.hz / rep.speed); let k = 0, n = 0, got = 0;
@@ -258,9 +283,11 @@ export function sounds(f, add, won, mini, last) {
     while (sim.n < rep.steps && !sim.end) {
       let d = null; if (k < rep.log.length && rep.log[k][0] === sim.n) d = rep.log[k++][1];
       hippoStep(sim, d);
-      for (const [kind] of sim.ev) { if (n++ > 60) break; if (kind === 'eat') add('hpChomp', at(sim.n), 0.9 + Math.min(12, ++got) * 0.035); else add(kind === 'bite' ? 'hpYuck' : 'hpSpit', at(sim.n)); }
+      let ate = 0;
+      let yuck = 0;
+      for (const [kind] of sim.ev) { if (n++ > 70) break; if (kind === 'eat') { ++got; if (!ate++) add('hpChomp', at(sim.n), 0.9 + Math.min(12, got) * 0.035); } else if (kind === 'bite' && yuck++) continue; else add(kind === 'lunge' ? 'hpLunge' : kind === 'miss' ? 'hpSnap' : kind === 'bite' ? 'hpYuck' : 'hpSpit', at(sim.n)); }
     }
     if (s.end === 'won') add('hpClear', HIP.pre + rep.ms);
   }
-  add(s.got > (s.spat || 0) ? 'ding' : 'thud', pre + 250);
+  add(s.to > s.from ? 'ding' : 'thud', pre + 250);
 }

@@ -52,6 +52,8 @@ for (const n of ['pmSwirl']) RESULT_SOUNDS.add(n);   // [paintmix] results (the 
 for (const n of ['fmMerge']) RESULT_SOUNDS.add(n);   // [fmerge] results
 for (const n of ['hpChomp', 'hpClear']) RESULT_SOUNDS.add(n);   // [hippo] results
 for (const n of ['hpYuck']) BAD_SOUNDS.add(n);   // [hippo] bad
+for (const n of ['skChomp', 'skClear']) RESULT_SOUNDS.add(n);   // [shark] results
+for (const n of ['skYuck']) BAD_SOUNDS.add(n);   // [shark] bad
 for (const n of ['pgMock']) BAD_SOUNDS.add(n);   // Pig's pig-out
 //
 for (const n of []) RESULT_SOUNDS.add(n);   // [rally] results
