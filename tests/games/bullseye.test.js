@@ -236,3 +236,10 @@ test('Bullseye: Accuracy as third tap off by default (the dart lands where the l
   assert.ok(b.move.r >= 2 && b.move.r <= 14, 'the computer stops the circle too');
   assert.ok(E2.applyMove(on, 'O', b.move, E2.makeRng('d')).ok);
 });
+test('bullseye: the speed-up stops at its cap (TUNE rampMax): a player\'s lines never get faster than rampMax times their start', () => {
+  for (const cap of [1, 1.3, 2]) {
+    const m = E.newMini('bullseye', lcg(7)); m.tune = Object.assign({}, m.tune, { rampMax: cap, goal: 99 }); m.cfg.ramp = 1.5;
+    for (let i = 0; i < 8; i++) { E.applyMove(m, 'X', at(0, 0), lcg(10 + i)); assert.ok(m.speed.X <= cap + 1e-9, `speed ${m.speed.X} over the cap ${cap}`); }
+    assert.equal(m.speed.X, cap, 'it reaches the cap and stays there');
+  }
+});

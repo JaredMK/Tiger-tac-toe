@@ -36,6 +36,7 @@ export function setBullsConfig(raw) { BULL_CFG.cfg = raw && typeof raw === 'obje
 export const bullsConfig = () => Object.assign({}, BULL_CFG.cfg || BULL_DEFAULTS);
 const r2 = v => Math.round(v * 100) / 100 + 0;                          // (+ 0: never a -0, which is not plain JSON)
 const unitOf = v => r3(Math.max(0, Math.min(1, v)));
+export const bullsCap = t => Math.max(1, Number(t && t.rampMax) || 2);   // the fastest a player's lines get, times their starting speed (TUNE rampMax; a square from before: 2)
 export const bullsPeriod = (cfg, speed) => cfg.sweep / speed;            // ms for the vertical line to cross the wall (the horizontal one: as fast, so wall/w as long)
 export const bullsPeriodY = per => Math.round(per * BULLS.wall / BULLS.w);
 // Where the two lines cross: the wall point of a move (fractions of the wall's width and height).
@@ -102,7 +103,7 @@ export function apply(mini, p, m, rng, idx) {   // where the two lines stopped: 
   }
   const t = tune(mini), sc = bullsScore(mini.cfg, px, py, t.bullPts), per = Math.round(bullsPeriod(mini.cfg, mini.speed[p] || 1));   // per: the sweep these lines ran at
   mini.pts[p] += sc.pts;
-  if (sc.pts) mini.speed[p] = r3((mini.speed[p] || 1) * mini.cfg.ramp);
+  if (sc.pts) mini.speed[p] = r3(Math.min(bullsCap(t), (mini.speed[p] || 1) * mini.cfg.ramp));   // (never past the cap: TUNE rampMax)
   mini.darts.push([p, px, py]); while (mini.darts.length > BULLS.keep) mini.darts.shift();
   mini.n = (mini.n || 0) + 1;
   mini.last = Object.assign({ by: p, fx: x, fy: y, x: px, y: py, d: sc.d, zone: sc.zone, pts: sc.pts, per }, circ ? { r, ax, ay, rmax: circ.rmax, pulse: circ.pulse } : {});   // (the circle: its size when stopped, the lines' crossing it was round, and its pulse for the replay)

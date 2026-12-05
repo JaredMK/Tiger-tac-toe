@@ -7327,6 +7327,12 @@ button.gsc { cursor: pointer; touch-action: none; }
 .gsv { animation: tfrom 1ms var(--f, 0ms) both, tuntil 1ms var(--u, 0ms) both; } .gsv.fin { animation: tfrom 1ms var(--f, 0ms) both; }
 @media (prefers-reduced-motion: reduce) { .gsl:not(.fin):not(.still), .gsw:not(.fin), .gsv:not(.fin) { display: none; } }
 .tart.tgsw { gap: 3cqw; width: 94cqw; } .tgsw .tpic { width: 52cqw; } .tgsw .tpip { width: auto; flex: 1; min-width: 0; } .tgs { width: 100%; display: block; } .tgsb { fill: #2a2140; stroke: var(--ink); stroke-width: 2; } .tgsk { stroke: var(--ink); stroke-width: .9; stroke-linejoin: round; }
+.g-gs .gsbox { position: relative; }
+.gshint { position: absolute; right: 2px; bottom: 0; height: 28px; padding: 0 12px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 400 16px/1 var(--font-display); letter-spacing: .04em; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+.gshint:active { transform: translate(2px, 2px); box-shadow: none; }
+.gsc.hint { box-shadow: inset 0 0 0 3.5px #fff, inset 0 0 0 6px var(--green); z-index: 1; animation: gshint 1s ease-in-out infinite; }
+@keyframes gshint { 50% { background: rgba(255, 255, 255, .22); } }
+@media (prefers-reduced-motion: reduce) { .gsc.hint { animation: none; } }
 /* [/gems] */
 
 /* [castle] Castle Smash */

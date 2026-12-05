@@ -11,7 +11,7 @@
 // is drawn as one layer a moment (the board as it was, then before each step, then as it ends), each on show only in
 // its own time (`--f` to `--u`), so a gem's whole way down is plain stylesheet animation and a redraw mid-move carries on.
 // Online the new gems are the server's draw: until its record lands the two gems only show pressed.
-import { GEMS, gemsArr, gemsCfg, gemsFrames, gemsNear, gemsTimes, gemsValid } from './rules.js';
+import { GEMS, gemsArr, gemsCfg, gemsFrames, gemsMoves, gemsNear, gemsTimes, gemsValid } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
@@ -39,7 +39,7 @@ const DEFS = `<svg class="gsdefs" width="0" height="0" aria-hidden="true"><defs>
 const gem = k => `<svg class="gsg" viewBox="0 0 40 40" aria-hidden="true"><use href="#gsk${k}"/></svg>`;
 const at = (i, n) => `--gc:${i % n};--gr:${Math.floor(i / n)}`;
 // ---- this phone's pick, its swap on the way to the server, and the drag ----
-let pick = null, sent = null, drag = null, eat = false, hooked = false;   // pick: { sq, i, b }; sent: { sq, a, b, was }
+let pick = null, sent = null, drag = null, eat = false, hooked = false, hint = null;   // hint: { sq, b, a, c }: the two gems of one valid swap, lit by the Hint button (this phone only, never sent)   // pick: { sq, i, b }; sent: { sq, a, b, was }
 const cur = () => { const sq = state.squares && state.squares[state.zoom], m = sq && sq.mini; return m && m.type === 'gems' && !state.flash && !state.done && !blocked() ? m : null; };
 const picked = mini => (pick && pick.sq === state.zoom && pick.b === mini.b ? pick.i : -1);
 // A swap refused: the two gems lean towards each other and come back (on the page as it stands: nothing is redrawn for it).
@@ -65,7 +65,15 @@ function tapAct(el) {
   if (pk >= 0 && gemsNear(m.n, pk, i)) { trySwap(m, pk, i); return; }
   pick = { sq: state.zoom, i, b: m.b }; SND.play('gsPick'); haptic('tap'); render();
 }
-export const actions = { 'gems-cell': el => { ownPress(); tapAct(el); } };
+// Hint (December 2026): one valid swap picked at random from those on the board (gemsMoves; Math.random is fine here:
+// it is this phone's own help, never a move, never sent or replayed) and its two gems ringed until the board changes.
+function hintAct() {
+  const m = cur(); if (!m) return;
+  const all = gemsMoves(gemsArr(m.b), m.n); if (!all.length) return;
+  const [a, c] = all[Math.floor(Math.random() * all.length)];
+  hint = { sq: state.zoom, b: m.b, a, c }; pick = null; SND.play('gsPick', { rate: 1.3 }); haptic('tap'); render();
+}
+export const actions = { 'gems-cell': el => { ownPress(); hint = null; tapAct(el); }, 'gems-hint': () => { ownPress(); hintAct(); } };
 // The drag: a press on a gem that travels a good part of a cell towards a neighbour swaps with it (the click that ends
 // the press is swallowed: it would be read as a tap on the move now playing).
 function hook() {
@@ -140,15 +148,16 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     line = say.map(([w, t], k) => `<span class="gsw${k + 1 < say.length ? '' : ' fin'}" style="--f:${Math.round(t)}ms${k + 1 < say.length ? `;--u:${Math.round(say[k + 1][1])}ms` : ''}">${w}</span>`).join('');
   } else {
     const arr = gemsArr(mini.b), pk = mine ? picked(mini) : -1, wait = sent && sent.sq === state.zoom && moveWait && !view ? sent : null;
+    const hl = mine && hint && hint.sq === state.zoom && hint.b === mini.b ? hint : null;
     board = `<div class="gsl still">${arr.map((k, i) => {
-      const on = pk === i, w = wait && (wait.a === i || wait.b === i), cls = `gsc${on || w ? ' pick' : ''}${w ? ' pend' : ''}`;
+      const on = pk === i, w = wait && (wait.a === i || wait.b === i), cls = `gsc${on || w ? ' pick' : ''}${w ? ' pend' : ''}${hl && !on && (hl.a === i || hl.c === i) ? ' hint' : ''}`;
       return mine ? `<button class="${cls}" data-act="gems-cell" data-i="${i}" style="${at(i, n)}" aria-pressed="${on}" aria-label="${KINDS[k].name}, row ${Math.floor(i / n) + 1}, column ${i % n + 1}">${gem(k)}</button>` : `<i class="${cls}" data-i="${i}" style="${at(i, n)}">${gem(k)}</i>`;
     }).join('')}</div>`;
     const fin = mini.final, ans = fin ? (fin.by === 'X' ? 'O' : 'X') : null;
     if (rest && rest.steps) line = `<span class="gsw fin">${words(rest.n, rest.steps.length - 1)}</span>`;
     else if (fin && !view) line = `<span class="gsw fin note">${turn === ans ? `Beat ${fin.pts} to take it` : `${fin.pts} to beat`}</span>`;   // (Equal turns: the answer owed; the tally stops at the target, so the total to beat is said here)
   }
-  return `<div class="g-gs pc-${by}" style="--ts:${GEMS.swap}ms;--tp:${GEMS.pop}ms;--tf:${GEMS.fall}ms;--th:${GEMS.shuffle / 2}ms">${DEFS}<div class="ctals two">${tal('X')}${tal('O')}</div><div class="gsbox"><div class="gsgrid${mine ? ' live' : ''}" style="--n:${n}" role="group" aria-label="The gems">${board}</div><p class="gsline" role="status">${line}</p></div></div>`;
+  return `<div class="g-gs pc-${by}" style="--ts:${GEMS.swap}ms;--tp:${GEMS.pop}ms;--tf:${GEMS.fall}ms;--th:${GEMS.shuffle / 2}ms">${DEFS}<div class="ctals two">${tal('X')}${tal('O')}</div><div class="gsbox"><div class="gsgrid${mine ? ' live' : ''}" style="--n:${n}" role="group" aria-label="The gems">${board}</div><p class="gsline" role="status">${line}</p>${mine ? `<button class="gshint" data-act="gems-hint" aria-label="Hint: show one swap that works">Hint</button>` : ''}</div></div>`;
 }
 // The line under the game's name while a big swap keeps the turn ("Go again on success" on: ui/mini.js heldSub).
 export function heldSub(mini, turn, f, a) { return f ? '' : `<b class="${turn}">${N(turn)}</b> burst a big bunch · goes again`; }

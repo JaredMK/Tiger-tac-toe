@@ -1,5 +1,5 @@
 // Bullseye: the computer's play.
-import { BULLS, bullsAimAt, bullsCircle } from './rules.js';
+import { BULLS, bullsAimAt, bullsCap, bullsCircle } from './rules.js';
 import { tune } from '../../core/tune.js';
 
 // The computer stops its two lines as a hand would: a bullseye, the inner ring, the rest of the board or a miss at
@@ -15,7 +15,7 @@ export function bullsRates(speed, t, level) {   // (t: the square's settings; th
 }
 export function needs(pm, p) {
   const t = tune(pm), cfg = pm.cfg; let n = 0, pts = pm.pts[p], s = pm.speed[p] || 1;
-  while (pts < t.goal && n < 60) { const r = bullsRates(s, t), hit = r.bull + r.mid + r.board; pts += r.bull * t.bullPts + r.mid * BULLS.midPts + r.board * BULLS.boardPts; s *= 1 + (cfg.ramp - 1) * hit; n++; }
+  while (pts < t.goal && n < 60) { const r = bullsRates(s, t), hit = r.bull + r.mid + r.board; pts += r.bull * t.bullPts + r.mid * BULLS.midPts + r.board * BULLS.boardPts; s = Math.min(bullsCap(t), s * (1 + (cfg.ramp - 1) * hit)); n++; }
   return Math.max(1, n);
 }
 export function best(pm, me, rng, style, ctx) {   // a ring at its rates, and a spot in it to match: the lines stopped there

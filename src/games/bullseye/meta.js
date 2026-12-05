@@ -14,6 +14,8 @@ export const BULL_DEFAULTS = { board: 32, mid: 17.5, bull: 6.5, sweep: 700, ramp
 export const TUNE = [
   { k: 'goal', label: 'Points to win', def: 7, min: 3, max: 12, step: 1, group: 'Rules' },
   { k: 'bullPts', label: 'Bullseye points', def: 3, min: 3, max: 5, step: 1, group: 'Rules' },
+  // The speed-up's cap (December 2026): a player's lines get the card's ramp times faster with each scoring throw, up to this many times their starting speed.
+  { k: 'rampMax', label: 'Speed-up cap: the lines never get faster than this many times their starting speed', def: 2, min: 1, max: 5, step: 0.1, group: 'Timing' },
   // Accuracy as third tap (December 2026; off by default: the two taps as before): after the two lines, a circle round their crossing shrinks and grows
   // and a third tap stops it; the dart lands at a random point inside it (the move's rng: the server's online), as Target Practice throws.
   { k: 'aim', label: 'Accuracy as third tap (a circle stopped after the two lines; the dart lands inside it)', def: 'off', opts: ['off', 'on'], group: 'Rules' },
