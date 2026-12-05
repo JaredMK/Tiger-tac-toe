@@ -6874,6 +6874,14 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .rhline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .rhline.ok { color: var(--green); } .rhline.no { color: var(--muted); }
 .g-rh .rhbtn { height: 54px; }
+/* The arrow buttons (Settings: Road Hop, Buttons): a room of two rows under the road, always the same height: Go in its
+   top row, then the four arrows (up over left, down, right), each taken on the press itself (roadhop/view.js hook). */
+.rhctl { --ph: 54px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: var(--ph) var(--ph); gap: 8px; width: min(100%, 330px); margin: 0 auto; }
+.rhctl > .rhbtn { grid-column: 1 / -1; grid-row: 1; height: var(--ph); }
+.rhctl .rhpad { height: var(--ph); min-width: 0; min-height: 52px; margin: 0; padding: 0; display: grid; place-items: center; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.rhctl .rhu { grid-column: 2; grid-row: 1; } .rhctl .rhl { grid-column: 1; grid-row: 2; } .rhctl .rhd { grid-column: 2; grid-row: 2; } .rhctl .rhr { grid-column: 3; grid-row: 2; }
+.rhctl .rhpad svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+@media (max-height: 700px) { .g-rh:has(.rhctl) { gap: 6px; } .rhctl { --ph: 52px; gap: 6px; } }
 .trhw.col .tpic { width: 60cqw; } .trh { width: 100%; display: block; } .trhg { fill: #7cc45c; stroke: var(--ink); stroke-width: 2; } .trhr { fill: #3d4455; } .trhd { stroke: #fff; stroke-width: 1.6; opacity: .6; } .trhc { fill: var(--sea); stroke: var(--ink); stroke-width: 1.5; } .trhc.b { fill: var(--purple); } .trht { fill: var(--gold); stroke: var(--ink); stroke-width: 1.4; } .trhh { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .trha { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* [/roadhop] */
 /* [coinrace] Coin Flip Race (src/games/coinrace/view.js; its moments are rules.js CRT, on the game as --land a coin

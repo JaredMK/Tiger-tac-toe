@@ -11,7 +11,9 @@ import { accountRow, deleteDialog } from './screens/account-row.js';
 import { canVibrate, setVibOn, vibOn } from '../net/platform.js';
 import { app, esc } from './app.js';
 import { APP_VERSION, SUPPORT_EMAIL } from './config.js';
+import { hopCtl, setHopCtl } from './hopctl.js';
 import { setPace } from './pace.js';
+import { visibleTypes } from '../net/releases.js';
 import { render } from './render.js';
 import { CHEV } from './art.js';
 import { PRIVACY, social } from '../net/social.js';
@@ -29,6 +31,7 @@ export function settingsBody(o) {
     ${row('Volume', `<input id="setvol" class="setvol" type="range" min="0" max="100" step="5" value="${volPct()}" aria-label="Volume"${SND.muted ? ' disabled' : ''}><b class="volnum" aria-hidden="true">${volPct()}</b>`, 'vol')}
     ${row('Animation', pick('anim-set', 'normal', ANIM.mode !== 'speed', 'Normal') + pick('anim-set', 'speed', ANIM.mode === 'speed', 'Speed'))}
     ${canVibrate() ? row('Vibration', pick('set-vib', 'on', vibOn, 'On') + pick('set-vib', 'off', !vibOn, 'Off')) : ''}
+    ${visibleTypes().includes('roadhop') ? row('Road Hop', pick('set-hop', 'pad', hopCtl !== 'swipe', 'Buttons') + pick('set-hop', 'swipe', hopCtl === 'swipe', 'Swipe'), 'hop') : ''}
     ${o && o.account && loggedIn() ? row('Challenges', `<button class="pk sochal" data-act="so-blocked" aria-label="Who can challenge you, and blocked players: ${PRIVACY.find(p => p[0] === social.privacy)[1]}">${PRIVACY.find(p => p[0] === social.privacy)[1]} ›</button>`) : ''}
     ${help}
     ${o && o.account && loggedIn() ? accountRow() : ''}
@@ -65,6 +68,8 @@ export function setVolume(pct, fromAccount, save) {
   if (n) n.textContent = String(volPct());
   if (fromAccount) render();
 }
+// Road Hop's controls (ui/hopctl.js): the arrow buttons or swipes. This device's alone.
+export function setHopControls(v) { setHopCtl(v); render(); }
 export function setVibration(on, fromAccount) {
   setVibOn(on);
   if (!fromAccount) savePref('vib', !!on);

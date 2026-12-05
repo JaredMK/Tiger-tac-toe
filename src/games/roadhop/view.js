@@ -5,8 +5,8 @@
 // dark and dashed (never touch). The hopper is the mover's own disc: it hops a square at a time, in an arc with a
 // shadow, the tokens it carries stacked on its back. This phone's attempt is live from Go (ui/round.js), stepped with
 // the engine's own simulation (rules.js: fixed steps, each hop logged at its step), so it goes in as its inputs and the
-// server plays them through again: a swipe (each 16 px of it a hop, so a long drag is several) or a tap on the side
-// of the hopper to go, or the arrow keys. It ends on the far kerb (BANKED!), under a car (SPLAT!), on the other
+// server plays them through again: the arrow buttons under the road (the default), or a swipe (Settings' Road Hop
+// row: ui/hopctl.js), or the arrow keys. It ends on the far kerb (BANKED!), under a car (SPLAT!), on the other
 // player's token (OOPS!) or out of time. Someone else's attempt plays here from its inputs, step for step, then its
 // result; the attempt this phone just played is not replayed to it.
 import { RH, rhBefore, rhCarX, rhCfg, rhLog, rhMs, rhRaw, rhStart, rhStep, rhUnlog } from './rules.js';
@@ -15,6 +15,7 @@ import { haptic } from '../../net/platform.js';
 import { REDUCED, app, state } from '../../ui/app.js';
 import { shownSq } from '../../ui/chaos.js';
 import { fxAt } from '../../ui/fx.js';
+import { hopCtl, swipeMove, swipeStart, swipeTap } from '../../ui/hopctl.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
 import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
@@ -56,30 +57,39 @@ const round = makeRound('roadhop', {
   go: () => go(),
 });
 const ask = d => { const L = round.live; if (!L || L.sim.end) return; if (L.queue.length < 2) L.queue.push(d); };
+// This phone's hops. The arrow buttons (Settings: Buttons, the default): a hop on the press itself, one a press. A
+// swipe anywhere on the game's screen, whichever is chosen (ui/hopctl.js: a hop as soon as the finger has gone 13 px
+// in a clear direction, another without lifting only once it is armed again); with Swipe chosen, a short tap hops
+// forward. The arrow keys too. Each asks for the same hop: the attempt's log never knows which.
 function hook() {
   if (hooked || !app || typeof app.addEventListener !== 'function') return;
   hooked = true;
-  const on = e => !!round.live && state.screen === 'mini' && runInputAt(e.target) && e.target.closest && !!e.target.closest('.g-rh');
-  app.addEventListener('pointerdown', e => { if (!on(e)) return; ownPress(); ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, hops: 0 }; e.preventDefault(); }, { passive: false });
+  const on = e => !!round.live && state.screen === 'mini' && runInputAt(e.target);
+  app.addEventListener('pointerdown', e => {
+    if (!on(e)) return;
+    const pad = e.target.closest ? e.target.closest('[data-hop]') : null;
+    ownPress(); e.preventDefault();
+    if (pad) { ask(Number(pad.dataset.hop) & 3); return; }
+    ptr = Object.assign(swipeStart(e.clientX, e.clientY, e.timeStamp), { id: e.pointerId });
+  }, { passive: false });
   app.addEventListener('pointermove', e => {
     if (!ptr || ptr.id !== e.pointerId || !round.live) return;
-    const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
-    ask(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy < 0 ? 0 : 2)); ptr.x = e.clientX; ptr.y = e.clientY; ptr.hops++;
+    const d = swipeMove(ptr, e.clientX, e.clientY); if (d != null) ask(d);
   });
-  const up = e => {
+  app.addEventListener('pointerup', e => {
     const p0 = ptr; if (!p0 || p0.id !== e.pointerId) return; ptr = null;
-    const L = round.live, cv = app.querySelector('canvas.rhcv');
-    if (!L || !cv || p0.hops || Math.hypot(e.clientX - p0.x0, e.clientY - p0.y0) > 10) return;
-    const b = cv.getBoundingClientRect(), u = b.width / RH.cols, rows = L.sim.c.lanes + 2, hx = b.left + (L.sim.x + 0.5) * u, hy = b.top + (rows - 1 - L.sim.y + 0.5) * u, dx = e.clientX - hx, dy = e.clientY - hy;   // a tap: the side of the hopper it fell on
-    ask(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy < 0 ? 0 : 2));
-  };
-  app.addEventListener('pointerup', up); app.addEventListener('pointercancel', () => { ptr = null; });
-  ['touchstart', 'touchmove'].forEach(ev => app.addEventListener(ev, e => { if (round.live && runInputAt(e.target) && e.target.closest && e.target.closest('.g-rh') && e.cancelable) e.preventDefault(); }, { passive: false }));
+    if (!round.live) return;
+    const d = swipeMove(p0, e.clientX, e.clientY); if (d != null) { ask(d); return; }   // (a flick whose last movement came with the lift)
+    if (hopCtl === 'swipe' && swipeTap(p0, e.clientX, e.clientY, e.timeStamp - p0.t0)) ask(0);   // a tap: a hop forward
+  });
+  app.addEventListener('pointercancel', () => { ptr = null; });
+  ['touchstart', 'touchmove'].forEach(ev => app.addEventListener(ev, e => { if (round.live && runInputAt(e.target) && e.cancelable) e.preventDefault(); }, { passive: false }));
   if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') document.addEventListener('keydown', e => { const k = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (k != null && round.live) { e.preventDefault(); ask(k); } });
 }
+export const rhLive = () => { const L = round.live; return L ? { x: L.sim.x, y: L.sim.y, n: L.sim.n, end: L.sim.end || null, asked: L.pairs.length + L.queue.length } : null; };   // this phone's attempt as it stands (the tests and the browser checks)
 export const actions = { 'rh-go': () => { ownPress(); if (!round.live) { SND.play('go'); round.start(); } } };
 
+const HOP_NAMES = ['forward', 'right', 'back', 'left'], HOP_ARROW = ['M4 15l8-8 8 8', 'M9 4l8 8-8 8', 'M4 9l8 8 8-8', 'M15 4 7 12l8 8'];
 // ---- the drawing (u: a square in pixels; row 0 is the near kerb, at the bottom) ----
 const CARS = ['#5b6fb5', '#4e9d8a', '#8b6fc0', '#e9e9f0', '#6b7a8f', '#3f8fbf'];
 function mark(c, p, x, y, r, w, ink) {
@@ -189,7 +199,11 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const tal = p => arcTally(p, o, pips(p, mini.bank[p], c.target, !!(s && s.banked && s.by === p), pre + 150));
   const line = s ? `<p ${lateAt('rhline ' + (s.banked ? 'ok' : 'no'), pre)} role="status">${words(s)}</p>` : `<p class="rhline${l && !on ? (l.banked ? ' ok' : ' no') : ''}">${l && !on ? words(l) : ''}</p>`;
   src = { mini, a: s ? a : null, by, mine, zoom: state.zoom };
-  const btn = view ? '' : `<button class="big ${turn} rhbtn" data-act="rh-go"${mine && !on ? '' : ' disabled'}>${on ? 'Hop!' : 'Go'}</button>`;
+  const pad = hopCtl !== 'swipe';
+  const goBtn = `<button class="big ${turn} rhbtn" data-act="rh-go"${mine && !on ? '' : ' disabled'}>${on ? 'Hop!' : 'Go'}</button>`;
+  // The controls' room, the same whether an attempt is on or not (nothing moves when Go goes): with the arrow buttons,
+  // Go in the top row and, once the attempt is on, the four arrows in its place (up over left, down, right).
+  const btn = view ? '' : !pad ? goBtn : `<div class="rhctl${on ? ' on' : ''}">${on ? [0, 3, 2, 1].map(k => `<button class="big ${turn} rhpad rh${'urdl'[k]}" data-hop="${k}" aria-label="Hop ${HOP_NAMES[k]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HOP_ARROW[k]}"/></svg></button>`).join('') : goBtn}</div>`;
   go();
   if (own && typeof queueMicrotask === 'function' && !skipped.has(a)) queueMicrotask(() => { if (state.flash === a && fxAt('move', a) != null && !skipped.has(a)) { skipped.add(a); skipFlash(); } });   // this phone's own attempt: seen as it was played, so its result comes at once
   return `<div class="g-rh pc-${by}${on ? ' run' : ''}"><div class="ctals${c.target > 5 ? ' two' : ''}">${tal('X')}${tal('O')}</div><div class="rhbox"><div class="rhfield${on ? ' live' : ''}" style="--rows:${mini.lanes + 2}"><canvas class="rhcv" aria-label="The road: lanes of cars, tokens to pick up, the far side"></canvas></div></div>${line}${btn}</div>`;

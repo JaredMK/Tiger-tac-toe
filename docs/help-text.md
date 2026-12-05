@@ -608,7 +608,7 @@ Lineup card: Spin the safe wheel or the risky one, then bank. A skull loses your
 
 ## Road Hop [roadhop]
 Category: More skill
-Play: A turn is one crossing. Swipe or tap to hop a square at a time. Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, or a token with the other player's mark, ends your turn and you drop what you carry.
+Play: A turn is one crossing. Tap the arrows to hop a square at a time (Settings has swipes instead). Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, or a token with the other player's mark, ends your turn and you drop what you carry.
 Win: First to bank {target} tokens.
 Lineup card: Hop across traffic, grab your tokens and bank them on the far side. Mostly skill: your timing, your nerve.
 

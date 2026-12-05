@@ -723,6 +723,8 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .settings .build.devown { margin-top: 4px; }
 .settings .build .devmark { font: 700 12px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; min-height: 32px; padding: 6px 10px; background: none; border: 0; text-decoration: underline; color: var(--ink); box-shadow: none; transform: none; }
 .settings .build .devmine { color: var(--ink); }
+/* Road Hop's controls row (ui/settings.js, ui/hopctl.js): one row more, so on a short phone the rows sit closer and Settings still fits one screen */
+@media (max-height: 700px) { .cc .settings:has(.setrow.hop) { gap: 6px; } .settings:has(.setrow.hop) .build { margin-top: 6px; } }
 
 /* Square titles (December 2026): one fixed size and two lines at most ("..." past that), never measured live (no container
    units: the zoom scales the board but the title is the same before and after a square is played). The name has the label's
