@@ -32,7 +32,7 @@ test('verify: a run carries its input log and is no longer than the turn or roun
   }
 });
 test('verify: a timed run (Muncher, Star Swarm, Brick Break, Snake) carries its inputs and, by its steps, is no longer than the turn or round has lasted (plus the slack); no server Start, the turn\'s start is its clock', () => {
-  assert.deepEqual(E.TIMED_RUN_TYPES, ['muncher', 'swarm', 'bricks', 'snake', 'roadhop', 'hippo', 'shark']);
+  assert.deepEqual(E.TIMED_RUN_TYPES, ['muncher', 'swarm', 'bricks', 'snake', 'roadhop', 'hippo', 'shark', 'frenzy']);
   for (const t of E.TIMED_RUN_TYPES) {
     assert.ok(!E.RUN_TYPES.includes(t) && !E.FINGER_TYPES.includes(t) && !E.ATT_TYPES.includes(t), `${t}: its own kind`);
     const m = E.newMini(t, E.makeRng('tr' + t)), rng = E.makeRng('ai' + t);
@@ -42,11 +42,11 @@ test('verify: a timed run (Muncher, Star Swarm, Brick Break, Snake) carries its 
           : t === 'roadhop' ? (() => { const RH = require('../../src/games/roadhop/rules.js'); for (let k = 0; ; k++) { const mv = RH.rhAi(m, 'X', E.makeRng('rh' + k)).move; if (mv.steps > 240) return mv; } })()   // (a crossing of a few seconds: one cut short by a car is shorter than the clock's slack)
           : t === 'hippo' ? (() => { const HP = require('../../src/games/hippo/rules.js'); for (let k = 0; ; k++) { const mv = HP.hippoAi(m, 'X', E.makeRng('hp' + k), HP.hippoHand(m, 'normal')).move; if (mv.steps > 240) return mv; } })()   // (a round of a few seconds: one cut short by a wrong bite is shorter than the clock's slack)
           : t === 'shark' ? (() => { const SK = require('../../src/games/shark/rules.js'); for (let k = 0; ; k++) { const mv = SK.sharkAi(m, 'X', E.makeRng('sk' + k), SK.sharkHand(m, 'normal')).move; if (mv.steps > 240) return mv; } })()
+          : t === 'frenzy' ? (() => { const FR = require('../../src/games/frenzy/rules.js'); for (let k = 0; ; k++) { const mv = FR.frenzyAi(m, 'X', E.makeRng('ff' + k), FR.frenzyHand(m, 'normal')).move; if (mv.steps > 240) return mv; } })()   // (a round of a few seconds: one cut short by a bigger fish is shorter than the clock's slack)
           : E.snakeAi(m, 'X', rng, E.snakeHand(m, 'normal')).move;
     assert.ok(typeof real.log === 'string', `${t}: the computer's run has a log`);
     const ms = E.timedRunMs(m, 'X', real);
-    const want = t === 'muncher' ? Math.round(real.steps * 1000 / E.MUN.hz) : t === 'swarm' ? Math.round(real.steps * E.SW.step * 1000) : t === 'bricks' ? Math.round(real.steps * E.BRK.step * 1000) : t === 'roadhop' || t === 'hippo' || t === 'shark' ? Math.round(real.steps * 1000 / 60) : E.snakeCheck(m, 'X', real).sim.ms;
-          : t === 'frenzy' ? (() => { const FR = require('../../src/games/frenzy/rules.js'); for (let k = 0; ; k++) { const mv = FR.frenzyAi(m, 'X', E.makeRng('ff' + k), FR.frenzyHand(m, 'normal')).move; if (mv.steps > 240) return mv; } })()   // (a round of a few seconds: one cut short by a bigger fish is shorter than the clock's slack)
+    const want = t === 'muncher' ? Math.round(real.steps * 1000 / E.MUN.hz) : t === 'swarm' ? Math.round(real.steps * E.SW.step * 1000) : t === 'bricks' ? Math.round(real.steps * E.BRK.step * 1000) : t === 'roadhop' || t === 'hippo' || t === 'shark' || t === 'frenzy' ? Math.round(real.steps * 1000 / 60) : E.snakeCheck(m, 'X', real).sim.ms;
     assert.equal(ms, want, `${t}: the run's length from its steps and the game's step`);
     assert.ok(ms > 500 && ms <= 60000, `${t}: a real run's length (${ms} ms)`);
     const noLog = Object.assign({}, real); delete noLog.log;
