@@ -176,7 +176,7 @@ function scene(c, u, P, L, ms, by) {                                // a round's
     const it = t.i >= 0 ? L.items[t.i] : null, h = t.h >= 0 ? L.holes[t.h] : null, x = it ? h.x : t.x, y = it ? h.y - 20 : t.y;
     if (it && dt < MOLE.bonk && it.k !== 2) { c.fillStyle = '#fff'; c.strokeStyle = P.ink; c.lineWidth = 0.5 * u; for (let s = 0; s < 4; s++) { const an = dt / 90 + s * Math.PI / 2; star(c, (h.x + Math.cos(an) * 10) * u, (h.y - 24 + Math.sin(an) * 3 - dt / 60) * u, 2.6 * u, an); c.globalAlpha = Math.max(0, 1 - dt / MOLE.bonk); c.fill(); c.stroke(); } c.globalAlpha = 1; }   // stars round its head
     if (it && dt < MOLEV.word) {
-      const who = it.k === 0 ? by : q, col = it.k === 2 ? '#ffb300' : it.k === 0 ? (by === 'O' ? P.O : P.X) : '#fff';
+      const who = it.k === 0 ? by : q, col = it.k === 2 ? P.purple : it.k === 0 ? (by === 'O' ? P.O : P.X) : '#fff';
       burst(c, u, h.x, h.y - 31, dt / MOLEV.word, col, P, it.k === 2 ? 'BOOM!' : it.k === 0 ? 'BONK!' : 'OOPS!', it.k === 2 ? 1.5 : 1);
       if (it.k !== 2) { const f = dt / MOLEV.word; c.font = `400 ${Math.round(8 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.8 * u; c.strokeStyle = P.ink; c.fillStyle = who === 'O' ? P.O : P.X; c.globalAlpha = Math.max(0, 1 - f * f); c.strokeText('+1', (h.x + 14) * u, (h.y - 40 - f * 12) * u); c.fillText('+1', (h.x + 14) * u, (h.y - 40 - f * 12) * u); c.globalAlpha = 1; }   // the point, in the colour of whoever it is for
     }
@@ -209,7 +209,7 @@ const go = stage('canvas.mlcv', (c, W, H, now) => {
     seq.slice(0, 15).forEach((k, n) => {
       const due = MOLE.pre + n * MOLE.show; if (t < due) return;
       const pop = Math.min(1, (t - due) / 150), x = x0 + (n % cols) * cell, y = 54 + Math.floor(n / cols) * 22 + (seq.length <= cols ? 10 : 0);
-      if (k === 2) burst(c, u, x, y - 9, Math.min(0.6, (t - due) / MOLE.boom * 0.6), '#ffb300', P, 'BOOM!', 0.8);
+      if (k === 2) burst(c, u, x, y - 9, Math.min(0.6, (t - due) / MOLE.boom * 0.6), P.purple, P, 'BOOM!', 0.8);
       else { head(c, u, P, x, y + (1 - pop) * -7, k === 0 ? l.by : q, 0.52 * (0.6 + 0.4 * back(pop)), true); if (pop >= 1) { c.fillStyle = '#fff'; c.strokeStyle = P.ink; c.lineWidth = 0.4 * u; star(c, (x + 6) * u, (y - 15) * u, 2.2 * u, 0.3); c.fill(); c.stroke(); } }
     });
     if (!seq.length && t >= MOLE.pre) { c.font = `400 ${Math.round(8.5 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(22,18,16,.42)'; c.fillText('NOTHING BONKED', 50 * u, 57 * u); }

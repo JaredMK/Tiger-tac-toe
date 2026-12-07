@@ -132,7 +132,8 @@ function fish(c, r, o) {
 }
 const WEED = [[9, 15, 0], [17, 10, 1.3], [78, 13, 2.2], [88, 18, 0.6], [94, 9, 3]];   // seaweed: [x, height, phase]
 function sea(c, W, H, u, P, now) {
-  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#9be3f2'); g.addColorStop(0.45, '#4fb4dd'); g.addColorStop(1, '#2a7fbb'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, P.sky); g.addColorStop(1, P.sea);   // (two stops, the sea's tokens)
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = 'rgba(255,255,255,.12)';                            // light from above
   for (const [x, w, d] of [[14, 12, 22], [44, 9, 16], [70, 15, 26]]) { c.beginPath(); c.moveTo(x * u, 0); c.lineTo((x + w) * u, 0); c.lineTo((x + w + d) * u, H * 0.8); c.lineTo((x + d - 3) * u, H * 0.8); c.closePath(); c.fill(); }
   const T = REDUCED ? 0 : now;

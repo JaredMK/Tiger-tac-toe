@@ -6718,8 +6718,9 @@ button.bxc { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-ac
 .mpc { position: relative; display: block; min-width: 0; min-height: 0; }
 .mpc.fl { box-shadow: inset 0 0 0 .5px rgba(22, 18, 16, .13); }
 .mpc.wl { background: var(--ink); border-radius: 22%; box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .16), 0 0 0 1.5px var(--ink); z-index: 1; }
-.mpc.pt.X, .mpc.new.nX::before { background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, .3), transparent 58%), var(--x); }
-.mpc.pt.O, .mpc.new.nO::before { background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, .42), transparent 58%), var(--o); }
+.mpc.pt.X, .mpc.new.nX::before { background: var(--x); }   /* paint is flat: the player's colour, no sheen */
+.mpc.pt.O, .mpc.new.nO::before { background: var(--o); }
+.mpc.pt { box-shadow: inset 0 0 0 .5px rgba(22, 18, 16, .22); }   /* (the cells still read in a painted stretch) */
 .mpc.dry::after, .mpc.new.ndry::after { content: ''; position: absolute; inset: 41%; border-radius: 50%; background: var(--ink); opacity: .5; }
 .mpc.new::before { content: ''; position: absolute; inset: 0; animation: mpwet 280ms var(--t) cubic-bezier(.3, 1.5, .5, 1) backwards; }
 .mpc.new.ndry::after { animation: mpdot 200ms calc(var(--t) + 120ms) ease-out backwards; }
@@ -6727,8 +6728,8 @@ button.bxc { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-ac
 @keyframes mpdot { from { transform: scale(0); opacity: 0; } }
 .mpball { position: absolute; left: calc(var(--mc) * 100% / var(--mw)); top: calc(var(--mr) * 100% / var(--mh)); width: calc(100% / var(--mw)); height: calc(100% / var(--mh)); display: grid; place-items: center; pointer-events: none; z-index: 2; }
 .mpball.top { z-index: 3; }
-.mpball > i { display: block; box-sizing: border-box; width: 70%; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 32% 28%, #fff 0 13%, transparent 15%), var(--x); box-shadow: 0 3px 0 rgba(22, 18, 16, .4); }
-.mpball.O > i { background: radial-gradient(circle at 32% 28%, #fff 0 13%, transparent 15%), var(--o); }
+.mpball > i { display: block; box-sizing: border-box; width: 70%; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M-3.9-3.9L3.9 3.9M3.9-3.9L-3.9 3.9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat, var(--x); box-shadow: 0 3px 0 rgba(22, 18, 16, .4); }   /* the ball is its player's token (ui/tok.js): the white cross on red, the ink ring on yellow (ink as --ink) */
+.mpball.O > i { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='3.5' fill='none' stroke='%23161210' stroke-width='2.4'/%3E%3C/svg%3E") center / 100% 100% no-repeat, var(--o); }
 .mpball.both.X > i { margin-right: 26%; } .mpball.both.O > i { margin-left: 26%; }
 .mpmaze.live .mpball.top > i { animation: mpready 1.1s ease-in-out infinite alternate; }
 @keyframes mpready { to { transform: scale(1.1); } }
@@ -6968,7 +6969,7 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .g-fm .fmtal { justify-content: space-between; gap: 8px; } .g-fm .npts { font-size: 22px; }
 .g-fm .ctal .pips.fmdrops { gap: 3px; } .g-fm .ctal .pips.fmdrops i { width: 12px; height: 12px; border-width: 2px; } .g-fm .ctal .pips.fmdrops.many i { width: 10px; height: 10px; }
 .g-fm .ctal.X .pips.fmdrops i.on { background: var(--x); } .g-fm .ctal.O .pips.fmdrops i.on { background: var(--o); }
-.tfmw .tpic { width: 44cqw; } .tfm { width: 100%; display: block; } .tfmj { fill: #dff1f8; } .tfmg { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.tfmw .tpic { width: 44cqw; } .tfm { width: 100%; display: block; } .tfmj { fill: var(--glass); } .tfmg { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
 .tfk { stroke: var(--ink); stroke-width: 1.6; } .tfk.k0 { fill: #5b7be6; } .tfk.k1 { fill: #d9296b; } .tfk.k2 { fill: #9a5ad6; } .tfk.k3 { fill: #a6d93a; } .tfk.k4 { fill: #f7912a; } .tfk.k5 { fill: #9a6a45; } .tfk.k6 { fill: #ffb394; } .tfk.k7 { fill: #3fae63; }
 /* [/coinrace] */
 /* [gumball] Gumball Guess (src/games/gumball/view.js; its moments are rules.js GUMT, on the game as --coin the quarter
@@ -7128,7 +7129,7 @@ main.scr.mini:has(.g-shk.run) .back { visibility: hidden; pointer-events: none; 
 .g-ff { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 8px; }
 .g-ff > * { flex: none; }
 .g-ff .ffbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
-.fffield { position: relative; width: min(100cqw, calc(100cqh * 100 / 120)); aspect-ratio: 100 / 120; border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #4fb4dd; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.fffield { position: relative; width: min(100cqw, calc(100cqh * 100 / 120)); aspect-ratio: 100 / 120; border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: var(--sea-2); touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 main.scr.mini:has(.g-ff.run), main.scr.mini:has(.g-ff.run) * { touch-action: none; -webkit-user-select: none; user-select: none; }
 main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }   /* a round under way: held to the square until it goes in */
 .ffcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -7405,7 +7406,7 @@ button.gsc { cursor: pointer; touch-action: none; }
 .pscfield.live { cursor: grab; }
 .psccv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pscline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
-.pscline.ok { color: var(--green); } .pscline.no { color: var(--x); }
+.pscline.ok { color: var(--green); } .pscline.no { color: var(--muted); }
 /* the miniature: the pitch with the discs and the ball as dots, beside each player's goals as a bar */
 .tpsw .tpic { width: 37cqw; } svg.tpss { width: 100%; display: block; }
 .tpsp { fill: #4fae55; stroke: var(--ink); stroke-width: 2; } .tpsn { fill: #fff; stroke: var(--ink); stroke-width: 1.2; } .tpsl { fill: none; stroke: #fff; stroke-width: .9; opacity: .8; }
@@ -7507,7 +7508,7 @@ button.jgcell { cursor: pointer; touch-action: none; }
 @keyframes jgdrain { 0% { transform: scaleY(1); background: #4e9d3a; } 55% { background: #4e9d3a; } 80% { background: #f08a1e; } 100% { transform: scaleY(0); background: #f08a1e; } }
 .jgline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 21px/28px var(--font-display); letter-spacing: .02em; color: var(--muted); }
 .jgline.wait { font: 700 15px/28px 'Comic Neue', 'Comic Sans MS', sans-serif; letter-spacing: 0; }
-.jgline.ok { color: var(--green); } .jgline.no, .jgline.out, .jgline.askew { color: #b0472f; } .jgline b { font: inherit; }
+.jgline.ok { color: var(--green); } .jgline.no, .jgline.out, .jgline.askew { color: var(--muted); } .jgline b { font: inherit; }
 /* the turned pieces (`rotate` on): a piece turned --jr quarter turns about its middle; someone else's turning on the
    tray a quarter at a time (.jgq, JIG.turn 190 ms each, from the move) and gone as it leaves for the cell; Rotate beside
    the piece on show, its room always kept */
@@ -7705,7 +7706,7 @@ button.jgcell { cursor: pointer; touch-action: none; }
 @keyframes hpland { 0% { transform: scale(1.12, .86); } 100% { transform: none; } }
 .hpboom { position: absolute; inset: 8% 14%; display: grid; place-items: center; }
 .hpboom svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: hpburst .76s cubic-bezier(.3, 1.4, .5, 1) both; }
-.hpboom b { position: relative; font: 400 clamp(28px, 16cqw, 54px)/1 var(--font-display); color: var(--x); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; letter-spacing: .03em; }
+.hpboom b { position: relative; font: 400 clamp(28px, 16cqw, 54px)/1 var(--font-display); color: var(--paper); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); letter-spacing: .03em; }   /* (never a player's red: the bang is nobody's) */
 .hpburst { fill: var(--gold); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
 @keyframes hpburst { from { transform: scale(.2) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.12) rotate(4deg); opacity: 1; } to { transform: none; } }
 .hpinfo { display: flex; justify-content: center; gap: 10px; }

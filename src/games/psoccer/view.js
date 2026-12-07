@@ -93,8 +93,11 @@ function disc(c, u, P, x, y, r, p, hi) {
   c.fillStyle = dark; c.strokeStyle = P.ink; c.lineWidth = lw; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke();
   c.fillStyle = col; c.beginPath(); c.arc(x, y - 0.35 * u, r - lw * 0.9, 0, 7); c.fill();
   c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = lw * 0.6; c.beginPath(); c.arc(x, y - 0.35 * u, r - lw * 1.9, Math.PI * 1.1, Math.PI * 1.6); c.stroke();
-  c.strokeStyle = P.ink; c.lineWidth = Math.max(1.8, r * 0.26); c.lineCap = 'round'; const m = r * 0.36, my = y - 0.35 * u;
-  c.beginPath(); if (p === 'X') { c.moveTo(x - m, my - m); c.lineTo(x + m, my + m); c.moveTo(x + m, my - m); c.lineTo(x - m, my + m); } else c.arc(x, my, m * 1.08, 0, 7); c.stroke(); c.lineCap = 'butt';
+  c.lineCap = 'round'; const m = r * 0.36, my = y - 0.35 * u, mw = Math.max(1.8, r * 0.26);   // the mark as the players' tokens carry it (ui/tok.js): X's cross white on its red, O's ring ink on its yellow
+  for (const [mc, w] of p === 'X' ? [[P.ink, mw * 1.9], ['#fff', mw]] : [[P.ink, mw]]) {
+    c.strokeStyle = mc; c.lineWidth = w; c.beginPath(); if (p === 'X') { c.moveTo(x - m, my - m); c.lineTo(x + m, my + m); c.moveTo(x + m, my - m); c.lineTo(x - m, my + m); } else c.arc(x, my, m * 1.08, 0, 7); c.stroke();
+  }
+  c.lineCap = 'butt';
 }
 function drawBall(c, u, P, x, y, r, roll) {
   const lw = Math.max(1.3, u * 0.42);
