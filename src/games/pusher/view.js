@@ -262,44 +262,45 @@ function paint() {
   if (W < 2 || H < 2) return false;
   return frame(c, geom(W, H), performance.now());
 }
-const COL0 = { gold: '#f2c14e', goldD: '#a8781c', goldL: '#ffe08a' };
-const COL = { body: '#5b4a8c', dark: '#3d3163', lite: '#7d6bb3', shelf: '#2f7f86', shelfL: '#3b959c', tray: '#241f38', wall: '#d8c59b', wallD: '#a8946a', bar: '#e3dccb', barD: '#b5a98f', gold: '#f2c14e', goldD: '#a8781c', goldL: '#ffe08a', star: '#9fd4f5', starD: '#2f6f9e', starL: '#d6eefc' };
+// The machine's colours: the shared tokens (the art pass, December 2026: flat fills, ink outlines, no gleam, sheen or
+// shaded sides), from the palette (ui/runner.js runColours).
+const cab = P => ({ body: P.cabinet, panel: P.feltBlue, shelf: P.teal, tray: P.wood2, hole: P.ink, wall: P.wood, rail: P.paper, bar: P.paper, barF: P.stone, star: P.sky });
+const SHADE = 'rgba(22,18,16,.22)';                                  // a flat shadow on the shelf (the bar's, a coin's, the dropper's): one tint, hard-edged
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u;
-// A coin about (x, y): its edge showing under its face (it has a thickness), the rim, a diamond (a star coin: a star),
-// a gleam towards the light.
-// kind: a coin's look, (star ? 1 : 0) + 2 x its owner (0 the machine's own: silver, 1 X's: red, 2 O's: gold; a star
-// coin's face blue inside its owner's rim).
-const OWNC = [['#cfd6de', '#6f7a87', '#f5f8fb'], ['#e5604a', '#8e2414', '#ffad9c'], [COL0.gold, COL0.goldD, COL0.goldL]];
+// A coin about (x, y): its edge showing under its face (it has a thickness: ink), its face flat in its owner's colour
+// inside an ink outline, an inner ring and a diamond in ink (a star coin: its middle blue, a paper star on it).
+// kind: a coin's look, (star ? 1 : 0) + 2 x its owner (0 the machine's own: pale, the glass token; 1 X's: the player's
+// red; 2 O's: the player's yellow; a star coin's middle blue inside its owner's rim).
 const kindOf = (st, ow) => (st ? 1 : 0) + 2 * (ow | 0);
-function coinArt(c, x, y, R, kind) {
-  const st = kind & 1, [rf, rd, rl] = OWNC[kind >> 1] || OWNC[0];
-  const face = st ? COL.star : rf, dk = st ? rd : rd, lt = st ? COL.starL : rl;
-  c.fillStyle = dk; c.beginPath(); c.arc(x, y + R * 0.13, R, 0, 7); c.fill();
-  c.fillStyle = face; c.strokeStyle = dk; c.lineWidth = Math.max(1, R * 0.14); c.beginPath(); c.arc(x, y, R - c.lineWidth / 2, 0, 7); c.fill(); c.stroke();
-  c.lineWidth = Math.max(0.8, R * 0.08); c.beginPath(); c.arc(x, y, R * 0.62, 0, 7); c.stroke();
-  c.fillStyle = dk; c.beginPath();
-  if (st) { for (let i = 0; i < 10; i++) { const rr = i % 2 ? R * 0.2 : R * 0.48, an = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } }
+function coinArt(c, x, y, R, kind, P) {
+  const st = kind & 1, face = [P.glass, P.X, P.O][kind >> 1] || P.glass, lw = Math.max(1.5, R * 0.13);
+  c.lineJoin = 'round';
+  c.fillStyle = P.ink; c.beginPath(); c.arc(x, y + R * 0.13, R, 0, 7); c.fill();
+  c.fillStyle = face; c.strokeStyle = P.ink; c.lineWidth = lw; c.beginPath(); c.arc(x, y, R - lw / 2, 0, 7); c.fill(); c.stroke();
+  c.lineWidth = Math.max(1, R * 0.08); c.beginPath(); c.arc(x, y, R * 0.6, 0, 7); if (st) { c.fillStyle = P.sky; c.fill(); } c.stroke();
+  c.beginPath();
+  if (st) { for (let i = 0; i < 10; i++) { const rr = i % 2 ? R * 0.2 : R * 0.46, an = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } }
   else { const k = R * 0.3; c.moveTo(x, y - k); c.lineTo(x + k * 0.7, y); c.lineTo(x, y + k); c.lineTo(x - k * 0.7, y); }
-  c.closePath(); c.fill();
-  c.strokeStyle = lt; c.lineCap = 'round'; c.lineWidth = Math.max(0.8, R * 0.1); c.beginPath(); c.arc(x, y, R * 0.8, -2.7, -1.75); c.stroke();
+  c.closePath();
+  if (st) { c.fillStyle = P.paper; c.fill(); c.lineWidth = Math.max(0.8, R * 0.06); c.stroke(); } else { c.fillStyle = P.ink; c.fill(); }
 }
 let sprites = null;
-function coinSprites(c, R) {                                          // the two coins, drawn once per size
+function coinSprites(c, R, P) {                                       // the six coins (an owner's, plain and star), drawn once per size
   const t = c.getTransform ? c.getTransform() : null, dpr = t && t.a > 0 ? t.a : 1, key = R.toFixed(2) + '|' + dpr;
   if (sprites && sprites.key === key) return sprites;
   sprites = null;
   try {
-    const size = Math.ceil(2 * R * 1.2 + 4), make = kind => { const cv = document.createElement('canvas'); cv.width = cv.height = Math.max(1, Math.round(size * dpr)); const k = cv.getContext('2d'); k.setTransform(dpr, 0, 0, dpr, 0, 0); coinArt(k, size / 2, size / 2, R, kind); return cv; };
+    const size = Math.ceil(2 * R * 1.2 + 4), make = kind => { const cv = document.createElement('canvas'); cv.width = cv.height = Math.max(1, Math.round(size * dpr)); const k = cv.getContext('2d'); k.setTransform(dpr, 0, 0, dpr, 0, 0); coinArt(k, size / 2, size / 2, R, kind, P); return cv; };
     sprites = { key, size, R, k: [0, 1, 2, 3, 4, 5].map(make) };
   } catch (e) { sprites = null; }
   return sprites;
 }
 // A coin on the page: k its size (1: on the shelf), sy a squash top to bottom (a coin turning over as it falls), a its alpha.
-function coin(c, sp, x, y, R, st, k, sy, a) {
+function coin(c, sp, x, y, R, st, k, sy, a, P) {
   k = k == null ? 1 : k; sy = sy == null ? 1 : sy;
   if (a != null) { if (a <= 0) return; c.globalAlpha = Math.min(1, a); }
   if (sp && sy === 1) { const d = sp.size * k; c.drawImage(sp.k[st] || sp.k[0], x - d / 2, y - d / 2, d, d); }
-  else { c.save(); c.translate(x, y); c.scale(k, k * sy); if (sp) c.drawImage(sp.k[st] || sp.k[0], -sp.size / 2, -sp.size / 2, sp.size, sp.size); else coinArt(c, 0, 0, R, st); c.restore(); }
+  else { c.save(); c.translate(x, y); c.scale(k, k * sy); if (sp) c.drawImage(sp.k[st] || sp.k[0], -sp.size / 2, -sp.size / 2, sp.size, sp.size); else coinArt(c, 0, 0, R, st, P || runColours()); c.restore(); }
   if (a != null) c.globalAlpha = 1;
 }
 function drawMark(c, p, x, y, r, P, a) {                               // the player's drawn X or O (on the pusher bar: whose machine this is)
@@ -313,39 +314,24 @@ function drawMark(c, p, x, y, r, P, a) {                               // the pl
   c.restore();
 }
 function paintMachine(c, G, P) {
-  const S = G.S, X = u => G.ox + u * S, Y = v => G.oy + v * S, wl = WALL * S, L = X(0) - wl - 3, Rt = X(1) + wl + 3, T = Y(-TOP) - 2, B = Y(1 + TRAY) + 3, gy = Y(PUSH.gut);
-  // the cabinet
-  c.fillStyle = 'rgba(22,18,16,.16)'; c.beginPath(); c.roundRect(L + 2, T + 3, Rt - L, B - T, 11); c.fill();
-  c.fillStyle = COL.body; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.beginPath(); c.roundRect(L, T, Rt - L, B - T - 1, 11); c.fill();
-  c.fillStyle = COL.dark; c.beginPath(); c.roundRect(L, T, Rt - L, Y(0) - T, [11, 11, 0, 0]); c.fill();                 // the dropper's panel
-  c.fillStyle = COL.lite; c.fillRect(L + 2.5, T + 8, 2, B - T - 20);
-  c.beginPath(); c.roundRect(L, T, Rt - L, B - T - 1, 11); c.stroke();
+  const S = G.S, X = u => G.ox + u * S, Y = v => G.oy + v * S, wl = WALL * S, L = X(0) - wl - 3, Rt = X(1) + wl + 3, T = Y(-TOP) - 2, B = Y(1 + TRAY) + 3, gy = Y(PUSH.gut), C = cab(P);
+  c.lineJoin = 'round';
+  // the cabinet: one flat case on a hard ink shadow, the dropper's panel across its top
+  c.fillStyle = P.ink; c.beginPath(); c.roundRect(L, T + 3, Rt - L, B - T - 1, 11); c.fill();
+  c.fillStyle = C.body; c.beginPath(); c.roundRect(L, T, Rt - L, B - T - 1, 11); c.fill();
+  c.fillStyle = C.panel; c.beginPath(); c.roundRect(L, T, Rt - L, Y(0) - T, [11, 11, 0, 0]); c.fill();                  // the dropper's panel
+  c.strokeStyle = P.ink; c.lineWidth = 3; c.beginPath(); c.roundRect(L, T, Rt - L, B - T - 1, 11); c.stroke();
   const ry = Y(-TOP * 0.5);                                                                                                // the rail
-  c.fillStyle = '#b9bfca'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(X(0) - wl * 0.5, ry - 2.5, S + wl, 5, 2.5); c.fill(); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(X(0), ry - 1.6, S, 1.2);
-  // the shelf, a sheen across it, the shade the left wall and the panel above throw on it
-  c.fillStyle = COL.shelf; c.fillRect(X(0), Y(0), S, S);
-  c.fillStyle = 'rgba(255,255,255,.05)'; for (const [a, b] of [[0.1, 0.24], [0.5, 0.56], [0.7, 0.9]]) { c.beginPath(); c.moveTo(X(a), Y(0)); c.lineTo(X(b), Y(0)); c.lineTo(X(b - 0.22), Y(1)); c.lineTo(X(a - 0.22), Y(1)); c.fill(); }
-  c.fillStyle = 'rgba(10,8,20,.16)'; c.fillRect(X(0), Y(0), S * 0.016, PUSH.gut * S);
-  // the tray under the front edge: darker under the lip
-  c.fillStyle = COL.tray; c.fillRect(X(0) - wl, Y(1), S + 2 * wl, TRAY * S);
-  const tg = c.createLinearGradient(0, Y(1), 0, Y(1 + TRAY * 0.5)); tg.addColorStop(0, 'rgba(0,0,0,.45)'); tg.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = tg; c.fillRect(X(0) - wl, Y(1), S + 2 * wl, TRAY * S * 0.5);
-  c.fillStyle = 'rgba(255,255,255,.09)'; c.fillRect(X(0) - wl, Y(1 + TRAY) - 3, S + 2 * wl, 3);
-  // the gutters (where the side walls stop) and the walls
-  c.fillStyle = COL.tray; c.fillRect(X(0) - wl, gy, wl, Y(1) - gy); c.fillRect(X(1), gy, wl, Y(1) - gy);
-  const gg = c.createLinearGradient(0, gy, 0, gy + S * 0.05); gg.addColorStop(0, 'rgba(0,0,0,.5)'); gg.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = gg; c.fillRect(X(0) - wl, gy, wl, S * 0.05); c.fillRect(X(1), gy, wl, S * 0.05);
-  for (const x of [X(0) - wl, X(1)]) {
-    c.fillStyle = COL.wall; c.strokeStyle = P.ink; c.lineWidth = 2; c.beginPath(); c.rect(x, Y(0), wl, gy - Y(0)); c.fill();
-    c.fillStyle = COL.wallD; c.fillRect(x, gy - S * 0.02, wl, S * 0.02); c.fillRect(x + wl * 0.72, Y(0), wl * 0.28, gy - Y(0));
-    c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x + 1.5, Y(0) + 2, 1.5, gy - Y(0) - S * 0.03);
-    c.beginPath(); c.rect(x, Y(0), wl, gy - Y(0)); c.stroke();
-  }
-  // the front edge: the shelf's lip
-  c.fillStyle = COL.shelfL; c.fillRect(X(0), Y(1) - 2.5, S, 2.5);
-  c.strokeStyle = P.ink; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(0), Y(1)); c.lineTo(X(1), Y(1)); c.stroke();
-  c.lineWidth = 2; c.strokeRect(X(0) - wl, Y(0), S + 2 * wl, (1 + TRAY) * S);
+  c.fillStyle = C.rail; c.lineWidth = 2; c.beginPath(); c.roundRect(X(0) - wl * 0.5, ry - 2.5, S + wl, 5, 2.5); c.fill(); c.stroke();
+  // the shelf, the tray under its front edge
+  c.fillStyle = C.shelf; c.fillRect(X(0), Y(0), S, S);
+  c.fillStyle = C.tray; c.fillRect(X(0) - wl, Y(1), S + 2 * wl, TRAY * S);
+  // the gutters (where the side walls stop: two holes) and the walls
+  c.fillStyle = C.hole; c.fillRect(X(0) - wl, gy, wl, Y(1) - gy); c.fillRect(X(1), gy, wl, Y(1) - gy);
+  for (const x of [X(0) - wl, X(1)]) { c.fillStyle = C.wall; c.strokeStyle = P.ink; c.lineWidth = 2; c.beginPath(); c.rect(x, Y(0), wl, gy - Y(0)); c.fill(); c.stroke(); }
+  // the front edge: the shelf's lip, an ink line; the window's frame
+  c.strokeStyle = P.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(X(0), Y(1)); c.lineTo(X(1), Y(1)); c.stroke();
+  c.lineWidth = 2.5; c.strokeRect(X(0) - wl, Y(0), S + 2 * wl, (1 + TRAY) * S);
 }
 let layer = null;
 function machineLayer(c, G, P) {
@@ -393,22 +379,21 @@ function frame(c, G, now) {
   c.clearRect(0, 0, G.W, G.H);
   const lay = machineLayer(c, G, P);
   if (lay) c.drawImage(lay, 0, 0, G.W, G.H); else paintMachine(c, G, P);
-  const sp = coinSprites(c, R);
+  const sp = coinSprites(c, R, P), C = cab(P);
   // the pusher bar: its top (grooves, the player's mark), its front face, the shadow it throws on the shelf
   const by = Y(bar), ft = S * 0.03;
-  c.fillStyle = COL.bar; c.fillRect(X(0), Y(0), S, bar * S - ft);
-  c.fillStyle = 'rgba(22,18,16,.09)'; for (let i = 0; i < 6; i++) c.fillRect(X(i / 6 + 1 / 12) - S * 0.008, Y(0) + 3, S * 0.016, bar * S - ft - 6);
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(X(0), by - ft - 2, S, 2);
-  drawMark(c, who, X(0.5), by - ft - S * 0.068, S * 0.048, P, 0.92);
-  c.fillStyle = COL.barD; c.fillRect(X(0), by - ft, S, ft);
-  c.strokeStyle = P.ink; c.lineWidth = 2; c.strokeRect(X(0), Y(0), S, bar * S); c.beginPath(); c.moveTo(X(0), by - ft); c.lineTo(X(1), by - ft); c.lineWidth = 1.2; c.stroke();
-  c.fillStyle = 'rgba(10,8,20,.2)'; c.fillRect(X(0), by, S, S * 0.022);
+  c.fillStyle = C.bar; c.fillRect(X(0), Y(0), S, bar * S - ft);
+  c.fillStyle = C.barF; for (let i = 0; i < 6; i++) c.fillRect(X(i / 6 + 1 / 12) - S * 0.008, Y(0) + 3, S * 0.016, bar * S - ft - 6);   // its grooves: flat stripes
+  drawMark(c, who, X(0.5), by - ft - S * 0.068, S * 0.048, P);
+  c.fillStyle = C.barF; c.fillRect(X(0), by - ft, S, ft);
+  c.strokeStyle = P.ink; c.lineWidth = 2.5; c.strokeRect(X(0), Y(0), S, bar * S); c.beginPath(); c.moveTo(X(0), by - ft); c.lineTo(X(1), by - ft); c.lineWidth = 2; c.stroke();
+  c.fillStyle = SHADE; c.fillRect(X(0), by + 1.2, S, S * 0.02);
   // the coins on the shelf: their shadows (one fill: none darkens another), then the coins; the ones just let go fall
   // from the dropper to where the machine has them (the last of the list, newest last)
   const fall = new Map();
   drops.forEach(([k, x0], j) => { const age = (stepNow - k) * 1000 / pushHz(cfg) + (fd ? fd.acc * 1000 / pushHz(cfg) : 0); if (age < PSHT.drop && !REDUCED) fall.set(list.length - (drops.length - j), { u: clamp(age / PSHT.drop, 0, 1), x0 }); });
   c.save(); c.beginPath(); c.rect(X(0) - wl, Y(0), S + 2 * wl, (1 + TRAY) * S); c.clip();   // (a coin over the front edge or in a gutter hangs out over it)
-  c.fillStyle = 'rgba(10,8,20,.24)'; c.beginPath();
+  c.fillStyle = SHADE; c.beginPath();
   list.forEach(([x, y], i) => { const f = fall.get(i), h = f ? 1 - f.u * f.u : 0, px = X(x) + R * (0.14 + 0.5 * h), py = Y(y) + R * (0.2 + 0.7 * h), r = R * (1 - 0.25 * h); c.moveTo(px + r, py); c.arc(px, py, r, 0, 7); });
   c.fill();
   list.forEach(([x, y, st], i) => { if (!fall.has(i)) coin(c, sp, X(x), Y(y), R, st); });
@@ -439,15 +424,14 @@ function frame(c, G, now) {
   for (const [i, f] of fall) { const q = list[i]; if (!q) continue; const e = f.u * f.u; coin(c, sp, lerp(X(f.x0), X(q[0]), e), lerp(Y(-TOP * 0.5), Y(q[1]), e), R, q[2], 1.3 - 0.3 * e); }
   // the dropper on its rail: a carriage in the mover's colour, the coins still to drop in its window, its spout
   const ry = Y(-TOP * 0.5), dw = R * 3.5, dh = Math.min(TOP * S * 0.8, R * 1.7), x = X(dx);
-  c.fillStyle = 'rgba(10,8,20,.22)'; c.beginPath(); c.roundRect(x - dw / 2 + 3, ry - dh / 2 + 4, dw, dh, 5); c.fill();
-  c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = 2;
+  c.fillStyle = P.ink; c.beginPath(); c.roundRect(x - dw / 2, ry - dh / 2 + 3, dw, dh, 5); c.fill();                    // (its hard shadow)
+  c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.lineJoin = 'round';
   c.beginPath(); c.moveTo(x - R * 0.7, ry + dh / 2 - 1); c.lineTo(x + R * 0.7, ry + dh / 2 - 1); c.lineTo(x + R * 0.45, ry + dh / 2 + R * 0.42); c.lineTo(x - R * 0.45, ry + dh / 2 + R * 0.42); c.closePath(); c.fill(); c.stroke();
   c.beginPath(); c.roundRect(x - dw / 2, ry - dh / 2, dw, dh, 5); c.fill(); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x - dw / 2 + 4, ry - dh / 2 + 2.5, dw - 8, 1.6);
   const pr = Math.min(R * 0.42, dw / (2 * n + 1.5)), gap = pr * 2.35, x0 = x - gap * (n - 1) / 2;
   for (let i = 0; i < n; i++) {                                    // (its window: a place for each coin of the move, the ones still to drop in them)
     const on = i < left;
-    c.fillStyle = on ? col : COL.dark; c.strokeStyle = P.ink; c.lineWidth = Math.max(1, pr * 0.3);   // (the coins still to drop: the mover's colour, as they will lie on the shelf)
+    c.fillStyle = on ? col : P.ink; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, pr * 0.3);   // (the coins still to drop: the mover's colour, as they will lie on the shelf)
     c.beginPath(); c.arc(x0 + i * gap, ry + 0.5, pr, 0, 7); c.fill(); c.stroke();
   }
   // the attempt's time bar (from the first coin to the time limit), while coins are still to drop
@@ -455,7 +439,7 @@ function frame(c, G, now) {
   return true;                                                   // (the machine never stops)
 }
 function sparkle(c, x, y, u, R) {                                      // a star coin in the tray: little stars flying off it
-  c.save(); c.globalAlpha = 1 - u * u; c.fillStyle = '#fff6c9'; c.strokeStyle = 'rgba(22,18,16,.5)'; c.lineWidth = 0.8;
+  c.save(); c.globalAlpha = 1 - u * u; c.fillStyle = runColours().paper; c.strokeStyle = runColours().ink; c.lineWidth = 1.5; c.lineJoin = 'round';
   for (let i = 0; i < 6; i++) {
     const an = -Math.PI / 2 + (i - 2.5) * 0.62, d = R * (0.6 + 1.5 * (1 - (1 - u) * (1 - u))), px = x + Math.cos(an) * d, py = y + Math.sin(an) * d * 0.8, r = R * (i % 2 ? 0.26 : 0.38) * (1 - 0.4 * u);
     c.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * 0.4 : r, a2 = k * Math.PI / 4 + u * 2; if (k) c.lineTo(px + Math.cos(a2) * rr, py + Math.sin(a2) * rr); else c.moveTo(px + Math.cos(a2) * rr, py + Math.sin(a2) * rr); }

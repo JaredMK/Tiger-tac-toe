@@ -1989,6 +1989,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .arcres.ok { color: var(--green); } .arcres.no { color: var(--x); }
 .krabs .arcres.no, .g-wheels .arcres.no, .g-apple .arcres.no, .g-arc.shut .arcres.no, .cmb .arcres.no, .g-scc .arcres.no { color: var(--muted); }   /* (the dice and wheel games: a bad result is muted, never a player's red) */
 .arcnote { text-align: center; color: var(--muted); font-size: 14px; line-height: 1.3; }
+.g-quiz .arcres.no, .att .arcres.no, .g-echo .arcres.no, .g-claw .arcres.no, .g-arc .psh ~ .arcres.no { color: var(--muted); }   /* (the art pass, December 2026: the quiz, attention and fairground games' bad result in muted ink; red is player X's alone) */
 .arcres, .arcnote { margin: 0; flex: none; height: 40px; align-content: center; }   /* the status or result line under a table: always this tall (up to two lines), so swapping one for the other never moves the board */
 /* Bullseye (November 2026): the board on its wall, drawn on a canvas (games/bullseye/view.js); the whole game area takes the flick */
 .bulls { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 6px; }
@@ -1997,19 +1998,19 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 /* Echo (its polish pass, November 2026): a console: four chunky pads round a hub on a dark plate, lit in turn as the pattern plays, then tapped back. A pad has its own colour (never a player's), shape, corner and note; unlit it is its colour in shade, lit it is bright, pressed in and glowing (.on from the tap itself; padlit from the pattern, the move or the result, each timed by its event). The hub and the plate's ring say whose go it is: an eye while the pattern plays, then the mover's mark on their colour. (view.js echoTable, ECHO_FX) */
 .echo { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 0; container-type: size; }
 .epads { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: min(100% - 30px, 290px, 100cqh - 162px); margin: 14px auto; aspect-ratio: 1; }   /* the pads take the room left by the lines above and below them (2 x 40px, the steps' 14px, 3 gaps, the plate's rim), never more: on a short screen they shrink rather than ride up over the tallies */
-.epads::before { content: ''; position: absolute; inset: -14px; z-index: -2; border-radius: 30%; background: var(--ink); box-shadow: 0 6px 0 rgba(22, 18, 16, .3), inset 0 0 0 3px rgba(255, 255, 255, .13); }   /* the plate */
+.epads::before { content: ''; position: absolute; inset: -14px; z-index: -2; border-radius: 30%; background: var(--ink); box-shadow: 0 6px 0 rgba(22, 18, 16, .3); }   /* the plate (flat: no sheen) */
 .ering { position: absolute; inset: -14px; z-index: -1; border-radius: 30%; pointer-events: none; box-shadow: 0 0 0 5px var(--x), 0 0 0 7.5px var(--ink); } .ering.O { box-shadow: 0 0 0 5px var(--o), 0 0 0 7.5px var(--ink); }   /* the mover's go: the plate ringed in their colour */
-.epad { --pd: var(--sea-2); --lit: none; position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--pd) 80%, var(--ink)); color: rgba(255, 255, 255, .72); box-shadow: inset 0 -8px 0 rgba(22, 18, 16, .26), inset 0 4px 0 rgba(255, 255, 255, .22); transition: transform .08s; touch-action: none; }
+.epad { --pd: var(--sea-2); --lit: none; position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--pd) 80%, var(--ink)); color: rgba(255, 255, 255, .72); box-shadow: inset 0 -8px 0 rgba(22, 18, 16, .26); transition: transform .08s; touch-action: none; }
 .epad.k0 { --pd: var(--mc5); border-radius: 44% 16px 16px 16px; } .epad.k1 { --pd: var(--green); border-radius: 16px 44% 16px 16px; } .epad.k2 { --pd: var(--sea-2); border-radius: 16px 16px 16px 44%; } .epad.k3 { --pd: var(--mc1); border-radius: 16px 16px 44% 16px; }
-.epad > svg { width: 36%; height: 36%; overflow: visible; fill: currentColor; stroke: rgba(22, 18, 16, .6); stroke-width: 1.6; stroke-linejoin: round; }
+.epad > svg { width: 36%; height: 36%; overflow: visible; fill: currentColor; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .epad.k0 > svg { translate: -12% -12%; } .epad.k1 > svg { translate: 12% -12%; } .epad.k2 > svg { translate: -12% 12%; } .epad.k3 > svg { translate: 12% 12%; }   /* (each shape out towards its own corner, clear of the hub) */
 .epad:disabled { cursor: default; opacity: 1; }
-.epad.on, .epad.live:active { z-index: 1; background: color-mix(in srgb, var(--pd) 72%, #fff); color: #fff; transform: scale(.95); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .6), 0 0 0 3px var(--pd), 0 0 24px 7px var(--pd); transition: none; }   /* the pad just tapped (the page lights it for a moment): bright, pressed in, glowing */
+.epad.on, .epad.live:active { z-index: 1; background: color-mix(in srgb, var(--pd) 72%, #fff); color: #fff; transform: scale(.95); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .6), 0 0 0 3px var(--pd), 0 0 0 5.5px #fff; transition: none; }   /* the pad just tapped (the page lights it for a moment): bright, pressed in, glowing */
 .epad.play { animation: var(--lit); }                  /* the pattern playing: each step a flash, timed from the Play tap (or the move); nothing held after, so a tap lights it */
-@keyframes padlit { 12%, 80% { z-index: 1; background: color-mix(in srgb, var(--pd) 72%, #fff); color: #fff; transform: scale(.95); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .6), 0 0 0 3px var(--pd), 0 0 24px 7px var(--pd); } }
-@keyframes padbad { to { background: color-mix(in srgb, var(--pd) 45%, var(--ink)); box-shadow: inset 0 0 0 4px var(--x); } }   /* a slip: the pad tapped by mistake, marked (its cross: .ebad) */
-@keyframes padhint { 15%, 40%, 62%, 88% { z-index: 1; background: color-mix(in srgb, var(--pd) 72%, #fff); color: #fff; box-shadow: inset 0 0 0 4px #fff, 0 0 0 4px var(--green), 0 0 24px 7px var(--pd); } 50% { background: color-mix(in srgb, var(--pd) 80%, var(--ink)); color: rgba(255, 255, 255, .72); box-shadow: inset 0 -8px 0 rgba(22, 18, 16, .26), inset 0 4px 0 rgba(255, 255, 255, .22); } }   /* and the pad it should have been: lit twice in a green ring */
-.ebad { position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--x); border: 3px solid var(--ink); display: grid; place-items: center; } .ebad svg { width: 62%; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+@keyframes padlit { 12%, 80% { z-index: 1; background: color-mix(in srgb, var(--pd) 72%, #fff); color: #fff; transform: scale(.95); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .6), 0 0 0 3px var(--pd), 0 0 0 5.5px #fff; } }
+@keyframes padbad { to { background: color-mix(in srgb, var(--pd) 45%, var(--ink)); box-shadow: inset 0 0 0 4px var(--paper); } }   /* a slip: the pad tapped by mistake, marked (its cross: .ebad) */
+@keyframes padhint { 15%, 40%, 62%, 88% { z-index: 1; background: color-mix(in srgb, var(--pd) 72%, #fff); color: #fff; box-shadow: inset 0 0 0 4px #fff, 0 0 0 4px var(--green); } 50% { background: color-mix(in srgb, var(--pd) 80%, var(--ink)); color: rgba(255, 255, 255, .72); box-shadow: inset 0 -8px 0 rgba(22, 18, 16, .26); } }   /* and the pad it should have been: lit twice in a green ring */
+.ebad { position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--ink); border: 3px solid var(--paper); display: grid; place-items: center; } .ebad svg { width: 62%; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
 .ehub { position: absolute; left: 50%; top: 50%; z-index: 2; width: 28%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--ink); display: grid; place-items: center; pointer-events: none; }   /* the hub: an eye while the pattern plays, the mover's mark when the pads are theirs, a tick for a pattern beaten */
 .ehub > span { grid-area: 1 / 1; width: 76%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
 .ehw { background: var(--paper); } .ehw svg { width: 78%; } .ehw .l { fill: #fff; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .ehw .p { fill: var(--ink); } .epads.idle .ehw { opacity: .6; }
@@ -2662,7 +2663,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 /* Patterns: the sequence with its gap, then four options; a wrong one struck through (as Trivia), the right one's picture flies into the gap */
 .patterns { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 10px; justify-content: center; }
 .patcard { position: relative; margin-top: 11px; background: var(--paper); border: 3px solid var(--ink); border-radius: 16px 12px 15px 11px; box-shadow: 0 4px 0 var(--ink); padding: 16px 10px 11px; }
-.patcard small { position: absolute; left: 12px; top: -12px; padding: 4px 9px 3px; border-radius: 8px 6px 9px 5px; background: var(--ink); color: var(--paper); font-size: 11px; line-height: 1.1; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }   /* the question on an ink tab riding the card's top edge (as Trivia's category) */
+.patcard small { position: absolute; left: 12px; top: -12px; padding: 4px 9px 3px; border-radius: 8px 6px 9px 5px; background: var(--ink); color: var(--paper); font-size: var(--txt-min, 14px); line-height: 1.1; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }   /* the question on an ink tab riding the card's top edge (as Trivia's category) */
 .pseq { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 6px; }
 .patit { position: relative; aspect-ratio: 1; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff; box-shadow: 0 2px 0 var(--ink); display: grid; place-items: center; min-width: 0; }
 .patit svg, .popt > svg { width: 100%; height: 100%; display: block; }
@@ -2682,14 +2683,14 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .popts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: min(100%, 320px, calc((var(--gh) - 244px) * 1.5)); margin: 0 auto; }   /* (two rows of buttons half as tall again as wide, in the height the tallies, the card and the line leave) */
 .popt { position: relative; aspect-ratio: 1.5; border: 3px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--ink); padding: 4px 10px; display: grid; place-items: center; }
 .popt > svg { width: auto; height: 100%; max-height: 100%; aspect-ratio: 1; }
-.popt b { position: absolute; left: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; background: var(--paper); }
+.popt b { position: absolute; left: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: var(--txt-min, 14px); line-height: 1; background: var(--paper); }
 .popt:disabled { box-shadow: none; }
 .popt.right { background: #d7f0c9; border-color: var(--green); }
 .popt.out { background: var(--panel-2); border-color: var(--muted); box-shadow: none; }
 .popt.out > svg { opacity: .35; }
 .popt.out b { border-color: var(--muted); color: var(--muted); }
-.popt.out::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--x); transform: rotate(-24deg); }   /* crossed out: not to be picked again */
-.popt.out.fresh { background: var(--x-soft); border-color: var(--ink); }
+.popt.out::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--ink); transform: rotate(-24deg); }   /* crossed out: not to be picked again */
+.popt.out.fresh { background: var(--stone); border-color: var(--ink); }
 .popt.out.fresh.late > svg { animation: pdim .2s calc(var(--t, 0ms) + 200ms) ease-out backwards; }
 .popt.out.fresh.late::after { animation: pstrike .3s calc(var(--t, 0ms) + 200ms) cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes pstrike { from { clip-path: inset(-2px 100% -2px 0); } to { clip-path: inset(-2px 0 -2px 0); } }
@@ -2943,17 +2944,17 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 /* Trivia: the question and its four answers */
 .trivia { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 8px; justify-content: center; }
 .tqcard { background: var(--paper); border: 3px solid var(--ink); border-radius: 16px 12px 15px 11px; box-shadow: 0 4px 0 var(--ink); padding: 10px 12px; }
-.tqcard small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.tqcard small { display: block; color: var(--muted); font-size: var(--txt-min, 14px); font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
 .tqcard p { margin: 4px 0 0; font-size: 17px; line-height: 1.3; font-weight: 700; }
 /* face up: the category on an ink tab riding the card's top edge, the question as the card's headline, sized by its length (.tqm, .tql: the longest still fit 360 px) */
 .tqface { position: relative; margin-top: 11px; padding: 17px 13px 12px; }
-.tqface small { position: absolute; left: 12px; top: -12px; max-width: calc(100% - 24px); padding: 4px 9px 3px; border-radius: 8px 6px 9px 5px; background: var(--ink); color: var(--paper); font-size: 11px; line-height: 1.1; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tqface small { position: absolute; left: 12px; top: -12px; max-width: calc(100% - 24px); padding: 4px 9px 3px; border-radius: 8px 6px 9px 5px; background: var(--ink); color: var(--paper); font-size: var(--txt-min, 14px); line-height: 1.1; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tqface p { margin: 0; font-size: 20px; line-height: 1.24; font-weight: 800; text-wrap: balance; }
 .tqface.tqm p { font-size: 18px; } .tqface.tql p { font-size: 16px; line-height: 1.26; }
 /* face down: a patterned back in the table's blue (never a player's colour), a big ? on a paper disc */
 .tqback { min-height: 132px; display: grid; place-items: center; align-content: center; gap: 4px; background: repeating-linear-gradient(45deg, var(--sea) 0 12px, var(--sea-2) 12px 24px); box-shadow: 0 4px 0 var(--ink), inset 0 0 0 4px var(--paper); }
 .tqback span { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; padding-top: 5px; background: var(--paper); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font: 400 44px/1 var(--font-display); color: var(--ink); }
-.tqback small { color: #fff; text-shadow: var(--ol1); font-size: 13px; letter-spacing: .08em; }
+.tqback small { color: #fff; text-shadow: var(--ol1); font-size: var(--txt-min, 14px); letter-spacing: .08em; }
 /* the card turning up (.tqflip, --f0: ms into its event): the back, laid over the face's own box, swings away; the face swings in; the answers are dealt in under it (.deal) */
 .tqstack { display: grid; position: relative; perspective: 700px; } .tqstack > * { grid-area: 1 / 1; }
 .tqstack > .tqbk { position: absolute; inset: 0; display: grid; pointer-events: none; transform-origin: 50% 50%; animation: tqout .17s var(--f0, 0ms) cubic-bezier(.5, 0, 1, .6) both; }
@@ -2971,20 +2972,20 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @media (max-height: 610px) { .trivia { gap: 6px; } .topts { gap: 6px; } .topt { min-height: 42px; } .tqface { margin-top: 9px; padding: 13px 12px 9px; } .tqface.tql p { font-size: 15px; } .trq .tqface { margin-top: 0; padding-top: clamp(5px, 2cqh, 10px); } .trq .tqface small { display: none; } }   /* a very short phone (under the 640 px the game is laid out for): the answers a little lower, and in a race no category tab, so the longest question still fits */
 .topts { display: grid; gap: 8px; }
 .topt { min-height: 48px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--ink); font-size: 16px; font-weight: 700; padding: 6px 10px 6px 8px; text-align: left; display: flex; align-items: center; gap: 9px; white-space: normal; line-height: 1.2; }
-.topt b { position: relative; flex: none; width: 27px; height: 27px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 13px; background: var(--paper); }
+.topt b { position: relative; flex: none; width: 27px; height: 27px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: var(--txt-min, 14px); line-height: 1; background: var(--paper); }
 .topt span { min-width: 0; overflow-wrap: anywhere; }
 .topt:disabled { box-shadow: none; }
 .topt.right { background: #d7f0c9; border-color: var(--green); }
-.topt.wrong { background: var(--x-soft); }
+.topt.wrong { background: var(--stone); }
 .topt.out { background: var(--panel-2); color: var(--muted); border-color: var(--muted); box-shadow: none; }   /* crossed out: struck through, not to be picked again */
-.topt.out span { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--x); }
+.topt.out span { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--ink); }
 .topt.out b { border-color: var(--muted); }
-.topt.out.fresh { background: var(--x-soft); color: var(--ink); border-color: var(--ink); }
+.topt.out.fresh { background: var(--stone); color: var(--ink); border-color: var(--ink); }
 @media (prefers-reduced-motion: no-preference) { .topt.out.fresh.late span { text-decoration: none; background: linear-gradient(var(--x), var(--x)) no-repeat 0 55% / 0% 3px; animation: tqstrike .3s calc(var(--t, 0ms) + 200ms) cubic-bezier(.4, 0, .2, 1) forwards; } }
 @keyframes tqstrike { to { background-size: 100% 3px; } }
 @keyframes optglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(78, 157, 58, 0); } 40% { box-shadow: 0 0 0 6px rgba(78, 157, 58, .6); } }
 @keyframes lateright { to { background: #d7f0c9; border-color: var(--green); } }
-@keyframes latewrong { to { background: #f9c7b6; border-color: var(--muted); } }
+@keyframes latewrong { to { background: var(--stone); border-color: var(--muted); } }
 /* The pick-an-answer games (Trivia, Patterns: ui/quiz.js). An answer to tap carries its letter in the mover's colour
    (.qX / .qO on the game: this phone's pick to make) and presses in under the finger; a pick (.late, --t: its verdict's
    moment into the move) stays pressed in, its letter inked, until the verdict: right, it lifts and glows green under a
@@ -2993,15 +2994,15 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 :is(.topt, .popt):not(:disabled):active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
 .qmk { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-style: normal; }
 .qmk svg { width: 72%; height: 72%; display: block; fill: none; stroke: #fff; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
-.qmk.ok { background: var(--green); } .qmk.no { background: var(--x); }
-.out:not(.fresh) > b .qmk.no { background: var(--panel-2); border-color: var(--muted); } .out:not(.fresh) > b .qmk.no svg { stroke: var(--x); opacity: .8; }
+.qmk.ok { background: var(--green); } .qmk.no { background: var(--ink); }   /* (wrong is ink: red is player X's alone) */
+.out:not(.fresh) > b .qmk.no { background: var(--panel-2); border-color: var(--muted); } .out:not(.fresh) > b .qmk.no svg { stroke: var(--muted); opacity: 1; }
 .qmk.appear { animation: qmkin .32s var(--t, 0ms) cubic-bezier(.3, 1.7, .5, 1) both; }
 @keyframes qmkin { from { opacity: 0; transform: scale(.3) rotate(-30deg); } to { opacity: 1; transform: none; } }
 :is(.topt, .popt).late b { background: var(--ink); color: #fff; }
 :is(.topt, .popt).right.late { animation: qright .5s var(--t, 0ms) cubic-bezier(.3, 1.3, .5, 1) both; }
 :is(.topt, .popt).wrong.late { animation: qwrong .45s var(--t, 0ms) both; }
 @keyframes qright { 0% { background: #fff; border-color: var(--ink); transform: translateY(3px); box-shadow: 0 0 0 0 rgba(78, 157, 58, 0); } 1% { background: #d7f0c9; border-color: var(--green); transform: translateY(3px); } 45% { transform: translateY(-3px) scale(1.035); box-shadow: 0 0 0 7px rgba(78, 157, 58, .5); } 100% { background: #d7f0c9; border-color: var(--green); transform: none; box-shadow: 0 0 0 0 rgba(78, 157, 58, 0); } }
-@keyframes qwrong { 0% { background: #fff; border-color: var(--ink); translate: 0 3px; } 1% { background: var(--x-soft); translate: 0; } 20% { translate: -7px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 3px; } 100% { translate: 0; background: var(--x-soft); border-color: var(--ink); } }
+@keyframes qwrong { 0% { background: #fff; border-color: var(--ink); translate: 0 3px; } 1% { background: var(--stone); translate: 0; } 20% { translate: -7px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 3px; } 100% { translate: 0; background: var(--stone); border-color: var(--ink); } }
 /* the tally's pips (.qpips): a right pick's point (.qtok) flies from the pick to its pip (ui/cardfly.js), which fills as it lands; a pick that takes the square: the pips hop in a wave (.qwon, --w: when; --k: each pip's place) */
 .qpips i { position: relative; }
 .qtok { position: absolute; inset: -2.5px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--o); opacity: 0; pointer-events: none; z-index: 3; }
@@ -3055,11 +3056,12 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .tf.tu2, .tu.tu2, .tu2 { animation: tfrom 1ms var(--f, 0ms) both, tuntil 1ms var(--u, 0ms) both; }
 .hcbox { display: grid; width: min(100%, 320px, max(150px, calc(var(--gh) - 170px))); aspect-ratio: 1; } .hcbox > .hcl { grid-area: 1 / 1; display: grid; min-width: 0; min-height: 0; }   /* the field, then the pad in its place: the question takes no room of its own */
 .hcfield { position: relative; width: 100%; height: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink);
-  background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.18) 0 8%, transparent 9%), radial-gradient(circle at 75% 70%, rgba(0,0,0,.06) 0 10%, transparent 11%), repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 12%, transparent 12% 24%), #a9d47c; }
+  background: repeating-linear-gradient(115deg, rgba(255,255,255,.08) 0 12%, transparent 12% 24%), color-mix(in srgb, var(--green) 46%, var(--paper)); }   /* flat grass in mown bands (no blotches, no shading) */
+.hcturf path { stroke: color-mix(in srgb, var(--green) 72%, var(--paper)); stroke-width: 1.2; } .hcturf path + path { stroke: color-mix(in srgb, var(--green) 22%, var(--paper)); } .hcturf ellipse { fill: color-mix(in srgb, var(--green) 62%, var(--paper)); }
 /* the meadow (the scene alone, under the creatures: mown bands, tufts and pebbles in the grass's own greens, the frame's shade along the top) */
 .hcturf { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.hcfield::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; box-shadow: inset 0 8px 9px -7px rgba(22, 18, 16, .3), inset 0 0 0 2px rgba(255, 255, 255, .14); border-radius: 10px; }
-.hcfield.fall { background: linear-gradient(#bfe3f2, #e9f3d4); }
+.hcfield::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; box-shadow: inset 0 4px 0 rgba(22, 18, 16, .14); border-radius: 10px; }
+.hcfield.fall { background: linear-gradient(var(--glass), color-mix(in srgb, var(--green) 16%, var(--paper))); }
 .hcr { position: absolute; left: 0; top: var(--p); width: 11%; aspect-ratio: 1; z-index: 1; animation: var(--hcanim, hcr) var(--d) linear var(--t) both; }   /* its way across: one of the four below, or its own (stopping and starting) */
 .hcr.l svg { transform: scaleX(-1); }
 .hcr.dn, .hcr.up { left: var(--p); top: 0; } .hcr.dn svg { transform: rotate(90deg); } .hcr.up svg { transform: rotate(-90deg); } .hcr.k-acorn svg, .hcr.k-leaf svg { transform: none; }
@@ -3081,16 +3083,16 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @keyframes hcpop { from { transform: translateY(30%) scale(.5); opacity: 0; } }
 .hccar { flex: none; width: 3px; height: 24px; margin: -3px 0 0 -5px; border-radius: 2px; background: var(--x); animation: hccar 1s steps(1) infinite; } .pc-O .hccar { background: var(--o); box-shadow: 0 0 0 1px var(--ink); }
 @keyframes hccar { 50% { opacity: 0; } }
-.hcans.no { color: var(--muted); } .hcans.no::after { content: ''; position: absolute; left: -5px; right: -5px; top: 42%; height: 3.5px; border-radius: 2px; background: var(--x); transform: rotate(-9deg); transform-origin: 0 50%; }
+.hcans.no { color: var(--muted); } .hcans.no::after { content: ''; position: absolute; left: -5px; right: -5px; top: 42%; height: 3.5px; border-radius: 2px; background: var(--ink); transform: rotate(-9deg); transform-origin: 0 50%; }
 .hcdisp.late .hcans.no { animation: hcgrey 1ms var(--t, 0ms) both; } .hcdisp.late .hcans.no::after { animation: hcstrike .24s calc(var(--t, 0ms) + 120ms) cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes hcgrey { from { color: var(--ink); } } @keyframes hcstrike { from { transform: rotate(-9deg) scaleX(0); } }
 .hcmk { position: relative; flex: none; width: 26px; height: 26px; margin-top: -3px; } .hcmk .qmk { inset: 0; border-width: 2.5px; }
 .hctruth { flex: none; margin-top: -3px; padding: 6px 10px 2px; border: 2.5px solid var(--green); border-radius: 9px 7px 10px 6px; background: #d7f0c9; color: var(--ink); }
 .hctruth.appear { animation: appearin .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
-.hcdisp.ok { background: #d7f0c9; border-color: var(--green); } .hcdisp.no { background: #f9c7b6; }
+.hcdisp.ok { background: #d7f0c9; border-color: var(--green); } .hcdisp.no { background: var(--stone); }
 .hcdisp.ok.late { animation: hcok .5s var(--t, 0ms) cubic-bezier(.3, 1.3, .5, 1) both; } .hcdisp.no.late { animation: hcno .45s var(--t, 0ms) both; }
 @keyframes hcok { 0% { background: var(--paper); border-color: var(--ink); transform: none; box-shadow: 0 0 0 0 rgba(78, 157, 58, 0); } 1% { background: #d7f0c9; border-color: var(--green); } 45% { transform: scale(1.035); box-shadow: 0 0 0 7px rgba(78, 157, 58, .5); } 100% { background: #d7f0c9; border-color: var(--green); transform: none; box-shadow: 0 0 0 0 rgba(78, 157, 58, 0); } }
-@keyframes hcno { 0% { background: var(--paper); translate: 0; } 1% { background: #f9c7b6; } 20% { translate: -7px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 3px; } 100% { background: #f9c7b6; translate: 0; } }
+@keyframes hcno { 0% { background: var(--paper); translate: 0; } 1% { background: var(--stone); } 20% { translate: -7px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 3px; } 100% { background: var(--stone); translate: 0; } }
 .hckey { min-height: 0; border: 3px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); font: 400 clamp(18px, 5.8vw, 24px)/1 var(--font-display); padding: 3px 0 0; }
 .hckey.ok { background: var(--green, #4e9d3a); color: #fff; }
 .hckey:not(:disabled):active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
@@ -3123,7 +3125,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .flopt:disabled { box-shadow: none; }
 /* the verdict (.late, --t: its moment into the move; --p: when someone else's pick went down): the pick stays pressed in until it lands; right, it lifts and glows green under a tick; wrong, it shakes under a cross and the right one lights up; the others fade back */
 .flopt .qmk { inset: auto; top: -10px; right: -9px; width: 26px; height: 26px; z-index: 1; } .flopt .qmk svg { height: 72%; width: 72%; }
-.flopt.right { background: #d7f0c9; border-color: var(--green, #4e9d3a); } .flopt.wrong { background: #f9c7b6; } .flopt.off { opacity: .5; }
+.flopt.right { background: #d7f0c9; border-color: var(--green, #4e9d3a); } .flopt.wrong { background: var(--stone); } .flopt.off { opacity: .5; }
 .flopt.off.late { animation: floff .2s var(--t, 0ms) both; } @keyframes floff { from { opacity: 1; } }
 .flopt.right.late { animation: flright .5s var(--t, 0ms) cubic-bezier(.3, 1.3, .5, 1) both; }
 .flopt.right.late.pick { animation: flpress 1ms var(--p, 0ms) both, flrightp .5s var(--t, 0ms) cubic-bezier(.3, 1.3, .5, 1) forwards; }
@@ -3131,7 +3133,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @keyframes flpress { from { background: #fff; border-color: var(--ink); transform: none; } to { background: var(--panel-2); border-color: var(--ink); transform: translateY(3px); } }
 @keyframes flright { 0% { background: #fff; border-color: var(--ink); box-shadow: 0 0 0 0 rgba(78, 157, 58, 0); } 1% { background: #d7f0c9; border-color: var(--green); } 45% { box-shadow: 0 0 0 6px rgba(78, 157, 58, .55); } 100% { background: #d7f0c9; border-color: var(--green); box-shadow: 0 0 0 0 rgba(78, 157, 58, 0); } }
 @keyframes flrightp { 0% { background: var(--panel-2); border-color: var(--ink); transform: translateY(3px); box-shadow: 0 0 0 0 rgba(78, 157, 58, 0); } 1% { background: #d7f0c9; border-color: var(--green); } 45% { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 0 7px rgba(78, 157, 58, .5); } 100% { background: #d7f0c9; border-color: var(--green); transform: none; box-shadow: 0 0 0 0 rgba(78, 157, 58, 0); } }
-@keyframes flwrong { 0% { background: var(--panel-2); border-color: var(--ink); transform: translateY(3px); translate: 0; } 1% { background: #f9c7b6; transform: none; } 20% { translate: -7px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 3px; } 100% { background: #f9c7b6; border-color: var(--ink); transform: none; translate: 0; } }
+@keyframes flwrong { 0% { background: var(--panel-2); border-color: var(--ink); transform: translateY(3px); translate: 0; } 1% { background: var(--stone); transform: none; } 20% { translate: -7px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 3px; } 100% { background: var(--stone); border-color: var(--ink); transform: none; translate: 0; } }
 .snstack { display: grid; width: 100%; justify-items: center; } .snstack > div { grid-area: 1 / 1; width: 100%; display: flex; justify-content: center; }
 .snstack > .snmsg { align-items: center; pointer-events: none; z-index: 1; }   /* the blank grid's words, over its middle (nothing moves) */
 .snmsg span { background: var(--panel); border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ink); padding: 9px 16px 6px; font: 400 clamp(16px, 5vw, 21px)/1 var(--font-display); text-align: center; max-width: 86%; }
@@ -3146,7 +3148,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .shbox.live .shtap:active { background: rgba(22, 18, 16, .08); }
 .shbox.live .shtap:focus-visible { outline: 3px solid var(--ink); outline-offset: -4px; }
 /* its miniature: the cups and the ball, each player's level as cups filling in */
-.tatt.shm { display: block; width: 100%; } .tatt.shm svg { width: 100%; }
+.tatt.shm { display: block; width: 100%; } .tatt.shm svg { width: 100%; } .tatt.shm g { stroke: var(--ink); } .tatt.shm path { fill: var(--sea); } .tatt.shm circle { fill: var(--green); }
 .tart.tshellw { gap: 3cqw; width: 94cqw; padding-right: 6cqw; box-sizing: border-box; } .tart.tshellw .tpic { width: 40cqw; } .tart.tshellw .tpip { gap: 5cqw; }   /* (clear of the leader's pip on the square's right edge) */
 .tshellw .tr { gap: 1.2cqw; } .tshellw .tr b { width: 8.5cqw; } .tshellw .tr u { display: block; flex: none; width: min(9.5cqw, calc(30cqw / var(--n, 3))); text-decoration: none; }
 .tshellw .tr u svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -3156,21 +3158,21 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .sngrid { position: relative; display: grid; gap: 5px; width: min(100%, 300px, max(120px, calc((var(--gh) - 222px) * var(--c) / var(--r)))); border-radius: 9px; box-shadow: 0 0 0 5px var(--panel-2), 0 0 0 8px var(--ink), 0 3px 0 8px var(--ink); }   /* as wide as the room for its rows allows */
 .snc { aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 8px; background: #fff; padding: 0; position: relative; touch-action: manipulation; }
 .snc:disabled { cursor: default; }
-.snc.on { background: #3b87c7; } .snc.sel { background: #8d5bd8; }
+.snc.on { background: var(--sea); } .snc.sel { background: var(--purple); }
 .snc:not(:disabled):active { transform: scale(.92); }
 .snc.snpop { animation: snpop .24s cubic-bezier(.3, 1.6, .5, 1); } @keyframes snpop { from { transform: scale(.78); } }   /* the cell just picked, from its tap */
-.snc.hit { background: #4e9d3a; } .snc.miss { background: #fff; border-style: dashed; border-color: #3b87c7; box-shadow: inset 0 0 0 4px #9fc5e8; } .snc.extra { background: #f9c7b6; }
-.snc.extra::after { content: ''; position: absolute; inset: 20%; background: linear-gradient(45deg, transparent 43%, var(--x) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--x) 43% 57%, transparent 57%); }   /* its cross, drawn (bold at any cell size) */
+.snc.hit { background: var(--green); } .snc.miss { background: #fff; border-style: dashed; border-color: var(--sea); box-shadow: inset 0 0 0 4px var(--glass); } .snc.extra { background: var(--stone); }
+.snc.extra::after { content: ''; position: absolute; inset: 20%; background: linear-gradient(45deg, transparent 43%, var(--ink) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--ink) 43% 57%, transparent 57%); }   /* its cross, drawn (bold at any cell size) */
 /* the verdict (.late, --t: its moment into the move; --p: when someone else picked the cell; --k: a right cell's place in the pattern): each picked cell to right (a pop, one after the other) or wrong (a shake, its cross), a missed one showing where it was; a wrong grid shakes; the tick or the cross on the tray's corner */
 .snc.hit.late { animation: snhit .42s calc(var(--t, 0ms) + var(--k, 0) * 35ms) cubic-bezier(.3, 1.4, .5, 1) both; }
 .snc.hit.late.pk { animation: snpk 1ms var(--p, 0ms) both, snhit .42s calc(var(--t, 0ms) + var(--k, 0) * 35ms) cubic-bezier(.3, 1.4, .5, 1) forwards; }
 .snc.extra.late { animation: snextra .4s var(--t, 0ms) both; } .snc.extra.late.pk { animation: snpk 1ms var(--p, 0ms) both, snextra .4s var(--t, 0ms) forwards; }
 .snc.extra.late::after { animation: appearin .3s var(--t, 0ms) ease-out both; }
 .snc.miss.late { animation: snmiss .4s calc(var(--t, 0ms) + 140ms) cubic-bezier(.4, 0, .2, 1) both; }
-@keyframes snpk { from { background: #fff; } to { background: #8d5bd8; } }
-@keyframes snhit { 0% { background: #8d5bd8; transform: none; } 1% { background: #4e9d3a; } 45% { transform: scale(1.12); } 100% { background: #4e9d3a; transform: none; } }
-@keyframes snextra { 0% { background: #8d5bd8; translate: 0; } 1% { background: #f9c7b6; } 25% { translate: -3px; } 50% { translate: 3px; } 75% { translate: -2px; } 100% { background: #f9c7b6; translate: 0; } }
-@keyframes snmiss { 0% { background: #fff; border-style: solid; border-color: var(--ink); box-shadow: inset 0 0 0 0 #9fc5e8; } 40% { border-style: dashed; border-color: #3b87c7; box-shadow: inset 0 0 0 9px #9fc5e8; } }
+@keyframes snpk { from { background: #fff; } to { background: var(--purple); } }
+@keyframes snhit { 0% { background: var(--purple); transform: none; } 1% { background: var(--green); } 45% { transform: scale(1.12); } 100% { background: var(--green); transform: none; } }
+@keyframes snextra { 0% { background: var(--purple); translate: 0; } 1% { background: var(--stone); } 25% { translate: -3px; } 50% { translate: 3px; } 75% { translate: -2px; } 100% { background: var(--stone); translate: 0; } }
+@keyframes snmiss { 0% { background: #fff; border-style: solid; border-color: var(--ink); box-shadow: inset 0 0 0 0 var(--glass); } 40% { border-style: dashed; border-color: var(--sea); box-shadow: inset 0 0 0 9px var(--glass); } }
 .sngrid.v-no.late { animation: cardshake .45s var(--t, 0ms); }
 .snmk { position: absolute; top: -19px; right: -19px; width: 34px; height: 34px; z-index: 2; pointer-events: none; } .snmk .qmk { inset: 0; border-width: 3px; box-shadow: 0 2px 0 var(--ink); }
 .snin { height: 35px; width: 100%; display: grid; place-items: center; }
@@ -3181,7 +3183,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @media (prefers-reduced-motion: reduce) { .hcr { animation: var(--hcanim, hcr) var(--d) linear var(--t) both !important; } .fit { animation: fon var(--on) linear var(--t) !important; } .tu2, .sndig .tf.tu { animation: tfrom 1ms var(--f, 0ms) both, tuntil 1ms var(--u, 0ms) both !important; } .snstack > .tu { display: flex !important; animation: tuntil 1ms var(--u, 0ms) both !important; } .atstack > .tu { display: inline !important; animation: tuntil 1ms var(--u, 0ms) both !important; } .atstack > .tf, .snstack > .snmsg.tf { animation: tfrom 1ms var(--f, 0ms) both !important; } }   /* the rounds are the game: they play with reduced motion too (no wobble); the question and the blank grid's words come only once the round has played, as with motion on */
 
 @keyframes obar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { .epad.play { animation: var(--lit) !important; } @keyframes padlit { 12%, 80% { z-index: 1; background: color-mix(in srgb, var(--pd) 72%, #fff); color: #fff; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .6), 0 0 0 3px var(--pd), 0 0 24px 7px var(--pd); } } }   /* Echo's flashes are the pattern itself: kept with reduced motion (a change of brightness, without the swell) */
+@media (prefers-reduced-motion: reduce) { .epad.play { animation: var(--lit) !important; } @keyframes padlit { 12%, 80% { z-index: 1; background: color-mix(in srgb, var(--pd) 72%, #fff); color: #fff; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .6), 0 0 0 3px var(--pd), 0 0 0 5.5px #fff; } } }   /* Echo's flashes are the pattern itself: kept with reduced motion (a change of brightness, without the swell) */
 @media (prefers-reduced-motion: reduce) { .pkchip.drop, .pkchip.drop .pkroll { animation: none; } }
 .tu { animation: tuntil 1ms var(--u, 0ms) both; }
 .tf { animation: tfrom 1ms var(--f, 0ms) both; }
@@ -3468,7 +3470,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 /* Echo: the four pads */
 .tepads { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5cqw; width: 34cqw; aspect-ratio: 1; padding: 2.4cqw; background: var(--ink); border-radius: 30%; }   /* Echo's console, small: the plate and its four pads, each its own colour, shape and corner */
 .tart.techow { --pb: 40cqw; } .techow .tpic, .techow .tepads { width: 30cqw; }   /* (its four square pips beside a smaller console: they ran past the board's right edge) */
-.tepads i { display: grid; place-items: center; min-width: 0; border-radius: 2.4cqw; } .tepads i svg { width: 46%; height: 46%; fill: #fff; stroke: rgba(22, 18, 16, .6); stroke-width: 2; overflow: visible; }
+.tepads i { display: grid; place-items: center; min-width: 0; border-radius: 2.4cqw; } .tepads i svg { width: 46%; height: 46%; fill: #fff; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; overflow: visible; }
 .tepads i.k0 { background: var(--mc5); border-top-left-radius: 44%; } .tepads i.k1 { background: var(--green); border-top-right-radius: 44%; } .tepads i.k2 { background: var(--sea-2); border-bottom-left-radius: 44%; } .tepads i.k3 { background: var(--mc1); border-bottom-right-radius: 44%; }
 /* Odd One Out: a grid of one shade, one tile a little lighter (a fixed corner: the square's own odd tile is never shown) */
 .todd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5cqw; width: 32cqw; aspect-ratio: 1; }
@@ -3481,7 +3483,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .tart.tattw { gap: 4cqw; } .tart.tattw .tpic { width: 40cqw; } .tart.tattw .tatt { width: 100%; }
 .tatt.fl { display: block; } .tatt.fl svg { width: 100%; }
 .tsnap { box-sizing: border-box; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; width: 34cqw; aspect-ratio: 1; padding: 2.6cqw; border: 1.2cqw solid var(--ink); border-radius: 4.4cqw; background: var(--panel-2); box-shadow: 0 1.2cqw 0 var(--ink); }
-.tsnap i { border-radius: 1.8cqw; border: 1cqw solid var(--ink); background: #fff; } .tsnap i.on { background: #3b87c7; }
+.tsnap i { border-radius: 1.8cqw; border: 1cqw solid var(--ink); background: #fff; } .tsnap i.on { background: var(--sea); }
 /* the runners (Dash, Lane Rush, Flap, Chopper): a scene with each player's lane, their token at their distance, the finish at the end */
 .tscene { width: 90cqw; } .tscene svg { width: 100%; height: auto; display: block; overflow: visible; }
 /* the runners' miniature (ui/runner.js runnerMiniature): the scene's picture in a frame, a bar for each player under it (every class its own, rm*: .bar is the header's, .win the result screen's) */
@@ -4510,12 +4512,12 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 
 /* Race mode (core/race.js) in the quiz games, Trivia and Patterns (shared by both: the .tqr prefix): each player's wrong tries as red pips and a tick once they are right, in the tallies (.pips.tqr) and the miniature's rows (.tqrm); a finished square's options carry who crossed them out (.tqwho) */
 .ctal .pips.tqr { align-items: center; }
-.ctal .pips.tqr i.no { background: var(--x); }
+.ctal .pips.tqr i.no { background: var(--ink); }
 .ctal .pips.tqr i.no.fillin { animation: pipfill .4s var(--t, 0ms) cubic-bezier(.3, 1.6, .5, 1) both; }
 .ctal .tqok { display: grid; place-items: center; width: 19px; height: 19px; margin-left: 3px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); color: #fff; font-style: normal; }
 .ctal .tqok svg { width: 12px; height: 12px; color: var(--ink); opacity: .28; }   /* the tick waits, faint: the slot is not another try */
 .ctal .tqok.on { background: var(--green); } .ctal .tqok.on svg { color: #fff; opacity: 1; }
-.tqrm .tr i.no { background: var(--x); }
+.tqrm .tr i.no { background: var(--ink); }
 .tqrm .tr .tqok { display: grid; place-items: center; width: 13cqw; height: 13cqw; border-radius: 50%; border: 1.6cqw solid var(--ink); background: var(--paper); color: #fff; font-style: normal; flex: none; }
 .tart.tqrm .tr .tqok { width: var(--pw); height: var(--pw); border-width: 1.3cqw; }
 .tqrm .tr .tqok svg { width: 65%; height: 65%; color: var(--ink); opacity: .28; display: block; }
@@ -5169,9 +5171,9 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .trqo b { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-size: 9px; }
 .trqo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trqo.out { background: var(--panel-2); color: var(--muted); border-color: var(--muted); }
-.trqo.out span { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--x); }
+.trqo.out span { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--ink); }
 .trqo.right { background: #d7f0c9; border-color: var(--green); }
-.trqo.wrong { background: #f9c7b6; border-color: var(--muted); }
+.trqo.wrong { background: var(--stone); border-color: var(--muted); }
 .trqo.right.late { background: #fff; border-color: var(--ink); animation: optglow .6s var(--t, 0ms) both, lateright 1ms var(--t, 0ms) forwards; }
 .trqo.wrong.late { background: #fff; border-color: var(--ink); animation: cardshake .45s var(--t, 0ms) both, latewrong 1ms var(--t, 0ms) forwards; }
 /* the race miniature: a player's goal pips, their card (striped face down, ticked when done) and its wrong tries */
@@ -5183,7 +5185,7 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .trqm rect.tqc.tqd { fill: var(--sea); } .trqm path.tqq.tqdq { stroke: #fff; } .trqm circle.tqqd.tqdq { fill: #fff; } .trqm rect.tqc.tqw { fill: var(--green); }
 .trqm path.tqq, .trqm path.tqk { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .trqm path.tqk { stroke: #fff; stroke-width: 2.6; } .trqm circle.tqqd { fill: var(--ink); stroke: none; }
-.trqm rect.tqt { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; } .trqm rect.tqt.tqno { fill: var(--x); }
+.trqm rect.tqt { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; } .trqm rect.tqt.tqno { fill: var(--ink); }
 /* Race v2: patterns (with the quiz games' .trq pieces above): this board's options sized from the room its box leaves;
    the other's sequence and options small. */
 .ptq .patterns { gap: clamp(4px, 1.6cqh, 8px); }
@@ -5200,9 +5202,9 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .ptqos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: min(100%, calc(40cqh * 4 * 1.3)); margin: 0 auto; }
 .ptqo { aspect-ratio: 1.3; border: 2px solid var(--ink); border-radius: 6px; background: #fff; display: grid; place-items: center; position: relative; min-width: 0; padding: 1px; }
 .ptqo.out { background: var(--panel-2); border-color: var(--muted); } .ptqo.out svg { opacity: .35; }
-.ptqo.out::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--x); transform: rotate(-24deg); }
+.ptqo.out::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--ink); transform: rotate(-24deg); }
 .ptqo.right { background: #d7f0c9; border-color: var(--green); }
-.ptqo.wrong { background: #f9c7b6; border-color: var(--muted); }
+.ptqo.wrong { background: var(--stone); border-color: var(--muted); }
 .ptqo.right.late { background: #fff; border-color: var(--ink); animation: optglow .6s var(--t, 0ms) both, lateright 1ms var(--t, 0ms) forwards; }
 .ptqo.wrong.late { background: #fff; border-color: var(--ink); animation: cardshake .45s var(--t, 0ms) both, latewrong 1ms var(--t, 0ms) forwards; }
 @media (prefers-reduced-motion: reduce) { :is(.trqo, .ptqo).right.late { background: #d7f0c9; border-color: var(--green); } :is(.trqo, .ptqo).wrong.late { background: #f9c7b6; border-color: var(--muted); } }   /* (no animation to bring the verdict: it is simply there) */
@@ -5828,10 +5830,10 @@ button.pokc:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px
 .tart.tpshw { gap: 2cqw; } .tart.tpshw .tpic { width: 60cqw; } .tart.tpshw .tpip { width: auto; flex: 1; }
 .tpshw .tsn { font: 400 var(--mt)/1 var(--font-display); padding-top: 2px; }
 .tpsh { width: 100%; height: auto; overflow: visible; }
-.tpshc { fill: #5b4a8c; stroke: var(--ink); stroke-width: .8; } .tpshs { fill: #2f7f86; } .tpshb { fill: #e3dccb; } .tpsht { fill: #241f38; }
+.tpshc { fill: var(--cabinet); stroke: var(--ink); stroke-width: 1.4; } .tpshs { fill: var(--felt-teal); } .tpshb { fill: var(--paper); stroke: var(--ink); stroke-width: .7; } .tpsht { fill: var(--wood-2); stroke: var(--ink); stroke-width: .7; }   /* (the art pass, December 2026: the machine on the shared tokens, as view.js cab) */
 .tpshm.X .tpshf { fill: var(--x); } .tpshm.O .tpshf { fill: var(--o); }   /* the tray filling toward the target, in its player's colour */
-.tpshk circle { fill: #f2c14e; stroke: #a8781c; stroke-width: .5; } .tpshk circle.st { fill: #9fd4f5; stroke: #2f6f9e; }
-.tpshk circle.n { fill: #cfd6de; stroke: #6f7a87; } .tpshk circle.X { fill: #e5604a; stroke: #8e2414; } .tpshk circle.O { fill: #f2c14e; stroke: #a8781c; } .tpshk circle.st { fill: #9fd4f5; stroke-width: .7; }   /* the shared machine (v 3): each coin in its owner's colour, the machine's own pale; a star coin blue inside its owner's rim */
+.tpshk circle { fill: var(--glass); stroke: var(--ink); stroke-width: .6; }
+.tpshk circle.n { fill: var(--glass); } .tpshk circle.X { fill: var(--x); } .tpshk circle.O { fill: var(--o); } .tpshk circle.st { fill: var(--sky); stroke-width: .9; }   /* the shared machine (v 3): each coin in its owner's colour, the machine's own pale; a star coin blue inside its owner's rim */
 .tart.tpshw:has(.tpsh.one) .tpic { width: 46cqw; }
 .pshsc b.pshbump { display: inline-block; animation: pshbump .3s cubic-bezier(.3, 1.6, .5, 1) both; }   /* the mover's total as a coin lands in the tray (view.js liveNow) */
 @keyframes pshbump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
@@ -5844,12 +5846,12 @@ button.pokc:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px
    the rod's tip). */
 .g-duk { width: min(var(--gw), 440px); height: var(--gh); display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
 .dukt { display: inline-flex; align-items: baseline; gap: 1px; flex: none; font: 400 18px/1 var(--font-display); }
-.dukt small { font-size: 13px; color: var(--muted); }
+.dukt small { font-size: var(--txt-min, 14px); color: var(--muted); }
 .duklab { margin: 0; flex: none; height: 18px; font-size: 14px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dukpond { position: relative; flex: 1; min-height: 0; margin: 4px 8px 10px; container-type: size; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  border: 3px solid var(--ink); border-radius: 46% / 40%; background: #58a8cf; box-shadow: 0 0 0 5px #fff3d6, 0 0 0 8px var(--ink), 3px 9px 0 8px rgba(22,18,16,.14); }
+  border: 3px solid var(--ink); border-radius: 46% / 40%; background: var(--sea-2); box-shadow: 0 0 0 5px var(--paper), 0 0 0 8px var(--ink), 3px 9px 0 8px rgba(22,18,16,.14); }
 .dukwater, .dukswim, .dukair { position: absolute; inset: 0; border-radius: inherit; }
-.dukwater { overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 42% 36%, #9bdcf3 0%, #63b3d9 58%, #3f8cb6 100%); box-shadow: inset 5px 11px 0 rgba(20,60,100,.2), inset -3px -7px 0 rgba(255,255,255,.2); }
+.dukwater { overflow: hidden; pointer-events: none; background: var(--sea-2); box-shadow: inset 5px 11px 0 rgba(22,18,16,.16); }   /* flat water, the rim's hard shade along its top */
 .dukwater::before, .dukwater::after { content: ''; position: absolute; border: 2px solid rgba(255,255,255,.5); border-radius: 50%; animation: dukripple 4.6s ease-in-out infinite; }
 .dukwater::before { left: 14%; top: 18%; width: 22%; height: 8%; }
 .dukwater::after { right: 12%; bottom: 14%; width: 26%; height: 9%; animation-delay: -2.3s; }
@@ -5860,7 +5862,7 @@ button.pokc:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px
   animation: dukdrift var(--dd, 6s) linear var(--dl, 0s) infinite; }   /* (centred on its home by its margins; its drift is its `translate`, so a press's transform never moves it) */
 button.dukd:disabled { cursor: default; }
 @keyframes dukdrift { 0%, 100% { translate: 0 0; } 25% { translate: 14% -7%; } 50% { translate: 2% -12%; } 75% { translate: -13% -5%; } }
-.dukd::before { content: ''; position: absolute; left: 4%; top: 72%; width: 92%; height: 27%; border-radius: 50%; background: rgba(22,70,110,.3); box-shadow: 0 0 0 2px rgba(255,255,255,.28); }   /* its shadow on the water, a ring of ripple round it */
+.dukd::before { content: ''; position: absolute; left: 4%; top: 72%; width: 92%; height: 27%; border-radius: 50%; background: rgba(22,18,16,.22); box-shadow: 0 0 0 2px rgba(255,255,255,.4); }   /* its shadow on the water, a ring of ripple round it */
 .dukf { position: absolute; inset: 0; display: block; perspective: 300px; transition: scale .09s cubic-bezier(.4, 0, .2, 1); }
 button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 .g-duk .dukd.rpress, .g-duk .dukd.rpress:disabled { transform: none !important; filter: none; box-shadow: none !important; }   /* (a press, live or replayed, shows on the duck: it dips, its ripple in the presser's colour) */
@@ -5868,20 +5870,20 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 .dukfront, .dukback { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .dukart { width: 100%; height: 100%; overflow: visible; animation: dukbob var(--bd, 1.8s) ease-in-out infinite alternate; transform-origin: 50% 80%; }
 @keyframes dukbob { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(4%); } }
-.dukbody { fill: #ffd23a; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
-.dukshade { fill: rgba(190,110,10,.34); }
-.dukgleam { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 1.6; stroke-linecap: round; }
-.dukbeak { fill: #f39a3b; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.dukbody { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }   /* a white duck: yellow is a player's colour */
+.dukshade { fill: none; }
+.dukgleam { fill: none; stroke: none; }
+.dukbeak { fill: var(--mc1); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .dukeye { fill: var(--ink); }
 .dukwing { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.dukring { fill: none; stroke: #6b7482; stroke-width: 2.4; }
+.dukring { fill: none; stroke: var(--muted); stroke-width: 2.4; }
 .g-duk.pc-X .dukring { stroke: var(--x); } .g-duk.pc-O .dukring { stroke: var(--o); }
 .dukback { transform: rotateY(180deg); }
-.dukv { display: grid; place-items: center; width: 84%; height: 84%; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); font: 400 calc(var(--ds) * .52)/1 var(--font-display); color: var(--ink); padding-top: 8%; box-sizing: border-box; box-shadow: inset 0 0 0 3px #ffd23a; }
-.dukv.v5 { background: #ffe9a3; }
-.dukboot { width: 84%; height: 84%; padding: 12%; box-sizing: border-box; border-radius: 50%; background: #d7e4ea; border: 3px solid var(--ink); overflow: visible; }
-.dukboot path { fill: #2f6f4e; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.dukboot path.dukbootl { fill: none; stroke: #8ad3a8; stroke-width: 2; }
+.dukv { display: grid; place-items: center; width: 84%; height: 84%; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); font: 400 calc(var(--ds) * .52)/1 var(--font-display); color: var(--ink); padding-top: 8%; box-sizing: border-box; box-shadow: inset 0 0 0 3px var(--stone); }
+.dukv.v5 { background: color-mix(in srgb, var(--purple) 38%, var(--paper)); box-shadow: inset 0 0 0 3px var(--purple); }   /* the top value: the prize's lilac, nobody's colour */
+.dukboot { width: 84%; height: 84%; padding: 12%; box-sizing: border-box; border-radius: 50%; background: var(--glass); border: 3px solid var(--ink); overflow: visible; }
+.dukboot path { fill: var(--felt-green); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.dukboot path.dukbootl { fill: none; stroke: var(--paper); stroke-width: 2; }
 /* the hooked duck: the rod's tip and the line down to its ring, out of the water (swinging), over to show its bottom */
 .dukd.hk { z-index: 2; cursor: default; }
 .dukd.hk::before, .dukd.dnew::before { display: none; }
@@ -5902,13 +5904,13 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 @keyframes dukflipb { to { transform: rotateY(0deg); } }
 .dukd.hk .dukback > * { animation: dukpop .34s cubic-bezier(.3, 1.6, .5, 1) var(--tp, 1260ms) both; }
 @keyframes dukpop { 0% { scale: 1; } 45% { scale: 1.22; } 100% { scale: 1; } }
-.dukshd, .dukshn { position: absolute; left: 4%; top: 72%; width: 92%; height: 27%; border-radius: 50%; background: rgba(22,70,110,.3); }
-.dukshd { animation: dukshd .38s ease-out var(--tl, 520ms) forwards; } .dukshn { box-shadow: 0 0 0 2px rgba(255,255,255,.28); }   /* (a new duck's shadow floats in with it) */
+.dukshd, .dukshn { position: absolute; left: 4%; top: 72%; width: 92%; height: 27%; border-radius: 50%; background: rgba(22,18,16,.22); }
+.dukshd { animation: dukshd .38s ease-out var(--tl, 520ms) forwards; } .dukshn { box-shadow: 0 0 0 2px rgba(255,255,255,.4); }   /* (a new duck's shadow floats in with it) */
 @keyframes dukshd { to { opacity: .45; transform: scale(.6); } }
 .dukrip { position: absolute; left: 6%; top: 62%; width: 88%; height: 32%; border: 3px solid rgba(255,255,255,.9); border-radius: 50%; opacity: 0; animation: dukrip .62s ease-out var(--tl, 520ms) both; }
 .dukrip.r2 { animation-delay: calc(var(--tl, 520ms) + 140ms); }
 @keyframes dukrip { 0% { opacity: .95; transform: scale(.35); } 100% { opacity: 0; transform: scale(1.7); } }
-.dukdrop { position: absolute; left: 30%; top: 46%; width: 7%; height: 10%; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #d9f3fc; border: 1.5px solid rgba(22,18,16,.55); opacity: 0; animation: dukdrip .5s cubic-bezier(.5, 0, .9, .6) calc(var(--tl, 520ms) + 160ms) both; }
+.dukdrop { position: absolute; left: 30%; top: 46%; width: 7%; height: 10%; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--glass); border: 1.5px solid var(--ink); opacity: 0; animation: dukdrip .5s cubic-bezier(.5, 0, .9, .6) calc(var(--tl, 520ms) + 160ms) both; }
 .dukdrop.d2 { left: 52%; animation-delay: calc(var(--tl, 520ms) + 260ms); } .dukdrop.d3 { left: 70%; animation-delay: calc(var(--tl, 520ms) + 360ms); }
 @keyframes dukdrip { 0% { opacity: 0; transform: translateY(-140%); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(260%); } }
 .dukup { position: absolute; inset: 8%; transform: translate(calc(var(--lx, 0px) - var(--ds) * .042), calc(var(--ds) * (.119 - var(--ly, .7)))) scale(1.35); visibility: hidden; }   /* where the lifted duck's bottom shows: the catch flies from here (ui/cardfly.js) */
@@ -5916,19 +5918,19 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 @keyframes dukin { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
 .dukcatch { flex: none; height: 30px; display: flex; justify-content: center; align-items: center; gap: 5px; overflow: visible; }
 .dukcatch .dukc { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--paper); border: 2.5px solid var(--ink); font: 400 15px/1 var(--font-display); font-style: normal; padding-top: 2px; box-sizing: border-box; flex: none; }
-.dukcatch .dukc.b { background: #d7e4ea; padding: 3px; }
+.dukcatch .dukc.b { background: var(--glass); padding: 3px; }
 .dukcatch .dukc.b svg { width: 100%; height: 100%; }
-.dukcatch .dukc.b svg path { fill: #2f6f4e; stroke: var(--ink); stroke-width: 2.4; } .dukcatch .dukc.b svg path.dukbootl { fill: none; stroke: #8ad3a8; }
+.dukcatch .dukc.b svg path { fill: var(--felt-green); stroke: var(--ink); stroke-width: 2.4; } .dukcatch .dukc.b svg path.dukbootl { fill: none; stroke: var(--paper); }
 .dukcatch .dukc.appear { animation: appearin .3s var(--t, 0ms) ease-out both; }
 .dukres { margin: 0; flex: none; height: 24px; line-height: 26px; text-align: center; font: 400 18px/26px var(--font-display); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dukres.ok { color: var(--green); } .dukres.no { color: var(--x); } .dukres.long { font-size: min(16px, 3.9vw); }   /* (a refill's longer line: one line at every width, a long name and all) */
+.dukres.ok { color: var(--green); } .dukres.no { color: var(--muted); } .dukres.long { font-size: min(16px, 3.9vw); }   /* (a refill's longer line: one line at every width, a long name and all) */
 .dukres b { display: inline-block; max-width: 6.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }   /* a name in the line: cut with "…", never wrapped */
 @media (prefers-reduced-motion: reduce) { .dukd, .dukart, .dukwater::before, .dukwater::after { animation: none; } }
 /* the miniature: each player's pond with its ducks, their mark, a bar of their points */
 .tduk { width: 100%; height: 100%; display: grid; place-items: center; }
 .tduk svg { width: 94%; height: auto; max-height: 100%; overflow: visible; }
-.tdukp { fill: #8fd3ee; stroke: var(--ink); stroke-width: 1.2; } .tdukrim { fill: #fff3d6; stroke: var(--ink); stroke-width: 1.2; } .tdukk { fill: #f39a3b; stroke: var(--ink); stroke-width: .5; stroke-linejoin: round; }
-.tdukb { fill: #ffd23a; stroke: var(--ink); stroke-width: .7; }
+.tdukp { fill: var(--sea-2); stroke: var(--ink); stroke-width: 1.2; } .tdukrim { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; } .tdukk { fill: var(--mc1); stroke: var(--ink); stroke-width: .5; stroke-linejoin: round; }
+.tdukb { fill: var(--paper); stroke: var(--ink); stroke-width: .8; }
 .tdukm.X .tmk { stroke: var(--x); } .tdukm.O .tmk { stroke: var(--o); }
 .tdukt { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
 .tdukf.X { fill: var(--x); } .tdukf.O { fill: var(--o); }
@@ -5944,9 +5946,9 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 /* its miniature: the cabinet with the case, the prizes left and the claw, over each player's mark and pips */
 .tclaww { width: 100%; height: 100%; display: grid; place-items: center; }
 .tclaw { width: 94%; height: auto; max-height: 100%; display: block; overflow: visible; }
-.tclawb { fill: #5b4a8c; stroke: var(--ink); stroke-width: 1.6; } .tclawg { fill: #dff1f8; } .tclawfl { fill: #f2d6a8; } .tclawc { fill: #3c4250; stroke: var(--ink); stroke-width: .9; }
+.tclawb { fill: var(--cabinet); stroke: var(--ink); stroke-width: 1.6; } .tclawg { fill: var(--glass); } .tclawfl { fill: var(--stone); } .tclawc { fill: var(--ink); stroke: var(--ink); stroke-width: .9; }
 .tclawf { fill: none; stroke: var(--ink); stroke-width: 1.4; }
-.tclawr { stroke: #8a909c; stroke-width: 2; fill: none; }
+.tclawr { stroke: var(--muted); stroke-width: 2; fill: none; }
 .tclawa { stroke: var(--ink); stroke-width: 1.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .tclawz > * { stroke: var(--ink); stroke-width: .9; stroke-linejoin: round; }
 .tclawm.X .tmk { stroke: var(--x); } .tclawm.O .tmk { stroke: var(--o); }
@@ -6278,10 +6280,10 @@ button.gbp { cursor: pointer; touch-action: manipulation; }
    the result line. */
 .g-fc { width: min(var(--gw), 440px); height: min(var(--gh), 560px); display: flex; flex-direction: column; gap: 6px; }
 .g-fc > * { flex: none; }
-.fccount { font: 700 14px/1 'Comic Neue', 'Comic Sans MS', sans-serif; white-space: nowrap; }
+.fccount { font: 700 var(--txt-min, 14px)/1 var(--font-text); white-space: nowrap; }
 .fcknown { height: 40px; display: flex; justify-content: center; gap: 6px; } .fcknown.none { height: 0; }
 .fcknown span { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border: 2.5px dashed var(--ink); border-radius: 10px; background: var(--paper); color: var(--muted); }
-.fcknown span.k { border-style: solid; background: #e7f6e3; } .fcknown span i { width: 20px; line-height: 0; } .fcknown span i svg { width: 100%; } .fcknown span b { position: absolute; right: 3px; bottom: 1px; font: 400 13px/1 var(--font-display); }
+.fcknown span.k { border-style: solid; background: #e7f6e3; } .fcknown span i { width: 20px; line-height: 0; } .fcknown span i svg { width: 100%; } .fcknown span b { position: absolute; right: 3px; bottom: 1px; font: 400 var(--txt-min, 14px)/1 var(--font-display); }
 .fcknown .fcface { width: 34px; height: 35px; }
 .fcgrid { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 5px; }
 .fccard { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 2px 2px 1px; display: flex; flex-direction: column; align-items: center; gap: 1px; border: 2.5px solid var(--ink); border-radius: 10px 8px 11px 8px; background: #fff; font: inherit; color: inherit; container-type: size; }
@@ -6289,13 +6291,13 @@ button.fccard { cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0
 .fccard .fcface { flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; height: calc(100cqh - 16px); display: block; }
 .fccard.done { background: var(--panel-2); } .fccard.done .fcface { opacity: .55; }
 .fccard.byX { box-shadow: inset 0 0 0 2.5px var(--x); } .fccard.byO { box-shadow: inset 0 0 0 2.5px var(--o); }
-.fccard.hit, .fccard.tg { background: #ffe58a; } .fccard.hit .fcface, .fccard.tg .fcface { opacity: 1; }
+.fccard.hit, .fccard.tg { background: color-mix(in srgb, var(--green) 30%, var(--paper)); }   /* the face found: the right answer's green (yellow is a player's) */ .fccard.hit .fcface, .fccard.tg .fcface { opacity: 1; }
 .fccard.pop { animation: fcpop .24s cubic-bezier(.3, 1.5, .5, 1) both; } .fccard.pop.hit { animation: fcpop .24s cubic-bezier(.3, 1.5, .5, 1) both, fcgold .3s .24s both; }
 @keyframes fcpop { 0% { transform: scale(.82); } 60% { transform: scale(1.1); } } @keyframes fcgold { from { background: #fff; } }
 .fcm { height: 13px; display: flex; justify-content: center; align-items: center; gap: 2px; flex: none; }
 .fcm i { width: 12px; height: 12px; display: grid; place-items: center; border-radius: 4px; line-height: 0; font-style: normal; } .fcm i svg { width: 10px; height: 9px; }
-.fcm i.ok { background: var(--green); color: #fff; } .fcm i.no { background: #d8d0bd; color: #8b8170; } .fcm.hit i { width: 16px; }
-.fcn { min-width: 18px; padding: 0 4px; border-radius: 99px; background: var(--ink); color: #ffe45c; font: 400 12px/13px var(--font-display); text-align: center; }
+.fcm i.ok { background: var(--green); color: #fff; } .fcm i.no { background: var(--stone); color: var(--muted); } .fcm.hit i { width: 16px; }
+.fcn { min-width: 18px; padding: 0 4px; border-radius: 99px; background: var(--ink); color: var(--paper); font: 400 var(--txt-min, 14px)/13px var(--font-display); text-align: center; }
 .fcline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .fcline.ok { color: var(--green); } .fcline.cl { color: var(--ink); }
 .tfc { display: flex; flex-direction: column; align-items: center; gap: 3cqw; width: 88cqw; } .tfcf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5cqw; width: 100%; } .tfcf .fcface { width: 100%; height: auto; }
@@ -6845,7 +6847,7 @@ button.hygap.live > i { border-top-color: color-mix(in srgb, var(--ink) 45%, tra
 button.hygap.live > i::after { content: '+'; position: absolute; right: 2px; top: 50%; translate: 0 -54%; width: 1.3em; height: 1.3em; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; font: 700 calc(var(--fs) * .95)/1 var(--font-text); }
 button.hygap.on > i { border-top: 4px solid var(--pc); }
 button.hygap.on > i::after { content: ''; background: var(--pc); }
-.hygap.bad > i { border-top: 3px solid var(--x); animation: hybad .5s var(--t) both; }
+.hygap.bad > i { border-top: 3px solid var(--ink); animation: hybad .5s var(--t) both; }
 @keyframes hybad { from { opacity: 0; } 30% { opacity: 1; } to { opacity: .0; } }
 .hyboard.play .hyrow.new { border-left: 6px solid var(--pc); animation: hyin var(--pl) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; }
 .hyboard.play .hyrow.new .hyy { animation: appearin .2s var(--j) both; }
@@ -6856,7 +6858,7 @@ button.hygap.on > i::after { content: ''; background: var(--pc); }
 .hytry { position: absolute; left: 16px; right: 4px; top: calc(2px + var(--at) * var(--rh) * 1.34 - var(--rh) * .33); z-index: 3; border-left: 6px solid var(--pc); box-shadow: 0 3px 0 var(--ink); animation: hyin var(--pl) cubic-bezier(.3, 1.4, .5, 1) both, hygone .22s var(--j) forwards; }
 @keyframes hygone { to { opacity: 0; scale: .9; visibility: hidden; } }
 .hysay { margin: 0; height: 24px; text-align: center; white-space: nowrap; font: 400 20px/26px var(--font-display); letter-spacing: .02em; }
-.hysay.ok { color: var(--green); } .hysay.no { color: var(--x); }
+.hysay.ok { color: var(--green); } .hysay.no { color: var(--muted); }
 .hyhand { display: grid; grid-template-rows: repeat(var(--h, 5), 25px); gap: 3px; }
 .hycard { display: flex; align-items: center; min-width: 0; height: 25px; margin: 0; padding: 0 8px; box-sizing: border-box; border: 2px solid var(--ink); border-left: 7px solid var(--pc); border-radius: 7px; background: #fff; font: 700 var(--txt-min, 14px)/1 var(--font-text); color: var(--ink); text-align: left; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
 button.hycard { cursor: pointer; box-shadow: 0 2px 0 var(--ink); }
@@ -6983,21 +6985,21 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .gumsvg { width: 100%; height: 100%; display: block; overflow: visible; }
 .gumshadow { fill: rgba(22, 18, 16, .16); }
 .gumglass { fill: var(--glass); } .gumrim { fill: none; stroke: var(--ink); stroke-width: 3.5; }
-.gumshine { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: .9; }
-.gumred { fill: #c9283e; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .gumlit { fill: none; stroke: rgba(255, 255, 255, .4); stroke-width: 4; stroke-linecap: round; }
-.gumdark { fill: #8d1a2b; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
-.gummetal { fill: #d9dde3; stroke: var(--ink); stroke-width: 2.5; } .gumslot, .gumhub { fill: var(--ink); } .gumhandle { fill: #f6f7f9; stroke: var(--ink); stroke-width: 2.5; }
-.gumchute { fill: #33252a; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .gumflap { fill: #d9dde3; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
-.gumq { fill: #cfd4da; stroke: var(--ink); stroke-width: 2; } .gumq2 { fill: none; stroke: rgba(22, 18, 16, .4); stroke-width: 1.2; }
+.gumshine { fill: none; stroke: none; }
+.gumred { fill: var(--felt-teal); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .gumlit { fill: none; stroke: none; }   /* the machine's case: teal (red is a player's colour), flat */
+.gumdark { fill: var(--wall); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.gummetal { fill: var(--stone); stroke: var(--ink); stroke-width: 2.5; } .gumslot, .gumhub { fill: var(--ink); } .gumhandle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.gumchute { fill: var(--ink); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .gumflap { fill: var(--stone); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.gumq { fill: var(--stone); stroke: var(--ink); stroke-width: 2; } .gumq2 { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 /* a gumball: its colour, its own shape (white on the colours, ink on the white one), a glint */
 .gumbc { stroke: var(--ink); stroke-width: 1.8; }
 .gc0 .gumbc, .gumbc.gc0 { fill: var(--gum0); } .gc1 .gumbc, .gumbc.gc1 { fill: var(--gum1); } .gc2 .gumbc, .gumbc.gc2 { fill: var(--gum2); } .gc3 .gumbc, .gumbc.gc3 { fill: var(--gum3); } .gc4 .gumbc, .gumbc.gc4 { fill: var(--gum4); }
 .gumsh { fill: #fff; stroke: #fff; stroke-width: 0; } .gc4 .gumsh { fill: var(--ink); stroke: var(--ink); }
-.gumgl { fill: none; stroke: rgba(255, 255, 255, .75); stroke-width: 1.5; stroke-linecap: round; }
+.gumgl { fill: none; stroke: none; }
 /* the kid */
 .gumshirt { fill: var(--gup); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .gumskin { fill: #f7cfa6; stroke: var(--ink); stroke-width: 2.6; }
-.gumleg { fill: #4a63ad; stroke: var(--ink); stroke-width: 2.6; } .gumshoe { fill: #fff; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
-.gumhair { fill: #7a4524; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; } .gumeye { fill: var(--ink); } .gumbrow { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.gumleg { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 2.6; } .gumshoe { fill: #fff; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+.gumhair { fill: var(--wood-2); stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; } .gumeye { fill: var(--ink); } .gumbrow { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 .gumsmile { fill: #fff; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .gumflat { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; opacity: 0; }
 .gumarm.l { transform: rotate(16deg); } .gumarm.r { transform: rotate(-16deg); }
 .gumbub { transform: scale(0); } .gumbub .gumbc { stroke-width: 2.4; } .gumbub .gumgl { stroke-width: 2.6; }
@@ -7040,7 +7042,7 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 @keyframes gumhide { 0%, 100% { opacity: 1; } 10%, 88% { opacity: 0; } } @keyframes gumshow { 0%, 100% { opacity: 0; } 10%, 88% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .gumsvg.play * { animation: none !important; } .gumsvg.play .gumtake { display: none; } }
 .gumline { margin: 0; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 21px/30px var(--font-display); letter-spacing: .02em; color: var(--ink); }
-.gumline.no { opacity: .7; }
+.gumline.no { color: var(--muted); }
 /* the colour chips: a gumball and how many are left; the guess on show ringed in the guesser's colour */
 .gumchips { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; height: 68px; }
 .gumchip { min-width: 0; height: 62px; padding: 0 4px; display: flex; align-items: center; justify-content: center; gap: 5px; background: #fff; color: var(--ink); border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ink); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -7868,8 +7870,8 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .g-pm { width: min(var(--gw), 440px); height: min(var(--gh), 580px); display: flex; flex-direction: column; gap: 8px; }
 .g-pm > * { flex: none; }
 .g-pm .pmbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
-.pmsvg { width: min(100cqw - 8px, (100cqh - 10px) * 200 / 124); aspect-ratio: 200 / 124; display: block; border: 3.5px solid var(--ink); border-radius: 14px; background: #efe4cb; box-shadow: 0 4px 0 var(--ink); overflow: hidden; }
-.pmcard { fill: #fffdf6; } .pmcard.ol { fill: none; stroke: var(--ink); stroke-width: 2.6; } .pmstrip { stroke: var(--ink); stroke-width: 2; }
+.pmsvg { width: min(100cqw - 8px, (100cqh - 10px) * 200 / 124); aspect-ratio: 200 / 124; display: block; border: 3.5px solid var(--ink); border-radius: 14px; background: var(--panel-2); box-shadow: 0 4px 0 var(--ink); overflow: hidden; }
+.pmcard { fill: var(--card); } .pmcard.ol { fill: none; stroke: var(--ink); stroke-width: 2.6; } .pmstrip { stroke: var(--ink); stroke-width: 2; }
 .pmown circle { fill: var(--x); stroke: var(--ink); stroke-width: 1.6; } .pmown.O circle { fill: var(--o); } .pmown .tmk { stroke: #fff; } .pmown.O .tmk { stroke: var(--ink); }
 .pmrim { fill: #fbf8ef; stroke: var(--ink); stroke-width: 2.6; } .pmwell { fill: #e6dfcd; } .pmedge { fill: none; stroke: var(--ink); stroke-width: 2.2; }
 .pmmk { fill: #fbf8ef; stroke: var(--ink); stroke-width: 1.1; } .pmmk.on { fill: var(--ink); }
@@ -7890,9 +7892,9 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .pmline { margin: 0; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 22px/30px var(--font-display); letter-spacing: .02em; color: var(--ink); }
 .pmline b { font-weight: 400; } .pmline .cnt { display: inline-block; min-width: 1.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .pmline.ok .pmtail { color: var(--green); } .pmline.no .pmtail { color: var(--muted); }
-.pmline.note { font: 700 16px/28px 'Comic Neue', 'Patrick Hand', sans-serif; letter-spacing: 0; } .pmline.note b { font-weight: 700; }
+.pmline.note { font: 700 16px/28px var(--font-text); letter-spacing: 0; } .pmline.note b { font-weight: 700; }
 .pmlegend { height: 24px; display: flex; justify-content: center; align-items: center; gap: 6px; }
-.pmk { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 clamp(12px, 3.6vw, 14px)/18px 'Comic Neue', 'Patrick Hand', sans-serif; }
+.pmk { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 clamp(12px, 3.6vw, 14px)/18px var(--font-text); }
 .pmk b { font-weight: 700; } .pmk.hit { background: var(--ink); color: #fff; }
 .pmk.hit.late { animation: pmhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes pmhit { from { background: #fff; color: var(--ink); transform: scale(1); } 60% { transform: scale(1.14); } to { transform: scale(1); } }
@@ -7901,7 +7903,7 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .pmpot svg { height: 100%; max-width: 100%; display: block; overflow: visible; }
 .pmpot:disabled { box-shadow: 0 1px 0 var(--ink); translate: 0 3px; cursor: default; } .pmpot:disabled svg { opacity: .45; }
 .pmpot:not(:disabled):active { box-shadow: none; translate: 0 4px; }
-.pmtin { fill: #d9d4c7; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .pmlab { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .pmtop { stroke: var(--ink); stroke-width: 2.2; } .pmdrip { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .pmsh { fill: #fff; opacity: .45; }
+.pmtin { fill: #d9d4c7; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .pmlab { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .pmtop { stroke: var(--ink); stroke-width: 2.2; } .pmdrip { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .pmsh { fill: none; }
 .pmn { position: absolute; right: -5px; top: -7px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 2px 4px 0; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font: 400 15px/16px var(--font-display); font-style: normal; text-align: center; visibility: hidden; } .pmn.on { visibility: visible; }
 .g-pm .cbtns .big { height: 50px; font-size: 19px; } .g-pm .cbtns .big:disabled { opacity: .45; }
 .pmgo { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: #fff; white-space: nowrap; } .pmgo .ntok { --tk: 24px; box-shadow: 0 0 0 2px #fff; }

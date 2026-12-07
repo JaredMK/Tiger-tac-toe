@@ -15,8 +15,8 @@ const SKIN = ['#8fd3f4', '#b9e769', '#ffb3c6', '#ffc46b'], INK = '#161210';
 // A face's parts by feature (60 by 60): 0 hat, 1 eyes, 2 mouth, 3 colour (the head), 4 collar.
 const HAT = [
   '<path d="M19 17c3-5 19-5 22 0" fill="none" stroke="#161210" stroke-width="2" stroke-linecap="round"/><path d="M27 12c1-3 5-3 6 0" fill="none" stroke="#161210" stroke-width="2" stroke-linecap="round"/>',
-  '<path d="M13 21c0-12 34-12 34 0z" fill="#e4572e" stroke="#161210" stroke-width="2.2" stroke-linejoin="round"/><path d="M40 21h12" stroke="#161210" stroke-width="3" stroke-linecap="round"/>',
-  '<rect x="19" y="2" width="22" height="17" rx="2" fill="#2b2b3a" stroke="#161210" stroke-width="2.2"/><path d="M11 19.500h38" stroke="#161210" stroke-width="4" stroke-linecap="round"/><path d="M19 14h22" stroke="#f4d35e" stroke-width="3"/>',
+  '<path d="M13 21c0-12 34-12 34 0z" fill="#3f9a95" style="fill:var(--felt-teal)" stroke="#161210" stroke-width="2.2" stroke-linejoin="round"/><path d="M40 21h12" stroke="#161210" stroke-width="3" stroke-linecap="round"/>',
+  '<rect x="19" y="2" width="22" height="17" rx="2" fill="#2b2b3a" stroke="#161210" stroke-width="2.2"/><path d="M11 19.500h38" stroke="#161210" stroke-width="4" stroke-linecap="round"/><path d="M19 14h22" stroke="#d9c7a6" style="stroke:var(--stone)" stroke-width="3"/>',
   '<path d="M13 22c1-13 33-13 34 0z" fill="#7b5ea7" stroke="#161210" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 21.500h34" stroke="#f7f0e0" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="8" r="4.200" fill="#f7f0e0" stroke="#161210" stroke-width="2"/>',
 ];
 const EYES = [
@@ -33,9 +33,9 @@ const MOUTH = [
 ];
 const COLLAR = [
   '',
-  '<path d="M30 55l-9-5v10zM30 55l9-5v10z" fill="#e4572e" stroke="#161210" stroke-width="1.800" stroke-linejoin="round"/><circle cx="30" cy="55" r="2.400" fill="#f4d35e" stroke="#161210" stroke-width="1.400"/>',
+  '<path d="M30 55l-9-5v10zM30 55l9-5v10z" fill="#4a9259" style="fill:var(--felt-green)" stroke="#161210" stroke-width="1.800" stroke-linejoin="round"/><circle cx="30" cy="55" r="2.400" fill="#fff8e8" style="fill:var(--paper)" stroke="#161210" stroke-width="1.400"/>',
   '<path d="M14 50c8 6 24 6 32 0v7c-8 5-24 5-32 0z" fill="#3fa7d6" stroke="#161210" stroke-width="2" stroke-linejoin="round"/><path d="M22 53.500v6M30 54.500v6M38 53.500v6" stroke="#fff" stroke-width="2"/>',
-  '<path d="M16 51c7 7 21 7 28 0" fill="none" stroke="#161210" stroke-width="1.400"/><circle cx="20" cy="54" r="2.300" fill="#f4d35e" stroke="#161210" stroke-width="1.200"/><circle cx="26" cy="56.500" r="2.300" fill="#f4d35e" stroke="#161210" stroke-width="1.200"/><circle cx="34" cy="56.500" r="2.300" fill="#f4d35e" stroke="#161210" stroke-width="1.200"/><circle cx="40" cy="54" r="2.300" fill="#f4d35e" stroke="#161210" stroke-width="1.200"/>',
+  '<path d="M16 51c7 7 21 7 28 0" fill="none" stroke="#161210" stroke-width="1.400"/><circle cx="20" cy="54" r="2.300" fill="#fff8e8" style="fill:var(--paper)" stroke="#161210" stroke-width="1.200"/><circle cx="26" cy="56.500" r="2.300" fill="#fff8e8" style="fill:var(--paper)" stroke="#161210" stroke-width="1.200"/><circle cx="34" cy="56.500" r="2.300" fill="#fff8e8" style="fill:var(--paper)" stroke="#161210" stroke-width="1.200"/><circle cx="40" cy="54" r="2.300" fill="#fff8e8" style="fill:var(--paper)" stroke="#161210" stroke-width="1.200"/>',
 ];
 const PARTS = [HAT, EYES, MOUTH, null, COLLAR];
 // A face from its features' kinds (only: one feature alone on a plain head, for the "known so far" strip; -1: unknown).
