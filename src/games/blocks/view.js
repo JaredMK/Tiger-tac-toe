@@ -65,7 +65,7 @@ export function heldSub(mini, turn, f, a) { return f || !mini.run ? '' : `<b cla
 export function miniature(mini, final) {
   const c = blocksCfg(mini), u = 4, W = mini.cols * u, H = mini.rows * u;
   const board = (p, x0) => `<g transform="translate(${x0} 2)"><rect class="tbdb ${p}" x="-1" y="-1" width="${W + 2}" height="${H + 2}" rx="2"/>${mini.grid[p].map((row, y) => row.map((k, x) => (k ? `<rect class="tbdc k${k}" x="${x * u}" y="${(mini.rows - 1 - y) * u}" width="${u}" height="${u}"/>` : '')).join('')).join('')}</g>`;
-  const art = `<svg class="tbd" viewBox="0 0 ${W * 2 + 10} ${H + 4}">${board('X', 2)}${board('O', W + 8)}</svg>`;
+  const art = `<svg class="tbd${mini.v === 2 ? ' v2' : ''}" viewBox="0 0 ${W * 2 + 10} ${H + 4}">${board('X', 2)}${board('O', W + 8)}</svg>`;
   return thumbArt(art, pipRows(mini.lines, c.lines), 'tbdw', `Block Drop: X ${mini.lines.X}, O ${mini.lines.O} of ${c.lines} rows`);
 }
 export function moveText(f, who) { const s = f.bd; return !s ? `${who} dropped a piece` : s.over ? `${who} filled the board` : s.cleared.length ? `${who} cleared ${s.cleared.length} row${s.cleared.length === 1 ? '' : 's'}` : `${who} dropped a piece`; }

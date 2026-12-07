@@ -83,7 +83,7 @@ function roadTable(mini, a, o) {
 export function miniature(mini, final) {
   const G = roadGeom(mini.segs), best = { X: roadLongest(mini.segs, 'X'), O: roadLongest(mini.segs, 'O') };
   const order = mini.segs.map((w, k) => k).sort((j, k) => (mini.segs[j] === 'X' || mini.segs[j] === 'O') - (mini.segs[k] === 'X' || mini.segs[k] === 'O'));   // (the roads drawn last: never under a blocked edge)
-  const art = `<svg class="troad${G.cells.length ? ' comb' : ''}" viewBox="0 0 100 100" aria-hidden="true">${G.cells.map(c => `<polygon points="${c.map(v => G.pts[v].join(',')).join(' ')}"/>`).join('')}${order.map(k => { const w = mini.segs[k], [p, q] = G.segs[k].map(v => G.pts[v]); return `<line class="${w || ''}${(w === 'X' || w === 'O') && best[w].segs.includes(k) ? ' top' : ''}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }).join('')}</svg>`;
+  const art = `<svg class="troad${G.cells.length ? ' comb' : ''}" viewBox="0 0 100 100" aria-hidden="true">${G.cells.map(c => `<polygon points="${c.map(v => G.pts[v].join(',')).join(' ')}"/>`).join('')}${[1, 0].map(cs => order.map(k => { const w = mini.segs[k], road = w === 'X' || w === 'O', [p, q] = G.segs[k].map(v => G.pts[v]); return cs && !road ? '' : `<line class="${cs ? 'cs' : w || ''}${road && best[w].segs.includes(k) ? ' top' : ''}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }).join('')).join('')}</svg>`;   // (every road's ink casing first, then the edges and the roads over them)
   const rows = ['X', 'O'].map(p => `<div class="tr ${p}"><b class="${p}">${p}</b><span class="trdn">${best[p].len}</span></div>`).join('');
   return thumbArt(art, rows, 'troadw', `Roads: X's longest road ${best.X.len}, O's ${best.O.len}`);
 }

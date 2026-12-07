@@ -10,7 +10,7 @@ import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 // across from a player, that player's +1 pops over the table; at an empty table, a second customer follows them in and
 // takes the other seat; with no seat of their colour, they walk through and out. Then the next customer steps up to the
 // door. Everything is timed from the move (rules.js seatTimes) and played from its flash, never the square's last.
-export const SEAT_COL = ['#3d7fe0', '#86c440', '#8d5bd8', '#f06aa8', '#1fb5a8', '#a0703c', '#5b6573', '#b98cf0'];
+export const SEAT_COL = ['var(--sea)', 'var(--green)', 'var(--purple)', 'var(--felt-pink)', '#1fb5a8', 'var(--wood-2)', '#5b6573', 'color-mix(in srgb, var(--purple) 40%, #fff)'];   // the default four and the brown on the art tokens (never a player's red or yellow); the rest as they were, clear of them
 export const SEAT_NAMES = ['blue', 'green', 'purple', 'pink', 'teal', 'brown', 'grey', 'lilac'];
 const col = c => SEAT_COL[c % SEAT_COL.length], cname = c => SEAT_NAMES[c % SEAT_NAMES.length];
 const GUEST = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.4" r="3.6"/><path d="M3.4 18.2c0-4.4 2.9-7 6.6-7s6.6 2.6 6.6 7z"/></svg>';

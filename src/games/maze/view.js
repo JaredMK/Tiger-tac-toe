@@ -77,7 +77,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   go();
   return `<div class="g-mz pc-${who}${mini.sep ? ' sep' : ''}${mini.one ? ' one' : ''}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="mzbox"><div class="mzsq"><canvas class="mzcv" aria-label="The maze"></canvas>${btns}</div></div>${meter(mini, s ? a.by : turn, s)}${line}</div>`;
 }
-const BOLT = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M12 1 3 14h6l-2 9 10-14h-6l2-8z" fill="#ffd23f" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+const BOLT = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M12 1 3 14h6l-2 9 10-14h-6l2-8z" fill="#f2b01e" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 // The energy meter: the mover's energy this turn, a pip a square; during a dash (s, its flash: `left` the energy it set
 // off with) the pips it spends empty one by one as the runner steps into each square, the meter shaking once it is out.
 export function meter(mini, p, s) {
@@ -145,7 +145,7 @@ const go = stage('canvas.mzcv', (c, W, H, now) => {
   c.save(); c.translate(X(fx + 0.36), Y(fy + 0.84)); c.strokeStyle = P.ink; c.lineWidth = u * 0.07; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -u * 0.66); c.stroke();
   c.rotate(wave); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#fff' : P.ink; c.fillRect(i * u * 0.14 + u * 0.03, -u * 0.66 + j * u * 0.15, u * 0.14, u * 0.15); }
   c.strokeRect(u * 0.03, -u * 0.66, u * 0.42, u * 0.3); c.restore();
-  c.fillStyle = '#8d6e63'; c.strokeStyle = P.ink; c.lineWidth = u * 0.05; c.beginPath(); c.roundRect(X(sx + 0.3), Y(sy + 0.62), u * 0.4, u * 0.38, [u * 0.2, u * 0.2, 0, 0]); c.fill(); c.stroke();
+  c.fillStyle = P.wood2; c.strokeStyle = P.ink; c.lineWidth = u * 0.05; c.beginPath(); c.roundRect(X(sx + 0.3), Y(sy + 0.62), u * 0.4, u * 0.38, [u * 0.2, u * 0.2, 0, 0]); c.fill(); c.stroke();
   // the walls of every cell seen: its closed sides (the cells fading in as the fog lifts: each at its own strength)
   const wl = mazeWall(u); c.lineCap = 'round';           // bold black, outlined in white, so a wall found stands out from the fog and the floor
   const walls = (cc, x, y) => {
@@ -167,7 +167,7 @@ const go = stage('canvas.mzcv', (c, W, H, now) => {
   if (rp > 0 && rp < 1.15) {
     const rr = (rp * far + 0.5) * u, fade = Math.min(1, (1.15 - rp) / 0.3);
     c.save(); c.globalAlpha = fade; c.beginPath(); c.arc(X(fx0 + 0.5), Y(fy0 + 0.5), rr, 0, 7);
-    c.strokeStyle = P.ink; c.lineWidth = Math.max(5, u * 0.22); c.stroke(); c.strokeStyle = '#ffd23f'; c.lineWidth = Math.max(3, u * 0.13); c.stroke(); c.restore();
+    c.strokeStyle = P.ink; c.lineWidth = Math.max(5, u * 0.22); c.stroke(); c.strokeStyle = P.gold; c.lineWidth = Math.max(3, u * 0.13); c.stroke(); c.restore();
   }
   // the runners (the winner on the flag: its dance, then its pose)
   for (const p of runners) {
@@ -176,7 +176,7 @@ const go = stage('canvas.mzcv', (c, W, H, now) => {
     if (s && (a.by === p || mini.one) && s.end === 'dead' && k >= s.path.length) bump = Math.max(0, 1 - (t - s.path.length * MAZE.step) / MAZE.bonk);
     const tq = s && (a.by === p || mini.one) && s.end === 'tired' && k >= s.path.length ? Math.min(1, (t - s.path.length * MAZE.step) / MAZE.tired) : -1;   // out of energy: the sag and the puffs
     const off = !mini.sep && !mini.one && mini.at.X === mini.at.O && !(s && a.by === p) ? (p === 'X' ? -0.16 : 0.16) : 0, cx = X(x + 0.5 + off) + (bump ? Math.sin(bump * 18) * u * 0.06 : 0), cy = Y(y + 0.5), r = u * 0.3;
-    if (bump > 0) { c.save(); c.translate(cx, cy); c.fillStyle = '#ffd23f'; c.strokeStyle = P.ink; c.lineWidth = u * 0.03; c.beginPath(); for (let q = 0; q < 16; q++) { const rr = (q % 2 ? 0.34 : 0.56) * u * (1.2 - bump * 0.3), an = q * Math.PI / 8; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.closePath(); c.fill(); c.stroke(); c.restore(); }
+    if (bump > 0) { c.save(); c.translate(cx, cy); c.fillStyle = P.gold; c.strokeStyle = P.ink; c.lineWidth = u * 0.03; c.beginPath(); for (let q = 0; q < 16; q++) { const rr = (q % 2 ? 0.34 : 0.56) * u * (1.2 - bump * 0.3), an = q * Math.PI / 8; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.closePath(); c.fill(); c.stroke(); c.restore(); }
     const sag = tq < 0 ? 0 : REDUCED ? 1 : ease(Math.min(1, tq * 3)) * (1 - 0.3 * seg(tq, 0.75, 1));
     if (tq >= 0 && !REDUCED) puffs(c, cx, cy, r, tq, P);
     c.save(); c.translate(cx, cy + r * 0.22 * sag); c.scale(1 + 0.14 * sag, 1 - 0.22 * sag);
@@ -188,7 +188,7 @@ const go = stage('canvas.mzcv', (c, W, H, now) => {
   // the flag out of sight (the camera's window): a pointer at the box's edge towards it
   if (wb < 0.5 && (X(fx + 1) < 0 || X(fx) > W || Y(fy + 1) < 0 || Y(fy) > H)) {
     const tx = X(fx + 0.5) - W / 2, ty = Y(fy + 0.5) - H / 2, m = 20, sc = Math.min((W / 2 - m) / Math.max(1e-6, Math.abs(tx)), (H / 2 - m) / Math.max(1e-6, Math.abs(ty))), px = W / 2 + tx * sc, py = H / 2 + ty * sc, an = Math.atan2(ty, tx);
-    c.save(); c.translate(px, py); c.fillStyle = '#ffd23f'; c.strokeStyle = P.ink; c.lineWidth = 2.5;
+    c.save(); c.translate(px, py); c.fillStyle = P.gold; c.strokeStyle = P.ink; c.lineWidth = 2.5;
     c.save(); c.rotate(an); c.beginPath(); c.moveTo(20, 0); c.lineTo(8, -8); c.lineTo(8, 8); c.closePath(); c.fill(); c.stroke(); c.restore();
     c.beginPath(); c.arc(0, 0, 13, 0, 7); c.fill(); c.stroke();
     c.lineWidth = 1.8; c.beginPath(); c.moveTo(-4, 7); c.lineTo(-4, -7); c.stroke();
@@ -212,7 +212,7 @@ function puffs(c, cx, cy, r, q, P) {
     c.globalAlpha = 1 - k; c.fillStyle = '#fff'; c.beginPath(); c.arc(px, py, pr, 0, 7); c.fill(); c.stroke();
   }
   const dk = seg(q, 0.1, 0.9);
-  if (dk > 0 && dk < 1) { const dx = cx + r * 0.95, dy = cy - r * 0.55 + r * 0.8 * dk; c.globalAlpha = 1 - dk * 0.6; c.fillStyle = '#7cc8ff'; c.beginPath(); c.moveTo(dx, dy - r * 0.32); c.quadraticCurveTo(dx + r * 0.2, dy, dx, dy + r * 0.08); c.quadraticCurveTo(dx - r * 0.2, dy, dx, dy - r * 0.32); c.fill(); c.stroke(); }
+  if (dk > 0 && dk < 1) { const dx = cx + r * 0.95, dy = cy - r * 0.55 + r * 0.8 * dk; c.globalAlpha = 1 - dk * 0.6; c.fillStyle = P.sky; c.beginPath(); c.moveTo(dx, dy - r * 0.32); c.quadraticCurveTo(dx + r * 0.2, dy, dx, dy + r * 0.08); c.quadraticCurveTo(dx - r * 0.2, dy, dx, dy - r * 0.32); c.fill(); c.stroke(); }
   c.restore();
 }
 const seg = (d, a, b) => Math.max(0, Math.min(1, (d - a) / (b - a)));
@@ -239,7 +239,7 @@ function dancer(c, W, H, cx0, cy0, u0, p, P, d) {
   }
   if (burst > 0 || done) {                                         // the pose's burst: a comic star behind, sparkles flying out (once), a small star kept after
     const g = done ? 0.75 : 0.5 + 0.5 * ease(Math.min(1, burst * 3)) - 0.25 * ease(seg(burst, 0.55, 1)), n = 14;
-    c.save(); c.translate(cx, cy + y); c.fillStyle = '#ffd23f'; c.strokeStyle = P.ink; c.lineWidth = Math.max(2, u * 0.05); c.beginPath();
+    c.save(); c.translate(cx, cy + y); c.fillStyle = P.gold; c.strokeStyle = P.ink; c.lineWidth = Math.max(2, u * 0.05); c.beginPath();
     for (let q = 0; q < 2 * n; q++) { const rr = (q % 2 ? 0.55 : 0.95) * u * g, an = q * Math.PI / n + (done ? 0 : burst * 0.6); c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
     c.closePath(); c.fill(); c.stroke();
     if (!done) for (let q = 0; q < 6; q++) { const an = q * Math.PI / 3 + 0.4, dd = u * (0.7 + 0.8 * burst), sz = u * 0.12 * (1 - burst * 0.7); const px = Math.cos(an) * dd, py = Math.sin(an) * dd;

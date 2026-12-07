@@ -2443,13 +2443,13 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .g-seat.tX { --pc: var(--x); } .g-seat.tO { --pc: var(--o); }
 .sdoor { display: flex; justify-content: center; align-items: flex-end; flex: none; height: 46px; margin-bottom: -3px; position: relative; z-index: 1; }
 .snext { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 13px 13px 0 0; padding: 0 12px; min-width: 15.5em; justify-content: flex-start; height: 44px; box-sizing: border-box; white-space: nowrap; }
-.sdw { align-self: flex-end; flex: none; display: inline-grid; place-items: center; width: 36px; height: 37px; border: 2.5px solid var(--ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: #4a3424; box-shadow: inset 0 5px 0 rgba(0, 0, 0, .25); }   /* the doorway */
+.sdw { align-self: flex-end; flex: none; display: inline-grid; place-items: center; width: 36px; height: 37px; border: 2.5px solid var(--ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: color-mix(in srgb, var(--ink) 50%, var(--wood-2)); box-shadow: inset 0 5px 0 rgba(0, 0, 0, .25); }   /* the doorway */
 .sdw > span { grid-area: 1 / 1; display: grid; place-items: center; }
 .sdw .sguest { width: 27px; height: 27px; aspect-ratio: auto; }
 .sgwrap { display: inline-grid; } .sgwrap > span { grid-area: 1 / 1; display: inline-flex; align-items: center; }
 .sgo { animation: sgo .25s var(--t, 0ms) ease-in forwards; } .sdw .sgo { animation: sgo 1ms var(--t, 0ms) forwards; }   /* (the one in the door is the one who walks: gone from it as they set off) */
 .stbls { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: space-evenly; gap: 0 min(8px, 2cqw); width: min(100cqw, 440px); height: min(100cqh - 93px, var(--rows, 5) * 76px + 18px); margin: 0 auto; padding: 5px 6px; box-sizing: border-box; flex: none;
-  border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); background: repeating-conic-gradient(#f5e8cc 0 25%, #eedcb7 0 50%) 0 0 / 44px 44px; }
+  border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); background: repeating-conic-gradient(color-mix(in srgb, var(--panel-2) 45%, var(--paper)) 0 25%, var(--panel-2) 0 50%) 0 0 / 44px 44px; }
 .stbl { position: relative; display: grid; grid-template-columns: 1fr .58fr 1fr; align-items: center; gap: 2px; border-radius: 14px; padding: 3px; --sh: calc((100cqh - 111px) / var(--rows, 5) - 8px); }
 .stbl.free { background: rgba(255, 255, 255, .78); box-shadow: 0 0 0 2px rgba(22, 18, 16, .1); }   /* a table nobody is at: its seats can be taken */
 .g-seat.open .stbl.free { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--pc) 62%, transparent); }   /* (this phone's move: ringed in the mover's colour) */
@@ -2463,7 +2463,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .sts b { width: 78%; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--ink); display: grid; place-items: center; background: #fff; box-sizing: border-box; box-shadow: 0 2px 0 rgba(22, 18, 16, .45); }
 .sts.X b { background: var(--x); } .sts.O b { background: var(--o); }
 .smk { width: 70%; height: 70%; overflow: visible; } .smk .tmk { stroke: #fff; } .smk.O .tmk { stroke: var(--ink); }
-.sguest { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--gc, #8d8d8d); border: 2.5px solid var(--ink); display: grid; place-items: center; overflow: hidden; box-sizing: border-box; }
+.sguest { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--gc, color-mix(in srgb, var(--ink) 45%, var(--stone))); border: 2.5px solid var(--ink); display: grid; place-items: center; overflow: hidden; box-sizing: border-box; }
 .sguest svg { width: 80%; height: 80%; fill: #fff; margin-top: 3px; }
 .sts .sguest { box-shadow: 0 2px 0 rgba(22, 18, 16, .45); }
 .sts.last b, .sts.last .sguest { box-shadow: 0 0 0 2.5px #fff, 0 2px 0 2.5px rgba(22, 18, 16, .35); }   /* the seat taken last and where its customer sat: ringed in white */
@@ -2477,10 +2477,10 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .sts.walk .sguest svg { animation: swaddle .9s var(--t, 0ms) linear both; }
 @keyframes ssit { 0% { transform: none; } 45% { transform: scale(1.1, .88); } 100% { transform: none; } }
 @keyframes swaddle { 0% { transform: rotate(0); } 12% { transform: rotate(-16deg) translateY(-1px); } 34% { transform: rotate(16deg); } 56% { transform: rotate(-14deg) translateY(-1px); } 78% { transform: rotate(12deg); } 100% { transform: none; } }
-.stop { position: relative; height: 72%; min-height: 18px; border: 2.5px solid var(--ink); border-radius: 9px; background: #e7cfa6; min-width: 0; box-shadow: 0 3px 0 rgba(22, 18, 16, .22), inset 0 2px 0 rgba(255, 255, 255, .45); display: grid; place-items: center; }
-.stbl.sc.X .stop { background: var(--x); } .stbl.sc.O .stop { background: var(--o); } .stbl.pair .stop { background: #bdb6a8; }
+.stop { position: relative; height: 72%; min-height: 18px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--stone); min-width: 0; box-shadow: 0 3px 0 rgba(22, 18, 16, .22), inset 0 2px 0 rgba(255, 255, 255, .45); display: grid; place-items: center; }
+.stbl.sc.X .stop { background: var(--x); } .stbl.sc.O .stop { background: var(--o); } .stbl.pair .stop { background: color-mix(in srgb, var(--ink) 20%, var(--stone)); }
 .stbl.pair.mv .stop { animation: stpair .3s var(--t, 0ms) both; }   /* (the table closes as the pair sit down, not before) */
-@keyframes stpair { from { background: #e7cfa6; } to { background: #bdb6a8; } }
+@keyframes stpair { from { background: color-mix(in srgb, var(--ink) 0%, var(--stone)); } to { background: color-mix(in srgb, var(--ink) 20%, var(--stone)); } }
 .stbl.sc .stop::after { content: ''; width: 62%; aspect-ratio: 1; background: #fff; clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 35%); }   /* a point scored here: a star on the table */
 .stbl.sc.O .stop::after { background: var(--ink); }
 .stbl.pair { opacity: .62; } .stbl.pair.mv { animation: spair .35s var(--t, 0ms) both; }   /* a table two customers took: closed, it stands back */
@@ -2500,13 +2500,13 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .seating > .arcres { font-size: clamp(15px, 5.4cqw, 19px); }
 .seating > .arcres b, .seating > .arcnote b { display: inline-block; max-width: 6.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }   /* a name in the line: cut with "…", never wrapped */
 .tart.tseatw { gap: 2cqw; } .tart.tseatw .tpic { width: 56cqw; } .tart.tseatw .tpip { width: auto; flex: 1; }
-.tseat2 .tsf { fill: #f3e5c6; stroke: var(--ink); stroke-width: 1.2; } .tseat2 .tst { fill: #e7cfa6; stroke: var(--ink); stroke-width: .8; } .tseat2 .tst.X { fill: var(--x); } .tseat2 .tst.O { fill: var(--o); }
-.tseat2 .tsd { fill: var(--sc); opacity: .45; stroke: var(--ink); stroke-width: .6; } .tseat2 .tsd.X { fill: var(--x); opacity: 1; } .tseat2 .tsd.O { fill: var(--o); opacity: 1; } .tseat2 .tsd.Z { fill: #8d8d8d; opacity: 1; }
+.tseat2 .tsf { fill: var(--panel-2); stroke: var(--ink); stroke-width: 1.2; } .tseat2 .tst { fill: var(--stone); stroke: var(--ink); stroke-width: .8; } .tseat2 .tst.X { fill: var(--x); } .tseat2 .tst.O { fill: var(--o); }
+.tseat2 .tsd { fill: var(--sc); opacity: .45; stroke: var(--ink); stroke-width: .6; } .tseat2 .tsd.X { fill: var(--x); opacity: 1; } .tseat2 .tsd.O { fill: var(--o); opacity: 1; } .tseat2 .tsd.Z { fill: color-mix(in srgb, var(--ink) 45%, var(--stone)); opacity: 1; }
 .tseatw .tsn { font: 400 var(--mt)/1 var(--font-display); padding-top: 2px; }
 @keyframes sgo { to { opacity: 0; transform: translateY(8px); } }
 @keyframes sleave { 0% { opacity: 0; transform: translate(0, 0) scale(.8); } 12% { opacity: 1; transform: translate(0, 8px); } 38% { opacity: 1; transform: translate(0, 74px) rotate(0); } 50% { transform: translate(0, 74px) rotate(-22deg); } 64% { transform: translate(0, 74px) rotate(22deg); } 76% { opacity: 1; transform: translate(0, 74px) rotate(0); } 100% { opacity: 0; transform: translate(0, 0) scale(.8); } }
 @keyframes swalk { 0% { opacity: 0; transform: translateY(-70px) scale(.6); } 15% { opacity: 1; transform: translateY(-58px); } 80% { transform: translateY(3px) scale(1.06); } 100% { transform: none; } }
-@keyframes stgot { from { background: #e7cfa6; transform: scale(.85); } 50% { transform: scale(1.14); } to { transform: none; } }
+@keyframes stgot { from { background: var(--stone); transform: scale(.85); } 50% { transform: scale(1.14); } to { transform: none; } }
 /* Districts: the map, each region in its leader's shade; spots on borders count for both sides */
 .districts { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 0; container-type: size; }
 .dmap { display: block; flex: none; width: min(100%, 320px, calc((100dvh - 340px) * .84)); width: min(100cqw, 400px, calc((100cqh - 48px) * 106 / 129)); margin: 0 auto; overflow: visible; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; --pc: var(--ink); }   /* as large as the room under the tallies allows (48: the status line and its gap); the sheet on its slab, the spots over it */
@@ -2574,8 +2574,8 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
    grey block drops in after it; at each shelf's end, who is on it. Classes sh* (Shut the Box's are shx*). */
 .shelves { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 0; container-type: size; }
 .g-shf.tX { --pc: var(--x); } .g-shf.tO { --pc: var(--o); }
-.shcase { width: min(100cqw, 350px); margin: 0 auto; border: 3px solid var(--ink); border-radius: 14px; background: #7a4c2b; padding: 7px 8px 5px; display: grid; gap: 4px; box-shadow: 0 4px 0 var(--ink), inset 0 0 0 3px #9b6a41; box-sizing: border-box; flex: none; }
-.shrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; border-bottom: 6px solid #e0ad73; box-shadow: 0 2px 0 rgba(22, 18, 16, .35); background: linear-gradient(rgba(22, 18, 16, .28), rgba(22, 18, 16, 0) 55%); border-radius: 4px 4px 0 0; padding: 4px 0 0; }
+.shcase { width: min(100cqw, 350px); margin: 0 auto; border: 3px solid var(--ink); border-radius: 14px; background: var(--wood-2); padding: 7px 8px 5px; display: grid; gap: 4px; box-shadow: 0 4px 0 var(--ink), inset 0 0 0 3px var(--wood); box-sizing: border-box; flex: none; }
+.shrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; border-bottom: 6px solid color-mix(in srgb, var(--wood) 55%, var(--panel-2)); box-shadow: 0 2px 0 var(--ink); background: color-mix(in srgb, var(--ink) 14%, var(--wood-2)); border-radius: 4px 4px 0 0; padding: 4px 0 0; }
 .shspots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .shs { position: relative; height: clamp(24px, calc((100cqh - 66px) / var(--n, 7) - 14.5px), 46px); border: 2.5px dashed rgba(255, 255, 255, .6); border-bottom: 0; border-radius: 8px 8px 0 0; background: rgba(255, 255, 255, .1); padding: 0; display: grid; touch-action: manipulation; }
 .shs > * { grid-area: 1 / 1; }
@@ -2583,7 +2583,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .shs.X, .shs.O, .shs.G { border: 0; background: none; }
 /* a block: a box in its player's colour with their drawn mark; a grey one, nobody's */
 .shb { display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; border: 3px solid var(--ink); border-radius: 7px 7px 3px 3px; background: var(--x); box-shadow: inset 0 5px 0 rgba(255, 255, 255, .28), inset 0 -4px 0 rgba(22, 18, 16, .2); box-sizing: border-box; transform-origin: 50% 100%; }
-.shb.O { background: var(--o); } .shb.G { background: #a7a299; box-shadow: inset 0 5px 0 rgba(255, 255, 255, .3), inset 0 -4px 0 rgba(22, 18, 16, .22), inset 0 0 0 9px #a7a299, inset 0 0 0 11px rgba(22, 18, 16, .22); }
+.shb.O { background: var(--o); } .shb.G { --shg: color-mix(in srgb, var(--ink) 25%, var(--paper)); background: var(--shg); box-shadow: inset 0 5px 0 rgba(255, 255, 255, .3), inset 0 -4px 0 rgba(22, 18, 16, .22), inset 0 0 0 9px var(--shg), inset 0 0 0 11px rgba(22, 18, 16, .22); }
 .shb, .shgh { position: relative; } .shb > .shmk, .shgh > .shmk { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .shmk { height: 74%; aspect-ratio: 1; overflow: visible; } .shmk .tmk { stroke: #fff; } .shmk.O .tmk { stroke: var(--ink); }
 .shs.last .shb { outline: 2.5px solid #fff; outline-offset: -6px; }   /* the block placed last, and the grey one that followed it */
@@ -2608,14 +2608,14 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .shon i.won { --aw: shwon .42s var(--w, 0ms) cubic-bezier(.3, 0, .4, 1); }
 @keyframes shwon { 0% { transform: none; } 40% { transform: scale(1.45); box-shadow: 0 0 0 3px #fff; } 100% { transform: none; } }
 .shsc { display: inline-flex; align-items: baseline; justify-content: center; gap: 1px; min-width: 42px; height: 26px; border-radius: 8px; background: var(--paper); border: 2.5px solid var(--ink); font: 400 18px/1 var(--font-display); padding: 5px 5px 0; box-sizing: border-box; margin-left: auto; flex: none; font-variant-numeric: tabular-nums; }
-.g-arc .ctal .shsc small { font: 400 11px/1 var(--font-display); color: var(--muted); }
+.g-arc .ctal .shsc small { font: 400 var(--txt-min)/1 var(--font-display); color: var(--muted); }
 .shsc.bump { animation: sbump .45s 290ms cubic-bezier(.3, 1.5, .5, 1) both; }
 .shelves > .arcres, .shelves > .arcnote { margin: 0 84px; }   /* (the line under the case: clear of a replay's Skip at the bottom left and the reactions' button at the bottom right) */
 .shelves > .arcres { font-size: clamp(15px, 5.4cqw, 19px); }
 .shelves > .arcres b, .shelves > .arcnote b { display: inline-block; max-width: 6.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }   /* a name in the line: cut with "…", never wrapped */
-.tshelf { display: grid; gap: 1.1cqw; width: 62cqw; padding: 2cqw; background: #7a4c2b; border-radius: 2.5cqw; border: 1.5px solid var(--ink); box-sizing: border-box; }
-.tshelf span { display: grid; grid-template-columns: repeat(3, 1fr) auto auto; gap: 1.4cqw; padding-bottom: .8cqw; border-bottom: 1.4cqw solid #e0ad73; align-items: center; }
-.tshelf i { height: 4.6cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .2); } .tshelf i.X { background: var(--x); } .tshelf i.O { background: var(--o); } .tshelf i.G { background: #a7a299; }
+.tshelf { display: grid; gap: 1.1cqw; width: 62cqw; padding: 2cqw; background: var(--wood-2); border-radius: 2.5cqw; border: 1.5px solid var(--ink); box-sizing: border-box; }
+.tshelf span { display: grid; grid-template-columns: repeat(3, 1fr) auto auto; gap: 1.4cqw; padding-bottom: .8cqw; border-bottom: 1.4cqw solid color-mix(in srgb, var(--wood) 55%, var(--panel-2)); align-items: center; }
+.tshelf i { height: 4.6cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .2); } .tshelf i.X { background: var(--x); } .tshelf i.O { background: var(--o); } .tshelf i.G { background: color-mix(in srgb, var(--ink) 25%, var(--paper)); } .tshelf i.X, .tshelf i.O, .tshelf i.G { box-shadow: 0 0 0 1px var(--ink); }
 .tshelf u { width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: rgba(0, 0, 0, .28); text-decoration: none; } .tshelf u.X { background: var(--x); box-shadow: 0 0 0 1px var(--ink); } .tshelf u.O { background: var(--o); box-shadow: 0 0 0 1px var(--ink); }
 /* Roads: corners and edges on a card; a claimed edge is laid as a road, a blocked one gets a barrier; the longest roads glow */
 .roads { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 0; container-type: size; }
@@ -2656,8 +2656,8 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 /* the miniature: the honeycomb with both roads (each player's longest the widest), each one's longest road as a figure beside it */
 .tart.troadw { gap: 2cqw; width: 94cqw; } .tart.troadw .tpic { width: 58cqw; } .tart.troadw .tpip { width: auto; flex: 1; gap: 5cqw; }
 .troadw .trdn { font: 400 var(--mt)/1 var(--font-display); padding-top: 2px; font-variant-numeric: tabular-nums; }
-.troad polygon { fill: #f3e9d2; stroke: none; }
-.troad line { stroke: #b3a68b; stroke-width: 2.6; stroke-linecap: round; } .troad line.X { stroke: var(--x); stroke-width: 6; } .troad line.O { stroke: var(--o); stroke-width: 6; } .troad line.top { stroke-width: 9.5; } .troad line.B { stroke: #a9a294; stroke-width: 3; stroke-dasharray: 3 4; }
+.troad polygon { fill: var(--paper); stroke: none; }
+.troad line { stroke: color-mix(in srgb, var(--ink) 45%, var(--stone)); stroke-width: 2.6; stroke-linecap: round; } .troad line.cs { stroke: var(--ink); stroke-width: 9.5; } .troad line.cs.top { stroke-width: 13; } .troad line.X { stroke: var(--x); stroke-width: 6; } .troad line.O { stroke: var(--o); stroke-width: 6; } .troad line.top { stroke-width: 9.5; } .troad line.B { stroke: color-mix(in srgb, var(--ink) 30%, var(--stone)); stroke-width: 3; stroke-dasharray: 3 4; }
 @media (prefers-reduced-motion: reduce) { .sgo { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rbar i.grow { animation: none; width: var(--w1, 0%); } }
 /* Patterns: the sequence with its gap, then four options; a wrong one struck through (as Trivia), the right one's picture flies into the gap */
@@ -3595,7 +3595,7 @@ svg.d8 text { font-family: var(--font-display); font-size: 30px; fill: var(--ink
 .rmap.comb .rseg.open { stroke-width: 1.5; }
 .rmap.go .rseg.open { stroke: #9a8a68; stroke-width: 1.8; }   /* this phone's move: the open edges stand out */
 .rmap.comb .rhit { stroke-width: 10; }
-.troad.comb line { stroke-width: 2.2; } .troad.comb line.X, .troad.comb line.O { stroke-width: 5; } .troad.comb line.top { stroke-width: 8.5; } .troad.comb line.B { stroke-width: 2.6; stroke-dasharray: 2.5 3; }
+.troad.comb line { stroke-width: 2.2; } .troad.comb line.X, .troad.comb line.O { stroke-width: 5; } .troad.comb line.top { stroke-width: 8.5; } .troad.comb line.B { stroke-width: 2.6; stroke-dasharray: 2.5 3; } .troad.comb line.cs { stroke-width: 8.5; } .troad.comb line.cs.top { stroke-width: 12; }
 
 /* ---------- opponent replays (ui/replay.js) ---------- */
 .rpress, .rpress:disabled { transform: scale(.93) !important; filter: brightness(.9); box-shadow: 0 0 0 3px var(--ink) inset !important; opacity: 1 !important; transition: transform .08s; }   /* the control the other side pressed, as it was pressed */
@@ -6092,12 +6092,12 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 /* Glass Bridge: tallies, the bridge (rows bottom to top, the far bank with its finish line and flag over them), the
    result line. Times: --hop, --crk (the crack), --bk (back on the old row), --dr (the fall's length), --dc (the winner
    lands on the far bank: the dance starts), --dn (the dance's length): the rules' BRIDGE, set on .g-gb. */
-.g-gb { width: min(var(--gw), 440px); height: min(var(--gh), 560px); display: flex; flex-direction: column; gap: 8px; }
+.g-gb { width: min(var(--gw), 440px); height: min(var(--gh), 560px); display: flex; flex-direction: column; gap: 8px; --gbg: color-mix(in srgb, var(--sea-2) 70%, #fff); }   /* (--gbg: a pane of glass, flat, from the tokens) */
 .g-gb > * { flex: none; }
 .g-gb .gbwrap { flex: 1 1 0; min-height: 0; display: flex; justify-content: center; gap: 14px; }
-.gbb { position: relative; height: 100%; width: min(100%, 290px); display: flex; flex-direction: column; gap: 5px; padding: 0 12px; border-left: 5px solid var(--ink); border-right: 5px solid var(--ink); background: linear-gradient(90deg, rgba(22, 18, 16, .1), transparent 12%, transparent 88%, rgba(22, 18, 16, .1)), #bfe3f2; --tk: clamp(20px, 7cqh, 32px); container-type: size; }
+.gbb { position: relative; height: 100%; width: min(100%, 290px); display: flex; flex-direction: column; gap: 5px; padding: 0 12px; border-left: 5px solid var(--ink); border-right: 5px solid var(--ink); background: var(--glass); --tk: clamp(20px, 7cqh, 32px); container-type: size; }
 .g-gb.sep .gbb { width: calc(50% - 7px); padding: 0 6px; }
-.gbwho { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); z-index: 2; font: 400 16px/1 'Bangers', 'Arial Black', sans-serif; }
+.gbwho { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); z-index: 2; font: 400 16px/1 var(--font-display); }
 .gbend { flex: 0 0 9%; min-height: 24px; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 -12px; background: var(--panel-2); border-top: 3px solid var(--ink); }
 .g-gb.sep .gbend { margin: 0 -6px; }
 /* The far bank: solid ground past a checkered finish line along the bridge's end, a flag planted in it; the winner lands
@@ -6141,17 +6141,17 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 @keyframes gbarmr { 0% { transform: scale(0) rotate(-40deg); } 6% { transform: scale(1) rotate(32deg); } 17% { transform: scale(1) rotate(-8deg); } 28% { transform: scale(1) rotate(32deg); } 43% { transform: scale(1) rotate(-8deg); } 54% { transform: scale(1) rotate(32deg); } 70% { transform: scale(1) rotate(14deg); } 84% { transform: scale(1) rotate(36deg); } 92% { transform: scale(1) rotate(-6deg); } 100% { transform: scale(1) rotate(6deg); } }
 @keyframes gbspark { 0% { opacity: 0; transform: scale(.45) rotate(-18deg); } 22% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15) rotate(8deg); } }
 .gbrow { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 7px; }
-.gbp { position: relative; min-width: 0; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 3px; border: 2.5px solid var(--ink); border-radius: 8px 6px 9px 7px; background: linear-gradient(135deg, rgba(255, 255, 255, .85) 0 18%, rgba(255, 255, 255, .25) 18% 30%, rgba(255, 255, 255, .6) 30% 36%, rgba(255, 255, 255, .15) 36%), #7ec8e6; font: inherit; color: inherit; }
+.gbp { position: relative; min-width: 0; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 3px; border: 2.5px solid var(--ink); border-radius: 8px 6px 9px 7px; background: linear-gradient(135deg, transparent 0 17%, rgba(255, 255, 255, .6) 17% 31%, transparent 31%), var(--gbg); font: inherit; color: inherit; }   /* flat glass: one hard glare stripe, no sheen */
 button.gbp { cursor: pointer; touch-action: manipulation; }
 .gbp.nx { box-shadow: 0 0 0 3px var(--x), 0 4px 0 var(--ink); } .gbp.nx.O { box-shadow: 0 0 0 3px var(--o), 0 4px 0 var(--ink); }
 .gbp.nx:active { transform: translateY(3px); box-shadow: 0 0 0 3px var(--x), 0 1px 0 var(--ink); }
 .gbp.s2 { background: none; border-color: transparent; box-shadow: none; }   /* broken glass: gone, a gap in the bridge */
-.gbok { position: absolute; right: 3px; top: 3px; width: 13px; height: 13px; color: #1d6b2a; line-height: 0; } .gbok svg { width: 100%; height: 100%; }
+.gbok { position: absolute; right: 3px; top: 3px; width: 13px; height: 13px; color: var(--green); line-height: 0; } .gbok svg { width: 100%; height: 100%; }
 .gbsh { position: absolute; inset: 12%; width: 76%; height: 76%; fill: rgba(255, 255, 255, .75); stroke: var(--ink); stroke-width: 1; }
 .gbp.s2.fresh { animation: gbshake var(--crk) linear both, gbbreak .16s var(--crk) both; } .gbp.s2.fresh .gbsh { animation: gbshards var(--dr) var(--crk) ease-in both; }
-@keyframes gbsafe { from { background: #7ec8e6; } }
-@keyframes gbbreak { from { background: #7ec8e6; border-style: solid; border-color: var(--ink); } }
-@keyframes gbshake { 0%, 55% { transform: none; background: #7ec8e6; border-style: solid; border-color: var(--ink); } 62%, 78%, 94% { transform: translateX(-2px) rotate(-1deg); background: #cfeaf5; border-style: solid; border-color: var(--ink); } 70%, 86% { transform: translateX(2px) rotate(1deg); background: #cfeaf5; border-style: solid; border-color: var(--ink); } 100% { background: #cfeaf5; border-style: solid; border-color: var(--ink); } }
+@keyframes gbsafe { from { background: var(--gbg); } }
+@keyframes gbbreak { from { background: var(--gbg); border-style: solid; border-color: var(--ink); } }
+@keyframes gbshake { 0%, 55% { transform: none; background: var(--gbg); border-style: solid; border-color: var(--ink); } 62%, 78%, 94% { transform: translateX(-2px) rotate(-1deg); background: color-mix(in srgb, var(--sea-2) 25%, #fff); border-style: solid; border-color: var(--ink); } 70%, 86% { transform: translateX(2px) rotate(1deg); background: color-mix(in srgb, var(--sea-2) 25%, #fff); border-style: solid; border-color: var(--ink); } 100% { background: color-mix(in srgb, var(--sea-2) 25%, #fff); border-style: solid; border-color: var(--ink); } }
 @keyframes gbshards { 0% { opacity: 0; transform: none; } 5% { opacity: 1; } 100% { opacity: 0; transform: translateY(70%) rotate(12deg); } }   /* the shards fall away: nothing is left of the pane */
 .gbj { display: inline-grid; place-items: center; transform-origin: 50% 100%; position: relative; z-index: 3; }   /* a token jumping: carried in an arc by Web Animations (bridge/view.js jumpRun) */
 .gbj.fallin { position: absolute; left: 50%; top: 50%; margin: calc(var(--tk) / -2) 0 0 calc(var(--tk) / -2); }
@@ -6160,10 +6160,10 @@ button.gbp { cursor: pointer; touch-action: manipulation; }
 @keyframes gbhop { 0% { transform: translateY(260%) scale(.9); } 55% { transform: translateY(40%) scale(1.3); } 100% { transform: none; } }
 @keyframes gbdrop { to { transform: translateY(40%) scale(.2) rotate(200deg); opacity: 0; } }
 .gbline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
-.gbline.ok { color: var(--green); } .gbline.no { color: var(--x); }
+.gbline.ok { color: var(--green); } .gbline.no { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .gbj.fallin { display: none; } }
 .tart.tgbw { --pb: 42cqw; } .tgbw .tpic { width: 30cqw; } .tgb { width: 100%; display: block; }
-.tgbp { fill: #9fd6ec; stroke: var(--ink); stroke-width: 1; } 
+.tgbp { fill: color-mix(in srgb, var(--sea-2) 70%, #fff); stroke: var(--ink); stroke-width: 1; } 
 .tgbt { stroke: var(--ink); stroke-width: 1; fill: var(--x); } .tgbt.O { fill: var(--o); }
 /* A tally whose figures always take their own line under the name (many pips: the name keeps the whole width). */
 .ctals.two .ctal > .tnm { flex: 0 0 100%; max-width: 100%; } .ctals.two .ctal > .tnm + * { margin-left: 0; }
@@ -6222,29 +6222,29 @@ button.gbp { cursor: pointer; touch-action: manipulation; }
 .mzsq { position: relative; width: 100cqw; height: 100cqh; border: 3.5px solid var(--ink); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); touch-action: none; }
 .mzcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mzgo { position: absolute; visibility: hidden; width: 34px; aspect-ratio: 1; transform: translate(-50%, -50%); padding: 0; margin: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; color: var(--x); }
-.mzgo.O { color: #b8860b; }
+.mzgo.O { color: color-mix(in srgb, var(--o) 68%, var(--ink)); }
 .mzgo svg { width: 62%; height: 62%; padding: 9%; box-sizing: border-box; border-radius: 50%; background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
 .mzgo.e svg { transform: rotate(90deg); } .mzgo.s svg { transform: rotate(180deg); } .mzgo.w svg { transform: rotate(-90deg); }
 .mzgo:active svg { box-shadow: none; translate: 0 3px; }
 .mzgo.rpress, .mzgo.rpress:disabled { transform: translate(-50%, -50%) !important; filter: none; box-shadow: none !important; }   /* the computer's or the other player's pick: a normal press of that arrow (the shared .rpress scale took the place of the centring translate and the arrow slid off down and to the right) */
 .mzgo.rpress svg { box-shadow: none; translate: 0 3px; }
 .mzline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
-.mzline.ok { color: var(--green); } .mzline.no { color: var(--x); }
+.mzline.ok { color: var(--green); } .mzline.no { color: var(--muted); }
 .g-mz .mzen { height: 20px; display: flex; align-items: center; gap: 6px; padding: 0 6px; color: var(--ink); --ep: var(--x); }   /* the energy meter (a square with a limit): its own row, a bolt and a pip a square, flat: information */
 .g-mz .mzen.O { --ep: var(--o); }
-.mzbolt { flex: none; width: 17px; height: 20px; display: block; } .mzbolt svg { width: 100%; height: 100%; display: block; }
+.mzbolt { flex: none; width: 17px; height: 20px; display: block; } .mzbolt svg { width: 100%; height: 100%; display: block; } .mzbolt path { fill: var(--gold); }
 .mzpips { flex: 1 1 0; min-width: 0; height: 15px; display: flex; gap: 3px; }
 .mzp { flex: 1 1 0; min-width: 0; max-width: 24px; border: 2px solid var(--ink); border-radius: 5px; background: var(--ep); box-sizing: border-box; }
-.mzp.e { background: #e4e7ef; border-color: #9aa1b5; }
+.mzp.e { background: var(--paper); border-color: color-mix(in srgb, var(--ink) 60%, var(--paper)); }
 .mzp.sp { animation: mzspend .26s var(--t, 0ms) ease-out both; }   /* spent on this dash: full until the runner steps in, then a pop and empty */
-@keyframes mzspend { 0% { background: var(--ep); border-color: var(--ink); transform: none; } 35% { background: #fff; border-color: var(--ink); transform: scale(1.3, 1.15); } 100% { background: #e4e7ef; border-color: #9aa1b5; transform: none; } }
+@keyframes mzspend { 0% { background: var(--ep); border-color: var(--ink); transform: none; } 35% { background: #fff; border-color: var(--ink); transform: scale(1.3, 1.15); } 100% { background: var(--paper); border-color: color-mix(in srgb, var(--ink) 60%, var(--paper)); transform: none; } }
 .mzen.many .mzpips { gap: 1.5px; } .mzen.many .mzp { border-width: 1.5px; border-radius: 2px; }
 .mzen.out .mzpips, .mzen.out .mzbolt { animation: mzout .5s var(--t, 0ms) both; }   /* out of energy: the meter shakes and the bolt droops grey */
 .mzen.out .mzbolt path { animation: mzoutb .5s var(--t, 0ms) both; }
 @keyframes mzout { 0%, 100% { translate: 0 0; } 15% { translate: -4px 0; } 30% { translate: 4px 0; } 45% { translate: -3px 0; } 60% { translate: 2px 0; } 75% { translate: -1px 0; } }
-@keyframes mzoutb { from { fill: #ffd23f; } to { fill: #c6cad6; } }
+@keyframes mzoutb { from { fill: var(--gold); } to { fill: color-mix(in srgb, var(--ink) 22%, var(--paper)); } }
 .mzmap { display: block; } .mzmap.sm { width: 30px; height: 30px; flex: none; }
-.mzmf { fill: #b9c0d6; stroke: var(--ink); stroke-width: .12; } .mzms { fill: var(--paper); } .mzmg { fill: #ffd23f; } .mzmt { fill: var(--x); stroke: var(--ink); stroke-width: .1; } .mzmt.O { fill: var(--o); } .mzmt.one { fill: #fff; }
+.mzmf { fill: #b9c0d6; stroke: var(--ink); stroke-width: .12; } .mzms { fill: var(--paper); } .mzmg { fill: var(--gold); } .mzmt { fill: var(--x); stroke: var(--ink); stroke-width: .1; } .mzmt.O { fill: var(--o); } .mzmt.one { fill: #fff; }
 .tmz { display: flex; gap: 5cqw; align-items: flex-end; justify-content: center; width: 90cqw; } .tmz.one .mzmap { width: 58cqw; }
 .tmzc { display: flex; flex-direction: column; align-items: center; gap: 2cqw; width: 40cqw; } .tmzc .mzmap { width: 100%; } .tmzc b { font-size: 10cqw; line-height: 1; }
 
@@ -6388,58 +6388,58 @@ button.pjc { cursor: pointer; touch-action: manipulation; }
 .g-tw .ctals { --tk: 22px; }
 .g-tw .twbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
 .twrim { position: relative; box-sizing: border-box; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); padding: 4px; }
-.twboard { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; padding: 6px; border: 3.5px solid var(--ink); border-radius: 18px; background: #6b4a2b; box-shadow: 0 4px 0 var(--ink); }
-.twq { position: relative; min-width: 0; min-height: 0; border: 2.5px solid var(--ink); border-radius: 12px; background: #e9c99a; }
-.twq:nth-child(2), .twq:nth-child(3) { background: #dcb880; }
+.twboard { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; padding: 6px; border: 3.5px solid var(--ink); border-radius: 18px; background: color-mix(in srgb, var(--ink) 22%, var(--wood-2)); box-shadow: 0 4px 0 var(--ink); }
+.twq { position: relative; min-width: 0; min-height: 0; border: 2.5px solid var(--ink); border-radius: 12px; background: color-mix(in srgb, var(--wood) 42%, var(--paper)); }
+.twq:nth-child(2), .twq:nth-child(3) { background: color-mix(in srgb, var(--wood) 60%, var(--paper)); }
 .twqi { position: absolute; inset: 3px; display: grid; gap: 0; grid-template-columns: repeat(var(--h), 1fr); grid-template-rows: repeat(var(--h), 1fr); container-type: size; --tk: calc(100cqw / var(--h) * .7); }
 .twq.turn { animation: twturn var(--tt) var(--tp) cubic-bezier(.5, 0, .2, 1) both; z-index: 2; }
-@keyframes twturn { from { transform: rotate(var(--from)); } 50% { box-shadow: 0 6px 14px rgba(0, 0, 0, .45); } }
+@keyframes twturn { from { transform: rotate(var(--from)); } 50% { box-shadow: 0 6px 0 rgba(22, 18, 16, .5); } }   /* (lifted as it turns: a hard offset shadow, no blur) */
 .twc { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; font: inherit; }
 .twc::before { content: ''; position: absolute; width: 40%; aspect-ratio: 1; border-radius: 50%; background: rgba(22, 18, 16, .25); box-shadow: inset 0 2px 0 rgba(22, 18, 16, .3); }
 button.twc { cursor: pointer; touch-action: manipulation; }
 .twc .ntok { position: relative; z-index: 1; } .twc .ntok.ghost { box-shadow: 0 2px 0 var(--ink), 0 0 0 4px #fff; }
 .twc.new .ntok { animation: markpop var(--tp) ease-out both; }
-.twc.win .ntok { box-shadow: 0 2px 0 var(--ink), 0 0 0 4px #ffd23f; } .twc.win.late .ntok { animation: twwin .3s calc(var(--tp) + var(--tt)) both; }
+.twc.win .ntok { box-shadow: 0 2px 0 var(--ink), 0 0 0 4px var(--green); } .twc.win.late .ntok { animation: twwin .3s calc(var(--tp) + var(--tt)) both; }
 @keyframes twwin { from { box-shadow: 0 2px 0 var(--ink); } 50% { scale: 1.2; } }
 .twq.can { cursor: pointer; touch-action: manipulation; transition: box-shadow .12s; }   /* a quarter to pick (the piece placed) */
 .twq.pick { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--x); z-index: 1; } .pc-O .twq.pick { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--o); }
-.twq.prev { border-style: dashed; background: #f6e2bf; }   /* the picked quarter drawn as it would be after the turn */
+.twq.prev { border-style: dashed; background: color-mix(in srgb, var(--wood) 20%, var(--paper)); }   /* the picked quarter drawn as it would be after the turn */
 .twc .ntok.pv { opacity: .55; box-shadow: 0 0 0 2px rgba(255, 255, 255, .8); }
 .twctl { display: grid; grid-template-columns: 64px 1fr 64px; gap: 10px; align-items: center; height: 64px; }   /* the two big curved arrows and Twist! (their room always kept) */
 .twdir { width: 64px; height: 64px; padding: 6px; margin: 0; border: 3px solid var(--ink); border-radius: 50%; background: #fff; color: var(--x); box-shadow: 0 4px 0 var(--ink); cursor: pointer; touch-action: manipulation; line-height: 0; }
-.twdir.O { color: #b8860b; } .twdir svg { width: 100%; height: 100%; }
+.twdir.O { color: color-mix(in srgb, var(--o) 68%, var(--ink)); } .twdir svg { width: 100%; height: 100%; }
 .twdir.on { background: var(--x); color: #fff; } .twdir.O.on { background: var(--o); color: var(--ink); }
 .twdir:disabled { opacity: .35; box-shadow: 0 2px 0 var(--ink); cursor: default; }
 .twdir:not(:disabled):active { box-shadow: none; translate: 0 4px; }
 .twgo.big { height: 56px; margin: 0; } .twgo:disabled { opacity: .45; }
 .twline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 700 17px/26px 'Comic Neue', 'Comic Sans MS', sans-serif; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .twq.turn { animation: none; } }
-.ttw { width: 62cqw; } .ttw svg { width: 100%; display: block; } .ttwb { fill: #e9c99a; stroke: var(--ink); stroke-width: 2.4; } .ttwq { stroke: var(--ink); stroke-width: 1.6; fill: none; } .ttwh { fill: rgba(22, 18, 16, .28); } .ttwp { fill: var(--x); stroke: var(--ink); stroke-width: 1.4; } .ttwp.O { fill: var(--o); }
+.ttw { width: 62cqw; } .ttw svg { width: 100%; display: block; } .ttwb { fill: color-mix(in srgb, var(--wood) 42%, var(--paper)); stroke: var(--ink); stroke-width: 2.4; } .ttwq { stroke: var(--ink); stroke-width: 1.6; fill: none; } .ttwh { fill: rgba(22, 18, 16, .28); } .ttwp { fill: var(--x); stroke: var(--ink); stroke-width: 1.4; } .ttwp.O { fill: var(--o); }
 
 /* Mancala Race: tallies, the board upright (X's bank on top, the two columns of pits, O's bank below), the line. */
 .g-mc { width: min(var(--gw), 440px); height: min(var(--gh), 580px); display: flex; flex-direction: column; gap: 6px; }
 .g-mc > * { flex: none; }
 .g-mc .mcbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
-.mcboard { width: min(100cqw, 300px); height: 100cqh; display: flex; flex-direction: column; gap: 5px; padding: 7px; border: 3.5px solid var(--ink); border-radius: 26px; background: #b98352; box-shadow: 0 4px 0 var(--ink), inset 0 0 0 4px rgba(255, 255, 255, .16); }
+.mcboard { width: min(100cqw, 300px); height: 100cqh; display: flex; flex-direction: column; gap: 5px; padding: 7px; border: 3.5px solid var(--ink); border-radius: 26px; background: var(--wood); box-shadow: 0 4px 0 var(--ink); --mcpit: color-mix(in srgb, var(--ink) 18%, var(--wood-2)); --mcbk: color-mix(in srgb, var(--ink) 42%, var(--wood-2)); }   /* (the art pass: flat wood from the tokens, the pits and banks darker mixes of it) */
 .mcpits { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--n), minmax(0, 1fr)); gap: 5px 8px; }
-.mcp, .mcbank { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0 30px 0 0; border: 2.5px solid var(--ink); border-radius: 999px; background: #7a4f2a; box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35); font: inherit; color: #fff; }
+.mcp, .mcbank { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0 30px 0 0; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--mcpit); box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35); font: inherit; color: #fff; }
 .mcp.O { padding: 0 0 0 30px; }
 button.mcp { cursor: pointer; touch-action: manipulation; }
 .mcp.can { box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35), 0 0 0 3px var(--x); } .mcp.can.O { box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35), 0 0 0 3px var(--o); }
 .mcp.can:active { transform: scale(.96); }
 .mcp.src { animation: mcsrc .2s both; } @keyframes mcsrc { 50% { transform: scale(.94); } }
-.mcbank { flex: 0 0 40px; padding: 0 44px 0 0; background: #5d3a1c; } .mcbank.X { box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35), inset 0 0 0 3px var(--x); } .mcbank.O { box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35), inset 0 0 0 3px var(--o); }
+.mcbank { flex: 0 0 40px; padding: 0 44px 0 0; background: var(--mcbk); } .mcbank.X { box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35), inset 0 0 0 3px var(--x); } .mcbank.O { box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35), inset 0 0 0 3px var(--o); }
 .mcbank.gain { animation: mcgain .3s var(--t) both; } @keyframes mcgain { 50% { transform: scale(1.04); } }
 .mcbank.X { --g: var(--x); } .mcbank.O { --g: var(--o); }
 .mcbank.top { animation: mctop .5s var(--w, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; } .mcbank.gain.top { animation: mcgain .3s var(--t) both, mctop .5s var(--w, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }   /* the end by an empty side: the bank that wins the count, ringed in its colour with the verdict (--w) */
 @keyframes mctop { from { box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35), inset 0 0 0 3px var(--g), 0 0 0 0 #fff, 0 0 0 0 var(--g); } 45% { scale: 1.06; } to { box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35), inset 0 0 0 3px var(--g), 0 0 0 3px #fff, 0 0 0 6px var(--g); } }
 .mcpeb { position: absolute; left: 4px; right: 32px; top: 2px; bottom: 2px; } .mcp.O .mcpeb { left: 32px; right: 4px; } .mcbank .mcpeb { right: 46px; left: 8px; }
-.mcs { position: absolute; width: 11px; height: 11px; margin: -5.500px 0 0 -5.500px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfe8f5 55%, #8fbad6); border: 1.5px solid var(--ink); font-style: normal; }
-.mcs:nth-child(3n) { background: radial-gradient(circle at 35% 30%, #fff, #ffe3a6 55%, #e3b55b); } .mcs:nth-child(3n+1) { background: radial-gradient(circle at 35% 30%, #fff, #d7f0c4 55%, #9fcc7c); }
+.mcs { position: absolute; width: 11px; height: 11px; margin: -5.500px 0 0 -5.500px; border-radius: 50%; background: color-mix(in srgb, var(--sea-2) 45%, #fff); border: 1.5px solid var(--ink); font-style: normal; }   /* a seed: a flat pebble in one of three tints that are nobody's (never a player's red or yellow) */
+.mcs:nth-child(3n) { background: color-mix(in srgb, var(--purple) 50%, #fff); } .mcs:nth-child(3n+1) { background: color-mix(in srgb, var(--green) 45%, #fff); }
 .mcs.gone { animation: tuntil 1ms var(--u) both; } .mcs.appear.gone { animation: appearin .3s var(--t, 0ms) ease-out both, tuntil 1ms var(--u) both; }   /* (sown into a pit, then swept out of it) */
 .mcn.out { animation: tuntil 1ms var(--u, 0ms) both; }   /* a swept pit's number, gone as the hand takes its seeds */
 .mcboard { position: relative; }
-.mchand { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(255, 236, 205, .95), rgba(232, 196, 150, .9)); border: 2.5px solid var(--ink); box-shadow: 0 5px 0 rgba(22, 18, 16, .35); pointer-events: none; z-index: 3; opacity: 0; }   /* Mancala's hand: the seeds lifted and carried, moved by the view's own animation (carry; unseen without it); the sweep's, .mcsw, in the colour of the side whose seeds it takes */
+.mchand { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: color-mix(in srgb, var(--wood) 28%, var(--paper)); border: 2.5px solid var(--ink); box-shadow: 0 5px 0 rgba(22, 18, 16, .35); pointer-events: none; z-index: 3; opacity: 0; }   /* Mancala's hand: the seeds lifted and carried, moved by the view's own animation (carry; unseen without it); the sweep's, .mcsw, in the colour of the side whose seeds it takes */
 .mchand.X { box-shadow: 0 5px 0 rgba(22, 18, 16, .35), 0 0 0 3px var(--x); } .mchand.O { box-shadow: 0 5px 0 rgba(22, 18, 16, .35), 0 0 0 3px var(--o); }
 .mchand .mcs { width: 12px; height: 12px; margin: -6px 0 0 -6px; } .mchand .mcj { position: absolute; width: 0; height: 0; animation: tfrom 1ms var(--t) both; } .mchand .mcj > .mcs { left: 0; top: 0; }
 .mcn { position: absolute; right: 7px; top: 50%; translate: 0 -50%; min-width: 20px; text-align: center; font: 400 18px/1 var(--font-display); color: #fff; text-shadow: 0 1.500px 0 var(--ink); }
@@ -6451,17 +6451,17 @@ button.mcp { cursor: pointer; touch-action: manipulation; }
 .mcline.sw > span { grid-area: 1 / 1; max-width: 100%; } .mcl1 { animation: appearin .3s var(--t, 0ms) ease-out both, tuntil 1ms var(--u, 0ms) both; } .mcl1.ok { color: var(--green); } .mcl2 { animation: appearin .34s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }   /* the end by an empty side: why it ends, then the verdict (--t) */
 .mcline b.hn { display: inline-block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; padding-right: .12em; }
 @media (prefers-reduced-motion: reduce) { .mchand, .g-mc .mcs.gone, .g-mc .mcn.out, .mcq.a, .mcl1 { display: none; } .mcbank.top { box-shadow: inset 0 3px 0 rgba(22, 18, 16, .35), inset 0 0 0 3px var(--g), 0 0 0 3px #fff, 0 0 0 6px var(--g); } }   /* (what only an animation takes away, or brings: the end shown at once, the winner's bank ringed) */
-.tmcw .tpic { width: 26cqw; } .tmc { width: 100%; display: block; } .tmcb { fill: #b98352; stroke: var(--ink); stroke-width: 2; } .tmck { fill: #5d3a1c; stroke: var(--x); stroke-width: 1.4; } .tmck.O { stroke: var(--o); } .tmcp { fill: #7a4f2a; stroke: var(--ink); stroke-width: 1; } .tmcp.on { fill: #cfe8f5; }
+.tmcw .tpic { width: 26cqw; } .tmc { width: 100%; display: block; } .tmcb { fill: var(--wood); stroke: var(--ink); stroke-width: 2; } .tmck { fill: color-mix(in srgb, var(--ink) 42%, var(--wood-2)); stroke: var(--x); stroke-width: 1.4; } .tmck.O { stroke: var(--o); } .tmcp { fill: color-mix(in srgb, var(--ink) 18%, var(--wood-2)); stroke: var(--ink); stroke-width: 1; } .tmcp.on { fill: color-mix(in srgb, var(--sea-2) 45%, #fff); }
 
 /* Wall Race: tallies (the walls each has left), the board (squares with a gap between them for the walls), the line.
    Times: --ts a step, --tw a wall dropping in: the rules' WALLS, set on .g-wl. */
 .g-wl { width: min(var(--gw), 440px); height: min(var(--gh), 540px); display: flex; flex-direction: column; gap: 8px; }
 .g-wl > * { flex: none; }
-.wlpips { display: flex; gap: 3px; flex: none; } .wlpips i { width: 7px; height: 17px; border-radius: 3px; border: 2px solid var(--ink); background: var(--paper); } .wlpips i.on { background: #8d5a2b; }
+.wlpips { display: flex; gap: 3px; flex: none; } .wlpips i { width: 7px; height: 17px; border-radius: 3px; border: 2px solid var(--ink); background: var(--paper); } .wlpips i.on { background: var(--wood-2); }
 .g-wl .wlbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
-.wlgrid { --gap: 16px; --side: min(100cqw, 100cqh); --cell: calc((var(--side) - 14px - (var(--n) - 1) * var(--gap)) / var(--n)); width: var(--side); height: var(--side); padding: 7px; display: grid; grid-template-columns: repeat(calc(var(--n) - 1), var(--cell) var(--gap)) var(--cell); grid-template-rows: repeat(calc(var(--n) - 1), var(--cell) var(--gap)) var(--cell); border: 3.5px solid var(--ink); border-radius: 16px; background: #cfe3c0; box-shadow: 0 4px 0 var(--ink); --tk: calc(var(--cell) * .62); }
-.wlc { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 2px solid rgba(22, 18, 16, .55); border-radius: 8px; background: #f3f8ea; display: flex; align-items: center; justify-content: center; font: inherit; }
-.wlc.gx { background: #ffd9d2; } .wlc.go { background: #fff0b8; }
+.wlgrid { --gap: 16px; --side: min(100cqw, 100cqh); --cell: calc((var(--side) - 14px - (var(--n) - 1) * var(--gap)) / var(--n)); width: var(--side); height: var(--side); padding: 7px; display: grid; grid-template-columns: repeat(calc(var(--n) - 1), var(--cell) var(--gap)) var(--cell); grid-template-rows: repeat(calc(var(--n) - 1), var(--cell) var(--gap)) var(--cell); border: 3.5px solid var(--ink); border-radius: 16px; background: color-mix(in srgb, var(--green) 28%, var(--paper)); box-shadow: 0 4px 0 var(--ink); --tk: calc(var(--cell) * .62); }
+.wlc { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); display: flex; align-items: center; justify-content: center; font: inherit; }
+.wlc.gx { background: var(--x-soft); } .wlc.go { background: var(--o-soft); }
 button.wlc { cursor: pointer; touch-action: manipulation; }
 .wlc.two { --tk: calc(var(--cell) * .44); gap: 2px; }
 .wlmv { display: grid; place-items: center; font-style: normal; position: relative; z-index: 2; }
@@ -6471,12 +6471,12 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .wlc.way .wlmv + .wldot { position: absolute; }
 .wlg { min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 6px; background: rgba(22, 18, 16, .1); cursor: pointer; touch-action: manipulation; position: relative; }
 .wlg::after { content: ''; position: absolute; inset: -6px 0; } .wlg.v::after { inset: 0 -6px; }
-.wlg:active { background: #8d5a2b; }
-.wlw { z-index: 4; border-radius: 7px; background: #8d5a2b; border: 2.5px solid var(--ink); box-shadow: 0 2px 0 var(--ink); pointer-events: none; font-style: normal; }
+.wlg:active { background: var(--wood-2); }
+.wlw { z-index: 4; border-radius: 7px; background: var(--wood-2); border: 2.5px solid var(--ink); box-shadow: 0 2px 0 var(--ink); pointer-events: none; font-style: normal; }
 .wlw.h { margin: 1px 0; } .wlw.v { margin: 0 1px; }
 .wlw.new { animation: wlwall var(--tw) cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes wlwall { from { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
 .wlline { margin: 0; height: 12px; }
-.twl { width: 62cqw; } .twl svg { width: 100%; display: block; } .twlb { fill: #cfe3c0; stroke: var(--ink); stroke-width: 2.4; } .twlx { fill: #ffb9ad; } .twlo { fill: #ffe38a; } .twll { stroke: rgba(22, 18, 16, .25); stroke-width: 1; fill: none; } .twlw { stroke: #8d5a2b; stroke-width: 4.5; stroke-linecap: round; fill: none; } .twlp { fill: var(--x); stroke: var(--ink); stroke-width: 1.6; } .twlp.O { fill: var(--o); }
+.twl { width: 62cqw; } .twl svg { width: 100%; display: block; } .twlb { fill: color-mix(in srgb, var(--green) 28%, var(--paper)); stroke: var(--ink); stroke-width: 2.4; } .twlx { fill: var(--x-soft); } .twlo { fill: var(--o-soft); } .twll { stroke: rgba(22, 18, 16, .25); stroke-width: 1; fill: none; } .twlw { stroke: var(--wood-2); stroke-width: 4.5; stroke-linecap: round; fill: none; } .twlp { fill: var(--x); stroke: var(--ink); stroke-width: 1.6; } .twlp.O { fill: var(--o); }
 
 /* Target Practice: tallies, the field (a square canvas), the result line, Stop. */
 .g-tp { width: min(var(--gw), 440px); height: min(var(--gh), 560px); display: flex; flex-direction: column; gap: 8px; }
@@ -7174,11 +7174,12 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .g-bd .bdbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
 .bdgrid { --u: min(calc(100cqw / var(--c)), calc(100cqh / (var(--r) + 2))); position: relative; width: calc(var(--u) * var(--c)); height: calc(var(--u) * (var(--r) + 2)); touch-action: none; }
 .bdsky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--u) * 2); }
-.bdwell { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * var(--r)); border: 3.5px solid var(--ink); border-radius: 10px; background-color: #26324a; background-image: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: var(--u) var(--u); background-position: -1px -1px; box-shadow: 0 4px 0 var(--ink); box-sizing: border-box; }
+.bdwell { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * var(--r)); border: 3.5px solid var(--ink); border-radius: 10px; background-color: var(--glass); background-image: linear-gradient(rgba(22, 18, 16, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 18, 16, .1) 1px, transparent 1px); background-size: var(--u) var(--u); background-position: -1px -1px; box-shadow: 0 4px 0 var(--ink); box-sizing: border-box; }
 .bdc { position: absolute; left: calc(var(--u) * var(--x)); bottom: calc(var(--u) * var(--y)); width: var(--u); height: var(--u); box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 22%; background: var(--bk); box-shadow: inset 0 calc(var(--u) * .14) 0 rgba(255, 255, 255, .45), inset 0 calc(var(--u) * -.12) 0 rgba(22, 18, 16, .18); pointer-events: none; }
-.k1 { --bk: #35c2b4; } .k2 { --bk: #a77be8; } .k3 { --bk: #6ecf58; } .k4 { --bk: #f29a3f; } .k9 { --bk: #8b93a1; }
-.bdc.k5, .bdnext.k5 { --bk: #35c2e0; } .bdc.k6, .bdnext.k6 { --bk: #f4cf3a; } .bdc.k7, .bdnext.k7 { --bk: #a77be8; } .bdc.k8, .bdnext.k8 { --bk: #6ecf58; } .bdgrid.v2 .bdc.k9, .bdnext.k9 { --bk: #f0707a; } .bdc.k10, .bdnext.k10 { --bk: #4f7ee0; } .bdc.k11, .bdnext.k11 { --bk: #f29a3f; } .bdc.k30 { --bk: #8b93a1; }   /* the seven tetrominoes (v 2: I O T S Z J L), and their junk rows */
-.bdc.ghost { background: transparent; border-style: dashed; border-color: rgba(255, 255, 255, .7); box-shadow: none; }
+/* the pieces' colours (the art pass, December 2026): tokens that are nobody's, never a player's red or yellow, on a pale board */
+.k1 { --bk: var(--felt-teal); } .k2 { --bk: var(--purple); } .k3 { --bk: var(--green); } .k4 { --bk: var(--wood); } .k9 { --bk: color-mix(in srgb, var(--ink) 42%, var(--stone)); }
+.bdc.k5, .bdnext.k5, .tbd.v2 .k5 { --bk: var(--sea-2); } .bdc.k6, .bdnext.k6, .tbd.v2 .k6 { --bk: var(--felt-pink); } .bdc.k7, .bdnext.k7, .tbd.v2 .k7 { --bk: var(--purple); } .bdc.k8, .bdnext.k8, .tbd.v2 .k8 { --bk: var(--green); } .bdgrid.v2 .bdc.k9, .bdnext.k9, .tbd.v2 .k9 { --bk: var(--felt-teal); } .bdc.k10, .bdnext.k10, .tbd.v2 .k10 { --bk: var(--felt-blue); } .bdc.k11, .bdnext.k11, .tbd.v2 .k11 { --bk: var(--wood); } .bdc.k30, .tbd.v2 .k30 { --bk: color-mix(in srgb, var(--ink) 42%, var(--stone)); }   /* the seven tetrominoes (v 2: I O T S Z J L), and their junk rows */
+.bdc.ghost { background: transparent; border-style: dashed; border-color: color-mix(in srgb, var(--ink) 60%, transparent); box-shadow: none; }
 .bdc.drop { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both; }
 @keyframes bdfall { from { transform: translateY(calc(var(--u) * var(--from) * -1)); } 85% { transform: translateY(0) scaleY(.9); } to { transform: none; } }
 .bdc.clr { animation: bdclr 300ms var(--t) ease-out forwards; } .bdc.drop.clr { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both, bdclr 300ms var(--t) ease-out forwards; }
@@ -7186,33 +7187,33 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .bdc.bust { animation: bdbust 300ms var(--t) ease-in forwards; } .bdc.drop.bust { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both, bdbust 300ms var(--t) ease-in forwards; }
 @keyframes bdbust { 30% { transform: translateX(calc(var(--u) * .12)) rotate(6deg); } 60% { transform: translateX(calc(var(--u) * -.12)) rotate(-6deg); opacity: 1; } to { transform: translateY(calc(var(--u) * 1.5)) rotate(14deg); opacity: 0; } }
 .bdcol { position: absolute; top: 0; bottom: 0; left: calc(var(--u) * var(--x)); width: var(--u); padding: 0; margin: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
-.bdcol:active { background: rgba(255, 255, 255, .12); }
+.bdcol:active { background: rgba(22, 18, 16, .08); }
 .bdline { margin: 0; height: 24px; text-align: center; white-space: nowrap; font: 400 20px/26px var(--font-display); letter-spacing: .02em; }
-.bdline.ok { color: var(--green); } .bdline.no { color: var(--x); }
+.bdline.ok { color: var(--green); } .bdline.no { color: var(--muted); }
 .bdctl { display: grid; grid-template-columns: 76px 60px minmax(0, 1fr); gap: 8px; align-items: stretch; }
 .bdnx { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 54px; border: 2.5px dashed var(--ink); border-radius: 12px; background: var(--paper); }
-.bdnx small { font: 700 13px/14px 'Comic Neue', 'Comic Sans MS', sans-serif; white-space: nowrap; }
+.bdnx small { font: 700 var(--txt-min)/14px var(--font-text); white-space: nowrap; }
 .bdnext { height: calc(var(--h) * 11px); width: calc(var(--w) * 11px); display: block; } .bdnext rect { fill: var(--bk); stroke: var(--ink); stroke-width: 1.4; }
 .g-bd .bdturn { min-width: 0; height: 54px; padding: 0; display: grid; place-items: center; } .g-bd .bdturn svg { width: 28px; height: 28px; }
 .g-bd .bddrop { height: 54px; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .bdc.drop { animation: none; } .bdc.clr, .bdc.bust, .bdc.drop.clr, .bdc.drop.bust { animation: none; opacity: 0; } }
-.tart.tbdw { --pb: 32cqw; } .tbdw .tpic { width: 40cqw; } .tbdw .tpic svg { max-height: 58cqw; } .tbd { width: 100%; display: block; } .tbdb { fill: #26324a; stroke: var(--ink); stroke-width: 1.2; } .tbdc { stroke: var(--ink); stroke-width: .5; fill: var(--bk); }
+.tart.tbdw { --pb: 32cqw; } .tbdw .tpic { width: 40cqw; } .tbdw .tpic svg { max-height: 58cqw; } .tbd { width: 100%; display: block; } .tbdb { fill: var(--glass); stroke: var(--ink); stroke-width: 1.4; } .tbdc { stroke: var(--ink); stroke-width: .6; fill: var(--bk); }
 
 /* Number Shuffle: tallies (guesses made), the line (what is known, or the answer), the guess's slots, the digits,
    Clear and Guess, the guesses with their answers (a column each in a race, one list in Shared). */
 .g-ns { width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 8px; }
 .g-ns > * { flex: none; }
-.nscount { font: 400 20px/1 var(--font-display); } .nscount small { font: 700 13px/1 'Comic Neue', sans-serif; color: var(--muted); }
-.nsline { margin: 0; height: 24px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 17px/24px 'Comic Neue', 'Comic Sans MS', sans-serif; color: var(--ink); }
-.nsline.hi, .nsline.lo { color: #2d5fa8; } .nsline.eq { color: var(--green); } .nsline small { color: var(--muted); font-size: 14px; }
+.nscount { font: 400 20px/1 var(--font-display); } .nscount small { font: 700 var(--txt-min)/1 var(--font-text); color: var(--muted); }
+.nsline { margin: 0; height: 24px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 17px/24px var(--font-text); color: var(--ink); }
+.nsline.hi, .nsline.lo { color: color-mix(in srgb, var(--sea) 72%, var(--ink)); } .nsline.eq { color: var(--green); } .nsline small { color: var(--muted); font-size: 14px; }
 .nsslots, .nsdigs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; padding: 0 6px; }
 .nsslot { height: 54px; display: grid; place-items: center; border: 2.5px dashed rgba(22, 18, 16, .4); border-radius: 10px; font: 400 30px/1 var(--font-display); color: var(--ink); background: rgba(255, 255, 255, .4); padding: 4px 0 0; margin: 0; }
 .nsslot.full { border-style: solid; border-color: var(--ink); background: #fff; box-shadow: 0 3px 0 var(--ink); }
-.nsslot.full.X { background: #ffe1da; } .nsslot.full.O { background: #fff1c2; }
+.nsslot.full.X { background: color-mix(in srgb, var(--x-soft) 60%, #fff); } .nsslot.full.O { background: color-mix(in srgb, var(--o-soft) 60%, #fff); }
 button.nsslot { cursor: pointer; touch-action: manipulation; }
 .nsslot.appear { animation: nsslide .2s var(--t, 0ms) cubic-bezier(.3, 1.4, .5, 1) both; }
 @keyframes nsslide { from { opacity: 0; transform: translateY(60%) scale(.7); } }
-.nsdig { height: 52px; margin: 0; padding: 4px 0 0; border: 2.5px solid var(--ink); border-radius: 12px; background: #fffaf0; box-shadow: 0 4px 0 var(--ink); font: 400 28px/1 var(--font-display); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+.nsdig { height: 52px; margin: 0; padding: 4px 0 0; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: 0 4px 0 var(--ink); font: 400 28px/1 var(--font-display); color: var(--ink); cursor: pointer; touch-action: manipulation; }
 .nsdig:disabled { opacity: .3; box-shadow: 0 1px 0 var(--ink); cursor: default; } .nsdig:not(:disabled):active { box-shadow: none; translate: 0 4px; }
 .g-ns .cbtns .big { height: 50px; }
 /* the guesses as a number line (December 2026): highest at the top, each an absolutely placed row at its sorted place
@@ -7235,22 +7236,22 @@ button.nsslot { cursor: pointer; touch-action: manipulation; }
 .nsg .nsgt { --tk: 18px; flex: none; }
 .nsgn { flex: 1 1 auto; min-width: 0; font: 400 19px/1 var(--font-display); letter-spacing: .06em; padding-top: 3px; }
 /* the answer: an arrow chip pointing at the hidden number (Lower above it points down, Higher below it points up) */
-.nsch { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px 0 5px; border: 2px solid var(--ink); border-radius: 10px; font: 700 13px/1 'Comic Neue', sans-serif; white-space: nowrap; color: #fff; }
+.nsch { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px 0 5px; border: 2px solid var(--ink); border-radius: 10px; font: 700 var(--txt-min)/1 var(--font-text); white-space: nowrap; color: #fff; }
 .nsch i { font-style: normal; font-size: 11px; }
-.nsch.hi { background: #2d6fc4; } .nsch.lo { background: #7b4ab3; } .nsch.eq { background: var(--green); }
-.nsg.eq { background: #d8f3dc; }
+.nsch.hi { background: color-mix(in srgb, var(--sea) 88%, var(--ink)); } .nsch.lo { background: color-mix(in srgb, var(--purple) 80%, var(--ink)); } .nsch.eq { background: var(--green); }   /* (the answers' colours from the tokens: sea for Higher, purple for Lower, never a player's) */
+.nsg.eq { background: color-mix(in srgb, var(--green) 22%, #fff); }
 .nsg.nw { animation: nsdrop .34s var(--t, 0ms) cubic-bezier(.3, 1.3, .5, 1) both; }
 @keyframes nsdrop { from { opacity: 0; translate: 0 -40px; scale: .85; } }
-/* the marker: a flat yellow caption with a "?" disc and a pointer at each end (information: no shadow, no skew) */
-.nsmark { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 14px; padding: 0 6px; border: 2px dashed var(--ink); border-radius: 8px; background: #ffe45c; }
+/* the marker: a flat pale-blue caption (never yellow: that is O's) with a "?" disc and a pointer at each end (information: no shadow, no skew) */
+.nsmark { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 14px; padding: 0 6px; border: 2px dashed var(--ink); border-radius: 8px; background: var(--glass); }
 .nsmark::before, .nsmark::after { content: ''; position: absolute; top: 50%; translate: 0 -50%; border: 7px solid transparent; }
 .nsmark::before { left: -12px; border-left: 9px solid var(--ink); } .nsmark::after { right: -12px; border-right: 9px solid var(--ink); }
-.nsmk { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: #ffe45c; font: 400 15px/1 var(--font-display); padding-top: 2px; box-sizing: border-box; }
-.nsmt { min-width: 0; font: 700 13px/13px 'Comic Neue', sans-serif; color: var(--ink); text-align: center; text-wrap: balance; }
+.nsmk { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--glass); font: 400 15px/1 var(--font-display); padding-top: 2px; box-sizing: border-box; }
+.nsmt { min-width: 0; font: 700 var(--txt-min)/13px var(--font-text); color: var(--ink); text-align: center; text-wrap: balance; }
 .nsmark.out { animation: nsout .2s var(--t, 0ms) ease-out both; }
 @keyframes nsout { to { opacity: 0; scale: .8; } }
 @media (prefers-reduced-motion: reduce) { .nstrack.mv, .nsit.mv, .nsg.nw { animation: none; } .nsmark.out { animation: none; opacity: 0; } }
-.tnsw svg { width: 60cqw; display: block; margin: 0 auto; } .tnsb { fill: #fffaf0; stroke: var(--ink); stroke-width: 1.6; } .tnsf.X { fill: var(--x); } .tnsf.O { fill: var(--o); } .tnsf.S { fill: #4f8fd6; }
+.tnsw svg { width: 60cqw; display: block; margin: 0 auto; } .tnsb { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; } .tnsf.X { fill: var(--x); } .tnsf.O { fill: var(--o); } .tnsf.S { fill: var(--sea); }
 
 /* Trail Race: tallies (rows crossed), the board (an SVG grid with a button over each square the trail may grow
    into), the result line, Undo and Done. */
@@ -7262,19 +7263,20 @@ button.nsslot { cursor: pointer; touch-action: manipulation; }
 .tlbg { fill: #fdf6e3; stroke: var(--ink); stroke-width: 1; } .tlgrid { stroke: rgba(22, 18, 16, .16); stroke-width: .35; fill: none; }
 .tlfar.X { fill: color-mix(in srgb, var(--x) 26%, transparent); } .tlfar.O { fill: color-mix(in srgb, var(--o) 34%, transparent); }
 .tltrail { fill: none; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; } .tltrail.X { stroke: var(--x); } .tltrail.O { stroke: var(--o); }
+.tlcase { fill: none; stroke: var(--ink); stroke-width: 5.8; stroke-linecap: round; stroke-linejoin: round; }   /* a trail's ink casing, under it */
 .tltrail.lined { stroke-width: 3; stroke-dasharray: .1 4.2; opacity: .95; } .tlghost { stroke: var(--ink); stroke-width: .9; stroke-dasharray: 1.6 1.2; } .tlghost.X { fill: color-mix(in srgb, var(--x) 55%, #fff); } .tlghost.O { fill: color-mix(in srgb, var(--o) 55%, #fff); } .tltrail.gone { opacity: .5; }
 .tltrail.tlfade { animation: tlfade 420ms var(--t, 0ms) ease-in forwards; } @keyframes tlfade { to { opacity: 0; stroke-width: 0; } }
 .tlhead circle { fill: #fff; stroke: var(--ink); stroke-width: 1; } .tlhead.X circle { fill: var(--x); } .tlhead.O circle { fill: var(--o); } .tlhead svg, .tlhead path { stroke: #fff; } .tlhead.O path { stroke: var(--ink); }
 .tlhead.tlhide { animation: tlhide 1ms var(--t, 0ms) linear forwards; } @keyframes tlhide { to { visibility: hidden; } }
-.tltrail.tlin { animation: tlin 180ms var(--t, 0ms) ease-out both; } @keyframes tlin { from { opacity: 0; } }   /* a new stretch of trail fades in where it lies (no transform: on an SVG path one turns about the board's corner) */
+.tltrail.tlin, .tlcase.tlin { animation: tlin 180ms var(--t, 0ms) ease-out both; } @keyframes tlin { from { opacity: 0; } }   /* a new stretch of trail fades in where it lies (no transform: on an SVG path one turns about the board's corner) */
 .tldot { position: absolute; left: calc(100% / var(--n) * var(--cx)); top: calc(100% / var(--n) * var(--cy)); width: calc(100% / var(--n)); height: calc(100% / var(--n)); padding: 0; margin: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
 .tldot i { width: 46%; height: 46%; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--x); box-shadow: 0 2px 0 var(--ink); animation: tlpulse 1.1s ease-in-out infinite alternate; } .tldot.O i { background: var(--o); }
 .tldot:active i { transform: scale(.85); } @keyframes tlpulse { from { opacity: .55; } to { opacity: 1; } }
-.tlrow { font: 400 22px/1 'Bangers', 'Arial Black', sans-serif; letter-spacing: .03em; white-space: nowrap; } .tlrow small { font: 700 13px/1 'Comic Neue', 'Comic Sans MS', sans-serif; }
-.tlline { margin: 0; height: 24px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 16px/24px 'Comic Neue', 'Comic Sans MS', sans-serif; color: var(--ink); }
+.tlrow { font: 400 20px/1 var(--font-display); padding-top: 3px; white-space: nowrap; } .tlrow small { font: 700 var(--txt-min)/1 var(--font-text); }
+.tlline { margin: 0; height: 24px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 16px/24px var(--font-text); color: var(--ink); }
 .tlctl { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; } .g-tl .tlundo { min-width: 0; height: 52px; } .g-tl .tldone { height: 52px; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .tldot i { animation: none; } .tltrail.tlfade { animation: none; opacity: 0; } }
-.ttlw .tpic { width: 40cqw; } .ttl { width: 100%; display: block; } .ttl .tltrail { stroke-width: 5.5; } .ttlh { stroke: var(--ink); stroke-width: 1.6; } .ttlh.X { fill: var(--x); } .ttlh.O { fill: var(--o); }
+.ttlw .tpic { width: 40cqw; } .ttl { width: 100%; display: block; } .ttl .tltrail { stroke-width: 5.5; } .ttl .tlcase { stroke-width: 8.5; } .ttl .tlbg { stroke-width: 2; } .ttlh { stroke: var(--ink); stroke-width: 1.6; } .ttlh.X { fill: var(--x); } .ttlh.O { fill: var(--o); }
 /* ---------- Key Drop (December 2026): the machine on a canvas (100 by 116), the result's own line, the Hold button ---------- */
 .g-kyd { width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 8px; }
 .g-kyd > * { flex: none; }
