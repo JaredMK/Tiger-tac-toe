@@ -218,7 +218,7 @@ function brkRepFrame(now) {
 // bounces, the ball's last places) and the go's own clock (te: its seconds, running on through its end), so a replay
 // draws the very frames the player saw. The still parts (the stone either side, the field, its rails, the pit under the
 // paddle) are painted once into a layer (brkBackdrop); the wall, the paddle, the ball and their effects go over it.
-export const BRKV = { stone: '#b9c2e0', shard: 0.45, flash: 0.08, ring: 0.22, spark: 0.24, go: 0.7, trail: 8, padH: 0.42 };   // seconds: a broken brick's pieces, its flash, a bounce's ring, the paddle's sparks, the GO! before the serve; trail: the ball's places kept; padH: the paddle's body as drawn (its top is the rules' line)
+export const BRKV = { shard: 0.45, flash: 0.08, ring: 0.22, spark: 0.24, go: 0.7, trail: 8, padH: 0.42 };   // seconds: a broken brick's pieces, its flash, a bounce's ring, the paddle's sparks, the GO! before the serve; trail: the ball's places kept; padH: the paddle's body as drawn (its top is the rules' line)
 const cl01 = u => Math.max(0, Math.min(1, u)), ease = u => 1 - (1 - cl01(u)) ** 3;
 const rgbOf = h => {                                             // a colour's parts, from '#rgb', '#rrggbb' or 'rgb(r, g, b)'
   const t = String(h).trim(), m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(t), q = m ? null : /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(t);
@@ -232,37 +232,41 @@ const shades = new Map();
 // A wall's colours, a row at a time: the player's own colour, deep at the top and paler row by row ([body, lip]).
 function brkShades(col, rows, P) {
   const key = `${col}|${rows}`;
-  if (!shades.has(key)) shades.set(key, Array.from({ length: rows }, (_, i) => { const t = rows > 1 ? i / (rows - 1) : 0, body = t < 0.25 ? mix(col, P.ink, 0.14 * (1 - t / 0.25)) : mix(col, '#ffffff', 0.4 * ((t - 0.25) / 0.75)); return [body, mix(body, P.ink, 0.22)]; }));
+  if (!shades.has(key)) shades.set(key, Array.from({ length: rows }, (_, i) => { const t = rows > 1 ? i / (rows - 1) : 0, body = t < 0.25 ? mix(col, P.ink, 0.14 * (1 - t / 0.25)) : mix(col, P.paper, 0.4 * ((t - 0.25) / 0.75)); return [body, mix(body, P.ink, 0.22)]; }));
   return shades.get(key);
+}
+// The arena's colours, all from the page's tokens (runColours), flat: a blue felt field in a darker surround, stone rails.
+let brkPal = null;
+function brkCols(P) {
+  if (!brkPal) brkPal = { field: P.feltBlue, dot: mix(P.feltBlue, P.paper, 0.14), shade: mix(P.feltBlue, P.ink, 0.45), base: mix(P.feltBlue, P.ink, 0.66), blockA: mix(P.feltBlue, P.ink, 0.5), blockB: mix(P.feltBlue, P.ink, 0.58), pit: mix(P.feltBlue, P.ink, 0.5), hatch: mix(P.feltBlue, P.ink, 0.3), ghost: mix(P.feltBlue, P.paper, 0.3) };
+  return brkPal;
 }
 let back = null;                                                 // the still layer: { key, cv }
 function brkBackdrop(W, H, dpr, k, ox, oy, P) {
   const key = `${W}|${H}|${dpr}`;
   if (back && back.key === key) return back.cv;
   const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
-  const c = cv.getContext('2d'), fw = BRK.w * k, fh = BRK.h * k;
+  const c = cv.getContext('2d'), fw = BRK.w * k, fh = BRK.h * k, C = brkCols(P);
   c.scale(dpr, dpr);
-  c.fillStyle = '#141a2e'; c.fillRect(0, 0, W, H);
+  c.fillStyle = C.base; c.fillRect(0, 0, W, H);
   const sw = Math.max(18, k * 1.3), sh = sw * 0.5;                  // the stone either side of the field (and above and below it on a tall phone): courses of blocks, half a block off, row by row
   for (let row = 0, y = -2; y < H; row++, y += sh) for (let x = (row % 2 ? -sw / 2 : 0) - 2; x < W; x += sw) {
     if (x + sw > ox - 1 && x < ox + fw + 1 && y + sh > oy - 1 && y < oy + fh + 1 && x >= ox && x + sw <= ox + fw && y >= oy && y + sh <= oy + fh) continue;   // (wholly under the field)
-    c.fillStyle = (row * 7 + Math.round(x / sw) * 3) % 5 === 0 ? '#232c4b' : '#1d2541'; rr(c, x + 1, y + 1, sw - 2, sh - 2, 2.5); c.fill();
+    c.fillStyle = (row * 7 + Math.round(x / sw) * 3) % 5 === 0 ? C.blockA : C.blockB; rr(c, x + 1, y + 1, sw - 2, sh - 2, 2.5); c.fill();
   }
-  const fld = c.createLinearGradient(0, oy, 0, oy + fh); fld.addColorStop(0, '#2d3c6e'); fld.addColorStop(1, '#1b2446');
-  c.fillStyle = fld; c.fillRect(ox, oy, fw, fh);
-  c.fillStyle = 'rgba(255,255,255,.08)';                           // a dot at every unit: the field's floor
+  c.fillStyle = C.field; c.fillRect(ox, oy, fw, fh);                // the field: one flat felt blue
+  c.fillStyle = C.dot;                                             // a dot at every unit: the field's floor
   for (let gx = 1; gx < BRK.w; gx++) for (let gy = 1; gy < BRK.h; gy++) { c.beginPath(); c.arc(ox + gx * k, oy + gy * k, Math.max(0.9, k * 0.045), 0, Math.PI * 2); c.fill(); }
   c.save(); c.beginPath(); c.rect(ox, oy + fh - 0.55 * k, fw, 0.55 * k); c.clip();   // the pit under the paddle: where a ball is lost
-  c.fillStyle = 'rgba(8,10,22,.5)'; c.fillRect(ox, oy + fh - 0.55 * k, fw, 0.55 * k);
-  c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = Math.max(2, k * 0.12);
+  c.fillStyle = C.pit; c.fillRect(ox, oy + fh - 0.55 * k, fw, 0.55 * k);
+  c.strokeStyle = C.hatch; c.lineWidth = Math.max(2, k * 0.12);
   for (let x = ox - k; x < ox + fw + k; x += k * 0.5) { c.beginPath(); c.moveTo(x, oy + fh + 2); c.lineTo(x + 0.6 * k, oy + fh - 0.6 * k); c.stroke(); }
   c.restore();
-  for (const [x0, x1] of [[ox, ox + 0.5 * k], [ox + fw, ox + fw - 0.5 * k]]) { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(6,8,20,.4)'); g.addColorStop(1, 'rgba(6,8,20,0)'); c.fillStyle = g; c.fillRect(Math.min(x0, x1), oy, 0.5 * k, fh); }   // the rails' shade on the field
-  const top = c.createLinearGradient(0, oy, 0, oy + 0.6 * k); top.addColorStop(0, 'rgba(6,8,20,.45)'); top.addColorStop(1, 'rgba(6,8,20,0)'); c.fillStyle = top; c.fillRect(ox, oy, fw, 0.6 * k);
-  const rail = Math.max(0, Math.min(7, ox - 1)), railT = Math.max(0, Math.min(7, oy - 1)), lip = Math.max(2.5, k * 0.1);   // the rails: outside the field where there is room, a pale lip just inside it
-  c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(ox, oy, lip, fh); c.fillRect(ox + fw - lip, oy, lip, fh); c.fillRect(ox, oy, fw, lip);
-  if (rail >= 2) for (const x of [ox - rail, ox + fw]) { c.fillStyle = '#8f9bc4'; c.fillRect(x, oy - railT, rail, fh + railT); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, oy - railT, Math.max(1, rail * 0.3), fh + railT); c.strokeStyle = P.ink; c.lineWidth = 1.5; c.strokeRect(x, oy - railT - 2, rail, fh + railT + 4); }
-  if (railT >= 2) { c.fillStyle = '#8f9bc4'; c.fillRect(ox - rail, oy - railT, fw + 2 * rail, railT); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(ox - rail, oy - railT, fw + 2 * rail, Math.max(1, railT * 0.3)); c.strokeStyle = P.ink; c.lineWidth = 1.5; c.strokeRect(ox - rail, oy - railT, fw + 2 * rail, railT); }
+  c.fillStyle = P.ink; c.fillRect(ox, oy + fh - 0.55 * k - 1, fw, 2);
+  const rail = Math.max(0, Math.min(7, ox - 1)), railT = Math.max(0, Math.min(7, oy - 1));   // the rails: flat stone with an ink outline, outside the field where there is room
+  c.strokeStyle = P.ink; c.lineWidth = 2.5; c.strokeRect(ox, oy, fw, fh);
+  if (rail >= 2) for (const x of [ox - rail, ox + fw]) { c.fillStyle = P.stone; c.fillRect(x, oy - railT, rail, fh + railT); c.lineWidth = 2; c.strokeRect(x, oy - railT - 2, rail, fh + railT + 4); }
+  if (railT >= 2) { c.fillStyle = P.stone; c.fillRect(ox - rail, oy - railT, fw + 2 * rail, railT); c.lineWidth = 2; c.strokeRect(ox - rail, oy - railT, fw + 2 * rail, railT); }
   back = { key, cv };
   return cv;
 }
@@ -270,20 +274,20 @@ export function brkDraw(cv, v, now) {
   const { c, W, H } = runCanvas(cv);
   if (W < 2 || H < 2) return;
   const P = runColours(), sim = v.sim, k = Math.min(W / BRK.w, H / BRK.h), ox = (W - BRK.w * k) / 2, oy = (H - BRK.h * k) / 2;
-  const X = x => ox + x * k, Y = y => oy + (BRK.h - y) * k, col = v.p === 'O' ? P.O : P.X;
+  const X = x => ox + x * k, Y = y => oy + (BRK.h - y) * k, col = v.p === 'O' ? P.O : P.X, C = brkCols(P);
   if (draft && v.sim === draft.sim) draft.kpx = k;
   const te = sim.t + (v.endAt ? Math.max(0, now - v.endAt) / 1000 : 0), rd = v.endAt ? { at: v.endAt } : null, lw = Math.max(1.5, Math.min(2.4, k * 0.085));
   c.save();
   if (v.end === 'miss') jolt(c, W, H, { crash: true }, rd, now);     // the ball lost: the field kicks (ui/runfx.js); the time bar over it stays still
-  c.fillStyle = '#141a2e'; c.fillRect(-6, -6, W + 12, H + 12);       // (under the layer: the kick never shows a bare rim)
+  c.fillStyle = C.base; c.fillRect(-6, -6, W + 12, H + 12);       // (under the layer: the kick never shows a bare rim)
   c.drawImage(brkBackdrop(W, H, c.canvas.width / W, k, ox, oy, P), 0, 0, W, H);
-  const bw = sim.bw * k, bh = BRK.bh * k, gap = Math.max(1.5, k * 0.06), sh = brkShades(sim.legacy ? col : BRKV.stone, sim.rows, P), w = bw - 2 * gap, h = bh - 2 * gap, rad = Math.min(5, h * 0.3), fresh = [];
+  const bw = sim.bw * k, bh = BRK.bh * k, gap = Math.max(1.5, k * 0.06), sh = brkShades(sim.legacy ? col : P.stone, sim.rows, P), w = bw - 2 * gap, h = bh - 2 * gap, rad = Math.min(5, h * 0.3), fresh = [];
   const own = sim.legacy ? [] : sim.own, tcol = o => (o === 'O' ? P.O : P.X), tsh = o => [tcol(o), mix(tcol(o), P.ink, 0.25)];
   const rbox = (x, y, ww, hh, r0) => { c.moveTo(x + r0, y); c.arcTo(x + ww, y, x + ww, y + hh, r0); c.arcTo(x + ww, y + hh, x, y + hh, r0); c.arcTo(x, y + hh, x, y, r0); c.arcTo(x, y, x + ww, y, r0); c.closePath(); };
   const at = (i, j) => [X(j * sim.bw) + gap, Y(BRK.top - i * BRK.bh) + gap];
   c.beginPath();                                                    // the wall, a layer at a time (a path a row: a phone draws 35 bricks in a dozen strokes): every standing brick's shadow on the field
   for (let idx = 0; idx < sim.wall.length; idx++) if (sim.wall[idx]) { const [x, y] = at(Math.floor(idx / sim.cols), idx % sim.cols); rbox(x + k * 0.07, y + k * 0.13, w, h, rad); }
-  c.fillStyle = 'rgba(6,8,20,.38)'; c.fill();
+  c.fillStyle = C.shade; c.fill();                                  // (a hard offset shadow, flat)
   c.beginPath();                                                    // the broken ones: a faint outline where each stood
   const ghosts = [];
   for (let idx = 0; idx < sim.wall.length; idx++) if (!sim.wall[idx]) {
@@ -291,7 +295,7 @@ export function brkDraw(cv, v, now) {
     if (own[idx]) ghosts.push([x, y, own[idx]]); else rbox(x, y, w, h, 3);
     if (t0 != null && te - t0 < BRKV.shard) fresh.push([x + w / 2, y + h / 2, w, h, (te - t0) / BRKV.shard, own[idx] ? tsh(own[idx]) : sh[i], idx, own[idx]]);
   }
-  c.save(); c.setLineDash([3, 3]); c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 1; c.stroke(); c.restore();
+  c.save(); c.setLineDash([3, 3]); c.strokeStyle = C.ghost; c.lineWidth = 1; c.stroke(); c.restore();
   for (const [x, y, o] of ghosts) {                                 // a broken target: its place kept, dashed in its owner's colour with a tick
     c.save(); c.setLineDash([4, 3]); c.strokeStyle = tcol(o); c.globalAlpha = 0.75; c.lineWidth = Math.max(1.5, lw * 0.9); c.beginPath(); rbox(x, y, w, h, 3); c.stroke(); c.setLineDash([]);
     c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(1.6, h * 0.14); c.beginPath(); c.moveTo(x + w / 2 - h * 0.3, y + h * 0.52); c.lineTo(x + w / 2 - h * 0.08, y + h * 0.72); c.lineTo(x + w / 2 + h * 0.32, y + h * 0.28); c.stroke(); c.restore();
@@ -302,20 +306,18 @@ export function brkDraw(cv, v, now) {
     if (!xs.length) continue;
     c.beginPath(); for (const [x, y] of xs) rbox(x, y, w, h, rad); c.fillStyle = sh[i][0]; c.fill();
     c.fillStyle = sh[i][1]; for (const [x, y] of xs) c.fillRect(x + lw * 0.5, y + h * 0.64, w - lw, h * 0.36 - lw * 0.5);
-    c.fillStyle = 'rgba(255,255,255,.42)'; for (const [x, y] of xs) c.fillRect(x + lw + 1.5, y + lw + 0.5, Math.max(0, w - 2 * lw - 3), Math.max(1.2, h * 0.17));
     c.beginPath(); for (const [x, y] of xs) rbox(x, y, w, h, rad); c.lineWidth = lw; c.strokeStyle = P.ink; c.stroke();
   }
   for (let idx = 0; idx < sim.wall.length; idx++) if (sim.wall[idx] && own[idx]) {   // the targets standing: each in its owner's colour with their drawn mark; the mover's own lit, the other player's set back
-    const o = own[idx], mine = o === v.p, [x, y] = at(Math.floor(idx / sim.cols), idx % sim.cols), body = mine ? tcol(o) : mix(tcol(o), '#1b2446', 0.2), cx = x + w / 2, cy = y + h / 2, m = h * 0.27;
+    const o = own[idx], mine = o === v.p, [x, y] = at(Math.floor(idx / sim.cols), idx % sim.cols), body = mine ? tcol(o) : mix(tcol(o), C.shade, 0.25), cx = x + w / 2, cy = y + h / 2, m = h * 0.27;
     const hitAt = v.blocked && v.blocked[idx] != null ? te - v.blocked[idx] : 9, shake = hitAt < 0.18 && !REDUCED ? Math.sin(hitAt * 70) * (1 - hitAt / 0.18) * k * 0.05 : 0;
     c.save(); c.translate(shake, 0);
-    if (mine && !REDUCED && !v.end) { const pulse = 0.5 + 0.5 * Math.sin(te * 5 + idx); c.beginPath(); rbox(x - 2.5, y - 2.5, w + 5, h + 5, rad + 2); c.strokeStyle = `rgba(255,248,232,${(0.35 + 0.4 * pulse).toFixed(2)})`; c.lineWidth = 2.2; c.stroke(); }   // (the mover's own: a soft light round each, breathing)
+    if (mine && !REDUCED && !v.end) { const pulse = 0.5 + 0.5 * Math.sin(te * 5 + idx); c.beginPath(); rbox(x - 2.5, y - 2.5, w + 5, h + 5, rad + 2); c.globalAlpha = 0.35 + 0.4 * pulse; c.strokeStyle = P.paper; c.lineWidth = 2.2; c.stroke(); c.globalAlpha = 1; }   // (the mover's own: a soft light round each, breathing)
     c.beginPath(); rbox(x, y, w, h, rad); c.fillStyle = body; c.fill();
     c.fillStyle = mix(body, P.ink, 0.25); c.fillRect(x + lw * 0.5, y + h * 0.7, w - lw, h * 0.3 - lw * 0.5);
-    c.fillStyle = 'rgba(255,255,255,.38)'; c.fillRect(x + lw + 1.5, y + lw + 0.5, Math.max(0, w - 2 * lw - 3), Math.max(1.2, h * 0.14));
     c.beginPath(); rbox(x, y, w, h, rad); c.lineWidth = lw * (mine ? 1.25 : 1); c.strokeStyle = P.ink; c.stroke();
     c.lineCap = 'round';
-    for (const [stroke, wd] of [[P.ink, Math.max(3.4, h * 0.3)], [mine ? '#fff' : 'rgba(255,255,255,.72)', Math.max(1.8, h * 0.16)]]) {   // the mark: ink under, white over
+    for (const [stroke, wd] of [[P.ink, Math.max(3.4, h * 0.3)], [mine ? P.paper : mix(P.paper, C.shade, 0.25), Math.max(1.8, h * 0.16)]]) {   // the mark: ink under, white over
       c.strokeStyle = stroke; c.lineWidth = wd; c.beginPath();
       if (o === 'X') { c.moveTo(cx - m, cy - m); c.lineTo(cx + m, cy + m); c.moveTo(cx + m, cy - m); c.lineTo(cx - m, cy + m); } else c.arc(cx, cy, m * 1.05, 0, Math.PI * 2);
       c.stroke();
@@ -335,27 +337,23 @@ export function brkDraw(cv, v, now) {
     } else if (e.k !== 'pad') { c.strokeStyle = `rgba(255,255,255,${(0.7 * (1 - u)).toFixed(2)})`; c.lineWidth = Math.max(1.2, r * 0.3); c.beginPath(); c.arc(ex, ey, r * (1.1 + 2 * ease(u)), 0, Math.PI * 2); c.stroke(); }
   }
   const ph = BRKV.padH * k, pw = sim.half * 2 * k, px = X(sim.px), py = Y(BRK.padY), squash = v.padAt != null && te - v.padAt < 0.14 ? 1 - 0.3 * (1 - (te - v.padAt) / 0.14) : 1;   // the paddle, dipping a little as it takes the ball
-  c.fillStyle = 'rgba(6,8,20,.36)'; rr(c, px - pw / 2 + k * 0.08, py + k * 0.16, pw, ph, ph / 2); c.fill();
+  c.fillStyle = C.shade; rr(c, px - pw / 2 + k * 0.08, py + k * 0.16, pw, ph, ph / 2); c.fill();
   c.save(); c.translate(px, py + ph * (1 - squash)); c.scale(1, squash);
   rr(c, -pw / 2, 0, pw, ph, ph / 2); c.fillStyle = col; c.fill();
   c.save(); c.clip();
   c.fillStyle = 'rgba(22,18,16,.24)'; c.fillRect(-pw / 2, ph * 0.62, pw, ph * 0.38);                              // its underside
   c.fillStyle = P.paper; c.fillRect(-pw / 2 + ph * 0.75, 0, Math.max(1.5, ph * 0.3), ph); c.fillRect(pw / 2 - ph * 0.75 - Math.max(1.5, ph * 0.3), 0, Math.max(1.5, ph * 0.3), ph);   // a paper band near either end
   c.restore();
-  c.fillStyle = 'rgba(255,255,255,.45)'; rr(c, -pw / 2 + ph * 1.35, ph * 0.2, Math.max(0, pw - ph * 2.7), Math.max(1.2, ph * 0.2), 1); c.fill();
   rr(c, -pw / 2, 0, pw, ph, ph / 2); c.lineWidth = Math.max(lw, 2); c.strokeStyle = P.ink; c.stroke();
   c.restore();
   const drop = v.end === 'miss' && v.endAt ? Math.max(0, now - v.endAt) / 1000 : 0, bx = X(sim.x + sim.vx * drop), by = Y(sim.y + sim.vy * drop);   // (a lost ball falls on out of the field)
   const tr = v.trail || [];
   if (sim.flying && !v.still && !v.end && tr.length > 2) for (let i = 0; i < tr.length - 2; i += 2) { const q = (i / 2 + 1) / (tr.length / 2); c.fillStyle = `rgba(255,248,232,${(0.05 + 0.24 * q).toFixed(2)})`; c.beginPath(); c.arc(X(tr[i]), Y(tr[i + 1]), r * (0.4 + 0.55 * q), 0, Math.PI * 2); c.fill(); }   // where it has just been: a fading tail
   if (by - r < H + 4) {
-    c.fillStyle = 'rgba(6,8,20,.34)'; c.beginPath(); c.ellipse(bx + k * 0.1, by + k * 0.16, r, r * 0.85, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(255,248,232,.16)'; c.beginPath(); c.arc(bx, by, r * 1.9, 0, Math.PI * 2); c.fill();
+    c.fillStyle = C.shade; c.beginPath(); c.ellipse(bx + k * 0.1, by + k * 0.16, r, r * 0.85, 0, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.arc(bx, by, r, 0, Math.PI * 2); outlined(c, P.paper, P.ink, Math.max(1.4, Math.min(2.2, r * 0.34)));
-    c.fillStyle = 'rgba(22,18,16,.16)'; c.beginPath(); c.arc(bx + r * 0.24, by + r * 0.26, r * 0.5, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(bx - r * 0.3, by - r * 0.32, r * 0.24, 0, Math.PI * 2); c.fill();
   }
-  if (v.end === 'miss' && v.endAt) impact(c, X(Math.max(0.5, Math.min(BRK.w - 0.5, sim.x))), Y(0.2), k * 0.95, rd, now, P, '#aab6de');   // the ball gone into the pit
+  if (v.end === 'miss' && v.endAt) impact(c, X(Math.max(0.5, Math.min(BRK.w - 0.5, sim.x))), Y(0.2), k * 0.95, rd, now, P, P.stone);   // the ball gone into the pit
   if (v.end === 'clear' && v.endAt && !REDUCED) {                   // the last target down: stars fly out from the wall, in its owner's colour
     const col = sim.won === 'O' ? P.O : sim.won === 'X' ? P.X : (v.p === 'O' ? P.O : P.X);
     const u = Math.min(1, (now - v.endAt) / BRK.end.clear), cx = X(BRK.w / 2), cy = Y(BRK.top - (sim.rows * BRK.bh) / 2);
@@ -363,7 +361,7 @@ export function brkDraw(cv, v, now) {
     for (let s = 0; s < 16; s++) { const a = (s / 16) * Math.PI * 2 + 0.2, d = k * (0.8 + (3.4 + 1.6 * (s % 3)) * ease(u)); starPath(c, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.6 + u * u * k * 1.5, k * (0.26 + 0.12 * (s % 2)), 5, a + u * 3); outlined(c, s % 2 ? P.paper : col, P.ink, 1.6); }
     c.globalAlpha = 1;
   }
-  if (v.end === 'out' && v.endAt) { c.fillStyle = 'rgba(20,26,46,.4)'; c.fillRect(ox, oy, BRK.w * k, BRK.h * k); }   // the time up: the field dims
+  if (v.end === 'out' && v.endAt) { c.fillStyle = 'rgba(22,18,16,.35)'; c.fillRect(ox, oy, BRK.w * k, BRK.h * k); }   // the time up: the field dims
   c.restore();
   if (v.still) return;
   if (te < BRKV.go && !v.end) banner(c, W, H, 'GO!', { at: now - te * 1000 }, now, P, 0.52, (te - (BRKV.go - 0.22)) / 0.22);   // the go begins: the word pops under the wall and is gone as the ball is served
@@ -384,7 +382,7 @@ function brkShards(c, cx, cy, w, h, u, sh, idx, P, lw, star) {            // a b
     c.restore();
   }
   if (star) for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + idx, d = q * w * 0.9; starPath(c, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75, h * (0.34 - 0.14 * u), 5, a + u * 4); outlined(c, i % 2 ? P.paper : star, P.ink, 1.3); }   // a target: stars in its colour
-  c.fillStyle = '#fff';
+  c.fillStyle = P.paper;
   for (let i = 0; i < 4; i++) { const a = hash01(idx * 3 + i + 40) * Math.PI * 2, d = q * w * (0.5 + 0.5 * hash01(idx + i + 60)); c.beginPath(); c.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7, Math.max(1, h * 0.12 * (1 - u)), 0, Math.PI * 2); c.fill(); }
   c.restore();
 }

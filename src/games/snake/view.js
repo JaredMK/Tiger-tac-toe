@@ -300,9 +300,6 @@ function lawnLayer(n, k, dpr) {
       c.fillStyle = LAWN.speck; c.beginPath(); c.arc(px, py, Math.max(1, k * 0.055), 0, Math.PI * 2); c.fill();
     }
   }
-  const shade = (x0, y0, x1, y1, a) => { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(40, 70, 24, ${a})`); g.addColorStop(1, 'rgba(40, 70, 24, 0)'); c.fillStyle = g; c.fillRect(0, 0, S, S); };
-  shade(0, 0, 0, k * 0.34, 0.22); shade(0, 0, k * 0.3, 0, 0.16);  // the wall's shade along the top and the left; a lit edge along the bottom and the right
-  c.fillStyle = 'rgba(255, 255, 255, .4)'; c.fillRect(0, S - Math.max(1.5, k * 0.06), S, Math.max(1.5, k * 0.06)); c.fillRect(S - Math.max(1.5, k * 0.06), 0, Math.max(1.5, k * 0.06), S);
   lawn.key = key; lawn.cv = cv;
   return cv;
 }
@@ -334,7 +331,6 @@ export function draw(cv, v, now) {
     c.strokeStyle = P.ink; c.lineWidth = lw(0.05); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y - r * 0.8); c.lineTo(x + r * 0.12, y - r * 1.18); c.stroke();
     c.beginPath(); c.ellipse(x + r * 0.5, y - r * 1.02, r * 0.46, r * 0.22, -0.5, 0, Math.PI * 2); outlined(c, P.green, P.ink, lw(0.05));
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); outlined(c, fc === 'O' ? P.O : P.X, P.ink, lw(0.075));
-    c.fillStyle = 'rgba(255, 255, 255, .5)'; c.beginPath(); c.ellipse(x - r * 0.42, y - r * 0.46, r * 0.2, r * 0.12, -0.7, 0, Math.PI * 2); c.fill();
     markOn(c, x, y + r * 0.04, r * 0.4, fc, fc === 'O' ? P.ink : '#fff', lw(0.085) * s);
   });
   // the bombs: a round black bomb with a fuse and a spark (fixed for the run; the one hit goes up: fx 'boom')
@@ -346,10 +342,9 @@ export function draw(cv, v, now) {
     c.strokeStyle = '#8a6a3a'; c.lineWidth = lw(0.07); c.lineCap = 'round'; c.beginPath(); c.moveTo(x + r * 0.45, y - r * 0.8); c.quadraticCurveTo(x + r * 0.9, y - r * 1.45, x + r * 1.15, y - r * 1.2); c.stroke();
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); outlined(c, '#2b2b33', P.ink, lw(0.07));
     c.beginPath(); c.roundRect(x + r * 0.18, y - r * 1.12, r * 0.5, r * 0.36, r * 0.1); outlined(c, '#4a4a55', P.ink, lw(0.05));
-    c.fillStyle = 'rgba(255, 255, 255, .38)'; c.beginPath(); c.ellipse(x - r * 0.38, y - r * 0.4, r * 0.26, r * 0.16, -0.7, 0, Math.PI * 2); c.fill();
     const sp = calm ? 1 : 0.75 + 0.25 * Math.sin(now / 70 + b[0] * 2);
-    starPath(c, x + r * 1.15, y - r * 1.2, k * 0.14 * sp, 4, calm ? 0 : now / 300 + b[1]); c.fillStyle = '#ffb21e'; c.fill();
-    c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(x + r * 1.15, y - r * 1.2, k * 0.045 * sp, 0, Math.PI * 2); c.fill();
+    starPath(c, x + r * 1.15, y - r * 1.2, k * 0.14 * sp, 4, calm ? 0 : now / 300 + b[1]); outlined(c, P.purple, P.ink, lw(0.04));
+    c.fillStyle = P.paper; c.beginPath(); c.arc(x + r * 1.15, y - r * 1.2, k * 0.045 * sp, 0, Math.PI * 2); c.fill();
   }
   // the snake: through the centres of its cells, exactly where the last tick put it
   const body = sim.body, path = body.map(([x, y]) => [cx(x), cy(y)]), head = path[0], L = path.length, taper = L >= 3, bodyTo = taper ? L - 2 : L - 1;
@@ -381,10 +376,6 @@ export function draw(cv, v, now) {
     c.beginPath(); c.moveTo(path[i][0] + nx * h, path[i][1] + ny * h); c.lineTo(path[i][0] - nx * h, path[i][1] - ny * h); c.stroke();
   }
   c.globalAlpha = 1;
-  if (bodyTo >= 1) {                                                // the light along its upper left side
-    c.save(); c.translate(-w * 0.17, -w * 0.17); c.beginPath(); c.moveTo(path[1][0], path[1][1]); for (let i = 2; i <= bodyTo; i++) c.lineTo(path[i][0], path[i][1]); if (bodyTo === 1) c.lineTo(path[1][0] + 0.01, path[1][1]);
-    c.strokeStyle = 'rgba(255, 255, 255, .3)'; c.lineWidth = w * 0.15; c.stroke(); c.restore();
-  }
   // the head: a little bigger, a small pop at every tick, its eyes on the nearest food of its own colour, the tongue out when one is close
   const ate = fxs.length && fxs[fxs.length - 1].kind === 'eat' ? clamp01(1 - (now - fxs[fxs.length - 1].at) / 220) : 0;
   const pop = calm || sim.end ? 0 : 1 - clamp01((now - nt.tickAt) / SNKV.pop), hr = w * 0.64 * (1 + 0.07 * pop + (REDUCED ? 0 : 0.16 * ate));
@@ -396,19 +387,18 @@ export function draw(cv, v, now) {
   if (!sim.end && !v.still) {
     const [hx, hy] = body[0], near = sim.food.some(f => f && f[2] === sim.p && (f[0] - hx) * dx + (f[1] - hy) * dy > 0 && (f[0] - hx) * dx + (f[1] - hy) * dy <= 3 && Math.abs((f[0] - hx) * px + (f[1] - hy) * py) <= 1);
     if (near && Math.floor(now / 220) % 3 !== 0) {
-      c.strokeStyle = '#e0434f'; c.lineWidth = lw(0.08); c.lineCap = 'round';
+      c.strokeStyle = P.pink; c.lineWidth = lw(0.08); c.lineCap = 'round';
       const tx = head[0] + dx * hr, ty = head[1] + dy * hr, fl = hr * 0.55;
       c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + dx * fl, ty + dy * fl); c.lineTo(tx + dx * fl * 1.4 + px * fl * 0.35, ty + dy * fl * 1.4 + py * fl * 0.35); c.moveTo(tx + dx * fl, ty + dy * fl); c.lineTo(tx + dx * fl * 1.4 - px * fl * 0.35, ty + dy * fl * 1.4 - py * fl * 0.35); c.stroke();
     }
   }
   c.beginPath(); c.arc(head[0], head[1], hr, 0, Math.PI * 2); outlined(c, col, P.ink, lw(0.085));
-  c.fillStyle = 'rgba(255, 255, 255, .32)'; c.beginPath(); c.ellipse(head[0] - hr * 0.34 - dx * hr * 0.3, head[1] - hr * 0.42 - dy * hr * 0.3, hr * 0.26, hr * 0.14, -0.7, 0, Math.PI * 2); c.fill();
   c.fillStyle = P.ink; for (const s of [-1, 1]) { c.beginPath(); c.arc(head[0] + dx * hr * 0.74 + px * s * hr * 0.2, head[1] + dy * hr * 0.74 + py * s * hr * 0.2, Math.max(0.8, hr * 0.06), 0, Math.PI * 2); c.fill(); }   // its nostrils
   const xEyes = dead && endAgo != null;
   for (const s of [-1, 1]) {
     const ex = head[0] + px * s * hr * 0.5 + dx * hr * 0.16, ey = head[1] + py * s * hr * 0.5 + dy * hr * 0.16;
     if (xEyes) { c.strokeStyle = P.ink; c.lineWidth = lw(0.075); c.beginPath(); c.moveTo(ex - hr * 0.22, ey - hr * 0.22); c.lineTo(ex + hr * 0.22, ey + hr * 0.22); c.moveTo(ex + hr * 0.22, ey - hr * 0.22); c.lineTo(ex - hr * 0.22, ey + hr * 0.22); c.stroke(); continue; }
-    c.beginPath(); c.arc(ex, ey, hr * 0.3, 0, Math.PI * 2); outlined(c, '#fff', P.ink, lw(0.05));
+    c.beginPath(); c.arc(ex, ey, hr * 0.3, 0, Math.PI * 2); outlined(c, P.paper, P.ink, lw(0.05));
     c.fillStyle = P.ink; c.beginPath(); c.arc(ex + lx * hr * 0.11, ey + ly * hr * 0.11, hr * 0.15, 0, Math.PI * 2); c.fill();
   }
   // the turns waiting (the rules' queue): a chevron on the cell each will take it to, so a swipe is seen at once
@@ -430,10 +420,6 @@ export function draw(cv, v, now) {
   c.restore();
   // the fence rail over the garden's top wall: the count stands on it (the page's own element) beside the attempt's time bar, while a run plays or replays
   c.fillStyle = LAWN.wood; c.fillRect(0, 0, W, oy);
-  c.strokeStyle = LAWN.grain; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath();
-  for (const q of [0.31, 0.69]) { c.moveTo(W * q, 2); c.lineTo(W * q, oy - 4); }
-  c.moveTo(W * 0.05, oy * 0.3); c.lineTo(W * 0.2, oy * 0.3); c.moveTo(W * 0.74, oy * 0.68); c.lineTo(W * 0.93, oy * 0.68); c.stroke();
-  c.fillStyle = 'rgba(255, 255, 255, .35)'; c.fillRect(0, 0, W, Math.max(1.5, oy * 0.09));
   c.fillStyle = P.ink; c.fillRect(0, oy - Math.max(2.5, k * 0.11), W, Math.max(2.5, k * 0.11));
   if (!v.still) {
     const x0 = Math.round(W * 0.36), bw = W - x0, bh = Math.max(5, Math.round(Math.min(bw, H) * 0.016)), bm = Math.max(4, bh);   // (drawTimeBar's own height and margin: centred on the rail)
@@ -465,13 +451,13 @@ export function draw(cv, v, now) {
       c.restore();
     } else if (x.kind === 'boom') {                                 // the blast: a flash of fire, a star, smoke going up
       const e = easeOut(t * 1.5);
-      c.save(); c.globalAlpha = clamp01(1.2 - t * 1.8); c.fillStyle = '#ff8a1e'; c.beginPath(); c.arc(X, Y, k * (0.4 + 1.0 * e), 0, Math.PI * 2); c.fill(); c.fillStyle = '#ffe07a'; c.beginPath(); c.arc(X, Y, k * (0.2 + 0.6 * e), 0, Math.PI * 2); c.fill(); c.restore();
-      impact(c, X, Y, k * 1.05, { at: x.at }, now, P, '#ffd24a');
+      c.save(); c.globalAlpha = clamp01(1.2 - t * 1.8); c.beginPath(); c.arc(X, Y, k * (0.4 + 1.0 * e), 0, Math.PI * 2); outlined(c, P.stone, P.ink, 2); c.beginPath(); c.arc(X, Y, k * (0.2 + 0.6 * e), 0, Math.PI * 2); outlined(c, P.paper, P.ink, 1.5); c.restore();
+      impact(c, X, Y, k * 1.05, { at: x.at }, now, P, P.paper);
       if (!REDUCED) for (let i = 0; i < 5; i++) { const a = i * 1.3 + 0.4, r = k * (0.3 + 0.9 * e); puff(c, X + Math.cos(a) * r, Y + Math.sin(a) * r * 0.7 - k * 0.9 * t, k * (0.22 + 0.25 * t), 0.5 * (1 - t), '70, 64, 66'); }
     } else if (x.kind === 'win') {                                  // the target: stars out of the head, in gold and the winner's colour
       const fc = x.c === 'O' ? P.O : P.X, e = easeOut(t);
       c.save(); c.globalAlpha = clamp01(1.6 - t * 1.6); c.lineWidth = Math.max(1.5, k * 0.06); c.strokeStyle = P.ink;
-      for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.4, r = k * (0.6 + (1.5 + (i % 3) * 0.5) * e); starPath(c, X + Math.cos(a) * r, Y + Math.sin(a) * r - k * 0.5 * e, k * (0.27 + 0.1 * (i % 2)), 5, a + t * 3); c.fillStyle = i % 2 ? '#f2b01e' : fc; c.fill(); c.stroke(); }
+      for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.4, r = k * (0.6 + (1.5 + (i % 3) * 0.5) * e); starPath(c, X + Math.cos(a) * r, Y + Math.sin(a) * r - k * 0.5 * e, k * (0.27 + 0.1 * (i % 2)), 5, a + t * 3); c.fillStyle = i % 2 ? P.paper : fc; c.fill(); c.stroke(); }
       c.restore();
     }
   }

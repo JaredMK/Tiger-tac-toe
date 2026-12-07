@@ -13,7 +13,7 @@ import { fx, fxAt } from '../../ui/fx.js';
 import { pressTime } from '../../ui/press.js';
 import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { runCanvas, runColours } from '../../ui/runner.js';
+import { mixCol, runCanvas, runColours } from '../../ui/runner.js';
 
 // Bullseye (the dartboard on its wall, drawn on a canvas: rules.js bullsGeom, the wall face on, the floor under it,
 // the dart in the hand at this end, big and near; the aim is two taps again, November 2026): a vertical line sweeps
@@ -180,7 +180,7 @@ function drawDart(c, X, Y, dir, L, col, ink, shade, alpha, Pal) {
   const flights = () => { c.beginPath(); c.moveTo(0, L * 0.6); c.lineTo(L * 0.19, L * 0.8); c.lineTo(L * 0.16, L); c.lineTo(0, L * 0.9); c.lineTo(-L * 0.16, L); c.lineTo(-L * 0.19, L * 0.8); c.closePath(); };
   const barrel = () => { c.beginPath(); c.moveTo(-bw * 0.3, L * 0.17); c.lineTo(bw * 0.3, L * 0.17); c.lineTo(bw / 2, L * 0.24); c.lineTo(bw / 2, L * 0.46); c.lineTo(bw * 0.25, L * 0.52); c.lineTo(-bw * 0.25, L * 0.52); c.lineTo(-bw / 2, L * 0.46); c.lineTo(-bw / 2, L * 0.24); c.closePath(); };
   if (shade) {
-    c.fillStyle = c.strokeStyle = '#000';
+    c.fillStyle = c.strokeStyle = Pal.ink;
     c.lineWidth = Math.max(1, L * 0.04); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, L * 0.8); c.stroke();
     barrel(); c.fill(); flights(); c.fill();
     c.restore(); return;
@@ -214,7 +214,7 @@ function drawScene(c, G, cfg, Pal, glow) {
     wedge(M, R, a0, a1); c.fillStyle = i % 2 ? Pal.ink : Pal.paper; c.fill();                    // the outer ring: paper and ink
     wedge(B, M, a0, a1); c.fillStyle = Pal.green; c.fill();                                      // the inner ring: green
   }
-  c.beginPath(); c.arc(cx, cy, B, 0, Math.PI * 2); c.fillStyle = glow > 0 ? `rgb(${Math.round(229 + 26 * glow)},${Math.round(67 + 180 * glow)},${Math.round(42 + 170 * glow)})` : Pal.X; c.fill();   // the bullseye (flashing as it is hit)
+  c.beginPath(); c.arc(cx, cy, B, 0, Math.PI * 2); c.fillStyle = glow > 0 ? mixCol(Pal.sea, Pal.paper, Math.min(1, glow) * 0.85) : Pal.sea; c.fill();   // the bullseye: blue (red and yellow are the players' darts alone), flashing pale as it is hit
   c.strokeStyle = Pal.ink; c.lineWidth = Math.max(1.5, 0.45 * k);                          // the wires: ink
   for (let i = 0; i < 12; i++) { const a = off + i * W12; c.beginPath(); c.moveTo(cx + Math.cos(a) * B, cy + Math.sin(a) * B); c.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.stroke(); }
   for (const r of [B, M, R]) { c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke(); }
@@ -223,13 +223,13 @@ function drawScene(c, G, cfg, Pal, glow) {
 function drawBurst(c, G, g, u, Pal) {
   const X = G.ox + g.x * G.k, Y = G.oy + g.y * G.k, k = G.k, bull = g.zone === 'bull', e = 1 - Math.pow(1 - u, 2);
   c.save(); c.globalAlpha = 1 - u;
-  c.lineWidth = Math.max(1.5, (bull ? 1.1 : 0.7) * k * (1 - u * 0.6)); c.strokeStyle = bull ? Pal.gold : g.pts ? '#fff' : 'rgba(30,24,20,.7)';
+  c.lineWidth = Math.max(1.5, (bull ? 1.1 : 0.7) * k * (1 - u * 0.6)); c.strokeStyle = bull ? Pal.gold : g.pts ? Pal.paper : Pal.ink;
   c.beginPath(); c.arc(X, Y, (bull ? 5 + 24 * e : 2.5 + (g.pts ? 11 : 6) * e) * k, 0, Math.PI * 2); c.stroke();
   if (bull) {
     c.lineCap = 'round'; c.lineWidth = Math.max(2, 0.9 * k);
     for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + 0.3, r0 = (8 + 16 * e) * k, r1 = (13 + 27 * e) * k; c.beginPath(); c.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); c.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); c.stroke(); }
   } else if (!g.pts) {
-    c.fillStyle = 'rgba(240,232,214,.8)';                                                    // off the board: a puff of plaster
+    c.fillStyle = Pal.paper;                                                                 // off the board: a puff of plaster
     for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.55; c.beginPath(); c.arc(X + Math.cos(a) * 8 * e * k, Y + Math.sin(a) * 8 * e * k + 5 * u * u * k, Math.max(1, 1.1 * k * (1 - u)), 0, Math.PI * 2); c.fill(); }
   }
   c.restore();
@@ -243,7 +243,7 @@ function drawLines(c, G, ln, col, Pal, al) {
     if (set) c.setLineDash([k * 2.4, k * 1.5]);
     c.strokeStyle = Pal.ink; c.lineWidth = Math.max(3.4, 1.05 * k) + 2.2; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
     c.strokeStyle = col; c.lineWidth = Math.max(3.4, 1.05 * k); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-    c.setLineDash([]); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = Math.max(1, 0.3 * k); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.setLineDash([]);
     c.restore();
   };
   if (wx != null) line(wx, top, wx, bot, ln.setX);
@@ -259,7 +259,7 @@ function drawLines(c, G, ln, col, Pal, al) {
   if (wx != null && wy != null) {                                  // where the dart will land (the circle's middle)
     c.save(); c.globalAlpha = al;
     c.beginPath(); c.arc(wx, wy, 2.6 * k, 0, Math.PI * 2); c.lineWidth = Math.max(2.6, 0.9 * k) + 2; c.strokeStyle = Pal.ink; c.stroke();
-    c.lineWidth = Math.max(2.6, 0.9 * k); c.strokeStyle = '#fff'; c.stroke();
+    c.lineWidth = Math.max(2.6, 0.9 * k); c.strokeStyle = Pal.paper; c.stroke();
     c.beginPath(); c.arc(wx, wy, Math.max(1.6, 0.55 * k), 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.lineWidth = 1.4; c.strokeStyle = Pal.ink; c.stroke();
     c.restore();
   }

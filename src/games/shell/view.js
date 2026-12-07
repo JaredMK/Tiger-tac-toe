@@ -23,7 +23,7 @@ export { attentionSounds as sounds, attentionWonAt as wonAt } from '../../ui/att
 // The picture's own figures: the cups' blue (the table's, never a player's colour), the ball, the mat; a cup's shape
 // (its height to its width, how far it lifts and tips, how much it leans and squashes); the moments after the verdict
 // (the ball's own cup lifting after a wrong pick, the burst's pop).
-export const SHELLV = { cup: '#3b87c7', cupDark: '#2c6aa0', band: '#fffaf0', ball: '#3fb950', mat: '#f3e3bd', matEdge: '#d9c493', burst: '#ffd84a', tall: 1.12, wide: 0.84, lift: 0.74, tip: 0.13, lean: 0.009, squash: 0.07, other: 360, pop: 620 };
+export const SHELLV = { tall: 1.12, wide: 0.84, lift: 0.74, tip: 0.13, lean: 0.009, squash: 0.07, other: 360, pop: 620 };
 // Where things are on a canvas of W by H for n cups: S the distance between two places, cw and ch a cup's size, y0
 // the row's base line, x(place). The size leaves room for the furthest arc both ways (the size is the same whatever
 // the level allows, so nothing changes size between the cups at rest and the shuffle).
@@ -83,11 +83,9 @@ function drawCup(c, x, y, cw, ch, q, Pal) {
   const bw = cw / 2, tw = cw * 0.33, rim = ch * 0.1, lw = Math.max(2.6, cw * 0.07), sq = q.sq || 0;
   c.save(); c.translate(x, y); c.rotate(q.rot || 0); c.scale(1 + sq * 0.6, 1 - sq);
   CUP_PATH(c, bw, tw, ch, rim);
-  c.fillStyle = SHELLV.cup; c.fill();
+  c.fillStyle = Pal.sea; c.fill();                                                                // one flat blue (the style tokens': never a player's colour)
   c.save(); c.clip();
-  c.fillStyle = SHELLV.cupDark; c.fillRect(bw * 0.34, -ch - 2, bw, ch + rim + 4);                 // its shaded side
-  c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-bw * 0.6, -ch - 2, bw * 0.2, ch + rim + 4);   // a strip of light
-  c.fillStyle = SHELLV.band; c.fillRect(-bw - 2, -ch * 0.34, cw + 4, ch * 0.12);                  // the band round it
+  c.fillStyle = Pal.paper; c.fillRect(-bw - 2, -ch * 0.34, cw + 4, ch * 0.12);                    // the band round it
   c.fillStyle = Pal.ink; c.fillRect(-bw - 2, -ch * 0.34 - 1.2, cw + 4, 2.2); c.fillRect(-bw - 2, -ch * 0.22 - 1, cw + 4, 2.2);
   c.restore();
   CUP_PATH(c, bw, tw, ch, rim);
@@ -101,12 +99,13 @@ function shellFrame(c, W, H, now) {
   const at = s.mode === 'res' && s.a ? fxAt('move', s.a) : null;
   const sc = shellScene(Object.assign({}, s, { t: s.mode === 'live' ? now - s.at : 0, tm: s.mode === 'res' ? (at == null ? 1e9 : now - at) : 0 }));
   c.clearRect(0, 0, W, H);
-  c.fillStyle = SHELLV.mat; c.strokeStyle = SHELLV.matEdge; c.lineWidth = 2;                       // the mat
-  c.beginPath(); if (c.roundRect) c.roundRect(1, 1, W - 2, H - 2, 14); else c.rect(1, 1, W - 2, H - 2); c.fill(); c.stroke();
+  const box = (y, h) => { c.beginPath(); if (c.roundRect) c.roundRect(1.5, y, W - 3, h, 13); else c.rect(1.5, y, W - 3, h); };
+  c.fillStyle = Pal.ink; box(5.5, H - 7); c.fill();                                                // the mat: one flat panel in an ink frame, its hard shadow under it
+  c.fillStyle = Pal.stone; c.strokeStyle = Pal.ink; c.lineWidth = 3; box(1.5, H - 7); c.fill(); c.stroke();
   const pos = sc.cups.map((q, i) => { const k = 1 + 0.07 * q.z; return { i, q, x: G.x(q.x), y: G.y0 + q.z * G.ch, k, cw: G.cw * k, ch: G.ch * k }; });
   for (const p of pos) {                                                                           // each cup's shadow on the mat (smaller under a lifted one)
     const l = p.q.lift || 0;
-    c.fillStyle = `rgba(22,18,16,${0.2 - 0.1 * l})`;
+    c.fillStyle = `rgba(22,18,16,${0.22 - 0.1 * l})`;
     c.beginPath(); c.ellipse(p.x + p.cw * 0.06, p.y + p.ch * 0.03, p.cw * (0.56 - 0.12 * l), p.ch * (0.11 - 0.03 * l), 0, 0, Math.PI * 2); c.fill();
   }
   if (sc.pick) {                                                                                   // the pick: a ring in the picker's colour under its cup
@@ -120,15 +119,14 @@ function shellFrame(c, W, H, now) {
     const p = pos[sc.ball.cup], b = sc.burst, e = b < 0.25 ? b / 0.25 * 1.18 : b < 0.4 ? 1.18 - (b - 0.25) / 0.15 * 0.18 : 1, al = b > 1.2 ? Math.max(0, 1 - (b - 1.2) / 0.4) : 1;
     c.save(); c.globalAlpha = al;
     burstPath(c, p.x, p.y - p.ch * 0.16, p.cw * 0.86 * e, b * 0.5);
-    c.fillStyle = SHELLV.burst; c.fill(); c.lineJoin = 'round'; c.lineWidth = Math.max(2.4, p.cw * 0.055); c.strokeStyle = Pal.ink; c.stroke();
+    c.fillStyle = Pal.paper; c.fill(); c.lineJoin = 'round'; c.lineWidth = Math.max(2.4, p.cw * 0.055); c.strokeStyle = Pal.ink; c.stroke();
     c.restore();
   }
   for (const p of pos.slice().sort((a, b) => a.q.z - b.q.z || a.i - b.i)) {                      // from the back of the table to the front
     const q = p.q, l = q.lift || 0;
     if (sc.ball && sc.ball.cup === p.i) {                                                          // the ball, on the mat under its lifted cup
       const rad = p.cw * 0.2;
-      c.beginPath(); c.arc(p.x, p.y - rad * 0.95, rad, 0, Math.PI * 2); c.fillStyle = SHELLV.ball; c.fill(); c.lineWidth = Math.max(2.2, p.cw * 0.055); c.strokeStyle = Pal.ink; c.stroke();
-      c.beginPath(); c.arc(p.x - rad * 0.32, p.y - rad * 1.3, rad * 0.26, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill();
+      c.beginPath(); c.arc(p.x, p.y - rad * 0.95, rad, 0, Math.PI * 2); c.fillStyle = Pal.green; c.fill(); c.lineWidth = Math.max(2.2, p.cw * 0.055); c.strokeStyle = Pal.ink; c.stroke();
     }
     const fast = Math.abs(q.v);
     if (fast > 2.2 && !REDUCED) {                                                                  // a fast slide: two streaks behind the cup

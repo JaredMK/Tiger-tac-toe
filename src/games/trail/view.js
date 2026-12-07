@@ -35,11 +35,14 @@ const line = (n, cells) => cells.map(([r, c], i) => `${i ? 'L' : 'M'}${xy(n, r, 
 function board(mini, o) {                                          // o: { tr (the trails to draw), by, fresh: { p, from (the cells that are new), t }, gone: { p, cells, t }, dots, lined }
   const n = mini.n, W = n * U; let s = `<svg class="tlsvg" viewBox="-1 -1 ${W + 2} ${W + 2}" aria-hidden="true"><rect class="tlbg" x="0" y="0" width="${W}" height="${W}" rx="2"/><rect class="tlfar X" x="0" y="0" width="${W}" height="${U}"/><rect class="tlfar O" x="0" y="${W - U}" width="${W}" height="${U}"/>`;
   for (let k = 1; k < n; k++) s += `<path class="tlgrid" d="M${k * U} 0V${W}M0 ${k * U}H${W}"/>`;
+  // (every trail lies on an ink casing, .tlcase, drawn under it and timed with it: the art pass, December 2026; a trail being rubbed out has none)
   if (o.gone) s += `<path ${lateAt('tltrail gone ' + o.gone.p, o.gone.t, 'tlfade')} d="${line(n, o.gone.cells)}"/>`;
   for (const p of ['X', 'O']) {
     const cells = o.tr[p], f = o.fresh && o.fresh.p === p ? o.fresh : null, old = f ? cells.slice(0, f.from) : cells;
-    if (old.length > 1) s += `<path class="tltrail ${p}" d="${line(n, old)}"/>`;
-    if (f) cells.slice(f.from).forEach((q, k) => { s += `<path ${lateAt('tltrail ' + p, f.t + k * TRAIL.step, 'tlin')} d="${line(n, [cells[f.from + k - 1], q])}"/>`; });
+    let cs = '', tr = '';
+    if (old.length > 1) { cs += `<path class="tlcase" d="${line(n, old)}"/>`; tr += `<path class="tltrail ${p}" d="${line(n, old)}"/>`; }
+    if (f) cells.slice(f.from).forEach((q, k) => { const d = line(n, [cells[f.from + k - 1], q]); cs += `<path ${lateAt('tlcase', f.t + k * TRAIL.step, 'tlin')} d="${d}"/>`; tr += `<path ${lateAt('tltrail ' + p, f.t + k * TRAIL.step, 'tlin')} d="${d}"/>`; });
+    s += cs + tr;
     const lateHead = f && f.t != null ? f.t + (cells.length - f.from) * TRAIL.step : null, [hx, hy] = xy(n, ...cells[cells.length - 1]);
     if (f && f.from > 0 && f.t != null) { const [ox, oy] = xy(n, ...cells[f.from - 1]); s += `<g transform="translate(${ox} ${oy})"><g ${lateAt('tlhead was ' + p, lateHead, 'tlhide')}><circle r="3.800"/>${markSvgG(p, 2)}</g></g>`; }
     // (the head's place on its own outer group: its pop-in, the shared .appear, animates a CSS transform, which on the same
@@ -74,7 +77,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 // The miniature: the board with both trails, beside each player's rows crossed as a bar.
 export function miniature(mini, final) {
   const n = mini.n, W = n * U, rows = p => Math.abs(trailHead(mini, p)[0] - (p === 'X' ? 0 : n - 1));
-  const art = `<svg class="ttl" viewBox="-1 -1 ${W + 2} ${W + 2}"><rect class="tlbg" x="0" y="0" width="${W}" height="${W}" rx="3"/>${['X', 'O'].map(p => `${mini.tr[p].length > 1 ? `<path class="tltrail ${p}" d="${line(n, mini.tr[p])}"/>` : ''}<circle class="ttlh ${p}" cx="${xy(n, ...trailHead(mini, p))[0]}" cy="${xy(n, ...trailHead(mini, p))[1]}" r="4"/>`).join('')}</svg>`;
+  const art = `<svg class="ttl" viewBox="-1 -1 ${W + 2} ${W + 2}"><rect class="tlbg" x="0" y="0" width="${W}" height="${W}" rx="3"/>${['X', 'O'].map(p => `${mini.tr[p].length > 1 ? `<path class="tlcase" d="${line(n, mini.tr[p])}"/><path class="tltrail ${p}" d="${line(n, mini.tr[p])}"/>` : ''}<circle class="ttlh ${p}" cx="${xy(n, ...trailHead(mini, p))[0]}" cy="${xy(n, ...trailHead(mini, p))[1]}" r="4"/>`).join('')}</svg>`;
   return thumbArt(art, barRows({ X: rows('X'), O: rows('O') }, n - 1), 'ttlw', `Trail Race: X ${rows('X')}, O ${rows('O')} of ${n - 1} rows`);
 }
 export function moveText(f, who) { const s = f.tl; return !s ? `${who} moved` : `${who} grew their trail by ${s.path.length}${s.wipe ? (s.wipe === s.by ? ' and boxed itself in' : ' and boxed the other trail in') : ''}`; }

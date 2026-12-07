@@ -62,10 +62,9 @@ const go = stage('canvas.fmcv', (c, W, H, now) => {
   const { mini, a, cfg } = src, P = runColours(), G = fmGeom(cfg.w), u = W / G.vw, X = x => (G.x0 + x) * u, Y = y => (G.y0 + y) * u, col = src.by === 'O' ? P.O : P.X;
   c.clearRect(0, 0, W, H);
   // the jar: its glass, its rim's lip and its foot
-  const jx = X(0), jy = Y(0), jw = cfg.w * u, jh = FM.h * u, lw = Math.max(2.5, 1.1 * u);
+  const jx = X(0), jy = Y(0), jw = cfg.w * u, jh = FM.h * u, lw = Math.max(3, 1.1 * u);
   c.fillStyle = 'rgba(22,18,16,.16)'; c.beginPath(); c.ellipse(W / 2, Y(FM.h) + BASE * 0.55 * u, jw * 0.56, BASE * 0.5 * u, 0, 0, 7); c.fill();
-  const glass = c.createLinearGradient(jx, 0, jx + jw, 0); glass.addColorStop(0, '#cfeaf5'); glass.addColorStop(0.5, '#eaf7fc'); glass.addColorStop(1, '#c6e3f0');
-  c.fillStyle = glass; c.beginPath(); c.rect(jx, jy - 4 * u, jw, jh + 4 * u); c.fill();
+  c.fillStyle = P.glass; c.beginPath(); c.rect(jx, jy - 4 * u, jw, jh + 4 * u); c.fill();   // (flat: the glass token, no sheen)
   // the fruit: the drop's frame at this moment, else the jar as it stands
   const g = a ? a.fm : null, rp = g ? replayOf(g) : null, at = g ? fxAt('move', a) : null, t = g ? (at == null ? Infinity : Math.max(0, now - at)) : 0;
   let list, more = false;
@@ -80,8 +79,7 @@ const go = stage('canvas.fmcv', (c, W, H, now) => {
     fruit(c, q[2], X(q[0]), Y(q[1]) + (1 - sq) * q[3] * u, q[3] * u * pop, q[0] / q[3], sq, P);
   }
   c.restore();
-  // the glass over the fruit: a shine, the walls, the rim
-  c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(jx + jw * 0.07, jy + jh * 0.06, jw * 0.045, jh * 0.7); c.fillRect(jx + jw * 0.14, jy + jh * 0.1, jw * 0.02, jh * 0.4);
+  // the glass over the fruit: the walls, the rim
   c.strokeStyle = P.ink; c.lineWidth = lw; c.lineJoin = 'round'; c.lineCap = 'round';
   c.beginPath(); c.moveTo(jx - lw / 2 - 2.2 * u, jy - 5.5 * u); c.lineTo(jx - lw / 2, jy - 2.5 * u); c.lineTo(jx - lw / 2, jy + jh + lw / 2); c.lineTo(jx + jw + lw / 2, jy + jh + lw / 2); c.lineTo(jx + jw + lw / 2, jy - 2.5 * u); c.lineTo(jx + jw + lw / 2 + 2.2 * u, jy - 5.5 * u); c.stroke();
   c.strokeStyle = 'rgba(22,18,16,.3)'; c.lineWidth = Math.max(1, 0.5 * u); c.setLineDash([2.4 * u, 2.4 * u]); c.beginPath(); c.moveTo(jx + 2 * u, jy); c.lineTo(jx + jw - 2 * u, jy); c.stroke(); c.setLineDash([]);
@@ -104,8 +102,8 @@ const go = stage('canvas.fmcv', (c, W, H, now) => {
   if (src.next != null) {
     const bx = W - 10.5 * u, by = 9 * u, r = 4.4 * u;
     c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.6, 0.6 * u); c.beginPath(); c.arc(bx, by + 2.5 * u, 8.6 * u, 0, 7); c.fill(); c.stroke();
-    fruit(c, src.next, bx, by + 4.6 * u, r, 0, 1, P);
-    c.font = `700 ${Math.max(9, Math.round(3.6 * u))}px "Comic Neue", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText('NEXT', bx, by - 3.9 * u);
+    fruit(c, src.next, bx, by + 5.1 * u, r, 0, 1, P);
+    c.font = `400 ${Math.max(14, Math.round(4.6 * u))}px Bangers, "Luckiest Guy", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText('NEXT', bx, by - 3.3 * u);
   }
   return more || !!drag;
 });

@@ -13,11 +13,13 @@ import { barRows, ptsTally } from '../../ui/tok.js';
 
 export const ownLine = true;
 export const hold = f => (f.rl3 && f.rl3.wins ? Math.max(0, f.rl3.wins.length - 1) * REELS.line : 0);
+// The pictures (the art pass, December 2026): flat fills from the style tokens with an ink outline, coloured by class in
+// styles.css (.frsym .frf0..3), never a player's red or yellow: berry cherries, a green-gold lemon, an orange bell, a blue star.
 const ART = [
-  '<path d="M20 5c-2 6-7 9-9 16M20 5c1 6 5 10 9 15" fill="none" stroke="#2e7d32" stroke-width="2.6" stroke-linecap="round"/><path d="M20 5c4-3 9-2 11 1-4 2-8 2-11-1z" fill="#43a047" stroke="#161210" stroke-width="1.6"/><circle cx="11" cy="27" r="8" fill="#e53935" stroke="#161210" stroke-width="2.4"/><circle cx="29" cy="26" r="8" fill="#e53935" stroke="#161210" stroke-width="2.4"/><path d="M7 24c1-2 3-3 5-3M25 23c1-2 3-3 5-3" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>',
-  '<path d="M4 21c1-9 9-15 17-14 5 0 8-3 11-2 3 2 4 6 3 10-1 9-8 17-18 17-5 0-8 2-11 0-3-3-3-7-2-11z" fill="#fdd835" stroke="#161210" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 20c1-4 5-7 9-7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
-  '<path d="M20 5c-7 0-11 5-11 13 0 6-3 8-5 11h32c-2-3-5-5-5-11 0-8-4-13-11-13z" fill="#ffb300" stroke="#161210" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="33" r="3.4" fill="#8d6e63" stroke="#161210" stroke-width="2"/><path d="M14 14c1-3 3-5 6-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M6 25h28" stroke="#161210" stroke-width="2"/>',
-  '<path d="M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.400 9.700 34.200l2.400-11.400-8.600-7.900 11.600-1.300z" fill="#4fc3f7" stroke="#161210" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 15l5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+  '<path class="frst" d="M20 5c-2 6-7 9-9 16M20 5c1 6 5 10 9 15"/><path class="frlf" d="M20 5c4-3 9-2 11 1-4 2-8 2-11-1z"/><circle class="frf0" cx="11" cy="27" r="8"/><circle class="frf0" cx="29" cy="26" r="8"/><path class="frhl" d="M7 24c1-2 3-3 5-3M25 23c1-2 3-3 5-3"/>',
+  '<path class="frf1" d="M4 21c1-9 9-15 17-14 5 0 8-3 11-2 3 2 4 6 3 10-1 9-8 17-18 17-5 0-8 2-11 0-3-3-3-7-2-11z"/><path class="frhl" d="M11 20c1-4 5-7 9-7"/>',
+  '<path class="frf2" d="M20 5c-7 0-11 5-11 13 0 6-3 8-5 11h32c-2-3-5-5-5-11 0-8-4-13-11-13z"/><circle class="frcl" cx="20" cy="33" r="3.4"/><path class="frhl" d="M14 14c1-3 3-5 6-5"/><path class="frbd" d="M6 25h28"/>',
+  '<path class="frf3" d="M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.400 9.700 34.200l2.400-11.400-8.600-7.900 11.600-1.300z"/><path class="frhl" d="M15 15l5-5"/>',
 ];
 export const reelSvg = (k, cls) => `<svg class="frsym${cls ? ' ' + cls : ''}" viewBox="0 0 40 40" aria-hidden="true">${k == null || k < 0 ? '<text x="20" y="29" text-anchor="middle" class="frq">?</text>' : ART[k]}</svg>`;
 const SPINS = 9;                                                  // the pictures a spinning reel runs past before its own three

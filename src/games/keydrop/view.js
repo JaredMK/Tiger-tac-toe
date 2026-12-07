@@ -72,16 +72,20 @@ export const actions = { 'ky-hold': () => {} };                    // (the hold 
 // ---- the drawing ----
 const clamp = u => (u <= 0 ? 0 : u >= 1 ? 1 : u), ease = u => { const k = clamp(u); return 1 - (1 - k) * (1 - k); };
 const kindOf = i => (i * 5 + 2) % KEYD.kinds;
-const FILL = ['#b06cf0', '#31c6b4', '#6fcf5a', '#58a8cf', '#ff9f43', '#ff7ab8'];
+// The machine's colours are the page's tokens (runColours), flat: a cabinet-blue wall, wood shelves, glass-pale plates and key.
+const fill = (P, kind) => [P.purple, P.teal, P.green, P.sky, P.gold, P.pink][kind];
+const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+let KY = null;
+const kyCols = P => KY || (KY = { cab: mixHex(P.cabinet, P.ink, 0.35), wall: P.cabinet, dot: mixHex(P.cabinet, P.paper, 0.14), box: mixHex(P.cabinet, P.ink, 0.7), lip: mixHex(P.cabinet, P.ink, 0.5), shade: mixHex(P.cabinet, P.ink, 0.3), plug: mixHex(P.glass, P.ink, 0.4), plugIn: mixHex(P.glass, P.ink, 0.6), plugHole: mixHex(P.glass, P.ink, 0.78) });
 function drawPrize(c, u, kind, x, y, r, P, rot) {                 // a prize about (x, y) in canvas units, r its half size: star, gem, ball, gift, crown, heart
   c.save(); c.translate(x, y); if (rot) c.rotate(rot);
-  c.fillStyle = FILL[kind]; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.2, u * 0.55); c.lineJoin = 'round';
+  c.fillStyle = fill(P, kind); c.strokeStyle = P.ink; c.lineWidth = Math.max(1.2, u * 0.55); c.lineJoin = 'round';
   c.beginPath();
   if (kind === 0) { for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * 0.48 : r * 1.05, an = -Math.PI / 2 + k * Math.PI / 5; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.closePath(); c.fill(); c.stroke(); }
   else if (kind === 1) { c.moveTo(-r, -r * 0.25); c.lineTo(-r * 0.5, -r * 0.85); c.lineTo(r * 0.5, -r * 0.85); c.lineTo(r, -r * 0.25); c.lineTo(0, r); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-r, -r * 0.25); c.lineTo(r, -r * 0.25); c.moveTo(-r * 0.35, -r * 0.25); c.lineTo(0, r); c.lineTo(r * 0.35, -r * 0.25); c.stroke(); }
-  else if (kind === 2) { c.arc(0, 0, r * 0.95, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, -r * 0.95); c.quadraticCurveTo(r * 0.75, 0, 0, r * 0.95); c.quadraticCurveTo(-r * 0.2, 0, 0, -r * 0.95); c.fill(); c.stroke(); }
-  else if (kind === 3) { c.rect(-r * 0.9, -r * 0.55, r * 1.8, r * 1.5); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.rect(-r * 0.2, -r * 0.55, r * 0.4, r * 1.5); c.fill(); c.stroke(); c.beginPath(); c.arc(-r * 0.32, -r * 0.75, r * 0.3, 0, 7); c.arc(r * 0.32, -r * 0.75, r * 0.3, 0, 7); c.fill(); c.stroke(); }
-  else if (kind === 4) { c.moveTo(-r, r * 0.8); c.lineTo(-r, -r * 0.6); c.lineTo(-r * 0.45, 0); c.lineTo(0, -r * 0.9); c.lineTo(r * 0.45, 0); c.lineTo(r, -r * 0.6); c.lineTo(r, r * 0.8); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, r * 0.3, r * 0.2, 0, 7); c.fill(); c.stroke(); }
+  else if (kind === 2) { c.arc(0, 0, r * 0.95, 0, 7); c.fill(); c.stroke(); c.fillStyle = P.paper; c.beginPath(); c.moveTo(0, -r * 0.95); c.quadraticCurveTo(r * 0.75, 0, 0, r * 0.95); c.quadraticCurveTo(-r * 0.2, 0, 0, -r * 0.95); c.fill(); c.stroke(); }
+  else if (kind === 3) { c.rect(-r * 0.9, -r * 0.55, r * 1.8, r * 1.5); c.fill(); c.stroke(); c.fillStyle = P.paper; c.beginPath(); c.rect(-r * 0.2, -r * 0.55, r * 0.4, r * 1.5); c.fill(); c.stroke(); c.beginPath(); c.arc(-r * 0.32, -r * 0.75, r * 0.3, 0, 7); c.arc(r * 0.32, -r * 0.75, r * 0.3, 0, 7); c.fill(); c.stroke(); }
+  else if (kind === 4) { c.moveTo(-r, r * 0.8); c.lineTo(-r, -r * 0.6); c.lineTo(-r * 0.45, 0); c.lineTo(0, -r * 0.9); c.lineTo(r * 0.45, 0); c.lineTo(r, -r * 0.6); c.lineTo(r, r * 0.8); c.closePath(); c.fill(); c.stroke(); c.fillStyle = P.paper; c.beginPath(); c.arc(0, r * 0.3, r * 0.2, 0, 7); c.fill(); c.stroke(); }
   else { c.moveTo(0, r * 0.95); c.bezierCurveTo(-r * 1.5, -r * 0.1, -r * 0.7, -r * 1.2, 0, -r * 0.4); c.bezierCurveTo(r * 0.7, -r * 1.2, r * 1.5, -r * 0.1, 0, r * 0.95); c.closePath(); c.fill(); c.stroke(); }
   c.restore();
 }
@@ -90,7 +94,7 @@ function drawKey(c, u, x, y, P, k, col, turn) {                   // its tip at 
   const shape = () => { c.beginPath(); c.rect(0, -0.85, 6.6, 1.7); c.rect(1, 0.85, 1.2, 1.6); c.rect(3, 0.85, 1.2, 1.1); c.moveTo(12, 0); c.arc(9.2, 0, 2.8, 0, 7); };
   c.save(); c.translate(x + off, y + off); c.rotate(Math.PI * 0.75); c.scale(s, s); c.fillStyle = 'rgba(22,18,16,.28)'; shape(); c.fill(); c.restore();
   c.save(); c.translate(x, y); c.rotate(Math.PI * 0.75); c.scale(s, s * sy);
-  c.fillStyle = '#e9edf5'; c.strokeStyle = P.ink; c.lineWidth = 0.62; c.lineJoin = 'round'; shape(); c.fill(); c.stroke();
+  c.fillStyle = P.glass; c.strokeStyle = P.ink; c.lineWidth = 0.62; c.lineJoin = 'round'; shape(); c.fill(); c.stroke();
   c.fillStyle = col; c.beginPath(); c.arc(9.2, 0, 1.7, 0, 7); c.fill(); c.stroke(); c.fillStyle = P.paper; c.beginPath(); c.arc(9.2, 0, 0.65, 0, 7); c.fill(); c.stroke();
   c.restore();
 }
@@ -103,24 +107,25 @@ const go = stage('canvas.kydcv', (c, W, H, now) => {
   const t = s ? (at == null ? Infinity : now - at) + (own ? pre : 0) : 0, land = pre + KEYD.push, tk = t - land;
   // the cabinet, its wall and the prize box
   c.clearRect(0, 0, W, H);
-  c.fillStyle = '#2b3a6b'; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#4f79c7'; c.strokeStyle = P.ink; c.lineWidth = u * 0.8; c.beginPath(); c.rect(3 * u, Y(KEYV.top - 1.5), 94 * u, (KEYV.top - 1.5 - 1) * u); c.fill(); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.09)'; for (let yy = 4; yy < KEYV.top - 2; yy += 4) for (let xx = 5 + (yy % 8 ? 2 : 0); xx < 96; xx += 4) { c.beginPath(); c.arc(xx * u, Y(yy), u * 0.55, 0, 7); c.fill(); }
-  c.fillStyle = '#151c36'; c.strokeStyle = P.ink; c.beginPath(); c.rect(6 * u, Y(-2), 88 * u, 10.5 * u); c.fill(); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(8 * u, Y(-3), 84 * u, 1.4 * u);
+  const K = kyCols(P);
+  c.fillStyle = K.cab; c.fillRect(0, 0, W, H);
+  c.fillStyle = K.wall; c.strokeStyle = P.ink; c.lineWidth = u * 0.8; c.beginPath(); c.rect(3 * u, Y(KEYV.top - 1.5), 94 * u, (KEYV.top - 1.5 - 1) * u); c.fill(); c.stroke();
+  c.fillStyle = K.dot; for (let yy = 4; yy < KEYV.top - 2; yy += 4) for (let xx = 5 + (yy % 8 ? 2 : 0); xx < 96; xx += 4) { c.beginPath(); c.arc(xx * u, Y(yy), u * 0.55, 0, 7); c.fill(); }
+  c.fillStyle = K.box; c.strokeStyle = P.ink; c.beginPath(); c.rect(6 * u, Y(-2), 88 * u, 10.5 * u); c.fill(); c.stroke();
+  c.fillStyle = K.lip; c.fillRect(8 * u, Y(-3), 84 * u, 1.4 * u);
   const hx = i => keydHole(mini, i).x * u, hy = i => Y(keydHole(mini, i).y), py = i => Y(keydHole(mini, i).y + 4.6 * sc + 1.6 + pr);
   const falling = s && s.hit >= 0 ? s.hit : -1, won = []; for (let i = 0; i < n; i++) if (!wall[i]) won.push(i);
   const slot = k => ({ x: (14 + (k + 0.5) * 72 / Math.max(4, won.length)) * u, y: Y(-7.6) });
   for (let i = 0; i < n; i++) {
     const X0 = hx(i), Y0 = hy(i), on = wall[i] || (i === falling && tk < 0), plugged = !wall[i] && !(i === falling && tk < KEYD.drop * 0.3);
-    c.fillStyle = 'rgba(22,30,70,.42)'; c.beginPath(); c.rect(X0 - 10.5 * sc * u, py(i) - (pr + 1.6) * u, 21 * sc * u, (2 * pr + 3.2) * u); c.fill();
-    c.fillStyle = '#c58a4a'; c.strokeStyle = P.ink; c.lineWidth = u * 0.55; c.beginPath(); c.rect(X0 - 11.5 * sc * u, Y0 - (4.6 * sc + 1.6) * u, 23 * sc * u, 1.6 * u); c.fill(); c.stroke();
+    c.fillStyle = K.shade; c.beginPath(); c.rect(X0 - 10.5 * sc * u, py(i) - (pr + 1.6) * u, 21 * sc * u, (2 * pr + 3.2) * u); c.fill();
+    c.fillStyle = P.wood; c.strokeStyle = P.ink; c.lineWidth = u * 0.55; c.beginPath(); c.rect(X0 - 11.5 * sc * u, Y0 - (4.6 * sc + 1.6) * u, 23 * sc * u, 1.6 * u); c.fill(); c.stroke();
     const near = s && s.hit < 0 && s.near && s.hole === i && tk >= 0 && tk < 520;
     const T = cfg.tol * u, plate = Math.max(3.9 * sc * u, T * 1.45);   // the opening is the hit zone itself: within `tol` both across and up of the middle goes in (rules.js keydMeet)
-    c.fillStyle = plugged ? '#7f8696' : '#e3e7ef'; c.beginPath(); c.arc(X0, Y0, plate, 0, 7); c.fill(); c.stroke();
-    if (near) { c.save(); c.globalAlpha = 1 - tk / 520; c.strokeStyle = '#ff9f43'; c.lineWidth = u * 1.1; c.beginPath(); c.arc(X0, Y0, plate + (0.7 + tk / 130) * u, 0, 7); c.stroke(); c.restore(); }
-    c.fillStyle = plugged ? '#5b6170' : '#22283d'; c.strokeStyle = plugged ? '#4a4f5c' : P.ink; c.lineWidth = u * 0.4; c.beginPath(); c.roundRect(X0 - T, Y0 - T, 2 * T, 2 * T, T * 0.35); c.fill(); c.stroke();   // the opening, the hit zone's own size
-    const hr = T * 0.42; c.fillStyle = plugged ? '#3b3f4a' : '#05060a'; c.beginPath(); c.arc(X0, Y0 - hr * 0.55, hr, 0, 7); c.fill(); c.beginPath(); c.moveTo(X0 - hr * 0.45, Y0 - hr * 0.3); c.lineTo(X0 + hr * 0.45, Y0 - hr * 0.3); c.lineTo(X0 + hr * 0.75, Y0 + hr * 1.55); c.lineTo(X0 - hr * 0.75, Y0 + hr * 1.55); c.closePath(); c.fill();
+    c.fillStyle = plugged ? K.plug : P.glass; c.beginPath(); c.arc(X0, Y0, plate, 0, 7); c.fill(); c.stroke();
+    if (near) { c.save(); c.globalAlpha = 1 - tk / 520; c.strokeStyle = P.paper; c.lineWidth = u * 1.1; c.beginPath(); c.arc(X0, Y0, plate + (0.7 + tk / 130) * u, 0, 7); c.stroke(); c.restore(); }
+    c.fillStyle = plugged ? K.plugIn : K.box; c.strokeStyle = plugged ? K.plugHole : P.ink; c.lineWidth = u * 0.4; c.beginPath(); c.roundRect(X0 - T, Y0 - T, 2 * T, 2 * T, T * 0.35); c.fill(); c.stroke();   // the opening, the hit zone's own size
+    const hr = T * 0.42; c.fillStyle = plugged ? K.plugHole : P.ink; c.beginPath(); c.arc(X0, Y0 - hr * 0.55, hr, 0, 7); c.fill(); c.beginPath(); c.moveTo(X0 - hr * 0.45, Y0 - hr * 0.3); c.lineTo(X0 + hr * 0.45, Y0 - hr * 0.3); c.lineTo(X0 + hr * 0.75, Y0 + hr * 1.55); c.lineTo(X0 - hr * 0.75, Y0 + hr * 1.55); c.closePath(); c.fill();
     if (on) { const rock = i === falling && t >= pre + KEYD.push * 0.7 ? Math.sin((t - pre) / 38) * 0.16 : 0; drawPrize(c, u, kindOf(i), X0, py(i), pr * u, P, rock); }
   }
   won.forEach((i, k) => { if (i !== falling || tk >= KEYD.drop) { const q = slot(k); drawPrize(c, u, kindOf(i), q.x, q.y, 3.6 * u, P, (k % 2 ? 0.25 : -0.2)); } });
@@ -138,9 +143,9 @@ const go = stage('canvas.kydcv', (c, W, H, now) => {
     if (aim.phase === 4) push = 0.12 + 0.05 * Math.sin(tt / 90);
     more = true;
   }
-  c.strokeStyle = '#151c36'; c.lineCap = 'round'; c.lineWidth = u * 2.2; c.beginPath(); c.moveTo(KEYD.x0 * u, Y(KEYD.y0)); c.lineTo(KEYD.max * u, Y(KEYD.y0)); c.stroke();
-  c.strokeStyle = 'rgba(21,28,54,.34)'; c.lineWidth = u * 1.3; c.beginPath(); c.moveTo(kx * u, Y(KEYD.y0)); c.lineTo(kx * u, Y(KEYD.max)); c.stroke();
-  c.fillStyle = '#9aa3b8'; c.strokeStyle = P.ink; c.lineWidth = u * 0.55; c.lineCap = 'butt'; c.beginPath(); c.rect((kx - 2.6) * u, Y(KEYD.y0) - 2 * u, 5.2 * u, 4 * u); c.fill(); c.stroke();
+  c.strokeStyle = K.box; c.lineCap = 'round'; c.lineWidth = u * 2.2; c.beginPath(); c.moveTo(KEYD.x0 * u, Y(KEYD.y0)); c.lineTo(KEYD.max * u, Y(KEYD.y0)); c.stroke();
+  c.strokeStyle = K.shade; c.lineWidth = u * 1.3; c.beginPath(); c.moveTo(kx * u, Y(KEYD.y0)); c.lineTo(kx * u, Y(KEYD.max)); c.stroke();
+  c.fillStyle = P.stone; c.strokeStyle = P.ink; c.lineWidth = u * 0.55; c.lineCap = 'butt'; c.beginPath(); c.rect((kx - 2.6) * u, Y(KEYD.y0) - 2 * u, 5.2 * u, 4 * u); c.fill(); c.stroke();
   if (!s && aim && src.mine && aim.sq === src.zoom && aim.phase < 4) {   // which way the next hold goes: chevrons along that rail, in the mover's colour
     const upw = aim.phase >= 2, ph = (now / 420) % 1;
     c.save(); c.strokeStyle = col; c.lineWidth = u * 1.5; c.lineCap = 'round'; c.lineJoin = 'round';
@@ -156,8 +161,8 @@ const go = stage('canvas.kydcv', (c, W, H, now) => {
     if (tk < 380) {
       const k2 = tk / 380, ex = h ? (h.x + dx / dl * 2.2 * sc) * u : s.x * u, ey = h ? Y(h.y + dy / dl * 2.2 * sc) : Y(s.y);
       c.save(); c.globalAlpha = 1 - k2; c.lineCap = 'round';
-      if (h) { c.strokeStyle = '#ffe14d'; c.lineWidth = u * 1.15; for (let k = 0; k < 7; k++) { const an = Math.atan2(-dy, dx) + (k - 3) * 0.42, r0 = (1 + k2 * 2.5) * u, r1b = (3 + k2 * 6 + (k % 2) * 1.5) * u; c.beginPath(); c.moveTo(ex + Math.cos(an) * r0, ey + Math.sin(an) * r0); c.lineTo(ex + Math.cos(an) * r1b, ey + Math.sin(an) * r1b); c.stroke(); } }
-      else { c.fillStyle = '#fff'; c.strokeStyle = P.ink; c.lineWidth = u * 0.5; c.beginPath(); for (let k = 0; k < 16; k++) { const rr = (k % 2 ? 2 : 4.2) * (0.6 + k2 * 0.7) * u, an = k * Math.PI / 8; c.lineTo(ex + Math.cos(an) * rr, ey + Math.sin(an) * rr); } c.closePath(); c.fill(); c.stroke(); }
+      if (h) { c.strokeStyle = P.paper; c.lineWidth = u * 1.15; for (let k = 0; k < 7; k++) { const an = Math.atan2(-dy, dx) + (k - 3) * 0.42, r0 = (1 + k2 * 2.5) * u, r1b = (3 + k2 * 6 + (k % 2) * 1.5) * u; c.beginPath(); c.moveTo(ex + Math.cos(an) * r0, ey + Math.sin(an) * r0); c.lineTo(ex + Math.cos(an) * r1b, ey + Math.sin(an) * r1b); c.stroke(); } }
+      else { c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = u * 0.5; c.beginPath(); for (let k = 0; k < 16; k++) { const rr = (k % 2 ? 2 : 4.2) * (0.6 + k2 * 0.7) * u, an = k * Math.PI / 8; c.lineTo(ex + Math.cos(an) * rr, ey + Math.sin(an) * rr); } c.closePath(); c.fill(); c.stroke(); }
       c.restore();
     }
   }

@@ -9,7 +9,7 @@ import { markSvgG } from '../../ui/thumbs.js';
 // blob takes the colour in a ripple out from its start, then the cells it grabs join it wave by wave, each with a
 // token dropping on; the count by the name and the bar under the grid run on as the waves land. Pressing a colour
 // rings the cells it would grab (the stylesheet's :has rule: no control changes).
-const FLOOD_COL = ['#3d7fe0', '#21b2a6', '#8d5bd8', '#86c440', '#f06aa8'];
+const FLOOD_COL = ['#4a63ad', '#3f9a95', '#9a7fd1', '#4e9d3a', '#f58aa8'];   // the shared tokens' values (ui/styles.css :root): --felt-blue, --felt-teal, --purple, --green, --felt-pink; never a player's red or yellow
 const FLOOD_NAMES = ['blue', 'teal', 'purple', 'green', 'pink'];
 // The move's moments (ms from the move; rules.js FLOOD_MS and flashMs): the blob is dyed by `wave0`, the k-th wave of
 // grabbed cells joins at wave0 + k * step, and the move is over at `end` (a win's payoff runs from there).

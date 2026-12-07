@@ -111,8 +111,9 @@ const groundAt = (H, x) => { const i = Math.max(0, Math.min(H.length - 1, Math.f
 const tiltAt = (H, x) => { const i = Math.round(x), a = H[Math.max(0, i - 2)], b = H[Math.min(H.length - 1, i + 2)]; return Math.max(-0.32, Math.min(0.32, Math.atan2(b - a, 4))); };
 // A tank about its middle (px, py: the hull's middle, TANK.cy above its ground), u px a field unit: tracks, hull, a
 // domed turret with the player's drawn mark, the barrel at `ang` degrees (shortened by `kick` as it recoils).
+const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };   // (the scene's shades are mixes of the page's tokens)
 function drawTank(c, u, P, px, py, tilt, p, ang, kick, wreck) {
-  const col = wreck ? '#8a8f98' : p === 'O' ? P.O : P.X, dark = wreck ? '#5d626b' : p === 'O' ? '#c99400' : '#b02f1b', lw = Math.max(1.4, u * 0.42);
+  const col = wreck ? P.stone : p === 'O' ? P.O : P.X, dark = mixHex(col, P.ink, wreck ? 0.35 : 0.2), lw = Math.max(1.4, u * 0.42);
   const rad = ang * Math.PI / 180, bl = TANK.len * u * (1 - 0.28 * kick), bx = Math.cos(rad), by = -Math.sin(rad);
   c.save(); c.translate(px - bx * kick * 0.7 * u, py - by * kick * 0.7 * u); c.lineJoin = 'round'; c.lineCap = 'round';
   // the barrel (in the field's own frame: the shot's angle), behind the turret
@@ -122,18 +123,18 @@ function drawTank(c, u, P, px, py, tilt, p, ang, kick, wreck) {
   c.rotate(-tilt);
   const g = TANK.cy * u;                                           // the ground under the middle, in the tank's frame
   c.lineWidth = lw; c.strokeStyle = P.ink;
-  c.fillStyle = '#3b4150'; c.beginPath(); c.roundRect(-4.7 * u, g - 2 * u, 9.4 * u, 2 * u, u); c.fill(); c.stroke();   // the tracks
-  c.fillStyle = '#aab3c2'; for (let k = -3; k <= 3; k += 2) { c.beginPath(); c.arc(k * 1.1 * u, g - u, 0.55 * u, 0, 7); c.fill(); }
+  c.fillStyle = mixHex(P.ink, P.stone, 0.25); c.beginPath(); c.roundRect(-4.7 * u, g - 2 * u, 9.4 * u, 2 * u, u); c.fill(); c.stroke();   // the tracks
+  c.fillStyle = P.stone; for (let k = -3; k <= 3; k += 2) { c.beginPath(); c.arc(k * 1.1 * u, g - u, 0.55 * u, 0, 7); c.fill(); }
   c.fillStyle = col; c.beginPath(); c.moveTo(-4.2 * u, g - 1.9 * u); c.lineTo(-3.1 * u, g - 3.5 * u); c.lineTo(3.1 * u, g - 3.5 * u); c.lineTo(4.2 * u, g - 1.9 * u); c.closePath(); c.fill(); c.stroke();   // the hull
   c.beginPath(); c.arc(0, g - 3.4 * u, 2.25 * u, Math.PI, 0); c.closePath(); c.fill(); c.stroke();   // the turret
-  c.strokeStyle = wreck ? '#3b3f47' : P.ink; c.lineWidth = Math.max(1.3, u * 0.5); const m = 0.78 * u, my = g - 4.35 * u;   // the mark
+  c.strokeStyle = P.ink; c.lineWidth = Math.max(1.3, u * 0.5); const m = 0.78 * u, my = g - 4.35 * u;   // the mark
   c.beginPath(); if (p === 'X') { c.moveTo(-m, my - m); c.lineTo(m, my + m); c.moveTo(m, my - m); c.lineTo(-m, my + m); } else c.arc(0, my, m * 1.05, 0, 7); c.stroke();
   c.restore();
 }
 function burst(c, x, y, r, n, inner, rot) { c.beginPath(); for (let k = 0; k < n * 2; k++) { const rr = k % 2 ? r * inner : r, an = (rot || 0) + k * Math.PI / n; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } c.closePath(); }
 function cloud(c, x, y, s, P) {                                 // three puffs on a flat base, outlined
   const parts = [[-0.9, 0, 0.5], [-0.25, -0.4, 0.64], [0.55, -0.22, 0.56], [1.1, 0.08, 0.4]], lw = Math.max(1.4, s * 0.1);
-  for (const [col, g] of [[P.ink, lw], ['#fff', 0]]) {
+  for (const [col, g] of [[P.ink, lw], [P.paper, 0]]) {
     c.fillStyle = col;
     for (const [dx, dy, r] of parts) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s + g, 0, 7); c.fill(); }
     c.beginPath(); c.roundRect(x - 1.3 * s - g, y - 0.05 * s - g, 2.75 * s + 2 * g, 0.52 * s + 2 * g, 0.26 * s + g); c.fill();
@@ -150,7 +151,7 @@ const go = stage('canvas.tkcv', (c, W, H, now) => {
   c.save(); c.clearRect(0, 0, W, H);
   if (shake) c.translate(Math.sin(tb / 17) * shake, Math.cos(tb / 13) * shake * 0.7);
   // the sky, its clouds drifting with the wind, the wind's sign
-  const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#7cc6ea'); sky.addColorStop(1, '#e4f5fb'); c.fillStyle = sky; c.fillRect(-8, -8, W + 16, H + 16);
+  const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, P.sky); sky.addColorStop(1, P.glass); c.fillStyle = sky; c.fillRect(-8, -8, W + 16, H + 16);
   for (let k = 0; k < 3; k++) { const sp = (0.4 + wind * 0.5) * (0.8 + k * 0.25), span = W + 120, x0 = ((k * 0.37 * span + now / 1000 * sp * u) % span + span) % span - 60; cloud(c, x0, (10 + k * 9 + (k === 1 ? 14 : 0)) * u * 0.9 + 26, (5.5 + k * 1.2) * u, P); }
   // the trails: each player's last shot, dotted; the mover's own the stronger; a shot in flight as far as it has flown
   const dots = (pts, col, alpha, upTo) => { c.save(); c.globalAlpha = alpha; c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = 1; const n = upTo == null ? pts.length : Math.min(pts.length, upTo); for (let k = 0; k < n; k++) { const q = pts[k], yy = Y(q[1]); if (yy < -4) continue; c.beginPath(); c.arc(X(q[0]), yy, Math.max(1.6, 0.5 * u), 0, 7); c.fill(); c.stroke(); } c.restore(); };
@@ -160,13 +161,13 @@ const go = stage('canvas.tkcv', (c, W, H, now) => {
     const sh = mini.sh && mini.sh[q]; if (sh) dots(trailOf(cfg, mini.wind, sh), q === 'O' ? P.O : P.X, !s && src.mine && q === by ? 0.8 : 0.32);
   }
   // the hills: earth, a grass edge with an ink line over it
-  const earth = c.createLinearGradient(0, H * 0.3, 0, H); earth.addColorStop(0, '#c08a52'); earth.addColorStop(1, '#8b5a33');
+  const earth = c.createLinearGradient(0, H * 0.3, 0, H); earth.addColorStop(0, P.wood); earth.addColorStop(1, P.wood2);
   c.fillStyle = earth; c.beginPath(); edge(c, G, X, Y); c.lineTo(W + 8, H + 8); c.lineTo(-8, H + 8); c.closePath(); c.fill();
   c.save(); c.beginPath(); edge(c, G, X, Y); c.lineTo(W + 8, H + 8); c.lineTo(-8, H + 8); c.closePath(); c.clip();
   c.fillStyle = 'rgba(70,40,18,.2)'; for (let yy = H - 3; yy > H * 0.2; yy -= 9) for (let xx = (Math.round((H - yy) / 9) % 2 ? 2 : 7); xx < W; xx += 11) { c.beginPath(); c.arc(xx, yy, 1.1, 0, 7); c.fill(); }   // (a light halftone in the earth)
   c.lineJoin = 'round'; c.lineCap = 'round'; c.translate(0, 1.1 * u);
   c.strokeStyle = P.ink; c.lineWidth = 2.4 * u + 3; c.beginPath(); edge(c, G, X, Y); c.stroke();
-  c.strokeStyle = '#63b043'; c.lineWidth = 2.4 * u; c.beginPath(); edge(c, G, X, Y); c.stroke();
+  c.strokeStyle = P.green; c.lineWidth = 2.4 * u; c.beginPath(); edge(c, G, X, Y); c.stroke();
   c.restore();
   c.strokeStyle = P.ink; c.lineWidth = Math.max(1.6, 0.5 * u); c.lineJoin = 'round'; c.beginPath(); edge(c, G, X, Y); c.stroke();
   // the tanks
@@ -198,12 +199,12 @@ const go = stage('canvas.tkcv', (c, W, H, now) => {
   let more = !s || t < T.end + 400;
   if (s && t >= T.fire) {
     const k = tank[by], rad = s.a * Math.PI / 180, mx = X(k.x) + Math.cos(rad) * (TANK.len + 0.6) * u, my = Y(k.gy + TANK.cy) - Math.sin(rad) * (TANK.len + 0.6) * u, tm = t - T.fire;
-    if (tm < TANKV.muzzle) { const g = tm / TANKV.muzzle; c.save(); c.globalAlpha = 1 - g * g; c.fillStyle = '#ffd23f'; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.2, 0.35 * u); burst(c, mx, my, (1.6 + g * 2.2) * u, 7, 0.5, rad); c.fill(); c.stroke(); c.restore(); }
+    if (tm < TANKV.muzzle) { const g = tm / TANKV.muzzle; c.save(); c.globalAlpha = 1 - g * g; c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.2, 0.35 * u); burst(c, mx, my, (1.6 + g * 2.2) * u, 7, 0.5, rad); c.fill(); c.stroke(); c.restore(); }
     // the shell on its way (above the field's top: an arrow at the edge under it)
     if (!landed) {
       const f = fl * (trail.length - 1), i = Math.min(trail.length - 2, Math.floor(f)), q0 = trail[Math.max(0, i)], q1 = trail[Math.min(trail.length - 1, i + 1)], fr = f - i, sx = X(q0[0] + (q1[0] - q0[0]) * fr), sy = Y(q0[1] + (q1[1] - q0[1]) * fr);
       if (sy < -2) { c.fillStyle = P.ink; c.beginPath(); c.moveTo(sx, 3); c.lineTo(sx - 5, 11); c.lineTo(sx + 5, 11); c.closePath(); c.fill(); }
-      else { c.fillStyle = P.ink; c.beginPath(); c.arc(sx, sy, Math.max(2.4, 0.85 * u), 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(sx - 0.25 * u, sy - 0.25 * u, Math.max(0.8, 0.28 * u), 0, 7); c.fill(); }
+      else { c.fillStyle = P.ink; c.beginPath(); c.arc(sx, sy, Math.max(2.4, 0.85 * u), 0, 7); c.fill(); }
     }
   }
   // the blast: a comic burst, dirt thrown; then each tank's damage rising off it
@@ -211,11 +212,11 @@ const go = stage('canvas.tkcv', (c, W, H, now) => {
     const ex = X(s.x), ey = Y(s.y), g = clamp(tb / TANKT.boom), R = Math.max(6, Math.min(16, cfg.blast)) * u;   // (the burst about as wide as the blast reaches)
     if (g < 1) {
       c.save(); c.globalAlpha = g < 0.6 ? 1 : 1 - (g - 0.6) / 0.4; c.lineJoin = 'round'; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.6, 0.5 * u);
-      c.fillStyle = '#ffd23f'; burst(c, ex, ey, R * (0.35 + 0.65 * ease(g * 1.8)), 11, 0.6, 0.2); c.fill(); c.stroke();
-      c.fillStyle = '#ff8a1f'; burst(c, ex, ey, R * 0.55 * (0.35 + 0.65 * ease(g * 1.8)), 9, 0.58, 0.5); c.fill(); c.stroke();
-      c.fillStyle = '#fff'; burst(c, ex, ey, R * 0.22 * (0.35 + 0.65 * ease(g * 1.8)), 7, 0.55, 0.1); c.fill();
+      c.fillStyle = P.paper; burst(c, ex, ey, R * (0.35 + 0.65 * ease(g * 1.8)), 11, 0.6, 0.2); c.fill(); c.stroke();
+      c.fillStyle = P.stone; burst(c, ex, ey, R * 0.55 * (0.35 + 0.65 * ease(g * 1.8)), 9, 0.58, 0.5); c.fill(); c.stroke();
+      c.fillStyle = P.paper; burst(c, ex, ey, R * 0.22 * (0.35 + 0.65 * ease(g * 1.8)), 7, 0.55, 0.1); c.fill();
       c.restore();
-      c.fillStyle = '#8b5a33'; c.strokeStyle = P.ink; c.lineWidth = 1;
+      c.fillStyle = P.wood2; c.strokeStyle = P.ink; c.lineWidth = 1;
       for (let k = 0; k < 9; k++) { const an = Math.PI * (0.14 + 0.72 * (k + 0.5) / 9), v = (9 + (k * 7) % 5 * 2.2) * u, tt = g * 0.9, dxp = Math.cos(an) * v * tt, dyp = -Math.sin(an) * v * tt + 14 * u * tt * tt; c.globalAlpha = 1 - g; c.beginPath(); c.arc(ex + dxp, ey + dyp, (0.5 + (k % 3) * 0.22) * u, 0, 7); c.fill(); c.stroke(); }
       c.globalAlpha = 1;
     }
@@ -223,19 +224,19 @@ const go = stage('canvas.tkcv', (c, W, H, now) => {
     if (td >= 0 && td < TANKT.dmg) for (const q of ['X', 'O']) {
       const d = s.dmg[ix(q)]; if (!d) continue;
       const k = tank[q], g2 = td / TANKT.dmg, px = Math.max(26, Math.min(W - 26, X(k.x))), py = Y(k.gy + TANK.cy + 7 + 7 * ease(g2));
-      c.save(); c.globalAlpha = g2 < 0.75 ? 1 : 1 - (g2 - 0.75) / 0.25; c.font = `400 ${Math.round(Math.max(20, 6.4 * u))}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.lineJoin = 'round'; c.strokeStyle = P.ink; c.lineWidth = 5; c.strokeText(`−${d}`, px, py); c.fillStyle = '#fff'; c.fillText(`−${d}`, px, py); c.restore();
+      c.save(); c.globalAlpha = g2 < 0.75 ? 1 : 1 - (g2 - 0.75) / 0.25; c.font = `400 ${Math.round(Math.max(18, 5.4 * u))}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineJoin = 'round'; c.strokeStyle = P.ink; c.lineWidth = 5; c.strokeText(`−${d}`, px, py); c.fillStyle = P.paper; c.fillText(`−${d}`, px, py); c.restore();
     }
   }
   c.restore();
   // the wind's sign (over everything, never shaken): an arrow the way it blows, as long as it is strong, and its number
-  const str = Math.abs(wind), dir = wind < 0 ? -1 : 1, fs = Math.round(Math.max(17, 5.4 * u)), aw = str ? Math.max(14, Math.min(46, 10 + str * 3.2)) : 0;
-  c.font = `400 ${fs}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const str = Math.abs(wind), dir = wind < 0 ? -1 : 1, fs = Math.round(Math.max(15, 4.6 * u)), aw = str ? Math.max(14, Math.min(46, 10 + str * 3.2)) : 0;
+  c.font = `400 ${fs}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
   const num = String(str), tw = c.measureText(num).width, bw = tw + aw + (str ? 30 : 20), bh = fs + 8, bxc = W / 2, byc = bh / 2 + 5;
-  c.fillStyle = '#fff8dc'; c.strokeStyle = P.ink; c.lineWidth = 2; c.beginPath(); c.roundRect(bxc - bw / 2, byc - bh / 2, bw, bh, 6); c.fill(); c.stroke();
+  c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = 2; c.beginPath(); c.roundRect(bxc - bw / 2, byc - bh / 2, bw, bh, 6); c.fill(); c.stroke();
   if (str) {
     const ax0 = dir > 0 ? bxc - bw / 2 + 8 : bxc + bw / 2 - 8 - aw - 6;
-    c.strokeStyle = '#2f6fb3'; c.fillStyle = '#2f6fb3'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax0 + (dir > 0 ? 0 : 6), byc); c.lineTo(ax0 + aw + (dir > 0 ? 0 : 6), byc); c.stroke();
+    c.strokeStyle = P.sea; c.fillStyle = P.sea; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax0 + (dir > 0 ? 0 : 6), byc); c.lineTo(ax0 + aw + (dir > 0 ? 0 : 6), byc); c.stroke();
     const tip = dir > 0 ? ax0 + aw + 6 : ax0; c.beginPath(); c.moveTo(tip, byc); c.lineTo(tip - dir * 9, byc - 7); c.lineTo(tip - dir * 9, byc + 7); c.closePath(); c.fill();
   }
   c.fillStyle = P.ink; c.fillText(num, str ? (dir > 0 ? bxc + bw / 2 - 9 - tw / 2 : bxc - bw / 2 + 9 + tw / 2) : bxc, byc + 1);

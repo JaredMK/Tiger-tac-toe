@@ -8,14 +8,14 @@ import { arcTally, lateAt, pips } from '../../ui/progress.js';
 // names which, by index here; a picture on a card is an index into that list). The names are for the result line and
 // the labels.
 export const PICS = [
-  { id: 'apple', name: 'an apple', pl: 'apples', c: '#d64545', g: '<path class="pf" d="M12 7.6c-1.5-1.3-3.7-1.4-5.1 0-2.1 2-2.1 5.5-.3 8.4 1.2 2 2.8 3.2 4 3h2.8c1.2.2 2.8-1 4-3 1.8-2.9 1.8-6.4-.3-8.4-1.4-1.4-3.6-1.3-5.1 0z"/><path class="pk" d="M12 7.6V4.8"/><path class="pl" d="M12.3 4.9c.4-1.6 1.6-2.5 3.4-2.4-.2 1.7-1.5 2.6-3.4 2.4z"/>' },
-  { id: 'pear', name: 'a pear', pl: 'pears', c: '#a9cc3a', g: '<path class="pf" d="M12 5c-1.6 0-2.5 1.5-2.8 3.4-.3 1.9-2.7 3-2.7 5.9 0 3.3 2.5 5.4 5.5 5.4s5.5-2.1 5.5-5.4c0-2.9-2.4-4-2.7-5.9C14.5 6.5 13.6 5 12 5z"/><path class="pk" d="M12 5V2.6"/>' },
-  { id: 'star', name: 'a star', pl: 'stars', c: '#f5b400', g: '<path class="pf" d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.6l-5.6 3.2 1.3-6.2L3 9.3l6.3-.7z"/>' },
-  { id: 'heart', name: 'a heart', pl: 'hearts', c: '#ef5fa0', g: '<path class="pf" d="M12 20.4s-7.6-4.7-7.6-10.2A4.3 4.3 0 0 1 12 7.9a4.3 4.3 0 0 1 7.6 2.3c0 5.5-7.6 10.2-7.6 10.2z"/>' },
-  { id: 'moon', name: 'a moon', pl: 'moons', c: '#9b87e6', g: '<path class="pf" d="M14.5 3a8.6 8.6 0 1 0 6.2 15.6A7.4 7.4 0 0 1 14.5 3z"/>' },
-  { id: 'fish', name: 'a fish', pl: 'fish', c: '#3f8fbf', g: '<path class="pf" d="M2.8 12c2.4-3.6 5.4-5.6 8.8-5.6 2.9 0 5.3 2.2 6.9 5.6-1.6 3.4-4 5.6-6.9 5.6-3.4 0-6.4-2-8.8-5.6z"/><path class="pf" d="M18.3 12l3.4-4.2v8.4z"/><circle class="pe" cx="7.2" cy="11" r="1.1"/>' },
-  { id: 'carrot', name: 'a carrot', pl: 'carrots', c: '#f08a24', g: '<path class="pf" d="M6.5 20.8L13.2 8.6l3.6 2.1-8.5 11z"/><path class="pk pg" d="M13.4 8.4l-1.4-4.2M14.9 9.2l2.6-3.4M16 10.3l3.8-1.2"/>' },
-  { id: 'clover', name: 'a clover', pl: 'clovers', c: '#3f9d4a', g: '<circle class="pf" cx="8.8" cy="9.2" r="3.7"/><circle class="pf" cx="15.2" cy="9.2" r="3.7"/><circle class="pf" cx="12" cy="14.6" r="3.7"/><path class="pk" d="M12 15.5v5.7"/>' },
+  { id: 'apple', name: 'an apple', pl: 'apples', c: 'color-mix(in srgb, var(--x) 55%, var(--purple))', g: '<path class="pf" d="M12 7.6c-1.5-1.3-3.7-1.4-5.1 0-2.1 2-2.1 5.5-.3 8.4 1.2 2 2.8 3.2 4 3h2.8c1.2.2 2.8-1 4-3 1.8-2.9 1.8-6.4-.3-8.4-1.4-1.4-3.6-1.3-5.1 0z"/><path class="pk" d="M12 7.6V4.8"/><path class="pl" d="M12.3 4.9c.4-1.6 1.6-2.5 3.4-2.4-.2 1.7-1.5 2.6-3.4 2.4z"/>' },
+  { id: 'pear', name: 'a pear', pl: 'pears', c: 'color-mix(in srgb, var(--green) 60%, var(--o-soft))', g: '<path class="pf" d="M12 5c-1.6 0-2.5 1.5-2.8 3.4-.3 1.9-2.7 3-2.7 5.9 0 3.3 2.5 5.4 5.5 5.4s5.5-2.1 5.5-5.4c0-2.9-2.4-4-2.7-5.9C14.5 6.5 13.6 5 12 5z"/><path class="pk" d="M12 5V2.6"/>' },
+  { id: 'star', name: 'a star', pl: 'stars', c: 'var(--gold)', g: '<path class="pf" d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.6l-5.6 3.2 1.3-6.2L3 9.3l6.3-.7z"/>' },
+  { id: 'heart', name: 'a heart', pl: 'hearts', c: 'var(--mc5)', g: '<path class="pf" d="M12 20.4s-7.6-4.7-7.6-10.2A4.3 4.3 0 0 1 12 7.9a4.3 4.3 0 0 1 7.6 2.3c0 5.5-7.6 10.2-7.6 10.2z"/>' },
+  { id: 'moon', name: 'a moon', pl: 'moons', c: 'var(--purple)', g: '<path class="pf" d="M14.5 3a8.6 8.6 0 1 0 6.2 15.6A7.4 7.4 0 0 1 14.5 3z"/>' },
+  { id: 'fish', name: 'a fish', pl: 'fish', c: 'var(--sea)', g: '<path class="pf" d="M2.8 12c2.4-3.6 5.4-5.6 8.8-5.6 2.9 0 5.3 2.2 6.9 5.6-1.6 3.4-4 5.6-6.9 5.6-3.4 0-6.4-2-8.8-5.6z"/><path class="pf" d="M18.3 12l3.4-4.2v8.4z"/><circle class="pe" cx="7.2" cy="11" r="1.1"/>' },
+  { id: 'carrot', name: 'a carrot', pl: 'carrots', c: 'var(--mc1)', g: '<path class="pf" d="M6.5 20.8L13.2 8.6l3.6 2.1-8.5 11z"/><path class="pk pg" d="M13.4 8.4l-1.4-4.2M14.9 9.2l2.6-3.4M16 10.3l3.8-1.2"/>' },
+  { id: 'clover', name: 'a clover', pl: 'clovers', c: 'var(--green)', g: '<circle class="pf" cx="8.8" cy="9.2" r="3.7"/><circle class="pf" cx="15.2" cy="9.2" r="3.7"/><circle class="pf" cx="12" cy="14.6" r="3.7"/><path class="pk" d="M12 15.5v5.7"/>' },
 ];
 export const picOf = (mini, sym) => PICS[(mini && Array.isArray(mini.pics) && mini.pics[sym] != null ? mini.pics[sym] : sym) % PICS.length] || PICS[0];
 const picSvg = pic => `<svg class="spic" viewBox="0 0 24 24" style="--pc:${pic.c}" aria-hidden="true">${pic.g}</svg>`;

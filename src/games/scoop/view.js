@@ -4,7 +4,7 @@ import { REDUCED, state } from '../../ui/app.js';
 import { hash01 } from '../../ui/art.js';
 import { fingSounds, fingTable, fingThing } from '../../ui/finger.js';
 import { banner, easeOut, impact, jolt, starPath } from '../../ui/runfx.js';
-import { drawTimeBar, outlined, rr, runColours } from '../../ui/runner.js';
+import { drawTimeBar, mixCol, outlined, rr, runColours } from '../../ui/runner.js';
 import { fingAt } from '../shared/finger.js';
 // The miniature: the counter with each player's cone (a sleeve in their colour) and their scoops stacked on it, the
 // stack as tall as their share of the target (the dashed line across the top is the target: a full stack reaches it),
@@ -37,8 +37,11 @@ export { fingerMoveText as moveText } from '../../ui/finger.js';
 // cone crossed out) is read from the attempt's own notes (v.out, v.ev: ui/finger.js fingStep) against the attempt's
 // clock, so a replay shows what the player saw. Nothing here moves a falling thing, the cone or the stack's top
 // sideways from where the rules have them; a catch only squashes the scoop down onto the stack for a moment.
-const SCOOP_FLAV = ['#f59ab5', '#8fe0b5', '#fff1c9', '#e8b06a', '#b3a4f5'];   // strawberry, mint, vanilla, caramel, blueberry
-const SCOOP_DARK = ['#d9698c', '#58b98a', '#e6cf93', '#c0823f', '#8474d6'];   // each one's shaded side
+// The flavours, from the page's art tokens (ui/runner.js runColours; styles.css .tscoop .f0-.f4 the same mixes):
+// strawberry, mint, vanilla, caramel, blueberry, and each one's flat shaded side. None is a player's red or yellow.
+let flavs = null;
+const flavours = () => { if (flavs) return flavs; const P = runColours(), col = [P.pink, mixCol(P.teal, P.paper, 0.45), mixCol(P.paper, P.stone, 0.3), mixCol(P.wood, P.paper, 0.3), mixCol(P.purple, P.paper, 0.2)]; return (flavs = { col, dark: col.map(c => mixCol(c, P.ink, 0.2)), cone: mixCol(P.wood, P.paper, 0.42), coneLo: P.wood }); };
+const SCOOP_FLAV = new Proxy([], { get: (_, i) => flavours().col[i] }), SCOOP_DARK = new Proxy([], { get: (_, i) => flavours().dark[i] });
 export const SCOOPV = { squash: 0.3, settle: 0.15, drops: 0.34, splat: 0.42, lost: 0.4, cherry: 520, confetti: 1000 };   // squash, settle, drops, splat, lost: seconds of the attempt's clock; cherry, confetti: ms after the attempt's end
 export function drawScoop(c, W, H, v, now) {
   const P = runColours(), sim = v.sim, Wu = SCOOP.w;
@@ -51,40 +54,36 @@ export function drawScoop(c, W, H, v, now) {
   const nEff = n - (1 - easeOut(settle));
   c.save();
   if (v.end === 'hazard' || v.end === 'miss') jolt(c, W, H, { crash: true }, { at: v.endAt }, now);   // (a nasty catch or the last miss kicks the scene; the words and the time bar over it stay still)
-  c.fillStyle = '#fff6f1'; c.fillRect(-10, -10, W + 20, H + 20);
-  c.fillStyle = '#fbdde1'; for (let x = ox + k * 0.2; x < ox + Wu * k; x += k * 1.2) c.fillRect(x, -10, k * 0.6, H + 20);
+  c.fillStyle = P.paper; c.fillRect(-10, -10, W + 20, H + 20);
+  c.fillStyle = mixCol(P.paper, P.pink, 0.3); for (let x = ox + k * 0.2; x < ox + Wu * k; x += k * 1.2) c.fillRect(x, -10, k * 0.6, H + 20);
   const counterY = H - 0.45 * k, coneH = 1.7, rim0 = counterY - coneH * k, top0 = rim0 - nEff * SCOOP.piece * k;
   const sh = Math.max(0, H - SCOOP_VIEW.base * k - top0), rimY = rim0 + sh, tipY = counterY + sh, topY = top0 + sh;   // the view follows the top from the first scoop (eased with the catch): the top stays on one line, so nothing falling ever jumps
   const dado = counterY + sh - 3.1 * k;                             // the wall's lower panel and its rail
-  if (dado < H + 10) { c.fillStyle = 'rgba(214, 120, 140, .16)'; c.fillRect(-10, dado, W + 20, H + 20 - dado); c.fillStyle = '#e9a9b5'; c.fillRect(-10, dado - 2, W + 20, 4); }
+  if (dado < H + 10) { c.fillStyle = 'rgba(245, 138, 168, .18)'; c.fillRect(-10, dado, W + 20, H + 20 - dado); c.fillStyle = P.ink; c.fillRect(-10, dado - 3, W + 20, 6); c.fillStyle = P.pink; c.fillRect(-10, dado - 1.5, W + 20, 3); }
   if (ox > 5) for (const [x0, x1, face, s] of [[-10, ox, ox, 1], [ox + Wu * k, W + 10, ox + Wu * k, -1]]) {   // a phone wider than the play area: a painted pilaster either side of it (the cone and the scoops keep between them)
-    c.fillStyle = '#bfe3ee'; c.fillRect(x0, -10, x1 - x0, H + 20);
-    c.fillStyle = '#d9f0f6'; c.fillRect(s > 0 ? face - Math.min(ox * 0.5, k * 0.9) : face + Math.min(ox * 0.5, k * 0.9) - Math.min(ox * 0.22, k * 0.4), -10, Math.min(ox * 0.22, k * 0.4), H + 20);
-    c.fillStyle = P.ink; c.fillRect(face - 1.25, -10, 2.5, H + 20);
-    const g = c.createLinearGradient(face, 0, face + s * k * 0.5, 0); g.addColorStop(0, 'rgba(22, 18, 16, .14)'); g.addColorStop(1, 'rgba(22, 18, 16, 0)');
-    c.fillStyle = g; c.fillRect(s > 0 ? face + 1 : face - 1 - k * 0.5, -10, k * 0.5, H + 20);
+    c.fillStyle = mixCol(P.glass, P.sky, 0.3); c.fillRect(x0, -10, x1 - x0, H + 20);
+    c.fillStyle = P.glass; c.fillRect(s > 0 ? face - Math.min(ox * 0.5, k * 0.9) : face + Math.min(ox * 0.5, k * 0.9) - Math.min(ox * 0.22, k * 0.4), -10, Math.min(ox * 0.22, k * 0.4), H + 20);
+    c.fillStyle = P.ink; c.fillRect(face - 1.5, -10, 3, H + 20);              // (an ink edge: no shade on the wall beside it)
   }
   const aw = k * 0.35, sc = Math.max(12, k * 0.95);                  // the awning: a scalloped valance across the top (shallow: the counter and the misses sit under it)
-  for (let j = 0, x = ox % sc - sc; x < W + 10; x += sc, j++) { c.beginPath(); c.moveTo(x, -10); c.lineTo(x + sc, -10); c.lineTo(x + sc, aw); c.arc(x + sc / 2, aw, sc / 2, 0, Math.PI); c.closePath(); c.fillStyle = j % 2 ? '#bfe3ee' : '#ffffff'; c.fill(); c.lineWidth = 2; c.strokeStyle = P.ink; c.stroke(); }
+  for (let j = 0, x = ox % sc - sc; x < W + 10; x += sc, j++) { c.beginPath(); c.moveTo(x, -10); c.lineTo(x + sc, -10); c.lineTo(x + sc, aw); c.arc(x + sc / 2, aw, sc / 2, 0, Math.PI); c.closePath(); c.fillStyle = j % 2 ? mixCol(P.glass, P.sky, 0.3) : P.paper; c.fill(); c.lineWidth = 2.5; c.strokeStyle = P.ink; c.stroke(); }
   if (sh < 0.45 * k + 12) {                                         // the counter: its top's lit edge, its front
     const y = counterY + sh;
-    c.fillStyle = '#c98b4b'; c.fillRect(-10, y, W + 20, H + 20); c.fillStyle = '#e3aa68'; c.fillRect(-10, y, W + 20, Math.max(3, k * 0.16)); c.fillStyle = P.ink; c.fillRect(-10, y - 1.5, W + 20, 3);
+    c.fillStyle = P.wood; c.fillRect(-10, y, W + 20, H + 20); c.fillStyle = mixCol(P.wood, P.paper, 0.3); c.fillRect(-10, y, W + 20, Math.max(3, k * 0.16)); c.fillStyle = P.ink; c.fillRect(-10, y - 1.5, W + 20, 3);
   }
   const cx = X(sim.x), s = sim.s, R = SCOOP.r * 1.14 * k, lean = i => s * k * Math.pow((i + 1) / Math.max(1, n), 1.6);
   if (rimY < H + 2 * k) {                                          // the cone: a waffle in a paper sleeve of the player's colour
     if (tipY < H + 4) { c.fillStyle = 'rgba(22, 18, 16, .2)'; c.beginPath(); c.ellipse(cx, tipY, k * 0.55, Math.max(2, k * 0.1), 0, 0, Math.PI * 2); c.fill(); }
     const path = () => { c.beginPath(); c.moveTo(cx - 0.66 * k, rimY); c.lineTo(cx + 0.66 * k, rimY); c.lineTo(cx, tipY); c.closePath(); };
-    path(); c.lineJoin = 'round'; outlined(c, '#ecbd78', P.ink, 2.5);
+    path(); c.lineJoin = 'round'; outlined(c, flavours().cone, P.ink, 2.5);
     c.save(); c.clip();
-    c.fillStyle = 'rgba(150, 90, 30, .22)'; c.beginPath(); c.moveTo(cx - k, rimY); c.lineTo(cx - 0.1 * k, rimY); c.lineTo(cx - 0.02 * k, tipY); c.lineTo(cx - k, tipY); c.closePath(); c.fill();   // its shaded side
-    c.strokeStyle = '#c98b4b'; c.lineWidth = 1.4;
+    c.strokeStyle = flavours().coneLo; c.lineWidth = 1.4;
     for (let d = -2; d <= 2; d++) { c.beginPath(); c.moveTo(cx + d * 0.32 * k - k, rimY); c.lineTo(cx + d * 0.32 * k + k, tipY); c.moveTo(cx + d * 0.32 * k + k, rimY); c.lineTo(cx + d * 0.32 * k - k, tipY); c.stroke(); }
     c.fillStyle = v.p === 'O' ? P.O : P.X; c.fillRect(cx - k, rimY + coneH * k * 0.42, 2 * k, coneH * k * 0.36);
     c.fillStyle = P.ink; c.fillRect(cx - k, rimY + coneH * k * 0.42 - 1, 2 * k, 2); c.fillRect(cx - k, rimY + coneH * k * 0.78 - 1, 2 * k, 2);
-    c.fillStyle = 'rgba(255, 255, 255, .35)'; c.fillRect(cx + 0.12 * k, rimY + coneH * k * 0.42 + 1, 0.12 * k, coneH * k * 0.36 - 2);
     c.restore();
     path(); c.lineWidth = 2.5; c.strokeStyle = P.ink; c.stroke();
-    rr(c, cx - 0.74 * k, rimY - 0.13 * k, 1.48 * k, 0.26 * k, 0.13 * k); outlined(c, '#f3cd92', P.ink, 2.2);   // its rim
+    rr(c, cx - 0.74 * k, rimY - 0.13 * k, 1.48 * k, 0.26 * k, 0.13 * k); outlined(c, mixCol(P.wood, P.paper, 0.55), P.ink, 2.2);   // its rim
   }
   for (let i = 0; i < n; i++) {                                     // the stack, leaning with the sway (each scoop's shade on the one under it)
     const y = rimY - (i + 0.55) * SCOOP.piece * k;
@@ -100,7 +99,7 @@ export function drawScoop(c, W, H, v, now) {
     const u = a / SCOOPV.drops, it = sim.items[j], px = X(o.top), py = topY - R * 0.2;
     c.save(); c.globalAlpha = 1 - u * u; c.fillStyle = SCOOP_FLAV[it.f] || SCOOP_FLAV[0]; c.strokeStyle = P.ink; c.lineWidth = 1.3;
     for (let d = 0; d < 6; d++) { const ang = -Math.PI * (0.12 + 0.76 * (d / 5)), sp = k * (1.1 + 0.5 * hash01(j * 6 + d)); c.beginPath(); c.arc(px + Math.cos(ang) * sp * easeOut(u), py + Math.sin(ang) * sp * easeOut(u) + u * u * k * 0.9, Math.max(1.6, k * 0.1 * (1 - u * 0.5)), 0, Math.PI * 2); c.fill(); c.stroke(); }
-    c.strokeStyle = 'rgba(255, 255, 255, .9)'; c.lineWidth = 2.5 * (1 - u); c.beginPath(); c.ellipse(px, py, R * (0.9 + 0.9 * easeOut(u)), R * (0.35 + 0.3 * easeOut(u)), 0, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = P.paper; c.lineWidth = 2.5 * (1 - u); c.beginPath(); c.ellipse(px, py, R * (0.9 + 0.9 * easeOut(u)), R * (0.35 + 0.3 * easeOut(u)), 0, 0, Math.PI * 2); c.stroke();
     c.restore();
   }
   const t = sim.t;
@@ -123,8 +122,7 @@ export function drawScoop(c, W, H, v, now) {
   if (v.end === 'top' && v.endAt) {                                  // the target: a cherry drops onto the top, sprinkles fly
     const u = REDUCED ? 1 : Math.min(1, endMs / SCOOPV.cherry), px = cx + s * k, py = topY - R * 0.9 - (1 - easeOut(u)) * k * 2.2, r = R * 0.42;
     c.strokeStyle = P.ink; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(px, py - r * 0.6); c.quadraticCurveTo(px + r * 0.3, py - r * 2, px + r * 1.3, py - r * 2.3); c.stroke();
-    c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); outlined(c, '#d7263d', P.ink, 2);
-    c.fillStyle = 'rgba(255, 255, 255, .55)'; c.beginPath(); c.ellipse(px - r * 0.3, py - r * 0.35, r * 0.28, r * 0.16, -0.5, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); outlined(c, P.purple, P.ink, 2);   // (a plum-coloured cherry: red is a player's alone)
     scoopConfetti(c, px, topY - R, k, endMs / SCOOPV.confetti, P);
   }
   c.restore();
@@ -134,9 +132,8 @@ export function drawScoop(c, W, H, v, now) {
     const x = W - 15 - m * 23, y = 31, used = m >= ms - sim.miss, u = used ? lost[ms - m] : null, z = u == null ? 1 : 1 + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.4)) * (1 - u);
     c.save(); c.translate(x, y); c.scale(z, z);
     c.save(); c.globalAlpha = used ? 0.4 : 1;
-    c.beginPath(); c.moveTo(-6.5, -2); c.lineTo(6.5, -2); c.lineTo(0, 11.5); c.closePath(); c.lineJoin = 'round'; outlined(c, '#ecbd78', P.ink, 1.8);
+    c.beginPath(); c.moveTo(-6.5, -2); c.lineTo(6.5, -2); c.lineTo(0, 11.5); c.closePath(); c.lineJoin = 'round'; outlined(c, flavours().cone, P.ink, 1.8);
     c.beginPath(); c.arc(0, -4.5, 6.5, 0, Math.PI * 2); outlined(c, SCOOP_FLAV[0], P.ink, 1.8);
-    c.fillStyle = 'rgba(255, 255, 255, .55)'; c.beginPath(); c.ellipse(-2.2, -6.6, 2, 1.1, -0.5, 0, Math.PI * 2); c.fill();
     c.restore();
     if (used) { c.lineCap = 'round'; for (const [col, lw] of [[P.paper, 5.5], [P.ink, 2.8]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(-7, -10); c.lineTo(7, 10); c.moveTo(7, -10); c.lineTo(-7, 10); c.stroke(); } }
     c.restore();
@@ -163,17 +160,15 @@ function scoopConfetti(c, x, y, k, u, P) {                           // sprinkle
   }
   c.restore();
 }
-export function scoopBall(c, x, y, R, f, P) {                            // a scoop: a round top over a wavy, drippy edge, lit from the upper left
+export function scoopBall(c, x, y, R, f, P) {                            // a scoop: a round top over a wavy, drippy edge, a flat darker side (no shine)
   const col = SCOOP_FLAV[f] || SCOOP_FLAV[0], dark = SCOOP_DARK[f] || SCOOP_DARK[0];
   c.beginPath(); c.arc(x, y, R, Math.PI * 0.92, Math.PI * 0.08);
   for (let d = 0; d <= 6; d++) { const a = d / 6, px = x + R * Math.cos(Math.PI * 0.08) - a * 2 * R * Math.cos(Math.PI * 0.08), py = y + R * 0.38 + (d % 2 ? R * 0.2 : 0); c.lineTo(px, py); }
   c.closePath(); c.lineJoin = 'round'; outlined(c, col, P.ink, 2.2);
   c.save(); c.clip();
-  c.fillStyle = dark; c.globalAlpha = 0.55; c.beginPath(); c.arc(x - R * 0.28, y - R * 0.34, R * 1.08, 0, Math.PI * 2); c.rect(x + R * 2, y - R * 2, -R * 4, R * 4); c.fill('evenodd');   // its shaded side, lower right
+  c.fillStyle = dark; c.beginPath(); c.arc(x - R * 0.28, y - R * 0.34, R * 1.08, 0, Math.PI * 2); c.rect(x + R * 2, y - R * 2, -R * 4, R * 4); c.fill('evenodd');   // its shaded side, lower right
   c.restore();
-  c.fillStyle = 'rgba(255, 255, 255, .62)'; c.beginPath(); c.ellipse(x - R * 0.36, y - R * 0.42, R * 0.26, R * 0.14, -0.5, 0, Math.PI * 2); c.fill();
-  c.beginPath(); c.arc(x - R * 0.02, y - R * 0.62, R * 0.07, 0, Math.PI * 2); c.fill();
-  if (f === 4 || f === 0 || f === 1) { c.fillStyle = f === 4 ? '#5a4aa8' : f === 0 ? '#c2185b' : '#4a3426'; for (const [dx, dy] of [[-0.3, 0.05], [0.25, -0.15], [0.05, 0.2]]) { c.beginPath(); c.arc(x + dx * R, y + dy * R, R * 0.07, 0, Math.PI * 2); c.fill(); } }
+  if (f === 4 || f === 0 || f === 1) { c.fillStyle = f === 1 ? P.wood2 : mixCol(col, P.ink, 0.5); for (const [dx, dy] of [[-0.3, 0.05], [0.25, -0.15], [0.05, 0.2]]) { c.beginPath(); c.arc(x + dx * R, y + dy * R, R * 0.07, 0, Math.PI * 2); c.fill(); } }
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   g = fingTable(mini, a, { view, locked, turn, zoom: state.zoom, done: !!d }); return g;

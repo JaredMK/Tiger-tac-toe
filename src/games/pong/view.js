@@ -8,7 +8,7 @@ import { REDUCED, app, cpuPlays, state, waitLine } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { repNote } from '../../ui/replay.js';
-import { runCanvas, runColours } from '../../ui/runner.js';
+import { mixCol, runCanvas, runColours } from '../../ui/runner.js';
 import { markSvgG } from '../../ui/thumbs.js';
 
 // Cup Pong (November 2026): the table drawn on a canvas in perspective (rules.js pongGeom: the far end narrower, the
@@ -169,20 +169,19 @@ function ell(c, e, k = 1) { c.beginPath(); c.ellipse(e.X, e.Y, Math.max(0.5, e.r
 function drawTable(c, G, P) {
   const q = [[-TABLE.x, TABLE.y0], [TABLE.x, TABLE.y0], [TABLE.x, TABLE.y1], [-TABLE.x, TABLE.y1]].map(([x, y]) => pongProject(G, x, y, 0));
   const edge = 0.045, e = [[-TABLE.x, TABLE.y0], [TABLE.x, TABLE.y0]].map(([x, y]) => pongProject(G, x, y, -edge));
-  c.fillStyle = '#5a3a22';                                                                 // the table's front edge, below the top
-  c.beginPath(); c.moveTo(q[0].X, q[0].Y); c.lineTo(q[1].X, q[1].Y); c.lineTo(e[1].X, e[1].Y); c.lineTo(e[0].X, e[0].Y); c.closePath(); c.fill();
-  const grad = c.createLinearGradient(0, q[2].Y, 0, q[0].Y);                                 // the top: green, lighter at the near end
-  grad.addColorStop(0, '#2f7a4a'); grad.addColorStop(1, '#3f9a5e');
+  c.lineJoin = 'round';
+  c.fillStyle = P.wood2;                                                                   // the table's front edge, below the top (wood, ink round it)
+  c.beginPath(); c.moveTo(q[0].X, q[0].Y); c.lineTo(q[1].X, q[1].Y); c.lineTo(e[1].X, e[1].Y); c.lineTo(e[0].X, e[0].Y); c.closePath(); c.fill(); c.lineWidth = 3; c.strokeStyle = P.ink; c.stroke();
   c.beginPath(); c.moveTo(q[0].X, q[0].Y); c.lineTo(q[1].X, q[1].Y); c.lineTo(q[2].X, q[2].Y); c.lineTo(q[3].X, q[3].Y); c.closePath();
-  c.fillStyle = grad; c.fill(); c.lineWidth = 3; c.strokeStyle = '#6b4a2b'; c.stroke();     // a wooden rail round it
-  c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1.5;                               // the centre line
+  c.fillStyle = P.feltGreen; c.fill(); c.lineWidth = 3; c.strokeStyle = P.ink; c.stroke();   // the top: one flat felt, an ink outline
+  c.strokeStyle = mixCol(P.feltGreen, P.paper, 0.35); c.lineWidth = 2;                      // the centre line
   const m0 = pongProject(G, 0, TABLE.y0 + 0.02, 0), m1 = pongProject(G, 0, TABLE.y1 - 0.02, 0);
   c.beginPath(); c.moveTo(m0.X, m0.Y); c.lineTo(m1.X, m1.Y); c.stroke();
 }
 // A cup as a cylinder in the player's colour: its bottom, its body, the rim and the water in it. lift: 0 to 1 of its way
 // up and off (a cup made); wob: a rock about its base (the rim struck); a: its alpha.
 function drawCup(c, G, cx, cy, col, o = {}) {
-  const lift = o.lift || 0, z0 = lift * 0.45, R = RIM_R, Rb = R * 0.78;
+  const P = runColours(), lift = o.lift || 0, z0 = lift * 0.45, R = RIM_R, Rb = R * 0.78;
   const top = ellipseAt(G, cx, cy, z0 + PONG.cupH, R), bot = ellipseAt(G, cx, cy, z0, Rb), base = pongProject(G, cx, cy, 0);
   c.save();
   if (o.a != null) c.globalAlpha = o.a;
@@ -190,27 +189,24 @@ function drawCup(c, G, cx, cy, col, o = {}) {
   c.beginPath(); c.moveTo(bot.X - bot.rx, bot.Y); c.lineTo(top.X - top.rx, top.Y); c.lineTo(top.X + top.rx, top.Y); c.lineTo(bot.X + bot.rx, bot.Y); c.closePath();
   c.fillStyle = col; c.fill();
   ell(c, bot); c.fill();
-  c.fillStyle = 'rgba(0,0,0,.18)';                                                         // its shaded side
+  c.fillStyle = 'rgba(22,18,16,.18)';                                                      // its shaded side (flat)
   c.beginPath(); c.moveTo(bot.X + bot.rx * 0.45, bot.Y + bot.ry * 0.9); c.lineTo(top.X + top.rx * 0.45, top.Y + top.ry * 0.9); c.lineTo(top.X + top.rx, top.Y); c.lineTo(bot.X + bot.rx, bot.Y); c.closePath(); c.fill();
-  c.lineWidth = 1.6; c.strokeStyle = 'rgba(0,0,0,.55)';                                     // the outline
+  c.lineWidth = 2.2; c.strokeStyle = P.ink; c.lineJoin = 'round'; c.lineCap = 'round';      // the outline: ink
   c.beginPath(); c.moveTo(bot.X - bot.rx, bot.Y); c.lineTo(top.X - top.rx, top.Y); c.moveTo(bot.X + bot.rx, bot.Y); c.lineTo(top.X + top.rx, top.Y); c.stroke();
   ell(c, bot); c.stroke();
   ell(c, top); c.fillStyle = col; c.fill(); c.stroke();                                     // the rim
-  c.fillStyle = 'rgba(0,0,0,.42)'; ell(c, top, 0.82); c.fill();                            // the opening
-  c.fillStyle = 'rgba(88,168,207,.75)'; ell(c, top, 0.72); c.fill();                       // the water
-  c.fillStyle = 'rgba(255,255,255,.35)'; ell(c, { X: top.X - top.rx * 0.25, Y: top.Y + top.ry * 0.1, rx: top.rx * 0.25, ry: top.ry * 0.22 }); c.fill();
+  c.fillStyle = 'rgba(22,18,16,.42)'; ell(c, top, 0.82); c.fill();                         // the opening
+  c.fillStyle = P.sky; ell(c, top, 0.72); c.fill();                                        // the water: flat (no shine)
   c.restore();
 }
 function drawBall(c, X, Y, r, a, ink) {
   c.save(); c.globalAlpha = a;
-  c.beginPath(); c.arc(X, Y, r, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = Math.max(1.2, r * 0.18); c.strokeStyle = ink; c.stroke();
-  c.beginPath(); c.arc(X, Y, r * 0.98, Math.PI * 0.15, Math.PI * 0.85); c.lineWidth = r * 0.32; c.strokeStyle = 'rgba(0,0,0,.12)'; c.stroke();   // its underside, shaded
-  c.beginPath(); c.arc(X - r * 0.32, Y - r * 0.35, r * 0.22, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.95)'; c.fill();
+  c.beginPath(); c.arc(X, Y, r, 0, Math.PI * 2); c.fillStyle = runColours().paper; c.fill(); c.lineWidth = Math.max(2, r * 0.2); c.strokeStyle = ink; c.stroke();   // (flat paper, ink round it)
   c.restore();
 }
 function drawShadow(c, G, b) {
   const up = clamp01(b.z / 0.5), e = ellipseAt(G, b.x, b.y, 0, PONG.ballR * (1 - 0.35 * up));
-  c.fillStyle = `rgba(0,0,0,${(0.3 * (1 - 0.6 * up) * b.a).toFixed(3)})`; ell(c, e); c.fill();
+  c.fillStyle = `rgba(22,18,16,${(0.3 * (1 - 0.6 * up) * b.a).toFixed(3)})`; ell(c, e); c.fill();
 }
 // The streak of a flick from the ball: a finger's trail along the throw's direction, as long as the throw is hard (u: 0 to 1 of it).
 function drawFlick(c, G, aim, power, u, col) {
@@ -221,15 +217,16 @@ function drawFlick(c, G, aim, power, u, col) {
   const grad = c.createLinearGradient(Hs.X, Hs.Y, ex, ey); grad.addColorStop(0, 'rgba(255,255,255,0)'); grad.addColorStop(1, col);
   c.globalAlpha = 0.75 * (1 - Math.max(0, u - 0.7) / 0.3);
   c.beginPath(); c.moveTo(Hs.X, Hs.Y); c.lineTo(ex, ey); c.lineWidth = 7; c.strokeStyle = grad; c.stroke();
-  c.beginPath(); c.arc(ex, ey, 9, 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.8)'; c.stroke();
+  c.beginPath(); c.arc(ex, ey, 9, 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = runColours().ink; c.stroke();
   c.restore();
 }
 // The splash: drops thrown up out of the cup, and a ring on the water (u: 0 to 1 of it).
 function drawSplash(c, G, cx, cy, u) {
   const top = ellipseAt(G, cx, cy, PONG.cupH, RIM_R);
   c.save(); c.globalAlpha = 1 - u * u;
-  c.strokeStyle = 'rgba(88,168,207,.9)'; c.lineWidth = 2; ell(c, top, 0.4 + 0.6 * u); c.stroke();
-  c.fillStyle = '#9fd3ee'; c.strokeStyle = '#2c6f8f'; c.lineWidth = 1.2;
+  const P = runColours();
+  c.strokeStyle = P.sky; c.lineWidth = 2; ell(c, top, 0.4 + 0.6 * u); c.stroke();
+  c.fillStyle = P.glass; c.strokeStyle = P.ink; c.lineWidth = 1.4;
   for (let k = 0; k < 6; k++) {
     const a = -Math.PI / 2 + (k - 2.5) * 0.5, sp = 0.09 + 0.03 * ((k * 7) % 3), x = cx + Math.cos(a) * sp * u * 1.6, z = PONG.cupH + Math.sin(-a) * sp * 1.2 * u - 0.22 * u * u;
     const p = pongProject(G, x, cy - 0.01, Math.max(PONG.cupH * 0.6, z)), r = Math.max(1.2, PONG.ballR * 0.3 * p.s);

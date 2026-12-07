@@ -15,10 +15,10 @@ import { lateAt } from '../../ui/progress.js';
 const SVG = (inner, attr) => `<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"${attr || ' fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"'}>${inner}</svg>`;
 const BARS = (a, b) => `<path d="M${a} 4.5v15M${b} 4.5v15"/>`, DOT = x => `<circle cx="${x}" cy="12" r="2.7" fill="currentColor" stroke="none"/>`;
 const BUS_ICON = [
-  SVG('<circle cx="8.2" cy="12" r="5.2" fill="#d6301e"/><circle cx="15.8" cy="12" r="5.2" fill="#161210"/>', ' '),
+  SVG('<circle cx="8.2" cy="12" r="5.2" fill="var(--suit-h)"/><circle cx="15.8" cy="12" r="5.2" fill="var(--ink)"/>', ' '),
   SVG('<path d="m6.5 9.5 5.5-5.5 5.5 5.5M6.5 14.5l5.5 5.5 5.5-5.5"/>'),
   SVG(BARS(5.5, 18.5) + DOT(12)),
-  SVG(`<path d="${SUIT_PATH.S}" transform="translate(1 1) scale(.45)"/><path d="${SUIT_PATH.H}" fill="#d6301e" transform="translate(12 1) scale(.45)"/><path d="${SUIT_PATH.D}" fill="#1f63c9" transform="translate(1 12) scale(.45)"/><path d="${SUIT_PATH.C}" fill="#1f8a3c" transform="translate(12 12) scale(.45)"/>`, ' fill="currentColor"'),
+  SVG(`<path d="${SUIT_PATH.S}" transform="translate(1 1) scale(.45)"/><path d="${SUIT_PATH.H}" fill="var(--suit-h)" transform="translate(12 1) scale(.45)"/><path d="${SUIT_PATH.D}" fill="var(--suit-d)" transform="translate(1 12) scale(.45)"/><path d="${SUIT_PATH.C}" fill="var(--suit-c)" transform="translate(12 12) scale(.45)"/>`, ' fill="currentColor"'),
 ];
 const pair = (a, b) => `<span class="bpair" aria-hidden="true">${suitSvg(a, 'su' + a)}${suitSvg(b, 'su' + b)}</span>`;
 const BUS_BTN = {
