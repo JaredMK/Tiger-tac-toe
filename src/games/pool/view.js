@@ -5,7 +5,7 @@ import { poolIds, poolLeft, poolRank, poolReach, poolSight } from './rules.js';
 import { REDUCED, state } from '../../ui/app.js';
 import { physResult, physTable } from '../../ui/physics.js';
 export { physReplay as replay } from '../../ui/physics.js';
-import { outlined, rr, runColours } from '../../ui/runner.js';
+import { mixCol, outlined, rr, runColours } from '../../ui/runner.js';
 export { physicsSounds as sounds } from '../../ui/physics.js';
 
 // The table (November 2026, the polish pass): seen from straight above, as a pool table is aimed on (a camera at an
@@ -23,7 +23,8 @@ const POOLV = {
   stroke: 0.05, follow: 0.13, fade: 0.2,   // the cue's stroke at the shot: up to the ball, on through it, gone (s)
   stick: 66, pull: 15,          // the cue's length, and how far a full pull draws it back from the ball (table units)
 };
-const COL = { floor: '#3a2716', wood: '#8f5a2b', woodLo: '#6f4320', cushion: '#1f6f40', cloth: '#2d8a4e', hole: '#0c0a09', cue: '#fdfaf0', black: '#1b1b1b' };
+// The table's colours, from the page's art tokens (ui/runner.js runColours): flat fills, ink round every part.
+const colours = P => ({ floor: mixCol(P.wood2, P.ink, 0.55), wood: P.wood, woodLo: P.wood2, cushion: mixCol(P.feltGreen, P.ink, 0.32), cloth: P.feltGreen, slope: mixCol(P.feltGreen, P.ink, 0.5), line: mixCol(P.feltGreen, P.paper, 0.35), hole: P.ink, cue: P.paper, black: P.ink });
 // The table's sizes before the physics library has loaded (the miniature draws at once): physics-sim.js POOL's, which takes over once it is in.
 const POOL_TABLE = { w: 100, h: 180, ballR: 3.9, pockets: [[0, 0, 8.4], [100, 0, 8.4], [0, 90, 8.4], [100, 90, 8.4], [0, 180, 8.4], [100, 180, 8.4]] };
 const sizes = () => (PHYSICS.lib && PHYSICS.lib.POOL) || POOL_TABLE;
@@ -36,26 +37,22 @@ function holeAt([x, y], S) {
 // ---- the table, painted once ----
 let layer = null;                                                 // { key, cv }: the table as painted for a canvas of this size
 function paintTable(g) {
-  const c = g.c, P = runColours(), S = sizes(), k = g.k, M = g.M || POOL_RAIL, X = g.X, Y = g.Y, CU = POOLV.cushion, ink = Math.max(2, 0.7 * k);
+  const c = g.c, P = runColours(), COL = colours(P), S = sizes(), k = g.k, M = g.M || POOL_RAIL, X = g.X, Y = g.Y, CU = POOLV.cushion, ink = Math.max(2.5, 0.75 * k);
   const outer = () => rr(c, X(-M), Y(-M), (S.w + 2 * M) * k, (S.h + 2 * M) * k, M * k * 0.9);
   c.fillStyle = COL.floor; c.fillRect(0, 0, g.W, g.H);                                   // the floor round the table, and the table's shadow on it
-  c.fillStyle = 'rgba(0,0,0,.3)'; rr(c, X(-M) + 0.7 * k, Y(-M) + 1.1 * k, (S.w + 2 * M) * k, (S.h + 2 * M) * k, M * k * 0.9); c.fill();
+  c.fillStyle = P.ink; rr(c, X(-M) + 0.9 * k, Y(-M) + 1.2 * k, (S.w + 2 * M) * k, (S.h + 2 * M) * k, M * k * 0.9); c.fill();
   outer(); outlined(c, COL.wood, P.ink, ink);                                           // the rail: wood, outlined like the rest of the game
   c.save(); outer(); c.clip();
   c.strokeStyle = COL.woodLo; c.lineWidth = Math.max(1, 0.5 * k);                       // a groove round the wood
   rr(c, X(-M + 1.2), Y(-M + 1.2), (S.w + 2 * M - 2.4) * k, (S.h + 2 * M - 2.4) * k, (M - 1.2) * k * 0.9); c.stroke();
   c.fillStyle = COL.cushion; c.fillRect(X(-CU), Y(-CU), (S.w + 2 * CU) * k, (S.h + 2 * CU) * k);   // the cushions: a band of darker cloth inside the wood
   c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, 0.45 * k); c.strokeRect(X(-CU), Y(-CU), (S.w + 2 * CU) * k, (S.h + 2 * CU) * k);
-  c.fillStyle = COL.cloth; c.fillRect(X(0), Y(0), S.w * k, S.h * k);                    // the cloth: lighter under the lamp, darker towards the rails
-  const lamp = c.createRadialGradient(X(S.w * 0.42), Y(S.h * 0.4), 8 * k, X(S.w / 2), Y(S.h / 2), 118 * k);
-  lamp.addColorStop(0, 'rgba(255,255,255,.09)'); lamp.addColorStop(0.55, 'rgba(255,255,255,0)'); lamp.addColorStop(1, 'rgba(0,0,0,.16)');
-  c.fillStyle = lamp; c.fillRect(X(0), Y(0), S.w * k, S.h * k);
-  const shade = (x0, y0, x1, y1, x, y, w, h) => { const sg = c.createLinearGradient(X(x0), Y(y0), X(x1), Y(y1)); sg.addColorStop(0, 'rgba(0,0,0,.3)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.fillRect(X(x), Y(y), w * k, h * k); };
-  shade(0, 0, 0, 3.2, 0, 0, S.w, 3.2); shade(0, 0, 2.6, 0, 0, 0, 2.6, S.h);            // the top and left cushions' shadows on the cloth
-  c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = Math.max(1, 0.3 * k);          // the line the white is spotted on, and the two spots
+  c.fillStyle = COL.cloth; c.fillRect(X(0), Y(0), S.w * k, S.h * k);                    // the cloth: one flat felt (no lamp, no shading)
+  c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, 0.45 * k); c.strokeRect(X(0), Y(0), S.w * k, S.h * k);   // (the cushions' edge on it, in ink)
+  c.strokeStyle = COL.line; c.lineWidth = Math.max(1.5, 0.4 * k);                       // the line the white is spotted on, and the two spots
   const cue = S.start ? S.start.cue : [50, 140], black = S.start ? S.start.black : [50, 50];
   c.beginPath(); c.moveTo(X(0), Y(cue[1])); c.lineTo(X(S.w), Y(cue[1])); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.4)';
+  c.fillStyle = COL.line;
   for (const [x, y] of [cue, black]) { c.beginPath(); c.arc(X(x), Y(y), 0.9 * k, 0, Math.PI * 2); c.fill(); }
   for (const pk of S.pockets) {                                                          // the pockets: the wood rounds the mouth (the cushions end there), the cloth slopes down, the hole
     const [x, y, r] = pk, [hx, hy] = holeAt(pk, S);
@@ -65,14 +62,10 @@ function paintTable(g) {
     c.restore();
     c.save();
     c.beginPath(); c.rect(X(0), Y(0), S.w * k, S.h * k); c.clip();                       // (on the cloth: the slope a ball drops down)
-    const sl = c.createRadialGradient(X(hx), Y(hy), POOLV.hole * k * 0.7, X(x), Y(y), r * k);
-    sl.addColorStop(0, 'rgba(0,0,0,.5)'); sl.addColorStop(1, 'rgba(0,0,0,.2)');
-    c.beginPath(); c.arc(X(x), Y(y), r * k, 0, Math.PI * 2); c.fillStyle = sl; c.fill();
+    c.beginPath(); c.arc(X(x), Y(y), r * k, 0, Math.PI * 2); c.fillStyle = COL.slope; c.fill();   // (one darker felt: flat)
     c.restore();
     c.beginPath(); c.arc(X(hx), Y(hy), POOLV.hole * k, 0, Math.PI * 2);
-    const hg = c.createRadialGradient(X(hx) + 0.8 * k, Y(hy) + 1.1 * k, POOLV.hole * k * 0.2, X(hx), Y(hy), POOLV.hole * k);
-    hg.addColorStop(0, '#2a211a'); hg.addColorStop(0.7, COL.hole); hg.addColorStop(1, '#000');
-    c.fillStyle = hg; c.fill(); c.strokeStyle = P.ink; c.lineWidth = ink; c.stroke();
+    c.fillStyle = COL.hole; c.fill(); c.strokeStyle = P.ink; c.lineWidth = ink; c.stroke();
   }
   const mid = -(M + CU) / 2 - 0.2, sight = (x, y, along) => {                           // the sights on the wood: three between each pair of pockets
     const a = 1.15 * k, b = 0.62 * k, w = along ? a : b, h = along ? b : a;
@@ -151,16 +144,16 @@ function markNow(roll, rec, id, f, pos, R) {                      // the mark at
   const a = rec.frames[k], b = rec.frames[k + 1];
   return mix(turn(r.at[k], pos[0] - a[2 * i], pos[1] - a[2 * i + 1], R), turn(r.at[k + 1], pos[0] - b[2 * i], pos[1] - b[2 * i + 1], R), f - k);   // (rolled on from the frame before and back from the one after)
 }
-// One ball: its shadow is drawn before any ball (ballShadow), then the ball: its colour, the shade away from the lamp,
-// its mark where the roll has carried it, the ink outline, the shine.
+// One ball: its shadow is drawn before any ball (ballShadow), then the ball: its flat colour, its mark where the roll
+// has carried it, the ink outline (no shading, no shine).
 function ballShadow(c, X, Y, R) {
   c.beginPath(); c.ellipse(X + R * POOLV.light[0], Y + R * POOLV.light[1], R * 1.04, R * 1.0, 0, 0, Math.PI * 2); c.fill();
 }
 function ballMark(c, id, R, P) {                                  // the mark itself, about (0, 0)
-  if (id === 'cue') { c.beginPath(); c.arc(0, 0, R * 0.26, 0, Math.PI * 2); c.strokeStyle = 'rgba(22,18,16,.42)'; c.lineWidth = Math.max(1, R * 0.12); c.stroke(); return; }
+  if (id === 'cue') { c.beginPath(); c.arc(0, 0, R * 0.26, 0, Math.PI * 2); c.strokeStyle = P.stone; c.lineWidth = Math.max(1.2, R * 0.14); c.stroke(); return; }
   if (id === 'black') {                                           // a little skull
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -R * 0.12, R * 0.42, 0, Math.PI * 2); c.fill(); c.fillRect(-R * 0.26, R * 0.1, R * 0.52, R * 0.3);
-    c.fillStyle = '#111'; c.beginPath(); c.arc(-R * 0.16, -R * 0.16, R * 0.11, 0, Math.PI * 2); c.arc(R * 0.16, -R * 0.16, R * 0.11, 0, Math.PI * 2); c.fill();
+    c.fillStyle = P.paper; c.beginPath(); c.arc(0, -R * 0.12, R * 0.42, 0, Math.PI * 2); c.fill(); c.fillRect(-R * 0.26, R * 0.1, R * 0.52, R * 0.3);
+    c.fillStyle = P.ink; c.beginPath(); c.arc(-R * 0.16, -R * 0.16, R * 0.11, 0, Math.PI * 2); c.arc(R * 0.16, -R * 0.16, R * 0.11, 0, Math.PI * 2); c.fill();
     return;
   }
   c.strokeStyle = P.ink; c.lineCap = 'round'; c.lineWidth = Math.max(1.6, R * 0.24);
@@ -169,10 +162,9 @@ function ballMark(c, id, R, P) {                                  // the mark it
 }
 function ball(c, X, Y, R, id, P, m, dim) {
   if (R <= 0.5) return;
-  const fill = id === 'cue' ? COL.cue : id === 'black' ? COL.black : id[0] === 'x' ? P.X : P.O;
+  const fill = id === 'cue' ? P.paper : id === 'black' ? P.ink : id[0] === 'x' ? P.X : P.O;
   c.save();
   c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); c.clip();
-  c.beginPath(); c.rect(X - R * 2, Y - R * 2, R * 4, R * 4); c.arc(X - R * 0.3, Y - R * 0.38, R * 1.04, 0, Math.PI * 2); c.fillStyle = id === 'black' ? 'rgba(0,0,0,.45)' : 'rgba(0,0,0,.17)'; c.fill('evenodd');   // the side away from the lamp
   const n = m && m[2] < 0 ? [-m[0], -m[1], -m[2]] : m || [0, 0, 1];   // (the mark on the side that shows)
   if (n[2] > 0.06) {
     const a = Math.atan2(n[1], n[0]);
@@ -180,9 +172,9 @@ function ball(c, X, Y, R, id, P, m, dim) {
     ballMark(c, id, R, P);
   }
   c.restore();
-  if (dim > 0) { c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.fillStyle = `rgba(0,0,0,${dim.toFixed(3)})`; c.fill(); }   // (down in the hole: in its dark)
-  c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.lineWidth = Math.max(1.5, R * 0.19); c.strokeStyle = P.ink; c.stroke();
-  if (!(dim > 0.3)) { c.beginPath(); c.arc(X - R * 0.38, Y - R * 0.4, R * 0.2, 0, Math.PI * 2); c.fillStyle = id === 'black' ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.7)'; c.fill(); }
+  if (dim > 0) { c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.fillStyle = `rgba(22,18,16,${dim.toFixed(3)})`; c.fill(); }   // (down in the hole: in its dark)
+  c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.lineWidth = Math.max(2, R * 0.2); c.strokeStyle = id === 'black' ? P.paper : P.ink; c.stroke();   // (the black: a paper edge, so it stands off the ink pockets)
+  if (id === 'black') { c.beginPath(); c.arc(X, Y, R + Math.max(1, R * 0.1), 0, Math.PI * 2); c.lineWidth = Math.max(1.2, R * 0.1); c.strokeStyle = P.ink; c.stroke(); }
 }
 // The table and everything on it. pos: where each ball is now (null: off the table); pop: { id, s, cue } a ball popping
 // onto the table at scale s after a scratch, the white with it (ui/physics.js poolPop); play: { ph, el } the shot being
@@ -208,7 +200,7 @@ export function drawPool(g, mini, pos, pop, play) {
     const to = holeAt(pk, S), u = t / POOLV.drop, e = 1 - (1 - u) * (1 - u);
     drops.push({ id, x: from[0] + (to[0] - from[0]) * e, y: from[1] + (to[1] - from[1]) * e, s: 1 - 0.42 * u * u, dim: 0.85 * u, m: r.at[r.last] });
   });
-  c.fillStyle = 'rgba(0,0,0,.26)';                                 // every shadow first: no shadow ever lies over a ball
+  c.fillStyle = 'rgba(22,18,16,.3)';                               // every shadow first (a hard offset one, flat): no shadow ever lies over a ball
   for (const id of ids) if (pos[id] && size(id) > 0.05) ballShadow(c, g.X(pos[id][0]), g.Y(pos[id][1]), R * k * Math.min(1, size(id)));
   for (const d of drops) ball(c, g.X(d.x), g.Y(d.y), R * k * d.s, d.id, P, d.m, d.dim);
   for (const id of ids) {
@@ -239,12 +231,12 @@ function drawCue(g, from, aim, gap, alpha, P) {
   };
   const w = d => 0.8 + (1.9 - 0.8) * (d / L);                   // half its width along its length: slim at the tip, stout at the butt
   c.save(); c.globalAlpha = alpha; c.lineJoin = 'round';
-  c.save(); c.translate(1.3 * k, 1.8 * k); shape(0, L, w(0), w(L)); c.fillStyle = 'rgba(0,0,0,.22)'; c.fill(); c.restore();   // its shadow
+  c.save(); c.translate(1.3 * k, 1.8 * k); shape(0, L, w(0), w(L)); c.fillStyle = 'rgba(22,18,16,.3)'; c.fill(); c.restore();   // its shadow
   shape(0, L, w(0), w(L)); c.strokeStyle = P.ink; c.lineWidth = Math.max(3.5, 1.3 * k); c.stroke();   // the ink round it
-  shape(0, 1.1, w(0), w(1.1)); c.fillStyle = '#58a8cf'; c.fill();                      // the chalked tip
+  shape(0, 1.1, w(0), w(1.1)); c.fillStyle = P.sea; c.fill();                          // the chalked tip
   shape(1.1, 3.4, w(1.1), w(3.4)); c.fillStyle = P.paper; c.fill();                    // the ferrule
-  shape(3.4, L * 0.6, w(3.4), w(L * 0.6)); c.fillStyle = '#ecd29c'; c.fill();          // the shaft
-  shape(L * 0.6, L, w(L * 0.6), w(L)); c.fillStyle = '#4b2b15'; c.fill();              // the butt, with its rings
+  shape(3.4, L * 0.6, w(3.4), w(L * 0.6)); c.fillStyle = mixCol(P.wood, P.paper, 0.55); c.fill();   // the shaft
+  shape(L * 0.6, L, w(L * 0.6), w(L)); c.fillStyle = P.wood2; c.fill();                // the butt, with its rings
   for (const d of [L * 0.6, L * 0.63, L * 0.96]) { shape(d, d + 0.9, w(d), w(d + 0.9)); c.fillStyle = P.paper; c.fill(); }
   c.strokeStyle = P.ink; c.lineWidth = Math.max(1, 0.3 * k);
   for (const d of [1.1, 3.4]) { const A = at(d0 + d); c.beginPath(); c.moveTo(A[0] + px * w(d) * k, A[1] + py * w(d) * k); c.lineTo(A[0] - px * w(d) * k, A[1] - py * w(d) * k); c.stroke(); }
@@ -260,11 +252,11 @@ export function drawPoolAim(g, mini, pos, shot, p) {
   if (!from) return;
   const sight = poolSight(pos, shot.aim, S), reach = poolReach(shot.power, tune(mini).vMax), short = reach < sight.t, t = short ? reach : sight.t;
   const [ux, uy] = sight.dir, X = g.X, Y = g.Y, end = [from[0] + ux * t, from[1] + uy * t];
-  const line = (a, b, dash, w, alpha) => {                         // a guide line: white over a dark edge, so it reads on the cloth and on a ball
-    for (const [col, lw] of [['rgba(0,0,0,.4)', w + 2.2], [`rgba(255,255,255,${alpha})`, w]]) { c.beginPath(); c.setLineDash(dash || []); c.moveTo(X(a[0]), Y(a[1])); c.lineTo(X(b[0]), Y(b[1])); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); }
+  const line = (a, b, dash, w) => {                                // a guide line: paper over an ink edge, so it reads on the cloth and on a ball
+    for (const [col, lw] of [[P.ink, w + 2.6], [P.paper, w]]) { c.beginPath(); c.setLineDash(dash || []); c.moveTo(X(a[0]), Y(a[1])); c.lineTo(X(b[0]), Y(b[1])); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); }
     c.setLineDash([]);
   };
-  const ring = (at, alpha, dash) => { c.beginPath(); c.setLineDash(dash || []); c.arc(X(at[0]), Y(at[1]), R * k, 0, Math.PI * 2); c.fillStyle = `rgba(255,255,255,${(alpha * 0.2).toFixed(2)})`; c.fill(); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 4; c.stroke(); c.strokeStyle = `rgba(255,255,255,${alpha})`; c.lineWidth = 2; c.stroke(); c.setLineDash([]); };
+  const ring = (at, alpha, dash) => { c.beginPath(); c.setLineDash(dash || []); c.arc(X(at[0]), Y(at[1]), R * k, 0, Math.PI * 2); c.fillStyle = `rgba(255,248,232,${(alpha * 0.2).toFixed(2)})`; c.fill(); c.strokeStyle = P.ink; c.lineWidth = 4.6; c.stroke(); c.strokeStyle = P.paper; c.lineWidth = 2; c.stroke(); c.setLineDash([]); };
   c.save(); c.lineCap = 'round';
   if (shot.power < 0.02) { drawCue(g, from, shot.aim, 0.9, 1, P); c.restore(); return; }   // (a replayed pull not yet begun, or let go of: the cue at the ball, nothing to sight)
   const lead = Math.min(t, R + 1.2);
@@ -278,10 +270,10 @@ export function drawPoolAim(g, mini, pos, shot, p) {
   const M = g.M || POOL_RAIL, right = X(S.w + M), room = g.W - right, rail = M * k;
   const mw = room >= 26 ? 14 : Math.max(8, Math.min(14, rail - 5)), top = Y(S.pockets[1][2] + 3), bot = Y(S.h / 2 - S.pockets[3][2] - 3);
   const mh = Math.min(bot - top, 190), mx = room >= 26 ? right + (room - mw) / 2 : X(S.w + M / 2) - mw / 2 + 0.6 * k, my = top + (bot - top - mh) / 2;
-  rr(c, mx, my, mw, mh, mw / 2); outlined(c, 'rgba(255,248,232,.95)', P.ink, 2.5);
+  rr(c, mx, my, mw, mh, mw / 2); outlined(c, P.paper, P.ink, 2.5);
   const fill = (mh - 6) * shot.power;
-  if (fill > 2) { rr(c, mx + 3, my + mh - 3 - fill, mw - 6, fill, Math.min(4, (mw - 6) / 2)); c.fillStyle = `hsl(${Math.round(120 - 120 * shot.power)} 78% 46%)`; c.fill(); }
-  c.strokeStyle = 'rgba(22,18,16,.55)'; c.lineWidth = 1.5;
+  if (fill > 2) { rr(c, mx + 3, my + mh - 3 - fill, mw - 6, fill, Math.min(4, (mw - 6) / 2)); c.fillStyle = P[p] || P.green; c.fill(); }   // (the power in the shooter's colour, as every meter of a move is)
+  c.strokeStyle = P.ink; c.lineWidth = 1.5;
   for (const q of [0.25, 0.5, 0.75]) { c.beginPath(); c.moveTo(mx + 2, my + mh - 3 - (mh - 6) * q); c.lineTo(mx + mw * 0.45, my + mh - 3 - (mh - 6) * q); c.stroke(); }
   c.restore();
 }

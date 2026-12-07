@@ -6,7 +6,7 @@ import { REDUCED, state } from '../../ui/app.js';
 import { hash01 } from '../../ui/art.js';
 import { fingSounds, fingTable } from '../../ui/finger.js';
 import { banner, easeOut, impact, jolt, puff, starPath } from '../../ui/runfx.js';
-import { drawTimeBar, outlined, rr, runColours } from '../../ui/runner.js';
+import { drawTimeBar, mixCol, outlined, rr, runColours } from '../../ui/runner.js';
 import { markSvgG } from '../../ui/thumbs.js';
 export { fingerMoveText as moveText } from '../../ui/finger.js';
 
@@ -34,7 +34,6 @@ export function miniature(mini, final) {
 // attempt's own notes (v.ev: ui/finger.js fingStep) against the attempt's clock, so a replay shows what the player saw.
 // Nothing here moves a platform's top or ends, a burr or the hopper from where the rules have them.
 export const HOPV = { squash: 0.15, dip: 0.28, dust: 0.4, crumb: 0.55, confetti: 1100, poof: 480 };   // squash, dip, dust, crumb: seconds of the attempt's clock; confetti, poof: ms after the attempt's end
-const HOP_STONE = '#a7afba', HOP_STONE_LIT = '#c6ccd4';
 export function drawHop(c, W, H, v, now) {
   const P = runColours(), sim = v.sim, cfg = sim.cfg, Wm = HOP.w;
   const k = Math.min(W / Wm, H / 11), ox = (W - Wm * k) / 2, cam = hopCam(sim), top = cam + H / k;
@@ -43,18 +42,18 @@ export function drawHop(c, W, H, v, now) {
   const ev = v.still ? [] : v.ev || [], faceL = Math.max(ox, 4), faceR = Math.min(ox + Wm * k, W - 4);
   c.save();
   if (v.end === 'hazard') jolt(c, W, H, { crash: true }, { at: v.endAt }, now);   // (hitting a burr kicks the scene; the words and the time bar over it stay still)
-  const sky = c.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, `hsl(${206 + 34 * f}, 68%, ${72 - 18 * f}%)`); sky.addColorStop(1, `hsl(${198 + 26 * f}, 72%, ${88 - 14 * f}%)`);
+  const sky = c.createLinearGradient(0, 0, 0, H);                  // the sky: two stops of the art tokens' blues, deeper as the climb goes on
+  sky.addColorStop(0, mixCol(P.sky, P.feltBlue, 0.75 * f)); sky.addColorStop(1, mixCol(P.glass, P.sky, 0.6 * f));
   c.fillStyle = sky; c.fillRect(-10, -10, W + 20, H + 20);
   const sx = ox + Wm * k * 0.86, sy = H * 0.2 + cam * k * 0.1;   // the sun by the right tower, left behind below as the climb goes on (pale: the planks read over it)
-  if (sy < H + 2 * k) { puff(c, sx, sy, k * 1.35, 0.22, '255, 246, 205'); puff(c, sx, sy, k * 0.9, 0.32, '255, 246, 205'); puff(c, sx, sy, k * 0.55, 0.8, '255, 250, 228'); }
+  if (sy < H + 2 * k) { c.fillStyle = P.paper; c.globalAlpha = 0.35; c.beginPath(); c.arc(sx, sy, k * 0.95, 0, Math.PI * 2); c.fill(); c.globalAlpha = 0.9; c.beginPath(); c.arc(sx, sy, k * 0.6, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1; }   // (a flat pale disc in a flat ring: no glow)
   if (f > 0.45) {                                                  // the first stars, near the top
     c.fillStyle = P.paper; c.globalAlpha = clamp01((f - 0.45) / 0.35) * 0.9;
     for (let j = 0; j < 14; j++) { const x = ox + hash01(j + 300) * Wm * k, y = (hash01(j + 340) * H + cam * k * 0.03) % H; starPath(c, x, y, k * (0.09 + 0.07 * hash01(j + 380)), 4, 0, 0.35); c.fill(); }
     c.globalAlpha = 1;
   }
   const hillY = H - k * 0.7 + (cam + 2) * k * 0.3;                 // far hills, sinking away at a third of the climb
-  if (hillY < H + k * 2) for (const [dy, amp, per, col] of [[0, 0.9, 61, '#b4dccb'], [k * 0.75, 0.6, 43, '#9ed0a7']]) {
+  if (hillY < H + k * 2) for (const [dy, amp, per, col] of [[0, 0.9, 61, mixCol(P.green, P.glass, 0.72)], [k * 0.75, 0.6, 43, mixCol(P.green, P.glass, 0.55)]]) {
     c.fillStyle = col; c.beginPath(); c.moveTo(-10, H + 10);
     for (let x = -10; x <= W + 10; x += 8) c.lineTo(x, hillY + dy - (Math.sin(x / per + dy) + Math.sin(x / (per * 0.37) + 1)) * k * amp * 0.5);
     c.lineTo(W + 10, H + 10); c.closePath(); c.fill();
@@ -70,8 +69,8 @@ export function drawHop(c, W, H, v, now) {
     const gy = Y(0);
     c.beginPath(); c.moveTo(-10, gy + k * 0.3);
     for (let x = -10; x <= W + 10; x += 10) c.lineTo(x, gy + k * 0.3 - Math.sin(x / 37) * k * 0.15);
-    c.lineTo(W + 10, H + 10); c.lineTo(-10, H + 10); c.closePath(); outlined(c, '#8fcf6a', P.ink, 2.5);
-    c.strokeStyle = '#6fb551'; c.lineWidth = 2; c.lineCap = 'round';
+    c.lineTo(W + 10, H + 10); c.lineTo(-10, H + 10); c.closePath(); outlined(c, mixCol(P.green, P.paper, 0.3), P.ink, 2.5);
+    c.strokeStyle = P.green; c.lineWidth = 2; c.lineCap = 'round';
     for (let j = 0; j < 12; j++) { const x = hash01(j + 90) * W, y = gy + k * (0.75 + hash01(j + 120) * 1.1); c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x - 1, y - k * 0.22); c.moveTo(x + 2, y); c.lineTo(x + 4, y - k * 0.18); c.stroke(); }
   }
   const ty = Y(cfg.target);                                        // the top: bunting across the sky
@@ -90,8 +89,8 @@ export function drawHop(c, W, H, v, now) {
   if (sim.t <= FING.grace) {                                       // the start ledge: a stone bridge across the whole sky, gone once the grace is up
     const y = Y(sim.h0), a = v.still ? 1 : Math.min(1, (FING.grace - sim.t) / 0.5), th = Math.max(8, k * 0.36);
     c.save(); c.globalAlpha = a;
-    rr(c, -6, y, W + 12, th, 4); outlined(c, HOP_STONE_LIT, P.ink, 2.5);
-    c.fillStyle = HOP_STONE; c.fillRect(-4, y + th * 0.55, W + 8, th * 0.45 - 1.5);
+    rr(c, -6, y, W + 12, th, 4); outlined(c, mixCol(P.stone, P.paper, 0.5), P.ink, 2.5);
+    c.fillStyle = P.stone; c.fillRect(-4, y + th * 0.55, W + 8, th * 0.45 - 1.5);
     c.fillStyle = 'rgba(22, 18, 16, .3)'; for (let x = 10; x < W; x += k * 1.3) c.fillRect(x, y + 2, 2, th - 4);
     c.restore();
   }
@@ -109,13 +108,13 @@ export function drawHop(c, W, H, v, now) {
     if (a < 0 || a >= HOPV.dust || REDUCED) continue;
     const u = a / HOPV.dust, X = ox + e.x * k, yy = Y(e.y), kind = e.on >= 0 && sim.plats[e.on] ? sim.plats[e.on].k : 'base';
     for (const s of [-1, 1]) for (let j = 0; j < 3; j++) puff(c, X + s * (0.3 + easeOut(u) * (0.45 + 0.28 * j)) * k, yy - (0.04 + 0.16 * j) * k * easeOut(u), k * (0.13 + 0.05 * j) * (1 - 0.35 * u), 0.8 * (1 - u) * (1 - u));
-    if (kind === 'n') { c.fillStyle = '#6fb551'; for (let j = 0; j < 4; j++) { const s = j % 2 ? 1 : -1, lx = X + s * (0.2 + u * (0.5 + 0.2 * j)) * k, ly = yy - (1.1 + 0.3 * j) * k * u * (1 - u) * 1.6; c.save(); c.globalAlpha = 1 - u; c.translate(lx, ly); c.rotate(s * u * 4 + j); c.beginPath(); c.ellipse(0, 0, k * 0.11, k * 0.05, 0, 0, Math.PI * 2); c.fill(); c.restore(); } }
+    if (kind === 'n') { c.fillStyle = P.green; for (let j = 0; j < 4; j++) { const s = j % 2 ? 1 : -1, lx = X + s * (0.2 + u * (0.5 + 0.2 * j)) * k, ly = yy - (1.1 + 0.3 * j) * k * u * (1 - u) * 1.6; c.save(); c.globalAlpha = 1 - u; c.translate(lx, ly); c.rotate(s * u * 4 + j); c.beginPath(); c.ellipse(0, 0, k * 0.11, k * 0.05, 0, 0, Math.PI * 2); c.fill(); c.restore(); } }
   }
   for (const hz of sim.haz) { if (hz.y < cam - 1.2) continue; if (hz.y > top + 1.2) break; hopBurr(c, ox + hz.x * k, Y(hz.y), HOP.haz * k, now, P); }
   const hx = ox + sim.x * k, hy = Y(sim.y + HOP.bodyY), R = Math.max(9, HOP.body * k * 1.2);
   if (!v.end) hopShade(c, sim, k, ox, Y, R);
   hopHopper(c, hx, hy, R, sim, v, now, P, k);
-  if (v.end === 'hazard') impact(c, hx, hy, R * 2.3, { at: v.endAt }, now, P, '#a77ff0');   // the burr's burst, once, as the hopper tumbles
+  if (v.end === 'hazard') impact(c, hx, hy, R * 2.3, { at: v.endAt }, now, P, P.purple);   // the burr's burst, once, as the hopper tumbles
   if (v.end === 'fall' && endMs < HOPV.poof && !REDUCED) { const u = endMs / HOPV.poof; for (let j = -2; j <= 2; j++) puff(c, hx + j * k * 0.4 * (0.6 + u), H - k * (0.1 + 0.5 * u) * (1 - Math.abs(j) * 0.25), k * (0.42 - 0.07 * Math.abs(j)) * (0.6 + 0.7 * u), 0.85 * (1 - u)); }   // gone off the bottom: a puff where it went
   if (v.end === 'top' && v.endAt) {                                // the top: rays, and confetti in the game's colours
     const u = Math.min(1, endMs / 600);
@@ -126,23 +125,21 @@ export function drawHop(c, W, H, v, now) {
   // the walls: a stone tower either side of the sky (the sides are walls), its courses climbing with the camera, its shade on the sky beside it
   const bh = 0.62, bw = k * 1.25;
   for (const [x0, x1, face, s] of [[-10, faceL, faceL, 1], [faceR, W + 10, faceR, -1]]) {
-    c.fillStyle = HOP_STONE; c.fillRect(x0, -10, x1 - x0, H + 20);
+    c.fillStyle = P.stone; c.fillRect(x0, -10, x1 - x0, H + 20);
     c.save(); c.beginPath(); c.rect(x0, -10, x1 - x0, H + 20); c.clip();
-    c.fillStyle = 'rgba(22, 18, 16, .26)';
+    c.fillStyle = mixCol(P.stone, P.ink, 0.35);
     for (let m = Math.floor(cam / bh) - 1; m * bh <= top + bh; m++) {
       const y = Y(m * bh);
       c.fillRect(x0, y - 1, x1 - x0, 2);
       for (let x = face - s * (bw * ((m & 1) ? 0.5 : 1)); s > 0 ? x > x0 : x < x1; x -= s * bw) c.fillRect(x - 1, y - bh * k, 2, bh * k);
     }
     c.restore();
-    c.fillStyle = HOP_STONE_LIT; c.fillRect(s > 0 ? face - 3 : face, -10, 3, H + 20);
-    c.fillStyle = P.ink; c.fillRect(face - 1, -10, 2, H + 20);                // its face, towards the sky
-    const g = c.createLinearGradient(face, 0, face + s * k * 0.55, 0); g.addColorStop(0, 'rgba(22, 18, 16, .2)'); g.addColorStop(1, 'rgba(22, 18, 16, 0)');
-    c.fillStyle = g; c.fillRect(s > 0 ? face + 1 : face - 1 - k * 0.55, -10, k * 0.55, H + 20);
+    c.fillStyle = mixCol(P.stone, P.paper, 0.5); c.fillRect(s > 0 ? face - 3 : face, -10, 3, H + 20);
+    c.fillStyle = P.ink; c.fillRect(face - 1.5, -10, 3, H + 20);              // its face, towards the sky: an ink edge (no shade on the sky beside it)
   }
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  const px = Math.max(10, Math.round(k * 0.34));                   // a tag every 10 m: on the left tower where it is wide enough, else on its face, in the sky
-  c.font = `800 ${px}px Comic Neue, Patrick Hand, sans-serif`;
+  const px = Math.max(14, Math.round(k * 0.34));                   // a tag every 10 m: on the left tower where it is wide enough, else on its face, in the sky
+  c.font = `800 ${px}px 'Comic Neue', 'Patrick Hand', sans-serif`;
   for (let m = Math.max(10, Math.ceil((cam - 1) / 10) * 10); m <= top + 1; m += 10) {
     if (m >= cfg.target) break;
     const y = Y(m), tw = Math.max(px * 2.1, c.measureText(String(m)).width + 9), th = px + 6, x0 = faceL >= tw + 7 ? faceL - tw - 5 : faceL + 4;
@@ -161,7 +158,8 @@ export function drawHop(c, W, H, v, now) {
 }
 function hopCloud(c, x, y, s, alpha) {                           // a cloud: three lobes over a flat foot, a pale shade under it
   c.save(); c.globalAlpha = alpha;
-  for (const [fill, dy] of [['#cfe3f4', s * 0.1], ['#ffffff', 0]]) {
+  const P = runColours();
+  for (const [fill, dy] of [[mixCol(P.glass, P.sky, 0.25), s * 0.1], [P.paper, 0]]) {
     c.fillStyle = fill;
     for (const [dx, ddy, rx, ry] of [[0, 0, 1.1, 0.36], [0.72, -0.2, 0.7, 0.33], [-0.6, -0.1, 0.52, 0.27]]) { c.beginPath(); c.ellipse(x + dx * s, y + ddy * s + dy, rx * s, ry * s, 0, 0, Math.PI * 2); c.fill(); }
   }
@@ -176,27 +174,26 @@ function hopPlat(c, X, y, w, th, q, gone, P, i) {
     const halves = gone > 0 ? [[-1, -w / 2, 0], [1, 0, w / 2]] : [[0, -w / 2, w / 2]];
     for (const [s, a, b] of halves) {
       c.save(); c.translate(X + s * gone * th * 2, y + gone * gone * th * 5); c.rotate(s * gone * 0.9);
-      rr(c, a, 0, b - a, th, th / 2.6); outlined(c, '#e9bd76', P.ink, 2.2);
-      c.save(); c.clip(); c.fillStyle = '#c9934c'; c.fillRect(a, th * 0.62, b - a, th * 0.4); c.fillStyle = 'rgba(255, 255, 255, .4)'; c.fillRect(a + 3, 2.2, b - a - 6, 1.8); c.restore();
-      c.fillStyle = '#7a4a22'; for (const d of [-0.34, -0.17, 0.16, 0.33]) { if (d * w < a + 3 || d * w > b - 3) continue; c.beginPath(); c.arc(d * w, th * 0.42, Math.max(1.4, th * 0.13), 0, Math.PI * 2); c.fill(); }
+      rr(c, a, 0, b - a, th, th / 2.6); outlined(c, mixCol(P.wood, P.paper, 0.4), P.ink, 2.2);
+      c.save(); c.clip(); c.fillStyle = P.wood; c.fillRect(a, th * 0.62, b - a, th * 0.4); c.restore();
+      c.fillStyle = P.wood2; for (const d of [-0.34, -0.17, 0.16, 0.33]) { if (d * w < a + 3 || d * w > b - 3) continue; c.beginPath(); c.arc(d * w, th * 0.42, Math.max(1.4, th * 0.13), 0, Math.PI * 2); c.fill(); }
       c.restore();
     }
     if (!gone) { c.strokeStyle = P.ink; c.lineWidth = 1.6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(X - w * 0.05, y + 1); c.lineTo(X + w * 0.04, y + th * 0.45); c.lineTo(X - w * 0.03, y + th - 1); c.stroke(); }
-    else if (!REDUCED) { c.fillStyle = '#c9934c'; for (let j = 0; j < 7; j++) { const hx = (hash01(i * 7 + j) - 0.5) * w, vx = (hash01(i * 7 + j + 40) - 0.5) * th * 6; c.fillRect(X + hx + vx * gone - 1.5, y + th * 0.5 - th * 1.5 * gone + gone * gone * th * (5 + 3 * hash01(j + 9)), 3, 3); } }
+    else if (!REDUCED) { c.fillStyle = P.wood; for (let j = 0; j < 7; j++) { const hx = (hash01(i * 7 + j) - 0.5) * w, vx = (hash01(i * 7 + j + 40) - 0.5) * th * 6; c.fillRect(X + hx + vx * gone - 1.5, y + th * 0.5 - th * 1.5 * gone + gone * gone * th * (5 + 3 * hash01(j + 9)), 3, 3); } }
   } else if (q.k === 'm') {                                        // a cloud plank that slides: puffs along its top, arrows at its ends
-    rr(c, X - w / 2, y, w, th, th / 2); outlined(c, '#eaf6ff', P.ink, 2.2);
-    c.save(); c.clip(); c.fillStyle = '#b5dcf5'; c.fillRect(X - w / 2, y + th * 0.6, w, th * 0.5); c.restore();
-    c.fillStyle = '#ffffff'; c.strokeStyle = P.ink; c.lineWidth = 2;
+    rr(c, X - w / 2, y, w, th, th / 2); outlined(c, P.glass, P.ink, 2.2);
+    c.save(); c.clip(); c.fillStyle = mixCol(P.glass, P.sky, 0.45); c.fillRect(X - w / 2, y + th * 0.6, w, th * 0.5); c.restore();
+    c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = 2;
     for (const [d, r] of [[-0.2, 0.2], [0.13, 0.24]]) { c.beginPath(); c.ellipse(X + d * w, y + 1, w * r * 0.8, th * 0.5, 0, Math.PI, 0); c.fill(); c.stroke(); }
     c.fillStyle = P.ink; for (const s of [-1, 1]) { const ax = X + s * (w / 2 - th * 0.5); c.beginPath(); c.moveTo(ax + s * th * 0.3, y + th * 0.52); c.lineTo(ax - s * th * 0.14, y + th * 0.24); c.lineTo(ax - s * th * 0.14, y + th * 0.8); c.closePath(); c.fill(); }
   } else {                                                         // a plank of wood under a cap of grass
-    rr(c, X - w / 2, y, w, th, th / 2.4); outlined(c, '#b98549', P.ink, 2.2);
+    rr(c, X - w / 2, y, w, th, th / 2.4); outlined(c, P.wood, P.ink, 2.2);
     c.save(); c.clip();
-    c.fillStyle = '#8a5a2b'; c.fillRect(X - w / 2, y + th * 0.8, w, th * 0.3);
-    c.fillStyle = '#7cc95a'; c.beginPath(); c.moveTo(X - w / 2 - 2, y - 2); c.lineTo(X + w / 2 + 2, y - 2); c.lineTo(X + w / 2 + 2, y + th * 0.5);
+    c.fillStyle = P.wood2; c.fillRect(X - w / 2, y + th * 0.8, w, th * 0.3);
+    c.fillStyle = mixCol(P.green, P.paper, 0.25); c.beginPath(); c.moveTo(X - w / 2 - 2, y - 2); c.lineTo(X + w / 2 + 2, y - 2); c.lineTo(X + w / 2 + 2, y + th * 0.5);
     for (let j = 6; j >= 0; j--) c.lineTo(X - w / 2 + (w * j) / 6, y + th * (j % 2 ? 0.62 : 0.42));
     c.closePath(); c.fill();
-    c.fillStyle = 'rgba(255, 255, 255, .38)'; c.fillRect(X - w / 2 + 4, y + 2, w - 8, 1.8);
     c.restore();
     rr(c, X - w / 2, y, w, th, th / 2.4); c.lineWidth = 2.2; c.strokeStyle = P.ink; c.stroke();
   }
@@ -206,10 +203,9 @@ function hopBurr(c, X, y, r, now, P) {                           // a burr: a sp
   c.save(); c.translate(X, y); c.rotate(REDUCED ? 0 : Math.sin(now / 380 + X) * 0.25);
   c.beginPath();
   for (let s = 0; s < 22; s++) { const a = (s * Math.PI) / 11, rr2 = s % 2 ? r * 0.72 : r * 1.12; c.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
-  c.closePath(); c.lineJoin = 'round'; outlined(c, '#8d5bd8', P.ink, 2);
-  c.beginPath(); c.arc(0, 0, r * 0.55, 0, Math.PI * 2); c.fillStyle = '#a77ff0'; c.fill();
-  c.fillStyle = 'rgba(255, 255, 255, .3)'; c.beginPath(); c.ellipse(-r * 0.2, -r * 0.34, r * 0.2, r * 0.09, -0.5, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#fff'; c.beginPath(); c.arc(-r * 0.22, -r * 0.08, r * 0.17, 0, Math.PI * 2); c.arc(r * 0.22, -r * 0.08, r * 0.17, 0, Math.PI * 2); c.fill();
+  c.closePath(); c.lineJoin = 'round'; outlined(c, P.purple, P.ink, 2);
+  c.beginPath(); c.arc(0, 0, r * 0.55, 0, Math.PI * 2); c.fillStyle = mixCol(P.purple, P.paper, 0.3); c.fill();
+  c.fillStyle = P.paper; c.beginPath(); c.arc(-r * 0.22, -r * 0.08, r * 0.17, 0, Math.PI * 2); c.arc(r * 0.22, -r * 0.08, r * 0.17, 0, Math.PI * 2); c.fill();
   c.fillStyle = P.ink; c.beginPath(); c.arc(-r * 0.2, -r * 0.04, r * 0.08, 0, Math.PI * 2); c.arc(r * 0.2, -r * 0.04, r * 0.08, 0, Math.PI * 2); c.fill();
   c.strokeStyle = P.ink; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-r * 0.38, -r * 0.32); c.lineTo(-r * 0.08, -r * 0.2); c.moveTo(r * 0.38, -r * 0.32); c.lineTo(r * 0.08, -r * 0.2); c.stroke();
   c.restore();
@@ -263,14 +259,12 @@ function hopHopper(c, X, y, R, sim, v, now, P, k) {
   c.fillStyle = P.ink; c.beginPath(); c.ellipse(-R * 0.42, R * 0.92, R * 0.3, R * 0.17, 0, 0, Math.PI * 2); c.ellipse(R * 0.42, R * 0.92, R * 0.3, R * 0.17, 0, 0, Math.PI * 2); c.fill();   // feet
   const sway = v.still ? 0 : Math.max(-0.5, Math.min(0.5, -sim.vy / b * 0.4));
   c.strokeStyle = P.ink; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -R * 0.95); c.quadraticCurveTo(R * sway * 0.6, -R * 1.35, R * sway, -R * 1.55); c.stroke();   // the sprout
-  c.save(); c.translate(R * sway, -R * 1.5); c.rotate(-0.6 + sway); c.beginPath(); c.ellipse(-R * 0.28, 0, R * 0.32, R * 0.15, 0, 0, Math.PI * 2); outlined(c, '#7cc95a', P.ink, 1.8); c.rotate(1.2); c.beginPath(); c.ellipse(R * 0.28, 0, R * 0.3, R * 0.14, 0, 0, Math.PI * 2); outlined(c, '#7cc95a', P.ink, 1.8); c.restore();
+  c.save(); c.translate(R * sway, -R * 1.5); c.rotate(-0.6 + sway); c.beginPath(); c.ellipse(-R * 0.28, 0, R * 0.32, R * 0.15, 0, 0, Math.PI * 2); outlined(c, P.green, P.ink, 1.8); c.rotate(1.2); c.beginPath(); c.ellipse(R * 0.28, 0, R * 0.3, R * 0.14, 0, 0, Math.PI * 2); outlined(c, P.green, P.ink, 1.8); c.restore();
   c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); outlined(c, col, P.ink, 2.8);
-  c.save(); c.clip(); c.fillStyle = 'rgba(22, 18, 16, .16)'; c.beginPath(); c.arc(R * 0.3, -R * 0.3, R * 1.02, 0, Math.PI * 2); c.rect(R * 2, -R * 2, -R * 4, R * 4); c.fill('evenodd'); c.restore();   // its shaded side (the light from the upper right: the sun)
-  c.fillStyle = 'rgba(255, 255, 255, .4)'; c.beginPath(); c.ellipse(R * 0.35, -R * 0.5, R * 0.26, R * 0.15, 0.5, 0, Math.PI * 2); c.fill();
   if (hit) { c.strokeStyle = P.ink; c.lineWidth = 2.2; for (const ex of [-0.32, 0.32]) { c.beginPath(); c.moveTo(R * (ex - 0.12), -R * 0.22); c.lineTo(R * (ex + 0.12), R * 0.02); c.moveTo(R * (ex + 0.12), -R * 0.22); c.lineTo(R * (ex - 0.12), R * 0.02); c.stroke(); } }
   else {
     const ey = v.still ? 0 : sim.vy < 0 ? R * 0.06 : -R * 0.04;
-    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-R * 0.3, -R * 0.12, R * 0.22, R * 0.27, 0, 0, Math.PI * 2); c.ellipse(R * 0.3, -R * 0.12, R * 0.22, R * 0.27, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = P.paper; c.beginPath(); c.ellipse(-R * 0.3, -R * 0.12, R * 0.22, R * 0.27, 0, 0, Math.PI * 2); c.ellipse(R * 0.3, -R * 0.12, R * 0.22, R * 0.27, 0, 0, Math.PI * 2); c.fill();
     c.strokeStyle = P.ink; c.lineWidth = 1.6; c.stroke();
     c.fillStyle = P.ink; c.beginPath(); c.arc(-R * 0.3 + look * R * 0.1, -R * 0.08 + ey, R * 0.11, 0, Math.PI * 2); c.arc(R * 0.3 + look * R * 0.1, -R * 0.08 + ey, R * 0.11, 0, Math.PI * 2); c.fill();
     c.strokeStyle = P.ink; c.lineWidth = 2;

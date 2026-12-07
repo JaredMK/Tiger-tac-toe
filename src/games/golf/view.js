@@ -6,7 +6,7 @@ import { REDUCED, state } from '../../ui/app.js';
 import { render } from '../../ui/render.js';
 import { physResult, physTable, physThumb } from '../../ui/physics.js';
 export { physReplay as replay } from '../../ui/physics.js';
-import { outlined, rr, runColours } from '../../ui/runner.js';
+import { mixCol, outlined, rr, runColours } from '../../ui/runner.js';
 export { physicsSounds as sounds } from '../../ui/physics.js';
 
 // Mini Golf in a local game: a hole whose layout this device has not had lately (either way round), until
@@ -48,7 +48,11 @@ export const GOLFV = {
   puff: 0.35,                   // a ball into sand: a puff of grains (s)
 };
 const TERRV = { chev: 2.2 };    // a slope's chevrons, half their width (course units)
-const COL = { ground: '#2c6e37', shrub: '#3b8d48', shrubHi: '#4fa659', wood: '#d09a58', woodLo: '#a56f38', turf: '#5fbf5a', mat: '#4ba24c', rim: '#eaf7df', hole: '#0e2413', post: '#58a8cf', postLo: '#3f8fbf', cap: '#fff8e8', hit: '#fff3b8', flag: '#3f8fbf', steel: '#dfe3e8', shaft: '#ecd29c', sand: '#efd99c', sandLo: '#c9a95e', water: '#1f6f9a', waterHi: '#4fb3cf', bank: '#b9b2a2', bankLo: '#9a9282', bankHi: '#d8d2c4', blade: '#f6efe0', bladeLo: '#d9534f' };
+// The course's colours, from the page's art tokens (ui/runner.js runColours), worked out once: flat fills, ink round
+// every part; red and yellow are the balls' alone (the windmill's stripe is blue).
+let cols = null;
+const colours = () => { const P = runColours(), turf = mixCol(P.green, P.paper, 0.2); return { ground: mixCol(P.feltGreen, P.ink, 0.3), shrub: P.feltGreen, shrubHi: mixCol(P.feltGreen, P.paper, 0.25), wood: P.wood, woodLo: P.wood2, turf, mow: mixCol(turf, P.paper, 0.14), mat: P.green, rim: P.paper, hole: P.ink, post: P.sky, postLo: P.sea, cap: P.paper, hit: mixCol(P.paper, P.gold, 0.45), flag: P.sea, steel: P.glass, shaft: mixCol(P.wood, P.paper, 0.55), sand: mixCol(P.stone, P.paper, 0.35), sandLo: mixCol(P.stone, P.wood2, 0.4), water: P.sea, waterHi: P.sky, slope: mixCol(turf, P.paper, 0.32), slopeLo: mixCol(P.green, P.ink, 0.3), bank: P.stone, bankLo: mixCol(P.stone, P.ink, 0.25), bankHi: mixCol(P.stone, P.paper, 0.5), blade: P.paper, bladeLo: P.sea }; };
+const COL = new Proxy({}, { get: (_, k) => (cols || (cols = colours()))[k] });
 // The course's sizes before the physics library has loaded (nothing is drawn of a hole until then: its walls are the library's).
 const GOLF_SIZE = { w: 100, h: 160, ballR: 2.4, cupR: 3.6, vMax: 95, air: 0.004, roll: 12 };
 const sizes = () => (PHYSICS.lib && PHYSICS.lib.GOLF) || GOLF_SIZE;
@@ -63,16 +67,12 @@ export function golfTerrainOf(mini) {
 }
 function paintTerrain(c, g, ter, P) {                             // under the tee, the walls and their shadows: the slopes, the sand, the water
   const k = g.k, X = g.X, Y = g.Y, ink = Math.max(1.5, 0.45 * k);
-  for (const [x, y, r, gx, gy] of ter.slopes) {                    // a slope: lighter up its high side, darker down its low side, soft at its edge, chevrons down the fall
+  for (const [x, y, r, gx, gy] of ter.slopes) {                    // a slope: a flat paler patch of turf with a dashed edge, chevrons down the fall
     const n = Math.hypot(gx, gy) || 1, ux = gx / n, uy = gy / n;
-    c.save(); c.beginPath(); c.arc(X(x), Y(y), r * k, 0, Math.PI * 2); c.clip();
-    const lg = c.createLinearGradient(X(x - ux * r), Y(y - uy * r), X(x + ux * r), Y(y + uy * r));
-    lg.addColorStop(0, 'rgba(255,255,230,.26)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(10,40,10,.24)');
-    c.fillStyle = lg; c.fillRect(X(x - r), Y(y - r), 2 * r * k, 2 * r * k);
-    const edge = c.createRadialGradient(X(x), Y(y), r * k * 0.6, X(x), Y(y), r * k);
-    edge.addColorStop(0, 'rgba(95,191,90,0)'); edge.addColorStop(1, 'rgba(95,191,90,.85)');
-    c.fillStyle = edge; c.fillRect(X(x - r), Y(y - r), 2 * r * k, 2 * r * k);
-    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1.4, 0.42 * k); c.lineCap = 'round'; c.lineJoin = 'round';
+    c.save(); c.beginPath(); c.arc(X(x), Y(y), r * k, 0, Math.PI * 2); c.fillStyle = COL.slope; c.fill();
+    c.setLineDash([Math.max(4, 1.6 * k), Math.max(3, 1.2 * k)]); c.strokeStyle = COL.slopeLo; c.lineWidth = Math.max(1.5, 0.45 * k); c.stroke(); c.setLineDash([]);
+    c.clip();
+    c.strokeStyle = COL.slopeLo; c.lineWidth = Math.max(2, 0.6 * k); c.lineCap = 'round'; c.lineJoin = 'round';
     for (const [ax, ay] of [[0, 0], [-uy * r * 0.48, ux * r * 0.48], [uy * r * 0.48, -ux * r * 0.48]]) {
       const cx = x + ax, cy = y + ay, h = TERRV.chev;
       c.beginPath(); c.moveTo(X(cx - ux * h - uy * h), Y(cy - uy * h + ux * h)); c.lineTo(X(cx), Y(cy)); c.lineTo(X(cx - ux * h + uy * h), Y(cy - uy * h - ux * h)); c.stroke();
@@ -88,10 +88,8 @@ function paintTerrain(c, g, ter, P) {                             // under the t
   for (const [x, y, r] of ter.water) {                             // water: a pond, its stone bank, deeper in the middle, ripples
     c.beginPath(); c.arc(X(x), Y(y), (r + 1.7) * k, 0, Math.PI * 2); outlined(c, COL.bank, P.ink, ink);
     for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + (i % 2) * 0.12; c.beginPath(); c.ellipse(X(x + Math.cos(a) * (r + 0.85)), Y(y + Math.sin(a) * (r + 0.85)), 0.75 * k, 0.6 * k, a, 0, Math.PI * 2); c.fillStyle = i % 3 ? COL.bankLo : COL.bankHi; c.fill(); }   // the bank's stones
-    const wg = c.createRadialGradient(X(x - r * 0.3), Y(y - r * 0.3), r * k * 0.1, X(x), Y(y), r * k);
-    wg.addColorStop(0, COL.waterHi); wg.addColorStop(1, COL.water);
-    c.beginPath(); c.arc(X(x), Y(y), r * k, 0, Math.PI * 2); c.fillStyle = wg; c.fill(); c.strokeStyle = P.ink; c.lineWidth = Math.max(1, 0.32 * k); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = Math.max(1, 0.35 * k); c.lineCap = 'round';
+    c.beginPath(); c.arc(X(x), Y(y), r * k, 0, Math.PI * 2); c.fillStyle = COL.water; c.fill(); c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, 0.4 * k); c.stroke();   // (one flat blue)
+    c.strokeStyle = COL.waterHi; c.lineWidth = Math.max(1.5, 0.45 * k); c.lineCap = 'round';
     for (const [dx, dy, w] of [[-0.25, -0.2, 0.42], [0.2, 0.25, 0.3]]) { c.beginPath(); c.arc(X(x + dx * r), Y(y + dy * r), w * r * k, Math.PI * 1.15, Math.PI * 1.75); c.stroke(); }
   }
 }
@@ -109,7 +107,7 @@ function windmill(c, g, [x, y, L], ang, P, [sx, sy]) {
   c.fillStyle = 'rgba(0,0,0,.24)'; bars([sx, sy]); c.fill();
   for (const a of [ang]) {
     c.save(); c.translate(X, Y); c.rotate(a); rr(c, -L * k, -T / 2, 2 * L * k, T, T / 2); outlined(c, COL.woodLo, P.ink, Math.max(1.5, 0.45 * k));   // the arm
-    for (const s of [-1, 1]) {                                     // a sail at each end: cream, a red stripe, a little wider than the arm
+    for (const s of [-1, 1]) {                                     // a sail at each end: paper, a blue stripe (never a player's red), a little wider than the arm
       const x0 = s > 0 ? L * k * 0.36 : -L * k, w = L * k * 0.64, sw = T * 1.5;
       rr(c, x0, -sw / 2, w, sw, Math.min(2, sw / 3)); outlined(c, COL.blade, P.ink, Math.max(1.2, 0.38 * k));
       c.fillStyle = COL.bladeLo; c.fillRect(x0 + w * 0.15, -sw * 0.12, w * 0.7, sw * 0.24);
@@ -138,7 +136,6 @@ function post(c, g, [x, y, r], P, s, hit) {                       // a post: a r
   c.beginPath(); c.arc(X, Y, R * 0.82, Math.PI * 0.1, Math.PI * 0.9); c.strokeStyle = COL.postLo; c.lineWidth = Math.max(1, R * 0.16); c.stroke();   // the ring's shaded side
   c.beginPath(); c.arc(X, Y, R * 0.58, 0, Math.PI * 2); outlined(c, hit > 0 ? COL.hit : COL.cap, P.ink, Math.max(1.2, 0.35 * k));
   c.beginPath(); c.arc(X, Y, R * 0.2, 0, Math.PI * 2); c.fillStyle = P.ink; c.fill();
-  c.beginPath(); c.arc(X - R * 0.26, Y - R * 0.28, R * 0.12, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill();
 }
 function paintCourse(g, hole, seed, ter) {
   const c = g.c, P = runColours(), S = sizes(), k = g.k, M = GOLF_KERB, X = g.X, Y = g.Y, ink = Math.max(2, 0.7 * k), [sx, sy] = shadowOff(k);
@@ -146,8 +143,9 @@ function paintCourse(g, hole, seed, ter) {
   c.fillStyle = COL.ground; c.fillRect(0, 0, g.W, g.H);                                  // the ground round the course: shrubs where there is room beside it, and the course's shadow on it
   const rnd = i => { const v = Math.sin(i * 12.9898 + (seed || 0) * 78.233) * 43758.5453; return v - Math.floor(v); };
   const shrub = (x, y, r, i) => {
-    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.arc(x + r * 0.2, y + r * 0.3, r, 0, Math.PI * 2); c.fill();
-    for (const [dx, dy, q] of [[0, 0, 1], [-0.55, 0.3, 0.62], [0.5, 0.36, 0.56]]) { c.beginPath(); c.arc(x + dx * r, y + dy * r, r * q, 0, Math.PI * 2); c.fillStyle = COL.shrub; c.fill(); }
+    const lobes = [[0, 0, 1], [-0.55, 0.3, 0.62], [0.5, 0.36, 0.56]];
+    c.strokeStyle = P.ink; c.lineWidth = Math.max(3, r * 0.3); for (const [dx, dy, q] of lobes) { c.beginPath(); c.arc(x + dx * r, y + dy * r, r * q, 0, Math.PI * 2); c.stroke(); }   // (ink round the whole shrub)
+    for (const [dx, dy, q] of lobes) { c.beginPath(); c.arc(x + dx * r, y + dy * r, r * q, 0, Math.PI * 2); c.fillStyle = COL.shrub; c.fill(); }
     c.fillStyle = COL.shrubHi; c.beginPath(); c.arc(x - r * 0.25, y - r * 0.3, r * 0.42, 0, Math.PI * 2); c.fill();
     if (rnd(i + 50) < 0.5) { c.fillStyle = COL.cap; for (const [dx, dy] of [[0.3, 0.1], [-0.35, 0.45], [0.05, -0.5]]) { c.beginPath(); c.arc(x + dx * r, y + dy * r, Math.max(1, r * 0.11), 0, Math.PI * 2); c.fill(); } }
   };
@@ -160,24 +158,17 @@ function paintCourse(g, hole, seed, ter) {
   rr(c, X(-M + 1.5), Y(-M + 1.5), (S.w + 2 * M - 3) * k, (S.h + 2 * M - 3) * k, (M - 1.5) * k * 0.7); c.stroke();
   c.save(); c.beginPath(); c.rect(X(0), Y(0), S.w * k, S.h * k); c.clip();
   c.fillStyle = COL.turf; c.fillRect(X(0), Y(0), S.w * k, S.h * k);                     // the turf, mown in bands
-  for (let y = 0; y < S.h; y += 10) { c.fillStyle = (y / 10) % 2 ? 'rgba(255,255,255,.09)' : 'rgba(0,0,0,.035)'; c.fillRect(X(0), Y(y), S.w * k, 10 * k); }
-  const lamp = c.createRadialGradient(X(S.w * 0.42), Y(S.h * 0.4), 10 * k, X(S.w / 2), Y(S.h / 2), 112 * k);   // lighter under the lamp, darker towards the kerb
-  lamp.addColorStop(0, 'rgba(255,255,255,.1)'); lamp.addColorStop(0.55, 'rgba(255,255,255,0)'); lamp.addColorStop(1, 'rgba(0,0,0,.14)');
-  c.fillStyle = lamp; c.fillRect(X(0), Y(0), S.w * k, S.h * k);
-  const shade = (x1, y1, x, y, w, h) => { const sg = c.createLinearGradient(X(0), Y(0), X(x1), Y(y1)); sg.addColorStop(0, 'rgba(0,0,0,.28)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.fillRect(X(x), Y(y), w * k, h * k); };
-  shade(0, 3, 0, 0, S.w, 3); shade(2.4, 0, 0, 0, 2.4, S.h);                            // the top and left kerbs' shadows on the turf
+  c.fillStyle = COL.mow; for (let y = 10; y < S.h; y += 20) c.fillRect(X(0), Y(y), S.w * k, Math.min(10, S.h - y) * k);   // (every other band a shade paler: two flat greens, no lamp, no shading)
   if (ter) paintTerrain(c, g, ter, P);                                                    // the terrain, on the turf under everything else
   const [tx, ty] = hole.tee;                                                             // the tee: a mat with its two marks
-  rr(c, X(tx - 10), Y(ty - 4.6), 20 * k, 9.2 * k, 1.6 * k); c.fillStyle = COL.mat; c.fill(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = Math.max(1, 0.4 * k); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.7)'; for (const d of [-7.4, 7.4]) { c.beginPath(); c.arc(X(tx + d), Y(ty), 0.8 * k, 0, Math.PI * 2); c.fill(); }
+  rr(c, X(tx - 10), Y(ty - 4.6), 20 * k, 9.2 * k, 1.6 * k); c.fillStyle = COL.mat; c.fill(); c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, 0.45 * k); c.stroke();
+  c.fillStyle = P.paper; for (const d of [-7.4, 7.4]) { c.beginPath(); c.arc(X(tx + d), Y(ty), 0.8 * k, 0, Math.PI * 2); c.fill(); }
   c.fillStyle = 'rgba(0,0,0,.24)';                                                      // every shadow before any wall: none lies over one
   for (const w of hole.walls) { c.save(); c.translate(sx, sy); wallShape(c, g, w, 0); c.fill(); c.restore(); }
   for (const [x, y, r] of hole.bumpers) { c.beginPath(); c.arc(X(x) + sx, Y(y) + sy, r * k, 0, Math.PI * 2); c.fill(); }
   const [cx, cy] = hole.cup, CR = S.cupR;                                                // the cup: its rim, the hole and the dark of it
   c.beginPath(); c.arc(X(cx), Y(cy), (CR + 1) * k, 0, Math.PI * 2); outlined(c, COL.rim, P.ink, Math.max(1.5, 0.45 * k));
-  const hg = c.createRadialGradient(X(cx) + 0.9 * k, Y(cy) + 1.2 * k, CR * k * 0.15, X(cx), Y(cy), CR * k);
-  hg.addColorStop(0, '#2a5a35'); hg.addColorStop(0.65, COL.hole); hg.addColorStop(1, '#06120a');
-  c.beginPath(); c.arc(X(cx), Y(cy), CR * k * 0.94, 0, Math.PI * 2); c.fillStyle = hg; c.fill(); c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, 0.45 * k); c.stroke();
+  c.beginPath(); c.arc(X(cx), Y(cy), CR * k * 0.94, 0, Math.PI * 2); c.fillStyle = COL.hole; c.fill(); c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, 0.45 * k); c.stroke();
   for (const w of hole.walls) {                                                          // the walls: a darker edge, a lighter top, the ink round them
     wallShape(c, g, w, 0); outlined(c, COL.woodLo, P.ink, Math.max(2, 0.6 * k));
     wallShape(c, g, w, -Math.min(1.1, Math.min(w[2], w[3]) * 0.24)); c.fillStyle = COL.wood; c.fill();
@@ -255,8 +246,7 @@ function ball(c, X, Y, R, p, P, m, dim) {
   if (R <= 0.5) return;
   c.save();
   c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.fillStyle = p === 'X' ? P.X : P.O; c.fill(); c.clip();
-  c.beginPath(); c.rect(X - R * 2, Y - R * 2, R * 4, R * 4); c.arc(X - R * 0.3, Y - R * 0.38, R * 1.04, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.16)'; c.fill('evenodd');
-  const n = m && m[2] < 0 ? [-m[0], -m[1], -m[2]] : m || UP;      // (the mark on the side that shows)
+  const n = m && m[2] < 0 ? [-m[0], -m[1], -m[2]] : m || UP;      // (the mark on the side that shows; the ball itself flat: no shading, no shine)
   if (n[2] > 0.06) {
     const a = Math.atan2(n[1], n[0]), s = R * 0.4;
     c.translate(X + n[0] * R, Y + n[1] * R); c.rotate(a); c.scale(n[2], 1); c.rotate(-a);   // (squashed towards the rim as it turns away)
@@ -265,9 +255,8 @@ function ball(c, X, Y, R, p, P, m, dim) {
     c.stroke();
   }
   c.restore();
-  if (dim > 0) { c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.fillStyle = `rgba(0,0,0,${dim.toFixed(3)})`; c.fill(); }
-  c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.lineWidth = Math.max(1.5, R * 0.22); c.strokeStyle = P.ink; c.stroke();
-  if (!(dim > 0.3)) { c.beginPath(); c.arc(X - R * 0.4, Y - R * 0.42, R * 0.19, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(); }
+  if (dim > 0) { c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.fillStyle = `rgba(22,18,16,${dim.toFixed(3)})`; c.fill(); }
+  c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.lineWidth = Math.max(2, R * 0.24); c.strokeStyle = P.ink; c.stroke();
 }
 // The flag: its pole up from the cup with the pennant on its top, over its own shadow. lift (0..1): drawn out of the
 // cup and held up, see-through, so a ball at the cup is never hidden; wave: the pennant's tip thrown about.
@@ -386,7 +375,7 @@ export function drawGolf(g, mini, pos, play, o) {
   for (const p of ids) { const h = up(p); c.beginPath(); c.ellipse(g.X(pos[p][0]) + R * k * (lx + 0.9 * h), g.Y(pos[p][1]) + R * k * (ly + 1.2 * h), R * k * 1.04, R * k, 0, 0, Math.PI * 2); c.fill(); }
   if (o && o.ring && pos[o.ring] && !ph) {                         // whose ball is to be played: a ring round it
     const X = g.X(pos[o.ring][0]), Y = g.Y(pos[o.ring][1]), rr2 = R * k + Math.max(4, 1.5 * k);
-    c.beginPath(); c.arc(X, Y, rr2, 0, Math.PI * 2); c.strokeStyle = 'rgba(22,18,16,.45)'; c.lineWidth = 4.5; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2.2; c.stroke();
+    c.beginPath(); c.arc(X, Y, rr2, 0, Math.PI * 2); c.strokeStyle = P.ink; c.lineWidth = 4.8; c.stroke(); c.strokeStyle = P.paper; c.lineWidth = 2.2; c.stroke();
   }
   for (const d of drops) ball(c, g.X(d.x), g.Y(d.y), R * k * d.s, d.id, P, d.m, d.dim);
   for (const p of ids) { const h = up(p); ball(c, g.X(pos[p][0]), g.Y(pos[p][1]) - h * R * k * 0.5, R * k * (1 + 0.28 * h), p, P, roll ? markNow(roll, rec, p, f, pos[p], R) : UP, 0); }
@@ -399,7 +388,7 @@ export function drawGolf(g, mini, pos, play, o) {
     for (let j = 0; j < 10; j++) {
       const an = j * Math.PI / 5 + 0.3, r0 = (S.cupR + 2.5 + 7 * e) * k, r1 = r0 + (2.2 + 2.6 * (1 - u)) * k * (j % 2 ? 1 : 0.6);
       c.beginPath(); c.moveTo(X + Math.cos(an) * r0, Y + Math.sin(an) * r0); c.lineTo(X + Math.cos(an) * r1, Y + Math.sin(an) * r1);
-      c.strokeStyle = P.ink; c.lineWidth = Math.max(3.5, 1.5 * k); c.stroke(); c.strokeStyle = j % 2 ? col : '#fff'; c.lineWidth = Math.max(1.8, 0.8 * k); c.stroke();
+      c.strokeStyle = P.ink; c.lineWidth = Math.max(3.5, 1.5 * k); c.stroke(); c.strokeStyle = j % 2 ? col : P.paper; c.lineWidth = Math.max(1.8, 0.8 * k); c.stroke();
     }
     c.restore();
   }
@@ -426,7 +415,7 @@ export function drawGolfAim(g, mini, pos, shot, p) {
   const ux = Math.sin(shot.aim), uy = -Math.cos(shot.aim), a0 = R + 1.6, a1 = a0 + GOLFV.arrow, h = 2.6;
   const tip = [from[0] + ux * a1, from[1] + uy * a1], base = [from[0] + ux * (a1 - h * 1.3), from[1] + uy * (a1 - h * 1.3)];
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-  for (const [col, lw] of [['rgba(0,0,0,.42)', 6.2], ['rgba(255,255,255,.97)', 3.6]]) {   // the arrow: white over a dark edge, so it reads on turf, sand and water
+  for (const [col, lw] of [[P.ink, 6.6], [P.paper, 3.6]]) {   // the arrow: paper over an ink edge, so it reads on turf, sand and water
     c.beginPath(); c.moveTo(X(from[0] + ux * a0), Y(from[1] + uy * a0)); c.lineTo(X(base[0]), Y(base[1])); c.strokeStyle = col; c.lineWidth = lw; c.stroke();
     c.beginPath(); c.moveTo(X(tip[0]), Y(tip[1])); c.lineTo(X(base[0] - uy * h), Y(base[1] + ux * h)); c.lineTo(X(base[0] + uy * h), Y(base[1] - ux * h)); c.closePath();
     c.fillStyle = col; c.fill(); if (lw > 4) { c.strokeStyle = col; c.lineWidth = 2.6; c.stroke(); }
@@ -435,7 +424,7 @@ export function drawGolfAim(g, mini, pos, shot, p) {
   // the power: a bar beside the course where there is room, else over its edge on the side away from the ball; its level in the player's colour
   const M = g.M || 0, right = X(S.w + M), room = g.W - right, mw = 14, mh = Math.min(S.h * k * 0.46, 170), my = Y(S.h / 2) - mh / 2;
   const mx = room >= mw + 10 ? right + (room - mw) / 2 : from[0] > S.w / 2 ? X(0) + 5 : X(S.w) - mw - 5;
-  rr(c, mx, my, mw, mh, mw / 2); outlined(c, 'rgba(255,248,232,.95)', P.ink, 2.5);
+  rr(c, mx, my, mw, mh, mw / 2); outlined(c, P.paper, P.ink, 2.5);
   const fill = (mh - 6) * clamp01(shot.power);
   if (fill > 2) { rr(c, mx + 3, my + mh - 3 - fill, mw - 6, fill, Math.min(4, (mw - 6) / 2)); c.fillStyle = p === 'O' ? P.O : P.X; c.fill(); }
   c.restore();
@@ -480,10 +469,10 @@ export function miniature(mini, final) {
 // takes the aim, so a tap on it never starts a shot), opening a card of the traps this square can have, each with its
 // icon and what it does; a tap anywhere on the card closes it. Only for a square dealt with its terrain on.
 const TRAPS = [
-  ['slopes', 'Slope', 'Pulls a rolling ball sideways, downhill.', '<circle cx="12" cy="12" r="9.500" fill="#8fd07a" stroke="currentColor" stroke-width="1.800"/><path d="M6 9.500h9l-2.500-2.500M6 14.500h9l-2.500 2.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
-  ['sand', 'Sand', 'Slows the ball down hard.', '<path d="M3.500 14c0-4 4-7.500 8.500-7.500s8.500 3 8.500 7c0 3.500-3.500 4.500-8.500 4.500S3.500 17.500 3.500 14z" fill="#f0d48a" stroke="currentColor" stroke-width="1.800"/><g fill="currentColor"><circle cx="9" cy="12" r="1"/><circle cx="13.500" cy="10.500" r="1"/><circle cx="15" cy="14.500" r="1"/><circle cx="10.500" cy="15.500" r="1"/></g>'],
-  ['water', 'Water', 'Splash! The ball goes back to where you hit it from{pen}.', '<path d="M3.500 13c0-4 4-7 8.500-7s8.500 3 8.500 7-4 5.500-8.500 5.500-8.500-1.500-8.500-5.500z" fill="#6fb8e8" stroke="currentColor" stroke-width="1.800"/><path d="M7 13.500c1.500-1.500 3-1.500 4.500 0s3 1.500 4.500 0" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>'],
-  ['mills', 'Windmill', 'Its sails turn while a ball rolls and knock it away. Time your shot.', '<g fill="#fff" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"><path d="M12 12 9.500 3h5z"/><path d="M12 12l2.500 9h-5z"/><path d="M12 12 3 14.500v-5z"/><path d="M12 12l9-2.500v5z"/></g><circle cx="12" cy="12" r="2" fill="#c0392b" stroke="currentColor" stroke-width="1.500"/>'],
+  ['slopes', 'Slope', 'Pulls a rolling ball sideways, downhill.', '<circle cx="12" cy="12" r="9.500" style="fill:color-mix(in srgb, var(--green) 55%, var(--paper))" stroke="currentColor" stroke-width="1.800"/><path d="M6 9.500h9l-2.500-2.500M6 14.500h9l-2.500 2.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
+  ['sand', 'Sand', 'Slows the ball down hard.', '<path d="M3.500 14c0-4 4-7.500 8.500-7.500s8.500 3 8.500 7c0 3.500-3.500 4.500-8.500 4.500S3.500 17.500 3.500 14z" style="fill:var(--stone)" stroke="currentColor" stroke-width="1.800"/><g fill="currentColor"><circle cx="9" cy="12" r="1"/><circle cx="13.500" cy="10.500" r="1"/><circle cx="15" cy="14.500" r="1"/><circle cx="10.500" cy="15.500" r="1"/></g>'],
+  ['water', 'Water', 'Splash! The ball goes back to where you hit it from{pen}.', '<path d="M3.500 13c0-4 4-7 8.500-7s8.500 3 8.500 7-4 5.500-8.500 5.500-8.500-1.500-8.500-5.500z" style="fill:var(--sea-2)" stroke="currentColor" stroke-width="1.800"/><path d="M7 13.500c1.500-1.500 3-1.500 4.500 0s3 1.500 4.500 0" fill="none" style="stroke:var(--paper)" stroke-width="1.800" stroke-linecap="round"/>'],
+  ['mills', 'Windmill', 'Its sails turn while a ball rolls and knock it away. Time your shot.', '<g style="fill:var(--paper)" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"><path d="M12 12 9.500 3h5z"/><path d="M12 12l2.500 9h-5z"/><path d="M12 12 3 14.500v-5z"/><path d="M12 12l9-2.500v5z"/></g><circle cx="12" cy="12" r="2" style="fill:var(--sea)" stroke="currentColor" stroke-width="1.500"/>'],
 ];
 let keyOpen = false, keySq = null;
 export const actions = { 'golf-key': () => { keyOpen = !keyOpen; keySq = state.zoom; render(); } };

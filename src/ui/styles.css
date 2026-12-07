@@ -2154,7 +2154,8 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .rbar i.grow { animation: rgrow var(--d, 900ms) var(--t, 0ms) cubic-bezier(.2, .7, .3, 1) both; }   /* the run's result: the bar grows to the new distance, from the move */
 @keyframes rgrow { from { width: var(--w0, 0%); } to { width: var(--w1, 0%); } }
 .rprog small { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; overflow: hidden; }
-.rscene { position: relative; margin: 0 auto; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: #cfe9f7; touch-action: none; user-select: none; -webkit-user-select: none; min-height: 150px; }
+.rscene { position: relative; margin: 0 auto; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--glass); touch-action: none; user-select: none; -webkit-user-select: none; min-height: 150px; }
+.runner .rprog, .fing .rprog { grid-template-columns: 84px minmax(0, 1fr) 8.6em; } .runner .rprog small, .fing .rprog small { font-size: var(--txt-min); }   /* (the runners' and the finger games' figures at the smallest text size, their column a little wider for it) */
 .rscene.dash { flex: 0 1 auto; aspect-ratio: 16 / 11; max-height: 100%; }
 .rscene.lane { flex: 1; min-height: 240px; }
 /* (every runner's status or result in its reserved line under the scene, Lane Rush's too: never over the road) */
@@ -2163,7 +2164,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .rscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .rhud { position: absolute; left: 10px; top: 16px;   /* (below the attempt's time bar across the canvas's top: ui/runner.js drawTimeBar) */ font-family: var(--font-display); font-size: 18px; color: var(--ink); text-shadow: 0 2px 0 #fff; pointer-events: none; font-variant-numeric: tabular-nums; }
 .rcount { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 76px; color: var(--paper); -webkit-text-stroke: 3px var(--ink); text-shadow: 0 4px 0 var(--ink); pointer-events: none; }
-.rhint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: var(--ink); font-weight: 800; font-size: 13px; pointer-events: none; opacity: .85; }
+.rhint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: var(--ink); font-weight: 800; font-size: var(--txt-min); pointer-events: none; opacity: .85; }
 /* the runners' polish (November 2026; Dash, Lane Rush, Flap, Chopper only: .rscene and .runner are theirs): the distance on a paper chip (readable over the road and the rock), each digit of the count popping in from its own second, the finish at the end of each bar, the result's second line starting at its dash */
 .rscene .rhud { left: 8px; top: 18px; min-width: 3.4em; padding: 3px 8px 0; border: 2.5px solid var(--ink); border-radius: 10px 8px 11px 7px; background: var(--paper); box-shadow: 0 2px 0 var(--ink); text-shadow: none; font-size: 16px; line-height: 20px; text-align: center; }
 .rscene.lane .rhud { min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--paper); text-shadow: var(--ol2), 0 3px 0 var(--ink); font-size: 18px; text-align: left; }   /* Lane Rush: the road runs under the counter (traffic comes down the left lane there): paper figures with an ink outline, nothing hidden behind a chip */
@@ -2179,13 +2180,13 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .fing .ctal.fprog { padding: 4px 10px 2px; }
 .fing .ctal.fprog .pips i { width: 14px; height: 14px; }
 @media (max-width: 340px) { .fing .ctal.fprog .pips { gap: 3px; } .fing .ctal.fprog .pips i { width: 11px; height: 11px; border-width: 2px; } }   /* (a very narrow phone: Pinball's seven lights smaller, so the name beside them keeps its 40px) */
-.fscene { position: relative; flex: 1; min-height: 160px; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: #cfe9f7; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.fscene.scoop { background: #fff4f5; } .fscene.pinball { background: #1d1630; }
+.fscene { position: relative; flex: 1; min-height: 160px; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--glass); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.fscene.scoop { background: var(--paper); } .fscene.pinball { background: color-mix(in srgb, var(--cabinet) 45%, var(--ink)); }
 .fscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .fscene.pinball .fhud { color: var(--paper); text-shadow: 0 2px 0 var(--ink); }
 .fscene.skyhop .fhud, .fscene.scoop .fhud { left: 8px; top: 18px; min-width: 3.4em; padding: 3px 8px 0; border: 2.5px solid var(--ink); border-radius: 10px 8px 11px 7px; background: var(--paper); box-shadow: 0 2px 0 var(--ink); text-shadow: none; font-size: 16px; line-height: 20px; text-align: center; transform-origin: 50% 60%; }   /* Sky Hop, Scoop Stack: the counter on a paper chip, as the runners' (it reads over the sky, the tower and the awning) */
 .fscene.pinball .cbtns { position: absolute; left: 50%; top: 62%; transform: translate(-50%, -50%); width: min(52%, 210px); z-index: 2; }   /* Pinball's Start lies over the table (ui/finger.js fingTable): the table takes the room a button below it would */
-.fhint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: var(--ink); font-weight: 800; font-size: 14px; pointer-events: none; text-shadow: 0 1px 0 #fff; animation: fhint 1.8s ease-out both; }
+.fhint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: var(--ink); font-weight: 800; font-size: 14px; pointer-events: none; text-shadow: 0 1px 0 var(--paper); animation: fhint 1.8s ease-out both; }
 .fscene.pinball .fhint { color: var(--paper); text-shadow: 0 2px 0 var(--ink); bottom: auto; top: 36%; }
 @keyframes fhint { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .atwords.fwords { height: 40px; min-height: 40px; max-height: 40px; font-size: 14px; flex: none; }
@@ -2198,8 +2199,8 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 /* Mini Golf, Pool and Bowling: the table on a canvas, letterboxed in its box */
 .phys { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 8px; }
 .phys .arcres, .phys .arcnote { margin: 0; height: 26px; line-height: 26px; flex: none; }   /* the line under the table keeps its height, so the table never jumps */
-.pscene { position: relative; flex: 1; min-height: 160px; margin: 0 auto; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: #2f7a3a; touch-action: none; user-select: none; -webkit-user-select: none; }
-.pscene.pool { background: #3a2716; } .pscene.bowling { background: #262933; }
+.pscene { position: relative; flex: 1; min-height: 160px; margin: 0 auto; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--felt-green) 70%, var(--ink)); touch-action: none; user-select: none; -webkit-user-select: none; }
+.pscene.pool { background: color-mix(in srgb, var(--wood-2) 45%, var(--ink)); } .pscene.bowling { background: var(--wall); }
 .phys.bowllive { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }   /* Bowling: the lane and the line under it take the flick */
 .pscene.wait { display: grid; place-items: center; background: var(--panel-2); }
 .pscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -2209,19 +2210,19 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @keyframes fadeout { from { opacity: 1; } to { opacity: 0; } }
 .tphys { display: block; height: 100%; width: auto; max-width: 100%; }
 .tphys.wait { display: grid; place-items: center; width: 100%; color: var(--muted); } .tphys.wait svg { width: 40cqw; height: 40cqw; }
-.tphys .grass { fill: #5fbf5a; stroke: var(--ink); stroke-width: 3; } .tphys .wall { fill: #c58a4a; stroke: var(--ink); stroke-width: 2.5; } .tphys .bump { fill: #f3f0e6; stroke: var(--ink); stroke-width: 2.5; }
-.tphys .cup { fill: #17331c; stroke: var(--ink); stroke-width: 2; } .tphys .rail { fill: #7a4a22; } .tphys .cloth { fill: #2d8a4e; } .tphys .pocket { fill: #0d0d0d; }
-.tphys circle.X { fill: var(--x); stroke: var(--ink); stroke-width: 1.5; } .tphys circle.O { fill: var(--o); stroke: var(--ink); stroke-width: 1.5; } .tphys circle.cue { fill: #fdfaf0; stroke: var(--ink); stroke-width: 1.5; } .tphys circle.black { fill: #1b1b1b; stroke: var(--ink); stroke-width: 1.5; }
+.tphys .grass { fill: color-mix(in srgb, var(--green) 80%, var(--paper)); stroke: var(--ink); stroke-width: 3; } .tphys .wall { fill: var(--wood); stroke: var(--ink); stroke-width: 2.5; } .tphys .bump { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.tphys .cup { fill: var(--ink); stroke: var(--ink); stroke-width: 2; } .tphys .rail { fill: var(--wood); } .tphys .cloth { fill: var(--felt-green); } .tphys .pocket { fill: var(--ink); }
+.tphys circle.X { fill: var(--x); stroke: var(--ink); stroke-width: 1.5; } .tphys circle.O { fill: var(--o); stroke: var(--ink); stroke-width: 1.5; } .tphys circle.cue { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; } .tphys circle.black { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
 .tphys text { fill: var(--ink); font-weight: 800; text-anchor: middle; font-family: var(--font-text); }
 /* Mini Golf's miniature (golf/view.js): the course in its kerb, the turf's bands, the tee mat, walls, posts, the cup and its flag; red and yellow are the balls' alone */
-.tgolf .gkerb { fill: #d09a58; stroke: var(--ink); stroke-width: 3; } .tgolf .gturf { fill: #5fbf5a; stroke: var(--ink); stroke-width: 1.6; } .tgolf .gmow { fill: rgba(255, 255, 255, .1); } .tgolf .gmat { fill: #4ba24c; stroke: rgba(255, 255, 255, .6); stroke-width: 1; }
-.tgolf .gslope { fill: rgba(10, 40, 10, .14); } .tgolf .gfall { stroke: rgba(255, 255, 255, .6); stroke-width: 2; stroke-linecap: round; } .tgolf .gsand { fill: #efd99c; stroke: var(--ink); stroke-width: 1.6; } .tgolf .gwater { fill: #2d74b8; stroke: var(--ink); stroke-width: 1.6; } .tgolf .gmill { stroke: #f6efe0; stroke-width: 3; stroke-linecap: round; }
-.tgolf .gwall { fill: #d09a58; stroke: var(--ink); stroke-width: 2.4; } .tgolf .gpost { fill: var(--sea-2); stroke: var(--ink); stroke-width: 2.2; } .tgolf .gcup { fill: #0e2413; stroke: #eaf7df; stroke-width: 2; }
+.tgolf .gkerb { fill: var(--wood); stroke: var(--ink); stroke-width: 3; } .tgolf .gturf { fill: color-mix(in srgb, var(--green) 80%, var(--paper)); stroke: var(--ink); stroke-width: 1.6; } .tgolf .gmow { fill: rgba(255, 248, 232, .14); } .tgolf .gmat { fill: var(--green); stroke: var(--ink); stroke-width: 1; }
+.tgolf .gslope { fill: rgba(255, 248, 232, .3); } .tgolf .gfall { stroke: color-mix(in srgb, var(--green) 70%, var(--ink)); stroke-width: 2; stroke-linecap: round; } .tgolf .gsand { fill: color-mix(in srgb, var(--stone) 65%, var(--paper)); stroke: var(--ink); stroke-width: 1.6; } .tgolf .gwater { fill: var(--sea); stroke: var(--ink); stroke-width: 1.6; } .tgolf .gmill { stroke: var(--paper); stroke-width: 3; stroke-linecap: round; }
+.tgolf .gwall { fill: var(--wood); stroke: var(--ink); stroke-width: 2.4; } .tgolf .gpost { fill: var(--sea-2); stroke: var(--ink); stroke-width: 2.2; } .tgolf .gcup { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
 .tgolf .gpole { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; } .tgolf .gflag { fill: var(--sea); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .tgolf circle.X, .tgolf circle.O { stroke-width: 2.4; }
 .ctal .dbig.gshots { font-size: 26px; padding-top: 0; min-width: 64px; justify-content: end; } .ctal .dbig.gshots small { min-width: 2.7em; font-size: 14px; }   /* Mini Golf's strokes so far: "shot" or "shots", the same room; a set width, so the tally keeps its shape as the count grows and, where a name would be left under 40px (320px wide), the strokes take the line under it */
-.tbowl { display: grid; gap: 4cqw; width: 84cqw; } .tbowl svg { display: block; width: 100%; height: 46cqw; } .tbowl .pin { fill: #fff; stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; } .tbowl .pin.down { fill: var(--panel-2); stroke: var(--muted); opacity: .55; }
-.tbowl .pin .ps { fill: none; stroke: var(--x); stroke-width: 1.5; } .tbowl .pin.down .ps { stroke: var(--muted); }   /* (each pin a little pin, its neck's band; the ones the last roll knocked faint) */
+.tbowl { display: grid; gap: 4cqw; width: 84cqw; } .tbowl svg { display: block; width: 100%; height: 46cqw; } .tbowl .pin { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .tbowl .pin.down { fill: var(--panel-2); stroke: var(--muted); opacity: .55; }
+.tbowl .pin .ps { fill: none; stroke: var(--sea); stroke-width: 1.5; } .tbowl .pin.down .ps { stroke: var(--muted); }   /* (each pin a little pin, its neck's band; the ones the last roll knocked faint) */
 .tbowl .trun { padding: 0; }
 .trun.bscore .tr { grid-template-columns: 9cqw 1fr auto; gap: 2.5cqw; }   /* Bowling: a line each, its mark, its bar and its pins */
 .trun.bscore .tr b { font: 400 9cqw/1 var(--font-display); text-align: center; } .trun.bscore .tr i { height: 7cqw; border-width: 1.4cqw; }
@@ -3421,7 +3422,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .tpip .tspins i.sp.hit.X { background: var(--x); color: #fff; box-shadow: 0 0 0 1.4cqw var(--paper), 0 0 0 2.8cqw var(--x); } .tpip .tspins i.sp.hit.O { background: var(--o); color: var(--ink); box-shadow: 0 0 0 1.4cqw var(--paper), 0 0 0 2.8cqw var(--o); }   /* a hit: in the spinner's colour, glowing */
 .tbull { display: flex; align-items: center; gap: 4cqw; width: 88cqw; }
 .tbull svg { width: 44cqw; height: 44cqw; flex: none; }
-.tbull .tbs { fill: #231d1a; stroke: var(--ink); stroke-width: 2.5; } .tbull .tbo { fill: #f1e3b8; } .tbull .tbb { fill: #3b8f4a; stroke: var(--ink); stroke-width: 1.2; } .tbull .tbu { fill: var(--x); stroke: var(--ink); stroke-width: 1.2; }
+.tbull .tbs { fill: var(--ink); stroke: var(--ink); stroke-width: 2.5; } .tbull .tbo { fill: var(--paper); } .tbull .tbb { fill: var(--green); stroke: var(--ink); stroke-width: 1.2; } .tbull .tbu { fill: var(--sea); stroke: var(--ink); stroke-width: 1.2; }   /* (the bull blue, as on the board: red and yellow are the darts') */
 .tbull .tbd { stroke: var(--ink); stroke-width: 1.6; } .tbull .tbd.X { fill: var(--x); } .tbull .tbd.O { fill: var(--o); }   /* a dart in the board: a dot in its player's colour */
 .tbpts { flex: 1; display: grid; gap: 3cqw; }
 .tbpts .tr { display: flex; align-items: baseline; gap: 2cqw; font-weight: 800; font-size: 10cqw; line-height: 1; }
@@ -3476,8 +3477,8 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .todd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5cqw; width: 32cqw; aspect-ratio: 1; }
 .todd i { border-radius: 2.2cqw; border: .9cqw solid var(--ink); background: #3f8fbf; } .todd i.odd { background: #6cb2da; }
 /* Pinball: the table with its targets (lit in the lighter's colour, both halves when both have) and the flippers; the targets lit as figures */
-.tpin { width: 30cqw; } .tpin .tbl { fill: #d9d2e8; stroke: var(--ink); stroke-width: 3; } .tpin .tfl { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
-.tpin .tg0 { fill: var(--paper); stroke: var(--ink); stroke-width: 2; } .tpin .tgX { fill: var(--x); } .tpin .tgO { fill: var(--o); } .tpin .tgh { stroke: var(--ink); stroke-width: 1.2; } .tpin .tbp { fill: #b8b2c8; stroke: var(--ink); stroke-width: 2; }
+.tpin { width: 30cqw; } .tpin .tbl { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 3; } .tpin .tfl { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+.tpin .tg0 { fill: var(--paper); stroke: var(--ink); stroke-width: 2; } .tpin .tgX { fill: var(--x); } .tpin .tgO { fill: var(--o); } .tpin .tgh { stroke: var(--ink); stroke-width: 1.2; } .tpin .tbp { fill: var(--green); stroke: var(--ink); stroke-width: 2; }
 /* the attention games' pictures (ui/attention.js attentionMiniature, .tattw: the picture a little wider than a plain emblem): Headcount's patch of meadow with its creatures, Flash's fanned cards, Snapshot's tray of cells */
 .tatt { width: 30cqw; display: grid; place-items: center; } .tatt svg { width: 100%; height: auto; }
 .tart.tattw { gap: 4cqw; } .tart.tattw .tpic { width: 40cqw; } .tart.tattw .tatt { width: 100%; }
@@ -3487,28 +3488,28 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 /* the runners (Dash, Lane Rush, Flap, Chopper): a scene with each player's lane, their token at their distance, the finish at the end */
 .tscene { width: 90cqw; } .tscene svg { width: 100%; height: auto; display: block; overflow: visible; }
 /* the runners' miniature (ui/runner.js runnerMiniature): the scene's picture in a frame, a bar for each player under it (every class its own, rm*: .bar is the header's, .win the result screen's) */
-.rmgnd { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; } .rmlane { fill: none; stroke: #f7f3e6; stroke-width: 1.5; stroke-dasharray: 4 3; }
-.rmroad { fill: #5b5b66; stroke: var(--ink); stroke-width: 1.5; } .rmgrass { fill: #95cf9e; } .rmsand { fill: #e6c58a; } .rmsun { fill: #fff3b0; } .rmsky { fill: #cfe9f7; } .rmcavebg { fill: #f1e3c6; } .rmhill { fill: #b3dcb9; } .rmshd { fill: rgba(22, 18, 16, .22); }
-.rmrock, .rmblock { fill: #9a9aa6; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; } .rmcrate { fill: #c98b4b; stroke: var(--ink); stroke-width: 1.5; }
-.rmflyer { fill: #5a4a9a; stroke: var(--ink); stroke-width: 1.3; } .rmwing { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
-.rmcar0 rect, .rmcar1 rect, .rmcar2 rect { stroke: var(--ink); stroke-width: 1.15; } .rmcar0 rect { fill: var(--paper); } .rmcar1 rect { fill: #7fc8f0; } .rmcar2 rect { fill: #9ad88a; }
-.tscene rect.rmwh { fill: var(--ink); stroke: none; } .tscene .rmwin { fill: #cfe9f7; stroke: var(--ink); stroke-width: 1.1; }
-.rmpost { fill: #d9a066; stroke: var(--ink); stroke-width: 1.5; } .rmcap { fill: #21b2a6; stroke: var(--ink); stroke-width: 1.4; }
-.rmcave { fill: #8a6648; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .rmbeam { fill: #fffadc; opacity: .85; }
+.rmgnd { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; } .rmlane { fill: none; stroke: var(--paper); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.rmroad { fill: color-mix(in srgb, var(--ink) 68%, var(--stone)); stroke: var(--ink); stroke-width: 1.5; } .rmgrass { fill: color-mix(in srgb, var(--green) 50%, var(--glass)); } .rmsand { fill: color-mix(in srgb, var(--stone) 75%, var(--wood)); } .rmsun { fill: var(--paper); } .rmsky { fill: var(--glass); } .rmcavebg { fill: color-mix(in srgb, var(--stone) 55%, var(--paper)); } .rmhill { fill: color-mix(in srgb, var(--green) 40%, var(--glass)); } .rmshd { fill: rgba(22, 18, 16, .22); }
+.rmrock, .rmblock { fill: color-mix(in srgb, var(--stone) 72%, var(--ink)); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; } .rmcrate { fill: var(--wood); stroke: var(--ink); stroke-width: 1.5; }
+.rmflyer { fill: var(--purple); stroke: var(--ink); stroke-width: 1.3; } .rmwing { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
+.rmcar0 rect, .rmcar1 rect, .rmcar2 rect { stroke: var(--ink); stroke-width: 1.15; } .rmcar0 rect { fill: var(--paper); } .rmcar1 rect { fill: var(--sky); } .rmcar2 rect { fill: color-mix(in srgb, var(--green) 65%, var(--paper)); }
+.tscene rect.rmwh { fill: var(--ink); stroke: none; } .tscene .rmwin { fill: var(--glass); stroke: var(--ink); stroke-width: 1.1; }
+.rmpost { fill: color-mix(in srgb, var(--wood) 80%, var(--paper)); stroke: var(--ink); stroke-width: 1.5; } .rmcap { fill: var(--felt-teal); stroke: var(--ink); stroke-width: 1.4; }
+.rmcave { fill: var(--wood-2); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .rmbeam { fill: var(--paper); opacity: .85; }
 .rmhero { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; } .rmdash, .rmbeak { fill: #f39a3b; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; } .rmeye { fill: var(--ink); }
 .rmframe { fill: none; stroke: var(--ink); stroke-width: 2; }
 .rmbar { fill: var(--paper); } .rmbar.o { fill: none; stroke: var(--ink); stroke-width: 1.7; } .rmfill.X { fill: var(--x); } .rmfill.O { fill: var(--o); }
 /* Sky Hop: the tower (its walls, a few planks), each hopper at its height; Scoop Stack: each player's cone and the scoops stacked on it */
 .thop { width: 90cqw; } .thop svg { width: 100%; height: auto; display: block; overflow: visible; }   /* Sky Hop's miniature (skyhop/view.js): the shaft, the bunting at the top, each hopper at its height over a column of its colour */
-.thop .hsky { fill: #bfe1f6; } .thop .hcloud { fill: #fff; } .thop .hgrass { fill: #8fcf6a; } .thop .hwall { fill: #a7afba; stroke: var(--ink); stroke-width: 1.2; } .thop .hjoint { stroke: var(--ink); stroke-width: .9; opacity: .4; }
+.thop .hsky { fill: var(--glass); } .thop .hcloud { fill: var(--paper); } .thop .hgrass { fill: color-mix(in srgb, var(--green) 70%, var(--paper)); } .thop .hwall { fill: var(--stone); stroke: var(--ink); stroke-width: 1.2; } .thop .hjoint { stroke: var(--ink); stroke-width: .9; opacity: .4; }
 .thop .hframe { fill: none; stroke: var(--ink); stroke-width: 2; } .thop .hgoal { fill: none; stroke: var(--ink); stroke-width: 1.1; } .thop .hflag { stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; } .thop .hflag.f0 { fill: var(--x); } .thop .hflag.f1 { fill: var(--o); }
-.thop .hcol { fill: none; stroke-width: 5; stroke-linecap: round; opacity: .5; } .thop .hcol.X { stroke: var(--x); } .thop .hcol.O { stroke: var(--o); } .thop .hplank { fill: #7cc95a; stroke: var(--ink); stroke-width: 1.2; }
-.thop .hhop .hb { stroke: var(--ink); stroke-width: 1.6; } .thop .hhop.X .hb { fill: var(--x); } .thop .hhop.O .hb { fill: var(--o); } .thop .hhop .tmk { stroke: #fff; } .thop .hhop.O .tmk { stroke: var(--ink); }
+.thop .hcol { fill: none; stroke-width: 5; stroke-linecap: round; opacity: .5; } .thop .hcol.X { stroke: var(--x); } .thop .hcol.O { stroke: var(--o); } .thop .hplank { fill: color-mix(in srgb, var(--green) 75%, var(--paper)); stroke: var(--ink); stroke-width: 1.2; }
+.thop .hhop .hb { stroke: var(--ink); stroke-width: 1.6; } .thop .hhop.X .hb { fill: var(--x); } .thop .hhop.O .hb { fill: var(--o); } .thop .hhop .tmk { stroke: var(--paper); } .thop .hhop.O .tmk { stroke: var(--ink); }
 .tscoop { width: 90cqw; } .tscoop svg { width: 100%; height: auto; display: block; overflow: visible; }
-.tscoop .cone { fill: #ecbd78; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; } .tscoop .slv { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .tscoop .slv.X { fill: var(--x); } .tscoop .slv.O { fill: var(--o); } .tscoop .sc, .tscoop .sb { stroke: none; } .tscoop .so { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .tscoop .sgl { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; opacity: .8; }   /* Scoop Stack's miniature (scoop/view.js): each cone in its sleeve, its stack as tall as its share of the target (the dashed line) */
-.tscoop .swall { fill: #fff6f1; stroke: var(--ink); stroke-width: 2; } .tscoop .sstripe { fill: none; stroke: #fbdde1; stroke-width: 7; } .tscoop .sgoal { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-dasharray: 3 2.5; opacity: .6; }
-.tscoop .f0 { fill: #f59ab5; } .tscoop .f1 { fill: #8fe0b5; } .tscoop .f2 { fill: #fff1c9; } .tscoop .f3 { fill: #e8b06a; } .tscoop .f4 { fill: #b3a4f5; }
-.tscoop text { fill: var(--ink); font-weight: 800; text-anchor: middle; font-family: var(--font-text); } .tscoop .ctr { fill: #e7b56f; stroke: var(--ink); stroke-width: 1.5; }
+.tscoop .cone { fill: color-mix(in srgb, var(--wood) 58%, var(--paper)); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; } .tscoop .slv { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .tscoop .slv.X { fill: var(--x); } .tscoop .slv.O { fill: var(--o); } .tscoop .sc, .tscoop .sb { stroke: none; } .tscoop .so { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .tscoop .sgl { display: none; }   /* Scoop Stack's miniature (scoop/view.js): each cone in its sleeve, its stack as tall as its share of the target (the dashed line) */
+.tscoop .swall { fill: var(--paper); stroke: var(--ink); stroke-width: 2; } .tscoop .sstripe { fill: none; stroke: color-mix(in srgb, var(--paper) 70%, var(--felt-pink)); stroke-width: 7; } .tscoop .sgoal { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-dasharray: 3 2.5; opacity: .6; }
+.tscoop .f0 { fill: var(--felt-pink); } .tscoop .f1 { fill: color-mix(in srgb, var(--felt-teal) 55%, var(--paper)); } .tscoop .f2 { fill: color-mix(in srgb, var(--paper) 70%, var(--stone)); } .tscoop .f3 { fill: color-mix(in srgb, var(--wood) 70%, var(--paper)); } .tscoop .f4 { fill: color-mix(in srgb, var(--purple) 80%, var(--paper)); }   /* (the flavours: scoop/view.js flavours, the same mixes) */
+.tscoop text { fill: var(--ink); font-weight: 800; text-anchor: middle; font-family: var(--font-text); } .tscoop .ctr { fill: var(--wood); stroke: var(--ink); stroke-width: 1.5; }
 /* Higher/Lower: the numbers as a line, the range still open on it, each guess a tick in its guesser's colour */
 .thl { display: flex; flex-direction: column; align-items: center; gap: 2cqw; width: 88cqw; }
 .thl svg { width: 100%; height: auto; display: block; overflow: visible; } .thl .rail { fill: var(--panel-2); stroke: var(--ink); stroke-width: 1.5; } .thl .open { fill: var(--sea); stroke: var(--ink); stroke-width: 1.5; }
@@ -4643,12 +4644,12 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .domtable .dombox { max-height: 100%; }
 
 /* ---- Cup Pong (November 2026): the table drawn on a canvas in perspective (games/pong/view.js); the miniature .tpg ---- */
-.pong .pgcv { flex: 1 1 0; min-height: 0; width: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 14px; }
+.pong .pgcv { flex: 1 1 0; min-height: 0; width: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 14px; background: var(--glass); outline: 3px solid var(--ink); outline-offset: -3px; }   /* (the room: one flat colour in an ink frame, drawn over the canvas's edge so its box, and the flick's mapping, stay as they were) */
 .pong.live .pgcv { cursor: grab; }
 .tpg { width: 100%; display: grid; place-items: center; } .tpg svg { width: 92%; height: auto; overflow: visible; }   /* Cup Pong's miniature: the table in perspective, a rack of cups at each side of the far end */
-.tpg .ttop { fill: #3b8a4f; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .tpg .tedge { fill: #6b4a2b; stroke: var(--ink); stroke-width: 1.6; } .tpg .tline { stroke: rgba(255,255,255,.5); stroke-width: 1.2; }
+.tpg .ttop { fill: var(--felt-green); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .tpg .tedge { fill: var(--wood-2); stroke: var(--ink); stroke-width: 1.6; } .tpg .tline { stroke: var(--paper); stroke-width: 1.2; opacity: .6; }
 .tpg .cb, .tpg .ct { stroke: var(--ink); stroke-width: 1.3; } .tpg .c.X .cb, .tpg .c.X .ct { fill: var(--x); } .tpg .c.O .cb, .tpg .c.O .ct { fill: var(--o); } .tpg .cw { fill: var(--sky); opacity: .85; }
-.tpg .cs { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 1.4; stroke-dasharray: 2 1.5; }   /* a cup sunk: the ring where it stood */
+.tpg .cs { fill: none; stroke: var(--paper); stroke-width: 1.4; stroke-dasharray: 2 1.5; }   /* a cup sunk: the ring where it stood */
 .tpg .tpm.X .tmk { stroke: var(--x); } .tpg .tpm.O .tmk { stroke: var(--o); }
 /* ----- Muncher, version 2 (the 13 by 15 maze: src/games/muncher/view.js; over the first Muncher rules above) ----- */
 .munscene { max-height: calc(min(var(--gw), 440px) * 1.16); background: #0e0c22; border-radius: 12px; container-type: size; box-shadow: 0 4px 0 rgba(22, 18, 16, .18); }   /* taller: 15 rows of maze; sized by its box, the canvas fits the maze inside */
@@ -6491,7 +6492,7 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .tpline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .tpline.ok { color: var(--green); } .tpline.no { color: var(--muted); }
 .g-tp .tpbtn { height: 56px; }
-.tart.ttpw { --pb: 40cqw; } .ttpw .tpic { width: 32cqw; } .ttp { width: 100%; display: block; } .ttpa { fill: #fff; stroke: var(--ink); stroke-width: 2; } .ttpb { fill: #3a3a4a; stroke: var(--ink); stroke-width: 2; } .ttpc { fill: var(--x); stroke: var(--ink); stroke-width: 1.4; } .ttpd { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; } .ttpf { fill: var(--o); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.tart.ttpw { --pb: 40cqw; } .ttpw .tpic { width: 32cqw; } .ttp { width: 100%; display: block; } .ttpa { fill: var(--paper); stroke: var(--ink); stroke-width: 2; } .ttpb { fill: var(--sea); stroke: var(--ink); stroke-width: 2; } .ttpc { fill: var(--ink); stroke: var(--ink); stroke-width: 1.4; } .ttpd { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; } .ttpf { fill: var(--purple); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }   /* (the board and the dart in the art tokens: red and yellow are the players' alone) */
 
 /* Heads or Tails: tallies, the table with the two-sided coin (a 3-D toss), the result line, the two call buttons. */
 .g-ht { width: min(var(--gw), 440px); height: min(var(--gh), 540px); display: flex; flex-direction: column; gap: 8px; }
@@ -6563,7 +6564,7 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .tscv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .tsline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .tsline.ok { color: var(--green); } .tsline.no { color: var(--muted); }
-.ttsw2 .tpic { width: 40cqw; } .tts { width: 100%; display: block; } .ttsw { fill: none; stroke: #7fa6c9; stroke-width: 3; stroke-linecap: round; } .ttsr { fill: #7d8a96; stroke: var(--ink); stroke-width: 2.4; } .ttsb { fill: #2a323a; stroke: var(--ink); stroke-width: 2; } .ttsp { fill: #fbfbf6; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.ttsw2 .tpic { width: 40cqw; } .tts { width: 100%; display: block; } .ttsw { fill: none; stroke: var(--sky); stroke-width: 3; stroke-linecap: round; } .ttsr { fill: var(--wall); stroke: var(--ink); stroke-width: 2.4; } .ttsb { fill: color-mix(in srgb, var(--wall) 45%, var(--ink)); stroke: var(--ink); stroke-width: 2; } .ttsp { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
 
 /* Darts Cricket: tallies (marks as pips; points beside them while scoring is on), the board (a square canvas), the result line, Stop. */
 .g-ck { width: min(var(--gw), 440px); height: min(var(--gh), 580px); display: flex; flex-direction: column; gap: 8px; }
@@ -6577,7 +6578,7 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .g-ck .ckmarks { display: flex; align-items: center; min-width: 0; } .g-ck .ctal .ckmarks .pips { gap: 3px; } .g-ck .ctal .ckmarks .pips i { width: 11px; height: 11px; }   /* (.ckmarks in the selectors: over the general rule for seven pips or more) */
 @media (max-width: 340px) { .g-ck .ctal .ckmarks .pips { gap: 2px; } .g-ck .ctal .ckmarks .pips i { width: 9px; height: 9px; border-width: 2px; } }   /* (a very narrow phone: up to ten marks smaller, inside the tally) */
 .ckpts { margin-left: 6px; min-width: 22px; padding: 1px 5px 0; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); font: 400 16px/18px 'Bangers', 'Arial Black', sans-serif; text-align: center; }
-.tckw2 .tpic { width: 38cqw; } .tck { width: 100%; display: block; } .tckr { fill: #2b2b33; stroke: var(--ink); stroke-width: 2; } .tckw path { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .tckb { fill: #fff; stroke: var(--ink); stroke-width: 1.6; } .tckh { fill: #e5432a; stroke: var(--ink); stroke-width: 1.2; }
+.tckw2 .tpic { width: 38cqw; } .tck { width: 100%; display: block; } .tckr { fill: color-mix(in srgb, var(--ink) 80%, var(--stone)); stroke: var(--ink); stroke-width: 2; } .tckw path { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .tckb { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; } .tckh { fill: var(--sea); stroke: var(--ink); stroke-width: 1.2; }
 
 /* Fruit Slice: tallies, the field (a canvas, 100 by 120), the result line, Go. */
 .g-fs { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }

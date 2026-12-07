@@ -22,7 +22,7 @@ import { clockLeft } from './clock.js';
 import { fxAt } from './fx.js';
 import { lateAt } from './progress.js';
 import { render } from './render.js';
-import { outlined, runCanvas, runInputAt } from './runner.js';
+import { mixCol, outlined, runCanvas, runInputAt } from './runner.js';
 import { cpuTurn } from './turns.js';
 
 // ---------- Sky Hop, Scoop Stack and Pinball: the finger games ----------
@@ -438,16 +438,15 @@ const FING_KEYS = { ArrowLeft: 'L', z: 'L', Z: 'L', ArrowRight: 'R', m: 'R', M: 
 export function fingThing(c, x, y, R, it, P, now, landed) {             // a falling scoop, pebble or burnt scoop
   if (it.k === 'scoop') { scoopBall(c, x, y, R, it.f, P); return; }
   if (it.k === 'pebble') {
-    c.beginPath(); const pts = 9; for (let s = 0; s < pts; s++) { const a = (s / pts) * Math.PI * 2, r = R * (0.78 + 0.22 * hash01(s + it.T * 13)); c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.82); } c.closePath(); outlined(c, '#9a9aa6', P.ink, 2.2);
-    c.fillStyle = '#c4c4cf'; c.beginPath(); c.ellipse(x - R * 0.25, y - R * 0.25, R * 0.25, R * 0.14, -0.4, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#6e6e7a'; c.beginPath(); c.arc(x + R * 0.3, y + R * 0.2, R * 0.1, 0, Math.PI * 2); c.fill();
-  } else {                                                          // burnt: charred, glowing cracks, smoke above
-    c.fillStyle = 'rgba(80,70,70,.35)'; for (let s = 0; s < 3; s++) { const u = ((now / 900 + s / 3) % 1); c.beginPath(); c.arc(x + Math.sin(u * 6 + s) * R * 0.4, y - R - u * R * 1.6, R * (0.2 + 0.25 * u), 0, Math.PI * 2); c.fill(); }
-    c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); outlined(c, '#3a2a24', P.ink, 2.4);
-    c.strokeStyle = '#ff8a2a'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - R * 0.5, y - R * 0.1); c.lineTo(x - R * 0.15, y + R * 0.15); c.lineTo(x + R * 0.1, y - R * 0.2); c.lineTo(x + R * 0.5, y + R * 0.05); c.stroke();
-    c.fillStyle = '#ffb347'; c.beginPath(); c.arc(x + R * 0.25, y + R * 0.45, R * 0.09, 0, Math.PI * 2); c.fill();
+    c.beginPath(); const pts = 9; for (let s = 0; s < pts; s++) { const a = (s / pts) * Math.PI * 2, r = R * (0.78 + 0.22 * hash01(s + it.T * 13)); c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.82); } c.closePath(); outlined(c, P.stone, P.ink, 2.2);   // (a flat stone: no shine)
+    c.fillStyle = mixCol(P.stone, P.ink, 0.45); c.beginPath(); c.arc(x + R * 0.3, y + R * 0.2, R * 0.1, 0, Math.PI * 2); c.arc(x - R * 0.28, y - R * 0.12, R * 0.08, 0, Math.PI * 2); c.fill();
+  } else {                                                          // burnt: charred, pale cracks, smoke above
+    c.fillStyle = 'rgba(22,18,16,.3)'; for (let s = 0; s < 3; s++) { const u = ((now / 900 + s / 3) % 1); c.beginPath(); c.arc(x + Math.sin(u * 6 + s) * R * 0.4, y - R - u * R * 1.6, R * (0.2 + 0.25 * u), 0, Math.PI * 2); c.fill(); }
+    c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); outlined(c, mixCol(P.wood2, P.ink, 0.6), P.ink, 2.4);
+    c.strokeStyle = P.stone; c.lineWidth = 2; c.beginPath(); c.moveTo(x - R * 0.5, y - R * 0.1); c.lineTo(x - R * 0.15, y + R * 0.15); c.lineTo(x + R * 0.1, y - R * 0.2); c.lineTo(x + R * 0.5, y + R * 0.05); c.stroke();
+    c.fillStyle = P.stone; c.beginPath(); c.arc(x + R * 0.25, y + R * 0.45, R * 0.09, 0, Math.PI * 2); c.fill();
   }
-  if (landed) { c.strokeStyle = '#f39a3b'; c.lineCap = 'round'; c.lineWidth = 3; for (let r = 0; r < 8; r++) { const a = r * Math.PI / 4; c.beginPath(); c.moveTo(x + Math.cos(a) * R * 1.2, y + Math.sin(a) * R * 1.2); c.lineTo(x + Math.cos(a) * R * 1.7, y + Math.sin(a) * R * 1.7); c.stroke(); } }
+  if (landed) { c.strokeStyle = P.ink; c.lineCap = 'round'; c.lineWidth = 3; for (let r = 0; r < 8; r++) { const a = r * Math.PI / 4; c.beginPath(); c.moveTo(x + Math.cos(a) * R * 1.2, y + Math.sin(a) * R * 1.2); c.lineTo(x + Math.cos(a) * R * 1.7, y + Math.sin(a) * R * 1.7); c.stroke(); } }
 }
 
 // The sounds of an attempt, for moveSounds: someone else's as it replays (from its inputs or recording, at

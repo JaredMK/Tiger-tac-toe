@@ -272,6 +272,14 @@ function runFrameDraw(cv, sim, rd, now, bar) {   // bar: a run under way or repl
 }
 export const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
 export const outlined = (c, fill, ink, w) => { c.fillStyle = fill; c.fill(); c.lineWidth = w || 2.5; c.strokeStyle = ink; c.stroke(); };
+// Two colours mixed on a canvas (the stylesheet's color-mix for a scene drawn in the art tokens): t of b in a, both
+// '#rgb' or '#rrggbb' (a token's value: runColours); anything else: a as it is.
+const hex3 = h => { const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return null; const v = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]; return [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16)); };
+export function mixCol(a, b, t) {
+  const A = hex3(a), B = hex3(b);
+  if (!A || !B) return a;
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
 // The attempt's time limit (November 2026: every real-time skill game's own setting, its meta.js TUNE): a slim bar across
 // the top of the play area's canvas, full as the attempt starts and empty as its time runs out (the attempt then ends as
 // a crash would, its progress kept). left: the share of the time still to go, 0 to 1 (from the attempt's own clock, so a

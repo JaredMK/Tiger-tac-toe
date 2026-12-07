@@ -16,7 +16,7 @@ import { fxAt } from '../../ui/fx.js';
 import { pressTaken, pressTime, pressTook } from '../../ui/press.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { mixCol, runColours, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { flashAnimating, skipFlash } from '../../ui/turns.js';
@@ -58,18 +58,18 @@ function drawTarget(c, u, t, size, col, P, state2) {              // state2: 'on
   const x = t.x * u, y = t.y * u, R = size * u;
   if (state2 === 'off' || typeof state2 === 'number') {
     c.save(); c.setLineDash([u * 2, u * 1.6]); c.strokeStyle = 'rgba(22,18,16,.35)'; c.lineWidth = u * 0.7; c.beginPath(); c.arc(x, y, R * 0.92, 0, 7); c.stroke(); c.restore();
-    if (typeof state2 === 'number' && state2 < 1) { c.save(); c.translate(x, y); c.globalAlpha = 1 - state2 * 0.8; c.fillStyle = '#ffd23f'; c.strokeStyle = P.ink; c.lineWidth = u * 0.5; c.beginPath(); for (let k = 0; k < 18; k++) { const rr = (k % 2 ? 0.55 : 1.25) * R * (0.5 + state2 * 0.7), an = k * Math.PI / 9; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.closePath(); c.fill(); c.stroke(); c.restore(); }
+    if (typeof state2 === 'number' && state2 < 1) { c.save(); c.translate(x, y); c.globalAlpha = 1 - state2 * 0.8; c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = u * 0.5; c.beginPath(); for (let k = 0; k < 18; k++) { const rr = (k % 2 ? 0.55 : 1.25) * R * (0.5 + state2 * 0.7), an = k * Math.PI / 9; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.closePath(); c.fill(); c.stroke(); c.restore(); }
     return;
   }
   c.fillStyle = 'rgba(22,18,16,.18)'; c.beginPath(); c.arc(x + u * 0.8, y + u * 1.1, R, 0, 7); c.fill();
-  [[1, '#fff'], [0.68, '#3a3a4a'], [0.4, '#fff'], [0.18, col]].forEach(([k, fill]) => { c.fillStyle = fill; c.strokeStyle = P.ink; c.lineWidth = u * 0.6; c.beginPath(); c.arc(x, y, R * k, 0, 7); c.fill(); c.stroke(); });
+  [[1, P.paper], [0.68, P.sea], [0.4, P.paper], [0.18, col]].forEach(([k, fill]) => { c.fillStyle = fill; c.strokeStyle = P.ink; c.lineWidth = u * 0.7; c.beginPath(); c.arc(x, y, R * k, 0, 7); c.fill(); c.stroke(); });
 }
 function drawDart(c, u, x, y, col, P, k) {                        // k: 0 in the hand (large, low) .. 1 stuck in the board
   const s = (2.6 - 1.6 * k) * u;
   c.save(); c.translate(x * u, y * u);
   c.fillStyle = 'rgba(22,18,16,.25)'; c.beginPath(); c.ellipse(s * 0.5, s * 0.7, s * 1.1, s * 0.45, 0, 0, 7); c.fill();
   c.rotate(-0.7); c.strokeStyle = P.ink; c.lineWidth = u * 0.5; c.lineJoin = 'round';
-  c.fillStyle = '#c9c9d4'; c.beginPath(); c.moveTo(0, 0); c.lineTo(s * 0.5, -s * 0.28); c.lineTo(s * 2.2, -s * 0.28); c.lineTo(s * 2.2, s * 0.28); c.lineTo(s * 0.5, s * 0.28); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = P.stone; c.beginPath(); c.moveTo(0, 0); c.lineTo(s * 0.5, -s * 0.28); c.lineTo(s * 2.2, -s * 0.28); c.lineTo(s * 2.2, s * 0.28); c.lineTo(s * 0.5, s * 0.28); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = col; c.beginPath(); c.moveTo(s * 2.2, 0); c.lineTo(s * 3.4, -s * 0.9); c.lineTo(s * 3.9, -s * 0.9); c.lineTo(s * 3.2, 0); c.lineTo(s * 3.9, s * 0.9); c.lineTo(s * 3.4, s * 0.9); c.closePath(); c.fill(); c.stroke();
   c.restore();
 }
@@ -77,8 +77,8 @@ const go = stage('canvas.tpcv', (c, W, H, now) => {
   if (!src) return false;
   const { mini, a, by } = src, P = runColours(), u = W / 100, cfg = targetCfg(mini), col = by === 'O' ? P.O : P.X, tg = mini.tg[by];
   c.clearRect(0, 0, W, H);
-  c.fillStyle = '#e7d3ae'; c.fillRect(0, 0, W, H);
-  c.strokeStyle = 'rgba(22,18,16,.07)'; c.lineWidth = Math.max(1, u * 0.35); for (let k = 1; k < 6; k++) { c.beginPath(); c.moveTo(0, k * H / 6 + (k % 2) * u); c.lineTo(W, k * H / 6 - (k % 2) * u); c.stroke(); }
+  c.fillStyle = mixCol(P.stone, P.paper, 0.3); c.fillRect(0, 0, W, H);
+  c.strokeStyle = P.stone; c.lineWidth = Math.max(1, u * 0.35); for (let k = 1; k < 6; k++) { c.beginPath(); c.moveTo(0, k * H / 6 + (k % 2) * u); c.lineTo(W, k * H / 6 - (k % 2) * u); c.stroke(); }
   const s = a ? a.tp : null, at = s ? fxAt('move', a) : null, own = !!(s && src.own), pre = TARGET.ax + TARGET.ay + TARGET.ac;
   const t = s ? (at == null ? Infinity : now - at) + (own ? pre : 0) : 0, land = pre + TARGET.fly;
   tg.forEach((q, i) => drawTarget(c, u, q, mini.tsize, col, P, q.on ? 'on' : s && s.hit === i ? (t < land ? 'on' : Math.min(1, (t - land) / 420)) : 'off'));

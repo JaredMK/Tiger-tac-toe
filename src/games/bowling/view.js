@@ -9,7 +9,7 @@ import { blocked } from '../../net/room.js';
 import { N, REDUCED, app, state } from '../../ui/app.js';
 import { physPaint, physPendOn, physResult, physTable, physThumb } from '../../ui/physics.js';
 import { rep, repDue, repNote } from '../../ui/replay.js';
-import { rr, runColours } from '../../ui/runner.js';
+import { mixCol, rr, runColours } from '../../ui/runner.js';
 export { physicsSounds as sounds } from '../../ui/physics.js';
 
 // Bowling (reworked November 2026, to Cup Pong's standard; the three sweeps from November 2026): the lane drawn on the
@@ -172,48 +172,37 @@ function geomFor(W, H) { if (!geom || geom.W !== W || geom.H !== H) geom = bowlG
 const quad = (c, G, pts) => { c.beginPath(); pts.forEach(([x, y, z], i) => { const p = bowlProject(G, x, y, z || 0); if (i) c.lineTo(p.X, p.Y); else c.moveTo(p.X, p.Y); }); c.closePath(); };
 // The lane and all that stands still, drawn once for a canvas size (and again only when it changes): the hall, the
 // pit and its curtain, the walls beside the pin deck, the gutters, the lane with its boards, arrows and foul line.
+// Flat, in the art tokens (the art pass, December 2026: the dark hall, its gradients and the lane's gloss are gone):
+// a room's wall, an ink pit, a paper-wood lane with ink edges.
 function drawLane(c, G) {
-  const g0 = BLANE.gutter, g1 = BLANE.w - BLANE.gutter, n = BLANE.near, f = BLANE.far;
-  c.fillStyle = '#262933'; c.fillRect(0, 0, G.W, G.H);                                     // the hall
-  const top = bowlProject(G, 50, f, 34);
-  const wall = c.createLinearGradient(0, 0, 0, top.Y + 40); wall.addColorStop(0, '#191b22'); wall.addColorStop(1, '#2b2e3a');
-  c.fillStyle = wall; c.fillRect(0, 0, G.W, Math.max(0, bowlProject(G, 50, 0, 0).Y));       // the wall over the pit (the score board hangs on it)
-  quad(c, G, [[-8, f, -5], [108, f, -5], [108, f, 30], [-8, f, 30]]); c.fillStyle = '#14151b'; c.fill();   // the pit's curtain
-  c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1;
-  for (let x = -4; x <= 104; x += 6) { const a = bowlProject(G, x, f, -5), b = bowlProject(G, x, f, 30); c.beginPath(); c.moveTo(a.X, a.Y); c.lineTo(b.X, b.Y); c.stroke(); }
-  quad(c, G, [[-8, f, -5], [108, f, -5], [108, 0, -5], [-8, 0, -5]]); c.fillStyle = '#0c0d11'; c.fill();   // the pit's floor
+  const P = runColours(), g0 = BLANE.gutter, g1 = BLANE.w - BLANE.gutter, n = BLANE.near, f = BLANE.far;
+  const lane = mixCol(P.wood, P.paper, 0.48), board = mixCol(P.wood, P.paper, 0.2), ink = () => { c.lineWidth = 2; c.strokeStyle = P.ink; c.lineJoin = 'round'; c.stroke(); };
+  c.fillStyle = P.wall; c.fillRect(0, 0, G.W, G.H);                                        // the hall: one flat wall (the score board hangs on it over the pit)
+  quad(c, G, [[-8, f, -5], [108, f, -5], [108, f, 30], [-8, f, 30]]); c.fillStyle = mixCol(P.ink, P.wall, 0.25); c.fill(); ink();   // the pit's curtain
+  quad(c, G, [[-8, f, -5], [108, f, -5], [108, 0, -5], [-8, 0, -5]]); c.fillStyle = P.ink; c.fill();   // the pit's floor
   for (const s of [-1, 1]) {                                                                 // either side: the floor, the division, the wall beside the pin deck, the gutter
     const x0 = s < 0 ? 0 : BLANE.w, out = x0 + s * 9, far = x0 + s * 60;
-    quad(c, G, [[out, n, 0], [far, n, 0], [far, f, 0], [out, f, 0]]); c.fillStyle = '#30343f'; c.fill();
-    quad(c, G, [[x0, n, 1.6], [out, n, 1.6], [out, 0, 1.6], [x0, 0, 1.6]]); c.fillStyle = '#5a5f6e'; c.fill();
-    quad(c, G, [[x0, n, 1.6], [x0, n, -1.4], [x0, 0, -1.4], [x0, 0, 1.6]]); c.fillStyle = '#3d414d'; c.fill();
-    quad(c, G, [[x0 + s * 1, 70, 1.6], [x0 + s * 1, f, 1.6], [x0 + s * 1, f, 17], [x0 + s * 1, 70, 12]]); c.fillStyle = '#474c5a'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(0,0,0,.35)'; c.stroke();
+    quad(c, G, [[out, n, 0], [far, n, 0], [far, f, 0], [out, f, 0]]); c.fillStyle = P.wood2; c.fill();
+    quad(c, G, [[x0, n, 1.6], [out, n, 1.6], [out, 0, 1.6], [x0, 0, 1.6]]); c.fillStyle = P.stone; c.fill(); ink();
+    quad(c, G, [[x0, n, 1.6], [x0, n, -1.4], [x0, 0, -1.4], [x0, 0, 1.6]]); c.fillStyle = mixCol(P.stone, P.ink, 0.3); c.fill();
+    quad(c, G, [[x0 + s * 1, 70, 1.6], [x0 + s * 1, f, 1.6], [x0 + s * 1, f, 17], [x0 + s * 1, 70, 12]]); c.fillStyle = mixCol(P.wall, P.ink, 0.3); c.fill(); ink();
     const a = s < 0 ? 0 : g1, b = s < 0 ? g0 : BLANE.w;
-    quad(c, G, [[a, n, -1.4], [b, n, -1.4], [b, 0, -1.4], [a, 0, -1.4]]);
-    const gg = c.createLinearGradient(bowlProject(G, a, 120, 0).X, 0, bowlProject(G, b, 120, 0).X, 0); gg.addColorStop(0, s < 0 ? '#1f2128' : '#2f323c'); gg.addColorStop(1, s < 0 ? '#2f323c' : '#1f2128');
-    c.fillStyle = gg; c.fill();
+    quad(c, G, [[a, n, -1.4], [b, n, -1.4], [b, 0, -1.4], [a, 0, -1.4]]); c.fillStyle = mixCol(P.stone, P.ink, 0.5); c.fill();   // the gutter
   }
-  quad(c, G, [[g0, n, 0], [g1, n, 0], [g1, 0, 0], [g0, 0, 0]]);                             // the lane: wood, paler towards the pins
-  const far = bowlProject(G, 50, 0, 0), near = bowlProject(G, 50, n, 0);
-  const wood = c.createLinearGradient(0, far.Y, 0, near.Y); wood.addColorStop(0, '#f1d7a4'); wood.addColorStop(0.25, '#eccb8f'); wood.addColorStop(1, '#e2b877');
-  c.fillStyle = wood; c.fill();
+  quad(c, G, [[g0, n, 0], [g1, n, 0], [g1, 0, 0], [g0, 0, 0]]);                             // the lane: pale wood, flat
+  c.fillStyle = lane; c.fill();
   c.save(); c.clip();
-  quad(c, G, [[g0, n, 0], [g1, n, 0], [g1, 228, 0], [g0, 228, 0]]); c.fillStyle = 'rgba(120,70,20,.14)'; c.fill();   // the approach, behind the foul line
-  c.strokeStyle = 'rgba(120,70,20,.2)'; c.lineWidth = 1;                                   // the boards
+  quad(c, G, [[g0, n, 0], [g1, n, 0], [g1, 228, 0], [g0, 228, 0]]); c.fillStyle = mixCol(P.wood, P.paper, 0.3); c.fill();   // the approach, behind the foul line
+  c.strokeStyle = board; c.lineWidth = 1;                                                  // the boards
   for (let k = 1; k < 14; k++) { const x = g0 + k * (g1 - g0) / 14, a = bowlProject(G, x, n, 0), b = bowlProject(G, x, 0, 0); c.beginPath(); c.moveTo(a.X, a.Y); c.lineTo(b.X, b.Y); c.stroke(); }
-  const shine = c.createLinearGradient(bowlProject(G, 26, 120, 0).X, 0, bowlProject(G, 74, 120, 0).X, 0);   // the lane's gloss, down the middle
-  shine.addColorStop(0, 'rgba(255,255,255,0)'); shine.addColorStop(0.5, 'rgba(255,255,255,.16)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = shine; c.fillRect(0, far.Y, G.W, near.Y - far.Y);
-  c.fillStyle = 'rgba(110,60,20,.55)';                                                      // the arrows, and the dots before the foul line
+  c.fillStyle = P.wood2;                                                                    // the arrows, and the dots before the foul line
   for (let i = 0; i < 7; i++) { const x = 50 + (i - 3) * 9.5, y = 150 - Math.abs(i - 3) * 7; quad(c, G, [[x, y - 9, 0], [x + 1.9, y, 0], [x - 1.9, y, 0]]); c.fill(); }
   for (let i = 0; i < 5; i++) { const p = bowlProject(G, 50 + (i - 2) * 12, 202, 0); c.beginPath(); c.ellipse(p.X, p.Y, 1.1 * p.s, 0.5 * p.s, 0, 0, Math.PI * 2); c.fill(); }
-  quad(c, G, [[g0, 229, 0], [g1, 229, 0], [g1, 227, 0], [g0, 227, 0]]); c.fillStyle = 'rgba(40,20,5,.7)'; c.fill();   // the foul line
-  c.fillStyle = 'rgba(60,30,10,.35)';                                                       // the pin spots
+  quad(c, G, [[g0, 229, 0], [g1, 229, 0], [g1, 227, 0], [g0, 227, 0]]); c.fillStyle = P.ink; c.fill();   // the foul line
+  c.fillStyle = board;                                                                      // the pin spots
   for (const [x, y] of PHYSICS.lib.BOWL.pins) { const p = bowlProject(G, x, y, 0), q = bowlProject(G, x, y + 1.2, 0); c.beginPath(); c.ellipse(p.X, p.Y, 1.6 * p.s, Math.max(0.6, q.Y - p.Y), 0, 0, Math.PI * 2); c.fill(); }
-  quad(c, G, [[g0, 2, 0], [g1, 2, 0], [g1, 0, 0], [g0, 0, 0]]); c.fillStyle = 'rgba(0,0,0,.3)'; c.fill();   // the lane's end over the pit
   c.restore();
-  c.lineWidth = 2; c.strokeStyle = 'rgba(60,35,15,.75)';                                    // the lane's edges
-  for (const x of [g0, g1]) { const a = bowlProject(G, x, n, 0), b = bowlProject(G, x, 0, 0); c.beginPath(); c.moveTo(a.X, a.Y); c.lineTo(b.X, b.Y); c.stroke(); }
+  quad(c, G, [[g0, n, 0], [g1, n, 0], [g1, 0, 0], [g0, 0, 0]]); c.lineWidth = 2.5; c.strokeStyle = P.ink; c.lineJoin = 'round'; c.stroke();   // the lane's edges: ink
 }
 function laneLayer(G) {
   const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1), key = `${G.W}x${G.H}x${dpr}`;
@@ -232,7 +221,8 @@ function ellipseAt(G, x, y, z, r) {
   return { X: C.X, Y: C.Y, rx: r * C.s, ry: Math.max(0.8, (b.Y - a.Y) / 2) };
 }
 // A pin, from its foot at (x, y, z): standing (tip 0), or tipped over by `tip` radians the way (dx, dy) on the lane.
-// Drawn along the line from its foot to its head as the camera sees it: white, two red bands on the neck, an ink edge.
+// Drawn along the line from its foot to its head as the camera sees it: paper, two blue bands on the neck (never a
+// player's red), an ink edge. Flat: no shaded side.
 const PIN_SHAPE = [[0, 1.3], [0.07, 1.75], [0.3, 2.35], [0.47, 1.95], [0.63, 0.95], [0.73, 0.82], [0.85, 1.28], [0.94, 1.1], [1, 0.45]];   // (how far up it, its half width in lane units)
 function drawPin(c, G, x, y, o, P) {
   const tip = o.tip || 0, z = o.z || 0, dx = o.dir ? o.dir[0] : 0, dy = o.dir ? o.dir[1] : -1, st = Math.sin(tip), ct = Math.cos(tip);
@@ -247,31 +237,27 @@ function drawPin(c, G, x, y, o, P) {
     for (let k = PIN_SHAPE.length - 1; k > 0; k--) { const [u0, w0] = PIN_SHAPE[k], [u1, w1] = PIN_SHAPE[k - 1]; c.quadraticCurveTo(w0 * s, -(u0 + (u1 - u0) * 0.5) * len, w1 * s, -u1 * len); }
     c.closePath();
   };
-  path(); c.fillStyle = '#fffdf6'; c.fill();
+  path(); c.fillStyle = P.paper; c.fill();
   c.save(); c.clip();
-  c.fillStyle = 'rgba(40,30,60,.16)'; c.fillRect(0.5 * s, -len, 3 * s, len);              // its shaded side
-  c.fillStyle = P.X; c.fillRect(-3 * s, -0.7 * len, 6 * s, 0.035 * len); c.fillRect(-3 * s, -0.635 * len, 6 * s, 0.035 * len);   // the bands
+  c.fillStyle = P.sea; c.fillRect(-3 * s, -0.7 * len, 6 * s, 0.035 * len); c.fillRect(-3 * s, -0.635 * len, 6 * s, 0.035 * len);   // the bands
   c.restore();
-  path(); c.lineWidth = Math.max(1, 0.34 * s); c.strokeStyle = P.ink; c.stroke();
+  path(); c.lineWidth = Math.max(1.5, 0.4 * s); c.lineJoin = 'round'; c.strokeStyle = P.ink; c.stroke();
   c.restore();
 }
-// The ball: the mover's colour, shaded, its three finger holes turning as it rolls (roll: radians turned, head: the way
-// it is going on the lane), a soft shadow under it on the lane.
+// The ball: the mover's colour, flat, with an ink edge, its three finger holes turning as it rolls (roll: radians turned, head: the way
+// it is going on the lane), a flat shadow under it on the lane.
 const HOLES = [[-0.3, 0.12, 1], [0.3, 0.12, 1], [0, -0.3, 1]].map(([x, f, z]) => { const n = Math.hypot(x, f, z); return [x / n, f / n, z / n]; });
 function drawBall(c, G, x, y, o, col, P) {
   const R = PHYSICS.lib.BOWL.ballR, z = o.z || 0, p = bowlProject(G, x, y, z + R), r = R * p.s;
   if (o.a != null && o.a <= 0) return;
   c.save();
   if (o.a != null) c.globalAlpha = o.a;
-  if (z > -R) { const e = ellipseAt(G, x + 0.6, y + 0.4, 0, R * 1.02); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(e.X, e.Y, e.rx, e.ry, 0, 0, Math.PI * 2); c.fill(); }
+  if (z > -R) { const e = ellipseAt(G, x + 0.6, y + 0.4, 0, R * 1.02); c.fillStyle = 'rgba(22,18,16,.28)'; c.beginPath(); c.ellipse(e.X, e.Y, e.rx, e.ry, 0, 0, Math.PI * 2); c.fill(); }
   c.beginPath(); c.arc(p.X, p.Y, r, 0, Math.PI * 2); c.fillStyle = col; c.fill();
   c.save(); c.clip();
-  const sh = c.createRadialGradient(p.X - r * 0.35, p.Y - r * 0.45, r * 0.1, p.X, p.Y, r * 1.05);   // lit from the upper left, dark underneath
-  sh.addColorStop(0, 'rgba(255,255,255,.55)'); sh.addColorStop(0.35, 'rgba(255,255,255,.08)'); sh.addColorStop(1, 'rgba(0,0,0,.38)');
-  c.fillStyle = sh; c.fillRect(p.X - r, p.Y - r, 2 * r, 2 * r);
   const beta = Math.atan2(G.hC, G.dC + BLANE.near - y), sb = Math.sin(beta), cb = Math.cos(beta), th = o.roll || 0, cs = Math.cos(th), sn = Math.sin(th);
   const hx = o.head ? o.head[0] : 0;                              // (the sideways lean of its path: the holes drift across as it goes)
-  c.fillStyle = 'rgba(0,0,0,.72)';
+  c.fillStyle = P.ink;
   for (const [ax, af, az] of HOLES) {                              // each hole, turned forward by the roll about the ball's axle, seen from the camera
     const f = af * cs + az * sn, zz = -af * sn + az * cs, xx = ax + hx * f * 0.6;
     const face = -f * cb + zz * sb;                                // how squarely it faces the camera (behind the ball: not drawn)
@@ -280,18 +266,19 @@ function drawBall(c, G, x, y, o, col, P) {
     c.beginPath(); c.ellipse(X, Y, r * 0.15, r * 0.15 * Math.max(0.35, face), 0, 0, Math.PI * 2); c.fill();
   }
   c.restore();
-  c.lineWidth = Math.max(1.4, r * 0.13); c.strokeStyle = P.ink; c.beginPath(); c.arc(p.X, p.Y, r, 0, Math.PI * 2); c.stroke();
+  c.lineWidth = Math.max(2, r * 0.14); c.strokeStyle = P.ink; c.beginPath(); c.arc(p.X, p.Y, r, 0, Math.PI * 2); c.stroke();
   c.restore();
 }
 // The three meters (M: metersNow, or the roll's own as it begins; a: their opacity). The guide line from the ball: straight
 // along the aim while it sweeps, then bent as the curve will bend it (rules.js bowlPath), with the aim's marker where it
 // comes to the head pin's row; the curve's meter under the ball (left to right, its middle straight); the power's beside
-// the lane (filling up). The one sweeping is in the mover's colour and glows; a stopped one is white, held where it stopped.
+// the lane (filling up). The one sweeping is in the mover's colour; a stopped one is paper, held where it stopped;
+// every meter a paper pill with an ink outline (no glow).
 const MLAB = ['AIM', 'CURVE', 'POWER'];
 function drawMeters(c, G, M, mini, P, a) {
   if (!M || a <= 0) return;
   const col = M.by === 'O' ? P.O : P.X, R = PHYSICS.lib.BOWL.ballR, hook = Number.isFinite(tune(mini).hook) ? tune(mini).hook / 1000 : undefined;
-  const on = k => M.k === k, val = k => (M.u[k] == null ? null : bowlMeter(k, M.u[k])), colOf = k => (on(k) ? col : k < M.k ? '#ffffff' : 'rgba(255,255,255,.35)');
+  const on = k => M.k === k, val = k => (M.u[k] == null ? null : bowlMeter(k, M.u[k])), colOf = k => (on(k) ? col : k < M.k ? P.paper : P.stone);
   const B = bowlProject(G, BLANE.start[0], BLANE.start[1], R), rB = R * B.s, unit = Math.max(1, G.W / 360);
   c.save(); c.globalAlpha = a; c.lineCap = 'round'; c.lineJoin = 'round';
   // the guide line and the aim's marker
@@ -301,40 +288,38 @@ function drawMeters(c, G, M, mini, P, a) {
     c.setLineDash([]);
     for (let i = 4; i < proj.length - 1; i += 6) {                 // dots down the way, smaller with distance
       const q = proj[i]; c.beginPath(); c.arc(q.X, q.Y, Math.max(1.3, 0.75 * q.s), 0, Math.PI * 2);
-      c.fillStyle = M.k <= 1 ? (on(0) ? col : on(1) ? col : '#fff') : 'rgba(255,255,255,.85)'; c.fill();
+      c.fillStyle = M.k <= 1 ? col : P.paper; c.fill(); c.lineWidth = 1.2; c.strokeStyle = P.ink; c.stroke();
     }
     const end = pts[pts.length - 1] || BLANE.start, E = bowlProject(G, end[0], end[1], 0), rx = Math.max(7, 3.2 * E.s), ry = rx * 0.45;
-    c.beginPath(); c.ellipse(E.X, E.Y, rx, ry, 0, 0, Math.PI * 2); c.lineWidth = 3 * unit; c.strokeStyle = P.ink; c.stroke();
-    c.lineWidth = 2 * unit; c.strokeStyle = colOf(0); c.stroke();
+    c.beginPath(); c.ellipse(E.X, E.Y, rx, ry, 0, 0, Math.PI * 2); c.lineWidth = 5 * unit; c.strokeStyle = P.ink; c.stroke();
+    c.lineWidth = 2.4 * unit; c.strokeStyle = colOf(0); c.stroke();
     if (on(0)) { c.beginPath(); c.ellipse(E.X, E.Y, rx * 0.35, ry * 0.35, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill(); }
-    label(c, MLAB[0], E.X, E.Y - ry - 4 * unit, colOf(0), unit, 'center');
+    label(c, MLAB[0], E.X, E.Y - ry - 4 * unit, colOf(0), unit, 'center', P);
   }
   // the curve's meter, under the ball
   const cw = Math.min(G.W * 0.62, 260 * unit), ch = 10 * unit, cx0 = G.W / 2 - cw / 2, cy = Math.min(G.H - ch - 6 * unit, B.Y + rB + 8 * unit);
   meterBox(c, cx0, cy, cw, ch, on(1), col, P);
-  c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(G.W / 2 - 1, cy + 2, 2, ch - 4);   // (its middle: straight)
+  c.fillStyle = P.ink; c.fillRect(G.W / 2 - 1, cy + 2, 2, ch - 4);   // (its middle: straight)
   for (const s of [-1, 1]) {                                        // a hooking arrow at each end
     const x = G.W / 2 + s * (cw / 2 + 11 * unit), y = cy + ch / 2;
-    c.beginPath(); c.arc(x - s * 5 * unit, y + 4 * unit, 7 * unit, s < 0 ? -Math.PI / 2 : -Math.PI / 2, s < 0 ? -Math.PI : 0, s < 0); c.lineWidth = 2 * unit; c.strokeStyle = on(1) ? col : 'rgba(255,255,255,.45)'; c.stroke();
+    c.beginPath(); c.arc(x - s * 5 * unit, y + 4 * unit, 7 * unit, s < 0 ? -Math.PI / 2 : -Math.PI / 2, s < 0 ? -Math.PI : 0, s < 0); c.lineWidth = 4.5 * unit; c.strokeStyle = P.ink; c.stroke(); c.lineWidth = 2 * unit; c.strokeStyle = on(1) ? col : P.paper; c.stroke();
   }
-  if (M.u[1] != null && M.k >= 1) needle(c, cx0 + M.u[1] * cw, cy, ch, on(1) ? col : '#fff', P, unit, 'h');
-  label(c, MLAB[1], cx0, cy - 3 * unit, colOf(1), unit, 'left');
+  if (M.u[1] != null && M.k >= 1) needle(c, cx0 + M.u[1] * cw, cy, ch, on(1) ? col : P.paper, P, unit, 'h');
+  label(c, MLAB[1], cx0, cy - 3 * unit, colOf(1), unit, 'left', P);
   // the power's meter, up the right side
   const pw = 11 * unit, ph = Math.min(G.H * 0.36, 190 * unit), px = G.W - pw - 7 * unit, py = cy - 14 * unit - ph;
   meterBox(c, px, py, pw, ph, on(2), col, P);
   if (M.u[2] != null && M.k >= 2) {
     const h = (ph - 4) * M.u[2];
-    const gr = c.createLinearGradient(0, py + ph, 0, py); gr.addColorStop(0, 'rgba(255,255,255,.25)'); gr.addColorStop(1, on(2) ? col : '#fff');
-    c.fillStyle = gr; c.fillRect(px + 2, py + ph - 2 - h, pw - 4, h);
-    needle(c, px, py + ph - 2 - h, pw, on(2) ? col : '#fff', P, unit, 'v');
+    c.fillStyle = on(2) ? col : P.stone; c.fillRect(px + 2, py + ph - 2 - h, pw - 4, h);
+    needle(c, px, py + ph - 2 - h, pw, on(2) ? col : P.paper, P, unit, 'v');
   }
-  label(c, MLAB[2], px + pw, py - 4 * unit, colOf(2), unit, 'right');
+  label(c, MLAB[2], px + pw, py - 4 * unit, colOf(2), unit, 'right', P);
   c.restore();
 }
 function meterBox(c, x, y, w, h, active, col, P) {
-  rr(c, x, y, w, h, Math.min(w, h) / 2); c.fillStyle = 'rgba(8,9,14,.62)'; c.fill();
-  c.lineWidth = active ? 2.5 : 1.5; c.strokeStyle = active ? col : 'rgba(255,255,255,.3)'; c.stroke();
-  if (active) { c.save(); c.shadowColor = col; c.shadowBlur = 10; c.stroke(); c.restore(); }
+  rr(c, x, y, w, h, Math.min(w, h) / 2); c.fillStyle = P.paper; c.fill();   // a paper pill, ink round it (bolder while it sweeps: no glow)
+  c.lineWidth = active ? 3 : 2; c.strokeStyle = P.ink; c.stroke();
 }
 function needle(c, x, y, len, fill, P, unit, dir) {             // a marker across a meter at x (h: a meter lying down, len its height; v: standing, len its width)
   c.beginPath();
@@ -342,9 +327,9 @@ function needle(c, x, y, len, fill, P, unit, dir) {             // a marker acro
   else { const h = 3 * unit; c.rect(x - 4 * unit, y - h, len + 8 * unit, 2 * h); }
   c.fillStyle = fill; c.fill(); c.lineWidth = 1.5 * unit; c.strokeStyle = P.ink; c.stroke();
 }
-function label(c, t, x, y, fill, unit, align) {
-  c.save(); c.font = `800 ${Math.round(10 * unit)}px Comic Neue, Patrick Hand, sans-serif`; c.textAlign = align; c.textBaseline = 'bottom';
-  c.lineWidth = 3; c.strokeStyle = 'rgba(8,9,14,.8)'; c.strokeText(t, x, y); c.fillStyle = fill; c.fillText(t, x, y); c.restore();
+function label(c, t, x, y, fill, unit, align, P) {            // a meter's name: the game's display face, an ink outline round it, never under 14px
+  c.save(); c.font = `400 ${Math.max(14, Math.round(12 * unit))}px 'Luckiest Guy', 'Arial Black', sans-serif`; c.textAlign = align; c.textBaseline = 'bottom'; c.lineJoin = 'round';
+  c.lineWidth = 4; c.strokeStyle = P.ink; c.strokeText(t, x, y); c.fillStyle = fill; c.fillText(t, x, y); c.restore();
 }
 // Each player's rolls as score boxes on the board over the pins (X's on the left, O's on the right): their mark and
 // their pins of the target, then a box a roll, oldest first: the roll on top (X a strike, - nothing) and the running
@@ -352,7 +337,8 @@ function label(c, t, x, y, fill, unit, align) {
 // (settled: the recording has played); until then the board shows what stood before it. Older boxes than fit are left
 // off (their pins stay in the totals).
 function drawFrames(c, G, mini, settled, P) {
-  const frames = mini.frames || { X: [], O: [] }, l = mini.last, W = G.W, pad = 6, pw = (W - 3 * pad) / 2, top = 5, BH = 30, gap = 3;
+  const frames = mini.frames || { X: [], O: [] }, l = mini.last, W = G.W, pad = 6, pw = (W - 3 * pad) / 2, top = 5, BH = 32, gap = 3;
+  const DISPLAY = "'Luckiest Guy', 'Arial Black', sans-serif", TEXT = "'Comic Neue', 'Patrick Hand', sans-serif";
   const bw = Math.max(20, Math.min(30, (pw - 4 * gap - 8) / 5)), fit = Math.max(1, Math.floor((pw - 8 + gap) / (bw + gap)));
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const p of ['X', 'O']) {
@@ -360,22 +346,22 @@ function drawFrames(c, G, mini, settled, P) {
     if (!settled && l && l.by === p && fs.length) { pins -= l.knocked; fs.pop(); }   // the roll under way: not on the board yet
     if (!fs.length) fs = [{ r: [], total: 0, strike: false }];     // no roll yet: the first box, empty, so the board is there from the start
     const x0 = p === 'X' ? pad : pad * 2 + pw, y0 = top;
-    rr(c, x0, y0, pw, 18 + BH + 8, 7); c.fillStyle = 'rgba(8,9,14,.62)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,255,255,.14)'; c.stroke();
-    c.font = '800 13px Comic Neue, Patrick Hand, sans-serif'; c.fillStyle = P[p]; c.textAlign = 'left';
-    c.fillText(p, x0 + 8, y0 + 11);
-    c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText(`${Math.min(pins, 999)}/${bowlTarget(mini)}`, x0 + pw - 8, y0 + 11);
+    rr(c, x0, y0, pw, 18 + BH + 8, 8); c.fillStyle = P.stone; c.fill(); c.lineWidth = 2.5; c.strokeStyle = P.ink; c.stroke();   // the board: a flat panel, ink round it
+    c.font = `400 15px ${DISPLAY}`; c.textAlign = 'left'; c.lineJoin = 'round';
+    c.lineWidth = 3; c.strokeStyle = P.ink; c.strokeText(p, x0 + 8, y0 + 12); c.fillStyle = P[p]; c.fillText(p, x0 + 8, y0 + 12);   // the player's mark, in their colour, outlined
+    c.textAlign = 'right'; c.font = `800 14px ${TEXT}`; c.fillStyle = P.ink; c.fillText(`${Math.min(pins, 999)}/${bowlTarget(mini)}`, x0 + pw - 8, y0 + 11);
     c.textAlign = 'center';
     const shown = fs.slice(Math.max(0, fs.length - fit));
     let run = 0, x = x0 + 4;
     for (const f of fs.slice(0, fs.length - shown.length)) run += f.total;   // (the earliest rolls, off the board: their pins stay in the total)
     for (const f of shown) {
       run += f.total;
-      rr(c, x, y0 + 20, bw, BH, 4); c.fillStyle = 'rgba(255,255,255,.94)'; c.fill();
+      rr(c, x, y0 + 20, bw, BH, 4); c.fillStyle = P.paper; c.fill(); c.lineWidth = 1.5; c.strokeStyle = P.ink; c.stroke();
       if (f.r.length) {
         const sym = f.strike ? 'X' : f.r[0] === 0 ? '-' : String(f.r[0]);
-        c.fillStyle = f.strike ? P.X : P.ink; c.font = '800 12px Comic Neue, Patrick Hand, sans-serif'; c.fillText(sym, x + bw / 2, y0 + 20 + 8.5);
-        c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x + 3, y0 + 20 + 15, bw - 6, 1);
-        c.fillStyle = P.ink; c.font = '700 11px Comic Neue, Patrick Hand, sans-serif'; c.fillText(String(run), x + bw / 2, y0 + 20 + 23);
+        c.fillStyle = f.strike ? P.green : P.ink; c.font = `800 14px ${TEXT}`; c.fillText(sym, x + bw / 2, y0 + 20 + 9);   // (a strike in the good green: never a player's red)
+        c.fillStyle = P.stone; c.fillRect(x + 3, y0 + 20 + 16, bw - 6, 1.5);
+        c.fillStyle = P.ink; c.font = `800 14px ${TEXT}`; c.fillText(String(run), x + bw / 2, y0 + 20 + 25);
       }
       x += bw + gap;
     }
@@ -418,7 +404,7 @@ export function drawBowl(g, mini, pos, o = {}) {
     if (!(f && f.down) && lift) q.z = (q.z || 0) + lift;
     p = [Math.max(2.5, Math.min(BLANE.w - 2.5, p[0])), p[1]];   // (a pin sent off the side lies against the wall beside the deck, never through it)
     const lying = (q.tip || 0) > 0.5;
-    if (q.z > -1 && (q.a == null || q.a > 0.5)) { const e = ellipseAt(G, p[0] + (lying ? q.dir[0] * PIN_H * 0.4 : 0.5), p[1] + (lying ? q.dir[1] * PIN_H * 0.4 : 0.3), 0, lying ? 3.4 : 2.5); c.fillStyle = `rgba(0,0,0,${lift ? 0.12 : 0.2})`; c.beginPath(); c.ellipse(e.X, e.Y, e.rx * (lying ? 1.5 : 1), e.ry, 0, 0, Math.PI * 2); c.fill(); }
+    if (q.z > -1 && (q.a == null || q.a > 0.5)) { const e = ellipseAt(G, p[0] + (lying ? q.dir[0] * PIN_H * 0.4 : 0.5), p[1] + (lying ? q.dir[1] * PIN_H * 0.4 : 0.3), 0, lying ? 3.4 : 2.5); c.fillStyle = `rgba(22,18,16,${lift ? 0.12 : 0.2})`; c.beginPath(); c.ellipse(e.X, e.Y, e.rx * (lying ? 1.5 : 1), e.ry, 0, 0, Math.PI * 2); c.fill(); }
     items.push({ d: p[1] - (q.z > 2 ? 0.01 : 0), draw: () => drawPin(c, G, p[0], p[1], q, P) });
   });
   let ball = pos.ball ? { x: pos.ball[0], y: pos.ball[1], z: 0 } : null;
@@ -436,7 +422,7 @@ export function drawBowl(g, mini, pos, o = {}) {
   if (ball) items.push({ d: ball.y, draw: () => drawBall(c, G, ball.x, ball.y, ball, col, P) });
   if (barY != null && ts < BOWL_SWEEP) {                           // the sweep: a bar across the deck, down, back to the pit, and away
     const a = Math.min(clamp01(ts / 70), clamp01((BOWL_SWEEP - ts) / 70)), up = 14 * (1 - ease(clamp01(ts / 90)));
-    items.push({ d: barY, draw: () => { c.save(); c.globalAlpha = a; quad(c, G, [[5, barY, up + 0.5], [95, barY, up + 0.5], [95, barY, up + 6.5], [5, barY, up + 6.5]]); c.fillStyle = '#3a3e4b'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = P.ink; c.stroke(); quad(c, G, [[5, barY, up + 6.5], [95, barY, up + 6.5], [95, barY - 3, up + 6.5], [5, barY - 3, up + 6.5]]); c.fillStyle = '#565b6b'; c.fill(); c.restore(); } });
+    items.push({ d: barY, draw: () => { c.save(); c.globalAlpha = a; quad(c, G, [[5, barY, up + 0.5], [95, barY, up + 0.5], [95, barY, up + 6.5], [5, barY, up + 6.5]]); c.fillStyle = P.cabinet; c.fill(); c.lineWidth = 2; c.strokeStyle = P.ink; c.stroke(); quad(c, G, [[5, barY, up + 6.5], [95, barY, up + 6.5], [95, barY - 3, up + 6.5], [5, barY - 3, up + 6.5]]); c.fillStyle = mixCol(P.cabinet, P.paper, 0.3); c.fill(); c.stroke(); c.restore(); } });
   }
   items.sort((a, b) => a.d - b.d).forEach(i => i.draw());
   let more = ts >= 0 && ts < BOWL_SWEEP + 40;

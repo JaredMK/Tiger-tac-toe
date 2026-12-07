@@ -17,7 +17,7 @@ import { flickPad } from '../../ui/flick.js';
 import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { runColours } from '../../ui/runner.js';
+import { mixCol, runColours } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 
@@ -60,7 +60,7 @@ export function tossScreenFlick(ang, v, t) {
 function paper(c, P, X, Y, k, rot, alpha) {                        // a crumpled ball at (X, Y), k its scale (px a floor unit)
   const r = TOSS.r * k;
   c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(X, Y); c.rotate(rot || 0);
-  c.fillStyle = '#fbfbf6'; c.strokeStyle = P.ink; c.lineWidth = Math.max(1, 0.55 * k); c.lineJoin = 'round'; c.beginPath();
+  c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, 0.55 * k); c.lineJoin = 'round'; c.beginPath();
   [[1, 0.1], [0.62, 0.72], [-0.1, 1], [-0.8, 0.62], [-1, -0.12], [-0.55, -0.82], [0.2, -1], [0.82, -0.6]].forEach(([a, b], i) => (i ? c.lineTo(a * r, b * r) : c.moveTo(a * r, b * r))); c.closePath(); c.fill(); c.stroke();
   c.strokeStyle = 'rgba(22,18,16,.3)'; c.lineWidth = Math.max(0.6, 0.35 * k); c.beginPath(); c.moveTo(-r * 0.5, -r * 0.2); c.lineTo(r * 0.1, r * 0.1); c.lineTo(r * 0.5, -r * 0.3); c.moveTo(-r * 0.1, r * 0.6); c.lineTo(r * 0.1, r * 0.1); c.stroke();
   c.restore();
@@ -88,16 +88,16 @@ const go = stage('canvas.tscv', (c, W, H, now) => {
   c.clearRect(0, 0, W, H);
   // the back wall and the floor (planks running away), the skirting
   const [, wallY] = proj(0, back, 0), [lx0, by0] = proj(-200, 0, 0), [rx0] = proj(300, 0, 0), [lxB] = proj(-200, back, 0), [rxB] = proj(300, back, 0);
-  c.fillStyle = '#f3e6c9'; c.fillRect(0, 0, W, wallY);
-  c.fillStyle = 'rgba(214, 120, 140, .12)'; for (let x = 0; x < W; x += 14) c.fillRect(x, 0, 7, wallY);
-  c.fillStyle = '#d6a96a'; c.beginPath(); c.moveTo(lxB, wallY); c.lineTo(rxB, wallY); c.lineTo(rx0, by0); c.lineTo(lx0, by0); c.closePath(); c.fill();
-  c.strokeStyle = 'rgba(120, 72, 30, .45)'; c.lineWidth = 1;
+  c.fillStyle = P.paper; c.fillRect(0, 0, W, wallY);                   // the room, in the art tokens: paper wall with pale stripes, a wood floor
+  c.fillStyle = mixCol(P.paper, P.stone, 0.4); for (let x = 0; x < W; x += 14) c.fillRect(x, 0, 7, wallY);
+  c.fillStyle = mixCol(P.wood, P.paper, 0.25); c.beginPath(); c.moveTo(lxB, wallY); c.lineTo(rxB, wallY); c.lineTo(rx0, by0); c.lineTo(lx0, by0); c.closePath(); c.fill();
+  c.strokeStyle = P.wood; c.lineWidth = 1.5;
   for (let x = -160; x <= 260; x += 12) { const [a1, b1] = proj(x, 0, 0), [a2, b2] = proj(x, back, 0); c.beginPath(); c.moveTo(a1, Math.min(H, b1)); c.lineTo(a2, b2); c.stroke(); }
   for (const y of [8, 20, 36, 52, 70, 92]) { if (y >= back) continue; const [, yy] = proj(0, y, 0); c.globalAlpha = 0.5; c.beginPath(); c.moveTo(0, yy); c.lineTo(W, yy); c.stroke(); c.globalAlpha = 1; }
-  c.fillStyle = '#8d5a33'; c.fillRect(0, wallY - 3, W, 4); c.fillStyle = P.ink; c.fillRect(0, wallY + 1, W, 1.5);
+  c.fillStyle = P.wood2; c.fillRect(0, wallY - 3, W, 4); c.fillStyle = P.ink; c.fillRect(0, wallY + 1, W, 1.5);
   // the fan's streaks across the room near the bin: drifting the way it blows (faster for a stronger fan)
   const dir = Math.sign(wind) || 1, str = Math.abs(wind), n = Math.round(4 + str / 3), [, kB] = [0, proj(bx, D, 0)[2]];
-  c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineCap = 'round';
+  c.strokeStyle = P.paper; c.lineCap = 'round';
   for (let k = 0; k < n; k++) { const ph = ((now / 1000) * (0.3 + str / 40) + k * 0.37) % 1, wx = dir > 0 ? -20 + ph * 140 : 120 - ph * 140, wy = D - 18 + ((k * 23) % 30), wz = 6 + ((k * 13) % 26), [sx, sy, sk] = proj(wx, wy, wz), len = (4 + str * 0.3) * sk; c.globalAlpha = Math.sin(ph * Math.PI) * 0.85; c.lineWidth = Math.max(1, 0.5 * sk); c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx - dir * len, sy); c.stroke(); }
   c.globalAlpha = 1;
   // the ball and its place in the drawing order: behind the bin (further up the room, or inside it) or in front
@@ -114,32 +114,31 @@ const go = stage('canvas.tscv', (c, W, H, now) => {
   // the fan: on its stand beside the bin, on the side it blows from, its blades turning
   const fx = bx - dir * (R + 13), [fbx, fby, fk] = proj(fx, D, 0), [fhx, fhy] = proj(fx, D, 20), fr = 8 * fk;
   c.fillStyle = 'rgba(22,18,16,.2)'; c.beginPath(); c.ellipse(fbx, fby, 7 * fk, 2.2 * fk, 0, 0, 7); c.fill();
-  c.fillStyle = '#5c6b7a'; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.2, 0.7 * fk); c.beginPath(); c.ellipse(fbx, fby - fk, 6 * fk, 2 * fk, 0, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = P.cabinet; c.strokeStyle = P.ink; c.lineWidth = Math.max(2, 0.7 * fk); c.beginPath(); c.ellipse(fbx, fby - fk, 6 * fk, 2 * fk, 0, 0, 7); c.fill(); c.stroke();
   c.fillRect(fbx - 0.9 * fk, fhy, 1.8 * fk, fby - fhy - fk); c.strokeRect(fbx - 0.9 * fk, fhy, 1.8 * fk, fby - fhy - fk);
-  c.save(); c.translate(fhx, fhy); c.scale(0.55, 1); c.fillStyle = '#dfe7ee'; c.beginPath(); c.arc(0, 0, fr, 0, 7); c.fill(); c.stroke();
-  c.rotate(now / 1000 * (4 + str / 3) * dir); c.fillStyle = '#7fa6c9'; for (let k = 0; k < 3; k++) { c.rotate(Math.PI * 2 / 3); c.beginPath(); c.ellipse(fr * 0.45, 0, fr * 0.42, fr * 0.2, 0.4, 0, 7); c.fill(); c.stroke(); }
+  c.save(); c.translate(fhx, fhy); c.scale(0.55, 1); c.fillStyle = P.glass; c.beginPath(); c.arc(0, 0, fr, 0, 7); c.fill(); c.stroke();
+  c.rotate(now / 1000 * (4 + str / 3) * dir); c.fillStyle = P.sky; for (let k = 0; k < 3; k++) { c.rotate(Math.PI * 2 / 3); c.beginPath(); c.ellipse(fr * 0.45, 0, fr * 0.42, fr * 0.2, 0.4, 0, 7); c.fill(); c.stroke(); }
   c.rotate(0); c.fillStyle = P.ink; c.beginPath(); c.arc(0, 0, fr * 0.14, 0, 7); c.fill(); c.restore();
   c.strokeStyle = 'rgba(22,18,16,.45)'; c.lineWidth = 1; c.save(); c.translate(fhx, fhy); c.scale(0.55, 1); for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(k * fr / 3.5, -Math.sqrt(Math.max(0, fr * fr - (k * fr / 3.5) ** 2))); c.lineTo(k * fr / 3.5, Math.sqrt(Math.max(0, fr * fr - (k * fr / 3.5) ** 2))); c.stroke(); } c.restore();
   // the bin: a slightly tapered cylinder, its back rim, dark inside, the paper already in it, the ball going in, then its front
   const ring = z => { const [ex, ey] = proj(bx, D, z), [lx] = proj(bx - R, D, z), [, ty] = proj(bx, D + R, z), [, ny] = proj(bx, D - R, z); return { x: ex, y: (ty + ny) / 2, rx: ex - lx, ry: Math.max(1.5, (ny - ty) / 2) }; };
   const top = ring(TOSS.binH), base = ring(0), bottom = { x: base.x, y: base.y, rx: base.rx * 0.8, ry: base.ry * 0.8 };
   c.fillStyle = 'rgba(22,18,16,.22)'; c.beginPath(); c.ellipse(base.x + 2, base.y + 1, base.rx * 0.95, base.ry * 1.1, 0, 0, 7); c.fill();
-  c.fillStyle = '#2a323a'; c.beginPath(); c.ellipse(top.x, top.y, top.rx, top.ry, 0, 0, 7); c.fill();
+  c.fillStyle = P.ink; c.beginPath(); c.ellipse(top.x, top.y, top.rx, top.ry, 0, 0, 7); c.fill();
   const got = s ? (t >= TOSS.fly + TOSS.drop ? s.to : s.from) : mini.in[by];
   for (let k = 0; k < Math.min(got, 4); k++) { const [px, py, pk] = proj(bx + [-2.4, 2.6, 0.4, -0.6][k], D + [1.2, -0.4, 2, -1.6][k], TOSS.binH - 3); paper(c, P, px, py, pk * 0.85, k * 1.3, 0.95); }
   if (ball && ball.inBin) { c.save(); c.beginPath(); c.ellipse(top.x, top.y, top.rx, top.ry, 0, 0, 7); c.rect(0, 0, W, top.y); c.clip(); drawBall(ball); c.restore(); }
-  c.fillStyle = '#7d8a96'; c.strokeStyle = P.ink; c.lineWidth = 2;
+  c.fillStyle = P.wall; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.lineJoin = 'round';   // the bin: flat, ink round it (no shine)
   c.beginPath(); c.ellipse(top.x, top.y, top.rx, top.ry, 0, 0, Math.PI); c.lineTo(bottom.x - bottom.rx, bottom.y); c.ellipse(bottom.x, bottom.y, bottom.rx, bottom.ry, 0, Math.PI, 0, true); c.closePath(); c.fill(); c.stroke();
-  c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3; c.beginPath(); c.moveTo(top.x - top.rx * 0.55, top.y + top.ry); c.lineTo(bottom.x - bottom.rx * 0.5, bottom.y + bottom.ry * 0.6); c.stroke();
   const hit = ball && ball.rim;   // the rim: knocked as a ball hits it
   c.strokeStyle = hit ? col : P.ink; c.lineWidth = hit ? 3.4 : 2.4; c.fillStyle = 'transparent'; c.beginPath(); c.ellipse(top.x, top.y, top.rx, top.ry, 0, 0, 7); c.stroke();
   // the fan's sign over the bin: an arrow which way, the number how many bin-widths
   const num = (str / (2 * R)).toFixed(1), [sx, sy, sk] = proj(bx, D, TOSS.binH + 22), aw = Math.max(26, Math.min(70, 16 + str * 1.6)) * Math.min(1.4, sk / 2.2);
-  c.font = `400 ${Math.round(Math.max(16, 7 * sk))}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `400 ${Math.round(Math.max(16, 7 * sk))}px 'Luckiest Guy', 'Arial Black', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
   const tw = c.measureText(num).width, boxW = tw + aw + 22, bh = Math.max(26, 10 * sk);
-  c.fillStyle = '#fff8dc'; c.strokeStyle = P.ink; c.lineWidth = 2; c.beginPath(); c.roundRect(sx - boxW / 2, sy - bh / 2, boxW, bh, 6); c.fill(); c.stroke();
+  c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.beginPath(); c.roundRect(sx - boxW / 2, sy - bh / 2, boxW, bh, 6); c.fill(); c.stroke();
   const ax0 = dir > 0 ? sx - boxW / 2 + 8 : sx + boxW / 2 - 8 - aw, ay0 = sy;
-  c.strokeStyle = '#2f6fb3'; c.fillStyle = '#2f6fb3'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax0, ay0); c.lineTo(ax0 + aw, ay0); c.stroke();
+  c.strokeStyle = P.sea; c.fillStyle = P.sea; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax0, ay0); c.lineTo(ax0 + aw, ay0); c.stroke();
   const tip = dir > 0 ? ax0 + aw + 3 : ax0 - 3; c.beginPath(); c.moveTo(tip, ay0); c.lineTo(tip - dir * 9, ay0 - 7); c.lineTo(tip - dir * 9, ay0 + 7); c.closePath(); c.fill();
   c.fillStyle = P.ink; c.fillText(num, dir > 0 ? sx + boxW / 2 - 8 - tw / 2 : sx - boxW / 2 + 8 + tw / 2, sy + 1);
   if (ball && !ball.inBin && ball.y <= D + R + 1) drawBall(ball);   // (over the sign: it is nearer)
