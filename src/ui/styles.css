@@ -1849,8 +1849,8 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .plc.down .pcin { transform: rotateY(180deg); }
 .pcf { position: absolute; inset: 0; border-radius: calc(var(--cw) * .14); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .pcf.fc { background: var(--paper); color: var(--ink); }
-.plc.red .pcf.fc { color: #d6301e; }
-.pcf.rev { transform: rotateY(180deg); background: repeating-linear-gradient(45deg, var(--sky) 0 calc(var(--cw) * .09), #8cc7e3 calc(var(--cw) * .09) calc(var(--cw) * .18)); box-shadow: 0 3px 0 var(--ink), inset 0 0 0 calc(var(--cw) * .06) var(--paper); }
+.plc.red .pcf.fc { color: var(--suit-h); }
+.pcf.rev { transform: rotateY(180deg); background: repeating-linear-gradient(45deg, var(--sky) 0 calc(var(--cw) * .09), color-mix(in srgb, var(--sky) 72%, var(--sea)) calc(var(--cw) * .09) calc(var(--cw) * .18)); box-shadow: 0 3px 0 var(--ink), inset 0 0 0 calc(var(--cw) * .06) var(--paper); }
 .pcf .rk { position: absolute; left: 7%; top: 4%; font: 400 calc(var(--cw) * .42)/1 var(--font-display); letter-spacing: -.03em; }
 .pcf .suit { position: absolute; fill: currentColor; }
 .pcf .suit.sm { left: 8%; top: 38%; width: 26%; }
@@ -1862,7 +1862,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @keyframes pcflip { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
 .suit.inl { display: inline-block; width: .95em; height: .95em; vertical-align: -.1em; fill: currentColor; margin-left: 1px; }
 .cshort { font-weight: 800; white-space: nowrap; }
-.cshort.red { color: #d6301e; }
+.cshort.red { color: var(--suit-h); }
 /* the four-colour deck (November 2026): spades ink, hearts red, diamonds blue, clubs green, on every card, chip and miniature (`su<S|H|D|C>`, ui/cards.js) */
 :root { --suit-s: var(--ink); --suit-h: #d6301e; --suit-d: #1f63c9; --suit-c: #1f8a3c; }
 .plc.suD .pcf.fc, .cshort.suD { color: var(--suit-d); } .plc.suC .pcf.fc, .cshort.suC { color: var(--suit-c); }
@@ -1913,14 +1913,14 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .bjcards .plc + .plc { margin-left: calc(var(--cw) * -.28); }
 .bjres { align-self: center; display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 14px 1px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); font: 400 17px var(--font-display); text-align: center; }
 .bjres .pc { width: 26px; height: 26px; }
-.bjres.none { font: 700 14px 'Patrick Hand', sans-serif; background: rgba(255, 248, 232, .85); border-color: transparent; }
+.bjres.none { font: 700 14px var(--font-text); background: rgba(255, 248, 232, .85); border-color: transparent; }
 .bjres.bj, .bjres.win { background: var(--o); }
-.bjres.bust, .bjres.lose { background: #f1c8bf; }
+.bjres.bust, .bjres.lose { background: var(--panel-2); }
 /* 21's table (the polish sweep, November 2026): a railed felt with a painted arc under the dealer and a box for the hand in play, the shoe a stack
    in the corner; totals in pills that count on as each card turns (bj/view.js bjTots: .tin from --f, .tout until --u, stacked in one place); the
    result pops in the middle line in its player's colour (a loss or a bust in ink) as the last card lands; a hand swept off as the next is dealt
    (.bjout); the pressed button stays lit while its move plays. */
-.bjfelt { position: relative; padding: 13px 14px 12px; background: var(--felt-green); box-shadow: 0 5px 0 var(--ink), inset 0 0 0 5px var(--wood), inset 0 0 0 7.5px var(--ink), inset 0 16px 20px -10px rgba(0, 0, 0, .4); }
+.bjfelt { position: relative; padding: 13px 14px 12px; background: var(--felt-green); box-shadow: 0 5px 0 var(--ink), inset 0 0 0 5px var(--wood), inset 0 0 0 7.5px var(--ink); }
 .bjfelt::before { content: ''; position: absolute; left: 6%; right: 6%; top: 0; height: 50%; border: 2.5px solid rgba(255, 248, 232, .2); border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; pointer-events: none; }
 .bjfelt > .bjstack { position: relative; z-index: 1; }   /* (over the arc and the shoe: a long hand's last card lies on the shoe's corner, never under it) */
 .bjfelt .bjrow { --cw: clamp(40px, min(calc((var(--gh) - 275px) / 2.8), calc((min(var(--gw), 440px) - 62px) / 3.9)), 88px); }   /* (two hands, their labels and the result line in the felt's height, with the tallies above and the buttons below) */
@@ -1929,7 +1929,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .bjtots { display: inline-grid; justify-items: start; align-items: center; min-height: 24px; }
 .bjtots > .bjtot { grid-area: 1 / 1; }
 .bjfelt .bjtot { font: 400 16px/1 var(--font-display); padding: 5px 10px 2px; white-space: nowrap; letter-spacing: .02em; }
-.bjfelt .bjtot.over { background: #d6301e; }
+.bjfelt .bjtot.over { background: var(--muted); }
 .bjfelt .bjtot.top { background: var(--gold); color: var(--ink); }
 .bjtot.tin { animation: bjtotin .26s var(--f, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 .bjtot.tout { animation: tuntil 1ms var(--u, 0ms) both; }
@@ -1968,7 +1968,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .busrow.X.now { box-shadow: 0 0 0 3px var(--x); }
 .busnm { display: flex; flex-direction: column; min-width: 0; }
 .busnm b { align-self: flex-start; max-width: 100%; font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.busnm small { color: var(--muted); font-size: 12px; font-weight: 700; }
+.busnm small { color: var(--muted); font-size: var(--txt-min); font-weight: 700; }
 .busslots { display: flex; gap: 5px; }
 .busslot { position: relative; width: var(--cw); height: calc(var(--cw) * 1.4); flex: none; }
 .bsl { position: absolute; inset: 0; border-radius: calc(var(--cw) * .14); border: 2.5px dashed rgba(22, 18, 16, .3); display: grid; place-items: center; color: var(--muted); }
@@ -3215,12 +3215,12 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .busask.playing .big:not(.chosen) { opacity: .35; }
 .busask { display: flex; flex-direction: column; gap: 8px; flex: none; }
 .busask p { margin: 0; text-align: center; font-size: 20px; font-weight: 800; line-height: 1.15; height: 2.3em; align-content: center; }   /* near the buttons' size; always two lines' room, so a longer question moves nothing */
-.big.bus-red { background: #d6301e; color: var(--paper); }
+.big.bus-red { background: var(--suit-h); color: var(--paper); }
 .big.bus-black { background: var(--ink); color: var(--paper); }
 .big.bus-up, .big.bus-in { background: var(--sky); color: var(--ink); }
 .big.bus-down, .big.bus-out { background: var(--o); color: var(--ink); }
 .big[class*="bus-suit"] svg { width: 30px; height: 30px; fill: var(--ink); }
-.big[class*="bus-suit"].red svg { fill: #d6301e; } .big[class*="bus-suit"].suD svg { fill: var(--suit-d); } .big[class*="bus-suit"].suC svg { fill: var(--suit-c); }
+.big[class*="bus-suit"].red svg { fill: var(--suit-h); } .big[class*="bus-suit"].suD svg { fill: var(--suit-d); } .big[class*="bus-suit"].suC svg { fill: var(--suit-c); }
 /* Ride the Bus (the polish sweep, November 2026): each player's row is a route: four stops (the kept card, or the round's picture) over a road, their bus
    (.busbus, --k its stop) riding to the next stop as a right card flies there (.go, from --fl) and a flag at the end; the stage a felt with the deck, the
    drawn card's spot and the result line (.busline); every answer's button carries its picture and keeps its own look when chosen (ringed in its player's colour). */
@@ -3251,7 +3251,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @keyframes busflagon { from { fill: var(--paper); } }
 .busrow.fresh .busslot { animation: buswave .42s calc(var(--ld, 0ms) + var(--i, 0) * 50ms) cubic-bezier(.4, 0, .2, 1) both; }   /* the fourth card home: the whole hand hops, stop by stop */
 @keyframes buswave { 0%, 100% { transform: none; } 40% { transform: translateY(-9px); } }
-.g-bus .busstage { flex-direction: column; gap: 2px; padding: 8px 10px 5px; container-type: size; border: 3.5px solid var(--ink); border-radius: 22px 16px 24px 14px; background: var(--felt-teal); box-shadow: 0 5px 0 var(--ink), inset 0 0 0 4px rgba(255, 248, 232, .14), inset 0 16px 18px -10px rgba(0, 0, 0, .35); }
+.g-bus .busstage { flex-direction: column; gap: 2px; padding: 8px 10px 5px; container-type: size; border: 3.5px solid var(--ink); border-radius: 22px 16px 24px 14px; background: var(--felt-teal); box-shadow: 0 5px 0 var(--ink), inset 0 0 0 4px rgba(255, 248, 232, .14); }
 .bustable { display: flex; align-items: center; justify-content: center; gap: 22px; padding-top: 7px; --cw: clamp(30px, calc((100cqh - 50px) / 1.4), 96px); }   /* (the cards as tall as the felt leaves over its result line: .busstage is their size container) */
 .g-bus .busdeck::before { content: ''; position: absolute; inset: 6px -4px -7px 4px; border-radius: 8px; background: rgba(0, 0, 0, .28); }   /* (the deck's shadow on the felt) */
 .g-bus .busdeck .plc:nth-child(2) { left: 3px; top: -3px; } .g-bus .busdeck .plc:nth-child(3) { left: 6px; top: -6px; }
@@ -3269,7 +3269,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .busask .big .bpair svg.suS { fill: var(--suit-s); } .busask .big .bpair svg.suH { fill: var(--suit-h); } .busask .big .bpair svg.suD { fill: var(--suit-d); } .busask .big .bpair svg.suC { fill: var(--suit-c); }
 .busask .big.bus-up, .busask .big.bus-in, .busask .big.chosen.bus-up, .busask .big.chosen.bus-in { background: var(--sky); color: var(--ink); }
 .busask .big.bus-down, .busask .big.bus-out, .busask .big.chosen.bus-down, .busask .big.chosen.bus-out { background: var(--sea); color: var(--paper); }
-.busask .big.chosen.bus-red { background: #d6301e; color: var(--paper); } .busask .big.chosen.bus-black { background: var(--ink); color: var(--paper); }
+.busask .big.chosen.bus-red { background: var(--suit-h); color: var(--paper); } .busask .big.chosen.bus-black { background: var(--ink); color: var(--paper); }
 .busask .big.chosen[class*="bus-suit"] { background: var(--paper); color: var(--ink); }
 .busask .big.chosen.X { box-shadow: 0 0 0 3px var(--paper), 0 0 0 7px var(--x); } .busask .big.chosen.O { box-shadow: 0 0 0 3px var(--paper), 0 0 0 7px var(--o); }
 @media (max-height: 600px) { .g-bus .busrow { --cw: clamp(28px, calc(var(--gh) / 13.5), 46px); } .g-bus .busask p { font-size: 17px; } .g-bus .busask .big { height: 54px; } .g-bus .busline { height: 28px; } .g-bus .busres { font-size: 15px; padding: 5px 12px 2px; } .g-bus .bustable { --cw: clamp(30px, calc((100cqh - 40px) / 1.4), 72px); } }   /* (a short phone: the route, the question and the buttons give the felt its room) */
@@ -3284,7 +3284,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .rlspins small { color: var(--muted); font-size: var(--txt-min); font-weight: 700; }
 .rlspins i.sp { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid var(--ink); display: grid; place-items: center; font: 400 var(--txt-min) var(--font-display); font-style: normal; padding-top: 2px; background: var(--paper); }
 .rlspins i.sp.r { color: var(--ink); } .rlspins i.sp.b { background: var(--ink); color: #fff; } .rlspins i.sp.g { background: var(--green); color: #fff; }   /* (a light pocket, a dark one, the green 0: never a player's red) */
-.rlspins i.sp.hit.X { background: var(--x); color: #fff; box-shadow: 0 0 6px 2px var(--x); } .rlspins i.sp.hit.O { background: var(--o); color: var(--ink); box-shadow: 0 0 6px 2px var(--o); }
+.rlspins i.sp.hit.X { background: var(--x); color: #fff; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--x); } .rlspins i.sp.hit.O { background: var(--o); color: var(--ink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--o); }
 .rlbig { position: absolute; left: 50%; top: 52%; translate: -50% -50%; padding: 6px 14px 2px; border: 3.5px solid var(--ink); border-radius: 16px 12px 18px 10px; box-shadow: 0 4px 0 var(--ink); font: 400 clamp(20px, 7vw, 30px)/1.1 var(--font-display); white-space: nowrap; }
 .rlbig.hit { background: var(--o); color: var(--ink); }
 .rlbig.zero { background: var(--green); color: #fff; }
@@ -3335,7 +3335,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .rlz { background: var(--green); }
 .rln, .rlz { position: relative; }
 /* the marker on the number that came up: it moves there from the wheel as the ball lands, then stays */
-.dolly { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle, #ffd166 0 38%, #fff 40%); box-shadow: 0 2px 0 var(--ink); pointer-events: none; z-index: 3; }
+.dolly { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle, var(--gold) 0 38%, #fff 40%); box-shadow: 0 2px 0 var(--ink); pointer-events: none; z-index: 3; }
 .dolly.fly { animation: dollyin .5s var(--t, 0ms) both; }
 @keyframes dollyin { 0% { opacity: 0; transform: translateY(-60px) scale(1.4); } 100% { opacity: 1; transform: none; } }
 .rln.landing, .rlz.landing { z-index: 2; animation: rlland .9s calc(var(--t, 0ms) + 550ms) both; }
@@ -3418,7 +3418,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .tpip .tspins i.sp { width: 12cqw; height: 12cqw; border-radius: 50%; border: 1.2cqw solid var(--ink); display: grid; place-items: center; font: 400 6.4cqw var(--font-display); padding-top: .8cqw; background: var(--paper); }
 .tpip .tspins i.sp.r { color: var(--ink); } .tpip .tspins i.sp.b { background: var(--ink); color: #fff; } .tpip .tspins i.sp.g { background: var(--green); color: #fff; }   /* a miss: plain, the number in its pocket's colour */
 .tpip .tspins i.sp.hit { color: #fff; border-color: var(--ink); box-shadow: 0 0 0 1.4cqw var(--paper), 0 0 0 2.8cqw currentColor; }
-.tpip .tspins i.sp.hit.X { background: var(--x); color: #fff; box-shadow: 0 0 2.5cqw 1cqw var(--x); } .tpip .tspins i.sp.hit.O { background: var(--o); color: var(--ink); box-shadow: 0 0 2.5cqw 1cqw var(--o); }   /* a hit: in the spinner's colour, glowing */
+.tpip .tspins i.sp.hit.X { background: var(--x); color: #fff; box-shadow: 0 0 0 1.4cqw var(--paper), 0 0 0 2.8cqw var(--x); } .tpip .tspins i.sp.hit.O { background: var(--o); color: var(--ink); box-shadow: 0 0 0 1.4cqw var(--paper), 0 0 0 2.8cqw var(--o); }   /* a hit: in the spinner's colour, glowing */
 .tbull { display: flex; align-items: center; gap: 4cqw; width: 88cqw; }
 .tbull svg { width: 44cqw; height: 44cqw; flex: none; }
 .tbull .tbs { fill: #231d1a; stroke: var(--ink); stroke-width: 2.5; } .tbull .tbo { fill: #f1e3b8; } .tbull .tbb { fill: #3b8f4a; stroke: var(--ink); stroke-width: 1.2; } .tbull .tbu { fill: var(--x); stroke: var(--ink); stroke-width: 1.2; }
@@ -3448,9 +3448,9 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .tfin .a { fill: var(--ink); } .tfin .b { fill: var(--paper); }
 /* a tiny playing card: its rank and suit, red or black; a back in the card backs' stripes */
 .tcd { position: relative; display: inline-grid; place-items: center; width: 11cqw; height: 15cqw; border-radius: 1.8cqw; background: #fff; border: 1cqw solid var(--ink); color: var(--ink); font-style: normal; }
-.tcd.red { color: #d6301e; } .tcd.suD { color: var(--suit-d); } .tcd.suC { color: var(--suit-c); }
+.tcd.red { color: var(--suit-h); } .tcd.suD { color: var(--suit-d); } .tcd.suC { color: var(--suit-c); }
 .tcd b { font: 800 6cqw/1 var(--font-text); letter-spacing: -.02em; } .tcd svg { width: 5.5cqw; height: 5.5cqw; fill: currentColor; }
-.tcd.cdb { background: repeating-linear-gradient(45deg, var(--sky) 0 1.6cqw, #8cc7e3 1.6cqw 3.2cqw); }
+.tcd.cdb { background: repeating-linear-gradient(45deg, var(--sky) 0 1.6cqw, color-mix(in srgb, var(--sky) 72%, var(--sea)) 1.6cqw 3.2cqw); }
 /* 21: the hand's cards fanned (or two backs before the deal) */
 .tbj { display: flex; justify-content: center; padding: 1cqw 0; max-width: 100%; } .tbj .tcd { margin-left: -7cqw; width: 14cqw; height: 20cqw; place-items: center start; padding-left: 1.4cqw; } .tbj .tcd:first-child { margin-left: 0; }
 .tbj .tcd b { font-size: 7cqw; } .tbj .tcd svg { width: 6.2cqw; height: 6.2cqw; }   /* (the rank and suit at the left: the next card covers only the right of this one, never its suit; the hand never wider than its picture: ui/thumbs.js thumbArt) */
@@ -3980,7 +3980,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .dstk { display: inline-flex; gap: 2px; } .dstk i { display: block; width: 7px; height: 13px; border: 1.5px solid var(--ink); border-radius: 2px; background: var(--sea); }
 .dstk i.dmnew, .domtile.dmnew { animation: dmpop .35s var(--t, 0ms) cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes dmpop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
-.domtable { flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; padding: 6px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09), inset 0 12px 22px rgba(0, 0, 0, .16); touch-action: none; }   /* the felt (the polish sweep): the whole of the table's room, the line laid in the middle of it */
+.domtable { flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; padding: 6px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09); touch-action: none; }   /* the felt (the polish sweep): the whole of the table's room, the line laid in the middle of it */
 .dombox { position: relative; width: min(100cqw, calc(100cqh * var(--ar))); aspect-ratio: var(--ar); }
 .domsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .dfelt { fill: none; stroke: none; }   /* (the line's box: the felt itself is .domtable) */
@@ -3998,7 +3998,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .domend { position: absolute; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; touch-action: manipulation; } .domend:disabled { cursor: default; }
 .domrow { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; height: 46px; }
 .dompile { height: 44px; display: inline-flex; align-items: center; gap: 7px; padding: 0 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); font: inherit; font-weight: 800; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.dompile:disabled { opacity: 1; } .dompile small { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; min-width: 2.6em; text-align: left; }   /* (Draw or Pass: its room kept, so the button and the line beside it never change width) */
+.dompile:disabled { opacity: 1; } .dompile small { font-size: var(--txt-min); font-weight: 800; text-transform: uppercase; letter-spacing: .03em; min-width: 2.6em; text-align: left; }   /* (Draw or Pass: its room kept, so the button and the line beside it never change width) */
 .dompile.go { background: var(--gold); animation: dmgo 1.2s ease-in-out infinite alternate; } @keyframes dmgo { from { box-shadow: 0 0 0 0 var(--gold); } to { box-shadow: 0 0 0 4px var(--o-soft); } }
 .dpstk { display: inline-flex; } .dpstk i { display: block; width: 9px; height: 16px; margin-left: -4px; border: 1.5px solid var(--ink); border-radius: 2px; background: var(--sea); } .dpstk i:first-child { margin-left: 0; } .dpstk:empty { width: 9px; height: 16px; border: 1.5px dashed var(--muted); border-radius: 2px; }
 .domres { margin: 0; height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 14px; line-height: 1.15; overflow: hidden; min-width: 0; }   /* the result line: its room always reserved */
@@ -4007,10 +4007,10 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .domtile { position: relative; width: var(--tw); height: calc(var(--tw) / 2); padding: 0; border: 0; background: transparent; border-radius: 8px; transition: transform .12s; -webkit-tap-highlight-color: transparent; }
 .domtile svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .domtile.dim { opacity: .45; } .domtile:disabled { cursor: default; }
-.domtile:not(:disabled) svg { filter: drop-shadow(0 0 5px rgba(242, 183, 5, .95)); }   /* a tile that fits: lit */
+.domtile:not(:disabled) svg { filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)); }   /* a tile that fits: lit */
 .domtile:not(:disabled):active { transform: translateY(-4px); }
 .domtile.sel { transform: translateY(-7px); } .domtile.sel .dface { fill: var(--o-soft); stroke-width: .13; }
-.domhand.two { height: auto; padding: 0; align-content: flex-start; --tw: min(42px, calc((100cqw - (var(--cols) - 1) * 6px) / var(--cols))); } .domhand .dhn { width: 100%; text-align: center; font-size: 13px; font-weight: 800; line-height: 1; margin-bottom: -2px; } .domhand .dhn b { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.domhand.two { height: auto; padding: 0; align-content: flex-start; --tw: min(42px, calc((100cqw - (var(--cols) - 1) * 6px) / var(--cols))); } .domhand .dhn { width: 100%; text-align: center; font-size: var(--txt-min); font-weight: 800; line-height: 1; margin-bottom: -2px; } .domhand .dhn b { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .dhempty { display: block; width: 100%; height: calc(var(--tw) / 2); }
 .tdoms .tpic { width: 40cqw; } .tdom { width: 100%; height: auto; display: block; overflow: visible; }   /* the miniature: the last six tiles of the line snaking down three rows, each player's stack and count */
 .tdom .dempty { fill: none; stroke: rgba(255, 255, 255, .6); stroke-width: .08; stroke-dasharray: .22 .16; }
@@ -4024,7 +4024,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .g-bingo .bgwrap { flex: 1 1 auto; min-height: 60px; container-type: size; display: flex; justify-content: center; align-items: center; }
 .g-bingo .bgcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100cqw, calc(2 * (100cqh - 31px) + 10px)); }   /* two cards: as wide as the room allows, no taller than it (a card is its width, its header's 27px and its shadow's 4px tall) */
 .bgcard { --own: var(--x); --ownt: #fff; --soft: var(--x-soft); --dash: var(--x); position: relative; container-type: inline-size; display: flex; flex-direction: column; min-width: 0; margin-bottom: 4px; background: var(--soft); border: 3px solid var(--ink); border-radius: 15px 12px 16px 11px; box-shadow: 0 4px 0 rgba(22, 18, 16, .28); }
-.bgcard.O { --own: var(--o); --ownt: var(--ink); --soft: var(--o-soft); --dash: #b88a00; }
+.bgcard.O { --own: var(--o); --ownt: var(--ink); --soft: var(--o-soft); --dash: color-mix(in srgb, var(--o) 72%, var(--ink)); }
 .bgcard .bghd { flex: none; height: 24px; display: flex; align-items: center; justify-content: center; background: var(--own); border-bottom: 3px solid var(--ink); border-radius: 12px 9px 0 0; }   /* whose card: a band in the owner's colour, their drawn mark on it */
 .bgcard .bghd svg { width: 17px; height: 17px; display: block; overflow: visible; } .bgcard .bghd .tmk { stroke: var(--ownt); }
 .bggrid { position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 3cqw; padding: 4cqw; }
@@ -4067,9 +4067,9 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .bgcage { flex: none; position: relative; z-index: 2; height: 100%; aspect-ratio: 92 / 84; }   /* (over the rail's start: a ball comes out from behind the spout) */
 .bgcage svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .bgcage .bgshade { fill: rgba(22, 18, 16, .16); }
-.bgcage .bgstand { stroke: #8a5a2b; stroke-width: 6; stroke-linecap: round; fill: none; }
-.bgcage .bgbase { fill: #a86d35; stroke: var(--ink); stroke-width: 2; }
-.bgcage .bgspout { fill: #c9c2b3; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.bgcage .bgstand { stroke: var(--wood-2); stroke-width: 6; stroke-linecap: round; fill: none; }
+.bgcage .bgbase { fill: var(--wood); stroke: var(--ink); stroke-width: 2; }
+.bgcage .bgspout { fill: var(--stone); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .bgcage .bgwire { fill: rgba(255, 248, 232, .32); stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
 .bgcage .bgspk { stroke: var(--ink); stroke-width: 1.2; opacity: .55; }
 .bgcage .bgshine { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; opacity: .75; }
@@ -4085,8 +4085,8 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 @keyframes bgtumble { from { transform: none; } to { transform: translate(4px, -6px); } }
 @keyframes bgshake { from { transform: none; } to { transform: translate(.8px, -1.2px) rotate(.8deg); } }
 .bgballs { flex: 1 1 auto; min-width: 0; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 0 10px 8px; container-type: inline-size; }
-.bgballs::before { content: ''; position: absolute; left: -18px; right: 0; bottom: 0; height: 10px; border: 2.5px solid var(--ink); border-radius: 6px; background: #a86d35; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28); }   /* the rail: the balls roll down it from the spout and sit on it */
-.bgballs::after { content: ''; position: absolute; right: 0; bottom: 0; width: 10px; height: 22px; border: 2.5px solid var(--ink); border-radius: 5px; background: #8a5a2b; }   /* (its end stop) */
+.bgballs::before { content: ''; position: absolute; left: -18px; right: 0; bottom: 0; height: 10px; border: 2.5px solid var(--ink); border-radius: 6px; background: var(--wood); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28); }   /* the rail: the balls roll down it from the spout and sit on it */
+.bgballs::after { content: ''; position: absolute; right: 0; bottom: 0; width: 10px; height: 22px; border: 2.5px solid var(--ink); border-radius: 5px; background: var(--wood-2); }   /* (its end stop) */
 .bgslot { position: relative; min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
 .bgslot::before { content: ''; position: absolute; bottom: 0; height: min(70px, 100%, (100cqw - 16px) / 3 - 12px); aspect-ratio: 1; max-width: 100%; border-radius: 50%; border: 2px dashed rgba(22, 18, 16, .25); }   /* a ball's place on the rail */
 .bgball { position: relative; z-index: 1; height: min(70px, 100%, (100cqw - 16px) / 3 - 12px); aspect-ratio: 1; max-width: 100%; padding: 0; border-radius: 50%; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; color: var(--ink); font-family: var(--font-display); font-size: clamp(18px, 9.4cqw, 25px); line-height: 1; transition: scale .08s; box-shadow: inset -4px -5px 0 rgba(0, 0, 0, .18); }
@@ -4116,7 +4116,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 @keyframes bgdim { to { opacity: 0; transform: translateY(8px) scale(.55); } }
 .g-bingo .ctal .pips { gap: 3px; } .g-bingo .ctal .pips i { width: 13px; height: 13px; border-width: 2.2px; } .g-bingo .ctal > .tnm { flex-basis: 4.2em; }   /* (a line's marks small, and a name never under its 40px of text beside its mark: where it would be, the marks go to their own line under it) */
 .g-bingo .arcres, .g-bingo .arcnote { height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* the status or result line: one line, always this tall */
-.g-bingo .arcres { font-size: 22px; line-height: 32px; } .g-bingo .arcres:not(.no) { color: var(--ink); }
+.g-bingo .arcres { font-size: 22px; line-height: 32px; } .g-bingo .arcres:not(.no) { color: var(--ink); } .g-bingo .arcres.no { color: var(--muted); }
 .g-bingo .arcres b.X, .g-bingo .arcres b.O { display: inline-block; line-height: 1; padding: .16em .34em .04em; border: 2.5px solid var(--ink); border-radius: 9px 7px 10px 6px; box-shadow: none; background: var(--x); color: #fff; }   /* whose card: its mark on a chip in that player's colour */
 .g-bingo .arcres b.O { background: var(--o); color: var(--ink); }
 .g-bingo .arcnote b { display: inline-block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }   /* a name in the status line: cut with "…", never wrapped */
@@ -4151,15 +4151,15 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .sspot:not(:disabled):active { transform: scale(.93); }
 .sspot .spic { width: 76%; height: 76%; display: block; }
 .spic .pf { fill: var(--pc); stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
-.spic .pk { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; } .spic .pg { stroke: #3f9d4a; stroke-width: 1.8; }
-.spic .pl { fill: #3f9d4a; stroke: var(--ink); stroke-width: 1; } .spic .pe { fill: var(--ink); }
+.spic .pk { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; } .spic .pg { stroke: var(--green); stroke-width: 1.8; }
+.spic .pl { fill: var(--green); stroke: var(--ink); stroke-width: 1; } .spic .pe { fill: var(--ink); }
 /* the foil: five bands of one silver sheet (each shows its own fifth of it), a fine hatch over it; a sheen runs over the panels that can be scratched now */
 .sfrost { position: absolute; inset: 0; border-radius: calc(var(--S) * .035 - 2.5px); overflow: hidden; display: grid; grid-template-rows: repeat(5, 1fr); }
-.sfrost i { --bk: 0; display: block; background: repeating-linear-gradient(55deg, rgba(255, 255, 255, .5) 0 1.5px, transparent 1.5px 6px), linear-gradient(125deg, #eef1f5 0%, #b9c1ce 30%, #f6f8fa 47%, #a7b0bf 72%, #dde2e9 100%); background-size: 100% 500%; background-position: 0 calc(var(--bk) * 25%); transform-origin: right center; }
+.sfrost i { --bk: 0; display: block; background: repeating-linear-gradient(55deg, rgba(255, 255, 255, .5) 0 1.5px, transparent 1.5px 6px), color-mix(in srgb, var(--glass) 62%, var(--muted)); background-size: 100% 500%; background-position: 0 calc(var(--bk) * 25%); transform-origin: right center; }
 .sfrost i:not(:last-child) { margin-bottom: -1px; }   /* (no hairline between the bands) */
 .sfrost i:nth-child(2) { --bk: 1; transform-origin: left center; } .sfrost i:nth-child(3) { --bk: 2; } .sfrost i:nth-child(4) { --bk: 3; transform-origin: left center; } .sfrost i:nth-child(5) { --bk: 4; }
 .sspot:disabled:not(.open) .sfrost { filter: saturate(.7) brightness(.94); }
-.scard.on .sspot:not(:disabled) .sfrost::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .85) 50%, transparent 62%) 130% 0 / 320% 100% no-repeat; animation: ssheen 2.8s ease-in-out infinite; }
+.scard.on .sspot:not(:disabled) .sfrost::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 44%, rgba(255, 255, 255, .7) 44% 56%, transparent 56%) 130% 0 / 320% 100% no-repeat; animation: ssheen 2.8s ease-in-out infinite; }
 .scard.on .sspot:nth-child(3n + 2) .sfrost::after { animation-delay: .12s; } .scard.on .sspot:nth-child(3n) .sfrost::after { animation-delay: .24s; }
 @keyframes ssheen { 0%, 55% { background-position: 130% 0; } 85%, 100% { background-position: -30% 0; } }
 .sspot.open:not(.rub) .sfrost { display: none; }
@@ -4167,10 +4167,10 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .sspot.rub { z-index: 2; }
 .sspot.rub .sfrost i { animation: scrub .13s calc(var(--bk) * .13s) cubic-bezier(.4, 0, .6, 1) both; }
 @keyframes scrub { to { transform: scaleX(0); } }
-.scoin { position: absolute; z-index: 2; left: 0; top: 10%; width: 36%; height: 36%; margin: -18% 0 0 -18%; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #ffe9a6, var(--gold) 58%, #c98a12); border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(22, 18, 16, .35); opacity: 0; pointer-events: none; animation: scoin .65s linear both; }
+.scoin { position: absolute; z-index: 2; left: 0; top: 10%; width: 36%; height: 36%; margin: -18% 0 0 -18%; box-sizing: border-box; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(22, 18, 16, .35); opacity: 0; pointer-events: none; animation: scoin .65s linear both; }
 @keyframes scoin { 0% { left: 0%; top: 10%; opacity: 1; } 19% { left: 100%; top: 10%; } 20% { left: 100%; top: 30%; } 39% { left: 0%; top: 30%; } 40% { left: 0%; top: 50%; } 59% { left: 100%; top: 50%; } 60% { left: 100%; top: 70%; } 79% { left: 0%; top: 70%; } 80% { left: 0%; top: 90%; } 97% { left: 100%; top: 90%; opacity: 1; } 100% { left: 108%; top: 84%; opacity: 0; } }
-.sflk { position: absolute; z-index: 3; width: 9%; height: 6%; margin: -3% 0 0 -4.5%; background: #c3cad6; border: 1px solid rgba(22, 18, 16, .6); border-radius: 35%; opacity: 0; pointer-events: none; animation: sflk .44s var(--fd, 0ms) cubic-bezier(.2, .7, .4, 1) both; }
-.sflk:nth-of-type(odd) { background: #eef1f5; }
+.sflk { position: absolute; z-index: 3; width: 9%; height: 6%; margin: -3% 0 0 -4.5%; background: color-mix(in srgb, var(--glass) 62%, var(--muted)); border: 1px solid rgba(22, 18, 16, .6); border-radius: 35%; opacity: 0; pointer-events: none; animation: sflk .44s var(--fd, 0ms) cubic-bezier(.2, .7, .4, 1) both; }
+.sflk:nth-of-type(odd) { background: var(--glass); }
 @keyframes sflk { 0% { opacity: 1; transform: none; } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--P) * var(--fx)), calc(var(--P) * (var(--fy) + .3))) rotate(220deg) scale(.6); } }
 .sspot.rub .spic { animation: spicpop .3s .65s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes spicpop { from { transform: scale(.82); } 55% { transform: scale(1.3); } to { transform: none; } }
@@ -4205,15 +4205,15 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .tscr { width: 92cqw; height: auto; display: block; }
 .tscr .tsb { fill: var(--x); stroke: var(--ink); stroke-width: 1.6; } .tscr .tsc.O .tsb { fill: var(--o); }
 .tscr .tsg { fill: var(--paper); stroke: var(--ink); stroke-width: .8; }
-.tscr .tsf { fill: #bcc4d0; stroke: var(--ink); stroke-width: .8; }
+.tscr .tsf { fill: color-mix(in srgb, var(--glass) 62%, var(--muted)); stroke: var(--ink); stroke-width: .8; }
 .tscr .tsp { fill: #fff; stroke: var(--ink); stroke-width: .8; } .tscr .tsp.tsw { fill: var(--x-soft); } .tscr .tsc.O .tsp.tsw { fill: var(--o-soft); }
-.tscr .tspic .pf { fill: var(--pc); stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; } .tscr .tspic .pk { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; } .tscr .tspic .pg { stroke: #3f9d4a; }
-.tscr .tspic .pl { fill: #3f9d4a; stroke: var(--ink); stroke-width: 1.2; } .tscr .tspic .pe { fill: var(--ink); }
+.tscr .tspic .pf { fill: var(--pc); stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; } .tscr .tspic .pk { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; } .tscr .tspic .pg { stroke: var(--green); }
+.tscr .tspic .pl { fill: var(--green); stroke: var(--ink); stroke-width: 1.2; } .tscr .tspic .pe { fill: var(--ink); }
 .tscr .tsl { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; opacity: .75; }
 /* ---- War (war): a railed blue felt, the dealer's half above and the player's below, each with its deck at the left and a mat its cards fly onto (the player's in their colour); the pair turns together, clashes, and the higher card is lifted and ringed while the other dims; the verdict between them over the felt's emblem (a "War!" burst at each tie, with the pips it is worth); a round won sends a token to each pip; the Flip button; the miniature. Timings: games/war/rules.js WART (a card's flight is cardfly's) ---- */
 .g-war { width: min(var(--gw), 440px); height: var(--gh); display: flex; flex-direction: column; gap: 10px; padding-top: 4px; --pc: var(--x); }
 .g-war.pc-O { --pc: var(--o); }
-.wrfelt { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; padding: 14px 15px 13px; background: var(--felt-blue); border: 3.5px solid var(--ink); border-radius: 22px 16px 24px 14px; box-shadow: 0 5px 0 var(--ink), inset 0 0 0 5px var(--wood), inset 0 0 0 7.5px var(--ink), inset 0 16px 20px -10px rgba(0, 0, 0, .4); --cw: clamp(38px, min(calc((var(--gh) - 240px) / 3.02), calc((min(var(--gw), 440px) - 76px) / 3.2)), 100px); --dw: calc(var(--cw) * .62); }   /* (a card from the room: two rows of one, each with its ring, the verdict between; across, the deck and a war's pile of 2.4 cards) */
+.wrfelt { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; padding: 14px 15px 13px; background: var(--felt-blue); border: 3.5px solid var(--ink); border-radius: 22px 16px 24px 14px; box-shadow: 0 5px 0 var(--ink), inset 0 0 0 5px var(--wood), inset 0 0 0 7.5px var(--ink); --cw: clamp(38px, min(calc((var(--gh) - 240px) / 3.02), calc((min(var(--gw), 440px) - 76px) / 3.2)), 100px); --dw: calc(var(--cw) * .62); }   /* (a card from the room: two rows of one, each with its ring, the verdict between; across, the deck and a war's pile of 2.4 cards) */
 .wrfelt::before { content: ''; position: absolute; left: 22px; right: 22px; top: 50%; border-top: 2.5px dashed rgba(255, 248, 232, .2); pointer-events: none; }
 .wrrow { position: relative; display: grid; grid-template-columns: calc(var(--dw) + 12px) minmax(0, 1fr); column-gap: 8px; align-items: center; min-width: 0; --dir: 1; --sx: -90px; --sy: 0px; }
 .wrrow.wrplayer { --dir: -1; }   /* (which way is the middle of the felt: the cards clash and the winner is lifted that way) */
@@ -4224,7 +4224,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .wrlab { display: grid; place-items: center; height: 28px; max-width: 100%; color: var(--paper); font: 400 var(--txt-min)/1 var(--font-display); letter-spacing: .04em; white-space: nowrap; text-shadow: 0 1.5px 0 rgba(0, 0, 0, .4); padding-top: 2px; box-sizing: border-box; }
 .wrlab.wrwho { padding: 0; } .wrlab.wrwho .pc { width: 22px; height: 22px; padding: 2px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 2.5px var(--pc); }
 .wrdeck { position: relative; display: block; width: var(--dw); height: calc(var(--dw) * 1.4); --cw: var(--dw); isolation: isolate; pointer-events: none; margin: 0 0 5px 5px; }
-.wrdeck::before, .wrdeck::after { content: ''; position: absolute; inset: 0; border-radius: calc(var(--dw) * .14); border: 2.5px solid var(--ink); background: #cfe6f2; z-index: -1; }   /* (the stack under the top card, and its shadow on the felt) */
+.wrdeck::before, .wrdeck::after { content: ''; position: absolute; inset: 0; border-radius: calc(var(--dw) * .14); border: 2.5px solid var(--ink); background: var(--glass); z-index: -1; }   /* (the stack under the top card, and its shadow on the felt) */
 .wrdeck::before { transform: translate(-2.5px, 2.5px); }
 .wrdeck::after { transform: translate(-5px, 5px); box-shadow: -3px 4px 0 rgba(0, 0, 0, .28); z-index: -2; }
 .wrcards { grid-area: 1 / 2; position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; min-height: calc(var(--cw) * 1.52 + 20px); min-width: 0; }
@@ -4234,8 +4234,8 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .wrc { position: relative; z-index: 1; display: block; flex: none; width: var(--cw); height: calc(var(--cw) * 1.4); }   /* (each its own layer: a pile's later cards lie over the earlier ones, flying or not) */
 .wrc.wrempty { border-radius: calc(var(--cw) * .14); border: 2.5px dashed rgba(255, 248, 232, .25); box-sizing: border-box; }
 .wrc.wrwon { z-index: 2; }
-.wrc.wrwon::after { content: ''; position: absolute; inset: -5px; border-radius: calc(var(--cw) * .2); box-shadow: 0 0 0 4px var(--paper), 0 0 14px 5px rgba(255, 248, 232, .55); pointer-events: none; }   /* the winning card's ring: the player's colour, paper for the dealer */
-.wrplayer .wrc.wrwon::after { box-shadow: 0 0 0 4px var(--pc), 0 0 14px 5px var(--pc); }
+.wrc.wrwon::after { content: ''; position: absolute; inset: -5px; border-radius: calc(var(--cw) * .2); box-shadow: 0 0 0 4px var(--paper), 0 0 0 6.5px var(--ink); pointer-events: none; }   /* the winning card's ring: the player's colour, paper for the dealer */
+.wrplayer .wrc.wrwon::after { box-shadow: 0 0 0 4px var(--pc), 0 0 0 6.5px var(--ink); }
 .wrc.wrwon:not(.go) { transform: translateY(calc(var(--dir) * 5px)) scale(1.08); }
 .wrc.wrlost:not(.go) { opacity: .55; transform: translateY(calc(var(--dir) * -4px)) scale(.92); filter: saturate(.45); }
 .wrc.go { animation: wrclash .36s var(--c, 0ms) cubic-bezier(.4, 0, .2, 1) both; }   /* both up: the two lunge at each other; the verdict lands as they part (--t) */
@@ -4254,7 +4254,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .wrdowns .plc:nth-child(2) { left: calc(var(--cw) * .14); rotate: 1deg; } .wrdowns .plc:nth-child(3) { left: calc(var(--cw) * .28); rotate: 8deg; }
 .g-war .plc.flip .pcin { animation-name: pcflip3; }   /* the turn with a lift, as 21's */
 .wrmid { position: relative; z-index: 3; display: grid; justify-items: center; align-items: center; min-height: 42px; } .wrmid > * { grid-area: 1 / 1; }   /* the verdicts stack in one cell over the emblem: one shows at a time, the row never changes height */
-.wremb { width: 26px; height: 26px; padding: 5px; box-sizing: content-box; color: rgba(255, 248, 232, .42); background: #40539b; border: 2.5px dashed rgba(255, 248, 232, .2); border-radius: 50%; }
+.wremb { width: 26px; height: 26px; padding: 5px; box-sizing: content-box; color: rgba(255, 248, 232, .42); background: color-mix(in srgb, var(--felt-blue) 86%, var(--ink)); border: 2.5px dashed rgba(255, 248, 232, .2); border-radius: 50%; }
 .wrsrc { width: 30px; height: 30px; visibility: hidden; }   /* where a won round's tokens set off from (card motion's anchor) */
 .wrres { align-self: center; display: flex; align-items: center; gap: 8px; min-height: 38px; max-width: 100%; padding: 4px 16px 1px 6px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); font: 400 19px var(--font-display); letter-spacing: .02em; text-align: center; white-space: nowrap; overflow: hidden; }
 .wrres .pc { width: 26px; height: 26px; flex: none; padding: 2px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; }
@@ -5263,7 +5263,7 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 @keyframes bgtknew2 { from { background: rgba(255, 248, 232, .7); border-color: rgba(22, 18, 16, .3); color: rgba(22, 18, 16, .66); box-shadow: none; transform: none; } 55% { transform: scale(1.4); } to { transform: none; } }
 /* the called ball in flight (ui/cardfly.js: drawn on its number, coming from its place on the rail; unseen but for the flight), rising on an arc as it goes */
 .bgfly { position: absolute; left: 50%; top: 50%; z-index: 5; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; opacity: 0; pointer-events: none; }
-.bgflyb { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 1.2px solid var(--ink); box-shadow: inset -1.6px -2px 0 rgba(0, 0, 0, .18), 0 4px 5px rgba(22, 18, 16, .28); animation: bgarc var(--d, 380ms) var(--t, 0ms) cubic-bezier(.4, 0, .2, 1) both; }
+.bgflyb { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 1.2px solid var(--ink); box-shadow: inset -1.6px -2px 0 rgba(0, 0, 0, .18), 0 3px 0 rgba(22, 18, 16, .28); animation: bgarc var(--d, 380ms) var(--t, 0ms) cubic-bezier(.4, 0, .2, 1) both; }
 .bgfly.a .bgflyb { background: var(--sea); } .bgfly.b .bgflyb { background: var(--green); } .bgfly.c .bgflyb { background: var(--mc5); }
 .bgflyb b { display: grid; place-items: center; width: 72%; height: 72%; padding-top: .12em; border-radius: 50%; background: #fff; border: .8px solid var(--ink); color: var(--ink); font: 400 9.5px/1 var(--font-display); }
 @keyframes bgarc { 0% { transform: none; } 45% { transform: translateY(-22px) scale(1.14); } 100% { transform: none; } }
@@ -5527,20 +5527,20 @@ button.cmbd { cursor: pointer; } button.cmbd:active .d3 { transform: scale(.93);
 /* ---------- Backgammon Lite (November 2026, src/games/bglite/view.js; the polish sweep, round 2) ---------- */
 /* Times: --t a hop's start (a slide, a hit piece flying home, the picked piece's look), a flash ring's or a burst's moment; --ts a die
    spent or crossed (never --t on a die: the shared die's own); --tw the winner's pieces hopping. --pc: the colour of whoever's turn it shows. */
-.g-bgl { --pc: var(--x); --pcd: var(--x); } .g-bgl.pc-O { --pc: var(--o); --pcd: #b8860b; }
+.g-bgl { --pc: var(--x); --pcd: var(--x); } .g-bgl.pc-O { --pc: var(--o); --pcd: color-mix(in srgb, var(--o) 72%, var(--ink)); }
 .bgl { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; width: 100%; }
 .bglw { flex: 1; min-height: 0; max-height: calc((min(var(--gw), 440px) - 18px) * 6 / var(--c, 10) + 22px); container-type: size; display: flex; align-items: center; justify-content: center; }   /* (no taller than its board: on a tall phone the board, the arrows and the dice stay together) */
 /* the board: a wooden frame (its rim drawn as shadows, so the cells keep their exact places) round the felt of points */
-.bglb { position: relative; width: min(100cqw - 18px, calc((100cqh - 22px) * var(--c) / 6)); aspect-ratio: var(--c) / 6; background: linear-gradient(#f7e6bd, #edd29c); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 0 0 5px #a9713a, 0 0 0 8px var(--ink), 0 5px 0 8px rgba(22, 18, 16, .28); overflow: hidden; touch-action: none; }
-.bglz { position: absolute; top: 0; bottom: 0; z-index: 0; display: block; background: #8c5d2f; box-shadow: inset 0 5px 0 rgba(22, 18, 16, .22); }
+.bglb { position: relative; width: min(100cqw - 18px, calc((100cqh - 22px) * var(--c) / 6)); aspect-ratio: var(--c) / 6; background: var(--panel-2); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 0 0 5px var(--wood), 0 0 0 8px var(--ink), 0 5px 0 8px rgba(22, 18, 16, .28); overflow: hidden; touch-action: none; }
+.bglz { position: absolute; top: 0; bottom: 0; z-index: 0; display: block; background: var(--wood-2); box-shadow: inset 0 5px 0 rgba(22, 18, 16, .22); }
 .bglz.l { left: 0; border-right: 2.5px solid var(--ink); } .bglz.r { right: 0; border-left: 2.5px solid var(--ink); }
 .bglmk { overflow: visible; } .bglmk.X .tmk { stroke: var(--x); } .bglmk.O .tmk { stroke: var(--o); }
 .bglz .bglmk { position: absolute; left: 10%; top: 4%; width: 80%; height: auto; aspect-ratio: 1; padding: 5%; box-sizing: border-box; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }   /* whose tray: its owner's mark on a disc */
 .bglz.full { box-shadow: inset 0 0 0 3px var(--gold), inset 0 5px 0 rgba(22, 18, 16, .22); }
 .bglso { position: absolute; z-index: 0; display: grid; place-items: center; pointer-events: none; }   /* a tray's sockets: a place for each piece still to come off */
 .bglso::before { content: ''; width: 78%; height: 78%; border-radius: 50%; border: 2px dashed rgba(255, 248, 232, .5); background: rgba(22, 18, 16, .16); }
-.bglpt { position: absolute; top: 0; bottom: 0; background: #d98a5a; clip-path: polygon(50% 9%, 93% 100%, 7% 100%); }
-.bglpt.b { background: #7a9a6a; }
+.bglpt { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--mc1) 55%, var(--stone)); clip-path: polygon(50% 9%, 93% 100%, 7% 100%); }
+.bglpt.b { background: color-mix(in srgb, var(--felt-green) 65%, var(--stone)); }
 .bglhm { position: absolute; top: 0; bottom: 0; pointer-events: none; border-bottom: 5px solid var(--x); background: linear-gradient(to top, color-mix(in srgb, var(--x) 30%, transparent), color-mix(in srgb, var(--x) 8%, transparent)); }   /* a side's home zone: its last points tinted in its colour over a band along the bottom */
 .bglhm.O { border-bottom-color: var(--o); background: linear-gradient(to top, color-mix(in srgb, var(--o) 42%, transparent), color-mix(in srgb, var(--o) 12%, transparent)); }
 /* the pieces: a checker with its shadow, a rim and its owner's mark */
@@ -5563,7 +5563,7 @@ button.cmbd { cursor: pointer; } button.cmbd:active .d3 { transform: scale(.93);
 .bglp.last::after { content: ''; position: absolute; inset: 0; margin: auto; width: 94%; height: 94%; border-radius: 50%; box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px rgba(22, 18, 16, .55); pointer-events: none; }   /* a piece the turn before moved */
 .bgltr { position: absolute; z-index: 0; display: grid; place-items: center; pointer-events: none; }   /* where it came from: a ghost */
 .bgltr::before { content: ''; width: 66%; height: 66%; border-radius: 50%; border: 2.5px dashed var(--x); background: color-mix(in srgb, var(--x) 22%, transparent); }
-.bgltr.O::before { border-color: #b8860b; background: color-mix(in srgb, var(--o) 34%, transparent); }
+.bgltr.O::before { border-color: color-mix(in srgb, var(--o) 72%, var(--ink)); background: color-mix(in srgb, var(--o) 34%, transparent); }
 .bglp.won.late svg { animation: bglwon .46s var(--tw, 0ms) cubic-bezier(.3, .6, .4, 1) both; }   /* every piece off: they hop in the tray */
 @keyframes bglwon { 0%, 100% { transform: none; } 40% { transform: translateY(-34%) rotate(-10deg); } 72% { transform: translateY(0) rotate(5deg); } }
 /* a step: the piece picked swells, slides to its point; a hit piece flies home in an arc after the burst */
@@ -5580,7 +5580,7 @@ button.cmbd { cursor: pointer; } button.cmbd:active .d3 { transform: scale(.93);
 /* where the picked piece can go: a ring in the mover's colour on each point (or in the tray), labelled with the die it uses */
 .bglg { position: absolute; display: grid; place-items: center; padding: 0; margin: 0; border: 0; background: none; z-index: 2; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bglg i { display: grid; place-items: center; width: 94%; height: 94%; border-radius: 50%; border: 3px dashed var(--x); background: rgba(255, 255, 255, .62); }
-.bglg.O i { border-color: #b8860b; }
+.bglg.O i { border-color: color-mix(in srgb, var(--o) 72%, var(--ink)); }
 .bglg.off i { border-style: solid; }
 button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.bglg:active i { animation: none; transform: scale(.9); }
 @keyframes bglring { from { transform: scale(.94); } to { transform: scale(1.04); } }
@@ -5592,7 +5592,7 @@ button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.b
 .bglar { display: flex; justify-content: space-between; align-items: center; padding: 3px 10px 0; height: 20px; flex: none; }
 .bglar span { display: flex; align-items: center; gap: 5px; }
 .bglar svg { width: 40px; height: 12px; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.bglar .X svg { stroke: var(--x); } .bglar .O svg { stroke: #b8860b; }
+.bglar .X svg { stroke: var(--x); } .bglar .O svg { stroke: color-mix(in srgb, var(--o) 72%, var(--ink)); }
 .bglar svg.bglmk { width: 13px; height: 13px; } .bglar .bglmk.O .tmk { stroke: var(--o); }
 /* the dice (the shared 3-D die, its size the row's --ds): spent ones dimmed, one no piece can use crossed out, the ones the picked piece can use ringed */
 .bgldice { --ds: 40px; flex: none; height: 58px; display: flex; align-items: center; justify-content: center; gap: 18px; }
@@ -5610,15 +5610,15 @@ button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.b
 @keyframes bgldim { from { opacity: 1; filter: none; } }
 @keyframes bgldead { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 .bgl .arcres, .bgl .arcnote { height: 30px; line-height: 30px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bgl .arcres { font-size: clamp(16px, 5.4cqw, 20px); }
+.bgl .arcres { font-size: clamp(16px, 5.4cqw, 20px); } .bgl .arcres.no { color: var(--muted); }
 .big.bglundo { color: var(--ink); background: var(--cream, #fff8e8); border: 3px solid var(--ink); }
 .big.bglundo:disabled { opacity: .45; }
 /* the miniature: the board in its frame with every piece, the pieces off as pips under it */
 .tbglm { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw; width: 100%; height: 100%; }
 .tbglm svg.tbgl { width: 96cqw; height: auto; display: block; flex: none; overflow: visible; }
-.tbglf { fill: #a9713a; stroke: var(--ink); stroke-width: 1.6; }
-.tbglz { fill: #8c5d2f; } .tbglb { fill: #f5e2b6; } .tbgle { fill: none; stroke: var(--ink); stroke-width: 1; }
-.tbglpt { fill: #d98a5a; } .tbglpt.b { fill: #7a9a6a; }
+.tbglf { fill: var(--wood); stroke: var(--ink); stroke-width: 1.6; }
+.tbglz { fill: var(--wood-2); } .tbglb { fill: var(--panel-2); } .tbgle { fill: none; stroke: var(--ink); stroke-width: 1; }
+.tbglpt { fill: color-mix(in srgb, var(--mc1) 55%, var(--stone)); } .tbglpt.b { fill: color-mix(in srgb, var(--felt-green) 65%, var(--stone)); }
 .tbglh.X { fill: var(--x); } .tbglh.O { fill: var(--o); }
 .tpip.tbglp { width: auto; gap: 3cqw; }
 .g-arc.shut .ctal > .tnm { flex-basis: 4.7em; } .g-arc.shut .ctal .pips { gap: 3px; } .g-arc.shut .ctal .pips i { width: 12px; height: 12px; border-width: 2px; }   /* (six tiles: the name keeps its room beside them) */
@@ -5688,24 +5688,24 @@ button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.b
 .trpsh.m.X .rpcf { fill: var(--x); } .trpsh.m.O .rpcf { fill: var(--o); }
 /* Thirty-One (November 2026, games/t31; v 2: one deck and one pile, private hands): the felt with the other hand as backs at the top, the shared deck and pile, the result line and this phone's hand of 3 (4 with a card taken). */
 .t31 .t31sc { display: inline-flex; align-items: baseline; gap: 1px; font: 400 18px/1 var(--font-display); padding-top: 3px; font-variant-numeric: tabular-nums; }
-.t31 .t31sc small { font-size: 12px; opacity: .7; }
+.t31 .t31sc small { font-size: var(--txt-min); opacity: .7; }
 .t31 .t31sc b { display: inline-block; min-width: 1.25em; text-align: right; }   /* (two digits' room: the tally never changes shape as the score counts on) */
 .t31 .t31sc.hid b { color: var(--muted); } .t31 .t31sc.top b { color: var(--green); }
-.t31felt { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center; justify-items: center; gap: 6px; padding: 10px 10px 12px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09), inset 0 12px 22px rgba(0, 0, 0, .16); container-type: size; --cw: min(66px, 18.5cqw, 17cqh); --ow: calc(var(--cw) * .6); touch-action: none; }
+.t31felt { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center; justify-items: center; gap: 6px; padding: 10px 10px 12px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09); container-type: size; --cw: min(66px, 18.5cqw, 17cqh); --ow: calc(var(--cw) * .6); touch-action: none; }
 .t31felt .arcres, .t31felt .arcnote { color: var(--paper); margin: 0; text-align: center; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t31felt .arcres > b { display: inline-block; max-width: 6.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; background: none; box-shadow: none; }   /* a name in the line: cut with "…" */
-.t31felt .arcres b.X { color: #ffb4a8; } .t31felt .arcres b.O { color: #ffe08a; }
-.t31felt .t31sh { display: block; font: 700 12px/1.2 var(--font-text); opacity: .8; letter-spacing: 0; }
-.t31felt .arcres .cshort.red { color: #ffb4a8; } .t31felt .arcres .cshort.suD { color: #a9cbff; } .t31felt .arcres .cshort.suC { color: #a4e3ad; }
+.t31felt .arcres b.X { color: var(--x-soft); } .t31felt .arcres b.O { color: var(--o-soft); }
+.t31felt .t31sh { display: block; font: 700 14px/1.1 var(--font-text); opacity: .8; letter-spacing: 0; }
+.t31felt .arcres .cshort.red { color: var(--x-soft); } .t31felt .arcres .cshort.suD { color: color-mix(in srgb, var(--suit-d) 40%, #fff); } .t31felt .arcres .cshort.suC { color: color-mix(in srgb, var(--suit-c) 40%, #fff); }
 .t31top { display: flex; gap: calc(var(--cw) * .55); align-items: center; position: relative; }
 .t31felt.cfup .t31top { z-index: 4; }   /* (a throw: the card flying to the pile passes over the hands) */
 .t31top button, .t31c { all: unset; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 8px; }
 .t31top button:disabled, .t31c:disabled, .t31c.t31w { cursor: default; } .t31c.t31w { display: inline-block; }
 .t31top .plc, .t31row .plc { --cw: inherit; }
 .t31top .plc { display: block; position: relative; }
-.t31stk { position: absolute; inset: 0; border-radius: 8px; background: #dfe9ee; border: 2px solid var(--ink); transform: translate(3px, 4px); box-shadow: 3px 4px 0 -0.5px #dfe9ee, 3px 4px 0 1.5px var(--ink); }   /* the deck's depth: two more cards' edges under the top one */
+.t31stk { position: absolute; inset: 0; border-radius: 8px; background: var(--glass); border: 2px solid var(--ink); transform: translate(3px, 4px); box-shadow: 3px 4px 0 -0.5px var(--glass), 3px 4px 0 1.5px var(--ink); }   /* the deck's depth: two more cards' edges under the top one */
 .t31un { position: absolute; inset: 0; transform: rotate(-9deg) translate(-7px, 1px); filter: brightness(.82); }   /* the pile: the card under the top one peeking out (the pile is open) */
-.t31top button.can::after { content: ''; position: absolute; inset: -6px -6px -9px; border-radius: 13px; border: 3px solid rgba(255, 240, 160, .95); animation: t31can 1.4s ease-in-out infinite; pointer-events: none; }   /* a card to take: a ring breathing round it (the button itself never moves) */
+.t31top button.can::after { content: ''; position: absolute; inset: -6px -6px -9px; border-radius: 13px; border: 3px solid var(--paper); animation: t31can 1.4s ease-in-out infinite; pointer-events: none; }   /* a card to take: a ring breathing round it (the button itself never moves) */
 @keyframes t31can { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 .t31top button:disabled .plc, .t31top button:disabled .t31stk { filter: saturate(.75) brightness(.93); }
 .t31top .t31slot.t31e { display: block; box-sizing: border-box; border: 2.5px dashed rgba(255, 255, 255, .5); border-radius: 9px; }   /* the pile, empty: its place on the felt */
@@ -5714,8 +5714,8 @@ button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.b
 .t31orow .plc { --cw: var(--ow); display: block; } .t31orow .t31slot { width: var(--ow); height: calc(var(--ow) * 1.4); }
 .t31o { display: inline-block; border-radius: 6px; } .t31o.best .pcf.fc { box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2.5px var(--gold, #f2b705); }
 .t31opp .t31mk { width: 20px; height: 20px; }
-.t31n { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; padding: 2px 4px 0; box-sizing: border-box; border-radius: 11px; background: var(--paper); border: 2px solid var(--ink); font: 400 13px/18px var(--font-display); text-align: center; }
-.t31top button.can .plc { filter: drop-shadow(0 0 7px rgba(255, 240, 160, .95)); }
+.t31n { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; padding: 2px 4px 0; box-sizing: border-box; border-radius: 11px; background: var(--paper); border: 2px solid var(--ink); font: 400 14px/18px var(--font-display); text-align: center; }
+.t31top button.can .plc { filter: drop-shadow(2px 0 0 var(--paper)) drop-shadow(-2px 0 0 var(--paper)) drop-shadow(0 2px 0 var(--paper)) drop-shadow(0 -2px 0 var(--paper)); }
 .t31hand { display: flex; align-items: center; gap: 8px; }
 .t31mk { width: 26px; height: 26px; flex: none; overflow: visible; }
 .t31row { display: flex; gap: calc(var(--cw) * .14); align-items: center; }
@@ -5726,7 +5726,7 @@ button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.b
 @keyframes t31lit { 0%, 100% { transform: none; } 45% { transform: translateY(-7px); } }
 .t31c.new::after { content: ''; position: absolute; left: 50%; top: -11px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--gold, #f2b705); border: 2px solid var(--ink); box-sizing: border-box; }   /* the card just taken: a dot over it */
 .t31c.new.tk::after { animation: appearin .2s var(--nt, 0ms) ease-out both; }
-.t31c.can .plc { filter: drop-shadow(0 0 6px rgba(255, 240, 160, .9)); transition: transform .12s cubic-bezier(.4, 0, .2, 1); }
+.t31c.can .plc { filter: drop-shadow(2px 0 0 var(--paper)) drop-shadow(-2px 0 0 var(--paper)) drop-shadow(0 2px 0 var(--paper)) drop-shadow(0 -2px 0 var(--paper)); transition: transform .12s cubic-bezier(.4, 0, .2, 1); }
 .t31c:not(:disabled):active .plc { transform: translateY(-5px); }
 .t31row .t31dk { --sx: 0px; --sy: -110px; } .t31row .t31pk { --sx: 60px; --sy: -110px; } .t31pile .t31in { --sx: -40px; --sy: 110px; } .t31pile .t31od { --sx: -30px; --sy: -110px; }
 .tart.tt31w { gap: 2.5cqw; width: 96cqw; } .tart.tt31w .tpic { width: 49cqw; } .tart.tt31w .tpip { width: auto; flex: 1; gap: 6cqw; }   /* the miniature: the felt with the deck and the pile's top card, each hand as backs beside its mark */
@@ -5738,26 +5738,26 @@ button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.b
 .tt31h .tcd.X { box-shadow: inset 0 0 0 .7cqw var(--x); } .tt31h .tcd.O { box-shadow: inset 0 0 0 .7cqw var(--o); }
 /* Rummy Lite (rummy; the polish sweep: Thirty-One's sibling): one felt with the other hand as backs at the top, the shared deck and pile, the move's line and this phone's hand (seven cards' room, whatever it holds); melds ringed in their player's colour */
 .g-arc.rmy { gap: 6px; }
-.rmyfelt { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center; justify-items: center; gap: 6px; padding: 10px 4px 12px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09), inset 0 12px 22px rgba(0, 0, 0, .16); container-type: size; --cw: min(60px, calc((100cqw - 18px) / 7)); --dw: min(84px, 24cqw, 22cqh); --ow: min(32px, calc(var(--cw) * .7)); touch-action: none; }
+.rmyfelt { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center; justify-items: center; gap: 6px; padding: 10px 4px 12px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09); container-type: size; --cw: min(60px, calc((100cqw - 18px) / 7)); --dw: min(84px, 24cqw, 22cqh); --ow: min(32px, calc(var(--cw) * .7)); touch-action: none; }
 .rmyfelt .arcres, .rmyfelt .arcnote { color: var(--paper); margin: 0; height: 38px; text-align: center; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rmyfelt .arcres > b { display: inline-block; max-width: 8.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; background: none; box-shadow: none; }   /* a name in the line: cut with "…" */
-.rmyfelt .arcres b.X { color: #ffb4a8; } .rmyfelt .arcres b.O { color: #ffe08a; } .rmyfelt .arcres.ok { color: #c8f5a8; }
-.rmyfelt .arcres .cshort.red { color: #ffb4a8; } .rmyfelt .arcres .cshort.suD { color: #a9cbff; } .rmyfelt .arcres .cshort.suC { color: #a4e3ad; }
-.rmyfelt .rmysh { display: block; font: 700 12px/1.2 var(--font-text); opacity: .8; letter-spacing: 0; }
+.rmyfelt .arcres b.X { color: var(--x-soft); } .rmyfelt .arcres b.O { color: var(--o-soft); } .rmyfelt .arcres.ok { color: color-mix(in srgb, var(--green) 35%, #fff); }
+.rmyfelt .arcres .cshort.red { color: var(--x-soft); } .rmyfelt .arcres .cshort.suD { color: color-mix(in srgb, var(--suit-d) 40%, #fff); } .rmyfelt .arcres .cshort.suC { color: color-mix(in srgb, var(--suit-c) 40%, #fff); }
+.rmyfelt .rmysh { display: block; font: 700 14px/1.1 var(--font-text); opacity: .8; letter-spacing: 0; }
 .rmytop { display: flex; gap: calc(var(--dw) * .55); align-items: center; position: relative; }
 .rmyfelt.cfup .rmytop { z-index: 4; }   /* (a throw: the card flying to the pile passes over the hands) */
 .rmydeck, .rmypile, button.rmyc { all: unset; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 8px; }
 .rmydeck:disabled, .rmypile:disabled { cursor: default; }
 .rmytop .plc { --cw: var(--dw); display: block; position: relative; }
-.rmystk { position: absolute; inset: 0; border-radius: 8px; background: #dfe9ee; border: 2px solid var(--ink); transform: translate(3px, 4px); box-shadow: 3px 4px 0 -0.5px #dfe9ee, 3px 4px 0 1.5px var(--ink); }   /* the deck's depth: two more cards' edges under the top one */
+.rmystk { position: absolute; inset: 0; border-radius: 8px; background: var(--glass); border: 2px solid var(--ink); transform: translate(3px, 4px); box-shadow: 3px 4px 0 -0.5px var(--glass), 3px 4px 0 1.5px var(--ink); }   /* the deck's depth: two more cards' edges under the top one */
 .rmyun { position: absolute; inset: 0; transform: rotate(-9deg) translate(-7px, 1px); filter: brightness(.82); }   /* the pile: the card under the top one peeking out (the pile is open) */
-.rmytop button.can::after { content: ''; position: absolute; inset: -6px -6px -9px; border-radius: 13px; border: 3px solid rgba(255, 240, 160, .95); animation: rmycan 1.4s ease-in-out infinite; pointer-events: none; }   /* a card to take: a ring breathing round it (the button itself never moves) */
+.rmytop button.can::after { content: ''; position: absolute; inset: -6px -6px -9px; border-radius: 13px; border: 3px solid var(--paper); animation: rmycan 1.4s ease-in-out infinite; pointer-events: none; }   /* a card to take: a ring breathing round it (the button itself never moves) */
 @keyframes rmycan { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-.rmytop button.can .plc { filter: drop-shadow(0 0 7px rgba(255, 240, 160, .95)); }
+.rmytop button.can .plc { filter: drop-shadow(2px 0 0 var(--paper)) drop-shadow(-2px 0 0 var(--paper)) drop-shadow(0 2px 0 var(--paper)) drop-shadow(0 -2px 0 var(--paper)); }
 .rmytop button:disabled .plc, .rmytop button:disabled .rmystk { filter: saturate(.75) brightness(.93); }
 .rmyslot { display: inline-block; width: var(--ow); height: calc(var(--ow) * 1.4); flex: none; }
 .rmytop .rmyslot.rmye { display: block; box-sizing: border-box; width: var(--dw); height: calc(var(--dw) * 1.4); border: 2.5px dashed rgba(255, 255, 255, .5); border-radius: 9px; }   /* the pile, empty: its place on the felt */
-.rmyn { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; padding: 2px 4px 0; box-sizing: border-box; border-radius: 11px; background: var(--paper); border: 2px solid var(--ink); color: var(--ink); font: 400 13px/18px var(--font-display); text-align: center; }
+.rmyn { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; padding: 2px 4px 0; box-sizing: border-box; border-radius: 11px; background: var(--paper); border: 2px solid var(--ink); color: var(--ink); font: 400 14px/18px var(--font-display); text-align: center; }
 .rmyopp { display: flex; align-items: center; gap: 6px; position: relative; z-index: 3; }
 .rmyopp .rmymk { width: 20px; height: 20px; flex: none; overflow: visible; } .rmymk.X .tmk { stroke: var(--x); } .rmymk.O .tmk { stroke: var(--o); }
 .rmyoh { display: flex; gap: 2px; align-items: center; } .rmyoh .plc { --cw: var(--ow); display: block; }
@@ -5776,7 +5776,7 @@ button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.b
 @keyframes rmyhop { 0%, 100% { transform: none; } 45% { transform: translateY(-8px); } }
 .rmyc.new::after { content: ''; position: absolute; left: 50%; top: -11px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--gold, #f2b705); border: 2px solid var(--ink); box-sizing: border-box; }   /* the card just taken: a dot over it */
 .rmyc.new.tk::after { animation: appearin .2s var(--nt, 0ms) ease-out both; }
-.rmyc.can .plc { filter: drop-shadow(0 0 5px rgba(255, 240, 160, .9)); transition: transform .12s cubic-bezier(.4, 0, .2, 1); }
+.rmyc.can .plc { filter: drop-shadow(2px 0 0 var(--paper)) drop-shadow(-2px 0 0 var(--paper)) drop-shadow(0 2px 0 var(--paper)) drop-shadow(0 -2px 0 var(--paper)); transition: transform .12s cubic-bezier(.4, 0, .2, 1); }
 button.rmyc:active .plc { transform: translateY(-5px); }
 .rmyhand .rmydk { --sx: 0px; --sy: -110px; } .rmyhand .rmypk { --sx: 60px; --sy: -110px; } .rmypile .rmyin { --sx: -40px; --sy: 110px; } .rmypile .rmyod { --sx: -30px; --sy: -110px; }
 /* the miniature: the felt with the deck and the pile's top card, the melds as pips */
@@ -5786,29 +5786,29 @@ button.rmyc:active .plc { transform: translateY(-5px); }
 .trmyf .tcd.trmye { background: none; border-style: dashed; border-color: rgba(255, 255, 255, .5); }
 /* Poker Hands (November 2026): the five cards in a row sized from the room (container units), a marked card dropped,
    dimmed and struck through in the mover's colour; the total as pips or a figure; the miniature's little cards. */
-.pok { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 10px 4px 8px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09), inset 0 12px 22px rgba(0, 0, 0, .16); container-type: size; touch-action: none; }   /* the felt (the polish sweep): the muck and the deck at its top corners, the five cards, the result line */
+.pok { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 10px 4px 8px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09); container-type: size; touch-action: none; }   /* the felt (the polish sweep): the muck and the deck at its top corners, the five cards, the result line */
 .pokhand { flex: none; display: flex; justify-content: center; gap: 2cqw; padding: 28px 0 6px; }   /* (room above for a lifted card and its DISCARD tag) */
 .pokc { --cw: min(18.4cqw, 34cqh, 96px); position: relative; display: block; padding: 0; margin: 0; border: 0; background: none; touch-action: manipulation; transition: transform .16s cubic-bezier(.4, 0, .2, 1); -webkit-tap-highlight-color: transparent; }
 .pokc .plc { --cw: inherit; display: block; transition: opacity .16s, filter .16s; }
 .pokslot { display: block; box-sizing: border-box; width: var(--cw); height: calc(var(--cw) * 1.4); border: 2.5px dashed rgba(255, 255, 255, .4); border-radius: calc(var(--cw) * .14); }   /* no card yet: its place on the felt */
-.pokc.can .plc { filter: drop-shadow(0 0 5px rgba(255, 240, 160, .85)); }   /* a card that can be marked */
+.pokc.can .plc { filter: drop-shadow(2px 0 0 var(--paper)) drop-shadow(-2px 0 0 var(--paper)) drop-shadow(0 2px 0 var(--paper)) drop-shadow(0 -2px 0 var(--paper)); }   /* a card that can be marked */
 .pokc.out { transform: translateY(-16px); }   /* a card marked to discard: lifted, with its tag; the kept ones stay put */
 .pokc.out .plc { filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .35)); }
-.poktag { position: absolute; left: 50%; bottom: calc(100% - 4px); z-index: 2; transform: translateX(-50%) rotate(-4deg); padding: 3px 6px 1px; border: 2px solid var(--ink); border-radius: 6px; background: var(--x); color: #fff; font: 400 clamp(11px, 3.2cqw, 14px)/1 'Bangers', var(--font-display); letter-spacing: .04em; font-style: normal; white-space: nowrap; pointer-events: none; animation: poktag .16s cubic-bezier(.3, 1.5, .5, 1) both; }
+.poktag { position: absolute; left: 50%; bottom: calc(100% - 4px); z-index: 2; transform: translateX(-50%) rotate(-4deg); padding: 3px 6px 1px; border: 2px solid var(--ink); border-radius: 6px; background: var(--x); color: #fff; font: 400 clamp(11px, 3.2cqw, 14px)/1 var(--font-display); letter-spacing: .04em; font-style: normal; white-space: nowrap; pointer-events: none; animation: poktag .16s cubic-bezier(.3, 1.5, .5, 1) both; }
 .pokc.out.O .poktag { background: var(--o); color: var(--ink); }
 @keyframes poktag { from { opacity: 0; transform: translateX(-50%) rotate(-4deg) scale(.5); } }
-.pokc.new::after { content: ''; position: absolute; inset: -5px; border-radius: calc(var(--cw) * .14 + 5px); box-shadow: 0 0 0 3px #fff, 0 0 14px 4px rgba(140, 220, 255, .95); pointer-events: none; opacity: 0; animation: poknew 1.1s var(--n, 0ms) ease-out both; }   /* a card drawn: a brief glow as it turns up */
+.pokc.new::after { content: ''; position: absolute; inset: -5px; border-radius: calc(var(--cw) * .14 + 5px); box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--clue); pointer-events: none; opacity: 0; animation: poknew 1.1s var(--n, 0ms) ease-out both; }   /* a card drawn: a brief glow as it turns up */
 @keyframes poknew { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
-.pok .arcnote.pokask { font: 700 clamp(14px, 4.4cqw, 17px)/34px var(--font-text); color: #fff3c4; }
+.pok .arcnote.pokask { font: 700 clamp(14px, 4.4cqw, 17px)/34px var(--font-text); color: var(--paper); }
 button.pokc:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; border-radius: 8px; }
-.pokc.win::before { content: ''; position: absolute; inset: -4px -4px -7px; border-radius: calc(var(--cw) * .14 + 4px); border: 3.5px solid var(--gold, #f2b705); box-shadow: 0 0 9px 1px rgba(255, 226, 120, .8); pointer-events: none; z-index: 1; }   /* a card of the hand made: ringed in gold */
+.pokc.win::before { content: ''; position: absolute; inset: -4px -4px -7px; border-radius: calc(var(--cw) * .14 + 4px); border: 3.5px solid var(--gold); box-shadow: 0 0 0 2px var(--ink); pointer-events: none; z-index: 1; }   /* a card of the hand made: ringed in gold */
 .pokc.win.late { animation: pokhop .38s var(--t, 0ms) cubic-bezier(.4, 0, .2, 1) both; } .pokc.win.late::before { animation: appearin .24s var(--t, 0ms) ease-out both; }   /* ... as the hand's name shows: each hops, one after the other */
 @keyframes pokhop { 0%, 100% { transform: none; } 45% { transform: translateY(-11px); } }
 .pokc.dull { filter: brightness(.86) saturate(.85); } .pokc.dull.late { animation: pokdull .25s var(--t, 0ms) ease-out both; }   /* the cards that count for nothing: dimmed (on the card's holder: the card's own animation is its flight's) */
 @keyframes pokdull { from { filter: none; } to { filter: brightness(.86) saturate(.85); } }
 .pok .arcres, .pok .arcnote { min-height: 1.4em; height: 34px; text-align: center; margin: 0; color: var(--paper); white-space: nowrap; overflow: hidden; }
-.pok .arcnote b { display: inline-block; max-width: 8em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; background: none; box-shadow: none; } .pok .arcnote b.X { color: #ffb4a8; } .pok .arcnote b.O { color: #ffe08a; }
-.pok .pokres { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: clamp(18px, 6.4cqw, 24px); } .pok .pokres.ok { color: #fff3c4; } .pok .pokres.no { color: rgba(255, 248, 232, .8); }
+.pok .arcnote b { display: inline-block; max-width: 8em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; background: none; box-shadow: none; } .pok .arcnote b.X { color: var(--x-soft); } .pok .arcnote b.O { color: var(--o-soft); }
+.pok .pokres { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: clamp(18px, 6.4cqw, 24px); } .pok .pokres.ok { color: var(--paper); } .pok .pokres.no { color: rgba(255, 248, 232, .8); }
 .pok .pokres.appear { animation: pokpop .42s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes pokpop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
 .pokpts { display: inline-block; min-width: 1.5em; padding: 4px 8px 1px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--x); color: #fff; font: 400 .85em/1.1 var(--font-display); box-shadow: 0 2px 0 var(--ink); } .pokpts.O { background: var(--o); color: var(--ink); }
@@ -5818,7 +5818,7 @@ button.pokc:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px
 .tpokw .tpip .tr { gap: 1.6cqw; } .tpokw .tpip .tr b { margin-right: 1.5cqw; } .tpokw .tpip i { width: min(8.5cqw, calc(66cqw / var(--n))); height: min(8.5cqw, calc(66cqw / var(--n))); border-width: 1.2cqw; }
 .tpok { width: 100%; height: auto; overflow: visible; }
 .tpok .tpokc { fill: #fff; stroke: var(--ink); stroke-width: .8; } .tpok .tpokc.none { fill: none; stroke-dasharray: 2 1.5; opacity: .5; }
-.tpok .tpoks { fill: var(--ink); } .tpok .tpoks.red { fill: #d6301e; } .tpok .tpoks.suD { fill: var(--suit-d); } .tpok .tpoks.suC { fill: var(--suit-c); }
+.tpok .tpoks { fill: var(--ink); } .tpok .tpoks.red { fill: var(--suit-h); } .tpok .tpoks.suD { fill: var(--suit-d); } .tpok .tpoks.suC { fill: var(--suit-c); }
 .t31mk.X .tmk { stroke: var(--x); } .t31mk.O .tmk { stroke: var(--o); }   /* Thirty-One: whose hand it is, in their colour */
 /* Coin Pusher (November 2026): the machine on a canvas between the tallies and the reserved result line, Clear and Drop below */
 .psh { flex: 1; min-height: 0; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -5977,17 +5977,17 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 .wtpan:disabled { opacity: .3; cursor: default; } .wtpan:not(:disabled):active { box-shadow: none; translate: -50% 2px; } .wtpan.l:not(:disabled):active, .wtpan.r:not(:disabled):active { translate: 0 calc(-50% + 2px); }
 .wtzoom { position: absolute; left: 0; top: 50%; width: 40px; height: 32px; margin: -16px 0 0; padding: 5px; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); box-shadow: 0 2px 0 var(--ink); line-height: 0; touch-action: manipulation; cursor: pointer; }
 .wtzoom svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
-.wtzoom.on { background: var(--ink); color: #ffd23f; } .wtzoom:active { box-shadow: none; margin-top: -14px; }
-.wtc { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 3px; background: #efe2c6; box-shadow: inset 0 2px 0 rgba(22, 18, 16, .09); display: grid; place-items: center; font: inherit; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.wtzoom.on { background: var(--ink); color: var(--o); } .wtzoom:active { box-shadow: none; margin-top: -14px; }
+.wtc { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 3px; background: var(--panel-2); box-shadow: inset 0 2px 0 rgba(22, 18, 16, .09); display: grid; place-items: center; font: inherit; color: var(--ink); -webkit-tap-highlight-color: transparent; }
 .wtc:disabled { opacity: 1; cursor: default; }
-.wtc.pl2 { background: #c4e3f4; } .wtc.pl3 { background: #74b7e2; } .wtc.pw2 { background: #dfcff0; } .wtc.pw3 { background: #ad8bd8; }   /* letter squares blue, word squares violet: never a player's red or yellow */
+.wtc.pl2 { background: color-mix(in srgb, var(--sea-2) 35%, #fff); } .wtc.pl3 { background: color-mix(in srgb, var(--sea-2) 85%, #fff); } .wtc.pw2 { background: color-mix(in srgb, var(--purple) 35%, #fff); } .wtc.pw3 { background: color-mix(in srgb, var(--purple) 88%, #fff); }   /* letter squares blue, word squares violet: never a player's red or yellow */
 .wtc em { font-style: normal; font-family: var(--font-display); font-weight: 400; font-size: max(9px, 3.7cqw); letter-spacing: .03em; line-height: 1; padding-top: .15em; color: rgba(22, 18, 16, .62); }
 .wtstar { width: 58%; height: 58%; } .wtstar path { fill: rgba(22, 18, 16, .42); }
 .wtboard.aim .wtc.can { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .62); cursor: pointer; }   /* a tile in hand: every empty square lights */
-.wtt { --edge: rgba(22, 18, 16, .16); position: relative; width: 90%; height: 90%; display: grid; place-items: center; background: #fff7e2; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 5px; box-shadow: inset 0 -3px 0 var(--edge), 0 2px 0 rgba(22, 18, 16, .42); }
+.wtt { --edge: rgba(22, 18, 16, .16); position: relative; width: 90%; height: 90%; display: grid; place-items: center; background: var(--panel); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 5px; box-shadow: inset 0 -3px 0 var(--edge), 0 2px 0 rgba(22, 18, 16, .42); }
 .wtt b { font-family: var(--font-display); font-weight: 400; font-size: 7.8cqw; line-height: 1; transform: translateY(1%); }
 .wtt i { position: absolute; right: 8%; bottom: 9%; font-style: normal; font-weight: 800; font-size: max(8.5px, 2.9cqw); line-height: 1; }
-.wtt.oX { --edge: var(--x); background: #ffe2d9; } .wtt.oO { --edge: var(--o); background: #fff2c2; }   /* whose tile: its face tinted, its lower edge in their colour */
+.wtt.oX { --edge: var(--x); background: color-mix(in srgb, var(--x-soft) 55%, #fff); } .wtt.oO { --edge: var(--o); background: color-mix(in srgb, var(--o-soft) 60%, #fff); }   /* whose tile: its face tinted, its lower edge in their colour */
 .wtt.last { box-shadow: inset 0 -3px 0 var(--edge), 0 0 0 2.5px var(--edge), 0 2px 0 2.5px rgba(22, 18, 16, .42); z-index: 1; }   /* the last word played: ringed in its player's colour */
 .wtt.dr { background: #fff; transform: translateY(-6%); outline: 2.5px solid var(--tc); outline-offset: -1px; box-shadow: inset 0 -3px 0 var(--edge), 0 5px 0 rgba(22, 18, 16, .3); z-index: 2; }   /* a tile of the draft: lifted, outlined in the mover's colour */
 .wtt.stamp { animation: wtstamp .36s var(--t, 0ms) cubic-bezier(.4, 0, .2, 1) both; z-index: 2; }
@@ -6004,7 +6004,7 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 .wtchip { left: calc(3px + (var(--c) + 1) * (var(--cs) + 2px) - 20px); top: calc(3px + var(--r) * (var(--cs) + 2px) - 11px); }
 .wtboard .wtchip.er { left: auto; right: -5px; } .wtboard .wtchip.et { top: -5px; }   /* (at the board's edge: kept on it) */
 .wtmid { position: relative; flex: none; height: 34px; padding: 0 46px; display: grid; align-items: center; }   /* the reserved line (one line of the result's type, two of the small), the bag at its right */
-.wtmid .arcres, .wtmid .arcnote { height: 34px; line-height: 1; } .wtmid .arcres.sm { font-size: 15px; line-height: 1.05; }
+.wtmid .arcres, .wtmid .arcnote { height: 34px; line-height: 1; } .wtmid .arcres.sm { font-size: 15px; line-height: 1.05; } .wtmid .arcres.no { color: var(--muted); }
 .wttick { display: inline-block; width: .42em; height: .78em; margin: 0 .5em .08em 0; border: solid var(--green); border-width: 0 .2em .2em 0; transform: rotate(42deg); }
 .wtsteps { display: grid; place-items: center; } .wtstep { grid-area: 1 / 1; animation: wtstepin .22s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; } .wtstep.on { animation: wtstepin .22s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both, wtstepout .08s var(--u, 0ms) forwards; }   /* each word counted takes the line in its turn; the last stays */
 @keyframes wtstepin { from { opacity: 0; transform: scale(.6); } } @keyframes wtstepout { to { opacity: 0; } }
@@ -6015,7 +6015,7 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 .wtbag .wtt.bk, .wtbag .wtt.gh { top: 58%; }
 .wtrack { flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; height: min(12.4vw, 52px); container-type: inline-size; }
 .wtr { position: relative; min-width: 0; padding: 0; border: 0; border-radius: 6px; background: rgba(22, 18, 16, .07); box-shadow: inset 0 2px 0 rgba(22, 18, 16, .1); display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }   /* a slot of the rack: seen while its tile is out */
-.wtr .wtt { width: 100%; height: 100%; } .wtr .wtt b { font-size: 7.8cqw; } .wtr .wtt i { font-size: max(9px, 2.8cqw); }
+.wtr .wtt { width: 100%; height: 100%; border-width: 2px; } .wtr .wtt b { font-size: 7.8cqw; } .wtr .wtt i { font-size: max(9px, 2.8cqw); }
 .wtr.sel .wtt { transform: translateY(-18%); outline: 2.5px solid var(--ink); outline-offset: 1px; box-shadow: inset 0 -3px 0 var(--edge), 0 8px 0 rgba(22, 18, 16, .22); animation: wtlift .14s cubic-bezier(.3, 1.5, .5, 1) both; z-index: 2; }   /* the picked tile: lifted */
 @keyframes wtlift { from { transform: none; box-shadow: inset 0 -3px 0 var(--edge), 0 2px 0 rgba(22, 18, 16, .42); } }
 .wtr.none, .wtr.used { box-shadow: none; background: transparent; border: 2px dashed rgba(22, 18, 16, .22); }
@@ -6025,20 +6025,20 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 @media (prefers-reduced-motion: reduce) { .wtt.stamp, .wtstep, .wtr.sel .wtt { animation: none !important; } .wtwb, .wtstep.on { display: none; } }
 /* the miniature: both boards as blocks, each owner's mark over it and a bar of points under it */
 .thumb svg.twt { width: 94cqw; height: auto; max-height: 76cqh; display: block; overflow: visible; }
-.twt .twc { fill: #efe2c6; } .twt .twc.pl { fill: #b5dbf1; } .twt .twc.pw { fill: #d3bdec; }
-.twt .twc.on { fill: #fff7e2; stroke: var(--ink); stroke-width: .7; }
-.twt .twb.X .twc.on { fill: #ffd9cf; } .twt .twb.O .twc.on { fill: #ffefb3; }
+.twt .twc { fill: var(--panel-2); } .twt .twc.pl { fill: color-mix(in srgb, var(--sea-2) 45%, #fff); } .twt .twc.pw { fill: color-mix(in srgb, var(--purple) 45%, #fff); }
+.twt .twc.on { fill: var(--panel); stroke: var(--ink); stroke-width: .7; }
+.twt .twb.X .twc.on { fill: var(--x-soft); } .twt .twb.O .twc.on { fill: var(--o-soft); }
 .twt .twbar { fill: none; stroke: var(--ink); stroke-width: .8; } .twt .twb.X .twfill { fill: var(--x); } .twt .twb.O .twfill { fill: var(--o); }
 .twt .twb.X .tmk { stroke: var(--x); } .twt .twb.O .tmk { stroke: var(--o); }
 .wtg .wtbw, .wtg .wtrack, .wtg .wtmid, .wtg .cbtns { width: 100%; align-self: stretch; }   /* (size containers have no width of their own: the column's full width) */
-.twt .twbg { fill: #fffaf0; stroke: var(--ink); stroke-width: .9; } .twt .twc { fill: #e3d2ad; }   /* (each miniature board on a backing of its own: the plain squares never melt into the page) */
+.twt .twbg { fill: var(--card); stroke: var(--ink); stroke-width: .9; } .twt .twc { fill: var(--stone); }   /* (each miniature board on a backing of its own: the plain squares never melt into the page) */
 .dukc.X { box-shadow: 0 0 0 2.5px var(--x); } .dukc.O { box-shadow: 0 0 0 2.5px var(--o); }   /* Hook-a-Duck's shared pond: each catch ringed in its hooker's colour */
 .twt .twc.on.oX { fill: var(--x); } .twt .twc.on.oO { fill: var(--o); }   /* Word Tiles (shared board): a tile in the colour of whoever laid it, in the miniature and on the board */
 /* ----- Card motion (November 2026, ui/cardfly.js): the sources cards fly from. 21's shoe sits in the felt's corner, out of the rows' way. ----- */
 .g-bj .felt { position: relative; }
 .bjshoe { position: absolute; top: 13px; right: 14px; pointer-events: none; transform: rotate(7deg); z-index: 0; }
 .bjshoe .plc { --cw: 32px; display: block; }
-.bjshoe::before, .bjshoe::after { content: ''; position: absolute; inset: 0; border-radius: 5px; border: 2.5px solid var(--ink); background: #cfe6f2; z-index: -1; }   /* (the stack under the top card, and its shadow on the felt) */
+.bjshoe::before, .bjshoe::after { content: ''; position: absolute; inset: 0; border-radius: 5px; border: 2.5px solid var(--ink); background: var(--glass); z-index: -1; }   /* (the stack under the top card, and its shadow on the felt) */
 .bjshoe::before { transform: translate(-2.5px, 2.5px); }
 .bjshoe::after { transform: translate(-5px, 5px); box-shadow: -3px 4px 0 rgba(0, 0, 0, .28); z-index: -2; }
 [data-cf] { z-index: 3; }
@@ -6048,7 +6048,7 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 .pokmuck, .pokdeck { position: relative; display: block; --cw: min(13cqw, 20cqh, 60px); width: var(--cw); height: calc(var(--cw) * 1.4); }
 .pokmuck { border: 2.5px dashed rgba(255, 255, 255, .4); border-radius: 7px; box-sizing: border-box; }
 .pokmuck .plc, .pokdeck .plc { --cw: inherit; position: absolute; left: 0; top: 0; }
-.pokstk { position: absolute; inset: 0; border-radius: 7px; background: #dfe9ee; border: 2px solid var(--ink); transform: translate(3px, 4px); box-shadow: 3px 4px 0 -0.5px #dfe9ee, 3px 4px 0 1.5px var(--ink); }   /* the deck's depth: two more cards' edges under the top one */
+.pokstk { position: absolute; inset: 0; border-radius: 7px; background: var(--glass); border: 2px solid var(--ink); transform: translate(3px, 4px); box-shadow: 3px 4px 0 -0.5px var(--glass), 3px 4px 0 1.5px var(--ink); }   /* the deck's depth: two more cards' edges under the top one */
 .busdrawn.wrong { animation: busback .3s var(--fl, 0ms) cubic-bezier(.4, 0, .2, 1) both; }   /* a wrong card goes back into the deck it came from */
 @keyframes busback { from { transform: none; opacity: 1; } to { transform: translate(var(--sx), var(--sy)) scale(.92); opacity: 0; } }
 .dombox { position: relative; }
@@ -6064,7 +6064,7 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 .bglbr.O { border-color: var(--o); background: color-mix(in srgb, var(--o) 38%, transparent); }
 .bglbr.on { border-style: solid; border-width: 3px; background: color-mix(in srgb, var(--x) 55%, transparent); } .bglbr.O.on { background: color-mix(in srgb, var(--o) 62%, transparent); }
 .bglof { border: 2px solid transparent; border-bottom-color: var(--x); background: color-mix(in srgb, var(--x) 14%, transparent); } .bglof.O { border-bottom-color: var(--o); background: color-mix(in srgb, var(--o) 18%, transparent); }
-.bglbr b, .bglof b { font: 700 11px/1 'Comic Neue', 'Patrick Hand', sans-serif; letter-spacing: 0; color: #fff8e8; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink); margin-top: 2px; }
+.bglbr b, .bglof b { font: 700 11px/1 var(--font-text); letter-spacing: 0; color: var(--panel); text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink); margin-top: 2px; }
 
 /* Word Tiles' 11x11 board (December 2026): the same board's width shared by 11 squares, so every size on it follows the
    square: a tile's letter and value, a premium square's name (two letters, never under 9px), the gaps a little thinner */
@@ -6174,30 +6174,34 @@ button.gbp { cursor: pointer; touch-action: manipulation; }
 /* Fruit Reels: tallies, the cabinet (the three windows, the Hold buttons under them, the pay strip), the result line, Spin. */
 .g-fr { width: min(var(--gw), 440px); height: min(var(--gh), 540px); display: flex; flex-direction: column; gap: 8px; }
 .g-fr > * { flex: none; }
-.frcab { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 3.5px solid var(--ink); border-radius: 22px 16px 24px 18px; background: linear-gradient(180deg, #7e57c2, #5e35b1); box-shadow: 0 4px 0 var(--ink), inset 0 0 0 4px rgba(255, 255, 255, .18); }
+.frcab { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 3.5px solid var(--ink); border-radius: 22px 16px 24px 18px; background: var(--cabinet); box-shadow: 0 4px 0 var(--ink), inset 0 0 0 4px color-mix(in srgb, var(--cabinet) 78%, var(--paper)); }   /* (the art pass, December 2026: a flat case on the cabinet token, flat paper reels, the pictures on tokens) */
 .frwin { position: relative; flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; container-type: size; }
-.frreel { position: relative; overflow: hidden; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); border: 3px solid var(--ink); border-radius: 12px; background: linear-gradient(180deg, #d9d2c0 0, #fff 14%, #fff 86%, #d9d2c0 100%); }
+.frreel { position: relative; overflow: hidden; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); border: 3px solid var(--ink); border-radius: 12px; background: var(--card); }
+.frsym .frf0, .frsym .frf1, .frsym .frf2, .frsym .frf3 { stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+.frsym .frf0 { fill: color-mix(in srgb, var(--x) 55%, var(--purple)); } .frsym .frf1 { fill: color-mix(in srgb, color-mix(in srgb, var(--green) 50%, var(--o)) 78%, #fff); } .frsym .frf2 { fill: var(--mc1); } .frsym .frf3 { fill: var(--sea-2); }   /* cherries berry, the lemon green-gold, the bell orange, the star blue: never --x or --o */
+.frsym .frst { fill: none; stroke: color-mix(in srgb, var(--green) 62%, var(--ink)); stroke-width: 2.8; stroke-linecap: round; } .frsym .frlf { fill: var(--green); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.frsym .frcl { fill: var(--wood-2); stroke: var(--ink); stroke-width: 2.2; } .frsym .frbd { fill: none; stroke: var(--ink); stroke-width: 2.2; } .frsym .frhl { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; }
 .frreel.spin { display: block; }
 .frcell { position: relative; display: grid; place-items: center; min-height: 0; }
 .frcell .frsym, .frstrip .frsym { width: min(70%, 25cqh); aspect-ratio: 1; display: block; } .frq { font: 400 26px var(--font-display); fill: rgba(22, 18, 16, .3); }
 .frstrip { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--n) * 100% / 3); display: grid; grid-auto-rows: 1fr; animation: frroll var(--t) cubic-bezier(.25, .6, .3, 1) both; }
 @keyframes frroll { from { transform: translateY(calc(-100% + 300% / var(--n))); } 86% { transform: translateY(1.2%); } to { transform: none; } }
-.frcell.hit::before { content: ''; position: absolute; inset: 3px; border-radius: 8px; background: #fff3c4; box-shadow: inset 0 0 0 3px var(--gold, #f5b301); }
+.frcell.hit::before { content: ''; position: absolute; inset: 3px; border-radius: 8px; background: color-mix(in srgb, var(--gold) 26%, var(--card)); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px var(--gold); }
 .frcell.hit > svg { position: relative; } .frcell.hit.late::before { animation: frhit .3s var(--th) both; } .frcell.hit.late > svg { animation: frpop .36s var(--th) cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes frhit { from { opacity: 0; } } @keyframes frpop { 50% { transform: scale(1.18); } }
-.frlines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.frln { fill: none; stroke: #e53935; stroke-width: 8; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .85; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff); }
-.pc-O .frln { stroke: #f2a900; }
-.frln.late { stroke-dasharray: 1; animation: frdraw .24s var(--th) cubic-bezier(.4, 0, .2, 1) both; } @keyframes frdraw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: .85; } to { stroke-dashoffset: 0; } }
+.frlines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; filter: drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink)) drop-shadow(0 -1.5px 0 var(--ink)); }   /* (the line's ink casing: hard, no blur) */
+.frln { fill: none; stroke: var(--x); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }   /* the winning line in the mover's own colour */
+.pc-O .frln { stroke: var(--o); }
+.frln.late { stroke-dasharray: 1; animation: frdraw .24s var(--th) cubic-bezier(.4, 0, .2, 1) both; } @keyframes frdraw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
 .frpay .frl5 b { font: 400 16px/1 var(--font-display); } .frpay .frl5 i { color: var(--ink); font-weight: 700; }
 .frpay { display: flex; justify-content: space-between; gap: 3px; padding: 4px 6px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--paper); }
-.frpay span { display: inline-flex; align-items: center; gap: 2px; font: 700 13px/1 'Comic Neue', 'Comic Sans MS', sans-serif; white-space: nowrap; } .frpay .frsym { width: 17px; flex: none; } .frpay i { font-style: normal; color: var(--green); font-weight: 700; } .frpay b { font-weight: 700; }
+.frpay span { display: inline-flex; align-items: center; gap: 2px; font: 700 var(--txt-min)/1 var(--font-text); white-space: nowrap; } .frpay .frsym { width: 17px; flex: none; } .frpay i { font-style: normal; color: var(--green); font-weight: 700; } .frpay b { font-weight: 700; }
 .frline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .frline.ok { color: var(--green); } .frline.no { color: var(--muted); }
 .g-fr .frspin { height: 58px; }
 @media (prefers-reduced-motion: reduce) { .frstrip { animation: none; } }
-.tfrw .tpic { width: 46cqw; } .tfr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1cqw; padding: 2.4cqw; border: 1.4cqw solid var(--ink); border-radius: 5cqw; background: #6a3fb8; }
-.tfr i { display: grid; place-items: center; aspect-ratio: 1; border: 1.2cqw solid var(--ink); border-radius: 3cqw; background: #fff; } .tfr .frsym { width: 78%; }
+.tfrw .tpic { width: 46cqw; } .tfr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1cqw; padding: 2.4cqw; border: 1.4cqw solid var(--ink); border-radius: 5cqw; background: var(--cabinet); }
+.tfr i { display: grid; place-items: center; aspect-ratio: 1; border: 1.2cqw solid var(--ink); border-radius: 3cqw; background: var(--card); } .tfr .frsym { width: 78%; }
 /* A miniature with its picture over its two score bars (the batch's score races). */
 .tart.col { flex-direction: column; gap: 4cqw; } .tart.col .tpip { flex: none; width: 80cqw; gap: 3cqw; }
 .ctals.two .wtal { flex: 1 1 100%; } .ctals.two .wtal .wbar { flex: 1 1 0; width: auto; }
@@ -6307,22 +6311,22 @@ button.fccard { cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0
    the wall and the discard pile in the middle, the line, and this phone's hand at the bottom: its sets each on a soft
    tint in the player's colour, the pair on a dotted one, the loose tiles after. A tile is one size whatever the hand
    holds (--tw from the felt's width and --n, the hand's size with a tile taken). */
-.mj2 .mjfelt { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center; justify-items: center; gap: 6px; padding: 10px 4px 12px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09), inset 0 12px 22px rgba(0, 0, 0, .16); container-type: size; --tw: min(44px, calc((100cqw - 34px) / var(--n))); --ow: min(26px, calc(var(--tw) * .62)); --dw: min(64px, 17cqw, 20cqh); touch-action: none; }
+.mj2 .mjfelt { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center; justify-items: center; gap: 6px; padding: 10px 4px 12px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09); container-type: size; --tw: min(44px, calc((100cqw - 34px) / var(--n))); --ow: min(26px, calc(var(--tw) * .62)); --dw: min(64px, 17cqw, 20cqh); touch-action: none; }
 .mj2 .mjfelt .arcres, .mj2 .mjfelt .arcnote { color: var(--paper); margin: 0; height: 38px; text-align: center; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mj2 .mjfelt .arcres > b { display: inline-block; max-width: 8.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; background: none; box-shadow: none; }
-.mj2 .mjfelt .arcres b.X { color: #ffb4a8; } .mj2 .mjfelt .arcres b.O { color: #ffe08a; } .mj2 .mjfelt .arcres.ok { color: #c8f5a8; }
-.mj2 .mjsh { display: block; font: 700 12px/1.2 var(--font-text); opacity: .8; }
-.mjt { --s: var(--tw); position: relative; display: block; width: var(--s); height: calc(var(--s) * 1.36); box-sizing: border-box; border: 2px solid var(--ink); border-radius: calc(var(--s) * .16); background: linear-gradient(#fffdf6, #f3ead3); box-shadow: 0 calc(var(--s) * .08) 0 #2f7a5a, 0 calc(var(--s) * .08) 0 2px var(--ink); flex: none; }
+.mj2 .mjfelt .arcres b.X { color: var(--x-soft); } .mj2 .mjfelt .arcres b.O { color: var(--o-soft); } .mj2 .mjfelt .arcres.ok { color: color-mix(in srgb, var(--green) 35%, #fff); }
+.mj2 .mjsh { display: block; font: 700 14px/1.1 var(--font-text); opacity: .8; }
+.mjt { --s: var(--tw); position: relative; display: block; width: var(--s); height: calc(var(--s) * 1.36); box-sizing: border-box; border: 2px solid var(--ink); border-radius: calc(var(--s) * .16); background: var(--card); box-shadow: 0 calc(var(--s) * .08) 0 color-mix(in srgb, var(--felt-teal) 66%, var(--ink)), 0 calc(var(--s) * .08) 0 2px var(--ink); flex: none; }
 .mjt svg { position: absolute; inset: 6% 6% 8%; width: 88%; height: 86%; overflow: visible; }
-.mjt.bk { background: linear-gradient(#3c9c74, #2a7a58); }
+.mjt.bk { background: var(--felt-teal); }
 .mjt .mjbk { fill: none; stroke: rgba(255, 255, 255, .4); stroke-width: 1.3; }
 .mjt.mje { background: none; border: 2.5px dashed rgba(255, 255, 255, .5); box-shadow: none; }
-.mjt .mjd { fill: #fff; stroke: #c9362a; stroke-width: 1.5; } .mjt .mjd:only-of-type { stroke-width: 2; }
-.mjt .mjb { fill: #2f9a55; stroke: #17532e; stroke-width: .5; }
-.mjt .mjs { fill: #3f7fd0; stroke: #1d4d8a; stroke-width: .45; stroke-linejoin: round; }
+.mjt .mjd { fill: #fff; stroke: var(--suit-h); stroke-width: 1.5; } .mjt .mjd:only-of-type { stroke-width: 2; }
+.mjt .mjb { fill: var(--suit-c); stroke: color-mix(in srgb, var(--suit-c) 50%, var(--ink)); stroke-width: .5; }
+.mjt .mjs { fill: var(--suit-d); stroke: color-mix(in srgb, var(--suit-d) 50%, var(--ink)); stroke-width: .45; stroke-linejoin: round; }
 .mjt .mjn { font: 700 6px/1 var(--font-text); fill: var(--ink); }
-.mjt .mjsun circle { fill: #ffb21e; stroke: #b4560a; stroke-width: .9; } .mjt .mjsun path { stroke: #e87a10; stroke-width: 1.6; stroke-linecap: round; }
-.mjt .mjmoon { fill: #ffe27a; stroke: #8a6a10; stroke-width: .9; } .mjt .mjcloud { fill: #dfe9f3; stroke: #4c6a88; stroke-width: 1; }
+.mjt .mjsun circle { fill: var(--gold); stroke: var(--ink); stroke-width: .9; } .mjt .mjsun path { stroke: var(--mc1); stroke-width: 1.6; stroke-linecap: round; }
+.mjt .mjmoon { fill: var(--stone); stroke: var(--ink); stroke-width: .9; } .mjt .mjcloud { fill: var(--glass); stroke: var(--ink); stroke-width: .9; }
 .mjopp { display: flex; align-items: center; gap: 6px; position: relative; z-index: 3; min-height: calc(var(--ow) * 1.36 + 6px); }
 .mjopp .mjmk, .mjwho { width: 20px; height: 20px; flex: none; overflow: visible; } .mjmk.X .tmk, .mjwho.X .tmk { stroke: var(--x); } .mjmk.O .tmk, .mjwho.O .tmk { stroke: var(--o); }
 .mjoh { display: flex; gap: 2px; } .mjoh .mjt { --s: var(--ow); } .mjoh .mjgrp { display: flex; gap: 1px; padding: 2px; }
@@ -6332,23 +6336,23 @@ button.fccard { cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0
 .mjwall:disabled, .mjpile:disabled { cursor: default; }
 .mjmid .mjt { --s: var(--dw); }
 .mjstk { display: block; position: relative; width: var(--dw); height: calc(var(--dw) * 1.36 + 8px); } .mjstk .mjt { position: absolute; left: 0; } .mjstk .mjt:nth-child(1) { top: 8px; } .mjstk .mjt:nth-child(2) { top: 4px; } .mjstk .mjt:nth-child(3) { top: 0; }
-.mjcnt { position: absolute; left: 50%; top: 50%; translate: -50% -40%; min-width: 26px; padding: 2px 5px; border-radius: 99px; background: var(--ink); color: #ffe45c; font: 400 15px/1 Bangers, 'Arial Black', sans-serif; text-align: center; }
+.mjcnt { position: absolute; left: 50%; top: 50%; translate: -50% -40%; min-width: 26px; padding: 2px 5px; border-radius: 99px; background: var(--ink); color: var(--paper); font: 400 15px/1 var(--font-display); text-align: center; }
 .mjwho { position: absolute; right: -10px; top: -8px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; padding: 2px; width: 16px; height: 16px; }
 .mjpile { display: block; width: calc(var(--dw) * 1.25); height: calc(var(--dw) * 1.36 + 8px); } .mjpile .mjt { position: absolute; top: 4px; } .mjpile .mjun { left: calc(var(--dw) * .25); rotate: 8deg; filter: brightness(.9); } .mjpile .mjtop { left: 0; }
-.mjmid button.can::after { content: ''; position: absolute; inset: -6px -6px -9px; border-radius: 13px; border: 3px solid rgba(255, 240, 160, .95); animation: rmycan 1.4s ease-in-out infinite; pointer-events: none; }
+.mjmid button.can::after { content: ''; position: absolute; inset: -6px -6px -9px; border-radius: 13px; border: 3px solid var(--paper); animation: rmycan 1.4s ease-in-out infinite; pointer-events: none; }
 .mjhand { display: flex; justify-content: center; align-items: flex-end; flex-wrap: nowrap; gap: 4px; min-height: calc(var(--tw) * 1.36 + 22px); padding: 10px 0 6px; box-sizing: border-box; width: 100%; }
 .mjgrp { display: flex; gap: 1px; padding: 3px; border-radius: 9px; }
-.mjhand .mjgrp.set { background: rgba(255, 255, 255, .2); box-shadow: 0 0 0 3px var(--mjc), 0 0 14px color-mix(in srgb, var(--mjc) 70%, transparent); } .mjhand.X { --mjc: var(--x); } .mjhand.O { --mjc: var(--o); }
+.mjhand .mjgrp.set { background: rgba(255, 255, 255, .2); box-shadow: 0 0 0 3px var(--mjc); } .mjhand.X { --mjc: var(--x); } .mjhand.O { --mjc: var(--o); }
 .mjhand .mjgrp.pair { outline: 2px dashed rgba(255, 255, 255, .6); outline-offset: -2px; }
 .mjoh .mjgrp.set { background: rgba(255, 255, 255, .22); border-radius: 6px; } .mjoh .mjgrp.pair { outline: 1.5px dashed rgba(255, 255, 255, .6); }
 .mjh { display: block; position: relative; }
 button.mjh.can:active .mjt { translate: 0 -6px; } button.mjh.can .mjt { cursor: pointer; }
-.mjh.new .mjt { translate: 0 -5px; } .mjh.new::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: -7px; height: 3px; border-radius: 3px; background: #ffe45c; }
+.mjh.new .mjt { translate: 0 -5px; } .mjh.new::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: -7px; height: 3px; border-radius: 3px; background: var(--gold); }
 .mjt.flipin { animation: mjflip 240ms var(--t, 0ms) ease-out both; } @keyframes mjflip { from { scale: 0 1; filter: brightness(.6); } to { scale: 1 1; } }
-.mjgrp.won { animation: mjwon 520ms var(--t, 0ms) cubic-bezier(.3, 1.6, .5, 1) both; } @keyframes mjwon { 0% { translate: 0 0; filter: none; } 45% { translate: 0 -10px; filter: drop-shadow(0 0 8px #fff6a0); } 100% { translate: 0 0; filter: drop-shadow(0 0 6px #fff6a0); } }
+.mjgrp.won { animation: mjwon 520ms var(--t, 0ms) cubic-bezier(.3, 1.6, .5, 1) both; } @keyframes mjwon { 0% { translate: 0 0; filter: none; } 45% { translate: 0 -10px; filter: drop-shadow(1.5px 0 0 var(--paper)) drop-shadow(-1.5px 0 0 var(--paper)) drop-shadow(0 1.5px 0 var(--paper)) drop-shadow(0 -1.5px 0 var(--paper)); } 100% { translate: 0 0; filter: drop-shadow(1.5px 0 0 var(--paper)) drop-shadow(-1.5px 0 0 var(--paper)) drop-shadow(0 1.5px 0 var(--paper)) drop-shadow(0 -1.5px 0 var(--paper)); } }
 @media (prefers-reduced-motion: reduce) { .mjt.flipin, .mjgrp.won { animation: none; } }
 .tart.tmjw { --pb: 28cqw; } .tmjw .tpic { display: flex; justify-content: center; width: 44cqw; } .tmjf { display: flex; gap: 3cqw; justify-content: center; align-items: center; padding: 4cqw 3cqw; border-radius: 5cqw; background: var(--felt-green); border: 1.4cqw solid var(--ink); }
-.tmjf .mjt { --s: 16cqw; border-width: 1.2cqw; box-shadow: 0 1.4cqw 0 #2f7a5a, 0 1.4cqw 0 1.2cqw var(--ink); } .tmjf .mjt .mjn { display: none; }
+.tmjf .mjt { --s: 16cqw; border-width: 1.2cqw; box-shadow: 0 1.4cqw 0 color-mix(in srgb, var(--felt-teal) 66%, var(--ink)), 0 1.4cqw 0 1.2cqw var(--ink); } .tmjf .mjt .mjn { display: none; }
 
 /* Peg Jump Race: tallies, the board (a home bar at each end, the grid of holes between), the result line. A peg sits in
    a full-cell wrapper (.pjmv) so its slide or hop is in cells: --dx, --dy the cells it came from, --t its time. */
