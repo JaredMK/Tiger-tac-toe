@@ -53,7 +53,7 @@ setAnimSpeed(1);
 const plays = [];
 const play0 = SND.play;
 SND.play = function (n, o) { plays.push(n); return play0.call(this, n, o); };
-const stamps = () => plays.filter(n => n === 'stamp').length;
+const stamps = () => plays.filter(n => n === 'thump').length;   // (the Draw stamp's own sound: the claim's thump without its chord)
 const FULL = ['X', 'O', 'X', 'X', 'O', 'O', 'O', 'X'];           // a Tic-Tac-Toe one move (cell 8) from a full board with no line
 const OWN = [null, 'X', 'O', 'O', 'X', 'X', 'X', 'O', 'O'];        // every other square won, no line: square 0 is the only one to play
 const stampOn = () => /class="drawst"/.test(renderBoard());

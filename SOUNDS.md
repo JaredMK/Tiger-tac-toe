@@ -14,24 +14,42 @@ square or sawtooth; "noise" is seeded filtered noise, so every play is the same.
 
 Sounds start from the events they belong to, never from drawing the screen: a re-render plays nothing.
 
+**The shared palette** (`src/audio/synth.js`): the sounds every screen and most games share (the taps, good,
+miss, bad, a round's start, a mini-game won, a square claimed, your turn, the match's end, the clock's ticks)
+are made sample by sample in plain arithmetic rather than by Web Audio nodes, in one key (C major pentatonic)
+and one family of timbres taken from the comic look: paper, cardboard, wood, a toy marimba and xylophone, a
+small brass voice. No square or sawtooth waves and nothing that lives under 200 Hz. Still synthesised in the
+page: no files, no licence. Their rows below say "Palette". `go` (a run or round starts) is the palette's too:
+tick, tick, tock on a woodblock (G5, G5, C6). `thump` is the claim's thump without its chord (the Draw stamp).
+
+**The mix** (`src/audio/mix.js`, written by `npm run sound-mix`, never by hand): every sound is played at the
+level that puts its loudness, not its peak, where its importance belongs, on one scale (its loudest 46 ms,
+A-weighted): a tap about -24 dB, a game's actions -21 to -18, results -18 to -15, the stingers up to -11 (a
+mini-game won -15, a square claimed -13.5, the match won -11, the loudest sound there is). Each game's own
+sounds keep their order among themselves, in 9 dB instead of the 26 dB they once spanned. A sound with most of
+its energy under 180 Hz, which a phone speaker cannot play, gets a layer made from its own shape at 300-800 Hz;
+a long bright one is rolled off above 7 kHz. At play time everything passes a gentle high-pass at 110 Hz and a
+limiter, then the player's volume. After adding or changing a sound, run `npm run sound-mix`
+(`tests/ui/sound-mix.test.mjs` fails until the table has it).
+
 ## Controls and interface
 
 | Sound | When it plays | How it is made |
 |---|---|---|
-| `tap` | Any button press, including tapping a square to open it and the Board button (not a move or card, and never a game's own input: pads, keys, cells, Start buttons and presses a game takes itself play only their own sounds) | Triangle glide 640→430 Hz with a short noise tick. *Varied.* |
+| `tap` | Any button press, including tapping a square to open it and the Board button (not a move or card, and never a game's own input: pads, keys, cells, Start buttons and presses a game takes itself play only their own sounds) | Palette (`synth.js`): a soft paper pop, a puff of noise about 1.3 kHz over a tiny falling knock. *Varied.* |
 | `key` | Five Letters or Hangman key, Enter, Backspace | Triangle blip 1400→1100 Hz. *Varied.* |
 | `toggle` | A switch, box or the sound switch | Two rising blips, 660 then 880 Hz |
-| `ccBlip` | Comic Chaos's screens (main menu, results, Play Computer, every `main.cc` screen): a panel pressed (instead of `tap`) | Square glide 520→300 Hz with a triangle 1040→700 Hz and an 18 ms noise click at 3.2 kHz. *Varied.* |
-| `ccPick` | A Comic Chaos screen: an option picked (your side, the level), the mini-games line opened, a box ticked (instead of `toggle`) | Two square pips, 740 then 1110 Hz, 60 ms apart, with a noise tick. *Varied.* |
-| `ccBack` | A Comic Chaos screen: going back (Back, Menu, the results' Menu, Back to How to Play) (instead of `back`) | Square zip 900→260 Hz with bandpass noise falling 2.6→0.7 kHz, 0.16 s |
-| `ccBam` | A Comic Chaos screen's one big action: Start, Rematch, Find Match again, Practice again, Play again | A wide noise burst at 1.8 kHz, a low punch 170→48 Hz, a square C major stab (C5–E5–G5–C6) and a falling hiss. 0.55 s |
+| `ccBlip` | Comic Chaos's screens (main menu, results, Play Computer, every `main.cc` screen): a panel pressed (instead of `tap`) | Palette: the same paper pop, a shade brighter (1.5 kHz). *Varied.* |
+| `ccPick` | A Comic Chaos screen: an option picked (your side, the level), the mini-games line opened, a box ticked (instead of `toggle`) | Palette: two quick wooden notes going up, G5 then C6, 45 ms apart |
+| `ccBack` | A Comic Chaos screen: going back (Back, Menu, the results' Menu, Back to How to Play) (instead of `back`) | Palette: a short card slide, a band of noise falling 2.1→0.6 kHz, 0.11 s |
+| `ccBam` | A Comic Chaos screen's one big action: Start, Rematch, Find Match again, Practice again, Play again | Palette: a cardboard thump (noise about 420 Hz over a knock 330→210 Hz) with a short brass stab on C5 and G4. 0.34 s |
 | `pop` | An emoji reaction is sent, or the other player's arrives. *Varied.* | Sine glide 620→980 Hz with a faint overtone at 1240 Hz |
 | `select` | Select all (Advanced checklist) | Rising three-note arpeggio, triangle |
 | `deselect` | Deselect all | Falling three-note arpeggio, triangle |
 | `back` | A Back button outside a game | Falling tone 620→330 Hz with low noise |
 | `open` | The in-game menu or an explainer opens | Rising tone 330→660 Hz |
 | `close` | The in-game menu or an explainer closes | Falling tone 660→330 Hz |
-| `error` | A refused move, a press on a disabled control, "Not a word", no connection, a refused zoom | Two detuned square waves falling |
+| `error` | A refused move, a press on a disabled control, "Not a word", no connection, a refused zoom | Palette: a rubbery bonk-bonk, two short falling notes (E5 then C5), no buzz |
 | `copy` | Share or copy the room link | Camera-like noise click, then two bright blips |
 | `join` | A player joins the lobby | Two rising notes |
 | `found` | A Find Match game is found | Rising four-note arpeggio |
@@ -41,24 +59,23 @@ Sounds start from the events they belong to, never from drawing the screen: a re
 | Sound | When it plays | How it is made |
 |---|---|---|
 | `spot` | The opponent's or computer's square lights up before its move (Super Chaos: in the round's recap) | Two soft sines that swell in |
-| `yourTurn` | The turn comes to this player (online, and against the computer once its move has played), with a double-pulse haptic | Synthesised (CC0, made in code): a soft rising fifth, sine 659 then 988 Hz with quiet octaves, about 0.3 s |
+| `yourTurn` | The turn comes to this player (online, and against the computer once its move has played), with a double-pulse haptic | Palette: a rising fifth on the marimba, C5 then G5, about 0.35 s |
 | `turn` | The turn passes to the other player (to this player: `yourTurn` instead) (Super Chaos: a new round begins) | Boing: sine glide 260→620 Hz, then a small blip |
-| `stamp` | A square is claimed (the owner's mark stamps in; Super Chaos: in the round's recap) | Low thump: sine 130→55 Hz with lowpass noise |
-| `burst` | A comic burst pops round a square just claimed on the board. *Varied.* | Noise plus glide 900→1800 Hz |
+| `stamp` | A square is claimed (the owner's mark stamps in; Super Chaos: in the round's recap) | Palette: a wooden thump (a knock 260→190 Hz with its overtones), then a marimba chord of C (C4, C5, E5, G5) rolled upwards. 0.6 s. One sound for the whole claim: the bursts popping in no longer have their own |
 | `reset` | A square resets after a draw (Super Chaos: also a square both players won in the same round) | Falling tone 520→240 Hz with low noise |
 | `swish` | A line of three is drawn (tic-tac-toe, and the board's winning line) | Noise sweep up 600→3200 Hz with a blip |
-| `won` | A square is won in its mini-game | Three-note chime |
-| `winFanfare` | The match is won | Four-note fanfare, then a held chord |
-| `loss` | The match is lost | Two falling notes |
+| `won` | A square is won in its mini-game | Palette: three marimba notes up (C5, E5, G5) and two small high xylophone notes after them |
+| `winFanfare` | The match is won | Palette: brass and marimba up C5, E5, G5, C6, then a held C chord on the brass under a brushed cymbal. 1.5 s |
+| `loss` | The match is lost | Palette: four marimba notes stepping down and slowing (G5, E5, D5, C5), a low C4 under the last. 1 s |
 | `tie` | The match is a draw, or the board is blocked | Soft three-note chord |
 
 ## The clock
 
 | Sound | When it plays | How it is made |
 |---|---|---|
-| `tickSoft` | Each second in the last ten (the clock). *Varied.* | 1000 Hz sine, very short |
-| `tickLoud` | Each second in the last three. *Varied.* | 1400 Hz sine, louder |
-| `buzz` | The turn runs out | Sawtooth 220→170 Hz with noise |
+| `tickSoft` | Each second in the last ten (the clock). | Palette: a woodblock at C6, very short |
+| `tickLoud` | Each second in the last three. | Palette: a higher woodblock, E6, played a step higher each second (E, G, A: `ui/clock.js` `clockTick`) |
+| `buzz` | The turn runs out | Palette: a rubbery falling note, 530→300 Hz with soft overtones, no buzz in it |
 | `randomMove` | The random move is made for a player who ran out of time | Three short blips |
 
 ## The mini-games
@@ -75,8 +92,8 @@ Sounds start from the events they belong to, never from drawing the screen: a re
 | Five Letters | `tileY` | A tile turns yellow | Triangle 520 Hz |
 | Five Letters | `tileX` | A tile turns grey | Short falling triangle 330→280 Hz |
 | Five Letters | `solve` | The word is solved, as the row starts to hop (Hangman too, as the word hops) | Three-note chime |
-| Hangman | `ding` | A right letter, once for each blank it drops into as it lands (up to four, each a step higher: played at 1, 1.12, 1.26, 1.34 times its pitch) (and Higher/Lower's right answer) | Bell: 1046 Hz with a 1568 Hz partial |
-| Hangman | `mark` / `thud` | A wrong letter: the pencil as the scarecrow's next part is drawn (tic-tac-toe's mark), then the letter thumping onto the wrong row | Low thump with lowpass noise |
+| Hangman | `ding` | A right letter, once for each blank it drops into as it lands (up to four, each a step higher: played at 1, 1.12, 1.26, 1.34 times its pitch) (and Higher/Lower's right answer) | Palette: one xylophone note, G5, with a soft attack |
+| Hangman | `mark` / `thud` | A wrong letter: the pencil as the scarecrow's next part is drawn (tic-tac-toe's mark), then the letter thumping onto the wrong row | `thud`: palette, a cardboard bonk about 400 Hz |
 | Hex | `hexPlace` | The stone lands on its cell (Takeover's piece too). *Varied.* | Wooden click: triangle 500 Hz with bandpass noise |
 | Hex | `pathNote` | The winning line reaches each stone of the chain, one note a semitone higher each | Triangle 523 Hz, played faster or slower for each cell |
 | Higher/Lower | `hiloBlip` | A guess is made. *Varied.* | 880 Hz blip |
@@ -116,8 +133,8 @@ Sounds start from the events they belong to, never from drawing the screen: a re
 | Blackjack | `push` | A push (then the new hand's cards slide in, in the same turn) | Two level triangle notes, 523 Hz |
 | Blackjack | `bust` | The player goes over 21 (the Risky Rolls crash) | Crash: lowpass noise with a falling sawtooth |
 | Blackjack | `nopair` | The dealer wins the hand (Find the Pair's no-match), over a `thud` (the result's buzz) | Two falling notes |
-| Ride the Bus | `ding` | A right guess (the Hangman bell), once the card's face shows; a second `cardSlide` as the card moves into its slot. For the computer or the other player, the sounds start after their choice has lit up (0.8 s) | Bell: 1046 Hz with a 1568 Hz partial |
-| Ride the Bus | `thud` | A wrong guess (the Hangman thump); a `cardSlide` as the card goes back into the deck | Low thump with lowpass noise |
+| Ride the Bus | `ding` | A right guess (the Hangman bell), once the card's face shows; a second `cardSlide` as the card moves into its slot. For the computer or the other player, the sounds start after their choice has lit up (0.8 s) | Palette: one xylophone note, G5, with a soft attack |
+| Ride the Bus | `thud` | A wrong guess (the Hangman thump); a `cardSlide` as the card goes back into the deck | `thud`: palette, a cardboard bonk about 400 Hz |
 | Ride the Bus | `point` | A right card lands on its stop and the bus arrives under it: played a step higher each round (rate 1, 1.14, 1.28, 1.42) | Short rising triangle blip 700→1000 Hz |
 | Roulette | `peg` | A number, a group or green 0 is picked for the bet (Codebreaker's peg). *Varied.* | Triangle click |
 | Roulette | `rlSpin` | The wheel starts spinning (it fades as the wheel slows; the ball's clicks carry on) | Lowpass noise falling 1100→300 Hz over 1.25 s, with a low hum |
@@ -163,7 +180,7 @@ Sounds start from the events they belong to, never from drawing the screen: a re
 | Pool (November 2026: its own, in place of the shared clack, cushion, plop and thud) | `poolCue` / `poolCueSoft` / `poolTick` / `poolClack` / `poolCrack` / `poolRail` / `poolRailSoft` / `poolDrop` / `poolScratch` / `ding` / `buzz` / `pop` | Each from its event in the shot's recording, once, on both phones: the cue on the white as the shot starts (the soft one under a third of the meter); two balls meeting, by how fast they met (a tick for a touch, a clack, a crack for a hard hit); a cushion (soft or full); a ball dropping into a pocket; the white going down (the scratch: its own sound, the error buzz on the phone that shot it), then the `pop` of the shooter's ball coming back. The result: a `ding` just after one's own ball drops (nothing else down), the `buzz` as a shot that sank the black ends; a shot with nothing down has no result sound | All synthesised, *varied* but the scratch. Cue: a 28 ms band of noise at 2.6 kHz over a triangle falling 340→190 Hz (soft: 2.2 kHz, 300→200 Hz, quieter). Tick: 18 ms of noise at 3.2 kHz with a 1.7 kHz triangle blip. Clack: 30 ms of noise at 2.5 kHz with a 1150 Hz triangle. Crack: 45 ms of noise at 2 kHz, a 950 Hz triangle and a sine falling 190→120 Hz under it. Rail: a triangle falling 210→130 Hz over low-passed noise (soft: 190→140 Hz, half as loud). Drop: a sine thunk 170→95 Hz with low noise, then three fading clicks of noise at 1.5–1.2 kHz (the ball settling in the pocket). Scratch: the thunk (160→90 Hz), then a triangle sliding down 330→150 Hz |
 | Mini Golf (November 2026: its own, in place of the shared clack, cushion, bumper, plop, clink, ding and thud) | `golfPutt` / `golfPuttSoft` / `golfKnock` / `golfKnockSoft` / `golfBoing` / `poolTick` / `poolClack` / `golfLip` / `golfCup` / `golfSplash` / `golfSand` / `won` | Each from its event in the putt's recording, once, on both phones: the putter on the ball as the shot starts (the soft one under 30% of the meter; played a little higher for a harder putt); the ball on a wall or the kerb (soft at 14 units a second or less, else full, a little higher the harder); a post kicking the ball off (higher the faster the ball came); the two balls meeting (Pool's tick or clack); a lip-out (the rim's rattle as the ball hops it); the ball dropping into the cup (the result's buzz lands here), then the square's chime. A putt that rolls to a stop has no result sound | All synthesised, *varied* but the lip and the cup. Putt: 20 ms of noise at 3 kHz over a triangle falling 620→420 Hz with a 1250 Hz blip (soft: 2.6 kHz, 560→420 Hz, quieter). Knock: a triangle falling 330→210 Hz over low-passed noise (soft: 300→220 Hz, half as loud). Boing: a tick of noise, a sine rising 250→620 Hz, then a triangle falling 620→400 Hz. Lip: three fading ticks of noise at 1.8 kHz, each with a triangle 880→700 Hz. Cup: a sine thunk 300→150 Hz with low noise, three fading clicks of noise at 2–1.7 kHz (the ball rattling in the cup), a soft 190→150 Hz settle. The terrain (December 2026): a ball into the water, `golfSplash` (low-passed noise at 900 Hz with a sine falling 420→160 Hz, then four fading drops of noise at 2.4–1.65 kHz; the error buzz); a ball running into sand, `golfSand` (a soft band of noise at 3.2 kHz over low noise at 1.4 kHz); a windmill's blade, the knock |
 | Bowling (November 2026: its own, in place of the shared thud, ding and `strike`) | `bowlRoll` / `bowlHit` / `bowlCrash` / `pinHit` / `bowlPit` / `bowlGutter` / `bowlSweep` / `bowlStrike` | The roll, from its recording's events, once each, on both phones: the ball's rumble down the lane from the third tap (each of the three taps stopping a meter ticks with the shared `mark`; played faster for a faster ball, so its pitch and length go with the speed); its crash into the rack (the result's buzz lands here); a roll that takes eight or more adds the rack going over; the pins against each other after it (the first seven); the ball and up to three pins dropping into the pit; a gutter ball (the error buzz); the sweep as the pins settle; a strike's fanfare. The square's chime when it is won | All synthesised. Roll: lowpass noise 150→240 Hz over a 60→82 Hz sine with faint board ticks, 1.15 s; hit: a wooden crack, bandpass noise 1250 Hz over a triangle 310→190 Hz and a 115→70 Hz thump; crash: seven staggered clacks falling 2100→1100 Hz over a lowpass wash; pit: a dull 96→56 Hz thump, *varied*; gutter: a hollow triangle clunk 170→95 Hz and a low run of noise; sweep: a soft lowpass whirr 620→300 Hz and a clunk; strike: the four rising notes of `strike` |
-| Dash, Lane Rush | `beep` / `go` / `jump` / `skid` / `crash` / `sparkle` / `thud` / `ding` | The 3-2-1 count and go; a jump (Dash) or a lane change's tyres (Lane Rush) from the tap or swipe; the tumble or spin-out; then the result, for both phones: a thud (a crash) or a sparkle (the finish) as it shows, and a ding as the bar lands at the new distance | Beep: a short 880 Hz square; go: two rising squares; jump: a triangle sweeping up 420→900 Hz; skid: a band of noise falling 2200→900 Hz; crash: a noise burst over a low falling sine |
+| Dash, Lane Rush | `beep` / `go` / `jump` / `skid` / `crash` / `sparkle` / `thud` / `ding` | The 3-2-1 count and go; a jump (Dash) or a lane change's tyres (Lane Rush) from the tap or swipe; the tumble or spin-out; then the result, for both phones: a thud (a crash) or a sparkle (the finish) as it shows, and a ding as the bar lands at the new distance | Beep: a short 880 Hz square; go: the palette's tick, tick, tock on a woodblock; jump: a triangle sweeping up 420→900 Hz; skid: a band of noise falling 2200→900 Hz; crash: a noise burst over a low falling sine |
 | Dash, Lane Rush, Flap, Chopper (November 2026: a run's own events) | `runLand` / `runPass` / `runWhoosh` / `rotor` | Dash: the feet back on the track after every jump (new: a soft low pat, a sine falling 170→95 Hz with a touch of lowpass noise, *varied*); Flap: through a post's gap (new: two quick rising triangle pips, 990 then 1320 Hz); Lane Rush and Chopper: a row of traffic or a block going by (new: a short rush of air, bandpass noise falling 2400→600 Hz, *varied*). Each once as it happens in a run played here, and from the log at its step in someone else's replay (`ui/runfx.js` `runEvents`). Chopper's rotor now also sounds in someone else's replay while they held (the loop follows the replay; Skip cuts it). Quieter than the presses (levels .22 to .3 against .4) | Synthesised |
 | Odd One Out | `reveal` / `tap` / `ding` / `thud` / `pop` | Reveal (Codebreaker's reveal); a tile pressed (the tap: this phone's own pick at once; for someone else's pick: their reveal, then their tap); found (ding, as the tile's green ring and tick land) / not that one or out of time (thud); a find's point landing on its pip (`pop`, 0.3 s after the ding) | As above |
 | Sky Hop, Scoop Stack, Pinball | `go` | Start (the runners' go); for someone else's attempt, as its replay begins | As above |

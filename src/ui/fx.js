@@ -18,7 +18,7 @@ import { REDUCED, WAAPI, app, lastView, state } from './app.js';
 import { attPre } from './attention.js';
 import { claimHaptic, mySide } from './haptics.js';
 import { shownSq } from './chaos.js';
-import { BOARD_BURST, DRAW_MS, DRAW_SHUFFLE } from './board.js';
+import { DRAW_MS, DRAW_SHUFFLE } from './board.js';
 import { fingPre } from './finger.js';
 import { runPre } from './runner.js';
 import { hopToken } from './track.js';
@@ -223,7 +223,7 @@ export function drawFx(f) {
   const z = zoomLeft();                                               // (back from the square: the stamp waits for the zoom-out to land in its square)
   startFx('draw', state.drawId, performance.now() + z);
   const s = 1000 * durRate('ui'), zs = z / 1000;
-  SND.play('stamp', { vol: 0.6, at: zs });
+  SND.play('thump', { at: zs });   // (the Draw stamp coming down: the claim's thump without its chord)
   SND.play('cardSlide', { at: zs + DRAW_SHUFFLE[0] / s }); SND.play('cardSlide', { at: zs + (DRAW_SHUFFLE[0] + 90) / s, rate: 1.12 }); SND.play('cardFlip', { at: zs + DRAW_SHUFFLE[1] / s });
   return true;
 }
@@ -241,7 +241,7 @@ export function stampFx(elapsed) {                                   // elapsed:
   if (elapsed > 200) return;
   devStep('claim');                                                    // (the first-run funnel: the first claim on this phone's screen, once)
   const zs = z / 1000;
-  SND.play('stamp', { at: zs }); SND.play('burst', { at: zs + dur(BOARD_BURST[0]) / 1000 }); SND.play('burst', { at: zs + dur(BOARD_BURST[1]) / 1000 });
+  SND.play('stamp', { at: zs });   // (one sound for the claim: the thump and its rolled chord cover the bursts popping in)
   const owner = state.squares[state.stamp] && state.squares[state.stamp].owner, i = state.stamp;
   if (z > 0) setTimeout(() => claimHaptic(owner), z); else claimHaptic(owner);   // (one buzz with the stamp: claimed, or lost to the other side: ui/haptics.js)
   setTimeout(() => { const sq = app.querySelector(`.board .sq:nth-child(${i + 1})`); shake(state.winner ? 1.3 : 1); confetti(state.winner ? 40 : 18, sq && sq.isConnected ? sq : null); }, z + dur(120));   // (as the mark lands)

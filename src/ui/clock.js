@@ -21,6 +21,10 @@ import { devError } from '../net/tracking.js';
 import { applyPending } from '../net/room.js';
 
 /* ----- the turn clock: a deadline in server time on the record, so both phones count the same; either may call it ----- */
+// The clock's last ten seconds: a woodblock a second, and for the last three a higher one that climbs a step each
+// second (E, G, A: the palette's key), so the end is heard coming.
+const TICK_UP = { 3: 1, 2: 2 ** (3 / 12), 1: 2 ** (5 / 12) };
+function clockTick(sec) { if (sec <= 3) SND.play('tickLoud', { rate: TICK_UP[sec] || 1 }); else SND.play('tickSoft'); }
 export function clockLeft() {
   if (state.sc) return scClockLeft();                         // Super Chaos: the round's clock (this phone's, in a friend room too)
   const t = state.timer, dl = clockDeadline(t);                 // (not started yet: the full time shows until this turn's player has seen the move before it)
@@ -69,7 +73,7 @@ export function tick() {
     el.classList.toggle('low', left != null && left <= 10000);
     el.classList.toggle('att', attemptClock());
     el.classList.toggle('held', !!state.online && !connected);
-    if (left != null && left <= 10000 && left > 0) { const sec = Math.ceil(left / 1000); if (sec !== tickSec) { tickSec = sec; SND.play(sec <= 3 ? 'tickLoud' : 'tickSoft'); } }
+    if (left != null && left <= 10000 && left > 0) { const sec = Math.ceil(left / 1000); if (sec !== tickSec) { tickSec = sec; clockTick(sec); } }
     else tickSec = null;
   }
   incCheck();
@@ -80,7 +84,7 @@ export function tick() {
     const on = p === state.turn && !state.winner;
     e.textContent = fmtClock(ml[p]);
     e.classList.toggle('on', on); e.classList.toggle('low', on && ml[p] <= 30000); e.classList.toggle('held', !!state.online && !connected);
-    if (on && ml[p] <= 10000 && ml[p] > 0) { const sec = Math.ceil(ml[p] / 1000); if (sec !== tickSec) { tickSec = sec; SND.play(sec <= 3 ? 'tickLoud' : 'tickSoft'); } }
+    if (on && ml[p] <= 10000 && ml[p] > 0) { const sec = Math.ceil(ml[p] / 1000); if (sec !== tickSec) { tickSec = sec; clockTick(sec); } }
   }
   const wl = document.querySelector('.wband .wleft');
   if (wl) wl.textContent = fmtClock(clockLeft() || 0);          // the waiting band's countdown (board.js)

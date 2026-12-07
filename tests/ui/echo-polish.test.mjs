@@ -96,5 +96,5 @@ test('the stylesheet carries the console (pads in colours that are no player\'s)
   const padCss = css.split('\n').find(l => l.startsWith('.epad.k0 {'));
   assert.doesNotMatch(padCss, /--x\b|--o\b|--cr\b|--cy\b|#e5432a|#f6c21b/, 'no pad in X\'s red or O\'s yellow');
   const src = fs.readFileSync(new URL('../../src/audio/sound.js', import.meta.url), 'utf8');
-  for (const n of ['tone', 'ding', 'buzz']) assert.match(src, new RegExp(`^def\\('${n}',`, 'm'));
+  for (const n of ['tone', 'ding', 'buzz']) assert.match(src, new RegExp(`^(def|syn)\\('${n}',`, 'm'));   // (ding and buzz are the shared palette's: syn)
 });

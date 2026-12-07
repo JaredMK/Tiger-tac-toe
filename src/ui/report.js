@@ -33,7 +33,7 @@ export function openReport(where) {
   dlg.addEventListener('click', async e => {
     const b = e.target.closest('[data-rep]');
     if (!b || busy) return;
-    SND.play('click');
+    SND.play('tap');
     if (b.dataset.rep !== 'send') { closeReport(); return; }
     const ta = card.querySelector('textarea');
     if (ta) note = ta.value;

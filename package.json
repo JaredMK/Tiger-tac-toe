@@ -11,6 +11,7 @@
     "smoke:emulator": "node scripts/sync-functions.js && firebase emulators:exec --only auth,database,functions --project demo-tic-tac-chaos \"node scripts/smoke-emulator.js\"",
     "tune-ai": "node scripts/tune-ai.js",
     "share-images": "node scripts/make-share-images.js",
+    "sound-mix": "node scripts/sound-mix.js",
     "app-icons": "node scripts/make-app-icons.js",
     "app-shots": "node scripts/app-screenshots.js",
     "deploy:staging": "node scripts/deploy-staging.js",

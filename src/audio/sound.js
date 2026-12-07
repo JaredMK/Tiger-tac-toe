@@ -11,6 +11,8 @@ import { hexLen } from '../ui/fx.js';
 import { mySide } from '../ui/haptics.js';
 import { isRace, raceFlashHide, raceView } from '../core/race.js';
 import { endKind } from '../ui/screens/win.js';
+import { MIX } from './mix.js';
+import { shape, synth } from './synth.js';
 
 /* ===================== sound =====================
  * One sound manager for every effect. Nothing is an audio file: each sound is synthesised here with the
@@ -32,7 +34,7 @@ import { endKind } from '../ui/screens/win.js';
  * never from drawing the screen, and each event starts its sounds once.
  */
 export const SFX = {};                                             // name -> { dur, level, vary, make(c, out, t) }
-export const SND = { ctx: null, out: null, bufs: {}, muted: false, volume: 1, loaded: false, log: [], down: false, ever: false, made: 0, events: [], report: null };
+export const SND = { ctx: null, out: null, vol: null, bufs: {}, muted: false, volume: 1, loaded: false, log: [], down: false, ever: false, made: 0, events: [], report: null };
 // One tone: a sine, triangle or square, optionally gliding from f to o.to over its length.
 function sfxTone(c, d, t, f, dur, o = {}) {
   const n = c.createOscillator(), g = c.createGain(), v = o.vol == null ? 0.5 : o.vol;
@@ -62,21 +64,19 @@ function sfxNoise(c, d, t, dur, o = {}) {
 // each time (for the sounds that repeat: taps, hops, ticks), so they do not feel mechanical.
 // live: made by oscillators each time it plays (make(c, out, t, rate)), never rendered.
 const def = (name, dur, make, o = {}) => { SFX[name] = { dur, level: o.level == null ? 0.6 : o.level, vary: !!o.vary, live: !!o.live, make }; };
+// A sound of the shared palette: made sample by sample in audio/synth.js (its recipe there, under the same name),
+// in one key and one family of timbres. Only a sound with no pitch of its own (a tap) may vary.
+const syn = (name, dur, o = {}) => { SFX[name] = { dur, level: 0.4, vary: !!o.vary, live: false, synth: true }; };
 // ---- interface
-def('tap', 0.09, (c, d, t) => { sfxTone(c, d, t, 640, .07, { to: 430, vol: .5, type: 'triangle' }); sfxNoise(c, d, t, .02, { f: 2600, vol: .25 }); }, { level: .4, vary: true });
+syn('tap', 0.06, { vary: true });
 def('key', 0.06, (c, d, t) => sfxTone(c, d, t, 1400, .04, { to: 1100, vol: .5, type: 'triangle' }), { level: .3, vary: true });
 // Comic Chaos's interface sounds (comic.css): punchy blips. A panel pressed is a blip with a click; an option picked
 // (a side, a level, the mini-games line) a quick rising pip-pip; going back a falling zip; the one big action (Start,
 // Rematch, Find Match again, Practice again, Play again) the bam: a snare-like burst, a low punch and a bright stab.
-def('ccBlip', 0.1, (c, d, t) => { sfxTone(c, d, t, 520, .07, { to: 300, vol: .45, type: 'square' }); sfxTone(c, d, t, 1040, .04, { to: 700, vol: .18, type: 'triangle' }); sfxNoise(c, d, t, .018, { f: 3200, q: 1.2, vol: .3 }); }, { level: .38, vary: true });
-def('ccPick', 0.15, (c, d, t) => { sfxTone(c, d, t, 740, .05, { vol: .4, type: 'square' }); sfxTone(c, d, t + .06, 1110, .07, { vol: .4, type: 'square' }); sfxNoise(c, d, t, .012, { f: 4000, q: 1.5, vol: .2 }); }, { level: .36, vary: true });
-def('ccBack', 0.2, (c, d, t) => { sfxTone(c, d, t, 900, .16, { to: 260, vol: .4, type: 'square' }); sfxNoise(c, d, t, .14, { f: 2600, to: 700, q: 1.4, vol: .25 }); }, { level: .4 });
-def('ccBam', 0.55, (c, d, t) => {
-  sfxNoise(c, d, t, .16, { f: 1800, q: .6, vol: .7, att: .002 });
-  sfxTone(c, d, t, 170, .3, { to: 48, vol: .9, att: .002 });
-  [523, 659, 784, 1046].forEach(f => sfxTone(c, d, t + .015, f, .38, { vol: .16, type: 'square', att: .004 }));
-  sfxNoise(c, d, t + .02, .3, { f: 5200, to: 2200, q: .8, vol: .18 });
-}, { level: .6 });
+syn('ccBlip', 0.06, { vary: true });
+syn('ccPick', 0.14);
+syn('ccBack', 0.11);
+syn('ccBam', 0.34);
 def('toggle', 0.16, (c, d, t) => { sfxTone(c, d, t, 660, .07, { vol: .5, type: 'triangle' }); sfxTone(c, d, t + .06, 880, .09, { vol: .5, type: 'triangle' }); }, { level: .45 });
 def('pop', 0.14, (c, d, t) => { sfxTone(c, d, t, 620, .13, { to: 980, vol: .4, att: .006 }); sfxTone(c, d, t + .03, 1240, .06, { vol: .12 }); }, { level: .4, vary: true });   // a reaction, sent or received
 def('select', 0.26, (c, d, t) => [523, 659, 784].forEach((f, i) => sfxTone(c, d, t + i * .06, f, .14, { vol: .4, type: 'triangle' })), { level: .45 });
@@ -84,32 +84,32 @@ def('deselect', 0.26, (c, d, t) => [784, 659, 523].forEach((f, i) => sfxTone(c, 
 def('back', 0.22, (c, d, t) => { sfxTone(c, d, t, 620, .18, { to: 330, vol: .4 }); sfxNoise(c, d, t, .16, { f: 900, to: 500, filter: 'lowpass', vol: .2 }); }, { level: .45 });
 def('open', 0.22, (c, d, t) => sfxTone(c, d, t, 330, .18, { to: 660, vol: .4 }), { level: .45 });
 def('close', 0.2, (c, d, t) => sfxTone(c, d, t, 660, .16, { to: 330, vol: .4 }), { level: .45 });
-def('error', 0.3, (c, d, t) => { sfxTone(c, d, t, 150, .26, { type: 'square', to: 120, vol: .3 }); sfxTone(c, d, t, 156, .26, { type: 'square', to: 124, vol: .25 }); }, { level: .45 });
+syn('error', 0.2);
 def('copy', 0.2, (c, d, t) => { sfxNoise(c, d, t, .02, { f: 3000, vol: .6 }); sfxTone(c, d, t + .01, 1500, .07, { vol: .4, type: 'triangle' }); sfxTone(c, d, t + .08, 1900, .08, { vol: .4, type: 'triangle' }); }, { level: .5 });
 def('join', 0.36, (c, d, t) => { sfxTone(c, d, t, 523, .15, { vol: .4, type: 'triangle' }); sfxTone(c, d, t + .1, 784, .24, { vol: .45, type: 'triangle' }); }, { level: .55 });
 def('found', 0.55, (c, d, t) => [523, 659, 784, 1046].forEach((f, i) => sfxTone(c, d, t + i * .07, f, .22, { vol: .35, type: 'triangle' })), { level: .6 });
 // ---- the board
 def('spot', 0.4, (c, d, t) => { sfxTone(c, d, t, 880, .36, { vol: .25, att: .12 }); sfxTone(c, d, t, 1320, .28, { vol: .1, att: .12 }); }, { level: .4 });
-def('yourTurn', 0.32, (c, d, t) => { sfxTone(c, d, t, 659, .2, { vol: .3, att: .008 }); sfxTone(c, d, t, 1318, .1, { vol: .05, att: .006 }); sfxTone(c, d, t + .09, 988, .22, { vol: .28, att: .008 }); sfxTone(c, d, t + .09, 1976, .1, { vol: .04, att: .006 }); }, { level: .38 });   // your turn: a soft rising fifth, bell-like (ui/turns.js turnAlert)
+syn('yourTurn', 0.36);
 def('turn', 0.42, (c, d, t) => { sfxTone(c, d, t, 260, .24, { to: 620, vol: .5, att: .01 }); sfxTone(c, d, t + .18, 900, .2, { vol: .2, type: 'triangle' }); }, { level: .5 });
-def('stamp', 0.42, (c, d, t) => { sfxTone(c, d, t, 130, .38, { to: 55, vol: .9, att: .002 }); sfxNoise(c, d, t, .12, { f: 500, filter: 'lowpass', vol: .6, att: .002 }); }, { level: .9 });
-def('burst', 0.1, (c, d, t) => { sfxNoise(c, d, t, .07, { f: 1600, q: .7, vol: .5 }); sfxTone(c, d, t, 900, .1, { to: 1800, vol: .35, type: 'triangle' }); }, { level: .5, vary: true });
+syn('stamp', 0.62);
+syn('thump', 0.16);
 def('reset', 0.6, (c, d, t) => { sfxTone(c, d, t, 520, .42, { to: 240, vol: .5, type: 'triangle' }); sfxNoise(c, d, t + .1, .2, { f: 600, to: 300, filter: 'lowpass', vol: .2 }); }, { level: .5 });
 def('swish', 0.42, (c, d, t) => { sfxNoise(c, d, t, .35, { f: 600, to: 3200, q: 1.5, vol: .5 }); sfxTone(c, d, t + .1, 700, .2, { to: 1400, vol: .15, type: 'triangle' }); }, { level: .55 });
-def('won', 0.5, (c, d, t) => [659, 784, 988].forEach((f, i) => sfxTone(c, d, t + i * .08, f, .25, { vol: .35, type: 'triangle' })), { level: .6 });
-def('winFanfare', 1.3, (c, d, t) => { [523, 659, 784, 1046].forEach((f, i) => sfxTone(c, d, t + i * .12, f, .25, { vol: .4, type: 'triangle' })); [523, 659, 784].forEach(f => sfxTone(c, d, t + .5, f, .75, { vol: .22 })); }, { level: .65 });
-def('loss', 0.85, (c, d, t) => { sfxTone(c, d, t, 392, .3, { to: 294, vol: .4, type: 'triangle' }); sfxTone(c, d, t + .25, 330, .55, { to: 247, vol: .4, type: 'triangle' }); }, { level: .55 });
+syn('won', 0.52);
+syn('winFanfare', 1.5);
+syn('loss', 1.05);
 def('tie', 0.9, (c, d, t) => [392, 494, 587].forEach(f => sfxTone(c, d, t, f, .8, { vol: .2, att: .02 })), { level: .5 });
 // ---- Speed (the player's Animation setting): the board's sounds, snappier (SND.play takes name_s when there is one)
 def('swish_s', 0.28, (c, d, t) => { sfxNoise(c, d, t, .22, { f: 700, to: 3600, q: 1.5, vol: .5 }); sfxTone(c, d, t + .06, 760, .14, { to: 1500, vol: .15, type: 'triangle' }); }, { level: .55 });
 def('reset_s', 0.4, (c, d, t) => { sfxTone(c, d, t, 560, .28, { to: 240, vol: .5, type: 'triangle' }); sfxNoise(c, d, t + .06, .16, { f: 600, to: 300, filter: 'lowpass', vol: .2 }); }, { level: .5 });
-def('won_s', 0.38, (c, d, t) => [659, 784, 988].forEach((f, i) => sfxTone(c, d, t + i * .055, f, .2, { vol: .35, type: 'triangle' })), { level: .6 });
-def('winFanfare_s', 1.0, (c, d, t) => { [523, 659, 784, 1046].forEach((f, i) => sfxTone(c, d, t + i * .08, f, .2, { vol: .4, type: 'triangle' })); [523, 659, 784].forEach(f => sfxTone(c, d, t + .34, f, .6, { vol: .22 })); }, { level: .65 });
-def('stamp_s', 0.32, (c, d, t) => { sfxTone(c, d, t, 150, .28, { to: 55, vol: .9, att: .002 }); sfxNoise(c, d, t, .09, { f: 650, filter: 'lowpass', vol: .7, att: .002 }); }, { level: .9 });
+syn('won_s', 0.47);
+syn('winFanfare_s', 1.09);
+syn('stamp_s', 0.46);
 // ---- the clock
-def('tickSoft', 0.06, (c, d, t) => sfxTone(c, d, t, 1000, .03, { vol: .4 }), { level: .3, vary: true });
-def('tickLoud', 0.08, (c, d, t) => sfxTone(c, d, t, 1400, .05, { vol: .6 }), { level: .55, vary: true });
-def('buzz', 0.5, (c, d, t) => { sfxTone(c, d, t, 220, .42, { type: 'sawtooth', to: 170, vol: .3 }); sfxNoise(c, d, t, .3, { f: 800, filter: 'lowpass', vol: .2 }); }, { level: .6 });
+syn('tickSoft', 0.05);
+syn('tickLoud', 0.06);
+syn('buzz', 0.26);
 def('randomMove', 0.36, (c, d, t) => [0, .1, .2].forEach(o => sfxTone(c, d, t + o, 900, .05, { vol: .4, type: 'triangle' })), { level: .45 });
 // ---- the mini-games
 def('mark', 0.14, (c, d, t) => { sfxNoise(c, d, t, .12, { f: 2600, q: 3, vol: .55 }); sfxTone(c, d, t, 320, .1, { to: 260, vol: .2, type: 'triangle' }); }, { level: .5, vary: true });
@@ -126,11 +126,11 @@ def('tileG', 0.18, (c, d, t) => { sfxTone(c, d, t, 660, .14, { vol: .5, type: 't
 def('tileY', 0.16, (c, d, t) => sfxTone(c, d, t, 520, .14, { vol: .5, type: 'triangle' }), { level: .5 });
 def('tileX', 0.12, (c, d, t) => sfxTone(c, d, t, 330, .1, { to: 280, vol: .4, type: 'triangle' }), { level: .45 });
 def('solve', 0.6, (c, d, t) => [784, 988, 1175].forEach((f, i) => sfxTone(c, d, t + i * .09, f, .3, { vol: .35, type: 'triangle' })), { level: .6 });
-def('ding', 0.5, (c, d, t) => { sfxTone(c, d, t, 1046, .5, { vol: .4 }); sfxTone(c, d, t, 1568, .35, { vol: .15 }); }, { level: .55 });
+syn('ding', 0.3);
 def('shipBell', 0.42, (c, d, t) => { sfxNoise(c, d, t, .02, { f: 3200, q: 2, vol: .3, att: .001 }); sfxTone(c, d, t, 880, .4, { vol: .34, att: .002 }); sfxTone(c, d, t, 2428, .22, { vol: .13, att: .002 }); sfxTone(c, d, t, 1765, .3, { vol: .09, type: 'triangle', att: .002 }); }, { level: .45 });   // Ship, Captain & Crew: a die set aside reaches its place on the deck (a small brass bell: a struck click and its ring; played higher for the captain, higher again for the crew)
 def('diceWin', 0.9, (c, d, t) => { [523, 659, 784, 1047].forEach((f, i) => sfxTone(c, d, t + i * .1, f, .22, { vol: .4, type: 'triangle' })); [2093, 2637, 3136].forEach((f, i) => sfxTone(c, d, t + .45 + i * .08, f, .12, { vol: .18 })); }, { level: .6 });   // Craps: the point made (a hop-and-spin arpeggio, then sparkles)
 def('diceLose', 0.9, (c, d, t) => { sfxTone(c, d, t, 392, .7, { to: 130, vol: .45, type: 'sawtooth' }); sfxNoise(c, d, t + .55, .3, { f: 500, to: 150, filter: 'lowpass', vol: .3 }); }, { level: .5 });   // Craps: a crap-out (a deflating slide down, a sigh)
-def('thud', 0.22, (c, d, t) => { sfxTone(c, d, t, 120, .2, { to: 70, vol: .6 }); sfxNoise(c, d, t, .1, { f: 400, filter: 'lowpass', vol: .4 }); }, { level: .55 });
+syn('thud', 0.14);
 // Pool (November 2026): the cue on the white (a chalky tock, soft or full), two balls meeting (a tick, a clack, the crack of a hard hit), a cushion (soft or full), a ball dropping into a pocket (a thunk and its rattle in the bag), the white going down (the thunk and a falling tone)
 def('poolCue', 0.12, (c, d, t) => { sfxNoise(c, d, t, .028, { f: 2600, q: 3, vol: .6, att: .001 }); sfxTone(c, d, t, 340, .08, { to: 190, vol: .5, type: 'triangle', att: .002 }); }, { level: .55, vary: true });
 def('poolCueSoft', 0.1, (c, d, t) => { sfxNoise(c, d, t, .022, { f: 2200, q: 3, vol: .45, att: .001 }); sfxTone(c, d, t, 300, .06, { to: 200, vol: .4, type: 'triangle', att: .002 }); }, { level: .3, vary: true });
@@ -213,7 +213,7 @@ def('dartThrow', 0.2, (c, d, t) => { sfxNoise(c, d, t, .17, { f: 1500, to: 4200,
 def('dartBull', 0.42, (c, d, t) => { sfxNoise(c, d, t, .06, { f: 800, q: 1.1, vol: .55 }); sfxTone(c, d, t, 150, .24, { to: 90, vol: .6, type: 'triangle' }); sfxTone(c, d, t + .03, 1320, .3, { vol: .22 }); sfxTone(c, d, t + .03, 1980, .22, { vol: .12 }); }, { level: .65 });   // a dart in the bullseye: a deeper thunk and a bright ring
 def('dartQuiver', 0.24, (c, d, t) => { for (let k = 0; k < 4; k++) sfxTone(c, d, t + k * .045, 420 - k * 30, .05, { to: 330 - k * 30, type: 'triangle', vol: .16 * Math.pow(.62, k) }); }, { level: .3 });   // the dart quivers where it stuck: a short fading twang
 def('beep', 0.12, (c, d, t) => sfxTone(c, d, t, 880, .1, { vol: .35, type: 'square', att: .003 }), { level: .45 });   // the runners' countdown: 3, 2, 1
-def('go', 0.3, (c, d, t) => { sfxTone(c, d, t, 1320, .12, { vol: .4, type: 'square', att: .003 }); sfxTone(c, d, t + .1, 1760, .18, { vol: .4, type: 'square', att: .003 }); }, { level: .5 });   // ...go!
+syn('go', 0.3);
 def('jump', 0.16, (c, d, t) => sfxTone(c, d, t, 420, .14, { to: 900, vol: .4, type: 'triangle' }), { level: .4 });   // Dash: a spring up
 def('crash', 0.5, (c, d, t) => { sfxNoise(c, d, t, .3, { f: 900, to: 150, q: 1, vol: .6 }); sfxTone(c, d, t, 160, .35, { to: 50, vol: .6 }); }, { level: .6 });   // a tumble or a spin-out
 def('skid', 0.3, (c, d, t) => sfxNoise(c, d, t, .28, { f: 2200, to: 900, q: 2, vol: .45 }), { level: .4 });   // Lane Rush: tyres on a lane change
@@ -384,15 +384,31 @@ def('pshStar', 0.5, (c, d, t) => { sfxTone(c, d, t, 2600, .14, { vol: .35, att: 
 def('pshGone', 0.2, (c, d, t) => { sfxTone(c, d, t, 420, .17, { to: 150, vol: .45, type: 'triangle', att: .004 }); sfxNoise(c, d, t, .05, { f: 600, filter: 'lowpass', vol: .25, att: .002 }); }, { level: .4 });
 
 // Renders every sound into a buffer, one after another (quick, and gentle on a phone). Runs at page load.
+// The mix (audio/mix.js, written by scripts/sound-mix.js: never by hand): each sound's peak is set so that its
+// loudness, not its peak, sits where its importance puts it (a tap the quietest, the match's win the loudest),
+// and a sound a phone speaker cannot play, or one too bright, is shaped first (synth.js `shape`). A sound the
+// table lacks keeps its own `level` (tests/ui/sound-mix.test.mjs fails until the script has been run for it).
+// window.TTC_SOUND_RAW: the sounds as they are before the mix (the script measures those).
+function mixed(name, x) {
+  const s = SFX[name], m = typeof window !== 'undefined' && window.TTC_SOUND_RAW ? null : MIX[name];
+  if (m && m[1]) x.set(shape(x, m[1]));
+  let peak = 0; for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+  const to = m ? m[0] : s.level;
+  if (peak > 0) for (let i = 0; i < x.length; i++) x[i] *= to / peak;
+}
 SND.load = function () {
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!OC) return Promise.resolve();
   return Object.keys(SFX).filter(name => !SFX[name].live).reduce((p, name) => p.then(() => new Promise(done => {
     const s = SFX[name], oc = new OC(1, Math.ceil(s.dur * 44100), 44100);
+    if (s.synth) {                                                  // (the palette's: its samples made in plain arithmetic)
+      const x = synth(name), buf = oc.createBuffer(1, x.length, 44100);
+      mixed(name, x); buf.getChannelData(0).set(x);
+      SND.bufs[name] = buf; setTimeout(done, 0); return;
+    }
     oc.oncomplete = e => {
-      const buf = e.renderedBuffer, x = buf.getChannelData(0);
-      let peak = 0; for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
-      if (peak > 0) for (let i = 0; i < x.length; i++) x[i] *= s.level / peak;   // balanced: each sound peaks at its own level
+      const buf = e.renderedBuffer;
+      mixed(name, buf.getChannelData(0));
       SND.bufs[name] = buf; done();
     };
     s.make(oc, oc.destination, 0);
@@ -438,7 +454,17 @@ function makeCtx(why, tap) {
   const old = SND.ctx;
   if (old) { old.onstatechange = null; try { old.close().catch(() => {}); } catch (e) { /* gone already */ } }
   SND.ctx = c; SND.made = nowMs(); madeTap = !!tap; ran = c.state === 'running'; probe = null;
-  SND.out = c.createGain(); SND.out.gain.value = 0.9 * SND.volume; SND.out.connect(c.destination);   // (the player's volume: Settings)
+  // Every sound goes into SND.out; from there a gentle high-pass (the rumble under 110 Hz, which no phone speaker
+  // plays and which only eats headroom), a limiter just under full scale (so nothing clips, however many sounds
+  // land together), then the player's volume (Settings).
+  SND.out = c.createGain(); SND.vol = c.createGain(); SND.vol.gain.value = 0.9 * SND.volume; SND.vol.connect(c.destination);
+  let tail = SND.out;
+  try {
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 110; hp.Q.value = 0.707; tail.connect(hp); tail = hp;
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -1.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12; tail.connect(lim);
+    const trim = c.createGain(); trim.gain.value = 0.906; lim.connect(trim); tail = trim;   // (the node adds its own make-up gain, 0.86 dB at these settings: taken back off, so one sound alone plays at the mix's level)
+  } catch (e) { tail = SND.out; try { SND.out.disconnect(); } catch (e2) { /* nothing connected yet */ } }   // (a browser without them: straight through)
+  tail.connect(SND.vol);
   let started = false;
   c.onstatechange = () => {
     if (SND.ctx !== c) return;
@@ -567,7 +593,7 @@ SND.setVolume = function (pct) {
   const v = Math.max(0, Math.min(100, Math.round(Number(pct))));
   if (!Number.isFinite(v)) return;
   SND.volume = v / 100;
-  try { if (SND.out && SND.ctx) SND.out.gain.setTargetAtTime(0.9 * SND.volume, SND.ctx.currentTime, 0.02); } catch (e) { /* (no context yet: the next one starts at it) */ }
+  try { if (SND.vol && SND.ctx) SND.vol.gain.setTargetAtTime(0.9 * SND.volume, SND.ctx.currentTime, 0.02); } catch (e) { /* (no context yet: the next one starts at it) */ }
   try { localStorage.setItem(KEY + '.vol', String(v)); } catch (e) { /* no storage: this visit */ }
 };
 try { const v = Number(localStorage.getItem(KEY + '.vol')); if (localStorage.getItem(KEY + '.vol') != null && Number.isFinite(v)) SND.volume = Math.max(0, Math.min(100, v)) / 100; } catch (e) { /* no storage: full volume */ }
