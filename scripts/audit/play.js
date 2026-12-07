@@ -139,7 +139,7 @@ srv.listen(0, '127.0.0.1', async () => {
     for (;;) {
       const t = queue.shift(); if (!t) return;
       const X = await seat(b, url, t, 'X', { throttle: THROTTLE, shots: true, turns: QUICK ? 4 : 7, capMs: QUICK ? 60000 : 150000 });
-      const O = QUICK ? { turns: 0 } : await seat(b, url, t, 'O', { throttle: false, shots: false, turns: 4, capMs: 70000 });
+      const O = QUICK ? { turns: 0, pageErrors: [] } : await seat(b, url, t, 'O', { throttle: false, shots: false, turns: 4, capMs: 70000 });
       const over = a => a.filter(x => x.ms > 50), worst = a => a.reduce((m, x) => Math.max(m, x.ms), 0);
       const res = { type: t, name: E.INFO[t].name, size: `${W}x${H}`, throttle: THROTTLE ? 4 : 1,
         X: { turns: X.turns, winner: X.winner, ms: X.ms, stuck: X.stuck, refused: X.refused, pageErrors: X.pageErrors, errs: X.errs, shots: X.shots },
