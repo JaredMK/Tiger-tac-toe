@@ -182,6 +182,13 @@ main.scr.cc { overflow: clip; }
 .cc .menu-card > .pn { height: clamp(58px, calc(10 * var(--u)), 78px); }
 .cc.menu.first .menu-card > .pn.firstgo { height: clamp(84px, calc(15 * var(--u)), 112px); }
 .cc.menu.first .menu-card > .pn.firstgo > b { font-size: clamp(42px, 12vw, 56px); }   /* a first visit's one big Play (ui/onboard.js) */
+/* A first visit's menu (December 2026): the one Play and, under it, a small Log in link for a returning player: a quiet
+   underlined line on a flat white strip (never a panel: it is not the thing to press), 44px tall to tap. */
+.cc.menu.first .menu-card > .pn.firstgo .ptag { font-size: 18px; top: -18px; }
+.cc.menu.first .firstlog { align-self: center; min-height: 44px; margin-top: 10px; padding: 0 14px; border: 0; border-radius: 0; background: rgba(255, 255, 255, .78); color: var(--ink);
+  font: 700 16px/1 'Comic Neue', 'Patrick Hand', sans-serif; cursor: pointer; animation: ccinCap .3s cubic-bezier(.2, .9, .3, 1) backwards; animation-delay: calc(140ms + var(--k, 0) * 80ms); }
+.cc.menu.first .firstlog b { text-decoration: underline; text-underline-offset: 3px; }
+.cc.menu.first .firstlog:active { background: #fff; }
 .cc .menu-card > .notice { background: #fff; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 0; font: 400 17px/1 'Bangers', sans-serif; letter-spacing: .05em; padding: 5px 12px 2px; }
 .cc .menu-top .btn { border: 3px solid var(--ink) !important; border-radius: 0 !important; background: #fff; box-shadow: var(--cc-sh) !important; transform: skew(var(--cc-skew));
   font: 400 18px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding-top: 3px; animation: ccinR .45s cubic-bezier(.2, 1.3, .4, 1) backwards .1s; }
@@ -1099,3 +1106,18 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .pk.needpick:disabled { opacity: .45; }
 .human-scr.cc .hmways.hmsame { padding-top: 0; }
 .human-scr.cc .hmsame > .pn { min-height: 56px; }
+
+/* Your own profile (tap your name; December 2026, ui/screens/profile.js): a hub of three buttons, top to bottom, Game
+   History, Stats and Friends, each a panel with a taste of what it opens right under it (the 3 latest games, the overall
+   record, the friend played most). The panels are the things to press; what sits under each is flat or a list row. */
+.prof-scr.cc .phsec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 4px 0 20px; }
+.prof-scr.cc .phsec > .pn { min-height: 54px; width: calc(100% - 18px); }
+.prof-scr.cc .phsec > .pn > b { font-size: clamp(24px, calc(4.2 * var(--u)), 30px); }
+.prof-scr.cc .phsec > .pn[disabled] { opacity: .6; }
+.prof-scr.cc .phsec .phrecent { padding: 0 6px 4px 0; }
+.prof-scr.cc .phsec .phnone { margin: 0; min-height: 24px; }
+.prof-scr.cc .phsec .phrec .pjoin { display: none; }
+.prof-scr.cc .popp .pnm .ptagl { margin-left: 8px; font: 700 14px/1 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--muted); }
+.prof-scr.cc .popp .prk { color: var(--ink); }
+.prof-scr.cc .pfl { margin-bottom: 4px; }
+.prof-scr.cc .pfind { display: flex; justify-content: center; margin: 12px 0 6px; }

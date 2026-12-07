@@ -24,15 +24,15 @@ export function renderMenu() {
   // Find Match a small "soon" tag while the admin has it off, How to Play and Settings as small panels. The order of
   // the controls (and their data-act) is the menu's as ever.
   const held = holdingLocal();
-  const first = !held && !resumable && !activeElsewhere() && !acctLoading && !(acct.user && !acct.ready) && firstVisit(loggedIn() ? acct.profile : null);   // a first visit: one big Play, straight into the starter board (ui/onboard.js)
+  const first = !held && !resumable && !activeElsewhere() && !acctLoading && !(acct.user && !acct.ready) && !acct.user && !pendingMe() && firstVisit(null);   // a first visit (ui/onboard.js): one big Play alone, straight onto the starter board, and a small Log in; never with an account in or coming back
   return `<main class="scr menu cc loud${first ? ' first' : ''}">${rays()}${menuTop(first)}<div class="menu-card">
     <h1 class="title ccpunch"><span class="sr">Tic Tac Chaos</span><span class="ttop wob" aria-hidden="true">${'TIC TAC'.split('').map((c, k) => c === ' ' ? '<span>&nbsp;</span>' : `<span style="animation-delay:${(k * .09).toFixed(2)}s">${c}</span>`).join('')}</span><span class="chaos wob">${burstSvg('CHAOS!', 'w', 300, 150, 54)}</span></h1>
-    <div class="ccpals" aria-hidden="true"><span class="pal X">${toon('X')}</span>${bubble(first ? 'First time?' : "Who's playing?", '', 'ccpunch')}<span class="pal O">${toon('O')}</span></div>${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
-    ${first ? `${panel('first-go', 'Play!', { tag: 'start here', cls: 'k firstgo', k: 2, aria: 'Play: you against the computer' })}
-    ${panel('human-go', 'Play Human', { tag: '2 players', cls: 'r fr', k: 3 })}` : `${DEMO && held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
+    <div class="ccpals" aria-hidden="true"><span class="pal X">${toon('X')}</span>${bubble(first ? 'Welcome!' : "Who's playing?", '', 'ccpunch')}<span class="pal O">${toon('O')}</span></div>${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
+    ${first ? `${panel('first-go', 'Play!', { tag: 'First time? Play here', cls: 'k firstgo', k: 2, aria: 'First time? Play here: you against the computer' })}
+    <button class="firstlog" data-act="login" style="--k:4">Have an account? <b>Log in</b></button>` : `${DEMO && held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
     ${DEMO ? `${panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 })}
     ${storeLink('c', 3)}` : playPanels()}`}
-    <div class="ccsmall">${smallPanel('howto', CICON.help, 'How to play', { k: 5 })}${smallPanel('settings', CICON.cog, 'Settings', { cls: 'w fr', k: 6 })}</div>
+    ${first ? '' : `<div class="ccsmall">${smallPanel('howto', CICON.help, 'How to play', { k: 5 })}${smallPanel('settings', CICON.cog, 'Settings', { cls: 'w fr', k: 6 })}</div>`}
   </div><div class="menu-foot"><a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
 }
 // The ways to play (December 2026 rework): Play Computer; Play Human (Live or Daily: Random, Challenge a friend, Invite
@@ -50,7 +50,7 @@ function playPanels() {
 export let acctLoading = false;                     // a returning player's account is being fetched at start
 function menuTop(first) {
   const p = acct.profile, nf = loggedIn() ? requests().length : 0;   // (friend requests waiting: counted on the name, whose page lists them)
-  if (DEMO) return `<div class="menu-top"><div class="menu-left"></div></div>`;   // (the offline demo: no account, no lineup)
+  if (DEMO || first) return `<div class="menu-top"><div class="menu-left"></div></div>`;   // (the offline demo: no account, no lineup; a first visit: the one Play and its Log in link alone)
   const chip = loggedIn() ? (RATINGS_ENABLED ? `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(p.username)}, rating ${p.rating}"><span>${esc(p.username)}</span><b>${p.rating}</b></button>`
       : `<button class="btn chip in${nf ? ' req' : ''}" data-act="profile" aria-label="Your profile: ${esc(p.username)}${nf ? `, ${nf} friend request${nf === 1 ? '' : 's'}` : ''}"><span>${esc(p.username)}</span>${nf ? `<i class="sobadge chipb" aria-hidden="true">${nf}</i>` : ''}</button>`)
     : pendingMe() ? `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(pendingMe().username)}"><span>${esc(pendingMe().username)}</span></button>`   // (the last account on this phone, while its sign-in comes back: never "…")
@@ -58,7 +58,7 @@ function menuTop(first) {
     : acct.user || acctLoading ? '<button class="btn chip" disabled aria-label="Loading your account">…</button>'
     : '<button class="btn chip" data-act="login">Log in</button>';
   const left = RATINGS_ENABLED ? '<button class="btn" data-act="leaderboard">Leaderboard</button>' : '';   // your stats: tap your username
-  return `<div class="menu-top"><div class="menu-left">${left}${first ? '' : lineupButton()}</div>${chip}</div>`;   // (the Game lineup: once a match is finished here, ui/lineup.js)   // (sound and the rest: Settings)
+  return `<div class="menu-top"><div class="menu-left">${left}${lineupButton()}</div>${chip}</div>`;   // (the Game lineup: once a match is finished here, ui/lineup.js)   // (sound and the rest: Settings)
 }
 
 // The menu always fits its screen (December 2026: in the iOS app, with "Continue match" up, How to Play, Settings and the

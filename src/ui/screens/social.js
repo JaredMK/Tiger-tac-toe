@@ -138,7 +138,7 @@ export function profileActions(uid, name) {
 
 // An incoming challenge, over the menus (never over a match): the first one waiting, its clock, Accept or Decline, and
 // See all (Play a Friend, where Block and Report are).
-const BANNER_SCREENS = ['menu', 'play', 'human', 'friend', 'settings', 'howto', 'profile', 'profhist', 'blocked', 'setup', 'lineup'];   // (not on Active Games: it lists them itself, December 2026)
+const BANNER_SCREENS = ['menu', 'play', 'human', 'friend', 'settings', 'howto', 'profile', 'profhist', 'profstats', 'proffriends', 'blocked', 'setup', 'lineup'];   // (not on Active Games: it lists them itself, December 2026)
 export function renderChallengeBanner() {
   if (!loggedIn() || state.online || !BANNER_SCREENS.includes(state.screen) || (state.screen === 'setup' && state.setup.vs !== 'cpu')) return '';
   const all = incoming(), c = all[0];

@@ -81,13 +81,13 @@ test('the busy overlay is wired: sign-in, a new account, the username and deleti
   assert.match(src('src/ui/render.js'), /renderNewAsk\(\) \+ \(refusedNote[^\n]*\+ renderBusy\(\);/, 'drawn last, over everything');
   assert.match(src("src/ui/comic.css"), /#app > \.busyov, \.busyov \{ position: fixed; inset: 0; z-index: 9000;/, "fixed over the whole screen (#app > * is relative)");
 });
-test('My Stats: Log out and Delete account; the question (No / Yes, delete) only after a tap, and gone on No', () => {
+test('your profile: Game History, Stats and Friends, then Log out and Delete account; the question (No / Yes, delete) only after a tap, and gone on No', () => {
   acct.user = { uid: 'me', email: 'me@example.com' }; acct.profile = { username: 'me_too' };
   setProf({ uid: 'me', own: true, user: { username: 'me_too', wins: 2, losses: 1, draws: 0, games: 3, joined: 1700000000000 }, hist: [], local: {}, opps: [], view: 'online', back: 'menu' });
   let html = renderProfile();
-  assert.match(html, /<b>My Stats<\/b>/);
-  assert.match(html, /data-act="prof-hist"/, 'your own game history');
-  assert.match(html, /Top opponents/);
+  assert.match(html, /<b>My Profile<\/b><small>me_too<\/small>/);
+  const at = a => html.indexOf('data-act="' + a + '"');
+  assert.ok(at('prof-hist') > 0 && at('prof-hist') < at('prof-stats') && at('prof-stats') < at('prof-friends') && at('prof-friends') < at('logout'), 'top to bottom: Game History, Stats, Friends, the account');
   assert.match(html, /<div class="acctrow"[^>]*><span class="setname">Account<\/span><span class="setctl"><button class="pk" data-act="logout">Log out<\/button><button class="delq" data-act="del-account">Delete account<\/button><\/span><\/div>/, 'a compact Account row: Log out a pill, Delete account a quiet link');
   assert.doesNotMatch(html, /role="dialog"/, 'no question yet');
   askDelete();

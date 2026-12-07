@@ -51,9 +51,62 @@ test('every mini-game on a tap; nothing played yet says so', () => {
   assert.match(fresh, /No squares finished yet/); assert.match(fresh, /No matches yet/);
   assert.doesNotMatch(fresh, /class="sthm"/);
 });
-test('my own: the same sections, from my account and my vs Computer stats', () => {
-  P.setProf({ uid: 'me', own: true, user: Object.assign({}, user, { local: undefined, lminis: undefined }), local: { wins: 2, losses: 0, draws: 0, minis: { ttt: { won: 2, lost: 0 } } }, hist: [], opps: [], view: 'all', back: 'menu' });
+test('my own profile is a hub: Game History with the 3 latest games, Stats with the overall record, Friends with the friend played most', async () => {
+  const S = await import('../../src/net/social.js');
+  const final = JSON.stringify({ squares: own.map(o => ({ owner: o })) });
+  const game = (k, res, name) => ({ id: 'g' + k, date: 1700000000000 + k * 86400000, result: res, side: 'X', how: 'line', mode: k % 2 ? 'local' : 'friend', opponent: { name }, final });
+  const hist = [game(5, 'win', 'Riley'), game(4, 'loss', 'Computer'), game(3, 'win', 'Morgan'), game(2, 'draw', 'Computer'), game(1, 'win', 'Riley')];
+  const opp = (uid, name, w, l) => ({ uid, name, wins: w, losses: l, draws: 0, games: w + l, last: 1 });
+  const oppsAll = [opp('s1', 'Stranger', 9, 9), opp('f2', 'Riley', 7, 4), opp('f1', 'Morgan', 2, 1)];
+  S.setSocial({ friends: { f1: { name: 'Morgan' }, f2: { name: 'Riley' }, f3: { name: 'Avery' } }, reqs: { r1: { name: 'Casey', at: 5 } } });
+  P.setProf({ uid: 'me', own: true, user: Object.assign({}, user, { local: undefined, lminis: undefined }), local: { wins: 2, losses: 0, draws: 0, minis: { ttt: { won: 2, lost: 0 } } }, hist, opps: oppsAll.slice(0, 3), oppsAll, view: 'all', back: 'menu' });
+  A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Sam' }, active: null, ready: true });
   const html = P.renderProfile();
-  assert.match(html, /<b>5-1-0<\/b>/);
-  assert.match(html, /class="sthm"/); assert.match(html, /Top opponents/);
+  assert.match(html, /<b>My Profile<\/b><small>Sam<\/small>/);
+  // top to bottom: the three buttons, each with its taste right under it
+  const at = t => { const i = html.indexOf(t); assert.ok(i >= 0, t); return i; };
+  const order = ['data-act="prof-hist"', 'class="hlist phrecent"', 'data-act="prof-stats"', 'class="pcard rec phrec"', 'data-act="prof-friends"', 'class="popps phfriend"', 'class="acctrow"'].map(at);
+  assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'Game History, Stats, Friends, then the account');
+  assert.match(html, /<button class="pn y" data-act="prof-hist"[^>]*><b>Game History<\/b><\/button>/);
+  assert.match(html, /<button class="pn c fr" data-act="prof-stats"[^>]*><b>Stats<\/b><\/button>/);
+  assert.match(html, /<button class="pn r" data-act="prof-friends"[^>]*><b>Friends<i class="sobadge" aria-label="1 friend request">1<\/i><\/b><\/button>/, 'a friend request waiting: counted on Friends');
+  assert.deepEqual([...html.matchAll(/data-act="hist-open" data-id="(\w+)"/g)].map(m => m[1]), ['g5', 'g4', 'g3'], 'the 3 most recent games');
+  assert.match(html, /<small>All games<\/small><b>5-1-0<\/b><small>wins-losses-draws · 6 games<\/small>/, 'the overall record, every game');
+  assert.match(html, /class="popps phfriend"><button class="popp" data-act="profile" data-uid="f2" data-name="Riley"[^>]*><b class="prk">★<\/b><span class="pnm">Riley<small class="ptagl">most played<\/small><\/span><b class="pr">7-4-0<\/b>/, 'the friend played most (a stranger played more is not a friend)');
+  for (const gone of ['class="sthm"', 'Top opponents', 'class="ptabs"', 'Friend requests']) assert.ok(!html.includes(gone), gone + ': on its own page now');
+  assert.equal(P.topFriend({ oppsAll: [opp('s1', 'Stranger', 1, 0)] }), null);
+
+  // Stats: everything the old page showed of the record and the stats
+  state.screen = 'profstats';
+  const st = P.renderProfStats();
+  assert.match(st, /<b>Stats<\/b><small>Sam<\/small>/); assert.match(st, /data-act="profile" data-uid="me"[^>]*>.*Profile<\/button>/, 'Back: the profile');
+  assert.match(st, /class="ptabs"/); assert.match(st, /<b>5-1-0<\/b>/); assert.match(st, /Joined /);
+  assert.match(st, /class="sttiles"/); assert.match(st, /class="sthm"/); assert.match(st, /Highlights/);
+  // Friends: the requests, every friend with the record against them (most played first), the Top opponents
+  state.screen = 'proffriends';
+  const fr = P.renderProfFriends();
+  assert.match(fr, /<b>Friends<\/b>/); assert.match(fr, /Friend requests/); assert.match(fr, /data-act="so-fyes" data-uid="r1"/);
+  assert.deepEqual([...fr.matchAll(/class="popps pfl">([\s\S]*?)<\/div>/g)][0][1].match(/data-uid="(\w+)"/g), ['data-uid="f2"', 'data-uid="f1"', 'data-uid="f3"'], 'Riley (11 games), Morgan (3), Avery (none yet)');
+  assert.match(fr, /data-uid="f3" data-name="Avery" aria-label="Avery: no games yet\. Open their profile">/);
+  assert.match(fr, /Top opponents/); assert.match(fr, /data-act="friend-go"/);
+  // Game history: the whole list
+  state.screen = 'profhist';
+  assert.equal((P.renderProfHist().match(/data-act="hist-open"/g) || []).length, 5);
+  // no friends, no games: said so, the layout the same
+  S.setSocial({});
+  P.setProf({ uid: 'me', own: true, user: { username: 'Sam', joined: 1 }, local: {}, hist: [], opps: [], oppsAll: [], view: 'all', back: 'menu' });
+  state.screen = 'profile';
+  const none = P.renderProfile();
+  assert.match(none, /No games yet\./); assert.match(none, /<b>0-0-0<\/b>/); assert.match(none, /<div class="popp none">No friends yet<\/div>/);
+  assert.doesNotMatch(none, /sobadge/);
+  S.setSocial({ friends: { f3: { name: 'Avery' } } });
+  assert.match(P.renderProfile(), /<div class="popp none">No games with a friend yet<\/div>/);
+  S.setSocial({});
+});
+test('Back from a page under the profile returns to the hub; a game opened from the recent three returns there too', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
+  assert.match(src, /act === 'prof-stats' \|\| act === 'prof-friends'/);
+  assert.match(src, /hist\.from === 'profile' \? 'profile' : 'profhist'/);
+  assert.deepEqual(P.SUB_SCREENS, ['profhist', 'profstats', 'proffriends']);
+  for (const s of P.SUB_SCREENS) { state.screen = s; await P.openProfile('me'); assert.equal(state.screen, 'profile', s + ': back to the hub, nothing fetched again'); }
 });

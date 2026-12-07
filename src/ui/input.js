@@ -39,7 +39,7 @@ import { RATINGS_ENABLED } from './config.js';
 import { closeExplain, explainT, openExplain, practiceEnd, practiceStart, resetCredits, toggleCredits } from './explainer.js';
 import { fingGo } from './finger.js';
 import { myTurnStop, startFx, tapPop } from './fx.js';
-import { STARTER, coachOpen, firstVisit, seenOnce } from './onboard.js';
+import { STARTER, coachOpen, firstOver, seenOnce } from './onboard.js';
 import { nextSeries } from './series.js';
 import { setPace } from './pace.js';
 import { backspace, submitWord, typeLetter } from './keyboard.js';
@@ -148,18 +148,11 @@ export function playStarter(coach, then, quiet) {   // (quiet: no side reveal: t
   Object.assign(s, keep);
   if (!ok) return false;
   state.starter = true; state.guided = coach ? { step: 0 } : null;
+  if (coach) firstOver();                                       // (the first match is under way: finished or quit, the menu after it is the full one)
   noteBoard(state);
   if (then) then();
   trackStart(); if (!quiet) revealSides(); commit();
   return true;
-}
-// A first visit (December 2026: 57% of new players never started a match): no menu, no side reveal, straight onto the
-// starter board's first match against the computer on Easy, a square glowing to tap (ui/onboard.js coachSquare). Only a
-// device with no match finished and no account ever signed in on it, nothing held, no link being followed. Its end is the
-// usual result screen; the menu after it is the normal one (onboard.js matchDone).
-export function autoFirst() {
-  if (DEMO || state.online || holdingLocal() || state.screen !== 'menu' || !firstVisit(null)) return false;
-  return playStarter(true, null, true);
 }
 export function playComputer(then) {
   const name = (loggedIn() ? acct.profile.username : '') || 'You';
@@ -284,8 +277,8 @@ export function init() {
       commit();
     } else if (act === 'resume') {               // the main menu: back into the online match this phone was playing (held at the page's load)
       resumeMatch();
-    } else if (act === 'first-go') {             // a first visit's one big Play (ui/onboard.js): the starter board, at once
-      guardNew(() => playStarter(true));
+    } else if (act === 'first-go') {             // a first visit's one big Play (ui/onboard.js): straight onto the starter board, no setup, no side reveal, a square glowing to tap
+      guardNew(() => playStarter(true, null, true));
     } else if (act === 'cpu-go' && DEMO) {       // the offline demo's menu: a new match at once, you as X against the computer on Easy (no setup screen)
       guardNew(() => { const v = normCpu(state.setup); v.pick = 'X'; v.level = 'easy'; state.setup.mode = 'two'; state.setup.vs = 'cpu'; playComputer(); });
     } else if (act === 'cpu-go') {               // the main menu: Play Computer, its setup (You vs Computer, your side, mini-games, level), then Start
@@ -401,6 +394,8 @@ export function init() {
       toggleAllMinis(); render();
     } else if (act === 'prof-hist') {
       state.screen = 'profhist'; render();
+    } else if (act === 'prof-stats' || act === 'prof-friends') {   // your profile's Stats and Friends pages (ui/screens/profile.js)
+      if (prof && prof.user) { state.screen = act === 'prof-stats' ? 'profstats' : 'proffriends'; render(); }
     } else if (act === 'intro-close') {
       closeIntro();
     } else if (act === 'profile') {
@@ -414,7 +409,7 @@ export function init() {
     } else if (act === 'hist-back') {
       if (hist) { hist.zoom = null; state.screen = 'hreview'; render(); }
     } else if (act === 'hist-close') {
-      setHist(null); state.screen = 'profhist'; render();
+      { const to = hist && hist.from === 'profile' ? 'profile' : 'profhist'; setHist(null); state.screen = to; render(); }   // (back where the game was opened: the profile's recent games, or the whole list)
     } else if (act === 'lobby-back') {           // the online screens go back one step; a lobby is left cleanly
       if (state.online) leaveLobby(); else { state.screen = 'human'; setNet('idle', ''); commit(); }
     } else if (act === 'host') {                  // hosting needs an account: logged out, the login first, then straight back to Host

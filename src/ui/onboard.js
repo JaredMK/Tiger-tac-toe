@@ -1,7 +1,10 @@
 // The guided first match (December 2026, docs/fun-review.md CL-29 to CL-33), kept on the device (KEY + '.onboard'):
-// - a first visit (no first match finished on this phone, and an account, if any, with no matches on its record) shows
-//   the main menu as one big Play button (ui/screens/menu.js firstMenu) straight into a match: the starter board
-//   (STARTER: nine quick, familiar games), the player X and moving first, the computer on Easy (startStarter); guests too;
+// - a first visit (December 2026: no first match started on this phone and nobody ever logged in on it) lands on the
+//   main menu with one big Play button alone ("First time? Play here": ui/screens/menu.js) and a small Log in link for
+//   a returning player: no Play Human, Active Games, How to Play or Settings yet. Play goes straight onto the starter
+//   board (STARTER: nine quick, familiar games), the player X and moving first, the computer on Easy, a square glowing
+//   to tap. Logging in, finishing that match or quitting it (firstOver: marked as the match starts, so however it is
+//   left the menu after it is the full one) ends the first visit for good;
 // - each game's "?" card opens by itself the first time this phone opens that game on its own turn (seenOnce, from
 //   ui/input.js zoom), then never again (every mode but Practice and the admin's Test play);
 // - three coach bubbles in the board's foot, in the starter match only (coachLine): "tap a square" until a square is
@@ -10,17 +13,21 @@ import { KEY } from './config.js';
 
 const OB_KEY = KEY + '.onboard';
 export const STARTER = ['ttt', 'c4', 'coins', 'hilo', 'rps', 'hangman', 'pig', 'snakes', 'bs'];   // the starter board (a fixed list: released, quick, familiar)
-const ob = (() => { try { const v = JSON.parse(localStorage.getItem(OB_KEY) || 'null'); if (v && typeof v === 'object') return { done: !!v.done, seen: v.seen && typeof v.seen === 'object' ? v.seen : {}, n: Number(v.n) || 0, speed: !!v.speed, last: v.last || null, quiet: !!v.quiet }; } catch (e) { /* none kept */ } return { done: false, seen: {}, n: 0, speed: false, last: null, quiet: false }; })();
+const ob = (() => { try { const v = JSON.parse(localStorage.getItem(OB_KEY) || 'null'); if (v && typeof v === 'object') return { done: !!v.done, began: !!v.began, seen: v.seen && typeof v.seen === 'object' ? v.seen : {}, n: Number(v.n) || 0, speed: !!v.speed, last: v.last || null, quiet: !!v.quiet }; } catch (e) { /* none kept */ } return { done: false, began: false, seen: {}, n: 0, speed: false, last: null, quiet: false }; })();
 // (quiet: the browser checks and smokes set it, ONBOARD_QUIET below: no first visit, no tips, no offers)
 export const ONBOARD_QUIET = JSON.stringify({ done: true, quiet: true, n: 9, speed: true });
 const save = () => { try { localStorage.setItem(OB_KEY, JSON.stringify(ob)); } catch (e) { /* no storage: the tips come back next visit */ } };
 export const obState = ob;
-// A first visit: no first match finished here, and the account (when one is in) has no match on its record.
+// A first visit: no first match started or finished here, nobody logged in here, and the account (when one is in) has
+// no match on its record.
 export function firstVisit(profile) {
-  if (ob.done) return false;
+  if (ob.done || ob.began) return false;
   const p = profile || {}, n = r => (r ? (r.wins || 0) + (r.losses || 0) + (r.draws || 0) : 0);
   return n(p) + n(p.friend) === 0;
 }
+// The first visit is over (the first match started: finished or quit, the menu after it is the full one; an account
+// logged in on this phone: net/accounts.js): the normal menu from now on. Not a match finished (matchesDone).
+export function firstOver() { if (!ob.began) { ob.began = true; save(); } }
 // The first match finished (any result): the normal menu from now on. Counted matches (ob.n) also tell how many this
 // phone has finished (the first few keep the computer on Easy after a shut-out: ui/screens/win.js).
 export function matchDone(key) {

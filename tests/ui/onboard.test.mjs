@@ -4,6 +4,7 @@
 // nothing; a finished match ends the first visit. Rendered in Node with the browser's names stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : stub()), apply: () => stub(), construct: () => stub(), set: () => true });
 for (const k of ['document', 'window', 'sessionStorage', 'navigator', 'location', 'history', 'matchMedia', 'requestAnimationFrame', 'cancelAnimationFrame', 'Element', 'HTMLElement', 'CSS', 'AudioContext', 'Image', 'getComputedStyle']) {
@@ -17,12 +18,14 @@ const { playStarter } = await import('../../src/ui/input.js');
 const { state } = await import('../../src/ui/app.js');
 const { renderBoard } = await import('../../src/ui/board.js');
 
-test('a first visit: one big Play (and Play Human), no setup to decide; a returning player the normal menu', () => {
+test('a first visit: the menu with one big Play alone ("First time? Play here") and a small Log in; nothing else to choose', () => {
   state.screen = 'menu';
   const html = renderMenu();
-  assert.match(html, /data-act="first-go"/);
-  assert.match(html, /data-act="human-go"/);
-  assert.doesNotMatch(html, /data-act="cpu-go"/);
+  assert.match(html, /<main class="scr menu cc loud first">/);
+  assert.match(html, /<button class="pn k firstgo" data-act="first-go"[^>]*><i class="ptag" aria-hidden="true">First time\? Play here<\/i><b>Play!<\/b><\/button>/);
+  assert.match(html, /<button class="firstlog" data-act="login"[^>]*>Have an account\? <b>Log in<\/b><\/button>/, 'a returning player with an account: a small Log in');
+  for (const act of ['cpu-go', 'human-go', 'games', 'howto', 'settings', 'lineup', 'profile']) assert.doesNotMatch(html, new RegExp('data-act="' + act + '"'), act + ': hidden on a first visit');
+  assert.equal((html.match(/data-act="/g) || []).length, 2, 'Play and Log in alone');
   assert.ok(OB.firstVisit({ wins: 0, losses: 0, draws: 0 }));
   assert.ok(!OB.firstVisit({ wins: 2, losses: 1, draws: 0 }), 'an account that has played elsewhere: no first visit');
 });
@@ -62,16 +65,39 @@ test('the coach: "tap a square", silence, "three in a row wins" at the first cla
   state.squares[4].owner = null;
 });
 
-test('a first visit starts a match by itself: no menu, no side reveal, the computer on Easy; never once a match is done', async () => {
-  const { autoFirst } = await import('../../src/ui/input.js');
+test('no match starts by itself (December 2026): a first visit lands on the menu; its Play goes straight onto the board, the coach on', async () => {
+  const I = await import('../../src/ui/input.js');
+  assert.equal(I.autoFirst, undefined, 'the auto-started first match is gone');
+  const main = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8'), input = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(main, /autoFirst/);
+  assert.ok(input.includes("guardNew(() => playStarter(true, null, true))"), "Play: the starter match, no side reveal");
   state.online = null; state.screen = 'menu'; state.intro = null;
   state.done = 'X'; state.winner = 'X';                  // (the earlier tests' match: over, so nothing is held)
-  assert.ok(autoFirst());
+  assert.ok(playStarter(true, null, true));
   assert.equal(state.screen === 'menu', false);
   assert.equal(state.cpuLevel, 'easy');
   assert.equal(state.setup.human, 'X');
   assert.ok(state.guided, 'the coach is on');
   assert.ok(!state.intro, 'no side reveal');
+});
+
+test('the first visit ends when its match starts (finished or quit, the menu after is the full one) and when an account logs in', () => {
+  assert.ok(!OB.firstVisit(null), 'the first match was started above');
+  assert.ok(OB.obState.began);
+  const keep = { screen: state.screen, winner: state.winner, done: state.done };
+  state.screen = 'menu'; state.winner = 'X'; state.done = 'X';       // (quit through the menu: back on the main menu)
+  const html = renderMenu();
+  assert.doesNotMatch(html, /data-act="first-go"|class="firstlog"/);
+  for (const act of ['cpu-go', 'human-go', 'games', 'howto', 'settings']) assert.match(html, new RegExp('data-act="' + act + '"'), act);
+  Object.assign(state, keep);
+  // logging in: the account's sign-in marks it (net/accounts.js onAuthUser), and the menu never shows it with an account in
+  const acc = readFileSync(new URL('../../src/net/accounts.js', import.meta.url), 'utf8');
+  assert.match(acc, /rememberAccount\(!!uid\);\n\s*if \(uid\) firstOver\(\);/);
+  OB.obState.began = false; OB.obState.done = false;
+  assert.ok(OB.firstVisit(null));
+  OB.firstOver();
+  assert.ok(!OB.firstVisit(null)); assert.ok(!OB.firstVisit({ wins: 0, losses: 0, draws: 0 }));
+  assert.equal(OB.matchesDone(), 0, 'not a match finished');
 });
 
 test('each game\'s "?" opens once, the first time; a finished match ends the first visit', () => {
@@ -84,7 +110,6 @@ test('each game\'s "?" opens once, the first time; a finished match ends the fir
   assert.equal(OB.matchesDone(), 1, 'counted once per match');
   state.screen = 'menu';
   assert.doesNotMatch(renderMenu(), /data-act="first-go"/);
-  return import('../../src/ui/input.js').then(({ autoFirst }) => { state.screen = 'menu'; assert.equal(autoFirst(), false, 'a returning player: the menu'); });
 });
 
 test('the starter board\'s rematch: every game this player may play, the ones just dealt last (the rotation, November 2026)', () => {
