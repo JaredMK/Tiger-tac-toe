@@ -11,7 +11,9 @@ import { fxAt, fxAttr, startFx } from '../../ui/fx.js';
 import { repTake } from '../../ui/replay.js';
 import { playFlash } from '../../ui/turns.js';
 
-const CARD_COLORS = { green: '#57b947', yellow: '#f9cf3a', purple: '#a66cf0', orange: '#f58a2a' };
+// The shapes' colours are the shared tokens' values (ui/styles.css :root): --green, --sea-2, --purple, --mc1. The rules' second
+// colour is still called 'yellow' (a card's id, never shown): it is drawn blue, since yellow is player O's alone.
+const CARD_COLORS = { green: '#4e9d3a', yellow: '#58a8cf', purple: '#9a7fd1', orange: '#f08a24' };
 const SHAPES = {
   circle: '<circle cx="12" cy="12" r="9"/>',
   square: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/>',

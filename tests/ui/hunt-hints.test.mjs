@@ -19,9 +19,9 @@ const V = await import('../../src/games/hunt/view.js');
 const { GAMES } = await import('../../src/games/index.js');
 GAMES.hunt.view = V;   // (the page registers the views in main.js; here by hand)
 
-// The key as it was before the setting existed, character for character.
-const OLD_KEY = '<div class="hkey" aria-label="Key: Hot 1 step, Warm 2–3 steps, Cool 4–5 steps, Cold 6+ steps"><span style="background:#ff4d4d;color:#fff"><b>Hot</b>1 step</span><span style="background:#ffb627;color:#1a1a1a"><b>Warm</b>2–3</span><span style="background:#4cc9c0;color:#1a1a1a"><b>Cool</b>4–5</span><span style="background:#3b6fd6;color:#fff"><b>Cold</b>6+</span></div>';
-const COLOUR = { Hot: '#ff4d4d', Warm: '#ffb627', Cool: '#4cc9c0', Cold: '#3b6fd6' };
+// The key as it was before the setting existed, character for character (its colours: the art pass's token values, December 2026).
+const OLD_KEY = '<div class="hkey" aria-label="Key: Hot 1 step, Warm 2–3 steps, Cool 4–5 steps, Cold 6+ steps"><span style="background:#f08a24;color:#161210"><b>Hot</b>1 step</span><span style="background:#f8c790;color:#161210"><b>Warm</b>2–3</span><span style="background:#acd0dc;color:#161210"><b>Cool</b>4–5</span><span style="background:#4a63ad;color:#fff"><b>Cold</b>6+</span></div>';
+const COLOUR = { Hot: '#f08a24', Warm: '#f8c790', Cool: '#acd0dc', Cold: '#4a63ad' };
 function deal(tuneSet, seed) {
   E.setTune('hunt', tuneSet);
   Object.assign(state, E.newMatch(E.makeRng(seed || 'hunt-hints'), { games: ['hunt'], vs: 'cpu' }), { screen: 'mini', zoom: 0, cpu: 'O', sc: null, flash: null, done: null, spot: null, winner: null, online: null, turn: 'X', stamp: null, lock: null });

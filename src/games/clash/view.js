@@ -2,6 +2,7 @@
 import { CLASH, clashNeed, clashSize } from './rules.js';
 import { esc, mv, state } from '../../ui/app.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
+import { markSvgG } from '../../ui/thumbs.js';
 
 // The 5x5 grid: a tap on an empty cell claims it (it pops in, in the mover's colour). Four in a row lights
 // up only at the round's end (a.scr.lines), once both claims are down.
@@ -9,16 +10,18 @@ import { arcTally, lateAt } from '../../ui/progress.js';
 // it from either side, then it turns grey for good; where both claimed different cells (a.scr.both), both pop
 // in together, then any line lights up.
 const ROW = { 3: 'Three', 4: 'Four', 5: 'Five' };
+// A claimed cell's mark: the shared drawn X or O (as Takeover's), never a typed letter.
+const mark = p => `<svg class="clm ${p}" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20 20)">${markSvgG(p, p === 'X' ? 7 : 9)}</g></svg>`;
 const grid = mini => { const n = clashSize(mini); return n === CLASH.n ? '' : ` style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)"`; };   // (another width: the admin's setting)
 function clashTable(mini, a, o) {
   const k = clashNeed(mini), four = ROW[k] || k;
   const cl = a && a.clash ? a.clash : null, scr = a && a.scr ? a.scr : null, lines = scr && scr.lines ? scr.lines : null;
   const line = cl && cl.line ? cl.line : lines ? [].concat(...lines) : !a && mini.winCells ? mini.winCells : null;   // (the round's end: the lines it found light up)
   const cells = mini.cells.map((c, i) => {
-    let cls = 'clc' + (c ? ' ' + c : ''), st = '', inner = c === 'B' ? '<s aria-hidden="true"></s>' : c ? `<b>${esc(c)}</b>` : '';
+    let cls = 'clc' + (c ? ' ' + c : ''), st = '', inner = c === 'B' ? '<s aria-hidden="true"></s>' : c ? `<b>${mark(c)}</b>` : '';
     if ((cl && i === cl.c) || (scr && scr.both && (i === scr.both.X || i === scr.both.O))) cls += ' pop';
     if (line && line.includes(i)) { cls += ' win'; if (cl || lines) st = ` style="--t:${(lines && !scr.both ? 0 : CLASH.place) + (line.indexOf(i) % k) * 80}ms"`; }
-    if (scr && scr.blocked != null && i === scr.blocked) { cls = 'clc clash'; inner = `<i class="cx">X</i><i class="co">O</i><s ${lateAt('', CLASH.clash * 0.55)} aria-hidden="true"></s>`; st = ` style="--t:${Math.round(CLASH.clash * 0.55)}ms"`; }
+    if (scr && scr.blocked != null && i === scr.blocked) { cls = 'clc clash'; inner = `<i class="cx">${mark('X')}</i><i class="co">${mark('O')}</i><s ${lateAt('', CLASH.clash * 0.55)} aria-hidden="true"></s>`; st = ` style="--t:${Math.round(CLASH.clash * 0.55)}ms"`; }
     return `<button class="${cls}"${st} data-act="move" ${mv(i)} aria-label="Square ${i + 1}${c === 'B' ? ', blocked' : c ? ', ' + esc(c) : ''}"${c || o.locked || o.view || a ? ' disabled' : ''}>${inner}</button>`;
   }).join('');
   const res = lines ? `<p ${lateAt('arcres hot', scr.both ? CLASH.place : null)} role="status">${scr.who.length > 1 ? `Both made ${four.toLowerCase()}!` : `${four} in a row!`}</p>`

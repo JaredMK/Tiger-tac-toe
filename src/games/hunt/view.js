@@ -9,8 +9,11 @@ import { raceBoards, raceMe, raceThem, raceThumb } from '../../ui/race.js';
 // Race mode (core/race.js, `rv: 2`): a treasure each, both grids open (ui/race.js raceBoards): this phone's own grid large
 // (its digs against its own treasure, the controls), the other player's smaller under it, their digs in their bands, their
 // newest dig opening there as it lands (from the move's flash). A finished square reviewed shows both treasures.
-const BAND = [{ name: 'Found!', bg: '#ffd166', fg: '#1a1a1a' }, { name: 'Hot', bg: '#ff4d4d', fg: '#fff' }, { name: 'Warm', bg: '#ffb627', fg: '#1a1a1a' },
-  { name: 'Cool', bg: '#4cc9c0', fg: '#1a1a1a' }, { name: 'Cold', bg: '#3b6fd6', fg: '#fff' }];
+// The bands' colours are the shared tokens' values (ui/styles.css :root), never a player's red or yellow nor near them (those
+// are the diggers' own, on a dug cell's dot and ring): Found --gold; Hot --mc1 (orange); Warm a pale mix of it with --paper;
+// Cool a pale mix of --sea-2 with --paper; Cold --felt-blue. Text in --ink, white on the dark blue.
+const BAND = [{ name: 'Found!', bg: '#f2b01e', fg: '#161210' }, { name: 'Hot', bg: '#f08a24', fg: '#161210' }, { name: 'Warm', bg: '#f8c790', fg: '#161210' },
+  { name: 'Cool', bg: '#acd0dc', fg: '#161210' }, { name: 'Cold', bg: '#4a63ad', fg: '#fff' }];
 // The key under the grid: each band the square's Hint difficulty has, a pill in its colour, hottest first, with how many
 // steps it means (the first in full, "1 step", the rest its numbers alone, "2–3", "6+"; always there: nothing moves).
 const KEYS = {};

@@ -2359,7 +2359,9 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .clc { position: relative; overflow: hidden; min-width: 0; min-height: 0; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); padding: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 20px; box-shadow: 0 3px 0 var(--ink); color: var(--ink); }
 .clc:disabled { box-shadow: none; }
 .clc.X { background: var(--x); color: #fff; } .clc.O { background: var(--o); color: var(--ink); } .clc.B { background: var(--muted); }
-.clc b { font-weight: 400; padding-top: 3px; }
+.clc b { display: grid; place-items: center; width: 100%; height: 100%; }
+.clm { display: block; width: 78%; height: 78%; } .clm path, .clm circle { fill: none; stroke-linecap: round; stroke-width: 5.4; }   /* the drawn mark (thumbs.js markSvgG), as Takeover's */
+.clm.X path { stroke: #fff; } .clm.O circle { stroke: var(--ink); stroke-width: 4.8; }
 .clc s { position: absolute; inset: 0; background: linear-gradient(45deg, transparent 45%, var(--ink) 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, var(--ink) 45% 55%, transparent 55%), var(--muted); }
 .clc.pop { animation: markpop .35s ease-out both; } .clc.pop.win { animation: markpop .35s ease-out both, clwin .5s var(--t, 0ms) ease-out both; }
 .clc.win { animation: clwin .5s var(--t, 0ms) ease-out both; }
@@ -2372,7 +2374,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @keyframes clshake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px) rotate(-3deg); } 75% { transform: translateX(4px) rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .clc.clash, .clc.clash .cx, .clc.clash .co, .clc.win { animation: none; } }
 .tg.gcl { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); width: 62cqw; height: 62cqw; }
-.tg.gcl i { border-radius: 2px; background: var(--panel-2); } .tg.gcl i.X { background: var(--x); } .tg.gcl i.O { background: var(--o); } .tg.gcl i.B { background: var(--muted); }
+.tg.gcl i { border-radius: 2px; background: var(--paper); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); } .tg.gcl i.X { background: var(--x); box-shadow: inset 0 0 0 1px var(--ink); } .tg.gcl i.O { background: var(--o); box-shadow: inset 0 0 0 1px var(--ink); } .tg.gcl i.B { background: var(--muted); box-shadow: inset 0 0 0 1px var(--ink); }
 .ttk { width: 100%; display: grid; justify-items: center; gap: 3.5cqw; }   /* Takeover's miniature: the board, and under it the bar of who holds how much (X from the left, O from the right, a tick at half) */
 .tg.gtk { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); width: 56cqw; height: 56cqw; }
 .tg.gtk i { border-radius: 2px; background: var(--paper); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); } .tg.gtk i.X { background: var(--x); box-shadow: inset 0 0 0 1px var(--ink); } .tg.gtk i.O { background: var(--o); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -2388,9 +2390,9 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .flc.jt { border-top-color: transparent; } .flc.jr { border-right-color: transparent; } .flc.jb { border-bottom-color: transparent; } .flc.jl { border-left-color: transparent; }
 .flc.start::before { content: '★'; position: absolute; color: #fff; font-size: 62cqw; line-height: 1; text-shadow: 0 1.5px 0 var(--ink), 1.5px 0 0 var(--ink), -1.5px 0 0 var(--ink), 0 -1.5px 0 var(--ink); }
 /* whose cell: a disc in their colour with their drawn mark */
-.fltok { width: 64cqw; height: 64cqw; border-radius: 50%; border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(22, 18, 16, .55); display: grid; place-items: center; background: var(--x); animation: var(--af, none), var(--aw, none); }
+.fltok { width: 64cqw; height: 64cqw; border-radius: 50%; border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink); display: grid; place-items: center; background: var(--x); animation: var(--af, none), var(--aw, none); }
 .fltok.O { background: var(--o); } .fltok svg { width: 78%; height: 78%; display: block; overflow: visible; } .fltok .tmk { stroke: #fff; } .fltok.O .tmk { stroke: var(--ink); }
-.flc.last .fltok { box-shadow: 0 0 0 2.5px #fff, 0 2px 0 2.5px rgba(22, 18, 16, .4); }   /* the cells grabbed last: their tokens ringed in white */
+.flc.last .fltok { box-shadow: 0 0 0 2.5px #fff, 0 2px 0 2.5px var(--ink); }   /* the cells grabbed last: their tokens ringed in white */
 /* the move: the blob is dyed in a ripple out from its start; then each grabbed tile swells into the blob, wave by wave, and its token drops on */
 .flc.recolor { animation: flrecolor .2s var(--t, 0ms) cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes flrecolor { from { background: var(--c0); } to { background: var(--c1); } }
@@ -2424,7 +2426,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .fgoal.on { background: var(--gold); opacity: 1; }
 .fbtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: min(100%, 360px); margin: 0 auto; flex: none; }
 .fsw { height: 48px; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -4px 0 rgba(22, 18, 16, .16); padding: 0; display: grid; place-items: center; touch-action: manipulation; }
-.fsw:disabled { box-shadow: none; opacity: .45; } .fsw i { font-style: normal; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 0 var(--ink); }
+.fsw:disabled { box-shadow: none; opacity: .45; } .fsw i { font-style: normal; font-size: var(--txt-min); font-weight: 800; color: #fff; text-shadow: 0 1px 0 var(--ink); }
 .fsw.isblob:disabled { opacity: .8; transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(22, 18, 16, .3); border-style: dashed; }   /* the blob's own colour: pressed in, not to be picked */
 .tfl { display: grid; justify-items: center; gap: 3cqw; width: 100%; }   /* Flood's miniature: the grid, and under it a bar each towards the target */
 .tg.gfl { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); width: 58cqw; height: 58cqw; gap: 0; border: 1.5px solid var(--ink); border-radius: 2.5cqw; overflow: hidden; background: var(--ink); }
@@ -2846,7 +2848,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
    as it arrives), its paw prints in the walker's colour behind it; its word lands with a badge, a glowing nose and its
    tail: wagging (hotter), down (colder). In the shared game nothing of a step stays once it is over (its rule). */
 .sniff { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 0; }
-.sfield { display: block; width: min(100%, 400px, calc(100dvh - 320px)); margin: 0 auto; background: #a5d76d; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 0 rgba(22, 18, 16, .22); touch-action: none; }
+.sfield { display: block; width: min(100%, 400px, calc(100dvh - 320px)); margin: 0 auto; background: #a5d76d; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); touch-action: none; }
 .scell { fill: #a5d76d; } .scell.alt { fill: #b4e080; }
 .sdecor, .sshade, .strail, .sbadge, .schestw, .sdog { pointer-events: none; }
 .stuft { fill: none; stroke: #74b34a; stroke-width: .8; stroke-linecap: round; } .sclov circle { fill: #f6fbe9; opacity: .9; } .speb { fill: #d6d0bf; stroke: rgba(22, 18, 16, .4); stroke-width: .4; }
@@ -2882,7 +2884,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .sdog.walk .ssnf { animation: ssnf calc(var(--d, 420ms) * .45) calc(var(--d, 420ms) * .55) ease-out both; }
 @keyframes ssnf { 0% { opacity: 0; transform: none; } 30%, 60% { opacity: .95; } 100% { opacity: 0; transform: translate(1.6px, .6px); } }
 /* its word (.sdw.r-hot / r-cold / r-same / r-found; .late: landing as the dog arrives, --t; without: how the dog stands after) */
-.r-hot .sglow { fill: #ff8a3c; opacity: .8; } .r-cold .sglow { fill: #5aa7e6; opacity: .8; } .late .sglow { animation: sfrom0 .25s var(--t, 0ms) both; }
+.r-hot .sglow { fill: var(--mc1); opacity: .8; } .r-cold .sglow { fill: var(--sea-2); opacity: .8; } .late .sglow { animation: sfrom0 .25s var(--t, 0ms) both; }
 @keyframes sfrom0 { from { opacity: 0; } }
 .r-hot.late .stail { animation: swag .24s var(--t, 0ms) ease-in-out 4; }
 @keyframes swag { 0%, 100% { transform: none; } 30% { transform: rotate(-14deg); } 70% { transform: rotate(24deg); } }
@@ -2909,25 +2911,25 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @keyframes sholein { from { transform: scale(.1); opacity: 0; } }
 .schest { transform-box: fill-box; transform-origin: 50% 100%; } .schest.srise { animation: srise .36s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes srise { from { transform: translateY(5px) scale(.2); opacity: 0; } 30% { opacity: 1; } }
-.schest .sbox { fill: #b87333; stroke: var(--ink); stroke-width: .9; } .schest .slid { fill: #d18b43; stroke: var(--ink); stroke-width: .9; } .schest .slock { fill: #ffd34d; stroke: var(--ink); stroke-width: .5; } .schest .sstrap { fill: #7a4a20; }
+.schest .sbox { fill: var(--wood-2); stroke: var(--ink); stroke-width: .9; } .schest .slid { fill: var(--wood); stroke: var(--ink); stroke-width: .9; } .schest .slock { fill: var(--gold); stroke: var(--ink); stroke-width: .5; } .schest .sstrap { fill: color-mix(in srgb, var(--wood-2) 60%, var(--ink)); }
 .schest .sgold { fill: var(--gold); stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; } .schest .sglint { fill: #fff3b8; opacity: .85; }
 .schest .slidw { transform-box: fill-box; transform-origin: 100% 100%; transform: rotate(30deg); } .schest .slidw.slidup { animation: sfromn .26s var(--t, 0ms) cubic-bezier(.3, 1.4, .5, 1) both; }
 .sspk { fill: var(--gold); stroke: var(--ink); stroke-width: .35; opacity: 0; animation: sspk .6s var(--t, 0ms) cubic-bezier(.2, .7, .3, 1) both; }
 @keyframes sspk { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--ex, 0px), var(--ey, -10px)) scale(1.1); } }
 /* the badge by the dog as its word lands (a flame, a snowflake, a level sign) */
 .sbin { transform-box: fill-box; transform-origin: center; } .sbin.appear { animation: appearin .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
-.sbbg { fill: var(--paper); stroke: var(--ink); stroke-width: .8; } .sbf { fill: #e0601f; stroke: var(--ink); stroke-width: .5; stroke-linejoin: round; } .sbf2 { fill: #ffd34d; }
-.sbc { fill: none; stroke: #3b86c9; stroke-width: 1.05; stroke-linecap: round; } .sbs { fill: none; stroke: var(--muted); stroke-width: 1.15; stroke-linecap: round; }
-/* the cells the dog may step to: a lit tile each, ringed in the mover's colour, an arrow the way it goes */
+.sbbg { fill: var(--paper); stroke: var(--ink); stroke-width: .8; } .sbf { fill: var(--mc1); stroke: var(--ink); stroke-width: .5; stroke-linejoin: round; } .sbf2 { fill: color-mix(in srgb, var(--mc1) 30%, var(--paper)); }   /* (hot is the orange token, never a player's red or yellow) */
+.sbc { fill: none; stroke: var(--sea); stroke-width: 1.05; stroke-linecap: round; } .sbs { fill: none; stroke: var(--muted); stroke-width: 1.15; stroke-linecap: round; }
+/* the cells the dog may step to: a lit tile each, inked and tinted in the mover's colour, an arrow the way it goes */
 .smove { pointer-events: all; cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; -webkit-user-select: none; user-select: none; }
 .shit { fill: transparent; }
-.sstep { fill: rgba(255, 255, 255, .5); stroke-width: 1.5; animation: sstep 1s ease-in-out infinite alternate; } .smoves.X .sstep { stroke: var(--x); } .smoves.O .sstep { stroke: var(--o); }
+.sstep { fill: #fff; stroke: var(--ink); stroke-width: 1; animation: sstep 1s ease-in-out infinite alternate; } .smoves.X .sstep { fill: color-mix(in srgb, var(--x) 42%, #fff); } .smoves.O .sstep { fill: color-mix(in srgb, var(--o) 55%, #fff); }
 @keyframes sstep { from { fill-opacity: .6; } to { fill-opacity: 1; } }
 .smove:hover .sstep, .smove:focus-visible .sstep, .smove:active .sstep { fill: #fff; animation: none; }
 .smove:focus { outline: none; }
 .sarrow { fill: var(--ink); opacity: .62; }
 .smove.rpress .shit { fill: transparent; stroke: none; } .smove.rpress .sstep { animation: none; fill-opacity: .8; stroke: var(--ink); } .smove.rpress .sarrow { fill: var(--ink); opacity: 1; } .smove.rpress.rpX .sarrow { fill: #fff; }   /* a replay's pressed step (g.rpress, below): the tile in the mover's colour, its arrow kept */
-.arcres.hot { color: #e0601f; } .arcres.cold { color: #3b86c9; } .arcres.same { color: var(--muted); }
+.arcres.hot { color: color-mix(in srgb, var(--mc1) 74%, var(--ink)); } .arcres.cold { color: color-mix(in srgb, var(--sea) 86%, var(--ink)); } .arcres.same { color: var(--muted); }
 /* Sniff's miniature: the meadow small, the dog's head on its cell */
 .tsniff { width: 66cqw; height: 66cqw; }
 .tsniff .tsnbg { fill: #a5d76d; stroke: var(--ink); stroke-width: 4; } .tsniff .tsnc { fill: #b4e080; } .tsniff .tsdsh { fill: rgba(22, 18, 16, .24); }
@@ -4851,8 +4853,8 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .mmcode .shell.flip .peg.was, .mmor.mmocode .peg.was { display: none; } }
 /* ...its miniature: the code's tray over the latest rows, each with its guesser's colour at its edge; a race: each player's best row, its pegs over its markers */
 .tmm { gap: 1.8cqw; }
-.tmm .tmc { display: flex; gap: 1.6cqw; padding: 1.5cqw 3.2cqw; border-radius: 99px; background: var(--ink); }
-.tmm .tmc i { width: 7.6cqw; height: 7.6cqw; border-radius: 50%; background: #5a524b; }
+.tmm .tmc { display: flex; gap: 1.6cqw; padding: 1.5cqw 3.2cqw; border-radius: 99px; background: var(--panel-2); box-shadow: inset 0 0 0 1.3px var(--ink); }
+.tmm .tmc i { width: 7.6cqw; height: 7.6cqw; border-radius: 50%; background: var(--muted); box-shadow: inset 0 0 0 1.2px var(--ink); }
 .tmm .tmc.open { background: var(--green); box-shadow: inset 0 0 0 1.3px var(--ink); } .tmm .tmc.open i { box-shadow: inset 0 0 0 1.2px var(--ink); }
 :is(.tmc, .tmbp) i.c0 { background: var(--mc0); } :is(.tmc, .tmbp) i.c1 { background: var(--mc1); } :is(.tmc, .tmbp) i.c2 { background: var(--mc2); }
 :is(.tmc, .tmbp) i.c3 { background: var(--mc3); } :is(.tmc, .tmbp) i.c4 { background: var(--mc4); } :is(.tmc, .tmbp) i.c5 { background: var(--mc5); }
@@ -4876,7 +4878,7 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .thth .thtube { fill: var(--panel-2); stroke: var(--ink); stroke-width: 2; }
 .thth .thfill { fill: var(--x); } .thth.O .thfill { fill: var(--o); }
 .thth .thbulb { fill: var(--x); stroke: var(--ink); stroke-width: 2; } .thth.O .thbulb { fill: var(--o); }
-.thth .thgem { fill: #ffd166; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.thth .thgem { fill: var(--gold); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
 /* Treasure Hunt, the look and the dig (November 2026; the timings are hunt/rules.js HUNTT: the band blooms at .38s). The
    ground is raised turf, each open cell a tile to tap; a dug cell sits pressed in, in its band's colour with its name
    and (a Shared grid) a corner dot in its digger's colour; the newest dig wears a halo in that colour. A dig: the shovel
@@ -4884,7 +4886,7 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
    blooms from its middle with a ring and its name pops. The treasure: the cell swells, a chest comes up out of the hole,
    its lid goes back and the gem rises with three glints over a burst of rays. Everything that only moves is unseen at
    rest (reduced motion: the result alone). The key: a pill for each band in its colour, hottest first. */
-.g-hunt .dig { --turf: linear-gradient(180deg, #bce487 0, #a5d76d 55%, #8dc558 100%); --raise: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .45); background: var(--turf); box-shadow: var(--raise); font-size: calc(var(--hg) / var(--hn, 6) * .225); }
+.g-hunt .dig { --turf: linear-gradient(180deg, #bce487, #8dc558); --raise: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .45); background: var(--turf); box-shadow: var(--raise); font-size: calc(var(--hg) / var(--hn, 6) * .225); }
 .g-hunt .dig::before { content: ''; position: absolute; inset: 26% 20% 22%; pointer-events: none; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24' fill='none' stroke='%233f7a2a' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 20q1-7 5-10M12 20q0-9 3-13M18 20q-1-6-4-9M29 22q0-5 3-8M34 22q0-6-2-9'/%3E%3C/svg%3E") center / contain no-repeat; }
 .g-hunt .dig:nth-child(3n+1)::before { transform: scaleX(-1) translateY(10%); } .g-hunt .dig:nth-child(4n+2)::before { transform: translate(6%, -12%) scale(.85); }
 .g-hunt .dig:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
@@ -4922,11 +4924,11 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 @keyframes hshov { 0% { transform: translate(34%, -50%) rotate(16deg); opacity: 0; } 10% { opacity: 1; } 26% { transform: translate(0, 12%) rotate(0deg); opacity: 1; } 55% { transform: translate(-6%, 0) rotate(-30deg); opacity: 1; } 100% { transform: translate(-34%, -44%) rotate(-44deg); opacity: 0; } }
 /* the treasure */
 .hchest { width: 90%; height: 90%; overflow: visible; position: relative; z-index: 2; }
-.hchest .hwood { fill: #c98b45; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; } .hchest .hlid .hwood { fill: #b27632; }
+.hchest .hwood { fill: var(--wood); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; } .hchest .hlid .hwood { fill: var(--wood-2); }
 .hchest .hgold { fill: var(--gold); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.hchest .hin { fill: #3a2616; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; transform-origin: 24px 25px; }
+.hchest .hin { fill: color-mix(in srgb, var(--wood-2) 40%, var(--ink)); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; transform-origin: 24px 25px; }
 .hchest .hlock { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
-.hchest .hgem { fill: #7fe3ff; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; transform-origin: 24px 19px; transform: translateY(-5px) scale(.82); }
+.hchest .hgem { fill: var(--sea-2); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; transform-origin: 24px 19px; transform: translateY(-5px) scale(.82); }
 .hchest .hlid { transform-origin: 8px 25px; transform: translateY(-2px) rotate(-30deg); }
 .hchest .hsp { fill: #fff; stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .g-hunt .dig.found { overflow: visible; }
@@ -4945,11 +4947,11 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .g-hunt .dig.found.open .hsp { animation: hsp .46s .82s ease-in-out both; } .g-hunt .dig.found.open .hsp.s2 { animation-delay: .92s; } .g-hunt .dig.found.open .hsp.s3 { animation-delay: 1.02s; }
 @keyframes hsp { 0% { transform: scale(0) rotate(0); opacity: 0; } 45% { transform: scale(1.3) rotate(40deg); opacity: 1; } 100% { transform: scale(.5) rotate(80deg); opacity: 0; } }
 /* the key */
-.g-hunt .hkey { display: flex; gap: 5px; font-size: 13px; }
+.g-hunt .hkey { display: flex; gap: 4px; font-size: var(--txt-min); }
 .g-hunt .hkey span { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 1px 4px 0; border: 2px solid var(--ink); border-radius: 999px; white-space: nowrap; line-height: 1; }
 @media (max-width: 340px) { .g-hunt .hkey { gap: 3px; font-size: 12px; } .g-hunt .hkey span { gap: 3px; padding: 1px 2px 0; } .g-hunt .hkey b { font-size: 11px; } }
 .hrb .g-hunt.hr2 { width: 100cqw; align-items: center; } .hrb .g-hunt.hr2 .hkey { width: 100cqw; max-width: 420px; }   /* (Race: the key may be wider than the grid, so its words never crowd) */
-.g-hunt .hkey b { font-family: var(--font-display); font-weight: 400; font-size: 12px; padding-top: 2px; letter-spacing: .02em; }
+.g-hunt .hkey b { font-family: var(--font-display); font-weight: 400; font-size: var(--txt-min); padding-top: 2px; letter-spacing: .02em; }
 /* the other player's small grid (Race) and the miniature: the same turf, a dug cell its band */
 .hrb .hopp i { background: #a5d76d; }
 .hrb .hopp i.last { box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 2px var(--x); position: relative; z-index: 1; } .hrb .hopp.O i.last { box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 2px var(--o); }
@@ -4965,7 +4967,7 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .srb .sopp { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 .srb .sopp .sfield { width: min(100cqw, 100cqh); height: auto; margin: 0; border-width: 2px; border-radius: 8px; }
 .trace2 .tsniff.tsn2 { width: 100%; height: auto; max-height: 100%; aspect-ratio: 1; }
-.tsn2 .tpath { stroke-width: 7; opacity: 1; } .tsn2 .tdog { stroke-width: 4; } .tsn2 .tdog.th-hot { stroke: #e0601f; stroke-width: 7; fill: #ffe3cc; } .tsn2 .tdog.th-cold { stroke: #3b86c9; stroke-width: 7; fill: #d8eafa; } .tsn2 .tdog.th-found { stroke: var(--ink); stroke-width: 4; fill: var(--gold, #ffd166); }
+.tsn2 .tpath { stroke-width: 7; opacity: 1; } .tsn2 .tdog { stroke-width: 4; } .tsn2 .tdog.th-hot { stroke: var(--mc1); stroke-width: 7; fill: color-mix(in srgb, var(--mc1) 25%, #fff); } .tsn2 .tdog.th-cold { stroke: var(--sea); stroke-width: 7; fill: color-mix(in srgb, var(--sea-2) 25%, #fff); } .tsn2 .tdog.th-found { stroke: var(--ink); stroke-width: 4; fill: var(--gold, #ffd166); }
 /* Race v2: memory (Find the Pair: this phone's cards sized from its box, the other's cards turned so far, the little grids) */
 .mrb .g-memr2 { --g: min(100cqw, 100cqh); display: flex; justify-content: center; align-items: center; height: 100%; }
 .mrb .mopp { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px; }
@@ -7846,12 +7848,12 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .hlives .hlh i { display: block; width: 15px; height: 14px; font-style: normal; position: relative; }
 .hlives .hlh svg { display: block; width: 100%; height: 100%; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .hlives.X .hlh i.on svg { fill: var(--x); } .hlives.O .hlh i.on svg { fill: var(--o); }
-.hlives .hlh i.off svg, .hlives .hlh i.use svg { fill: #d9d4c7; stroke: #9a9488; }
-.hlives .hlh i.off::after, .hlives .hlh i.use::after { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 2px; background: #6e685d; transform: translate(-50%, -50%) rotate(-40deg); border-radius: 1px; }
+.hlives .hlh i.off svg, .hlives .hlh i.use svg { fill: var(--panel-2); stroke: var(--muted); }
+.hlives .hlh i.off::after, .hlives .hlh i.use::after { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 2px; background: var(--muted); transform: translate(-50%, -50%) rotate(-40deg); border-radius: 1px; }
 .hlives .hlh i.use { animation: hpuse .42s .26s cubic-bezier(.4, 0, .2, 1) both; }
 .hlives .hlc { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1; min-width: .7em; text-align: center; }
-.hlives .hlc.low { color: var(--danger, #d23); }
-.g-hilo .hist.hwarn { align-content: center; font-weight: 700; color: var(--danger, #c4122f); }
+.hlives .hlc.low { color: var(--muted); }   /* (the last guess: quieter, never a player's red) */
+.g-hilo .hist.hwarn { align-content: center; font-weight: 700; color: var(--ink); }
 @media (max-width: 370px) { .hlives .hlh i { width: 12px; height: 11px; } .hlives .hlh { gap: 1px; } .hlives { gap: 3px; } }
 /* the miniature's hearts */
 .thpips .hlives { gap: 1cqw; } .thpips .hlh { gap: .8cqw; } .thpips .hlh i { width: 6.5cqw; height: 6cqw; } .thpips .hlc { font-size: 8cqw; }
