@@ -34,8 +34,22 @@ const MUN_END = 700;                                               // the end of
 const MUN_EARLY = 700;                                             // online: a run ends this long before the turn's time is up, so it goes in before the timeout
 const SWIPE = 14;                                                  // px a finger moves to turn the muncher (then again from there: no need to lift)
 const KEYS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
-const SPOOK = ['#ff8a7a', '#b9a7ff', '#8fe0c8', '#ffc07a'];       // the chaser, the ambusher, the patroller, the wanderer (coral, lavender, mint, peach)
-const MAZE = { void: '#0e0c22', floor: '#14112e', wall: '#252a7a', wall2: '#30369a', under: '#171a52', edge: '#6677ff', edge2: '#8a97ff', dot: '#ffdca6', pel: '#fff0cf', door: '#ffb6d5', fright: '#2f6dff', flash: '#eef0ff', pupil: '#2b3bd0', ink: '#0b0920' };
+// The maze's colours: flat, from the page's tokens (munPal reads them once through runColours; the hexes are the same
+// tokens' values, for a page that cannot be read): a felt-blue slab of wall, paper ways with ink edges, brown dots, blue
+// pellets; the spooks pink, purple, green and teal (never near the players' red and yellow), ink-outlined.
+const SPOOK = ['#f58aa8', '#9a7fd1', '#4e9d3a', '#3f9a95'];       // the chaser, the ambusher, the patroller, the wanderer
+const MAZE = { void: '#34447a', floor: '#fff8e8', wall: '#4a63ad', edge: '#161210', dot: '#8f5f36', pel: '#3f8fbf', door: '#b98250', fright: '#4579b6', flash: '#fff8e8', pupil: '#161210', ink: '#161210' };
+const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+let munPalDone = false;
+function munPal() {
+  if (munPalDone) return;
+  munPalDone = true;
+  try {
+    const P = runColours();
+    Object.assign(MAZE, { void: mixHex(P.feltBlue, P.ink, 0.3), floor: P.paper, wall: P.feltBlue, edge: P.ink, dot: P.wood2, pel: P.sea, door: P.wood, fright: mixHex(P.feltBlue, P.sea, 0.5), flash: P.paper, pupil: P.ink, ink: P.ink });
+    SPOOK.splice(0, 4, P.pink, P.purple, P.green, P.teal);
+  } catch (e) { /* no page to read: the hexes above */ }
+}
 const FLASH_STEPS = Math.round(MUN.hz * 1.5);                      // a fright flashes this many steps before its end
 export let munDraft = null;                                        // the run under way on this phone
 let munLive = null;                                                // the run just made here: its last moment stays on the maze while its result shows
@@ -262,8 +276,7 @@ function mazeLayer(L, k, w, h, dpr) {
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const cw = k * 0.72, e = Math.max(1.6, k * 0.09), at = (x, y) => [(x + 0.5) * k, (y + 0.5) * k];
-  const g = c.createLinearGradient(0, 0, w * 0.4, h); g.addColorStop(0, MAZE.wall2); g.addColorStop(1, MAZE.wall);   // the slab, lit from the top left
-  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = MAZE.wall; c.fillRect(0, 0, w, h);                  // the slab: one flat colour
   const path = () => {
     c.beginPath();
     for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
@@ -278,10 +291,10 @@ function mazeLayer(L, k, w, h, dpr) {
     }
   };
   c.lineCap = 'round'; c.lineJoin = 'round';
-  c.save(); c.translate(e * 0.5, e * 0.7); path(); c.lineWidth = cw + 2 * e; c.strokeStyle = MAZE.under; c.stroke(); c.restore();   // the far edge's shade: the ways are sunk into the slab
+  c.save(); c.translate(e * 0.5, e * 0.7); path(); c.lineWidth = cw + 2 * e; c.strokeStyle = MAZE.edge; c.stroke(); c.restore();   // a hard ink shadow on the far edge: the ways are sunk into the slab
   path(); c.lineWidth = cw + 2 * e; c.strokeStyle = MAZE.edge; c.stroke();
   path(); c.lineWidth = cw; c.strokeStyle = MAZE.floor; c.stroke();
-  c.lineWidth = e; c.strokeStyle = MAZE.edge2;                       // the slab's rim: a thin bright line, open where a tunnel leaves
+  c.lineWidth = e; c.strokeStyle = MAZE.edge;                        // the slab's rim: an ink line, open where a tunnel leaves
   c.strokeRect(e / 2 + 1, e / 2 + 1, w - e - 2, h - e - 2);
   c.fillStyle = MAZE.floor;
   for (let y = 0; y < L.h; y++) if (L.wrap[y]) { c.fillRect(0, y * k + (k - cw) / 2, e + 3, cw); c.fillRect(w - e - 3, y * k + (k - cw) / 2, e + 3, cw); }
@@ -300,6 +313,7 @@ const smooth = new WeakMap();                                         // the mun
 function munDraw(cv, v, now) {
   const { c, W, H } = runCanvas(cv);
   if (W < 2 || H < 2) return;
+  munPal();
   const P = runColours(), sim = v.sim, L = sim.L, { k, ox, oy, band } = munGeom(L, W, H), mw = L.w * k, mh = L.h * k;
   if (munDraft && v.sim === munDraft.sim) munDraft.geo = { ox, oy, k };
   const fxs = notesOf(sim).fx, col = v.p === 'O' ? P.O : P.X, cellXY = cell => { const x = cell % L.w; return [ox + (x + 0.5) * k, oy + ((cell - x) / L.w + 0.5) * k]; };
@@ -313,17 +327,18 @@ function munDraw(cv, v, now) {
   for (let cell = 0; cell < sim.dots.length; cell++) {               // the dots left for this player; the pellets bigger, pulsing in a soft halo
     if (!sim.dots[cell]) continue;
     const [x, y] = cellXY(cell);
-    if (sim.pel[cell]) { c.fillStyle = `rgba(255, 220, 166, ${0.16 + 0.12 * pulse})`; c.beginPath(); c.arc(x, y, pr * 1.75, 0, Math.PI * 2); c.fill(); }
     c.fillStyle = sim.pel[cell] ? MAZE.pel : MAZE.dot; c.beginPath(); c.arc(x, y, sim.pel[cell] ? pr : dr, 0, Math.PI * 2); c.fill();
+    if (sim.pel[cell]) { c.lineWidth = Math.max(1.6, k * 0.08); c.strokeStyle = MAZE.ink; c.stroke(); }   // (a pellet: inked, pulsing, no halo)
   }
   if (!REDUCED) for (const x of fxs) {                                // under the movers: a dot's last spark, a pellet's ring going out over the maze
     const age = now - x.at;
-    if (x.kind === 'dot' && age < MUNV.dot) { const t = age / MUNV.dot, [X, Y] = cellXY(x.cell); c.strokeStyle = `rgba(255, 220, 166, ${0.8 * (1 - t)})`; c.lineWidth = Math.max(1.2, k * 0.07); c.beginPath(); c.arc(X, Y, dr + k * 0.34 * easeOut(t), 0, Math.PI * 2); c.stroke(); }
+    if (x.kind === 'dot' && age < MUNV.dot) { const t = age / MUNV.dot, [X, Y] = cellXY(x.cell); c.globalAlpha = 0.8 * (1 - t); c.strokeStyle = MAZE.dot; c.lineWidth = Math.max(1.2, k * 0.07); c.beginPath(); c.arc(X, Y, dr + k * 0.34 * easeOut(t), 0, Math.PI * 2); c.stroke(); c.globalAlpha = 1; }
     else if (x.kind === 'pellet' && age < MUNV.pellet) {
       const t = age / MUNV.pellet, [X, Y] = cellXY(x.cell), e = easeOut(t);
       if (t < 0.25) { c.fillStyle = `rgba(238, 240, 255, ${0.16 * (1 - t / 0.25)})`; c.fillRect(ox, oy, mw, mh); }
       c.lineWidth = Math.max(2, k * 0.16) * (1 - t * 0.6);
-      for (const [q, a] of [[1, 0.75], [0.62, 0.45]]) { c.strokeStyle = `rgba(238, 240, 255, ${a * (1 - t)})`; c.beginPath(); c.arc(X, Y, k * (0.4 + 3.4 * e * q), 0, Math.PI * 2); c.stroke(); }
+      for (const [q, a] of [[1, 0.75], [0.62, 0.45]]) { c.globalAlpha = a * (1 - t); c.strokeStyle = MAZE.pel; c.beginPath(); c.arc(X, Y, k * (0.4 + 3.4 * e * q), 0, Math.PI * 2); c.stroke(); }
+      c.globalAlpha = 1;
     }
   }
   const at = m => { const [px, py] = munPos(m); return [ox + (px / MUN.U + 0.5) * k, oy + (py / MUN.U + 0.5) * k]; };
@@ -356,7 +371,7 @@ function munDraw(cv, v, now) {
   if ((v.end === 'win' || v.end === 'clear') && v.endAt && now - v.endAt < MUNV.win) {
     const t = (now - v.endAt) / MUNV.win, e = easeOut(t);
     c.save(); c.globalAlpha = clamp01(1.6 - t * 1.6); c.lineWidth = Math.max(1.5, k * 0.07); c.strokeStyle = P.ink;
-    for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.4, r = k * (0.7 + (1.6 + (i % 3) * 0.6) * e); starPath(c, sp.x + Math.cos(a) * r, sp.y + Math.sin(a) * r - k * 0.4 * e, k * (0.24 + 0.1 * (i % 2)), 5, a + t * 3); c.fillStyle = i % 2 ? '#f2b01e' : col; c.fill(); c.stroke(); }
+    for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.4, r = k * (0.7 + (1.6 + (i % 3) * 0.6) * e); starPath(c, sp.x + Math.cos(a) * r, sp.y + Math.sin(a) * r - k * 0.4 * e, k * (0.24 + 0.1 * (i % 2)), 5, a + t * 3); c.fillStyle = i % 2 ? P.paper : col; c.fill(); c.stroke(); }
     c.restore();
   }
   c.restore();
@@ -378,10 +393,9 @@ function munMuncher(c, x, y, R, col, sim, v, now, P) {
   if (caught) { if (!REDUCED) c.rotate(u * u * 5); c.scale(1 - u * 0.95, 1 - u * 0.95); }
   c.lineJoin = 'round';
   c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, ang + half, ang - half + Math.PI * 2); c.closePath();
-  c.fillStyle = caught ? '#e9d4d0' : col; c.fill(); c.lineWidth = lw; c.strokeStyle = P.ink; c.stroke();
+  c.fillStyle = caught ? P.stone : col; c.fill(); c.lineWidth = lw; c.strokeStyle = P.ink; c.stroke();
   const [fx, fy] = DIRS[face], side = face === 1 || face === 3, eyeX = side ? fx * R * 0.12 : -R * 0.4, eyeY = side ? -R * 0.46 : -fy * R * 0.12;   // the eye: above the mouth
-  c.fillStyle = 'rgba(255, 255, 255, .32)'; c.beginPath(); c.ellipse(side ? -fx * R * 0.45 : R * 0.42, side ? -R * 0.5 : fy * R * 0.45, R * 0.2, R * 0.11, -0.6, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#fff'; c.beginPath(); c.arc(eyeX, eyeY, R * 0.24, 0, Math.PI * 2); c.fill(); c.lineWidth = Math.max(1, R * 0.09); c.stroke();
+  c.fillStyle = P.paper; c.beginPath(); c.arc(eyeX, eyeY, R * 0.24, 0, Math.PI * 2); c.fill(); c.lineWidth = Math.max(1, R * 0.09); c.stroke();
   c.fillStyle = P.ink; c.beginPath(); c.arc(eyeX + fx * R * 0.08, eyeY + fy * R * 0.08, R * 0.12, 0, Math.PI * 2); c.fill();
   c.restore();
 }
@@ -400,8 +414,7 @@ function munSpook(c, x, y, R, g, sim, now) {
     for (let t = 0; t < 3; t++) c.arc(R - (2 * t + 1) * R / 3, R * 0.95 + (t === 1 ? -skirt : skirt), R / 3, 0, Math.PI);   // the skirt's three scallops, swaying
     c.closePath();
     c.fillStyle = flash ? MAZE.flash : fright ? MAZE.fright : SPOOK[g.i % SPOOK.length]; c.fill();
-    c.lineJoin = 'round'; c.lineWidth = Math.max(1.6, R * 0.17); c.strokeStyle = flash ? MAZE.fright : fright ? MAZE.flash : MAZE.ink; c.stroke();
-    if (!fright) { c.fillStyle = 'rgba(255, 255, 255, .34)'; c.beginPath(); c.ellipse(-R * 0.45, -R * 0.62, R * 0.24, R * 0.13, -0.7, 0, Math.PI * 2); c.fill(); }
+    c.lineJoin = 'round'; c.lineWidth = Math.max(1.6, R * 0.17); c.strokeStyle = MAZE.ink; c.stroke();
     if (fright) {                                                    // a frightened face: small eyes and a wavy mouth
       c.fillStyle = flash ? MAZE.fright : MAZE.flash;
       c.beginPath(); c.arc(-R * 0.33, -R * 0.2, R * 0.13, 0, Math.PI * 2); c.arc(R * 0.33, -R * 0.2, R * 0.13, 0, Math.PI * 2); c.fill();
@@ -412,8 +425,8 @@ function munSpook(c, x, y, R, g, sim, now) {
   }
   for (const s of [-1, 1]) {                                           // the eyes, on where it goes
     const cx = s * R * 0.38 + fx * R * 0.08, cy = -R * 0.2 + fy * R * 0.1;
-    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(cx, cy, R * 0.26, R * 0.32, 0, 0, Math.PI * 2); c.fill();
-    if (eyes) { c.lineWidth = Math.max(1, R * 0.09); c.strokeStyle = MAZE.fright; c.stroke(); }
+    c.fillStyle = MAZE.flash; c.beginPath(); c.ellipse(cx, cy, R * 0.26, R * 0.32, 0, 0, Math.PI * 2); c.fill();
+    if (eyes) { c.lineWidth = Math.max(1.2, R * 0.11); c.strokeStyle = MAZE.ink; c.stroke(); }
     c.fillStyle = MAZE.pupil; c.beginPath(); c.arc(cx + fx * R * 0.12, cy + fy * R * 0.14, R * 0.14, 0, Math.PI * 2); c.fill();
   }
   c.restore();

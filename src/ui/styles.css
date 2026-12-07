@@ -4276,7 +4276,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .g-snake .snk { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 8px; }
 .g-snake .snk > .rprogs { flex: none; }
 .snk-wrap { flex: 1; min-height: 0; container-type: size; display: flex; flex-direction: column; align-items: center; gap: 8px; }   /* the square scene sized by the room (its words right under it), the rest left before Start */
-.snk-scene { position: relative; width: min(100cqw, (100cqh - 48px) * 11 / 11.95); aspect-ratio: 11 / 11.95; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: #8fbf6c; box-shadow: 0 4px 0 rgba(22, 18, 16, .18); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }   /* the garden's 11 cells under a fence rail .95 of a cell tall (snake/view.js SNKV.band): the count and the attempt's time bar stand on the rail, never over a food or a bomb */
+.snk-scene { position: relative; width: min(100cqw, (100cqh - 48px) * 11 / 11.95); aspect-ratio: 11 / 11.95; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: #8fbf6c; box-shadow: 0 4px 0 var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }   /* the garden's 11 cells under a fence rail .95 of a cell tall (snake/view.js SNKV.band): the count and the attempt's time bar stand on the rail, never over a food or a bomb */
 .snk-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .snk-scene .snk-hud { left: 9px; top: 0; height: calc(100% * .95 / 11.95); display: flex; align-items: center; padding-top: 1px; font-size: min(16px, calc(min(100cqw * 11.95 / 11, 100cqh - 48px) * .95 / 11.95 * .8)); line-height: 1; text-shadow: 0 1.5px 0 rgba(255, 255, 255, .7); transform-origin: 0 50%; }   /* on the rail */
 .atwords.snk-words { height: 40px; min-height: 40px; max-height: 40px; font-size: 14px; flex: none; }
@@ -4296,21 +4296,21 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 /* ---- Star Swarm (swarm): both totals, the sky (a canvas), a line of words, Start; the miniature ---- */
 .swarm { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 8px; }
 .swarm > .rprogs { flex: none; }
-.swscene { position: relative; flex: 1; min-height: 160px; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: #0f1436; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.swscene { position: relative; flex: 1; min-height: 160px; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--felt-blue) 50%, var(--ink)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .swscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .swscene .rhud { color: var(--paper); text-shadow: var(--ol1), 0 3px 0 var(--ink); transform-origin: 0 50%; }   /* the run's count: paper figures with an ink outline over the sky; it pops from its left edge as it rises (swarm/view.js swCount) */
 .atwords.swwords { height: 40px; min-height: 40px; max-height: 40px; font-size: 14px; flex: none; }
 .tswarm { width: 90cqw; } .tswarm svg { width: 100%; height: auto; display: block; overflow: visible; }
-.tswarm .tswbg { fill: #141b40; stroke: var(--ink); stroke-width: 1.2; } .tswarm .tswstar { fill: #fff; opacity: .8; } .tswarm .tswneb { fill: #7a55c8; opacity: .28; }
-.tswarm .tswfoe { fill: #9be36a; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; } .tswarm .tswfoe.b { fill: #e35fd0; } .tswarm .tswfoe.c { fill: #45cfc0; } .tswarm .tswdome { fill: #d9f4ff; stroke: var(--ink); stroke-width: 1.1; } .tswarm .tsweye { fill: #fff; stroke: var(--ink); stroke-width: .7; }
-.tswarm .tswship { stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; } .tswarm .tswship.X { fill: var(--x); } .tswarm .tswship.O { fill: var(--o); }   /* each ship in its player's colour: the hull and its shot; grey fins, a flame, a window */
-.tswarm .tswship .tswfin { fill: #6a7a98; } .tswarm .tswship .tswfl { fill: #ff9d3c; stroke: none; } .tswarm .tswship .tswwin { fill: #bfe7fb; stroke-width: .8; } .tswarm .tswship .tswshot { stroke: none; }
-.tswarm .tswbar { fill: #fff; stroke: var(--ink); stroke-width: 1.2; } .tswarm .tswfill.X { fill: var(--x); } .tswarm .tswfill.O { fill: var(--o); }
+.tswarm .tswbg { fill: color-mix(in srgb, var(--felt-blue) 50%, var(--ink)); stroke: var(--ink); stroke-width: 1.6; } .tswarm .tswstar { fill: var(--glass); } .tswarm .tswneb { display: none; }   /* a flat deep-blue sky from the tokens: no nebula */
+.tswarm .tswfoe { fill: color-mix(in srgb, var(--green) 70%, var(--paper)); stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; } .tswarm .tswfoe.b { fill: var(--felt-pink); } .tswarm .tswfoe.c { fill: var(--felt-teal); } .tswarm .tswdome { fill: var(--glass); stroke: var(--ink); stroke-width: 1.3; } .tswarm .tsweye { fill: var(--paper); stroke: var(--ink); stroke-width: .7; }
+.tswarm .tswship { stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; } .tswarm .tswship.X { fill: var(--x); } .tswarm .tswship.O { fill: var(--o); }   /* each ship in its player's colour: the hull and its shot; grey fins, a flame, a window */
+.tswarm .tswship .tswfin { fill: var(--stone); } .tswarm .tswship .tswfl { fill: var(--glass); stroke-width: .9; } .tswarm .tswship .tswwin { fill: var(--glass); stroke-width: .8; } .tswarm .tswship .tswshot { stroke: none; }
+.tswarm .tswbar { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; } .tswarm .tswfill.X { fill: var(--x); } .tswarm .tswfill.O { fill: var(--o); }
 .tswarm text { fill: #fff; font-weight: 900; font-size: 9px; font-family: var(--font-text); text-anchor: middle; }
 /* ----- Muncher (the maze chomper: ui/games/muncher/view.js) ----- */
 .mun { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 8px; }
 .mun > .rprogs { flex: none; }
-.munscene { position: relative; flex: 1; min-height: 160px; max-height: calc(min(var(--gw), 440px) * 0.84); width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: #1b1540; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.munscene { position: relative; flex: 1; min-height: 160px; max-height: calc(min(var(--gw), 440px) * 0.84); width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--felt-blue) 70%, var(--ink)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .munscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .munhud { color: var(--paper); text-shadow: 0 2px 0 var(--ink); }
 .atwords.munwords { height: 40px; min-height: 40px; max-height: 40px; font-size: 14px; flex: none; }
@@ -4328,22 +4328,22 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 main.scr.mini:has(.brkw), main.scr.mini:has(.brkw) * { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* a drag anywhere slides the paddle; a long press does nothing */
 .brkw { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 8px; }
 .brkw > .rprogs { flex: none; }
-.brkscene { position: relative; flex: 1; min-height: 160px; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: #141a2e; touch-action: none; user-select: none; -webkit-user-select: none; }
+.brkscene { position: relative; flex: 1; min-height: 160px; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--felt-blue) 34%, var(--ink)); touch-action: none; user-select: none; -webkit-user-select: none; }
 .brkscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .brkscene .brkhud { top: 5px; line-height: 22px; color: var(--paper); text-shadow: var(--ol1), 0 3px 0 var(--ink); transform-origin: 0 50%; }   /* the go's count: paper figures with an ink outline, in the room over the wall's top row; it pops from its left edge as it rises (bricks/view.js brkCount) */
 .atwords.brkwords { height: 40px; min-height: 40px; max-height: 40px; font-size: 14px; flex: none; }
 main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }   /* a go under way: held to the square until it goes in */
 .tbrk { width: 90cqw; } .tbrk svg { width: 100%; height: auto; display: block; overflow: visible; }   /* the miniature: each player's wall, paddle and ball */
-.tbrk .tbrkf { fill: #263360; stroke: var(--ink); stroke-width: 1.2; }
-.tbrk .tbrkb { fill: #f09a3a; stroke: var(--ink); stroke-width: .5; } .tbrk .tbrkw.X .tbrkb { fill: var(--x); } .tbrk .tbrkw.O .tbrkb { fill: var(--o); }   /* each wall in its player's colour, as on the field */
-.tbrk .tbrkn { fill: #b9c2e0; fill-opacity: .5; stroke: var(--ink); stroke-width: .4; } .tbrk .tbrkw.X .tbrkn.own { fill: var(--x); fill-opacity: 1; } .tbrk .tbrkw.O .tbrkn.own { fill: var(--o); fill-opacity: 1; }   /* plain bricks: stone, set back (a square from before: the whole wall its player's) */
+.tbrk .tbrkf { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 1.6; }
+.tbrk .tbrkb { fill: var(--stone); stroke: var(--ink); stroke-width: .5; } .tbrk .tbrkw.X .tbrkb { fill: var(--x); } .tbrk .tbrkw.O .tbrkb { fill: var(--o); }   /* each wall in its player's colour, as on the field */
+.tbrk .tbrkn { fill: var(--stone); stroke: var(--ink); stroke-width: .5; } .tbrk .tbrkw.X .tbrkn.own { fill: var(--x); fill-opacity: 1; } .tbrk .tbrkw.O .tbrkn.own { fill: var(--o); fill-opacity: 1; }   /* plain bricks: stone, set back (a square from before: the whole wall its player's) */
 .tbrk .tbrkb.X { fill: var(--x); } .tbrk .tbrkb.O { fill: var(--o); } .tbrk .tbrkb { stroke-width: .8; }   /* a target brick standing: its owner's colour */
 .tbrk .tbrkg.X { stroke: var(--x); stroke-width: .9; } .tbrk .tbrkg.O { stroke: var(--o); stroke-width: .9; } .tbrk .tbrkp.N { fill: var(--paper); }
 .tart.tbrk.tbrks { width: 94cqw; gap: 2cqw; padding-right: 6cqw; box-sizing: border-box; } .tart.tbrks .tpic { width: 44cqw; } .tart.tbrks .tpip { gap: 5cqw; } .tart.tbrks .tpip .tr { --pw: min(6.4cqw, calc(26cqw / var(--n, 5))); gap: 1cqw; } .tart.tbrks .tpip i.psq { width: var(--pw); height: var(--pw); border-width: 1.1cqw; flex: none; }   /* the shared wall: the one field, each player's targets broken beside it */
-.tbrk .tbrkg { fill: none; stroke: #8a93b0; stroke-width: .5; stroke-dasharray: 1.2 1; } .tbrk .tbrkt { fill: none; stroke: var(--paper); stroke-width: 1.6; stroke-linecap: round; opacity: .35; }
+.tbrk .tbrkg { fill: none; stroke: color-mix(in srgb, var(--felt-blue) 60%, var(--paper)); stroke-width: .5; stroke-dasharray: 1.2 1; } .tbrk .tbrkt { fill: none; stroke: var(--paper); stroke-width: 1.6; stroke-linecap: round; opacity: .35; }
 .tbrk .tbrkp { stroke: var(--ink); stroke-width: 1; } .tbrk .tbrkp.X { fill: var(--x); } .tbrk .tbrkp.O { fill: var(--o); }
 .tbrk .tbrko { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
-.tbrk .tbrkl { font: 800 9px var(--font-text); fill: #fff; } .tbrk .tbrkl.X { fill: var(--x); } .tbrk .tbrkl.O { fill: var(--o); }
+.tbrk .tbrkl { font: 800 9px var(--font-text); fill: var(--paper); } .tbrk .tbrkl.X { fill: var(--x); } .tbrk .tbrkl.O { fill: var(--o); }
 
 /* ===== The # board (November 2026): a classic tic-tac-toe grid, no boxes =====
    The board is four bold hand-drawn strokes with round ends (ui/hash.js, one drawing for every board picture), over
@@ -4652,15 +4652,15 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .tpg .cs { fill: none; stroke: var(--paper); stroke-width: 1.4; stroke-dasharray: 2 1.5; }   /* a cup sunk: the ring where it stood */
 .tpg .tpm.X .tmk { stroke: var(--x); } .tpg .tpm.O .tmk { stroke: var(--o); }
 /* ----- Muncher, version 2 (the 13 by 15 maze: src/games/muncher/view.js; over the first Muncher rules above) ----- */
-.munscene { max-height: calc(min(var(--gw), 440px) * 1.16); background: #0e0c22; border-radius: 12px; container-type: size; box-shadow: 0 4px 0 rgba(22, 18, 16, .18); }   /* taller: 15 rows of maze; sized by its box, the canvas fits the maze inside */
+.munscene { max-height: calc(min(var(--gw), 440px) * 1.16); background: color-mix(in srgb, var(--felt-blue) 70%, var(--ink)); border-radius: 12px; container-type: size; box-shadow: 0 4px 0 var(--ink); }   /* taller: 15 rows of maze; sized by its box, the canvas fits the maze inside */
 .munscene[data-v="2"] { max-height: calc(min(var(--gw), 440px) * 1.245); --mk: min(calc(100cqw / 11.44), calc(100cqh / 14.22)); }   /* the picture is cut close to the maze (muncher/view.js munGeom: 13 - 2 x .78 cells across, 15 - .78 down): --mk is a cell */
 .munscene[data-v="2"] .munhud { left: 9px; top: calc((100cqh - var(--mk) * 14.22) / 2); height: var(--mk); display: flex; align-items: center; padding-top: 1px; font-size: min(18px, calc(var(--mk) * .8)); line-height: 1; text-shadow: 0 1.5px 0 var(--ink); transform-origin: 0 50%; }   /* the count on the maze's top wall (a whole cell of it is kept for the count and the time bar), never over a pellet */
 .mun { gap: 6px; }
-.tmun .bg { fill: #14112e; } .tmun .w { fill: none; stroke: #4f62f0; stroke-linecap: round; stroke-linejoin: round; } .tmun .fl { fill: none; stroke: #14112e; stroke-linecap: round; stroke-linejoin: round; }
-.tmun .dots { stroke: #ffdca6; stroke-width: 2; } .tmun .sp { fill: #ff8a7a; stroke: none; } .tmun .mu { stroke: none; }
+.tmun .bg { fill: var(--felt-blue); } .tmun .w { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; } .tmun .fl { fill: none; stroke: var(--paper); stroke-linecap: round; stroke-linejoin: round; }
+.tmun .dots { stroke: var(--wood-2); stroke-width: 2; } .tmun .sp { fill: var(--felt-pink); stroke: none; } .tmun .mu { stroke: none; }
 .tmun .mpic { width: 34cqw; }
-.tmun .mpic { width: 37cqw; border: max(1.5px, 1.3cqw) solid var(--ink); border-radius: 3.5cqw; overflow: hidden; background: #252a7a; } .tmun .bg { fill: #252a7a; } .tmun .w { stroke: #6677ff; }   /* (November 2026's polish) the slab of wall with the corridors cut in, cut close as in the square; the muncher and a spook drawn to be seen */
-.tmun .sp { fill: #ff8a7a; stroke: #0b0920; stroke-width: 1.4; stroke-linejoin: round; } .tmun .spe { fill: #fff; } .tmun .mu { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .tmun .mue { fill: var(--ink); }
+.tmun .mpic { width: 37cqw; border: max(1.5px, 1.3cqw) solid var(--ink); border-radius: 3.5cqw; overflow: hidden; background: var(--felt-blue); } .tmun .bg { fill: var(--felt-blue); } .tmun .w { stroke: var(--ink); }   /* (November 2026's polish) the slab of wall with the corridors cut in, cut close as in the square; the muncher and a spook drawn to be seen */
+.tmun .sp { fill: var(--felt-pink); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .tmun .spe { fill: var(--paper); } .tmun .mu { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .tmun .mue { fill: var(--ink); }
 
 /* ===== Race mode, reworked (November 2026: ui/race.js): this phone's board large, the other player's smaller under it,
    both size containers so a game's drawing sizes from its own box; the other's box keeps its height whatever it holds. */
@@ -6216,8 +6216,8 @@ button.gbp { cursor: pointer; touch-action: manipulation; }
 .hrline.ok { color: var(--green); } .hrline.no { color: var(--muted); }
 .g-hr .hrbtn { height: 58px; }
 .tart.thrw { --pb: 40cqw; } .thrw .tpic { width: 32cqw; } .thr { width: 100%; display: block; }
-.thrg { fill: #58b254; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; } .thrw { stroke: #2e6b3a; stroke-width: 4; } .thrd { fill: #d9a86c; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .thrm { fill: #c9925a; stroke: var(--ink); stroke-width: 1; }
-.thrb { fill: #fff; stroke: var(--ink); stroke-width: 1.6; } .thrs { stroke: #d6402b; stroke-width: 1; }
+.thrg { fill: color-mix(in srgb, var(--green) 78%, var(--paper)); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; } .thrw { stroke: var(--wall); stroke-width: 4; } .thrd { fill: color-mix(in srgb, var(--wood) 70%, var(--paper)); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .thrm { fill: var(--wood); stroke: var(--ink); stroke-width: 1; }
+.thrb { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; } .thrs { stroke: var(--ink); stroke-width: 1; }
 
 /* Maze Runner: tallies (a little map each when each has a maze), the maze (a square canvas with the way buttons over
    it), the result line. */
@@ -6541,7 +6541,7 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .mbcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mbline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .mbline.ok { color: var(--green); } .mbline.no { color: var(--muted); }
-.tmbw .tpic { width: 34cqw; } .tmb { width: 100%; display: block; } .tmbt { fill: #e0ae69; stroke: var(--ink); stroke-width: 4; } .tmbh { fill: #2a180c; stroke: var(--ink); stroke-width: 2.5; } .tmbm { stroke: var(--ink); stroke-width: 3; } .tmbm.X { fill: var(--x); } .tmbm.O { fill: var(--o); }
+.tmbw .tpic { width: 34cqw; } .tmb { width: 100%; display: block; } .tmbt { fill: color-mix(in srgb, var(--wood) 72%, var(--paper)); stroke: var(--ink); stroke-width: 4; } .tmbh { fill: color-mix(in srgb, var(--wood-2) 45%, var(--ink)); stroke: var(--ink); stroke-width: 2.5; } .tmbm { stroke: var(--ink); stroke-width: 3; } .tmbm.X { fill: var(--x); } .tmbm.O { fill: var(--o); }
 
 /* Shuffleboard: tallies, the lane (a tall canvas, 60 by 122), the result line. */
 .g-sb { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
@@ -6552,8 +6552,8 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .sbcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sbline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .sbline.ok { color: var(--green); } .sbline.no { color: var(--muted); }
-.tsbw .tpic { width: 20cqw; } svg.tsb { width: 100%; display: block; } .tsbl { fill: #ecc07c; } .tsbo { fill: none; stroke: var(--ink); stroke-width: 3; }
-.tsbz.z0 { fill: #8fd3f4; } .tsbz.z1 { fill: #ffd166; } .tsbz.z2 { fill: #ff8a65; } .tsbz { stroke: var(--ink); stroke-width: 1.2; }
+.tsbw .tpic { width: 20cqw; } svg.tsb { width: 100%; display: block; } .tsbl { fill: color-mix(in srgb, var(--wood) 60%, var(--paper)); } .tsbo { fill: none; stroke: var(--ink); stroke-width: 3; }
+.tsbz.z0 { fill: color-mix(in srgb, var(--sea-2) 60%, var(--paper)); } .tsbz.z1 { fill: color-mix(in srgb, var(--green) 60%, var(--paper)); } .tsbz.z2 { fill: color-mix(in srgb, var(--purple) 60%, var(--paper)); } .tsbz { stroke: var(--ink); stroke-width: 1.2; }
 .tsbp { stroke: var(--ink); stroke-width: 2.4; } .tsbp.X { fill: var(--x); } .tsbp.O { fill: var(--o); }
 
 /* Bin Shot: tallies, the room (a canvas, 100 by 122), the result line. */
@@ -6589,7 +6589,7 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .fsline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .fsline.ok { color: var(--green); } .fsline.no { color: var(--muted); }
 .g-fs .fsbtn { height: 54px; }
-.tfsw.col .tpic { width: 62cqw; } .tfs { width: 100%; display: block; } .tfsa { fill: #3fa34d; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; } .tfsf { stroke: #f25f5c; stroke-width: 5; stroke-linecap: round; } .tfss { stroke: #fff; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 1px var(--ink)); }
+.tfsw.col .tpic { width: 62cqw; } .tfs { width: 100%; display: block; } .tfsa { fill: var(--green); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; } .tfsf { stroke: var(--felt-pink); stroke-width: 5; stroke-linecap: round; } .tfss { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 5 4; }
 /* [moles] Mole Bonk: the tallies, the lawn (a canvas, 100 by 112), the result's line in its own room, Go */
 .g-ml { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
 .g-ml > * { flex: none; }
@@ -6879,7 +6879,7 @@ button.hycard:disabled { opacity: .6; }
 .g-rh { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
 .g-rh > * { flex: none; }
 .g-rh .rhbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
-.rhfield { position: relative; width: min(100cqw, calc(100cqh * 7 / var(--rows, 7))); aspect-ratio: 7 / var(--rows, 7); border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #3d4455; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.rhfield { position: relative; width: min(100cqw, calc(100cqh * 7 / var(--rows, 7))); aspect-ratio: 7 / var(--rows, 7); border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: color-mix(in srgb, var(--cabinet) 40%, var(--ink)); touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 main.scr.mini:has(.g-rh.run), main.scr.mini:has(.g-rh.run) * { touch-action: none; -webkit-user-select: none; user-select: none; }
 main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }   /* an attempt under way: held to the square until it goes in */
 .rhcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -6894,7 +6894,7 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .rhctl .rhu { grid-column: 2; grid-row: 1; } .rhctl .rhl { grid-column: 1; grid-row: 2; } .rhctl .rhd { grid-column: 2; grid-row: 2; } .rhctl .rhr { grid-column: 3; grid-row: 2; }
 .rhctl .rhpad svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 @media (max-height: 700px) { .g-rh:has(.rhctl) { gap: 6px; } .rhctl { --ph: 52px; gap: 6px; } }
-.trhw.col .tpic { width: 60cqw; } .trh { width: 100%; display: block; } .trhg { fill: #7cc45c; stroke: var(--ink); stroke-width: 2; } .trhr { fill: #3d4455; } .trhd { stroke: #fff; stroke-width: 1.6; opacity: .6; } .trhc { fill: var(--sea); stroke: var(--ink); stroke-width: 1.5; } .trhc.b { fill: var(--purple); } .trht { fill: var(--gold); stroke: var(--ink); stroke-width: 1.4; } .trhh { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .trha { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.trhw.col .tpic { width: 60cqw; } .trh { width: 100%; display: block; } .trhg { fill: color-mix(in srgb, var(--green) 75%, var(--paper)); stroke: var(--ink); stroke-width: 2; } .trhr { fill: color-mix(in srgb, var(--cabinet) 40%, var(--ink)); } .trhd { stroke: var(--paper); stroke-width: 1.6; opacity: .6; } .trhc { fill: var(--sea); stroke: var(--ink); stroke-width: 1.5; } .trhc.b { fill: var(--purple); } .trht { fill: var(--gold); stroke: var(--ink); stroke-width: 1.4; } .trhh { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .trha { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* [/roadhop] */
 /* [coinrace] Coin Flip Race (src/games/coinrace/view.js; its moments are rules.js CRT, on the game as --land a coin
    down, --len its whole toss, --gap between coins, --solo a single last coin's longer toss; a coin's --k its place in
@@ -7161,7 +7161,7 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .rtline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .rtline.ok { color: var(--green); } .rtline.no { color: var(--muted); }
 .g-rt .rtbtn { height: 54px; }
-.trtw.col .tpic { width: 62cqw; } .trt { width: 100%; display: block; } .trtb { fill: #231b3a; stroke: var(--ink); stroke-width: 2.4; } .trtn { stroke: var(--ink); stroke-width: 1.6; } .trtl { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.trtw.col .tpic { width: 62cqw; } .trt { width: 100%; display: block; } .trtb { fill: var(--glass); stroke: var(--ink); stroke-width: 2.4; } .trtn { stroke: var(--ink); stroke-width: 1.6; } .trtn.k0 { fill: var(--sea); } .trtn.k1 { fill: var(--green); } .trtn.k2 { fill: var(--purple); } .trtl { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 
 /* Road Race: tallies, the road (a canvas, 100 by 120), the result line, Go. */
 .g-rr { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
@@ -7289,12 +7289,12 @@ button.nsslot { cursor: pointer; touch-action: manipulation; }
 .kydfield { position: relative; width: min(100cqw, calc(100cqh * 100 / 116)); aspect-ratio: 100 / 116; border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); touch-action: none; }
 .kydcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .kydline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
-.kydline.ok { color: var(--green); } .kydline.no { color: var(--muted); } .kydline.near { color: #d9730d; }
+.kydline.ok { color: var(--green); } .kydline.no { color: var(--muted); } .kydline.near { color: var(--wood-2); }
 .g-kyd .kydbtn { height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .g-kyd .kydbtn svg { width: 26px; height: 26px; flex: none; transition: rotate .12s; } .g-kyd .kydbtn.up svg { rotate: -90deg; }
 .g-kyd .kydbtn.held:not(:disabled) { transform: translateY(4px); box-shadow: none; filter: brightness(.94); }
-.tkydw .tpic { width: 40cqw; } .tkyd { width: 100%; display: block; } .tkya { fill: #4f79c7; stroke: var(--ink); stroke-width: 2.4; } .tkys { stroke: #c58a4a; stroke-width: 4; stroke-linecap: round; } .tkyp { fill: #b06cf0; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
-.tkyh { fill: #e3e7ef; stroke: var(--ink); stroke-width: 1.8; } .tkyk { fill: #14161f; } .tkyd { stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; } .tkyb { fill: #e9edf5; stroke: var(--ink); stroke-width: 2; }
+.tkydw .tpic { width: 40cqw; } .tkyd { width: 100%; display: block; } .tkya { fill: var(--cabinet); stroke: var(--ink); stroke-width: 2.4; } .tkys { stroke: var(--wood); stroke-width: 4; stroke-linecap: round; } .tkyp { fill: var(--purple); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.tkyh { fill: var(--glass); stroke: var(--ink); stroke-width: 1.8; } .tkyk { fill: var(--ink); } .tkyd { stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; } .tkyb { fill: var(--glass); stroke: var(--ink); stroke-width: 2; }
 
 /* ---------- Mini Golf's trap key (December 2026): a small "?" on the course and its card of the traps (golf/view.js) ---------- */
 .g-arc .phys { position: relative; }
@@ -7430,7 +7430,7 @@ button.gsc { cursor: pointer; touch-action: none; }
 .tkfield.live { cursor: crosshair; }
 .tkcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .tkline { margin: 0; height: 24px; text-align: center; white-space: nowrap; font: 400 20px/26px var(--font-display); letter-spacing: .02em; }
-.tkline.ok { color: var(--green); } .tkline.near { color: #d9730d; } .tkline.no { color: var(--muted); }
+.tkline.ok { color: var(--green); } .tkline.near { color: var(--wood-2); } .tkline.no { color: var(--muted); }
 .g-tk .tkhp b { min-width: 3ch; }
 .tkrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
 .tkset { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; align-items: center; min-width: 0; }
@@ -7439,15 +7439,15 @@ button.gsc { cursor: pointer; touch-action: none; }
 .g-tk .tkb:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 .tkang > b { text-align: center; font: 400 22px/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tkbar { position: relative; height: 26px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--paper); overflow: hidden; display: grid; place-items: center; min-width: 0; }
-.tkbar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w, 0%); background: #ff9f43; }
+.tkbar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w, 0%); background: var(--sea-2); }
 .tkbar b { position: relative; font: 400 18px/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .tkfuel { display: flex; gap: 2px; align-items: center; justify-content: center; min-width: 0; height: 26px; padding: 0 3px; }
-.tkfuel i { flex: 1 1 0; max-width: 10px; height: 16px; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); box-sizing: border-box; } .tkfuel i.on { background: #63b043; }
+.tkfuel i { flex: 1 1 0; max-width: 10px; height: 16px; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); box-sizing: border-box; } .tkfuel i.on { background: var(--green); }
 .g-tk .tkfire { height: 48px; min-width: 0; font: 400 24px/1 var(--font-display); letter-spacing: .04em; }
 @media (max-height: 700px) { .g-tk { gap: 5px; } .g-tk .tkb { height: 40px; } .g-tk .tkfire { height: 44px; } }
 /* the miniature: the hills with the two tanks, each one's health as a bar beside it */
-.ttkw .tpic { width: 46cqw; } .ttk { width: 100%; display: block; } .ttks { fill: #bfe4f4; stroke: var(--ink); stroke-width: 2.4; } .ttkh { fill: #c08a52; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
-.ttkt path { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; } .ttkt.X path { fill: var(--x); } .ttkt.O path { fill: var(--o); } .ttkt .ttkg { fill: none; stroke-width: 2.6; } .ttkt.out path { fill: #8a8f98; }
+.ttkw .tpic { width: 46cqw; } .ttk { width: 100%; display: block; } .ttks { fill: var(--glass); stroke: var(--ink); stroke-width: 2.4; } .ttkh { fill: var(--wood); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.ttkt path { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; } .ttkt.X path { fill: var(--x); } .ttkt.O path { fill: var(--o); } .ttkt .ttkg { fill: none; stroke-width: 2.6; } .ttkt.out path { fill: var(--stone); }
 /* [/tanks] */
 
 /* [jigsaw] Puzzle Build */

@@ -98,28 +98,34 @@ export const actions = { 'hr-go': (el, e) => { if (pressTaken('hr-go')) return; 
 
 // ---- the drawing ----
 const lerp = (a, b, u) => a + (b - a) * u, clamp01 = u => Math.max(0, Math.min(1, u));
+// (the park's colours are the page's tokens, flat, every shape inked: ui/runner.js runColours)
+const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 // One frame of an at-bat at time t (ms from its start; null: nothing under way): o = { by, pitches, plan, s, res, hr0, goal }.
 function draw(c, W, H, o, t) {
   const P = runColours(), col = o.by === 'O' ? P.O : P.X;
   const wallY = H * 0.2, moundX = W / 2, moundY = H * 0.4, plateX = W / 2, plateY = H * 0.86, u = Math.min(W, H) / 100;
   c.clearRect(0, 0, W, H);
-  c.fillStyle = '#9ad7f2'; c.fillRect(0, 0, W, wallY);
-  // the crowd: rows of dots over the wall
-  for (let r = 0; r < 3; r++) for (let k = 0; k * 9 * u < W + 9 * u; k++) { c.fillStyle = ['#e8785f', '#f4d35e', '#6fb3d9', '#f7f0e0'][(k * 7 + r * 3) % 4]; c.beginPath(); c.arc(k * 9 * u + (r % 2) * 4.5 * u, wallY - (2.4 + r * 4.4) * u, 2.6 * u, 0, 7); c.fill(); }
-  c.fillStyle = '#2e6b3a'; c.fillRect(0, wallY - 1.5 * u, W, 5 * u); c.fillStyle = P.ink; c.fillRect(0, wallY + 3.5 * u, W, 0.9 * u);
-  const g = c.createLinearGradient(0, wallY, 0, H); g.addColorStop(0, '#5fb85a'); g.addColorStop(1, '#3f9a48'); c.fillStyle = g; c.fillRect(0, wallY + 4.4 * u, W, H);
+  const grass = mixHex(P.green, P.paper, 0.22), dirt = mixHex(P.wood, P.paper, 0.3);
+  c.lineJoin = 'round';
+  c.fillStyle = P.glass; c.fillRect(0, 0, W, wallY);
+  // the crowd: rows of dots over the wall (sea, purple, teal, paper: never a player's colour)
+  c.strokeStyle = P.ink; c.lineWidth = 0.45 * u;
+  for (let r = 0; r < 3; r++) for (let k = 0; k * 9 * u < W + 9 * u; k++) { c.fillStyle = [P.sea, P.purple, P.teal, P.paper][(k * 7 + r * 3) % 4]; c.beginPath(); c.arc(k * 9 * u + (r % 2) * 4.5 * u, wallY - (2.4 + r * 4.4) * u, 2.6 * u, 0, 7); c.fill(); c.stroke(); }
+  c.fillStyle = P.ink; c.fillRect(0, wallY - 2.3 * u, W, 0.9 * u); c.fillStyle = P.wall; c.fillRect(0, wallY - 1.5 * u, W, 5 * u); c.fillStyle = P.ink; c.fillRect(0, wallY + 3.5 * u, W, 0.9 * u);
+  c.fillStyle = grass; c.fillRect(0, wallY + 4.4 * u, W, H);
   // the infield: a diamond of dirt, the mound, the plate
-  c.fillStyle = '#d9a86c'; c.beginPath(); c.moveTo(plateX, plateY + 6 * u); c.lineTo(plateX + W * 0.42, lerp(moundY, plateY, 0.5)); c.lineTo(moundX, moundY - 9 * u); c.lineTo(plateX - W * 0.42, lerp(moundY, plateY, 0.5)); c.closePath(); c.fill();
-  c.fillStyle = '#58b254'; c.beginPath(); c.moveTo(plateX, plateY - 10 * u); c.lineTo(plateX + W * 0.27, lerp(moundY, plateY, 0.5)); c.lineTo(moundX, moundY + 3 * u); c.lineTo(plateX - W * 0.27, lerp(moundY, plateY, 0.5)); c.closePath(); c.fill();
-  c.fillStyle = '#c9925a'; c.beginPath(); c.ellipse(moundX, moundY, 9 * u, 3.6 * u, 0, 0, 7); c.fill();
-  c.fillStyle = '#fff'; c.strokeStyle = P.ink; c.lineWidth = 0.7 * u; c.beginPath(); c.moveTo(plateX - 5 * u, plateY - 2 * u); c.lineTo(plateX + 5 * u, plateY - 2 * u); c.lineTo(plateX + 5 * u, plateY + 1.5 * u); c.lineTo(plateX, plateY + 5 * u); c.lineTo(plateX - 5 * u, plateY + 1.5 * u); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle = P.ink; c.lineWidth = 0.7 * u;
+  c.fillStyle = dirt; c.beginPath(); c.moveTo(plateX, plateY + 6 * u); c.lineTo(plateX + W * 0.42, lerp(moundY, plateY, 0.5)); c.lineTo(moundX, moundY - 9 * u); c.lineTo(plateX - W * 0.42, lerp(moundY, plateY, 0.5)); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = grass; c.beginPath(); c.moveTo(plateX, plateY - 10 * u); c.lineTo(plateX + W * 0.27, lerp(moundY, plateY, 0.5)); c.lineTo(moundX, moundY + 3 * u); c.lineTo(plateX - W * 0.27, lerp(moundY, plateY, 0.5)); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = P.wood; c.beginPath(); c.ellipse(moundX, moundY, 9 * u, 3.6 * u, 0, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = 0.7 * u; c.beginPath(); c.moveTo(plateX - 5 * u, plateY - 2 * u); c.lineTo(plateX + 5 * u, plateY - 2 * u); c.lineTo(plateX + 5 * u, plateY + 1.5 * u); c.lineTo(plateX, plateY + 5 * u); c.lineTo(plateX - 5 * u, plateY + 1.5 * u); c.closePath(); c.fill(); c.stroke();
   // which pitch is on, and where its ball is
   const at = o.plan ? o.plan.at : [], i = t == null ? -1 : Math.max(0, at.findIndex(q => t < q.e) < 0 ? at.length - 1 : at.findIndex(q => t < q.e));
   const q = i >= 0 ? at[i] : null, pit = q ? o.pitches[i] : null, dt = q ? o.s[i] : undefined, res = q ? o.res[i] : undefined;
   // the pitcher: a little figure on the mound, its arm coming over as the pitch goes
   const wind = q && t < q.go ? clamp01((t - q.s) / HOMER.wind) : 0, arm = q && t < q.go ? -2.2 + wind * 3.4 : 1.2;
   c.strokeStyle = P.ink; c.lineWidth = 1.1 * u; c.lineCap = 'round';
-  c.fillStyle = '#f7f0e0'; c.beginPath(); c.arc(moundX, moundY - 10.5 * u, 2.6 * u, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = P.paper; c.beginPath(); c.arc(moundX, moundY - 10.5 * u, 2.6 * u, 0, 7); c.fill(); c.stroke();
   c.beginPath(); c.moveTo(moundX, moundY - 8 * u); c.lineTo(moundX, moundY - 2.5 * u); c.moveTo(moundX, moundY - 2.5 * u); c.lineTo(moundX - 2.2 * u, moundY + 0.8 * u); c.moveTo(moundX, moundY - 2.5 * u); c.lineTo(moundX + 2.2 * u, moundY + 0.8 * u);
   c.moveTo(moundX, moundY - 7 * u); c.lineTo(moundX + Math.cos(arm) * 4.4 * u, moundY - 7 * u + Math.sin(arm) * 4.4 * u); c.stroke();
   // the batter: a figure left of the plate in the mover's colour, the bat swung through at the tap
@@ -128,8 +134,8 @@ function draw(c, W, H, o, t) {
   c.lineWidth = 1.6 * u; c.beginPath(); c.moveTo(bx, by - 11 * u); c.lineTo(bx, by - 1 * u); c.moveTo(bx, by - 1 * u); c.lineTo(bx - 3.4 * u, by + 6 * u); c.moveTo(bx, by - 1 * u); c.lineTo(bx + 3.4 * u, by + 6 * u); c.stroke();
   const ba = lerp(-2.3, 0.75, sw), hx = bx + 3.5 * u, hy = by - 7.5 * u;
   c.beginPath(); c.moveTo(bx, by - 9 * u); c.lineTo(hx, hy); c.stroke();
-  c.strokeStyle = '#8d5a2b'; c.lineWidth = 2.6 * u; c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx + Math.cos(ba) * 17 * u, hy + Math.sin(ba) * 17 * u); c.stroke();
-  if (sw > 0 && sw < 1) { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2 * u; c.beginPath(); c.arc(hx, hy, 17 * u, lerp(-2.3, 0.75, Math.max(0, sw - 0.5)), ba); c.stroke(); }
+  c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx + Math.cos(ba) * 17 * u, hy + Math.sin(ba) * 17 * u); c.strokeStyle = P.ink; c.lineWidth = 3.8 * u; c.stroke(); c.strokeStyle = P.wood; c.lineWidth = 2.4 * u; c.stroke();   // the bat: wood, inked
+  if (sw > 0 && sw < 1) { c.save(); c.globalAlpha = 0.6; c.strokeStyle = P.paper; c.lineWidth = 1.2 * u; c.beginPath(); c.arc(hx, hy, 17 * u, lerp(-2.3, 0.75, Math.max(0, sw - 0.5)), ba); c.stroke(); c.restore(); }
   // the ball
   let more = t != null && o.plan && t < o.plan.end + 200;
   if (q && t >= q.go) {
@@ -144,17 +150,17 @@ function draw(c, W, H, o, t) {
       x = lerp(moundX + 3 * u, tx, Math.min(1.4, v)); y = lerp(moundY - 9 * u, ty, v) - Math.sin(clamp01(v) * Math.PI) * 3 * u; r = lerp(0.9, 3.1, Math.min(1.25, v * v)) * u;
       show = y < H + 6 * u;
     }
-    if (show) { c.fillStyle = 'rgba(22,18,16,.22)'; c.beginPath(); c.ellipse(x, Math.min(H - 2 * u, y + 5 * u + r), r * 1.1, r * 0.45, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.strokeStyle = P.ink; c.lineWidth = 0.7 * u; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); c.strokeStyle = '#d6402b'; c.lineWidth = 0.4 * u; c.beginPath(); c.arc(x - r * 0.9, y, r * 0.9, -0.9, 0.9); c.stroke(); }
+    if (show) { c.fillStyle = 'rgba(22,18,16,.22)'; c.beginPath(); c.ellipse(x, Math.min(H - 2 * u, y + 5 * u + r), r * 1.1, r * 0.45, 0, 0, 7); c.fill(); c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = 0.7 * u; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); c.lineWidth = 0.4 * u; c.beginPath(); c.arc(x - r * 0.9, y, r * 0.9, -0.9, 0.9); c.stroke(); }
   }
   // the lamps over the wall: one a pitch (gold a home run, white a hit, dark a miss), and the word of the pitch just judged
   const n = o.pitches ? o.pitches.length : 0, lw = 7 * u;
-  for (let k = 0; k < n; k++) { const r0 = o.res[k], x = W / 2 + (k - (n - 1) / 2) * lw * 1.5, y = wallY + 1.1 * u; c.fillStyle = r0 === 'hr' ? '#ffd23f' : r0 === 'hit' ? '#fff' : r0 ? '#3a3a3a' : 'rgba(255,255,255,.28)'; c.strokeStyle = P.ink; c.lineWidth = 0.7 * u; c.beginPath(); c.arc(x, y, 2.4 * u, 0, 7); c.fill(); c.stroke(); }
-  if (q && res && t < q.e) { const since = t - (dt != null && dt !== undefined ? q.c + Math.max(0, dt) : q.c + HOMER.late), k = clamp01(since / 140); c.save(); c.translate(W / 2, H * 0.62); c.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); c.rotate(-0.06); c.font = `400 ${Math.round(11 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 2.2 * u; c.strokeStyle = P.ink; c.fillStyle = res === 'hr' ? '#ffd23f' : res === 'hit' ? '#fff' : '#ff8a75'; const wd = homerWord(res, dt, o.hit).toUpperCase(); c.strokeText(wd, 0, 0); c.fillText(wd, 0, 0); c.restore(); }
+  for (let k = 0; k < n; k++) { const r0 = o.res[k], x = W / 2 + (k - (n - 1) / 2) * lw * 1.5, y = wallY + 1.1 * u; c.fillStyle = r0 === 'hr' ? P.gold : r0 === 'hit' ? P.paper : r0 ? mixHex(P.wall, P.ink, 0.6) : mixHex(P.wall, P.paper, 0.3); c.strokeStyle = P.ink; c.lineWidth = 0.7 * u; c.beginPath(); c.arc(x, y, 2.4 * u, 0, 7); c.fill(); c.stroke(); }
+  if (q && res && t < q.e) { const since = t - (dt != null && dt !== undefined ? q.c + Math.max(0, dt) : q.c + HOMER.late), k = clamp01(since / 140); c.save(); c.translate(W / 2, H * 0.62); c.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); c.rotate(-0.06); c.font = `400 ${Math.round(9.2 * u)}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 2.2 * u; c.strokeStyle = P.ink; c.fillStyle = res === 'hr' ? P.gold : res === 'hit' ? P.paper : P.stone; const wd = homerWord(res, dt, o.hit).toUpperCase(); c.strokeText(wd, 0, 0); c.fillText(wd, 0, 0); c.restore(); }
   return more;
 }
 function burst(c, x, y, u, v, P) {                               // a home run's star burst as the ball clears the wall
   if (v < 0.55) return; const k = (v - 0.55) / 0.45;
-  c.save(); c.translate(x, y); c.globalAlpha = 1 - k * 0.7; c.fillStyle = '#ffd23f'; c.strokeStyle = P.ink; c.lineWidth = 0.6 * u;
+  c.save(); c.translate(x, y); c.globalAlpha = 1 - k * 0.7; c.fillStyle = P.gold; c.strokeStyle = P.ink; c.lineWidth = 0.6 * u;
   c.beginPath(); for (let a = 0; a < 16; a++) { const rr = (a % 2 ? 4 : 9) * u * (0.5 + k), an = a * Math.PI / 8; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.closePath(); c.fill(); c.stroke(); c.restore();
 }
 const go = stage('canvas.hrcv', (c, W, H, now) => {

@@ -22,7 +22,7 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is a round's result: shown from the flash
 let src = null, hooked = false, skipped = null;
-const LANE = ['#4aa3e8', '#5ccf7a', '#b07be8'], GEO = { w: 100, h: 120, x0: 8, lw: 28, line: 97, top: 10 };
+const LANE = ['#3f8fbf', '#4e9d3a', '#9a7fd1'], laneCol = (P, k) => [P.sea, P.green, P.purple][k] || LANE[k], GEO = { w: 100, h: 120, x0: 8, lw: 28, line: 97, top: 10 };
 const rate = tone => Math.pow(2, RHYTHM.scale[tone] / 12);
 // A track's audio for a round (an <audio> element: assets/rhythm/<file>), started at its stretch from the tap on Go; the
 // round's clock follows the audio's own clock once it plays (so the notes keep to the music whatever its start-up
@@ -79,29 +79,32 @@ function hook() {
 export const actions = { 'rt-go': () => { ownPress(); if (!round.live) round.start(); } };
 
 // ---- the drawing ----
+// The stage is flat and light, from the page's tokens (runColours): paper, lanes of pale glass between ink lines, each
+// lane's pad and notes in its own colour (sea, green, purple: never a player's) with an ink outline; no glow or gloss.
 function lanes(c, W, H, u, P, press, now) {
-  c.fillStyle = '#231b3a'; c.fillRect(0, 0, W, H);
+  c.fillStyle = P.paper; c.fillRect(0, 0, W, H);
   for (let k = 0; k < RHYTHM.lanes; k++) {
     const x = (GEO.x0 + k * GEO.lw) * u;
-    c.fillStyle = k % 2 ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.1)'; c.fillRect(x, 0, GEO.lw * u, H);
+    c.fillStyle = k % 2 ? P.paper : P.glass; c.fillRect(x, 0, GEO.lw * u, H);
     const down = press && now != null && now - press[k] < 130;
-    c.fillStyle = LANE[k]; c.strokeStyle = P.ink; c.lineWidth = 0.8 * u; c.beginPath(); c.roundRect(x + 2 * u, (GEO.line + 6 + (down ? 1.2 : 0)) * u, (GEO.lw - 4) * u, 12 * u, 3 * u); c.fill(); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.roundRect(x + 4 * u, (GEO.line + 7.5 + (down ? 1.2 : 0)) * u, (GEO.lw - 8) * u, 3 * u, 1.5 * u); c.fill();
+    c.fillStyle = laneCol(P, k); c.strokeStyle = P.ink; c.lineWidth = 0.8 * u; c.beginPath(); c.roundRect(x + 2 * u, (GEO.line + 6 + (down ? 1.2 : 0)) * u, (GEO.lw - 4) * u, 12 * u, 3 * u); c.fill(); c.stroke();
   }
-  c.strokeStyle = '#fff'; c.lineWidth = 1.1 * u; c.beginPath(); c.moveTo(GEO.x0 * u, GEO.line * u); c.lineTo((GEO.x0 + RHYTHM.lanes * GEO.lw) * u, GEO.line * u); c.stroke();
+  c.strokeStyle = P.ink; c.lineWidth = 0.5 * u; c.beginPath();
+  for (let k = 0; k <= RHYTHM.lanes; k++) { const x = (GEO.x0 + k * GEO.lw) * u; c.moveTo(x, 0); c.lineTo(x, H); }
+  c.stroke();
+  c.lineWidth = 1.1 * u; c.beginPath(); c.moveTo(GEO.x0 * u, GEO.line * u); c.lineTo((GEO.x0 + RHYTHM.lanes * GEO.lw) * u, GEO.line * u); c.stroke();
 }
 function gem(c, u, lane, y, P, alpha, glow) {
   const x = (GEO.x0 + lane * GEO.lw + GEO.lw / 2) * u;
-  c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
-  if (glow) { c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.roundRect(x - 12.5 * u, (y - 5.5) * u, 25 * u, 11 * u, 5 * u); c.fill(); }
-  c.fillStyle = LANE[lane]; c.strokeStyle = P.ink; c.lineWidth = 0.8 * u; c.beginPath(); c.roundRect(x - 10.5 * u, (y - 3.8) * u, 21 * u, 7.6 * u, 3.6 * u); c.fill(); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.roundRect(x - 8 * u, (y - 2.6) * u, 16 * u, 2 * u, 1 * u); c.fill();
+  c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.strokeStyle = P.ink;
+  if (glow) { c.fillStyle = P.paper; c.lineWidth = 0.5 * u; c.beginPath(); c.roundRect(x - 12.5 * u, (y - 5.5) * u, 25 * u, 11 * u, 5 * u); c.fill(); c.stroke(); }   // (in its window: a paper plate behind it)
+  c.fillStyle = laneCol(P, lane); c.lineWidth = 0.8 * u; c.beginPath(); c.roundRect(x - 10.5 * u, (y - 3.8) * u, 21 * u, 7.6 * u, 3.6 * u); c.fill(); c.stroke();
   c.restore();
 }
 function word(c, u, x, y, txt, fill, P, size, alpha) {
-  c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.font = `400 ${Math.round(size * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.8 * u; c.strokeStyle = P.ink; c.fillStyle = fill; c.strokeText(txt, x * u, y * u); c.fillText(txt, x * u, y * u); c.restore();
+  c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.font = `400 ${Math.round(size * 0.82 * u)}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.8 * u; c.strokeStyle = P.ink; c.fillStyle = fill; c.strokeText(txt, x * u, y * u); c.fillText(txt, x * u, y * u); c.restore();
 }
-const JCOL = { perfect: '#ffd23f', good: '#fff', miss: '#ff8a75' }, JWORD = { perfect: 'PERFECT', good: 'GOOD', miss: 'MISS' };
+const jcol = (P, j) => (j === 'perfect' ? P.green : j === 'good' ? P.paper : P.stone), JWORD = { perfect: 'PERFECT', good: 'GOOD', miss: 'MISS' };   // good news green, bad news stone: never a player's colour
 const go = stage('canvas.rtcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
@@ -110,14 +113,14 @@ const go = stage('canvas.rtcv', (c, W, H, now) => {
   if (L) {
     const ms = now - L.t0, T = L.c.secs * 1000;
     lanes(c, W, H, u, P, L.press, ms);
-    const pulse = 1 - ((ms % L.c.beat) / L.c.beat); c.fillStyle = `rgba(255,255,255,${0.1 * pulse * pulse})`; c.fillRect(0, 0, W, H);
+    const pulse = 1 - ((ms % L.c.beat) / L.c.beat); c.fillStyle = `rgba(22,18,16,${0.07 * pulse * pulse})`; c.fillRect(0, 0, W, H);
     L.notes.forEach((n, i) => { const y = GEO.line - (n.t - ms) / RHYTHM.fall * (GEO.line - GEO.top); if (y < -6 || y > GEO.h + 6) return; if (L.d[i] === undefined) gem(c, u, n.lane, y, P, 1, Math.abs(n.t - ms) <= L.c.win); else if (L.res[i] === 'miss') gem(c, u, n.lane, y, P, 0.3); });
     L.pops = L.pops.filter(q => ms - q.t < 520);
-    L.pops.forEach(q => { const k = (ms - q.t) / 520; word(c, u, GEO.x0 + q.lane * GEO.lw + GEO.lw / 2, GEO.line - 10 - k * 9, JWORD[q.j], JCOL[q.j], P, q.j === 'perfect' ? 6.4 : 6, 1 - k * k); });
-    if (ms < RHYTHM.count * L.c.beat) word(c, u, 50, 52, String(RHYTHM.count - Math.floor(ms / L.c.beat)), '#fff', P, 26, 0.9);
-    if (L.out != null) word(c, u, 50, 52, 'OUT!', '#ff8a75', P, 20, 1);
-    for (let k = 0; k < L.c.lives; k++) { c.fillStyle = k < L.c.lives - L.miss ? '#ff5d73' : 'rgba(255,255,255,.2)'; c.strokeStyle = P.ink; c.lineWidth = 0.5 * u; const hx = (8 + k * 7) * u, hy = 9 * u, s = 2.6 * u; c.beginPath(); c.moveTo(hx, hy + s); c.bezierCurveTo(hx - s * 2, hy - s * 0.4, hx - s * 0.6, hy - s * 1.6, hx, hy - s * 0.4); c.bezierCurveTo(hx + s * 0.6, hy - s * 1.6, hx + s * 2, hy - s * 0.4, hx, hy + s); c.fill(); c.stroke(); }
-    word(c, u, 88, 9.5, String(L.pts), '#fff', P, 9, 1);
+    L.pops.forEach(q => { const k = (ms - q.t) / 520; word(c, u, GEO.x0 + q.lane * GEO.lw + GEO.lw / 2, GEO.line - 10 - k * 9, JWORD[q.j], jcol(P, q.j), P, q.j === 'perfect' ? 6.4 : 6, 1 - k * k); });
+    if (ms < RHYTHM.count * L.c.beat) word(c, u, 50, 52, String(RHYTHM.count - Math.floor(ms / L.c.beat)), P.paper, P, 26, 0.9);
+    if (L.out != null) word(c, u, 50, 52, 'OUT!', P.stone, P, 20, 1);
+    for (let k = 0; k < L.c.lives; k++) { c.fillStyle = k < L.c.lives - L.miss ? P.pink : P.paper; c.strokeStyle = P.ink; c.lineWidth = 0.5 * u; const hx = (8 + k * 7) * u, hy = 9 * u, s = 2.6 * u; c.beginPath(); c.moveTo(hx, hy + s); c.bezierCurveTo(hx - s * 2, hy - s * 0.4, hx - s * 0.6, hy - s * 1.6, hx, hy - s * 0.4); c.bezierCurveTo(hx + s * 0.6, hy - s * 1.6, hx + s * 2, hy - s * 0.4, hx, hy + s); c.fill(); c.stroke(); }
+    word(c, u, 88, 9.5, String(L.pts), P.paper, P, 9, 1);
     drawTimeBar(c, W, H, 1 - ms / T, P);
     return true;
   }
@@ -125,9 +128,9 @@ const go = stage('canvas.rtcv', (c, W, H, now) => {
   const l = src.show;
   if (l) {                                                        // a result on show: Perfects, Goods and misses, counted
     const at = src.a ? fxAt('move', src.a) : null, t = src.a ? (at == null ? Infinity : now - at) : Infinity;
-    c.fillStyle = 'rgba(20,14,36,.72)'; c.fillRect(0, 0, W, H);
-    [['perfect', l.perf], ['good', l.good], ['miss', l.miss]].forEach(([j, n], k) => { const due = RHYTHM.pre + k * RHYTHM.show; if (t < due) return; const pop = Math.min(1, (t - due) / 160), y = 30 + k * 22; word(c, u, 36, y, JWORD[j], JCOL[j], P, 9 * (0.7 + 0.3 * pop), 1); word(c, u, 78, y, '×' + n, '#fff', P, 11 * (0.7 + 0.3 * pop), 1); });
-    if (l.out && t >= RHYTHM.pre + 3 * RHYTHM.show) word(c, u, 50, 98, 'OUT!', '#ff8a75', P, 12, 1);
+    c.save(); c.globalAlpha = 0.82; c.fillStyle = P.paper; c.fillRect(0, 0, W, H); c.restore();
+    [['perfect', l.perf], ['good', l.good], ['miss', l.miss]].forEach(([j, n], k) => { const due = RHYTHM.pre + k * RHYTHM.show; if (t < due) return; const pop = Math.min(1, (t - due) / 160), y = 30 + k * 22; word(c, u, 36, y, JWORD[j], jcol(P, j), P, 9 * (0.7 + 0.3 * pop), 1); word(c, u, 78, y, '×' + n, P.paper, P, 11 * (0.7 + 0.3 * pop), 1); });
+    if (l.out && t >= RHYTHM.pre + 3 * RHYTHM.show) word(c, u, 50, 98, 'OUT!', P.stone, P, 12, 1);
     return t < rhythmShowMs() + 300;
   }
   [[0, 40], [1, 62], [2, 26], [0, 78]].forEach(([k, y]) => gem(c, u, k, y, P, 0.85));
@@ -150,7 +153,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 // The miniature: the three lanes with a note in each, over each player's points as a bar.
 export function miniature(mini, final) {
   const c = rhythmCfg(mini);
-  const art = `<svg class="trt" viewBox="0 0 60 44"><rect class="trtb" x="2" y="2" width="56" height="40" rx="5"/>${[0, 1, 2].map(k => `<rect x="${7 + k * 16}" y="${[10, 22, 6][k]}" width="14" height="7" rx="3.500" fill="${LANE[k]}" class="trtn"/>`).join('')}<path class="trtl" d="M5 35h50"/></svg>`;
+  const art = `<svg class="trt" viewBox="0 0 60 44"><rect class="trtb" x="2" y="2" width="56" height="40" rx="5"/>${[0, 1, 2].map(k => `<rect x="${7 + k * 16}" y="${[10, 22, 6][k]}" width="14" height="7" rx="3.500" fill="${LANE[k]}" class="trtn k${k}"/>`).join('')}<path class="trtl" d="M5 35h50"/></svg>`;
   return thumbArt(art, barRows(mini.score, c.target), 'trtw col', `Rhythm Tap: X ${mini.score.X}, O ${mini.score.O} of ${c.target} points`);
 }
 export function moveText(f, who) { const s = f.rt; return !s ? `${who} played a round` : `${who} scored ${s.pts}${s.out ? ' and went out' : ''}`; }

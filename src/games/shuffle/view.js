@@ -78,33 +78,36 @@ const hook = flickPad('.sbfield.live', fl => {
   ownPress(); SND.play('mbFlick', { rate: 0.8 + m.p * 0.3 }); haptic('tap');
   attemptMove(m); go();
 }, d => { drag = d && src && src.mine ? d : null; go(); });
-const ZCOL = ['#8fd3f4', '#ffd166', '#ff8a65'];
+// The zones' colours are the page's tokens (sky blue, green, purple: never near a player's red or yellow), flat on a flat wood lane.
+const zcol = (P, z) => [P.sky, P.green, P.purple][z];
+const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 function puck(c, u, X, Y, x, y, col, P, k) {                       // k: 1 on the lane .. 0 gone (dropping away)
   const r = SHUF.r * u * (0.5 + 0.5 * k);
   c.save(); c.globalAlpha = Math.max(0, k);
   c.fillStyle = 'rgba(22,18,16,.25)'; c.beginPath(); c.arc(X(x) + 0.5 * u, Y(y) + 0.8 * u, r, 0, 7); c.fill();
   c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = 0.7 * u; c.beginPath(); c.arc(X(x), Y(y), r, 0, 7); c.fill(); c.stroke();
-  c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 0.6 * u; c.beginPath(); c.arc(X(x), Y(y), r * 0.55, 0, 7); c.stroke();
+  c.strokeStyle = P.paper; c.lineWidth = 0.6 * u; c.beginPath(); c.arc(X(x), Y(y), r * 0.55, 0, 7); c.stroke();
   c.restore();
 }
 const go = stage('canvas.sbcv', (c, W, H, now) => {
   if (!src) return false;
   const { mini, a, by } = src, P = runColours(), u = W / VIEW.w, cfg = shufCfg(mini), X = x => (x - VIEW.x0) * u, Y = y => (VIEW.y0 + VIEW.h - 2 - y) * u, col = q => (q === 'O' ? P.O : P.X);
-  c.clearRect(0, 0, W, H); c.fillStyle = '#3b4a5a'; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#20262e'; c.fillRect(X(-4), Y(SHUF.len), 4 * u, Y(VIEW.y0) - Y(SHUF.len)); c.fillRect(X(SHUF.w), Y(SHUF.len), 4 * u, Y(VIEW.y0) - Y(SHUF.len));
-  const g = c.createLinearGradient(X(0), 0, X(SHUF.w), 0); g.addColorStop(0, '#e2b06a'); g.addColorStop(0.5, '#f0c785'); g.addColorStop(1, '#dca85f'); c.fillStyle = g; c.fillRect(X(0), Y(SHUF.len), SHUF.w * u, Y(VIEW.y0) - Y(SHUF.len));
+  const lane = mixHex(P.wood, P.paper, 0.4);
+  c.clearRect(0, 0, W, H); c.fillStyle = P.wall; c.fillRect(0, 0, W, H);
+  c.fillStyle = mixHex(P.wall, P.ink, 0.55); c.fillRect(X(-4), Y(SHUF.len), 4 * u, Y(VIEW.y0) - Y(SHUF.len)); c.fillRect(X(SHUF.w), Y(SHUF.len), 4 * u, Y(VIEW.y0) - Y(SHUF.len));
+  c.fillStyle = lane; c.fillRect(X(0), Y(SHUF.len), SHUF.w * u, Y(VIEW.y0) - Y(SHUF.len));
   for (let z = 0; z < 3; z++) {
     const lo = cfg.z0 + z * cfg.zl, hi = z === 2 ? SHUF.len : lo + cfg.zl;
-    c.globalAlpha = 0.55; c.fillStyle = ZCOL[z]; c.fillRect(X(0), Y(hi), SHUF.w * u, Y(lo) - Y(hi)); c.globalAlpha = 1;
+    c.fillStyle = mixHex(lane, zcol(P, z), 0.6); c.fillRect(X(0), Y(hi), SHUF.w * u, Y(lo) - Y(hi));
     c.strokeStyle = P.ink; c.lineWidth = 0.6 * u; c.beginPath(); c.moveTo(X(0), Y(lo)); c.lineTo(X(SHUF.w), Y(lo)); c.stroke();
-    c.font = `400 ${Math.round(Math.max(13, Math.min(cfg.zl * 0.8, 9) * u))}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(22,18,16,.55)'; c.fillText(String(cfg.vals[z]), X(6), Y((lo + hi) / 2) + 0.5 * u); c.fillText(String(cfg.vals[z]), X(SHUF.w - 6), Y((lo + hi) / 2) + 0.5 * u);
+    c.font = `400 ${Math.round(Math.max(13, Math.min(cfg.zl * 0.7, 8) * u))}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText(String(cfg.vals[z]), X(6), Y((lo + hi) / 2) + 0.5 * u); c.fillText(String(cfg.vals[z]), X(SHUF.w - 6), Y((lo + hi) / 2) + 0.5 * u);
   }
   c.strokeStyle = P.ink; c.lineWidth = 0.9 * u; c.strokeRect(X(0), Y(SHUF.len), SHUF.w * u, Y(VIEW.y0) - Y(SHUF.len) + 4 * u);
   c.setLineDash([2 * u, 2 * u]); c.lineWidth = 0.6 * u; c.strokeStyle = 'rgba(22,18,16,.4)'; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(SHUF.w), Y(0)); c.stroke(); c.setLineDash([]);
   const s = a ? a.sb : null, at = s ? (src.own && pend && pend.sq === src.zoom ? pend.t0 : fxAt('move', a)) : null, t = s ? (at == null ? Infinity : now - at) : 0;
   let more = false;
   // chalk: the side about to flick, its last stops (lane each)
-  if (!mini.shared) for (const q of CHALK.get(src.zoom + ':' + by) || []) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 0.6 * u; const cx = X(q.x), cy = Y(Math.min(q.y, SHUF.len + 2)), h = 1.6 * u; c.beginPath(); c.moveTo(cx - h, cy - h); c.lineTo(cx + h, cy + h); c.moveTo(cx + h, cy - h); c.lineTo(cx - h, cy + h); c.stroke(); }
+  if (!mini.shared) for (const q of CHALK.get(src.zoom + ':' + by) || []) { c.strokeStyle = P.paper; c.lineWidth = 0.6 * u; const cx = X(q.x), cy = Y(Math.min(q.y, SHUF.len + 2)), h = 1.6 * u; c.beginPath(); c.moveTo(cx - h, cy - h); c.lineTo(cx + h, cy + h); c.moveTo(cx + h, cy - h); c.lineTo(cx - h, cy + h); c.stroke(); }
   const vs = s ? shufViewSegs(s) : null;
   if (s && t < shufViewEnd(s) + 500) {                           // a flick playing: the lane as it was, each puck along its slide (timed by its length), a puck off the lane tipping at the line
     const drop = seg => (seg.out && t > seg.tc ? Math.max(0, 1 - (t - seg.tc) / 260) : 1);

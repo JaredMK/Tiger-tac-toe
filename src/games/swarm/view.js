@@ -230,68 +230,62 @@ function swDraw(cv, v, now) {
 // stars, the ringed planet, the home planet's horizon) are painted once into a layer (swBackdrop); the near stars, the
 // swarm, the shots, the bursts and the ship go over it every frame.
 export const SWV = { burst: 0.5, flash: 0.1, go: 0.8, muzzle: 0.08 };   // seconds of the run's clock: an enemy's burst, its white flash, the GO! over the first moments, the flash at the ship's nose (the ship's wreck plays SW_END)
-const FOE_COL = { drift: '#9be36a', swoop: '#e35fd0', shooter: '#45cfc0' };   // (never red or yellow: those are the players' ships)
-const FOE_DARK = { drift: '#5aa93b', swoop: '#a8399b', shooter: '#23998e' };
-const BOLT_COL = '#c76bff';
+// The sky's colours all come from the page's tokens (runColours), flat: no glow, gloss or gradient anywhere on it.
+const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+let swPal = null;
+function swCols(P) {                                             // (never red or yellow for an enemy: those are the players' ships)
+  if (swPal) return swPal;
+  const foe = { drift: mixHex(P.green, P.paper, 0.3), swoop: P.pink, shooter: P.teal };
+  swPal = { sky: mixHex(P.feltBlue, P.ink, 0.5), out: mixHex(P.feltBlue, P.ink, 0.72), star: mixHex(P.glass, P.feltBlue, 0.15), far: mixHex(P.glass, P.feltBlue, 0.62), foe,
+    dark: { drift: mixHex(foe.drift, P.ink, 0.3), swoop: mixHex(foe.swoop, P.ink, 0.3), shooter: mixHex(foe.shooter, P.ink, 0.3) }, bolt: P.purple, fin: P.stone, fin2: mixHex(P.stone, P.ink, 0.25) };
+  return swPal;
+}
 const cl01 = u => Math.max(0, Math.min(1, u)), ease = u => 1 - (1 - cl01(u)) ** 3;
 let swBack = null;                                               // the still layer: { key, cv }
-function swBackdrop(W, H, dpr, k, ox, oy) {
+function swBackdrop(W, H, dpr, k, ox, oy, P) {
   const key = `${W}|${H}|${dpr}`;
   if (swBack && swBack.key === key) return swBack.cv;
   const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
-  const c = cv.getContext('2d'), X = x => ox + x * k, Y = y => oy + (SW.h - y) * k;
-  c.scale(dpr, dpr);
-  const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b1030'); sky.addColorStop(0.55, '#161d47'); sky.addColorStop(1, '#261b4f');
-  c.fillStyle = sky; c.fillRect(0, 0, W, H);
-  for (const [x, y, r, rgb, a] of [[0.72, 0.74, 0.55, '132,88,214', 0.3], [0.2, 0.42, 0.42, '40,150,170', 0.2], [0.55, 0.2, 0.3, '214,96,150', 0.12]]) {   // three faint clouds of colour
-    const g = c.createRadialGradient(X(SW.w * x), Y(SW.h * y), 0, X(SW.w * x), Y(SW.h * y), SW.h * r * k);
-    g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-  }
+  const c = cv.getContext('2d'), X = x => ox + x * k, Y = y => oy + (SW.h - y) * k, C = swCols(P);
+  c.scale(dpr, dpr); c.lineJoin = 'round'; c.lineCap = 'round';
+  c.fillStyle = C.sky; c.fillRect(0, 0, W, H);                      // the sky: one flat deep blue
   for (let j = 0; j < 80; j++) {                                   // the far stars: small and still
-    const a = 0.22 + hash01(j + 500) * 0.4, r = 0.45 + hash01(j + 570) * 0.6;
-    c.fillStyle = j % 7 === 0 ? `rgba(255,226,190,${a.toFixed(2)})` : j % 5 === 0 ? `rgba(180,210,255,${a.toFixed(2)})` : `rgba(255,255,255,${a.toFixed(2)})`;
-    c.beginPath(); c.arc(hash01(j + 300) * W, hash01(j + 400) * H, r, 0, Math.PI * 2); c.fill();
+    c.fillStyle = j % 4 === 0 ? C.star : C.far;
+    c.beginPath(); c.arc(hash01(j + 300) * W, hash01(j + 400) * H, 0.6 + hash01(j + 570) * 0.7, 0, Math.PI * 2); c.fill();
   }
-  const px = X(8.7), py = Y(9.5), pr = 0.9 * k;                     // a ringed planet, far off
-  c.save(); c.translate(px, py); c.rotate(-0.38);
-  c.strokeStyle = 'rgba(214,200,255,.5)'; c.lineWidth = Math.max(1.5, k * 0.09); c.beginPath(); c.ellipse(0, 0, pr * 1.75, pr * 0.42, 0, Math.PI, Math.PI * 2); c.stroke();   // the ring's far half
+  const px = X(8.7), py = Y(9.5), pr = 0.9 * k, rw = Math.max(2, k * 0.1);   // a ringed planet, far off: a flat disc with its night side, inked
+  const ring = (a0, a1) => { c.save(); c.translate(px, py); c.rotate(-0.38); c.beginPath(); c.ellipse(0, 0, pr * 1.75, pr * 0.42, 0, a0, a1); c.strokeStyle = P.ink; c.lineWidth = rw + 3.6; c.stroke(); c.strokeStyle = P.glass; c.lineWidth = rw; c.stroke(); c.restore(); };
+  ring(Math.PI, Math.PI * 2);                                      // the ring's far half
+  c.save(); c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fillStyle = P.purple; c.fill(); c.clip();
+  c.fillStyle = mixHex(P.purple, P.ink, 0.32); c.beginPath(); c.arc(px + pr * 0.45, py + pr * 0.35, pr * 1.05, 0, Math.PI * 2); c.fill();   // its night side
   c.restore();
-  c.save(); c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fillStyle = '#7462c4'; c.fill(); c.clip();
-  c.fillStyle = '#4a3c8f'; c.beginPath(); c.arc(px + pr * 0.45, py + pr * 0.35, pr * 1.05, 0, Math.PI * 2); c.fill();   // its night side
-  c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.ellipse(px - pr * 0.3, py - pr * 0.45, pr * 0.5, pr * 0.16, -0.38, 0, Math.PI * 2); c.fill();
-  c.restore();
-  c.save(); c.translate(px, py); c.rotate(-0.38);
-  c.strokeStyle = 'rgba(232,222,255,.8)'; c.lineWidth = Math.max(1.5, k * 0.09); c.beginPath(); c.ellipse(0, 0, pr * 1.75, pr * 0.42, 0, 0, Math.PI); c.stroke();   // and its near half, across the planet
-  c.restore();
+  c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.strokeStyle = P.ink; c.lineWidth = 2.5; c.stroke();
+  ring(0, Math.PI);                                                // and its near half, across the planet
   const hx = X(SW.w / 2), hy = Y(-3.15), hrx = Math.max(W, SW.w * k) * 0.8, hry = 3.8 * k;   // home: the planet's horizon under the ship
-  const air = c.createLinearGradient(0, hy - hry - k * 1.1, 0, hy - hry + k * 0.2); air.addColorStop(0, 'rgba(96,190,255,0)'); air.addColorStop(1, 'rgba(96,190,255,.28)');
-  c.fillStyle = air; c.fillRect(0, hy - hry - k * 1.1, W, k * 1.5);
-  const land = c.createLinearGradient(0, hy - hry, 0, hy - hry + k * 1.6); land.addColorStop(0, '#2b86a8'); land.addColorStop(1, '#14405f');
-  c.beginPath(); c.ellipse(hx, hy, hrx, hry, 0, 0, Math.PI * 2); c.fillStyle = land; c.fill();
+  c.beginPath(); c.ellipse(hx, hy, hrx, hry, 0, 0, Math.PI * 2); c.fillStyle = P.sea; c.fill();
   c.save(); c.clip();
-  c.fillStyle = 'rgba(255,255,255,.1)';
-  for (const [dx, dy, rw] of [[-0.28, 0.42, 0.16], [0.22, 0.3, 0.2], [0.02, 0.78, 0.12]]) { c.beginPath(); c.ellipse(hx + dx * SW.w * k, hy - hry + dy * k, rw * SW.w * k, k * 0.09, 0, 0, Math.PI * 2); c.fill(); }   // a few streaks of cloud
+  c.fillStyle = mixHex(P.sea, P.paper, 0.4);
+  for (const [dx, dy, w] of [[-0.28, 0.42, 0.16], [0.22, 0.3, 0.2], [0.02, 0.78, 0.12]]) { c.beginPath(); c.ellipse(hx + dx * SW.w * k, hy - hry + dy * k, w * SW.w * k, k * 0.09, 0, 0, Math.PI * 2); c.fill(); }   // a few streaks of cloud
   c.restore();
-  c.strokeStyle = 'rgba(190,236,255,.7)'; c.lineWidth = 2; c.beginPath(); c.ellipse(hx, hy, hrx, hry, 0, Math.PI, Math.PI * 2); c.stroke();
+  c.strokeStyle = P.ink; c.lineWidth = 3; c.beginPath(); c.ellipse(hx, hy, hrx, hry, 0, Math.PI, Math.PI * 2); c.stroke();
   swBack = { key, cv };
   return cv;
 }
 export function drawSwarm(c, W, H, v, now) {
-  const P = runColours(), sim = v.sim, k = Math.min(W / SW.w, H / SW.h), ox = (W - SW.w * k) / 2, oy = (H - SW.h * k) / 2;
+  const P = runColours(), sim = v.sim, k = Math.min(W / SW.w, H / SW.h), ox = (W - SW.w * k) / 2, oy = (H - SW.h * k) / 2, C = swCols(P);
   const X = x => ox + x * k, Y = y => oy + (SW.h - y) * k, col = v.p === 'O' ? P.O : P.X;
   const te = sim.t + (v.endAt ? Math.max(0, now - v.endAt) / 1000 : 0), rd = v.endAt ? { at: v.endAt } : null;
   c.save();
   if (v.end === 'hit') jolt(c, W, H, { crash: true }, rd, now);     // the hit kicks the sky (ui/runfx.js); the time bar over it stays still
-  c.fillStyle = '#0f1436'; c.fillRect(-6, -6, W + 12, H + 12);       // (under the layer: the kick never shows a bare rim)
-  c.drawImage(swBackdrop(W, H, c.canvas.width / W, k, ox, oy), 0, 0, W, H);
+  c.fillStyle = C.sky; c.fillRect(-6, -6, W + 12, H + 12);       // (under the layer: the kick never shows a bare rim)
+  c.drawImage(swBackdrop(W, H, c.canvas.width / W, k, ox, oy, P), 0, 0, W, H);
   for (let j = 0; j < 40; j++) {                                    // the near stars slide by as the ship flies: two layers, the nearer the faster
     const near = j < 13, sp = near ? 2.7 : 1.1, sx = hash01(j) * W, sy = (hash01(j + 70) * H + sim.t * sp * k * (0.8 + 0.4 * hash01(j + 140))) % H, r = near ? 1 + hash01(j + 210) * 0.9 : 0.7 + hash01(j + 210) * 0.6;
-    if (near && !v.still && !REDUCED) { c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(sx - r * 0.5, sy - k * 0.16, r, k * 0.16); }   // (a short faint streak behind it)
-    c.fillStyle = `rgba(255,255,255,${(near ? 0.8 : 0.5).toFixed(2)})`; c.beginPath(); c.arc(sx, sy, r, 0, Math.PI * 2); c.fill();
+    if (near && !v.still && !REDUCED) { c.fillStyle = C.far; c.fillRect(sx - r * 0.5, sy - k * 0.16, r, k * 0.16); }   // (a short faint streak behind it)
+    c.fillStyle = near ? C.star : C.far; c.beginPath(); c.arc(sx, sy, r, 0, Math.PI * 2); c.fill();
   }
   for (const b of sim.bolts) swBolt(c, X(b.x), Y(b.y), SW.boltR * k, P);
-  for (const s of sim.shots) swShot(c, X(s.x), Y(s.y), k, col);
+  for (const s of sim.shots) swShot(c, X(s.x), Y(s.y), k, col, P);
   for (const f of sim.foes) swFoe(c, X(f.x), Y(f.y), SW.foeR * k, f, sim, P);
   for (let i = sim.ev.length - 1; i >= 0 && i >= sim.ev.length - 10; i--) { const e = sim.ev[i], u = (te - e.t) / SWV.burst; if (u > 1) break; swBurst(c, X(e.x), Y(e.y), k, u, e, P); }   // the bursts of the last moment
   const sx = X(sim.x), sy = Y(SW.shipY), lean = Math.max(-1, Math.min(1, ((v.tx != null ? v.tx : sim.x) - sim.x) / 1.5));
@@ -299,7 +293,7 @@ export function drawSwarm(c, W, H, v, now) {
   if (v.end === 'hit' && v.endAt) {
     const u = Math.min(1, (now - v.endAt) / SW_END);
     swWreck(c, sx, sy, k, u, col, P);
-    impact(c, sx, sy, SW.shipR * k * 3.2, rd, now, P, '#ffb347');
+    impact(c, sx, sy, SW.shipR * k * 3.2, rd, now, P, P.paper);
   } else swShip(c, sx, sy, k, lean, col, P, te, !!v.still, shotAge);
   if (v.end === 'top' && v.endAt) {                                 // the target reached: stars fly out from the ship
     const u = Math.min(1, (now - v.endAt) / 600), R = SW.shipR * k * 1.5;
@@ -307,9 +301,9 @@ export function drawSwarm(c, W, H, v, now) {
     for (let r = 0; r < 10; r++) { const a = (r * Math.PI) / 5 + 0.3, d = R * (1.4 + 4.6 * ease(u)); starPath(c, sx + Math.cos(a) * d, sy + Math.sin(a) * d * 0.8, R * (0.5 + 0.25 * ease(u)), 5, a + u * 2); outlined(c, r % 2 ? P.paper : col, P.ink, 1.8); }
     c.globalAlpha = 1;
   }
-  c.fillStyle = 'rgba(4,6,20,.5)';                                 // beyond the sky's edges: the same space, dimmed, a faint line where the sky ends
-  if (ox > 0.5) { c.fillRect(-3, -3, ox + 3, H + 6); c.fillRect(ox + SW.w * k, -3, W - ox - SW.w * k + 3, H + 6); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(ox - 1, 0, 1, H); c.fillRect(ox + SW.w * k, 0, 1, H); }
-  if (oy > 0.5) { c.fillStyle = 'rgba(4,6,20,.5)'; c.fillRect(-3, -3, W + 6, oy + 3); c.fillRect(-3, oy + SW.h * k, W + 6, H - oy - SW.h * k + 3); }
+  c.fillStyle = C.out;                                              // beyond the sky's edges: a flat darker band, an ink line where the sky ends
+  if (ox > 0.5) { c.fillRect(-3, -3, ox + 3, H + 6); c.fillRect(ox + SW.w * k, -3, W - ox - SW.w * k + 3, H + 6); c.fillStyle = P.ink; c.fillRect(ox - 2, 0, 2, H); c.fillRect(ox + SW.w * k, 0, 2, H); }
+  if (oy > 0.5) { c.fillStyle = C.out; c.fillRect(-3, -3, W + 6, oy + 3); c.fillRect(-3, oy + SW.h * k, W + 6, H - oy - SW.h * k + 3); }
   c.restore();
   if (!v.still) {
     if (te < SWV.go && !v.end) banner(c, W, H, 'GO!', { at: now - te * 1000 }, now, P, 0.42, (te - (SWV.go - 0.25)) / 0.25);   // the run begins: the word pops over the empty sky and is gone before the swarm is down
@@ -324,99 +318,95 @@ function swShip(c, x, y, k, lean, col, P, t, still, shotAge) {      // a stubby 
   c.save(); c.translate(x, y + kick); c.rotate(lean * 0.22);
   if (!still) {
     const fl = 0.7 + 0.3 * hash01(Math.floor(t * 30));
-    c.fillStyle = 'rgba(255,150,60,.16)'; c.beginPath(); c.arc(0, R * 1.25, R * (0.6 + 0.2 * fl), 0, Math.PI * 2); c.fill();   // the engine's glow
-    c.beginPath(); c.moveTo(-R * 0.34, R * 0.75); c.quadraticCurveTo(-R * 0.2, R * (0.9 + 0.6 * fl), 0, R * (0.75 + 1.15 * fl)); c.quadraticCurveTo(R * 0.2, R * (0.9 + 0.6 * fl), R * 0.34, R * 0.75); c.closePath(); c.fillStyle = '#ff9d3c'; c.fill();
-    c.beginPath(); c.moveTo(-R * 0.17, R * 0.75); c.lineTo(0, R * (0.75 + 0.62 * fl)); c.lineTo(R * 0.17, R * 0.75); c.closePath(); c.fillStyle = '#fff2b0'; c.fill();
+    c.lineJoin = 'round';                                          // the flame: a flat pale jet with an ink outline, a paper core
+    c.beginPath(); c.moveTo(-R * 0.34, R * 0.75); c.quadraticCurveTo(-R * 0.2, R * (0.9 + 0.6 * fl), 0, R * (0.75 + 1.15 * fl)); c.quadraticCurveTo(R * 0.2, R * (0.9 + 0.6 * fl), R * 0.34, R * 0.75); c.closePath(); outlined(c, P.glass, P.ink, 1.8);
+    c.beginPath(); c.moveTo(-R * 0.17, R * 0.75); c.lineTo(0, R * (0.75 + 0.62 * fl)); c.lineTo(R * 0.17, R * 0.75); c.closePath(); c.fillStyle = P.paper; c.fill();
   }
-  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * R * 0.55, R * 0.05); c.lineTo(s * R * 1.15, R * 0.85); c.lineTo(s * R * 0.45, R * 0.75); c.closePath(); outlined(c, s < 0 ? '#73839f' : '#55647f', P.ink, 2); }
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * R * 0.55, R * 0.05); c.lineTo(s * R * 1.15, R * 0.85); c.lineTo(s * R * 0.45, R * 0.75); c.closePath(); outlined(c, s < 0 ? swCols(P).fin : swCols(P).fin2, P.ink, 2); }
   const body = () => { c.beginPath(); c.moveTo(0, -R * 1.25); c.quadraticCurveTo(R * 0.78, -R * 0.3, R * 0.6, R * 0.75); c.lineTo(-R * 0.6, R * 0.75); c.quadraticCurveTo(-R * 0.78, -R * 0.3, 0, -R * 1.25); c.closePath(); };
   body(); c.fillStyle = col; c.fill();
   c.save(); body(); c.clip();
   c.fillStyle = 'rgba(22,18,16,.2)'; c.fillRect(R * 0.2, -R * 1.3, R, R * 2.2);                                  // its shaded side (the light from the left)
   c.fillStyle = P.paper; c.fillRect(-R, R * 0.42, R * 2, R * 0.16);                                              // a paper band round its foot
-  c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(-R * 0.36, -R * 0.35, R * 0.1, R * 0.45, 0.25, 0, Math.PI * 2); c.fill();
   c.restore();
   body(); c.lineWidth = 2.4; c.strokeStyle = P.ink; c.lineJoin = 'round'; c.stroke();
-  c.beginPath(); c.ellipse(0, -R * 0.2, R * 0.3, R * 0.38, 0, 0, Math.PI * 2); outlined(c, '#bfe7fb', P.ink, 1.8);
-  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(-R * 0.1, -R * 0.34, R * 0.1, R * 0.15, -0.3, 0, Math.PI * 2); c.fill();
-  if (shotAge < SWV.muzzle) { const u = shotAge / SWV.muzzle; starPath(c, 0, -R * 1.5, R * (0.6 - 0.25 * u), 4, 0.78, 0.4); c.fillStyle = `rgba(255,248,220,${(1 - u * 0.6).toFixed(2)})`; c.fill(); }   // the shot leaves: a flash at the nose
+  c.beginPath(); c.ellipse(0, -R * 0.2, R * 0.3, R * 0.38, 0, 0, Math.PI * 2); outlined(c, P.glass, P.ink, 1.8);
+  if (shotAge < SWV.muzzle) { const u = shotAge / SWV.muzzle; starPath(c, 0, -R * 1.5, R * (0.6 - 0.25 * u), 4, 0.78, 0.4); c.globalAlpha = 1 - u * 0.6; c.fillStyle = P.paper; c.fill(); c.globalAlpha = 1; }   // the shot leaves: a flash at the nose
   c.restore();
 }
 function swWreck(c, x, y, k, u, col, P) {                           // the ship blown up: a flash, a ring, pieces flying out, smoke
   const R = SW.shipR * k * 1.25;
   c.save(); c.translate(x, y);
-  if (u < 0.25) { c.fillStyle = `rgba(255,240,200,${(1 - u / 0.25).toFixed(2)})`; c.beginPath(); c.arc(0, 0, R * (1.2 + u * 6), 0, Math.PI * 2); c.fill(); }
-  c.strokeStyle = `rgba(255,170,80,${(1 - u).toFixed(2)})`; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, R * (0.6 + ease(u) * 3.2), 0, Math.PI * 2); c.stroke();
+  if (u < 0.25) { c.globalAlpha = 1 - u / 0.25; c.fillStyle = P.paper; c.beginPath(); c.arc(0, 0, R * (1.2 + u * 6), 0, Math.PI * 2); c.fill(); c.globalAlpha = 1; }
+  c.globalAlpha = 1 - u; c.strokeStyle = P.paper; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, R * (0.6 + ease(u) * 3.2), 0, Math.PI * 2); c.stroke(); c.globalAlpha = 1;
   for (let i = 0; i < 5; i++) { const a = hash01(i + 40) * Math.PI * 2, d = R * ease(u) * (0.6 + hash01(i + 50)); puff(c, Math.cos(a) * d, Math.sin(a) * d - u * R * 1.4, R * (0.35 + 0.55 * u), 0.3 * (1 - u), '190,196,214'); }
   for (let i = 0; i < 7; i++) {
     const a = (i * Math.PI * 2) / 7 + 0.4, d = R * (0.4 + ease(u) * 3) * (0.8 + hash01(i) * 0.5), px = Math.cos(a) * d, py = Math.sin(a) * d + u * u * R * 2;
     c.save(); c.translate(px, py); c.rotate(u * (3 + i)); c.globalAlpha = 1 - u * 0.6;
-    rr(c, -R * 0.22, -R * 0.14, R * 0.44, R * 0.28, 2); outlined(c, i % 3 === 0 ? P.paper : i % 2 ? col : '#5b6b8a', P.ink, 1.6);
+    rr(c, -R * 0.22, -R * 0.14, R * 0.44, R * 0.28, 2); outlined(c, i % 3 === 0 ? P.paper : i % 2 ? col : swCols(P).fin2, P.ink, 1.6);
     c.restore();
   }
   c.restore();
 }
 function swFoe(c, x, y, r, f, sim, P) {
-  const t = sim.t, ink = P.ink;
+  const t = sim.t, ink = P.ink, C = swCols(P), FOE_COL = C.foe, FOE_DARK = C.dark;
   c.save(); c.translate(x, y); c.lineJoin = 'round';
   if (f.k === 'drift') {                                           // a jelly: a round body, three bumps swinging below, eyes on the ship
     const w = Math.sin(t * 6 + f.id), look = Math.max(-1, Math.min(1, (sim.x - f.x) / 3));
     const body = () => { c.beginPath(); c.arc(0, 0, r, Math.PI, 0); c.lineTo(r, r * 0.3); for (let i = 2; i >= 0; i--) { const bx = -r + (i + 0.5) * r * 0.67; c.quadraticCurveTo(bx + r * 0.33, r * (0.9 + 0.2 * w * (i % 2 ? 1 : -1)), bx, r * 0.5); } c.lineTo(-r, r * 0.3); c.closePath(); };
     body(); c.fillStyle = FOE_COL.drift; c.fill();
-    c.save(); body(); c.clip(); c.fillStyle = FOE_DARK.drift; c.fillRect(-r, r * 0.32, r * 2, r); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(-r * 0.4, -r * 0.55, r * 0.34, r * 0.16, -0.5, 0, Math.PI * 2); c.fill(); c.restore();
+    c.save(); body(); c.clip(); c.fillStyle = FOE_DARK.drift; c.fillRect(-r, r * 0.32, r * 2, r); c.restore();
     body(); c.lineWidth = 2; c.strokeStyle = ink; c.stroke();
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(-r * 0.32, -r * 0.02, r * 0.25, 0, Math.PI * 2); c.arc(r * 0.32, -r * 0.02, r * 0.25, 0, Math.PI * 2); c.fill();
+    c.fillStyle = P.paper; c.beginPath(); c.arc(-r * 0.32, -r * 0.02, r * 0.25, 0, Math.PI * 2); c.arc(r * 0.32, -r * 0.02, r * 0.25, 0, Math.PI * 2); c.fill();
     c.fillStyle = ink; c.beginPath(); c.arc(-r * 0.32 + look * r * 0.1, r * 0.08, r * 0.12, 0, Math.PI * 2); c.arc(r * 0.32 + look * r * 0.1, r * 0.08, r * 0.12, 0, Math.PI * 2); c.fill();
   } else if (f.k === 'swoop') {                                    // a dart: an arrowhead along its dive, its light side and its dark, a slit of an eye, a streak behind
     c.rotate(Math.atan2(-f.vy, f.vx) + Math.PI / 2);
-    c.fillStyle = 'rgba(227,95,208,.28)'; c.beginPath(); c.moveTo(-r * 0.45, -r * 0.6); c.lineTo(0, -r * 2.5); c.lineTo(r * 0.45, -r * 0.6); c.closePath(); c.fill();
+    c.globalAlpha = 0.3; c.fillStyle = FOE_COL.swoop; c.beginPath(); c.moveTo(-r * 0.45, -r * 0.6); c.lineTo(0, -r * 2.5); c.lineTo(r * 0.45, -r * 0.6); c.closePath(); c.fill(); c.globalAlpha = 1;
     c.beginPath(); c.moveTo(0, r * 1.25); c.lineTo(r * 0.95, -r * 0.8); c.lineTo(0, -r * 0.35); c.lineTo(-r * 0.95, -r * 0.8); c.closePath(); c.fillStyle = FOE_COL.swoop; c.fill();
     c.beginPath(); c.moveTo(0, r * 1.25); c.lineTo(r * 0.95, -r * 0.8); c.lineTo(0, -r * 0.35); c.closePath(); c.fillStyle = FOE_DARK.swoop; c.fill();
     c.beginPath(); c.moveTo(0, r * 1.25); c.lineTo(r * 0.95, -r * 0.8); c.lineTo(0, -r * 0.35); c.lineTo(-r * 0.95, -r * 0.8); c.closePath(); c.lineWidth = 2; c.strokeStyle = ink; c.stroke();
-    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, r * 0.25, r * 0.19, r * 0.36, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = P.paper; c.beginPath(); c.ellipse(0, r * 0.25, r * 0.19, r * 0.36, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = ink; c.beginPath(); c.arc(0, r * 0.42, r * 0.11, 0, Math.PI * 2); c.fill();
   } else {                                                         // a saucer: a wide hull, a glass dome, one big eye on the ship, lights round the rim; its belly glows before a bolt drops
     const look = Math.max(-1, Math.min(1, (sim.x - f.x) / 2)), charge = f.phase === 'hover' ? cl01(1 - (f.fireAt - t) / 0.4) : 0;
-    if (charge > 0) { c.fillStyle = `rgba(199,107,255,${(0.55 * charge).toFixed(2)})`; c.beginPath(); c.arc(0, r * 0.62, r * (0.25 + 0.4 * charge), 0, Math.PI * 2); c.fill(); }
-    c.beginPath(); c.arc(0, -r * 0.1, r * 0.72, Math.PI, 0); c.closePath(); outlined(c, '#d9f4ff', ink, 1.8);
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -r * 0.42, r * 0.3, 0, Math.PI * 2); c.fill();
+    if (charge > 0) { c.globalAlpha = Math.min(1, 0.4 + charge); c.beginPath(); c.arc(0, r * 0.62, r * (0.25 + 0.4 * charge), 0, Math.PI * 2); outlined(c, C.bolt, ink, 1.5); c.globalAlpha = 1; }   // (its belly lights before a bolt drops: a flat disc in the bolt's colour)
+    c.beginPath(); c.arc(0, -r * 0.1, r * 0.72, Math.PI, 0); c.closePath(); outlined(c, P.glass, ink, 1.8);
+    c.fillStyle = P.paper; c.beginPath(); c.arc(0, -r * 0.42, r * 0.3, 0, Math.PI * 2); c.fill();
     c.fillStyle = ink; c.beginPath(); c.arc(look * r * 0.12, -r * 0.37, r * 0.16, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.ellipse(0, r * 0.15, r * 1.35, r * 0.5, 0, 0, Math.PI * 2); c.fillStyle = FOE_COL.shooter; c.fill();
-    c.save(); c.clip(); c.fillStyle = FOE_DARK.shooter; c.fillRect(-r * 1.4, r * 0.28, r * 2.8, r * 0.5); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(-r * 0.45, -r * 0.12, r * 0.5, r * 0.1, -0.1, 0, Math.PI * 2); c.fill(); c.restore();
+    c.save(); c.clip(); c.fillStyle = FOE_DARK.shooter; c.fillRect(-r * 1.4, r * 0.28, r * 2.8, r * 0.5); c.restore();
     c.beginPath(); c.ellipse(0, r * 0.15, r * 1.35, r * 0.5, 0, 0, Math.PI * 2); c.lineWidth = 2; c.strokeStyle = ink; c.stroke();
-    for (let i = 0; i < 3; i++) { c.fillStyle = Math.floor(t * 4 + i) % 3 === 0 ? '#fff' : '#13655e'; c.beginPath(); c.arc((i - 1) * r * 0.8, r * 0.2, r * 0.12, 0, Math.PI * 2); c.fill(); }
+    for (let i = 0; i < 3; i++) { c.fillStyle = Math.floor(t * 4 + i) % 3 === 0 ? P.paper : ink; c.beginPath(); c.arc((i - 1) * r * 0.8, r * 0.2, r * 0.12, 0, Math.PI * 2); c.fill(); }
   }
   c.restore();
 }
-function swShot(c, x, y, k, col) {                                  // the ship's shot: a short bolt in the player's colour with a bright core and a fading tail
+function swShot(c, x, y, k, col, P) {                               // the ship's shot: a short bolt in the player's colour, inked, with a paper core and a fading tail
   const w = 0.11 * k, h = 0.5 * k;
   c.globalAlpha = 0.3; c.fillStyle = col; rr(c, x - w * 0.7, y - h * 0.2, w * 1.4, h * 1.5, w * 0.7); c.fill(); c.globalAlpha = 1;
-  c.fillStyle = col; rr(c, x - w, y - h / 2, 2 * w, h, w); c.fill();
-  c.fillStyle = '#fff'; rr(c, x - w * 0.42, y - h * 0.4, w * 0.84, h * 0.7, w * 0.4); c.fill();
+  rr(c, x - w, y - h / 2, 2 * w, h, w); outlined(c, col, P.ink, 1.5);
+  c.fillStyle = P.paper; rr(c, x - w * 0.42, y - h * 0.4, w * 0.84, h * 0.7, w * 0.4); c.fill();
 }
-function swBolt(c, x, y, r, P) {                                    // a saucer's bolt: a violet drop with a glow and a tail
-  c.fillStyle = 'rgba(199,107,255,.3)'; c.beginPath(); c.arc(x, y, r * 2, 0, Math.PI * 2); c.fill();
-  c.fillStyle = 'rgba(199,107,255,.35)'; c.beginPath(); c.moveTo(x - r * 0.5, y - r); c.lineTo(x, y - r * 3.4); c.lineTo(x + r * 0.5, y - r); c.closePath(); c.fill();
-  c.beginPath(); c.moveTo(x, y - r * 1.5); c.quadraticCurveTo(x + r * 1.1, y - r * 0.2, x, y + r); c.quadraticCurveTo(x - r * 1.1, y - r * 0.2, x, y - r * 1.5); c.closePath(); outlined(c, BOLT_COL, P.ink, 1.5);
-  c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(x - r * 0.15, y + r * 0.1, r * 0.3, 0, Math.PI * 2); c.fill();
+function swBolt(c, x, y, r, P) {                                    // a saucer's bolt: a purple drop, inked, with a tail
+  const col = swCols(P).bolt;
+  c.globalAlpha = 0.35; c.fillStyle = col; c.beginPath(); c.moveTo(x - r * 0.5, y - r); c.lineTo(x, y - r * 3.4); c.lineTo(x + r * 0.5, y - r); c.closePath(); c.fill(); c.globalAlpha = 1;
+  c.beginPath(); c.moveTo(x, y - r * 1.5); c.quadraticCurveTo(x + r * 1.1, y - r * 0.2, x, y + r); c.quadraticCurveTo(x - r * 1.1, y - r * 0.2, x, y - r * 1.5); c.closePath(); outlined(c, col, P.ink, 1.8);
 }
 function swBurst(c, x, y, k, u, e, P) {                              // an enemy bursts: a flash, a ring, its pieces flying out, and what it was worth
-  const col = FOE_COL[e.k] || '#fff', R = SW.foeR * k, n = e.k === 'shooter' ? 10 : 7, q = ease(u);
+  const C = swCols(P), col = C.foe[e.k] || P.paper, R = SW.foeR * k, n = e.k === 'shooter' ? 10 : 7, q = ease(u);
   c.save();
-  if (u < SWV.flash / SWV.burst) { const f = u / (SWV.flash / SWV.burst); starPath(c, x, y, R * (1.1 + 0.9 * f), 8, e.t * 5, 0.6); c.fillStyle = `rgba(255,255,255,${(1 - f * f).toFixed(2)})`; c.fill(); }
+  if (u < SWV.flash / SWV.burst) { const f = u / (SWV.flash / SWV.burst); starPath(c, x, y, R * (1.1 + 0.9 * f), 8, e.t * 5, 0.6); c.globalAlpha = 1 - f * f; c.fillStyle = P.paper; c.fill(); }
   c.globalAlpha = 1 - u;
   c.strokeStyle = col; c.lineWidth = 1 + 3 * (1 - u); c.beginPath(); c.arc(x, y, R * (0.5 + q * 2), 0, Math.PI * 2); c.stroke();
   for (let i = 0; i < n; i++) {
     const a = (i * Math.PI * 2) / n + hash01(e.t * 13 + i) * 0.9, d = R * (0.4 + q * (1.6 + 1.3 * hash01(e.t * 7 + i * 3))), s = R * 0.36 * (1 - u * 0.7);
-    c.fillStyle = i % 3 === 0 ? '#fff' : i % 3 === 1 ? col : FOE_DARK[e.k] || col;
-    c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d + u * u * R * 0.8, s, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d + u * u * R * 0.8, s, 0, Math.PI * 2); outlined(c, i % 3 === 0 ? P.paper : i % 3 === 1 ? col : C.dark[e.k] || col, P.ink, 1.2);
   }
   c.restore();
   c.save(); c.globalAlpha = Math.min(1, 2.2 - 2.2 * u);                // what it was worth, rising off it
   const px = Math.max(11, Math.round(k * (e.w > 2 ? 0.74 : e.w > 1 ? 0.64 : 0.52))), ty = y - R * 0.7 - q * k * 0.9, sc = 0.6 + 0.4 * Math.min(1, u / 0.12);
   c.translate(x, ty); c.scale(sc, sc);
   c.font = `400 ${px}px 'Luckiest Guy', 'Arial Black', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  c.lineWidth = 3.5; c.strokeStyle = P.ink; c.fillStyle = e.w > 1 ? '#fff' : 'rgba(255,255,255,.85)';
+  c.lineWidth = 3.5; c.strokeStyle = P.ink; c.fillStyle = P.paper;
   c.strokeText(`+${e.w}`, 0, 0); c.fillText(`+${e.w}`, 0, 0);
   c.restore();
 }

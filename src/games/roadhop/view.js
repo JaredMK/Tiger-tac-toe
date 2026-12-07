@@ -91,30 +91,32 @@ export const actions = { 'rh-go': () => { ownPress(); if (!round.live) { SND.pla
 
 const HOP_NAMES = ['forward', 'right', 'back', 'left'], HOP_ARROW = ['M4 15l8-8 8 8', 'M9 4l8 8-8 8', 'M4 9l8 8 8-8', 'M15 4 7 12l8 8'];
 // ---- the drawing (u: a square in pixels; row 0 is the near kerb, at the bottom) ----
-const CARS = ['#5b6fb5', '#4e9d8a', '#8b6fc0', '#e9e9f0', '#6b7a8f', '#3f8fbf'];
+// The cars' colours are the page's tokens (never a player's red or yellow), the road and the grass mixes of them.
+const cars = P => [P.cabinet, P.teal, P.purple, P.paper, P.stone, P.sea];
+const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 function mark(c, p, x, y, r, w, ink) {
   c.lineCap = 'round';
-  for (const [col, lw] of [[ink, w * 2.1], ['#fff', w]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); if (p === 'X') { c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); } else c.arc(x, y, r * 1.1, 0, 7); c.stroke(); }
+  for (const [col, lw] of [[ink, w * 2.1], ['#fff8e8', w]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); if (p === 'X') { c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); } else c.arc(x, y, r * 1.1, 0, 7); c.stroke(); }
 }
 function disc(c, P, p, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = p === 'O' ? P.O : P.X; c.fill(); c.lineWidth = Math.max(1.5, r * 0.16); c.strokeStyle = P.ink; c.stroke(); mark(c, p, x, y, r * 0.42, Math.max(1.2, r * 0.17), P.ink); }
 function burst(c, u, x, y, k, col, P, word) {
   c.save(); c.translate(x, y); c.rotate(-0.1); c.globalAlpha = k > 0.75 ? Math.max(0, 1 - (k - 0.75) / 0.25) : 1; c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, u * 0.05); c.lineJoin = 'round';
   const s = 0.6 + 0.5 * Math.min(1, k * 5);
   c.beginPath(); for (let a = 0; a < 20; a++) { const rr = (a % 2 ? 0.62 : 1) * u * s, an = a * Math.PI / 10; c.lineTo(Math.cos(an) * rr * 1.35, Math.sin(an) * rr * 0.8); } c.closePath(); c.fill(); c.stroke();
-  c.font = `400 ${Math.round(u * 0.5 * s)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText(word, 0, u * 0.04);
+  c.font = `400 ${Math.round(u * 0.42 * s)}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText(word, 0, u * 0.04);
   c.restore();
 }
 // A road at one moment: sim (an attempt as it stands), frac (how far into its next step, for the cars' and the hop's
 // glide), v its notes (endN: the step it ended on), now for the lights that breathe.
 function scene(c, W, H, P, sim, frac, v, now) {
   const rows = sim.c.lanes + 2, u = W / RH.cols, Y = r => (rows - 1 - r) * u, by = sim.p, t = sim.n + (sim.end ? 0 : frac);
-  c.fillStyle = '#7cc45c'; c.fillRect(0, 0, W, H);                                                   // the kerbs: grass, with a paved edge to the road
-  c.fillStyle = '#3d4455'; c.fillRect(0, Y(sim.c.lanes), W, sim.c.lanes * u);                        // the road
-  c.fillStyle = '#d9d4c7'; c.fillRect(0, Y(0) - u * 0.1, W, u * 0.1); c.fillRect(0, Y(sim.c.lanes), W, u * 0.1);
+  c.fillStyle = mixHex(P.green, P.paper, 0.25); c.fillRect(0, 0, W, H);                                                   // the kerbs: grass, with a paved edge to the road
+  c.fillStyle = mixHex(P.cabinet, P.ink, 0.6); c.fillRect(0, Y(sim.c.lanes), W, sim.c.lanes * u);                        // the road
+  c.fillStyle = P.stone; c.fillRect(0, Y(0) - u * 0.1, W, u * 0.1); c.fillRect(0, Y(sim.c.lanes), W, u * 0.1);
   c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1.5, u * 0.05); c.setLineDash([u * 0.32, u * 0.3]);
   for (let r = 2; r <= sim.c.lanes; r++) { c.beginPath(); c.moveTo(0, Y(r - 1)); c.lineTo(W, Y(r - 1)); c.stroke(); }
   c.setLineDash([]);
-  for (let x = 0; x < RH.cols; x++) { c.fillStyle = x % 2 ? (by === 'O' ? P.O : P.X) : '#fff'; c.fillRect(x * u, Y(sim.c.lanes + 1), u, u * 0.16); }   // the far kerb's edge: a banner in the mover's colour
+  for (let x = 0; x < RH.cols; x++) { c.fillStyle = x % 2 ? (by === 'O' ? P.O : P.X) : P.paper; c.fillRect(x * u, Y(sim.c.lanes + 1), u, u * 0.16); }   // the far kerb's edge: a banner in the mover's colour
   c.fillStyle = P.ink; c.fillRect(0, Y(sim.c.lanes + 1) + u * 0.16, W, Math.max(1.5, u * 0.04));
   for (const tk of sim.tok) {                                                                        // the tokens on the road
     const x = (tk[1] + 0.5) * u, y = Y(tk[0]) + u * 0.5, own = tk[2] === by;
@@ -138,15 +140,15 @@ function scene(c, W, H, P, sim, frac, v, now) {
       const x = rhCarX(lane, car, t, sim.phase) / RH.Q * u, w = car.len / RH.Q * u;
       if (x > W || x + w < 0) return;
       c.fillStyle = 'rgba(10,12,24,.28)'; c.beginPath(); c.roundRect(x + u * 0.05, y + u * 0.09, w, h, u * 0.16); c.fill();
-      c.fillStyle = CARS[(i * 2 + k) % CARS.length]; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, u * 0.055); c.beginPath(); c.roundRect(x, y, w, h, u * 0.16); c.fill(); c.stroke();
+      c.fillStyle = cars(P)[(i * 2 + k) % 6]; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, u * 0.055); c.beginPath(); c.roundRect(x, y, w, h, u * 0.16); c.fill(); c.stroke();
       const front = lane.dir > 0 ? x + w : x, sgn = lane.dir > 0 ? -1 : 1;
-      c.fillStyle = '#bfe3f2'; c.beginPath(); c.roundRect(front + sgn * w * 0.42 - (sgn < 0 ? 0 : 0) - (sgn > 0 ? 0 : w * 0.2), y + h * 0.16, w * 0.2, h * 0.68, u * 0.05); c.fill(); c.stroke();   // the windscreen, towards its front
-      c.fillStyle = '#fff6c9'; c.beginPath(); c.arc(front + sgn * u * 0.07, y + h * 0.24, u * 0.055, 0, 7); c.arc(front + sgn * u * 0.07, y + h * 0.76, u * 0.055, 0, 7); c.fill();
+      c.fillStyle = P.glass; c.beginPath(); c.roundRect(front + sgn * w * 0.42 - (sgn < 0 ? 0 : 0) - (sgn > 0 ? 0 : w * 0.2), y + h * 0.16, w * 0.2, h * 0.68, u * 0.05); c.fill(); c.stroke();   // the windscreen, towards its front
+      c.fillStyle = P.paper; c.beginPath(); c.arc(front + sgn * u * 0.07, y + h * 0.24, u * 0.055, 0, 7); c.arc(front + sgn * u * 0.07, y + h * 0.76, u * 0.055, 0, 7); c.fill();
     });
   });
   if (dead) drawHopper();
   if (sim.end && v && v.endN != null) {                                                              // how it ended, where it ended
-    const k = Math.min(1, ((v.endAtMs != null ? now - v.endAtMs : 0)) / 650), col = sim.end === 'home' ? (by === 'O' ? P.O : P.X) : sim.end === 'car' ? '#fff' : sim.end === 'opp' ? '#fff' : '#e9e9f0';
+    const k = Math.min(1, ((v.endAtMs != null ? now - v.endAtMs : 0)) / 650), col = sim.end === 'home' ? (by === 'O' ? P.O : P.X) : sim.end === 'car' ? P.paper : sim.end === 'opp' ? P.paper : P.stone;
     burst(c, u, Math.max(u * 1.3, Math.min(W - u * 1.3, hx)), Math.max(u * 0.9, hy - u * 0.55), REDUCED ? 0.4 : k, col, P, sim.end === 'home' ? (sim.carry ? `+${sim.carry}!` : 'ACROSS') : sim.end === 'car' ? 'SPLAT!' : sim.end === 'opp' ? 'OOPS!' : 'TIME!');
   }
 }

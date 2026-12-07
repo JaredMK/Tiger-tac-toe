@@ -41,35 +41,35 @@ export function marbleAt(s, t) {
   return [fx + dx / L * d, fy + dy / L * d, Math.max(0, hop)];
 }
 const ease = u => (u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.pow(1 - u, 2.4));
-function ball(c, u, x, y, r, col, P, alpha) {
+const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+function ball(c, u, x, y, r, col, P, alpha) {                   // a flat marble, inked, on a hard offset shadow (no gloss)
   c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
   c.fillStyle = 'rgba(22,18,16,.25)'; c.beginPath(); c.ellipse((x + 0.6) * u, (y + 0.9) * u, r * u, r * 0.8 * u, 0, 0, 7); c.fill();
   c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = 0.7 * u; c.beginPath(); c.arc(x * u, y * u, r * u, 0, 7); c.fill(); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc((x - r * 0.35) * u, (y - r * 0.38) * u, r * 0.3 * u, 0, 7); c.fill();
   c.restore();
 }
 const go = stage('canvas.mbcv', (c, W, H, now) => {
   if (!src) return false;
   const { mini, a, by } = src, P = runColours(), u = W / MARB.w, col = by === 'O' ? P.O : P.X;
   c.clearRect(0, 0, W, H);
-  const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#d9a55f'); g.addColorStop(0.5, '#e6b877'); g.addColorStop(1, '#d39c55'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.strokeStyle = 'rgba(120,72,24,.22)'; c.lineWidth = Math.max(1, 0.5 * u); for (let k = 1; k < 7; k++) { c.beginPath(); c.moveTo(k * W / 7 + (k % 2 ? 2 : -2) * u, 0); c.bezierCurveTo(k * W / 7 - 3 * u, H * 0.3, k * W / 7 + 3 * u, H * 0.7, k * W / 7, H); c.stroke(); }
+  const hole = mixHex(P.wood2, P.ink, 0.55), deep = mixHex(P.wood2, P.ink, 0.8);
+  c.fillStyle = mixHex(P.wood, P.paper, 0.28); c.fillRect(0, 0, W, H);   // the table: one flat wood colour from the tokens (no grain)
   c.strokeStyle = 'rgba(22,18,16,.35)'; c.setLineDash([2 * u, 2 * u]); c.lineWidth = 0.6 * u; c.beginPath(); c.moveTo(6 * u, 101 * u); c.lineTo(94 * u, 101 * u); c.stroke(); c.setLineDash([]);
   const s = a ? a.mb : null, at = s ? (src.own && pend && pend.sq === src.zoom ? pend.t0 : fxAt('move', a)) : null, t = s ? (at == null ? Infinity : now - at) : 0;
   const R = s ? marbleRollMs(s) : MARB.roll, landed = s && t >= R, k2 = s ? Math.max(0, Math.min(1, (t - R) / MARB.drop)) : 0;
   mini.holes.forEach((h, i) => {
     const hit = s && s.hole === i && landed;
-    c.fillStyle = '#3b2412'; c.strokeStyle = P.ink; c.lineWidth = 0.8 * u; c.beginPath(); c.arc(h.x * u, h.y * u, h.r * u, 0, 7); c.fill(); c.stroke();
-    c.fillStyle = '#1d110a'; c.beginPath(); c.arc(h.x * u, (h.y + h.r * 0.14) * u, h.r * 0.84 * u, 0, 7); c.fill();
-    c.font = `400 ${Math.round(Math.max(11, h.r * 1.15 * u))}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = hit ? '#ffd23f' : '#f7e9c8'; c.fillText(String(h.v), h.x * u, (h.y + 0.6) * u);
+    c.fillStyle = hole; c.strokeStyle = P.ink; c.lineWidth = 0.8 * u; c.beginPath(); c.arc(h.x * u, h.y * u, h.r * u, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = deep; c.beginPath(); c.arc(h.x * u, (h.y + h.r * 0.14) * u, h.r * 0.84 * u, 0, 7); c.fill();
+    c.font = `400 ${Math.round(Math.max(11, h.r * 1.05 * u))}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = hit ? mixHex(P.green, P.paper, 0.5) : P.paper; c.fillText(String(h.v), h.x * u, (h.y + 0.6) * u);
   });
   let more = false;
   const [fx, fy] = MARB.from;
   if (s) {
     if (!landed && s.v === 2) { const [x, y, hop] = marbleAt(s, t); ball(c, u, x, y - hop * 1.6, MARB.r * (1 + hop * 0.18), col, P); }
     else if (!landed) { const e = ease(t / MARB.roll), x = fx + (s.x - fx) * e, y = fy + (s.y - fy) * e; ball(c, u, x, y, MARB.r, col, P); }
-    else if (s.hole >= 0) { const h = mini.holes[s.hole]; if (k2 < 1) ball(c, u, s.x + (h.x - s.x) * k2, s.y + (h.y - s.y) * k2, MARB.r * (1 - 0.65 * k2), col, P, 1 - k2 * 0.6); const r2 = Math.min(1, (t - R) / 420); c.save(); c.globalAlpha = Math.max(0, 1 - Math.max(0, (t - R - 500) / 300)); c.font = `400 ${Math.round(12 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 2 * u; c.strokeStyle = P.ink; c.fillStyle = '#ffd23f'; c.strokeText('+' + s.pts, h.x * u, (h.y - h.r - 2 - r2 * 6) * u); c.fillText('+' + s.pts, h.x * u, (h.y - h.r - 2 - r2 * 6) * u); c.restore(); }
+    else if (s.hole >= 0) { const h = mini.holes[s.hole]; if (k2 < 1) ball(c, u, s.x + (h.x - s.x) * k2, s.y + (h.y - s.y) * k2, MARB.r * (1 - 0.65 * k2), col, P, 1 - k2 * 0.6); const r2 = Math.min(1, (t - R) / 420); c.save(); c.globalAlpha = Math.max(0, 1 - Math.max(0, (t - R - 500) / 300)); c.font = `400 ${Math.round(10.5 * u)}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 2 * u; c.strokeStyle = P.ink; c.fillStyle = P.paper; c.strokeText('+' + s.pts, h.x * u, (h.y - h.r - 2 - r2 * 6) * u); c.fillText('+' + s.pts, h.x * u, (h.y - h.r - 2 - r2 * 6) * u); c.restore(); }
     else if (!s.off) ball(c, u, s.x, s.y, MARB.r, col, P, Math.max(0.25, 1 - k2 * 0.75));
     more = t < R + 900;
   } else if (pend && pend.sq === src.zoom) {                      // flicked here, the move still on its way: off along its aim

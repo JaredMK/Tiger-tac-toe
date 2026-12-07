@@ -137,14 +137,14 @@ function paintCircuit(c, tr, P) {
   if (s.pond) { const [x, y, r, sq, rot] = s.pond; c.save(); c.translate(x, y); c.rotate(rot); c.scale(1, sq); c.fillStyle = '#e8d9a8'; disc(c, 0, 0, r + 1.1); c.fill(); c.fillStyle = P.sky; c.strokeStyle = P.ink; c.lineWidth = 0.45; disc(c, 0, 0, r); c.fill(); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 0.5; c.beginPath(); c.arc(0, 0, r * 0.62, 3.5, 4.6); c.stroke(); c.beginPath(); c.arc(0, 0, r * 0.35, 0.4, 1.3); c.stroke(); c.restore(); }
   c.lineJoin = 'round'; c.lineCap = 'butt'; loop(c, tr);
   c.strokeStyle = P.ink; c.lineWidth = 2 * h + 3; c.stroke();
-  c.strokeStyle = '#fff'; c.lineWidth = 2 * h + 2; c.stroke();
-  c.strokeStyle = '#3f8fbf'; c.setLineDash([2.4, 2.4]); c.stroke(); c.setLineDash([]);   // the kerbs: blue and white (red and yellow are the players')
+  c.strokeStyle = P.paper; c.lineWidth = 2 * h + 2; c.stroke();
+  c.strokeStyle = P.sea; c.setLineDash([2.4, 2.4]); c.stroke(); c.setLineDash([]);   // the kerbs: blue and white (red and yellow are the players')
   c.strokeStyle = '#5c616e'; c.lineWidth = 2 * h; c.stroke();
   c.strokeStyle = 'rgba(255,255,255,.42)'; c.lineWidth = 0.4; c.setLineDash([2, 3.2]); c.stroke(); c.setLineDash([]);
   const at = (i, f) => { const a = (i + 2) % n, b = (i - 2 + n) % n; c.save(); c.translate(tr.x[i], tr.y[i]); c.rotate(Math.atan2(tr.y[a] - tr.y[b], tr.x[a] - tr.x[b])); f(); c.restore(); };
   for (const q of [0.14, 0.38, 0.62, 0.86]) at(Math.round(n * q), () => { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 0.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-1.6, -2.2); c.lineTo(0.6, 0); c.lineTo(-1.6, 2.2); c.stroke(); });   // which way round
   at(0, () => { const m = 8, cw = 2 * h / m; for (let a = 0; a < m; a++) for (let b = 0; b < 2; b++) { c.fillStyle = (a + b) % 2 ? '#fff' : P.ink; c.fillRect(-1.3 + b * 1.3, -h + a * cw, 1.32, cw + 0.02); } });
-  if (s.stand) { const [x, y, a] = s.stand; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(22,18,16,.22)'; box(c, -6.1, -1.9, 13, 4.6, 0.8); c.fill(); c.fillStyle = '#f4e6c8'; c.strokeStyle = P.ink; c.lineWidth = 0.45; box(c, -6.5, -2.3, 13, 4.6, 0.8); c.fill(); c.stroke(); c.fillStyle = '#3f8fbf'; for (let k = 0; k < 5; k++) c.fillRect(-5.6 + k * 2.4, -1.6, 1.2, 3.2); c.restore(); }
+  if (s.stand) { const [x, y, a] = s.stand; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(22,18,16,.22)'; box(c, -6.1, -1.9, 13, 4.6, 0.8); c.fill(); c.fillStyle = '#f4e6c8'; c.strokeStyle = P.ink; c.lineWidth = 0.45; box(c, -6.5, -2.3, 13, 4.6, 0.8); c.fill(); c.stroke(); c.fillStyle = P.sea; for (let k = 0; k < 5; k++) c.fillRect(-5.6 + k * 2.4, -1.6, 1.2, 3.2); c.restore(); }
   for (const [x, y, a] of s.tyres) { c.save(); c.translate(x, y); c.rotate(a); for (const k of [-1.9, 0, 1.9]) { c.fillStyle = '#2b2b33'; c.strokeStyle = P.ink; c.lineWidth = 0.35; disc(c, k, 0, 0.95); c.fill(); c.stroke(); c.fillStyle = '#8a8d98'; disc(c, k, 0, 0.3); c.fill(); } c.restore(); }
   for (const [x, y, r] of s.trees) { c.fillStyle = 'rgba(22,18,16,.2)'; disc(c, x + 0.7, y + 0.9, r); c.fill(); c.fillStyle = '#2f8f46'; c.strokeStyle = P.ink; c.lineWidth = 0.45; disc(c, x, y, r); c.fill(); c.stroke(); c.fillStyle = '#58b86a'; disc(c, x - r * 0.28, y - r * 0.3, r * 0.42); c.fill(); }
 }
@@ -169,7 +169,7 @@ function burst(c, x, y, k, size, col, P, word) {
   const g = 0.4 + 0.6 * Math.min(1, Math.max(0, k) * 3);
   c.save(); c.translate(clamp(x, size + 1, RALLY.W - size - 1), clamp(y, size + 3, RALLY.H - size - 1)); c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = 0.7; c.lineJoin = 'round';
   c.beginPath(); for (let a = 0; a < 20; a++) { const rr = (a % 2 ? size * 0.58 : size) * g, an = a * Math.PI / 10; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.closePath(); c.fill(); c.stroke();
-  c.font = `400 ${size * 0.5}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText(word, 0, size * 0.03); c.restore();
+  c.font = `400 ${size * 0.42}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText(word, 0, size * 0.03); c.restore();
 }
 // Where a crash's burst goes: beside the car, towards the middle of the frame, so the car stays on show.
 function beside(x, y) { const dx = RALLY.W / 2 - x, dy = RALLY.H / 2 - y, d = Math.hypot(dx, dy) || 1; return [x + dx / d * 17, y + dy / d * 17]; }
@@ -235,17 +235,17 @@ const go = stage('canvas.rrcv', (c, W, H, now) => {
     const ms = now - L.t0, S = L.S, k = L.over != null ? (ms - L.over) / RALLY.end : 0;
     trace(c, L.path, L.path.length, RRV.trail / 2, col(L.p));
     car(c, S.x, S.y, ang(S.hx, S.hy) + (L.res === 'crash' ? k * 5 : 0), col(L.p), P);
-    if (ms < RALLY.wait) burst(c, L.ready[0], L.ready[1], 1, 17, '#fff', P, 'READY');
-    if (L.res === 'lap') burst(c, RALLY.W / 2, RALLY.H / 2, k, 19, '#ffd23f', P, 'LAP!');
-    else if (L.res === 'crash') burst(c, ...beside(S.x, S.y), k, 14, '#ff8a75', P, 'CRASH!');
+    if (ms < RALLY.wait) burst(c, L.ready[0], L.ready[1], 1, 17, P.paper, P, 'READY');
+    if (L.res === 'lap') burst(c, RALLY.W / 2, RALLY.H / 2, k, 19, P.green, P, 'LAP!');
+    else if (L.res === 'crash') burst(c, ...beside(S.x, S.y), k, 14, P.stone, P, 'CRASH!');
     wheel = L.a; more = true;
   } else if (R) {                                                 // someone else's attempt, from its flash
     const f = src.a.rr, at = fxAt('move', src.a), t = at == null ? Infinity : now - at, run = R.n * 1000 / RALLY.hz;
     const k = clamp(Math.floor((t - RALLY.pre) * RALLY.hz / 1000), 0, R.n), te = t - RALLY.pre - run, e = clamp(te / RALLY.end, 0, 1);
     trace(c, R.pts, 2 * (k + 1), RRV.trail, col(src.by));
     car(c, R.pts[2 * k], R.pts[2 * k + 1], ang(R.hd[2 * k], R.hd[2 * k + 1]) + (R.end === 'crash' ? e * 5 : 0), col(src.by), P);
-    if (te >= 0 && R.end === 'lap') burst(c, RALLY.W / 2, RALLY.H / 2, e, 19, '#ffd23f', P, 'LAP!');
-    else if (te >= 0 && R.end === 'crash') burst(c, ...beside(R.pts[2 * k], R.pts[2 * k + 1]), e, 14, '#ff8a75', P, 'CRASH!');
+    if (te >= 0 && R.end === 'lap') burst(c, RALLY.W / 2, RALLY.H / 2, e, 19, P.green, P, 'LAP!');
+    else if (te >= 0 && R.end === 'crash') burst(c, ...beside(R.pts[2 * k], R.pts[2 * k + 1]), e, 14, P.stone, P, 'CRASH!');
     wheel = R.ws[k] / RALLY.lock * (te > 0 ? Math.max(0, 1 - te / RRV.back) : 1);
     more = t < rallyShowMs(f) + 300;
   } else if (src.rest && src.rest.at) {                           // a result left on show: the car where it ended
