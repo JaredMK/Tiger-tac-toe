@@ -1366,7 +1366,7 @@ b.O { box-shadow: inset 0 -.38em 0 var(--o-soft); }
 .d3.v2 { --fx: -120%; --rz: 6deg; --sx: 1260deg; --sy: 720deg; --sz: 90deg; }
 .d3.v3 { --fx: 120%; --ry: 12deg; --rz: -7deg; --sx: 1080deg; --sy: -720deg; --sz: -270deg; }   /* (the turns in them: DIE_MORE, 350 ms, longer than before, so a die turns two more times: the same speed over the longer tumble) */
 .d3octa { --rx: 15deg; --ry: -9deg; --rz: 0deg; } .d3octa.v1 { --ry: 9deg; --rz: 0deg; }
-.d3sh { position: absolute; left: -6%; right: -16%; top: 58%; height: 60%; border-radius: 50%; background: radial-gradient(closest-side, rgba(22, 18, 16, .46), rgba(22, 18, 16, .22) 62%, rgba(22, 18, 16, 0)); }
+.d3sh { position: absolute; left: 4%; right: -8%; top: 68%; height: 42%; border-radius: 50%; background: rgba(22, 18, 16, .26); }   /* (art audit 3: a flat hard shadow, no soft falloff) */
 .d3hop { position: absolute; inset: 0; perspective: calc(var(--ds) * 5.5); }
 .d3body, .d3solid { position: absolute; inset: 0; transform-style: preserve-3d; }
 .d3body { transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)); }
@@ -1986,7 +1986,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .ctal small, .ctal .pips { font-variant-numeric: tabular-nums; }
 .g-arc .ctal > small { min-width: 6.2em; text-align: right; } .wtal small { min-width: 3.6em; text-align: right; }   /* a tally's text is a set width: as its number grows, nothing beside it moves */
 .arcres { text-align: center; font-family: var(--font-display); font-size: 20px; letter-spacing: .02em; line-height: 1.05; }
-.arcres.ok { color: var(--green); } .arcres.no { color: var(--x); }
+.arcres.ok { color: var(--green); } .arcres.no { color: var(--muted); }   /* (art audit 3: a bad result is muted in every game; red is player X's alone) */
 .krabs .arcres.no, .g-wheels .arcres.no, .g-apple .arcres.no, .g-arc.shut .arcres.no, .cmb .arcres.no, .g-scc .arcres.no { color: var(--muted); }   /* (the dice and wheel games: a bad result is muted, never a player's red) */
 .arcnote { text-align: center; color: var(--muted); font-size: 14px; line-height: 1.3; }
 .g-quiz .arcres.no, .att .arcres.no, .g-echo .arcres.no, .g-claw .arcres.no, .g-arc .psh ~ .arcres.no { color: var(--muted); }   /* (the art pass, December 2026: the quiz, attention and fairground games' bad result in muted ink; red is player X's alone) */
