@@ -3,6 +3,7 @@
 // trace under 4x CPU slowdown.
 //
 //   node scripts/audit/play.js [games,…|all] [--out dir] [--jobs 2] [--size 375x667] [--no-throttle]
+//     [--quick] (screenshots only: seat X alone, 4 turns) [--skip-done] (not the games whose <id>.json is in the out dir)
 //
 // Per game, one page: a match of that game alone (the other eight squares already owned, with no line and no match point
 // for either side, so that both sides must play in the centre square and nothing but its miniature is live on the board:
@@ -21,7 +22,7 @@
 const path = require('path'), fs = require('fs'), http = require('http');
 const ROOT = path.join(__dirname, '..', '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const OUT = path.resolve(arg('--out', path.join(ROOT, '_shots', 'audit'))), JOBS = Number(arg('--jobs', 2)), [W, H] = arg('--size', '375x667').split('x').map(Number), THROTTLE = !process.argv.includes('--no-throttle');
+const OUT = path.resolve(arg('--out', path.join(ROOT, '_shots', 'audit'))), JOBS = Number(arg('--jobs', 2)), [W, H] = arg('--size', '375x667').split('x').map(Number), THROTTLE = !process.argv.includes('--no-throttle'), QUICK = process.argv.includes('--quick'), SKIP = process.argv.includes('--skip-done');
 const WANT = process.argv[2] && !process.argv[2].startsWith('--') && process.argv[2] !== 'all' ? process.argv[2].split(',') : null;
 fs.mkdirSync(OUT, { recursive: true });
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -132,13 +133,13 @@ srv.listen(0, '127.0.0.1', async () => {
   const { chromium } = require('playwright');
   const b = await chromium.launch();
   const E = require(path.join(ROOT, 'src', 'core', 'engine.js'));
-  const types = E.TYPES.filter(t => !WANT || WANT.includes(t)), queue = types.slice();
+  const types = E.TYPES.filter(t => !WANT || WANT.includes(t)).filter(t => !SKIP || !fs.existsSync(path.join(OUT, `${t}.json`))), queue = types.slice();
   let done = 0;
   const worker = async () => {
     for (;;) {
       const t = queue.shift(); if (!t) return;
-      const X = await seat(b, url, t, 'X', { throttle: THROTTLE, shots: true, turns: 7, capMs: 150000 });
-      const O = await seat(b, url, t, 'O', { throttle: false, shots: false, turns: 4, capMs: 70000 });
+      const X = await seat(b, url, t, 'X', { throttle: THROTTLE, shots: true, turns: QUICK ? 4 : 7, capMs: QUICK ? 60000 : 150000 });
+      const O = QUICK ? { turns: 0 } : await seat(b, url, t, 'O', { throttle: false, shots: false, turns: 4, capMs: 70000 });
       const over = a => a.filter(x => x.ms > 50), worst = a => a.reduce((m, x) => Math.max(m, x.ms), 0);
       const res = { type: t, name: E.INFO[t].name, size: `${W}x${H}`, throttle: THROTTLE ? 4 : 1,
         X: { turns: X.turns, winner: X.winner, ms: X.ms, stuck: X.stuck, refused: X.refused, pageErrors: X.pageErrors, errs: X.errs, shots: X.shots },
