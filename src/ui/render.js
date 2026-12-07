@@ -26,7 +26,7 @@ import { fitMenu, renderMenu } from './screens/menu.js';
 import { renderJoin, renderJoinAsk, renderNewAsk } from './screens/online.js';
 import { renderBlocked, renderChallenge, renderChallengeBanner, renderFriend, renderHuman, renderMore, renderReport } from './screens/social.js';
 import { renderGames } from './screens/games.js';
-import { renderHistory, renderLeaderboard, renderProfHist, renderProfile } from './screens/profile.js';
+import { renderHistory, renderLeaderboard, renderProfFriends, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
 import { renderSandbox } from './sandbox.js';
 import { renderGameSheet, renderSetup } from './screens/setup.js';
 import { fitLineupArt, renderLineup } from './lineup.js';
@@ -186,6 +186,8 @@ export function renderMain() {
   if (state.screen === 'leaderboard') return renderLeaderboard();
   if (state.screen === 'profile') return renderProfile();
   if (state.screen === 'profhist') return renderProfHist();
+  if (state.screen === 'profstats') return renderProfStats();
+  if (state.screen === 'proffriends') return renderProfFriends();
   if (state.screen === 'hreview' || state.screen === 'hreview-mini') return renderHistory();
   if (state.screen === 'win' && state.winner && state.practice) return renderPracticeEnd();   // a practice match's end (How to Play's Practice): Practice again or Back to How to Play
   if (state.screen === 'win' && state.winner) { if (!state.practice) { seriesRecord(state); } if (!state.practice) { matchDone(endKey(state)); askMatchDone(endKey(state)); } if (state.online && state.online.room && state.online.role === 'guest') devAct('invite-done', state.online.code); matchEnded((state.id || 'm') + ':' + state.moves + ':' + state.winner); return renderWin(); }   // (the player's stats are refreshed in the background once a match is over)

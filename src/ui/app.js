@@ -53,7 +53,7 @@ export const waitLine = p => (waitsOn(p) && !dailyNow() ? `Waiting for <b class=
 export const pickKey = () => (state.pick == null ? null : `${state.pickSq}:${state.pick}`);   // Find the Pair: the first card turned up, as an event key
 export let advOpen = false;                    // the setup screen's Mini-games section (the mini-game list)
 export const mv = x => `data-m='${JSON.stringify(x)}'`;
-export const NAV_SCREENS = ['login', 'username', 'find', 'leaderboard', 'profile', 'profhist', 'hreview', 'hreview-mini', 'howto', 'settings'];
+export const NAV_SCREENS = ['login', 'username', 'find', 'leaderboard', 'profile', 'profhist', 'profstats', 'proffriends', 'hreview', 'hreview-mini', 'howto', 'settings'];
 // Render with another state in place of the live one (a past game), and put the live one back.
 export function withView(v, fn) { const live = state; state = v; try { return fn(); } finally { state = live; } }
 export function zoomedType() {
@@ -98,7 +98,7 @@ function load() {
       if (s.winner && s.screen === 'board' && !s.online) s.screen = 'win';   // (reloaded while the match's last square was stamping in)
       const mm = s.online && s.online.kind === 'mm' && typeof s.online.game === 'string' && /^[-\w]{8,40}$/.test(s.online.game);
       if (!mm && !(s.online && (s.online.role === 'host' || s.online.role === 'guest') && validCode(s.online.code))) s.online = null;
-      if (['login', 'username', 'find', 'leaderboard', 'profile', 'profhist', 'hreview', 'hreview-mini', 'howto'].includes(s.screen)) s.screen = mm ? 'board' : 'menu';
+      if (['login', 'username', 'find', 'leaderboard', 'profile', 'profhist', 'profstats', 'proffriends', 'hreview', 'hreview-mini', 'howto'].includes(s.screen)) s.screen = mm ? 'board' : 'menu';
       if (s.online) {
         if (s.online.me !== 'X' && s.online.me !== 'O') s.online.me = null;
         if (!Number.isInteger(s.online.shownSeq)) s.online.shownSeq = null;

@@ -55,7 +55,7 @@ test('each game\'s rules once on this phone: kept under their own key, never aga
 
 test('Game in progress: every new-match path goes through guardNew; the dialog offers Continue (the default) and New game', async () => {
   const src = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
-  for (const path of ["guardNew(() => playStarter(true))", "guardNew(() => playComputer())", "guardNew(() => practiceStart(", "guardNew(openFind)", "guardNew(() => hostRoom(null, false, challengeKind))", "guardNew(() => joinRoom(joinCode, joinName, false))"]) assert.ok(src.includes(path), path);
+  for (const path of ["guardNew(() => playStarter(true, null, true))", "guardNew(() => playComputer())", "guardNew(() => practiceStart(", "guardNew(openFind)", "guardNew(() => hostRoom(null, false, challengeKind))", "guardNew(() => joinRoom(joinCode, joinName, false))"]) assert.ok(src.includes(path), path);
   assert.match(src, /act === 'cpu-go'[^\n]*\n\s*guardNew\(/, 'Play Computer: asked right at the tap on the main menu'); for (const p of ["guardNew(() => challenge(uid, name, 'live'))", 'guardNew(() => answer(id, true))']) assert.ok(src.includes(p), p + ': a challenge sent or accepted starts a match, so it asks too (Play and Play a Friend themselves start nothing)');
   const main = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
   assert.equal((main.match(/guardNew\(/g) || []).length, 5, 'the links: Find Match and a room, at the start and while it runs');

@@ -11,6 +11,7 @@ import { clearStats, refreshStats } from './statscache.js';
 import { devAct, devError, flushGuest, flushLocal, guestSignedUp, pendingLocal, testerTag, track } from './tracking.js';
 import { commit, save, setMenuNote, state } from '../ui/app.js';
 import { KEY } from '../ui/config.js';
+import { firstOver } from '../ui/onboard.js';
 import { applyAccountPrefs } from '../ui/settings.js';
 import { render } from '../ui/render.js';
 import { openProfile, prof, setProf } from '../ui/screens/profile.js';
@@ -156,6 +157,7 @@ export function onAuthUser(u, again) {
   socialReset(); dailyReset();
   acct = { user: uid ? { uid, email: u.email || '' } : null, profile: null, active: null, ready: !uid, admin: false };
   rememberAccount(!!uid);
+  if (uid) firstOver();                                              // (an account logged in on this phone: never the first visit's menu again, ui/onboard.js)
   const c = cachedMe(); if (c && c.uid !== uid) { cacheMe(null); clearStats(); }    // a guest or another account now: the cached one goes
   setTemplates(null);                                                // (another account, or a guest: the templates go with the one before)
   if (uid) { const me = acct; u.getIdTokenResult(true).then(r => { if (acct === me && r && r.claims && r.claims.admin === true) { me.admin = true; listenTemplates(uid); ownerAuto(); render(); } }).catch(() => {}); }   // the admin flag: admin-only games show, and the admin's game templates are read
@@ -388,7 +390,7 @@ export async function deleteAccount() {
   delState = null;
   pendingLocal([]); holdResume(null);                            // nothing of the account stays on this phone
   await logout();
-  busyOff(); setMenuNote('Account deleted'); render();
+  busyOff(); setMenuNote(''); render();                         // (back on the main menu, signed out: no note there, December 2026)
 }
 
 // Setters for the names other modules reassign (an imported name is read-only there).

@@ -43,7 +43,7 @@ import { tick } from './ui/clock.js';
 import { KEY } from './ui/config.js';
 import { init as debugInit } from './ui/debug.js';
 import { init as fingerInit } from './ui/finger.js';
-import { init as inputInit, autoFirst, guardNew, joinAsk, linkCode, matchUnderway, setJoinAsk } from './ui/input.js';
+import { init as inputInit, guardNew, joinAsk, linkCode, matchUnderway, setJoinAsk } from './ui/input.js';
 import { init as physicsInit, loadPhysics } from './ui/physics.js';
 import { render } from './ui/render.js';
 import { fetchRunConfig, init as runnerInit } from './ui/runner.js';
@@ -123,7 +123,6 @@ function boot() {
   const play = !link && playLink(url);                        // the empty-queue alert's link: straight into Find Match
   if (play) tidyLink();
   if (state.flash && !state.spot) playFlash(true);           // a result still on show at the reload: its move has played, the result finishes
-  if (!link && !play && !hadAccount() && !redirectPending() && !resumable) autoFirst();   // a first visit: straight into a match against the computer (ui/input.js autoFirst)
   commit();                                                   // (a match that ended as the page loaded is reported like any other)
   if (resumable) checkResume();                               // (a match held for Resume that has ended meanwhile: its button goes)
   if (state.online) resumeOnline();
