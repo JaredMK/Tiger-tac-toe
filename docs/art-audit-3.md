@@ -9,7 +9,7 @@ reference; its section 1 is the yardstick used here.
 - **Shots:** every game played against the computer on the page itself in headless Chromium at 390x760
   (`node scripts/audit/play.js all --size 390x760 --no-throttle --quick`): as opened, mid-play, the board with its
   miniature, the computer's move, the end. The same run after the fixes for every game changed.
-- **Before / after pairs:** `docs/art-audit-3/<id>.jpg` (before on the left, after on the right; the mid-play shot) for the
+- **Before / after pairs:** `docs/art-audit-3/<id>.jpg` (before on the left, after on the right; the mid-play shot, the after from the merged build) for the
   91 games re-shot. Standoff Grid is Super Chaos only and cannot be dealt by the runner: it has no pair.
 - **Code scan:** each game's `view.js`, its block in `src/ui/styles.css` and the shared view module it draws through, for
   hardcoded colours, gradients, glows, fonts and sizes.
