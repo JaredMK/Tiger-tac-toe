@@ -41,7 +41,7 @@ test('the main menu: a panel with a caption tag for each way to play, then How t
   Object.assign(state, board(), { screen: 'menu', online: null, stats: null });
   const html = renderMenu();
   assert.match(html, /<main class="scr menu cc loud">/);
-  for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['human-go', 'Play Human', 'live or daily'], ['games', 'Active Games', 'none yet']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
+  for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['human-go', 'Play Human', '2 players'], ['games', 'Active Games', 'none yet']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
   assert.deepEqual(panels(html).map(p => p.act), ['cpu-go', 'human-go', 'games', 'howto', 'settings']);
   assert.match(html, /class="pn y none" data-act="games" disabled/, 'greyed out');
 });

@@ -43,7 +43,7 @@ const badge = n => (n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` 
 function playPanels() {
   const na = activeCount(), nw = activeWaiting(), nd = activeDone();   // (Active Games: its games waiting and the challenges to answer; friend requests: the badge on the name, menuTop)
   return `${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
-    ${panel('human-go', 'Play Human', { tag: 'live or daily', cls: 'r fr', k: 3 })}
+    ${panel('human-go', 'Play Human', { tag: '2 players', cls: 'r fr', k: 3 })}
     ${panel('games', `Active Games${badge(nw)}`, { tag: na ? `${na} going` : nd ? `${nd} finished` : nw ? 'challenges' : 'none yet', cls: `y${na || nw ? '' : ' none'}`, k: 4, attrs: na || nw ? '' : ' disabled aria-disabled="true"' })}`;   // (a challenge to answer opens it too)
 }
 // The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).
