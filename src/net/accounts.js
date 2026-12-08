@@ -3,7 +3,7 @@ import { busyOff, busyOn } from '../ui/busy.js';
 import { ownerAuto } from './owner.js';
 import { PLATFORM } from './platform.js';
 import { PROVIDERS, appleRevoke, providerSignIn, providerSignOut } from './auth.js';
-import { NET_MS, call, configured, connectStep, fb, loadFirebase, setConnectWhy } from './connect.js';
+import { NET_MS, call, configured, connectStep, fb, loadFirebase, setConnectWhy, warm } from './connect.js';
 import { enterMatched, holdResume, search, startSearch, stopSearch } from './matchmaking.js';
 import { hostRoom } from './room.js';
 import { fetchReleases, fetchStagingMode } from './releases.js';
@@ -316,6 +316,7 @@ export async function loginWith(how) {
   loginBusy = true; loginMsg = null; busyOn(how === 'create' ? 'Setting up your account…' : 'Signing in…'); render();   // (the overlay until the screen moves on, or the error: ui/busy.js)
   try {
     if (!(await connectQuiet())) throw { code: 'auth/network-request-failed' };
+    warmAccount();                                              // (the username's call, woken while the sign-in runs)
     const A = fb.authM;
     if (PROVIDERS.includes(how)) {                              // Google or Apple: the provider's own sign-in (net/auth.js: the web's window, the app's native sheet)
       const r = await providerSignIn(fb, how, () => { loginPending(afterLogin || 'menu'); save(); });
@@ -349,10 +350,19 @@ export async function saveUsername() {
   try {
     const r = await call('claimUsername', Object.assign({ username: unameDraft }, testerTag() ? { tag: testerTag() } : {}));   // (the ?t= tag this phone first opened with: the sign-up's source)
     if (!r.ok) { unameMsg = r.reason; busyOff(); }
-    else { devAct('acct-made', guestSignedUp() ? 'prompt' : 'other'); flushGuest().then(c => { if (c) refreshStats(true); }).catch(() => {}); }   // (the profile may already be in: then here, else afterAccount)   // a new account: this device's guest matches go over to it (flushGuest, once logged in); from the prompt or not
+    else {
+      if (acct.user && !(acct.profile && acct.profile.username)) {   // on at once (December 2026): the account as the server has just made it, not waiting for the profile's listener (which follows with the same)
+        acct.profile = Object.assign({ wins: 0, losses: 0, draws: 0, games: 0, joined: Date.now() }, acct.profile || {}, { username: r.username || unameDraft });
+        acct.ready = true; afterAccount();
+      }
+      devAct('acct-made', guestSignedUp() ? 'prompt' : 'other'); flushGuest().then(c => { if (c) refreshStats(true); }).catch(() => {}); }   // (the profile may already be in: then here, else afterAccount)   // a new account: this device's guest matches go over to it (flushGuest, once logged in); from the prompt or not
   } catch (e) { unameMsg = "Couldn't save it. Check your connection and try again."; busyOff(); }
   loginBusy = false; render();                   // once saved, the profile arrives and the screen moves on
 }
+// The account's first call, woken before it is needed (December 2026): claimUsername is called once an account, so it
+// nearly always started cold (seconds, on the player's Save). Pinged as the login and username screens show and as a
+// sign-in starts (net/connect.js warm: at most every 8 minutes, nothing waited for).
+export function warmAccount() { if (fb && fb.fns) warm(['claimUsername']); }
 export async function logout() {
   stopSearch();
   await pushStop();

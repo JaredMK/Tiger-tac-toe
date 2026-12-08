@@ -132,7 +132,7 @@ export function enterGame(id, side) {
   commit();
   listenGame(id);
   presenceUp();
-  warm(['resign', 'tick', 'timeout']);                 // (the calls a match may need in a hurry, woken now: net/connect.js)
+  warm(['move', 'resign', 'tick', 'timeout']);         // (the calls a match may need in a hurry, woken now: net/connect.js; move too (December 2026): a daily game opened after a quiet spell met its first move cold, and the ping also readies this phone's connection and sign-in token for it)
 }
 /* ----- a fresh visit: the main menu, an online match in progress held for its "Resume match" button ----- */
 // A page load always opens the main menu (main.js boot); a match of this phone's still being played online is
