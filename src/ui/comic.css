@@ -1008,7 +1008,8 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .dgrow { display: flex; align-items: stretch; gap: 6px; }
 .cc .dgopen { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 60px; padding: 6px 10px; background: #fff; border: 2.5px solid #161210; text-align: left; color: #161210; font: inherit; }
 .cc .dgrow.mine .dgopen { background: #fff7d6; box-shadow: 3px 3px 0 #161210; }
-.cc .dgrow > .pk.sopill { align-self: center; }
+.cc .dgrow > .pk.sopill { align-self: center; flex: 0 0 auto; }
+.cc .dgrow:has(> .pk.sopill) { padding-right: 10px; }   /* (the skewed pill and its hard shadow stay inside the list: the last one, Cancel, ran past the screen edge and was cut off) */
 .cc .dgsnap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 40px; height: 40px; padding: 2px; background: #161210; }
 .cc .dgsnap > i { background: #fff; }
 .cc .dgsnap > i.X { background: var(--x, #e5432a); } .cc .dgsnap > i.O { background: var(--o, #f6c21b); }
