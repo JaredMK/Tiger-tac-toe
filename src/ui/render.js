@@ -18,7 +18,7 @@ import { physPaint } from './physics.js';
 import { repMark, repStop } from './replay.js';
 import { runPaint } from './runner.js';
 import { renderGate, renderLogin, renderUsername } from './screens/account.js';
-import { gate, gateOn } from '../net/accounts.js';
+import { gate, gateOn, warmAccount } from '../net/accounts.js';
 import { busyKey, renderBusy } from './busy.js';
 import { renderUpdate, updateNeeded } from './update.js';
 import { renderDailySeek, renderFind, renderIntro } from './screens/find.js';
@@ -178,10 +178,10 @@ export function renderMain() {
   if (state.screen === 'games') return renderGames();
   if (state.screen === 'join') return renderJoin();
   if (state.screen === 'setup') return renderSetup();
-  if (state.screen === 'login') return renderLogin();
+  if (state.screen === 'login') { warmAccount(); return renderLogin(); }   // (the username's call woken while the player signs in: net/accounts.js)
   if (state.screen === 'howto') return renderHowTo();
   if (state.screen === 'settings') return renderSettings();
-  if (state.screen === 'username') return renderUsername();
+  if (state.screen === 'username') { warmAccount(); return renderUsername(); }
   if (state.screen === 'find') return renderFind();
   if (state.screen === 'dseek') return renderDailySeek();
   if (state.screen === 'leaderboard') return renderLeaderboard();

@@ -419,12 +419,16 @@ exports.markDevice = onCall(CALL, async req => {
 });
 
 /* ===================== accounts ===================== */
-exports.claimUsername = onCall(CALL, async req => {
+// A full CPU (December 2026): a new account waits on this call, nearly always a cold start (it is called once an account);
+// at the default 0.167 vCPU the engine's load alone took seconds. The page also wakes it as the login screen opens
+// (src/net/accounts.js warmAccount), so the player's Save is usually answered warm.
+exports.claimUsername = onCall(Object.assign({ cpu: 1 }, CALL), async req => {
   const uid = await needAccount(req);
   const name = String((req.data && req.data.username) || '').trim(), src = S.tagOk(req.data && req.data.tag) ? req.data.tag : null;
   const problem = R.usernameProblem(name);
   if (problem) return { ok: false, reason: problem };
-  const have = (await db.ref(`users/${uid}/username`).get()).val();
+  const [haveS, locS] = await Promise.all([db.ref(`users/${uid}/username`).get(), db.ref(`localStats/${uid}`).get()]);   // (localStats: for the first profile, below)
+  const have = haveS.val();
   if (have) return have === name ? { ok: true, username: have } : { ok: false, reason: 'You already have a username' };
   const lower = name.toLowerCase();
   const claim = await db.ref(`usernames/${lower}`).transaction(cur => (cur === null || cur === uid ? uid : undefined), undefined, false);
@@ -434,7 +438,7 @@ exports.claimUsername = onCall(CALL, async req => {
     return Object.assign({ username: name, rating: R.START_RATING, wins: 0, losses: 0, draws: 0, games: 0, joined: now() }, src ? { src } : {});   // (src: the ?t= tag the phone first opened with: where this player came from)
   }, undefined, false);
   if (!made.committed) { await db.ref(`usernames/${lower}`).remove(); return { ok: false, reason: 'You already have a username' }; }
-  await syncProfile(uid);
+  await db.ref(`profiles/${uid}`).set(R.publicProfile(made.snapshot.val(), locS.val()));   // the first public profile in one write, from the account just made (the profileSync trigger then checks it against the account as it is: syncProfile)
   return { ok: true, username: name };
 });
 
@@ -633,8 +637,19 @@ function testRoomTimer(setup, admin, def) {
   return E.PLAYER_TIMERS.includes(def) ? def : E.TIMER_DEFAULT;
 }
 const testHeld = setup => process.env.FUNCTIONS_EMULATOR === 'true' && !!setup && setup.hostPick === 'X';
+// The settings a move is made under, read afresh every 20 s. Read in the background once an instance has them (December
+// 2026): the 17 reads held up the first move after every quiet spell (a daily game's move, mostly), for settings that
+// change a few times a day; a move then plays under the settings of up to a few seconds before, as the 20 s already allowed.
+// Never read yet, or not for 5 minutes, and always on the emulator (its tests change them between calls): waited for.
+let runCfgP = null;
 async function runConfigNow() {
-  if (now() - runCfgAt < 20000) return;
+  const age = now() - runCfgAt;
+  if (age < 20000) return;
+  if (!runCfgP) runCfgP = runConfigRead().finally(() => { runCfgP = null; });
+  if (runCfgAt && age < 5 * 60000 && process.env.FUNCTIONS_EMULATOR !== 'true') { runCfgP.catch(e => logger.warn('config', e && e.message)); return; }
+  await runCfgP;
+}
+async function runConfigRead() {
   const [run, bulls, wheels, plinko, odd, head, flash, snap, hop, scoop, pin, pig, roads, tune, ai, anim, versions] = await Promise.all(['run', 'bulls', 'wheels', 'plinko', 'oddone', 'headcount', 'flash', 'snapshot', 'skyhop', 'scoop', 'pinball', 'pig', 'roads', 'tune', 'ai', 'anim', 'versions'].map(k => db.ref('config/' + k).get()));
   E.setAnimSpeed((anim.val() || {}).speed);                             // the admin's Animation speed (config/anim): the replay times the turn clock and the bots allow for
   E.setTunes(tune.val() || null);                                       // every mini-game's settings (Mini-game Settings: config/tune/<type>)
@@ -1322,7 +1337,11 @@ async function changeGame(id, uid, step, what) {   // what: the kind of change, 
   return out;
 }
 // A move (or Find the Pair's first card, kind 'pick'; Trivia's question turned up, kind 'reveal'; an attention game's Start, kind 'start') from the player on the move.
-exports.move = onCall(HOT, async req => {
+// A full CPU for the move (December 2026): at the default 0.167 vCPU an instance takes one request at a time, so a move
+// arriving while the warm instance was busy (the other player's, a daily game's lists and notifications after a move)
+// waited for a new one to start cold: seconds before a spin showed. With a whole CPU an instance takes many at once and a
+// cold one loads in a fraction of the time. (About $4.40 a month more per environment for its one warm instance.)
+exports.move = onCall(Object.assign({ cpu: 1 }, HOT), async req => {
   const uid = needUid(req), d = req.data || {}, id = gameId(d.game);
   if (d.kind === 'go') return changeGame(id, uid, (rec, side) => E.applyOnlineGo(rec, side, now()), 'go');   // the other side's turn played back on this phone (or skipped): this player's clock starts now
   const i = d.square;
@@ -1796,10 +1815,14 @@ const NOTIFY_PREF = { turn: 'turn', missed: 'turn', dpaired: 'turn', dstart: 'tu
 async function pushTo(uid, kind, name, data, opts) {
   try {
     const o = opts || {};
-    if (NOTIFY_PREF[kind] && (await db.ref(`prefs/${uid}/notify/${NOTIFY_PREF[kind]}`).get()).val() === false) return 0;
-    const toks = (await db.ref(`pushTokens/${uid}`).get()).val() || {};
+    const [pref, tokS, badge] = await Promise.all([   // (read together: December 2026)
+      NOTIFY_PREF[kind] ? db.ref(`prefs/${uid}/notify/${NOTIFY_PREF[kind]}`).get().then(x => x.val()) : null,
+      db.ref(`pushTokens/${uid}`).get(),
+      o.badge ? dailyWaiting(uid) : null,
+    ]);
+    if (pref === false) return 0;
+    const toks = tokS.val() || {};
     const list = Object.entries(toks).filter(([, v]) => v && SOC.tokenOk(v.t));
-    const badge = o.badge ? await dailyWaiting(uid) : null;
     const msg = SOC.pushText(kind, name, Object.assign({ n: badge }, o.x || {}));
     if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push(Object.assign({ kind, at: now(), tokens: list.length }, badge != null ? { badge } : {}, data && data.game ? { game: data.game } : {}, msg)); return list.length; }
     if (!list.length) return 0;
@@ -1827,8 +1850,11 @@ async function dailyIndexUp(id, pub, st, t) {
     if (!uid) continue;
     const e = SOC.dailyEntry(pub, st, s, t);
     for (const [k, v] of Object.entries(e)) up[`daily/${uid}/${id}/${k}`] = v;
-    const mine = (await db.ref(`daily/${uid}`).get()).val() || {};
-    for (const [gid, g] of Object.entries(mine)) if (gid !== id && g && g.over && t - (g.over.at || 0) > SOC.DAILY_KEEP_MS) up[`daily/${uid}/${gid}`] = null;
+  }
+  if (st.winner || !(st.seq % 8)) {                             // the finished games past DAILY_KEEP_MS go: looked for as a game ends and every 8th move (December 2026: both players' whole lists were read on every move)
+    const uids = ['X', 'O'].map(s => pub.players[s] && pub.players[s].uid).filter(Boolean);
+    const lists = await Promise.all(uids.map(u => db.ref(`daily/${u}`).get()));
+    uids.forEach((uid, k) => { for (const [gid, g] of Object.entries(lists[k].val() || {})) if (gid !== id && g && g.over && t - (g.over.at || 0) > SOC.DAILY_KEEP_MS) up[`daily/${uid}/${gid}`] = null; });
   }
   return up;
 }
@@ -1840,12 +1866,14 @@ const dailyWaiting = async uid => Object.values((await db.ref(`daily/${uid}`).ge
 async function dailyChanged(id, d, t) {
   const st = d.st, up = await dailyIndexUp(id, d.pub, st, t), passed = st.turn !== d.turn0;
   if (passed && st.timer && st.timer.deadline) up[`dailyDue/${id}`] = { at: st.timer.deadline - SOC.DAILY_REMIND_MS, uid: d.pub.players[st.turn].uid, side: st.turn, dl: st.timer.deadline };
-  await db.ref().update(up);
-  if (!passed) return;
+  if (!passed) { await db.ref().update(up); return; }
   const to = d.pub.players[st.turn], from = d.pub.players[E.other(st.turn)];
-  if (d.missed) await pushTo(from.uid, 'missed', to.name, { game: id }, { badge: true });   // (the one who missed it)
-  const here = (await db.ref(`gpresence/${id}/${st.turn}`).get()).val();
-  if (!(here && here.online && !here.away)) await pushTo(to.uid, 'turn', from.name, { game: id }, { badge: true });
+  const [, hereS] = await Promise.all([db.ref().update(up), db.ref(`gpresence/${id}/${st.turn}`).get()]);   // (the lists written as the presence is read: the badge's count, read by pushTo, comes after the write)
+  const here = hereS.val();
+  await Promise.all([
+    d.missed ? pushTo(from.uid, 'missed', to.name, { game: id }, { badge: true }) : null,   // (the one who missed it)
+    !(here && here.online && !here.away) ? pushTo(to.uid, 'turn', from.name, { game: id }, { badge: true }) : null,
+  ]);
 }
 // Daily Random (December 2026): pair with the next player waiting. dailySeek: the oldest entry in dailyQueue/{uid} that is
 // not this player, not blocked either way, is taken (a transaction: one taker)
