@@ -189,8 +189,6 @@ async function dailyFlow(host, guest) {
   const gname = await guest.ev(() => window.acct.profile.username);
   for (const p of [host, guest]) for (let k = 0; k < 20 && !(await p.ev(() => !!document.querySelector('[data-act="cpu-go"]'))); k++) { const b = await p.page.$('[data-act="menu"], [data-act="leave"]'); if (b) await b.click().catch(() => {}); await sleep(300); }
   await host.page.click('[data-act="human-go"]');
-  await host.page.click('[data-act="so-kind"][data-v="daily"]');   // (Play Human's switch: Daily)
-  await host.page.waitForSelector('[data-act="so-kind"][data-v="daily"][aria-checked="true"]', { timeout: 5000 });
   await shot(host, 'd1-daily-switch');
   await host.page.click('[data-act=\"friend-go\"]');
   await host.page.waitForSelector('#sosearch', { timeout: 10000 });
@@ -224,11 +222,12 @@ async function dailyFlow(host, guest) {
   if (waiting === guest) await shot(guest, 'd5-theirturn');
   else { await host.page.click('[data-act="daily-open"]').catch(() => {}); await sleep(3800); await shot(host, 'd5-theirturn'); }
   // the player on the move: Menu, Your games (nothing lost)
-  await onMove.page.click('[data-act="pause"]').catch(() => {});
-  await onMove.page.waitForSelector('[data-act="daily-back"]', { timeout: 5000 }).catch(() => {});
+  await onMove.page.click('[data-act="pause"]').catch(() => {});   // (the in-game menu's Go home, December 2026: the main menu, the game left as it is)
+  await onMove.page.waitForSelector('[data-act="pause-games"]', { timeout: 5000 }).catch(() => {});
   await shot(onMove, 'd6-menu');
-  await onMove.page.click('[data-act="daily-back"]').catch(() => {});
-  const back = await until(onMove, () => window.state.screen === 'games' && !!document.querySelector('.dgrow.mine'), 10000, 'back on Your games with the game waiting');
+  await onMove.page.click('[data-act="pause-games"]').catch(() => {});
+  let back = await until(onMove, () => window.state.screen === 'menu' && !!document.querySelector('main.menu [data-act="games"]'), 10000, 'Go home: the main menu');
+  if (!back) { await onMove.page.click('main.menu [data-act="games"]').catch(() => {}); back = await until(onMove, () => window.state.screen === 'games' && !!document.querySelector('.dgrow.mine'), 10000, 'Active Games with the game waiting'); }
   if (back) fails.push(back);
   await shot(onMove, 'd7-games');
   return fails;
@@ -314,7 +313,7 @@ async function toMenu(p) {
     if (await p.ev(() => window.state.online && window.state.online.mode === 'daily')) {   // a daily game: its board's Active Games (or its menu's), nothing lost
       const out = await p.page.$('.wband [data-act="daily-back"]');
       if (out) await out.click().catch(() => {});
-      else { await p.page.click('[data-act="pause"]', { timeout: 3000 }).catch(() => {}); await p.page.click('[data-act="daily-back"]', { timeout: 3000 }).catch(() => {}); }
+      else { await p.page.click('[data-act="pause"]', { timeout: 3000 }).catch(() => {}); await p.page.click('[data-act="pause-games"], [data-act="daily-back"]', { timeout: 3000 }).catch(() => {}); }
       await sleep(300); continue;
     }
     const b = await p.page.$('[data-act="menu"], [data-act="leave"], [data-act="lobby-back"]'); if (b) await b.click().catch(() => {}); await sleep(300);
@@ -327,7 +326,6 @@ async function dailyCodeFlow(host, guest) {
   const fails = [];
   for (const p of [host, guest]) await toMenu(p);
   await host.page.click('[data-act="human-go"]');
-  await host.page.click('[data-act="so-kind"][data-v="daily"]');
   await host.page.click('[data-act="friend-go"]');
   await host.page.waitForSelector('[data-act="host-copy"]', { timeout: 10000 });
   await host.page.click('[data-act="host-copy"]');
@@ -344,8 +342,9 @@ async function dailyCodeFlow(host, guest) {
   await shot(host, 'k1b-code-open');
   await toMenu(host);
   await guest.page.click('[data-act="human-go"]');
-  await guest.page.click('[data-act="join-go"]'); await guest.page.waitForSelector('#jcode', { timeout: 10000 });
+  await guest.page.waitForSelector('#jcode', { timeout: 10000 });   // (the code is typed on Play Human itself, December 2026)
   await guest.page.fill('#jcode', code);
+  await guest.page.waitForSelector('[data-act="join"]:not([hidden])', { timeout: 5000 }).catch(() => {});
   await guest.page.click('[data-act="join"]');
   bad = await until(guest, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'the friend in the daily game from the code, the host away');
   if (bad) fails.push(bad);
@@ -367,14 +366,20 @@ async function dailyRandomFlow(host, guest) {
   const fails = [];
   for (const p of [host, guest]) await toMenu(p);
   await host.page.click('[data-act="human-go"]');
-  await host.page.click('[data-act="so-kind"][data-v="daily"]');
   await shot(host, 'q0-human-daily');
   await host.page.click('[data-act="rand-go"]');
-  const wait = await until(host, () => window.state.screen === 'games' && !!document.querySelector('.dgseek [data-act="daily-unseek"]'), 15000, 'Daily Random: waiting on Active Games');
+  let wait = await until(host, () => window.state.screen === 'dseek', 15000, 'Daily Random: its search screen');   // (Find opponent's own screen, December 2026)
   if (wait) return [wait];
+  await host.page.click('.dseek-scr [data-act="human-go"]').catch(() => {});
+  await toMenu(host);
+  await host.page.click('main.menu [data-act="games"]').catch(() => {});
+  wait = await until(host, () => window.state.screen === 'games' && !!document.querySelector('.dgseek [data-act="daily-unseek"]'), 15000, 'Daily Random: the search on Active Games with Cancel');
+  if (wait) return [wait];
+  await sleep(1200);                                              // (the rows' entrance played out)
+  const clip = await host.ev(() => { const b = document.querySelector('.dgseek [data-act="daily-unseek"]').getBoundingClientRect(), box = document.querySelector('.games-scr .setup-box').getBoundingClientRect(); return b.right + 4 > box.right ? `${Math.round(b.right)} against ${Math.round(box.right)}` : ''; });
+  if (clip) fails.push(`Daily Random: the search's Cancel runs past the list's edge (${clip})`);
   await shot(host, 'q1-seeking');
   await guest.page.click('[data-act="human-go"]');
-  await guest.page.click('[data-act="so-kind"][data-v="daily"]');
   await guest.page.click('[data-act="rand-go"]');
   const paired = await until(guest, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'Daily Random: the second player in the game');
   if (paired) fails.push(paired);
@@ -532,7 +537,11 @@ async function main() {
     const host = await phone(browser, 'host'), guest = await phone(browser, 'guest');
     const stamp = Date.now().toString(36);
     for (const [p, who] of [[host, 'host'], [guest, 'guest']]) { const bad = await login(p, `smoke-${who}-${stamp}@example.com`, `smk${who}${stamp}`.slice(0, 15)); if (bad) { fails.push(bad); await shot(p, 'login'); } }
-    if (!fails.length && !process.env.SMOKE_NO_CHALLENGE) {
+    // Daily only (December 2026, net/social.js challengeKind): no live games are offered, so the live challenge and the
+    // per-game live rooms (playOne) are skipped; they run again once Play Human offers Live (its so-kind switch).
+    const live = await host.ev(() => import('/src/net/social.js').then(m => m.challengeKind !== 'daily'));
+    if (!live) log('(Daily only: the live challenge and the per-game live rooms are skipped.)');
+    if (live && !fails.length && !process.env.SMOKE_NO_CHALLENGE) {
       const f = await challengeFlow(host, guest).catch(e => [`challenge: threw ${e && e.message}`]);
       log(`${f.length ? 'FAIL' : 'ok  '} challenge${f.length ? ': ' + f.join('; ') : ''}`);
       fails.push(...f);
@@ -548,7 +557,7 @@ async function main() {
       log(`${f.length ? 'FAIL' : 'ok  '} ${name}${f.length ? ': ' + f.join('; ') : ''}`);
       fails.push(...f);
     }
-    if (!fails.length && process.env.SMOKE_CHALLENGE_ONLY) { /* (the challenge alone) */ } else if (!fails.length) {
+    if (!live || (!fails.length && process.env.SMOKE_CHALLENGE_ONLY)) { /* (the challenge alone; or daily only) */ } else if (!fails.length) {
       for (const type of types) {
         const f = await playOne(host, guest, type, timings).catch(e => [`${type}: threw ${e && e.message}`]);
         log(`${f.length ? 'FAIL' : 'ok  '} ${type}${f.length ? ': ' + f.join('; ') : ''}`);
@@ -568,6 +577,6 @@ async function main() {
     log(`Join to match: joinRoom (with its start) ${med(ms('server'))} ms median (max ${max(ms('server'))}); to both boards ${med(ms('boards'))} ms median (max ${max(ms('boards'))}); instant tap shown ${med(ms('tapShown'))} ms (${timings.length} rooms)`);
   }
   if (fails.length) { log(`\n${fails.length} problem(s):`); fails.forEach(f => log(' - ' + f)); process.exitCode = 1; }
-  else log(`OK: one real move in each of ${types.length} games through the live emulators`);
+  else log(timings.length ? `OK: one real move in each of ${types.length} games through the live emulators` : 'OK: the daily flows and the computer game through the live emulators');
 }
 main().catch(e => { console.error(e); process.exit(1); });
