@@ -1,6 +1,6 @@
 // A zoomed mini-game: its screen (each game's view.js: screen), the pause menu, the result card.
 import { playerName } from '../core/match.js';
-import { isDailyMatch } from '../net/daily.js';
+import { dailyGroups, isDailyMatch } from '../net/daily.js';
 import { ATT_TYPES } from '../games/shared/attention.js';
 import { FINGER_TYPES } from '../games/shared/finger.js';
 import { TIMED_RUN_TYPES } from '../core/verify.js';
@@ -63,12 +63,14 @@ export function renderMini(sq, review, popup) {
       sub = `${summary(d)} · ${next}`;
     }
   }
+  const repl = !popup && !review && !view && rep && rep.sq === state.zoom && (rep.by === 'X' || rep.by === 'O') ? rep.by : null;   // someone else's move replaying here (Classic): framed in their colour, a REPLAY tag in the title (December 2026)
+  if (repl) sub = `<span class="repltag ${repl}">${REPLAY_ICON}Replay</span>${sub && !/Waiting for/.test(sub) ? ' ' + sub : ''}`;   // (whose move it is: the turn bubble over it says so)
   const back = popup ? `<span class="back rtag ${turn}" aria-hidden="true">${REPLAY_ICON}</span>`
     : review ? `<button class="back" data-act="${reviewCtx.mback}" aria-label="Back to the final board">${CHEV}Board</button>`
     : `<button class="back${state.practice || (!f && !d && ((mini.type === 'trivia' && lockMine()) || attPinned() || fingPinned() || (FINGER_TYPES.includes(mini.type) && lockMine()))) ? ' gone' : ''}" data-act="back" aria-label="Back to the board"${f || d || lockMine() || cpuTurn() || pinned() || repActive() ? ' disabled' : ''}>${CHEV}Board</button>`;
   const wb = state.sc && !popup && !review && !view && !f && !d ? waitBand(null) : { on: false, html: '' };   // Super Chaos: waiting in the square (a shot or a spin locked in), the board's own band over the game
   const banner = popup ? `<div class="repban ${turn}" role="status">${REPLAY_ICON}<span>${joint ? 'Both moves' : `<b>${N(turn)}</b>'s move`} — replay</span></div>` : '';   // Super Chaos's replay: whose move it is, in their colour, on the pop-up's edge (the whole pop-up: a tap skips to its end)
-  return `<main class="scr mini${popup ? ` screplay rep-${turn}` : ''}"${popup ? ` role="dialog" aria-label="${esc(playerName(state, turn))}'s move — replay"` : ''}>${popup ? banner : netBar()}
+  return `<main class="scr mini${popup ? ` screplay rep-${turn}` : ''}${repl ? ` repl rep-${repl}` : ''}"${popup ? ` role="dialog" aria-label="${esc(playerName(state, turn))}'s move — replay"` : ''}>${popup ? banner : netBar()}
     <div class="bar${view && sq.owner ? ' won won-' + sq.owner : ''}" role="${view ? 'status' : 'presentation'}">${back}
       <div class="ttl"><b${info.name.length > 14 ? ' class="long"' : ''}>${info.name}</b><small${view ? ' class="won"' : ''}>${sub}</small></div>${qBtn(mini.type)}</div>
     <div class="gwrap"${f ? fxAttr(fxAt('move', f), 'm') : fxAttr(d ? fxAt('back', d) : null)}>${g}</div>${wb.html}${f ? renderFlash(f) : ''}${repSkipBtn() || (joint ? '<button class="rskip late" data-act="rep-skip" aria-label="Skip the replay">Skip</button>' : '')}${popup ? '' : pauseMenu()}</main>`;   // the move's animations count from the move
@@ -80,22 +82,38 @@ export function renderMini(sq, review, popup) {
 const OWN_WAIT = /Waiting for <b class="([XO])">(?:(?!<\/b>)[\s\S])*<\/b>…|Sending your (?:move|run|go|attempt)…/g;
 export const noOwnWait = html => (html ? html.replace(OWN_WAIT, (m, p) => (p && waitsOn(p) && !isDailyMatch() ? m : '')) : html);
 const REPLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>';
-// The in-game menu: a pause card with Resume and Main menu (which asks first).
+// The in-game menu (December 2026 layout): Resume, Back to active games (the match left as it is: a daily game, the
+// computer game, a live match held for Active Games), Resign in red (asks first); under them, set apart, Settings, which
+// holds the sound and pace settings, Report a problem and Mute opponent's reactions. A note on top when it is this
+// player's turn in another (daily) game (otherTurns).
+export function otherTurns() {
+  const here = state.online && state.online.game;
+  try { return dailyGroups().mine.filter(g => g.id !== here); } catch (e) { return []; }
+}
+export const canHoldMatch = () => !state.winner && !state.practice && !state.sc && (!state.online || isMM());
+const SET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
 export function pauseMenu() {
   if (!menuOpen) return '';
   if (menuStep === 'confirm') {
-    const note = '';
-    const text = state.winner ? 'The match is over.' : leaveLoses() ? `<b>It will count as a loss.</b>${note}` : `The match ends here.${note}`;
-    if (isDailyMatch() && !state.winner) return `<div class="flash pause" role="dialog" aria-label="Resign this game?"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Resign this game?</h2><p><b>It will count as a loss.</b> To leave it for later, go back to Active Games instead.</p>
-      <div class="row"><button class="btn" data-act="pause-back">No</button><button class="btn go" data-act="pause-leave">Resign</button></div></div></div>`;   // (a daily game: leaving is Your games; this is resigning)
-    return `<div class="flash pause" role="dialog" aria-label="Leave this match?"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Leave this match?</h2><p>${text}</p>
+    if (state.winner) return `<div class="flash pause" role="dialog" aria-label="Leave this match?"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Leave this match?</h2><p>The match is over.</p>
       <div class="row"><button class="btn" data-act="pause-back">No</button><button class="btn go" data-act="pause-leave">Yes</button></div></div></div>`;
+    const text = isDailyMatch() || leaveLoses() ? '<b>It will count as a loss.</b>' : 'The match ends here.';
+    const later = canHoldMatch() ? ' To leave it for later, go back to Active Games instead.' : '';
+    return `<div class="flash pause" role="dialog" aria-label="Resign?"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Resign?</h2><p>${text}${later}</p>
+      <div class="row"><button class="btn" data-act="pause-back">No</button><button class="btn pmres" data-act="pause-leave">Resign</button></div></div></div>`;
   }
-  if (menuStep === 'settings') return `<div class="flash pause" role="dialog" aria-label="Settings"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Settings</h2>${settingsBody()}
+  if (menuStep === 'settings') {
+    const mute = state.online && mySide() ? `<button class="pmsub react-mute" data-act="react-mute" aria-pressed="${rx.mute}">${rx.mute ? 'Unmute' : 'Mute'} opponent's reactions</button>` : '';
+    return `<div class="flash pause" role="dialog" aria-label="Settings"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Settings</h2>${settingsBody({ report: true, reportAct: 'pause-report' })}${mute ? `<div class="pmsubs">${mute}</div>` : ''}
     <div class="row"><button class="btn go" data-act="pause-back">Back</button></div></div></div>`;
-  const dly = isDailyMatch() && !state.winner;                   // (a daily game: Your games leaves it for later; Resign is the loss)
-  return `<div class="flash pause" role="dialog" aria-label="Menu"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Menu</h2>${dly ? '<p>A day a move: this game waits for you.</p>' : state.online && state.timer.limit ? '<p>The turn clock keeps running.</p>' : state.cpu ? '<p>The computer waits.</p>' : ''}
-    <div class="row"><button class="btn go" data-act="pause-resume">Resume</button>${dly ? '<button class="btn" data-act="daily-back">Active Games</button>' : '<button class="btn" data-act="pause-main">Main menu</button>'}</div>${dly ? '<button class="btn dresign" data-act="pause-main">Resign</button>' : ''}<button class="btn setbtn" data-act="pause-settings">Settings</button><button class="btn repbtn" data-act="pause-report">Report a problem</button>${state.online && mySide() ? `<button class="btn react-mute" data-act="react-mute" aria-pressed="${rx.mute}">Mute opponent's reactions: ${rx.mute ? 'On' : 'Off'}</button>` : ''}</div></div>`;
+  }
+  const dly = isDailyMatch() && !state.winner, hold = canHoldMatch(), others = otherTurns();
+  const lead = dly ? 'A day a move: this game waits for you.' : state.online && state.timer.limit && !state.winner ? 'Your clock keeps running.' : state.cpu && !state.winner ? 'The computer waits.' : '';
+  const turnNote = others.length ? `<p class="pmturn" role="status"><i aria-hidden="true"></i>${others.length === 1 ? `Your turn vs <b>${esc(others[0].oppName || 'your opponent')}</b> in another game` : `Your turn in ${others.length} other games`}</p>` : '';
+  const badge = others.length ? ` <i class="pmcount" aria-label="${others.length} waiting">${others.length}</i>` : '';
+  return `<div class="flash pause" role="dialog" aria-label="Menu"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Menu</h2>${turnNote}${lead ? `<p>${lead}</p>` : ''}
+    <div class="pmlist"><button class="btn go" data-act="pause-resume">Resume</button>${hold ? `<button class="btn" data-act="pause-games">Back to active games${badge}</button>` : '<button class="btn" data-act="pause-main">Main menu</button>'}${state.winner ? '' : '<button class="btn pmres" data-act="pause-main">Resign</button>'}</div>
+    <button class="pmset" data-act="pause-settings">${SET_ICON}<span>Settings</span></button></div></div>`;
 }
 // The end of a square in words, wherever it is said (the result line live and in replays, the held result, a
 // finished square's review): "Won by" and the winner's mark, or "Draw". Nothing more (no word, no score, no reset).

@@ -2,6 +2,7 @@
 // scrolling lists, and joining by link.
 import { busyNow } from './busy.js';
 import { startChaos } from '../core/chaos.js';
+import { settleTurn } from '../core/board.js';
 import { PICK_MIN, restrictGames } from '../core/games.js';
 import { levelOf } from '../core/aiw.js';
 import { DEMO } from './demo.js';
@@ -53,13 +54,13 @@ import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
 import { hist, openHistory, openLeaderboard, openProfile, prof, profileBack, setHist } from './screens/profile.js';
 import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
-import { cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
+import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
 import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
 import { setMoreFor } from './screens/social.js';
 import { toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
-import { cancelDailyCode, daily, dailyAck, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, openDaily } from '../net/daily.js';
+import { cancelDailyCode, daily, dailyAck, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, leaveForLater, openDaily, seekBusy, seeking, showSeek } from '../net/daily.js';
 import { shareResult } from './sharecard.js';
 
 
@@ -218,7 +219,7 @@ export function init() {
     if (act === 'test-back') { if (sbx.back) sbx.back(); return; }                   // the admin's Test play (ui/sandbox.js): back to the admin page, at any moment
     if (act === 'test-again') { if (sbx.again) sbx.again(); return; }
     if (act === 'practice-back') { practiceEnd(); return; }                             // a practice match's Back to How to Play (ui/explainer.js): at any moment, the computer's turn or a result on show too
-    const free = ['anim-set', 'speed-try', 'set-sound', 'set-vib', 'set-hop', 'pause-settings', 'pause', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
+    const free = ['anim-set', 'speed-try', 'set-sound', 'set-vib', 'set-hop', 'pause-settings', 'pause', 'pause-games', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
     if (act === 'set-sound') { setSound(el.dataset.v === 'on'); return; }            // Settings (ui/settings.js): this phone and the account, any time, the menu open or not
     if (act === 'set-vib') { setVibration(el.dataset.v === 'on'); if (el.dataset.v === 'on') haptic('tap'); return; }
     if (act === 'set-hop') { setHopControls(el.dataset.v); return; }                 // Road Hop's controls: the arrow buttons or swipes (ui/hopctl.js)
@@ -231,7 +232,8 @@ export function init() {
     if (act === 'pause-main') { setMenuStep('confirm'); startFx('menu', menuStep); render(); return; }
     if (act === 'pause-back') { setMenuStep('main'); startFx('menu', menuStep); render(); return; }
     if (act === 'pause-leave') { quitMatch(); return; }
-    if (act === 'daily-back') { leaveDaily(); return; }          // a daily game's menu: back to Your games, nothing lost (net/daily.js)
+    if (act === 'daily-back') { leaveDaily(); return; }
+    if (act === 'pause-games') { closeReport(); leaveForLater(cpuStop, settleTurn); return; }   // the in-game menu: Back to active games, the match left as it is (net/daily.js leaveForLater)
     if (act === 'pause-report') { openReport(); return; }
     if (act === 'set-mine') { setMarkNote('busy'); render(); markMine().then(ok => { setMarkNote(ok ? 'ok' : 'fail'); render(); }); return; }   // (Settings, admin only: this device's stats left out by default, net/owner.js)
     if (act === 'set-report') { openReport('settings'); return; }                     // (Settings: a report from anywhere, outside a match too)                            // (a dialog of its own over the menu: ui/report.js)
@@ -336,8 +338,9 @@ export function init() {
       state.screen = 'menu'; setNote(''); commit();
     } else if (act === 'human-go') {              // the main menu: Play Human (Game length: Live or Daily; Challenge a friend (by username or a code), Find opponent; Join with a code)
       state.screen = 'human'; setNet('idle', ''); setNote(''); setMenuNote(''); commit(); connectQuiet().then(ok => { if (ok) warmSocial(); });   // (its calls woken while the screen is read: net/connect.js warm)
-    } else if (act === 'rand-go') {               // Play Human's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
-      if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('human'); return; } dailySeek(); return; }
+    } else if (act === 'rand-go') {
+      search.from = 'human';               // Play Human's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
+      if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('human'); return; } if (seeking && !seekBusy) { showSeek(); return; } dailySeek(); return; }   // (a search already on: its screen)
       if (activeElsewhere()) openFind(); else guardNew(openFind);
     } else if (act === 'live-open') {             // Active Games: the live match under way (held at the page's load, or left for the menu)
       if (activeElsewhere()) openFind(); else resumeMatch();
@@ -358,14 +361,15 @@ export function init() {
       if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for here, the first time, never at its start: net/push.js)
     } else if (act.startsWith('so-')) {           // friends, challenges, blocks, reports (net/social.js, ui/screens/social.js)
       socialAct(act, el);
-    } else if (act === 'find-go') {               // the main menu: Find Match (or back to the match in progress)
+    } else if (act === 'find-go') {
+      search.from = state.screen === 'human' ? 'human' : 'menu';               // the main menu: Find Match (or back to the match in progress)
       if (activeElsewhere()) openFind(); else guardNew(openFind);
     } else if (act === 'search-bot') {           // the search screen's offer, about 20 s alone: the computer (net/matchmaking.js searchBot)
       searchBot();
     } else if (act === 'search-go') {
       startSearch();
     } else if (act === 'search-cancel') {
-      if (search.on) cancelSearch(); else { state.screen = 'menu'; commit(); }
+      if (search.on) cancelSearch(); else { state.screen = search.from || 'menu'; commit(); }
     } else if (act === 'find-again') {
       findAgain();
     } else if (act === 'login') {
@@ -526,7 +530,7 @@ export function init() {
     if (el.id === 'lemail') setLoginMail(el.value);
     if (el.id === 'lpass') setLoginPass(el.value);
     if (el.id === 'uname') setUnameDraft(el.value);
-    if (el.id === 'jcode') { const v = el.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5); if (v !== el.value) el.value = v; setJoinCode(v); }
+    if (el.id === 'jcode') { const v = el.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5); if (v !== el.value) el.value = v; setJoinCode(v); const jb = app.querySelector('.hmjoinbtn'); if (jb) jb.hidden = v.length !== 5; }   // (Play Human: Join shows once the code is whole)
   });
   app.addEventListener('keydown', e => {
     if (busyNow()) { e.preventDefault(); return; }

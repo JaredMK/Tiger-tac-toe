@@ -21,7 +21,7 @@ import { renderGate, renderLogin, renderUsername } from './screens/account.js';
 import { gate, gateOn } from '../net/accounts.js';
 import { busyKey, renderBusy } from './busy.js';
 import { renderUpdate, updateNeeded } from './update.js';
-import { renderFind, renderIntro } from './screens/find.js';
+import { renderDailySeek, renderFind, renderIntro } from './screens/find.js';
 import { fitMenu, renderMenu } from './screens/menu.js';
 import { renderJoin, renderJoinAsk, renderNewAsk } from './screens/online.js';
 import { renderBlocked, renderChallenge, renderChallengeBanner, renderFriend, renderHuman, renderMore, renderReport } from './screens/social.js';
@@ -183,6 +183,7 @@ export function renderMain() {
   if (state.screen === 'settings') return renderSettings();
   if (state.screen === 'username') return renderUsername();
   if (state.screen === 'find') return renderFind();
+  if (state.screen === 'dseek') return renderDailySeek();
   if (state.screen === 'leaderboard') return renderLeaderboard();
   if (state.screen === 'profile') return renderProfile();
   if (state.screen === 'profhist') return renderProfHist();

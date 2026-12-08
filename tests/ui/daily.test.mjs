@@ -51,21 +51,15 @@ test('Active Games: the rows, the urgency and the miss warning, Rematch on a fin
   assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>Active Games<i class="sobadge" aria-label="3 waiting">3<\/i><\/b>/s, 'Active Games on the menu counts the games waiting on me and the finished one not yet seen');
   assert.match(html, /data-act="daily-ack" data-id="[^"]+"[^>]*>×/, 'a finished game can be dismissed');
 });
-test('Play Human says Live or Daily, and Challenge a friend\'s buttons follow it; a daily challenge reads its days in hours', () => {
+test('daily only: no Live or Daily on Play Human, Challenge a friend sends a daily challenge; a daily challenge reads its days in hours', () => {
   S.setSocial({ friends: { u1: { name: 'Sam' } } });
-  S.setChallengeKind('live');
+  assert.equal(S.challengeKind, 'daily');
   const h = V.renderHuman();
-  assert.match(h, /class="sokind"[^>]*>.*data-act="so-kind" data-v="live"><b>Live<\/b>.*data-act="so-kind" data-v="daily"><b>Daily<\/b>/s);
-  assert.match(h, /aria-checked="true" data-act="so-kind" data-v="live"/);
-  let f = V.renderFriend();
-  assert.match(f, /<b>Live<\/b> challenge: they have 5 minutes to accept/);
+  assert.doesNotMatch(h, /so-kind|<b>Live<\/b>/);
+  const f = V.renderFriend();
+  assert.match(f, /A day a move\. They have 3 days to accept/);
+  assert.doesNotMatch(f, /5 minutes/);
   assert.match(f, /data-act="so-ch"[^>]*>Challenge</);
-  S.setChallengeKind('daily');
-  assert.match(V.renderHuman(), /24h per move/); assert.doesNotMatch(V.renderHuman(), /Play many daily games/);   // (Daily: no line under the switch)
-  f = V.renderFriend();
-  assert.match(f, /<b>Daily<\/b> challenge: they have 3 days to accept/);
-  assert.match(f, /data-act="so-ch"[^>]*>Challenge</, 'the button says Challenge: the switch says which kind');
-  S.setChallengeKind('live');
   S.setSocial({ chIn: { x: { from: 'u9', name: 'Kim', at: T, exp: T + 70 * H, kind: 'daily' } } });
   state.screen = 'menu';
   assert.match(V.renderChallengeBanner(), /Kim<\/b> challenges you to a daily game! <b class="sotime long" data-exp="\d+">(70h 00m|69h 5\dm)/);
@@ -75,9 +69,14 @@ test('in a daily game: the menu leaves it for Active Games (Resign apart); the l
   Object.assign(state, { screen: 'board', online: { kind: 'mm', mode: 'daily', game: 'c', me: 'X', joined: true }, winner: null });
   app.setMenuOpen(true); app.setMenuStep('main');
   const m = pauseMenu();
-  assert.match(m, /A day a move: this game waits for you/); assert.match(m, /data-act="daily-back">Active Games/); assert.match(m, /data-act="pause-main">Resign/);
+  assert.match(m, /A day a move: this game waits for you/); assert.match(m, /data-act="pause-games">Back to active games/); assert.match(m, /class="btn pmres" data-act="pause-main">Resign/);
+  assert.match(m, /class="pmturn"[^>]*>.*Your turn in 2 other games/, 'the other games waiting on me, said in the menu');
+  assert.match(m, /data-act="pause-settings"/); assert.doesNotMatch(m, /pause-report|react-mute/, 'Report and Mute live under Settings');
+  app.setMenuStep('settings');
+  const st = pauseMenu();
+  assert.match(st, /data-act="pause-report"/); assert.match(st, /data-act="react-mute"/);
   app.setMenuStep('confirm');
-  assert.match(pauseMenu(), /Resign this game\?/);
+  assert.match(pauseMenu(), /Resign\?/); assert.match(pauseMenu(), /count as a loss/);
   app.setMenuOpen(false); app.setMenuStep('main');
   assert.equal(D.dailyNext().id, 'b', 'the next game waiting on me, not this one');
   state.online = null;

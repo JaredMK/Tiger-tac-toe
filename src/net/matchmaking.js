@@ -47,8 +47,10 @@ export function isMM() { return !!(state.online && state.online.kind === 'mm'); 
 export async function openFind() {
   if (activeElsewhere()) { enterMatched(acct.active); return; }   // back to the match in progress
   if (!findVisible()) { state.screen = 'menu'; commit(); return; }   // switched off, or not the admin: back to the main menu
+  const from = ['human', 'menu', 'games'].includes(state.screen) ? state.screen : null;
   if (!(await needAccount('find'))) return;
   search.msg = ''; search.found = false;
+  if (from) search.from = from;                 // (Cancel goes back here: Play Human, or the menu)
   state.screen = 'find'; commit();
   startSearch();                                // straight into searching: nothing to choose
 }
@@ -80,7 +82,7 @@ async function searchTick() {
 export async function cancelSearch() {
   if (!search.on) return;
   stopSearch();
-  state.screen = 'menu'; commit();              // back to the main menu
+  state.screen = search.from || 'menu'; commit();   // back to the screen the search began from (Play Human, or the main menu)
   try { const r = await call('cancelSearch', {}); if (r.status === 'matched') enterMatched(r); }   // paired just before Cancel: the game is on
   catch (e) { /* a searcher who stops checking in is dropped from the queue anyway */ }
 }
@@ -162,7 +164,7 @@ export async function resumeMatch() {
   resumeBusy = true; setMenuNote(''); render();
   const ok = await connectQuiet();
   resumeBusy = false;
-  if (resumable !== r || state.screen !== 'menu') return;
+  if (resumable !== r || !['menu', 'games'].includes(state.screen)) return;   // (from the menu's Resume match or Active Games' row)
   if (!ok) { setMenuNote('Online play needs an internet connection. Check it and try again.'); render(); return; }
   enterGame(r.game, r.me);
   if (r.room) { state.online.room = r.room; state.online.code = r.room; listenLobby(r.room); }   // (a friend room's match: its room too, for the rematch and who left; its code, so leaving tells the room: tellLeft)

@@ -169,7 +169,7 @@ test('the remaining screens are Comic Chaos (calm); their dialogs and cards are 
   const hu = renderHuman();
   MM.setFindAdminOnly(true);
   assert.match(hu, /<main class="scr setup human-scr cc calm">/);
-  assert.deepEqual(panels(hu).map(p => p.act), ['friend-go', 'rand-go', 'same-go', 'join-go'], 'Play Human: Challenge a friend, Find opponent, Same phone, then Join with a code as panels');
+  assert.deepEqual(panels(hu).map(p => p.act), ['friend-go', 'rand-go', 'same-go', 'join'], 'Play Human: Challenge a friend, Find opponent, Same phone, then the code box\'s Join as panels');
   assert.match(renderJoin(), /<main class="scr setup cc calm join-scr">/);
   assert.match(renderSettings(), /<main class="scr setup settings-scr cc calm">/);
   const { settingsBody } = await import('../../src/ui/settings.js');
@@ -179,6 +179,7 @@ test('the remaining screens are Comic Chaos (calm); their dialogs and cards are 
   assert.match(settingsBody(), /mailto:tictacchaos@gmail\.com/, 'Contact support in the in-game Settings too');
   state.setup.vs = 'same';
   assert.match(renderSetup(), /<main class="scr setup cc calm sameset">/, 'Same phone (restored): its own calm screen');
+  assert.match(CSS, /\.cc \.sameset \.slot \.field input \{ background: transparent; \}/, 'Same phone: each player\'s box one solid colour, the name field included');
   const rule = sel => { const m = new RegExp(sel.replace(/[.()[\]]/g, '\\$&') + '[^{]*\\{([^}]*)\\}').exec(CSS); return m ? m[1] : ''; };
   assert.match(rule('.flash.pause .card, .excard'), /box-shadow: none/, 'a dialog\'s card: flat');
   assert.match(CSS, /\n\.cc \.pcard \{[^}]*box-shadow: none/, 'a stats card: flat');

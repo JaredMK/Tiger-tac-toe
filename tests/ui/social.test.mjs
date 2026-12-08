@@ -80,9 +80,8 @@ test('the counts: Active Games counts the challenges to answer (and opens for th
   assert.match(renderMenu(), /data-act="profile" aria-label="Your profile: Jared, 1 friend request"><span>Jared<\/span><i class="sobadge chipb" aria-hidden="true">1<\/i>/, 'the friend request: counted on the name');
   assert.doesNotMatch(renderMenu(), /<b>Play Human<i class="sobadge"/); assert.doesNotMatch(V.renderHuman(), /<b>Challenge a friend<i class="sobadge"/);
 });
-test('a daily challenge already waiting on a player: Sent in place of Daily, no second one sent', async () => {
+test('a daily challenge already waiting on a player: Sent in place of Challenge, no second one sent', async () => {
   signIn(); seed();
-  S.setChallengeKind('daily');
   S.setSocial(Object.assign({}, S.social, { chOut: { k3: { to: 'f1', name: 'Sam', at: T, exp: T + 86400000, status: 'pending', kind: 'daily' } } }));
   const html = V.renderFriend();
   assert.match(html, /Sam<\/button><span class="sobtns"><span class="sotag sosent"[^>]*>Sent<\/span>/);
@@ -90,7 +89,6 @@ test('a daily challenge already waiting on a player: Sent in place of Daily, no 
   assert.doesNotMatch(V.profileActions('f1', 'Sam'), /data-act="so-ch"/);
   await S.challenge('f1', 'Sam', 'daily');
   assert.match(S.note, /already waiting/);
-  S.setChallengeKind('live'); assert.match(V.profileActions('f1', 'Sam'), /data-act="so-ch"/, 'a live challenge is its own');
   seed();
 });
 

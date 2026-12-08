@@ -46,20 +46,20 @@ test('the main menu: Play Computer, Play Human, Active Games, then How to Play a
   assert.doesNotMatch(html, /Play Local|Play Online|mode-go|online-go|Super Chaos/);
   acct.admin = false;
 });
-test('Play Human: Start a game: Game length (Live or Daily), Play against (Challenge a friend, Find opponent), Same phone under them, Join with a code set apart at the foot; back to the menu', async () => {
+test('Play Human: Start a game: Play against (Challenge a friend, Find opponent), Same phone under them, a code box at the foot whose Join shows once 5 letters are in; no Live or Daily; back to the menu', async () => {
   const { renderHuman } = await import('../../src/ui/screens/social.js');
+  const R = await import('../../src/net/room.js');
   MM.setFindOn(true); MM.setFindAdminOnly(false);
   const html = renderHuman();
   const acts = [...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]).filter(a => a !== 'menu');
-  assert.deepEqual(acts, ['so-kind', 'so-kind', 'friend-go', 'rand-go', 'same-go', 'join-go'], 'in that order: Same phone below Play against (restored December 2026)');
-  assert.match(html, /<div class="ttl"><b>Start a game<\/b>/); assert.match(html, /<span>Game length<\/span>[^]*<span>Play against<\/span>/);
-  assert.match(html, /<b>Live<\/b><small>5 min each<\/small>/); assert.match(html, /<b>Daily<\/b><small>24h per move<\/small>/);
-  assert.match(html, /<b>Find opponent<\/b>/); assert.match(html, /<b>Challenge a friend/); assert.doesNotMatch(html, /Random|Invite with a code|data-act="host"/);
-  assert.match(html, /<div class="hmjoin"><p class="sohint">Friend sent you a code\?<\/p>[^]*<b>Join with a code<\/b>/, 'Join with a code at the foot, set apart');
-  assert.doesNotMatch(html, /\+5 s a move|username or code|anyone online|next player waiting|class="ptag"/, 'no line under the switch, no caption tags on the two ways (December 2026)');
+  assert.deepEqual(acts, ['friend-go', 'rand-go', 'same-go', 'join'], 'in that order');
+  assert.match(html, /<div class="ttl"><b>Start a game<\/b>/);
+  assert.doesNotMatch(html, /so-kind|Game length|<b>Live<\/b>|5 min each/, 'daily only: no choice of length');
+  assert.match(html, /<b>Find opponent<\/b>/); assert.match(html, /<b>Challenge a friend/); assert.doesNotMatch(html, /Random|Invite with a code|data-act="host"|join-go/);
+  assert.match(html, /<div class="hmjoin">[^]*Friend sent you a code\?[^]*id="jcode"[^]*data-act="join" hidden/, 'the code typed right here, Join hidden until it is whole');
   assert.match(html, /class="back" data-act="menu"/);
   assert.match(html, /<div class="hmways hmsame">[^]*data-act="same-go"[^]*<b>Same phone<\/b>/, 'Same phone, under the two ways');
-  assert.doesNotMatch(html, /data-act="clock"/, 'no options');
+  if (R.setJoinCode) { R.setJoinCode('ABCDE'); assert.doesNotMatch(renderHuman(), /data-act="join" hidden/); R.setJoinCode(''); }
   MM.setFindOn(false);
   assert.match(renderHuman(), /<button class="pn w soon" disabled[^>]*><b>Find opponent<\/b>/, 'Find opponent switched off on the admin page: greyed');
   MM.setFindOn(true); MM.setFindAdminOnly(true);

@@ -1121,3 +1121,46 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .prof-scr.cc .popp .prk { color: var(--ink); }
 .prof-scr.cc .pfl { margin-bottom: 4px; }
 .prof-scr.cc .pfind { display: flex; justify-content: center; margin: 12px 0 6px; }
+/* The in-game menu (December 2026 layout): Resume, Back to active games and Resign (red) stacked; Settings under a rule,
+   flat and small (no outline-and-shadow pair, never skewed): the secondary, admin-ish part. A note on top when it is this
+   player's turn in another game, and a dot on the Menu button for it. */
+.flash.pause .pmlist { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; padding-right: 6px; }
+.flash.pause .pmlist .btn { width: 100%; }
+.flash.pause .btn.pmres { background: var(--x); color: #fff; }
+.flash.pause .pmcount { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 5px; border-radius: 11px; background: var(--x); color: #fff; font: 700 13px/1 'Comic Neue', 'Patrick Hand', sans-serif; font-style: normal; vertical-align: 2px; }
+.flash.pause .pmset { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 16px; padding: 10px 0 0; border: 0; border-top: 2px dashed rgba(0, 0, 0, .25); background: none; color: var(--ink); opacity: .78; font: 700 16px/1 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.flash.pause .pmset svg { width: 20px; height: 20px; flex: none; }
+.flash.pause .pmset:active { opacity: 1; }
+.flash.pause .card p.pmturn { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 8px 10px; border: 2.5px solid var(--ink); background: var(--o); font-size: 15px; }
+.flash.pause .pmturn > i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
+.flash.pause .pmsubs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-top: 10px; padding-top: 4px; border-top: 2px dashed rgba(0, 0, 0, .25); }
+.flash.pause .pmsubs .pmsub { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: 700 15px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.flash.pause .pmsubs .pmsub:active { opacity: .6; }
+.hdrrow .menubtn.mndot { position: relative; }
+.hdrrow .menubtn.mndot::after { content: ''; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--x); border: 2.5px solid var(--ink); animation: pmdot 1.2s ease-in-out infinite; }
+@keyframes pmdot { 50% { transform: scale(.75); } }
+/* Someone else's move replaying here (Classic, December 2026): the game framed in their colour and a REPLAY tag in the
+   title's line, so a replay is never mistaken for one's own turn (no layout change: a ring and the line's own room). */
+main.scr.mini.repl.rep-X { --rc: var(--x); } main.scr.mini.repl.rep-O { --rc: var(--o); }
+main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0 0 0 8px var(--rc), 0 0 0 10.5px var(--ink), 6px 6px 0 10.5px var(--ink); animation: replring 1.6s ease-in-out infinite; }
+@keyframes replring { 50% { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--rc), 0 0 0 8.5px var(--ink), 5px 5px 0 8.5px var(--ink); } }
+.repltag { display: inline-flex; align-items: center; gap: 3px; height: 1.35em; margin-right: 4px; padding: 0 6px 0 4px; border: 2px solid var(--ink); background: var(--rc, var(--ink)); color: var(--ink); font: 400 .95em/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .06em; text-transform: uppercase; vertical-align: .05em; white-space: nowrap; }
+.repltag.X { background: var(--x); color: #fff; } .repltag.O { background: var(--o); }
+.repltag svg { width: 1em; height: 1em; flex: none; }
+/* (the in-game Settings: Report a problem and Contact support as flat links on one row, the secondary look, so the card
+   fits a 360x640 phone with Mute opponent's reactions under them) */
+.flash.pause .sethelp { flex-wrap: nowrap; gap: 0 12px; margin-top: 4px; }
+.flash.pause .sethelp .btn { height: auto; min-height: 44px; padding: 0 4px; border: 0 !important; box-shadow: none !important; transform: none !important; background: none !important; color: var(--ink); font: 700 14px/1.15 'Comic Neue', 'Patrick Hand', sans-serif !important; letter-spacing: 0; white-space: nowrap; text-transform: none; text-decoration: underline; text-underline-offset: 3px; }
+.flash.pause .sethelp .btn:active { opacity: .6; transform: none !important; }
+.flash.pause .pmsubs { border-top: 0; margin-top: 0; padding-top: 0; }
+.flash.pause .card .settings { gap: 9px; }
+/* Play Human's Join with a code, typed in place (December 2026): the code box, then Join once it is whole. */
+.human-scr .hmcode { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.human-scr .hmcode .codein { box-sizing: border-box; width: 100%; height: 52px; border: 3px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); text-align: center; font: 400 28px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .3em; text-indent: .3em; }
+.human-scr .hmcode .codein::placeholder { font-size: 20px; letter-spacing: .12em; color: rgba(0, 0, 0, .35); }
+.human-scr .hmjoinbtn { margin-top: 12px; }
+.human-scr .hmjoinbtn[hidden] { display: none !important; }
+
+/* Same phone (December 2026, the owner's ask): each player's box one solid colour: the name field takes its box's own
+   colour (it was white, so the box read as a darker top over a lighter bottom); its ink outline still marks it as a field. */
+.cc .sameset .slot .field input { background: transparent; }

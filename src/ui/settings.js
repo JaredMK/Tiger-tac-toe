@@ -26,7 +26,7 @@ const volPct = () => Math.round(SND.volume * 100);
 // its own button) and Contact support (an email to SUPPORT_EMAIL; the app hands mailto: links to Mail).
 const supportHref = () => `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Tic Tac Chaos support')}&body=${encodeURIComponent(`\n\n(Build ${APP_VERSION})`)}`;
 export function settingsBody(o) {
-  const help = `<div class="sethelp">${o && o.report ? '<button class="btn repset" data-act="set-report">Report a problem</button>' : ''}<a class="btn support" href="${supportHref()}" aria-label="Contact support by email">Contact support</a></div>`;
+  const help = `<div class="sethelp">${o && o.report ? `<button class="btn repset" data-act="${o.reportAct || 'set-report'}">Report a problem</button>` : ''}<a class="btn support" href="${supportHref()}" aria-label="Contact support by email">Contact support</a></div>`;
   return `<div class="settings">${row('Sound', pick('set-sound', 'on', !SND.muted, 'On') + pick('set-sound', 'off', SND.muted, 'Off'))}
     ${row('Volume', `<input id="setvol" class="setvol" type="range" min="0" max="100" step="5" value="${volPct()}" aria-label="Volume"${SND.muted ? ' disabled' : ''}><b class="volnum" aria-hidden="true">${volPct()}</b>`, 'vol')}
     ${row('Animation', pick('anim-set', 'normal', ANIM.mode !== 'speed', 'Normal') + pick('anim-set', 'speed', ANIM.mode === 'speed', 'Speed'))}

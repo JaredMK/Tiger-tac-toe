@@ -8,13 +8,15 @@ import { toon } from './art.js';
 import { scTurnText } from './chaos.js';
 import { attemptClock, clockText, incShow, matchLeft, fmtClock } from './clock.js';
 import { animMs, fx, fxAt, fxAttr, myTurnNow, startFx } from './fx.js';
-import { flashLine } from './mini.js';
+import { flashLine, otherTurns } from './mini.js';
 import { practiceBack } from './explainer.js';
+// The in-game Menu button, with a dot when it is this player's turn in another (daily) game: the menu says which.
+const menuBtn = () => { const n = otherTurns().length; return `<button class="menubtn${n ? ' mndot' : ''}" data-act="pause" aria-label="Menu${n ? `: your turn in ${n === 1 ? 'another game' : n + ' other games'}` : ''}">Menu</button>`; };
 
 // The game screen's top: a slim row with Menu and the clock in its own fixed box, then the turn bar:
 // X and O with their names on each side (the player on the move bouncing gently), and whose turn it is.
 export function renderHeader() {
-  if (['setup', 'menu', 'online', 'play', 'human', 'friend', 'challenge', 'blocked', 'games', 'join', 'win'].includes(state.screen) || NAV_SCREENS.includes(state.screen)) return '';   // (the match-end screen: its one menu button is at the bottom)
+  if (['setup', 'menu', 'online', 'play', 'human', 'friend', 'challenge', 'blocked', 'games', 'join', 'win', 'dseek'].includes(state.screen) || NAV_SCREENS.includes(state.screen)) return '';   // (the match-end screen: its one menu button is at the bottom)
   const won = state.winner && !state.spot;                      // (a winning move about to be played back: not yet)
   const drawn = won && state.winner === 'draw';                  // a draw: nobody can make a line any more
   const t = won && !drawn ? state.winner : state.turn;
@@ -31,7 +33,7 @@ export function renderHeader() {
   const mt = myTurnNow();                                         // your turn come round: your character pops (ui/fx.js myTurnNow), once
   const side = p => `<div class="tside ${p}${p === t ? ' on' : ''}${mt && mt.me === p && mt.loud ? ' mypop' : ''}"><span class="tg">${mt && mt.me === p && mt.loud ? toon(p).replace('<svg ', `<svg${fxAttr(mt.at)} `) : toon(p)}<span class="rbub${card(p) ? ' on' : ''}"${card(p) ? fxAttr(card(p).at, 'rt') : ''} aria-live="polite">${card(p) ? card(p).e : ''}</span></span><b class="nm">${N(p)}</b>${pclk(p)}</div>`;
   return `<header class="hdr t-${t}${clock || ml ? ' has-clock' : ''}${ml ? ' mclock' : ''}">
-    <div class="hdrrow">${practiceBack() || '<button class="menubtn" data-act="pause" aria-label="Menu">Menu</button>'}<div class="tbar">${side('X')}${side('O')}</div></div>
+    <div class="hdrrow">${practiceBack() || menuBtn()}<div class="tbar">${side('X')}${side('O')}</div></div>
     <div class="hdrrow2"><div class="turn" aria-live="polite">${resultLine(drawn ? `<span class="who">Draw · ${state.winReason === 'both' ? 'both made a line' : 'no line left'}</span>` : won ? `<span class="g">${t}</span><span class="who">${isYou(t) ? 'You win!' : `${N(t)} wins!`}</span>` : sc ? scTurnText() : `<span class="g">${t}</span><span class="who">${isYou(t) ? 'Your move!' : `${N(t)}<i class="suf">'s move</i>`}</span>`)}</div><span class="clockbox">${clock}</span></div>
   </header>`;
 }

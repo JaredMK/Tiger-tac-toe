@@ -5,7 +5,7 @@
 // resignation (Your games); the in-game menu's Resign is. Never a live layer, never the 2-minute offline rule (the server's).
 import { fb, call } from './connect.js';
 import { connectQuiet } from './accounts.js';
-import { enterGame, resumable } from './matchmaking.js';
+import { enterGame, holdResume, resumable } from './matchmaking.js';
 import { closeSeat, presenceDown, stopLobby, stopListening } from './room.js';
 import { KEY } from '../ui/config.js';
 import { setMenuOpen, setMenuStep, setMenuNote, commit, state } from '../ui/app.js';
@@ -19,30 +19,42 @@ export let seeking = null;                                    // Daily Random: {
 export function dailyReset() { daily = {}; uidNow = null; seeking = null; }
 export function listenDaily(uid) {
   uidNow = uid;
-  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { const n0 = Object.keys(daily).length; daily = s.val() || {}; if (Object.keys(daily).length !== n0) checkDailyCodes(true); render(); }, () => {}),
+  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { const n0 = Object.keys(daily).length; daily = s.val() || {}; if (Object.keys(daily).length !== n0) checkDailyCodes(true); if (seekPaired()) return; render(); }, () => {}),
     fb.m.onValue(fb.m.ref(fb.db, `dailyQueue/${uid}`), s => { seeking = s.val() || null; render(); }, () => {})];
 }
 // Daily Random (December 2026): the next player waiting, or the queue. Paired: into the game at once. Waiting: back to
 // Active Games, where "Looking for an opponent" stands with Cancel until someone comes (a push tells them, 'dpaired').
 const SEEK_WHY = { update: 'Update the game to play daily games.', dmax: 'You have too many daily games going. Finish some first.', closed: 'Random is not open yet.', games: "Couldn't deal a game. Try again." };
 export let seekBusy = false;
+let seekKnown = null;                                             // (the daily games there were when the search began: a new one is the pairing)
+export function showSeek() { seekKnown = new Set(Object.keys(daily || {})); state.screen = 'dseek'; commit(); }   // (a search already on: its screen again)
+// Paired while the search screen is up (the queue's entry gone, a game new to the list): into it at once.
+function seekPaired() {
+  if (state.screen !== 'dseek' || seekBusy || !seekKnown) return false;
+  const id = Object.keys(daily || {}).find(k => !seekKnown.has(k) && daily[k] && !daily[k].over);
+  if (!id) return false;
+  seekKnown = null; seeking = null; openDaily(id);
+  return true;
+}
+export const SEEK_TEXT = "Looking for an opponent. You don't need to wait here. You'll be notified when there's a match.";
 export async function dailySeek() {
   if (seekBusy) return;
   // Shown at once (December 2026): Active Games with "Looking for an opponent" on it, the call behind it. Paired: into the
   // game (if the player is still on the menus); refused: the row goes and the reason is said.
   const was = seeking;
-  seekBusy = true; seeking = seeking || { at: Date.now(), soon: true }; setMenuNote(''); state.screen = 'games'; commit();
-  const onMenus = () => ['games', 'human', 'menu'].includes(state.screen) && !state.online;
+  seekBusy = true; seeking = seeking || { at: Date.now(), soon: true }; setMenuNote(''); seekKnown = new Set(Object.keys(daily || {})); state.screen = 'dseek'; commit();
+  const onMenus = () => ['games', 'human', 'menu', 'dseek'].includes(state.screen) && !state.online;
   try {
     const r = await call('dailySeek', {});
     seekBusy = false;
     if (r && r.ok && r.paired && r.game) { if (seeking && seeking.soon) seeking = null; if (onMenus()) await openDailySoon(r.game); else render(); return; }
     if (r && r.ok && r.waiting) { render(); return; }
-    seeking = was; setMenuNote(SEEK_WHY[r && r.reason] || "Couldn't join the queue. Try again."); commit();
-  } catch (e) { seekBusy = false; seeking = was; setMenuNote((e && e.details && e.details.update) ? SEEK_WHY.update : 'No connection. Try again.'); commit(); }
+    seeking = was; setMenuNote(SEEK_WHY[r && r.reason] || "Couldn't join the queue. Try again."); if (state.screen === 'dseek') state.screen = 'human'; commit();
+  } catch (e) { seekBusy = false; seeking = was; setMenuNote((e && e.details && e.details.update) ? SEEK_WHY.update : 'No connection. Try again.'); if (state.screen === 'dseek') state.screen = 'human'; commit(); }
 }
 export async function dailyUnseek() {
-  seeking = null; setMenuNote(''); render();
+  seeking = null; setMenuNote('');
+  if (state.screen === 'dseek') { state.screen = 'human'; commit(); } else render();   // (Cancel search on its screen: back to Play Human)
   try { await call('dailyUnseek', {}); } catch (e) { /* the entry ages out on the server */ }
 }
 // A game just made (a daily code joined, Daily Random paired, a challenge accepted): its entry reaches this phone's list a
@@ -135,6 +147,19 @@ export function leaveDaily(quiet) {
   state.flash = null; state.done = null; state.spot = null; state.lock = null; state.zoom = null;
   setMenuOpen(false); setMenuStep('main');
   if (!quiet) { state.screen = 'games'; commit(); }
+}
+// The in-game menu's Back to active games (December 2026), for any match under way: a daily game as leaveDaily; a live
+// online match held for Active Games as a page load holds it (net/matchmaking.js holdResume: its clock keeps running, its
+// presence stays up, so it is never the 2-minute drop); a local match settled where it stands and held (net/tracking.js
+// holdingLocal on Active Games), the computer stopped until Continue.
+export function leaveForLater(cpuStop, settle) {
+  if (isDailyMatch()) { leaveDaily(); return; }
+  const o = state.online;
+  setMenuOpen(false); setMenuStep('main');
+  if (o && o.kind === 'mm') { holdResume(o); stopListening(); stopLobby(); state.online = null; state.timer = newTimer(0); state.setup.mode = 'two'; }
+  else if (!o) { cpuStop(); settle(state); }
+  state.flash = null; state.done = null; state.spot = null; state.zoom = null; state.confirm = null;
+  state.screen = 'games'; commit();
 }
 // Daily codes still open (the audit's 3): a daily code room outlives its host's lobby screen. Leaving the lobby keeps the
 // room (net/room.js leaveLobby) and the code is remembered on this device ({ code, side, at, uid }), listed on Active Games
