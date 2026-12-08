@@ -20,7 +20,7 @@ export const reactKey = () => (isMM() ? state.online.game : state.online.code);
 export const reactCooling = () => rx.pending || Date.now() < rx.until;
 export function listenReacts(key) {
   stopReacts();
-  reactUnsub = fb.m.onValue(fb.m.ref(fb.db, 'reacts/' + key), s => onReacts(s.val()), () => {});
+  reactUnsub = fb.m.onValue(fb.m.ref(fb.db, 'reacts/' + key), s => { if (state.online && (state.online.game === key || state.online.code === key)) onReacts(s.val()); }, () => {});
 }
 export function stopReacts() {
   if (reactUnsub) reactUnsub();

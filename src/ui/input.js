@@ -233,7 +233,7 @@ export function init() {
     if (act === 'pause-back') { setMenuStep('main'); startFx('menu', menuStep); render(); return; }
     if (act === 'pause-leave') { quitMatch(); return; }
     if (act === 'daily-back') { leaveDaily(); return; }
-    if (act === 'pause-games') { closeReport(); leaveForLater(cpuStop, settleTurn); return; }   // the in-game menu: Back to active games, the match left as it is (net/daily.js leaveForLater)
+    if (act === 'pause-games') { closeReport(); leaveForLater(cpuStop, settleTurn, 'menu'); return; }   // the in-game menu: Go home, the match left as it is (net/daily.js leaveForLater)
     if (act === 'pause-report') { openReport(); return; }
     if (act === 'set-mine') { setMarkNote('busy'); render(); markMine().then(ok => { setMarkNote(ok ? 'ok' : 'fail'); render(); }); return; }   // (Settings, admin only: this device's stats left out by default, net/owner.js)
     if (act === 'set-report') { openReport('settings'); return; }                     // (Settings: a report from anywhere, outside a match too)                            // (a dialog of its own over the menu: ui/report.js)

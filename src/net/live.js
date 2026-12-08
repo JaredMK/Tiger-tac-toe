@@ -34,6 +34,7 @@ export function liveListen(id) {
   if (!fb || !fb.m) return;
   gameId = id;
   unsub = fb.m.onValue(fb.m.ref(fb.db, `glive/${id}`), s => {
+    if (gameId !== id || !state.online || state.online.game !== id) return;   // (another game on screen now: nothing of this one shows or sounds)
     const v = s.val() || {};
     live = { X: v.X || null, O: v.O || null };
     liveSeen();

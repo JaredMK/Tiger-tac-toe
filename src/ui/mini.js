@@ -112,7 +112,7 @@ export function pauseMenu() {
   const turnNote = others.length ? `<p class="pmturn" role="status"><i aria-hidden="true"></i>${others.length === 1 ? `Your turn vs <b>${esc(others[0].oppName || 'your opponent')}</b> in another game` : `Your turn in ${others.length} other games`}</p>` : '';
   const badge = others.length ? ` <i class="pmcount" aria-label="${others.length} waiting">${others.length}</i>` : '';
   return `<div class="flash pause" role="dialog" aria-label="Menu"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Menu</h2>${turnNote}${lead ? `<p>${lead}</p>` : ''}
-    <div class="pmlist"><button class="btn go" data-act="pause-resume">Resume</button>${hold ? `<button class="btn" data-act="pause-games">Back to active games${badge}</button>` : '<button class="btn" data-act="pause-main">Main menu</button>'}${state.winner ? '' : '<button class="btn pmres" data-act="pause-main">Resign</button>'}</div>
+    <div class="pmlist"><button class="btn go" data-act="pause-resume">Resume</button>${hold ? `<button class="btn" data-act="pause-games">Go home${badge}</button>` : '<button class="btn" data-act="pause-main">Main menu</button>'}${state.winner ? '' : '<button class="btn pmres" data-act="pause-main">Resign</button>'}</div>
     <button class="pmset" data-act="pause-settings">${SET_ICON}<span>Settings</span></button></div></div>`;
 }
 // The end of a square in words, wherever it is said (the result line live and in replays, the held result, a

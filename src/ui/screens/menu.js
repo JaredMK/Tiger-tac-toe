@@ -4,6 +4,7 @@ import { activeElsewhere, resumable } from '../../net/matchmaking.js';
 import { requests } from '../../net/social.js';
 import { activeCount, activeDone, activeWaiting } from './games.js';
 import { holdingLocal } from '../../net/tracking.js';
+import { dailyGroups, leftText } from '../../net/daily.js';
 import { privacyUrl } from '../../net/platform.js';
 import { esc, menuNote } from '../app.js';
 import { toon } from '../art.js';
@@ -41,10 +42,11 @@ export function renderMenu() {
 // player counted on it).
 const badge = n => (n ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : '');
 function playPanels() {
-  const na = activeCount(), nw = activeWaiting(), nd = activeDone();   // (Active Games: its games waiting and the challenges to answer; friend requests: the badge on the name, menuTop)
+  const na = activeCount(), nw = activeWaiting(), nd = activeDone();
+  const due = dailyGroups().mine.filter(g => !g.over && g.dl).map(g => g.dl).sort((a, b) => a - b)[0];   // (your move somewhere: the soonest deadline, "23h left", beside the badge)   // (Active Games: its games waiting and the challenges to answer; friend requests: the badge on the name, menuTop)
   return `${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
     ${panel('human-go', 'Play Human', { tag: '2 players', cls: 'r fr', k: 3 })}
-    ${panel('games', `Active Games${badge(nw)}`, { tag: na ? `${na} going` : nd ? `${nd} finished` : nw ? 'challenges' : 'none yet', cls: `y${na || nw ? '' : ' none'}`, k: 4, attrs: na || nw ? '' : ' disabled aria-disabled="true"' })}`;   // (a challenge to answer opens it too)
+    ${panel('games', `Active Games${badge(nw)}`, { tag: due ? leftText(due - Date.now()) : na ? `${na} going` : nd ? `${nd} finished` : nw ? 'challenges' : 'none yet', cls: `y${na || nw ? '' : ' none'}`, k: 4, attrs: na || nw ? '' : ' disabled aria-disabled="true"' })}`;   // (a challenge to answer opens it too)
 }
 // The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).
 export let acctLoading = false;                     // a returning player's account is being fetched at start

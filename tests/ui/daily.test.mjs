@@ -57,7 +57,8 @@ test('daily only: no Live or Daily on Play Human, Challenge a friend sends a dai
   const h = V.renderHuman();
   assert.doesNotMatch(h, /so-kind|<b>Live<\/b>/);
   const f = V.renderFriend();
-  assert.match(f, /A day a move\. They have 3 days to accept/);
+  assert.doesNotMatch(f, /A day a move|starts when your friend joins/, 'the terms are said once the challenge is sent');
+  assert.match(f, /<span>Friends<\/span>[\s\S]*Sam[\s\S]*id="sosearch"[\s\S]*Or invite with a code/, 'friends, the search, then the code');
   assert.doesNotMatch(f, /5 minutes/);
   assert.match(f, /data-act="so-ch"[^>]*>Challenge</);
   S.setSocial({ chIn: { x: { from: 'u9', name: 'Kim', at: T, exp: T + 70 * H, kind: 'daily' } } });
@@ -69,7 +70,7 @@ test('in a daily game: the menu leaves it for Active Games (Resign apart); the l
   Object.assign(state, { screen: 'board', online: { kind: 'mm', mode: 'daily', game: 'c', me: 'X', joined: true }, winner: null });
   app.setMenuOpen(true); app.setMenuStep('main');
   const m = pauseMenu();
-  assert.match(m, /A day a move: this game waits for you/); assert.match(m, /data-act="pause-games">Back to active games/); assert.match(m, /class="btn pmres" data-act="pause-main">Resign/);
+  assert.match(m, /A day a move: this game waits for you/); assert.match(m, /data-act="pause-games">Go home/); assert.match(m, /class="btn pmres" data-act="pause-main">Resign/);
   assert.match(m, /class="pmturn"[^>]*>.*Your turn in 2 other games/, 'the other games waiting on me, said in the menu');
   assert.match(m, /data-act="pause-settings"/); assert.doesNotMatch(m, /pause-report|react-mute/, 'Report and Mute live under Settings');
   app.setMenuStep('settings');

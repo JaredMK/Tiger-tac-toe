@@ -57,7 +57,7 @@ test('Challenge a friend, signed in: the search, the friend requests, the sent o
   assert.doesNotMatch(html, /Sam<\/button><small class="sosub">waiting/, 'a declined one is not waiting');
   for (const a of ['so-cancel', 'so-ch']) assert.ok(acts(html).includes(a), a);
   for (const a of ['host', 'join-go', 'same-go']) assert.ok(!acts(html).includes(a), a + ': on Play Human, not here');
-  assert.ok(html.indexOf('id="sosearch"') < html.indexOf('<span>Sent</span>') && html.indexOf('<span>Sent</span>') < html.indexOf('<span>Friends</span>') && html.indexOf('<span>Friends</span>') > 0, 'in that order');
+  assert.ok(html.indexOf('<span>Friends</span>') > 0 && html.indexOf('<span>Friends</span>') < html.indexOf('id="sosearch"') && html.indexOf('id="sosearch"') < html.indexOf('<span>Sent</span>'), 'in that order: friends, the search, the sent ones');
 });
 
 test('the search: nothing under two letters; results with Challenge and Add, or Friend / Requested', () => {

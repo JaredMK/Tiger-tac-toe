@@ -139,27 +139,27 @@ export function dailyAck(id) {
 }
 export const dailyDone = () => dailyGroups().done.length;       // (finished and not yet seen: the menu's Active Games counts them)
 // Back to the list: the game stays as it is (the clock keeps running), nothing resigned.
-export function leaveDaily(quiet) {
+export function leaveDaily(quiet, to = 'games') {
   const o = state.online;
   if (o && o.me) presenceDown(o.me);
   stopListening(); stopLobby();
   state.online = null; state.timer = newTimer(0); state.setup.mode = 'two';
   state.flash = null; state.done = null; state.spot = null; state.lock = null; state.zoom = null;
   setMenuOpen(false); setMenuStep('main');
-  if (!quiet) { state.screen = 'games'; commit(); }
+  if (!quiet) { state.screen = to; commit(); }
 }
 // The in-game menu's Back to active games (December 2026), for any match under way: a daily game as leaveDaily; a live
 // online match held for Active Games as a page load holds it (net/matchmaking.js holdResume: its clock keeps running, its
 // presence stays up, so it is never the 2-minute drop); a local match settled where it stands and held (net/tracking.js
 // holdingLocal on Active Games), the computer stopped until Continue.
-export function leaveForLater(cpuStop, settle) {
-  if (isDailyMatch()) { leaveDaily(); return; }
+export function leaveForLater(cpuStop, settle, to = 'games') {   // (the in-game menu's Go home passes 'menu')
+  if (isDailyMatch()) { leaveDaily(false, to); return; }
   const o = state.online;
   setMenuOpen(false); setMenuStep('main');
   if (o && o.kind === 'mm') { holdResume(o); stopListening(); stopLobby(); state.online = null; state.timer = newTimer(0); state.setup.mode = 'two'; }
   else if (!o) { cpuStop(); settle(state); }
   state.flash = null; state.done = null; state.spot = null; state.zoom = null; state.confirm = null;
-  state.screen = 'games'; commit();
+  state.screen = to; commit();
 }
 // Daily codes still open (the audit's 3): a daily code room outlives its host's lobby screen. Leaving the lobby keeps the
 // room (net/room.js leaveLobby) and the code is remembered on this device ({ code, side, at, uid }), listed on Active Games

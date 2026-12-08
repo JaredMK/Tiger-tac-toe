@@ -186,14 +186,15 @@ export function freshVisit() {
 export function listenGame(id) {
   stopListening();
   scSide = null; scPub = null;
-  setRoomUnsub(fb.m.onValue(fb.m.ref(fb.db, `games/${id}/pub`), s => onGameValue(s.val()), () => { setNet('error', 'Lost access to this match.'); commit(); }));
+  const here = () => !!(state.online && state.online.kind === 'mm' && state.online.game === id);   // (a reading of a game no longer on screen does nothing: never its sounds over another game's)
+  setRoomUnsub(fb.m.onValue(fb.m.ref(fb.db, `games/${id}/pub`), s => { if (here()) onGameValue(s.val()); }, () => { setNet('error', 'Lost access to this match.'); commit(); }));
   const off = fb.m.onValue(fb.m.ref(fb.db, `games/${id}/sides/${state.online.me}`), s => {   // this side's own node, read with the game (a Super Chaos match: its side view; Classic: this side's parts of the race squares, core/race.js); let go once this phone has left it
     if (!state.online || state.online.kind !== 'mm' || state.online.game !== id) { off(); return; }
     let v = null; try { v = s.val() ? JSON.parse(s.val()) : null; } catch (e) { v = null; }
     if (scPub || state.online.chaos) { scSide = v; if (scPub) onGameValue(scPub); return; }
     setMySides(v); mergeMySides(); render();
   }, () => {});
-  setPresUnsub(fb.m.onValue(fb.m.ref(fb.db, `gpresence/${id}`), s => { setPresence(s.val()); noteNet(); if (state.online) render(); }));
+  setPresUnsub(fb.m.onValue(fb.m.ref(fb.db, `gpresence/${id}`), s => { if (!here()) return; setPresence(s.val()); noteNet(); if (state.online) render(); }));
   listenReacts(id);
   liveListen(id);                                                // the other side's turn as it happens (net/live.js)
 }

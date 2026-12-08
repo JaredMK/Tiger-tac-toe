@@ -18,6 +18,7 @@ import { seeking } from '../../net/daily.js';
 import { joinCode } from '../../net/room.js';
 import { pickOk } from '../../net/releases.js';
 import { friendGamesRow, pickLine } from './setup.js';
+import { readStats } from '../../net/statscache.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
 const pill = (act, label, attrs = '', cls = '') => `<button class="pk sopill${cls ? ' ' + cls : ''}" data-act="${act}"${attrs}>${label}</button>`;
@@ -55,6 +56,13 @@ export function renderHuman() {
 // Challenge a friend (Play Human's): find a player by username, the challenges and requests waiting, your friends.
 // The challenges waiting on this player, Accept or Decline: on Active Games (December 2026; never on Play Human).
 export const incomingRows = (t = now()) => incoming(t).map(c => `<div class="sorow soin wide">${nameBtn(c.uid, c.name)}<small class="sosub">${c.daily ? 'daily game · ' : ''}${c.n ? `${c.n} mini-games · ` : ''}challenges you · <b class="sotime${c.daily ? ' long' : ''}" data-exp="${c.exp}">${leftText(c.exp - t)}</b></small><span class="sobtns">${pill('so-yes', answering === c.id ? 'Starting…' : 'Accept', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`, 'go')}${pill('so-no', 'Decline', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`)}${more(c.uid, c.name, 'challenge', c.id)}</span></div>`);
+// The friends Challenge a friend shows (December 2026): the three played most (this device's copy of the opponents'
+// tally), then by name; none: no section.
+export function topFriends(friends) {
+  const me = acct && acct.user && acct.user.uid, st = me ? readStats(me) : null;
+  const games = new Map(((st && (st.oppsAll || st.opps)) || []).map(r => [r.uid, r.games || 0]));
+  return friends.slice().sort((a, b) => (games.get(b.uid) || 0) - (games.get(a.uid) || 0)).slice(0, 3);
+}
 export function renderFriend() {
   const t = now();
   let top;
@@ -72,12 +80,14 @@ export function renderFriend() {
     ];
     const friends = friendList();
     const ok = pickOk();
-    top = `<div class="sopick">${friendGamesRow()}<i class="pickwarn" role="status">${ok ? '' : pickLine}</i></div><p class="sohint sokindtx">A day a move. They have 3 days to accept.</p><div class="sosec"><label class="sosearch"><span class="sr">Find a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Find a player by username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
+    const fr = topFriends(friends);
+    top = `<div class="sopick">${friendGamesRow()}<i class="pickwarn" role="status">${ok ? '' : pickLine}</i></div>
+      ${fr.length ? `<div class="sosec sofr"><h3 class="hh"><span>Friends</span></h3><div class="solist">${fr.map(f => row(f.uid, f.name, chBtn(f.uid, f.name, 'Challenge'))).join('')}</div></div>` : ''}
+      <div class="sosec"><label class="sosearch"><span class="sr">Find a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Find a player by username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
       <div class="sores" aria-live="polite">${res}</div></div>
-      <div class="sosec soinv"><h3 class="hh"><span>Or invite with a code</span></h3><p class="sohint">The game starts when your friend joins.</p><div class="soinvb">${pill('host-share', 'Share code', ok ? '' : ' disabled', 'go needpick')}${pill('host-copy', 'Copy invite', ok ? '' : ' disabled', 'needpick')}</div></div>
+      <div class="sosec soinv"><h3 class="hh"><span>Or invite with a code</span></h3><div class="soinvb">${pill('host-share', 'Share code', ok ? '' : ' disabled', 'go needpick')}${pill('host-copy', 'Copy invite', ok ? '' : ' disabled', 'needpick')}</div></div>
       ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
-      ${sentRows.length ? `<h3 class="hh"><span>Sent</span></h3><div class="solist sosentl">${sentRows.join('')}</div>` : ''}
-      <h3 class="hh"><span>Friends</span><small>${friends.length || ''}</small></h3><div class="solist">${friends.length ? friends.map(f => row(f.uid, f.name, chBtn(f.uid, f.name, 'Challenge'))).join('') : '<p class="sohint">No friends yet. Find a player above and tap Add.</p>'}</div>`;
+      ${sentRows.length ? `<h3 class="hh"><span>Sent</span></h3><div class="solist sosentl">${sentRows.join('')}</div>` : ''}`;
   }
   return `<main class="scr setup friend-scr cc calm">
     <div class="bar">${back('human-go', 'Back', 'Back to Play Human')}<div class="ttl"><b>Challenge a friend</b></div></div>
@@ -98,6 +108,7 @@ export function renderChallenge() {
     <p class="chname">${nm}</p>
     ${bubble(say, '', 'chsay')}
     <p class="chclock" aria-live="off">${s.state === 'pending' ? `<b class="sotime" data-exp="${s.exp}">${leftText(s.exp - t)}</b>` : '&nbsp;'}</p>
+    <p class="sohint chterms">${waiting ? 'A day a move. They have 3 days to accept.' : '&nbsp;'}</p>
     ${waiting ? panel('so-unsend', 'Cancel', { cls: 'w', k: 2 }) : s.state === 'accepted' ? '' : panel('so-done', 'OK', { cls: 'y', k: 2 })}
   </div></div></main>`;
 }
