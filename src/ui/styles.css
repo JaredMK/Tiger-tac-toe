@@ -7449,7 +7449,7 @@ button.gsc { cursor: pointer; touch-action: none; }
 .g-tk .tkfire { height: 48px; min-width: 0; font: 400 24px/1 var(--font-display); letter-spacing: .04em; }
 @media (max-height: 700px) { .g-tk { gap: 5px; } .g-tk .tkb { height: 40px; } .g-tk .tkfire { height: 44px; } }
 /* the miniature: the hills with the two tanks, each one's health as a bar beside it */
-.ttkw .tpic { width: 46cqw; } .ttk { width: 100%; display: block; } .ttks { fill: var(--glass); stroke: var(--ink); stroke-width: 2.4; } .ttkh { fill: var(--wood); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.ttkw .tpic { width: 46cqw; } .ttkw .ttk { width: 100%; display: block; } .ttks { fill: var(--glass); stroke: var(--ink); stroke-width: 2.4; } .ttkh { fill: var(--wood); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
 .ttkt path { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; } .ttkt.X path { fill: var(--x); } .ttkt.O path { fill: var(--o); } .ttkt .ttkg { fill: none; stroke-width: 2.6; } .ttkt.out path { fill: var(--stone); }
 /* [/tanks] */
 
