@@ -195,8 +195,8 @@ export async function challenge(uid, name, kind, pick) {   // pick: the mini-gam
   if (!pick && !pickOk()) { note = 'Pick at least 9 mini-games.'; render(); return; }
   if (kind === 'daily') {                                      // a daily game (December 2026): sent, and on its way; no waiting screen (three days to answer)
     if (dailyPending(uid)) { note = `A daily challenge to ${name} is already waiting.`; render(); return; }   // (one at a time to a player, until it is answered or runs out; the server holds to it too)
-    note = `Daily challenge sent to ${name}. They have 3 days to accept.`;   // (said and marked Sent at once; a refusal takes both back with its reason)
-    await soon([[`chOut/~${uid}`, { to: uid, name, kind: 'daily', status: 'pending', exp: now() + 72 * 3600000 }]], 'challengeSend', { uid, kind: 'daily', pick: pickText(pick || friendPick()) }, x => (x.again ? `A daily challenge to ${name} is already waiting.` : `Daily challenge sent to ${name}. They have 3 days to accept.`));
+    // (marked Sent at once, no note: Active Games lists it under Their turn; a refusal takes it back with its reason)
+    await soon([[`chOut/~${uid}`, { to: uid, name, kind: 'daily', status: 'pending', exp: now() + 72 * 3600000 }]], 'challengeSend', { uid, kind: 'daily', pick: pickText(pick || friendPick()) }, x => (x.again ? `A daily challenge to ${name} is already waiting.` : ''));
     return;
   }
   sent = { id: null, to: uid, name, exp: now() + CHALLENGE_MS, state: 'sending', msg: '' };

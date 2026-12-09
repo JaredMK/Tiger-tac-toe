@@ -183,7 +183,7 @@ test('a friend request, an accept, a block, a daily challenge and a decline show
     assert.ok(S.isBlocked('f1') && !S.isFriend('f1'), 'blocked at once, and no longer a friend');
     release({ ok: true }); await p3;
     const p4 = S.challenge('f2x', 'Zoe', 'daily'); await tick();
-    assert.ok(S.dailyPending('f2x'), 'the daily challenge: Sent at once'); assert.match(S.note, /Daily challenge sent to Zoe/);
+    assert.ok(S.dailyPending('f2x'), 'the daily challenge: Sent at once'); assert.equal(S.note, '', 'no note: Active Games lists it');
     release({ ok: false, reason: 'dmax' }); await p4; await tick();
     assert.ok(!S.dailyPending('f2x')); assert.match(S.note, /Too many daily games/);
     const p5 = S.answer('c1', false); await tick();
