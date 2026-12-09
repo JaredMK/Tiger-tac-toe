@@ -3,7 +3,7 @@
 // (a Find Match or code room match left for the menu, or held from the last visit: net/matchmaking.js), the game against the
 // computer (one at a time: net/tracking.js holdingLocal), and a Daily Random search waiting for its opponent (Cancel).
 // Then the daily games finished lately, with Rematch. The main menu's Active Games is greyed out while none is under way.
-import { SEEK_TEXT, dailyGroups, agoText, leftText, now, seeking, dailyAny, dailyDone, dailyCodes, checkDailyCodes, dailyUnseen } from '../../net/daily.js';
+import { dailyGroups, agoText, leftText, now, seeking, dailyAny, dailyDone, dailyCodes, checkDailyCodes, dailyUnseen } from '../../net/daily.js';
 import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js';
 import { holdingLocal } from '../../net/tracking.js';
 import { acct, loggedIn } from '../../net/accounts.js';
@@ -19,7 +19,7 @@ const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-
 const snap = sq => `<span class="dgsnap" aria-hidden="true">${String(sq || '.........').split('').slice(0, 9).map(c => `<i class="${c === 'X' ? 'X' : c === 'O' ? 'O' : ''}"></i>`).join('')}</span>`;
 const score = (g) => { const s = String(g.sq || ''), me = s.split(g.side).length - 1, them = s.split(g.side === 'X' ? 'O' : 'X').length - 1; return `${me}–${them}`; };
 const RES = { win: 'You won', loss: 'You lost', draw: 'Draw' };
-const kindTag = k => `<i class="dgkind ${k}">${k === 'live' ? 'Live' : k === 'cpu' ? 'Computer' : 'Daily'}</i>`;
+const kindTag = k => k === 'daily' ? '' : `<i class="dgkind ${k}">${k === 'live' ? 'Live' : 'Computer'}</i>`;   // (every game is daily now: only Live and Computer are tagged)
 export function gameRow(g, t = now()) {
   if (dailyUnseen(g)) {                                           // the other side's last move ended it: nothing of the result here (no words, no score, no final board): it is watched first
     return `<div class="dgrow mine dgend"><button class="dgopen" data-act="daily-open" data-id="${esc(g.id)}" aria-label="Your daily game against ${esc(g.oppName)}: they made the last move. Watch it">
@@ -88,7 +88,7 @@ function cpuRow(c) {
   return `<div class="dgrow${c.turn === 'me' ? ' mine' : ''}"><button class="dgopen" data-act="continue" aria-label="Your game against the computer">
       ${snap(c.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${c.me}" aria-hidden="true">${toon(c.me)}</i>vs Computer${kindTag('cpu')}</span><small>${c.turn === 'me' ? '<b class="dgurg">Your turn</b>' : "Computer's turn"}</small></span><b class="dgsc">${me}–${them}</b></button></div>`;
 }
-const seekRow = () => `<div class="dgrow dgseek"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">Daily Random${kindTag('daily')}</span><small>${SEEK_TEXT}</small></span></span>
+const seekRow = () => `<div class="dgrow dgseek"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">Random match</span><small>Looking for an opponent</small></span></span>
     <button class="pk sopill" data-act="daily-unseek" aria-label="Stop looking for a daily opponent">Cancel</button></div>`;
 
 // A daily code still open (net/daily.js dailyCodes): waiting for a friend, with Copy (the invite again) and Cancel.
