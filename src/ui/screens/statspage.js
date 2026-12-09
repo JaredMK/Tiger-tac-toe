@@ -49,8 +49,7 @@ export function statsSections(u, loc, who, view = 'online') {
   const highlights = v.n ? `<div class="sttiles three">
       ${hl('Comebacks', v.cb, v.cbn ? `of ${v.cbn} match${v.cbn === 1 ? '' : 'es'} from match point down` : 'none yet')}
       ${hl('Match point', v.mp.n ? pctText(v.mp.pct) : '–', v.mp.n ? `${v.mp.w} of ${v.mp.n} closed out` : 'none yet')}
-      ${hl('Win streak', v.best, `best · now ${v.cur}`)}</div>
-      <p class="stnote">Comeback: won after the other side reached match point first. Match point: reached it first, then won.</p>`
+      ${hl('Win streak', v.best, `best · now ${v.cur}`)}</div>`
     : '';
   return `<h3 class="hh"><span>Mini-games</span></h3>${minis}
     <h3 class="hh"><span>Board</span></h3>${board}
