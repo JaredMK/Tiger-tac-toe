@@ -49,6 +49,9 @@ test('Challenge a friend, signed in: the search, the friend requests, the sent o
   const games = renderGames();
   assert.match(games, /<span>Challenges<\/span>[\s\S]*Alex<\/button><small class="sosub">challenges you/);
   assert.doesNotMatch(games, />Old</, 'a challenge past its 5 minutes is gone');
+  assert.match(games, /<span>Their turn<\/span><\/h3><div class="dglist"><div class="dgrow dgseek dgsent">[^]*vs Priya[^]*Challenge sent · waiting to accept[^]*data-act="so-cancel"/, 'my challenge waiting to be accepted, under Their turn with Cancel');
+  assert.doesNotMatch(games, /vs Sam/, 'a declined one is not waiting');
+  assert.doesNotMatch(games, /<span>(Your turn|Their turn|Challenges)<\/span><small>/, 'no counts on the section headers');
   for (const a of ['so-yes', 'so-no', 'so-more']) assert.ok(acts(games).includes(a), a + ' on Active Games');
   assert.doesNotMatch(html, /wants to be friends|Waiting for you/, 'friend requests are on the account page (December 2026)');
   assert.match(V.friendRequests(), /<span>Friend requests<\/span><small>1<\/small>[^]*Maya<\/button><small class="sosub">wants to be friends/);

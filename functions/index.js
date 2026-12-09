@@ -451,9 +451,12 @@ exports.claimUsername = onCall(Object.assign({ cpu: 1 }, CALL), async req => {
 // once wrote an older record over a newer one. After writing, the account is read again and the write repeated if it
 // moved on meanwhile, so the last sync to finish always leaves the current record. No write when nothing public changed.
 // A player's stats page (users/{uid}/ps, src/core/playerstats.js): one match added, as a transaction (two ends at once).
-async function psAdd(uid, entry) {
+// `also`: the one kept beside it for its kind ('pso' an online match against a person, 'psl' vs Computer), or none.
+async function psAdd(uid, entry, also) {
   if (!uid || !entry) return;
-  try { await db.ref(`users/${uid}/ps`).transaction(cur => E.addEntry(cur, entry)); } catch (e) { logger.warn('ps', uid, e && e.message); }
+  for (const k of also ? ['ps', also] : ['ps']) {
+    try { await db.ref(`users/${uid}/${k}`).transaction(cur => E.addEntry(cur, entry)); } catch (e) { logger.warn(k, uid, e && e.message); }
+  }
 }
 async function syncProfile(uid) {
   try {
@@ -1475,7 +1478,7 @@ async function finishGame(id) {
   }
   if (pub.mode === 'daily') { Object.assign(up, await dailyIndexUp(id, pub, st, t)); up[`dailyDue/${id}`] = null; }   // (each player's list: the result)
   await db.ref().update(up);                                   // all of it at once: both ratings, records, leaderboard, history, stats
-  for (const [uid, e] of psFor) if (!bg || uid !== bg.bot) await psAdd(uid, e);
+  for (const [uid, e] of psFor) if (!bg || uid !== bg.bot) await psAdd(uid, e, bg ? null : 'pso');   // (a match against a bot: all games only, never vs Human)
   if (pub.mode === 'daily') for (const s of ['X', 'O']) await pushTo(pub.players[s].uid, 'over', pub.players[E.other(s)].name, { game: id }, { x: { res: R.resultFor(st, s), how: st.winReason }, badge: true });   // (the result, on the phone)
   for (const s of ['X', 'O']) if (named[s]) await syncProfile(pub.players[s].uid);   // the public profiles, with the new records
   await seenNow(['X', 'O'].filter(s => (!bg || pub.players[s].uid !== bg.bot) && (!friend || named[s])).map(s => 'u:' + pub.players[s].uid), t).catch(e => logger.error('seen', e));
@@ -1526,7 +1529,7 @@ exports.recordLocal = onCall(CALL, async req => {
     if (v.lost) up[`localStats/${uid}/minis/${t}/lost`] = ServerValue.increment(v.lost);
   }
   if (Object.keys(up).length) await db.ref().update(up);
-  await psAdd(uid, E.entryOf(h));
+  await psAdd(uid, E.entryOf(h), 'psl');
   await syncProfile(uid);                                         // (the public profile carries the vs Computer record and the stats page now)
   return { ok: true, result: h.result };
 });

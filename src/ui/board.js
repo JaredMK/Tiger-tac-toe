@@ -10,7 +10,8 @@ import { INFO, viewOf } from '../games/index.js';
 import { isMM } from '../net/matchmaking.js';
 import { devError } from '../net/tracking.js';
 import { parseMatch, remoteTurn, room } from '../net/room.js';
-import { N, cpuPlays, esc, state } from './app.js';
+import { N, NT, cpuPlays, esc, state } from './app.js';
+import { tok } from './tok.js';
 import { CHEV, CPU_ICON, ICONS, toon } from './art.js';
 import { scHeld, scHint, scLastPlayed, scRecapStage, scShown, scVerdict } from './chaos.js';
 import { clockLeft, fmtClock } from './clock.js';
@@ -149,7 +150,7 @@ export function renderBoard(review) {
     return `<button class="${cls.join(' ')}" data-act="zoom" data-i="${i}" aria-label="${label}"${spot && spot.square === i ? fxAttr(fxAt('spot', spot)) : vd && vd.at != null ? fxAttr(vd.at) : ''}${cpuTurn() || rc || plock ? ' disabled' : ''}${plock ? ' aria-disabled="true"' : ''}>${body}</button>`;
   }).join('');
   if (review) return `<main class="scr board-scr review-scr"><div class="revhead"><button class="back" data-act="${reviewCtx.back}" aria-label="${reviewCtx.backAria}">${CHEV}${reviewCtx.backLabel}</button>
-      <div class="ttl"><b>${reviewCtx.title}</b><small>Tap any square to see how it ended</small></div></div><div class="board">${sqs}${HASH_SVG}</div>
+      <div class="ttl revvs" aria-label="${NT('X')} as X against ${NT('O')} as O">${['X', 'O'].map(p => `<span class="rvp ${p}">${tok(p)}<b>${NT(p)}</b></span>`).join('<i class="rvvs">vs</i>')}</div></div><div class="board">${sqs}${HASH_SVG}</div>
     <div class="foot"><span class="hint"></span></div>${pauseMenu()}</main>`;
   const hint = state.sc && !state.winner ? scHint() : spot ? (cpuPlays(spot.by) ? CPU_ICON : '') + esc(spot.label) : cpuTurn() ? `${N(state.turn)} is thinking…` : remoteTurn() && !isDailyMatch() ? `Waiting for ${N(state.turn)}…`
     : '';   // (your move: the header's bubble says so; the open squares are plain to see)
