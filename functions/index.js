@@ -1939,6 +1939,28 @@ exports.registerPush = onCall(CALL, async req => {
   await db.ref().update(up);
   return { ok: true };
 });
+// The test notification (December 2026, Settings → Challenges, src/net/push.js pushTest): sent to this phone's token alone,
+// and the answer says what came of it (registered with the account, sent, or the error Firebase or Apple gave), so a player
+// who gets no notifications sees why: no permission, no token, or the APNs key missing from the project.
+exports.pushCheck = onCall(CALL, async req => {
+  const uid = needLogin(req), d = req.data || {};
+  if (!SOC.tokenOk(d.token)) throw new HttpsError('invalid-argument', 'Not a token.');
+  if (!(await rateOk('pushCheck', uid, 6))) return { ok: false, reason: 'rate' };
+  const key = S.hashId('tok:' + d.token), have = (await db.ref(`pushTokens/${uid}/${key}`).get()).val();
+  if (!have) return { ok: false, here: false };
+  const msg = SOC.pushText('test', '', {});
+  if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push(Object.assign({ kind: 'test', at: now(), tokens: 1 }, msg)); return { ok: true, here: true }; }
+  try {
+    const r = await admin.messaging().send({ token: d.token, notification: msg, data: { kind: 'test' }, apns: { payload: { aps: { sound: 'default' } } } });
+    logger.info('push test', uid, r);
+    return { ok: true, here: true };
+  } catch (e) {
+    const code = String((e && (e.code || e.errorInfo && e.errorInfo.code)) || 'error'), m = String((e && e.message) || '').slice(0, 160);
+    logger.warn('push test', uid, code, m);
+    if (/not-registered|invalid-registration/.test(code)) await db.ref(`pushTokens/${uid}/${key}`).remove();
+    return { ok: false, here: true, error: code.replace(/^messaging\//, '') + (m ? ': ' + m : '') };
+  }
+});
 exports.unregisterPush = onCall(CALL, async req => {
   const uid = needUid(req), d = req.data || {};
   if (!SOC.tokenOk(d.token)) return { ok: true };
