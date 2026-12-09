@@ -8,7 +8,7 @@ import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js
 import { holdingLocal } from '../../net/tracking.js';
 import { acct, loggedIn } from '../../net/accounts.js';
 import { fb } from '../../net/connect.js';
-import { incoming, note } from '../../net/social.js';
+import { incoming, note, outgoing } from '../../net/social.js';
 import { incomingRows } from './social.js';
 import { esc, menuNote, state } from '../app.js';
 import { CHEV, toon } from '../art.js';
@@ -68,7 +68,7 @@ function cpuGame() {
 // What the main menu's Active Games counts: the games under way (and a search), and those waiting on this player.
 export function activeCount() {
   const g = loggedIn() ? dailyGroups() : { mine: [], theirs: [] };
-  return g.mine.length + g.theirs.length + (loggedIn() && seeking ? 1 : 0) + (loggedIn() ? dailyCodes().length : 0) + (liveGame() ? 1 : 0) + (cpuGame() ? 1 : 0);
+  return g.mine.length + g.theirs.length + (loggedIn() && seeking ? 1 : 0) + (loggedIn() ? dailyCodes().length + outgoing().length : 0) + (liveGame() ? 1 : 0) + (cpuGame() ? 1 : 0);
 }
 export const activeDone = () => (loggedIn() ? dailyDone() : 0);    // (daily games finished and not yet seen: Recent)
 export function activeWaiting() {
@@ -95,6 +95,11 @@ const seekRow = () => `<div class="dgrow dgseek"><span class="dgopen ro"><span c
 const codeRow = (c, t) => `<div class="dgrow dgseek dgcode"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">Code ${esc(c.code)}${kindTag('daily')}</span><small>Waiting for a friend · ${leftText(72 * 3600000 - (t - c.at))}</small></span></span>
     <button class="pk sopill" data-act="dcode-copy" data-code="${esc(c.code)}" aria-label="Copy the invite for code ${esc(c.code)}">Copy</button><button class="pk sopill" data-act="dcode-cancel" data-code="${esc(c.code)}" aria-label="Cancel code ${esc(c.code)}">Cancel</button></div>`;
 
+// A challenge this player sent, still waiting for the other player to accept (December 2026): under Their turn, as a search
+// is, with the time it has left and Cancel (the Sent list's own `so-cancel`). Accepted, it leaves and its game takes its place.
+const sentRow = (c, t) => `<div class="dgrow dgseek dgsent"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">vs ${esc(c.name)}${kindTag(c.daily ? 'daily' : 'live')}</span><small>Challenge sent · waiting to accept · ${leftText(c.exp - t)}</small></span></span>
+    <button class="pk sopill" data-act="so-cancel" data-id="${esc(c.id)}" aria-label="Cancel your challenge to ${esc(c.name)}">Cancel</button></div>`;
+
 export function renderGames() {
   const g = loggedIn() ? dailyGroups() : { mine: [], theirs: [], done: [] }, t = now();
   const lg = liveGame(), li = lg ? (liveRead(lg), liveInfo[lg.id] || {}) : null, cpu = cpuGame();
@@ -106,17 +111,18 @@ export function renderGames() {
   if (loggedIn() && seeking) theirs.unshift(seekRow());
   const codes = loggedIn() ? dailyCodes(t) : [];
   if (codes.length) { checkDailyCodes(); theirs.unshift(...codes.map(c => codeRow(c, t))); }
-  const sec = (title, rows, empty) => `<h3 class="hh"><span>${title}</span><small>${rows.length || ''}</small></h3><div class="dglist">${rows.length ? rows.join('') : `<p class="sohint">${empty}</p>`}</div>`;
+  if (loggedIn()) theirs.unshift(...outgoing(t).map(c => sentRow(c, t)));
+  const sec = (title, rows, empty) => `<h3 class="hh"><span>${title}</span></h3><div class="dglist">${rows.length ? rows.join('') : `<p class="sohint">${empty}</p>`}</div>`;
   const msg = note || menuNote;
   const ch = loggedIn() ? incomingRows(t) : [];                    // (challenges to accept or decline, live and daily: here, December 2026, not on Play Human)
   return `<main class="scr setup games-scr cc calm">
     <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Active Games</b></div></div>
     <div class="setup-box" data-keep-scroll="games">
       ${msg ? `<p class="sonote" role="status">${esc(msg)}</p>` : ''}
-      ${ch.length ? `<h3 class="hh"><span>Challenges</span><small>${ch.length}</small></h3><div class="solist dgch">${ch.join('')}</div>` : ''}
+      ${ch.length ? `<h3 class="hh"><span>Challenges</span></h3><div class="solist dgch">${ch.join('')}</div>` : ''}
       ${sec('Your turn', mine, 'Nothing waiting on you.')}
       ${sec('Their turn', theirs, 'None.')}
-      ${g.done.length ? `<h3 class="hh"><span>Recent</span><small>${g.done.length}</small></h3><div class="dglist">${g.done.map(x => gameRow(x, t)).join('')}</div>` : ''}
+      ${g.done.length ? `<h3 class="hh"><span>Recent</span></h3><div class="dglist">${g.done.map(x => gameRow(x, t)).join('')}</div>` : ''}
       ${!mine.length && !theirs.length && !ch.length && !dailyAny() ? '<button class="link dgall" data-act="human-go">Play Human ›</button>' : ''}
     </div></main>`;
 }
