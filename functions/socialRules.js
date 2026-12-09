@@ -26,7 +26,16 @@ const NOTE_MAX = 300, TOKENS_MAX = 10;
 // Daily games (December 2026, docs/daily-games-design.md): a day a move (core/timer.js 'd1'), started from a daily challenge
 // (open DAILY_CHALLENGE_MS), at most DAILY_MAX running a player; each player's list daily/{uid}/{game} (dailyEntry, the
 // server's; the owner writes only `seen`); a finished one kept DAILY_KEEP_MS; the reminder DAILY_REMIND_MS before a deadline.
-const DAILY_CHALLENGE_MS = 72 * 3600 * 1000, DAILY_MAX = 30, DAILY_KEEP_MS = 14 * 86400 * 1000, DAILY_REMIND_MS = 3 * 3600 * 1000;
+const DAILY_CHALLENGE_MS = 72 * 3600 * 1000, DAILY_MAX = 30, DAILY_KEEP_MS = 14 * 86400 * 1000, DAILY_REMIND_MS = 2 * 3600 * 1000;
+// The reminders before a daily turn's deadline (December 2026, the owner's ask): 2 hours left, then 10 minutes left; each
+// once a turn, in this order (dailyDue/{game} `n` the next one's index). A stage already past when armed is skipped.
+const DAILY_REMINDS = [2 * 3600 * 1000, 10 * 60 * 1000];
+const remindLeft = ms => ms >= 3600000 ? `${Math.round(ms / 3600000)} hour${Math.round(ms / 3600000) === 1 ? '' : 's'}` : `${Math.round(ms / 60000)} minutes`;
+// The reminder entry for a turn from stage n on (the first stage still ahead of `t`), or null when none is left.
+function remindEntry(dl, uid, side, t, n = 0) {
+  for (let k = n; k < DAILY_REMINDS.length; k++) if (dl - DAILY_REMINDS[k] > t) return { at: dl - DAILY_REMINDS[k], uid, side, dl, n: k };
+  return null;
+}
 const DAILY_MIN_CLIENT = '1.42.0';                  // the first page and app with daily games: an older one is never dealt one
 const DAILY_TIMER = 'd1';
 const DAILY_CODE_MIN_CLIENT = '1.43.0';             // the first page and app with daily codes and Daily Random (Play Human, December 2026)
@@ -87,7 +96,10 @@ function pushText(kind, name, x) {
     return { title: x && x.how === 'code' ? `${n} joined your daily game` : `${n} accepted your challenge`, body: `Game on. ${go}` };
   }
   if (kind === 'dpaired') return { title: 'Daily game found', body: `You're playing ${n}: a day a move.` };
-  if (kind === 'remind') return { title: 'Time is running out', body: `${Math.round(DAILY_REMIND_MS / 3600000)} hours left to move against ${n}.` };
+  if (kind === 'remind') {                                      // x.left: the ms left (2 hours, then 10 minutes)
+    const left = x && x.left > 0 ? x.left : DAILY_REMINDS[0], last = left <= DAILY_REMINDS[DAILY_REMINDS.length - 1];
+    return { title: last ? 'Last call!' : 'Time is running out', body: `${remindLeft(left)} left to move against ${n}.` };
+  }
   if (kind === 'missed') return { title: 'You missed a move', body: `Your move against ${n} was skipped. Miss another in a row and you lose.` };
   if (kind === 'over') {
     const how = x && x.how === 'timeout' ? (x.res === 'win' ? ` ${n} missed two moves.` : ' Two moves missed in a row.') : '';
@@ -104,6 +116,6 @@ const tokenOk = t => typeof t === 'string' && t.length >= 20 && t.length <= 4096
 module.exports = {
   CHALLENGE_MS, CH_KEEP_MS, CH_OUT_MAX, REQ_OUT_MAX, FRIENDS_MAX, SEARCH_MIN, SEARCH_MAX, SEARCH_PER_MIN, SOCIAL_PER_MIN, CHALLENGE_PER_MIN, PREPORT_PER_MIN, PREPORT_ALERTS,
   PRIVACY, REPORT_WHY, NOTE_MAX, TOKENS_MAX, CHALLENGE_WHY,
-  DAILY_CHALLENGE_MS, DAILY_MAX, DAILY_KEEP_MS, DAILY_REMIND_MS, DAILY_MIN_CLIENT, DAILY_CODE_MIN_CLIENT, DAILY_TIMER, dailyEntry,
+  DAILY_CHALLENGE_MS, DAILY_MAX, DAILY_KEEP_MS, DAILY_REMIND_MS, DAILY_REMINDS, remindEntry, remindLeft, DAILY_MIN_CLIENT, DAILY_CODE_MIN_CLIENT, DAILY_TIMER, dailyEntry,
   uidOk, idOk, searchKey, privacyOf, challengeAllowed, challengeState, checkPlayerReport, reportText, pushText, tokenOk,
 };

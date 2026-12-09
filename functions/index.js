@@ -1709,7 +1709,7 @@ async function startDaily(aUid, aClient, bUid, bClient, how, games, out) {   // 
   try {                                                           // (the reminder and the push together, from what was made: December 2026)
     const st = made.state, first = made.pub.players[st.turn];
     await Promise.all([
-      st.timer && st.timer.deadline ? db.ref(`dailyDue/${gid}`).set({ at: st.timer.deadline - SOC.DAILY_REMIND_MS, uid: first.uid, side: st.turn, dl: st.timer.deadline }) : null,
+      st.timer && st.timer.deadline ? db.ref(`dailyDue/${gid}`).set(SOC.remindEntry(st.timer.deadline, first.uid, st.turn, now())) : null,
       pushTo(aUid, 'dstart', b.e.name, { game: gid }, { badge: true, x: { how: how || 'accepted', mine: first.uid === aUid } }),
     ]);
   } catch (e) { logger.warn('daily start', gid, e && e.message); }
@@ -1883,7 +1883,7 @@ const dailyWaiting = async uid => Object.values((await db.ref(`daily/${uid}`).ge
 // the turn come round to a player (not while they are looking at the game: their phone's presence in it), or missed.
 async function dailyChanged(id, d, t) {
   const st = d.st, up = await dailyIndexUp(id, d.pub, st, t), passed = st.turn !== d.turn0;
-  if (passed && st.timer && st.timer.deadline) up[`dailyDue/${id}`] = { at: st.timer.deadline - SOC.DAILY_REMIND_MS, uid: d.pub.players[st.turn].uid, side: st.turn, dl: st.timer.deadline };
+  if (passed && st.timer && st.timer.deadline) up[`dailyDue/${id}`] = SOC.remindEntry(st.timer.deadline, d.pub.players[st.turn].uid, st.turn, t);
   if (!passed) { await db.ref().update(up); return; }
   const to = d.pub.players[st.turn], from = d.pub.players[E.other(st.turn)];
   const [, hereS] = await Promise.all([db.ref().update(up), db.ref(`gpresence/${id}/${st.turn}`).get()]);   // (the lists written as the presence is read: the badge's count, read by pushTo, comes after the write)
@@ -1931,7 +1931,7 @@ async function sweepDailyQueue(t, up) {
   for (const u of Object.keys(old)) up[`dailyQueue/${u}`] = null;
   return Object.keys(old).length;
 }
-// The reminders due (dailyDue/{game}: a few hours before a turn's deadline), each sent once: the turn still the same and
+// The reminders due (dailyDue/{game}: 2 hours, then 10 minutes, before a turn's deadline), each sent once: the turn still the same and
 // unplayed (its deadline as it was), then the entry goes.
 async function sweepDailyDue(t, up) {
   const due = (await db.ref('dailyDue').orderByChild('at').endAt(t).limitToFirst(50).get()).val() || {};
@@ -1941,7 +1941,10 @@ async function sweepDailyDue(t, up) {
     if (!pub || pub.status !== 'playing' || !r) continue;
     let st = null; try { st = JSON.parse(pub.state); } catch (e) { st = null; }
     if (!st || st.turn !== r.side || !st.timer || st.timer.deadline !== r.dl) continue;
-    await pushTo(r.uid, 'remind', pub.players[E.other(r.side)].name, { game: id }, { badge: true });
+    const k = Math.max(0, Math.min(SOC.DAILY_REMINDS.length - 1, r.n | 0));   // (an entry from before the stages: the first)
+    const next = SOC.remindEntry(r.dl, r.uid, r.side, t, k + 1);            // (the next stage armed in the entry's place)
+    if (next) up[`dailyDue/${id}`] = next;
+    await pushTo(r.uid, 'remind', pub.players[E.other(r.side)].name, { game: id }, { badge: true, x: { left: SOC.DAILY_REMINDS[k] } });
   }
   return Object.keys(due).length;
 }

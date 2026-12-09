@@ -2686,14 +2686,24 @@ test('a daily game: a missed turn passes it (a new day for the other side, pushe
   assert.equal((await get(`history/${O.uid}/${gid}`)).mode, 'daily');
   assert.equal((await get(`users/${O.uid}/friend/wins`)), 1, 'counted with the friends\' record');
 });
-test('a daily game: the reminder goes once, a few hours before the deadline; deleting an account resigns its daily games', async () => {
+test('a daily game: the reminders go once each, 2 hours and 10 minutes before the deadline; deleting an account resigns its daily games', async () => {
   const { gid, X, O } = await dailyGame('Dr_Xa', 'Dr_Ob');
   const st = JSON.parse((await get(`games/${gid}/pub`)).state);
-  await put(`dailyDue/${gid}`, { at: Date.now() - 1000, uid: X.uid, side: 'X', dl: st.timer.deadline });
+  await put(`dailyDue/${gid}`, { at: Date.now() - 1000, uid: X.uid, side: 'X', dl: st.timer.deadline, n: 0 });
   await sweep();
-  assert.equal((await pushes(X.uid, 'remind')).length, 1); assert.equal(await get(`dailyDue/${gid}`), null);
+  let rs = await pushes(X.uid, 'remind');
+  assert.equal(rs.length, 1); assert.match(rs[0].body, /2 hours left/);
+  const nx = await get(`dailyDue/${gid}`);
+  assert.deepEqual([nx.n, nx.at], [1, st.timer.deadline - 10 * 60000], 'the 10-minute reminder armed next');
   await sweep();
-  assert.equal((await pushes(X.uid, 'remind')).length, 1, 'once');
+  assert.equal((await pushes(X.uid, 'remind')).length, 1, 'once, until the 10 minutes');
+  await put(`dailyDue/${gid}/at`, Date.now() - 1000);
+  await sweep();
+  rs = await pushes(X.uid, 'remind');
+  assert.equal(rs.length, 2); assert.ok(rs.some(p => /10 minutes left/.test(p.body)), JSON.stringify(rs));
+  assert.equal(await get(`dailyDue/${gid}`), null);
+  await sweep();
+  assert.equal((await pushes(X.uid, 'remind')).length, 2, 'each once');
   await X.call('deleteAccount', {});
   const pub = await get(`games/${gid}/pub`);
   assert.equal(pub.status, 'over'); assert.equal(JSON.parse(pub.state).winner, 'O');
