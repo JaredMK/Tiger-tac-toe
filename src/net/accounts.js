@@ -411,11 +411,14 @@ export function setLoginMsg(v) { loginMsg = v; }
 export function setLoginPass(v) { loginPass = v; }
 export function setUnameDraft(v) { unameDraft = v; }
 
-// A tap on a push notification: Play a Friend, where the challenge or request is waiting (net/push.js).
+// A tap on a push notification (net/push.js): a daily game's opens it, a friend request's your profile's Friends page, a challenge's Active Games.
 function openFriends(data) {
   if (data && typeof data.game === 'string') {                  // a daily game's notification: that game, asked for as any other way in (a computer game under way is asked about first); a live match under way stays, with a note
     if (state.online && state.online.mode !== 'daily' && !state.winner) { showNotice('Your daily game is in Active Games', 2600); return; }
     guardNew(() => openDaily(data.game)); return;
   }
-  if (!state.online) { state.screen = data && data.game ? 'games' : 'friend'; commit(); }
+  if (state.online) return;
+  const kind = data && data.kind;
+  if (kind === 'friend' || kind === 'friended') { openProfile(null, 'menu', null, 'proffriends'); return; }   // a friend request (or one accepted): your profile's Friends page, where it is accepted or declined
+  state.screen = kind === 'challenge' || kind === 'dchallenge' ? 'games' : 'friend'; commit();   // a challenge: Active Games, where it is answered
 }
