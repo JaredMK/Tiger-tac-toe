@@ -2522,17 +2522,13 @@ test('friends: a request, its acceptance (both lists), asking back makes friends
   assert.equal(await get(`friendOut/${d.uid}/${a.uid}`), null, 'declined: gone from both lists');
 });
 
-test('challenge privacy: Everyone, Friends, No one (the owner\'s own setting); a block either way refuses it and never says so', async () => {
+test('challenge privacy: an old stored "who can challenge me" setting is ignored; a block either way refuses it and never says so', async () => {
   const a = await player('Ch_Ann'), b = await player('Ch_Bob');
   await b.write(`prefs/${b.uid}/challenge`, 'none');
-  await denied(b.write(`prefs/${b.uid}/challenge`, 'anyone'), 'a setting not in the list');
-  assert.equal((await a.call('challengeSend', { uid: b.uid })).reason, 'none');
-  await b.write(`prefs/${b.uid}/challenge`, 'friends');
-  assert.equal((await a.call('challengeSend', { uid: b.uid })).reason, 'friends');
-  await a.call('friendRequest', { uid: b.uid }); await b.call('friendRespond', { uid: a.uid, accept: true });
   const r = await a.call('challengeSend', { uid: b.uid });
-  assert.equal(r.ok, true, 'friends: allowed');
+  assert.equal(r.ok, true, 'the old setting is not read');
   await a.call('challengeCancel', { id: r.id });
+  await a.call('friendRequest', { uid: b.uid }); await b.call('friendRespond', { uid: a.uid, accept: true });
   await b.write(`prefs/${b.uid}/challenge`, 'everyone');
   await b.call('blockUser', { uid: a.uid });
   assert.equal(await get(`friends/${a.uid}/${b.uid}`), null, 'a block ends the friendship');

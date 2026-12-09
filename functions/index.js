@@ -2077,8 +2077,9 @@ exports.challengeSend = onCall(CALL, async req => {
   if (!(await rateOk('challenge', uid, SOC.CHALLENGE_PER_MIN))) return { ok: false, reason: 'rate' };
   const toName = await usernameOf(to);
   if (!toName) return { ok: false, reason: 'missing' };
-  const [blocked, friends, privacy, outs] = await Promise.all([blockedEither(uid, to), areFriends(uid, to), db.ref(`prefs/${to}/challenge`).get().then(s => s.val()), db.ref(`challengesOut/${uid}`).get().then(s => s.val() || {})]);
-  const may = SOC.challengeAllowed({ privacy, blocked, friends });
+  // The old "who can challenge me" setting (prefs/{uid}/challenge) is never read: only a block refuses a challenge.
+  const [blocked, friends, outs] = await Promise.all([blockedEither(uid, to), areFriends(uid, to), db.ref(`challengesOut/${uid}`).get().then(s => s.val() || {})]);
+  const may = SOC.challengeAllowed({ privacy: null, blocked, friends });
   if (!may.ok) return { ok: false, reason: may.reason, name: toName };
   const kind = req.data && req.data.kind === 'daily' ? 'daily' : 'live';   // (December 2026: a daily game, a day a move, or a live one now)
   if (kind === 'daily') {
