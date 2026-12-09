@@ -27,7 +27,7 @@ const pill = (act, label, attrs = '', cls = '') => `<button class="pk sopill${cl
 // The challenge button: a daily challenge to this player already waiting (until accepted, declined or expired: net/social.js
 // dailyPending) shows Sent, never a second (December 2026).
 // Fewer than PICK_MIN mini-games picked (Challenge a friend's Mini-games row): every Challenge disabled (.needpick, kept in step in place: setup.js setGames).
-const chBtn = (uid, name, label) => challengeKind === 'daily' && dailyPending(uid) ? `<span class="sotag sosent" aria-label="Daily challenge sent to ${esc(name)}">Sent</span>` : pill('so-ch', label, uidA(uid, name) + (pickOk() ? '' : ' disabled'), 'go needpick');
+export const chBtn = (uid, name, label) => challengeKind === 'daily' && dailyPending(uid) ? `<span class="sotag sosent" aria-label="Daily challenge sent to ${esc(name)}">Sent</span>` : pill('so-ch', label, uidA(uid, name) + (pickOk() ? '' : ' disabled'), 'go needpick');
 const uidA = (uid, name) => ` data-uid="${esc(uid)}" data-name="${esc(name)}"`;
 
 // A player's row: the name (opens their profile) and its buttons.
