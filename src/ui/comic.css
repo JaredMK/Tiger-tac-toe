@@ -1125,8 +1125,14 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 /* The in-game menu (December 2026 layout): Resume, Back to active games and Resign (red) stacked; Settings under a rule,
    flat and small (no outline-and-shadow pair, never skewed): the secondary, admin-ish part. A note on top when it is this
    player's turn in another game, and a dot on the Menu button for it. */
-.flash.pause .pmlist { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; padding-right: 6px; }
-.flash.pause .pmlist .btn { width: 100%; }
+.flash.pause .pmlist { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 14px; padding-right: 4px; }
+.flash.pause .pmlist .btn { width: calc(100% - 14px); }
+.flash.pause .pmlist.pmtop { margin-top: 12px; }
+.flash.pause .pmjump { display: flex; align-items: center; gap: 10px; width: calc(100% - 14px); min-height: 48px; padding: 6px 12px; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); transform: skew(var(--cc-skew)); font: 700 16px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); text-align: left; transition: transform .07s, box-shadow .07s; -webkit-tap-highlight-color: transparent; }
+.flash.pause .pmjump:active { transform: skew(var(--cc-skew)) translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.flash.pause .pmjump > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.flash.pause .pmjump > em { flex: none; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; font-style: normal; padding: 6px 10px 4px; background: var(--x); color: #fff; border: 2.5px solid var(--ink); }
+.flash.pause .pmjump > .pmdot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
 .flash.pause .btn.pmres { background: var(--x); color: #fff; }
 .flash.pause .pmcount { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 5px; border-radius: 11px; background: var(--x); color: #fff; font: 700 13px/1 'Comic Neue', 'Patrick Hand', sans-serif; font-style: normal; vertical-align: 2px; }
 .flash.pause .pmset { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 16px; padding: 10px 0 0; border: 0; border-top: 2px dashed rgba(0, 0, 0, .25); background: none; color: var(--ink); opacity: .78; font: 700 16px/1 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; text-underline-offset: 3px; }

@@ -107,9 +107,9 @@ export function pauseMenu() {
     return `<div class="flash pause" role="dialog" aria-label="Settings"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Settings</h2>${settingsBody({ report: true, reportAct: 'pause-report' })}${mute ? `<div class="pmsubs">${mute}</div>` : ''}
     <div class="row"><button class="btn go" data-act="pause-back">Back</button></div></div></div>`;
   }
-  const dly = isDailyMatch() && !state.winner, hold = canHoldMatch(), others = otherTurns();
-  const lead = dly ? 'A day a move: this game waits for you.' : state.online && state.timer.limit && !state.winner ? 'Your clock keeps running.' : state.cpu && !state.winner ? 'The computer waits.' : '';
-  const turnNote = others.length ? `<p class="pmturn" role="status"><i aria-hidden="true"></i>${others.length === 1 ? `Your turn vs <b>${esc(others[0].oppName || 'your opponent')}</b> in another game` : `Your turn in ${others.length} other games`}</p>` : '';
+  const dly = isDailyMatch() && !state.winner, hold = canHoldMatch(), others = otherTurns(), jump = others.find(g => !g.over) || others[0];
+  const lead = dly ? '' : state.online && state.timer.limit && !state.winner ? 'Your clock keeps running.' : state.cpu && !state.winner ? 'The computer waits.' : '';
+  const turnNote = others.length ? `<div class="pmlist pmtop"><button class="pmjump" data-act="pause-jump" data-id="${esc(jump.id)}"><i class="pmdot" aria-hidden="true"></i><span>${others.length === 1 ? `Your turn vs <b>${esc(jump.oppName || 'your opponent')}</b>` : `Your turn in ${others.length} games`}</span><em>Play ›</em></button></div>` : '';
   const badge = others.length ? ` <i class="pmcount" aria-label="${others.length} waiting">${others.length}</i>` : '';
   return `<div class="flash pause" role="dialog" aria-label="Menu"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Menu</h2>${turnNote}${lead ? `<p>${lead}</p>` : ''}
     <div class="pmlist"><button class="btn go" data-act="pause-resume">Resume</button>${hold ? `<button class="btn" data-act="pause-games">Go home${badge}</button>` : '<button class="btn" data-act="pause-main">Main menu</button>'}${state.winner ? '' : '<button class="btn pmres" data-act="pause-main">Resign</button>'}</div>

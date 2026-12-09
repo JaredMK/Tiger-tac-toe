@@ -70,8 +70,8 @@ test('in a daily game: the menu leaves it for Active Games (Resign apart); the l
   Object.assign(state, { screen: 'board', online: { kind: 'mm', mode: 'daily', game: 'c', me: 'X', joined: true }, winner: null });
   app.setMenuOpen(true); app.setMenuStep('main');
   const m = pauseMenu();
-  assert.match(m, /A day a move: this game waits for you/); assert.match(m, /data-act="pause-games">Go home/); assert.match(m, /class="btn pmres" data-act="pause-main">Resign/);
-  assert.match(m, /class="pmturn"[^>]*>.*Your turn in 2 other games/, 'the other games waiting on me, said in the menu');
+  assert.doesNotMatch(m, /A day a move/); assert.match(m, /data-act="pause-games">Go home/); assert.match(m, /class="btn pmres" data-act="pause-main">Resign/);
+  assert.match(m, /class="pmjump" data-act="pause-jump" data-id="[^"]+">.*Your turn in 2 games.*Play ›/, 'the other games waiting on me: a button straight into one');
   assert.match(m, /data-act="pause-settings"/); assert.doesNotMatch(m, /pause-report|react-mute/, 'Report and Mute live under Settings');
   app.setMenuStep('settings');
   const st = pauseMenu();
