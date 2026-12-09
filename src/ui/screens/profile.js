@@ -62,7 +62,7 @@ export async function openProfile(uid, back, name) {
   const from = state.screen === 'profile' || state.screen === 'proffriends' ? state.screen : null;
   const prev = from && prof && prof.uid !== uid && prof.user ? prof : null;   // a friend's or a Top opponent's, from a profile or its Friends page: Back returns there
   const own = !!(acct.user ? uid === acct.user.uid : early && uid === early.uid);
-  prof = { uid, own, user: own && early && early.uid === uid ? early.profile : null, hist: null, local: null, opps: null, oppsAll: null, cached: false, prev, prevScreen: prev ? from : null, view: prof && prof.uid === uid ? prof.view : 'all', back: back || (NAV_SCREENS.includes(state.screen) ? state.screen : state.screen === 'win' ? 'win' : 'menu'), error: null };
+  prof = { uid, own, user: own && early && early.uid === uid ? early.profile : null, hist: null, local: null, opps: null, oppsAll: null, cached: false, prev, prevScreen: prev ? from : null, view: prof && prof.uid === uid ? prof.view : 'online', back: back || (NAV_SCREENS.includes(state.screen) ? state.screen : state.screen === 'win' ? 'win' : 'menu'), error: null };
   if (name && !own) prof.name = String(name).slice(0, 24);       // (opened from a row that names them: the name and their buttons show at once, the record as it comes)
   const kept = own ? readStats(uid) : null;                      // the last stats kept on this device: shown at once, refreshed in place below (a "Loading…" only when there is no copy)
   if (kept) { prof.user = kept.user; prof.hist = kept.hist; prof.local = kept.local; prof.opps = kept.opps; prof.oppsAll = kept.oppsAll || kept.opps; prof.cached = true; }
@@ -105,8 +105,8 @@ export function openHistory(id) {
   hist = { entry: e, view: v, zoom: null, from: state.screen === 'profile' ? 'profile' : 'profhist' };   // (opened from the profile's recent games, or the whole list: Back returns there)
   state.screen = 'hreview'; render();
 }
-const REVIEW_LIVE = { back: 'results', backLabel: 'Results', backAria: 'Back to the results', sq: 'review-sq', mback: 'review-back', title: 'Final board' };
-const REVIEW_HIST = { back: 'hist-close', backLabel: 'Games', backAria: 'Back to the game history', sq: 'hist-sq', mback: 'hist-back', title: 'Final board' };
+const REVIEW_LIVE = { back: 'results', backLabel: 'Results', backAria: 'Back to the results', sq: 'review-sq', mback: 'review-back' };
+const REVIEW_HIST = { back: 'hist-close', backLabel: 'Games', backAria: 'Back to the game history', sq: 'hist-sq', mback: 'hist-back' };
 export let reviewCtx = REVIEW_LIVE;
 export function renderHistory() {
   if (!hist) return renderProfile();
@@ -141,7 +141,7 @@ export function renderLeaderboard() {
 // The screens under your own profile (its Back returns to the hub).
 export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends'];
 const page = (backHtml, title, sub, body, keep, after = '') => `<main class="scr setup acct-scr prof-scr cc calm">
-    <div class="bar">${backHtml}<div class="ttl"><b>${title}</b><small>${sub}</small></div></div>
+    <div class="bar">${backHtml}<div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>
     <div class="setup-box" data-keep-scroll="${keep}">${body}</div>${after}</main>`;
 const toHub = p => `<button class="back" data-act="profile" data-uid="${esc(p.uid || '')}" aria-label="Back to your profile">${CHEV}Profile</button>`;
 // The vs Computer record: mine, or the public profile's (December 2026).
@@ -149,11 +149,11 @@ const localOf = (p, u, own) => (own ? p.local : (u.local || u.lminis ? Object.as
 // The record: Online (Find Match and friend games together), vs Computer, or All (the tabs: your own, or a profile that
 // carries a vs Computer record), the win rate, the join date.
 function recordCard(p, u, loc, own) {
-  const view = p.view || 'all';
+  const view = p.view || 'online';
   const rec = viewRec(u, loc, view);
   const games = rec.wins + rec.losses + rec.draws;
-  const tabs = own || loc ? `<div class="ptabs" role="tablist" aria-label="Which games">${[['online', 'Online'], ['local', 'vs Computer'], ['all', 'All']].map(([v, l]) => `<button class="seg${view === v ? ' on' : ''}" role="tab" aria-selected="${view === v}" data-act="pview" data-v="${v}">${l}</button>`).join('')}</div>` : '';
-  const label = { online: 'Online record', local: 'vs Computer record', all: 'All games' }[view];
+  const tabs = own || loc ? `<div class="ptabs" role="tablist" aria-label="Which games">${[['online', 'vs Human'], ['local', 'vs Computer'], ['all', 'All']].map(([v, l]) => `<button class="seg${view === v ? ' on' : ''}" role="tab" aria-selected="${view === v}" data-act="pview" data-v="${v}">${l}</button>`).join('')}</div>` : '';
+  const label = { online: 'vs Human record', local: 'vs Computer record', all: 'All games' }[view];
   return `${tabs}<div class="pcard rec">${RATINGS_ENABLED ? `<div class="prt"><small>Rating</small><b>${u.rating}</b></div>` : ''}
       <div class="prec"><small>${label}</small><b>${record(rec)}</b><small>wins-losses-draws · ${games} game${games === 1 ? '' : 's'}</small></div>
       <div class="ppct"><small>Win rate</small><b>${winPct(rec)}</b></div>
@@ -186,20 +186,20 @@ export function renderProfile() {
   else if (!u) body = `${!own && p.name ? profileActions(p.uid, p.name) : ''}<p class="hint center">Loading…</p>`;
   else if (own) {
     const nh = p.hist ? p.hist.length : null, recent = (p.hist || []).slice(0, 3);
-    const all = viewRec(u, p.local, 'all'), games = all.wins + all.losses + all.draws;
+    const hum = viewRec(u, p.local, 'online'), games = hum.wins + hum.losses + hum.draws;   // (vs Human first: the tabs on Stats hold the rest)
     const nreq = requests().length, nfr = friendList().length, best = topFriend(p);
     body = `<section class="phsec" aria-label="Game history">${panel('prof-hist', 'Game History', { cls: 'y', k: 0, attrs: p.hist ? '' : ' disabled', aria: `Game history${nh != null ? `: ${nh} game${nh === 1 ? '' : 's'}` : ''}` })}
         ${recent.length ? `<div class="hlist phrecent">${recent.map(histRow).join('')}</div>` : `<p class="hint center phnone">${p.hist ? 'No games yet.' : 'Loading games…'}</p>`}</section>
       <section class="phsec" aria-label="Stats">${panel('prof-stats', 'Stats', { cls: 'c fr', k: 1 })}
-        <div class="pcard rec phrec"><div class="prec"><small>All games</small><b>${record(all)}</b><small>wins-losses-draws · ${games} game${games === 1 ? '' : 's'}</small></div>
-        <div class="ppct"><small>Win rate</small><b>${winPct(all)}</b></div></div></section>
+        <div class="pcard rec phrec"><div class="prec"><small>vs Human</small><b>${record(hum)}</b><small>wins-losses-draws · ${games} game${games === 1 ? '' : 's'}</small></div>
+        <div class="ppct"><small>Win rate</small><b>${winPct(hum)}</b></div></div></section>
       <section class="phsec" aria-label="Friends">${panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 })}
         <div class="popps phfriend">${best ? oppBtn(best, '★', 'most played') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>`;
   } else {
     const loc = localOf(p, u, false);
-    body = `${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username)}<p class="hint center ppriv">Game history and opponents are private.</p>`;
+    body = `${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, p.view || 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>`;
   }
-  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? 'My Profile' : esc(u ? u.username : p.name || 'Profile'), own ? esc(u ? u.username : '') : 'Player profile',
+  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), own ? '' : 'Player profile',
     `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '');
 }
 // Your stats (the profile's Stats button): the record by Online / vs Computer / All, then the stats page (ui/screens/
@@ -207,7 +207,7 @@ export function renderProfile() {
 export function renderProfStats() {
   const p = prof || {}, u = p.user;
   if (!u || p.error) return renderProfile();
-  return page(toHub(p), 'Stats', esc(u.username || ''), `${recordCard(p, u, p.local, true)}${statsSections(u, p.local, 'You')}`, 'profstats');
+  return page(toHub(p), 'Stats', esc(u.username || ''), `${recordCard(p, u, p.local, true)}${statsSections(u, p.local, 'You', p.view || 'online')}`, 'profstats');
 }
 // Your friends (the profile's Friends button): the friend requests waiting, every friend with the record against them
 // (most played first), a way to find more, and the Top opponents.

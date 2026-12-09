@@ -262,7 +262,7 @@ function publicProfile(u, loc) {
   const p = Object.assign({ username: u.username, joined: Number(u.joined) || 0 }, rec(u), { friend: rec(u.friend) });
   if (u.minis && typeof u.minis === 'object') p.minis = u.minis;
   if (loc && typeof loc === 'object') { p.local = rec(loc); if (loc.minis && typeof loc.minis === 'object') p.lminis = loc.minis; }
-  if (u.ps && typeof u.ps === 'object') p.ps = u.ps;
+  for (const k of ['ps', 'pso', 'psl']) if (u[k] && typeof u[k] === 'object') p[k] = u[k];   // (all, vs Human, vs Computer)
   return p;
 }
 

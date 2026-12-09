@@ -37,3 +37,10 @@ test('the views: most and least played, best and worst (3 squares at least), the
   const v = P.statsView(E.addEntry(null, { at: 1, res: 'win', side: 'X', own: [], pf: { o: 4, fw: 4, d: 0, m: 0 } }));
   assert.deepEqual(v.open, { i: 4, n: 1, pct: 100 }); assert.equal(v.heat[0].pct, null);
 });
+test('a comeback is a win after the other side reached match point first, never just after being two squares down', () => {
+  const own = new Array(9).fill(null);
+  let s = E.addEntry(null, { at: 1, res: 'win', side: 'X', own, pf: { o: 0, fw: 2, d: 2, m: 0 } });
+  assert.equal(s.cb, 0); assert.equal(s.cbn, 0);
+  s = E.addEntry(s, { at: 2, res: 'win', side: 'X', own, pf: { o: 0, fw: 2, d: 0, m: -1 } });
+  assert.equal(s.cb, 1); assert.equal(s.cbn, 1);
+});

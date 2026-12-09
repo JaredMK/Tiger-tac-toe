@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
-// Back-fill every player's stats page (users/{uid}/ps, src/core/playerstats.js) from what is already kept, once per
-// environment (the Deploy workflow runs it; meta/backfill/pstats1 marks it done; the server keeps ps from then on, a match
+// Back-fill every player's stats page (users/{uid}/ps, and pso vs Human, psl vs Computer: src/core/playerstats.js) from
+// what is already kept, once per environment (the Deploy workflow runs it; meta/backfill/pstats2 marks it done: the second
+// count, December 2026, splits vs Human from vs Computer and counts a comeback only after the other side's match point; the server keeps ps from then on, a match
 // at a time: functions/index.js psAdd).
 //   - The board heat map, the streaks and the match count: from every match in the player's game history (history/{uid},
 //     online, and localHistory/{uid}, vs Computer, logged in): each keeps its final board. All time.
@@ -16,7 +17,7 @@ const admin = require(path.join(__dirname, '..', 'functions', 'node_modules', 'f
 const R = require(path.join(__dirname, '..', 'functions', 'serverRules.js'));
 
 const PROJECT = process.env.TTC_PROJECT || 'tic-tac-chaos';
-const MARK = 'meta/backfill/pstats1';
+const MARK = 'meta/backfill/pstats2';
 (async () => {
   const P = await import(path.join(__dirname, '..', 'src', 'core', 'playerstats.js'));
   admin.initializeApp({ projectId: PROJECT, databaseURL: `https://${PROJECT}-default-rtdb.firebaseio.com` });
@@ -31,6 +32,7 @@ const MARK = 'meta/backfill/pstats1';
     try { sq = JSON.parse(r.sq); } catch (e) { sq = null; }
     if (Array.isArray(sq)) rows.set(id, { sq, mp: r.mp || null });
   }
+  const bots = new Set(Object.keys((await db.ref('botGames').get()).val() || {}));   // (a match against a bot is no vs Human match)
   const users = (await db.ref('users').get()).val() || {};
   let done = 0, withOrder = 0, entries = 0;
   let up = {};
@@ -38,20 +40,22 @@ const MARK = 'meta/backfill/pstats1';
   for (const [uid, u] of Object.entries(users)) {
     if (!u || !u.username) continue;
     const [hist, loc, lst] = await Promise.all([db.ref(`history/${uid}`).get(), db.ref(`localHistory/${uid}`).get(), db.ref(`localStats/${uid}`).get()]);
-    const list = [];
+    const list = [], human = [], cpu = [];
     for (const [base, all] of [[`history/${uid}`, hist.val() || {}], [`localHistory/${uid}`, loc.val() || {}]]) {
       for (const [id, h] of Object.entries(all)) {
         let pf = P.cleanPf(h && h.pf);
         const row = rows.get(id);
         if (!pf && row) { pf = P.orderFacts(row.sq, row.mp, h && h.side); if (pf) { up[`${base}/${id}/pf`] = pf; withOrder++; } }
         const e = P.entryOf(h, pf);
-        if (e) list.push(e);
+        if (!e) continue;
+        list.push(e);
+        if (base.startsWith('local')) cpu.push(e); else if (!bots.has(id)) human.push(e);
       }
     }
     entries += list.length;
-    const ps = P.statsFrom(list);
-    up[`users/${uid}/ps`] = ps;
-    const pub = R.publicProfile(Object.assign({}, u, { ps }), lst.val());
+    const ps = P.statsFrom(list), pso = P.statsFrom(human), psl = P.statsFrom(cpu);
+    Object.assign(up, { [`users/${uid}/ps`]: ps, [`users/${uid}/pso`]: pso, [`users/${uid}/psl`]: psl });
+    const pub = R.publicProfile(Object.assign({}, u, { ps, pso, psl }), lst.val());
     if (pub) up[`profiles/${uid}`] = pub;
     done++;
     if (Object.keys(up).length > 300) await flush();
