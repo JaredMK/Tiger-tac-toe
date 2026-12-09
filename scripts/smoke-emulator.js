@@ -196,7 +196,7 @@ async function dailyFlow(host, guest) {
   const row = `.sores [data-act="so-ch"][data-name="${gname}"]`;
   try { await host.page.waitForSelector(row, { timeout: 10000 }); } catch (e) { return [`host: ${gname} not found by search`]; }
   await host.page.click(row);
-  const sent = await until(host, () => /Daily challenge sent/.test(document.body.textContent), 10000, 'the daily challenge sent');
+  const sent = await until(host, () => !!document.querySelector('.sosent'), 10000, 'the daily challenge sent');
   if (sent) return [sent];
   const ban = await until(guest, () => /to a daily game/.test((document.querySelector('.chban') || {}).textContent || ''), 10000, 'the daily challenge\'s banner');
   if (ban) return [ban];
@@ -293,7 +293,7 @@ async function dailyEndFlow(host, guest) {
   await shot(waiter, 'e5-result-winner');
   // Rematch: a daily challenge to the same player, then Active Games (the result seen: no longer under Recent)
   await waiter.page.click('.win-scr [data-act="rematch"]');
-  bad = await until(waiter, () => window.state.screen === 'games' && /Daily challenge sent/i.test(document.querySelector('.games-scr').textContent) && !/Recent/i.test(document.querySelector('.games-scr').textContent), 15000, 'Rematch: a daily challenge sent, back on Active Games, the seen result gone from Recent');
+  bad = await until(waiter, () => window.state.screen === 'games' && /Challenge sent/.test(document.querySelector('.games-scr').textContent) && !/Recent/i.test(document.querySelector('.games-scr').textContent), 15000, 'Rematch: a daily challenge sent, back on Active Games, the seen result gone from Recent');
   if (bad) fails.push(bad);
   await mover.page.click('.win-scr .endgo [data-act="leave"]');
   bad = await until(mover, () => window.state.screen === 'games' && !!document.querySelector('.dgch [data-act="so-yes"]'), 15000, 'Back to Active Games, the rematch challenge there to answer');
