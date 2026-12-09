@@ -121,13 +121,15 @@ test('the challenger waits: the 5 minutes count down with Cancel; declined, run 
   S.setSent(null);
 });
 
-test('Settings: one Challenges row (Settings still fits one screen); its screen picks who may challenge and lists the blocked players with Unblock', () => {
+test('Settings: no "who can challenge me"; a Blocked row opens the blocked players with Unblock; Notifications only in the app', () => {
   signIn(); seed();
   const set = renderSettings();
-  assert.match(set, /aria-label="Challenges"[\s\S]*data-act="so-blocked"[^>]*>Friends ›</);
+  assert.match(set, /aria-label="Blocked"[\s\S]*data-act="so-blocked"/);
+  assert.doesNotMatch(set, /so-privacy|Who can challenge|Challenges|so-pushtest|Test notification/);
+  assert.ok(!acts(set).includes('so-notifs'), 'no Notifications row on the web');
   const pr = V.renderBlocked();
-  assert.deepEqual(acts(pr).filter(a => a === 'so-privacy').length, 3);
-  assert.match(pr, /aria-checked="true" data-act="so-privacy" data-v="friends"/);
+  assert.ok(!acts(pr).includes('so-privacy'));
+  assert.doesNotMatch(pr, /Who can challenge|notification/i);
   assert.match(pr, /Troll[\s\S]*data-act="so-unblock"/);
 });
 
@@ -212,14 +214,12 @@ test('a search already answered, or one that can only narrow a full answer, is a
   } finally { C.setCall(was); C.setFb(fb0); S.searchInput(''); }
 });
 
-test('push: the Challenges screen on the web says notifications are the app\'s; the test notification\'s words', () => {
+test('push: the Notifications screen on the web says notifications are the app\'s; no test notification', () => {
   signIn(); seed();
-  const pr = V.renderBlocked();
+  const pr = V.renderNotify();
   assert.match(pr, /come to the iPhone app/);
-  assert.ok(!acts(pr).includes('so-pushtest'), 'no test button without the app');
-  const t = SOC.pushText('test', '', {});
-  assert.match(t.title, /Notifications are on/);
-  assert.match(t.body, /your move/);
+  assert.ok(!acts(pr).includes('so-pushtest'), 'no test button');
+  assert.doesNotMatch(pr, /Test notification/);
 });
 
 // Accept, at once (December 2026: about 10 s from Accept to a daily game's board): the side reveal draws the sides the moment

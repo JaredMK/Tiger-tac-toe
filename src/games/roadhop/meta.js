@@ -22,6 +22,7 @@ export const TUNE = [
   { k: 'cars', label: 'Cars a lane', def: 3, min: 1, max: 3, step: 1, group: 'Board' },
   { k: 'ownTokens', label: 'Your own tokens on your road', def: 2, min: 1, max: 4, step: 1, group: 'Board' },
   { k: 'oppTokens', label: 'The other player\'s tokens on your road', def: 3, min: 0, max: 6, step: 1, group: 'Board' },
+  { k: 'controls', label: 'Controls (pad: arrow buttons; swipe)', def: 'pad', opts: ['pad', 'swipe'], group: 'Rules' },
   { k: 'maxSecs', label: 'Attempt time limit (s)', def: 12, min: 6, max: 40, step: 1, group: 'Timing' },
   { k: 'aiLapse', label: 'Misjudges a hop (%)', def: 22, min: 0, max: 60, step: 1, group: 'Computer: Normal' },
   { k: 'aiGreed', label: 'Goes for another token (%)', def: 30, min: 0, max: 100, step: 5, group: 'Computer: Normal' },

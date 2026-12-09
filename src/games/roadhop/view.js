@@ -15,7 +15,10 @@ import { haptic } from '../../net/platform.js';
 import { REDUCED, app, state } from '../../ui/app.js';
 import { shownSq } from '../../ui/chaos.js';
 import { fxAt } from '../../ui/fx.js';
-import { hopCtl, swipeMove, swipeStart, swipeTap } from '../../ui/hopctl.js';
+import { swipeMove, swipeStart, swipeTap } from '../../ui/hopctl.js';
+import { tune } from '../../core/tune.js';
+// The controls are the admin's (December 2026: its TUNE `controls`, 'pad' the arrow buttons, the default, or 'swipe'), never the player's.
+const hopMode = mini => tune(mini).controls === 'swipe' ? 'swipe' : 'pad';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
 import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
@@ -57,7 +60,7 @@ const round = makeRound('roadhop', {
   go: () => go(),
 });
 const ask = d => { const L = round.live; if (!L || L.sim.end) return; if (L.queue.length < 2) L.queue.push(d); };
-// This phone's hops. The arrow buttons (Settings: Buttons, the default): a hop on the press itself, one a press. A
+// This phone's hops. The arrow buttons (the admin's Controls: pad, the default): a hop on the press itself, one a press. A
 // swipe anywhere on the game's screen, whichever is chosen (ui/hopctl.js: a hop as soon as the finger has gone 13 px
 // in a clear direction, another without lifting only once it is armed again); with Swipe chosen, a short tap hops
 // forward. The arrow keys too. Each asks for the same hop: the attempt's log never knows which.
@@ -80,7 +83,7 @@ function hook() {
     const p0 = ptr; if (!p0 || p0.id !== e.pointerId) return; ptr = null;
     if (!round.live) return;
     const d = swipeMove(p0, e.clientX, e.clientY); if (d != null) { ask(d); return; }   // (a flick whose last movement came with the lift)
-    if (hopCtl === 'swipe' && swipeTap(p0, e.clientX, e.clientY, e.timeStamp - p0.t0)) ask(0);   // a tap: a hop forward
+    if (src && hopMode(src.mini) === 'swipe' && swipeTap(p0, e.clientX, e.clientY, e.timeStamp - p0.t0)) ask(0);   // a tap: a hop forward
   });
   app.addEventListener('pointercancel', () => { ptr = null; });
   ['touchstart', 'touchmove'].forEach(ev => app.addEventListener(ev, e => { if (round.live && runInputAt(e.target) && e.cancelable) e.preventDefault(); }, { passive: false }));
@@ -201,7 +204,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const tal = p => arcTally(p, o, pips(p, mini.bank[p], c.target, !!(s && s.banked && s.by === p), pre + 150));
   const line = s ? `<p ${lateAt('rhline ' + (s.banked ? 'ok' : 'no'), pre)} role="status">${words(s)}</p>` : `<p class="rhline${l && !on ? (l.banked ? ' ok' : ' no') : ''}">${l && !on ? words(l) : ''}</p>`;
   src = { mini, a: s ? a : null, by, mine, zoom: state.zoom };
-  const pad = hopCtl !== 'swipe';
+  const pad = hopMode(mini) !== 'swipe';
   const goBtn = `<button class="big ${turn} rhbtn" data-act="rh-go"${mine && !on ? '' : ' disabled'}>${on ? 'Hop!' : 'Go'}</button>`;
   // The controls' room, the same whether an attempt is on or not (nothing moves when Go goes): with the arrow buttons,
   // Go in the top row and, once the attempt is on, the four arrows in its place (up over left, down, right).

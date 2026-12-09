@@ -48,7 +48,7 @@ import { render } from './render.js';
 import { updateNeeded } from './update.js';
 import { matchStale, setStaleConfirm } from './screens/stale.js';
 import { haptic, openUpdate, startLink } from '../net/platform.js';
-import { setHopControls, setMarkNote, setSound, setVibration } from './settings.js';
+import { setMarkNote, setSound, setVibration } from './settings.js';
 import { scJointFrame, scPopup, scSkip } from './chaos.js';
 import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
@@ -57,9 +57,9 @@ import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screen
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
 import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
-import { setMoreFor, pushTry } from './screens/social.js';
+import { setMoreFor } from './screens/social.js';
 import { toggleAllMinis } from './screens/statspage.js';
-import { pushStart, pushTest } from '../net/push.js';
+import { pushStart } from '../net/push.js';
 import { cancelDailyCode, daily, dailyAck, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, leaveForLater, openDaily, seekBusy, seeking, showSeek } from '../net/daily.js';
 import { shareResult } from './sharecard.js';
 
@@ -219,10 +219,9 @@ export function init() {
     if (act === 'test-back') { if (sbx.back) sbx.back(); return; }                   // the admin's Test play (ui/sandbox.js): back to the admin page, at any moment
     if (act === 'test-again') { if (sbx.again) sbx.again(); return; }
     if (act === 'practice-back') { practiceEnd(); return; }                             // a practice match's Back to How to Play (ui/explainer.js): at any moment, the computer's turn or a result on show too
-    const free = ['anim-set', 'speed-try', 'set-sound', 'set-vib', 'set-hop', 'pause-settings', 'pause', 'pause-games', 'pause-jump', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
+    const free = ['anim-set', 'speed-try', 'set-sound', 'set-vib', 'pause-settings', 'pause', 'pause-games', 'pause-jump', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
     if (act === 'set-sound') { setSound(el.dataset.v === 'on'); return; }            // Settings (ui/settings.js): this phone and the account, any time, the menu open or not
     if (act === 'set-vib') { setVibration(el.dataset.v === 'on'); if (el.dataset.v === 'on') haptic('tap'); return; }
-    if (act === 'set-hop') { setHopControls(el.dataset.v); return; }                 // Road Hop's controls: the arrow buttons or swipes (ui/hopctl.js)
     if (act === 'pause-settings') { setMenuStep('settings'); startFx('menu', menuStep); render(); return; }
     if (act === 'anim-set') { setPace(el.dataset.v); return; }
     if (act === 'speed-try') { setPace('speed'); state.speedAsk = false; SND.play('tap'); return; }   // the first result's one-time offer (ui/screens/win.js speedOffer)                       // the player's Animation setting (ui/pace.js): this screen only, any time, the menu open or not   // (the press's own sound came with the press when it was still on)
@@ -597,13 +596,7 @@ function socialAct(act, el) {
   if (act === 'so-repblock') { reportSet('block', !!el.checked); return; }
   if (act === 'so-repsend') { reportSend(); return; }
   if (act === 'so-repclose') { reportClose(); return; }
-  if (act === 'so-privacy') { setPrivacy(el.dataset.v); return; }
   if (act === 'so-notify') { setNotify(el.dataset.k, el.dataset.v === 'on'); return; }
-  if (act === 'so-pushtest') {                    // Settings → Challenges: a test notification to this phone, and why none came (net/push.js pushTest)
-    if (pushTry.busy) return;
-    pushTry.busy = true; pushTry.text = ''; render();
-    pushTest().then(r => { pushTry.busy = false; pushTry.ok = r.ok; pushTry.text = r.text; render(); });
-    return;
-  }
-  if (act === 'so-blocked') { pushTry.text = ''; state.screen = 'blocked'; commit(); return; }
+  if (act === 'so-blocked') { state.screen = 'blocked'; commit(); return; }
+  if (act === 'so-notifs') { state.screen = 'notify'; commit(); return; }
 }

@@ -14,7 +14,6 @@ import { CHEV, toon } from '../art.js';
 import { bubble, panel } from '../comic.js';
 import { pushSupported } from '../../net/push.js';
 // The test notification's answer (net/push.js pushTest), shown under its button until the screen is left.
-export const pushTry = { busy: false, text: '', ok: false };
 import { findVisible } from '../../net/matchmaking.js';
 import { seeking } from '../../net/daily.js';
 import { joinCode } from '../../net/room.js';
@@ -115,20 +114,21 @@ export function renderChallenge() {
   </div></div></main>`;
 }
 
-// Challenges and blocks (Settings' Challenges row): who may challenge this player (everyone, friends, no one: prefs/{uid}/
-// challenge, the server's check), and the blocked players, each with Unblock.
+// Notifications (Settings' Notifications row, December 2026: their own screen, the iPhone app alone): each kind of daily
+// game notification on or off (prefs/{uid}/notify).
+export function renderNotify() {
+  return `<main class="scr setup notify-scr cc calm">
+    <div class="bar">${back('settings', 'Settings', 'Back to Settings')}<div class="ttl"><b>Notifications</b></div></div>
+    <div class="setup-box" data-keep-scroll="notify">
+    ${pushSupported() ? `<div class="sonotif">${NOTIFY.map(([k, l]) => { const on = social.notify[k] !== false; return `<div class="setrow"><span class="setname">${l}</span><span class="setctl"><button class="pk${on ? ' on' : ''}" data-act="so-notify" data-k="${k}" data-v="on" aria-pressed="${on}">On</button><button class="pk${on ? '' : ' on'}" data-act="so-notify" data-k="${k}" data-v="off" aria-pressed="${!on}">Off</button></span></div>`; }).join('')}</div>` : `<p class="sohint">Notifications come to the iPhone app. The website gets none.</p>`}</div></main>`;
+}
+// Blocked players (Settings' Blocked players row), each with Unblock.
 export function renderBlocked() {
   const list = blockedList();
   return `<main class="scr setup blocked-scr cc calm">
-    <div class="bar">${back('settings', 'Settings', 'Back to Settings')}<div class="ttl"><b>Challenges</b></div></div>
+    <div class="bar">${back('settings', 'Settings', 'Back to Settings')}<div class="ttl"><b>Blocked players</b></div></div>
     <div class="setup-box" data-keep-scroll="blocked">
-    <h3 class="hh"><span>Who can challenge me</span></h3>
-    <div class="sopick" role="radiogroup" aria-label="Who can challenge me">${PRIVACY.map(([v, l]) => `<button class="pk${social.privacy === v ? ' on' : ''}" role="radio" aria-checked="${social.privacy === v}" data-act="so-privacy" data-v="${v}">${l}</button>`).join('')}</div>
-    ${pushSupported() ? `<h3 class="hh"><span>Daily game notifications</span></h3>
-    <div class="sonotif">${NOTIFY.map(([k, l]) => { const on = social.notify[k] !== false; return `<div class="setrow"><span class="setname">${l}</span><span class="setctl"><button class="pk${on ? ' on' : ''}" data-act="so-notify" data-k="${k}" data-v="on" aria-pressed="${on}">On</button><button class="pk${on ? '' : ' on'}" data-act="so-notify" data-k="${k}" data-v="off" aria-pressed="${!on}">Off</button></span></div>`; }).join('')}</div>
-    <div class="sorow"><span class="sonm ro">Test notification</span><span class="sobtns">${pill('so-pushtest', pushTry.busy ? 'Sending…' : 'Send', pushTry.busy ? ' disabled' : '')}</span></div>
-    <p class="sohint" aria-live="polite">${pushTry.text ? esc(pushTry.text) : '&nbsp;'}</p>` : `<p class="sohint">Daily game notifications come to the iPhone app. The website gets none.</p>`}
-    <h3 class="hh"><span>Blocked players</span><small>${list.length || ''}</small></h3><div class="solist">${list.length ? list.map(b => `<div class="sorow"><span class="sonm ro">${esc(b.name)}</span><span class="sobtns">${pill('so-unblock', 'Unblock', uidA(b.uid, b.name))}</span></div>`).join('') : '<p class="sohint">Nobody is blocked.</p>'}</div>
+    <div class="solist">${list.length ? list.map(b => `<div class="sorow"><span class="sonm ro">${esc(b.name)}</span><span class="sobtns">${pill('so-unblock', 'Unblock', uidA(b.uid, b.name))}</span></div>`).join('') : '<p class="sohint">Nobody is blocked.</p>'}</div>
     <p class="sohint">A blocked player can't challenge you, send you a friend request or find you in search.</p></div></main>`;
 }
 
@@ -149,7 +149,7 @@ export function profileActions(uid, name) {
 
 // An incoming challenge, over the menus (never over a match): the first one waiting, its clock, Accept or Decline, and
 // See all (Play a Friend, where Block and Report are).
-const BANNER_SCREENS = ['menu', 'play', 'human', 'friend', 'settings', 'howto', 'profile', 'profhist', 'profstats', 'proffriends', 'blocked', 'setup', 'lineup'];   // (not on Active Games: it lists them itself, December 2026)
+const BANNER_SCREENS = ['menu', 'play', 'human', 'friend', 'settings', 'howto', 'profile', 'profhist', 'profstats', 'proffriends', 'blocked', 'notify', 'setup', 'lineup'];   // (not on Active Games: it lists them itself, December 2026)
 export function renderChallengeBanner() {
   if (!loggedIn() || state.online || !BANNER_SCREENS.includes(state.screen) || (state.screen === 'setup' && state.setup.vs !== 'cpu')) return '';
   const all = incoming(), c = all[0];

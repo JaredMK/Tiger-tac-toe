@@ -1,6 +1,6 @@
 // Road Hop's controls (December 2026), rendered in Node with the browser's names stubbed: the arrow buttons under the
 // road by default (Go in their room until the attempt is on, then up over left, down, right, each a hop on the press
-// itself), none with Swipe chosen (Settings' Road Hop row: this device's own choice, ui/hopctl.js); the swipe itself,
+// itself), none with Swipe chosen (the admin's Controls setting, its TUNE `controls`); the swipe itself,
 // pure: how far and how clear a movement must be, a hop while the finger is still down, a second only once it is armed
 // again, a long swipe's wander forgiven, a tap; and the attempt's log the same whichever asked for the hop.
 import test from 'node:test';
@@ -23,21 +23,20 @@ const V = await import('../../src/games/roadhop/view.js');
 const { SWIPE, swipeDir, swipeMove, swipeStart, swipeTap } = H;
 
 const fresh = seed => { const st = E.newMatch(E.makeRng(seed), { games: ['roadhop'] }); Object.assign(state, st, { screen: 'mini', zoom: 4, online: null, cpu: null, flash: null }); st.turn = state.turn = 'X'; return st; };
+const ctl = v => { const m = state.squares[4].mini; m.tune = Object.assign({}, m.tune, { controls: v }); };
 const draw = (st, o = {}) => V.screen(state.squares[4], null, null, state.squares[4].mini, !!o.view, !!o.locked, null, null, null, null, false, o.turn || 'X', null);
 
-test('roadhop controls: the choice is this device\'s: Buttons unless Swipe was chosen', () => {
+test('roadhop controls: the old device setting stays in hopctl.js, unused; no Settings row', () => {
   assert.equal(H.hopCtl, 'pad', 'nothing stored: the arrow buttons');
   assert.equal(H.setHopCtl('swipe'), 'swipe'); assert.equal(H.hopCtl, 'swipe'); assert.equal(store.get(KEY + '.hopctl'), 'swipe');
   assert.equal(H.setHopCtl('nonsense'), 'pad'); assert.equal(store.get(KEY + '.hopctl'), 'pad');
   assert.deepEqual(H.HOP_CTLS, ['pad', 'swipe']);
   const set = readFileSync(new URL('../../src/ui/settings.js', import.meta.url), 'utf8');
-  assert.match(set, /row\('Road Hop', pick\('set-hop', 'pad', hopCtl !== 'swipe', 'Buttons'\) \+ pick\('set-hop', 'swipe', hopCtl === 'swipe', 'Swipe'\)/, 'Settings\' row');
-  assert.match(set, /visibleTypes\(\)\.includes\('roadhop'\) \? row\('Road Hop'/, 'only for a player who can be dealt the game');
+  assert.doesNotMatch(set, /Road Hop|set-hop|hopCtl/, 'no player setting: the controls are the admin\'s (its TUNE `controls`)');
 });
 
 test('roadhop controls: the arrow buttons by default, in a room that is there before Go; none with Swipe', () => {
-  H.setHopCtl('pad');
-  const st = fresh('pad1'), rest = draw(st);
+  const st = fresh('pad1'); ctl('pad'); const rest = draw(st);
   assert.match(rest, /<div class="rhctl"><button class="big X rhbtn" data-act="rh-go">Go<\/button><\/div>/, 'Go in the arrows\' room');
   assert.doesNotMatch(rest, /data-hop/);
   assert.match(draw(st, { locked: true }), /<div class="rhctl"><button class="big X rhbtn" data-act="rh-go" disabled>/, 'the room stays on the other side\'s turn');
@@ -48,10 +47,10 @@ test('roadhop controls: the arrow buttons by default, in a room that is there be
   assert.deepEqual(hops, ['u 0 forward', 'l 3 left', 'd 2 back', 'r 1 right'], 'up, then left, down, right: the same directions a swipe asks for (0 up, 1 right, 2 down, 3 left)');
   assert.match(run, /<div class="rhctl on">/); assert.doesNotMatch(run, /rhbtn|data-act=/, 'the arrows take Go\'s place and are taken on the press itself, never a click');
   // Swipe chosen: the same attempt, drawn with no arrows (the Hop! button as before)
-  H.setHopCtl('swipe');
+  ctl('swipe');
   const sw = draw(st);
   assert.doesNotMatch(sw, /rhctl|rhpad|data-hop/); assert.match(sw, /<button class="big X rhbtn" data-act="rh-go" disabled>Hop!<\/button>/);
-  H.setHopCtl('pad');
+  ctl('pad');
   const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
   assert.match(css, /\.rhctl \{ --ph: 54px; [^}]*grid-template-rows: var\(--ph\) var\(--ph\)/, 'two rows whether Go or the arrows are in it');
   assert.match(css, /\.rhctl \.rhpad \{[^}]*min-height: 52px;[^}]*touch-action: none/); assert.match(css, /@media \(max-height: 700px\) \{[^\n]*\.rhctl \{ --ph: 52px/);
@@ -87,6 +86,6 @@ test('roadhop controls: a tap is a press that never moved or hopped, and was sho
   swipeMove(s, 50, 40); assert.equal(swipeTap(s, 50, 40, 100), false, 'it hopped: a swipe'); assert.equal(swipeTap(null, 0, 0, 0), false);
   const view = readFileSync(new URL('../../src/games/roadhop/view.js', import.meta.url), 'utf8');
   assert.match(view, /if \(pad\) \{ ask\(Number\(pad\.dataset\.hop\) & 3\); return; \}/, 'an arrow asks for a hop on pointerdown, through the same ask() as a swipe and the arrow keys');
-  assert.match(view, /hopCtl === 'swipe' && swipeTap\(p0, e\.clientX, e\.clientY, e\.timeStamp - p0\.t0\)\) ask\(0\)/, 'with Swipe chosen a tap hops forward; with the buttons a stray tap on the road does nothing');
+  assert.match(view, /hopMode\(src\.mini\) === 'swipe' && swipeTap\(p0, e\.clientX, e\.clientY, e\.timeStamp - p0\.t0\)\) ask\(0\)/, 'with Swipe chosen a tap hops forward; with the buttons a stray tap on the road does nothing');
   assert.match(view, /const on = e => !!round\.live && state\.screen === 'mini' && runInputAt\(e\.target\);/, 'a swipe may start anywhere on the game\'s screen, off the road too');
 });

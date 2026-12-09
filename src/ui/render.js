@@ -24,7 +24,7 @@ import { renderUpdate, updateNeeded } from './update.js';
 import { renderDailySeek, renderFind, renderIntro } from './screens/find.js';
 import { fitMenu, renderMenu } from './screens/menu.js';
 import { renderJoin, renderJoinAsk, renderNewAsk } from './screens/online.js';
-import { renderBlocked, renderChallenge, renderChallengeBanner, renderFriend, renderHuman, renderMore, renderReport } from './screens/social.js';
+import { renderBlocked, renderNotify, renderChallenge, renderChallengeBanner, renderFriend, renderHuman, renderMore, renderReport } from './screens/social.js';
 import { renderGames } from './screens/games.js';
 import { renderHistory, renderLeaderboard, renderProfFriends, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
 import { renderSandbox } from './sandbox.js';
@@ -175,6 +175,7 @@ export function renderMain() {
   if (state.screen === 'friend') return renderFriend();
   if (state.screen === 'challenge') return renderChallenge();
   if (state.screen === 'blocked') return renderBlocked();
+  if (state.screen === 'notify') return renderNotify();
   if (state.screen === 'games') return renderGames();
   if (state.screen === 'join') return renderJoin();
   if (state.screen === 'setup') return renderSetup();
