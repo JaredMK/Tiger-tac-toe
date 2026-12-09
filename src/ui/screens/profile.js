@@ -5,7 +5,7 @@
 // renderProfStats) and Friends (the friend played most under it; friend requests, every friend and the Top opponents,
 // renderProfFriends). Someone else's profile is one page, as ever.
 import { hashSvg } from '../hash.js';
-import { friendRequests, profileActions } from './social.js';
+import { friendRequests, profileActions, chBtn } from './social.js';
 import { friendList, isFriend, requests } from '../../net/social.js';
 import { panel } from '../comic.js';
 import { statsSections } from './statspage.js';
@@ -210,14 +210,14 @@ export function renderProfStats() {
   return page(toHub(p), 'Stats', esc(u.username || ''), `${recordCard(p, u, p.local, true)}${statsSections(u, p.local, 'You', p.view || 'online')}`, 'profstats');
 }
 // Your friends (the profile's Friends button): the friend requests waiting, every friend with the record against them
-// (most played first), a way to find more, and the Top opponents.
+// (most played first) with a Challenge button beside each, a way to find more, and the Top opponents.
 export function renderProfFriends() {
   const p = prof || {}, u = p.user;
   if (!u || p.error) return renderProfile();
   const tally = new Map((p.oppsAll || p.opps || []).map(r => [r.uid, r]));
   const fr = friendList().map(f => tally.get(f.uid) ? Object.assign({}, tally.get(f.uid), { name: f.name }) : { uid: f.uid, name: f.name, wins: 0, losses: 0, draws: 0, games: 0 })
     .sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
-  const list = fr.length ? `<div class="popps pfl">${fr.map((r, i) => oppBtn(r, i === 0 && r.games ? '★' : '', i === 0 && r.games ? 'most played' : '')).join('')}</div>` : '<div class="popps pfl"><div class="popp none">No friends yet</div></div>';
+  const list = fr.length ? `<div class="popps pfl">${fr.map((r, i) => `<div class="pfrow">${oppBtn(r, i === 0 && r.games ? '★' : '', i === 0 && r.games ? 'most played' : '')}${chBtn(r.uid, r.name, 'Challenge')}</div>`).join('')}</div>` : '<div class="popps pfl"><div class="popp none">No friends yet</div></div>';
   return page(toHub(p), 'Friends', esc(u.username || ''), `${friendRequests()}<h3 class="hh hopp"><span>Friends</span><small>${fr.length ? `${fr.length} · W-L-D` : ''}</small></h3>${list}
       <div class="pfind"><button class="pk sopill" data-act="friend-go">Find a friend</button></div>${topOppBox(p.opps)}`, 'proffriends');
 }

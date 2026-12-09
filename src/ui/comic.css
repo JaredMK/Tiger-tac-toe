@@ -1171,3 +1171,8 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .cc .hh.dghh { justify-content: flex-start; gap: 6px; }
 .cc .dgnum { display: inline-grid; place-items: center; width: 50px; height: 34px; margin: -6px 0; background: var(--cc-burst) center / 100% 100% no-repeat; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; color: #161210; padding-top: 2px; }
 .cc .dgnum.w { background-image: var(--cc-burst-w); }
+/* The profile's Friends list: each friend's row with its Challenge button beside it (December 2026). */
+.prof-scr.cc .pfrow { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.prof-scr.cc .pfrow > .popp { flex: 1 1 auto; min-width: 0; grid-template-columns: 22px minmax(0, 1fr) auto; }
+.prof-scr.cc .pfrow > .popp .pc { display: none; }
+.prof-scr.cc .pfrow > .sopill, .prof-scr.cc .pfrow > .sotag { flex: none; min-height: 44px; }

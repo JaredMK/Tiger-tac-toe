@@ -87,7 +87,9 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   state.screen = 'proffriends';
   const fr = P.renderProfFriends();
   assert.match(fr, /<b>Friends<\/b>/); assert.match(fr, /Friend requests/); assert.match(fr, /data-act="so-fyes" data-uid="r1"/);
-  assert.deepEqual([...fr.matchAll(/class="popps pfl">([\s\S]*?)<\/div>/g)][0][1].match(/data-uid="(\w+)"/g), ['data-uid="f2"', 'data-uid="f1"', 'data-uid="f3"'], 'Riley (11 games), Morgan (3), Avery (none yet)');
+  assert.deepEqual([...fr.matchAll(/class="popp" data-act="profile" data-uid="(\w+)"/g)].map(m => m[1]).filter(u => /^f/.test(u)).slice(0, 3), ['f2', 'f1', 'f3'], 'Riley (11 games), Morgan (3), Avery (none yet)');
+  // each friend's row carries a Challenge button beside it, so a challenge needs no trip through their profile
+  for (const f of ['f2', 'f1', 'f3']) assert.match(fr, new RegExp(`<div class="pfrow"><button class="popp" data-act="profile" data-uid="${f}"[\\s\\S]*?</button><button class="pk sopill go needpick" data-act="so-ch" data-uid="${f}"`), `a Challenge for ${f}`);
   assert.match(fr, /data-uid="f3" data-name="Avery" aria-label="Avery: no games yet\. Open their profile">/);
   assert.match(fr, /Top opponents/); assert.match(fr, /data-act="friend-go"/);
   // Game history: the whole list
