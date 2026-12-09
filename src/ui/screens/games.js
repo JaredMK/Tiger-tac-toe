@@ -112,7 +112,7 @@ export function renderGames() {
   const codes = loggedIn() ? dailyCodes(t) : [];
   if (codes.length) { checkDailyCodes(); theirs.unshift(...codes.map(c => codeRow(c, t))); }
   if (loggedIn()) theirs.unshift(...outgoing(t).map(c => sentRow(c, t)));
-  const sec = (title, rows, empty) => `<h3 class="hh"><span>${title}</span></h3><div class="dglist">${rows.length ? rows.join('') : `<p class="sohint">${empty}</p>`}</div>`;
+  const sec = (title, rows, empty, w) => `<h3 class="hh dghh"><span>${title}</span>${rows.length ? `<b class="dgnum${w ? ' w' : ''}" aria-label="${rows.length}">${rows.length}</b>` : ''}</h3><div class="dglist">${rows.length ? rows.join('') : `<p class="sohint">${empty}</p>`}</div>`;
   const msg = note || menuNote;
   const ch = loggedIn() ? incomingRows(t) : [];                    // (challenges to accept or decline, live and daily: here, December 2026, not on Play Human)
   return `<main class="scr setup games-scr cc calm">
@@ -121,7 +121,7 @@ export function renderGames() {
       ${msg ? `<p class="sonote" role="status">${esc(msg)}</p>` : ''}
       ${ch.length ? `<h3 class="hh"><span>Challenges</span></h3><div class="solist dgch">${ch.join('')}</div>` : ''}
       ${sec('Your turn', mine, 'Nothing waiting on you.')}
-      ${sec('Their turn', theirs, 'None.')}
+      ${sec('Their turn', theirs, 'None.', true)}
       ${g.done.length ? `<h3 class="hh"><span>Recent</span></h3><div class="dglist">${g.done.map(x => gameRow(x, t)).join('')}</div>` : ''}
       ${!mine.length && !theirs.length && !ch.length && !dailyAny() ? '<button class="link dgall" data-act="human-go">Play Human ›</button>' : ''}
     </div></main>`;

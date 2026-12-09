@@ -1165,3 +1165,9 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 /* Same phone (December 2026, the owner's ask): each player's box one solid colour: the name field takes its box's own
    colour (it was white, so the box read as a darker top over a lighter bottom); its ink outline still marks it as a field. */
 .cc .sameset .slot .field input { background: transparent; }
+
+/* Active Games: how many are your turn and theirs (December 2026, the owner's pick A): a small burst right after the heading,
+   yellow for yours, white for theirs; none on an empty section. Information, never a button. */
+.cc .hh.dghh { justify-content: flex-start; gap: 6px; }
+.cc .dgnum { display: inline-grid; place-items: center; width: 50px; height: 34px; margin: -6px 0; background: var(--cc-burst) center / 100% 100% no-repeat; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; color: #161210; padding-top: 2px; }
+.cc .dgnum.w { background-image: var(--cc-burst-w); }

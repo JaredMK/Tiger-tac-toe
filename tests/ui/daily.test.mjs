@@ -42,7 +42,7 @@ test('the groups: my turn soonest deadline first, theirs latest move first, fini
 });
 test('Active Games: the rows, the urgency and the miss warning, Rematch on a finished one; the menu\'s count', () => {
   const html = G.renderGames();
-  assert.match(html, /Your turn<\/span><\/h3>/); assert.match(html, /Their turn<\/span><\/h3>/); assert.match(html, /Recent<\/span><\/h3>/);   // (no counts on the headers: December 2026)
+  assert.match(html, /Your turn<\/span><b class="dgnum" aria-label="2">2<\/b><\/h3>/); assert.match(html, /Their turn<\/span><b class="dgnum w" aria-label="1">1<\/b><\/h3>/); assert.match(html, /Recent<\/span><\/h3>/);   // (the counts on bursts by the headings: December 2026)
   assert.ok(html.indexOf('vs Tom') < html.indexOf('vs Sam'), 'soonest deadline first');
   assert.match(html, /class="dgurg low">Your turn · (1h|59m) left/); assert.match(html, /1 miss: miss again and you lose/);
   assert.match(html, /Their turn · moved 2h ago/); assert.match(html, /You won/);
