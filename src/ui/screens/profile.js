@@ -54,7 +54,7 @@ export async function openLeaderboard() {
 }
 
 /* ----- profiles and game history ----- */
-export async function openProfile(uid, back, name) {
+export async function openProfile(uid, back, name, sub) {
   const early = pendingMe();                                     // the last account on this phone, its sign-in still coming back
   if (!uid && early) uid = early.uid;
   if (!uid) { if (!(await needAccount('profile'))) return; uid = acct.user.uid; }
@@ -66,7 +66,7 @@ export async function openProfile(uid, back, name) {
   if (name && !own) prof.name = String(name).slice(0, 24);       // (opened from a row that names them: the name and their buttons show at once, the record as it comes)
   const kept = own ? readStats(uid) : null;                      // the last stats kept on this device: shown at once, refreshed in place below (a "Loading…" only when there is no copy)
   if (kept) { prof.user = kept.user; prof.hist = kept.hist; prof.local = kept.local; prof.opps = kept.opps; prof.oppsAll = kept.oppsAll || kept.opps; prof.cached = true; }
-  state.screen = 'profile'; commit();
+  state.screen = own && SUB_SCREENS.includes(sub) ? sub : 'profile'; commit();   // (sub: one of your profile's pages, straight there: a friend request's notification opens Friends; it shows the profile until the record is in)
   if (!(await connectQuiet())) { if (!prof.cached) prof.error = 'No connection. Check your internet and try again.'; render(); return; }
   try {
     const m = fb.m;
