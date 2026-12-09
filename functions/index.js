@@ -451,9 +451,12 @@ exports.claimUsername = onCall(Object.assign({ cpu: 1 }, CALL), async req => {
 // once wrote an older record over a newer one. After writing, the account is read again and the write repeated if it
 // moved on meanwhile, so the last sync to finish always leaves the current record. No write when nothing public changed.
 // A player's stats page (users/{uid}/ps, src/core/playerstats.js): one match added, as a transaction (two ends at once).
-async function psAdd(uid, entry) {
+// `also`: the one kept beside it for its kind ('pso' an online match against a person, 'psl' vs Computer), or none.
+async function psAdd(uid, entry, also) {
   if (!uid || !entry) return;
-  try { await db.ref(`users/${uid}/ps`).transaction(cur => E.addEntry(cur, entry)); } catch (e) { logger.warn('ps', uid, e && e.message); }
+  for (const k of also ? ['ps', also] : ['ps']) {
+    try { await db.ref(`users/${uid}/${k}`).transaction(cur => E.addEntry(cur, entry)); } catch (e) { logger.warn(k, uid, e && e.message); }
+  }
 }
 async function syncProfile(uid) {
   try {
@@ -1475,7 +1478,7 @@ async function finishGame(id) {
   }
   if (pub.mode === 'daily') { Object.assign(up, await dailyIndexUp(id, pub, st, t)); up[`dailyDue/${id}`] = null; }   // (each player's list: the result)
   await db.ref().update(up);                                   // all of it at once: both ratings, records, leaderboard, history, stats
-  for (const [uid, e] of psFor) if (!bg || uid !== bg.bot) await psAdd(uid, e);
+  for (const [uid, e] of psFor) if (!bg || uid !== bg.bot) await psAdd(uid, e, bg ? null : 'pso');   // (a match against a bot: all games only, never vs Human)
   if (pub.mode === 'daily') for (const s of ['X', 'O']) await pushTo(pub.players[s].uid, 'over', pub.players[E.other(s)].name, { game: id }, { x: { res: R.resultFor(st, s), how: st.winReason }, badge: true });   // (the result, on the phone)
   for (const s of ['X', 'O']) if (named[s]) await syncProfile(pub.players[s].uid);   // the public profiles, with the new records
   await seenNow(['X', 'O'].filter(s => (!bg || pub.players[s].uid !== bg.bot) && (!friend || named[s])).map(s => 'u:' + pub.players[s].uid), t).catch(e => logger.error('seen', e));
@@ -1526,7 +1529,7 @@ exports.recordLocal = onCall(CALL, async req => {
     if (v.lost) up[`localStats/${uid}/minis/${t}/lost`] = ServerValue.increment(v.lost);
   }
   if (Object.keys(up).length) await db.ref().update(up);
-  await psAdd(uid, E.entryOf(h));
+  await psAdd(uid, E.entryOf(h), 'psl');
   await syncProfile(uid);                                         // (the public profile carries the vs Computer record and the stats page now)
   return { ok: true, result: h.result };
 });
@@ -1938,6 +1941,28 @@ exports.registerPush = onCall(CALL, async req => {
   for (const [k] of old) up[`pushTokens/${uid}/${k}`] = null;
   await db.ref().update(up);
   return { ok: true };
+});
+// The test notification (December 2026, Settings → Challenges, src/net/push.js pushTest): sent to this phone's token alone,
+// and the answer says what came of it (registered with the account, sent, or the error Firebase or Apple gave), so a player
+// who gets no notifications sees why: no permission, no token, or the APNs key missing from the project.
+exports.pushCheck = onCall(CALL, async req => {
+  const uid = needLogin(req), d = req.data || {};
+  if (!SOC.tokenOk(d.token)) throw new HttpsError('invalid-argument', 'Not a token.');
+  if (!(await rateOk('pushCheck', uid, 6))) return { ok: false, reason: 'rate' };
+  const key = S.hashId('tok:' + d.token), have = (await db.ref(`pushTokens/${uid}/${key}`).get()).val();
+  if (!have) return { ok: false, here: false };
+  const msg = SOC.pushText('test', '', {});
+  if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push(Object.assign({ kind: 'test', at: now(), tokens: 1 }, msg)); return { ok: true, here: true }; }
+  try {
+    const r = await admin.messaging().send({ token: d.token, notification: msg, data: { kind: 'test' }, apns: { payload: { aps: { sound: 'default' } } } });
+    logger.info('push test', uid, r);
+    return { ok: true, here: true };
+  } catch (e) {
+    const code = String((e && (e.code || e.errorInfo && e.errorInfo.code)) || 'error'), m = String((e && e.message) || '').slice(0, 160);
+    logger.warn('push test', uid, code, m);
+    if (/not-registered|invalid-registration/.test(code)) await db.ref(`pushTokens/${uid}/${key}`).remove();
+    return { ok: false, here: true, error: code.replace(/^messaging\//, '') + (m ? ': ' + m : '') };
+  }
 });
 exports.unregisterPush = onCall(CALL, async req => {
   const uid = needUid(req), d = req.data || {};

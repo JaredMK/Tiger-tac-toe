@@ -7,9 +7,12 @@
 // The stats (users/{uid}/ps, copied to the public profile):
 //   n matches counted; h[i] = { w, l } squares at position i won and lost (claimed by either side: the board heat map);
 //   po matches with order facts; o[i] how often the player opened that square first; f[i] where they won their first square;
-//   cb comeback wins (won after being 2 squares down, or after the other side reached match point first) of cbn such matches;
+//   cb comeback wins (won after the other side reached match point first) of cbn such matches;
 //   mp = { n, w } matches where the player reached match point first, and won; sb the best win streak, sc the current one.
-export const PS_VERSION = 1;
+// Kept three ways (December 2026): ps every match, pso the online ones against a person ("vs Human": Find Match, friends,
+// daily; never a bot), psl the vs Computer ones (logged in): the stats page reads the one its tab names.
+export const PS_VERSION = 2;
+export const PS_KEYS = { all: 'ps', online: 'pso', local: 'psl' };   // the stats page's tab -> the node it reads
 const SQ = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 // The order facts of one match for one side, from its plays (core/stats.js matchStats squares, or a match row's `sq`):
@@ -58,7 +61,7 @@ export function addEntry(ps, e) {
     s.po++;
     if (pf.o >= 0) s.o[pf.o]++;
     if (pf.fw >= 0) s.f[pf.fw]++;
-    if (pf.d >= 2 || pf.m === -1) { s.cbn++; if (e.res === 'win') s.cb++; }
+    if (pf.m === -1) { s.cbn++; if (e.res === 'win') s.cb++; }
     if (pf.m === 1) { s.mp.n++; if (e.res === 'win') s.mp.w++; }
   }
   s.sc = e.res === 'win' ? s.sc + 1 : 0;

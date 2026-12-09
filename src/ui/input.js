@@ -57,9 +57,9 @@ import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screen
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
 import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
-import { setMoreFor } from './screens/social.js';
+import { setMoreFor, pushTry } from './screens/social.js';
 import { toggleAllMinis } from './screens/statspage.js';
-import { pushStart } from '../net/push.js';
+import { pushStart, pushTest } from '../net/push.js';
 import { cancelDailyCode, daily, dailyAck, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, leaveForLater, openDaily, seekBusy, seeking, showSeek } from '../net/daily.js';
 import { shareResult } from './sharecard.js';
 
@@ -338,6 +338,7 @@ export function init() {
       state.screen = 'menu'; setNote(''); commit();
     } else if (act === 'human-go') {              // the main menu: Play Human (Game length: Live or Daily; Challenge a friend (by username or a code), Find opponent; Join with a code)
       state.screen = 'human'; setNet('idle', ''); setNote(''); setMenuNote(''); commit(); connectQuiet().then(ok => { if (ok) warmSocial(); });   // (its calls woken while the screen is read: net/connect.js warm)
+      if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for on Play Human and Active Games too, December 2026: a player who only played by code or Find opponent was never asked, so never told it was their turn)
     } else if (act === 'rand-go') {
       search.from = 'human';               // Play Human's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
       if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('human'); return; } if (seeking && !seekBusy) { showSeek(); return; } dailySeek(); return; }   // (a search already on: its screen)
@@ -446,6 +447,7 @@ export function init() {
       leaveRoom();
     } else if (act === 'games') {                 // Your games (the daily games: ui/screens/games.js)
       state.screen = 'games'; commit();
+      if (loggedIn()) pushStart(null, true);
     } else if (act === 'daily-open' || act === 'daily-next') {   // a daily game opened (from the list, Next game)
       const id = act === 'daily-next' ? (dailyNext() || {}).id : el.dataset.id;
       if (!id) { leaveDaily(); return; }
@@ -591,5 +593,11 @@ function socialAct(act, el) {
   if (act === 'so-repclose') { reportClose(); return; }
   if (act === 'so-privacy') { setPrivacy(el.dataset.v); return; }
   if (act === 'so-notify') { setNotify(el.dataset.k, el.dataset.v === 'on'); return; }
-  if (act === 'so-blocked') { state.screen = 'blocked'; commit(); return; }
+  if (act === 'so-pushtest') {                    // Settings → Challenges: a test notification to this phone, and why none came (net/push.js pushTest)
+    if (pushTry.busy) return;
+    pushTry.busy = true; pushTry.text = ''; render();
+    pushTest().then(r => { pushTry.busy = false; pushTry.ok = r.ok; pushTry.text = r.text; render(); });
+    return;
+  }
+  if (act === 'so-blocked') { pushTry.text = ''; state.screen = 'blocked'; commit(); return; }
 }

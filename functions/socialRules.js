@@ -93,6 +93,7 @@ function pushText(kind, name, x) {
     const how = x && x.how === 'timeout' ? (x.res === 'win' ? ` ${n} missed two moves.` : ' Two moves missed in a row.') : '';
     return { title: x && x.res === 'win' ? `You beat ${n}!` : x && x.res === 'loss' ? `${n} won` : `A draw with ${n}`, body: (x && x.res === 'win' ? 'You won the daily game.' : x && x.res === 'loss' ? 'The daily game is over.' : 'The daily game ended level.') + how };
   }
+  if (kind === 'test') return { title: 'Notifications are on', body: "This is a test from Tic Tac Chaos. You'll get one like it when it's your move." };
   if (kind === 'friend') return { title: 'Friend request', body: `${n} wants to be friends on Tic Tac Chaos.` };
   if (kind === 'friended') return { title: 'New friend', body: `${n} accepted your friend request.` };
   return { title: 'Tic Tac Chaos', body: n };

@@ -992,7 +992,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .sthc.none { background: transparent; }
 .cc .sthc > b { font: 400 30px/1 'Bangers', sans-serif; letter-spacing: .02em; color: #161210; }
 .cc .sthc.none > b { color: #b9ab9b; }
-.cc .sthc > small { font: 400 12px 'Comic Neue', sans-serif; color: #4a3f36; }
+.cc .sthc > small { font: 700 14px 'Comic Neue', sans-serif; color: #4a3f36; }   /* the win % under the count */
 .cc .sthc .stmk { position: absolute; left: 50%; transform: translateX(-50%); padding: 1px 6px; border: 2px solid #161210; font: 700 11px/1.2 'Comic Neue', sans-serif; text-transform: uppercase; white-space: nowrap; font-style: normal; z-index: 2; }
 .cc .sthc .stmk.op { top: 3px; background: #35c4e0; }
 .cc .sthc .stmk.fw { bottom: 3px; background: #f6c21b; }

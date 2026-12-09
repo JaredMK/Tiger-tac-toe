@@ -13,6 +13,8 @@ import { esc, state } from '../app.js';
 import { CHEV, toon } from '../art.js';
 import { bubble, panel } from '../comic.js';
 import { pushSupported } from '../../net/push.js';
+// The test notification's answer (net/push.js pushTest), shown under its button until the screen is left.
+export const pushTry = { busy: false, text: '', ok: false };
 import { findVisible } from '../../net/matchmaking.js';
 import { seeking } from '../../net/daily.js';
 import { joinCode } from '../../net/room.js';
@@ -123,7 +125,9 @@ export function renderBlocked() {
     <h3 class="hh"><span>Who can challenge me</span></h3>
     <div class="sopick" role="radiogroup" aria-label="Who can challenge me">${PRIVACY.map(([v, l]) => `<button class="pk${social.privacy === v ? ' on' : ''}" role="radio" aria-checked="${social.privacy === v}" data-act="so-privacy" data-v="${v}">${l}</button>`).join('')}</div>
     ${pushSupported() ? `<h3 class="hh"><span>Daily game notifications</span></h3>
-    <div class="sonotif">${NOTIFY.map(([k, l]) => { const on = social.notify[k] !== false; return `<div class="setrow"><span class="setname">${l}</span><span class="setctl"><button class="pk${on ? ' on' : ''}" data-act="so-notify" data-k="${k}" data-v="on" aria-pressed="${on}">On</button><button class="pk${on ? '' : ' on'}" data-act="so-notify" data-k="${k}" data-v="off" aria-pressed="${!on}">Off</button></span></div>`; }).join('')}</div>` : ''}
+    <div class="sonotif">${NOTIFY.map(([k, l]) => { const on = social.notify[k] !== false; return `<div class="setrow"><span class="setname">${l}</span><span class="setctl"><button class="pk${on ? ' on' : ''}" data-act="so-notify" data-k="${k}" data-v="on" aria-pressed="${on}">On</button><button class="pk${on ? '' : ' on'}" data-act="so-notify" data-k="${k}" data-v="off" aria-pressed="${!on}">Off</button></span></div>`; }).join('')}</div>
+    <div class="sorow"><span class="sonm ro">Test notification</span><span class="sobtns">${pill('so-pushtest', pushTry.busy ? 'Sending…' : 'Send', pushTry.busy ? ' disabled' : '')}</span></div>
+    <p class="sohint" aria-live="polite">${pushTry.text ? esc(pushTry.text) : '&nbsp;'}</p>` : `<p class="sohint">Daily game notifications come to the iPhone app. The website gets none.</p>`}
     <h3 class="hh"><span>Blocked players</span><small>${list.length || ''}</small></h3><div class="solist">${list.length ? list.map(b => `<div class="sorow"><span class="sonm ro">${esc(b.name)}</span><span class="sobtns">${pill('so-unblock', 'Unblock', uidA(b.uid, b.name))}</span></div>`).join('') : '<p class="sohint">Nobody is blocked.</p>'}</div>
     <p class="sohint">A blocked player can't challenge you, send you a friend request or find you in search.</p></div></main>`;
 }

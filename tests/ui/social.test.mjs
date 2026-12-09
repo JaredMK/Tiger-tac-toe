@@ -211,3 +211,13 @@ test('a search already answered, or one that can only narrow a full answer, is a
     assert.equal(n, 1, 'one call in all');
   } finally { C.setCall(was); C.setFb(fb0); S.searchInput(''); }
 });
+
+test('push: the Challenges screen on the web says notifications are the app\'s; the test notification\'s words', () => {
+  signIn(); seed();
+  const pr = V.renderBlocked();
+  assert.match(pr, /come to the iPhone app/);
+  assert.ok(!acts(pr).includes('so-pushtest'), 'no test button without the app');
+  const t = SOC.pushText('test', '', {});
+  assert.match(t.title, /Notifications are on/);
+  assert.match(t.body, /your move/);
+});

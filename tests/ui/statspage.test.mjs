@@ -17,7 +17,7 @@ const SP = await import('../../src/ui/screens/statspage.js');
 const { state } = await import('../../src/ui/app.js');
 
 const own = ['X', 'X', 'X', null, 'O', null, null, null, 'O'];
-const ps = [1, 2, 3, 4].reduce((s, k) => E.addEntry(s, { at: k, res: k < 4 ? 'win' : 'loss', side: 'X', own, pf: k > 1 ? { o: 4, fw: 0, d: k === 3 ? 2 : 0, m: k === 2 ? 1 : 0 } : null }), null);
+const ps = [1, 2, 3, 4].reduce((s, k) => E.addEntry(s, { at: k, res: k < 4 ? 'win' : 'loss', side: 'X', own, pf: k > 1 ? { o: 4, fw: 0, d: k === 3 ? 2 : 0, m: k === 2 ? 1 : k === 3 ? -1 : 0 } : null }), null);
 const user = { username: 'Sam', joined: 1, wins: 3, losses: 1, draws: 0, friend: { wins: 0, losses: 0, draws: 0 }, minis: { ttt: { won: 6, lost: 1 }, c4: { won: 1, lost: 5 }, hilo: { won: 1, lost: 0 } }, local: { wins: 2, losses: 0, draws: 0 }, lminis: { ttt: { won: 2, lost: 0 } }, ps };
 Object.assign(state, E.newMatch(E.makeRng('sp'), { games: ['ttt'] }), { screen: 'profile', online: null });
 
@@ -32,11 +32,12 @@ test('someone else\'s stats page: the record over all games, the mini-games pick
   assert.match(html, /<small>Worst<\/small>.*?<b>Four in a Row<\/b><span>17% won<\/span>/s);
   assert.match(html, /<small>Least played<\/small>.*?<b>Higher\/Lower<\/b>/s);
   assert.equal((html.match(/class="sthc/g) || []).length, 9, 'nine squares');
-  assert.match(html, /aria-label="top left: 100% won of 4"/);
-  assert.match(html, /aria-label="centre: 0% won of 4"[^>]*>[\s\S]*?Opens<\/i>/, 'the centre: always lost here, always opened first');
+  assert.match(html, /aria-label="top left: 4 won, 100% of 4">\s*<b>4<\/b><small>100%<\/small>/, 'the wins counted, the win % under them');
+  assert.match(html, /aria-label="centre: 0 won, 0% of 4"[^>]*>[\s\S]*?Opens<\/i>/, 'the centre: always lost here, always opened first');
+  assert.doesNotMatch(html, /Win % is squares won/); assert.doesNotMatch(html, /<small>all games<\/small>/); assert.doesNotMatch(html, /<small>4 matches<\/small>/);
   assert.match(html, /Opens with<\/b> centre <small>\(100% of 3 matches\)/);
   assert.match(html, /Wins first<\/b> top left/);
-  assert.match(html, /<small>Comebacks<\/small><b class="stbig">1<\/b><span>wins from 1 time behind<\/span>/);
+  assert.match(html, /<small>Comebacks<\/small><b class="stbig">1<\/b><span>of 1 match from match point down<\/span>/);
   assert.match(html, /<small>Match point<\/small><b class="stbig">100%<\/b><span>1 of 1 closed out<\/span>/);
   assert.match(html, /<small>Win streak<\/small><b class="stbig">3<\/b><span>best · now 0<\/span>/);
   assert.match(html, /Game history and opponents are private/);
@@ -62,7 +63,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   P.setProf({ uid: 'me', own: true, user: Object.assign({}, user, { local: undefined, lminis: undefined }), local: { wins: 2, losses: 0, draws: 0, minis: { ttt: { won: 2, lost: 0 } } }, hist, opps: oppsAll.slice(0, 3), oppsAll, view: 'all', back: 'menu' });
   A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Sam' }, active: null, ready: true });
   const html = P.renderProfile();
-  assert.match(html, /<b>My Profile<\/b><small>Sam<\/small>/);
+  assert.match(html, /<div class="ttl"><b>Sam<\/b><\/div>/, 'the username alone at the top');
   // top to bottom: the three buttons, each with its taste right under it
   const at = t => { const i = html.indexOf(t); assert.ok(i >= 0, t); return i; };
   const order = ['data-act="prof-hist"', 'class="hlist phrecent"', 'data-act="prof-stats"', 'class="pcard rec phrec"', 'data-act="prof-friends"', 'class="popps phfriend"', 'class="acctrow"'].map(at);
@@ -71,7 +72,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   assert.match(html, /<button class="pn c fr" data-act="prof-stats"[^>]*><b>Stats<\/b><\/button>/);
   assert.match(html, /<button class="pn r" data-act="prof-friends"[^>]*><b>Friends<i class="sobadge" aria-label="1 friend request">1<\/i><\/b><\/button>/, 'a friend request waiting: counted on Friends');
   assert.deepEqual([...html.matchAll(/data-act="hist-open" data-id="(\w+)"/g)].map(m => m[1]), ['g5', 'g4', 'g3'], 'the 3 most recent games');
-  assert.match(html, /<small>All games<\/small><b>5-1-0<\/b><small>wins-losses-draws · 6 games<\/small>/, 'the overall record, every game');
+  assert.match(html, /<small>vs Human<\/small><b>3-1-0<\/b><small>wins-losses-draws · 4 games<\/small>/, 'the record against people first');
   assert.match(html, /class="popps phfriend"><button class="popp" data-act="profile" data-uid="f2" data-name="Riley"[^>]*><b class="prk">★<\/b><span class="pnm">Riley<small class="ptagl">most played<\/small><\/span><b class="pr">7-4-0<\/b>/, 'the friend played most (a stranger played more is not a friend)');
   for (const gone of ['class="sthm"', 'Top opponents', 'class="ptabs"', 'Friend requests']) assert.ok(!html.includes(gone), gone + ': on its own page now');
   assert.equal(P.topFriend({ oppsAll: [opp('s1', 'Stranger', 1, 0)] }), null);
@@ -109,4 +110,14 @@ test('Back from a page under the profile returns to the hub; a game opened from 
   assert.match(src, /hist\.from === 'profile' \? 'profile' : 'profhist'/);
   assert.deepEqual(P.SUB_SCREENS, ['profhist', 'profstats', 'proffriends']);
   for (const s of P.SUB_SCREENS) { state.screen = s; await P.openProfile('me'); assert.equal(state.screen, 'profile', s + ': back to the hub, nothing fetched again'); }
+});
+test('vs Human first: the tab picked by default, and every section reads the numbers of the tab picked', () => {
+  A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Jared' }, active: null, ready: true });
+  const pso = E.addEntry(null, { at: 1, res: 'win', side: 'X', own: ['X', null, null, null, null, null, null, null, null] });
+  P.setProf({ uid: 'u2', own: false, user: Object.assign({}, user, { pso }), back: 'menu' });
+  const html = P.renderProfile();
+  assert.match(html, /data-act="pview" data-v="online">vs Human<\/button>/); assert.match(html, /class="seg on"[^>]*data-v="online"/);
+  assert.match(html, /<small>vs Human record<\/small><b>3-1-0<\/b>/);
+  assert.match(html, /aria-label="top left: 1 won, 100% of 1"/, 'the board: the vs Human matches alone');
+  assert.match(html, /<span>7 squares<\/span>/, 'the mini-games: Tic-Tac-Toe vs Human alone (6 won, 1 lost)');
 });

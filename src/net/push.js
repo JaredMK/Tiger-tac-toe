@@ -56,3 +56,27 @@ export async function pushStop() {
   if (!t) return;
   try { await call('unregisterPush', { token: t }); } catch (e) { /* (the token stays: the next account's register replaces nothing, but the server drops tokens APNs refuses) */ }
 }
+// The test notification (December 2026, Settings → Challenges): asks for the permission if never asked, registers this
+// phone's token again and has the server send a notification to this phone (functions/index.js pushCheck),
+// so a player sees at once why nothing arrives. Answers a line to show: { ok, text }.
+export async function pushTest() {
+  const P = plugin();
+  if (!P) return { ok: false, text: 'Notifications work in the iPhone app only.' };
+  let st;
+  try {
+    st = (await P.checkPermissions()).receive;
+    if (st === 'prompt' || st === 'prompt-with-rationale') { noteAsked(); st = (await P.requestPermissions()).receive; }
+  } catch (e) { return { ok: false, text: 'Could not check notifications on this phone.' }; }
+  if (st !== 'granted') return { ok: false, text: 'Notifications are off. Turn them on in iPhone Settings → Tic Tac Chaos → Notifications.' };
+  let t = null;
+  try { const r = await P.getToken(); t = r && r.token; } catch (e) { return { ok: false, text: 'This phone could not get a notification token (' + String((e && e.message) || e).slice(0, 80) + ').' }; }
+  if (!t) return { ok: false, text: 'This phone could not get a notification token.' };
+  await send(t);
+  try {
+    const r = (await call('pushCheck', { token: t })) || {};
+    if (r.reason === 'rate') return { ok: false, text: 'Wait a minute and try again.' };
+    if (!r.here) return { ok: false, text: 'This phone is not registered with your account yet. Try again.' };
+    if (r.ok) return { ok: true, text: 'Sent. It should arrive in a few seconds.' };
+    return { ok: false, text: 'The notification was refused: ' + (r.error || 'unknown error') + '.' };
+  } catch (e) { return { ok: false, text: 'Could not reach the server.' }; }
+}
