@@ -79,7 +79,7 @@ const reportText = (r, env) => `Tic Tac Chaos (${env}): ${r.byName || 'a player'
 function pushText(kind, name, x) {
   const n = String(name || 'Someone').slice(0, 16);
   if (kind === 'challenge') return { title: `${n} challenges you!`, body: 'Tap to accept. The challenge ends in 5 minutes.' };
-  if (kind === 'dchallenge') return { title: `${n} challenges you to a daily game!`, body: 'A day a move. Tap to accept: the challenge stays open 3 days.' };
+  if (kind === 'dchallenge') return { title: `${n} challenges you to a game!`, body: 'Click here to accept.' };
   if (kind === 'turn') return { title: 'Your move', body: x && x.n > 1 ? `Your move against ${n}. ${x.n} games are waiting for you.` : `Your move against ${n}.` };
   if (kind === 'dstart') {                                      // a daily game began (a challenge accepted, a code joined, Daily Random paired): who, and whose move
     const go = x && x.mine ? 'Your move.' : `${n} moves first.`;
