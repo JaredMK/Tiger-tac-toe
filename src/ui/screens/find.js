@@ -11,9 +11,10 @@ import { fmtClock } from '../clock.js';
 import { RATINGS_ENABLED } from '../config.js';
 import { record } from './profile.js';
 import { seeking } from '../../net/daily.js';
+import { acceptShuffle } from '../../net/social.js';
 
 export function renderIntro() {
-  const sh = !mmIntro ? startShuffle() : null;
+  const sh = !mmIntro ? (startShuffle() || acceptShuffle()) : null;   // (the host's Start, or a challenge's Accept)
   if (sh) return `<div class="vsintro shuffle" role="dialog" aria-label="Drawing sides"><div class="vscard"><h2 class="vstitle">Drawing sides…</h2><div class="vsp"><span class="vsflip a">${toon('X')}${toon('O')}</span><b>${esc(sh.a)}</b></div><div class="vsmid">VS</div><div class="vsp"><span class="vsflip b">${toon('O')}${toon('X')}</span><b>${esc(sh.b)}</b></div>
     <p class="hint">Starting the match…</p></div></div>`;   // the host's Start, at once: the sides drawn while the server makes the match (net/room.js startShuffle)
   if (!mmIntro || state.screen !== 'board') return '';

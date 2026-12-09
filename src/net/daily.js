@@ -102,10 +102,12 @@ export function agoText(t, at) {
 }
 
 // Open one: from the list, a push, Next game. A live match under way is never left by this (the caller asks first).
-export async function openDaily(id) {
+// made: { side } for a game the server has just made and named this player's side in its answer (an accepted challenge,
+// December 2026): opened at once, never waiting for its entry to reach this phone's list.
+export async function openDaily(id, made) {
   const g = daily[id];
-  if (!g) { if (!(await connectQuiet())) return; }
-  const e = daily[id];
+  if (!g && !made) { if (!(await connectQuiet())) return; }
+  const e = made && !daily[id] ? { side: made.side, seq: 0, seen: 0 } : daily[id];
   if (!e || (e.side !== 'X' && e.side !== 'O')) { setMenuNote('That game is no longer there.'); state.screen = 'games'; commit(); return; }
   if (state.online && state.online.kind === 'mm' && state.online.game === id) { state.screen = 'board'; commit(); return; }
   if (resumable && resumable.game && resumable.game !== id) { setMenuNote('Finish your live match first: it is in Active Games.'); state.screen = 'games'; commit(); return; }   // (a live match held for Resume is never dropped by opening a daily game: its clock is running)

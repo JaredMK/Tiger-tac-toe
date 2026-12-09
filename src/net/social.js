@@ -10,7 +10,9 @@
 import { fb, call, warm } from './connect.js';
 import { connectQuiet, loggedIn, savePref } from './accounts.js';
 import { enterChallengeRoom } from './room.js';
-import { openDailySoon } from './daily.js';
+import { openDaily, openDailySoon } from './daily.js';
+import { shortIntro } from './matchmaking.js';
+import { acct } from './accounts.js';
 import { SND } from '../audio/sound.js';
 import { commit, state } from '../ui/app.js';
 import { render } from '../ui/render.js';
@@ -31,11 +33,21 @@ export let social = blank();
 export let search = { q: '', busy: false, users: null, msg: '' };
 export let sent = null;            // { id, to, name, exp, state: 'pending'|'accepted'|'declined'|'expired'|'cancelled'|'failed'|'error', msg }
 export let answering = null;       // a challenge id being accepted (its buttons busy)
+// Accept, shown at once (December 2026): the side reveal comes up drawing the sides (both names) the moment Accept is
+// tapped, while the server makes the game, and stays until the real "You are X/O" takes its place (or the answer is no).
+let drawing = null;
+export function acceptShuffle() {
+  if (!drawing) return null;
+  const o = state.online, loading = !!(o && drawing.game && o.game === drawing.game && o.introFor !== o.game);   // (entered, its record not here yet: matchmaking.js onGameValue)
+  if ((answering || loading) && Date.now() - drawing.at < 15000) return drawing;
+  drawing = null;
+  return null;
+}
 export let note = '';              // a line on the Play a Friend screen (a request sent, a refusal)
 export let reportFor = null;       // the report dialog: { uid, name, where, ch, why, note, block, state: 'edit'|'busy'|'done'|'error' }
 let offs = [];
 
-export function socialReset() { searchMemo = new Map(); pend = {}; social = blank(); search = { q: '', busy: false, users: null, msg: '' }; sent = null; answering = null; note = ''; reportFor = null; offs = []; seenIn = new Set(); primed = false; }
+export function socialReset() { searchMemo = new Map(); pend = {}; social = blank(); search = { q: '', busy: false, users: null, msg: '' }; sent = null; answering = null; drawing = null; note = ''; reportFor = null; offs = []; seenIn = new Set(); primed = false; }
 // The account's nodes, followed while it is signed in (net/accounts.js onAuthUser: the offs go with its other listeners).
 export function listenSocial(uid) {
   const on = (path, key) => fb.m.onValue(fb.m.ref(fb.db, path), s => { social[key] = s.val() || {}; changed(key); }, () => {});
@@ -51,6 +63,7 @@ function changed(key) {
     const ids = Object.keys(social.chIn);
     if (primed && ids.some(id => !seenIn.has(id))) SND.play('yourTurn');
     seenIn = new Set(ids); primed = true;
+    if (ids.length) warm(['challengeRespond']);           // (a challenge waiting: its Accept's call woken now, with this phone's sign-in and connection for it)
   }
   if (key === 'chOut') {                                   // a daily challenge accepted: the "sent" line gives way to the news (once, never for those accepted before the page)
     const acc = Object.entries(social.chOut).filter(([, c]) => c && c.kind === 'daily' && c.status === 'accepted');
@@ -209,16 +222,17 @@ export async function answer(id, yes) {
   if (answering) return;
   const c = incoming().find(x => x.id === id);
   if (!yes) { await soon([[`chIn/${id}`, null]], 'challengeRespond', { id, accept: false }, () => ''); return; }   // (declined: off the list at once)
-  answering = id; note = ''; render();
+  answering = id; note = ''; drawing = { a: (acct.profile && acct.profile.username) || 'You', b: (c && c.name) || 'Friend', at: Date.now() }; render();
   try {
     if (!(await connectQuiet())) throw new Error('offline');
     const r = await call('challengeRespond', { id, accept: true });
     answering = null;
-    if (r && r.ok && r.code) { enterChallengeRoom(r.code, 'guest'); return; }
-    if (r && r.ok && r.daily && r.game) { await openDailySoon(r.game); return; }   // (a daily game: made at once, into it)
+    if (r && r.ok && r.code) { drawing = null; enterChallengeRoom(r.code, 'guest'); return; }
+    if (r && r.ok && r.daily && r.game) { drawing.game = r.game; shortIntro(); if (r.side === 'X' || r.side === 'O') await openDaily(r.game, { side: r.side }); else await openDailySoon(r.game); return; }   // (a daily game: made at once, into it; its side in the answer, so no wait for the list)
+    drawing = null;
     if (r && r.reason && WHY[r.reason]) { note = WHY[r.reason](c ? c.name : ''); render(); return; }
     note = r && r.reason === 'expired' ? `${c ? c.name + "'s" : 'That'} challenge ran out.` : 'That challenge is no longer open.';
-  } catch (e) { answering = null; note = (e && e.details && e.details.update) ? 'Update the game to play this challenge.' : 'No connection. Try again.'; }
+  } catch (e) { answering = null; drawing = null; note = (e && e.details && e.details.update) ? 'Update the game to play this challenge.' : 'No connection. Try again.'; }
   render();
 }
 

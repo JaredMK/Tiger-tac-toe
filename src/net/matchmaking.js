@@ -262,9 +262,14 @@ function showIntro(pub) {
   for (const s of ['X', 'O']) { const p = pub.players[s] || {}; players[s] = friend ? { name: p.name } : p; }   // (a friend room's match: no Find Match record)
   showSides(players, state.online.me);
 }
+// After the sides were already being drawn on screen while the match was made (an accepted challenge: net/social.js
+// acceptShuffle), the reveal itself is half as long: the player has watched the draw (December 2026).
+let introShort = false;
+export function shortIntro() { introShort = true; }
 export function showSides(players, me) {
   mmIntro = { players, me: me || null };
-  clearTimeout(introTimer); introTimer = setTimeout(closeIntro, ANIM.mode === 'speed' ? dur(INTRO_MS) : INTRO_MS);   // (Speed: 1.5 s at its default pace)
+  const ms = introShort ? INTRO_MS / 2 : INTRO_MS; introShort = false;
+  clearTimeout(introTimer); introTimer = setTimeout(closeIntro, ANIM.mode === 'speed' ? dur(ms) : ms);   // (Speed: 1.5 s at its default pace)
 }
 export function closeIntro() {
   clearTimeout(introTimer); introTimer = null;
