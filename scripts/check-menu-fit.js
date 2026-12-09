@@ -31,7 +31,11 @@ srv.listen(0, '127.0.0.1', async () => {
         await p.reload(); await p.waitForSelector('main.menu [data-act="games"]:not([disabled])', { timeout: 20000 });
       }
       await p.waitForTimeout(1200);                                   // (the panels' entrances)
-      if (find) await p.evaluate(() => {                              // (the fullest: counts waiting on both Play Human and Active Games)
+      if (find) await p.evaluate(async () => {                        // (the fullest: signed in, a daily game on this player's turn (the Your turn card), counts on Play Human and Active Games)
+        const A = await import('/src/net/accounts.js'), D = await import('/src/net/daily.js'), R = await import('/src/ui/render.js');
+        A.acct.user = A.acct.user || { uid: 'me' }; A.acct.profile = Object.assign(A.acct.profile || {}, { username: 'Maximilian_Long' });
+        D.setDaily({ g1: { opp: 'u1', oppName: 'Maximilian_Longname', side: 'X', turn: 'me', dl: Date.now() + 6 * 3600000, sq: 'X...O....', seq: 3, upd: Date.now() }, g2: { opp: 'u2', oppName: 'Bea', side: 'O', turn: 'me', dl: Date.now() + 9 * 3600000, sq: '.........', seq: 1, upd: Date.now() } });
+        R.render(); await new Promise(ok => setTimeout(ok, 900));
         for (const a of ['human-go', 'games']) { const b = document.querySelector(`main.menu [data-act="${a}"] b`); if (b && !b.querySelector('.sobadge')) b.insertAdjacentHTML('beforeend', '<i class="sobadge">3</i>'); }
         dispatchEvent(new Event('resize'));
       });

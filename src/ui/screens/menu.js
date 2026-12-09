@@ -28,13 +28,24 @@ export function renderMenu() {
   const first = !held && !resumable && !activeElsewhere() && !acctLoading && !(acct.user && !acct.ready) && !acct.user && !pendingMe() && firstVisit(null);   // a first visit (ui/onboard.js): one big Play alone, straight onto the starter board, and a small Log in; never with an account in or coming back
   return `<main class="scr menu cc loud${first ? ' first' : ''}">${rays()}${menuTop(first)}<div class="menu-card">
     <h1 class="title ccpunch"><span class="sr">Tic Tac Chaos</span><span class="ttop wob" aria-hidden="true">${'TIC TAC'.split('').map((c, k) => c === ' ' ? '<span>&nbsp;</span>' : `<span style="animation-delay:${(k * .09).toFixed(2)}s">${c}</span>`).join('')}</span><span class="chaos wob">${burstSvg('CHAOS!', 'w', 300, 150, 54)}</span></h1>
-    <div class="ccpals" aria-hidden="true"><span class="pal X">${toon('X')}</span>${bubble(first ? 'Welcome!' : "Who's playing?", '', 'ccpunch')}<span class="pal O">${toon('O')}</span></div>${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
+    ${first ? `<div class="ccpals" aria-hidden="true"><span class="pal X">${toon('X')}</span>${bubble('Welcome!', '', 'ccpunch')}<span class="pal O">${toon('O')}</span></div>` : DEMO ? '' : turnCard()}${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
     ${first ? `${panel('first-go', 'Play!', { tag: 'First time? Play here', cls: 'k firstgo', k: 2, aria: 'First time? Play here: you against the computer' })}
     <button class="firstlog" data-act="login" style="--k:4">Have an account? <b>Log in</b></button>` : `${DEMO && held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
     ${DEMO ? `${panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 })}
     ${storeLink('c', 3)}` : playPanels()}`}
     ${first ? '' : `<div class="ccsmall">${smallPanel('howto', CICON.help, 'How to play', { k: 5 })}${smallPanel('settings', CICON.cog, 'Settings', { cls: 'w fr', k: 6 })}</div>`}
   </div><div class="menu-foot"><a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
+}
+// Your turn (December 2026, in place of the "Who's playing?" pals): a daily game waiting on this player, its opponent
+// and time left, and Play straight into the one nearest its deadline (the in-game menu's Play, ui/mini.js; the same
+// `pause-jump`); nothing when no game waits on them.
+const turnsNow = () => (loggedIn() ? dailyGroups().mine.filter(g => !g.over) : []);
+function turnCard() {
+  const due = turnsNow(), g = due[0];
+  if (!g) return '';
+  const who = due.length === 1 ? `vs ${esc(g.oppName || 'your opponent')}` : `in ${due.length} games`;
+  const left = g.dl ? ` · ${leftText(g.dl - Date.now())}` : '';
+  return `<button class="ytcard" data-act="pause-jump" data-id="${esc(g.id)}" style="--k:1" aria-label="Your turn ${who.replace(/<[^>]*>/g, '')}${left}: play"><i class="ytdot" aria-hidden="true"></i><span class="yttx"><b>Your turn</b><small>${who}${left}</small></span><em>Play ›</em></button>`;
 }
 // The ways to play (December 2026 rework): Play Computer; Play Human (Live or Daily: Random, Challenge a friend, Invite
 // with a code, and Join with a code; the challenges and friend requests waiting counted on it); Active Games (every live,
@@ -46,7 +57,7 @@ function playPanels() {
   const due = dailyGroups().mine.filter(g => !g.over && g.dl).map(g => g.dl).sort((a, b) => a - b)[0];   // (your move somewhere: the soonest deadline, "23h left", beside the badge)   // (Active Games: its games waiting and the challenges to answer; friend requests: the badge on the name, menuTop)
   return `${panel('cpu-go', 'Play Computer', { tag: '1 player', cls: 'k', k: 2 })}
     ${panel('human-go', 'Play Human', { tag: '2 players', cls: 'r fr', k: 3 })}
-    ${panel('games', `Active Games${badge(nw)}`, { tag: due ? leftText(due - Date.now()) : na ? `${na} going` : nd ? `${nd} finished` : nw ? 'challenges' : 'none yet', cls: `y${na || nw ? '' : ' none'}`, k: 4, attrs: na || nw ? '' : ' disabled aria-disabled="true"' })}`;   // (a challenge to answer opens it too)
+    ${panel('games', `Active Games${badge(nw)}`, { tag: turnsNow().length ? `${na} going` : due ? leftText(due - Date.now()) : na ? `${na} going` : nd ? `${nd} finished` : nw ? 'challenges' : 'none yet', cls: `y${na || nw ? '' : ' none'}`, k: 4, attrs: na || nw ? '' : ' disabled aria-disabled="true"' })}`;   // (a challenge to answer opens it too)
 }
 // The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).
 export let acctLoading = false;                     // a returning player's account is being fetched at start

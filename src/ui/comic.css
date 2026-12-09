@@ -180,6 +180,19 @@ main.scr.cc { overflow: clip; }
 .cc .ccpals .pal.O .pc { animation-delay: -.9s; }
 .cc .ccpals .bub { animation-delay: .5s; }
 .cc .menu-card > .pn { height: clamp(58px, calc(10 * var(--u)), 78px); }
+/* Your turn (December 2026, in place of "Who's playing?": ui/screens/menu.js turnCard): a white skewed card like the in-game
+   menu's Play (.pmjump), a pulsing red dot, who and the time left, and a red Play; only while a daily game waits on this player. */
+.cc .menu-card > .ytcard { display: flex; align-items: center; gap: 10px; min-height: clamp(54px, calc(9 * var(--u)), 62px); margin: -2px 6px 2px 0; padding: 6px 10px 6px 14px;
+  border: 3.5px solid var(--ink); background: #fff; box-shadow: 5px 5px 0 var(--ink); transform: skew(var(--cc-skew)); color: var(--ink); text-align: left; cursor: pointer;
+  transition: transform .07s, box-shadow .07s; -webkit-tap-highlight-color: transparent; animation: ccinR .45s cubic-bezier(.2, 1.3, .4, 1) backwards; animation-delay: calc(140ms + var(--k, 0) * 80ms); }
+.cc .menu-card > .ytcard:active { transform: skew(var(--cc-skew)) translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+.cc .ytcard > * { transform: skew(7deg); }
+.cc .ytcard > .ytdot { flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
+.cc .ytcard > .yttx { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.cc .ytcard > .yttx > b { font: 400 22px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding-top: 2px; }
+.cc .ytcard > .yttx > small { max-width: 100%; font: 700 15px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .2em; }
+.cc .ytcard > em { flex: none; font: 400 21px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 7px 11px 4px; background: var(--x); color: #fff; border: 3px solid var(--ink); }
+.scr.menu.cc[data-fit] .menu-card > .ytcard { min-height: 50px; padding-top: 4px; padding-bottom: 4px; }
 .cc.menu.first .menu-card > .pn.firstgo { height: clamp(84px, calc(15 * var(--u)), 112px); }
 .cc.menu.first .menu-card > .pn.firstgo > b { font-size: clamp(42px, 12vw, 56px); }   /* a first visit's one big Play (ui/onboard.js) */
 /* A first visit's menu (December 2026): the one Play and, under it, a small Log in link for a returning player: a quiet
