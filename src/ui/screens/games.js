@@ -5,7 +5,7 @@
 // Then the daily games finished lately, with Rematch. The main menu's Active Games is greyed out while none is under way.
 import { dailyGroups, agoText, leftText, now, seeking, dailyAny, dailyDone, dailyCodes, checkDailyCodes, dailyUnseen } from '../../net/daily.js';
 import { activeElsewhere, resumable, resumeBusy } from '../../net/matchmaking.js';
-import { holdingLocal } from '../../net/tracking.js';
+import { heldMatch } from '../../net/tracking.js';
 import { acct, loggedIn } from '../../net/accounts.js';
 import { fb } from '../../net/connect.js';
 import { incoming, note, outgoing } from '../../net/social.js';
@@ -61,9 +61,10 @@ function liveRead(g) {
 }
 // The computer game (held: left for the menu, or from the last visit).
 function cpuGame() {
-  if (!holdingLocal() || !Array.isArray(state.squares)) return null;
-  const me = state.setup.human === 'O' ? 'O' : 'X';
-  return { me, turn: state.turn === me ? 'me' : 'them', sq: state.squares.map(q => (q && q.owner === 'X' ? 'X' : q && q.owner === 'O' ? 'O' : '.')).join('') };
+  const m = heldMatch();                                          // (in the page, or parked aside while another game is open: net/tracking.js)
+  if (!m || !Array.isArray(m.squares)) return null;
+  const me = m.setup.human === 'O' ? 'O' : 'X';
+  return { me, turn: m.turn === me ? 'me' : 'them', sq: m.squares.map(q => (q && q.owner === 'X' ? 'X' : q && q.owner === 'O' ? 'O' : '.')).join('') };
 }
 // What the main menu's Active Games counts: the games under way (and a search), and those waiting on this player.
 export function activeCount() {

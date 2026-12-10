@@ -30,7 +30,7 @@ import {
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupOpen, setLineupOpen } from './lineup.js';
 import { askAct } from './acctask.js';
-import { abandonHeld, continueHeld, holdingLocal, devAct, devStep, noteHelp, noteLeave, noteRematch, reportLocal, trackEnd, trackLeft, trackStart } from '../net/tracking.js';
+import { abandonHeld, continueHeld, holdingLocal, isParked, parkLocal, devAct, devStep, noteHelp, noteLeave, noteRematch, reportLocal, trackEnd, trackLeft, trackStart } from '../net/tracking.js';
 import { markMine } from '../net/owner.js';
 import {
   RNG, advOpen, app, commit, cpuPlan, cpuTimer, flashReady, menuNote, menuOpen, menuStep, save, setAdvOpen,
@@ -93,13 +93,20 @@ export let joinAsk = null;                             // a shared link opened d
 // Continue match) is lost by anything that starts another match. Every new-match path goes through guardNew: with a saved
 // match, the question first; Keep playing (the default) goes back into the saved match, Start new gives it up (reported
 // as closed, as before) and then starts. Paths: Play (the first visit's), Play Computer's Start and Same phone's Start,
-// Practice, Find Match, hosting a room, joining a room (the form and a link), the alert's Find Match link.
+// Practice. (Find Match, hosting or joining a room, daily games and challenges put it aside instead: below.)
 export let newAsk = null;                              // { go }: what Start new goes on to do
 export const setNewAsk = v => { newAsk = v; };
-export function guardNew(go) {
+// December 2026 (Jared): only a new LOCAL match (local = true: Play Computer, Same phone, Practice, the first visit's Play)
+// asks and gives the held match up; an online or daily game opened instead puts it aside (parkLocal) and it waits in
+// Active Games for Continue.
+export function guardNew(go, local = false) {
+  if (!local && !isParked() && liveHere()) { parkLocal(); go(); return; }
   if (!holdingLocal()) { go(); return; }
+  if (!local) { go(); return; }                         // (already parked: nothing in the page to lose)
   newAsk = { go }; SND.play('tap'); render();
 }
+// A local match in the page, under way (on the menu or still on its board: the in-game menu's Play into a daily game).
+const liveHere = () => !state.online && !state.practice && !state.winner && Array.isArray(state.squares) && (holdingLocal() || (state.stats && state.stats.id && !state.stats.sent && ['cpu', 'local'].includes(state.stats.mode)));
 function resumeHeld() {
   if (!continueHeld()) return false;
   if (state.lock != null && !state.winner) { state.screen = 'mini'; state.zoom = state.lock; } else { state.screen = 'board'; state.zoom = null; }
@@ -236,6 +243,7 @@ export function init() {
       const id = el.dataset.id; closeReport(); setMenuOpen(false); setMenuStep('main');
       if (!id) { render(); return; }
       if (state.online && state.online.mode !== 'daily' && !state.winner) { setMenuNote('Finish your live match first.'); render(); return; }
+      if (!state.online) { cpuStop(); settleTurn(state); }   // (from a computer game: stopped and settled where it stands, then put aside, guardNew)
       guardNew(() => openDaily(id)); return;
     }
     if (act === 'pause-games') { closeReport(); leaveForLater(cpuStop, settleTurn, 'menu'); return; }   // the in-game menu: Go home, the match left as it is (net/daily.js leaveForLater)
@@ -285,11 +293,11 @@ export function init() {
     } else if (act === 'resume') {               // the main menu: back into the online match this phone was playing (held at the page's load)
       resumeMatch();
     } else if (act === 'first-go') {             // a first visit's one big Play (ui/onboard.js): straight onto the starter board, no setup, no side reveal, a square glowing to tap
-      guardNew(() => playStarter(true, null, true));
+      guardNew(() => playStarter(true, null, true), true);
     } else if (act === 'cpu-go' && DEMO) {       // the offline demo's menu: a new match at once, you as X against the computer on Easy (no setup screen)
-      guardNew(() => { const v = normCpu(state.setup); v.pick = 'X'; v.level = 'easy'; state.setup.mode = 'two'; state.setup.vs = 'cpu'; playComputer(); });
+      guardNew(() => { const v = normCpu(state.setup); v.pick = 'X'; v.level = 'easy'; state.setup.mode = 'two'; state.setup.vs = 'cpu'; playComputer(); }, true);
     } else if (act === 'cpu-go') {               // the main menu: Play Computer, its setup (You vs Computer, your side, mini-games, level), then Start
-      guardNew(() => { state.setup.mode = 'two'; state.setup.vs = 'cpu'; normSetup(state.setup); normCpu(state.setup); state.screen = 'setup'; setAdvOpen(false); commit(); });   // (a saved match: asked right here, as the player taps to play a new game)
+      guardNew(() => { state.setup.mode = 'two'; state.setup.vs = 'cpu'; normSetup(state.setup); normCpu(state.setup); state.screen = 'setup'; setAdvOpen(false); commit(); }, true);   // (a saved match: asked right here, as the player taps to play a new game)
     } else if (act === 'cside') {                // Play Computer: your side, X, O or Random (drawn at every start)
       normCpu(state.setup).pick = ['X', 'O', 'random'].includes(el.dataset.side) ? el.dataset.side : 'random'; save(); commit();
     } else if (act === 'clevel') {               // Play Computer: the computer's level, Easy, Normal or Hard
@@ -308,7 +316,7 @@ export function init() {
     } else if (act === 'results') {
       if (state.winner) { state.screen = 'win'; state.zoom = null; render(); }
     } else if (act === 'practice') {               // How to Play's Practice: that mini-game alone against the computer on Easy (ui/explainer.js)
-      guardNew(() => practiceStart(el.dataset.t));
+      guardNew(() => practiceStart(el.dataset.t), true);
     } else if (act.startsWith('tpl-')) {           // the setup's Templates row, admin only (ui/screens/setup.js)
       tplAct(act, el);
     } else if (act === 'howto') {
@@ -347,7 +355,7 @@ export function init() {
     } else if (act === 'rand-go') {
       search.from = 'human';               // Play Human's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
       if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('human'); return; } if (seeking && !seekBusy) { showSeek(); return; } dailySeek(); return; }   // (a search already on: its screen)
-      if (activeElsewhere()) openFind(); else guardNew(openFind);
+      guardNew(openFind);
     } else if (act === 'live-open') {             // Active Games: the live match under way (held at the page's load, or left for the menu)
       if (activeElsewhere()) openFind(); else resumeMatch();
     } else if (act === 'dcode-cancel') {          // Active Games: a daily code still open, cancelled (its room closed)
@@ -369,7 +377,7 @@ export function init() {
       socialAct(act, el);
     } else if (act === 'find-go') {
       search.from = state.screen === 'human' ? 'human' : 'menu';               // the main menu: Find Match (or back to the match in progress)
-      if (activeElsewhere()) openFind(); else guardNew(openFind);
+      guardNew(openFind);
     } else if (act === 'search-bot') {           // the search screen's offer, about 20 s alone: the computer (net/matchmaking.js searchBot)
       searchBot();
     } else if (act === 'search-go') {
@@ -490,14 +498,14 @@ export function init() {
       state.confirm = null; commit();
     } else if (act === 'start') {
       if (state.online) { startOnline(); return; }
-      if (state.setup.vs === 'cpu') { guardNew(() => playComputer()); return; }
+      if (state.setup.vs === 'cpu') { guardNew(() => playComputer(), true); return; }
       normLocal(state.setup).p2 = chaosSetup() ? 'cpu' : 'human';   // (Same phone: two people; Super Chaos, were it on: against the computer)
       guardNew(() => {
         seatLocal(state.setup, RNG);
         restrictGames(state.setup.games, visibleTypes());           // never a game this player may not see
         prepDeal(state);
         if (chaosSetup() ? startChaos(state, RNG) : startSame()) { noteBoard(state); trackStart(); if (!state.sc) revealSides(); commit(); }
-      });
+      }, true);
     } else {                                       // a mini-game's own control: its view's actions
       const own = gameAction(act);
       if (own) own(el, e, act);

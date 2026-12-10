@@ -70,7 +70,7 @@ test('no match starts by itself (December 2026): a first visit lands on the menu
   assert.equal(I.autoFirst, undefined, 'the auto-started first match is gone');
   const main = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8'), input = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
   assert.doesNotMatch(main, /autoFirst/);
-  assert.ok(input.includes("guardNew(() => playStarter(true, null, true))"), "Play: the starter match, no side reveal");
+  assert.ok(input.includes("guardNew(() => playStarter(true, null, true), true)"), "Play: the starter match, no side reveal");
   state.online = null; state.screen = 'menu'; state.intro = null;
   state.done = 'X'; state.winner = 'X';                  // (the earlier tests' match: over, so nothing is held)
   assert.ok(playStarter(true, null, true));

@@ -169,7 +169,36 @@ export function quitOnBoot(navType) {
 }
 // A local match under way that the main menu is showing over (held from the last visit, or left on the menu any other way):
 // held for Continue match all the same.
+// Parked (December 2026, Jared: "playing one of my other games should not end the computer game; only a new game against
+// the computer should"): a computer (or Same phone) match held when an online or daily game is opened is put aside whole,
+// in memory and on the device (PARK_KEY), while that game takes the page's one match; Active Games and the main menu still
+// list it (holdingLocal, heldMatch), Continue puts it back (continueHeld → unpark) and only a new local match ends it
+// (abandonHeld: put back, then reported as given up, as before).
+const PARK_KEY = KEY + '.parked';
+let parked = (() => { try { const v = JSON.parse(localStorage.getItem(PARK_KEY)); return v && v.s && Array.isArray(v.s.squares) ? v : null; } catch (e) { return null; } })();
+const parkSave = () => { try { if (parked) localStorage.setItem(PARK_KEY, JSON.stringify(parked)); else localStorage.removeItem(PARK_KEY); } catch (e) { /* no storage */ } };
+export const isParked = () => !!parked;
+export function parkLocal() {
+  if (parked || !liveLocal()) return false;
+  const s = JSON.parse(JSON.stringify(state));
+  s.flash = null; s.done = null; s.spot = null; s.zoom = null; s.confirm = null; s.screen = 'menu';
+  parked = { s, held: heldLocal || { reason: 'closed', at: Number(state.lastAt) || Date.now(), id: state.stats.id, sq: -1 } };
+  heldLocal = null; parkSave();
+  return true;
+}
+function unpark() {
+  if (!parked) return false;
+  const { s, held } = parked;
+  parked = null; parkSave();
+  for (const k of Object.keys(state)) if (!(k in s)) delete state[k];
+  Object.assign(state, s);
+  heldLocal = held;
+  saveNow();
+  return true;
+}
+export const heldMatch = () => (parked ? parked.s : holdingLocal() ? state : null);   // (the held local match, wherever it is kept: Active Games' row)
 export function holdingLocal() {
+  if (parked) return true;
   if (!liveLocal()) return false;
   if (heldLocal && state.stats.id === heldLocal.id) return true;
   if (state.screen !== 'menu' && state.screen !== 'games' && state.screen !== 'human') return false;   // (the menu, or the screens it leads to: Active Games lists it)
@@ -177,12 +206,14 @@ export function holdingLocal() {
   return true;
 }
 export function continueHeld() {
+  if (parked) unpark();
   if (!holdingLocal()) { heldLocal = null; return false; }
   heldLocal = null;
   delete state.stats.hid; delete state.stats.ph;
   return true;
 }
 export function abandonHeld() {
+  if (parked) unpark();
   const h = heldLocal;
   heldLocal = null;
   if (!h || !liveLocal() || state.stats.id !== h.id) return;
