@@ -31,7 +31,7 @@ test('Continue match: a local match left by a reload is listed in Active Games, 
   assert.match(renderMenu(), /data-act="games" style="--k:4"><i class="ptag" aria-hidden="true">1 going/, 'a match under way with the menu over it: Active Games, whichever way it was left');
   T.quitOnBoot('reload');
   state.screen = 'games';
-  assert.match(renderGames(), /data-act="continue" aria-label="Your game against the computer"[\s\S]*vs Computer/);
+  assert.match(renderGames(), /data-act="continue" aria-label="Your game against the computer"[\s\S]*vs <i class="dgcpu"><svg class="cpui"[\s\S]*<\/i>Computer/);
   assert.ok(T.continueHeld()); state.screen = 'board';   // (continued: on its board)
   assert.doesNotMatch(renderMenu(), /1 going/);
   state.screen = 'menu'; T.quitOnBoot('reload'); state.winner = 'X';

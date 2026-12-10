@@ -1029,6 +1029,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .dgtx { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .cc .dgnm { display: flex; align-items: center; gap: 5px; font: 700 16px 'Comic Neue', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cc .dgme { display: inline-block; width: 18px; height: 18px; flex: none; } .cc .dgme .pc { width: 100%; height: 100%; }
+.cc .dgcpu { display: inline-block; width: 20px; height: 20px; flex: none; } .cc .dgcpu .cpui { display: block; width: 100%; height: 100%; }   /* (the computer's icon beside "vs Computer")*/
 .cc .dgtx > small { font: 400 14px 'Comic Neue', sans-serif; color: #4a3f36; }
 .cc .dgurg { font-weight: 700; color: #161210; } .cc .dgurg.low { color: #c2321c; }
 .cc .dgwarn { align-self: flex-start; margin-top: 2px; padding: 0 6px; background: #e5432a; color: #fff; font: 700 12px 'Comic Neue', sans-serif; border: 2px solid #161210; }

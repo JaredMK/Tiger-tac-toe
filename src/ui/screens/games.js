@@ -11,7 +11,7 @@ import { fb } from '../../net/connect.js';
 import { incoming, note, outgoing } from '../../net/social.js';
 import { incomingRows } from './social.js';
 import { esc, menuNote, state } from '../app.js';
-import { CHEV, toon } from '../art.js';
+import { CHEV, CPU_ICON, toon } from '../art.js';
 import { render } from '../render.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
@@ -86,7 +86,7 @@ function liveRow(lg) {
 function cpuRow(c) {
   const s = c.sq, me = s.split(c.me).length - 1, them = s.split(c.me === 'X' ? 'O' : 'X').length - 1;
   return `<div class="dgrow${c.turn === 'me' ? ' mine' : ''}"><button class="dgopen" data-act="continue" aria-label="Your game against the computer">
-      ${snap(c.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${c.me}" aria-hidden="true">${toon(c.me)}</i>vs Computer${kindTag('cpu')}</span><small>${c.turn === 'me' ? '<b class="dgurg">Your turn</b>' : "Computer's turn"}</small></span><b class="dgsc">${me}–${them}</b></button></div>`;
+      ${snap(c.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${c.me}" aria-hidden="true">${toon(c.me)}</i>vs <i class="dgcpu">${CPU_ICON}</i>Computer${kindTag('cpu')}</span><small>${c.turn === 'me' ? '<b class="dgurg">Your turn</b>' : "Computer's turn"}</small></span><b class="dgsc">${me}–${them}</b></button></div>`;
 }
 const seekRow = () => `<div class="dgrow dgseek"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">Random match</span><small>Looking for an opponent</small></span></span>
     <button class="pk sopill" data-act="daily-unseek" aria-label="Stop looking for a daily opponent">Cancel</button></div>`;
