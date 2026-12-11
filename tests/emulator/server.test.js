@@ -2706,6 +2706,19 @@ test('a daily game: the reminders go once each, 2 hours and 10 minutes before th
   assert.equal(await get(`daily/${X.uid}`), null);
 });
 
+test('a daily game: no notification about it to a player looking at it (the app in front, in the game): not the result, not a reminder', async () => {
+  const { gid, X, O } = await dailyGame('Df_Xa', 'Df_Ob');
+  const st = JSON.parse((await get(`games/${gid}/pub`)).state);
+  await patch(`gpresence/${gid}`, { X: { online: true, away: false, at: Date.now() } });
+  await put(`dailyDue/${gid}`, { at: Date.now() - 1000, uid: X.uid, side: 'X', dl: st.timer.deadline, n: 0 });
+  await sweep();
+  assert.equal((await pushes(X.uid, 'remind')).length, 0, 'looking at it: no reminder');
+  assert.equal((await O.call('resign', { game: gid })).ok, true);
+  for (let k = 0; k < 40 && !(await pushes(O.uid, 'over')).length; k++) await new Promise(r => setTimeout(r, 250));
+  assert.equal((await pushes(O.uid, 'over')).length, 1, 'away from it: the result pushed');
+  assert.equal((await pushes(X.uid, 'over')).length, 0, 'in front, in the game: no result push');
+});
+
 /* ============ the December 2026 rework: code rooms start on join, Live or Daily; Daily Random ============ */
 test('a live code: the match starts as the friend joins (no Start, no lobby options); the clock is the fixed one, never the room\'s', async () => {
   const h = await player('Kc_Host'), g = await player('Kc_Gst');

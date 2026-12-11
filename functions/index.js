@@ -1490,7 +1490,10 @@ async function finishGame(id) {
   if (pub.mode === 'daily') { Object.assign(up, await dailyIndexUp(id, pub, st, t)); up[`dailyDue/${id}`] = null; }   // (each player's list: the result)
   await db.ref().update(up);                                   // all of it at once: both ratings, records, leaderboard, history, stats
   for (const [uid, e] of psFor) if (!bg || uid !== bg.bot) await psAdd(uid, e, bg ? null : 'pso');   // (a match against a bot: all games only, never vs Human)
-  if (pub.mode === 'daily') for (const s of ['X', 'O']) await pushTo(pub.players[s].uid, 'over', pub.players[E.other(s)].name, { game: id }, { x: { res: R.resultFor(st, s), how: st.winReason }, badge: true });   // (the result, on the phone)
+  if (pub.mode === 'daily') {                                  // (the result, on the phone: never to a player looking at the game, December 2026, the owner's ask)
+    const pres = (await db.ref(`gpresence/${id}`).get()).val() || {};
+    for (const s of ['X', 'O']) if (!inFront(pres[s])) await pushTo(pub.players[s].uid, 'over', pub.players[E.other(s)].name, { game: id }, { x: { res: R.resultFor(st, s), how: st.winReason }, badge: true });
+  }
   for (const s of ['X', 'O']) if (named[s]) await syncProfile(pub.players[s].uid);   // the public profiles, with the new records
   await seenNow(['X', 'O'].filter(s => (!bg || pub.players[s].uid !== bg.bot) && (!friend || named[s])).map(s => 'u:' + pub.players[s].uid), t).catch(e => logger.error('seen', e));
   return true;
@@ -1839,6 +1842,9 @@ async function apartUp(a, b, up) {
 // opts (daily games, December 2026): x, what the words need (pushText); badge, the app icon's count set to the player's
 // daily games waiting on them; a player's notification switches (prefs/{uid}/notify/{turn|remind|over}: off is false) are
 // read for the daily kinds; a daily game's notifications replace one another per game (the collapse id: its id).
+// A phone in a game with the app in front (gpresence/{id}/{side}: online, not away): no notification about that game is sent
+// to it (December 2026: a match's result arrived as a push while the player was looking at it).
+const inFront = p => !!(p && p.online && !p.away);
 const NOTIFY_PREF = { turn: 'turn', missed: 'turn', dpaired: 'turn', dstart: 'turn', remind: 'remind', over: 'over' };
 async function pushTo(uid, kind, name, data, opts) {
   try {
@@ -1897,10 +1903,10 @@ async function dailyChanged(id, d, t) {
   if (!passed) { await db.ref().update(up); return; }
   const to = d.pub.players[st.turn], from = d.pub.players[E.other(st.turn)];
   const [, hereS] = await Promise.all([db.ref().update(up), db.ref(`gpresence/${id}/${st.turn}`).get()]);   // (the lists written as the presence is read: the badge's count, read by pushTo, comes after the write)
-  const here = hereS.val();
+  const here = hereS.val(), fromS = d.missed ? (await db.ref(`gpresence/${id}/${E.other(st.turn)}`).get()).val() : null;
   await Promise.all([
-    d.missed ? pushTo(from.uid, 'missed', to.name, { game: id }, { badge: true }) : null,   // (the one who missed it)
-    !(here && here.online && !here.away) ? pushTo(to.uid, 'turn', from.name, { game: id }, { badge: true }) : null,
+    d.missed && !inFront(fromS) ? pushTo(from.uid, 'missed', to.name, { game: id }, { badge: true }) : null,   // (the one who missed it)
+    !inFront(here) ? pushTo(to.uid, 'turn', from.name, { game: id }, { badge: true }) : null,
   ]);
 }
 // Daily Random (December 2026): pair with the next player waiting. dailySeek: the oldest entry in dailyQueue/{uid} that is
@@ -1954,6 +1960,7 @@ async function sweepDailyDue(t, up) {
     const k = Math.max(0, Math.min(SOC.DAILY_REMINDS.length - 1, r.n | 0));   // (an entry from before the stages: the first)
     const next = SOC.remindEntry(r.dl, r.uid, r.side, t, k + 1);            // (the next stage armed in the entry's place)
     if (next) up[`dailyDue/${id}`] = next;
+    if (inFront((await db.ref(`gpresence/${id}/${r.side}`).get()).val())) continue;   // (looking at the game: no reminder)
     await pushTo(r.uid, 'remind', pub.players[E.other(r.side)].name, { game: id }, { badge: true, x: { left: SOC.DAILY_REMINDS[k] } });
   }
   return Object.keys(due).length;

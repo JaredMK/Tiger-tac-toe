@@ -270,7 +270,7 @@ function capConfigText(text) {
   spm.swiftToolsVersion = '6.1';
   (spm.packageTraits = spm.packageTraits || {})[AUTH_PLUGIN] = AUTH_TRAITS.slice();
   ((spm.packageOptions = spm.packageOptions || {})[PUSH_PLUGIN] = spm.packageOptions[PUSH_PLUGIN] || {}).symlink = true;   // (its README: a SwiftPM package identity collision otherwise)
-  ((c.plugins = c.plugins || {}).FirebaseMessaging = c.plugins.FirebaseMessaging || {}).presentationOptions = ['alert', 'badge', 'sound'];
+  ((c.plugins = c.plugins || {}).FirebaseMessaging = c.plugins.FirebaseMessaging || {}).presentationOptions = ['badge'];   // (December 2026, the owner's ask: with the app in front a notification shows no banner and plays no sound, only the icon's count changes)
   return JSON.stringify(c, null, 2) + '\n';
 }
 function capConfig() {
