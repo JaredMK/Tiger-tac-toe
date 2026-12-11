@@ -19,11 +19,11 @@ const mid = poly => { let x = 0, y = 0; for (const q of poly) { x += q[0]; y += 
 // A cut on show: its two parts pushed apart along the line's normal, each with its share, and the line itself.
 function cutSvg(shape, l, by, anim) {
   const cut = splitCut(shape, l.a, l.b), dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
-  const ext = 160 / len, x1 = l.a[0] - dx * ext, y1 = l.a[1] - dy * ext, x2 = l.b[0] + dx * ext, y2 = l.b[1] + dy * ext, share = [l.pct, Math.round((100 - l.pct) * 10) / 10];
+  const ext = 160 / len, x1 = l.a[0] - dx * ext, y1 = l.a[1] - dy * ext, x2 = l.b[0] + dx * ext, y2 = l.b[1] + dy * ext, r = Math.round(l.pct), share = [r, 100 - r];
   const part = k => {
     const poly = cut.parts[k]; if (poly.length < 3) return '';
     const s = k ? -1 : 1, [cx, cy] = mid(poly);
-    return `<g class="sppart k${k}${anim ? ' go' : ''}" style="--dx:${(nx * s * 3).toFixed(2)}px;--dy:${(ny * s * 3).toFixed(2)}px"><polygon class="spshape ${by}" points="${pts(poly)}"/><text class="sppct${anim ? ' late' : ''}" x="${cx.toFixed(1)}" y="${(cy + 3).toFixed(1)}" text-anchor="middle">${Math.round(share[k])}%</text></g>`;
+    return `<g class="sppart k${k}${anim ? ' go' : ''}" style="--dx:${(nx * s * 3).toFixed(2)}px;--dy:${(ny * s * 3).toFixed(2)}px"><polygon class="spshape ${by}" points="${pts(poly)}"/><text class="sppct${anim ? ' late' : ''}" x="${cx.toFixed(1)}" y="${(cy + 3).toFixed(1)}" text-anchor="middle">${share[k]}%</text></g>`;
   };
   return `${part(0)}${part(1)}<line class="spcut${anim ? ' go' : ''}" pathLength="1" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
 }
