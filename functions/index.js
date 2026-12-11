@@ -1607,6 +1607,7 @@ async function usernameOf(uid) { try { return (await db.ref(`users/${uid}/userna
 // reads what it needs together and opens the room under that code if it is free (else a fresh one, which the phone then
 // shows: a clash is about one in eight million); a friend who arrives first is told "Connecting to room…" and tries
 // again for a few seconds (net/room.js joinRoom).
+const LIVE_CODES = false;   // live invite codes (December 2026: off with live play; an older app's live code opens as a daily one, openRoom)
 exports.openRoom = onCall(HOT, async req => {
   const d = req.data || {}, t = now();
   const [uid, client, rel] = await Promise.all([needAccount(req), needCurrent(req), releasesNow()]);   // hosting needs an account (as the page asks before Host)
@@ -1620,7 +1621,13 @@ exports.openRoom = onCall(HOT, async req => {
     if (pick.length < E.PICK_MIN) return { ok: false, reason: 'few' };
     setup.games = E.pickMap(pick, E.TYPES);
   }
-  const want = roomCodeOf(d.want), kind = d.kind === 'daily' ? 'daily' : 'live';   // (the code carries Live or Daily: a daily code's match is a daily game, December 2026)
+  const want = roomCodeOf(d.want);
+  // The code carries Live or Daily (a daily code's match is a daily game, December 2026). Live play is off (net/social.js
+  // challengeKind), so a live code can only come from an older app: while LIVE_CODES is off it opens as a daily code when it
+  // can (a username, a client that has daily codes), so it stays open 3 days and never waits on its host being there.
+  // The emulator's tests and the live smoke (accounts with no username) keep their live rooms.
+  const kind = d.kind === 'daily' || (!LIVE_CODES && uname && process.env.FUNCTIONS_EMULATOR !== 'true'
+    && E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) >= 0) ? 'daily' : 'live';
   if (kind === 'daily') {
     if (!uname) return { ok: false, reason: 'username' };
     if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
