@@ -1626,8 +1626,11 @@ exports.openRoom = onCall(HOT, async req => {
   // challengeKind), so a live code can only come from an older app: while LIVE_CODES is off it opens as a daily code when it
   // can (a username, a client that has daily codes), so it stays open 3 days and never waits on its host being there.
   // The emulator's tests and the live smoke (accounts with no username) keep their live rooms.
-  const kind = d.kind === 'daily' || (!LIVE_CODES && uname && process.env.FUNCTIONS_EMULATOR !== 'true'
-    && E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) >= 0) ? 'daily' : 'live';
+  // An app too old for daily codes (before 1.43) is asked to update instead (the same refusal as needCurrent's: every
+  // version's page shows "Please update"), so no new live code is ever opened (December 2026, Jared's choice).
+  const oldApp = E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0;
+  if (!LIVE_CODES && oldApp && process.env.FUNCTIONS_EMULATOR !== 'true') throw new HttpsError('failed-precondition', 'Please update the game to keep playing.', { update: true });
+  const kind = d.kind === 'daily' || (!LIVE_CODES && uname && process.env.FUNCTIONS_EMULATOR !== 'true') ? 'daily' : 'live';
   if (kind === 'daily') {
     if (!uname) return { ok: false, reason: 'username' };
     if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
@@ -1648,7 +1651,7 @@ exports.joinRoom = onCall(HOT, async req => {
   if (badGuestName(uname, d.name)) return { ok: false, reason: 'name' };
   if (kind0 === 'daily') {                                      // a daily code: an account with a username, a page that has daily games, room for one more
     if (!uname) return { ok: false, reason: 'username', kind: 'daily' };
-    if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
+    if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) throw new HttpsError('failed-precondition', 'Please update the game to keep playing.', { update: true });   // (thrown: every version's page shows "Please update")
   }
   const name = roomName(uname || d.name, '');
   let out = { ok: false, reason: 'missing' }, seated = false;
