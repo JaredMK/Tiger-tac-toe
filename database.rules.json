@@ -158,6 +158,9 @@
         "vib": {
           ".validate": "newData.isBoolean()"
         },
+        "lb": {
+          ".validate": "false"
+        },
         "challenge": {
           ".validate": "newData.isString() && (newData.val() === 'everyone' || newData.val() === 'friends' || newData.val() === 'none')"
         },
@@ -203,6 +206,25 @@
       ".indexOn": [
         "rating"
       ]
+    },
+    "lbAll": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "elo"
+      ]
+    },
+    "lbWeek": {
+      ".read": "auth != null",
+      "$wk": {
+        ".indexOn": [
+          "w"
+        ]
+      }
+    },
+    "lbMine": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
     },
     "history": {
       "$uid": {

@@ -36,7 +36,6 @@ import {
   RNG, advOpen, app, commit, cpuPlan, cpuTimer, flashReady, menuNote, menuOpen, menuStep, save, setAdvOpen,
   sbx, setCpuPlan, setCpuTimer, setMenuNote, setMenuOpen, setMenuStep, state, zoomedType
 } from './app.js';
-import { RATINGS_ENABLED } from './config.js';
 import { closeExplain, explainT, openExplain, practiceEnd, practiceStart, resetCredits, toggleCredits } from './explainer.js';
 import { fingGo } from './finger.js';
 import { myTurnStop, startFx, tapPop } from './fx.js';
@@ -48,12 +47,13 @@ import { render } from './render.js';
 import { updateNeeded } from './update.js';
 import { matchStale, setStaleConfirm } from './screens/stale.js';
 import { haptic, openUpdate, startLink } from '../net/platform.js';
-import { setMarkNote, setSound, setVibration } from './settings.js';
+import { setMarkNote, setSound, setVibration, setLbShown } from './settings.js';
 import { scJointFrame, scPopup, scSkip } from './chaos.js';
 import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
 import { closeQuick, openQuick } from './screens/quickprof.js';
-import { hist, openHistory, openLeaderboard, openProfile, prof, profileBack, setHist } from './screens/profile.js';
+import { hist, openHistory, openProfile, prof, profileBack, setHist } from './screens/profile.js';
+import { lbTab, openLeaderboard } from './screens/leaderboard.js';
 import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
@@ -227,9 +227,10 @@ export function init() {
     if (act === 'test-back') { if (sbx.back) sbx.back(); return; }                   // the admin's Test play (ui/sandbox.js): back to the admin page, at any moment
     if (act === 'test-again') { if (sbx.again) sbx.again(); return; }
     if (act === 'practice-back') { practiceEnd(); return; }                             // a practice match's Back to How to Play (ui/explainer.js): at any moment, the computer's turn or a result on show too
-    const free = ['anim-set', 'speed-try', 'set-sound', 'set-vib', 'pause-settings', 'pause', 'pause-games', 'pause-jump', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
+    const free = ['anim-set', 'speed-try', 'set-sound', 'set-vib', 'pause-settings', 'pause', 'pause-games', 'pause-jump', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'lb-tab', 'set-lb', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
     if (act === 'set-sound') { setSound(el.dataset.v === 'on'); return; }            // Settings (ui/settings.js): this phone and the account, any time, the menu open or not
     if (act === 'set-vib') { setVibration(el.dataset.v === 'on'); if (el.dataset.v === 'on') haptic('tap'); return; }
+    if (act === 'set-lb') { setLbShown(el.dataset.v === 'on'); return; }             // Settings: show me on the leaderboard (the server's lbShow)
     if (act === 'pause-settings') { setMenuStep('settings'); startFx('menu', menuStep); render(); return; }
     if (act === 'anim-set') { setPace(el.dataset.v); return; }
     if (act === 'speed-try') { setPace('speed'); state.speedAsk = false; SND.play('tap'); return; }   // the first result's one-time offer (ui/screens/win.js speedOffer)                       // the player's Animation setting (ui/pace.js): this screen only, any time, the menu open or not   // (the press's own sound came with the press when it was still on)
@@ -406,7 +407,9 @@ export function init() {
     } else if (act === 'logout') {
       logout();
     } else if (act === 'leaderboard') {
-      if (RATINGS_ENABLED) openLeaderboard();
+      openLeaderboard();
+    } else if (act === 'lb-tab') {              // the leaderboard's This week | All time (ui/screens/leaderboard.js)
+      lbTab(el.dataset.v);
     } else if (act === 'mystats') {
       openProfile(null, 'menu');
     } else if (act === 'pview') {                 // your stats: Online, Local or All

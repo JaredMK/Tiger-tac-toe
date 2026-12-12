@@ -1,4 +1,5 @@
 // The main menu.
+import { trophyButton } from './leaderboard.js';
 import { acct, loggedIn, pendingMe } from '../../net/accounts.js';
 import { activeElsewhere, resumable } from '../../net/matchmaking.js';
 import { requests } from '../../net/social.js';
@@ -59,7 +60,7 @@ function playPanels() {
     ${panel('human-go', 'Play Human', { tag: '2 players', cls: 'r fr', k: 3 })}
     ${panel('games', `Active Games${badge(nw)}`, { tag: turnsNow().length ? `${na} going` : due ? leftText(due - Date.now()) : na ? `${na} going` : nd ? `${nd} finished` : nw ? 'challenges' : np ? `${np} pending` : 'none yet', cls: `y${na || nw || np ? '' : ' none'}`, k: 4, attrs: na || nw || np ? '' : ' disabled aria-disabled="true"' })}`;   // (a challenge to answer opens it too)
 }
-// The main menu's top row: My Stats (or the leaderboard, with ratings on), and the account (Log in, or your username).
+// The main menu's top row: the Game lineup at the left; the leaderboard's trophy and the account (Log in, or your username) at the right.
 export let acctLoading = false;                     // a returning player's account is being fetched at start
 function menuTop(first) {
   const p = acct.profile, nf = loggedIn() ? requests().length : 0;   // (friend requests waiting: counted on the name, whose page lists them)
@@ -70,8 +71,7 @@ function menuTop(first) {
     : acct.user && acct.ready ? '<button class="btn chip" data-act="login">Pick a username</button>'
     : acct.user || acctLoading ? '<button class="btn chip" disabled aria-label="Loading your account">…</button>'
     : '<button class="btn chip" data-act="login">Log in</button>';
-  const left = RATINGS_ENABLED ? '<button class="btn" data-act="leaderboard">Leaderboard</button>' : '';   // your stats: tap your username
-  return `<div class="menu-top"><div class="menu-left">${left}${lineupButton()}</div>${chip}</div>`;   // (the Game lineup: once a match is finished here, ui/lineup.js)   // (sound and the rest: Settings)
+  return `<div class="menu-top"><div class="menu-left">${lineupButton()}</div><div class="menu-right">${trophyButton()}${chip}</div></div>`;   // (the leaderboard's trophy beside your name, December 2026: ui/screens/leaderboard.js; your stats: tap your username)   // (the Game lineup: once a match is finished here, ui/lineup.js)   // (sound and the rest: Settings)
 }
 
 // The menu always fits its screen (December 2026: in the iOS app, with "Continue match" up, How to Play, Settings and the

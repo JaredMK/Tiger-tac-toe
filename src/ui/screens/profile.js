@@ -1,4 +1,4 @@
-// Profiles, game history and the leaderboard.
+// Profiles and game history (the leaderboard: ./leaderboard.js).
 // Your own profile (tap your name; December 2026) is a hub of three buttons, top to bottom, each with a taste of what
 // it opens: Game History (the 3 most recent games under it; the whole list, renderProfHist), Stats (the overall
 // wins-losses-draws under it; the record by Online / vs Computer / All, the mini-games, the board and the highlights,
@@ -26,33 +26,8 @@ import { accountRow, deleteDialog } from './account-row.js';
 import { viewRec, winPct } from '../pstats.js';
 import { render } from '../render.js';
 
-let lb = null;                               // the leaderboard as last loaded: { rows, me, error }
 export let prof = null;                             // the profile on show: { uid, user, hist, opps, back, prev, error }
 export let hist = null;                             // a past game on the review board: { entry, view, zoom }
-
-/* ----- the leaderboard: the top 100 by rating (players with 5+ ranked games), and your own rank ----- */
-export async function openLeaderboard() {
-  lb = { rows: null, me: null, error: null };
-  state.screen = 'leaderboard'; commit();
-  if (!(await connectQuiet())) { lb.error = 'No connection. Check your internet and try again.'; render(); return; }
-  try {
-    const m = fb.m, top = await m.get(m.query(m.ref(fb.db, 'leaderboard'), m.orderByChild('rating'), m.limitToLast(100)));
-    const rows = [];
-    top.forEach(c => { rows.push(Object.assign({ uid: c.key }, c.val())); });
-    rows.sort((a, b) => b.rating - a.rating || (a.username < b.username ? -1 : 1));
-    rows.forEach(r => { r.rank = 1 + rows.filter(x => x.rating > r.rating).length; });   // equal ratings share a rank
-    lb.rows = rows;
-    const uid = acct.user && acct.user.uid;
-    if (uid && !rows.some(r => r.uid === uid)) {
-      const mine = (await m.get(m.ref(fb.db, 'leaderboard/' + uid))).val();
-      if (mine) {
-        const above = await m.get(m.query(m.ref(fb.db, 'leaderboard'), m.orderByChild('rating'), m.startAfter(mine.rating)));
-        lb.me = Object.assign({ uid, rank: above.size + 1 }, mine);
-      } else lb.me = { uid, unlisted: true, games: acct.profile ? acct.profile.games : 0 };
-    }
-  } catch (e) { lb.error = "Couldn't load the leaderboard. Try again."; }
-  render();
-}
 
 /* ----- profiles and game history ----- */
 export async function openProfile(uid, back, name, sub) {
@@ -89,7 +64,7 @@ export function profileBack() {
   if (prof && prof.prev) { const to = prof.prevScreen || 'profile'; prof = prof.prev; state.screen = to; render(); return; }   // back to the profile (or its Friends page) it was opened from
   const back = prof && prof.back;
   if (back === 'win' && state.winner) state.screen = 'win';
-  else if (back === 'leaderboard' && RATINGS_ENABLED) state.screen = 'leaderboard';
+  else if (back === 'leaderboard') state.screen = 'leaderboard';
   else state.screen = 'menu';
   commit();
 }
@@ -136,23 +111,6 @@ const HOW_TEXT = { line: 'three in a row', majority: 'most squares', timeout: 't
 const MODE_TEXT = RATINGS_ENABLED ? { ranked: 'Ranked', casual: 'Casual', match: 'Find Match', friend: 'Unrated', local: 'vs Computer' } : { ranked: 'Find Match', casual: 'Find Match', match: 'Find Match', friend: 'Friend', local: 'vs Computer' };
 export function record(u) { u = u || {}; return `${u.wins || 0}-${u.losses || 0}-${u.draws || 0}`; }   // wins-losses-draws
 export function signed(d) { return (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d); }
-export function renderLeaderboard() {
-  const rowOf = (r, me) => `<button class="lbrow${me ? ' me' : ''}" data-act="profile" data-uid="${esc(r.uid)}" aria-label="#${r.rank} ${esc(r.username)}, rating ${r.rating}, ${record(r)}"><b class="rk">#${r.rank}</b><span class="nm">${esc(r.username)}</span><b class="rt">${r.rating}</b><small class="rc">${record(r)}</small></button>`;
-  const uid = acct.user && acct.user.uid;
-  let body;
-  if (!lb || (!lb.rows && !lb.error)) body = '<p class="hint center">Loading…</p>';
-  else if (lb.error) body = `<div class="warn">${esc(lb.error)}</div><button class="btn" data-act="leaderboard">Try again</button>`;
-  else if (!lb.rows.length) body = '<p class="hint center">Nobody is listed yet: play five ranked games to be the first.</p>';
-  else body = `<div class="lb">${lb.rows.map(r => rowOf(r, r.uid === uid)).join('')}</div>`;
-  let mine = '';
-  if (lb && lb.me) mine = lb.me.unlisted ? `<p class="lbme hint">Play ${Math.max(1, 5 - (lb.me.games || 0))} more ranked game${5 - (lb.me.games || 0) === 1 ? '' : 's'} to be listed.</p>`
-    : `<div class="lbme"><small>Your rank</small>${rowOf(lb.me, true)}</div>`;
-  else if (!uid) mine = '<p class="lbme hint"><button class="link" data-act="login">Log in</button> to see your own rank.</p>';
-  return `<main class="scr setup acct-scr lb-scr cc calm">
-    <div class="bar"><button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>
-      <div class="ttl"><b>Leaderboard</b><small>Top 100 by rating · players with 5+ ranked games</small></div></div>
-    <div class="setup-box" data-keep-scroll="leaderboard">${body}</div>${mine}</main>`;
-}
 // The screens under your own profile (its Back returns to the hub).
 export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends'];
 const page = (backHtml, title, sub, body, keep, after = '') => `<main class="scr setup acct-scr prof-scr cc calm">
@@ -194,7 +152,7 @@ export function topFriend(p) {
 export function renderProfile() {
   const p = prof || {};
   const own = acct.user ? p.uid === acct.user.uid : !!p.own;     // (own before the sign-in is back: the cached account's, openProfile)
-  const backLabel = p.prev ? 'Back' : p.back === 'win' ? 'Results' : p.back === 'leaderboard' && RATINGS_ENABLED ? 'Leaderboard' : 'Menu';
+  const backLabel = p.prev ? 'Back' : p.back === 'win' ? 'Results' : p.back === 'leaderboard' ? 'Leaderboard' : 'Menu';
   const u = p.user;
   let body = '';
   if (p.error) body = `<div class="warn">${esc(p.error)}</div>`;

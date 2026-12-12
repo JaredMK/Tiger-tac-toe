@@ -16,6 +16,7 @@ import { render } from './render.js';
 import { CHEV } from './art.js';
 import { blockedList } from '../net/social.js';
 import { pushSupported } from '../net/push.js';
+import { call } from '../net/connect.js';
 
 const pick = (act, v, on, label) => `<button class="pk${on ? ' on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
 const row = (name, body, cls) => `<div class="setrow${cls ? ' ' + cls : ''}" role="group" aria-label="${name}"><span class="setname">${name}</span><span class="setctl">${body}</span></div>`;
@@ -31,6 +32,7 @@ export function settingsBody(o) {
     ${row('Animation', pick('anim-set', 'normal', ANIM.mode !== 'speed', 'Normal') + pick('anim-set', 'speed', ANIM.mode === 'speed', 'Speed'))}
     ${canVibrate() ? row('Vibration', pick('set-vib', 'on', vibOn, 'On') + pick('set-vib', 'off', !vibOn, 'Off')) : ''}
     ${o && o.account && loggedIn() && pushSupported() ? row('Notifications', `<button class="pk sochal" data-act="so-notifs" aria-label="Notifications">Daily games ›</button>`) : ''}
+    ${o && o.account && loggedIn() ? row('Leaderboard', pick('set-lb', 'on', lbShown, 'Show me') + pick('set-lb', 'off', !lbShown, 'Hide me'), 'lbset') : ''}
     ${o && o.account && loggedIn() ? row('Blocked', `<button class="pk sochal" data-act="so-blocked" aria-label="Blocked players: ${blockedList().length}">${blockedList().length || 'None'} ›</button>`) : ''}
     ${help}
     ${o && o.account && loggedIn() ? accountRow() : ''}
@@ -80,6 +82,16 @@ export function applyAccountPrefs(p) {
   if (p.sound === 'on' || p.sound === 'off') { if ((p.sound === 'off') !== SND.muted) setSound(p.sound === 'on', true); } else savePref('sound', SND.muted ? 'off' : 'on');
   if (Number.isInteger(p.vol) && p.vol >= 0 && p.vol <= 100) { if (p.vol !== volPct()) setVolume(p.vol, true); } else savePref('vol', volPct());
   if (typeof p.vib === 'boolean') { if (p.vib !== vibOn) setVibration(p.vib, true); } else savePref('vib', vibOn);
+  if ((p.lb !== false) !== lbShown) { lbShown = p.lb !== false; render(); }   // (the leaderboard: written by the server alone, lbShow)
+}
+// Show me on the leaderboard (December 2026, src/core/leaderboard.js): on unless the player hid; the server keeps the
+// choice (prefs/{uid}/lb) and writes or takes away their rows. Shown at once; put back if the server says no.
+export let lbShown = true;
+export function setLbShown(on) {
+  if (!loggedIn() || on === lbShown) return;
+  const was = lbShown;
+  lbShown = on; render();
+  call('lbShow', { on }).catch(() => { lbShown = was; render(); });
 }
 // Its listener: main.js calls this once. The volume slider (no click to take): the sound follows the drag; the account
 // is written once the finger lets go.

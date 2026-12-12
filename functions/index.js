@@ -504,7 +504,8 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue']) up[`${node}/${uid}`] = null;   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll']) up[`${node}/${uid}`] = null;
+  up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`review/flaggedNames/names/${uid}`] = null;
   await socialGoneUp(uid, up);                                         // (friends, requests, blocks, challenges and push tokens: both sides' halves)
   await db.ref().update(up);
@@ -1437,10 +1438,8 @@ async function finishGame(id) {
     recordUp(up, pub.players[s].uid, res, final.squares, s, false);
     result.records[s] = { wins: r0.wins + d.wins, losses: r0.losses + d.losses, draws: r0.draws + d.draws };   // as the results screen shows it
   }
-  if (!friend && !bg && !pub.chaos) {                              // the hidden skill rating (two people, Find Match): moved by the result, never sent anywhere
-    const [sx, so] = await Promise.all(['X', 'O'].map(s => db.ref(`skill/${pub.players[s].uid}`).get().then(v => v.val())));
-    const nx = R.skillUpdate(sx, so, st.winner === 'X' ? 1 : st.winner === 'O' ? 0 : 0.5);
-    up[`skill/${pub.players.X.uid}`] = nx.X; up[`skill/${pub.players.O.uid}`] = nx.O;
+  if (!bg && !pub.chaos && named.X && named.O && pub.players.X.uid !== pub.players.O.uid) {   // the Elo rating and this week's wins (December 2026, the leaderboard: every game between two players with accounts, src/core/leaderboard.js)
+    Object.assign(up, await rateGame(pub, st, t, { X: px.username, O: po.username }));
   }
   if (R.RATINGS_ENABLED && pub.mode === 'ranked' && !bg) {        // (switched off for now; never for a game against a bot)
     const scoreX = st.winner === 'X' ? 1 : st.winner === 'O' ? 0 : 0.5;
@@ -1498,6 +1497,42 @@ async function finishGame(id) {
   await seenNow(['X', 'O'].filter(s => (!bg || pub.players[s].uid !== bg.bot) && (!friend || named[s])).map(s => 'u:' + pub.players[s].uid), t).catch(e => logger.error('seen', e));
   return true;
 }
+// The leaderboard's part of a finished game between two players with accounts (src/core/leaderboard.js): at most LB_CAP
+// games a week between the same two count; a counted one moves both Elo ratings (skill/{uid}, also Find Match's pairing),
+// each player's own tally (lbMine/{uid}) and their public rows (lbAll/{uid}, lbWeek/{week}/{uid}) unless they hid from the
+// boards (prefs/{uid}/lb false).
+async function rateGame(pub, st, t, names) {
+  const ux = pub.players.X.uid, uo = pub.players.O.uid, wk = E.lbWeek(t);
+  let counted = false;
+  await db.ref(`lbPair/${wk}/${E.lbPairKey(ux, uo)}`).transaction(n => {
+    const c = Number.isInteger(n) ? n : 0;
+    counted = c < E.LB_CAP;
+    return counted ? c + 1 : undefined;
+  }, undefined, false);
+  if (!counted) return {};
+  const read = p => db.ref(p).get().then(v => v.val());
+  const [sx, so, mx, mo, hx, ho] = await Promise.all([read(`skill/${ux}`), read(`skill/${uo}`), read(`lbMine/${ux}`), read(`lbMine/${uo}`), read(`prefs/${ux}/lb`), read(`prefs/${uo}/lb`)]);
+  const nx = R.skillUpdate(sx, so, st.winner === 'X' ? 1 : st.winner === 'O' ? 0 : 0.5);
+  const up = {};
+  for (const [s, uid, mine, hid] of [['X', ux, mx, hx], ['O', uo, mo, ho]]) {
+    const m = E.lbMineAfter(mine, R.resultFor(st, s), nx[s], t), rows = E.lbRows(names[s], m, hid !== false, t);
+    up[`skill/${uid}`] = nx[s];
+    up[`lbMine/${uid}`] = m;
+    up[`lbAll/${uid}`] = rows.all;
+    up[`lbWeek/${wk}/${uid}`] = rows.week;
+  }
+  return up;
+}
+// Showing or hiding oneself on the leaderboard (Settings): the choice kept on the account, and the public rows written
+// from the player's own tally or taken away.
+exports.lbShow = onCall(CALL, async req => {
+  const uid = await needAccount(req), on = (req.data || {}).on !== false, t = now();
+  const [mine, name] = await Promise.all([db.ref(`lbMine/${uid}`).get().then(v => v.val()), db.ref(`users/${uid}/username`).get().then(v => v.val())]);
+  const rows = E.lbRows(name, mine, on, t);
+  await db.ref().update({ [`prefs/${uid}/lb`]: on, [`lbAll/${uid}`]: rows.all, [`lbWeek/${E.lbWeek(t)}/${uid}`]: rows.week });
+  return { ok: true, on };
+});
+
 // The final state with every hidden value revealed, for history and the review board.
 function finalOf(rec, names) {
   const f = E.fullState(rec);
@@ -2288,6 +2323,11 @@ async function pruneRetained(t, up) {
   for (const key of Object.keys(reps)) { up[`reports/${key}`] = null; n++; }
   const repDays = (await db.ref('reportsDay').orderByKey().endAt(S.periodKeys(old).d).limitToFirst(50).get()).val() || {};
   for (const key of Object.keys(repDays)) { up[`reportsDay/${key}`] = null; n++; }
+  const wkNow = E.lbWeek(t), wkOld = E.lbWeek(t - 56 * 86400000);
+  const pairs = (await db.ref('lbPair').orderByKey().endAt(wkNow).limitToFirst(6).get()).val() || {};   // the leaderboard's weekly caps: only this week's matter
+  for (const key of Object.keys(pairs)) if (key < wkNow) { up[`lbPair/${key}`] = null; n++; }
+  const weeks = (await db.ref('lbWeek').orderByKey().endAt(wkOld).limitToFirst(6).get()).val() || {};   // past weeks' boards: kept 8 weeks
+  for (const key of Object.keys(weeks)) if (key < wkOld) { up[`lbWeek/${key}`] = null; n++; }
   return n;
 }
 // What can go: which local matches have been seen (their start and end each written once: claimMatch) after three days,
