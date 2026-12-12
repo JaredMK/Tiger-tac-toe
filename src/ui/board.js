@@ -9,7 +9,7 @@ import { ANIM, dur, durRate } from '../core/timer.js';
 import { INFO, viewOf } from '../games/index.js';
 import { isMM } from '../net/matchmaking.js';
 import { devError } from '../net/tracking.js';
-import { parseMatch, remoteTurn, room } from '../net/room.js';
+import { lastTurnEntries, parseMatch, presenting, remoteTurn, room } from '../net/room.js';
 import { N, NT, cpuPlays, esc, state } from './app.js';
 import { tok } from './tok.js';
 import { CHEV, CPU_ICON, ICONS, toon } from './art.js';
@@ -18,7 +18,7 @@ import { clockLeft, fmtClock } from './clock.js';
 import { scHuman } from '../core/chaos.js';
 import { other, PRACTICE_SQ } from '../core/util.js';
 import { BURST_MS, burstPick, burstSvg, drawOld, fxAt, fxAttr, myTurnNow } from './fx.js';
-import { pauseMenu } from './mini.js';
+import { REPLAY_ICON, pauseMenu } from './mini.js';
 import { coachLine, coachSquare } from './onboard.js';
 import { needsOf } from '../core/ai.js';
 import { publicMini } from '../core/minis.js';
@@ -160,12 +160,15 @@ export function renderBoard(review) {
   const w = waitBand(spot);
   // Classic: whose move it is as a small bar under the board, in the foot's own room (the hint's place: nothing moves);
   // Super Chaos keeps its band across the board.
-  const sc = !!state.sc, under = !sc && w.html;
+  const sc = !!state.sc;
+  const rl = !sc && !w.on && !spot && !state.guided && !presenting() ? lastTurnEntries() : null;   // your turn online: the other side's last turn, again (net/room.js replayLast; in place of the waiting bar's fade-out)
+  const under = !sc && !rl && w.html;
   const mt = myTurnNow();                                         // your turn: the # tinted in your colour, flashed once as it came round (ui/fx.js myTurnNow)
   const hash = mt ? HASH_SVG.replace('<svg ', `<svg${mt.at != null ? fxAttr(mt.at) : ''} `) : HASH_SVG;
   const coach = !under && !spot ? coachLine(state, state.setup && state.setup.human) : '';   // the guided first match's tips (ui/onboard.js): in the hint's room, nothing moves
+  const rlBtn = rl ? `<button class="lastrep ${rl[0].by}" data-act="replay-last" aria-label="Replay ${esc(playerName(state, rl[0].by))}'s last move">${REPLAY_ICON}<span>Replay last move</span></button>` : '';
   return `<main class="scr board-scr${sc && w.on ? ' waiting' : ''}">${netBar()}<div class="board${mt ? ` myturn my-${mt.me}` : ''}">${sqs}${hash}${pow}${sc ? w.html : ''}</div>
-    <div class="foot${under ? ' fwait' : ''}">${under ? w.html : coach ? `<p class="coach" role="status">${coach}</p>` : `<span class="hint">${hint}</span>`}</div>${pauseMenu()}</main>`;
+    <div class="foot${under ? ' fwait' : ''}${rlBtn ? ' frep' : ''}">${under ? w.html : coach ? `<p class="coach" role="status">${coach}</p>` : rlBtn || `<span class="hint">${hint}</span>`}</div>${pauseMenu()}</main>`;
 }
 // A drawn square's overlay on the board: the old game's tile (its label and miniature as the draw left them), and the
 // Draw stamp over it. Each goes off the page once the shuffle is over (data-bend: sweepBursts), animations or none.

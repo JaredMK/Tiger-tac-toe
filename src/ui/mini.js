@@ -81,7 +81,7 @@ export function renderMini(sq, review, popup) {
 // is awaited through waitLine (ui/app.js: the other side alone); a view that still words it itself is held to it here.
 const OWN_WAIT = /Waiting for <b class="([XO])">(?:(?!<\/b>)[\s\S])*<\/b>…|Sending your (?:move|run|go|attempt)…/g;
 export const noOwnWait = html => (html ? html.replace(OWN_WAIT, (m, p) => (p && waitsOn(p) && !isDailyMatch() ? m : '')) : html);
-const REPLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>';
+export const REPLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>';
 // The in-game menu (December 2026 layout): Resume, Back to active games (the match left as it is: a daily game, the
 // computer game, a live match held for Active Games), Resign in red (asks first); under them, set apart, Settings, which
 // holds the sound and pace settings, Report a problem and Mute opponent's reactions. A note on top when it is this
