@@ -11,7 +11,7 @@
 // page still loading) it throws at the core by geometry alone.
 import { gaussOf } from '../../core/random.js';
 import { other } from '../../core/util.js';
-import { CS, castleAimAt, castleBox, castleCfg, castleCore, castleLib, castleMove, castleShield, castleShot } from './rules.js';
+import { CS, castleAimAt, castleBox, castleCfg, castleCore, castleLib, castleMove, castleShield, castleShot, KINDS } from './rules.js';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export function castleCands(blocks, c) {
@@ -35,6 +35,19 @@ export function castleScore(before, r) {
 export function needs(pm, p) {
   const t = pm.c[other(p)];
   return castleCore(t) ? Math.max(1, 1.2 + 0.8 * castleShield(t)) : 0;   // (a fresh castle's shield is about 6, and a Normal hand alone needs about 6 throws at it: tests/sim/castle.sim.js)
+}
+// Who is ahead, for the board's lead pip (ui/board.js leader): the side whose target castle has less left standing.
+// Not needs: its shield can rise after a good throw (the castle falls in on its crystal), which showed the thrower
+// behind. What is left only ever goes down (a block is broken, knocked out or cracked), so the pip follows the damage.
+// A stone block counts 1 (cracked: less for each hard hit taken), timber 0.5; level: nobody.
+export function castleLeft(blocks, hits) {
+  let s = 0;
+  for (const b of blocks || []) { const m = KINDS[b[0]] && KINDS[b[0]].m; if (m === 's') s += Math.max(0, 1 - (b[4] || 0) / (hits || 2)); else if (m === 'w') s += 0.5; }
+  return s;
+}
+export function lead(pm) {
+  const h = castleCfg(pm).stoneHits, x = castleLeft(pm.c.O, h), o = castleLeft(pm.c.X, h);   // (X throws at O's castle)
+  return x < o - 1e-9 ? 'X' : o < x - 1e-9 ? 'O' : '';
 }
 // Every candidate's score against a castle as it lies: worked out once and kept while the castle lies so (a board may
 // hold several castles, and the computer is asked about each of them every turn: only the one just struck has changed).

@@ -6,10 +6,10 @@ import { playerName } from '../core/match.js';
 import { liveSquare } from '../net/live.js';
 import { fullState } from '../core/records.js';
 import { ANIM, dur, durRate } from '../core/timer.js';
-import { INFO, viewOf } from '../games/index.js';
+import { INFO, aiOf, viewOf } from '../games/index.js';
 import { isMM } from '../net/matchmaking.js';
 import { devError } from '../net/tracking.js';
-import { parseMatch, remoteTurn, room } from '../net/room.js';
+import { lastTurnEntries, parseMatch, presenting, remoteTurn, room } from '../net/room.js';
 import { N, NT, cpuPlays, esc, state } from './app.js';
 import { tok } from './tok.js';
 import { CHEV, CPU_ICON, ICONS, toon } from './art.js';
@@ -18,7 +18,7 @@ import { clockLeft, fmtClock } from './clock.js';
 import { scHuman } from '../core/chaos.js';
 import { other, PRACTICE_SQ } from '../core/util.js';
 import { BURST_MS, burstPick, burstSvg, drawOld, fxAt, fxAttr, myTurnNow } from './fx.js';
-import { pauseMenu } from './mini.js';
+import { REPLAY_ICON, pauseMenu } from './mini.js';
 import { coachLine, coachSquare } from './onboard.js';
 import { needsOf } from '../core/ai.js';
 import { publicMini } from '../core/minis.js';
@@ -64,7 +64,7 @@ export function waitBand(spot) {
 // Match drama (December 2026, CL-3): a square that would complete a line for a side (its two partners in a line that
 // side's) glows and carries a "Match point!" caption in that side's colour (both: both); and every open square's
 // miniature carries a small pip for the side ahead in it (fewer moves still needed, by its ai.js needs on the public
-// view: never a secret), none while level. Classic only, never in a review.
+// view, never a secret; or the game's own ai.js lead where it has one: Castle Smash), none while level. Classic only, never in a review.
 export function matchPoint(squares, i) {
   if (squares[i].owner) return '';
   const pts = ['X', 'O'].filter(p => LINES.some(l => l.includes(i) && l.every(k => k === i || squares[k].owner === p)));
@@ -77,8 +77,9 @@ export function leader(mini) {
   if (m && m.key === key) return m.who;
   let who = '';
   try {
-    const pm = publicMini(mini, null), x = needsOf(pm, 'X'), o = needsOf(pm, 'O');
-    if (Number.isFinite(x) || Number.isFinite(o)) who = x < o ? 'X' : o < x ? 'O' : '';
+    const pm = publicMini(mini, null), own = aiOf(mini.type).lead;   // (a game may say who is ahead itself: Castle Smash)
+    if (own) who = own(pm) || '';
+    else { const x = needsOf(pm, 'X'), o = needsOf(pm, 'O'); if (Number.isFinite(x) || Number.isFinite(o)) who = x < o ? 'X' : o < x ? 'O' : ''; }
   } catch (e) { who = ''; }
   leadMemo.set(mini, { key, who });
   return who;
@@ -160,12 +161,15 @@ export function renderBoard(review) {
   const w = waitBand(spot);
   // Classic: whose move it is as a small bar under the board, in the foot's own room (the hint's place: nothing moves);
   // Super Chaos keeps its band across the board.
-  const sc = !!state.sc, under = !sc && w.html;
+  const sc = !!state.sc;
+  const rl = !sc && !w.on && !spot && !state.guided && !presenting() ? lastTurnEntries() : null;   // your turn online: the other side's last turn, again (net/room.js replayLast; in place of the waiting bar's fade-out)
+  const under = !sc && !rl && w.html;
   const mt = myTurnNow();                                         // your turn: the # tinted in your colour, flashed once as it came round (ui/fx.js myTurnNow)
   const hash = mt ? HASH_SVG.replace('<svg ', `<svg${mt.at != null ? fxAttr(mt.at) : ''} `) : HASH_SVG;
   const coach = !under && !spot ? coachLine(state, state.setup && state.setup.human) : '';   // the guided first match's tips (ui/onboard.js): in the hint's room, nothing moves
+  const rlBtn = rl ? `<button class="lastrep ${rl[0].by}" data-act="replay-last" aria-label="Replay ${esc(playerName(state, rl[0].by))}'s last move">${REPLAY_ICON}<span>Replay last move</span></button>` : '';
   return `<main class="scr board-scr${sc && w.on ? ' waiting' : ''}">${netBar()}<div class="board${mt ? ` myturn my-${mt.me}` : ''}">${sqs}${hash}${pow}${sc ? w.html : ''}</div>
-    <div class="foot${under ? ' fwait' : ''}">${under ? w.html : coach ? `<p class="coach" role="status">${coach}</p>` : `<span class="hint">${hint}</span>`}</div>${pauseMenu()}</main>`;
+    <div class="foot${under ? ' fwait' : ''}${rlBtn ? ' frep' : ''}">${under ? w.html : coach ? `<p class="coach" role="status">${coach}</p>` : rlBtn || `<span class="hint">${hint}</span>`}</div>${pauseMenu()}</main>`;
 }
 // A drawn square's overlay on the board: the old game's tile (its label and miniature as the draw left them), and the
 // Draw stamp over it. Each goes off the page once the shuffle is over (data-bend: sweepBursts), animations or none.

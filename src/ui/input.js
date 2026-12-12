@@ -25,7 +25,7 @@ import { friendPick, scMode, scPicked, setMode, visibleTypes } from '../net/rele
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
   applyMatch, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
-  setNet, shareRoom, copyInvite, startOnline, validCode
+  setNet, shareRoom, copyInvite, startOnline, validCode, replayLast
 } from '../net/room.js';
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupOpen, setLineupOpen } from './lineup.js';
@@ -279,6 +279,8 @@ export function init() {
       if (isMM() && !state.sc && state.turn === mySide() && !sq.owner && turnSecs(sq.mini.type) && turnOpen(state, i)) dbOpen(i);
       commit();
       if (!sq.owner && !state.practice && !remoteTurn() && !cpuTurn() && seenOnce(sq.mini.type)) openExplain(sq.mini.type);   // each game's "?" once, the first time this phone opens it on its own turn (ui/onboard.js)
+    } else if (act === 'replay-last') {          // the board's foot, on this player's turn: the other side's last turn played back again (net/room.js replayLast)
+      if (replayLast()) { SND.play('tap'); haptic('tap'); }
     } else if (act === 'watch') {                // the board's waiting bar: Watch, the other side's square, live and read-only (net/live.js)
       if (liveWatch()) { SND.play('tap'); haptic('tap'); if (room && !presenting()) applyMatch(room); commit(); }
     } else if (act === 'back') {
