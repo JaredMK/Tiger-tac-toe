@@ -79,7 +79,7 @@ function checkPlayerReport(d) {
   const o = d && typeof d === 'object' ? d : {};
   if (!uidOk(o.uid) || !Object.prototype.hasOwnProperty.call(REPORT_WHY, o.why)) return null;
   const note = typeof o.note === 'string' ? o.note.replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX) : '';
-  const where = ['profile', 'challenge', 'friend', 'search'].includes(o.where) ? o.where : 'profile';
+  const where = ['profile', 'challenge', 'friend', 'search', 'game', 'history'].includes(o.where) ? o.where : 'profile';
   return Object.assign({ who: o.uid, why: o.why, note, where }, idOk(o.ch) ? { ch: o.ch } : {});
 }
 const reportText = (r, env) => `Tic Tac Chaos (${env}): ${r.byName || 'a player'} reported ${r.whoName || 'a player'} (${REPORT_WHY[r.why]}) from ${r.where}.${r.note ? `\n\n"${r.note}"` : ''}\n\nThe admin page: Players, Player reports.`;

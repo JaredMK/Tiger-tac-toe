@@ -6,7 +6,9 @@
 // renderProfFriends). Someone else's profile is one page, as ever.
 import { hashSvg } from '../hash.js';
 import { friendRequests, profileActions, chBtn } from './social.js';
-import { friendList, isFriend, requests } from '../../net/social.js';
+import { askedMe, challengeKind, dailyPending, friendList, isBlocked, isFriend, note, requested, requests } from '../../net/social.js';
+import { pickOk } from '../../net/releases.js';
+import { CPU_NAME } from '../../core/match.js';
 import { panel } from '../comic.js';
 import { statsSections } from './statspage.js';
 const SNAP_HASH = hashSvg('hash', 16);   // the history snapshot's # (a bolder stroke: it is drawn 46px across)
@@ -59,7 +61,7 @@ export async function openProfile(uid, back, name, sub) {
   if (!uid && early) uid = early.uid;
   if (!uid) { if (!(await needAccount('profile'))) return; uid = acct.user.uid; }
   if (prof && prof.uid === uid && prof.user && SUB_SCREENS.includes(state.screen)) { state.screen = 'profile'; render(); return; }   // back from its game history, stats or friends
-  const from = state.screen === 'profile' || state.screen === 'proffriends' ? state.screen : null;
+  const from = state.screen === 'profile' || state.screen === 'proffriends' || (state.screen === 'hreview' && hist) ? state.screen : null;   // (a past game's final board too: Back returns to it)
   const prev = from && prof && prof.uid !== uid && prof.user ? prof : null;   // a friend's or a Top opponent's, from a profile or its Friends page: Back returns there
   const own = !!(acct.user ? uid === acct.user.uid : early && uid === early.uid);
   prof = { uid, own, user: own && early && early.uid === uid ? early.profile : null, hist: null, local: null, opps: null, oppsAll: null, cached: false, prev, prevScreen: prev ? from : null, view: prof && prof.uid === uid ? prof.view : 'online', back: back || (NAV_SCREENS.includes(state.screen) ? state.screen : state.screen === 'win' ? 'win' : 'menu'), error: null };
@@ -106,7 +108,21 @@ export function openHistory(id) {
   state.screen = 'hreview'; render();
 }
 const REVIEW_LIVE = { back: 'results', backLabel: 'Results', backAria: 'Back to the results', sq: 'review-sq', mback: 'review-back' };
-const REVIEW_HIST = { back: 'hist-close', backLabel: 'Games', backAria: 'Back to the game history', sq: 'hist-sq', mback: 'hist-back' };
+const REVIEW_HIST = { back: 'hist-close', backLabel: 'Games', backAria: 'Back to the game history', sq: 'hist-sq', mback: 'hist-back', foot: () => histActions() };
+// A past game against a person (December 2026): under its final board, their profile, Add friend and Challenge them again.
+// A game against the computer, a bot or a guest (no account): none.
+export function histActions() {
+  const e = hist && hist.entry, o = e && e.opponent;
+  if (!o || !o.uid || e.mode === 'local' || o.name === CPU_NAME || !acct.user || o.uid === acct.user.uid) return '';
+  const uid = String(o.uid), name = String(o.name || '?'), a = ` data-uid="${esc(uid)}" data-name="${esc(name)}"`;
+  const btn = (act, label, cls = '', extra = '') => `<button class="btn hab${cls ? ' ' + cls : ''}" data-act="${act}"${a}${extra}>${label}</button>`;
+  const out = [btn('profile', 'Profile')];
+  if (!isBlocked(uid)) {
+    out.push(isFriend(uid) ? '<span class="habtag">Friends ✓</span>' : requested(uid) ? '<span class="habtag">Request sent</span>' : askedMe(uid) ? btn('so-fyes', 'Accept friend') : btn('so-add', 'Add friend'));
+    out.push(challengeKind === 'daily' && dailyPending(uid) ? '<span class="habtag">Challenge sent</span>' : btn('so-ch', 'Challenge', 'go', pickOk() ? '' : ' disabled'));
+  }
+  return `<div class="hacts" role="group" aria-label="${esc(name)}">${out.join('')}</div>${note ? `<p class="hanote" role="status">${esc(note)}</p>` : ''}`;
+}
 export let reviewCtx = REVIEW_LIVE;
 export function renderHistory() {
   if (!hist) return renderProfile();

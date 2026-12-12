@@ -151,7 +151,7 @@ export function renderBoard(review) {
   }).join('');
   if (review) return `<main class="scr board-scr review-scr"><div class="revhead"><button class="back" data-act="${reviewCtx.back}" aria-label="${reviewCtx.backAria}">${CHEV}${reviewCtx.backLabel}</button>
       <div class="ttl revvs" aria-label="${NT('X')} as X against ${NT('O')} as O">${['X', 'O'].map(p => `<span class="rvp ${p}">${tok(p)}<b>${NT(p)}</b></span>`).join('<i class="rvvs">vs</i>')}</div></div><div class="board">${sqs}${HASH_SVG}</div>
-    <div class="foot"><span class="hint"></span></div>${pauseMenu()}</main>`;
+    <div class="foot${reviewCtx.foot && reviewCtx.foot() ? ' hfoot' : ''}">${(reviewCtx.foot && reviewCtx.foot()) || '<span class="hint"></span>'}</div>${pauseMenu()}</main>`;
   const hint = state.sc && !state.winner ? scHint() : spot ? (cpuPlays(spot.by) ? CPU_ICON : '') + esc(spot.label) : cpuTurn() ? `${N(state.turn)} is thinking…` : remoteTurn() && !isDailyMatch() ? `Waiting for ${N(state.turn)}…`
     : '';   // (your move: the header's bubble says so; the open squares are plain to see)
   const st = el < BOARD_BURST[1] + BURST_MS ? state.stamp : null;    // a fresh claim: two bursts around it, gone after about a second

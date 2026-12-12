@@ -1196,3 +1196,27 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr.cc .pfrow > .popp { flex: 1 1 auto; min-width: 0; grid-template-columns: 22px minmax(0, 1fr) auto; }
 .prof-scr.cc .pfrow > .popp .pc { display: none; }
 .prof-scr.cc .pfrow > .sopill, .prof-scr.cc .pfrow > .sotag { flex: none; min-height: 44px; }
+
+/* ----- The opponent's quick profile (December 2026, ui/screens/quickprof.js): their side of the top bar a tap target, the card over the game ----- */
+.hdr .tside .tsopen { position: absolute; inset: -4px -2px; z-index: 2; margin: 0; padding: 0; min-width: 0; min-height: 44px; background: none; border: 0; box-shadow: none; border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hdr .tside .tsopen:active { background: rgba(22, 18, 16, .08); }
+.hdr .tside:has(.tsopen) .nm { text-decoration: underline dotted 2px; text-underline-offset: 3px; }
+.qpcard .card { max-width: 360px; }
+.qpcard .qphead { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
+.qpcard .qphead h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.qpcard .qptoon { flex: none; width: 44px; height: 44px; } .qpcard .qptoon .pc, .qpcard .qptoon svg { width: 100%; height: 100%; }
+.qpcard .qpstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 4px 0 6px; }
+.qpcard .qps { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 2px solid var(--ink, #161210); background: #fff; min-width: 0; }
+.qpcard .qps b { font: 400 22px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .03em; padding-top: 2px; }
+.qpcard .qps small { font: 700 13px/1.15 'Comic Neue', sans-serif; text-align: center; color: #4a3f36; }
+.qpcard .qpsince, .qpcard .qpwait { margin: 4px 0 8px; text-align: center; font: 400 15px 'Comic Neue', sans-serif; color: #4a3f36; }
+.qpcard .qpwait { min-height: 3.4em; display: grid; place-items: center; }
+.qpcard .qpnote { margin: 0 0 6px; text-align: center; font: 700 15px 'Comic Neue', sans-serif; }
+.qpcard .qptag { align-self: center; padding: 10px 0; font: 700 16px 'Comic Neue', sans-serif; }
+.qpcard .row.col { flex-direction: column; align-items: stretch; }
+/* A past game's final board (Game History): the opponent's Profile, Add friend and Challenge in the foot (profile.js histActions). */
+.review-scr .foot.hfoot { position: relative; justify-content: center; }
+.review-scr .hacts { display: flex; gap: 8px; align-items: center; justify-content: center; width: 100%; min-width: 0; }
+.review-scr .hacts .btn.hab { flex: 1 1 0; min-width: 0; min-height: 44px; height: 44px; padding: 2px 8px 0; font-size: 16px; white-space: nowrap; }
+.review-scr .hacts .habtag { flex: 1 1 0; min-width: 0; text-align: center; font: 700 15px/1.1 'Comic Neue', sans-serif; color: #4a3f36; }
+.review-scr .hanote { position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); margin: 0; padding: 6px 10px; background: #fff7d6; border: 2px solid #161210; text-align: center; font: 700 15px 'Comic Neue', sans-serif; z-index: 3; }

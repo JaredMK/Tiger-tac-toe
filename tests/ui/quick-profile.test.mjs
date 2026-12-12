@@ -1,0 +1,85 @@
+// The opponent's quick profile in an online match (ui/screens/quickprof.js: their side of the top bar a tap target, a card
+// over the game with their record, the head-to-head, Add friend and Report; never for the computer, a bot or oneself), and a
+// past game's actions in Game History (profile.js histActions: Profile, Add friend, Challenge; none against the computer).
+// Rendered in Node with the browser's names stubbed.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : stub()), apply: () => stub(), construct: () => stub(), set: () => true });
+for (const k of ['document', 'window', 'localStorage', 'sessionStorage', 'navigator', 'location', 'history', 'matchMedia', 'requestAnimationFrame', 'cancelAnimationFrame', 'Element', 'HTMLElement', 'CSS', 'AudioContext', 'Image', 'getComputedStyle']) {
+  try { Object.defineProperty(globalThis, k, { value: stub(), configurable: true, writable: true }); } catch (e) { /* (kept) */ }
+}
+const require = createRequire(import.meta.url);
+const E = require('../engine.js');
+(await import('../../src/ui/onboard.js')).obState.done = true;
+const A = await import('../../src/net/accounts.js');
+const S = await import('../../src/net/social.js');
+const R = await import('../../src/net/room.js');
+const Q = await import('../../src/ui/screens/quickprof.js');
+const P = await import('../../src/ui/screens/profile.js');
+const { renderHeader } = await import('../../src/ui/turnbar.js');
+const { state } = await import('../../src/ui/app.js');
+
+const acts = html => [...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]);
+A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Jared' }, active: null, ready: true, admin: false });
+S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });
+Object.assign(state, E.newMatch(E.makeRng('qp'), { games: ['ttt'] }), { screen: 'board', online: { kind: 'mm', me: 'X' } });
+state.setup.names = { X: 'Jared', O: 'Sam' };
+const online = (o) => R.setRoom({ kind: 'mm', pub: { players: { X: { uid: 'me', name: 'Jared' }, O: Object.assign({ uid: 'u9', name: 'Sam' }, o) } } });
+
+test('the top bar: the opponent is a tap target, never oneself, the computer or a bot', () => {
+  online();
+  let h = renderHeader();
+  assert.match(h, /<div class="tside O[^"]*">[^]*<button class="tsopen" data-act="qp-open" data-side="O" aria-label="Sam's profile">/);
+  assert.equal((h.match(/class="tsopen"/g) || []).length, 1, 'only the opponent');
+  online({ bot: true });
+  assert.doesNotMatch(renderHeader(), /tsopen/, 'a bot (Computer): no profile');
+  online({ uid: null });
+  assert.doesNotMatch(renderHeader(), /tsopen/, 'no account: no profile');
+  const o = state.online; state.online = null; online();
+  assert.doesNotMatch(renderHeader(), /tsopen/, 'against the computer: nothing');
+  state.online = o;
+});
+
+test('the card: their record, the head-to-head, Add friend and Report; Friends once friends', () => {
+  online();
+  Q.openQuick('O');
+  assert.match(Q.renderQuick(), /role="dialog" aria-label="Sam's profile"[^]*Loading…[^]*data-act="qp-close"/);
+  Object.assign(Q.quick, { loading: false, user: { username: 'Sam', joined: Date.UTC(2026, 10, 2), wins: 7, losses: 3, draws: 0, friend: { wins: 1, losses: 1, draws: 0 } }, h2h: { wins: 2, losses: 1, draws: 0 } });
+  let c = Q.renderQuick();
+  assert.match(c, /<b>8–4<\/b><small>record vs people/);
+  assert.match(c, /<b>67%<\/b><small>win rate/);
+  assert.match(c, /<b>2–1<\/b><small>you vs them/);
+  assert.deepEqual(acts(c), ['so-add', 'so-report', 'qp-close']);
+  assert.match(c, /data-act="so-add" data-uid="u9" data-name="Sam"/);
+  S.setSocial({ friends: { u9: { name: 'Sam' } }, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });
+  c = Q.renderQuick();
+  assert.match(c, /Friends ✓/); assert.ok(!acts(c).includes('so-add'));
+  S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });
+  state.screen = 'win';
+  assert.equal(Q.renderQuick(), '', 'the match left for its results: the card goes');
+  assert.equal(Q.quick, null);
+  state.screen = 'board';
+});
+
+test('a past game in Game History: Profile, Add friend, Challenge; none against the computer or a bot', () => {
+  const entry = (o, mode = 'friend') => ({ id: 'h1', mode, side: 'X', result: 'win', opponent: o, final: '{}' });
+  P.setHist({ entry: entry({ uid: 'u9', name: 'Sam' }) });
+  let h = P.histActions();
+  assert.deepEqual(acts(h), ['profile', 'so-add', 'so-ch']);
+  assert.match(h, /data-act="profile" data-uid="u9" data-name="Sam"/);
+  S.setSocial({ friends: { u9: { name: 'Sam' } }, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });
+  h = P.histActions();
+  assert.deepEqual(acts(h), ['profile', 'so-ch']); assert.match(h, /Friends ✓/);
+  S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: { u9: { name: 'Sam' } }, chIn: {}, chOut: {} });
+  assert.deepEqual(acts(P.histActions()), ['profile'], 'blocked: their profile alone');
+  S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });
+  P.setHist({ entry: entry({ uid: null, name: 'Computer' }, 'local') });
+  assert.equal(P.histActions(), '');
+  P.setHist({ entry: entry({ uid: 'bot1', name: 'Computer' }, 'match') });
+  assert.equal(P.histActions(), '', 'a Find Match bot');
+  P.setHist({ entry: entry({ uid: 'me', name: 'Jared' }) });
+  assert.equal(P.histActions(), '');
+  P.setHist(null);
+});

@@ -10,6 +10,7 @@ import { attemptClock, clockText, incShow, matchLeft, fmtClock } from './clock.j
 import { animMs, fx, fxAt, fxAttr, myTurnNow, startFx } from './fx.js';
 import { flashLine, otherTurns } from './mini.js';
 import { practiceBack } from './explainer.js';
+import { quickOpp } from './screens/quickprof.js';
 // The in-game Menu button, with a dot when it is this player's turn in another (daily) game: the menu says which.
 const menuBtn = () => { const n = otherTurns().length; return `<button class="menubtn${n ? ' mndot' : ''}" data-act="pause" aria-label="Menu${n ? `: your turn in ${n === 1 ? 'another game' : n + ' other games'}` : ''}">Menu</button>`; };
 
@@ -31,7 +32,7 @@ export function renderHeader() {
   // the reaction bubble hangs by the sender's character; the bubble is always there (hidden when empty), so the bar's shape stays the same
   const card = p => (rx.card && rx.card.side === p && !menuOpen ? rx.card : null);   // (not over the in-game menu)
   const mt = myTurnNow();                                         // your turn come round: your character pops (ui/fx.js myTurnNow), once
-  const side = p => `<div class="tside ${p}${p === t ? ' on' : ''}${mt && mt.me === p && mt.loud ? ' mypop' : ''}"><span class="tg">${mt && mt.me === p && mt.loud ? toon(p).replace('<svg ', `<svg${fxAttr(mt.at)} `) : toon(p)}<span class="rbub${card(p) ? ' on' : ''}"${card(p) ? fxAttr(card(p).at, 'rt') : ''} aria-live="polite">${card(p) ? card(p).e : ''}</span></span><b class="nm">${N(p)}</b>${pclk(p)}</div>`;
+  const side = p => `<div class="tside ${p}${p === t ? ' on' : ''}${mt && mt.me === p && mt.loud ? ' mypop' : ''}"><span class="tg">${mt && mt.me === p && mt.loud ? toon(p).replace('<svg ', `<svg${fxAttr(mt.at)} `) : toon(p)}<span class="rbub${card(p) ? ' on' : ''}"${card(p) ? fxAttr(card(p).at, 'rt') : ''} aria-live="polite">${card(p) ? card(p).e : ''}</span></span><b class="nm">${N(p)}</b>${pclk(p)}${quickOpp(p) ? `<button class="tsopen" data-act="qp-open" data-side="${p}" aria-label="${esc(quickOpp(p).name)}'s profile"></button>` : ''}</div>`;
   return `<header class="hdr t-${t}${clock || ml ? ' has-clock' : ''}${ml ? ' mclock' : ''}">
     <div class="hdrrow">${practiceBack() || menuBtn()}<div class="tbar">${side('X')}${side('O')}</div></div>
     <div class="hdrrow2"><div class="turn" aria-live="polite">${resultLine(drawn ? `<span class="who">Draw · ${state.winReason === 'both' ? 'both made a line' : 'no line left'}</span>` : won ? `<span class="g">${t}</span><span class="who">${isYou(t) ? 'You win!' : `${N(t)} wins!`}</span>` : sc ? scTurnText() : `<span class="g">${t}</span><span class="who">${isYou(t) ? 'Your move!' : `${N(t)}<i class="suf">'s move</i>`}</span>`)}</div><span class="clockbox">${clock}</span></div>

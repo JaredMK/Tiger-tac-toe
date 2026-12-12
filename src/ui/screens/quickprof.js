@@ -1,0 +1,93 @@
+// The opponent's quick profile (December 2026): in an online match against a person, a tap on their character or
+// name in the top bar opens a small card over the game (never leaving it: the match plays on underneath): their name,
+// their record against people, your head-to-head with them, and Add friend and Report. A computer, a bot or a guest
+// with no profile: no card (the bar's side is not tappable, or the card says so).
+import { acct, connectQuiet, loggedIn } from '../../net/accounts.js';
+import { fb } from '../../net/connect.js';
+import { room } from '../../net/room.js';
+import { askedMe, isBlocked, isFriend, note, requested } from '../../net/social.js';
+import { esc, state } from '../app.js';
+import { toon } from '../art.js';
+import { viewRec, winPct } from '../pstats.js';
+
+export let quick = null;                                       // { uid, name, side, user, h2h, error }
+const seen = new Map();                                        // uid -> { user, h2h, at }: kept a minute, so a second look is instant
+const KEEP_MS = 60000;
+
+// The opponent this phone may look at: an online match's other seat, with an account, never a bot.
+export function quickOpp(p) {
+  if (!state.online || !room || !room.pub || !room.pub.players) return null;
+  const me = state.online.me;
+  if (!me || p === me) return null;
+  const o = room.pub.players[p];
+  if (!o || o.bot || !o.uid) return null;
+  return { uid: String(o.uid), name: String(o.name || p), side: p };
+}
+
+export function openQuick(p) {
+  const o = quickOpp(p);
+  if (!o) return;
+  const kept = seen.get(o.uid);
+  quick = Object.assign(o, { user: kept ? kept.user : null, h2h: kept ? kept.h2h : null, error: null, loading: !kept });
+  rerender();
+  if (!kept || Date.now() - kept.at > KEEP_MS) fetchQuick(o.uid);
+}
+export function closeQuick() { quick = null; rerender(); }
+function rerender() { import('../render.js').then(m => m.render()); }
+
+async function fetchQuick(uid) {
+  try {
+    if (!(await connectQuiet())) { if (quick && quick.uid === uid && quick.loading) { quick.error = 'No connection.'; quick.loading = false; rerender(); } return; }
+    const m = fb.m, me = acct.user && acct.user.uid;
+    const [u, h] = await Promise.all([
+      m.get(m.ref(fb.db, 'profiles/' + uid)).then(s => s.val()).catch(() => null),
+      me && me !== uid ? m.get(m.ref(fb.db, `oppStats/${me}/${uid}`)).then(s => s.val()).catch(() => null) : null,
+    ]);
+    const h2h = h ? { wins: h.wins || 0, losses: h.losses || 0, draws: h.draws || 0 } : null;
+    seen.set(uid, { user: u, h2h, at: Date.now() });
+    if (!quick || quick.uid !== uid) return;
+    quick.user = u; quick.h2h = h2h; quick.loading = false;
+    if (!u) quick.error = 'Playing as a guest: no profile.';
+    rerender();
+  } catch (e) {
+    if (quick && quick.uid === uid) { quick.loading = false; quick.error = "Couldn't load their profile."; rerender(); }
+  }
+}
+
+const recText = r => `${r.wins}–${r.losses}${r.draws ? `–${r.draws}` : ''}`;
+// The card: drawn over the game (render.js, beside the in-game menu), a dialog of its own.
+export function renderQuick() {
+  const q = quick;
+  if (!q) return '';
+  if (!state.online || !['board', 'mini'].includes(state.screen)) { quick = null; return ''; }   // (the match left or ended to its results: gone)
+  const u = q.user;
+  let body;
+  if (q.loading && !u) body = '<p class="qpwait">Loading…</p>';
+  else if (q.error && !u) body = `<p class="qpwait">${esc(q.error)}</p>`;
+  else {
+    const r = viewRec(u, null, 'online'), n = r.wins + r.losses + r.draws;
+    const h = q.h2h, hn = h ? h.wins + h.losses + h.draws : 0;
+    const since = u.joined ? (() => { try { return new Date(u.joined).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }); } catch (e) { return ''; } })() : '';
+    body = `<div class="qpstats">
+        <span class="qps"><b>${n ? recText(r) : '0'}</b><small>${n ? 'record vs people' : 'games yet'}</small></span>
+        <span class="qps"><b>${winPct(r)}</b><small>win rate</small></span>
+        <span class="qps"><b>${hn ? recText(h) : '0'}</b><small>${hn ? 'you vs them' : 'games together'}</small></span>
+      </div>${since ? `<p class="qpsince">Playing since ${esc(since)}</p>` : ''}`;
+  }
+  const btns = [];
+  if (u && loggedIn() && acct.user && acct.user.uid !== q.uid) {
+    const a = ` data-uid="${esc(q.uid)}" data-name="${esc(q.name)}"`;
+    if (!isBlocked(q.uid)) {
+      if (isFriend(q.uid)) btns.push('<span class="qptag">Friends ✓</span>');
+      else if (requested(q.uid)) btns.push('<span class="qptag">Friend request sent</span>');
+      else if (askedMe(q.uid)) btns.push(`<button class="btn go" data-act="so-fyes"${a}>Accept friend</button>`);
+      else btns.push(`<button class="btn go" data-act="so-add"${a}>Add friend</button>`);
+    }
+    btns.push(`<button class="btn" data-act="so-report"${a} data-where="game">Report</button>`);
+  }
+  btns.push('<button class="btn" data-act="qp-close">Close</button>');
+  return `<div class="flash pause qpcard" role="dialog" aria-label="${esc(q.name)}'s profile"><div class="card">
+    <div class="qphead"><span class="qptoon ${q.side}">${toon(q.side)}</span><h2>${esc(q.name)}</h2></div>
+    ${body}${note && u ? `<p class="qpnote" role="status">${esc(note)}</p>` : ''}
+    <div class="row col">${btns.join('')}</div></div></div>`;
+}

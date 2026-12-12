@@ -52,6 +52,7 @@ import { setMarkNote, setSound, setVibration } from './settings.js';
 import { scJointFrame, scPopup, scSkip } from './chaos.js';
 import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
+import { closeQuick, openQuick } from './screens/quickprof.js';
 import { hist, openHistory, openLeaderboard, openProfile, prof, profileBack, setHist } from './screens/profile.js';
 import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
@@ -416,6 +417,10 @@ export function init() {
       if (prof && prof.user) { state.screen = act === 'prof-stats' ? 'profstats' : 'proffriends'; render(); }
     } else if (act === 'intro-close') {
       closeIntro();
+    } else if (act === 'qp-open') {             // the opponent's quick profile, over the game (ui/screens/quickprof.js)
+      openQuick(el.dataset.side);
+    } else if (act === 'qp-close') {
+      closeQuick();
     } else if (act === 'profile') {
       openProfile(el.dataset.uid || null, null, el.dataset.name || null);
     } else if (act === 'prof-back') {
