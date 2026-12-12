@@ -236,3 +236,22 @@ test('castle: whole squares end with a winner (random throws against the compute
     assert.ok(done, `square ${g} never ended`);
   }
 });
+
+test('castle: the board\'s lead pip follows the damage done, never the crystal\'s shield (a castle falling in on its crystal read as the thrower behind)', () => {
+  assert.equal(A.lead(fresh('lead0')), '', 'level at the deal');
+  let shown = 0;
+  for (let g = 0; g < 12; g++) {
+    for (const p of ['X', 'O']) {
+      const m = fresh('lead' + g), rng = E.makeRng('lr' + g + p);
+      for (let t = 0; t < 3; t++) {
+        const was = A.castleLeft(m.c[p === 'X' ? 'O' : 'X'], 2);
+        const r = R.apply(m, p, A.best(m, p, rng, null, { level: 'normal' }).move, rng);
+        if (r.outcome === 'win') break;
+        assert.ok(A.castleLeft(m.c[p === 'X' ? 'O' : 'X'], 2) <= was + 1e-9, 'what is left never grows');
+        const l = A.lead(m); assert.notEqual(l, p === 'X' ? 'O' : 'X', 'only one side has thrown: the other is never ahead');
+        if (l === p) shown++;
+      }
+    }
+  }
+  assert.ok(shown > 20);
+});

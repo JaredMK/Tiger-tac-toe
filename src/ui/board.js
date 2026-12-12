@@ -6,7 +6,7 @@ import { playerName } from '../core/match.js';
 import { liveSquare } from '../net/live.js';
 import { fullState } from '../core/records.js';
 import { ANIM, dur, durRate } from '../core/timer.js';
-import { INFO, viewOf } from '../games/index.js';
+import { INFO, aiOf, viewOf } from '../games/index.js';
 import { isMM } from '../net/matchmaking.js';
 import { devError } from '../net/tracking.js';
 import { lastTurnEntries, parseMatch, presenting, remoteTurn, room } from '../net/room.js';
@@ -64,7 +64,7 @@ export function waitBand(spot) {
 // Match drama (December 2026, CL-3): a square that would complete a line for a side (its two partners in a line that
 // side's) glows and carries a "Match point!" caption in that side's colour (both: both); and every open square's
 // miniature carries a small pip for the side ahead in it (fewer moves still needed, by its ai.js needs on the public
-// view: never a secret), none while level. Classic only, never in a review.
+// view, never a secret; or the game's own ai.js lead where it has one: Castle Smash), none while level. Classic only, never in a review.
 export function matchPoint(squares, i) {
   if (squares[i].owner) return '';
   const pts = ['X', 'O'].filter(p => LINES.some(l => l.includes(i) && l.every(k => k === i || squares[k].owner === p)));
@@ -77,8 +77,9 @@ export function leader(mini) {
   if (m && m.key === key) return m.who;
   let who = '';
   try {
-    const pm = publicMini(mini, null), x = needsOf(pm, 'X'), o = needsOf(pm, 'O');
-    if (Number.isFinite(x) || Number.isFinite(o)) who = x < o ? 'X' : o < x ? 'O' : '';
+    const pm = publicMini(mini, null), own = aiOf(mini.type).lead;   // (a game may say who is ahead itself: Castle Smash)
+    if (own) who = own(pm) || '';
+    else { const x = needsOf(pm, 'X'), o = needsOf(pm, 'O'); if (Number.isFinite(x) || Number.isFinite(o)) who = x < o ? 'X' : o < x ? 'O' : ''; }
   } catch (e) { who = ''; }
   leadMemo.set(mini, { key, who });
   return who;
