@@ -63,23 +63,21 @@ test('the card: their record, the head-to-head, Add friend and Report; Friends o
   state.screen = 'board';
 });
 
-test('a past game in Game History: Profile, Add friend, Challenge; none against the computer or a bot', () => {
+test('a past game in Game History: their name opens their profile, one Rematch under the board; none against the computer or a bot', () => {
   const entry = (o, mode = 'friend') => ({ id: 'h1', mode, side: 'X', result: 'win', opponent: o, final: '{}' });
   P.setHist({ entry: entry({ uid: 'u9', name: 'Sam' }) });
+  assert.deepEqual(P.histOpp(), { uid: 'u9', name: 'Sam', side: 'O' });
   let h = P.histActions();
-  assert.deepEqual(acts(h), ['profile', 'so-add', 'so-ch']);
-  assert.match(h, /data-act="profile" data-uid="u9" data-name="Sam"/);
-  S.setSocial({ friends: { u9: { name: 'Sam' } }, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });
-  h = P.histActions();
-  assert.deepEqual(acts(h), ['profile', 'so-ch']); assert.match(h, /Friends ✓/);
+  assert.deepEqual(acts(h), ['hist-rematch']);
+  assert.match(h, />Rematch Sam</);
+  S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: { '~u9': { to: 'u9', name: 'Sam', kind: 'daily', status: 'pending', exp: Date.now() + 3600000 } } });
+  assert.match(P.histActions(), /Rematch sent/, 'a daily challenge to them waiting');
   S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: { u9: { name: 'Sam' } }, chIn: {}, chOut: {} });
-  assert.deepEqual(acts(P.histActions()), ['profile'], 'blocked: their profile alone');
+  assert.equal(P.histActions(), '', 'blocked: no rematch');
   S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });
-  P.setHist({ entry: entry({ uid: null, name: 'Computer' }, 'local') });
-  assert.equal(P.histActions(), '');
-  P.setHist({ entry: entry({ uid: 'bot1', name: 'Computer' }, 'match') });
-  assert.equal(P.histActions(), '', 'a Find Match bot');
-  P.setHist({ entry: entry({ uid: 'me', name: 'Jared' }) });
-  assert.equal(P.histActions(), '');
+  for (const [o, mode] of [[{ uid: null, name: 'Computer' }, 'local'], [{ uid: 'bot1', name: 'Computer' }, 'match'], [{ uid: 'me', name: 'Jared' }, 'friend']]) {
+    P.setHist({ entry: entry(o, mode) });
+    assert.equal(P.histOpp(), null); assert.equal(P.histActions(), '');
+  }
   P.setHist(null);
 });

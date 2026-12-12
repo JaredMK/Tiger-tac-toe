@@ -1220,3 +1220,10 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .review-scr .hacts .btn.hab { flex: 1 1 0; min-width: 0; min-height: 44px; height: 44px; padding: 2px 8px 0; font-size: 16px; white-space: nowrap; }
 .review-scr .hacts .habtag { flex: 1 1 0; min-width: 0; text-align: center; font: 700 15px/1.1 'Comic Neue', sans-serif; color: #4a3f36; }
 .review-scr .hanote { position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); margin: 0; padding: 6px 10px; background: #fff7d6; border: 2px solid #161210; text-align: center; font: 700 15px 'Comic Neue', sans-serif; z-index: 3; }
+/* The opponent's name in a past game's title: a clear link to their profile (a white chip, underlined, with a chevron). */
+.revvs .rvp.rvlink { font: inherit; color: inherit; background: #fff; border: 2.5px solid var(--ink, #161210); box-shadow: 2px 2px 0 var(--ink, #161210); border-radius: 22px; padding: 3px 8px 3px 4px; min-height: 44px; cursor: pointer; flex: 0 1 auto; }
+.revvs .rvp.rvlink.X { flex-direction: row; }
+.revvs .rvp.rvlink > b { text-decoration: underline 2px; text-underline-offset: 3px; }
+.revvs .rvp.rvlink .rvgo { flex: none; font-style: normal; font-weight: 700; font-size: 20px; line-height: 1; margin-left: 1px; }
+.revvs .rvp.rvlink:active { transform: translate(2px, 2px); box-shadow: none; }
+.review-scr .hacts .btn.hab { flex: 0 1 auto; max-width: 100%; padding: 2px 22px 0; overflow: hidden; text-overflow: ellipsis; }

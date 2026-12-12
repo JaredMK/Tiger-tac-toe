@@ -417,6 +417,8 @@ export function init() {
       if (prof && prof.user) { state.screen = act === 'prof-stats' ? 'profstats' : 'proffriends'; render(); }
     } else if (act === 'intro-close') {
       closeIntro();
+    } else if (act === 'hist-rematch') {        // a past game's Rematch (Game History): a daily challenge with that game's mini-games
+      { const g = hist && hist.view && hist.view.games; challenge(el.dataset.uid, el.dataset.name, 'daily', Array.isArray(g) && g.length >= PICK_MIN ? g : null); }
     } else if (act === 'qp-open') {             // the opponent's quick profile, over the game (ui/screens/quickprof.js)
       openQuick(el.dataset.side);
     } else if (act === 'qp-close') {

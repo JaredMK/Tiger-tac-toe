@@ -6,8 +6,7 @@
 // renderProfFriends). Someone else's profile is one page, as ever.
 import { hashSvg } from '../hash.js';
 import { friendRequests, profileActions, chBtn } from './social.js';
-import { askedMe, challengeKind, dailyPending, friendList, isBlocked, isFriend, note, requested, requests } from '../../net/social.js';
-import { pickOk } from '../../net/releases.js';
+import { dailyPending, friendList, isBlocked, isFriend, note, requests } from '../../net/social.js';
 import { CPU_NAME } from '../../core/match.js';
 import { panel } from '../comic.js';
 import { statsSections } from './statspage.js';
@@ -108,20 +107,20 @@ export function openHistory(id) {
   state.screen = 'hreview'; render();
 }
 const REVIEW_LIVE = { back: 'results', backLabel: 'Results', backAria: 'Back to the results', sq: 'review-sq', mback: 'review-back' };
-const REVIEW_HIST = { back: 'hist-close', backLabel: 'Games', backAria: 'Back to the game history', sq: 'hist-sq', mback: 'hist-back', foot: () => histActions() };
-// A past game against a person (December 2026): under its final board, their profile, Add friend and Challenge them again.
-// A game against the computer, a bot or a guest (no account): none.
-export function histActions() {
+const REVIEW_HIST = { back: 'hist-close', backLabel: 'Games', backAria: 'Back to the game history', sq: 'hist-sq', mback: 'hist-back', foot: () => histActions(), opp: () => histOpp() };
+// A past game against a person (December 2026): their name in the title opens their profile (Add friend, Challenge there:
+// histOpp), and one Rematch under the board, a daily challenge with that game's mini-games. The computer, a bot or a guest: none.
+export function histOpp() {
   const e = hist && hist.entry, o = e && e.opponent;
-  if (!o || !o.uid || e.mode === 'local' || o.name === CPU_NAME || !acct.user || o.uid === acct.user.uid) return '';
-  const uid = String(o.uid), name = String(o.name || '?'), a = ` data-uid="${esc(uid)}" data-name="${esc(name)}"`;
-  const btn = (act, label, cls = '', extra = '') => `<button class="btn hab${cls ? ' ' + cls : ''}" data-act="${act}"${a}${extra}>${label}</button>`;
-  const out = [btn('profile', 'Profile')];
-  if (!isBlocked(uid)) {
-    out.push(isFriend(uid) ? '<span class="habtag">Friends ✓</span>' : requested(uid) ? '<span class="habtag">Request sent</span>' : askedMe(uid) ? btn('so-fyes', 'Accept friend') : btn('so-add', 'Add friend'));
-    out.push(challengeKind === 'daily' && dailyPending(uid) ? '<span class="habtag">Challenge sent</span>' : btn('so-ch', 'Challenge', 'go', pickOk() ? '' : ' disabled'));
-  }
-  return `<div class="hacts" role="group" aria-label="${esc(name)}">${out.join('')}</div>${note ? `<p class="hanote" role="status">${esc(note)}</p>` : ''}`;
+  if (!o || !o.uid || e.mode === 'local' || o.name === CPU_NAME || !acct.user || o.uid === acct.user.uid) return null;
+  return { uid: String(o.uid), name: String(o.name || '?'), side: e.side === 'X' ? 'O' : e.side === 'O' ? 'X' : null };
+}
+export function histActions() {
+  const o = histOpp();
+  if (!o || isBlocked(o.uid)) return '';
+  const btn = dailyPending(o.uid) ? '<span class="habtag">Rematch sent · waiting for them</span>'
+    : `<button class="btn go hab" data-act="hist-rematch" data-uid="${esc(o.uid)}" data-name="${esc(o.name)}" aria-label="Rematch: challenge ${esc(o.name)} to a new daily game">Rematch ${esc(o.name)}</button>`;
+  return `<div class="hacts">${btn}</div>${note ? `<p class="hanote" role="status">${esc(note)}</p>` : ''}`;
 }
 export let reviewCtx = REVIEW_LIVE;
 export function renderHistory() {
