@@ -1,7 +1,7 @@
 // Classic only, the new main menu, hosting as Player 1 and 2, the side reveal and the invite:
 //   the main menu: Play Computer, Play Human, Active Games (greyed out when none), then How to Play and Settings;
 //   Play Computer: its setup (You vs Computer, your side Random by default, Mini-games, difficulty Normal by default), then Start (core/match.js startCpu);
-//   Play Human ("Start a game"): Game length (Live, Daily); Play against (Challenge a friend, Find opponent); Join with a code at the foot; no Same phone;
+//   Play Human ("Start a game"): Game length (Live, Daily); Play against (Challenge a friend, Random opponent); Join with a code at the foot; no Same phone;
 //   the code room's lobby: Player 1 (you) and Player 2 (friend), no options, starts as the friend joins;
 //   every match opens with the side reveal ("You are X", or who is which on a shared phone);
 //   the invite is one text carrying the room's code and its link (shared with no separate url), and Copy invite copies it;
@@ -46,7 +46,7 @@ test('the main menu: Play Computer, Play Human, Active Games, then How to Play a
   assert.doesNotMatch(html, /Play Local|Play Online|mode-go|online-go|Super Chaos/);
   acct.admin = false;
 });
-test('Play Human: Start a game: Play against (Challenge a friend, Find opponent), Same phone under them, a code box at the foot whose Join shows once 5 letters are in; no Live or Daily; back to the menu', async () => {
+test('Play Human: Start a game: Play against (Challenge a friend, Random opponent), Same phone under them, a code box at the foot whose Join shows once 5 letters are in; no Live or Daily; back to the menu', async () => {
   const { renderHuman } = await import('../../src/ui/screens/social.js');
   const R = await import('../../src/net/room.js');
   MM.setFindOn(true); MM.setFindAdminOnly(false);
@@ -55,13 +55,13 @@ test('Play Human: Start a game: Play against (Challenge a friend, Find opponent)
   assert.deepEqual(acts, ['friend-go', 'rand-go', 'same-go', 'join'], 'in that order');
   assert.match(html, /<div class="ttl"><b>Start a game<\/b>/);
   assert.doesNotMatch(html, /so-kind|Game length|<b>Live<\/b>|5 min each/, 'daily only: no choice of length');
-  assert.match(html, /<b>Find opponent<\/b>/); assert.match(html, /<b>Challenge a friend/); assert.doesNotMatch(html, /Random|Invite with a code|data-act="host"|join-go/);
+  assert.match(html, /<b>Random opponent<\/b>/); assert.match(html, /<b>Challenge a friend/); assert.doesNotMatch(html, /Play Random|Invite with a code|data-act="host"|join-go/);
   assert.match(html, /<div class="hmjoin">[^]*Friend sent you a code\?[^]*id="jcode"[^]*data-act="join" hidden/, 'the code typed right here, Join hidden until it is whole');
   assert.match(html, /class="back" data-act="menu"/);
   assert.match(html, /<div class="hmways hmsame">[^]*data-act="same-go"[^]*<b>Same phone<\/b>/, 'Same phone, under the two ways');
   if (R.setJoinCode) { R.setJoinCode('ABCDE'); assert.doesNotMatch(renderHuman(), /data-act="join" hidden/); R.setJoinCode(''); }
   MM.setFindOn(false);
-  assert.match(renderHuman(), /<button class="pn w soon" disabled[^>]*><b>Find opponent<\/b>/, 'Find opponent switched off on the admin page: greyed');
+  assert.match(renderHuman(), /<button class="pn w soon" disabled[^>]*><b>Random opponent<\/b>/, 'Random opponent switched off on the admin page: greyed');
   MM.setFindOn(true); MM.setFindAdminOnly(true);
   // Challenge a friend: logged out, the login; no codes or Same phone here; back to Play Human
   const fr = renderFriend();

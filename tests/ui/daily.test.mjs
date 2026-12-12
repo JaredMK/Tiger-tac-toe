@@ -95,7 +95,7 @@ test('a finished daily game: Rematch and Back to Active Games, never a live sear
   Object.assign(state, { screen: 'win', winner: 'X', winReason: 'timeout', winLine: null, online: { kind: 'mm', mode: 'daily', game: 'c', me: 'X', joined: true } });
   let w = renderWin();
   assert.match(w, /data-act="rematch"[^>]*>.*?Rematch!/s); assert.match(w, /data-act="leave"[^>]*>.*?Back to Active Games/s);
-  assert.doesNotMatch(w, /find-again|Find Match|Find opponent/, 'no live search from a daily result');
+  assert.doesNotMatch(w, /find-again|Find Match|Find opponent|Random opponent/, 'no live search from a daily result');
   assert.match(w, /missed two turns/); assert.doesNotMatch(w, /resigned/);
   S.setSocial({ chOut: { c9: { to: 'u3', name: 'May', exp: Date.now() + H, status: 'pending', kind: 'daily' } } });
   w = renderWin();

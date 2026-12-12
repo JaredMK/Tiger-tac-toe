@@ -30,7 +30,7 @@ export function renderIntro() {
 // a bubble and a yellow panel. Information is flat (the card, the clock, the bubbles); the panels are the taps.
 export function renderFind() {
   const p = acct.profile || {}, me = esc(p.username || 'You'), rec = RATINGS_ENABLED ? `rating ${p.rating || 1200}` : `record ${record(p)}`;
-  const back = `<div class="bar">${search.on ? '' : `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>`}<div class="ttl"><b>Find opponent</b></div></div>`;
+  const back = `<div class="bar">${search.on ? '' : `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>`}<div class="ttl"><b>Random opponent</b></div></div>`;
   const card = found => `<div class="fmcard${found ? ' found' : ''}"><div class="fmside"><span class="fmface">${toon('X')}</span><b>${me}</b>${cap(rec, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
       <div class="fmside">${found ? `<span class="fmface">${toon('O')}</span><b>Opponent</b>${cap('found!', 'fmrec')}` : '<span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>' + cap('searching', 'fmrec')}</div></div>`;
@@ -51,13 +51,13 @@ export function renderFind() {
       ${panel('search-go', 'Search', { cls: 'y fmgo', k: 2 })}</div></div></main>`;
 }
 
-// Find opponent (daily only, December 2026): the same VS card as the live search, "Searching…" with its clock, then the
+// Random opponent (daily only, December 2026): the same VS card as the live search, "Searching…" with its clock, then the
 // line that the player may leave (a push and Active Games say when someone is found), and Cancel search. Paired while
 // it is up: into the game (net/daily.js seekPaired).
 export function renderDailySeek() {
   const p = acct.profile || {}, me = esc(p.username || 'You');
   const t0 = (seeking && seeking.at) || Date.now();
-  return `<main class="scr setup acct-scr find-scr dseek-scr cc calm"><div class="bar"><button class="back" data-act="human-go" aria-label="Back to Start a game">${CHEV}Back</button><div class="ttl"><b>Find opponent</b></div></div>
+  return `<main class="scr setup acct-scr find-scr dseek-scr cc calm"><div class="bar"><button class="back" data-act="human-go" aria-label="Back to Start a game">${CHEV}Back</button><div class="ttl"><b>Random opponent</b></div></div>
     <div class="setup-box"><div class="searching" role="status" aria-live="polite"><div class="fmcard"><div class="fmside"><span class="fmface">${toon('X')}</span><b>${me}</b>${cap(`record ${record(p)}`, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
       <div class="fmside"><span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>${cap('searching', 'fmrec')}</div></div>
