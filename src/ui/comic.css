@@ -1235,3 +1235,14 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .revvs .rvp.rvlink .rvgo { flex: none; font-style: normal; font-weight: 700; font-size: 20px; line-height: 1; margin-left: 1px; }
 .revvs .rvp.rvlink:active { transform: translate(2px, 2px); box-shadow: none; }
 .review-scr .hacts .btn.hab { flex: 0 1 auto; max-width: 100%; padding: 2px 22px 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Replay last move (December 2026): on this player's turn online, in the board's foot (the hint's room: nothing moves),
+   a skewed panel with the other side's colour on its edge: their last turn played back again (net/room.js replayLast). */
+.foot.frep { justify-content: center; }
+.foot .lastrep { flex: none; display: flex; align-items: center; gap: 7px; height: 38px; min-height: 0; padding: 3px 14px 0; position: relative;
+  border: 2.5px solid var(--ink); border-radius: 2px; background: #fff; color: var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: skew(var(--cc-skew));
+  font: 400 18px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; cursor: pointer; }
+.foot .lastrep.X { box-shadow: inset 6px 0 0 var(--x), 3px 3px 0 var(--ink); } .foot .lastrep.O { box-shadow: inset 6px 0 0 var(--o), 3px 3px 0 var(--ink); }
+.foot .lastrep::after { content: ''; position: absolute; inset: -4px -4px; }   /* (a 44px hit area round its 38px face) */
+.foot .lastrep:active { transform: skew(var(--cc-skew)) translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.foot .lastrep svg { width: 18px; height: 18px; margin-top: -3px; }

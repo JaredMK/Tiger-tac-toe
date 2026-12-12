@@ -32,7 +32,7 @@ export const FIND_MATCH_HOLD = ['shell', 'homer', 'target', 'cricket', 'slice', 
 export const findMatchTypes = types => types.filter(t => !FIND_MATCH_HOLD.includes(t));
 // A friend game's mini-game picker (December 2026): the player picks which mini-games a challenge, a code or Same phone
 // may deal; at least PICK_MIN of them. The set travels as a string of type ids (`pickText`), or an array; `pickedTypes`
-// reads either back as the known types among `allowed` (those that player may deal), in `allowed`'s order. Find opponent and
+// reads either back as the known types among `allowed` (those that player may deal), in `allowed`'s order. Random opponent and
 // Daily Random never read one: they deal the released lineup.
 export const PICK_MIN = 9;
 export function pickedTypes(v, allowed) {

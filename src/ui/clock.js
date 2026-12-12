@@ -66,7 +66,7 @@ export function tick() {
   stuckWatch(); liveTick(); socialTick();
   const w = search.on && document.getElementById('mmwait');
   if (w) w.textContent = fmtClock(Date.now() - search.since);
-  const dw = state.screen === 'dseek' && seeking && document.getElementById('dswait');   // (Find opponent's daily search: its clock)
+  const dw = state.screen === 'dseek' && seeking && document.getElementById('dswait');   // (Random opponent's daily search: its clock)
   if (dw) dw.textContent = fmtClock(Math.max(0, Date.now() - (seeking.at || Date.now())));
   const el = document.getElementById('clock');
   if (el) {

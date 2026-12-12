@@ -56,7 +56,7 @@ export const visibleTypes = () => { const r = nowReleases(); return allowedTypes
 // The friend games' picker (December 2026: a challenge, a code, Same phone): the mini-games this player picked, kept on the
 // device as the ones they turned OFF (setup.foff), so a game released later, or one they never saw, is on by default. The
 // picked set is those of the visible games not turned off (on one phone: never a game with hidden hands). Sent with a
-// challenge or a code (the server deals from it, at least PICK_MIN); Find opponent and Daily Random never send it.
+// challenge or a code (the server deals from it, at least PICK_MIN); Random opponent and Daily Random never send it.
 export const friendOff = setup => new Set(setup && Array.isArray(setup.foff) ? setup.foff : []);
 export const friendTypes = same => visibleTypes().filter(t => !SC_ONLY.includes(t) && !(same && NO_SAME_PHONE.includes(t)));
 export function friendPick(same) { const off = friendOff(state.setup); return friendTypes(same).filter(t => !off.has(t)); }

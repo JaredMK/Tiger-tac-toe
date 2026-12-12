@@ -40,8 +40,8 @@ const more = (uid, name, where, ch) => pill('so-more', '⋯', `${uidA(uid, name)
 // at the bottom, Join with a code, typed in place (Join shows once the code is whole: ui/input.js).
 export function renderHuman() {
   const randOk = findVisible(), seek = loggedIn() && seeking;
-  const rand = !randOk ? '<button class="pn w soon" disabled style="--k:4"><b>Find opponent</b><i class="ptag">soon</i></button>'
-    : panel('rand-go', seek ? 'Searching…' : 'Find opponent', { cls: 'c', k: 1 });
+  const rand = !randOk ? '<button class="pn w soon" disabled style="--k:4"><b>Random opponent</b><i class="ptag">soon</i></button>'
+    : panel('rand-go', seek ? 'Searching…' : 'Random opponent', { cls: 'c', k: 1 });
   const full = joinCode.length === 5;
   return `<main class="scr setup human-scr cc calm">
     <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Start a game</b></div></div>

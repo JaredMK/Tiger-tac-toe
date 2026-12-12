@@ -169,7 +169,7 @@ test('the remaining screens are Comic Chaos (calm); their dialogs and cards are 
   const hu = renderHuman();
   MM.setFindAdminOnly(true);
   assert.match(hu, /<main class="scr setup human-scr cc calm">/);
-  assert.deepEqual(panels(hu).map(p => p.act), ['friend-go', 'rand-go', 'same-go', 'join'], 'Play Human: Challenge a friend, Find opponent, Same phone, then the code box\'s Join as panels');
+  assert.deepEqual(panels(hu).map(p => p.act), ['friend-go', 'rand-go', 'same-go', 'join'], 'Play Human: Challenge a friend, Random opponent, Same phone, then the code box\'s Join as panels');
   assert.match(renderJoin(), /<main class="scr setup cc calm join-scr">/);
   assert.match(renderSettings(), /<main class="scr setup settings-scr cc calm">/);
   const { settingsBody } = await import('../../src/ui/settings.js');

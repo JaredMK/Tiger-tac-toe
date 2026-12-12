@@ -393,6 +393,28 @@ export function applyMatch(r) {
   if (missed.length) { presentEntry(st, missed[0], missed.slice(1)); return; }
   showLatest(st);
 }
+// Replay last move (December 2026): on the board, on this player's turn, the other side's last turn (every action of it,
+// as the record still has them: st.recent) can be played back again from the board's foot (ui/board.js). Nothing on the
+// record changes: the moves are only marked unseen here and played back as they first were (presentEntry), then the board
+// is as it was. Online Classic only; none while a move plays, a square is held, or the match is over.
+export function lastTurnEntries() {
+  const o = state.online;
+  if (!o || !o.me || state.sc || state.winner || state.turn !== o.me || state.lock != null || !room || !room.match) return null;
+  const rec = parseMatch(room.match), st = rec && rec.state;
+  if (!st || st.id !== o.matchId || st.winner || st.seq !== o.shownSeq || st.turn !== o.me) return null;
+  const recent = (st.recent || []).slice().sort((a, b) => a.seq - b.seq), run = [];
+  for (let k = recent.length - 1; k >= 0 && recent[k].by !== o.me; k--) run.unshift(recent[k]);
+  if (!run.length || run[run.length - 1].seq !== st.seq) return null;   // (the last entry must be theirs, and the record's latest)
+  for (let k = 1; k < run.length; k++) if (run[k].seq !== run[k - 1].seq + 1) return null;
+  return run.length && run[0].after ? run : null;
+}
+export function replayLast() {
+  const run = lastTurnEntries();
+  if (!run || presenting()) return false;
+  state.online.shownSeq = run[0].seq - 1;
+  applyMatch(room);
+  return true;
+}
 // The other side's turn under way, not watched: the record as it stands on the board (their square's miniature with
 // each action, the turn held there), nothing marked as seen: the turn's actions play back once it is over.
 function showLive(st) {

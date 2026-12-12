@@ -128,7 +128,7 @@ function rematchNote() {
   return `<div class="rmline">${inner}</div>`;
 }
 // A Find Match game's next: another one (Find Match switched off meanwhile: the main menu).
-function findAgainBtn() { return findVisible() ? BIG('find-again', 'Find opponent', 'another rival') : BIG('menu', 'Main menu', 'play again'); }
+function findAgainBtn() { return findVisible() ? BIG('find-again', 'Random opponent', 'another rival') : BIG('menu', 'Main menu', 'play again'); }
 // The small panels under it: the board, the main menu, Share result.
 function smallRow() {
   return `<div class="ccsmall endsmall">${smallPanel('review', CICON.board, 'Board', { k: 7, aria: 'View board' })}${isDailyMatch() ? '' : smallPanel(state.online ? 'leave' : 'menu', CICON.home, 'Menu', { cls: 'w fr', k: 8, aria: 'Main menu' })}${shareBtn()}</div>${shareLine()}`;

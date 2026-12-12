@@ -25,7 +25,7 @@ import { friendPick, scMode, scPicked, setMode, visibleTypes } from '../net/rele
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
   applyMatch, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
-  setNet, shareRoom, copyInvite, startOnline, validCode
+  setNet, shareRoom, copyInvite, startOnline, validCode, replayLast
 } from '../net/room.js';
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupOpen, setLineupOpen } from './lineup.js';
@@ -279,6 +279,8 @@ export function init() {
       if (isMM() && !state.sc && state.turn === mySide() && !sq.owner && turnSecs(sq.mini.type) && turnOpen(state, i)) dbOpen(i);
       commit();
       if (!sq.owner && !state.practice && !remoteTurn() && !cpuTurn() && seenOnce(sq.mini.type)) openExplain(sq.mini.type);   // each game's "?" once, the first time this phone opens it on its own turn (ui/onboard.js)
+    } else if (act === 'replay-last') {          // the board's foot, on this player's turn: the other side's last turn played back again (net/room.js replayLast)
+      if (replayLast()) { SND.play('tap'); haptic('tap'); }
     } else if (act === 'watch') {                // the board's waiting bar: Watch, the other side's square, live and read-only (net/live.js)
       if (liveWatch()) { SND.play('tap'); haptic('tap'); if (room && !presenting()) applyMatch(room); commit(); }
     } else if (act === 'back') {
@@ -350,9 +352,9 @@ export function init() {
       rematchCancel();
     } else if (act === 'play-go') {               // (the Play screen is gone: its ways to play are on the main menu)
       state.screen = 'menu'; setNote(''); commit();
-    } else if (act === 'human-go') {              // the main menu: Play Human (Game length: Live or Daily; Challenge a friend (by username or a code), Find opponent; Join with a code)
+    } else if (act === 'human-go') {              // the main menu: Play Human (Game length: Live or Daily; Challenge a friend (by username or a code), Random opponent; Join with a code)
       state.screen = 'human'; setNet('idle', ''); setNote(''); setMenuNote(''); commit(); connectQuiet().then(ok => { if (ok) warmSocial(); });   // (its calls woken while the screen is read: net/connect.js warm)
-      if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for on Play Human and Active Games too, December 2026: a player who only played by code or Find opponent was never asked, so never told it was their turn)
+      if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for on Play Human and Active Games too, December 2026: a player who only played by code or Random opponent was never asked, so never told it was their turn)
     } else if (act === 'rand-go') {
       search.from = 'human';               // Play Human's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
       if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('human'); return; } if (seeking && !seekBusy) { showSeek(); return; } dailySeek(); return; }   // (a search already on: its screen)

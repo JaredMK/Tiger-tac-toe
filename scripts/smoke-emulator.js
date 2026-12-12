@@ -275,7 +275,7 @@ async function dailyEndFlow(host, guest) {
   bad = await until(mover, () => window.state.screen === 'win' && !!document.querySelector('.win-scr [data-act="rematch"]'), 20000, 'the daily result with Rematch');
   if (bad) return fails.concat(bad);
   const res = await mover.ev(() => ({ t: document.querySelector('.win-scr').textContent, find: !!document.querySelector('.win-scr [data-act="find-again"]'), back: (document.querySelector('.win-scr .endgo [data-act="leave"]') || {}).textContent || '', fit: document.documentElement.scrollHeight <= window.innerHeight + 1 }));
-  if (res.find || /Find Match|Find opponent/.test(res.t)) fails.push('the daily result offers a live search');
+  if (res.find || /Find Match|Find opponent|Random opponent/.test(res.t)) fails.push('the daily result offers a live search');
   if (!/Back to Active Games/i.test(res.back)) fails.push(`the daily result's second button reads "${res.back}"`);
   if (/\d+-\d+-\d+/.test(res.t)) fails.push('the daily result shows a Find Match record');
   await shot(mover, 'e2-daily-result');
