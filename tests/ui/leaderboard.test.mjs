@@ -15,6 +15,8 @@ const A = await import('../../src/net/accounts.js');
 const LS = await import('../../src/ui/screens/leaderboard.js');
 const { renderMenu } = await import('../../src/ui/screens/menu.js');
 const { state } = await import('../../src/ui/app.js');
+const R = await import('../../src/net/releases.js');
+const { renderSettings } = await import('../../src/ui/settings.js');
 
 const D = 86400000;
 const MON = Date.UTC(2026, 11, 14, 5, 0);   // Monday 14 December 2026, 00:00 in New York
@@ -92,6 +94,30 @@ test('the screen: the tabs, the rows opening profiles, your own row pinned, why 
 test('the trophy on the main menu, beside your name; never on a first visit', () => {
   A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Me' }, active: null, ready: true });
   Object.assign(state, { screen: 'menu' });
+  R.setLbLive(true);
   const html = renderMenu();
   assert.match(html, /<div class="menu-right"><button class="btn lbbtn" data-act="leaderboard" aria-label="Leaderboard">/);
+});
+
+test('the admin\'s launch switch (features/leaderboard): hidden from players until launched, the admin sees it always', async () => {
+  const me = { user: { uid: 'me', email: '' }, profile: { username: 'Me' }, active: null, ready: true };
+  A.setAcct(me);
+  R.setLbLive(false);
+  Object.assign(state, { screen: 'menu' });
+  assert.doesNotMatch(renderMenu(), /lbbtn/, 'no trophy');
+  state.screen = 'settings';
+  assert.doesNotMatch(renderSettings(), /lbset/, 'no Settings row');
+  await LS.openLeaderboard();
+  assert.equal(state.screen, 'menu', 'the screen cannot be opened');
+  A.setAcct(Object.assign({}, me, { admin: true }));
+  state.screen = 'menu';
+  assert.match(renderMenu(), /lbbtn/, 'the admin sees it while hidden');
+  assert.match(renderSettings(), /lbset/);
+  A.setAcct(me);
+  R.setLbLive(true);
+  assert.match(renderMenu(), /lbbtn/, 'launched: everyone');
+  assert.match(renderSettings(), /lbset/);
+  state.screen = 'leaderboard';
+  R.setLbLive(false);
+  assert.equal(state.screen, 'menu', 'hidden while open: back to the menu');
 });

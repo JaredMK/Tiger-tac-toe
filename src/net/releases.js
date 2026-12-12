@@ -67,6 +67,20 @@ export const testBadge = t => (nowReleases(), !isReleased(t, releases) ? '<i cla
 // against the computer, and online (a friend room's host; Find Match is the server's) it has its own release switch,
 // releases/superchaos, admin only until the admin's dashboard releases it (true). (Each environment has its own
 // database, so that switch is set per environment.)
+// The leaderboard's launch switch (December 2026, Jared: ship it in the app, launch it once there are players): features/leaderboard
+// true shows it to everyone (the main menu's trophy, the screen, Settings' Show me / Hide me); off (no value) only the admin
+// sees it, for testing. The server records ratings and the boards either way, so they are full on the day it launches.
+const LB_KEY = KEY + '.lbLive';
+export let lbLive = (() => { try { return localStorage.getItem(LB_KEY) === 'on'; } catch (e) { return false; } })();
+export function setLbLive(on) {
+  on = on === true;
+  if (on === lbLive) return;
+  lbLive = on;
+  try { localStorage.setItem(LB_KEY, on ? 'on' : 'off'); } catch (e) { /* this visit only */ }
+  if (!on && !isAdmin() && state.screen === 'leaderboard') state.screen = 'menu';
+  render();
+}
+export const lbVisible = () => lbLive || isAdmin();
 export const chaosReleased = () => SUPER_CHAOS_ENABLED && releases.superchaos === true;
 export const chaosVisible = () => SUPER_CHAOS_ENABLED && (isAdmin() || chaosReleased());
 // The game mode, Super Chaos or Classic: one choice for Play Local and the host's room, kept on this device. Super

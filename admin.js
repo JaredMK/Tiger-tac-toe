@@ -252,9 +252,9 @@ function txSearch(el) {
 // Devices pages): the pace, Super Chaos and the platforms' minimum versions, the timer, Find Match and its bots, the
 // computer's levels, the alerts, staging's access, my game templates, my devices.
 function settingsPage() {
-  const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
+  const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['lbCard', 'Leaderboard'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
   return `<nav class="jump" aria-label="On this page">${jump.map(([id, l]) => `<a href="#settings" data-jump="${id}">${l}</a>`).join('')}</nav>
-    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
+    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${lbCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
 }
 // My game templates (templates/{uid}: made and used on the game's own setup screens): listed here, each can be deleted.
 function templatesCard() {
@@ -1166,6 +1166,12 @@ function findCard() {
   const on = !!(ctl.features && ctl.features.findMatch === true);
   return `<div class="card ctl" id="findCard"><div class="row"><h2>Find Match</h2><label class="sw"><input type="checkbox" data-feat="findMatch"${on ? ' checked' : ''}><span>${on ? 'On' : 'Off'}</span></label></div>
     <p class="note">Off: the Find a Match button in the game is greyed out and says "Not available at this time", nobody new joins the queue, and anyone searching is sent back to Play Online. Matches already under way carry on. Play a Friend is not affected.</p></div>`;
+}
+// ---------- the leaderboard's launch switch (features/leaderboard, read by the game: net/releases.js lbVisible) ----------
+function lbCard() {
+  const on = !!(ctl.features && ctl.features.leaderboard === true);
+  return `<div class="card ctl" id="lbCard"><div class="row"><h2>Leaderboard</h2><label class="sw"><input type="checkbox" data-feat="leaderboard"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
+    <p class="note">Hidden: players see no trophy on the main menu, no leaderboard screen and no Leaderboard row in Settings; admins still see all of it, to test. Either way the server keeps recording every game against a person (ratings, this week's wins), so the boards are full the day you launch it. Takes effect at once on every open phone, the iOS app included (one with the leaderboard built in).</p></div>`;
 }
 async function saveFeat(el) {
   const k = el.dataset.feat;

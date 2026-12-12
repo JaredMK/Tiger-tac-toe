@@ -17,6 +17,7 @@ import { CHEV } from './art.js';
 import { blockedList } from '../net/social.js';
 import { pushSupported } from '../net/push.js';
 import { call } from '../net/connect.js';
+import { lbVisible } from '../net/releases.js';
 
 const pick = (act, v, on, label) => `<button class="pk${on ? ' on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
 const row = (name, body, cls) => `<div class="setrow${cls ? ' ' + cls : ''}" role="group" aria-label="${name}"><span class="setname">${name}</span><span class="setctl">${body}</span></div>`;
@@ -32,7 +33,7 @@ export function settingsBody(o) {
     ${row('Animation', pick('anim-set', 'normal', ANIM.mode !== 'speed', 'Normal') + pick('anim-set', 'speed', ANIM.mode === 'speed', 'Speed'))}
     ${canVibrate() ? row('Vibration', pick('set-vib', 'on', vibOn, 'On') + pick('set-vib', 'off', !vibOn, 'Off')) : ''}
     ${o && o.account && loggedIn() && pushSupported() ? row('Notifications', `<button class="pk sochal" data-act="so-notifs" aria-label="Notifications">Daily games ›</button>`) : ''}
-    ${o && o.account && loggedIn() ? row('Leaderboard', pick('set-lb', 'on', lbShown, 'Show me') + pick('set-lb', 'off', !lbShown, 'Hide me'), 'lbset') : ''}
+    ${o && o.account && loggedIn() && lbVisible() ? row('Leaderboard', pick('set-lb', 'on', lbShown, 'Show me') + pick('set-lb', 'off', !lbShown, 'Hide me'), 'lbset') : ''}
     ${o && o.account && loggedIn() ? row('Blocked', `<button class="pk sochal" data-act="so-blocked" aria-label="Blocked players: ${blockedList().length}">${blockedList().length || 'None'} ›</button>`) : ''}
     ${help}
     ${o && o.account && loggedIn() ? accountRow() : ''}

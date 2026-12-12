@@ -11,11 +11,13 @@ import { commit, esc, state } from '../app.js';
 import { CHEV } from '../art.js';
 import { render } from '../render.js';
 import { lbShown } from '../settings.js';
+import { lbVisible } from '../../net/releases.js';
 
 export let lb = null;                          // { tab, week: rows | null, all: rows | null, mine, error }
 const TABS = [['week', 'This week'], ['all', 'All time']];
 
 export async function openLeaderboard(tab) {
+  if (!lbVisible()) { state.screen = 'menu'; commit(); return; }   // not launched yet (features/leaderboard): the admin's alone
   lb = { tab: tab === 'all' ? 'all' : (lb && lb.tab) || 'week', week: null, all: null, mine: null, error: null, at: Date.now() };
   state.screen = 'leaderboard'; commit();
   if (!(await connectQuiet())) { lb.error = 'No connection. Check your internet and try again.'; render(); return; }
@@ -79,4 +81,4 @@ export function renderLeaderboard() {
 
 // The trophy on the main menu's top row (ui/screens/menu.js menuTop).
 export const TROPHY = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M9 5h14v6a7 7 0 0 1-14 0z" fill="var(--o)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 8H5c0 4 2 6 5 6M23 8h4c0 4-2 6-5 6" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M16 18v5M11 27h10l-1-4h-8z" fill="var(--o)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/></svg>';
-export const trophyButton = () => `<button class="btn lbbtn" data-act="leaderboard" aria-label="Leaderboard">${TROPHY}</button>`;
+export const trophyButton = () => !lbVisible() ? '' : `<button class="btn lbbtn" data-act="leaderboard" aria-label="Leaderboard">${TROPHY}</button>`;
