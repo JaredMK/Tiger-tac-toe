@@ -33,6 +33,8 @@ test('the top bar: the opponent is a tap target, never oneself, the computer or 
   let h = renderHeader();
   assert.match(h, /<div class="tside O[^"]*">[^]*<button class="tsopen" data-act="qp-open" data-side="O" aria-label="Sam's profile">/);
   assert.equal((h.match(/class="tsopen"/g) || []).length, 1, 'only the opponent');
+  assert.match(h, /<b class="nm nmlink"><span class="nmt">Sam<\/span><i class="nmgo" aria-hidden="true">›<\/i><\/b>/, 'their name a chip');
+  assert.equal((h.match(/nmlink/g) || []).length, 1, 'only theirs');
   online({ bot: true });
   assert.doesNotMatch(renderHeader(), /tsopen/, 'a bot (Computer): no profile');
   online({ uid: null });
@@ -51,8 +53,9 @@ test('the card: their record, the head-to-head, Add friend and Report; Friends o
   assert.match(c, /<b>8–4<\/b><small>record vs people/);
   assert.match(c, /<b>67%<\/b><small>win rate/);
   assert.match(c, /<b>2–1<\/b><small>you vs them/);
-  assert.deepEqual(acts(c), ['so-add', 'so-report', 'qp-close']);
+  assert.deepEqual(acts(c), ['so-add', 'qp-close', 'so-report']);
   assert.match(c, /data-act="so-add" data-uid="u9" data-name="Sam"/);
+  assert.match(c, /<button class="qprep" data-act="so-report"[^>]*>Report player</, 'report a quiet link, not a button');
   S.setSocial({ friends: { u9: { name: 'Sam' } }, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });
   c = Q.renderQuick();
   assert.match(c, /Friends ✓/); assert.ok(!acts(c).includes('so-add'));

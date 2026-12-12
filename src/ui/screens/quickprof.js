@@ -83,9 +83,10 @@ export function renderQuick() {
       else if (askedMe(q.uid)) btns.push(`<button class="btn go" data-act="so-fyes"${a}>Accept friend</button>`);
       else btns.push(`<button class="btn go" data-act="so-add"${a}>Add friend</button>`);
     }
-    btns.push(`<button class="btn" data-act="so-report"${a} data-where="game">Report</button>`);
   }
   btns.push('<button class="btn" data-act="qp-close">Close</button>');
+  // Report: a quiet link under Close, never a button as big as the rest (Jared, December 2026).
+  if (u && loggedIn() && acct.user && acct.user.uid !== q.uid) btns.push(`<button class="qprep" data-act="so-report" data-uid="${esc(q.uid)}" data-name="${esc(q.name)}" data-where="game">Report player</button>`);
   return `<div class="flash pause qpcard" role="dialog" aria-label="${esc(q.name)}'s profile"><div class="card">
     <div class="qphead"><span class="qptoon ${q.side}">${toon(q.side)}</span><h2>${esc(q.name)}</h2></div>
     ${body}${note && u ? `<p class="qpnote" role="status">${esc(note)}</p>` : ''}
