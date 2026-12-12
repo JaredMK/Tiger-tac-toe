@@ -65,11 +65,14 @@ function cpuGame() {
   const me = m.setup.human === 'O' ? 'O' : 'X';
   return { me, turn: m.turn === me ? 'me' : 'them', sq: m.squares.map(q => (q && q.owner === 'X' ? 'X' : q && q.owner === 'O' ? 'O' : '.')).join('') };
 }
-// What the main menu's Active Games counts: the games under way (and a search), and those waiting on this player.
+// What the main menu's Active Games counts as "N going": the games under way alone (December 2026, Jared: never a game
+// still pending, a Daily Random search, a code waiting for a friend or a challenge sent and not yet accepted).
 export function activeCount() {
   const g = loggedIn() ? dailyGroups() : { mine: [], theirs: [] };
-  return g.mine.length + g.theirs.length + (loggedIn() && seeking ? 1 : 0) + (loggedIn() ? dailyCodes().length + outgoing().length : 0) + (liveGame() ? 1 : 0) + (cpuGame() ? 1 : 0);
+  return g.mine.length + g.theirs.length + (liveGame() ? 1 : 0) + (cpuGame() ? 1 : 0);
 }
+// The pending ones, listed on Active Games but not counted: they still open it ("1 pending" when nothing is under way).
+export const activePending = () => (loggedIn() ? (seeking ? 1 : 0) + dailyCodes().length + outgoing().length : 0);
 export const activeDone = () => (loggedIn() ? dailyDone() : 0);    // (daily games finished and not yet seen: Recent)
 export function activeWaiting() {
   const lg = liveGame(), li = lg && liveInfo[lg.id];

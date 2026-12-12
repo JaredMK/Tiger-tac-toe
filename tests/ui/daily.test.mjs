@@ -111,6 +111,17 @@ test('Recent keeps a finished game until it is seen or dismissed; the menu opens
   assert.doesNotMatch(G.renderGames(), /Recent/, 'seen or dismissed: gone');
   assert.match(renderMenu(), /data-act="games"[^>]*disabled/);
 });
+test('"N going" counts only games under way: a challenge sent, a search or a code waiting is pending', () => {
+  D.setDaily({ g1: { opp: 'u4', oppName: 'Bea', side: 'X', turn: 'O', sq: '.........', seq: 1, dl: T + 9 * H } });
+  S.setSocial({ chOut: { c9: { to: 'u3', name: 'May', exp: Date.now() + H, status: 'pending', kind: 'daily' } } });
+  D.setSeeking({ at: T });
+  assert.match(renderMenu(), /data-act="games"[^>]*><i class="ptag"[^>]*>1 going<\/i>/, 'the game alone, not the challenge or the search');
+  D.setDaily({});
+  assert.match(renderMenu(), /data-act="games"[^>]*><i class="ptag"[^>]*>2 pending<\/i>/, 'nothing under way: still opens, says pending');
+  assert.doesNotMatch(renderMenu(), /data-act="games"[^>]*disabled/);
+  S.setSocial({}); D.setSeeking(null);
+  assert.match(renderMenu(), /data-act="games"[^>]*disabled/);
+});
 
 test("the other side's last move ended a game: under Your turn (Watch, nothing of the result) until it is watched; then Recent, not off the list", () => {
   const was = D.daily;
