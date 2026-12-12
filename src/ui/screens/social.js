@@ -26,7 +26,8 @@ const pill = (act, label, attrs = '', cls = '') => `<button class="pk sopill${cl
 // The challenge button: a daily challenge to this player already waiting (until accepted, declined or expired: net/social.js
 // dailyPending) shows Sent, never a second (December 2026).
 // Fewer than PICK_MIN mini-games picked (Challenge a friend's Mini-games row): every Challenge disabled (.needpick, kept in step in place: setup.js setGames).
-export const chBtn = (uid, name, label) => challengeKind === 'daily' && dailyPending(uid) ? `<span class="sotag sosent" aria-label="Daily challenge sent to ${esc(name)}">Sent</span>` : pill('so-ch', label, uidA(uid, name) + (pickOk() ? '' : ' disabled'), 'go needpick');
+// (sent: the same button, greyed and disabled, "Sent" or the caller's words: the profile's "Challenge sent", December 2026)
+export const chBtn = (uid, name, label, sentLabel = 'Sent') => challengeKind === 'daily' && dailyPending(uid) ? `<button class="pk sopill sosent" disabled aria-label="Daily challenge sent to ${esc(name)}">${sentLabel}</button>` : pill('so-ch', label, uidA(uid, name) + (pickOk() ? '' : ' disabled'), 'go needpick');
 const uidA = (uid, name) => ` data-uid="${esc(uid)}" data-name="${esc(name)}"`;
 
 // A player's row: the name (opens their profile) and its buttons.
@@ -144,7 +145,7 @@ export function friendRequests() {
 export function profileActions(uid, name) {
   if (!loggedIn() || !uid || (acct.user && uid === acct.user.uid)) return '';
   const a = uidA(uid, name), blk = isBlocked(uid);
-  return `<div class="soprof" role="group" aria-label="${esc(name)}">${blk ? '' : chBtn(uid, name, 'Challenge')}${blk ? '' : isFriend(uid) ? pill('so-unfriend', 'Remove friend', a) : requested(uid) ? '<span class="sotag">Requested</span>' : askedMe(uid) ? pill('so-fyes', 'Accept friend', a) : pill('so-add', 'Add friend', a)}${pill(blk ? 'so-unblock' : 'so-block', blk ? 'Unblock' : 'Block', a)}${pill('so-report', 'Report', a + ' data-where="profile"')}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
+  return `<div class="soprof" role="group" aria-label="${esc(name)}">${blk ? '' : chBtn(uid, name, 'Challenge', 'Challenge sent')}${blk ? '' : isFriend(uid) ? pill('so-unfriend', 'Remove friend', a) : requested(uid) ? '<button class="pk sopill sosent" disabled>Friend request sent</button>' : askedMe(uid) ? pill('so-fyes', 'Accept friend', a) : pill('so-add', 'Add friend', a)}${pill(blk ? 'so-unblock' : 'so-block', blk ? 'Unblock' : 'Block', a)}${pill('so-report', 'Report', a + ' data-where="profile"')}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
 }
 
 // An incoming challenge, over the menus (never over a match): the first one waiting, its clock, Accept or Decline, and

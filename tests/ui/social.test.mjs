@@ -87,7 +87,7 @@ test('a daily challenge already waiting on a player: Sent in place of Challenge,
   signIn(); seed();
   S.setSocial(Object.assign({}, S.social, { chOut: { k3: { to: 'f1', name: 'Sam', at: T, exp: T + 86400000, status: 'pending', kind: 'daily' } } }));
   const html = V.renderFriend();
-  assert.match(html, /Sam<\/button><span class="sobtns"><span class="sotag sosent"[^>]*>Sent<\/span>/);
+  assert.match(html, /Sam<\/button><span class="sobtns"><button class="pk sopill sosent" disabled[^>]*>Sent<\/button>/);
   assert.match(html, /Priya<\/button><span class="sobtns"><button class="pk sopill go needpick" data-act="so-ch"/);
   assert.doesNotMatch(V.profileActions('f1', 'Sam'), /data-act="so-ch"/);
   await S.challenge('f1', 'Sam', 'daily');

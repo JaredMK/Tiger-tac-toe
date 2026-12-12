@@ -118,7 +118,7 @@ export function histOpp() {
 export function histActions() {
   const o = histOpp();
   if (!o || isBlocked(o.uid)) return '';
-  const btn = dailyPending(o.uid) ? '<span class="habtag">Rematch sent</span>'
+  const btn = dailyPending(o.uid) ? '<button class="btn hab sosent" disabled>Rematch sent</button>'
     : `<button class="btn go hab" data-act="hist-rematch" data-uid="${esc(o.uid)}" data-name="${esc(o.name)}" aria-label="Rematch: challenge ${esc(o.name)} to a new daily game">Rematch ${esc(o.name)}</button>`;
   return `<div class="hacts">${btn}</div>${note ? `<p class="hanote" role="status">${esc(note)}</p>` : ''}`;
 }

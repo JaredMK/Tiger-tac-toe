@@ -71,7 +71,7 @@ test('a past game in Game History: their name opens their profile, one Rematch u
   assert.deepEqual(acts(h), ['hist-rematch']);
   assert.match(h, />Rematch Sam</);
   S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: { '~u9': { to: 'u9', name: 'Sam', kind: 'daily', status: 'pending', exp: Date.now() + 3600000 } } });
-  assert.match(P.histActions(), /Rematch sent/, 'a daily challenge to them waiting');
+  assert.match(P.histActions(), /disabled>Rematch sent</, 'a daily challenge to them waiting');
   S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: { u9: { name: 'Sam' } }, chIn: {}, chOut: {} });
   assert.equal(P.histActions(), '', 'blocked: no rematch');
   S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });
