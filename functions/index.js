@@ -1883,6 +1883,7 @@ async function dailyIndexUp(id, pub, st, t) {
     const uid = pub.players[s] && pub.players[s].uid;
     if (!uid) continue;
     const e = SOC.dailyEntry(pub, st, s, t);
+    if (!st.winner) { try { e.sq = E.boardSnap(st.squares); } catch (er) { /* the held squares alone */ } }   // (an open square a side is ahead in: 'x'/'o', Active Games' shading)
     for (const [k, v] of Object.entries(e)) up[`daily/${uid}/${id}/${k}`] = v;
   }
   if (st.winner || !(st.seq % 8)) {                             // the finished games past DAILY_KEEP_MS go: looked for as a game ends and every 8th move (December 2026: both players' whole lists were read on every move)

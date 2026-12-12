@@ -41,3 +41,15 @@ test('two misses in a row lose, as a time per turn does', () => {
   const r = E.timeoutMove(st, E.makeRng('c'));
   assert.equal(r.lost, p); assert.equal(st.winReason, 'timeout');
 });
+test('boardSnap: held squares as X/O, an open square a side is ahead in as x/o, level as .', () => {
+  const st = match(['ttt']);
+  st.squares[0].owner = 'X'; st.squares[8].owner = 'O';
+  const sq = st.squares[4];
+  E.applyMove(sq.mini, 'X', 4, E.makeRng('a'));          // X takes the centre of the tic-tac-toe in square 4
+  const snap = E.boardSnap(st.squares);
+  assert.equal(snap.length, 9);
+  assert.equal(snap[0], 'X'); assert.equal(snap[8], 'O');
+  assert.match(snap, /^[XOxo.]{9}$/);
+  assert.equal(snap[4], 'x', 'X is ahead in the square they took the centre of');
+  assert.equal(snap[1], '.', 'a fresh square is level');
+});

@@ -1026,6 +1026,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .dgsnap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 40px; height: 40px; padding: 2px; background: #161210; }
 .cc .dgsnap > i { background: #fff; }
 .cc .dgsnap > i.X { background: var(--x, #e5432a); } .cc .dgsnap > i.O { background: var(--o, #f6c21b); }
+.cc .dgsnap > i.lX { background: color-mix(in srgb, var(--x, #e5432a) 32%, #fff); } .cc .dgsnap > i.lO { background: color-mix(in srgb, var(--o, #f6c21b) 38%, #fff); }   /* a side ahead in an open square: a light tint of its colour, never the held square's full one */
 .cc .dgtx { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .cc .dgnm { display: flex; align-items: center; gap: 5px; font: 700 16px 'Comic Neue', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cc .dgme { display: inline-block; width: 18px; height: 18px; flex: none; } .cc .dgme .pc { width: 100%; height: 100%; }

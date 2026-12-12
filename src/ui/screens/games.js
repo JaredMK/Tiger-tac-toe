@@ -13,10 +13,12 @@ import { incomingRows } from './social.js';
 import { esc, menuNote, state } from '../app.js';
 import { CHEV, CPU_ICON, toon } from '../art.js';
 import { render } from '../render.js';
+import { boardSnap } from '../../core/ai.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
-// A 3x3 of the board: who holds each square (the history snapshot's look, small).
-const snap = sq => `<span class="dgsnap" aria-hidden="true">${String(sq || '.........').split('').slice(0, 9).map(c => `<i class="${c === 'X' ? 'X' : c === 'O' ? 'O' : ''}"></i>`).join('')}</span>`;
+// A 3x3 of the board: who holds each square (the history snapshot's look, small), and a light tint where a side is
+// ahead in a square still open (boardSnap's 'x'/'o').
+const snap = sq => `<span class="dgsnap" aria-hidden="true">${String(sq || '.........').split('').slice(0, 9).map(c => `<i class="${c === 'X' ? 'X' : c === 'O' ? 'O' : c === 'x' ? 'lX' : c === 'o' ? 'lO' : ''}"></i>`).join('')}</span>`;
 const RES = { win: 'You won', loss: 'You lost', draw: 'Draw' };
 const kindTag = k => k === 'daily' ? '' : `<i class="dgkind ${k}">${k === 'live' ? 'Live' : 'Computer'}</i>`;   // (every game is daily now: only Live and Computer are tagged)
 export function gameRow(g, t = now()) {
@@ -54,7 +56,7 @@ function liveRead(g) {
     const opp = g.me === 'X' ? 'O' : 'X';
     const before = JSON.stringify(liveInfo[g.id]);
     liveInfo[g.id] = { at: liveInfo[g.id].at, turn: p.status !== 'playing' ? 'over' : st && st.turn ? (st.turn === g.me ? 'me' : 'them') : null,
-      opp: (p.players && p.players[opp] && p.players[opp].name) || '', sq: st && Array.isArray(st.squares) ? st.squares.map(q => (q && q.owner === 'X' ? 'X' : q && q.owner === 'O' ? 'O' : '.')).join('') : '' };
+      opp: (p.players && p.players[opp] && p.players[opp].name) || '', sq: st && Array.isArray(st.squares) ? boardSnap(st.squares) : '' };
     if (JSON.stringify(liveInfo[g.id]) !== before) render();
   }).catch(() => {});
 }
@@ -63,7 +65,7 @@ function cpuGame() {
   const m = heldMatch();                                          // (in the page, or parked aside while another game is open: net/tracking.js)
   if (!m || !Array.isArray(m.squares)) return null;
   const me = m.setup.human === 'O' ? 'O' : 'X';
-  return { me, turn: m.turn === me ? 'me' : 'them', sq: m.squares.map(q => (q && q.owner === 'X' ? 'X' : q && q.owner === 'O' ? 'O' : '.')).join('') };
+  return { me, turn: m.turn === me ? 'me' : 'them', sq: boardSnap(m.squares) };
 }
 // What the main menu's Active Games counts as "N going": the games under way alone (December 2026, Jared: never a game
 // still pending, a Daily Random search, a code waiting for a friend or a challenge sent and not yet accepted).

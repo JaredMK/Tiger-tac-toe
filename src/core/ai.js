@@ -33,6 +33,21 @@ export function needsOf(pm, p) {
   if (game.needs) return game.needs(pm, p);
   return Infinity;
 }
+// The board in nine characters (Active Games' little snapshot, December 2026): 'X'/'O' a square held, 'x'/'o' an open
+// square that side is ahead in (fewer moves still needed, by its game's needs on the public view: never a secret), '.'
+// level, dead or nothing known.
+export function boardSnap(squares) {
+  return (squares || []).slice(0, 9).map(q => {
+    if (!q) return '.';
+    if (q.owner === 'X' || q.owner === 'O') return q.owner;
+    try {
+      if (!q.mini) return '.';
+      const pm = publicMini(q.mini, null), x = needsOf(pm, 'X'), o = needsOf(pm, 'O');
+      if (!Number.isFinite(x) && !Number.isFinite(o)) return '.';
+      return x < o ? 'x' : o < x ? 'o' : '.';
+    } catch (e) { return '.'; }
+  }).join('');
+}
 // Chance that the side needing `a` more moves claims the square before the side needing `b` (the even split the
 // moves' gains are weighed with).
 export function winChance(a, b) {
