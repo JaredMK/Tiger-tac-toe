@@ -6,9 +6,9 @@ export const release = 'released';   // the default (the admin's dashboard can c
 export const minVersion = '1.14.0';   // (1.14.0: the first version with its rules as they are now, December 2026 audit; was 1.0.0); the oldest client version that has this game (core/client.js: Find Match and friend rooms deal it only when both players' clients do)
 export const category = 'luck';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const superChaos = true;   // Super Chaos: dealt in simultaneous rounds
-export const explainer = { name: 'Higher/Lower', play: "Guess a number from 1 to {hi}. You'll be told higher or lower.", win: 'Guess it. Use up {limit} guesses and you lose the square.' };   // ({hi}, {limit}: its settings, TUNE below)
+export const explainer = { name: 'Higher/Lower', play: "Guess a number from 1 to {hi}. You'll be told higher or lower.", win: "Guess it first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw." };   // ({hi}, {limit}: its settings, TUNE below)
 export const raceExplainer = { name: 'Higher/Lower', play: "You each have your own number from 1 to {hi}. Guess yours: you'll be told higher or lower. You can watch the other player close in on theirs.", win: 'Guess your number first. No guess limit.' };   // Race mode (core/race.js, rv 2)
-export const scExplainer = { name: 'Higher/Lower', play: "Guess a number from 1 to {hi}. You'll be told higher or lower.", win: 'Guess it. Use up {limit} guesses and you lose the square.' };   // in Super Chaos
+export const scExplainer = { name: 'Higher/Lower', play: "Guess a number from 1 to {hi}. You'll be told higher or lower.", win: "Guess it first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw." };   // in Super Chaos
 // Its settings (the admin's Mini-game Settings; core/tune.js): dealt into each square (top, limit).
 export const TUNE = [
   MODE_TUNE,

@@ -19,6 +19,8 @@ const shown = part => { const g = lastOf(part); return g && g.res === 'hit' ? [g
 // breaking as it lands) with the count beside them: never dots, which elsewhere mean squares won. A square from before the limit: none.
 const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A5.6 5.6 0 0 1 12 3.9a5.6 5.6 0 0 1 9.4 7.7Z"/></svg>';
 const pips = (mini, p, spent) => { const k = hiloLimit(mini), left = hiloLeft(mini, p); return `<i class="hlives ${p}" aria-label="${p}: ${left} guess${left === 1 ? '' : 'es'} left"><i class="hlh">${Array.from({ length: k }, (_, j) => `<i class="${j < left ? 'on' : spent && j === left ? 'use' : 'off'}">${HEART}</i>`).join('')}</i><b class="hlc${left <= 1 ? ' low' : ''}">${left}</b></i>`; };
+// A last guess that missed: 'out' (the other plays on alone) or 'tie' (both out: a draw, the square resets).
+const OUT = new Set(['out', 'tie']);
 // The last guess: this phone's player on the move with one guess left (two people on one phone: whoever holds it).
 const lastWarn = (mini, turn) => !!turn && hiloLimit(mini) && hiloLeft(mini, turn) === 1 && (mySide() == null || mySide() === turn);
 // The miniature: the numbers as a line with the range still open on it and each guess a pin in its guesser's colour
@@ -65,10 +67,13 @@ function board(part, mini, p, locked, a, d, view, turn) {
   const lastG = lastOf(part), hit = !!lastG && lastG.res === 'hit';
   const hist = part.guesses.slice(-3).map(x => `<span class="he">${mini.race ? '' : `<b class="${x.by} hn">${N(x.by)}</b> `}${x.n}: ${x.res === 'hit' ? 'yes!' : esc(x.res)}</span>`).join('');   // (each guess whole on its line; the newest always shows: styles.css .hist; a race board's guesses are all its own player's: no names, one line)
   const t = view && !hit ? hiloTarget(mini, p) : null;
-  const result = !a && lastWarn(mini, turn) && !locked ? `<div class="hist hwarn">Last guess — wrong and you lose the square.</div>`   // (over the held result: the range above still shows where the last guess left it)
+  const spent = !view && !hit && !!turn && hiloLimit(mini) && hiloLeft(mini, turn) <= 0;   // the player on the move has used every guess: can't guess here (rules.js canMove)
+  if (spent) locked = true;
+  const result = !a && spent ? `<div class="hist hwarn">Out of guesses here.</div>`
+    : !a && lastWarn(mini, turn) && !locked ? `<div class="hist hwarn">Last guess — miss and you can't guess here again.</div>`   // (over the held result: the range above still shows where the last guess left it)
     : (a || d) && lastG                                                      // the fresh guess, with its arrow (held while the result stays up)
-    ? `<div class="guess${a ? ' fresh' : ''}">${(a || d).note === 'out' ? `<b class="n ${lastG.by}">${lastG.n}</b>` : `<b class="${lastG.by} hn">${N(lastG.by)}</b> said <b class="n">${lastG.n}</b>`}${hit ? '<span class="arrow yes">✓</span><b class="hres">Yes!</b>'
-          : `<span class="arrow ${lastG.res === 'higher' ? 'up' : 'dn'}">${lastG.res === 'higher' ? '▲' : '▼'}</span><b class="hres">${lastG.res === 'higher' ? 'Higher' : 'Lower'}!</b>${(a || d).note === 'out' ? '<span class="hout">No guesses left</span>' : ''}`}</div>`
+    ? `<div class="guess${a ? ' fresh' : ''}">${OUT.has((a || d).note) ? `<b class="n ${lastG.by}">${lastG.n}</b>` : `<b class="${lastG.by} hn">${N(lastG.by)}</b> said <b class="n">${lastG.n}</b>`}${hit ? '<span class="arrow yes">✓</span><b class="hres">Yes!</b>'
+          : `<span class="arrow ${lastG.res === 'higher' ? 'up' : 'dn'}">${lastG.res === 'higher' ? '▲' : '▼'}</span><b class="hres">${lastG.res === 'higher' ? 'Higher' : 'Lower'}!</b>${OUT.has((a || d).note) ? '<span class="hout">No guesses left</span>' : ''}`}</div>`
     : Number.isInteger(t) ? `<div class="hist">The number was <b class="n">${t}</b></div>`  // (a finished square: the number, revealed; a race: this side's own)
     : `<div class="hist">${hist || 'No guesses yet'}</div>`;
   const out = n => !!(was && lastG && n !== lastG.n && n >= was[0] && n <= was[1] && (n < lo || n > hi));   // numbers this guess ruled out
@@ -105,12 +110,12 @@ export function moveText(f, who) {
   if (f.n == null) return 'Guessed';                           // (a redacted move from before the race rework: nothing to say)
   if (f.res === 'hit') return `${f.n}? Yes!`;
   const dir = (f.res || f.note) === 'higher' ? 'Higher' : 'Lower';
-  return f.note === 'out' ? `${f.n}? ${dir}! Out of guesses` : `${f.n}? ${dir}!`;
+  return OUT.has(f.note) ? `${f.n}? ${dir}! Out of guesses` : `${f.n}? ${dir}!`;
 }
 export function sounds(f, add, won, mini, last) {
   if (!last && mini && mini.race) { const part = hiloPart(mini, f.by); last = part ? part.guesses[part.guesses.length - 1] : null; }   // (a race: the mover's own last guess, open to both)
   add('hiloBlip', 0);                                         // the guess leaves the pad; its answer sounds as it lands on the line
   if (last) { if (last.res === 'hit') add('ding', HILOT.say); else if (last.res) add(last.res === 'higher' ? 'higher' : 'lower', HILOT.say); }
-  if (f.note === 'out') add('thud', 700);                     // the last guess gone: the square goes to the other player
+  if (OUT.has(f.note)) add('thud', 700);                      // the last guess gone: that player is out (both out, 'tie': a draw)
   return;
 }

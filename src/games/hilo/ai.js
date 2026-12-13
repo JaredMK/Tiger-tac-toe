@@ -4,8 +4,8 @@ import { levelOf } from '../../core/aiw.js';
 import { hiloLeft, hiloOpen, hiloPart, hiloTop } from './rules.js';
 
 // Halving the range finds the number within its guesses when there are enough (5 guesses cover 31
-// numbers): the middle number, every time. Its last guess is a gamble: a miss hands the square over, so
-// with one guess left a wide range is worth leaving alone (qLose), and a guess only taken when it is likely.
+// numbers): the middle number, every time. A last guess that misses only locks the guesser out: the other side plays
+// on alone, and both out is a draw (the square resets), so a miss never gives the square away (qLose 0).
 // Hard: the guess with the best chance of being the one to land on the number (hiloRace): every miss narrows
 // the range for the other side too, so the middle is not always best (on 3 numbers an end guess wins 2 in 3).
 // Race mode (core/race.js, `rv: 2`): each player their own number and range, no limit: the computer reads its own range
@@ -29,8 +29,18 @@ function band(part, spread) {
 }
 const pickIn = (b, rng) => (b.hi > b.lo && rng ? b.lo + Math.floor(rng() * (b.hi - b.lo + 1)) : b.mid);
 // The chance a guess k (its place in a range of r, 1 to r) wins the race, both playing their best after it.
+// A player alone (the other out of guesses) halving n numbers with g guesses finds it min(n, 2^g - 1) times in n; else
+// both are out and the square is a draw (worth a half to each: it resets).
+const soloV = (n, g) => { const s = n <= 0 ? 0 : Math.min(n, 2 ** Math.max(0, g) - 1) / n; return s + (1 - s) / 2; };
+// My chance after my guess missed and left n numbers, with g guesses before it to the other's h, both at their best.
+function after(n, g, h) {
+  if (!n) return 0;
+  if (g <= 1) return 1 - soloV(n, h);                            // my last guess: I'm out, they play on alone (or both out: a draw)
+  if (h <= 0) return soloV(n, g - 1);                            // they are out already: I play on alone
+  return 1 - hiloRace(n, h, g - 1).w;
+}
 export function hiloOdds(r, g, h, k) {
-  const th = n => (!n ? 0 : g <= 1 ? 0 : 1 - hiloRace(n, h, g - 1).w);
+  const th = n => after(n, g, h);
   return 1 / r + (k - 1) / r * th(k - 1) + (r - k) / r * th(r - k);
 }
 export function best(pm, me, rng, style, ctx) {
@@ -44,14 +54,14 @@ export function best(pm, me, rng, style, ctx) {
     if (b.lo === part.lo && b.hi === part.hi) move = part.lo + hiloRace(r, g, h).k - 1;   // (the whole range: the race's own pick, the halver's best answer among equals)
     else { let top = -1; for (let k = b.lo; k <= b.hi; k++) { const w = hiloOdds(r, g, h, k - part.lo + 1); if (w > top + 1e-9) { top = w; move = k; } } }
   } else if (sharp < 1) move = pickIn(b, rng);
-  return { move, q, qLose: left === 1 ? 1 - q : 0, shared: true };
+  return { move, q, qLose: 0, shared: true };
 }
 
 // ---- Hard: the race ----
 // W(r, g, h): the chance the player to move, with g guesses left to the other's h, wins a square whose number
-// is one of r, both guessing their best; and k, the guess (its place in the range, 1 to r) that gets it. A
-// hit (1 in r) wins; a miss leaves k - 1 or r - k numbers to the other side, or loses the square when it was
-// the last guess. Many guesses are worth the same against the best play (on an even range, every one is a
+// is one of r, both guessing their best (a draw counted a half); and k, the guess (its place in the range, 1 to r)
+// that gets it. A hit (1 in r) wins; a miss leaves k - 1 or r - k numbers to the other side, or, when it was the last
+// guess, to the other side alone (both out: a draw). Many guesses are worth the same against the best play (on an even range, every one is a
 // coin toss), so among those the one that does best against a halver (the usual play: the middle, every
 // time) is taken: WH, the same race with the other side halving. Kept, worked out as needed (r to 99 numbers,
 // 12 guesses each: the settings' most).
@@ -59,15 +69,14 @@ const R_MAX = 99, G_MAX = 12, SIZE = (R_MAX + 1) * (G_MAX + 1) * (G_MAX + 1);
 const W = new Float64Array(SIZE), WH = new Float64Array(SIZE), K = new Uint8Array(SIZE);
 export function hiloRace(r, g, h) {
   if (r <= 1) return { w: 1, wh: 1, k: 1 };
-  r = Math.min(R_MAX, r); g = Math.max(1, Math.min(G_MAX, g)); h = Math.max(1, Math.min(G_MAX, h));
+  r = Math.min(R_MAX, r); g = Math.max(1, Math.min(G_MAX, g)); h = Math.max(0, Math.min(G_MAX, h));
+  if (!h) { const v = soloV(r, g); return { w: v, wh: v, k: (r + 1) >> 1 }; }   // (the other side is out: halving alone)
   const i = (r * (G_MAX + 1) + g) * (G_MAX + 1) + h;
   if (K[i]) return { w: W[i], wh: WH[i], k: K[i] };
   const theirs = (n, best) => {                                  // my chance once n numbers are left and the other side guesses (its best, or the middle)
     if (!n) return 0;
-    if (g === 1) return 0;                                       // (my last guess missed: the square is theirs)
-    if (best) return 1 - hiloRace(n, h, g - 1).w;
-    if (h === 1) return (n - 1) / n;                             // their last guess: a miss hands it to me
-    const m = (n + 1) >> 1, lo = m - 1, hi = n - m;              // the middle (the lower of two)
+    if (best || g === 1) return after(n, g, h);                  // (my last guess missed: they play on alone, or a draw)
+    const m = (n + 1) >> 1, lo = m - 1, hi = n - m;              // the middle (the lower of two); their last guess missing leaves me alone (h - 1 = 0)
     return (lo ? lo / n * hiloRace(lo, g - 1, h - 1).wh : 0) + (hi ? hi / n * hiloRace(hi, g - 1, h - 1).wh : 0);
   };
   let top = -1, topH = -1, pick = 1;
