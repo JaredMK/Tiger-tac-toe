@@ -56,27 +56,34 @@ test('hilo: an older square (1 to 20, no limit) plays on as it was: counting up 
   }
 });
 
-test('hilo: each player has 5 guesses; a 5th that misses hands the square to the other player (either side)', () => {
+test('hilo: each player has 5 guesses; a 5th that misses locks that player out, the other plays on; both out is a draw that resets the square', () => {
   const m = L.newMini('hilo', seq(pick(29, 30)));   // target 30
   for (const n of [1, 2, 3, 4]) assert.equal(L.applyMove(m, 'X', n).outcome, 'continue');
   for (const n of [5, 6, 7, 8]) assert.equal(L.applyMove(m, 'O', n).outcome, 'continue', 'O\'s own five');
   assert.deepEqual([E.hiloLeft(m, 'X'), E.hiloLeft(m, 'O')], [1, 1]);
-  assert.deepEqual(L.applyMove(m, 'O', 9), { ok: true, outcome: 'win', winner: 'X', note: 'out' }, 'O\'s 5th misses: X claims');
+  assert.deepEqual(L.applyMove(m, 'O', 9), { ok: true, outcome: 'continue', note: 'out' }, 'O\'s 5th misses: O is out, nobody claims');
+  assert.equal(R.canMove(m, 'O'), false, 'O can\'t guess here any more'); assert.equal(R.canMove(m, 'X'), true);
+  assert.equal(L.applyMove(m, 'O', 10).reason, 'out', 'no 6th guess');
+  assert.deepEqual(L.applyMove(m, 'X', 10), { ok: true, outcome: 'draw', note: 'tie' }, 'X\'s 5th misses too: a draw');
   const m2 = L.newMini('hilo', seq(pick(29, 30)));
   for (const n of [1, 2, 3, 4]) L.applyMove(m2, 'X', n);
-  assert.deepEqual(L.applyMove(m2, 'X', 5), { ok: true, outcome: 'win', winner: 'O', note: 'out' }, 'X\'s 5th misses: O claims');
+  assert.deepEqual(L.applyMove(m2, 'X', 5), { ok: true, outcome: 'continue', note: 'out' }, 'X\'s 5th misses: X is out');
   assert.equal(L.applyMove(m2, 'X', 6).reason, 'out', 'no 6th guess');
+  for (const n of [6, 7, 8, 9]) assert.equal(L.applyMove(m2, 'O', n).outcome, 'continue', 'O plays on alone');
+  assert.deepEqual(L.applyMove(m2, 'O', 30), { ok: true, outcome: 'win' }, 'O finds it with its 5th: O\'s square');
   const m3 = L.newMini('hilo', seq(pick(4, 30)));   // target 5
   for (const n of [1, 2, 3, 4]) L.applyMove(m3, 'X', n);
   assert.deepEqual(L.applyMove(m3, 'X', 5), { ok: true, outcome: 'win' }, 'a 5th that finds it wins');
-  // through the match: the square is the other player's, and the flash says so
+  // through the match: X's last miss leaves the square open; O's last miss then draws it and it resets to a new game
   const st = L.newMatch(seq(0.5));
   st.squares[0].mini = L.newMini('hilo', seq(pick(29, 30)));
-  st.squares[0].mini.guesses = [1, 2, 3, 4].map(n => ({ by: 'X', n, res: 'higher' })); st.squares[0].mini.lo = 5;
-  const r = L.playMove(st, 0, 5);
-  assert.equal(r.ok, true);
-  assert.equal(st.squares[0].owner, 'O');
-  assert.equal(r.flash.kind, 'claim'); assert.equal(r.flash.winner, 'O'); assert.equal(r.flash.note, 'out');
+  st.squares[0].mini.guesses = [1, 2, 3, 4].map(n => ({ by: 'X', n, res: 'higher' })).concat([5, 6, 7, 8].map(n => ({ by: 'O', n, res: 'higher' }))); st.squares[0].mini.lo = 9;
+  st.turn = 'X';
+  let r = L.playMove(st, 0, 9);
+  assert.equal(r.ok, true); assert.equal(st.squares[0].owner, null); assert.equal(r.flash.note, 'out'); assert.equal(r.flash.kind, 'move');
+  st.flash = null; st.done = null; st.lock = null; st.turn = 'O';
+  r = L.playMove(st, 0, 10);
+  assert.equal(r.ok, true); assert.equal(r.flash.kind, 'draw'); assert.equal(st.squares[0].owner, null);
 });
 
 test('hilo: the computer halves the range, finds any number from 1 to 30 within its 5 guesses alone, and avoids a last-guess gamble', () => {
@@ -89,8 +96,7 @@ test('hilo: the computer halves the range, finds any number from 1 to 30 within 
   }
   const pm = { type: 'hilo', lo: 1, hi: 10, top: 30, limit: 5, guesses: [1, 2, 3, 4].map(n => ({ by: 'X', n: 30 - n, res: 'lower' })) };
   const b = L.localBest(pm, 'X', seq(0.5));
-  assert.ok(b.qLose > 0.8, 'its last guess on 10 numbers: a likely loss');
-  assert.ok(E.moveGain(pm, 'X', b) < 0, 'not worth it');
+  assert.equal(b.qLose, 0, 'its last guess: a miss only locks it out, never gives the square away');
   assert.equal(L.localBest(pm, 'O', seq(0.5)).qLose, 0, 'O still has all five');
 });
 
@@ -106,18 +112,20 @@ test('hilo: the Hard computer guesses to be the one who lands on the number (eve
   assert.ok(A.hiloRace(30, 5, 5).wh > 0.6, 'but against a halver: ' + A.hiloRace(30, 5, 5).wh.toFixed(3));
   const b = A.best(pm(1, 30), 'X', seq(0.5), {}, ctx);
   assert.ok(Number.isInteger(b.move) && b.move >= 1 && b.move <= 30 && b.shared && b.q === 1 / 30, 'a legal guess, the usual shape');
-  assert.equal(A.best(pm(1, 10, { X: 4 }), 'X', seq(0.5), {}, ctx).qLose, 0.9, 'its last guess: a likely loss, as ever');
+  assert.equal(A.best(pm(1, 10, { X: 4 }), 'X', seq(0.5), {}, ctx).qLose, 0, 'its last guess: never gives the square away');
+  assert.equal(A.hiloRace(10, 3, 0).k, 5, 'the other side out: halving alone');
+  assert.ok(Math.abs(A.hiloRace(10, 3, 0).w - (0.7 + 0.15)) < 1e-9, '7 of 10 found alone, the rest a draw (a half)');
   assert.ok(performance.now() - t0 < 60, 'under 60 ms');
   // Hard against the halver, both ways round, from fresh squares
   const rng = E.makeRng('hilo-hard');
-  let hardWins = 0;
+  let hardWins = 0, hardLosses = 0;
   for (let g = 0; g < 200; g++) {
     const side = g % 2 ? 'O' : 'X', m = L.newMini('hilo', rng);
     let p = 'X', r;
-    for (let n = 0; n < 12; n++) { r = L.applyMove(m, p, L.localBest(E.publicMini(m), p, rng, E.STYLE0, p === side ? ctx : {}).move, rng); assert.equal(r.ok, true); if (r.outcome === 'win') break; p = p === 'X' ? 'O' : 'X'; }
-    if ((r.winner || p) === side) hardWins++;
+    for (let n = 0; n < 12; n++) { if (!R.canMove(m, p)) { p = p === 'X' ? 'O' : 'X'; continue; } r = L.applyMove(m, p, L.localBest(E.publicMini(m), p, rng, E.STYLE0, p === side ? ctx : {}).move, rng); assert.equal(r.ok, true); if (r.outcome !== 'continue') break; p = p === 'X' ? 'O' : 'X'; }
+    if (r.outcome === 'win') { if ((r.winner || p) === side) hardWins++; else hardLosses++; }   // (both out of guesses: a draw, neither)
   }
-  assert.ok(hardWins > 110, 'Hard won ' + hardWins + ' of 200');
+  assert.ok(hardWins > hardLosses * 1.15, 'Hard won ' + hardWins + ', lost ' + hardLosses + ' of 200');
   for (let k = 0; k < 5; k++) { const t1 = performance.now(); A.best(pm(1, 99 - k, { X: k, O: 1 }), 'X', seq(0.5), {}, ctx); assert.ok(performance.now() - t1 < 60); }
 });
 
@@ -165,7 +173,7 @@ test('hilo, race v2: no guess limit (counting up from 1 always finds it, no squa
   } finally { raceOn(false); }
   const s = L.newMini('hilo', seq(pick(29, 30)));
   for (const n of [1, 2, 3, 4]) L.applyMove(s, 'X', n);
-  assert.deepEqual(L.applyMove(s, 'X', 5), { ok: true, outcome: 'win', winner: 'O', note: 'out' }, 'Shared: the 5th miss still hands it over');
+  assert.deepEqual(L.applyMove(s, 'X', 5), { ok: true, outcome: 'continue', note: 'out' }, 'Shared: the 5th miss locks the guesser out');
 });
 
 test('hilo, race v2: the numbers never reach the public view or the record\'s state while the square is open; both parts do; claimed, they are public', () => {
