@@ -388,10 +388,10 @@ const depriOf = t => !isReleased(t) && !!(ctl.releases && ctl.releases.depri && 
 const statusOf = t => (isReleased(t) ? 'released' : depriOf(t) ? 'depri' : 'testing');
 const STATUS = [['released', 'Released'], ['testing', 'Testing'], ['depri', 'Deprioritized']];
 const STATUS_BADGE = { released: ['rel', 'Released'], testing: ['adm', 'Testing'], depri: ['dep', 'Deprioritized'] };
-// Leaving soon (releases/leaving/{type}: true, or a plain date, display only; src/core/games.js leavingOn): a banner across
-// the game's card in the Game lineup's In rotation list, on each platform where it is released. It deals nothing
-// differently: the game stays playable until it is switched off (Testing, or its Remove from rotation day below, which
-// takes it out of rotation and so off the lineup by itself). With no date of its own the banner names the removal day,
+// Leaving soon (releases/leaving/{type}: true, or a plain date; src/core/games.js leavingOn): a banner across the game's
+// card in the Game lineup's In rotation list, on each platform where it is released. A leaving date also takes it out on
+// that New York day (inRotation, and the server's minute sweep sets it to Testing: scheduleDue), as a release date
+// releases it; with no date it deals nothing differently. With no date of its own the banner names the removal day,
 // where one is set. Only for a released game; un-releasing it clears the flag.
 const leaveRaw = t => (ctl.releases && ctl.releases.leaving ? ctl.releases.leaving[t] : undefined);
 // Coming soon (releases/soon/{type} true: the main menu's Game lineup, src/core/games.js soonOn): shown on a platform only
@@ -436,7 +436,7 @@ function effectiveLine(t) {
   if (!GCORE) return '';
   const eff = GCORE.inRotation(ctl.releases || {}, nyDayAdmin()), w = GCORE.releasedOn(t, eff, 'web'), i = GCORE.releasedOn(t, eff, 'ios');
   const now = w && i ? 'released on web and iOS' : w ? 'released on the web, not on iOS' : i ? 'released on iOS, not on the web' : depriOf(t) ? 'deprioritized: dealt to nobody' : 'not released (admin only)';
-  const next = [soonDateOf(t) && soonDateOf(t) > nyDayAdmin() ? `releases ${shortDay(soonDateOf(t))}` : '', ...RET_PLATS.map(([p, lab]) => (retRaw(p, t) && !retGone(p, t) ? `leaves ${p === 'ios' ? 'iOS ' : ''}${shortDay(retRaw(p, t))}` : ''))].filter(Boolean);
+  const next = [soonDateOf(t) && soonDateOf(t) > nyDayAdmin() ? `releases ${shortDay(soonDateOf(t))}` : '', leaveShown(t) && leaveDateOf(t) && leaveDateOf(t) > nyDayAdmin() ? `leaves ${shortDay(leaveDateOf(t))}` : '', ...RET_PLATS.map(([p, lab]) => (retRaw(p, t) && !retGone(p, t) ? `leaves ${p === 'ios' ? 'iOS ' : ''}${shortDay(retRaw(p, t))}` : ''))].filter(Boolean);
   return `<p class="note eff" id="effLine"><b>Players now:</b> ${esc(now)}${next.length ? ` · scheduled: ${esc(next.join(', '))} (New York day; applied within a minute, no page needed)` : ''}</p>`;
 }
 // A game's release switches, at the top of its page (#games/<type>): the web's (Released or Admin only) and iOS's (on, or off for a released game).
@@ -456,7 +456,7 @@ function releaseCard(t) {
     <p class="note">A tap releases or un-releases at once, for new matches; matches under way are not affected. Admin only: the game exists for nobody but you (not in the Advanced checklist, How to Play, random draws, Find Match or anyone else's rooms); you play it in local matches and friend games you host, and your guest plays it in that match only. Find Match deals released games only, even for you; squares of admin-only games are counted under "Admin-only games (testing)" in the stats. iOS off keeps a released game out of the iOS app (its local matches, and any online match with an iOS player in it) while the web still has it: it only ever takes a released game away from iOS, never gives iOS one the web lacks.</p>
     <p class="note">Coming soon lists the game first in the main menu's Game lineup, on each platform where it is not released (never Released and Coming soon on one platform), with a sticker from its release date as each player's own day has it ("Out today!", "Coming tomorrow", "Coming Wednesday", "Coming Dec 3"; no date, or a date passed: "Coming soon"). On its release date (New York's day) the game is released by itself, everywhere it was coming soon, within a minute (the server's minute sweep writes the switches; no page needs to be open). Releasing it everywhere takes it off Coming soon.</p>
     <p class="note">Status: Released (everyone), Testing (admin only: you alone see and play it) or Deprioritized (kept in the code, its page and numbers here, but dealt to nobody, you included: off your Mini-games checklists and templates, How to Play, Practice and the Game lineup, Coming soon too). Releasing it clears Deprioritized; deprioritizing takes it off Coming soon.</p>
-    <p class="note">Leaving soon puts a banner across the game's card in the Game lineup's In rotation list, with its day as each player's own day has it ("Leaving today", "Leaving tomorrow", "Leaving Friday", "Leaving Dec 3"; no date, or a date passed: "Leaving soon"; no date of its own: its Remove from rotation day, where one is set). Display only: the game stays playable until it is switched off (Testing, or its removal day below). Un-releasing it clears the flag.</p>
+    <p class="note">Leaving soon puts a banner across the game's card in the Game lineup's In rotation list, with its day as each player's own day has it ("Leaving today", "Leaving tomorrow", "Leaving Friday", "Leaving Dec 3"; no date, or a date passed: "Leaving soon"; no date of its own: its Remove from rotation day, where one is set). With a Leaving date the game also leaves on that day by itself (New York's day, within a minute, no page needed: it is set to Testing everywhere and the flag cleared), as a Release date releases it; matches already under way keep it. With no date it is a banner alone. Un-releasing it clears the flag.</p>
     <p class="note">Remove from rotation: from that day (New York's) the game is dealt to no new match, everywhere or on iOS alone, as if un-released there (the server's minute sweep then switches it off and clears the date); matches already under way keep it. Clear: back to what the switches above say. Scheduled removals are listed at the top of the Games list.</p></div>`;
 }
 // A game's Game lineup card (the main menu's lineup, src/ui/lineup.js): where it sits from luck (1) to skill (5) and race or
