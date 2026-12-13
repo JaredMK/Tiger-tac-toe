@@ -284,7 +284,7 @@ async function dailyEndFlow(host, guest) {
   if (bad) fails.push(bad);
   await shot(waiter, 'e3-menu-finished');
   await waiter.page.click('main.menu [data-act="games"]');
-  bad = await until(waiter, () => /Recent/i.test(document.querySelector('.games-scr').textContent) && !!document.querySelector('.dgrow [data-act="so-chdaily"]') && !!document.querySelector('.dgrow [data-act="daily-ack"]'), 10000, 'Recent: the finished game with Rematch and its dismiss');
+  bad = await until(waiter, () => !!document.querySelector('.games-scr .dgrecent') && !!document.querySelector('.games-scr [data-act="games-hist"]') && !!document.querySelector('.dgrow [data-act="so-chdaily"]') && !!document.querySelector('.dgrow [data-act="daily-ack"]'), 10000, 'Recent: the finished game with Rematch and its dismiss');
   if (bad) fails.push(bad);
   await shot(waiter, 'e4-active-recent');
   await waiter.page.click(`[data-act="daily-open"][data-id="${hi.id}"]`);
@@ -293,7 +293,7 @@ async function dailyEndFlow(host, guest) {
   await shot(waiter, 'e5-result-winner');
   // Rematch: a daily challenge to the same player, then Active Games (the result seen: no longer under Recent)
   await waiter.page.click('.win-scr [data-act="rematch"]');
-  bad = await until(waiter, () => window.state.screen === 'games' && /Challenge sent/.test(document.querySelector('.games-scr').textContent) && !/Recent/i.test(document.querySelector('.games-scr').textContent), 15000, 'Rematch: a daily challenge sent, back on Active Games, the seen result gone from Recent');
+  bad = await until(waiter, () => window.state.screen === 'games' && /Challenge sent/.test(document.querySelector('.games-scr').textContent) && !document.querySelector('.games-scr .dgrecent'), 15000, 'Rematch: a daily challenge sent, back on Active Games, the seen result gone from Recent');
   if (bad) fails.push(bad);
   await mover.page.click('.win-scr .endgo [data-act="leave"]');
   bad = await until(mover, () => window.state.screen === 'games' && !!document.querySelector('.dgch [data-act="so-yes"]'), 15000, 'Back to Active Games, the rematch challenge there to answer');

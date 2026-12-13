@@ -102,13 +102,20 @@ test('a finished daily game: Rematch and Back to Active Games, never a live sear
   assert.match(w, /Challenge sent/); assert.doesNotMatch(w, /data-act="rematch"/, 'one daily challenge to a player at a time');
   S.setSocial({}); state.online = null; state.winner = null; state.screen = 'games';
 });
-test('Recent keeps a finished game until it is seen or dismissed; the menu opens Active Games for it', () => {
+test('Recent keeps a finished game until it is seen or dismissed; the menu opens Active Games for it', async () => {
   D.setDaily({ d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', seq: 9, over: { res: 'loss', how: 'timeout', at: T - H } } });
   assert.match(G.renderGames(), /Recent<\/span><\/h3>/);
   assert.match(renderMenu(), /data-act="games"[^>]*><i class="ptag"[^>]*>1 finished<\/i>/, 'enabled, and says so');
+  assert.match(G.renderGames(), /data-act="games-hist">See all recent games in Game History/, 'the link to Game History under Recent');
   assert.doesNotMatch(renderMenu(), /data-act="games"[^>]*disabled/);
   D.setDaily({ d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', seq: 9, ack: true, over: { res: 'loss', how: 'timeout', at: T - H } } });
   assert.doesNotMatch(G.renderGames(), /Recent/, 'seen or dismissed: gone');
+  assert.match(G.renderGames(), /data-act="games-hist"/, 'the link stays: every finished game is in Game History');
+  { const P = await import('../../src/ui/screens/profile.js');
+    P.setProf({ uid: 'u1', own: true, user: { username: 'me' }, hist: [], home: 'games' });
+    assert.match(P.renderProfHist(), /data-act="games"[^>]*>.*Active Games/s, 'opened from Active Games: Back returns there');
+    P.setProf({ uid: 'u1', own: true, user: { username: 'me' }, hist: [] });
+    assert.match(P.renderProfHist(), /data-act="profile"/); P.setProf(null); }
   assert.match(renderMenu(), /data-act="games"[^>]*disabled/);
 });
 test('"N going" counts only games under way: a challenge sent, a search or a code waiting is pending', () => {
