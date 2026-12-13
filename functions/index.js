@@ -1502,7 +1502,7 @@ async function finishGame(id) {
   for (const [uid, e] of psFor) if (!bg || uid !== bg.bot) await psAdd(uid, e, bg ? null : 'pso');   // (a match against a bot: all games only, never vs Human)
   if (pub.mode === 'daily') {                                  // (the result, on the phone: never to a player looking at the game, December 2026, the owner's ask)
     const pres = (await db.ref(`gpresence/${id}`).get()).val() || {};
-    for (const s of ['X', 'O']) if (!inFront(pres[s])) await pushTo(pub.players[s].uid, 'over', pub.players[E.other(s)].name, { game: id }, { x: { res: R.resultFor(st, s), how: st.winReason }, badge: true });
+    for (const s of ['X', 'O']) await (!inFront(pres[s]) ? pushTo(pub.players[s].uid, 'over', pub.players[E.other(s)].name, { game: id }, { x: { res: R.resultFor(st, s), how: st.winReason }, badge: true }) : badgeSync(pub.players[s].uid));
   }
   for (const s of ['X', 'O']) if (named[s]) await syncProfile(pub.players[s].uid);   // the public profiles, with the new records
   await seenNow(['X', 'O'].filter(s => (!bg || pub.players[s].uid !== bg.bot) && (!friend || named[s])).map(s => 'u:' + pub.players[s].uid), t).catch(e => logger.error('seen', e));
@@ -1770,6 +1770,7 @@ async function startDaily(aUid, aClient, bUid, bClient, how, games, out) {   // 
     await Promise.all([
       st.timer && st.timer.deadline ? db.ref(`dailyDue/${gid}`).set(SOC.remindEntry(st.timer.deadline, first.uid, st.turn, now())) : null,
       pushTo(aUid, 'dstart', b.e.name, { game: gid }, { badge: true, x: { how: how || 'accepted', mine: first.uid === aUid } }),
+      first.uid === bUid ? badgeSync(bUid) : null,                // (the one whose tap made it, on screen: told nothing, but the icon counts the game if it is theirs to move)
     ]);
   } catch (e) { logger.warn('daily start', gid, e && e.message); }
   return gid;
@@ -1900,7 +1901,7 @@ async function pushTo(uid, kind, name, data, opts) {
       db.ref(`pushTokens/${uid}`).get(),
       o.badge ? dailyWaiting(uid) : null,
     ]);
-    if (pref === false) return 0;
+    if (pref === false) return o.badge ? badgeSync(uid, badge) : 0;   // (switched off: the icon's count still kept right)
     const toks = tokS.val() || {};
     const list = Object.entries(toks).filter(([, v]) => v && SOC.tokenOk(v.t));
     const msg = SOC.pushText(kind, name, Object.assign({ n: badge }, o.x || {}));
@@ -1919,6 +1920,21 @@ async function pushTo(uid, kind, name, data, opts) {
     if (Object.keys(gone).length) await db.ref().update(gone);
     return r.successCount;
   } catch (e) { logger.warn('push', kind, e && e.message); return 0; }
+}
+// The app icon's count alone (December 2026: the count was set only by a notification, so a turn played, a game finished or a
+// notification held back while the player was in the game left it high, "2" with no game waiting). A badge-only APNs
+// message (no alert, no sound, no data: nothing is shown) sets it to the player's daily games waiting on them. Sent whenever
+// that count may have changed with no notification carrying it, and as the app registers its token at every start, so a
+// phone already wrong comes right on its next open. Nothing in the app is needed (the 1.44.0 build takes it).
+async function badgeSync(uid, have) {
+  try {
+    const [tokS, n] = await Promise.all([db.ref(`pushTokens/${uid}`).get(), have != null ? have : dailyWaiting(uid)]);
+    const list = Object.values(tokS.val() || {}).filter(v => v && v.p === 'ios' && SOC.tokenOk(v.t)).map(v => v.t);
+    if (!list.length) return 0;
+    if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push({ kind: 'badge', at: now(), tokens: list.length, badge: n }); return list.length; }
+    const r = await admin.messaging().sendEachForMulticast({ tokens: list, apns: { headers: { 'apns-push-type': 'alert', 'apns-priority': '5' }, payload: { aps: { badge: n } } } });
+    return r.successCount;
+  } catch (e) { logger.warn('badge', e && e.message); return 0; }
 }
 /* ----- daily games (December 2026, docs/daily-games-design.md) ----- */
 // Each player's list of their daily games (daily/{uid}/{game}: socialRules.js dailyEntry), written with every change to a
@@ -1952,8 +1968,8 @@ async function dailyChanged(id, d, t) {
   const [, hereS] = await Promise.all([db.ref().update(up), db.ref(`gpresence/${id}/${st.turn}`).get()]);   // (the lists written as the presence is read: the badge's count, read by pushTo, comes after the write)
   const here = hereS.val(), fromS = d.missed ? (await db.ref(`gpresence/${id}/${E.other(st.turn)}`).get()).val() : null;
   await Promise.all([
-    d.missed && !inFront(fromS) ? pushTo(from.uid, 'missed', to.name, { game: id }, { badge: true }) : null,   // (the one who missed it)
-    !inFront(here) ? pushTo(to.uid, 'turn', from.name, { game: id }, { badge: true }) : null,
+    d.missed && !inFront(fromS) ? pushTo(from.uid, 'missed', to.name, { game: id }, { badge: true }) : badgeSync(from.uid),   // (the one who missed it; else the mover, whose count went down)
+    !inFront(here) ? pushTo(to.uid, 'turn', from.name, { game: id }, { badge: true }) : badgeSync(to.uid),
   ]);
 }
 // Daily Random (December 2026): pair with the next player waiting. dailySeek: the oldest entry in dailyQueue/{uid} that is
@@ -2022,6 +2038,7 @@ exports.registerPush = onCall(CALL, async req => {
   const old = Object.entries(have).filter(([k]) => k !== key).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(SOC.TOKENS_MAX - 1);
   for (const [k] of old) up[`pushTokens/${uid}/${k}`] = null;
   await db.ref().update(up);
+  await badgeSync(uid);                                        // (the icon's count put right at every app start)
   return { ok: true };
 });
 // The test notification (December 2026, Settings → Challenges, src/net/push.js pushTest): sent to this phone's token alone,

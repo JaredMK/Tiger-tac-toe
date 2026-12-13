@@ -2686,6 +2686,17 @@ test('a daily challenge: open 3 days, a push; accepted, the match is made at onc
   const old = await player('Dy_Old', { client: { v: '1.41.0', p: 'web' } });
   assert.equal((await old.call('challengeSend', { uid: b.uid, kind: 'daily' })).reason, 'update');
 });
+test('the app icon\'s count: set to the daily games waiting at every app start and whenever it changes with no notification (a player in the game)', async () => {
+  const { gid, X, O } = await dailyGame('Bd_Ann', 'Bd_Bob');
+  const tok = k => 'tok' + k + 'x'.repeat(150);
+  await X.call('registerPush', { token: tok(1), p: 'ios' }); await O.call('registerPush', { token: tok(2), p: 'ios' });
+  const last = async uid => (await pushes(uid, 'badge')).sort((p, q) => p.at - q.at).pop();
+  assert.equal((await last(X.uid)).badge, 1, 'X to move: 1 at the app start'); assert.equal((await last(O.uid)).badge, 0, 'O: 0');
+  await patch(`gpresence/${gid}`, { O: { online: true, away: false, at: Date.now() } });   // (O looking at the game: no turn notification)
+  await dayPasses(gid, O);
+  assert.equal((await pushes(O.uid, 'turn')).length, 0, 'no notification to a player in the game');
+  assert.equal((await last(O.uid)).badge, 1, 'but the icon counts the game now on O');
+});
 test('a daily game: a missed turn passes it (a new day for the other side, pushes for both), never resigned for being offline; two misses in a row lose', async () => {
   const { gid, X, O, a } = await dailyGame('Dm_Xa', 'Dm_Ob');
   const xName = X === a ? 'Dm_Xa' : 'Dm_Ob';                  // (the sides are drawn: X is either player)
