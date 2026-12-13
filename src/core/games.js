@@ -47,6 +47,20 @@ export function restrictGames(games, allowed) {
   for (const t of Object.keys(games)) if (games[t] && !allowed.includes(t)) games[t] = false;
   return games;
 }
+// Play Computer's checklist (setup.games) and the games this player may see (December 2026, Jared: a game released later
+// was left out of the next match). The checklist keeps a game this player cannot see as it was (restrictGames is only ever
+// applied to a copy at the deal), and setup.gseen lists the games the checklist has offered: a game it never offered
+// before (newly released, back from Deprioritized) is turned on, as the friend set's are. A setup from before gseen,
+// whose released games were switched off by the deal itself: the visible games that are off are turned on once, where
+// at most a quarter of them are off (a few, as a release leaves them; more were the player's own choice and stay).
+export function freshGames(setup, vis) {
+  if (!setup || !setup.games || typeof setup.games !== 'object' || !Array.isArray(vis)) return setup;
+  const seen = Array.isArray(setup.gseen) ? new Set(setup.gseen) : null;
+  if (seen) { for (const t of vis) if (!seen.has(t)) setup.games[t] = true; }
+  else { const off = vis.filter(t => !setup.games[t]); if (off.length * 4 <= vis.length) for (const t of off) setup.games[t] = true; }
+  setup.gseen = [...new Set([...(seen || []), ...vis])];
+  return setup;
+}
 // The Game lineup (the main menu's card, ui/lineup.js): what is in rotation on a platform and what is coming soon.
 // Released on a platform: released at all (releases/{type}) and not switched off there (releases/platform/{p}/{type}).
 // Coming soon: the admin's flag (releases/soon/{type}: true, or a plain release date 'YYYY-MM-DD', display only: releasing
@@ -62,10 +76,11 @@ export function soonFlag(t, releases) { const v = soonVal(t, releases); return v
 export function soonDate(t, releases) { const v = soonVal(t, releases); return typeof v === 'string' && SOON_DATE.test(v) ? v : null; }
 export function soonOn(t, releases, p) { return soonFlag(t, releases) && !releasedOn(t, releases, p) && !depriOn(t, releases); }
 // Leaving soon (December 2026): the admin's flag on a released game (releases/leaving/{type}: true, or a plain date
-// 'YYYY-MM-DD', display only), a banner across its card in the lineup's In rotation list, shown only where the game is
-// released on that platform. It deals nothing differently: the game stays playable until it is switched off (un-released,
-// or its Remove from rotation day, releases/retire, which takes it out of rotation, and so off the lineup, by itself).
-// Its date: its own, else the game's removal day on that platform (retireDate), so a scheduled removal names the day.
+// 'YYYY-MM-DD'), a banner across its card in the lineup's In rotation list, shown only where the game is released on that
+// platform. A leaving DATE also takes the game out (December 2026, Jared: as a release date releases it): from that New York
+// day it is no longer released everywhere (inRotation as the switches are read, and the server's minute sweep writes it,
+// scheduleDue: released false, the flag cleared), as a Remove from rotation day everywhere does. Leaving with no date is a
+// banner alone. Its date: its own, else the game's removal day on that platform (retireDate), so a scheduled removal names the day.
 const leaveVal = (t, releases) => { const s = releases && releases.leaving; return s && typeof s === 'object' ? s[t] : undefined; };
 export function leavingFlag(t, releases) { const v = leaveVal(t, releases); return v === true || (typeof v === 'string' && SOON_DATE.test(v)); }
 export function leavingDate(t, releases, p) { const v = leaveVal(t, releases); return typeof v === 'string' && SOON_DATE.test(v) ? v : (leavingFlag(t, releases) ? retireDate(t, releases, p) : null); }
@@ -157,16 +172,19 @@ export function retireList(releases) {
 // day the game is released everywhere it was coming soon (released, its platforms' off switches dropped, Coming soon
 // cleared), here as the switches are read, and written into the switches by the server's minute sweep (scheduleDue), so
 // every reader, an older app's too, has it within a minute. A removal day the same day or later still wins.
+// A leaving date reached on a released game (the game's own date, never the removal day it may borrow for its banner).
+const dueLeave = (r, today) => Object.keys(r.leaving && typeof r.leaving === 'object' ? r.leaving : {}).filter(t => { const v = r.leaving[t]; return typeof v === 'string' && SOON_DATE.test(v) && v <= today; });
 const dueSoon = (r, today) => Object.keys(r.soon && typeof r.soon === 'object' ? r.soon : {}).filter(t => { const d = soonDate(t, r); return d && d <= today && !(r.depri && r.depri[t] === true); });
 export function inRotation(releases, today) {
   const r = releases && typeof releases === 'object' ? releases : {};
-  if (typeof today !== 'string' || (!(r.retire && typeof r.retire === 'object') && !dueSoon(r, today).length)) return r;
-  const out = Object.assign({}, r, { platform: JSON.parse(JSON.stringify(r.platform && typeof r.platform === 'object' ? r.platform : {})), soon: Object.assign({}, r.soon && typeof r.soon === 'object' ? r.soon : {}) });
+  if (typeof today !== 'string' || (!(r.retire && typeof r.retire === 'object') && !dueSoon(r, today).length && !dueLeave(r, today).length)) return r;
+  const out = Object.assign({}, r, { platform: JSON.parse(JSON.stringify(r.platform && typeof r.platform === 'object' ? r.platform : {})), soon: Object.assign({}, r.soon && typeof r.soon === 'object' ? r.soon : {}), leaving: Object.assign({}, r.leaving && typeof r.leaving === 'object' ? r.leaving : {}) });
   for (const t of dueSoon(r, today)) { out[t] = true; for (const p of Object.keys(out.platform)) if (out.platform[p] && out.platform[p][t] === false) delete out.platform[p][t]; delete out.soon[t]; }
   for (const { t, p, date } of retireList(r)) {
     if (today < date) continue;
     if (p === 'all') { out[t] = false; delete out.soon[t]; } else (out.platform[p] = out.platform[p] || {})[t] = false;
   }
+  for (const t of dueLeave(r, today)) { out[t] = false; delete out.soon[t]; delete out.leaving[t]; }
   return out;
 }
 // The writes that make the scheduled days real in the switches themselves (the server's minute sweep: functions/index.js
@@ -184,6 +202,10 @@ export function scheduleDue(releases, today) {
     if (p === 'all') { up[t] = false; up[`soon/${t}`] = null; up[`leaving/${t}`] = null; } else up[`platform/${p}/${t}`] = false;
     up[`retire/${p}/${t}`] = null;
     did.push({ t, what: p === 'all' ? 'retired' : `retired on ${p}`, date });
+  }
+  for (const t of dueLeave(r, today)) {
+    if (isReleased(t, r)) { up[t] = false; up[`soon/${t}`] = null; did.push({ t, what: 'left', date: r.leaving[t] }); }
+    up[`leaving/${t}`] = null;
   }
   return { up, did };
 }

@@ -64,3 +64,21 @@ test('release dates: from its New York day a game coming soon is released everyw
   assert.deepEqual(did.map(d => d.t + ':' + d.what).sort(), ['coins:retired on ios', 'hex:retired', 'rps:released', 'war:released']);
   assert.deepEqual(E.scheduleDue(rel, '2026-12-09').did, [], 'nothing due the day before');
 });
+
+test('a leaving date takes the game out on its day, as a release date releases it', () => {
+  const rel = { ttt: true, c4: true, hangman: true, leaving: { ttt: '2026-12-13', c4: true, hangman: '2026-12-20' } };
+  const before = E.inRotation(rel, '2026-12-12');
+  assert.equal(E.isReleased('ttt', before), true, 'still in the day before');
+  assert.equal(E.leavingOn('ttt', before, 'web'), true);
+  const on = E.inRotation(rel, '2026-12-13');
+  assert.equal(E.isReleased('ttt', on), false, 'out on its day');
+  assert.equal(E.leavingOn('ttt', on, 'web'), false, 'off the lineup');
+  assert.equal(E.isReleased('c4', on), true, 'leaving with no date: a banner alone');
+  assert.equal(E.isReleased('hangman', on), true, 'a later date: still in');
+  assert.equal(rel.ttt, true, 'the stored node untouched');
+  const { up, did } = E.scheduleDue(rel, '2026-12-13');
+  assert.deepEqual(up, { ttt: false, 'soon/ttt': null, 'leaving/ttt': null });
+  assert.deepEqual(did, [{ t: 'ttt', what: 'left', date: '2026-12-13' }]);
+  assert.deepEqual(E.scheduleDue(rel, '2026-12-12').up, {}, 'nothing due the day before');
+  assert.deepEqual(E.scheduleDue({ ttt: false, leaving: { ttt: '2026-12-01' } }, '2026-12-13').up, { 'leaving/ttt': null }, 'not released: only the stale flag goes');
+});
