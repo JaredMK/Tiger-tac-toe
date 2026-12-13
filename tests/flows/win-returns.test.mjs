@@ -76,9 +76,9 @@ function setPass(pass) { for (const t of E.RACE_TYPES) E.setTune(t, { mode: pass
 const needsStart = t => E.ATT_TYPES.includes(t) || E.FINGER_TYPES.includes(t);
 // The square and the move for the player on the move (a legal move at random, after Start where the game needs one).
 function pickMove(st, p, rng, full) {
-  const i = st.lock != null ? st.lock : st.squares.findIndex(q => !q.owner);
+  const sq = (full || st).squares, i = st.lock != null ? st.lock : sq.findIndex(q => !q.owner && E.canMove(q.mini, p));   // (a square this player can play in: Higher/Lower out of guesses, Fruit Merge out of drops, can't)
   if (i < 0) return null;
-  const mini = (full || st).squares[i].mini;
+  const mini = sq[i].mini;
   let m = mini.race ? null : E.randomLegalMove(mini, p, rng), at = i;   // (a race square: the computer's own choice, as random guesses at a target of one's own may never find it, with no cap)
   if (m == null || m === 'auto') {                                 // a staged game (a question to turn up, a round to start) or a race: the computer's own choice for this player
     let plan = null;
