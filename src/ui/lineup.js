@@ -20,14 +20,14 @@
 // reduced motion the faces crossfade instead. The back's words: each game's meta.js (lineupBlurb, luckSkill, format),
 // overridden by the admin's Lineup card (config/lineup/{type}, read at the start: setLineupCfg; core/games.js lineupInfo).
 import { clientHas } from '../core/client.js';
-import { leavingDate, leavingSticker, lineup, lineupInfo, soonDate, soonSticker } from '../core/games.js';
+import { NEW_WORDS, leavingDate, leavingSticker, lineup, lineupInfo, newReleaseOn, soonDate, soonSticker } from '../core/games.js';
 import { dur } from '../core/timer.js';
 import { SND } from '../audio/sound.js';
 import { applyMove, newMini, randomLegalMove } from '../core/minis.js';
 import { makeRng } from '../core/random.js';
 import { INFO, VIEWS, viewOf } from '../games/index.js';
 import { PLATFORM, clientInfo, haptic } from '../net/platform.js';
-import { nowReleases, releases } from '../net/releases.js';
+import { nowReleases, releaseAt, releases } from '../net/releases.js';
 import { esc } from './app.js';
 import { softName } from './board.js';
 import { rays } from './comic.js';
@@ -36,7 +36,7 @@ import { fxAttr } from './fx.js';
 import { matchesDone } from './onboard.js';
 
 const LU_KEY = KEY + '.lineup';
-const lu = (() => { try { const v = JSON.parse(localStorage.getItem(LU_KEY) || 'null'); if (v && typeof v === 'object' && v.seen && typeof v.seen === 'object') return { seen: v.seen }; } catch (e) { /* none kept */ } return { seen: null }; })();
+const lu = (() => { try { const v = JSON.parse(localStorage.getItem(LU_KEY) || 'null'); if (v && typeof v === 'object' && v.seen && typeof v.seen === 'object') return { seen: v.seen, nw: v.nw && typeof v.nw === 'object' ? v.nw : {} }; } catch (e) { /* none kept */ } return { seen: null, nw: {} }; })();   // (nw: the new releases seen in the lineup, by type: their release moment)
 const save = () => { try { localStorage.setItem(LU_KEY, JSON.stringify(lu)); } catch (e) { /* no storage: NEW again next visit */ } };
 export const luState = lu;
 
@@ -49,9 +49,22 @@ export const lineupShown = () => matchesDone() >= 1;
 // NEW: never opened, or a game in a list it was not in when the lineup was last opened.
 export function lineupNew(L = lineupNow()) {
   if (!lu.seen) return true;
-  return keysOf(L).some(k => !lu.seen[k]);
+  return keysOf(L).some(k => !lu.seen[k]) || L.now.some(t => newReleaseOn(t, releases, PLATFORM, releaseAt, Date.now(), false) && !newSeen(t));
 }
-export function markSeen(L = lineupNow()) { lu.seen = Object.fromEntries(keysOf(L).map(k => [k, 1])); save(); }
+// New release (core/games.js newReleaseOn): the tape shows for 72 hours after the release and after that until the lineup
+// has been opened with it on (newSeen: kept by the game's release moment, so a game released again is new again). The
+// lineup's tapes are worked out as it opens and kept while it is open (freshNow), so the tape this visit marks seen still shows.
+const newSeen = t => !!lu.nw[t] && lu.nw[t] === releaseAt[t];
+const isFresh = t => newReleaseOn(t, releases, PLATFORM, releaseAt, Date.now(), newSeen(t));
+let freshNow = new Set();
+export const freshCards = () => freshNow;
+export function markSeen(L = lineupNow()) {
+  lu.seen = Object.fromEntries(keysOf(L).map(k => [k, 1]));
+  freshNow = new Set(L.now.filter(isFresh));
+  lu.nw = Object.fromEntries(Object.keys(lu.nw).filter(t => lu.nw[t] === releaseAt[t]).map(t => [t, lu.nw[t]]));   // (games no longer new dropped)
+  for (const t of freshNow) lu.nw[t] = releaseAt[t];
+  save();
+}
 
 // ----- the art: a game's own board miniature, dealt fresh (a move or two in, so it looks played), once a visit -----
 const artMemo = new Map();
@@ -103,6 +116,8 @@ const sticker = t => `<i class="lustk">${esc(soonSticker(soonDate(t, releases)))
 // the name) and as a sticker on the back, its words from the date as this phone's own day has it (leavingSticker).
 const leaveWords = t => leavingSticker(leavingDate(t, releases, PLATFORM));
 const leaveTape = t => `<i class="luleave" aria-hidden="true"><span>${esc(leaveWords(t))}</span></i>`;
+// New release: the same tape in green with its own words, front and back (never with Leaving soon's: that one wins).
+const newTape = () => `<i class="luleave lunewr" aria-hidden="true"><span>${esc(NEW_WORDS)}</span></i>`;
 
 // ----- the cards' backs: the admin's overrides (config/lineup), kept for the next visit by fetchAttConfig -----
 let luCfg = null;
@@ -113,12 +128,12 @@ const LU_WORDS = { luck: 'Luck', skill: 'Skill', race: 'Race', shared: 'Head-to-
 export const LU_FLIP_MS = 400;
 const meter = n => `<span class="lumeter" aria-hidden="true"><small>${LU_WORDS.luck}</small><span class="lupips">${[1, 2, 3, 4, 5].map(k => `<i${k === n ? ' class="on"' : ''}></i>`).join('')}</span><small>${LU_WORDS.skill}</small></span>`;
 const fmtTag = f => `<i class="lufmt ${f === 'race' ? 'race' : 'h2h'}">${f === 'race' ? LU_WORDS.race : LU_WORDS.shared}</i>`;
-const backOf = (t, soon, leave) => { const c = cardInfo(t); return `<span class="lubin"><b class="lubn">${name(t)}</b><span class="lubl">${esc(c.blurb)}</span><span class="lubf">${meter(c.luckSkill)}${fmtTag(c.format)}</span>${soon ? sticker(t) : ''}${leave ? `<i class="lustk lulvs">${esc(leaveWords(t))}</i>` : ''}</span>`; };
-const ariaOf = (t, soon, leave) => { const c = cardInfo(t); return esc(`${INFO[t].name}${soon ? ', ' + soonSticker(soonDate(t, releases)) : ''}${leave ? ', ' + leaveWords(t) : ''}. ${c.blurb} ${LU_WORDS.luck} to ${LU_WORDS.skill}: ${c.luckSkill} of 5. ${c.format === 'race' ? LU_WORDS.race : LU_WORDS.shared}.`); };
+const backOf = (t, soon, leave, fresh) => { const c = cardInfo(t); return `<span class="lubin"><b class="lubn">${name(t)}</b><span class="lubl">${esc(c.blurb)}</span><span class="lubf">${meter(c.luckSkill)}${fmtTag(c.format)}</span>${soon ? sticker(t) : ''}${leave ? `<i class="lustk lulvs">${esc(leaveWords(t))}</i>` : fresh ? `<i class="lustk lulvs lunws">${esc(NEW_WORDS)}</i>` : ''}</span>`; };
+const ariaOf = (t, soon, leave, fresh) => { const c = cardInfo(t); return esc(`${INFO[t].name}${soon ? ', ' + soonSticker(soonDate(t, releases)) : ''}${leave ? ', ' + leaveWords(t) : fresh ? ', ' + NEW_WORDS : ''}. ${c.blurb} ${LU_WORDS.luck} to ${LU_WORDS.skill}: ${c.luckSkill} of 5. ${c.format === 'race' ? LU_WORDS.race : LU_WORDS.shared}.`); };
 // The one card turned over (its list and type, 's:dominoes' / 'r:ttt'), or null; kept across a redraw, dropped as the lineup shuts.
 let flipped = null;
 export const flippedCard = () => flipped;
-const card = (key, t, soon, front, back, leave = false) => { const on = flipped === key; return `<button type="button" class="luflip${on ? ' on' : ''}" data-act="lu-flip" data-lu="${key}" aria-pressed="${on}" aria-label="${ariaOf(t, soon, leave)}"><span class="luin"><span class="luface luf"${on ? ' aria-hidden="true"' : ''}>${front}</span><span class="luface lub"${on ? '' : ' aria-hidden="true"'}>${back}</span></span></button>`; };
+const card = (key, t, soon, front, back, leave = false, fresh = false) => { const on = flipped === key; return `<button type="button" class="luflip${on ? ' on' : ''}" data-act="lu-flip" data-lu="${key}" aria-pressed="${on}" aria-label="${ariaOf(t, soon, leave, fresh)}"><span class="luin"><span class="luface luf"${on ? ' aria-hidden="true"' : ''}>${front}</span><span class="luface lub"${on ? '' : ' aria-hidden="true"'}>${back}</span></span></button>`; };
 // A tap on a card: it turns over (another turned back first), or back again. Straight on the page, no redraw (the lineup's
 // own entrances never play again); the state kept for the next redraw.
 export function flipCard(el) {
@@ -153,10 +168,10 @@ export function fitLineupBacks(root) {
 // ----- the full-screen lineup -----
 export let lineupOpen = false;
 let openAt = 0;
-export function setLineupOpen(v) { lineupOpen = !!v; flipped = null; if (lineupOpen) { openAt = performance.now(); markSeen(); fitWatch(); } }
+export function setLineupOpen(v) { lineupOpen = !!v; flipped = null; if (lineupOpen) { openAt = performance.now(); markSeen(); fitWatch(); } else freshNow = new Set(); }
 const name = t => softName(esc(INFO[t].name));
 const soonCard = (t, k) => `<li class="lusoonc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('s:' + t, t, true, `<span class="lufin"><div class="lubig">${preview(t)}</div><div class="lutxt"><b>${name(t)}</b>${sticker(t)}</div></span>`, backOf(t, true))}</li>`;
-const nowCard = (t, k, leave) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave), leave)}</li>`;
+const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}</li>`;
 export function renderLineup(screen) {
   if (screen !== 'menu') { lineupOpen = false; flipped = null; }          // (shut once the menu is left)
   if (!lineupOpen) return '';

@@ -31,6 +31,17 @@ export function setReleases(v) {
   try { localStorage.setItem(REL_KEY, JSON.stringify(releasesRaw)); } catch (e) { /* no storage: read again next visit */ }
   if (['setup', 'howto', 'join'].includes(state.screen)) render();
 }
+// When each game was released (releaseAt/{type}, ms, the server's: the Game lineup's "New release" tape, core/games.js
+// newReleaseOn), read with the switches and followed live once online; kept for the next visit.
+const RAT_KEY = KEY + '.releaseAt';
+export let releaseAt = (() => { try { const v = JSON.parse(localStorage.getItem(RAT_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })();
+export function setReleaseAt(v) {
+  const next = v && typeof v === 'object' ? v : {};
+  if (JSON.stringify(next) === JSON.stringify(releaseAt)) return;
+  releaseAt = next;
+  try { localStorage.setItem(RAT_KEY, JSON.stringify(next)); } catch (e) { /* no storage: read again next visit */ }
+  if (state.screen === 'menu') render();
+}
 // The admin's Timer (config/timer/spec): Find Match's clock and the default a friend room opens with ('off' never: 30 s
 // a turn). Kept live (net/connect.js).
 export let timerDefault = TIMER_DEFAULT;                    // the admin's Timer (config/timer/spec): Find Match's, and a friend game's to begin with
@@ -40,6 +51,7 @@ export function fetchReleases() {                                     // a plain
   const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
   const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/releases.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/releases.json`;
   try { fetch(url).then(r => (r.ok ? r.json() : undefined)).then(v => { if (v !== undefined) setReleases(v || {}); }).catch(() => {}); } catch (e) { /* offline: as last known */ }   // (an empty node, null: nothing released any more)
+  try { fetch(url.replace('/releases.json', '/releaseAt.json')).then(r => (r.ok ? r.json() : undefined)).then(v => { if (v !== undefined) setReleaseAt(v || {}); }).catch(() => {}); } catch (e) { /* offline: as last known */ }
 }
 // Staging's access switch (config/staging/mode, the admin's Staging access: 'open' or 'allowlist'), a plain read of the
 // public node before anyone logs in (net/accounts.js gate): 'open' only when it says so; unread or anything else: 'allowlist'.

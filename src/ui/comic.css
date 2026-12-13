@@ -832,6 +832,8 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
   background: var(--x); border-block: 2.5px solid var(--ink); transform: rotate(-8deg) skewX(-7deg); font-style: normal; }
 .lunowc .luleave > span { display: block; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; color: #fff; padding: 5px .3em 3px; max-width: 80%; text-align: center; overflow-wrap: normal; transform: skewX(7deg); }
 .luflip .lub .lulvs { background: var(--x); color: #fff; margin-top: 2px; font-size: 16px; }
+/* New release (ui/lineup.js newTape): Leaving soon's tape in green, its own words. */
+.lunowc .luleave.lunewr, .luflip .lub .lulvs.lunws { background: var(--green); }
 @media (max-width: 400px) { .lustk { font-size: 17px; padding: 5px 7px 2px; } .lusoonc .lufin { gap: 10px; } }
 /* Every card flips (ui/lineup.js flipCard): the card a button holding both faces in one grid cell (so its height never
    changes), turned over in 3-D about its upright (--lufm: the interface's 400 ms through dur, Speed halves it). The back is

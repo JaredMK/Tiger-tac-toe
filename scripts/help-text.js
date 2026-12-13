@@ -201,6 +201,7 @@ function loadModel(read, oldTypes) {
     fld('Sticker no date', region(GAMESCORE, /export function soonSticker[^\n]*\n[^\n]*\n  if \(!x \|\| x\.days < 0\) return '([^']*)';/, 'sq')),
     fld('Sticker today', region(GAMESCORE, /export function soonSticker[^\n]*\n[^\n]*\n[^\n]*\n  if \(x\.days === 0\) return '([^']*)';/, 'sq')),
     fld('Sticker tomorrow', region(GAMESCORE, /export function soonSticker[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n  if \(x\.days === 1\) return '([^']*)';/, 'sq')),
+    fld('New release', region(GAMESCORE, /export const NEW_WORDS = '([^']*)';/, 'sq')),
     fld('Leaving no date', region(GAMESCORE, /export function leavingSticker[^\n]*\n[^\n]*\n  if \(!x \|\| x\.days < 0\) return '([^']*)';/, 'sq')),
     fld('Leaving today', region(GAMESCORE, /export function leavingSticker[^\n]*\n[^\n]*\n[^\n]*\n  if \(x\.days === 0\) return '([^']*)';/, 'sq')),
     fld('Leaving tomorrow', region(GAMESCORE, /export function leavingSticker[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n  if \(x\.days === 1\) return '([^']*)';/, 'sq')),

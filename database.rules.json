@@ -67,6 +67,9 @@
         }
       }
     },
+    "releaseAt": {
+      ".read": true
+    },
     "releases": {
       ".read": true,
       "soon": {

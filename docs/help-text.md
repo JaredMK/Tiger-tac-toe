@@ -896,6 +896,7 @@ In rotation: In rotation now
 Sticker no date: Coming soon
 Sticker today: Out today!
 Sticker tomorrow: Coming tomorrow
+New release: New release
 Leaving no date: Leaving soon
 Leaving today: Leaving today
 Leaving tomorrow: Leaving tomorrow

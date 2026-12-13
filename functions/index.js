@@ -295,6 +295,17 @@ exports.stagingAllowChanged = onValueWritten({ ref: '/admin/staging/allow/{key}'
   catch (e) { if (e.code !== 'auth/user-not-found') logger.error('staging allowlist', e); }
 });
 
+// New release (December 2026): the moment a game was released, releaseAt/{type} (ms; public read, the server's alone), for
+// the Game lineup's "New release" tape (core/games.js newReleaseOn). Any write that turns releases/{type} on (the admin's
+// switch, a release date's sweep, a copy between environments, set-releases.js) stamps it; off removes it. The other nodes
+// under releases (soon, leaving, platform…) are not games and are passed over.
+exports.releaseAtSync = onValueWritten({ ref: '/releases/{type}' }, async event => {
+  const t = event.params.type;
+  if (!E.TYPES.includes(t)) return;
+  const v = E.releaseAtWrite(event.data.before.val(), event.data.after.val(), now());
+  if (v !== undefined) await db.ref(`releaseAt/${t}`).set(v);
+});
+
 // A caller's own id for the limits: the account, or the signed-in guest (a phone signs in, anonymously at least, before
 // it reports anything: no login, no write).
 const TRACK_PER_MIN = 30, DEVLOG_PER_MIN = 60, DEVICES_PER_DAY = 20000, DEVICES_WARN = 0.8;   // new devices a day: a circuit breaker for a script making up ids (December 2026: 500 → 20,000, the admin alerted at 80% and at the cap; to go once App Check is on)
