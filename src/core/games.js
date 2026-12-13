@@ -47,6 +47,20 @@ export function restrictGames(games, allowed) {
   for (const t of Object.keys(games)) if (games[t] && !allowed.includes(t)) games[t] = false;
   return games;
 }
+// Play Computer's checklist (setup.games) and the games this player may see (December 2026, Jared: a game released later
+// was left out of the next match). The checklist keeps a game this player cannot see as it was (restrictGames is only ever
+// applied to a copy at the deal), and setup.gseen lists the games the checklist has offered: a game it never offered
+// before (newly released, back from Deprioritized) is turned on, as the friend set's are. A setup from before gseen,
+// whose released games were switched off by the deal itself: the visible games that are off are turned on once, where
+// at most a quarter of them are off (a few, as a release leaves them; more were the player's own choice and stay).
+export function freshGames(setup, vis) {
+  if (!setup || !setup.games || typeof setup.games !== 'object' || !Array.isArray(vis)) return setup;
+  const seen = Array.isArray(setup.gseen) ? new Set(setup.gseen) : null;
+  if (seen) { for (const t of vis) if (!seen.has(t)) setup.games[t] = true; }
+  else { const off = vis.filter(t => !setup.games[t]); if (off.length * 4 <= vis.length) for (const t of off) setup.games[t] = true; }
+  setup.gseen = [...new Set([...(seen || []), ...vis])];
+  return setup;
+}
 // The Game lineup (the main menu's card, ui/lineup.js): what is in rotation on a platform and what is coming soon.
 // Released on a platform: released at all (releases/{type}) and not switched off there (releases/platform/{p}/{type}).
 // Coming soon: the admin's flag (releases/soon/{type}: true, or a plain release date 'YYYY-MM-DD', display only: releasing

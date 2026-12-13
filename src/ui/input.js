@@ -3,7 +3,7 @@
 import { busyNow } from './busy.js';
 import { startChaos } from '../core/chaos.js';
 import { settleTurn } from '../core/board.js';
-import { PICK_MIN, restrictGames } from '../core/games.js';
+import { PICK_MIN, restrictGames, freshGames } from '../core/games.js';
 import { levelOf } from '../core/aiw.js';
 import { DEMO } from './demo.js';
 import { NAME_MAX, dealable, normCpu, normLocal, normSetup, seatLocal, startCpu, startMatch } from '../core/match.js';
@@ -166,9 +166,11 @@ export function playStarter(coach, then, quiet) {   // (quiet: no side reveal: t
 export function playComputer(then) {
   const name = (loggedIn() ? acct.profile.username : '') || 'You';
   setMode('classic');
-  restrictGames(state.setup.games, visibleTypes());           // never a game this player may not see
+  const s = state.setup, vis = visibleTypes(), keep = freshGames(s, vis).games;
+  s.games = restrictGames(Object.assign({}, keep), vis);       // never a game this player may not see (on a copy: the checklist keeps the rest as it was)
   prepDeal(state);                                            // (the games dealt here lately last: ui/rotation.js)
-  if (!startCpu(state, RNG, name)) return false;
+  let ok; try { ok = startCpu(state, RNG, name); } finally { s.games = keep; }
+  if (!ok) return false;
   noteBoard(state);
   if (typeof then === 'function') then();
   trackStart(); revealSides(); commit();
@@ -514,8 +516,7 @@ export function init() {
       normLocal(state.setup).p2 = chaosSetup() ? 'cpu' : 'human';   // (Same phone: two people; Super Chaos, were it on: against the computer)
       guardNew(() => {
         seatLocal(state.setup, RNG);
-        restrictGames(state.setup.games, visibleTypes());           // never a game this player may not see
-        prepDeal(state);
+        prepDeal(state);                                           // (Same phone deals the friend set: net/releases.js friendPick)
         if (chaosSetup() ? startChaos(state, RNG) : startSame()) { noteBoard(state); trackStart(); if (!state.sc) revealSides(); commit(); }
       }, true);
     } else {                                       // a mini-game's own control: its view's actions

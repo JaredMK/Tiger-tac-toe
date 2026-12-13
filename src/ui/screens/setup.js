@@ -1,7 +1,7 @@
 // The setup screen: sides, names, the timer and the mini-game checklist.
 import { scTypes } from '../../core/chaos.js';
 import { SUPER_CHAOS_ENABLED } from '../../core/config.js';
-import { PICK_MIN, restrictGames } from '../../core/games.js';
+import { PICK_MIN, restrictGames, freshGames } from '../../core/games.js';
 import { CPU_NAME, NAME_MAX, dealable, normCpu, normLocal } from '../../core/match.js';
 import { LEVELS, LEVEL_NAME } from '../../core/aiw.js';
 import { TPL_NAME_MAX, acct, deleteTemplate, loggedIn, renameTemplate, saveTemplate, templateList, templates } from '../../net/accounts.js';
@@ -55,6 +55,7 @@ function timerRows(cur) {
 export function renderSetup() {
   const s = state.setup;
   if (!isHost() && s.vs !== 'cpu' && s.vs !== 'same') s.vs = 'cpu';   // (Play Computer or Same phone, restored December 2026)
+  if (!isHost() && s.vs === 'cpu') freshGames(s, visibleTypes());   // (a game released since the checklist last offered it: on)
   const G = gmap(), VT = setupTypes(), on = VT.filter(t => G[t]).length;   // (an admin-only game does not exist here for anyone but the admin)
   const host = isHost();
   const sc = chaosSetup();
