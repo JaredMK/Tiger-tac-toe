@@ -70,7 +70,8 @@ export function dailyGroups(t = now()) {
   const all = list(), fresh = g => g.over && !g.ack && t - (g.over.at || 0) < DAILY_KEEP_MS;
   return {
     // (a game the other side's last move ended, that move not yet watched here: still "Your turn", first, until it has
-    // played back and its result has been seen; only then is it under Recent: dailyUnseen, December 2026)
+    // played back (dailyUnseen); its result screen then takes it off the list for good, ui/screens/win.js. Recent holds only
+    // the finished games whose result this player has not seen yet; the rest are in Game History, December 2026)
     mine: all.filter(g => fresh(g) && dailyUnseen(g)).sort((a, b) => (b.over.at || 0) - (a.over.at || 0)).concat(all.filter(g => !g.over && g.turn === 'me').sort((a, b) => (a.dl || 0) - (b.dl || 0))),
     theirs: all.filter(g => !g.over && g.turn !== 'me').sort((a, b) => (b.upd || 0) - (a.upd || 0)),
     done: all.filter(g => fresh(g) && !dailyUnseen(g)).sort((a, b) => (b.over.at || 0) - (a.over.at || 0)),
@@ -116,7 +117,6 @@ export async function openDaily(id, made) {
   enterGame(id, e.side);
   const o = state.online;
   o.mode = 'daily'; o.matchId = id;                            // (the moves since I last looked play back, condensed: room.js applyMatch from `seen`)
-  o.ending = dailyUnseen(e);                                   // (the other side's last move ended it and is watched now: its result seen this way leaves the game under Recent, never off the list)
   o.shownSeq = Number.isInteger(e.seen) && e.seen <= (e.seq || 0) ? e.seen : Math.max(0, (e.seq || 0) - 1);
   state.screen = 'board'; commit();
 }

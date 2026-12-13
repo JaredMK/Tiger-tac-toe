@@ -351,9 +351,9 @@ Lineup card: Toss bites to the diners. Only one opens wide each throw. It gets e
 ## Higher/Lower [hilo]
 Category: More luck
 Play: Guess a number from 1 to {hi}. You'll be told higher or lower.
-Win: Guess it. Use up {limit} guesses and you lose the square.
+Win: Guess it first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw.
 Super Chaos Play: Guess a number from 1 to {hi}. You'll be told higher or lower.
-Super Chaos Win: Guess it. Use up {limit} guesses and you lose the square.
+Super Chaos Win: Guess it first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw.
 Race Play: You each have your own number from 1 to {hi}. Guess yours: you'll be told higher or lower. You can watch the other player close in on theirs.
 Race Win: Guess your number first. No guess limit.
 Lineup card: Guess the number and hear higher or lower. Find it before your guesses run out.

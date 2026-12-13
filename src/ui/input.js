@@ -418,6 +418,8 @@ export function init() {
       if (prof) { prof.view = ['online', 'local', 'all'].includes(el.dataset.v) ? el.dataset.v : 'online'; render(); }
     } else if (act === 'st-all') {              // a stats page: every mini-game's win %, shown or folded (ui/screens/statspage.js)
       toggleAllMinis(); render();
+    } else if (act === 'games-hist') {          // Active Games' link: every finished game, in Game History (Back returns to Active Games)
+      openProfile(null, 'games', null, 'profhist');
     } else if (act === 'prof-hist') {
       state.screen = 'profhist'; render();
     } else if (act === 'prof-stats' || act === 'prof-friends') {   // your profile's Stats and Friends pages (ui/screens/profile.js)

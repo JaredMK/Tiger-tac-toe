@@ -126,7 +126,8 @@ export function renderGames() {
       ${ch.length ? `<h3 class="hh"><span>Challenges</span></h3><div class="solist dgch">${ch.join('')}</div>` : ''}
       ${sec('Your turn', mine, 'Nothing waiting on you.')}
       ${sec('Their turn', theirs, 'None.', true)}
-      ${g.done.length ? `<h3 class="hh"><span>Recent</span></h3><div class="dglist">${g.done.map(x => gameRow(x, t)).join('')}</div>` : ''}
+      ${g.done.length ? `<h3 class="hh dgrecent"><span>Recent</span></h3><div class="dglist">${g.done.map(x => gameRow(x, t)).join('')}</div>` : ''}
+      ${loggedIn() ? `<button class="link dgall dghist" data-act="games-hist">${g.done.length ? 'See all recent games in Game History ›' : 'Finished games are in Game History ›'}</button>` : ''}
       ${!mine.length && !theirs.length && !ch.length && !dailyAny() ? '<button class="link dgall" data-act="human-go">Play Human ›</button>' : ''}
     </div></main>`;
 }

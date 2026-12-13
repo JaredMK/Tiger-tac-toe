@@ -4,8 +4,10 @@ import { RACE_V, raceDealt, raceSide } from '../../core/race.js';
 import { tuneLive } from '../../core/tune.js';
 import { other } from '../../core/util.js';
 
-// 1 to 30, and each player has 5 guesses in a square: a player whose 5th guess misses loses the square to
-// the other. (A square from before: 1 to 20, no limit; top and limit say which.)
+// 1 to 30, and each player has 5 guesses in a square: a player whose 5th guess misses can't guess there any more
+// (canMove), and the other plays on alone with their own guesses left; once both have used every guess without finding
+// it, the square is a draw and resets (December 2026; before, a 5th miss handed the square to the other player).
+// (A square from before: 1 to 20, no limit; top and limit say which.)
 // Race mode (core/race.js, `rv: 2`): each player their own number in the same range (`mini.tg[p]`, hidden as a Shared
 // square's number is: secret/hide), their own guesses and range (`mini.side[p]`: { lo, hi, guesses }, open to both),
 // and no guess limit: the first to find their own number takes the square.
@@ -47,9 +49,13 @@ export function apply(mini, p, m, rng, idx) {
   const res = m < target ? 'higher' : 'lower';
   part.guesses.push({ by: p, n: m, res });
   if (res === 'higher') part.lo = m + 1; else part.hi = m - 1;
-  if (hiloLeft(mini, p) <= 0) return { ok: true, outcome: 'win', winner: other(p), note: 'out' };   // the last guess missed: the square goes to the other player
+  if (hiloLeft(mini, p) <= 0) return hiloLeft(mini, other(p)) <= 0
+    ? { ok: true, outcome: 'draw', note: 'tie' }                // both out of guesses, nobody found it: a draw, the square resets
+    : { ok: true, outcome: 'continue', note: 'out' };          // the last guess missed: p can't guess here any more, the other plays on
   return { ok: true, outcome: 'continue', note: res };
 }
+// A player out of guesses can't play here (core/minis.js canMove: the board passes the turn when nothing else is open to them).
+export function canMove(mini, p) { return hiloLeft(mini, p) > 0; }
 export function publicView(mini) {
   const v = { type: 'hilo', top: hiloTop(mini), limit: hiloLimit(mini) };
   if (mini.race) return Object.assign(v, { race: true, side: JSON.parse(JSON.stringify(mini.side || {})) });   // (both parts are open; the numbers, mini.tg, never: core/minis.js publicMini)
@@ -77,13 +83,14 @@ export function hide(m, k, st) {
   delete m.target; delete m.tg; return;
 }
 export function flashMs(f, winLen, won) {
-  return f && f.res === 'hit' ? 1100 : f && f.note === 'out' ? 1000 : 800;   // (the guess to the line, the sweep, the answer: hilo/view.js HILOT; the find's pop and the last guess's "No guesses left" play on a little)
+  return f && f.res === 'hit' ? 1100 : f && (f.note === 'out' || f.note === 'tie') ? 1000 : 800;   // (the guess to the line, the sweep, the answer: hilo/view.js HILOT; the find's pop and the last guess's "No guesses left" play on a little)
 }
 // Super Chaos: each player gets their own answer during their move; at the round's end both guesses and their
 // answers join the shared history (the range narrowed by both). (A race square keeps each side's own: Super Chaos is off.)
-export function scMerge(m, c) {   // (each player's 5 guesses count their own: a 5th that misses gives the square away, as ever)
+export function scMerge(m, c) {   // (each player's 5 guesses count their own: a 5th that misses locks that player out)
   if (m.race) { for (const p of c.played) m.side[p] = c.forks[p].side[p]; return; }
   const n = c.base.guesses.length;
   m.guesses = c.base.guesses.concat(...c.played.map(p => c.forks[p].guesses.slice(n)));
   m.lo = Math.max(c.base.lo, ...c.played.map(p => c.forks[p].lo)); m.hi = Math.min(c.base.hi, ...c.played.map(p => c.forks[p].hi));
+  if (!c.wins.X && !c.wins.O && hiloLimit(m) && hiloLeft(m, 'X') <= 0 && hiloLeft(m, 'O') <= 0) return { reset: true, note: 'tie' };   // both out of guesses, nobody found it: a draw
 }
