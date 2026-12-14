@@ -19,6 +19,7 @@ export const TUNE = [
   { k: 'rows', label: 'Wall rows', def: 5, min: 2, max: 8, step: 1, group: 'Board' },
   { k: 'cols', label: 'Wall columns', def: 7, min: 3, max: 10, step: 1, group: 'Board' },
   { k: 'boards', label: 'Walls (shared: one for both, with both players\' bricks; separate: one each, the same layout)', def: 'shared', opts: ['shared', 'separate'], group: 'Board' },
+  { k: 'sides', label: 'Shared wall: where each player\'s bricks go (mixed: either half, pair by pair; split: X\'s all on the left half, O\'s on the right, mirrored)', def: 'mixed', opts: ['mixed', 'split'], group: 'Board' },
   { k: 'theirs', label: 'Shared wall: your ball on the other player\'s brick (solid: bounces off; break: breaks it, and it counts for them)', def: 'solid', opts: ['solid', 'break'], group: 'Rules' },
   { k: 'targets', label: 'Target bricks each (as many as fit)', def: 5, min: 1, max: 12, step: 1, group: 'Board' },
   { k: 'depthMin', label: 'Targets: nearest row to the paddle (2 = the second row; never the first)', def: 2, min: 2, max: 8, step: 1, group: 'Board' },

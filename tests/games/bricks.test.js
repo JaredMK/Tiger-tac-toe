@@ -58,6 +58,19 @@ test('bricks: the targets are tunable: how many, the depth range, the spread (ev
   assert.deepEqual([...rows].sort(), [0, 1, 2, 3], 'random reaches every allowed row');
   assert.deepEqual(deal({ cols: 6, depthMin: 2, depthMax: 2 }, 1).X.length, 2, 'an even wall: the two middle columns hold none');
 });
+test('bricks: split sides (sides: split): X\'s targets all on the left half, O\'s all on the right, mirror images, with every spread; mixed puts them on both halves', () => {
+  const deal = (t, seed) => R.brkDeal(Object.assign({}, E.tuneLive('bricks'), t), E.makeRng('s' + seed), true);
+  let mixedBoth = false;
+  for (let s = 0; s < 60; s++) for (const cols of [7, 6, 9]) for (const spread of ['even', 'random', 'cluster']) {
+    const d = deal({ sides: 'split', spread, cols, targets: 6 }, s), mid = (cols - 1) / 2;
+    assert.ok(d.X.length > 0 && d.X.every(k => k % cols < mid), 'X on the left half');
+    assert.ok(d.O.every(k => k % cols > mid), 'O on the right half');
+    const mirror = d.X.map(k => k - (k % cols) + (cols - 1 - (k % cols))).sort((a, b) => a - b);
+    assert.deepEqual(mirror, d.O, 'mirror images');
+    const m = deal({ cols, spread }, s); if (m.X.some(k => k % cols < mid) && m.X.some(k => k % cols > mid)) mixedBoth = true;
+  }
+  assert.ok(mixedBoth, 'mixed (the default) still mixes the halves');
+});
 test('bricks: a wall each (boards: separate): two walls, each with its own player\'s targets on the same cells', () => {
   const m = separate(2);
   assert.deepEqual(Object.keys(m.wall), ['X', 'O']); assert.equal(R.brkShared(m), false); assert.deepEqual(m.tg.X, m.tg.O); assert.equal(m.tg.X.length, 5);

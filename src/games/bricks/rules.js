@@ -48,7 +48,7 @@ export function brkOwners(mini, p) {
 // `rows` the top. Targets go in the rows depthMin..depthMax, by the spread: 'even' shares them over those rows as
 // evenly as it can (which rows take one more: drawn); 'random' anywhere in them; 'cluster' one clump, grown cell by
 // cell from a drawn start. SHARED: X's and O's are mirror images left to right (a cell and its mirror are a pair, one
-// side of it drawn for X, the other O's; the middle column, or an even wall's middle two, holds none), so both have
+// side of it drawn for X, the other O's, or with `sides` 'split' X's always the left; the middle column, or an even wall's middle two, holds none), so both have
 // the same depths and the same distances from the sides, and no X brick touches an O brick. SEPARATE: the same cells on both walls. Fewer places than targets: as many
 // as fit. Returns { X: [cells], O: [cells] }, each sorted.
 export function brkDeal(cfg, rng, shared) {
@@ -76,10 +76,11 @@ export function brkDeal(cfg, rng, shared) {
   const X = [], O = [];
   if (!shared) for (const [d, j] of units) { X.push(cell(d, j)); O.push(cell(d, j)); }
   else {                                                           // which side of each pair is X's: drawn, but pairs that touch take the same side, so no X brick ever lies against an O brick (one could wall the other in)
+    const split = cfg.sides === 'split';                           // split: every pair's left cell is X's, so X's targets all lie on the left half and O's on the right (no draw)
     const side = new Map(), touch = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
     for (const u of units) {
       if (side.has(u)) continue;
-      const left = rng() < 0.5, todo = [u]; side.set(u, left);
+      const left = split || rng() < 0.5, todo = [u]; side.set(u, left);
       while (todo.length) { const a = todo.pop(); for (const b of units) if (!side.has(b) && touch(a, b)) { side.set(b, left); todo.push(b); } }
     }
     for (const u of units) { const [d, j] = u, left = side.get(u); X.push(cell(d, left ? j : cols - 1 - j)); O.push(cell(d, left ? cols - 1 - j : j)); }
