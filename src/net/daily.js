@@ -3,7 +3,7 @@
 // the moves they have seen played back); a game is opened from it as Resume match opens one (net/matchmaking.js enterGame),
 // the other side's moves since `seen` played back once, condensed (net/room.js applyMatch); leaving one is never a
 // resignation (Your games); the in-game menu's Resign is. Never a live layer, never the 2-minute offline rule (the server's).
-import { fb, call } from './connect.js';
+import { fb, call, bounce, connected, restGet } from './connect.js';
 import { connectQuiet } from './accounts.js';
 import { enterGame, holdResume, resumable } from './matchmaking.js';
 import { closeSeat, presenceDown, stopLobby, stopListening } from './room.js';
@@ -17,9 +17,48 @@ export let daily = {};                                        // game id -> its 
 let uidNow = null;
 export let seeking = null;                                    // Daily Random: { at } while this player waits in the queue (dailyQueue/{uid})
 export function dailyReset() { daily = {}; uidNow = null; seeking = null; }
+// The list fast (December 2026, Jared: a "your move" notification, then the app opened, and Active Games took a few seconds
+// to say so): (1) the last list read is kept on the device (KEY.daily, this account's alone) and shown the moment the
+// account is known, before the database has answered; (2) whenever the app comes back in front, the list is read at once
+// over plain HTTP (connect.js restGet: the SDK's socket may be dead after the background without its knowing, and would
+// hold the old list until its keepalive fails) while the socket is bounced, so the listener is live again too. A snapshot
+// from the listener that lands after the HTTP read began wins over it (it is the newer).
+const LIST_KEY = KEY + '.daily';
+let snaps = 0;
+function listCache(uid) { try { const v = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); return v && v.uid === uid && v.list && typeof v.list === 'object' ? v.list : null; } catch (e) { return null; } }
+function listKeep() { try { if (uidNow) localStorage.setItem(LIST_KEY, JSON.stringify({ uid: uidNow, list: daily || {} })); } catch (e) { /* no storage */ } }
+export function dailyClearCache() { try { localStorage.removeItem(LIST_KEY); } catch (e) { /* no storage */ } }
+function listGot(v) {
+  const n0 = Object.keys(daily).length; daily = v || {}; listKeep();
+  if (Object.keys(daily).length !== n0) checkDailyCodes(true);
+  if (seekPaired()) return;
+  render();
+}
+export async function dailyFresh() {
+  const uid = uidNow; if (!uid || !fb || !fb.auth || !fb.auth.currentUser) return false;
+  const n0 = snaps;
+  let v;
+  try { v = await restGet(`daily/${uid}`, 4000); } catch (e) { return false; }
+  if (uid !== uidNow || snaps !== n0) return false;            // (another account now, or the listener answered meanwhile)
+  listGot(v);
+  return true;
+}
+let wired = false;
+function wireFront() {
+  if (wired || typeof document === 'undefined') return;
+  wired = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !uidNow || !fb) return;
+    if (!state.online && connected) bounce();                  // (in a match, or with no connection, connect.js bounces it already)
+    dailyFresh();
+  });
+}
 export function listenDaily(uid) {
   uidNow = uid;
-  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { const n0 = Object.keys(daily).length; daily = s.val() || {}; if (Object.keys(daily).length !== n0) checkDailyCodes(true); if (seekPaired()) return; render(); }, () => {}),
+  const c = listCache(uid);
+  if (c && !Object.keys(daily).length) daily = c;             // (shown at once; the database's answer replaces it)
+  wireFront();
+  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { snaps++; listGot(s.val()); }, () => {}),
     fb.m.onValue(fb.m.ref(fb.db, `dailyQueue/${uid}`), s => { seeking = s.val() || null; render(); }, () => {})];
 }
 // Daily Random (December 2026): the next player waiting, or the queue. Paired: into the game at once. Waiting: back to

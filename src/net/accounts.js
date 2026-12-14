@@ -17,7 +17,7 @@ import { render } from '../ui/render.js';
 import { openProfile, prof, setProf } from '../ui/screens/profile.js';
 
 import { challengeKind, listenSocial, socialReset } from './social.js';
-import { dailyReset, listenDaily, openDaily } from './daily.js';
+import { dailyClearCache, dailyReset, listenDaily, openDaily } from './daily.js';
 import { showNotice } from './moves.js';
 import { guardNew } from '../ui/input.js';
 import { pushStart, pushStop } from './push.js';
@@ -368,7 +368,7 @@ export async function logout() {
   await pushStop();
   if (fb && fb.auth) await fb.authM.signOut(fb.auth).catch(() => {});
   await providerSignOut();
-  rememberAccount(false); cacheMe(null); clearStats();
+  rememberAccount(false); cacheMe(null); clearStats(); dailyClearCache();
   loginFinishing = false; loginPending(null);
   acct = { user: null, profile: null, active: null, ready: true };
   setProf(null); state.screen = 'menu'; commit();
