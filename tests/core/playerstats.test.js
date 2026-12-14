@@ -44,3 +44,19 @@ test('a comeback is a win after the other side reached match point first, never 
   s = E.addEntry(s, { at: 2, res: 'win', side: 'X', own, pf: { o: 0, fw: 2, d: 0, m: -1 } });
   assert.equal(s.cb, 1); assert.equal(s.cbn, 1);
 });
+test('a shutout is a win where the other side held no square on the final board', async () => {
+  const N = null;
+  let s = E.addEntry(null, { at: 1, res: 'win', side: 'X', own: ['X', 'X', 'X', N, N, N, N, N, N] });
+  assert.equal(s.so, 1);
+  s = E.addEntry(s, { at: 2, res: 'win', side: 'O', own: ['O', 'O', 'O', 'X', N, N, N, N, N] });
+  assert.equal(s.so, 1, 'the other side held a square: no shutout');
+  s = E.addEntry(s, { at: 3, res: 'win', side: 'O', own: new Array(9).fill(N) });
+  assert.equal(s.so, 1, 'a resignation before any square: no shutout');
+  s = E.addEntry(s, { at: 4, res: 'loss', side: 'X', own: ['O', 'O', 'O', N, N, N, N, N, N] });
+  assert.equal(s.so, 1, 'a loss is never one');
+  s = E.addEntry(s, { at: 5, res: 'win', side: 'O', own: ['O', N, N, 'O', N, N, 'O', N, N] });
+  assert.equal(s.so, 2);
+  assert.equal(E.readStats(JSON.parse(JSON.stringify(s))).so, 2);
+  assert.equal(E.readStats({ n: 4 }).so, 0, 'stats from before shutouts read 0');
+  assert.equal((await import('../../src/core/playerstats.js')).statsView(s).so, 2);
+});

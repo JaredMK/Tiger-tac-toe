@@ -6,7 +6,7 @@
 //   Board: a 3x3 heat map of the squares won at each position (deeper the more won; the win % under each count), the
 //   square they open first most often, the square they most often win first.
 //   Every section follows the record's tab (vs Human by default: users/{uid}/pso; vs Computer psl; All ps).
-//   Highlights: comeback wins, match points converted, the best (and current) win streak.
+//   Highlights: comeback wins, match points converted, the best (and current) win streak, shutouts (won with no square lost).
 import { PS_KEYS, SQUARE_NAMES, miniPicks, statsView } from '../../core/playerstats.js';
 import { esc } from '../app.js';
 import { gameIcon } from '../art.js';
@@ -46,10 +46,11 @@ export function statsSections(u, loc, who, view = 'online') {
       </ul>`
     : '<p class="sohint">No matches yet.</p>';
   const hl = (label, big, sub) => `<div class="sttile hl"><small>${label}</small><b class="stbig">${big}</b><span>${sub}</span></div>`;
-  const highlights = v.n ? `<div class="sttiles three">
+  const highlights = v.n ? `<div class="sttiles">
       ${hl('Comebacks', v.cb, v.cbn ? `of ${v.cbn} match${v.cbn === 1 ? '' : 'es'} from match point down` : 'none yet')}
       ${hl('Match point', v.mp.n ? pctText(v.mp.pct) : '–', v.mp.n ? `${v.mp.w} of ${v.mp.n} closed out` : 'none yet')}
-      ${hl('Win streak', v.best, `best · now ${v.cur}`)}</div>`
+      ${hl('Win streak', v.best, `best · now ${v.cur}`)}
+      ${hl('Shutouts', v.so, v.so ? 'won without losing a square' : 'none yet')}</div>`
     : '';
   return `<h3 class="hh"><span>Mini-games</span></h3>${minis}
     <h3 class="hh"><span>Board</span></h3>${board}

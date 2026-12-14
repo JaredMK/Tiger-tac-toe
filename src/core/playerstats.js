@@ -8,10 +8,12 @@
 //   n matches counted; h[i] = { w, l } squares at position i won and lost (claimed by either side: the board heat map);
 //   po matches with order facts; o[i] how often the player opened that square first; f[i] where they won their first square;
 //   cb comeback wins (won after the other side reached match point first) of cbn such matches;
-//   mp = { n, w } matches where the player reached match point first, and won; sb the best win streak, sc the current one.
+//   mp = { n, w } matches where the player reached match point first, and won; sb the best win streak, sc the current one;
+//   so shutouts: wins where the other side held no square on the final board (and the player at least one: never a
+//   resignation before a square was claimed).
 // Kept three ways (December 2026): ps every match, pso the online ones against a person ("vs Human": Find Match, friends,
 // daily; never a bot), psl the vs Computer ones (logged in): the stats page reads the one its tab names.
-export const PS_VERSION = 2;
+export const PS_VERSION = 3;
 export const PS_KEYS = { all: 'ps', online: 'pso', local: 'psl' };   // the stats page's tab -> the node it reads
 const SQ = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -40,14 +42,14 @@ export function cleanPf(pf) {
   return { o, fw, d: pf.d, m: pf.m };
 }
 
-export const blankStats = () => ({ v: PS_VERSION, n: 0, h: SQ.map(() => ({ w: 0, l: 0 })), po: 0, o: SQ.map(() => 0), f: SQ.map(() => 0), cb: 0, cbn: 0, mp: { n: 0, w: 0 }, sb: 0, sc: 0 });
+export const blankStats = () => ({ v: PS_VERSION, n: 0, h: SQ.map(() => ({ w: 0, l: 0 })), po: 0, o: SQ.map(() => 0), f: SQ.map(() => 0), cb: 0, cbn: 0, mp: { n: 0, w: 0 }, sb: 0, sc: 0, so: 0 });
 // The database keeps arrays as objects when a slot is 0 or missing: read any of them back as nine numbers.
 const nine = (a, f) => SQ.map(i => f(a && a[i]));
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 export function readStats(ps) {
   if (!ps || typeof ps !== 'object') return blankStats();
   return { v: PS_VERSION, n: num(ps.n), h: nine(ps.h, c => ({ w: num(c && c.w), l: num(c && c.l) })), po: num(ps.po), o: nine(ps.o, num), f: nine(ps.f, num),
-    cb: num(ps.cb), cbn: num(ps.cbn), mp: { n: num(ps.mp && ps.mp.n), w: num(ps.mp && ps.mp.w) }, sb: num(ps.sb), sc: num(ps.sc) };
+    cb: num(ps.cb), cbn: num(ps.cbn), mp: { n: num(ps.mp && ps.mp.n), w: num(ps.mp && ps.mp.w) }, sb: num(ps.sb), sc: num(ps.sc), so: num(ps.so) };
 }
 // One match added (entries in the order they ended: the streaks read them so).
 export function addEntry(ps, e) {
@@ -56,6 +58,7 @@ export function addEntry(ps, e) {
   s.n++;
   const own = Array.isArray(e.own) ? e.own : [];
   for (const i of SQ) { if (own[i] === e.side) s.h[i].w++; else if (own[i] === 'X' || own[i] === 'O') s.h[i].l++; }
+  if (e.res === 'win' && isShutout(own, e.side)) s.so++;
   const pf = cleanPf(e.pf);
   if (pf) {
     s.po++;
@@ -67,6 +70,11 @@ export function addEntry(ps, e) {
   s.sc = e.res === 'win' ? s.sc + 1 : 0;
   s.sb = Math.max(s.sb, s.sc);
   return s;
+}
+// A shutout: the final board has a square of the player's and none of the other side's.
+export function isShutout(own, side) {
+  const o = Array.isArray(own) ? own : [];
+  return SQ.some(i => o[i] === side) && !SQ.some(i => (o[i] === 'X' || o[i] === 'O') && o[i] !== side);
 }
 export const statsFrom = entries => (entries || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0)).reduce(addEntry, blankStats());
 // An entry from a game-history record (history/{uid} or localHistory/{uid}: its side, result, final board and pf).
@@ -95,7 +103,7 @@ export function statsView(ps) {
     heat: s.h.map(c => ({ w: c.w, l: c.l, n: c.w + c.l, pct: pct(c.w, c.w + c.l) })),
     order: s.po,
     open: most(s.o, s.po), first: most(s.f, s.po),
-    cb: s.cb, cbn: s.cbn, mp: { n: s.mp.n, w: s.mp.w, pct: pct(s.mp.w, s.mp.n) }, best: s.sb, cur: s.sc,
+    cb: s.cb, cbn: s.cbn, mp: { n: s.mp.n, w: s.mp.w, pct: pct(s.mp.w, s.mp.n) }, best: s.sb, cur: s.sc, so: s.so,
   };
 }
 // The mini-games picked out: most and least played, best and worst by win % (at least MIN_SQ squares each for the last two).
