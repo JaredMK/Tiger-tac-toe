@@ -148,3 +148,25 @@ test('takeover: the miniature is the board with each player\'s cells and the bar
   assert.match(m, /<div class="ttkbar" aria-hidden="true"><i class="X" style="width:40\.0%"><\/i><i class="O" style="width:12\.0%"><\/i><\/div>/);
   assert.doesNotMatch(m, />\d+</, 'a picture: no figures');
 });
+
+test('hex: a tap places this phone\'s draft stone; Confirm alone sends the move; a tap on it takes it back', async () => {
+  const { state } = await import('../../src/ui/app.js');
+  const { mini } = play('hex', [['X', 5], ['O', 6]]);
+  Object.assign(state, { squares: [{ owner: null, mini }], zoom: 0, turn: 'X', flash: null, done: null });
+  const before = draw(hex, mini);
+  assert.match(before, /class="hexgo big X" data-act="move"\s+disabled>Confirm</, 'Confirm there, waiting for a stone');
+  assert.doesNotMatch(before, /class="hexc[^"]*" [^>]*data-act="move"/, 'a cell never sends a move');
+  hex.actions['hx-pick']({ dataset: { c: '9' } });
+  const placed = draw(hex, mini);
+  assert.match(placed, /class="hxs X pend"/, 'the draft stone drawn'); assert.match(placed, /class="hexc  pend"/);
+  assert.match(placed, /class="hexgo big X" data-act="move" data-m='9'>Confirm</, 'Confirm carries the cell');
+  hex.actions['hx-pick']({ dataset: { c: '10' } });
+  assert.match(draw(hex, mini), /data-m='10'>Confirm</, 'another tap moves it');
+  hex.actions['hx-pick']({ dataset: { c: '10' } });
+  assert.match(draw(hex, mini), /data-act="move"\s+disabled>Confirm</, 'the same cell again takes it back');
+  hex.actions['hx-pick']({ dataset: { c: '10' } });
+  assert.doesNotMatch(draw(hex, mini, { locked: true, turn: 'X' }), /pend/, 'not shown while locked');
+  assert.doesNotMatch(draw(hex, mini, { view: true }), /Confirm|pend/, 'a review shows neither');
+  E.applyMove(mini, 'X', 10, E.makeRng('x'));
+  assert.doesNotMatch(draw(hex, mini, { turn: 'O' }), /pend/, 'gone once a stone is played');
+});

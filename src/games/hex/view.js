@@ -1,12 +1,34 @@
 // Hex: the screen, the miniature, the move's words and sounds, and the inputs.
 import { hexNeighbors, hexSize } from './rules.js';
-import { esc, mv } from '../../ui/app.js';
+import { SND, ownPress } from '../../audio/sound.js';
+import { haptic } from '../../net/platform.js';
+import { blocked } from '../../net/room.js';
+import { esc, mv, state } from '../../ui/app.js';
+import { render } from '../../ui/render.js';
 
 // The move's moments (ms from the move, at the game's pace; the stylesheet's .hxart figures are the same ones): the
 // stone comes down onto its cell and lands with its click (land), squashes and settles (settle); a win: the line is
 // drawn along the chain from one goal edge to the other, a cell every `step`, each stone hopping and sounding its
 // note as the line reaches it. All of it inside rules.js flashMs (450, a win 900 + 90 a cell).
 export const HEX_T = { land: 150, settle: 220, line: 400, step: 90 };
+
+// Place, then confirm (December 2026, Jared's ask): a tap on an empty cell puts the mover's stone there as this phone's
+// draft (drawn pale, pulsing); a tap on another cell moves it, on the same cell takes it back; Confirm sends it. Only the
+// move goes anywhere: the draft is this phone's alone, and replays play the move from its flash.
+export const replay = { synth: () => [] };
+let draft = null;                                                   // { sq, p, n (stones on the board when placed), c }
+const filled = m => m.cells.filter(Boolean).length;
+const draftFor = (sq, p, m) => (draft && draft.sq === sq && draft.p === p && draft.n === filled(m) && !m.cells[draft.c] ? draft : null);
+const live = () => { const sq = state.squares && state.squares[state.zoom], m = sq && sq.mini; return m && m.type === 'hex' && !state.flash && !state.done && !blocked() ? m : null; };
+function pickAct(el) {
+  const m = live(); if (!m) return;
+  const p = state.turn, c = Number(el.dataset.c);
+  if (!(c >= 0 && c < m.cells.length) || m.cells[c]) return;
+  const dr = draftFor(state.zoom, p, m);
+  if (dr && dr.c === c) { draft = null; SND.play('hexPlace', { rate: 0.8 }); haptic('tap'); render(); return; }   // taken back
+  draft = { sq: state.zoom, p, n: filled(m), c }; SND.play('hexPlace', { rate: 1.2 }); haptic('tap'); render();
+}
+export const actions = { 'hx-pick': el => { ownPress(); pickAct(el); } };
 
 // ---- the board's drawing: one unit is a cell's width; rows are shifted half a cell to the right ----
 const HH = 2 / Math.sqrt(3);                                        // a cell's height
@@ -77,6 +99,7 @@ function hexArt(cells, o) {
   const bodies = seq(n * n).filter(i => cells[i]).map(i => stone(i, `<polygon class="hxb" points="${poly(CELL)}"/>${o.small ? '' : i === o.last ? `<polygon class="hxring" points="${poly(0.76)}"/>` : LIP}`)).join('');
   const threads = o.small || win.length ? '' : ['X', 'O'].filter(p => ch.best[p]).map(p => `<path class="hxth ${p}${ch.best[p].cells.includes(o.anim) ? ' new' : ''}" d="${line(ch.best[p].path.map(i => ctr(i, n)))}"/>`).join('');
   const marks = o.small ? '' : seq(n * n).filter(i => cells[i]).map(i => stone(i, MARK[cells[i]], ' mk')).join('');
+  const pend = Number.isInteger(o.pend) && !cells[o.pend] ? `<g transform="${at(o.pend)}"><g class="hxs ${o.turn} pend"><polygon class="hxb" points="${poly(CELL)}"/>${MARK[o.turn]}</g></g>` : '';
   const ring = Number.isInteger(o.anim) && cells[o.anim] ? `<g transform="${at(o.anim)}"><polygon class="hxwave ${cells[o.anim]}" points="${poly(CELL)}"/></g>` : '';
   let wline = '';
   if (win.length) {                                                 // the winning line: from the goal edge it starts at, through each stone's middle, out to the other edge
@@ -89,23 +112,25 @@ function hexArt(cells, o) {
   const edge = (p, k) => `<path class="hxe ${p}" d="${F[p][k]}"/>`, corners = F.corners(o.small ? SMALL : 1), ink = corners.map(c => c.ink).join('');
   return `<svg class="hxart${o.small ? ' small' : ''}${Number.isInteger(o.anim) ? ' drop' : ''}" viewBox="${num(-PAD)} ${num(-PAD)} ${num(B.w)} ${num(B.h)}" aria-hidden="true">
 <g class="hxslab" transform="translate(0 ${SLAB})"><path class="hxrim" d="${F.loop}"/><path class="hxwi" d="${ink}"/></g><path class="hxrim" d="${F.loop}"/><path class="hxwi" d="${ink}"/>${edge('O', 0)}${edge('O', 1)}${edge('X', 0)}${edge('X', 1)}${corners.map(c => `<path class="hxw X" d="${c.X}"/><path class="hxw O" d="${c.O}"/>`).join('')}<path class="hxtick" d="${F.ticks}"/><path class="hxbed" d="${F.loop}"/>
-${empty}${links}${bodies}${threads}${wline}${marks}${ring}${chips}</svg>`;
+${empty}${links}${bodies}${threads}${wline}${marks}${pend}${ring}${chips}</svg>`;
 }
 export function miniature(mini, final) {
   return `<div class="thex">${hexArt(mini.cells, { small: true })}</div>`;
 }
-// The board (4x4; a square from before 5x5): the picture, and over it a button a cell (the mover's stone shows faintly
-// under the finger).
+// The board (4x4; a square from before 5x5): the picture, over it a button a cell (a tap places this phone's draft
+// stone), and under it Confirm, its room always kept.
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const n = hexSize(mini.cells), B = hexBox(n), t = turn === 'O' ? 'O' : 'X';
   const win = mini.winCells ? mini.winCells.slice().reverse() : null;   // (the path as found runs from the far edge back: lit from the near one)
   const drop = Number.isInteger(anim) && mini.cells[anim] ? anim : null;
   const last = !view && !win && drop == null && Number.isInteger(mini.last) ? mini.last : -1;   // the stone played last (a finished square shows its line instead)
+  const dr = !view && !locked && !a && !win ? draftFor(state.zoom, t, mini) : null, dc = dr ? dr.c : null;
   const cells = seq(n * n).map(i => {
     const r = Math.floor(i / n), c = i % n, v = mini.cells[i];
-    return `<button class="hexc ${v || ''}" style="--hx:${num(c + r / 2)};--hy:${num(0.75 * HH * r)}" data-act="move" ${mv(i)} aria-label="Row ${r + 1} cell ${c + 1}${v ? ', ' + esc(v) : ''}"${v || locked ? ' disabled' : ''}></button>`;
+    return `<button class="hexc ${v || ''}${i === dc ? ' pend' : ''}" style="--hx:${num(c + r / 2)};--hy:${num(0.75 * HH * r)}" data-act="hx-pick" data-c="${i}" aria-label="Row ${r + 1} cell ${c + 1}${v ? ', ' + esc(v) : i === dc ? ': take back' : ''}"${v || locked ? ' disabled' : ''}></button>`;
   }).join('');
-  g = `<div class="g-hex t${t}${locked ? '' : ' open'}" style="--bw:${num(B.w)};--bh:${num(B.h)};--bp:${num(B.pad)}"><div class="hexstage${drop != null ? ' drop' : ''}">${hexArt(mini.cells, { anim: drop, last, win, fresh: !!fresh, turn: view || a ? null : t })}<div class="hexboard">${cells}</div></div></div>`;
+  const go = view ? '' : `<div class="hexctl"><button class="hexgo big ${t}" data-act="move" ${dr ? mv(dc) : ''}${dr ? '' : ' disabled'}>Confirm</button></div>`;
+  g = `<div class="g-hex t${t}${locked ? '' : ' open'}${view ? ' view' : ''}" style="--bw:${num(B.w)};--bh:${num(B.h)};--bp:${num(B.pad)}"><div class="hexstage${drop != null ? ' drop' : ''}">${hexArt(mini.cells, { anim: drop, last, win, fresh: !!fresh, turn: view || a ? null : t, pend: dc })}<div class="hexboard">${cells}</div></div>${go}</div>`;
   return g;
 }
 export function moveText(f, who) {

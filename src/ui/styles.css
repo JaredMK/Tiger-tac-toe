@@ -401,7 +401,13 @@ main.scr.mini:has(.fing), main.scr.mini:has(.fing) * { touch-action: none; -webk
    the four goal edges in their players' colours with a chip of the mark on each, the cells, the stones) under a layer of
    buttons, a hexagon each (.hexboard: kept across redraws, ui/render.js). --u is a cell's width on the screen, from the
    room there is (--bw by --bh cells with the edges, --bp the edge's room: set by the view for 4x4 and 5x5). */
-.g-hex { --u: min(calc(var(--gw) / var(--bw)), calc(var(--gh) / var(--bh)), 86px); }
+.g-hex { --hc: 66px; --u: min(calc(var(--gw) / var(--bw)), calc((var(--gh) - var(--hc)) / var(--bh)), 86px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.g-hex.view { --hc: 0px; }
+/* place, then confirm: the draft stone pale and breathing in the mover's colour; Confirm under the board, its room always kept */
+.hexctl { width: min(100%, 280px); height: 56px; display: grid; }
+.hexgo.big { height: 56px; margin: 0; } .hexgo:disabled { opacity: .45; }
+.hxart .hxs.pend { opacity: .6; animation: hxpend 1.1s ease-in-out infinite; }
+@keyframes hxpend { 50% { opacity: .9; } }
 .hexstage { position: relative; width: calc(var(--u) * var(--bw)); height: calc(var(--u) * var(--bh)); touch-action: none; }
 .hexstage > .hxart { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .hexboard { position: absolute; left: calc(var(--u) * var(--bp)); top: calc(var(--u) * var(--bp)); }
@@ -456,7 +462,7 @@ main.scr.mini:has(.fing), main.scr.mini:has(.fing) * { touch-action: none; -webk
 .hxart .hxs.mk.drop.win.lit { animation: hxdrop .37s both, hxhop .3s var(--wt) cubic-bezier(.3, 0, .4, 1), hxout .1s var(--wt) both; }
 @keyframes hxout { from { opacity: 1; } to { opacity: 0; } }
 @keyframes hxhop { 0% { transform: none; } 35% { transform: translateY(-.13px) scale(1.14); } 70% { transform: translateY(0) scale(1.06, .92); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .hxart .hxs, .hxart .hxwave, .hxart .hxchip.turn, .hexstage.drop, .hxart .hxwl.draw path { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hxart .hxs, .hxart .hxwave, .hxart .hxchip.turn, .hxart .hxs.pend, .hexstage.drop, .hxart .hxwl.draw path { animation: none; } }
 
 /* ---------- main menu ---------- */
 .menu-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; text-align: center; animation: pop .25s ease-out; }

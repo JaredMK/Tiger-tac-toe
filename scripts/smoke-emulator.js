@@ -459,6 +459,10 @@ async function playOne(host, guest, type, out) {
     if (tap) {                                                                        // a real tap on the control: the mark shows at once (net/moves.js PREDICT)
       const sel = 'main.mini [data-act="move"]:not([disabled])';
       if (!(await mover.page.$(sel))) { fails.push(`${type}: no control to tap (round ${k + 1}; ${await where(mover)})`); await shot(mover, `${type}-${k}-notap`); break; }
+      if (type === 'hex') {                                                           // Hex places a draft stone first, then Confirm sends it
+        await mover.page.click('main.mini [data-act="hx-pick"]:not([disabled])', { timeout: 4000 });
+        await mover.page.waitForSelector(sel, { timeout: 2000 }).catch(() => {});
+      }
       const tapAt = Date.now();
       for (let q = 0; q < 4; q++) { try { await mover.page.click(sel, { timeout: 4000 }); break; } catch (e) { if (q === 3) throw e; await sleep(250); } }   // (the page may redraw the control between the lookup and the tap: look it up again)
       const shown = await until(mover, () => window.state.moves > 0 && (window.state.flash || window.state.done || window.state.screen === 'board' || window.state.turn !== window.state.online.me), 1500, `the mark showed at once after the tap (round ${k + 1})`);
