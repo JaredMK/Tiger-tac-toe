@@ -620,6 +620,14 @@ def('stwGood', 0.36, (c, d, t) => { sfxTone(c, d, t, 784, .28, { type: 'triangle
 def('stwMiss', 0.3, (c, d, t) => { sfxTone(c, d, t, 262, .24, { to: 175, type: 'triangle', vol: .5, att: .006 }); sfxTone(c, d, t, 131, .2, { to: 90, vol: .28 }); }, { level: .4 });
 // [/stopwatch]
 //
+// [pageturn] Page Turner: its sounds (names start `pt`; the reveal borrows Stop Watch's chimes)
+// A leaf turning: a short papery flick (band-passed noise sweeping up, played faster as the flipping speeds up). The
+// book opening: a soft board thump under a breath of air. Stopping on a spread: the pages settling, a low papery pat.
+def('ptFlip', 0.09, (c, d, t) => { sfxNoise(c, d, t, .07, { f: 1800, to: 4200, q: 1.4, vol: .32, att: .004 }); sfxNoise(c, d, t + .05, .03, { f: 900, q: 1, vol: .14, att: .002 }); }, { level: .3, vary: true });
+def('ptOpen', 0.5, (c, d, t) => { sfxTone(c, d, t + .28, 150, .16, { to: 90, vol: .45, att: .004 }); sfxNoise(c, d, t, .32, { f: 700, to: 2200, q: .8, vol: .16, att: .1 }); sfxNoise(c, d, t + .28, .05, { f: 500, q: 1, vol: .3, att: .002 }); }, { level: .36 });
+def('ptStop', 0.2, (c, d, t) => { sfxNoise(c, d, t, .12, { f: 1200, to: 500, q: .9, vol: .3, att: .003 }); sfxTone(c, d, t, 220, .1, { to: 160, type: 'triangle', vol: .22, att: .004 }); }, { level: .32 });
+// [/pageturn]
+//
 // [gems] Gem Swap: its sounds (names start `gs`)
 // A gem picked up: a glassy tick. The swap: two gems sliding past each other. A burst: a bright chime with a crack of
 // glass (played a note higher with each step of a cascade). The landing: a soft clack of stones. A swap that makes
@@ -839,7 +847,7 @@ let ownDown = false, ownUp = -1e9;
 export function ownPress() { ownDown = true; }
 // Every control plays its tap sound when pressed (whether or not the game takes the press). The moves
 // and card turns play their own sounds, from their events. A press on a disabled control is an error.
-const GAME_ACT = /^(pint|gems|castle|tanks|jig|hive|stw)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
+const GAME_ACT = /^(pint|gems|castle|tanks|jig|hive|stw|pt)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
 const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pick': null, 'tw-place': null, wtzoom: null, wtpan: null, 'tw-q': null, 'tw-dir': null, 'tp-stop': null, 'tl-go': null, 'tl-undo': null, 'tl-done': null, 'ns-d': null, 'ns-s': null, 'ns-clr': null, 'bd-col': null, 'bd-turn': null, 'bd-drop': null, 'rr-go': null, 'rt-go': null, 'fs-go': null, 'ck-stop': null, 'hr-go': null, explain: 'open', 'explain-close': 'close', pause: 'open', 'pause-resume': 'close', zoom: null, move: null, pick: null,
   'echo-tap': null, 'echo-play': null, bulls: null, bowl: null, 'run-go': null, 'fing-start': null, 'odd-reveal': null, 'trivia-reveal': null, 'att-start': null, 'hc-key': null, 'snap-cell': null, 'snap-submit': null, pokmark: null, domtile: null, hpsel: 'select',   // a game's own inputs: each plays its own sound (from its handler or its move), never the click as well
   mmcol: 'peg', mmslot: 'peg', rlnum: 'peg', rlgrp: 'peg', rlzero: 'peg', key: 'key', bksp: 'key', enter: 'key', side: 'toggle', kind: 'toggle', 'anim-set': 'toggle', lside: 'toggle', timer: 'toggle', adv: 'toggle',
