@@ -129,18 +129,20 @@ const localOf = (p, u, own) => (own ? p.local : (u.local || u.lminis ? Object.as
 // lbMine/{uid} for your own, lbAll/{uid} for anyone else's; '–' until LB_MIN rated games (or hidden from the boards).
 // Shown only once the leaderboard is (features/leaderboard, net/releases.js lbVisible): the admin's alone until then.
 export function scoreOf(lb) { return lb && Number.isFinite(lb.elo) && (lb.n || 0) >= LB_MIN ? String(lb.elo) : '–'; }
-const scoreBox = p => (lbVisible() ? `<div class="pelo"><small>Score</small><b>${scoreOf(p.lb)}</b></div>` : '');
+// The four numbers (December 2026, Jared's ask): games, W/L/D, win rate and, while the leaderboard is visible, the rating;
+// the same on the hub's Stats card and at the top of the Stats page. `rated`: show the rating cell (vs Human and All:
+// games against the computer never move it).
+const cell = (v, l, c = '') => `<div class="p4s${c}"><b>${v}</b><small>${l}</small></div>`;
+function fourStats(p, rec, rated) {
+  const games = rec.wins + rec.losses + rec.draws, rt = rated && lbVisible();
+  return `<div class="p4${rt ? '' : ' n3'}">${cell(games, games === 1 ? 'Game' : 'Games')}${cell(record(rec), 'W/L/D', ' wld')}${cell(winPct(rec), 'Win rate')}${rt ? cell(scoreOf(p.lb), 'Rating', ' pelo') : ''}</div>`;
+}
 function recordCard(p, u, loc, own) {
   const view = p.view || 'online';
   const rec = viewRec(u, loc, view);
-  const games = rec.wins + rec.losses + rec.draws;
   const tabs = own || loc ? `<div class="ptabs" role="tablist" aria-label="Which games">${[['online', 'vs Human'], ['local', 'vs Computer'], ['all', 'All']].map(([v, l]) => `<button class="seg${view === v ? ' on' : ''}" role="tab" aria-selected="${view === v}" data-act="pview" data-v="${v}">${l}</button>`).join('')}</div>` : '';
   const label = { online: 'vs Human record', local: 'vs Computer record', all: 'All games' }[view];
-  return `${tabs}<div class="pcard rec">${RATINGS_ENABLED ? `<div class="prt"><small>Rating</small><b>${u.rating}</b></div>` : ''}
-      <div class="prec"><small>${label}</small><b>${record(rec)}</b><small>wins-losses-draws · ${games} game${games === 1 ? '' : 's'}</small></div>
-      <div class="ppct"><small>Win rate</small><b>${winPct(rec)}</b></div>${view === 'online' ? scoreBox(p) : ''}
-      ${view === 'online' ? `<div class="pfr"><small>Find Match ${record(u)} · Friends ${record(u.friend)}</small></div>` : ''}
-      <small class="pjoin">Joined ${fmtDate(u.joined)}</small></div>`;
+  return `${tabs}<div class="pcard rec p4c" aria-label="${label}">${fourStats(p, rec, view !== 'local')}<small class="pjoin">Joined ${fmtDate(u.joined)}</small></div>`;
 }
 // An opponent's row: their name and the record against them; it opens their profile. `lead`: the rank, or nothing.
 const oppBtn = (r, lead, tag = '') => `<button class="popp" data-act="profile" data-uid="${esc(r.uid)}" data-name="${esc(r.name)}" aria-label="${esc(r.name)}${tag ? `, ${tag}` : ''}: ${r.games ? `${r.wins} won, ${r.losses} lost, ${r.draws} drawn` : 'no games yet'}. Open their profile"><b class="prk">${lead}</b><span class="pnm">${esc(r.name)}${tag ? `<small class="ptagl">${tag}</small>` : ''}</span><b class="pr">${r.games ? record(r) : '–'}</b><i class="pc" aria-hidden="true">${CHEV}</i></button>`;
@@ -168,13 +170,12 @@ export function renderProfile() {
   else if (!u) body = `${!own && p.name ? profileActions(p.uid, p.name) : ''}<p class="hint center">Loading…</p>`;
   else if (own) {
     const nh = p.hist ? p.hist.length : null, recent = (p.hist || []).slice(0, 3);
-    const hum = viewRec(u, p.local, 'online'), games = hum.wins + hum.losses + hum.draws;   // (vs Human first: the tabs on Stats hold the rest)
+    const hum = viewRec(u, p.local, 'online');   // (vs Human first: the tabs on Stats hold the rest)
     const nreq = requests().length, nfr = friendList().length, best = topFriend(p);
     body = `<section class="phsec" aria-label="Game history">${panel('prof-hist', 'Game History', { cls: 'y', k: 0, attrs: p.hist ? '' : ' disabled', aria: `Game history${nh != null ? `: ${nh} game${nh === 1 ? '' : 's'}` : ''}` })}
         ${recent.length ? `<div class="hlist phrecent">${recent.map(histRow).join('')}</div>` : `<p class="hint center phnone">${p.hist ? 'No games yet.' : 'Loading games…'}</p>`}</section>
       <section class="phsec" aria-label="Stats">${panel('prof-stats', 'Stats', { cls: 'c fr', k: 1 })}
-        <div class="pcard rec phrec"><div class="prec"><small>vs Human</small><b>${record(hum)}</b><small>wins-losses-draws · ${games} game${games === 1 ? '' : 's'}</small></div>
-        <div class="ppct"><small>Win rate</small><b>${winPct(hum)}</b></div>${scoreBox(p)}</div></section>
+        <div class="pcard rec phrec p4c" aria-label="vs Human">${fourStats(p, hum, true)}</div></section>
       <section class="phsec" aria-label="Friends">${panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 })}
         <div class="popps phfriend">${best ? oppBtn(best, '★', 'most played') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>`;
   } else {

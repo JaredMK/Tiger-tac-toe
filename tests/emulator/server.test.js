@@ -1280,6 +1280,8 @@ test('bots: never paired unasked (no hidden bots); a lone searcher who asks gets
   assert.equal(await a.read(`lbAll/${a.uid}`), null, 'one game: not on All time yet');
   const mine = await a.read(`lbMine/${a.uid}`);
   assert.deepEqual([mine.n, mine.elo, mine.wk], [1, ska, wk], 'their own tally, the rating in it');
+  const rated = (await get(`games/${g.id}/pub/result`)).rated, sa = (await get(`games/${g.id}/pub`)).players.X.uid === a.uid ? 'X' : 'O';
+  assert.deepEqual([rated[sa].before, rated[sa].after, rated[sa].delta, rated[sa].n], [1000, ska, ska - 1000, 1], 'the results screen\'s rating change, on the match\'s result');
   await denied(b.read(`lbMine/${a.uid}`), 'someone else\'s tally');
   assert.equal(await get(`lbPair/${wk}/${E.lbPairKey(a.uid, b.uid)}`), 1, 'the weekly cap counts the pair');
   await put(`lbPair/${wk}/${E.lbPairKey(a.uid, b.uid)}`, 3);
@@ -1287,6 +1289,7 @@ test('bots: never paired unasked (no hidden bots); a lone searcher who asks gets
   const g2 = await (async () => { assert.equal((await a.call('findMatch', {})).status, 'searching'); return pairUp(b, a); })();
   await b.call('resign', { game: g2.id }); await recorded(g2.id);
   assert.equal(await get(`skill/${a.uid}`), ska, 'a fourth game between the two this week: the rating stays');
+  assert.equal((await get(`games/${g2.id}/pub/result`)).unrated, true, 'and the results say it was not rated');
   assert.equal((await a.read(`lbWeek/${wk}/${a.uid}`)).w, 0, 'and no win counted');
   await put(`lbPair/${wk}/${E.lbPairKey(a.uid, b.uid)}`, 0);
   const g3 = await (async () => { assert.equal((await a.call('findMatch', {})).status, 'searching'); return pairUp(b, a); })();

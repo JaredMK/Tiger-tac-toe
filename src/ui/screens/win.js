@@ -20,6 +20,8 @@ import { DEMO, storeLink } from '../demo.js';
 import { h2hLine, seriesView } from '../series.js';
 import { headToHead } from '../../net/statscache.js';
 import { acct } from '../../net/accounts.js';
+import { lbVisible } from '../../net/releases.js';
+import { LB_MIN } from '../../core/leaderboard.js';
 
 /* ----- win screen ----- */
 // The match-end message: one picked at random per match, from the winner's, the loser's or the tie list,
@@ -92,6 +94,20 @@ function series() {
 function seriesBadge(v) {
   if (v.over) { const a = v.me > v.them, n = a ? v.meName : v.themName; return burstBadge(`${n} win${n === 'You' ? '' : 's'} the series ${Math.max(v.me, v.them)}–${Math.min(v.me, v.them)}`, 'y series', 5); }
   return burstBadge(`Best of 3 · ${v.me}–${v.them}`, 'w series', 5);
+}
+// The rating change (December 2026, Jared's ask): a finished online game between two people with accounts moves the
+// leaderboard rating (functions/index.js rateGame, put on the match's result as rated[side]); shown only while the
+// leaderboard is visible (lbVisible). Never against the computer, a bot or on one phone (no rating moves). Past the weekly
+// cap between the same two (result.unrated): said so.
+export function ratingBadge() {
+  if (!lbVisible() || !isMM() || !room || !room.pub || !room.pub.result) return '';
+  const res = room.pub.result, me = state.online.me, opp = room.pub.players && room.pub.players[other(me)];
+  if (!opp || opp.bot) return '';
+  if (res.unrated) return burstBadge('Rating unchanged · weekly limit vs them', 'w rate', 7);
+  const r = res.rated && res.rated[me];
+  if (!r || !Number.isFinite(r.delta)) return '';
+  const chg = `<b class="rchg ${r.delta >= 0 ? 'up' : 'down'}">${signed(r.delta)}</b>`;
+  return burstBadge((r.n || 0) >= LB_MIN ? `Rating ${r.after} ${chg}` : `Rating ${chg} · ${r.n}/${LB_MIN} games`, 'w rate', 7);
 }
 // The head-to-head (online, an opponent with an account): "You lead Sam 7–4" (net/statscache.js headToHead).
 function h2hBadge() {
@@ -174,7 +190,7 @@ function endScreen(w, title, why, acts) {
   if (shut) { title = CHEER; shutOutEasy(); }
   const m = endMessage(), hero = w === 'draw' ? `<span class="big-g both">${toonT('X')}${toonT('O')}</span>` : `<span class="big-g ${w}">${toonT(w)}</span>`;
   const sv = acts == null ? series() : null;
-  const facts = `${burstBadge(why, 'y why', 4)}${sv ? seriesBadge(sv) : burstBadge(squaresFact(w), 'w fsq', 5)}${mmResult() || h2hBadge()}`;   // (a series running: its score in place of the squares)
+  const facts = `${burstBadge(why, 'y why', 4)}${sv ? seriesBadge(sv) : burstBadge(squaresFact(w), 'w fsq', 5)}${ratingBadge()}${mmResult() || h2hBadge()}`;   // (a series running: its score in place of the squares)
   return `<main class="scr win-scr cc loud ${m.list}">${netBar()}${celebrate(m.list)}<div class="win-card${isMM() ? ' mm' : ''}">
     <div class="endhero"><div class="winburst ccpunch">${endBurst(m)}</div>${hero}</div>
     <h1 class="endttl${shut ? ' cheer' : ''}">${bubble(title, '', 'ccpunch')}</h1>

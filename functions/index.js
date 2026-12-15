@@ -1450,7 +1450,9 @@ async function finishGame(id) {
     result.records[s] = { wins: r0.wins + d.wins, losses: r0.losses + d.losses, draws: r0.draws + d.draws };   // as the results screen shows it
   }
   if (!bg && !pub.chaos && named.X && named.O && pub.players.X.uid !== pub.players.O.uid) {   // the Elo rating and this week's wins (December 2026, the leaderboard: every game between two players with accounts, src/core/leaderboard.js)
-    Object.assign(up, await rateGame(pub, st, t, { X: px.username, O: po.username }));
+    const rg = await rateGame(pub, st, t, { X: px.username, O: po.username });
+    Object.assign(up, rg.up);
+    if (rg.rated) result.rated = rg.rated; else result.unrated = true;   // (the results screen's rating change, ui/screens/win.js ratingBadge; unrated: past the weekly cap between these two)
   }
   if (R.RATINGS_ENABLED && pub.mode === 'ranked' && !bg) {        // (switched off for now; never for a game against a bot)
     const scoreX = st.winner === 'X' ? 1 : st.winner === 'O' ? 0 : 0.5;
@@ -1520,19 +1522,21 @@ async function rateGame(pub, st, t, names) {
     counted = c < E.LB_CAP;
     return counted ? c + 1 : undefined;
   }, undefined, false);
-  if (!counted) return {};
+  if (!counted) return { up: {}, rated: null };
   const read = p => db.ref(p).get().then(v => v.val());
   const [sx, so, mx, mo, hx, ho] = await Promise.all([read(`skill/${ux}`), read(`skill/${uo}`), read(`lbMine/${ux}`), read(`lbMine/${uo}`), read(`prefs/${ux}/lb`), read(`prefs/${uo}/lb`)]);
   const nx = R.skillUpdate(sx, so, st.winner === 'X' ? 1 : st.winner === 'O' ? 0 : 0.5);
-  const up = {};
-  for (const [s, uid, mine, hid] of [['X', ux, mx, hx], ['O', uo, mo, ho]]) {
+  const up = {}, rated = {};
+  for (const [s, uid, mine, hid, was] of [['X', ux, mx, hx, sx], ['O', uo, mo, ho, so]]) {
     const m = E.lbMineAfter(mine, R.resultFor(st, s), nx[s], t), rows = E.lbRows(names[s], m, hid !== false, t);
+    const before = Number.isFinite(was) ? was : R.SKILL_START;
+    rated[s] = { before, after: nx[s], delta: nx[s] - before, n: m.n };
     up[`skill/${uid}`] = nx[s];
     up[`lbMine/${uid}`] = m;
     up[`lbAll/${uid}`] = rows.all;
     up[`lbWeek/${wk}/${uid}`] = rows.week;
   }
-  return up;
+  return { up, rated };
 }
 // Showing or hiding oneself on the leaderboard (Settings): the choice kept on the account, and the public rows written
 // from the player's own tally or taken away.
