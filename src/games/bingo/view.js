@@ -3,7 +3,8 @@
 // replay press them (an opponent's or the computer's turn replays as two moves: Pick numbers pressed, the cage turning and
 // its balls rolling out from the draw's recorded flash, then the chosen ball pressed and called).
 import { BINGOT, BINGO_DRAW, bingoBest, bingoDrawTimes, bingoDrawn, bingoMarks, bingoPool, bingoSize, bingoTimes, linesOf } from './rules.js';
-import { N, mv, state, waitLine } from '../../ui/app.js';
+import { N, isYou, mv, state, waitLine } from '../../ui/app.js';
+import { mySide } from '../../net/room.js';
 import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { markSvgG } from '../../ui/thumbs.js';
@@ -23,7 +24,7 @@ import { markSvgG } from '../../ui/thumbs.js';
 // from the move being replayed (a: its recorded flash), never from the square's last result, which may be the viewer's own.
 const sizeOf = m => bingoSize(m);
 const STARS = [[-4, 10], [50, -9], [104, 14], [-5, 82], [103, 76], [48, 104]];   // the sparkles round a card whose line is complete (% of the card)
-function card(mini, p, s, t, win, offer) {
+function card(mini, p, s, t, win, offer, me) {
   const n = sizeOf(mini), nums = mini.cards[p] || [], marks = bingoMarks(mini, p), lines = linesOf(mini), q = p === 'X' ? 'O' : 'X';
   const hit = s ? s.hit[p] : -1, line = s && s.won[p] ? s.won[p] : null, held = !s && win && mini.win === p ? win : null;   // the mark landing now; the line lit now; a finished square's line, lit for good
   const lost = s ? !!s.won[q] && !s.won[p] : !!mini.win && mini.win !== p;   // the other card's line: this one steps back
@@ -46,8 +47,10 @@ function card(mini, p, s, t, win, offer) {
   const done = line || held, at = i => `${(i % n) + 0.5} ${Math.floor(i / n) + 0.5}`;
   const strike = done ? `<svg class="bgstrike${held ? ' set' : ''}" viewBox="0 0 ${n} ${n}" aria-hidden="true"${line ? ` style="--t3:${t.strike}ms"` : ''}>${lines.filter(l => l.every(i => done.includes(i))).map(l => { const d = `M${at(l[0])}L${at(l[n - 1])}`; return `<path class="bgsl o" pathLength="1" d="${d}"/><path class="bgsl i" pathLength="1" d="${d}"/>`; }).join('')}</svg>` : '';
   const stars = line && !lost && !s.won[q] ? STARS.map(([x, y], k) => `<i class="bgstar" style="left:${x}%;top:${y}%;--t3:${t.strike + 60 + k * 70}ms"></i>`).join('') : '';
-  const cls = `bgcard ${p}${line && !s.won[q] ? ' bgwon' : held ? ' bgwon set' : ''}${lost ? ' bglost' + (s ? '' : ' set') : ''}`;
-  return `<div class="${cls}"${s && (line || lost) ? ` style="--t3:${t.strike}ms"` : ''}><div class="bghd"><svg viewBox="-10 -10 20 20" aria-label="${p}">${markSvgG(p, 6.2)}</svg></div><div class="bggrid" style="--n:${n}">${cells.join('')}${strike}</div>${stars}</div>`;
+  const who = me ? (p === me ? 'mine' : 'theirs') : '';   // this phone's card, or the other player's (none on one phone shared by two)
+  const tag = who ? `<span class="bgwho">${who === 'mine' ? 'Your card' : 'Their card'}</span>` : '';
+  const cls = `bgcard ${p}${who ? ' ' + who : ''}${line && !s.won[q] ? ' bgwon' : held ? ' bgwon set' : ''}${lost ? ' bglost' + (s ? '' : ' set') : ''}`;
+  return `<div class="${cls}"${s && (line || lost) ? ` style="--t3:${t.strike}ms"` : ''}><div class="bghd"><svg viewBox="-10 -10 20 20" aria-label="${p}">${markSvgG(p, 6.2)}</svg>${tag}</div><div class="bggrid" style="--n:${n}">${cells.join('')}${strike}</div>${stars}</div>`;
 }
 // The number tracker (November 2026): every number of the range in a compact grid, a called one filled in the colour of the
 // player who called it, the latest call ringed. Kept in view between the cards and the tray; a call under replay lands
@@ -89,10 +92,12 @@ function cage(spin, t) {
 // A ball in the tray: its number on a white disc, and the cards it is on (dots in their colours). k: its place in
 // the tray; cls: how it moves now (rolling out of the cage, called, let go); on: it can be tapped (the call).
 function ball(mini, v, k, cls, on, style) {
-  const dots = ['X', 'O'].filter(p => (mini.cards[p] || []).includes(v)).map(p => `<i class="bgdot ${p}"></i>`).join('');
-  return `<span class="bgslot"><button class="bgball ${BALL_TONE[v % 3]}${cls ? ' ' + cls : ''}" data-act="move" ${mv(k)}${on ? '' : ' disabled'} style="--k:${k}${style || ''}" aria-label="Call ${v}"${cfAnchor('bgball:' + k)}><span class="bgface"><b>${v}</b><span class="bgdots" aria-hidden="true">${dots}</span></span></button></span>`;
+  const me = mySide(), on2 = ['X', 'O'].filter(p => (mini.cards[p] || []).includes(v));
+  const dots = on2.map(p => `<i class="bgdot ${p}${me ? (p === me ? ' mine' : ' theirs') : ''}"></i>`).join('');   // (this phone's card's dot the bigger, ringed in white)
+  const say = me ? (on2.length === 2 ? ', on both cards' : on2[0] === me ? ', on your card' : on2.length ? ', on their card' : ', on no card') : '';
+  return `<span class="bgslot"><button class="bgball ${BALL_TONE[v % 3]}${cls ? ' ' + cls : ''}" data-act="move" ${mv(k)}${on ? '' : ' disabled'} style="--k:${k}${style || ''}" aria-label="Call ${v}${say}"${cfAnchor('bgball:' + k)}><span class="bgface"><b>${v}</b><span class="bgdots" aria-hidden="true">${dots}</span></span></button></span>`;
 }
-const cardOf = p => `<b class="${p}">${p}</b>'s card`;
+const cardOf = p => { const me = mySide(); return me ? `<b class="${p}">${p === me ? 'your' : 'their'}</b> card` : `<b class="${p}">${p}</b>'s card`; };
 export function bingoWords(a, who) {   // the result line's words for a call (a: its flash's bingo, or the square's last): which card it marked, whose line it made
   if (a.won && a.won.X && a.won.O) return 'Both lines!';
   if (a.won && (a.won.X || a.won.O)) return `Line on ${cardOf(a.won.X ? 'X' : 'O')}!`;
@@ -115,7 +120,8 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   // pops and flies to the tracker, the others drop away.
   const offer = s ? s.offer : dr ? dr.offer : view ? [] : (mini.offer || []);
   const open = !fb && !locked && !view;
-  const cards = `<div class="bgwrap"><div class="bgcards">${card(mini, 'X', s, t, win, fb ? [] : offer)}${card(mini, 'O', s, t, win, fb ? [] : offer)}</div></div>`;
+  const me = mySide();   // this phone's side: its card labelled and framed in its colour, the other's set back
+  const cards = `<div class="bgwrap"><div class="bgcards">${card(mini, 'X', s, t, win, fb ? [] : offer, me)}${card(mini, 'O', s, t, win, fb ? [] : offer, me)}</div></div>`;
   const balls = offer.map((v, k) => (dr ? ball(mini, v, k, 'bgout', false, `;--t:${td.balls[k]}ms;--d:${td.lands[k] - td.balls[k]}ms`) : ball(mini, v, k, s ? (k === s.k ? 'bgpick' : 'bgdim') : open ? 'go' : '', open)));
   while (balls.length < 3) balls.push('<span class="bgslot"></span>');   // (the tray keeps its shape when fewer numbers are left)
   const pick = !offer.length && !view ? `<button class="bgdraw" data-act="move" ${mv(BINGO_DRAW)}${open && bingoPool(mini).length ? '' : ' disabled'}>Pick numbers</button>` : '';
@@ -123,7 +129,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const res = s ? `<p ${lateAt('arcres ' + (s.won.X || s.won.O ? 'line' : s.hit.X >= 0 || s.hit.O >= 0 ? '' : 'no'), s.won.X || s.won.O ? t.line : t.land)} role="status">${bingoWords(s)}</p>`
     : dr ? `<p class="arcnote"><b class="${dr.by}">${N(dr.by)}</b> picks numbers</p>`
     : (view || d) && l ? `<p class="arcnote"><b class="${l.by}">${N(l.by)}</b> called ${l.n}</p>`
-    : `<p class="arcnote">${view ? '' : locked ? waitLine(turn) : `<b class="${turn}">${N(turn)}</b>'s ${drawn ? 'call' : 'turn'} · ${left} number${left === 1 ? '' : 's'} left`}</p>`;
+    : `<p class="arcnote">${view ? '' : locked ? waitLine(turn) : `${isYou(turn) ? `<b class="${turn}">Your</b>` : `<b class="${turn}">${N(turn)}</b>'s`} ${drawn ? 'call' : 'turn'} · ${left} number${left === 1 ? '' : 's'} left`}</p>`;
   g = `<div class="g-arc g-bingo pc-${by === 'O' ? 'O' : 'X'}"><div class="ctals">${tal('X')}${tal('O')}</div>
       ${cards}
       ${tracker(mini, s, t)}

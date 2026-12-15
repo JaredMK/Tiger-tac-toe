@@ -164,3 +164,26 @@ test('the tracker is three rows of nine for 1 to 26 (wider grids for longer rang
   const css = fs.readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
   for (const c of ['.bgfly', '.bgc.bgneed', '.bgc.bgoff', '.bgstrike', '.bgcard.bgwon', '.bgcard.bglost', '.bgball.go', '@keyframes bgroll', '@keyframes bgstamp', '@keyframes bgburst', '.tbingo .tbgd']) assert.ok(css.includes(c), c);
 });
+
+// ----- whose card is whose (December 2026, Jared): against the computer or online, this phone's card says Your card and is
+// framed in its colour, the other says Their card and is set back (its offered numbers ringed, never pulsing); a ball's
+// dot for this phone's card is the bigger; the words say your / their card. Two on one phone: none of it. -----
+test('whose card: Your card and Their card from this phone, the ball\'s dots and words to match; nothing of it on one phone shared by two', () => {
+  const m = fixed(X9, O9, [1, 2, 11], ['X', 'O', 'X'], [3, 20, 12]);
+  const was = state.cpu;
+  try {
+    state.cpu = 'X';   // the person plays O
+    const html = screen(m, null, false, 'O');
+    assert.match(html, /<div class="bgcard X theirs"/); assert.match(html, /<div class="bgcard O mine"/);
+    assert.match(cardOf(html, 'O'), /<span class="bgwho">Your card<\/span>/); assert.match(cardOf(html, 'X'), /<span class="bgwho">Their card<\/span>/);
+    assert.match(html, /aria-label="Call 12, on your card"/); assert.match(html, /aria-label="Call 3, on both cards"/); assert.match(html, /aria-label="Call 20, on no card"/);
+    assert.match(html, /class="bgdot O mine"/); assert.match(html, /class="bgdot X theirs"/);
+    const one = play(fixed(X9, O9, [], [], [5, 20, 21]), 'X', 0, E.makeRng('x'));
+    assert.match(screen(one.mini, one.flash, false, 'O'), />5: <b class="X">their<\/b> card</);
+    state.cpu = null;   // two on one phone
+    const both = screen(m, null, false, 'O');
+    assert.doesNotMatch(both, /bgwho|bgcard [XO] (mine|theirs)|bgdot [XO] (mine|theirs)/);
+  } finally { state.cpu = was; }
+  const css = fs.readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
+  for (const c of ['.bgcard .bgwho', '.bgcard.mine', '.bgcard.theirs', '.bgdot.mine']) assert.ok(css.includes(c), c);
+});

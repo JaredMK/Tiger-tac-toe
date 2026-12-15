@@ -4045,6 +4045,11 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .bgcard.O { --own: var(--o); --ownt: var(--ink); --soft: var(--o-soft); --dash: color-mix(in srgb, var(--o) 72%, var(--ink)); }
 .bgcard .bghd { flex: none; height: 24px; display: flex; align-items: center; justify-content: center; background: var(--own); border-bottom: 3px solid var(--ink); border-radius: 12px 9px 0 0; }   /* whose card: a band in the owner's colour, their drawn mark on it */
 .bgcard .bghd svg { width: 17px; height: 17px; display: block; overflow: visible; } .bgcard .bghd .tmk { stroke: var(--ownt); }
+.bgcard .bghd { gap: 5px; } .bgcard .bgwho { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: .12em .25em 0; font-family: var(--font-display); font-size: 16px; line-height: 1; letter-spacing: .02em; color: var(--ownt); text-transform: uppercase; }   /* whose card from this phone (December 2026, Jared: picking a ball that helps the other side by mixing the cards up): Your card / Their card beside the mark */
+.bgcard.mine:not(.bgwon) { box-shadow: 0 0 0 3.5px var(--own), 0 0 0 6px var(--ink), 0 4px 0 6px rgba(22, 18, 16, .28); }   /* this phone's card framed in its colour (as the game page's own frame, .gwrap.mine) */
+.bgcard.O.mine:not(.bgwon) { box-shadow: 0 0 0 3.5px #f0b400, 0 0 0 6px var(--ink), 0 4px 0 6px rgba(22, 18, 16, .28); }
+.bgcard.theirs:not(.bglost) { opacity: .8; filter: saturate(.7); }   /* the other player's card set back, still readable */
+.bgcard.theirs .bgc.bgoff { animation: none; box-shadow: 0 0 0 2.5px var(--ink); }   /* a drawn ball's number on their card: ringed, never pulsing (the eye goes to your own card's) */
 .bggrid { position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 3cqw; padding: 4cqw; }
 .bgc { position: relative; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border-radius: 24%; background: #fff; border: 2px solid var(--ink); font-family: var(--font-display); font-size: 12.5cqw; line-height: 1; color: var(--ink); }
 .bgc b { position: relative; font-weight: 400; z-index: 1; padding-top: .1em; }
@@ -4120,6 +4125,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .bgball:disabled { opacity: 1; }
 .bgdots { display: flex; gap: 3px; height: 8px; }
 .bgdot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink); } .bgdot.X { background: var(--x); } .bgdot.O { background: var(--o); }
+.bgdots { align-items: center; } .bgdot.mine { width: 11px; height: 11px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--ink); } .bgdot.theirs { width: 7px; height: 7px; }   /* this phone's card's dot the bigger, ringed (a ball on your card at a glance) */
 .bgball.bgout { --fx: calc(-1 * (var(--k, 0) * ((100cqw - 16px) / 3 + 8px) + (100cqw - 16px) / 6 + 24px)); animation: bgroll var(--d, 340ms) var(--t, 0ms) cubic-bezier(.22, .8, .36, 1.07) both, bgemerge var(--d, 340ms) var(--t, 0ms) linear both; }   /* out of the cage's spout and down the rail to its place (the farther the longer: --d), a little past it and back */
 .bgball.bgout .bgface { animation: bgturn var(--d, 340ms) var(--t, 0ms) cubic-bezier(.22, .8, .36, 1.07) both; }   /* (rolling: its face turns over as it goes and comes to rest upright) */
 @keyframes bgroll { from { translate: var(--fx) 0; } to { translate: 0 0; } }
