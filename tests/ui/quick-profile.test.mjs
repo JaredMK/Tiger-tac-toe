@@ -44,16 +44,17 @@ test('the top bar: the opponent is a tap target, never oneself, the computer or 
   state.online = o;
 });
 
-test('the card: their record, the head-to-head, Add friend and Report; Friends once friends', () => {
+test('the card: total games, win rate, games together, Add friend, Full profile and Report; Friends once friends', () => {
   online();
   Q.openQuick('O');
-  assert.match(Q.renderQuick(), /role="dialog" aria-label="Sam's profile"[^]*Loading…[^]*data-act="qp-close"/);
-  Object.assign(Q.quick, { loading: false, user: { username: 'Sam', joined: Date.UTC(2026, 10, 2), wins: 7, losses: 3, draws: 0, friend: { wins: 1, losses: 1, draws: 0 } }, h2h: { wins: 2, losses: 1, draws: 0 } });
+  assert.match(Q.renderQuick(), /role="dialog" aria-label="Sam's profile"[^]*Loading…[^]*data-act="qp-full"[^]*data-act="qp-close"/);
+  Object.assign(Q.quick, { loading: false, user: { username: 'Sam', joined: Date.UTC(2026, 10, 2), wins: 7, losses: 3, draws: 0, friend: { wins: 1, losses: 1, draws: 0 }, local: { wins: 4, losses: 0, draws: 0 } }, h2h: { wins: 2, losses: 1, draws: 0 } });
   let c = Q.renderQuick();
-  assert.match(c, /<b>8–4<\/b><small>record vs people/);
-  assert.match(c, /<b>67%<\/b><small>win rate/);
-  assert.match(c, /<b>2–1<\/b><small>you vs them/);
-  assert.deepEqual(acts(c), ['so-add', 'qp-close', 'so-report']);
+  assert.match(c, /<b>16<\/b><small>total games/, 'against people and the computer');
+  assert.match(c, /<b>75%<\/b><small>win rate/);
+  assert.match(c, /<b>3<\/b><small>games together/);
+  assert.doesNotMatch(c, /games yet/);
+  assert.deepEqual(acts(c), ['so-add', 'qp-full', 'qp-close', 'so-report']);
   assert.match(c, /data-act="so-add" data-uid="u9" data-name="Sam"/);
   assert.match(c, /<button class="qprep" data-act="so-report"[^>]*>Report player</, 'report a quiet link, not a button');
   S.setSocial({ friends: { u9: { name: 'Sam' } }, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} });

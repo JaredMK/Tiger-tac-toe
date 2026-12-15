@@ -41,6 +41,7 @@ export async function openProfile(uid, back, name, sub) {
   const prev = from && prof && prof.uid !== uid && prof.user ? prof : null;   // a friend's or a Top opponent's, from a profile or its Friends page: Back returns there
   const own = !!(acct.user ? uid === acct.user.uid : early && uid === early.uid);
   prof = { uid, own, user: own && early && early.uid === uid ? early.profile : null, hist: null, local: null, opps: null, oppsAll: null, cached: false, prev, prevScreen: prev ? from : null, view: prof && prof.uid === uid ? prof.view : 'online', home: own && back === 'games' && sub === 'profhist' ? 'games' : null, back: back || (NAV_SCREENS.includes(state.screen) ? state.screen : state.screen === 'win' ? 'win' : 'menu'), error: null };
+  if (back === 'match') prof.matchScreen = ['board', 'mini'].includes(state.screen) ? state.screen : 'board';   // (opened from the quick profile in a match: Back returns to the match where it was)
   if (name && !own) prof.name = String(name).slice(0, 24);       // (opened from a row that names them: the name and their buttons show at once, the record as it comes)
   const kept = own ? readStats(uid) : null;                      // the last stats kept on this device: shown at once, refreshed in place below (a "Loading…" only when there is no copy)
   if (kept) { prof.user = kept.user; prof.hist = kept.hist; prof.local = kept.local; prof.opps = kept.opps; prof.oppsAll = kept.oppsAll || kept.opps; prof.lb = kept.lb || null; prof.cached = true; }
@@ -65,6 +66,7 @@ export async function openProfile(uid, back, name, sub) {
 export function profileBack() {
   if (prof && prof.prev) { const to = prof.prevScreen || 'profile'; prof = prof.prev; state.screen = to; render(); return; }   // back to the profile (or its Friends page) it was opened from
   const back = prof && prof.back;
+  if (back === 'match' && state.online && !state.winner) { state.screen = prof.matchScreen || 'board'; render(); return; }
   if (back === 'win' && state.winner) state.screen = 'win';
   else if (back === 'leaderboard') state.screen = 'leaderboard';
   else state.screen = 'menu';

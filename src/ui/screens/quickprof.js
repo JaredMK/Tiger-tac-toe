@@ -1,6 +1,7 @@
 // The opponent's quick profile (December 2026): in an online match against a person, a tap on their character or
 // name in the top bar opens a small card over the game (never leaving it: the match plays on underneath): their name,
-// their record against people, your head-to-head with them, and Add friend and Report. A computer, a bot or a guest
+// their total games and win rate, the games you two have played, Add friend, Full profile and Report. It lies over the
+// board (never moving it: #app > .qpcard is fixed), and a tap anywhere outside the card only closes it (ui/input.js). A computer, a bot or a guest
 // with no profile: no card (the bar's side is not tappable, or the card says so).
 import { acct, connectQuiet, loggedIn } from '../../net/accounts.js';
 import { fb } from '../../net/connect.js';
@@ -33,6 +34,7 @@ export function openQuick(p) {
   if (!kept || Date.now() - kept.at > KEEP_MS) fetchQuick(o.uid);
 }
 export function closeQuick() { quick = null; rerender(); }
+export function quickGone() { quick = null; }                  // (closed with no redraw of its own: Full profile draws the next screen)
 function rerender() { import('../render.js').then(m => m.render()); }
 
 async function fetchQuick(uid) {
@@ -54,7 +56,6 @@ async function fetchQuick(uid) {
   }
 }
 
-const recText = r => `${r.wins}–${r.losses}${r.draws ? `–${r.draws}` : ''}`;
 // The card: drawn over the game (render.js, beside the in-game menu), a dialog of its own.
 export function renderQuick() {
   const q = quick;
@@ -65,13 +66,13 @@ export function renderQuick() {
   if (q.loading && !u) body = '<p class="qpwait">Loading…</p>';
   else if (q.error && !u) body = `<p class="qpwait">${esc(q.error)}</p>`;
   else {
-    const r = viewRec(u, null, 'online'), n = r.wins + r.losses + r.draws;
+    const r = viewRec(u, u.local, 'all'), n = r.wins + r.losses + r.draws;   // every game they have played: against people and the computer
     const h = q.h2h, hn = h ? h.wins + h.losses + h.draws : 0;
     const since = u.joined ? (() => { try { return new Date(u.joined).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }); } catch (e) { return ''; } })() : '';
     body = `<div class="qpstats">
-        <span class="qps"><b>${n ? recText(r) : '0'}</b><small>${n ? 'record vs people' : 'games yet'}</small></span>
+        <span class="qps"><b>${n}</b><small>total games</small></span>
         <span class="qps"><b>${winPct(r)}</b><small>win rate</small></span>
-        <span class="qps"><b>${hn ? recText(h) : '0'}</b><small>${hn ? 'you vs them' : 'games together'}</small></span>
+        <span class="qps"><b>${hn}</b><small>games together</small></span>
       </div>${since ? `<p class="qpsince">Playing since ${esc(since)}</p>` : ''}`;
   }
   const btns = [];
@@ -84,6 +85,7 @@ export function renderQuick() {
       else btns.push(`<button class="btn go" data-act="so-add"${a}>Add friend</button>`);
     }
   }
+  if (u || !q.error) btns.push(`<button class="btn" data-act="qp-full" data-uid="${esc(q.uid)}" data-name="${esc(q.name)}">Full profile</button>`);
   btns.push('<button class="btn" data-act="qp-close">Close</button>');
   // Report: a quiet link under Close, never a button as big as the rest (Jared, December 2026).
   if (u && loggedIn() && acct.user && acct.user.uid !== q.uid) btns.push(`<button class="qprep" data-act="so-report" data-uid="${esc(q.uid)}" data-name="${esc(q.name)}" data-where="game">Report player</button>`);

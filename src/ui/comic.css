@@ -1224,6 +1224,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .hdr .tside .nm.nmlink .nmt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .15em; text-decoration: underline 2px; text-underline-offset: 2px; }
 .hdr .tside .nm.nmlink .nmgo { flex: none; font: 700 17px/1 'Comic Neue', sans-serif; margin-top: -2px; }
 .hdr .tside:has(.tsopen:active) .nm.nmlink { transform: translate(2px, 2px); box-shadow: none; }
+#app > .qpcard, .flash.qpcard { position: fixed; inset: 0; z-index: 42; padding: calc(var(--sat, 0px) + 16px) calc(var(--sar, 0px) + 16px) calc(var(--sab, 0px) + 16px) calc(var(--sal, 0px) + 16px); }   /* over the board and the reactions' button, never in the page's flow (#app > * is relative: it once pushed the board up) */
 .qpcard .card { max-width: 360px; }
 .qpcard .qphead { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
 .qpcard .qphead h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }

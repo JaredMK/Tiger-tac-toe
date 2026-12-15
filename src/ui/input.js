@@ -52,7 +52,7 @@ import { setMarkNote, setSound, setVibration, setLbShown } from './settings.js';
 import { scJointFrame, scPopup, scSkip } from './chaos.js';
 import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
-import { closeQuick, openQuick } from './screens/quickprof.js';
+import { closeQuick, openQuick, quick, quickGone } from './screens/quickprof.js';
 import { hist, openHistory, openProfile, prof, profileBack, setHist } from './screens/profile.js';
 import { lbTab, openLeaderboard } from './screens/leaderboard.js';
 import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
@@ -193,6 +193,7 @@ export function init() {
   /* ----- input ----- */
   app.addEventListener('click', e => {
     if (busyNow()) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // signing in, setting up or deleting the account: nothing under the busy overlay is tapped (ui/busy.js)
+    if (quick && !e.target.closest('.qpcard .card')) { e.preventDefault(); e.stopImmediatePropagation(); closeQuick(); return; }   // the opponent's quick profile: a tap outside its card only closes it, never reaches the board under it
     if (rx.tray && !e.target.closest('.rtray, [data-act="react-open"]')) { rx.tray = false; render(); }   // a tap elsewhere closes the reaction tray
     if ((scPopup() || scJointFrame()) && e.target.closest('main.screplay') && !e.target.closest('[data-act="explain"]')) { e.preventDefault(); scSkip(); return; }   // Super Chaos's replay: a tap anywhere on it (or its Skip) goes to its end
     if (rep && rep.cpu && !speedMode() && state.screen === 'mini' && !menuOpen && !explainT && e.target.closest('main.mini') && !e.target.closest('[data-act="explain"], [data-act="pause"], [data-act="rep-skip"], .rxdock')) { e.preventDefault(); repSkip(); return; }   // the computer's replay: a tap anywhere finishes it (CL-1; Speed: any move, below)
@@ -434,6 +435,8 @@ export function init() {
       openQuick(el.dataset.side);
     } else if (act === 'qp-close') {
       closeQuick();
+    } else if (act === 'qp-full') {             // the quick profile's Full profile: their whole profile, Back returns to the match where it was
+      { quickGone(); openProfile(el.dataset.uid, 'match', el.dataset.name || null); }
     } else if (act === 'profile') {
       openProfile(el.dataset.uid || null, null, el.dataset.name || null);
     } else if (act === 'prof-back') {
