@@ -73,7 +73,7 @@ export function renderQuick() {
         <span class="qps"><b>${n}</b><small>total games</small></span>
         <span class="qps"><b>${winPct(r)}</b><small>win rate</small></span>
         <span class="qps"><b>${hn}</b><small>games together</small></span>
-      </div>${since ? `<p class="qpsince">Playing since ${esc(since)}</p>` : ''}`;
+      </div>${since ? `<p class="qpsince">Joined ${esc(since)}</p>` : ''}`;
   }
   const btns = [];
   if (u && loggedIn() && acct.user && acct.user.uid !== q.uid) {
