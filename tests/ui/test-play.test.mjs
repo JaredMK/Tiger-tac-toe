@@ -1,5 +1,5 @@
 // The admin's Test play (November 2026, src/ui/sandbox.js): a standalone game of one mini-game against the computer on
-// Hard, played as Practice is (the centre square alone), with the editor's settings; "Back to admin" where Menu is; the
+// Hard by default (Easy and Normal from the bar), played as Practice is (the centre square alone), with the editor's settings; "Back to admin" where Menu is; the
 // end card offers Play again and Back to admin, and the page goes back to the admin page by itself a moment after the end.
 // Rendered in Node with the browser's names stubbed.
 import test from 'node:test';
@@ -38,4 +38,17 @@ test('Test play: the game alone against the computer on Hard in the centre squar
   assert.match(end, /Won the test game/);
   assert.equal(typeof sbx.back, 'undefined', '(the handlers are set by the boot, after the admin check)');
   assert.ok(SB.TEST_END_MS >= 2000 && SB.TEST_END_MS <= 6000, 'a moment on the result, then back');
+});
+
+test('Test play: the computer\'s level can be switched (Easy, Normal, Hard), each a fresh game at that level', () => {
+  Object.assign(sbx, { on: true, type: 'ttt', cfg: null, status: 'on', level: 'hard' });
+  for (const lv of SB.LEVELS) {
+    SB.setLevel(lv);
+    if (MM.mmIntro) MM.closeIntro();
+    assert.equal(sbx.level, lv);
+    assert.equal(state.cpuLevel, lv, `the computer on ${lv}`);
+    assert.deepEqual(state.practice, { type: 'ttt', test: true });
+  }
+  SB.setLevel('impossible');
+  assert.equal(sbx.level, 'hard', 'an unknown level changes nothing');
 });

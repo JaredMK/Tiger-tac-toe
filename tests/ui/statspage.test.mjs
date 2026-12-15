@@ -93,6 +93,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   for (const f of ['f2', 'f1', 'f3']) assert.match(fr, new RegExp(`<div class="pfrow"><button class="popp" data-act="profile" data-uid="${f}"[\\s\\S]*?</button><button class="pk sopill go needpick" data-act="so-ch" data-uid="${f}"`), `a Challenge for ${f}`);
   assert.match(fr, /data-uid="f3" data-name="Avery" aria-label="Avery: no games yet\. Open their profile">/);
   assert.match(fr, /Top opponents/); assert.match(fr, /data-act="friend-go"/);
+  assert.match(fr, /Top opponents[\s\S]*class="pblk"><button[^>]*data-act="so-blocked"[^>]*>Blocked players · /, 'Blocked players at the foot of Friends');
   // Game history: the whole list
   state.screen = 'profhist';
   assert.equal((P.renderProfHist().match(/data-act="hist-open"/g) || []).length, 5);
@@ -123,4 +124,19 @@ test('vs Human first: the tab picked by default, and every section reads the num
   assert.match(html, /<small>vs Human record<\/small><b>3-1-0<\/b>/);
   assert.match(html, /aria-label="top left: 1 won, 100% of 1"/, 'the board: the vs Human matches alone');
   assert.match(html, /<span>7 squares<\/span>/, 'the mini-games: Tic-Tac-Toe vs Human alone (6 won, 1 lost)');
+});
+test('the score (the leaderboard rating) beside the record and win rate: vs Human only, hidden until the leaderboard launches', async () => {
+  const R = await import('../../src/net/releases.js');
+  A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Jared' }, active: null, ready: true });
+  R.setLbLive(false);
+  P.setProf({ uid: 'u2', own: false, user, view: 'online', back: 'menu', lb: { elo: 1043, n: 7 } });
+  assert.doesNotMatch(P.renderProfile(), /class="pelo"/, 'not launched: no score');
+  R.setLbLive(true);
+  const html = P.renderProfile();
+  assert.match(html, /<small>Win rate<\/small><b>75%<\/b><\/div><div class="pelo"><small>Score<\/small><b>1043<\/b><\/div>/, 'right beside the win rate');
+  P.setProf({ uid: 'u2', own: false, user, view: 'local', back: 'menu', lb: { elo: 1043, n: 7 } });
+  assert.doesNotMatch(P.renderProfile(), /class="pelo"/, 'vs Computer: no rating there');
+  assert.equal(P.scoreOf({ elo: 1010, n: 4 }), '–', 'not rated yet before 5 games');
+  assert.equal(P.scoreOf(null), '–');
+  R.setLbLive(false);
 });

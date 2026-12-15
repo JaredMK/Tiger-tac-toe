@@ -121,24 +121,28 @@ test('the challenger waits: the 5 minutes count down with Cancel; declined, run 
   S.setSent(null);
 });
 
-test('Settings: no "who can challenge me"; a Blocked row opens the blocked players with Unblock; Notifications only in the app', () => {
+test('Settings: no "who can challenge me" and no Blocked row (it is on Friends); the blocked players with Unblock, Back to Friends; Notifications only in the app', () => {
   signIn(); seed();
   const set = renderSettings();
-  assert.match(set, /aria-label="Blocked"[\s\S]*data-act="so-blocked"/);
+  assert.ok(!acts(set).includes('so-blocked'), 'Blocked lives on the profile\'s Friends page');
   assert.doesNotMatch(set, /so-privacy|Who can challenge|Challenges|so-pushtest|Test notification/);
   assert.ok(!acts(set).includes('so-notifs'), 'no Notifications row on the web');
   const pr = V.renderBlocked();
   assert.ok(!acts(pr).includes('so-privacy'));
   assert.doesNotMatch(pr, /Who can challenge|notification/i);
   assert.match(pr, /Troll[\s\S]*data-act="so-unblock"/);
+  assert.match(pr, /data-act="prof-friends"[^>]*>[\s\S]*Friends<\/button>/, 'Back: Friends');
 });
 
 test('another player\'s profile: Challenge, Add friend (or Remove), Block, Report; a blocked player: Unblock and Report alone; none on my own', () => {
   signIn(); seed();
-  assert.deepEqual(acts(V.profileActions('u5', 'Kim')), ['so-ch', 'so-add', 'so-block', 'so-report']);
-  assert.deepEqual(acts(V.profileActions('f1', 'Sam')), ['so-ch', 'so-unfriend', 'so-block', 'so-report']);
-  assert.deepEqual(acts(V.profileActions('r1', 'Maya')), ['so-ch', 'so-fyes', 'so-block', 'so-report']);
-  assert.deepEqual(acts(V.profileActions('b1', 'Troll')), ['so-unblock', 'so-report']);
+  assert.deepEqual(acts(V.profileActions('u5', 'Kim')), ['so-ch', 'so-add']);
+  assert.deepEqual(acts(V.profileActions('f1', 'Sam')), ['so-ch', 'so-unfriend']);
+  assert.deepEqual(acts(V.profileActions('r1', 'Maya')), ['so-ch', 'so-fyes']);
+  assert.deepEqual(acts(V.profileActions('b1', 'Troll')), []);
+  assert.deepEqual(acts(V.profileSafety('u5', 'Kim')), ['so-block', 'so-report'], 'Block and Report at the foot, as quiet links');
+  assert.deepEqual(acts(V.profileSafety('b1', 'Troll')), ['so-unblock', 'so-report']);
+  assert.match(V.profileSafety('u5', 'Kim'), /class="soqlink"/);
   assert.equal(V.profileActions('me', 'Jared'), '');
 });
 

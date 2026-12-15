@@ -134,6 +134,16 @@ export function myTurnNow() {
   if (!fx.myturn || fx.myturn.key !== key) startFx('myturn', key);   // (a first look at a turn already running: the same pulse, no pop)
   return fx.myturn.stopped ? null : { me, at: fx.myturn.at, loud: !!fx.myturn.loud };
 }
+// Whose colour the board's # lines and the mini-game's frame take (December 2026, Jared: "which colour am I?"): this
+// player's side for the whole of their turn (the lines solid in their colour, black on the other side's turn; the pulse
+// above plays over them until they open a square). `inSquare`: a square on show, where this phone's own move's result
+// (state.flash) is still their turn. Null on one phone, to a watcher, in Super Chaos and once the match is over.
+export function myColourNow(inSquare) {
+  const me = mySide();
+  if (!me || state.winner || state.sc || state.turn !== me || state.spot) return null;
+  if (!inSquare && state.flash) return null;
+  return me;
+}
 // This player opened a square on their turn: the pulse stops for the rest of that turn.
 export function myTurnStop() {
   const me = mySide();

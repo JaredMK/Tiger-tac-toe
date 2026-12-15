@@ -263,7 +263,7 @@ async function dailyEndFlow(host, guest) {
   const txt = await waiter.ev(() => document.querySelector('#app').textContent);
   if (/Waiting for/.test(txt)) fails.push(`daily: "Waiting for" inside a mini-game (${(txt.match(/Waiting for[^\n]*/) || [''])[0]})`);
   if (!/'s turn/.test(txt)) fails.push('daily: the open square does not say whose turn it is');
-  if (await waiter.ev(() => !!document.querySelector('.rdock, [data-act="react-open"]'))) fails.push('daily: the reactions dock is shown');
+  if (!(await waiter.ev(() => !!document.querySelector('[data-act="react-open"]')))) fails.push('daily: the reactions dock is missing');
   await shot(waiter, 'e1-their-day-square');
   await toMenu(waiter);
   // the mover resigns from the game's menu: the result

@@ -240,7 +240,7 @@ Lineup card: Flip two cards at a time. Find a matching pair to win.
 
 ## Fish Frenzy [frenzy]
 Category: More skill
-Play: A turn is one round of up to {secs} seconds. Drag or tap and your fish swims to your finger. Touch a smaller fish (green) to eat it: you score and grow, so bigger fish become food. Touch a fish your size or bigger (purple) and your round is over. {keepText}
+Play: A turn is one round of up to {secs} seconds. Steer your fish with the joystick under the sea: push further to swim faster. You can also drag on the sea. Touch a smaller fish (green) to eat it: you score and grow, so bigger fish become food. Touch a fish your size or bigger (purple) and your round is over. {keepText}
 Win: {winText}{evenText}
 Lineup card: Steer your fish through the frenzy. Eat the smaller fish to grow, dodge the bigger ones. Score the target first.
 
@@ -495,6 +495,12 @@ Category: More skill
 Play: Reveal, then tap the odd shade within {secs} seconds.{goAgain}
 Win: Find {goal}.
 Lineup card: Reveal the tiles, then tap the odd shade out before time runs out. Find enough first.
+
+## Page Turner [pageturn]
+Category: More skill
+Play: You get a target page in a {pages}-page book. Open it, then hold the right side to flip forward or the left side to flip back: the longer you hold, the faster it goes. The page numbers are hidden, so judge by how thick each side looks. Tap Stop when you think you are there. Within {b1}% of the book scores {p1}, within {b2}% {p2}, within {b3}% {p3}.{perfectText}
+Win: First to {goal} points.{evenText}
+Lineup card: Flip a huge book to the target page. The numbers are hidden: judge by thickness. Closest scores most.
 
 ## Paint Mix [paintmix]
 Category: More skill
@@ -765,6 +771,12 @@ Category: More skill
 Play: Drag to fly; your ship fires by itself. Jellies score 1, darts 2, saucers 3. One hit ends your turn; your points stay.
 Win: Score {target} first.
 Lineup card: Drag to fly while your ship fires by itself. Blast jellies, darts and saucers. Score the target first.
+
+## Stop Watch [stopwatch]
+Category: More skill
+Play: You get a target time. Tap Start: the watch counts up, then fades away after {fadeSecs}. Tap when you think the target has come. Within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.{perfectText}
+Win: First to {goal} points.{evenText}
+Lineup card: The watch fades after 2 seconds. Tap when you think the target time has come. Closest scores most.
 
 ## Takeover [takeover]
 Category: More brain

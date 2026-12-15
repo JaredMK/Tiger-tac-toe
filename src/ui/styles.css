@@ -1814,6 +1814,10 @@ button.qbtn.sm:active { transform: none; } button.qbtn.sm:active i { transform: 
 .pcard .ppct, .pcard .pfr { display: flex; flex-direction: column; }
 .pcard .ppct { align-items: flex-end; }
 .pcard .ppct b, .pcard .pfr b { font-family: var(--font-display); font-weight: 400; font-size: 24px; padding-top: 3px; }
+/* The score (the leaderboard's rating) under the win rate, in the same right-hand column; the record spans both rows */
+.pcard.rec:has(.pelo) .prec { grid-row: span 2; }
+.pcard .pelo { grid-column: 2; display: flex; flex-direction: column; align-items: flex-end; }
+.pcard .pelo b { font-family: var(--font-display); font-weight: 400; font-size: 24px; padding-top: 3px; }
 /* Top opponents (profile.js): always three rows of the same height, the empty ones blank, so nothing moves as it loads */
 .hh.hopp { flex: none; display: flex; justify-content: space-between; align-items: baseline; }
 .hh.hopp small { font-size: 13px; color: var(--muted); padding-right: 40px; }
@@ -3677,6 +3681,10 @@ body.sbx .scr { --vh: calc(100vh - var(--sbxh)); }
 .sbxbar .sbxname b { font-family: var(--font-display); font-weight: 400; color: var(--ink); font-size: 14px; }
 .sbxbar .btn { flex: none; min-height: 40px; padding: 4px 7px 2px; font-size: 12px; border-radius: 10px; box-shadow: 0 2px 0 var(--ink); }
 .sbxbar .btn[aria-pressed="true"] { background: var(--o-soft); }
+.sbxbar .sbxlvl { flex: none; display: flex; gap: 2px; }
+.sbxbar .sbxlvl .btn { padding: 4px 6px 2px; }
+.sbxbar .sbxlvl .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+@media (max-width: 379px) { .sbxbar .sbxname { display: none; } .sbxbar .sbxlvl { margin-right: auto; } }
 .sbxwait .card { max-width: 340px; padding: 18px; text-align: center; }
 /* Whose move it is (board.js waitBand): waiting dims the board under a translucent band with the other side's
    character bouncing, its name and the countdown. The band lies over the board (absolute, no layout of its
@@ -4037,6 +4045,11 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .bgcard.O { --own: var(--o); --ownt: var(--ink); --soft: var(--o-soft); --dash: color-mix(in srgb, var(--o) 72%, var(--ink)); }
 .bgcard .bghd { flex: none; height: 24px; display: flex; align-items: center; justify-content: center; background: var(--own); border-bottom: 3px solid var(--ink); border-radius: 12px 9px 0 0; }   /* whose card: a band in the owner's colour, their drawn mark on it */
 .bgcard .bghd svg { width: 17px; height: 17px; display: block; overflow: visible; } .bgcard .bghd .tmk { stroke: var(--ownt); }
+.bgcard .bghd { gap: 5px; } .bgcard .bgwho { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: .12em .25em 0; font-family: var(--font-display); font-size: 16px; line-height: 1; letter-spacing: .02em; color: var(--ownt); text-transform: uppercase; }   /* whose card from this phone (December 2026, Jared: picking a ball that helps the other side by mixing the cards up): Your card / Their card beside the mark */
+.bgcard.mine:not(.bgwon) { box-shadow: 0 0 0 3.5px var(--own), 0 0 0 6px var(--ink), 0 4px 0 6px rgba(22, 18, 16, .28); }   /* this phone's card framed in its colour (as the game page's own frame, .gwrap.mine) */
+.bgcard.O.mine:not(.bgwon) { box-shadow: 0 0 0 3.5px #f0b400, 0 0 0 6px var(--ink), 0 4px 0 6px rgba(22, 18, 16, .28); }
+.bgcard.theirs:not(.bglost) { opacity: .8; filter: saturate(.7); }   /* the other player's card set back, still readable */
+.bgcard.theirs .bgc.bgoff { animation: none; box-shadow: 0 0 0 2.5px var(--ink); }   /* a drawn ball's number on their card: ringed, never pulsing (the eye goes to your own card's) */
 .bggrid { position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 3cqw; padding: 4cqw; }
 .bgc { position: relative; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border-radius: 24%; background: #fff; border: 2px solid var(--ink); font-family: var(--font-display); font-size: 12.5cqw; line-height: 1; color: var(--ink); }
 .bgc b { position: relative; font-weight: 400; z-index: 1; padding-top: .1em; }
@@ -4112,6 +4125,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .bgball:disabled { opacity: 1; }
 .bgdots { display: flex; gap: 3px; height: 8px; }
 .bgdot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink); } .bgdot.X { background: var(--x); } .bgdot.O { background: var(--o); }
+.bgdots { align-items: center; } .bgdot.mine { width: 11px; height: 11px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--ink); } .bgdot.theirs { width: 7px; height: 7px; }   /* this phone's card's dot the bigger, ringed (a ball on your card at a glance) */
 .bgball.bgout { --fx: calc(-1 * (var(--k, 0) * ((100cqw - 16px) / 3 + 8px) + (100cqw - 16px) / 6 + 24px)); animation: bgroll var(--d, 340ms) var(--t, 0ms) cubic-bezier(.22, .8, .36, 1.07) both, bgemerge var(--d, 340ms) var(--t, 0ms) linear both; }   /* out of the cage's spout and down the rail to its place (the farther the longer: --d), a little past it and back */
 .bgball.bgout .bgface { animation: bgturn var(--d, 340ms) var(--t, 0ms) cubic-bezier(.22, .8, .36, 1.07) both; }   /* (rolling: its face turns over as it goes and comes to rest upright) */
 @keyframes bgroll { from { translate: var(--fx) 0; } to { translate: 0 0; } }
@@ -7149,7 +7163,19 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .ffcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ffline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .ffline.ok { color: var(--green); } .ffline.no { color: var(--muted); }
-.g-ff .ffbtn { height: 54px; }
+.g-ff .ffctl { height: 116px; display: grid; place-items: center; }   /* the joystick: Go in its knob before the round, the stick during it */
+.ffpad { position: relative; width: 112px; height: 112px; border-radius: 50%; background: var(--paper); border: 3.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ffpad.off { opacity: .5; }
+.ffring i { position: absolute; width: 0; height: 0; border: 7px solid transparent; }
+.ffring .u { top: 6px; left: calc(50% - 7px); border-bottom-color: var(--ink); border-top: 0; }
+.ffring .d { bottom: 6px; left: calc(50% - 7px); border-top-color: var(--ink); border-bottom: 0; }
+.ffring .l { left: 6px; top: calc(50% - 7px); border-right-color: var(--ink); border-left: 0; }
+.ffring .r { right: 6px; top: calc(50% - 7px); border-left-color: var(--ink); border-right: 0; }
+.ffpad .ffknob { position: absolute; left: calc(50% - 30px); top: calc(50% - 30px); width: 60px; height: 60px; padding: 0; border-radius: 50%; border: 3.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); background: var(--x); color: var(--ink); font: 400 24px/1 var(--font-display); letter-spacing: .02em; display: grid; place-items: center; touch-action: none; }
+.ffpad .ffknob.O { background: var(--o); }
+.ffpad.live .ffknob { transition: transform 60ms linear; }
+.ffpad.live:not(.held) .ffknob { transition: transform 120ms ease-out; }
+.ffpad .ffknob:disabled { opacity: 1; }
 .tffw2.col .tpic { width: 60cqw; } .tff { width: 100%; display: block; } .tffw { fill: var(--sea); stroke: var(--ink); stroke-width: 2; } .tffs { fill: #f3dfa6; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .tffu { fill: none; stroke: #fff; stroke-width: 1; opacity: .75; } .tffg { fill: #74dc9f; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
 .tffp .tffb, .tffp .tfft { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .tffp.X .tffb, .tffp.X .tfft { fill: var(--x); } .tffp.O .tffb, .tffp.O .tfft { fill: var(--o); } .tffe { fill: #fff; stroke: var(--ink); stroke-width: .8; vector-effect: non-scaling-stroke; } .tffi { fill: var(--ink); }
 /* [/frenzy] */
@@ -7197,6 +7223,8 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .bdc.drop { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both; }
 @keyframes bdfall { from { transform: translateY(calc(var(--u) * var(--from) * -1)); } 85% { transform: translateY(0) scaleY(.9); } to { transform: none; } }
 .bdc.clr { animation: bdclr 300ms var(--t) ease-out forwards; } .bdc.drop.clr { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both, bdclr 300ms var(--t) ease-out forwards; }
+.bdc.sink { animation: bdsink 240ms var(--ts) cubic-bezier(.5, 0, .9, .6) forwards; } .bdc.drop.sink { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both, bdsink 240ms var(--ts) cubic-bezier(.5, 0, .9, .6) forwards; }   /* after the rows go, the blocks above drop into the gap (--n rows, BLOCKS.sink) and land with a squash */
+@keyframes bdsink { 80% { transform: translateY(calc(var(--u) * var(--n))) scaleY(.92); } to { transform: translateY(calc(var(--u) * var(--n))); } }
 @keyframes bdclr { 30% { background: #fff; transform: scale(1.12); opacity: 1; } to { background: #fff; transform: scale(.2); opacity: 0; } }
 .bdc.bust { animation: bdbust 300ms var(--t) ease-in forwards; } .bdc.drop.bust { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both, bdbust 300ms var(--t) ease-in forwards; }
 @keyframes bdbust { 30% { transform: translateX(calc(var(--u) * .12)) rotate(6deg); } 60% { transform: translateX(calc(var(--u) * -.12)) rotate(-6deg); opacity: 1; } to { transform: translateY(calc(var(--u) * 1.5)) rotate(14deg); opacity: 0; } }
@@ -7338,6 +7366,74 @@ button.nsslot { cursor: pointer; touch-action: manipulation; }
 .tpno { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; } .tpnr { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
 .tpnb { stroke: var(--ink); stroke-width: 1.6; } .tpnm.X .tpnb { fill: var(--x); } .tpnm.O .tpnb { fill: var(--o); } .tpnm .tmk { stroke: #fff; } .tpnm.O .tmk { stroke: var(--ink); }
 /* [/pint] */
+/* [stopwatch] Stop Watch */
+/* Stop Watch (December 2026): the tallies, the target card, the watch (sized from the room left), the result's own line, the button. The face dissolves (.stwgone) after the fade; the reveal (.stwrev) brings it back in its band's colour. */
+.g-stw { width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 8px; }
+.g-stw > * { flex: none; }
+.stwtgt { align-self: center; display: flex; align-items: baseline; gap: 8px; padding: 4px 16px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; font-family: var(--font-display); line-height: 1; }
+.stwtgt span { font-size: 18px; letter-spacing: .04em; } .stwtgt b { font-size: 34px; font-weight: 400; letter-spacing: .02em; } .stwtgt small { font-size: 16px; }
+.g-stw .stwbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.stwface { position: relative; width: min(100cqw, 89cqh); aspect-ratio: 100 / 112; }
+.stwsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.stwcrown, .stwstem, .stwlug { fill: var(--stone); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.stwcase { fill: var(--sea); stroke: var(--ink); stroke-width: 3.5; } .stwdial { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.stwticks line { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; } .stwhub { fill: var(--ink); }
+.stwhand { transform-origin: 50px 64px; rotate: var(--sec, 0deg); } .stwhand line { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.stwread { position: absolute; left: 0; right: 0; top: 64%; text-align: center; font: 400 min(15cqw, 14cqh)/1 var(--font-display); letter-spacing: .03em; color: var(--ink); font-variant-numeric: tabular-nums; transition: opacity .6s, filter .6s, scale .6s; }
+.stwq { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font: 400 min(22cqw, 20cqh)/1 var(--font-display); font-style: normal; color: var(--stone); opacity: 0; transition: opacity .6s .3s; }
+.stwface .stwhand, .stwface .stwticks { transition: opacity .6s, filter .6s; }
+.stwface.stwgone .stwread, .stwface.stwgone .stwhand { opacity: 0; filter: blur(6px); scale: 1.15; }
+.stwface.stwgone .stwticks { opacity: .25; filter: blur(2px); }
+.stwface.stwgone .stwq { opacity: .55; }
+.stwface.stwrev .stwread { transition: none; animation: stwpop .32s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes stwpop { from { scale: .5; opacity: 0; } to { scale: 1; opacity: 1; } }
+.stwface.stwrev.b-best .stwdial { fill: color-mix(in srgb, var(--green) 30%, var(--paper)); } .stwface.stwrev.b-best .stwread { color: var(--green); }
+.stwface.stwrev.b-good .stwdial { fill: color-mix(in srgb, var(--sea) 22%, var(--paper)); } .stwface.stwrev.b-good .stwread { color: var(--sea); }
+.stwface.stwrev.b-ok .stwdial { fill: color-mix(in srgb, var(--purple) 20%, var(--paper)); } .stwface.stwrev.b-ok .stwread { color: var(--purple); }
+.stwface.stwrev.b-miss .stwread { color: var(--muted); }
+.stwline { margin: 0; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .3em; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.stwline.note { font: 700 16px/28px var(--font-text); letter-spacing: 0; }
+.stwline.b-best { color: var(--green); } .stwline.b-good { color: var(--sea); } .stwline.b-ok { color: var(--purple); } .stwline.b-miss { color: var(--muted); }
+.g-stw .stwbtn { height: 56px; }
+.g-stw .stwbtn.stwdown, .g-stw .stwbtn.stwdown:disabled { opacity: 1; filter: none; transform: translate(4px, 4px); box-shadow: none; }   /* stopped: pressed in, in full colour */
+/* the scoring key under the button */
+.stwkey { height: 26px; display: flex; justify-content: center; align-items: center; gap: 5px; }
+.stwk { display: inline-flex; align-items: center; height: 24px; padding: 0 7px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 14px/18px var(--font-text); }
+.stwk b { font-weight: 700; margin-right: 3px; }
+.g-stw.pc-X .stwk.hit { background: var(--x-soft); border-color: var(--x); } .g-stw.pc-O .stwk.hit { background: var(--o-soft); border-color: #b8860b; }
+.stwk.hit.late { animation: stwhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes stwhit { from { background: #fff; border-color: var(--ink); transform: scale(1); } 60% { transform: scale(1.12); } to { transform: scale(1); } }
+@media (max-height: 700px) { .stwtgt b { font-size: 28px; } .g-stw .stwbtn { height: 50px; } .g-stw { gap: 6px; } }
+/* the miniature: a little stopwatch over each player's points as bars */
+.tstww.col .tpic { width: 30cqw; } .tstw { width: 100%; display: block; } .tstwk { fill: var(--sea); stroke: var(--ink); stroke-width: 3; } .tstwd { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; }
+.tstwc { fill: var(--ink); } .tstwh { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+/* [/stopwatch] */
+
+/* [pageturn] Page Turner */
+/* Page Turner (December 2026): the tallies, the target card, the book on a canvas (sized from the room left), the result's own line, the button, the scoring key. */
+.g-pt { width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 8px; }
+.g-pt > * { flex: none; }
+.pttgt { align-self: center; display: flex; align-items: baseline; gap: 8px; padding: 4px 16px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; font-family: var(--font-display); line-height: 1; }
+.pttgt span { font-size: 18px; letter-spacing: .04em; } .pttgt b { font-size: 34px; font-weight: 400; letter-spacing: .02em; }
+.g-pt .ptbox { flex: 1 1 0; min-height: 0; display: flex; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ptfield { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; touch-action: none; }
+.ptcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ptline { margin: 0; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .3em; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.ptline.note { font: 700 16px/28px var(--font-text); letter-spacing: 0; }
+.ptline.b-best { color: var(--green); } .ptline.b-good { color: var(--sea); } .ptline.b-ok { color: var(--purple); } .ptline.b-miss { color: var(--muted); }
+.g-pt .ptbtn { height: 56px; }
+.g-pt .ptbtn.ptdown, .g-pt .ptbtn.ptdown:disabled { opacity: 1; filter: none; transform: translate(4px, 4px); box-shadow: none; }
+.ptkey { height: 26px; display: flex; justify-content: center; align-items: center; gap: 5px; }
+.ptk { display: inline-flex; align-items: center; height: 24px; padding: 0 7px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 14px/18px var(--font-text); }
+.ptk b { font-weight: 700; margin-right: 3px; }
+.g-pt.pc-X .ptk.hit { background: var(--x-soft); border-color: var(--x); } .g-pt.pc-O .ptk.hit { background: var(--o-soft); border-color: #b8860b; }
+.ptk.hit.late { animation: stwhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
+@media (max-height: 700px) { .pttgt b { font-size: 28px; } .g-pt .ptbtn { height: 50px; } .g-pt { gap: 6px; } }
+@media (max-width: 370px) { .ptk { padding: 0 5px; font-size: 13px; } .ptkey { gap: 3px; } }
+/* the miniature: a little open book over each player's points as bars */
+.tptw.col .tpic { width: 36cqw; } .tpt { width: 100%; display: block; } .tptc { fill: var(--wood); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.tptp { fill: var(--paper); stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; } .tptl { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
+/* [/pageturn] */
 
 /* [gems] Gem Swap */
 /* The tallies, the tray of gems (a square sized from its box; a cell is --gu, placed by --gc and --gr), the result's line.
@@ -7925,3 +8021,4 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .g-pm .cbtns .big { height: 50px; font-size: 19px; } .g-pm .cbtns .big:disabled { opacity: .45; }
 .pmgo { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: #fff; white-space: nowrap; } .pmgo .ntok { --tk: 24px; box-shadow: 0 0 0 2px #fff; }
 .tpmw.col .tpic { width: 44cqw; } svg.tpm { width: 100%; display: block; } .tpmr { fill: #fbf8ef; stroke: var(--ink); stroke-width: 3.5; } .tpmw .tpmw, circle.tpmw { fill: #e6dfcd; } .tpme { fill: none; stroke: var(--ink); stroke-width: 3; } .tpmd { stroke: var(--ink); stroke-width: 2; }
+.repdlg .repbuild { margin: 12px 0 0; text-align: center; font-size: 11px; color: var(--muted); letter-spacing: .04em; font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }   /* the build and device ID, small print at Report a problem's foot (ui/report.js; off Settings, December 2026) */

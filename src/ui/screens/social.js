@@ -123,11 +123,11 @@ export function renderNotify() {
     <div class="setup-box" data-keep-scroll="notify">
     ${pushSupported() ? `<div class="sonotif">${NOTIFY.map(([k, l]) => { const on = social.notify[k] !== false; return `<div class="setrow"><span class="setname">${l}</span><span class="setctl"><button class="pk${on ? ' on' : ''}" data-act="so-notify" data-k="${k}" data-v="on" aria-pressed="${on}">On</button><button class="pk${on ? '' : ' on'}" data-act="so-notify" data-k="${k}" data-v="off" aria-pressed="${!on}">Off</button></span></div>`; }).join('')}</div>` : `<p class="sohint">Notifications come to the iPhone app. The website gets none.</p>`}</div></main>`;
 }
-// Blocked players (Settings' Blocked players row), each with Unblock.
+// Blocked players (the foot of your profile's Friends page, December 2026: moved off Settings), each with Unblock.
 export function renderBlocked() {
   const list = blockedList();
   return `<main class="scr setup blocked-scr cc calm">
-    <div class="bar">${back('settings', 'Settings', 'Back to Settings')}<div class="ttl"><b>Blocked players</b></div></div>
+    <div class="bar">${back('prof-friends', 'Friends', 'Back to Friends')}<div class="ttl"><b>Blocked players</b></div></div>
     <div class="setup-box" data-keep-scroll="blocked">
     <div class="solist">${list.length ? list.map(b => `<div class="sorow"><span class="sonm ro">${esc(b.name)}</span><span class="sobtns">${pill('so-unblock', 'Unblock', uidA(b.uid, b.name))}</span></div>`).join('') : '<p class="sohint">Nobody is blocked.</p>'}</div>
     <p class="sohint">A blocked player can't challenge you, send you a friend request or find you in search.</p></div></main>`;
@@ -141,11 +141,19 @@ export function friendRequests() {
   if (!rs.length) return '';
   return `<h3 class="hh hreq"><span>Friend requests</span><small>${rs.length}</small></h3><div class="solist soreqs">${rs.map(r => row(r.uid, r.name, `${pill('so-fyes', 'Accept', uidA(r.uid, r.name), 'go')}${pill('so-fno', 'Decline', uidA(r.uid, r.name))}${more(r.uid, r.name, 'friend')}`, 'wants to be friends', true)).join('')}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
 }
-// Another player's profile: Challenge, Add or Remove friend, Block or Unblock, Report.
+// Another player's profile: Challenge, Add or Remove friend (Block and Report at its foot, profileSafety).
 export function profileActions(uid, name) {
   if (!loggedIn() || !uid || (acct.user && uid === acct.user.uid)) return '';
   const a = uidA(uid, name), blk = isBlocked(uid);
-  return `<div class="soprof" role="group" aria-label="${esc(name)}">${blk ? '' : chBtn(uid, name, 'Challenge', 'Challenge sent')}${blk ? '' : isFriend(uid) ? pill('so-unfriend', 'Remove friend', a) : requested(uid) ? '<button class="pk sopill sosent" disabled>Friend request sent</button>' : askedMe(uid) ? pill('so-fyes', 'Accept friend', a) : pill('so-add', 'Add friend', a)}${pill(blk ? 'so-unblock' : 'so-block', blk ? 'Unblock' : 'Block', a)}${pill('so-report', 'Report', a + ' data-where="profile"')}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
+  if (blk) return note ? `<p class="sonote" role="status">${esc(note)}</p>` : '';
+  return `<div class="soprof" role="group" aria-label="${esc(name)}">${blk ? '' : chBtn(uid, name, 'Challenge', 'Challenge sent')}${blk ? '' : isFriend(uid) ? pill('so-unfriend', 'Remove friend', a) : requested(uid) ? '<button class="pk sopill sosent" disabled>Friend request sent</button>' : askedMe(uid) ? pill('so-fyes', 'Accept friend', a) : pill('so-add', 'Add friend', a)}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
+}
+// Block or Unblock and Report: small quiet links at the foot of another player's profile, never up by their name (Jared,
+// December 2026).
+export function profileSafety(uid, name) {
+  if (!loggedIn() || !uid || (acct.user && uid === acct.user.uid)) return '';
+  const a = uidA(uid, name), blk = isBlocked(uid);
+  return `<div class="soprofx" role="group" aria-label="Block or report ${esc(name)}"><button class="soqlink" data-act="${blk ? 'so-unblock' : 'so-block'}"${a}>${blk ? 'Unblock' : 'Block'}</button><button class="soqlink" data-act="so-report"${a} data-where="profile">Report</button></div>`;
 }
 
 // An incoming challenge, over the menus (never over a match): the first one waiting, its clock, Accept or Decline, and

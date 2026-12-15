@@ -105,7 +105,8 @@ test("someone else's profile: their public record, no game history, no opponents
   acct.user = { uid: 'me', email: 'me@example.com' }; acct.profile = { username: 'me_too' };
   setProf({ uid: 'them', own: false, user: { username: 'Zed_99', wins: 4, losses: 2, draws: 1, games: 7, friend: { wins: 1, losses: 0, draws: 0, games: 1 }, joined: 1700000000000 }, hist: null, local: null, opps: null, view: 'online', back: 'menu' });
   const html = renderProfile();
-  assert.match(html, /<b>Zed_99<\/b><small>Player profile<\/small>/);
+  assert.match(html, /<b>Zed_99<\/b><\/div>/);
+  assert.doesNotMatch(html, /Player profile/, 'no "Player profile" under the name');
   assert.match(html, /<b>5-2-1<\/b>/, 'Find Match and friend games together');
   assert.match(html, /Find Match 4-2-1 · Friends 1-0-0/);
   assert.match(html, /<p class="hint center ppriv">Game history and opponents are private\.<\/p>/);
@@ -123,7 +124,7 @@ test('Settings: a compact Account row for a logged-in player; Delete account ask
   acct.user = { uid: 'me', email: 'me@example.com' }; acct.profile = { username: 'me_too' };
   const html = renderSettings();
   assert.match(html, row, 'the Account row on the Settings screen');
-  assert.ok(html.indexOf('acctrow') < html.indexOf('class="build"'), 'at the foot, above the build line');
+  assert.doesNotMatch(html, /Build |devid/, 'no build line or device ID on Settings (Report a problem\'s foot alone)');
   assert.doesNotMatch(settingsBody({}), /acctrow/, 'the in-game menu\'s Settings step has none');
   assert.doesNotMatch(html, /role="dialog"/, 'nothing deleted, nothing asked, by the row alone');
   askDelete();

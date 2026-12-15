@@ -6,15 +6,14 @@
 import { SND } from '../audio/sound.js';
 import { ANIM } from '../core/timer.js';
 import { acct, loggedIn, savePref } from '../net/accounts.js';
-import { devShort, markedMine } from '../net/owner.js';
+import { markedMine } from '../net/owner.js';
 import { accountRow, deleteDialog } from './screens/account-row.js';
 import { canVibrate, setVibOn, vibOn } from '../net/platform.js';
-import { app, esc } from './app.js';
+import { app } from './app.js';
 import { APP_VERSION, SUPPORT_EMAIL } from './config.js';
 import { setPace } from './pace.js';
 import { render } from './render.js';
 import { CHEV } from './art.js';
-import { blockedList } from '../net/social.js';
 import { pushSupported } from '../net/push.js';
 import { call } from '../net/connect.js';
 import { lbVisible } from '../net/releases.js';
@@ -34,20 +33,18 @@ export function settingsBody(o) {
     ${canVibrate() ? row('Vibration', pick('set-vib', 'on', vibOn, 'On') + pick('set-vib', 'off', !vibOn, 'Off')) : ''}
     ${o && o.account && loggedIn() && pushSupported() ? row('Notifications', `<button class="pk sochal" data-act="so-notifs" aria-label="Notifications">Daily games ›</button>`) : ''}
     ${o && o.account && loggedIn() && lbVisible() ? row('Leaderboard', pick('set-lb', 'on', lbShown, 'Show me') + pick('set-lb', 'off', !lbShown, 'Hide me'), 'lbset') : ''}
-    ${o && o.account && loggedIn() ? row('Blocked', `<button class="pk sochal" data-act="so-blocked" aria-label="Blocked players: ${blockedList().length}">${blockedList().length || 'None'} ›</button>`) : ''}
     ${help}
     ${o && o.account && loggedIn() ? accountRow() : ''}
-    ${buildLine(o)}</div>`;   // (the build on this phone: a stale page is seen for what it is)
+    ${markLine(o)}</div>`;   // (the build and device ID are on Report a problem's foot alone: ui/report.js, December 2026)
 }
-// The foot: the build, this device's short ID (net/owner.js devShort: the ID the admin's Devices page shows, so a tester can
-// say which device is theirs) and, for an admin on the Settings screen, "Mark this device as mine" (its stats left out by
-// default: functions/index.js markDevice), or a tick once it is.
+// The foot, for an admin on the Settings screen alone: "Mark this device as mine" (its stats left out by default:
+// functions/index.js markDevice), or a tick once it is. The build and this device's short ID are not shown here (Jared,
+// December 2026): they are the small print at the foot of Report a problem (ui/report.js).
 let markNote = '';
 export function setMarkNote(v) { markNote = v; }
-function buildLine(o) {
-  const id = devShort();
+function markLine(o) {
   const mine = o && o.account && acct.admin ? (markedMine() || markNote === 'ok' ? '<span class="devmine">Marked as yours ✓</span>' : `<button class="link devmark" data-act="set-mine"${markNote === 'busy' ? ' disabled' : ''}>${markNote === 'fail' ? 'Not marked: try again' : 'Mark this device as mine'}</button>`) : '';
-  return `<p class="build" aria-label="Build ${esc(APP_VERSION)}${id ? `, device ${esc(id)}` : ''}">Build ${esc(APP_VERSION)}${id ? ` · Device <b class="devid">${esc(id)}</b>` : ''}</p>${mine ? `<p class="build devown">${mine}</p>` : ''}`;
+  return mine ? `<p class="build devown">${mine}</p>` : '';
 }
 // The Settings screen, from the main menu.
 export function renderSettings() {

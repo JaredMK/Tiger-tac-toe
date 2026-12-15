@@ -4,14 +4,22 @@
 // with the note kept to try again. A dialog of its own outside #app: the page's redraws never touch what is being typed.
 import { SND } from '../audio/sound.js';
 import { reportWhere, sendReport } from '../net/tracking.js';
+import { devShort, workShort } from '../net/owner.js';
+import { APP_VERSION } from './config.js';
 
 let dlg = null, busy = false;
 const MAX = 140;
+// The small print at the foot (December 2026, off Settings): the build on this phone (src/ui/config.js APP_VERSION, so a
+// stale page is seen for what it is) and this device's short ID (net/owner.js devShort: the admin's Devices page's ID).
+const escT = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export function buildText(id) { return `Build ${APP_VERSION}${id ? ` · Device ${id}` : ''}`; }
+const buildLine = () => `<p class="build repbuild">${escT(buildText(devShort()))}</p>`;
 export const reportOpen = () => !!dlg;
 const form = (note, why) => `<h2>Report a problem</h2><p>What went wrong? (optional)</p>
     <textarea id="repnote" maxlength="${MAX}" rows="3" placeholder="A short note"></textarea><div class="repleft" aria-live="polite">${MAX - note.length} left</div>
     ${why ? `<div class="repwhy" role="alert">${why}</div>` : ''}
-    <div class="row"><button class="btn" data-rep="cancel">Cancel</button><button class="btn go" data-rep="send">${why ? 'Try again' : 'Send'}</button></div>`;
+    <div class="row"><button class="btn" data-rep="cancel">Cancel</button><button class="btn go" data-rep="send">${why ? 'Try again' : 'Send'}</button></div>
+    ${buildLine()}`;
 export function openReport(where) {
   if (dlg) return;
   const at = where || reportWhere();
@@ -30,6 +38,7 @@ export function openReport(where) {
     ta.addEventListener('input', () => { if (ta.value.length > MAX) ta.value = ta.value.slice(0, MAX); note = ta.value; left.textContent = `${MAX - ta.value.length} left`; });
   };
   show('');
+  if (!devShort()) workShort().then(() => { const b = dlg && card.querySelector('.repbuild'); if (b) b.textContent = buildText(devShort()); }).catch(() => {});
   dlg.addEventListener('click', async e => {
     const b = e.target.closest('[data-rep]');
     if (!b || busy) return;

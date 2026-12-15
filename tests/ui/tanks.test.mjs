@@ -57,3 +57,15 @@ test('tanks: the miniature: the hills and the two tanks, each one\'s health as a
   mini.hp.O = 0; mini.hp.X = 35; const h2 = V.miniature(mini, true); assert.ok(h2.includes('class="ttkt O out"') && h2.includes('--w:35.0%') && h2.includes('--w:0.0%'));
   assert.ok(!/<text|undefined|NaN/.test(html + h2));
 });
+
+test('tanks: a drive left unfired belongs to that turn alone: back on a later turn, the tank stands where it is with its fuel full; the field changed under it, the same', () => {
+  const mini = fresh(), on = h => (h.match(/class="on"/g) || []).length;
+  draw(mini); V.actions['tanks-r'](); V.actions['tanks-r']();
+  const driven = draw(mini); assert.equal(on(driven), 4, 'two columns driven: four pips of fuel left');
+  assert.equal(on(draw(mini)), 4, 'the same turn, looked at again: the drive kept');
+  state.moves += 2;                                               // a square played elsewhere, the other side's turn, back again
+  const back = draw(mini); assert.equal(on(back), 6, 'a new turn: the fuel full again'); assert.ok(!/disabled/.test(back), 'both ways to drive open');
+  V.actions['tanks-r'](); assert.equal(on(draw(mini)), 5);
+  mini.at.O = mini.at.X + 3;                                      // the field changed under the draft (the other tank moved): a fresh draft
+  assert.equal(on(draw(mini)), 6);
+});

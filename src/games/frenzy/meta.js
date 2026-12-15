@@ -8,7 +8,7 @@ export const category = 'skill';   // the game's kind, shown in its "?" explaine
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const superChaos = false;   // (a timed round after Go: Classic only)
 export const realTime = true;   // its move plays back in real time (a round): never sped up past the replay's own speed (core/timer.js moveRate)
-export const explainer = { name: 'Fish Frenzy', play: 'A turn is one round of up to {secs} seconds. Drag or tap and your fish swims to your finger. Touch a smaller fish (green) to eat it: you score and grow, so bigger fish become food. Touch a fish your size or bigger (purple) and your round is over. {keepText}', win: '{winText}{evenText}' };
+export const explainer = { name: 'Fish Frenzy', play: 'A turn is one round of up to {secs} seconds. Steer your fish with the joystick under the sea: push further to swim faster. You can also drag on the sea. Touch a smaller fish (green) to eat it: you score and grow, so bigger fish become food. Touch a fish your size or bigger (purple) and your round is over. {keepText}', win: '{winText}{evenText}' };
 export const explainVars = v => ({
   keepText: v.win === 'size' ? `Your fish keeps its size between rounds, but getting eaten shrinks it by ${v.shrink}%.` : 'Your points stay.',
   winText: v.win === 'size' ? `First to grow to size ${v.sizeTarget}.` : `First to ${v.target} points.`,
