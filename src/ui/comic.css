@@ -675,13 +675,26 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
    held tint): the # lines flash in this player's colour as the turn comes round, return to ink, and pulse again every 4 s
    (MYTURN_MS) until they open a square; their character in the top bar pops once, with the first pulse. Never over the
    board, never a tap. One endless loop from the turn's event (data-fx), so a redraw keeps its phase. */
+.board.mine-X { --mt: var(--x); } .board.mine-O { --mt: #f0b400; }
+.board.mine > .hash { color: var(--mt); filter: drop-shadow(1.5px 1.5px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)); }
 .board.myturn .hash[data-fx] { animation: myHashGlow 4s linear infinite; }
 .board.myturn .hash[data-fx] path { animation: myHash 4s linear infinite; }
 .board.myturn.my-X .hash[data-fx] { --mt: var(--x); } .board.myturn.my-O .hash[data-fx] { --mt: #f0b400; }
-@keyframes myHash { 0% { stroke: var(--ink); stroke-width: 7; } 4% { stroke: var(--mt); stroke-width: 13; } 22%, 100% { stroke: var(--ink); stroke-width: 7; } }
-@keyframes myHashGlow { 0% { filter: none; } 4% { filter: drop-shadow(0 0 6px var(--mt, var(--x))); } 22%, 100% { filter: none; } }
+@keyframes myHash { 0% { stroke-width: 7; } 4% { stroke-width: 13; } 22%, 100% { stroke-width: 7; } }
+@keyframes myHashGlow { 0%, 22%, 100% { filter: drop-shadow(1.5px 1.5px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)); } 4% { filter: drop-shadow(1.5px 1.5px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)) drop-shadow(0 0 7px var(--mt, var(--x))); } }
 .hdr .tside.mypop .pc[data-fx] { animation: myPop .75s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 90%; }
 @keyframes myPop { 0% { transform: none; } 30% { transform: translateY(-10px) scale(1.6) rotate(-8deg); } 60% { transform: translateY(0) scale(1.2); } 100% { transform: none; } }
+/* Which side am I (December 2026, Jared's picks 1 and 3 of the mock-ups): this phone's half of the top bar's VS panel
+   solid in its colour and the other half greyed, the whole match (.hdr.me, ui/turnbar.js); on this player's turn the
+   board's # lines are in their colour (with an ink edge, so yellow reads on the cream) and back to black on the other
+   side's (.board.mine, board.js myColourNow), and a square's game page is framed in their colour while they play it
+   (.gwrap.mine, ui/mini.js; a still ring, never the replay's pulsing one). */
+.hdr.me-X .tbar { background: linear-gradient(104deg, var(--x) 0 50%, #e9e1cf 50%); }
+.hdr.me-O .tbar { background: linear-gradient(104deg, #e9e1cf 0 50%, var(--o) 50%); }
+.hdr.me-X .tside.O, .hdr.me-O .tside.X { opacity: .5; filter: grayscale(1); }
+.hdr.me-X .tside.X .nm:not(.nmlink) { color: #fff; }
+main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--mt), 0 0 0 9.5px var(--ink), 6px 6px 0 9.5px var(--ink); }
+.gwrap.mine-X { --mt: var(--x); } .gwrap.mine-O { --mt: #f0b400; }
 @media (prefers-reduced-motion: reduce) { .board.myturn .hash[data-fx], .board.myturn .hash[data-fx] path, .hdr .tside.mypop .pc[data-fx] { animation: none; } }
 
 /* The setup screens' entrance (December 2026): every piece slides in on the one stagger (--k, the panels' own: 80 ms a step

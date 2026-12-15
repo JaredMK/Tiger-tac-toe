@@ -15,7 +15,8 @@ const E = require('../engine.js');
 const { state } = await import('../../src/ui/app.js');
 const { renderBoard } = await import('../../src/ui/board.js');
 const { renderHeader } = await import('../../src/ui/turnbar.js');
-const { myTurnFx, myTurnNow, myTurnStop } = await import('../../src/ui/fx.js');
+const { myColourNow, myTurnFx, myTurnNow, myTurnStop } = await import('../../src/ui/fx.js');
+const { renderMini } = await import('../../src/ui/mini.js');
 
 function match(cpu) {
   Object.assign(state, E.newMatch(E.makeRng('my-turn'), { games: ['ttt'] }), { screen: 'board', zoom: null, online: null, sc: null, flash: null, spot: null, winner: null, cpu, practice: null });
@@ -25,7 +26,7 @@ function match(cpu) {
 test('your turn against the computer: the # pulses in your colour from the turn\'s event; the pop only with the first pulse', () => {
   match('O'); state.turn = 'X';
   let html = renderBoard();
-  assert.match(html, /<div class="board myturn my-X">/, 'a first look at the turn: the pulse starts quietly');
+  assert.match(html, /<div class="board mine mine-X myturn my-X">/, 'a first look at the turn: the pulse starts quietly');
   assert.match(html, /<svg data-fx="[\d.]+" class="hash"/, '...anchored to its event, so a redraw keeps its phase');
   assert.doesNotMatch(renderHeader(), /mypop/, '...with no pop (that, the chime and the buzz are the first pulse\'s)');
   myTurnFx('X');
@@ -58,4 +59,25 @@ test('never on the other side\'s turn, during their replay, or on one phone', ()
   match(null); state.turn = 'X';
   assert.equal(myTurnNow(), null, 'two people on one phone: whose is it?');
   assert.doesNotMatch(renderBoard(), /myturn/);
+});
+
+test('which side am I: the # in your colour for the whole turn, black on theirs; your half of the top bar; the game page framed on your turn', () => {
+  match('O'); state.turn = 'X';
+  assert.match(renderBoard(), /class="board mine mine-X/, 'your turn: the lines in your colour');
+  myTurnStop();
+  assert.match(renderBoard(), /class="board mine mine-X">/, '...still after a square is opened, with no pulse');
+  assert.match(renderHeader(), /<header class="hdr t-X me me-X/, 'your half of the VS bar');
+  state.turn = 'O';
+  assert.doesNotMatch(renderBoard(), /mine/, 'the computer\'s turn: black lines');
+  assert.match(renderHeader(), /<header class="hdr t-O me me-X/, '...the top bar still says which side is yours');
+  state.turn = 'X'; state.spot = { square: 2, by: 'O', label: 'x' };
+  assert.doesNotMatch(renderBoard(), /mine/, 'their move still glowing on the board');
+  state.spot = null; state.zoom = 0; state.screen = 'mini';
+  assert.match(renderMini(state.squares[0]), /class="gwrap mine mine-X"/, 'playing a square on your turn: the page framed in your colour');
+  state.turn = 'O';
+  assert.doesNotMatch(renderMini(state.squares[0]), /gwrap mine/);
+  match(null); state.turn = 'X';
+  assert.equal(myColourNow(), null, 'one phone: nobody\'s colour');
+  assert.doesNotMatch(renderBoard(), /mine/);
+  assert.doesNotMatch(renderHeader(), / me /);
 });

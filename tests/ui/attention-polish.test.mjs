@@ -32,7 +32,7 @@ function match(type, turn = 'X') {
   state.setup.vs = 'cpu'; state.setup.names = { X: 'Xena', O: 'Computer' };
   return state.squares[0].mini;
 }
-const acts = html => [...html.slice(html.indexOf('class="gwrap"')).matchAll(/<button class="[^"]*"(?: style="[^"]*")? data-act="([a-z-]+)"(?: data-(?:k|i|m)='?"?([^'" ]*)"?'?)?[^>]*?( disabled)?>/g)].map(m => [m[1], m[2] == null ? null : m[2], !m[3]]);
+const acts = html => [...html.slice(html.indexOf('class="gwrap')).matchAll(/<button class="[^"]*"(?: style="[^"]*")? data-act="([a-z-]+)"(?: data-(?:k|i|m)='?"?([^'" ]*)"?'?)?[^>]*?( disabled)?>/g)].map(m => [m[1], m[2] == null ? null : m[2], !m[3]]);
 const names = f => moveSounds(f).map(s => [s[0], s[1]]);
 const BEAT = QUIZ.beat;
 
