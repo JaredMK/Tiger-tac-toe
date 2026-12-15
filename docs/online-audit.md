@@ -178,7 +178,7 @@ Each issue is marked **Played** (seen on screen) or **Code** (read in the source
 - **Fix:** one name everywhere. "Find opponent" matches the menu.
 
 ### 16. Reactions are lost in daily
-> **Status:** Fixed. The reactions dock is hidden in daily games.
+> **Status:** Fixed (December 2026, second way). The dock shows in daily games and the last reaction sent while away shows when the game is next opened.
 **Code.**
 
 - **Why:** `src/net/reactions.js` turns the dock on for any online match. A reaction only shows if the other phone is listening at that moment. In daily it almost never is, so the reaction goes nowhere and the sender isn't told.

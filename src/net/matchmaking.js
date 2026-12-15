@@ -3,7 +3,7 @@ import { SND } from '../audio/sound.js';
 import { acct, connectQuiet, loggedIn, needAccount } from './accounts.js';
 import { call, fb, warm } from './connect.js';
 import { liveListen } from './live.js';
-import { listenReacts } from './reactions.js';
+import { listenReacts, reactsKnown } from './reactions.js';
 import {
   applyMatch, awayNote, leaveRoom, lossNow, moveTimer, moveWait, net, pendingRoom, presUnsub, presence, presenceUp,
   presenting, presentingSeq, room, roomUnsub, setAwayNote, setMoveWait, setNet, setPendingRoom, setPresUnsub,
@@ -239,6 +239,7 @@ export function onGameValue(pub) {
   for (const s of ['X', 'O']) state.setup.names[s] = String(pub.players[s].name || s);
   state.setup.timer = pub.timer;
   o.mode = pub.mode; o.queue = pub.queue;
+  if (!o.modeRead) { o.modeRead = true; reactsKnown(); }      // (a daily game's reaction from while away waits for the mode)
   if (net.status !== 'connected') setNet('connected', '');
   if (state.screen === 'find') { state.screen = 'board'; search.found = false; }
   if (o.introFor !== o.game) {                                    // a fresh game (Find Match's, or a friend room's match or rematch): who plays whom first
