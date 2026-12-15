@@ -1,5 +1,5 @@
 // Reactions in daily games (December 2026): the dock shows in a daily game as in a live one, and the other player's
-// reaction sent while this phone was away shows once as the game opens (not twice, not when old; in live games too); a reaction stays until the next player's turn is over.
+// reaction sent while this phone was away shows once as the game opens (not twice, not when old; in live games too); a reaction shows about 5 s, straight out of the sender's character.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -58,28 +58,32 @@ test('an old one is not shown; a live game shows an unseen one on opening, once'
   R.stopReacts();
 });
 
-test('the bubble never fades on its own and is never greyed with its side', async () => {
+test('the bubble comes out of the sender\'s character, is never greyed with its side, and fades as its 5 s end', async () => {
   const fs = await import('node:fs');
   const css = fs.readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
   const kf = css.slice(css.indexOf('@keyframes rxBubble')); const end = kf.slice(0, kf.indexOf('\n}'));
-  assert.match(end, /100% \{ opacity: 1/);
+  assert.match(end, /100% \{ opacity: 0/);
+  assert.match(css, /\.rbub\.on \{[^}]*rxBubble 5s/, 'its animation is RX_SHOW_MS long');
+  assert.equal(R.RX_SHOW_MS, 5000);
   const tb = fs.readFileSync(new URL('../../src/ui/turnbar.js', import.meta.url), 'utf8');
   const side = tb.slice(tb.indexOf('const side = p =>'), tb.indexOf('\n', tb.indexOf('const side = p =>')));
-  assert.doesNotMatch(side, /rbub/, 'the bubble is outside the sides: never over a name, never greyed with its side');
-  assert.match(tb, /\$\{side\('O'\)\}\$\{rbub\}<\/div>/, 'a child of the top bar, beside the sides, never inside one');
-  assert.match(css, /\.rbub \{[^}]*position: absolute; top: calc\(100% \+ 5px\)/, 'hangs from the character down over the turn line (laid over: nothing moves)');
+  assert.doesNotMatch(side, /rbub/, 'outside the sides: never greyed with its side');
+  assert.match(tb, /\$\{side\('O'\)\}\$\{rbub\}<\/div>/, 'a child of the top bar, beside the characters');
+  assert.match(css, /\.rbub \{[^}]*top: 50%[^}]*left: 40px/, 'beside X\'s character, tail pointing back at it');
 });
 
-test('a reaction stays until the next player\'s turn is over', () => {
+test('a reaction shows for about 5 s, then goes', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   enter('g4', 'friend')();
-  feed(null); state.turn = 'O';                      // O reacts on its own turn: kept through X's turn
+  feed(null);
   feed({ O: { e: 3, t: Date.now() } });
-  R.reactTurn(); assert.ok(R.rx.card);
-  state.turn = 'X'; R.reactTurn(); assert.ok(R.rx.card, 'through the next player\'s turn');
-  state.turn = 'O'; R.reactTurn(); assert.equal(R.rx.card, null, 'gone once that turn is over');
-  state.turn = 'X';                                  // O reacts on X's turn: kept until X's turn ends
+  assert.ok(R.rx.card, 'shown as it arrives');
+  t.mock.timers.tick(R.RX_SHOW_MS - 10); assert.ok(R.rx.card);
+  t.mock.timers.tick(20); assert.equal(R.rx.card, null, 'gone after about 5 s');
   feed({ O: { e: 1, t: Date.now() + 5 } });
-  R.reactTurn(); assert.ok(R.rx.card);
-  state.turn = 'O'; R.reactTurn(); assert.equal(R.rx.card, null);
+  t.mock.timers.tick(3000);
+  feed({ O: { e: 2, t: Date.now() + 9 } });              // a new one replaces it and gets its own 5 s
+  t.mock.timers.tick(3000); assert.equal(R.rx.card && R.rx.card.e, R.REACTS[2][0]);
+  t.mock.timers.tick(2100); assert.equal(R.rx.card, null);
   R.stopReacts();
 });

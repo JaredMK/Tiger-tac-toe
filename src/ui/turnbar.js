@@ -34,17 +34,13 @@ export function renderHeader() {
   // the turn line, over the top of the board, on the sender's side, its tail pointing up at them; laid over, so
   // nothing moves, and always fully lit.
   const rc = rx.card && !menuOpen ? rx.card : null;              // (not over the in-game menu)
-  // In a mini-game Board, its name and "?" fill the row under the turn line, so there it is a chip at the turn line's
-  // end instead (in the line's own room: nothing covered).
-  const inMini = state.screen === 'mini';
-  const rbub = inMini ? '' : `<span class="rbub${rc ? ` on rx-${rc.side}` : ''}"${rc ? fxAttr(rc.at, 'rt') : ''} aria-live="polite">${rc ? rc.e : ''}</span>`;
-  const rchip = inMini && rc ? `<span class="rbub rxin on rx-${rc.side}"${fxAttr(rc.at, 'rt')} role="img" aria-label="Reaction ${rc.e}">${rc.e}</span>` : '';
+  const rbub = `<span class="rbub${rc ? ` on rx-${rc.side}` : ''}"${rc ? fxAttr(rc.at, 'rt') : ''} aria-live="polite">${rc ? rc.e : ''}</span>`;   // straight out of the sender's character: a child of the top bar, so the greyed side never dims it
   const me = !sc ? mySide() : null;                              // whose side this phone plays: its half of the VS bar in its colour, the other greyed (December 2026)
   const mt = myTurnNow();                                         // your turn come round: your character pops (ui/fx.js myTurnNow), once
   const side = p => `<div class="tside ${p}${p === t ? ' on' : ''}${mt && mt.me === p && mt.loud ? ' mypop' : ''}"><span class="tg">${mt && mt.me === p && mt.loud ? toon(p).replace('<svg ', `<svg${fxAttr(mt.at)} `) : toon(p)}</span>${quickOpp(p) ? `<b class="nm nmlink"><span class="nmt">${N(p)}</span><i class="nmgo" aria-hidden="true">›</i></b>` : `<b class="nm">${N(p)}</b>`}${pclk(p)}${quickOpp(p) ? `<button class="tsopen" data-act="qp-open" data-side="${p}" aria-label="${esc(quickOpp(p).name)}'s profile"></button>` : ''}</div>`;
   return `<header class="hdr t-${t}${me ? ` me me-${me}` : ''}${clock || ml ? ' has-clock' : ''}${ml ? ' mclock' : ''}">
     <div class="hdrrow">${practiceBack() || menuBtn()}<div class="tbar">${side('X')}${side('O')}${rbub}</div></div>
-    <div class="hdrrow2"><div class="turn" aria-live="polite">${resultLine(drawn ? `<span class="who">Draw · ${state.winReason === 'both' ? 'both made a line' : 'no line left'}</span>` : won ? `<span class="g">${t}</span><span class="who">${isYou(t) ? 'You win!' : `${N(t)} wins!`}</span>` : sc ? scTurnText() : `<span class="g">${t}</span><span class="who">${isYou(t) ? 'Your move!' : `${N(t)}<i class="suf">'s move</i>`}</span>`)}${rchip}</div><span class="clockbox">${clock}</span></div>
+    <div class="hdrrow2"><div class="turn" aria-live="polite">${resultLine(drawn ? `<span class="who">Draw · ${state.winReason === 'both' ? 'both made a line' : 'no line left'}</span>` : won ? `<span class="g">${t}</span><span class="who">${isYou(t) ? 'You win!' : `${N(t)} wins!`}</span>` : sc ? scTurnText() : `<span class="g">${t}</span><span class="who">${isYou(t) ? 'Your move!' : `${N(t)}<i class="suf">'s move</i>`}</span>`)}</div><span class="clockbox">${clock}</span></div>
   </header>`;
 }
 // The reactions' button, at the bottom of the game screen in a strip kept for it (#app.rxon: the board and the
