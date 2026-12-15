@@ -14,6 +14,8 @@ export const BAD_SOUNDS = new Set(['kyScrape', 'fsBoom', 'rtMiss', 'bust', 'cras
 // The six games of December 2026 (and Road Race's wheel): each game's result and bad sounds on its own two lines.
 for (const n of ['pnSplit', 'pnPerfect']) RESULT_SOUNDS.add(n);   // [pint] results
 for (const n of ['pnMiss']) BAD_SOUNDS.add(n);   // [pint] bad
+for (const n of ['stwBest', 'stwGood']) RESULT_SOUNDS.add(n);   // [stopwatch] results
+for (const n of ['stwMiss']) BAD_SOUNDS.add(n);   // [stopwatch] bad
 //
 for (const n of ['gsPop']) RESULT_SOUNDS.add(n);   // [gems] results
 for (const n of []) BAD_SOUNDS.add(n);   // [gems] bad

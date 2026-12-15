@@ -766,6 +766,12 @@ Play: Drag to fly; your ship fires by itself. Jellies score 1, darts 2, saucers 
 Win: Score {target} first.
 Lineup card: Drag to fly while your ship fires by itself. Blast jellies, darts and saucers. Score the target first.
 
+## Stop Watch [stopwatch]
+Category: More skill
+Play: You get a target time. Tap Start: the watch counts up, then fades away after {fadeSecs}. Tap when you think the target has come. Within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: The watch fades after 2 seconds. Tap when you think the target time has come. Closest scores most.
+
 ## Takeover [takeover]
 Category: More brain
 Play: Tap an empty square to take it and the squares around it, even your opponent's.
