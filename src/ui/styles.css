@@ -943,8 +943,8 @@ b.O { box-shadow: inset 0 -.38em 0 var(--o-soft); }
 .clockbox .clock { width: 100%; text-align: center; padding: 0; font-size: 16px; line-height: 28px; }
 .tbar { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px; }
 .tside { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
-.tside .nm, .tside .tg > :not(.rbub) { opacity: .5; transition: opacity .2s; }   /* the side not on the move, dimmed (its reaction bubble never is) */
-.tside.on .nm, .tside.on .tg > :not(.rbub) { opacity: 1; }
+.tside .nm, .tside .tg > * { opacity: .5; transition: opacity .2s; }   /* the side not on the move, dimmed */
+.tside.on .nm, .tside.on .tg > * { opacity: 1; }
 .tside.O { flex-direction: row-reverse; text-align: right; }
 .tside .tg { flex: none; width: 30px; height: 30px; display: block; }
 .tside .tg .pc { width: 30px; height: 30px; display: block; }
@@ -967,10 +967,12 @@ b.O { box-shadow: inset 0 -.38em 0 var(--o-soft); }
 #app > .refused { position: fixed; z-index: 9; top: calc(var(--hdr) + 10px); left: 50%; transform: translateX(-50%); padding: 8px 14px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 0 4px 0 var(--ink); font-family: var(--font-display); font-size: 16px; white-space: nowrap; pointer-events: none; }
 #app > .hdr { z-index: 2; }                                       /* over the board, so the tray and the bubbles are not under it (#app > * is z 1) */
 .tg { position: relative; }                                     /* (the bubble hangs off the character) */
-.rbub { display: none; position: absolute; top: 50%; margin-top: -20px; left: calc(100% + 6px); z-index: 39; pointer-events: none; align-items: center; justify-content: center; min-width: 40px; height: 40px; box-sizing: border-box; padding: 0 9px; border: 3px solid var(--ink); border-radius: 16px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); font-size: 24px; line-height: 1; white-space: nowrap; }
-.rbub::after { content: ''; position: absolute; left: -11px; top: 13px; border: 7px solid transparent; border-right: 8px solid var(--ink); border-left: 0; }   /* the tail, pointing back at the character */
-.tside.O .rbub { left: auto; right: calc(100% + 6px); }
-.tside.O .rbub::after { left: auto; right: -11px; border-right: 0; border-left: 8px solid var(--ink); }
+.rbub { display: none; position: absolute; top: calc(100% + 10px); left: 14px; z-index: 39; pointer-events: none; align-items: center; justify-content: center; min-width: 46px; height: 46px; box-sizing: border-box; padding: 0 10px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 3px 3px 0 var(--ink); font-size: 26px; line-height: 1; white-space: nowrap; opacity: 1; filter: none; }   /* under the turn line, over the board's top, on the sender's side: laid over, nothing moves */
+.rbub::after { content: ''; position: absolute; top: -12px; left: 12px; border: 8px solid transparent; border-bottom: 10px solid var(--ink); border-top: 0; }   /* the tail, pointing up at the sender */
+.rbub.rx-O { left: auto; right: 14px; }
+.rbub.rx-O::after { left: auto; right: 12px; }
+.hdr .turn .rbub.rxin { position: static; flex: none; min-width: 0; height: 22px; margin-left: 6px; padding: 0 5px; border-width: 2px; border-radius: 11px; box-shadow: none; font-size: 15px; }   /* in a mini-game: a chip at the turn line's end */
+.hdr .turn .rbub.rxin::after { display: none; }
 .rbub.on { display: flex; animation: rxBubble .4s both; }   /* pops in and stays until reactTurn takes it away */
 @keyframes rxBubble {
   0% { opacity: 0; transform: translateY(8px) scale(.5); }

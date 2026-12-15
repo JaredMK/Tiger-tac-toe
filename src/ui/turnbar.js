@@ -30,14 +30,21 @@ export function renderHeader() {
   const ml = state.online && !sc ? matchLeft() : null;
   const inc = p => { const at = incShow && incShow.side === p ? fxAt('inc', incShow.key) : null; return at != null && performance.now() - at < 1400 ? `<i class="pinc"${fxAttr(at, 'rt')} aria-hidden="true">+${incShow.n}</i>` : ''; };   // the increment as it lands (clock.js incCheck): a brief "+5"
   const pclk = p => (ml ? `<b class="pclk${p === state.turn && !state.winner ? ' on' : ''}${ml[p] <= 30000 && p === state.turn && !state.winner ? ' low' : ''}" id="pclk-${p}" aria-label="${p}'s time left">${fmtClock(ml[p])}</b>${inc(p)}` : '');
-  // the reaction bubble hangs by the sender's character; the bubble is always there (hidden when empty), so the bar's shape stays the same
-  const card = p => (rx.card && rx.card.side === p && !menuOpen ? rx.card : null);   // (not over the in-game menu)
+  // The reaction bubble (December 2026, Jared: it covered the sender's name and took their half's greying): hung under
+  // the turn line, over the top of the board, on the sender's side, its tail pointing up at them; laid over, so
+  // nothing moves, and always fully lit.
+  const rc = rx.card && !menuOpen ? rx.card : null;              // (not over the in-game menu)
+  // In a mini-game Board, its name and "?" fill the row under the turn line, so there it is a chip at the turn line's
+  // end instead (in the line's own room: nothing covered).
+  const inMini = state.screen === 'mini';
+  const rbub = inMini ? '' : `<span class="rbub${rc ? ` on rx-${rc.side}` : ''}"${rc ? fxAttr(rc.at, 'rt') : ''} aria-live="polite">${rc ? rc.e : ''}</span>`;
+  const rchip = inMini && rc ? `<span class="rbub rxin on rx-${rc.side}"${fxAttr(rc.at, 'rt')} role="img" aria-label="Reaction ${rc.e}">${rc.e}</span>` : '';
   const me = !sc ? mySide() : null;                              // whose side this phone plays: its half of the VS bar in its colour, the other greyed (December 2026)
   const mt = myTurnNow();                                         // your turn come round: your character pops (ui/fx.js myTurnNow), once
-  const side = p => `<div class="tside ${p}${p === t ? ' on' : ''}${mt && mt.me === p && mt.loud ? ' mypop' : ''}"><span class="tg">${mt && mt.me === p && mt.loud ? toon(p).replace('<svg ', `<svg${fxAttr(mt.at)} `) : toon(p)}<span class="rbub${card(p) ? ' on' : ''}"${card(p) ? fxAttr(card(p).at, 'rt') : ''} aria-live="polite">${card(p) ? card(p).e : ''}</span></span>${quickOpp(p) ? `<b class="nm nmlink"><span class="nmt">${N(p)}</span><i class="nmgo" aria-hidden="true">›</i></b>` : `<b class="nm">${N(p)}</b>`}${pclk(p)}${quickOpp(p) ? `<button class="tsopen" data-act="qp-open" data-side="${p}" aria-label="${esc(quickOpp(p).name)}'s profile"></button>` : ''}</div>`;
+  const side = p => `<div class="tside ${p}${p === t ? ' on' : ''}${mt && mt.me === p && mt.loud ? ' mypop' : ''}"><span class="tg">${mt && mt.me === p && mt.loud ? toon(p).replace('<svg ', `<svg${fxAttr(mt.at)} `) : toon(p)}</span>${quickOpp(p) ? `<b class="nm nmlink"><span class="nmt">${N(p)}</span><i class="nmgo" aria-hidden="true">›</i></b>` : `<b class="nm">${N(p)}</b>`}${pclk(p)}${quickOpp(p) ? `<button class="tsopen" data-act="qp-open" data-side="${p}" aria-label="${esc(quickOpp(p).name)}'s profile"></button>` : ''}</div>`;
   return `<header class="hdr t-${t}${me ? ` me me-${me}` : ''}${clock || ml ? ' has-clock' : ''}${ml ? ' mclock' : ''}">
     <div class="hdrrow">${practiceBack() || menuBtn()}<div class="tbar">${side('X')}${side('O')}</div></div>
-    <div class="hdrrow2"><div class="turn" aria-live="polite">${resultLine(drawn ? `<span class="who">Draw · ${state.winReason === 'both' ? 'both made a line' : 'no line left'}</span>` : won ? `<span class="g">${t}</span><span class="who">${isYou(t) ? 'You win!' : `${N(t)} wins!`}</span>` : sc ? scTurnText() : `<span class="g">${t}</span><span class="who">${isYou(t) ? 'Your move!' : `${N(t)}<i class="suf">'s move</i>`}</span>`)}</div><span class="clockbox">${clock}</span></div>
+    <div class="hdrrow2"><div class="turn" aria-live="polite">${resultLine(drawn ? `<span class="who">Draw · ${state.winReason === 'both' ? 'both made a line' : 'no line left'}</span>` : won ? `<span class="g">${t}</span><span class="who">${isYou(t) ? 'You win!' : `${N(t)} wins!`}</span>` : sc ? scTurnText() : `<span class="g">${t}</span><span class="who">${isYou(t) ? 'Your move!' : `${N(t)}<i class="suf">'s move</i>`}</span>`)}${rchip}</div><span class="clockbox">${clock}</span></div>${rbub}
   </header>`;
 }
 // The reactions' button, at the bottom of the game screen in a strip kept for it (#app.rxon: the board and the

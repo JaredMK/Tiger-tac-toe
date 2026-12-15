@@ -63,8 +63,11 @@ test('the bubble never fades on its own and is never greyed with its side', asyn
   const css = fs.readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
   const kf = css.slice(css.indexOf('@keyframes rxBubble')); const end = kf.slice(0, kf.indexOf('\n}'));
   assert.match(end, /100% \{ opacity: 1/);
-  const comic = fs.readFileSync(new URL('../../src/ui/comic.css', import.meta.url), 'utf8');
-  assert.doesNotMatch(comic, /\.tside\.[XO] \{[^}]*(opacity|grayscale)/, 'no whole side greyed (it would grey its bubble)');
+  const tb = fs.readFileSync(new URL('../../src/ui/turnbar.js', import.meta.url), 'utf8');
+  const side = tb.slice(tb.indexOf('const side = p =>'), tb.indexOf('\n', tb.indexOf('const side = p =>')));
+  assert.doesNotMatch(side, /rbub/, 'the bubble is outside the sides: never over a name, never greyed with its side');
+  assert.match(tb, /\$\{rbub\}\n  <\/header>/, 'hung from the header, under the turn line');
+  assert.match(css, /\.rbub \{[^}]*top: calc\(100% \+ 10px\)/, 'under the turn line, over the board (laid over: nothing moves)');
 });
 
 test('a reaction stays until the next player\'s turn is over', () => {
