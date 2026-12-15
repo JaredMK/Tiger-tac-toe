@@ -18,7 +18,10 @@
 import { makeRng, needRng } from '../../core/random.js';
 import { tune, tuneLive } from '../../core/tune.js';
 
-export const BLOCKS = { fall: 300, clear: 300, hold: 380, junkCol: 9 };   // ms: the piece's fall, a cleared row's flash; the colour of a junk cell
+export const BLOCKS = { fall: 300, clear: 300, sink: 240, hold: 380, junkCol: 9 };   // ms: the piece's fall, a cleared row's flash, the blocks above dropping into the gap; the colour of a junk cell
+// How far each block above a cleared row drops once the rows have gone: the number of cleared rows under it.
+export const blockSink = (cleared, y) => cleared.reduce((n, r) => n + (r < y ? 1 : 0), 0);
+const sinks = bd => !bd.over && bd.cleared.length > 0 && (bd.was.some((row, y) => !bd.cleared.includes(y) && blockSink(bd.cleared, y) && row.some(v => v)) || bd.at.some(([, y]) => !bd.cleared.includes(y) && blockSink(bd.cleared, y)));
 // The pieces, each turn of it as cells [x, y], y up from its foot. A square dealt before (no `v`) draws the first four
 // (never more than three cells but for the square); a square dealt from November 2026 (`v: 2`) draws the seven
 // tetrominoes (I, O, T, S, Z, J, L: KINDS 4 to 10), each as often as another.
@@ -119,4 +122,5 @@ export function randomMove(mini, p, rng, from, empties) {
   const low = Math.min(...all.map(e => e.top)); return from(all.filter(e => e.top === low)).m;
 }
 export function moveFlash(m, p, range, bjFrom, mini, flash) { if (m !== 'end' && mini.last) flash.bd = JSON.parse(JSON.stringify(mini.last)); }
-export function flashMs(f, winLen, won) { return f.bd ? BLOCKS.fall + (f.bd.cleared.length || f.bd.over ? BLOCKS.clear : 0) + BLOCKS.hold + (won ? 500 : 0) : 0; }
+export function flashMs(f, winLen, won) { return f.bd ? BLOCKS.fall + (f.bd.cleared.length || f.bd.over ? BLOCKS.clear : 0) + (sinks(f.bd) ? BLOCKS.sink : 0) + BLOCKS.hold + (won ? 500 : 0) : 0; }
+export const blockSinks = sinks;

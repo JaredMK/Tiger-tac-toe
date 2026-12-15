@@ -3,8 +3,9 @@
 // never a player's). The piece in hand hovers over the board in the two rows above it: a tap on a column lines it up
 // there (its shadow shows where it will rest), Turn turns it, Drop drops it: only Drop is the move (`{ r, c }`), so
 // lining up costs nothing and is never sent. A move plays from the move itself, for everyone: the piece falls into
-// place (BLOCKS.fall), a full row flashes and goes (BLOCKS.clear), a board that filled shakes and empties.
-import { BLOCKS, KINDS, blockCells, blockKind, blockRest, blockWide, blocksCfg } from './rules.js';
+// place (BLOCKS.fall), a full row flashes and goes (BLOCKS.clear), the blocks above drop into the gap (BLOCKS.sink, by
+// the rows cleared under them), a board that filled shakes and empties.
+import { BLOCKS, KINDS, blockSink, blockSinks, blockCells, blockKind, blockRest, blockWide, blocksCfg } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
@@ -42,8 +43,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const tal = p => arcTally(p, o, pips(p, s && a.by === p && s.to < s.from ? s.to : mini.lines[p], c.lines, !!(s && a.by === p && s.to > s.from), after));
   let cells = '', cols2 = '', hov = '';
   if (s) {                                                        // the move playing: the board as it was, the piece falling in, full rows going
-    s.was.forEach((row, y) => row.forEach((k, x) => { if (k) cells += cell(x, y, k, s.cleared.includes(y) ? 'clr' : s.over ? 'bust' : '', `;--t:${after}ms`); }));
-    s.at.forEach(([x, y]) => { cells += cell(x, y, s.kind + 1, 'drop' + (s.cleared.includes(y) ? ' clr' : s.over ? ' bust' : ''), `;--from:${rows + 1 - y};--t:${after}ms`); });
+    const sk = after + BLOCKS.clear, how = y => (s.cleared.includes(y) ? 'clr' : s.over ? 'bust' : blockSink(s.cleared, y) ? 'sink' : ''), st = y => `;--t:${after}ms;--n:${blockSink(s.cleared, y)};--ts:${sk}ms`;
+    s.was.forEach((row, y) => row.forEach((k, x) => { if (k) cells += cell(x, y, k, how(y), st(y)); }));
+    s.at.forEach(([x, y]) => { cells += cell(x, y, s.kind + 1, 'drop' + (how(y) ? ' ' + how(y) : ''), `;--from:${rows + 1 - y}${st(y)}`); });
   } else {
     mini.grid[by].forEach((row, y) => row.forEach((k, x) => { if (k) cells += cell(x, y, k); }));
     if (mine) {
@@ -69,10 +71,11 @@ export function miniature(mini, final) {
   return thumbArt(art, pipRows(mini.lines, c.lines), 'tbdw', `Block Drop: X ${mini.lines.X}, O ${mini.lines.O} of ${c.lines} rows`);
 }
 export function moveText(f, who) { const s = f.bd; return !s ? `${who} dropped a piece` : s.over ? `${who} filled the board` : s.cleared.length ? `${who} cleared ${s.cleared.length} row${s.cleared.length === 1 ? '' : 's'}` : `${who} dropped a piece`; }
-// The piece's landing, then a rising sweep for each row cleared (a chime with it), or the crash of a board that filled.
+// The piece's landing, then a rising sweep for each row cleared (a chime with it) and a lower thud as the blocks above
+// land in the gap, or the crash of a board that filled.
 export function sounds(f, add, won, mini, last) {
   const s = f.bd; if (!s) return;
   add('bdDrop', BLOCKS.fall - 40);
   if (s.over) add('crash', BLOCKS.fall + 40);
-  else if (s.cleared.length) { s.cleared.forEach((_, k) => add('bdClear', BLOCKS.fall + 60 + k * 90, 1 + k * 0.15)); add('ding', BLOCKS.fall + BLOCKS.clear); }
+  else if (s.cleared.length) { s.cleared.forEach((_, k) => add('bdClear', BLOCKS.fall + 60 + k * 90, 1 + k * 0.15)); add('ding', BLOCKS.fall + BLOCKS.clear); if (blockSinks(s)) add('bdDrop', BLOCKS.fall + BLOCKS.clear + BLOCKS.sink - 40, 0.8); }
 }

@@ -7213,6 +7213,8 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .bdc.drop { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both; }
 @keyframes bdfall { from { transform: translateY(calc(var(--u) * var(--from) * -1)); } 85% { transform: translateY(0) scaleY(.9); } to { transform: none; } }
 .bdc.clr { animation: bdclr 300ms var(--t) ease-out forwards; } .bdc.drop.clr { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both, bdclr 300ms var(--t) ease-out forwards; }
+.bdc.sink { animation: bdsink 240ms var(--ts) cubic-bezier(.5, 0, .9, .6) forwards; } .bdc.drop.sink { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both, bdsink 240ms var(--ts) cubic-bezier(.5, 0, .9, .6) forwards; }   /* after the rows go, the blocks above drop into the gap (--n rows, BLOCKS.sink) and land with a squash */
+@keyframes bdsink { 80% { transform: translateY(calc(var(--u) * var(--n))) scaleY(.92); } to { transform: translateY(calc(var(--u) * var(--n))); } }
 @keyframes bdclr { 30% { background: #fff; transform: scale(1.12); opacity: 1; } to { background: #fff; transform: scale(.2); opacity: 0; } }
 .bdc.bust { animation: bdbust 300ms var(--t) ease-in forwards; } .bdc.drop.bust { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both, bdbust 300ms var(--t) ease-in forwards; }
 @keyframes bdbust { 30% { transform: translateX(calc(var(--u) * .12)) rotate(6deg); } 60% { transform: translateX(calc(var(--u) * -.12)) rotate(-6deg); opacity: 1; } to { transform: translateY(calc(var(--u) * 1.5)) rotate(14deg); opacity: 0; } }
