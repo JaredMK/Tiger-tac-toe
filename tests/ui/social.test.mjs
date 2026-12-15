@@ -136,10 +136,13 @@ test('Settings: no "who can challenge me" and no Blocked row (it is on Friends);
 
 test('another player\'s profile: Challenge, Add friend (or Remove), Block, Report; a blocked player: Unblock and Report alone; none on my own', () => {
   signIn(); seed();
-  assert.deepEqual(acts(V.profileActions('u5', 'Kim')), ['so-ch', 'so-add', 'so-block', 'so-report']);
-  assert.deepEqual(acts(V.profileActions('f1', 'Sam')), ['so-ch', 'so-unfriend', 'so-block', 'so-report']);
-  assert.deepEqual(acts(V.profileActions('r1', 'Maya')), ['so-ch', 'so-fyes', 'so-block', 'so-report']);
-  assert.deepEqual(acts(V.profileActions('b1', 'Troll')), ['so-unblock', 'so-report']);
+  assert.deepEqual(acts(V.profileActions('u5', 'Kim')), ['so-ch', 'so-add']);
+  assert.deepEqual(acts(V.profileActions('f1', 'Sam')), ['so-ch', 'so-unfriend']);
+  assert.deepEqual(acts(V.profileActions('r1', 'Maya')), ['so-ch', 'so-fyes']);
+  assert.deepEqual(acts(V.profileActions('b1', 'Troll')), []);
+  assert.deepEqual(acts(V.profileSafety('u5', 'Kim')), ['so-block', 'so-report'], 'Block and Report at the foot, as quiet links');
+  assert.deepEqual(acts(V.profileSafety('b1', 'Troll')), ['so-unblock', 'so-report']);
+  assert.match(V.profileSafety('u5', 'Kim'), /class="soqlink"/);
   assert.equal(V.profileActions('me', 'Jared'), '');
 });
 

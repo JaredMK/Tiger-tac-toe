@@ -5,7 +5,7 @@
 // renderProfStats) and Friends (the friend played most under it; friend requests, every friend and the Top opponents,
 // renderProfFriends). Someone else's profile is one page, as ever.
 import { hashSvg } from '../hash.js';
-import { friendRequests, profileActions, chBtn } from './social.js';
+import { friendRequests, profileActions, profileSafety, chBtn } from './social.js';
 import { blockedList, dailyPending, friendList, isBlocked, isFriend, note, requests } from '../../net/social.js';
 import { CPU_NAME } from '../../core/match.js';
 import { panel } from '../comic.js';
@@ -177,9 +177,9 @@ export function renderProfile() {
         <div class="popps phfriend">${best ? oppBtn(best, '★', 'most played') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>`;
   } else {
     const loc = localOf(p, u, false);
-    body = `${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, p.view || 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>`;
+    body = `${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, p.view || 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;
   }
-  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), own ? '' : 'Player profile',
+  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), '',
     `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '');
 }
 // Your stats (the profile's Stats button): the record by Online / vs Computer / All, then the stats page (ui/screens/

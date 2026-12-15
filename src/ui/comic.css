@@ -1293,3 +1293,6 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .newsask .newscap { display: inline-block; margin-bottom: 6px; }
 .newsask h2 { overflow-wrap: anywhere; }
 .newsask .newsbody { white-space: pre-line; text-align: left; overflow-wrap: anywhere; max-height: calc(50 * var(--u)); overflow-y: auto; }
+/* Another player's profile: Block and Report as small quiet links at its foot (Jared, December 2026). */
+.cc .soprofx { display: flex; justify-content: center; gap: 18px; margin: 14px 0 4px; }
+.cc .soprofx .soqlink { min-height: 44px; padding: 10px 8px; background: none; border: 0; box-shadow: none; transform: none; font: 700 14px 'Comic Neue', sans-serif; color: #6b5f55; text-decoration: underline 1.5px; text-underline-offset: 3px; cursor: pointer; }

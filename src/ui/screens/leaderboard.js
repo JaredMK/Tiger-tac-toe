@@ -61,7 +61,7 @@ export function renderLeaderboard() {
   const L = lb || { tab: 'week' }, tab = L.tab;
   const tabs = `<div class="ptabs lbtabs" role="tablist" aria-label="Which leaderboard">${TABS.map(([v, l]) => `<button class="seg${tab === v ? ' on' : ''}" role="tab" aria-selected="${tab === v}" data-act="lb-tab" data-v="${v}">${l}</button>`).join('')}</div>`;
   const days = lbDaysLeft(L.at || Date.now());
-  const sub = tab === 'week' ? `Wins against people · resets ${days <= 1 ? 'at midnight' : `in ${days} days`}` : `Rating · ${LB_MIN}+ games, played in the last 30 days`;
+  const sub = tab === 'week' ? `Resets ${days <= 1 ? 'at midnight' : `in ${days} days`}` : `Rating · ${LB_MIN}+ games, played in the last 30 days`;
   const list = L[tab];
   let body, mine = '';
   if (L.error) body = `<div class="warn">${esc(L.error)}</div><button class="btn" data-act="leaderboard">Try again</button>`;
