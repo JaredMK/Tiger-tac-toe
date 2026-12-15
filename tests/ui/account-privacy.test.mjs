@@ -123,7 +123,7 @@ test('Settings: a compact Account row for a logged-in player; Delete account ask
   acct.user = { uid: 'me', email: 'me@example.com' }; acct.profile = { username: 'me_too' };
   const html = renderSettings();
   assert.match(html, row, 'the Account row on the Settings screen');
-  assert.ok(html.indexOf('acctrow') < html.indexOf('class="build"'), 'at the foot, above the build line');
+  assert.doesNotMatch(html, /Build |devid/, 'no build line or device ID on Settings (Report a problem\'s foot alone)');
   assert.doesNotMatch(settingsBody({}), /acctrow/, 'the in-game menu\'s Settings step has none');
   assert.doesNotMatch(html, /role="dialog"/, 'nothing deleted, nothing asked, by the row alone');
   askDelete();
