@@ -8,7 +8,10 @@
 // size of fish is a ring and a rising chime; being eaten is a CHOMP!.
 // This phone's round is live from Go (ui/round.js), stepped with the engine's own simulation (rules.js: fixed steps,
 // the finger's place logged at its step), so it goes in as its inputs and the server plays them through again: drag
-// anywhere on the game, or tap, and the fish swims there (under a finger, to just above it, so it stays in sight).
+// the joystick under the sea (its direction steers, how far it is pushed sets the speed: the view turns it into a
+// place just ahead of the fish, so the inputs and the server's check are as before) or drag on the sea itself, and
+// the fish swims there (under a finger, to just above it, so it stays in sight). The joystick's knob is Go before the
+// round: pressing it starts the round and already holds the stick.
 // Someone else's round plays here from its inputs, step for step and half as fast again, then its result; the round
 // this phone just played is not replayed to it.
 import { FF, frenzyBefore, frenzyCell, frenzyCfg, frenzyLog, frenzyMs, frenzyNow, frenzyRaw, frenzySize, frenzyStart, frenzyStep, frenzyTarget, frenzyUnlog } from './rules.js';
@@ -27,8 +30,8 @@ import { skipFlash } from '../../ui/turns.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is a round: played from its inputs, in the flash
-export const FFV = { gulp: 240, pop: 650, ring: 520, lift: 7 };    // ms: the gulp, a meal's points rising, the growth ring; lift: under a finger the fish swims to this far above it (units)
-let src = null, hooked = false, ptr = null, mineKey = null, outro = null;   // mineKey: the round this phone just played { sq, p, try }; outro: its last moment, kept while its result shows
+export const FFV = { gulp: 240, pop: 650, ring: 520, lift: 7, dead: 0.14, reach: 1.25 };    // ms: the gulp, a meal's points rising, the growth ring; lift: under a finger the fish swims to this far above it (units); dead: the joystick's dead zone (share of its throw); reach: at full throw the place steered for is this many times the fish's own way in one reading ahead of it
+let src = null, hooked = false, ptr = null, stickPtr = null, stick = null, mineKey = null, outro = null;   // mineKey: the round this phone just played { sq, p, try }; outro: its last moment, kept while its result shows
 const reps = new WeakMap(), skipped = new WeakSet();
 const isOwn = (a, zoom) => !!(a && a.ff && mineKey && mineKey.sq === zoom && a.ff.by === mineKey.p && a.ff.try === mineKey.try && !a.ff.auto);
 const notes = () => ({ fx: [], endN: null, endAtMs: null, face: 1, gulpN: -999 });
@@ -53,6 +56,7 @@ const round = makeRound('frenzy', {
     const want = Math.floor(ms * FF.hz / 1000);
     while (L.sim.n < want && !L.sim.end) {
       let d = null;
+      if (stick && L.sim.n % FF.every === 0) L.pend = stickCell(L.sim, stick);
       if (L.pend != null && L.pend !== L.cur && L.sim.n % FF.every === 0) { d = L.cur = L.pend; L.pairs.push([L.sim.n, d]); }   // (the finger's place, as it changes: at most every FF.every steps)
       tick(L, d, true, true);
     }
@@ -72,13 +76,51 @@ function place(e) {                                                 // the finge
   const b = cv.getBoundingClientRect(); if (b.width < 2) return;
   L.pend = frenzyCell((e.clientX - b.left) / b.width * FF.W, (e.clientY - b.top) / b.height * FF.H - (e.pointerType === 'touch' ? FFV.lift : 0));
 }
+// The joystick: the press's place against the pad's middle, as a share of its throw (the knob's reach), with a dead
+// zone; null at rest. stickCell: the place it steers for, just ahead of the fish (sea units, whole), near enough that
+// a part push swims slower.
+export function stickOf(dx, dy, throwPx) {
+  const d = Math.hypot(dx, dy), f = throwPx > 0 ? Math.min(1, d / throwPx) : 0;
+  if (f < FFV.dead || !d) return { x: 0, y: 0, f: 0 };
+  return { x: dx / d, y: dy / d, f: (f - FFV.dead) / (1 - FFV.dead) };
+}
+export function stickCell(sim, s) {
+  const Q = FF.Q, a = s.f * FFV.reach * sim.hv * FF.every / Q;
+  return frenzyCell(sim.x / Q + s.x * a, sim.y / Q + s.y * a);
+}
+function padEl() { return app && app.querySelector ? app.querySelector('.ffpad') : null; }
+function stickAt(e) {
+  const pad = padEl(); if (!pad) return;
+  const b = pad.getBoundingClientRect(), r = b.width / 2, t = r * 0.62;
+  stick = stickOf(e.clientX - (b.left + r), e.clientY - (b.top + b.height / 2), t);
+  knob(stick, t);
+}
+function knob(s, t) {
+  const k = app && app.querySelector ? app.querySelector('.ffpad .ffknob') : null; if (!k) return;
+  const pad = padEl(), th = t != null ? t : pad ? pad.getBoundingClientRect().width / 2 * 0.62 : 0;
+  const f = s && s.f ? Math.min(1, FFV.dead + s.f * (1 - FFV.dead)) : 0;
+  k.style.transform = f ? `translate(${(s.x * f * th).toFixed(1)}px, ${(s.y * f * th).toFixed(1)}px)` : '';
+  if (pad) pad.classList.toggle('held', !!s);
+}
+function stickUp() {
+  stickPtr = null; stick = null; knob(null);
+  const L = round.live; if (L) L.pend = frenzyCell(L.sim.x / FF.Q, L.sim.y / FF.Q);   // let go: the fish stops where it is
+}
 function hook() {
   if (hooked || !app || typeof app.addEventListener !== 'function') return;
   hooked = true;
   const on = e => !!round.live && state.screen === 'mini' && runInputAt(e.target) && e.target.closest && !!e.target.closest('.g-ff');
-  app.addEventListener('pointerdown', e => { if (!on(e)) return; ownPress(); ptr = e.pointerId; place(e); e.preventDefault(); }, { passive: false });
-  app.addEventListener('pointermove', e => { if (ptr === e.pointerId && round.live) place(e); });
-  const up = e => { if (ptr === e.pointerId) ptr = null; };
+  app.addEventListener('pointerdown', e => {
+    const pad = state.screen === 'mini' && e.target && e.target.closest ? e.target.closest('.g-ff .ffpad') : null;
+    if (pad) {                                                      // the joystick (its knob is Go before the round)
+      if (!round.live) { const go = pad.querySelector('[data-act="ff-go"]'); if (!go || go.disabled) return; actions['ff-go'](); if (!round.live) return; }
+      else ownPress();
+      stickPtr = e.pointerId; stickAt(e); e.preventDefault(); return;
+    }
+    if (!on(e)) return; ownPress(); ptr = e.pointerId; place(e); e.preventDefault();
+  }, { passive: false });
+  app.addEventListener('pointermove', e => { if (stickPtr === e.pointerId && round.live) stickAt(e); else if (ptr === e.pointerId && round.live) place(e); });
+  const up = e => { if (ptr === e.pointerId) ptr = null; if (stickPtr === e.pointerId) stickUp(); };
   app.addEventListener('pointerup', up); app.addEventListener('pointercancel', up);
   ['touchstart', 'touchmove'].forEach(ev => app.addEventListener(ev, e => { if (round.live && runInputAt(e.target) && e.target.closest && e.target.closest('.g-ff') && e.cancelable) e.preventDefault(); }, { passive: false }));
 }
@@ -249,7 +291,8 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const wait = !l && mini.final && !on ? `<b class="${mini.final.by}">${mini.final.by}</b> has ${mini.final.total} · one round to answer` : '';
   const line = s ? `<p ${lateAt('ffline ' + (ok ? 'ok' : 'no'), pre)} role="status">${words(s)}</p>` : `<p class="ffline${l && !on ? (ok ? ' ok' : ' no') : ''}">${l && !on ? words(l) : wait}</p>`;
   src = { mini, a: s ? a : null, by, mine, zoom: state.zoom };
-  const btn = view ? '' : `<button class="big ${turn} ffbtn" data-act="ff-go"${mine && !on ? '' : ' disabled'}>${on ? 'Swim!' : 'Go'}</button>`;
+  if (!on && stick) { stick = null; stickPtr = null; }
+  const btn = view ? '' : `<div class="ffctl"><div class="ffpad ${turn}${on ? ' live' : ''}${mine || on ? '' : ' off'}" aria-label="Joystick: push it the way your fish should swim"><span class="ffring" aria-hidden="true"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i></span>${on ? `<span class="ffknob ${turn}" aria-hidden="true"></span>` : `<button class="ffknob ${turn}" data-act="ff-go"${mine ? '' : ' disabled'}>Go</button>`}</div></div>`;
   go();
   if (own && typeof queueMicrotask === 'function' && !skipped.has(a)) queueMicrotask(() => { if (state.flash === a && fxAt('move', a) != null && !skipped.has(a)) { skipped.add(a); skipFlash(); } });   // this phone's own round: seen as it was played, so its result comes at once
   return `<div class="g-ff pc-${by}${on ? ' run' : ''}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="ffbox"><div class="fffield${on ? ' live' : ''}"><canvas class="ffcv" aria-label="The sea: your fish, the smaller fish to eat and the bigger fish to keep away from"></canvas></div></div>${line}${btn}</div>`;
