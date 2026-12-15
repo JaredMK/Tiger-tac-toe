@@ -1553,14 +1553,19 @@ const NEWS_TITLE = 60, NEWS_BODY = 600;
 const newsText = (v, max) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : '');
 exports.newsPublish = onCall(CALL, async req => {
   const uid = needAdmin(req), d = req.data || {}, t = now();
-  if (d.clear) { await db.ref().update({ 'config/news': null, [`admin/newsLog/${t}`]: { at: t, uid, clear: true } }); return { ok: true, cleared: true }; }
+  const email = (req.auth && req.auth.token && req.auth.token.email) || null;
+  if (d.clear) { await db.ref().update({ 'config/news': null, [`admin/newsLog/${t}`]: { at: t, uid, email, clear: true } }); return { ok: true, cleared: true }; }
   const title = newsText(d.title), body = newsText(d.body);
   if (!title || title.length > NEWS_TITLE || !body || body.length > NEWS_BODY || /[<>]/.test(title + body)) throw new HttpsError('invalid-argument', `A title of 1-${NEWS_TITLE} and a message of 1-${NEWS_BODY} characters, plain text.`);
   const news = { id: t, title, body, at: t };
-  await db.ref().update({ 'config/news': news, [`admin/newsLog/${t}`]: { at: t, uid, title, body, push: !!d.push } });
-  let sent = 0;
-  if (d.push === true) sent = await newsPush(news);
-  return { ok: true, id: t, sent };
+  await db.ref().update({ 'config/news': news, [`admin/newsLog/${t}`]: { at: t, uid, email, title, body, push: !!d.push } });
+  let sent = 0, tried = 0;
+  if (d.push === true) {
+    ({ sent, tried } = await newsPush(news));
+    // The push's outcome on its log entry, for the admin's history (admin.js newsHistory).
+    await db.ref(`admin/newsLog/${t}`).update({ sent, tried, pushAt: now() });
+  }
+  return { ok: true, id: t, sent, tried };
 });
 async function newsPush(news) {
   const all = (await db.ref('pushTokens').get()).val() || {};
@@ -1574,7 +1579,7 @@ async function newsPush(news) {
     const up = {};
     uids.forEach((u, k) => { if (!offs[k] && Object.keys(all[u] || {}).length) up[`pushTest/${u}/n${news.id}`] = Object.assign({ kind: 'news', at: now() }, msg); });
     if (Object.keys(up).length) await db.ref().update(up);
-    return toks.length;
+    return { sent: toks.length, tried: toks.length };
   }
   for (let i = 0; i < toks.length; i += 500) {
     try {
@@ -1582,7 +1587,7 @@ async function newsPush(news) {
       sent += r.successCount;
     } catch (e) { logger.warn('news push', e && e.message); }
   }
-  return sent;
+  return { sent, tried: toks.length };
 }
 
 // The final state with every hidden value revealed, for history and the review board.

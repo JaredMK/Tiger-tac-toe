@@ -409,6 +409,9 @@
       "envLog": {
         ".read": "auth != null && auth.token.admin === true"
       },
+      "newsLog": {
+        ".read": "auth != null && auth.token.admin === true"
+      },
       "textLog": {
         ".read": "auth != null && auth.token.admin === true",
         "$id": {

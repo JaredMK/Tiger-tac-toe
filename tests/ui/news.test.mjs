@@ -70,3 +70,14 @@ test('wired: read with the settings, on the menu, its button, the push switch, t
   assert.ok(src('database.rules.json').includes('"news": { ".validate": "newData.isBoolean()" }'));
   assert.match(src('functions/index.js'), /exports\.newsPublish = onCall/);
 });
+
+test("the admin's What's new history: every publish and push logged and listed", () => {
+  const src = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  const fn = src('functions/index.js'), adm = src('admin.js'), rules = JSON.parse(src('database.rules.json'));
+  assert.match(fn, /admin\/newsLog\/\$\{t\}`\]: \{ at: t, uid, email, title, body, push/);
+  assert.match(fn, /newsLog\/\$\{t\}`\)\.update\(\{ sent, tried, pushAt/);
+  assert.equal(rules.rules.admin.newsLog['.read'], 'auth != null && auth.token.admin === true');
+  assert.match(adm, /function newsHistory\(\)/);
+  assert.match(adm, /g\('admin\/newsLog'\)/);
+  assert.match(adm, /data-newspush/);
+});

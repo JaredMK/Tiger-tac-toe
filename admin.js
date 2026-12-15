@@ -1180,7 +1180,23 @@ function newsCard() {
       <label>Message <textarea id="newsBody" maxlength="600" rows="5" placeholder="What changed, in a sentence or two.">${esc(newsDraft.body)}</textarea></label>
       <label class="sw"><input type="checkbox" id="newsPush"><span>Also send it as a push notification (iOS app)</span></label></div>
     <p class="note">The push goes to every iPhone with notifications on, except players who switched What's new off in Settings, Notifications. Use it sparingly.</p>
-    <div class="row"><button class="btn go" data-act="news-publish">Publish</button></div></div>`;
+    <div class="row"><button class="btn go" data-act="news-publish">Publish</button></div>${newsHistory()}</div>`;
+}
+// Every publish and take-down, newest first (admin/newsLog: at, email, title, body, push; a push's sent / tried devices).
+let newsPushOnly = false;
+function newsHistory() {
+  const all = ctl.newsLog || [];
+  const rows = newsPushOnly ? all.filter(e => e.push) : all;
+  const pushes = all.filter(e => e.push).length;
+  const row = e => {
+    const when = esc(new Date(e.at).toLocaleString());
+    if (e.clear) return `<tr><td>${when}</td><td colspan="2"><i>Taken down</i></td><td></td><td>${esc(e.email || '')}</td></tr>`;
+    const push = !e.push ? 'No' : e.tried == null ? 'Sent' : `Sent to ${e.sent}${e.tried !== e.sent ? ` of ${e.tried}` : ''} device${e.tried === 1 ? '' : 's'}`;
+    return `<tr><td>${when}</td><td><b>${esc(e.title || '')}</b></td><td style="white-space:pre-line;max-width:320px">${esc(e.body || '')}</td><td>${push}</td><td>${esc(e.email || '')}</td></tr>`;
+  };
+  return `<h3 style="margin-top:14px">History <small>${all.length} · ${pushes} push${pushes === 1 ? '' : 'es'}</small></h3>
+    <label class="sw"><input type="checkbox" data-newspush${newsPushOnly ? ' checked' : ''}><span>Pushes only</span></label>
+    ${rows.length ? `<div style="overflow-x:auto"><table class="tbl" id="newsHist"><thead><tr><th>When</th><th>Title</th><th>Message</th><th>Push</th><th>By</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>` : `<p class="note">${newsPushOnly ? 'No pushes sent yet.' : 'Nothing published yet.'}</p>`}`;
 }
 async function newsPublish(b, clear) {
   const v = id => (document.getElementById(id) || {}).value || '';
@@ -1197,6 +1213,8 @@ async function newsPublish(b, clear) {
   catch (e) { said(b, false, failed(e)); return; }
   if (!clear) newsDraft = { title: '', body: '' };
   ctl.news = clear ? null : { id: r.id, at: r.id, title, body };
+  const me = (fb.auth && fb.auth.currentUser && fb.auth.currentUser.email) || null;
+  ctl.newsLog = [clear ? { at: Date.now(), email: me, clear: true } : { at: r.id, email: me, title, body, push, sent: r.sent, tried: r.tried }].concat(ctl.newsLog || []);
   render(); said(b, true, clear ? 'Taken down' : push ? `Published · push sent to ${r.sent} device${r.sent === 1 ? '' : 's'}` : 'Published');
 }
 // ---------- the leaderboard's launch switch (features/leaderboard, read by the game: net/releases.js lbVisible) ----------
@@ -1388,7 +1406,7 @@ async function loadCtl() {
   const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
     fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), loadMetas()]);
   ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
-    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news') };
+    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
 }
 async function signIn(how) {
   view.error = '';
@@ -1512,6 +1530,7 @@ app.addEventListener('change', e => {
   if (d.gf) { setFilter(d.gf, e.target.type === 'checkbox' ? e.target.checked : e.target.value); return; }   // the page's filters: every page's, kept in this browser
   if (d.tq || d.tf) return;
   if (d.envall !== undefined) { env.all = e.target.checked; render(); return; }
+  if (d.newspush !== undefined) { const v = id => (document.getElementById(id) || {}).value || ''; newsDraft = { title: v('newsTitle'), body: v('newsBody') }; newsPushOnly = e.target.checked; render(); return; }
   if (d.envsel !== undefined || d.envsec !== undefined || d.envselall !== undefined || d.envdir !== undefined) { envCheck(e.target); return; }
   if (d.devex) { devExclude(d.devex, e.target.checked, e.target); return; }
   if (['tmKind', 'tmMins', 'tmInc', 'tmSecs'].includes(e.target.id)) saveTimer();
