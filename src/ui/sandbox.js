@@ -5,7 +5,8 @@
 // only (the live config is never read or written, nothing is saved, no stats or device events go out). Admin only: the
 // page checks the signed-in account first. When the game ends, its result shows a moment, then the page goes back to
 // the admin page (the tab closes, back to the dashboard it came from; else it opens the game's page there). The header's
-// "Back to admin" does so at any moment; a bar at the bottom: Restart.
+// "Back to admin" does so at any moment; a bar at the bottom: the computer's level (Easy, Normal, Hard: a tap starts a
+// fresh game at that level; kept on the device, KEY + '.sbxlvl'; Hard to start), Restart.
 import { setTune } from '../core/tune.js';
 import { dealable, newState, startPractice } from '../core/match.js';
 import { setBowlConfig } from '../games/bowling/rules.js';
@@ -26,6 +27,7 @@ import { setWheelsConfig } from '../games/wheels/rules.js';
 import { acct, connectQuiet } from '../net/accounts.js';
 import { NATIVE } from '../net/platform.js';
 import { RNG, commit, cpuTimer, esc, flashTimer, holdTimer, sbx, setCpuPlan, setCpuTimer, setFlashTimer, setHoldTimer, setSpotTimer, spotTimer, state } from './app.js';
+import { KEY } from './config.js';
 import { repStop } from './replay.js';
 import { render } from './render.js';
 
@@ -34,6 +36,16 @@ const APPLY = Object.assign(Object.fromEntries(RUN_TYPES.map(t => [t, c => setRu
   bullseye: setBullsConfig, plinko: setPlinkoConfig, pig: setPigConfig, roads: setRoadsConfig, oddone: setOddConfig, wheels: setWheelsConfig,
   headcount: setHeadConfig, flash: setFlashConfig, snapshot: setSnapConfig, skyhop: setHopConfig, scoop: setScoopConfig, pinball: setPinConfig, bowling: setBowlConfig,
 });
+// The computer's level for the test (December 2026, Jared: switch between them to test each).
+export const LEVELS = ['easy', 'normal', 'hard'];
+const LEVEL_NAME = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+function savedLevel() { try { const v = localStorage.getItem(KEY + '.sbxlvl'); return LEVELS.includes(v) ? v : 'hard'; } catch (e) { return 'hard'; } }
+export function setLevel(lv) {
+  if (!LEVELS.includes(lv)) return;
+  sbx.level = lv;
+  try { localStorage.setItem(KEY + '.sbxlvl', lv); } catch (e) { /* (private mode: this tab only) */ }
+  restart();
+}
 const b64 = raw => { try { return JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; } };
 
 // The address asks for a test play: read it (the type must be a game). Returns whether this is one.
@@ -44,6 +56,7 @@ export function sandboxParams() {
   sbx.on = true;
   sbx.type = TYPES.includes(t) ? t : null;
   sbx.cfg = q.get('cfg') ? b64(q.get('cfg')) : null;
+  sbx.level = LEVELS.includes(q.get('level')) ? q.get('level') : savedLevel();
   return true;
 }
 // The page's start in a test play: the settings, then the admin check, then the game.
@@ -66,7 +79,7 @@ export async function sandboxBoot() {
   setInterval(watchEnd, 250);
 }
 function halt(status, msg) { sbx.status = status; sbx.msg = msg; state.screen = 'sandbox'; render(); paintBar(); }
-// A fresh game: Practice's (the centre square alone, the side drawn), the computer on Hard.
+// A fresh game: Practice's (the centre square alone, the player X), the computer at the chosen level.
 const stopTimers = () => {
   clearTimeout(cpuTimer); setCpuTimer(null); setCpuPlan(null); clearTimeout(spotTimer); setSpotTimer(null);
   clearTimeout(flashTimer); setFlashTimer(null); clearTimeout(holdTimer); setHoldTimer(null); repStop();
@@ -74,7 +87,7 @@ const stopTimers = () => {
 export function restart() {
   stopTimers(); sbx.endAt = 0;
   const st = newState(RNG);
-  if (!startPractice(st, RNG, sbx.type, '', 'hard')) return halt('bad', 'This mini-game could not be dealt.');
+  if (!startPractice(st, RNG, sbx.type, '', sbx.level || 'hard')) return halt('bad', 'This mini-game could not be dealt.');
   st.practice.test = true;                                       // (the header's Back to admin, the end card's Play again and Back to admin: ui/explainer.js)
   for (const k of Object.keys(state)) delete state[k];
   Object.assign(state, st);
@@ -110,15 +123,17 @@ function mountBar() {
   bar.addEventListener('click', e => {
     const b = e.target.closest('button[data-sbx]');
     if (!b || b.disabled || sbx.status !== 'on') return;
-    if (b.dataset.sbx === 'back') leave(); else restart();
+    if (b.dataset.sbx === 'back') leave(); else if (b.dataset.lvl) setLevel(b.dataset.lvl); else restart();
   });
   document.body.appendChild(bar);
   paintBar();
 }
 function paintBar() {
   if (!bar) return;
-  const t = sbx.type, on = sbx.status === 'on';
-  bar.innerHTML = `<span class="sbxname"><b>Test play</b>${t ? esc(INFO[t].name) : ''} · vs Hard${sbx.cfg ? ' · editor settings' : ''}</span>`
+  const t = sbx.type, on = sbx.status === 'on', lv = sbx.level || 'hard';
+  const lvls = LEVELS.map(l => `<button class="btn" data-sbx="level" data-lvl="${l}" aria-pressed="${l === lv}"${on ? '' : ' disabled'}>${LEVEL_NAME[l]}</button>`).join('');
+  bar.innerHTML = `<span class="sbxname"><b>Test play</b>${t ? esc(INFO[t].name) : ''}${sbx.cfg ? ' · editor settings' : ''}</span>`
+    + `<span class="sbxlvl" role="group" aria-label="Computer difficulty">${lvls}</span>`
     + `<button class="btn" data-sbx="restart"${on ? '' : ' disabled'}>Restart</button>`
-    + `<button class="btn" data-sbx="back">Back to admin</button>`;
+    + `<button class="btn" data-sbx="back" aria-label="Back to admin">Admin</button>`;
 }

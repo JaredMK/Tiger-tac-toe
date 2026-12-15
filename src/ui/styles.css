@@ -3677,6 +3677,10 @@ body.sbx .scr { --vh: calc(100vh - var(--sbxh)); }
 .sbxbar .sbxname b { font-family: var(--font-display); font-weight: 400; color: var(--ink); font-size: 14px; }
 .sbxbar .btn { flex: none; min-height: 40px; padding: 4px 7px 2px; font-size: 12px; border-radius: 10px; box-shadow: 0 2px 0 var(--ink); }
 .sbxbar .btn[aria-pressed="true"] { background: var(--o-soft); }
+.sbxbar .sbxlvl { flex: none; display: flex; gap: 2px; }
+.sbxbar .sbxlvl .btn { padding: 4px 6px 2px; }
+.sbxbar .sbxlvl .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+@media (max-width: 379px) { .sbxbar .sbxname { display: none; } .sbxbar .sbxlvl { margin-right: auto; } }
 .sbxwait .card { max-width: 340px; padding: 18px; text-align: center; }
 /* Whose move it is (board.js waitBand): waiting dims the board under a translucent band with the other side's
    character bouncing, its name and the countdown. The band lies over the board (absolute, no layout of its
