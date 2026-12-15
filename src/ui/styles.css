@@ -967,10 +967,10 @@ b.O { box-shadow: inset 0 -.38em 0 var(--o-soft); }
 #app > .refused { position: fixed; z-index: 9; top: calc(var(--hdr) + 10px); left: 50%; transform: translateX(-50%); padding: 8px 14px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 0 4px 0 var(--ink); font-family: var(--font-display); font-size: 16px; white-space: nowrap; pointer-events: none; }
 #app > .hdr { z-index: 2; }                                       /* over the board, so the tray and the bubbles are not under it (#app > * is z 1) */
 .tg { position: relative; }                                     /* (the bubble hangs off the character) */
-.rbub { display: none; position: absolute; top: calc(100% + 10px); left: 14px; z-index: 39; pointer-events: none; align-items: center; justify-content: center; min-width: 46px; height: 46px; box-sizing: border-box; padding: 0 10px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 3px 3px 0 var(--ink); font-size: 26px; line-height: 1; white-space: nowrap; opacity: 1; filter: none; }   /* under the turn line, over the board's top, on the sender's side: laid over, nothing moves */
-.rbub::after { content: ''; position: absolute; top: -12px; left: 12px; border: 8px solid transparent; border-bottom: 10px solid var(--ink); border-top: 0; }   /* the tail, pointing up at the sender */
-.rbub.rx-O { left: auto; right: 14px; }
-.rbub.rx-O::after { left: auto; right: 12px; }
+.rbub { display: none; position: absolute; top: calc(100% + 5px); left: -3px; z-index: 39; pointer-events: none; align-items: center; justify-content: center; min-width: 46px; height: 46px; box-sizing: border-box; padding: 0 10px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 3px 3px 0 var(--ink); font-size: 26px; line-height: 1; white-space: nowrap; opacity: 1; filter: none; }   /* hangs from the sender's character down over the turn line or the clock: a child of the top bar, never of the greyed side; laid over, nothing moves */
+.rbub::after { content: ''; position: absolute; top: -14px; left: 15px; border: 8px solid transparent; border-bottom: 12px solid var(--ink); border-top: 0; }   /* the tail, up to the character's feet */
+.rbub.rx-O { left: auto; right: -3px; }
+.rbub.rx-O::after { left: auto; right: 15px; }
 .hdr .turn .rbub.rxin { position: static; flex: none; min-width: 0; height: 22px; margin-left: 6px; padding: 0 5px; border-width: 2px; border-radius: 11px; box-shadow: none; font-size: 15px; }   /* in a mini-game: a chip at the turn line's end */
 .hdr .turn .rbub.rxin::after { display: none; }
 .rbub.on { display: flex; animation: rxBubble .4s both; }   /* pops in and stays until reactTurn takes it away */
