@@ -137,6 +137,7 @@ import * as fmR from './fmerge/rules.js'; import * as fmA from './fmerge/ai.js';
 import * as mpaintR from './mpaint/rules.js'; import * as mpaintA from './mpaint/ai.js'; import * as mpaintM from './mpaint/meta.js'; add('mpaint', mpaintR, mpaintA, mpaintM);
 import * as frenzyR from './frenzy/rules.js'; import * as frenzyA from './frenzy/ai.js'; import * as frenzyM from './frenzy/meta.js'; add('frenzy', frenzyR, frenzyA, frenzyM);
 import * as stwR from './stopwatch/rules.js'; import * as stwA from './stopwatch/ai.js'; import * as stwM from './stopwatch/meta.js'; add('stopwatch', stwR, stwA, stwM);
+import * as ptR from './pageturn/rules.js'; import * as ptA from './pageturn/ai.js'; import * as ptM from './pageturn/meta.js'; add('pageturn', ptR, ptA, ptM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);

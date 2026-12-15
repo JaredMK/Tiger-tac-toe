@@ -496,6 +496,12 @@ Play: Reveal, then tap the odd shade within {secs} seconds.{goAgain}
 Win: Find {goal}.
 Lineup card: Reveal the tiles, then tap the odd shade out before time runs out. Find enough first.
 
+## Page Turner [pageturn]
+Category: More skill
+Play: You get a target page in a {pages}-page book. Open it, then hold the right side to flip forward or the left side to flip back: the longer you hold, the faster it goes. The page numbers are hidden, so judge by how thick each side looks. Tap Stop when you think you are there. Within {b1}% of the book scores {p1}, within {b2}% {p2}, within {b3}% {p3}.{perfectText}
+Win: First to {goal} points.{evenText}
+Lineup card: Flip a huge book to the target page. The numbers are hidden: judge by thickness. Closest scores most.
+
 ## Paint Mix [paintmix]
 Category: More skill
 Play: Match your colour. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The nearer your mix, the more you score: a {band1}% match or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.
