@@ -38,6 +38,14 @@ export function lbDaysLeft(t) {
   const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();   // 0 Sunday … 6 Saturday
   return dow === 1 ? 7 : (8 - dow) % 7;
 }
+// The week's days (Monday to Sunday, New York) as "12/14 – 12/20", for This week's caption.
+export function lbWeekRange(t) {
+  const { y, m, d } = nyDate(t);
+  const day = new Date(Date.UTC(y, m - 1, d)), back = (day.getUTCDay() + 6) % 7;
+  const mon = new Date(day - back * 86400000), sun = new Date(mon.getTime() + 6 * 86400000);
+  const md = x => `${x.getUTCMonth() + 1}/${x.getUTCDate()}`;
+  return `${md(mon)} – ${md(sun)}`;
+}
 // The two players' key for the weekly cap (order-free).
 export const lbPairKey = (a, b) => (a < b ? `${a}_${b}` : `${b}_${a}`);
 // A player's own tally after one counted game (res 'win' | 'loss' | 'draw'): a new week starts it at 0-0-0.

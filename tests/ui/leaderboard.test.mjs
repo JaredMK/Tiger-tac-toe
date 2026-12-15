@@ -27,6 +27,10 @@ test('the week turns over at midnight starting Monday, New York time', () => {
   assert.equal(L.lbDaysLeft(MON - 3 * 3600000), 1, 'Sunday evening: tonight');
   assert.equal(L.lbDaysLeft(MON - D - 3 * 3600000), 2, 'Saturday');
   assert.equal(L.lbDaysLeft(MON + 3600000), 7, 'Monday');
+  assert.equal(L.lbWeekRange(MON + 3600000), L.lbWeekRange(MON + 6 * D + 20 * 3600000), 'one week, Monday to Sunday');
+  assert.notEqual(L.lbWeekRange(MON - 3 * 3600000), L.lbWeekRange(MON + 3600000), 'Sunday night is last week');
+  assert.equal(L.lbWeekRange(Date.UTC(2026, 11, 15, 17)), '12/14 – 12/20');
+  assert.equal(L.lbWeekRange(Date.UTC(2026, 11, 30, 17)), '12/28 – 1/3', 'across the new year');
   assert.equal(L.lbPairKey('b', 'a'), L.lbPairKey('a', 'b'));
 });
 
@@ -88,8 +92,12 @@ test('the screen: the tabs, the rows opening profiles, your own row pinned, why 
   assert.equal((html.match(/class="popp lbr/g) || []).length, L.LB_TOP + 1, 'the top 50 and my own row under them');
   assert.match(html, /<div class="lbme"><small>You<\/small><button class="popp lbr me" data-act="profile" data-uid="me"/);
   assert.match(html, /data-uid="u0" data-name="P0"/);
+  assert.match(html, new RegExp(`<p class="lbsub">Games ended ${L.lbWeekRange(MON)}</p>\\s*<div class="setup-box"`), 'the week\'s dates over the list');
+  assert.doesNotMatch(html, /Resets|Rating ·/);
   lb.tab = 'all';
   html = LS.renderLeaderboard();
+  assert.match(html, /Nobody has a rating yet\.<\/p><p class="lbsub lbfoot">Rating · 5\+ games, played in the last 30 days<\/p><\/div>/, 'what counts, at the foot of the list');
+  assert.doesNotMatch(html, /Games ended/);
   assert.match(html, /Play 3 more games against people to get a rating/);
   assert.match(html, /Nobody has a rating yet/);
   lb.mine = { n: 9, elo: 1234, at: MON - 40 * D };

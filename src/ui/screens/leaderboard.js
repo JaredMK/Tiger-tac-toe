@@ -4,7 +4,7 @@
 // and your own row pinned under the list when you are not in it (or why you are not listed). Read straight from the
 // database (lbWeek/{week}, lbAll, lbMine/{uid}: database.rules.json), nothing written here; hiding from the boards is
 // Settings' (ui/settings.js setLbShown, the server's lbShow).
-import { LB_MIN, LB_IDLE_MS, LB_TOP, lbWeek, lbDaysLeft, lbRank } from '../../core/leaderboard.js';
+import { LB_MIN, LB_IDLE_MS, LB_TOP, lbWeek, lbWeekRange, lbRank } from '../../core/leaderboard.js';
 import { acct, connectQuiet, loggedIn } from '../../net/accounts.js';
 import { fb } from '../../net/connect.js';
 import { commit, esc, state } from '../app.js';
@@ -60,8 +60,9 @@ function mineLine(tab, list) {
 export function renderLeaderboard() {
   const L = lb || { tab: 'week' }, tab = L.tab;
   const tabs = `<div class="ptabs lbtabs" role="tablist" aria-label="Which leaderboard">${TABS.map(([v, l]) => `<button class="seg${tab === v ? ' on' : ''}" role="tab" aria-selected="${tab === v}" data-act="lb-tab" data-v="${v}">${l}</button>`).join('')}</div>`;
-  const days = lbDaysLeft(L.at || Date.now());
-  const sub = tab === 'week' ? `Resets ${days <= 1 ? 'at midnight' : `in ${days} days`}` : `Rating · ${LB_MIN}+ games, played in the last 30 days`;
+  // This week: the week's dates over the list; All time: what counts, under it (Jared, December 2026).
+  const sub = tab === 'week' ? `<p class="lbsub">Games ended ${lbWeekRange(L.at || Date.now())}</p>` : '';
+  const foot = tab === 'all' ? `<p class="lbsub lbfoot">Rating · ${LB_MIN}+ games, played in the last 30 days</p>` : '';
   const list = L[tab];
   let body, mine = '';
   if (L.error) body = `<div class="warn">${esc(L.error)}</div><button class="btn" data-act="leaderboard">Try again</button>`;
@@ -75,8 +76,8 @@ export function renderLeaderboard() {
   return `<main class="scr setup acct-scr lb-scr cc calm">
     <div class="bar"><button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>
       <div class="ttl"><b>Leaderboard</b></div></div>
-    ${tabs}<p class="lbsub">${sub}</p>
-    <div class="setup-box" data-keep-scroll="leaderboard-${tab}">${body}</div>${mine}</main>`;
+    ${tabs}${sub}
+    <div class="setup-box" data-keep-scroll="leaderboard-${tab}">${body}${list && !L.error ? foot : ''}</div>${mine}</main>`;
 }
 
 // The trophy on the main menu's top row (ui/screens/menu.js menuTop).
