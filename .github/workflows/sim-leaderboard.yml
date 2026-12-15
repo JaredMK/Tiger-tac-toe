@@ -1,0 +1,69 @@
+# Simulated players and games on STAGING's leaderboard (scripts/sim-leaderboard.js), to check the boards by eye.
+# Run it by hand from the Actions tab: "Simulate leaderboard (staging)" -> Run workflow.
+#   add     replaces any earlier simulation with sim- accounts (Sim01..., SimFew, SimIdle, SimHidden, SimTieA/B, SimNew),
+#           their rated games over the past weeks, and a few real matches played through the server; prints the boards
+#   status  prints what the boards show and the rule checks
+#   remove  deletes every simulated account and everything it left
+# Staging only: it runs in the staging environment with staging's key, and the script refuses any other project.
+name: Simulate leaderboard (staging)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'add, status or remove'
+        required: true
+        default: status
+        type: choice
+        options: [add, status, remove]
+      players:
+        description: 'Simulated players (add)'
+        required: false
+        default: '60'
+        type: string
+      games:
+        description: 'Simulated games (add)'
+        required: false
+        default: '600'
+        type: string
+      real:
+        description: 'Real matches through the server (add)'
+        required: false
+        default: '4'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-sim-leaderboard
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install
+        run: npm ci --prefix functions
+      - name: Credentials
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::error::The staging FIREBASE_SERVICE_ACCOUNT secret is missing."; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          echo "TTC_PROJECT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('.firebaserc','utf8')).projects.staging)")" >> "$GITHUB_ENV"
+      - name: Check the key
+        run: node scripts/check-key.js
+      - name: Run
+        env:
+          ACTION: ${{ inputs.action }}
+          PLAYERS: ${{ inputs.players }}
+          GAMES: ${{ inputs.games }}
+          REAL: ${{ inputs.real }}
+        run: node scripts/sim-leaderboard.js "$ACTION" --players "$PLAYERS" --games "$GAMES" --real "$REAL"
