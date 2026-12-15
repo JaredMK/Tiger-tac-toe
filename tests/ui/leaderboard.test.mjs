@@ -98,7 +98,7 @@ test('the screen: the tabs, the rows opening profiles, your own row pinned, why 
   html = LS.renderLeaderboard();
   assert.match(html, /Nobody has a rating yet\.<\/p><p class="lbsub lbfoot">Rating · 5\+ games, played in the last 30 days<\/p><\/div>/, 'what counts, at the foot of the list');
   assert.doesNotMatch(html, /Games ended/);
-  assert.match(html, /Play 3 more games against people to get a rating/);
+  assert.match(html, /Play 3 more games against people to appear here/);
   assert.match(html, /Nobody has a rating yet/);
   lb.mine = { n: 9, elo: 1234, at: MON - 40 * D };
   assert.match(LS.renderLeaderboard(), /Your rating is 1234\. Play a game against someone to get back on the board/);

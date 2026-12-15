@@ -21,7 +21,6 @@ import { NAV_SCREENS, RNG, commit, esc, state, withView } from '../app.js';
 import { CHEV } from '../art.js';
 import { renderBoard } from '../board.js';
 import { RATINGS_ENABLED } from '../config.js';
-import { LB_MIN } from '../../core/leaderboard.js';
 import { lbVisible } from '../../net/releases.js';
 import { renderMini } from '../mini.js';
 import { accountRow, deleteDialog } from './account-row.js';
@@ -126,23 +125,28 @@ const localOf = (p, u, own) => (own ? p.local : (u.local || u.lminis ? Object.as
 // The record: Online (Find Match and friend games together), vs Computer, or All (the tabs: your own, or a profile that
 // carries a vs Computer record), the win rate, the join date.
 // The score beside the record and win rate (December 2026, Jared's ask): the leaderboard's rating (Elo, vs Human), from
-// lbMine/{uid} for your own, lbAll/{uid} for anyone else's; '–' until LB_MIN rated games (or hidden from the boards).
+// lbMine/{uid} for your own, lbAll/{uid} for anyone else's. Shown from the first game (Jared, December 2026): your own
+// starts at RATING_START before any rated game; LB_MIN games are only what it takes to appear on the leaderboard. Someone
+// else's with no row (hidden from the boards, or never rated) reads '–'.
 // Shown only once the leaderboard is (features/leaderboard, net/releases.js lbVisible): the admin's alone until then.
-export function scoreOf(lb) { return lb && Number.isFinite(lb.elo) && (lb.n || 0) >= LB_MIN ? String(lb.elo) : '–'; }
+export const RATING_START = 1000;                      // (functions/serverRules.js SKILL_START)
+export function scoreOf(lb, own) { return lb && Number.isFinite(lb.elo) ? String(lb.elo) : own ? String(RATING_START) : '–'; }
 // The four numbers (December 2026, Jared's ask): games, W/L/D, win rate and, while the leaderboard is visible, the rating;
 // the same on the hub's Stats card and at the top of the Stats page. `rated`: show the rating cell (vs Human and All:
 // games against the computer never move it).
 const cell = (v, l, c = '') => `<div class="p4s${c}"><b>${v}</b><small>${l}</small></div>`;
 function fourStats(p, rec, rated) {
   const games = rec.wins + rec.losses + rec.draws, rt = rated && lbVisible();
-  return `<div class="p4${rt ? '' : ' n3'}">${cell(games, games === 1 ? 'Game' : 'Games')}${cell(record(rec), 'W/L/D', ' wld')}${cell(winPct(rec), 'Win rate')}${rt ? cell(scoreOf(p.lb), 'Rating', ' pelo') : ''}</div>`;
+  return `<div class="p4${rt ? '' : ' n3'}">${cell(games, games === 1 ? 'Game' : 'Games')}${cell(record(rec), 'W/L/D', ' wld')}${cell(winPct(rec), 'Win rate')}${rt ? cell(scoreOf(p.lb, !!(acct.user ? p.uid === acct.user.uid : p.own)), 'Rating', ' pelo') : ''}</div>`;
 }
+// The join date, by the name at the top (December 2026, Jared: out of the record's box).
+const joinedLine = u => `<span class="pjoin">Joined ${fmtDate(u.joined)}</span>`;
 function recordCard(p, u, loc, own) {
   const view = p.view || 'online';
   const rec = viewRec(u, loc, view);
   const tabs = own || loc ? `<div class="ptabs" role="tablist" aria-label="Which games">${[['online', 'vs Human'], ['local', 'vs Computer'], ['all', 'All']].map(([v, l]) => `<button class="seg${view === v ? ' on' : ''}" role="tab" aria-selected="${view === v}" data-act="pview" data-v="${v}">${l}</button>`).join('')}</div>` : '';
   const label = { online: 'vs Human record', local: 'vs Computer record', all: 'All games' }[view];
-  return `${tabs}<div class="pcard rec p4c" aria-label="${label}">${fourStats(p, rec, view !== 'local')}<small class="pjoin">Joined ${fmtDate(u.joined)}</small></div>`;
+  return `${tabs}<div class="pcard rec p4c" aria-label="${label}">${fourStats(p, rec, view !== 'local')}</div>`;
 }
 // An opponent's row: their name and the record against them; it opens their profile. `lead`: the rank, or nothing.
 const oppBtn = (r, lead, tag = '') => `<button class="popp" data-act="profile" data-uid="${esc(r.uid)}" data-name="${esc(r.name)}" aria-label="${esc(r.name)}${tag ? `, ${tag}` : ''}: ${r.games ? `${r.wins} won, ${r.losses} lost, ${r.draws} drawn` : 'no games yet'}. Open their profile"><b class="prk">${lead}</b><span class="pnm">${esc(r.name)}${tag ? `<small class="ptagl">${tag}</small>` : ''}</span><b class="pr">${r.games ? record(r) : '–'}</b><i class="pc" aria-hidden="true">${CHEV}</i></button>`;
@@ -182,7 +186,7 @@ export function renderProfile() {
     const loc = localOf(p, u, false);
     body = `${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, p.view || 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;
   }
-  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), '',
+  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), !own && u ? joinedLine(u) : '',
     `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '');
 }
 // Your stats (the profile's Stats button): the record by Online / vs Computer / All, then the stats page (ui/screens/
@@ -190,7 +194,7 @@ export function renderProfile() {
 export function renderProfStats() {
   const p = prof || {}, u = p.user;
   if (!u || p.error) return renderProfile();
-  return page(toHub(p), 'Stats', esc(u.username || ''), `${recordCard(p, u, p.local, true)}${statsSections(u, p.local, 'You', p.view || 'online')}`, 'profstats');
+  return page(toHub(p), 'Stats', `${esc(u.username || '')} · ${joinedLine(u)}`, `${recordCard(p, u, p.local, true)}${statsSections(u, p.local, 'You', p.view || 'online')}`, 'profstats');
 }
 // Your friends (the profile's Friends button): the friend requests waiting, every friend with the record against them
 // (most played first) with a Challenge button beside each, a way to find more, and the Top opponents.

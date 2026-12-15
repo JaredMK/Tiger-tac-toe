@@ -68,7 +68,8 @@ test('the results: Rematch the one big panel, then Board, Menu and Share as smal
   assert.match(html, /<main class="scr win-scr cc loud win">/);
   assert.deepEqual(panels(html).map(p => p.act), ['rematch', 'review', 'menu', 'share-result'], 'Rematch first, then the small panels');
   assert.match(html, /class="pn y big" data-act="rematch"[^>]*><i class="ptag"[^>]*>again\?<\/i><b>Rematch!<\/b>/);
-  assert.match(html, /<span class="bbadge y why"[^>]*><span>Three in a row<\/span><\/span><span class="bbadge w fsq"[^>]*><span>3 squares to 1<\/span><\/span>/);
+  assert.match(html, /<div class="facts"><span class="bbadge w fsq"[^>]*><span>3 squares to 1<\/span><\/span>/);
+  assert.doesNotMatch(html, /Three in a row/, 'no "Three in a row" bubble: the board shows the line');
   assert.match(html, /<div class="cel win"/, 'the confetti'); assert.match(html, /class="ccrays"/, 'the rays');
   assert.doesNotMatch(html, /class="[^"]*\bsq\b/, 'no board-tile class on the results');
   state.winReason = 'resign'; state.cpu = 'X'; state.winner = 'O';

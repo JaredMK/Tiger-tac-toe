@@ -53,6 +53,8 @@ test('the card: total games, win rate, games together, Add friend, Full profile 
   assert.match(c, /<b>16<\/b><small>total games/, 'against people and the computer');
   assert.match(c, /<b>75%<\/b><small>win rate/);
   assert.match(c, /<b>3<\/b><small>games together/);
+  assert.match(c, /Your record vs them<\/small><b>2–1<\/b>/, 'wins–losses against them');
+  assert.match(c, /Joined Nov 2026/);
   assert.doesNotMatch(c, /games yet/);
   assert.deepEqual(acts(c), ['so-add', 'qp-full', 'qp-close', 'so-report']);
   assert.match(c, /data-act="so-add" data-uid="u9" data-name="Sam"/);
