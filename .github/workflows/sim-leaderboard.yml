@@ -1,5 +1,6 @@
 # Simulated players and games on STAGING's leaderboard (scripts/sim-leaderboard.js), to check the boards by eye.
-# Run it by hand from the Actions tab: "Simulate leaderboard (staging)" -> Run workflow.
+# Run it from the Actions tab ("Simulate leaderboard (staging)" -> Run workflow: GitHub offers that only once this file is on
+# main), or by pushing a change to scripts/sim-leaderboard.request on staging: its one word is the action (add, status, remove).
 #   add     replaces any earlier simulation with sim- accounts (Sim01..., SimFew, SimIdle, SimHidden, SimTieA/B, SimNew),
 #           their rated games over the past weeks, and a few real matches played through the server; prints the boards
 #   status  prints what the boards show and the rule checks
@@ -8,6 +9,9 @@
 name: Simulate leaderboard (staging)
 
 on:
+  push:
+    branches: [staging]
+    paths: [scripts/sim-leaderboard.request]
   workflow_dispatch:
     inputs:
       action:
@@ -66,4 +70,7 @@ jobs:
           PLAYERS: ${{ inputs.players }}
           GAMES: ${{ inputs.games }}
           REAL: ${{ inputs.real }}
-        run: node scripts/sim-leaderboard.js "$ACTION" --players "$PLAYERS" --games "$GAMES" --real "$REAL"
+        run: |
+          if [ -z "$ACTION" ]; then ACTION=$(tr -d '[:space:]' < scripts/sim-leaderboard.request); fi
+          case "$ACTION" in add|status|remove) ;; *) echo "::error::Unknown action '$ACTION'."; exit 1;; esac
+          node scripts/sim-leaderboard.js "$ACTION" --players "${PLAYERS:-60}" --games "${GAMES:-600}" --real "${REAL:-4}"
