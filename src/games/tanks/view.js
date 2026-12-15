@@ -33,7 +33,10 @@ export const replay = { synth: () => [] };                         // the draft 
 // tanks coming down onto the new ground; kick: the barrel's recoil; stuck: a turn sent and never answered is let go;
 // held, again: a stepper held down steps again after `held` ms, then every `again`.)
 export const TANKV = { reach: 46, every: 7, settle: 300, kick: 240, muzzle: 170, stuck: 8000, shake: 240, held: 380, again: 65 };
-let draft = null;                                                  // this phone's turn in the making: { sq, p, n, d, a, pw, sent }
+let draft = null;                                                  // this phone's turn in the making: { sq, k, p, n, d, a, pw, sent }
+// (k: the turn and the field it was drafted on. A drive left unfired is that turn's alone: back on a later turn, or once
+// the field has changed under it, the draft starts again from where the tank stands, its fuel full.)
+const draftKey = mini => `${state.id || ''}|${state.moves || 0}|${mini.h}|${mini.at.X},${mini.at.O}`;
 let src = null, hooked = false, drag = null, hold = null, swallow = 0;   // (hold: a stepper held down, stepping on; swallow: the click that ends such a hold is not one more step)
 const clamp = u => (u <= 0 ? 0 : u >= 1 ? 1 : u), ease = u => { const k = clamp(u); return 1 - (1 - k) * (1 - k); };
 const ix = p => (p === 'X' ? 0 : 1);
@@ -258,9 +261,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const c = tankCfg(mini), s = a && a.tk ? a.tk : null, o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
   const by = s ? a.by : rest ? rest.by : turn, mine = !view && !locked && !s && !d, T = s ? tankTimes(s) : null;
   if (draft && draft.sent && (s || performance.now() - draft.sent > TANKV.stuck)) draft = s ? null : Object.assign(draft, { sent: 0 });
-  if (mine && !(draft && draft.sq === state.zoom && draft.p === turn && draft.n === mini.n[turn])) {
+  if (mine && !(draft && draft.sq === state.zoom && draft.k === draftKey(mini) && draft.p === turn && draft.n === mini.n[turn])) {
     const sh = mini.sh && mini.sh[turn];
-    draft = { sq: state.zoom, p: turn, n: mini.n[turn], d: 0, a: sh ? sh[2] : mini.at[other(turn)] >= mini.at[turn] ? 55 : 125, pw: sh ? sh[3] : 60, sent: 0 };
+    draft = { sq: state.zoom, k: draftKey(mini), p: turn, n: mini.n[turn], d: 0, a: sh ? sh[2] : mini.at[other(turn)] >= mini.at[turn] ? 55 : 125, pw: sh ? sh[3] : 60, sent: 0 };
   }
   const tal = p => {
     const now = mini.hp[p], was = s ? s.hp0[ix(p)] : now, to = s ? Math.max(0, was - s.dmg[ix(p)]) : now, moved = was !== to;
