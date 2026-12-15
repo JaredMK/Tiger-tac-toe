@@ -218,6 +218,28 @@ test('a search already answered, or one that can only narrow a full answer, is a
   } finally { C.setCall(was); C.setFb(fb0); S.searchInput(''); }
 });
 
+test('one search on its way at a time: keys typed meanwhile wait, then only the latest is asked', async () => {
+  const C = await import('../../src/net/connect.js'), was = C.call, fb0 = C.fb;
+  C.setFb({ auth: {} });
+  signIn(); seed();
+  const asked = []; let out = 0, most = 0, free = null;
+  const ten = q => Array.from({ length: 10 }, (_, i) => ({ uid: 'u' + q + i, name: q + i }));
+  C.setCall(async (name, d) => { asked.push(d.q); out++; most = Math.max(most, out); await new Promise(ok => { free = ok; }); out--; return { ok: true, users: d.q === 'jar' ? [{ uid: 'j1', name: 'Jared' }] : ten(d.q) }; });
+  const wait = ms => new Promise(ok => setTimeout(ok, ms));
+  try {
+    S.searchInput('xy'); await wait(160);                          // (out, held)
+    S.searchInput('ja'); await wait(160);
+    S.searchInput('jar'); await wait(160);
+    assert.deepEqual(asked, ['xy'], 'nothing more while one is out');
+    free(); await wait(20);
+    assert.deepEqual(asked, ['xy', 'jar'], 'then the latest alone');
+    assert.equal(S.search.busy, true, 'the older answer never shown');
+    free(); await wait(20);
+    assert.equal(most, 1);
+    assert.equal(S.search.busy, false); assert.deepEqual(S.search.users.map(u => u.name), ['Jared']);
+  } finally { C.setCall(was); C.setFb(fb0); S.searchInput(''); }
+});
+
 test('push: the Notifications screen on the web says notifications are the app\'s; no test notification', () => {
   signIn(); seed();
   const pr = V.renderNotify();

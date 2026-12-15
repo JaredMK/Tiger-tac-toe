@@ -2117,8 +2117,10 @@ exports.unregisterPush = onCall(CALL, async req => {
 });
 // Find a player by the start of their username: at most SEARCH_MAX names (never yourself, never someone who blocked you).
 // The search (December 2026: about 5 s on staging, a cold start and five reads one after the other): kept warm (HOT), the
-// caller's name, the rate count and the lookup read together, then each hit's block and name together.
-exports.searchUsers = onCall(HOT, async req => {
+// caller's name, the rate count and the lookup read together, then each hit's block and name together. A whole CPU (as
+// move's): at a sixth of one an instance takes one call at a time, so a search typed while another was out met a cold
+// start (3-5 s); with one it takes many at once and each runs faster (about $4.40 a month more per environment).
+exports.searchUsers = onCall(Object.assign({ cpu: 1 }, HOT), async req => {
   const uid = await needAccount(req), q = SOC.searchKey((req.data || {}).q);
   if (!q) return { ok: true, users: [] };
   const [name, rate, snap] = await Promise.all([usernameOf(uid), rateOk('search', uid, SOC.SEARCH_PER_MIN), db.ref('usernames').orderByKey().startAt(q).endAt(q + '').limitToFirst(SOC.SEARCH_MAX + 1).get()]);

@@ -47,7 +47,7 @@ export let note = '';              // a line on the Play a Friend screen (a requ
 export let reportFor = null;       // the report dialog: { uid, name, where, ch, why, note, block, state: 'edit'|'busy'|'done'|'error' }
 let offs = [];
 
-export function socialReset() { searchMemo = new Map(); pend = {}; social = blank(); search = { q: '', busy: false, users: null, msg: '' }; sent = null; answering = null; drawing = null; note = ''; reportFor = null; offs = []; seenIn = new Set(); primed = false; }
+export function socialReset() { searchMemo = new Map(); searchOut = false; searchNext = null; pend = {}; social = blank(); search = { q: '', busy: false, users: null, msg: '' }; sent = null; answering = null; drawing = null; note = ''; reportFor = null; offs = []; seenIn = new Set(); primed = false; }
 // The account's nodes, followed while it is signed in (net/accounts.js onAuthUser: the offs go with its other listeners).
 export function listenSocial(uid) {
   const on = (path, key) => fb.m.onValue(fb.m.ref(fb.db, path), s => { social[key] = s.val() || {}; changed(key); }, () => {});
@@ -125,16 +125,34 @@ function searchCached(key) {
   }
   return null;
 }
+// One search on its way at a time (December 2026): keys typed while one is out wait for it, then only the latest goes (or
+// is answered from what came back). Two calls at once could meet a cold second instance: 3 to 5 s for the later one.
+let searchOut = false, searchNext = null;
 async function runSearch(key) {
+  if (searchOut) { searchNext = key; return; }
   const n = ++searchSeq;
+  searchOut = true;
   try {
     if (!(await connectQuiet())) throw new Error('offline');
     const r = await call('searchUsers', { q: key });
-    if (n !== searchSeq) return;
-    search.busy = false;
-    if (!r || !r.ok) { search.msg = WHY[r && r.reason] ? WHY[r.reason]('') : 'Try again.'; search.users = []; }
-    else { search.users = r.users || []; search.msg = search.users.length ? '' : 'No players found.'; searchMemo.set(key, { users: search.users, at: now() }); }
-  } catch (e) { if (n === searchSeq) { search.busy = false; search.users = []; search.msg = 'No connection. Try again.'; } }
+    if (r && r.ok) searchMemo.set(key, { users: r.users || [], at: now() });
+    if (n === searchSeq && !searchNext) {
+      search.busy = false;
+      if (!r || !r.ok) { search.msg = WHY[r && r.reason] ? WHY[r.reason]('') : 'Try again.'; search.users = []; }
+      else { search.users = r.users || []; search.msg = search.users.length ? '' : 'No players found.'; }
+    }
+  } catch (e) { if (n === searchSeq && !searchNext) { search.busy = false; search.users = []; search.msg = 'No connection. Try again.'; } }
+  searchOut = false;
+  const next = searchNext;
+  searchNext = null;
+  if (next) {
+    const cur = search.q.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (next === cur) {
+      const hit = searchCached(cur);
+      if (hit) { searchSeq++; search.busy = false; search.users = hit; search.msg = hit.length ? '' : 'No players found.'; }
+      else { runSearch(cur); return; }
+    }
+  }
   render();
 }
 
