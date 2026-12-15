@@ -19,6 +19,7 @@ import { askHtml, endKey } from '../acctask.js';
 import { DEMO, storeLink } from '../demo.js';
 import { h2hLine, seriesView } from '../series.js';
 import { headToHead } from '../../net/statscache.js';
+import { fxAttr } from '../fx.js';
 import { acct } from '../../net/accounts.js';
 import { lbVisible } from '../../net/releases.js';
 
@@ -202,8 +203,29 @@ function endScreen(w, title, why, acts) {
   return `<main class="scr win-scr cc loud ${m.list}">${netBar()}${celebrate(m.list)}<div class="win-card${isMM() ? ' mm' : ''}">
     <div class="endhero"><div class="winburst ccpunch">${endBurst(m)}</div>${hero}</div>
     <h1 class="endttl${shut ? ' cheer' : ''}">${bubble(title, '', 'ccpunch')}</h1>
-    <div class="endmid">${boardCard(w === 'draw' ? null : state.winLine)}<div class="facts">${facts}</div></div>
+    <div class="endmid">${boardCard(w === 'draw' ? null : state.winLine)}${factsBox(facts)}</div>
     ${acts == null ? `<div class="endgo">${againBtns()}</div>${DEMO ? storeLink('c', 7) : ''}${rematchNote()}${askHtml(endKey(state))}${smallRow()}` : acts}</div></main>`;   // (a guest's "Create an account", under Rematch: ui/acctask.js)
+}
+// The facts come in together (December 2026, Jared: the head-to-head still landed a second after the others): while
+// any is still on its way (a placeholder: the rating, the record against them) the whole box waits unseen, then all
+// pop in on the stagger from the moment the last arrived (its animations timed from that moment, fxAttr), or after
+// FACTS_WAIT_MS whatever has come.
+const FACTS_WAIT_MS = 2500;
+let factsAt = { key: null, t0: 0, at: null, timer: null };
+function factsBox(facts) {
+  const key = endKey(state), now = performance.now();
+  if (factsAt.key !== key) { clearTimeout(factsAt.timer); factsAt = { key, t0: now, at: null, timer: null }; }
+  if (factsAt.at == null) {
+    const waiting = / ph"/.test(facts) && now - factsAt.t0 < FACTS_WAIT_MS;
+    if (waiting) {
+      if (!factsAt.timer) factsAt.timer = setTimeout(() => { factsAt.timer = null; import('../render.js').then(m => m.render()); }, FACTS_WAIT_MS - (now - factsAt.t0) + 20);
+      return `<div class="facts fwait">${facts}</div>`;
+    }
+    clearTimeout(factsAt.timer); factsAt.timer = null;
+    factsAt.at = now - factsAt.t0 < 150 ? null : now;   // (ready on the screen's first draw: timed from the screen as ever)
+    if (factsAt.at == null) factsAt.at = 0;
+  }
+  return `<div class="facts"${factsAt.at ? fxAttr(factsAt.at) : ''}>${facts}</div>`;
 }
 export function renderWin(acts) {
   const w = state.winner;
