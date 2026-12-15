@@ -1,7 +1,8 @@
 'use strict';
 // Simulations: Stop Watch (slow, never part of npm test: `npm run sim -- stopwatch`). The computer against itself, 500
 // squares at Normal (the standard), then by setting and by level. The computer's counting error (a share of the target)
-// stands in for a person's: 5% at Normal, 3.5% at Hard, 7% at Easy.
+// stands in for a person's: 5% at Normal, 3.5% at Hard, 7% at Easy. With the 7/3/1 scoring (1%/3%/10%, December 2026):
+// Normal v Normal 3.3 turns each (median 3), first mover 51%; Hard v Normal and Normal v Easy about 64%.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { duel, line } = require('./duel.js');
