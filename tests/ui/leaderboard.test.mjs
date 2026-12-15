@@ -44,6 +44,10 @@ test('a player\'s tally: the week starts over, the games and rating carry on; li
   assert.deepEqual(L.lbRows('Sam', m, false, MON + 20), { all: null, week: null }, 'hidden: no rows');
 });
 
+test('the admin\'s weekly limit (admin/config/lb/cap): none by default; a whole number 1 to 50, anything else none', () => {
+  assert.equal(L.LB_CAP, 0);
+  for (const [v, want] of [[undefined, 0], [null, 0], [0, 0], [3, 3], [50, 50], [51, 0], [2.5, 0], ['3', 0], [-1, 0]]) assert.equal(L.lbCapOf(v), want, String(v));
+});
 test('the ranking: All time by rating, the idle and the new left out; This week by wins, then fewer losses; ties share', () => {
   const t = MON;
   const all = L.lbRank({ a: { name: 'A', elo: 1100, n: 9, at: t - D }, b: { name: 'B', elo: 1200, n: 9, at: t - 31 * D }, c: { name: 'C', elo: 1300, n: 4, at: t }, d: { name: 'D', elo: 1100, n: 5, at: t } }, 'all', t);
@@ -52,7 +56,7 @@ test('the ranking: All time by rating, the idle and the new left out; This week 
   assert.deepEqual(wk.map(r => [r.uid, r.rank]), [['b', 1], ['a', 2], ['c', 3]]);
 });
 
-test('the back-fill: every game between two accounts once, oldest first, three a week between the same two, no bots', () => {
+test('the back-fill: every game between two accounts once, oldest first, no bots; every game counts unless the admin set a weekly limit', () => {
   const g = (id, me, opp, res, at, mode = 'daily') => [id, { mode, side: 'X', opponent: { uid: opp }, result: res, date: at }];
   const hist = {
     a: Object.fromEntries([g('g1', 'a', 'b', 'win', MON + 1), g('g2', 'a', 'b', 'win', MON + 2), g('g3', 'a', 'b', 'win', MON + 3), g('g4', 'a', 'b', 'win', MON + 4), g('bot', 'a', 'b', 'win', MON + 5, 'match'), g('g5', 'a', 'z', 'win', MON + 6)]),
@@ -60,8 +64,11 @@ test('the back-fill: every game between two accounts once, oldest first, three a
   };
   const games = B.gamesOf(hist, new Set(['a', 'b']), new Set(['bot']));
   assert.deepEqual(games.map(x => x.id), ['g1', 'g2', 'g3', 'g4'], 'once each, the bot game and the guest left out');
-  const r = B.replay(games, L, MON + 10);
-  assert.equal(r.mine.a.n, 3, 'the fourth game against b this week is not counted');
+  const all = B.replay(games, L, MON + 10);
+  assert.equal(all.mine.a.n, 4, 'no limit by default: every game counts');
+  assert.deepEqual(all.pairs, { a_b: 4 });
+  const r = B.replay(games, L, MON + 10, 3);
+  assert.equal(r.mine.a.n, 3, 'a limit of 3: the fourth game against b this week is not counted');
   assert.equal(r.mine.a.w, 3); assert.equal(r.mine.b.l, 3);
   assert.ok(r.skill.a > 1000 && r.skill.b < 1000 && r.skill.a + r.skill.b === 2000);
   assert.deepEqual(r.pairs, { a_b: 3 });

@@ -4,13 +4,17 @@
 //   Super Chaos). A player is listed once they have LB_MIN rated games and only while their last one is under LB_IDLE_MS
 //   old (the rating is kept; one game brings them back).
 //   This week: wins against people this week, the week a New York ISO week (Monday 00:00 to Sunday 24:00 New York time).
-//   Both count at most LB_CAP games between the same two players a week (lbPair/{week}/{pair}).
+//   The admin may limit the games a week between the same two players that count (admin/config/lb/cap, Settings'
+//   Leaderboard card; lbPair/{week}/{pair} counts them); none set, or 0, counts every game (Jared, 2026-12-15).
 //   Rows: lbAll/{uid} { name, elo, n, at }, lbWeek/{week}/{uid} { name, w, l, d } (public to the signed in);
 //   lbMine/{uid} { wk, w, l, d, n, at, elo } (the owner's; the server's copy, so a player who hides and shows again keeps it).
 //   A player can hide from both boards (Settings: prefs/{uid}/lb false, functions/index.js lbShow).
 export const LB_MIN = 5;                          // rated games before the All time board lists a player
 export const LB_IDLE_MS = 30 * 86400000;          // no rated game for this long: off the All time board (rating kept)
-export const LB_CAP = 3;                          // games a week between the same two players that count
+export const LB_CAP = 0;                          // the default limit on games a week between the same two players: 0 = none
+export const LB_CAP_MAX = 50;
+// The limit as set (admin/config/lb/cap): a whole number 1 to LB_CAP_MAX, else no limit (0).
+export function lbCapOf(v) { return Number.isInteger(v) && v >= 1 && v <= LB_CAP_MAX ? v : LB_CAP; }
 export const LB_TOP = 50;                         // rows shown on each board
 
 const NY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });

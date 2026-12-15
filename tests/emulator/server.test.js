@@ -1283,20 +1283,25 @@ test('bots: never paired unasked (no hidden bots); a lone searcher who asks gets
   const rated = (await get(`games/${g.id}/pub/result`)).rated, sa = (await get(`games/${g.id}/pub`)).players.X.uid === a.uid ? 'X' : 'O';
   assert.deepEqual([rated[sa].before, rated[sa].after, rated[sa].delta, rated[sa].n], [1000, ska, ska - 1000, 1], 'the results screen\'s rating change, on the match\'s result');
   await denied(b.read(`lbMine/${a.uid}`), 'someone else\'s tally');
-  assert.equal(await get(`lbPair/${wk}/${E.lbPairKey(a.uid, b.uid)}`), 1, 'the weekly cap counts the pair');
+  assert.equal(await get(`lbPair/${wk}/${E.lbPairKey(a.uid, b.uid)}`), 1, 'the pair\'s games this week are counted');
+  const play = async () => { assert.equal((await a.call('findMatch', {})).status, 'searching'); const g = await pairUp(b, a); await b.call('resign', { game: g.id }); await recorded(g.id); return g; };
   await put(`lbPair/${wk}/${E.lbPairKey(a.uid, b.uid)}`, 3);
-  await put(`lbMine/${a.uid}/n`, 4);
-  const g2 = await (async () => { assert.equal((await a.call('findMatch', {})).status, 'searching'); return pairUp(b, a); })();
-  await b.call('resign', { game: g2.id }); await recorded(g2.id);
-  assert.equal(await get(`skill/${a.uid}`), ska, 'a fourth game between the two this week: the rating stays');
+  const g1 = await play();                                         // no limit set (the default): a fourth game between the two counts
+  assert.notEqual(await get(`skill/${a.uid}`), ska, 'no weekly limit by default: the fourth game moves the rating');
+  assert.equal((await a.read(`lbMine/${a.uid}`)).n, 2);
+  assert.ok((await get(`games/${g1.id}/pub/result`)).rated);
+  const sk2 = await get(`skill/${a.uid}`);
+  await put('admin/config/lb/cap', 3);                             // the admin's limit (Settings, Leaderboard): 3 a pair a week
+  const g2 = await play();
+  assert.equal(await get(`skill/${a.uid}`), sk2, 'past the admin\'s limit: the rating stays');
   assert.equal((await get(`games/${g2.id}/pub/result`)).unrated, true, 'and the results say it was not rated');
-  assert.equal((await a.read(`lbWeek/${wk}/${a.uid}`)).w, 0, 'and no win counted');
-  await put(`lbPair/${wk}/${E.lbPairKey(a.uid, b.uid)}`, 0);
-  const g3 = await (async () => { assert.equal((await a.call('findMatch', {})).status, 'searching'); return pairUp(b, a); })();
-  await b.call('resign', { game: g3.id }); await recorded(g3.id);
+  assert.equal((await a.read(`lbWeek/${wk}/${a.uid}`)).w, 1, 'and no win counted (the one before only)');
+  await put('admin/config/lb/cap', null);
+  await put(`lbMine/${a.uid}/n`, 4);
+  await play();
   const all = await b.read(`lbAll/${a.uid}`);
   assert.deepEqual([all.name, all.n, all.elo], ['Lonely_A', 5, await get(`skill/${a.uid}`)], 'the fifth rated game: on All time');
-  assert.equal((await a.read(`lbWeek/${wk}/${a.uid}`)).w, 1);
+  assert.equal((await a.read(`lbWeek/${wk}/${a.uid}`)).w, 2);
   // hiding from the boards (Settings): both rows go, the tally stays; showing again puts them back
   await denied(a.write(`prefs/${a.uid}/lb`, false), 'the choice is the server\'s to write');
   assert.equal((await a.call('lbShow', { on: false })).on, false);
@@ -1304,7 +1309,7 @@ test('bots: never paired unasked (no hidden bots); a lone searcher who asks gets
   assert.equal(await get(`prefs/${a.uid}/lb`), false);
   assert.equal((await a.read(`lbMine/${a.uid}`)).n, 5);
   await a.call('lbShow', { on: true });
-  assert.equal((await get(`lbAll/${a.uid}`)).n, 5); assert.equal((await get(`lbWeek/${wk}/${a.uid}`)).w, 1);
+  assert.equal((await get(`lbAll/${a.uid}`)).n, 5); assert.equal((await get(`lbWeek/${wk}/${a.uid}`)).w, 2);
   // asked for: the computer
   const c = await player('Lonely_C');
   const r = await soloUntilBot(c);

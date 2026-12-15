@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 // Back-fill the leaderboard (src/core/leaderboard.js) from the game history, once per environment (the Deploy workflow runs
-// it; meta/backfill/lb1 marks it done; the server keeps it from then on, a game at a time: functions/index.js rateGame).
+// it; meta/backfill/lb2 marks it done (lb1 was the first count, under a cap of 3; lb2 counts again under the admin's
+// limit, none by default: Jared, 2026-12-15); the server keeps it from then on, a game at a time: functions/index.js rateGame).
 // Every finished online game between two players with accounts (history/{uid}: Find Match, friend rooms, daily games; a
-// game against a bot never), in the order they ended, is played into the Elo ratings from 1000 with the same weekly cap
-// between two players: skill/{uid} (so Find Match's pairing reads the same rating), lbMine/{uid}, lbAll/{uid} and this
+// game against a bot never), in the order they ended, is played into the Elo ratings from 1000, with the admin's weekly
+// limit between two players if one is set (admin/config/lb/cap): skill/{uid} (so Find Match's pairing reads the same rating), lbMine/{uid}, lbAll/{uid} and this
 // week's lbWeek row. Ratings kept before (Find Match's alone) are replaced by the count over every game.
 //   node scripts/backfill-leaderboard.js [--force] [--dry]     (GOOGLE_APPLICATION_CREDENTIALS: a service-account key; TTC_PROJECT)
 const path = require('node:path');
@@ -12,7 +13,7 @@ const admin = require(path.join(__dirname, '..', 'functions', 'node_modules', 'f
 const R = require(path.join(__dirname, '..', 'functions', 'serverRules.js'));
 
 const PROJECT = process.env.TTC_PROJECT || 'tic-tac-chaos';
-const MARK = 'meta/backfill/lb1';
+const MARK = 'meta/backfill/lb2';
 const MODES = ['match', 'ranked', 'casual', 'friend', 'daily'];
 
 // The games to replay from every player's history ({ uid: { id: entry } }): one per id, both players named, oldest first.
@@ -29,12 +30,12 @@ function gamesOf(histories, named, bots) {
   }
   return [...games.values()].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
 }
-// Replays them: { skill, mine, pairs (this week's caps) }.
-function replay(games, L, t) {
+// Replays them: { skill, mine, pairs (this week's games a pair) }. cap: the limit a week between two (0: none).
+function replay(games, L, t, cap = L.LB_CAP) {
   const skill = {}, mine = {}, pairs = {}, wkNow = L.lbWeek(t);
   for (const g of games) {
     const wk = L.lbWeek(g.at), key = `${wk}/${L.lbPairKey(g.me, g.opp)}`;
-    if ((pairs[key] || 0) >= L.LB_CAP) continue;
+    if (cap && (pairs[key] || 0) >= cap) continue;
     pairs[key] = (pairs[key] || 0) + 1;
     const n = R.skillUpdate(skill[g.me], skill[g.opp], g.res === 'win' ? 1 : g.res === 'loss' ? 0 : 0.5);
     skill[g.me] = n.X; skill[g.opp] = n.O;
@@ -63,7 +64,8 @@ if (require.main === module) (async () => {
   const prefs = (await db.ref('prefs').get()).val() || {};
   const t = Date.now(), wk = L.lbWeek(t);
   const games = gamesOf(histories, new Set(Object.keys(names)), bots);
-  const { skill, mine, pairs } = replay(games, L, t);
+  const cap = L.lbCapOf((await db.ref('admin/config/lb/cap').get()).val());
+  const { skill, mine, pairs } = replay(games, L, t, cap);
   const up = {};
   let listed = 0;
   for (const [uid, m] of Object.entries(mine)) {
@@ -72,7 +74,7 @@ if (require.main === module) (async () => {
     if (rows.all) listed++;
   }
   for (const [k, v] of Object.entries(pairs)) up[`lbPair/${wk}/${k}`] = v;
-  console.log(`Leaderboard: ${games.length} games replayed, ${Object.keys(mine).length} players rated, ${listed} with ${L.LB_MIN}+ games.`);
+  console.log(`Leaderboard (${cap ? `${cap} a pair a week` : 'no weekly limit'}): ${games.length} games replayed, ${Object.keys(mine).length} players rated, ${listed} with ${L.LB_MIN}+ games.`);
   if (!dry) { if (Object.keys(up).length) await db.ref().update(up); await db.ref(MARK).set({ at: t, games: games.length, players: Object.keys(mine).length }); }
   await admin.app().delete();
 })().catch(e => { console.log('::error::' + e.message); process.exit(1); });

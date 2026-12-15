@@ -22,7 +22,7 @@ test('played through the rules: the cap, the boards and the edge accounts', asyn
   const p = plan({ t: T }), r = play(p, L, T);
   const per = {};
   for (const g of r.counted) { const k = L.lbWeek(g.at) + L.lbPairKey(g.a, g.b); per[k] = (per[k] || 0) + 1; }
-  assert.ok(Math.max(...Object.values(per)) <= L.LB_CAP, 'no pair counts more than 3 games a week');
+  assert.ok(Math.max(...Object.values(per)) <= 3, 'no pair counts more than 3 games a week');
   assert.strictEqual(per[L.lbWeek(T) + L.lbPairKey('sim-01', 'sim-02')], 3, 'Sim01 v Sim02: 5 played this week, 3 count');
   const rows = pre => Object.fromEntries(Object.entries(r.up).filter(([k, v]) => k.startsWith(pre) && v).map(([k, v]) => [k.slice(pre.length), v]));
   const all = L.lbRank(rows('lbAll/'), 'all', T), week = L.lbRank(rows(`lbWeek/${L.lbWeek(T)}/`), 'week', T);

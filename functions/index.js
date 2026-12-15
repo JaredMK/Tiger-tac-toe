@@ -1510,19 +1510,20 @@ async function finishGame(id) {
   await seenNow(['X', 'O'].filter(s => (!bg || pub.players[s].uid !== bg.bot) && (!friend || named[s])).map(s => 'u:' + pub.players[s].uid), t).catch(e => logger.error('seen', e));
   return true;
 }
-// The leaderboard's part of a finished game between two players with accounts (src/core/leaderboard.js): at most LB_CAP
-// games a week between the same two count; a counted one moves both Elo ratings (skill/{uid}, also Find Match's pairing),
-// each player's own tally (lbMine/{uid}) and their public rows (lbAll/{uid}, lbWeek/{week}/{uid}) unless they hid from the
-// boards (prefs/{uid}/lb false).
+// The leaderboard's part of a finished game between two players with accounts (src/core/leaderboard.js): every game counts,
+// unless the admin set a limit a week between the same two (admin/config/lb/cap; the pair's games counted in lbPair/{week}/{pair}); a counted
+// one moves both Elo ratings (skill/{uid}, also Find Match's pairing), each player's own tally (lbMine/{uid}) and their
+// public rows (lbAll/{uid}, lbWeek/{week}/{uid}) unless they hid from the boards (prefs/{uid}/lb false).
 async function rateGame(pub, st, t, names) {
   const ux = pub.players.X.uid, uo = pub.players.O.uid, wk = E.lbWeek(t);
-  let counted = false;
+  const cap = E.lbCapOf(await db.ref('admin/config/lb/cap').get().then(v => v.val()).catch(() => null));
+  let counted = false;                                          // (the pair's games counted always, so a limit set mid-week knows the week so far)
   await db.ref(`lbPair/${wk}/${E.lbPairKey(ux, uo)}`).transaction(n => {
     const c = Number.isInteger(n) ? n : 0;
-    counted = c < E.LB_CAP;
+    counted = !cap || c < cap;
     return counted ? c + 1 : undefined;
   }, undefined, false);
-  if (!counted) return { up: {}, rated: null };
+  if (!counted) return {};
   const read = p => db.ref(p).get().then(v => v.val());
   const [sx, so, mx, mo, hx, ho] = await Promise.all([read(`skill/${ux}`), read(`skill/${uo}`), read(`lbMine/${ux}`), read(`lbMine/${uo}`), read(`prefs/${ux}/lb`), read(`prefs/${uo}/lb`)]);
   const nx = R.skillUpdate(sx, so, st.winner === 'X' ? 1 : st.winner === 'O' ? 0 : 0.5);

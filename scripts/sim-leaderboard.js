@@ -22,6 +22,7 @@ const { PRODUCTION_PROJECT } = require('./build-site.js');
 const CFG = require('./env-config.js').CONFIGS.staging;
 
 const DAY = 86400000;
+const SIM_CAP = 3;                                           // the plan's own weekly limit between two, to show the rule (the server's is the admin's: admin/config/lb/cap)
 const MARK = 'meta/sim/leaderboard';
 const PREFIX = 'sim-';
 const isSim = uid => typeof uid === 'string' && uid.startsWith(PREFIX);
@@ -78,7 +79,7 @@ function play(p, L, t = Date.now()) {
   const wkNow = L.lbWeek(t);
   for (const g of p.games) {
     const wk = L.lbWeek(g.at), key = `${wk}/${L.lbPairKey(g.a, g.b)}`;
-    if ((pairs[key] || 0) >= L.LB_CAP) continue;
+    if ((pairs[key] || 0) >= SIM_CAP) continue;
     pairs[key] = (pairs[key] || 0) + 1;
     counted.push(g);
     const n = R.skillUpdate(skill[g.a], skill[g.b], g.res === 'win' ? 1 : g.res === 'loss' ? 0 : 0.5);
@@ -177,7 +178,7 @@ async function realGames(db, L, n) {
   let bad = 0;
   for (const [h, g] of pairs) {
     const [sh, sg, mh, mg] = await Promise.all([read(`skill/${h}`), read(`skill/${g}`), read(`lbMine/${h}`), read(`lbMine/${g}`)]);
-    const wk = L.lbWeek(Date.now()), cap = (await read(`lbPair/${wk}/${L.lbPairKey(h, g)}`)) || 0;
+    const wk = L.lbWeek(Date.now()), cap = (await read(`lbPair/${wk}/${L.lbPairKey(h, g)}`)) || 0, limit = L.lbCapOf(await read('admin/config/lb/cap')), under = !limit || cap < limit;
     const host = await session(h), guest = await session(g);
     const open = await call(host, 'openRoom', { setup: {} });
     const code = open && open.code;
@@ -191,12 +192,12 @@ async function realGames(db, L, n) {
     await db.ref(MARK + '/games').transaction(a => (a || []).concat(game));
     await call(guest, 'resign', { game });
     let after = null;
-    for (let i = 0; i < (cap < L.LB_CAP ? 40 : 6); i++) {   // (over the cap nothing changes: a short look is enough)                              // finishGame runs inside the call; give it a moment either way
+    for (let i = 0; i < (under ? 40 : 6); i++) {   // (over the cap nothing changes: a short look is enough)                              // finishGame runs inside the call; give it a moment either way
       const m = await read(`lbMine/${h}`);
       if (m && m.n !== (mh && mh.n)) { after = m; break; }
       await new Promise(r => setTimeout(r, 500));
     }
-    const expect = cap < L.LB_CAP ? R.skillUpdate(sh, sg, 1) : null;
+    const expect = under ? R.skillUpdate(sh, sg, 1) : null;
     const [nh, ng] = await Promise.all([read(`skill/${h}`), read(`skill/${g}`)]);
     const ok = expect ? after && Math.abs(nh - expect.X) < 1e-9 && Math.abs(ng - expect.O) < 1e-9 && after.n === (mh ? mh.n : 0) + 1 : nh === sh;
     if (!ok) bad++;

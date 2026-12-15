@@ -13,7 +13,7 @@ let P = null, PS = null;                                                   // sr
 let fb = null, user = null, flagged = null, view = { status: 'loading', error: '' };
 let ctl = { config: {}, secretsSet: {}, bots: {}, botStats: {}, alertLog: [], alertStats: {} }, testResult = null, keyMsg = '';
 // The defaults the server uses for anything not set (functions/bots.js).
-const DEF = { bots: { enabled: false, waitMin: 40, waitMax: 70, countInRecords: true, level: 'normal' }, alerts: { enabled: false, sms: false, email: true, phone: '', to: '', after: 5, cooldownMin: 30, gapMin: 3, dailyCap: 20 } };
+const DEF = { lb: { cap: 0 }, bots: { enabled: false, waitMin: 40, waitMax: 70, countInRecords: true, level: 'normal' }, alerts: { enabled: false, sms: false, email: true, phone: '', to: '', after: 5, cooldownMin: 30, gapMin: 3, dailyCap: 20 } };
 const cfgGet = (sec, k) => { const v = ((ctl.config || {})[sec] || {})[k]; return v === undefined || v === null || v === '' ? DEF[sec][k] : v; };
 // ---------- the dashboard's data and its one set of filters (December 2026) ----------
 // Everything the pages count is read once as rows (raw: matches mfacts/, Find Match searches finds/, devices/ and devlog/,
@@ -1221,7 +1221,9 @@ async function newsPublish(b, clear) {
 function lbCard() {
   const on = !!(ctl.features && ctl.features.leaderboard === true);
   return `<div class="card ctl" id="lbCard"><div class="row"><h2>Leaderboard</h2><label class="sw"><input type="checkbox" data-feat="leaderboard"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
-    <p class="note">Hidden: players see no trophy on the main menu, no leaderboard screen and no Leaderboard row in Settings; admins still see all of it, to test. Either way the server keeps recording every game against a person (ratings, this week's wins), so the boards are full the day you launch it. Takes effect at once on every open phone, the iOS app included (one with the leaderboard built in).</p></div>`;
+    <p class="note">Hidden: players see no trophy on the main menu, no leaderboard screen and no Leaderboard row in Settings; admins still see all of it, to test. Either way the server keeps recording every game against a person (ratings, this week's wins), so the boards are full the day you launch it. Takes effect at once on every open phone, the iOS app included (one with the leaderboard built in).</p>
+    <div class="fields"><label>Games a week against the same opponent that count ${numIn('lb', 'cap', 0, 50)}</label></div>
+    <p class="note">0 = no limit: every game against a person moves the rating and this week's wins (the default). A number stops two players pushing each other up by playing over and over: past it, games between those two that week leave the rating alone and the results say "weekly limit". Applies to games that finish from now on.</p></div>`;
 }
 async function saveFeat(el) {
   const k = el.dataset.feat;
