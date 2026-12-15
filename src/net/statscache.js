@@ -78,7 +78,7 @@ export function headToHead(them, key) {
   if (!them || !loggedIn() || !acct.user || them === acct.user.uid) return null;
   if (h2h.key !== key) {
     h2h = { key, them, rec: null };
-    for (const ms of [2500, 9000]) setTimeout(() => fetchH2H(them, key), ms);
+    for (const ms of [1200, 2500, 9000]) setTimeout(() => fetchH2H(them, key), ms);
   }
   return h2h.them === them ? h2h.rec : null;
 }

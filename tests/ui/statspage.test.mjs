@@ -163,6 +163,8 @@ test('the results show the rating change after a game against a person, only whi
   assert.match(ratingBadge(), /Rating <b class="rchg down">−12<\/b> \(\d+\)/, 'the change, then the new rating in brackets, from the first game');
   setRoom({ pub: pub({ winner: 'X', unrated: true }) });
   assert.match(ratingBadge(), /weekly limit/);
+  setRoom({ pub: pub({ winner: 'X' }) });
+  assert.match(ratingBadge(), /class="bbadge w rate ph"/, 'still being rated: an unseen badge keeps its place, so nothing moves when it lands');
   setRoom({ pub: Object.assign(pub({ winner: 'X' }), { players: { X: { uid: 'me', name: 'Jared' }, O: { uid: 'b', name: 'Computer', bot: true } } }) });
   assert.equal(ratingBadge(), '', 'never against the computer');
   state.online = null;

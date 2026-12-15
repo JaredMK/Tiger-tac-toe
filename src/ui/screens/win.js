@@ -91,8 +91,8 @@ function series() {
   return Object.assign(v, { meName, themName, decider: !v.over && v.me === 1 && v.them === 1 });
 }
 function seriesBadge(v) {
-  if (v.over) { const a = v.me > v.them, n = a ? v.meName : v.themName; return burstBadge(`${n} win${n === 'You' ? '' : 's'} the series ${Math.max(v.me, v.them)}–${Math.min(v.me, v.them)}`, 'y series', 5); }
-  return burstBadge(`Best of 3 · ${v.me}–${v.them}`, 'w series', 5);
+  if (v.over) { const a = v.me > v.them, n = a ? v.meName : v.themName; return burstBadge(`${n} win${n === 'You' ? '' : 's'} the series ${Math.max(v.me, v.them)}–${Math.min(v.me, v.them)}`, 'y series', 6); }
+  return burstBadge(`Best of 3 · ${v.me}–${v.them}`, 'w series', 6);
 }
 // The rating change (December 2026, Jared's ask): a finished online game between two people with accounts moves the
 // leaderboard rating (functions/index.js rateGame, put on the match's result as rated[side]); shown only while the
@@ -101,20 +101,24 @@ function seriesBadge(v) {
 export function ratingBadge() {
   if (!lbVisible() || !isMM() || !room || !room.pub || !room.pub.result) return '';
   const res = room.pub.result, me = state.online.me, opp = room.pub.players && room.pub.players[other(me)];
-  if (!opp || opp.bot) return '';
-  if (res.unrated) return burstBadge('Rating unchanged · weekly limit vs them', 'w rate', 7);
+  const ps = room.pub.players ? Object.values(room.pub.players) : [];
+  if (!opp || ps.some(p => !p || p.bot || !p.uid)) return '';   // (a bot or a guest in it: never rated)
+  if (res.unrated) return burstBadge('Rating unchanged · weekly limit vs them', 'w rate', 4);
   const r = res.rated && res.rated[me];
-  if (!r || !Number.isFinite(r.delta)) return '';
+  if (!r || !Number.isFinite(r.delta)) return ph('rate', 4);    // (the server's still rating it: its place kept, so nothing moves when it lands)
   const chg = `<b class="rchg ${r.delta >= 0 ? 'up' : 'down'}">${signed(r.delta)}</b>`;
-  return burstBadge(`Rating ${chg} (${r.after})`, 'w rate', 7);   // "Rating −17 (1023)": the change, then the new rating (Jared, December 2026)
+  return burstBadge(`Rating ${chg} (${r.after})`, 'w rate', 4);   // "Rating −17 (1023)": the change, then the new rating (Jared, December 2026)
 }
 // The head-to-head (online, an opponent with an account): "You lead Sam 7–4" (net/statscache.js headToHead).
 function h2hBadge() {
   if (!state.online || !room || !room.pub || !room.pub.players) return '';
   const opp = room.pub.players[other(state.online.me)];
   const line = opp && opp.uid ? h2hLine(esc(opp.name), headToHead(opp.uid, String(room.pub.created || '') + ':' + opp.uid)) : '';
-  return line ? burstBadge(line, 'w h2h', 6) : '';
+  return line ? burstBadge(line, 'w h2h', 5) : opp && opp.uid && acct.user && opp.uid !== acct.user.uid ? ph('h2h', 5) : '';
 }
+// A fact still on its way (the rating, the head-to-head): an unseen badge holding its place (December 2026, Jared: the late
+// one popped in and the others shuffled round it), filled in where it stands once it arrives.
+const ph = (cls, k) => burstBadge('&nbsp;', `w ${cls} ph`, k);
 const bigSub = v => (!v ? 'same again?' : v.over ? 'new series' : v.decider ? 'winner takes it' : 'best of 3');
 // The one big action (Comic Chaos's results: Rematch dominant): Find Match again after a matchmaking game; a friend
 // room's Rematch, which both players have to tap (the requester waits, and can cancel); a local match's Rematch.
@@ -192,7 +196,7 @@ function endScreen(w, title, why, acts) {
   const sv = acts == null ? series() : null;
   // The facts, top to bottom (December 2026, Jared): the rating change, the record against them, the squares (a series
   // running: its score in their place). No "Three in a row" bubble: the board shows the line; other reasons stay.
-  const facts = `${why && why !== LINE_WHY ? burstBadge(why, 'y why', 4) : ''}${ratingBadge()}${mmResult() || h2hBadge()}${sv ? seriesBadge(sv) : burstBadge(squaresFact(w), 'w fsq', 5)}`;
+  const facts = `${why && why !== LINE_WHY ? burstBadge(why, 'y why', 3) : ''}${ratingBadge()}${mmResult() || h2hBadge()}${sv ? seriesBadge(sv) : burstBadge(squaresFact(w), 'w fsq', 6)}`;
   return `<main class="scr win-scr cc loud ${m.list}">${netBar()}${celebrate(m.list)}<div class="win-card${isMM() ? ' mm' : ''}">
     <div class="endhero"><div class="winburst ccpunch">${endBurst(m)}</div>${hero}</div>
     <h1 class="endttl${shut ? ' cheer' : ''}">${bubble(title, '', 'ccpunch')}</h1>
