@@ -108,7 +108,7 @@ test("someone else's profile: their public record, no game history, no opponents
   assert.match(html, /<b>Zed_99<\/b><\/div>/);
   assert.doesNotMatch(html, /Player profile/, 'no "Player profile" under the name');
   assert.match(html, /<b>5-2-1<\/b>/, 'Find Match and friend games together');
-  assert.match(html, /Find Match 4-2-1 · Friends 1-0-0/);
+  assert.doesNotMatch(html, /Find Match 4-2-1|Friends 1-0-0/, 'no Find Match / Friends split any more (December 2026)');
   assert.match(html, /<p class="hint center ppriv">Game history and opponents are private\.<\/p>/);
   for (const s of ['prof-hist', 'del-account', 'logout', 'Top opponents', 'ptabs']) assert.doesNotMatch(html, new RegExp(s), s);
   acct.user = null; acct.profile = null; setProf(null);

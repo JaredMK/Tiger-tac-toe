@@ -1813,9 +1813,16 @@ button.qbtn.sm:active { transform: none; } button.qbtn.sm:active i { transform: 
 .pcard .ppct { align-items: flex-end; }
 .pcard .ppct b, .pcard .pfr b { font-family: var(--font-display); font-weight: 400; font-size: 24px; padding-top: 3px; }
 /* The score (the leaderboard's rating) under the win rate, in the same right-hand column; the record spans both rows */
-.pcard.rec:has(.pelo) .prec { grid-row: span 2; }
-.pcard .pelo { grid-column: 2; display: flex; flex-direction: column; align-items: flex-end; }
-.pcard .pelo b { font-family: var(--font-display); font-weight: 400; font-size: 24px; padding-top: 3px; }
+.pcard.p4c { display: block; padding: 12px 10px; }
+.pcard .p4 { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+.pcard .p4.n3 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.6fr) minmax(0, 1fr); }
+.pcard .p4s { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 4px; text-align: center; }
+.pcard .p4s + .p4s { border-left: 2px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.pcard .p4s b { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.05; padding-top: 3px; white-space: nowrap; max-width: 100%; }
+.pcard .p4s.wld b { font-size: clamp(16px, 7cqw, 26px); }
+.pcard .p4s small { white-space: nowrap; }
+.pcard.p4c { container-type: inline-size; }
+.pcard.p4c .pjoin { display: block; margin-top: 8px; text-align: center; }
 /* Top opponents (profile.js): always three rows of the same height, the empty ones blank, so nothing moves as it loads */
 .hh.hopp { flex: none; display: flex; justify-content: space-between; align-items: baseline; }
 .hh.hopp small { font-size: 13px; color: var(--muted); padding-right: 40px; }
