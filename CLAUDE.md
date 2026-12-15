@@ -240,7 +240,7 @@ Create src/games/<name>/ with rules.js, view.js, ai.js and meta.js, and register
 - My Stats' filter reads Online, vs Computer (the games played on this device while logged in: `localStats`, `localHistory`; the data keeps its old names) and All; every label for those games says "vs Computer", never "Local". The old ratings code stays off (RATINGS_ENABLED = false); the December 2026 leaderboard is its own (see Leaderboard).
 
 ## Updating the iOS app
-The app carries its own copy of the game: it never loads the site, so a deploy changes nothing on the phone until the app is rebuilt and run again. In the project's folder (Xcode may stay open):
+The app carries its own copy of the game: it never loads the site, so a deploy changes nothing on the phone until the app is rebuilt and run again. In the project's folder (if Xcode is open, it is quit first and opened again at the end: rewriting the project under an open Xcode crashed it, December 2026):
 ```bash
 npm run ios:update -- staging
 ```
@@ -250,10 +250,10 @@ npm run ios:update -- production
 ```
 `--open` opens the project in Xcode after; `--here` builds this folder's files as they are, with no git (a change not deployed yet). It fetches, switches this folder to the branch (`staging`, or `main` for production) and fast-forwards it, runs `npm ci` when the lock file changed, builds (`scripts/ios-build.js`: web files, project settings, `cap sync`) and checks the copy inside the Xcode project file by file (`scripts/ios-update.js`, `tests/server/ios-update.test.js`). It stops, touching nothing, at uncommitted changes outside `ios/`; the `ios/` files a build rewrites are put back first (a patch of them is kept in `.git/ios-update/`), so never edit the project's settings by hand in Xcode: they belong in `scripts/ios-setup.js`. It never pushes or releases.
 Then in Xcode (`ios/App/App.xcodeproj`, or `npx cap open ios`):
-1. If Xcode asks about files changed on disk, choose the version on disk (Revert / Use Version on Disk).
+1. Xcode reopens on the project (or open it: `--open`). If it still asks about files changed on disk, choose the version on disk.
 2. Plug in the phone and pick it in the device menu at the top (scheme App).
 3. Press Run (Cmd-R). It installs over the old app; no need to delete it or clean the build.
-4. In the game: Settings, at the bottom, "Build abc1234" is the commit `ios:update` printed.
+4. In the game: Report a problem, at the bottom in small text, "Build abc1234" is the commit `ios:update` printed.
 Caching (audited November 2026): no service worker, no `server.url` and no live-update plugin, and Capacitor answers every bundled file with `Cache-Control: no-cache`; nothing can keep an old game but an old bundle (`tests/server/ios-update.test.js` holds this). What did: a `main` nobody had pulled, and iCloud Drive: the project lived in ~/Documents and iCloud put an old build back into `ios/App/App/public` seconds after a new one was written (November 2026; `.nosync` folders were tried, then dropped). **Keep the project outside iCloud: `~/Developer/tiger-tac-toe`, never ~/Documents or the Desktop.** If Xcode ever still shows an old build: Product > Clean Build Folder, then Run. iCloud also leaves conflict copies ("client 2.js"): ignored by git, dropped from the app's build (`build-app.js` `dropConflictCopies`).
 
 ## Workflow

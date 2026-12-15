@@ -51,9 +51,27 @@ function copyProblems(out, pub, env, sha) {
   return bad;
 }
 
+// Xcode must be closed while the project is rewritten: with the project open, the git checkout of ios/ and cap sync
+// (Package.swift and the symlinked Swift packages) pull its Swift packages out from under it, and Xcode 26 stops on an
+// assertion (IDESwiftPackageBuildable, December 2026: a crash on every update). So Xcode is asked to quit first (it saves
+// as it goes) and opened again after if it was open, or with --open. Nothing is touched if it will not quit.
+function xcodeRunning() {
+  if (process.platform !== 'darwin') return false;
+  try { execFileSync('pgrep', ['-x', 'Xcode'], { stdio: 'ignore' }); return true; } catch (e) { return false; }
+}
+function quitXcode() {
+  if (!xcodeRunning()) return false;
+  console.log('\nXcode is open: quitting it while the project is rewritten (it opens again at the end).');
+  try { execFileSync('osascript', ['-e', 'tell application "Xcode" to quit'], { stdio: 'ignore', timeout: 60000 }); } catch (e) { /* checked below */ }
+  for (let i = 0; i < 60 && xcodeRunning(); i++) execFileSync('sleep', ['0.5']);
+  if (xcodeRunning()) throw new Error('Xcode did not quit (a dialog waiting, or a build running?): quit it yourself and run this again. Nothing was touched.');
+  return true;
+}
+
 function main() {
   const { env, open, here } = parseArgs(process.argv.slice(2)), branch = BRANCH[env], remote = process.env.DEPLOY_REMOTE || 'origin';
   const git = (...a) => execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
+  let wasOpen = false;
   const run = cmd => { console.log(`\n$ ${cmd}`); execSync(cmd, { cwd: ROOT, stdio: 'inherit' }); };
   if (!here) {
     console.log(`\n$ git fetch ${remote}`);
@@ -66,6 +84,7 @@ function main() {
     let local = null;
     try { local = git('rev-parse', '-q', '--verify', `refs/heads/${branch}`); } catch (e) { /* not here yet: the checkout makes it */ }
     if (local && git('merge-base', local, tip) !== local) throw new Error(`the local ${branch} has commits ${tip} does not (push them, or build the folder as it is with --here). Nothing was touched.`);
+    wasOpen = quitXcode();
     if (ios.length) {
       const dir = path.resolve(ROOT, git('rev-parse', '--git-path', 'ios-update'));
       fs.mkdirSync(dir, { recursive: true });
@@ -77,7 +96,7 @@ function main() {
     if (git('rev-parse', '--abbrev-ref', 'HEAD') !== branch) git('checkout', '-q', branch);
     git('merge', '-q', '--ff-only', tip);
     console.log(`On ${branch} at ${git('log', '-1', '--format=%h %s').slice(0, 100)}`);
-  } else console.log(`Building the folder as it is (${git('rev-parse', '--abbrev-ref', 'HEAD')}): not necessarily what ${env} has.`);
+  } else { wasOpen = quitXcode(); console.log(`Building the folder as it is (${git('rev-parse', '--abbrev-ref', 'HEAD')}): not necessarily what ${env} has.`); }
   // the packages the lock file names
   const lock = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'package-lock.json'))).digest('hex'), mark = path.join(ROOT, 'node_modules', '.ttc-lock');
   if (!fs.existsSync(mark) || fs.readFileSync(mark, 'utf8') !== lock) { run('npm ci --no-audit --no-fund'); fs.writeFileSync(mark, lock); }
@@ -85,8 +104,8 @@ function main() {
   const sha = git('rev-parse', 'HEAD'), bad = copyProblems(OUT, PUBLIC, env, sha);
   if (bad.length) throw new Error(`the copy inside the Xcode project is not this build (${bad.length}; run it again):\n  ${bad.slice(0, 10).join('\n  ')}`);
   const v = fs.readFileSync(path.join(ROOT, 'src', 'core', 'client.js'), 'utf8').match(/CLIENT_VERSION = '([\d.]+)'/)[1];
-  console.log(`\nChecked: the Xcode project holds ${env} ${v}, build ${sha.slice(0, 7)}. Now press Run in Xcode; the game's Settings then say "Build ${sha.slice(0, 7)}".`);
-  if (open) run('npx cap open ios');
+  console.log(`\nChecked: the Xcode project holds ${env} ${v}, build ${sha.slice(0, 7)}. Now press Run in Xcode; the bottom of Report a problem then says "Build ${sha.slice(0, 7)}".`);
+  if (open || wasOpen) run('npx cap open ios');
 }
 module.exports = { parseArgs, splitChanges, copyProblems };
 if (require.main === module) try { main(); } catch (e) { console.error(`\nios:update: ${String(e.stderr || '').trim() || e.message}`); process.exit(1); }
