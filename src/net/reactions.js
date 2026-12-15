@@ -16,7 +16,7 @@ import { KEY } from '../ui/config.js';
  * other player's latest one on its node: opening the game shows it once if it came while this phone was away
  * (within RX_KEEP_MS), the moment last seen kept per game on the device (KEY + '.rxseen'). ----- */
 export const REACTS = [['👋', 'Wave'], ['😂', 'Laugh'], ['😮', 'Wow'], ['😤', 'Huff'], ['👏', 'Clap'], ['🔥', 'Fire']];
-const RX_COOL_MS = 2000, RX_SHOW_MS = 2500, RX_KEEP_MS = 3 * 86400000, RX_SEEN_MAX = 60;
+const RX_COOL_MS = 2000, RX_KEEP_MS = 3 * 86400000, RX_SEEN_MAX = 60;
 export let reactUnsub = null, rx = freshRx();
 function freshRx() { return { last: null, tray: false, card: null, seen: null, ready: false, pending: false, until: 0, mute: false, hide: null, cool: null }; }
 export const reactOn = () => !!state.online && !!mySide() && ['board', 'mini'].includes(state.screen);
@@ -61,13 +61,21 @@ function onReacts(v) {
   showReact(opp, Number(r.e));
   SND.play('pop');
 }
-// One bubble at a time: a new reaction replaces the one on show. It is hidden after RX_SHOW_MS.
+// One bubble at a time: a new reaction replaces the one on show. It stays until the next player's turn is over
+// (Jared, December 2026): once a turn of the sender's opponent has ended, the turn passing back to the sender
+// (`reactTurn`, from every render). Sent on the sender's own turn, it stays through the other's turn; sent on the
+// other's turn, until that turn ends.
 function showReact(side, e) {
   clearTimeout(rx.hide);
-  const at = performance.now();
-  rx.card = { side, e: REACTS[e][0], at };
-  rx.hide = setTimeout(() => { if (rx.card && rx.card.at === at) { rx.card = null; render(); } }, RX_SHOW_MS);
+  rx.card = { side, e: REACTS[e][0], at: performance.now(), turn: state.turn };
   render();
+}
+export function reactTurn() {
+  const c = rx.card;
+  if (!c || state.turn === c.turn) return;
+  const ended = c.turn === other(c.side) && state.turn === c.side;
+  c.turn = state.turn;
+  if (ended) rx.card = null;
 }
 // Our own: shown at once (the pop is ours to play), then written. The button stays greyed until the write is
 // in and the cooldown is over, so the rules never see two inside the two seconds.

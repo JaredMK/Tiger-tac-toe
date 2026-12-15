@@ -1,5 +1,5 @@
 // Reactions in daily games (December 2026): the dock shows in a daily game as in a live one, and the other player's
-// reaction sent while this phone was away shows once as the game opens (not twice, not when old, not in a live game).
+// reaction sent while this phone was away shows once as the game opens (not twice, not when old, not in a live game); a reaction stays until the next player's turn is over.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -48,5 +48,19 @@ test('daily: an old one is not shown; a live game never replays one on opening',
   assert.equal(R.rx.card, null);
   feed({ O: { e: 4, t: Date.now() } });
   assert.equal(R.rx.card && R.rx.card.e, R.REACTS[4][0], 'a new one while there shows');
+  R.stopReacts();
+});
+
+test('a reaction stays until the next player\'s turn is over', () => {
+  enter('g4', 'friend')();
+  feed(null); state.turn = 'O';                      // O reacts on its own turn: kept through X's turn
+  feed({ O: { e: 3, t: Date.now() } });
+  R.reactTurn(); assert.ok(R.rx.card);
+  state.turn = 'X'; R.reactTurn(); assert.ok(R.rx.card, 'through the next player\'s turn');
+  state.turn = 'O'; R.reactTurn(); assert.equal(R.rx.card, null, 'gone once that turn is over');
+  state.turn = 'X';                                  // O reacts on X's turn: kept until X's turn ends
+  feed({ O: { e: 1, t: Date.now() + 5 } });
+  R.reactTurn(); assert.ok(R.rx.card);
+  state.turn = 'O'; R.reactTurn(); assert.equal(R.rx.card, null);
   R.stopReacts();
 });
