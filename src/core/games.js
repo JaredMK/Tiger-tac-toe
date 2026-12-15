@@ -53,12 +53,26 @@ export function restrictGames(games, allowed) {
 // before (newly released, back from Deprioritized) is turned on, as the friend set's are. A setup from before gseen,
 // whose released games were switched off by the deal itself: the visible games that are off are turned on once, where
 // at most a quarter of them are off (a few, as a release leaves them; more were the player's own choice and stay).
-export function freshGames(setup, vis) {
+// A RELEASE turns a game on too (December 2026, Jared: "a game should be selected by default once it's released"): an admin
+// saw it as Testing long before, so it was not new to gseen. setup.grel keeps each released game's release moment as last
+// seen (releaseAt/{type}, ms, the server's, `at`); a game whose moment is new to it is turned on. A setup from before grel:
+// the games released in the last week (NEW_MS) are turned on once.
+export function freshGames(setup, vis, at, now = Date.now()) {
   if (!setup || !setup.games || typeof setup.games !== 'object' || !Array.isArray(vis)) return setup;
   const seen = Array.isArray(setup.gseen) ? new Set(setup.gseen) : null;
   if (seen) { for (const t of vis) if (!seen.has(t)) setup.games[t] = true; }
   else { const off = vis.filter(t => !setup.games[t]); if (off.length * 4 <= vis.length) for (const t of off) setup.games[t] = true; }
   setup.gseen = [...new Set([...(seen || []), ...vis])];
+  if (at && typeof at === 'object') {
+    const had = setup.grel && typeof setup.grel === 'object' ? setup.grel : null, grel = {};
+    for (const t of vis) {
+      const a = Number(at[t]);
+      if (!(a > 0)) continue;
+      grel[t] = a;
+      if (had ? had[t] !== a : now - a < NEW_MS) setup.games[t] = true;
+    }
+    setup.grel = grel;
+  }
   return setup;
 }
 // The Game lineup (the main menu's card, ui/lineup.js): what is in rotation on a platform and what is coming soon.

@@ -10,7 +10,7 @@ import { other } from '../../core/util.js';
 import { GAMES, INFO, NO_SAME_PHONE, SC_ONLY, TYPES } from '../../games/index.js';
 import { connected } from '../../net/connect.js';
 import { noticeSeq } from '../../net/moves.js';
-import { chaosBadge, chaosVisible, friendOff, friendTypes, scPicked, testBadge, visibleTypes } from '../../net/releases.js';
+import { chaosBadge, chaosVisible, friendOff, friendTypes, releaseAt, scPicked, testBadge, visibleTypes } from '../../net/releases.js';
 import { dbSetup, isHost, net, starting } from '../../net/room.js';
 import { advOpen, app, esc, save, state } from '../app.js';
 import { CHEV, ICONS, gameIcon, toon, toonT } from '../art.js';
@@ -55,7 +55,7 @@ function timerRows(cur) {
 export function renderSetup() {
   const s = state.setup;
   if (!isHost() && s.vs !== 'cpu' && s.vs !== 'same') s.vs = 'cpu';   // (Play Computer or Same phone, restored December 2026)
-  if (!isHost() && s.vs === 'cpu') freshGames(s, visibleTypes());   // (a game released since the checklist last offered it: on)
+  if (!isHost() && s.vs === 'cpu') freshGames(s, visibleTypes(), releaseAt);   // (a game released since the checklist last offered it: on)
   const G = gmap(), VT = setupTypes(), on = VT.filter(t => G[t]).length;   // (an admin-only game does not exist here for anyone but the admin)
   const host = isHost();
   const sc = chaosSetup();

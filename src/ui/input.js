@@ -22,7 +22,7 @@ import {
 import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, onIntroClosed, openFind, resignMM, resumeMatch, search, showSides, startSearch } from '../net/matchmaking.js';
 import { attemptMove, dbOpen, setTapEl, tapEl } from '../net/moves.js';
 import { reactCooling, rx, sendReact } from '../net/reactions.js';
-import { friendPick, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
+import { friendPick, releaseAt, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
   applyMatch, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
@@ -167,7 +167,7 @@ export function playStarter(coach, then, quiet) {   // (quiet: no side reveal: t
 export function playComputer(then) {
   const name = (loggedIn() ? acct.profile.username : '') || 'You';
   setMode('classic');
-  const s = state.setup, vis = visibleTypes(), keep = freshGames(s, vis).games;
+  const s = state.setup, vis = visibleTypes(), keep = freshGames(s, vis, releaseAt).games;
   s.games = restrictGames(Object.assign({}, keep), vis);       // never a game this player may not see (on a copy: the checklist keeps the rest as it was)
   prepDeal(state);                                            // (the games dealt here lately last: ui/rotation.js)
   let ok; try { ok = startCpu(state, RNG, name); } finally { s.games = keep; }

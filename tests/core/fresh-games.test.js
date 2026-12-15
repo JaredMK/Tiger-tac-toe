@@ -35,3 +35,20 @@ test('a setup from before: a few released games left off by the old deal are tur
   assert.deepEqual(vis.filter(t => mine.games[t]), ['a', 'b', 'c']);
   assert.ok(Array.isArray(mine.gseen));
 });
+
+test('a game released turns on even when the checklist already offered it (an admin saw it in Testing)', () => {
+  const now = 1e12, s = { games: { a: true, b: false }, gseen: ['a', 'b'], grel: { a: 5 } };
+  freshGames(s, ['a', 'b'], { a: 5 }, now);
+  assert.equal(s.games.b, false);                               // not released: the admin's own untick stands
+  freshGames(s, ['a', 'b'], { a: 5, b: now - 1000 }, now);
+  assert.equal(s.games.b, true);                                // released now: on
+  s.games.b = false;
+  freshGames(s, ['a', 'b'], { a: 5, b: now - 1000 }, now);
+  assert.equal(s.games.b, false);                               // unticked after the release: the player's choice
+});
+
+test('a setup from before grel: games released in the last week turn on once, older ones stay as they are', () => {
+  const now = 1e12, s = { games: { a: false, b: false }, gseen: ['a', 'b'] };
+  freshGames(s, ['a', 'b'], { a: now - 30 * 86400000, b: now - 86400000 }, now);
+  assert.deepEqual(s.games, { a: false, b: true });
+});
