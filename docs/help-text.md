@@ -768,7 +768,7 @@ Lineup card: Drag to fly while your ship fires by itself. Blast jellies, darts a
 
 ## Stop Watch [stopwatch]
 Category: More skill
-Play: You get a target time. Tap Start: the watch counts up, then fades away after {fadeSecs}. Tap when you think the target has come. Within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.
+Play: You get a target time. Tap Start: the watch counts up, then fades away after {fadeSecs}. Tap when you think the target has come. Within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.{perfectText}
 Win: First to {goal} points.{evenText}
 Lineup card: The watch fades after 2 seconds. Tap when you think the target time has come. Closest scores most.
 

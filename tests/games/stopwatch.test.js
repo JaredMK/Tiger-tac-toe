@@ -1,4 +1,4 @@
-// Stop Watch (games/stopwatch): the target per attempt, the bands by share of the target, the move's checks, first to
+// Stop Watch (games/stopwatch): the target per attempt, the bands by share of the target, a perfect time, the move's checks, first to
 // the goal, equal turns (the answer: more points, then the nearer tap, else a draw; never answered: the leader's), the
 // public view, the flash, the computer by level.
 const test = require('node:test');
@@ -26,13 +26,22 @@ test('stopwatch: a whole-second target per attempt in range, the same on every p
   }
   assert.ok(same < 40, `X and O drew the same ${same} times in 200`);
 });
-test('stopwatch: bands by share of the target: 1% 3, 5% 2, 10% 1, else nothing; no tap nothing', () => {
+test('stopwatch: bands by share of the target: 1% 7, 3% 3, 10% 1, else nothing; no tap nothing', () => {
   const c = R.stwCfg(fresh());
   const pts = (target, ms) => R.stwPts(c, R.stwBand(c, R.stwOff(target, ms)));
-  assert.equal(pts(11, 10960), 3); assert.equal(pts(11, 11110), 3); assert.equal(pts(11, 10890), 3);   // 0.4%, 1.0%, 1.0%
-  assert.equal(pts(11, 10450), 2); assert.equal(pts(11, 10440), 1); assert.equal(pts(11, 11550), 2); assert.equal(pts(11, 10400), 1); assert.equal(pts(11, 9900), 1);
+  assert.equal(pts(11, 10960), 7); assert.equal(pts(11, 11110), 7); assert.equal(pts(11, 10890), 7);   // 0.4%, 1.0%, 1.0%
+  assert.equal(pts(11, 10670), 3); assert.equal(pts(11, 10660), 1); assert.equal(pts(11, 11330), 3); assert.equal(pts(11, 10400), 1); assert.equal(pts(11, 9900), 1);
   assert.equal(pts(11, 9800), 0); assert.equal(pts(11, null), 0);
-  assert.equal(pts(5, 5050), 3); assert.equal(pts(15, 15150), 3); assert.equal(pts(15, 15160), 2);
+  assert.equal(pts(5, 5050), 7); assert.equal(pts(15, 15150), 7); assert.equal(pts(15, 15160), 3);
+});
+test('stopwatch: a perfect time (to the hundredth) takes the square at once, an answer owed or not; off, it scores as the best band', () => {
+  assert.ok(R.stwPerfect(10, 10000) && R.stwPerfect(10, 10004) && R.stwPerfect(10, 9995)); assert.ok(!R.stwPerfect(10, 10005) && !R.stwPerfect(10, 9994) && !R.stwPerfect(10, null));
+  let m = fresh(), r = R.apply(m, 'X', { ms: R.stwTarget(m, 'X') * 1000 + 3 });
+  assert.deepEqual([r.outcome, r.note, m.last.perfect, m.pts.X], ['win', 'perfect', true, 7]);
+  m = fresh(); R.apply(m, 'X', near(m, 'X')); R.apply(m, 'O', near(m, 'O')); assert.equal(R.apply(m, 'X', near(m, 'X')).note, 'reached');
+  r = R.apply(m, 'O', { ms: R.stwTarget(m, 'O') * 1000 }); assert.deepEqual([r.outcome, r.note, r.winner], ['win', 'perfect', undefined]);
+  m = fresh({ perfect: 'off' }); r = R.apply(m, 'X', { ms: R.stwTarget(m, 'X') * 1000 }); assert.deepEqual([r.outcome, m.pts.X, !!m.last.perfect], ['continue', 7, false]);
+  assert.match(M.explainVars({}).perfectText, /exact time/); assert.equal(M.explainVars({ perfect: 'off' }).perfectText, '');
 });
 test('stopwatch: the move is { ms } or { ms: null } within the target and 3 s; anything else refused', () => {
   const m = fresh(), t = R.stwTarget(m, 'X');
@@ -40,30 +49,31 @@ test('stopwatch: the move is { ms } or { ms: null } within the target and 3 s; a
   assert.equal(R.apply(JSON.parse(JSON.stringify(m)), 'X', { ms: null }).ok, true);
   assert.equal(R.apply(JSON.parse(JSON.stringify(m)), 'X', { ms: t * 1000 + 3000 }).ok, true);
 });
-const perfect = (m, p) => ({ ms: R.stwTarget(m, p) * 1000 });
+const near = (m, p) => ({ ms: R.stwTarget(m, p) * 1000 + 30 });   // within 1% (never perfect): the best band, 7 points
 test('stopwatch: first to 9 wins outright when the other has had as many attempts (equal turns off: at once)', () => {
   const m = fresh({ even: 'off' });
-  for (let i = 0; i < 2; i++) assert.equal(R.apply(m, 'X', perfect(m, 'X')).outcome, 'continue');
-  const r = R.apply(m, 'X', perfect(m, 'X')); assert.equal(r.outcome, 'win'); assert.equal(m.pts.X, 9);
-  assert.deepEqual([m.last.target * 1000, m.last.band, m.last.pts, m.last.from, m.last.to], [m.last.ms, 0, 3, 6, 9]);
+  assert.equal(R.apply(m, 'X', near(m, 'X')).outcome, 'continue');
+  const r = R.apply(m, 'X', near(m, 'X')); assert.equal(r.outcome, 'win'); assert.equal(m.pts.X, 14);
+  assert.deepEqual([m.last.target * 1000 + 30, m.last.band, m.last.pts, m.last.from, m.last.to], [m.last.ms, 0, 7, 7, 14]);
 });
 test('stopwatch: equal turns: the leader waits; the answer passes, holds, ties on the nearer tap, or a draw; unanswered: the leader takes it', () => {
-  const play = (o) => {                                           // X to 9 in three, O to 6 in two, then O's answer
-    const m = fresh();
-    R.apply(m, 'X', perfect(m, 'X')); R.apply(m, 'O', perfect(m, 'O')); R.apply(m, 'X', perfect(m, 'X')); R.apply(m, 'O', perfect(m, 'O'));
-    const r = R.apply(m, 'X', perfect(m, 'X')); assert.equal(r.note, 'reached'); assert.deepEqual(m.final, { by: 'X', pts: 9, off: 0 });
+  const T = { tMin: 10, tMax: 10 };
+  const play = (o) => {                                           // X to 14 in two, O to 7 in one, then O's answer
+    const m = fresh(T);
+    R.apply(m, 'X', near(m, 'X')); R.apply(m, 'O', near(m, 'O'));
+    const r = R.apply(m, 'X', near(m, 'X')); assert.equal(r.note, 'reached'); assert.deepEqual(m.final, { by: 'X', pts: 14, off: 0.3 });
     assert.ok(R.stwWaits(m, 'X')); return [m, o(m)];
   };
-  let [m, r] = play(m => R.apply(m, 'O', perfect(m, 'O'))); assert.deepEqual([r.outcome, r.note, r.winner], ['draw', 'tie', undefined]);
-  [m, r] = play(m => { const t = R.stwTarget(m, 'O'); return R.apply(m, 'O', { ms: t * 1000 + 50 }); });   // 9 too, but further off
-  assert.deepEqual([r.outcome, r.note, r.winner], ['win', 'held', 'X']);
+  let [m, r] = play(m => R.apply(m, 'O', near(m, 'O'))); assert.deepEqual([r.outcome, r.note, r.winner], ['draw', 'tie', undefined]);
+  [m, r] = play(m => R.apply(m, 'O', { ms: 10050 })); assert.deepEqual([r.outcome, r.note, r.winner], ['win', 'held', 'X']);   // 14 too, but further off
+  [m, r] = play(m => R.apply(m, 'O', { ms: 10010 })); assert.deepEqual([r.outcome, r.note, r.winner], ['win', 'passed', undefined]);   // 14 too, nearer
   [m, r] = play(m => R.apply(m, 'O', { ms: null })); assert.deepEqual([r.outcome, r.note, r.winner], ['win', 'held', 'X']);
   [m, r] = play(m => R.apply(m, 'X', 'claim')); assert.deepEqual([r.outcome, r.note], ['win', 'unanswered']);
   // passed: O ahead on points
-  const m2 = fresh({ goal: 4 });
-  R.apply(m2, 'X', perfect(m2, 'X')); R.apply(m2, 'O', perfect(m2, 'O'));
-  const t = R.stwTarget(m2, 'X'); assert.equal(R.apply(m2, 'X', { ms: Math.round(t * 1000 * 1.08) }).note, 'reached');   // 3 + 1 = 4
-  assert.deepEqual(R.apply(m2, 'O', perfect(m2, 'O')).note, 'passed');                                                   // 3 + 3 = 6
+  const m2 = fresh({ goal: 4, tMin: 10, tMax: 10 });
+  R.apply(m2, 'X', { ms: 10200 }); R.apply(m2, 'O', { ms: 10200 });                                                      // 3 each
+  assert.equal(R.apply(m2, 'X', { ms: 10800 }).note, 'reached');                                                         // 3 + 1 = 4
+  assert.deepEqual(R.apply(m2, 'O', near(m2, 'O')).note, 'passed');                                                      // 3 + 7 = 10
 });
 test('stopwatch: the public view and the flash carry the result, never more', () => {
   const m = fresh(); R.apply(m, 'X', { ms: 4000 });
@@ -75,7 +85,7 @@ test('stopwatch: the computer taps near the target, Hard nearer than Normal near
   const err = level => { let s = 0; const N = 2000; for (let i = 0; i < N; i++) { const m = fresh(null, 'ai' + i), t = R.stwTarget(m, 'X'), mv = A.best(m, 'X', E.makeRng('r' + i), null, { level }).move; s += Math.abs(mv.ms - t * 1000) / (t * 10); } return s / N; };
   const h = err('hard'), n = err('normal'), e = err('easy');
   assert.ok(h < n && n < e, `${h} ${n} ${e}`); assert.ok(n > 3 && n < 5, `normal ${n}`);
-  const m = fresh(); m.final = { by: 'O', pts: 9, off: 0 }; assert.equal(A.best(m, 'O', E.makeRng('c')).move, 'claim'); assert.equal(A.needs(m, 'O'), 1);
+  const m = fresh(); m.final = { by: 'O', pts: 14, off: 0.3 }; assert.equal(A.best(m, 'O', E.makeRng('c')).move, 'claim'); assert.equal(A.needs(m, 'O'), 1);
   assert.ok(A.needs(fresh(), 'X') > 3);
 });
 test('stopwatch: whole squares at random end, winnable alone', () => {

@@ -7,7 +7,7 @@
 // early · +3"), the points filling in; the attempt goes in once the result has been on show (STW.show). No tap: the
 // watch stops by itself STW.late past the target. Someone else's attempt plays from the move: the watch counting from
 // Start to their tap, fading at the same moment, the beat and the reveal.
-import { STW, stwBand, stwCfg, stwOff, stwPts, stwRunMs, stwTarget, stwWaits } from './rules.js';
+import { STW, stwBand, stwCfg, stwOff, stwPerfect, stwPts, stwRunMs, stwTarget, stwWaits } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
@@ -38,9 +38,17 @@ export function stwWords(l) {
   if (!l) return '';
   const a = l.ans ? ANS[l.ans] : '';
   if (l.ms == null) return 'No tap · +0' + a;
+  if (l.perfect) return 'Spot on! · Square won!';
   const d = Math.round(l.ms / 10) - l.target * 100, s = !d ? 'Spot on!' : `${(Math.abs(d) / 100).toFixed(2)}s ${d < 0 ? 'early' : 'late'}`;
   return `${s} · +${l.pts}${a}`;
 }
+// The scoring key under the button: a perfect time (when it wins), then each band and its points; the one an attempt
+// earned lights in the tapper's colour as the result comes back (lit: 'x' the perfect time, 0-2 a band, else none).
+function key(c, lit, at) {
+  const chip = (k, html) => `<span ${k === lit ? (at != null ? lateAt('stwk', at, 'hit late') : 'class="stwk hit"') : 'class="stwk"'}>${html}</span>`;
+  return `<div class="stwkey" aria-label="Scoring">${c.perfect ? chip('x', '<b>Exact</b> = win') : ''}${c.b.map((b, i) => (c.p[i] > 0 ? chip(i, `<b>±${b}%</b> = ${c.p[i]}`) : '')).join('')}</div>`;
+}
+const litOf = (c, l) => (!l || l.ms == null ? null : c.perfect && stwPerfect(l.target, l.ms) ? 'x' : stwBand(c, stwOff(l.target, l.ms)) < 3 ? stwBand(c, stwOff(l.target, l.ms)) : null);
 // What the watch shows at t ms from Start: { read: the time shown, hide: dissolved, stop: stopped, reveal: the result back, band }.
 function face(c, target, ms, t) {
   const run = ms == null ? target * 1000 + STW.late : ms, stopped = t >= run, reveal = t >= run + STW.beat;
@@ -52,7 +60,7 @@ function paint(f, target) {
   const rd = root.querySelector('.stwread'), w = root.querySelector('.stwface');
   if (rd) rd.textContent = stwFmt(f.read);
   if (w) {
-    w.classList.toggle('gone', f.hide); w.classList.toggle('stop', f.stop); w.classList.toggle('shown', f.reveal);
+    w.classList.toggle('stwgone', f.hide); w.classList.toggle('stwhalt', f.stop); w.classList.toggle('stwrev', f.reveal);
     for (const b of BAND) w.classList.toggle('b-' + b, f.reveal && BAND[f.band] === b);
     w.style.setProperty('--sec', ((f.read / 1000) % 60 * 6).toFixed(1) + 'deg');
   }
@@ -98,7 +106,7 @@ function tick(now) {
   if (L.stop === undefined) return;
   if (!L.shown && t >= L.at + STW.beat) {
     L.shown = true; const band = stwBand(L.c, stwOff(L.target, L.stop));
-    revealSound(band, (n, at, r) => SND.play(n, r ? { rate: r } : undefined)); haptic(band === 0 ? 'success' : band < 3 ? 'medium' : 'error');
+    revealSound(band, (n, at, r) => (at ? setTimeout(() => SND.play(n, r ? { rate: r } : undefined), at) : SND.play(n, r ? { rate: r } : undefined)), 0, L.c.perfect && stwPerfect(L.target, L.stop)); haptic(band === 0 ? 'success' : band < 3 ? 'medium' : 'error');
     render();
   }
   if (L.shown && t >= L.at + STW.beat + STW.show) finish();
@@ -109,7 +117,7 @@ function finish() {
   attemptMove({ ms: L.stop === undefined ? null : L.stop });
   render();
 }
-function revealSound(band, add, at) { if (band === 0) add('stwBest', at); else if (band < 3) add('stwGood', at, band === 2 ? 0.85 : 1); else add('stwMiss', at); }
+function revealSound(band, add, at, perfect) { if (perfect) add('sparkle', (at || 0) + 200); if (band === 0) add('stwBest', at); else if (band < 3) add('stwGood', at, band === 2 ? 0.85 : 1); else add('stwMiss', at); }
 function hook() {                                                  // a tap anywhere on the game stops the watch (once, the first time it is drawn)
   if (hooked || !app || typeof app.addEventListener !== 'function') return;
   hooked = true;
@@ -144,21 +152,22 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   };
   // the watch's look now (the live loop and someone else's replay repaint it frame by frame)
   let fc = '', read = 0;
-  if (on) { const ff = face(live.c, live.target, live.stop, performance.now() - live.t0); read = ff.read; fc = `${ff.hide ? ' gone' : ''}${ff.stop ? ' stop' : ''}${ff.reveal ? ' shown b-' + BAND[ff.band] : ''}`; }
+  if (on) { const ff = face(live.c, live.target, live.stop, performance.now() - live.t0); read = ff.read; fc = `${ff.hide ? ' stwgone' : ''}${ff.stop ? ' stwhalt' : ''}${ff.reveal ? ' stwrev b-' + BAND[ff.band] : ''}`; }
   else if (other) { read = 0; }
-  else if (rest) { read = rest.ms == null ? rest.target * 1000 + STW.late : rest.ms; fc = ` stop shown b-${BAND[rest.band]}`; }
+  else if (rest) { read = rest.ms == null ? rest.target * 1000 + STW.late : rest.ms; fc = ` stwhalt stwrev b-${BAND[rest.band]}`; }
   const lineL = on ? (live.shown ? { ...live, ms: live.stop, pts: stwPts(live.c, stwBand(live.c, stwOff(live.target, live.stop))) } : null) : rest;
   const note = !lineL && !view && !d && mini.final ? (waits ? 'No answer came: the square is yours' : `${NT(mini.final.by)} is there: one go to answer`) : '';
   const line = other ? `<p ${lateAt('stwline b-' + BAND[other.band], reveal)} role="status">${stwWords(other)}</p>` : `<p class="stwline${lineL ? ' b-' + BAND[stwBand(c, stwOff(lineL.target, lineL.ms))] : note ? ' note' : ''}" role="status">${lineL ? stwWords(lineL) : note}</p>`;
   src = { mini, c, a: other ? a : null, mine };
-  const label = on ? (live.stop === undefined ? 'Stop!' : '…') : 'Start';
+  const down = on && live.stop !== undefined, label = on ? 'Stop!' : 'Start';   // stopped: the button stays pressed in, the face as it was
   const btn = view ? '' : waits ? `<button class="big ${by} stwbtn" data-act="move" ${mv('claim')}${mine ? '' : ' disabled'}>Take it</button>`
-    : `<button class="big ${by} stwbtn" data-act="stw-go"${(mine || (on && live.stop === undefined)) ? '' : ' disabled'}>${label}</button>`;
+    : `<button class="big ${by} stwbtn${down ? ' stwdown' : ''}" data-act="stw-go"${(mine || (on && !down)) ? '' : ' disabled'}>${label}</button>`;
+  const kl = other ? litOf(c, other) : lineL ? litOf(c, lineL) : null;
   go();
   return `<div class="g-stw pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div>` +
     `<div class="stwtgt"><span>Target</span><b>${target}.00</b><small>sec</small></div>` +
     `<div class="stwbox${on ? ' live' : ''}"><div class="stwface${fc}" style="--sec:${((read / 1000) % 60 * 6).toFixed(1)}deg">${WATCH}<b class="stwread">${stwFmt(read)}</b><i class="stwq" aria-hidden="true">?</i></div></div>` +
-    `${line}${btn}</div>`;
+    `${line}${btn}${key(c, kl, other ? reveal : null)}</div>`;
 }
 // The miniature: a little stopwatch beside each player's points as bars.
 export function miniature(mini, final) {
@@ -173,5 +182,5 @@ export function sounds(f, add, won, mini, last) {
   const run = stwRunMs(l), fade = l.fade == null ? 2000 : l.fade;
   add('stwClick', 0); if (fade > 0 && fade < run) add('stwFade', fade);
   add('stwClick', run, l.ms == null ? 0.8 : 1.2);
-  revealSound(l.band, add, run + STW.beat);
+  revealSound(l.band, add, run + STW.beat, !!l.perfect);
 }
