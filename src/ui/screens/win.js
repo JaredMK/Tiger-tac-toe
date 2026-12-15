@@ -21,7 +21,6 @@ import { h2hLine, seriesView } from '../series.js';
 import { headToHead } from '../../net/statscache.js';
 import { acct } from '../../net/accounts.js';
 import { lbVisible } from '../../net/releases.js';
-import { LB_MIN } from '../../core/leaderboard.js';
 
 /* ----- win screen ----- */
 // The match-end message: one picked at random per match, from the winner's, the loser's or the tie list,
@@ -107,7 +106,7 @@ export function ratingBadge() {
   const r = res.rated && res.rated[me];
   if (!r || !Number.isFinite(r.delta)) return '';
   const chg = `<b class="rchg ${r.delta >= 0 ? 'up' : 'down'}">${signed(r.delta)}</b>`;
-  return burstBadge((r.n || 0) >= LB_MIN ? `Rating ${r.after} ${chg}` : `Rating ${chg} · ${r.n}/${LB_MIN} games`, 'w rate', 7);
+  return burstBadge(`Rating ${r.after} ${chg}`, 'w rate', 7);   // (from the first game: Jared, December 2026)
 }
 // The head-to-head (online, an opponent with an account): "You lead Sam 7–4" (net/statscache.js headToHead).
 function h2hBadge() {

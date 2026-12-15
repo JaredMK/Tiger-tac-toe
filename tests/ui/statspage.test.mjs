@@ -81,7 +81,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   // Stats: everything the old page showed of the record and the stats
   state.screen = 'profstats';
   const st = P.renderProfStats();
-  assert.match(st, /<b>Stats<\/b><small>Sam<\/small>/); assert.match(st, /data-act="profile" data-uid="me"[^>]*>.*Profile<\/button>/, 'Back: the profile');
+  assert.match(st, /<b>Stats<\/b><small>Sam · <span class="pjoin">Joined [^<]+<\/span><\/small>/, 'the joined date by the name at the top'); assert.match(st, /data-act="profile" data-uid="me"[^>]*>.*Profile<\/button>/, 'Back: the profile');
   assert.match(st, /class="ptabs"/); assert.match(st, /<b>5-1-0<\/b>/); assert.match(st, /Joined /);
   assert.match(st, /class="sttiles"/); assert.match(st, /class="sthm"/); assert.match(st, /Highlights/);
   // Friends: the requests, every friend with the record against them (most played first), the Top opponents
@@ -122,7 +122,8 @@ test('vs Human first: the tab picked by default, and every section reads the num
   const html = P.renderProfile();
   assert.match(html, /data-act="pview" data-v="online">vs Human<\/button>/); assert.match(html, /class="seg on"[^>]*data-v="online"/);
   assert.match(html, /aria-label="vs Human record"><div class="p4 n3"><div class="p4s"><b>4<\/b>[\s\S]*?<b>3-1-0<\/b><small>W\/L\/D<\/small>/);
-  assert.match(html, /<\/div><small class="pjoin">Joined /, 'the joined date under the four');
+  assert.match(html, /<div class="ttl"><b>[^<]*<\/b><small><span class="pjoin">Joined /, 'the joined date under their name at the top');
+  assert.doesNotMatch(html, /p4c[^>]*>[\s\S]{0,600}pjoin/, 'not in the record box');
   assert.match(html, /aria-label="top left: 1 won, 100% of 1"/, 'the board: the vs Human matches alone');
   assert.match(html, /<span>7 squares<\/span>/, 'the mini-games: Tic-Tac-Toe vs Human alone (6 won, 1 lost)');
 });
@@ -139,8 +140,9 @@ test('the score (the leaderboard rating) beside the record and win rate: vs Huma
   assert.match(P.renderProfile(), /class="p4s pelo"/, 'All: the rating too');
   P.setProf({ uid: 'u2', own: false, user, view: 'local', back: 'menu', lb: { elo: 1043, n: 7 } });
   assert.doesNotMatch(P.renderProfile(), /class="pelo"/, 'vs Computer: no rating there');
-  assert.equal(P.scoreOf({ elo: 1010, n: 4 }), '–', 'not rated yet before 5 games');
-  assert.equal(P.scoreOf(null), '–');
+  assert.equal(P.scoreOf({ elo: 1010, n: 4 }), '1010', 'shown from the first game');
+  assert.equal(P.scoreOf(null, true), '1000', 'your own before any rated game: the start');
+  assert.equal(P.scoreOf(null), '–', 'someone else with no row');
   R.setLbLive(false);
 });
 
@@ -158,7 +160,7 @@ test('the results show the rating change after a game against a person, only whi
   R.setLbLive(true);
   assert.match(ratingBadge(), /Rating 1043 <b class="rchg up">\+12<\/b>/);
   state.online.me = 'O';
-  assert.match(ratingBadge(), /Rating <b class="rchg down">−12<\/b> · 2\/5 games/, 'under 5 rated games: the change and the count');
+  assert.match(ratingBadge(), /Rating \d+ <b class="rchg down">−12<\/b>/, 'under 5 rated games: the rating and the change all the same');
   setRoom({ pub: pub({ winner: 'X', unrated: true }) });
   assert.match(ratingBadge(), /weekly limit/);
   setRoom({ pub: Object.assign(pub({ winner: 'X' }), { players: { X: { uid: 'me', name: 'Jared' }, O: { uid: 'b', name: 'Computer', bot: true } } }) });

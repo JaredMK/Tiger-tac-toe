@@ -90,7 +90,7 @@ test('the screen: the tabs, the rows opening profiles, your own row pinned, why 
   assert.match(html, /data-uid="u0" data-name="P0"/);
   lb.tab = 'all';
   html = LS.renderLeaderboard();
-  assert.match(html, /Play 3 more games against people to get a rating/);
+  assert.match(html, /Play 3 more games against people to appear here/);
   assert.match(html, /Nobody has a rating yet/);
   lb.mine = { n: 9, elo: 1234, at: MON - 40 * D };
   assert.match(LS.renderLeaderboard(), /Your rating is 1234\. Play a game against someone to get back on the board/);

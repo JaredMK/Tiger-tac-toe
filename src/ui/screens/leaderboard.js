@@ -52,7 +52,7 @@ function mineLine(tab, list) {
   if (!lbShown) return '<p class="lbme hint">You are hidden from the leaderboard. Change it in Settings.</p>';
   const m = lb.mine || {};
   if (tab === 'week') return '<p class="lbme hint">Play someone this week to get on the board.</p>';
-  if ((m.n || 0) < LB_MIN) { const k = LB_MIN - (m.n || 0); return `<p class="lbme hint">Play ${k} more game${k === 1 ? '' : 's'} against people to get a rating.</p>`; }
+  if ((m.n || 0) < LB_MIN) { const k = LB_MIN - (m.n || 0); return `<p class="lbme hint">Play ${k} more game${k === 1 ? '' : 's'} against people to appear here.</p>`; }
   if (lb.at - (m.at || 0) >= LB_IDLE_MS) return `<p class="lbme hint">Your rating is ${m.elo}. Play a game against someone to get back on the board.</p>`;
   return '';
 }

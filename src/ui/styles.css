@@ -1758,7 +1758,6 @@ button.qbtn.sm:active { transform: none; } button.qbtn.sm:active i { transform: 
 .pcard small { color: var(--muted); font-size: 14px; }
 .pcard .prec { display: flex; flex-direction: column; }
 .pcard .prec b { font-family: var(--font-display); font-weight: 400; font-size: 24px; padding-top: 3px; }
-.pcard .pjoin { grid-column: 1 / -1; }
 .hh { margin: 6px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 18px; }
 /* A history row: the button is a plain block (a button is not a grid container on every phone); the grid is the
    span inside it, every column allowed to shrink, so the snapshot, the texts and the badges always fit the row. */
@@ -1822,7 +1821,6 @@ button.qbtn.sm:active { transform: none; } button.qbtn.sm:active i { transform: 
 .pcard .p4s.wld b { font-size: clamp(16px, 7cqw, 26px); }
 .pcard .p4s small { white-space: nowrap; }
 .pcard.p4c { container-type: inline-size; }
-.pcard.p4c .pjoin { display: block; margin-top: 8px; text-align: center; }
 /* Top opponents (profile.js): always three rows of the same height, the empty ones blank, so nothing moves as it loads */
 .hh.hopp { flex: none; display: flex; justify-content: space-between; align-items: baseline; }
 .hh.hopp small { font-size: 13px; color: var(--muted); padding-right: 40px; }
