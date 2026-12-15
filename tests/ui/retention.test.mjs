@@ -216,14 +216,14 @@ test('a Leaving soon card: a tape across its art, its words on the back and in i
   R.setReleases({});
 });
 // New release (December 2026): a game just released (releaseAt/{type}, the server's moment) carries a green "New release"
-// tape for 72 hours, and after that until the player has seen it in the lineup, whichever is longer (never past 30 days).
-test('New release: 72 hours or until seen, whichever is longer; Leaving soon wins; the server stamps the moment', () => {
+// tape for a week, and after that until the player has seen it in the lineup, whichever is longer (never past 30 days).
+test('New release: a week or until seen, whichever is longer; Leaving soon wins; the server stamps the moment', () => {
   const H = 3600000, now = Date.UTC(2026, 11, 13, 12), rel = { ttt: true, war: true };
-  const at = { ttt: now - 10 * H, war: now - 100 * H, c4: now - H };
+  const at = { ttt: now - 10 * H, war: now - 200 * H, c4: now - H };
   assert.ok(G.newReleaseOn('ttt', rel, 'web', at, now, false));
-  assert.ok(G.newReleaseOn('ttt', rel, 'web', at, now, true), 'within 72 hours: seen or not');
-  assert.ok(G.newReleaseOn('war', rel, 'web', at, now, false), 'past 72 hours: until seen');
-  assert.ok(!G.newReleaseOn('war', rel, 'web', at, now, true), 'past 72 hours and seen: gone');
+  assert.ok(G.newReleaseOn('ttt', rel, 'web', at, now, true), 'within a week: seen or not');
+  assert.ok(G.newReleaseOn('war', rel, 'web', at, now, false), 'past a week: until seen');
+  assert.ok(!G.newReleaseOn('war', rel, 'web', at, now, true), 'past a week and seen: gone');
   assert.ok(!G.newReleaseOn('war', rel, 'web', { war: now - 31 * 24 * H }, now, false), 'never past 30 days');
   assert.ok(!G.newReleaseOn('c4', { c4: false }, 'web', at, now, false), 'not released');
   assert.ok(!G.newReleaseOn('dominoes', rel, 'web', at, now, false), 'no moment: never');
@@ -235,7 +235,7 @@ test('New release: 72 hours or until seen, whichever is longer; Leaving soon win
   state.screen = 'menu';
   R.setReleases({ war: true }); R.setReleaseAt({});
   LU.setLineupOpen(true); LU.renderLineup('menu'); LU.setLineupOpen(false);
-  R.setReleaseAt({ war: Date.now() - 100 * H });
+  R.setReleaseAt({ war: Date.now() - 200 * H });
   assert.match(renderMenu(), /class="lunew"/, 'an unseen new release: NEW on the menu card');
   LU.setLineupOpen(true);
   let page = LU.renderLineup('menu'), c = page.slice(page.indexOf('data-lu="r:war"') - 200, page.indexOf('data-lu="r:war"') + 3000);
@@ -248,10 +248,10 @@ test('New release: 72 hours or until seen, whichever is longer; Leaving soon win
   LU.setLineupOpen(false);
   assert.doesNotMatch(renderMenu(), /class="lunew"/, 'seen');
   LU.setLineupOpen(true); page = LU.renderLineup('menu'); LU.setLineupOpen(false);
-  assert.ok(!page.includes('lunewr'), 'past 72 hours and seen: gone');
+  assert.ok(!page.includes('lunewr'), 'past a week and seen: gone');
   R.setReleaseAt({ war: Date.now() - 10 * H });
   LU.setLineupOpen(true); LU.renderLineup('menu'); LU.setLineupOpen(false);
   LU.setLineupOpen(true); page = LU.renderLineup('menu'); LU.setLineupOpen(false);
-  assert.ok(page.includes('lunewr'), 'released again, within 72 hours: shown even once seen');
+  assert.ok(page.includes('lunewr'), 'released again, within a week: shown even once seen');
   R.setReleases({}); R.setReleaseAt({});
 });

@@ -86,12 +86,12 @@ export function leavingFlag(t, releases) { const v = leaveVal(t, releases); retu
 export function leavingDate(t, releases, p) { const v = leaveVal(t, releases); return typeof v === 'string' && SOON_DATE.test(v) ? v : (leavingFlag(t, releases) ? retireDate(t, releases, p) : null); }
 export function leavingOn(t, releases, p) { return leavingFlag(t, releases) && releasedOn(t, releases, p); }
 // New release (December 2026, Jared): a game just released carries a "New release" tape on its Game lineup card, like Leaving
-// soon's, for NEW_MS (72 hours) after its release, and after that until this player has seen it in the lineup, whichever is
+// soon's, for NEW_MS (a week) after its release, and after that until this player has seen it in the lineup, whichever is
 // longer (seen: the lineup opened with the tape on it, ui/lineup.js); never past NEW_CAP_MS (30 days), so a player who comes
 // back after a long time is not met by every game released while they were away. The release moment is the server's
 // (releaseAt/{type}, ms: functions/index.js releaseAtSync, written as releases/{type} turns true by any path: the admin's
 // switch, a release date's sweep, a copy between environments; removed as it turns off). A game leaving soon shows that tape.
-export const NEW_MS = 72 * 3600000, NEW_CAP_MS = 30 * 86400000;
+export const NEW_MS = 7 * 24 * 3600000, NEW_CAP_MS = 30 * 86400000;
 export const NEW_WORDS = 'New release';
 export function newReleaseOn(t, releases, p, at, now, seen) {
   const a = at && typeof at === 'object' ? Number(at[t]) : NaN;

@@ -51,7 +51,7 @@ export function lineupNew(L = lineupNow()) {
   if (!lu.seen) return true;
   return keysOf(L).some(k => !lu.seen[k]) || L.now.some(t => newReleaseOn(t, releases, PLATFORM, releaseAt, Date.now(), false) && !newSeen(t));
 }
-// New release (core/games.js newReleaseOn): the tape shows for 72 hours after the release and after that until the lineup
+// New release (core/games.js newReleaseOn): the tape shows for a week after the release and after that until the lineup
 // has been opened with it on (newSeen: kept by the game's release moment, so a game released again is new again). The
 // lineup's tapes are worked out as it opens and kept while it is open (freshNow), so the tape this visit marks seen still shows.
 const newSeen = t => !!lu.nw[t] && lu.nw[t] === releaseAt[t];
