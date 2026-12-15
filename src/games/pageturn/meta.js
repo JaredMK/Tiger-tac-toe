@@ -2,7 +2,7 @@
 
 export const info = { name: 'Page Turner', hint: 'Flip the big book to the target page by its thickness. First to 8 points wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
-export const minVersion = '1.46.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.45.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const realTime = true;   // its move is the holds as they were made: replayed at their speed (core/timer.js moveRate)
