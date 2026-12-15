@@ -1,5 +1,5 @@
 // Reactions in daily games (December 2026): the dock shows in a daily game as in a live one, and the other player's
-// reaction sent while this phone was away shows once as the game opens (not twice, not when old, not in a live game); a reaction stays until the next player's turn is over.
+// reaction sent while this phone was away shows once as the game opens (not twice, not when old; in live games too); a reaction stays until the next player's turn is over.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -38,17 +38,33 @@ test('daily: a reaction from while away shows once as the game opens, after the 
   R.stopReacts();
 });
 
-test('daily: an old one is not shown; a live game never replays one on opening', () => {
+test('an old one is not shown; a live game shows an unseen one on opening, once', () => {
   enter('g2', 'daily')();
   feed({ O: { e: 1, t: Date.now() - 5 * 86400000 } });
   assert.equal(R.rx.card, null);
   R.stopReacts();
+  const t = Date.now() - 1000;
   enter('g3', 'friend')();
-  feed({ O: { e: 1, t: Date.now() - 1000 } });
-  assert.equal(R.rx.card, null);
+  feed({ O: { e: 1, t } });
+  assert.equal(R.rx.card && R.rx.card.e, R.REACTS[1][0], 'shown as the game opens');
   feed({ O: { e: 4, t: Date.now() } });
-  assert.equal(R.rx.card && R.rx.card.e, R.REACTS[4][0], 'a new one while there shows');
+  assert.equal(R.rx.card && R.rx.card.e, R.REACTS[4][0], 'a new one replaces it');
   R.stopReacts();
+  enter('g3b', 'friend')();
+  feed({ O: { e: 1, t } }); R.stopReacts();
+  enter('g3b', 'friend')();
+  feed({ O: { e: 1, t } });
+  assert.equal(R.rx.card, null, 'never twice on this device');
+  R.stopReacts();
+});
+
+test('the bubble never fades on its own and is never greyed with its side', async () => {
+  const fs = await import('node:fs');
+  const css = fs.readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
+  const kf = css.slice(css.indexOf('@keyframes rxBubble')); const end = kf.slice(0, kf.indexOf('\n}'));
+  assert.match(end, /100% \{ opacity: 1/);
+  const comic = fs.readFileSync(new URL('../../src/ui/comic.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(comic, /\.tside\.[XO] \{[^}]*(opacity|grayscale)/, 'no whole side greyed (it would grey its bubble)');
 });
 
 test('a reaction stays until the next player\'s turn is over', () => {

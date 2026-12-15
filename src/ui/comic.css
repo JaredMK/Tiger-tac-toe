@@ -691,7 +691,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
    (.gwrap.mine, ui/mini.js; a still ring, never the replay's pulsing one). */
 .hdr.me-X .tbar { background: linear-gradient(104deg, var(--x) 0 50%, #e9e1cf 50%); }
 .hdr.me-O .tbar { background: linear-gradient(104deg, #e9e1cf 0 50%, var(--o) 50%); }
-.hdr.me-X .tside.O, .hdr.me-O .tside.X { opacity: .5; filter: grayscale(1); }
+.hdr.me-X .tside.O > :not(.tg), .hdr.me-O .tside.X > :not(.tg), .hdr.me-X .tside.O .tg > :not(.rbub), .hdr.me-O .tside.X .tg > :not(.rbub) { opacity: .5; filter: grayscale(1); }   /* (their reaction bubble never greyed) */
 .hdr.me-X .tside.X .nm:not(.nmlink) { color: #fff; }
 main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--mt), 0 0 0 9.5px var(--ink), 6px 6px 0 9.5px var(--ink); }
 .gwrap.mine-X { --mt: var(--x); } .gwrap.mine-O { --mt: #f0b400; }

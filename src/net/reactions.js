@@ -11,10 +11,10 @@ import { KEY } from '../ui/config.js';
 /* ----- reactions: six fixed emoji between the two players of an online match, never a move. Each side
  * writes only its own node (reacts/{room code or game id}/{side}, see database.rules.json), which the rules
  * accept only as { e: 0 to 5, t: server time }, one every 2 seconds. A new one shows as a bubble by the
- * sender's character, for 2.5 seconds, and pops; it is never saved, and local games have none. A daily game
- * (December 2026: every friend game is daily, so hiding the dock there had lost reactions altogether) keeps the
- * other player's latest one on its node: opening the game shows it once if it came while this phone was away
- * (within RX_KEEP_MS), the moment last seen kept per game on the device (KEY + '.rxseen'). ----- */
+ * sender's character until the next player's turn is over or a new one replaces it (`reactTurn`); local games have
+ * none. Each node keeps the latest one: opening the game shows the other player's once if this device has not seen
+ * it (within RX_KEEP_MS), the moment last seen kept per game on the device (KEY + '.rxseen'), in every online game
+ * (December 2026). ----- */
 export const REACTS = [['👋', 'Wave'], ['😂', 'Laugh'], ['😮', 'Wow'], ['😤', 'Huff'], ['👏', 'Clap'], ['🔥', 'Fire']];
 const RX_COOL_MS = 2000, RX_KEEP_MS = 3 * 86400000, RX_SEEN_MAX = 60;
 export let reactUnsub = null, rx = freshRx();
@@ -33,7 +33,7 @@ export function stopReacts() {
   reactUnsub = null; clearTimeout(rx.hide); clearTimeout(rx.cool);
   rx = freshRx();                                    // (the mute lasts this match only)
 }
-// The moment of the other player's latest reaction this device has seen, per daily game (a reload never shows it twice).
+// The moment of the other player's latest reaction this device has seen, per game (a reload never shows it twice).
 function seenAt(key) { try { return (JSON.parse(localStorage.getItem(KEY + '.rxseen')) || {})[key] || 0; } catch (e) { return 0; } }
 function noteSeen(key, t) {
   try {
@@ -43,21 +43,20 @@ function noteSeen(key, t) {
     localStorage.setItem(KEY + '.rxseen', JSON.stringify(m));
   } catch (e) { /* no storage: shown live only */ }
 }
-const isDaily = () => !!state.online && state.online.mode === 'daily';
 // The other player's latest emoji. Each send carries its own server time, so a new one is known from the
-// last; the first reading only notes what is there, so an old one does not pop up again on a reload, except in
-// a daily game, where one this device has not seen (and not older than RX_KEEP_MS) is shown as the game opens.
+// last; the first reading shows one this device has not seen yet (and not older than RX_KEEP_MS) as the game
+// opens, in every online game (Jared, December 2026), and never one it has seen, so a reload does not show it twice.
 function onReacts(v) {
   const me = mySide();
   rx.last = v;
   if (!me || (!rx.ready && state.online.kind === 'mm' && !state.online.modeRead)) return;   // (the match's mode not read yet: reactsKnown reads it again)
 
   const opp = other(me), r = v && v[opp], t = r && r.t ? r.t : null;
-  const first = !rx.ready, prev = rx.seen, key = reactKey(), daily = isDaily();
+  const first = !rx.ready, prev = rx.seen, key = reactKey();
   rx.ready = true; rx.seen = t;
   if (!t || t === prev || rx.mute || !REACTS[r.e]) return;
-  if (first && !(daily && t > seenAt(key) && Date.now() - t < RX_KEEP_MS)) { if (daily) noteSeen(key, t); return; }
-  if (daily) noteSeen(key, t);
+  if (first && !(t > seenAt(key) && Date.now() - t < RX_KEEP_MS)) { noteSeen(key, t); return; }
+  noteSeen(key, t);
   showReact(opp, Number(r.e));
   SND.play('pop');
 }
