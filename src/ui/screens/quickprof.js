@@ -1,6 +1,6 @@
 // The opponent's quick profile (December 2026): in an online match against a person, a tap on their character or
 // name in the top bar opens a small card over the game (never leaving it: the match plays on underneath): their name,
-// their total games and win rate, the games you two have played, Add friend, Full profile and Report. It lies over the
+// their total games and win rate, the games you two have played and your record against them (wins–losses, –draws when any), Add friend, Full profile and Report. It lies over the
 // board (never moving it: #app > .qpcard is fixed), and a tap anywhere outside the card only closes it (ui/input.js). A computer, a bot or a guest
 // with no profile: no card (the bar's side is not tappable, or the card says so).
 import { acct, connectQuiet, loggedIn } from '../../net/accounts.js';
@@ -73,7 +73,8 @@ export function renderQuick() {
         <span class="qps"><b>${n}</b><small>total games</small></span>
         <span class="qps"><b>${winPct(r)}</b><small>win rate</small></span>
         <span class="qps"><b>${hn}</b><small>games together</small></span>
-      </div>${since ? `<p class="qpsince">Joined ${esc(since)}</p>` : ''}`;
+      </div>
+      <p class="qph2h"><small>Your record vs them</small><b>${h ? h.wins : 0}–${h ? h.losses : 0}${h && h.draws ? '–' + h.draws : ''}</b></p>${since ? `<p class="qpsince">Joined ${esc(since)}</p>` : ''}`;
   }
   const btns = [];
   if (u && loggedIn() && acct.user && acct.user.uid !== q.uid) {

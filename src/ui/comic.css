@@ -1232,6 +1232,9 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .qpcard .qps { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 2px solid var(--ink, #161210); background: #fff; min-width: 0; }
 .qpcard .qps b { font: 400 22px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .03em; padding-top: 2px; }
 .qpcard .qps small { font: 700 13px/1.15 'Comic Neue', sans-serif; text-align: center; color: #4a3f36; }
+.qpcard .qph2h { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 0 0 4px; padding: 4px 8px; border: 2px solid var(--ink, #161210); background: #fff; }
+.qpcard .qph2h small { font: 700 14px/1.15 'Comic Neue', sans-serif; color: #4a3f36; }
+.qpcard .qph2h b { font: 400 22px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .03em; padding-top: 2px; }
 .qpcard .qpsince, .qpcard .qpwait { margin: 4px 0 8px; text-align: center; font: 400 15px 'Comic Neue', sans-serif; color: #4a3f36; }
 .qpcard .qpwait { min-height: 3.4em; display: grid; place-items: center; }
 .qpcard .qpnote { margin: 0 0 6px; text-align: center; font: 700 15px 'Comic Neue', sans-serif; }
