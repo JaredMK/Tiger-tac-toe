@@ -167,7 +167,7 @@ export function playStarter(coach, then, quiet) {   // (quiet: no side reveal: t
 export function playComputer(then) {
   const name = (loggedIn() ? acct.profile.username : '') || 'You';
   setMode('classic');
-  const s = state.setup, vis = visibleTypes(), keep = freshGames(s, vis, releaseAt).games;
+  const s = state.setup, vis = visibleTypes(), keep = freshGames(s, vis, releaseAt, Date.now()).games;
   s.games = restrictGames(Object.assign({}, keep), vis);       // never a game this player may not see (on a copy: the checklist keeps the rest as it was)
   prepDeal(state);                                            // (the games dealt here lately last: ui/rotation.js)
   let ok; try { ok = startCpu(state, RNG, name); } finally { s.games = keep; }

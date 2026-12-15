@@ -57,7 +57,7 @@ export function restrictGames(games, allowed) {
 // saw it as Testing long before, so it was not new to gseen. setup.grel keeps each released game's release moment as last
 // seen (releaseAt/{type}, ms, the server's, `at`); a game whose moment is new to it is turned on. A setup from before grel:
 // the games released in the last week (NEW_MS) are turned on once.
-export function freshGames(setup, vis, at, now = Date.now()) {
+export function freshGames(setup, vis, at, now) {
   if (!setup || !setup.games || typeof setup.games !== 'object' || !Array.isArray(vis)) return setup;
   const seen = Array.isArray(setup.gseen) ? new Set(setup.gseen) : null;
   if (seen) { for (const t of vis) if (!seen.has(t)) setup.games[t] = true; }

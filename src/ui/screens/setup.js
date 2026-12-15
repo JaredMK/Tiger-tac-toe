@@ -55,7 +55,7 @@ function timerRows(cur) {
 export function renderSetup() {
   const s = state.setup;
   if (!isHost() && s.vs !== 'cpu' && s.vs !== 'same') s.vs = 'cpu';   // (Play Computer or Same phone, restored December 2026)
-  if (!isHost() && s.vs === 'cpu') freshGames(s, visibleTypes(), releaseAt);   // (a game released since the checklist last offered it: on)
+  if (!isHost() && s.vs === 'cpu') freshGames(s, visibleTypes(), releaseAt, Date.now());   // (a game released since the checklist last offered it: on)
   const G = gmap(), VT = setupTypes(), on = VT.filter(t => G[t]).length;   // (an admin-only game does not exist here for anyone but the admin)
   const host = isHost();
   const sc = chaosSetup();
