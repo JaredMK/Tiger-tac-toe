@@ -32,3 +32,9 @@ test('My Stats shows the kept stats at once and a loading line only without them
   assert.match(P.renderProfile(), /Loading/);
   state.screen = was;
 });
+test('the head-to-head read during the match is shown at the end with its result added, before the server counts it', () => {
+  assert.deepEqual(C.h2hSum({ wins: 2, losses: 2, draws: 0 }, 'win'), { wins: 3, losses: 2, draws: 0 });
+  assert.deepEqual(C.h2hSum({ wins: 0, losses: 0, draws: 0 }, 'loss'), { wins: 0, losses: 1, draws: 0 });
+  assert.deepEqual(C.h2hSum({ wins: 1, losses: 0, draws: 4 }, 'draw'), { wins: 1, losses: 0, draws: 5 });
+  assert.equal(C.headToHead('them', 'k1', 'win'), null, 'not signed in: none');
+});

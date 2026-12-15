@@ -21,6 +21,7 @@ import { parseMatch } from '../core/records.js';
 import { clientInfo } from './platform.js';
 import { ANIM, dur, durRate, newTimer } from '../core/timer.js';
 import { render } from '../ui/render.js';
+import { h2hEarly } from './statscache.js';
 import { noteNet } from '../ui/turnbar.js';
 
 export let search = { on: false, found: false, since: 0, msg: '', bot: false }, searchTimer = null, searchBusy = false;
@@ -241,6 +242,8 @@ export function onGameValue(pub) {
   o.mode = pub.mode; o.queue = pub.queue;
   if (!o.modeRead) { o.modeRead = true; reactsKnown(); }      // (a daily game's reaction from while away waits for the mode)
   if (net.status !== 'connected') setNet('connected', '');
+  { const opp = pub.players[o.me === 'X' ? 'O' : 'X'];          // the head-to-head read while it is played: on the results at once (statscache.js)
+    if (opp && opp.uid && !opp.bot && !pub.result) h2hEarly(opp.uid, String(pub.created || '') + ':' + opp.uid); }
   if (state.screen === 'find') { state.screen = 'board'; search.found = false; }
   if (o.introFor !== o.game) {                                    // a fresh game (Find Match's, or a friend room's match or rematch): who plays whom first
     o.introFor = o.game;

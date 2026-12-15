@@ -113,11 +113,13 @@ export function ratingBadge() {
 function h2hBadge() {
   if (!state.online || !room || !room.pub || !room.pub.players) return '';
   const opp = room.pub.players[other(state.online.me)];
-  const line = opp && opp.uid ? h2hLine(esc(opp.name), headToHead(opp.uid, String(room.pub.created || '') + ':' + opp.uid)) : '';
+  const line = opp && opp.uid ? h2hLine(esc(opp.name), headToHead(opp.uid, String(room.pub.created || '') + ':' + opp.uid, myRes())) : '';
   return line ? burstBadge(line, 'w h2h', 5) : opp && opp.uid && acct.user && opp.uid !== acct.user.uid ? ph('h2h', 5) : '';
 }
 // A fact still on its way (the rating, the head-to-head): an unseen badge holding its place (December 2026, Jared: the late
 // one popped in and the others shuffled round it), filled in where it stands once it arrives.
+// This phone's result of the match, for the head-to-head added up on the phone.
+const myRes = () => { const w = state.winner; return w !== 'X' && w !== 'O' ? 'draw' : w === state.online.me ? 'win' : 'loss'; };
 const ph = (cls, k) => burstBadge('&nbsp;', `w ${cls} ph`, k);
 const bigSub = v => (!v ? 'same again?' : v.over ? 'new series' : v.decider ? 'winner takes it' : 'best of 3');
 // The one big action (Comic Chaos's results: Rematch dominant): Find Match again after a matchmaking game; a friend

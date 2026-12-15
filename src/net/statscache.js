@@ -71,24 +71,49 @@ export function matchEnded(id) {
   setTimeout(() => refreshStats(true), 9000);
 }
 // The head-to-head with this match's opponent (CL-23: "You lead Sam 7–4" on the results screen): this player's tally
-// against them (oppStats/{me}/{them}: owner-read, counted by the server once a match is recorded), fetched after the
-// match as the stats are (the tally lands a moment after the end: twice). An opponent without an account: none.
-let h2h = { key: null, them: null, rec: null };
-export function headToHead(them, key) {
+// against them (oppStats/{me}/{them}: owner-read, counted by the server once a match is recorded). December 2026 (Jared:
+// the line came a second after the other facts): the tally is read WHILE the match is played (h2hEarly, from the match's
+// record, read again every H2H_FRESH_MS), so the results show it at once with this match's result added on the phone
+// (`res` 'win' | 'loss' | 'draw'); a read after the end replaces it only once the server has counted the match (more
+// games than the tally before). No tally from before the end (a reload onto the results): read after it as before.
+const H2H_FRESH_MS = 2 * 60 * 1000;
+let h2h = { key: null, them: null, rec: null, base: null, baseAt: 0, ended: false };
+export function h2hEarly(them, key) {
+  if (!them || !loggedIn() || !acct.user || them === acct.user.uid) return;
+  if (h2h.key !== key) h2h = { key, them, rec: null, base: null, baseAt: 0, ended: false };
+  if (h2h.ended || Date.now() - h2h.baseAt < H2H_FRESH_MS) return;
+  h2h.baseAt = Date.now();
+  readH2H(them).then(v => { if (h2h.key === key && !h2h.ended && v) h2h.base = v; }).catch(() => { h2h.baseAt = 0; });
+}
+const games = r => (r.wins || 0) + (r.losses || 0) + (r.draws || 0);
+export function headToHead(them, key, res) {
   if (!them || !loggedIn() || !acct.user || them === acct.user.uid) return null;
-  if (h2h.key !== key) {
-    h2h = { key, them, rec: null };
+  if (h2h.key !== key) h2h = { key, them, rec: null, base: null, baseAt: 0, ended: false };
+  if (!h2h.ended) {
+    h2h.ended = true;
     for (const ms of [1200, 2500, 9000]) setTimeout(() => fetchH2H(them, key), ms);
   }
-  return h2h.them === them ? h2h.rec : null;
+  if (h2h.them !== them) return null;
+  if (h2h.rec) return h2h.rec;
+  return h2h.base && res ? h2hSum(h2h.base, res) : null;
+}
+// The tally from before the match with its result added (pure).
+export function h2hSum(b, res) {
+  return { wins: (b.wins || 0) + (res === 'win' ? 1 : 0), losses: (b.losses || 0) + (res === 'loss' ? 1 : 0), draws: (b.draws || 0) + (res === 'draw' ? 1 : 0) };
+}
+async function readH2H(them) {
+  if (!(await connectQuiet()) || !acct.user) return null;
+  const m = fb.m, v = (await m.get(m.ref(fb.db, `oppStats/${acct.user.uid}/${them}`))).val();
+  return { wins: (v && v.wins) || 0, losses: (v && v.losses) || 0, draws: (v && v.draws) || 0 };
 }
 async function fetchH2H(them, key) {
   if (h2h.key !== key || !acct.user) return;
   try {
-    if (!(await connectQuiet())) return;
-    const m = fb.m, v = (await m.get(m.ref(fb.db, `oppStats/${acct.user.uid}/${them}`))).val();
-    if (h2h.key !== key || !v) return;
-    h2h.rec = { wins: v.wins || 0, losses: v.losses || 0, draws: v.draws || 0 };
-    render();
+    const v = await readH2H(them);
+    if (h2h.key !== key || !v || !games(v)) return;
+    if (h2h.base && games(v) <= games(h2h.base)) return;   // (not counted yet: the phone's own sum stands)
+    const was = JSON.stringify(h2h.rec);
+    h2h.rec = v;
+    if (JSON.stringify(v) !== was) render();
   } catch (e) { /* (offline: no line) */ }
 }
