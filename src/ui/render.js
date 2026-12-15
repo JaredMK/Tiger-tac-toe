@@ -19,7 +19,7 @@ import { repMark, repStop } from './replay.js';
 import { runPaint } from './runner.js';
 import { renderGate, renderLogin, renderUsername } from './screens/account.js';
 import { gate, gateOn, warmAccount } from '../net/accounts.js';
-import { busyKey, renderBusy } from './busy.js';
+import { busyKey, busyNow, renderBusy } from './busy.js';
 import { renderUpdate, updateNeeded } from './update.js';
 import { renderDailySeek, renderFind, renderIntro } from './screens/find.js';
 import { fitMenu, renderMenu } from './screens/menu.js';
@@ -31,7 +31,8 @@ import { renderLeaderboard } from './screens/leaderboard.js';
 import { renderHistory, renderProfFriends, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
 import { renderSandbox } from './sandbox.js';
 import { renderGameSheet, renderSetup } from './screens/setup.js';
-import { fitLineupArt, renderLineup } from './lineup.js';
+import { fitLineupArt, lineupOpen, renderLineup } from './lineup.js';
+import { newsMenuShown, newsRedraw, renderNews } from './news.js';
 import { matchStale, renderStale } from './screens/stale.js';
 import { renderWin } from './screens/win.js';
 import { aimTail, renderHeader, renderReactDock } from './turnbar.js';
@@ -88,7 +89,8 @@ function renderNow() {
   const boards = entering ? [] : KEEP_BOARDS.map(sel => [sel, app.querySelector(sel)]).filter(([, e]) => e);
   const stale = matchStale();                                   // (a match with a mini-game this version lacks: its screen alone, no turn bar, menu or reactions around it)
   app.classList.toggle('rxon', reactOn() && !stale);             // (an online match: the reactions' strip at the bottom, kept the whole match)
-  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + (stale ? '' : renderQuick()) + renderMore() + renderReport() + renderNewAsk() + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
+  let ask = '';
+  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + (stale ? '' : renderQuick()) + renderMore() + renderReport() + (ask = renderNewAsk()) + (stale ? '' : renderNews(state.screen, lineupOpen || !!ask || busyNow() || !!explainT)) + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
   if (!boards.length) app.innerHTML = html;
   else {
     const fresh = document.createElement('div');
@@ -163,6 +165,7 @@ function graft(oldP, newP, pairs) {
     at = oc.nextSibling;
   }
 }
+newsRedraw(() => render());
 const VIEW_SCREENS = ['board', 'mini', 'win', 'review', 'review-mini', 'hreview', 'hreview-mini'];
 const renderViewsLoading = () => '<main class="scr cc calm loadviews"><div class="loadbox" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><b>Loading the games…</b></div></main>';
 export function renderMain() {
@@ -171,7 +174,7 @@ export function renderMain() {
   if (matchStale()) return renderStale();                     // an online match with a mini-game this version lacks (a client older than it was): never the board, only Update or Leave match
   if (state.screen === 'sandbox') return renderSandbox();     // (the admin's test play, while it checks or when it cannot run)
   if (!VIEWS.ready && VIEW_SCREENS.includes(state.screen)) return renderViewsLoading();   // (the games' views still on their way, in the first seconds of a visit: games/index.js VIEWS)
-  if (state.screen === 'menu') { menuShown(); return renderMenu(); }   // (the stats refreshed in the background, at most every few minutes)
+  if (state.screen === 'menu') { menuShown(); newsMenuShown(); return renderMenu(); }   // (the stats refreshed in the background, at most every few minutes)
   if (state.screen === 'play') { state.screen = 'menu'; return renderMenu(); }   // (the Play screen is gone: a page held there opens the menu)
   if (state.screen === 'human') return renderHuman();
   if (state.screen === 'friend') return renderFriend();

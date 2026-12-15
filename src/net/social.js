@@ -184,7 +184,7 @@ export function setBlock(uid, on, name) {
   const was = social.blocks[uid] || social.friends[uid] || social.reqs[uid];
   return soon(on ? [[`blocks/${uid}`, { name: name || (was && was.name) || 'Player' }], [`friends/${uid}`, null], [`reqs/${uid}`, null]] : [[`blocks/${uid}`, null]], 'blockUser', { uid, block: !!on }, () => '');
 }
-export const NOTIFY = [['turn', 'Your turn'], ['remind', 'Reminders'], ['over', 'Results']];   // a daily game's notifications (the app): each on unless switched off (prefs/{uid}/notify)
+export const NOTIFY = [['turn', 'Your turn'], ['remind', 'Reminders'], ['over', 'Results'], ['news', "What's new"]];   // a daily game's notifications (the app): each on unless switched off (prefs/{uid}/notify)
 export function setNotify(k, on) { if (!NOTIFY.some(n => n[0] === k)) return; social.notify = Object.assign({}, social.notify, { [k]: !!on }); savePref('notify/' + k, !!on); render(); }
 export function setPrivacy(v) { if (!['everyone', 'friends', 'none'].includes(v)) return; social.privacy = v; savePref('challenge', v); render(); }
 

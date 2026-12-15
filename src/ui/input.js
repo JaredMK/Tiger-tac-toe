@@ -1,6 +1,7 @@
 // Input: the page's click handler (each game's own controls go to its view.js: actions), the keyboard,
 // scrolling lists, and joining by link.
 import { busyNow } from './busy.js';
+import { newsDone } from './news.js';
 import { startChaos } from '../core/chaos.js';
 import { settleTurn } from '../core/board.js';
 import { PICK_MIN, restrictGames, freshGames } from '../core/games.js';
@@ -220,6 +221,7 @@ export function init() {
     if (act === 'explain') { e.preventDefault(); noteHelp(); openExplain(el.dataset.t); return; }   // (a "?" tapped in a square: counted for its play, net/tracking.js)    // never a move: open over anything, even mid-turn
     if (act === 'explain-close') { closeExplain(); return; }
     if (act === 'intro-close') { closeIntro(); return; }
+    if (act === 'news-ok') { SND.play('tap'); newsDone(); return; }
     if (act === 'new-keep') { newAsk = null; if (resumeHeld()) SND.play('tap'); commit(); return; }
     if (act === 'new-start') { const go = newAsk && newAsk.go; newAsk = null; abandonHeld(); if (go) go(); else commit(); return; }
     if (act === 'ask-stay') { joinAsk = null; render(); scheduleCpu(); return; }

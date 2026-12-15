@@ -1273,3 +1273,9 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 /* Settings signed in (the Leaderboard row added December 2026) still fits a short phone with no scrolling: rows closer under 700px tall. */
 @media (max-height: 700px) { .cc.settings-scr .settings { gap: 5px; } .cc.settings-scr .settings .build { margin-top: 6px; }
   .cc.settings-scr .sethelp { flex-wrap: nowrap; gap: 12px; } .cc.settings-scr .sethelp .btn { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 14px !important; white-space: nowrap; } }
+
+/* What's new (December 2026, ui/news.js): the admin's message, once a device, over the main menu */
+#app > .newsask .card { max-width: min(92vw, 420px); }
+.newsask .newscap { display: inline-block; margin-bottom: 6px; }
+.newsask h2 { overflow-wrap: anywhere; }
+.newsask .newsbody { white-space: pre-line; text-align: left; overflow-wrap: anywhere; max-height: calc(50 * var(--u)); overflow-y: auto; }

@@ -1544,6 +1544,47 @@ exports.lbShow = onCall(CALL, async req => {
   return { ok: true, on };
 });
 
+// What's new (December 2026, Jared's ask; ui/news.js): the admin's message, written to config/news (public read; no phone
+// writes it), shown once on every device over the main menu. { title, body, push } publishes (a fresh id: every device shows
+// it once more), { clear: true } takes it down. push (off unless the admin ticks it) also sends it as a notification to every
+// app with a token, but for players who switched What's new off (prefs/{uid}/notify/news false); the tap opens the menu.
+// Plain text only (no < or >), title 1-60, body 1-600; logged in admin/newsLog.
+const NEWS_TITLE = 60, NEWS_BODY = 600;
+const newsText = (v, max) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : '');
+exports.newsPublish = onCall(CALL, async req => {
+  const uid = needAdmin(req), d = req.data || {}, t = now();
+  if (d.clear) { await db.ref().update({ 'config/news': null, [`admin/newsLog/${t}`]: { at: t, uid, clear: true } }); return { ok: true, cleared: true }; }
+  const title = newsText(d.title), body = newsText(d.body);
+  if (!title || title.length > NEWS_TITLE || !body || body.length > NEWS_BODY || /[<>]/.test(title + body)) throw new HttpsError('invalid-argument', `A title of 1-${NEWS_TITLE} and a message of 1-${NEWS_BODY} characters, plain text.`);
+  const news = { id: t, title, body, at: t };
+  await db.ref().update({ 'config/news': news, [`admin/newsLog/${t}`]: { at: t, uid, title, body, push: !!d.push } });
+  let sent = 0;
+  if (d.push === true) sent = await newsPush(news);
+  return { ok: true, id: t, sent };
+});
+async function newsPush(news) {
+  const all = (await db.ref('pushTokens').get()).val() || {};
+  const uids = Object.keys(all);
+  const offs = await Promise.all(uids.map(u => db.ref(`prefs/${u}/notify/news`).get().then(x => x.val() === false)));
+  const msg = SOC.pushText('news', '', { title: news.title, body: news.body });
+  let sent = 0;
+  const toks = [];
+  uids.forEach((u, k) => { if (!offs[k]) for (const v of Object.values(all[u] || {})) if (v && SOC.tokenOk(v.t)) toks.push(v.t); });
+  if (process.env.FUNCTIONS_EMULATOR === 'true') {
+    const up = {};
+    uids.forEach((u, k) => { if (!offs[k] && Object.keys(all[u] || {}).length) up[`pushTest/${u}/n${news.id}`] = Object.assign({ kind: 'news', at: now() }, msg); });
+    if (Object.keys(up).length) await db.ref().update(up);
+    return toks.length;
+  }
+  for (let i = 0; i < toks.length; i += 500) {
+    try {
+      const r = await admin.messaging().sendEachForMulticast({ tokens: toks.slice(i, i + 500), notification: msg, data: { kind: 'news', id: String(news.id) }, apns: { payload: { aps: { sound: 'default' } } } });
+      sent += r.successCount;
+    } catch (e) { logger.warn('news push', e && e.message); }
+  }
+  return sent;
+}
+
 // The final state with every hidden value revealed, for history and the review board.
 function finalOf(rec, names) {
   const f = E.fullState(rec);
@@ -1892,7 +1933,7 @@ async function apartUp(a, b, up) {
 // A phone in a game with the app in front (gpresence/{id}/{side}: online, not away): no notification about that game is sent
 // to it (December 2026: a match's result arrived as a push while the player was looking at it).
 const inFront = p => !!(p && p.online && !p.away);
-const NOTIFY_PREF = { turn: 'turn', missed: 'turn', dpaired: 'turn', dstart: 'turn', remind: 'remind', over: 'over' };
+const NOTIFY_PREF = { turn: 'turn', missed: 'turn', dpaired: 'turn', dstart: 'turn', remind: 'remind', over: 'over', news: 'news' };
 async function pushTo(uid, kind, name, data, opts) {
   try {
     const o = opts || {};

@@ -254,7 +254,7 @@ function txSearch(el) {
 function settingsPage() {
   const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['lbCard', 'Leaderboard'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
   return `<nav class="jump" aria-label="On this page">${jump.map(([id, l]) => `<a href="#settings" data-jump="${id}">${l}</a>`).join('')}</nav>
-    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${lbCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
+    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${newsCard()}${lbCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
 }
 // My game templates (templates/{uid}: made and used on the game's own setup screens): listed here, each can be deleted.
 function templatesCard() {
@@ -1167,6 +1167,38 @@ function findCard() {
   return `<div class="card ctl" id="findCard"><div class="row"><h2>Find Match</h2><label class="sw"><input type="checkbox" data-feat="findMatch"${on ? ' checked' : ''}><span>${on ? 'On' : 'Off'}</span></label></div>
     <p class="note">Off: the Find a Match button in the game is greyed out and says "Not available at this time", nobody new joins the queue, and anyone searching is sent back to Play Online. Matches already under way carry on. Play a Friend is not affected.</p></div>`;
 }
+// ---------- What's new (config/news, written by the server's newsPublish; shown by the game: src/ui/news.js) ----------
+let newsDraft = { title: '', body: '' };
+function newsCard() {
+  const cur = ctl.news && ctl.news.title ? ctl.news : null;
+  const when = cur ? new Date(cur.at || cur.id).toLocaleString() : '';
+  return `<div class="card ctl" id="newsCard"><div class="row"><h2>What's new</h2></div>
+    <p class="note">A message every player sees once, as a card over the main menu, the next time they open the game or come back to the menu (web, and the iOS app from the build that has it). Publishing a new one replaces the last and shows again everywhere. Not shown on a player's very first visit, and never once it is 30 days old. Plain text: a title up to 60 characters, a message up to 600; blank lines are kept.</p>
+    ${cur ? `<div class="newscur" style="border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:6px 0"><b>Live now</b> <span class="note">(published ${esc(when)})</span><div style="margin-top:4px"><b>${esc(cur.title)}</b></div><div style="white-space:pre-line">${esc(cur.body)}</div><button class="btn" data-act="news-clear" style="margin-top:6px">Take it down</button></div>` : '<p class="note"><b>Nothing live.</b></p>'}
+    <div class="fields" style="display:grid;gap:6px">
+      <label>Title <input id="newsTitle" maxlength="60" value="${esc(newsDraft.title)}" placeholder="New: Mole Bonk!"></label>
+      <label>Message <textarea id="newsBody" maxlength="600" rows="5" placeholder="What changed, in a sentence or two.">${esc(newsDraft.body)}</textarea></label>
+      <label class="sw"><input type="checkbox" id="newsPush"><span>Also send it as a push notification (iOS app)</span></label></div>
+    <p class="note">The push goes to every iPhone with notifications on, except players who switched What's new off in Settings, Notifications. Use it sparingly.</p>
+    <div class="row"><button class="btn go" data-act="news-publish">Publish</button></div></div>`;
+}
+async function newsPublish(b, clear) {
+  const v = id => (document.getElementById(id) || {}).value || '';
+  const title = v('newsTitle').trim(), body = v('newsBody').trim(), push = !!(document.getElementById('newsPush') || {}).checked;
+  if (!clear) {
+    newsDraft = { title, body };
+    if (!title || !body) { said(b, false, 'Write a title and a message first.'); return; }
+    if (/[<>]/.test(title + body)) { said(b, false, 'Plain text only: no < or >.'); return; }
+    if (push && !confirm(`Publish and send a push notification to every player's iPhone?\n\n${title}\n${body}`)) return;
+  } else if (!confirm("Take the What's new message down? Devices that have not seen it yet won't.")) return;
+  b.disabled = true;
+  let r;
+  try { r = (await fb.fnM.httpsCallable(fb.fns, 'newsPublish')(clear ? { clear: true } : { title, body, push })).data; }
+  catch (e) { said(b, false, failed(e)); return; }
+  if (!clear) newsDraft = { title: '', body: '' };
+  ctl.news = clear ? null : { id: r.id, at: r.id, title, body };
+  render(); said(b, true, clear ? 'Taken down' : push ? `Published · push sent to ${r.sent} device${r.sent === 1 ? '' : 's'}` : 'Published');
+}
 // ---------- the leaderboard's launch switch (features/leaderboard, read by the game: net/releases.js lbVisible) ----------
 function lbCard() {
   const on = !!(ctl.features && ctl.features.leaderboard === true);
@@ -1356,7 +1388,7 @@ async function loadCtl() {
   const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
     fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), loadMetas()]);
   ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
-    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist' };
+    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news') };
 }
 async function signIn(how) {
   view.error = '';
@@ -1457,6 +1489,8 @@ app.addEventListener('click', e => {
   else if (b.dataset.clientsave) saveClients(b);
   else if (b.dataset.animreset) saveAnimCfg(b, true);
   else if (b.dataset.act === 'test-alert') testAlert(b);
+  else if (b.dataset.act === 'news-publish') newsPublish(b, false);
+  else if (b.dataset.act === 'news-clear') newsPublish(b, true);
 });
 app.addEventListener('input', e => {
   if (e.target.dataset && e.target.dataset.tx) { txInput(e.target); return; }

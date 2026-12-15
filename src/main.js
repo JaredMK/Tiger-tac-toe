@@ -29,6 +29,7 @@ import { chunkFailed, devAct, devAudio, devError, devOpen, devPulse, init as tra
 import { devShort, ownerLink } from './net/owner.js';
 import { clockTimer, commit, save, setClockTimer, setMenuNote, state } from './ui/app.js';
 import { fetchAttConfig } from './ui/attention.js';
+import { setNews } from './ui/news.js';
 import { setLineupCfg } from './ui/lineup.js';
 import { setTuneVersions, setTunes } from './core/tune.js';
 import { AI_CLOCK } from './core/ai.js';
@@ -94,6 +95,7 @@ function loadConfigs() {
   fetchAttConfig('ai', setAiWeights, true);                       // the Hard computer's weights (npm run tune-ai: config/ai), likewise
   fetchAttConfig('anim', v => { setAnimSpeed(v && v.speed); setAnimFast(v && v.fast); setAnimFx(v && v.fx); }, true);   // the admin's Animation speed (everyone) and Speed mode's multiplier and effects (config/anim)
   fetchAttConfig('lineup', setLineupCfg, true);
+  fetchAttConfig('news', setNews, true);                          // the admin's What's new message (config/news: ui/news.js, shown once a device over the main menu)
   fetchAttConfig('text', setGameText, true);                      // every game's words as the admin edited them (config/text: core/gametext.js; the code's own where there is none, the last read kept for the next visit)                   // the Game lineup cards' backs as the admin edited them (config/lineup: ui/lineup.js)
   fetchAttConfig('clients', v => { const was = updateNeeded(); setClientMins(v); if (updateNeeded() !== was) render(); }, true);   // the oldest version still allowed per platform (config/clients): below it, "Please update"
 }

@@ -419,6 +419,7 @@ function openFriends(data) {
   }
   if (state.online) return;
   const kind = data && data.kind;
+  if (kind === 'news') { state.screen = 'menu'; commit(); return; }   // the admin's What's new: the main menu, where its card shows (ui/news.js; the app coming to the front reads it again, main.js loadConfigs)
   if (kind === 'friend' || kind === 'friended') { openProfile(null, 'menu', null, 'proffriends'); return; }   // a friend request (or one accepted): your profile's Friends page, where it is accepted or declined
   state.screen = kind === 'challenge' || kind === 'dchallenge' ? 'games' : 'friend'; commit();   // a challenge: Active Games, where it is answered
 }
