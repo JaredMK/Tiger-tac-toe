@@ -1814,6 +1814,10 @@ button.qbtn.sm:active { transform: none; } button.qbtn.sm:active i { transform: 
 .pcard .ppct, .pcard .pfr { display: flex; flex-direction: column; }
 .pcard .ppct { align-items: flex-end; }
 .pcard .ppct b, .pcard .pfr b { font-family: var(--font-display); font-weight: 400; font-size: 24px; padding-top: 3px; }
+/* The score (the leaderboard's rating) under the win rate, in the same right-hand column; the record spans both rows */
+.pcard.rec:has(.pelo) .prec { grid-row: span 2; }
+.pcard .pelo { grid-column: 2; display: flex; flex-direction: column; align-items: flex-end; }
+.pcard .pelo b { font-family: var(--font-display); font-weight: 400; font-size: 24px; padding-top: 3px; }
 /* Top opponents (profile.js): always three rows of the same height, the empty ones blank, so nothing moves as it loads */
 .hh.hopp { flex: none; display: flex; justify-content: space-between; align-items: baseline; }
 .hh.hopp small { font-size: 13px; color: var(--muted); padding-right: 40px; }

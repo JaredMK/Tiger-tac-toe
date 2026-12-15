@@ -22,21 +22,22 @@ export function readStats(uid) {
   } catch (e) { return null; }
 }
 export function writeStats(uid, d) {
-  try { localStorage.setItem(STATS_KEY, JSON.stringify({ uid, at: Date.now(), user: d.user, hist: d.hist, local: d.local, opps: d.opps, oppsAll: d.oppsAll || d.opps })); } catch (e) { /* no storage, or full: the next open fetches */ }
+  try { localStorage.setItem(STATS_KEY, JSON.stringify({ uid, at: Date.now(), user: d.user, hist: d.hist, local: d.local, opps: d.opps, oppsAll: d.oppsAll || d.opps, lb: d.lb || null })); } catch (e) { /* no storage, or full: the next open fetches */ }
 }
 export function clearStats() { try { localStorage.removeItem(STATS_KEY); } catch (e) { /* no storage */ } dirty = false; }
 // The player's own records from the server: users, history, local stats and history, the opponents' tally.
 export async function fetchOwnStats(uid) {
   const m = fb.m, last50 = node => m.get(m.query(m.ref(fb.db, `${node}/${uid}`), m.orderByChild('date'), m.limitToLast(50)));
-  const [u, h, ls, lh, os] = await Promise.all([m.get(m.ref(fb.db, 'users/' + uid)), last50('history'),
+  const [u, h, ls, lh, os, lbm] = await Promise.all([m.get(m.ref(fb.db, 'users/' + uid)), last50('history'),
     m.get(m.ref(fb.db, 'localStats/' + uid)).catch(() => null), last50('localHistory').catch(() => null),
-    m.get(m.ref(fb.db, 'oppStats/' + uid)).catch(() => null)]);
+    m.get(m.ref(fb.db, 'oppStats/' + uid)).catch(() => null), m.get(m.ref(fb.db, 'lbMine/' + uid)).catch(() => null)]);
   const list = [];
   h.forEach(c => { list.push(Object.assign({ id: c.key }, c.val())); });
   if (lh) lh.forEach(c => { list.push(Object.assign({ id: c.key }, c.val())); });
   const tally = os ? os.val() : null;
   return { user: u.val(), opps: topOpponents(tally, 3), oppsAll: topOpponents(tally, OPPS_KEEP),   // (oppsAll: the profile's friends, each with the record against them, and the friend played most)
-    local: ls ? ls.val() || {} : null, hist: list.sort((a, b) => b.date - a.date).slice(0, HIST_KEEP) };
+    local: ls ? ls.val() || {} : null, hist: list.sort((a, b) => b.date - a.date).slice(0, HIST_KEEP),
+    lb: lbm ? lbm.val() : null };   // (lb: the leaderboard tally, lbMine/{uid}: the score beside the record, ui/screens/profile.js scoreOf)
 }
 // Fetch and keep them (no screen involved); an open My Stats takes them in place. force: not throttled (a match just ended).
 export async function refreshStats(force) {
@@ -57,7 +58,7 @@ export async function refreshStats(force) {
 }
 function applyToOpen(uid, d) {
   if (!prof || prof.uid !== uid || !prof.own) return;
-  prof.user = d.user; prof.opps = d.opps; prof.oppsAll = d.oppsAll || d.opps; prof.local = d.local; prof.hist = d.hist; prof.error = null;
+  prof.user = d.user; prof.opps = d.opps; prof.oppsAll = d.oppsAll || d.opps; prof.local = d.local; prof.hist = d.hist; prof.lb = d.lb || null; prof.error = null;
   render();
 }
 // The main menu is on screen: refresh if it has been a few minutes (or a match has ended since).

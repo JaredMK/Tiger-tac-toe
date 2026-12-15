@@ -412,7 +412,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .seg.on, .cc .seg.X.on, .cc .seg.O.on, .cc button.pk.on, .flash.pause button.pk.on, .cc .tplrow.on { background: var(--ink) !important; color: var(--o) !important; }
 .cc .seg:disabled { opacity: .45; }
 /* captions: a field's name, a setting's name, a row's name */
-.cc .field > span, .cc .timerrow > span > .cap, .cc .sides > span, .cc .setname, .flash.pause .setname, .cc .hh > span, .cc .pcard .prec > small:first-child, .cc .pcard .ppct > small:first-child, .cc .pcard .prt > small:first-child {
+.cc .field > span, .cc .timerrow > span > .cap, .cc .sides > span, .cc .setname, .flash.pause .setname, .cc .hh > span, .cc .pcard .prec > small:first-child, .cc .pcard .ppct > small:first-child, .cc .pcard .pelo > small:first-child, .cc .pcard .prt > small:first-child {
   display: inline-block; align-self: flex-start; width: auto; background: var(--o); color: var(--ink); border: 2.5px solid var(--ink); padding: 3px 8px 1px;
   font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; text-transform: uppercase; }
 .cc .field.X > span { background: var(--x); color: #fff; } .cc .field.O > span { background: var(--o); }
@@ -517,7 +517,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 /* ----- My Stats: flat cards of information, the rows that open something tappable ----- */
 .cc .pcard { background: #fff; border: 2.5px solid var(--ink); border-radius: 0; box-shadow: none; }
 .cc .pcard b { font-family: 'Bangers', 'Luckiest Guy', sans-serif; font-weight: 400; letter-spacing: .04em; }
-.cc .pcard .prec b { font-size: 44px; } .cc .pcard .ppct b { font-size: 34px; }
+.cc .pcard .prec b { font-size: 44px; } .cc .pcard .ppct b, .cc .pcard .pelo b { font-size: 34px; }
 .cc .pcard small { font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; }
 .cc .ptabs { gap: 14px; padding: 0 8px 0 6px; }
 .cc .hh { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 0; } .cc .hh small { font: 700 14px/1 'Comic Neue', 'Patrick Hand', sans-serif; }

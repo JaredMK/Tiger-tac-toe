@@ -124,3 +124,18 @@ test('vs Human first: the tab picked by default, and every section reads the num
   assert.match(html, /aria-label="top left: 1 won, 100% of 1"/, 'the board: the vs Human matches alone');
   assert.match(html, /<span>7 squares<\/span>/, 'the mini-games: Tic-Tac-Toe vs Human alone (6 won, 1 lost)');
 });
+test('the score (the leaderboard rating) beside the record and win rate: vs Human only, hidden until the leaderboard launches', async () => {
+  const R = await import('../../src/net/releases.js');
+  A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Jared' }, active: null, ready: true });
+  R.setLbLive(false);
+  P.setProf({ uid: 'u2', own: false, user, view: 'online', back: 'menu', lb: { elo: 1043, n: 7 } });
+  assert.doesNotMatch(P.renderProfile(), /class="pelo"/, 'not launched: no score');
+  R.setLbLive(true);
+  const html = P.renderProfile();
+  assert.match(html, /<small>Win rate<\/small><b>75%<\/b><\/div><div class="pelo"><small>Score<\/small><b>1043<\/b><\/div>/, 'right beside the win rate');
+  P.setProf({ uid: 'u2', own: false, user, view: 'local', back: 'menu', lb: { elo: 1043, n: 7 } });
+  assert.doesNotMatch(P.renderProfile(), /class="pelo"/, 'vs Computer: no rating there');
+  assert.equal(P.scoreOf({ elo: 1010, n: 4 }), '–', 'not rated yet before 5 games');
+  assert.equal(P.scoreOf(null), '–');
+  R.setLbLive(false);
+});
