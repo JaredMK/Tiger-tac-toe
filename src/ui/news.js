@@ -55,7 +55,7 @@ export function newsDone() { if (news) markSeen(news.id); render(); }
 export function renderNews(screen, covered) {
   const n = screen === 'menu' && !covered ? newsPending() : null;
   if (!n) return '';
-  return `<div class="flash pause ask newsask" role="dialog" aria-modal="true" aria-label="What's new"><div class="card"><span class="cap newscap">What's new</span><h2>${esc(n.title)}</h2>
+  return `<div class="flash pause ask newsask" role="dialog" aria-modal="true" aria-label="What's new"><div class="card"><h2>${esc(n.title)}</h2>
     <p class="newsbody">${esc(n.body)}</p>
     <div class="row"><button class="btn go" data-act="news-ok" autofocus>Got it</button></div></div></div>`;
 }

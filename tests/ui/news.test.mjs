@@ -32,7 +32,7 @@ test('over the main menu once a device, escaped, until Got it; a new message sho
   N.setNews(msg(id));
   const html = N.renderNews('menu', false);
   assert.match(html, /role="dialog"/);
-  assert.match(html, /What's new/);
+  assert.match(html, /What's new/); assert.doesNotMatch(html, /newscap/);
   assert.match(html, /New: &lt;Mole&gt; Bonk!/, 'plain text, escaped');
   assert.match(html, /data-act="news-ok"/);
   assert.equal(N.renderNews('board', false), '', 'the menu alone');
