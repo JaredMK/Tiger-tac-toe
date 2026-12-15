@@ -1153,6 +1153,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .prof-scr.cc .popp .prk { color: var(--ink); }
 .prof-scr.cc .pfl { margin-bottom: 4px; }
 .prof-scr.cc .pfind { display: flex; justify-content: center; margin: 12px 0 6px; }
+.prof-scr.cc .pblk { display: flex; justify-content: center; margin: 18px 0 6px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
 /* The in-game menu (December 2026 layout): Resume, Back to active games and Resign (red) stacked; Settings under a rule,
    flat and small (no outline-and-shadow pair, never skewed): the secondary, admin-ish part. A note on top when it is this
    player's turn in another game, and a dot on the Menu button for it. */

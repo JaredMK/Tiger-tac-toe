@@ -14,7 +14,6 @@ import { APP_VERSION, SUPPORT_EMAIL } from './config.js';
 import { setPace } from './pace.js';
 import { render } from './render.js';
 import { CHEV } from './art.js';
-import { blockedList } from '../net/social.js';
 import { pushSupported } from '../net/push.js';
 import { call } from '../net/connect.js';
 import { lbVisible } from '../net/releases.js';
@@ -34,7 +33,6 @@ export function settingsBody(o) {
     ${canVibrate() ? row('Vibration', pick('set-vib', 'on', vibOn, 'On') + pick('set-vib', 'off', !vibOn, 'Off')) : ''}
     ${o && o.account && loggedIn() && pushSupported() ? row('Notifications', `<button class="pk sochal" data-act="so-notifs" aria-label="Notifications">Daily games ›</button>`) : ''}
     ${o && o.account && loggedIn() && lbVisible() ? row('Leaderboard', pick('set-lb', 'on', lbShown, 'Show me') + pick('set-lb', 'off', !lbShown, 'Hide me'), 'lbset') : ''}
-    ${o && o.account && loggedIn() ? row('Blocked', `<button class="pk sochal" data-act="so-blocked" aria-label="Blocked players: ${blockedList().length}">${blockedList().length || 'None'} ›</button>`) : ''}
     ${help}
     ${o && o.account && loggedIn() ? accountRow() : ''}
     ${buildLine(o)}</div>`;   // (the build on this phone: a stale page is seen for what it is)

@@ -93,6 +93,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   for (const f of ['f2', 'f1', 'f3']) assert.match(fr, new RegExp(`<div class="pfrow"><button class="popp" data-act="profile" data-uid="${f}"[\\s\\S]*?</button><button class="pk sopill go needpick" data-act="so-ch" data-uid="${f}"`), `a Challenge for ${f}`);
   assert.match(fr, /data-uid="f3" data-name="Avery" aria-label="Avery: no games yet\. Open their profile">/);
   assert.match(fr, /Top opponents/); assert.match(fr, /data-act="friend-go"/);
+  assert.match(fr, /Top opponents[\s\S]*class="pblk"><button[^>]*data-act="so-blocked"[^>]*>Blocked players · /, 'Blocked players at the foot of Friends');
   // Game history: the whole list
   state.screen = 'profhist';
   assert.equal((P.renderProfHist().match(/data-act="hist-open"/g) || []).length, 5);

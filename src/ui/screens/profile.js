@@ -6,7 +6,7 @@
 // renderProfFriends). Someone else's profile is one page, as ever.
 import { hashSvg } from '../hash.js';
 import { friendRequests, profileActions, chBtn } from './social.js';
-import { dailyPending, friendList, isBlocked, isFriend, note, requests } from '../../net/social.js';
+import { blockedList, dailyPending, friendList, isBlocked, isFriend, note, requests } from '../../net/social.js';
 import { CPU_NAME } from '../../core/match.js';
 import { panel } from '../comic.js';
 import { statsSections } from './statspage.js';
@@ -199,7 +199,8 @@ export function renderProfFriends() {
     .sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
   const list = fr.length ? `<div class="popps pfl">${fr.map((r, i) => `<div class="pfrow">${oppBtn(r, i === 0 && r.games ? '★' : '', i === 0 && r.games ? 'most played' : '')}${chBtn(r.uid, r.name, 'Challenge')}</div>`).join('')}</div>` : '<div class="popps pfl"><div class="popp none">No friends yet</div></div>';
   return page(toHub(p), 'Friends', esc(u.username || ''), `${friendRequests()}<h3 class="hh hopp"><span>Friends</span><small>${fr.length ? `${fr.length} · W-L-D` : ''}</small></h3>${list}
-      <div class="pfind"><button class="pk sopill" data-act="friend-go">Find a friend</button></div>${topOppBox(p.opps)}`, 'proffriends');
+      <div class="pfind"><button class="pk sopill" data-act="friend-go">Find a friend</button></div>${topOppBox(p.opps)}
+      <div class="pblk"><button class="pk sopill" data-act="so-blocked" aria-label="Blocked players: ${blockedList().length}">Blocked players · ${blockedList().length || 'None'} ›</button></div>`, 'proffriends');
 }
 // A past game's final main board, small: X, O and empty squares, the profile's own squares outlined.
 const SNAP = new Map();                                    // entry id -> its squares' owners (each final parsed once)

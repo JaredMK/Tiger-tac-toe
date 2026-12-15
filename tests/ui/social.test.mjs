@@ -121,16 +121,17 @@ test('the challenger waits: the 5 minutes count down with Cancel; declined, run 
   S.setSent(null);
 });
 
-test('Settings: no "who can challenge me"; a Blocked row opens the blocked players with Unblock; Notifications only in the app', () => {
+test('Settings: no "who can challenge me" and no Blocked row (it is on Friends); the blocked players with Unblock, Back to Friends; Notifications only in the app', () => {
   signIn(); seed();
   const set = renderSettings();
-  assert.match(set, /aria-label="Blocked"[\s\S]*data-act="so-blocked"/);
+  assert.ok(!acts(set).includes('so-blocked'), 'Blocked lives on the profile\'s Friends page');
   assert.doesNotMatch(set, /so-privacy|Who can challenge|Challenges|so-pushtest|Test notification/);
   assert.ok(!acts(set).includes('so-notifs'), 'no Notifications row on the web');
   const pr = V.renderBlocked();
   assert.ok(!acts(pr).includes('so-privacy'));
   assert.doesNotMatch(pr, /Who can challenge|notification/i);
   assert.match(pr, /Troll[\s\S]*data-act="so-unblock"/);
+  assert.match(pr, /data-act="prof-friends"[^>]*>[\s\S]*Friends<\/button>/, 'Back: Friends');
 });
 
 test('another player\'s profile: Challenge, Add friend (or Remove), Block, Report; a blocked player: Unblock and Report alone; none on my own', () => {

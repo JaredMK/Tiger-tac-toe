@@ -123,11 +123,11 @@ export function renderNotify() {
     <div class="setup-box" data-keep-scroll="notify">
     ${pushSupported() ? `<div class="sonotif">${NOTIFY.map(([k, l]) => { const on = social.notify[k] !== false; return `<div class="setrow"><span class="setname">${l}</span><span class="setctl"><button class="pk${on ? ' on' : ''}" data-act="so-notify" data-k="${k}" data-v="on" aria-pressed="${on}">On</button><button class="pk${on ? '' : ' on'}" data-act="so-notify" data-k="${k}" data-v="off" aria-pressed="${!on}">Off</button></span></div>`; }).join('')}</div>` : `<p class="sohint">Notifications come to the iPhone app. The website gets none.</p>`}</div></main>`;
 }
-// Blocked players (Settings' Blocked players row), each with Unblock.
+// Blocked players (the foot of your profile's Friends page, December 2026: moved off Settings), each with Unblock.
 export function renderBlocked() {
   const list = blockedList();
   return `<main class="scr setup blocked-scr cc calm">
-    <div class="bar">${back('settings', 'Settings', 'Back to Settings')}<div class="ttl"><b>Blocked players</b></div></div>
+    <div class="bar">${back('prof-friends', 'Friends', 'Back to Friends')}<div class="ttl"><b>Blocked players</b></div></div>
     <div class="setup-box" data-keep-scroll="blocked">
     <div class="solist">${list.length ? list.map(b => `<div class="sorow"><span class="sonm ro">${esc(b.name)}</span><span class="sobtns">${pill('so-unblock', 'Unblock', uidA(b.uid, b.name))}</span></div>`).join('') : '<p class="sohint">Nobody is blocked.</p>'}</div>
     <p class="sohint">A blocked player can't challenge you, send you a friend request or find you in search.</p></div></main>`;
