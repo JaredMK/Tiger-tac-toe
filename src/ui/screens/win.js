@@ -106,7 +106,7 @@ export function ratingBadge() {
   const r = res.rated && res.rated[me];
   if (!r || !Number.isFinite(r.delta)) return '';
   const chg = `<b class="rchg ${r.delta >= 0 ? 'up' : 'down'}">${signed(r.delta)}</b>`;
-  return burstBadge(`Rating ${r.after} ${chg}`, 'w rate', 7);   // (from the first game: Jared, December 2026)
+  return burstBadge(`Rating ${chg} (${r.after})`, 'w rate', 7);   // "Rating −17 (1023)": the change, then the new rating (Jared, December 2026)
 }
 // The head-to-head (online, an opponent with an account): "You lead Sam 7–4" (net/statscache.js headToHead).
 function h2hBadge() {
@@ -172,6 +172,7 @@ function squaresFact(w) {
 // line, and in a player's first matches on this phone (SHUTOUT_EASY) a match against the computer quietly goes back to
 // Easy for the rematch and the next Play Computer (setup.vsCpu.level).
 export const SHUTOUT_EASY = 5;
+const LINE_WHY = 'Three in a row';
 const CHEER = 'Tough one! The next one could be yours.';
 export function shutOut() {
   const w = state.winner, k = endKind();
@@ -189,7 +190,9 @@ function endScreen(w, title, why, acts) {
   if (shut) { title = CHEER; shutOutEasy(); }
   const m = endMessage(), hero = w === 'draw' ? `<span class="big-g both">${toonT('X')}${toonT('O')}</span>` : `<span class="big-g ${w}">${toonT(w)}</span>`;
   const sv = acts == null ? series() : null;
-  const facts = `${burstBadge(why, 'y why', 4)}${sv ? seriesBadge(sv) : burstBadge(squaresFact(w), 'w fsq', 5)}${ratingBadge()}${mmResult() || h2hBadge()}`;   // (a series running: its score in place of the squares)
+  // The facts, top to bottom (December 2026, Jared): the rating change, the record against them, the squares (a series
+  // running: its score in their place). No "Three in a row" bubble: the board shows the line; other reasons stay.
+  const facts = `${why && why !== LINE_WHY ? burstBadge(why, 'y why', 4) : ''}${ratingBadge()}${mmResult() || h2hBadge()}${sv ? seriesBadge(sv) : burstBadge(squaresFact(w), 'w fsq', 5)}`;
   return `<main class="scr win-scr cc loud ${m.list}">${netBar()}${celebrate(m.list)}<div class="win-card${isMM() ? ' mm' : ''}">
     <div class="endhero"><div class="winburst ccpunch">${endBurst(m)}</div>${hero}</div>
     <h1 class="endttl${shut ? ' cheer' : ''}">${bubble(title, '', 'ccpunch')}</h1>
@@ -201,7 +204,7 @@ export function renderWin(acts) {
   if (w === 'draw') return renderDraw(acts);
   // The match's result, one line (November 2026): three in a row, the other ran out of time, or the other resigned
   // (leaving through the menu, two missed turns, or 2 minutes disconnected all resign).
-  const why = state.winReason === 'line' ? 'Three in a row'
+  const why = state.winReason === 'line' ? LINE_WHY
     : state.winReason === 'practice' ? (state.practice && state.practice.test ? 'Won the test game' : 'Won the practice game')
     : state.winReason === 'clock' ? `${N(other(w))} ran out of time`
     : state.winReason === 'timeout' && isDailyMatch() ? `${N(other(w))} missed two turns`   // (a daily game: two days missed is not a resignation)

@@ -158,9 +158,9 @@ test('the results show the rating change after a game against a person, only whi
   R.setLbLive(false);
   assert.equal(ratingBadge(), '', 'hidden until the leaderboard launches');
   R.setLbLive(true);
-  assert.match(ratingBadge(), /Rating 1043 <b class="rchg up">\+12<\/b>/);
+  assert.match(ratingBadge(), /Rating <b class="rchg up">\+12<\/b> \(1043\)/);
   state.online.me = 'O';
-  assert.match(ratingBadge(), /Rating \d+ <b class="rchg down">−12<\/b>/, 'under 5 rated games: the rating and the change all the same');
+  assert.match(ratingBadge(), /Rating <b class="rchg down">−12<\/b> \(\d+\)/, 'the change, then the new rating in brackets, from the first game');
   setRoom({ pub: pub({ winner: 'X', unrated: true }) });
   assert.match(ratingBadge(), /weekly limit/);
   setRoom({ pub: Object.assign(pub({ winner: 'X' }), { players: { X: { uid: 'me', name: 'Jared' }, O: { uid: 'b', name: 'Computer', bot: true } } }) });
