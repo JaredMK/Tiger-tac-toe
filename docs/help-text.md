@@ -268,7 +268,7 @@ Lineup card: Cards flash by one at a time. Remember them and answer a question. 
 
 ## Flood [flood]
 Category: More brain
-Play: Pick a colour. The blob grows into it, and every square it grabs is yours.
+Play: Pick a colour. The blob grows into it, and every square it grabs is yours.{growText}
 Win: Get {goal} squares first.
 Lineup card: Pick a colour and your blob grows into it. Every square it grabs is yours. Grab enough first.
 

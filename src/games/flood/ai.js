@@ -1,7 +1,7 @@
 // Flood: the computer's play.
 import { randInt } from '../../core/random.js';
 import { other } from '../../core/util.js';
-import { FLOOD, floodApply, floodCfg, floodGain, floodHard, floodNear, floodSearch } from './rules.js';
+import { FLOOD, floodApply, floodCfg, floodGain, floodHard, floodLegal, floodNear, floodSearch } from './rules.js';
 
 // ---- Hard: the square solved, every move ----
 // The cells not yet in the blob never change colour, so they fall into regions (touching cells of one colour) that
@@ -14,11 +14,12 @@ import { FLOOD, floodApply, floodCfg, floodGain, floodHard, floodNear, floodSear
 // know it would pass for ever, so such a position is level (0) and FLOOD_PASS sets how often Hard passes when that
 // is its only way not to lose (the rest of the time it grabs, so two computers never stall for good).
 export const FLOOD_PASS = 0.9;
-const FN = FLOOD.n * FLOOD.n, MAXR = 31, T_BITS = 15, T_N = 1 << T_BITS;
+const MAXR = 31, T_BITS = 15, T_N = 1 << T_BITS;
 const K1 = new Int32Array(T_N), K2 = new Int8Array(T_N), TV = new Int8Array(T_N);
 // The regions of a position: 0 the blob (every owned cell), then one per patch of a colour outside it; each one's
 // size, its neighbours (a mask) and each colour's regions (a mask). null with more regions than a mask holds.
-export function floodRegions(pm, nc) {
+export function floodRegions(pm, nc, grow = false) {
+  const n0 = Math.round(Math.sqrt(pm.colors.length)), FN = n0 * n0, near = i => floodNear(i, n0);
   const id = new Int8Array(FN).fill(-1), size = [0], colour = [pm.colors[0]], stack = [];
   for (let i = 0; i < FN; i++) if (pm.owner[i] != null) id[i] = 0;
   let n = 1;
@@ -27,24 +28,25 @@ export function floodRegions(pm, nc) {
     if (n > MAXR) return null;
     const k = n++, c = pm.colors[i];
     size.push(0); colour.push(c); id[i] = k; stack.push(i);
-    while (stack.length) { const x = stack.pop(); size[k]++; for (const y of floodNear(x)) if (id[y] < 0 && pm.colors[y] === c) { id[y] = k; stack.push(y); } }
+    while (stack.length) { const x = stack.pop(); size[k]++; for (const y of near(x)) if (id[y] < 0 && pm.colors[y] === c) { id[y] = k; stack.push(y); } }
   }
   if (n > MAXR) return null;
   const adj = new Int32Array(n), of = new Int32Array(nc);
-  for (let i = 0; i < FN; i++) for (const y of floodNear(i)) if (id[y] !== id[i]) adj[id[i]] |= 1 << id[y];
+  for (let i = 0; i < FN; i++) for (const y of near(i)) if (id[y] !== id[i]) adj[id[i]] |= 1 << id[y];
   for (let k = 1; k < n; k++) if (colour[k] < nc) of[colour[k]] |= 1 << k;
-  return { n, size: Int8Array.from(size), adj, of, nc };
+  return { n, size: Int8Array.from(size), adj, of, nc, grow };
 }
 // The solver on one position's regions. grabs(A, F, sm, so): the best a grab does for the mover (A the regions
 // grabbed, F the regions touching them, sm and so the mover's score and the other side's): 1 a win, 0 level,
 // -1 a loss, -2 nothing left to grab. value(): the same with the pass counted.
 function solver(G, goal) {
-  const size = G.size, adj = G.adj, of = G.of, nc = G.nc;
+  const size = G.size, adj = G.adj, of = G.of, nc = G.nc, noPass = G.grow;
   K1.fill(-1);
   let nodes = 0;
   const gainOf = S => { let g = 0; while (S) { const b = S & -S; S ^= b; g += size[31 - Math.clz32(b)]; } return g; };
   const grow = (F, S) => { while (S) { const b = S & -S; S ^= b; F |= adj[31 - Math.clz32(b)]; } return F; };
-  const canPass = F => { let z = 0; for (let c = 0; c < nc; c++) if (!(F & of[c])) z++; return z >= 2; };   // (the blob's own colour never touches it: a second colour that grabs nothing is the pass)
+  const canPass = F => { if (noPass) return false; let z = 0;   // (Only colours that grow: no pass)
+     for (let c = 0; c < nc; c++) if (!(F & of[c])) z++; return z >= 2; };   // (the blob's own colour never touches it: a second colour that grabs nothing is the pass)
   const grabs = (A, F, sm, so) => {
     nodes++;
     const h = (Math.imul(A, 0x9e3779b1) ^ Math.imul(sm + 1, 0x85ebca6b)) >>> (32 - T_BITS);
@@ -71,13 +73,13 @@ function solver(G, goal) {
 // The square as it stands with `to` to move: { v: 1 | 0 | -1 for the mover, moves: [{ c, gain, v, slips }] }
 // (every legal colour; slips: for a losing grab, the share of the other side's grabs that let the win go).
 export function floodSolve(pm, to, cf = floodCfg(pm)) {
-  const G = floodRegions(pm, cf.colors);
+  const G = floodRegions(pm, cf.colors, cf.grow);
   if (!G) return null;
   const S = solver(G, cf.goal), A = 1, F = G.adj[0], sm = pm.score[to], so = pm.score[other(to)], blob = pm.colors[0], moves = [];
   for (let c = 0; c < cf.colors; c++) {
     if (c === blob) continue;
     const R = F & G.of[c], gain = S.gainOf(R);
-    if (!R) { const g = S.grabs(A, F, so, sm); moves.push({ c, gain: 0, v: g > 0 ? -1 : 0, slips: 0 }); continue; }
+    if (!R) { if (cf.grow) continue; const g = S.grabs(A, F, so, sm); moves.push({ c, gain: 0, v: g > 0 ? -1 : 0, slips: 0 }); continue; }
     if (sm + gain >= cf.goal) { moves.push({ c, gain, v: 1, slips: 0 }); continue; }
     const A2 = A | R, F2 = S.grow(F, R) & ~A2, v = -S.value(A2, F2, so, sm + gain);
     let bad = 0, tot = 0;
@@ -144,8 +146,7 @@ export function best(pm, me, rng, style, ctx) {
 // A weaker colour (the level's mistakes, core/ai.js aiSlip): another colour that grabs something, else any other colour
 // but the blob's.
 export function worse(pm, me, rng, ctx) {
-  const cf = floodCfg(pm), blob = pm.colors[0], all = [];
-  for (let c = 0; c < cf.colors; c++) if (c !== blob && c !== (ctx && ctx.best)) all.push(c);
+  const cf = floodCfg(pm), all = floodLegal(pm, cf).filter(c => c !== (ctx && ctx.best));
   if (!all.length) return null;
   const grab = all.filter(c => floodGain({ colors: pm.colors, owner: pm.owner }, c) > 0), pool = grab.length ? grab : all;
   return pool[randInt(rng, pool.length)];

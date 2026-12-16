@@ -163,3 +163,30 @@ test('flood: Hard solves the square: never a won square lost, a pass where every
   const lb = E.localPlain(pm, 'X', lcg(1), {}, hard), v = (A.floodSolve(pm, 'X') || {}).v;
   if (v === 1) assert.ok(E.needsOf(lb.after, 'O') > 5 * E.needsOf(lb.after, 'X'), 'a won square counts as won after Hard\'s move');
 });
+
+test('flood: the grid size setting deals 4x4 to 8x8, the target held to just over half; Only colours that grow refuses a colour that grabs nothing', () => {
+  const R = require('../../src/games/flood/rules.js'), A = require('../../src/games/flood/ai.js');
+  try {
+    for (const size of [4, 5, 6, 7, 8]) {
+      E.setTune('flood', { size, goal: 32 });
+      const m = E.newMini('flood', lcg(size)), n2 = size * size;
+      assert.equal(m.colors.length, n2); assert.equal(m.owner.length, n2);
+      assert.ok(R.floodNear(0, size).every(k => m.colors[k] !== m.colors[0]), 'the blob starts as one cell');
+      assert.equal(R.floodCfg(m).n, size); assert.equal(R.floodCfg(m).goal, Math.ceil((n2 - 1) / 2));
+      assert.ok(cpuSquare('flood', 300 + size).owner, `a ${size}x${size} square ends`);
+    }
+    E.setTune('flood', null);
+    const old = E.newMini('flood', lcg(1));
+    assert.equal(old.colors.length, 36); assert.equal(R.floodCfg(old).grow, false);
+    E.setTune('flood', { growOnly: 'on' });
+    for (let k = 0; k < 40; k++) {
+      const m = E.newMini('flood', lcg(400 + k)), pm = E.publicMini(m), legal = R.floodLegal(pm);
+      assert.ok(legal.length && legal.every(c => E.floodGain(pm, c) > 0), 'only colours that grab something');
+      const dead = [0, 1, 2, 3, 4].find(c => c !== m.colors[0] && E.floodGain(pm, c) === 0);
+      if (dead != null) assert.equal(E.applyMove(m, 'X', dead).reason, 'nogrow');
+      for (const level of ['easy', 'normal', 'hard']) assert.ok(legal.includes(E.localBest(pm, 'X', lcg(k), {}, { level, until: null }).move), level + ' picks a growing colour');
+      const w = A.worse(pm, 'X', lcg(k), { best: legal[0] }); if (w != null) assert.ok(legal.includes(w));
+      const s = A.floodSolve(pm, 'X'); if (s) assert.ok(s.moves.every(x => x.gain > 0), 'no pass for Hard');
+    }
+  } finally { E.setTune('flood', null); }
+});

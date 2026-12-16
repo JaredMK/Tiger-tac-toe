@@ -2407,7 +2407,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 /* Flood: the 6x6 grid of colour tiles; the blob one joined shape, each grabbed cell under its player's token (fl*; the move's moments: flood/view.js floodTimes) */
 .flood { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 0; container-type: size; }
 .g-fl.tX { --pc: var(--x); } .g-fl.tO { --pc: var(--o); }
-.flgrid { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); gap: 0; width: min(100cqw, 340px, calc(100cqh - 106px)); aspect-ratio: 1; margin: 0 auto; padding: 3px; border: 3px solid var(--ink); border-radius: 16px; background: var(--ink); overflow: hidden; box-shadow: 0 4px 0 var(--ink); flex: none; }
+.flgrid { display: grid; grid-template-columns: repeat(var(--fn, 6), 1fr); grid-template-rows: repeat(var(--fn, 6), 1fr); gap: 0; width: min(100cqw, 340px, calc(100cqh - 106px)); aspect-ratio: 1; margin: 0 auto; padding: 3px; border: 3px solid var(--ink); border-radius: 16px; background: var(--ink); overflow: hidden; box-shadow: 0 4px 0 var(--ink); flex: none; }
 .flc { position: relative; min-width: 0; min-height: 0; border: 1.5px solid var(--ink); border-radius: 7px; display: grid; place-items: center; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), inset 0 -3px 0 rgba(22, 18, 16, .16); container-type: size; }
 .flc.blob { border-radius: 0; box-shadow: none; }                 /* the blob: one shape, no lines inside it */
 .flc.jt { border-top-color: transparent; } .flc.jr { border-right-color: transparent; } .flc.jb { border-bottom-color: transparent; } .flc.jl { border-left-color: transparent; }
@@ -2452,7 +2452,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .fsw:disabled { box-shadow: none; opacity: .45; } .fsw i { font-style: normal; font-size: var(--txt-min); font-weight: 800; color: #fff; text-shadow: 0 1px 0 var(--ink); }
 .fsw.isblob:disabled { opacity: .8; transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(22, 18, 16, .3); border-style: dashed; }   /* the blob's own colour: pressed in, not to be picked */
 .tfl { display: grid; justify-items: center; gap: 3cqw; width: 100%; }   /* Flood's miniature: the grid, and under it a bar each towards the target */
-.tg.gfl { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); width: 58cqw; height: 58cqw; gap: 0; border: 1.5px solid var(--ink); border-radius: 2.5cqw; overflow: hidden; background: var(--ink); }
+.tg.gfl { grid-template-columns: repeat(var(--fn, 6), 1fr); grid-template-rows: repeat(var(--fn, 6), 1fr); width: 58cqw; height: 58cqw; gap: 0; border: 1.5px solid var(--ink); border-radius: 2.5cqw; overflow: hidden; background: var(--ink); }
 .tg.gfl i { border-radius: 0; display: grid; place-items: center; } .tg.gfl i.own::after { content: ''; width: 66%; height: 66%; border-radius: 50%; background: var(--x); box-shadow: 0 0 0 1px var(--ink); } .tg.gfl i.own.O::after { background: var(--o); }
 .tflbars { display: grid; gap: 1.6cqw; width: 58cqw; } .tflbars span { display: block; height: 5cqw; min-height: 4px; border: 1.5px solid var(--ink); border-radius: 2cqw; background: var(--paper); overflow: hidden; }
 .tflbars i { display: block; height: 100%; background: var(--x); } .tflbars .O i { background: var(--o); }
