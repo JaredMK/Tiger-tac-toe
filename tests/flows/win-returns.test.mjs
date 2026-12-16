@@ -73,13 +73,14 @@ const passTypes = pass => (pass.race ? ALL.filter(t => E.RACE_TYPES.includes(t))
 const noneHere = pass => passTypes(pass).length === 0 && 'no game this change touches plays here (FLOW_GAMES)';
 let types = ALL;
 function setPass(pass) { for (const t of E.RACE_TYPES) E.setTune(t, { mode: pass.race ? 'race' : 'shared' }); types = passTypes(pass); }
+const CPU_PICK = new Set(['wordle']);
 const needsStart = t => E.ATT_TYPES.includes(t) || E.FINGER_TYPES.includes(t);
 // The square and the move for the player on the move (a legal move at random, after Start where the game needs one).
 function pickMove(st, p, rng, full) {
   const sq = (full || st).squares, i = st.lock != null ? st.lock : sq.findIndex(q => !q.owner && E.canMove(q.mini, p));   // (a square this player can play in: Higher/Lower out of guesses, Fruit Merge out of drops, can't)
   if (i < 0) return null;
   const mini = sq[i].mini;
-  let m = mini.race ? null : E.randomLegalMove(mini, p, rng), at = i;   // (a race square: the computer's own choice, as random guesses at a target of one's own may never find it, with no cap)
+  let m = mini.race || CPU_PICK.has(mini.type) ? null : E.randomLegalMove(mini, p, rng), at = i;   // (a race square, or a game whose random guesses may never find its answer (Five Letters: running out is a draw and the square resets): the computer's own choice)
   if (m == null || m === 'auto') {                                 // a staged game (a question to turn up, a round to start) or a race: the computer's own choice for this player
     let plan = null;
     try { plan = E.cpuMove(Object.assign({}, full || st, { turn: p }), rng, null, { level: 'normal', clock: () => performance.now() }); } catch (e) { plan = null; }
