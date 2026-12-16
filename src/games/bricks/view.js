@@ -367,8 +367,8 @@ export function brkDraw(cv, v, now) {
   if (te < BRKV.go && !v.end) banner(c, W, H, 'GO!', { at: now - te * 1000 }, now, P, 0.52, (te - (BRKV.go - 0.22)) / 0.22);   // the go begins: the word pops under the wall and is gone as the ball is served
   if (v.end === 'clear' && v.endAt) banner(c, W, H, sim.won && sim.won !== v.p ? 'OOPS!' : sim.legacy ? 'CLEAR!' : 'GOT THEM!', rd, now, P, 0.52);
   else if (v.end === 'out' && v.endAt) banner(c, W, H, 'TIME!', rd, now, P, 0.52);
-  // the attempt's time limit: a bar along the top, clear of the score at the top left (ui/runner.js drawTimeBar), while the attempt runs or replays
-  const x0 = Math.round(W * 0.36); c.save(); c.translate(x0, 0); drawTimeBar(c, W - x0, H, 1 - sim.t / sim.cfg.runSecs, P); c.restore();
+  // the attempt's time limit: a bar along the top, centred on the game with the same room either side, clear of the count at the top left (ui/runner.js drawTimeBar), while the attempt runs or replays
+  const x0 = Math.max(52, Math.round(W * 0.17)); c.save(); c.translate(x0, 0); drawTimeBar(c, W - 2 * x0, H, 1 - sim.t / sim.cfg.runSecs, P); c.restore();
 }
 function brkShards(c, cx, cy, w, h, u, sh, idx, P, lw, star) {            // a brick just broken: a white flash where it stood, six pieces flying apart, turning and falling, a little dust
   if (u < BRKV.flash / BRKV.shard) { const f = u / (BRKV.flash / BRKV.shard); c.fillStyle = `rgba(255,255,255,${(1 - f * f).toFixed(2)})`; rr(c, cx - (w / 2) * (1 + 0.16 * f), cy - (h / 2) * (1 + 0.3 * f), w * (1 + 0.16 * f), h * (1 + 0.3 * f), 3); c.fill(); }
