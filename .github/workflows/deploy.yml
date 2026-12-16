@@ -6,8 +6,9 @@
 # Each run uses its GitHub environment's FIREBASE_SERVICE_ACCOUNT (Settings, Environments): the `production`
 # environment's key is available only to the main branch, so no other branch's workflow can reach production.
 # Only what changed since the environment's last successful deploy goes out (the site, the functions, the rules);
-# the unit tests, the flow tests and the server tests (Firebase Emulator Suite) run first, side by side as three jobs, and
-# nothing deploys unless all three pass.
+# on production (a release) the unit tests, the flow tests and the server tests (Firebase Emulator Suite) run first, side by
+# side as three jobs, and nothing deploys unless all three pass. A staging deploy skips them (December 2026, Jared: in 430
+# runs they caught 2-4 small bugs and failed on flakes far more often); npm run release runs them all again before it asks.
 name: Deploy
 
 on:
@@ -80,6 +81,7 @@ jobs:
   unit:
     name: Unit tests
     needs: changes
+    if: github.ref_name == 'main'   # tests on a release only: staging deploys straight away
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -106,6 +108,7 @@ jobs:
   flow:
     name: Flow tests (the games this change touches, their wins back to the board in every mode; the browser flows)
     needs: changes
+    if: github.ref_name == 'main'   # tests on a release only: staging deploys straight away
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -137,6 +140,7 @@ jobs:
   emulators:
     name: Server tests on the Firebase Emulator Suite
     needs: changes
+    if: github.ref_name == 'main'   # tests on a release only: staging deploys straight away
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -162,6 +166,8 @@ jobs:
 
   deploy:
     needs: [changes, unit, flow, emulators]
+    # Staging: once the changes job is done (the test jobs are skipped). Production: only with all three suites passed.
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (github.ref_name != 'main' || (needs.unit.result == 'success' && needs.flow.result == 'success' && needs.emulators.result == 'success')) }}
     runs-on: ubuntu-24.04   # (pinned: ubuntu-latest moved to 26.04, where Playwright 1.56 cannot install Chromium for the browser smoke check)
     environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     env:
