@@ -10,7 +10,7 @@
 // motion, the rules' own (psRun from the places before the move, its frames 60 a second), each strike's sound at its
 // step. A goal: the net bulges, a comic burst with GOAL!, the whistle.
 // The miniature: the pitch with the discs and the ball as dots, the goals scored as a bar each.
-import { PS, PST, psCfg, psIndex, psMs, psRun } from './rules.js';
+import { PS, PST, psCfg, psIndex, psMs, psRun, psShotsLeft } from './rules.js';
 import { ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
@@ -216,10 +216,16 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const tal = p => ptsTally(p, o, c.goals, mini.goals[p], s ? s.from[p] : null, end);
   const w = l ? words(l, mini) : '', cls = l && l.goal ? (l.goal === l.by ? ' ok' : ' no') : '';
   const line = s ? `<p ${lateAt('pscline' + cls, end)} role="status">${w}</p>` : `<p class="pscline${cls}">${w}</p>`;
+  // the shot clock: a move playing shows the count before it until the move has played (a goal: back to full)
+  const left = psShotsLeft(mini, c), full = 2 * c.maxTurns;
+  const was = s && !s.goal && mini.ko && mini.ko[s.by] <= c.maxTurns ? left + 1 : s && s.goal ? null : left;
+  const low = k => (k <= 4 ? ' low' : ''), dig = k => `<b class="pscnum${low(k)}">${k}</b>`;
+  const num = s && was !== left ? `<span class="bswap"><span class="tu" style="--u:${Math.round(end)}ms">${was == null ? '' : dig(was)}</span><span class="tf" style="--f:${Math.round(end)}ms">${dig(left)}</span></span>` : dig(left);
+  const clock = `<div class="pscclock" role="timer" aria-label="Shot clock: ${left} shot${left === 1 ? '' : 's'} of ${full} left before the square ends"><span class="psclab">Shot clock</span>${num}</div>`;
   src = { mini, a: s ? a : null, by, mine, zoom: state.zoom };
   go();
   const label = `The pitch: ${N('X')} has ${mini.goals.X} goal${mini.goals.X === 1 ? '' : 's'}, ${N('O')} ${mini.goals.O}`;
-  return `<div class="g-psc pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="pscbox"><div class="pscfield${mine ? ' live' : ''}"><canvas class="psccv" role="img" aria-label="${label.replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}"></canvas></div></div>${line}</div>`;
+  return `<div class="g-psc pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="pscbox"><div class="pscfield${mine ? ' live' : ''}"><canvas class="psccv" role="img" aria-label="${label.replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}"></canvas></div></div><div class="pscfoot">${clock}${line}</div></div>`;
 }
 // The miniature: the pitch with its goals, every disc and the ball as dots, beside each player's goals as a bar.
 export function miniature(mini, final) {

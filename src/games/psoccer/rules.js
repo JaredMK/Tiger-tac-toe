@@ -152,6 +152,12 @@ export function apply(mini, p, m, rng, idx) {
   }
   return { ok: true, outcome: 'continue', note: 'move' };
 }
+// The shot clock: the flicks still to come from this kick-off before the square ends (each side's own up to `maxTurns`;
+// a side past its share counts nothing more), back to full after a goal, 0 once it has run out.
+export function psShotsLeft(mini, c) {
+  c = c || psCfg(mini); const ko = mini.ko || { X: 0, O: 0 };
+  return Math.max(0, c.maxTurns - (ko.X || 0)) + Math.max(0, c.maxTurns - (ko.O || 0));
+}
 export function timeoutClose(mini, p) { return null; }          // (a move is one flick: nothing is ever under way)
 export function publicView(mini) { return JSON.parse(JSON.stringify(mini)); }   // (nothing hidden)
 export function randomMove(mini, p, rng, from, empties) {

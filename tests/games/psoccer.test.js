@@ -148,3 +148,11 @@ test('psoccer: the computer makes a legal flick at every level, from every place
   const open = setup({ aiAng: 0, aiPow: 0, aiAngHard: 0, aiPowHard: 0 }, { ball: [50, 120], pcs: { 4: [44, 96] } });
   for (const level of ['normal', 'hard']) { const s = clone(open), mv = A.best(s, 'X', E.makeRng('o'), {}, { level, until: null }).move; assert.equal(E.applyMove(s, 'X', mv, rng).outcome, 'win', level); }
 });
+
+test('the shot clock counts the flicks left from the kick-off', () => {
+  const c = { maxTurns: 12 };
+  assert.equal(R.psShotsLeft({ ko: { X: 0, O: 0 } }, c), 24);
+  assert.equal(R.psShotsLeft({ ko: { X: 5, O: 4 } }, c), 15);
+  assert.equal(R.psShotsLeft({ ko: { X: 14, O: 11 } }, c), 1);   // a side past its share counts nothing more
+  assert.equal(R.psShotsLeft({ ko: { X: 12, O: 12 } }, c), 0);
+});
