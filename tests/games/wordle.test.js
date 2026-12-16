@@ -215,44 +215,54 @@ test('wordle, Hard: the race for the word: legal guesses that could be the word,
   assert.deepEqual(L.localBest(pm, 'O', cpuRng(), {}, { level: 'normal', until: null }), L.localBest(pm, 'O', cpuRng()), 'Normal untouched');
 });
 
-test('wordle: each player has 5 guesses (the setting); a 5th that misses hands the square to the other player', () => {
+test('wordle: each player has 5 guesses (the setting); a 5th that misses locks that player out, the other plays on; both out is a draw that resets the square', () => {
+  const W = require('../../src/games/wordle/rules.js');
   const m = L.newMini('wordle', wordRng(L.WORDS5, 'crane'));
   assert.equal(m.limit, 5);
   for (const w of ['SLATE', 'MOUNT', 'BRICK', 'FUDGY']) assert.equal(L.applyMove(m, 'X', w).outcome, 'continue');
   for (const w of ['PLUMB', 'GHOST', 'WINDY', 'SHAKE']) assert.equal(L.applyMove(m, 'O', w).outcome, 'continue', 'O\'s own five');
   assert.deepEqual([E.wordleLeft(m, 'X'), E.wordleLeft(m, 'O')], [1, 1]);
-  assert.deepEqual(L.applyMove(m, 'O', 'TRACE'), { ok: true, outcome: 'win', winner: 'X', note: 'out' }, 'O\'s 5th misses: X claims');
+  assert.deepEqual(L.applyMove(m, 'O', 'TRACE'), { ok: true, outcome: 'continue', note: 'out' }, 'O\'s 5th misses: O is out, nobody claims');
+  assert.equal(W.canMove(m, 'O'), false, 'O can\'t guess here any more'); assert.equal(W.canMove(m, 'X'), true);
   assert.equal(L.applyMove(m, 'O', 'CRANE').reason, 'out', 'no 6th guess');
   assert.equal(L.applyMove(m, 'X', 'XXXXX').reason, 'notword', 'a non-word still costs nothing');
   assert.deepEqual(L.applyMove(m, 'X', 'CRANE'), { ok: true, outcome: 'win' }, 'a 5th that finds it wins');
   assert.equal(L.publicMini(m).limit, 5);
+  // both out: a draw
+  const m2 = L.newMini('wordle', wordRng(L.WORDS5, 'crane'));
+  for (const w of ['SLATE', 'MOUNT', 'BRICK', 'FUDGY', 'PLUMB']) L.applyMove(m2, 'X', w);
+  for (const w of ['GHOST', 'WINDY', 'SHAKE', 'TRACE']) assert.equal(L.applyMove(m2, 'O', w).outcome, 'continue', 'O plays on alone');
+  assert.deepEqual(L.applyMove(m2, 'O', 'LIGHT'), { ok: true, outcome: 'draw', note: 'tie' }, 'O\'s 5th misses too: a draw');
   // the setting: 3 guesses each
   E.setTune('wordle', { limit: 3 });
   const m3 = L.newMini('wordle', wordRng(L.WORDS5, 'crane'));
   E.setTune('wordle', null);
   for (const w of ['SLATE', 'MOUNT']) L.applyMove(m3, 'X', w);
-  assert.equal(L.applyMove(m3, 'X', 'BRICK').winner, 'O');
+  assert.deepEqual(L.applyMove(m3, 'X', 'BRICK'), { ok: true, outcome: 'continue', note: 'out' });
   // an older square (no limit) plays on as it was
   const old = L.newMini('wordle', wordRng(L.WORDS5, 'crane')); delete old.limit;
   for (let k = 0; k < 7; k++) assert.equal(L.applyMove(old, 'X', 'SLATE').outcome, 'continue');
-  // through the match: the square is the other player's, and the flash says so
+  // through the match: X's last miss leaves the square open; O's last miss then draws it and it resets
   const st = L.newMatch(seq(0.5));
   st.squares[0].mini = L.newMini('wordle', wordRng(L.WORDS5, 'crane'));
   for (const w of ['SLATE', 'MOUNT', 'BRICK', 'FUDGY']) st.squares[0].mini.guesses.push({ by: 'X', word: w, marks: E.wordleMarks(w, 'CRANE') });
-  const r = L.playMove(st, 0, 'PLUMB');
-  assert.equal(r.ok, true);
-  assert.equal(st.squares[0].owner, 'O');
-  assert.equal(r.flash.kind, 'claim'); assert.equal(r.flash.winner, 'O'); assert.equal(r.flash.note, 'out'); assert.equal(r.flash.left, 0);
+  for (const w of ['GHOST', 'WINDY', 'SHAKE', 'TRACE']) st.squares[0].mini.guesses.push({ by: 'O', word: w, marks: E.wordleMarks(w, 'CRANE') });
+  st.turn = 'X';
+  let r = L.playMove(st, 0, 'PLUMB');
+  assert.equal(r.ok, true); assert.equal(st.squares[0].owner, null); assert.equal(r.flash.note, 'out'); assert.equal(r.flash.kind, 'move'); assert.equal(r.flash.left, 0);
+  st.flash = null; st.done = null; st.lock = null; st.turn = 'O';
+  r = L.playMove(st, 0, 'LIGHT');
+  assert.equal(r.ok, true); assert.equal(r.flash.kind, 'draw'); assert.equal(st.squares[0].owner, null);
 });
 
-test('wordle: the computer\'s last guess is always a word that could be it, and it weighs the loss', () => {
+test('wordle: the computer\'s last guess is always a word that could be it, and a miss never gives the square away', () => {
   const m = L.newMini('wordle', wordRng(L.WORDS5, 'crane'));
   for (const w of ['SLATE', 'MOUNT', 'BRICK', 'FUDGY']) L.applyMove(m, 'X', w);
   const pm = L.publicMini(m), cand = E.wordleCandidates(pm);
   for (const level of ['easy', 'normal', 'hard']) {
     const r = L.localBest(pm, 'X', cpuRng(), null, { level });
     assert.ok(cand.includes(r.move), `${level}: ${r.move} is a candidate`);
-    assert.ok(r.qLose > 0 || cand.length === 1, `${level}: the last guess weighs the loss`);
+    assert.equal(r.qLose || 0, 0, `${level}: a last miss only locks it out`);
   }
   assert.ok(E.needsOf(pm, 'X') >= 1);
 });
@@ -317,7 +327,7 @@ test('wordle, race v2: no guess limit (twelve misses and on, nothing handed over
   } finally { raceOn(false); }
   const s = L.newMini('wordle', wordRng(L.WORDS5, 'crane'));
   for (const w of ['SLATE', 'MOUNT', 'BRICK', 'FUDGY']) L.applyMove(s, 'X', w);
-  assert.deepEqual(L.applyMove(s, 'X', 'PLUMB'), { ok: true, outcome: 'win', winner: 'O', note: 'out' }, 'Shared: the 5th miss still hands it over');
+  assert.deepEqual(L.applyMove(s, 'X', 'PLUMB'), { ok: true, outcome: 'continue', note: 'out' }, 'Shared: the 5th miss locks X out');
 });
 
 test('wordle, race v2: the words never reach the public view, the record\'s state or a move\'s entry while the square is open; both players\' rows do; claimed, the words are public', () => {

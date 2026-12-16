@@ -5,14 +5,27 @@ import { N, esc, state } from '../../ui/app.js';
 import { toon } from '../../ui/art.js';
 import { fxAt, fxAttr, startFx } from '../../ui/fx.js';
 import { keyboard } from '../../ui/keyboard.js';
+import { mySide } from '../../ui/haptics.js';
 import { raceBoards, raceMe, raceThumb } from '../../ui/race.js';
 import { apply as applyGuess, wordleBest, wordleGuesses, wordleLeft, wordleLimit, wordlePart, wordleTarget } from './rules.js';
 
 // Race mode (core/race.js, `rv: 2`): each player their own word; both players' rows are open, so the square is two
 // boards (ui/race.js): this phone's own rows, the row being typed and the keyboard, large; the other player's rows,
 // letters and colours, smaller under it, their new row turning there as it lands.
-// Each player's guesses left, as dots (filled: left; hollow: used), as Higher/Lower's. A square from before the limit: none.
-const pips = (mini, p) => { const k = wordleLimit(mini), left = wordleLeft(mini, p); return `<i class="hpips ${p}" aria-label="${p}: ${left} guess${left === 1 ? '' : 'es'} left">${Array.from({ length: k }, (_, j) => `<i class="${j < left ? 'on' : ''}"></i>`).join('')}</i>`; };
+// Each player's guesses left, as Higher/Lower's: hearts (full: left; a crossed-out grey heart: used; `spent`: the one
+// this move used up, breaking as it lands) with the count beside them, under a "Guesses left" caption. A square from before the limit: none.
+const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A5.6 5.6 0 0 1 12 3.9a5.6 5.6 0 0 1 9.4 7.7Z"/></svg>';
+const pips = (mini, p, spent) => { const k = wordleLimit(mini), left = wordleLeft(mini, p); return `<i class="hlives ${p}" aria-label="${p}: ${left} guess${left === 1 ? '' : 'es'} left"><i class="hlh">${Array.from({ length: k }, (_, j) => `<i class="${j < left ? 'on' : spent && j === left ? 'use' : 'off'}">${HEART}</i>`).join('')}</i><b class="hlc${left <= 1 ? ' low' : ''}">${left}</b></i>`; };
+// A last guess that missed: 'out' (the other plays on alone) or 'tie' (both out: a draw, the square resets).
+const OUT = new Set(['out', 'tie']);
+// The caption over the guesses left (its one line always there, so nothing moves): this phone's player on the move with
+// one guess left is warned; out of guesses, told so (two people on one phone: whoever holds it).
+function caption(mini, turn, view, a) {
+  const me = !!turn && !view && (mySide() == null || mySide() === turn), left = turn ? wordleLeft(mini, turn) : Infinity;
+  if (me && !a && left <= 0) return '<div class="hlcap wwarn">Out of guesses here.</div>';
+  if (me && !a && left === 1) return '<div class="hlcap wwarn">Last guess — miss and you\'re out here.</div>';
+  return '<div class="hlcap">Guesses left</div>';
+}
 const MARK = { g: 'green', y: 'blue', x: 'grey' };
 // The game's picture away from play (the Game lineup's card, ui/lineup.js gameArt): a fresh square of its own (dealt for the
 // picture alone, never a real square) with one example guess, always CHAOS (a fixed word, never one drawn from the
@@ -33,7 +46,7 @@ export function miniature(mini, final) {
   const rows = last
     ? before.map(g => `<div class="twr tws">${g.marks.map(m => `<i class="${m}"></i>`).join('')}</div>`).join('') + `<div class="twr">${last.word.split('').map((ch, k) => `<i class="${last.marks[k]}">${esc(ch)}</i>`).join('')}</div>`
     : `<div class="twr">${'<i></i>'.repeat(5)}</div><div class="twr">${'<i></i>'.repeat(5)}</div>`;
-  return `<div class="tw">${rows}${lim ? `<span class="twp">${['X', 'O'].map(p => `<b class="${p}">${p}</b>${pips(mini, p)}`).join('')}</span>` : ''}</div>`;
+  return `<div class="tw">${rows}${lim ? `<span class="twp">${['X', 'O'].map(p => `<span><b class="${p}">${p}</b>${pips(mini, p)}</span>`).join('')}</span>` : ''}</div>`;
 }
 const rank = { x: 1, y: 2, g: 3 };
 const bestOf = list => { const b = {}; for (const gs of list) gs.word.split('').forEach((ch, k) => { if ((rank[gs.marks[k]] || 0) > (rank[b[ch]] || 0)) b[ch] = gs.marks[k]; }); return b; };
@@ -62,7 +75,8 @@ function board(own, locked, a, view, race, extra, who) {
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   if (!mini.race) {
-    const left = wordleLimit(mini) ? `<div class="ctals hleft">${['X', 'O'].map(p => arcTally(p, { view, turn }, pips(mini, p))).join('')}</div>` : '';   // each player's guesses left (always there: nothing moves)
+    if (!view && turn && wordleLimit(mini) && wordleLeft(mini, turn) <= 0) locked = true;   // the player on the move has used every guess: can't guess here (rules.js canMove)
+    const left = wordleLimit(mini) ? `<div class="hlwrap">${caption(mini, turn, view, a)}<div class="ctals hleft">${['X', 'O'].map(p => arcTally(p, { view, turn }, pips(mini, p, !!a && a.by === p))).join('')}</div></div>` : '';   // each player's guesses left (always there: nothing moves)
     return board(mini.guesses, locked, a, view, false, { left }, turn === 'O' ? 'O' : 'X');   // (the row being typed carries the mark of the player on the move)
   }
   const me = raceMe(), them = me === 'X' ? 'O' : 'X';
@@ -73,12 +87,12 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 }
 export function moveText(f, who) {
   if (f.word === undefined) return `${who} guessed`;            // (a redacted move from before the race rework: nothing to say)
-  return f.note === 'out' ? `${who} tried ${esc(f.word)} · out of guesses` : `${who} tried ${esc(f.word)}`;
+  return OUT.has(f.note) ? `${who} tried ${esc(f.word)} · out of guesses` : `${who} tried ${esc(f.word)}`;
 }
 export function sounds(f, add, won, mini, last) {
   if (!last && mini && mini.race) { const part = wordlePart(mini, f.by); last = part && part.guesses.length ? part.guesses[part.guesses.length - 1] : null; }   // (a race: the mover's own last guess, open to both)
-  const out = f.note === 'out';
-  if (last) last.marks.forEach((m, k) => add(m === 'g' ? 'tileG' : m === 'y' ? 'tileY' : 'tileX', WT.land + k * WT.step)); if (won && !out) add('solve', WT.dance); if (out) add('thud', 1100); return;   // the last guess gone: the square goes to the other player
+  const out = OUT.has(f.note);
+  if (last) last.marks.forEach((m, k) => add(m === 'g' ? 'tileG' : m === 'y' ? 'tileY' : 'tileX', WT.land + k * WT.step)); if (won && !out) add('solve', WT.dance); if (out) add('thud', 1100); return;   // the last guess gone: that player is out (both out, 'tie': a draw)
 }
 // Someone else's guess replayed (ui/replay.js): the letters typed into the row as theirs were, then Enter.
 function replayInput(act, val) {

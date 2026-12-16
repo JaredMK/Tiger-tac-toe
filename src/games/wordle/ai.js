@@ -25,11 +25,11 @@ export function needs(pm, p) {
   const c = wordleCandidates(pm, pm.race ? p : undefined).length, n = c <= 1 ? 1 : Math.min((c + 1) / 2, 1 + Math.log(c) / Math.log(6)), left = wordleLeft(pm, p);
   return n > left + 0.001 ? Math.max(n, left + 2) : n;   // more than its guesses left: a long shot (never in a race: no limit)
 }
-// With guesses each (the square's limit), the last one is always a candidate (a word that could be it), and a miss
-// with it hands the square over (qLose).
+// With guesses each (the square's limit), the last one is always a candidate (a word that could be it); a miss with it
+// only locks the guesser out (the other plays on alone; both out is a draw), so it never gives the square away (qLose 0).
 export function best(pm, me, rng, style, ctx) {
   const r = bestWord(pm, me, rng, style, ctx), left = wordleLeft(pm, me);
-  if (left === 1) { const cand = wordleCandidates(pm, me); if (cand.length && !cand.includes(r.move)) r.move = cand[0]; r.q = cand.length ? 1 / cand.length : 0; r.qLose = 1 - r.q; }
+  if (left === 1) { const cand = wordleCandidates(pm, me); if (cand.length && !cand.includes(r.move)) r.move = cand[0]; r.q = cand.length ? 1 / cand.length : 0; r.qLose = 0; }
   return r;
 }
 function bestWord(pm, me, rng, style, ctx) {

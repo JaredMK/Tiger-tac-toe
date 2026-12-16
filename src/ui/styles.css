@@ -336,6 +336,12 @@ main.scr.mini:has(.fing), main.scr.mini:has(.fing) * { touch-action: none; -webk
 .wrow.cur .wby.wnext { opacity: .45; }   /* whose guess the row being typed is */
 .g-wordle .key[data-act="enter"]:not(:disabled) { background: var(--ink); color: var(--paper); }   /* five letters in: Enter is the thing to press */
 @media (max-width: 340px) { .g-wordle .hleft { gap: 6px; } .g-wordle .hleft > span { gap: 4px; } .g-wordle .hleft .hpips { gap: 2px; } .g-wordle .hleft .hpips i { width: 10px; height: 10px; } }   /* a narrow phone: smaller dots, so each name keeps its room */
+/* Five Letters' guesses left, as Higher/Lower's (December 2026): a "Guesses left" caption over the tallies' hearts, its one
+   line also the last-guess warning and "Out of guesses here." (wordle/view.js caption), so nothing moves as it changes */
+.g-wordle .hlwrap { flex: none; display: flex; flex-direction: column; gap: 2px; }
+.g-wordle .hlcap { height: 16px; text-align: center; font-weight: 700; font-size: 14px; line-height: 16px; color: var(--ink); white-space: nowrap; }
+.twp > span { display: inline-flex; align-items: center; gap: 1cqw; }
+.twp .hlives { gap: 0; } .twp .hlh { gap: .6cqw; } .twp .hlh i { width: 5cqw; height: 4.6cqw; } .twp .hlh i.off::after { width: 5cqw; height: 1px; } .twp .hlc { display: none; }   /* (the miniature: the hearts alone) */
 @keyframes wtin { from { transform: scale(.7); } 60% { transform: scale(1.12); } to { transform: scale(1); } }
 @keyframes wdance { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-36%) scale(1.04); } 70% { transform: translateY(5%) scale(1.03, .95); } }
 @keyframes wkeyin { 50% { transform: scale(1.14); } }

@@ -19,8 +19,10 @@ export function wordleMarks(guess, word) {
   }
   return marks;
 }
-// Each player has a set number of guesses in a square (5; the admin's setting, dealt into the square): a player
-// whose last guess misses loses the square to the other. (A square from before: no limit.)
+// Each player has a set number of guesses in a square (5; the admin's setting, dealt into the square): a player whose
+// last guess misses can't guess there any more (canMove), and the other plays on alone with their own guesses left;
+// once both have used every guess without finding it, the square is a draw and resets (December 2026, as Higher/Lower;
+// before, a last miss handed the square to the other player). (A square from before: no limit.)
 // Race mode (core/race.js, `rv: 2`): each player their own word from the same answer list (`mini.tg[p]`, hidden as a
 // Shared square's word is: secret/hide), their own guesses and colours (`mini.side[p]`: { guesses: [{ by, word, marks }] },
 // open to both, letters and all), and no guess limit: the first to find their own word takes the square.
@@ -58,9 +60,13 @@ export function apply(mini, p, m, rng, idx) {
   if (wordleLeft(mini, p) <= 0) return { ok: false, reason: 'out' };
   part.guesses.push({ by: p, word: g, marks: wordleMarks(g, word) });
   if (g === word) return { ok: true, outcome: 'win' };
-  if (wordleLeft(mini, p) <= 0) return { ok: true, outcome: 'win', winner: other(p), note: 'out' };   // the last guess missed: the square goes to the other player
+  if (wordleLeft(mini, p) <= 0) return wordleLeft(mini, other(p)) <= 0
+    ? { ok: true, outcome: 'draw', note: 'tie' }                // both out of guesses, nobody found it: a draw, the square resets
+    : { ok: true, outcome: 'continue', note: 'out' };          // the last guess missed: p can't guess here any more, the other plays on
   return { ok: true, outcome: 'continue', note: 'guess' };
 }
+// A player out of guesses can't play here (core/minis.js canMove: the board passes the turn when nothing else is open to them).
+export function canMove(mini, p) { return wordleLeft(mini, p) > 0; }
 export function publicView(mini) {
   const v = { type: 'wordle', limit: wordleLimit(mini) };
   if (mini.race) return Object.assign(v, { race: true, side: JSON.parse(JSON.stringify(mini.side || {})) });   // (both parts are open; the words, mini.tg, never: core/minis.js publicMini)
@@ -104,12 +110,13 @@ export function hide(m, k, st) {
   delete m.word; delete m.tg; return;
 }
 export function flashMs(f, winLen, won) {
-  return won && f && f.note !== 'out' ? 1900 : 1200;   // (the word found: the row turns, then hops along its length, wordle/view.js WT)
+  return won && f && f.note !== 'out' && f.note !== 'tie' ? 1900 : 1200;   // (the word found: the row turns, then hops along its length, wordle/view.js WT)
 }
 // Super Chaos: both players may guess in the same round; both guesses go into the shared history. (Each player's
-// guesses count their own: a last one that misses gives the square away, as ever. A race square keeps each side's own.)
+// guesses count their own: a last one that misses locks that player out; both out is a draw. A race square keeps each side's own.)
 export function scMerge(m, c) {
   if (m.race) { for (const p of c.played) m.side[p] = c.forks[p].side[p]; return; }
   const n = c.base.guesses.length;
   m.guesses = c.base.guesses.concat(...c.played.map(p => c.forks[p].guesses.slice(n)));
+  if (!c.wins.X && !c.wins.O && wordleLimit(m) && wordleLeft(m, 'X') <= 0 && wordleLeft(m, 'O') <= 0) return { reset: true, note: 'tie' };   // both out of guesses, nobody found it: a draw
 }
