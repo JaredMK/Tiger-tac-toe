@@ -52,7 +52,7 @@ function mineLine(tab, list) {
   if (!lbShown) return '<p class="lbme hint">You are hidden from the leaderboard. Change it in Settings.</p>';
   const m = lb.mine || {};
   if (tab === 'week') return '<p class="lbme hint">Play someone this week to get on the board.</p>';
-  if ((m.n || 0) < LB_MIN) { const k = LB_MIN - (m.n || 0); return `<p class="lbme hint">Play ${k} more game${k === 1 ? '' : 's'} against people to appear here.</p>`; }
+  if ((m.n || 0) < LB_MIN) { const k = LB_MIN - (m.n || 0); return `<p class="lbme hint">${k === 1 ? 'Play a game' : `Play ${k} more games`} against people to appear here.</p>`; }
   if (lb.at - (m.at || 0) >= LB_IDLE_MS) return `<p class="lbme hint">Your rating is ${m.elo}. Play a game against someone to get back on the board.</p>`;
   return '';
 }
@@ -62,7 +62,7 @@ export function renderLeaderboard() {
   const tabs = `<div class="ptabs lbtabs" role="tablist" aria-label="Which leaderboard">${TABS.map(([v, l]) => `<button class="seg${tab === v ? ' on' : ''}" role="tab" aria-selected="${tab === v}" data-act="lb-tab" data-v="${v}">${l}</button>`).join('')}</div>`;
   // This week: the week's dates over the list; All time: what counts, under it (Jared, December 2026).
   const sub = tab === 'week' ? `<p class="lbsub">Games ended ${lbWeekRange(L.at || Date.now())}</p>` : '';
-  const foot = tab === 'all' ? `<p class="lbsub lbfoot">Rating · ${LB_MIN}+ games, played in the last 30 days</p>` : '';
+  const foot = tab === 'all' ? `<p class="lbsub lbfoot">Rating · players who played in the last 30 days</p>` : '';
   const list = L[tab];
   let body, mine = '';
   if (L.error) body = `<div class="warn">${esc(L.error)}</div><button class="btn" data-act="leaderboard">Try again</button>`;

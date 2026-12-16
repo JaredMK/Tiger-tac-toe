@@ -9,7 +9,7 @@
 //   Rows: lbAll/{uid} { name, elo, n, at }, lbWeek/{week}/{uid} { name, w, l, d } (public to the signed in);
 //   lbMine/{uid} { wk, w, l, d, n, at, elo } (the owner's; the server's copy, so a player who hides and shows again keeps it).
 //   A player can hide from both boards (Settings: prefs/{uid}/lb false, functions/index.js lbShow).
-export const LB_MIN = 5;                          // rated games before the All time board lists a player
+export const LB_MIN = 1;                          // rated games before the All time board lists a player (Jared, December 2026: one game is enough; was 5)
 export const LB_IDLE_MS = 30 * 86400000;          // no rated game for this long: off the All time board (rating kept)
 export const LB_CAP = 0;                          // the default limit on games a week between the same two players: 0 = none
 export const LB_CAP_MAX = 50;

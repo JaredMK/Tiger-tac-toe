@@ -34,11 +34,12 @@ test('the week turns over at midnight starting Monday, New York time', () => {
   assert.equal(L.lbPairKey('b', 'a'), L.lbPairKey('a', 'b'));
 });
 
-test('a player\'s tally: the week starts over, the games and rating carry on; listed on All time from the fifth game', () => {
+test('a player\'s tally: the week starts over, the games and rating carry on; listed on All time from the first game', () => {
   let m = null;
+  assert.equal(L.lbRows('Sam', m, true, MON).all, null, 'no game: not listed');
+  assert.deepEqual(L.lbRows('Sam', L.lbMineAfter(null, 'win', 1016, MON), true, MON + 1).all, { name: 'Sam', elo: 1016, n: 1, at: MON }, 'one game: listed');
   for (let i = 0; i < 4; i++) m = L.lbMineAfter(m, i ? 'win' : 'loss', 1010 + i, MON - D + i);
   assert.deepEqual([m.wk, m.w, m.l, m.d, m.n, m.elo], ['2026-W50', 3, 1, 0, 4, 1013]);
-  assert.equal(L.lbRows('Sam', m, true, MON - D + 10).all, null, 'four games: not yet');
   m = L.lbMineAfter(m, 'draw', 1012, MON + 10);
   assert.deepEqual([m.wk, m.w, m.l, m.d, m.n], ['2026-W51', 0, 0, 1, 5], 'a new week');
   const rows = L.lbRows('Sam', m, true, MON + 20);
@@ -54,8 +55,8 @@ test('the admin\'s weekly limit (admin/config/lb/cap): none by default; a whole 
 });
 test('the ranking: All time by rating, the idle and the new left out; This week by wins, then fewer losses; ties share', () => {
   const t = MON;
-  const all = L.lbRank({ a: { name: 'A', elo: 1100, n: 9, at: t - D }, b: { name: 'B', elo: 1200, n: 9, at: t - 31 * D }, c: { name: 'C', elo: 1300, n: 4, at: t }, d: { name: 'D', elo: 1100, n: 5, at: t } }, 'all', t);
-  assert.deepEqual(all.map(r => [r.uid, r.rank]), [['a', 1], ['d', 1]]);
+  const all = L.lbRank({ a: { name: 'A', elo: 1100, n: 9, at: t - D }, b: { name: 'B', elo: 1200, n: 9, at: t - 31 * D }, c: { name: 'C', elo: 1300, n: 1, at: t }, d: { name: 'D', elo: 1100, n: 5, at: t }, e: { name: 'E', elo: 1500, n: 0, at: t } }, 'all', t);
+  assert.deepEqual(all.map(r => [r.uid, r.rank]), [['c', 1], ['a', 2], ['d', 2]], 'one rated game is enough; 30 days idle and no game left out');
   const wk = L.lbRank({ a: { name: 'A', w: 3, l: 2 }, b: { name: 'B', w: 3, l: 0 }, c: { name: 'C', w: 1 }, e: { name: 'E', w: 0, l: 0, d: 0 } }, 'week', t);
   assert.deepEqual(wk.map(r => [r.uid, r.rank]), [['b', 1], ['a', 2], ['c', 3]]);
 });
@@ -84,7 +85,7 @@ test('the screen: the tabs, the rows opening profiles, your own row pinned, why 
   for (let i = 0; i < 60; i++) rows['u' + i] = { name: 'P' + i, w: 100 - i, l: 0, d: 0 };
   rows.me = { name: 'Me', w: 1, l: 5, d: 0 };
   Object.assign(state, { screen: 'leaderboard' });
-  const lb = { tab: 'week', week: L.lbRank(rows, 'week', MON), all: [], mine: { n: 2, elo: 1010, at: MON }, error: null, at: MON };
+  const lb = { tab: 'week', week: L.lbRank(rows, 'week', MON), all: [], mine: { n: 0, elo: 1000, at: MON }, error: null, at: MON };
   LS.setLb(lb);
   let html = LS.renderLeaderboard();
   assert.match(html, /data-act="lb-tab" data-v="week"[^>]*>This week/);
@@ -96,9 +97,9 @@ test('the screen: the tabs, the rows opening profiles, your own row pinned, why 
   assert.doesNotMatch(html, /Resets|Rating ·/);
   lb.tab = 'all';
   html = LS.renderLeaderboard();
-  assert.match(html, /Nobody has a rating yet\.<\/p><p class="lbsub lbfoot">Rating · 5\+ games, played in the last 30 days<\/p><\/div>/, 'what counts, at the foot of the list');
+  assert.match(html, /Nobody has a rating yet\.<\/p><p class="lbsub lbfoot">Rating · players who played in the last 30 days<\/p><\/div>/, 'what counts, at the foot of the list');
   assert.doesNotMatch(html, /Games ended/);
-  assert.match(html, /Play 3 more games against people to appear here/);
+  assert.match(html, /Play a game against people to appear here/);
   assert.match(html, /Nobody has a rating yet/);
   lb.mine = { n: 9, elo: 1234, at: MON - 40 * D };
   assert.match(LS.renderLeaderboard(), /Your rating is 1234\. Play a game against someone to get back on the board/);

@@ -1,5 +1,5 @@
 // The staging leaderboard simulation (scripts/sim-leaderboard.js): its plan played through the leaderboard's own rules
-// gives boards that show each rule (the weekly cap, 5 games to appear, 30 days idle, the opt-out, shared ranks).
+// gives boards that show each rule (the weekly cap, one game to appear, 30 days idle, the opt-out, shared ranks).
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -28,7 +28,7 @@ test('played through the rules: the cap, the boards and the edge accounts', asyn
   const all = L.lbRank(rows('lbAll/'), 'all', T), week = L.lbRank(rows(`lbWeek/${L.lbWeek(T)}/`), 'week', T);
   const on = (list, uid) => list.some(x => x.uid === uid);
   assert.ok(all.length > 40 && week.length > 20);
-  assert.ok(!on(all, 'sim-few') && on(week, 'sim-few'), 'four games: this week only');
+  assert.ok(on(all, 'sim-few') && on(week, 'sim-few'), 'four games: on both (one game is enough)');
   assert.ok(!on(all, 'sim-idle') && Number.isFinite(r.skill['sim-idle']), 'idle 31 days: off All time, rating kept');
   assert.ok(!on(all, 'sim-hidden') && !on(week, 'sim-hidden') && r.up['skill/sim-hidden'] > 0, 'hidden: on neither board, still rated');
   assert.ok(on(all, 'sim-new') && on(week, 'sim-new'));
