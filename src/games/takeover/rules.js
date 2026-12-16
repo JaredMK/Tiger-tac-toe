@@ -1,6 +1,6 @@
 // Takeover: the rules (pure: no page, no clock; the server runs the same code).
 import { other } from '../../core/util.js';
-import { tuneLive } from '../../core/tune.js';
+import { tune, tuneLive } from '../../core/tune.js';
 
 // Takeover: a 5x5 board, empty to begin with. A move takes an empty cell and the cells above, below,
 // left and right of it, the other player's included. Once no cell is empty, most cells wins (25: no tie).
@@ -9,6 +9,41 @@ export const TAKE = { n: 5 };
 export const takeSide = cells => Math.round(Math.sqrt(cells.length));
 export const takeNear = (i, n = TAKE.n) => { const r = Math.floor(i / n), c = i % n, out = [i]; if (r > 0) out.push(i - n); if (r < n - 1) out.push(i + n); if (c > 0) out.push(i - 1); if (c < n - 1) out.push(i + 1); return out; };
 export const takeCount = (cells, p) => cells.filter(c => c === p).length;
+// End when decided (the admin's setting): the square goes to a side once the other can no longer finish with more cells,
+// whatever either side plays. A cell no empty cell touches can never change hands again (only a move on an empty cell
+// sets a cell: that cell and its four neighbours), so a side with more than half the board locked has won it. Short of
+// that, with few empty cells left, a search of every way the board can still fill, either side moving in any order
+// (on the main board the turns need not alternate here), looks for one where the side behind ends ahead; none: decided.
+// The search gives up past TAKE_END.nodes and the square plays on (it only ever ends a square that is truly decided).
+export const TAKE_END = { exact: 12, nodes: 40000 };
+export const takeLocked = (cells, p) => { const n = takeSide(cells); let k = 0; cells.forEach((c, i) => { if (c === p && takeNear(i, n).every(j => cells[j] !== null)) k++; }); return k; };
+function takeCanWin(cells, q, cap) {   // can q still end with more than half? (true when unsure)
+  const p = other(q), N = cells.length, n = takeSide(cells), memo = new Set();
+  let nodes = 0;
+  const go = c => {
+    if (++nodes > cap) return true;
+    if (!c.includes(null)) return 2 * takeCount(c, q) > N;
+    if (2 * takeLocked(c, p) > N) return false;
+    const key = c.map(x => x || '.').join('');
+    if (memo.has(key)) return false;
+    memo.add(key);
+    const empties = [];
+    for (let i = 0; i < N; i++) if (!c[i]) empties.push(i);
+    const gain = i => takeNear(i, n).reduce((g, k) => g + (c[k] === p ? 2 : c[k] ? 0 : 1), 0);
+    empties.sort((a, b) => gain(b) - gain(a));
+    for (const i of empties) if (go(takeApply(c, i, q))) return true;
+    for (const i of empties) if (go(takeApply(c, i, p))) return true;
+    return false;
+  };
+  return go(cells.slice());
+}
+export function takeDecided(cells, cap = TAKE_END) {
+  for (const p of ['X', 'O']) if (2 * takeLocked(cells, p) > cells.length) return p;
+  if (cells.filter(c => !c).length > cap.exact) return null;
+  const lead = takeCount(cells, 'X') >= takeCount(cells, 'O') ? 'X' : 'O';
+  for (const p of [lead, other(lead)]) if (!takeCanWin(cells, other(p), cap.nodes)) return p;
+  return null;
+}
 export function takeApply(cells, i, p) { const out = cells.slice(), n = takeSide(cells); for (const k of takeNear(i, n)) out[k] = p; return out; }
 // The computer, two moves deep: the cell that leaves it furthest ahead after the other player's best reply
 // (depth 1, the admin's setting: the cell furthest ahead now).
@@ -140,7 +175,12 @@ export function apply(mini, p, m, rng, idx) {   // an empty cell, and the cells 
   const o = other(p), took = [], flipped = [];
   for (const k of takeNear(m, takeSide(mini.cells))) { if (mini.cells[k] === o) flipped.push(k); else if (!mini.cells[k]) took.push(k); mini.cells[k] = p; }
   mini.last = { by: p, at: m, took, flipped };
-  if (mini.cells.includes(null)) return { ok: true, outcome: 'continue', note: flipped.length ? 'flip' : 'take' };
+  if (mini.cells.includes(null)) {
+    const w = tune(mini).early === 'on' ? takeDecided(mini.cells) : null;   // (off by default: the board is played out)
+    if (!w) return { ok: true, outcome: 'continue', note: flipped.length ? 'flip' : 'take' };
+    mini.last.end = 'decided'; mini.last.win = w;
+    return { ok: true, outcome: 'win', note: 'decided', winner: w, counts: { X: takeCount(mini.cells, 'X'), O: takeCount(mini.cells, 'O') } };
+  }
   const x = takeCount(mini.cells, 'X'), y = takeCount(mini.cells, 'O');
   return { ok: true, outcome: 'win', note: 'full', winner: x > y ? 'X' : 'O', counts: { X: x, O: y } };
 }
@@ -151,7 +191,7 @@ export function randomMove(mini, p, rng, from, empties) {
   return from(empties(mini.cells, c => !c));
 }
 export function moveFlash(m, p, range, bjFrom, mini, flash) {
-  const l = mini.last; flash.take = { at: l.at, took: l.took.slice(), flipped: l.flipped.slice(), counts: { X: takeCount(mini.cells, 'X'), O: takeCount(mini.cells, 'O') } }; return;
+  const l = mini.last; flash.take = { at: l.at, took: l.took.slice(), flipped: l.flipped.slice(), ...(l.win ? { win: l.win } : {}), counts: { X: takeCount(mini.cells, 'X'), O: takeCount(mini.cells, 'O') } }; return;
 }
 export function flashMs(f, winLen, won) {
   return TAKEOVER_MS.place + 3 * TAKEOVER_MS.step + TAKEOVER_MS.flip + (won ? TAKEOVER_MS.won : 0);

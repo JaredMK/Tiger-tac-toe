@@ -27,7 +27,7 @@ function takeTable(mini, a, o) {
     return arcTally(p, o, `<span class="tksc${lead === p ? ' lead' : ''}" aria-label="${now[p]} squares">${fig}</span>`);
   };
   const bar = sbar([{ cls: 'X', n: now.X, n0: was.X, label: 'X' }, { cls: 'E', n: total - now.X - now.O, n0: total - was.X - was.O, label: 'Empty' }, { cls: 'O', n: now.O, n0: was.O, label: 'O' }], total, tk ? T.place + T.flip / 2 : null);   // (total, not N: N is the players' names)
-  const full = tk && o.fresh && !mini.cells.includes(null), winner = full ? (now.X > now.O ? 'X' : 'O') : null;   // the board just filled: the winner's cells ripple out from the last piece
+  const full = tk && o.fresh && (!mini.cells.includes(null) || !!tk.win), winner = full ? (tk.win || (now.X > now.O ? 'X' : 'O')) : null;   // (or decided early, the admin's setting: the winner's)   // the board just filled: the winner's cells ripple out from the last piece
   const lastAt = !tk && !o.view && mini.last ? mini.last.at : -1;   // the piece played last, ringed (a finished square shows the board alone)
   const cells = mini.cells.map((c, i) => {
     let cls = 'tkc' + (c ? ' ' + c : ''), st = '', inner = c ? mark(c) : '';
@@ -46,7 +46,7 @@ function takeTable(mini, a, o) {
     }
     return `<button class="${cls}"${st ? ` style="${st}"` : ''} data-act="move" ${mv(i)} aria-label="Square ${i + 1}${c ? ', ' + esc(c) : ''}"${c || o.locked ? ' disabled' : ''}>${inner}</button>`;
   }).join('');
-  const res = tk ? `<p ${lateAt('arcres ok', T.place + T.flip / 2)} role="status">+${tk.took.length + tk.flipped.length}${tk.flipped.length ? ` · ${tk.flipped.length} turned over` : ''}</p>`
+  const res = tk ? `<p ${lateAt('arcres ok', T.place + T.flip / 2)} role="status">+${tk.took.length + tk.flipped.length}${tk.flipped.length ? ` · ${tk.flipped.length} turned over` : ''}${tk.win ? ' · No way back!' : ''}</p>`
     : `<p class="arcnote">${o.view || !o.locked ? '' : waitLine(turn)}</p>`;
   return `<div class="g-arc g-tk t${turn}${o.locked ? '' : ' open'}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="takeover"><div class="tkgrid"${grid(n)}>${cells}</div>${bar}${res}</div></div>`;
 }

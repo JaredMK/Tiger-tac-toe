@@ -100,7 +100,7 @@ export { SNAP_DEFAULTS } from '../games/snapshot/meta.js';
 export { SNAP_LIMITS, SNAP_KIT, setSnapConfig, snapConfig, snapTrivial, snapRound } from '../games/snapshot/rules.js';
 export { SNIFF, SNIFF_DIRS, sniffD2, sniffDist, sniffSteps, sniffRes, sniffStep, sniffDirs, sniffCands, sniffPick, SNIFF_MID, scCreate as sniffScCreate } from '../games/sniff/rules.js';
 export { SW, swarmAi, swarmHand, swarmRaw, swarmCheck } from '../games/swarm/rules.js';
-export { TAKE, takeNear, takeCount, takeApply, takeSearch, TAKEOVER_MS } from '../games/takeover/rules.js';
+export { TAKE, takeNear, takeCount, takeApply, takeLocked, takeDecided, takeSearch, TAKEOVER_MS } from '../games/takeover/rules.js';
 export { TRIVIA, setTriviaBank, triviaReady, triviaDeal, triviaReveal, triviaUsed } from '../games/trivia/rules.js';
 export { tttOpen, tttMinimax } from '../games/ttt/rules.js';
 export { WHEEL_DEFAULTS } from '../games/wheels/meta.js';

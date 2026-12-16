@@ -160,3 +160,50 @@ test('takeover: Hard plays the solved 5x5 game: it wins every won position again
   assert.deepEqual([E.needsOf(fresh, 'X'), E.needsOf(fresh, 'O')], [E.needsOf(plain, 'X'), E.needsOf(plain, 'O')], 'Normal\'s count of a square is untouched');
   assert.ok(before.every(Number.isFinite));
 });
+
+test('takeover: End when decided (off by default) awards the square once more than half the board is locked', () => {
+  const X = 'X', O = 'O', _ = null;
+  // X holds the top three rows, all filled; the bottom two rows empty but for one cell
+  const board = () => [X, X, X, X, X, X, X, X, X, X, X, X, X, X, X, _, _, _, _, _, _, _, _, _, O];
+  assert.equal(E.takeLocked(board(), X), 10, 'the first two rows no empty cell touches');
+  assert.equal(E.takeDecided(board()), null, '10 of 25 is not more than half');
+  const off = E.newMini('takeover', lcg(4)); off.cells = board();
+  assert.equal(E.applyMove(off, O, 16).outcome, 'continue', 'off: played out');
+  // on: X takes 17, so rows 1 to 3 (15 cells) have no empty neighbour: more than half locked
+  const on = E.newMini('takeover', lcg(5)); on.tune = Object.assign({}, on.tune, { early: 'on' });
+  on.cells = board();
+  const r = E.applyMove(on, X, 17);
+  assert.ok(2 * E.takeLocked(on.cells, X) > 25);
+  assert.deepEqual([r.outcome, r.note, r.winner], ['win', 'decided', X]);
+  assert.equal(on.last.win, X);
+  // the other side's move can decide it too (the winner is not the mover)
+  const g = E.newMini('takeover', lcg(6)); g.tune = Object.assign({}, g.tune, { early: 'on' });
+  g.cells = [X, X, X, X, X, X, X, X, X, X, X, X, X, X, X, _, _, O, _, _, _, _, _, _, _];
+  const r2 = E.applyMove(g, O, 16);
+  assert.equal(r2.winner, X);
+});
+
+test('takeover: decided means decided (the search agrees with every way the board can still fill)', () => {
+  // brute force on small random boards: takeDecided agrees with the best the side behind can reach by any sequence of moves by either side
+  const rr = lcg(99);
+  const best = (cells, p, memo = new Map()) => {    // the most cells p can end with, any player moving
+    if (!cells.includes(null)) return E.takeCount(cells, p);
+    const key = cells.map(c => c || '.').join(''); if (memo.has(key)) return memo.get(key);
+    let b = -1;
+    for (let i = 0; i < cells.length; i++) if (!cells[i]) for (const q of ['X', 'O']) b = Math.max(b, best(E.takeApply(cells, i, q), p, memo));
+    memo.set(key, b); return b;
+  };
+  let decided = 0;
+  for (let t = 0; t < 300; t++) {
+    const cells = Array.from({ length: 25 }, () => { const v = rr(); return v < 0.12 ? null : v < 0.6 ? 'X' : 'O'; });
+    if (cells.filter(c => !c).length > 6) continue;
+    const w = E.takeDecided(cells);
+    for (const p of ['X', 'O']) {
+      const can = 2 * best(cells, p) > 25;
+      if (w && w !== p) assert.equal(can, false, 'decided against p: p never gets more than half');
+      if (!w) assert.equal(can, true, 'not decided: each side still has a way to win');
+    }
+    if (w) decided++;
+  }
+  assert.ok(decided > 5, `some boards were decided (${decided})`);
+});

@@ -781,7 +781,7 @@ Lineup card: The watch fades after 2 seconds. Tap when you think the target time
 ## Takeover [takeover]
 Category: More brain
 Play: Tap an empty square to take it and the squares around it, even your opponent's.
-Win: Own the most when the board is full.
+Win: Own the most when the board is full.{earlyText}
 Lineup card: Take an empty square and every square around it, even your rival's. Own the most when it's full.
 
 ## Tank Duel [tanks]
