@@ -8,7 +8,7 @@
 // add: accounts sim-NN (usernames Sim01…, each with a hidden strength) play games among themselves over the past weeks and
 // this one, played into the ratings with the server's own rules (functions/serverRules.js skillUpdate, src/core/leaderboard.js
 // lbMineAfter/lbRows, the weekly cap) and written where the server keeps them (skill/, lbMine/, lbAll/, lbWeek/, lbPair/),
-// with a record and public profile so a name opens. Six accounts test the rules: SimFew (4 games: never on All time),
+// with a record and public profile so a name opens. Six accounts test the rules: SimFew (4 games: on both boards now that one game lists a player),
 // SimIdle (last game 31 days ago: off All time), SimHidden ("Show me" off: on neither board), SimTieA/SimTieB (level on
 // both boards: one rank), SimNew (games only this week). Then --real matches between two simulated accounts go through
 // the live server (a code room opened and joined, then resigned: the server's finishGame and rateGame score it), each
@@ -63,7 +63,7 @@ function plan({ players = 60, games = 600, weeks = 6, seed = 1, t = Date.now() }
     out.push({ a: a.uid, b: b.uid, res: outcome(a, b), at: t - Math.floor(r() * span) - 60000, sa: a.str, sb: b.str });
   }
   const vs = (e, n, from, to) => { for (let i = 0; i < n; i++) { const b = list[(i * 7) % list.length]; out.push({ a: e.uid, b: b.uid, res: outcome(e, b), at: from + Math.floor((to - from) * (i + 0.5) / n) }); } };
-  vs(edge.few, 4, t - 5 * DAY, t - 3600000);                 // 4 rated games: listed on This week, never All time
+  vs(edge.few, 4, t - 5 * DAY, t - 3600000);                 // 4 rated games: listed on both (one game is enough)
   vs(edge.idle, 8, t - 45 * DAY, t - 31 * DAY);              // last game 31 days ago: off All time (rating kept)
   vs(edge.hidden, 10, t - 14 * DAY, t - 3600000);            // "Show me" off: on neither board
   vs(edge.fresh, 6, t - 2 * 3600000 * 6, t - 3600000);       // all this week (within the last 12 hours)
@@ -219,7 +219,7 @@ async function status(db, L) {
   for (const r of week.slice(0, 15)) console.log(line(r, x => `${x.w}-${x.l}${x.d ? '-' + x.d : ''}`));
   const where = name => [all.find(r => r.name === name), week.find(r => r.name === name)];
   console.log('\nThe rule checks (All time / This week):');
-  for (const [name, want] of [['SimFew', 'not listed / listed'], ['SimIdle', 'not listed / not listed'], ['SimHidden', 'not listed / not listed'], ['SimTieA', 'same rank as SimTieB on both'], ['SimNew', 'listed / listed']]) {
+  for (const [name, want] of [['SimFew', 'listed / listed'], ['SimIdle', 'not listed / not listed'], ['SimHidden', 'not listed / not listed'], ['SimTieA', 'same rank as SimTieB on both'], ['SimNew', 'listed / listed']]) {
     const [a, w] = where(name);
     console.log(`  ${name.padEnd(10)} ${a ? '#' + a.rank : 'not listed'} / ${w ? '#' + w.rank : 'not listed'}   (should be: ${want})`);
   }

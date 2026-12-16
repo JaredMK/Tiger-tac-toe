@@ -1273,11 +1273,11 @@ test('bots: never paired unasked (no hidden bots); a lone searcher who asks gets
   assert.ok(ska < 1000 && skb > 1000, `the hidden skill moved by the result (${ska}, ${skb})`);
   await denied(a.read(`skill/${a.uid}`), 'the hidden skill, even their own');
   assert.equal((await get(`games/${g.id}/pub`)).players.X.skill, undefined, 'never in the game');
-  // the leaderboard (December 2026): the rating shown on All time from the fifth game, this week's wins, the player's own tally
+  // the leaderboard (December 2026): the rating shown on All time from the first game, this week's wins, the player's own tally
   const wk = E.lbWeek(Date.now());
   assert.deepEqual(await b.read(`lbWeek/${wk}/${b.uid}`), { name: 'Lonely_B', w: 1, l: 0, d: 0 }, 'this week\'s win, public');
   assert.deepEqual(await a.read(`lbWeek/${wk}/${a.uid}`), { name: 'Lonely_A', w: 0, l: 1, d: 0 });
-  assert.equal(await a.read(`lbAll/${a.uid}`), null, 'one game: not on All time yet');
+  assert.equal((await a.read(`lbAll/${a.uid}`)).n, 1, 'one game: on All time already');
   const mine = await a.read(`lbMine/${a.uid}`);
   assert.deepEqual([mine.n, mine.elo, mine.wk], [1, ska, wk], 'their own tally, the rating in it');
   const rated = (await get(`games/${g.id}/pub/result`)).rated, sa = (await get(`games/${g.id}/pub`)).players.X.uid === a.uid ? 'X' : 'O';
@@ -1300,7 +1300,7 @@ test('bots: never paired unasked (no hidden bots); a lone searcher who asks gets
   await put(`lbMine/${a.uid}/n`, 4);
   await play();
   const all = await b.read(`lbAll/${a.uid}`);
-  assert.deepEqual([all.name, all.n, all.elo], ['Lonely_A', 5, await get(`skill/${a.uid}`)], 'the fifth rated game: on All time');
+  assert.deepEqual([all.name, all.n, all.elo], ['Lonely_A', 5, await get(`skill/${a.uid}`)], 'All time keeps up with every rated game');
   assert.equal((await a.read(`lbWeek/${wk}/${a.uid}`)).w, 2);
   // hiding from the boards (Settings): both rows go, the tally stays; showing again puts them back
   await denied(a.write(`prefs/${a.uid}/lb`, false), 'the choice is the server\'s to write');

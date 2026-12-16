@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Back-fill the leaderboard (src/core/leaderboard.js) from the game history, once per environment (the Deploy workflow runs
-// it; meta/backfill/lb2 marks it done (lb1 was the first count, under a cap of 3; lb2 counts again under the admin's
+// it; meta/backfill/lb3 marks it done (lb3 writes every rated player's All time row now that one game lists them; lb1 was the first count, under a cap of 3; lb2 counts again under the admin's
 // limit, none by default: Jared, 2026-12-15); the server keeps it from then on, a game at a time: functions/index.js rateGame).
 // Every finished online game between two players with accounts (history/{uid}: Find Match, friend rooms, daily games; a
 // game against a bot never), in the order they ended, is played into the Elo ratings from 1000, with the admin's weekly
@@ -13,7 +13,7 @@ const admin = require(path.join(__dirname, '..', 'functions', 'node_modules', 'f
 const R = require(path.join(__dirname, '..', 'functions', 'serverRules.js'));
 
 const PROJECT = process.env.TTC_PROJECT || 'tic-tac-chaos';
-const MARK = 'meta/backfill/lb2';
+const MARK = 'meta/backfill/lb3';
 const MODES = ['match', 'ranked', 'casual', 'friend', 'daily'];
 
 // The games to replay from every player's history ({ uid: { id: entry } }): one per id, both players named, oldest first.
