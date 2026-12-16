@@ -47,10 +47,10 @@ export function statsSections(u, loc, who, view = 'online') {
     : '<p class="sohint">No matches yet.</p>';
   const hl = (label, big, sub) => `<div class="sttile hl"><small>${label}</small><b class="stbig">${big}</b><span>${sub}</span></div>`;
   const highlights = v.n ? `<div class="sttiles">
-      ${hl('Comebacks', v.cb, v.cbn ? `of ${v.cbn} match${v.cbn === 1 ? '' : 'es'} from match point down` : 'none yet')}
+      ${hl('Comebacks', v.cb, 'matches won from match point down')}
       ${hl('Match point', v.mp.n ? pctText(v.mp.pct) : '–', v.mp.n ? `${v.mp.w} of ${v.mp.n} closed out` : 'none yet')}
       ${hl('Win streak', v.best, `best · now ${v.cur}`)}
-      ${hl('Shutouts', v.so, v.so ? 'won without losing a square' : 'none yet')}</div>`
+      ${hl('Shutouts', v.so, v.so ? 'won without losing a square' : '')}</div>`
     : '';
   return `<h3 class="hh"><span>Mini-games</span></h3>${minis}
     <h3 class="hh"><span>Board</span></h3>${board}
