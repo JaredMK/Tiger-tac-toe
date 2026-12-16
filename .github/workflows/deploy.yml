@@ -88,8 +88,10 @@ jobs:
           echo "Flow tests for: $flow"
           echo "Deploying to $TARGET: ${only:-nothing}"
       - name: Unit tests
+        if: env.TARGET == 'production' || !contains(github.event.head_commit.message, '[skip tests]')   # (a staging push whose commit says [skip tests] goes straight out: the owner's call, December 2026)
         run: npm test
       - name: Flow tests (the games this change touches, their wins back to the board in every mode; the browser flows)
+        if: env.TARGET == 'production' || !contains(github.event.head_commit.message, '[skip tests]')   # (a staging push whose commit says [skip tests] goes straight out: the owner's call, December 2026)
         env:
           FLOW_GAMES: ${{ steps.what.outputs.flow }}
         run: |
@@ -97,6 +99,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run test:flows
       - name: Server tests on the Firebase Emulator Suite
+        if: env.TARGET == 'production' || !contains(github.event.head_commit.message, '[skip tests]')   # (a staging push whose commit says [skip tests] goes straight out: the owner's call, December 2026)
         run: npm run test:emulators
       - name: Credentials
         env:
