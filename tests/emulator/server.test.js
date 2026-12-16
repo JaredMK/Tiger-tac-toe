@@ -2918,3 +2918,20 @@ test('friend picker: a challenge\'s or a code\'s picked set (at least 9 of the g
   assert.equal(p.paired, true, JSON.stringify(p));
   assert.ok((await gamesOf(p.game)).length > 9, 'Daily Random: not the set');
 });
+
+test('premium (behind features/premium): the admin grants and takes it by username; the member reads their own, nobody else, nobody writes it', async () => {
+  const m = await player('Prem_Mem'), o = await player('Prem_Other');
+  await assert.rejects(m.call('premiumGrant', { name: 'Prem_Mem', on: true }), e => /permission/i.test(String(e.code || e.message)), 'the admin only');
+  const boss = await player('PremBoss'); await runScript('make-admin.js', 'PremBoss', 'grant'); await boss.auth.currentUser.getIdToken(true);
+  assert.equal((await boss.call('premiumGrant', { name: 'nobody_here', on: true })).ok, false);
+  const g = await boss.call('premiumGrant', { name: 'prem_mem', on: true });
+  assert.deepEqual([g.ok, g.on, g.uid, g.name], [true, true, m.uid, 'Prem_Mem']);
+  const mine = await m.read(`premium/${m.uid}`);
+  assert.deepEqual([mine.on, mine.via], [true, 'admin'], 'the member reads their own');
+  await denied(o.read(`premium/${m.uid}`), 'someone else\'s');
+  await denied(m.write(`premium/${m.uid}`, { on: true, via: 'admin', at: 1 }), 'the server\'s to write');
+  await denied(m.write('features/premium', true), 'the switch is the admin\'s');
+  assert.ok((await boss.call('premiumGrant', { list: true })).members.some(x => x.uid === m.uid && x.name === 'Prem_Mem'), 'listed');
+  assert.equal((await boss.call('premiumGrant', { uid: m.uid, on: false })).on, false);
+  assert.equal(await get(`premium/${m.uid}`), null, 'taken away');
+});

@@ -205,6 +205,12 @@
     "usernames": {
       ".read": "auth != null && auth.token.admin === true"
     },
+    "premium": {
+      ".read": "auth != null && auth.token.admin === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
     "leaderboard": {
       ".read": "auth != null",
       ".indexOn": [
@@ -338,6 +344,10 @@
         ".validate": "newData.isBoolean()"
       },
       "leaderboard": {
+        ".write": "auth != null && auth.token.admin === true",
+        ".validate": "newData.isBoolean()"
+      },
+      "premium": {
         ".write": "auth != null && auth.token.admin === true",
         ".validate": "newData.isBoolean()"
       },

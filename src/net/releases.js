@@ -93,6 +93,19 @@ export function setLbLive(on) {
   render();
 }
 export const lbVisible = () => lbLive || isAdmin();
+// Premium's launch switch (December 2026, Jared: built over time, hidden until launched): features/premium true shows
+// premium to everyone; off (no value) only the admin sees it, for testing. Who has premium is premium/{uid} (the server's).
+const PREM_KEY = KEY + '.premLive';
+export let premiumLive = (() => { try { return localStorage.getItem(PREM_KEY) === 'on'; } catch (e) { return false; } })();
+export function setPremiumLive(on) {
+  on = on === true;
+  if (on === premiumLive) return;
+  premiumLive = on;
+  try { localStorage.setItem(PREM_KEY, on ? 'on' : 'off'); } catch (e) { /* this visit only */ }
+  if (!on && !isAdmin() && state.screen === 'premium') state.screen = 'menu';
+  render();
+}
+export const premiumVisible = () => premiumLive || isAdmin();
 export const chaosReleased = () => SUPER_CHAOS_ENABLED && releases.superchaos === true;
 export const chaosVisible = () => SUPER_CHAOS_ENABLED && (isAdmin() || chaosReleased());
 // The game mode, Super Chaos or Classic: one choice for Play Local and the host's room, kept on this device. Super
