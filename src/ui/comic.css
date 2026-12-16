@@ -1301,3 +1301,10 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 /* Another player's profile: Block and Report as small quiet links at its foot (Jared, December 2026). */
 .cc .soprofx { display: flex; justify-content: center; gap: 18px; margin: 14px 0 4px; }
 .cc .soprofx .soqlink { min-height: 44px; padding: 10px 8px; background: none; border: 0; box-shadow: none; transform: none; font: 700 14px 'Comic Neue', sans-serif; color: #6b5f55; text-decoration: underline 1.5px; text-underline-offset: 3px; cursor: pointer; }
+/* Stats numbers (December 2026, Jared: Bangers' 7 and 1 look alike): every figure on the record cards, the stats page, the
+   quick profile and the opponents' rows is set in Luckiest Guy, whose 1 has its foot and flag and 7 its bar; still a chunky display face. */
+.cc .pcard b, .cc .popp .prk, .cc .popp .pr, .cc .sttile.hl > b.stbig, .cc .sthc > b, .qpcard .qps b, .qpcard .qph2h b { font-family: 'Luckiest Guy', 'Bangers', sans-serif; letter-spacing: .02em; }
+.cc .pcard .prec b { font-size: 38px; } .cc .pcard .ppct b { font-size: 30px; } .cc .pcard .p4s b { font-size: 26px; padding-top: 4px; } .cc .pcard .p4s.wld b { font-size: clamp(14px, 6.8cqw, 26px); }
+.cc .sttile.hl > b.stbig, .cc .sthc > b { font-size: 26px; padding-top: 3px; }
+.cc .popp .prk, .cc .popp .pr { font-size: 15px; padding-top: 2px; }
+.qpcard .qps b, .qpcard .qph2h b { font-size: 20px; padding-top: 3px; }
