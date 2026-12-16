@@ -1219,11 +1219,31 @@ async function newsPublish(b, clear) {
 }
 // ---------- the leaderboard's launch switch (features/leaderboard, read by the game: net/releases.js lbVisible) ----------
 function lbCard() {
+  if (!lbAsked && fb) setTimeout(lbList, 0);   // (the hidden players, read once the Settings page is drawn)
   const on = !!(ctl.features && ctl.features.leaderboard === true);
   return `<div class="card ctl" id="lbCard"><div class="row"><h2>Leaderboard</h2><label class="sw"><input type="checkbox" data-feat="leaderboard"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
     <p class="note">Hidden: players see no trophy on the main menu, no leaderboard screen and no Leaderboard row in Settings; admins still see all of it, to test. Either way the server keeps recording every game against a person (ratings, this week's wins), so the boards are full the day you launch it. Takes effect at once on every open phone, the iOS app included (one with the leaderboard built in).</p>
     <div class="fields"><label>Games a week against the same opponent that count ${numIn('lb', 'cap', 0, 50)}</label></div>
-    <p class="note">0 = no limit: every game against a person moves the rating and this week's wins (the default). A number stops two players pushing each other up by playing over and over: past it, games between those two that week leave the rating alone and the results say "weekly limit". Applies to games that finish from now on.</p></div>`;
+    <p class="note">0 = no limit: every game against a person moves the rating and this week's wins (the default). A number stops two players pushing each other up by playing over and over: past it, games between those two that week leave the rating alone and the results say "weekly limit". Applies to games that finish from now on.</p>
+    <h3>Hidden players</h3>${lbHidden === null ? '<p class="note dim">Loading…</p>' : lbHidden.length ? `<ul class="lbhid">${lbHidden.map(h => `<li>${esc(h.name || h.uid)} <button class="btn sm" data-lbshow="${esc(h.uid)}">Show again</button></li>`).join('')}</ul>` : '<p class="note dim">Nobody is hidden.</p>'}
+    <div class="fields"><label>Hide a player by username <input id="lbHideIn" type="text" autocomplete="off" spellcheck="false" placeholder="tester1"></label><button class="btn" data-act="lbhide">Hide</button></div>
+    ${lbMsg ? `<p class="note">${esc(lbMsg)}</p>` : ''}<p class="note">The same as the player's own Settings → Leaderboard → Hide me: off both boards at once; their games still move their rating. For accounts you can't log in to (test accounts). Players who hid themselves are listed too.</p></div>`;
+}
+let lbHidden = null, lbMsg = '', lbAsked = false;
+async function lbList() {
+  lbAsked = true;
+  try { lbHidden = (await fb.fnM.httpsCallable(fb.fns, 'lbHide')({ list: true })).data.hidden || []; } catch (e) { lbHidden = []; lbMsg = 'Could not read the hidden players.'; }
+  render();
+}
+async function lbHideAct(b, uid) {
+  const i = document.getElementById('lbHideIn'), name = uid ? null : (i && i.value || '').trim();
+  if (!uid && !name) return;
+  b.disabled = true;
+  try {
+    const r = (await fb.fnM.httpsCallable(fb.fns, 'lbHide')(uid ? { uid, on: true } : { name, on: false })).data;
+    lbMsg = !r.ok ? `No player called ${name}.` : r.on ? `${r.name || 'They'} can be on the leaderboard again.` : `${r.name || name} is hidden from the leaderboard.`;
+  } catch (e) { lbMsg = 'Could not change it.'; }
+  await lbList();
 }
 async function saveFeat(el) {
   const k = el.dataset.feat;
@@ -1476,6 +1496,8 @@ app.addEventListener('click', e => {
   if (b.dataset.nick) { devEdit = b.dataset.nick; devMsg = ''; render(); const i = document.getElementById('nickIn'); if (i) { i.focus(); i.select(); } return; }
   if (b.dataset.act === 'nicksave') { nickSave(b); return; }
   if (b.dataset.act === 'nickcancel') { devEdit = null; render(); return; }
+  if (b.dataset.act === 'lbhide') { lbHideAct(b, null); return; }
+  if (b.dataset.lbshow) { lbHideAct(b, b.dataset.lbshow); return; }
   if (b.dataset.act === 'exadd') { exAdd(b); return; }
   if (b.dataset.act === 'ownertok') { ownerTok(b); return; }
   if (b.dataset.act === 'ownercopy') { ownerCopy(b); return; }

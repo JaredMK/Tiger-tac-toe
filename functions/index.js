@@ -1541,12 +1541,34 @@ async function rateGame(pub, st, t, names) {
 }
 // Showing or hiding oneself on the leaderboard (Settings): the choice kept on the account, and the public rows written
 // from the player's own tally or taken away.
-exports.lbShow = onCall(CALL, async req => {
-  const uid = await needAccount(req), on = (req.data || {}).on !== false, t = now();
+async function lbSet(uid, on, t) {
   const [mine, name] = await Promise.all([db.ref(`lbMine/${uid}`).get().then(v => v.val()), db.ref(`users/${uid}/username`).get().then(v => v.val())]);
   const rows = E.lbRows(name, mine, on, t);
   await db.ref().update({ [`prefs/${uid}/lb`]: on, [`lbAll/${uid}`]: rows.all, [`lbWeek/${E.lbWeek(t)}/${uid}`]: rows.week });
+  return name;
+}
+exports.lbShow = onCall(CALL, async req => {
+  const uid = await needAccount(req), on = (req.data || {}).on !== false;
+  await lbSet(uid, on, now());
   return { ok: true, on };
+});
+// The admin hides any player from the leaderboard, or shows them again (December 2026, Jared: test accounts with no login,
+// e.g. tester1): the same switch as the player's own Settings row (prefs/{uid}/lb), set by username. { list: true } names
+// every player hidden now, by the admin or by themselves.
+exports.lbHide = onCall(CALL, async req => {
+  needAdmin(req);
+  const d = req.data || {};
+  if (d.list) {
+    const prefs = (await db.ref('prefs').get()).val() || {};
+    const uids = Object.keys(prefs).filter(u => prefs[u] && prefs[u].lb === false);
+    const names = await Promise.all(uids.map(u => db.ref(`users/${u}/username`).get().then(v => v.val())));
+    return { ok: true, hidden: uids.map((uid, i) => ({ uid, name: names[i] || null })) };
+  }
+  const name = typeof d.name === 'string' ? d.name.trim().toLowerCase() : '';
+  const uid = typeof d.uid === 'string' && /^[A-Za-z0-9]{6,64}$/.test(d.uid) ? d.uid : name && /^[a-z0-9_]{1,30}$/.test(name) ? (await db.ref(`usernames/${name}`).get()).val() : null;
+  if (!uid) return { ok: false, reason: 'none' };
+  const on = d.on === true;
+  return { ok: true, on, uid, name: await lbSet(uid, on, now()) };
 });
 
 // What's new (December 2026, Jared's ask; ui/news.js): the admin's message, written to config/news (public read; no phone

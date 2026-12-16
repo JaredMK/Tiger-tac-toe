@@ -1310,6 +1310,16 @@ test('bots: never paired unasked (no hidden bots); a lone searcher who asks gets
   assert.equal((await a.read(`lbMine/${a.uid}`)).n, 5);
   await a.call('lbShow', { on: true });
   assert.equal((await get(`lbAll/${a.uid}`)).n, 5); assert.equal((await get(`lbWeek/${wk}/${a.uid}`)).w, 2);
+  // the admin hides a player by username (Settings, Leaderboard: an account with no login, e.g. tester1); nobody else may
+  await assert.rejects(b.call('lbHide', { name: 'Lonely_A', on: false }), e => /permission/i.test(String(e.code || e.message)));
+  const boss = await player('LbBoss'); await runScript('make-admin.js', 'LbBoss', 'grant'); await boss.auth.currentUser.getIdToken(true);
+  assert.equal((await boss.call('lbHide', { name: 'nobody_here', on: false })).ok, false);
+  const hid = await boss.call('lbHide', { name: 'lonely_a', on: false });
+  assert.deepEqual([hid.ok, hid.on, hid.uid, hid.name], [true, false, a.uid, 'Lonely_A']);
+  assert.equal(await get(`lbAll/${a.uid}`), null); assert.equal(await get(`lbWeek/${wk}/${a.uid}`), null);
+  assert.ok((await boss.call('lbHide', { list: true })).hidden.some(h => h.uid === a.uid && h.name === 'Lonely_A'), 'listed as hidden');
+  await boss.call('lbHide', { uid: a.uid, on: true });
+  assert.equal((await get(`lbAll/${a.uid}`)).n, 5, 'shown again');
   // asked for: the computer
   const c = await player('Lonely_C');
   const r = await soloUntilBot(c);
