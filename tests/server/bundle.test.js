@@ -51,3 +51,24 @@ test('earlier builds are kept 7 days', async () => {
     assert.deepEqual(none.kept, [], 'no manifest: nothing kept');
   } finally { fs.rmSync(B, { recursive: true, force: true }); }
 });
+
+// Staging keeps 1 day, production 7; the files are fetched many at a time (one by one took 10-16 minutes of a staging deploy).
+test('staging keeps earlier builds 1 day, fetched in parallel', async () => {
+  const { retainBuilds, RETAIN_ENV, RETAIN_MS } = require('../../scripts/build-site.js');
+  assert.equal(RETAIN_ENV.production, RETAIN_MS); assert.equal(RETAIN_ENV.staging, RETAIN_MS / 7);
+  const B = fs.mkdtempSync(path.join(os.tmpdir(), 'ttc-b-')), now = Date.parse('2026-12-10T12:00:00Z'), hour = 3600000;
+  try {
+    const files = {};
+    for (let i = 0; i < 60; i++) files[`c-OLD${String(i).padStart(5, '0')}AA.js`] = { out: new Date(now - (i < 50 ? 20 : 30) * hour).toISOString() };
+    let open = 0, most = 0;
+    const get = async u => {
+      const f = u.split('/b/')[1]; if (f === 'manifest.json') return Buffer.from(JSON.stringify({ files }));
+      open++; most = Math.max(most, open); await new Promise(r => setTimeout(r, 5)); open--; return Buffer.from(f);
+    };
+    const r = await retainBuilds(B, 'https://x.test', get, now, RETAIN_ENV.staging);
+    assert.equal(r.kept.length, 50, 'the 50 under a day kept, the 10 past it dropped');
+    assert.ok(most > 1, 'fetched several at a time');
+    const m = Object.keys(JSON.parse(fs.readFileSync(path.join(B, 'manifest.json'), 'utf8')).files);
+    assert.deepEqual(m, [...m].sort(), 'the manifest in a stable order');
+  } finally { fs.rmSync(B, { recursive: true, force: true }); }
+});

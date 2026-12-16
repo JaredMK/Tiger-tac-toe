@@ -68,20 +68,31 @@ function bundle(OUT) {
 // fetch dynamically imported module". b/manifest.json lists every hashed file with the day it stopped being current; the build
 // reads the live site's manifest, downloads each file still within RETAIN_DAYS of that day into the new b/ and writes the
 // merged manifest, so a file lives 7 days after the build that last used it, chained build to build, with no store of its own.
-const RETAIN_MS = 7 * 86400000, hashed = f => /-[A-Z0-9]{8,}\.(js|css|woff2)$/i.test(f);
-async function retainBuilds(B, base, fetchFile, now) {
+// Staging keeps 1 day (December 2026): it deploys many times a day and only testers use it, so 7 days grew to 7,000+ files.
+// The files are fetched RETAIN_PAR at a time (one by one took 10-16 minutes of every staging deploy).
+const RETAIN_MS = 7 * 86400000, RETAIN_ENV = { production: RETAIN_MS, staging: 86400000 }, RETAIN_PAR = 24, hashed = f => /-[A-Z0-9]{8,}\.(js|css|woff2)$/i.test(f);
+async function retainBuilds(B, base, fetchFile, now, keepMs = RETAIN_MS) {
   const mine = fs.readdirSync(B).filter(hashed), files = {};
   for (const f of mine) files[f] = { out: null };
   let prev = null;
   try { prev = JSON.parse((await fetchFile(base + '/b/manifest.json')).toString('utf8')); } catch (e) { prev = await crawlLive(base, fetchFile); }
-  const kept = [], failed = [];
+  const kept = [], failed = [], todo = [];
   for (const [f, v] of Object.entries(prev && prev.files || {})) {
     if (files[f] || !hashed(f)) continue;
-    const out = v && v.out ? v.out : new Date(now).toISOString();           // (first build without it: its 7 days start now)
-    if (now - Date.parse(out) >= RETAIN_MS) continue;
-    try { fs.writeFileSync(path.join(B, f), await fetchFile(`${base}/b/${f}`)); files[f] = { out }; kept.push(f); } catch (e) { failed.push(f); }
+    const out = v && v.out ? v.out : new Date(now).toISOString();           // (first build without it: its days start now)
+    if (now - Date.parse(out) >= keepMs) continue;
+    todo.push([f, out]);
   }
-  fs.writeFileSync(path.join(B, 'manifest.json'), JSON.stringify({ built: new Date(now).toISOString(), files }) + '\n');
+  let next = 0;
+  const worker = async () => {
+    while (next < todo.length) {
+      const [f, out] = todo[next++];
+      try { fs.writeFileSync(path.join(B, f), await fetchFile(`${base}/b/${f}`)); files[f] = { out }; kept.push(f); } catch (e) { failed.push(f); }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(RETAIN_PAR, todo.length) }, worker));
+  const order = Object.fromEntries(Object.keys(files).sort().map(f => [f, files[f]]));   // (the manifest the same whatever order the fetches came back in)
+  fs.writeFileSync(path.join(B, 'manifest.json'), JSON.stringify({ built: new Date(now).toISOString(), files: order }) + '\n');
   return { current: mine.length, kept, failed };
 }
 // The first build with no manifest on the site yet: what the live page loads, found from its index.html and the names inside each
@@ -140,14 +151,14 @@ function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scrip
   fs.writeFileSync(path.join(OUT, 'version.json'), JSON.stringify({ sha, env, built: new Date().toISOString() }) + '\n');
   return OUT;
 }
-module.exports = { envOf, noindex, previewHost, robots, aasa, build, bundle, retainBuilds, RETAIN_MS, PRODUCTION_PROJECT };
+module.exports = { envOf, noindex, previewHost, robots, aasa, build, bundle, retainBuilds, RETAIN_MS, RETAIN_ENV, PRODUCTION_PROJECT };
 if (require.main === module) {
   const env = envOf(process.argv[2], process.env.GCLOUD_PROJECT);
   let sha = process.env.GITHUB_SHA || '';
   if (!sha) try { sha = execSync('git rev-parse HEAD', { cwd: ROOT }).toString().trim(); } catch (e) { sha = 'unknown'; }
   build(env, sha);
   (async () => {
-    const r = process.env.TTC_NO_BUNDLE || !SITES[env] ? null : await retainBuilds(path.join(OUT_SITE, 'b'), SITES[env], fetchLive, Date.now());
-    console.log(`Built _site/ for ${env} at ${sha.slice(0, 7)}.${r ? ` Kept ${r.kept.length} files of earlier builds (7 days)${r.failed.length ? `; ${r.failed.length} could not be fetched` : ''}.` : ''}`);
+    const keep = RETAIN_ENV[env] || RETAIN_MS, r = process.env.TTC_NO_BUNDLE || !SITES[env] ? null : await retainBuilds(path.join(OUT_SITE, 'b'), SITES[env], fetchLive, Date.now(), keep);
+    console.log(`Built _site/ for ${env} at ${sha.slice(0, 7)}.${r ? ` Kept ${r.kept.length} files of earlier builds (${keep / 86400000} day${keep > 86400000 ? 's' : ''})${r.failed.length ? `; ${r.failed.length} could not be fetched` : ''}.` : ''}`);
   })().catch(e => { console.error(e); process.exit(1); });
 }
