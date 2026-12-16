@@ -155,7 +155,7 @@ export function onAuthUser(u, again) {
   for (const off of acctUnsubs) off();
   acctUnsubs = [];
   socialReset(); dailyReset();
-  acct = { user: uid ? { uid, email: u.email || '' } : null, profile: null, active: null, ready: !uid, admin: false };
+  acct = { user: uid ? { uid, email: u.email || '' } : null, profile: null, active: null, ready: !uid, admin: false, premium: null };
   rememberAccount(!!uid);
   if (uid) firstOver();                                              // (an account logged in on this phone: never the first visit's menu again, ui/onboard.js)
   const c = cachedMe(); if (c && c.uid !== uid) { cacheMe(null); clearStats(); }    // a guest or another account now: the cached one goes
@@ -167,11 +167,17 @@ export function onAuthUser(u, again) {
     acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, 'users/' + uid), s => { acct.profile = s.val(); acct.ready = true; cacheMe(uid, acct.profile); if (acct.profile && acct.profile.username) { refreshStats(false); pushStart(openFriends, false); } afterAccount(); render(); }, () => {}));
     acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, 'active/' + uid), s => { acct.active = s.val(); onActive(); render(); }, () => {}));
     acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `prefs/${uid}`), s => applyAccountPrefs(s.val()), () => {}));
+    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `premium/${uid}`), s => { acct.premium = premiumOf(s.val()); render(); }, () => {}));   // premium (the server's: premiumGrant, later the App Store)
     for (const off of listenSocial(uid)) acctUnsubs.push(off);
     for (const off of listenDaily(uid)) acctUnsubs.push(off);   // the daily games' list (net/daily.js)   // friends, requests, challenges, blocks, the challenge setting (net/social.js)   // the Settings (sound, volume, animation, vibration): the account's, else this device's put on it (ui/settings.js)
   }
   render();
 }
+// Premium membership (December 2026, behind features/premium: net/releases.js premiumVisible): premium/{uid} =
+// { on: true, via: 'admin' | 'apple', at, until? } written by the server alone; read by its owner. Active while on and
+// not past its until (a subscription's end; none: lifetime or the admin's grant).
+export const premiumOf = v => (v && typeof v === 'object' && v.on === true ? { via: typeof v.via === 'string' ? v.via : 'admin', at: Number(v.at) || 0, until: Number.isFinite(v.until) ? v.until : null } : null);
+export const isPremium = (now = Date.now()) => !!(acct && acct.premium && (acct.premium.until == null || acct.premium.until > now));
 // One of the player's Settings on the account (prefs/{uid}/{key}, theirs alone: database.rules.json), when logged in.
 export function savePref(key, value) {
   if (!acct.user || !fb || !fb.m || !fb.db) return;

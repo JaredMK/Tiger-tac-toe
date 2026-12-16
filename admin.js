@@ -254,7 +254,7 @@ function txSearch(el) {
 function settingsPage() {
   const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['lbCard', 'Leaderboard'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
   return `<nav class="jump" aria-label="On this page">${jump.map(([id, l]) => `<a href="#settings" data-jump="${id}">${l}</a>`).join('')}</nav>
-    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${newsCard()}${lbCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
+    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${newsCard()}${lbCard()}${premiumCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
 }
 // My game templates (templates/{uid}: made and used on the game's own setup screens): listed here, each can be deleted.
 function templatesCard() {
@@ -1245,6 +1245,32 @@ async function lbHideAct(b, uid) {
   } catch (e) { lbMsg = 'Could not change it.'; }
   await lbList();
 }
+// ---------- premium's launch switch (features/premium, read by the game: net/releases.js premiumVisible) and test grants ----------
+function premiumCard() {
+  if (!premAsked && fb) setTimeout(premList, 0);
+  const on = !!(ctl.features && ctl.features.premium === true);
+  return `<div class="card ctl" id="premCard"><div class="row"><h2>Premium</h2><label class="sw"><input type="checkbox" data-feat="premium"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
+    <p class="note">Hidden: players see nothing of premium; admins see all of it, to test. Being built over time: the weekly vote in the Game lineup and the characters' accessories first. There is no purchase yet: give premium to an account here to test it.</p>
+    <h3>Members</h3>${premMembers === null ? '<p class="note dim">Loading…</p>' : premMembers.length ? `<ul class="lbhid">${premMembers.map(m => `<li>${esc(m.name || m.uid)} <span class="dim">${esc(m.via)}</span> <button class="btn sm" data-premoff="${esc(m.uid)}">Take away</button></li>`).join('')}</ul>` : '<p class="note dim">Nobody has premium.</p>'}
+    <div class="fields"><label>Give premium by username <input id="premIn" type="text" autocomplete="off" spellcheck="false" placeholder="tester1"></label><button class="btn" data-act="premgive">Give</button></div>
+    ${premMsg ? `<p class="note">${esc(premMsg)}</p>` : ''}</div>`;
+}
+let premMembers = null, premMsg = '', premAsked = false;
+async function premList() {
+  premAsked = true;
+  try { premMembers = (await fb.fnM.httpsCallable(fb.fns, 'premiumGrant')({ list: true })).data.members || []; } catch (e) { premMembers = []; premMsg = 'Could not read the members.'; }
+  render();
+}
+async function premAct(b, uid) {
+  const i = document.getElementById('premIn'), name = uid ? null : (i && i.value || '').trim();
+  if (!uid && !name) return;
+  b.disabled = true;
+  try {
+    const r = (await fb.fnM.httpsCallable(fb.fns, 'premiumGrant')(uid ? { uid, on: false } : { name, on: true })).data;
+    premMsg = !r.ok ? `No player called ${name}.` : r.on ? `${r.name || name} has premium.` : `${r.name || 'They'} no longer has premium.`;
+  } catch (e) { premMsg = 'Could not change it.'; }
+  await premList();
+}
 async function saveFeat(el) {
   const k = el.dataset.feat;
   try {
@@ -1498,6 +1524,8 @@ app.addEventListener('click', e => {
   if (b.dataset.act === 'nickcancel') { devEdit = null; render(); return; }
   if (b.dataset.act === 'lbhide') { lbHideAct(b, null); return; }
   if (b.dataset.lbshow) { lbHideAct(b, b.dataset.lbshow); return; }
+  if (b.dataset.act === 'premgive') { premAct(b, null); return; }
+  if (b.dataset.premoff) { premAct(b, b.dataset.premoff); return; }
   if (b.dataset.act === 'exadd') { exAdd(b); return; }
   if (b.dataset.act === 'ownertok') { ownerTok(b); return; }
   if (b.dataset.act === 'ownercopy') { ownerCopy(b); return; }

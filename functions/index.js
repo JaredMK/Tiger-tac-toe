@@ -515,7 +515,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll']) up[`${node}/${uid}`] = null;
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll', 'premium']) up[`${node}/${uid}`] = null;
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`review/flaggedNames/names/${uid}`] = null;
   await socialGoneUp(uid, up);                                         // (friends, requests, blocks, challenges and push tokens: both sides' halves)
@@ -1569,6 +1569,27 @@ exports.lbHide = onCall(CALL, async req => {
   if (!uid) return { ok: false, reason: 'none' };
   const on = d.on === true;
   return { ok: true, on, uid, name: await lbSet(uid, on, now()) };
+});
+
+// Premium membership (December 2026, behind features/premium; planning: the project's premium notes). premium/{uid} =
+// { on: true, via, at, until? }, the server's alone (database.rules.json: its owner reads it). Until the App Store
+// purchase exists the admin grants it by username, for testing: { name, on } grants or takes it back, { list: true }
+// names everyone who has it. A grant has no end (until: none).
+exports.premiumGrant = onCall(CALL, async req => {
+  const by = needAdmin(req), d = req.data || {};
+  if (d.list) {
+    const all = (await db.ref('premium').get()).val() || {};
+    const uids = Object.keys(all).filter(u => all[u] && all[u].on === true);
+    const names = await Promise.all(uids.map(u => db.ref(`users/${u}/username`).get().then(v => v.val())));
+    return { ok: true, members: uids.map((uid, i) => ({ uid, name: names[i] || null, via: all[uid].via || 'admin', at: all[uid].at || 0, until: all[uid].until || null })) };
+  }
+  const name = typeof d.name === 'string' ? d.name.trim().toLowerCase() : '';
+  const uid = typeof d.uid === 'string' && /^[A-Za-z0-9]{6,64}$/.test(d.uid) ? d.uid : name && /^[a-z0-9_]{1,30}$/.test(name) ? (await db.ref(`usernames/${name}`).get()).val() : null;
+  if (!uid) return { ok: false, reason: 'none' };
+  const on = d.on === true;
+  await db.ref(`premium/${uid}`).set(on ? { on: true, via: 'admin', at: now(), by } : null);
+  const username = (await db.ref(`users/${uid}/username`).get()).val();
+  return { ok: true, on, uid, name: username || null };
 });
 
 // What's new (December 2026, Jared's ask; ui/news.js): the admin's message, written to config/news (public read; no phone
