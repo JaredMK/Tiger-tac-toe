@@ -1284,7 +1284,8 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .lb-scr.cc .popp.lbr .pnm { display: flex; flex-direction: column; justify-content: center; gap: 1px; line-height: 1.15; }
 .lb-scr.cc .popp.lbr .pnm, .lb-scr.cc .popp.lbr .pnm .ptagl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-scr.cc .popp.lbr .ptagl { margin: 0; font: 700 14px/1 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--muted); }
-.lb-scr.cc .popp.lbr .lbfig { font-size: 22px; min-width: 2ch; text-align: right; }
+.lb-scr.cc .popp.lbr .lbfig { font-size: 22px; min-width: 2ch; text-align: right; white-space: nowrap; }
+.lb-scr.cc .popp.lbr .lbpct { margin-left: 6px; font: 700 14px/1 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--muted); }
 .lb-scr.cc .popp.lbr.me { background: var(--o-soft, #fff3b0); }
 .lb-scr.cc .lbme { flex: none; width: 100%; max-width: 520px; padding: 4px 8px 6px 0; }
 .lb-scr.cc .lbme > small { font: 400 16px/1 'Bangers', sans-serif; letter-spacing: .05em; }

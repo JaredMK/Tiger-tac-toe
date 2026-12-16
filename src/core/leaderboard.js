@@ -58,6 +58,11 @@ export function lbMineAfter(mine, res, elo, t) {
   };
 }
 // The public rows a tally gives (null: not listed). `shown`: the player has not hidden from the boards.
+// This week's win rate, whole percent of the games played (draws count as played); null with none.
+export function lbPct(r) {
+  const n = (r.w || 0) + (r.l || 0) + (r.d || 0);
+  return n ? Math.round(100 * (r.w || 0) / n) : null;
+}
 export function lbRows(name, mine, shown, t) {
   if (!shown || !mine || !name) return { all: null, week: null };
   return {

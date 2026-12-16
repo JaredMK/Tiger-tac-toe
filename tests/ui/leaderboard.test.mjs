@@ -61,6 +61,12 @@ test('the ranking: All time by rating, the idle and the new left out; This week 
   assert.deepEqual(wk.map(r => [r.uid, r.rank]), [['b', 1], ['a', 2], ['c', 3]]);
 });
 
+test('This week\'s win rate: whole percent of games played, draws counted', () => {
+  assert.equal(L.lbPct({ w: 2, l: 1 }), 67);
+  assert.equal(L.lbPct({ w: 1, l: 1, d: 2 }), 25);
+  assert.equal(L.lbPct({ w: 0, l: 3 }), 0);
+  assert.equal(L.lbPct({}), null);
+});
 test('the back-fill: every game between two accounts once, oldest first, no bots; every game counts unless the admin set a weekly limit', () => {
   const g = (id, me, opp, res, at, mode = 'daily') => [id, { mode, side: 'X', opponent: { uid: opp }, result: res, date: at }];
   const hist = {
@@ -95,6 +101,8 @@ test('the screen: the tabs, the rows opening profiles, your own row pinned, why 
   assert.match(html, /data-uid="u0" data-name="P0"/);
   assert.match(html, new RegExp(`<p class="lbsub">Games ended ${L.lbWeekRange(MON)}</p>\\s*<div class="setup-box"`), 'the week\'s dates over the list');
   assert.doesNotMatch(html, /Resets|Rating ·/);
+  assert.match(html, /data-uid="u0"[^>]*>.*<b class="pr lbfig">100<small class="lbpct">100%<\/small><\/b>/, 'the wins with the win rate beside them');
+  assert.match(html, /data-uid="me"[^>]*1 wins, 5 losses, 0 draws, 17% won[^>]*>.*<b class="pr lbfig">1<small class="lbpct">17%<\/small><\/b>/);
   lb.tab = 'all';
   html = LS.renderLeaderboard();
   assert.match(html, /Nobody has a rating yet\.<\/p><p class="lbsub lbfoot">Rating · players who played in the last 30 days<\/p><\/div>/, 'what counts, at the foot of the list');
