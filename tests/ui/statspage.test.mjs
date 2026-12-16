@@ -40,7 +40,7 @@ test('someone else\'s stats page: the record over all games, the mini-games pick
   assert.match(html, /<small>Comebacks<\/small><b class="stbig">1<\/b><span>matches won from match point down<\/span>/);
   assert.match(html, /<small>Match point<\/small><b class="stbig">100%<\/b><span>1 of 1 closed out<\/span>/);
   assert.match(html, /<small>Win streak<\/small><b class="stbig">3<\/b><span>best · now 0<\/span>/);
-  assert.match(html, /<small>Shutouts<\/small><b class="stbig">0<\/b><span><\/span>/, 'O held squares in every match');
+  assert.match(html, /<small>Shutouts<\/small><b class="stbig">0<\/b><span>won without losing a square<\/span>/, 'O held squares in every match');
   assert.match(html, /Game history and opponents are private/);
 });
 test('every mini-game on a tap; nothing played yet says so', () => {

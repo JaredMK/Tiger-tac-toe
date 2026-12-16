@@ -50,7 +50,7 @@ export function statsSections(u, loc, who, view = 'online') {
       ${hl('Comebacks', v.cb, 'matches won from match point down')}
       ${hl('Match point', v.mp.n ? pctText(v.mp.pct) : '–', v.mp.n ? `${v.mp.w} of ${v.mp.n} closed out` : 'none yet')}
       ${hl('Win streak', v.best, `best · now ${v.cur}`)}
-      ${hl('Shutouts', v.so, v.so ? 'won without losing a square' : '')}</div>`
+      ${hl('Shutouts', v.so, 'won without losing a square')}</div>`
     : '';
   return `<h3 class="hh"><span>Mini-games</span></h3>${minis}
     <h3 class="hh"><span>Board</span></h3>${board}
