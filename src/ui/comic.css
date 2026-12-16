@@ -735,6 +735,9 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .board .sq .lab .leadp { position: absolute; top: 0; right: 0; width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--ink); pointer-events: none; }
 .board .sq .lab .leadp::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-50%, -58%); border: 2.5px solid transparent; border-bottom: 3.5px solid var(--ink); border-top: 0; }
 .board .sq .lab .leadp.X { background: var(--x); } .board .sq .lab .leadp.O { background: var(--o); }
+/* the side ahead in an open square: a soft glow in their colour filling nearly the whole square, inside the # lines, lighter than a won square's (December 2026, Jared's ask); a glow, match point, live or coach ring wins */
+.board .sq:is(.lead-X, .lead-O):not(.mp, .spot, .livesq, .coachsq)::before { opacity: 1; inset: 2%; border-radius: 18%; background: radial-gradient(farthest-corner, var(--ldc) 50%, transparent 100%); }
+.board .sq.lead-X { --ldc: color-mix(in srgb, var(--x) 24%, transparent); } .board .sq.lead-O { --ldc: color-mix(in srgb, var(--o) 32%, transparent); }
 @media (prefers-reduced-motion: reduce) { .board .sq.mp::before { animation: none; } }
 /* the games' views still loading, the first seconds of a visit (ui/render.js renderViewsLoading) */
 .loadviews { display: grid; place-items: center; } .loadviews .loadbox { display: flex; align-items: center; gap: 12px; font: 400 22px/1 'Bangers', sans-serif; letter-spacing: .04em; }

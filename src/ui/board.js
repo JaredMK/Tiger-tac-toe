@@ -131,6 +131,7 @@ export function renderBoard(review) {
     const drama = !review && !state.sc && !state.winner && !sq.owner && !plock;
     const mp = drama ? matchPoint(state.squares, i) : '', lead = drama ? leader(sq.mini) : '';
     if (mp) cls.push('mp', 'mp-' + mp);
+    if (lead) cls.push('lead-' + lead);                               // the side ahead in it: the square softly shaded in their colour (comic.css)
     const info = INFO[sq.mini.type];
     const drew = i === drawI && !sq.owner && !vd && !(spot && spot.square === i);   // just drawn and reset: its Draw stamp and shuffle (not under a glow: the next move's square)
     if (drew) cls.push('drawfx');
