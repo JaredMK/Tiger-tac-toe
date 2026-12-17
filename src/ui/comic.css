@@ -882,6 +882,11 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtacts { display: grid; gap: 8px; padding: 0 4px 4px 2px; }
 .cc .vtacts .pn { width: 100%; min-height: 44px; height: 44px; margin: 0; padding: 4px 4px 2px; }
 .cc .vtacts .pn > b { font-size: 20px; }
+.cc .vtacts .pn.vtgo { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
+.vtbox { flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); display: grid; place-items: center; transform: skew(7deg); }
+.vtbox svg { width: 18px; height: 18px; display: block; }
+.cc .vtacts .pn.vtgo.on .vtbox { background: var(--o); border-color: var(--o); }
+.cc .vtacts .pn.vtgo > b { flex: 0 1 auto; min-width: 0; max-width: none; font-size: 19px; padding-inline: .1em; }
 .cc .vtacts .pn.vttry { min-height: 44px; }
 .cc .vtacts .pn.vttry > b { font-size: 17px; }
 .vttug { display: grid; gap: 4px; }

@@ -23,7 +23,7 @@ import { fxAttr } from './fx.js';
 import { preview } from './lineup.js';
 
 // The fixed words (registered in scripts/help-text.js).
-export const VOTE_WORDS = { title: 'Weekly vote', add: 'Which game comes in?', leave: 'Which game leaves?', in: 'In', out: 'Out', vs: 'VS', vote: 'Vote', mine: 'Your vote', change: 'Change vote', pick: 'Your pick', test: 'Playtest', none: 'No votes yet',
+export const VOTE_WORDS = { title: 'Weekly vote', add: 'Which game comes in?', leave: 'Which game leaves?', in: 'In', out: 'Out', vs: 'VS', vote: 'Vote', mine: 'Voted', pick: 'Your pick', test: 'Playtest', none: 'No votes yet',
   prem: 'Go premium to vote', win: 'Winner!', outWin: 'Voted out!', results: 'Results', voting: 'Vote', coming: 'Coming in', leaving: 'Leaving' };
 const KINDS = ['add', 'leave'];
 const count = (v, k, t) => Math.max(0, Number(v.tally[k] && v.tally[k][t]) || 0);
@@ -61,7 +61,8 @@ export function setVotesOpen(v) { votesOpen = !!v; if (votesOpen) openAt = perfo
 const name = t => softName(esc(INFO[t] ? INFO[t].name : t));
 function cand(v, kind, t, side) {
   const open = v.phase === 'open', mine = v.ballot[kind] === t, done = v.done && v.done[kind], won = !!done && done.win === t, lost = !!done && !won;
-  const acts = !open || !isPremium() ? '' : `<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}"${vote.busy ? ' disabled' : ''} aria-pressed="${mine}"><b>${mine ? VOTE_WORDS.mine : v.ballot[kind] ? VOTE_WORDS.change : VOTE_WORDS.vote}</b></button><button class="pn w vttry" data-act="vote-try" data-t="${t}"><b>${VOTE_WORDS.test}</b></button>`;
+  const TICK = '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const acts = !open || !isPremium() ? '' : `<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}"${vote.busy ? ' disabled' : ''} role="radio" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${mine ? TICK : ''}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button><button class="pn w vttry" data-act="vote-try" data-t="${t}"><b>${VOTE_WORDS.test}</b></button>`;
   return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><div class="vtart"><div class="lusm">${preview(t)}</div>${won ? `<i class="vtwin" aria-hidden="true"><span>${kind === 'leave' ? VOTE_WORDS.outWin : VOTE_WORDS.win}</span></i>` : mine ? `<i class="vtpick" aria-hidden="true">${VOTE_WORDS.pick}</i>` : ''}</div><b class="vtname">${name(t)}</b>${acts ? `<span class="vtacts">${acts}</span>` : ''}</li>`;
 }
 function ballot(v, kind, k) {
