@@ -196,6 +196,9 @@ function unpark() {
   saveNow();
   return true;
 }
+// A playtest from the weekly vote (ui/explainer.js practiceStart 'lineup', Jared: it lives outside the normal games): the
+// held match is put aside for it and put back, untouched, as the playtest ends.
+export const unparkLocal = () => unpark();
 export const heldMatch = () => (parked ? parked.s : holdingLocal() ? state : null);   // (the held local match, wherever it is kept: Active Games' row)
 export function holdingLocal() {
   if (parked) return true;

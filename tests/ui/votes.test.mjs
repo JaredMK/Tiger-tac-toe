@@ -53,3 +53,29 @@ test('launched: both votes for everyone; premium playtests and votes', { skip: !
   LU.setLineupOpen(false);
   R.setPremiumLive(false);
 });
+
+test('Playtest lives outside the normal games: no "Game in progress", the computer game put aside and given back untouched', async () => {
+  const E = await import('../../src/core/engine.js');
+  const T = await import('../../src/net/tracking.js');
+  const X = await import('../../src/ui/explainer.js');
+  const I = await import('../../src/ui/input.js');
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
+  assert.match(src, /act === 'vote-try'\) \{[^\n]*\n\s*practiceStart\(el\.dataset\.t, 'lineup'\);/, 'the Playtest tap never goes through guardNew');
+  R.setPremiumLive(true); A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 1 });
+  V.vote.plans[wk] = { add: { a: 'pig', b: 'war' }, leave: { a: 'ttt', b: 'c4' } };
+  Object.assign(state, E.newMatch(E.makeRng('pt'), { games: ['ttt', 'c4', 'coins', 'hilo', 'pig', 'bs', 'hangman', 'snakes', 'wordle'] }));
+  state.online = null; state.practice = null; state.winner = null; state.stats = { id: 'pt1', mode: 'cpu', sent: false }; state.screen = 'menu';
+  const sq = JSON.stringify(state.squares);
+  if (!V.playtestOk('pig')) { R.setPremiumLive(false); A.acct.premium = null; return; }   // (outside a week's voting time: nothing to playtest)
+  assert.ok(X.practiceStart('pig', 'lineup'));
+  assert.equal(I.newAsk, null, 'no question');
+  assert.equal(state.practice.type, 'pig'); assert.equal(T.isParked(), true, 'the computer game put aside');
+  assert.ok(X.practiceStart('pig', 'lineup'), 'Playtest again');
+  X.practiceEnd();
+  assert.equal(T.isParked(), false); assert.equal(state.practice, null);
+  assert.equal(state.stats.id, 'pt1'); assert.equal(state.stats.sent, false, 'never given up or reported');
+  assert.equal(JSON.stringify(state.squares), sq, 'back as it was');
+  assert.equal(T.holdingLocal(), true, 'Continue on the menu');
+  T.abandonHeld(); R.setPremiumLive(false); A.acct.premium = null;
+});

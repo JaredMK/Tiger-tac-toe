@@ -1,5 +1,5 @@
 // The "?" explainer pop-up and How to Play (each game's meta.js: explainer).
-import { abandonHeld } from '../net/tracking.js';
+import { abandonHeld, parkLocal, unparkLocal } from '../net/tracking.js';
 import { dealOpts, startPractice } from '../core/match.js';
 import { isRace, raceDealt } from '../core/race.js';
 import { shipWords } from '../games/bs/meta.js';
@@ -112,10 +112,11 @@ export function practiceStart(t, from) {
   if (!GAMES[t] || (!test && !visibleTypes().includes(t))) return false;
   closeExplain(true);
   closeIntro();
-  abandonHeld();                                                  // (a local match held from the last visit, not continued: given up now, net/tracking.js)
+  const parked = test && (parkLocal() || !!(state.practice && state.practice.parked)); // a playtest lives outside the normal games: a match under way is put aside, never asked about or given up
+  if (!test) abandonHeld();                                       // (a local match held from the last visit, not continued: given up now, net/tracking.js)
   const human = startPractice(state, RNG, t, practiceName());
   if (!human) return false;
-  if (test) { state.practice.from = 'lineup'; setLineupOpen(false); }
+  if (test) { state.practice.from = 'lineup'; state.practice.parked = !!parked; setLineupOpen(false); }
   const n = p => { const v = state.setup.names[p]; return v && v !== p ? v : p; };
   showSides({ X: { name: n('X') }, O: { name: n('O') } }, human);   // the side reveal, as every match opens (net/matchmaking.js)
   commit();
@@ -142,7 +143,7 @@ export function practiceEnd() {
   state.flash = null; state.done = null; state.spot = null; state.lock = null; state.confirm = null; state.notice = null; state.stamp = null; state.drawStamp = null;
   state.practice = null; state.quick = false; state.stats = null;   // (left part way: the match simply stops, no result of anyone's; nothing is sent anywhere, net/tracking.js)
   state.screen = p.from === 'lineup' ? 'menu' : 'howto'; state.zoom = null;
-  if (p.from === 'lineup') { setLineupOpen(true); commit(); return; }   // (a playtest from the weekly vote: back to the lineup, where the vote is)
+  if (p.from === 'lineup') { if (p.parked) { unparkLocal(); state.screen = 'menu'; state.zoom = null; } setLineupOpen(true); commit(); return; }   // (the match put aside for it: back as it was, Continue on the menu)
   commit();
   openExplain(p.type);
   const row = app.querySelector && app.querySelector(`.howlist [data-act="explain"][data-t="${p.type}"]`);

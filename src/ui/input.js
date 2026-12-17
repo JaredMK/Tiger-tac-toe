@@ -500,7 +500,7 @@ export function init() {
     } else if (act === 'vote') {                 // the lineup's weekly vote (net/votes.js): a premium member's ballot, shown at once
       SND.play('tap'); castVote(el.dataset.kind, el.dataset.t);
     } else if (act === 'vote-try') {             // the vote's Playtest: that game alone against the computer, back to the lineup after (ui/explainer.js)
-      guardNew(() => practiceStart(el.dataset.t, 'lineup'), true);
+      practiceStart(el.dataset.t, 'lineup');   // (never asks about a game in progress: the playtest puts it aside and gives it back)
     } else if (act === 'lu-flip') {              // a lineup card: turned over to its back, or back again (one at a time; on the page, no redraw)
       flipCard(el);
     } else if (act === 'adv') {
