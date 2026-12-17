@@ -66,8 +66,9 @@ export async function castVote(kind, type) {
   vote.busy = false; render();
   return true;
 }
-// A premium member may playtest the games that may come in, while their vote is open (ui/explainer.js practiceStart).
+// A premium member may playtest any game in an open vote, the two that may come in and the two that may leave
+// (ui/explainer.js practiceStart).
 export function playtestOk(type) {
   const v = voteNow();
-  return !!(v && v.phase === 'open' && v.plan.add && isPremium() && (type === v.plan.add.a || type === v.plan.add.b));
+  return !!(v && v.phase === 'open' && isPremium() && ['add', 'leave'].some(k => v.plan[k] && (type === v.plan[k].a || type === v.plan[k].b)));
 }

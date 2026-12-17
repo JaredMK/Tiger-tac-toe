@@ -57,9 +57,16 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
   assert.match(VS.voteButton(), /vtn[^>]*>2</, 'two votes still to cast');
   h = VS.renderVotes('menu');
   assert.equal((h.match(/data-act="vote"/g) || []).length, 4, 'two candidates a vote');
-  assert.equal((h.match(/data-act="vote-try"/g) || []).length, 2, 'playtest the games coming in only');
+  assert.equal((h.match(/data-act="vote-try"/g) || []).length, 4, 'playtest every game in the vote, the leaving pair too');
   assert.doesNotMatch(h, /Go premium to vote/);
-  assert.ok(V.playtestOk('pig') && !V.playtestOk('ttt'));
+  assert.ok(V.playtestOk('pig') && V.playtestOk('ttt') && !V.playtestOk('hilo'));
+  assert.doesNotMatch(h, /Change vote/, 'nothing cast yet');
+  V.vote.ballot[wk] = { add: 'pig' };
+  h = VS.renderVotes('menu');
+  assert.match(h, /data-kind="add" data-t="pig"[^>]*aria-pressed="true"><b>Your vote/);
+  assert.match(h, /data-kind="add" data-t="war"[^>]*aria-pressed="false"><b>Change vote/, 'the other game offers the change');
+  assert.equal((h.match(/Change vote/g) || []).length, 1, 'the leave vote is still a first vote');
+  V.vote.ballot[wk] = {};
   assert.equal(VS.renderVotes('profile'), '', 'only over the menu');
   assert.equal(VS.votesOpen, false, 'and shut by leaving it');
   A.acct.premium = null;
