@@ -1,0 +1,58 @@
+// Accessories (premium, December 2026): who wears what. A player's look is `gear/{uid}` ({ hat: 'blue', ... }: ui/gear.js
+// gearOf), any signed-in player may read it, its owner writes it while premium (database.rules.json). Before each draw
+// (ui/render.js) syncGear puts on each side what its player wears: online, the match's players by account (a bot or a
+// guest none); against the computer, this player's look on their side; Same phone and the menus none (no side there is
+// anyone's in particular). Nothing at all while premium is hidden (net/releases.js premiumVisible).
+import { fb, configured } from './connect.js';
+import { acct, isPremium } from './accounts.js';
+import { premiumVisible } from './releases.js';
+import { room } from './room.js';
+import { state } from '../ui/app.js';
+import { gearOf, setGear } from '../ui/gear.js';
+
+export const gearMine = { look: null };              // this account's own look (from its listener; null none)
+const others = new Map();                            // uid -> look (null none), read once a session; 'wait' while reading
+const MATCH = ['board', 'mini', 'review', 'review-mini', 'win'];
+
+export function setMyGear(v) { gearMine.look = gearOf(v); }
+export function gearReset() { gearMine.look = null; others.clear(); }
+
+function lookOf(uid, again) {
+  if (!uid) return null;
+  if (acct && acct.user && uid === acct.user.uid) return isPremium() ? gearMine.look : null;
+  if (others.has(uid)) { const v = others.get(uid); return v === 'wait' ? null : v; }
+  if (!configured() || !fb || !fb.db) return null;
+  others.set(uid, 'wait');
+  fb.m.get(fb.m.ref(fb.db, `gear/${uid}`)).then(s => { others.set(uid, gearOf(s.val())); if (again) again(); }).catch(() => others.set(uid, null));
+  return null;
+}
+
+// What each side wears for the screen about to be drawn. `again`: called when a look read from the server lands.
+export function gearFor(again) {
+  const none = { X: null, O: null };
+  if (!premiumVisible() || !MATCH.includes(state.screen)) return none;
+  if (state.online) {
+    const pl = room && room.pub && room.pub.players;
+    if (!pl) return none;
+    const of = s => (pl[s] && !pl[s].bot ? lookOf(pl[s].uid, again) : null);
+    return { X: of('X'), O: of('O') };
+  }
+  if (state.cpu === 'X' || state.cpu === 'O') {
+    const me = state.cpu === 'X' ? 'O' : 'X';
+    return { ...none, [me]: acct && acct.user && isPremium() ? gearMine.look : null };
+  }
+  return none;
+}
+
+export function syncGear(again) { const g = gearFor(again); setGear(g.X, g.O); }
+
+// This player's look changed on Your look (ui/screens/profile.js renderProfGear): shown at once, written to gear/{uid}
+// (the rules take it only while premium); refused, the look as stored comes back by the listener. `col` null takes it off.
+export function saveGear(slot, col) {
+  if (!acct || !acct.user || !isPremium() || !configured() || !fb || !fb.db) return false;
+  const was = gearMine.look, look = { ...(was || {}) };
+  if (col) look[slot] = col; else delete look[slot];
+  gearMine.look = gearOf(look);
+  fb.m.set(fb.m.ref(fb.db, `gear/${acct.user.uid}`), gearMine.look).catch(() => { gearMine.look = was; });
+  return true;
+}

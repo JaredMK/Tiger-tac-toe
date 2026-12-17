@@ -28,7 +28,7 @@ import { renderQuick } from './screens/quickprof.js';
 import { renderBlocked, renderNotify, renderChallenge, renderChallengeBanner, renderFriend, renderHuman, renderMore, renderReport } from './screens/social.js';
 import { renderGames } from './screens/games.js';
 import { renderLeaderboard } from './screens/leaderboard.js';
-import { renderHistory, renderProfFriends, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
+import { renderHistory, renderProfFriends, renderProfGear, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
 import { renderSandbox } from './sandbox.js';
 import { renderGameSheet, renderSetup } from './screens/setup.js';
 import { fitLineupArt, lineupOpen, renderLineup } from './lineup.js';
@@ -44,6 +44,7 @@ import { devAct } from '../net/tracking.js';
 import { GAMES, VIEWS } from '../games/index.js';
 import { seriesRecord } from './series.js';
 import { playFlash } from './turns.js';
+import { syncGear } from '../net/gear.js';
 
 // A screen that throws while drawing must never leave the page stuck on what it showed before (a square's view, a
 // result): the error goes to the device log (`devError('render')`, the admin's Match inspector), what was on show
@@ -72,6 +73,7 @@ function fallback(e) {
   app.innerHTML = `<main class="scr"><div class="card" style="margin:24px auto;max-width:360px;padding:20px;text-align:center"><b>Something went wrong drawing this screen.</b><p class="muted" style="margin:10px 0 16px">${esc(String(e && e.message || e).slice(0, 120))}</p><button class="primary" data-act="${state.online ? 'leave' : 'menu'}">Main menu</button></div></main>`;
 }
 function renderNow() {
+  syncGear(render);                                             // who wears what (premium accessories: net/gear.js), before anything draws a character
   // The in-game menu belongs to the game's screens (the board and a square, live or under review after the
   // match): it closes when the screen leaves them (the results screen has no menu card to close it, so a
   // menu left open would refuse every tap there). After the match, View board's Menu opens it as ever.
@@ -195,6 +197,7 @@ export function renderMain() {
   if (state.screen === 'profhist') return renderProfHist();
   if (state.screen === 'profstats') return renderProfStats();
   if (state.screen === 'proffriends') return renderProfFriends();
+  if (state.screen === 'profgear') return renderProfGear();
   if (state.screen === 'hreview' || state.screen === 'hreview-mini') return renderHistory();
   if (state.screen === 'win' && state.winner && state.practice) return renderPracticeEnd();   // a practice match's end (How to Play's Practice): Practice again or Back to How to Play
   if (state.screen === 'win' && state.winner) { if (!state.practice) { seriesRecord(state); } if (!state.practice) { matchDone(endKey(state)); askMatchDone(endKey(state)); } if (state.online && state.online.room && state.online.role === 'guest') devAct('invite-done', state.online.code); matchEnded((state.id || 'm') + ':' + state.moves + ':' + state.winner); return renderWin(); }   // (the player's stats are refreshed in the background once a match is over)

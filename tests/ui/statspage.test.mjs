@@ -112,7 +112,7 @@ test('Back from a page under the profile returns to the hub; a game opened from 
   const src = (await import('node:fs')).readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
   assert.match(src, /act === 'prof-stats' \|\| act === 'prof-friends'/);
   assert.match(src, /hist\.from === 'profile' \? 'profile' : 'profhist'/);
-  assert.deepEqual(P.SUB_SCREENS, ['profhist', 'profstats', 'proffriends']);
+  assert.deepEqual(P.SUB_SCREENS, ['profhist', 'profstats', 'proffriends', 'profgear']);
   for (const s of P.SUB_SCREENS) { state.screen = s; await P.openProfile('me'); assert.equal(state.screen, 'profile', s + ': back to the hub, nothing fetched again'); }
 });
 test('vs Human first: the tab picked by default, and every section reads the numbers of the tab picked', () => {

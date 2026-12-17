@@ -14,14 +14,16 @@ const SNAP_HASH = hashSvg('hash', 16);   // the history snapshot's # (a bolder s
 import { newState } from '../../core/match.js';
 import { upgradeMini } from '../../core/minis.js';
 import { TYPES } from '../../games/index.js';
-import { acct, connectQuiet, needAccount, pendingMe } from '../../net/accounts.js';
+import { acct, connectQuiet, isPremium, needAccount, pendingMe } from '../../net/accounts.js';
 import { fb } from '../../net/connect.js';
 import { fetchOwnStats, readStats, writeStats } from '../../net/statscache.js';
 import { NAV_SCREENS, RNG, commit, esc, state, withView } from '../app.js';
-import { CHEV } from '../art.js';
+import { CHEV, toon } from '../art.js';
 import { renderBoard } from '../board.js';
 import { RATINGS_ENABLED } from '../config.js';
-import { lbVisible } from '../../net/releases.js';
+import { lbVisible, premiumVisible } from '../../net/releases.js';
+import { gearMine } from '../../net/gear.js';
+import { GEAR_COLS, GEAR_COL_NAMES, GEAR_NAMES, GEAR_SLOTS } from '../gear.js';
 import { renderMini } from '../mini.js';
 import { accountRow, deleteDialog } from './account-row.js';
 import { viewRec, winPct } from '../pstats.js';
@@ -115,7 +117,20 @@ const MODE_TEXT = RATINGS_ENABLED ? { ranked: 'Ranked', casual: 'Casual', match:
 export function record(u) { u = u || {}; return `${u.wins || 0}-${u.losses || 0}-${u.draws || 0}`; }   // wins-losses-draws
 export function signed(d) { return (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d); }
 // The screens under your own profile (its Back returns to the hub).
-export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends'];
+const myLook = () => (isPremium() ? gearMine.look : null);
+// Your look (premium accessories, December 2026): your X and O as they appear in your matches, then each slot's
+// colours (one per slot, None takes it off: net/gear.js saveGear). Without premium: the picture bare and "Go premium".
+export function renderProfGear() {
+  const p = prof || {}, prem = isPremium(), look = myLook() || {};
+  const sw = (slot, col) => {
+    const on = (look[slot] || null) === col;
+    return `<button class="gsw${on ? ' on' : ''}${col ? '' : ' none'}" data-act="gear-set" data-slot="${slot}" data-col="${col || ''}"${prem ? '' : ' disabled'} aria-pressed="${on}" aria-label="${GEAR_NAMES[slot]}: ${col ? GEAR_COL_NAMES[col] : 'None'}"${col ? ` style="--gc:${GEAR_COLS[col]}"` : ''}>${col ? '' : 'None'}</button>`;
+  };
+  const rows = GEAR_SLOTS.map(slot => `<div class="gearrow"><span class="cap">${GEAR_NAMES[slot]}</span><div class="gsws">${sw(slot, null)}${Object.keys(GEAR_COLS).map(c => sw(slot, c)).join('')}</div></div>`).join('');
+  return page(toHub(p), 'Your look', prem ? 'Shown on your X or O in every match' : '',
+    `<div class="gearpv big">${toon('X', myLook())}${toon('O', myLook())}</div>${prem ? '' : '<p class="bub gearprem">Go premium to dress up your X and O.</p>'}<div class="gearrows">${rows}</div>`, 'profgear');
+}
+export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends', 'profgear'];
 const page = (backHtml, title, sub, body, keep, after = '') => `<main class="scr setup acct-scr prof-scr cc calm">
     <div class="bar">${backHtml}<div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>
     <div class="setup-box" data-keep-scroll="${keep}">${body}</div>${after}</main>`;
@@ -181,7 +196,9 @@ export function renderProfile() {
       <section class="phsec" aria-label="Stats">${panel('prof-stats', 'Stats', { cls: 'c fr', k: 1 })}
         <div class="pcard rec phrec p4c" aria-label="vs Human">${fourStats(p, hum, true)}</div></section>
       <section class="phsec" aria-label="Friends">${panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 })}
-        <div class="popps phfriend">${best ? oppBtn(best, '★', 'most played') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>`;
+        <div class="popps phfriend">${best ? oppBtn(best, '★', 'most played') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>
+      ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${panel('prof-gear', 'Your look', { cls: 'g', k: 3 })}
+        <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}${isPremium() ? '<b class="prembadge">★ Premium</b>' : ''}</div></section>` : ''}`;
   } else {
     const loc = localOf(p, u, false);
     body = `${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, p.view || 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;

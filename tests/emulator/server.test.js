@@ -2936,6 +2936,21 @@ test('premium (behind features/premium): the admin grants and takes it by userna
   assert.equal(await get(`premium/${m.uid}`), null, 'taken away');
 });
 
+test('accessories (premium): a member dresses up while premium; anyone signed in sees it; a free player cannot; premium taken away takes the look', async () => {
+  const m = await player('Gear_Mem'), f = await player('Gear_Free');
+  const boss = await player('GearBoss'); await runScript('make-admin.js', 'GearBoss', 'grant'); await boss.auth.currentUser.getIdToken(true);
+  await denied(m.write(`gear/${m.uid}`, { hat: 'blue' }), 'not premium yet');
+  await boss.call('premiumGrant', { name: 'Gear_Mem', on: true });
+  await m.write(`gear/${m.uid}`, { hat: 'blue', mitts: 'purple' });
+  assert.deepEqual(await f.read(`gear/${m.uid}`), { hat: 'blue', mitts: 'purple' }, 'others see it');
+  await denied(m.write(`gear/${m.uid}`, { hat: 'red' }), 'red is a player\'s colour');
+  await denied(m.write(`gear/${m.uid}`, { cape: 'blue' }), 'no such slot');
+  await denied(f.write(`gear/${f.uid}`, { hat: 'blue' }), 'a free player');
+  await denied(f.write(`gear/${m.uid}`, null), 'someone else\'s');
+  await boss.call('premiumGrant', { uid: m.uid, on: false });
+  assert.equal(await get(`gear/${m.uid}`), null, 'gone with premium');
+});
+
 test('weekly votes (premium): a member votes and changes it; a free player cannot; a vote past its time goes live at the sweep', async () => {
   const t = Date.now(), wk = E.lbWeek(t), old = E.weekAdd(wk, -2);
   await put('features/premium', true);

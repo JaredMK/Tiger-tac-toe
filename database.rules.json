@@ -218,6 +218,17 @@
     "voteTally": { ".read": true },
     "voteDone": { ".read": true },
     "voteBallot": { "$wk": { "$uid": { ".read": "auth != null && auth.uid === $uid" } } },
+    "gear": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",
+        "hat": { ".validate": "newData.isString() && newData.val().matches(/^(blue|green|purple|charcoal)$/)" },
+        "glasses": { ".validate": "newData.isString() && newData.val().matches(/^(blue|green|purple|charcoal)$/)" },
+        "scarf": { ".validate": "newData.isString() && newData.val().matches(/^(blue|green|purple|charcoal)$/)" },
+        "mitts": { ".validate": "newData.isString() && newData.val().matches(/^(blue|green|purple|charcoal)$/)" },
+        "$other": { ".validate": false }
+      }
+    },
     "premium": {
       ".read": "auth != null && auth.token.admin === true",
       "$uid": {

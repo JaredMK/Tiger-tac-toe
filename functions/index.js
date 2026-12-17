@@ -515,7 +515,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll', 'premium']) up[`${node}/${uid}`] = null;
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll', 'premium', 'gear']) up[`${node}/${uid}`] = null;
   for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`review/flaggedNames/names/${uid}`] = null;
@@ -1588,7 +1588,7 @@ exports.premiumGrant = onCall(CALL, async req => {
   const uid = typeof d.uid === 'string' && /^[A-Za-z0-9]{6,64}$/.test(d.uid) ? d.uid : name && /^[a-z0-9_]{1,30}$/.test(name) ? (await db.ref(`usernames/${name}`).get()).val() : null;
   if (!uid) return { ok: false, reason: 'none' };
   const on = d.on === true;
-  await db.ref(`premium/${uid}`).set(on ? { on: true, via: 'admin', at: now(), by } : null);
+  await db.ref().update(on ? { [`premium/${uid}`]: { on: true, via: 'admin', at: now(), by } } : { [`premium/${uid}`]: null, [`gear/${uid}`]: null });   // (premium taken away: the accessories go with it)
   const username = (await db.ref(`users/${uid}/username`).get()).val();
   return { ok: true, on, uid, name: username || null };
 });

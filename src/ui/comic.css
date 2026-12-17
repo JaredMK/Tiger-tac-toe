@@ -1332,3 +1332,18 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .cc .sttile.hl > b.stbig, .cc .sthc > b { font-size: 26px; padding-top: 3px; }
 .cc .popp .prk, .cc .popp .pr { font-size: 15px; padding-top: 2px; }
 .qpcard .qps b, .qpcard .qph2h b { font-size: 20px; padding-top: 3px; }
+
+/* Your look (premium accessories, December 2026: ui/screens/profile.js renderProfGear, ui/gear.js). */
+.prof-scr .gearpv { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.prof-scr .gearpv .pc { width: 52px; height: 52px; }
+.prof-scr .gearpv.big .pc { width: 96px; height: 96px; margin: 10px 6px 8px; }
+.prof-scr .gearpv .prembadge { font: 400 16px var(--font-display); letter-spacing: .04em; background: var(--ink); color: var(--o); padding: 3px 9px; border-radius: 6px; }
+.prof-scr .gearprem { margin: 0 auto 10px; max-width: 300px; text-align: center; }
+.prof-scr .gearrows { display: grid; gap: 12px; width: 100%; max-width: 380px; margin: 0 auto; }
+.prof-scr .gearrow { display: grid; gap: 6px; }
+.prof-scr .gearrow .cap { justify-self: start; }
+.prof-scr .gsws { display: flex; gap: 8px; flex-wrap: wrap; }
+.prof-scr .gsw { width: 48px; height: 44px; border-radius: 10px; border: 3px solid var(--ink); background: var(--gc, #fff); box-shadow: 3px 3px 0 var(--ink); font: 700 14px var(--font-text); color: var(--ink); padding: 0; }
+.prof-scr .gsw.none { width: 64px; }
+.prof-scr .gsw.on { outline: 4px solid var(--ink); outline-offset: 2px; box-shadow: none; transform: translate(3px, 3px); }
+.prof-scr .gsw:disabled { opacity: .45; }
