@@ -17,6 +17,7 @@ import { CICON, bubble, burstBadge, panel, rays, smallPanel } from '../comic.js'
 import { matchesDone } from '../onboard.js';
 import { askHtml, endKey } from '../acctask.js';
 import { DEMO, storeLink } from '../demo.js';
+import { getAppLink } from '../getapp.js';
 import { h2hLine, seriesView } from '../series.js';
 import { headToHead } from '../../net/statscache.js';
 import { fxAttr } from '../fx.js';
@@ -204,7 +205,7 @@ function endScreen(w, title, why, acts) {
     <div class="endhero"><div class="winburst ccpunch">${endBurst(m)}</div>${hero}</div>
     <h1 class="endttl${shut ? ' cheer' : ''}">${bubble(title, '', 'ccpunch')}</h1>
     <div class="endmid">${boardCard(w === 'draw' ? null : state.winLine)}${factsBox(facts)}</div>
-    ${acts == null ? `<div class="endgo">${againBtns()}</div>${DEMO ? storeLink('c', 7) : ''}${rematchNote()}${askHtml(endKey(state))}${smallRow()}` : acts}</div></main>`;   // (a guest's "Create an account", under Rematch: ui/acctask.js)
+    ${acts == null ? `<div class="endgo">${againBtns()}</div>${DEMO ? storeLink('c', 7) : ''}${rematchNote()}${askHtml(endKey(state))}${smallRow()}${getAppLink('results', 9)}` : acts}</div></main>`;   // (a guest's "Create an account", under Rematch: ui/acctask.js)
 }
 // The facts come in together (December 2026, Jared: the head-to-head still landed a second after the others): while
 // any is still on its way (a placeholder: the rating, the record against them) the whole box waits unseen, then all

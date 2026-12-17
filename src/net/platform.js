@@ -165,7 +165,8 @@ export const APP_STORE_ID = '6841026107';   // (its Apple id, App Store Connect)
 // Every App Store link the game gives (the share card's text, the demo, "Please update" in the app): the campaign link, so
 // App Store Connect counts what each brings in. APP_STORE_PT: the provider token, from App Store Connect (129342784).
 export const APP_STORE_PT = '129342784';
-export const APP_STORE_URL = `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APP_STORE_PT}&ct=share&mt=8`;
+export const storeUrl = (ct = 'share') => `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APP_STORE_PT}&ct=${ct}&mt=8`;
+export const APP_STORE_URL = storeUrl('share');
 export function openUpdate() {
   if (NATIVE) { openExternal(APP_STORE_URL); return; }
   try { location.reload(); } catch (e) { /* (nothing else to do) */ }
