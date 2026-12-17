@@ -31,7 +31,7 @@
 // climb and the next shot's readiness are this view's alone (`shot`, `finish`: the button and the scene are switched
 // back on in place), so the next shot is ready the moment the rules' clock says. Someone else's column is joined to their true clock over their lead-in
 // (`slip`: the swing a little quicker or slower for that moment, never a step).
-import { GEAR, gearImage } from '../../ui/gear.js';
+import { GEAR, GEAR_BOX, gearImage } from '../../ui/gear.js';
 const gearKey = p => (gearImage(p) ? JSON.stringify(GEAR[p]) : '');
 import { BARREL, barrelAim, barrelCfg, barrelJudge, barrelMs, barrelPeriod, barrelTarget } from './rules.js';
 import { durRate } from '../../core/timer.js';
@@ -249,7 +249,7 @@ function toonArt(g, p, P, wow) {                                   // the game's
   }
   g.strokeStyle = P.ink; g.lineWidth = 3.5; g.beginPath();
   if (wow) { g.ellipse(50, p === 'X' ? 63 : 61.5, 4, 5, 0, 0, 7); g.fillStyle = P.ink; g.fill(); } else { if (p === 'X') { g.moveTo(42, 60); g.quadraticCurveTo(50, 67, 58, 60); } else { g.moveTo(43, 59); g.quadraticCurveTo(50, 65, 57, 59); } g.stroke(); }
-  const gear = gearImage(p); if (gear) g.drawImage(gear, -10, -10, 120, 120);   // the side's accessories (premium: ui/gear.js)
+  const gear = gearImage(p); if (gear) g.drawImage(gear, ...GEAR_BOX);   // the side's accessories (premium: ui/gear.js)
 }
 function cloudArt(g, w, ink, lw) {
   const B = [[-0.3, 0.05, 0.17], [-0.1, -0.07, 0.24], [0.14, -0.03, 0.21], [0.32, 0.06, 0.15], [0.02, 0.09, 0.2]], base = 0.2 * w;

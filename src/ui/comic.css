@@ -1381,17 +1381,31 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 /* Your look (premium accessories, December 2026: ui/screens/profile.js renderProfGear, ui/gear.js). */
 .prof-scr .gearpv { display: flex; justify-content: center; align-items: center; gap: 14px; }
 .prof-scr .gearpv .pc { width: 52px; height: 52px; }
-.prof-scr .gearpv.big .pc { width: 96px; height: 96px; margin: 10px 6px 8px; }
-.prof-scr .gearpv .prembadge { font: 400 16px var(--font-display); letter-spacing: .04em; background: var(--ink); color: var(--o); padding: 3px 9px; border-radius: 6px; }
+.prof-scr .gearpv.gbig .pc { width: 96px; height: 96px; margin: 10px 10px 12px; }
+.prof-scr .gearpv .prembadge { font: 400 16px 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; background: var(--ink); color: var(--o); padding: 3px 9px; border-radius: 6px; }
 .prof-scr .gearprem { margin: 0 auto 10px; max-width: 300px; text-align: center; }
-.prof-scr .gearrows { display: grid; gap: 12px; width: 100%; max-width: 380px; margin: 0 auto; }
-.prof-scr .gearrow { display: grid; gap: 6px; }
-.prof-scr .gearrow .cap { justify-self: start; }
-.prof-scr .gsws { display: flex; gap: 8px; flex-wrap: wrap; }
-.prof-scr .gsw { width: 48px; height: 44px; border-radius: 10px; border: 3px solid var(--ink); background: var(--gc, #fff); box-shadow: 3px 3px 0 var(--ink); font: 700 14px var(--font-text); color: var(--ink); padding: 0; }
-.prof-scr .gsw.none { width: 64px; }
-.prof-scr .gsw.on { outline: 4px solid var(--ink); outline-offset: 2px; box-shadow: none; transform: translate(3px, 3px); }
-.prof-scr .gsw:disabled { opacity: .45; }
+.prof-scr .gearpv.gbig { padding-top: 26px; flex: none; }     /* (room for a hat, which rises above the character's box; never .big: the app's button class) */
+.prof-scr .phgear { padding-top: 14px; }
+.prof-scr .gcount, .prof-scr .gcards, .prof-scr .gearhint { flex: none; }
+.prof-scr .gcount { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 2px 0 14px; }
+.prof-scr .gcount b { font: 400 22px 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; margin-right: 2px; }
+.prof-scr .gcount i { width: 16px; height: 16px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 50%; background: #fff; }
+.prof-scr .gcount i.on { background: var(--ink); }
+.prof-scr .gcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 10px; width: 100%; max-width: 400px; margin: 0 auto; padding: 0 6px; box-sizing: border-box; }
+.prof-scr .gcard { position: relative; display: grid; justify-items: center; align-content: end; gap: 8px; min-height: 100px; padding: 20px 2px 7px; background: #fff; color: var(--ink); border: 3.5px solid var(--ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ink); transform: skew(-5deg); }
+.prof-scr .gcard > * { transform: skew(5deg); }
+.prof-scr .gcard .pc { width: 44px; height: 44px; margin: 0; }
+.prof-scr .gcard b { font: 400 16px 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .03em; line-height: 1.1; padding-top: 2px; }
+.prof-scr .gghost .ol { stroke: #cdbf9f; } .prof-scr .gghost .fl { stroke: #e9dcbd; }
+.prof-scr .gcard.on { background: var(--ink); box-shadow: none; transform: skew(-5deg) translate(4px, 4px); }
+.prof-scr .gcard.on b { color: var(--o); }
+.prof-scr .gcard.on .gghost .ol { stroke: #8d8473; } .prof-scr .gcard.on .gghost .fl { stroke: #5d564b; }
+.prof-scr .gcard:active:not(.on):not(:disabled) { transform: skew(-5deg) translate(4px, 4px); box-shadow: none; }
+.prof-scr .gcard.wait, .prof-scr .gcard:disabled { opacity: .4; box-shadow: none; }
+.prof-scr .gcard .gtag { position: absolute; top: -11px; left: 50%; transform: translateX(-50%) skew(5deg); background: var(--o); color: var(--ink); border: 2.5px solid var(--ink); font: 700 14px/1.2 var(--font-text); font-style: normal; padding: 0 6px; white-space: nowrap; }
+.prof-scr .gcard .gtag.sw { background: var(--sea-2); }
+.prof-scr .gearhint { margin: 18px auto 0; max-width: 320px; text-align: center; }
+@media (max-width: 359px) { .prof-scr .gcards { gap: 18px 7px; padding: 0 2px; } .prof-scr .gcard b { font-size: 15px; } }
 
 /* ---------- "Get the iPhone app" (the web alone: src/ui/getapp.js): a small skewed panel, tappable, in the menu's foot and on the results ---------- */
 .getapp { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 4px 14px 2px; box-sizing: border-box;
@@ -1408,3 +1422,8 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .menu-foot:has(.getapp) > :not(.getapp) { order: 1; }
 .getapp.results { align-self: center; margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .getapp { animation: none; } }
+
+@media (max-height: 700px) {
+  .prof-scr .gearpv.gbig { padding-top: 18px; } .prof-scr .gearpv.gbig .pc { width: 72px; height: 72px; margin: 6px 10px 8px; }
+  .prof-scr .gcount { margin-bottom: 12px; } .prof-scr .gcards { row-gap: 16px; } .prof-scr .gcard { min-height: 92px; padding-top: 16px; } .prof-scr .gearhint { margin-top: 12px; }
+}

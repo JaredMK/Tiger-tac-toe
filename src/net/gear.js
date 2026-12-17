@@ -1,4 +1,4 @@
-// Accessories (premium, December 2026): who wears what. A player's look is `gear/{uid}` ({ hat: 'blue', ... }: ui/gear.js
+// Accessories (premium, December 2026): who wears what. A player's look is `gear/{uid}` ({ head: 'tophat', ... }: ui/gear.js
 // gearOf), any signed-in player may read it, its owner writes it while premium (database.rules.json). Before each draw
 // (ui/render.js) syncGear puts on each side what its player wears: online, the match's players by account (a bot or a
 // guest none); against the computer, this player's look on their side; Same phone and the menus none (no side there is
@@ -8,7 +8,7 @@ import { acct, isPremium } from './accounts.js';
 import { premiumVisible } from './releases.js';
 import { room } from './room.js';
 import { state } from '../ui/app.js';
-import { gearOf, setGear } from '../ui/gear.js';
+import { gearOf, gearTap, setGear } from '../ui/gear.js';
 
 export const gearMine = { look: null };              // this account's own look (from its listener; null none)
 const others = new Map();                            // uid -> look (null none), read once a session; 'wait' while reading
@@ -46,13 +46,14 @@ export function gearFor(again) {
 
 export function syncGear(again) { const g = gearFor(again); setGear(g.X, g.O); }
 
-// This player's look changed on Your look (ui/screens/profile.js renderProfGear): shown at once, written to gear/{uid}
-// (the rules take it only while premium); refused, the look as stored comes back by the listener. `col` null takes it off.
-export function saveGear(slot, col) {
+// A tap on a piece on Your look (ui/screens/profile.js renderProfGear; ui/gear.js gearTap: off, swapped within its
+// spot, or on while there is room): shown at once, written to gear/{uid} (the rules take it only while premium);
+// refused, the look as stored comes back by the listener. false: nothing changed (no room, or not premium).
+export function tapGear(id) {
   if (!acct || !acct.user || !isPremium() || !configured() || !fb || !fb.db) return false;
-  const was = gearMine.look, look = { ...(was || {}) };
-  if (col) look[slot] = col; else delete look[slot];
-  gearMine.look = gearOf(look);
+  const was = gearMine.look, next = gearTap(was, id);
+  if (!next) return false;
+  gearMine.look = gearOf(next);
   fb.m.set(fb.m.ref(fb.db, `gear/${acct.user.uid}`), gearMine.look).catch(() => { gearMine.look = was; });
   return true;
 }

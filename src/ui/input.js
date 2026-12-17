@@ -15,7 +15,7 @@ import { hpSel, setHpSel } from '../games/hexapawn/view.js';
 import { GAMES, TYPES } from '../games/index.js';
 import { other, PRACTICE_SQ } from '../core/util.js';
 import { SND } from '../audio/sound.js';
-import { saveGear } from '../net/gear.js';
+import { tapGear } from '../net/gear.js';
 import {
   acct, afterLogin, askDelete, cancelDelete, connectQuiet, deleteAccount, gateAct, gateOn, loggedIn, loginMail, loginMsg, loginPass, loginReset, loginWith, logout,
   needAccount, saveUsername, setAfterLogin, setLoginMail, setLoginMsg, setLoginPass, setUnameDraft, unameDraft
@@ -432,8 +432,8 @@ export function init() {
       if (prof && prof.user) { state.screen = act === 'prof-stats' ? 'profstats' : 'proffriends'; render(); }
     } else if (act === 'prof-gear') {          // your profile's Your look (premium accessories)
       if (prof && prof.user) { state.screen = 'profgear'; render(); }
-    } else if (act === 'gear-set') {           // a colour for one slot of your look (or None)
-      if (saveGear(el.dataset.slot, el.dataset.col || null)) { SND.play('ccPick'); render(); }
+    } else if (act === 'gear-set') {           // a piece of your look tapped: on, off or swapped (two at most: ui/gear.js gearTap)
+      if (tapGear(el.dataset.item)) { SND.play('ccPick'); render(); } else SND.play('error');
     } else if (act === 'intro-close') {
       closeIntro();
     } else if (act === 'hist-rematch') {        // a past game's Rematch (Game History): a daily challenge with that game's mini-games
