@@ -23,6 +23,7 @@ export { onlineCheck, AUTO_FROM_PHONE, TIMED_RUN_TYPES, timedRunMs } from './ver
 export { matchStats, boardVersions, topOpponents, oppTally } from './stats.js';
 export { orderFacts, cleanPf, addEntry, statsFrom, entryOf, readStats, blankStats } from './playerstats.js';
 export { LB_MIN, LB_IDLE_MS, LB_CAP, LB_CAP_MAX, lbCapOf, LB_TOP, lbWeek, lbDaysLeft, lbWeekRange, lbPairKey, lbMineAfter, lbRows, lbRank } from './leaderboard.js';
+export { VOTE_KINDS, VOTE_SCHED, voteSched, nyAt, weekMonday, weekOk, weekAdd, voteTimes, votePhase, votePlan, voteWinner, voteWeeks, dayHour } from './votes.js';
 export { quitFacts, QUIT_REASONS } from './quit.js';
 export { normTimer, TIMER_OPTIONS, newTimer, PLAY, ANIM, REPLAY_SPEED, replaySpeed, speedMode, setAnimSpeed, setAnimFast, setAnimFx, setAnimMode, moveRate, holdRate, dur, durRate, playMs, replayMs, armClock, startClock, clockDeadline, CLOCK, TURN_REPLAY, turnReplaySpeed, turnSecs, turnLimit, turnOpen, turnBegan, isDaily, dailyLapse, dailyLapseDone, DAILY_DAYS, timerSpec, specParts, setupSpec, turnSecsOf, timerKind, timerLabel, TIMER_SPECS, PLAYER_TIMERS, TIMER_DEFAULT, clockOn, matchClock, settleClock, holdClock, clockLeft } from './timer.js';
 export { REP, repNorm, repMove, repOf } from './replay.js';

@@ -516,6 +516,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
   for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll', 'premium']) up[`${node}/${uid}`] = null;
+  for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`review/flaggedNames/names/${uid}`] = null;
   await socialGoneUp(uid, up);                                         // (friends, requests, blocks, challenges and push tokens: both sides' halves)
@@ -1592,6 +1593,74 @@ exports.premiumGrant = onCall(CALL, async req => {
   return { ok: true, on, uid, name: username || null };
 });
 
+// Weekly votes (December 2026, premium; src/core/votes.js has the rules and the nodes). voteCast { kind, type }: a premium
+// member's ballot in this week's vote while it is open (a ballot may be changed until the close: the old choice's count
+// goes down as the new one's goes up, all in one update after the ballot's own transaction). While premium is hidden
+// (features/premium false) only an admin may vote, and only with premium too.
+const premiumOn = (v, t) => !!(v && v.on === true && (v.until == null || v.until > t));
+async function voteSchedNow() { return E.voteSched((await db.ref('config/votes').get()).val()); }
+exports.voteCast = onCall(CALL, async req => {
+  const uid = await needAccount(req), d = req.data || {}, t = now();
+  const admin = !!(req.auth.token && req.auth.token.admin === true);
+  const [live, prem, sched] = await Promise.all([db.ref('features/premium').get(), db.ref(`premium/${uid}`).get(), voteSchedNow()]);
+  if (live.val() !== true && !admin) return { ok: false, reason: 'hidden' };
+  if (!premiumOn(prem.val(), t)) return { ok: false, reason: 'premium' };
+  const kind = E.VOTE_KINDS.includes(d.kind) ? d.kind : null, wk = E.lbWeek(t);
+  if (!kind || typeof d.type !== 'string') throw new HttpsError('invalid-argument', 'A vote and a game.');
+  if (E.votePhase(wk, sched, t) !== 'open') return { ok: false, reason: 'closed' };
+  const plan = E.votePlan((await db.ref(`votes/${wk}`).get()).val()), pair = plan && plan[kind];
+  if (!pair) return { ok: false, reason: 'none' };
+  if (d.type !== pair.a && d.type !== pair.b) return { ok: false, reason: 'pick' };
+  let was = null;
+  const r = await db.ref(`voteBallot/${wk}/${uid}/${kind}`).transaction(cur => { was = cur || null; return d.type; });
+  if (!r.committed) return { ok: false, reason: 'busy' };
+  if (was !== d.type) {
+    const up = { [`voteTally/${wk}/${kind}/${d.type}`]: ServerValue.increment(1) };
+    if (was) up[`voteTally/${wk}/${kind}/${was}`] = ServerValue.increment(-1);
+    await db.ref().update(up);
+  }
+  return { ok: true, wk, kind, type: d.type, was };
+});
+// The sweep's part (every minute): a vote past its close gets its result (voteDone/{wk}: the winners, a level count by a
+// coin), its winners flagged for the lineup (the incoming one Coming soon, the leaving one Leaving soon, both undated: the
+// exact moment is the vote's), and at the go-live moment the switches change (the incoming game released everywhere, its
+// Coming soon cleared; the leaving one un-released, its Leaving soon cleared); each step logged (admin/voteLog, and the
+// switches in admin/scheduleLog as a release date's are). Last week's and this week's votes are looked at.
+async function applyVotes(t) {
+  const sched = await voteSchedNow();
+  let n = 0;
+  for (const wk of [E.weekAdd(E.lbWeek(t), -2), ...E.voteWeeks(t)]) {
+    const ph = E.votePhase(wk, sched, t);
+    if (ph !== 'closed' && ph !== 'live') continue;
+    const [planV, doneV] = await Promise.all([db.ref(`votes/${wk}`).get(), db.ref(`voteDone/${wk}`).get()]);
+    const plan = E.votePlan(planV.val());
+    if (!plan) continue;
+    let done = doneV.val();
+    if (!done) {
+      const tally = (await db.ref(`voteTally/${wk}`).get()).val() || {}, rnd = () => crypto.randomInt(0, 1000000) / 1000000;
+      done = { at: t };
+      for (const k of E.VOTE_KINDS) if (plan[k]) done[k] = Object.assign(E.voteWinner(plan[k], tally[k], rnd), plan[k]);
+      const rel = (await db.ref('releases').get()).val() || {}, up = { [`voteDone/${wk}`]: done };
+      if (done.add && rel[done.add.win] !== true) up[`releases/soon/${done.add.win}`] = true;
+      if (done.leave && rel[done.leave.win] === true) up[`releases/leaving/${done.leave.win}`] = true;
+      await db.ref().update(up);
+      await db.ref('admin/voteLog').push({ at: t, wk, what: 'closed', add: done.add || null, leave: done.leave || null });
+      n++;
+    }
+    if (ph === 'live' && !done.live) {
+      const up = { [`voteDone/${wk}/live`]: t }, did = [];
+      if (done.add && E.TYPES.includes(done.add.win)) { up[`releases/${done.add.win}`] = true; up[`releases/soon/${done.add.win}`] = null; did.push({ type: done.add.win, what: 'released', why: `vote ${wk}` }); }
+      if (done.leave && E.TYPES.includes(done.leave.win)) { up[`releases/${done.leave.win}`] = false; up[`releases/leaving/${done.leave.win}`] = null; up[`releases/soon/${done.leave.win}`] = null; did.push({ type: done.leave.win, what: 'left', why: `vote ${wk}` }); }
+      await db.ref().update(up);
+      for (const x of did) await db.ref('admin/scheduleLog').push(Object.assign({ at: t }, x));
+      await db.ref('admin/voteLog').push({ at: t, wk, what: 'live', did });
+      logger.info('votes: winners live', { wk, did });
+      n++;
+    }
+  }
+  return n;
+}
+
 // What's new (December 2026, Jared's ask; ui/news.js): the admin's message, written to config/news (public read; no phone
 // writes it), shown once on every device over the main menu. { title, body, push } publishes (a fresh id: every device shows
 // it once more), { clear: true } takes it down. push (off unless the admin ticks it) also sends it as a notification to every
@@ -2388,6 +2457,7 @@ async function applySchedule(t) {
 async function sweep() {
   const t = now();
   const scheduled = await applySchedule(t).catch(e => { logger.error('schedule', e); return 0; });
+  const voted = await applyVotes(t).catch(e => { logger.error('votes', e); return 0; });
   const bots = (await db.ref('botGames').orderByChild('live').equalTo(true).get()).val() || {};
   let botMoves = 0;
   for (const id of Object.keys(bots)) if (await runBot(id).catch(() => false)) botMoves++;   // a player who is away: the bot still plays its turn
@@ -2417,7 +2487,7 @@ async function sweep() {
   if (Object.keys(up).length) await db.ref().update(up);
   if (logs) logger.info('match logs deleted', logs);
   if (retired) logger.info('retention: entries deleted', retired);
-  return { timeouts, finished, deleted, botMoves, rooms, retired, drops, scheduled };
+  return { timeouts, finished, deleted, botMoves, rooms, retired, drops, scheduled, voted };
 }
 // Retention (the privacy policy): device logs, a device not seen for 90 days (with its log), an account's last activity
 // and the alert log are kept 90 days. Each sweep takes a bounded bite: whole devices gone quiet (devices/{h}/last), the
@@ -2450,6 +2520,8 @@ async function pruneRetained(t, up) {
   const wkNow = E.lbWeek(t), wkOld = E.lbWeek(t - 56 * 86400000);
   const pairs = (await db.ref('lbPair').orderByKey().endAt(wkNow).limitToFirst(6).get()).val() || {};   // the leaderboard's weekly caps: only this week's matter
   for (const key of Object.keys(pairs)) if (key < wkNow) { up[`lbPair/${key}`] = null; n++; }
+  const ballots = (await db.ref('voteBallot').orderByKey().endAt(wkOld).limitToFirst(4).get()).val() || {};   // weekly votes' ballots: 8 weeks (the counts and results stay)
+  for (const key of Object.keys(ballots)) if (key < wkOld) { up[`voteBallot/${key}`] = null; n++; }
   const weeks = (await db.ref('lbWeek').orderByKey().endAt(wkOld).limitToFirst(6).get()).val() || {};   // past weeks' boards: kept 8 weeks
   for (const key of Object.keys(weeks)) if (key < wkOld) { up[`lbWeek/${key}`] = null; n++; }
   return n;
@@ -2470,7 +2542,7 @@ async function pruneSeen(t, up) {
 }
 exports.sweep = onSchedule({ schedule: 'every 1 minutes', timeZone: 'Etc/UTC', retryCount: 0 }, async () => {
   const r = await sweep();
-  if (r.timeouts || r.finished || r.deleted || r.botMoves || r.rooms || r.drops || r.scheduled) logger.info('sweep', r);
+  if (r.timeouts || r.finished || r.deleted || r.botMoves || r.rooms || r.drops || r.scheduled || r.voted) logger.info('sweep', r);
 });
 // The emulator cannot fire schedules: the tests run the same sweep through this hook, which exists
 // only in the emulator.

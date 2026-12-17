@@ -205,6 +205,19 @@
     "usernames": {
       ".read": "auth != null && auth.token.admin === true"
     },
+    "votes": {
+      ".read": true,
+      "$wk": {
+        ".write": "auth != null && auth.token.admin === true",
+        ".validate": "$wk.matches(/^[0-9]{4}-W[0-9]{2}$/)",
+        "add": { ".validate": "newData.hasChildren(['a', 'b']) && newData.child('a').val() !== newData.child('b').val()", "a": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{2,16}$/)" }, "b": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{2,16}$/)" }, "$other": { ".validate": false } },
+        "leave": { ".validate": "newData.hasChildren(['a', 'b']) && newData.child('a').val() !== newData.child('b').val()", "a": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{2,16}$/)" }, "b": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{2,16}$/)" }, "$other": { ".validate": false } },
+        "$other": { ".validate": false }
+      }
+    },
+    "voteTally": { ".read": true },
+    "voteDone": { ".read": true },
+    "voteBallot": { "$wk": { "$uid": { ".read": "auth != null && auth.uid === $uid" } } },
     "premium": {
       ".read": "auth != null && auth.token.admin === true",
       "$uid": {
@@ -521,6 +534,13 @@
             ".validate": "$field.matches(/^[A-Za-z0-9_]{1,40}$/) && newData.isString() && newData.val().length <= 600 && !newData.val().contains('<') && !newData.val().contains('>')"
           }
         }
+      },
+      "votes": {
+        ".write": "auth != null && auth.token.admin === true",
+        ".validate": "newData.hasChildren(['close', 'live'])",
+        "close": { ".validate": "newData.hasChildren(['d', 'h'])", "d": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 6" }, "h": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 23" }, "$other": { ".validate": false } },
+        "live": { ".validate": "newData.hasChildren(['d', 'h'])", "d": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 6" }, "h": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 23" }, "$other": { ".validate": false } },
+        "$other": { ".validate": false }
       },
       "lineup": {
         "$type": {

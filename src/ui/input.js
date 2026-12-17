@@ -30,6 +30,7 @@ import {
 } from '../net/room.js';
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupOpen, setLineupOpen } from './lineup.js';
+import { castVote } from '../net/votes.js';
 import { askAct } from './acctask.js';
 import { abandonHeld, continueHeld, holdingLocal, isParked, parkLocal, devAct, devStep, noteHelp, noteLeave, noteRematch, reportLocal, trackEnd, trackLeft, trackStart } from '../net/tracking.js';
 import { markMine } from '../net/owner.js';
@@ -491,6 +492,10 @@ export function init() {
       if (askAct(act) === 'login') { setAfterLogin(null); setLoginMsg(null); state.screen = 'login'; commit(); connectQuiet(); } else render();
     } else if (act === 'lineup') {               // the main menu's Game lineup: open or shut its sheet (ui/lineup.js)
       setLineupOpen(!lineupOpen); render();
+    } else if (act === 'vote') {                 // the lineup's weekly vote (net/votes.js): a premium member's ballot, shown at once
+      SND.play('tap'); castVote(el.dataset.kind, el.dataset.t);
+    } else if (act === 'vote-try') {             // the vote's Playtest: that game alone against the computer, back to the lineup after (ui/explainer.js)
+      guardNew(() => practiceStart(el.dataset.t, 'lineup'), true);
     } else if (act === 'lu-flip') {              // a lineup card: turned over to its back, or back again (one at a time; on the page, no redraw)
       flipCard(el);
     } else if (act === 'adv') {

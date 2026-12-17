@@ -73,6 +73,7 @@ function draw() {
     health: () => P.health(ctx),
     settings: () => settingsPage(),
     envs: () => envsView(),
+    votes: () => votesView(),
     text: () => textView(),
     drill: () => P.drill(ctx, location.hash.replace(/^#\/?drill\//, '')),
   };
@@ -85,7 +86,7 @@ function draw() {
 }
 // ---------- the sections (December 2026): one bar on every page; a game's page is #games/<type>, a person #players/<id>,
 // a match #matches/<id>, the rows behind a number #drill/<metric> ----------
-const NAV = [['overview', 'Overview'], ['players', 'Players'], ['matches', 'Matches'], ['games', 'Games'], ['growth', 'Growth'], ['health', 'Health'], ['settings', 'Settings'], ['text', 'Game text'], ['envs', 'Compare environments']];
+const NAV = [['overview', 'Overview'], ['players', 'Players'], ['matches', 'Matches'], ['games', 'Games'], ['growth', 'Growth'], ['health', 'Health'], ['settings', 'Settings'], ['votes', 'Weekly votes'], ['text', 'Game text'], ['envs', 'Compare environments']];
 // The pages from before (bookmarks): each opens where its content went.
 const ALIAS = { playtest: 'players', devices: 'settings', stats: 'games', balance: 'games', bots: 'settings', access: 'settings', releases: 'games' };
 function route() {
@@ -108,6 +109,40 @@ function envsView() {
   if (!ENVS) { import('./src/admin/envs.js').then(m => { ENVS = m; render(); }); return '<div class="card"><p>Loading…</p></div>'; }
   if (!env.data && !env.err && !env.busy) envLoad();
   return ENVS.envsPage({ data: env.data, err: env.err, all: env.all, msg: env.msg, busy: env.busy, names: GAMES, gameIcon, label: envLabel, sel: env.sel, to: env.to, confirm: env.confirm, applying: env.applying, result: env.result });
+}
+// ---------- Weekly votes (December 2026, premium: src/admin/votes.js draws it; src/core/votes.js the rules; the server's
+// minute sweep closes each week and puts the winners live, functions/index.js applyVotes) ----------
+let VOTES = null;
+const vt = { data: null, busy: false, msg: {} };
+function votesView() {
+  if (!VOTES) { import('./src/admin/votes.js').then(m => { VOTES = m; render(); }); return '<div class="card"><p>Loading…</p></div>'; }
+  if (!vt.data && !vt.busy) vtLoad();
+  if (!vt.data) return '<div class="card"><p>Loading…</p></div>';
+  return VOTES.votesPage(vt.data, { now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, msg: vt.msg });
+}
+async function vtLoad() {
+  vt.busy = true;
+  const g = p => fb.dbM.get(fb.dbM.ref(fb.db, p)).then(s => s.val()).catch(() => null);
+  const [sched, plans, tallies, done] = await Promise.all([g('config/votes'), g('votes'), g('voteTally'), g('voteDone')]);
+  vt.data = { sched, plans: plans || {}, tallies: tallies || {}, done: done || {} };
+  vt.busy = false; render();
+}
+async function vtSched() {
+  const n = id => Number((document.getElementById(id) || {}).value);
+  const v = { close: { d: n('vsCd'), h: n('vsCh') }, live: { d: n('vsLd'), h: n('vsLh') } };
+  try { await fb.dbM.set(fb.dbM.ref(fb.db, 'config/votes'), v); vt.data.sched = v; vt.msg = { sched: { ok: true, text: 'Saved' } }; }
+  catch (e) { vt.msg = { sched: { ok: false, text: failed(e) } }; }
+  render();
+}
+async function vtSave(wk, clear) {
+  const v = id => (document.getElementById(id) || {}).value || '';
+  const pick = { add: [v(`v-adda-${wk}`), v(`v-addb-${wk}`)], leave: [v(`v-leavea-${wk}`), v(`v-leaveb-${wk}`)] };
+  if (!clear) { const why = VOTES.planProblem(pick, isReleased); if (why) { vt.msg = { [wk]: { ok: false, text: why } }; render(); return; } }
+  const val = clear ? null : {};
+  if (!clear) for (const k of ['add', 'leave']) if (pick[k][0]) val[k] = { a: pick[k][0], b: pick[k][1] };
+  try { await fb.dbM.set(fb.dbM.ref(fb.db, `votes/${wk}`), val); if (clear) delete vt.data.plans[wk]; else vt.data.plans[wk] = val; vt.msg = { [wk]: { ok: true, text: clear ? 'Cleared' : 'Saved' } }; }
+  catch (e) { vt.msg = { [wk]: { ok: false, text: failed(e) } }; }
+  render();
 }
 const envLabel = (t, k) => { const f = tuneList(t).find(x => x.k === k); return f ? `${f.label} (${k})` : null; };
 async function envLoad() {
@@ -1524,6 +1559,9 @@ app.addEventListener('click', e => {
   if (b.dataset.act === 'nickcancel') { devEdit = null; render(); return; }
   if (b.dataset.act === 'lbhide') { lbHideAct(b, null); return; }
   if (b.dataset.lbshow) { lbHideAct(b, b.dataset.lbshow); return; }
+  if (b.dataset.act === 'vsched') { vtSched(); return; }
+  if (b.dataset.vsave) { vtSave(b.dataset.vsave, false); return; }
+  if (b.dataset.vclear) { vtSave(b.dataset.vclear, true); return; }
   if (b.dataset.act === 'premgive') { premAct(b, null); return; }
   if (b.dataset.premoff) { premAct(b, b.dataset.premoff); return; }
   if (b.dataset.act === 'exadd') { exAdd(b); return; }
@@ -1545,7 +1583,7 @@ app.addEventListener('click', e => {
   if (b.dataset.act === 'google') signIn('google');
   else if (b.dataset.act === 'email') signIn('email');
   else if (b.dataset.act === 'signout') fb.authM.signOut(fb.auth);
-  else if (b.dataset.act === 'refresh') { b.disabled = true; load(); }
+  else if (b.dataset.act === 'refresh') { b.disabled = true; vt.data = null; load(); }
   else if (b.dataset.act === 'save-keys') saveKeys();
   else if (b.dataset.testplay) testPlay(b.dataset.testplay);
   else if (b.dataset.gamesave) saveGame(b.dataset.gamesave, b);

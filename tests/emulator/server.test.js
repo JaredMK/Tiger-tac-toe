@@ -2935,3 +2935,35 @@ test('premium (behind features/premium): the admin grants and takes it by userna
   assert.equal((await boss.call('premiumGrant', { uid: m.uid, on: false })).on, false);
   assert.equal(await get(`premium/${m.uid}`), null, 'taken away');
 });
+
+test('weekly votes (premium): a member votes and changes it; a free player cannot; a vote past its time goes live at the sweep', async () => {
+  const t = Date.now(), wk = E.lbWeek(t), old = E.weekAdd(wk, -2);
+  await put('features/premium', true);
+  const m = await player('Vote_Mem'), f = await player('Vote_Free');
+  const boss = await player('VoteBoss'); await runScript('make-admin.js', 'VoteBoss', 'grant'); await boss.auth.currentUser.getIdToken(true);
+  await boss.call('premiumGrant', { name: 'Vote_Mem', on: true });
+  await denied(m.write(`votes/${wk}`, { add: { a: 'pig', b: 'war' } }), 'the plan is the admin\'s');
+  await boss.write(`votes/${wk}`, { add: { a: 'piggy', b: 'reels' }, leave: { a: 'ttt', b: 'c4' } });
+  if (E.votePhase(wk, null, t) === 'open') {
+    assert.equal((await f.call('voteCast', { kind: 'add', type: 'piggy' })).reason, 'premium');
+    assert.equal((await m.call('voteCast', { kind: 'add', type: 'ttt' })).reason, 'pick');
+    assert.equal((await m.call('voteCast', { kind: 'add', type: 'piggy' })).ok, true);
+    assert.equal((await m.call('voteCast', { kind: 'add', type: 'reels' })).was, 'piggy', 'changed');
+    const tl = await get(`voteTally/${wk}/add`);
+    assert.deepEqual([tl.piggy, tl.reels], [0, 1]);
+    assert.equal((await m.read(`voteBallot/${wk}/${m.uid}`)).add, 'reels', 'the member reads their ballot');
+    await denied(f.read(`voteBallot/${wk}/${m.uid}`), 'someone else\'s ballot');
+    await denied(m.write(`voteTally/${wk}/add/piggy`, 9), 'the counts are the server\'s');
+  }
+  // A vote two weeks ago, never closed: the sweep settles it and puts it live at once.
+  const relWas = await get('releases');
+  await put(`votes/${old}`, { add: { a: 'piggy', b: 'reels' }, leave: { a: 'ttt', b: 'c4' } });
+  await put(`voteTally/${old}`, { add: { reels: 2, piggy: 1 }, leave: { c4: 1 } });
+  await sweep();
+  const done = await get(`voteDone/${old}`);
+  assert.deepEqual([done.add.win, done.leave.win, done.add.tie], ['reels', 'c4', false]);
+  assert.ok(done.live, 'live');
+  assert.equal(await get('releases/reels'), true);
+  assert.equal(await get('releases/c4'), false);
+  await put('releases', relWas); await put('features/premium', null);
+});
