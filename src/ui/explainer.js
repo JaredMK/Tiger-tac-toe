@@ -27,7 +27,7 @@ import { chaosSetup } from './screens/setup.js';
 import { renderWin } from './screens/win.js';
 import { CICON, smallPanel } from './comic.js';
 import { cpuStop, scheduleCpu } from './turns.js';
-import { setLineupOpen } from './lineup.js';
+import { setVotesOpen } from './votes.js';
 import { playtestOk } from '../net/votes.js';
 
 /* ----- explainers: the rules in short, from the "?" in a mini-game, the game list, or How to Play ----- */
@@ -105,10 +105,10 @@ export function renderExplain() {
  * Play alone (renderPracticeEnd, ui/render.js). A practice match is never restored (ui/app.js load, freshVisit). */
 const practiceOffered = t => !!(GAMES[t] && !SC_ONLY.includes(t) && visibleTypes().includes(t) && (state.screen === 'howto' || (state.screen === 'win' && state.practice)));
 export const practiceName = () => (loggedIn() && acct.profile.username) || 'You';
-// from 'lineup': a premium member's playtest of a game in this week's vote (net/votes.js voteNow), released or not; its
-// Back and its end go back to the Game lineup.
+// from 'vote': a premium member's playtest of a game in this week's vote (net/votes.js voteNow), released or not; its
+// Back and its end go back to the weekly vote's screen (ui/votes.js).
 export function practiceStart(t, from) {
-  const test = from === 'lineup' && playtestOk(t);
+  const test = from === 'vote' && playtestOk(t);
   if (!GAMES[t] || (!test && !visibleTypes().includes(t))) return false;
   closeExplain(true);
   closeIntro();
@@ -116,7 +116,7 @@ export function practiceStart(t, from) {
   if (!test) abandonHeld();                                       // (a local match held from the last visit, not continued: given up now, net/tracking.js)
   const human = startPractice(state, RNG, t, practiceName());
   if (!human) return false;
-  if (test) { state.practice.from = 'lineup'; state.practice.parked = !!parked; setLineupOpen(false); }
+  if (test) { state.practice.from = 'vote'; state.practice.parked = !!parked; setVotesOpen(false); }
   const n = p => { const v = state.setup.names[p]; return v && v !== p ? v : p; };
   showSides({ X: { name: n('X') }, O: { name: n('O') } }, human);   // the side reveal, as every match opens (net/matchmaking.js)
   commit();
@@ -126,7 +126,7 @@ export function practiceStart(t, from) {
 export function practiceBack() {
   if (!state.practice || !['board', 'mini'].includes(state.screen)) return '';
   if (state.practice.test) return `<button class="menubtn pback" data-act="test-back" aria-label="Back to the admin page">${CHEV}<span>Back to admin</span></button>`;   // (the admin's Test play: ui/sandbox.js)
-  if (state.practice.from === 'lineup') return `<button class="menubtn pback" data-act="practice-back" aria-label="Back to the Game lineup">${CHEV}<span>Back to lineup</span></button>`;
+  if (state.practice.from === 'vote') return `<button class="menubtn pback" data-act="practice-back" aria-label="Back to the weekly vote">${CHEV}<span>Back to vote</span></button>`;
   return `<button class="menubtn pback" data-act="practice-back" aria-label="Back to How to Play">${CHEV}<span>Back to How to Play</span></button>`;
 }
 // Back to How to Play: the practice match ends here, whatever its state, with nothing recorded, and How to Play opens at
@@ -142,8 +142,8 @@ export function practiceEnd() {
   setMenuOpen(false); setMenuStep('main');
   state.flash = null; state.done = null; state.spot = null; state.lock = null; state.confirm = null; state.notice = null; state.stamp = null; state.drawStamp = null;
   state.practice = null; state.quick = false; state.stats = null;   // (left part way: the match simply stops, no result of anyone's; nothing is sent anywhere, net/tracking.js)
-  state.screen = p.from === 'lineup' ? 'menu' : 'howto'; state.zoom = null;
-  if (p.from === 'lineup') { if (p.parked) { unparkLocal(); state.screen = 'menu'; state.zoom = null; } setLineupOpen(true); commit(); return; }   // (the match put aside for it: back as it was, Continue on the menu)
+  state.screen = p.from === 'vote' ? 'menu' : 'howto'; state.zoom = null;
+  if (p.from === 'vote') { if (p.parked) { unparkLocal(); state.screen = 'menu'; state.zoom = null; } setVotesOpen(true); commit(); return; }   // (the match put aside for it: back as it was, Continue on the menu)
   commit();
   openExplain(p.type);
   const row = app.querySelector && app.querySelector(`.howlist [data-act="explain"][data-t="${p.type}"]`);
@@ -157,7 +157,7 @@ export function renderPracticeEnd() {
     const tr = `<div class="endgo"><button class="pn y big" data-act="test-again" style="--k:6"><b>Play again</b><small>same game, same settings</small></button></div><div class="ccsmall endsmall">${smallPanel('test-back', CICON.home, 'Back to admin', { k: 7 })}</div>`;
     return renderWin(tr);
   }
-  if (state.practice && state.practice.from === 'lineup') return renderWin(`<div class="endgo"><button class="pn y big" data-act="vote-try" data-t="${t}" style="--k:6"><b>Playtest again</b></button></div><div class="ccsmall endsmall">${smallPanel('practice-back', CICON.home, 'Back to lineup', { k: 7, aria: 'Back to the Game lineup' })}</div>`);
+  if (state.practice && state.practice.from === 'vote') return renderWin(`<div class="endgo"><button class="pn y big" data-act="vote-try" data-t="${t}" style="--k:6"><b>Playtest again</b></button></div><div class="ccsmall endsmall">${smallPanel('practice-back', CICON.home, 'Back to vote', { k: 7, aria: 'Back to the weekly vote' })}</div>`);
   const row = `<div class="endgo"><button class="pn y big" data-act="practice" data-t="${t}" style="--k:6"><b>Practice again</b></button></div><div class="ccsmall endsmall">${smallPanel('practice-back', CICON.help, 'How to play', { k: 7, aria: 'Back to How to Play' })}</div>`;
   return renderWin(row);
 }

@@ -34,9 +34,6 @@ import { rays } from './comic.js';
 import { KEY } from './config.js';
 import { fxAttr } from './fx.js';
 import { matchesDone } from './onboard.js';
-import { closeWords, liveWords, vote, voteNow, watchVotes } from '../net/votes.js';
-import { isPremium } from '../net/accounts.js';
-import { premiumVisible } from '../net/releases.js';
 
 const LU_KEY = KEY + '.lineup';
 const lu = (() => { try { const v = JSON.parse(localStorage.getItem(LU_KEY) || 'null'); if (v && typeof v === 'object' && v.seen && typeof v.seen === 'object') return { seen: v.seen, nw: v.nw && typeof v.nw === 'object' ? v.nw : {} }; } catch (e) { /* none kept */ } return { seen: null, nw: {} }; })();   // (nw: the new releases seen in the lineup, by type: their release moment)
@@ -97,7 +94,7 @@ export function gameArt(t) {
 // board's (its sizes from that square: cq units, and the px floors the board's text keeps), then scaled to its box
 // (fitLineupArt, after each render and on a resize): a scaled drawing, never a picture, so it stays sharp at any size.
 export const ART_PX = 128;
-const preview = t => { const a = gameArt(t); return a ? `<div class="sq luart" aria-hidden="true"><div class="thumb">${a}</div></div>` : `<div class="lumys" aria-hidden="true"><b>?</b></div>`; };
+export const preview = t => { const a = gameArt(t); return a ? `<div class="sq luart" aria-hidden="true"><div class="thumb">${a}</div></div>` : `<div class="lumys" aria-hidden="true"><b>?</b></div>`; };
 export function fitLineupArt(root) {
   if (!root || !root.querySelectorAll) return;
   for (const e of root.querySelectorAll('.lupage .sq.luart, .lucard .sq.luart')) {
@@ -175,30 +172,6 @@ export function setLineupOpen(v) { lineupOpen = !!v; flipped = null; if (lineupO
 const name = t => softName(esc(INFO[t].name));
 const soonCard = (t, k) => `<li class="lusoonc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('s:' + t, t, true, `<span class="lufin"><div class="lubig">${preview(t)}</div><div class="lutxt"><b>${name(t)}</b>${sticker(t)}</div></span>`, backOf(t, true))}</li>`;
 const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}</li>`;
-// The weekly vote (December 2026, premium; net/votes.js): at the top of the lineup while premium is visible and a vote
-// is planned. Two votes, each two candidates side by side (the art, the name, the count and a bar of the share): which
-// game comes in, which game leaves. Everyone sees both and the live counts; a premium member votes (a tap on Vote; their
-// pick ringed, changeable until the close) and playtests the games that may come in; anyone else sees "Go premium to
-// vote". Once closed: each winner and when it goes live.
-const VOTE_Q = { add: 'Which game comes in?', leave: 'Which game leaves?' };
-function voteCand(v, kind, t, n, all) {
-  const mine = v.ballot[kind] === t, won = v.done && v.done[kind] && v.done[kind].win === t, open = v.phase === 'open';
-  const pct = all ? Math.round(100 * n / all) : 0;
-  const acts = !open ? '' : isPremium() ? `<span class="vtacts">${kind === 'add' ? `<button class="pn w vttry" data-act="vote-try" data-t="${t}"><b>Playtest</b></button>` : ''}<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}"${vote.busy ? ' disabled' : ''} aria-pressed="${mine}"><b>${mine ? 'Your vote' : 'Vote'}</b></button></span>` : '';
-  return `<li class="vtc${mine ? ' mine' : ''}${won ? ' won' : ''}"><div class="lusm">${preview(t)}</div><b class="vtn">${name(t)}</b><span class="vtbar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="vtcount">${n} ${n === 1 ? 'vote' : 'votes'}${won ? ' · <em>Winner!</em>' : ''}</span>${acts}</li>`;
-}
-function voteSection() {
-  if (!premiumVisible()) return '';
-  watchVotes();
-  const v = voteNow();
-  if (!v) return '';
-  const blocks = ['add', 'leave'].filter(k => v.plan[k]).map(k => {
-    const pr = v.plan[k], c = t => Math.max(0, Number(v.tally[k] && v.tally[k][t]) || 0), all = c(pr.a) + c(pr.b);
-    return `<div class="vtvote"><h3 class="vtq">${VOTE_Q[k]}</h3><ul class="vtl">${voteCand(v, k, pr.a, c(pr.a), all)}${voteCand(v, k, pr.b, c(pr.b), all)}</ul></div>`;
-  }).join('');
-  const foot = v.phase === 'closed' ? liveWords(v) : `${closeWords(v)}${isPremium() ? '' : ' · <b class="vtprem">Go premium to vote</b>'}`;
-  return `<h2 class="cap luh">This week's vote</h2><div class="vtbox">${blocks}<p class="vtfoot">${foot}</p>${vote.msg ? `<p class="vtmsg">${esc(vote.msg)}</p>` : ''}</div>`;
-}
 export function renderLineup(screen) {
   if (screen !== 'menu') { lineupOpen = false; flipped = null; }          // (shut once the menu is left)
   if (!lineupOpen) return '';
@@ -206,7 +179,6 @@ export function renderLineup(screen) {
   return `<div class="lupage cc loud" role="dialog" aria-modal="true" aria-label="Game lineup"${fxAttr(Math.round(openAt))} style="--lufm:${Math.round(dur(LU_FLIP_MS, 'ui'))}ms"><div class="luback" aria-hidden="true">${rays()}</div>
     <div class="luhead"><h1 class="lutitle ccpunch"><span>Game</span> <span>lineup</span></h1><button class="pn y gdone" data-act="lineup"><b>Done</b></button></div>
     <div class="lubody" data-keep-scroll="lineup">
-      ${voteSection()}
       ${L.soon.length ? `<h2 class="cap luh">Coming soon</h2><ul class="lusoonl">${L.soon.map((t, k) => soonCard(t, k)).join('')}</ul>` : ''}
       <h2 class="cap luh">In rotation now</h2><ul class="lunowl">${L.now.map((t, k) => nowCard(t, k + L.soon.length, L.leaving.includes(t))).join('')}</ul>
     </div></div>`;

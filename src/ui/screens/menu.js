@@ -14,6 +14,7 @@ import { burstSvg } from '../fx.js';
 import { CICON, bubble, panel, rays, smallPanel } from '../comic.js';
 import { firstVisit } from '../onboard.js';
 import { lineupButton } from '../lineup.js';
+import { voteButton } from '../votes.js';
 import { DEMO, storeLink } from '../demo.js';
 
 /* ----- main menu ----- */
@@ -71,7 +72,7 @@ function menuTop(first) {
     : acct.user && acct.ready ? '<button class="btn chip" data-act="login">Pick a username</button>'
     : acct.user || acctLoading ? '<button class="btn chip" disabled aria-label="Loading your account">…</button>'
     : '<button class="btn chip" data-act="login">Log in</button>';
-  return `<div class="menu-top"><div class="menu-left">${lineupButton()}</div><div class="menu-right">${trophyButton()}${chip}</div></div>`;   // (the leaderboard's trophy beside your name, December 2026: ui/screens/leaderboard.js; your stats: tap your username)   // (the Game lineup: once a match is finished here, ui/lineup.js)   // (sound and the rest: Settings)
+  return `<div class="menu-top"><div class="menu-left">${lineupButton()}${voteButton()}</div><div class="menu-right">${trophyButton()}${chip}</div></div>`;   // (the leaderboard's trophy beside your name, December 2026: ui/screens/leaderboard.js; your stats: tap your username)   // (the Game lineup: once a match is finished here, ui/lineup.js)   // (sound and the rest: Settings)
 }
 
 // The menu always fits its screen (December 2026: in the iOS app, with "Continue match" up, How to Play, Settings and the
