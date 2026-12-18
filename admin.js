@@ -80,13 +80,112 @@ function draw() {
   const title = game ? `${gameIcon(sub)}${esc(GAMES[sub])}` : where === 'players' && sub ? 'Player' : where === 'matches' && sub ? 'Match' : where === 'drill' ? 'The rows behind a number' : (NAV.find(x => x[0] === where) || NAV[0])[1];
   const back = game ? ['#games', 'Games'] : where === 'players' && sub ? ['#players', 'Players'] : where === 'matches' && sub ? ['#matches', 'Matches'] : where === 'drill' ? ['back', 'Back'] : null;
   const nav = `<nav class="nav" aria-label="Sections">${NAV.map(([k, l]) => `<a href="#${k}"${k === where ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
-  app.innerHTML = `<div class="top"><h1>Tic Tac Chaos Admin${STAGING ? ' <span class="badge adm">staging</span>' : ''}</h1><span class="sp"></span><span class="who">${esc(user.email || 'admin')}</span><button class="btn sm" data-act="refresh">Refresh</button><button class="btn sm" data-act="signout">Sign out</button></div>${nav}
+  app.innerHTML = `<div class="top"><h1>Tic Tac Chaos Admin${STAGING ? ' <span class="badge adm">staging</span>' : ''}</h1><span id="srchSlot"></span><span class="sp"></span><span class="who">${esc(user.email || 'admin')}</span><button class="btn sm" data-act="refresh">Refresh</button><button class="btn sm" data-act="signout">Sign out</button></div>${nav}
     <div class="sechead">${back ? (back[0] === 'back' ? '<button class="btn back" data-act="goback">‹ Back</button>' : `<a class="btn back" href="${back[0]}" aria-label="Back to ${back[1]}">‹ ${back[1]}</a>`) : ''}<h2>${title}</h2></div>${(pages[where] || pages.overview)()}`;
+  srchPlace();
   if (where === 'matches' && sub) { const m = model.matches.find(x => x.id === decodeURIComponent(sub)); if (m && mlEvents[m.logKey] === undefined) mlLoad(m.logKey); }
 }
 // ---------- the sections (December 2026): one bar on every page; a game's page is #games/<type>, a person #players/<id>,
 // a match #matches/<id>, the rows behind a number #drill/<metric> ----------
 const NAV = [['overview', 'Overview'], ['players', 'Players'], ['matches', 'Matches'], ['games', 'Games'], ['growth', 'Growth'], ['health', 'Health'], ['settings', 'Settings'], ['votes', 'Weekly votes'], ['text', 'Game text'], ['envs', 'Compare environments']];
+// ---------- the search box (December 2026, Jared's ask; the matching in src/admin/search.js): in the top bar on every
+// section, "/" or Ctrl+K to it. It finds a section, a card on any section (its heading, a sub-heading, a field's name in
+// it), a game, any game's setting, or a player by username, and opens it scrolled to the thing found, lit for a moment.
+// The box is one element kept across redraws (moved into each new top bar, its text and focus kept). ----------
+let SRCH = null, srchIdx = null, srchFor = null, srchHits = [], srchAt = 0;
+const srch = { box: null, inp: null, list: null };
+function srchEl() {
+  if (srch.box) return srch.box;
+  const w = document.createElement('div');
+  w.className = 'srch'; w.setAttribute('role', 'search');
+  w.innerHTML = '<input id="srchIn" type="search" placeholder="Search (/)" autocomplete="off" spellcheck="false" aria-label="Search the admin page" role="combobox" aria-autocomplete="list" aria-controls="srchList" aria-expanded="false"><div class="srchlist" id="srchList" role="listbox" hidden></div>';
+  const inp = w.querySelector('input'), list = w.querySelector('.srchlist');
+  Object.assign(srch, { box: w, inp, list });
+  for (const ev of ['input', 'keydown', 'click', 'change', 'focusin', 'focusout']) w.addEventListener(ev, e => e.stopPropagation());   // (never the page's own handlers: an edit mark, a table's search)
+  inp.addEventListener('input', srchRun);
+  inp.addEventListener('focus', srchRun);
+  inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) srchShow(false); }, 120));
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (srchHits.length) { srchAt = (srchAt + (e.key === 'ArrowDown' ? 1 : -1) + srchHits.length) % srchHits.length; srchDraw(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (srchHits[srchAt]) srchGo(srchHits[srchAt]); }
+    else if (e.key === 'Escape') { if (inp.value) { inp.value = ''; srchRun(); } else inp.blur(); }
+  });
+  list.addEventListener('mousedown', e => e.preventDefault());   // (the box keeps its focus while a result is tapped)
+  list.addEventListener('click', e => { const o = e.target.closest('[data-srch]'); if (o && srchHits[+o.dataset.srch]) srchGo(srchHits[+o.dataset.srch]); });
+  return w;
+}
+function srchPlace() {
+  const slot = app.querySelector('#srchSlot'); if (!slot) return;
+  const box = srchEl(), had = document.activeElement === srch.inp, at = srch.inp.selectionStart;
+  slot.replaceWith(box);
+  if (had) { srch.inp.focus({ preventScroll: true }); try { srch.inp.setSelectionRange(at, at); } catch (x) { /* (no caret) */ } }
+}
+// The entries: built when the box is used, again once the numbers or the settings were read again.
+function srchHead(h) { const c = h.cloneNode(true); c.querySelectorAll('button, label, .badge, [data-tip], .tip, select, input').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').replace(/\s*\?$/, '').trim(); }
+function srchCards() {
+  const ctx = ctxOf(), out = [], div = document.createElement('div');
+  const pages = [['overview', () => P.overview(ctx)], ['players', () => P.players(ctx) + flaggedCard()], ['matches', () => P.matches(ctx)], ['games', () => P.gamesQuality(ctx) + P.gamesCompare(ctx) + gamesIndex()], ['growth', () => P.growth(ctx)], ['health', () => P.health(ctx)], ['settings', () => settingsPage()]];
+  for (const [where, html] of pages) {
+    try { div.innerHTML = html(); } catch (e) { continue; }
+    const page = (NAV.find(x => x[0] === where) || [])[1] || where;
+    for (const h of div.querySelectorAll('h2, h3')) {
+      const card = h.closest('.card'), head = srchHead(h); if (!head) continue;
+      const top = card && h.tagName === 'H3' && card.querySelector('h2') ? srchHead(card.querySelector('h2')) : '';
+      const text = h.tagName === 'H2' && card ? [...card.querySelectorAll('label > span, label > b, th, h3')].map(x => x.textContent).join(' ').slice(0, 600) : '';
+      out.push({ where, page, head, in: top || undefined, id: h.tagName === 'H2' && card && card.id ? card.id : undefined, text });
+    }
+  }
+  return out;
+}
+async function srchIndex() {
+  if (!SRCH) SRCH = await import('./src/admin/search.js');
+  if (srchIdx && srchFor && srchFor[0] === model && srchFor[1] === ctl) return srchIdx;
+  if (!P || !model) return [];
+  const fields = [];
+  for (const t of Object.keys(GAMES)) for (const f of tuneList(t)) fields.push({ t, k: f.k, label: f.label || f.k, group: f.group, name: GAMES[t] });
+  const people = [...model.people.values()].filter(p => p.kind === 'account' && p.username).map(p => [p.id, p.username]);
+  srchIdx = SRCH.buildIndex({ nav: NAV, cards: srchCards(), games: Object.entries(GAMES), fields, people });
+  srchFor = [model, ctl];
+  return srchIdx;
+}
+async function srchRun() {
+  const q = srch.inp.value;
+  if (!q.trim()) { srchHits = []; srchShow(false); return; }
+  const idx = await srchIndex();
+  if (srch.inp.value !== q) return;   // (typed on meanwhile: its own run draws)
+  srchHits = SRCH.find(idx, q, 12); srchAt = 0; srchDraw();
+}
+function srchShow(on) { srch.list.hidden = !on; srch.inp.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+function srchDraw() {
+  srch.list.innerHTML = srchHits.length ? srchHits.map((e, i) => `<div class="srchopt${i === srchAt ? ' on' : ''}" role="option" id="srchO${i}" data-srch="${i}" aria-selected="${i === srchAt}"><b>${esc(e.t)}</b><small>${esc(e.sub)}</small></div>`).join('') : '<p class="srchnone">Nothing found</p>';
+  srch.inp.setAttribute('aria-activedescendant', srchHits.length ? 'srchO' + srchAt : '');
+  srchShow(true);
+  const on = srch.list.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function srchTarget(f) {
+  if (f.sel) return app.querySelector(f.sel);
+  return [...app.querySelectorAll('h2, h3')].find(h => srchHead(h) === f.head) || null;
+}
+function srchGo(e) {
+  srchShow(false); srch.inp.value = ''; srchHits = []; srch.inp.blur();
+  if (location.hash !== e.h) location.hash = e.h; else if (!e.find) window.scrollTo(0, 0);
+  if (!e.find) return;
+  let k = 0;
+  const look = () => {                                       // (the page's modules or its data may still be coming)
+    const el = srchTarget(e.find);
+    if (!el) { if (++k < 40) setTimeout(look, 100); return; }
+    const lit = el.matches('input, select, textarea') ? el.closest('label') || el : el.closest('.card') || el;
+    lit.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    lit.classList.add('srchhit'); setTimeout(() => lit.classList.remove('srchhit'), 2200);
+    if (el.matches('input, select, textarea')) el.focus({ preventScroll: true });
+  };
+  setTimeout(look, 60);
+}
+document.addEventListener('keydown', e => {
+  const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if (!srch.inp || !srch.inp.isConnected) return;
+  if ((e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K'))) { e.preventDefault(); srch.inp.focus(); srch.inp.select(); }
+});
 // The pages from before (bookmarks): each opens where its content went.
 const ALIAS = { playtest: 'players', devices: 'settings', stats: 'games', balance: 'games', bots: 'settings', access: 'settings', releases: 'games' };
 function route() {
@@ -287,7 +386,7 @@ function txSearch(el) {
 // Devices pages): the pace, Super Chaos and the platforms' minimum versions, the timer, Find Match and its bots, the
 // computer's levels, the alerts, staging's access, my game templates, my devices.
 function settingsPage() {
-  const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['lbCard', 'Leaderboard'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
+  const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['newsCard', "What's new"], ['lbCard', 'Leaderboard'], ['premCard', 'Premium'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
   return `<nav class="jump" aria-label="On this page">${jump.map(([id, l]) => `<a href="#settings" data-jump="${id}">${l}</a>`).join('')}</nav>
     ${animCard()}${platformsCard()}${timerCard()}${findCard()}${newsCard()}${lbCard()}${premiumCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
 }
