@@ -152,7 +152,7 @@ export function loadTrivia() {
   try { const v = JSON.parse(localStorage.getItem(TRIVIA_KEY) || 'null'); if (v && Array.isArray(v.questions) && v.questions.length) setTriviaBank(v); } catch (e) { /* no copy kept */ }
   const url = (window.TTT_FIREBASE && window.TTT_FIREBASE.triviaUrl) || 'trivia.json';
   try {
-    fetch(url, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(v => {
+    return fetch(url, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(v => {
       if (!v || !Array.isArray(v.questions) || !v.questions.length) return;
       const had = triviaReady();
       setTriviaBank(v);

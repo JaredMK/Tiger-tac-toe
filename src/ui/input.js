@@ -524,6 +524,8 @@ export function init() {
       SND.play('tap'); premiumAction(act, el.dataset.plan);
     } else if (act === 'prem-no') {
       SND.play('tap'); premiumAskClose();
+    } else if (act === 'lineup-try') {
+      practiceStart(el.dataset.t, 'lineup');
     } else if (act === 'lu-flip') {              // a lineup card: turned over to its back, or back again (one at a time; on the page, no redraw)
       flipCard(el);
     } else if (act === 'adv') {

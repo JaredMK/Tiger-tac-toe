@@ -270,6 +270,7 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 
 ## December 2026 reliability and iOS release checks
 
+- The back of an in-rotation Game Lineup card offers Playtest for a game available on this platform and client. It uses the untracked Easy practice mode, restores a held local match, and returns to the same card and scroll position. Coming soon games use the existing Premium ballot playtest path while its vote is open.
 - Weekly votes shows live aggregate incoming and outgoing counts and final results in Admin → Weekly votes without replacing unsaved planner controls. A vote carries its week so an old screen cannot vote in a new ballot. Each Premium Playtest asks the server to check the current New York vote window, account entitlement and candidate. Player clients use the published release switches for local play, including offline from their last read. A date in Coming soon, Leaving soon or Remove from rotation is applied by the server sweep.
 
 - Track staged changes and device test steps in `docs/ios-changes.md`. The build baseline is separate from the current staging tip and should advance only when the next iOS build is submitted.

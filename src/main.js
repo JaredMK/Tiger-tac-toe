@@ -17,6 +17,7 @@ import { setScoopConfig } from './games/scoop/rules.js';
 import { setHopConfig } from './games/skyhop/rules.js';
 import { setSnapConfig } from './games/snapshot/rules.js';
 import { loadTrivia } from './games/trivia/view.js';
+import { triviaReady } from './games/trivia/rules.js';
 import { setWheelsConfig } from './games/wheels/rules.js';
 import { initViews, loadGameStyles } from './ui/views.js';
 import { SND, init as soundInit } from './audio/sound.js';
@@ -63,10 +64,13 @@ if (motion && filter?.pauseAnimations) {
   motion.addEventListener?.('change', sync);
 }
 // Import only the views a board, replay or visible preview needs. The game-only CSS loads alongside them.
-let triviaStarted = false;
+let triviaLoad;
 function prepareData(type) {
-  if ((!type || type === 'trivia') && !triviaStarted) { triviaStarted = true; loadTrivia(); }
-  if (!type || ['pool', 'golf', 'bowling', 'pinball'].includes(type)) loadPhysics();
+  if ((!type || type === 'trivia') && !triviaLoad) {
+    triviaLoad = Promise.resolve(loadTrivia()).finally(() => { if (!triviaReady()) triviaLoad = null; });
+  }
+  if (type === 'trivia') return triviaLoad;
+  if (!type || ['pool', 'golf', 'bowling', 'pinball', 'castle'].includes(type)) return loadPhysics();
 }
 initViews(async t => {
   prepareData(t);

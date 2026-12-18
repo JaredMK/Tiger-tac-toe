@@ -1,6 +1,6 @@
 // The "?" explainer pop-up and How to Play (each game's meta.js: explainer).
 import { abandonHeld, parkLocal, unparkLocal } from '../net/tracking.js';
-import { dealOpts, startPractice } from '../core/match.js';
+import { dealable, dealOpts, startPractice } from '../core/match.js';
 import { isRace, raceDealt } from '../core/race.js';
 import { shipWords } from '../games/bs/meta.js';
 import { other } from '../core/util.js';
@@ -29,6 +29,8 @@ import { CICON, smallPanel } from './comic.js';
 import { cpuStop, scheduleCpu } from './turns.js';
 import { setVotesOpen, votesOpen } from './votes.js';
 import { authorizePlaytest, vote } from '../net/votes.js';
+import { flippedCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
+import { prepareDeal } from './views.js';
 
 /* ----- explainers: the rules in short, from the "?" in a mini-game, the game list, or How to Play ----- */
 const RULES_CORE = [
@@ -108,7 +110,27 @@ export const practiceName = () => (loggedIn() && acct.profile.username) || 'You'
 // from 'vote': a premium member's playtest of a game in this week's vote (net/votes.js voteNow), released or not; its
 // Back and its end go back to the weekly vote's screen (ui/votes.js).
 export function practiceStart(t, from) {
-  return from === 'vote' ? startVotePractice(t) : startPracticeMatch(t, false);
+  if (from === 'vote') return startVotePractice(t);
+  if (from === 'lineup') return startLineupPractice(t);
+  return startPracticeMatch(t);
+}
+async function startLineupPractice(type) {
+  const { screen, squares, practice } = state, key = 'r:' + type;
+  const current = () => state.screen === screen && state.squares === squares && lineupCanPlay(type) &&
+    (screen === 'menu' ? lineupOpen && flippedCard() === key : screen === 'win' && practice?.from === 'lineup' && practice.type === type);
+  if (!current()) return false;
+  if (!dealable(type)) {
+    const button = app.querySelector?.(`[data-act="lineup-try"][data-t="${type}"]`);
+    if (button?.disabled) return false;
+    if (button) { button.disabled = true; button.querySelector('b').textContent = 'Loading…'; }
+    await prepareDeal?.(type);
+    if (button) {
+      button.disabled = false;
+      button.querySelector('b').textContent = dealable(type) ? 'Playtest' : 'Try again';
+    }
+    if (!current() || !dealable(type)) return false;
+  }
+  return startPracticeMatch(type, 'lineup');
 }
 let playtestPending = false;
 async function startVotePractice(type) {
@@ -124,17 +146,20 @@ async function startVotePractice(type) {
     return false;
   }
   vote.msg = '';
-  return startPracticeMatch(type, true);
+  return startPracticeMatch(type, 'vote');
 }
-function startPracticeMatch(t, test) {
-  if (!GAMES[t] || (!test && !visibleTypes().includes(t))) return false;
+function startPracticeMatch(t, from) {
+  if (!GAMES[t] || !dealable(t) || (from !== 'vote' && !visibleTypes().includes(t))) return false;
+  const lineupScroll = from === 'lineup' && (state.practice?.lineupScroll ?? app.querySelector?.('.lubody')?.scrollTop ?? 0);
   closeExplain(true);
   closeIntro();
-  const parked = test && (parkLocal() || !!(state.practice && state.practice.parked)); // a playtest lives outside the normal games: a match under way is put aside, never asked about or given up
-  if (!test) abandonHeld();                                       // (a local match held from the last visit, not continued: given up now, net/tracking.js)
+  const parked = from && (parkLocal() || !!state.practice?.parked); // the current match is put aside until the playtest ends
+  if (!from) abandonHeld();                                       // (a local match held from the last visit, not continued: given up now, net/tracking.js)
   const human = startPractice(state, RNG, t, practiceName());
   if (!human) return false;
-  if (test) { state.practice.from = 'vote'; state.practice.parked = !!parked; setVotesOpen(false); }
+  if (from) { state.practice.from = from; state.practice.parked = !!parked; }
+  if (from === 'vote') setVotesOpen(false);
+  if (from === 'lineup') { state.practice.lineupScroll = lineupScroll; setLineupOpen(false); }
   const n = p => { const v = state.setup.names[p]; return v && v !== p ? v : p; };
   showSides({ X: { name: n('X') }, O: { name: n('O') } }, human);   // the side reveal, as every match opens (net/matchmaking.js)
   commit();
@@ -145,6 +170,7 @@ export function practiceBack() {
   if (!state.practice || !['board', 'mini'].includes(state.screen)) return '';
   if (state.practice.test) return `<button class="menubtn pback" data-act="test-back" aria-label="Back to the admin page">${CHEV}<span>Back to admin</span></button>`;   // (the admin's Test play: ui/sandbox.js)
   if (state.practice.from === 'vote') return `<button class="menubtn pback" data-act="practice-back" aria-label="Back to the weekly vote">${CHEV}<span>Back to vote</span></button>`;
+  if (state.practice.from === 'lineup') return `<button class="menubtn pback" data-act="practice-back" aria-label="Back to Game Lineup">${CHEV}<span>Back to lineup</span></button>`;
   return `<button class="menubtn pback" data-act="practice-back" aria-label="Back to How to Play">${CHEV}<span>Back to How to Play</span></button>`;
 }
 // Back to How to Play: the practice match ends here, whatever its state, with nothing recorded, and How to Play opens at
@@ -160,8 +186,17 @@ export function practiceEnd() {
   setMenuOpen(false); setMenuStep('main');
   state.flash = null; state.done = null; state.spot = null; state.lock = null; state.confirm = null; state.notice = null; state.stamp = null; state.drawStamp = null;
   state.practice = null; state.quick = false; state.stats = null;   // (left part way: the match simply stops, no result of anyone's; nothing is sent anywhere, net/tracking.js)
-  state.screen = p.from === 'vote' ? 'menu' : 'howto'; state.zoom = null;
-  if (p.from === 'vote') { if (p.parked) { unparkLocal(); state.screen = 'menu'; state.zoom = null; } setVotesOpen(true); commit(); return; }   // (the match put aside for it: back as it was, Continue on the menu)
+  if (p.parked) unparkLocal();
+  state.screen = p.from ? 'menu' : 'howto'; state.zoom = null;
+  if (p.from === 'vote') { setVotesOpen(true); commit(); return; }
+  if (p.from === 'lineup') {
+    setLineupOpen(true, 'r:' + p.type);
+    commit();
+    const list = app.querySelector?.('.lubody');
+    if (list) list.scrollTop = p.lineupScroll;
+    app.querySelector?.('.lupage .luflip.on')?.focus({ preventScroll: true });
+    return;
+  }
   commit();
   openExplain(p.type);
   const row = app.querySelector && app.querySelector(`.howlist [data-act="explain"][data-t="${p.type}"]`);
@@ -176,6 +211,7 @@ export function renderPracticeEnd() {
     return renderWin(tr);
   }
   if (state.practice && state.practice.from === 'vote') return renderWin(`<div class="endgo"><button class="pn y big" data-act="vote-try" data-t="${t}" style="--k:6"><b>Playtest again</b></button></div>${vote.msg ? `<p class="vtmsg" role="status">${esc(vote.msg)}</p>` : ''}<div class="ccsmall endsmall">${smallPanel('practice-back', CICON.home, 'Back to vote', { k: 7, aria: 'Back to the weekly vote' })}</div>`);
+  if (state.practice?.from === 'lineup') return renderWin(`${lineupCanPlay(t) ? `<div class="endgo"><button class="pn y big" data-act="lineup-try" data-t="${t}" style="--k:6"><b>Playtest again</b></button></div>` : ''}<div class="ccsmall endsmall">${smallPanel('practice-back', CICON.home, 'Back to lineup', { k: 7, aria: 'Back to Game Lineup' })}</div>`);
   const row = `<div class="endgo"><button class="pn y big" data-act="practice" data-t="${t}" style="--k:6"><b>Practice again</b></button></div><div class="ccsmall endsmall">${smallPanel('practice-back', CICON.help, 'How to play', { k: 7, aria: 'Back to How to Play' })}</div>`;
   return renderWin(row);
 }

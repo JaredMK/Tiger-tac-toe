@@ -908,6 +908,7 @@ Title, word 1: Game
 Title, word 2: lineup
 Coming soon: Coming soon
 In rotation: In rotation now
+Playtest button: Playtest
 Sticker no date: Coming soon
 Sticker today: Out today!
 Sticker tomorrow: Coming tomorrow

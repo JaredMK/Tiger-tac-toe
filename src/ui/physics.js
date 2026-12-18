@@ -34,20 +34,20 @@ import { runCanvas, runColours } from './runner.js';
 // (a copy beside the page as the fallback); until it and physics.js are in, the three are not dealt
 // (engine.js: dealable) and the checklist says so.
 const MATTER_URLS = ['matter.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js'];   // the site's own copy first (build-site.js stages it); the CDN only should it fail to load
-let physLoading = false;
+let physLoading;
 export function loadPhysics() {
-  if (physicsReady() || physLoading) return;
-  physLoading = true;
+  if (physicsReady()) return;
+  if (physLoading) return physLoading;
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.appendChild(s); });
   const matter = window.Matter ? Promise.resolve() : load(MATTER_URLS[0]).catch(() => load(MATTER_URLS[1]));
-  matter.then(() => (window.PHYS ? Promise.resolve() : import('../games/shared/physics-sim.js').then(m => { window.PHYS = m.makePhysics(window.Matter); }))).then(() => {
+  physLoading = matter.then(() => (window.PHYS ? Promise.resolve() : import('../games/shared/physics-sim.js').then(m => { window.PHYS = m.makePhysics(window.Matter); }))).then(() => {
     setPhysics(window.PHYS);
-    physLoading = false;
     // Redraw only what waited on it (the checklist's Loading badge, a table or a miniature of one of the
     // three), and never while a result plays or a square stamps in: the next render will do.
     const shown = state.screen === 'setup' || (['board', 'mini', 'review', 'review-mini'].includes(state.screen) && (state.squares || []).some(sq => sq && sq.mini && (PHYS_TYPES.includes(sq.mini.type) || sq.mini.type === 'pinball')));
     if (shown && !state.flash && !state.spot && state.stamp == null && presentingSeq == null) render();
-  }).catch(() => { physLoading = false; });                    // offline with no copy kept: the three are not dealt this visit
+  }).catch(() => {}).finally(() => { physLoading = null; });   // offline with no copy kept: leave the games out until a read succeeds
+  return physLoading;
 }
 const PHYS_S = t => PHYSICS.lib[t === 'golf' ? 'GOLF' : t === 'pool' ? 'POOL' : 'BOWL'];
 const PHYS_PULL = 0.42;                                        // a full-power pull: this much of the table's height on the screen

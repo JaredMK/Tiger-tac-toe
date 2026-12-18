@@ -20,13 +20,13 @@
 // reduced motion the faces crossfade instead. The back's words: each game's meta.js (lineupBlurb, luckSkill, format),
 // overridden by the admin's Lineup card (config/lineup/{type}, read at the start: setLineupCfg; core/games.js lineupInfo).
 import { clientHas } from '../core/client.js';
-import { NEW_WORDS, leavingDate, leavingSticker, lineup, lineupInfo, newReleaseOn, soonDate, soonSticker } from '../core/games.js';
+import { NEW_WORDS, leavingDate, leavingSticker, lineup, lineupInfo, newReleaseOn, releasedOn, soonDate, soonSticker } from '../core/games.js';
 import { dur } from '../core/timer.js';
 import { SND } from '../audio/sound.js';
 import { applyMove, newMini, randomLegalMove } from '../core/minis.js';
 import { makeRng } from '../core/random.js';
 import { requestPreview } from './views.js';
-import { INFO, viewOf } from '../games/index.js';
+import { INFO, SC_ONLY, viewOf } from '../games/index.js';
 import { PLATFORM, clientInfo, haptic } from '../net/platform.js';
 import { nowReleases, releaseAt, releases } from '../net/releases.js';
 import { esc } from './app.js';
@@ -43,6 +43,7 @@ export const luState = lu;
 // The lists for this platform and client (an older app leaves out the games it does not have).
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };   // (this phone's own day)
 export const lineupNow = () => lineup(nowReleases(), PLATFORM, t => clientHas(clientInfo(), t), todayStr());
+export const lineupCanPlay = t => !!INFO[t] && !SC_ONLY.includes(t) && releasedOn(t, releases, PLATFORM) && clientHas(clientInfo(), t);
 const keysOf = L => L.now.map(t => 'r:' + t).concat(L.soon.map(t => 's:' + t), (L.leaving || []).map(t => 'l:' + t));   // (a game newly flagged Leaving soon is NEW too)
 // Shown on the menu: once this device has finished a match.
 export const lineupShown = () => true;   // (December 2026, Jared: it waited for a match finished on this device, so a player logged in on a new phone or browser had none: now on every full menu; a first visit's menu has no top row, ui/screens/menu.js)
@@ -171,10 +172,10 @@ export function fitLineupBacks(root) {
 // ----- the full-screen lineup -----
 export let lineupOpen = false;
 let openAt = 0;
-export function setLineupOpen(v) { lineupOpen = !!v; flipped = null; if (lineupOpen) { openAt = performance.now(); markSeen(); fitWatch(); } else freshNow = new Set(); }
+export function setLineupOpen(v, card = null) { lineupOpen = !!v; flipped = v ? card : null; if (lineupOpen) { openAt = performance.now(); markSeen(); fitWatch(); } else freshNow = new Set(); }
 const name = t => softName(esc(INFO[t].name));
 const soonCard = (t, k) => `<li class="lusoonc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('s:' + t, t, true, `<span class="lufin"><div class="lubig">${preview(t)}</div><div class="lutxt"><b>${name(t)}</b>${sticker(t)}</div></span>`, backOf(t, true))}</li>`;
-const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}</li>`;
+const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}${lineupCanPlay(t) ? `<button type="button" class="pn w luplay" data-act="lineup-try" data-t="${t}" aria-label="Playtest ${esc(INFO[t].name)}"><b>Playtest</b></button>` : ''}</li>`;
 export function renderLineup(screen) {
   if (screen !== 'menu') { lineupOpen = false; flipped = null; }          // (shut once the menu is left)
   if (!lineupOpen) return '';
