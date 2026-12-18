@@ -21,14 +21,14 @@ const ps = [1, 2, 3, 4].reduce((s, k) => E.addEntry(s, { at: k, res: k < 4 ? 'wi
 const user = { username: 'Sam', joined: 1, wins: 3, losses: 1, draws: 0, friend: { wins: 0, losses: 0, draws: 0 }, minis: { ttt: { won: 6, lost: 1 }, c4: { won: 1, lost: 5 }, hilo: { won: 1, lost: 0 } }, local: { wins: 2, losses: 0, draws: 0 }, lminis: { ttt: { won: 2, lost: 0 } }, ps };
 Object.assign(state, E.newMatch(E.makeRng('sp'), { games: ['ttt'] }), { screen: 'profile', online: null });
 
-test('someone else\'s stats page: the record over all games, the mini-games picked out, the heat map, the openers, the highlights', () => {
+test('someone else\'s stats page: games against people alone, the mini-games picked out, the heat map, the openers, the highlights', () => {
   A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Jared' }, active: null, ready: true });
-  P.setProf({ uid: 'u2', own: false, user, view: 'all', back: 'menu' });
+  P.setProf({ uid: 'u2', own: false, user: Object.assign({}, user, { pso: ps }), view: 'all', back: 'menu' });
   const html = P.renderProfile();
-  assert.match(html, /<b>5-1-0<\/b>/, 'Online 3-1-0 and vs Computer 2-0-0');
-  assert.match(html, /data-act="pview" data-v="local"/, 'their vs Computer record can be picked out too');
-  assert.match(html, /<small>Most played<\/small>.*?<b>Tic-Tac-Toe<\/b><span>9 squares<\/span>/s);
-  assert.match(html, /<small>Best<\/small>.*?<b>Tic-Tac-Toe<\/b><span>89% won<\/span>/s);
+  assert.match(html, /<b>3-1-0<\/b>/, 'their record against people, whatever view was left');
+  assert.doesNotMatch(html, /class="ptabs"|data-act="pview"|vs Human|vs Computer/, 'no tabs and no mention of vs Human (Jared, December 2026)');
+  assert.match(html, /<small>Most played<\/small>.*?<b>Tic-Tac-Toe<\/b><span>7 squares<\/span>/s);
+  assert.match(html, /<small>Best<\/small>.*?<b>Tic-Tac-Toe<\/b><span>86% won<\/span>/s);
   assert.match(html, /<small>Worst<\/small>.*?<b>Four in a Row<\/b><span>17% won<\/span>/s);
   assert.match(html, /<small>Least played<\/small>.*?<b>Higher\/Lower<\/b>/s);
   assert.equal((html.match(/class="sthc/g) || []).length, 9, 'nine squares');
@@ -121,13 +121,13 @@ test('Back from a page under the profile returns to the hub; a game opened from 
   assert.deepEqual(P.SUB_SCREENS, ['profhist', 'profstats', 'proffriends', 'profgear']);
   for (const s of P.SUB_SCREENS) { state.screen = s; await P.openProfile('me'); assert.equal(state.screen, 'profile', s + ': back to the hub, nothing fetched again'); }
 });
-test('vs Human first: the tab picked by default, and every section reads the numbers of the tab picked', () => {
+test('someone else\'s profile: every section reads their games against people', () => {
   A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Jared' }, active: null, ready: true });
   const pso = E.addEntry(null, { at: 1, res: 'win', side: 'X', own: ['X', null, null, null, null, null, null, null, null] });
   P.setProf({ uid: 'u2', own: false, user: Object.assign({}, user, { pso }), back: 'menu' });
   const html = P.renderProfile();
-  assert.match(html, /data-act="pview" data-v="online">vs Human<\/button>/); assert.match(html, /class="seg on"[^>]*data-v="online"/);
-  assert.match(html, /aria-label="vs Human record"><div class="p4 n3"><div class="p4s"><b>4<\/b>[\s\S]*?<b>3-1-0<\/b><small>W\/L\/D<\/small>/);
+  assert.doesNotMatch(html, /data-act="pview"/);
+  assert.match(html, /aria-label="Record"><div class="p4 n3"><div class="p4s"><b>4<\/b>[\s\S]*?<b>3-1-0<\/b><small>W\/L\/D<\/small>/);
   assert.match(html, /<div class="ttl"><b>[^<]*<\/b><small><span class="pjoin">Joined /, 'the joined date under their name at the top');
   assert.doesNotMatch(html, /p4c[^>]*>[\s\S]{0,600}pjoin/, 'not in the record box');
   assert.match(html, /aria-label="top left: 1 won, 100% of 1"/, 'the board: the vs Human matches alone');
@@ -184,7 +184,8 @@ test("someone else's profile: your record against them at the top; X and O and t
   const html = P.renderProfile();
   assert.match(html, /<div class="pcard ph2h"[^>]*><small>You vs Riley<\/small><b>You lead 4–2<\/b><\/div>/);
   assert.doesNotMatch(html, /7 games/);
-  assert.ok(html.indexOf('class="pcard ph2h"') < html.indexOf('class="pcard rec'), 'at the top, before their record');
+  assert.ok(html.indexOf('class="pcard ph2h"') < html.indexOf('class="pcard rec'), 'before their record');
+  assert.ok(html.indexOf('class="pcard ph2h"') > html.indexOf('class="soprof"'), 'under Challenge and Add/Remove friend');
   assert.match(html, /aria-label="As X: 3 games, 2 won, 1 lost, 0 drawn, 67% won"/);
   assert.match(html, /aria-label="As O: 1 game, 1 won, 0 lost, 0 drawn, 100% won"/);
   assert.doesNotMatch(html, /wins by three in a row/);

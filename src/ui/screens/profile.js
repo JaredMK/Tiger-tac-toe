@@ -170,10 +170,11 @@ function fourStats(p, rec, rated) {
 // The join date, by the name at the top (December 2026, Jared: out of the record's box).
 const joinedLine = u => `<span class="pjoin">Joined ${fmtDate(u.joined)}</span>`;
 function recordCard(p, u, loc, own) {
-  const view = p.view || 'online';
+  // Someone else's profile (December 2026, Jared): their record against people alone, no tabs and no "vs Human" anywhere.
+  const view = own ? p.view || 'online' : 'online';
   const rec = viewRec(u, loc, view);
-  const tabs = own || loc ? `<div class="ptabs" role="tablist" aria-label="Which games">${[['online', 'vs Human'], ['local', 'vs Computer'], ['all', 'All']].map(([v, l]) => `<button class="seg${view === v ? ' on' : ''}" role="tab" aria-selected="${view === v}" data-act="pview" data-v="${v}">${l}</button>`).join('')}</div>` : '';
-  const label = { online: 'vs Human record', local: 'vs Computer record', all: 'All games' }[view];
+  const tabs = own ? `<div class="ptabs" role="tablist" aria-label="Which games">${[['online', 'vs Human'], ['local', 'vs Computer'], ['all', 'All']].map(([v, l]) => `<button class="seg${view === v ? ' on' : ''}" role="tab" aria-selected="${view === v}" data-act="pview" data-v="${v}">${l}</button>`).join('')}</div>` : '';
+  const label = own ? { online: 'vs Human record', local: 'vs Computer record', all: 'All games' }[view] : 'Record';
   return `${tabs}<div class="pcard rec p4c" aria-label="${label}">${fourStats(p, rec, view !== 'local')}</div>`;
 }
 // An opponent's row: their name and the record against them; it opens their profile. `lead`: the rank, or nothing.
@@ -234,7 +235,7 @@ export function renderProfile() {
         <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}</div></section>` : ''}`;
   } else {
     const loc = localOf(p, u, false);
-    body = `${h2hCard(p, u.username || 'Player')}${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, p.view || 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;
+    body = `${profileActions(p.uid, u.username || 'Player')}${h2hCard(p, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;
   }
   return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), !own && u ? joinedLine(u) : '',
     `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '');
