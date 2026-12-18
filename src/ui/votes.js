@@ -12,6 +12,9 @@
 // and Playtest as a quiet underlined link; no "Your pick" tape, the ticked box and an ink frame say it.) Everyone sees both candidates and the live count; anyone not premium sees
 // "Go premium to vote" in place of the buttons. Once closed: the winner under a WINNER! burst, the other set back, and
 // when the result goes live.
+// One screen (December 2026, Jared): both ballots fit with no scrolling, down to an iPhone SE: a candidate is a row (its
+// picture at the left, its title over Vote and Playtest side by side at the right), no VS burst, the bar one line with a
+// percent at each end ("No votes yet" on the grey bar itself); closed, the burst sits at the row's end.
 import { INFO } from '../games/index.js';
 import { isPremium } from '../net/accounts.js';
 import { serverNow } from '../net/connect.js';
@@ -24,7 +27,7 @@ import { fxAttr } from './fx.js';
 import { preview } from './lineup.js';
 
 // The fixed words (registered in scripts/help-text.js).
-export const VOTE_WORDS = { title: 'Weekly vote', add: 'Which game comes in?', leave: 'Which game leaves?', in: 'In', out: 'Out', vs: 'VS', vote: 'Vote', mine: 'Voted', test: 'Playtest', none: 'No votes yet',
+export const VOTE_WORDS = { title: 'Weekly vote', add: 'Which game comes in?', leave: 'Which game leaves?', in: 'In', out: 'Out', vote: 'Vote', mine: 'Voted', test: 'Playtest', none: 'No votes yet',
   prem: 'Go premium to vote', win: 'Winner!', outWin: 'Voted out!', results: 'Results', voting: 'Vote', coming: 'Coming in', leaving: 'Leaving' };
 const KINDS = ['add', 'leave'];
 const count = (v, k, t) => Math.max(0, Number(v.tally[k] && v.tally[k][t]) || 0);
@@ -75,7 +78,7 @@ function ballot(v, kind, k) {
       <span class="vtnums" aria-hidden="true">${all ? `<span class="a"><b>${pa}%</b></span><span class="b"><b>${pb}%</b></span>` : `<span class="z">${VOTE_WORDS.none}</span>`}</span></div>`;
   const head = done ? `${kind === 'add' ? VOTE_WORDS.coming : VOTE_WORDS.leaving}: ${nm(done.win)}` : VOTE_WORDS[kind];
   return `<section class="vtballot ${kind}" style="--k:${k}"><h2 class="vtq"><i class="vtkind">${kind === 'add' ? VOTE_WORDS.in : VOTE_WORDS.out}</i><span>${head}</span></h2>
-    <ul class="vtl">${cand(v, kind, pr.a, 'a')}<li class="vtvs" aria-hidden="true"><span>${VOTE_WORDS.vs}</span></li>${cand(v, kind, pr.b, 'b')}</ul>${tug}</section>`;
+    <ul class="vtl">${cand(v, kind, pr.a, 'a')}${cand(v, kind, pr.b, 'b')}</ul>${tug}</section>`;
 }
 export function renderVotes(screen) {
   if (screen !== 'menu') votesOpen = false;                             // (shut once the menu is left)
