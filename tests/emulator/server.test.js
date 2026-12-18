@@ -2950,6 +2950,7 @@ test('accessories (premium): a member dresses up while premium; anyone signed in
   await denied(m.write(`gear/${m.uid}`, { cape: 'blue' }), 'no such spot');
   await denied(m.write(`gear/${m.uid}`, { feet: 'mitts' }), 'mittens are not shoes');
   await m.write(`gear/${m.uid}`, { head: 'tophat', feet: 'sneakers' });
+  await m.write(`gear/${m.uid}`, { head: 'wizard', face: 'goggles', neck: 'medal', hands: 'foam', feet: 'flippers' });   // (the December 2026 pieces)
   await m.write(`gear/${m.uid}`, { head: 'tophat', hands: 'mitts' });
   await denied(f.write(`gear/${f.uid}`, { head: 'beanie' }), 'a free player');
   await denied(f.write(`gear/${m.uid}`, null), 'someone else\'s');

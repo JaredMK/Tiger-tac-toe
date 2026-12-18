@@ -1,6 +1,8 @@
-// Accessories (premium, December 2026; the second pass the same month, Jared's ask): a few finished pieces a premium
-// player's X or O wears: a top hat, a cowboy hat, a beanie, glasses, shades, a scarf, a bow tie, mittens, boots,
-// sneakers. Each has its one look (no colour choice) and its spot (head, face, neck, hands, feet); a look is one piece a spot at most (or none
+// Accessories (premium, December 2026; the second pass the same month, Jared's ask): finished pieces a premium
+// player's X or O wears, five in each of five spots (December 2026, Jared: five unique options a class): hats (top hat,
+// cowboy, beanie, wizard, chef), glasses (glasses, shades, monocle, star specs, goggles), neck (scarf, bow tie,
+// necktie, bandana, medal), hands (mittens, boxing gloves, toon gloves, pom-poms, foam fingers), shoes (boots,
+// sneakers, roller skates, flippers, bunny slippers). Each has its one look (no colour choice) and its spot (head, face, neck, hands, feet); a look is one piece a spot at most (or none
 // there: December 2026, Jared), so up to GEAR_MAX five, stored by spot ({ head: 'tophat', neck: 'scarf' }), so two hats cannot even be written down.
 // Pure drawing and data: no page, no network. GEAR holds what each side wears right now (net/gear.js syncGear sets it
 // before each draw from the match's players); art.js toonG draws it on every character of that side. Colours keep
@@ -33,6 +35,17 @@ const BEANIE = `<circle ${st('#fff')} cx="0" cy="-24" r="6"/>`
   + `<path ${ln('#9cc0f0', 2.4)} d="M-9 -18.5 Q-11 -14 -11 -9 M0 -20 V-9 M9 -18.5 Q11 -14 11 -9"/>`
   + `<rect ${st('#cfe1f8')} x="-19.5" y="-6.5" width="39" height="10" rx="5"/>`
   + `<path ${ln('#3b7dd8', 2)} d="M-11 -4 v5 M-3.7 -4 v5 M3.7 -4 v5 M11 -4 v5"/>`;
+const STAR = 'M0 -5.2 l1.9 3.6 4 .6 -2.9 2.8 .7 4 -3.7 -1.9 -3.7 1.9 .7 -4 -2.9 -2.8 4 -.6 Z';
+const WIZARD = `<path ${st('#4b3a9c')} d="M-14.5 -1 Q-11 -22 -4 -35 Q1 -43 11 -38.5 Q5.5 -36 5 -30 Q11 -15 14.5 -1 Z"/>`
+  + `<path ${ln('#8f7fe0', 2.4)} d="M-8.5 -14 Q-6.5 -23 -3 -30"/>`
+  + `<g transform="translate(2.5 -19) scale(.82)"><path ${st('#eef3f6', 1.6)} d="${STAR}"/></g>`
+  + `<circle cx="-5" cy="-9.5" r="1.5" fill="#eef3f6"/><circle cx="8" cy="-12" r="1.2" fill="#eef3f6"/><circle cx="1" cy="-29" r="1.2" fill="#eef3f6"/>`
+  + `<path ${st('#38b6c8', 2.2)} d="M-15 -8 Q0 -4.5 15 -8 L14.5 -1.5 L-14.5 -1.5 Z"/>`
+  + `<path ${st('#4b3a9c')} d="M-26 -3.5 Q-26 3 -19 3.5 Q0 6.5 19 3.5 Q26 3 26 -3.5 Q0 0 -26 -3.5 Z"/>`;
+const CHEF = `<path ${st('#fbfbf7')} d="M-14 -10 Q-25 -12 -22.5 -22 Q-20.5 -30.5 -11 -29 Q-6 -37.5 3.5 -33.5 Q13 -37 17.5 -28.5 Q26 -24 21.5 -14.5 Q19 -10 14 -10 Z"/>`
+  + `<path ${ln('#c3cfda', 2.2)} d="M-13 -24 Q-10 -20 -10.5 -15 M3 -28.5 Q1 -22 2 -15.5 M15 -23.5 Q12.5 -19.5 13 -15"/>`
+  + `<rect ${st('#fbfbf7')} x="-15" y="-12.5" width="30" height="15" rx="2.6"/>`
+  + `<path ${ln('#c3cfda', 2)} d="M-8 -8.5 v7.5 M0 -8.5 v7.5 M8 -8.5 v7.5"/>`;
 const HEAD = { X: [50, 26.5, -7, 1.06], O: [50, 11.5, -7, 1.18] };
 const head = (body, dyX = 0) => p => { const [x, y, r, k] = HEAD[p]; return at(x, y + (p === 'X' ? dyX : 0), r, k, body); };
 
@@ -50,6 +63,31 @@ function shades(p) {
   const lens = s => `<path ${st('#23212a', 2.8)} d="M${50 + s * 1.8} ${t} H${50 + s * w} Q${50 + s * (w + 1)} ${t + 21} ${50 + s * (w / 2 + 2)} ${t + 22} Q${50 + s * 1} ${t + 21} ${50 + s * 1.8} ${t} Z"/>`;
   const shine = s => `<path ${ln('#8f9bd6', 2.6)} d="M${50 + s * (w / 2 + 1) - 5} ${t + 13} l7 -8"/><path ${ln('#8f9bd6', 2)} d="M${50 + s * (w / 2 + 1) + 1} ${t + 14} l4 -4.5"/>`;
   return `<path ${ln(INK, 4.6)} d="M${50 - w - 5} ${t - 1} L${50 - w} ${t + 1.5} H${50 + w} L${50 + w + 5} ${t - 1}"/>` + lens(-1) + lens(1) + shine(-1) + shine(1);
+}
+
+function monocle(p) {
+  const [y, mx] = EYE[p], cx = 50 + mx + 2.6, cy = y + .5, C = '#cfd8e2';
+  return `<path ${ln(INK, 4.4)} d="M${cx + 8.5} ${cy + 6} q9 9 4 26"/><path ${ln(C, 1.8)} d="M${cx + 8.5} ${cy + 6} q9 9 4 26"/>`
+    + `<ellipse style="fill:none;stroke:${INK};stroke-width:7.4" cx="${cx}" cy="${cy}" rx="10" ry="12"/>`
+    + `<ellipse style="fill:rgba(200,235,255,.22);stroke:${C};stroke-width:3.6" cx="${cx}" cy="${cy}" rx="10" ry="12"/>`
+    + `<path ${ln('#fff', 2)} d="M${cx - 5.5} ${cy - 5.5} l3.4 -3"/>`
+    + `<circle ${st(C, 2)} cx="${cx + 12.6}" cy="${cy + 32.5}" r="2.6"/>`;
+}
+function starPts(cx, cy, R, r, rot = -90) {
+  return Array.from({ length: 10 }, (_, i) => { const a = (rot + i * 36) * Math.PI / 180, k = i % 2 ? r : R; return `${(cx + k * Math.cos(a)).toFixed(1)} ${(cy + k * Math.sin(a)).toFixed(1)}`; }).join(' L');
+}
+function starglasses(p) {
+  const [y, mx] = EYE[p], dx = mx + 6.4, cy = y + 1.5, C = '#e05fa8';
+  const one = s => `<path ${st(C, 2.8)} d="M${starPts(50 + s * dx, cy, 18, 10.4)} Z"/><path ${st('#3a2740', 1.8)} d="M${starPts(50 + s * dx, cy + .3, 8.8, 5.2)} Z"/>`
+    + `<path ${ln('#f7c6e2', 2)} d="M${50 + s * dx - 3.4} ${cy + 1.6} l4.4 -4.8"/>`;
+  return `<path ${ln(INK, 4.6)} d="M${50 - dx - 15} ${cy - 4} l-5 -2.5 M${50 + dx + 15} ${cy - 4} l5 -2.5"/>` + one(-1) + one(1);
+}
+function goggles(p) {
+  const [y, mx] = EYE[p], w = mx + 14.5, t = y - 11.5, h = 24;
+  return `<path ${ln(INK, 9)} d="M${50 - w - 8} ${t + 9} H${50 + w + 8}"/><path ${ln('#8a5cc9', 5)} d="M${50 - w - 8} ${t + 9} H${50 + w + 8}"/>`
+    + `<rect ${st('#f2f7f6', 2.8)} x="${50 - w}" y="${t}" width="${2 * w}" height="${h}" rx="10"/>`
+    + `<path ${st('#4aa9e0', 2.2)} d="M${50 - w + 4} ${t + 10} Q${50 - w + 4} ${t + 4} ${50 - w + 10} ${t + 4} H${50 + w - 10} Q${50 + w - 4} ${t + 4} ${50 + w - 4} ${t + 10} Q${50 + w - 4} ${t + h - 4} ${50 + w - 12} ${t + h - 4} Q50 ${t + h - 9} ${50 - w + 12} ${t + h - 4} Q${50 - w + 4} ${t + h - 4} ${50 - w + 4} ${t + 10} Z"/>`
+    + `<path ${ln('#d6f0ff', 2.6)} d="M${50 - w + 10} ${t + 14} l7 -7 M${50 - w + 17} ${t + 14.5} l4.5 -4.5 M${50 + 6} ${t + 14} l7 -7"/>`;
 }
 
 // ---- neck ----
@@ -72,16 +110,61 @@ function bowtie(p) {
   return at(cx, cy, 0, s, wing(-1) + wing(1) + `<rect ${st('#6b3fb0')} x="-4.8" y="-5.5" width="9.6" height="11" rx="3.4"/>`);
 }
 
+function necktie(p) {
+  const [cx, cy] = p === 'X' ? [50, 70.5] : [50, 76];
+  const col = k => `<path ${st('#fbfbf7', 2.2)} d="M${k * 1.5} -1 L${k * 13} -6.5 L${k * 10.5} 4.5 Z"/>`;
+  return at(cx, cy, 0, 1, `<path ${st('#3b7dd8')} d="M-3.4 3 L-7 16.5 L0 24.5 L7 16.5 L3.4 3 Z"/>`
+    + `<path ${ln('#b9d3f5', 2.4)} d="M-4.6 9 L4 5.4 M-6 15.5 L5.6 10.6 M-2.6 21 L6 17"/>`
+    + col(-1) + col(1)
+    + `<path ${st('#2a5cae')} d="M-4.8 -3.4 H4.8 L3.4 4 H-3.4 Z"/>`);
+}
+function bandana(p) {
+  const B = '#33508f';
+  const [x0, x1, y, sag] = p === 'X' ? [19, 81, 66, 5] : [12.5, 87.5, 67.5, 8];
+  const tip = y + sag + 25;
+  const dots = [[38, y + 12], [50, y + 9 + sag], [62, y + 12], [44, y + 19 + sag * .5], [56, y + 19 + sag * .5], [50, tip - 7]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="1.7" fill="#fff"/>`).join('');
+  return `<path ${st(B)} d="M${x1 - 3} ${y + 2} l9.5 -6 l.5 7.5 Z M${x1 - 3} ${y + 4} l10 5 l-6 4 Z"/>`
+    + `<path ${st(B)} d="M${x0} ${y} Q50 ${y + 2 * sag} ${x1} ${y} L${x1 - 1} ${y + 6.5} Q62 ${y + 14} 50 ${tip} Q38 ${y + 14} ${x0 + 1} ${y + 6.5} Z"/>`
+    + `<path ${ln('#8ea5d8', 2.2)} d="M${x0 + 3} ${y + 5.5} Q50 ${y + 2 * sag + 6} ${x1 - 3} ${y + 5.5}"/>` + dots;
+}
+function medal(p) {
+  const [y, w] = p === 'X' ? [61, 13] : [62, 17];
+  const my = y + 25, S = '#cfd8e2';
+  const strap = k => `<path ${st('#3b7dd8', 2.4)} d="M${50 + k * w} ${y} L${50 + k * (w - 7.5)} ${y - 1} L${50 - k * 1} ${my - 9} L${50 + k * 5} ${my - 6} Z"/>`
+    + `<path ${ln('#fbfbf7', 2.2)} d="M${50 + k * (w - 3.8)} ${y + .5} L${50 + k * 2.4} ${my - 8.5}"/>`;
+  return strap(-1) + strap(1) + `<circle ${st(S)} cx="50" cy="${my}" r="9"/><circle ${ln('#8d99a8', 1.6)} cx="50" cy="${my}" r="6.2"/>`
+    + `<g transform="translate(50 ${my + .4}) scale(.8)"><path ${st('#8a5cc9', 1.6)} d="${STAR}"/></g>`;
+}
+
 // ---- hands ----
 const MITT = `<ellipse ${st('#2f9a94')} cx="13.5" cy="1" rx="5.2" ry="8" transform="rotate(28 13.5 1)"/>`
   + `<path ${st('#2f9a94')} d="M-13 7 V-3 A13 13.5 0 0 1 13 -3 V7 Z"/>`
   + `<path ${ln('#9bd9d3', 2.4)} d="M-6.5 -8.5 Q-3 -12.5 2 -12.5"/>`
   + `<rect ${st('#f2f7f6')} x="-14.5" y="5" width="29" height="8.5" rx="3.6"/>`
   + `<path ${ln('#2f9a94', 1.8)} d="M-7.5 7.2 v4 M-2.5 7.2 v4 M2.5 7.2 v4 M7.5 7.2 v4"/>`;
-function mitts(p) {
-  return p === 'X' ? at(20.5, 18.5, -43, 1, MITT) + at(79.5, 18.5, 43, 1, MITT, -1)
-    : at(6, 55, -68, .86, MITT) + at(94, 55, 68, .86, MITT, -1);
-}
+// A pair of hands: drawn for the left one about its wrist, fingers up (out, once turned); the right mirrored.
+const hands = (body, kX = 1, kO = .86) => p => (p === 'X' ? at(20.5, 18.5, -43, kX, body) + at(79.5, 18.5, 43, kX, body, -1)
+  : at(6, 55, -68, kO, body) + at(94, 55, 68, kO, body, -1));
+const mitts = hands(MITT);
+const BOXING = `<ellipse ${st('#8a5cc9')} cx="13.5" cy="-1" rx="6" ry="8.6" transform="rotate(24 13.5 -1)"/>`
+  + `<path ${st('#8a5cc9')} d="M-14 4 V-5 Q-15 -19 0 -19.5 Q15 -19 14 -5 V4 Z"/>`
+  + `<path ${ln('#c4a8ee', 2.6)} d="M-8 -12 Q-4.5 -16 1 -16"/><path ${ln('#5f3aa0', 2)} d="M-13 -2.5 H10"/>`
+  + `<rect ${st('#33313c')} x="-13.5" y="3" width="27" height="11" rx="3"/>`
+  + `<path ${ln('#fbfbf7', 2)} d="M-5 5.6 l4 5.6 M-1 5.6 l-4 5.6 M3 5.6 l4 5.6 M7 5.6 l-4 5.6"/>`;
+const GLOVE = `<ellipse ${st('#fbfbf7')} cx="14" cy="1" rx="4.6" ry="8" transform="rotate(34 14 1)"/>`
+  + `<path ${st('#fbfbf7')} d="M-12.5 6 V-8 Q-12.5 -15.5 -8.2 -15.5 Q-4.2 -15.5 -4.2 -10.5 V-13 Q-4.2 -19 0 -19 Q4.2 -19 4.2 -13 V-10.5 Q4.2 -15.5 8.2 -15.5 Q12.5 -15.5 12.5 -8 V6 Z"/>`
+  + `<path ${ln(INK, 2)} d="M-4.2 -10.5 V-6 M4.2 -10.5 V-6 M-4.5 -1 v5 M0 -1.6 v5.6 M4.5 -1 v5"/>`
+  + `<rect ${st('#fbfbf7')} x="-14.5" y="5" width="29" height="8.5" rx="4.2"/>`
+  + `<circle ${st('#38b6c8', 1.8)} cx="0" cy="9.2" r="2.3"/>`;
+const POM = (() => {
+  const burst = (R, r, n, rot) => 'M' + Array.from({ length: 2 * n }, (_, i) => { const a = (rot + i * 180 / n) * Math.PI / 180, k = i % 2 ? r : R; return `${(k * Math.cos(a)).toFixed(1)} ${(-5 + k * Math.sin(a)).toFixed(1)}`; }).join(' L') + ' Z';
+  return `<path ${st('#38b6c8')} d="${burst(19, 12.5, 10, -90)}"/><path ${st('#fbfbf7', 2)} d="${burst(12.5, 7, 9, -70)}"/>`
+    + `<path ${st('#8a5cc9', 1.8)} d="${burst(6.5, 3.2, 7, -90)}"/>`;
+})();
+const FOAM = `<ellipse ${st('#3b7dd8')} cx="14" cy="-1" rx="5" ry="8.4" transform="rotate(30 14 -1)"/>`
+  + `<path ${st('#3b7dd8')} d="M-13.5 8 V-7 Q-13.5 -12.5 -8 -12.5 H-5.2 V-27 Q-5.2 -32.5 0 -32.5 Q5.2 -32.5 5.2 -27 V-12.5 H8 Q13.5 -12.5 13.5 -7 V8 Z"/>`
+  + `<path ${ln('#9cc0f0', 2.4)} d="M-1.6 -28 V-15"/><path ${ln('#1f4f9c', 2)} d="M-9 -7.5 Q-9 -3.5 -5 -3.5 M-2 -7.5 Q-2 -3.5 2 -3.5 M5 -7.5 Q5 -3.5 9 -3.5"/>`
+  + `<path ${ln('#fbfbf7', 2.6)} d="M-10 3.5 H10"/>`;
 
 // ---- feet ---- (a shoe drawn toe to the right about its ankle; the left one mirrored, toes out)
 const BOOT = `<path ${st('#8a5a33')} d="M-8.5 -13 H3 V-4 Q14 -4 14.5 3 V6 H-8.5 Z"/>`
@@ -111,6 +194,37 @@ const XSNEAKER = xShoe(`<path ${st('#fbfbf7')} d="M-14 -4 H14 V8 H-14 Z"/>`
     + `<path ${st('#3b7dd8', 2)} d="M14 -.6 Q22 1 22 8 V13 H12.5 Q11.5 5 14 -.6 Z"/>`
     + `<path ${ln('#3b7dd8', 2.6)} d="M-4.5 10 L1.5 -1 M2 10 L7 1"/>`
     + `<rect ${st('#dfe7ee', 2.2)} x="-14" y="11.5" width="38" height="5.2" rx="2.4"/>`);
+const SKATE = `<path ${st('#fbfbf7')} d="M-8.5 -13 H3 V-4 Q14 -4 14.5 2 V4.6 H-8.5 Z"/>`
+  + `<rect ${st('#8a5cc9', 2.2)} x="-10" y="-15.5" width="14.5" height="5.6" rx="2.6"/>`
+  + `<path ${ln('#8a5cc9', 2)} d="M-1.5 -6.8 h4.2 M-.5 -3 h5.6"/>`
+  + `<rect ${st('#33313c', 2)} x="-10.5" y="3.6" width="26.5" height="3.4" rx="1.4"/>`
+  + `<circle ${st('#38b6c8', 2.2)} cx="-4.6" cy="9.6" r="3.7"/><circle ${st('#38b6c8', 2.2)} cx="10.6" cy="9.6" r="3.7"/>`
+  + `<circle cx="-4.6" cy="9.6" r="1.1" fill="#fff"/><circle cx="10.6" cy="9.6" r="1.1" fill="#fff"/>`;
+const XSKATE = xShoe(`<path ${st('#fbfbf7')} d="M-14 -13 H14 V8 H-14 Z"/><path ${ln('#8a5cc9', 2)} d="M-5 -6 h8 M-5 -1.5 h8"/>`
+    + `<rect ${st('#8a5cc9', 2.2)} x="-16" y="-17.5" width="32" height="7.5" rx="3.4"/>`,
+  `<path ${st('#fbfbf7')} d="M-12.5 11.5 V4 Q-9 -7 4 -6.5 Q19 -5 21.5 6 V11.5 Z"/>`
+    + `<path ${ln('#8a5cc9', 2)} d="M6 -1.5 h5 M8.5 2.6 h6"/>`
+    + `<rect ${st('#33313c', 2)} x="-14" y="10.5" width="37.5" height="4" rx="1.8"/>`
+    + `<circle ${st('#38b6c8', 2.2)} cx="-6.5" cy="18.6" r="4.6"/><circle ${st('#38b6c8', 2.2)} cx="16" cy="18.6" r="4.6"/>`
+    + `<circle cx="-6.5" cy="18.6" r="1.3" fill="#fff"/><circle cx="16" cy="18.6" r="1.3" fill="#fff"/>`);
+const FLIPPER = `<path ${st('#38b6c8')} d="M-8.5 -8 Q-8.5 -11 -5 -11 H1 Q3.5 -4 9 -3 L25 -6.5 Q30.5 1.5 25 9.5 L-8.5 8 Z"/>`
+  + `<path ${ln('#bfeaf2', 2.2)} d="M10 .5 L24 -1.5 M10 4.6 L25 5.6"/>`
+  + `<rect ${st('#1f7f90', 2)} x="-9.8" y="-12.6" width="11" height="4.6" rx="2"/>`;
+const XFLIPPER = xShoe(`<path ${st('#38b6c8')} d="M-14 -5 H14 V8 H-14 Z"/><rect ${st('#1f7f90', 2.2)} x="-15.5" y="-9.5" width="31" height="6.6" rx="3"/>`,
+  `<path ${st('#38b6c8')} d="M-12.5 15 V4 Q-9 -6.5 4 -6 L27 -9 Q34 4 27 17.5 Z"/>`
+    + `<path ${ln('#bfeaf2', 2.4)} d="M9 0 L26 -2.5 M9 5.5 L28 5 M9 11 L26 12.5"/>`);
+const BUNNY = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse ${st('#f3a9d3', 2)} cx="-2.4" cy="-8" rx="2.7" ry="6.6" transform="rotate(-14 -2.4 -8)"/>`
+  + `<ellipse ${st('#f3a9d3', 2)} cx="3.4" cy="-7" rx="2.7" ry="6.6" transform="rotate(22 3.4 -7)"/></g>`;
+const SLIPPER = BUNNY(9.5, -4.5, .9)
+  + `<path ${st('#f3a9d3')} d="M-9 6 V-2 Q-8.5 -9.5 0 -9 Q14 -8.5 16.5 1 V6 Z"/>`
+  + `<circle cx="10.5" cy="-1.6" r="1.4" fill="${INK}"/><path ${ln(INK, 1.6)} d="M14.2 .8 l1.8 1.2"/>`
+  + `<ellipse ${st('#fbfbf7', 2.2)} cx="-3.6" cy="-8.6" rx="6.6" ry="3.4"/>`
+  + `<rect ${st('#fbe3f1', 2.2)} x="-10.5" y="4.8" width="28.5" height="4.6" rx="2.2"/>`;
+const XSLIPPER = xShoe(`<path ${st('#f3a9d3')} d="M-14 -2 H14 V8 H-14 Z"/><rect ${st('#fbfbf7', 2.2)} x="-16.5" y="-8" width="33" height="8.4" rx="4.2"/>`,
+  BUNNY(13.5, -3, 1.25)
+    + `<path ${st('#f3a9d3')} d="M-12.5 13 V4 Q-9 -7 4 -6.5 Q19 -5 21.5 7 V13 Z"/>`
+    + `<circle cx="13.5" cy="3.4" r="1.8" fill="${INK}"/><path ${ln(INK, 1.8)} d="M18.6 6.4 l2.2 1.4"/>`
+    + `<rect ${st('#fbe3f1', 2.2)} x="-14" y="11.5" width="37.5" height="5.4" rx="2.4"/>`);
 const feet = (body, xbody) => p => { const [l, r, k] = FEET[p], b = p === 'X' ? xbody : body; return at(l[0], l[1], 0, k, b, -1) + at(r[0], r[1], 0, k, b); };
 
 // The catalogue, in the picker's order: each piece's name, its spot and its drawing for a side.
@@ -118,13 +232,28 @@ export const GEAR_ITEMS = {
   tophat: { name: 'Top hat', spot: 'head', draw: head(TOPHAT) },
   cowboy: { name: 'Cowboy hat', spot: 'head', draw: head(COWBOY, -3.5) },
   beanie: { name: 'Beanie', spot: 'head', draw: head(BEANIE) },
+  wizard: { name: 'Wizard hat', spot: 'head', draw: head(WIZARD) },
+  chef: { name: 'Chef hat', spot: 'head', draw: head(CHEF, -1) },
   glasses: { name: 'Glasses', spot: 'face', draw: glasses },
   shades: { name: 'Shades', spot: 'face', draw: shades },
+  monocle: { name: 'Monocle', spot: 'face', draw: monocle },
+  stars: { name: 'Star specs', spot: 'face', draw: starglasses },
+  goggles: { name: 'Goggles', spot: 'face', draw: goggles },
   scarf: { name: 'Scarf', spot: 'neck', draw: scarf },
   bowtie: { name: 'Bow tie', spot: 'neck', draw: bowtie },
+  necktie: { name: 'Necktie', spot: 'neck', draw: necktie },
+  bandana: { name: 'Bandana', spot: 'neck', draw: bandana },
+  medal: { name: 'Medal', spot: 'neck', draw: medal },
   mitts: { name: 'Mittens', spot: 'hands', draw: mitts },
+  boxing: { name: 'Boxing gloves', spot: 'hands', draw: hands(BOXING) },
+  gloves: { name: 'Toon gloves', spot: 'hands', draw: hands(GLOVE) },
+  poms: { name: 'Pom-poms', spot: 'hands', draw: hands(POM, 1.12, .98) },
+  foam: { name: 'Foam fingers', spot: 'hands', draw: hands(FOAM, .9, .8) },
   boots: { name: 'Boots', spot: 'feet', draw: feet(BOOT, XBOOT) },
   sneakers: { name: 'Sneakers', spot: 'feet', draw: feet(SNEAKER, XSNEAKER) },
+  skates: { name: 'Roller skates', spot: 'feet', draw: feet(SKATE, XSKATE) },
+  flippers: { name: 'Flippers', spot: 'feet', draw: feet(FLIPPER, XFLIPPER) },
+  slippers: { name: 'Bunny slippers', spot: 'feet', draw: feet(SLIPPER, XSLIPPER) },
 };
 export const gearIds = spot => Object.keys(GEAR_ITEMS).filter(i => GEAR_ITEMS[i].spot === spot);
 

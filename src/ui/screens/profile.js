@@ -131,11 +131,18 @@ export function renderProfGear() {
     const it = GEAR_ITEMS[id], on = look[it.spot] === id;
     return `<button class="gcard${on ? ' on' : ''}" data-act="gear-set" data-item="${id}"${dis} role="radio" aria-checked="${on}" aria-label="${it.name}">${ghost(gearSvg('O', { [it.spot]: id }))}<b>${it.name}</b></button>`;
   };
-  // One row a class (hat, glasses, neck, hands, shoes): None first, then its pieces; one of them is always the pick.
-  const row = s => `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><i class="gcap" aria-hidden="true">${SPOT_NAMES[s]}</i><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('')}<b>None</b></button>${gearIds(s).map(card).join('')}</div>`;
+  // A tab a class (hat, glasses, neck, hands, shoes; December 2026, five pieces each: one class on show at a time, so
+  // the page still fits a screen), a dot on a tab whose class is worn; under them that class's cards, None first: one
+  // of the six is always the pick.
+  const s = GEAR_SPOTS.includes(gearTab) ? gearTab : GEAR_SPOTS[0];
+  const tabs = `<div class="gtabs" role="tablist" aria-label="Accessory type">${GEAR_SPOTS.map(t => `<button class="gtab${t === s ? ' on' : ''}" role="tab" aria-selected="${t === s}" data-act="gear-tab" data-spot="${t}"${look[t] ? ` aria-label="${SPOT_NAMES[t]}, wearing ${GEAR_ITEMS[look[t]].name}"` : ''}><b>${SPOT_NAMES[t]}</b>${look[t] ? '<i class="gdot" aria-hidden="true"></i>' : ''}</button>`).join('')}</div>`;
+  const row = `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('')}<b>None</b></button>${gearIds(s).map(card).join('')}</div>`;
   return page(toHub(p), 'Your look', '',
-    `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="grows">${GEAR_SPOTS.map(row).join('')}</div>${prem ? '' : '<p class="bub gearhint gearprem">Go premium to dress up your X and O.</p>'}`, 'profgear');
+    `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="grows">${tabs}${row}</div>${prem ? '' : '<p class="bub gearhint gearprem">Go premium to dress up your X and O.</p>'}`, 'profgear');
 }
+// Which class Your look shows (kept while the page is open; a tap on a tab: ui/input.js gear-tab).
+let gearTab = GEAR_SPOTS[0];
+export function setGearTab(t) { if (!GEAR_SPOTS.includes(t)) return false; gearTab = t; return true; }
 export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends', 'profgear'];
 const page = (backHtml, title, sub, body, keep, after = '') => `<main class="scr setup acct-scr prof-scr cc calm">
     <div class="bar">${backHtml}<div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>
