@@ -15,20 +15,25 @@
 // One screen (December 2026, Jared): both ballots fit with no scrolling, down to an iPhone SE: a candidate is a row (its
 // picture at the left, its title over Vote and Playtest side by side at the right), no VS burst, the bar one line with a
 // percent at each end ("No votes yet" on the grey bar itself); closed, the burst sits at the row's end.
+// Cards (December 2026, Jared: more room for the picture and name): the two games of a vote stand side by side as cards of
+// the lineup's kind, the picture big over the name; a tap turns one over (ui/lineup.js voteCard, flipCard) to the game's
+// line, its luck-to-skill meter and its Race or Head-to-head tag. Vote and Playtest sit under each card, and the bar
+// names the game at each end. Still one screen, no scrolling.
+// Not a member (December 2026, Jared): the very same screen, Vote and Playtest too; a tap on either opens the Go
+// premium card (ui/premium.js: "Go premium to vote", a Go premium button), nothing is cast.
 import { INFO } from '../games/index.js';
 import { isPremium } from '../net/accounts.js';
 import { serverNow } from '../net/connect.js';
 import { premiumVisible } from '../net/releases.js';
 import { closeWords, liveWords, vote, voteNow, watchVotes } from '../net/votes.js';
 import { esc } from './app.js';
-import { softName } from './board.js';
 import { rays } from './comic.js';
 import { fxAttr } from './fx.js';
-import { preview } from './lineup.js';
+import { preview, resetFlip, voteCard } from './lineup.js';
 
 // The fixed words (registered in scripts/help-text.js).
 export const VOTE_WORDS = { title: 'Weekly vote', add: 'Which game comes in?', leave: 'Which game leaves?', in: 'In', out: 'Out', vote: 'Vote', mine: 'Voted', test: 'Playtest', none: 'No votes yet',
-  prem: 'Go premium to vote', win: 'Winner!', outWin: 'Voted out!', results: 'Results', voting: 'Vote', coming: 'Coming in', leaving: 'Leaving' };
+  win: 'Winner!', outWin: 'Voted out!', results: 'Results', voting: 'Vote', coming: 'Coming in', leaving: 'Leaving' };
 const KINDS = ['add', 'leave'];
 const count = (v, k, t) => Math.max(0, Number(v.tally[k] && v.tally[k][t]) || 0);
 // The time left until the close, coarse: "2d 4h left", "5h left", "12 min left", "Closing now".
@@ -61,21 +66,24 @@ export function voteButton() {
 // ----- the screen -----
 export let votesOpen = false;
 let openAt = 0;
-export function setVotesOpen(v) { votesOpen = !!v; if (votesOpen) openAt = performance.now(); }
-const name = t => softName(esc(INFO[t] ? INFO[t].name : t));
+export function setVotesOpen(v) { votesOpen = !!v; resetFlip(); if (votesOpen) openAt = performance.now(); }
 function cand(v, kind, t, side) {
   const open = v.phase === 'open', mine = v.ballot[kind] === t, done = v.done && v.done[kind], won = !!done && done.win === t, lost = !!done && !won;
   // (the tick is always in the box, unseen unless picked: a vote then changes no element, so the redraw keeps the page's own elements, ui/render.js KEEP_BOARDS, and its scroll)
   const TICK = '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const acts = !open || !isPremium() ? '' : `<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}"${vote.busy ? ' disabled' : ''} role="radio" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${TICK}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button><button class="pn w vttry" data-act="vote-try" data-t="${t}"><b>${VOTE_WORDS.test}</b></button>`;
-  // (December 2026, Jared: the squares were busy. The title first, plain; the picture; ONE panel, Vote; Playtest a quiet link.)
-  return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><b class="vtname">${name(t)}</b><div class="vtart"><div class="lusm">${preview(t)}</div>${won ? `<i class="vtwin" aria-hidden="true"><span>${kind === 'leave' ? VOTE_WORDS.outWin : VOTE_WORDS.win}</span></i>` : ''}</div>${acts ? `<span class="vtacts">${acts}</span>` : ''}</li>`;
+  // (never disabled while a vote is on its way: the tick can be moved at once, net/votes.js castVote)
+  const acts = !open ? '' : `<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}" role="radio" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${TICK}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button><button class="pn w vttry" data-act="vote-try" data-t="${t}"><b>${VOTE_WORDS.test}</b></button>`;
+  // The game is a card of the lineup's kind: its picture big over its name; a tap turns it over to the game's line, its luck-to-skill meter and its Race or Head-to-head tag.
+  const front = `<span class="lufin"><div class="lusm">${preview(t)}</div><b class="vtname">${esc(INFO[t] ? INFO[t].name : t)}</b><i class="vtflip" aria-hidden="true">${FLIP}</i>${won ? `<i class="vtwin" aria-hidden="true"><span>${kind === 'leave' ? VOTE_WORDS.outWin : VOTE_WORDS.win}</span></i>` : ''}</span>`;
+  return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><div class="vtcard">${voteCard(t, front)}</div>${acts ? `<span class="vtacts">${acts}</span>` : ''}</li>`;
 }
+const FLIP = '<svg viewBox="0 0 24 24"><path d="M5 9a8 8 0 0 1 14-2M19 15a8 8 0 0 1-14 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19.5 2.5V7.5h-5M4.5 21.5V16.5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function ballot(v, kind, k) {
   const pr = v.plan[kind], a = count(v, kind, pr.a), b = count(v, kind, pr.b), all = a + b, pa = all ? Math.round(100 * a / all) : 50, pb = 100 - pa;
   const done = v.done && v.done[kind], nm = t => esc(INFO[t] ? INFO[t].name : t);
-  const tug = `<div class="vttug${all ? '' : ' none'}" role="img" aria-label="${all ? `${nm(pr.a)} ${pa}%, ${nm(pr.b)} ${pb}%` : VOTE_WORDS.none}"><span class="vtbar"><i class="a" style="flex-grow:${all ? Math.max(a, all * 0.04) : 1}"></i><i class="b" style="flex-grow:${all ? Math.max(b, all * 0.04) : 1}"></i></span>
-      <span class="vtnums" aria-hidden="true">${all ? `<span class="a"><b>${pa}%</b></span><span class="b"><b>${pb}%</b></span>` : `<span class="z">${VOTE_WORDS.none}</span>`}</span></div>`;
+  // The bar says which game is which (Jared): each end's game named over it beside a chip of its colour, with its percent.
+  const tug = `<div class="vttug${all ? '' : ' none'}" role="img" aria-label="${all ? `${nm(pr.a)} ${pa}%, ${nm(pr.b)} ${pb}%` : VOTE_WORDS.none}"><span class="vtnums" aria-hidden="true"><span class="a"><i></i><em>${nm(pr.a)}</em>${all ? `<b>${pa}%</b>` : ''}</span><span class="b">${all ? `<b>${pb}%</b>` : ''}<em>${nm(pr.b)}</em><i></i></span></span>
+      <span class="vtbar"><i class="a" style="flex-grow:${all ? Math.max(a, all * 0.04) : 1}"></i><i class="b" style="flex-grow:${all ? Math.max(b, all * 0.04) : 1}"></i>${all ? '' : `<span class="z">${VOTE_WORDS.none}</span>`}</span></div>`;
   const head = done ? `${kind === 'add' ? VOTE_WORDS.coming : VOTE_WORDS.leaving}: ${nm(done.win)}` : VOTE_WORDS[kind];
   return `<section class="vtballot ${kind}" style="--k:${k}"><h2 class="vtq"><i class="vtkind">${kind === 'add' ? VOTE_WORDS.in : VOTE_WORDS.out}</i><span>${head}</span></h2>
     <ul class="vtl">${cand(v, kind, pr.a, 'a')}${cand(v, kind, pr.b, 'b')}</ul>${tug}</section>`;
@@ -86,12 +94,11 @@ export function renderVotes(screen) {
   const m = voteMenu(), v = m && m.v;
   if (!v) { votesOpen = false; return ''; }                             // (premium hidden again, or the result gone live: nothing to show)
   const open = v.phase === 'open';
-  const when = open ? `<b class="vtleft">${leftWords(v.times.close - serverNow())}</b><span>${closeWords(v)}</span>` : `<b class="vtleft">${VOTE_WORDS.results}</b><span>${liveWords(v)}</span>`;
-  const prem = open && !isPremium() ? `<p class="vtprem">${VOTE_WORDS.prem}</p>` : '';
+  const when = open ? `<b class="vtleft">${leftWords(v.times.close - serverNow())}</b><span>${closeWords(v).replace(/^Voting c/, '<i class="vtlong">Voting </i><u>c</u>')}</span>` : `<b class="vtleft">${VOTE_WORDS.results}</b><span>${liveWords(v)}</span>`;
   return `<div class="lupage vtpage cc loud" role="dialog" aria-modal="true" aria-label="${VOTE_WORDS.title}"${fxAttr(Math.round(openAt))}><div class="luback" aria-hidden="true">${rays()}</div>
     <div class="luhead"><h1 class="lutitle ccpunch"><span>Weekly</span> <span>vote</span></h1><button class="pn y gdone" data-act="votes"><b>Done</b></button></div>
     <div class="lubody" data-keep-scroll="votes">
-      <p class="vtwhen">${when}</p>${prem}
+      <p class="vtwhen">${when}</p>
       ${KINDS.filter(k => v.plan[k]).map((k, i) => ballot(v, k, i)).join('')}
       ${vote.msg ? `<p class="vtmsg" role="status">${esc(vote.msg)}</p>` : ''}
     </div></div>`;
