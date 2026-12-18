@@ -1401,6 +1401,19 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 /* Settings signed in (the Leaderboard row added December 2026) still fits a short phone with no scrolling: rows closer under 700px tall. */
 @media (max-height: 700px) { .cc.settings-scr .settings { gap: 5px; } .cc.settings-scr .settings .build { margin-top: 6px; }
   .cc.settings-scr .sethelp { flex-wrap: nowrap; gap: 12px; } .cc.settings-scr .sethelp .btn { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 14px !important; white-space: nowrap; } }
+.cc.settings-scr .sethelp.sethistory { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cc.settings-scr .sethelp.sethistory .btn {
+  min-width: 0; height: auto; padding: 4px; font-size: 14px !important; line-height: 1.1; text-align: center; white-space: normal;
+}
+@media (max-height: 600px) {
+  .cc.settings-scr { gap: 4px; }
+  .cc.settings-scr > .bar { height: 48px; }
+  .settings-scr .setup-box .settings { gap: 0; margin: 2px auto; }
+  .cc.settings-scr .setrow .pk { height: 44px; min-height: 44px; }
+  .cc.settings-scr .setvol { margin: 0; }
+  .cc.settings-scr .acctrow { padding-top: 0; }
+  .cc.settings-scr .sethelp, .cc.settings-scr .settings .build { margin-top: 0; }
+}
 
 /* Premium, ui/premium.js. Keep the storefront's own price and currency legible, even when it wraps. */
 #app > .premask .card { width: min(92vw, 380px); max-height: 98%; overflow-y: auto; touch-action: pan-y;
@@ -1423,10 +1436,19 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
   .flash.premask .card p { font-size: 15px; }
   .flash.premask .card h2 { font-size: 24px; }
 }
-/* What's new (December 2026, ui/news.js): the admin's message, once a device, over the main menu */
+/* What's new (ui/news.js): the admin's message over the main menu and the list of recent updates. */
 #app > .newsask .card { max-width: min(92vw, 420px); }
 .newsask h2 { overflow-wrap: anywhere; }
-.newsask .newsbody { white-space: pre-line; text-align: left; overflow-wrap: anywhere; max-height: calc(50 * var(--u)); overflow-y: auto; }
+.newsbody { white-space: pre-line; text-align: left; overflow-wrap: anywhere; }
+.newsask .newsbody { max-height: calc(50 * var(--u)); overflow-y: auto; }
+.flash.newsask .card .row { flex-wrap: wrap; justify-content: center; gap: 8px; }
+.flash.newsask .card .row .btn { flex: 0 1 auto; min-height: 44px; }
+.news-scr .newslist { padding: 8px 6px 14px; }
+.newslist > p, .newslist > button { align-self: center; }
+.newsitem { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; }
+.newsitem h2 { margin: 4px 0 6px; overflow-wrap: anywhere; }
+.newsitem time { color: var(--muted); font-size: 14px; }
+.newsitem p { margin: 0; }
 /* Another player's profile: Block and Report as small quiet links at its foot (Jared, December 2026). */
 .cc .soprofx { display: flex; justify-content: center; gap: 18px; margin: 14px 0 4px; }
 .cc .soprofx .soqlink { min-height: 44px; padding: 10px 8px; background: none; border: 0; box-shadow: none; transform: none; font: 700 14px 'Comic Neue', sans-serif; color: #6b5f55; text-decoration: underline 1.5px; text-underline-offset: 3px; cursor: pointer; }

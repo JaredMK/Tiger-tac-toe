@@ -34,7 +34,7 @@ import { renderGameSheet, renderSetup } from './screens/setup.js';
 import { fitLineupArt, lineupOpen, renderLineup } from './lineup.js';
 import { renderVotes, votesOpen } from './votes.js';
 import { renderPremiumAsk } from './premium.js';
-import { newsMenuShown, newsRedraw, renderNews } from './news.js';
+import { newsMenuShown, newsRedraw, renderNews, renderNewsHistory } from './news.js';
 import { matchStale, renderStale } from './screens/stale.js';
 import { renderWin } from './screens/win.js';
 import { aimTail, renderHeader, renderReactDock } from './turnbar.js';
@@ -197,6 +197,7 @@ export function renderMain() {
   if (state.screen === 'login') { warmAccount(); return renderLogin(); }   // (the username's call woken while the player signs in: net/accounts.js)
   if (state.screen === 'howto') return renderHowTo();
   if (state.screen === 'settings') return renderSettings();
+  if (state.screen === 'news-history') return renderNewsHistory();
   if (state.screen === 'username') { warmAccount(); return renderUsername(); }
   if (state.screen === 'find') return renderFind();
   if (state.screen === 'dseek') return renderDailySeek();

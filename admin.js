@@ -1302,17 +1302,17 @@ function findCard() {
     <p class="note">Off: the Find a Match button in the game is greyed out and says "Not available at this time", nobody new joins the queue, and anyone searching is sent back to Play Online. Matches already under way carry on. Play a Friend is not affected.</p></div>`;
 }
 // ---------- What's new (config/news, written by the server's newsPublish; shown by the game: src/ui/news.js) ----------
-let newsDraft = { title: '', body: '' };
+let newsDraft = { title: '', body: '', push: false }, newsEdit = null, newsEditNotice = '';
 function newsCard() {
   const cur = ctl.news && ctl.news.title ? ctl.news : null;
   const when = cur ? new Date(cur.at || cur.id).toLocaleString() : '';
   return `<div class="card ctl" id="newsCard"><div class="row"><h2>What's new</h2></div>
-    <p class="note">A message every player sees once, as a card over the main menu, the next time they open the game or come back to the menu (web, and the iOS app from the build that has it). Publishing a new one replaces the last and shows again everywhere. Not shown on a player's very first visit, and never once it is 30 days old. Plain text: a title up to 60 characters, a message up to 600; blank lines are kept.</p>
-    ${cur ? `<div class="newscur" style="border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:6px 0"><b>Live now</b> <span class="note">(published ${esc(when)})</span><div style="margin-top:4px"><b>${esc(cur.title)}</b></div><div style="white-space:pre-line">${esc(cur.body)}</div><button class="btn" data-act="news-clear" style="margin-top:6px">Take it down</button></div>` : '<p class="note"><b>Nothing live.</b></p>'}
+    <p class="note">Publish a message to show it once over the main menu. Players can read the last 30 days in Settings → What's New. Titles can use up to 60 characters and messages up to 600. Blank lines are kept.</p>
+    ${cur ? `<div class="newscur" style="border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:6px 0"><b>Live now</b> <span class="note">(published ${esc(when)})</span><div style="margin-top:4px"><b>${esc(cur.title)}</b></div><div style="white-space:pre-line">${esc(cur.body)}</div><div class="row" style="margin-top:6px"><button class="btn" data-newsedit="${esc(cur.id)}"${newsEdit ? ' disabled' : ''}>Edit current update</button><button class="btn" data-act="news-clear">Take it down</button></div></div>` : '<p class="note"><b>Nothing live.</b></p>'}
     <div class="fields" style="display:grid;gap:6px">
       <label>Title <input id="newsTitle" maxlength="60" value="${esc(newsDraft.title)}" placeholder="New: Mole Bonk!"></label>
       <label>Message <textarea id="newsBody" maxlength="600" rows="5" placeholder="What changed, in a sentence or two.">${esc(newsDraft.body)}</textarea></label>
-      <label class="sw"><input type="checkbox" id="newsPush"><span>Also send it as a push notification (iOS app)</span></label></div>
+      <label class="sw"><input type="checkbox" id="newsPush"${newsDraft.push ? ' checked' : ''}><span>Also send it as a push notification (iOS app)</span></label></div>
     <p class="note">The push goes to every iPhone with notifications on, except players who switched What's new off in Settings, Notifications. Use it sparingly.</p>
     <div class="row"><button class="btn go" data-act="news-publish">Publish</button></div>${newsHistory()}</div>`;
 }
@@ -1326,29 +1326,79 @@ function newsHistory() {
     const when = esc(new Date(e.at).toLocaleString());
     if (e.clear) return `<tr><td>${when}</td><td colspan="2"><i>Taken down</i></td><td></td><td>${esc(e.email || '')}</td></tr>`;
     const push = !e.push ? 'No' : e.tried == null ? 'Sent' : `Sent to ${e.sent}${e.tried !== e.sent ? ` of ${e.tried}` : ''} device${e.tried === 1 ? '' : 's'}`;
-    return `<tr><td>${when}</td><td><b>${esc(e.title || '')}</b></td><td style="white-space:pre-line;max-width:320px">${esc(e.body || '')}</td><td>${push}</td><td>${esc(e.email || '')}</td></tr>`;
+    return `<tr><td>${when}</td><td><b>${esc(e.title || '')}</b><br><button class="btn sm" data-newsedit="${esc(e.id || e.at)}"${newsEdit ? ' disabled' : ''}>Edit</button></td><td style="white-space:pre-line;max-width:320px">${esc(e.body || '')}</td><td>${push}</td><td>${esc(e.email || '')}</td></tr>`;
   };
   return `<h3 style="margin-top:14px">History <small>${all.length} · ${pushes} push${pushes === 1 ? '' : 'es'}</small></h3>
+    ${newsEditor()}
     <label class="sw"><input type="checkbox" data-newspush${newsPushOnly ? ' checked' : ''}><span>Pushes only</span></label>
     ${rows.length ? `<div style="overflow-x:auto"><table class="tbl" id="newsHist"><thead><tr><th>When</th><th>Title</th><th>Message</th><th>Push</th><th>By</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>` : `<p class="note">${newsPushOnly ? 'No pushes sent yet.' : 'Nothing published yet.'}</p>`}`;
+}
+function newsEditor() {
+  if (!newsEdit) return newsEditNotice ? `<p class="note" role="status">${esc(newsEditNotice)}</p>` : '';
+  const { at, title, body, busy, error } = newsEdit, disabled = busy ? ' disabled' : '';
+  return `<div class="newscur" style="border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:6px 0">
+    <h4>Edit update from ${esc(new Date(at).toLocaleString())}</h4>
+    <div class="fields" style="display:grid;gap:6px">
+      <label>Title <input id="newsEditTitle" maxlength="60" value="${esc(title)}"${disabled}></label>
+      <label>Message <textarea id="newsEditBody" maxlength="600" rows="5"${disabled}>${esc(body)}</textarea></label>
+    </div>
+    ${error ? `<p class="note" role="alert">${esc(error)}</p>` : ''}
+    <div class="row"><button class="btn go" data-act="news-edit-save"${disabled}>${busy ? 'Saving…' : 'Save without notifying'}</button><button class="btn" data-act="news-edit-cancel"${disabled}>Cancel</button></div>
+  </div>`;
+}
+function newsEditOpen(id) {
+  if (newsEdit) return;
+  const e = [ctl.news, ...(ctl.newsLog || [])].find(e => e && !e.clear && String(e.id || e.at) === id);
+  if (!e) return;
+  newsEditNotice = '';
+  newsEdit = { id: Number(id), at: e.at, title: e.title, body: e.body };
+  render();
+  document.getElementById('newsEditTitle')?.focus();
+}
+async function newsEditSave() {
+  if (!newsEdit || newsEdit.busy) return;
+  const edit = newsEdit;
+  const title = edit.title.trim(), body = edit.body.trim();
+  if (!title || !body || /[<>]/.test(title + body)) {
+    edit.error = 'Enter a title and a message in plain text.';
+    render();
+    return;
+  }
+  edit.busy = true;
+  edit.error = '';
+  render();
+  try {
+    const { data } = await fb.fnM.httpsCallable(fb.fns, 'newsEdit')({ id: edit.id, title, body });
+    if (!data?.ok || !data.news) throw new Error('The update could not be edited.');
+    const corrected = data.news;
+    ctl.newsLog = (ctl.newsLog || []).map(e => !e.clear && Number(e.id || e.at) === corrected.id ? { ...e, title: corrected.title, body: corrected.body } : e);
+    if (Number(ctl.news?.id) === corrected.id) ctl.news = corrected;
+    newsEdit = null;
+    newsEditNotice = 'Saved without notifying players.';
+  } catch (e) {
+    edit.busy = false;
+    edit.error = failed(e);
+  }
+  render();
 }
 async function newsPublish(b, clear) {
   const v = id => (document.getElementById(id) || {}).value || '';
   const title = v('newsTitle').trim(), body = v('newsBody').trim(), push = !!(document.getElementById('newsPush') || {}).checked;
   if (!clear) {
-    newsDraft = { title, body };
+    newsDraft = { title, body, push };
     if (!title || !body) { said(b, false, 'Write a title and a message first.'); return; }
     if (/[<>]/.test(title + body)) { said(b, false, 'Plain text only: no < or >.'); return; }
     if (push && !confirm(`Publish and send a push notification to every player's iPhone?\n\n${title}\n${body}`)) return;
-  } else if (!confirm("Take the What's new message down? Devices that have not seen it yet won't.")) return;
+  } else if (!confirm("Remove this update from the pop-up and the players' What's New list?")) return;
   b.disabled = true;
   let r;
   try { r = (await fb.fnM.httpsCallable(fb.fns, 'newsPublish')(clear ? { clear: true } : { title, body, push })).data; }
   catch (e) { said(b, false, failed(e)); return; }
-  if (!clear) newsDraft = { title: '', body: '' };
-  ctl.news = clear ? null : { id: r.id, at: r.id, title, body };
+  if (!clear) newsDraft = { title: '', body: '', push: false };
+  const at = r.at || r.id;
+  ctl.news = clear ? null : { id: r.id, at, title, body };
   const me = (fb.auth && fb.auth.currentUser && fb.auth.currentUser.email) || null;
-  ctl.newsLog = [clear ? { at: Date.now(), email: me, clear: true } : { at: r.id, email: me, title, body, push, sent: r.sent, tried: r.tried }].concat(ctl.newsLog || []);
+  ctl.newsLog = [clear ? { at: Date.now(), email: me, clear: true } : { id: r.id, at, email: me, title, body, push, sent: r.sent, tried: r.tried }].concat(ctl.newsLog || []);
   render(); said(b, true, clear ? 'Taken down' : push ? `Published · push sent to ${r.sent} device${r.sent === 1 ? '' : 's'}` : 'Published');
 }
 // ---------- the leaderboard's launch switch (features/leaderboard, read by the game: net/releases.js lbVisible) ----------
@@ -1699,8 +1749,15 @@ app.addEventListener('click', e => {
   else if (b.dataset.act === 'test-alert') testAlert(b);
   else if (b.dataset.act === 'news-publish') newsPublish(b, false);
   else if (b.dataset.act === 'news-clear') newsPublish(b, true);
+  else if (b.dataset.newsedit !== undefined) newsEditOpen(b.dataset.newsedit);
+  else if (b.dataset.act === 'news-edit-save') newsEditSave();
+  else if (b.dataset.act === 'news-edit-cancel' && !newsEdit?.busy) { newsEdit = null; render(); }
 });
 app.addEventListener('input', e => {
+  if (e.target.id === 'newsTitle') newsDraft.title = e.target.value;
+  if (e.target.id === 'newsBody') newsDraft.body = e.target.value;
+  if (newsEdit && e.target.id === 'newsEditTitle') newsEdit.title = e.target.value;
+  if (newsEdit && e.target.id === 'newsEditBody') newsEdit.body = e.target.value;
   if (e.target.dataset && e.target.dataset.tx) { txInput(e.target); return; }
   if (e.target.dataset && e.target.dataset.txq !== undefined) { txSearch(e.target); return; }
   const d = e.target.dataset || {}, id = d.tq || d.tf;
@@ -1720,7 +1777,8 @@ app.addEventListener('change', e => {
   if (d.gf) { setFilter(d.gf, e.target.type === 'checkbox' ? e.target.checked : e.target.value); return; }   // the page's filters: every page's, kept in this browser
   if (d.tq || d.tf) return;
   if (d.envall !== undefined) { env.all = e.target.checked; render(); return; }
-  if (d.newspush !== undefined) { const v = id => (document.getElementById(id) || {}).value || ''; newsDraft = { title: v('newsTitle'), body: v('newsBody') }; newsPushOnly = e.target.checked; render(); return; }
+  if (e.target.id === 'newsPush') { newsDraft.push = e.target.checked; return; }
+  if (d.newspush !== undefined) { newsPushOnly = e.target.checked; render(); return; }
   if (d.envsel !== undefined || d.envsec !== undefined || d.envselall !== undefined || d.envdir !== undefined) { envCheck(e.target); return; }
   if (d.devex) { devExclude(d.devex, e.target.checked, e.target); return; }
   if (['tmKind', 'tmMins', 'tmInc', 'tmSecs'].includes(e.target.id)) saveTimer();

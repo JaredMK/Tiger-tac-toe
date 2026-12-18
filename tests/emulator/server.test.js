@@ -104,6 +104,52 @@ const recorded = id => until(async () => { const r = await get(`games/${id}/pub/
 test.before(() => Promise.all([put('features/findMatch', true), put('config/timer', { spec: 't30' })]));   // Find Match starts off: on for the suite (its own test switches it off); its timer 30 s a turn, as these tests were written (the match clock's own test sets its own)
 test.after(async () => { for (const app of apps) await deleteApp(app).catch(() => {}); });
 
+test("What's new: admin-only publish and correction, public archive, optional push, and withdrawal", async () => {
+  const boss = await player(null), reader = await player(null), optedOut = await player(null);
+  await authAdmin('update', { localId: boss.uid, customAttributes: JSON.stringify({ admin: true }) });
+  await boss.auth.currentUser.getIdToken(true);
+  await put(`pushTokens/${reader.uid}/phone`, { t: 'reader-token-1234567890' });
+  await put(`pushTokens/${optedOut.uid}/phone`, { t: 'opted-out-token-1234567890' });
+  await put(`prefs/${optedOut.uid}/notify/news`, false);
+  const copy = { title: 'News release', body: 'Three things\n\nRead more here.' };
+  await denied(reader.call('newsPublish', copy), 'a player publishing news');
+  await denied(reader.call('newsEdit', { id: Date.now(), ...copy }), 'a player correcting news');
+  const first = await boss.call('newsPublish', { ...copy, push: true });
+  assert.ok(first.ok && first.tried > 0);
+  const archived = { id: first.id, at: first.at, ...copy };
+  const publicRead = await fetch(`http://${DB_HOST}/newsArchive.json?ns=${NS}&orderBy=%22at%22&startAt=${first.at}`);
+  assert.equal(publicRead.status, 200);
+  assert.deepEqual((await publicRead.json())[first.id], archived);
+  await denied(reader.read('admin/newsLog'), 'a player reading private news history');
+  await denied(boss.write(`newsArchive/${first.id}`, archived), 'an admin writing the archive directly');
+  await denied(boss.write('config/news', archived), 'an admin writing the current popup directly');
+
+  const pushPath = `pushTest/${reader.uid}/n${first.id}`;
+  const delivered = await get(pushPath);
+  assert.equal(delivered.title, copy.title);
+  assert.equal(await get(`pushTest/${optedOut.uid}/n${first.id}`), null);
+  const originalLog = await boss.read(`admin/newsLog/${first.id}`);
+  const revised = { ...archived, title: 'Fixed release name' };
+  assert.deepEqual(await boss.call('newsEdit', { ...revised, push: true }), { ok: true, current: true, news: revised });
+  assert.deepEqual(await reader.read('config/news'), revised);
+  assert.deepEqual(await reader.read(`newsArchive/${first.id}`), revised);
+  assert.deepEqual(await get(pushPath), delivered);
+  assert.deepEqual(await boss.read(`admin/newsLog/${first.id}`), { ...originalLog, title: revised.title });
+
+  const second = await boss.call('newsPublish', { ...copy, title: 'Next update' });
+  assert.notEqual(second.id, first.id);
+  assert.equal(await get(`pushTest/${reader.uid}/n${second.id}`), null);
+  await boss.call('newsPublish', { clear: true });
+  assert.equal(await reader.read('config/news'), null);
+  assert.equal(await reader.read(`newsArchive/${second.id}`), null);
+  assert.deepEqual(await reader.read(`newsArchive/${first.id}`), revised);
+  assert.equal((await boss.call('newsEdit', { id: second.id, ...copy })).current, false);
+  assert.equal(await reader.read(`newsArchive/${second.id}`), null);
+  assert.equal(await boss.read(`admin/newsLog/${second.id}/title`), copy.title);
+  await put(`pushTokens/${reader.uid}`, null);
+  await put(`pushTokens/${optedOut.uid}`, null);
+});
+
 /* ===================================== accounts ===================================== */
 test('usernames: the format, the profanity filter, unique regardless of case, and only once', async () => {
   const p = await player('Alice_01');

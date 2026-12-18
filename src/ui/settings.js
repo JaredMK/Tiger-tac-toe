@@ -11,6 +11,7 @@ import { accountRow, deleteDialog } from './screens/account-row.js';
 import { canVibrate, setVibOn, vibOn } from '../net/platform.js';
 import { app } from './app.js';
 import { APP_VERSION, SUPPORT_EMAIL } from './config.js';
+import { DEMO } from './demo.js';
 import { setPace } from './pace.js';
 import { render } from './render.js';
 import { CHEV } from './art.js';
@@ -26,7 +27,8 @@ const volPct = () => Math.round(SND.volume * 100);
 // its own button) and Contact support (an email to SUPPORT_EMAIL; the app hands mailto: links to Mail).
 const supportHref = () => `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Tic Tac Chaos support')}&body=${encodeURIComponent(`\n\n(Build ${APP_VERSION})`)}`;
 export function settingsBody(o) {
-  const help = `<div class="sethelp">${o && o.report ? `<button class="btn repset" data-act="${o.reportAct || 'set-report'}">Report a problem</button>` : ''}<a class="btn support" href="${supportHref()}" aria-label="Contact support by email">Contact support</a></div>`;
+  const news = o && o.news && !DEMO;
+  const help = `<div class="sethelp${news ? ' sethistory' : ''}">${news ? `<button class="btn" data-act="news-history">What's new</button>` : ''}${o && o.report ? `<button class="btn repset" data-act="${o.reportAct || 'set-report'}">Report a problem</button>` : ''}<a class="btn support" href="${supportHref()}" aria-label="Contact support by email">Contact support</a></div>`;
   return `<div class="settings">${row('Sound', pick('set-sound', 'on', !SND.muted, 'On') + pick('set-sound', 'off', SND.muted, 'Off'))}
     ${row('Volume', `<input id="setvol" class="setvol" type="range" min="0" max="100" step="5" value="${volPct()}" aria-label="Volume"${SND.muted ? ' disabled' : ''}><b class="volnum" aria-hidden="true">${volPct()}</b>`, 'vol')}
     ${row('Animation', pick('anim-set', 'normal', ANIM.mode !== 'speed', 'Normal') + pick('anim-set', 'speed', ANIM.mode === 'speed', 'Speed'))}
@@ -52,7 +54,7 @@ export function renderSettings() {
   return `<main class="scr setup settings-scr cc calm">
     <div class="bar"><button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>
       <div class="ttl"><b>Settings</b></div></div>
-    <div class="setup-box">${settingsBody({ report: true, account: true })}</div>${loggedIn() ? deleteDialog() : ''}</main>`;
+    <div class="setup-box">${settingsBody({ report: true, account: true, news: true })}</div>${loggedIn() ? deleteDialog() : ''}</main>`;
 }
 // A choice made here: on this device at once, on the account too (fromAccount: the account's own, arriving).
 export function setSound(on, fromAccount) {

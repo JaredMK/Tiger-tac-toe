@@ -139,9 +139,10 @@ export function init() {
 }
 // A read past the SDK's connection (plain HTTP, this account's token): what the database holds now, even while the
 // SDK's socket is dead without its knowing (it notices only after its keepalive fails, a minute or so). null: no answer.
-export async function restGet(path, ms) {
+export async function restGet(path, ms, query) {
   const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
   const q = [hook && hook.emulator ? `ns=${c.projectId}-default-rtdb` : null];
+  if (query) q.push(new URLSearchParams(query).toString());
   if (fb && fb.auth && fb.auth.currentUser) q.push('auth=' + encodeURIComponent(await fb.auth.currentUser.getIdToken()));
   const url = (hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}` : c.databaseURL) + `/${path}.json?` + q.filter(Boolean).join('&');
   const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(ms || 4000) });

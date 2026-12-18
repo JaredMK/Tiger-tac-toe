@@ -5,8 +5,11 @@
 // kept on the device and used at once), and again whenever the main menu is shown (at most every NEWS_EVERY_MS). Seen is
 // this device's own (KEY + '.newsSeen', the message's id). Never on a first visit (the message is marked seen there: a new
 // player gets no old news), in the browser checks (the onboarding's quiet), in the offline demo, or once NEWS_MAX_AGE_MS old.
+// Settings and the popup open the last 30 days of public newsArchive, fetched afresh so removed posts stay out of the list.
+import { configured, restGet } from '../net/connect.js';
 import { fetchAttConfig } from './attention.js';
-import { esc, state } from './app.js';
+import { commit, esc, state } from './app.js';
+import { CHEV } from './art.js';
 import { KEY } from './config.js';
 import { DEMO } from './demo.js';
 import { firstVisit, obState } from './onboard.js';
@@ -15,21 +18,24 @@ export const NEWS_EVERY_MS = 60000;                 // the menu reads it again a
 export const NEWS_MAX_AGE_MS = 30 * 86400000;       // a message older than 30 days is never shown
 const SEEN_KEY = KEY + '.newsSeen';
 let news = null, readAt = Date.now();                // (read with the other settings as the page starts: main.js loadConfigs)
+let archive = null, archiveError = false, archiveRead = 0, historyFrom = 'settings';
 let render = () => {};                               // (ui/render.js hands its render over: no import of it here, kept light at load)
 export const newsRedraw = f => { render = f; };
 
 // A message as stored, or null: its id a number, a title and a body of plain text.
 export function newsOf(v) {
-  if (!v || typeof v !== 'object' || !(Number(v.id) > 0)) return null;
+  if (!v || typeof v !== 'object') return null;
+  const id = Number(v.id), at = Number(v.at) || id;
+  if (!Number.isSafeInteger(id) || id <= 0 || !Number.isFinite(new Date(at).getTime()) || at <= 0) return null;
   const title = typeof v.title === 'string' ? v.title.trim() : '', body = typeof v.body === 'string' ? v.body.trim() : '';
   if (!title || !body) return null;
-  return { id: Number(v.id), title: title.slice(0, 60), body: body.slice(0, 600), at: Number(v.at) || Number(v.id) };
+  return { id, title: title.slice(0, 60), body: body.slice(0, 600), at };
 }
 export function setNews(v) {
-  const id = n => (n ? n.id : 0);
-  const was = id(newsPending());
+  const was = newsPending();
   news = newsOf(v);
-  if (id(newsPending()) !== was && state.screen === 'menu') render();
+  const next = newsPending();
+  if (state.screen === 'menu' && JSON.stringify(next) !== JSON.stringify(was)) render();
 }
 const seenId = () => { try { return Number(localStorage.getItem(SEEN_KEY)) || 0; } catch (e) { return 0; } };
 const markSeen = id => { try { localStorage.setItem(SEEN_KEY, String(id)); } catch (e) { /* no storage: shown once this visit */ } seenNow = id; };
@@ -51,13 +57,63 @@ export function newsMenuShown() {
 }
 export function newsDone() { if (news) markSeen(news.id); render(); }
 
+export function openNewsHistory(from) {
+  if (DEMO) return;
+  if (from === 'menu' && news) markSeen(news.id);
+  historyFrom = from;
+  state.screen = 'news-history';
+  const loading = refreshNewsHistory();
+  commit();
+  return loading;
+}
+
+export async function refreshNewsHistory() {
+  if (DEMO || state.screen !== 'news-history') return;
+  const read = ++archiveRead;
+  archive = null;
+  archiveError = false;
+  try {
+    if (!configured()) throw new Error('News unavailable');
+    const raw = await restGet('newsArchive', 4000, {
+      orderBy: JSON.stringify('at'), startAt: Date.now() - NEWS_MAX_AGE_MS,
+    });
+    // During rollout, the latest popup can predate the archive. Use a fresh read only after a successful empty archive.
+    const entries = raw === null ? [await restGet('config/news', 4000)] : Object.values(raw);
+    if (read === archiveRead) archive = entries.map(newsOf).filter(Boolean).sort((a, b) => b.at - a.at || b.id - a.id);
+  } catch (e) {
+    if (read === archiveRead) archiveError = true;
+  }
+  if (read === archiveRead && state.screen === 'news-history') render();
+}
+
+export function renderNewsHistory(now = Date.now()) {
+  const back = historyFrom === 'menu' ? 'Menu' : 'Settings';
+  const entries = archive?.filter(n => now - n.at <= NEWS_MAX_AGE_MS);
+  const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+  return `<main class="scr setup news-scr cc calm">
+    <div class="bar"><button class="back" data-act="${historyFrom}" aria-label="Back to ${back}">${CHEV}${back}</button>
+      <div class="ttl"><b>What's new</b></div></div>
+    <div class="setup-box newslist" data-keep-scroll="news-history">${archiveError
+      ? '<p role="status">Couldn’t load recent updates.</p><button class="btn" data-act="news-retry">Try again</button>'
+      : !entries ? '<p role="status">Loading recent updates…</p>'
+      : !entries.length ? '<p role="status">No updates in the last 30 days.</p>'
+      : entries.map(n => `<article class="newsitem"><time datetime="${new Date(n.at).toISOString()}">${esc(dates.format(n.at))}</time>
+        <h2>${esc(n.title)}</h2><p class="newsbody">${esc(n.body)}</p></article>`).join('')}
+    </div></main>`;
+}
+
 // The card over the main menu (ui/render.js, the menu alone; never over the lineup, a question or the busy overlay).
 export function renderNews(screen, covered) {
   const n = screen === 'menu' && !covered ? newsPending() : null;
   if (!n) return '';
   return `<div class="flash pause ask newsask" role="dialog" aria-modal="true" aria-label="What's new"><div class="card"><h2>${esc(n.title)}</h2>
     <p class="newsbody">${esc(n.body)}</p>
-    <div class="row"><button class="btn go" data-act="news-ok" autofocus>Got it</button></div></div></div>`;
+    <div class="row"><button class="btn go" data-act="news-ok" autofocus>Got it</button>
+    <button class="btn" data-act="news-recent">See recent updates</button></div></div></div>`;
 }
 // (the tests)
-export function _newsReset() { news = null; readAt = Date.now(); seenNow = 0; try { localStorage.removeItem(SEEN_KEY); } catch (e) { /* none */ } }
+export function _newsReset() {
+  news = null; readAt = Date.now(); seenNow = 0;
+  archive = null; archiveRead++; archiveError = false; historyFrom = 'settings';
+  try { localStorage.removeItem(SEEN_KEY); } catch (e) { /* none */ }
+}

@@ -95,6 +95,7 @@ S.quitTypes(E.TYPES.concat(E.OLD_TYPES));   // (the mini-games a match's quit fa
 const B = require('./bots.js');
 const ML = require('./matchLogRules.js');
 const ENV = require('./envRules.js');
+const NEWS = require('./news.js');
 
 setGlobalOptions({ region: 'us-central1', maxInstances: 10, memory: '256MiB' });
 const cfg = JSON.parse(process.env.FIREBASE_CONFIG || '{}');
@@ -102,6 +103,8 @@ const projectId = cfg.projectId || process.env.GCLOUD_PROJECT;
 admin.initializeApp({ databaseURL: `https://${projectId}-default-rtdb.firebaseio.com` });   // the project's default database (the emulator too: same name)
 const db = admin.database();
 const premium = require('./premium.js');
+let newsWriter;
+const newsStore = NEWS.store(db, () => (newsWriter ??= NEWS.writerApp(admin)).database());
 
 const STALE_MS = 15000;          // a searcher that has not checked in for this long has left the queue
 
@@ -1688,28 +1691,34 @@ async function applyVotes(t) {
   return n;
 }
 
-// What's new (December 2026, Jared's ask; ui/news.js): the admin's message, written to config/news (public read; no phone
-// writes it), shown once on every device over the main menu. { title, body, push } publishes (a fresh id: every device shows
-// it once more), { clear: true } takes it down. push (off unless the admin ticks it) also sends it as a notification to every
-// app with a token, but for players who switched What's new off (prefs/{uid}/notify/news false); the tap opens the menu.
-// Plain text only (no < or >), title 1-60, body 1-600; logged in admin/newsLog.
-const NEWS_TITLE = 60, NEWS_BODY = 600;
-const newsText = (v, max) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : '');
+// What's new (ui/news.js): publish a new popup and archive entry, withdraw the current one, or correct a publication
+// in place. Only publishing with push enabled sends a notification (respecting prefs/{uid}/notify/news).
+function newsCopy(data) {
+  const copy = NEWS.copyOf(data);
+  if (!copy) throw new HttpsError('invalid-argument', `A title of 1-${NEWS.TITLE_MAX} and a message of 1-${NEWS.BODY_MAX} characters, plain text.`);
+  return copy;
+}
 exports.newsPublish = onCall(CALL, async req => {
-  const uid = needAdmin(req), d = req.data || {}, t = now();
-  const email = (req.auth && req.auth.token && req.auth.token.email) || null;
-  if (d.clear) { await db.ref().update({ 'config/news': null, [`admin/newsLog/${t}`]: { at: t, uid, email, clear: true } }); return { ok: true, cleared: true }; }
-  const title = newsText(d.title), body = newsText(d.body);
-  if (!title || title.length > NEWS_TITLE || !body || body.length > NEWS_BODY || /[<>]/.test(title + body)) throw new HttpsError('invalid-argument', `A title of 1-${NEWS_TITLE} and a message of 1-${NEWS_BODY} characters, plain text.`);
-  const news = { id: t, title, body, at: t };
-  await db.ref().update({ 'config/news': news, [`admin/newsLog/${t}`]: { at: t, uid, email, title, body, push: !!d.push } });
+  const uid = needAdmin(req), d = req.data || {};
+  const actor = { uid, email: req.auth.token.email || null };
+  if (d.clear) { await newsStore.clear(actor); return { ok: true, cleared: true }; }
+  const push = d.push === true;
+  const news = await newsStore.publish(actor, newsCopy(d), push);
   let sent = 0, tried = 0;
-  if (d.push === true) {
+  if (push) {
     ({ sent, tried } = await newsPush(news));
     // The push's outcome on its log entry, for the admin's history (admin.js newsHistory).
-    await db.ref(`admin/newsLog/${t}`).update({ sent, tried, pushAt: now() });
+    await db.ref(`admin/newsLog/${news.id}`).update({ sent, tried, pushAt: now() });
   }
-  return { ok: true, id: t, sent, tried };
+  return { ok: true, id: news.id, at: news.at, sent, tried };
+});
+exports.newsEdit = onCall(CALL, async req => {
+  needAdmin(req);
+  const d = req.data || {}, id = NEWS.idOf(d.id);
+  if (!id) throw new HttpsError('invalid-argument', 'Choose a published update to edit.');
+  const result = await newsStore.edit(id, newsCopy(d));
+  if (!result) throw new HttpsError('not-found', 'That published update could not be found.');
+  return { ok: true, ...result };
 });
 async function newsPush(news) {
   const all = (await db.ref('pushTokens').get()).val() || {};
@@ -2513,6 +2522,7 @@ async function sweep() {
   const logs = await pruneLogs(t, up).catch(e => { logger.error('match log prune', e); return 0; });
   const retired = await pruneRetained(t, up).catch(e => { logger.error('retention prune', e); return 0; });
   if (Object.keys(up).length) await db.ref().update(up);
+  await newsStore.prune().catch(e => logger.error('news archive prune', e));
   if (logs) logger.info('match logs deleted', logs);
   if (retired) logger.info('retention: entries deleted', retired);
   return { timeouts, finished, deleted, botMoves, rooms, retired, drops, scheduled, voted };

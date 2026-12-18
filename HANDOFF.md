@@ -75,7 +75,7 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
   Behind it: weekly votes (admin `#votes` tab; Vote button on the main menu), accessories (`gear/{uid}`, profile → Your look), ★ PRO tag (`pro/{uid}`).
   For StoreKit setup and testing, see `docs/premium-sandbox.md`. The public switch stays Hidden for the sandbox checks.
 - `features/findMatchAdmin`: false on staging (Random opponent live for everyone).
-- `config/news`: What's new popup (admin Settings → What's new).
+- `config/news`: What's New pop-up. Players can read `newsArchive` in Settings → What's New. Admin Settings → What's new → History → Edit saves corrections without notifying players.
 - Release status per game: admin Games page (Released / Testing / Deprioritized, iOS off, Coming soon, Leaving, release dates).
 - Release switches requested in a prompt go in `scripts/set-releases.js` as a new set id (each deploy applies each once).
 
@@ -95,3 +95,4 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 
 - 2026-12-18 | (this file) | HANDOFF.md added | no
 - 2026-12-18 | (this commit) | Added independent lifetime grants for early accounts and staged Apple monthly and lifetime checkout, restore and transaction verification. Check eligibility on staging web and follow docs/premium-sandbox.md on an iPhone for purchases and isolation | yes (checkout and restore)
+- 2026-12-18 | (this commit) | Added 30 days of What's New in Settings and a shortcut on the pop-up. Check that a dismissed post remains in the list and a correction from Admin Settings → What's new → History updates the text without sending a push or showing the pop-up again | yes (player history)

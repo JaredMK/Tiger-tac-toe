@@ -302,6 +302,8 @@ jobs:
       - name: Back-fill lifetime Premium for qualifying staging accounts (once)
         if: env.TARGET == 'staging'
         run: node scripts/backfill-premium.js --project staging --apply --once
+      - name: Back-fill the recent What's New archive (once)
+        run: node scripts/backfill-news.js
       - name: Back-fill records from game history (once)
         if: env.TARGET == 'production'
         run: node scripts/backfill-records.js

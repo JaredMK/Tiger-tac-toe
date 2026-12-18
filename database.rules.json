@@ -456,7 +456,8 @@
         ".read": "auth != null && auth.token.admin === true"
       },
       "newsLog": {
-        ".read": "auth != null && auth.token.admin === true"
+        ".read": "auth != null && auth.token.admin === true",
+        ".write": "auth != null && auth.uid === 'ttc-internal-news-writer' && auth.token.ttcNewsWriter === true"
       },
       "textLog": {
         ".read": "auth != null && auth.token.admin === true",
@@ -547,8 +548,27 @@
         ]
       }
     },
+    "newsArchive": {
+      ".read": true,
+      ".indexOn": ["at"],
+      ".write": "auth != null && auth.uid === 'ttc-internal-news-writer' && auth.token.ttcNewsWriter === true",
+      "$id": {
+        ".validate": "newData.hasChildren(['id', 'at', 'title', 'body'])",
+        "id": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "at": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "title": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60 && !newData.val().matches(/[<>]/)" },
+        "body": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 600 && !newData.val().matches(/[<>]/)" },
+        "$other": { ".validate": false }
+      }
+    },
+    "newsState": {
+      ".write": "auth != null && auth.uid === 'ttc-internal-news-writer' && auth.token.ttcNewsWriter === true && newData.child('rev').isNumber() && newData.child('rev').val() === (data.exists() ? data.child('rev').val() + 1 : 1)"
+    },
     "config": {
       ".read": true,
+      "news": {
+        ".write": "auth != null && auth.uid === 'ttc-internal-news-writer' && auth.token.ttcNewsWriter === true"
+      },
       "text": {
         "$type": {
           ".write": "auth != null && auth.token.admin === true",
