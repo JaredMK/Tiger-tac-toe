@@ -1,7 +1,7 @@
 // The Game lineup (December 2026): a reason to come back. On the main menu's top row, left (so Play never moves), a small
 // skewed panel: a fan of three game previews and GAME LINEUP in Bangers, a NEW burst on its corner while a game is new to
 // either list since this device last opened it (kept on the device, KEY + '.lineup': the lists as last seen; never opened:
-// NEW). Hidden until this device has finished a match (ui/onboard.js matchesDone), so never on a first visit.
+// NEW). On every full menu; never on a first visit (its menu has no top row: ui/screens/menu.js menuTop).
 // A tap opens the lineup over the menu, full screen and loud (the menu's own red and yellow page, its turning rays and
 // halftone): "Coming soon" first, as big cards (the game's art large, its name, a tilted release sticker from the date,
 // core/games.js soonSticker, as this phone's own day has it), popping in one after another; then "In rotation now", a grid
@@ -33,7 +33,6 @@ import { softName } from './board.js';
 import { rays } from './comic.js';
 import { KEY } from './config.js';
 import { fxAttr } from './fx.js';
-import { matchesDone } from './onboard.js';
 
 const LU_KEY = KEY + '.lineup';
 const lu = (() => { try { const v = JSON.parse(localStorage.getItem(LU_KEY) || 'null'); if (v && typeof v === 'object' && v.seen && typeof v.seen === 'object') return { seen: v.seen, nw: v.nw && typeof v.nw === 'object' ? v.nw : {} }; } catch (e) { /* none kept */ } return { seen: null, nw: {} }; })();   // (nw: the new releases seen in the lineup, by type: their release moment)
@@ -45,7 +44,7 @@ const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${Stri
 export const lineupNow = () => lineup(nowReleases(), PLATFORM, t => clientHas(clientInfo(), t), todayStr());
 const keysOf = L => L.now.map(t => 'r:' + t).concat(L.soon.map(t => 's:' + t), (L.leaving || []).map(t => 'l:' + t));   // (a game newly flagged Leaving soon is NEW too)
 // Shown on the menu: once this device has finished a match.
-export const lineupShown = () => matchesDone() >= 1;
+export const lineupShown = () => true;   // (December 2026, Jared: it waited for a match finished on this device, so a player logged in on a new phone or browser had none: now on every full menu; a first visit's menu has no top row, ui/screens/menu.js)
 // NEW: never opened, or a game in a list it was not in when the lineup was last opened.
 export function lineupNew(L = lineupNow()) {
   if (!lu.seen) return true;

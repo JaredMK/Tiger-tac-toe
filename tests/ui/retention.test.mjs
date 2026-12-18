@@ -42,10 +42,12 @@ test('released on a platform: released at all and not switched off there; coming
   assert.ok(!G.lineup(rel, 'web', t => t !== 'ttt').now.includes('ttt'), 'a game this client lacks is left out');
 });
 
-test('the lineup card: hidden before a match is finished here, never on a first visit; a fan of three previews; NEW until opened, and again for a new game', () => {
+test('the lineup card: never on a first visit, on the full menu with no match finished here (a new phone or browser); a fan of three previews; NEW until opened, and again for a new game', () => {
   state.screen = 'menu';
   assert.equal(OB.matchesDone(), 0);
-  assert.doesNotMatch(renderMenu(), /data-act="lineup"/, 'no match finished: no card');
+  assert.doesNotMatch(renderMenu(), /data-act="lineup"/, 'a first visit: no card');
+  OB.firstOver();
+  assert.match(renderMenu(), /class="btn lucard" data-act="lineup"/, 'no match finished here (logged in on a new device): the card');
   OB.matchDone('k1');
   const html = renderMenu();
   assert.match(html, /class="btn lucard" data-act="lineup"/);
