@@ -1,0 +1,96 @@
+# HANDOFF: working on Tic Tac Chaos while Claude is away
+
+Written 2026-12-18 for another AI assistant (ChatGPT / Codex) taking over for a few days.
+Claude will read this file and `git log origin/staging` on return, so **keep the log at the bottom up to date**.
+
+## What this is
+Tic Tac Chaos: tic-tac-toe where every square is a mini-game. Mobile-first web game plus an iOS app (Capacitor, same files),
+Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, no build step in development.
+
+- **`CLAUDE.md` is the authority** on how everything works and the standing rules. It is very long: grep it, don't read it whole.
+  Its "Standing rules", "Adding a mini-game" and "Workflow" sections apply to every change.
+- Staging: https://staging.tictacchaos.com (branch `staging`). Production: https://tictacchaos.com (branch `main`).
+- Admin dashboard: `/admin.html` on either site (sign in with an admin account). Settings there holds the feature switches.
+- `JaredMK/fruit-burger-codon` is an old dev worktree; ignore it. Work only in `JaredMK/Tiger-tac-toe`.
+
+## Working rules (non-negotiable)
+1. **Work on `staging` only.** Commit and push to the `staging` branch (`npm run deploy:staging -- "message"` does both).
+   The Deploy workflow (`.github/workflows/deploy.yml`) then deploys site, functions and rules to staging in about 5 minutes.
+   Staging deploys skip the test jobs, so run the relevant tests yourself first.
+2. **Never push to `main`, never deploy to production, never dispatch a production workflow run.** Production happens only
+   when Jared says the word "release", via `npm run release` (interactive; see Gotchas). If in doubt, don't.
+3. Never run the copy-settings, reset-production, restore or backup workflows unasked.
+4. New mini-games default to **Admin only**. Red and yellow belong to the players (X red, O yellow): never use them for props, hazards or results.
+5. Keep changes scoped to what Jared asked. Don't stop for review unless asked; if something is ambiguous, pick what fits CLAUDE.md and say so.
+6. Clear commit messages (one line saying what changed and why). After each push, tell Jared the staging URL.
+7. If a change alters how something works, update the matching note in `CLAUDE.md` (it is the project's memory).
+8. Player-facing text changed? Run `npm run export:help`. Sound changed? `npm run sound-mix` then `npm test` (never hand-edit `src/audio/mix.js`).
+9. Jared prefers short, plain replies; ask questions rather than assume.
+
+## Tests and checks
+- Setup in a fresh environment: `npm ci` at the root **and** `cd functions && npm ci` (else matter-js / firebase-admin tests fail).
+- `npm test` (3-4 min). One game: `node --test tests/games/<game>.test.js`. UI: `node --test tests/ui/<name>.test.mjs`.
+- Timing tests ("within N ms", Plinko) can flake under load; they pass run alone.
+- Slow simulations: `npm run sim -- <name>` (only for balance changes). Browser checks (Playwright Chromium is needed):
+  `npm run check:headers`, `check:minitext`, `check:minifit`, `check:menu`, `npm run test:flows`.
+- Emulator tests need Java: `npm run test:emulators`.
+- Check a Deploy run: `gh api repos/JaredMK/Tiger-tac-toe/commits/<sha>/check-runs`.
+
+## Gotchas
+- `deploy:staging` refuses if `origin/staging` has commits you lack: `git fetch origin staging && git merge origin/staging`, then deploy again.
+- New mini-game: add its id to the shared lists (see CLAUDE.md "Adding a mini-game"); `tests/core/match.test.js` counts types.
+- Versions: tests compare against each game's `minVersion`; never pin a version number in a test.
+- iOS test requires the Xcode project's version to equal `CLIENT_VERSION` (`src/core/client.js`); regenerate with `npm run ios:build -- production` on a Mac.
+- A UI text change can break `scripts/smoke-emulator.js` text checks: grep it for the old words.
+- `npm run release` (only on "release"): needs Java, `firebase-tools` 14.27.0 installed globally, root and functions `npm ci`,
+  Playwright Chromium. It asks you to type `release` after its prompt. The emulator smoke inside it flakes; the routine path is
+  `SKIP_EMULATOR_SMOKE=1 npm run release`. Its staging-deploy check may get HTTP 401 in the cloud: verify with `gh api ... check-runs`.
+  It can sit idle after the browser checks pass: stop it once the production deploy check is green.
+
+## iOS app
+- The app carries its own copy of the game: a deploy changes nothing on phones until the app is rebuilt.
+- Jared builds on his Mac: `npm run ios:update -- staging` (test what staging has) or `npm run ios:update -- production`
+  (only after a release), then Run in Xcode. Archive/upload to the App Store is **Jared's call only**; never do it unasked.
+- App Store: 1.44.0 is live. 1.45.0 was built from production 162f88d and (re)submitted by Jared; ask him for its status.
+- **Next iOS version: 1.46.0.** `CLIENT_VERSION` in code is still `1.45.0`; bump it (and see CLAUDE.md "Clients") only when a
+  change needs a newer client (a new game, a change to moves or records an older app can't play) or when Jared asks for the 1.46.0 build.
+- Everything waiting for the 1.46.0 build (client changes on staging/prod since the 1.45.0 build):
+  Pool Soccer shot clock; Brick Break time bar centred; Flood grid size and "only colours that grow" (switch on only once players have 1.46.0);
+  Five Letters out-of-guesses (no loss, hearts); Premium foundation; weekly vote screen (hidden); accessories (hidden, 25 pieces, Your look tabs);
+  ★ PRO tag (hidden); Loading-the-match fix; move re-read after a quiet record; Report a problem warm-up; profile hub arrows;
+  stats additions (X and O, winning lines, top 5 friends, head-to-head one line on another player's profile, no record tabs there);
+  Coin Flip without score tallies; Game lineup card on every full menu; vote questions wording.
+
+## Current state (2026-12-18 ~03:45 UTC)
+- Production `main` = **8a6b20b** (released 2026-12-18 ~02:05 UTC).
+- `staging` is 22 commits ahead (tip e243ea3): profile hub arrows, accessories one-per-class then 25 pieces with tabs,
+  stats additions, PRO tag + back-fill, weekly vote card flips and Go premium card, Coin Flip tallies removed,
+  other player's profile tidy-up, lineup card on every menu, vote question wording, admin search box (Ctrl+K).
+  These go to production at Jared's next "release".
+- Staging still has leaderboard simulation data (Sim* accounts). Remove only when Jared says (the "Simulate leaderboard (staging)" workflow, `remove`).
+
+## Feature switches and where things live
+- `features/leaderboard`: leaderboard launch switch (admin Settings → Leaderboard, Hidden / Launched). Hidden on both: only admins see it; ratings record anyway.
+- `features/premium`: premium launch switch (admin Settings → Premium). Hidden. Admin grants premium by username for testing (`premium/{uid}`).
+  Behind it: weekly votes (admin `#votes` tab; Vote button on the main menu), accessories (`gear/{uid}`, profile → Your look), ★ PRO tag (`pro/{uid}`).
+  No payment yet: next step is StoreKit in-app purchase (`goPremium()` hook in `src/ui/premium.js`).
+- `features/findMatchAdmin`: false on staging (Random opponent live for everyone).
+- `config/news`: What's new popup (admin Settings → What's new).
+- Release status per game: admin Games page (Released / Testing / Deprioritized, iOS off, Coming soon, Leaving, release dates).
+- Release switches requested in a prompt go in `scripts/set-releases.js` as a new set id (each deploy applies each once).
+
+## Open items and pending decisions (ask Jared before acting)
+- Premium: pricing leaning $0.99/month or $12.99 lifetime (not final); payment (StoreKit) not started; which accessory pieces he keeps and the tab layout of Your look awaiting his view; in a match the PRO mark is a star on the character (my choice, awaiting his view).
+- Background music: five synthesised loop options made (not in the repo); awaiting his pick. Not built.
+- Colour decisions open: Codebreaker red/yellow pegs, Candy Race red/yellow tiles, Fruit Reels lemon/cherry colours.
+- Analytics concern: 57% of visitors never start a match; D1 retention ~7.7%.
+- `check:headers` and `check:minitext` not re-run since art audit 3.
+
+## Test checklist
+Jared keeps a test checklist at https://claude.ai/artifact/JKMaKgSCZ2paEABg738uuV. You can't edit it:
+list every change in the log below instead (with how to test it), and Claude will add them to the checklist on return.
+
+## Changes while away (append one line per change, newest last)
+Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS build: yes/no`
+
+- 2026-12-18 | (this file) | HANDOFF.md added | no
