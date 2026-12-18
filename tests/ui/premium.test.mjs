@@ -34,3 +34,53 @@ test('a member\'s entry: on, and not past its end', () => {
   A.acct.premium = null;
   assert.equal(A.isPremium(), false);
 });
+
+// The premium tag (December 2026, Jared: "★ PRO" after a member's name wherever a name shows: net/pro.js).
+const P = await import('../../src/net/pro.js');
+test('the premium tag: members only, and nothing while premium is hidden', () => {
+  A.acct.user = { uid: 'me1' };
+  A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 5 });
+  P.proKnown('u2', true); P.proKnown('u3', false);
+  R.setPremiumLive(false); A.acct.admin = false;
+  assert.equal(P.proTag('me1'), '', 'hidden: no tag, not even your own');
+  assert.equal(P.proTag('u2'), '');
+  R.setPremiumLive(true);
+  assert.match(P.proTag('me1'), /class="protag"[^>]*>★ PRO</, 'your own, from your own entry');
+  assert.match(P.proTag('u2'), /★ PRO/, 'another member');
+  assert.equal(P.proTag('u3'), '', 'a free player');
+  assert.equal(P.proTag('u9'), '', 'not read yet (and no server here): none');
+  assert.equal(P.proTag(null), '');
+  A.acct.premium = null;
+  assert.equal(P.proTag('me1'), '', 'premium gone: the tag with it');
+  assert.equal(P.proValue(true), true);
+  assert.equal(P.proValue(2000, 1000), true, 'a subscription not yet over');
+  assert.equal(P.proValue(1000, 2000), false, 'past its end');
+  assert.equal(P.proValue(null), false);
+  P.proReset(); R.setPremiumLive(false); A.acct.user = null;
+});
+
+test('the tag sits by the name: the menu chip, the leaderboard, a profile; a star on the character in a match', async () => {
+  const { state } = await import('../../src/ui/app.js');
+  const M = await import('../../src/ui/screens/menu.js'), L = await import('../../src/ui/screens/leaderboard.js'), T = await import('../../src/ui/turnbar.js'), RM = await import('../../src/net/room.js');
+  R.setPremiumLive(true);
+  A.acct.user = { uid: 'me1' }; A.acct.ready = true; A.acct.profile = { username: 'sam' };
+  A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 5 });
+  P.proKnown('u2', true); P.proKnown('u3', false);
+  state.screen = 'menu';
+  assert.match(M.renderMenu(), /<span>sam<\/span><mark class="protag"/, 'the menu chip');
+  A.acct.premium = null;
+  assert.doesNotMatch(M.renderMenu(), /protag/, 'a free player: a plain chip');
+  L.setLb({ tab: 'all', at: Date.now(), mine: {}, all: [{ uid: 'u2', name: 'pat', elo: 1100, n: 9, rank: 1, at: Date.now() }, { uid: 'u3', name: 'lee', elo: 990, n: 4, rank: 2, at: Date.now() }] });
+  state.screen = 'leaderboard';
+  const lb = L.renderLeaderboard();
+  assert.match(lb, /pat<mark class="protag"/); assert.equal(lb.split('protag').length - 1, 1, 'only the member');
+  state.screen = 'board'; state.online = { kind: 'mm', side: 'X' };
+  RM.setRoom({ pub: { players: { X: { uid: 'me1', name: 'sam' }, O: { uid: 'u2', name: 'pat' } } } });
+  const h = T.renderHeader();
+  assert.equal(h.split('prostar').length - 1, 1, 'the other player\'s star; the name itself untouched');
+  assert.match(h, /tside O[^>]*>.*prostar/s);
+  RM.setRoom({ pub: { players: { X: { uid: 'me1', name: 'sam' }, O: { uid: 'u2', name: 'Computer', bot: true } } } });
+  assert.doesNotMatch(T.renderHeader(), /prostar/, 'never a bot');
+  RM.setRoom(null); state.online = null; state.screen = 'menu'; L.setLb(null);
+  P.proReset(); R.setPremiumLive(false); A.acct.user = null; A.acct.profile = null;
+});

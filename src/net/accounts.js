@@ -22,6 +22,7 @@ import { showNotice } from './moves.js';
 import { guardNew } from '../ui/input.js';
 import { pushStart, pushStop } from './push.js';
 import { gearReset, setMyGear } from './gear.js';
+import { proReset } from './pro.js';
 export let acct = { user: null, profile: null, active: null, ready: false };   // the logged-in player (user null: a guest)
 let acctUnsubs = [];
 export let afterLogin = null;                       // where to go once logged in and named: 'find', 'profile' or 'host'
@@ -157,7 +158,7 @@ export function onAuthUser(u, again) {
   acctUnsubs = [];
   socialReset(); dailyReset();
   acct = { user: uid ? { uid, email: u.email || '' } : null, profile: null, active: null, ready: !uid, admin: false, premium: null };
-  gearReset();
+  gearReset(); proReset();
   rememberAccount(!!uid);
   if (uid) firstOver();                                              // (an account logged in on this phone: never the first visit's menu again, ui/onboard.js)
   const c = cachedMe(); if (c && c.uid !== uid) { cacheMe(null); clearStats(); }    // a guest or another account now: the cached one goes

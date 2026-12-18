@@ -2934,8 +2934,12 @@ test('premium (behind features/premium): the admin grants and takes it by userna
   await denied(m.write(`premium/${m.uid}`, { on: true, via: 'admin', at: 1 }), 'the server\'s to write');
   await denied(m.write('features/premium', true), 'the switch is the admin\'s');
   assert.ok((await boss.call('premiumGrant', { list: true })).members.some(x => x.uid === m.uid && x.name === 'Prem_Mem'), 'listed');
+  assert.equal(await o.read(`pro/${m.uid}`), true, 'the premium tag: anyone signed in sees who is a member (pro/{uid})');
+  await denied(m.write(`pro/${m.uid}`, true), 'the tag is the server\'s to write');
+  await denied(o.write(`pro/${o.uid}`, true), 'nobody gives themselves one');
   assert.equal((await boss.call('premiumGrant', { uid: m.uid, on: false })).on, false);
   assert.equal(await get(`premium/${m.uid}`), null, 'taken away');
+  await until(async () => (await get(`pro/${m.uid}`)) === null, 10000, 'the tag gone with premium (proSync)');
 });
 
 test('accessories (premium): a member dresses up while premium; anyone signed in sees it; a free player cannot; premium taken away takes the look', async () => {

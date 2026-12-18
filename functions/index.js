@@ -306,6 +306,14 @@ exports.releaseAtSync = onValueWritten({ ref: '/releases/{type}' }, async event 
   if (v !== undefined) await db.ref(`releaseAt/${t}`).set(v);
 });
 
+// The premium tag (December 2026, Jared: "★ PRO" after a member's name wherever others see it): premium/{uid} is its
+// owner's alone to read, so its public shadow is pro/{uid} (true, or the moment it ends, ms; any signed-in read, the
+// server's alone to write), kept by this trigger on every write to premium/{uid} (the admin's grant now, a purchase later).
+const proOf = v => (v && v.on === true ? (typeof v.until === 'number' ? v.until : true) : null);
+exports.proSync = onValueWritten({ ref: '/premium/{uid}' }, async event => {
+  await db.ref(`pro/${event.params.uid}`).set(proOf(event.data.after.val()));
+});
+
 // A caller's own id for the limits: the account, or the signed-in guest (a phone signs in, anonymously at least, before
 // it reports anything: no login, no write).
 const TRACK_PER_MIN = 30, DEVLOG_PER_MIN = 60, DEVICES_PER_DAY = 20000, DEVICES_WARN = 0.8;   // new devices a day: a circuit breaker for a script making up ids (December 2026: 500 → 20,000, the admin alerted at 80% and at the cap; to go once App Check is on)
@@ -525,7 +533,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll', 'premium', 'gear']) up[`${node}/${uid}`] = null;
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll', 'premium', 'pro', 'gear']) up[`${node}/${uid}`] = null;
   for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`review/flaggedNames/names/${uid}`] = null;
@@ -1591,6 +1599,9 @@ exports.premiumGrant = onCall(CALL, async req => {
   if (d.list) {
     const all = (await db.ref('premium').get()).val() || {};
     const uids = Object.keys(all).filter(u => all[u] && all[u].on === true);
+    const up = {};
+    uids.forEach(u => { up[`pro/${u}`] = proOf(all[u]); });   // (members from before the premium tag get theirs as the admin's card lists them)
+    if (uids.length) await db.ref().update(up);
     const names = await Promise.all(uids.map(u => db.ref(`users/${u}/username`).get().then(v => v.val())));
     return { ok: true, members: uids.map((uid, i) => ({ uid, name: names[i] || null, via: all[uid].via || 'admin', at: all[uid].at || 0, until: all[uid].until || null })) };
   }

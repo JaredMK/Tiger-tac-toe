@@ -4,6 +4,7 @@
 // board (never moving it: #app > .qpcard is fixed), and a tap anywhere outside the card only closes it (ui/input.js). A computer, a bot or a guest
 // with no profile: no card (the bar's side is not tappable, or the card says so).
 import { acct, connectQuiet, loggedIn } from '../../net/accounts.js';
+import { proTag } from '../../net/pro.js';
 import { fb } from '../../net/connect.js';
 import { room } from '../../net/room.js';
 import { askedMe, isBlocked, isFriend, note, requested } from '../../net/social.js';
@@ -91,7 +92,7 @@ export function renderQuick() {
   // Report: a quiet link under Close, never a button as big as the rest (Jared, December 2026).
   if (u && loggedIn() && acct.user && acct.user.uid !== q.uid) btns.push(`<button class="qprep" data-act="so-report" data-uid="${esc(q.uid)}" data-name="${esc(q.name)}" data-where="game">Report player</button>`);
   return `<div class="flash pause qpcard" role="dialog" aria-label="${esc(q.name)}'s profile"><div class="card">
-    <div class="qphead"><span class="qptoon ${q.side}">${toon(q.side)}</span><h2>${esc(q.name)}</h2></div>
+    <div class="qphead"><span class="qptoon ${q.side}">${toon(q.side)}</span><h2>${esc(q.name)}${proTag(q.uid)}</h2></div>
     ${body}${note && u ? `<p class="qpnote" role="status">${esc(note)}</p>` : ''}
     <div class="row col">${btns.join('')}</div></div></div>`;
 }
