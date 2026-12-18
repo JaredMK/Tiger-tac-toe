@@ -3,7 +3,7 @@
 // is one, the admin alerted); the dialog says "Sending…" and only says "Thanks" once the server has it, else "Not sent"
 // with the note kept to try again. A dialog of its own outside #app: the page's redraws never touch what is being typed.
 import { SND } from '../audio/sound.js';
-import { reportWhere, sendReport } from '../net/tracking.js';
+import { reportWhere, sendReport, warmReport } from '../net/tracking.js';
 import { devShort, workShort } from '../net/owner.js';
 import { APP_VERSION } from './config.js';
 
@@ -38,6 +38,7 @@ export function openReport(where) {
     ta.addEventListener('input', () => { if (ta.value.length > MAX) ta.value = ta.value.slice(0, MAX); note = ta.value; left.textContent = `${MAX - ta.value.length} left`; });
   };
   show('');
+  warmReport();
   if (!devShort()) workShort().then(() => { const b = dlg && card.querySelector('.repbuild'); if (b) b.textContent = buildText(devShort()); }).catch(() => {});
   dlg.addEventListener('click', async e => {
     const b = e.target.closest('[data-rep]');

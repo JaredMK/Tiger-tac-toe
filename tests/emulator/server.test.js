@@ -1178,6 +1178,7 @@ test('reports: "Report a problem" from anywhere is kept for the admin, flags its
   assert.ok(!reps.some(r => 'dev' in r), 'the device kept as a hash only');
   const ix = await get('matchLogIndex/lrep00001');
   assert.deepEqual([ix.reports, ix.note, typeof ix.reported], [1, 'A square stuck', 'number'], 'the match flagged for the inspector');
+  await until(async () => Object.values((await get('test/alertsSent')) || {}).filter(m => m.subject === 'Tic Tac Chaos: Problem report').length >= 2, 15000, 'the alerts (sent by the reportAlert trigger)');
   const sent = Object.values((await get('test/alertsSent')) || {});
   assert.equal(sent.filter(m => m.subject === 'Tic Tac Chaos: Problem report').length, 2, 'an alert each');
   assert.ok(sent.some(m => /a guest on the settings screen.*"The menu froze"/.test(m.text)), 'who, where and the note');
@@ -1187,6 +1188,7 @@ test('reports: "Report a problem" from anywhere is kept for the admin, flags its
   await assert.rejects(guest.call('report', { o: 'rep00005' }), /Not a report/, 'no device: refused');
   await denied(guest.read('reports'), 'a phone reading the reports');
   await denied(guest.write('reports/x', { note: 'forged' }), 'a phone writing one');
+  await wait(1500);                                               // (the third report's alert, from the trigger, before the clean-up)
   await put('admin/config', null); await put('admin/secrets', null); await put('test/alertsSent', null); await put('alertOps', null); await put('reports', null); await put('reportsDay', null);
 });
 

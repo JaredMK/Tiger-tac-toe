@@ -6,7 +6,7 @@ import { matchStats } from '../core/stats.js';
 import { quitFacts } from '../core/quit.js';
 import { other } from '../core/util.js';
 import { acct, connectQuiet, hadAccount, loggedIn } from './accounts.js';
-import { call, configured, fb } from './connect.js';
+import { call, configured, fb, warm } from './connect.js';
 import { isMM } from './matchmaking.js';
 import { setupTypes } from '../ui/screens/setup.js';
 import { save, state } from '../ui/app.js';
@@ -334,6 +334,13 @@ export function matchLog(e) {
 const REPORT_WHERE = { board: 'board', mini: 'mini', win: 'win', review: 'review', 'review-mini': 'review', menu: 'menu', howto: 'howto', profile: 'profile', setup: 'setup', join: 'join', find: 'find' };
 export const reportWhere = () => REPORT_WHERE[state.screen] || (/^(login|signup|username|account|gate)/.test(String(state.screen)) ? 'account' : 'other');
 export const reportMatch = () => devMatch();
+// The dialog wakes the server's `report` as it opens (December 2026: a cold start was most of the 5 s a report took),
+// signing in first where this phone has not yet: the note is typed meanwhile.
+export function warmReport() {
+  if (!configured()) return;
+  if (fb && fb.fns && fb.uid) { warm(['report']); return; }
+  connectQuiet().then(ok => { if (ok) warm(['report']); }).catch(() => {});
+}
 export async function sendReport(note, where) {
   if (!configured()) return false;
   const dev = devIdAny();

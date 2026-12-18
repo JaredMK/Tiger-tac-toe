@@ -227,6 +227,25 @@ function loadWatch(id, here) {
   loadWatchT = setTimeout(check, LOAD_WATCH.ms);
   return w;
 }
+// A record gone quiet mid-match (December 2026, Jared's "Move didn't go through"): the listener on a socket dead without
+// the SDK's knowing hears nothing, so the board stays as it was and the next tap is refused by the server (not this
+// side's turn any more). Called by net/moves.js when a move the server took does not show on the record, or the server
+// refused one: the socket bounced and games/{id}/pub read over HTTP, taken only when it is newer than what is on show.
+const pubSeq = pub => { try { const st = typeof pub.state === 'string' ? JSON.parse(pub.state) : pub.state; return st && typeof st.seq === 'number' ? st.seq : -1; } catch (e) { return -1; } };
+const recheckLogged = new Set();
+export function recheckGame(why) {
+  const o = state.online;
+  if (!o || o.kind !== 'mm' || !fb || !fb.m || !fb.m.goOffline || o.chaos) return;
+  const id = o.game;
+  if (!recheckLogged.has(id + why)) { recheckLogged.add(id + why); try { devError('stale', `record re-read: ${why}`); } catch (e) { /* (a log only) */ } }
+  bounce();
+  restGet(`games/${id}/pub`).then(v => {
+    if (!v || !state.online || state.online.kind !== 'mm' || state.online.game !== id) return;
+    const cur = room && room.match ? parseMatch(room.match) : null;
+    if (cur && cur.state && pubSeq(v) <= cur.state.seq) return;  // (the listener has it already)
+    onGameValue(v);
+  }).catch(() => {});
+}
 // A match holding a mini-game this client lacks (core/client.js lackedTypes: unknown to it, or newer than it), which only a
 // client older than it was can meet (the app reinstalled older, an old page from a cache), on every way in (Find Match's
 // pairing, a room's match, the menu's Resume match, a reload) and every change after: the record is taken as it is (so the

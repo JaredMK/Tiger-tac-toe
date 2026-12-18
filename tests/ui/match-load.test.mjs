@@ -47,3 +47,24 @@ test('nothing ever comes: the bar says so, with Leave game', async () => {
   assert.equal(R.net.status, 'error');
   assert.match(R.net.msg, /Couldn't load the match/);
 });
+// Mid-match (December 2026, Jared's "Move didn't go through"): the record gone quiet, so a move the server took never
+// showed and the next tap was refused. net/moves.js asks for recheckGame: bounced, re-read, taken only when newer.
+test('a quiet record mid-match: re-read and taken only when newer', async () => {
+  state.online = null;
+  const rec = E.newOnlineMatch({ names: { X: 'Ann', O: 'Bo' }, games: { ttt: true }, timer: 0 }, E.makeRng('quiet'), 'm-quiet');
+  const pubOf = st => ({ players: { X: { name: 'Ann' }, O: { name: 'Bo' } }, state: JSON.stringify(st), timer: 0, mode: 'friend', status: 'playing' });
+  let serve = pubOf(rec.state), reads = 0;
+  globalThis.fetch = async () => { reads++; return { ok: true, json: async () => serve }; };
+  MM.enterGame('g-quiet-1234', 'X');
+  await wait(80);
+  const seq0 = E.parseMatch(R.room.match).state.seq;
+  const b0 = offs;
+  MM.recheckGame('unseen');
+  await wait(20);
+  assert.ok(offs > b0, 'bounced');
+  assert.equal(E.parseMatch(R.room.match).state.seq, seq0, 'the same record: nothing changed');
+  serve = pubOf(Object.assign({}, rec.state, { seq: seq0 + 2 }));
+  MM.recheckGame('unseen');
+  await wait(20);
+  assert.equal(E.parseMatch(R.room.match).state.seq, seq0 + 2, 'a newer record: taken');
+});

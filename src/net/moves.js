@@ -9,7 +9,7 @@ import { PHYS_TYPES, physicsReady } from '../games/shared/physics.js';
 import { setTriviaFlip, triviaFlip } from '../games/trivia/view.js';
 import { SND } from '../audio/sound.js';
 import { NET_MS, call, connected, fb } from './connect.js';
-import { isMM } from './matchmaking.js';
+import { isMM, recheckGame } from './matchmaking.js';
 import {
   blocked, moveTimer, moveWait, parseMatch, presentEntry, presentingSeq, remoteTurn, room, setMoveTimer,
   setMoveWait, setPresentingSeq, showLatest
@@ -106,6 +106,8 @@ function rollbackMove(reason) {
     if (last) showLatest(last.state);   // (the state the server last confirmed)
   }
 }
+let recheckT = null;
+export const RECHECK_MS = 1500;                        // a move the server took and the record still does not show after this: read it again (net/matchmaking.js recheckGame)
 export let tapEl = null;                                // the control just tapped (set by the tap, read by dbMove)
 export async function dbMove(i, m, rep) {
   const pressed = tapEl; tapEl = null;
@@ -120,7 +122,15 @@ export async function dbMove(i, m, rep) {
   if (pr) { predicted = { seq: pr.seq, entry: pr.entry, squares: pr.squares }; presentEntry(pr.rec.state, pr.entry, []); }   // shown now
   clearTimeout(moveTimer); setMoveTimer(setTimeout(() => { if (moveWait) { setMoveWait(null); render(); } }, NET_MS.call));
   const tok = ++moveTok; sendSeq = (parseMatch(room.match) || { state: { seq: 0 } }).state.seq;
-  try { const r = await call('move', Object.assign({ game: state.online.game, square: i, move: m }, rep ? { rep } : {})); if (!r.ok) { rollbackMove(r.reason); matchLog({ k: 'reject', q: i, why: r.reason || 'refused' }); } }
+  const sent = sendSeq, game = state.online.game;
+  try {
+    const r = await call('move', Object.assign({ game, square: i, move: m }, rep ? { rep } : {}));
+    if (!r.ok) { rollbackMove(r.reason); matchLog({ k: 'reject', q: i, why: r.reason || 'refused' }); if (!['notword', 'notallowed'].includes(r.reason)) recheckGame('refused'); }   // (a refusal may be a stale board: read the record again)
+    else if (sendSeq === sent && tok === moveTok) clearTimeout(recheckT), recheckT = setTimeout(() => {   // taken, but not on the record here yet: a quiet socket?
+      const cur = room && room.match ? parseMatch(room.match) : null;
+      if (state.online && state.online.game === game && cur && cur.state && cur.state.seq <= sent) recheckGame('unseen');
+    }, RECHECK_MS);
+  }
   catch (e) { rollbackMove('network'); matchLog({ k: 'reject', q: i, why: String((e && (e.code || e.message)) || 'network').slice(0, 60) }); }
   if (tok !== moveTok) return true;                              // (a later move already on its way: its own wait stands)
   sendSeq = null; clearTimeout(moveTimer); setMoveWait(null); render();

@@ -391,22 +391,32 @@ exports.report = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), async r
   if (!(await rateOk('report', uid, REPORT_PER_MIN))) return { ok: false, reason: 'rate' };
   const id = `${t.toString(36)}-${r.o}`;
   const rec = Object.assign({ uid, at: t }, r); delete rec.t; delete rec.o;
-  const made = await db.ref(`reports/${id}`).transaction(cur => (cur ? undefined : rec), undefined, false);
+  // Fast (December 2026, Jared: about 5 s to send): the report kept and its match flagged together, and the answer goes
+  // as soon as both are in; who sent it, the day's count and the email or SMS (the slow part) are the trigger's below.
+  const dev = r.h.slice(0, 10), flag = r.g && ML.keyOk(r.g);
+  const [made] = await Promise.all([
+    db.ref(`reports/${id}`).transaction(cur => (cur ? undefined : rec), undefined, false),
+    flag ? mlogSafe(r.g, [{ t, k: 'report', note: r.note || undefined, v: r.v || undefined, s: r.s || undefined, dev, src: 'cli' }], { mode: r.mode, dev, ver: r.v, report: { t, note: r.note } }) : null,
+  ]);
   if (!made.committed) return { ok: true, seen: true };          // sent before (a retry)
-  if (r.g && ML.keyOk(r.g)) {
-    const dev = r.h.slice(0, 10);
-    await mlogSafe(r.g, [{ t, k: 'report', note: r.note || undefined, v: r.v || undefined, s: r.s || undefined, dev, src: 'cli' }], { mode: r.mode, dev, ver: r.v, report: { t, note: r.note } });
-  }
-  const who = isAnon(req) ? 'a guest' : (await usernameOf(uid)) || 'a player without a username';
+  return { ok: true };
+});
+// The admin alerted for each report kept (reports/{id} made by `report` above): never for its deletion (the sweep, the
+// launch reset) or a rewrite.
+exports.reportAlert = onValueWritten(Object.assign({ ref: '/reports/{id}' }, { secrets: BOUND_SECRETS }), async event => {
+  if (event.data.before.exists() || !event.data.after.exists()) return;
+  const id = event.params.id, r = event.data.after.val() || {};
+  let anon = false;
+  try { const u = await admin.auth().getUser(r.uid); anon = !(u.providerData && u.providerData.length); } catch (e) { anon = true; }
+  const who = anon ? 'a guest' : (await usernameOf(r.uid)) || 'a player without a username';
   const env = projectId === 'tic-tac-chaos' ? 'production' : 'staging';
-  const dk = S.periodKeys(t).d;
+  const dk = S.periodKeys(r.at || now()).d;
   const day = await db.ref(`reportsDay/${dk}`).transaction(cur => (cur || 0) + 1, undefined, false);
   const n = day.snapshot.val() || 0;
   try {
     if (n <= REPORT_ALERTS) await opsAlert(`report-${id}`, 'Problem report', S.reportText(r, who, env), { also: [SUPPORT_EMAIL] });   // (the support mailbox too)
     else if (n === REPORT_ALERTS + 1) await opsAlert(`reports-many-${dk}`, 'More problem reports', `Tic Tac Chaos (${env}): more than ${REPORT_ALERTS} problem reports today (${dk}); the rest are on the admin's Overview.`, { also: [SUPPORT_EMAIL] });
   } catch (e) { logger.error('report alert', e); }               // (the report is kept either way: the dashboard has it)
-  return { ok: true };
 });
 
 // A device marked as the owner's (December 2026), asked for on the device itself (src/net/owner.js): why 'admin' (the page
