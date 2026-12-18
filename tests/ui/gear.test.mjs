@@ -124,4 +124,5 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   assert.doesNotMatch(P.renderProfile(), /prof-gear/);
   R.setPremiumLive(true);
   assert.match(P.renderProfile(), /data-act="prof-gear"/);
+  assert.match(P.renderProfile(), /data-act="prof-gear"[^>]*><b>Your look<i class="prembadge">★ Premium<\/i><\/b><i class="phgo"/, 'the Premium tag rides in the Your look bar, which ends in an arrow');
 });

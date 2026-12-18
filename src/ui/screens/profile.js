@@ -192,14 +192,16 @@ export function renderProfile() {
     const nh = p.hist ? p.hist.length : null, recent = (p.hist || []).slice(0, 3);
     const hum = viewRec(u, p.local, 'online');   // (vs Human first: the tabs on Stats hold the rest)
     const nreq = requests().length, nfr = friendList().length, best = topFriend(p);
-    body = `<section class="phsec" aria-label="Game history">${panel('prof-hist', 'Game History', { cls: 'y', k: 0, attrs: p.hist ? '' : ' disabled', aria: `Game history${nh != null ? `: ${nh} game${nh === 1 ? '' : 's'}` : ''}` })}
+    // A hub button opens a page: an arrow at its right end says so (December 2026, Jared).
+    const go = h => h.replace('</button>', '<i class="phgo" aria-hidden="true">›</i></button>');
+    body = `<section class="phsec" aria-label="Game history">${go(panel('prof-hist', 'Game History', { cls: 'y', k: 0, attrs: p.hist ? '' : ' disabled', aria: `Game history${nh != null ? `: ${nh} game${nh === 1 ? '' : 's'}` : ''}` }))}
         ${recent.length ? `<div class="hlist phrecent">${recent.map(histRow).join('')}</div>` : `<p class="hint center phnone">${p.hist ? 'No games yet.' : 'Loading games…'}</p>`}</section>
-      <section class="phsec" aria-label="Stats">${panel('prof-stats', 'Stats', { cls: 'c fr', k: 1 })}
+      <section class="phsec" aria-label="Stats">${go(panel('prof-stats', 'Stats', { cls: 'c fr', k: 1 }))}
         <div class="pcard rec phrec p4c" aria-label="vs Human">${fourStats(p, hum, true)}</div></section>
-      <section class="phsec" aria-label="Friends">${panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 })}
+      <section class="phsec" aria-label="Friends">${go(panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 }))}
         <div class="popps phfriend">${best ? oppBtn(best, '★', 'most played') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>
-      ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${panel('prof-gear', 'Your look', { cls: 'g', k: 3 })}
-        <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}${isPremium() ? '<b class="prembadge">★ Premium</b>' : ''}</div></section>` : ''}`;
+      ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${go(panel('prof-gear', `Your look${isPremium() ? '<i class="prembadge">★ Premium</i>' : ''}`, { cls: 'g', k: 3, aria: isPremium() ? 'Your look, premium' : '' }))}
+        <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}</div></section>` : ''}`;
   } else {
     const loc = localOf(p, u, false);
     body = `${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, p.view || 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;

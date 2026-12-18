@@ -1222,6 +1222,9 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .prof-scr.cc .phsec > .pn { min-height: 54px; width: calc(100% - 18px); }
 .prof-scr.cc .phsec > .pn > b { font-size: clamp(24px, calc(4.2 * var(--u)), 30px); }
 .prof-scr.cc .phsec > .pn[disabled] { opacity: .6; }
+.prof-scr.cc .phsec > .pn { padding-left: 36px; padding-right: 36px; }     /* (room for the arrow, the label still centred) */
+.prof-scr.cc .phsec > .pn > .phgo { position: absolute; right: 12px; top: 50%; transform: translateY(-54%) skew(7deg); font: 400 34px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; pointer-events: none; }     /* (this button opens a page) */
+@media (max-width: 350px) { .prof-scr.cc .phsec > .pn { padding-left: 14px; padding-right: 30px; } .prof-scr.cc .phsec .pn .prembadge { margin-left: 6px; font-size: 14px; padding: 2px 5px; letter-spacing: 0; } }
 .prof-scr.cc .phsec .phrecent { padding: 0 6px 4px 0; }
 .prof-scr.cc .phsec .phnone { margin: 0; min-height: 24px; }
 .prof-scr.cc .popp .pnm .ptagl { margin-left: 8px; font: 700 14px/1 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--muted); }
@@ -1388,7 +1391,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .gearpv { display: flex; justify-content: center; align-items: center; gap: 14px; }
 .prof-scr .gearpv .pc { width: 52px; height: 52px; }
 .prof-scr .gearpv.gbig .pc { width: 96px; height: 96px; margin: 10px 10px 12px; }
-.prof-scr .gearpv .prembadge { font: 400 16px 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; background: var(--ink); color: var(--o); padding: 3px 9px; border-radius: 6px; }
+.prof-scr .pn .prembadge { display: inline-block; vertical-align: middle; margin: -3px 0 0 10px; font: 400 16px/1.2 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; background: var(--ink); color: var(--o); padding: 3px 9px; border-radius: 6px; }     /* (the Premium tag rides in the Your look bar itself: December 2026, Jared) */
 .prof-scr .gearprem { margin: 0 auto 10px; max-width: 300px; text-align: center; }
 .prof-scr .gearpv.gbig { padding-top: 26px; flex: none; }     /* (room for a hat, which rises above the character's box; never .big: the app's button class) */
 .prof-scr .phgear { padding-top: 14px; }
