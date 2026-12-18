@@ -23,7 +23,7 @@ import { renderBoard } from '../board.js';
 import { RATINGS_ENABLED } from '../config.js';
 import { lbVisible, premiumVisible } from '../../net/releases.js';
 import { gearMine } from '../../net/gear.js';
-import { GEAR_ITEMS, GEAR_MAX, gearSvg } from '../gear.js';
+import { GEAR_ITEMS, GEAR_SPOTS, SPOT_NAMES, gearIds, gearSvg } from '../gear.js';
 import { renderMini } from '../mini.js';
 import { accountRow, deleteDialog } from './account-row.js';
 import { viewRec, winPct } from '../pstats.js';
@@ -122,14 +122,16 @@ const myLook = () => (isPremium() ? gearMine.look : null);
 // 2") and every piece as a card: a tap puts it on, takes it off, or swaps it with the piece worn on the same spot
 // (tagged Swap); with two on, the rest wait (net/gear.js tapGear). Without premium: the picture bare and "Go premium".
 export function renderProfGear() {
-  const p = prof || {}, prem = isPremium(), look = myLook() || {}, worn = Object.values(look), full = worn.length >= GEAR_MAX;
+  const p = prof || {}, prem = isPremium(), look = myLook() || {}, dis = prem ? '' : ' disabled';
+  const ghost = inner => `<svg class="pc pO gghost" viewBox="0 0 100 100" aria-hidden="true"><circle class="ol" cx="50" cy="50" r="32"/><circle class="fl" cx="50" cy="50" r="32"/>${inner}</svg>`;
   const card = id => {
-    const it = GEAR_ITEMS[id], on = look[it.spot] === id, swap = !on && !!look[it.spot], wait = !on && !swap && full;
-    return `<button class="gcard${on ? ' on' : ''}${wait ? ' wait' : ''}" data-act="gear-set" data-item="${id}"${prem ? '' : ' disabled'} aria-pressed="${on}" aria-label="${it.name}${on ? ', wearing' : swap ? `, swaps with ${GEAR_ITEMS[look[it.spot]].name}` : ''}">${on ? '<i class="gtag">Wearing</i>' : swap && prem ? '<i class="gtag sw">Swap</i>' : ''}<svg class="pc pO gghost" viewBox="0 0 100 100" aria-hidden="true"><circle class="ol" cx="50" cy="50" r="32"/><circle class="fl" cx="50" cy="50" r="32"/>${gearSvg('O', { [it.spot]: id })}</svg><b>${it.name}</b></button>`;
+    const it = GEAR_ITEMS[id], on = look[it.spot] === id;
+    return `<button class="gcard${on ? ' on' : ''}" data-act="gear-set" data-item="${id}"${dis} role="radio" aria-checked="${on}" aria-label="${it.name}">${ghost(gearSvg('O', { [it.spot]: id }))}<b>${it.name}</b></button>`;
   };
-  const dots = Array.from({ length: GEAR_MAX }, (_, i) => `<i${i < worn.length ? ' class="on"' : ''}></i>`).join('');
+  // One row a class (hat, glasses, neck, hands, shoes): None first, then its pieces; one of them is always the pick.
+  const row = s => `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><i class="gcap" aria-hidden="true">${SPOT_NAMES[s]}</i><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('')}<b>None</b></button>${gearIds(s).map(card).join('')}</div>`;
   return page(toHub(p), 'Your look', '',
-    `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="gcount" aria-label="${worn.length} of ${GEAR_MAX} picked"><b>Pick up to ${GEAR_MAX}</b>${dots}</div><div class="gcards">${Object.keys(GEAR_ITEMS).map(card).join('')}</div>${prem ? '' : '<p class="bub gearhint gearprem">Go premium to dress up your X and O.</p>'}`, 'profgear');
+    `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="grows">${GEAR_SPOTS.map(row).join('')}</div>${prem ? '' : '<p class="bub gearhint gearprem">Go premium to dress up your X and O.</p>'}`, 'profgear');
 }
 export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends', 'profgear'];
 const page = (backHtml, title, sub, body, keep, after = '') => `<main class="scr setup acct-scr prof-scr cc calm">

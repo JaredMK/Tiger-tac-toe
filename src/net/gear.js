@@ -9,7 +9,7 @@ import { acct, isPremium } from './accounts.js';
 import { premiumVisible } from './releases.js';
 import { room } from './room.js';
 import { state } from '../ui/app.js';
-import { gearOf, gearTap, setGear } from '../ui/gear.js';
+import { gearClear, gearOf, gearTap, setGear } from '../ui/gear.js';
 
 export const gearMine = { look: null };              // this account's own look (from its listener; null none)
 const others = new Map();                            // uid -> look (null none), read once a session; 'wait' while reading
@@ -50,12 +50,12 @@ export function gearFor(again) {
 
 export function syncGear(again) { const g = gearFor(again); setGear(g.X, g.O); }
 
-// A tap on a piece on Your look (ui/screens/profile.js renderProfGear; ui/gear.js gearTap: off, swapped within its
-// spot, or on while there is room): shown at once, written to gear/{uid} (the rules take it only while premium);
-// refused, the look as stored comes back by the listener. false: nothing changed (no room, or not premium).
-export function tapGear(id) {
+// A tap on a piece on Your look (ui/screens/profile.js renderProfGear; ui/gear.js gearTap: on in its spot, or off),
+// or on a spot's None (`spot`, no id: gearClear): shown at once, written to gear/{uid} (the rules take it only while
+// premium); refused, the look as stored comes back by the listener. false: nothing changed (not premium, no such piece).
+export function tapGear(id, spot) {
   if (!acct || !acct.user || !isPremium() || !configured() || !fb || !fb.db) return false;
-  const was = gearMine.look, next = gearTap(was, id);
+  const was = gearMine.look, next = id ? gearTap(was, id) : gearClear(was, spot);
   if (!next) return false;
   gearMine.look = gearOf(next);
   fb.m.set(fb.m.ref(fb.db, `gear/${acct.user.uid}`), gearMine.look).catch(() => { gearMine.look = was; });
