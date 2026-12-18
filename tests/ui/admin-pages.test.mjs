@@ -69,7 +69,7 @@ test('the headline numbers equal a count made straight from the raw rows, with a
     assert.equal(v('squares'), ms.filter(r => r.t1 && !['resign', 'timeout'].includes(r.end)).flatMap(r => JSON.parse(r.sq)).filter(e => e.end === 'won').length, 'completed squares');
     const finds = Object.values(world.finds).flatMap(d => Object.values(d)).filter(r => inR(r.t) && (mine || !r.own));
     assert.equal(v('findBot'), finds.filter(r => r.k === 'bot').length); assert.equal(v('findPeople'), finds.filter(r => r.k === 'people').length);
-    assert.equal(v('reports'), Object.values(world.reports).filter(r => inR(r.at) && (mine || !mineDev(r.h))).length, 'problem reports');
+    assert.equal(v('reports'), Object.values(world.reports).filter(r => inR(r.at)).length, 'problem reports (my devices\' always shown)');
     const devs = Object.entries(world.logs).filter(([h, l]) => (mine || !mineDev(h)) && Object.values(l).some(e => inR(e.t)));
     assert.equal(v('active'), devs.length, 'active players (here every person has one device)');
   }

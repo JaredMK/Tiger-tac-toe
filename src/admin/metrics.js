@@ -54,7 +54,7 @@ export const DEFS = {
   opens: ['Opens', 'Times the game was opened (a page load or an app launch) in the range.'],
   errors: ['Errors', 'Errors a phone reported in the range: uncaught errors, rejected promises and the game\'s own error logs.'],
   errorRate: ['Errors per 100 opens', 'Errors in the range for every 100 opens in the range.'],
-  reports: ['Problem reports', '"Report a problem" notes sent by players in the range.'],
+  reports: ['Problem reports', '"Report a problem" notes sent in the range, my devices\' included.'],
   findPeople: ['Paired with a person', 'Find Match searches that ended paired with another player.'],
   findBot: ['Took the computer', 'Find Match searches that ended with the player accepting the computer.'],
   findCancel: ['Gave up', 'Find Match searches the player cancelled.'],
@@ -257,7 +257,9 @@ export function scope(M, filters) {
   S.events = kind => memo('ev:' + kind, () => { const out = []; for (const d of S.devices()) for (const e of d.evs) if (e.ev === kind && inT(e.t)) out.push(Object.assign({ dev: d }, e)); return out.sort((a, b) => b.t - a.t); });
   S.squares = () => memo('squares', () => S.byStatus('finished').filter(m => !m.sc).flatMap(m => m.sq.map(e => Object.assign({ m }, e))));
   S.finds = () => memo('finds', () => M.finds.filter(r => inDay(r.day) && (f.mine || !r.own)));
-  S.reports = () => memo('reports', () => M.reports.filter(r => inT(r.at) && (f.mine || !r.own) && plat(r.p || (r.dev ? r.dev.pl : 'web'))));
+  // Problem reports: never hidden as my devices' (December 2026, Jared: his own report was missing from Health, since his
+  // phone is an owner device; a report is a note to act on, not a player's number).
+  S.reports = () => memo('reports', () => M.reports.filter(r => inT(r.at) && plat(r.p || (r.dev ? r.dev.pl : 'web'))));
   // the cohort: people first seen in the range
   S.cohort = () => S.newPlayers();
   return S;

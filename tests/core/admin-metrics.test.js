@@ -35,7 +35,7 @@ test('every metric is the count of its rows, and the same number whoever asks; m
   assert.equal(val(S, 'played'), 3); assert.equal(val(S, 'newPlayers'), 3); assert.equal(val(S, 'newAccounts'), 1);
   assert.deepEqual([val(S, 'opens'), val(S, 'errors'), val(Smine, 'errors')], [7, 1, 2]);
   assert.equal(val(S, 'errorRate'), 100 / 7);
-  assert.deepEqual([val(S, 'reports'), val(Smine, 'reports')], [1, 2]);
+  assert.deepEqual([val(S, 'reports'), val(Smine, 'reports')], [2, 2], 'problem reports: my devices\' always shown');
   assert.deepEqual([val(S, 'findBot'), val(S, 'findCancel'), val(S, 'findPeople'), val(Smine, 'findPeople')], [1, 1, 0, 1]);
   assert.equal(val(S, 'findFill'), 1); assert.equal(val(S, 'findWait'), 21);
   assert.deepEqual([val(S, 'invitesSent'), val(S, 'inviteJoins'), val(S, 'shares')], [1, 1, 1]);

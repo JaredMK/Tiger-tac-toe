@@ -1,7 +1,8 @@
 // Find Match: the queue, the search, and a matchmaking game read live (its moves go to the server).
 import { SND } from '../audio/sound.js';
 import { acct, connectQuiet, loggedIn, needAccount } from './accounts.js';
-import { call, fb, warm } from './connect.js';
+import { bounce, call, fb, restGet, warm } from './connect.js';
+import { devError } from './tracking.js';
 import { liveListen } from './live.js';
 import { listenReacts, reactsKnown } from './reactions.js';
 import {
@@ -188,7 +189,8 @@ export function listenGame(id) {
   stopListening();
   scSide = null; scPub = null;
   const here = () => !!(state.online && state.online.kind === 'mm' && state.online.game === id);   // (a reading of a game no longer on screen does nothing: never its sounds over another game's)
-  setRoomUnsub(fb.m.onValue(fb.m.ref(fb.db, `games/${id}/pub`), s => { if (here()) onGameValue(s.val()); }, () => { setNet('error', 'Lost access to this match.'); commit(); }));
+  const w = loadWatch(id, here);
+  setRoomUnsub(fb.m.onValue(fb.m.ref(fb.db, `games/${id}/pub`), s => { w.got = true; if (here()) onGameValue(s.val()); }, () => { setNet('error', 'Lost access to this match.'); commit(); }));
   const off = fb.m.onValue(fb.m.ref(fb.db, `games/${id}/sides/${state.online.me}`), s => {   // this side's own node, read with the game (a Super Chaos match: its side view; Classic: this side's parts of the race squares, core/race.js); let go once this phone has left it
     if (!state.online || state.online.kind !== 'mm' || state.online.game !== id) { off(); return; }
     let v = null; try { v = s.val() ? JSON.parse(s.val()) : null; } catch (e) { v = null; }
@@ -198,6 +200,32 @@ export function listenGame(id) {
   setPresUnsub(fb.m.onValue(fb.m.ref(fb.db, `gpresence/${id}`), s => { if (!here()) return; setPresence(s.val()); noteNet(); if (state.online) render(); }));
   listenReacts(id);
   liveListen(id);                                                // the other side's turn as it happens (net/live.js)
+}
+// The match's first reading never coming (December 2026, Jared: "Loading the match…" stayed over the board until he left
+// the game and came back): the SDK's socket can be dead without its knowing (it notices only when its keepalive fails, a
+// minute or so), so a listener made on it hears nothing. LOAD_WATCH.ms after listening with nothing heard: the socket is
+// bounced (a fresh one reads afresh) and the record read once over plain HTTP (connect.js restGet) and taken as the
+// listener's would be; again every LOAD_WATCH.ms, and after LOAD_WATCH.tries the bar says so with Leave game. Logged once
+// (devError 'load') for the admin's Health page.
+export const LOAD_WATCH = { ms: 3000, tries: 4 };
+let loadWatchT = null;
+function loadWatch(id, here) {
+  clearTimeout(loadWatchT);
+  const w = { got: false };
+  if (!fb.m.goOffline) return w;                                 // (a stand-in SDK, the tests': nothing to bounce or read)
+  let n = 0;
+  const check = () => {
+    loadWatchT = null;
+    if (w.got || !here()) return;
+    n++;
+    if (n === 1) { try { devError('load', `no match reading after ${LOAD_WATCH.ms} ms`); } catch (e) { /* (a log only) */ } }
+    if (n > LOAD_WATCH.tries) { if (net.status === 'connecting') { setNet('error', "Couldn't load the match. Check your connection."); commit(); } return; }
+    bounce();
+    restGet(`games/${id}/pub`).then(v => { if (!w.got && here()) { w.got = true; onGameValue(v); } }).catch(() => {});
+    loadWatchT = setTimeout(check, LOAD_WATCH.ms);
+  };
+  loadWatchT = setTimeout(check, LOAD_WATCH.ms);
+  return w;
 }
 // A match holding a mini-game this client lacks (core/client.js lackedTypes: unknown to it, or newer than it), which only a
 // client older than it was can meet (the app reinstalled older, an old page from a cache), on every way in (Find Match's

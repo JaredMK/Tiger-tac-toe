@@ -299,7 +299,7 @@ export function health(ctx) {
     <div class="grid2"><div class="card"><h2>Errors per day</h2>${chart(S.days, [{ name: 'Errors', values: X.eventsByDay(S, 'error'), color: 'var(--x)' }], 'Errors per day')}</div>
       <div class="card"><h2>By build</h2>${T.html('builds', bCols, X.buildRows(S), ctx.ts('builds'), { bare: true })}<h3>Platforms and client versions</h3>${T.html('clients', cCols, X.clientRows(S), ctx.ts('clients'), { bare: true })}</div></div>
     <div class="card"><h2>Errors</h2>${rowsTable(ctx, 'errors', 'events', S.events('error'), { note: 'Every uncaught error and rejected promise on a phone (each distinct one once a visit), and the game\'s own error logs.' })}</div>
-    <div class="card"><h2>Problem reports</h2>${rowsTable(ctx, 'reports', 'reports', S.reports(), { note: '"Report a problem" from the in-game menu or Settings. Each is also emailed (Settings: Alerts). Kept 90 days.' })}</div>
+    <div class="card"><h2>Problem reports</h2>${rowsTable(ctx, 'reports', 'reports', S.reports(), { note: '"Report a problem" from the in-game menu or Settings. Each is also emailed (Settings: Alerts). My devices\' reports always shown. Kept 90 days.' })}</div>
     <div class="card"><h2>Find Match</h2>${kpis(ctx, ['findPeople', 'findBot', 'findCancel', 'findFill', 'findWait'])}
       <div class="kpis"><div class="card kpi"><small>Matches against the computer, finished</small><b class="big">${drillLink(ctx, 'bots', 'Find Match against the computer: finished', 'matches', bots)}</b><span>players won ${pw.length} · computer won ${bw.length} · draws ${bots.length - pw.length - bw.length}</span></div></div>
       ${rowsTable(ctx, 'finds', 'finds', S.finds(), { title: 'Searches' })}</div>
