@@ -23,6 +23,7 @@ import { renderBoard } from '../board.js';
 import { RATINGS_ENABLED } from '../config.js';
 import { lbVisible, premiumVisible } from '../../net/releases.js';
 import { gearMine } from '../../net/gear.js';
+import { proTag } from '../../net/pro.js';
 import { GEAR_ITEMS, GEAR_SPOTS, SPOT_NAMES, gearIds, gearSvg } from '../gear.js';
 import { renderMini } from '../mini.js';
 import { accountRow, deleteDialog } from './account-row.js';
@@ -178,7 +179,7 @@ function recordCard(p, u, loc, own) {
   return `${tabs}<div class="pcard rec p4c" aria-label="${label}">${fourStats(p, rec, view !== 'local')}</div>`;
 }
 // An opponent's row: their name and the record against them; it opens their profile. `lead`: the rank, or nothing.
-const oppBtn = (r, lead, tag = '') => `<button class="popp" data-act="profile" data-uid="${esc(r.uid)}" data-name="${esc(r.name)}" aria-label="${esc(r.name)}${tag ? `, ${tag}` : ''}: ${r.games ? `${r.wins} won, ${r.losses} lost, ${r.draws} drawn` : 'no games yet'}. Open their profile"><b class="prk">${lead}</b><span class="pnm">${esc(r.name)}${tag ? `<small class="ptagl">${tag}</small>` : ''}</span><b class="pr">${r.games ? record(r) : '–'}</b><i class="pc" aria-hidden="true">${CHEV}</i></button>`;
+const oppBtn = (r, lead, tag = '') => `<button class="popp" data-act="profile" data-uid="${esc(r.uid)}" data-name="${esc(r.name)}" aria-label="${esc(r.name)}${tag ? `, ${tag}` : ''}: ${r.games ? `${r.wins} won, ${r.losses} lost, ${r.draws} drawn` : 'no games yet'}. Open their profile"><b class="prk">${lead}</b><span class="pnm">${esc(r.name)}${proTag(r.uid)}${tag ? `<small class="ptagl">${tag}</small>` : ''}</span><b class="pr">${r.games ? record(r) : '–'}</b><i class="pc" aria-hidden="true">${CHEV}</i></button>`;
 // Top opponents: the three people played most online (never a bot or the computer), each with the record against them;
 // three rows always, so nothing moves whatever there is to show.
 function topOppBox(opps) {
@@ -237,7 +238,7 @@ export function renderProfile() {
     const loc = localOf(p, u, false);
     body = `${profileActions(p.uid, u.username || 'Player')}${h2hCard(p, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;
   }
-  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), !own && u ? joinedLine(u) : '',
+  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), proTag(own ? acct.user && acct.user.uid : p.uid) + (!own && u ? joinedLine(u) : ''),   // (a member: the premium tag under the name, net/pro.js)
     `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '');
 }
 // Your stats (the profile's Stats button): the record by Online / vs Computer / All, then the stats page (ui/screens/

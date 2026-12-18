@@ -230,6 +230,11 @@
         "$other": { ".validate": false }
       }
     },
+    "pro": {
+      "$uid": {
+        ".read": "auth != null"
+      }
+    },
     "premium": {
       ".read": "auth != null && auth.token.admin === true",
       "$uid": {

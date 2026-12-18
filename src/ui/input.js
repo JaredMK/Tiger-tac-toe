@@ -18,7 +18,7 @@ import { SND } from '../audio/sound.js';
 import { tapGear } from '../net/gear.js';
 import {
   acct, afterLogin, askDelete, cancelDelete, connectQuiet, deleteAccount, gateAct, gateOn, loggedIn, loginMail, loginMsg, loginPass, loginReset, loginWith, logout,
-  needAccount, saveUsername, setAfterLogin, setLoginMail, setLoginMsg, setLoginPass, setUnameDraft, unameDraft
+  needAccount, saveUsername, setAfterLogin, setLoginMail, setLoginMsg, setLoginPass, setUnameDraft, unameDraft, isPremium
 } from '../net/accounts.js';
 import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, onIntroClosed, openFind, resignMM, resumeMatch, search, showSides, startSearch } from '../net/matchmaking.js';
 import { attemptMove, dbOpen, setTapEl, tapEl } from '../net/moves.js';
@@ -33,6 +33,7 @@ import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupOpen, setLineupOpen } from './lineup.js';
 import { castVote } from '../net/votes.js';
 import { setVotesOpen, votesOpen } from './votes.js';
+import { premiumAsk, premiumAskClose, premiumGo } from './premium.js';
 import { askAct } from './acctask.js';
 import { abandonHeld, continueHeld, holdingLocal, isParked, parkLocal, devAct, devStep, noteHelp, noteLeave, noteRematch, reportLocal, trackEnd, trackLeft, trackStart } from '../net/tracking.js';
 import { markMine } from '../net/owner.js';
@@ -503,9 +504,15 @@ export function init() {
     } else if (act === 'votes') {                // the main menu's Vote button, under the lineup's: open or shut the weekly vote's screen (ui/votes.js)
       setLineupOpen(false); setVotesOpen(!votesOpen); render();
     } else if (act === 'vote') {                 // the weekly vote (net/votes.js): a premium member's ballot, shown at once
-      SND.play('tap'); castVote(el.dataset.kind, el.dataset.t);
+      SND.play('tap');
+      if (!isPremium()) premiumAsk('vote'); else castVote(el.dataset.kind, el.dataset.t);   // (not a member: the same screen, the tap opens Go premium, ui/premium.js)
     } else if (act === 'vote-try') {             // the vote's Playtest: that game alone against the computer, back to the vote after (ui/explainer.js)
-      practiceStart(el.dataset.t, 'vote');   // (never asks about a game in progress: the playtest puts it aside and gives it back)
+      if (!isPremium()) { SND.play('tap'); premiumAsk('test'); }
+      else practiceStart(el.dataset.t, 'vote');   // (never asks about a game in progress: the playtest puts it aside and gives it back)
+    } else if (act === 'prem-go') {              // the Go premium card (ui/premium.js): its button, the purchase's one hook
+      SND.play('tap'); premiumGo();
+    } else if (act === 'prem-no') {
+      SND.play('tap'); premiumAskClose();
     } else if (act === 'lu-flip') {              // a lineup card: turned over to its back, or back again (one at a time; on the page, no redraw)
       flipCard(el);
     } else if (act === 'adv') {

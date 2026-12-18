@@ -5,6 +5,7 @@
 // (from Settings), the report dialog, an incoming challenge's banner over the menus, and the actions on another player's
 // profile. Information flat, taps panels and pills (Comic Chaos). The state and the calls: net/social.js.
 import { myGear } from '../../net/gear.js';
+import { proTag } from '../../net/pro.js';
 import { loggedIn, acct } from '../../net/accounts.js';
 import {
   NOTIFY, PRIVACY, REPORT_WHY, answering, social, askedMe, blockedList, friendList, incoming, isBlocked, isFriend, leftText, note, now,
@@ -32,7 +33,7 @@ export const chBtn = (uid, name, label, sentLabel = 'Sent') => challengeKind ===
 const uidA = (uid, name) => ` data-uid="${esc(uid)}" data-name="${esc(name)}"`;
 
 // A player's row: the name (opens their profile) and its buttons.
-const nameBtn = (uid, name) => `<button class="sonm" data-act="profile" data-uid="${esc(uid)}" data-name="${esc(name)}" aria-label="${esc(name)}: open their profile">${esc(name)}</button>`;
+const nameBtn = (uid, name) => `<button class="sonm" data-act="profile" data-uid="${esc(uid)}" data-name="${esc(name)}" aria-label="${esc(name)}: open their profile">${esc(name)}${proTag(uid)}</button>`;
 const row = (uid, name, btns, sub = '', wide = false) => `<div class="sorow${wide ? ' wide' : ''}">${nameBtn(uid, name)}${sub ? `<small class="sosub">${sub}</small>` : ''}<span class="sobtns">${btns}</span></div>`;
 const more = (uid, name, where, ch) => pill('so-more', '⋯', `${uidA(uid, name)} data-where="${where}"${ch ? ` data-ch="${esc(ch)}"` : ''} aria-label="More: block or report ${esc(name)}"`, 'somore');
 

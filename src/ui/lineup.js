@@ -134,6 +134,9 @@ const ariaOf = (t, soon, leave, fresh) => { const c = cardInfo(t); return esc(`$
 let flipped = null;
 export const flippedCard = () => flipped;
 const card = (key, t, soon, front, back, leave = false, fresh = false) => { const on = flipped === key; return `<button type="button" class="luflip${on ? ' on' : ''}" data-act="lu-flip" data-lu="${key}" aria-pressed="${on}" aria-label="${ariaOf(t, soon, leave, fresh)}"><span class="luin"><span class="luface luf"${on ? ' aria-hidden="true"' : ''}>${front}</span><span class="luface lub"${on ? '' : ' aria-hidden="true"'}>${back}</span></span></button>`; };
+// The weekly vote's candidates are the same flip cards (ui/votes.js): a front of its own, the lineup's back.
+export const voteCard = (t, front) => card('v:' + t, t, false, front, backOf(t, false, false, false));
+export function resetFlip() { flipped = null; }
 // A tap on a card: it turns over (another turned back first), or back again. Straight on the page, no redraw (the lineup's
 // own entrances never play again); the state kept for the next redraw.
 export function flipCard(el) {
@@ -159,7 +162,7 @@ export function fitLineupBacks(root) {
     if (!fi || !bi) continue;
     let s = 1;
     bi.style.setProperty('--lufs', '1');
-    const h = fi.offsetHeight;
+    const h = Math.max(fi.offsetHeight, (bi.parentElement.clientHeight || 0) - 12);   // (a back wider than its front, the vote's on a short phone: its own room)
     if (!(h > 0)) continue;
     while (bi.offsetHeight > h + 0.5 && s > 0.72) { s = Math.round((s - 0.04) * 100) / 100; bi.style.setProperty('--lufs', String(s)); }
   }

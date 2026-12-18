@@ -9,7 +9,7 @@ import { acct, isPremium } from './accounts.js';
 import { premiumVisible } from './releases.js';
 import { render } from '../ui/render.js';
 
-export const vote = { sched: null, plans: {}, tally: {}, done: {}, ballot: {}, msg: '', busy: false };
+export const vote = { sched: null, plans: {}, tally: {}, done: {}, ballot: {}, msg: '' };
 let on = null, offs = [];   // (on: the weeks and account listened to)
 
 export function watchVotes() {
@@ -36,34 +36,48 @@ export function voteNow(t = serverNow()) {
   for (const w of [wk, last]) {
     const plan = votePlan(vote.plans[w]), phase = votePhase(w, s, t);
     if (!plan || (phase !== 'open' && phase !== 'closed')) continue;
-    return { wk: w, phase, plan, tally: vote.tally[w] || {}, done: vote.done[w] || null, ballot: vote.ballot[w] || {}, times: voteTimes(w, s), sched: s };
+    return { wk: w, phase, plan, tally: vote.tally[w] || {}, done: vote.done[w] || null, ballot: Object.assign({}, vote.ballot[w], want[w]), times: voteTimes(w, s), sched: s };
   }
   return null;
 }
 export const closeWords = v => `Voting closes ${dayHour(v.sched.close)} ET`;
 export const liveWords = v => `Goes live ${dayHour(v.sched.live)} ET`;
 
-// A ballot for one vote (kind 'add' | 'leave'): only premium members; shown at once, the server's word after.
+// A ballot for one vote (kind 'add' | 'leave'): only premium members; shown at once, the server's word after. The tick
+// can be moved again straight away (Jared: the buttons were greyed until the server answered): while a call is out the
+// latest pick is what shows (want) and it is sent as soon as the one before has answered; a refusal puts back the last
+// vote the server took.
+const want = {}, lines = {};   // want[wk][kind]: the pick on show while its calls are out; lines: one sender a week and kind
+function shift(wk, kind, from, to) {
+  const tl = vote.tally[wk] = Object.assign({}, vote.tally[wk]), k = tl[kind] = Object.assign({}, tl[kind]);
+  if (to) k[to] = (Number(k[to]) || 0) + 1;
+  if (from) k[from] = Math.max(0, (Number(k[from]) || 0) - 1);
+}
 export async function castVote(kind, type) {
   const v = voteNow();
-  if (!v || v.phase !== 'open' || !isPremium() || vote.busy) return false;
-  const wk = v.wk, was = (vote.ballot[wk] || {})[kind];
+  if (!v || v.phase !== 'open' || !isPremium()) return false;
+  const wk = v.wk, was = v.ballot[kind] || null, id = wk + '|' + kind;
   if (was === type) return true;
-  const tl = vote.tally[wk] = Object.assign({}, vote.tally[wk]), k = tl[kind] = Object.assign({}, tl[kind]);
-  k[type] = (Number(k[type]) || 0) + 1;
-  if (was) k[was] = Math.max(0, (Number(k[was]) || 0) - 1);
-  vote.ballot[wk] = Object.assign({}, vote.ballot[wk], { [kind]: type });
-  vote.busy = true; vote.msg = ''; render();
-  try {
-    const r = await call('voteCast', { kind, type });
-    if (!r || !r.ok) throw new Error((r && r.reason) || 'refused');
-  } catch (e) {
-    k[type] = Math.max(0, (Number(k[type]) || 0) - 1);
-    if (was) k[was] = (Number(k[was]) || 0) + 1;
-    vote.ballot[wk] = Object.assign({}, vote.ballot[wk], { [kind]: was || null });
-    vote.msg = /closed/.test(String(e && e.message)) ? 'Voting has closed.' : 'Your vote did not go in. Try again.';
+  shift(wk, kind, was, type);
+  (want[wk] = want[wk] || {})[kind] = type;
+  vote.msg = ''; render();
+  if (lines[id]) return true;                                           // (a call is out: this pick goes after it)
+  let ok = lines[id] = { at: was };
+  while (want[wk][kind] !== ok.at) {
+    const t = want[wk][kind];
+    try {
+      const r = await call('voteCast', { kind, type: t });
+      if (!r || !r.ok) throw new Error((r && r.reason) || 'refused');
+      ok.at = t;
+    } catch (e) {
+      shift(wk, kind, want[wk][kind], ok.at);
+      want[wk][kind] = ok.at;
+      vote.msg = /closed/.test(String(e && e.message)) ? 'Voting has closed.' : 'Your vote did not go in. Try again.';
+    }
   }
-  vote.busy = false; render();
+  vote.ballot[wk] = Object.assign({}, vote.ballot[wk], { [kind]: ok.at });
+  delete want[wk][kind]; delete lines[id];
+  render();
   return true;
 }
 // A premium member may playtest any game in an open vote, the two that may come in and the two that may leave

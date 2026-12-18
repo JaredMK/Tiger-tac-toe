@@ -2,8 +2,8 @@
 // drawn side; a coin in the air has both (the side it lands on in front, the other behind, the mystery coin's question
 // mark over the back), starts on the side it showed (--r0: whole turns when it lands as it was, a half more when it
 // changes) and bursts when it changes sides; the toss comes from the move being played (its flash: flipped, was,
-// results), never the square's last flip; each tally's pip fills or empties as the coin that changed it lands; the
-// clinks fall on the landings and the move's time covers the last coin's bounce. Rendered in Node, the browser stubbed.
+// results), never the square's last flip (no tallies: the coins
+// say it); the clinks fall on the landings and the move's time covers the last coin's bounce. Rendered in Node, the browser stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -35,17 +35,16 @@ function flip(mini, p, lands) {
 }
 const screen = (mini, flash, turn, owner) => V.screen({ owner: owner || null, mini }, flash, null, mini, false, true, flash, null, () => false, () => -1, !!(flash && flash.kind === 'claim'), turn, '');
 const coins = html => [...html.matchAll(/<span class="(coin [^"]*)" style="([^"]*)"/g)].map(x => ({ cls: x[1].split(' '), st: x[2], }));
-const tallies = html => ['X', 'O'].map(p => { const t = html.slice(html.indexOf(`class="ctal ${p}`)); return [...t.slice(0, t.indexOf('</div>')).matchAll(/<i class="([^"]*)"(?: style="--t:(\d+)ms")?>/g)].map(x => [x[1], x[2] ? Number(x[2]) : null]); });
 const start = { type: 'coins', coins: ['O', 'X', '?', 'X', 'O'], last: null };
 
-test('at rest: every coin its drawn side, the coins the next flip turns ringed in the mover\'s colour, a pip a coin in each tally', () => {
+test('at rest: every coin its drawn side, the coins the next flip turns ringed in the mover\'s colour', () => {
   const m = clone(start); m.marks = { by: 'X', coins: [0, 2, 4] };
   const html = screen(m, null, 'X'), cs = coins(html);
   assert.deepEqual(cs.map(c => c.cls[1]), ['O', 'X', 'm', 'X', 'O']);
   assert.deepEqual(cs.map(c => c.cls.includes('mkX')), [true, false, true, false, true]);
   assert.ok(cs.every(c => !c.cls.includes('flip')));
   assert.equal((html.match(/class="cf /g) || []).length, 5); assert.doesNotMatch(html, /class="cb /);
-  assert.deepEqual(tallies(html).map(t => t.filter(p => p[0] === 'on').length), [2, 2]);
+  assert.doesNotMatch(html, /class="ctals?[ "]/, 'no score tallies: the coins say it');
   assert.match(html, />Flip 3</); assert.doesNotMatch(html, /<b>[XO?]<\/b>/, 'no letters: drawn marks');
 });
 
@@ -73,16 +72,9 @@ test('the toss is the replayed move\'s own (its flash), not the square\'s last f
   assert.ok(cs[0].cls.includes('byO') && cs[0].cls.includes('O') && cs[3].cls.includes('X'));
 });
 
-test('the tallies: a pip fills as the coin that won it lands, one empties as the coin that lost it lands', () => {
-  const { mini, flash } = flip(start, 'X', ['X', 'O', 'O']);         // X: 2 to 3 (coin 0, down first); O: loses coin 0, wins the mystery coin (down second)
-  const [x, o] = tallies(screen(mini, flash, 'X'));
-  assert.deepEqual(x, [['on', null], ['on', null], ['on fillin', V.COIN_T.land], ['', null], ['', null]]);
-  assert.deepEqual(o, [['on', null], ['on', null], ['', null], ['', null], ['', null]], 'one lost and one won in the same flip: the pip stays');
+test('all one side: the row\'s wave once the last coin is down', () => {
   const two = flip({ type: 'coins', coins: ['X', 'O', 'O', 'X', 'X'], last: null }, 'X', ['X', 'X']);
-  const [x2, o2] = tallies(screen(two.mini, two.flash, 'X', 'X'));
-  assert.deepEqual(x2.slice(3), [['on fillin', V.COIN_T.land], ['on fillin', V.COIN_T.land + V.COIN_T.gap]]);
-  assert.deepEqual(o2.slice(0, 2), [[' cdrain', V.COIN_T.land + V.COIN_T.gap], [' cdrain', V.COIN_T.land]]);
-  assert.match(screen(two.mini, two.flash, 'X', 'X'), /class="coins all" style="--w:\d+ms;"/, 'all one side: the row\'s wave once the last coin is down');
+  assert.match(screen(two.mini, two.flash, 'X', 'X'), /class="coins all" style="--w:\d+ms;"/);
 });
 
 test('sounds and time: a clink on each landing; the move lasts to the last coin\'s bounce, a win to its wave', () => {

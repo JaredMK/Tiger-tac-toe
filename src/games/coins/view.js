@@ -3,7 +3,6 @@ import { other } from '../../core/util.js';
 import { COINS, coinMax } from './rules.js';
 import { esc, mv, state } from '../../ui/app.js';
 import { markSvgG } from '../../ui/thumbs.js';
-import { arcTally, lateAt } from '../../ui/progress.js';
 
 // A toss, in the move's time (the stylesheet's coinfly/coinspin/coinsq run 1 s a coin, each coin `gap` after the one
 // before: down at 78%, a small bounce after; rules.js flashMs covers the last one's bounce, and a win's wave after it).
@@ -25,17 +24,6 @@ function tossOf(a, mini) {
   const src = a && Array.isArray(a.flipped) && Array.isArray(a.results) ? a : a && mini.last && Array.isArray(mini.last.flipped) ? mini.last : null;
   return src ? { flipped: src.flipped, was: src.was || [], res: src.results || [] } : { flipped: [], was: [], res: [] };
 }
-// A player's tally: one pip a coin, lit for each coin showing their side. While a flip plays, a pip fills as the coin that
-// won it lands and empties as the coin that lost it lands (a pip that would do both in one flip just stays).
-function tally(p, o, cn, now, toss) {
-  const ev = [];                                                   // [time, +1 | -1] for p, in the order the coins land
-  toss.flipped.forEach((i, j) => { const from = toss.was[j], to = toss.res[j]; if (from !== to && (from === p || to === p)) ev.push([COIN_T.land + j * COIN_T.gap, to === p ? 1 : -1]); });
-  let c = now - ev.reduce((s, e) => s + e[1], 0);                  // their coins before the flip
-  const at = {};                                                   // pip -> [time, 'fillin' | 'cdrain'] (null: both in one flip)
-  for (const [t, dir] of ev) { const k = dir > 0 ? c : c - 1; at[k] = k in at ? null : [t, dir > 0 ? 'fillin' : 'cdrain']; c += dir; }
-  const pips = Array.from({ length: cn }, (_, k) => { const e = at[k]; return `<i ${lateAt(k < now ? 'on' : '', e ? e[0] : null, e ? e[1] : undefined)}></i>`; }).join('');
-  return arcTally(p, o, `<span class="pips${cn > 5 ? ' many' : ''}" aria-label="${now} of ${cn}">${pips}</span>`);
-}
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   // Five coins: two each and a mystery coin (?) that belongs to nobody until it is flipped. Each is a real coin, an X on
   // one side and an O on the other: a flip tosses it up spinning and it lands on the side the move drew.
@@ -48,7 +36,6 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const marked = !view && !a && !d && mini.marks && mini.marks.by === turn ? mini.marks.coins : [];   // the coins this turn's flip will turn, picked as the turn started
   const cn = mini.coins.length, cols = Math.max(5, cn);           // (fewer than five: centred in the five columns)
   const by = a ? a.by : turn, all = fresh && sq.owner ? sq.owner : '';   // (all: the flip that made them all one side: its wave, in that side's colour)
-  const count = p => mini.coins.filter(c => c === p).length, o = { view, turn };
   const row = (cn !== 5 ? `grid-template-columns:repeat(${cols},1fr);${cn > 5 ? 'gap:5px;padding:0 6px;' : ''}` : '') + (all ? `--w:${COIN_T.len + Math.max(0, flipped.length - 1) * COIN_T.gap}ms;` : '');   // (--w: the last coin down, the wave's start)
   g = `<div class="g-coins"><div class="coins${all ? ' all' : ''}"${row ? ` style="${row}"` : ''}>${mini.coins.map((c, i) => {
         const j = flipped.indexOf(i), flip = j >= 0, from = flip ? toss.was[j] : null, to = flip && toss.res[j] ? toss.res[j] : c, mk = marked.includes(i);
@@ -58,7 +45,6 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
         const st = (flip ? `--k:${j};--r0:${side(from) !== 'm' && from === to ? -1440 : -1260}deg;` : '') + `--i:${i};` + (i === 0 && cn < 5 ? `grid-column-start:${1 + (5 - cn) / 2};` : '');
         return `<span class="coin ${side(to)}${flip ? ` flip by${by}${from !== to ? ' chg' : ''}` : ''}${mk ? ` mk mk${turn}` : ''}" style="${st}" aria-label="Coin ${i + 1}, ${side(to) === 'm' ? 'mystery' : esc(to)}${mk ? ', flips next' : ''}"><i class="csh"></i><span class="cj"><span class="ci">${faces}</span></span></span>`;
       }).join('')}</div>
-        <div class="ctals">${tally('X', o, cn, count('X'), toss)}${tally('O', o, cn, count('O'), toss)}</div>
         <button class="big ${turn}" data-act="move" ${mv('flip')}${locked ? ' disabled' : ''}${view ? ' style="visibility:hidden" aria-hidden="true"' : ''}>Flip${view ? '' : ' ' + n}</button></div>`;   // (a finished square: nothing left to flip; its room kept, so the row stands where it stood)
   return g;
 }

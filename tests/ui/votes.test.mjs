@@ -1,6 +1,6 @@
 // Weekly votes (December 2026, premium): their own Vote button under the Game lineup's on the main menu and their own
-// screen (ui/votes.js), never inside the lineup. Everyone sees both candidates and the count; only premium members get
-// Playtest and Vote, others "Go premium to vote"; nothing while premium is hidden. Rendered in Node.
+// screen (ui/votes.js), never inside the lineup. Everyone sees both candidates and the count; only premium members
+// Playtest and Vote, others get the same buttons and a Go premium card on a tap (ui/premium.js); nothing while premium is hidden. Rendered in Node.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -13,6 +13,7 @@ globalThis.localStorage = mkStore();
 globalThis.sessionStorage = mkStore();
 const LU = await import('../../src/ui/lineup.js');
 const VS = await import('../../src/ui/votes.js');
+const P = await import('../../src/ui/premium.js');
 const V = await import('../../src/net/votes.js');
 const A = await import('../../src/net/accounts.js');
 const R = await import('../../src/net/releases.js');
@@ -33,7 +34,7 @@ test('hidden premium: no Vote button and no vote screen', () => {
   VS.setVotesOpen(false);
 });
 
-test('launched: a Vote button on the menu, both votes on their own screen; premium playtests and votes', { skip: !open && 'not inside a week\'s voting time' }, () => {
+test('launched: a Vote button on the menu, both votes on their own screen; premium playtests and votes', { skip: !open && 'not inside a week\'s voting time' }, async () => {
   state.screen = 'menu';
   R.setPremiumLive(true);
   V.vote.tally[wk] = { add: { pig: 3, war: 1 } };
@@ -51,14 +52,27 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
   assert.doesNotMatch(h, /\d+ votes?\b/, 'no vote counts: percentages alone');
   assert.match(h, /75%/);
   assert.match(h, /No votes yet/, 'the leave vote has none');
-  assert.match(h, /Go premium to vote/);
-  assert.doesNotMatch(h, /data-act="vote"/, 'free: no vote buttons');
+  // (not a member: the very same screen, its buttons too; a tap opens the Go premium card and casts nothing)
+  assert.equal((h.match(/data-act="vote"/g) || []).length, 4, 'free: the same Vote buttons');
+  assert.equal((h.match(/data-act="vote-try"/g) || []).length, 4, 'free: the same Playtest buttons');
+  assert.doesNotMatch(h, /Go premium/, 'no strip on the screen: the card says it');
+  assert.equal(P.renderPremiumAsk('menu'), '', 'no card until a tap');
+  P.premiumAsk('vote');
+  assert.match(P.renderPremiumAsk('menu'), /<h2>Go premium to vote<\/h2>[\s\S]*data-act="prem-go"[^>]*>Go premium<[\s\S]*data-act="prem-no"/);
+  assert.doesNotMatch(P.renderPremiumAsk('menu'), /coming soon/);
+  assert.equal(await P.goPremium(), false, 'no purchase yet: the hook buys nothing');
+  assert.match(P.renderPremiumAsk('menu'), /Premium is coming soon\./, 'and says so');
+  assert.deepEqual(V.vote.ballot[wk] || {}, {}, 'nothing cast');
+  P.premiumAskClose();
+  assert.equal(P.renderPremiumAsk('menu'), '');
+  P.premiumAsk('test');
+  assert.match(P.renderPremiumAsk('menu'), /Go premium to playtest/);
   A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 1 });
   assert.match(VS.voteButton(), /vtn[^>]*>2</, 'two votes still to cast');
   h = VS.renderVotes('menu');
   assert.equal((h.match(/data-act="vote"/g) || []).length, 4, 'two candidates a vote');
   assert.equal((h.match(/data-act="vote-try"/g) || []).length, 4, 'playtest every game in the vote, the leaving pair too');
-  assert.doesNotMatch(h, /Go premium to vote/);
+  assert.equal(P.renderPremiumAsk('menu'), '', 'a member never sees the card');
   assert.ok(V.playtestOk('pig') && V.playtestOk('ttt') && !V.playtestOk('hilo'));
   assert.doesNotMatch(h, /aria-checked="true"/, 'nothing cast yet: every box empty');
   V.vote.ballot[wk] = { add: 'pig' };
@@ -88,7 +102,7 @@ test('Playtest lives outside the normal games: no "Game in progress", the comput
   const I = await import('../../src/ui/input.js');
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
-  assert.match(src, /act === 'vote-try'\) \{[^\n]*\n\s*practiceStart\(el\.dataset\.t, 'vote'\);/, 'the Playtest tap never goes through guardNew');
+  assert.match(src, /act === 'vote-try'\) \{[^\n]*\n[^\n]*premiumAsk\('test'\)[^\n]*\n\s*else practiceStart\(el\.dataset\.t, 'vote'\);/, 'the Playtest tap never goes through guardNew');
   R.setPremiumLive(true); A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 1 });
   V.vote.plans[wk] = { add: { a: 'pig', b: 'war' }, leave: { a: 'ttt', b: 'c4' } };
   Object.assign(state, E.newMatch(E.makeRng('pt'), { games: ['ttt', 'c4', 'coins', 'hilo', 'pig', 'bs', 'hangman', 'snakes', 'wordle'] }));

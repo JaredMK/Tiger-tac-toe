@@ -6,6 +6,7 @@
 // Settings' (ui/settings.js setLbShown, the server's lbShow).
 import { LB_MIN, LB_IDLE_MS, LB_TOP, lbWeek, lbWeekRange, lbRank, lbPct } from '../../core/leaderboard.js';
 import { acct, connectQuiet, loggedIn } from '../../net/accounts.js';
+import { proTag } from '../../net/pro.js';
 import { fb } from '../../net/connect.js';
 import { commit, esc, state } from '../app.js';
 import { CHEV } from '../art.js';
@@ -42,7 +43,7 @@ export function lbTab(tab) { if (lb && (tab === 'week' || tab === 'all')) { lb.t
 // This week: the wins with their win rate beside them (Jared, December 2026).
 const figure = (r, tab) => (tab === 'all' ? `${r.elo}` : `${r.w || 0}<small class="lbpct">${lbPct(r) ?? 0}%</small>`);
 const detail = (r, tab) => (tab === 'all' ? `${r.n} game${r.n === 1 ? '' : 's'}` : `${r.w || 0}-${r.l || 0}-${r.d || 0}`);
-const rowOf = (r, tab, me) => `<button class="popp lbr${me ? ' me' : ''}" data-act="profile" data-uid="${esc(r.uid)}" data-name="${esc(r.name)}" aria-label="Number ${r.rank}, ${esc(r.name)}${me ? ' (you)' : ''}: ${tab === 'all' ? `rating ${r.elo}, ${detail(r, tab)}` : `${r.w || 0} wins, ${r.l || 0} losses, ${r.d || 0} draws, ${lbPct(r) ?? 0}% won`}. Open their profile"><b class="prk">${r.rank}</b><span class="pnm">${esc(r.name)}<small class="ptagl">${detail(r, tab)}</small></span><b class="pr lbfig">${figure(r, tab)}</b><i class="pc" aria-hidden="true">${CHEV}</i></button>`;
+const rowOf = (r, tab, me) => `<button class="popp lbr${me ? ' me' : ''}" data-act="profile" data-uid="${esc(r.uid)}" data-name="${esc(r.name)}" aria-label="Number ${r.rank}, ${esc(r.name)}${me ? ' (you)' : ''}: ${tab === 'all' ? `rating ${r.elo}, ${detail(r, tab)}` : `${r.w || 0} wins, ${r.l || 0} losses, ${r.d || 0} draws, ${lbPct(r) ?? 0}% won`}. Open their profile"><b class="prk">${r.rank}</b><span class="pnm">${proTag(r.uid) ? `<span class="pnr">${esc(r.name)}${proTag(r.uid)}</span>` : esc(r.name)}<small class="ptagl">${detail(r, tab)}</small></span><b class="pr lbfig">${figure(r, tab)}</b><i class="pc" aria-hidden="true">${CHEV}</i></button>`;
 
 // Your own line under the list: your row when you are ranked but not in the top, else why you are not on it.
 function mineLine(tab, list) {

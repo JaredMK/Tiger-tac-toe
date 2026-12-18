@@ -1,6 +1,7 @@
 // The main menu.
 import { trophyButton } from './leaderboard.js';
 import { acct, loggedIn, pendingMe } from '../../net/accounts.js';
+import { proTag } from '../../net/pro.js';
 import { activeElsewhere, resumable } from '../../net/matchmaking.js';
 import { requests } from '../../net/social.js';
 import { activeCount, activeDone, activePending, activeWaiting } from './games.js';
@@ -68,7 +69,7 @@ function menuTop(first) {
   const p = acct.profile, nf = loggedIn() ? requests().length : 0;   // (friend requests waiting: counted on the name, whose page lists them)
   if (DEMO || first) return `<div class="menu-top"><div class="menu-left"></div></div>`;   // (the offline demo: no account, no lineup; a first visit: the one Play and its Log in link alone)
   const chip = loggedIn() ? (RATINGS_ENABLED ? `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(p.username)}, rating ${p.rating}"><span>${esc(p.username)}</span><b>${p.rating}</b></button>`
-      : `<button class="btn chip in${nf ? ' req' : ''}" data-act="profile" aria-label="Your profile: ${esc(p.username)}${nf ? `, ${nf} friend request${nf === 1 ? '' : 's'}` : ''}"><span>${esc(p.username)}</span>${nf ? `<i class="sobadge chipb" aria-hidden="true">${nf}</i>` : ''}</button>`)
+      : `<button class="btn chip in${nf ? ' req' : ''}" data-act="profile" aria-label="Your profile: ${esc(p.username)}${nf ? `, ${nf} friend request${nf === 1 ? '' : 's'}` : ''}"><span>${esc(p.username)}</span>${proTag(acct.user.uid)}${nf ? `<i class="sobadge chipb" aria-hidden="true">${nf}</i>` : ''}</button>`)
     : pendingMe() ? `<button class="btn chip in" data-act="profile" aria-label="Your profile: ${esc(pendingMe().username)}"><span>${esc(pendingMe().username)}</span></button>`   // (the last account on this phone, while its sign-in comes back: never "…")
     : acct.user && acct.ready ? '<button class="btn chip" data-act="login">Pick a username</button>'
     : acct.user || acctLoading ? '<button class="btn chip" disabled aria-label="Loading your account">…</button>'

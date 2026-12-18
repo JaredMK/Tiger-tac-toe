@@ -33,6 +33,7 @@ import { renderSandbox } from './sandbox.js';
 import { renderGameSheet, renderSetup } from './screens/setup.js';
 import { fitLineupArt, lineupOpen, renderLineup } from './lineup.js';
 import { renderVotes, votesOpen } from './votes.js';
+import { renderPremiumAsk } from './premium.js';
 import { newsMenuShown, newsRedraw, renderNews } from './news.js';
 import { matchStale, renderStale } from './screens/stale.js';
 import { renderWin } from './screens/win.js';
@@ -46,6 +47,7 @@ import { GAMES, VIEWS } from '../games/index.js';
 import { seriesRecord } from './series.js';
 import { playFlash } from './turns.js';
 import { syncGear } from '../net/gear.js';
+import { proWatch } from '../net/pro.js';
 
 // A screen that throws while drawing must never leave the page stuck on what it showed before (a square's view, a
 // result): the error goes to the device log (`devError('render')`, the admin's Match inspector), what was on show
@@ -74,6 +76,7 @@ function fallback(e) {
   app.innerHTML = `<main class="scr"><div class="card" style="margin:24px auto;max-width:360px;padding:20px;text-align:center"><b>Something went wrong drawing this screen.</b><p class="muted" style="margin:10px 0 16px">${esc(String(e && e.message || e).slice(0, 120))}</p><button class="primary" data-act="${state.online ? 'leave' : 'menu'}">Main menu</button></div></main>`;
 }
 function renderNow() {
+  proWatch(render);                                             // (the premium tag's readings redraw the page as they land: net/pro.js)
   syncGear(render);                                             // who wears what (premium accessories: net/gear.js), before anything draws a character
   // The in-game menu belongs to the game's screens (the board and a square, live or under review after the
   // match): it closes when the screen leaves them (the results screen has no menu card to close it, so a
@@ -93,7 +96,7 @@ function renderNow() {
   const stale = matchStale();                                   // (a match with a mini-game this version lacks: its screen alone, no turn bar, menu or reactions around it)
   app.classList.toggle('rxon', reactOn() && !stale);             // (an online match: the reactions' strip at the bottom, kept the whole match)
   let ask = '';
-  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderVotes(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + (stale ? '' : renderQuick()) + renderMore() + renderReport() + (ask = renderNewAsk()) + (stale ? '' : renderNews(state.screen, lineupOpen || votesOpen || !!ask || busyNow() || !!explainT)) + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
+  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderVotes(state.screen) + renderPremiumAsk(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + (stale ? '' : renderQuick()) + renderMore() + renderReport() + (ask = renderNewAsk()) + (stale ? '' : renderNews(state.screen, lineupOpen || votesOpen || !!ask || busyNow() || !!explainT)) + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
   if (!boards.length) app.innerHTML = html;
   else {
     const fresh = document.createElement('div');

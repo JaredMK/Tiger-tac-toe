@@ -1282,13 +1282,6 @@ b.O { box-shadow: inset 0 -.38em 0 var(--o-soft); }
 .coins.all .coin::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 3.5px solid var(--c1); opacity: 0; pointer-events: none; animation: coinburst .5s calc(var(--w, 1s) + var(--i, 0) * .07s + .2s) cubic-bezier(.2, .7, .3, 1) both; }
 @keyframes coinwave { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-36%) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .coin.flip { outline: none; } }   /* (no toss: the coins just show what they landed as) */
-/* the tallies under the row: a pip a coin; one fills as the coin that won it lands (.fillin), one empties as the coin that lost it does */
-.g-coins .ctal { flex-flow: column nowrap; align-items: flex-start; row-gap: 3px; padding-bottom: 6px; }   /* (always the name over its pips: the name keeps its room at any width, the tally one shape) */
-.g-coins .ctal > .tnm { flex: none; max-width: 100%; } .g-coins .ctal > .tnm + * { margin-left: 0; }
-.g-coins .ctal .pips.many { gap: 3px; } .g-coins .ctal .pips.many i { width: 13px; height: 13px; }
-.g-coins .ctal.X .pips i.cdrain { --pc: var(--x); } .g-coins .ctal.O .pips i.cdrain { --pc: var(--o); }
-.g-coins .ctal .pips i.cdrain { animation: coindrain .3s var(--t, 0ms) cubic-bezier(.4, 0, .2, 1) both; }
-@keyframes coindrain { from { background: var(--pc); transform: none; } 45% { transform: scale(.65); } to { transform: none; } }
 .tcoin i.m { background: #fff; color: var(--ink); }
 .pscore, .rrturn, .range { background: var(--paper); border: 3.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); border-radius: 18px 12px 20px 14px / 14px 20px 12px 18px; }
 .pscore .nm { font-weight: 400; }
