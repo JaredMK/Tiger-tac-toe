@@ -222,11 +222,12 @@
       "$uid": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",
-        ".validate": "!(newData.child('head').exists() && newData.child('face').exists() && newData.child('neck').exists()) && !(newData.child('head').exists() && newData.child('face').exists() && newData.child('hands').exists()) && !(newData.child('head').exists() && newData.child('neck').exists() && newData.child('hands').exists()) && !(newData.child('face').exists() && newData.child('neck').exists() && newData.child('hands').exists())",
+        ".validate": "!(newData.child('head').exists() && newData.child('face').exists() && newData.child('neck').exists()) && !(newData.child('head').exists() && newData.child('face').exists() && newData.child('hands').exists()) && !(newData.child('head').exists() && newData.child('face').exists() && newData.child('feet').exists()) && !(newData.child('head').exists() && newData.child('neck').exists() && newData.child('hands').exists()) && !(newData.child('head').exists() && newData.child('neck').exists() && newData.child('feet').exists()) && !(newData.child('head').exists() && newData.child('hands').exists() && newData.child('feet').exists()) && !(newData.child('face').exists() && newData.child('neck').exists() && newData.child('hands').exists()) && !(newData.child('face').exists() && newData.child('neck').exists() && newData.child('feet').exists()) && !(newData.child('face').exists() && newData.child('hands').exists() && newData.child('feet').exists()) && !(newData.child('neck').exists() && newData.child('hands').exists() && newData.child('feet').exists())",
         "head": { ".validate": "newData.isString() && newData.val().matches(/^(tophat|cowboy|beanie)$/)" },
         "face": { ".validate": "newData.isString() && newData.val().matches(/^(glasses|shades)$/)" },
         "neck": { ".validate": "newData.isString() && newData.val().matches(/^(scarf|bowtie)$/)" },
         "hands": { ".validate": "newData.isString() && newData.val().matches(/^(mitts)$/)" },
+        "feet": { ".validate": "newData.isString() && newData.val().matches(/^(boots|sneakers)$/)" },
         "$other": { ".validate": false }
       }
     },

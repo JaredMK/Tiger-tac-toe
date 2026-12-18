@@ -2946,6 +2946,10 @@ test('accessories (premium): a member dresses up while premium; anyone signed in
   await denied(m.write(`gear/${m.uid}`, { head: 'scarf' }), 'a scarf is not a hat');
   await denied(m.write(`gear/${m.uid}`, { head: 'cowboy', face: 'shades', neck: 'bowtie' }), 'two at most');
   await denied(m.write(`gear/${m.uid}`, { cape: 'blue' }), 'no such spot');
+  await denied(m.write(`gear/${m.uid}`, { neck: 'scarf', hands: 'mitts', feet: 'boots' }), 'two at most, feet too');
+  await denied(m.write(`gear/${m.uid}`, { feet: 'mitts' }), 'mittens are not shoes');
+  await m.write(`gear/${m.uid}`, { head: 'tophat', feet: 'sneakers' });
+  await m.write(`gear/${m.uid}`, { head: 'tophat', hands: 'mitts' });
   await denied(f.write(`gear/${f.uid}`, { head: 'beanie' }), 'a free player');
   await denied(f.write(`gear/${m.uid}`, null), 'someone else\'s');
   await boss.call('premiumGrant', { uid: m.uid, on: false });

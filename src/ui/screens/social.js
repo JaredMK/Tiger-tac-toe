@@ -4,6 +4,7 @@
 // as the second way), the challenger's waiting screen (its 5 minutes counting down, Cancel), the blocked players list
 // (from Settings), the report dialog, an incoming challenge's banner over the menus, and the actions on another player's
 // profile. Information flat, taps panels and pills (Comic Chaos). The state and the calls: net/social.js.
+import { myGear } from '../../net/gear.js';
 import { loggedIn, acct } from '../../net/accounts.js';
 import {
   NOTIFY, PRIVACY, REPORT_WHY, answering, social, askedMe, blockedList, friendList, incoming, isBlocked, isFriend, leftText, note, now,
@@ -106,7 +107,7 @@ export function renderChallenge() {
   return `<main class="scr setup chal-scr cc calm">
     <div class="bar">${waiting ? '' : back('so-done', 'Back', 'Back to Challenge a friend')}<div class="ttl"><b>Challenge</b></div></div>
     <div class="online-mid"><div class="menu-card">
-    <div class="chvs" aria-hidden="true"><span class="pal X">${toon('X')}</span><b>VS</b><span class="pal O">${toon('O')}</span></div>
+    <div class="chvs" aria-hidden="true"><span class="pal X">${toon('X', myGear())}</span><b>VS</b><span class="pal O">${toon('O')}</span></div>
     <p class="chname">${nm}</p>
     ${bubble(say, '', 'chsay')}
     <p class="chclock" aria-live="off">${s.state === 'pending' ? `<b class="sotime" data-exp="${s.exp}">${leftText(s.exp - t)}</b>` : '&nbsp;'}</p>

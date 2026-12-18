@@ -10,6 +10,7 @@ import { CHEV, toon } from '../art.js';
 import { fmtClock } from '../clock.js';
 import { RATINGS_ENABLED } from '../config.js';
 import { record } from './profile.js';
+import { myGear } from '../../net/gear.js';
 import { seeking } from '../../net/daily.js';
 import { acceptShuffle } from '../../net/social.js';
 
@@ -31,7 +32,7 @@ export function renderIntro() {
 export function renderFind() {
   const p = acct.profile || {}, me = esc(p.username || 'You'), rec = RATINGS_ENABLED ? `rating ${p.rating || 1200}` : `record ${record(p)}`;
   const back = `<div class="bar">${search.on ? '' : `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>`}<div class="ttl"><b>Random opponent</b></div></div>`;
-  const card = found => `<div class="fmcard${found ? ' found' : ''}"><div class="fmside"><span class="fmface">${toon('X')}</span><b>${me}</b>${cap(rec, 'fmrec')}</div>
+  const card = found => `<div class="fmcard${found ? ' found' : ''}"><div class="fmside"><span class="fmface">${toon('X', myGear())}</span><b>${me}</b>${cap(rec, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
       <div class="fmside">${found ? `<span class="fmface">${toon('O')}</span><b>Opponent</b>${cap('found!', 'fmrec')}` : '<span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>' + cap('searching', 'fmrec')}</div></div>`;
   if (search.found) {
@@ -58,7 +59,7 @@ export function renderDailySeek() {
   const p = acct.profile || {}, me = esc(p.username || 'You');
   const t0 = (seeking && seeking.at) || Date.now();
   return `<main class="scr setup acct-scr find-scr dseek-scr cc calm"><div class="bar"><button class="back" data-act="human-go" aria-label="Back to Start a game">${CHEV}Back</button><div class="ttl"><b>Random opponent</b></div></div>
-    <div class="setup-box"><div class="searching" role="status" aria-live="polite"><div class="fmcard"><div class="fmside"><span class="fmface">${toon('X')}</span><b>${me}</b>${cap(`record ${record(p)}`, 'fmrec')}</div>
+    <div class="setup-box"><div class="searching" role="status" aria-live="polite"><div class="fmcard"><div class="fmside"><span class="fmface">${toon('X', myGear())}</span><b>${me}</b>${cap(`record ${record(p)}`, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
       <div class="fmside"><span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>${cap('searching', 'fmrec')}</div></div>
       <div class="fmshout"><h2>Searching…</h2>${cap(`<span id="dswait">${fmtClock(Math.max(0, Date.now() - t0))}</span>`, 'fmclock')}</div>

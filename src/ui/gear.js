@@ -1,6 +1,6 @@
 // Accessories (premium, December 2026; the second pass the same month, Jared's ask): a few finished pieces a premium
-// player's X or O wears: a top hat, a cowboy hat, a beanie, glasses, shades, a scarf, a bow tie, mittens. Each has its
-// one look (no colour choice) and its spot (head, face, neck, hands); a look is at most GEAR_MAX pieces, never two
+// player's X or O wears: a top hat, a cowboy hat, a beanie, glasses, shades, a scarf, a bow tie, mittens, boots,
+// sneakers. Each has its one look (no colour choice) and its spot (head, face, neck, hands, feet); a look is at most GEAR_MAX pieces, never two
 // for one spot, stored by spot ({ head: 'tophat', neck: 'scarf' }), so two hats cannot even be written down.
 // Pure drawing and data: no page, no network. GEAR holds what each side wears right now (net/gear.js syncGear sets it
 // before each draw from the match's players); art.js toonG draws it on every character of that side. Colours keep
@@ -10,7 +10,7 @@
 // repaint it).
 
 export const GEAR_MAX = 2;
-export const GEAR_SPOTS = ['head', 'face', 'neck', 'hands'];
+export const GEAR_SPOTS = ['head', 'face', 'neck', 'hands', 'feet'];
 const INK = '#161210';
 const st = (fill, w = 2.6) => `style="fill:${fill};stroke:${INK};stroke-width:${w};stroke-linejoin:round;stroke-linecap:round"`;
 const ln = (col, w = 2.2) => `style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"`;
@@ -82,6 +82,20 @@ function mitts(p) {
     : at(6, 55, -68, .86, MITT) + at(94, 55, 68, .86, MITT, -1);
 }
 
+// ---- feet ---- (a shoe drawn toe to the right about its ankle; the left one mirrored, toes out)
+const BOOT = `<path ${st('#8a5a33')} d="M-8.5 -13 H3 V-4 Q14 -4 14.5 3 V6 H-8.5 Z"/>`
+  + `<rect ${st('#f1e6cf', 2.2)} x="-10" y="-15.5" width="14.5" height="5.6" rx="2.6"/>`
+  + `<path ${ln('#d9a878', 2)} d="M-1 -6.5 h4 M0 -2.6 h5.5"/>`
+  + `<path ${ln('#b98656', 2.2)} d="M-5.2 -7 V1.5"/>`
+  + `<rect ${st('#3a2a20', 2.2)} x="-10" y="5" width="26" height="4.6" rx="2"/>`;
+const SNEAKER = `<path ${st('#fbfbf7')} d="M-9 -8.5 Q-9 -11 -6 -11 H-1 Q3 -3.5 12 -2.5 Q16 -1.5 16 4 V5.5 H-9 Z"/>`
+  + `<path ${st('#3b7dd8', 2)} d="M9 -3 Q16 -2 16 4 V5.5 H7.5 Q7 0 9 -3 Z"/>`
+  + `<path ${ln('#3b7dd8', 2.6)} d="M-4.5 4 L0.5 -5 M0.5 4 L4.5 -3.2"/>`
+  + `<rect ${st('#8a5cc9', 2)} x="-9.8" y="-12.6" width="9.5" height="4.4" rx="2"/>`
+  + `<rect ${st('#dfe7ee', 2.2)} x="-10.5" y="4.6" width="28" height="4.6" rx="2.2"/>`;
+const FEET = { X: [[19, 88], [81, 88], 1], O: [[31, 89.5], [69, 89.5], .92] };
+const feet = body => p => { const [l, r, k] = FEET[p]; return at(l[0], l[1], 0, k, body, -1) + at(r[0], r[1], 0, k, body); };
+
 
 // The catalogue, in the picker's order: each piece's name, its spot and its drawing for a side.
 export const GEAR_ITEMS = {
@@ -93,6 +107,8 @@ export const GEAR_ITEMS = {
   scarf: { name: 'Scarf', spot: 'neck', draw: scarf },
   bowtie: { name: 'Bow tie', spot: 'neck', draw: bowtie },
   mitts: { name: 'Mittens', spot: 'hands', draw: mitts },
+  boots: { name: 'Boots', spot: 'feet', draw: feet(BOOT) },
+  sneakers: { name: 'Sneakers', spot: 'feet', draw: feet(SNEAKER) },
 };
 export const gearIds = spot => Object.keys(GEAR_ITEMS).filter(i => GEAR_ITEMS[i].spot === spot);
 
@@ -122,7 +138,7 @@ export function gearTap(look, id) {
 export const GEAR = { X: null, O: null };
 export function setGear(X, O) { GEAR.X = gearOf(X); GEAR.O = gearOf(O); }
 
-const ORDER = ['hands', 'neck', 'face', 'head'];       // drawn in this order (the hat over the rest)
+const ORDER = ['feet', 'hands', 'neck', 'face', 'head'];       // drawn in this order (the hat over the rest)
 // The accessories of look `g` for side `p`, as SVG on the character's grid ('' for none).
 export function gearSvg(p, g) {
   const look = gearOf(g);

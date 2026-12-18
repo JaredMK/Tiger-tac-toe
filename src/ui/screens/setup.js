@@ -18,6 +18,7 @@ import { cap } from '../comic.js';
 import { qBtn } from '../explainer.js';
 import { burstSvg, fxAt, fxAttr } from '../fx.js';
 import { render } from '../render.js';
+import { myGear } from '../../net/gear.js';
 
 /* ----- setup screen ----- */
 // Super Chaos (simultaneous rounds) is on for the next match: its switch on (a friend room: the room's, set by the
@@ -118,14 +119,14 @@ export function renderSetup() {
   }
   if (vsCpu) {
     const C = normCpu(s), c1 = C.pick !== 'random' ? C.pick : null, c2 = c1 ? other(c1) : null, you = (loggedIn() && acct.profile.username) || 'You';
-    const who = (side, ph) => (side ? `<span class="vsface">${toonT(side)}</span>` : `<span class="vsface rflip${ph ? ' ph' : ''}" aria-label="X or O, drawn every match">${toon('X')}${toon('O')}</span>`);
+    const who = (side, ph, g = null) => (side ? `<span class="vsface">${toon(side, g)}<b class="sr">${esc(side)}</b></span>` : `<span class="vsface rflip${ph ? ' ph' : ''}" aria-label="X or O, drawn every match">${toon('X', g)}${toon('O', g)}</span>`);
     const opt = (act, attr, v, label, on, k) => `<button class="pn opt${on ? ' on' : ''}${v === 'X' || v === 'O' ? ' g' + v : ''}${k % 2 ? ' fr' : ''}" data-act="${act}" ${attr}="${v}" aria-pressed="${on}" style="--k:${k}"><b>${label}</b></button>`;
     const meter = n => `<i class="lvm" aria-hidden="true">${[1, 2, 3].map(j => `<i class="${j <= n ? 'on' : ''}"></i>`).join('')}</i>`;
     return `<main class="scr setup cc calm cpuset">
     <div class="bar"><button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>
       <div class="ttl"><b>Play Computer</b></div></div>
     <div class="setup-box" data-keep-scroll="setup">
-      <div class="vscard ccpunch"><div class="vsme">${who(c1, 0)}<b>${esc(you)}</b></div><span class="vsv" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span><div class="vsme">${who(c2, 1)}<b>${CPU_NAME}</b></div></div>
+      <div class="vscard ccpunch"><div class="vsme">${who(c1, 0, myGear())}<b>${esc(you)}</b></div><span class="vsv" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span><div class="vsme">${who(c2, 1)}<b>${CPU_NAME}</b></div></div>
       <div class="pickrow" role="group" aria-label="You play as"><span class="cap" style="--k:.5">you play as</span><div class="opts">${['X', 'O', 'random'].map((v, k) => opt('cside', 'data-side', v, v === 'random' ? 'Random' : v, C.pick === v, k + 1)).join('')}</div></div>
       <div class="pickrow" role="group" aria-label="Computer difficulty"><span class="cap" style="--k:3.5">computer difficulty</span><div class="opts">${LEVELS.map((v, k) => opt('clevel', 'data-v', v, `${meter(k + 1)}${LEVEL_NAME[v]}`, C.level === v, k + 4)).join('')}</div></div>
       ${gamesPanel(VT, on, chk)}

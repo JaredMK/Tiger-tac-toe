@@ -18,12 +18,13 @@ const A = await import('../../src/net/accounts.js');
 const R = await import('../../src/net/releases.js');
 const P = await import('../../src/ui/screens/profile.js');
 const { state } = await import('../../src/ui/app.js');
+const S = await import('../../src/ui/screens/setup.js');
 const { readFileSync } = await import('node:fs');
 
-test('catalogue: eight pieces in four spots, no red or yellow, a stored look held to its shape and to two pieces', () => {
-  assert.deepEqual(G.GEAR_SPOTS, ['head', 'face', 'neck', 'hands']);
+test('catalogue: ten pieces in five spots, no red or yellow, a stored look held to its shape and to two pieces', () => {
+  assert.deepEqual(G.GEAR_SPOTS, ['head', 'face', 'neck', 'hands', 'feet']);
   assert.equal(G.GEAR_MAX, 2);
-  assert.deepEqual(Object.keys(G.GEAR_ITEMS), ['tophat', 'cowboy', 'beanie', 'glasses', 'shades', 'scarf', 'bowtie', 'mitts']);
+  assert.deepEqual(Object.keys(G.GEAR_ITEMS), ['tophat', 'cowboy', 'beanie', 'glasses', 'shades', 'scarf', 'bowtie', 'mitts', 'boots', 'sneakers']);
   for (const [id, it] of Object.entries(G.GEAR_ITEMS)) {
     assert.ok(G.GEAR_SPOTS.includes(it.spot) && it.name, id);
     for (const p of ['X', 'O']) {
@@ -36,6 +37,8 @@ test('catalogue: eight pieces in four spots, no red or yellow, a stored look hel
     }
   }
   assert.deepEqual(G.gearOf({ head: 'tophat', face: 'scarf', cape: 'tophat', hands: 'mitts' }), { head: 'tophat', hands: 'mitts' });
+  assert.deepEqual(G.gearOf({ feet: 'boots', neck: 'sneakers' }), { feet: 'boots' });
+  assert.deepEqual(G.gearTap({ feet: 'boots' }, 'sneakers'), { feet: 'sneakers' });
   assert.deepEqual(G.gearOf({ head: 'cowboy', face: 'shades', neck: 'bowtie' }), { head: 'cowboy', face: 'shades' });   // (two at most)
   assert.equal(G.gearOf({ hat: 'blue', mitts: 'purple' }), null);       // (a look from the first version: nothing)
   assert.equal(G.gearOf({}), null);
@@ -43,6 +46,7 @@ test('catalogue: eight pieces in four spots, no red or yellow, a stored look hel
   // the rules take the same pieces, spot by spot, and never three
   const rules = readFileSync(new URL('../../database.rules.json', import.meta.url), 'utf8');
   for (const s of G.GEAR_SPOTS) assert.ok(rules.includes(`"${s}": { ".validate": "newData.isString() && newData.val().matches(/^(${G.gearIds(s).join('|')})$/)" }`), s);
+  assert.match(rules, /newData.child\('neck'\).exists\(\) && newData.child\('hands'\).exists\(\) && newData.child\('feet'\).exists\(\)\)/);
   assert.match(rules, /"gear": \{\s+"\$uid": \{[^]*?!\(newData.child\('head'\).exists\(\) && newData.child\('face'\).exists\(\) && newData.child\('neck'\).exists\(\)\)/);
 });
 
@@ -96,16 +100,26 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   NG.setMyGear({ neck: 'scarf' });
   h = P.renderProfGear();
   assert.doesNotMatch(h, /Go premium/);
+  assert.doesNotMatch(h, /Worn in your matches|at a time|gearhint|<small>/);   // (Jared, December 2026: no subtitle, no hint under the cards)
   assert.match(h, /data-item="scarf" aria-pressed="true"/);
   assert.match(h, /data-item="bowtie"[^>]*swaps with Scarf[^>]*>.*?Swap/);
-  assert.equal((h.match(/data-act="gear-set"/g) || []).length, 8);
+  assert.equal((h.match(/data-act="gear-set"/g) || []).length, 10);
   assert.doesNotMatch(h, /gcard wait/);
   NG.setMyGear({ neck: 'scarf', head: 'tophat' });
   h = P.renderProfGear();
-  assert.equal((h.match(/class="gcard wait"/g) || []).length, 3);       // (glasses, shades, mittens wait; the other hats and the bow tie swap)
-  assert.match(h, /take it off/);
+  assert.equal((h.match(/class="gcard wait"/g) || []).length, 5);       // (glasses, shades, mittens, boots, sneakers wait; the other hats and the bow tie swap)
   assert.equal(NG.tapGear('mitts'), false);                    // (no third piece)
+  // where a game starts, this player's own character wears the look; the computer's never
+  if (S.renderSetup) {
+    state.setup.vs = 'cpu'; state.setup.vsCpu = Object.assign({}, state.setup.vsCpu, { pick: 'X' }); state.screen = 'setup';
+    const hs = S.renderSetup();
+    assert.equal((hs.match(/class="gear"/g) || []).length, 1, 'Play Computer: you alone');
+    A.acct.premium = null;
+    assert.doesNotMatch(S.renderSetup(), /class="gear"/);
+    A.acct.premium = { via: 'admin', at: 1, until: null };
+  }
   R.setPremiumLive(false); A.acct.admin = false;
+  assert.equal(NG.myGear(), null);
   state.screen = 'profile';
   assert.doesNotMatch(P.renderProfile(), /prof-gear/);
   R.setPremiumLive(true);

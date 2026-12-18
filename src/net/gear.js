@@ -2,7 +2,8 @@
 // gearOf), any signed-in player may read it, its owner writes it while premium (database.rules.json). Before each draw
 // (ui/render.js) syncGear puts on each side what its player wears: online, the match's players by account (a bot or a
 // guest none); against the computer, this player's look on their side; Same phone and the menus none (no side there is
-// anyone's in particular). Nothing at all while premium is hidden (net/releases.js premiumVisible).
+// anyone's in particular). The screens a game starts from dress this player's own character themselves (myGear:
+// Play Computer's card, Random opponent's search, a challenge's wait). Nothing at all while premium is hidden (net/releases.js premiumVisible).
 import { fb, configured } from './connect.js';
 import { acct, isPremium } from './accounts.js';
 import { premiumVisible } from './releases.js';
@@ -14,6 +15,9 @@ export const gearMine = { look: null };              // this account's own look 
 const others = new Map();                            // uid -> look (null none), read once a session; 'wait' while reading
 const MATCH = ['board', 'mini', 'review', 'review-mini', 'win'];
 
+// This player's own look where a character stands for them before a match (the setup and waiting screens): null
+// unless premium is on show and theirs.
+export const myGear = () => (premiumVisible() && acct && acct.user && isPremium() ? gearMine.look : null);
 export function setMyGear(v) { gearMine.look = gearOf(v); }
 export function gearReset() { gearMine.look = null; others.clear(); }
 
