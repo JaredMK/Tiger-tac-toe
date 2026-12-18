@@ -51,9 +51,12 @@ export async function openProfile(uid, back, name, sub) {
   try {
     const m = fb.m;
     if (!own) {                                                   // someone else: their public profile alone (profiles/{uid}: the username, records, join date); their history and opponents are theirs
-      const [u, lbr] = await Promise.all([m.get(m.ref(fb.db, 'profiles/' + uid)), m.get(m.ref(fb.db, 'lbAll/' + uid)).catch(() => null)]);
+      const me = acct.user && acct.user.uid;
+      const [u, lbr, hh] = await Promise.all([m.get(m.ref(fb.db, 'profiles/' + uid)), m.get(m.ref(fb.db, 'lbAll/' + uid)).catch(() => null),
+        me ? m.get(m.ref(fb.db, `oppStats/${me}/${uid}`)).catch(() => null) : null]);   // (your record against them: your own tally, yours to read)
       if (!prof || prof.uid !== uid) return;
       prof.user = u.val(); prof.lb = lbr ? lbr.val() : null;
+      if (hh) { const v = hh.val() || {}; prof.h2h = { wins: v.wins || 0, losses: v.losses || 0, draws: v.draws || 0 }; }
       if (!prof.user) prof.error = 'This player has no profile.';
       render(); return;
     }
@@ -177,6 +180,23 @@ function topOppBox(opps) {
 export function topFriend(p) {
   return ((p && (p.oppsAll || p.opps)) || []).find(r => isFriend(r.uid)) || null;
 }
+// Your friends by games played (December 2026, Jared's ask: the hub shows the top five): played most first, each with the
+// record against them; friends not played yet after them by name.
+export const TOP_FRIENDS = 5;
+export function friendsByGames(p) {
+  const tally = new Map(((p && (p.oppsAll || p.opps)) || []).map(r => [r.uid, r]));
+  return friendList().map(f => tally.get(f.uid) ? Object.assign({}, tally.get(f.uid), { name: f.name }) : { uid: f.uid, name: f.name, wins: 0, losses: 0, draws: 0, games: 0 })
+    .sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
+}
+export function topFriends(p, n = TOP_FRIENDS) { return friendsByGames(p).slice(0, n); }
+// Your record against someone (their profile, December 2026, Jared's ask): oppStats/{me}/{them}, the server's tally of
+// finished online matches, read with their profile. Shown at the top of their page.
+function h2hCard(p, name) {
+  if (!p.h2h) return '';
+  const h = p.h2h, n = h.wins + h.losses + h.draws;
+  const lead = !n ? 'No games together yet' : h.wins > h.losses ? `You lead ${h.wins}–${h.losses}` : h.losses > h.wins ? `${esc(name)} leads ${h.losses}–${h.wins}` : `All square ${h.wins}–${h.losses}`;
+  return `<div class="pcard ph2h" aria-label="Your record against ${esc(name)}: ${h.wins} won, ${h.losses} lost, ${h.draws} drawn"><small>You vs ${esc(name)}</small><b>${h.wins}–${h.losses}${h.draws ? '–' + h.draws : ''}</b><span>${n ? `${n} game${n === 1 ? '' : 's'} · ` : ''}${lead}</span></div>`;
+}
 // A profile. Your own: the hub (Game History, Stats, Friends, each with its taste under it, then the account row).
 // Someone else's: their buttons, the public record and their stats; their game history and opponents are theirs to see
 // (security review F9/F11).
@@ -191,18 +211,18 @@ export function renderProfile() {
   else if (own) {
     const nh = p.hist ? p.hist.length : null, recent = (p.hist || []).slice(0, 3);
     const hum = viewRec(u, p.local, 'online');   // (vs Human first: the tabs on Stats hold the rest)
-    const nreq = requests().length, nfr = friendList().length, best = topFriend(p);
+    const nreq = requests().length, nfr = friendList().length, tops = topFriends(p);
     body = `<section class="phsec" aria-label="Game history">${panel('prof-hist', 'Game History', { cls: 'y', k: 0, attrs: p.hist ? '' : ' disabled', aria: `Game history${nh != null ? `: ${nh} game${nh === 1 ? '' : 's'}` : ''}` })}
         ${recent.length ? `<div class="hlist phrecent">${recent.map(histRow).join('')}</div>` : `<p class="hint center phnone">${p.hist ? 'No games yet.' : 'Loading games…'}</p>`}</section>
       <section class="phsec" aria-label="Stats">${panel('prof-stats', 'Stats', { cls: 'c fr', k: 1 })}
         <div class="pcard rec phrec p4c" aria-label="vs Human">${fourStats(p, hum, true)}</div></section>
       <section class="phsec" aria-label="Friends">${panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 })}
-        <div class="popps phfriend">${best ? oppBtn(best, '★', 'most played') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>
+        <div class="popps phfriend">${tops.length ? tops.map((r, i) => oppBtn(r, i + 1, i === 0 && r.games ? 'most played' : '')).join('') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>
       ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${panel('prof-gear', 'Your look', { cls: 'g', k: 3 })}
         <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}${isPremium() ? '<b class="prembadge">★ Premium</b>' : ''}</div></section>` : ''}`;
   } else {
     const loc = localOf(p, u, false);
-    body = `${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, p.view || 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;
+    body = `${h2hCard(p, u.username || 'Player')}${profileActions(p.uid, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, p.view || 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;
   }
   return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), !own && u ? joinedLine(u) : '',
     `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '');
@@ -219,9 +239,7 @@ export function renderProfStats() {
 export function renderProfFriends() {
   const p = prof || {}, u = p.user;
   if (!u || p.error) return renderProfile();
-  const tally = new Map((p.oppsAll || p.opps || []).map(r => [r.uid, r]));
-  const fr = friendList().map(f => tally.get(f.uid) ? Object.assign({}, tally.get(f.uid), { name: f.name }) : { uid: f.uid, name: f.name, wins: 0, losses: 0, draws: 0, games: 0 })
-    .sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
+  const fr = friendsByGames(p);
   const list = fr.length ? `<div class="popps pfl">${fr.map((r, i) => `<div class="pfrow">${oppBtn(r, i === 0 && r.games ? '★' : '', i === 0 && r.games ? 'most played' : '')}${chBtn(r.uid, r.name, 'Challenge')}</div>`).join('')}</div>` : '<div class="popps pfl"><div class="popp none">No friends yet</div></div>';
   return page(toHub(p), 'Friends', esc(u.username || ''), `${friendRequests()}<h3 class="hh hopp"><span>Friends</span><small>${fr.length ? `${fr.length} · W-L-D` : ''}</small></h3>${list}
       <div class="pfind"><button class="pk sopill" data-act="friend-go">Find a friend</button></div>${topOppBox(p.opps)}

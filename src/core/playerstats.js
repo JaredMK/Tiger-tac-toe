@@ -11,11 +11,26 @@
 //   mp = { n, w } matches where the player reached match point first, and won; sb the best win streak, sc the current one;
 //   so shutouts: wins where the other side held no square on the final board (and the player at least one: never a
 //   resignation before a square was claimed).
+//   ln[k] wins by three in a row on line k (LINES order: the rows, the columns, the two diagonals), lw the wins by a line
+//   (December 2026, Jared's ask: the page's Winning lines; from the final board, so back-filled for all time).
 // Kept three ways (December 2026): ps every match, pso the online ones against a person ("vs Human": Find Match, friends,
 // daily; never a bot), psl the vs Computer ones (logged in): the stats page reads the one its tab names.
-export const PS_VERSION = 3;
+export const PS_VERSION = 4;
 export const PS_KEYS = { all: 'ps', online: 'pso', local: 'psl' };   // the stats page's tab -> the node it reads
 const SQ = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+export const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];   // (core/board.js LINES)
+const L8 = [0, 1, 2, 3, 4, 5, 6, 7];
+// The line a win was made on: the record's own winLine where it names one, else the first line the side holds whole on
+// the final board; -1 none (a win by resignation, time or most squares).
+export function winLineOf(own, side, winLine) {
+  if (Array.isArray(winLine) && winLine.length === 3) {
+    const w = winLine.map(Number).slice().sort((a, b) => a - b);
+    const k = LINES.findIndex(l => l[0] === w[0] && l[1] === w[1] && l[2] === w[2]);
+    if (k >= 0 && (!Array.isArray(own) || LINES[k].every(i => own[i] === side))) return k;
+  }
+  const o = Array.isArray(own) ? own : [];
+  return LINES.findIndex(l => l.every(i => o[i] === side));
+}
 
 // The order facts of one match for one side, from its plays (core/stats.js matchStats squares, or a match row's `sq`):
 // o the square they opened first (-1 none), fw the first square they won (-1 none), d the most squares they were ever
@@ -42,14 +57,14 @@ export function cleanPf(pf) {
   return { o, fw, d: pf.d, m: pf.m };
 }
 
-export const blankStats = () => ({ v: PS_VERSION, n: 0, h: SQ.map(() => ({ w: 0, l: 0 })), po: 0, o: SQ.map(() => 0), f: SQ.map(() => 0), cb: 0, cbn: 0, mp: { n: 0, w: 0 }, sb: 0, sc: 0, so: 0 });
+export const blankStats = () => ({ v: PS_VERSION, n: 0, h: SQ.map(() => ({ w: 0, l: 0 })), po: 0, o: SQ.map(() => 0), f: SQ.map(() => 0), cb: 0, cbn: 0, mp: { n: 0, w: 0 }, sb: 0, sc: 0, so: 0, ln: L8.map(() => 0), lw: 0 });
 // The database keeps arrays as objects when a slot is 0 or missing: read any of them back as nine numbers.
 const nine = (a, f) => SQ.map(i => f(a && a[i]));
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 export function readStats(ps) {
   if (!ps || typeof ps !== 'object') return blankStats();
   return { v: PS_VERSION, n: num(ps.n), h: nine(ps.h, c => ({ w: num(c && c.w), l: num(c && c.l) })), po: num(ps.po), o: nine(ps.o, num), f: nine(ps.f, num),
-    cb: num(ps.cb), cbn: num(ps.cbn), mp: { n: num(ps.mp && ps.mp.n), w: num(ps.mp && ps.mp.w) }, sb: num(ps.sb), sc: num(ps.sc), so: num(ps.so) };
+    cb: num(ps.cb), cbn: num(ps.cbn), mp: { n: num(ps.mp && ps.mp.n), w: num(ps.mp && ps.mp.w) }, sb: num(ps.sb), sc: num(ps.sc), so: num(ps.so), ln: L8.map(k => num(ps.ln && ps.ln[k])), lw: num(ps.lw) };
 }
 // One match added (entries in the order they ended: the streaks read them so).
 export function addEntry(ps, e) {
@@ -59,6 +74,10 @@ export function addEntry(ps, e) {
   const own = Array.isArray(e.own) ? e.own : [];
   for (const i of SQ) { if (own[i] === e.side) s.h[i].w++; else if (own[i] === 'X' || own[i] === 'O') s.h[i].l++; }
   if (e.res === 'win' && isShutout(own, e.side)) s.so++;
+  if (e.res === 'win') {
+    const k = Number.isInteger(e.ln) && e.ln >= -1 && e.ln <= 7 ? e.ln : winLineOf(own, e.side);
+    if (k >= 0) { s.ln[k]++; s.lw++; }
+  }
   const pf = cleanPf(e.pf);
   if (pf) {
     s.po++;
@@ -83,10 +102,12 @@ export function entryOf(h, pf) {
   let f = h.final;
   try { if (typeof f === 'string') f = JSON.parse(f); } catch (e) { f = null; }
   const own = f && Array.isArray(f.squares) ? f.squares.map(q => (q && (q.owner === 'X' || q.owner === 'O') ? q.owner : null)) : [];
-  return { at: Number(h.date) || 0, res: h.result, side: h.side, own, pf: cleanPf(pf || h.pf) };
+  const ln = h.result === 'win' ? winLineOf(own, h.side, f && f.winLine) : -1;
+  return { at: Number(h.date) || 0, res: h.result, side: h.side, own, ln, pf: cleanPf(pf || h.pf) };
 }
 
 // ---------- what the page shows ----------
+export const LINE_NAMES = ['Top row', 'Middle row', 'Bottom row', 'Left column', 'Middle column', 'Right column', 'Diagonal ↘', 'Diagonal ↙'];
 export const SQUARE_NAMES = ['top left', 'top middle', 'top right', 'middle left', 'centre', 'middle right', 'bottom left', 'bottom middle', 'bottom right'];
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
 // The square counted most (its index, its share of the matches counted), or null.
@@ -103,6 +124,7 @@ export function statsView(ps) {
     heat: s.h.map(c => ({ w: c.w, l: c.l, n: c.w + c.l, pct: pct(c.w, c.w + c.l) })),
     order: s.po,
     open: most(s.o, s.po), first: most(s.f, s.po),
+    lw: s.lw, lines: L8.map(k => ({ k, n: s.ln[k], pct: pct(s.ln[k], s.lw) })).filter(l => l.n).sort((a, b) => b.n - a.n || a.k - b.k),
     cb: s.cb, cbn: s.cbn, mp: { n: s.mp.n, w: s.mp.w, pct: pct(s.mp.w, s.mp.n) }, best: s.sb, cur: s.sc, so: s.so,
   };
 }

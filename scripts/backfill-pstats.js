@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Back-fill every player's stats page (users/{uid}/ps, and pso vs Human, psl vs Computer: src/core/playerstats.js) from
-// what is already kept, once per environment (the Deploy workflow runs it; meta/backfill/pstats3 marks it done: the second
+// what is already kept, once per environment (the Deploy workflow runs it; meta/backfill/pstats4 marks it done: the second
 // count, December 2026, split vs Human from vs Computer and counted a comeback only after the other side's match point; the
 // third added shutouts; the server keeps ps from then on, a match
 // at a time: functions/index.js psAdd).
@@ -18,7 +18,7 @@ const admin = require(path.join(__dirname, '..', 'functions', 'node_modules', 'f
 const R = require(path.join(__dirname, '..', 'functions', 'serverRules.js'));
 
 const PROJECT = process.env.TTC_PROJECT || 'tic-tac-chaos';
-const MARK = 'meta/backfill/pstats3';
+const MARK = 'meta/backfill/pstats4';
 (async () => {
   const P = await import(path.join(__dirname, '..', 'src', 'core', 'playerstats.js'));
   admin.initializeApp({ projectId: PROJECT, databaseURL: `https://${PROJECT}-default-rtdb.firebaseio.com` });

@@ -46,7 +46,7 @@ test('someone else\'s stats page: the record over all games, the mini-games pick
 test('every mini-game on a tap; nothing played yet says so', () => {
   SP.toggleAllMinis();
   const html = P.renderProfile();
-  assert.equal((html.match(/class="strow"/g) || []).length, 3);
+  assert.equal((html.slice(0, html.indexOf('Winning lines')).match(/class="strow"/g) || []).length, 3);
   SP.toggleAllMinis();
   P.setProf({ uid: 'u3', own: false, user: { username: 'New', joined: 1 }, view: 'all', back: 'menu' });
   const fresh = P.renderProfile();
@@ -74,7 +74,12 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   assert.match(html, /<button class="pn r" data-act="prof-friends"[^>]*><b>Friends<i class="sobadge" aria-label="1 friend request">1<\/i><\/b><\/button>/, 'a friend request waiting: counted on Friends');
   assert.deepEqual([...html.matchAll(/data-act="hist-open" data-id="(\w+)"/g)].map(m => m[1]), ['g5', 'g4', 'g3'], 'the 3 most recent games');
   assert.match(html, /<div class="p4 n3"><div class="p4s"><b>4<\/b><small>Games<\/small><\/div><div class="p4s wld"><b>3-1-0<\/b><small>W\/L\/D<\/small><\/div><div class="p4s"><b>75%<\/b><small>Win rate<\/small><\/div><\/div>/, 'games, W/L/D, win rate against people (no rating before the leaderboard launches)');
-  assert.match(html, /class="popps phfriend"><button class="popp" data-act="profile" data-uid="f2" data-name="Riley"[^>]*><b class="prk">★<\/b><span class="pnm">Riley<small class="ptagl">most played<\/small><\/span><b class="pr">7-4-0<\/b>/, 'the friend played most (a stranger played more is not a friend)');
+  assert.match(html, /class="popps phfriend"><button class="popp" data-act="profile" data-uid="f2" data-name="Riley"[^>]*><b class="prk">1<\/b><span class="pnm">Riley<small class="ptagl">most played<\/small><\/span><b class="pr">7-4-0<\/b>/, 'the friend played most first (a stranger played more is not a friend)');
+  const hub = html.slice(html.indexOf('class="popps phfriend"'), html.indexOf('class="acctrow"'));
+  assert.deepEqual([...hub.matchAll(/data-uid="(\w+)"/g)].map(m => m[1]), ['f2', 'f1', 'f3'], 'the top friends on the hub, most played first, up to five');
+  S.setSocial({ friends: Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(k => ['x' + k, { name: 'N' + k }])), reqs: {} });
+  assert.equal(P.topFriends(P.prof).length, 5, 'five at most');
+  S.setSocial({ friends: { f1: { name: 'Morgan' }, f2: { name: 'Riley' }, f3: { name: 'Avery' } }, reqs: { r1: { name: 'Casey', at: 5 } } });
   for (const gone of ['class="sthm"', 'Top opponents', 'class="ptabs"', 'Friend requests']) assert.ok(!html.includes(gone), gone + ': on its own page now');
   assert.equal(P.topFriend({ oppsAll: [opp('s1', 'Stranger', 1, 0)] }), null);
 
@@ -84,6 +89,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   assert.match(st, /<b>Stats<\/b><small>Sam · <span class="pjoin">Joined [^<]+<\/span><\/small>/, 'the joined date by the name at the top'); assert.match(st, /data-act="profile" data-uid="me"[^>]*>.*Profile<\/button>/, 'Back: the profile');
   assert.match(st, /class="ptabs"/); assert.match(st, /<b>5-1-0<\/b>/); assert.match(st, /Joined /);
   assert.match(st, /class="sttiles"/); assert.match(st, /class="sthm"/); assert.match(st, /Highlights/);
+  assert.match(st, /<span>X and O<\/span>/); assert.match(st, /<span>Winning lines<\/span>/);
   // Friends: the requests, every friend with the record against them (most played first), the Top opponents
   state.screen = 'proffriends';
   const fr = P.renderProfFriends();
@@ -105,7 +111,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   assert.match(none, /No games yet\./); assert.match(none, /<b>0-0-0<\/b>/); assert.match(none, /<div class="popp none">No friends yet<\/div>/);
   assert.doesNotMatch(none, /sobadge/);
   S.setSocial({ friends: { f3: { name: 'Avery' } } });
-  assert.match(P.renderProfile(), /<div class="popp none">No games with a friend yet<\/div>/);
+  assert.match(P.renderProfile(), /class="popps phfriend"><button class="popp" data-act="profile" data-uid="f3"[^>]*><b class="prk">1<\/b>/, 'a friend not played yet still listed');
   S.setSocial({});
 });
 test('Back from a page under the profile returns to the hub; a game opened from the recent three returns there too', async () => {
@@ -170,4 +176,19 @@ test('the results show the rating change after a game against a person, only whi
   state.online = null;
   assert.equal(ratingBadge(), '', 'nor a local game');
   setRoom(null); R.setLbLive(false); state.online = saved;
+});
+
+test("someone else's profile: your record against them at the top; X and O and the winning lines (December 2026)", () => {
+  const ps = { n: 3, ln: { 0: 2, 6: 1 }, lw: 3 };
+  P.setProf({ uid: 'u9', own: false, user: { username: 'Riley', joined: 1, wins: 3, losses: 1, sides: { X: { wins: 2, losses: 1 }, O: { wins: 1 } }, ps, pso: ps }, h2h: { wins: 4, losses: 2, draws: 1 }, view: 'online', back: 'menu' });
+  const html = P.renderProfile();
+  assert.match(html, /<div class="pcard ph2h"[^>]*><small>You vs Riley<\/small><b>4–2–1<\/b><span>7 games · You lead 4–2<\/span><\/div>/);
+  assert.ok(html.indexOf('class="pcard ph2h"') < html.indexOf('class="pcard rec'), 'at the top, before their record');
+  assert.match(html, /aria-label="As X: 3 games, 2 won, 1 lost, 0 drawn, 67% won"/);
+  assert.match(html, /aria-label="As O: 1 game, 1 won, 0 lost, 0 drawn, 100% won"/);
+  assert.match(html, /3 wins by three in a row/);
+  assert.match(html, /1\. Top row<\/span><small>2<\/small>[\s\S]*?<b>67%<\/b>/);
+  assert.match(html, /2\. Diagonal ↘<\/span><small>1<\/small>[\s\S]*?<b>33%<\/b>/);
+  P.setProf({ uid: 'u9', own: false, user: { username: 'Riley', joined: 1 }, view: 'online', back: 'menu' });
+  assert.doesNotMatch(P.renderProfile(), /ph2h/, 'not signed in, or not read yet: no card');
 });

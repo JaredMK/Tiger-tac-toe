@@ -60,3 +60,24 @@ test('a shutout is a win where the other side held no square on the final board'
   assert.equal(E.readStats({ n: 4 }).so, 0, 'stats from before shutouts read 0');
   assert.equal((await import('../../src/core/playerstats.js')).statsView(s).so, 2);
 });
+
+test('winning lines: the line each win was made on, counted and ranked with its share (December 2026)', async () => {
+  const P = await import('../../src/core/playerstats.js');
+  const b = s => s.split('').map(c => (c === '.' ? null : c));
+  assert.equal(P.winLineOf(b('XXX.O.O..'), 'X'), 0, 'the top row');
+  assert.equal(P.winLineOf(b('O.X.O.X.O'), 'O'), 6, 'the diagonal from top left');
+  assert.equal(P.winLineOf(b('X.O.XO..O'), 'O', [2, 5, 8]), 5, "the record's own winLine");
+  assert.equal(P.winLineOf(b('XX.O.....'), 'X'), -1, 'no line (a resignation)');
+  const e = (res, own, side = 'X') => ({ at: 1, res, side, own: b(own) });
+  let s = P.blankStats();
+  for (const x of [e('win', 'XXX......'), e('win', 'XXX......'), e('win', 'X..X..X..'), e('win', 'XX.......'), e('loss', 'OOO......'), e('win', '..O.O.O..', 'O')]) s = P.addEntry(s, x);
+  const v = P.statsView(s);
+  assert.equal(v.lw, 4, 'four wins by a line (a resignation and a loss are not)');
+  assert.deepEqual(v.lines.map(l => [P.LINE_NAMES[l.k], l.n, l.pct]), [['Top row', 2, 50], ['Left column', 1, 25], ['Diagonal ↙', 1, 25]]);
+  // from history: the line read off the final board
+  const h = { date: 2, result: 'win', side: 'O', final: JSON.stringify({ squares: b('..O..O..O').map(o => ({ owner: o })), winLine: [2, 5, 8] }) };
+  assert.equal(P.entryOf(h).ln, 5);
+  assert.equal(P.statsView(P.statsFrom([P.entryOf(h)])).lines[0].k, 5);
+  // stored and read back as an object (the database drops zeros)
+  assert.equal(P.readStats({ n: 1, ln: { 5: 3 }, lw: 3 }).ln[5], 3);
+});
