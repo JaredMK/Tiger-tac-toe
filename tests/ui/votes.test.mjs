@@ -42,13 +42,13 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
   assert.doesNotMatch(VS.voteButton(), /vtn/, 'free: no count of votes to cast');
   assert.equal(VS.renderVotes('menu'), '', 'shut until its button is tapped');
   LU.setLineupOpen(true);
-  assert.doesNotMatch(LU.renderLineup('menu'), /Which game comes in\?|data-act="vote/, 'the lineup carries no vote');
+  assert.doesNotMatch(LU.renderLineup('menu'), /What game comes in next week\?|data-act="vote/, 'the lineup carries no vote');
   LU.setLineupOpen(false);
   VS.setVotesOpen(true);
   let h = VS.renderVotes('menu');
   assert.match(h, /Weekly vote/);
-  assert.match(h, /Which game comes in\?/);
-  assert.match(h, /Which game leaves\?/);
+  assert.match(h, /What game comes in next week\?/);
+  assert.match(h, /What game leaves next week\?/);
   assert.doesNotMatch(h, /\d+ votes?\b/, 'no vote counts: percentages alone');
   assert.match(h, /75%/);
   assert.match(h, /No votes yet/, 'the leave vote has none');
