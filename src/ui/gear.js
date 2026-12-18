@@ -161,10 +161,11 @@ const POM = (() => {
   return `<path ${st('#38b6c8')} d="${burst(19, 12.5, 10, -90)}"/><path ${st('#fbfbf7', 2)} d="${burst(12.5, 7, 9, -70)}"/>`
     + `<path ${st('#8a5cc9', 1.8)} d="${burst(6.5, 3.2, 7, -90)}"/>`;
 })();
-const FOAM = `<ellipse ${st('#3b7dd8')} cx="14" cy="-1" rx="5" ry="8.4" transform="rotate(30 14 -1)"/>`
-  + `<path ${st('#3b7dd8')} d="M-13.5 8 V-7 Q-13.5 -12.5 -8 -12.5 H-5.2 V-27 Q-5.2 -32.5 0 -32.5 Q5.2 -32.5 5.2 -27 V-12.5 H8 Q13.5 -12.5 13.5 -7 V8 Z"/>`
-  + `<path ${ln('#9cc0f0', 2.4)} d="M-1.6 -28 V-15"/><path ${ln('#1f4f9c', 2)} d="M-9 -7.5 Q-9 -3.5 -5 -3.5 M-2 -7.5 Q-2 -3.5 2 -3.5 M5 -7.5 Q5 -3.5 9 -3.5"/>`
-  + `<path ${ln('#fbfbf7', 2.6)} d="M-10 3.5 H10"/>`;
+// A foam hand: a wide flat palm with a "1" on it and the pointing finger up its thumb side (never up the middle).
+const FOAM = `<ellipse ${st('#3b7dd8')} cx="15.5" cy="0" rx="5" ry="8" transform="rotate(38 15.5 0)"/>`
+  + `<path ${st('#3b7dd8')} d="M-14.5 8 V-11 Q-14.5 -16 -9.5 -16 H2 V-29 Q2 -34.5 7.75 -34.5 Q13.5 -34.5 13.5 -29 V8 Z"/>`
+  + `<path ${ln('#9cc0f0', 2.2)} d="M5.6 -30 V-19"/>`
+  + `<path ${ln('#fbfbf7', 3)} d="M-8.5 -7.5 L-4.5 -11 V2.5 M-9 2.5 H0"/>`;
 
 // ---- feet ---- (a shoe drawn toe to the right about its ankle; the left one mirrored, toes out)
 const BOOT = `<path ${st('#8a5a33')} d="M-8.5 -13 H3 V-4 Q14 -4 14.5 3 V6 H-8.5 Z"/>`
@@ -185,9 +186,10 @@ const LEAN = 43;
 const xShoe = (shaft, foot) => `<g transform="rotate(${-LEAN})">${shaft}</g>${foot}`;
 const XBOOT = xShoe(`<path ${st('#8a5a33')} d="M-14 -13 H14 V8 H-14 Z"/><path ${ln('#b98656', 2.2)} d="M-7.5 -6 V4"/>`
     + `<rect ${st('#f1e6cf', 2.2)} x="-16" y="-17.5" width="32" height="7.5" rx="3.4"/>`,
-  `<path ${st('#8a5a33')} d="M-12.5 13 V4 Q-9 -7 4 -6.5 Q19 -5 21.5 7 V13 Z"/>`
-    + `<path ${ln('#d9a878', 2)} d="M6 -1.5 h5 M8.5 2.6 h6"/>`
-    + `<rect ${st('#3a2a20', 2.2)} x="-14" y="11.5" width="37.5" height="5.4" rx="2.4"/>`);
+  `<path ${st('#8a5a33')} d="M-12.5 13 V4 Q-9 -6 3 -5.5 Q10 -2.5 16 -2.5 Q23.5 -2 23.5 6 V13 Z"/>`
+    + `<path ${st('#6f4526', 2)} d="M15 -2.5 Q23.5 -2 23.5 6 V13 H13 Q12 4 15 -2.5 Z"/>`
+    + `<path ${ln('#d9a878', 2)} d="M-3 -1 h6 M-1.5 3.4 h7"/>`
+    + `<rect ${st('#3a2a20', 2.2)} x="-14" y="11.5" width="39.5" height="5.4" rx="2.4"/>`);
 const XSNEAKER = xShoe(`<path ${st('#fbfbf7')} d="M-14 -4 H14 V8 H-14 Z"/>`
     + `<rect ${st('#8a5cc9', 2.2)} x="-15.5" y="-8.5" width="31" height="6.6" rx="3"/>`,
   `<path ${st('#fbfbf7')} d="M-12.5 13 V4 Q-9 -6 3 -5.5 Q9 -1 17 0 Q22 2 22 8 V13 Z"/>`
@@ -202,11 +204,12 @@ const SKATE = `<path ${st('#fbfbf7')} d="M-8.5 -13 H3 V-4 Q14 -4 14.5 2 V4.6 H-8
   + `<circle cx="-4.6" cy="9.6" r="1.1" fill="#fff"/><circle cx="10.6" cy="9.6" r="1.1" fill="#fff"/>`;
 const XSKATE = xShoe(`<path ${st('#fbfbf7')} d="M-14 -13 H14 V8 H-14 Z"/><path ${ln('#8a5cc9', 2)} d="M-5 -6 h8 M-5 -1.5 h8"/>`
     + `<rect ${st('#8a5cc9', 2.2)} x="-16" y="-17.5" width="32" height="7.5" rx="3.4"/>`,
-  `<path ${st('#fbfbf7')} d="M-12.5 11.5 V4 Q-9 -7 4 -6.5 Q19 -5 21.5 6 V11.5 Z"/>`
-    + `<path ${ln('#8a5cc9', 2)} d="M6 -1.5 h5 M8.5 2.6 h6"/>`
-    + `<rect ${st('#33313c', 2)} x="-14" y="10.5" width="37.5" height="4" rx="1.8"/>`
-    + `<circle ${st('#38b6c8', 2.2)} cx="-6.5" cy="18.6" r="4.6"/><circle ${st('#38b6c8', 2.2)} cx="16" cy="18.6" r="4.6"/>`
-    + `<circle cx="-6.5" cy="18.6" r="1.3" fill="#fff"/><circle cx="16" cy="18.6" r="1.3" fill="#fff"/>`);
+  `<path ${st('#fbfbf7')} d="M-12.5 11.5 V4 Q-9 -6 3 -5.5 Q10 -2.5 16 -2.5 Q23.5 -2 23.5 6 V11.5 Z"/>`
+    + `<path ${st('#8a5cc9', 2)} d="M15 -2.5 Q23.5 -2 23.5 6 V11.5 H13 Q12 4 15 -2.5 Z"/>`
+    + `<path ${ln('#8a5cc9', 2)} d="M-3 -1 h6 M-1.5 3.4 h7"/>`
+    + `<rect ${st('#33313c', 2)} x="-14" y="10.5" width="39.5" height="4" rx="1.8"/>`
+    + `<circle ${st('#38b6c8', 2.2)} cx="-6.5" cy="18.6" r="4.6"/><circle ${st('#38b6c8', 2.2)} cx="18" cy="18.6" r="4.6"/>`
+    + `<circle cx="-6.5" cy="18.6" r="1.3" fill="#fff"/><circle cx="18" cy="18.6" r="1.3" fill="#fff"/>`);
 const FLIPPER = `<path ${st('#38b6c8')} d="M-8.5 -8 Q-8.5 -11 -5 -11 H1 Q3.5 -4 9 -3 L25 -6.5 Q30.5 1.5 25 9.5 L-8.5 8 Z"/>`
   + `<path ${ln('#bfeaf2', 2.2)} d="M10 .5 L24 -1.5 M10 4.6 L25 5.6"/>`
   + `<rect ${st('#1f7f90', 2)} x="-9.8" y="-12.6" width="11" height="4.6" rx="2"/>`;
@@ -221,10 +224,10 @@ const SLIPPER = BUNNY(9.5, -4.5, .9)
   + `<ellipse ${st('#fbfbf7', 2.2)} cx="-3.6" cy="-8.6" rx="6.6" ry="3.4"/>`
   + `<rect ${st('#fbe3f1', 2.2)} x="-10.5" y="4.8" width="28.5" height="4.6" rx="2.2"/>`;
 const XSLIPPER = xShoe(`<path ${st('#f3a9d3')} d="M-14 -2 H14 V8 H-14 Z"/><rect ${st('#fbfbf7', 2.2)} x="-16.5" y="-8" width="33" height="8.4" rx="4.2"/>`,
-  BUNNY(13.5, -3, 1.25)
-    + `<path ${st('#f3a9d3')} d="M-12.5 13 V4 Q-9 -7 4 -6.5 Q19 -5 21.5 7 V13 Z"/>`
-    + `<circle cx="13.5" cy="3.4" r="1.8" fill="${INK}"/><path ${ln(INK, 1.8)} d="M18.6 6.4 l2.2 1.4"/>`
-    + `<rect ${st('#fbe3f1', 2.2)} x="-14" y="11.5" width="37.5" height="5.4" rx="2.4"/>`);
+  BUNNY(15.5, -1.5, 1.25)
+    + `<path ${st('#f3a9d3')} d="M-12.5 13 V4 Q-9 -6 3 -5.5 Q10 -2.5 16 -2.5 Q23.5 -2 23.5 6 V13 Z"/>`
+    + `<circle cx="15.5" cy="3" r="1.8" fill="${INK}"/><path ${ln(INK, 1.8)} d="M20.4 6.2 l2.2 1.4"/>`
+    + `<rect ${st('#fbe3f1', 2.2)} x="-14" y="11.5" width="39.5" height="5.4" rx="2.4"/>`);
 const feet = (body, xbody) => p => { const [l, r, k] = FEET[p], b = p === 'X' ? xbody : body; return at(l[0], l[1], 0, k, b, -1) + at(r[0], r[1], 0, k, b); };
 
 // The catalogue, in the picker's order: each piece's name, its spot and its drawing for a side.
