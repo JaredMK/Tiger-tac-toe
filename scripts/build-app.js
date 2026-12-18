@@ -22,7 +22,8 @@ function versionOfSdk() {
 // The page's head with the app's own tags (after <head>, before src/env.js reads them).
 function appHead(html, env, sdk) {
   const tags = [`<meta name="ttc-env" content="${env}">`].concat(sdk ? ['<meta name="ttc-sdk" content="vendor/firebase/">'] : []);
-  return html.replace(/<head>\n?/i, m => m + tags.join('\n') + '\n');
+  return html.replace(/<meta name="apple-itunes-app"[^>]*>\n?/i, '')   // (Safari's App Store banner is the web's alone: src/ui/getapp.js)
+    .replace(/<head>\n?/i, m => m + tags.join('\n') + '\n');
 }
 // A CDN file, its imports of its sister files pointed at the copy next to it.
 const localImports = (code, base) => code.split(base).join('./');

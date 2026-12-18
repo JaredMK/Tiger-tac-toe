@@ -16,6 +16,7 @@ import { firstVisit } from '../onboard.js';
 import { lineupButton } from '../lineup.js';
 import { voteButton } from '../votes.js';
 import { DEMO, storeLink } from '../demo.js';
+import { getAppLink } from '../getapp.js';
 
 /* ----- main menu ----- */
 // The studio credit at the foot of the main menu: the JarHead Labs jar (assets/brand/jarhad-labs-logo.svg, the studio's logo, without its background) and a link to its X account.
@@ -36,7 +37,7 @@ export function renderMenu() {
     ${DEMO ? `${panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 })}
     ${storeLink('c', 3)}` : playPanels()}`}
     ${first ? '' : `<div class="ccsmall">${smallPanel('howto', CICON.help, 'How to play', { k: 5 })}${smallPanel('settings', CICON.cog, 'Settings', { cls: 'w fr', k: 6 })}</div>`}
-  </div><div class="menu-foot"><a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
+  </div><div class="menu-foot">${first ? '' : getAppLink('menu')}<a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
 }
 // Your turn (December 2026, in place of the "Who's playing?" pals): a daily game waiting on this player, its opponent
 // and time left, and Play straight into the one nearest its deadline (the in-game menu's Play, ui/mini.js; the same

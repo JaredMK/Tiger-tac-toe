@@ -23,7 +23,7 @@ import { renderBoard } from '../board.js';
 import { RATINGS_ENABLED } from '../config.js';
 import { lbVisible, premiumVisible } from '../../net/releases.js';
 import { gearMine } from '../../net/gear.js';
-import { GEAR_COLS, GEAR_COL_NAMES, GEAR_NAMES, GEAR_SLOTS } from '../gear.js';
+import { GEAR_ITEMS, GEAR_MAX, gearSvg } from '../gear.js';
 import { renderMini } from '../mini.js';
 import { accountRow, deleteDialog } from './account-row.js';
 import { viewRec, winPct } from '../pstats.js';
@@ -118,17 +118,21 @@ export function record(u) { u = u || {}; return `${u.wins || 0}-${u.losses || 0}
 export function signed(d) { return (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d); }
 // The screens under your own profile (its Back returns to the hub).
 const myLook = () => (isPremium() ? gearMine.look : null);
-// Your look (premium accessories, December 2026): your X and O as they appear in your matches, then each slot's
-// colours (one per slot, None takes it off: net/gear.js saveGear). Without premium: the picture bare and "Go premium".
+// Your look (premium accessories, December 2026): your X and O as they appear in your matches, a count ("Pick up to
+// 2") and every piece as a card: a tap puts it on, takes it off, or swaps it with the piece worn on the same spot
+// (tagged Swap); with two on, the rest wait (net/gear.js tapGear). Without premium: the picture bare and "Go premium".
+const SPOT_WORD = { head: 'hat', face: 'eyewear', neck: 'neck piece', hands: 'mittens' };
 export function renderProfGear() {
-  const p = prof || {}, prem = isPremium(), look = myLook() || {};
-  const sw = (slot, col) => {
-    const on = (look[slot] || null) === col;
-    return `<button class="gsw${on ? ' on' : ''}${col ? '' : ' none'}" data-act="gear-set" data-slot="${slot}" data-col="${col || ''}"${prem ? '' : ' disabled'} aria-pressed="${on}" aria-label="${GEAR_NAMES[slot]}: ${col ? GEAR_COL_NAMES[col] : 'None'}"${col ? ` style="--gc:${GEAR_COLS[col]}"` : ''}>${col ? '' : 'None'}</button>`;
+  const p = prof || {}, prem = isPremium(), look = myLook() || {}, worn = Object.values(look), full = worn.length >= GEAR_MAX;
+  const card = id => {
+    const it = GEAR_ITEMS[id], on = look[it.spot] === id, swap = !on && !!look[it.spot], wait = !on && !swap && full;
+    return `<button class="gcard${on ? ' on' : ''}${wait ? ' wait' : ''}" data-act="gear-set" data-item="${id}"${prem ? '' : ' disabled'} aria-pressed="${on}" aria-label="${it.name}${on ? ', wearing' : swap ? `, swaps with ${GEAR_ITEMS[look[it.spot]].name}` : ''}">${on ? '<i class="gtag">Wearing</i>' : swap && prem ? '<i class="gtag sw">Swap</i>' : ''}<svg class="pc pO gghost" viewBox="0 0 100 100" aria-hidden="true"><circle class="ol" cx="50" cy="50" r="32"/><circle class="fl" cx="50" cy="50" r="32"/>${gearSvg('O', { [it.spot]: id })}</svg><b>${it.name}</b></button>`;
   };
-  const rows = GEAR_SLOTS.map(slot => `<div class="gearrow"><span class="cap">${GEAR_NAMES[slot]}</span><div class="gsws">${sw(slot, null)}${Object.keys(GEAR_COLS).map(c => sw(slot, c)).join('')}</div></div>`).join('');
-  return page(toHub(p), 'Your look', prem ? 'Shown on your X or O in every match' : '',
-    `<div class="gearpv big">${toon('X', myLook())}${toon('O', myLook())}</div>${prem ? '' : '<p class="bub gearprem">Go premium to dress up your X and O.</p>'}<div class="gearrows">${rows}</div>`, 'profgear');
+  const dots = Array.from({ length: GEAR_MAX }, (_, i) => `<i${i < worn.length ? ' class="on"' : ''}></i>`).join('');
+  const hint = !prem ? 'Go premium to dress up your X and O.' : full ? `That’s ${GEAR_MAX === 2 ? 'two' : GEAR_MAX}! Tap one you’re wearing to take it off.`
+    : worn.length ? `One ${SPOT_WORD[GEAR_ITEMS[worn[0]].spot] === 'mittens' ? 'pair of mittens' : SPOT_WORD[GEAR_ITEMS[worn[0]].spot]} at a time. Pick one more.` : 'Tap an accessory to put it on.';
+  return page(toHub(p), 'Your look', prem ? 'Worn in your matches' : '',
+    `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="gcount" aria-label="${worn.length} of ${GEAR_MAX} picked"><b>Pick up to ${GEAR_MAX}</b>${dots}</div><div class="gcards">${Object.keys(GEAR_ITEMS).map(card).join('')}</div><p class="bub gearhint${prem ? '' : ' gearprem'}">${hint}</p>`, 'profgear');
 }
 export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends', 'profgear'];
 const page = (backHtml, title, sub, body, keep, after = '') => `<main class="scr setup acct-scr prof-scr cc calm">
