@@ -1,5 +1,5 @@
 // Accessories (premium, December 2026): who wears what. A player's look is `gear/{uid}` ({ head: 'tophat', ... }: ui/gear.js
-// gearOf), any signed-in player may read it, its owner writes it while premium (database.rules.json). Before each draw
+// gearOf). Its owner writes it while premium, and other players see it while the owner has access.
 // (ui/render.js) syncGear puts on each side what its player wears: online, the match's players by account (a bot or a
 // guest none); against the computer, this player's look on their side; Same phone and the menus none (no side there is
 // anyone's in particular). The screens a game starts from dress this player's own character themselves (myGear:
@@ -7,12 +7,13 @@
 import { fb, configured } from './connect.js';
 import { acct, isPremium } from './accounts.js';
 import { premiumVisible } from './releases.js';
+import { isPro } from './pro.js';
 import { room } from './room.js';
 import { state } from '../ui/app.js';
 import { gearClear, gearOf, gearTap, setGear } from '../ui/gear.js';
 
 export const gearMine = { look: null };              // this account's own look (from its listener; null none)
-const others = new Map();                            // uid -> look (null none), read once a session; 'wait' while reading
+const others = new Map();                            // uid -> look (null none), or the pending read
 const MATCH = ['board', 'mini', 'review', 'review-mini', 'win'];
 
 // This player's own look where a character stands for them before a match (the setup and waiting screens): null
@@ -24,10 +25,16 @@ export function gearReset() { gearMine.look = null; others.clear(); }
 function lookOf(uid, again) {
   if (!uid) return null;
   if (acct && acct.user && uid === acct.user.uid) return isPremium() ? gearMine.look : null;
-  if (others.has(uid)) { const v = others.get(uid); return v === 'wait' ? null : v; }
+  if (!isPro(uid)) { others.delete(uid); return null; }
+  if (others.has(uid)) { const v = others.get(uid); return v instanceof Promise ? null : v; }
   if (!configured() || !fb || !fb.db) return null;
-  others.set(uid, 'wait');
-  fb.m.get(fb.m.ref(fb.db, `gear/${uid}`)).then(s => { others.set(uid, gearOf(s.val())); if (again) again(); }).catch(() => others.set(uid, null));
+  const request = fb.m.get(fb.m.ref(fb.db, `gear/${uid}`));
+  others.set(uid, request);
+  request.then(s => {
+    if (others.get(uid) !== request) return;
+    others.set(uid, gearOf(s.val()));
+    if (again) again();
+  }).catch(() => { if (others.get(uid) === request) others.set(uid, null); });
   return null;
 }
 

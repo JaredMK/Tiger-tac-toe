@@ -1,37 +1,128 @@
-// Go premium (December 2026, Jared): the one way into buying premium. Anything premium that a free player taps (the
-// weekly vote's Vote and Playtest, ui/votes.js) opens this card: what premium would let them do there, a Go premium
-// button and Not now. The button calls goPremium(), THE hook the App Store purchase (StoreKit) is to fill in: no
-// purchase exists yet, so for now it only says premium is coming soon, in the card's reserved line. Shown only while
-// premium is visible (net/releases.js premiumVisible) and the player is not a member.
-import { isPremium } from '../net/accounts.js';
+// A free tap on Vote or Playtest opens an invitation. Settings and Your look go straight to
+// membership, including Restore Purchases for existing members. Apple alone shows a payment sheet.
+import { acct, appleMembership, isPremium, loggedIn, syncAccountPremium } from '../net/accounts.js';
+import { APPLE_IDS, appleStore, canRefundSandbox, purchaseApplePremium, requestSandboxRefund, restoreApplePremium } from '../net/apple-premium.js';
+import { NATIVE, privacyUrl, storeUrl } from '../net/platform.js';
 import { premiumVisible } from '../net/releases.js';
+import { esc, state } from './app.js';
 import { render } from './render.js';
 
-// The fixed words. why: what was tapped.
 export const PREM_WORDS = { vote: 'Go premium to vote', test: 'Go premium to playtest',
-  body: 'Premium members vote on which games come in and which leave, and playtest them first.',
-  go: 'Go premium', no: 'Not now', soon: 'Premium is coming soon.' };
-let ask = null;   // { why, note } while the card is up
+  body: 'Vote on the weekly lineup, playtest games, dress up your X and O, and show your ★ PRO badge.',
+  go: 'Go premium', no: 'Not now' };
+const notes = {
+  active: 'Premium confirmed.',
+  inactive: 'This purchase is no longer active.',
+  empty: 'No active Premium purchases found.',
+  pending: 'Waiting for Apple approval. Premium will turn on after verification.',
+  cancelled: 'Cancelled.',
+  other: 'Log in to the game account you used for this purchase, then restore again.',
+  unverified: 'Apple couldn’t verify this purchase. Try Restore Purchases later.',
+  failed: 'Couldn’t confirm Premium. Check your connection. Already paid? Try Restore Purchases.'
+};
+let ask = null;
 export const premiumAsking = () => !!ask;
-export function premiumAsk(why) { ask = { why: PREM_WORDS[why] ? why : 'vote', note: '' }; render(); }
+export function premiumAsk(why) {
+  if (!premiumVisible()) return;
+  ask = { me: acct, screen: state.screen, wasMember: isPremium(), why: why === 'vote' || why === 'test' ? why : null, note: '', busy: false };
+  if (why === 'vote' || why === 'test') render();
+  else goPremium();
+}
 export function premiumAskClose() { if (ask) { ask = null; render(); } }
 
-// THE hook: start the purchase of premium. Resolves true once this account has premium. Until the App Store purchase
-// is built it buys nothing and says so.
+const open = card => card && ask === card && card.me === acct && card.screen === state.screen && premiumVisible();
 export async function goPremium() {
-  if (isPremium()) return true;
-  if (ask) { ask.note = PREM_WORDS.soon; render(); }
+  const card = ask;
+  if (!open(card) || card.busy) return false;
+  card.why = null;
+  if (!loggedIn() || isPremium() || !appleStore()) { render(); return isPremium(); }
+  card.busy = true; card.note = 'Checking your account…'; render();
+  try {
+    if (!acct.premiumReady && !await syncAccountPremium()) {
+      card.note = 'Couldn’t check your Premium status. Try again.';
+      return false;
+    }
+    if (!open(card) || isPremium()) { card.note = ''; return isPremium(); }
+    card.note = 'Loading prices…'; render();
+    const { prices } = await appleStore().products();
+    card.prices = prices;
+    card.note = Object.keys(APPLE_IDS).some(k => prices?.[k]) ? '' : 'Prices unavailable. Try again later.';
+  } catch (e) {
+    card.note = e?.code === 'disabled' ? 'Purchases are disabled on this device.' : 'Couldn’t reach the App Store. Try again.';
+  } finally {
+    card.busy = false;
+    if (open(card)) render();
+  }
   return false;
 }
-// The card's button.
-export async function premiumGo() { if (await goPremium()) premiumAskClose(); }
+
+export async function premiumAction(action, plan) {
+  const card = ask;
+  if (!open(card) || card.busy || !appleStore() || !loggedIn()) return;
+  const buy = action === 'prem-buy', manage = action === 'prem-manage', refund = action === 'prem-refund';
+  if (refund && !canRefundSandbox()) return;
+  if (buy && (!Object.hasOwn(APPLE_IDS, plan) || !card.prices?.[plan] || card.blockBuy || isPremium())) return;
+  card.busy = true; card.wasMember = isPremium();
+  card.note = manage ? '' : buy || refund ? 'Checking purchase…' : 'Restoring purchases…';
+  render();
+  try {
+    if (manage) { await appleStore().manage(); return; }
+    if (refund) {
+      const result = await requestSandboxRefund(() => open(card));
+      card.note = result === 'submitted' ? 'Sandbox refund requested. Waiting for Apple.' : result === 'cancelled' ? notes.cancelled : 'Sandbox refund unavailable.';
+      return;
+    }
+    const status = buy ? await purchaseApplePremium(plan, () => open(card)) : await restoreApplePremium();
+    card.note = notes[status];
+    if (status === 'pending' || status === 'active' || status === 'other') card.blockBuy = true;
+  } catch {
+    card.note = manage ? 'Manage subscriptions in your Apple Account settings.' : refund ? 'No matching sandbox purchase available for refund.' : notes.failed;
+  } finally {
+    card.busy = false;
+    if (open(card)) render();
+  }
+}
+
+const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+function plans(card, dis) {
+  if (card.blockBuy) return '';
+  const prices = card.prices || {};
+  const offer = (plan, label) => prices[plan] ? `<button class="btn go" data-act="prem-buy" data-plan="${plan}"${dis}>${label} <bdi>${esc(prices[plan])}</bdi></button>` : '';
+  const buttons = offer('monthly', 'Subscribe monthly') + offer('lifetime', 'Lifetime · Pay once');
+  if (!buttons) return card.busy ? '' : '<button class="btn" data-act="prem-go">Try again</button>';
+  return `<div class="premplans">${buttons}</div>${prices.monthly ? '<p class="premterms">Apple charges you at confirmation. Monthly Premium auto-renews unless you cancel at least 24 hours before renewal in Apple Account subscriptions.</p>' : ''}`;
+}
+function membership() {
+  const p = acct.premium;
+  if (p.via === 'early') return 'Premium included for life. Thanks for joining early!';
+  if (p.via === 'admin') return 'Premium is included with your account.';
+  return p.until ? 'Monthly Premium · Active through ' + new Date(p.until).toLocaleDateString() : 'Lifetime Premium is active.';
+}
 
 export function renderPremiumAsk(screen) {
-  if (ask && (screen !== 'menu' || !premiumVisible() || isPremium())) ask = null;
-  if (!ask) return '';
-  const h = PREM_WORDS[ask.why];
-  return `<div class="flash pause ask premask" role="dialog" aria-modal="true" aria-label="${h}"><div class="card"><h2>${h}</h2>
-    <p>${PREM_WORDS.body}</p>
-    <p class="premnote" role="status">${ask.note}</p>
-    <div class="row"><button class="btn go" data-act="prem-go" autofocus>${PREM_WORDS.go}</button><button class="btn" data-act="prem-no">${PREM_WORDS.no}</button></div></div></div>`;
+  if (!open(ask) || ask.screen !== screen || (ask.why && isPremium())) { ask = null; return ''; }
+  const { why, busy } = ask, member = isPremium(), dis = busy ? ' disabled' : '';
+  // A pending purchase can be approved, or a retry accepted, while this card is still open.
+  const note = member && !ask.wasMember && !busy ? notes.active : ask.note;
+  const title = why ? PREM_WORDS[why] : member && acct.premium.via === 'early' ? 'Premium included' : 'Tic Tac Chaos Premium';
+  let content = '', extras = '';
+  if (why) content = `<button class="btn go" data-act="prem-go" autofocus>${PREM_WORDS.go}</button>`;
+  else {
+    if (member) content = `<p>${esc(membership())}</p>`;
+    else if (!NATIVE) content = `<p>To buy or restore Premium, open the ${link(storeUrl('web-premium'), 'iPhone app')} and log in to the same game account. Premium works here too.</p>`;
+    else if (!loggedIn()) content = '<p>Log in to buy or restore Premium for your game account.</p><button class="btn go" data-act="login">Log in</button>';
+    else if (appleStore()) content = plans(ask, dis);
+    if (NATIVE && !appleStore()) content += '<p>Update the app to buy or restore Premium.</p>';
+    if (loggedIn() && appleStore()) {
+      extras = `<button data-act="prem-restore"${dis}>Restore Purchases</button>`;
+      if (appleMembership()?.until) extras += `<button data-act="prem-manage"${dis}>Manage subscription</button>`;
+      if (canRefundSandbox()) extras += `<button data-act="prem-refund"${dis}>Request sandbox refund</button>`;
+    } else if (!NATIVE && member) extras = link('https://apps.apple.com/account/subscriptions', 'Manage Apple subscriptions');
+    extras += link('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/', 'Terms of Use') + link(privacyUrl(), 'Privacy Policy');
+  }
+  return `<div class="flash pause ask premask" role="dialog" aria-modal="true" aria-label="${title}"><div class="card" data-keep-scroll="premium">
+    <h2>${title}</h2><p>${PREM_WORDS.body}</p>${content}
+    ${!why && appleStore() && loggedIn() ? `<p class="premnote" role="status">${esc(note || 'Game account · ' + acct.profile.username)}</p>` : ''}
+    ${extras ? `<div class="premlinks">${extras}</div>` : ''}
+    <button class="btn" data-act="prem-no">${why ? PREM_WORDS.no : 'Done'}</button></div></div>`;
 }

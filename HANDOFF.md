@@ -73,14 +73,14 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
 - `features/leaderboard`: leaderboard launch switch (admin Settings → Leaderboard, Hidden / Launched). Hidden on both: only admins see it; ratings record anyway.
 - `features/premium`: premium launch switch (admin Settings → Premium). Hidden. Admin grants premium by username for testing (`premium/{uid}`).
   Behind it: weekly votes (admin `#votes` tab; Vote button on the main menu), accessories (`gear/{uid}`, profile → Your look), ★ PRO tag (`pro/{uid}`).
-  No payment yet: next step is StoreKit in-app purchase (`goPremium()` hook in `src/ui/premium.js`).
+  For StoreKit setup and testing, see `docs/premium-sandbox.md`. The public switch stays Hidden for the sandbox checks.
 - `features/findMatchAdmin`: false on staging (Random opponent live for everyone).
 - `config/news`: What's new popup (admin Settings → What's new).
 - Release status per game: admin Games page (Released / Testing / Deprioritized, iOS off, Coming soon, Leaving, release dates).
 - Release switches requested in a prompt go in `scripts/set-releases.js` as a new set id (each deploy applies each once).
 
 ## Open items and pending decisions (ask Jared before acting)
-- Premium: pricing leaning $0.99/month or $12.99 lifetime (not final); payment (StoreKit) not started; which accessory pieces he keeps and the tab layout of Your look awaiting his view; in a match the PRO mark is a star on the character (my choice, awaiting his view).
+- Premium: the owner confirmed both $0.99/month and $12.99 lifetime, plus free lifetime for real Firebase Auth accounts created before midnight New York time on January 1, 2027. App Store Connect setup and iPhone sandbox testing are pending. Accessory choices and the PRO star in matches are awaiting his view.
 - Background music: five synthesised loop options made (not in the repo); awaiting his pick. Not built.
 - Colour decisions open: Codebreaker red/yellow pegs, Candy Race red/yellow tiles, Fruit Reels lemon/cherry colours.
 - Analytics concern: 57% of visitors never start a match; D1 retention ~7.7%.
@@ -94,3 +94,4 @@ list every change in the log below instead (with how to test it), and Claude wil
 Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS build: yes/no`
 
 - 2026-12-18 | (this file) | HANDOFF.md added | no
+- 2026-12-18 | (this commit) | Added independent lifetime grants for early accounts and staged Apple monthly and lifetime checkout, restore and transaction verification. Check eligibility on staging web and follow docs/premium-sandbox.md on an iPhone for purchases and isolation | yes (checkout and restore)

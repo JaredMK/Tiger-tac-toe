@@ -55,6 +55,7 @@ async function player(username, opts = {}) {
   const db = D.getDatabase(app); D.connectDatabaseEmulator(db, DB_HOST.split(':')[0], Number(DB_HOST.split(':')[1]));
   const fns = F.getFunctions(app, 'us-central1'); F.connectFunctionsEmulator(fns, '127.0.0.1', 5001);
   const cred = opts.anonymous ? await A.signInAnonymously(auth) : await A.createUserWithEmailAndPassword(auth, `${(username || 'player').toLowerCase()}${n}@example.com`, 'secret-password');
+  if (opts.createdAt) await authAdmin('update', { localId: cred.user.uid, createdAt: String(opts.createdAt) });
   if (!opts.anonymous && !opts.unverified) { await verifyEmailOf(cred.user.uid); await cred.user.getIdToken(true); }   // the address proved (as the link in the email would): an unproved one gets nothing that needs an account
   const p = { app, auth, db, uid: cred.user.uid, name: username };
   const withClient = d => Object.assign({}, d, { client: opts.client || { v: E.CLIENT_VERSION, p: 'web' } });   // (a phone's client, as net/connect.js call sends it with every call: the current web page's when not given; a call that says nothing is the first web page, 1.0.0, which has almost no game now)
@@ -2921,8 +2922,50 @@ test('friend picker: a challenge\'s or a code\'s picked set (at least 9 of the g
   assert.ok((await gamesOf(p.game)).length > 9, 'Daily Random: not the set');
 });
 
+const premiumCutoff = Date.parse('2027-01-01T05:00:00Z');
+const freePlayer = name => player(name, { createdAt: premiumCutoff });
+test('early Premium: real signups and older accounts only, independent of admin grants and the launch switch', async () => {
+  const guest = await player(null, { anonymous: true });
+  await assert.rejects(guest.call('premiumSync', {}), /Log in first/);
+  assert.equal(await get(`premium/${guest.uid}`), null);
+  const m = await player('Early_Mem', { createdAt: premiumCutoff - 1000 });
+  assert.equal((await get(`premium/${m.uid}`)).via, 'early', 'the username call covered older clients');
+  const f = await freePlayer('Early_Free');
+  assert.equal((await f.call('premiumSync', { uid: m.uid, creationTime: 1, on: true })).premium, null, 'cutoff exclusive, ignore caller data');
+  await denied(f.write(`premium/${f.uid}/sources/early`, { at: 1 }), 'no client grants');
+  await denied(f.read(`applePremium/accounts/${f.uid}`), 'tokens private');
+  await denied(f.write(`applePremium/owners/test`, 'self'), 'ownership server only');
+  const boss = await player('EarlyBoss');
+  await runScript('make-admin.js', 'EarlyBoss', 'grant');
+  await boss.auth.currentUser.getIdToken(true);
+  await put(`premium/${m.uid}`, { on: true, at: 10, via: 'admin', by: boss.uid });
+  const { premium } = await m.call('premiumSync', {});
+  assert.equal(premium.sources.admin.by, boss.uid);
+  assert.equal(premium.sources.early.at, premiumCutoff - 1000);
+  assert.equal(premium.until, undefined);
+  await m.write(`gear/${m.uid}`, { head: 'beanie' });
+  assert.equal((await boss.call('premiumGrant', { uid: m.uid, on: false })).on, true);
+  assert.equal(await f.read(`pro/${m.uid}`), true);
+  assert.equal((await f.read(`gear/${m.uid}`)).head, 'beanie');
+  await put(`applePremium/accounts/${m.uid}`, { token: 'example' });
+  await m.call('deleteAccount', {});
+  for (const root of ['premium', 'pro', 'gear', 'applePremium/accounts']) assert.equal(await get(`${root}/${m.uid}`), null);
+});
+
+test('expired Premium: no gear reads by others or writes, sweep clears the badge and retains Apple revision', async () => {
+  const m = await freePlayer('Expired_Mem'), o = await freePlayer('Expired_Other');
+  const until = Date.now() - 1, apple = { at: until - 10000, until };
+  await put(`premium/${m.uid}`, { ...apple, via: 'apple', on: true, sources: { apple } });
+  await put(`gear/${m.uid}`, { head: 'beanie' });
+  await denied(m.write(`gear/${m.uid}`, { head: 'cowboy' }), 'expired');
+  await denied(o.read(`gear/${m.uid}`), 'hidden after expiry');
+  await sweep();
+  assert.deepEqual(await get(`premium/${m.uid}`), { on: false, sources: { apple } });
+  assert.equal(await get(`pro/${m.uid}`), null);
+});
+
 test('premium (behind features/premium): the admin grants and takes it by username; the member reads their own, nobody else, nobody writes it', async () => {
-  const m = await player('Prem_Mem'), o = await player('Prem_Other');
+  const m = await freePlayer('Prem_Mem'), o = await player('Prem_Other');
   await assert.rejects(m.call('premiumGrant', { name: 'Prem_Mem', on: true }), e => /permission/i.test(String(e.code || e.message)), 'the admin only');
   const boss = await player('PremBoss'); await runScript('make-admin.js', 'PremBoss', 'grant'); await boss.auth.currentUser.getIdToken(true);
   assert.equal((await boss.call('premiumGrant', { name: 'nobody_here', on: true })).ok, false);
@@ -2942,8 +2985,8 @@ test('premium (behind features/premium): the admin grants and takes it by userna
   await until(async () => (await get(`pro/${m.uid}`)) === null, 10000, 'the tag gone with premium (proSync)');
 });
 
-test('accessories (premium): a member dresses up while premium; anyone signed in sees it; a free player cannot; premium taken away takes the look', async () => {
-  const m = await player('Gear_Mem'), f = await player('Gear_Free');
+test('accessories (premium): a member dresses up while premium; anyone signed in sees it; a free player cannot; premium taken away hides the look', async () => {
+  const m = await freePlayer('Gear_Mem'), f = await freePlayer('Gear_Free');
   const boss = await player('GearBoss'); await runScript('make-admin.js', 'GearBoss', 'grant'); await boss.auth.currentUser.getIdToken(true);
   await denied(m.write(`gear/${m.uid}`, { head: 'beanie' }), 'not premium yet');
   await boss.call('premiumGrant', { name: 'Gear_Mem', on: true });
@@ -2959,13 +3002,14 @@ test('accessories (premium): a member dresses up while premium; anyone signed in
   await denied(f.write(`gear/${f.uid}`, { head: 'beanie' }), 'a free player');
   await denied(f.write(`gear/${m.uid}`, null), 'someone else\'s');
   await boss.call('premiumGrant', { uid: m.uid, on: false });
-  assert.equal(await get(`gear/${m.uid}`), null, 'gone with premium');
+  await denied(f.read(`gear/${m.uid}`), 'look hidden after premium ends');
+  assert.equal((await m.read(`gear/${m.uid}`)).head, 'tophat', 'saved for renewal');
 });
 
 test('weekly votes (premium): a member votes and changes it; a free player cannot; a vote past its time goes live at the sweep', async () => {
   const t = Date.now(), wk = E.lbWeek(t), old = E.weekAdd(wk, -2);
   await put('features/premium', true);
-  const m = await player('Vote_Mem'), f = await player('Vote_Free');
+  const m = await player('Vote_Mem'), f = await freePlayer('Vote_Free');
   const boss = await player('VoteBoss'); await runScript('make-admin.js', 'VoteBoss', 'grant'); await boss.auth.currentUser.getIdToken(true);
   await boss.call('premiumGrant', { name: 'Vote_Mem', on: true });
   await denied(m.write(`votes/${wk}`, { add: { a: 'pig', b: 'war' } }), 'the plan is the admin\'s');

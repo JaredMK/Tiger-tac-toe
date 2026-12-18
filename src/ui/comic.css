@@ -1402,9 +1402,27 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 @media (max-height: 700px) { .cc.settings-scr .settings { gap: 5px; } .cc.settings-scr .settings .build { margin-top: 6px; }
   .cc.settings-scr .sethelp { flex-wrap: nowrap; gap: 12px; } .cc.settings-scr .sethelp .btn { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 14px !important; white-space: nowrap; } }
 
-/* Go premium (December 2026, ui/premium.js): the card a free player's tap on something premium opens */
-#app > .premask .card { max-width: min(92vw, 380px); }
-.premask .premnote { min-height: 1.3em; margin: 0; font-weight: 700; }
+/* Premium, ui/premium.js. Keep the storefront's own price and currency legible, even when it wraps. */
+#app > .premask .card { width: min(92vw, 380px); max-height: 98%; overflow-y: auto; touch-action: pan-y;
+  padding: clamp(10px, calc(2.5 * var(--u)), 20px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.premask .card h2 { margin: 0; }
+.premask .premplans { display: grid; gap: 12px; margin: 2px 6px 4px; }
+.premask .premplans .btn { height: auto; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 3px 8px;
+  justify-content: space-between; align-items: center; }
+.premask .premplans bdi { font: 700 18px/1.1 'Comic Neue', sans-serif; letter-spacing: normal; overflow-wrap: anywhere; }
+.flash.premask .card p.premterms { font-size: 14px; }
+.premask .card .premnote { min-height: 2.6em; display: grid; align-items: center; overflow-wrap: anywhere; }
+.premask .premlinks { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 18px; }
+.premask .premlinks > * { display: grid; align-items: center; background: none; padding: 0; min-height: 44px; border: 0;
+  color: var(--ink); font: 700 15px/1.15 'Comic Neue', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.premask .premlinks button { flex-basis: 100%; }
+.flash.premask .card > .btn { margin: 0 auto 4px; }
+.premask button:disabled { opacity: .55; }
+@media (max-height: 670px) {
+  #app > .premask .card { gap: 5px; padding: 9px 12px; }
+  .flash.premask .card p { font-size: 15px; }
+  .flash.premask .card h2 { font-size: 24px; }
+}
 /* What's new (December 2026, ui/news.js): the admin's message, once a device, over the main menu */
 #app > .newsask .card { max-width: min(92vw, 420px); }
 .newsask h2 { overflow-wrap: anywhere; }

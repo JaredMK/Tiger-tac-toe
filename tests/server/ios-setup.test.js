@@ -36,6 +36,20 @@ test('ios-setup: the committed project has the plist whole', () => {
   for (const t of [REF, BUILD, '5A0F1A00C0DE0000000F0001 /* GoogleService-Info.plist */,', '5A0F1A00C0DE0000000F0002 /* GoogleService-Info.plist in Resources */,']) assert.ok(committed.includes(t), t);
 });
 
+test('ios-setup: StoreKit, the local Premium plugin and both Capacitor bridge entry points survive rebuilds', () => {
+  const root = path.join(__dirname, '..', '..', 'ios', 'App', 'App');
+  const scene = fs.readFileSync(path.join(root, 'SceneDelegate.swift'), 'utf8');
+  assert.match(scene, /rootViewController = GameViewController\(\)/);
+  assert.match(scene, /registerPluginInstance\(PremiumPlugin\(\)\)/);
+  assert.match(fs.readFileSync(path.join(root, 'Base.lproj', 'Main.storyboard'), 'utf8'), /customClass="GameViewController" customModule="App"/);
+  for (const s of [committed, projectText(committed, 1)]) {
+    assert.match(s, /com\.apple\.InAppPurchase = \{\s*enabled = 1;/);
+    assert.match(s, /PremiumPlugin\.swift \*\/ = \{isa = PBXFileReference;/);
+    assert.match(s, /PBXSourcesBuildPhase;[^)]*PremiumPlugin\.swift in Sources \*\//);
+    assert.equal(s.match(/PremiumPlugin\.swift in Sources \*\//g).length, 2, 'one build file and one source');
+  }
+});
+
 // The December 2026 iOS audit: the committed project is the current client's (its marketing version is CLIENT_VERSION,
 // docs/ios-plan.md), the app is always light (the page is a light one: in Dark Mode the status bar's text would turn white
 // over the cream), the web view's own background is the game's cream (no white flash between the launch screen and the
@@ -112,7 +126,7 @@ test('the privacy manifest: no tracking, the labels\' data types, in the app\'s 
   assert.match(xml, /<key>NSPrivacyTracking<\/key>\s*<false\/>/);
   assert.doesNotMatch(xml, /<key>NSPrivacyCollectedDataTypeTracking<\/key>\s*<true\/>/, 'nothing collected for tracking');
   const labels = fs.readFileSync(path.join(root, 'docs', 'app-privacy-labels.md'), 'utf8');
-  const named = { EmailAddress: 'Email Address', UserID: 'User ID', DeviceID: 'Device ID', GameplayContent: 'Gameplay Content', CustomerSupport: 'Customer Support', OtherUserContent: 'Other User Content', ProductInteraction: 'Product Interaction', OtherDiagnosticData: 'Other Diagnostic Data' };
+  const named = { EmailAddress: 'Email Address', UserID: 'User ID', DeviceID: 'Device ID', PurchaseHistory: 'Purchase History', GameplayContent: 'Gameplay Content', CustomerSupport: 'Customer Support', OtherUserContent: 'Other User Content', ProductInteraction: 'Product Interaction', OtherDiagnosticData: 'Other Diagnostic Data' };
   for (const [t] of COLLECTED) assert.match(labels, new RegExp('\\*\\*[^|]*' + named[t] + '\\*\\* \\| Yes'), t + ' is a Yes in the labels');
   for (const t of ['5A0F1A00C0DE0000000F0004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference;', '5A0F1A00C0DE0000000F0004 /* PrivacyInfo.xcprivacy */,', '5A0F1A00C0DE0000000F0005 /* PrivacyInfo.xcprivacy in Resources */,']) assert.ok(committed.includes(t), t);
 });

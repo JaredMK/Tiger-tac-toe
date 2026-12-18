@@ -15,7 +15,7 @@ Capacitor shell) before submitting, and update them when the code changes. Apple
   Database, Cloud Functions and (when switched on) App Check. There is no Firebase Analytics, Crashlytics, ad SDK or
   social SDK in the page or the functions.
 - **Data is collected**: the email address of an account, a user id, a username, game records and history, usage events
-  for the playtest stats, and diagnostics (error events, match logs). The table below says which, how, and whether it is
+  for the playtest stats, Premium purchase history, and diagnostics (error events, match logs). The table below says which, how, and whether it is
   linked to the user.
 
 ## What the code collects, and where it goes
@@ -25,6 +25,7 @@ Capacitor shell) before submitting, and update them when the code changes. Apple
 | **Email address** | Google, Apple or email sign-in (`src/net/auth.js`, `accounts.js`) | Firebase Authentication (the user record); never copied into the database. Staging only: the tester allowlist `admin/staging/allow` holds the testers' addresses | Yes (it is the account) | While the account exists |
 | **User id** (Firebase uid) | Every sign-in, including the anonymous one every player gets for server calls (`net/tracking.js`, `connect.js`) | Keys of `users/{uid}`, `history/{uid}`, `oppStats/{uid}`, `localStats/{uid}`, `localHistory/{uid}`, `lastSeen/{uid}`, `active/{uid}`, `queue/*/{uid}`; the players of each `games/{id}`; hashed in `rate/` and `statsSeen/` | Yes | While the account exists (games and rooms are swept; hashes pruned) |
 | **Username** | Chosen by the player (`claimUsername`) | `users/{uid}/username`, `usernames/{lower}`; shown to opponents, in their history and Top opponents | Yes | While the account exists |
+| **Purchase history** | Apple-signed StoreKit transactions and App Store server notifications | Firebase Realtime Database stores entitlement state and a random purchase token for the game account. A hashed purchase ownership record prevents reuse | Yes | The entitlement and account link are removed on account deletion. A hash record without the account ID remains to prevent reuse |
 | **Game records and history** (wins/losses/draws per mode, squares won and lost per mini-game, each finished online match from the player's side, record against each opponent, a logged-in player's local record and matches) | Finished matches (`finishGame`, `friendGameDone`, `recordLocal`) | `users/{uid}`, `history/{uid}`, `oppStats/{uid}`, `localStats/{uid}`, `localHistory/{uid}` | Yes | While the account exists |
 | **Last activity** | Any signed-in call (`devlog`, `track`, moves) | `lastSeen/{uid}` (a server time; the admin's Accounts table) | Yes | While the account exists |
 | **Device id** (a random id the app itself makes and keeps in its storage: `KEY.dev`; not the IDFA or IDFV) and an optional **tester tag** from a playtest link (`?t=name`) | `src/net/tracking.js` `devId`, `testerTag` | `devices/{hash}` (the id hashed on the server, the tag, first seen, count, and the accounts signed in on it, `u/{uid}`, for the admin's Players page), `lastDev/{uid}` (an account's last device), `devmeta/{hash or prefix}` (the admin's nickname for a device and whether it is the owner's), `devlog/{hash}/{event}`, `devicesDay/{day}` | The same call carries the account when there is one, and the match logs record the device's events beside the match's players, so treat it as **linked** | Not swept today |
@@ -36,7 +37,7 @@ Capacitor shell) before submitting, and update them when the code changes. Apple
 Not collected anywhere in the code: name (Apple's or Google's display name is not stored; the `Sign in with Apple` relay
 address counts as the email above), phone number, physical address, payment or financial data, health data, precise or
 coarse location (Geo Quiz uses map data, never the device's location), contacts, photos or videos, microphone audio (the
-game only plays sound), browsing or search history, purchases (there are none), advertising data, sensitive information,
+game only plays sound), browsing or search history, advertising data, sensitive information,
 body or surroundings data. The server never records IP addresses or user agents itself; Google's infrastructure logs
 requests as any host does (covered by Google's own terms; say so in the privacy policy).
 
@@ -67,7 +68,7 @@ definition (across apps and websites owned by other companies, or shared with da
 | Search History | No | | | |
 | **Identifiers → User ID** | Yes (Firebase uid, anonymous guests included) | Yes | No | App Functionality, Analytics |
 | **Identifiers → Device ID** | Yes (the app's own random id: `devices/`, `devlog/`; not the IDFA/IDFV) | Yes (see the table above) | No | Analytics (the admin's Players and Growth pages), App Functionality (abuse caps: new devices per day, rate limits) |
-| Purchases | No | | | |
+| **Purchases → Purchase History** | Yes | Yes | No | App Functionality (verify, restore and update Premium access) |
 | **Usage Data → Product Interaction** | Yes (app opens, matches started and finished, squares won per mini-game, client version and platform) | Yes (when logged in; aggregates are not) | No | Analytics, App Functionality |
 | Usage Data → Advertising Data | No | | | |
 | Usage Data → Other Usage Data | No | | | |

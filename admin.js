@@ -1384,11 +1384,12 @@ function premiumCard() {
   if (!premAsked && fb) setTimeout(premList, 0);
   const on = !!(ctl.features && ctl.features.premium === true);
   return `<div class="card ctl" id="premCard"><div class="row"><h2>Premium</h2><label class="sw"><input type="checkbox" data-feat="premium"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
-    <p class="note">Hidden: players see nothing of premium; admins see all of it, to test. Being built over time: the weekly vote in the Game lineup and the characters' accessories first. There is no purchase yet: give premium to an account here to test it.</p>
-    <h3>Members</h3>${premMembers === null ? '<p class="note dim">Loading…</p>' : premMembers.length ? `<ul class="lbhid">${premMembers.map(m => `<li>${esc(m.name || m.uid)} <span class="dim">${esc(m.via)}</span> <button class="btn sm" data-premoff="${esc(m.uid)}">Take away</button></li>`).join('')}</ul>` : '<p class="note dim">Nobody has premium.</p>'}
+    <p class="note">While Hidden, only admins see Premium. Admin grants are independent of early-account access and Apple purchases.</p>
+    <h3>Members</h3>${premMembers === null ? '<p class="note dim">Loading…</p>' : premMembers.length ? `<ul class="lbhid">${premMembers.map(m => `<li>${esc(m.name || m.uid)} <span class="dim">${esc(premSource[m.via] || m.via)}</span>${m.admin ? ` <button class="btn sm" data-premoff="${esc(m.uid)}">Remove admin grant</button>` : ''}</li>`).join('')}</ul>` : '<p class="note dim">Nobody has premium.</p>'}
     <div class="fields"><label>Give premium by username <input id="premIn" type="text" autocomplete="off" spellcheck="false" placeholder="tester1"></label><button class="btn" data-act="premgive">Give</button></div>
     ${premMsg ? `<p class="note">${esc(premMsg)}</p>` : ''}</div>`;
 }
+const premSource = { early: 'Early account', apple: 'Apple purchase', admin: 'Admin grant' };
 let premMembers = null, premMsg = '', premAsked = false;
 async function premList() {
   premAsked = true;
@@ -1401,7 +1402,7 @@ async function premAct(b, uid) {
   b.disabled = true;
   try {
     const r = (await fb.fnM.httpsCallable(fb.fns, 'premiumGrant')(uid ? { uid, on: false } : { name, on: true })).data;
-    premMsg = !r.ok ? `No player called ${name}.` : r.on ? `${r.name || name} has premium.` : `${r.name || 'They'} no longer has premium.`;
+    premMsg = !r.ok ? 'Player not found.' : uid ? 'Admin grant removed.' : `Admin grant added for ${r.name || name}.`;
   } catch (e) { premMsg = 'Could not change it.'; }
   await premList();
 }

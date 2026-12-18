@@ -139,7 +139,7 @@ export function renderProfGear() {
   const tabs = `<div class="gtabs" role="tablist" aria-label="Accessory type">${GEAR_SPOTS.map(t => `<button class="gtab${t === s ? ' on' : ''}" role="tab" aria-selected="${t === s}" data-act="gear-tab" data-spot="${t}"${look[t] ? ` aria-label="${SPOT_NAMES[t]}, wearing ${GEAR_ITEMS[look[t]].name}"` : ''}><b>${SPOT_NAMES[t]}</b>${look[t] ? '<i class="gdot" aria-hidden="true"></i>' : ''}</button>`).join('')}</div>`;
   const row = `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('<path class="gno" d="M24 76 L76 24"/>')}</button>${gearIds(s).map(card).join('')}</div>`;
   return page(toHub(p), 'Your look', '',
-    `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="grows">${tabs}${row}</div>${prem ? '' : '<p class="bub gearhint gearprem">Go premium to dress up your X and O.</p>'}`, 'profgear');
+    `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="grows">${tabs}${row}</div>${prem ? '' : '<button class="btn go gearhint gearprem" data-act="prem-open">Go premium</button>'}`, 'profgear');
 }
 // Which class Your look shows (kept while the page is open; a tap on a tab: ui/input.js gear-tab).
 let gearTab = GEAR_SPOTS[0];

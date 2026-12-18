@@ -299,6 +299,9 @@ jobs:
           STAGING_ADMIN_EMAIL: ${{ vars.STAGING_ADMIN_EMAIL }}
           STAGING_ADMIN_USERNAME: ${{ vars.STAGING_ADMIN_USERNAME }}
         run: node scripts/seed-staging.js
+      - name: Back-fill lifetime Premium for qualifying staging accounts (once)
+        if: env.TARGET == 'staging'
+        run: node scripts/backfill-premium.js --project staging --apply --once
       - name: Back-fill records from game history (once)
         if: env.TARGET == 'production'
         run: node scripts/backfill-records.js

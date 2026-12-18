@@ -220,7 +220,7 @@
     "voteBallot": { "$wk": { "$uid": { ".read": "auth != null && auth.uid === $uid" } } },
     "gear": {
       "$uid": {
-        ".read": "auth != null",
+        ".read": "auth != null && (auth.uid === $uid || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",
         ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",
         "head": { ".validate": "newData.isString() && newData.val().matches(/^(tophat|cowboy|beanie|wizard|chef)$/)" },
         "face": { ".validate": "newData.isString() && newData.val().matches(/^(glasses|shades|monocle|stars|goggles)$/)" },
@@ -235,7 +235,13 @@
         ".read": "auth != null"
       }
     },
+    "applePremium": {
+      ".read": false,
+      ".write": false,
+      "accounts": { ".indexOn": ["hash"] }
+    },
     "premium": {
+      ".indexOn": ["until"],
       ".read": "auth != null && auth.token.admin === true",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"

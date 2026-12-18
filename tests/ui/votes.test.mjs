@@ -60,8 +60,8 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
   P.premiumAsk('vote');
   assert.match(P.renderPremiumAsk('menu'), /<h2>Go premium to vote<\/h2>[\s\S]*data-act="prem-go"[^>]*>Go premium<[\s\S]*data-act="prem-no"/);
   assert.doesNotMatch(P.renderPremiumAsk('menu'), /coming soon/);
-  assert.equal(await P.goPremium(), false, 'no purchase yet: the hook buys nothing');
-  assert.match(P.renderPremiumAsk('menu'), /Premium is coming soon\./, 'and says so');
+  assert.equal(await P.goPremium(), false, 'purchases are in the app');
+  assert.match(P.renderPremiumAsk('menu'), /iPhone app/, 'the web explains how to purchase and restore');
   assert.deepEqual(V.vote.ballot[wk] || {}, {}, 'nothing cast');
   P.premiumAskClose();
   assert.equal(P.renderPremiumAsk('menu'), '');

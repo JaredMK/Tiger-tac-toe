@@ -33,7 +33,7 @@ import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupOpen, setLineupOpen } from './lineup.js';
 import { castVote } from '../net/votes.js';
 import { setVotesOpen, votesOpen } from './votes.js';
-import { premiumAsk, premiumAskClose, premiumGo } from './premium.js';
+import { premiumAsk, premiumAskClose, goPremium, premiumAction } from './premium.js';
 import { askAct } from './acctask.js';
 import { abandonHeld, continueHeld, holdingLocal, isParked, parkLocal, devAct, devStep, noteHelp, noteLeave, noteRematch, reportLocal, trackEnd, trackLeft, trackStart } from '../net/tracking.js';
 import { markMine } from '../net/owner.js';
@@ -509,8 +509,12 @@ export function init() {
     } else if (act === 'vote-try') {             // the vote's Playtest: that game alone against the computer, back to the vote after (ui/explainer.js)
       if (!isPremium()) { SND.play('tap'); premiumAsk('test'); }
       else practiceStart(el.dataset.t, 'vote');   // (never asks about a game in progress: the playtest puts it aside and gives it back)
-    } else if (act === 'prem-go') {              // the Go premium card (ui/premium.js): its button, the purchase's one hook
-      SND.play('tap'); premiumGo();
+    } else if (act === 'prem-open') {
+      SND.play('tap'); premiumAsk();
+    } else if (act === 'prem-go') {
+      SND.play('tap'); goPremium();
+    } else if (act === 'prem-buy' || act === 'prem-restore' || act === 'prem-manage' || act === 'prem-refund') {
+      SND.play('tap'); premiumAction(act, el.dataset.plan);
     } else if (act === 'prem-no') {
       SND.play('tap'); premiumAskClose();
     } else if (act === 'lu-flip') {              // a lineup card: turned over to its back, or back again (one at a time; on the page, no redraw)

@@ -1,0 +1,95 @@
+'use strict';
+// premium/{uid} is written in ONE transaction per change. sources holds independent grants,
+// while on/via/at/until stay readable by older apps, the vote server and the accessories rule.
+// Only the effective expiry (or true for lifetime) is public, in pro/{uid}.
+const admin = require('firebase-admin');
+const EARLY_CUTOFF = Date.parse('2027-01-01T05:00:00Z');   // midnight New York, exclusive
+const realAccount = user => !!user?.providerData?.some(p => p.providerId && p.providerId !== 'anonymous');
+function earlyGrant(user) {
+  // Firebase Auth, never the app's profile, joined timestamp, request payload or device clock.
+  if (!realAccount(user)) return null;
+  const at = Date.parse(user.metadata?.creationTime);
+  return at > 0 && at < EARLY_CUTOFF ? { at } : null;
+}
+
+const premiumOn = (v, t = Date.now()) => !!(v && v.on === true && (v.until == null || v.until > t));
+function sourcesOf(v) {
+  if (v?.sources) return { ...v.sources };
+  if (!v?.on) return {};
+  // Migrate the previous single-source format on its first change.
+  const { on, via = 'admin', ...grant } = v;
+  return { [via]: grant };
+}
+function effective(sources, t) {
+  // An Apple renewal/revocation must not replace an independent lifetime grant.
+  for (const via of ['early', 'admin', 'apple']) {
+    const g = sources[via];
+    if (!g || g.on === false || (g.until != null && !(g.until > t))) continue;
+    const v = { on: true, via, at: g.at, sources };
+    if (g.until != null) v.until = g.until;
+    return v;
+  }
+  // Keep Apple's revision even after expiry or refund so a late transaction cannot reactivate it.
+  return Object.keys(sources).length ? { on: false, sources } : null;
+}
+function change(cur, key, update, t) {
+  const sources = sourcesOf(cur);
+  const grant = update(sources[key] || null);
+  if (grant === undefined) return cur;
+  if (grant === null) delete sources[key];
+  else sources[key] = grant;
+  return effective(sources, t);
+}
+
+// Read current state (triggers can arrive out of order). A write that overlapped a renewal
+// must leave the latest badge visible. Keep the look for renewal; the rules hide it meanwhile.
+async function syncPro(db, uid) {
+  const read = async () => {
+    const v = (await db.ref('premium/' + uid).get()).val();
+    return premiumOn(v) ? v.until ?? true : null;
+  };
+  let tag = await read();
+  for (let i = 0; i < 4; i++) {
+    await db.ref('pro/' + uid).set(tag);
+    const latest = await read();
+    if (latest === tag) return;
+    tag = latest;
+  }
+}
+async function write(db, uid, key, update) {
+  const ref = db.ref('premium/' + uid);
+  const tx = await ref.transaction(cur => change(cur, key, update, Date.now()), undefined, false);
+  const v = tx.snapshot.val();
+  if (v) {
+    // The account may have been deleted during a backfill or a purchase notification.
+    try { await admin.auth().getUser(uid); }
+    catch (e) {
+      if (e.code !== 'auth/user-not-found') throw e;
+      await ref.remove();
+      await syncPro(db, uid);
+      return null;
+    }
+  }
+  await syncPro(db, uid);
+  return v;
+}
+const updateApple = (db, uid, update) => write(db, uid, 'apple', update);
+const updateAdmin = (db, uid, grant) => write(db, uid, 'admin', () => grant);
+async function syncEarly(db, uid) {
+  const user = await admin.auth().getUser(uid);
+  if (!realAccount(user)) throw Object.assign(new Error('A real account is required.'), { code: 'auth/invalid-provider-id' });
+  const grant = earlyGrant(user);
+  const v = (await db.ref('premium/' + uid).get()).val();
+  if (!grant || v?.sources?.early) return v;
+  return write(db, uid, 'early', () => grant);
+}
+async function expire(db, t) {
+  // Server and rules check until immediately. Sweep the badge in bounded batches.
+  const due = await db.ref('premium').orderByChild('until').startAt(1).endAt(t).limitToFirst(50).get();
+  await Promise.all(Object.keys(due.val() || {}).map(async uid => {
+    await db.ref('premium/' + uid).transaction(cur => effective(sourcesOf(cur), t), undefined, false);
+    await syncPro(db, uid);
+  }));
+}
+
+module.exports = { EARLY_CUTOFF, earlyGrant, premiumOn, sourcesOf, change, syncPro, syncEarly, updateApple, updateAdmin, expire };

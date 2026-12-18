@@ -1,0 +1,39 @@
+# Premium sandbox checklist
+
+Run payments against [Tic Tac Chaos staging](https://staging.tictacchaos.com). Keep **Admin → Settings → Premium** set to **Hidden**. Complete the real Apple sandbox tests on an iPhone using a staging build from Xcode.
+
+## Set up in App Store Connect and on the Mac
+
+1. Confirm the Paid Apps Agreement, tax and banking details, and In-App Purchase capability for `com.jaredkrosser.tictacchaos`.
+2. Create the products with these IDs. Fill in the required metadata and localizations. Keep Family Sharing off for these products so access stays with the purchasing game account. Use the US prices below and confirm the Apple-provided price in each test storefront.
+
+   | Product | Kind | US price | Product ID |
+   |---|---|---|---|
+   | Premium Monthly | One-month auto-renewable subscription | $0.99/month | `com.jaredkrosser.tictacchaos.premium.monthly` |
+   | Premium Lifetime | Non-consumable | $12.99 | `com.jaredkrosser.tictacchaos.premium.lifetime` |
+
+3. Configure the deployed `applePremiumNotifications` HTTPS URL from **Firebase Console → staging → Functions** as the **Sandbox Server URL**, version **2**, in the app's App Store Server Notifications setup. Production configuration is part of a future release.
+4. Create separate Sandbox Apple Accounts for the two products and for ownership rejection tests. In the Xcode scheme, choose **None** for the StoreKit configuration. On the Mac, run `npm run ios:update -- staging --open`, then run against a registered iPhone. On the iPhone, sign in with the test Apple account in **Settings → Developer → Sandbox Apple Account**. Xcode's local StoreKit configuration uses a different signing environment from Apple's sandbox.
+5. Use a fresh email address you control for each purchase test account. From a checkout with `npm ci --prefix functions` completed and staging Firebase Admin credentials configured, create a disposable account and set its password through staging's **Forgot password** form. Choose a username on first sign-in. The script uses the exact cutoff timestamp so the account can buy while the public switch is hidden.
+
+   ```sh
+   TTC_PROJECT=tic-tac-chaos-staging node scripts/seed-premium-sandbox.js you+monthly@example.com
+   TTC_PROJECT=tic-tac-chaos-staging node scripts/seed-premium-sandbox.js you+lifetime@example.com
+   ```
+
+## Test on the iPhone and staging web
+
+| Test | Expected result |
+|---|---|
+| Early real account, guest and exact cutoff | A real account created before `2027-01-01T05:00:00Z` gets lifetime access after migration or sign-in. A guest gets no grant. The test account created at the cutoff can buy. An early staging admin sees **Included** under Settings. |
+| Monthly | Open **Settings → Premium** on the monthly test account. Confirm the price and monthly terms, buy in Apple's sandbox, and confirm Premium appears. Sign into the same game account on staging web and check its membership. Try cancelling the purchase sheet before buying to confirm it leaves access unchanged. |
+| Lifetime | Use a clean game account and Sandbox Apple Account. Confirm the localized one-time price, buy, and check access on iPhone and staging web. Check that the subscribed and lifetime accounts can both reach Restore Purchases. |
+| Reinstall and restore | Delete the app from the device and reinstall the staging build. Sign into the original game account with the original Sandbox Apple Account active. Use **Restore Purchases** for each product and confirm the account retains access across iOS and web. Repeat restore to check that it is idempotent. |
+| Ownership | Leave the original Sandbox Apple Account active. Switch to another Tic Tac Chaos account and attempt restore. The other game account stays free. Sign back into the original game account and restore successfully. Test switching game accounts while an Apple sheet is open as well. |
+| Monthly renewal and expiration | Shorten the sandbox renewal interval and wait for a renewal. Check that the signed V2 notification advances access even with the app closed. Turn off auto-renew and confirm access lasts through the paid period, then expires on both clients. |
+| Refund or revoke | On each paid staging test account, choose **Settings → Premium → Request sandbox refund** and complete Apple's sheet. Check that the signed V2 notification withdraws only the Apple grant. Run a second pass with an overlapping admin grant. It must stay active after an Apple refund, and removing it must leave any valid paid access intact. |
+| Environment isolation | Confirm the transaction appears only in the staging Firebase project. Automated tests cover rejection of a Sandbox transaction in Production and of a Production transaction in staging. A production-targeted TestFlight build also receives sandbox transactions, so use the staging build for these purchases. |
+
+Delete the disposable game accounts after testing, and use Apple's Sandbox Account tools to clear their purchase history before a fresh run. Account deletion removes game access but keeps a hashed record that prevents another game account from claiming the same purchase.
+
+Before a public release, configure the Production V2 notification URL, confirm the App Review purchase walkthrough uses an isolated sandbox backend, and arrange the existing-account backfill in the production Firebase project. Keep Apple sandbox transactions out of production entitlements during review.

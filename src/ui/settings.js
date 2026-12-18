@@ -5,7 +5,7 @@
 // net/accounts.js), whose value wins when it says something; a setting the account lacks gets this device's.
 import { SND } from '../audio/sound.js';
 import { ANIM } from '../core/timer.js';
-import { acct, loggedIn, savePref } from '../net/accounts.js';
+import { acct, isPremium, loggedIn, savePref } from '../net/accounts.js';
 import { markedMine } from '../net/owner.js';
 import { accountRow, deleteDialog } from './screens/account-row.js';
 import { canVibrate, setVibOn, vibOn } from '../net/platform.js';
@@ -16,7 +16,7 @@ import { render } from './render.js';
 import { CHEV } from './art.js';
 import { pushSupported } from '../net/push.js';
 import { call } from '../net/connect.js';
-import { lbVisible } from '../net/releases.js';
+import { lbVisible, premiumVisible } from '../net/releases.js';
 
 const pick = (act, v, on, label) => `<button class="pk${on ? ' on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
 const row = (name, body, cls) => `<div class="setrow${cls ? ' ' + cls : ''}" role="group" aria-label="${name}"><span class="setname">${name}</span><span class="setctl">${body}</span></div>`;
@@ -33,6 +33,7 @@ export function settingsBody(o) {
     ${canVibrate() ? row('Vibration', pick('set-vib', 'on', vibOn, 'On') + pick('set-vib', 'off', !vibOn, 'Off')) : ''}
     ${o && o.account && loggedIn() && pushSupported() ? row('Notifications', `<button class="pk sochal" data-act="so-notifs" aria-label="Notifications">Daily games ›</button>`) : ''}
     ${o && o.account && loggedIn() && lbVisible() ? row('Leaderboard', pick('set-lb', 'on', lbShown, 'Show me') + pick('set-lb', 'off', !lbShown, 'Hide me'), 'lbset') : ''}
+    ${o && o.account && loggedIn() && premiumVisible() ? row('Premium', `<button class="pk sochal" data-act="prem-open">${isPremium() && acct.premium.via === 'early' ? 'Included' : 'View'} ›</button>`) : ''}
     ${help}
     ${o && o.account && loggedIn() ? accountRow() : ''}
     ${markLine(o)}</div>`;   // (the build and device ID are on Report a problem's foot alone: ui/report.js, December 2026)

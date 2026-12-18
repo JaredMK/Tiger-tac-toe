@@ -25,6 +25,7 @@ import { gearReset, setMyGear } from './gear.js';
 import { proReset } from './pro.js';
 export let acct = { user: null, profile: null, active: null, ready: false };   // the logged-in player (user null: a guest)
 let acctUnsubs = [];
+let premiumSync;
 export let afterLogin = null;                       // where to go once logged in and named: 'find', 'profile' or 'host'
 export let loginMsg = null, loginBusy = false, loginMail = '', loginPass = '', unameMsg = null, unameDraft = '';
 const ACCT_KEY = KEY + '.acct';
@@ -157,7 +158,8 @@ export function onAuthUser(u, again) {
   for (const off of acctUnsubs) off();
   acctUnsubs = [];
   socialReset(); dailyReset();
-  acct = { user: uid ? { uid, email: u.email || '' } : null, profile: null, active: null, ready: !uid, admin: false, premium: null };
+  premiumSync = null;
+  acct = { user: uid ? { uid, email: u.email || '' } : null, profile: null, active: null, ready: !uid, admin: false, premium: null, applePremium: null, premiumReady: false };
   gearReset(); proReset();
   rememberAccount(!!uid);
   if (uid) firstOver();                                              // (an account logged in on this phone: never the first visit's menu again, ui/onboard.js)
@@ -170,18 +172,44 @@ export function onAuthUser(u, again) {
     acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, 'users/' + uid), s => { acct.profile = s.val(); acct.ready = true; cacheMe(uid, acct.profile); if (acct.profile && acct.profile.username) { refreshStats(false); pushStart(openFriends, false); } afterAccount(); render(); }, () => {}));
     acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, 'active/' + uid), s => { acct.active = s.val(); onActive(); render(); }, () => {}));
     acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `prefs/${uid}`), s => applyAccountPrefs(s.val()), () => {}));
-    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `premium/${uid}`), s => { acct.premium = premiumOf(s.val()); render(); }, () => {}));
-    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `gear/${uid}`), s => { setMyGear(s.val()); render(); }, () => {}));   // this account's accessories (premium: net/gear.js)   // premium (the server's: premiumGrant, later the App Store)
+    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `premium/${uid}`), s => {
+      const membership = s.val();
+      acct.premium = premiumOf(membership);
+      acct.applePremium = premiumOf({ ...membership?.sources?.apple, via: 'apple' });
+      render();
+    }, () => {}));
+    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `gear/${uid}`), s => { setMyGear(s.val()); render(); }, () => {}));
+    syncAccountPremium();
     for (const off of listenSocial(uid)) acctUnsubs.push(off);
     for (const off of listenDaily(uid)) acctUnsubs.push(off);   // the daily games' list (net/daily.js)   // friends, requests, challenges, blocks, the challenge setting (net/social.js)   // the Settings (sound, volume, animation, vibration): the account's, else this device's put on it (ui/settings.js)
   }
   render();
 }
-// Premium membership (December 2026, behind features/premium: net/releases.js premiumVisible): premium/{uid} =
-// { on: true, via: 'admin' | 'apple', at, until? } written by the server alone; read by its owner. Active while on and
-// not past its until (a subscription's end; none: lifetime or the admin's grant).
+// The server reconciles early signup eligibility even when the Premium screen is hidden.
+export function syncAccountPremium() {
+  const me = acct;
+  if (!me.user || me.premiumReady) return Promise.resolve(!!me.premiumReady);
+  if (premiumSync) return premiumSync;
+  premiumSync = Promise.resolve().then(() => acct === me ? call('premiumSync', {}) : null).then(result => {
+    if (acct !== me) return false;
+    if (!result?.ok) throw new Error('Premium account lookup failed');
+    // The callable may return before the listener sees a newly added lifetime grant.
+    if (result.premium?.on && result.premium.via === 'early') me.premium = premiumOf(result.premium);
+    me.premiumReady = true;
+    return true;
+  }).catch(() => false).finally(() => {
+    if (acct === me) { premiumSync = null; render(); }
+  });
+  return premiumSync;
+}
+
+// The server writes the effective grant for older clients, including the end time of a paid subscription.
 export const premiumOf = v => (v && typeof v === 'object' && v.on === true ? { via: typeof v.via === 'string' ? v.via : 'admin', at: Number(v.at) || 0, until: Number.isFinite(v.until) ? v.until : null } : null);
-export const isPremium = (now = Date.now()) => !!(acct && acct.premium && (acct.premium.until == null || acct.premium.until > now));
+const activeMembership = (v, now) => v && (v.until == null || v.until > now) ? v : null;
+export const isPremium = (now = Date.now()) => !!activeMembership(acct?.premium, now);
+export function appleMembership(now = Date.now()) {
+  return activeMembership(acct?.applePremium || (acct?.premium?.via === 'apple' ? acct.premium : null), now);
+}
 // One of the player's Settings on the account (prefs/{uid}/{key}, theirs alone: database.rules.json), when logged in.
 export function savePref(key, value) {
   if (!acct.user || !fb || !fb.m || !fb.db) return;

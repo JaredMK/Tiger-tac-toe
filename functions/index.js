@@ -101,6 +101,7 @@ const cfg = JSON.parse(process.env.FIREBASE_CONFIG || '{}');
 const projectId = cfg.projectId || process.env.GCLOUD_PROJECT;
 admin.initializeApp({ databaseURL: `https://${projectId}-default-rtdb.firebaseio.com` });   // the project's default database (the emulator too: same name)
 const db = admin.database();
+const premium = require('./premium.js');
 
 const STALE_MS = 15000;          // a searcher that has not checked in for this long has left the queue
 
@@ -306,13 +307,8 @@ exports.releaseAtSync = onValueWritten({ ref: '/releases/{type}' }, async event 
   if (v !== undefined) await db.ref(`releaseAt/${t}`).set(v);
 });
 
-// The premium tag (December 2026, Jared: "★ PRO" after a member's name wherever others see it): premium/{uid} is its
-// owner's alone to read, so its public shadow is pro/{uid} (true, or the moment it ends, ms; any signed-in read, the
-// server's alone to write), kept by this trigger on every write to premium/{uid} (the admin's grant now, a purchase later).
-const proOf = v => (v && v.on === true ? (typeof v.until === 'number' ? v.until : true) : null);
-exports.proSync = onValueWritten({ ref: '/premium/{uid}' }, async event => {
-  await db.ref(`pro/${event.params.uid}`).set(proOf(event.data.after.val()));
-});
+// Public badge. Re-read the current membership even if this event was delivered late.
+exports.proSync = onValueWritten({ ref: '/premium/{uid}' }, event => premium.syncPro(db, event.params.uid));
 
 // A caller's own id for the limits: the account, or the signed-in guest (a phone signs in, anonymously at least, before
 // it reports anything: no login, no write).
@@ -468,6 +464,8 @@ exports.claimUsername = onCall(Object.assign({ cpu: 1 }, CALL), async req => {
   }, undefined, false);
   if (!made.committed) { await db.ref(`usernames/${lower}`).remove(); return { ok: false, reason: 'You already have a username' }; }
   await db.ref(`profiles/${uid}`).set(R.publicProfile(made.snapshot.val(), locS.val()));   // the first public profile in one write, from the account just made (the profileSync trigger then checks it against the account as it is: syncProfile)
+  // Covers signups from older clients too. Login will retry if Auth is temporarily unavailable.
+  await premium.syncEarly(db, uid).catch(e => logger.error('signup premium', e.code));
   return { ok: true, username: name };
 });
 
@@ -537,9 +535,12 @@ exports.deleteAccount = onCall(CALL, async req => {
   for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`review/flaggedNames/names/${uid}`] = null;
+  up[`applePremium/accounts/${uid}`] = null;
   await socialGoneUp(uid, up);                                         // (friends, requests, blocks, challenges and push tokens: both sides' halves)
   await db.ref().update(up);
   await admin.auth().deleteUser(uid).catch(e => { if (e.code !== 'auth/user-not-found') throw e; });
+  // Close the window for an in-flight purchase or backfill between database cleanup and Auth deletion.
+  await db.ref().update({ [`premium/${uid}`]: null, [`pro/${uid}`]: null, [`gear/${uid}`]: null, [`applePremium/accounts/${uid}`]: null });
   logger.info('account deleted', { h: S.hashId('u:' + uid) });
   return { ok: true };
 });
@@ -1590,42 +1591,47 @@ exports.lbHide = onCall(CALL, async req => {
   return { ok: true, on, uid, name: await lbSet(uid, on, now()) };
 });
 
-// Premium membership (December 2026, behind features/premium; planning: the project's premium notes). premium/{uid} =
-// { on: true, via, at, until? }, the server's alone (database.rules.json: its owner reads it). Until the App Store
-// purchase exists the admin grants it by username, for testing: { name, on } grants or takes it back, { list: true }
-// names everyone who has it. A grant has no end (until: none).
+// No client-provided UID, date, grant or provider. Authentication and the staging gate still
+// apply while features/premium is hidden. Membership and public launch are independent.
+exports.premiumSync = onCall(CALL, async req => {
+  const uid = needLogin(req);
+  if (!await rateOk('premiumSync', uid, 12)) throw new HttpsError('resource-exhausted', 'Try again in a minute.');
+  return { ok: true, premium: await premium.syncEarly(db, uid) };
+});
+const apple = require('./apple-premium.js').handlers({ db, projectId, needAccount, rateOk });
+exports.applePremiumAccount = onCall(CALL, apple.account);
+exports.applePremiumVerify = onCall(CALL, apple.verify);
+exports.applePremiumNotifications = onRequest({ cors: false, invoker: 'public' }, apple.notifications);
+
+// Grants made in the dashboard are independent of early membership and purchases.
 exports.premiumGrant = onCall(CALL, async req => {
   const by = needAdmin(req), d = req.data || {};
   if (d.list) {
     const all = (await db.ref('premium').get()).val() || {};
-    const uids = Object.keys(all).filter(u => all[u] && all[u].on === true);
-    const up = {};
-    uids.forEach(u => { up[`pro/${u}`] = proOf(all[u]); });   // (members from before the premium tag get theirs as the admin's card lists them)
-    if (uids.length) await db.ref().update(up);
+    const uids = Object.keys(all).filter(u => premium.premiumOn(all[u]));
     const names = await Promise.all(uids.map(u => db.ref(`users/${u}/username`).get().then(v => v.val())));
-    return { ok: true, members: uids.map((uid, i) => ({ uid, name: names[i] || null, via: all[uid].via || 'admin', at: all[uid].at || 0, until: all[uid].until || null })) };
+    return { ok: true, members: uids.map((uid, i) => ({ uid, name: names[i] || null, admin: !!premium.sourcesOf(all[uid]).admin, via: all[uid].via || 'admin', at: all[uid].at || 0, until: all[uid].until || null })) };
   }
   const name = typeof d.name === 'string' ? d.name.trim().toLowerCase() : '';
   const uid = typeof d.uid === 'string' && /^[A-Za-z0-9]{6,64}$/.test(d.uid) ? d.uid : name && /^[a-z0-9_]{1,30}$/.test(name) ? (await db.ref(`usernames/${name}`).get()).val() : null;
   if (!uid) return { ok: false, reason: 'none' };
-  const on = d.on === true;
-  await db.ref().update(on ? { [`premium/${uid}`]: { on: true, via: 'admin', at: now(), by } } : { [`premium/${uid}`]: null, [`gear/${uid}`]: null });   // (premium taken away: the accessories go with it)
   const username = (await db.ref(`users/${uid}/username`).get()).val();
-  return { ok: true, on, uid, name: username || null };
+  if (d.on === true && !username) return { ok: false, reason: 'none' };
+  const v = await premium.updateAdmin(db, uid, d.on === true ? { at: now(), by } : null);
+  return { ok: true, on: premium.premiumOn(v), uid, name: username || null };
 });
 
 // Weekly votes (December 2026, premium; src/core/votes.js has the rules and the nodes). voteCast { kind, type }: a premium
 // member's ballot in this week's vote while it is open (a ballot may be changed until the close: the old choice's count
 // goes down as the new one's goes up, all in one update after the ballot's own transaction). While premium is hidden
 // (features/premium false) only an admin may vote, and only with premium too.
-const premiumOn = (v, t) => !!(v && v.on === true && (v.until == null || v.until > t));
 async function voteSchedNow() { return E.voteSched((await db.ref('config/votes').get()).val()); }
 exports.voteCast = onCall(CALL, async req => {
   const uid = await needAccount(req), d = req.data || {}, t = now();
   const admin = !!(req.auth.token && req.auth.token.admin === true);
   const [live, prem, sched] = await Promise.all([db.ref('features/premium').get(), db.ref(`premium/${uid}`).get(), voteSchedNow()]);
   if (live.val() !== true && !admin) return { ok: false, reason: 'hidden' };
-  if (!premiumOn(prem.val(), t)) return { ok: false, reason: 'premium' };
+  if (!premium.premiumOn(prem.val(), t)) return { ok: false, reason: 'premium' };
   const kind = E.VOTE_KINDS.includes(d.kind) ? d.kind : null, wk = E.lbWeek(t);
   if (!kind || typeof d.type !== 'string') throw new HttpsError('invalid-argument', 'A vote and a game.');
   if (E.votePhase(wk, sched, t) !== 'open') return { ok: false, reason: 'closed' };
@@ -2477,6 +2483,7 @@ async function applySchedule(t) {
 }
 async function sweep() {
   const t = now();
+  await premium.expire(db, t).catch(e => logger.error('premium expiry', e));
   const scheduled = await applySchedule(t).catch(e => { logger.error('schedule', e); return 0; });
   const voted = await applyVotes(t).catch(e => { logger.error('votes', e); return 0; });
   const bots = (await db.ref('botGames').orderByChild('live').equalTo(true).get()).val() || {};
