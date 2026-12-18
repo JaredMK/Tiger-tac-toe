@@ -476,3 +476,87 @@ test('Matches: "Why matches end early" with its tables and the export for analys
   assert.match(html, /data-abexport="1"/);
   assert.ok(html.indexOf('id="abandonCard"') < html.lastIndexOf('<h2>Every match</h2>'), 'above the list of every match');
 });
+
+test('Weekly votes: live counts and winners leave unsaved controls alone, and subscriptions end with the tab', async () => {
+  const { voteWeeks } = await import('../../src/core/votes.js');
+  const [last, wk] = voteWeeks(Date.now());
+  const db = mockDb({ votes: { [wk]: { add: { a: 'split', b: 'pint' }, leave: { a: 'ttt', b: 'c4' } } } });
+  const listeners = new Map(), paths = [last, wk].flatMap(w => [`voteTally/${w}`, `voteDone/${w}`]);
+  db.fb.dbM.onValue = (path, receive, fail) => {
+    assert.ok(!listeners.has(path), 'one listener per path');
+    listeners.set(path, { send: val => receive({ val: () => val }), fail });
+    return () => listeners.delete(path);
+  };
+  A.ready(); A.ctl = ctl0(); A.fb = db.fb;
+  draw('#votes');
+  for (let i = 0; i < 100 && !listeners.size; i++) await new Promise(ok => setTimeout(ok, 5));
+  assert.deepEqual([...listeners.keys()], paths, 'just the two weeks of counts and results, no ballots');
+  assert.match(draw('#votes'), /data-vresult="add"/);
+  const add = { dataset: { vresult: 'add' } }, leave = { dataset: { vresult: 'leave' } }, phase = {};
+  const candidate = { value: 'gems' }, schedule = { value: '17' };
+  const row = { classList: { contains: c => c === 'ph-open' }, querySelector: () => phase,
+    querySelectorAll: sel => sel === '[data-vresult]' ? [add, leave] : [candidate] };
+  const query = app.querySelector;
+  app.querySelector = sel => sel === `[data-vwk="${wk}"]` ? row : sel === '#vsCh' ? schedule : query(sel);
+  const counts = listeners.get(`voteTally/${wk}`), done = listeners.get(`voteDone/${wk}`);
+  // Detect even a redraw with identical HTML. It would discard both edited selects and their focus.
+  app.innerHTML += '<!-- editing -->';
+  const before = app.innerHTML;
+  try {
+    done.send(null); counts.send(null);
+    assert.match(add.innerHTML, /Shape Split <b>0<\/b> – <b>0<\/b> Split It/);
+    counts.send({ add: { split: 2, pint: 1 }, leave: { ttt: 4 } });
+    assert.match(add.innerHTML, /Shape Split <b>2<\/b> – <b>1<\/b> Split It/);
+    assert.match(leave.innerHTML, /Tic-tac-toe <b>4<\/b>/);
+    counts.send({ add: { split: 1, pint: 2 } });
+    assert.match(add.innerHTML, /<b>1<\/b> – <b>2<\/b>/);
+    assert.equal(candidate.disabled, undefined);
+    done.send({ at: Date.now(), add: { win: 'pint' } });
+    assert.match(add.innerHTML, /winner <b>Split It<\/b>/);
+    assert.ok(candidate.disabled); assert.match(phase.textContent, /Closed/);
+    done.send({ at: Date.now(), live: Date.now(), add: { win: 'pint' } });
+    assert.equal(phase.textContent, 'Done');
+    assert.deepEqual([schedule.value, candidate.value], ['17', 'gems']);
+    assert.ok(app.innerHTML === before);
+    counts.fail(); assert.match(add.innerHTML, /unavailable/);
+    assert.deepEqual(db.writes, []);
+    draw('#overview');
+    assert.equal(listeners.size, 0);
+    counts.send({ add: { split: 99 } });
+    assert.match(add.innerHTML, /unavailable/, 'a delayed snapshot after leaving is ignored');
+    draw('#votes');
+    await new Promise(ok => setImmediate(ok));
+    assert.deepEqual([...listeners.keys()], paths, 'returning subscribes once');
+  } finally { app.querySelector = query; draw('#overview'); }
+});
+
+test('Weekly votes: lock at the close, follow the new week and wait for the server to confirm go-live', async () => {
+  const { voteWeeks, voteTimes, weekAdd } = await import('../../src/core/votes.js');
+  const { adminVotePhase, voteWindow } = await import('../../src/admin/votes.js');
+  const now = Date.now, timer = globalThis.setTimeout, [, wk] = voteWeeks(now()), next = weekAdd(wk, 1);
+  const { close, live } = voteTimes(wk), monday = voteTimes(next).open;
+  const listeners = new Map(), db = mockDb({ votes: { [next]: { add: { a: 'split', b: 'pint' } } } });
+  db.fb.dbM.onValue = (path, receive) => { listeners.set(path, receive); return () => listeners.delete(path); };
+  let tick;
+  globalThis.setTimeout = (fn, ms, ...args) => {
+    if (ms < 3600000) return timer(fn, ms, ...args);
+    tick = fn;
+  };
+  try {
+    A.ready(); A.ctl = ctl0(); A.fb = db.fb;
+    draw('#votes');
+    await new Promise(ok => setImmediate(ok));
+    assert.equal(voteWindow(now()).wake, close);
+    assert.equal(adminVotePhase(wk, {}, close), 'closed');
+    Date.now = () => close;
+    tick();
+    assert.equal(voteWindow(close).wake, monday);
+    Date.now = () => monday;
+    tick();
+    assert.deepEqual([...listeners.keys()], [wk, next].flatMap(w => [`voteTally/${w}`, `voteDone/${w}`]));
+    assert.match(app.innerHTML, new RegExp(`ph-open" data-vwk="${next}"`));
+    assert.equal(adminVotePhase(wk, {}, live + 1), 'closed', 'the scheduled time alone cannot mark winners live');
+    assert.equal(adminVotePhase(wk, { done: { [wk]: { at: close } } }, live + 1), 'closed');
+    assert.equal(adminVotePhase(wk, { done: { [wk]: { at: close, live } } }, live + 1), 'live');
+  } finally { Date.now = now; globalThis.setTimeout = timer; draw('#overview'); }
+});

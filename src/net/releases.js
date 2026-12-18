@@ -2,7 +2,7 @@
 import { SUPER_CHAOS_ENABLED } from '../core/config.js';
 import { platformOff } from '../core/client.js';
 import { timerSpec, TIMER_DEFAULT } from '../core/timer.js';
-import { PICK_MIN, allowedTypes, inRotation, isReleased } from '../core/games.js';
+import { PICK_MIN, allowedTypes, isReleased } from '../core/games.js';
 import { NO_SAME_PHONE, SC_ONLY } from '../games/index.js';
 import { PLATFORM } from './platform.js';
 import { acct } from './accounts.js';
@@ -15,21 +15,15 @@ import { render } from '../ui/render.js';
 // (releases/{type}, read at every start and followed live once online; kept for the next visit). An
 // admin-only game exists only for the admin: in their local matches and the friend games they host.
 const REL_KEY = KEY + '.releases';
-// `releasesRaw` is the node as the database has it; `releases` the switches as they stand today (core/games.js inRotation:
-// a game past its "remove from rotation" day, releases/retire, is off there), worked out again when the New York day turns
-// (nowReleases, from every reader below), so a page left open across the day takes the change without a reload.
-export let releasesRaw = (() => { try { const v = JSON.parse(localStorage.getItem(REL_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })();
-const NY = (() => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { return null; } })();
-export const nyToday = (t = Date.now()) => { try { if (NY) return NY.format(new Date(t)); } catch (e) { /* below */ } return new Date(t - 5 * 3600000).toISOString().slice(0, 10); };
-let relDay = nyToday();
-export let releases = inRotation(releasesRaw, relDay);
-export function nowReleases() { const d = nyToday(); if (d !== relDay) { relDay = d; releases = inRotation(releasesRaw, d); } return releases; }
+// The server evaluates the schedule. Offline play uses the last published switches.
+export let releases = (() => { try { const v = JSON.parse(localStorage.getItem(REL_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })();
+export function nowReleases() { return releases; }
 export function setReleases(v) {
   const next = v && typeof v === 'object' ? v : {};
-  if (JSON.stringify(next) === JSON.stringify(releasesRaw)) return;
-  releasesRaw = next; relDay = nyToday(); releases = inRotation(next, relDay);
-  try { localStorage.setItem(REL_KEY, JSON.stringify(releasesRaw)); } catch (e) { /* no storage: read again next visit */ }
-  if (['setup', 'howto', 'join'].includes(state.screen)) render();
+  if (JSON.stringify(next) === JSON.stringify(releases)) return;
+  releases = next;
+  try { localStorage.setItem(REL_KEY, JSON.stringify(releases)); } catch (e) { /* no storage: read again next visit */ }
+  if (['menu', 'setup', 'howto', 'join'].includes(state.screen)) render();
 }
 // When each game was released (releaseAt/{type}, ms, the server's: the Game lineup's "New release" tape, core/games.js
 // newReleaseOn), read with the switches and followed live once online; kept for the next visit.
@@ -50,8 +44,8 @@ export function fetchReleases() {                                     // a plain
   if (!configured()) return;
   const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
   const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/releases.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/releases.json`;
-  try { fetch(url).then(r => (r.ok ? r.json() : undefined)).then(v => { if (v !== undefined) setReleases(v || {}); }).catch(() => {}); } catch (e) { /* offline: as last known */ }   // (an empty node, null: nothing released any more)
-  try { fetch(url.replace('/releases.json', '/releaseAt.json')).then(r => (r.ok ? r.json() : undefined)).then(v => { if (v !== undefined) setReleaseAt(v || {}); }).catch(() => {}); } catch (e) { /* offline: as last known */ }
+  try { fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : undefined)).then(v => { if (v !== undefined) setReleases(v || {}); }).catch(() => {}); } catch (e) { /* offline: as last known */ }   // (an empty node, null: nothing released any more)
+  try { fetch(url.replace('/releases.json', '/releaseAt.json'), { cache: 'no-store' }).then(r => (r.ok ? r.json() : undefined)).then(v => { if (v !== undefined) setReleaseAt(v || {}); }).catch(() => {}); } catch (e) { /* offline: as last known */ }
 }
 // Staging's access switch (config/staging/mode, the admin's Staging access: 'open' or 'allowlist'), a plain read of the
 // public node before anyone logs in (net/accounts.js gate): 'open' only when it says so; unread or anything else: 'allowlist'.
@@ -73,7 +67,7 @@ export const friendOff = setup => new Set(setup && Array.isArray(setup.foff) ? s
 export const friendTypes = same => visibleTypes().filter(t => !SC_ONLY.includes(t) && !(same && NO_SAME_PHONE.includes(t)));
 export function friendPick(same) { const off = friendOff(state.setup); return friendTypes(same).filter(t => !off.has(t)); }
 export const pickOk = same => friendPick(same).length >= PICK_MIN;
-export const testBadge = t => (nowReleases(), !isReleased(t, releases) ? '<i class="tst">Testing</i>' : platformOff(t, releases, PLATFORM) ? `<i class="tst">Off on ${PLATFORM === 'ios' ? 'iOS' : PLATFORM}</i>` : '');   // (only the admin ever sees one)
+export const testBadge = t => (!isReleased(t, releases) ? '<i class="tst">Testing</i>' : platformOff(t, releases, PLATFORM) ? `<i class="tst">Off on ${PLATFORM === 'ios' ? 'iOS' : PLATFORM}</i>` : '');   // (only the admin ever sees one)
 // Super Chaos (simultaneous rounds) is off everywhere for now, admins included (core/config.js SUPER_CHAOS_ENABLED):
 // every match is Classic and no mode is offered anywhere. Its code stays: with the switch back on, it is always open
 // against the computer, and online (a friend room's host; Find Match is the server's) it has its own release switch,

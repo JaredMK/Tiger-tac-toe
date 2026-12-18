@@ -15,7 +15,7 @@ import { GAMES, SC_ONLY } from '../games/index.js';
 import { SUPER_CHAOS_ENABLED } from '../core/config.js';
 import { privacyUrl } from '../net/platform.js';
 import { testBadge, visibleTypes } from '../net/releases.js';
-import { RNG, app, commit, flashTimer, holdTimer, setFlashTimer, setHoldTimer, setMenuOpen, setMenuStep, setSpotTimer, spotTimer, state } from './app.js';
+import { RNG, app, commit, esc, flashTimer, holdTimer, setFlashTimer, setHoldTimer, setMenuOpen, setMenuStep, setSpotTimer, spotTimer, state } from './app.js';
 import { CHEV, ICONS, gameIcon, toon } from './art.js';
 import { hashSvg } from './hash.js';
 import { burstSvg, fxAt, fxAttr, startFx } from './fx.js';
@@ -27,8 +27,8 @@ import { chaosSetup } from './screens/setup.js';
 import { renderWin } from './screens/win.js';
 import { CICON, smallPanel } from './comic.js';
 import { cpuStop, scheduleCpu } from './turns.js';
-import { setVotesOpen } from './votes.js';
-import { playtestOk } from '../net/votes.js';
+import { setVotesOpen, votesOpen } from './votes.js';
+import { authorizePlaytest, vote } from '../net/votes.js';
 
 /* ----- explainers: the rules in short, from the "?" in a mini-game, the game list, or How to Play ----- */
 const RULES_CORE = [
@@ -108,7 +108,25 @@ export const practiceName = () => (loggedIn() && acct.profile.username) || 'You'
 // from 'vote': a premium member's playtest of a game in this week's vote (net/votes.js voteNow), released or not; its
 // Back and its end go back to the weekly vote's screen (ui/votes.js).
 export function practiceStart(t, from) {
-  const test = from === 'vote' && playtestOk(t);
+  return from === 'vote' ? startVotePractice(t) : startPracticeMatch(t, false);
+}
+let playtestPending = false;
+async function startVotePractice(type) {
+  if (playtestPending) return false;
+  const { screen, squares } = state, account = acct;
+  playtestPending = true;
+  const result = await authorizePlaytest(type);
+  playtestPending = false;
+  if (acct !== account || state.screen !== screen || state.squares !== squares || (screen === 'menu' && !votesOpen)) return false;
+  if (!result?.ok) {
+    vote.msg = result?.reason === 'closed' || result?.reason === 'pick' ? 'This playtest is no longer available.' : 'Could not start the playtest. Try again.';
+    render();
+    return false;
+  }
+  vote.msg = '';
+  return startPracticeMatch(type, true);
+}
+function startPracticeMatch(t, test) {
   if (!GAMES[t] || (!test && !visibleTypes().includes(t))) return false;
   closeExplain(true);
   closeIntro();
@@ -157,7 +175,7 @@ export function renderPracticeEnd() {
     const tr = `<div class="endgo"><button class="pn y big" data-act="test-again" style="--k:6"><b>Play again</b><small>same game, same settings</small></button></div><div class="ccsmall endsmall">${smallPanel('test-back', CICON.home, 'Back to admin', { k: 7 })}</div>`;
     return renderWin(tr);
   }
-  if (state.practice && state.practice.from === 'vote') return renderWin(`<div class="endgo"><button class="pn y big" data-act="vote-try" data-t="${t}" style="--k:6"><b>Playtest again</b></button></div><div class="ccsmall endsmall">${smallPanel('practice-back', CICON.home, 'Back to vote', { k: 7, aria: 'Back to the weekly vote' })}</div>`);
+  if (state.practice && state.practice.from === 'vote') return renderWin(`<div class="endgo"><button class="pn y big" data-act="vote-try" data-t="${t}" style="--k:6"><b>Playtest again</b></button></div>${vote.msg ? `<p class="vtmsg" role="status">${esc(vote.msg)}</p>` : ''}<div class="ccsmall endsmall">${smallPanel('practice-back', CICON.home, 'Back to vote', { k: 7, aria: 'Back to the weekly vote' })}</div>`);
   const row = `<div class="endgo"><button class="pn y big" data-act="practice" data-t="${t}" style="--k:6"><b>Practice again</b></button></div><div class="ccsmall endsmall">${smallPanel('practice-back', CICON.help, 'How to play', { k: 7, aria: 'Back to How to Play' })}</div>`;
   return renderWin(row);
 }

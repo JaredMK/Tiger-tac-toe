@@ -49,6 +49,7 @@ const pad = x => String(x).padStart(2, '0');
 // ---------- the page ----------
 function render() { draw(); showNote(); if (ENVS && env.data) envSync(); }
 function draw() {
+  if (vt.active && (view.status !== 'ready' || route()[0] !== 'votes')) vtStop();
   if (view.status === 'loading') { app.innerHTML = '<div class="card msg"><h1>Tic Tac Chaos Stats</h1><p>Loading…</p></div>'; return; }
   if (view.status === 'signin') {
     app.innerHTML = `<div class="card msg"><h1>Tic Tac Chaos Stats</h1><p>For the game's admin only. Log in with your game account.</p>
@@ -212,35 +213,91 @@ function envsView() {
 // ---------- Weekly votes (December 2026, premium: src/admin/votes.js draws it; src/core/votes.js the rules; the server's
 // minute sweep closes each week and puts the winners live, functions/index.js applyVotes) ----------
 let VOTES = null;
-const vt = { data: null, busy: false, msg: {} };
+const vt = { data: null, active: null, clock: null, msg: {} };
 function votesView() {
-  if (!VOTES) { import('./src/admin/votes.js').then(m => { VOTES = m; render(); }); return '<div class="card"><p>Loading…</p></div>'; }
-  if (!vt.data && !vt.busy) vtLoad();
+  if (!VOTES) { import('./src/admin/votes.js').then(m => { VOTES = m; if (route()[0] === 'votes') render(); }); return '<div class="card"><p>Loading…</p></div>'; }
+  if (!vt.active) vtLoad();
   if (!vt.data) return '<div class="card"><p>Loading…</p></div>';
   return VOTES.votesPage(vt.data, { now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, msg: vt.msg });
 }
+function vtStop() {
+  const active = vt.active;
+  clearTimeout(vt.clock);
+  vt.active = null; vt.data = null; vt.msg = {};
+  if (active) for (const off of active) off();
+}
 async function vtLoad() {
-  vt.busy = true;
-  const g = p => fb.dbM.get(fb.dbM.ref(fb.db, p)).then(s => s.val()).catch(() => null);
-  const [sched, plans, tallies, done] = await Promise.all([g('config/votes'), g('votes'), g('voteTally'), g('voteDone')]);
-  vt.data = { sched, plans: plans || {}, tallies: tallies || {}, done: done || {} };
-  vt.busy = false; render();
+  const active = vt.active = [], M = fb.dbM;
+  const g = p => M.get(M.ref(fb.db, p)).then(s => s.val()).catch(() => null);
+  const [sched, plans] = await Promise.all([g('config/votes'), g('votes')]);
+  if (vt.active !== active) return; // left or refreshed during the read
+  vtWatch({ sched, plans: plans || {}, tallies: {}, done: {} });
+}
+// One wake-up at the close, then at the start of the next New York week. Re-arm after a schedule change.
+function vtClock() {
+  const { active, data } = vt, { weeks, wake } = VOTES.voteWindow(Date.now(), data.sched);
+  clearTimeout(vt.clock);
+  vt.clock = setTimeout(() => {
+    if (vt.active !== active) return;
+    const now = Date.now();
+    if (weeks[1] === VOTES.voteWindow(now, data.sched).weeks[1]) {
+      VOTES.syncVoteResults(app, weeks[1], data, GAMES, now);
+      vtClock();
+      return;
+    }
+    // A New York Monday changes the visible weeks. Restore edits and focus on the rows that remain.
+    const edits = [...app.querySelectorAll('select')].map(el => [el.id, el.value, document.activeElement === el]);
+    vtStop();
+    vtWatch(data);
+    for (const [id, value, focused] of edits) {
+      const el = document.getElementById(id);
+      if (el && !el.disabled) { el.value = value; if (focused) el.focus({ preventScroll: true }); }
+    }
+  }, Math.max(1, wake - Date.now()));
+  return weeks;
+}
+function vtWatch(data) {
+  const active = vt.active = [], M = fb.dbM;
+  vt.data = data;
+  render();
+  if (vt.active !== active) return;
+  const weeks = vtClock();
+  // The first snapshots supply the initial counts too. Patch results only: the selects may have unsaved edits.
+  for (const wk of weeks) {
+    const watch = (path, into) => {
+      const update = value => {
+        if (vt.active !== active) return;
+        into[wk] = value;
+        VOTES.syncVoteResults(app, wk, data, GAMES, Date.now());
+      };
+      active.push(M.onValue(M.ref(fb.db, `${path}/${wk}`), snap => update(snap.val() || {}), () => update(null)));
+    };
+    watch('voteTally', data.tallies);
+    watch('voteDone', data.done);
+  }
 }
 async function vtSched() {
+  const data = vt.data; if (!data) return;
   const n = id => Number((document.getElementById(id) || {}).value);
   const v = { close: { d: n('vsCd'), h: n('vsCh') }, live: { d: n('vsLd'), h: n('vsLh') } };
-  try { await fb.dbM.set(fb.dbM.ref(fb.db, 'config/votes'), v); vt.data.sched = v; vt.msg = { sched: { ok: true, text: 'Saved' } }; }
-  catch (e) { vt.msg = { sched: { ok: false, text: failed(e) } }; }
+  try { await fb.dbM.set(fb.dbM.ref(fb.db, 'config/votes'), v); if (vt.data !== data) return; data.sched = v; vtClock(); vt.msg = { sched: { ok: true, text: 'Saved' } }; }
+  catch (e) { if (vt.data !== data) return; vt.msg = { sched: { ok: false, text: failed(e) } }; }
   render();
 }
 async function vtSave(wk, clear) {
+  const data = vt.data; if (!data) return;
+  const now = Date.now();
+  if (['closed', 'live'].includes(VOTES.adminVotePhase(wk, data, now))) {
+    VOTES.syncVoteResults(app, wk, data, GAMES, now);
+    return;
+  }
   const v = id => (document.getElementById(id) || {}).value || '';
   const pick = { add: [v(`v-adda-${wk}`), v(`v-addb-${wk}`)], leave: [v(`v-leavea-${wk}`), v(`v-leaveb-${wk}`)] };
   if (!clear) { const why = VOTES.planProblem(pick, isReleased); if (why) { vt.msg = { [wk]: { ok: false, text: why } }; render(); return; } }
   const val = clear ? null : {};
   if (!clear) for (const k of ['add', 'leave']) if (pick[k][0]) val[k] = { a: pick[k][0], b: pick[k][1] };
-  try { await fb.dbM.set(fb.dbM.ref(fb.db, `votes/${wk}`), val); if (clear) delete vt.data.plans[wk]; else vt.data.plans[wk] = val; vt.msg = { [wk]: { ok: true, text: clear ? 'Cleared' : 'Saved' } }; }
-  catch (e) { vt.msg = { [wk]: { ok: false, text: failed(e) } }; }
+  try { await fb.dbM.set(fb.dbM.ref(fb.db, `votes/${wk}`), val); if (vt.data !== data) return; if (clear) delete data.plans[wk]; else data.plans[wk] = val; vt.msg = { [wk]: { ok: true, text: clear ? 'Cleared' : 'Saved' } }; }
+  catch (e) { if (vt.data !== data) return; vt.msg = { [wk]: { ok: false, text: failed(e) } }; }
   render();
 }
 const envLabel = (t, k) => { const f = tuneList(t).find(x => x.k === k); return f ? `${f.label} (${k})` : null; };
@@ -1733,7 +1790,7 @@ app.addEventListener('click', e => {
   if (b.dataset.act === 'google') signIn('google');
   else if (b.dataset.act === 'email') signIn('email');
   else if (b.dataset.act === 'signout') fb.authM.signOut(fb.auth);
-  else if (b.dataset.act === 'refresh') { b.disabled = true; vt.data = null; load(); }
+  else if (b.dataset.act === 'refresh') { b.disabled = true; vtStop(); load(); }
   else if (b.dataset.act === 'save-keys') saveKeys();
   else if (b.dataset.testplay) testPlay(b.dataset.testplay);
   else if (b.dataset.gamesave) saveGame(b.dataset.gamesave, b);

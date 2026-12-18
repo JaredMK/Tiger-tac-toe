@@ -1691,18 +1691,33 @@ exports.premiumGrant = onCall(CALL, async req => {
 // goes down as the new one's goes up, all in one update after the ballot's own transaction). While premium is hidden
 // (features/premium false) only an admin may vote, and only with premium too.
 async function voteSchedNow() { return E.voteSched((await db.ref('config/votes').get()).val()); }
-exports.voteCast = onCall(CALL, async req => {
-  const uid = await needAccount(req), d = req.data || {}, t = now();
+async function voteAccess(req, t) {
+  const uid = await needAccount(req), expected = (req.data || {}).wk;
   const admin = !!(req.auth.token && req.auth.token.admin === true);
-  const [live, prem, sched] = await Promise.all([db.ref('features/premium').get(), db.ref(`premium/${uid}`).get(), voteSchedNow()]);
-  if (live.val() !== true && !admin) return { ok: false, reason: 'hidden' };
-  if (!premium.premiumOn(prem.val(), t)) return { ok: false, reason: 'premium' };
-  const kind = E.VOTE_KINDS.includes(d.kind) ? d.kind : null, wk = E.lbWeek(t);
+  const wk = E.lbWeek(t);
+  const [live, prem, sched, planned] = await Promise.all([db.ref('features/premium').get(), db.ref(`premium/${uid}`).get(), voteSchedNow(), db.ref(`votes/${wk}`).get()]);
+  if (live.val() !== true && !admin) return { reason: 'hidden' };
+  if (!premium.premiumOn(prem.val(), t)) return { reason: 'premium' };
+  if ((expected != null && expected !== wk) || E.votePhase(wk, sched, t) !== 'open') return { reason: 'closed' };
+  return { uid, wk, plan: E.votePlan(planned.val()) };
+}
+const voteIncludes = (pair, type) => !!pair && (type === pair.a || type === pair.b);
+exports.votePlaytest = onCall(CALL, async req => {
+  const { wk, type } = req.data || {};
+  if (typeof wk !== 'string' || !E.TYPES.includes(type)) return { ok: false, reason: 'pick' };
+  if (!(await rateOk('votePlaytest', needLogin(req), 30))) return { ok: false, reason: 'rate' };
+  const v = await voteAccess(req, now());
+  const reason = v.reason || (!E.VOTE_KINDS.some(k => voteIncludes(v.plan?.[k], type)) ? 'pick' : null);
+  return reason ? { ok: false, reason } : { ok: true };
+});
+exports.voteCast = onCall(CALL, async req => {
+  const d = req.data || {}, kind = E.VOTE_KINDS.includes(d.kind) ? d.kind : null;
   if (!kind || typeof d.type !== 'string') throw new HttpsError('invalid-argument', 'A vote and a game.');
-  if (E.votePhase(wk, sched, t) !== 'open') return { ok: false, reason: 'closed' };
-  const plan = E.votePlan((await db.ref(`votes/${wk}`).get()).val()), pair = plan && plan[kind];
+  const { uid, wk, plan, reason } = await voteAccess(req, now());
+  if (reason) return { ok: false, reason };
+  const pair = plan && plan[kind];
   if (!pair) return { ok: false, reason: 'none' };
-  if (d.type !== pair.a && d.type !== pair.b) return { ok: false, reason: 'pick' };
+  if (!voteIncludes(pair, d.type)) return { ok: false, reason: 'pick' };
   let was = null;
   const r = await db.ref(`voteBallot/${wk}/${uid}/${kind}`).transaction(cur => { was = cur || null; return d.type; });
   if (!r.committed) return { ok: false, reason: 'busy' };

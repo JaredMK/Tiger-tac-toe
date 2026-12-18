@@ -34,9 +34,10 @@ export function watchVotes() {
 export function voteNow(t = serverNow()) {
   const s = voteSched(vote.sched), [last, wk] = voteWeeks(t);
   for (const w of [wk, last]) {
-    const plan = votePlan(vote.plans[w]), phase = votePhase(w, s, t);
-    if (!plan || (phase !== 'open' && phase !== 'closed')) continue;
-    return { wk: w, phase, plan, tally: vote.tally[w] || {}, done: vote.done[w] || null, ballot: Object.assign({}, vote.ballot[w], want[w]), times: voteTimes(w, s), sched: s };
+    const plan = votePlan(vote.plans[w]), done = vote.done[w] || null, scheduled = votePhase(w, s, t);
+    if (!plan || done?.live || scheduled === 'soon') continue;
+    const phase = done || scheduled !== 'open' ? 'closed' : 'open';
+    return { wk: w, phase, plan, tally: vote.tally[w] || {}, done, ballot: Object.assign({}, vote.ballot[w], want[w]), times: voteTimes(w, s), sched: s };
   }
   return null;
 }
@@ -66,7 +67,7 @@ export async function castVote(kind, type) {
   while (want[wk][kind] !== ok.at) {
     const t = want[wk][kind];
     try {
-      const r = await call('voteCast', { kind, type: t });
+      const r = await call('voteCast', { wk, kind, type: t });
       if (!r || !r.ok) throw new Error((r && r.reason) || 'refused');
       ok.at = t;
     } catch (e) {
@@ -82,7 +83,14 @@ export async function castVote(kind, type) {
 }
 // A premium member may playtest any game in an open vote, the two that may come in and the two that may leave
 // (ui/explainer.js practiceStart).
-export function playtestOk(type) {
+export function playtestOk(type, v = voteNow()) {
+  return !!(premiumVisible() && v && v.phase === 'open' && isPremium() && ['add', 'leave'].some(k => v.plan[k] && (type === v.plan[k].a || type === v.plan[k].b)));
+}
+
+// The local vote window is for display. Every playtest start needs the server's current ballot and clock.
+export async function authorizePlaytest(type) {
   const v = voteNow();
-  return !!(v && v.phase === 'open' && isPremium() && ['add', 'leave'].some(k => v.plan[k] && (type === v.plan[k].a || type === v.plan[k].b)));
+  if (!playtestOk(type, v)) return { ok: false, reason: 'closed' };
+  try { return await call('votePlaytest', { wk: v.wk, type }); }
+  catch (e) { return { ok: false }; }
 }

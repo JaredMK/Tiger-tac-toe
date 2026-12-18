@@ -97,3 +97,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-18 | (this commit) | Clarified first-match guidance and made rematch stats and platform funnel tracking more accurate. Test onboarding as a guest, a consecutive match, and Growth platform filters | yes
 - 2026-12-18 | (this commit) | Added cancel gestures for Split It and Shape Split and a confirmation for Shape Split cuts of 20/80 or worse. Check cancel, redraw, confirm and ordinary cuts | yes
 - 2026-12-18 | (this commit) | Added docs/ios-changes.md with the running iOS test checklist and release-note draft. Compare the build baseline against App Store Connect before publishing | no
+- 2026-12-18 | (this commit) | Show live counts and winners for both ballots in Admin → Weekly votes. Cast and change votes from two accounts while the admin planner is open, then verify the winners and rotation | no
+- 2026-12-18 | (this commit) | Keep local game rotation on Firebase’s published switches and authorize Premium playtests using server time. Move the phone clock past release and the next vote, then check that only a server release or an open ballot allows play | yes

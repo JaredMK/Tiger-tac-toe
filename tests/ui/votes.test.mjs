@@ -17,8 +17,8 @@ const P = await import('../../src/ui/premium.js');
 const V = await import('../../src/net/votes.js');
 const A = await import('../../src/net/accounts.js');
 const R = await import('../../src/net/releases.js');
-const { voteWeeks, votePhase } = await import('../../src/core/votes.js');
-const { serverNow } = await import('../../src/net/connect.js');
+const { voteWeeks, votePhase, voteTimes, weekAdd } = await import('../../src/core/votes.js');
+const { call, serverNow, setCall } = await import('../../src/net/connect.js');
 const { state } = await import('../../src/ui/app.js');
 
 const wk = voteWeeks(serverNow())[1];
@@ -95,7 +95,7 @@ test('time left reads short', () => {
   assert.equal(VS.leftWords(12 * 60e3), '12 min left');
 });
 
-test('Playtest lives outside the normal games: no "Game in progress", the computer game put aside and given back untouched', async () => {
+test('Playtest lives outside the normal games: no "Game in progress", the computer game put aside and given back untouched', async t => {
   const E = await import('../../src/core/engine.js');
   const T = await import('../../src/net/tracking.js');
   const X = await import('../../src/ui/explainer.js');
@@ -103,20 +103,56 @@ test('Playtest lives outside the normal games: no "Game in progress", the comput
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
   assert.match(src, /act === 'vote-try'\) \{[^\n]*\n[^\n]*premiumAsk\('test'\)[^\n]*\n\s*else practiceStart\(el\.dataset\.t, 'vote'\);/, 'the Playtest tap never goes through guardNew');
+  t.mock.method(Date, 'now', () => voteTimes(wk, null).open + 60000);
+  const originalCall = call;
+  t.after(() => setCall(originalCall));
+  setCall(async (name, data) => {
+    assert.equal(name, 'votePlaytest');
+    assert.deepEqual(data, { wk, type: 'pig' });
+    return { ok: true };
+  });
   R.setPremiumLive(true); A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 1 });
   V.vote.plans[wk] = { add: { a: 'pig', b: 'war' }, leave: { a: 'ttt', b: 'c4' } };
   Object.assign(state, E.newMatch(E.makeRng('pt'), { games: ['ttt', 'c4', 'coins', 'hilo', 'pig', 'bs', 'hangman', 'snakes', 'wordle'] }));
   state.online = null; state.practice = null; state.winner = null; state.stats = { id: 'pt1', mode: 'cpu', sent: false }; state.screen = 'menu';
   const sq = JSON.stringify(state.squares);
-  if (!V.playtestOk('pig')) { R.setPremiumLive(false); A.acct.premium = null; return; }   // (outside a week's voting time: nothing to playtest)
-  assert.ok(X.practiceStart('pig', 'vote'));
+  VS.setVotesOpen(true);
+  assert.ok(await X.practiceStart('pig', 'vote'));
   assert.equal(I.newAsk, null, 'no question');
   assert.equal(state.practice.type, 'pig'); assert.equal(T.isParked(), true, 'the computer game put aside');
-  assert.ok(X.practiceStart('pig', 'vote'), 'Playtest again');
+  assert.ok(await X.practiceStart('pig', 'vote'), 'Playtest again');
   X.practiceEnd();
   assert.equal(T.isParked(), false); assert.equal(state.practice, null);
   assert.equal(state.stats.id, 'pt1'); assert.equal(state.stats.sent, false, 'never given up or reported');
   assert.equal(JSON.stringify(state.squares), sq, 'back as it was');
   assert.equal(T.holdingLocal(), true, 'Continue on the menu');
   T.abandonHeld(); R.setPremiumLive(false); A.acct.premium = null;
+});
+
+test('a fast phone clock cannot rotate the lineup or start a future playtest the server refuses', async t => {
+  const X = await import('../../src/ui/explainer.js');
+  const future = weekAdd(wk, 1), fakeNow = voteTimes(future, null).open + 60000;
+  t.mock.method(Date, 'now', () => fakeNow);
+  const originalCall = call;
+  t.after(() => { setCall(originalCall); R.setReleases({}); VS.setVotesOpen(false); V.vote.msg = ''; delete V.vote.plans[future]; R.setPremiumLive(false); A.acct.premium = null; });
+  R.setReleases({ pig: false, ttt: true, soon: { pig: '2020-01-01' }, leaving: { ttt: '2020-01-01' } });
+  assert.ok(!R.visibleTypes().includes('pig'));
+  assert.ok(R.visibleTypes().includes('ttt'));
+  R.setReleases({ pig: true, ttt: false });
+  assert.ok(R.visibleTypes().includes('pig'));
+  assert.ok(!R.visibleTypes().includes('ttt'));
+
+  R.setReleases({ pig: false });
+  R.setPremiumLive(true);
+  A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 1 });
+  V.vote.plans[future] = { add: { a: 'pig', b: 'war' } };
+  state.screen = 'menu';
+  VS.setVotesOpen(true);
+  assert.equal(V.playtestOk('pig'), true, 'the phone thinks the future vote is open');
+  let requested;
+  setCall(async (name, data) => { requested = { name, ...data }; return { ok: false, reason: 'closed' }; });
+  assert.equal(await X.practiceStart('pig', 'vote'), false);
+  assert.deepEqual(requested, { name: 'votePlaytest', wk: future, type: 'pig' });
+  assert.equal(state.practice, null);
+  assert.match(V.vote.msg, /no longer available/);
 });

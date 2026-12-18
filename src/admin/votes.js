@@ -1,9 +1,9 @@
 // Weekly votes (December 2026, premium): the admin page's #votes. The schedule (when voting closes and when the winners
 // go live, New York's times: config/votes) and a planner of weeks, last week's to WEEKS_AHEAD ahead: for each, the two
 // games that may come IN (not released) and the two that may LEAVE (released), saved to votes/{wk}; this week's and last
-// week's counts (voteTally) and result (voteDone). A week that has closed is read only. Pure: HTML from the data and the
-// page's state (admin.js reads, draws and saves). The rules are src/core/votes.js's, the server's too.
-import { voteSched, voteTimes, votePhase, votePlan, weekAdd, VOTE_DAYS, dayHour } from '../core/votes.js';
+// week's counts (voteTally) and result (voteDone). A week that has closed is read only. Live updates change the
+// results in place so they never replace the planner controls. The rules are src/core/votes.js's, the server's too.
+import { voteSched, voteTimes, votePhase, votePlan, voteWeeks, weekAdd, VOTE_DAYS, dayHour } from '../core/votes.js';
 import { lbWeek } from '../core/leaderboard.js';
 
 export const WEEKS_AHEAD = 6;
@@ -47,9 +47,41 @@ function select(id, list, val, names, off) {
 }
 
 function result(kind, pr, tally, done, names) {
+  if (tally === null || done === null) return 'Results unavailable. Refresh to retry.';
+  if (tally === undefined) return 'Loading…';
   const n = t => Math.max(0, Number(tally && tally[kind] && tally[kind][t]) || 0);
   const d = done && done[kind];
   return `${esc(names[pr.a] || pr.a)} <b>${n(pr.a)}</b> – <b>${n(pr.b)}</b> ${esc(names[pr.b] || pr.b)}${d ? ` · winner <b>${esc(names[d.win] || d.win)}</b>${d.tie ? ' (level: coin toss)' : ''}` : ''}`;
+}
+
+// The scheduled live time is only a target. The sweep confirms the change in voteDone/{wk}/live.
+export function adminVotePhase(wk, data, now) {
+  const done = data?.done?.[wk], phase = votePhase(wk, data?.sched, now);
+  if (done?.live) return 'live';
+  return done?.at || phase === 'live' ? 'closed' : phase;
+}
+export function voteWindow(now, sched) {
+  const weeks = voteWeeks(now), wk = weeks[1];
+  const { close } = voteTimes(wk, sched);
+  const next = voteTimes(weekAdd(wk, 1), sched).open;
+  return { weeks, wake: now < close ? close : next };
+}
+
+// Results always describe the saved candidates, even while the admin is choosing a different pair.
+export function syncVoteResults(app, wk, data, names, now) {
+  const row = app.querySelector(`[data-vwk="${wk}"]`);
+  if (!row) return;
+  const plan = votePlan(data.plans[wk]), done = data.done[wk], ph = adminVotePhase(wk, data, now);
+  for (const el of row.querySelectorAll('[data-vresult]')) {
+    const k = el.dataset.vresult;
+    if (plan?.[k]) el.innerHTML = result(k, plan[k], data.tallies[wk], done, names);
+  }
+  if (row.classList.contains('ph-' + ph)) return;
+  row.className = 'card ctl vweek ph-' + ph;
+  row.querySelector('[data-vphase]').textContent = PHASE[ph];
+  if (ph === 'closed' || ph === 'live') {
+    for (const el of row.querySelectorAll('select, button')) el.disabled = true;
+  }
 }
 
 // data: { sched, plans, tallies, done }; o: { now, names, released(t), depri(t), msg: { [wk|'sched']: { ok, text } } }
@@ -66,12 +98,12 @@ export function votesPage(data, o) {
     <div class="fields"><label>Voting closes ${dsel('vsCd', s.close.d)} ${hsel('vsCh', s.close.h)}</label><label>Winners go live ${dsel('vsLd', s.live.d)} ${hsel('vsLh', s.live.h)}</label><button class="btn" data-act="vsched">Save schedule</button></div>${note('sched')}
     <p class="note dim">Players: everyone sees both votes and the counts; only premium members playtest and vote. A level count is settled by a coin toss. At the close the winner coming in is marked Coming soon and the one leaving Leaving soon; at go-live one is released and the other taken out.</p></div>`;
   const rows = weeks.map(wk => {
-    const v = voteTimes(wk, s), ph = votePhase(wk, s, now), p = votePlan(data && data.plans && data.plans[wk]) || {}, locked = ph === 'closed' || ph === 'live';
-    const done = data && data.done && data.done[wk], tally = data && data.tallies && data.tallies[wk];
+    const v = voteTimes(wk, s), done = data?.done?.[wk], ph = adminVotePhase(wk, data, now), p = votePlan(data && data.plans && data.plans[wk]) || {}, locked = ph === 'closed' || ph === 'live';
+    const tally = data?.tallies?.[wk];
     const dup = [p.add, p.leave].filter(Boolean).flatMap(pr => [pr.a, pr.b]).filter(t => (used[t] || []).length > 1);
-    const pair = (k, list, pr) => `<div class="vpair"><span class="vlab">${k === 'add' ? 'Coming in' : 'Leaving'}</span>${select(`v-${k}a-${wk}`, list, pr && pr.a, names, locked)} <span class="dim">or</span> ${select(`v-${k}b-${wk}`, list, pr && pr.b, names, locked)}${(ph !== 'soon') && pr ? `<div class="vres">${result(k, pr, tally, done, names)}</div>` : ''}</div>`;
-    return `<div class="card ctl vweek ph-${ph}" data-vwk="${wk}"><div class="row"><h3>Week of ${esc(day(v.open))}${wk === lbWeek(now) ? ' <span class="badge">this week</span>' : ''}</h3><span class="badge">${esc(PHASE[ph])}</span></div>
-      <p class="note dim">Closes ${esc(fmt(v.close))} · goes live ${esc(fmt(v.live))}${done && done.live ? ' · live' : ''}</p>
+    const pair = (k, list, pr) => `<div class="vpair"><span class="vlab">${k === 'add' ? 'Coming in' : 'Leaving'}</span>${select(`v-${k}a-${wk}`, list, pr && pr.a, names, locked)} <span class="dim">or</span> ${select(`v-${k}b-${wk}`, list, pr && pr.b, names, locked)}${(ph !== 'soon') && pr ? `<div class="vres" data-vresult="${k}">${result(k, pr, tally, done, names)}</div>` : ''}</div>`;
+    return `<div class="card ctl vweek ph-${ph}" data-vwk="${wk}"><div class="row"><h3>Week of ${esc(day(v.open))}${wk === lbWeek(now) ? ' <span class="badge">this week</span>' : ''}</h3><span class="badge" data-vphase>${esc(PHASE[ph])}</span></div>
+      <p class="note dim">Closes ${esc(fmt(v.close))} · goes live ${esc(fmt(v.live))}</p>
       ${pair('add', inList, p.add)}${pair('leave', outList, p.leave)}
       ${dup.length ? `<p class="note bad">Also in another week: ${esc([...new Set(dup)].map(t => names[t] || t).join(', '))}.</p>` : ''}
       ${locked ? '' : `<div class="fields"><button class="btn" data-vsave="${wk}">Save week</button>${p.add || p.leave ? `<button class="btn sm" data-vclear="${wk}">Clear</button>` : ''}</div>`}${note(wk)}</div>`;

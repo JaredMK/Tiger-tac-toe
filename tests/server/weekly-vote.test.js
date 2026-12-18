@@ -1,0 +1,175 @@
+'use strict';
+// Several independent copies of the voting page use the real callables and vote sweep, with a shared
+// in-memory database and a clock we can move across the New York week boundary. No project access.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { compileFunction } = require('node:vm');
+const { transformSync } = require('esbuild');
+const { fixture, a, b, c } = require('./online-fixture.js');
+const { premiumOn } = require('../../functions/premium.js');
+const { lineup } = require('../../src/core/games.js');
+const E = require('../engine.js');
+const wk = '2026-W51', close = Date.parse('2026-12-20T17:00:00Z'), live = Date.parse('2026-12-21T17:00:00Z');
+const plan = { add: { a: 'piggy', b: 'reels' }, leave: { a: 'ttt', b: 'c4' } };
+
+function week() {
+  const f = fixture();
+  f.time = close - 3600000;
+  f.put('features/premium', true);
+  for (const uid of [a, b, c]) f.put('premium/' + uid, { on: true, via: 'admin', at: f.time });
+  f.put('releases', { ttt: true, c4: true, piggy: false, reels: false });
+  f.put('votes/' + wk, plan);
+  return f;
+}
+
+// Load fresh ES module state per mock player. Supply the network, account, and decorative art at the edges.
+// Both the ballot listener and the rendered percentages and checkboxes come from the game's own modules.
+function pageModule(path) {
+  const filename = require.resolve('../../src/' + path + '.js');
+  const code = transformSync(readFileSync(filename, 'utf8'), { format: 'cjs' }).code;
+  const load = compileFunction(code, ['module', 'require'], { filename });
+  return imports => {
+    const module = { exports: {} };
+    load(module, id => {
+      assert.ok(id in imports, 'missing page dependency ' + id);
+      return imports[id];
+    });
+    return module.exports;
+  };
+}
+const loadClient = pageModule('net/votes'), loadPage = pageModule('ui/votes'), loadReleases = pageModule('net/releases');
+function phone(f, uid, platform = 'web') {
+  const off = [], m = {
+    ref: (_, path) => path,
+    onValue(path, fn) {
+      const unsub = f.subscribe(path, fn);
+      off.push(unsub);
+      return unsub;
+    },
+  };
+  const connect = { fb: { db: {}, m }, serverNow: () => f.time, call: (fn, data) => f.call(uid, fn, data) };
+  const accounts = { acct: { user: { uid } }, isPremium: () => premiumOn(f.get('premium/' + uid), f.time) };
+  const releases = loadReleases({
+    '../core/config.js': E, '../core/games.js': E, '../core/client.js': E, '../core/timer.js': E, '../games/index.js': E,
+    './platform.js': { PLATFORM: platform }, './accounts.js': accounts, './connect.js': connect, '../ui/config.js': { KEY: uid },
+    '../ui/app.js': { state: { screen: 'menu' } }, '../ui/render.js': { render() {} },
+  });
+  m.onValue('features/premium', s => releases.setPremiumLive(s.val()));
+  m.onValue('releases', s => releases.setReleases(s.val()));
+  const net = loadClient({ './connect.js': connect, './accounts.js': accounts, './releases.js': releases,
+    '../core/votes.js': E, '../ui/render.js': { render() {} } });
+  const page = loadPage({ '../net/connect.js': connect, '../net/accounts.js': accounts, '../net/releases.js': releases,
+    '../net/votes.js': net, '../games/index.js': E, './app.js': { esc: String }, './comic.js': { rays: () => '' },
+    './fx.js': { fxAttr: () => '' }, './lineup.js': { preview: () => '', resetFlip() {}, voteCard: (_, html) => html } });
+  page.setVotesOpen(true);
+  net.watchVotes();
+  return {
+    html: () => page.renderVotes('menu'), state: net.voteNow, cast: net.castVote,
+    visible: releases.visibleTypes, tryGame: net.authorizePlaytest,
+    refresh() { for (const stop of off) stop(); return phone(f, uid, platform); },
+  };
+}
+
+test('weekly votes: three mock members see each other’s updates, change both choices and refresh independently', async () => {
+  const f = week(), ann = phone(f, a), ben = phone(f, b), cy = phone(f, c), free = phone(f, 'free');
+  assert.deepEqual(ann.state().plan, plan);
+  assert.equal(await free.cast('add', 'piggy'), false);
+  assert.equal((await f.call('free', 'voteCast', { kind: 'leave', type: 'ttt' })).reason, 'premium');
+  assert.equal((await f.call(a, 'voteCast', { kind: 'leave', type: 'reels' })).reason, 'pick');
+  assert.equal(f.get('voteBallot'), null);
+  await Promise.all([ann.cast('add', 'piggy'), ben.cast('add', 'reels'), cy.cast('add', 'piggy'),
+    ann.cast('leave', 'ttt'), ben.cast('leave', 'c4'), cy.cast('leave', 'ttt')]);
+  assert.deepEqual(ben.state().tally, { add: { piggy: 2, reels: 1 }, leave: { ttt: 2, c4: 1 } });
+  assert.deepEqual(ben.state().ballot, { add: 'reels', leave: 'c4' });
+  assert.deepEqual(cy.state().ballot, { add: 'piggy', leave: 'ttt' });
+  assert.match(free.html(), /Fruit Reels 33%/);
+  assert.match(free.html(), /Four in a Row 33%/);
+
+  await ann.cast('add', 'reels');
+  assert.deepEqual(cy.state().tally, { add: { piggy: 1, reels: 2 }, leave: { ttt: 2, c4: 1 } });
+  await ann.cast('leave', 'c4');
+  await f.call(a, 'voteCast', { kind: 'leave', type: 'c4' });   // a retried request must not count twice
+  const refreshed = ann.refresh();
+  const expected = { add: { piggy: 1, reels: 2 }, leave: { ttt: 1, c4: 2 } };
+  assert.deepEqual(f.get('voteTally/' + wk), expected);
+  for (const viewer of [refreshed, ben, cy, free]) {
+    assert.deepEqual(viewer.state().tally, expected);
+    assert.match(viewer.html(), /Fruit Reels 67%/);
+    assert.match(viewer.html(), /Four in a Row 67%/);
+  }
+  assert.deepEqual(refreshed.state().ballot, { add: 'reels', leave: 'c4' });
+  assert.equal((refreshed.html().match(/aria-checked="true"/g) || []).length, 2);
+  assert.deepEqual(free.state().ballot, {});
+  assert.deepEqual(cy.refresh().state().ballot, { add: 'piggy', leave: 'ttt' });
+});
+
+test('weekly votes: each playtest needs a current candidate, membership, and an open vote on the server', async () => {
+  const f = week(), ann = phone(f, a);
+  for (const type of ['piggy', 'reels', 'ttt', 'c4']) assert.deepEqual(await ann.tryGame(type), { ok: true });
+  const check = (uid, type, week = wk) => f.call(uid, 'votePlaytest', { type, wk: week });
+  assert.equal((await check(a, 'pig')).reason, 'pick');
+  assert.equal((await check('free', 'reels')).reason, 'premium');
+  assert.equal((await check(a, 'reels', E.weekAdd(wk, -1))).reason, 'closed');
+  assert.equal((await f.call(a, 'voteCast', { wk: E.weekAdd(wk, 1), kind: 'add', type: 'reels' })).reason, 'closed');
+  await assert.rejects(f.api.votePlaytest.run({ data: { wk, type: 'reels' } }), { code: 'unauthenticated' });
+  f.put('features/premium', false);
+  assert.equal((await check(a, 'ttt')).reason, 'hidden');
+  f.put('features/premium', true);
+  f.put('premium/' + b, { on: true, until: f.time });
+  assert.equal((await check(b, 'ttt')).reason, 'premium');
+  f.time = close;
+  assert.equal((await check(a, 'reels')).reason, 'closed');
+  assert.equal(f.get('voteBallot'), null);
+  assert.equal(f.get('voteTally'), null);
+});
+
+test('weekly votes: the close flags the winners and only the Monday go-live changes the lineup and new deals', async () => {
+  const f = week(), ann = phone(f, a), cy = phone(f, c);
+  let ios = phone(f, b, 'ios');
+  // A member changes both picks while the first responses are still in flight.
+  await Promise.all([ann.cast('add', 'piggy'), ann.cast('leave', 'ttt'), ann.cast('add', 'reels'), ann.cast('leave', 'c4'),
+    ios.cast('add', 'reels'), ios.cast('leave', 'c4'), cy.cast('add', 'piggy'), cy.cast('leave', 'ttt')]);
+  const candidates = types => types.filter(t => ['ttt', 'c4', 'piggy', 'reels'].includes(t)).sort();
+  const rotation = async expected => {
+    assert.deepEqual(candidates(ann.visible()), expected, 'the open web page follows the release switches');
+    assert.deepEqual(candidates(ios.visible()), expected, 'the iOS game picker agrees');
+    const id = await f.pair(a, b);
+    assert.deepEqual(candidates(JSON.parse(f.get('games/' + id + '/pub/state')).games), expected);
+    return id;
+  };
+  const sweep = at => { f.time = at; return f.api.applyVotes(at); };
+  assert.equal(await sweep(close - 1), 0);
+  assert.equal(f.get('voteDone/' + wk), null);
+  const ongoing = await rotation(['c4', 'ttt']);
+  assert.equal(await sweep(close), 1);
+  assert.equal(ann.state().phase, 'closed');
+  assert.equal(ann.state().done.add.win, 'reels');
+  assert.equal(ann.state().done.leave.win, 'c4');
+  assert.equal((await f.call(b, 'voteCast', { kind: 'leave', type: 'ttt' })).reason, 'closed');
+  assert.equal(await ann.cast('add', 'piggy'), false);
+  assert.deepEqual(f.get('voteTally/' + wk), { add: { piggy: 1, reels: 2 }, leave: { ttt: 1, c4: 2 } });
+  const closed = lineup(f.data.releases, 'web');
+  assert.deepEqual(closed.soon, ['reels']);
+  assert.deepEqual(closed.leaving, ['c4']);
+  assert.equal(await sweep(live - 1), 0);
+  ios = ios.refresh();
+  assert.equal(ios.state().wk, wk, 'last week’s result survives a Monday reload until go-live');
+  assert.match(ios.html(), /Coming in: Fruit Reels/);
+  assert.match(ios.html(), /Leaving: Four in a Row/);
+  await rotation(['c4', 'ttt']);
+
+  f.time = live;
+  assert.equal(ios.state().phase, 'closed', 'the result stays visible until the server applies it');
+  assert.equal(await sweep(live), 1);
+  assert.equal(f.get('voteDone/' + wk + '/live'), live);
+  assert.equal(ios.state(), null);
+  await rotation(['reels', 'ttt']);
+  assert.equal(ios.refresh().html(), '');
+  assert.deepEqual(candidates(JSON.parse(f.get('games/' + ongoing + '/pub/state')).games), ['c4', 'ttt'], 'existing games are unchanged');
+  assert.deepEqual(lineup(f.data.releases, 'web').soon, []);
+  assert.deepEqual(lineup(f.data.releases, 'web').leaving, []);
+  assert.equal(await sweep(live + 60000), 0, 'repeat sweep is harmless');
+  assert.deepEqual(Object.values(f.data.admin.voteLog).map(e => e.what), ['closed', 'live']);
+  assert.deepEqual(Object.values(f.data.admin.scheduleLog).map(e => e.type).sort(), ['c4', 'reels']);
+});

@@ -21,7 +21,7 @@ import { setWheelsConfig } from './games/wheels/rules.js';
 import { initViews, loadGameStyles } from './ui/views.js';
 import { SND, init as soundInit } from './audio/sound.js';
 import { connectQuiet, finishLogin, gateStart, hadAccount, redirectPending } from './net/accounts.js';
-import { init as connectInit } from './net/connect.js';
+import { connected, init as connectInit } from './net/connect.js';
 import { checkResume, freshVisit, openFind, resumable } from './net/matchmaking.js';
 import { fetchReleases } from './net/releases.js';
 import { closeSeat, init as roomInit, joinCode, joinName, joinRoom, resumeOnline, setJoinCode, setJoinName } from './net/room.js';
@@ -111,7 +111,12 @@ function loadConfigs() {
   ]);
   refreshNewsHistory();                                       // when the app returns to the foreground with What's new open
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !sandboxParams() && Date.now() - configsAt > 60000) loadConfigs(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || sandboxParams()) return;
+  if (!connected) fetchReleases();   // guests may be using REST without a live database listener
+  if (Date.now() - configsAt > 60000) loadConfigs();
+});
+window.addEventListener('online', () => { if (!connected && !sandboxParams()) fetchReleases(); });
 function boot() {
   paceInit();                                                 // the player's Animation setting, from this device (ui/pace.js; the account's follows a login)
   initPlatform();                                             // the app: links out of the game open in its own browser (net/platform.js)
