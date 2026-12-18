@@ -222,11 +222,11 @@
       "$uid": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",
-        "head": { ".validate": "newData.isString() && newData.val().matches(/^(tophat|cowboy|beanie)$/)" },
-        "face": { ".validate": "newData.isString() && newData.val().matches(/^(glasses|shades)$/)" },
-        "neck": { ".validate": "newData.isString() && newData.val().matches(/^(scarf|bowtie)$/)" },
-        "hands": { ".validate": "newData.isString() && newData.val().matches(/^(mitts)$/)" },
-        "feet": { ".validate": "newData.isString() && newData.val().matches(/^(boots|sneakers)$/)" },
+        "head": { ".validate": "newData.isString() && newData.val().matches(/^(tophat|cowboy|beanie|wizard|chef)$/)" },
+        "face": { ".validate": "newData.isString() && newData.val().matches(/^(glasses|shades|monocle|stars|goggles)$/)" },
+        "neck": { ".validate": "newData.isString() && newData.val().matches(/^(scarf|bowtie|necktie|bandana|medal)$/)" },
+        "hands": { ".validate": "newData.isString() && newData.val().matches(/^(mitts|boxing|gloves|poms|foam)$/)" },
+        "feet": { ".validate": "newData.isString() && newData.val().matches(/^(boots|sneakers|skates|flippers|slippers)$/)" },
         "$other": { ".validate": false }
       }
     },

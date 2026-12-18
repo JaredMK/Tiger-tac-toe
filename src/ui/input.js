@@ -56,7 +56,7 @@ import { scJointFrame, scPopup, scSkip } from './chaos.js';
 import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
 import { closeQuick, openQuick, quick, quickGone } from './screens/quickprof.js';
-import { hist, openHistory, openProfile, prof, profileBack, setHist } from './screens/profile.js';
+import { hist, openHistory, openProfile, prof, profileBack, setGearTab, setHist } from './screens/profile.js';
 import { lbTab, openLeaderboard } from './screens/leaderboard.js';
 import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
@@ -434,6 +434,8 @@ export function init() {
       if (prof && prof.user) { state.screen = 'profgear'; render(); }
     } else if (act === 'gear-set') {           // a piece of your look tapped, or its spot's None (one from each spot: ui/gear.js gearTap, gearClear)
       if (tapGear(el.dataset.item, el.dataset.spot)) { SND.play('ccPick'); render(); } else SND.play('error');
+    } else if (act === 'gear-tab') {           // Your look's class tabs (hat, glasses, neck, hands, shoes)
+      if (setGearTab(el.dataset.spot)) { SND.play('ccPick'); render(); }
     } else if (act === 'intro-close') {
       closeIntro();
     } else if (act === 'hist-rematch') {        // a past game's Rematch (Game History): a daily challenge with that game's mini-games
