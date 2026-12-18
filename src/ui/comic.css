@@ -884,6 +884,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .vtacts .pn.vtgo { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
 .vtbox { flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); display: grid; place-items: center; transform: skew(7deg); }
 .vtbox svg { width: 18px; height: 18px; display: block; }
+.vtgo:not(.on) .vtbox svg { visibility: hidden; }   /* (always in the page, so a vote changes no element: ui/render.js keeps the page) */
 .cc .vtacts .pn.vtgo.on .vtbox { background: var(--o); border-color: var(--o); }
 .cc .vtacts .pn.vtgo > b { flex: 0 1 auto; min-width: 0; max-width: none; font-size: 19px; padding-inline: .1em; }
 .cc .vtacts .pn.vttry { min-height: 44px; height: 44px; }

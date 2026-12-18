@@ -102,7 +102,9 @@ function renderNow() {
   }
   swapRun(sp);
   zoomRun(zp);                                                // the zoom starts (or, on a redraw part way through, carries on: never starts again)
-  for (const [k, top] of kept) { const e = app.querySelector(`[data-keep-scroll="${k}"]`); if (e) e.scrollTop = top; }   // the same screen again: lists stay where they were scrolled
+  const keptEls = [];
+  for (const [k, top] of kept) { const e = app.querySelector(`[data-keep-scroll="${k}"]`); if (e) { e.scrollTop = top; keptEls.push([e, top]); } }
+  if (keptEls.length && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { for (const [e, top] of keptEls) if (e.isConnected && e.scrollTop < top - 1) e.scrollTop = top; });   // (iOS can drop a scroll set on a scroller made this very frame: the weekly vote jumped to its top on every vote; set again once it is laid out)   // the same screen again: lists stay where they were scrolled
   if (focus) refocus(focus);                                  // and a field being typed in keeps the focus, and the cursor
   const wl = document.getElementById('wlist') || document.getElementById('mmlist');
   if (wl) wl.scrollTop = wl.scrollHeight;
@@ -124,7 +126,7 @@ function renderNow() {
 // Boards kept across a re-render of the same screen: their cells take the new classes and labels, but
 // the elements stay, so only a cell that changed repaints (rebuilding the whole Hex board on a tap made
 // phones blank part of it for a frame) and a running animation runs on (the Find Match hop).
-const KEEP_BOARDS = ['.hexboard', '.searching .spinner', '.vsintro', '.hdr .tbar', '.g-brl'];   // (the turn bar: its bounce runs on through re-renders; Barrel Launch: its canvas stays through a redraw, never made anew mid-shot)   // (the searching hop: re-rendered every few seconds, it would restart and hitch)
+const KEEP_BOARDS = ['.hexboard', '.searching .spinner', '.vsintro', '.hdr .tbar', '.g-brl', '.vtpage'];   // (the weekly vote's page: a vote changes words and classes alone, so its scroller is never made anew and stays where it was scrolled, Jared, December 2026) (the turn bar: its bounce runs on through re-renders; Barrel Launch: its canvas stays through a redraw, never made anew mid-shot)   // (the searching hop: re-rendered every few seconds, it would restart and hitch)
 function sameShape(a, b) {
   if (a.tagName !== b.tagName || a.children.length !== b.children.length) return false;
   for (let k = 0; k < a.children.length; k++) if (!sameShape(a.children[k], b.children[k])) return false;

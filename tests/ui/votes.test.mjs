@@ -64,7 +64,8 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
   V.vote.ballot[wk] = { add: 'pig' };
   h = VS.renderVotes('menu');
   assert.match(h, /data-kind="add" data-t="pig"[^>]*aria-checked="true"><i class="vtbox" aria-hidden="true"><svg[\s\S]*?<\/i><b>Voted/);
-  assert.match(h, /data-kind="add" data-t="war"[^>]*aria-checked="false"><i class="vtbox" aria-hidden="true"><\/i><b>Vote/, 'the other game keeps an empty box to move the tick');
+  assert.match(h, /data-kind="add" data-t="war"[^>]*aria-checked="false"><i class="vtbox" aria-hidden="true"><svg[\s\S]*?<\/i><b>Vote</, 'the other game keeps a box to move the tick (its tick in the page, unseen: a vote changes no element, so the page and its scroll are kept)');
+  assert.match(h, /class="pn y vtgo"[^>]*data-t="war"/, 'not picked: the plain panel, whose tick the stylesheet hides');
   assert.equal((h.match(/aria-checked="true"/g) || []).length, 1, 'one tick: the leave vote is not cast');
   V.vote.ballot[wk] = {};
   assert.equal(VS.renderVotes('profile'), '', 'only over the menu');
