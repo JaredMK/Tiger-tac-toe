@@ -22,6 +22,7 @@ test('a first visit: the menu with one big Play alone ("First time? Play here") 
   state.screen = 'menu';
   const html = renderMenu();
   assert.match(html, /<main class="scr menu cc loud first">/);
+  assert.match(html, /Win a mini-game to claim a square.*three in a row/);
   assert.match(html, /<button class="pn k firstgo" data-act="first-go"[^>]*><i class="ptag" aria-hidden="true">First time\? Play here<\/i><b>Play!<\/b><\/button>/);
   assert.match(html, /<button class="firstlog" data-act="login"[^>]*>Have an account\? <b>Log in<\/b><\/button>/, 'a returning player with an account: a small Log in');
   for (const act of ['cpu-go', 'human-go', 'games', 'howto', 'settings', 'lineup', 'profile']) assert.doesNotMatch(html, new RegExp('data-act="' + act + '"'), act + ': hidden on a first visit');
@@ -47,17 +48,22 @@ test('Play: the starter board, the player X moving first, the computer on Easy, 
   assert.equal(OB.STARTER.length, 9);
 });
 
-test('the coach: "tap a square", silence, "three in a row wins" at the first claim, then silence for good', () => {
+test('the coach suggests Sea Battle when available, explains progress after a move, then the first claim', () => {
   state.screen = 'board'; state.spot = null; state.flash = null; state.done = null;
   assert.match(OB.coachLine(state, 'X'), /Tap the glowing one/);
   assert.match(renderBoard(), /class="coach"[^>]*>.*Tap the glowing one/);
-  // the glowing square: an easy game (Four in a Row, else Sea Battle, else tic-tac-toe) on the player's turn
+  assert.equal(OB.coachSquare({ guided: { step: 0 }, squares: ['ttt', 'c4', 'bs'].map(type => ({ mini: { type } })) }), 2);
+  assert.equal(OB.coachSquare({ guided: { step: 0 }, squares: ['ttt', 'c4'].map(type => ({ mini: { type } })) }), 1);
   const g = OB.coachSquare(state), easy = OB.COACH_PICK.find(t => state.squares.some(q => !q.owner && q.mini.type === t));
   assert.ok(Number.isInteger(g));
   if (easy) assert.equal(state.squares[g].mini.type, easy);
   assert.match(renderBoard(), new RegExp('data-i="' + g + '"[^>]*class="[^"]*coachsq|class="[^"]*coachsq[^"]*"[^>]*data-i="' + g + '"|coachsq'));
   OB.coachOpen(state);                                  // a square opened
-  assert.equal(OB.coachLine(state, 'X'), '');
+  assert.equal(OB.coachLine(state, 'X'), '', 'backed out before playing');
+  state.moves = 2;
+  assert.match(renderBoard(), /One move.*progress stays/);
+  OB.coachOpen(state);
+  assert.equal(OB.coachLine(state, 'X'), '', 'the next square dismisses the progress tip');
   state.squares[4].owner = 'X';
   assert.match(OB.coachLine(state, 'X'), /three in a row/i);
   OB.coachOpen(state);
@@ -113,11 +119,43 @@ test('each game\'s "?" opens once, the first time; a finished match ends the fir
 });
 
 test('the starter board\'s rematch: every game this player may play, the ones just dealt last (the rotation, November 2026)', () => {
-  const first = state.squares.map(q => q.mini.type);
+  const first = state.squares.map(q => q.mini.type), firstId = state.id;
   assert.ok(playStarter(false));
+  assert.equal(state.id, state.stats.id);
+  assert.notEqual(state.id, firstId, 'a new key for stamps and end screens even with identical move counts');
+  assert.equal(state.guided, null);
   const next = state.squares.map(q => q.mini.type);
   assert.equal(new Set(next).size, 9);
   assert.ok(next.filter(t => first.includes(t)).length <= Math.max(0, 18 - 9 - 9 + 9), 'mostly new games');
   assert.ok(next.some(t => !OB.STARTER.includes(t)), 'not the starter\'s nine again: ' + next.join(' '));
+});
+
+test('a claim seen counts separately from the first square won by the player', async () => {
+  const { stampFx } = await import('../../src/ui/fx.js');
+  const { KEY } = await import('../../src/ui/config.js');
+  const { devStep } = await import('../../src/net/tracking.js');
+  const steps = () => JSON.parse(store.get(KEY + '.funnel') || '{}');
+  store.set(KEY + '.funnel', 'true');
+  assert.ok(devStep('play'), 'a damaged record does not block Play');
+  assert.equal(devStep('play'), false);
+  state.screen = 'board'; state.cpu = 'O'; state.stamp = 0;
+  const stamp = (id, owner) => {
+    state.stampId = id; state.squares[0].owner = owner;
+    assert.ok(stampFx());
+  };
+  stamp('opponent', 'O');
+  assert.equal(steps().claim, 1);
+  assert.equal(steps().own, undefined);
+  state.cpu = null;
+  stamp('shared', 'X');
+  assert.equal(steps().own, undefined, 'no single player identified on a shared phone');
+  state.online = { me: 'O' };
+  stamp('remote', 'X');
+  assert.equal(steps().own, undefined);
+  stamp('mine', 'O');
+  assert.equal(steps().own, 1);
+  assert.equal(devStep('own'), false, 'sent only once per device');
+  state.online = null; state.practice = { type: 'ttt' };
+  assert.equal(devStep('move'), false, 'practice stays out of the funnel');
 });
 

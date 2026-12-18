@@ -22,7 +22,7 @@ import { DRAW_MS, DRAW_SHUFFLE } from './board.js';
 import { fingPre } from './finger.js';
 import { runPre } from './runner.js';
 import { hopToken } from './track.js';
-import { rlMarker } from '../games/rl/view.js';
+import { viewOf } from '../games/index.js';
 import { render } from './render.js';
 
 // A comic-book burst with uneven points, and its word.
@@ -207,7 +207,7 @@ export function animate() {
     countTo(el, Number(el.dataset.from), Number('to' in el.dataset ? el.dataset.to : el.textContent), Number(el.dataset.ms) || 400, Number(el.dataset.delay) || 0, clock);
   }
   hopToken();
-  rlMarker();
+  viewOf('rl').rlMarker?.();
 }
 function countTo(el, from, to, ms, delay, clock) {
   const ease = () => { const k = Math.min(1, Math.max(0, (clock() - delay) / ms)); return [k, Math.round(from + (to - from) * (1 - Math.pow(1 - k, 2)))]; };
@@ -253,6 +253,7 @@ export function stampFx(elapsed) {                                   // elapsed:
   const zs = z / 1000;
   SND.play('stamp', { at: zs });   // (one sound for the claim: the thump and its rolled chord cover the bursts popping in)
   const owner = state.squares[state.stamp] && state.squares[state.stamp].owner, i = state.stamp;
+  if (owner && owner === mySide()) devStep('own');   // only an identified player, never the opponent or a shared phone
   if (z > 0) setTimeout(() => claimHaptic(owner), z); else claimHaptic(owner);   // (one buzz with the stamp: claimed, or lost to the other side: ui/haptics.js)
   setTimeout(() => { const sq = app.querySelector(`.board .sq:nth-child(${i + 1})`); shake(state.winner ? 1.3 : 1); confetti(state.winner ? 40 : 18, sq && sq.isConnected ? sq : null); }, z + dur(120));   // (as the mark lands)
   return true;                                                       // (stamped now, with its sound and buzz: turns.js turnAlert waits for it)

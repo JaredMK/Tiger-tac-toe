@@ -17,6 +17,7 @@ const E = require('../engine.js');
 const P = require('../physics.js');
 E.setPhysics(P);
 const V = await import('../../src/games/golf/view.js');
+(await import('../../src/games/index.js')).GAMES.golf.view = V;   // the shared physics renderer uses the dealt view
 const U = await import('../../src/ui/physics.js');
 const HAP = await import('../../src/ui/haptics.js');
 

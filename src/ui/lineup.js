@@ -25,7 +25,8 @@ import { dur } from '../core/timer.js';
 import { SND } from '../audio/sound.js';
 import { applyMove, newMini, randomLegalMove } from '../core/minis.js';
 import { makeRng } from '../core/random.js';
-import { INFO, VIEWS, viewOf } from '../games/index.js';
+import { requestPreview } from './views.js';
+import { INFO, viewOf } from '../games/index.js';
 import { PLATFORM, clientInfo, haptic } from '../net/platform.js';
 import { nowReleases, releaseAt, releases } from '../net/releases.js';
 import { esc } from './app.js';
@@ -70,7 +71,7 @@ const artMemo = new Map();
 export function gameArt(t) {
   if (artMemo.has(t)) return artMemo.get(t);
   const view = viewOf(t);
-  if (!VIEWS.ready || !view || !view.miniature) return '';            // (not loaded yet: a mystery card until it is, not remembered)
+  if (!view.miniature) { requestPreview(t); return ''; }            // (not loaded yet: a mystery card until it is, not remembered)
   let html = '';
   try {
     const rng = makeRng('lineup-' + t), mini = newMini(t, rng, { shared: true });
@@ -118,7 +119,7 @@ const leaveTape = t => `<i class="luleave" aria-hidden="true"><span>${esc(leaveW
 // New release: the same tape in green with its own words, front and back (never with Leaving soon's: that one wins).
 const newTape = () => `<i class="luleave lunewr" aria-hidden="true"><span>${esc(NEW_WORDS)}</span></i>`;
 
-// ----- the cards' backs: the admin's overrides (config/lineup), kept for the next visit by fetchAttConfig -----
+// ----- the cards' backs: the admin's overrides (config/lineup), kept for the next visit by loadSettings -----
 let luCfg = null;
 export function setLineupCfg(v) { luCfg = v && typeof v === 'object' ? v : null; }
 export const cardInfo = t => lineupInfo(t, luCfg);

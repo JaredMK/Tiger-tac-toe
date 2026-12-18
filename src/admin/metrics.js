@@ -22,7 +22,7 @@ export const FLAG_MOVES = 6, FLAG_SAMPLE = 30;
 // ---------- the definitions: one per metric, shown as its tooltip wherever the metric appears ----------
 export const DEFS = {
   active: ['Active players', 'People (an account, or a guest\'s device) who opened or used the game on at least one day in the range.'],
-  newPlayers: ['New players', 'People first seen in the range.'],
+  newPlayers: ['New players', 'People first seen in the range, grouped by their first platform when filtered.'],
   newAccounts: ['New accounts', 'Accounts whose username was made in the range.'],
   played: ['Played a match', 'Active players who started at least one match in the range.'],
   sessions: ['Sessions', 'Visits: a run of activity on one device with no gap longer than 30 minutes, started in the range.'],
@@ -41,14 +41,19 @@ export const DEFS = {
   moves: ['Winner\'s moves', 'Turns the winner spent in a completed square: 25th percentile, median, 75th.'],
   secs: ['Time in square', 'Seconds spent in a completed square, both sides together: 25th percentile, median, 75th.'],
   firstMover: ['First mover wins', 'Of completed squares, the share won by whoever moved first in that square.'],
-  d1: ['D1 retention', 'Of the people first seen at least 1 day ago (in the range), the share who used the game again exactly 1 day later.'],
+  d1: ['D1 retention', 'Share active the next New York day. A platform filter requires both the first visit and the return on that platform.'],
+  d1Same: ['D1 same platform', 'Of players with a known first platform and at least one day since first seen, the share active there the next day.'],
+  d1Other: ['D1 other platform only', 'Of those with a known first platform and at least one day since first seen, the share active only on the other platform the next day.'],
   d7: ['D7 retention', 'Of the people first seen at least 7 days ago (in the range), the share who used the game again exactly 7 days later.'],
   d30: ['D30 retention', 'Of the people first seen at least 30 days ago (in the range), the share who used the game again exactly 30 days later.'],
   w1: ['Back within 7 days', 'Of the people first seen at least 7 days ago (in the range), the share who used the game again on any of the next 7 days.'],
   fOpened: ['Opened', 'People first seen in the range.'],
+  fPlay: ['Tapped Play!', 'People who tapped Play! on the first visit screen. Players signing in or joining an invite can skip it.'],
+  fStarted: ['Started a match', 'People whose device logged a match start in any mode.'],
   fTap: ['First tap', 'Of them, those who opened a square on the board.'],
-  fMove: ['First move', 'Of them, those who made a move in a mini-game.'],
-  fClaim: ['First claim', 'Of them, those who saw a square claimed.'],
+  fMove: ['First move', 'People who made a move in a mini-game. Online and older versions count requests, even if refused.'],
+  fClaim: ['Saw a claim', 'People who saw a square claimed by either player, including claims on older versions.'],
+  fOwn: ['Won a square', 'People whose own mark stamped a square online or against the computer. Shared phones have no single player.'],
   fFinished: ['Finished a match', 'Of them, those who finished at least one match.'],
   fSecond: ['Second match', 'Of them, those who started a second match.'],
   opens: ['Opens', 'Times the game was opened (a page load or an app launch) in the range.'],
@@ -163,6 +168,8 @@ export function build(data, now = Date.now()) {
     const lastOpen = evs.filter(e => e.ev === 'open' && e.p).pop();
     const dev = { h, short: h.slice(0, 8), nick: (m && m.nick) || '', owner: !!(m && m.ex === true), why: (m && m.why) || '', metaKey: m ? m.key : null, pl: d.p || (lastOpen && lastOpen.p) || 'web', cv: d.cv || (lastOpen && lastOpen.cv) || '',
       tag: d.tag || '', first: Math.min(d.first || Infinity, evs.length ? evs[0].t : Infinity), last: Math.max(d.last || 0, evs.length ? evs[evs.length - 1].t : 0), evs, uids, n: d.n || evs.length };
+    // Keep the old web fallback for display. It cannot establish a return on a particular platform.
+    dev.knownPlatform = !!(d.p || lastOpen);
     dev.sessions = sessionsOf(dev);
     dev.days = new Set(evs.map(e => dayNum(nyDay(e.t))));
     const accounts = uids.filter(u => people.has('u:' + u));
@@ -181,6 +188,9 @@ export function build(data, now = Date.now()) {
     for (const d of p.own) { p.first = Math.min(p.first || Infinity, d.first); p.last = Math.max(p.last || 0, d.last); }
     if (p.first === Infinity) p.first = null;
     p.firstDay = p.first ? nyDay(p.first) : null;
+    // Attribute acquisition once. An account made before any known device has no observable first platform.
+    const first = p.own.reduce((a, d) => !a || d.first < a.first ? d : a, null);
+    p.firstPl = first && first.knownPlatform && nyDay(first.first) === p.firstDay ? first.pl : null;
     p.tag = p.src || (p.devices.find(d => d.tag) || {}).tag || '';
     p.nick = [...new Set(p.devices.map(d => d.nick).filter(Boolean))].join(', ');
     p.name = p.username || p.nick || (p.kind === 'guest' ? 'Guest ' + p.id.slice(2, 10) : 'Account ' + String(p.uid).slice(0, 6));
@@ -245,10 +255,12 @@ export function scope(M, filters) {
   const memo = (k, fn) => (k in S.cache ? S.cache[k] : (S.cache[k] = fn()));
   S.people = () => memo('people', () => [...M.people.values()].filter(S.personOk));
   S.devices = () => memo('devices', () => [...M.devs.values()].filter(S.devOk));
+  // A linked account can use both platforms. Filter actual days and events, not just the list of accounts.
+  S.daysOf = p => f.platform === 'all' ? p.days : memo('days:' + p.id, () => new Set(p.own.filter(d => d.knownPlatform && S.devOk(d)).flatMap(d => [...d.days])));
   // a person's days of activity inside the range
-  const daysIn = p => { let k = 0; for (const n of p.days) if (n >= d0 && n <= d1) k++; return k; };
+  const daysIn = p => { let k = 0; for (const n of S.daysOf(p)) if (n >= d0 && n <= d1) k++; return k; };
   S.active = () => memo('active', () => S.people().filter(p => daysIn(p) > 0));
-  S.newPlayers = () => memo('new', () => S.people().filter(p => p.firstDay && inDay(p.firstDay) && p.days.size));
+  S.newPlayers = () => memo('new', () => S.people().filter(p => p.firstDay && inDay(p.firstDay) && plat(p.firstPl) && p.days.size));
   S.newAccounts = () => memo('newAcc', () => S.people().filter(p => p.kind === 'account' && p.joined && inT(p.joined)));
   S.matches = () => memo('matches', () => M.matches.filter(S.matchOk));
   S.byStatus = st => memo('st:' + st, () => S.matches().filter(m => m.status === st));
@@ -267,16 +279,27 @@ export function scope(M, filters) {
 
 // ---------- the metrics: { v (the value), rows (what it counts), kind (what the rows are), of (its denominator) } ----------
 const todayNum = S => dayNum(S.M.today);
-function retained(S, k) {
-  const elig = S.cohort().filter(p => todayNum(S) - dayNum(p.firstDay) >= k), back = elig.filter(p => p.days.has(dayNum(p.firstDay) + k));
+function retained(S, k, split) {
+  const elig = S.cohort().filter(p => (!split || p.firstPl) && todayNum(S) - dayNum(p.firstDay) >= k);
+  const back = elig.filter(p => {
+    const day = dayNum(p.firstDay) + k;
+    if (!split) return S.daysOf(p).has(day);
+    const same = p.own.some(d => d.knownPlatform && d.pl === p.firstPl && d.days.has(day));
+    return split === 'same' ? same : !same && p.own.some(d => d.knownPlatform && d.pl !== p.firstPl && d.days.has(day));
+  });
   return { v: ratio(back.length, elig.length), rows: back, kind: 'people', n: back.length, of: elig.length };
 }
 function within7(S) {
-  const elig = S.cohort().filter(p => todayNum(S) - dayNum(p.firstDay) >= 7), back = elig.filter(p => { const d = dayNum(p.firstDay); for (let k = 1; k <= 7; k++) if (p.days.has(d + k)) return true; return false; });
+  const elig = S.cohort().filter(p => todayNum(S) - dayNum(p.firstDay) >= 7), back = elig.filter(p => { const d = dayNum(p.firstDay); for (let k = 1; k <= 7; k++) if (S.daysOf(p).has(d + k)) return true; return false; });
   return { v: ratio(back.length, elig.length), rows: back, kind: 'people', n: back.length, of: elig.length };
 }
-const hasStep = (p, step) => p.own.some(d => d.evs.some(e => e.ev === 'step' && e.step === step));
-const countEv = (p, ev) => p.own.reduce((n, d) => n + d.evs.filter(e => e.ev === ev).length, 0);
+export const FUNNEL = { play: 'fPlay', started: 'fStarted', tap: 'fTap', move: 'fMove', claim: 'fClaim', own: 'fOwn', finished: 'fFinished', second: 'fSecond' };
+const step = (S, name) => people(S.cohort().filter(p => p.own.some(d => S.devOk(d) && d.evs.some(e => e.ev === 'step' && e.step === name))));
+const reached = (S, ev, n) => people(S.cohort().filter(p => {
+  const games = new Set();
+  for (const d of p.own) if (S.devOk(d)) for (const e of d.evs) if (e.ev === ev) games.add(e.g || e);
+  return games.size >= n;
+}));
 const acts = (S, act, ch) => S.events('act').filter(e => e.act === act && (!ch || e.ch === ch));
 const people = rows => ({ v: rows.length, rows, kind: 'people' });
 const matchesM = rows => ({ v: rows.length, rows, kind: 'matches' });
@@ -300,13 +323,17 @@ const METRICS = {
   squares: S => { const rows = S.squares().filter(e => e.end === 'won'); return { v: rows.length, rows, kind: 'squares' }; },
   resets: S => { const all = S.squares(), rows = all.filter(e => e.end === 'draw'); return { v: ratio(rows.length, all.length), rows, kind: 'squares', n: rows.length, of: all.length }; },
   open: S => { const all = S.squares(), rows = all.filter(e => e.end === 'open'); return { v: ratio(rows.length, all.length), rows, kind: 'squares', n: rows.length, of: all.length }; },
+  d1Same: S => retained(S, 1, 'same'), d1Other: S => retained(S, 1, 'other'),
   d1: S => retained(S, 1), d7: S => retained(S, 7), d30: S => retained(S, 30), w1: S => within7(S),
   fOpened: S => people(S.cohort()),
-  fTap: S => people(S.cohort().filter(p => hasStep(p, 'tap'))),
-  fMove: S => people(S.cohort().filter(p => hasStep(p, 'move'))),
-  fClaim: S => people(S.cohort().filter(p => hasStep(p, 'claim'))),
-  fFinished: S => people(S.cohort().filter(p => countEv(p, 'finish') >= 1)),
-  fSecond: S => people(S.cohort().filter(p => countEv(p, 'start') >= 2)),
+  fPlay: S => step(S, 'play'),
+  fStarted: S => reached(S, 'start', 1),
+  fTap: S => step(S, 'tap'),
+  fMove: S => step(S, 'move'),
+  fClaim: S => step(S, 'claim'),
+  fOwn: S => step(S, 'own'),
+  fFinished: S => reached(S, 'finish', 1),
+  fSecond: S => reached(S, 'start', 2),
   opens: S => eventsM(S.events('open')),
   errors: S => eventsM(S.events('error')),
   errorRate: S => { const e = S.events('error'), o = S.events('open'); return { v: o.length ? 100 * e.length / o.length : null, rows: e, kind: 'events', n: e.length, of: o.length }; },
@@ -339,7 +366,7 @@ export const METRIC_IDS = Object.keys(METRICS);
 // ---------- series (the charts) ----------
 export function activeByDay(S) {
   const by = Object.fromEntries(S.days.map(d => [d, 0])), d0 = dayNum(S.from), d1 = dayNum(S.to);
-  for (const p of S.people()) for (const n of p.days) if (n >= d0 && n <= d1) by[numDay(n)]++;
+  for (const p of S.people()) for (const n of S.daysOf(p)) if (n >= d0 && n <= d1) by[numDay(n)]++;
   return S.days.map(d => by[d]);
 }
 export function matchesByDay(S, status) {
@@ -442,11 +469,12 @@ export function cohortRows(S) {
   const by = new Map();
   for (const p of S.cohort()) { if (!by.has(p.firstDay)) by.set(p.firstDay, []); by.get(p.firstDay).push(p); }
   const today = todayNum(S);
+  const fields = Object.entries(FUNNEL).concat(RETAIN.map(k => ['d' + k, 'd' + k]));
+  const sets = fields.map(([field, id]) => [field, new Set(metric(S, id).rows)]);
   return [...by.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([day, ps]) => {
     const row = { day, n: ps.length, people: ps, age: today - dayNum(day) };
-    for (const k of RETAIN) row['d' + k] = row.age >= k ? ps.filter(p => p.days.has(dayNum(day) + k)).length : null;
-    row.tap = ps.filter(p => hasStep(p, 'tap')).length; row.move = ps.filter(p => hasStep(p, 'move')).length; row.claim = ps.filter(p => hasStep(p, 'claim')).length;
-    row.finished = ps.filter(p => countEv(p, 'finish') >= 1).length; row.second = ps.filter(p => countEv(p, 'start') >= 2).length;
+    for (const [field, set] of sets) row[field] = ps.filter(p => set.has(p)).length;
+    for (const k of RETAIN) if (row.age < k) row['d' + k] = null;
     return row;
   });
 }

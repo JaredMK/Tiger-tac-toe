@@ -1,7 +1,7 @@
 // The connection: the Firebase project's config, the SDK fetched on first use, the server's time and
 // its callable functions.
 import { onAuthUser, redirectPending } from './accounts.js';
-import { setFindOn, setFindAdminOnly } from './matchmaking.js';
+import { heldSeat, setFindOn, setFindAdminOnly } from './matchmaking.js';
 import { NATIVE, clientInfo } from './platform.js';
 import { setLbLive, setPremiumLive, setReleaseAt, setReleases, setTimerDefault } from './releases.js';
 import { presenceUp, setNet } from './room.js';
@@ -101,6 +101,8 @@ export async function connectFirebase() {
 export function onConnected(on) {
   connected = on; noteNet();
   if (on && state.online && state.online.me) presenceUp();
+  // A held live match still has a running server clock. Every new socket needs its own disconnect hook.
+  if (on && heldSeat()) presenceUp(heldSeat());
   if (on) lostClear(); else lostWatch();
   if (state.online) render();
 }
@@ -117,8 +119,9 @@ function lostWatch() {
     lostTimer = null;
     if (connected) return;
     netLost = true; noteNet();
-    if (state.online) { render(); bounce(); }                   // (outside a match the SDK's own retries do: nothing to show, nothing to force)
-    retryTimer = setInterval(() => { if (connected) lostClear(); else if (state.online) bounce(); }, NET_LOST.retryMs);
+    if (state.online) render();
+    if (state.online || heldSeat()) bounce();
+    retryTimer = setInterval(() => { if (connected) lostClear(); else if (state.online || heldSeat()) bounce(); }, NET_LOST.retryMs);
   }, NET_LOST.afterMs);
 }
 function lostClear() {
@@ -133,7 +136,7 @@ function lostClear() {
 export function init() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !fb) return;
-    if (state.online || !connected) bounce();
+    if (state.online || heldSeat() || !connected) bounce();
     tick();
   });
 }

@@ -680,7 +680,7 @@ Lineup card: Take a seat at an empty table. Score when a customer sits across fr
 
 ## Shape Split [split]
 Category: More skill
-Play: Drag one straight line across your shape to cut it into two equal halves. The nearer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
+Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The nearer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
 Win: First to {target} points.
 Lineup card: Cut your shape in two with one straight line. The nearer to half and half, the more you score.
 
@@ -756,7 +756,7 @@ Lineup card: Move the dog a step and hear hotter, colder or the same. Be the one
 
 ## Split It [pint]
 Category: More skill
-Play: Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop. Stop the level on the middle of your mark: a split scores 1, a perfect split 2. One hold a go, and a fresh pint every time.{goAgain}
+Play: Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop, or drag out of the play area to cancel. Stop the level on the middle of your mark: a split scores 1, a perfect split 2. One hold a go, and a fresh pint every time.{goAgain}
 Win: First to {goal} points.
 Lineup card: Hold to drink and let go to stop the level on your mark. Score enough splits first.
 
@@ -891,8 +891,11 @@ Practice again: Practice again
 End screen back: How to play
 
 ## First match tips [coach]
+First menu: Win a mini-game to claim a square.<br>Get three in a row to win!
 Tap a square (bold): Every square is a mini-game.
 Tap a square: Tap the glowing one to play.
+First return (bold): One move per turn.
+First return: Your progress stays in each square.
 Your claim (bold): That square is yours!
 Your claim: Claim three in a row to win the match.
 Their claim (bold): Square claimed!

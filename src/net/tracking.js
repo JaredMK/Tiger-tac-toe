@@ -231,6 +231,7 @@ export function trackStart() {
   if (state.online || state.practice) return;
   const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('');
   state.stats = { id, mode: localMode(), sent: false };
+  state.id = id;   // distinguish stamps and results even if two local matches end on the same move with the same winner
   helps = [];
   track({ ev: 'start', mode: state.stats.mode, id, side: humanSide(), setup: localSetup() });
 }
@@ -373,15 +374,16 @@ export function devWatch() {
   }
   devEvent(Object.assign({ ev: quit ? 'leave' : 'finish', mode: m.mode, g: m.g }, extra));
 }
-// Still playing: every 10 minutes while a match is under way on screen, so a long match stays one session.
-// The first-run funnel and the growth events (December 2026; functions/statsRules.js growthMarks): a funnel step once per
-// device (tap: the first square opened on the board; move: the first move made in a mini-game; claim: the first square
-// claimed in a match on screen), kept here so it is sent once; an event (a rematch, a share, an invite sent by its channel,
+// The first-run funnel and the growth events (functions/statsRules.js STEPS): a funnel step once per
+// device (play: the first visit's Play button, tap: a square opened, move: a move made, claim: a claim seen,
+// own: a square won by this player), kept here so it is sent once; an event (a rematch, a share, an invite sent by its channel,
 // a join link opened, a room joined, a first match from an invite finished) each time.
 const FUNNEL_KEY = KEY + '.funnel';
 export function devStep(step) {
+  if (state.practice) return false;
   let f = {};
   try { f = JSON.parse(localStorage.getItem(FUNNEL_KEY) || '{}') || {}; } catch (e) { f = {}; }
+  if (typeof f !== 'object' || Array.isArray(f)) f = {};   // a damaged tracking record must never block Play
   if (f[step]) return false;
   f[step] = 1;
   try { localStorage.setItem(FUNNEL_KEY, JSON.stringify(f)); } catch (e) { /* no storage: the server keeps it once anyway (its key) */ }
@@ -393,6 +395,7 @@ export function devAct(act, ch) {
   if (act === 'invite-done') { if (inviteDoneSeen.has(ch)) return; inviteDoneSeen.add(ch); ch = undefined; }   // (once per room this visit: its first match finished)
   devEvent(Object.assign({ ev: 'act', act, o: randHex(8) }, ch ? { ch } : {}));
 }
+// Still playing: every 10 minutes while a match is under way on screen, so a long match stays one session.
 export function devPulse() {
   if (document.visibilityState !== 'visible' || !devLast || Date.now() - devLast < 10 * 60000) return;
   const m = devMatch();

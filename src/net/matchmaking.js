@@ -118,7 +118,7 @@ export function activeElsewhere() {
   return !!(a && a.game) && !(isMM() && state.online.game === a.game);
 }
 /* ----- a matchmaking game: the public game read live, moves sent to the server ----- */
-export function enterGame(id, side) {
+export function enterGame(id, side, dailyEntry) {
   holdResume(null);                                // (in a match now: nothing held for the menu's Resume)
   if (search.on || search.found) SND.play('found');
   stopSearch();
@@ -127,11 +127,17 @@ export function enterGame(id, side) {
   clearTimeout(spotTimer); setSpotTimer(null); clearTimeout(flashTimer); setFlashTimer(null); clearTimeout(holdTimer); setHoldTimer(null);
   clearTimeout(moveTimer); setMoveWait(null); setPresentingSeq(null); setAwayNote('');
   state.stats = null;                         // an online match: never recorded as a local one
-  state.online = { kind: 'mm', game: id, me: side, joined: true, shownSeq: null, matchId: null }; state.sc = null;
+  state.online = { kind: 'mm', game: id, me: side, uid: fb.uid, joined: true, shownSeq: null, matchId: null }; state.sc = null;
+  // Firebase can deliver a cached snapshot during onValue itself. Have the Daily replay cursor ready first.
+  if (dailyEntry) {
+    const { seen, seq = 0 } = dailyEntry;
+    state.online.mode = 'daily'; state.online.matchId = id;
+    state.online.shownSeq = Number.isInteger(seen) && seen <= seq ? seen : Math.max(0, seq - 1);
+  }
   state.setup.mode = 'online'; state.cpu = null; setMenuOpen(false); setMenuStep('main');
   state.flash = null; state.done = null; state.spot = null; state.lock = null; state.zoom = null;
-  search.found = true;
-  state.screen = 'find';                          // "Match found", until the game arrives
+  search.found = !dailyEntry;
+  state.screen = dailyEntry ? 'board' : 'find';   // Find Match shows "Match found" until the game arrives
   setNet('connecting', 'Loading the match…');
   commit();
   listenGame(id);
@@ -145,26 +151,66 @@ export function enterGame(id, side) {
 const RESUME_KEY = KEY + '.resume';
 const resumeOk = r => !!(r && typeof r.game === 'string' && /^[-\w]{8,40}$/.test(r.game) && (r.me === 'X' || r.me === 'O') && (r.room == null || /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/.test(r.room)));   // (a room's code as room.js validCode has it: read at load, so not from room.js, which imports this module)
 export let resumable = (() => { try { const r = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); return resumeOk(r) ? r : null; } catch (e) { return null; } })();
-export function holdResume(o) {
+let stopStatus = null;
+export function holdResume(o, fromSave = false) {
+  if (stopStatus) stopStatus();
+  stopStatus = null;
   const r = o ? { game: o.game, me: o.me, room: o.room || null } : null;
-  resumable = resumeOk(r) ? r : null;
+  // A pre-uid save must first prove that this account (including an anonymous guest) owns that seat.
+  const uid = o && (o.uid || (!fromSave && fb && fb.uid));
+  if (uid) r.uid = uid;
+  resumable = resumeOk(r) && o.mode !== 'daily' && (!uid || !fb?.uid || uid === fb.uid) ? r : null;
+  keepResume();
+  if (!fromSave && heldSeat()) watchStatus(r);
+}
+function keepResume() {
   try { if (resumable) localStorage.setItem(RESUME_KEY, JSON.stringify(resumable)); else localStorage.removeItem(RESUME_KEY); } catch (e) { /* this visit only */ }
 }
-// The held match still being played? (Over meanwhile, or gone: the button goes.) Asked once the page is signed in.
+export function resumeAccount(uid) {
+  if (resumable && (!uid || (resumable.uid || fb?.uid) !== uid)) holdResume(null);
+}
+export function heldSeat() {
+  return resumable?.uid && resumable.uid === fb?.uid && (!fb.auth || fb.auth.currentUser?.uid === fb.uid) ? resumable : null;
+}
+function forgetResume(r) {
+  if (resumable === r) { holdResume(null); render(); }
+}
+// Keep only the status while at the menu. A timeout or a result here releases the hold, too.
+function watchStatus(r) {
+  if (stopStatus) return;
+  const off = fb.m.onValue(fb.m.ref(fb.db, `games/${r.game}/pub/status`), s => {
+    if (s.val() !== 'playing') forgetResume(r);
+  }, e => { if (/permission/i.test(e.code || e.message)) forgetResume(r); });
+  if (resumable === r) stopStatus = off; else off();
+}
+async function ownResume(r) {
+  if (resumable !== r || !fb.uid) return false;
+  if (!r.uid) {
+    const uid = fb.uid;
+    try {
+      const pub = (await fb.m.get(fb.m.ref(fb.db, `games/${r.game}/pub`))).val();
+      if (resumable !== r || uid !== fb.uid) return false;
+      if (pub?.players?.[r.me]?.uid !== uid || pub.status !== 'playing' || pub.mode === 'daily') { forgetResume(r); return false; }
+      r.uid = uid; keepResume();
+    } catch (e) {
+      if (/permission/i.test(e.code || e.message)) forgetResume(r);
+      return false;                                              // a network failure keeps the old save for another try
+    }
+  }
+  if (!heldSeat()) { forgetResume(r); return false; }
+  return true;
+}
 export async function checkResume() {
   const r = resumable;
-  if (!r) return;
-  if (!(await connectQuiet())) return;                 // (offline: the button stays; a tap tries again)
-  try {
-    const s = (await fb.m.get(fb.m.ref(fb.db, `games/${r.game}/pub/status`))).val();
-    if (resumable === r && s !== 'playing') { holdResume(null); render(); }
-  } catch (e) { /* (not readable: left as it is) */ }
+  if (!r || !(await connectQuiet()) || !(await ownResume(r)) || resumable !== r) return;
+  watchStatus(r);
+  if (heldSeat() === r) presenceUp(r);
 }
 export async function resumeMatch() {
   const r = resumable;
   if (!r || resumeBusy) return;
   resumeBusy = true; setMenuNote(''); render();
-  const ok = await connectQuiet();
+  const ok = await connectQuiet() && await ownResume(r);
   resumeBusy = false;
   if (resumable !== r || !['menu', 'games'].includes(state.screen)) return;   // (from the menu's Resume match or Active Games' row)
   if (!ok) { setMenuNote('Online play needs an internet connection. Check it and try again.'); render(); return; }
@@ -178,7 +224,7 @@ export let resumeBusy = false;
 // behind lets go of its seat; a local match is left as it was (a new one is set up from Play Local).
 export function freshVisit() {
   const o = state.online;
-  if (o && isMM() && !state.winner && o.mode !== 'daily') holdResume(o);   // (a daily game: in Your games, never Resume match)
+  if (o && isMM() && !state.winner && o.mode !== 'daily') holdResume(o, true);   // (a daily game: in Your games, never Resume match)
   else if (o && !isMM() && /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/.test(o.code || '') && o.me) connectQuiet().then(ok => { if (ok) closeSeat(o.code, o.me, o.role === 'host'); }).catch(() => {});
   if (o) { state.online = null; state.sc = null; state.setup.mode = 'two'; state.timer = newTimer(0); }
   else settleTurn(state);                                       // a local match's move cut short: settled as it would have played (the turn passed), never dropped
@@ -188,15 +234,19 @@ export function freshVisit() {
 export function listenGame(id) {
   stopListening();
   scSide = null; scPub = null;
-  const here = () => !!(state.online && state.online.kind === 'mm' && state.online.game === id);   // (a reading of a game no longer on screen does nothing: never its sounds over another game's)
+  const o = state.online;
+  let stopped = false;
+  const here = () => !stopped && state.online === o && o.kind === 'mm' && o.game === id;
   const w = loadWatch(id, here);
-  setRoomUnsub(fb.m.onValue(fb.m.ref(fb.db, `games/${id}/pub`), s => { w.got = true; if (here()) onGameValue(s.val()); }, () => { setNet('error', 'Lost access to this match.'); commit(); }));
-  const off = fb.m.onValue(fb.m.ref(fb.db, `games/${id}/sides/${state.online.me}`), s => {   // this side's own node, read with the game (a Super Chaos match: its side view; Classic: this side's parts of the race squares, core/race.js); let go once this phone has left it
-    if (!state.online || state.online.kind !== 'mm' || state.online.game !== id) { off(); return; }
+  const offPub = fb.m.onValue(fb.m.ref(fb.db, `games/${id}/pub`), s => { w.got = true; if (here()) onGameValue(s.val()); }, () => { if (here()) { setNet('error', 'Lost access to this match.'); commit(); } });
+  if (!here()) { offPub(); return; }
+  const offSide = fb.m.onValue(fb.m.ref(fb.db, `games/${id}/sides/${o.me}`), s => {   // the private hand or race squares, or the Super Chaos side view
+    if (!here()) return;
     let v = null; try { v = s.val() ? JSON.parse(s.val()) : null; } catch (e) { v = null; }
     if (scPub || state.online.chaos) { scSide = v; if (scPub) onGameValue(scPub); return; }
     setMySides(v); mergeMySides(); render();
   }, () => {});
+  setRoomUnsub(() => { stopped = true; clearTimeout(loadWatchT); offPub(); offSide(); });
   setPresUnsub(fb.m.onValue(fb.m.ref(fb.db, `gpresence/${id}`), s => { if (!here()) return; setPresence(s.val()); noteNet(); if (state.online) render(); }));
   listenReacts(id);
   liveListen(id);                                                // the other side's turn as it happens (net/live.js)
@@ -230,20 +280,28 @@ function loadWatch(id, here) {
 // A record gone quiet mid-match (December 2026, Jared's "Move didn't go through"): the listener on a socket dead without
 // the SDK's knowing hears nothing, so the board stays as it was and the next tap is refused by the server (not this
 // side's turn any more). Called by net/moves.js when a move the server took does not show on the record, or the server
-// refused one: the socket bounced and games/{id}/pub read over HTTP, taken only when it is newer than what is on show.
+// refused one: the socket bounced and games/{id}/pub read over HTTP. All sources share onGameValue's ordering check.
 const pubSeq = pub => { try { const st = typeof pub.state === 'string' ? JSON.parse(pub.state) : pub.state; return st && typeof st.seq === 'number' ? st.seq : -1; } catch (e) { return -1; } };
+function olderRecord(pub, prev) {
+  if (!prev || pub === prev) return false;
+  // A timeout, clock start, resignation or final result need not advance the move count.
+  if (prev.status === 'over' && pub.status !== 'over' || prev.result && !pub.result) return true;
+  const seq = pubSeq(pub), last = pubSeq(prev);
+  if (seq !== last) return seq < last;
+  if (pub.status === 'over' && prev.status !== 'over' || pub.result && !prev.result) return false;
+  return pub.updated < prev.updated;
+}
 const recheckLogged = new Set();
 export function recheckGame(why) {
   const o = state.online;
   if (!o || o.kind !== 'mm' || !fb || !fb.m || !fb.m.goOffline || o.chaos) return;
-  const id = o.game;
+  const id = o.game, before = room;
   if (!recheckLogged.has(id + why)) { recheckLogged.add(id + why); try { devError('stale', `record re-read: ${why}`); } catch (e) { /* (a log only) */ } }
   bounce();
   restGet(`games/${id}/pub`).then(v => {
-    if (!v || !state.online || state.online.kind !== 'mm' || state.online.game !== id) return;
-    const cur = room && room.match ? parseMatch(room.match) : null;
-    if (cur && cur.state && pubSeq(v) <= cur.state.seq) return;  // (the listener has it already)
-    onGameValue(v);
+    if (!v || state.online !== o || o.game !== id) return;
+    if (room && room.pub && v.state === room.pub.state && v.status === room.pub.status && !v.result) return;
+    onGameValue(v, before);
   }).catch(() => {});
 }
 // A match holding a mini-game this client lacks (core/client.js lackedTypes: unknown to it, or newer than it), which only a
@@ -254,7 +312,7 @@ export function recheckGame(why) {
 function staleEnter(pub) {
   const o = state.online, rec = parseMatch({ state: pub.state });
   if (!rec || !lackedTypes(clientInfo(), rec.state).length) return false;
-  setRoom({ kind: 'mm', status: pub.status, players: pub.players, match: { state: pub.state }, setup: { timer: pub.timer, chaos: !!pub.chaos }, pub });
+  setRoom({ kind: 'mm', game: o.game, status: pub.status, players: pub.players, match: { state: pub.state }, setup: { timer: pub.timer, chaos: !!pub.chaos }, pub });
   for (const s of ['X', 'O']) state.setup.names[s] = String(pub.players[s].name || s);
   o.mode = pub.mode; o.queue = pub.queue; o.introFor = o.game; o.chaos = !!pub.chaos;
   if (net.status !== 'connected') setNet('connected', '');
@@ -276,14 +334,17 @@ function scMerged(pub, me) {
   if (node && node.prog) st.scProg = node.prog;
   return st;
 }
-export function onGameValue(pub) {
+export function onGameValue(pub, before = room) {
   const o = state.online;
   if (!o || o.kind !== 'mm' || !fb) return;
+  // If a listener answered during a one-off read, only a demonstrably newer answer may replace it.
+  if (room !== before && (!pub?.players || !room?.pub || !olderRecord(room.pub, pub))) return;
   if (!pub || !pub.players) { setMenuNote('That match is over.'); leaveRoom(true); return; }
+  if (room && room.game === o.game && olderRecord(pub, room.pub)) return;
   if (staleEnter(pub)) return;                                    // a mini-game this version lacks: the stale screen, never the match
   let stateJson = pub.state;
   if (pub.chaos) { scPub = pub; const st = scMerged(pub, o.me); if (!st) return; stateJson = JSON.stringify(st); o.chaos = true; }
-  setRoom({ kind: 'mm', status: 'playing', players: pub.players, match: { state: stateJson }, setup: { timer: pub.timer, chaos: !!pub.chaos }, pub });
+  setRoom({ kind: 'mm', game: o.game, status: 'playing', players: pub.players, match: { state: stateJson }, setup: { timer: pub.timer, chaos: !!pub.chaos }, pub });
   for (const s of ['X', 'O']) state.setup.names[s] = String(pub.players[s].name || s);
   state.setup.timer = pub.timer;
   o.mode = pub.mode; o.queue = pub.queue;

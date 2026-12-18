@@ -1,5 +1,6 @@
 // Rendering: everything drawn from state, kept in place (no element is replaced when it need not be).
 import { settleTurn } from '../core/board.js';
+import { room, net } from '../net/room.js';
 import { liveNote } from '../net/live.js';
 import { busFly } from '../games/bus/view.js';
 import { cardFly } from './cardfly.js';
@@ -28,7 +29,7 @@ import { renderQuick } from './screens/quickprof.js';
 import { renderBlocked, renderNotify, renderChallenge, renderChallengeBanner, renderFriend, renderHuman, renderMore, renderReport } from './screens/social.js';
 import { renderGames } from './screens/games.js';
 import { renderLeaderboard } from './screens/leaderboard.js';
-import { renderHistory, renderProfFriends, renderProfGear, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
+import { hist, renderHistory, renderProfFriends, renderProfGear, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
 import { renderSandbox } from './sandbox.js';
 import { renderGameSheet, renderSetup } from './screens/setup.js';
 import { fitLineupArt, lineupOpen, renderLineup } from './lineup.js';
@@ -43,7 +44,8 @@ import { matchEnded, menuShown } from '../net/statscache.js';
 import { matchDone } from './onboard.js';
 import { askMatchDone, endKey } from './acctask.js';
 import { devAct } from '../net/tracking.js';
-import { GAMES, VIEWS } from '../games/index.js';
+import { loadViews, prepareDeal, squareTypes } from './views.js';
+import { GAMES } from '../games/index.js';
 import { seriesRecord } from './series.js';
 import { playFlash } from './turns.js';
 import { syncGear } from '../net/gear.js';
@@ -176,14 +178,43 @@ function graft(oldP, newP, pairs) {
   }
 }
 newsRedraw(() => render());
-const VIEW_SCREENS = ['board', 'mini', 'win', 'review', 'review-mini', 'hreview', 'hreview-mini'];
+// A history entry has its own board, independent of any match still open. During a reset
+// or a Super Chaos recap the old game can still be on screen while its replacement is dealt.
+function screenTypes() {
+  switch (state.screen) {
+    case 'hreview': case 'hreview-mini': return squareTypes(hist?.view?.squares);
+    case 'review': case 'review-mini': return squareTypes(reviewSquares());
+    case 'mini': case 'board': {
+      const types = squareTypes(state.squares);
+      if (state.sc) state.squares.forEach((_, i) => types.push(scShown(i)?.mini?.type));
+      types.push(state.flash?.type, state.spot?.before?.mini?.type);
+      return types;
+    }
+    default: return null;
+  }
+}
+let waiting = null;
+function loadingViews() {
+  const types = screenTypes();
+  if (!types) { waiting = null; return false; }
+  const key = types.join(',');
+  if (waiting === key) return true;
+  const wait = loadViews(types);
+  waiting = wait ? key : null;
+  if (wait) wait.then(() => { if (waiting === key) { waiting = null; render(); } });
+  return !!wait;
+}
 const renderViewsLoading = () => '<main class="scr cc calm loadviews"><div class="loadbox" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><b>Loading the games…</b></div></main>';
 export function renderMain() {
   if (updateNeeded()) return renderUpdate();                  // too old a client for its platform (config/clients): nothing but "Please update"
   if (gateOn()) return renderGate();                          // staging: only testers on the allowlist get past this
+  if (state.screen === 'board' && state.online?.mode === 'daily' && !room && net.status === 'connecting') return renderViewsLoading();   // switching dailies: the old board stays hidden until this game's first reading
   if (matchStale()) return renderStale();                     // an online match with a mini-game this version lacks (a client older than it was): never the board, only Update or Leave match
   if (state.screen === 'sandbox') return renderSandbox();     // (the admin's test play, while it checks or when it cannot run)
-  if (!VIEWS.ready && VIEW_SCREENS.includes(state.screen)) return renderViewsLoading();   // (the games' views still on their way, in the first seconds of a visit: games/index.js VIEWS)
+  // Allow a local deal to include Trivia and the physics games. The first-visit menu
+  // and its guided board need neither. A saved/online board requests its own dependencies.
+  if (entering && ['setup', 'howto', 'win'].includes(state.screen)) prepareDeal?.();
+  if (loadingViews()) return renderViewsLoading();
   if (state.screen === 'menu') { menuShown(); newsMenuShown(); return renderMenu(); }   // (the stats refreshed in the background, at most every few minutes)
   if (state.screen === 'play') { state.screen = 'menu'; return renderMenu(); }   // (the Play screen is gone: a page held there opens the menu)
   if (state.screen === 'human') return renderHuman();

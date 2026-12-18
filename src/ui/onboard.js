@@ -7,8 +7,7 @@
 //   left the menu after it is the full one) ends the first visit for good;
 // - each game's "?" card opens by itself the first time this phone opens that game on its own turn (seenOnce, from
 //   ui/input.js zoom), then never again (every mode but Practice and the admin's Test play);
-// - three coach bubbles in the board's foot, in the starter match only (coachLine): "tap a square" until a square is
-//   opened, then nothing until the first claim, then "three in a row wins" until the next square is opened, then silence.
+// - the starter match's coach explains how to open a square, how progress stays between turns and how to win.
 import { KEY } from './config.js';
 
 const OB_KEY = KEY + '.onboard';
@@ -50,17 +49,17 @@ export function seenOnce(t) {
 export const speedOffered = () => ob.speed;
 export function markSpeedOffered() { ob.speed = true; save(); }
 
-// The coach (state.guided = { step }): 0 "tap a square" (until one is opened), 1 waiting for the first claim, 2 "three in a
+// The coach (state.guided = { step }): 0 "tap a square", 1 progress on the first return, 2 "three in a
 // row wins" (from the first claim until the next square is opened), 3 silence.
 export function coachOpen(state) {
   const g = state.guided;
   if (!g) return;
   if (g.step === 0) g.step = 1;
+  else if (g.step === 1 && state.moves > 0) g.progressSeen = true;
   else if (g.step === 2) g.step = 3;
 }
-// The square the first match points at (December 2026): an easy game, picked once (Four in a Row, else Sea Battle, else
-// tic-tac-toe, else the first open square); it glows until a square is opened (step 0).
-export const COACH_PICK = ['c4', 'bs', 'ttt'];
+// The suggestion only changes what glows. Try Sea Battle first for a quick opening move, with familiar fallbacks.
+export const COACH_PICK = ['bs', 'c4', 'ttt'];
 export function coachSquare(state) {
   const g = state.guided;
   if (!g || g.step !== 0 || state.winner) return null;
@@ -77,6 +76,7 @@ export function coachLine(state, me) {
   if (!g || state.winner || state.screen !== 'board') return '';
   if (g.step === 1 && state.squares.some(q => q.owner)) g.step = 2;
   if (g.step === 0 && state.turn === me) return '<b>Every square is a mini-game.</b> Tap the glowing one to play.';
+  if (g.step === 1 && state.moves > 0 && !g.progressSeen) return '<b>One move per turn.</b> Your progress stays in each square.';
   if (g.step === 2) {
     const mine = state.squares.some(q => q.owner === me);
     return mine ? '<b>That square is yours!</b> Claim three in a row to win the match.' : '<b>Square claimed!</b> Three in a row wins the match.';

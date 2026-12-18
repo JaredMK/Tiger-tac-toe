@@ -181,10 +181,13 @@ function loadModel(read, oldTypes) {
     fld('Practice again', region(EXPLAINER, /data-act="practice" data-t="\$\{t\}" style="--k:6"><b>(.*?)<\/b>/, 'tpl')),
     fld('End screen back', region(EXPLAINER, /smallPanel\('practice-back', CICON\.help, '([^']*)'/, 'sq')),
   ]);
-  // The guided first match's coach (ui/onboard.js coachLine): three tips in the board's foot, the first match only.
+  // The guided first match's menu and tips in the board's foot.
   sec('other', 'coach', 'First match tips', [
+    fld('First menu', region('src/ui/screens/menu.js', /bubble\('([^']*)', '', 'ccpunch'\)/, 'sq')),
     fld('Tap a square (bold)', region(ONBOARD, /return '<b>([^<']*)<\/b> Tap the glowing/, 'sq')),
     fld('Tap a square', region(ONBOARD, /mini-game\.<\/b> ([^<']*)';/, 'sq')),
+    fld('First return (bold)', region(ONBOARD, /!g\.progressSeen\) return '<b>([^<']*)<\/b>/, 'sq')),
+    fld('First return', region(ONBOARD, /!g\.progressSeen\) return '<b>[^<']*<\/b> ([^<']*)';/, 'sq')),
     fld('Your claim (bold)', region(ONBOARD, /mine \? '<b>([^<']*)<\/b>/, 'sq')),
     fld('Your claim', region(ONBOARD, /mine \? '<b>[^<']*<\/b> ([^<']*)' :/, 'sq')),
     fld('Their claim (bold)', region(ONBOARD, /' : '<b>([^<']*)<\/b>/, 'sq')),

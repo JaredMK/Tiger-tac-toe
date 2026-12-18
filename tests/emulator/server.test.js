@@ -110,12 +110,17 @@ test("What's new: admin-only publish and correction, public archive, optional pu
   await boss.auth.currentUser.getIdToken(true);
   await put(`pushTokens/${reader.uid}/phone`, { t: 'reader-token-1234567890' });
   await put(`pushTokens/${optedOut.uid}/phone`, { t: 'opted-out-token-1234567890' });
+  const shared = 'shared-device-token-1234567890';
+  await put(`pushTokens/${reader.uid}/old`, { t: shared, at: 100 });
+  await put(`pushTokens/${optedOut.uid}/old`, { t: shared, at: 1 });
   await put(`prefs/${optedOut.uid}/notify/news`, false);
   const copy = { title: 'News release', body: 'Three things\n\nRead more here.' };
   await denied(reader.call('newsPublish', copy), 'a player publishing news');
   await denied(reader.call('newsEdit', { id: Date.now(), ...copy }), 'a player correcting news');
   const first = await boss.call('newsPublish', { ...copy, push: true });
-  assert.ok(first.ok && first.tried > 0);
+  assert.ok(first.ok);
+  assert.equal(first.tried, 1, 'only the uncontested phone that opted in');
+  assert.equal(first.sent, 1);
   const archived = { id: first.id, at: first.at, ...copy };
   const publicRead = await fetch(`http://${DB_HOST}/newsArchive.json?ns=${NS}&orderBy=%22at%22&startAt=${first.at}`);
   assert.equal(publicRead.status, 200);
@@ -146,8 +151,8 @@ test("What's new: admin-only publish and correction, public archive, optional pu
   assert.equal((await boss.call('newsEdit', { id: second.id, ...copy })).current, false);
   assert.equal(await reader.read(`newsArchive/${second.id}`), null);
   assert.equal(await boss.read(`admin/newsLog/${second.id}/title`), copy.title);
-  await put(`pushTokens/${reader.uid}`, null);
-  await put(`pushTokens/${optedOut.uid}`, null);
+  await reader.call('unregisterPush', { token: 'reader-token-1234567890' });
+  await optedOut.call('unregisterPush', { token: 'opted-out-token-1234567890' });
 });
 
 /* ===================================== accounts ===================================== */
@@ -2413,6 +2418,8 @@ test('disconnects: offline 2 minutes in a row resigns the match (sweep and tick)
   await put(`gpresence/${g.id}/O`, { online: true, away: false, at: t });
   assert.equal((await sweep()).drops, 0, 'back online: nothing');
   await put(`gpresence/${g.id}/O`, { online: false, at: Date.now() - 121000 });
+  await until(async () => { const at = await get(`gpresence/${g.id}/dropAt`); return at && at <= Date.now(); }, 10000, 'offline deadline indexed');
+  await denied(g.O.write(`gpresence/${g.id}/dropAt`, 0), 'a phone suppressing its disconnect');
   assert.equal((await sweep()).drops, 1, 'two minutes gone: resigned');
   await recorded(g.id);
   const st = await gameState(g.id), pub = await get(`games/${g.id}/pub`);
@@ -2692,12 +2699,33 @@ test('player reports: kept for the admin (never readable by a player), rate-limi
   // push tokens: registered, never readable, gone with the account
   const tok = 'fcmToken_' + 'a'.repeat(40);
   assert.deepEqual(await b.call('registerPush', { token: tok, p: 'ios' }), { ok: true });
-  const toks = await get(`pushTokens/${b.uid}`);
-  assert.equal(Object.values(toks)[0].t, tok);
+  const path = 'pushOwners/' + require('node:crypto').createHash('sha256').update(tok).digest('hex');
+  assert.equal((await get(path)).uid, b.uid);
+  await denied(b.read(path), 'the owner index is private');
+  await denied(b.write(path, null), 'only functions can change the owner');
   await denied(b.read(`pushTokens/${b.uid}`), 'the tokens are the server\'s alone');
   await b.call('friendRequest', { uid: (await player('Rp_Cal')).uid });
   assert.deepEqual(await b.call('deleteAccount', {}), { ok: true });
+  assert.deepEqual(await get(path), { revoked: true });
   assert.equal(await get(`pushTokens/${b.uid}`), null); assert.equal(await get(`friendOut/${b.uid}`), null);
+});
+test('a shared iPhone: registration moves alerts, badge and test pushes to one account even after a failed logout', async () => {
+  const a = await player('PushAnn'), b = await player('PushBen'), c = await player('PushCal');
+  const phone = { token: 'test-shared-ios-device-token', p: 'ios', install: 'a'.repeat(32) };
+  const first = { ...phone, seq: 1, uid: a.uid }, next = { ...phone, seq: 2, uid: b.uid };
+  assert.ok((await a.call('registerPush', first)).ok);
+  assert.ok((await b.call('registerPush', next)).ok);
+  assert.equal((await a.call('registerPush', first)).ok, false, 'late registration');
+  assert.equal((await a.call('registerPush', next)).ok, false, 'auth changed during registration');
+  await b.call('unregisterPush', first);
+  assert.equal((await a.call('pushCheck', phone)).here, false);
+  assert.equal((await b.call('pushCheck', phone)).here, true);
+  await c.call('friendRequest', { uid: a.uid });
+  await c.call('friendRequest', { uid: b.uid });
+  assert.equal((await pushes(a.uid, 'friend'))[0].tokens, 0);
+  assert.equal((await pushes(b.uid, 'friend'))[0].tokens, 1);
+  assert.equal((await pushes(b.uid, 'badge'))[0].badge, 0);
+  await b.call('unregisterPush', next);
 });
 test('the stats page: a local match with its order facts counts on users/ps and shows on the public profile with the vs Computer record', async () => {
   const p = await player('StatsSue'), q = await player('Looker');
@@ -2908,6 +2936,34 @@ test('Daily Random: the first waits in the queue (their own entry, the server\'s
   assert.equal((await c.call('dailySeek', {})).waiting, true);
   await c.call('dailyUnseek', {});
   assert.equal(await get(`dailyQueue/${c.uid}`), null, 'Cancel');
+});
+test('Daily Random: concurrent seeks pair once and two simultaneous finishes share a continuous rating', async () => {
+  const a = await player('RaceA'), b = await player('RaceB'), c = await player('RaceC');
+  const together = (x, y) => Promise.all([x.call('dailySeek', {}), y.call('dailySeek', {})]);
+  const first = await together(a, b);
+  assert.equal(first.filter(r => r.paired).length, 1);
+  const game = first.find(r => r.paired).game;
+  assert.deepEqual(Object.keys(await get(`daily/${a.uid}`)), [game]);
+  assert.deepEqual(Object.keys(await get(`daily/${b.uid}`)), [game]);
+  await put(`dailyQueue/${a.uid}`, { at: Date.now() - 1000, client: { v: E.CLIENT_VERSION, p: 'web' } });   // before tickets
+  const next = await together(b, c);
+  assert.equal(next.filter(r => r.paired).length, 1);
+  const j = next.findIndex(r => r.paired), other = next[j].game;
+  await [c, b][j].call('dailyUnseek', {});
+  assert.equal(Object.keys(await get(`daily/${a.uid}`)).length, 2);
+  await Promise.all([b.call('resign', { game }), [b, c][j].call('resign', { game: other })]);
+  await Promise.all([recorded(game), recorded(other)]);
+  const results = await Promise.all([game, other].map(async id => {
+    const pub = await get(`games/${id}/pub`);
+    return pub.result.rated[pub.players.X.uid === a.uid ? 'X' : 'O'];
+  }));
+  results.sort((x, y) => x.n - y.n);
+  assert.deepEqual(results.map(r => r.n), [1, 2]);
+  assert.equal(results[1].before, results[0].after);
+  assert.equal(await get(`skill/${a.uid}`), results[1].after);
+  assert.equal((await a.read(`lbMine/${a.uid}`)).w, 2);
+  await denied(a.write(`lbRev/${a.uid}`, 99), 'a player setting a rating revision');
+  await denied(a.write(`daily/${a.uid}/${game}/seek`, 'made up'), 'a player claiming a ticket');
 });
 test('friend picker: a challenge\'s or a code\'s picked set (at least 9 of the games the sender may deal) is what the server deals, the rematch too; Find opponent and Daily Random ignore one', async () => {
   const rel = E.releasedTypes((await get('releases')) || {});

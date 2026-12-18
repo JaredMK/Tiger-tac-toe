@@ -4,10 +4,8 @@ import { other } from '../core/util.js';
 import { PHYSICS, PHYS_TYPES, physShot, physicsReady, setPhysics } from '../games/shared/physics.js';
 import { bowlTarget } from '../games/bowling/rules.js';
 import { bowlEventSounds, bowlNote, drawBowl } from '../games/bowling/view.js';
-import { GOLF_KERB, drawGolf, drawGolfAim, golfEventSounds } from '../games/golf/view.js';
 import { POOLG, poolIds, poolLeft, poolMine } from '../games/pool/rules.js';
-import { POOL_RAIL, drawPool, drawPoolAim } from '../games/pool/view.js';
-import { INFO } from '../games/index.js';
+import { INFO, viewOf } from '../games/index.js';
 import { moveRate } from '../core/timer.js';
 import { SND, moveSounds, ownPress } from '../audio/sound.js';
 import { attemptMove } from '../net/moves.js';
@@ -160,7 +158,7 @@ function physDrawNow(cv, now) {
   const dr = physDraft && physDraft.sq === state.zoom && !ph ? physDraft : physRep && physRep.sq === state.zoom && !ph ? physRep : null;
   const { c, W, H } = runCanvas(cv);
   if (W < 2 || H < 2) return false;
-  const S = PHYS_S(mini.type), M = mini.type === 'pool' ? POOL_RAIL : mini.type === 'golf' ? GOLF_KERB : 0, k = Math.min(W / (S.w + 2 * M), H / (S.h + 2 * M)), ox = (W - S.w * k) / 2, oy = (H - S.h * k) / 2;   // the pool table keeps a rail of one width all round, the golf course its kerb
+  const S = PHYS_S(mini.type), M = mini.type === 'pool' ? viewOf('pool').POOL_RAIL : mini.type === 'golf' ? viewOf('golf').GOLF_KERB : 0, k = Math.min(W / (S.w + 2 * M), H / (S.h + 2 * M)), ox = (W - S.w * k) / 2, oy = (H - S.h * k) / 2;   // the pool table keeps a rail of one width all round, the golf course its kerb
   const g = { c, W, H, k, M, X: x => ox + x * k, Y: y => oy + y * k };
   const el = ph && at != null ? (now - at) / 1000 : null;
   const pop = mini.type === 'pool' && fph && ph.back && fr && fr.done ? poolPop(ph, el) : null;   // a scratch: the white back and a ball for the shooter popping onto the table once the shot is over
@@ -168,7 +166,7 @@ function physDrawNow(cv, now) {
   let poolBusy = false;                                            // (Pool: a ball still dropping into its pocket, the cue's stroke: frames wanted past the recording's last)
   let bowlMore = false;                                            // (Bowling: its sweep after the roll, a replayed flick's streak)
   let golfBusy = false;                                            // (Mini Golf: a holed ball's drop and its sparks, a post's pop, the putter's stroke: frames wanted past the recording's last)
-  if (mini.type === 'golf') golfBusy = drawGolf(g, mini, pos, ph && el != null ? { ph, el } : null, { ring: !ph && !dr && !f && !d && !sq.owner && !state.winner && !(state.sc && mini.aim) ? state.turn : null }); else if (mini.type === 'pool') poolBusy = drawPool(g, mini, pos, pop ? { id: ph.back, s: pop.s, cue: !!ph.scratch } : null, ph && el != null ? { ph, el } : null); else bowlMore = drawBowl(g, mini, pos, { ph: fr ? ph : null, el: fr ? el : null, flash: !!fph, settled: !fph || !!(fr && fr.done), by: ph ? (fph ? f.by : pd.p) : state.turn, now });   // (Bowling: its lane in perspective, the roll's box filled in once the pins have settled; true while its sweep or a replayed flick's streak still moves)
+  if (mini.type === 'golf') golfBusy = viewOf('golf').drawGolf(g, mini, pos, ph && el != null ? { ph, el } : null, { ring: !ph && !dr && !f && !d && !sq.owner && !state.winner && !(state.sc && mini.aim) ? state.turn : null }); else if (mini.type === 'pool') poolBusy = viewOf('pool').drawPool(g, mini, pos, pop ? { id: ph.back, s: pop.s, cue: !!ph.scratch } : null, ph && el != null ? { ph, el } : null); else bowlMore = drawBowl(g, mini, pos, { ph: fr ? ph : null, el: fr ? el : null, flash: !!fph, settled: !fph || !!(fr && fr.done), by: ph ? (fph ? f.by : pd.p) : state.turn, now });   // (Bowling: its lane in perspective, the roll's box filled in once the pins have settled; true while its sweep or a replayed flick's streak still moves)
   if (pop && pop.label > 0) poolPopLabel(g, ph, pop.label);
   if (dr) drawAim(g, mini, pos, dr);
   else if (mini.type === 'golf' && mini.aim && state.sc && !ph) for (const p of Object.keys(mini.aim)) if (pos[p]) drawLocked(g, pos[p], mini.aim[p]);   // Super Chaos: a shot locked in, waiting for the round's end
@@ -232,8 +230,8 @@ function drawAim(g, mini, pos, dr) {
     c.setLineDash([4, 4]); c.lineWidth = 2.5; c.strokeStyle = P.paper; c.stroke(); c.restore();
     return;
   }
-  if (mini.type === 'pool') { drawPoolAim(g, mini, pos, shot, dr.p); return; }   // Pool: the cue, the sight line to the first ball or rail, the meter (games/pool/view.js)
-  drawGolfAim(g, mini, pos, shot, dr.p);                           // Mini Golf: the putter, a short aim arrow, the power bar (games/golf/view.js)
+  if (mini.type === 'pool') { viewOf('pool').drawPoolAim(g, mini, pos, shot, dr.p); return; }   // Pool: the cue, the sight line to the first ball or rail, the meter (games/pool/view.js)
+  viewOf('golf').drawGolfAim(g, mini, pos, shot, dr.p);                           // Mini Golf: the putter, a short aim arrow, the power bar (games/golf/view.js)
 }
 // A pull let go back at the ball (within PHYS_CANCEL_PX of it on the screen) or hardly pulled at all: no shot.
 const PHYS_CANCEL_PX = 30, PHYS_CANCEL_POWER = 0.05;
@@ -299,7 +297,7 @@ export const physReplay = { input: physReplayInput, synth: physReplaySynth };
 export function physEventSounds(ph, add, type) {
   if (!ph || !ph.rec || REDUCED) return;
   if (type === 'bowling') { bowlEventSounds(ph, add); return; }   // (Bowling's own: the rumble, the crash, the pit; bowling/view.js)
-  if (type === 'golf') { golfEventSounds(ph, add); return; }      // (Mini Golf's own: the putter, the knocks, the posts, the cup; golf/view.js)
+  if (type === 'golf') { viewOf('golf').golfEventSounds(ph, add); return; }      // (Mini Golf's own: the putter, the knocks, the posts, the cup; golf/view.js)
   if (Array.isArray(ph.pocketed)) { poolEventSounds(ph, add); return; }   // Pool: its own (below)
   for (const e of ph.events || []) { const t = e.t * 1000; if (e.k === 'balls') add('clack', t); else if (e.k === 'wall') add('cushion', t); else if (e.k === 'bump') add('bumper', t); else if (e.k === 'pin') add('pinHit', t); else if (e.k === 'hole') add('plop', t); else if (e.k === 'pocket') add(e.id === 'cue' ? 'thud' : 'plop', t); else if (e.k === 'lip') add('clink', t); else if (e.k === 'gutter') add('thud', t); else if (e.k === 'pit' || e.k === 'end') add('thud', t); }
 }

@@ -75,6 +75,37 @@ test('retention and the first-run funnel: by person, by the day they were first 
   assert.deepEqual(X.sourceRows(S).map(r => [r.tag, r.people.length, r.signups.length]).sort(), [['(none)', 1, 0], ['reddit', 1, 0], ['tiktok', 1, 1]]);
 });
 
+test('Growth splits next-day returns by first platform and never converts a legacy stamp to a win', () => {
+  const data = world(), app = H('b'), web = H('e');
+  data.logs[app].claim = { ev: 'step', step: 'claim', t: day(3) + 10 };
+  data.logs[app].start = { ev: 'start', g: 'same', t: day(3) + 5 };
+  data.devices[web] = { p: 'web', first: day(2), u: { u1: day(2) } };
+  data.logs[web] = {
+    open: { ev: 'open', p: 'web', t: day(2) }, play: { ev: 'step', step: 'play', t: day(2) + 1 },
+    start: { ev: 'start', g: 'same', t: day(2) + 2 }, move: { ev: 'step', step: 'move', t: day(2) + 3 },
+    own: { ev: 'step', step: 'own', t: day(2) + 4 }, finish: { ev: 'finish', g: 'same', t: day(2) + 5 },
+  };
+  const M = X.build(data, NOW), scope = platform => X.scope(M, { range: '30', platform });
+  const appOnly = scope('ios'), webOnly = scope('web'), all = scope('all');
+  const counts = S => ['newPlayers', 'd1', 'd1Same', 'd1Other'].map(id => X.metric(S, id).rows.length);
+  assert.deepEqual(counts(appOnly), [1, 0, 0, 1]);
+  assert.deepEqual(counts(webOnly), [2, 1, 1, 0], 'the linked account was first seen on iOS');
+  assert.deepEqual(counts(all), [3, 2, 1, 1]);
+  assert.equal(X.metric(appOnly, 'd1Other').of, 1);
+  assert.equal(X.cohortRows(appOnly)[0].d1, 0);
+  assert.equal(X.activeByDay(appOnly).at(-3), 0, 'the web return is not an active day on iOS');
+  const steps = S => ['fPlay', 'fStarted', 'fMove', 'fClaim', 'fOwn', 'fFinished', 'fSecond'].map(id => val(S, id));
+  assert.deepEqual(steps(appOnly), [0, 1, 0, 1, 0, 0, 0]);
+  assert.deepEqual(steps(all), [1, 2, 1, 1, 1, 2, 0], 'a start on two devices is still one match');
+  for (const [key, id] of Object.entries(X.FUNNEL)) assert.equal(X.cohortRows(all).reduce((sum, row) => sum + row[key], 0), val(all, id));
+  data.logs[app].also = { ev: 'open', p: 'ios', t: day(2) + 10 };
+  assert.deepEqual(counts(X.scope(X.build(data, NOW), { range: '30' })), [3, 2, 2, 0], 'returning on both counts once as same');
+  data.logs[H('z')] = [{ ev: 'open', t: day(3) }, { ev: 'open', t: day(2) }];
+  const old = X.scope(X.build(data, NOW), { range: '30' });
+  assert.deepEqual(counts(old), [4, 3, 2, 0], 'events with no platform inform only overall retention');
+  assert.equal(X.metric(old, 'd1Same').of, 3);
+});
+
 test('a game\'s numbers by settings version; match length by mode and timer; the series; a person\'s row', () => {
   const M = X.build(world(), NOW), S = X.scope(M, { range: '30', mine: true });
   const g = X.gameStats(S, 'ttt', { ttt: 2 });

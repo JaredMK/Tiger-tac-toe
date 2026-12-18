@@ -142,7 +142,7 @@ async function withNewsConfig(run) {
 
 test('wired: read with the settings, on the menu, its button, the push switch, the push tap, the rules', () => {
   const src = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
-  assert.match(src('src/main.js'), /fetchAttConfig\('news', setNews, true\)/);
+  assert.match(src('src/main.js'), /\['news', setNews, true\]/);
   assert.match(src('src/ui/render.js'), /newsMenuShown\(\)/);
   assert.match(src('src/ui/render.js'), /renderNews\(state\.screen/);
   assert.match(src('src/ui/input.js'), /act === 'news-ok'/);

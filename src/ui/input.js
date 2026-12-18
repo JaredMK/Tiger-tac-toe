@@ -312,6 +312,7 @@ export function init() {
     } else if (act === 'resume') {               // the main menu: back into the online match this phone was playing (held at the page's load)
       resumeMatch();
     } else if (act === 'first-go') {             // a first visit's one big Play (ui/onboard.js): straight onto the starter board, no setup, no side reveal, a square glowing to tap
+      devStep('play');
       guardNew(() => playStarter(true, null, true), true);
     } else if (act === 'cpu-go' && DEMO) {       // the offline demo's menu: a new match at once, you as X against the computer on Easy (no setup screen)
       guardNew(() => { const v = normCpu(state.setup); v.pick = 'X'; v.level = 'easy'; state.setup.mode = 'two'; state.setup.vs = 'cpu'; playComputer(); }, true);

@@ -52,21 +52,14 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
 - Jared builds on his Mac: `npm run ios:update -- staging` (test what staging has) or `npm run ios:update -- production`
   (only after a release), then Run in Xcode. Archive/upload to the App Store is **Jared's call only**; never do it unasked.
 - App Store: 1.44.0 is live. 1.45.0 was built from production 162f88d and (re)submitted by Jared; ask him for its status.
-- **Next iOS version: 1.46.0.** `CLIENT_VERSION` in code is still `1.45.0`; bump it (and see CLAUDE.md "Clients") only when a
-  change needs a newer client (a new game, a change to moves or records an older app can't play) or when Jared asks for the 1.46.0 build.
-- Everything waiting for the 1.46.0 build (client changes on staging/prod since the 1.45.0 build):
-  Pool Soccer shot clock; Brick Break time bar centred; Flood grid size and "only colours that grow" (switch on only once players have 1.46.0);
-  Five Letters out-of-guesses (no loss, hearts); Premium foundation; weekly vote screen (hidden); accessories (hidden, 25 pieces, Your look tabs);
-  ★ PRO tag (hidden); Loading-the-match fix; move re-read after a quiet record; Report a problem warm-up; profile hub arrows;
-  stats additions (X and O, winning lines, top 5 friends, head-to-head one line on another player's profile, no record tabs there);
-  Coin Flip without score tallies; Game lineup card on every full menu; vote questions wording.
+- **Next iOS version: 1.46.0.** `CLIENT_VERSION` and Xcode's `MARKETING_VERSION` match the new Five Letters eligibility threshold.
+- Keep [the running iOS change log](docs/ios-changes.md) current alongside the dated log below. It groups changes since the last known build, gives test steps, and has a draft for App Store Connect.
 
-## Current state (2026-12-18 ~03:45 UTC)
+## Current state (2026-12-18)
 - Production `main` = **8a6b20b** (released 2026-12-18 ~02:05 UTC).
-- `staging` is 22 commits ahead (tip e243ea3): profile hub arrows, accessories one-per-class then 25 pieces with tabs,
-  stats additions, PRO tag + back-fill, weekly vote card flips and Go premium card, Coin Flip tallies removed,
-  other player's profile tidy-up, lineup card on every menu, vote question wording, admin search box (Ctrl+K).
-  These go to production at Jared's next "release".
+- `staging` adds the 1.46.0 reliability and gameplay changes, the What's New archive, and hidden Apple Premium purchases.
+  See the [iOS change log](docs/ios-changes.md) for those changes and earlier staging work, including weekly voting,
+  accessories, stats and profile updates, the lineup card, Coin Flip and admin search.
 - Staging still has leaderboard simulation data (Sim* accounts). Remove only when Jared says (the "Simulate leaderboard (staging)" workflow, `remove`).
 
 ## Feature switches and where things live
@@ -96,3 +89,11 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-18 | (this file) | HANDOFF.md added | no
 - 2026-12-18 | (this commit) | Added independent lifetime grants for early accounts and staged Apple monthly and lifetime checkout, restore and transaction verification. Check eligibility on staging web and follow docs/premium-sandbox.md on an iPhone for purchases and isolation | yes (checkout and restore)
 - 2026-12-18 | (this commit) | Added 30 days of What's New in Settings and a shortcut on the pop-up. Check that a dismissed post remains in the list and a correction from Admin Settings → What's new → History updates the text without sending a push or showing the pop-up again | yes (player history)
+- 2026-12-18 | (this commit) | Fixed stale online refreshes, listener cleanup, reconnecting held games and cold Daily notification links. Switch Daily games during a slow refresh and reconnect a held live match | yes
+- 2026-12-18 | (this commit) | Give each installation one notification owner and preserve logout cleanup across reconnects. Sign out offline and switch test accounts on the same iPhone | yes
+- 2026-12-18 | (this commit) | Make Daily Random queue claims and shared rating updates atomic and bound disconnect and leaderboard cleanup reads. Exercise simultaneous searches and rated finishes | no
+- 2026-12-18 | (this commit) | Set the build to 1.46.0 and restrict new Five Letters deals to compatible clients. Compare mixed-version and all-current matches | yes
+- 2026-12-18 | (this commit) | Load dealt games first, defer game styles and audio, and narrow initial settings loads. Test cold Play, offline Play Computer, sound off and on, and Reduce Motion on a phone | yes
+- 2026-12-18 | (this commit) | Clarified first-match guidance and made rematch stats and platform funnel tracking more accurate. Test onboarding as a guest, a consecutive match, and Growth platform filters | yes
+- 2026-12-18 | (this commit) | Added cancel gestures for Split It and Shape Split and a confirmation for Shape Split cuts of 20/80 or worse. Check cancel, redraw, confirm and ordinary cuts | yes
+- 2026-12-18 | (this commit) | Added docs/ios-changes.md with the running iOS test checklist and release-note draft. Compare the build baseline against App Store Connect before publishing | no

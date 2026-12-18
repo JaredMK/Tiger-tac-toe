@@ -16,9 +16,9 @@ import { TYPES } from '../games/index.js';
 import { SND, matchEndSound } from '../audio/sound.js';
 import { acct, connectQuiet, loggedIn, setAfterLogin } from './accounts.js';
 import { call, connectFirebase, connected, fb, serverNow } from './connect.js';
-import { isMM, listenGame, onGameValue, resignMM } from './matchmaking.js';
+import { heldSeat, isMM, listenGame, onGameValue, resignMM } from './matchmaking.js';
 import { scFollow } from './chaos.js';
-import { dbGo, moveSeen, predicted, setPredicted, showNotice } from './moves.js';
+import { dbGo, moveSeen, predicted, setPredicted, showNotice, stopMoves } from './moves.js';
 import { liveElapsed, liveSeen, liveStop, watch } from './live.js';
 import { dailySeen, dropDailyCode, keepDailyCode, openDailySoon } from './daily.js';
 import { listenReacts, stopReacts } from './reactions.js';
@@ -36,6 +36,7 @@ import { KEY } from '../ui/config.js';
 import { fingPinned } from '../ui/finger.js';
 import { fxAt, startFx, zoomBusy, zoomLeft } from '../ui/fx.js';
 import { render } from '../ui/render.js';
+import { loadViews, squareTypes } from '../ui/views.js';
 import { repStart, repStop } from '../ui/replay.js';
 import { physJoin } from '../ui/physics.js';
 import { noteNet } from '../ui/turnbar.js';
@@ -64,14 +65,13 @@ export function pinned() { return echoPinned() || oddPinned() || attPinned() || 
 export function lockMine() { return state.lock != null && (mySide() == null || state.turn === mySide()); }
 export function setNet(status, msg) { net = { status, msg: msg || '' }; noteNet(); if (status === 'error' || status === 'idle') { startBusy = false; startTap = null; startNote = null; } }   // (an error, or out of the room: Start game is a button again)
 export function roomRef(path) { return fb.m.ref(fb.db, 'rooms/' + state.online.code + (path ? '/' + path : '')); }
-function presRef(side) { return fb.m.ref(fb.db, isMM() ? `gpresence/${state.online.game}/${side}` : `presence/${state.online.code}/${side}`); }
+function presRef(side, o = state.online) { return fb.m.ref(fb.db, o.game ? `gpresence/${o.game}/${side}` : `presence/${o.code}/${side}`); }
 const inRoomGame = () => !!(state.online && state.online.kind === 'mm' && state.online.room);   // a friend room's match (the server runs it, as Find Match's)
 export { packMatch, parseMatch };                                 // (core/records.js: the record as the database holds it)
 // ----- presence: this phone's seat says whether it is online and whether the app is in front -----
-export function presenceUp() {
-  const o = state.online;
-  if (!fb || !o || !o.me || !(o.code || o.game)) return;
-  const r = presRef(o.me);
+export function presenceUp(o = state.online) {
+  if (!fb || !o || !o.me || !(o.code || o.game) || (o.uid && o.uid !== fb.uid)) return;
+  const r = presRef(o.me, o);
   fb.m.onDisconnect(r).update({ online: false, at: fb.m.serverTimestamp() }).catch(() => {});
   fb.m.update(r, { online: true, away: document.visibilityState === 'hidden', at: fb.m.serverTimestamp() }).catch(() => {});
 }
@@ -83,15 +83,22 @@ export function presenceDown(side) {
   if (inRoomGame()) { const l = fb.m.ref(fb.db, `presence/${state.online.room}/${side}`); fb.m.onDisconnect(l).cancel().catch(() => {}); fb.m.remove(l).catch(() => {}); }   // (the lobby's seat too)
 }
 function resync() {
-  if (!fb || !state.online) return;
-  if (isMM()) fb.m.get(fb.m.ref(fb.db, `games/${state.online.game}/pub`)).then(s => onGameValue(s.val())).catch(() => {});
-  else fb.m.get(roomRef()).then(s => onRoomValue(s.val())).catch(() => {});
+  const o = state.online;
+  if (!fb || !o) return;
+  const { game, code } = o, before = room;
+  // A foreground read may outlive a game switch, a rematch (same room) or a newer listener value.
+  const ref = isMM() ? fb.m.ref(fb.db, `games/${game}/pub`) : roomRef();
+  fb.m.get(ref).then(s => {
+    if (state.online !== o || o.game !== game || o.code !== code) return;
+    if (isMM()) onGameValue(s.val(), before); else if (room === before) onRoomValue(s.val());
+  }).catch(() => {});
 }
 // The room's own node, read while this phone is in the room: the lobby, and through the match (its id, the rematch flags,
 // who left). Only its two players may read it: a read refused means the room is gone (the host closed it, or it expired).
 export function listenLobby(code) {
   stopLobby();
-  lobbyUnsub = fb.m.onValue(fb.m.ref(fb.db, 'rooms/' + code), s => onRoomValue(s.val()), () => { if (isMM()) { lobby = null; render(); } else { setMenuNote('The room was closed.'); leaveRoom(true); } });
+  const o = state.online;
+  lobbyUnsub = fb.m.onValue(fb.m.ref(fb.db, 'rooms/' + code), s => { if (state.online === o) onRoomValue(s.val()); }, () => { if (state.online !== o) return; if (isMM()) { lobby = null; render(); } else { setMenuNote('The room was closed.'); leaveRoom(true); } });
 }
 export function stopLobby() { if (lobbyUnsub) lobbyUnsub(); lobbyUnsub = null; lobby = null; }
 function listenRoom(code) {
@@ -116,6 +123,10 @@ export function mergeMySides() {
 }
 export function stopListening() {                                 // (the match's listeners; the room's own node stays until the room is left: stopLobby)
   mySides = null;
+  clearTimeout(pendingTimer); pendingTimer = null;
+  clearTimeout(spotTimer); setSpotTimer(null); clearTimeout(flashTimer); setFlashTimer(null); clearTimeout(holdTimer); setHoldTimer(null);
+  clearTimeout(moveTimer); moveWait = null; presentingSeq = null; awayNote = '';
+  repStop(); stopMoves();
   if (roomUnsub) roomUnsub();
   if (presUnsub) presUnsub();
   stopReacts(); liveStop();
@@ -338,7 +349,7 @@ function enterRoomGame(id, mine) {
   clearTimeout(spotTimer); setSpotTimer(null); clearTimeout(flashTimer); setFlashTimer(null); clearTimeout(holdTimer); setHoldTimer(null);
   clearTimeout(moveTimer); moveWait = null; presentingSeq = null; awayNote = ''; repStop();
   state.stats = null;
-  Object.assign(o, { kind: 'mm', game: id, me: mine, joined: true, shownSeq: null, matchId: null, room: o.code }); state.sc = null;
+  Object.assign(o, { kind: 'mm', game: id, me: mine, uid: fb.uid, joined: true, shownSeq: null, matchId: null, room: o.code }); state.sc = null;
   state.setup.mode = 'online'; state.cpu = null; setMenuOpen(false); setMenuStep('main');
   state.flash = null; state.done = null; state.spot = null; state.lock = null; state.zoom = null; state.winner = null; state.endPick = null;
   state.screen = 'board';
@@ -390,7 +401,21 @@ export function applyMatch(r) {
     cond = { id: st.id, to: theirs[theirs.length - 1].seq, speed: turnReplaySpeed(theirs) };
   }
   if (skipped > 0) { o.shownSeq = missed.length ? missed[0].seq - 1 : st.seq; sayAway(`${skipped} move${skipped === 1 ? '' : 's'} happened while you were away`); }
-  if (missed.length) { presentEntry(st, missed[0], missed.slice(1)); return; }
+  if (missed.length) {
+    // Opening a daily game cold or replaying a square that reset: wait for the old game's
+    // replay hooks as well as the board. Newer records queue as usual during presentation.
+    const e = missed[0], rest = missed.slice(1);
+    const wait = loadViews(squareTypes(st.squares).concat(missed.map(m => m.type)));
+    if (!wait) presentEntry(st, e, rest);
+    else {
+      const game = o.game;
+      presentingSeq = e.seq;
+      wait.then(() => {
+        if (state.online === o && o.game === game && o.matchId === st.id && presentingSeq === e.seq) presentEntry(st, e, rest);
+      });
+    }
+    return;
+  }
   showLatest(st);
 }
 // Replay last move (December 2026): on the board, on this player's turn, the other side's last turn (every action of it,
@@ -609,10 +634,6 @@ export function leaveRoom(silent) {
   if (fb && o && o.me) presenceDown(o.me);
   if (fb && o && validCode(o.code) && !silent) tellLeft().catch(() => {});
   stopListening(); stopLobby();
-  clearTimeout(spotTimer); setSpotTimer(null);
-  clearTimeout(flashTimer); setFlashTimer(null);
-  clearTimeout(holdTimer); setHoldTimer(null);
-  clearTimeout(moveTimer); moveWait = null; presentingSeq = null; awayNote = ''; repStop();
   state.online = null;
   setNet('idle', '');
   setMenuOpen(false); setMenuStep('main');
@@ -633,7 +654,6 @@ export function leaveLobby() {
     keepDailyCode(o.code, o.me);
     const pr = fb.m.ref(fb.db, `presence/${o.code}/${o.me}`); fb.m.onDisconnect(pr).cancel().catch(() => {}); fb.m.remove(pr).catch(() => {});
     stopListening(); stopLobby();
-    clearTimeout(moveTimer); moveWait = null; presentingSeq = null; awayNote = '';
     setMenuNote(`Code ${o.code} stays open for 3 days. Your game starts when a friend joins.`);
     state.online = null; setNet('idle', '');
     state.screen = 'games'; state.setup.mode = 'two'; state.notice = null; state.timer = newTimer(0);
@@ -641,7 +661,6 @@ export function leaveLobby() {
   }
   if (fb && validCode(o.code) && o.me) closeSeat(o.code, o.me, host);
   stopListening(); stopLobby();
-  clearTimeout(moveTimer); moveWait = null; presentingSeq = null; awayNote = '';
   state.online = null;
   setNet('idle', '');
   state.screen = host ? 'friend' : 'join'; state.setup.mode = 'two'; state.notice = null; state.timer = newTimer(0);
@@ -720,6 +739,8 @@ export function resumeOnline() {
 // Its listeners: main.js calls this once, in the page's original order of listeners.
 export function init() {
   document.addEventListener('visibilitychange', () => {
+    const held = heldSeat();
+    if (held) presenceUp(held);
     const o = state.online;
     if (!fb || !o || !o.me || !(o.code || o.game)) return;
     fb.m.update(presRef(o.me), { online: true, away: document.visibilityState === 'hidden', at: fb.m.serverTimestamp() }).catch(() => {});

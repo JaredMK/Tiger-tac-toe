@@ -1,18 +1,13 @@
 // The attention-game framework (Headcount, Flash, Snapshot): Start locks the player in, three levels,
 // first to 3 correct; the shared table around each game's view.
+import { viewOf } from '../games/index.js';
 import { ATT, ATT_TYPES, attBeat, attGoal, attMs, attStart } from '../games/shared/attention.js';
 import { pipRows, thumbArt } from './thumbs.js';
-import { flashView } from '../games/flash/view.js';
-import { headView } from '../games/headcount/view.js';
-import { snapView } from '../games/snapshot/view.js';
-import { shellRoundSounds, shellView } from '../games/shell/view.js';
 import { SHELL } from '../games/shell/rules.js';
 import { SND } from '../audio/sound.js';
-import { FIREBASE_CONFIG, configured } from '../net/connect.js';
 import { dbStart } from '../net/moves.js';
 import { blocked, remoteTurn } from '../net/room.js';
 import { N, REDUCED, cpuPlays, esc, save, state, zoomedType } from './app.js';
-import { KEY } from './config.js';
 import { fxAttr } from './fx.js';
 import { ownMove } from './haptics.js';
 import { arcTally, lateAt } from './progress.js';
@@ -20,21 +15,6 @@ import { QUIZ, quizPips, quizPoint } from './quiz.js';
 import { render } from './render.js';
 import { cpuTurn } from './turns.js';
 
-// Headcount's, Flash's and Snapshot's difficulty (config/headcount, config/flash, config/snapshot): likewise.
-export function fetchAttConfig(name, set, cleared) {   // cleared: nothing in the database puts the defaults back (the Mini-game Settings' reset)
-  const k = KEY + '.' + name + 'cfg';
-  try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && typeof v === 'object') set(v); } catch (e) { /* none kept */ }
-  if (!configured()) return;
-  const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
-  const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/config/${name}.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/config/${name}.json`;
-  try {
-    fetch(url).then(r => (r.ok ? r.json() : null)).then(v => {
-      if (!v || typeof v !== 'object') { if (cleared && v === null) { set(null); try { localStorage.removeItem(k); } catch (e) { /* (none kept) */ } } return; }
-      set(v);
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* no storage: read again next visit */ }
-    }).catch(() => {});
-  } catch (e) { /* offline: as last known */ }
-}
 // ---------- Headcount, Flash and Snapshot: the attention games ----------
 // A square opens on a Start button (and Board to leave). Start plays the player's round, timed from the
 // tap (a reload carries on from there, never from the top), and holds them to the square until the
@@ -85,7 +65,8 @@ export function attTable(mini, a, o) {
   const len = attMs(type, round), since = started ? Date.now() - attDraft.at : 0, playing = started && since < len, answering = started && !playing;
   const who = shown ? (f ? a.by : shown.by) || turn : turn;   // whose round is on the screen: its colour on the controls, the timer and the question's mark
   const c = { o, f, a, shown, pre, T, fresh: !!f && !REDUCED, who, started, playing, answering, live, round, len, startPerf: started ? performance.now() - since : null };   // fresh: a move's verdict still to land (T into it)
-  const v = type === 'headcount' ? headView(c) : type === 'flash' ? flashView(c) : type === 'shell' ? shellView(c) : snapView(c);
+  const view = viewOf(type);
+  const v = type === 'headcount' ? view.headView(c) : type === 'flash' ? view.flashView(c) : type === 'shell' ? view.shellView(c) : view.snapView(c);
   const W = p => `<b class="${p}">${N(p)}</b>`;
   const truth = shown && !v.plain ? esc(v.say(shown.truth)) : '';   // (plain: the stage itself shows the right answer, Shell Game's cup lifting: the words say right or wrong alone)
   const named = !f || !ownMove(a);                              // someone else's round, or one looked at later: who it was (this phone's own, as it lands: the verdict alone)
@@ -118,7 +99,7 @@ export function attentionSounds(f, add, won, mini, last) {   // someone else's r
   if (pre && r) {
     const len = attMs(f.type, r), ans = f.att.answer;
     if (f.type === 'flash') { add('go', 0); r.items.forEach((_, i) => add('tickSoft', i * r.ms)); if (ans != null) add('tap', len + ATT_T.pick); }
-    else if (f.type === 'shell') { shellRoundSounds(r, add); if (ans != null) add('tap', len + ATT_T.pick); }
+    else if (f.type === 'shell') { viewOf('shell').shellRoundSounds(r, add); if (ans != null) add('tap', len + ATT_T.pick); }
     else if (f.type === 'headcount') { add('go', 0); if (ans != null) { String(ans).split('').forEach((_, i) => add('key', len + ATT_T.type + i * ATT_T.step)); add('tap', len + ATT_T.send); } }
     else {
       add('reveal', 0); add('flipDown', r.show); for (let k = 1; k < Math.ceil((r.wait || 0) / 1000); k++) add('tickSoft', r.show + k * 1000); if (r.wait) add('go', r.show + r.wait);
@@ -157,7 +138,7 @@ export async function attStartAct(el, e, act) {
   attStart(state, i, p, Date.now());                          // held to the square here too (online, the server's hold and clock came first; a timeout then answers this round, wrong)
   if (!state.online) save();
   const len = attMs(type, r) / 1000;
-  if (type === 'shell') shellRoundSounds(r, (n, ms, rate) => SND.play(n, { at: ms / 1000, rate }));   // the cup up and down, each swap's whoosh (faster as the tempo rises), the cups settling
+  if (type === 'shell') viewOf('shell').shellRoundSounds(r, (n, ms, rate) => SND.play(n, { at: ms / 1000, rate }));   // the cup up and down, each swap's whoosh (faster as the tempo rises), the cups settling
   else if (type === 'headcount') { SND.play('go'); SND.play('reveal', { at: len }); }
   else if (type === 'flash') { SND.play('go'); r.items.forEach((_, i) => SND.play('tickSoft', { at: (i * r.ms) / 1000 })); SND.play('reveal', { at: len }); }
   else { SND.play('reveal'); SND.play('flipDown', { at: r.show / 1000 }); for (let k = 1; k < Math.ceil((r.wait || 0) / 1000); k++) SND.play('tickSoft', { at: r.show / 1000 + k }); if (r.wait) SND.play('go', { at: len }); }   // the pattern, the grid blank (each second of the countdown), then the taps

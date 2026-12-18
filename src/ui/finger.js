@@ -1,16 +1,14 @@
 // The finger-game framework (Sky Hop, Scoop Stack, Pinball): Start, the inputs from anywhere on the
 // screen, the attempt, replays and the shared table.
+import { viewOf } from '../games/index.js';
 import { liveRun } from '../net/live.js';
 import { attStart } from '../games/shared/attention.js';
 import { FING, FINGER_TYPES, HOP, fingAt, fingGoal, fingLog, fingMs, fingRaw, fingRecorder, fingUnlog } from '../games/shared/finger.js';
 import { PHYSICS, physicsReady } from '../games/shared/physics.js';
 import { RUNT } from '../games/shared/runner.js';
-import { drawPin, pinFx, pinFxNew } from '../games/pinball/view.js';
 import { tune } from '../core/tune.js';
 import { SCOOP, SCOOP_VIEW, scoopDrop, scoopResult, scoopSize, scoopStart, scoopStep, scoopTop } from '../games/scoop/rules.js';
-import { drawScoop, scoopBall } from '../games/scoop/view.js';
 import { hopClampX, hopResult, hopStart, hopStep } from '../games/skyhop/rules.js';
-import { drawHop } from '../games/skyhop/view.js';
 import { SND, ownPress } from '../audio/sound.js';
 import { attemptMove, dbStart } from '../net/moves.js';
 import { haptic } from '../net/platform.js';
@@ -102,7 +100,7 @@ export async function fingGo() {
   const sq = state.squares[i], now = performance.now(), mini = sq.mini;
   fingDraft = { id: fingId(state.zoom, p), sq: state.zoom, p, type, mini, phase: 'play', at: now, last: now, acc: 0, raf: 0, ptr: null, keys: { L: 0, R: 0, dir: 0 }, flipOn: { L: false, R: false }, presses: new Map(), pull: null, kpx: 30, out: {}, brk: {}, ev: [], keptAt: now, saved: 0, end: null, endAt: 0, hintGone: false };
   const fd = fingDraft;
-  if (type === 'pinball') { fd.w = PHYSICS.lib.pinNew(PHYSICS.lib.pinTable(mini), mini.cfg, mini.lit[p]); fd.fx = pinFxNew(); }
+  if (type === 'pinball') { fd.w = PHYSICS.lib.pinNew(PHYSICS.lib.pinTable(mini), mini.cfg, mini.lit[p]); fd.fx = viewOf('pinball').pinFxNew(); }
   else { fd.sim = type === 'skyhop' ? hopStart(mini, p) : scoopStart(mini, p); fd.rec = fingRecorder(); fd.tx = fd.sim.x; }
   fingLive = null;
   fingKeep(fd, false);
@@ -173,7 +171,7 @@ function fingPinStep(fd, dt) {
   const flip = { L: fd.keys.L > 0 || [...fd.presses.values()].includes('L'), R: fd.keys.R > 0 || [...fd.presses.values()].includes('R') };
   for (const s of ['L', 'R']) { if (flip[s] && !fd.flipOn[s] && w.inPlay) { SND.play('flipper'); haptic('tap'); } fd.flipOn[s] = flip[s]; }
   const ev = L.pinRun(w, dt * 1000, flip);
-  pinFx(fd.fx, ev, now);
+  viewOf('pinball').pinFx(fd.fx, ev, now);
   for (const e of ev) {                                             // (this phone's own ball: its buzzes with its sounds)
     if (e.k === 'hit') { SND.play(pinHitSound(w.table, e.id)); haptic('medium'); fd.flash = { id: e.id, at: now }; }
     else if (e.k === 'launch') { if (!e.auto) continue; SND.play('plunger'); }   // (a launch of the finger's sounded as it was let go; the table's own, after a save, here)
@@ -281,11 +279,11 @@ function fingReplayOf(f) {
 export function fingRepView(rep, T) {
   if (rep.type === 'pinball' && rep.log) {
     const L = PHYSICS.lib, want = Math.min(rep.steps, Math.floor(T * L.PIN.hz + 1e-6) + (T * 1000 >= rep.raw - 0.5 ? 1 : 0)), now = performance.now();   // (its length is kept in whole ms: at its end, its last step too, the drain)
-    if (!rep.w || rep.w.n > want) { rep.w = L.pinNew(rep.table, rep.mini0.cfg, rep.mini0.lit[rep.p]); rep.fx = pinFxNew(); rep.flash = null; }
+    if (!rep.w || rep.w.n > want) { rep.w = L.pinNew(rep.table, rep.mini0.cfg, rep.mini0.lit[rep.p]); rep.fx = viewOf('pinball').pinFxNew(); rep.flash = null; }
     const w = rep.w, n0 = w.events.length;
     L.pinReplayTo(w, rep.log, want);
     const ev = n0 < w.events.length ? w.events.slice(n0) : [];
-    pinFx(rep.fx, ev, now);
+    viewOf('pinball').pinFx(rep.fx, ev, now);
     for (const e of ev) if (e.k === 'hit') rep.flash = { id: e.id, at: now };
     if (w.over && rep.endAt == null) rep.endAt = now;
     w.acc = Math.max(0, Math.min(1 / L.PIN.hz, T - w.n / L.PIN.hz));
@@ -355,9 +353,9 @@ function fingRepFrame(now) {
 export function fingDraw(cv, v, now) {
   const { c, W, H } = runCanvas(cv);
   if (W < 2 || H < 2) return;
-  if (v.type === 'skyhop') drawHop(c, W, H, v, now);
-  else if (v.type === 'scoop') drawScoop(c, W, H, v, now);
-  else drawPin(c, W, H, v, now);
+  if (v.type === 'skyhop') viewOf('skyhop').drawHop(c, W, H, v, now);
+  else if (v.type === 'scoop') viewOf('scoop').drawScoop(c, W, H, v, now);
+  else viewOf('pinball').drawPin(c, W, H, v, now);
   if (fingDraft && v.sim === (fingDraft.sim || null) && v.type !== 'pinball') fingDraft.kpx = v.type === 'skyhop' ? Math.min(W / HOP.w, H / 11) : Math.min(W / SCOOP.w, H / 15.5);
 }
 
@@ -436,7 +434,7 @@ function fingUp(e) {
 }
 const FING_KEYS = { ArrowLeft: 'L', z: 'L', Z: 'L', ArrowRight: 'R', m: 'R', M: 'R', '/': 'R' };
 export function fingThing(c, x, y, R, it, P, now, landed) {             // a falling scoop, pebble or burnt scoop
-  if (it.k === 'scoop') { scoopBall(c, x, y, R, it.f, P); return; }
+  if (it.k === 'scoop') { viewOf('scoop').scoopBall(c, x, y, R, it.f, P); return; }
   if (it.k === 'pebble') {
     c.beginPath(); const pts = 9; for (let s = 0; s < pts; s++) { const a = (s / pts) * Math.PI * 2, r = R * (0.78 + 0.22 * hash01(s + it.T * 13)); c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.82); } c.closePath(); outlined(c, P.stone, P.ink, 2.2);   // (a flat stone: no shine)
     c.fillStyle = mixCol(P.stone, P.ink, 0.45); c.beginPath(); c.arc(x + R * 0.3, y + R * 0.2, R * 0.1, 0, Math.PI * 2); c.arc(x - R * 0.28, y - R * 0.12, R * 0.08, 0, Math.PI * 2); c.fill();

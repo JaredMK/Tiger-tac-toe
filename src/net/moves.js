@@ -26,12 +26,12 @@ import { scRequest } from './chaos.js';
 // ---------- moves: a request to the server ----------
 // a move request from this phone, or the move itself when the game is played here
 export function attemptMove(m) {
-  devStep('move');                                                // (the first-run funnel: the first move made here, once: net/tracking.js)
+  if (state.online) devStep('move');                               // online this is a request, still subject to the server's decision
   const rep = repTake();                                          // this phone's inputs before the move: they ride with it, for the other side's replay
   if (state.online && state.sc) { scRequest(state.zoom, m, rep); return true; }   // Super Chaos online: the server plays it (net/chaos.js)
   if (state.online) { dbMove(state.zoom, m, rep); return true; }
   const r = playMove(state, state.zoom, m, RNG, { rep, at: Date.now() });   // (at: the square's time, core/board.js sqEntry)
-  if (r.ok) { playFlash(); commit(); } else SND.play('error');
+  if (r.ok) { devStep('move'); playFlash(); commit(); } else SND.play('error');
   return r;
 }
 // ---- instant moves: your own move shows at once, and the server still decides ----
@@ -107,6 +107,11 @@ function rollbackMove(reason) {
   }
 }
 let recheckT = null;
+export function stopMoves() {
+  clearTimeout(recheckT);
+  predicted = null; sendSeq = null; moveTok++;
+  physDrop(true);
+}
 export const RECHECK_MS = 1500;                        // a move the server took and the record still does not show after this: read it again (net/matchmaking.js recheckGame)
 export let tapEl = null;                                // the control just tapped (set by the tap, read by dbMove)
 export async function dbMove(i, m, rep) {
@@ -122,17 +127,21 @@ export async function dbMove(i, m, rep) {
   if (pr) { predicted = { seq: pr.seq, entry: pr.entry, squares: pr.squares }; presentEntry(pr.rec.state, pr.entry, []); }   // shown now
   clearTimeout(moveTimer); setMoveTimer(setTimeout(() => { if (moveWait) { setMoveWait(null); render(); } }, NET_MS.call));
   const tok = ++moveTok; sendSeq = (parseMatch(room.match) || { state: { seq: 0 } }).state.seq;
-  const sent = sendSeq, game = state.online.game;
+  const sent = sendSeq, o = state.online, game = o.game;
+  const current = () => state.online === o && o.game === game && tok === moveTok;
   try {
     const r = await call('move', Object.assign({ game, square: i, move: m }, rep ? { rep } : {}));
+    if (!current()) return true;
     if (!r.ok) { rollbackMove(r.reason); matchLog({ k: 'reject', q: i, why: r.reason || 'refused' }); if (!['notword', 'notallowed'].includes(r.reason)) recheckGame('refused'); }   // (a refusal may be a stale board: read the record again)
-    else if (sendSeq === sent && tok === moveTok) clearTimeout(recheckT), recheckT = setTimeout(() => {   // taken, but not on the record here yet: a quiet socket?
+    else if (sendSeq === sent) clearTimeout(recheckT), recheckT = setTimeout(() => {   // taken, but not on the record here yet: a quiet socket?
       const cur = room && room.match ? parseMatch(room.match) : null;
-      if (state.online && state.online.game === game && cur && cur.state && cur.state.seq <= sent) recheckGame('unseen');
+      if (current() && cur && cur.state && cur.state.seq <= sent) recheckGame('unseen');
     }, RECHECK_MS);
   }
-  catch (e) { rollbackMove('network'); matchLog({ k: 'reject', q: i, why: String((e && (e.code || e.message)) || 'network').slice(0, 60) }); }
-  if (tok !== moveTok) return true;                              // (a later move already on its way: its own wait stands)
+  catch (e) {
+    if (!current()) return true;
+    rollbackMove('network'); matchLog({ k: 'reject', q: i, why: String((e && (e.code || e.message)) || 'network').slice(0, 60) });
+  }
   sendSeq = null; clearTimeout(moveTimer); setMoveWait(null); render();
   return true;
 }
@@ -168,9 +177,11 @@ export function showNotice(text, ms) {
 // Trivia online: the question turned up in the room (the server, or the room's own record), for both phones.
 export async function dbReveal(i) {
   if (blocked() || !fb || !room || !isMM()) return;
+  const o = state.online, game = o.game;
   setMoveWait(Date.now()); render();
   let ok = false;
-  try { const r = await call('move', { game: state.online.game, square: i, kind: 'reveal' }); ok = !!(r && (r.data || r).ok); } catch (e) { /* nothing to show */ }
+  try { const r = await call('move', { game, square: i, kind: 'reveal' }); ok = !!(r && (r.data || r).ok); } catch (e) { /* nothing to show */ }
+  if (state.online !== o || o.game !== game) return;
   setMoveWait(null);
   if (ok) { setTriviaFlip({ sq: i, at: performance.now() }); SND.play('reveal'); }
   render();
@@ -180,10 +191,12 @@ export async function dbReveal(i) {
 // clock (core/verify.js); an attention game's round, the server's until now, comes back with its answer (r.round).
 export async function dbStart(i) {
   if (!fb || !room || !isMM()) return { ok: true };
+  const o = state.online, game = o.game;
   try {
-    const r = await call(state.sc ? 'scStart' : 'move', Object.assign({ game: state.online.game, square: i }, state.sc ? {} : { kind: 'start' }));
+    const r = await call(state.sc ? 'scStart' : 'move', Object.assign({ game, square: i }, state.sc ? {} : { kind: 'start' }));
+    if (state.online !== o || o.game !== game) return null;
     return r && typeof r === 'object' ? r : { ok: false, reason: 'network' };
-  } catch (e) { return { ok: false, reason: 'network' }; }
+  } catch (e) { return state.online === o && o.game === game ? { ok: false, reason: 'network' } : null; }
 }
 // A game with time of its own opened on this phone's turn (meta.js turnSecs: runners, Sky Hop, Echo, Risky Rolls...):
 // the server gives the turn that time and holds it to the square (core/timer.js turnOpen; shown here at once).
@@ -201,8 +214,10 @@ export async function dbGo(key) {
 }
 export async function dbPick(i, card) {
   if (blocked() || !fb || !room || !isMM()) return;
+  const o = state.online, game = o.game;
   setMoveWait(Date.now()); render();
-  try { await call('move', { game: state.online.game, square: i, kind: 'pick', card }); } catch (e) { /* nothing to show */ }
+  try { await call('move', { game, square: i, kind: 'pick', card }); } catch (e) { /* nothing to show */ }
+  if (state.online !== o || o.game !== game) return;
   setMoveWait(null); render();
 }
 

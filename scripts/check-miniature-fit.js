@@ -30,7 +30,7 @@ const srv = http.createServer((req, res) => { let p = decodeURIComponent(new URL
     await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
     await p.click('[data-act=\"cpu-go\"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]'); await p.waitForTimeout(300);
     if (await p.$('[data-act="intro-close"]')) await p.click('[data-act="intro-close"]');
-    await p.evaluate(async () => { await document.fonts.ready; const G = await import('/src/games/index.js'); for (let k = 0; k < 150 && !G.VIEWS.ready; k++) await new Promise(r => setTimeout(r, 100)); for (let k = 0; k < 60 && !physicsReady(); k++) await new Promise(r => setTimeout(r, 100)); });
+    await p.evaluate(async () => { await document.fonts.ready; const G = await import('/src/games/index.js'); await (await import('/src/ui/views.js')).loadViews(G.TYPES); for (let k = 0; k < 60 && !physicsReady(); k++) await new Promise(r => setTimeout(r, 100)); });
     const types = await p.evaluate(async () => { const G = await import('/src/games/index.js'); return G.TYPES.filter(t => !(G.OLD_TYPES || []).includes(t) && !(G.SC_ONLY || []).includes(t)); }).then(t => (ONLY ? t.filter(x => ONLY.includes(x)) : t));
     const bad = new Map();
     for (const rot of ROTS) for (const moves of MOVES) for (let k = 0; k < types.length; k += 9) {

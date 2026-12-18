@@ -79,6 +79,7 @@ const FIELD_OK = {
   turn: SIDE, lock: v => v === null || (Number.isInteger(v) && v >= 0 && v < 9), lockBy: v => v === null || v === 'open', moves: Number.isInteger,
   winner: v => v === null || SIDE(v) || v === 'draw', winLine: v => v === null || (Array.isArray(v) && v.every(Number.isInteger)),
   winReason: v => v === null || typeof v === 'string', resigned: v => v === null || SIDE(v), counts: v => v === null || (v && typeof v === 'object'),
+  quitBy: v => v === null || v === 'drop',
   lastSquare: v => v === null || Number.isInteger(v), lastBy: v => v === null || SIDE(v), pick: v => v === null || Number.isInteger(v), pickSq: v => v === null || Number.isInteger(v),
   timer: v => v === null || (v && typeof v === 'object'), sqlog: Array.isArray, sc: v => v === null || (v && typeof v === 'object'), lastAt: v => v === null || Number.isFinite(v),
   at0: v => v === null || Number.isFinite(v), picks: v => v === null || (Number.isInteger(v) && v >= 0), mp: v => v === null || SIDE(v), mpn: v => v === null || Number.isInteger(v),   // (the match data, December 2026: its first move's time, the plays begun, who reached match point first and when: core/board.js)

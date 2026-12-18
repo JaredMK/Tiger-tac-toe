@@ -1,27 +1,10 @@
 // Peg Drop: the screen, the miniature, the move's words and sounds, and the inputs.
 import { makeRng } from '../../core/random.js';
 import { PLINKO_DEFAULTS } from './meta.js';
-import { PLINKO, plinkoBonusPts, plinkoTouches, setPlinkoConfig } from './rules.js';
-import { FIREBASE_CONFIG, configured } from '../../net/connect.js';
+import { PLINKO, plinkoBonusPts, plinkoTouches } from './rules.js';
 import { N, mv, state } from '../../ui/app.js';
-import { KEY } from '../../ui/config.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 
-// Peg Drop's target (config/plinko, the admin's dashboard): likewise.
-const PLINKO_KEY = KEY + '.plinkocfg';
-export function fetchPlinkoConfig() {
-  try { const v = JSON.parse(localStorage.getItem(PLINKO_KEY) || 'null'); if (v && typeof v === 'object') setPlinkoConfig(v); } catch (e) { /* none kept */ }
-  if (!configured()) return;
-  const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
-  const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/config/plinko.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/config/plinko.json`;
-  try {
-    fetch(url).then(r => (r.ok ? r.json() : null)).then(v => {
-      if (!v || typeof v !== 'object') return;
-      setPlinkoConfig(v);
-      try { localStorage.setItem(PLINKO_KEY, JSON.stringify(v)); } catch (e) { /* no storage: read again next visit */ }
-    }).catch(() => {});
-  } catch (e) { /* offline: as last known */ }
-}
 // Peg Drop: one board, drawn as an SVG (PK: its sizes, 100 across): the seven slots along the top (a chip in the mover's
 // colour waiting in every open one: a tap drops it; a used slot stands empty), six rows of pegs (round studs, the gold
 // bonus peg with its points over it), and the seven bins along the bottom, each a pocket over a plate that carries its

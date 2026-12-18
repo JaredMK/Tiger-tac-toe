@@ -1,4 +1,4 @@
-// The sound manager (SND): one AudioContext, every sound synthesised at load, the mute switch, the tap
+// The sound manager (SND): one AudioContext, sounds synthesised on demand, the mute switch, the tap
 // sounds of the controls, and each move's sounds (each game's view.js: sounds).
 import { ANIM, playMs } from '../core/timer.js';
 import { viewOf } from '../games/index.js';
@@ -17,7 +17,7 @@ import { shape, synth } from './synth.js';
 /* ===================== sound =====================
  * One sound manager for every effect. Nothing is an audio file: each sound is synthesised here with the
  * Web Audio API (oscillators and filtered noise), so no audio is downloaded and no licence is involved
- * (SOUNDS.md lists them all). Each sound is rendered once when the page loads, so a play starts at once.
+ * (SOUNDS.md lists them all). Common taps are prepared up front, other sounds once at first use.
  * The first tap unlocks audio (iPhone needs a gesture). On iPhone the audio session is 'ambient': the
  * silent switch mutes the game, and music the player already has playing carries on.
  * Keeping it alive: iPhone takes a page's audio away (the page backgrounded, the phone locked, a call or a
@@ -383,7 +383,7 @@ def('pshTray', 0.34, (c, d, t) => { sfxTone(c, d, t, 2600, .16, { vol: .4, att: 
 def('pshStar', 0.5, (c, d, t) => { sfxTone(c, d, t, 2600, .14, { vol: .35, att: .002 }); [1568, 2093, 2637].forEach((f, i) => sfxTone(c, d, t + .04 + i * .07, f, .26, { vol: .28 })); }, { level: .5 });
 def('pshGone', 0.2, (c, d, t) => { sfxTone(c, d, t, 420, .17, { to: 150, vol: .45, type: 'triangle', att: .004 }); sfxNoise(c, d, t, .05, { f: 600, filter: 'lowpass', vol: .25, att: .002 }); }, { level: .4 });
 
-// Renders every sound into a buffer, one after another (quick, and gentle on a phone). Runs at page load.
+// Render once per effect and share the work between simultaneous requests.
 // The mix (audio/mix.js, written by scripts/sound-mix.js: never by hand): each sound's peak is set so that its
 // loudness, not its peak, sits where its importance puts it (a tap the quietest, the match's win the loudest),
 // and a sound a phone speaker cannot play, or one too bright, is shaped first (synth.js `shape`). A sound the
@@ -396,24 +396,44 @@ function mixed(name, x) {
   const to = m ? m[0] : s.level;
   if (peak > 0) for (let i = 0; i < x.length; i++) x[i] *= to / peak;
 }
-SND.load = function () {
+const making = new Map();
+function prepare(name) {
+  if (SND.bufs[name]) return Promise.resolve(SND.bufs[name]);
+  if (making.has(name)) return making.get(name);
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!OC) return Promise.resolve();
-  return Object.keys(SFX).filter(name => !SFX[name].live).reduce((p, name) => p.then(() => new Promise(done => {
-    const s = SFX[name], oc = new OC(1, Math.ceil(s.dur * 44100), 44100);
-    if (s.synth) {                                                  // (the palette's: its samples made in plain arithmetic)
-      const x = synth(name), buf = oc.createBuffer(1, x.length, 44100);
+  const s = SFX[name];
+  if (!OC || !s || s.live) return Promise.resolve(null);
+  const make = async () => {
+    const oc = new OC(1, Math.ceil(s.dur * 44100), 44100);
+    let buf;
+    if (s.synth) {
+      const x = synth(name);
+      buf = oc.createBuffer(1, x.length, 44100);
       mixed(name, x); buf.getChannelData(0).set(x);
-      SND.bufs[name] = buf; setTimeout(done, 0); return;
-    }
-    oc.oncomplete = e => {
-      const buf = e.renderedBuffer;
+    } else {
+      s.make(oc, oc.destination, 0);
+      buf = await oc.startRendering();
       mixed(name, buf.getChannelData(0));
-      SND.bufs[name] = buf; done();
-    };
-    s.make(oc, oc.destination, 0);
-    oc.startRendering();
-  })), Promise.resolve()).then(() => { SND.loaded = true; });
+    }
+    SND.bufs[name] = buf;
+    return buf;
+  };
+  const job = make().finally(() => making.delete(name));
+  making.set(name, job);
+  return job;
+}
+const common = ['tap', 'ccBlip', 'ccPick', 'ccBack', 'ccBam', 'toggle'];
+SND.load = async function () {
+  const raw = window.TTC_SOUND_RAW === true;
+  // Only the mix tool needs a complete bank. In play, even a muted cold start can unlock
+  // on the first gesture and play an effect immediately after the player turns sound on.
+  if (!raw) SND.loaded = true;
+  for (const name of raw ? Object.keys(SFX) : common) {
+    if (!raw && SND.muted) break;
+    try { await prepare(name); }
+    catch (e) { if (raw) throw e; say(`render failed (${name}): ${errText(e)}`); }
+  }
+  SND.loaded = true;
 };
 // ----- keeping audio alive (see the top) -----
 const AUDIO_CHECK_MS = 1500;                                       // while the page shows: is audio still up?
@@ -534,8 +554,20 @@ function keep(tag, g, src, end) {
   held.push(h);
   return h;
 }
+// A first play may still be rendering when its replay is skipped, its loop released, or
+// the page muted. Keep the original scope and context, never the ones current at completion.
+const pending = new Set();
+function onceReady(name, tag, c, play) {
+  const ticket = { tag };
+  pending.add(ticket);
+  prepare(name).then(buf => {
+    if (pending.has(ticket) && buf && !SND.muted && SND.ctx === c && !hidden()) play(buf);
+  }).catch(e => say(`play failed (${name}): ${errText(e)}`)).finally(() => pending.delete(ticket));
+  return () => pending.delete(ticket);
+}
 // Silences every sound of a replay: `tag` its scope (none: every replay's), playing or still to come.
 SND.cut = function (tag) {
+  for (const ticket of pending) if (tag !== undefined ? ticket.tag === tag : ticket.tag != null) pending.delete(ticket);
   const c = SND.ctx, now = c ? c.currentTime : 0;
   held = held.filter(h => {
     if (tag !== undefined ? h.tag !== tag : h.tag == null) return h.end > now;
@@ -547,16 +579,22 @@ SND.cut = function (tag) {
 };
 SND.heldCount = (tag) => held.filter(h => (tag !== undefined ? h.tag === tag : h.tag != null)).length;   // (the tests)
 SND.loop = function (name) {
-  const b = SND.bufs[name], none = { stop() {} };
-  SND.log.push(name);
-  if (!b || SND.muted || !SND.ensure(false)) return none;
-  const c = SND.ctx;
-  try {
+  const none = { stop() {} };
+  if (SND.muted || !SFX[name] || !SND.ensure(false)) return none;
+  const c = SND.ctx, tag = SND.scope;
+  let stop = none.stop;
+  const start = b => {
     const src = c.createBufferSource(), g = c.createGain();
     src.buffer = b; src.loop = true; g.gain.value = 1;
     src.connect(g); g.connect(SND.out); src.start();
-    const h = SND.scope != null ? keep(SND.scope, g, src, Infinity) : null;
-    return { stop() { if (h) h.end = 0; try { const t = c.currentTime; g.gain.setTargetAtTime(0, t, 0.02); src.stop(t + 0.1); } catch (e) { /* already stopped */ } } };   // a short fade, no click
+    const h = tag != null ? keep(tag, g, src, Infinity) : null;
+    stop = () => { if (h) h.end = 0; try { const t = c.currentTime; g.gain.setTargetAtTime(0, t, 0.02); src.stop(t + 0.1); } catch (e) { /* already stopped */ } };
+    SND.log.push(name);
+  };
+  try {
+    if (SND.bufs[name]) start(SND.bufs[name]);
+    else stop = onceReady(name, tag, c, start);
+    return { stop() { stop(); } };
   } catch (e) { say(`play failed (${name}): ${errText(e)}`); return none; }
 };
 // Starts a sound now (or `o.at` seconds later). Nothing plays while muted, or before audio is unlocked.
@@ -564,26 +602,34 @@ SND.play = function (name, o = {}) {
   if (name === 'error') haptic('error');                           // (a refused move: the error buzz with its sound, the sound on or off)
   if (ANIM.mode === 'speed' && SFX[name + '_s']) name += '_s';     // (Speed: its snappier take)
   const s = SFX[name], b = SND.bufs[name];
-  if (!s || (!b && !s.live) || SND.muted || !SND.ensure(false)) return;
-  const c = SND.ctx, at = c.currentTime + (o.at || 0);
-  try {
+  if (!s || SND.muted || !SND.ensure(false)) return;
+  const c = SND.ctx, at = c.currentTime + (o.at || 0), tag = o.ui ? null : SND.scope;
+  const start = buf => {
     const g = c.createGain();
     g.gain.value = o.vol == null ? 1 : o.vol;
     g.connect(SND.out);
-    if (s.live) s.make(c, g, at, o.rate || 1);                     // (Echo's pads: oscillators, made now)
-    else {
+    if (s.live) {
+      s.make(c, g, at, o.rate || 1);                              // (Echo's pads: oscillators, made now)
+      if (tag != null) keep(tag, g, null, at + s.dur + 0.1);
+    } else {
       const src = c.createBufferSource();
-      src.buffer = b;
+      src.buffer = buf;
       src.playbackRate.value = o.rate || (s.vary ? 0.94 + Math.random() * 0.12 : 1);
-      src.connect(g); src.start(at);
-      if (SND.scope != null && !o.ui) keep(SND.scope, g, src, at + b.duration / src.playbackRate.value + 0.05);
+      const when = Math.max(at, c.currentTime);                    // keep the original audio deadline across synthesis
+      src.connect(g); src.start(when);
+      if (tag != null) keep(tag, g, src, when + buf.duration / src.playbackRate.value + 0.05);
     }
-    if (s.live && SND.scope != null && !o.ui) keep(SND.scope, g, null, at + s.dur + 0.1);
-  } catch (e) { say(`play failed (${name}): ${errText(e)}`); return; }
-  SND.log.push(name); if (SND.log.length > 400) SND.log.splice(0, 200);   // (what has played, for the tests)
+    SND.log.push(name); if (SND.log.length > 400) SND.log.splice(0, 200);
+  };
+  try {
+    if (b || s.live) start(b);
+    else onceReady(name, tag, c, start);
+  } catch (e) { say(`play failed (${name}): ${errText(e)}`); }
 };
 SND.setMuted = function (m) {
   SND.muted = !!m;
+  if (SND.muted) pending.clear();
+  else SND.load();
   refresh();
   try { localStorage.setItem(KEY + '.sound', SND.muted ? 'off' : 'on'); } catch (e) { /* no storage: the choice lasts this visit */ }
 };

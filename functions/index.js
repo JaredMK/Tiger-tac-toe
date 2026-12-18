@@ -102,6 +102,17 @@ const cfg = JSON.parse(process.env.FIREBASE_CONFIG || '{}');
 const projectId = cfg.projectId || process.env.GCLOUD_PROJECT;
 admin.initializeApp({ databaseURL: `https://${projectId}-default-rtdb.firebaseio.com` });   // the project's default database (the emulator too: same name)
 const db = admin.database();
+// As for the news publisher, this second connection lets the database refuse a stale multi-location write.
+// Only the server can assume this identity. Reads and ordinary writes stay on the default connection.
+let gameWriter;
+function commitGame(up) {
+  gameWriter ??= admin.initializeApp({
+    ...admin.app().options,
+    databaseAuthVariableOverride: { uid: 'ttc-internal-game-writer', token: { staging: true, ttcGameWriter: true } },
+  }, 'ttc-game-writer').database();
+  return gameWriter.ref().update(up);
+}
+const writeConflict = e => /permission[_ ]denied/i.test(e.code || e.message);
 const premium = require('./premium.js');
 let newsWriter;
 const newsStore = NEWS.store(db, () => (newsWriter ??= NEWS.writerApp(admin)).database());
@@ -537,13 +548,16 @@ exports.deleteAccount = onCall(CALL, async req => {
   for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll', 'premium', 'pro', 'gear']) up[`${node}/${uid}`] = null;
   for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
+  up[`lbRev/${uid}`] = null;
   up[`review/flaggedNames/names/${uid}`] = null;
   up[`applePremium/accounts/${uid}`] = null;
+  await pushStore.removeAccount(uid);
   await socialGoneUp(uid, up);                                         // (friends, requests, blocks, challenges and push tokens: both sides' halves)
   await db.ref().update(up);
   await admin.auth().deleteUser(uid).catch(e => { if (e.code !== 'auth/user-not-found') throw e; });
   // Close the window for an in-flight purchase or backfill between database cleanup and Auth deletion.
   await db.ref().update({ [`premium/${uid}`]: null, [`pro/${uid}`]: null, [`gear/${uid}`]: null, [`applePremium/accounts/${uid}`]: null });
+  await pushStore.removeAccount(uid);
   logger.info('account deleted', { h: S.hashId('u:' + uid) });
   return { ok: true };
 });
@@ -805,7 +819,9 @@ async function makeGame(key, id, X, O, opts) {
     const pub = Object.assign({ mode: Q.mode, queue: key, timer: E.turnSecsOf(Q.timer), players, status: 'playing', created: t, updated: t, state: JSON.stringify(rec.state) }, friend && friend.code ? { room: friend.code } : {}, Q.chaos ? {} : { clock: E.timerSpec(Q.timer) });   // (timer: seconds a turn, 0 for none or a match clock, as older apps read it; clock: the code)
     node = { pub, sec: JSON.stringify(rec.secrets), sides: packSides(rec.sides), dl: E.clockDeadline(rec.state.timer) };
   }
-  const made = await db.ref(`games/${id}`).transaction(cur => (cur ? undefined : node), undefined, false);
+  const seek = daily && daily.seek;
+  const made = seek ? await commitDailyPair(id, node, rec.state, t, seek) :
+    await db.ref(`games/${id}`).transaction(cur => (cur ? undefined : node), undefined, false);
   if (made.committed) {
     let bgNew = null;
     const up = friend ? {} : {
@@ -837,7 +853,7 @@ async function makeGame(key, id, X, O, opts) {
       await factSafe(db.ref(factPath(t, id)).update(S.factStart(bot ? 'bot' : Q.mode, t, who, { timer: Q.chaos ? 'none' : E.timerSpec(Q.timer), own, sc: !!Q.chaos, room: friend && friend.code ? friend.code : undefined, su })));   // the match's row (statsRules.js)
     };
     await Promise.all([
-      (async () => { if (daily) Object.assign(up, await dailyIndexUp(id, node.pub, rec.state, t)); if (Object.keys(up).length) await db.ref().update(up); })(),   // (each player's list of daily games)
+      (async () => { if (daily && !seek) Object.assign(up, await dailyIndexUp(id, node.pub, rec.state, t)); if (Object.keys(up).length) await db.ref().update(up); })(),   // (Daily Random wrote both lists with the game)
       mlogSafe(ML.mmKey(id), [{ t, k: 'start', mode: lmode, queue: friend ? undefined : key, timer: Q.timer, games: rec.state.squares.map(q => q.mini.type).join(' '), bot: bot ? bot.key : undefined, src: 'srv' }],
         Object.assign({ srv: true, mode: lmode, players: { X: { name: X.e.name, uid: X.uid }, O: { name: O.e.name, uid: O.uid } } }, friend && friend.code ? { room: friend.code } : {})),
       row(),
@@ -1107,13 +1123,45 @@ exports.tick = onCall(CALL, async req => {
 // starts over) resigns the match: a loss, "[name] resigned". Checked by the sweep every minute and by the waiting
 // phone's tick. A Super Chaos match is left to its own rules.
 const DROP_RESIGN_MS = 2 * 60 * 1000;
-async function dropCheck(id, t, pres) {
-  const p = pres || (await db.ref(`gpresence/${id}`).get()).val() || {};
-  const gone = ['X', 'O'].find(s => p[s] && p[s].online === false && Number(p[s].at) > 0 && t - Number(p[s].at) >= DROP_RESIGN_MS);
+const dropTime = p => p && p.online === false && Number(p.at) > 0 ? Number(p.at) + DROP_RESIGN_MS : 0;
+// dropAt is server-only, beside X and O. Compute it from CURRENT presence inside the transaction, never from
+// an event snapshot: a reconnect and a second disconnect can arrive at the trigger in either order.
+async function indexDrop(id, wasOffline) {
+  const pub = db.ref(`games/${id}/pub`);
+  const [status, mode, chaos] = wasOffline ? await Promise.all(['status', 'mode', 'chaos'].map(k => pub.child(k).get().then(s => s.val()))) : [];
+  const active = status === 'playing' && mode !== 'daily' && !chaos;
+  const result = await db.ref(`gpresence/${id}`).transaction(p => {
+    if (!p) return p;
+    const times = [dropTime(p.X), dropTime(p.O)].filter(Boolean);
+    if (!wasOffline && times.length) return undefined;   // a new drop has its own trigger
+    const dropAt = active && times.length ? Math.min(...times) : 0;
+    return p.dropAt === dropAt ? undefined : { ...p, dropAt };
+  }, undefined, false);
+  return result.snapshot.child('dropAt').val();
+}
+async function sweepDrops(t) {
+  // Missing marker: a pre-deploy presence, or a trigger not yet delivered. Mark each just once in bounded batches.
+  const byTime = db.ref('gpresence').orderByChild('dropAt');
+  const [legacy, due] = await Promise.all([byTime.equalTo(null).limitToFirst(50).get(), byTime.startAt(1).endAt(t).limitToFirst(50).get()]);
+  const ids = new Set(Object.keys(due.val() || {}));
+  await Promise.all(Object.entries(legacy.val() || {}).map(async ([id, p]) => {
+    const at = await indexDrop(id, !!(dropTime(p.X) || dropTime(p.O)));
+    if (at && at <= t) ids.add(id);
+  }));
+  let drops = 0;
+  for (const id of ids) {
+    try {
+      if (await dropCheck(id, t)) drops++;
+      await indexDrop(id, true);   // completed, reconnected, or a later disconnect with a new deadline
+    } catch (e) { logger.error('drop sweep', id, e); }
+  }
+  return drops;
+}
+async function dropCheck(id, t) {
+  const p = (await db.ref(`gpresence/${id}`).get()).val() || {};
+  const gone = ['X', 'O'].find(s => dropTime(p[s]) && dropTime(p[s]) <= t);
   if (!gone) return false;
-  if ((await db.ref(`games/${id}/pub/status`).get()).val() !== 'playing') return false;   // (a match over, its presence kept until it goes)
-  if ((await db.ref(`games/${id}/pub/mode`).get()).val() === 'daily') return false;       // (a daily game: being away is the normal state)
-  const r = await changeGame(id, null, (rec, side, pub) => (pub && pub.chaos ? { ok: false, reason: 'chaos' } : E.applyOnlineResign(rec, gone, 'drop')), 'resign');
+  const r = await changeGame(id, null, (rec, side, pub) => (pub.chaos || pub.mode === 'daily' ? { ok: false, reason: 'offline-ok' } : E.applyOnlineResign(rec, gone, 'drop')), 'resign');
   if (r && r.ok) logger.info('drop: resigned', id, gone);
   return !!(r && r.ok);
 }
@@ -1446,12 +1494,12 @@ exports.resign = onCall(CALL, async req => {
 // Runs once per finished game (a claim on the game makes sure of it; a claim older than a minute that
 // never finished is taken over by the sweep).
 async function finishGame(id) {
-  let fresh = false;
-  await db.ref(`games/${id}/pub/recorded`).transaction(cur => {
-    if (cur && (cur.done || now() - cur.at < 60000)) { fresh = false; return undefined; }
-    fresh = true; return { at: now() };
+  const claim = crypto.randomUUID();
+  const fresh = await db.ref(`games/${id}/pub/recorded`).transaction(cur => {
+    if (cur && (cur.done || now() - cur.at < 60000)) return undefined;
+    return { at: now(), claim };
   }, undefined, false);
-  if (!fresh) return false;
+  if (!fresh.committed) return false;
   const g = (await db.ref(`games/${id}`).get()).val();
   if (!g || !g.pub || g.pub.status !== 'over') return false;
   const pub = g.pub, st = parse(pub.state);
@@ -1471,11 +1519,6 @@ async function finishGame(id) {
     if (!counted && pub.players[s].uid === bg.human) { result.records[s] = r0; continue; }   // left out of the record: as it was
     recordUp(up, pub.players[s].uid, res, final.squares, s, false);
     result.records[s] = { wins: r0.wins + d.wins, losses: r0.losses + d.losses, draws: r0.draws + d.draws };   // as the results screen shows it
-  }
-  if (!bg && !pub.chaos && named.X && named.O && pub.players.X.uid !== pub.players.O.uid) {   // the Elo rating and this week's wins (December 2026, the leaderboard: every game between two players with accounts, src/core/leaderboard.js)
-    const rg = await rateGame(pub, st, t, { X: px.username, O: po.username });
-    Object.assign(up, rg.up);
-    if (rg.rated) result.rated = rg.rated; else result.unrated = true;   // (the results screen's rating change, ui/screens/win.js ratingBadge; unrated: past the weekly cap between these two)
   }
   if (R.RATINGS_ENABLED && pub.mode === 'ranked' && !bg) {        // (switched off for now; never for a game against a bot)
     const scoreX = st.winner === 'X' ? 1 : st.winner === 'O' ? 0 : 0.5;
@@ -1508,7 +1551,7 @@ async function finishGame(id) {
   }   // a forfeit: the room is closed (both phones show the result; no rematch)
   up[`games/${id}/pub/result`] = result;
   up[`games/${id}/pub/final`] = JSON.stringify(final);
-  up[`games/${id}/pub/recorded`] = { at: now(), done: true };
+  up[`games/${id}/pub/recorded`] = { at: now(), claim, done: true };
   up[`games/${id}/dl`] = null;
   const humans = ['X', 'O'].filter(s => !(bg && pub.players[s].uid === bg.bot)).map(s => pub.players[s].uid);
   const own = await anyOwner(humans).catch(() => false);           // a match with the owner in it (an admin account or an owner device): marked on its row
@@ -1523,7 +1566,13 @@ async function finishGame(id) {
     Object.assign(up, { [`botGames/${id}/live`]: null, [`botGames/${id}/next`]: null, [`botGames/${id}/done`]: true, [`botGames/${id}/winner`]: st.winner || null });
   }
   if (pub.mode === 'daily') { Object.assign(up, await dailyIndexUp(id, pub, st, t)); up[`dailyDue/${id}`] = null; }   // (each player's list: the result)
-  await db.ref().update(up);                                   // all of it at once: both ratings, records, leaderboard, history, stats
+  if (!bg && !pub.chaos && named.X && named.O && pub.players.X.uid !== pub.players.O.uid) {
+    await updateBoards([pub.players.X.uid, pub.players.O.uid], async () => {
+      const rg = await rateGame(pub, st, t, { X: px.username, O: po.username });
+      const badge = rg.rated ? { rated: rg.rated } : { unrated: true };
+      return { ...up, ...rg.up, [`games/${id}/pub/result`]: { ...result, ...badge } };
+    });
+  } else await db.ref().update(up);
   for (const [uid, e] of psFor) if (!bg || uid !== bg.bot) await psAdd(uid, e, bg ? null : 'pso');   // (a match against a bot: all games only, never vs Human)
   if (pub.mode === 'daily') {                                  // (the result, on the phone: never to a player looking at the game, December 2026, the owner's ask)
     const pres = (await db.ref(`gpresence/${id}`).get()).val() || {};
@@ -1533,24 +1582,35 @@ async function finishGame(id) {
   await seenNow(['X', 'O'].filter(s => (!bg || pub.players[s].uid !== bg.bot) && (!friend || named[s])).map(s => 'u:' + pub.players[s].uid), t).catch(e => logger.error('seen', e));
   return true;
 }
+// Read each player's revision BEFORE their skill, opt-out or pair count. The game writer can advance it only
+// one step. If either player changed meanwhile, nothing was written: redo just the board calculation. A game's
+// recorded.claim also has to match and still be unfinished, even if the sweep took over during the calculation.
+async function updateBoards(uids, prepare) {
+  const revs = () => Promise.all(uids.map(uid => db.ref(`lbRev/${uid}`).get().then(s => s.val() || 0)));
+  for (let i = 0; i < 12; i++) {
+    const prev = await revs(), up = await prepare();
+    uids.forEach((uid, k) => { up[`lbRev/${uid}`] = prev[k] + 1; });
+    try { await commitGame(up); return; }
+    catch (e) {
+      if (!writeConflict(e) || (await revs()).every((r, k) => r === prev[k])) throw e;
+    }
+  }
+  throw new Error('Leaderboard changed repeatedly while saving.');
+}
 // The leaderboard's part of a finished game between two players with accounts (src/core/leaderboard.js): every game counts,
 // unless the admin set a limit a week between the same two (admin/config/lb/cap; the pair's games counted in lbPair/{week}/{pair}); a counted
 // one moves both Elo ratings (skill/{uid}, also Find Match's pairing), each player's own tally (lbMine/{uid}) and their
 // public rows (lbAll/{uid}, lbWeek/{week}/{uid}) unless they hid from the boards (prefs/{uid}/lb false).
 async function rateGame(pub, st, t, names) {
   const ux = pub.players.X.uid, uo = pub.players.O.uid, wk = E.lbWeek(t);
-  const cap = E.lbCapOf(await db.ref('admin/config/lb/cap').get().then(v => v.val()).catch(() => null));
-  let counted = false;                                          // (the pair's games counted always, so a limit set mid-week knows the week so far)
-  await db.ref(`lbPair/${wk}/${E.lbPairKey(ux, uo)}`).transaction(n => {
-    const c = Number.isInteger(n) ? n : 0;
-    counted = !cap || c < cap;
-    return counted ? c + 1 : undefined;
-  }, undefined, false);
-  if (!counted) return {};
   const read = p => db.ref(p).get().then(v => v.val());
+  const pair = `lbPair/${wk}/${E.lbPairKey(ux, uo)}`;
+  const [limit, n] = await Promise.all([read('admin/config/lb/cap'), read(pair)]);
+  const cap = E.lbCapOf(limit), count = Number.isInteger(n) ? n : 0;
+  if (cap && count >= cap) return {};
   const [sx, so, mx, mo, hx, ho] = await Promise.all([read(`skill/${ux}`), read(`skill/${uo}`), read(`lbMine/${ux}`), read(`lbMine/${uo}`), read(`prefs/${ux}/lb`), read(`prefs/${uo}/lb`)]);
   const nx = R.skillUpdate(sx, so, st.winner === 'X' ? 1 : st.winner === 'O' ? 0 : 0.5);
-  const up = {}, rated = {};
+  const up = { [pair]: count + 1 }, rated = {};   // counted even without a cap, in the SAME write as the result
   for (const [s, uid, mine, hid, was] of [['X', ux, mx, hx, sx], ['O', uo, mo, ho, so]]) {
     const m = E.lbMineAfter(mine, R.resultFor(st, s), nx[s], t), rows = E.lbRows(names[s], m, hid !== false, t);
     const before = Number.isFinite(was) ? was : R.SKILL_START;
@@ -1565,9 +1625,11 @@ async function rateGame(pub, st, t, names) {
 // Showing or hiding oneself on the leaderboard (Settings): the choice kept on the account, and the public rows written
 // from the player's own tally or taken away.
 async function lbSet(uid, on, t) {
-  const [mine, name] = await Promise.all([db.ref(`lbMine/${uid}`).get().then(v => v.val()), db.ref(`users/${uid}/username`).get().then(v => v.val())]);
-  const rows = E.lbRows(name, mine, on, t);
-  await db.ref().update({ [`prefs/${uid}/lb`]: on, [`lbAll/${uid}`]: rows.all, [`lbWeek/${E.lbWeek(t)}/${uid}`]: rows.week });
+  const name = (await db.ref(`users/${uid}/username`).get()).val();
+  await updateBoards([uid], async () => {
+    const rows = E.lbRows(name, (await db.ref(`lbMine/${uid}`).get()).val(), on, t);
+    return { [`prefs/${uid}/lb`]: on, [`lbAll/${uid}`]: rows.all, [`lbWeek/${E.lbWeek(t)}/${uid}`]: rows.week };
+  });
   return name;
 }
 exports.lbShow = onCall(CALL, async req => {
@@ -1721,26 +1783,27 @@ exports.newsEdit = onCall(CALL, async req => {
   return { ok: true, ...result };
 });
 async function newsPush(news) {
-  const all = (await db.ref('pushTokens').get()).val() || {};
-  const uids = Object.keys(all);
-  const offs = await Promise.all(uids.map(u => db.ref(`prefs/${u}/notify/news`).get().then(x => x.val() === false)));
+  const rows = await pushStore.newsTargets();
   const msg = SOC.pushText('news', '', { title: news.title, body: news.body });
-  let sent = 0;
-  const toks = [];
-  uids.forEach((u, k) => { if (!offs[k]) for (const v of Object.values(all[u] || {})) if (v && SOC.tokenOk(v.t)) toks.push(v.t); });
-  if (process.env.FUNCTIONS_EMULATOR === 'true') {
-    const up = {};
-    uids.forEach((u, k) => { if (!offs[k] && Object.keys(all[u] || {}).length) up[`pushTest/${u}/n${news.id}`] = Object.assign({ kind: 'news', at: now() }, msg); });
-    if (Object.keys(up).length) await db.ref().update(up);
-    return { sent: toks.length, tried: toks.length };
-  }
-  for (let i = 0; i < toks.length; i += 500) {
+  let sent = 0, tried = 0;
+  for (let i = 0; i < rows.length; i += 500) {
+    const batch = await pushStore.current(rows.slice(i, i + 500));
+    if (!batch.length) continue;
+    tried += batch.length;
+    if (process.env.FUNCTIONS_EMULATOR === 'true') {
+      const up = {};
+      for (const row of batch) up[`pushTest/${row.uid}/n${news.id}`] = Object.assign({ kind: 'news', at: now() }, msg);
+      await db.ref().update(up);
+      sent += batch.length;
+      continue;
+    }
     try {
-      const r = await admin.messaging().sendEachForMulticast({ tokens: toks.slice(i, i + 500), notification: msg, data: { kind: 'news', id: String(news.id) }, apns: { payload: { aps: { sound: 'default' } } } });
+      const r = await admin.messaging().sendEachForMulticast({ tokens: batch.map(row => row.t), notification: msg, data: { kind: 'news', id: String(news.id) }, apns: { payload: { aps: { sound: 'default' } } } });
       sent += r.successCount;
+      await pushStore.failures(batch, r.responses);
     } catch (e) { logger.warn('news push', e && e.message); }
   }
-  return { sent, tried: toks.length };
+  return { sent, tried };
 }
 
 // The final state with every hidden value revealed, for history and the review board.
@@ -1802,7 +1865,12 @@ async function presenceLog(key, side, before, after) {
   await mlogSafe(key, [{ t: now(), k: is ? (before ? 'reconnect' : 'online') : 'offline', s: side, src: 'srv' }]);
 }
 exports.gamePresenceLog = onValueWritten({ ref: '/gpresence/{id}/{side}' }, async event => {
-  await presenceLog(ML.mmKey(event.params.id), event.params.side, event.data.before.val(), event.data.after.val());
+  const { id, side } = event.params, before = event.data.before.val(), after = event.data.after.val();
+  if (side !== 'X' && side !== 'O') return;   // our own dropAt index
+  await Promise.all([
+    presenceLog(ML.mmKey(id), side, before, after),
+    after && (!before || before.online !== after.online || (!after.online && before.at !== after.at)) ? indexDrop(id, !after.online) : null,
+  ]);
 });
 // The phones' own events with a match (devlog): a phone's start in it (its device and app version), its
 // leaving, an error on it, its sound going down or coming back (audio), a "Report a problem", and what only a phone knows (mlog: a match against the
@@ -1962,12 +2030,13 @@ async function startDaily(aUid, aClient, bUid, bClient, how, games, out) {   // 
   const gid = db.ref('games').push().key;
   const pick = how !== 'random' && games && typeof games === 'object' ? games : null;
   const made = {};
-  if (!(await makeGame(null, gid, X, O, { daily: Object.assign({ admin }, pick ? { games: pick } : {}), made }))) return null;
+  const seek = how === 'random' && out && out.seek;
+  if (!(await makeGame(null, gid, X, O, { daily: { admin, games: pick, seek }, made }))) return null;
   if (out) out.sides = { [X.uid]: 'X', [O.uid]: 'O' };
   try {                                                           // (the reminder and the push together, from what was made: December 2026)
     const st = made.state, first = made.pub.players[st.turn];
     await Promise.all([
-      st.timer && st.timer.deadline ? db.ref(`dailyDue/${gid}`).set(SOC.remindEntry(st.timer.deadline, first.uid, st.turn, now())) : null,
+      !seek && st.timer && st.timer.deadline ? db.ref(`dailyDue/${gid}`).set(SOC.remindEntry(st.timer.deadline, first.uid, st.turn, now())) : null,
       pushTo(aUid, 'dstart', b.e.name, { game: gid }, { badge: true, x: { how: how || 'accepted', mine: first.uid === aUid } }),
       first.uid === bUid ? badgeSync(bUid) : null,                // (the one whose tap made it, on screen: told nothing, but the icon counts the game if it is theirs to move)
     ]);
@@ -2058,6 +2127,8 @@ async function sweepRooms(t, up) {
 // a friend room opened and started here at once (the challenger hosts it), so the match, its rematch and its records are
 // a friend game's as ever. Every node is its owner's to read and the server's alone to write (database.rules.json).
 const SOC = require('./socialRules.js');
+const PUSH = require('./push.js');
+const pushStore = PUSH.store(db);
 async function needNamed(req) {
   const uid = await needAccount(req), name = await usernameOf(uid);
   if (!name) throw new HttpsError('failed-precondition', 'Pick a username first.', { username: true });
@@ -2083,7 +2154,7 @@ async function apartUp(a, b, up) {
     for (const [id, c] of Object.entries(out)) if (c && c.status === 'pending') { up[`challengesOut/${from}/${id}/status`] = 'cancelled'; up[`challenges/${to}/${id}`] = null; }
   }
 }
-// A push notification to a player's app (pushTokens/{uid}: the app's tokens, registerPush). Tokens the service no longer
+// A push notification to a player's app (pushOwners by uid, registerPush). Tokens the service no longer
 // knows are dropped. In the emulator nothing is sent: the message is written to pushTest/{uid} for the tests to read.
 // opts (daily games, December 2026): x, what the words need (pushText); badge, the app icon's count set to the player's
 // daily games waiting on them; a player's notification switches (prefs/{uid}/notify/{turn|remind|over}: off is false) are
@@ -2095,28 +2166,24 @@ const NOTIFY_PREF = { turn: 'turn', missed: 'turn', dpaired: 'turn', dstart: 'tu
 async function pushTo(uid, kind, name, data, opts) {
   try {
     const o = opts || {};
-    const [pref, tokS, badge] = await Promise.all([   // (read together: December 2026)
+    const [pref, badge] = await Promise.all([   // (read together: December 2026)
       NOTIFY_PREF[kind] ? db.ref(`prefs/${uid}/notify/${NOTIFY_PREF[kind]}`).get().then(x => x.val()) : null,
-      db.ref(`pushTokens/${uid}`).get(),
       o.badge ? dailyWaiting(uid) : null,
     ]);
     if (pref === false) return o.badge ? badgeSync(uid, badge) : 0;   // (switched off: the icon's count still kept right)
-    const toks = tokS.val() || {};
-    const list = Object.entries(toks).filter(([, v]) => v && SOC.tokenOk(v.t));
+    const list = await pushStore.current(await pushStore.list(uid));
     const msg = SOC.pushText(kind, name, Object.assign({ n: badge }, o.x || {}));
     if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push(Object.assign({ kind, at: now(), tokens: list.length }, badge != null ? { badge } : {}, data && data.game ? { game: data.game } : {}, msg)); return list.length; }
     if (!list.length) return 0;
     const group = data && (data.game || data.id) ? String(data.game || data.id) : null;
     const r = await admin.messaging().sendEachForMulticast({
-      tokens: list.map(([, v]) => v.t),
+      tokens: list.map(v => v.t),
       notification: msg,
-      data: Object.assign({ kind }, Object.fromEntries(Object.entries(data || {}).map(([k, v]) => [k, String(v)]))),
+      data: Object.assign({ kind, uid }, Object.fromEntries(Object.entries(data || {}).map(([k, v]) => [k, String(v)]))),
       apns: Object.assign({ payload: { aps: Object.assign({ sound: 'default' }, badge != null ? { badge } : {}, group ? { 'thread-id': group } : {}) } }, group && NOTIFY_PREF[kind] ? { headers: { 'apns-collapse-id': group.slice(0, 64) } } : {}),
       android: group && NOTIFY_PREF[kind] ? { collapseKey: group } : undefined,
     });
-    const gone = {};
-    r.responses.forEach((x, i) => { if (!x.success && /not-registered|invalid-registration|invalid-argument/.test(String(x.error && x.error.code))) gone[`pushTokens/${uid}/${list[i][0]}`] = null; });
-    if (Object.keys(gone).length) await db.ref().update(gone);
+    await pushStore.failures(list, r.responses);
     return r.successCount;
   } catch (e) { logger.warn('push', kind, e && e.message); return 0; }
 }
@@ -2127,11 +2194,12 @@ async function pushTo(uid, kind, name, data, opts) {
 // phone already wrong comes right on its next open. Nothing in the app is needed (the 1.44.0 build takes it).
 async function badgeSync(uid, have) {
   try {
-    const [tokS, n] = await Promise.all([db.ref(`pushTokens/${uid}`).get(), have != null ? have : dailyWaiting(uid)]);
-    const list = Object.values(tokS.val() || {}).filter(v => v && v.p === 'ios' && SOC.tokenOk(v.t)).map(v => v.t);
+    const n = have != null ? have : await dailyWaiting(uid);
+    const list = await pushStore.current(await pushStore.list(uid, 'ios'));
     if (!list.length) return 0;
     if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push({ kind: 'badge', at: now(), tokens: list.length, badge: n }); return list.length; }
-    const r = await admin.messaging().sendEachForMulticast({ tokens: list, apns: { headers: { 'apns-push-type': 'alert', 'apns-priority': '5' }, payload: { aps: { badge: n } } } });
+    const r = await admin.messaging().sendEachForMulticast({ tokens: list.map(v => v.t), apns: { headers: { 'apns-push-type': 'alert', 'apns-priority': '5' }, payload: { aps: { badge: n } } } });
+    await pushStore.failures(list, r.responses);
     return r.successCount;
   } catch (e) { logger.warn('badge', e && e.message); return 0; }
 }
@@ -2171,32 +2239,53 @@ async function dailyChanged(id, d, t) {
     !inFront(here) ? pushTo(to.uid, 'turn', from.name, { game: id }, { badge: true }) : badgeSync(to.uid),
   ]);
 }
-// Daily Random (December 2026): pair with the next player waiting. dailySeek: the oldest entry in dailyQueue/{uid} that is
-// not this player, not blocked either way, is taken (a transaction: one taker)
-// and the two get a daily game at once (startDaily; the one who waited is told, push 'dpaired'); nobody waiting: this
-// player's entry goes in and they carry on (Active Games shows "Looking for an opponent", net/daily.js). dailyUnseek
-// takes it out. An entry waits DAILY_SEEK_MS at most (the sweep). The owner reads their own entry; the server alone writes.
+// Both searches must be in the queue before looking for an opponent. Two arrivals at an empty queue can thus
+// see each other. The game writer must match BOTH tickets in the same commit that takes them and creates the
+// game, its two list entries and first reminder. A cancelled or already paired ticket cannot make a second game.
 const DAILY_SEEK_MS = 7 * 86400 * 1000;
+const ticketOf = e => e && (e.ticket || e.at);   // entries waiting before the switch have only their original timestamp
+async function commitDailyPair(id, node, st, t, seek) {
+  const up = await dailyIndexUp(id, node.pub, st, t);
+  up[`games/${id}`] = node;
+  for (const [uid, ticket] of Object.entries(seek)) {
+    up[`daily/${uid}/${id}/seek`] = ticket;
+    up[`dailyQueue/${uid}`] = null;
+  }
+  if (st.timer && st.timer.deadline) up[`dailyDue/${id}`] = SOC.remindEntry(st.timer.deadline, node.pub.players[st.turn].uid, st.turn, t);
+  await commitGame(up);
+  return { committed: true };
+}
+// A failed deal or the sweep can withdraw only the same search. Recheck on every transaction attempt.
+async function withdrawTicket(uid, ticket) {
+  return db.ref(`dailyQueue/${uid}`).transaction(cur => !cur || ticketOf(cur) === ticket ? null : undefined, undefined, false);
+}
 exports.dailySeek = onCall(HOT, async req => {
-  const { uid, name } = await needNamed(req), client = await needCurrent(req), t = now();
+  const { uid } = await needNamed(req), client = await needCurrent(req), t = now();
   if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
   const admin = !!(req.auth.token && req.auth.token.admin === true);
   if (!admin && (await db.ref('features/findMatchAdmin').get()).val() === true) return { ok: false, reason: 'closed' };   // (Random, Live and Daily, under the one switch)
   if ((await dailyRunning(uid)) >= SOC.DAILY_MAX) return { ok: false, reason: 'dmax' };
-  const q = (await db.ref('dailyQueue').orderByChild('at').limitToFirst(50).get()).val() || {};   // (the next player waiting, whoever: a game with them already going is no bar, as the owner asked)
-  const cands = Object.entries(q).filter(([u, e]) => u !== uid && e && SOC.uidOk(u)).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+  const mine = db.ref(`dailyQueue/${uid}`), entry = { at: t, client, ticket: crypto.randomUUID() };
+  const queued = await mine.transaction(cur => cur && cur.at > t - DAILY_SEEK_MS ? cur : entry, undefined, false);
+  const ticket = ticketOf(queued.snapshot.val());
+  if (!queued.committed || !ticket) return { ok: false, reason: 'busy' };
+  const q = (await db.ref('dailyQueue').orderByChild('at').limitToFirst(51).get()).val() || {};
+  const cands = Object.entries(q).filter(([u, e]) => u !== uid && e && e.at > t - DAILY_SEEK_MS && SOC.uidOk(u)).sort((a, b) => a[1].at - b[1].at);
   for (const [other, e] of cands) {
     if (await blockedEither(uid, other)) continue;
-    let took = null;
-    const r = await db.ref(`dailyQueue/${other}`).transaction(cur => { if (cur === null) return cur; if (cur.at !== e.at) return undefined; took = cur; return null; }, undefined, false);
-    if (!r.committed || !took) continue;
-    const gid = await startDaily(other, took.client || null, uid, client, 'random');   // (the one who waited is told there: 'dstart', whose move it is)
-    if (!gid) { await db.ref(`dailyQueue/${other}`).set(took); return { ok: false, reason: 'games' }; }
-    await db.ref(`dailyQueue/${uid}`).remove();
-    const pl = (await db.ref(`games/${gid}/pub/players`).get()).val() || {};
-    return { ok: true, paired: true, game: gid, side: pl.X && pl.X.uid === uid ? 'X' : 'O' };
+    if ((await dailyRunning(other)) >= SOC.DAILY_MAX) continue;
+    const made = { seek: { [other]: ticketOf(e), [uid]: ticket } };
+    let gid;
+    try { gid = await startDaily(other, e.client || null, uid, client, 'random', null, made); }
+    catch (err) {
+      if (!writeConflict(err)) throw err;
+      if (ticketOf((await mine.get()).val()) !== ticket) break;   // paired by someone else (the game's on the list), or cancelled
+      if (ticketOf((await db.ref(`dailyQueue/${other}`).get()).val()) !== ticketOf(e)) continue;
+      throw err;   // another rule refused the deal
+    }
+    if (!gid) { await withdrawTicket(uid, ticket); return { ok: false, reason: 'games' }; }
+    return { ok: true, paired: true, game: gid, side: made.sides[uid] };
   }
-  await db.ref(`dailyQueue/${uid}`).set({ at: t, client });
   return { ok: true, waiting: true };
 });
 exports.dailyUnseek = onCall(CALL, async req => {
@@ -2204,9 +2293,9 @@ exports.dailyUnseek = onCall(CALL, async req => {
   await db.ref(`dailyQueue/${uid}`).remove();
   return { ok: true };
 });
-async function sweepDailyQueue(t, up) {
+async function sweepDailyQueue(t) {
   const old = (await db.ref('dailyQueue').orderByChild('at').endAt(t - DAILY_SEEK_MS).limitToFirst(50).get()).val() || {};
-  for (const u of Object.keys(old)) up[`dailyQueue/${u}`] = null;
+  await Promise.all(Object.entries(old).map(([u, e]) => withdrawTicket(u, ticketOf(e))));
   return Object.keys(old).length;
 }
 // The reminders due (dailyDue/{game}: 2 hours, then 10 minutes, before a turn's deadline), each sent once: the turn still the same and
@@ -2227,16 +2316,14 @@ async function sweepDailyDue(t, up) {
   }
   return Object.keys(due).length;
 }
-// The app's notification token (the Capacitor Firebase Messaging plugin's FCM token, src/net/push.js), kept per account.
+// Old builds send {token, p}; the new app also binds a registration to the account and installation.
 exports.registerPush = onCall(CALL, async req => {
   const uid = needLogin(req), d = req.data || {};
   if (!SOC.tokenOk(d.token)) throw new HttpsError('invalid-argument', 'Not a token.');
+  if ((d.install != null || d.seq != null || d.uid != null) && (!PUSH.validStamp(d) || d.uid !== uid)) return { ok: false, reason: 'stale' };
   if (!(await rateOk('push', uid, SOC.SOCIAL_PER_MIN))) return { ok: false, reason: 'rate' };
-  const key = S.hashId('tok:' + d.token), have = (await db.ref(`pushTokens/${uid}`).get()).val() || {};
-  const up = { [`pushTokens/${uid}/${key}`]: { t: d.token, p: d.p === 'ios' ? 'ios' : 'other', at: now() } };
-  const old = Object.entries(have).filter(([k]) => k !== key).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(SOC.TOKENS_MAX - 1);
-  for (const [k] of old) up[`pushTokens/${uid}/${k}`] = null;
-  await db.ref().update(up);
+  if (!(await usernameOf(uid))) return { ok: false, reason: 'username' };
+  if (!(await pushStore.register(uid, d))) return { ok: false, reason: 'stale' };
   await badgeSync(uid);                                        // (the icon's count put right at every app start)
   return { ok: true };
 });
@@ -2247,25 +2334,26 @@ exports.pushCheck = onCall(CALL, async req => {
   const uid = needLogin(req), d = req.data || {};
   if (!SOC.tokenOk(d.token)) throw new HttpsError('invalid-argument', 'Not a token.');
   if (!(await rateOk('pushCheck', uid, 6))) return { ok: false, reason: 'rate' };
-  const key = S.hashId('tok:' + d.token), have = (await db.ref(`pushTokens/${uid}/${key}`).get()).val();
-  if (!have) return { ok: false, here: false };
+  const have = (await pushStore.list(uid)).find(v => v.t === d.token);
+  if (!have || !(await pushStore.current([have])).length) return { ok: false, here: false };
   const msg = SOC.pushText('test', '', {});
   if (process.env.FUNCTIONS_EMULATOR === 'true') { await db.ref(`pushTest/${uid}`).push(Object.assign({ kind: 'test', at: now(), tokens: 1 }, msg)); return { ok: true, here: true }; }
   try {
-    const r = await admin.messaging().send({ token: d.token, notification: msg, data: { kind: 'test' }, apns: { payload: { aps: { sound: 'default' } } } });
+    const r = await admin.messaging().send({ token: d.token, notification: msg, data: { kind: 'test', uid }, apns: { payload: { aps: { sound: 'default' } } } });
     logger.info('push test', uid, r);
     return { ok: true, here: true };
   } catch (e) {
     const code = String((e && (e.code || e.errorInfo && e.errorInfo.code)) || 'error'), m = String((e && e.message) || '').slice(0, 160);
     logger.warn('push test', uid, code, m);
-    if (/not-registered|invalid-registration/.test(code)) await db.ref(`pushTokens/${uid}/${key}`).remove();
+    if (/not-registered|invalid-registration/.test(code)) await pushStore.discard(have);
     return { ok: false, here: true, error: code.replace(/^messaging\//, '') + (m ? ': ' + m : '') };
   }
 });
 exports.unregisterPush = onCall(CALL, async req => {
   const uid = needUid(req), d = req.data || {};
   if (!SOC.tokenOk(d.token)) return { ok: true };
-  await db.ref(`pushTokens/${uid}/${S.hashId('tok:' + d.token)}`).remove();
+  if (!(await rateOk('unregisterPush', uid, SOC.SOCIAL_PER_MIN))) return { ok: false, reason: 'rate' };
+  await pushStore.unregister(uid, d);
   return { ok: true };
 });
 // Find a player by the start of their username: at most SEARCH_MAX names (never yourself, never someone who blocked you).
@@ -2506,16 +2594,14 @@ async function sweep() {
     const r = await (g.pub.chaos ? changeSc(id, null, (gm, side, t) => scSweepStep(gm, t), 'sweep') : changeGame(id, null, timeoutStep, 'timeout')).catch(() => ({ ok: false }));
     if (r.ok) timeouts++;
   }
-  let drops = 0;
-  const pres = (await db.ref('gpresence').get().catch(() => null));
-  for (const [id, p] of Object.entries((pres && pres.val()) || {})) if (await dropCheck(id, t, p).catch(() => false)) drops++;   // (a game over: changeGame refuses it)
+  const drops = await sweepDrops(t).catch(e => { logger.error('drop sweep', e); return 0; });
   const old = (await db.ref('games').orderByChild('pub/ended').startAt(1).endAt(t - GAME_KEEP_MS).limitToFirst(50).get()).val() || {};
   const up = {};
   let deleted = 0;
   const rooms = await sweepRooms(t, up).catch(e => { logger.error('room sweep', e); return 0; });
   await sweepChallenges(t, up).catch(e => logger.error('challenge sweep', e));
   await sweepDailyDue(t, up).catch(e => logger.error('daily reminders', e));
-  await sweepDailyQueue(t, up).catch(e => logger.error('daily queue', e));
+  await sweepDailyQueue(t).catch(e => logger.error('daily queue', e));
   for (const [id, g] of Object.entries(old)) if (g.pub && g.pub.recorded && g.pub.recorded.done) { up[`games/${id}`] = null; up[`gpresence/${id}`] = null; up[`glive/${id}`] = null; up[`botGames/${id}`] = null; up[`reacts/${id}`] = null; deleted++; }
   await pruneSeen(t, up).catch(e => logger.error('stats prune', e));
   await pruneRate(t, up).catch(e => logger.error('rate prune', e));
@@ -2556,7 +2642,7 @@ async function pruneRetained(t, up) {
   const repDays = (await db.ref('reportsDay').orderByKey().endAt(S.periodKeys(old).d).limitToFirst(50).get()).val() || {};
   for (const key of Object.keys(repDays)) { up[`reportsDay/${key}`] = null; n++; }
   const wkNow = E.lbWeek(t), wkOld = E.lbWeek(t - 56 * 86400000);
-  const pairs = (await db.ref('lbPair').orderByKey().endAt(wkNow).limitToFirst(6).get()).val() || {};   // the leaderboard's weekly caps: only this week's matter
+  const pairs = (await db.ref('lbPair').orderByKey().endBefore(wkNow).limitToFirst(6).get()).val() || {};   // never download this week's pairs
   for (const key of Object.keys(pairs)) if (key < wkNow) { up[`lbPair/${key}`] = null; n++; }
   const ballots = (await db.ref('voteBallot').orderByKey().endAt(wkOld).limitToFirst(4).get()).val() || {};   // weekly votes' ballots: 8 weeks (the counts and results stay)
   for (const key of Object.keys(ballots)) if (key < wkOld) { up[`voteBallot/${key}`] = null; n++; }

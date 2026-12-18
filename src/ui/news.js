@@ -1,13 +1,13 @@
 // What's new (December 2026, Jared's ask): a message the admin writes on the admin page's Settings (What's new card) and
 // publishes, shown once on every device as a card over the main menu, the next time the game opens or the player comes back
 // to the menu. config/news = { id, title, body, at } (public read; written by the server's newsPublish alone, plain text).
-// Read with the other settings at start and on coming back to the page (main.js loadConfigs: fetchAttConfig, the last read
+// Read with the other settings at start and on coming back to the page (main.js loadConfigs: loadSettings, the last read
 // kept on the device and used at once), and again whenever the main menu is shown (at most every NEWS_EVERY_MS). Seen is
 // this device's own (KEY + '.newsSeen', the message's id). Never on a first visit (the message is marked seen there: a new
 // player gets no old news), in the browser checks (the onboarding's quiet), in the offline demo, or once NEWS_MAX_AGE_MS old.
 // Settings and the popup open the last 30 days of public newsArchive, fetched afresh so removed posts stay out of the list.
 import { configured, restGet } from '../net/connect.js';
-import { fetchAttConfig } from './attention.js';
+import { loadSettings } from '../net/settings.js';
 import { commit, esc, state } from './app.js';
 import { CHEV } from './art.js';
 import { KEY } from './config.js';
@@ -53,7 +53,7 @@ export function newsPending(now) {
 export function newsMenuShown() {
   if (Date.now() - readAt < NEWS_EVERY_MS) return;
   readAt = Date.now();
-  setTimeout(() => fetchAttConfig('news', setNews, true), 0);
+  setTimeout(() => loadSettings([['news', setNews, true]]), 0);
 }
 export function newsDone() { if (news) markSeen(news.id); render(); }
 

@@ -35,7 +35,7 @@ const srv = http.createServer((req, res) => {
 // ---- in the page ----
 async function setup([type, me, seed]) {
   const E = await import('/src/core/engine.js'), G = await import('/src/games/index.js'), RP = await import('/src/ui/replay.js');
-  for (let k = 0; k < 150 && !G.VIEWS.ready; k++) await new Promise(r => setTimeout(r, 100));
+  await (await import('/src/ui/views.js')).loadViews(G.TYPES);
   for (let k = 0; k < 80 && !physicsReady(); k++) await new Promise(r => setTimeout(r, 100));
   if (type === 'trivia') for (let k = 0; k < 60 && !triviaReady(); k++) await new Promise(r => setTimeout(r, 100));
   const rng = E.makeRng(seed), cpu = me === 'X' ? 'O' : 'X';

@@ -1,6 +1,6 @@
 // The site's first load (scripts/build-site.js bundle, December 2026): the page's modules bundled and minified into
-// hashed files under b/ (the entry, its chunks preloaded, one chunk per mini-game view), the stylesheets joined into one
-// hashed file with the fonts as their own hashed files, the computer's worker beside them; index.html points at them;
+// hashed files under b/ (the entry, its chunks preloaded, one chunk per mini-game view), the stylesheets split into ordered,
+// hashed files with the fonts as their own hashed files, the computer's worker beside them; index.html points at them;
 // the hashed files are cached a year (firebase.json), the page and the worker revalidated.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -18,6 +18,9 @@ test('bundled, hashed and cached', () => {
     assert.ok((html.match(/rel="modulepreload"/g) || []).length >= 2, 'the entry and its chunks preloaded');
     const css = html.match(/href="b\/(app-[A-Z0-9]+\.css)"/);
     assert.ok(css && files.includes(css[1]));
+    const slots = [...html.matchAll(/<link rel="stylesheet" data-game-style="b\/(app-[A-Z0-9]+\.css)">/g)].map(m => m[1]);
+    assert.ok(slots.length && slots.every(f => files.includes(f)), 'deferred sheets shipped beside the page');
+    assert.ok(slots.some(f => fs.readFileSync(path.join(B, f), 'utf8').includes('.g-pm')), 'game-only sections stay available');
     const sheet = fs.readFileSync(path.join(B, css[1]), 'utf8');
     assert.doesNotMatch(sheet, /data:font\/woff2/, 'no font inside the stylesheet');
     assert.ok(files.filter(f => /^f-[A-Z0-9]+\.woff2$/.test(f)).length >= 4, 'the fonts as their own files');

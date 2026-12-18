@@ -1,26 +1,9 @@
 // Risky Spins: the screen, the miniature, the move's words and sounds, and the inputs.
-import { WHEELT, isSkull, pushYourLuck, setWheelsConfig, wheelsOf } from './rules.js';
-import { FIREBASE_CONFIG, configured } from '../../net/connect.js';
+import { WHEELT, isSkull, pushYourLuck, wheelsOf } from './rules.js';
 import { N, mv, state, waitLine } from '../../ui/app.js';
-import { KEY } from '../../ui/config.js';
 import { arcTally, lateAt, gaugeBar, miniFill } from '../../ui/progress.js';
 import { spinTicks } from '../../ui/spin.js';
 
-// Risky Spins' points, odds and target (config/wheels, the admin's dashboard): likewise.
-const WHEELS_KEY = KEY + '.wheelscfg';
-export function fetchWheelsConfig() {
-  try { const v = JSON.parse(localStorage.getItem(WHEELS_KEY) || 'null'); if (v && typeof v === 'object') setWheelsConfig(v); } catch (e) { /* none kept */ }
-  if (!configured()) return;
-  const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
-  const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/config/wheels.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/config/wheels.json`;
-  try {
-    fetch(url).then(r => (r.ok ? r.json() : null)).then(v => {
-      if (!v || typeof v !== 'object') return;
-      setWheelsConfig(v);
-      try { localStorage.setItem(WHEELS_KEY, JSON.stringify(v)); } catch (e) { /* no storage: read again next visit */ }
-    }).catch(() => {});
-  } catch (e) { /* offline: as last known */ }
-}
 // Risky Spins: the square's wheels side by side, two (the safe one and the risky one; a square dealt before November 2026 has three, and
 // is drawn with its three: wheelsOf), no names, no averages: ten equal segments each, each
 // wheel in its own colour, a segment's shade set by its points (the same on every wheel: 1 palest, 10 darkest),

@@ -23,7 +23,7 @@ srv.listen(0, '127.0.0.1', async () => {
     await p.goto(url); await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
     await p.click('[data-act=\"cpu-go\"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]'); await p.waitForTimeout(300);
     if (await p.$('[data-act="intro-close"]')) await p.click('[data-act="intro-close"]');
-    await p.evaluate(async () => { for (let k = 0; k < 60 && !physicsReady(); k++) await new Promise(r => setTimeout(r, 100)); for (let k = 0; k < 40 && !triviaReady(); k++) await new Promise(r => setTimeout(r, 100)); await document.fonts.ready; });
+    await p.evaluate(async () => { await (await import('/src/ui/views.js')).loadViews(TYPES); for (let k = 0; k < 60 && !physicsReady(); k++) await new Promise(r => setTimeout(r, 100)); for (let k = 0; k < 40 && !triviaReady(); k++) await new Promise(r => setTimeout(r, 100)); await document.fonts.ready; });
     const types = (await p.evaluate(() => TYPES)).filter(t => !ONLY || ONLY.split(',').includes(t));
     const bad = [];
     for (const t of types) for (const moves of [0, 3]) {

@@ -215,6 +215,10 @@ export function startMatch(state, rng, only) {   // only: the games this kind of
   state.draft = ''; state.pick = null; state.pickSq = null; state.sel = []; state.confirm = null; state.notice = null;
   state.winner = null; state.winLine = null; state.winReason = null; state.counts = null;
   state.lastSquare = null; state.lastBy = null; state.moves = 0; state.sqlog = [];
+  // A local rematch reuses this object. Its first pick, elapsed times, match point and result belong to this deal alone.
+  state.mp = null; state.mpn = null; state.picks = 0; state.at0 = null; state.lastAt = null;
+  state.resigned = null; delete state.quitBy; state.stats = null;
+  state.lockBy = null; state.stampId = null; state.drawId = null; state.boomSq = null; state.stamps = null;
   state.sc = null;                                            // (a Super Chaos match: core/chaos.js, startChaos)
   state.quick = false;                                        // (Play Computer's match: startCpu marks it after)
   state.practice = null;                                      // (a practice match: startPractice marks it after)

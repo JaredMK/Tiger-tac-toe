@@ -18,7 +18,6 @@ import { markCoins } from '../games/coins/rules.js';
 import { diceSlot } from '../games/dice/rules.js';
 import { echoSeq } from '../games/echo/rules.js';
 import { echoDraft } from '../games/echo/view.js';
-import { flArt } from '../games/flash/view.js';
 import { floodGain } from '../games/flood/rules.js';
 import { headAt, headAxis, headU } from '../games/headcount/rules.js';
 import { hopPlan } from '../games/skyhop/rules.js';
@@ -26,7 +25,7 @@ import { sniffDirs, sniffStep } from '../games/sniff/rules.js';
 import { setTriviaBank, triviaDeal, triviaReady } from '../games/trivia/rules.js';
 import { triviaPre } from '../games/trivia/view.js';
 import { VALID5 } from '../games/wordle/words.js';
-import { INFO, TYPES } from '../games/index.js';
+import { INFO, TYPES, viewOf } from '../games/index.js';
 import { SFX, SND } from '../audio/sound.js';
 import { acct, afterAccount, afterLogin, loginBusy, loginMsg, setAcct } from '../net/accounts.js';
 import { FIREBASE_CDN, call, connectFirebase, connected, fb, serverNow, setCall, setConnected } from '../net/connect.js';
@@ -194,7 +193,7 @@ const names = {
   SFX: () => SFX,
   tick: () => tick,
   PHYSICS: () => PHYSICS,
-  flArt: () => flArt,
+  flArt: () => viewOf('flash').flArt,
   setTune: () => setTune, tuneLive: () => tuneLive,
   cardData: () => cardData, paintCard: () => paintCard, renderCard: () => renderCard, shareResult: () => shareResult,
 };

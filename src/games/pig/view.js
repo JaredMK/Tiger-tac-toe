@@ -1,28 +1,11 @@
 // Risky Rolls: the screen, the miniature, the move's words and sounds, and the inputs.
 import { DIE_MORE } from '../../core/config.js';
-import { pigGoal, pigMaxRolls, pigSides, setPigConfig } from './rules.js';
-import { FIREBASE_CONFIG, configured } from '../../net/connect.js';
+import { pigGoal, pigMaxRolls, pigSides } from './rules.js';
 import { N, mv } from '../../ui/app.js';
 import { dieFace } from '../../ui/art.js';
-import { KEY } from '../../ui/config.js';
 import { DIE_BOUNCE, die3d } from '../../ui/dice.js';
 import { lateAt } from '../../ui/progress.js';
 
-// The die and the target (config/pig, the admin's dashboard): read at every start, kept for the next visit.
-const PIG_KEY = KEY + '.pigcfg';
-export function fetchPigConfig() {
-  try { const v = JSON.parse(localStorage.getItem(PIG_KEY) || 'null'); if (v && typeof v === 'object') setPigConfig(v); } catch (e) { /* none kept */ }
-  if (!configured()) return;
-  const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
-  const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/config/pig.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/config/pig.json`;
-  try {
-    fetch(url).then(r => (r.ok ? r.json() : null)).then(v => {
-      if (!v || typeof v !== 'object') return;
-      setPigConfig(v);
-      try { localStorage.setItem(PIG_KEY, JSON.stringify(v)); } catch (e) { /* no storage: read again next visit */ }
-    }).catch(() => {});
-  } catch (e) { /* offline: as last known */ }
-}
 // The die's face, flat (the miniature's): pips on a d6; on a d8, an eight-sided die seen face on (a triangle face and
 // the two facets beside it, in a six-sided outline) with the number on the face (none for n null: too small a die for
 // its number to be read). The square's own die is the shared 3-D one (ui/dice.js die3d).

@@ -1,24 +1,24 @@
-// The page's entry: every mini-game's view is loaded, the listeners go on in the page's original order,
-// the sounds are rendered and the page boots.
+// The page's entry. Install the listeners in their original order, then start the page.
 import { setGameText } from './core/gametext.js';
 import { init as bowlingInit } from './games/bowling/view.js';
-import { fetchBullsConfig, init as bullseyeInit } from './games/bullseye/view.js';
+import { setBullsConfig } from './games/bullseye/rules.js';
+import { init as bullseyeInit } from './games/bullseye/view.js';
 import { init as echoInit } from './games/echo/view.js';
 import { setFlashConfig } from './games/flash/rules.js';
 import { setHeadConfig } from './games/headcount/rules.js';
-import { fetchOddConfig } from './games/oddone/view.js';
+import { setOddConfig } from './games/oddone/rules.js';
 import { setPinConfig } from './games/pinball/rules.js';
 import { setBowlConfig } from './games/bowling/rules.js';
-import { fetchPigConfig } from './games/pig/view.js';
-import { fetchRoadsConfig } from './games/roads/view.js';
-import { fetchPlinkoConfig } from './games/plinko/view.js';
+import { setPigConfig } from './games/pig/rules.js';
+import { setRoadsConfig } from './games/roads/rules.js';
+import { setPlinkoConfig } from './games/plinko/rules.js';
 import { init as pongInit } from './games/pong/view.js';
 import { setScoopConfig } from './games/scoop/rules.js';
 import { setHopConfig } from './games/skyhop/rules.js';
 import { setSnapConfig } from './games/snapshot/rules.js';
 import { loadTrivia } from './games/trivia/view.js';
-import { fetchWheelsConfig } from './games/wheels/view.js';
-import { GAMES, VIEWS } from './games/index.js';
+import { setWheelsConfig } from './games/wheels/rules.js';
+import { initViews, loadGameStyles } from './ui/views.js';
 import { SND, init as soundInit } from './audio/sound.js';
 import { connectQuiet, finishLogin, gateStart, hadAccount, redirectPending } from './net/accounts.js';
 import { init as connectInit } from './net/connect.js';
@@ -28,7 +28,7 @@ import { closeSeat, init as roomInit, joinCode, joinName, joinRoom, resumeOnline
 import { chunkFailed, devAct, devAudio, devError, devOpen, devPulse, init as trackingInit, quitOnBoot, takeTag } from './net/tracking.js';
 import { devShort, ownerLink } from './net/owner.js';
 import { clockTimer, commit, save, setClockTimer, setMenuNote, state } from './ui/app.js';
-import { fetchAttConfig } from './ui/attention.js';
+import { loadSettings } from './net/settings.js';
 import { refreshNewsHistory, setNews } from './ui/news.js';
 import { setLineupCfg } from './ui/lineup.js';
 import { setTuneVersions, setTunes } from './core/tune.js';
@@ -47,17 +47,35 @@ import { init as fingerInit } from './ui/finger.js';
 import { init as inputInit, guardNew, joinAsk, linkCode, matchUnderway, setJoinAsk } from './ui/input.js';
 import { init as physicsInit, loadPhysics } from './ui/physics.js';
 import { render } from './ui/render.js';
-import { fetchRunConfig, init as runnerInit } from './ui/runner.js';
+import { setRunConfig } from './games/shared/runner.js';
+import { init as runnerInit } from './ui/runner.js';
 import { sandboxBoot, sandboxParams } from './ui/sandbox.js';
 import { acctLoading, setAcctLoading } from './ui/screens/menu.js';
 import { playFlash } from './ui/turns.js';
 
 debugInit();
-// Each game's view (its screen, miniature, words, sounds and inputs), loaded in the background (December 2026: the first
-// load): the menu is drawn without them; a screen that draws a game waits for them (ui/render.js, games/index.js VIEWS).
-VIEWS.wait = Promise.all(Object.keys(GAMES).map(t => import(`./games/${t}/view.js`).then(v => { GAMES[t].view = v; })))
-  .then(() => { VIEWS.done = true; render(); })
-  .catch(e => { VIEWS.done = true; if (!chunkFailed(e && e.message || e)) devError('views', String(e && e.message || e)); render(); });   // (a view that failed to load: the rest play, the error logged)
+// CSS alone hides the wobble. Stop the SVG filter's own SMIL clock as well.
+const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const filter = document.getElementById('tboil')?.ownerSVGElement;
+if (motion && filter?.pauseAnimations) {
+  const sync = () => motion.matches ? filter.pauseAnimations() : filter.unpauseAnimations();
+  sync();
+  motion.addEventListener?.('change', sync);
+}
+// Import only the views a board, replay or visible preview needs. The game-only CSS loads alongside them.
+let triviaStarted = false;
+function prepareData(type) {
+  if ((!type || type === 'trivia') && !triviaStarted) { triviaStarted = true; loadTrivia(); }
+  if (!type || ['pool', 'golf', 'bowling', 'pinball'].includes(type)) loadPhysics();
+}
+initViews(async t => {
+  prepareData(t);
+  const [view] = await Promise.all([import(`./games/${t}/view.js`), loadGameStyles()]);
+  return view;
+}, (t, e) => {
+  const msg = String(e && e.message || e);
+  if (!chunkFailed(msg)) devError('views', t + ': ' + msg);
+}, () => { if (state.screen === 'menu') render(); }, prepareData);
 bullseyeInit();
 echoInit();
 fingerInit();
@@ -80,37 +98,28 @@ AI_CLOCK.now = () => performance.now();                      // the engine's com
 let configsAt = 0;
 function loadConfigs() {
   configsAt = Date.now();
-  fetchRunConfig();                                           // the runners' difficulty, for the squares to come
-  fetchBullsConfig();                                         // Bullseye's board, bullseye and sweep speeds, likewise
-  fetchWheelsConfig();                                        // Risky Spins' points, odds and target, likewise
-  fetchPlinkoConfig();                                        // Peg Drop's target, likewise
-  fetchPigConfig();                                           // Risky Rolls' die and target, likewise
-  fetchRoadsConfig();                                         // Roads' honeycomb, likewise
-  fetchOddConfig();                                           // Odd One Out's shade differences, likewise
-  fetchAttConfig('headcount', setHeadConfig); fetchAttConfig('flash', setFlashConfig); fetchAttConfig('snapshot', setSnapConfig);   // the attention games' difficulty, likewise
-  fetchAttConfig('skyhop', setHopConfig); fetchAttConfig('scoop', setScoopConfig); fetchAttConfig('pinball', setPinConfig);   // and the finger games'
-  fetchAttConfig('bowling', setBowlConfig);                       // Bowling's two taps' speeds
-  fetchAttConfig('tune', setTunes, true);                         // every mini-game's settings (Mini-game Settings: config/tune), likewise
-  fetchAttConfig('versions', setTuneVersions, true);              // and their settings versions (config/versions: a square is dealt under its game's own)
-  fetchAttConfig('ai', setAiWeights, true);                       // the Hard computer's weights (npm run tune-ai: config/ai), likewise
-  fetchAttConfig('anim', v => { setAnimSpeed(v && v.speed); setAnimFast(v && v.fast); setAnimFx(v && v.fx); }, true);   // the admin's Animation speed (everyone) and Speed mode's multiplier and effects (config/anim)
-  fetchAttConfig('lineup', setLineupCfg, true);
-  fetchAttConfig('news', setNews, true);                          // the admin's What's new message (config/news: ui/news.js, shown once a device over the main menu)
+  loadSettings([
+    ['clients', v => { const was = updateNeeded(); setClientMins(v); if (updateNeeded() !== was) render(); }, true],
+    ['tune', setTunes, true], ['versions', setTuneVersions, true], ['ai', setAiWeights, true],
+    ['anim', v => { setAnimSpeed(v && v.speed); setAnimFast(v && v.fast); setAnimFx(v && v.fx); }, true],
+    ['lineup', setLineupCfg, true], ['news', setNews, true], ['text', setGameText, true],
+    ['run', setRunConfig], ['bulls', setBullsConfig], ['wheels', setWheelsConfig],
+    ['plinko', setPlinkoConfig], ['pig', setPigConfig], ['roads', setRoadsConfig],
+    ['oddone', setOddConfig, false, 'odd'], ['headcount', setHeadConfig], ['flash', setFlashConfig],
+    ['snapshot', setSnapConfig], ['skyhop', setHopConfig], ['scoop', setScoopConfig],
+    ['pinball', setPinConfig], ['bowling', setBowlConfig],
+  ]);
   refreshNewsHistory();                                       // when the app returns to the foreground with What's new open
-  fetchAttConfig('text', setGameText, true);                      // every game's words as the admin edited them (config/text: core/gametext.js; the code's own where there is none, the last read kept for the next visit)                   // the Game lineup cards' backs as the admin edited them (config/lineup: ui/lineup.js)
-  fetchAttConfig('clients', v => { const was = updateNeeded(); setClientMins(v); if (updateNeeded() !== was) render(); }, true);   // the oldest version still allowed per platform (config/clients): below it, "Please update"
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !sandboxParams() && Date.now() - configsAt > 60000) loadConfigs(); });
 function boot() {
   paceInit();                                                 // the player's Animation setting, from this device (ui/pace.js; the account's follows a login)
   initPlatform();                                             // the app: links out of the game open in its own browser (net/platform.js)
   setClockTimer(setInterval(tick, 250));
-  if (sandboxParams()) { loadTrivia(); loadPhysics(); sandboxBoot(); return; }   // the admin's test play: one mini-game with the editor's settings (no live config, nothing saved or reported)
+  if (sandboxParams()) { prepareData(); sandboxBoot(); return; }   // the admin's test play: one mini-game with the editor's settings (no live config, nothing saved or reported)
   gateStart();                                                // staging: who this is, for the allowlist's gate (src/net/accounts.js)
   fetchReleases();                                            // which mini-games are released, before any match is set up
   loadConfigs();                                              // the admin's settings, for the squares to come
-  loadTrivia();                                               // the Trivia questions, for the match to come
-  loadPhysics();                                              // Matter.js and physics.js, for Mini Golf, Pool and Bowling
   takeTag();                                                  // a playtester's link (?t=sam): before the address is tidied below
   ownerLink(ok => { if (ok) { setMenuNote('This device is marked as yours'); render(); } });   // the owner link (?owner=<token>: net/owner.js): before the address is tidied below
   devShort();                                                 // (this device's short ID, for Settings: worked out once)
@@ -155,6 +164,6 @@ function openLink(url) {
   if (playLink(url) && !matchUnderway()) guardNew(openFind);
 }
 
-SND.load();                                                // renders the sounds now, in the background
+SND.load();                                                // menu sounds only, and only with sound on
 
 boot();

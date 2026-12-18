@@ -46,23 +46,32 @@ let aim = null;                                                    // this phone
 let src = null, hooked = false, skipped = null;
 const r3 = v => Math.round(v * 1000) / 1000;
 const clamp = v => (v <= 0 ? 0 : v >= 1 ? 1 : v), easeOut = v => { const k = clamp(v); return 1 - (1 - k) * (1 - k); }, easeIn = v => { const k = clamp(v); return k * k; }, easeIO = v => { const k = clamp(v); return k * k * (3 - 2 * k); };
+const gameOf = () => state.online?.game || state.stats?.id || state.squares;
 const live = () => {
   const sq = state.squares && state.squares[state.zoom], m = sq && sq.mini;
-  return aim && m && m.type === 'pint' && aim.sq === state.zoom && !state.flash && !state.done && !blocked() && src && src.mine ? m : null;
+  return state.screen === 'mini' && aim && m?.type === 'pint' && aim.game === gameOf() && aim.sq === state.zoom &&
+    aim.moves === state.moves && m.n[aim.p] === aim.n && !state.flash && !state.done && !blocked() && src?.mine ? m : null;
 };
 function label() {                                                 // the button follows the hold without a redraw of the screen
   const b = app && app.querySelector ? app.querySelector('.pntbtn') : null; if (!b || !aim) return;
   b.classList.toggle('held', aim.phase === 1); b.disabled = aim.phase >= 4;
 }
-function press() {
+function press(pointer = null) {
   const m = live(); if (!m || aim.phase !== 0) return false;
-  aim.phase = 1; aim.t0 = performance.now(); aim.tick = 0;
+  aim.phase = 1; aim.pointer = pointer; aim.t0 = performance.now(); aim.tick = 0;
   SND.play('pnGulp', { rate: 0.9 }); haptic('tap'); label(); go();
   return true;
 }
+function cancelHold() {
+  if (aim?.phase !== 1) return;
+  aim.phase = 0;
+  aim.pointer = null;
+  label();
+  go();
+}
 function release() {
   if (!aim || aim.phase !== 1) return false;
-  const m = live(); if (!m) { aim.phase = 0; label(); return false; }   // (the square was left mid-hold: that hold is not spent)
+  const m = live(); if (!m) { cancelHold(); return false; }
   aim.lv = r3(pintLevel(pintCfg(m), performance.now() - aim.t0)); aim.phase = 4; aim.t0 = performance.now();
   SND.play('pnStop'); haptic('tap'); label();
   attemptMove({ lv: aim.lv });                                     // (the move may redraw the screen at once and drop the aim: nothing of it is read after)
@@ -73,13 +82,27 @@ function hook() {
   if (hooked || !app || typeof app.addEventListener !== 'function') return;
   hooked = true;
   app.addEventListener('pointerdown', e => {
-    if (state.screen !== 'mini' || !runInputAt(e.target) || !(e.target.closest && e.target.closest('.pntfield.live, .pntbtn:not(:disabled)'))) return;
-    if (press()) { e.preventDefault(); ownPress(); }
+    if (state.screen !== 'mini' || e.button !== 0 || !runInputAt(e.target) || !(e.target.closest && e.target.closest('.pntfield.live, .pntbtn:not(:disabled)'))) return;
+    if (!press(e.pointerId)) return;
+    e.preventDefault();
+    try { app.setPointerCapture?.(e.pointerId); } catch (e) { /* the window still handles release */ }
+    ownPress();
   }, { passive: false });
-  const up = () => { release(); };
-  if (typeof window !== 'undefined' && window.addEventListener) { ['pointerup', 'pointercancel', 'blur'].forEach(ev => window.addEventListener(ev, up)); }
+  const holdingPointer = e => aim?.phase === 1 && aim.pointer === e.pointerId;
+  const withinGame = e => {
+    const r = app.querySelector('.g-pnt')?.getBoundingClientRect();
+    return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  };
+  window.addEventListener('pointermove', e => { if (holdingPointer(e) && !withinGame(e)) cancelHold(); });
+  window.addEventListener('pointerup', e => { if (holdingPointer(e)) { if (withinGame(e)) release(); else cancelHold(); } });
+  window.addEventListener('pointercancel', e => { if (holdingPointer(e)) cancelHold(); });
+  app.addEventListener('lostpointercapture', e => { if (holdingPointer(e)) cancelHold(); });
+  window.addEventListener('blur', cancelHold);
+  app.addEventListener('focusout', e => {
+    if (aim?.pointer === null && e.target.closest?.('.pntbtn')) cancelHold();
+  });
   app.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('.pntbtn')) { e.preventDefault(); if (!e.repeat) press(); } });
-  app.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('.pntbtn')) { e.preventDefault(); release(); } });
+  app.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('.pntbtn')) { e.preventDefault(); if (aim?.pointer === null) release(); } });
 }
 export const actions = { 'pint-hold': () => {} };                  // (the hold is the press and the release themselves, above: the click that ends it does nothing)
 
@@ -280,7 +303,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const c = pintCfg(mini), s = a && a.pn ? a.pn : null, own = !!s && ownMove(a), o = { view, locked, turn };
   const fin = !s && view && !!mini.last, who = d && !view && mini.last ? mini.last.next : turn, by = s ? s.by : fin ? mini.last.by : who, mine = !view && !locked && !s && !d;
   if (mine && aim && aim.phase === 4 && performance.now() - aim.t0 > PINV.stuck) aim = null;
-  if (mine && !(aim && aim.sq === state.zoom && aim.p === turn && aim.n === mini.n[turn])) aim = { sq: state.zoom, p: turn, n: mini.n[turn], phase: 0, t0: performance.now(), tick: 0, lv: 1 };
+  if (mine && !(aim && aim.game === gameOf() && aim.sq === state.zoom && aim.moves === state.moves && aim.p === turn && aim.n === mini.n[turn])) {
+    aim = { game: gameOf(), sq: state.zoom, moves: state.moves, p: turn, n: mini.n[turn], phase: 0, t0: performance.now(), tick: 0, lv: 1 };
+  }
   if (!mine && aim && s) aim = null;
   // An attempt made here was seen here: its flash starts at the release and ends with the verdict held, and the fresh pint where the turn is kept (the hold is not played again).
   const base = s && !own ? pintPre(s) : 0, said = base + PINT.settle;

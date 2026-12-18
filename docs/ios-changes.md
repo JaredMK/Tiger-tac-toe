@@ -1,0 +1,50 @@
+# Tic Tac Chaos iOS change log
+
+## 1.46.0 testing baseline
+
+The last known iOS build was **1.45.0** from [`162f88d2`](https://github.com/JaredMK/Tiger-tac-toe/commit/162f88d2). The last version recorded as publicly available was **1.44.0**. Check App Store Connect before selecting the public notes. If the store is still on 1.44.0, include the earlier batch below as well. Its [source range](https://github.com/JaredMK/Tiger-tac-toe/compare/517330e5...162f88d2) uses the last repository revision before the 1.45 version bump as a proxy for the 1.44 archive.
+
+Use the [staging site](https://staging.tictacchaos.com) for web checks. On the Mac, run `npm run ios:update -- staging --open` for iPhone checks. In the app, the footer of **Report a problem** identifies the build under test.
+
+## Changes since the 1.45.0 build
+
+Playtest each row on iPhone where it affects the app. Admin controls, server migrations, and web-only changes can be tested on staging web.
+
+| Area | Changes and what to test |
+|---|---|
+| Start and learn | Clearer match goal on the first screen, a Sea Battle opening suggestion and a reminder that each turn is one move and progress stays on the square. Start as a guest on a clean device. Open the highlighted square, play once, return to the board and finish a match. Repeat on the smallest supported screen. |
+| Loading and audio | The board can load its own game views independently of the full catalog. Startup config reads and audio preparation are reduced, and Reduce Motion suppresses the animated title filter. Try a first match on slow Wi-Fi, History and replays, several unfamiliar squares, sound off/on and offline Play Computer. |
+| Online switching and resume | A delayed refresh from an old Daily game cannot replace the game currently open. Live match presence comes back after reconnecting on the menu. Hold a live game via **Go home**, background and foreground, reconnect before the normal deadline and resume. Switch between two Daily games rapidly and confirm the visible board, opponent and submitted move are for the same game. |
+| Daily links and account switching | A cold Daily push waits for the relevant game. Held live resumes, preferences and Premium updates belong to their account. Open a notification from a terminated app. Switch accounts with a live game held and check the second account can play its own Daily games and sees its own membership. Reopen the same Daily match repeatedly to check that callbacks do not stack. |
+| Notifications | One game account owns each iPhone installation token. On staging, sign in as A, disconnect and sign out, then reconnect and sign in as B. Use controlled test accounts to check that A’s future alerts no longer reach this iPhone, that B’s alerts and badge arrive, and that opt-outs still hold. Apple can still deliver an alert that it had already queued before the switch. |
+| Matchmaking and results | Simultaneous Daily Random seekers get one match each. Rated finishes for a shared account are recorded once each. Exercise two simultaneous seekers and overlapping Daily finishes, including a lost connection and retry. Confirm rating, tally, history and both players’ final records agree. |
+| Five Letters | A missed last guess leaves the opponent able to play. Both out means a draw. Guesses left appear as hearts. New online deals offer Five Letters only when both clients are 1.46.0 or later. Try two new builds and then a new build against an older one. An already-running game can still show the old explanation in the older binary. |
+| Split It / Shape Split | Slide off the play area during a pint hold to cancel. In Shape Split, lift off the mat to redraw. A cut of 20/80 or worse, or a miss, offers **Redraw** and **Use cut**. Test a 99/1 cut, cancel and confirm separately, then make a normal cut. A canceled attempt spends no move. |
+| Rematch and stats | A new local match clears the last match’s timing, opening-pick and match-point counters. Finish two matches in a row and inspect the second game’s comeback, winning lines and opener statistics. My Stats includes X/O records and winning lines. Profiles show the top five friends and the player’s head-to-head record in one line. |
+| Match recovery and reports | A stalled initial connection reconnects or shows an error. If an accepted move fails to appear, the client reads the record again. **Report a problem** warms up when opened and the server alerts on new reports. Try interrupting Wi-Fi before entry and after a move. Verify the report appears in the admin log. [Match loading](https://github.com/JaredMK/Tiger-tac-toe/commit/2371ee12) · [Move recovery and reports](https://github.com/JaredMK/Tiger-tac-toe/commit/8a6b20bc) |
+| Menu and Coin Flip | Game lineup appears on every full menu, including a signed-in device with no completed match. Coin Flip uses the coins themselves to show the tally. The iPhone app link on web menu/results and the Safari App Store banner are web-only. |
+| What’s New | Settings and the pop-up link to 30 days of updates. Dismiss a post and read it in history. Correct a previous post via **Admin → Settings → What's new → History → Edit**. Confirm the text changes without a repeat pop-up or push. Taking down the current post removes it from the player list. [Archive change](https://github.com/JaredMK/Tiger-tac-toe/commit/9d7bab65) |
+| Premium and voting | Admin grants, early lifetime membership and Apple purchases are independent. Settings offers iOS monthly and lifetime purchase and restore when available. Check the iPhone SE ballot layout, vote changes and scroll position, card flips, playtest both ballots, and return to a held computer game. Test the Premium gate, PRO badge, and **Your look** with 25 accessories in five tabs. Keep the public switch Hidden and follow the [Apple sandbox checklist](premium-sandbox.md). |
+| Admin and operations | Test dashboard search, What’s New/Premium jump links, report visibility, server retention work, and Growth’s first-run steps and platform-retention labels. Compare **All platforms** with the web and iOS filters. These controls and backend deploys can be tested without rebuilding the iPhone app. |
+
+[Full commit history since the 1.45.0 build](https://github.com/JaredMK/Tiger-tac-toe/compare/162f88d2...staging)
+
+## Earlier batch to include if updating from 1.44.0
+
+| Area | Changes and what to test |
+|---|---|
+| Mini-games | Admin-only **Stop Watch** and **Page Turner**, including their scoring and perfect results. Fish Frenzy has a joystick and keeps drag controls. Tank Duel resets fuel when a later turn begins. Block Drop settles blocks above cleared rows before returning to the board. Bingo labels and emphasizes your card. Pool Soccer shows remaining shots, Brick Break centers its time bar, and Flood has grid size and growth-only options. Takeover’s early clinch setting defaults to off. |
+| Board and reactions | The board shades squares by who leads, shows your color while you move, and carries reactions through live and Daily games. Test opening a previously unseen reaction after being away and confirm the bubble stays clear of the player’s name. |
+| Results, profiles and settings | The result screen presents rating, head-to-head and squares together. Quick profile opens over the board and returns to the match. Stats clarify shutouts and comebacks, show ratings, and use clearer digits. Blocked players moved to Friends, and the build/device ID moved to **Report a problem**. |
+| Lineup and nearby flows | New releases show in the computer checklist and keep their badge for a week. Player search replies serially. The first What’s New pop-up supports optional iOS alerts and an admin delivery history. |
+| Leaderboard and operations | Test weekly date ranges, weekly win percentage, all-time visibility after a rated game, hide-by-username in admin, and the weekly per-pair limit setting. The leaderboard launch switch still controls player visibility. Other changes include the staging-only simulator, faster deploys, selectable computer strength in admin Test play, and safer `ios:update` handling of an open Xcode session. |
+
+## App Store release-note draft
+
+Online games reconnect more reliably, and switching between Daily matches is smoother. The first match gives clearer guidance. You can catch up on recent updates any time in Settings. This update also brings a faster start, clearer game stats, and ways to cancel accidental cuts and holds.
+
+Use the earlier batch to add board, reaction, and mini-game improvements if this update is going out directly from 1.44.0. Mention Premium, weekly voting, accessories, and the leaderboard only when their public switches are on.
+
+## Maintenance
+
+Until the next iOS build is submitted, add every staged behavior change to this file with a short test. Group related revisions into the existing rows. Record the submitted build’s version and commit here when it becomes the next baseline, and keep the previous section for the release record.

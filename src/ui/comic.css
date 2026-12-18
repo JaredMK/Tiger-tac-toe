@@ -179,6 +179,8 @@ main.scr.cc { overflow: clip; }
 .cc .ccpals .pal .pc { width: 100%; height: 100%; animation: bob 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
 .cc .ccpals .pal.O .pc { animation-delay: -.9s; }
 .cc .ccpals .bub { animation-delay: .5s; }
+.cc.menu.first .ccpals { gap: 5px; margin-bottom: 12px; }
+.cc.menu.first .ccpals .bub { padding: 7px 6px 5px; font-size: 17px; letter-spacing: .03em; text-align: center; text-wrap: balance; }
 .cc .menu-card > .pn { height: clamp(58px, calc(10 * var(--u)), 78px); }
 /* Your turn (December 2026, in place of "Who's playing?": ui/screens/menu.js turnCard): a white skewed card like the in-game
    menu's Play (.pmjump), a pulsing red dot, who and the time left, and a red Play; only while a daily game waits on this player. */
@@ -716,7 +718,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 
 /* ----- the guided first match's coach (ui/onboard.js coachLine): a flat speech bubble in the board's foot (information) ----- */
 .board-scr .foot .coach { flex: 1; min-width: 0; position: relative; padding: 5px 12px; background: #fff; border: 2.5px solid var(--ink); border-radius: 16px;
-  font: 700 14px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); text-align: center; animation: coachin .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+  font: 700 14px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); text-align: center; text-wrap: balance; animation: coachin .3s cubic-bezier(.3, 1.4, .5, 1) both; }
 .board-scr .foot .coach b { font: 400 16px/1 'Bangers', sans-serif; letter-spacing: .04em; margin-right: 4px; }
 .board-scr .foot .coach::before { content: ''; position: absolute; left: 50%; top: -9px; width: 14px; height: 14px; margin-left: -7px; background: #fff; border-left: 2.5px solid var(--ink); border-top: 2.5px solid var(--ink); transform: rotate(45deg); }
 @keyframes coachin { from { opacity: 0; transform: translateY(6px) scale(.96); } }
@@ -1010,17 +1012,17 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
    nothing overflows the screen less its safe areas; "Continue match" or Find Match adds a panel). Taps stay 44px or more. ----- */
 .scr.menu.cc[data-fit] { padding-top: calc(var(--pad) + 50px); padding-bottom: 6px; }
 .scr.menu.cc[data-fit] .menu-card { gap: 10px; }
-.scr.menu.cc[data-fit] .ccpals { margin: -8px 0 -2px; }
+.scr.menu.cc[data-fit] .ccpals { margin: 0 0 18px; }   /* room for the tilted tag above Play! */
 .scr.menu.cc[data-fit] .ccpals .pal { width: 44px; height: 44px; }
 .scr.menu.cc[data-fit] .menu-card > .pn { height: 54px; }
 .scr.menu.cc[data-fit] .menu-foot .credit { min-height: 40px; }
 .scr.menu.cc[data-fit="2"] .title .ttop, .scr.menu.cc[data-fit="3"] .title .ttop, .scr.menu.cc[data-fit="4"] .title .ttop { font-size: 38px; }
 .scr.menu.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .title .chaos { width: min(210px, 62vw); margin: -8px auto -10px; }
 .scr.menu.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .menu-card > .pn { height: 50px; }
-.scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccpals { display: none; }   /* (the pals and their bubble are decoration: folded away before any control shrinks further) */
+.scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .ccpals .pal { display: none; }   /* keep the first match instructions */
 .scr.menu.cc:is([data-fit="3"], [data-fit="4"]) .menu-card { gap: 9px; }
 .scr.menu.cc[data-fit="4"] .title .ttop { font-size: 32px; }
-.scr.menu.cc[data-fit="4"] .title .chaos { width: min(160px, 50vw); margin: -6px auto -8px; }
+.scr.menu.cc[data-fit="4"] .title .chaos { width: min(140px, 50vw); margin: -6px auto -8px; }  /* SE with Your turn and the app link */
 .scr.menu.cc[data-fit="4"] .menu-card > .pn { height: 46px; }
 .scr.menu.cc[data-fit="4"] .menu-card { gap: 7px; }   /* (the fullest menu, logged in with Daily games and an online match under way, on a 320x568 phone) */
 .scr.menu.cc[data-fit="4"] .menu-card > .pn > b { font-size: 24px; }

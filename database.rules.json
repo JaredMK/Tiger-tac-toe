@@ -1,5 +1,6 @@
 {
   "rules": {
+    "pushOwners": { ".indexOn": ["uid"] },
     "rooms": {
       ".indexOn": [
         "created",
@@ -10,6 +11,8 @@
         ".validate": "$code.matches(/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/)",
         ".read": "auth != null && (data.child('players/X/uid').val() === auth.uid || data.child('players/O/uid').val() === auth.uid)",
         ".write": "auth != null && !newData.exists() && data.child('host').val() === auth.uid && data.child('status').val() === 'lobby'",
+        "series": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true" },
+        "status": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && newData.val() === 'over'" },
         "players": {
           "$side": {
             ".write": "auth != null && $side.matches(/^[XO]$/) && !newData.exists() && data.child('uid').val() === auth.uid && root.child('rooms').child($code).child('status').val() === 'lobby'",
@@ -137,6 +140,7 @@
     "users": {
       ".read": "auth != null && auth.token.admin === true",
       "$uid": {
+        ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && data.child('username').exists()",
         ".read": "auth != null && auth.uid === $uid"
       }
     },
@@ -148,7 +152,7 @@
     "prefs": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && data.child('lb').val() === newData.child('lb').val()",
         "anim": {
           ".validate": "newData.isString() && (newData.val() === 'normal' || newData.val() === 'speed')"
         },
@@ -162,7 +166,8 @@
           ".validate": "newData.isBoolean()"
         },
         "lb": {
-          ".validate": "false"
+          ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true",
+          ".validate": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && newData.isBoolean()"
         },
         "challenge": {
           ".validate": "newData.isString() && (newData.val() === 'everyone' || newData.val() === 'friends' || newData.val() === 'none')"
@@ -253,7 +258,15 @@
         "rating"
       ]
     },
+    "lbRev": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+      }
+    },
+    "skill": { "$uid": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true" } },
+    "lbPair": { "$wk": { "$pair": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)" } } },
     "lbAll": {
+      "$uid": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true" },
       ".read": "auth != null",
       ".indexOn": [
         "elo"
@@ -262,6 +275,7 @@
     "lbWeek": {
       ".read": "auth != null",
       "$wk": {
+        "$uid": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true" },
         ".indexOn": [
           "w"
         ]
@@ -269,11 +283,13 @@
     },
     "lbMine": {
       "$uid": {
+        ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true",
         ".read": "auth != null && auth.uid === $uid"
       }
     },
     "history": {
       "$uid": {
+        ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true",
         ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true)",
         ".indexOn": [
           "date"
@@ -282,6 +298,7 @@
     },
     "oppStats": {
       "$uid": {
+        ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true",
         ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true)"
       }
     },
@@ -291,7 +308,14 @@
         "pub/ended"
       ],
       "$id": {
+        ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && !data.exists() && newData.child('pub/mode').val() === 'daily'",
+        "dl": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && !newData.exists()" },
         "pub": {
+          "final": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true" },
+          "result": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true" },
+          "recorded": {
+            ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && data.child('claim').isString() && data.child('claim').val() === newData.child('claim').val() && !data.child('done').exists() && newData.child('done').val() === true"
+          },
           ".read": "auth != null && (data.child('players/X/uid').val() === auth.uid || data.child('players/O/uid').val() === auth.uid)"
         },
         "sides": {
@@ -302,6 +326,7 @@
       }
     },
     "gpresence": {
+      ".indexOn": ["dropAt"],
       "$id": {
         ".read": "auth != null && (root.child('games').child($id).child('pub/players/X/uid').val() === auth.uid || root.child('games').child($id).child('pub/players/O/uid').val() === auth.uid)",
         "$side": {
@@ -393,6 +418,7 @@
     },
     "active": {
       "$uid": {
+        ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && !newData.exists()",
         ".read": "auth != null && auth.uid === $uid"
       }
     },
@@ -400,6 +426,7 @@
       ".read": "auth != null && auth.token.admin === true"
     },
     "mfacts": {
+      ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true",
       ".read": "auth != null && auth.token.admin === true"
     },
     "finds": {
@@ -1006,11 +1033,13 @@
       }
     },
     "dailyDue": {
+      "$id": { ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true" },
       ".indexOn": ["at"]
     },
     "dailyQueue": {
       ".indexOn": ["at"],
       "$uid": {
+        ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && data.exists() && !newData.exists()",
         ".read": "auth != null && auth.uid === $uid"
       }
     },
@@ -1018,6 +1047,10 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "$game": {
+          ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true",
+          "seek": {
+            ".validate": "newData.val() === (root.child('dailyQueue').child($uid).child('ticket').exists() ? root.child('dailyQueue').child($uid).child('ticket').val() : root.child('dailyQueue').child($uid).child('at').val())"
+          },
           "seen": {
             ".write": "auth != null && auth.uid === $uid && data.parent().exists()",
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"

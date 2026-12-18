@@ -11,7 +11,7 @@
 //                                                              room the match runs in), declined, cancelled, expired, failed
 //   chIndex/{id} = { from, to, exp }                           the sweep's list (by exp)
 //   playerReports/{id} = { at, by, byName, who, whoName, why, note, where, ch? }   the admin's list (admin.html, Players)
-//   pushTokens/{uid}/{key} = { t, p, at }                      the app's notification tokens (the server's alone)
+//   pushOwners/{token hash} = { uid, t, p, at, gen, ... }                      the app's notification tokens (the server's alone)
 //   prefs/{uid}/challenge = 'everyone' | 'friends' | 'none'    who may challenge this player (Settings; none: everyone)
 // Every one is read by its owner alone (the reports by the admin) and written only here.
 const CHALLENGE_MS = 5 * 60 * 1000;                 // a live challenge: answered within five minutes or gone
@@ -111,7 +111,7 @@ function pushText(kind, name, x) {
   if (kind === 'friended') return { title: 'New friend', body: `${n} accepted your friend request.` };
   return { title: 'Tic Tac Chaos', body: n };
 }
-// A notification token as the app sends it (FCM's: letters, numbers and a few marks), and its key under pushTokens/.
+// A notification token as the app sends it (FCM's: letters, numbers and a few marks), stored only on the server.
 const tokenOk = t => typeof t === 'string' && t.length >= 20 && t.length <= 4096 && /^[A-Za-z0-9_:\-.]+$/.test(t);
 
 module.exports = {

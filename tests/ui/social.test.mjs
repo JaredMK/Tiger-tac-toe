@@ -255,7 +255,7 @@ test('accepting a daily challenge: the sides drawn at once, the game entered fro
   const C = await import('../../src/net/connect.js'), was = C.call, fb0 = C.fb;
   const { renderIntro } = await import('../../src/ui/screens/find.js');
   const deep = () => new Proxy(function () {}, { get: (t, k) => (k === 'then' ? undefined : deep()), apply: () => deep() });
-  C.setFb({ auth: {}, m: deep(), db: {} });
+  C.setFb({ uid: 'me', auth: { currentUser: { uid: 'me' } }, m: deep(), db: {} });
   signIn(); S.setSocial({ chIn: { c9: { from: 'u7', name: 'Alex', at: T, exp: T + 120000, kind: 'daily' } } });
   let release; const calls = [];
   C.setCall((name, data) => { calls.push([name, data]); return new Promise(ok => { release = ok; }); });
@@ -267,8 +267,8 @@ test('accepting a daily challenge: the sides drawn at once, the game entered fro
     const html = renderIntro();
     assert.match(html, /Drawing sides/, 'the reveal comes up before the server answers');
     assert.match(html, /Jared/); assert.match(html, /Alex/);
-    release({ ok: true, game: 'gDaily1', side: 'O', daily: true }); await p;
-    assert.equal(state.online && state.online.game, 'gDaily1', 'into the game from the answer');
+    release({ ok: true, game: 'gDaily01', side: 'O', daily: true }); await p;
+    assert.equal(state.online && state.online.game, 'gDaily01', 'into the game from the answer');
     assert.equal(state.online.me, 'O'); assert.equal(state.online.mode, 'daily');
     assert.match(renderIntro(), /Drawing sides/, 'still drawing while the game loads');
   } finally { C.setCall(was); C.setFb(fb0); state.online = null; state.screen = 'friend'; }

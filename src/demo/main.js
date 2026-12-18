@@ -9,7 +9,7 @@ import { setTuneVersions, setTunes } from '../core/tune.js';
 import { AI_CLOCK } from '../core/ai.js';
 import { setAiWeights } from '../core/aiw.js';
 import { setAnimFast, setAnimFx, setAnimSpeed } from '../core/timer.js';
-import { GAMES, VIEWS } from '../games/index.js';
+import { initViews } from '../ui/views.js';
 import { SND, init as soundInit } from '../audio/sound.js';
 import { freshVisit } from '../net/matchmaking.js';
 import { setReleases } from '../net/releases.js';
@@ -31,9 +31,7 @@ const VIEW = {
   hilo: () => import('../games/hilo/view.js'), c4: () => import('../games/c4/view.js'), claw: () => import('../games/claw/view.js'),
   split: () => import('../games/split/view.js'), bump: () => import('../games/bump/view.js'), hangman: () => import('../games/hangman/view.js'),
 };
-VIEWS.wait = Promise.all(Object.keys(GAMES).map(t => (VIEW[t] ? VIEW[t]() : Promise.reject(new Error('the demo has no view for ' + t))).then(v => { GAMES[t].view = v; })))
-  .then(() => { VIEWS.done = true; render(); })
-  .catch(e => { console.error('[demo] a game view did not load:', e && e.message); VIEWS.done = true; render(); });
+initViews(t => VIEW[t](), (t, e) => console.error('[demo] a game view did not load:', t, e));
 
 // The settings this build was made with (production's, as of the build: scripts/build-demo.js): applied once, here, for every
 // square dealt; nothing is ever read from a database.

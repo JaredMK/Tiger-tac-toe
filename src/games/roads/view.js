@@ -1,27 +1,10 @@
 // Roads: the screen, the miniature, the move's words and sounds, and the inputs.
 import { PLACE_MS } from '../shared/placement.js';
-import { roadGeom, roadLongest, setRoadsConfig } from './rules.js';
-import { FIREBASE_CONFIG, configured } from '../../net/connect.js';
-import { KEY } from '../../ui/config.js';
+import { roadGeom, roadLongest } from './rules.js';
 import { N, isYou, mv, state, waitLine } from '../../ui/app.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { thumbArt } from '../../ui/thumbs.js';
 
-// The honeycomb's size for new squares (config/roads, the admin's dashboard): read at every start, kept for the next visit.
-const ROADS_KEY = KEY + '.roadscfg';
-export function fetchRoadsConfig() {
-  try { const v = JSON.parse(localStorage.getItem(ROADS_KEY) || 'null'); if (v && typeof v === 'object') setRoadsConfig(v); } catch (e) { /* none kept */ }
-  if (!configured()) return;
-  const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
-  const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/config/roads.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/config/roads.json`;
-  try {
-    fetch(url).then(r => (r.ok ? r.json() : null)).then(v => {
-      if (!v || typeof v !== 'object') return;
-      setRoadsConfig(v);
-      try { localStorage.setItem(ROADS_KEY, JSON.stringify(v)); } catch (e) { /* no storage: read again next visit */ }
-    }).catch(() => {});
-  } catch (e) { /* offline: as last known */ }
-}
 // Roads: a honeycomb (7 hexagons, or the admin's smaller 4), its corners and the edges between them (an older
 // square: 4x4 dots and their 24 lines). A tap on an open edge is the move: the road is laid from the end that joins
 // the mover's roads (land: its click, the count by the name turning over, the longest road's glow reaching it), then

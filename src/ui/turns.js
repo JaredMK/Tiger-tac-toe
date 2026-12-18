@@ -1,5 +1,6 @@
 // The turn flow on screen: the computer's turn (think, zoom, play), the result shown and dismissed.
-import { VIEWS, viewOf } from '../games/index.js';
+import { loadViews, squareTypes } from './views.js';
+import { viewOf } from '../games/index.js';
 import { endFlash, leaveSquare, playMove } from '../core/board.js';
 import { playerName } from '../core/match.js';
 import { SND, backSounds, matchEndSound, moveSounds } from '../audio/sound.js';
@@ -55,11 +56,16 @@ export function turnAlert(prev, stamped) {
 // question still being worked out, whose answer is then dropped.
 export function cpuStop() {
   clearTimeout(cpuTimer); setCpuTimer(null); setCpuPlan(null);
-  thinkGen++; thinking = false; thinkCancel();
+  thinkGen++; waitForBoard++; thinking = false; thinkCancel();
 }
+let waitForBoard = 0;
 export function scheduleCpu() {
   clearTimeout(cpuTimer); setCpuTimer(null);
-  if (!VIEWS.ready) { VIEWS.wait.then(() => scheduleCpu()); return; }   // (the games' views still loading, the first seconds of a visit: its move once they are in)
+  const generation = ++waitForBoard;
+  if (cpuTurn() || (state.sc && ['board', 'mini'].includes(state.screen))) {
+    const wait = loadViews(squareTypes(state.squares));
+    if (wait) { wait.then(() => { if (generation === waitForBoard) scheduleCpu(); }); return; }
+  }
   chaosStep();                                                   // Super Chaos: the round's own steps (ui/chaos.js)
   if (thinking) return;
   if (!cpuTurn() || state.flash || state.done || state.confirm || menuOpen || explainT || joinAsk || repActive() || mmIntro) return;   // (mmIntro: the side reveal is up; its close asks again)   // (repActive: its inputs are playing; the replay makes the move when they are done)

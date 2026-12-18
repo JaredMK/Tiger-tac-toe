@@ -6,7 +6,11 @@ const S = require('../../functions/statsRules.js');
 const T = Date.parse('2026-12-10T17:00:00Z');
 
 test('the events and steps the server takes', () => {
-  assert.ok(S.checkDev({ dev: 'd1234567890ab', ev: 'step', step: 'claim' }, T));
+  for (const step of ['play', 'tap', 'move', 'claim', 'own']) {
+    const result = S.checkDev({ dev: 'd1234567890ab', ev: 'step', step }, T);
+    assert.equal(result.ev.step, step);
+    assert.equal(result.k, 'f' + step);
+  }
   assert.equal(S.checkDev({ dev: 'd1234567890ab', ev: 'step', step: 'nope' }, T), null);
   assert.equal(S.checkDev({ dev: 'd1234567890ab', ev: 'act', act: 'spam', o: 'abcdef12' }, T), null);
   assert.equal(S.checkDev({ dev: 'd1234567890ab', ev: 'act', act: 'invite', ch: 'fax', o: 'abcdef12' }, T).ev.ch, undefined);

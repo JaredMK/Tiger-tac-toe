@@ -208,6 +208,29 @@ test('three claimed squares in a row win the match', () => {
   assert.equal(L.playMove(st, 3, 2).ok, false);
 });
 
+test('consecutive local matches start their own clocks, pick numbers and first match point', () => {
+  const st = L.newMatch(null, { games: ['ttt'] });
+  const move = (i, m, at) => {
+    assert.ok(L.playMove(st, i, m, null, { at }).ok);
+    L.endFlash(st);
+  };
+  for (const i of [0, 1, 2]) st.squares[i].mini = oneMove();
+  move(0, 0, 1000); move(3, 0, 2000); move(1, 0, 3000); move(3, 1, 4000); move(2, 0, 5000);
+  assert.deepEqual([st.winner, st.mp, st.mpn, st.picks, st.lastAt], ['X', 'X', 3, 4, 5000]);
+  assert.ok(L.startMatch(st));
+  assert.deepEqual([st.mp, st.mpn, st.at0, st.lastAt, st.picks], [null, null, null, null, 0]);
+  assert.deepEqual(st.sqlog, []);
+  for (const i of [4, 5]) st.squares[i].mini = oneMove();
+  move(8, 0, 90000);
+  assert.deepEqual([st.at0, st.lastAt, st.squares[8].k, st.squares[8].ms, st.squares[8].s0], [90000, 90000, 1, 0, 0]);
+  move(4, 0, 91000); move(8, 1, 92000); move(5, 0, 93000);
+  assert.deepEqual([st.mp, st.mpn, st.picks, st.sqlog[1].e], ['O', 4, 3, 3000]);
+  L.resignLocal(st, 'X');
+  assert.equal(st.resigned, 'X');
+  assert.ok(L.startMatch(st));
+  assert.equal(st.resigned, null, 'a later finish must not be logged as a resignation');
+});
+
 test('every main-board line is detected', () => {
   for (const line of L.LINES) {
     const st = L.newMatch(lcg(3));

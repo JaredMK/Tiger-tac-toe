@@ -11,6 +11,40 @@ E.setPhysics(require('../physics.js'));
 const WEB = { v: E.CLIENT_VERSION, p: 'web' };
 const OLD = { v: '0.9.0', p: 'web' };                 // older than every game's minVersion (none is below 1.0.0)
 
+test('Five Letters needs both clients to support last-guess lockout, without blocking other games', () => {
+  const v = E.minVersionOf('wordle'), [major, minor] = v.split('.').map(Number);
+  const ios = { v, p: 'ios' }, prior = { v: `${major}.${minor - 1}.0`, p: 'ios' };
+  const games = ['hilo', 'wordle'];
+  assert.deepEqual(E.clientTypes(games, [WEB, ios], {}), games);
+  assert.deepEqual(E.clientTypes(games, [WEB, prior], {}), ['hilo']);
+  assert.deepEqual(E.clientTypes(games, [prior], {}), ['hilo'], 'a bot match checks the human alone');
+  assert.deepEqual(E.clientTypes(games, [ios, { ...prior, p: 'web' }], {}), ['hilo'], 'a cached page also counts');
+  assert.equal(E.needsUpdate(prior, null), false);
+});
+
+test('Five Letters: an online record from before the gate keeps its guesses, claims and server rules on resume', () => {
+  const rng = E.makeRng('resume-wordle'), st = E.newMatch(rng, { games: ['wordle'] });
+  const miss = { by: 'X', word: 'SLATE', marks: E.wordleMarks('SLATE', 'CRANE') };
+  st.squares[0] = { owner: null, mini: { type: 'wordle', limit: 2, word: 'CRANE', guesses: [miss] } };
+  // The old last-miss loss awarded O a square without a correct guess. Its result must stand.
+  const last = { by: 'X', word: 'MOUNT', marks: E.wordleMarks('MOUNT', 'CRANE') };
+  st.squares[1] = { owner: 'O', mini: { type: 'wordle', limit: 2, word: 'CRANE', guesses: [miss, last] } };
+  st.turn = 'X';
+  const rec = E.parseMatch(E.packMatch(E.matchRecord(st)));
+  assert.deepEqual(E.lackedTypes(WEB, rec.state), []);
+  const out = E.applyOnlineMove(rec, 'X', 0, 'MOUNT', rng);
+  assert.equal(out.ok, true);
+  assert.equal(out.entries[0].note, 'out');
+  assert.equal(out.rec.state.squares[0].owner, null);
+  assert.equal(out.rec.state.squares[0].mini.word, undefined);
+  const resumed = E.parseMatch(E.packMatch(out.rec));
+  assert.equal(E.wordleLeft(resumed.state.squares[0].mini, 'X'), 0);
+  const win = E.applyOnlineMove(resumed, 'O', 0, 'CRANE', rng);
+  assert.equal(win.ok, true);
+  assert.equal(win.rec.state.squares[0].owner, 'O');
+  assert.deepEqual(win.rec.state.squares[1], st.squares[1]);
+});
+
 test('lackedTypes: a match dealt for this client lacks nothing; an unknown mini-game, or one newer than the client, is lacked, in a square or in the match\'s list', () => {
   const st = E.newMatch(E.makeRng('cv'), { games: ['ttt', 'c4', 'hilo'] });
   assert.deepEqual(E.lackedTypes(WEB, st), []);

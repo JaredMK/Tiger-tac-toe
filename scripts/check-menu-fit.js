@@ -19,12 +19,12 @@ srv.listen(0, '127.0.0.1', async () => {
   for (const [name, w, h, sat, sab] of PHONES) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     await ctx.addInitScript(([t, b]) => {
-      try { localStorage.setItem('tiger-tac-toe.v4.onboard', JSON.stringify({ done: true, quiet: true, n: 9, speed: true })); } catch (e) { /* (none) */ }
       document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = `:root { --sat: ${t}px !important; --sab: ${b}px !important; }`; document.head.appendChild(s); });
     }, [sat, sab]);
     const p = await ctx.newPage();
-    for (const [cont, find] of [[false, false], [true, false], [true, true]]) {
-      await p.goto(url); await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
+    for (const [cont, find, first] of [[false, false, true], [false, false], [true, false], [true, true]]) {
+      if (!first) await p.evaluate(() => localStorage.setItem('tiger-tac-toe.v4.onboard', JSON.stringify({ done: true, quiet: true, n: 9, speed: true })));
+      await p.goto(url); await p.waitForSelector(first ? '[data-act="first-go"]' : '[data-act="cpu-go"]', { timeout: 20000 });
       if (cont && !(await p.$('main.menu [data-act="games"]:not([disabled])'))) {
         await p.click('[data-act=\"cpu-go\"]'); await p.waitForSelector('[data-act="start"]'); await p.click('[data-act="start"]');
         await p.waitForTimeout(800);
@@ -41,6 +41,11 @@ srv.listen(0, '127.0.0.1', async () => {
       });
       const r = await p.evaluate(([sat, sab]) => {
         const H = innerHeight, W = innerWidth, out = [];
+        if (document.querySelector('.firstgo')) {
+          const bubble = document.querySelector('.ccpals .bub')?.getBoundingClientRect();
+          if (!bubble?.height || bubble.left < 0 || bubble.right > W) out.push('missing or clipped first match instructions');
+          else if (bubble.bottom >= document.querySelector('.firstgo .ptag').getBoundingClientRect().top) out.push('Play tag over instructions');
+        }
         const els = [...document.querySelectorAll('main.menu [data-act], main.menu .menu-foot a')].filter(e => e.offsetParent);
         const rs = els.map(e => ({ e: e.dataset.act || e.className, r: e.getBoundingClientRect() }));
         for (const { e, r } of rs) if (r.top < sat - 0.5 || r.bottom > H - sab + 0.5 || r.left < -0.5 || r.right > W + 0.5) out.push(`${e} outside (${Math.round(r.top)}-${Math.round(r.bottom)} of ${sat}-${H - sab})`);
@@ -51,9 +56,9 @@ srv.listen(0, '127.0.0.1', async () => {
         if (document.scrollingElement.scrollHeight > H + 1) out.push('the page scrolls');
         return { out, acts: rs.map(x => x.e).join(' '), fit: (document.querySelector('main.menu') || {}).dataset.fit || 0 };
       }, [sat, sab]);
-      console.log(`${r.out.length ? 'FAIL' : 'ok  '} ${name} ${w}x${h} ${cont ? 'a game held' : 'nothing held'}${find ? ' + counts' : ''} (fit ${r.fit})${r.out.length ? ': ' + r.out.join('; ') : ''}`);
+      console.log(`${r.out.length ? 'FAIL' : 'ok  '} ${name} ${w}x${h} ${first ? 'first visit' : cont ? 'a game held' : 'nothing held'}${find ? ' + counts' : ''} (fit ${r.fit})${r.out.length ? ': ' + r.out.join('; ') : ''}`);
       if (r.out.length) bad++;
-      if ((r.out.length || process.env.MENU_ALL) && process.env.MENU_SHOTS) { await p.screenshot({ path: path.join(process.env.MENU_SHOTS, `${name.replace(/\W+/g, '_')}-${cont ? 'held' : 'plain'}${find ? '-counts' : ''}.png`) }); }
+      if ((r.out.length || process.env.MENU_ALL) && process.env.MENU_SHOTS) { await p.screenshot({ path: path.join(process.env.MENU_SHOTS, `${name.replace(/\W+/g, '_')}-${first ? 'first' : cont ? 'held' : 'plain'}${find ? '-counts' : ''}.png`) }); }
     }
     await ctx.close();
   }

@@ -3,7 +3,7 @@ import { MODE_TUNE } from '../../core/race.js';
 
 export const info = { name: 'Five Letters',       hint: 'Guess the hidden 5-letter word' };
 export const release = 'released';   // the default (the admin's dashboard can change it)
-export const minVersion = '1.14.0';   // (1.14.0: the first version with its rules as they are now, December 2026 audit; was 1.0.0); the oldest client version that has this game (core/client.js: Find Match and friend rooms deal it only when both players' clients do)
+export const minVersion = '1.46.0';   // Earlier iOS builds award the square to the opponent on a last miss. Gate new deals for both players.
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const superChaos = true;   // Super Chaos: dealt in simultaneous rounds
 export const explainer = { name: 'Five Letters', play: "Guess a 5-letter word. Green: right spot. Blue: wrong spot. Grey: not in the word.", win: "Guess the word first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw." };   // ({limit}: its setting, TUNE below)

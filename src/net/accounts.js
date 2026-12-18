@@ -4,7 +4,7 @@ import { ownerAuto } from './owner.js';
 import { PLATFORM } from './platform.js';
 import { PROVIDERS, appleRevoke, providerSignIn, providerSignOut } from './auth.js';
 import { NET_MS, call, configured, connectStep, fb, loadFirebase, setConnectWhy, warm } from './connect.js';
-import { enterMatched, holdResume, search, startSearch, stopSearch } from './matchmaking.js';
+import { enterMatched, holdResume, resumeAccount, search, startSearch, stopSearch } from './matchmaking.js';
 import { hostRoom } from './room.js';
 import { fetchReleases, fetchStagingMode } from './releases.js';
 import { clearStats, refreshStats } from './statscache.js';
@@ -20,7 +20,7 @@ import { challengeKind, listenSocial, socialReset } from './social.js';
 import { dailyClearCache, dailyReset, listenDaily, openDaily } from './daily.js';
 import { showNotice } from './moves.js';
 import { guardNew } from '../ui/input.js';
-import { pushStart, pushStop } from './push.js';
+import { pushAccount, pushStart, pushStop } from './push.js';
 import { gearReset, setMyGear } from './gear.js';
 import { proReset } from './pro.js';
 export let acct = { user: null, profile: null, active: null, ready: false };   // the logged-in player (user null: a guest)
@@ -150,6 +150,8 @@ export async function connectQuiet() {
 // again: listen afresh even to the same account (staging's gate, once its flag is on: the listeners refused before it).
 export function onAuthUser(u, again) {
   if (!fb || !fb.auth) return;
+  resumeAccount(u && u.uid);
+  pushAccount(u && !u.isAnonymous ? u.uid : null);
   if (GATED && !again) gateUser(u);                   // staging: is this account on the allowlist?
   if (!u) { fb.authM.signInAnonymously(fb.auth).catch(() => {}); return; }   // logged out: a guest again, for friend games
   fb.uid = u.uid;
@@ -169,16 +171,19 @@ export function onAuthUser(u, again) {
   if (uid && !again) track({ ev: 'login' });                     // a login (or a returning one) for the stats
   if (!uid && (state.screen === 'login' || state.screen === 'username')) return;   // a guest session starting: nothing on these screens changes
   if (uid) {
-    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, 'users/' + uid), s => { acct.profile = s.val(); acct.ready = true; cacheMe(uid, acct.profile); if (acct.profile && acct.profile.username) { refreshStats(false); pushStart(openFriends, false); } afterAccount(); render(); }, () => {}));
-    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, 'active/' + uid), s => { acct.active = s.val(); onActive(); render(); }, () => {}));
-    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `prefs/${uid}`), s => applyAccountPrefs(s.val()), () => {}));
-    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `premium/${uid}`), s => {
-      const membership = s.val();
+    const me = acct;
+    const listen = (path, apply) => acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `${path}/${uid}`), s => {
+      if (acct === me && fb.auth.currentUser?.uid === uid) apply(s.val());
+    }, () => {}));
+    listen('users', profile => { acct.profile = profile; acct.ready = true; cacheMe(uid, profile); if (profile?.username) { refreshStats(false); pushStart(openFriends, false); } afterAccount(); render(); });
+    listen('active', active => { acct.active = active; onActive(); render(); });
+    listen('prefs', applyAccountPrefs);
+    listen('premium', membership => {
       acct.premium = premiumOf(membership);
       acct.applePremium = premiumOf({ ...membership?.sources?.apple, via: 'apple' });
       render();
-    }, () => {}));
-    acctUnsubs.push(fb.m.onValue(fb.m.ref(fb.db, `gear/${uid}`), s => { setMyGear(s.val()); render(); }, () => {}));
+    });
+    listen('gear', gear => { setMyGear(gear); render(); });
     syncAccountPremium();
     for (const off of listenSocial(uid)) acctUnsubs.push(off);
     for (const off of listenDaily(uid)) acctUnsubs.push(off);   // the daily games' list (net/daily.js)   // friends, requests, challenges, blocks, the challenge setting (net/social.js)   // the Settings (sound, volume, animation, vibration): the account's, else this device's put on it (ui/settings.js)
@@ -402,7 +407,7 @@ export async function saveUsername() {
 // sign-in starts (net/connect.js warm: at most every 8 minutes, nothing waited for).
 export function warmAccount() { if (fb && fb.fns) warm(['claimUsername']); }
 export async function logout() {
-  stopSearch();
+  stopSearch(); holdResume(null); dailyReset();
   await pushStop();
   if (fb && fb.auth) await fb.authM.signOut(fb.auth).catch(() => {});
   await providerSignOut();

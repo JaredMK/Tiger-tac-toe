@@ -1,22 +1,17 @@
 // The runner framework (Dash, Lane Rush, Flap, Chopper): the run in real time, its inputs, the canvas
 // and the result bars.
+import { viewOf } from '../games/index.js';
 import { liveRun } from '../net/live.js';
-import { RUN, RUNT, RUN_TYPES, runCourse, runJump, runLane, runRelease, runLimit, runReplayTo, runReplayer, runResult, runStart, runStep, runStepOf, runUnlog, setRunConfig } from '../games/shared/runner.js';
-import { drawCave } from '../games/chopper/view.js';
-import { drawDash } from '../games/dash/view.js';
+import { RUN, RUNT, RUN_TYPES, runCourse, runJump, runLane, runRelease, runLimit, runReplayTo, runReplayer, runResult, runStart, runStep, runStepOf, runUnlog } from '../games/shared/runner.js';
 import { FLAP } from '../games/flap/rules.js';
-import { drawFlap } from '../games/flap/view.js';
-import { drawLane } from '../games/lane/view.js';
 import { SND, ownPress } from '../audio/sound.js';
 import { haptic } from '../net/platform.js';
 import { finishSvg, tokSvg } from './thumbs.js';
-import { FIREBASE_CONFIG, configured } from '../net/connect.js';
 import { attemptMove } from '../net/moves.js';
 import { blocked } from '../net/room.js';
 import { N, REDUCED, app, cpuPlays, state, waitLine } from './app.js';
 import { shownSq } from './chaos.js';
 import { clockLeft } from './clock.js';
-import { KEY } from './config.js';
 import { fxAt, fxAttr } from './fx.js';
 import { lateAt } from './progress.js';
 import { render } from './render.js';
@@ -32,20 +27,6 @@ import { banner, jolt, runEvents, runOverlay } from './runfx.js';
 // result (runPre: how long that takes; the result and the bar's growth wait for it). The difficulty
 // comes from config/run in the database (the admin's dashboard), fetched at every start and kept for
 // the next visit.
-const RUN_KEY = KEY + '.runcfg';
-export function fetchRunConfig() {
-  try { const v = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); if (v && typeof v === 'object') setRunConfig(v); } catch (e) { /* none kept */ }
-  if (!configured()) return;
-  const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
-  const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/config/run.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/config/run.json`;
-  try {
-    fetch(url).then(r => (r.ok ? r.json() : null)).then(v => {
-      if (!v || typeof v !== 'object') return;
-      setRunConfig(v);
-      try { localStorage.setItem(RUN_KEY, JSON.stringify(v)); } catch (e) { /* no storage: read again next visit */ }
-    }).catch(() => {});
-  } catch (e) { /* offline: as last known */ }
-}
 export const fmtM = n => Math.round(n).toLocaleString('en-US');
 // The run under way on this phone: the square, the player, the engine's sim, and the phase: 'count'
 // (3-2-1), 'run', 'crash' (the tumble or spin-out playing), 'finish' (the flourish). at: when the phase
@@ -264,7 +245,8 @@ function runFrameDraw(cv, sim, rd, now, bar) {   // bar: a run under way or repl
   if (W < 2 || H < 2) return;
   c.save();
   jolt(c, W, H, sim, rd, now);                                                   // (a crash kicks the scene; the words and the time bar over it stay still)
-  (sim.type === 'dash' ? drawDash : sim.type === 'flap' ? drawFlap : sim.type === 'chopper' ? drawCave : drawLane)(c, W, H, sim, rd, now);
+  const view = viewOf(sim.type);
+  (sim.type === 'dash' ? view.drawDash : sim.type === 'flap' ? view.drawFlap : sim.type === 'chopper' ? view.drawCave : view.drawLane)(c, W, H, sim, rd, now);
   c.restore();
   runOverlay(c, W, H, sim, rd, now, runColours());
   if (rd && rd.phase === 'run' && now - rd.at < 700) banner(c, W, H, 'GO!', rd, now, runColours(), 0.42, (now - rd.at - 580) / 120);   // the count's last word, as the run starts

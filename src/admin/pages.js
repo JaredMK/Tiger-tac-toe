@@ -124,7 +124,7 @@ export function overview(ctx) {
 // ---------- Players: people and their devices together; a row opens the person ----------
 export function players(ctx) {
   const d0 = X.dayNum(ctx.S.from), d1 = X.dayNum(ctx.S.to);
-  const seen = ctx.S.people().filter(p => [...p.days].some(n => n >= d0 && n <= d1) || (p.joined && ctx.S.inT(p.joined)) || (p.kind === 'account' && p.last && ctx.S.inT(p.last)));
+  const seen = ctx.S.people().filter(p => [...ctx.S.daysOf(p)].some(n => n >= d0 && n <= d1) || (p.joined && ctx.S.inT(p.joined)) || (p.kind === 'account' && p.last && ctx.S.inT(p.last)));
   return `${filterBar(ctx)}${kpis(ctx, ['active', 'played', 'newPlayers', 'newAccounts', 'sessions', 'sessionLen'])}
     <div class="card"><h2>Active players per day</h2>${activeChart(ctx)}</div>
     <div class="card"><h2>Players</h2>${peopleTable(ctx, 'people', seen, { note: 'Everyone seen in the range: an account with every device it has signed in on, or a guest by their device. Sessions and matches are counted in the range. Tap a row for the person.' })}</div>
@@ -276,12 +276,13 @@ export function gameStats(ctx, t) {
 export function growth(ctx) {
   const S = ctx.S, cell = (n, of) => (n == null ? '<span class="dim">not yet</span>' : `${n}${of ? ` <small class="dim">${pct(n / of)}</small>` : ''}`);
   const coCols = [C('day', 'First seen', r => r.day), C('n', 'New players', r => r.n, { num: true, html: r => drillLink(ctx, 'co:' + r.day, `First seen ${r.day}`, 'people', r.people) })]
-    .concat([['tap', 'First tap', 'fTap'], ['move', 'First move', 'fMove'], ['claim', 'First claim', 'fClaim'], ['finished', 'Finished a match', 'fFinished'], ['second', 'Second match', 'fSecond']].map(([k, l, d]) => C(k, l, r => r[k], { num: true, html: r => cell(r[k], r.n), tip: X.tip(d) })))
+    .concat(Object.entries(X.FUNNEL).map(([k, id]) => C(k, X.label(id), r => r[k], { num: true, html: r => cell(r[k], r.n), tip: X.tip(id) })))
     .concat(X.RETAIN.map(k => C('d' + k, 'D' + k, r => r['d' + k], { num: true, html: r => cell(r['d' + k], r.n), tip: X.tip('d' + k) })));
   const srcCols = [C('tag', 'Source', r => r.tag), C('people', 'New players', r => r.people.length, { num: true, html: r => drillLink(ctx, 'src:' + r.tag, `Source ${r.tag}: new players`, 'people', r.people) }),
     C('signups', 'New accounts', r => r.signups.length, { num: true, html: r => drillLink(ctx, 'srcA:' + r.tag, `Source ${r.tag}: new accounts`, 'people', r.signups) })];
-  return `${filterBar(ctx)}${kpis(ctx, ['newPlayers', 'newAccounts', 'd1', 'd7', 'd30', 'w1'])}
-    <div class="grid2"><div class="card"><h2>First run</h2>${funnel(ctx, ['fOpened', 'fTap', 'fMove', 'fClaim', 'fFinished', 'fSecond'])}<p class="note">The people first seen in the range, and how many of them reached each step at least once.</p></div>
+  return `${filterBar(ctx)}${kpis(ctx, ['newPlayers', 'newAccounts', 'd1', 'd1Same', 'd1Other', 'd7', 'd30', 'w1'])}
+    <p class="note">With a platform selected, new players first visited there and retention counts returns there. The D1 split uses known first platforms. A return on both counts as same. Other-platform returns require a linked account.</p>
+    <div class="grid2"><div class="card"><h2>First run</h2>${funnel(ctx, ['fOpened', ...Object.values(X.FUNNEL)])}<p class="note">Each step counts new players who reached it at least once, even in a later match. Older versions did not track Play! or wins by the player. A claim seen can belong to either side.</p></div>
       <div class="card"><h2>Invites</h2>${funnel(ctx, ['invitesSent', 'inviteOpens', 'inviteJoins', 'inviteDone'])}${kpis(ctx, ['rematches', 'shares'])}</div>
       <div class="card" id="askCard"><h2>Create an account</h2>${funnel(ctx, ['askShown', 'askTap', 'askMade'])}${kpis(ctx, ['askConv', 'askNo', 'madeOther'])}<p class="note">The prompt guests see on a result screen, and the accounts made after a tap on it.</p></div></div>
     <div class="card"><h2>Sources</h2>${T.html('sources', srcCols, X.sourceRows(S), ctx.ts('sources', { sort: { k: 'people', dir: -1 } }), { note: 'A link with ?t=name (tictacchaos.com/?t=reddit) tags whoever first opens the game with it. (none): no tag.' })}</div>

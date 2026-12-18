@@ -193,7 +193,7 @@ function checkDev(d, t) {
     ev.msg = d.msg.replace(/[^\x20-\x7e]/g, '?').slice(0, 160);
     if (match()) { ev.m = d.mode; ev.g = d.g; }
     k = (d.ev === 'audio' ? 'a' : 'x') + d.o;
-  } else if (d.ev === 'step') {                                   // a first-run step (tap, move, claim): once per device (its key)
+  } else if (d.ev === 'step') {                                   // a first-run step: once per device (its key)
     if (!STEPS.includes(d.step)) return null;
     ev.step = d.step; k = 'f' + d.step;
   } else if (d.ev === 'act') {                                    // a rematch, share or invite event (counted per day: actUpdates)
@@ -269,7 +269,7 @@ function reportText(r, who, env) {
 
 // The first-run steps and the events a phone reports (devlog 'step' and 'act'): the funnel, retention, invites and shares
 // are worked out from the devices' events by the dashboard (src/admin/metrics.js).
-const STEPS = ['tap', 'move', 'claim'];
+const STEPS = ['play', 'tap', 'move', 'claim', 'own'];   // claim: any player's stamp (including older clients), own: this player's stamp
 const ACTS = ['rematch', 'share', 'invite', 'invite-open', 'invite-join', 'invite-done', 'acct-shown', 'acct-no', 'acct-tap', 'acct-made'];   // (acct-*: a guest's "Create an account" prompt on the results, shown, Not now, tapped; and an account made, ch 'prompt' after a tap on it, else 'other')
 const CHANNELS = ['share', 'copy', 'prompt', 'other'];
 const dayNum = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;

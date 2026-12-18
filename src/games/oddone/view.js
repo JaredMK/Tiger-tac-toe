@@ -1,12 +1,10 @@
 // Odd One Out: the screen, the miniature, the move's words and sounds, and the inputs.
-import { ODD, setOddConfig } from './rules.js';
+import { ODD } from './rules.js';
 import { tune } from '../../core/tune.js';
 import { SND } from '../../audio/sound.js';
-import { FIREBASE_CONFIG, configured } from '../../net/connect.js';
 import { attemptMove } from '../../net/moves.js';
 import { blocked } from '../../net/room.js';
 import { N, REDUCED, cpuPlays, esc, mv, state, zoomedType } from '../../ui/app.js';
-import { KEY } from '../../ui/config.js';
 import { fxAttr } from '../../ui/fx.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { ownMove } from '../../ui/haptics.js';
@@ -14,21 +12,6 @@ import { QUIZ, qMark, qPick, quizPips, quizPoint } from '../../ui/quiz.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { render } from '../../ui/render.js';
 
-// Odd One Out's shade differences (config/oddone, the admin's dashboard): likewise.
-const ODD_CFG_KEY = KEY + '.oddcfg';
-export function fetchOddConfig() {
-  try { const v = JSON.parse(localStorage.getItem(ODD_CFG_KEY) || 'null'); if (v && typeof v === 'object') setOddConfig(v); } catch (e) { /* none kept */ }
-  if (!configured()) return;
-  const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
-  const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/config/oddone.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/config/oddone.json`;
-  try {
-    fetch(url).then(r => (r.ok ? r.json() : null)).then(v => {
-      if (!v || typeof v !== 'object') return;
-      setOddConfig(v);
-      try { localStorage.setItem(ODD_CFG_KEY, JSON.stringify(v)); } catch (e) { /* no storage: read again next visit */ }
-    }).catch(() => {});
-  } catch (e) { /* offline: as last known */ }
-}
 // Odd One Out: the grid waits greyed, with a Reveal button. Reveal shows the shades and starts the
 // 5 seconds (a bar runs down): a tap is the move, and no tap in time counts as wrong. From Reveal the
 // player stays in the square (no Board button) until the pick goes in; a reload carries on the same

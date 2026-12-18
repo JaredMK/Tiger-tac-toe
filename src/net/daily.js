@@ -5,7 +5,8 @@
 // resignation (Your games); the in-game menu's Resign is. Never a live layer, never the 2-minute offline rule (the server's).
 import { fb, call, bounce, connected, restGet } from './connect.js';
 import { connectQuiet } from './accounts.js';
-import { enterGame, holdResume, resumable } from './matchmaking.js';
+import { enterGame, heldSeat, holdResume, resumable } from './matchmaking.js';
+import { showNotice } from './moves.js';
 import { closeSeat, presenceDown, stopLobby, stopListening } from './room.js';
 import { KEY } from '../ui/config.js';
 import { setMenuOpen, setMenuStep, setMenuNote, commit, state } from '../ui/app.js';
@@ -14,9 +15,9 @@ import { render } from '../ui/render.js';
 
 export const DAILY_KEEP_MS = 14 * 86400 * 1000;
 export let daily = {};                                        // game id -> its entry
-let uidNow = null;
+let uidNow = null, openRequest = 0;
 export let seeking = null;                                    // Daily Random: { at } while this player waits in the queue (dailyQueue/{uid})
-export function dailyReset() { daily = {}; uidNow = null; seeking = null; }
+export function dailyReset() { daily = {}; uidNow = null; seeking = null; openRequest++; snaps++; }
 // The list fast (December 2026, Jared: a "your move" notification, then the app opened, and Active Games took a few seconds
 // to say so): (1) the last list read is kept on the device (KEY.daily, this account's alone) and shown the moment the
 // account is known, before the database has answered; (2) whenever the app comes back in front, the list is read at once
@@ -49,7 +50,7 @@ function wireFront() {
   wired = true;
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !uidNow || !fb) return;
-    if (!state.online && connected) bounce();                  // (in a match, or with no connection, connect.js bounces it already)
+    if (!state.online && !heldSeat() && connected) bounce();   // (in a match, or with no connection, connect.js bounces it already)
     dailyFresh();
   });
 }
@@ -58,8 +59,8 @@ export function listenDaily(uid) {
   const c = listCache(uid);
   if (c && !Object.keys(daily).length) daily = c;             // (shown at once; the database's answer replaces it)
   wireFront();
-  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { snaps++; listGot(s.val()); }, () => {}),
-    fb.m.onValue(fb.m.ref(fb.db, `dailyQueue/${uid}`), s => { seeking = s.val() || null; render(); }, () => {})];
+  return [fb.m.onValue(fb.m.ref(fb.db, `daily/${uid}`), s => { if (uid !== uidNow) return; snaps++; listGot(s.val()); }, () => {}),
+    fb.m.onValue(fb.m.ref(fb.db, `dailyQueue/${uid}`), s => { if (uid !== uidNow) return; seeking = s.val() || null; render(); }, () => {})];
 }
 // Daily Random (December 2026): the next player waiting, or the queue. Paired: into the game at once. Waiting: back to
 // Active Games, where "Looking for an opponent" stands with Cancel until someone comes (a push tells them, 'dpaired').
@@ -87,7 +88,7 @@ export async function dailySeek() {
     const r = await call('dailySeek', {});
     seekBusy = false;
     if (r && r.ok && r.paired && r.game) { if (seeking && seeking.soon) seeking = null; if (onMenus()) await openDailySoon(r.game); else render(); return; }
-    if (r && r.ok && r.waiting) { render(); return; }
+    if (r && r.ok && r.waiting) { if (!seekPaired()) render(); return; }   // the listener may have the pairing already
     seeking = was; setMenuNote(SEEK_WHY[r && r.reason] || "Couldn't join the queue. Try again."); if (state.screen === 'dseek') state.screen = 'human'; commit();
   } catch (e) { seekBusy = false; seeking = was; setMenuNote((e && e.details && e.details.update) ? SEEK_WHY.update : 'No connection. Try again.'); if (state.screen === 'dseek') state.screen = 'human'; commit(); }
 }
@@ -99,8 +100,9 @@ export async function dailyUnseek() {
 // A game just made (a daily code joined, Daily Random paired, a challenge accepted): its entry reaches this phone's list a
 // moment after the server answers; wait for it (3 s at most), then open it.
 export async function openDailySoon(id) {
+  const req = ++openRequest, from = state.online, screen = state.screen;
   for (let k = 0; k < 20 && !daily[id]; k++) await new Promise(ok => setTimeout(ok, 150));
-  return openDaily(id);
+  if (req === openRequest && from === state.online && screen === state.screen) return openDaily(id);
 }
 const list = () => Object.entries(daily || {}).map(([id, g]) => Object.assign({ id }, g || {}));
 export const now = () => Date.now();
@@ -145,19 +147,35 @@ export function agoText(t, at) {
 // made: { side } for a game the server has just made and named this player's side in its answer (an accepted challenge,
 // December 2026): opened at once, never waiting for its entry to reach this phone's list.
 export async function openDaily(id, made) {
-  const g = daily[id];
-  if (!g && !made) { if (!(await connectQuiet())) return; }
-  const e = made && !daily[id] ? { side: made.side, seq: 0, seen: 0 } : daily[id];
-  if (!e || (e.side !== 'X' && e.side !== 'O')) { setMenuNote('That game is no longer there.'); state.screen = 'games'; commit(); return; }
+  const req = ++openRequest, from = state.online, screen = state.screen;
+  const current = () => req === openRequest && from === state.online && (from || screen === state.screen);
+  const fail = msg => {
+    if (from) { showNotice(msg, 2600); return; }
+    setMenuNote(msg); state.screen = 'games'; commit();
+  };
+  if (from && !isDailyMatch() && !state.winner) return;
+  if (typeof id !== 'string' || !/^[-\w]{8,40}$/.test(id)) return fail('That game is no longer there.');
+  const ok = await connectQuiet();
+  if (!current()) return;
+  if (!ok) return fail('Daily games need an internet connection.');
+  const uid = uidNow || fb.uid;
+  const sameUser = () => uid && (!uidNow || uidNow === uid) && fb.uid === uid && fb.auth.currentUser?.uid === uid;
+  if (!sameUser()) return;
+  let e = daily[id] || (made && { side: made.side, seq: 0, seen: 0 });
+  // A notification can arrive before the list's first snapshot. Read just this account's entry.
+  if (!e) {
+    let entry;
+    try { entry = (await fb.m.get(fb.m.ref(fb.db, `daily/${uid}/${id}`))).val(); }
+    catch (err) { if (!daily[id]) { if (current() && sameUser()) fail('Daily games need an internet connection.'); return; } }
+    if (!current() || !sameUser()) return;
+    e = daily[id] || entry;
+    if (entry && !daily[id] && ['X', 'O'].includes(entry.side)) { daily[id] = entry; listKeep(); }
+  }
+  if (!e || (e.side !== 'X' && e.side !== 'O')) return fail('That game is no longer there.');
   if (state.online && state.online.kind === 'mm' && state.online.game === id) { state.screen = 'board'; commit(); return; }
   if (resumable && resumable.game && resumable.game !== id) { setMenuNote('Finish your live match first: it is in Active Games.'); state.screen = 'games'; commit(); return; }   // (a live match held for Resume is never dropped by opening a daily game: its clock is running)
   if (isDailyMatch()) leaveDaily(true);                        // (another daily game on screen: let go of it, nothing lost)
-  if (!(await connectQuiet())) { setMenuNote('Daily games need an internet connection.'); commit(); return; }
-  enterGame(id, e.side);
-  const o = state.online;
-  o.mode = 'daily'; o.matchId = id;                            // (the moves since I last looked play back, condensed: room.js applyMatch from `seen`)
-  o.shownSeq = Number.isInteger(e.seen) && e.seen <= (e.seq || 0) ? e.seen : Math.max(0, (e.seq || 0) - 1);
-  state.screen = 'board'; commit();
+  enterGame(id, e.side, e);
 }
 // Seen: the moves played back here (net/room.js showLatest), written once a second at most.
 let seenAt = 0, seenVal = {};

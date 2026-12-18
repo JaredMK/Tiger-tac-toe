@@ -1,14 +1,12 @@
 // Bullseye: the screen, the miniature, the move's words and sounds, and the inputs.
 import { r3 } from '../../core/util.js';
-import { BULLS, BULLT, bullsAim, bullsCircle, bullsConfig, bullsGeom, bullsPeriod, bullsPeriodY, bullsPlan, bullsPoint, bullsRing, bullsWave, setBullsConfig } from './rules.js';
+import { BULLS, BULLT, bullsAim, bullsCircle, bullsConfig, bullsGeom, bullsPeriod, bullsPeriodY, bullsPlan, bullsPoint, bullsRing, bullsWave } from './rules.js';
 import { tune } from '../../core/tune.js';
 import { SND, ownPress } from '../../audio/sound.js';
-import { FIREBASE_CONFIG, configured } from '../../net/connect.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
 import { blocked, moveWait } from '../../net/room.js';
 import { app, cpuPlays, N, NT, REDUCED, state, waitLine } from '../../ui/app.js';
-import { KEY } from '../../ui/config.js';
 import { fx, fxAt } from '../../ui/fx.js';
 import { pressTime } from '../../ui/press.js';
 import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
@@ -346,21 +344,6 @@ export function miniature(mini, final) {
   const dots = dartsOf(mini).filter(([, x, y]) => Math.hypot(x - AT[0], y - AT[1]) <= c.board * 1.25).map(([p, x, y]) => `<circle class="tbd ${p}" cx="${(30 + (x - AT[0]) * s).toFixed(1)}" cy="${(30 + (y - AT[1]) * s).toFixed(1)}" r="3.4"/>`).join('');
   return `<div class="tbull" aria-label="Bullseye: X ${pts.X}, O ${pts.O} of ${goal} points"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" class="tbs"/><circle cx="30" cy="30" r="24" class="tbo"/><circle cx="30" cy="30" r="${(c.mid * s).toFixed(1)}" class="tbb"/><circle cx="30" cy="30" r="${Math.max(3.5, c.bull * s).toFixed(1)}" class="tbu"/>${dots}</svg>`
     + `<div class="tbpts">${['X', 'O'].map(p => `<div class="tr ${p}"><b class="${p}">${p}</b><span>${Math.min(goal, pts[p])}</span></div>`).join('')}</div></div>`;
-}
-// The board's rings (config/bulls, the admin's dashboard): fetched at every start and kept for the next visit.
-const BULLS_KEY = KEY + '.bullscfg';
-export function fetchBullsConfig() {
-  try { const v = JSON.parse(localStorage.getItem(BULLS_KEY) || 'null'); if (v && typeof v === 'object') setBullsConfig(v); } catch (e) { /* none kept */ }
-  if (!configured()) return;
-  const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
-  const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/config/bulls.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/config/bulls.json`;
-  try {
-    fetch(url).then(r => (r.ok ? r.json() : null)).then(v => {
-      if (!v || typeof v !== 'object') return;
-      setBullsConfig(v);
-      try { localStorage.setItem(BULLS_KEY, JSON.stringify(v)); } catch (e) { /* no storage: read again next visit */ }
-    }).catch(() => {});
-  } catch (e) { /* offline: as last known */ }
 }
 
 // Its own controls (data-act): the taps come from the press itself (pointerdown, bullsTap); the click after it does nothing.
