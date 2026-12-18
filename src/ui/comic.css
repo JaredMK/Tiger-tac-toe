@@ -1458,5 +1458,5 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 /* Your record against the player whose profile is on show (December 2026, ui/screens/profile.js h2hCard) */
 .cc .pcard.ph2h { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px; margin-bottom: 8px; text-align: center; }
 .cc .pcard.ph2h > small { font: 700 14px/1.2 'Comic Neue', sans-serif; text-transform: uppercase; letter-spacing: .03em; color: #4a3f36; overflow-wrap: anywhere; }
-.cc .pcard.ph2h > b { font-size: 30px; line-height: 1.05; padding-top: 3px; }
+.cc .pcard.ph2h > b { font-size: 26px; line-height: 1.05; padding-top: 3px; }
 .cc .pcard.ph2h > span { font: 400 14px/1.2 'Comic Neue', sans-serif; color: #4a3f36; overflow-wrap: anywhere; }

@@ -182,7 +182,8 @@ test("someone else's profile: your record against them at the top; X and O and t
   const ps = { n: 3, ln: { 0: 2, 6: 1 }, lw: 3 };
   P.setProf({ uid: 'u9', own: false, user: { username: 'Riley', joined: 1, wins: 3, losses: 1, sides: { X: { wins: 2, losses: 1 }, O: { wins: 1 } }, ps, pso: ps }, h2h: { wins: 4, losses: 2, draws: 1 }, view: 'online', back: 'menu' });
   const html = P.renderProfile();
-  assert.match(html, /<div class="pcard ph2h"[^>]*><small>You vs Riley<\/small><b>4–2–1<\/b><span>7 games · You lead 4–2<\/span><\/div>/);
+  assert.match(html, /<div class="pcard ph2h"[^>]*><small>You vs Riley<\/small><b>You lead 4–2<\/b><\/div>/);
+  assert.doesNotMatch(html, /7 games/);
   assert.ok(html.indexOf('class="pcard ph2h"') < html.indexOf('class="pcard rec'), 'at the top, before their record');
   assert.match(html, /aria-label="As X: 3 games, 2 won, 1 lost, 0 drawn, 67% won"/);
   assert.match(html, /aria-label="As O: 1 game, 1 won, 0 lost, 0 drawn, 100% won"/);

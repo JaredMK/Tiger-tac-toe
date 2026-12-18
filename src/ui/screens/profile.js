@@ -202,9 +202,10 @@ export function topFriends(p, n = TOP_FRIENDS) { return friendsByGames(p).slice(
 // finished online matches, read with their profile. Shown at the top of their page.
 function h2hCard(p, name) {
   if (!p.h2h) return '';
-  const h = p.h2h, n = h.wins + h.losses + h.draws;
-  const lead = !n ? 'No games together yet' : h.wins > h.losses ? `You lead ${h.wins}–${h.losses}` : h.losses > h.wins ? `${esc(name)} leads ${h.losses}–${h.wins}` : `All square ${h.wins}–${h.losses}`;
-  return `<div class="pcard ph2h" aria-label="Your record against ${esc(name)}: ${h.wins} won, ${h.losses} lost, ${h.draws} drawn"><small>You vs ${esc(name)}</small><b>${h.wins}–${h.losses}${h.draws ? '–' + h.draws : ''}</b><span>${n ? `${n} game${n === 1 ? '' : 's'} · ` : ''}${lead}</span></div>`;
+  // One line (Jared, December 2026): "You lead 4–2" or "You trail 4–2", the bigger number first; no line under it.
+  const h = p.h2h, n = h.wins + h.losses + h.draws, hi = Math.max(h.wins, h.losses), lo = Math.min(h.wins, h.losses);
+  const line = !n ? 'No games yet' : h.wins > h.losses ? `You lead ${hi}–${lo}` : h.losses > h.wins ? `You trail ${hi}–${lo}` : `All square ${hi}–${lo}`;
+  return `<div class="pcard ph2h" aria-label="Your record against ${esc(name)}: ${h.wins} won, ${h.losses} lost, ${h.draws} drawn"><small>You vs ${esc(name)}</small><b>${line}</b></div>`;
 }
 // A profile. Your own: the hub (Game History, Stats, Friends, each with its taste under it, then the account row).
 // Someone else's: their buttons, the public record and their stats; their game history and opponents are theirs to see
