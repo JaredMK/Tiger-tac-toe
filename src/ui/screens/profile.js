@@ -129,14 +129,14 @@ export function renderProfGear() {
   const ghost = inner => `<svg class="pc pO gghost" viewBox="0 0 100 100" aria-hidden="true"><circle class="ol" cx="50" cy="50" r="32"/><circle class="fl" cx="50" cy="50" r="32"/>${inner}</svg>`;
   const card = id => {
     const it = GEAR_ITEMS[id], on = look[it.spot] === id;
-    return `<button class="gcard${on ? ' on' : ''}" data-act="gear-set" data-item="${id}"${dis} role="radio" aria-checked="${on}" aria-label="${it.name}">${ghost(gearSvg('O', { [it.spot]: id }))}<b>${it.name}</b></button>`;
+    return `<button class="gcard${on ? ' on' : ''}" data-act="gear-set" data-item="${id}"${dis} role="radio" aria-checked="${on}" aria-label="${it.name}">${ghost(gearSvg('O', { [it.spot]: id }))}</button>`;
   };
   // A tab a class (hat, glasses, neck, hands, shoes; December 2026, five pieces each: one class on show at a time, so
   // the page still fits a screen), a dot on a tab whose class is worn; under them that class's cards, None first: one
   // of the six is always the pick.
   const s = GEAR_SPOTS.includes(gearTab) ? gearTab : GEAR_SPOTS[0];
   const tabs = `<div class="gtabs" role="tablist" aria-label="Accessory type">${GEAR_SPOTS.map(t => `<button class="gtab${t === s ? ' on' : ''}" role="tab" aria-selected="${t === s}" data-act="gear-tab" data-spot="${t}"${look[t] ? ` aria-label="${SPOT_NAMES[t]}, wearing ${GEAR_ITEMS[look[t]].name}"` : ''}><b>${SPOT_NAMES[t]}</b>${look[t] ? '<i class="gdot" aria-hidden="true"></i>' : ''}</button>`).join('')}</div>`;
-  const row = `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('')}<b>None</b></button>${gearIds(s).map(card).join('')}</div>`;
+  const row = `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('<path class="gno" d="M24 76 L76 24"/>')}</button>${gearIds(s).map(card).join('')}</div>`;
   return page(toHub(p), 'Your look', '',
     `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="grows">${tabs}${row}</div>${prem ? '' : '<p class="bub gearhint gearprem">Go premium to dress up your X and O.</p>'}`, 'profgear');
 }
@@ -230,7 +230,7 @@ export function renderProfile() {
         <div class="pcard rec phrec p4c" aria-label="vs Human">${fourStats(p, hum, true)}</div></section>
       <section class="phsec" aria-label="Friends">${go(panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 }))}
         <div class="popps phfriend">${tops.length ? tops.map((r, i) => oppBtn(r, i + 1, i === 0 && r.games ? 'most played' : '')).join('') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>
-      ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${go(panel('prof-gear', `Your look${isPremium() ? '<i class="prembadge">★ Premium</i>' : ''}`, { cls: 'g', k: 3, aria: isPremium() ? 'Your look, premium' : '' }))}
+      ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${go(panel('prof-gear', 'Your look<i class="prembadge">★ Premium</i>', { cls: 'g', k: 3, aria: isPremium() ? 'Your look, premium' : 'Your look, a premium feature' }))}
         <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}</div></section>` : ''}`;
   } else {
     const loc = localOf(p, u, false);
