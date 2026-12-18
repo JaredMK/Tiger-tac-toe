@@ -69,9 +69,9 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   const at = t => { const i = html.indexOf(t); assert.ok(i >= 0, t); return i; };
   const order = ['data-act="prof-hist"', 'class="hlist phrecent"', 'data-act="prof-stats"', 'class="pcard rec phrec p4c"', 'data-act="prof-friends"', 'class="popps phfriend"', 'class="acctrow"'].map(at);
   assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'Game History, Stats, Friends, then the account');
-  assert.match(html, /<button class="pn y" data-act="prof-hist"[^>]*><b>Game History<\/b><\/button>/);
-  assert.match(html, /<button class="pn c fr" data-act="prof-stats"[^>]*><b>Stats<\/b><\/button>/);
-  assert.match(html, /<button class="pn r" data-act="prof-friends"[^>]*><b>Friends<i class="sobadge" aria-label="1 friend request">1<\/i><\/b><\/button>/, 'a friend request waiting: counted on Friends');
+  assert.match(html, /<button class="pn y" data-act="prof-hist"[^>]*><b>Game History<\/b><i class="phgo" aria-hidden="true">›<\/i><\/button>/);
+  assert.match(html, /<button class="pn c fr" data-act="prof-stats"[^>]*><b>Stats<\/b><i class="phgo" aria-hidden="true">›<\/i><\/button>/);
+  assert.match(html, /<button class="pn r" data-act="prof-friends"[^>]*><b>Friends<i class="sobadge" aria-label="1 friend request">1<\/i><\/b><i class="phgo" aria-hidden="true">›<\/i><\/button>/, 'a friend request waiting: counted on Friends');
   assert.deepEqual([...html.matchAll(/data-act="hist-open" data-id="(\w+)"/g)].map(m => m[1]), ['g5', 'g4', 'g3'], 'the 3 most recent games');
   assert.match(html, /<div class="p4 n3"><div class="p4s"><b>4<\/b><small>Games<\/small><\/div><div class="p4s wld"><b>3-1-0<\/b><small>W\/L\/D<\/small><\/div><div class="p4s"><b>75%<\/b><small>Win rate<\/small><\/div><\/div>/, 'games, W/L/D, win rate against people (no rating before the leaderboard launches)');
   assert.match(html, /class="popps phfriend"><button class="popp" data-act="profile" data-uid="f2" data-name="Riley"[^>]*><b class="prk">1<\/b><span class="pnm">Riley<small class="ptagl">most played<\/small><\/span><b class="pr">7-4-0<\/b>/, 'the friend played most first (a stranger played more is not a friend)');

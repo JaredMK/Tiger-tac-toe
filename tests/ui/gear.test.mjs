@@ -1,5 +1,4 @@
-// Accessories (December 2026, premium): the catalogue (eight pieces in four spots, two worn at most, never two for a
-// spot, never the players' red or yellow), every character drawn with its side's look (ui/art.js toonG), who wears
+// Accessories (December 2026, premium): the catalogue (ten pieces in five spots, one worn from each spot, never the players' red or yellow), every character drawn with its side's look (ui/art.js toonG), who wears
 // what in a match (net/gear.js gearFor), and the profile's Your look page. Rendered in Node.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,9 +20,9 @@ const { state } = await import('../../src/ui/app.js');
 const S = await import('../../src/ui/screens/setup.js');
 const { readFileSync } = await import('node:fs');
 
-test('catalogue: ten pieces in five spots, no red or yellow, a stored look held to its shape and to two pieces', () => {
+test('catalogue: ten pieces in five spots, no red or yellow, a stored look held to its shape, one piece a spot', () => {
   assert.deepEqual(G.GEAR_SPOTS, ['head', 'face', 'neck', 'hands', 'feet']);
-  assert.equal(G.GEAR_MAX, 2);
+  assert.equal(G.GEAR_MAX, 5);
   assert.deepEqual(Object.keys(G.GEAR_ITEMS), ['tophat', 'cowboy', 'beanie', 'glasses', 'shades', 'scarf', 'bowtie', 'mitts', 'boots', 'sneakers']);
   for (const [id, it] of Object.entries(G.GEAR_ITEMS)) {
     assert.ok(G.GEAR_SPOTS.includes(it.spot) && it.name, id);
@@ -39,23 +38,25 @@ test('catalogue: ten pieces in five spots, no red or yellow, a stored look held 
   assert.deepEqual(G.gearOf({ head: 'tophat', face: 'scarf', cape: 'tophat', hands: 'mitts' }), { head: 'tophat', hands: 'mitts' });
   assert.deepEqual(G.gearOf({ feet: 'boots', neck: 'sneakers' }), { feet: 'boots' });
   assert.deepEqual(G.gearTap({ feet: 'boots' }, 'sneakers'), { feet: 'sneakers' });
-  assert.deepEqual(G.gearOf({ head: 'cowboy', face: 'shades', neck: 'bowtie' }), { head: 'cowboy', face: 'shades' });   // (two at most)
+  assert.deepEqual(G.gearOf({ head: 'cowboy', face: 'shades', neck: 'bowtie', hands: 'mitts', feet: 'boots' }), { head: 'cowboy', face: 'shades', neck: 'bowtie', hands: 'mitts', feet: 'boots' });   // (one from each)
   assert.equal(G.gearOf({ hat: 'blue', mitts: 'purple' }), null);       // (a look from the first version: nothing)
   assert.equal(G.gearOf({}), null);
   assert.equal(G.gearOf('tophat'), null);
-  // the rules take the same pieces, spot by spot, and never three
+  // the rules take the same pieces, spot by spot (one each, by the look's shape)
   const rules = readFileSync(new URL('../../database.rules.json', import.meta.url), 'utf8');
   for (const s of G.GEAR_SPOTS) assert.ok(rules.includes(`"${s}": { ".validate": "newData.isString() && newData.val().matches(/^(${G.gearIds(s).join('|')})$/)" }`), s);
-  assert.match(rules, /newData.child\('neck'\).exists\(\) && newData.child\('hands'\).exists\(\) && newData.child\('feet'\).exists\(\)\)/);
-  assert.match(rules, /"gear": \{\s+"\$uid": \{[^]*?!\(newData.child\('head'\).exists\(\) && newData.child\('face'\).exists\(\) && newData.child\('neck'\).exists\(\)\)/);
+  assert.doesNotMatch(rules, /newData.child\('head'\).exists\(\) && newData.child\('face'\).exists\(\) && newData.child\('neck'\)/);   // (no "two at most" any more)
 });
 
-test('a tap: on, off, a swap within its spot, and no third piece', () => {
+test('a tap: on, off, a swap within its spot; None clears a spot; one from every spot at once', () => {
   assert.deepEqual(G.gearTap(null, 'tophat'), { head: 'tophat' });
   assert.deepEqual(G.gearTap({ head: 'tophat' }, 'tophat'), {});
   assert.deepEqual(G.gearTap({ head: 'tophat' }, 'cowboy'), { head: 'cowboy' });            // (never two hats)
   assert.deepEqual(G.gearTap({ head: 'tophat' }, 'scarf'), { head: 'tophat', neck: 'scarf' });
-  assert.equal(G.gearTap({ head: 'tophat', neck: 'scarf' }, 'mitts'), null);                // (two on: the rest wait)
+  assert.deepEqual(G.gearTap({ head: 'tophat', neck: 'scarf' }, 'mitts'), { head: 'tophat', neck: 'scarf', hands: 'mitts' });
+  assert.deepEqual(G.gearClear({ head: 'tophat', neck: 'scarf' }, 'head'), { neck: 'scarf' });
+  assert.deepEqual(G.gearClear(null, 'feet'), {});
+  assert.equal(G.gearClear({ head: 'tophat' }, 'cape'), null);
   assert.deepEqual(G.gearTap({ head: 'tophat', neck: 'scarf' }, 'bowtie'), { head: 'tophat', neck: 'bowtie' });
   assert.equal(G.gearTap(null, 'cape'), null);
 });
@@ -88,7 +89,7 @@ test('who wears what: online by account, vs Computer this player\'s side, never 
   state.cpu = null;
 });
 
-test('Your look: the hub panel only while premium shows; the picker locked without premium; two at most', () => {
+test('Your look: the hub panel only while premium shows; the picker locked without premium; a row a class, None first', () => {
   R.setPremiumLive(true);
   A.acct.user = { uid: 'me1' }; A.acct.premium = null;
   P.setProf({ uid: 'me1', user: { username: 'sam', joined: 1 }, hist: [], local: null });
@@ -101,14 +102,20 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   h = P.renderProfGear();
   assert.doesNotMatch(h, /Go premium/);
   assert.doesNotMatch(h, /Worn in your matches|at a time|gearhint|<small>/);   // (Jared, December 2026: no subtitle, no hint under the cards)
-  assert.match(h, /data-item="scarf" aria-pressed="true"/);
-  assert.match(h, /data-item="bowtie"[^>]*swaps with Scarf[^>]*>.*?Swap/);
-  assert.equal((h.match(/data-act="gear-set"/g) || []).length, 10);
-  assert.doesNotMatch(h, /gcard wait/);
-  NG.setMyGear({ neck: 'scarf', head: 'tophat' });
-  h = P.renderProfGear();
-  assert.equal((h.match(/class="gcard wait"/g) || []).length, 5);       // (glasses, shades, mittens, boots, sneakers wait; the other hats and the bow tie swap)
-  assert.equal(NG.tapGear('mitts'), false);                    // (no third piece)
+  assert.match(h, /data-item="scarf"[^>]*aria-checked="true"/);
+  assert.match(h, /data-item="bowtie"[^>]*aria-checked="false"/);
+  assert.equal((h.match(/class="grow"/g) || []).length, 5);                       // (hat, glasses, neck, hands, shoes)
+  assert.equal((h.match(/data-act="gear-set"/g) || []).length, 15);               // (ten pieces and a None a row)
+  assert.match(h, /class="gcard gnone" data-act="gear-set" data-spot="neck"[^>]*aria-checked="false"/);
+  assert.match(h, /class="gcard gnone on" data-act="gear-set" data-spot="head"[^>]*aria-checked="true"/);
+  assert.doesNotMatch(h, /Pick up to|gcard wait|Swap/);
+  let lk = NG.myGear();
+  for (const id of ['tophat', 'shades', 'mitts', 'sneakers']) lk = G.gearTap(lk, id);
+  assert.deepEqual(lk, { head: 'tophat', face: 'shades', neck: 'scarf', hands: 'mitts', feet: 'sneakers' });   // (one from each)
+  lk = G.gearClear(lk, 'neck');                                // (None for the neck)
+  assert.deepEqual(lk, { head: 'tophat', face: 'shades', hands: 'mitts', feet: 'sneakers' });
+  assert.equal(G.gearClear(lk, 'cape'), null);
+  assert.equal(NG.tapGear('', 'cape'), false);
   // where a game starts, this player's own character wears the look; the computer's never
   if (S.renderSetup) {
     state.setup.vs = 'cpu'; state.setup.vsCpu = Object.assign({}, state.setup.vsCpu, { pick: 'X' }); state.screen = 'setup';
@@ -124,4 +131,5 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   assert.doesNotMatch(P.renderProfile(), /prof-gear/);
   R.setPremiumLive(true);
   assert.match(P.renderProfile(), /data-act="prof-gear"/);
+  assert.match(P.renderProfile(), /data-act="prof-gear"[^>]*><b>Your look<i class="prembadge">★ Premium<\/i><\/b><i class="phgo"/, 'the Premium tag rides in the Your look bar, which ends in an arrow');
 });
