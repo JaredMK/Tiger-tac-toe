@@ -32,7 +32,7 @@ import { fxAttr } from './fx.js';
 import { preview, resetFlip, voteCard } from './lineup.js';
 
 // The fixed words (registered in scripts/help-text.js).
-export const VOTE_WORDS = { title: 'Weekly vote', add: 'Which game comes in?', leave: 'Which game leaves?', in: 'In', out: 'Out', vote: 'Vote', mine: 'Voted', test: 'Playtest', none: 'No votes yet',
+export const VOTE_WORDS = { title: 'Weekly vote', add: 'What game comes in next week?', leave: 'What game leaves next week?', in: 'In', out: 'Out', vote: 'Vote', mine: 'Voted', test: 'Playtest', none: 'No votes yet',
   win: 'Winner!', outWin: 'Voted out!', results: 'Results', voting: 'Vote', coming: 'Coming in', leaving: 'Leaving' };
 const KINDS = ['add', 'leave'];
 const count = (v, k, t) => Math.max(0, Number(v.tally[k] && v.tally[k][t]) || 0);
