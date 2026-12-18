@@ -1445,7 +1445,6 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .gcard > * { transform: skew(5deg); }
 .prof-scr .gcard .pc { width: 64px; height: 64px; margin: 0; }
 .prof-scr .gcard .gno { fill: none; stroke: #6b6457; stroke-width: 7; stroke-linecap: round; }
-.prof-scr .gcard b { font: 400 15px 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .02em; line-height: 1.1; white-space: nowrap; }
 .prof-scr .gcard.gnone .gghost { opacity: .55; }
 .prof-scr .gcard.on { background: var(--ink); box-shadow: none; transform: skew(-5deg) translate(4px, 4px); }
 .prof-scr .gcard.on b { color: var(--o); }
@@ -1453,7 +1452,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .gcard:active:not(.on):not(:disabled) { transform: skew(-5deg) translate(4px, 4px); box-shadow: none; }
 .prof-scr .gcard:disabled { opacity: .4; box-shadow: none; }
 .prof-scr .gearhint { margin: 18px auto 0; max-width: 320px; text-align: center; }
-@media (max-width: 359px) { .prof-scr .grows { padding: 0 2px; } .prof-scr .grow { gap: 10px 7px; } .prof-scr .gcard b { font-size: 14px; letter-spacing: 0; } .prof-scr .gtabs { gap: 4px; } .prof-scr .gtab b { font-size: 14px; letter-spacing: 0; } }
+@media (max-width: 359px) { .prof-scr .grows { padding: 0 2px; } .prof-scr .grow { gap: 10px 7px; } .prof-scr .gtabs { gap: 4px; } .prof-scr .gtab b { font-size: 14px; letter-spacing: 0; } }
 
 /* ---------- "Get the iPhone app" (the web alone: src/ui/getapp.js): a small skewed panel, tappable, in the menu's foot and on the results ---------- */
 .getapp { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 4px 14px 2px; box-sizing: border-box;
