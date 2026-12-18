@@ -7,9 +7,11 @@ import { acct, isPremium } from './accounts.js';
 import { premiumVisible } from './releases.js';
 
 const known = new Map();                             // uid -> true | false, 'wait' while reading
+const asked = new Map();                             // uid -> when its last reading was asked for
+export const PRO_AGAIN_MS = 60000;
 let again = null, due = 0;
 export function proWatch(render) { again = render; } // the page's redraw, for a reading that lands (ui/render.js)
-export function proReset() { known.clear(); }
+export function proReset() { known.clear(); asked.clear(); }
 function landed() {                                  // many names on one screen (a leaderboard): one redraw for all of them
   if (due || !again) return;
   due = setTimeout(() => { due = 0; if (again) again(); }, 60);
@@ -19,9 +21,11 @@ export const proValue = (v, t = Date.now()) => v === true || (typeof v === 'numb
 export function isPro(uid) {
   if (!uid || !premiumVisible()) return false;
   if (acct && acct.user && uid === acct.user.uid) return isPremium();
-  if (known.has(uid)) return known.get(uid) === true;
+  const k = known.get(uid);
+  if (k === true || k === 'wait') return k === true;
+  if (k === false && Date.now() - (asked.get(uid) || 0) < PRO_AGAIN_MS) return false;   // (a "no" is asked again after a while: premium granted mid-session, a reading that failed)
   if (!configured() || !fb || !fb.db) return false;
-  known.set(uid, 'wait');
+  known.set(uid, 'wait'); asked.set(uid, Date.now());
   fb.m.get(fb.m.ref(fb.db, `pro/${uid}`)).then(s => { const on = proValue(s.val()); known.set(uid, on); if (on) landed(); }).catch(() => known.set(uid, false));
   return false;
 }
@@ -39,4 +43,4 @@ export function sideUid(p) {
   return null;
 }
 export const proSide = p => proTag(sideUid(p));
-export function proKnown(uid, on) { known.set(uid, !!on); }   // (a reading already in hand; the tests)
+export function proKnown(uid, on) { known.set(uid, !!on); asked.set(uid, Date.now()); }   // (a reading already in hand; the tests)
