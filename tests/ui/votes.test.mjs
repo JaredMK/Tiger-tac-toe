@@ -48,7 +48,7 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
   assert.match(h, /Weekly vote/);
   assert.match(h, /Which game comes in\?/);
   assert.match(h, /Which game leaves\?/);
-  assert.match(h, /3 votes/);
+  assert.doesNotMatch(h, /\d+ votes?\b/, 'no vote counts: percentages alone');
   assert.match(h, /75%/);
   assert.match(h, /No votes yet/, 'the leave vote has none');
   assert.match(h, /Go premium to vote/);

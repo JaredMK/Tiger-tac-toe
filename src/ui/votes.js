@@ -63,16 +63,15 @@ const name = t => softName(esc(INFO[t] ? INFO[t].name : t));
 function cand(v, kind, t, side) {
   const open = v.phase === 'open', mine = v.ballot[kind] === t, done = v.done && v.done[kind], won = !!done && done.win === t, lost = !!done && !won;
   const TICK = '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const acts = !open || !isPremium() ? '' : `<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}"${vote.busy ? ' disabled' : ''} role="radio" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${mine ? TICK : ''}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button><button class="vttry" data-act="vote-try" data-t="${t}">${VOTE_WORDS.test}</button>`;
+  const acts = !open || !isPremium() ? '' : `<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}"${vote.busy ? ' disabled' : ''} role="radio" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${mine ? TICK : ''}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button><button class="pn w vttry" data-act="vote-try" data-t="${t}"><b>${VOTE_WORDS.test}</b></button>`;
   // (December 2026, Jared: the squares were busy. The title first, plain; the picture; ONE panel, Vote; Playtest a quiet link.)
   return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><b class="vtname">${name(t)}</b><div class="vtart"><div class="lusm">${preview(t)}</div>${won ? `<i class="vtwin" aria-hidden="true"><span>${kind === 'leave' ? VOTE_WORDS.outWin : VOTE_WORDS.win}</span></i>` : ''}</div>${acts ? `<span class="vtacts">${acts}</span>` : ''}</li>`;
 }
 function ballot(v, kind, k) {
   const pr = v.plan[kind], a = count(v, kind, pr.a), b = count(v, kind, pr.b), all = a + b, pa = all ? Math.round(100 * a / all) : 50, pb = 100 - pa;
   const done = v.done && v.done[kind], nm = t => esc(INFO[t] ? INFO[t].name : t);
-  const votes = n => `${n} ${n === 1 ? 'vote' : 'votes'}`;
-  const tug = `<div class="vttug${all ? '' : ' none'}" role="img" aria-label="${all ? `${nm(pr.a)} ${votes(a)}, ${nm(pr.b)} ${votes(b)}` : VOTE_WORDS.none}"><span class="vtbar"><i class="a" style="flex-grow:${all ? Math.max(a, all * 0.04) : 1}"></i><i class="b" style="flex-grow:${all ? Math.max(b, all * 0.04) : 1}"></i></span>
-      <span class="vtnums" aria-hidden="true">${all ? `<span class="a"><b>${pa}%</b> ${votes(a)}</span><span class="b">${votes(b)} <b>${pb}%</b></span>` : `<span class="z">${VOTE_WORDS.none}</span>`}</span></div>`;
+  const tug = `<div class="vttug${all ? '' : ' none'}" role="img" aria-label="${all ? `${nm(pr.a)} ${pa}%, ${nm(pr.b)} ${pb}%` : VOTE_WORDS.none}"><span class="vtbar"><i class="a" style="flex-grow:${all ? Math.max(a, all * 0.04) : 1}"></i><i class="b" style="flex-grow:${all ? Math.max(b, all * 0.04) : 1}"></i></span>
+      <span class="vtnums" aria-hidden="true">${all ? `<span class="a"><b>${pa}%</b></span><span class="b"><b>${pb}%</b></span>` : `<span class="z">${VOTE_WORDS.none}</span>`}</span></div>`;
   const head = done ? `${kind === 'add' ? VOTE_WORDS.coming : VOTE_WORDS.leaving}: ${nm(done.win)}` : VOTE_WORDS[kind];
   return `<section class="vtballot ${kind}" style="--k:${k}"><h2 class="vtq"><i class="vtkind">${kind === 'add' ? VOTE_WORDS.in : VOTE_WORDS.out}</i><span>${head}</span></h2>
     <ul class="vtl">${cand(v, kind, pr.a, 'a')}<li class="vtvs" aria-hidden="true"><span>${VOTE_WORDS.vs}</span></li>${cand(v, kind, pr.b, 'b')}</ul>${tug}</section>`;
