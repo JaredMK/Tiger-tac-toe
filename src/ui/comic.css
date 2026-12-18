@@ -853,51 +853,57 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
   .cc .menu-top .vtbtn .vtico { width: 26px; height: 26px; }
 }
 #app > .vtpage, .vtpage { background: linear-gradient(162deg, var(--felt-blue) 0 46%, var(--sea-2) 46%); --va: var(--felt-teal); --vb: var(--purple); }
-.vtpage .lubody { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
-.vtwhen { margin: 0; align-self: flex-start; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; background: #fff; border: 2.5px solid var(--ink); padding: 4px 10px 3px 4px; transform: rotate(-1.2deg); font: 700 15px/1.2 'Comic Neue', sans-serif; }
-.vtwhen .vtleft { background: var(--ink); color: var(--o); font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 5px 9px 2px; }
+/* One screen (December 2026, Jared): both ballots fit with no scrolling: a candidate is a row, its picture at the left, its title and its two panels (Vote, Playtest side by side) at the right; sizes from --u, tighter under 600px tall (an iPhone SE). */
+.vtpage .lubody { display: flex; flex-direction: column; gap: 8px; padding-top: 0; padding-bottom: calc(10px + var(--sab, 0px)); }
+.vtpage .luhead { padding-top: 8px; padding-bottom: 4px; }
+.vtwhen { margin: 0; align-self: flex-start; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; background: #fff; border: 2.5px solid var(--ink); padding: 4px 10px 3px 4px; transform: rotate(-1.2deg); font: 700 14px/1.2 'Comic Neue', sans-serif; }
+.vtwhen .vtleft { background: var(--ink); color: var(--o); font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 4px 8px 1px; }
 .vtprem { margin: 0; align-self: flex-start; background: #fff; border: 2.5px dashed var(--ink); padding: 4px 10px 2px; font: 400 18px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; }
-.vtballot { position: relative; background: var(--card); border: 3px solid var(--ink); padding: 10px 10px 9px; display: grid; gap: 9px; animation: ccpunch .45s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--k, 0) * 110ms + 160ms); }
-.vtq { margin: 0; display: flex; align-items: center; gap: 8px; font: 400 23px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
+.vtballot { position: relative; background: var(--card); border: 3px solid var(--ink); padding: 8px 10px; display: grid; gap: 7px; animation: ccpunch .45s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--k, 0) * 110ms + 160ms); }
+.vtq { margin: 0; display: flex; align-items: center; gap: 8px; font: 400 21px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
 .vtq > span { min-width: 0; padding-top: 3px; }
-.vtkind { flex: none; font-style: normal; font-size: 17px; line-height: 1; color: #fff; background: var(--green); border: 2.5px solid var(--ink); padding: 5px 8px 2px; transform: rotate(-5deg); }
+.vtkind { flex: none; font-style: normal; font-size: 15px; line-height: 1; color: #fff; background: var(--green); border: 2.5px solid var(--ink); padding: 4px 7px 1px; transform: rotate(-5deg); }
 .vtballot.leave .vtkind { background: var(--ink); color: #fff; }
-.vtpage .vtl { display: grid; grid-template-columns: minmax(0, 1fr) 0 minmax(0, 1fr); gap: 0 14px; align-items: start; }
-.vtc { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-.vtart { position: relative; width: min(100%, 132px); margin: 0 auto; }
+.vtpage .vtl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px 0; }
+.vtc { min-width: 0; display: grid; grid-template-columns: var(--art) minmax(0, 1fr); grid-template-areas: "art name" "art acts"; gap: 3px 10px; align-items: center; --art: clamp(58px, calc(9.6 * var(--u)), 86px); }
+.vtart { grid-area: art; position: relative; width: var(--art); margin: 0 0 5px; }
 .vtc .lusm { width: 100%; aspect-ratio: 1; border: 2.5px solid var(--ink); overflow: hidden; position: relative; background: #fff; box-sizing: border-box; }
 .vtc .lusm > .lumys { width: 100%; height: 100%; }
 .vtc.mine .lusm { outline: 4px solid var(--ink); outline-offset: 0; }
 .vtc.lost { opacity: .5; }
 .vtwin { position: absolute; z-index: 2; pointer-events: none; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; white-space: nowrap; }
-.vtwin { left: 50%; bottom: -6px; width: 132px; height: 58px; margin-left: -66px; display: grid; place-items: center; background: var(--cc-burst) center / 100% 100% no-repeat; transform: rotate(-6deg); animation: ccpunch .5s cubic-bezier(.2, 1.7, .4, 1) backwards .5s; }
+.vtwin { right: 2px; top: 50%; width: 116px; height: 52px; margin-top: -29px; display: grid; place-items: center; background: var(--cc-burst) center / 100% 100% no-repeat; transform: rotate(-6deg); animation: ccpunch .5s cubic-bezier(.2, 1.7, .4, 1) backwards .5s; }   /* (at the row's end, where the panels were) */
 .vtwin > span { padding-top: 3px; font-size: 17px; }
-.vtname { font: 400 19px/1.1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; text-align: center; height: 2.2em; display: grid; place-items: end center; hyphens: manual; padding: 0 .2em; }   /* (plain: the title, over its picture) */
+.vtname { grid-area: name; align-self: end; font: 400 19px/1.1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; text-align: left; hyphens: manual; }   /* (plain: the title, beside its picture) */
+.vtc:not(:has(.vtacts)) .vtname { grid-row: 1 / -1; align-self: center; }   /* (no panels: closed, or not a member) */
+.vtc.won { position: relative; } .vtc.won .vtart { position: static; } .vtc.won .vtname { padding-right: 122px; }
 .vtc.a.mine .lusm { box-shadow: 0 9px 0 var(--va); } .vtc.b.mine .lusm { box-shadow: 0 9px 0 var(--vb); } .vtc.a .lusm { box-shadow: 0 5px 0 var(--va); } .vtc.b .lusm { box-shadow: 0 5px 0 var(--vb); }   /* (its side's colour, the bar's, as a flat stripe under the picture) */
-.vtvs { position: relative; width: 0; align-self: start; height: 0; }
-.vtvs > span { position: absolute; left: 50%; top: calc(19px * 2.42 + 6px + min(132px, (100cqw - 14px) / 2) / 2); width: 54px; height: 46px; margin: -23px 0 0 -27px; display: grid; place-items: center; padding-top: 3px; box-sizing: border-box;
-  background: var(--cc-burst-w) center / 100% 100% no-repeat; font: 400 20px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; transform: rotate(-8deg); }
-.vtpage .vtl { container-type: inline-size; }
-.vtacts { display: grid; gap: 9px; padding: 6px 4px 6px 2px; }
-.cc .vtacts .pn { width: 100%; min-height: 44px; height: 44px; margin: 0; padding: 4px 4px 2px; }
-.cc .vtacts .pn > b { font-size: 20px; }
-.cc .vtacts .pn.vtgo { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
-.vtbox { flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); display: grid; place-items: center; transform: skew(7deg); }
-.vtbox svg { width: 18px; height: 18px; display: block; }
+.vtacts { grid-area: acts; align-self: start; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 6px 5px 2px; }
+.cc .vtacts .pn, .cc .vtacts .pn.vttry { width: 100%; min-height: 0; height: clamp(38px, calc(5.6 * var(--u)), 44px); margin: 0; padding: 4px 4px 2px; }
+.cc .vtacts .pn > b { font-size: 18px; }
+.cc .vtacts .pn.vtgo { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; }
+.vtbox { flex: none; width: 21px; height: 21px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); display: grid; place-items: center; transform: skew(7deg); }
+.vtbox svg { width: 15px; height: 15px; display: block; }
 .vtgo:not(.on) .vtbox svg { visibility: hidden; }   /* (always in the page, so a vote changes no element: ui/render.js keeps the page) */
 .cc .vtacts .pn.vtgo.on .vtbox { background: var(--o); border-color: var(--o); }
-.cc .vtacts .pn.vtgo > b { flex: 0 1 auto; min-width: 0; max-width: none; font-size: 19px; padding-inline: .1em; }
-.cc .vtacts .pn.vttry { min-height: 44px; height: 44px; }
-.cc .vtacts .pn.vttry > b { font-size: 17px; max-width: none; }   /* (a real panel, white: second to Vote's yellow, never a link to gloss over) */
-.vttug { display: grid; gap: 4px; }
-.vttug .vtbar { display: flex; height: 16px; border: 2.5px solid var(--ink); background: #fff; overflow: hidden; }
+.cc .vtacts .pn.vtgo > b { flex: 0 1 auto; min-width: 0; max-width: none; font-size: 18px; padding-inline: .1em; }
+.cc .vtacts .pn.vttry > b { font-size: 16px; max-width: none; }   /* (a real panel, white: second to Vote's yellow, never a link to gloss over) */
+.vttug { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }   /* (one line: a percent at each end of the bar) */
+.vttug .vtbar { grid-column: 2; grid-row: 1; display: flex; height: 14px; border: 2.5px solid var(--ink); background: #fff; overflow: hidden; }
 .vttug .vtbar > i { display: block; flex: 1 1 0; min-width: 0; height: 100%; transition: flex-grow .35s cubic-bezier(.4, 0, .2, 1); }
 .vttug .vtbar > i.a { background: var(--va); border-right: 2.5px solid var(--ink); } .vttug .vtbar > i.b { background: var(--vb); }
 .vttug.none .vtbar > i { background: var(--stone); }
-.vtnums { display: flex; justify-content: space-between; gap: 8px; font: 700 15px/1.2 'Comic Neue', sans-serif; }
-.vtnums b { font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
-.vtnums .z { margin: 0 auto; color: var(--muted); }
+.vtnums { display: contents; font: 700 14px/1.2 'Comic Neue', sans-serif; }
+.vtnums .a { grid-column: 1; grid-row: 1; } .vtnums .b { grid-column: 3; grid-row: 1; }
+.vtnums b { font: 400 18px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
+.vttug.none .vtbar { grid-column: 1 / -1; height: 22px; } .vttug.none .vtbar > i.a { border-right: 0; } .vtnums .z { grid-column: 1 / -1; grid-row: 1; justify-self: center; font: 700 14px/1 'Comic Neue', sans-serif; color: var(--ink); }   /* ("No votes yet" on the grey bar itself) */
 .vtmsg { margin: 0; font: 700 15px/1.3 'Comic Neue', sans-serif; text-align: center; color: var(--ink); background: #fff; border: 2.5px solid var(--ink); padding: 5px; }
+@media (max-height: 600px) {
+  .vtpage .lubody { gap: 6px; padding-bottom: calc(6px + var(--sab, 0px)); } .vtpage .luhead { padding-top: 4px; padding-bottom: 2px; }
+  .vtballot { padding: 6px 9px; gap: 5px; } .vtq { font-size: 19px; } .vtpage .vtl { gap: 6px 0; }
+  .vtc { --art: 54px; gap: 2px 9px; } .vtname { font-size: 18px; } .vtart { margin-bottom: 4px; }
+  .cc .vtacts .pn, .cc .vtacts .pn.vttry { height: 36px; } .vtacts { padding-bottom: 4px; }
+}
 @media (prefers-reduced-motion: reduce) { .vtballot, .vtwin { animation: none; } }
 /* In rotation: a grid of cards, art and name. */
 .lunowl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
