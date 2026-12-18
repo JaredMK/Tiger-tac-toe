@@ -865,21 +865,20 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtpage .vtl { display: grid; grid-template-columns: minmax(0, 1fr) 0 minmax(0, 1fr); gap: 0 14px; align-items: start; }
 .vtc { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .vtart { position: relative; width: min(100%, 132px); margin: 0 auto; }
-.vtc .lusm { width: 100%; aspect-ratio: 1; border: 3px solid var(--ink); overflow: hidden; position: relative; background: #fff; box-sizing: border-box; }
+.vtc .lusm { width: 100%; aspect-ratio: 1; border: 2.5px solid var(--ink); overflow: hidden; position: relative; background: #fff; box-sizing: border-box; }
 .vtc .lusm > .lumys { width: 100%; height: 100%; }
 .vtc.mine .lusm { outline: 4px solid var(--ink); outline-offset: 0; }
 .vtc.lost { opacity: .5; }
-.vtpick, .vtwin { position: absolute; z-index: 2; pointer-events: none; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; white-space: nowrap; }
-.vtpick { left: -8px; top: -9px; background: var(--ink); color: var(--o); padding: 5px 8px 2px; transform: rotate(-7deg); }
-.vtwin { left: 50%; top: -18px; width: 132px; height: 58px; margin-left: -66px; display: grid; place-items: center; background: var(--cc-burst) center / 100% 100% no-repeat; transform: rotate(-6deg); animation: ccpunch .5s cubic-bezier(.2, 1.7, .4, 1) backwards .5s; }
+.vtwin { position: absolute; z-index: 2; pointer-events: none; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; white-space: nowrap; }
+.vtwin { left: 50%; bottom: -6px; width: 132px; height: 58px; margin-left: -66px; display: grid; place-items: center; background: var(--cc-burst) center / 100% 100% no-repeat; transform: rotate(-6deg); animation: ccpunch .5s cubic-bezier(.2, 1.7, .4, 1) backwards .5s; }
 .vtwin > span { padding-top: 3px; font-size: 17px; }
-.vtname { font: 400 19px/1.1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; text-align: center; min-height: 2.2em; display: grid; place-items: center; hyphens: manual; padding: 3px .2em 0; border: 2.5px solid var(--ink); }
-.vtc.a .vtname { background: color-mix(in srgb, var(--va) 38%, #fff); } .vtc.b .vtname { background: color-mix(in srgb, var(--vb) 38%, #fff); }
+.vtname { font: 400 19px/1.1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; text-align: center; height: 2.2em; display: grid; place-items: end center; hyphens: manual; padding: 0 .2em; }   /* (plain: the title, over its picture) */
+.vtc.a.mine .lusm { box-shadow: 0 9px 0 var(--va); } .vtc.b.mine .lusm { box-shadow: 0 9px 0 var(--vb); } .vtc.a .lusm { box-shadow: 0 5px 0 var(--va); } .vtc.b .lusm { box-shadow: 0 5px 0 var(--vb); }   /* (its side's colour, the bar's, as a flat stripe under the picture) */
 .vtvs { position: relative; width: 0; align-self: start; height: 0; }
-.vtvs > span { position: absolute; left: 50%; top: calc(min(132px, (100cqw - 14px) / 2) / 2); width: 54px; height: 46px; margin: -23px 0 0 -27px; display: grid; place-items: center; padding-top: 3px; box-sizing: border-box;
+.vtvs > span { position: absolute; left: 50%; top: calc(19px * 2.42 + 6px + min(132px, (100cqw - 14px) / 2) / 2); width: 54px; height: 46px; margin: -23px 0 0 -27px; display: grid; place-items: center; padding-top: 3px; box-sizing: border-box;
   background: var(--cc-burst-w) center / 100% 100% no-repeat; font: 400 20px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; transform: rotate(-8deg); }
 .vtpage .vtl { container-type: inline-size; }
-.vtacts { display: grid; gap: 8px; padding: 0 4px 4px 2px; }
+.vtacts { display: grid; gap: 0; padding: 6px 4px 0 2px; }
 .cc .vtacts .pn { width: 100%; min-height: 44px; height: 44px; margin: 0; padding: 4px 4px 2px; }
 .cc .vtacts .pn > b { font-size: 20px; }
 .cc .vtacts .pn.vtgo { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
@@ -887,8 +886,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtbox svg { width: 18px; height: 18px; display: block; }
 .cc .vtacts .pn.vtgo.on .vtbox { background: var(--o); border-color: var(--o); }
 .cc .vtacts .pn.vtgo > b { flex: 0 1 auto; min-width: 0; max-width: none; font-size: 19px; padding-inline: .1em; }
-.cc .vtacts .pn.vttry { min-height: 44px; }
-.cc .vtacts .pn.vttry > b { font-size: 17px; }
+.vtacts .vttry { min-height: 44px; margin: 0; padding: 4px 0 0; background: none; border: 0; color: var(--ink); font: 700 15px/1 'Comic Neue', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }   /* (a quiet link: Vote is the one panel) */
 .vttug { display: grid; gap: 4px; }
 .vttug .vtbar { display: flex; height: 16px; border: 2.5px solid var(--ink); background: #fff; overflow: hidden; }
 .vttug .vtbar > i { display: block; flex: 1 1 0; min-width: 0; height: 100%; transition: flex-grow .35s cubic-bezier(.4, 0, .2, 1); }

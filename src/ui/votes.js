@@ -8,7 +8,8 @@
 // its board miniature and name), ONE tug-of-war bar under them split by the share of the votes (each side's percent
 // and count at its end; level and grey with none cast), and under each candidate its buttons: Vote (a premium member's;
 // the pick is the selected look, ink and yellow, with a tilted "Your pick" tape on its art; changeable until the close)
-// and, for a game that may come in, Playtest. Everyone sees both candidates and the live count; anyone not premium sees
+// and Playtest. (Cleaned up December 2026, Jared: each game is its title, plain, over its picture, then the one Vote panel
+// and Playtest as a quiet underlined link; no "Your pick" tape, the ticked box and an ink frame say it.) Everyone sees both candidates and the live count; anyone not premium sees
 // "Go premium to vote" in place of the buttons. Once closed: the winner under a WINNER! burst, the other set back, and
 // when the result goes live.
 import { INFO } from '../games/index.js';
@@ -23,7 +24,7 @@ import { fxAttr } from './fx.js';
 import { preview } from './lineup.js';
 
 // The fixed words (registered in scripts/help-text.js).
-export const VOTE_WORDS = { title: 'Weekly vote', add: 'Which game comes in?', leave: 'Which game leaves?', in: 'In', out: 'Out', vs: 'VS', vote: 'Vote', mine: 'Voted', pick: 'Your pick', test: 'Playtest', none: 'No votes yet',
+export const VOTE_WORDS = { title: 'Weekly vote', add: 'Which game comes in?', leave: 'Which game leaves?', in: 'In', out: 'Out', vs: 'VS', vote: 'Vote', mine: 'Voted', test: 'Playtest', none: 'No votes yet',
   prem: 'Go premium to vote', win: 'Winner!', outWin: 'Voted out!', results: 'Results', voting: 'Vote', coming: 'Coming in', leaving: 'Leaving' };
 const KINDS = ['add', 'leave'];
 const count = (v, k, t) => Math.max(0, Number(v.tally[k] && v.tally[k][t]) || 0);
@@ -62,8 +63,9 @@ const name = t => softName(esc(INFO[t] ? INFO[t].name : t));
 function cand(v, kind, t, side) {
   const open = v.phase === 'open', mine = v.ballot[kind] === t, done = v.done && v.done[kind], won = !!done && done.win === t, lost = !!done && !won;
   const TICK = '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const acts = !open || !isPremium() ? '' : `<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}"${vote.busy ? ' disabled' : ''} role="radio" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${mine ? TICK : ''}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button><button class="pn w vttry" data-act="vote-try" data-t="${t}"><b>${VOTE_WORDS.test}</b></button>`;
-  return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><div class="vtart"><div class="lusm">${preview(t)}</div>${won ? `<i class="vtwin" aria-hidden="true"><span>${kind === 'leave' ? VOTE_WORDS.outWin : VOTE_WORDS.win}</span></i>` : mine ? `<i class="vtpick" aria-hidden="true">${VOTE_WORDS.pick}</i>` : ''}</div><b class="vtname">${name(t)}</b>${acts ? `<span class="vtacts">${acts}</span>` : ''}</li>`;
+  const acts = !open || !isPremium() ? '' : `<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}"${vote.busy ? ' disabled' : ''} role="radio" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${mine ? TICK : ''}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button><button class="vttry" data-act="vote-try" data-t="${t}">${VOTE_WORDS.test}</button>`;
+  // (December 2026, Jared: the squares were busy. The title first, plain; the picture; ONE panel, Vote; Playtest a quiet link.)
+  return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><b class="vtname">${name(t)}</b><div class="vtart"><div class="lusm">${preview(t)}</div>${won ? `<i class="vtwin" aria-hidden="true"><span>${kind === 'leave' ? VOTE_WORDS.outWin : VOTE_WORDS.win}</span></i>` : ''}</div>${acts ? `<span class="vtacts">${acts}</span>` : ''}</li>`;
 }
 function ballot(v, kind, k) {
   const pr = v.plan[kind], a = count(v, kind, pr.a), b = count(v, kind, pr.b), all = a + b, pa = all ? Math.round(100 * a / all) : 50, pb = 100 - pa;
