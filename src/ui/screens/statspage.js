@@ -70,7 +70,7 @@ export function statsSections(u, loc, who, view = 'online') {
   const sd = viewSides(u, loc, view), sn = nGames(sd.X) + nGames(sd.O);
   const sideCard = p => { const r = sd[p], g = nGames(r); return `<div class="sttile stside" aria-label="As ${p}: ${g} game${g === 1 ? '' : 's'}, ${r.wins} won, ${r.losses} lost, ${r.draws} drawn, ${winPct(r)} won">${toon(p)}<small>As ${p}</small><b class="stbig">${g}</b><span>game${g === 1 ? '' : 's'} · ${recText(r)}</span><span class="stwr">${winPct(r)} won</span></div>`; };
   const sides = sn ? `<div class="sttiles">${sideCard('X')}${sideCard('O')}</div>` : '<p class="sohint">No games yet.</p>';
-  const lines = v.lw ? `${linesBoard(v.lines)}<p class="stlncap">${v.lw} win${v.lw === 1 ? '' : 's'} by three in a row</p>
+  const lines = v.lw ? `${linesBoard(v.lines)}
       <div class="stlist stlnl">${v.lines.map((l, i) => `<div class="strow">${lineIcon(l.k)}<span class="stn">${i + 1}. ${LINE_NAMES[l.k]}</span><small>${l.n}</small><span class="stbar" aria-label="${l.pct}% of line wins"><i style="width:${l.pct}%"></i></span><b>${l.pct}%</b></div>`).join('')}</div>`
     : '<p class="sohint">No wins by three in a row yet.</p>';
   const hl = (label, big, sub) => `<div class="sttile hl"><small>${label}</small><b class="stbig">${big}</b><span>${sub}</span></div>`;

@@ -186,7 +186,7 @@ test("someone else's profile: your record against them at the top; X and O and t
   assert.ok(html.indexOf('class="pcard ph2h"') < html.indexOf('class="pcard rec'), 'at the top, before their record');
   assert.match(html, /aria-label="As X: 3 games, 2 won, 1 lost, 0 drawn, 67% won"/);
   assert.match(html, /aria-label="As O: 1 game, 1 won, 0 lost, 0 drawn, 100% won"/);
-  assert.match(html, /3 wins by three in a row/);
+  assert.doesNotMatch(html, /wins by three in a row/);
   assert.match(html, /1\. Top row<\/span><small>2<\/small>[\s\S]*?<b>67%<\/b>/);
   assert.match(html, /2\. Diagonal ↘<\/span><small>1<\/small>[\s\S]*?<b>33%<\/b>/);
   P.setProf({ uid: 'u9', own: false, user: { username: 'Riley', joined: 1 }, view: 'online', back: 'menu' });
