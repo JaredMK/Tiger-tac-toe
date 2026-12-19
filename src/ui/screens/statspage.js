@@ -2,7 +2,7 @@
 // profile.js renderProfile). Every number is counted by src/core/playerstats.js and kept by the server (users/{uid}/ps,
 // copied to profiles/{uid}/ps); the squares per mini-game are the records kept since launch (users/{uid}/minis online,
 // localStats/{uid}/minis vs Computer: ui/pstats.js viewMinis, "the old per-mini-game stats", on show again).
-//   Mini-games: most and least played, best and worst by win % (squares won of squares claimed), then every game.
+//   Mini-games: most and least played, best and worst by win % (squares won of squares claimed), then in-rotation results.
 //   Board: a 3x3 heat map of the squares won at each position (deeper the more won; the win % under each count), the
 //   square they open first most often, the square they most often win first.
 //   Every section follows the record's tab (vs Human by default: users/{uid}/pso; vs Computer psl; All ps).
@@ -15,6 +15,7 @@ import { LINES, LINE_NAMES, PS_KEYS, SQUARE_NAMES, miniPicks, statsView } from '
 import { esc } from '../app.js';
 import { gameIcon, toon } from '../art.js';
 import { hashSvg } from '../hash.js';
+import { lineupCanPlay } from '../lineup.js';
 import { games as nGames, recText, viewMinis, viewSides, winPct } from '../pstats.js';
 
 let allOpen = false;
@@ -52,11 +53,16 @@ export function statsSections(u, loc, who, view = 'online') {
   u = u || {};
   const rows = viewMinis(u, loc, view);
   const mp = miniPicks(rows);
+  const inRotation = (mp?.all || []).filter(r => lineupCanPlay(r.t))
+    .sort((a, b) => b.won / b.n - a.won / a.n || b.n - a.n || a.name.localeCompare(b.name));
   const v = statsView(u[PS_KEYS[view] || 'ps']);
   const tile = (label, r, sub) => (r ? `<div class="sttile"><small>${label}</small>${gameIcon(r.t)}<b>${esc(r.name)}</b><span>${sub(r)}</span></div>` : `<div class="sttile none"><small>${label}</small><b>–</b></div>`);
+  const allList = () => inRotation.length
+    ? `<div class="stlist">${inRotation.map(r => `<div class="strow">${gameIcon(r.t)}<span class="stn">${esc(r.name)}</span><small>${r.won}-${r.lost}</small><span class="stbar" aria-label="${r.pct}% won"><i style="width:${r.pct}%"></i></span><b>${r.pct}%</b></div>`).join('')}</div>`
+    : '<p class="sohint">No finished squares in the current lineup.</p>';
   const minis = mp ? `<div class="sttiles">${tile('Most played', mp.most, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Least played', mp.least, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Best', mp.best, r => `${r.pct}% won`)}${tile('Worst', mp.worst, r => `${r.pct}% won`)}</div>
-      <button class="link stall" data-act="st-all" aria-expanded="${allOpen}">All mini-games (${mp.all.length}) ${allOpen ? '▴' : '▾'}</button>
-      ${allOpen ? `<div class="stlist">${mp.all.map(r => `<div class="strow">${gameIcon(r.t)}<span class="stn">${esc(r.name)}</span><small>${r.won}-${r.lost}</small><span class="stbar" aria-label="${r.pct}% won"><i style="width:${r.pct}%"></i></span><b>${r.pct}%</b></div>`).join('')}</div>` : ''}`
+      <button class="link stall" data-act="st-all" aria-expanded="${allOpen}">All mini-games (${inRotation.length}) ${allOpen ? '▴' : '▾'}</button>
+      ${allOpen ? allList() : ''}`
     : '<p class="sohint">No squares finished yet.</p>';
   const top = Math.max(0, ...v.heat.map(c => c.w));
   const cell = (c, i) => `<div class="sthc${c.n ? '' : ' none'}" style="${heat(c, top)}" aria-label="${SQUARE_NAMES[i]}: ${c.n ? `${c.w} won, ${c.pct}% of ${c.n}` : 'none finished'}">

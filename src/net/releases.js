@@ -23,7 +23,7 @@ export function setReleases(v) {
   if (JSON.stringify(next) === JSON.stringify(releases)) return;
   releases = next;
   try { localStorage.setItem(REL_KEY, JSON.stringify(releases)); } catch (e) { /* no storage: read again next visit */ }
-  if (['menu', 'setup', 'howto', 'join'].includes(state.screen)) render();
+  if (['menu', 'setup', 'howto', 'join', 'profile', 'profstats'].includes(state.screen)) render();
 }
 // When each game was released (releaseAt/{type}, ms, the server's: the Game lineup's "New release" tape, core/games.js
 // newReleaseOn), read with the switches and followed live once online; kept for the next visit.

@@ -270,6 +270,7 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 
 ## December 2026 reliability and iOS release checks
 
+- The expandable All mini-games list in Stats shows results for the current platform's Game Lineup, highest win rate first. Equal rates sort by squares finished, then by name. The list follows live release changes while Stats or a profile is open.
 - My Stats offers 30 days and All time for the player's rating when the existing rating launch switch is visible. `lbTrend/{uid}/{day}` is owner-read and written with the guarded rating update. It stores the most recent rating recorded each New York day. Earlier accounts can see their last known rating as tracking starts. Long histories show the last rating in each period.
 - Peg Drop's board tile shows the seven shared launch slots using `mini.used`, with an × on each spent slot. The markers clear with the existing seven-slot reset.
 - Brick Break's shared-wall board tile centers the field with standing and dashed broken targets. Its accessible label still reports each player's progress. The separate-wall miniature shows both fields.

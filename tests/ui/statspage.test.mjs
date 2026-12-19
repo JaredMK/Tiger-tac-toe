@@ -43,7 +43,25 @@ test('someone else\'s stats page: games against people alone, the mini-games pic
   assert.match(html, /<small>Shutouts<\/small><b class="stbig">0<\/b><span>won without losing a square<\/span>/, 'O held squares in every match');
   assert.match(html, /Game history and opponents are private/);
 });
-test('every mini-game on a tap; nothing played yet says so', () => {
+test('All mini-games ranks current-lineup results by win percentage', async t => {
+  const R = await import('../../src/net/releases.js');
+  t.after(() => { SP.resetStatsPage(); R.setReleases({}); });
+  const stats = { minis: { ...user.minis, dominoes: { won: 6, lost: 0 }, coins: { won: 1, lost: 2 } } };
+  const list = () => SP.statsSections(stats, null, 'You').match(/<div class="stlist">(.*?)<h3/s)?.[1] || '';
+  const names = html => [...html.matchAll(/<span class="stn">([^<]*)<\/span>/g)].map(m => m[1]);
+  SP.resetStatsPage();
+  SP.toggleAllMinis();
+  R.setReleases({ c4: false, dominoes: false, soon: { dominoes: true } });
+  assert.deepEqual(names(list()), ['Higher/Lower', 'Tic-Tac-Toe', 'Coin Flip']);
+  assert.match(SP.statsSections(stats, null, 'You'), /All mini-games \(3\)/);
+  R.setReleases({ c4: true, dominoes: false, platform: { web: { hilo: false } } });
+  assert.deepEqual(names(list()), ['Tic-Tac-Toe', 'Coin Flip', 'Four in a Row']);
+  const retired = SP.statsSections({ minis: { dominoes: { won: 1 } } }, null, 'You');
+  assert.match(retired, /All mini-games \(0\)/);
+  assert.match(retired, /No finished squares in the current lineup/);
+});
+
+test('every eligible mini-game on a tap; nothing played yet says so', () => {
   SP.toggleAllMinis();
   const html = P.renderProfile();
   assert.equal((html.slice(0, html.indexOf('Winning lines')).match(/class="strow"/g) || []).length, 3);

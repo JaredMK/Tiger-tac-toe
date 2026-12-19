@@ -103,3 +103,4 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Removed the right-hand tally from Brick Break's shared-wall tile and centered its brick field. Break a target and check the dashed outline on the board | yes
 - 2026-12-19 | (this commit) | Added 30 days and All time to rating history in My Stats. Finish a rated match and check that both ranges show the new daily rating | yes
 - 2026-12-19 | (this commit) | Applied the approved Peg Drop slot mockup. Use several launch slots and check the markers, then use all seven and verify they clear | yes
+- 2026-12-19 | (this commit) | Sorted All mini-games in Stats by win rate and filtered it to the current lineup. Expand the list and check the order and that a game outside rotation is hidden | yes
