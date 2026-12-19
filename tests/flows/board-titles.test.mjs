@@ -38,7 +38,8 @@ async function boardPage(browser, base, w, h) {
   await p.waitForSelector('[data-act="cpu-go"]', { timeout: 20000 });
   await p.tap('[data-act=\"cpu-go\"]'); await p.tap('[data-act="start"]');
   await p.waitForFunction(() => window.state.screen === 'board' && !document.querySelector('.vsintro'), null, { timeout: 15000 });
-  await p.evaluate(() => document.fonts.ready);
+  // This test injects every game, including admin-only views absent from the opening deal.
+  await p.evaluate(async () => { await (await import('/src/ui/views.js')).loadViews(window.TYPES); await document.fonts.ready; });
   return { ctx, p, errors };
 }
 // Each title on the board as it stands: lines, cut (taller or wider than its box), size.

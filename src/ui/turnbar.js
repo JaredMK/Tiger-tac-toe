@@ -21,7 +21,9 @@ const menuBtn = () => { const n = otherTurns().length; return `<button class="me
 // X and O with their names on each side (the player on the move bouncing gently), and whose turn it is.
 export function renderHeader() {
   if (['setup', 'menu', 'online', 'play', 'human', 'friend', 'challenge', 'blocked', 'games', 'join', 'win', 'dseek'].includes(state.screen) || NAV_SCREENS.includes(state.screen)) return '';   // (the match-end screen: its one menu button is at the bottom)
-  const won = state.winner && !state.spot;                      // (a winning move about to be played back: not yet)
+  // The outcome can be in the record before the key turns or the hands pull back.
+  const reveal = state.screen === 'mini' && (state.flash?.treasure || state.flash?.minusone || state.flash?.redlight);
+  const won = state.winner && !state.spot && !reveal;
   const drawn = won && state.winner === 'draw';                  // a draw: nobody can make a line any more
   const t = won && !drawn ? state.winner : state.turn;
   const sc = state.sc;                                          // Super Chaos: the round and the round's clock (against the computer, or in a friend room)

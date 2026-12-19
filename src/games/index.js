@@ -134,6 +134,9 @@ import * as mpaintR from './mpaint/rules.js'; import * as mpaintA from './mpaint
 import * as frenzyR from './frenzy/rules.js'; import * as frenzyA from './frenzy/ai.js'; import * as frenzyM from './frenzy/meta.js'; add('frenzy', frenzyR, frenzyA, frenzyM);
 import * as stwR from './stopwatch/rules.js'; import * as stwA from './stopwatch/ai.js'; import * as stwM from './stopwatch/meta.js'; add('stopwatch', stwR, stwA, stwM);
 import * as ptR from './pageturn/rules.js'; import * as ptA from './pageturn/ai.js'; import * as ptM from './pageturn/meta.js'; add('pageturn', ptR, ptA, ptM);
+import * as rlgR from './redlight/rules.js'; import * as rlgA from './redlight/ai.js'; import * as rlgM from './redlight/meta.js'; add('redlight', rlgR, rlgA, rlgM);
+import * as mnoR from './minusone/rules.js'; import * as mnoA from './minusone/ai.js'; import * as mnoM from './minusone/meta.js'; add('minusone', mnoR, mnoA, mnoM);
+import * as tkeyR from './treasure/rules.js'; import * as tkeyA from './treasure/ai.js'; import * as tkeyM from './treasure/meta.js'; add('treasure', tkeyR, tkeyA, tkeyM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);

@@ -393,6 +393,56 @@
           "id": "brick-break-shared-wall-tile-only",
           "title": "Brick Break shared-wall board tile",
           "steps": "Break one target on a Shared wall and return to the board. Check the brick field is centered, the extra side tally is gone and the broken target has a dashed outline."
+        },
+        {
+          "id": "new-games-147-gate",
+          "title": "1.47.0 game access",
+          "steps": "Sign in as an admin on staging and confirm all three games start in Testing. Check a regular account cannot select them and a friend room with a 1.46.0 or older player deals none of them. Use two 1.47.0 clients for the remaining checks."
+        },
+        {
+          "id": "redlight-walk",
+          "title": "Red Light Green Light · stop and go",
+          "steps": "Hold anywhere on the track, lift, then hold again. Walk through a twitch, snort or sleepy peek. Stop as the snore rises and the edges darken. Stay frozen through the full wake and confirm both positions persist and the board pip matches the leader."
+        },
+        {
+          "id": "redlight-finish",
+          "title": "Red Light Green Light · caught and finish",
+          "steps": "Stay moving until both eyes open. Check the reset to start, then try half and fixed penalties. Finish first with equal turns on and tie on the reply. Confirm a draw resets the square. Turn equal turns off and check an immediate win."
+        },
+        {
+          "id": "redlight-sync",
+          "title": "Red Light Green Light · network and presets",
+          "steps": "Test Easy, Normal and Hard, fake-outs off and high, and each computer level. In a friend and Daily game, interrupt the network during a hold and rejoin. Check the same attempt resumes, the result agrees on both devices and the opponent sees the walk replay."
+        },
+        {
+          "id": "minusone-secrets",
+          "title": "Minus One · two private decisions",
+          "steps": "In Daily, throw two hands and reopen both phones before the other player throws. Check the waiting message and hidden choices. Watch both pairs appear. Keep one hand, reopen, and verify that choice stays hidden until the other player commits. Check the pullback, hit, replay and score pip."
+        },
+        {
+          "id": "minusone-rounds",
+          "title": "Minus One · scoring and variants",
+          "steps": "Try identical signs and a tie with no score. Reach three points. Test the three-hand variant, no duplicates, one keep rematch on a tie, weaker-hand bonus, fast and slow reveals, and each computer level. Confirm the first player to reach the goal wins even when the other submitted last."
+        },
+        {
+          "id": "treasure-attempt",
+          "title": "Treasure Keys · attempts and replay",
+          "steps": "Check ten distinct keys on a shuffled rack. Pick one and watch it slide, turn and hang at the lock. Verify wrong keys disappear, jams vary and the heartbeat and shaking build. Reopen a Daily game and watch the opponent’s try. Check that only the designated player can pick."
+        },
+        {
+          "id": "treasure-final",
+          "title": "Treasure Keys · opening and last key",
+          "steps": "Test with four keys to reach the last-key rule quickly. Check a draw gives a new chest and rack. Set automatic opening and check the next player gets the square. On a win verify the prize spins up with the matching banner, coins and confetti. Confirm the other player sees the prize and “So close…”."
+        },
+        {
+          "id": "treasure-settings",
+          "title": "Treasure Keys · settings and phone layout",
+          "steps": "Try 4 and 12 keys, X and random first picker, all suspense lengths, and both prize pools. Check that the computer picks after a short pause. Verify a rare star crystal gets the larger celebration when it appears."
+        },
+        {
+          "id": "three-games-accessories",
+          "title": "Three new games · device polish",
+          "steps": "On a small iPhone, try all three with equipped characters, replay, reduced motion and sound on and off. Check miniature fit, the How to Play text and that leaving practice returns to the original match."
         }
       ]
     },

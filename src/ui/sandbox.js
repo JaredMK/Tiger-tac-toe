@@ -56,7 +56,11 @@ export function sandboxParams() {
   sbx.on = true;
   sbx.type = TYPES.includes(t) ? t : null;
   sbx.cfg = q.get('cfg') ? b64(q.get('cfg')) : null;
-  sbx.level = LEVELS.includes(q.get('level')) ? q.get('level') : savedLevel();
+  // In Test play, let the toolbar control the opponent after starting at the editor's chosen level.
+  const tune = ['redlight', 'minusone'].includes(t) && sbx.cfg?.tune;
+  const skill = tune?.skill;
+  if (LEVELS.includes(skill)) tune.skill = 'match';
+  sbx.level = [q.get('level'), skill].find(level => LEVELS.includes(level)) || savedLevel();
   return true;
 }
 // The page's start in a test play: the settings, then the admin check, then the game.

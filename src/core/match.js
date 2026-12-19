@@ -1,5 +1,5 @@
 // Setting up a match: the setup screen's choices, names and sides, the nine squares, a new match.
-import { newMini } from './minis.js';
+import { anyMove, newMini } from './minis.js';
 import { needRng, randInt } from './random.js';
 import { newTimer, timerSpec } from './timer.js';
 import { other, PRACTICE_SQ } from './util.js';
@@ -146,7 +146,10 @@ export function startPractice(state, rng, type, name, level) {   // (level: the 
   const human = startCpu(state, rng, name);
   Object.assign(s, keep);
   state.practice = human ? { type } : null;
-  if (human) { state.screen = 'mini'; state.zoom = PRACTICE_SQ; }       // (it opens inside the square and never leaves it: the computer's moves play in place)
+  if (human) {
+    state.screen = 'mini'; state.zoom = PRACTICE_SQ;
+    if (type === 'treasure') state.turn = state.squares[PRACTICE_SQ].mini.next;
+  }       // (it opens inside the square and never leaves it: the computer's moves play in place)
   state.stats = null;                                           // (no stats report was begun for it: net/tracking.js trackStart is never called)
   return human;
 }
@@ -224,7 +227,9 @@ export function startMatch(state, rng, only) {   // only: the games this kind of
   state.practice = null;                                      // (a practice match: startPractice marks it after)
   state.starter = false; state.guided = null; state.speedAsk = false;
   state.series = { a: 0, b: 0, n: 0, last: null };             // (a best-of-3 starts with every match from the menus; a rematch carries the one still running: ui/series.js)                 // (the guided first match's starter board and its coach: ui/onboard.js, marked after)
-  markCoins(state, 'X', rng);
+  // A custom board consisting entirely of random first pickers can have no move for X.
+  if (!anyMove(state, 'X') && anyMove(state, 'O')) state.turn = 'O';
+  markCoins(state, state.turn, rng);
   return true;
 }
 // A started match in one call. setup may carry names and games (a map, or an array of the ticked types).

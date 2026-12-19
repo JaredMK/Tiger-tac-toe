@@ -1,0 +1,163 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../engine.js');
+const R = require('../../src/games/minusone/rules.js');
+const A = require('../../src/games/minusone/ai.js');
+
+function fresh(settings = {}) {
+  E.setTune('minusone', settings);
+  try { return E.newMini('minusone', E.makeRng('fresh')); }
+  finally { E.setTune('minusone', null); }
+}
+const pair = s => ({ hands: [...s] });
+function ok(m, p, move) {
+  const r = E.applyMove(m, p, move, E.makeRng('move'));
+  assert.ok(r.ok, JSON.stringify(move));
+  assert.ok(!r.again);
+  return r;
+}
+function reject(m, p, move) {
+  const before = structuredClone(m);
+  assert.equal(E.applyMove(m, p, move, E.makeRng('bad')).ok, false);
+  assert.deepEqual(m, before);
+}
+function reveal(m, x, o) {
+  ok(m, 'X', pair(x));
+  ok(m, 'O', pair(o));
+  assert.equal(m.phase, 'keep');
+  assert.deepEqual(m.hands, { X: [...x], O: [...o] });
+  assert.equal(m.revealed.kind, 'reveal');
+}
+function keep(m, x, o) {
+  ok(m, 'X', { keep: x });
+  const result = ok(m, 'O', { keep: o });
+  assert.equal(m.revealed.kind, 'showdown');
+  return result;
+}
+
+test('both commitments are private, irreversible and playable in either order', () => {
+  const m = fresh();
+  ok(m, 'O', pair('pp'));
+  assert.deepEqual(m.ready, { X: false, O: true });
+  assert.equal(E.canMove(m, 'O'), false);
+  assert.equal(E.canMove(m, 'X'), true);
+  assert.equal(E.randomLegalMove(m, 'O', E.makeRng(7)), null);
+  for (const p of ['X', 'O', null]) {
+    const pm = E.publicMini(m, p);
+    assert.equal(pm.hands, null);
+    assert.equal('pending' in pm, false);
+    assert.doesNotMatch(JSON.stringify(pm), /"p"/);
+  }
+  reject(m, 'O', pair('ss'));
+  ok(m, 'X', pair('rs'));
+  assert.deepEqual(m.hands, { O: ['p', 'p'], X: ['r', 's'] });
+  ok(m, 'X', { keep: 1 });
+  assert.equal(m.revealed.kind, 'reveal');
+  assert.equal('keep' in m.last, false);
+  assert.equal('pending' in E.publicMini(m, 'O'), false);
+  reject(m, 'X', { keep: 0 });
+  ok(m, 'O', { keep: 0 });
+  assert.deepEqual(m.score, { X: 1, O: 0 });
+  assert.equal(m.phase, 'throw');
+  assert.equal(m.hands, null);
+  assert.deepEqual(m.revealed.keep, { X: 1, O: 0 });
+  assert.equal(A.lead(m), 'X');
+  ok(m, 'O', pair('rp'));
+  assert.equal(m.last.kind, 'commit');
+  assert.equal(m.revealed.kind, 'showdown');
+});
+
+test('first to three, including a win by the first of the two keepers', () => {
+  const m = fresh();
+  assert.equal(A.lead(m), '');
+  for (let i = 1; i <= 3; i++) {
+    reveal(m, 'rp', 'ss');
+    const r = keep(m, 0, 1);
+    assert.equal(m.score.X, i);
+    assert.equal(r.outcome, i < 3 ? 'continue' : 'win');
+    if (i === 3) assert.equal(r.winner, 'X');
+  }
+});
+
+test('default ties reset throws, optional replay offers one more choice unless all hands match', () => {
+  const m = fresh();
+  reveal(m, 'rp', 'rs');
+  keep(m, 0, 0);
+  assert.deepEqual(m.score, { X: 0, O: 0 });
+  assert.equal(m.phase, 'throw');
+  const r = fresh({ tie: 'replay' });
+  reveal(r, 'pp', 'pp'); keep(r, 1, 0);
+  assert.equal(r.phase, 'throw');
+  reveal(r, 'rs', 'rp'); keep(r, 0, 0);
+  assert.equal(r.phase, 'keep');
+  assert.ok(r.replay);
+  keep(r, 0, 0);
+  assert.equal(r.phase, 'throw');
+  assert.deepEqual(r.score, { X: 0, O: 0 });
+  reveal(r, 'rp', 'rs'); keep(r, 0, 0); keep(r, 1, 1);
+  assert.deepEqual(r.score, { X: 0, O: 1 });
+  assert.equal(A.lead(r), 'O');
+});
+
+test('reject wrong-phase and malformed commits, enforce three distinct signs, snapshot reveal speed', () => {
+  const m = fresh({ goal: 1, hands: 3, identical: 'off', speed: 700 });
+  for (const v of [null, [], 'rps', { keep: 0 }, pair('rss'), pair('rs'), pair('rzs'), pair('rspr'),
+    { hands: ['p', 'r', null] }, { ...pair('rps'), keep: 2 }]) reject(m, 'X', v);
+  reveal(m, 'rsp', 'spr');
+  assert.equal(m.last.ms, 700);
+  assert.ok(m.last.t.show < m.last.t.end);
+  for (const v of [pair('rps'), { keep: 3 }, { keep: -1 }, { keep: 1.5 }, { keep: '0' }, { keep: true }]) reject(m, 'X', v);
+  const r = keep(m, 2, 0);
+  assert.equal(r.winner, 'O');
+  assert.equal(r.outcome, 'win');
+  assert.equal(m.last.ms, 700);
+  assert.ok(m.last.t.pull < m.last.t.hit && m.last.t.hit < m.last.t.end);
+});
+
+test('bonus awards the weaker winning choice only, and is off by default', () => {
+  for (const [settings, goal] of [[{}, 1], [{ bonus: 'on' }, 2]]) {
+    const m = fresh(settings);
+    reveal(m, 'pr', 'rs');
+    assert.ok(R.weak(m.hands.X, m.hands.O, 0));
+    keep(m, 0, 0);
+    assert.equal(m.score.X, goal);
+    reveal(m, 'pr', 'rs'); keep(m, 1, 1);
+    assert.equal(m.score.X, goal + 1);
+  }
+});
+
+test('Easy is random, Normal avoids certain losses and setting overrides match level', () => {
+  const m = fresh(), rng = E.makeRng('levels'), easy = new Set();
+  reveal(m, 'rs', 'pp');
+  for (let i = 0; i < 60; i++) {
+    const pm = E.publicMini(m, 'X');
+    const choice = level => E.localBest(pm, 'X', rng, {}, { level }).move.keep;
+    easy.add(choice('easy'));
+    assert.equal(choice('normal'), 1);
+    assert.equal(choice('hard'), 1);
+  }
+  assert.equal(easy.size, 2);
+  const h = fresh({ skill: 'hard', hands: 3 });
+  for (let i = 0; i < 20; i++) assert.equal(new Set(A.best(h, 'X', rng, {}, { level: 'easy' }).move.hands).size, 3);
+});
+
+// Check both sides against EVERY pure response. Their guaranteed scores must sum
+// to zero for a minimax equilibrium. Includes duplicates and unequal bonus values.
+test('Hard keep mixtures are optimal for every revealed pair and triple', () => {
+  const signs = ['r', 'p', 's'];
+  const pairs = signs.flatMap(a => signs.map(b => [a, b]));
+  const triples = pairs.flatMap(p => signs.map(a => [...p, a]));
+  function floor(a, b, cfg) {
+    const mix = A.keepMix(a, b, cfg);
+    assert.ok(mix.every(x => x >= 0 && x <= 1));
+    assert.ok(Math.abs(mix.reduce((x, y) => x + y) - 1) < 1e-9);
+    return Math.min(...b.map((y, j) => a.reduce((total, x, i) => {
+      const d = R.judge(x, y);
+      return total + mix[i] * d * (d > 0 ? R.points(a, b, i, cfg) : R.points(b, a, j, cfg));
+    }, 0)));
+  }
+  for (const bonus of [false, true]) for (const pool of [pairs, triples]) for (const a of pool) for (const b of pool) {
+    assert.ok(Math.abs(floor(a, b, { bonus }) + floor(b, a, { bonus })) < 1e-9);
+  }
+});

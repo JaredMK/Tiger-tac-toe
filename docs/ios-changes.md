@@ -1,6 +1,6 @@
 # Tic Tac Chaos iOS change log
 
-## 1.46.0 testing baseline
+## 1.47.0 testing baseline
 
 The last known iOS build was **1.45.0** from [`162f88d2`](https://github.com/JaredMK/Tiger-tac-toe/commit/162f88d2). The last version recorded as publicly available was **1.44.0**. Check App Store Connect before selecting the public notes. If the store is still on 1.44.0, include the earlier batch below as well. Its [source range](https://github.com/JaredMK/Tiger-tac-toe/compare/517330e5...162f88d2) uses the last repository revision before the 1.45 version bump as a proxy for the 1.44 archive.
 
@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Admin-only games in 1.47.0 | Test Red Light Green Light’s freeze timing, false alarms, catches and equal-turn finish. Check both hidden decisions, replays and scoring in Minus One. Try Treasure Keys through an opening and a last-key reset. Test all three on a small phone and against another device. Verify older builds never receive them. Keep them out of public release notes while in Testing. |
 | Start and learn | Clearer match goal on the first screen, a Sea Battle opening suggestion and a reminder that each turn is one move and progress stays on the square. Start as a guest on a clean device. Open the highlighted square, play once, return to the board and finish a match. Repeat on the smallest supported screen. |
 | Loading and audio | The board can load its own game views independently of the full catalog. Startup config reads and audio preparation are reduced, and Reduce Motion suppresses the animated title filter. Try a first match on slow Wi-Fi, History and replays, several unfamiliar squares, sound off/on and offline Play Computer. |
 | Online switching and resume | A delayed refresh from an old Daily game cannot replace the game currently open. Live match presence comes back after reconnecting on the menu. Hold a live game via **Go home**, background and foreground, reconnect before the normal deadline and resume. Switch between two Daily games rapidly and confirm the visible board, opponent and submitted move are for the same game. |

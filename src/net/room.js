@@ -12,7 +12,7 @@ import { ANIM, dur, durRate, newTimer, normTimer, PLAYER_TIMERS, replaySpeed, se
 import { other } from '../core/util.js';
 import { echoPinned } from '../games/echo/view.js';
 import { oddPinned } from '../games/oddone/view.js';
-import { TYPES } from '../games/index.js';
+import { TYPES, viewOf } from '../games/index.js';
 import { SND, matchEndSound } from '../audio/sound.js';
 import { acct, connectQuiet, loggedIn, setAfterLogin } from './accounts.js';
 import { call, connectFirebase, connected, fb, serverNow } from './connect.js';
@@ -61,7 +61,7 @@ export function mySide() { return state.online ? state.online.me : state.cpu && 
 export function remoteTurn() { return !!state.online && !state.winner && state.turn !== state.online.me; }
 // nothing to tap: the computer or the other player is on the move, a move of ours is still being written, or the line is down
 export function blocked() { return cpuTurn() || remoteTurn() || !!moveWait || (!!state.online && !connected) || scWaiting(); }   // (Super Chaos: the move is in for this round)
-export function pinned() { return echoPinned() || oddPinned() || attPinned() || fingPinned(); }   // an attempt under way that the player has started (Echo's pattern played, Odd One Out's grid revealed): they stay in the square until it goes in
+export function pinned() { return echoPinned() || oddPinned() || attPinned() || fingPinned() || !!viewOf('redlight').redPinned?.(); }   // an attempt under way that the player has started (Echo's pattern played, Odd One Out's grid revealed): they stay in the square until it goes in
 export function lockMine() { return state.lock != null && (mySide() == null || state.turn === mySide()); }
 export function setNet(status, msg) { net = { status, msg: msg || '' }; noteNet(); if (status === 'error' || status === 'idle') { startBusy = false; startTap = null; startNote = null; } }   // (an error, or out of the room: Start game is a button again)
 export function roomRef(path) { return fb.m.ref(fb.db, 'rooms/' + state.online.code + (path ? '/' + path : '')); }

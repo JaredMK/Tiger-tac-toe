@@ -673,6 +673,94 @@ def('ptFlip', 0.09, (c, d, t) => { sfxNoise(c, d, t, .07, { f: 1800, to: 4200, q
 def('ptOpen', 0.5, (c, d, t) => { sfxTone(c, d, t + .28, 150, .16, { to: 90, vol: .45, att: .004 }); sfxNoise(c, d, t, .32, { f: 700, to: 2200, q: .8, vol: .16, att: .1 }); sfxNoise(c, d, t + .28, .05, { f: 500, q: 1, vol: .3, att: .002 }); }, { level: .36 });
 def('ptStop', 0.2, (c, d, t) => { sfxNoise(c, d, t, .12, { f: 1200, to: 500, q: .9, vol: .3, att: .003 }); sfxTone(c, d, t, 220, .1, { to: 160, type: 'triangle', vol: .22, att: .004 }); }, { level: .32 });
 // [/pageturn]
+
+// [redlight] Breathing, a startled snort, soft footfalls and the wake cue.
+function snore(c, d, t, rise) {
+  const dur = rise ? .26 : .72;
+  sfxNoise(c, d, t, dur, { f: 410, to: rise ? 1640 : 680, q: 2, vol: .31, att: dur * .32 });
+  sfxTone(c, d, t, 205, dur, { type: 'triangle', to: rise ? 545 : 243, vol: .22, att: dur * .3 });
+}
+def('rlSnore', .75, (c, d, t) => snore(c, d, t, false), { level: .24 });
+def('rlRise', .29, (c, d, t) => snore(c, d, t, true), { level: .42 });
+def('rlSnort', .23, (c, d, t) => {
+  sfxNoise(c, d, t, .16, { f: 1350, to: 380, q: 2, vol: .38, att: .01 });
+  sfxTone(c, d, t, 340, .18, { type: 'triangle', to: 195, vol: .23, att: .014 });
+}, { level: .32, vary: true });
+def('rlStep', .1, (c, d, t) => {
+  sfxNoise(c, d, t, .063, { f: 970, to: 420, q: .7, vol: .22, att: .002 });
+  sfxTone(c, d, t, 370, .07, { to: 235, vol: .16, att: .001 });
+}, { level: .19, vary: true });
+def('rlWake', .2, (c, d, t) => {
+  sfxTone(c, d, t, 390, .14, { to: 1190, type: 'triangle', vol: .32, att: .002 });
+  sfxNoise(c, d, t, .062, { f: 2700, q: 1.8, vol: .25, att: .002 });
+}, { level: .37 });
+def('rlCaught', .46, (c, d, t) => [480, 310].forEach((hz, i) =>
+  sfxTone(c, d, t + i * .12, hz, .29, { to: hz * .65, type: 'triangle', vol: .4, att: .008 })), { level: .43 });
+def('rlSafe', .42, (c, d, t) => [659, 988].forEach((hz, i) =>
+  sfxTone(c, d, t + i * .095, hz, .29, { type: 'triangle', vol: .35, att: .004 })), { level: .43 });
+// [/redlight]
+
+// [minusone] A soft landing, the pull back and a comic hit or tied pair.
+def('moThrow', .17, (c, d, t) => {
+  sfxNoise(c, d, t, .09, { f: 1100, to: 510, q: .85, vol: .32, att: .018 });
+  sfxTone(c, d, t + .04, 410, .105, { to: 242, vol: .3, att: .002 });
+}, { level: .32, vary: true });
+def('moWhoosh', .32, (c, d, t) => {
+  sfxNoise(c, d, t, .3, { f: 2800, to: 390, q: 1.5, vol: .43, att: .045 });
+}, { level: .36 });
+def('moHit', .36, (c, d, t) => {
+  sfxNoise(c, d, t, .095, { f: 2200, to: 620, q: .72, vol: .46, att: .001 });
+  sfxTone(c, d, t, 570, .21, { to: 205, type: 'triangle', vol: .44, att: .001 });
+  sfxTone(c, d, t + .065, 988, .26, { vol: .17, att: .003 });
+}, { level: .46 });
+def('moTie', .31, (c, d, t) => [0, .12].forEach(dt =>
+  sfxTone(c, d, t + dt, 440, .15, { to: 392, type: 'triangle', vol: .34, att: .003 })), { level: .34 });
+// [/minusone]
+
+// [treasure] Wind-up, a heartbeat under the turn, four ways to jam and the reward.
+def('tkSlide', .56, (c, d, t) => {
+  sfxNoise(c, d, t, .48, { f: 680, to: 3200, q: 2.1, att: .15, vol: .24 });
+  sfxTone(c, d, t + .36, 1100, .16, { to: 1550, att: .055, vol: .12 });
+}, { level: .26 });
+def('tkBeat', .24, (c, d, t) => {
+  for (const dt of [0, .115]) {
+    sfxTone(c, d, t + dt, dt ? 272 : 324, .1, { to: 182, att: .003, vol: dt ? .22 : .35 });
+    sfxNoise(c, d, t + dt, .06, { f: 560, q: 1, att: .004, vol: .15 });
+  }
+}, { level: .3 });
+def('tkTurn', .22, (c, d, t) => {
+  for (const dt of [0, .056, .14]) {
+    sfxNoise(c, d, t + dt, .036, { f: 2300, q: 2, att: .001, vol: .25 });
+    sfxTone(c, d, t + dt, 1300 - dt * 4200, .065, { type: 'triangle', att: .001, vol: .24 });
+  }
+}, { level: .36 });
+def('tkClunk', .3, (c, d, t) => {
+  sfxNoise(c, d, t, .14, { f: 1200, to: 420, att: .001, q: 1, vol: .48 });
+  sfxTone(c, d, t, 460, .24, { type: 'triangle', to: 172, att: .001, vol: .45 });
+}, { level: .42 });
+def('tkSad', .92, (c, d, t) => [392, 370, 330, 294].forEach((f, i) => {
+  for (const h of [1, 2, 3]) sfxTone(c, d, t + i * .155, f * h, i === 3 ? .42 : .15,
+    { type: 'triangle', to: f * h * (i === 3 ? .77 : .98), att: .018, vol: .33 / h });
+}), { level: .4 });
+def('tkRasp', .58, (c, d, t) => {
+  for (let i = 0; i < 10; i++) {
+    sfxTone(c, d, t + i * .05, 406 - i * 14, .085, { type: 'triangle', to: 220, att: .007, vol: .31 });
+    sfxNoise(c, d, t + i * .05, .05, { f: 1150, q: .9, att: .007, vol: .19 });
+  }
+}, { level: .38 });
+def('tkBend', .52, (c, d, t) => [1, 2.8].forEach(h => {
+  sfxTone(c, d, t, 442 * h, .19, { to: 831 * h, att: .01, vol: .31 / h });
+  sfxTone(c, d, t + .17, 831 * h, .32, { to: 235 * h, att: .007, vol: .27 / h });
+}), { level: .39 });
+def('tkOpen', .94, (c, d, t) => {
+  sfxNoise(c, d, t, .41, { f: 640, to: 4600, q: .83, att: .015, vol: .3 });
+  [523, 659, 784, 1047].forEach((f, i) => sfxTone(c, d, t + i * .08, f, .64, { type: 'triangle', att: .018, vol: .3 }));
+}, { level: .47 });
+def('tkCoins', .82, (c, d, t) => [1568, 1976, 2093, 1319, 1568, 2637, 2093].forEach((f, i) =>
+  sfxTone(c, d, t + i * .088, f, .26, { att: .001, vol: .18 })), { level: .31 });
+def('tkRare', 1.32, (c, d, t) => [659, 784, 988, 1047, 1319, 1568, 2093].forEach((f, i) =>
+  sfxTone(c, d, t + i * .103, f, .68, { type: 'triangle', att: .012, vol: .24 })), { level: .46 });
+// [/treasure]
 //
 // [gems] Gem Swap: its sounds (names start `gs`)
 // A gem picked up: a glassy tick. The swap: two gems sliding past each other. A burst: a bright chime with a crack of
@@ -893,7 +981,7 @@ let ownDown = false, ownUp = -1e9;
 export function ownPress() { ownDown = true; }
 // Every control plays its tap sound when pressed (whether or not the game takes the press). The moves
 // and card turns play their own sounds, from their events. A press on a disabled control is an error.
-const GAME_ACT = /^(pint|gems|castle|tanks|jig|hive|stw|pt)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
+const GAME_ACT = /^(pint|gems|castle|tanks|jig|hive|stw|pt|rl|mo|tk)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
 const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pick': null, 'tw-place': null, wtzoom: null, wtpan: null, 'tw-q': null, 'tw-dir': null, 'tp-stop': null, 'tl-go': null, 'tl-undo': null, 'tl-done': null, 'ns-d': null, 'ns-s': null, 'ns-clr': null, 'bd-col': null, 'bd-turn': null, 'bd-drop': null, 'rr-go': null, 'rt-go': null, 'fs-go': null, 'ck-stop': null, 'hr-go': null, explain: 'open', 'explain-close': 'close', pause: 'open', 'pause-resume': 'close', zoom: null, move: null, pick: null,
   'echo-tap': null, 'echo-play': null, bulls: null, bowl: null, 'run-go': null, 'fing-start': null, 'odd-reveal': null, 'trivia-reveal': null, 'att-start': null, 'hc-key': null, 'snap-cell': null, 'snap-submit': null, pokmark: null, domtile: null, hpsel: 'select',   // a game's own inputs: each plays its own sound (from its handler or its move), never the click as well
   mmcol: 'peg', mmslot: 'peg', rlnum: 'peg', rlgrp: 'peg', rlzero: 'peg', key: 'key', bksp: 'key', enter: 'key', side: 'toggle', kind: 'toggle', 'anim-set': 'toggle', lside: 'toggle', timer: 'toggle', adv: 'toggle',

@@ -22,7 +22,7 @@ import { render } from './render.js';
 import { skipFlash } from './turns.js';
 import { isRace } from '../core/race.js';
 
-const OWN = new Set([...RUN_TYPES, ...FINGER_TYPES, ...ATT_TYPES, 'echo', 'oddone', 'trivia', 'bullseye', 'pong', 'muncher']);   // their views play the mover's screen from the flash (the run, the attempt, the reveal, the taps, the throw; Muncher's run from the move's inputs: its Start is never pressed here)
+const OWN = new Set([...RUN_TYPES, ...FINGER_TYPES, ...ATT_TYPES, 'echo', 'oddone', 'trivia', 'bullseye', 'pong', 'muncher', 'redlight', 'minusone']);   // their views play the mover's screen from the flash (the run, the attempt, the reveal, the taps, the throw; Muncher's run from the move's inputs: its Start is never pressed here)
 // WHAT A REPLAY SHOWS (December 2026): the committed result of the other side's turn and what this phone needs to know of
 // it, never their drafting: a draft game's inputs are pressed in from the move itself (its view's replay.synth: the
 // word that was played, the cards thrown, the pegs placed, the tiles laid; none picked up and put back, no letter typed

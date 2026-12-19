@@ -108,3 +108,4 @@ export { WHEEL_DEFAULTS } from '../games/wheels/meta.js';
 export { WHEELS, WHEELS_ALL, wheelsOf, WHEEL_SEGS, SKULL, WHEEL_LIMITS, WHEELT, WHEEL_CFG, wheelsNorm, setWheelsConfig, wheelsConfig, wheelAvg, wheelsCheck, wheelsDeal, wheelSpin, wheelTurn, wheelsSpread, isSkull, skullsOf, pushYourLuck } from '../games/wheels/rules.js';
 export { wordleMarks, wordleCandidates, wordleLeft, wordleLimit, VALID5_LIST } from '../games/wordle/rules.js';
 export { WORDS5, VALID5, BAD5 } from '../games/wordle/words.js';
+export { redTimeline, redResult } from '../games/redlight/rules.js';

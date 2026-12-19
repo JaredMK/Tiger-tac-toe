@@ -52,3 +52,18 @@ test('Test play: the computer\'s level can be switched (Easy, Normal, Hard), eac
   SB.setLevel('impossible');
   assert.equal(sbx.level, 'hard', 'an unknown level changes nothing');
 });
+
+test('Red Light Green Light starts Test play at the configured skill and lets the toolbar change it', () => {
+  const previous = globalThis.location;
+  try {
+    const cfg = Buffer.from(JSON.stringify({ tune: { skill: 'easy', speed: '8' } })).toString('base64url');
+    globalThis.location = { search: '?sandbox=redlight&cfg=' + cfg };
+    assert.equal(SB.sandboxParams(), true);
+    assert.equal(sbx.type, 'redlight');
+    assert.equal(sbx.level, 'easy');
+    assert.deepEqual(sbx.cfg.tune, { skill: 'match', speed: '8' });
+    SB.setLevel('normal');
+    assert.equal(state.cpuLevel, 'normal');
+    assert.deepEqual(state.practice, { type: 'redlight', test: true });
+  } finally { globalThis.location = previous; }
+});

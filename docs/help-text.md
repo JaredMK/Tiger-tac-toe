@@ -466,6 +466,12 @@ Super Chaos Play: Drag back to aim and set power, then let go to lock in your sh
 Super Chaos Win: Sink your ball.
 Lineup card: Drag to aim and putt past slopes, sand, water and windmills. Sink your ball first.
 
+## Minus One [minusone]
+Category: More brain
+Play: Secretly choose {hands} hands. {repeatText}After both throws show, each player secretly keeps one hand on their turn. Rock beats scissors, scissors beat paper, paper beats rock. {tieText}
+Win: A win scores a point.{bonusText} First to {goal} {pointText} takes the square.
+Lineup card: Throw rock, paper or scissors with each hand. See their throw, then secretly choose which hand to keep.
+
 ## Mole Bonk [moles]
 Category: More skill
 Play: A turn is one round of {secs} seconds. Moles pop up wearing a mark: bonk the ones wearing yours for a point each. Bonk one wearing the other player's mark and the point is theirs.{bombText}
@@ -587,6 +593,12 @@ Category: More brain
 Play: You both build one picture puzzle. Draw a piece: it fits next to a piece on the board.{rotText} Tap its place, or drag it there, within {secs} seconds. Right: it locks in and scores you a point. Wrong or too slow: it goes back in the pile.{edgeText}{goAgain}
 Win: Place more than half of the pieces.
 Lineup card: Build one picture puzzle together, a piece a go. Place more than half the pieces to win.
+
+## Red Light Green Light [redlight]
+Category: More skill
+Play: Hold anywhere to walk. Lift to freeze. Twitches and sleepy peeks are harmless. When the monster wakes, freeze before its eyes open all the way. If it catches you moving, {penaltyText} Your turn ends when it wakes.
+Win: Reach the finish line first.{evenText}
+Lineup card: Sneak past a snoring monster. Is that a sleepy twitch or is it waking up? Freeze in time or lose ground.
 
 ## Reversi [reversi]
 Category: More brain
@@ -823,6 +835,12 @@ Super Chaos Win: Dig up the treasure.
 Race Play: Each of you has your own treasure on your own map. Dig a square: it tells you if your treasure is {bandWords}. Steps count up, down, left and right only, not diagonally.{hintText} You can watch the other player's digs.
 Race Win: Dig up your treasure first.
 Lineup card: Dig for buried treasure. Each dig tells you how close you are. Dig it up to win.
+
+## Treasure Keys [treasure]
+Category: More luck
+Play: {firstText} Take turns trying one of {keys} keys. Tap a key to try it. A wrong key breaks.
+Win: Find the one key that opens the chest. {lastText}
+Lineup card: One key opens the chest. Each wrong key disappears. Who will get the treasure?
 
 ## Trivia [trivia]
 Category: More brain

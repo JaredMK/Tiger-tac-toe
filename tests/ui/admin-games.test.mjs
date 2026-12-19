@@ -302,6 +302,44 @@ test('Shell Game\'s page: its settings by level, the difficulty presets (Gentle,
   assert.doesNotMatch(draw('#games/flash'), /class="presets"/, 'a game without presets has no row');
 });
 
+test('Red Light Green Light starts in Testing and its presets change the race without changing the opponent or penalties', async () => {
+  const { PRESETS } = await import('../../src/games/redlight/meta.js');
+  const db = mockDb();
+  A.ctl = ctl0(); A.fb = db.fb;
+  const html = draw('#games/redlight');
+  assert.match(html, /value="testing" data-rel="redlight" checked/);
+  assert.match(html, /data-testplay="redlight"/);
+  assert.deepEqual([...html.matchAll(/data-preset="(\w+)" data-pgame="redlight" aria-pressed="(\w+)"/g)].map(m => [m[1], m[2]]),
+    [['Easy', 'false'], ['Normal', 'true'], ['Hard', 'false']]);
+  for (const group of ['Rules', 'Timing', 'Computer', 'Computer: Easy', 'Computer: Normal', 'Computer: Hard']) assert.ok(html.includes(`<h3>${group}</h3>`), group);
+  // Keep these controls alive between preset clicks and Save, as in a browser.
+  const select = app.querySelectorAll, fields = select('[data-tune="redlight"]'), buttons = select('[data-preset]');
+  const field = k => fields.find(el => el.dataset.k === k);
+  for (const k of ['length', 'speed', 'sleepMin', 'sleepMax', 'telegraph', 'freq', 'scare', 'penalty', 'fixed', 'even', 'skill']) assert.ok(field(k), k);
+  for (const b of buttons) { b.classList.toggle = () => {}; b.setAttribute = () => {}; }
+  app.querySelectorAll = sel => sel === '[data-tune="redlight"]' ? fields : sel === '[data-preset]' ? buttons : select(sel);
+  try {
+    field('penalty').value = 'fixed';
+    field('skill').value = 'easy';
+    field('even').value = 'off';
+    for (const b of buttons) {
+      handlers.get('click')({ target: { closest: sel => sel === 'button' ? b : null } });
+      for (const [key, value] of Object.entries(PRESETS[b.dataset.preset])) assert.equal(field(key).value, String(value), key);
+    }
+    assert.deepEqual(db.writes, [], 'no write until Save');
+    await A.saveGame('redlight', btn('redlight'));
+    const saved = db.store['config/tune/redlight'];
+    assert.equal(saved.skill, 'easy');
+    assert.equal(saved.penalty, 'fixed');
+    assert.equal(saved.even, 'off');
+    assert.match(app.innerHTML, /data-preset="Hard" data-pgame="redlight" aria-pressed="true"/);
+    field('sleepMin').value = field('sleepMin').max;
+    field('sleepMax').value = field('sleepMax').min;
+    await A.saveGame('redlight', btn('redlight'));
+    assert.equal(db.writes.length, 1, 'a reversed sleep range cannot be saved');
+  } finally { app.querySelectorAll = select; A.fb = null; }
+});
+
 test('the old hashes open where their content went: #settings/<type> and #releases to Games, Playtesters to Players, Stats and Balance to Games, Bots, Devices and Staging Access to Settings', () => {
   A.ctl = ctl0();
   replaced.length = 0;
@@ -833,4 +871,27 @@ test('Premium member suspension requires confirmation and stays separate from gr
     await click({ premhold: uid });
     assert.deepEqual(calls, [{ uid, suspended: true }, { uid, suspended: false }]);
   } finally { globalThis.confirm = prev; A.fb = null; }
+});
+
+for (const [type, fields] of Object.entries({
+  minusone: { goal: 5, hands: 3, tie: 'replay', identical: 'off', speed: 1800, skill: 'hard', bonus: 'on' },
+  treasure: { keys: 12, last: 'open', first: 'random', suspense: 'short', pool: 'valuable' }
+})) test(type + ' is in Testing and saves the grouped game settings', async () => {
+  const db = mockDb();
+  A.ready(); A.ctl = ctl0(); A.fb = db.fb;
+  const html = draw('#games/' + type);
+  assert.ok(html.includes(`value="testing" data-rel="${type}" checked`));
+  assert.ok(html.includes(`data-testplay="${type}"`));
+  const inputs = app.querySelectorAll(`[data-tune="${type}"]`);
+  for (const [key, value] of Object.entries(fields)) {
+    const input = inputs.find(el => el.dataset.k === key);
+    assert.ok(input, key);
+    input.value = String(value);
+  }
+  const select = app.querySelectorAll;
+  app.querySelectorAll = sel => sel === `[data-tune="${type}"]` ? inputs : select(sel);
+  try { await A.saveGame(type, btn(type)); }
+  finally { app.querySelectorAll = select; }
+  const saved = db.store['config/tune/' + type];
+  for (const [k, v] of Object.entries(fields)) assert.equal(saved[k], v, k);
 });

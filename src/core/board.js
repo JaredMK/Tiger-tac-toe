@@ -237,7 +237,9 @@ export function playMove(state, i, m, rng, opts) {
     const pool = dealt.length ? dealt : TYPES.filter(t => dealable(t));
     state.sqlog.push(sqEntry(sq, mini, 'draw', null, i, opts.at, state));
     clearPlay(sq);
-    sq.mini = newMini(pickReset(state, pool, rng, i), rng, dealOpts(state)); // the square resets with a new mini-game from this match's list (one not used yet first)
+    // A Treasure Keys draw calls for a new chest. Other games rotate through the match pool.
+    const nextType = res.resetType === mini.type ? mini.type : pickReset(state, pool, rng, i);
+    sq.mini = newMini(nextType, rng, dealOpts(state));
     if (sq.mini.type === 'trivia') triviaDeal(state, sq, rng);
     flash.newType = sq.mini.type;
   }
@@ -249,7 +251,8 @@ export function playMove(state, i, m, rng, opts) {
     const bombs = tickBombs(state, rng, opts.at);                // the turn is over: every live bomb ticks (Hot Potato)
     if (bombs.length) flash.bombs = bombs;                        // (a bomb that decides the match: state.winner, and the results follow as after any match point: ui/turns.js)
     let next = other(p);
-    if (!state.winner && !anyMove(state, next) && anyMove(state, p)) { flash.pass = next; next = p; }
+    if (!state.winner && state.practice && sq.mini.type === 'treasure') next = sq.mini.next;
+    else if (!state.winner && !anyMove(state, next) && anyMove(state, p)) { flash.pass = next; next = p; }
     flash.next = next;                           // who takes over once the phone goes back to the board
     if (!state.winner) markCoins(state, next, rng);   // their turn is about to start: the coins their flips would turn
     if (!state.winner) state.done = flash;       // the move is made; the turn itself passes in leaveSquare

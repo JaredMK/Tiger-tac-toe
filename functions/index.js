@@ -94,6 +94,7 @@ const S = require('./statsRules.js');
 S.quitTypes(E.TYPES.concat(E.OLD_TYPES));   // (the mini-games a match's quit facts may name)
 const B = require('./bots.js');
 const ML = require('./matchLogRules.js');
+const RED = require('./redlight.js');
 const ENV = require('./envRules.js');
 const NEWS = require('./news.js');
 
@@ -1454,6 +1455,24 @@ exports.move = onCall(Object.assign({ cpu: 1 }, HOT), async req => {
   if (d.kind === 'go') return changeGame(id, uid, (rec, side) => E.applyOnlineGo(rec, side, now()), 'go');   // the other side's turn played back on this phone (or skipped): this player's clock starts now
   const i = d.square;
   if (!Number.isInteger(i) || i < 0 || i > 8) return { ok: false, reason: 'bad' };
+  if (d.kind === 'redStart') {
+    if (!await rateOk('redStart', uid, 30)) return { ok: false, reason: 'busy' };
+    const r = await changeGame(id, uid, (rec, side) => RED.start(E, rec, side, i, uid, now()), 'start');
+    return { ...r, sent: now() };
+  }
+  if (d.kind === 'redEdge') {
+    const received = now();
+    if (!await rateOk('redEdge', uid, 180)) return { ok: false, reason: 'busy' };
+    return RED.edge(db.ref(`games/${id}/sec`), uid, i, d.start, d.times, received);
+  }
+  if (d.kind === 'redCue') {
+    if (!await rateOk('redCue', uid, 90)) return { ok: false, reason: 'busy' };
+    const cur = (await db.ref(`games/${id}`).get()).val(), pub = cur?.pub;
+    if (pub?.status !== 'playing' || pub.chaos) return { ok: false, reason: 'over' };
+    const side = sideOf(pub, uid);
+    if (!side) return { ok: false, reason: 'not-player' };
+    return RED.cue(E, { state: parse(pub.state), secrets: parse(cur.sec) }, side, i, d.start, d.index, now);
+  }
   if (d.kind === 'pick') {
     const card = d.card == null ? null : d.card;
     return changeGame(id, uid, (rec, side) => E.applyOnlinePick(rec, side, i, card), 'pick');
@@ -1473,7 +1492,9 @@ exports.move = onCall(Object.assign({ cpu: 1 }, HOT), async req => {
     const full = E.fullState(rec), sq = full.squares && full.squares[i];
     if (!sq) return { ok: false, reason: 'bad' };
     if (full.lock != null && full.lock !== i) return { ok: false, reason: 'locked' };   // (held to another square: as the engine refuses it, before anything else is asked of the move)
-    const t = full.timer, chk = E.onlineCheck(sq.mini, side, d.move, now(), t && t.limit && t.deadline != null ? E.turnBegan(t) : null);
+    const t = full.timer, chk = sq.mini.type === 'redlight'
+      ? RED.check(E, rec, sq.mini, side, i, d.move, now())
+      : E.onlineCheck(sq.mini, side, d.move, now(), t && t.limit && t.deadline != null ? E.turnBegan(t) : null);
     if (chk && chk.why) return { ok: false, reason: chk.why };
     return E.applyOnlineMove(rec, side, i, chk && chk.move !== undefined ? chk.move : d.move, seedRng(), { rep: d.rep, at: now() });   // (at: the server's clock, the square's time: core/board.js sqEntry)   // (rep: the mover's inputs before the move, checked and kept by the engine for the other phone's replay)
   }, 'move');
@@ -1915,9 +1936,12 @@ async function newsPush(news) {
   return { sent, tried };
 }
 
-// The final state with every hidden value revealed, for history and the review board.
+// Review can show solved puzzles, but never unrevealed commitments, unopened prizes or private clocks.
 function finalOf(rec, names) {
   const f = E.fullState(rec);
+  for (const { mini } of f.squares) {
+    if (['minusone', 'treasure', 'redlight'].includes(mini.type)) E.hideMini(mini);
+  }
   const keep = {};
   for (const k of ['id', 'squares', 'winner', 'winLine', 'winReason', 'resigned', 'counts', 'moves', 'games', 'lastSquare', 'lastBy']) if (f[k] !== undefined) keep[k] = f[k];
   keep.names = names;

@@ -56,3 +56,13 @@ test('client: below its platform\'s minimum a client must update; no minimum, no
   assert.ok(!E.needsUpdate({ v: '1.1.0', p: 'ios' }, { ios: '1.1' }));
   assert.deepEqual(E.normMins({ web: '1.0.0', ios: 'nope', android: '2' }), { web: '1.0.0', ios: null });
 });
+
+for (const type of ['redlight', 'minusone', 'treasure']) test(type + ' is admin only and requires support on both clients', () => {
+  const v = E.minVersionOf(type);
+  const [major, minor] = v.split('.').map(Number);
+  const web = { p: 'web', v }, app = { p: 'ios', v }, older = { p: 'ios', v: major + '.' + (minor - 1) + '.0' };
+  assert.equal(E.isReleased(type, {}), false);
+  assert.ok(E.allowedTypes({}, true).includes(type));
+  assert.deepEqual(E.clientTypes([type], [web, older], {}), []);
+  assert.deepEqual(E.clientTypes([type], [web, app], {}), [type]);
+});
