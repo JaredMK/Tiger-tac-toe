@@ -96,7 +96,7 @@ export async function requestSandboxRefund(stillOpen) {
 }
 export async function purchaseApplePremium(plan, stillOpen) {
   const me = acct, store = appleStore();
-  const allowed = () => sameUser(me) && me.premiumReady && premiumVisible() && !isPremium() && stillOpen();
+  const allowed = () => sameUser(me) && me.premiumReady && !me.premiumSuspended && premiumVisible() && !isPremium() && stillOpen();
   if (!store || purchasing || !Object.hasOwn(APPLE_IDS, plan) || !allowed()) return 'failed';
   purchasing = true;
   try {

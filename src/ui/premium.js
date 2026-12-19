@@ -35,7 +35,7 @@ export async function goPremium() {
   const card = ask;
   if (!open(card) || card.busy) return false;
   card.why = null;
-  if (!loggedIn() || isPremium() || !appleStore()) { render(); return isPremium(); }
+  if (!loggedIn() || acct.premiumSuspended || isPremium() || !appleStore()) { render(); return isPremium(); }
   card.busy = true; card.note = 'Checking your account…'; render();
   try {
     if (!acct.premiumReady && !await syncAccountPremium()) {
@@ -61,7 +61,7 @@ export async function premiumAction(action, plan) {
   if (!open(card) || card.busy || !appleStore() || !loggedIn()) return;
   const buy = action === 'prem-buy', manage = action === 'prem-manage', refund = action === 'prem-refund';
   if (refund && !canRefundSandbox()) return;
-  if (buy && (!Object.hasOwn(APPLE_IDS, plan) || !card.prices?.[plan] || card.blockBuy || isPremium())) return;
+  if (buy && (!Object.hasOwn(APPLE_IDS, plan) || !card.prices?.[plan] || card.blockBuy || acct.premiumSuspended || isPremium())) return;
   card.busy = true; card.wasMember = isPremium();
   card.note = manage ? '' : buy || refund ? 'Checking purchase…' : 'Restoring purchases…';
   render();
@@ -101,27 +101,28 @@ function membership() {
 
 export function renderPremiumAsk(screen) {
   if (!open(ask) || ask.screen !== screen || (ask.why && isPremium())) { ask = null; return ''; }
-  const { why, busy } = ask, member = isPremium(), dis = busy ? ' disabled' : '';
+  const suspended = acct.premiumSuspended, why = !suspended && ask.why, busy = ask.busy, member = isPremium(), dis = busy ? ' disabled' : '';
   // A pending purchase can be approved, or a retry accepted, while this card is still open.
   const note = member && !ask.wasMember && !busy ? notes.active : ask.note;
   const title = why ? PREM_WORDS[why] : member && acct.premium.via === 'early' ? 'Premium included' : 'Tic Tac Chaos Premium';
   let content = '', extras = '';
   if (why) content = `<button class="btn go" data-act="prem-go" autofocus>${PREM_WORDS.go}</button>`;
   else {
-    if (member) content = `<p>${esc(membership())}</p>`;
+    if (suspended) content = '<p>PRO access is suspended. Contact support in Settings for help. Apple subscriptions continue until canceled.</p>';
+    else if (member) content = `<p>${esc(membership())}</p>`;
     else if (!NATIVE) content = `<p>To buy or restore Premium, open the ${link(storeUrl('web-premium'), 'iPhone app')} and log in to the same game account. Premium works here too.</p>`;
     else if (!loggedIn()) content = '<p>Log in to buy or restore Premium for your game account.</p><button class="btn go" data-act="login">Log in</button>';
     else if (appleStore()) content = plans(ask, dis);
-    if (NATIVE && !appleStore()) content += '<p>Update the app to buy or restore Premium.</p>';
+    if (!suspended && NATIVE && !appleStore()) content += '<p>Update the app to buy or restore Premium.</p>';
     if (loggedIn() && appleStore()) {
       extras = `<button data-act="prem-restore"${dis}>Restore Purchases</button>`;
       if (appleMembership()?.until) extras += `<button data-act="prem-manage"${dis}>Manage subscription</button>`;
       if (canRefundSandbox()) extras += `<button data-act="prem-refund"${dis}>Request sandbox refund</button>`;
-    } else if (!NATIVE && member) extras = link('https://apps.apple.com/account/subscriptions', 'Manage Apple subscriptions');
+    } else if (!NATIVE && (member || suspended)) extras = link('https://apps.apple.com/account/subscriptions', 'Manage Apple subscriptions');
     extras += link('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/', 'Terms of Use') + link(privacyUrl(), 'Privacy Policy');
   }
   return `<div class="flash pause ask premask" role="dialog" aria-modal="true" aria-label="${title}"><div class="card" data-keep-scroll="premium">
-    <h2>${title}</h2><p>${PREM_WORDS.body}</p>${content}
+    <h2>${title}</h2>${suspended ? '' : `<p>${PREM_WORDS.body}</p>`}${content}
     ${!why && appleStore() && loggedIn() ? `<p class="premnote" role="status">${esc(note || 'Game account · ' + acct.profile.username)}</p>` : ''}
     ${extras ? `<div class="premlinks">${extras}</div>` : ''}
     <button class="btn" data-act="prem-no">${why ? PREM_WORDS.no : 'Done'}</button></div></div>`;

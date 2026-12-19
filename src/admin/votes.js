@@ -46,12 +46,31 @@ function select(id, list, val, names, off) {
   return `<select id="${id}"${off ? ' disabled' : ''}><option value="">—</option>${list.map(t => `<option value="${esc(t)}"${t === val ? ' selected' : ''}>${esc(names[t] || t)}</option>`).join('')}${val && !list.includes(val) ? `<option value="${esc(val)}" selected>${esc(names[val] || val)}</option>` : ''}</select>`;
 }
 
-function result(kind, pr, tally, done, names) {
+function result(kind, pr, tally, done, names, summary = false) {
   if (tally === null || done === null) return 'Results unavailable. Refresh to retry.';
   if (tally === undefined) return 'Loading…';
   const n = t => Math.max(0, Number(tally && tally[kind] && tally[kind][t]) || 0);
   const d = done && done[kind];
-  return `${esc(names[pr.a] || pr.a)} <b>${n(pr.a)}</b> – <b>${n(pr.b)}</b> ${esc(names[pr.b] || pr.b)}${d ? ` · winner <b>${esc(names[d.win] || d.win)}</b>${d.tie ? ' (level: coin toss)' : ''}` : ''}`;
+  const winner = d ? ` · winner <b>${esc(names[d.win] || d.win)}</b>${d.tie ? ' (level: coin toss)' : ''}` : '';
+  if (summary) {
+    const total = n(pr.a) + n(pr.b);
+    const candidate = t => `<div class="vcount"><span>${esc(names[t] || t)}</span> <b class="lg">${n(t)}</b></div>`;
+    return `${candidate(pr.a)}${candidate(pr.b)}<div class="note">${total} vote${total === 1 ? '' : 's'}${winner}</div>`;
+  }
+  return `${esc(names[pr.a] || pr.a)} <b>${n(pr.a)}</b> – <b>${n(pr.b)}</b> ${esc(names[pr.b] || pr.b)}${winner}`;
+}
+
+function currentVotes(wk, data, names, now) {
+  const plan = votePlan(data?.plans?.[wk]);
+  const title = '<h2>Current votes</h2>';
+  if (!plan) return title + '<p class="note">No ballots scheduled for this week.</p>';
+  const ph = adminVotePhase(wk, data, now), { close } = voteTimes(wk, data.sched);
+  const ballot = (k, label) => `<section><h3>${label}</h3>${plan[k]
+    ? result(k, plan[k], data.tallies?.[wk], data.done?.[wk], names, true)
+    : 'No ballot this week.'}</section>`;
+  return `<div class="row">${title}<span class="badge">${PHASE[ph]}</span></div>
+    <p class="note">${ph === 'open' ? 'Closes' : 'Closed'} ${esc(fmt(close))} New York time</p>
+    <div class="vballots">${ballot('add', 'Coming in')}${ballot('leave', 'Leaving')}</div>`;
 }
 
 // The scheduled live time is only a target. The sweep confirms the change in voteDone/{wk}/live.
@@ -69,6 +88,8 @@ export function voteWindow(now, sched) {
 
 // Results always describe the saved candidates, even while the admin is choosing a different pair.
 export function syncVoteResults(app, wk, data, names, now) {
+  const current = app.querySelector(`[data-vcurrent="${wk}"]`);
+  if (current) current.innerHTML = currentVotes(wk, data, names, now);
   const row = app.querySelector(`[data-vwk="${wk}"]`);
   if (!row) return;
   const plan = votePlan(data.plans[wk]), done = data.done[wk], ph = adminVotePhase(wk, data, now);
@@ -108,5 +129,6 @@ export function votesPage(data, o) {
       ${dup.length ? `<p class="note bad">Also in another week: ${esc([...new Set(dup)].map(t => names[t] || t).join(', '))}.</p>` : ''}
       ${locked ? '' : `<div class="fields"><button class="btn" data-vsave="${wk}">Save week</button>${p.add || p.leave ? `<button class="btn sm" data-vclear="${wk}">Clear</button>` : ''}</div>`}${note(wk)}</div>`;
   }).join('');
-  return `${sched}<h2 class="vh">Weeks</h2><p class="note">Pick two games for each vote. Coming in: games not released yet (Testing). Leaving: released games. Plan as many weeks ahead as you like; a week with nothing picked has no vote.</p>${rows}`;
+  const current = `<div class="card" data-vcurrent="${weeks[1]}" aria-live="polite">${currentVotes(weeks[1], data, names, now)}</div>`;
+  return `${current}${sched}<h2 class="vh">Weeks</h2><p class="note">Pick two games for each vote. Coming in: games not released yet (Testing). Leaving: released games. Plan as many weeks ahead as you like; a week with nothing picked has no vote.</p>${rows}`;
 }

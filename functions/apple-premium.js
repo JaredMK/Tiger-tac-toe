@@ -154,6 +154,7 @@ function handlers({ db, projectId, needAccount, rateOk }) {
       if (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-provider-id') throw new HttpsError('unauthenticated', 'Log in first.');
       throw e;
     }
+    if (membership?.suspended) throw new HttpsError('permission-denied', 'PRO access is suspended.');
     if (premium.premiumOn(membership)) throw new HttpsError('already-exists', 'You already have Premium.');
     const token = randomUUID();
     const r = await ref.transaction(cur => cur || { token, hash: hash(token) }, undefined, false);

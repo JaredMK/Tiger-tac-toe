@@ -197,3 +197,15 @@ test('sandbox refund opens only on a staging admin tap for an active Apple plan 
   assert.match(native, /tic-tac-chaos-staging[\s\S]*\.verified\(tx\)[\s\S]*tx\.appAccountToken == token[\s\S]*tx\.environment == \.sandbox[\s\S]*"Sandbox"[\s\S]*tx\.beginRefundRequest\(in: scene\)/);
   delete window.TTC_ENV;
 });
+
+test('a suspension blocks even an already open checkout and keeps subscription management', async () => {
+  await reset();
+  A.acct.premiumSuspended = true;
+  A.acct.applePremium = { via: 'apple', until: Date.now() + 60000 };
+  assert.match(html(), /access is suspended/);
+  assert.match(html(), /Manage subscription/);
+  assert.doesNotMatch(html(), /prem-buy/);
+  await P.premiumAction('prem-buy', 'monthly');
+  assert.equal(await purchaseApplePremium('lifetime', () => true), 'failed');
+  assert.deepEqual(calls, []);
+});

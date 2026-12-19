@@ -94,7 +94,7 @@ function phone(f, uid, platform = 'web') {
   m.onValue('releases', s => releases.setReleases(s.val()));
   const net = loadClient({ './connect.js': connect, './accounts.js': accounts, './releases.js': releases,
     '../core/votes.js': E, '../ui/render.js': { render() {} } });
-  const page = loadPage({ '../net/connect.js': connect, '../net/accounts.js': accounts, '../net/releases.js': releases,
+  const page = loadPage({ '../net/pro.js': { PRO_TAG: '<mark>★ PRO</mark>' }, '../net/connect.js': connect, '../net/accounts.js': accounts, '../net/releases.js': releases,
     '../net/votes.js': net, '../games/index.js': E, './app.js': { esc: String }, './comic.js': { rays: () => '' },
     './fx.js': { fxAttr: () => '' }, './lineup.js': { preview: () => '', resetFlip() {}, voteCard: (_, html) => html } });
   page.setVotesOpen(true);
@@ -285,4 +285,16 @@ test('weekly votes: recover the actual changes after publication fails without r
   assert.equal(archived.length, 2);
   assert.deepEqual(archived.find(post => post.at === live).rotation, { incoming: 'reels', outgoing: 'c4' });
   assert.equal(f.get('admin/rotationPending/' + wk), null);
+});
+
+test('suspension stops new and changed votes without erasing an existing ballot', async () => {
+  const f = week();
+  await f.call(a, 'voteCast', { kind: 'add', type: 'piggy' });
+  const tally = f.get('voteTally/' + wk);
+  assert.equal(tally.add.piggy, 1);
+  f.put('premium/' + a, { on: false, suspended: true, sources: { early: { at: f.time } } });
+  for (const [kind, type] of [['add', 'reels'], ['leave', 'ttt']]) {
+    assert.equal((await f.call(a, 'voteCast', { kind, type })).reason, 'premium');
+  }
+  assert.deepEqual(f.get('voteTally/' + wk), tally);
 });

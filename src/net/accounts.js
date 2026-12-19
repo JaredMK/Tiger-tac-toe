@@ -179,6 +179,7 @@ export function onAuthUser(u, again) {
     listen('active', active => { acct.active = active; onActive(); render(); });
     listen('prefs', applyAccountPrefs);
     listen('premium', membership => {
+      acct.premiumSuspended = membership?.suspended === true;
       acct.premium = premiumOf(membership);
       acct.applePremium = premiumOf({ ...membership?.sources?.apple, via: 'apple' });
       render();
@@ -199,7 +200,8 @@ export function syncAccountPremium() {
     if (acct !== me) return false;
     if (!result?.ok) throw new Error('Premium account lookup failed');
     // The callable may return before the listener sees a newly added lifetime grant.
-    if (result.premium?.on && result.premium.via === 'early') me.premium = premiumOf(result.premium);
+    if (me.premiumSuspended === undefined && result.premium?.suspended) me.premiumSuspended = true;
+    if (!me.premiumSuspended && result.premium?.on && result.premium.via === 'early') me.premium = premiumOf(result.premium);
     me.premiumReady = true;
     return true;
   }).catch(() => false).finally(() => {

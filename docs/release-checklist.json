@@ -177,6 +177,11 @@
           "id": "premium-accessories-in-matches",
           "title": "Accessory placement before and during matches",
           "steps": "Choose a look and check your own character on Play Computer, Random opponent and the friend challenge wait. Play an online test match between differently dressed accounts. Check each character wears the correct pieces in the match, side reveal, results and share card. Check a free account receives the Premium prompt when it tries to equip a piece."
+        },
+        {
+          "id": "vote-pro-header",
+          "title": "Weekly vote eligibility",
+          "steps": "Open Weekly vote as a PRO member and as a free player with the feature visible. Check “Only ★ PRO members can vote” under the heading, both ballots on a small phone, and that only members can submit votes."
         }
       ]
     },
@@ -267,6 +272,16 @@
           "id": "web-iphone-app-promo",
           "title": "Get the iPhone app on the web",
           "steps": "Open staging web on iPhone Safari. Check the web menu and result links to the correct App Store listing and confirm the Safari Smart App Banner where supported. Open the installed app and confirm the web promotion does not appear there."
+        },
+        {
+          "id": "admin-current-votes-panel",
+          "title": "Current votes at the top of Weekly votes",
+          "steps": "Open Admin → Weekly votes with both ballots scheduled. Cast and switch votes from another device. Check candidate counts and totals for Coming in and Leaving without refreshing, keep an unsaved future pick, then refresh and compare results. Check winners after close."
+        },
+        {
+          "id": "admin-pro-suspension",
+          "title": "Suspend and restore PRO",
+          "steps": "In Admin → Settings → Premium, find a test member. Cancel once, then confirm Suspend PRO. Check badge, accessories and voting on web and iPhone, including after sign-in. Existing votes stay counted. Check that Lift suspension restores eligible perks. Removing only an admin grant must preserve early access."
         }
       ]
     },
@@ -429,6 +444,11 @@
           "id": "premium-sandbox-isolation",
           "title": "Sandbox and production isolation",
           "steps": "Confirm test transactions appear only in the staging project and check the automated environment-mismatch cases. Use the staging build for these purchases, including when a production-targeted TestFlight build would use sandbox transactions."
+        },
+        {
+          "id": "sandbox-suspended-pro",
+          "title": "Suspension during a sandbox subscription",
+          "steps": "Suspend a sandbox subscriber. Confirm checkout is blocked and Manage subscription still works. Restore purchases or wait for a renewal and verify PRO remains suspended. Lift while active and confirm access returns. Repeat after expiry and verify expired access stays off. Use a test account without early access."
         }
       ]
     },

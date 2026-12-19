@@ -13,6 +13,7 @@ globalThis.localStorage = mkStore();
 globalThis.sessionStorage = mkStore();
 const LU = await import('../../src/ui/lineup.js');
 const VS = await import('../../src/ui/votes.js');
+const { PRO_TAG } = await import('../../src/net/pro.js');
 const P = await import('../../src/ui/premium.js');
 const V = await import('../../src/net/votes.js');
 const A = await import('../../src/net/accounts.js');
@@ -48,6 +49,12 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
   LU.setLineupOpen(false);
   VS.setVotesOpen(true);
   let h = VS.renderVotes('menu');
+  function checkEligibility(html) {
+    const header = html.slice(0, html.indexOf('<div class="lubody"'));
+    assert.ok(header.includes(PRO_TAG), 'the shared Pro badge appears above the voting deadline and ballots');
+    assert.match(header.replace(PRO_TAG, '').replace(/<[^>]*>/g, ''), /Only Pro members can vote/);
+  }
+  checkEligibility(h);
   assert.match(h, /Weekly vote/);
   assert.match(h, /What game comes in next week\?/);
   assert.match(h, /What game leaves next week\?/);
@@ -72,6 +79,7 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
   A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 1 });
   assert.match(VS.voteButton(), /vtn[^>]*>2</, 'two votes still to cast');
   h = VS.renderVotes('menu');
+  checkEligibility(h);
   assert.equal(P.renderPremiumAsk('menu'), '', 'a member never sees the card');
   assert.ok(V.playtestOk('pig') && V.playtestOk('ttt') && !V.playtestOk('hilo'));
   function checkPicks(html, selected, muted) {

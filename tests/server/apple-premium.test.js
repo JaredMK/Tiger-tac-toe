@@ -163,6 +163,9 @@ test('checkout requires login, visibility and a fresh eligibility check, restore
   assert.equal(api.values['applePremium/accounts/early'], undefined);
   api.values['premium/granted'] = { on: true, via: 'admin', at: 1 };
   await assert.rejects(api.token('granted', true), { code: 'already-exists' });
+  api.values['premium/paused'] = { on: false, suspended: true };
+  await assert.rejects(api.token('paused', true), { code: 'permission-denied' });
+  assert.equal(api.values['applePremium/accounts/paused'], undefined);
   const a = await api.token('me', true);
   assert.equal(a, await api.token('me', true));
   assert.match(a, /^[0-9a-f-]{36}$/);

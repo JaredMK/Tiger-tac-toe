@@ -24,6 +24,7 @@
 import { INFO } from '../games/index.js';
 import { isPremium } from '../net/accounts.js';
 import { serverNow } from '../net/connect.js';
+import { PRO_TAG } from '../net/pro.js';
 import { premiumVisible } from '../net/releases.js';
 import { closeWords, liveWords, vote, voteNow, watchVotes } from '../net/votes.js';
 import { esc } from './app.js';
@@ -32,7 +33,7 @@ import { fxAttr } from './fx.js';
 import { preview, resetFlip, voteCard } from './lineup.js';
 
 // The fixed words (registered in scripts/help-text.js).
-export const VOTE_WORDS = { title: 'Weekly vote', add: 'What game comes in next week?', leave: 'What game leaves next week?', in: 'In', out: 'Out', vote: 'Vote', mine: 'Voted', test: 'Playtest', none: 'No votes yet',
+export const VOTE_WORDS = { title: 'Weekly vote', eligibility: 'Only Pro members can vote', add: 'What game comes in next week?', leave: 'What game leaves next week?', in: 'In', out: 'Out', vote: 'Vote', mine: 'Voted', test: 'Playtest', none: 'No votes yet',
   win: 'Winner!', outWin: 'Voted out!', results: 'Results', voting: 'Vote', coming: 'Coming in', leaving: 'Leaving' };
 const KINDS = ['add', 'leave'];
 const count = (v, k, t) => Math.max(0, Number(v.tally[k] && v.tally[k][t]) || 0);
@@ -100,7 +101,9 @@ export function renderVotes(screen) {
   const open = v.phase === 'open';
   const when = open ? `<b class="vtleft">${leftWords(v.times.close - serverNow())}</b><span>${closeWords(v).replace(/^Voting c/, '<i class="vtlong">Voting </i><u>c</u>')}</span>` : `<b class="vtleft">${VOTE_WORDS.results}</b><span>${liveWords(v)}</span>`;
   return `<div class="lupage vtpage cc loud" role="dialog" aria-modal="true" aria-label="${VOTE_WORDS.title}"${fxAttr(Math.round(openAt))}><div class="luback" aria-hidden="true">${rays()}</div>
-    <div class="luhead"><h1 class="lutitle ccpunch"><span>Weekly</span> <span>vote</span></h1><button class="pn y gdone" data-act="votes"><b>Done</b></button></div>
+    <div class="luhead"><div class="vtintro"><h1 class="lutitle ccpunch"><span>Weekly</span> <span>vote</span></h1>
+      <p class="vteligibility">${VOTE_WORDS.eligibility.replace('Pro', `<span aria-hidden="true">${PRO_TAG}</span><span class="sr">Pro</span>`)}</p></div>
+      <button class="pn y gdone" data-act="votes"><b>Done</b></button></div>
     <div class="lubody" data-keep-scroll="votes">
       <p class="vtwhen">${when}</p>
       ${KINDS.filter(k => v.plan[k]).map((k, i) => ballot(v, k, i)).join('')}

@@ -168,6 +168,13 @@ select { border: 2.5px solid var(--ink); border-radius: 10px; padding: 4px 8px; 
 .gbadges { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; flex: 0 1 auto; max-width: 52%; }
 .badge { display: inline-block; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 8px 0; font: 400 12px/1.4 'Luckiest Guy', sans-serif; letter-spacing: .03em; background: #fff; white-space: nowrap; }
 .vpair { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; } .vpair select { max-width: 46%; } .vlab { font-weight: 700; min-width: 86px; } .vres { flex-basis: 100%; font-size: 14px; } .vweek.ph-live, .vweek.ph-closed { opacity: .85; } h2.vh { margin: 18px 0 4px; }
+.vballots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 10px; }
+.vballots section { padding: 10px 14px; border: 2px solid var(--line); border-top: 5px solid var(--sky); border-radius: 10px; background: var(--paper); }
+.vballots section + section { border-top-color: var(--plum); }
+.card .vballots h3 { margin: 2px 0 6px; color: var(--ink); }
+.vcount { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 19px; overflow-wrap: anywhere; }
+.vcount + .vcount { border-top: 1px solid var(--line); }
+.vcount b { padding-top: 4px; font-size: 23px; }
 /* Lineup history (#votes/lineup) */
 .lhlinks { display: flex; gap: 8px; flex-wrap: wrap; }
 .lhlinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; text-decoration: none; font-weight: 700; }

@@ -861,6 +861,9 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 /* Both ballots fit on one screen. Details flip inside each candidate's own card. */
 .vtpage .lubody { display: flex; flex-direction: column; gap: 8px; padding-top: 0; padding-bottom: calc(10px + var(--sab, 0px)); }
 .vtpage .luhead { padding-top: 8px; padding-bottom: 4px; }
+.vtintro { flex: 1; min-width: 0; }
+.vteligibility { margin: 6px 0 0; font: 700 15px/1.2 'Comic Neue', sans-serif; color: #fff; }
+.vteligibility .protag { margin: -2px 0 0; }
 .vtwhen { margin: 0; align-self: flex-start; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; background: #fff; border: 2.5px solid var(--ink); padding: 4px 10px 3px 4px; transform: rotate(-1.2deg); font: 700 14px/1.2 'Comic Neue', sans-serif; }
 .vtwhen i, .vtwhen u { font-style: normal; text-decoration: none; }
 .vtwhen .vtleft { background: var(--ink); color: var(--o); font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 4px 8px 1px; }
@@ -871,7 +874,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtballot.leave .vtkind { background: var(--ink); color: #fff; }
 /* Cards (December 2026, Jared): the two games side by side, each a flip card of the lineup's kind (picture big over its name; the back: its line, luck to skill, its format), Vote and Playtest under it; the bar names each end's game. --art from the height, so both ballots still fit one screen. */
 .vtpage .vtl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; }
-.vtc { min-width: 0; display: grid; grid-template-rows: 1fr auto; gap: 7px; --art: clamp(50px, calc(27 * var(--u) - 84px), 150px); }
+.vtc { min-width: 0; display: grid; grid-template-rows: 1fr auto; gap: 7px; --art: clamp(50px, calc((100 * var(--u) - 590px - var(--sat, 0px) - var(--sab, 0px)) / 2), 150px); }
 .vtcard { min-width: 0; display: grid; }
 .vtc .luin { position: relative; }
 .vtc .luf { padding: 5px 5px 3px; }
@@ -922,9 +925,16 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
   .vtwhen u { text-transform: uppercase; }
 }
 @media (max-width: 350px) {
+  .vteligibility { font-size: 13px; }
+  .vteligibility .protag { font-size: 14px; padding-inline: 4px; }
   .vtballot { padding-inline: 7px; } .vtpage .vtl { gap: 0 11px; } .vtacts { gap: 5px; }
   .cc .vtacts .pn.vtgo > b { font-size: 14px; } .cc .vtacts .pn.vttry > b { font-size: 13px; letter-spacing: 0; } .vtbox { width: 16px; height: 16px; } .vtbox svg { width: 11px; height: 11px; }
   .vtname { padding: 0 15px; }
+}
+@media (max-height: 600px) {
+  .vtpage .lubody { gap: 4px; padding-bottom: var(--sab, 0px); }
+  .vtc { gap: 4px; --art: 42px; }
+  .vtballot { padding-block: 3px; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .vtballot, .vtwin { animation: none; } }
 /* In rotation: a grid of cards, art and name. */

@@ -597,6 +597,7 @@ test('Weekly votes: live counts and winners leave unsaved controls alone, and su
   for (let i = 0; i < 100 && !listeners.size; i++) await new Promise(ok => setTimeout(ok, 5));
   assert.deepEqual([...listeners.keys()], paths, 'just the two weeks of counts and results, no ballots');
   const planner = draw('#votes');
+  assert.match(planner, /Current votes[\s\S]*Coming in[\s\S]*Loading…[\s\S]*Leaving[\s\S]*Loading…[\s\S]*id="voteSched"/);
   assert.match(planner, /data-vresult="add"/);
   assert.match(planner, /href="#votes\/lineup">Lineup history/);
   assert.match(planner, /href="#votes\/lineup\/ballots">Ballot history/);
@@ -605,21 +606,26 @@ test('Weekly votes: live counts and winners leave unsaved controls alone, and su
   const row = { classList: { contains: c => c === 'ph-open' }, querySelector: () => phase,
     querySelectorAll: sel => sel === '[data-vresult]' ? [add, leave] : [candidate] };
   const query = app.querySelector;
-  app.querySelector = sel => sel === `[data-vwk="${wk}"]` ? row : sel === '#vsCh' ? schedule : query(sel);
+  const current = {};
+  app.querySelector = sel => sel === `[data-vcurrent="${wk}"]` ? current : sel === `[data-vwk="${wk}"]` ? row : sel === '#vsCh' ? schedule : query(sel);
   const counts = listeners.get(`voteTally/${wk}`), done = listeners.get(`voteDone/${wk}`);
   // Detect even a redraw with identical HTML. It would discard both edited selects and their focus.
   app.innerHTML += '<!-- editing -->';
   const before = app.innerHTML;
   try {
     done.send(null); counts.send(null);
+    assert.equal(current.innerHTML.match(/0 votes/g).length, 2);
     assert.match(add.innerHTML, /Shape Split <b>0<\/b> – <b>0<\/b> Split It/);
     counts.send({ add: { split: 2, pint: 1 }, leave: { ttt: 4 } });
+    assert.match(current.innerHTML, /Shape Split<\/span> <b class="lg">2<\/b>.*3 votes.*Tic-tac-toe<\/span> <b class="lg">4<\/b>.*4 votes/);
     assert.match(add.innerHTML, /Shape Split <b>2<\/b> – <b>1<\/b> Split It/);
     assert.match(leave.innerHTML, /Tic-tac-toe <b>4<\/b>/);
     counts.send({ add: { split: 1, pint: 2 } });
+    assert.match(current.innerHTML, /Shape Split<\/span> <b class="lg">1<\/b>.*Split It<\/span> <b class="lg">2<\/b>.*3 votes/);
     assert.match(add.innerHTML, /<b>1<\/b> – <b>2<\/b>/);
     assert.equal(candidate.disabled, undefined);
     done.send({ at: Date.now(), add: { win: 'pint' } });
+    assert.match(current.innerHTML, /Closed[\s\S]*winner <b>Split It<\/b>/);
     assert.match(add.innerHTML, /winner <b>Split It<\/b>/);
     assert.ok(candidate.disabled); assert.match(phase.textContent, /Closed/);
     done.send({ at: Date.now(), live: Date.now(), add: { win: 'pint' } });
@@ -627,6 +633,7 @@ test('Weekly votes: live counts and winners leave unsaved controls alone, and su
     assert.deepEqual([schedule.value, candidate.value], ['17', 'gems']);
     assert.ok(app.innerHTML === before);
     counts.fail(); assert.match(add.innerHTML, /unavailable/);
+    assert.match(current.innerHTML, /unavailable/);
     assert.deepEqual(db.writes, []);
     draw('#overview');
     assert.equal(listeners.size, 0);
@@ -680,6 +687,7 @@ test('Weekly votes: lock at the close, follow the new week and wait for the serv
     draw('#votes');
     await new Promise(ok => setImmediate(ok));
     assert.equal(voteWindow(now()).wake, close);
+    assert.match(app.innerHTML, /No ballots scheduled for this week/);
     assert.equal(adminVotePhase(wk, {}, close), 'closed');
     Date.now = () => close;
     tick();
@@ -688,6 +696,8 @@ test('Weekly votes: lock at the close, follow the new week and wait for the serv
     tick();
     assert.deepEqual([...listeners.keys()], [wk, next].flatMap(w => [`voteTally/${w}`, `voteDone/${w}`]));
     assert.match(app.innerHTML, new RegExp(`ph-open" data-vwk="${next}"`));
+    assert.match(app.innerHTML, new RegExp(`data-vcurrent="${next}"`));
+    assert.match(app.innerHTML, /Leaving<\/h3>No ballot this week/);
     assert.equal(adminVotePhase(wk, {}, live + 1), 'closed', 'the scheduled time alone cannot mark winners live');
     assert.equal(adminVotePhase(wk, { done: { [wk]: { at: close } } }, live + 1), 'closed');
     assert.equal(adminVotePhase(wk, { done: { [wk]: { at: close, live } } }, live + 1), 'live');
@@ -793,4 +803,34 @@ test('Chat emojis accepts a pasted Unicode emoji and keeps it available after re
   assert.equal(updates.length, 1, 're-enabling a custom entry does not rewrite its glyph');
   assert.equal(db.writes[1][1][id], true);
   await click('chat-emoji-reset');
+});
+
+test('Premium member suspension requires confirmation and stays separate from grant removal', async () => {
+  const db = mockDb(), calls = [], uid = 'player01', prev = globalThis.confirm;
+  const member = { uid, name: 'Taylor', via: 'early', admin: true, suspended: false };
+  db.fb.fnM.httpsCallable = (_, name) => async data => {
+    if (name !== 'premiumGrant') return { data: { hidden: [] } };
+    if (data.list) return { data: { members: [{ ...member }] } };
+    calls.push(data);
+    member.suspended = data.suspended;
+    return { data: { ok: true, suspended: member.suspended, on: !member.suspended } };
+  };
+  const click = async dataset => {
+    handlers.get('click')({ target: { closest: sel => sel === 'button' ? { dataset } : null } });
+    await new Promise(ok => setImmediate(ok));
+  };
+  try {
+    A.ready(); A.fb = db.fb; A.ctl = ctl0(); draw('#settings');
+    await click({ act: 'premrefresh' });
+    assert.match(app.innerHTML, /Suspend PRO<\/button>/);
+    assert.match(app.innerHTML, /Remove admin grant/);
+    globalThis.confirm = () => false;
+    await click({ premhold: uid });
+    assert.deepEqual(calls, []);
+    globalThis.confirm = message => message.includes('Taylor');
+    await click({ premhold: uid });
+    assert.match(app.innerHTML, /Lift suspension/);
+    await click({ premhold: uid });
+    assert.deepEqual(calls, [{ uid, suspended: true }, { uid, suspended: false }]);
+  } finally { globalThis.confirm = prev; A.fb = null; }
 });

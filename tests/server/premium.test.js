@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const admin = require('../../functions/node_modules/firebase-admin');
 const P = require('../../functions/premium');
 const { backfill } = require('../../scripts/backfill-premium');
+const { fixture, a } = require('./online-fixture');
 const cutoff = Date.parse('2027-01-01T05:00:00Z');
 const user = (uid, at, providerId = 'password') => ({
   uid, providerData: providerId ? [{ providerId }] : [],
@@ -92,18 +93,85 @@ test('migration is paged, dry by default, resumable and idempotent across existi
   assert.equal(db.data.premium.one, null, 'late write cannot restore deleted membership');
 });
 
+test('only an admin can suspend or resume, and changes to grants never undo a suspension', async t => {
+  const app = admin.initializeApp({ projectId: 'demo-premium' });
+  t.after(() => app.delete());
+  t.mock.method(admin.auth(), 'getUser', async uid => user(uid, cutoff - 1));
+  const f = fixture(), uid = a;
+  const grant = data => f.api.premiumGrant.run({ auth: { uid: 'boss', token: { admin: true } }, data });
+  const list = async () => (await grant({ list: true })).members;
+  const legacy = { on: true, via: 'admin', at: 10, by: 'boss' };
+  f.put('premium/' + uid, legacy);
+  f.put('pro/' + uid, true);
+  f.put('usernames/' + a.toLowerCase(), uid);
+  await assert.rejects(f.call(uid, 'premiumGrant', { uid, suspended: true }), { code: 'permission-denied' });
+  for (const data of [{ uid }, { uid, on: 'false' }, { uid, suspended: null }, { uid, suspended: 'true' },
+    { uid, on: false, suspended: true }, { uid, list: true, suspended: false }, { name: a, suspended: true },
+    { uid: 'bad/path', name: a, on: false }]) {
+    await assert.rejects(grant(data), { code: 'invalid-argument' });
+  }
+  assert.deepEqual(f.get('premium/' + uid), legacy);
+  assert.deepEqual(await grant({ uid, suspended: true }), { ok: true, uid, name: a, suspended: true, on: false });
+  assert.equal(f.get('pro/' + uid), null);
+  assert.deepEqual(await list(), [{ uid, name: a, suspended: true, via: 'admin', admin: true, at: 10, until: null }]);
+  await assert.rejects(f.call(uid, 'premiumGrant', { uid, suspended: false }), { code: 'permission-denied' });
+  const synced = (await f.call(uid, 'premiumSync', {})).premium;
+  assert.deepEqual(synced, { on: false, suspended: true, sources: { early: { at: cutoff - 1 }, admin: { at: 10, by: 'boss' } } });
+  assert.equal((await grant({ uid, on: false })).suspended, true);
+  assert.equal((await list())[0].admin, false);
+  assert.equal((await grant({ name: a, on: true })).on, false);
+  assert.equal(f.get('pro/' + uid), null);
+  assert.deepEqual(await grant({ uid, suspended: false }), { ok: true, uid, name: a, suspended: false, on: true });
+  assert.equal(f.get('pro/' + uid), true);
+  assert.deepEqual(await list(), [{ uid, name: a, suspended: false, via: 'early', admin: true, at: cutoff - 1, until: null }]);
+
+  // A suspended member remains manageable even if their last grant is removed.
+  f.put('premium/' + uid, legacy);
+  await grant({ uid, suspended: true });
+  await grant({ uid, on: false });
+  assert.deepEqual(await list(), [{ uid, name: a, suspended: true, via: null, admin: false, at: 0, until: null }]);
+  assert.deepEqual(await grant({ uid, suspended: false }), { ok: true, uid, name: a, suspended: false, on: false });
+  assert.deepEqual(await list(), []);
+});
+
+test('resuming uses the latest Apple grant and never revives an expired or revoked purchase', async t => {
+  const app = admin.initializeApp({ projectId: 'demo-premium' });
+  t.after(() => app.delete());
+  t.mock.method(admin.auth(), 'getUser', async uid => user(uid, cutoff));
+  const db = database(), now = Date.now(), uid = 'member';
+  const apple = { at: now - 10000, until: now + 60000 };
+  await P.updateApple(db, uid, () => apple);
+  await P.setSuspended(db, uid, true);
+  const renewed = { ...apple, until: now + 120000 };
+  const v = await P.updateApple(db, uid, () => renewed);
+  assert.deepEqual(v, { on: false, suspended: true, sources: { apple: renewed } });
+  assert.equal(db.data.pro[uid], null);
+  assert.equal(P.memberInfo(v, now).via, 'apple');
+  assert.equal(P.memberInfo(v, renewed.until).via, null);
+  assert.equal((await P.setSuspended(db, uid, false)).until, renewed.until);
+  assert.equal(db.data.pro[uid], renewed.until);
+  for (const inactive of [{ ...apple, until: now }, { ...renewed, on: false }]) {
+    await P.setSuspended(db, uid, true);
+    await P.updateApple(db, uid, () => inactive);
+    assert.deepEqual(await P.setSuspended(db, uid, false), { on: false, sources: { apple: inactive } });
+    assert.equal(db.data.pro[uid], null);
+  }
+});
+
 test('expiry re-reads a concurrent renewal and late badge writes cannot undo it', async () => {
   const db = database(), ref = db.ref;
   const t = Date.now(), apple = { at: t - 10000, until: t };
   const expired = P.change(null, 'apple', () => apple, t - 1);
   const renewed = P.change(expired, 'apple', old => ({ ...old, until: t + 60000 }), t);
   await ref('premium/expired').set(expired);
-  // The sweep selected both records before a renewal reached the second one.
+  // The sweep selected the records before a renewal and a suspension arrived.
   await ref('premium/renewed').set(renewed);
+  const paused = { on: false, suspended: true, sources: renewed.sources };
+  await ref('premium/paused').set(paused);
   const query = {
     orderByChild: key => { assert.equal(key, 'until'); return query; },
     startAt: () => query, endAt: () => query, limitToFirst: () => query,
-    get: async () => ({ val: () => ({ expired, renewed: expired }) }),
+    get: async () => ({ val: () => ({ expired, renewed: expired, paused: expired }) }),
   };
   db.ref = path => path === 'premium' ? query : ref(path);
   await P.expire(db, t);
@@ -111,6 +179,8 @@ test('expiry re-reads a concurrent renewal and late badge writes cannot undo it'
   assert.equal(db.data.pro.expired, null);
   assert.deepEqual(db.data.premium.renewed, renewed);
   assert.equal(db.data.pro.renewed, t + 60000);
+  assert.deepEqual(db.data.premium.paused, paused);
+  assert.equal(db.data.pro.paused, null);
   // Now the badge trigger already read an expired record when the renewal arrives.
   let writes = 0;
   db.ref = path => path !== 'pro/expired' ? ref(path) : {

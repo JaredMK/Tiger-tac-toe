@@ -224,6 +224,7 @@ const LINEUP_HISTORY_LINK = '<div class="lhlinks"><a href="#votes/lineup">Lineup
 function votesView() {
   if (!VOTES) { import('./src/admin/votes.js').then(m => { VOTES = m; if (route()[0] === 'votes' && route()[1] !== 'lineup') render(); }); return LINEUP_HISTORY_LINK + '<div class="card"><p>Loading…</p></div>'; }
   if (!vt.active) vtLoad();
+  if (vt.msg.loadFailed) return LINEUP_HISTORY_LINK + '<div class="card">Couldn’t load the vote schedule. Select Refresh to retry.</div>';
   if (!vt.data) return LINEUP_HISTORY_LINK + '<div class="card"><p>Loading…</p></div>';
   return LINEUP_HISTORY_LINK +
     VOTES.votesPage(vt.data, { now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, msg: vt.msg });
@@ -274,8 +275,13 @@ function vtStop() {
 }
 async function vtLoad() {
   const active = vt.active = [], M = fb.dbM;
-  const g = p => M.get(M.ref(fb.db, p)).then(s => s.val()).catch(() => null);
-  const [sched, plans] = await Promise.all([g('config/votes'), g('votes')]);
+  const g = p => M.get(M.ref(fb.db, p)).then(s => s.val());
+  let sched, plans;
+  try { [sched, plans] = await Promise.all([g('config/votes'), g('votes')]); }
+  catch {
+    if (vt.active === active) { vt.msg.loadFailed = true; render(); }
+    return;
+  }
   if (vt.active !== active) return; // left or refreshed during the read
   vtWatch({ sched, plans: plans || {}, tallies: {}, done: {} });
 }
@@ -1701,11 +1707,30 @@ function premiumCard() {
   const on = !!(ctl.features && ctl.features.premium === true);
   return `<div class="card ctl" id="premCard"><div class="row"><h2>Premium</h2><label class="sw"><input type="checkbox" data-feat="premium"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
     <p class="note">While Hidden, only admins see Premium. Admin grants are independent of early-account access and Apple purchases.</p>
-    <h3>Members</h3>${premMembers === null ? '<p class="note dim">Loading…</p>' : premMembers.length ? `<ul class="lbhid">${premMembers.map(m => `<li>${esc(m.name || m.uid)} <span class="dim">${esc(premSource[m.via] || m.via)}</span>${m.admin ? ` <button class="btn sm" data-premoff="${esc(m.uid)}">Remove admin grant</button>` : ''}</li>`).join('')}</ul>` : '<p class="note dim">Nobody has premium.</p>'}
+    <div class="row"><h3>Members</h3><button class="btn sm" data-act="premrefresh">Refresh members</button></div>
+    <label>Find a member <input type="search" id="premSearch" value="${esc(premSearch)}" autocomplete="off"></label>
+    <p class="note dim">Suspend PRO pauses all perks until you lift it. Apple subscriptions keep billing. Removing an admin grant only removes that grant.</p>
+    <div id="premResults">${premResults()}</div>
     <div class="fields"><label>Give premium by username <input id="premIn" type="text" autocomplete="off" spellcheck="false" placeholder="tester1"></label><button class="btn" data-act="premgive">Give</button></div>
     ${premMsg ? `<p class="note">${esc(premMsg)}</p>` : ''}</div>`;
 }
 const premSource = { early: 'Early account', apple: 'Apple purchase', admin: 'Admin grant' };
+let premSearch = '';
+function premResults() {
+  if (premMembers === null) return '<p class="note dim">Loading…</p>';
+  const q = premSearch.trim().toLowerCase();
+  const rows = premMembers.filter(m => (m.name || m.uid).toLowerCase().includes(q));
+  return rows.length ? `<ul class="lbhid" style="max-height:45vh;overflow:auto;padding:0">${rows.map(premRow).join('')}</ul>`
+    : '<p class="note dim">No members found.</p>';
+}
+function premRow(m) {
+  const uid = esc(m.uid);
+  // Only show suspension actions when the deployed callable supports them.
+  const action = typeof m.suspended === 'boolean' ? `<button class="btn sm" data-premhold="${uid}">${m.suspended ? 'Lift suspension' : 'Suspend PRO'}</button>` : '';
+  return `<li class="row"><strong>${esc(m.name || m.uid)}</strong>
+    <span class="dim">${m.suspended ? 'Suspended · ' : ''}${esc(premSource[m.via] || m.via || 'No active grant')}</span>
+    ${action}${m.admin ? `<button class="btn sm" data-premoff="${uid}">Remove admin grant</button>` : ''}</li>`;
+}
 let premMembers = null, premMsg = '', premAsked = false;
 async function premList() {
   premAsked = true;
@@ -1715,10 +1740,18 @@ async function premList() {
 async function premAct(b, uid) {
   const i = document.getElementById('premIn'), name = uid ? null : (i && i.value || '').trim();
   if (!uid && !name) return;
+  const member = uid && premMembers?.find(m => m.uid === uid);
+  const hold = !!b.dataset.premhold;
+  const player = member?.name || uid;
+  if (hold && (!member || !confirm(member.suspended
+    ? `Lift the PRO suspension for ${player}? Only active grants will return.`
+    : `Suspend PRO for ${player}? This blocks all perks, including paid access. It does not cancel or refund Apple subscriptions.`))) return;
+  const request = hold ? { uid, suspended: !member.suspended } : uid ? { uid, on: false } : { name, on: true };
   b.disabled = true;
   try {
-    const r = (await fb.fnM.httpsCallable(fb.fns, 'premiumGrant')(uid ? { uid, on: false } : { name, on: true })).data;
-    premMsg = !r.ok ? 'Player not found.' : uid ? 'Admin grant removed.' : `Admin grant added for ${r.name || name}.`;
+    const r = (await fb.fnM.httpsCallable(fb.fns, 'premiumGrant')(request)).data;
+    premMsg = !r.ok ? 'Player not found.' : hold ? (r.suspended ? `PRO suspended for ${player}.` : `Suspension lifted for ${player}. PRO is ${r.on ? 'active' : 'inactive'}.`)
+      : uid ? 'Admin grant removed.' : `Admin grant added for ${r.name || name}.`;
   } catch (e) { premMsg = 'Could not change it.'; }
   await premList();
 }
@@ -1979,7 +2012,9 @@ app.addEventListener('click', e => {
   if (b.dataset.act === 'vsched') { vtSched(); return; }
   if (b.dataset.vsave) { vtSave(b.dataset.vsave, false); return; }
   if (b.dataset.vclear) { vtSave(b.dataset.vclear, true); return; }
+  if (b.dataset.act === 'premrefresh') { b.disabled = true; premMsg = ''; premList(); return; }
   if (b.dataset.act === 'premgive') { premAct(b, null); return; }
+  if (b.dataset.premhold) { premAct(b, b.dataset.premhold); return; }
   if (b.dataset.premoff) { premAct(b, b.dataset.premoff); return; }
   if (b.dataset.act === 'exadd') { exAdd(b); return; }
   if (b.dataset.act === 'ownertok') { ownerTok(b); return; }
@@ -2028,6 +2063,11 @@ app.addEventListener('submit', e => {
   addChatEmoji();
 });
 app.addEventListener('input', e => {
+  if (e.target.id === 'premSearch') {
+    premSearch = e.target.value;
+    document.getElementById('premResults').innerHTML = premResults();
+    return;
+  }
   if (e.target.id === 'chatEmojiInput') {
     Object.assign(chatEmojiEditor, { text: e.target.value, message: '', error: false });
     syncChatEmojiCard();

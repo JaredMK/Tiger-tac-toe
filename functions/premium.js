@@ -12,7 +12,7 @@ function earlyGrant(user) {
   return at > 0 && at < EARLY_CUTOFF ? { at } : null;
 }
 
-const premiumOn = (v, t = Date.now()) => !!(v && v.on === true && (v.until == null || v.until > t));
+const premiumOn = (v, t = Date.now()) => !!(v && !v.suspended && v.on === true && (v.until == null || v.until > t));
 function sourcesOf(v) {
   if (v?.sources) return { ...v.sources };
   if (!v?.on) return {};
@@ -20,12 +20,14 @@ function sourcesOf(v) {
   const { on, via = 'admin', ...grant } = v;
   return { [via]: grant };
 }
-function effective(sources, t) {
+function effective(sources, t, suspended) {
+  // Keep recording grants while suspended. Only resuming can make them effective again.
+  if (suspended) return { on: false, suspended: true, sources };
   // An Apple renewal/revocation must not replace an independent lifetime grant.
   for (const via of ['early', 'admin', 'apple']) {
     const g = sources[via];
     if (!g || g.on === false || (g.until != null && !(g.until > t))) continue;
-    const v = { on: true, via, at: g.at, sources };
+    const v = { on: true, via, at: g.at ?? 0, sources };
     if (g.until != null) v.until = g.until;
     return v;
   }
@@ -38,7 +40,15 @@ function change(cur, key, update, t) {
   if (grant === undefined) return cur;
   if (grant === null) delete sources[key];
   else sources[key] = grant;
-  return effective(sources, t);
+  return effective(sources, t, cur?.suspended);
+}
+
+function memberInfo(v, t = Date.now()) {
+  const sources = sourcesOf(v), suspended = v.suspended === true;
+  // Show what would resume today, even when a subscription expired during suspension.
+  const grant = suspended ? effective(sources, t) : v;
+  return { suspended, admin: !!sources.admin, via: grant?.on ? grant.via || 'admin' : null,
+    at: grant?.at || 0, until: grant?.until || null };
 }
 
 // Read current state (triggers can arrive out of order). A write that overlapped a renewal
@@ -56,9 +66,9 @@ async function syncPro(db, uid) {
     tag = latest;
   }
 }
-async function write(db, uid, key, update) {
+async function write(db, uid, apply) {
   const ref = db.ref('premium/' + uid);
-  const tx = await ref.transaction(cur => change(cur, key, update, Date.now()), undefined, false);
+  const tx = await ref.transaction(cur => apply(cur, Date.now()), undefined, false);
   const v = tx.snapshot.val();
   if (v) {
     // The account may have been deleted during a backfill or a purchase notification.
@@ -73,23 +83,24 @@ async function write(db, uid, key, update) {
   await syncPro(db, uid);
   return v;
 }
-const updateApple = (db, uid, update) => write(db, uid, 'apple', update);
-const updateAdmin = (db, uid, grant) => write(db, uid, 'admin', () => grant);
+const updateApple = (db, uid, update) => write(db, uid, (cur, t) => change(cur, 'apple', update, t));
+const updateAdmin = (db, uid, grant) => write(db, uid, (cur, t) => change(cur, 'admin', () => grant, t));
+const setSuspended = (db, uid, suspended) => write(db, uid, (cur, t) => effective(sourcesOf(cur), t, suspended));
 async function syncEarly(db, uid) {
   const user = await admin.auth().getUser(uid);
   if (!realAccount(user)) throw Object.assign(new Error('A real account is required.'), { code: 'auth/invalid-provider-id' });
   const grant = earlyGrant(user);
   const v = (await db.ref('premium/' + uid).get()).val();
   if (!grant || v?.sources?.early) return v;
-  return write(db, uid, 'early', () => grant);
+  return write(db, uid, (cur, t) => change(cur, 'early', () => grant, t));
 }
 async function expire(db, t) {
   // Server and rules check until immediately. Sweep the badge in bounded batches.
   const due = await db.ref('premium').orderByChild('until').startAt(1).endAt(t).limitToFirst(50).get();
   await Promise.all(Object.keys(due.val() || {}).map(async uid => {
-    await db.ref('premium/' + uid).transaction(cur => effective(sourcesOf(cur), t), undefined, false);
+    await db.ref('premium/' + uid).transaction(cur => effective(sourcesOf(cur), t, cur?.suspended), undefined, false);
     await syncPro(db, uid);
   }));
 }
 
-module.exports = { EARLY_CUTOFF, earlyGrant, premiumOn, sourcesOf, change, syncPro, syncEarly, updateApple, updateAdmin, expire };
+module.exports = { EARLY_CUTOFF, earlyGrant, premiumOn, sourcesOf, change, memberInfo, syncPro, syncEarly, updateApple, updateAdmin, setSuspended, expire };

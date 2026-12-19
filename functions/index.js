@@ -1682,22 +1682,33 @@ exports.applePremiumAccount = onCall(CALL, apple.account);
 exports.applePremiumVerify = onCall(CALL, apple.verify);
 exports.applePremiumNotifications = onRequest({ cors: false, invoker: 'public' }, apple.notifications);
 
-// Grants made in the dashboard are independent of early membership and purchases.
+// Dashboard grants change one source. Suspension pauses access from every source.
 exports.premiumGrant = onCall(CALL, async req => {
   const by = needAdmin(req), d = req.data || {};
-  if (d.list) {
+  if (d.list === true && d.on === undefined && d.suspended === undefined) {
     const all = (await db.ref('premium').get()).val() || {};
-    const uids = Object.keys(all).filter(u => premium.premiumOn(all[u]));
+    const t = now();
+    const uids = Object.keys(all).filter(u => all[u].suspended === true || premium.premiumOn(all[u], t));
     const names = await Promise.all(uids.map(u => db.ref(`users/${u}/username`).get().then(v => v.val())));
-    return { ok: true, members: uids.map((uid, i) => ({ uid, name: names[i] || null, admin: !!premium.sourcesOf(all[uid]).admin, via: all[uid].via || 'admin', at: all[uid].at || 0, until: all[uid].until || null })) };
+    return { ok: true, members: uids.map((uid, i) => ({ uid, name: names[i] || null, ...premium.memberInfo(all[uid], t) })) };
+  }
+  const suspension = typeof d.suspended === 'boolean' && d.on === undefined;
+  const grant = typeof d.on === 'boolean' && d.suspended === undefined;
+  if (d.list !== undefined || !(suspension || grant)) {
+    throw new HttpsError('invalid-argument', 'Choose one Premium action.');
   }
   const name = typeof d.name === 'string' ? d.name.trim().toLowerCase() : '';
-  const uid = typeof d.uid === 'string' && /^[A-Za-z0-9]{6,64}$/.test(d.uid) ? d.uid : name && /^[a-z0-9_]{1,30}$/.test(name) ? (await db.ref(`usernames/${name}`).get()).val() : null;
+  const byUid = typeof d.uid === 'string' && /^[A-Za-z0-9]{6,64}$/.test(d.uid) && d.name === undefined;
+  const byName = !suspension && d.uid === undefined && /^[a-z0-9_]{1,30}$/.test(name);
+  if (!byUid && !byName) throw new HttpsError('invalid-argument', 'Choose one player.');
+  const uid = byUid ? d.uid : (await db.ref(`usernames/${name}`).get()).val();
   if (!uid) return { ok: false, reason: 'none' };
   const username = (await db.ref(`users/${uid}/username`).get()).val();
   if (d.on === true && !username) return { ok: false, reason: 'none' };
-  const v = await premium.updateAdmin(db, uid, d.on === true ? { at: now(), by } : null);
-  return { ok: true, on: premium.premiumOn(v), uid, name: username || null };
+  const v = suspension ? await premium.setSuspended(db, uid, d.suspended)
+    : await premium.updateAdmin(db, uid, d.on ? { at: now(), by } : null);
+  if (d.suspended && !v) return { ok: false, reason: 'none' };
+  return { ok: true, on: premium.premiumOn(v), suspended: v?.suspended === true, uid, name: username || null };
 });
 
 // Weekly votes (December 2026, premium; src/core/votes.js has the rules and the nodes). voteCast { kind, type }: a premium

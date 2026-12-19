@@ -92,3 +92,9 @@ Use the earlier batch to add board, reaction, and mini-game improvements if this
 ## Maintenance
 
 Until the next iOS build is submitted, add every staged behavior change to this file with a short test. Group related revisions into the existing rows here. In the checkable list, append a new item with a fresh ID for each tweak. Preserve existing checklist items and IDs so saved progress survives updates. Record the submitted build’s version and commit here when it becomes the next baseline, and keep the previous section for the release record.
+
+### Weekly vote and PRO access follow-up
+
+- Check the shared ★ PRO eligibility line above both ballots on a small iPhone.
+- In Admin → Settings → Premium, search for a member and suspend PRO. Check loss of perks and blocked checkout in the app, then lift the suspension. Active grants should return. Apple billing continues independently.
+- In Admin → Weekly votes, compare Current votes against two devices casting and changing both votes. This panel is web only.
