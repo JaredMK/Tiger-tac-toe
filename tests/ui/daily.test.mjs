@@ -99,7 +99,7 @@ test('a finished daily game: Rematch and Back to Active Games, never a live sear
   assert.match(w, /missed two turns/); assert.doesNotMatch(w, /resigned/);
   S.setSocial({ chOut: { c9: { to: 'u3', name: 'May', exp: Date.now() + H, status: 'pending', kind: 'daily' } } });
   w = renderWin();
-  assert.match(w, /Challenge sent/); assert.doesNotMatch(w, /data-act="rematch"/, 'one daily challenge to a player at a time');
+  assert.match(w, /challenge waiting/); assert.match(w, /data-act="rematch"/, 'a waiting outgoing challenge still allows the server to find an active game');
   S.setSocial({}); state.online = null; state.winner = null; state.screen = 'games';
 });
 test('Recent keeps a finished game until it is seen or dismissed; the menu opens Active Games for it', async () => {

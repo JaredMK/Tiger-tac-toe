@@ -57,6 +57,11 @@
           "id": "premium-name-character-spacing",
           "title": "Pro badge counts toward name width beside O",
           "steps": "On a 320px phone with long Premium player names, verify the full name-and-star group fits its column without overlapping either X or O. Check the top-right O with and without the match clock."
+        },
+        {
+          "id": "daily-rematch-existing-first",
+          "title": "Rematch reuses existing friend games and challenges",
+          "steps": "Finish a Daily game. Have the friend request and accept a rematch before tapping Rematch on the old result. Check it opens that game. Repeat with an incoming challenge pending, an outgoing challenge waiting, both players tapping together and rapid repeated taps. Confirm only one game is created. Repeat from history and offline then reconnect."
         }
       ]
     },

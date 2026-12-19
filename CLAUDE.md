@@ -303,3 +303,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Card Playtest controls use the same visible back-face overlay in Game Lineup, Weekly vote and news cards. Weekly vote keeps Vote below each card and shows Playtest on the flipped back while voting is open, including unreleased incoming candidates. The visible selector must override the hidden button selector at equal or greater specificity.
 
 - Premium symbols always follow the player name. The match header uses its compact star inline after the name on both sides, including the opponent profile link.
+
+- Daily Rematch from results or history asks the server to open an active Daily game with that opponent first, accept a pending incoming Daily challenge second, and only then reuse/send an outgoing challenge. The rematch tap authorizes accepting the incoming challenge. Ordinary Challenge still needs explicit acceptance.

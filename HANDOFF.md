@@ -157,3 +157,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Moved the in-game Premium star after each player name to match the other name badges. Test both sides, long names and opponent profile taps | yes
 
 - 2026-12-19 | (this commit) | Constrained the combined name and Premium star to the name column; verified no overlap with O at small widths. Test long names on both sides | yes
+
+- 2026-12-19 | (this commit) | Daily result and history Rematch reuses an active friend game, accepts an incoming challenge, or reuses/sends an outgoing challenge. Test crossed and repeated taps, existing games and no-connection retry | yes

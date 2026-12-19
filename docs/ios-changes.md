@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Daily rematch | From results and history, Rematch opens an existing friend game first, accepts an incoming challenge next, or sends/reuses one outgoing challenge. Test both players tapping together, repeat taps, an incoming rematch already waiting and offline retry. |
 | Premium name placement | Check the Premium star follows both player names during a match, including long names and the opponent profile link. |
 | Card Playtest visibility | Flip a Game Lineup card and a Weekly vote candidate, including an incoming unreleased game. Check Playtest appears on the back, opens practice, and returns correctly. Vote stays below the voting card. Flip back and confirm Playtest hides and surrounding cards do not move. Repeat with Reduce Motion. |
 | Admin-only games in 1.47.0 | Test Red Light Green Light’s freeze timing, false alarms, catches and equal-turn finish. Check both hidden decisions, replays and scoring in Minus One. Try Treasure Keys through an opening and a last-key reset. Test all three on a small phone and against another device. Verify older builds never receive them. Keep them out of public release notes while in Testing. |

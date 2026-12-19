@@ -62,7 +62,7 @@ import { openLeaderboard } from './screens/leaderboard.js';
 import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
-import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
+import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, dailyRematch, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
 import { setMoreFor } from './screens/social.js';
 import { toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
@@ -358,7 +358,7 @@ export function init() {
       if (isHost()) { state.setup.clock = timerSpec(el.dataset.v); commit(); dbSetup({ clock: state.setup.clock }); }
     } else if (act === 'rematch' && isDailyMatch()) {   // a daily game's rematch: a daily challenge to the same player
       const g = daily[state.online.game];
-      if (g && g.opp) challenge(g.opp, g.oppName, 'daily', Array.isArray(state.games) && state.games.length >= PICK_MIN ? state.games : null).then(() => leaveDaily());
+      if (g && g.opp) dailyRematch(g.opp, g.oppName, Array.isArray(state.games) && state.games.length >= PICK_MIN ? state.games : null);
     } else if (act === 'rematch') {               // the same settings again (a Random side drawn again)
       devAct('rematch');
       if (state.online) { rematchOnline(); return; }
@@ -458,7 +458,7 @@ export function init() {
     } else if (act === 'intro-close') {
       closeIntro();
     } else if (act === 'hist-rematch') {        // a past game's Rematch (Game History): a daily challenge with that game's mini-games
-      { const g = hist && hist.view && hist.view.games; challenge(el.dataset.uid, el.dataset.name, 'daily', Array.isArray(g) && g.length >= PICK_MIN ? g : null); }
+      { const g = hist && hist.view && hist.view.games; dailyRematch(el.dataset.uid, el.dataset.name, Array.isArray(g) && g.length >= PICK_MIN ? g : null); }
     } else if (act === 'qp-open') {             // the opponent's quick profile, over the game (ui/screens/quickprof.js)
       openQuick(el.dataset.side);
     } else if (act === 'qp-close') {

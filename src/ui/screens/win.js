@@ -130,7 +130,7 @@ const BIG = (act, b, sm, extra = '') => panel(act, b, { tag: 'again?', sub: sm, 
 function againBtns() {
   if (isDailyMatch()) {                                             // a daily game: Rematch is a new daily challenge to the same player (never a live search), then back to Active Games
     const g = daily[state.online.game], sent = g && g.opp && dailyPending(g.opp);
-    const big = !g || !g.opp ? '' : sent ? '<span class="rmwrap"><button class="pn y big rmbtn" disabled style="--k:6"><b>Challenge sent</b></button></span>' : BIG('rematch', 'Rematch!', 'daily game');
+    const big = !g || !g.opp ? '' : BIG('rematch', 'Rematch!', sent ? 'challenge waiting' : 'daily game');
     return `${big}${panel('leave', 'Back to Active Games', { cls: 'w dgback', k: 7 })}`;
   }
   if (isMM() && !state.online.room) return findAgainBtn();

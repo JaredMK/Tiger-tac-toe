@@ -2573,9 +2573,48 @@ exports.reportPlayer = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), a
   } catch (e) { logger.error('player report alert', e); }
   return { ok: true, blocked: !!(req.data && req.data.block === true) };
 });
+// Serialize Daily rematch resolution with challenge creation and acceptance for this pair.
+// The lease survives a crashed invocation. Only its holder can release it.
+async function withDailyFriend(a, b, work) {
+  const key = [a, b].sort().join('~'), ref = db.ref(`dailyFriendLocks/${key}`);
+  const token = crypto.randomUUID();
+  let took;
+  for (let k = 0; k < 80; k++) {
+    const t = now();
+    took = await ref.transaction(cur => !cur || cur.until <= t ? { token, until: t + 120000 } : undefined, undefined, false);
+    if (took.committed) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  if (!took?.committed) return { ok: false, reason: 'busy' };
+  try { return await work(); }
+  finally { await ref.transaction(cur => cur?.token === token ? null : undefined, undefined, false); }
+}
+// A tap on Rematch authorizes accepting this friend's invitation. Ordinary challenge sends still wait for Accept.
+exports.dailyRematch = onCall(HOT, async req => {
+  const { uid } = await needNamed(req), to = needOther(req.data, uid);
+  await needCurrent(req);
+  if (!await rateOk('dailyRematch', uid, SOC.CHALLENGE_PER_MIN)) return { ok: false, reason: 'rate' };
+  if (await blockedEither(uid, to)) return { ok: false, reason: 'blocked' };
+  return withDailyFriend(uid, to, async () => {
+    const rows = (await db.ref(`daily/${uid}`).get()).val() || {};
+    for (const [id, row] of Object.entries(rows).sort((a, b) => (b[1]?.upd || 0) - (a[1]?.upd || 0))) {
+      if (!row || row.opp !== to || row.over) continue;
+      const pub = (await db.ref(`games/${id}/pub`).get()).val();
+      if (pub?.mode === 'daily' && pub.status === 'playing' && sideOf(pub, uid) && sideOf(pub, to))
+        return { ok: true, game: id, daily: true, again: true };
+    }
+    const incoming = (await db.ref(`challenges/${uid}`).get()).val() || {};
+    for (const [id, c] of Object.entries(incoming)) {
+      if (c?.from !== to || c.kind !== 'daily' || now() >= (c.exp || 0) || SOC.challengeState(c, now()) !== 'pending') continue;
+      const r = await respondChallenge({ ...req, data: { ...req.data, id, accept: true } });
+      if (r.ok || !['gone', 'expired'].includes(r.reason)) return r;
+    }
+    return sendChallenge({ ...req, data: { ...req.data, kind: 'daily' } });
+  });
+});
 // A challenge: live for CHALLENGE_MS. Refused when either player blocked the other or the recipient's setting does not
 // allow it (prefs/{uid}/challenge: everyone, friends or none); one waiting per recipient, CH_OUT_MAX waiting at most.
-exports.challengeSend = onCall(CALL, async req => {
+async function sendChallenge(req) {
   const { uid, name } = await needNamed(req), to = needOther(req.data, uid), client = await needCurrent(req), t = now();
   if (!(await rateOk('challenge', uid, SOC.CHALLENGE_PER_MIN))) return { ok: false, reason: 'rate' };
   const toName = await usernameOf(to);
@@ -2608,7 +2647,9 @@ exports.challengeSend = onCall(CALL, async req => {
   });
   await pushTo(to, kind === 'daily' ? 'dchallenge' : 'challenge', name, { id });
   return { ok: true, id, exp, kind };
-});
+}
+exports.challengeSend = onCall(CALL, req => req.data?.kind === 'daily'
+  ? withDailyFriend(needUid(req), needOther(req.data, needUid(req)), () => sendChallenge(req)) : sendChallenge(req));
 // The challenger takes it back.
 exports.challengeCancel = onCall(CALL, async req => {
   const uid = needUid(req), id = (req.data || {}).id;
@@ -2620,7 +2661,7 @@ exports.challengeCancel = onCall(CALL, async req => {
 });
 // The recipient answers. Declined: the challenger is told. Accepted (in time, still pending): a friend room is opened with the
 // challenger as its host and started at once (startRoomFor); both phones go into its match (the challenger by its list).
-exports.challengeRespond = onCall(HOT, async req => {
+async function respondChallenge(req) {
   const d = req.data || {}, id = d.id, t = now();
   if (!SOC.idOk(id)) throw new HttpsError('invalid-argument', 'Not a challenge.');
   const uid0 = needUid(req);
@@ -2672,6 +2713,13 @@ exports.challengeRespond = onCall(HOT, async req => {
   if (!r.ok || !r.started) { await db.ref(`rooms/${code}`).remove(); return fail(r.reason || 'games'); }
   await db.ref().update({ [`challengesOut/${from}/${id}/status`]: 'accepted', [`challengesOut/${from}/${id}/code`]: code, [`challenges/${uid}/${id}`]: null });
   return { ok: true, code, game: r.game };
+}
+exports.challengeRespond = onCall(HOT, async req => {
+  const uid = needUid(req), id = req.data?.id;
+  if (!SOC.idOk(id)) throw new HttpsError('invalid-argument', 'Not a challenge.');
+  const c = (await db.ref(`challenges/${uid}/${id}`).get()).val();
+  return c?.kind === 'daily' && SOC.uidOk(c.from)
+    ? withDailyFriend(uid, c.from, () => respondChallenge(req)) : respondChallenge(req);
 });
 // The sweep: a challenge's time up, it goes from the recipient's list and reads expired on the sender's; CH_KEEP_MS after
 // its time the sender's entry and the index go too.

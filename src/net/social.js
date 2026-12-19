@@ -10,7 +10,8 @@
 import { fb, call, warm } from './connect.js';
 import { connectQuiet, loggedIn, savePref } from './accounts.js';
 import { enterChallengeRoom } from './room.js';
-import { openDaily, openDailySoon } from './daily.js';
+import { leaveDaily, openDaily, openDailySoon } from './daily.js';
+import { showNotice } from './moves.js';
 import { shortIntro } from './matchmaking.js';
 import { acct } from './accounts.js';
 import { SND } from '../audio/sound.js';
@@ -205,6 +206,27 @@ export function setBlock(uid, on, name) {
 export const NOTIFY = [['turn', 'Your turn'], ['remind', 'Reminders'], ['over', 'Results'], ['news', "What's new"]];   // a daily game's notifications (the app): each on unless switched off (prefs/{uid}/notify)
 export function setNotify(k, on) { if (!NOTIFY.some(n => n[0] === k)) return; social.notify = Object.assign({}, social.notify, { [k]: !!on }); savePref('notify/' + k, !!on); render(); }
 export function setPrivacy(v) { if (!['everyone', 'friends', 'none'].includes(v)) return; social.privacy = v; savePref('challenge', v); render(); }
+
+// A rematch tap accepts a waiting challenge, but ordinary challenges still need Accept.
+let rematching = false;
+export async function dailyRematch(uid, name, pick) {
+  if (!loggedIn() || rematching) return;
+  rematching = true;
+  const user = acct.user?.uid;
+  note = '';
+  try {
+    if (!(await connectQuiet())) throw new Error('offline');
+    if (acct.user?.uid !== user) return;
+    const r = await call('dailyRematch', { uid, pick: pickText(pick || friendPick()) });
+    if (acct.user?.uid !== user) return;
+    if (!r?.ok) { note = 'Could not open a rematch. Try again.'; showNotice(note, 3000); render(); return; }
+    if (r.game) { await openDaily(r.game, r.side ? { side: r.side } : undefined); return; }
+    note = r.again ? `A daily challenge to ${name} is already waiting.` : `Daily challenge sent to ${name}.`;
+    leaveDaily();
+  } catch (e) {
+    if (acct.user?.uid === user) { note = 'No connection. Try again.'; showNotice(note, 3000); render(); }
+  } finally { rematching = false; }
+}
 
 // Challenges: sent (the waiting screen counts down its 5 minutes; Cancel takes it back), and answered.
 export async function challenge(uid, name, kind, pick) {   // pick: the mini-games (a rematch: the finished game's); none: the friend set picked on Challenge a friend
