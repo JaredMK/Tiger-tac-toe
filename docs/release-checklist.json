@@ -42,6 +42,16 @@
           "id": "little-wheel-results",
           "title": "Little Wheel play and review",
           "steps": "Check the wheel and hit markers during play. Review a zero win and confirm the winning zero is still shown."
+        },
+        {
+          "id": "flip-card-playtest-visibility",
+          "title": "Lineup and Weekly vote Playtest on card backs",
+          "steps": "On a small iPhone, flip a Game Lineup card and check Playtest is visible and tappable. Repeat on both incoming and outgoing Weekly vote cards. Check practice returns correctly, Vote stays below each voting card, front faces hide Playtest, cards keep their size and adjacent cards never shift. Repeat with Reduce Motion."
+        },
+        {
+          "id": "match-premium-after-name",
+          "title": "Premium star follows player names in matches",
+          "steps": "Play an online match with Premium on each side. Check the star follows each name, long names fit, and tapping the opponent still opens the profile. Compare menu, profiles and leaderboard badge placement."
         }
       ]
     },

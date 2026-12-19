@@ -139,7 +139,7 @@ const card = (key, t, soon, front, back, leave = false, fresh = false, on = flip
 export const voteCard = (t, front) => card('v:' + t, t, false, front, backOf(t, false, false, false));
 export const newsCard = (key, t, front, on) => card(key, t, false, front, backOf(t, false, false, false), false, false, on, 'news-flip');
 // A sibling so its keyboard and pointer events are independent from the flip button, positioned on the back by CSS.
-export const cardPlaytest = (t, act, key = '') => lineupCanPlay(t) ? `<button type="button" class="btn luplay" data-act="${act}" data-t="${t}"${key ? ` data-lu="${esc(key)}"` : ''} aria-label="Playtest ${esc(INFO[t].name)}"><b>Playtest</b></button>` : '';
+export const cardPlaytest = (t, act, key = '', allowed = lineupCanPlay(t)) => allowed ? `<button type="button" class="btn luplay" data-act="${act}" data-t="${t}"${key ? ` data-lu="${esc(key)}"` : ''} aria-label="Playtest ${esc(INFO[t].name)}"><b>Playtest</b></button>` : '';
 export function resetFlip() { flipped = null; }
 // A tap on a card: it turns over (another turned back first), or back again. Straight on the page, no redraw (the lineup's
 // own entrances never play again); the state kept for the next redraw.

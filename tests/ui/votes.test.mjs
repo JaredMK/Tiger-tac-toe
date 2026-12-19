@@ -86,9 +86,9 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
     const controls = html.match(/<button [^>]*data-act="vote(?:-try)?"[^>]*>/g) || [];
     const game = button => button.match(/data-t="([^"]+)"/)[1];
     assert.deepEqual(controls.map(b => [b.match(/data-act="([^"]+)"/)[1], game(b)]), [
-      ['vote-try', 'pig'], ['vote', 'pig'], ['vote', 'war'], ['vote-try', 'war'],
-      ['vote-try', 'ttt'], ['vote', 'ttt'], ['vote', 'c4'], ['vote-try', 'c4'],
-    ], 'both ballots put the two votes between the playtests in DOM order');
+      ['vote-try', 'pig'], ['vote', 'pig'], ['vote-try', 'war'], ['vote', 'war'],
+      ['vote-try', 'ttt'], ['vote', 'ttt'], ['vote-try', 'c4'], ['vote', 'c4'],
+    ], 'each candidate has its back-face playtest before its vote');
     assert.deepEqual(controls.filter(b => b.includes('aria-checked="true"')).map(game), selected);
     assert.deepEqual(controls.filter(b => /class="[^"]*\bon\b/.test(b)).map(game), selected);
     assert.deepEqual(controls.filter(b => /\bvtother\b/.test(b)).map(game), muted);

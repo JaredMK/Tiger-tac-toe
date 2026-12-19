@@ -18,7 +18,7 @@
 // Cards (December 2026, Jared: more room for the picture and name): the two games of a vote stand side by side as cards of
 // the lineup's kind, the picture big over the name; a tap turns one over (ui/lineup.js voteCard, flipCard) to the game's
 // line, its luck-to-skill meter and its Race or Head-to-head tag. The two Vote buttons meet in the middle,
-// with Playtest on the outside. The other Vote button goes grey once picked and still lets the player switch.
+// with Playtest on each flipped card back. The other Vote button goes grey once picked and still lets the player switch.
 // Not a member (December 2026, Jared): the very same screen, Vote and Playtest too; a tap on either opens the Go
 // premium card (ui/premium.js: "Go premium to vote", a Go premium button), nothing is cast.
 import { INFO } from '../games/index.js';
@@ -30,7 +30,7 @@ import { closeWords, liveWords, vote, voteNow, watchVotes } from '../net/votes.j
 import { esc } from './app.js';
 import { rays } from './comic.js';
 import { fxAttr } from './fx.js';
-import { preview, resetFlip, voteCard } from './lineup.js';
+import { cardPlaytest, preview, resetFlip, voteCard } from './lineup.js';
 
 // The fixed words (registered in scripts/help-text.js).
 export const VOTE_WORDS = { title: 'Weekly vote', eligibility: 'Only Pro members can vote', add: 'What game comes in next week?', leave: 'What game leaves next week?', in: 'In', out: 'Out', vote: 'Vote', mine: 'Voted', test: 'Playtest', none: 'No votes yet',
@@ -76,11 +76,9 @@ function cand(v, kind, t, side) {
   // (never disabled while a vote is on its way: the tick can be moved at once, net/votes.js castVote)
   const voteClass = mine ? 'on' : v.ballot[kind] ? 'vtother' : 'y';
   const voteBtn = `<button class="pn ${voteClass} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}" role="radio" aria-label="Vote for ${name}" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${TICK}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button>`;
-  const playtestBtn = `<button class="pn w vttry" data-act="vote-try" data-t="${t}" aria-label="Playtest ${name}"><b>${VOTE_WORDS.test}</b></button>`;
-  const acts = side === 'a' ? playtestBtn + voteBtn : voteBtn + playtestBtn;
-  // The game is a card of the lineup's kind: its picture big over its name; a tap turns it over to the game's line, its luck-to-skill meter and its Race or Head-to-head tag.
+  // The card flips to the game overview, luck-to-skill meter and Playtest, while Vote stays below.
   const front = `<span class="lufin"><div class="lusm">${preview(t)}</div><b class="vtname">${name}</b><i class="vtflip" aria-hidden="true">${FLIP}</i>${won ? `<i class="vtwin" aria-hidden="true"><span>${kind === 'leave' ? VOTE_WORDS.outWin : VOTE_WORDS.win}</span></i>` : ''}</span>`;
-  return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><div class="vtcard">${voteCard(t, front)}</div>${open ? `<span class="vtacts">${acts}</span>` : ''}</li>`;
+  return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><div class="vtcard">${voteCard(t, front)}${open ? cardPlaytest(t, 'vote-try', '', true) : ''}</div>${open ? `<span class="vtacts">${voteBtn}</span>` : ''}</li>`;
 }
 const FLIP = '<svg viewBox="0 0 24 24"><path d="M5 9a8 8 0 0 1 14-2M19 15a8 8 0 0 1-14 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19.5 2.5V7.5h-5M4.5 21.5V16.5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function ballot(v, kind, k) {

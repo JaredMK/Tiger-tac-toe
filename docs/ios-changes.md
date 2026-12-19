@@ -12,6 +12,8 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Premium name placement | Check the Premium star follows both player names during a match, including long names and the opponent profile link. |
+| Card Playtest visibility | Flip a Game Lineup card and a Weekly vote candidate, including an incoming unreleased game. Check Playtest appears on the back, opens practice, and returns correctly. Vote stays below the voting card. Flip back and confirm Playtest hides and surrounding cards do not move. Repeat with Reduce Motion. |
 | Admin-only games in 1.47.0 | Test Red Light Green Light’s freeze timing, false alarms, catches and equal-turn finish. Check both hidden decisions, replays and scoring in Minus One. Try Treasure Keys through an opening and a last-key reset. Test all three on a small phone and against another device. Verify older builds never receive them. Keep them out of public release notes while in Testing. |
 | Start and learn | Clearer match goal on the first screen, a Sea Battle opening suggestion and a reminder that each turn is one move and progress stays on the square. Start as a guest on a clean device. Open the highlighted square, play once, return to the board and finish a match. Repeat on the smallest supported screen. |
 | Loading and audio | The board can load its own game views independently of the full catalog. Startup config reads and audio preparation are reduced, and Reduce Motion suppresses the animated title filter. Try a first match on slow Wi-Fi, History and replays, several unfamiliar squares, sound off/on and offline Play Computer. |

@@ -299,3 +299,7 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Add a new item with a stable, unique ID to `docs/release-checklist.json` for every requested change or tweak. Keep previous items and IDs intact even when a fix needs its own recheck. The staging-only release checklist stores checkmarks by ID.
 - Deploy once at the end, to staging: `npm run deploy:staging -- "message"`. Production only when I say "release" (`npm run release`).
 - Finish with a short report: what changed, anything skipped or uncertain, and the staging URL (https://staging.tictacchaos.com; the production URL too after a release). Keep it under 10 lines.
+
+- Card Playtest controls use the same visible back-face overlay in Game Lineup, Weekly vote and news cards. Weekly vote keeps Vote below each card and shows Playtest on the flipped back while voting is open, including unreleased incoming candidates. The visible selector must override the hidden button selector at equal or greater specificity.
+
+- Premium symbols always follow the player name. The match header uses its compact star inline after the name on both sides, including the opponent profile link.

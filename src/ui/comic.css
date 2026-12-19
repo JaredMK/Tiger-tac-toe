@@ -990,14 +990,14 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lumeter .lupips > i.on { width: 14px; height: 14px; background: var(--x); }
 .lusoonc .lub .lustk { margin-top: 4px; }
 /* The separate Playtest control sits inside the back’s lower edge without participating in the grid. */
-:is(.lunowc, .news-playcard):has(> .luplay) { position: relative; }
-:is(.lunowc, .news-playcard) .luflip:has(+ .luplay) .luin { position: relative; }
-:is(.lunowc, .news-playcard) .luflip:has(+ .luplay) .lub { position: absolute; inset: 0; padding-bottom: 55px; }
-:is(.lunowc, .news-playcard) .luflip:has(+ .luplay) .lubin { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
-:is(.lunowc, .news-playcard) > .luplay.btn { position: absolute; inset: auto 8px 7px; width: auto; min-height: 44px; margin: 0; padding: 4px; color: var(--ink);
+:is(.lunowc, .news-playcard, .vtcard):has(> .luplay) { position: relative; }
+:is(.lunowc, .news-playcard, .vtcard) .luflip:has(+ .luplay) .luin { position: relative; }
+:is(.lunowc, .news-playcard, .vtcard) .luflip:has(+ .luplay) .lub { position: absolute; inset: 0; padding-bottom: 55px; }
+:is(.lunowc, .news-playcard, .vtcard) .luflip:has(+ .luplay) .lubin { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
+:is(.lunowc, .news-playcard, .vtcard) > .luplay.btn { position: absolute; inset: auto 8px 7px; width: auto; min-height: 44px; margin: 0; padding: 4px; color: var(--ink);
   background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; font: 400 17px/1.1 'Bangers', sans-serif; box-shadow: none; transform: none; visibility: hidden; }
-:is(.lunowc, .news-playcard) > .luflip.on + .luplay { visibility: visible; transition: visibility 0s linear calc(var(--lufm, 400ms) / 2); }
-:is(.lunowc, .news-playcard) > .luplay:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+:is(.lunowc, .news-playcard, .vtcard) > .luflip.on + .luplay.btn { visibility: visible; transition: visibility 0s linear calc(var(--lufm, 400ms) / 2); }
+:is(.lunowc, .news-playcard, .vtcard) > .luplay:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) {
   .luflip .luin, .luflip.on .luin { transition: none; transform: none; }
   .luflip .luface { -webkit-backface-visibility: visible; backface-visibility: visible; transition: opacity var(--lufm, 400ms) ease !important; }   /* (!important over styles.css's reduced-motion `* { transition: none !important }`: the owner's crossfade is the reduced-motion form) */
@@ -1611,8 +1611,13 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .protag { display: inline-block; flex: none; vertical-align: middle; margin: -3px 0 0 6px; font: 400 16px/1.15 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; text-transform: none; text-decoration: none; white-space: nowrap; background: var(--ink, #161210); color: var(--o); padding: 1px 6px 0; border: 0; border-radius: 5px; opacity: 1; overflow: visible; }
 .menu-top .chip .protag { margin: 0; }
 .hdr .tside { position: relative; }
-.hdr .tside .prostar { position: absolute; left: 16px; bottom: 1px; z-index: 1; margin: 0; width: 15px; height: 15px; padding: 0; border-radius: 50%; font: 700 11px/15px sans-serif; text-align: center; letter-spacing: 0; pointer-events: none; }
-.hdr .tside.O .prostar { left: auto; right: 16px; }
+.hdr .tside .nm { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
+.hdr .tside .nm .nmt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hdr .tside.O .nm { justify-content: flex-end; }
+.hdr .tside .nm .prostar { position: static; flex: none; margin: 0; width: 15px; height: 15px; padding: 0; border-radius: 50%; font: 700 11px/15px sans-serif; text-align: center; letter-spacing: 0; pointer-events: none; }
 .prof-scr .prof-title { display: inline-flex; max-width: 100%; align-items: center; gap: 8px; }
 .prof-scr .prof-title > span { min-width: 0; }
 .prof-scr .prof-title .protag { margin: 0; -webkit-text-stroke: 0; }
+
+/* Voting keeps the vote below the card and practice on its back. */
+.vtacts, .vtc.a .vtacts { grid-template-columns: minmax(0, 1fr); }

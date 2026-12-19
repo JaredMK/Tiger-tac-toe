@@ -59,7 +59,7 @@ test('the premium tag: members only, and nothing while premium is hidden', () =>
   P.proReset(); R.setPremiumLive(false); A.acct.user = null;
 });
 
-test('the tag sits by the name: the menu chip, the leaderboard, a profile; a star on the character in a match', async () => {
+test('the tag sits by the name: the menu chip, the leaderboard, a profile; a star after either player name in a match', async () => {
   const { state } = await import('../../src/ui/app.js');
   const M = await import('../../src/ui/screens/menu.js'), L = await import('../../src/ui/screens/leaderboard.js'), T = await import('../../src/ui/turnbar.js'), RM = await import('../../src/net/room.js');
   R.setPremiumLive(true);
@@ -91,11 +91,15 @@ test('the tag sits by the name: the menu chip, the leaderboard, a profile; a sta
   const otherTitle = Profile.renderProfile().match(/<div class="ttl">.*?<\/div>/)?.[0];
   assert.match(otherTitle, /class="prof-title"><span>pat<\/span><mark class="protag"[^>]*>.*?<\/b><small><span class="pjoin">Joined /);
   Profile.setProf(null); A.acct.premium = null;
-  state.screen = 'board'; state.online = { kind: 'mm', side: 'X' };
+  state.screen = 'board'; state.online = { kind: 'mm', me: 'X' };
   RM.setRoom({ pub: { players: { X: { uid: 'me1', name: 'sam' }, O: { uid: 'u2', name: 'pat' } } } });
   const h = T.renderHeader();
-  assert.equal(h.split('prostar').length - 1, 1, 'the other player\'s star; the name itself untouched');
-  assert.match(h, /tside O[^>]*>.*prostar/s);
+  assert.equal(h.split('prostar').length - 1, 1, 'the other player\'s star');
+  assert.match(h, /class="nm nmlink"><span class="nmt">[^<]*<\/span><mark class="protag prostar"[^>]*>★<\/mark><i class="nmgo"/, 'the opponent star follows their name and precedes the profile arrow');
+  for (const art of h.match(/<span class="tg">.*?<\/svg><\/span>/g) || []) assert.doesNotMatch(art, /prostar/, 'the star is outside character art');
+  A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 5 });
+  assert.equal((T.renderHeader().match(/class="nmt">[^<]*<\/span><mark class="protag prostar"/g) || []).length, 2, 'both sides put the star directly after the name');
+  A.acct.premium = null;
   RM.setRoom({ pub: { players: { X: { uid: 'me1', name: 'sam' }, O: { uid: 'u2', name: 'Computer', bot: true } } } });
   assert.doesNotMatch(T.renderHeader(), /prostar/, 'never a bot');
   RM.setRoom(null); state.online = null; state.screen = 'menu'; L.setLb(null);

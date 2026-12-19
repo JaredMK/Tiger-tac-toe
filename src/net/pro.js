@@ -36,7 +36,7 @@ export function isPro(uid) {
   return on;
 }
 export const PRO_TAG = '<mark class="protag" aria-label="Premium member">★ PRO</mark>';
-export const PRO_STAR = '<mark class="protag prostar" aria-label="Premium member">★</mark>';   // the match's top bar: no room after a name there, so a star on the character's corner
+export const PRO_STAR = '<mark class="protag prostar" aria-label="Premium member">★</mark>';   // the match's compact star follows the player name
 export const proTag = uid => (isPro(uid) ? PRO_TAG : '');
 
 // The account on a side of the match on screen (online: the match's players, never a bot; against the computer: this

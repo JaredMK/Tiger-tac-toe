@@ -151,3 +151,7 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Added Admin-only Red Light Green Light in 1.47.0. Test hold and release, fake-outs, catch penalties, equal turns, online replay and reconnect | yes
 - 2026-12-19 | (this commit) | Added Admin-only Minus One in 1.47.0. Test private throws and keeps on two Daily clients, replay, two and three hands, ties and bonus scoring | yes
 - 2026-12-19 | (this commit) | Added Admin-only Treasure Keys in 1.47.0. Test hidden chest, different jams, reward reveal on both devices, last-key reset, automatic last key and older-client exclusion | yes
+
+- 2026-12-19 | (this commit) | Fixed invisible lineup Playtest and moved Weekly vote Playtest onto the flipped card back. Test front/back visibility, taps, return and stable layout on small phones | yes
+
+- 2026-12-19 | (this commit) | Moved the in-game Premium star after each player name to match the other name badges. Test both sides, long names and opponent profile taps | yes
