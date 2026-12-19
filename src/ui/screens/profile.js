@@ -239,7 +239,10 @@ export function renderProfile() {
     const loc = localOf(p, u, false);
     body = `${profileActions(p.uid, u.username || 'Player')}${h2hCard(p, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;
   }
-  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, own ? esc(u ? u.username : 'My Profile') : esc(u ? u.username : p.name || 'Profile'), proTag(own ? acct.user && acct.user.uid : p.uid) + (!own && u ? joinedLine(u) : ''),   // (a member: the premium tag under the name, net/pro.js)
+  const name = esc(u ? u.username : own ? 'My Profile' : p.name || 'Profile');
+  const badge = proTag(own ? acct.user?.uid : p.uid);
+  const heading = badge ? `<span class="prof-title"><span>${name}</span>${badge}</span>` : name;
+  return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, heading, !own && u ? joinedLine(u) : '',
     `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '');
 }
 // Your stats (the profile's Stats button): the record by Online / vs Computer / All, then the stats page (ui/screens/

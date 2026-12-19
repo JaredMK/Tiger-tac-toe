@@ -142,3 +142,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Moved Playtest inside the Game Lineup card back. Flip a released game and verify nearby cards stay put, then start and exit the practice match | yes
 - 2026-12-19 | (this commit) | How to Play Practice now parks a held match without asking to end it. Start Practice with a saved match, return to How to Play, and resume the saved board | yes
 - 2026-12-19 | (this commit) | Added custom Unicode chat emojis to Admin Settings. Paste and save one, exchange it in a match, then disable it and check a prior reaction still displays | yes
+- 2026-12-19 | (this commit) | Placed the ★ PRO badge beside the profile name and removed it from the clipped subtitle. Check own and public profiles at narrow widths, including the separate Joined date | yes
+- 2026-12-19 | (this commit) | Restored the shared ★ PRO badge in leaderboard rows at a compact size. Check the symbol matches profiles and the name still has visual priority | yes

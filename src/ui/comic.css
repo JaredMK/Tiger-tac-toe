@@ -1404,15 +1404,14 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .lbscroll { overflow: auto; min-height: 0; padding: 4px 5px 6px 4px; touch-action: pan-y; scrollbar-width: thin; }
 .lbr { display: grid; grid-template-columns: minmax(16px, auto) minmax(0, 1fr); align-items: baseline; align-content: center; gap: 4px; min-height: 44px; width: 100%; padding: 4px; text-align: left; border: 1.5px solid var(--ink); box-shadow: 1px 1px 0 var(--ink); background: #fff; font-variant-numeric: tabular-nums; }
 .lbscroll .lbr + .lbr { margin-top: 4px; }
-/* Fit rank, identity and score on one line when there is room. Otherwise only the score moves down. */
+/* Keep room for the name. The badge and score may move to the second line. */
 .lbentry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 5px; }
-.lbidentity { display: flex; flex: 1 1 auto; align-items: baseline; gap: 3px; min-width: 0; max-width: 100%; }
-.lbname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(14px, 4vw, 16px); }
+.lbname { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(14px, 4vw, 16px); }
 .lbrank, .lbfig { font: 400 14px/1.2 'Luckiest Guy', sans-serif; }
 .lbrank { color: var(--muted); text-align: right; }
 .lbscore { margin-inline-start: auto; white-space: nowrap; color: var(--felt-blue); }
 .lbpct { margin-left: 4px; color: var(--muted); font: 700 13px/1.2 'Comic Neue', sans-serif; }
-.lb-scr .lbidentity .protag { margin: 0; padding: 0; border-radius: 0; background: transparent; color: var(--muted); font: 700 11px/1.1 'Comic Neue', sans-serif; letter-spacing: 0; }
+.lb-scr .lbentry .protag { margin: 0; padding: 1px 3px 0; border-radius: 3px; font-size: 11px; }
 .lb-scr .lbme { display: block; margin: 0; padding: 4px 5px 5px 4px; border-top: 1px solid var(--stone); background: var(--panel); }
 .lbr.me { background: var(--o-soft); }
 .lbr.me .lbscore { color: var(--ink); }
@@ -1604,4 +1603,6 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .hdr .tside { position: relative; }
 .hdr .tside .prostar { position: absolute; left: 16px; bottom: 1px; z-index: 1; margin: 0; width: 15px; height: 15px; padding: 0; border-radius: 50%; font: 700 11px/15px sans-serif; text-align: center; letter-spacing: 0; pointer-events: none; }
 .hdr .tside.O .prostar { left: auto; right: 16px; }
-.prof-scr .bar .ttl small .protag { margin: -2px 8px 0 0; }
+.prof-scr .prof-title { display: inline-flex; max-width: 100%; align-items: center; gap: 8px; }
+.prof-scr .prof-title > span { min-width: 0; }
+.prof-scr .prof-title .protag { margin: 0; -webkit-text-stroke: 0; }
