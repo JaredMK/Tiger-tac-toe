@@ -45,7 +45,8 @@ function matches(el, sel) {
     return [...rest.matchAll(/\[data-([\w-]+)(?:(\^?)="([^"]*)")?\]/g)].every(([, k, pre, v]) => { const d = el.dataset[camel(k)]; return d !== undefined && (v === undefined || (pre ? d.startsWith(v) : d === v)); });
   });
 }
-const app = { innerHTML: '', edits: [], addEventListener() {}, scrollTo() {} };
+const handlers = new Map();
+const app = { innerHTML: '', edits: [], addEventListener(event, fn) { handlers.set(event, fn); }, scrollTo() {} };
 app.querySelectorAll = sel => elements(app.innerHTML).map(el => app.edits.reduce((x, e) => (e.when(x) ? Object.assign(x, e.set) : x), el)).filter(el => matches(el, sel));
 app.querySelector = sel => app.querySelectorAll(sel)[0] || null;
 // Edits "typed" into the page: a change to the controls the selectors find (applied as the page is read).
@@ -126,6 +127,108 @@ test('the tuning card\'s stored values count as changed', () => {
   assert.equal(A.gameChanged('pig'), false, 'stored as the defaults: not changed');
   A.ctl = Object.assign(ctl0(), { runCfg: { dash: { target: 550, v0: 13, ramp: 3, gapMin: 18, gapMax: 32, mix: { rock: 30, crate: 20, spike: 20, flyer: 20, pair: 11 } } } });
   assert.equal(A.gameChanged('dash'), true, 'a mix weight off the default');
+});
+
+test("What's new previews layouts locally, then publishes only an explicitly selected visual", async () => {
+  const { PREMIUM_GIFT_DRAFT } = await import('../../src/ui/news-visual.js');
+  A.ready();
+  A.ctl = ctl0();
+  A.fb = null;
+  const html = draw('#settings');
+  assert.match(html, /<option value="text">Plain text<\/option>/);
+  assert.doesNotMatch(html, /id="newsGame"|id="newsPreviewFor"/);
+  const fields = new Map(['newsTitle', 'newsBody', 'newsPush', 'newsLayoutFields', 'newsPreview'].map(id => [id, { id, value: '' }]));
+  const get = document.getElementById, confirm = globalThis.confirm;
+  document.getElementById = id => fields.get(id) || get(id);
+  const calls = [];
+  const db = mockDb();
+  let nextNewsId = Date.now();
+  db.fb.fnM.httpsCallable = (_, name) => async data => {
+    if (name === 'premiumGrant' || name === 'lbHide') return { data: { ok: true, members: [], hidden: [] } };
+    calls.push([name, data]);
+    if (name === 'newsEdit') return { data: { ok: true, news: { id: data.id, at: data.id, title: data.title, body: data.body } } };
+    return { data: { ok: true, id: ++nextNewsId, sent: data.push ? 1 : 0, tried: data.push ? 1 : 0 } };
+  };
+  A.fb = db.fb;
+  const change = (id, value) => handlers.get('change')({ target: { id, value } });
+  const input = (id, value) => {
+    const target = fields.get(id) || { id };
+    target.value = value;
+    handlers.get('input')({ target });
+  };
+  const click = async dataset => {
+    const button = { tagName: 'BUTTON', dataset };
+    handlers.get('click')({ target: { closest: sel => sel === 'button' ? button : null } });
+    await new Promise(ok => setImmediate(ok));
+  };
+  const preview = () => fields.get('newsPreview').innerHTML;
+  try {
+    input('newsTitle', 'An update');
+    input('newsBody', 'Read & enjoy.');
+    assert.match(preview(), /An update[\s\S]*Read &amp; enjoy/);
+    assert.doesNotMatch(preview(), /news-visual/);
+    change('newsLayout', 'game');
+    const choices = fields.get('newsLayoutFields').innerHTML;
+    assert.match(choices, /id="newsGame"/);
+    assert.deepEqual([...choices.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]).sort(), E.TYPES.filter(id => !E.SC_ONLY.includes(id)).sort());
+    change('newsGame', 'constructor');
+    await click({ act: 'news-publish' });
+    assert.deepEqual(calls, []);
+    change('newsGame', 'wordle');
+    assert.match(preview(), /news-visual-game[\s\S]*Five Letters/);
+    change('newsLayout', 'premium-gift');
+    assert.match(preview(), /An update[\s\S]*news-visual-gift[\s\S]*Read &amp; enjoy/);
+    assert.match(fields.get('newsLayoutFields').innerHTML, /Eligible early account/);
+    const standard = preview();
+    change('newsPreviewFor', 'early');
+    assert.notEqual(preview(), standard);
+    globalThis.confirm = () => false;
+    await click({ act: 'news-starter' });
+    assert.equal(fields.get('newsTitle').value, 'An update');
+    globalThis.confirm = () => true;
+    await click({ act: 'news-starter' });
+    assert.equal(fields.get('newsTitle').value, PREMIUM_GIFT_DRAFT.title);
+    assert.equal(fields.get('newsBody').value, PREMIUM_GIFT_DRAFT.body);
+    assert.deepEqual(calls, [], 'preview and starter copy sent no writes');
+    await click({ act: 'news-publish' });
+    const gift = { kind: 'premium-gift' };
+    assert.deepEqual(calls.shift(), ['newsPublish', { ...PREMIUM_GIFT_DRAFT, push: false, visual: gift }]);
+    assert.deepEqual(A.ctl.news.visual, gift);
+    assert.deepEqual(A.ctl.newsLog[0].visual, gift);
+
+    input('newsTitle', 'A game update');
+    input('newsBody', 'Try Five Letters.');
+    change('newsLayout', 'game');
+    change('newsGame', 'wordle');
+    fields.get('newsPush').checked = true;
+    await click({ act: 'news-publish' });
+    const game = { kind: 'game', game: 'wordle' };
+    assert.deepEqual(calls.shift(), ['newsPublish', { title: 'A game update', body: 'Try Five Letters.', push: true, visual: game }]);
+    const id = A.ctl.news.id;
+    await click({ newsedit: String(id) });
+    input('newsEditTitle', 'A corrected update');
+    await click({ act: 'news-edit-save' });
+    assert.deepEqual(calls.shift(), ['newsEdit', { id, title: 'A corrected update', body: 'Try Five Letters.' }]);
+    assert.deepEqual(A.ctl.news.visual, game);
+    assert.equal(A.ctl.newsLog[0].sent, 1);
+    assert.deepEqual(A.ctl.newsLog[0].visual, game);
+    assert.equal(A.ctl.newsLog[1].title, PREMIUM_GIFT_DRAFT.title);
+    await click({ act: 'news-clear' });
+    assert.deepEqual(calls.shift(), ['newsPublish', { clear: true }]);
+    assert.equal(A.ctl.news, null);
+
+    input('newsTitle', 'Plain update');
+    input('newsBody', 'Plain copy.');
+    change('newsLayout', 'premium-gift');
+    change('newsLayout', 'text');
+    assert.doesNotMatch(preview(), /news-visual/);
+    fields.get('newsPush').checked = false;
+    await click({ act: 'news-publish' });
+    assert.deepEqual(calls, [['newsPublish', { title: 'Plain update', body: 'Plain copy.', push: false }]]);
+  } finally {
+    document.getElementById = get;
+    globalThis.confirm = confirm;
+  }
 });
 test('one bar of sections on every page: Overview, Players, Matches, Games, Growth, Health, Settings; no page is the old menu', () => {
   A.ctl = ctl0();
@@ -559,4 +662,50 @@ test('Weekly votes: lock at the close, follow the new week and wait for the serv
     assert.equal(adminVotePhase(wk, { done: { [wk]: { at: close } } }, live + 1), 'closed');
     assert.equal(adminVotePhase(wk, { done: { [wk]: { at: close, live } } }, live + 1), 'live');
   } finally { Date.now = now; globalThis.setTimeout = timer; draw('#overview'); }
+});
+
+test('Chat emojis opens with defaults, saves a nonempty selection and restores defaults', async () => {
+  const { CHAT_EMOJIS, DEFAULT_CHAT_EMOJI_IDS } = await import('../../src/core/chat-emojis.js');
+  const db = mockDb();
+  A.ready();
+  A.fb = db.fb;
+  await A.loadCtl();
+  const inputs = () => app.querySelectorAll('[data-chat-emoji]');
+  const selected = () => inputs().filter(el => el.checked).map(el => Number(el.dataset.chatEmoji));
+  const change = (id, checked) => handlers.get('change')({ target: { checked, dataset: { chatEmoji: String(id) } } });
+  const click = async act => {
+    const button = { tagName: 'BUTTON', dataset: { act } };
+    handlers.get('click')({ target: { closest: sel => sel === 'button' ? button : null } });
+    await new Promise(ok => setImmediate(ok));
+  };
+
+  assert.match(draw('#settings'), /data-jump="chatEmojiCard"/);
+  assert.equal(inputs().length, CHAT_EMOJIS.length);
+  assert.deepEqual(selected(), DEFAULT_CHAT_EMOJI_IDS);
+  for (const id of DEFAULT_CHAT_EMOJI_IDS) change(id, false);
+  assert.match(draw('#settings'), /Keep at least one emoji selected/);
+  assert.equal(app.querySelector('[data-act="chat-emoji-save"]').disabled, true);
+  await click('chat-emoji-save');
+  assert.deepEqual(db.writes, []);
+
+  const added = CHAT_EMOJIS.length - 1;
+  change(added, true);
+  draw('#settings');
+  assert.deepEqual(selected(), [added]);
+  const save = db.fb.dbM.set;
+  db.fb.dbM.set = async () => { throw new Error('permission denied'); };
+  await click('chat-emoji-save');
+  assert.match(draw('#settings'), /Not saved: permission denied/);
+  assert.deepEqual(selected(), [added], 'the draft can be retried');
+  db.fb.dbM.set = save;
+  await click('chat-emoji-save');
+  assert.deepEqual(db.writes, [['config/chatEmojis', { [`e${added}`]: true }]]);
+  await A.loadCtl();
+  assert.match(draw('#settings'), /Chat emojis saved/);
+  assert.deepEqual(selected(), [added]);
+
+  await click('chat-emoji-reset');
+  assert.deepEqual(db.writes[1], ['config/chatEmojis', null]);
+  assert.match(draw('#settings'), /Default emojis restored/);
+  assert.deepEqual(selected(), DEFAULT_CHAT_EMOJI_IDS);
 });

@@ -52,6 +52,7 @@ function fixture() {
     endAt(v) { this.max = v; return this; }
     endBefore(v) { this.filter = key => key < v; return this; }
     limitToFirst(n) { this.limit = n; return this; }
+    limitToLast(n) { this.last = n; return this; }
     async get() {
       const v = get(this.path);
       if (this.path === 'gpresence') assert.ok(this.by === 'dropAt' && this.limit <= 50, 'only indexed, bounded reads');
@@ -60,7 +61,7 @@ function fixture() {
       const key = ([k, row]) => this.by === '$key' ? k : this.by === '$value' ? row : row[this.by] ?? null;
       const rows = Object.entries(v || {}).filter(row => this.filter ? this.filter(key(row)) :
         (this.min == null || key(row) >= this.min) && (this.max == null || key(row) <= this.max));
-      return snap(Object.fromEntries(rows.sort((x, y) => key(x) - key(y)).slice(0, this.limit)));
+      return snap(Object.fromEntries(rows.sort((x, y) => key(x) - key(y)).slice(this.last ? -this.last : 0, this.limit)));
     }
     async transaction(change) {
       change(null);   // cold cache
@@ -80,6 +81,7 @@ function fixture() {
   async function commit(up) {
     if (f.beforeWrite) { const run = f.beforeWrite; f.beforeWrite = null; await run(up); }
     const stale = Object.entries(up).some(([p, v]) => {
+      if (p === 'newsState') return v.rev !== (get('newsState/rev') || 0) + 1;
       if (p.startsWith('lbRev/') || p.startsWith('lbPair/')) return v !== (get(p) || 0) + 1;
       if (p.endsWith('/pub/recorded')) return get(p)?.done || get(p)?.claim !== v.claim;
       if (p.endsWith('/seek')) { const q = get('dailyQueue/' + p.split('/')[1]); return v !== (q?.ticket || q?.at); }
@@ -90,7 +92,9 @@ function fixture() {
   }
   const admin = { app: () => ({ options: {} }), database: () => db, initializeApp: opts => {
     if (opts.databaseAuthVariableOverride) {
-      assert.equal(opts.databaseAuthVariableOverride.token.ttcGameWriter, true);
+      const { token, uid } = opts.databaseAuthVariableOverride;
+      if (token.ttcNewsWriter) assert.equal(uid, 'ttc-internal-news-writer');
+      else assert.equal(token.ttcGameWriter, true);
       return { database: () => ({ ref: () => ({ update: commit }) }) };
     }
   } };

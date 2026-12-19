@@ -13,9 +13,25 @@ function copyOf(v) {
   const title = plain(v?.title), body = plain(v?.body);
   return title && title.length <= TITLE_MAX && body && body.length <= BODY_MAX && !/[<>]/.test(title + body) ? { title, body } : null;
 }
+// The publisher also checks the game's ID against the current registry. Historical entries
+// keep their ID even if a later release retires a game.
+function visualOf(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const keys = Object.keys(v).length;
+  if (v.kind === 'premium-gift' && keys === 1) return { kind: v.kind };
+  if (v.kind === 'game' && keys === 2 && typeof v.game === 'string' && /^[a-z0-9-]{2,16}$/.test(v.game)) return { kind: v.kind, game: v.game };
+  return null;
+}
 function publication(v, key) {
   const id = idOf(v?.id ?? key), at = idOf(v?.at ?? id), copy = copyOf(v);
-  return id && at && copy && !v.clear ? { id, at, ...copy } : null;
+  if (!id || !at || !copy || v.clear) return null;
+  const rotation = {};
+  for (const field of ['incoming', 'outgoing']) {
+    const type = v.rotation?.[field];
+    if (typeof type === 'string' && /^[a-z0-9-]{2,16}$/.test(type)) rotation[field] = type;
+  }
+  const visual = visualOf(v.visual);
+  return { id, at, ...copy, ...(Object.keys(rotation).length && { rotation }), ...(visual && { visual }) };
 }
 
 // A second Admin SDK connection acts as this server identity so the database checks the newsState revision rule.
@@ -55,22 +71,37 @@ function store(db, writer, time = Date.now) {
     return Math.max(t, (idOf(Object.keys(last.val() || {})[0]) || 0) + 1, (idOf(active?.id) || 0) + 1);
   }
 
+  function publish(actor, copy, push, event) {
+    return change(async (state, t) => {
+      // A sweep may retry after the publication committed but before the pending item was removed.
+      // Keep its receipt in the same revision as the post, even if the post is later taken down.
+      if (event && state.rotations?.[event.wk]) return { result: null };
+      const at = event ? event.at : t, id = await nextId(state, at);
+      const news = { id, at, ...copy, ...(event && { rotation: event.rotation }) };
+      const updates = { [`${LOG}/${id}`]: { ...news, ...actor, push } };
+      const statePatch = { lastId: id };
+      if (event) statePatch.rotations = { ...state.rotations, [event.wk]: id };
+      // A delayed rotation belongs in history, but must not replace a newer publish or undo a withdrawal.
+      const latest = state.lastAt ?? id - 1;   // legacy IDs are publication timestamps
+      if (!event || (at > latest && recent(news, t))) {
+        updates[CURRENT] = news;
+        statePatch.lastAt = at;
+      }
+      if (recent(news, t)) updates[`${ARCHIVE}/${id}`] = news;
+      return { updates, statePatch, result: news };
+    });
+  }
+
   return {
-    publish: (actor, copy, push) => change(async (state, t) => {
-      const id = await nextId(state, t), news = { id, at: t, ...copy };
-      return {
-        updates: { [CURRENT]: news, [`${ARCHIVE}/${id}`]: news, [`${LOG}/${id}`]: { ...news, ...actor, push } },
-        statePatch: { lastId: id },
-        result: news,
-      };
-    }),
+    publish: (actor, copy, push) => publish(actor, copy, push),
+    publishRotation: (wk, at, rotation, copy) => publish({ email: 'Weekly Vote', wk }, copy, false, { wk, at, rotation }),
 
     clear: actor => change(async (state, t) => {
       const [id, active] = await Promise.all([nextId(state, t), read(CURRENT)]);
       const newsId = idOf(active?.id);
       const updates = { [CURRENT]: null, [`${LOG}/${id}`]: { id, at: t, ...actor, clear: true, newsId } };
       if (newsId) updates[`${ARCHIVE}/${newsId}`] = null;
-      return { updates, statePatch: { lastId: id } };
+      return { updates, statePatch: { lastId: id, lastAt: t } };
     }),
 
     edit: (id, copy) => change(async (state, t) => {
@@ -79,7 +110,7 @@ function store(db, writer, time = Date.now) {
       const current = idOf(active?.id) === id;
       const original = publication(entry, id) || (current && publication(active));
       if (!original || original.id !== id) return { result: null };
-      const news = { id, at: original.at, ...copy };
+      const news = { ...original, ...copy };
       const updates = entry ? { [`${key}/title`]: copy.title, [`${key}/body`]: copy.body } : { [key]: news };
       if (current) updates[CURRENT] = news;
       if (archived && recent(news, t)) updates[`${ARCHIVE}/${id}`] = news;
@@ -122,4 +153,4 @@ function store(db, writer, time = Date.now) {
   };
 }
 
-module.exports = { TITLE_MAX, BODY_MAX, KEEP_MS, idOf, copyOf, store, writerApp };
+module.exports = { TITLE_MAX, BODY_MAX, KEEP_MS, idOf, copyOf, visualOf, store, writerApp };

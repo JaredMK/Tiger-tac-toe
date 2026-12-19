@@ -1,7 +1,8 @@
 // The turn bar: whose turn, the clock, the network state.
 import { other } from '../core/util.js';
 import { connected, netLost } from '../net/connect.js';
-import { REACTS, reactCooling, reactOn, rx } from '../net/reactions.js';
+import { CHAT_EMOJIS } from '../core/chat-emojis.js';
+import { chatEmojiIds, reactCooling, reactOn, rx } from '../net/reactions.js';
 import { awayNote, net, presence, room } from '../net/room.js';
 import { N, NAV_SCREENS, esc, menuOpen, state, isYou } from './app.js';
 import { toon } from './art.js';
@@ -52,7 +53,10 @@ const CHAT_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 9h34v
 export function renderReactDock() {
   if (!reactOn()) return '';
   const cool = reactCooling();
-  const tray = rx.tray && !menuOpen ? `<div class="rtray" role="group" aria-label="Send a reaction">${REACTS.map(([em, nm], i) => `<button data-act="react-send" data-i="${i}" aria-label="${nm}"${cool ? ' disabled' : ''}>${em}</button>`).join('')}</div>` : '';
+  const tray = rx.tray && !menuOpen ? `<div class="rtray" role="group" aria-label="Send a reaction">${chatEmojiIds.map(i => {
+    const [emoji, name] = CHAT_EMOJIS[i];
+    return `<button data-act="react-send" data-i="${i}" aria-label="${name}"${cool ? ' disabled' : ''}>${emoji}</button>`;
+  }).join('')}</div>` : '';
   return `<div class="rxdock"><button class="rbtn${cool ? ' cool' : ''}" data-act="react-open" aria-label="Send a reaction" aria-expanded="${rx.tray}"${cool ? ' aria-disabled="true"' : ''}>${CHAT_ICON}</button>${tray}</div>`;
 }
 

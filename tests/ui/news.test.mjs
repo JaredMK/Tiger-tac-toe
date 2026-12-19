@@ -14,8 +14,12 @@ globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), 
 await import('../../src/ui/screens/menu.js');            // (the page's own order: the interface first; news.js alone as the first import loads its chain out of order)
 const N = await import('../../src/ui/news.js');
 const OB = await import('../../src/ui/onboard.js');
+const { acct } = await import('../../src/net/accounts.js');
 const { state } = await import('../../src/ui/app.js');
+const { PREMIUM_GIFT_DRAFT, renderNewsVisual } = await import('../../src/ui/news-visual.js');
 const { renderSettings, settingsBody } = await import('../../src/ui/settings.js');
+const { GAMES } = await import('../../src/games/index.js');
+const { initViews, loadViews } = await import('../../src/ui/views.js');
 const msg = (id, extra) => Object.assign({ id, at: id, title: 'New: <Mole> Bonk!', body: 'Line one.\n\nLine two.' }, extra);
 
 test('a first visit: the message is never shown and is marked seen, so a new player gets no old news', () => {
@@ -36,6 +40,7 @@ test('over the main menu once a device, escaped, until Got it; a new message sho
   assert.match(html, /What's new/); assert.doesNotMatch(html, /newscap/);
   assert.match(html, /New: &lt;Mole&gt; Bonk!/, 'plain text, escaped');
   assert.match(html, /data-act="news-ok"/);
+  assert.doesNotMatch(html, /news-rotation|news-visual/, 'plain posts have no visuals');
   assert.equal(N.renderNews('board', false), '', 'the menu alone');
   assert.equal(N.renderNews('menu', true), '', 'never over the lineup, a question or the busy overlay');
   N.newsDone();
@@ -44,6 +49,76 @@ test('over the main menu once a device, escaped, until Got it; a new message sho
   assert.equal(N.renderNews('menu', false), '', 'the same message read again: still seen');
   N.setNews(msg(id + 1));
   assert.notEqual(N.renderNews('menu', false), '', 'a new message: shown again');
+});
+
+test('a rotation popup loads artwork only for its compatible cards', async t => {
+  N._newsReset(); OB.firstOver(); state.screen = 'other';
+  const id = Date.now();
+  const loaded = [];
+  let redraw;
+  const ready = new Promise(resolve => { redraw = resolve; });
+  t.mock.method(globalThis, 'requestAnimationFrame', callback => setImmediate(callback));
+  t.after(() => { initViews(); GAMES.dominoes.view = GAMES.psoccer.view = null; });
+  initViews(type => {
+    loaded.push(type);
+    return import(`../../src/games/${type}/view.js`);
+  }, error => { throw error; }, redraw);
+  N.setNews(msg(id, { rotation: { incoming: 'dominoes', outgoing: 'psoccer', other: 'moles' } }));
+  assert.equal(N.renderNews('menu', true), '');
+  assert.deepEqual(loaded, [], 'a covered popup loads no previews');
+  const initial = N.renderNews('menu', false);
+  assert.match(initial, /Joining the lineup[\s\S]*Dom\u00adinoes[\s\S]*Leaving the lineup[\s\S]*Pool Soccer/);
+  assert.equal(initial.match(/class="lumys"/g)?.length, 2);
+  assert.deepEqual(loaded, ['dominoes', 'psoccer']);
+  await loadViews(['dominoes', 'psoccer']);
+  await ready;
+  const html = N.renderNews('menu', false);
+  assert.equal(html.match(/class="sq luart"/g)?.length, 2);
+  assert.doesNotMatch(html, /class="lumys"|data-act="lu-flip"/);
+});
+
+test('unknown and invalid rotation IDs leave the post and any compatible card readable', () => {
+  N._newsReset(); OB.firstOver(); state.screen = 'other';
+  const id = Date.now();
+  N.setNews(msg(id, { rotation: { incoming: '<img src=x onerror=alert(1)>', outgoing: 'ttt' } }));
+  const html = N.renderNews('menu', false);
+  assert.match(html, /Leaving the lineup[\s\S]*Tic-Tac-Toe/);
+  assert.doesNotMatch(html, /Joining the lineup|onerror/);
+  N.setNews(msg(id, { rotation: { incoming: 'constructor', outgoing: ['ttt'] } }));
+  assert.match(N.renderNews('menu', false), /New: &lt;Mole&gt; Bonk!/);
+  assert.doesNotMatch(N.renderNews('menu', false), /news-rotation/);
+});
+
+test('game illustrations use known game IDs, escape display names, and leave plain text readable', () => {
+  N._newsReset(); OB.firstOver(); state.screen = 'other';
+  const id = Date.now();
+  N.setNews(msg(id, { visual: { kind: 'game', game: 'ttt' } }));
+  assert.match(N.renderNews('menu', false), /news-visual-game[\s\S]*news-visual-art[\s\S]*Tic-Tac-Toe/);
+  N.setNews(msg(id, { visual: { kind: 'game', game: 'constructor' } }));
+  assert.match(N.renderNews('menu', false), /New: &lt;Mole&gt; Bonk!/);
+  assert.doesNotMatch(N.renderNews('menu', false), /news-visual/);
+  const adminPreview = renderNewsVisual({ kind: 'game', game: 'ttt' }, { gameName: () => '<A & B>' });
+  assert.match(adminPreview, /news-visual-art[\s\S]*<svg[\s\S]*&lt;A &amp; B&gt;/);
+});
+
+test('the Premium gift artwork invites friends, and names the gift only for early grant accounts', t => {
+  N._newsReset(); OB.firstOver(); state.screen = 'other';
+  const original = { user: acct.user, premium: acct.premium };
+  t.after(() => Object.assign(acct, original));
+  const id = Date.now();
+  N.setNews(msg(id, { ...PREMIUM_GIFT_DRAFT, visual: { kind: 'premium-gift', early: true } }));
+  const guest = N.renderNews('menu', false);
+  assert.match(guest, /news-gift-art/);
+  assert.match(guest, /Vote for games to be added and removed each week/);
+  assert.match(guest, /Customize your X and O marks/);
+  assert.match(guest, /before January 1, 2027, at 12:00 a\.m\. New York time/);
+  assert.match(guest, /Tell your friends/);
+  assert.doesNotMatch(guest, /You’ve been gifted/);
+  acct.user = { uid: 'player' };
+  acct.premium = { via: 'apple' };
+  assert.doesNotMatch(N.renderNews('menu', false), /You’ve been gifted/);
+  acct.premium = { via: 'early' };
+  assert.match(N.renderNews('menu', false), /You’ve been gifted lifetime Premium/);
 });
 
 test('not when cleared, malformed, 30 days old, or in the browser checks', () => {
@@ -94,9 +169,9 @@ test('the popup shortcut marks the message seen and history lists recent posts n
     assert.equal(u.searchParams.get('orderBy'), '"at"');
     assert.ok(Number(u.searchParams.get('startAt')) >= id - N.NEWS_MAX_AGE_MS);
     return { ok: true, json: async () => ({
-      [id - 1]: msg(id - 1, { title: 'Earlier update' }),
+      [id - 1]: msg(id - 1, { title: 'Earlier update', visual: { kind: 'game', game: 'psoccer' } }),
       [old]: msg(old, { title: 'Expired update' }),
-      [id]: msg(id, { title: 'Newest <update>' }),
+      [id]: msg(id, { title: 'Newest <update>', rotation: { incoming: 'ttt' } }),
     }) };
   });
   await withNewsConfig(async () => {
@@ -107,6 +182,8 @@ test('the popup shortcut marks the message seen and history lists recent posts n
     assert.match(html, /data-act="menu"/);
     assert.match(html, /<time datetime=/);
     assert.match(html, /Newest &lt;update&gt;[\s\S]*Earlier update/);
+    assert.match(html, /Joining the lineup[\s\S]*Tic-Tac-Toe/);
+    assert.match(html, /Earlier update[\s\S]*news-visual-game[\s\S]*Pool Soccer/);
     assert.doesNotMatch(html, /Expired update/);
   });
 });

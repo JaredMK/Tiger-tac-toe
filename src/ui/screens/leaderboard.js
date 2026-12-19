@@ -47,7 +47,8 @@ function rowOf(r, period, mine, pinned = false) {
     : `${r.w || 0} wins, ${r.l || 0} losses, ${r.d || 0} draws, ${winRate}% won`;
   const name = esc(r.name), tag = proTag(r.uid);
   return `<button class="lbr${mine ? ' me' : ''}" data-act="profile" data-uid="${esc(r.uid)}" data-name="${name}" aria-label="Number ${r.rank}, ${name}${mine ? ' (you)' : ''}: ${description}. Open their profile">
-    <span class="lbrank">${r.rank}</span><span class="lbplayer"><span class="lbname" title="${name}">${pinned ? 'You' : name}</span>${tag}</span><b class="lbfig">${score}</b></button>`;
+    <span class="lbrank">${r.rank}</span><span class="lbidentity"><span class="lbname" title="${name}">${pinned ? 'You' : name}</span>${tag}</span>
+    <span class="lbscore"><b class="lbfig">${score}</b></span></button>`;
 }
 
 function mineLine(L, period, list) {
@@ -77,7 +78,7 @@ function panel(L, period, label) {
     if (all) body += '<p class="lbnote">Rating · players who played in the last 30 days</p>';
   }
   return `<section class="lbpanel" aria-labelledby="lb-title-${period}">
-    <header class="lbpanelhead"><h2 id="lb-title-${period}">${label}</h2><p>${sub}</p></header>
+    <header class="lbpanelhead"><h2 class="bang" id="lb-title-${period}">${label}</h2><p>${sub}</p></header>
     <div class="lbscroll" role="region" aria-label="${label} rankings" tabindex="0" data-keep-scroll="leaderboard-${period}">${body}</div>
     ${list ? mineLine(L, period, list) : ''}</section>`;
 }
@@ -85,12 +86,12 @@ function panel(L, period, label) {
 export function renderLeaderboard() {
   const L = lb || { at: Date.now() };
   let status = '';
-  if (L.error) status = `<p role="status">${esc(L.error)}</p><button class="lbaction" data-act="leaderboard">Try again</button>`;
+  if (L.error) status = `<p role="status">${esc(L.error)}</p><button class="btn" data-act="leaderboard">Try again</button>`;
   else if (!L.all || !L.week) status = '<p role="status">Loading…</p>';
   else if (!loggedIn()) status = '<p><button class="link" data-act="login">Log in</button> to get on the board.</p>';
   else if (!lbShown) status = '<p>You are hidden from the leaderboard. Change it in Settings.</p>';
-  return `<main class="scr setup lb-scr">
-    <header class="lbhead"><button class="lbaction" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button><h1>Leaderboard</h1></header>
+  return `<main class="scr setup lb-scr cc calm">
+    <header class="bar"><button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button><h1 class="ttl"><b>Leaderboard</b></h1></header>
     ${status ? `<div class="lbstatus">${status}</div>` : ''}
     <div class="lbpanels">${panel(L, 'all', 'All time')}${panel(L, 'week', 'This week')}</div></main>`;
 }

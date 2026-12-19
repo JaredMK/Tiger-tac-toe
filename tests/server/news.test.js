@@ -140,3 +140,56 @@ test('news copy keeps blank lines and rejects empty, overlong, and markup conten
   assert.equal(NEWS.copyOf({ title: 'Title', body: '  ' }), null);
   assert.equal(NEWS.copyOf({ title: 'Title', body: 'No <b>markup</b>' }), null);
 });
+
+test('a competing publication or withdrawal takes priority over delayed rotation news', async () => {
+  const f = fixture(), rotation = { incoming: 'reels' };
+  const prior = await f.store.publish(actor, copy('Prior'), false);
+  f.now++;
+  let newer;
+  f.beforeWrite = async () => { newer = await f.store.publish(actor, copy('Newer'), false); };
+  const post = await f.store.publishRotation('2026-W51', f.now, rotation, copy());
+  assert.equal(f.retries, 1);
+  assert.deepEqual(f.get('config/news'), newer);
+  assert.deepEqual(f.get('newsArchive/' + prior.id), prior);
+  assert.deepEqual(f.get('newsArchive/' + post.id), post);
+  assert.equal(await f.store.publishRotation('2026-W51', f.now, rotation, copy()), null);
+  assert.deepEqual(f.get('admin/newsLog/' + post.id), { ...post, email: 'Weekly Vote', wk: '2026-W51', push: false });
+  f.now += 7 * 86400000;
+  const at = f.now;
+  f.beforeWrite = () => { f.now++; return f.store.clear(actor); };
+  const delayed = await f.store.publishRotation('2026-W52', at, rotation, copy());
+  assert.equal(f.get('config/news'), null);
+  await f.store.backfill();
+  assert.deepEqual(f.get('newsArchive/' + delayed.id), delayed);
+  assert.equal(f.get('newsArchive/' + newer.id), null);
+  assert.equal(f.get('newsArchive/' + delayed.id + '/rotation/incoming'), 'reels');
+});
+
+test('the admin can publish a game or Premium gift visual and a text correction preserves it', async () => {
+  const f = require('./online-fixture.js').fixture();
+  f.time = T;
+  const auth = { uid: actor.uid, token: { admin: true, email: actor.email } };
+  const publish = data => f.api.newsPublish.run({ auth, data: { ...copy(), ...data } });
+  for (const visual of [null, 'game', {}, { kind: 'other' }, { kind: 'game' }, { kind: 'game', game: 'unknown-id' },
+    { kind: 'game', game: 'reels', extra: true }, { kind: 'premium-gift', game: 'ttt' }]) {
+    await assert.rejects(publish({ visual }), { code: 'invalid-argument' });
+  }
+  assert.equal(f.get('newsArchive'), null);
+  const { id: plain } = await publish({ rotation: { incoming: 'ttt' } });
+  assert.deepEqual(f.get('config/news'), { id: plain, at: T, ...copy() }, 'only the sweep may announce rotations');
+  for (const visual of [{ kind: 'game', game: 'reels' }, { kind: 'premium-gift' }]) {
+    const { id, at } = await publish({ visual });
+    const news = { id, at, visual, ...copy() };
+    assert.deepEqual(f.get('config/news'), news);
+    assert.deepEqual(f.get('newsArchive/' + id), news);
+    assert.deepEqual(f.get('admin/newsLog/' + id), { ...news, ...actor, push: false });
+    const revised = { ...news, ...copy('Corrected') };
+    await f.api.newsEdit.run({ auth, data: { ...revised, visual: { kind: 'game', game: 'ttt' }, push: true } });
+    assert.deepEqual(f.get('config/news'), revised);
+    assert.deepEqual(f.get('newsArchive/' + id), revised);
+    assert.deepEqual(f.get('admin/newsLog/' + id), { ...revised, ...actor, push: false });
+  }
+  const history = fixture({ admin: { newsLog: f.get('admin/newsLog') }, config: { news: f.get('config/news') } });
+  assert.equal(await history.store.backfill(), 3);
+  assert.deepEqual(history.get('newsArchive'), f.get('newsArchive'));
+});

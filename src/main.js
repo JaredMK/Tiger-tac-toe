@@ -79,7 +79,7 @@ initViews(async t => {
 }, (t, e) => {
   const msg = String(e && e.message || e);
   if (!chunkFailed(msg)) devError('views', t + ': ' + msg);
-}, () => { if (state.screen === 'menu') render(); }, prepareData);
+}, () => { if (state.screen === 'menu' || state.screen === 'news-history') render(); }, prepareData);
 bullseyeInit();
 echoInit();
 fingerInit();

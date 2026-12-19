@@ -12,6 +12,8 @@ let BAL = null;                                                            // sr
 let P = null, PS = null;                                                   // src/admin/pages.js (the pages, the metrics layer P.X, the table P.T); src/ui/pstats.js (an account's own record)
 let fb = null, user = null, flagged = null, view = { status: 'loading', error: '' };
 let ctl = { config: {}, secretsSet: {}, bots: {}, botStats: {}, alertLog: [], alertStats: {} }, testResult = null, keyMsg = '';
+const CHAT_EMOJI_PATH = 'config/chatEmojis';
+let CHAT = null, chatEmojiEditor = {};
 // The defaults the server uses for anything not set (functions/bots.js).
 const DEF = { lb: { cap: 0 }, bots: { enabled: false, waitMin: 40, waitMax: 70, countInRecords: true, level: 'normal' }, alerts: { enabled: false, sms: false, email: true, phone: '', to: '', after: 5, cooldownMin: 30, gapMin: 3, dailyCap: 20 } };
 const cfgGet = (sec, k) => { const v = ((ctl.config || {})[sec] || {})[k]; return v === undefined || v === null || v === '' ? DEF[sec][k] : v; };
@@ -443,9 +445,67 @@ function txSearch(el) {
 // Devices pages): the pace, Super Chaos and the platforms' minimum versions, the timer, Find Match and its bots, the
 // computer's levels, the alerts, staging's access, my game templates, my devices.
 function settingsPage() {
-  const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['newsCard', "What's new"], ['lbCard', 'Leaderboard'], ['premCard', 'Premium'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
+  const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['chatEmojiCard', 'Chat emojis'], ['newsCard', "What's new"], ['lbCard', 'Leaderboard'], ['premCard', 'Premium'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
   return `<nav class="jump" aria-label="On this page">${jump.map(([id, l]) => `<a href="#settings" data-jump="${id}">${l}</a>`).join('')}</nav>
-    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${newsCard()}${lbCard()}${premiumCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
+    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${chatEmojiCard()}${newsCard()}${lbCard()}${premiumCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
+}
+// Chat reactions (config/chatEmojis): the local selection is published together on Save.
+function chatEmojiState() {
+  const saved = CHAT.enabledChatEmojiIds(ctl.chatEmojis), { draft, busy } = chatEmojiEditor;
+  const ids = draft || new Set(saved);
+  const changed = ids.size !== saved.length || saved.some(id => !ids.has(id));
+  return { ids, busy, canSave: !busy && changed && ids.size > 0, canReset: !busy && (changed || ctl.chatEmojis != null),
+    message: busy ? 'Saving…' : ids.size ? chatEmojiEditor.message || '' : 'Keep at least one emoji selected.' };
+}
+function chatEmojiCard() {
+  const { ids, busy, canSave, canReset, message } = chatEmojiState();
+  return `<div class="card ctl" id="chatEmojiCard"><h2 id="chatEmojiTitle">Chat emojis</h2>
+    <p class="note">Choose which emojis players can send in online matches.</p>
+    <fieldset class="fields chat-emoji-options" aria-labelledby="chatEmojiTitle"${busy ? ' disabled' : ''}>
+      ${CHAT.CHAT_EMOJIS.map(([emoji, name], id) => `<label><input type="checkbox" data-chat-emoji="${id}"${ids.has(id) ? ' checked' : ''}><span aria-hidden="true">${esc(emoji)}</span><span>${esc(name)}</span></label>`).join('')}
+    </fieldset>
+    <div class="row"><button class="btn go" data-act="chat-emoji-save"${canSave ? '' : ' disabled'}>Save</button><button class="btn" data-act="chat-emoji-reset"${canReset ? '' : ' disabled'}>Restore defaults</button><span class="chat-emoji-note${chatEmojiEditor.error ? ' bad' : ''}" role="status">${esc(message)}</span></div></div>`;
+}
+function syncChatEmojiCard() {
+  const card = document.getElementById('chatEmojiCard');
+  if (!card) return;
+  const { ids, busy, canSave, canReset, message } = chatEmojiState();
+  card.querySelector('fieldset').disabled = !!busy;
+  for (const input of card.querySelectorAll('[data-chat-emoji]')) input.checked = ids.has(Number(input.dataset.chatEmoji));
+  card.querySelector('[data-act="chat-emoji-save"]').disabled = !canSave;
+  card.querySelector('[data-act="chat-emoji-reset"]').disabled = !canReset;
+  const status = card.querySelector('.chat-emoji-note');
+  status.textContent = message;
+  status.classList.toggle('bad', !!chatEmojiEditor.error);
+}
+function changeChatEmoji(input) {
+  const id = Number(input.dataset.chatEmoji);
+  if (chatEmojiEditor.busy || !CHAT.CHAT_EMOJIS[id]) return;
+  const { ids } = chatEmojiState();
+  if (input.checked) ids.add(id); else ids.delete(id);
+  Object.assign(chatEmojiEditor, { draft: ids, message: '', error: false });
+  syncChatEmojiCard();
+}
+async function saveChatEmojis(reset) {
+  const { ids, canSave, canReset } = chatEmojiState(), editor = chatEmojiEditor;
+  if (reset ? !canReset : !canSave) return;
+  const value = reset ? null : Object.fromEntries(Array.from(ids, id => [`e${id}`, true]));
+  editor.busy = true;
+  editor.error = false;
+  syncChatEmojiCard();
+  try {
+    await fb.dbM.set(fb.dbM.ref(fb.db, CHAT_EMOJI_PATH), value);
+    if (editor !== chatEmojiEditor) return;
+    ctl.chatEmojis = value;
+    editor.draft = null;
+    editor.message = reset ? 'Default emojis restored.' : 'Chat emojis saved.';
+  } catch (e) {
+    editor.message = failed(e);
+    editor.error = true;
+  } finally {
+    editor.busy = false;
+    if (editor === chatEmojiEditor) syncChatEmojiCard();
+  }
 }
 // My game templates (templates/{uid}: made and used on the game's own setup screens): listed here, each can be deleted.
 function templatesCard() {
@@ -1053,7 +1113,9 @@ async function loadMetas() {
   CLIENT = await import('./src/core/client.js');
   GCORE = await import('./src/core/games.js');   // (the release switches as they stand today: inRotation, the game's and the server's own)
   RACE = await import('./src/core/race.js');   // (after the registry: the metas import its MODE_TUNE)
+  CHAT = await import('./src/core/chat-emojis.js');
   BAL = await import('./src/admin/balance.js');   // a game's version card (its saves)
+  NEWS_VISUAL = await import('./src/ui/news-visual.js');
   P = await import('./src/admin/pages.js');       // the pages, with the metrics layer (P.X) and the table (P.T)
 }
 const tuneList = t => (TUNE && TUNE.tuneFields(t).length ? TUNE.tuneFields(t) : META[t] && Array.isArray(META[t].TUNE) ? META[t].TUNE : []);   // (as registered: the game's TUNE with its per-level computer settings, core/tune.js levelTune)
@@ -1359,16 +1421,68 @@ function findCard() {
     <p class="note">Off: the Find a Match button in the game is greyed out and says "Not available at this time", nobody new joins the queue, and anyone searching is sent back to Play Online. Matches already under way carry on. Play a Friend is not affected.</p></div>`;
 }
 // ---------- What's new (config/news, written by the server's newsPublish; shown by the game: src/ui/news.js) ----------
-let newsDraft = { title: '', body: '', push: false }, newsEdit = null, newsEditNotice = '';
+const blankNewsDraft = () => ({ title: '', body: '', push: false, layout: 'text', game: '', previewFor: 'standard' });
+let NEWS_VISUAL, newsDraft = blankNewsDraft(), newsEdit = null, newsEditNotice = '';
+function newsGameName(id) {
+  return Object.hasOwn(GAMES, id) && !META[id]?.scOnly && !META[id]?.retired ? GAMES[id] : '';
+}
+function newsDraftVisual() {
+  if (newsDraft.layout === 'premium-gift') return { kind: 'premium-gift' };
+  if (newsDraft.layout === 'game' && newsGameName(newsDraft.game)) return { kind: 'game', game: newsDraft.game };
+  return null;
+}
+function newsLayoutFields() {
+  if (newsDraft.layout === 'game') {
+    const games = Object.keys(GAMES).filter(newsGameName).sort((a, b) => GAMES[a].localeCompare(GAMES[b]));
+    return `<label>Mini-game <select id="newsGame"><option value="">Choose a game</option>${games.map(id =>
+      `<option value="${esc(id)}"${id === newsDraft.game ? ' selected' : ''}>${esc(GAMES[id])}</option>`).join('')}</select></label>`;
+  }
+  if (newsDraft.layout === 'premium-gift') return `<button class="btn sm" type="button" data-act="news-starter">Use starter copy</button>
+    <label>Preview for <select id="newsPreviewFor">
+      <option value="standard">Standard account</option>
+      <option value="early"${newsDraft.previewFor === 'early' ? ' selected' : ''}>Eligible early account</option>
+    </select></label>`;
+  return '';
+}
+function newsPreview() {
+  const title = newsDraft.title.trim(), body = newsDraft.body.trim(), visual = newsDraftVisual();
+  const art = NEWS_VISUAL?.renderNewsVisual(visual, { gameName: newsGameName, gameArt: gameIcon, early: newsDraft.previewFor === 'early' }) || '';
+  if (!title && !body && !art) return '<p class="note">Add a title and message to preview your update.</p>';
+  return `${title ? `<h4>${esc(title)}</h4>` : ''}${art}${body ? `<p>${esc(body)}</p>` : ''}`;
+}
+function newsUpdatePreview() {
+  const preview = document.getElementById('newsPreview');
+  if (preview) preview.innerHTML = newsPreview();
+}
+function newsUseStarter() {
+  if (newsDraft.layout !== 'premium-gift' || !NEWS_VISUAL) return;
+  const { title, body } = NEWS_VISUAL.PREMIUM_GIFT_DRAFT;
+  if ((newsDraft.title.trim() && newsDraft.title.trim() !== title || newsDraft.body.trim() && newsDraft.body.trim() !== body)
+      && !confirm('Replace the draft title and message with the Premium gift starter copy?')) return;
+  newsDraft.title = title;
+  newsDraft.body = body;
+  document.getElementById('newsTitle').value = title;
+  document.getElementById('newsBody').value = body;
+  newsUpdatePreview();
+}
 function newsCard() {
   const cur = ctl.news && ctl.news.title ? ctl.news : null;
   const when = cur ? new Date(cur.at || cur.id).toLocaleString() : '';
   return `<div class="card ctl" id="newsCard"><div class="row"><h2>What's new</h2></div>
     <p class="note">Publish a message to show it once over the main menu. Players can read the last 30 days in Settings → What's New. Titles can use up to 60 characters and messages up to 600. Blank lines are kept.</p>
     ${cur ? `<div class="newscur" style="border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:6px 0"><b>Live now</b> <span class="note">(published ${esc(when)})</span><div style="margin-top:4px"><b>${esc(cur.title)}</b></div><div style="white-space:pre-line">${esc(cur.body)}</div><div class="row" style="margin-top:6px"><button class="btn" data-newsedit="${esc(cur.id)}"${newsEdit ? ' disabled' : ''}>Edit current update</button><button class="btn" data-act="news-clear">Take it down</button></div></div>` : '<p class="note"><b>Nothing live.</b></p>'}
-    <div class="fields" style="display:grid;gap:6px">
+    <div class="fields news-compose">
+      <div class="news-layout">
+        <label>Layout <select id="newsLayout">
+          <option value="text">Plain text</option>
+          <option value="game"${newsDraft.layout === 'game' ? ' selected' : ''}>Game card</option>
+          <option value="premium-gift"${newsDraft.layout === 'premium-gift' ? ' selected' : ''}>Premium gift</option>
+        </select></label>
+        <div class="news-layout" id="newsLayoutFields">${newsLayoutFields()}</div>
+      </div>
       <label>Title <input id="newsTitle" maxlength="60" value="${esc(newsDraft.title)}" placeholder="New: Mole Bonk!"></label>
       <label>Message <textarea id="newsBody" maxlength="600" rows="5" placeholder="What changed, in a sentence or two.">${esc(newsDraft.body)}</textarea></label>
+      <div class="news-preview"><h3 id="newsPreviewLabel">Draft preview</h3><div id="newsPreview" role="region" aria-labelledby="newsPreviewLabel">${newsPreview()}</div></div>
       <label class="sw"><input type="checkbox" id="newsPush"${newsDraft.push ? ' checked' : ''}><span>Also send it as a push notification (iOS app)</span></label></div>
     <p class="note">The push goes to every iPhone with notifications on, except players who switched What's new off in Settings, Notifications. Use it sparingly.</p>
     <div class="row"><button class="btn go" data-act="news-publish">Publish</button></div>${newsHistory()}</div>`;
@@ -1429,7 +1543,7 @@ async function newsEditSave() {
     if (!data?.ok || !data.news) throw new Error('The update could not be edited.');
     const corrected = data.news;
     ctl.newsLog = (ctl.newsLog || []).map(e => !e.clear && Number(e.id || e.at) === corrected.id ? { ...e, title: corrected.title, body: corrected.body } : e);
-    if (Number(ctl.news?.id) === corrected.id) ctl.news = corrected;
+    if (Number(ctl.news?.id) === corrected.id) ctl.news = { ...ctl.news, ...corrected };
     newsEdit = null;
     newsEditNotice = 'Saved without notifying players.';
   } catch (e) {
@@ -1441,21 +1555,26 @@ async function newsEditSave() {
 async function newsPublish(b, clear) {
   const v = id => (document.getElementById(id) || {}).value || '';
   const title = v('newsTitle').trim(), body = v('newsBody').trim(), push = !!(document.getElementById('newsPush') || {}).checked;
+  const visual = clear ? null : newsDraftVisual(), attachment = visual ? { visual } : {};
   if (!clear) {
-    newsDraft = { title, body, push };
+    Object.assign(newsDraft, { title, body, push });
     if (!title || !body) { said(b, false, 'Write a title and a message first.'); return; }
     if (/[<>]/.test(title + body)) { said(b, false, 'Plain text only: no < or >.'); return; }
+    if (newsDraft.layout === 'game' && !visual) { said(b, false, 'Choose a mini-game for the game card.'); return; }
     if (push && !confirm(`Publish and send a push notification to every player's iPhone?\n\n${title}\n${body}`)) return;
   } else if (!confirm("Remove this update from the pop-up and the players' What's New list?")) return;
   b.disabled = true;
   let r;
-  try { r = (await fb.fnM.httpsCallable(fb.fns, 'newsPublish')(clear ? { clear: true } : { title, body, push })).data; }
+  try {
+    r = (await fb.fnM.httpsCallable(fb.fns, 'newsPublish')(clear ? { clear: true } : { title, body, push, ...attachment })).data;
+    if (!r?.ok) throw new Error('The update could not be saved.');
+  }
   catch (e) { said(b, false, failed(e)); return; }
-  if (!clear) newsDraft = { title: '', body: '', push: false };
+  if (!clear) newsDraft = blankNewsDraft();
   const at = r.at || r.id;
-  ctl.news = clear ? null : { id: r.id, at, title, body };
+  ctl.news = clear ? null : { id: r.id, at, title, body, ...attachment };
   const me = (fb.auth && fb.auth.currentUser && fb.auth.currentUser.email) || null;
-  ctl.newsLog = [clear ? { at: Date.now(), email: me, clear: true } : { id: r.id, at, email: me, title, body, push, sent: r.sent, tried: r.tried }].concat(ctl.newsLog || []);
+  ctl.newsLog = [clear ? { at: Date.now(), email: me, clear: true } : { ...ctl.news, email: me, push, sent: r.sent, tried: r.tried }].concat(ctl.newsLog || []);
   render(); said(b, true, clear ? 'Taken down' : push ? `Published · push sent to ${r.sent} device${r.sent === 1 ? '' : 's'}` : 'Published');
 }
 // ---------- the leaderboard's launch switch (features/leaderboard, read by the game: net/releases.js lbVisible) ----------
@@ -1655,6 +1774,7 @@ async function boot() {
 async function onUser(u) {
   user = u && !u.isAnonymous ? u : null;
   raw = null; model = null;
+  chatEmojiEditor = {};
   if (!user) { view.status = 'signin'; render(); return; }
   view = { status: 'loading', error: '' }; render();
   const tok = await fb.authM.getIdTokenResult(user, true).catch(() => null);   // fresh: a flag given a moment ago counts
@@ -1693,9 +1813,9 @@ function setRaw(d) {
 }
 async function loadCtl() {
   const g = p => fb.dbM.get(fb.dbM.ref(fb.db, p)).then(s => s.val()).catch(() => null);
-  const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
-    fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), loadMetas()]);
-  ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
+  const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg, chatEmojis] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
+    fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), g(CHAT_EMOJI_PATH), loadMetas()]);
+  ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, chatEmojis, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
     alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
 }
 async function signIn(how) {
@@ -1792,6 +1912,7 @@ app.addEventListener('click', e => {
   else if (b.dataset.act === 'signout') fb.authM.signOut(fb.auth);
   else if (b.dataset.act === 'refresh') { b.disabled = true; vtStop(); load(); }
   else if (b.dataset.act === 'save-keys') saveKeys();
+  else if (b.dataset.act === 'chat-emoji-save' || b.dataset.act === 'chat-emoji-reset') saveChatEmojis(b.dataset.act === 'chat-emoji-reset');
   else if (b.dataset.testplay) testPlay(b.dataset.testplay);
   else if (b.dataset.gamesave) saveGame(b.dataset.gamesave, b);
   else if (b.dataset.lusave) saveLineup(b.dataset.lusave, b, false);
@@ -1804,6 +1925,7 @@ app.addEventListener('click', e => {
   else if (b.dataset.clientsave) saveClients(b);
   else if (b.dataset.animreset) saveAnimCfg(b, true);
   else if (b.dataset.act === 'test-alert') testAlert(b);
+  else if (b.dataset.act === 'news-starter') newsUseStarter();
   else if (b.dataset.act === 'news-publish') newsPublish(b, false);
   else if (b.dataset.act === 'news-clear') newsPublish(b, true);
   else if (b.dataset.newsedit !== undefined) newsEditOpen(b.dataset.newsedit);
@@ -1811,8 +1933,8 @@ app.addEventListener('click', e => {
   else if (b.dataset.act === 'news-edit-cancel' && !newsEdit?.busy) { newsEdit = null; render(); }
 });
 app.addEventListener('input', e => {
-  if (e.target.id === 'newsTitle') newsDraft.title = e.target.value;
-  if (e.target.id === 'newsBody') newsDraft.body = e.target.value;
+  if (e.target.id === 'newsTitle') { newsDraft.title = e.target.value; newsUpdatePreview(); }
+  if (e.target.id === 'newsBody') { newsDraft.body = e.target.value; newsUpdatePreview(); }
   if (newsEdit && e.target.id === 'newsEditTitle') newsEdit.title = e.target.value;
   if (newsEdit && e.target.id === 'newsEditBody') newsEdit.body = e.target.value;
   if (e.target.dataset && e.target.dataset.tx) { txInput(e.target); return; }
@@ -1831,9 +1953,18 @@ app.addEventListener('input', e => {
 app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nickIn') { e.preventDefault(); const b = app.querySelector('[data-act="nicksave"]'); if (b) b.click(); } else if (e.key === 'Escape' && e.target.id === 'nickIn') { devEdit = null; render(); } });
 app.addEventListener('change', e => {
   const d = e.target.dataset || {};
+  if (d.chatEmoji !== undefined) { changeChatEmoji(e.target); return; }
   if (d.gf) { setFilter(d.gf, e.target.type === 'checkbox' ? e.target.checked : e.target.value); return; }   // the page's filters: every page's, kept in this browser
   if (d.tq || d.tf) return;
   if (d.envall !== undefined) { env.all = e.target.checked; render(); return; }
+  if (e.target.id === 'newsLayout') {
+    newsDraft.layout = e.target.value;
+    document.getElementById('newsLayoutFields').innerHTML = newsLayoutFields();
+    newsUpdatePreview();
+    return;
+  }
+  if (e.target.id === 'newsGame') { newsDraft.game = e.target.value; newsUpdatePreview(); return; }
+  if (e.target.id === 'newsPreviewFor') { newsDraft.previewFor = e.target.value; newsUpdatePreview(); return; }
   if (e.target.id === 'newsPush') { newsDraft.push = e.target.checked; return; }
   if (d.newspush !== undefined) { newsPushOnly = e.target.checked; render(); return; }
   if (d.envsel !== undefined || d.envsec !== undefined || d.envselall !== undefined || d.envdir !== undefined) { envCheck(e.target); return; }

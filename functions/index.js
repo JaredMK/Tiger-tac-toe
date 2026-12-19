@@ -32,7 +32,7 @@
  *   games/{id}/pub         the public game: players, mode, status, state (JSON), result, final (JSON)
  *   games/{id}/sec         the hidden values (JSON): never readable by a phone
  *   games/{id}/dl          the turn deadline (for the sweep); 1 once over and not yet recorded
- *   reacts/{room or game}/{side}  the emoji a player last sent: { e: 0 to 5, t: server time }. Only that side writes it,
+ *   reacts/{room or game}/{side}  the emoji a player last sent: { e: emoji ID, t: server time }. Only that side writes it,
  *                          one every 2 seconds (database.rules.json); removed with its game (sweep) or room (cleanup)
  *   stats/...              anonymous game stats (see statsRules.js): readable by the admin only
  *   statsSeen/match/{id}   a match the stats have counted (its start time, whether start and end were counted)
@@ -115,7 +115,7 @@ function commitGame(up) {
 const writeConflict = e => /permission[_ ]denied/i.test(e.code || e.message);
 const premium = require('./premium.js');
 let newsWriter;
-const newsStore = NEWS.store(db, () => (newsWriter ??= NEWS.writerApp(admin)).database());
+const newsStore = NEWS.store(db, () => (newsWriter ??= NEWS.writerApp(admin)).database(), Date.now);
 
 const STALE_MS = 15000;          // a searcher that has not checked in for this long has left the queue
 
@@ -1746,6 +1746,14 @@ async function applyVotes(t) {
     const plan = E.votePlan(planV.val());
     if (!plan) continue;
     let done = doneV.val();
+    if (done && (done.live || ph !== 'live')) continue;
+    // Two overlapping sweeps must agree on the coin toss and the pre-release switches. Recheck
+    // the result after claiming, since a preceding worker may already have finished this step.
+    const claim = `admin/voteClaim/${wk}`;
+    const lock = await db.ref(claim).transaction(at => at && t - at < 60000 ? undefined : t);
+    if (!lock.committed) continue;
+    done = (await db.ref(`voteDone/${wk}`).get()).val();
+    if (done && (done.live || ph !== 'live')) { await db.ref(claim).remove(); continue; }
     if (!done) {
       const tally = (await db.ref(`voteTally/${wk}`).get()).val() || {}, rnd = () => crypto.randomInt(0, 1000000) / 1000000;
       done = { at: t };
@@ -1753,20 +1761,47 @@ async function applyVotes(t) {
       const rel = (await db.ref('releases').get()).val() || {}, up = { [`voteDone/${wk}`]: done };
       if (done.add && rel[done.add.win] !== true) up[`releases/soon/${done.add.win}`] = true;
       if (done.leave && rel[done.leave.win] === true) up[`releases/leaving/${done.leave.win}`] = true;
+      if (ph !== 'live') up[claim] = null;
+      up[`admin/voteLog/${db.ref('admin/voteLog').push().key}`] = { at: t, wk, what: 'closed', add: done.add || null, leave: done.leave || null };
       await db.ref().update(up);
-      await db.ref('admin/voteLog').push({ at: t, wk, what: 'closed', add: done.add || null, leave: done.leave || null });
       n++;
     }
     if (ph === 'live' && !done.live) {
-      const up = { [`voteDone/${wk}/live`]: t }, did = [];
-      if (done.add && E.TYPES.includes(done.add.win)) { up[`releases/${done.add.win}`] = true; up[`releases/soon/${done.add.win}`] = null; did.push({ type: done.add.win, what: 'released', why: `vote ${wk}` }); }
-      if (done.leave && E.TYPES.includes(done.leave.win)) { up[`releases/${done.leave.win}`] = false; up[`releases/leaving/${done.leave.win}`] = null; up[`releases/soon/${done.leave.win}`] = null; did.push({ type: done.leave.win, what: 'left', why: `vote ${wk}` }); }
+      const up = { [`voteDone/${wk}/live`]: t, [claim]: null }, did = [], rotation = {};
+      const rel = (await db.ref('releases').get()).val() || {};
+      const add = done.add?.win, leave = done.leave?.win;
+      if (E.TYPES.includes(add) && add !== leave) {
+        up[`releases/${add}`] = true;
+        up[`releases/soon/${add}`] = null;
+        if (!E.isReleased(add, rel)) rotation.incoming = add;
+        did.push({ type: add, what: 'released', why: `vote ${wk}` });
+      }
+      if (E.TYPES.includes(leave)) {
+        up[`releases/${leave}`] = false;
+        up[`releases/leaving/${leave}`] = null;
+        up[`releases/soon/${leave}`] = null;
+        if (E.isReleased(leave, rel)) rotation.outgoing = leave;
+        did.push({ type: leave, what: 'left', why: `vote ${wk}` });
+      }
+      // Save the exact changes with the switches. Never infer a past rotation from today's flags.
+      if (Object.keys(rotation).length) up[`admin/rotationPending/${wk}`] = { at: t, rotation };
+      for (const x of did) up[`admin/scheduleLog/${db.ref('admin/scheduleLog').push().key}`] = { at: t, ...x };
+      up[`admin/voteLog/${db.ref('admin/voteLog').push().key}`] = { at: t, wk, what: 'live', did };
       await db.ref().update(up);
-      for (const x of did) await db.ref('admin/scheduleLog').push(Object.assign({ at: t }, x));
-      await db.ref('admin/voteLog').push({ at: t, wk, what: 'live', did });
       logger.info('votes: winners live', { wk, did });
       n++;
     }
+  }
+  // Retry even after the week or plan has gone away. The news revision records the week
+  // before we acknowledge delivery, so two workers (or a failed acknowledgement) post once.
+  const pending = (await db.ref('admin/rotationPending').orderByKey().limitToFirst(4).get()).val() || {};
+  for (const wk of Object.keys(pending).sort()) {
+    const { at, rotation } = pending[wk];
+    const lines = [];
+    if (rotation.incoming) lines.push(`${E.INFO[rotation.incoming].name} joined the lineup.`);
+    if (rotation.outgoing) lines.push(`${E.INFO[rotation.outgoing].name} left the lineup.`);
+    await newsStore.publishRotation(wk, at, rotation, { title: 'Weekly Vote results', body: lines.join(' ') });
+    await db.ref(`admin/rotationPending/${wk}`).remove();
   }
   return n;
 }
@@ -1782,8 +1817,15 @@ exports.newsPublish = onCall(CALL, async req => {
   const uid = needAdmin(req), d = req.data || {};
   const actor = { uid, email: req.auth.token.email || null };
   if (d.clear) { await newsStore.clear(actor); return { ok: true, cleared: true }; }
-  const push = d.push === true;
-  const news = await newsStore.publish(actor, newsCopy(d), push);
+  const push = d.push === true, copy = newsCopy(d);
+  if (Object.hasOwn(d, 'visual')) {
+    const visual = NEWS.visualOf(d.visual);
+    if (!visual || (visual.kind === 'game' && !E.TYPES.includes(visual.game))) {
+      throw new HttpsError('invalid-argument', 'Choose a game or the Premium gift.');
+    }
+    copy.visual = visual;
+  }
+  const news = await newsStore.publish(actor, copy, push);
   let sent = 0, tried = 0;
   if (push) {
     ({ sent, tried } = await newsPush(news));

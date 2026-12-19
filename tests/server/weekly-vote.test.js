@@ -153,6 +153,8 @@ test('weekly votes: the close flags the winners and only the Monday go-live chan
   assert.deepEqual(closed.soon, ['reels']);
   assert.deepEqual(closed.leaving, ['c4']);
   assert.equal(await sweep(live - 1), 0);
+  assert.equal(f.get('config/news'), null, 'closing the vote does not announce a rotation');
+  assert.equal(f.get('newsArchive'), null);
   ios = ios.refresh();
   assert.equal(ios.state().wk, wk, 'last week’s result survives a Monday reload until go-live');
   assert.match(ios.html(), /Coming in: Fruit Reels/);
@@ -163,6 +165,11 @@ test('weekly votes: the close flags the winners and only the Monday go-live chan
   assert.equal(ios.state().phase, 'closed', 'the result stays visible until the server applies it');
   assert.equal(await sweep(live), 1);
   assert.equal(f.get('voteDone/' + wk + '/live'), live);
+  const news = f.get('config/news');
+  assert.deepEqual(news, { id: live, at: live, rotation: { incoming: 'reels', outgoing: 'c4' },
+    title: 'Weekly Vote results', body: 'Fruit Reels joined the lineup. Four in a Row left the lineup.' });
+  assert.deepEqual(f.get('newsArchive/' + news.id), news);
+  assert.equal(f.get('admin/newsLog/' + news.id + '/push'), false);
   assert.equal(ios.state(), null);
   await rotation(['reels', 'ttt']);
   assert.equal(ios.refresh().html(), '');
@@ -170,6 +177,77 @@ test('weekly votes: the close flags the winners and only the Monday go-live chan
   assert.deepEqual(lineup(f.data.releases, 'web').soon, []);
   assert.deepEqual(lineup(f.data.releases, 'web').leaving, []);
   assert.equal(await sweep(live + 60000), 0, 'repeat sweep is harmless');
+  assert.deepEqual(Object.values(f.get('newsArchive')), [news]);
   assert.deepEqual(Object.values(f.data.admin.voteLog).map(e => e.what), ['closed', 'live']);
   assert.deepEqual(Object.values(f.data.admin.scheduleLog).map(e => e.type).sort(), ['c4', 'reels']);
+});
+
+function ready() {
+  const f = week();
+  f.time = live;
+  f.put('voteTally/' + wk, { add: { reels: 2 }, leave: { c4: 1 } });
+  return f;
+}
+
+test('weekly votes: only changed switches appear, including when a release uses its default', async () => {
+  for (const [flags, expected] of [
+    [{ reels: true, c4: false }, null],
+    [{ reels: true }, { outgoing: 'c4' }],
+    [{ c4: false }, { incoming: 'reels' }],
+  ]) {
+    const f = ready();
+    f.put('releases', flags);
+    await f.api.applyVotes(live);
+    const news = f.get('config/news');
+    assert.deepEqual(news?.rotation ?? null, expected);
+    if (news) {
+      assert.equal(news.body.includes('Fruit Reels'), !!expected.incoming);
+      assert.equal(news.body.includes('Four in a Row'), !!expected.outgoing);
+    } else assert.equal(f.get('admin/newsLog'), null);
+    f.put('releases/reels', false);   // a subsequent admin switch is independent of this vote
+    await f.api.applyVotes(live + 60000);
+    assert.deepEqual(f.get('config/news'), news);
+    assert.equal(f.get('releases/reels'), false);
+  }
+});
+
+test('weekly votes: simultaneous sweeps and a retry after a missing acknowledgement create one post', async () => {
+  const f = ready();
+  await Promise.all([f.api.applyVotes(live), f.api.applyVotes(live)]);
+  const news = f.get('config/news');
+  assert.deepEqual(Object.values(f.get('admin/voteLog')).map(e => e.what), ['closed', 'live']);
+  assert.deepEqual(Object.values(f.get('newsArchive')), [news]);
+  assert.equal(f.get('admin/rotationPending/' + wk), null);
+  const admin = { uid: 'boss', token: { admin: true } };
+  const corrected = { ...news, body: 'An updated announcement.' };
+  await f.api.newsEdit.run({ auth: admin, data: { ...corrected, rotation: { incoming: 'ttt' }, push: true } });
+  assert.deepEqual(f.get('config/news'), corrected);
+  assert.deepEqual(f.get('newsArchive/' + news.id), corrected);
+  assert.equal(f.get('admin/newsLog/' + news.id + '/push'), false);
+  await f.api.newsPublish.run({ auth: admin, data: { clear: true } });
+  f.put('admin/rotationPending/' + wk, { at: live, rotation: news.rotation });
+  await f.api.applyVotes(live + 60000);
+  assert.equal(f.get('config/news'), null, 'a retry cannot resurrect withdrawn news');
+  assert.equal(f.get('newsArchive/' + news.id), null);
+  assert.equal(Object.keys(f.get('admin/newsLog')).length, 2, 'one post and one withdrawal');
+});
+
+test('weekly votes: recover the actual changes after publication fails without replacing newer news', async () => {
+  const f = ready();
+  f.beforeWrite = () => { throw new Error('publisher offline'); };
+  await assert.rejects(f.api.applyVotes(live), /publisher offline/);
+  assert.equal(f.get('releases/reels'), true);
+  assert.equal(f.get('releases/c4'), false);
+  assert.equal(f.get('voteDone/' + wk + '/live'), live);
+  assert.equal(f.get('config/news'), null);
+  f.put('votes/' + wk, null);
+  f.time += 60000;
+  await f.api.newsPublish.run({ auth: { uid: 'boss', token: { admin: true } }, data: { title: 'New update', body: 'Read this.' } });
+  const newer = f.get('config/news');
+  await Promise.all([f.api.applyVotes(f.time), f.api.applyVotes(f.time)]);
+  assert.deepEqual(f.get('config/news'), newer);
+  const archived = Object.values(f.get('newsArchive'));
+  assert.equal(archived.length, 2);
+  assert.deepEqual(archived.find(post => post.at === live).rotation, { incoming: 'reels', outgoing: 'c4' });
+  assert.equal(f.get('admin/rotationPending/' + wk), null);
 });

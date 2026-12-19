@@ -17,8 +17,8 @@
 // percent at each end ("No votes yet" on the grey bar itself); closed, the burst sits at the row's end.
 // Cards (December 2026, Jared: more room for the picture and name): the two games of a vote stand side by side as cards of
 // the lineup's kind, the picture big over the name; a tap turns one over (ui/lineup.js voteCard, flipCard) to the game's
-// line, its luck-to-skill meter and its Race or Head-to-head tag. Vote and Playtest sit under each card, and the bar
-// names the game at each end. Still one screen, no scrolling.
+// line, its luck-to-skill meter and its Race or Head-to-head tag. The two Vote buttons meet in the middle,
+// with Playtest on the outside. The other Vote button goes grey once picked and still lets the player switch.
 // Not a member (December 2026, Jared): the very same screen, Vote and Playtest too; a tap on either opens the Go
 // premium card (ui/premium.js: "Go premium to vote", a Go premium button), nothing is cast.
 import { INFO } from '../games/index.js';
@@ -69,13 +69,17 @@ let openAt = 0;
 export function setVotesOpen(v) { votesOpen = !!v; resetFlip(); if (votesOpen) openAt = performance.now(); }
 function cand(v, kind, t, side) {
   const open = v.phase === 'open', mine = v.ballot[kind] === t, done = v.done && v.done[kind], won = !!done && done.win === t, lost = !!done && !won;
+  const name = esc(INFO[t] ? INFO[t].name : t);
   // (the tick is always in the box, unseen unless picked: a vote then changes no element, so the redraw keeps the page's own elements, ui/render.js KEEP_BOARDS, and its scroll)
   const TICK = '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // (never disabled while a vote is on its way: the tick can be moved at once, net/votes.js castVote)
-  const acts = !open ? '' : `<button class="pn ${mine ? 'on' : 'y'} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}" role="radio" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${TICK}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button><button class="pn w vttry" data-act="vote-try" data-t="${t}"><b>${VOTE_WORDS.test}</b></button>`;
+  const voteClass = mine ? 'on' : v.ballot[kind] ? 'vtother' : 'y';
+  const voteBtn = `<button class="pn ${voteClass} vtgo" data-act="vote" data-kind="${kind}" data-t="${t}" role="radio" aria-label="Vote for ${name}" aria-checked="${mine}"><i class="vtbox" aria-hidden="true">${TICK}</i><b>${mine ? VOTE_WORDS.mine : VOTE_WORDS.vote}</b></button>`;
+  const playtestBtn = `<button class="pn w vttry" data-act="vote-try" data-t="${t}" aria-label="Playtest ${name}"><b>${VOTE_WORDS.test}</b></button>`;
+  const acts = side === 'a' ? playtestBtn + voteBtn : voteBtn + playtestBtn;
   // The game is a card of the lineup's kind: its picture big over its name; a tap turns it over to the game's line, its luck-to-skill meter and its Race or Head-to-head tag.
-  const front = `<span class="lufin"><div class="lusm">${preview(t)}</div><b class="vtname">${esc(INFO[t] ? INFO[t].name : t)}</b><i class="vtflip" aria-hidden="true">${FLIP}</i>${won ? `<i class="vtwin" aria-hidden="true"><span>${kind === 'leave' ? VOTE_WORDS.outWin : VOTE_WORDS.win}</span></i>` : ''}</span>`;
-  return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><div class="vtcard">${voteCard(t, front)}</div>${acts ? `<span class="vtacts">${acts}</span>` : ''}</li>`;
+  const front = `<span class="lufin"><div class="lusm">${preview(t)}</div><b class="vtname">${name}</b><i class="vtflip" aria-hidden="true">${FLIP}</i>${won ? `<i class="vtwin" aria-hidden="true"><span>${kind === 'leave' ? VOTE_WORDS.outWin : VOTE_WORDS.win}</span></i>` : ''}</span>`;
+  return `<li class="vtc ${side}${mine ? ' mine' : ''}${won ? ' won' : ''}${lost ? ' lost' : ''}"><div class="vtcard">${voteCard(t, front)}</div>${open ? `<span class="vtacts">${acts}</span>` : ''}</li>`;
 }
 const FLIP = '<svg viewBox="0 0 24 24"><path d="M5 9a8 8 0 0 1 14-2M19 15a8 8 0 0 1-14 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19.5 2.5V7.5h-5M4.5 21.5V16.5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function ballot(v, kind, k) {

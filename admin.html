@@ -88,6 +88,10 @@ select { border: 2.5px solid var(--ink); border-radius: 10px; padding: 4px 8px; 
 .rels .sw { flex: none; } .rels .sw span { display: inline-block; min-width: 92px; }
 .rels .sw.ios span { min-width: 58px; } .rels .mv { color: var(--muted, #888); font-size: .8em; }
 .rels .savemsg { flex: none; margin: 0; }
+.chat-emoji-options.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)); gap: 4px 12px; padding: 0; border: 0; margin: 8px 0 12px; min-width: 0; }
+.chat-emoji-options label { min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.chat-emoji-options input { flex: 0 0 auto; }
+.chat-emoji-note { font-size: 15px; }
 .fields { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 10px; }
 .fields label { display: inline-flex; align-items: center; gap: 6px; }
 .fields input[type="number"] { width: 72px; }
@@ -95,6 +99,27 @@ select { border: 2.5px solid var(--ink); border-radius: 10px; padding: 4px 8px; 
 .fields input { border: 2.5px solid var(--ink); border-radius: 10px; padding: 5px 8px 3px; background: #fff; font: 17px 'Patrick Hand', sans-serif; }
 .fields input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--green); }
 .fields h3 { flex: 0 0 100%; margin: 6px 0 0; font: 400 14px 'Luckiest Guy', sans-serif; letter-spacing: .03em; color: var(--muted); }
+.news-compose { display: grid; gap: 10px; max-width: 540px; }
+.news-compose > label:not(.sw) { display: grid; }
+.news-compose input:not([type="checkbox"]), .news-compose textarea {
+  width: 100%; min-width: 0; border: 2.5px solid var(--ink); border-radius: 10px; padding: 5px 8px; font: inherit;
+}
+.news-compose textarea { resize: vertical; }
+.news-layout { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.news-layout:empty { display: none; }
+.news-layout select { max-width: 100%; min-width: 0; }
+.news-preview h3 { margin: 0 0 5px; }
+#newsPreview { max-width: 390px; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; background: var(--paper); }
+#newsPreview > h4 { margin: 0; font: 400 19px/1.2 'Luckiest Guy', sans-serif; overflow-wrap: anywhere; }
+#newsPreview > p { margin: 6px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+#newsPreview > p.note:first-child { margin: 0; }
+#newsPreview .news-visual { margin-top: 10px; }
+#newsPreview .news-visual-game { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#newsPreview .news-visual-art { display: grid; place-items: center; min-width: 52px; min-height: 52px; border: 2px solid var(--ink); border-radius: 8px; background: #d9eef7; }
+#newsPreview .news-visual-name { font-family: 'Luckiest Guy', sans-serif; overflow-wrap: anywhere; }
+#newsPreview .news-visual-gift { border: 2px solid var(--ink); border-radius: 10px; padding: 10px; background: #eae1f6; }
+#newsPreview .news-gift-art { width: min(100%, 210px); height: auto; display: block; margin: 0 auto 6px; }
+#newsPreview .news-gift-features { margin: 6px 0 0; padding-inline-start: 20px; }
 .set { color: var(--green); font-size: 14px; } .unset { color: var(--muted); font-size: 14px; }
 .res { font-size: 15px; } .bad { color: var(--x); } .good { color: var(--green); }
 .chart .hit { fill: transparent; } .chart .hit:hover { fill: rgba(22, 18, 16, .07); }

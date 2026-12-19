@@ -98,9 +98,10 @@ export const ART_PX = 128;
 export const preview = t => { const a = gameArt(t); return a ? `<div class="sq luart" aria-hidden="true"><div class="thumb">${a}</div></div>` : `<div class="lumys" aria-hidden="true"><b>?</b></div>`; };
 export function fitLineupArt(root) {
   if (!root || !root.querySelectorAll) return;
-  for (const e of root.querySelectorAll('.lupage .sq.luart, .lucard .sq.luart')) {
+  for (const e of root.querySelectorAll('.lupage .sq.luart, .lucard .sq.luart, .news-game-art .sq.luart, .news-visual-art .sq.luart')) {
     const box = e.parentElement, w = box ? box.clientWidth : 0;
     if (w > 0) e.style.scale = String(Math.round((w / ART_PX) * 1000) / 1000);
+    if (box?.matches('.news-game-art, .news-visual-art')) fitWatch();
   }
   fitLineupBacks(root);
 }
@@ -158,12 +159,12 @@ export function flipCard(el) {
 // that room shrinks its words (--lufs, to 0.72 at the least) rather than growing the card or cutting a word off.
 export function fitLineupBacks(root) {
   if (!root || !root.querySelectorAll) return;
-  for (const b of root.querySelectorAll('.lupage .luflip')) {
+  for (const b of root.querySelectorAll('.lupage:not(.vtpage) .luflip')) {
     const fi = b.querySelector('.luf > .lufin'), bi = b.querySelector('.lub > .lubin');
     if (!fi || !bi) continue;
     let s = 1;
     bi.style.setProperty('--lufs', '1');
-    const h = Math.max(fi.offsetHeight, (bi.parentElement.clientHeight || 0) - 12);   // (a back wider than its front, the vote's on a short phone: its own room)
+    const h = Math.max(fi.offsetHeight, (bi.parentElement.clientHeight || 0) - 12);
     if (!(h > 0)) continue;
     while (bi.offsetHeight > h + 0.5 && s > 0.72) { s = Math.round((s - 0.04) * 100) / 100; bi.style.setProperty('--lufs', String(s)); }
   }

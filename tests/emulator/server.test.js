@@ -141,8 +141,10 @@ test("What's new: admin-only publish and correction, public archive, optional pu
   assert.deepEqual(await get(pushPath), delivered);
   assert.deepEqual(await boss.read(`admin/newsLog/${first.id}`), { ...originalLog, title: revised.title });
 
-  const second = await boss.call('newsPublish', { ...copy, title: 'Next update' });
+  const visual = { kind: 'game', game: 'reels' };
+  const second = await boss.call('newsPublish', { ...copy, title: 'Next update', visual });
   assert.notEqual(second.id, first.id);
+  assert.deepEqual((await reader.read(`newsArchive/${second.id}`)).visual, visual);
   assert.equal(await get(`pushTest/${reader.uid}/n${second.id}`), null);
   await boss.call('newsPublish', { clear: true });
   assert.equal(await reader.read('config/news'), null);
@@ -151,8 +153,39 @@ test("What's new: admin-only publish and correction, public archive, optional pu
   assert.equal((await boss.call('newsEdit', { id: second.id, ...copy })).current, false);
   assert.equal(await reader.read(`newsArchive/${second.id}`), null);
   assert.equal(await boss.read(`admin/newsLog/${second.id}/title`), copy.title);
+  assert.deepEqual(await boss.read(`admin/newsLog/${second.id}/visual`), visual);
+  const gift = await boss.call('newsPublish', { ...copy, visual: { kind: 'premium-gift' } });
+  assert.equal(await reader.read(`newsArchive/${gift.id}/visual/kind`), 'premium-gift');
+  await boss.call('newsPublish', { clear: true });
   await reader.call('unregisterPush', { token: 'reader-token-1234567890' });
   await optedOut.call('unregisterPush', { token: 'opted-out-token-1234567890' });
+});
+
+test('chat emojis: only admins set the selection and players send only available reactions', async () => {
+  const boss = await player(null), a = await player(null), b = await player(null);
+  await authAdmin('update', { localId: boss.uid, customAttributes: JSON.stringify({ admin: true }) });
+  await boss.auth.currentUser.getIdToken(true);
+  const configPath = 'config/chatEmojis', game = 'chat-emoji-test';
+  const react = side => `reacts/${game}/${side}`;
+  const send = (p, side, e) => p.write(react(side), { e, t: D.serverTimestamp() });
+  await put(`games/${game}/pub/players`, { X: { uid: a.uid }, O: { uid: b.uid } });
+  try {
+    await send(a, 'X', 5);
+    await denied(send(b, 'O', 15), 'new emoji before it is enabled');
+    await denied(a.write(configPath, { e15: true }), 'player modifying the selection');
+    await denied(boss.write(configPath, { e16: true }), 'admin choosing an unknown emoji');
+    await boss.write(configPath, { e0: true, e15: true });
+    assert.deepEqual(await b.read(configPath), { e0: true, e15: true });
+    assert.equal((await b.read(react('X'))).e, 5);
+    await denied(send(b, 'O', 5), 'disabled emoji');
+    await send(b, 'O', 15);
+    assert.equal((await a.read(react('O'))).e, 15);
+    await boss.write(configPath, null);
+    await put(react('X'), null);
+    await send(a, 'X', 5);
+  } finally {
+    await Promise.all([put(configPath, null), put(`games/${game}`, null), put(`reacts/${game}`, null)]);
+  }
 });
 
 /* ===================================== accounts ===================================== */
@@ -3135,6 +3168,8 @@ test('weekly votes (premium): a member votes and changes it; a free player canno
   }
   // A vote two weeks ago, never closed: the sweep settles it and puts it live at once.
   const relWas = await get('releases');
+  await patch('releases', { reels: false, c4: true });
+  await denied(m.write(`admin/rotationPending/${old}`, { at: t, rotation: { incoming: 'reels' } }), 'a player queuing rotation news');
   await put(`votes/${old}`, { add: { a: 'piggy', b: 'reels' }, leave: { a: 'ttt', b: 'c4' } });
   await put(`voteTally/${old}`, { add: { reels: 2, piggy: 1 }, leave: { c4: 1 } });
   await sweep();
@@ -3143,5 +3178,17 @@ test('weekly votes (premium): a member votes and changes it; a free player canno
   assert.ok(done.live, 'live');
   assert.equal(await get('releases/reels'), true);
   assert.equal(await get('releases/c4'), false);
+  const news = await m.read('config/news');
+  assert.equal(news.at, done.live);
+  assert.deepEqual(news.rotation, { incoming: 'reels', outgoing: 'c4' });
+  assert.deepEqual(await f.read(`newsArchive/${news.id}`), news);
+  assert.equal(await get(`admin/newsLog/${news.id}/push`), false);
+  assert.equal(await get(`admin/rotationPending/${old}`), null);
+  const revised = { ...news, body: 'The weekly lineup changed.' };
+  await boss.call('newsEdit', { ...revised, rotation: { outgoing: 'ttt' }, push: true });
+  await sweep();
+  assert.deepEqual(await m.read('config/news'), revised);
+  assert.deepEqual(await f.read(`newsArchive/${news.id}`), revised);
+  assert.equal(await get(`admin/newsLog/${news.id}/pushAt`), null);
   await put('releases', relWas); await put('features/premium', null);
 });

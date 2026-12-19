@@ -1,5 +1,6 @@
-// Reactions: six fixed emoji between the two players of an online match, never a move.
+// Reactions between the two players of an online match.
 import { other } from '../core/util.js';
+import { CHAT_EMOJIS, DEFAULT_CHAT_EMOJI_IDS, enabledChatEmojiIds } from '../core/chat-emojis.js';
 import { SND } from '../audio/sound.js';
 import { fb } from './connect.js';
 import { isMM } from './matchmaking.js';
@@ -8,14 +9,19 @@ import { state } from '../ui/app.js';
 import { render } from '../ui/render.js';
 import { KEY } from '../ui/config.js';
 
-/* ----- reactions: six fixed emoji between the two players of an online match, never a move. Each side
+/* ----- Each side
  * writes only its own node (reacts/{room code or game id}/{side}, see database.rules.json), which the rules
- * accept only as { e: 0 to 5, t: server time }, one every 2 seconds. A new one shows as a bubble straight out of
+ * accept only as { e: emoji ID, t: server time }, one every 2 seconds. A new one shows as a bubble straight out of
  * the sender's character for RX_SHOW_MS (about 5 s, Jared, December 2026), or until a new one replaces it; local
  * games have none. Each node keeps the latest one: opening the game shows the other player's once if this device has not seen
  * it (within RX_KEEP_MS), the moment last seen kept per game on the device (KEY + '.rxseen'), in every online game
  * (December 2026). ----- */
-export const REACTS = [['👋', 'Wave'], ['😂', 'Laugh'], ['😮', 'Wow'], ['😤', 'Huff'], ['👏', 'Clap'], ['🔥', 'Fire']];
+export let chatEmojiIds = DEFAULT_CHAT_EMOJI_IDS;
+let chatEmojisUnsub = null;
+function setChatEmojis(value) {
+  chatEmojiIds = enabledChatEmojiIds(value);
+  if (rx.tray) render();
+}
 export const RX_SHOW_MS = 5000;
 const RX_COOL_MS = 2000, RX_KEEP_MS = 3 * 86400000, RX_SEEN_MAX = 60;
 export let reactUnsub = null, rx = freshRx();
@@ -26,11 +32,14 @@ export const reactCooling = () => rx.pending || Date.now() < rx.until;
 export function listenReacts(key) {
   stopReacts();
   reactUnsub = fb.m.onValue(fb.m.ref(fb.db, 'reacts/' + key), s => { if (state.online && (state.online.game === key || state.online.code === key)) onReacts(s.val()); }, () => {});
+  chatEmojisUnsub = fb.m.onValue(fb.m.ref(fb.db, 'config/chatEmojis'), s => setChatEmojis(s.val()), () => {});
 }
 // The match's record has come (its mode now known): a first reading held back for it is read now.
 export function reactsKnown() { if (reactUnsub && !rx.ready && rx.last) onReacts(rx.last); }
 export function stopReacts() {
   if (reactUnsub) reactUnsub();
+  if (chatEmojisUnsub) chatEmojisUnsub();
+  chatEmojisUnsub = null;
   reactUnsub = null; clearTimeout(rx.hide); clearTimeout(rx.cool);
   rx = freshRx();                                    // (the mute lasts this match only)
 }
@@ -55,7 +64,7 @@ function onReacts(v) {
   const opp = other(me), r = v && v[opp], t = r && r.t ? r.t : null;
   const first = !rx.ready, prev = rx.seen, key = reactKey();
   rx.ready = true; rx.seen = t;
-  if (!t || t === prev || rx.mute || !REACTS[r.e]) return;
+  if (!t || t === prev || rx.mute || !Number.isInteger(r.e) || !CHAT_EMOJIS[r.e]) return;
   if (first && !(t > seenAt(key) && Date.now() - t < RX_KEEP_MS)) { noteSeen(key, t); return; }
   noteSeen(key, t);
   showReact(opp, Number(r.e));
@@ -65,7 +74,7 @@ function onReacts(v) {
 // the other phone as it arrives or, sent while that player was away, as they open the game (Jared, December 2026).
 function showReact(side, e) {
   clearTimeout(rx.hide);
-  const card = rx.card = { side, e: REACTS[e][0], at: performance.now() }, mine = rx;
+  const card = rx.card = { side, e: CHAT_EMOJIS[e][0], at: performance.now() }, mine = rx;
   mine.hide = setTimeout(() => { if (mine.card === card) { mine.card = null; if (rx === mine && state.online) render(); } }, RX_SHOW_MS);
   render();
 }
@@ -73,7 +82,7 @@ function showReact(side, e) {
 // in and the cooldown is over, so the rules never see two inside the two seconds.
 export function sendReact(i) {
   const me = mySide(), key = reactKey(), mine = rx;
-  if (!reactOn() || !REACTS[i] || reactCooling()) return;
+  if (!reactOn() || !chatEmojiIds.includes(i) || reactCooling()) return;
   mine.tray = false; mine.pending = true;
   showReact(me, i);
   SND.play('pop');

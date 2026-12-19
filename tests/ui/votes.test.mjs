@@ -17,26 +17,28 @@ const P = await import('../../src/ui/premium.js');
 const V = await import('../../src/net/votes.js');
 const A = await import('../../src/net/accounts.js');
 const R = await import('../../src/net/releases.js');
-const { voteWeeks, votePhase, voteTimes, weekAdd } = await import('../../src/core/votes.js');
+const { voteWeeks, voteTimes, weekAdd } = await import('../../src/core/votes.js');
 const { call, serverNow, setCall } = await import('../../src/net/connect.js');
 const { state } = await import('../../src/ui/app.js');
 
 const wk = voteWeeks(serverNow())[1];
-const open = votePhase(wk, null, serverNow()) === 'open';
+const plan = { add: { a: 'pig', b: 'war' }, leave: { a: 'ttt', b: 'c4' } };
 
 test('hidden premium: no Vote button and no vote screen', () => {
   state.screen = 'menu';
   R.setPremiumLive(false); A.acct.admin = false;
-  V.vote.plans[wk] = { add: { a: 'pig', b: 'war' }, leave: { a: 'ttt', b: 'c4' } };
+  V.vote.plans[wk] = plan;
   assert.equal(VS.voteButton(), '');
   VS.setVotesOpen(true);
   assert.equal(VS.renderVotes('menu'), '');
   VS.setVotesOpen(false);
 });
 
-test('launched: a Vote button on the menu, both votes on their own screen; premium playtests and votes', { skip: !open && 'not inside a week\'s voting time' }, async () => {
+test('launched: a Vote button on the menu, both votes on their own screen; premium playtests and votes', async t => {
+  t.mock.method(Date, 'now', () => voteTimes(wk, null).open + 60000);
   state.screen = 'menu';
   R.setPremiumLive(true);
+  V.vote.plans[wk] = plan;
   V.vote.tally[wk] = { add: { pig: 3, war: 1 } };
   assert.match(VS.voteButton(), /data-act="votes"/);
   assert.doesNotMatch(VS.voteButton(), /vtn/, 'free: no count of votes to cast');
@@ -70,17 +72,35 @@ test('launched: a Vote button on the menu, both votes on their own screen; premi
   A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 1 });
   assert.match(VS.voteButton(), /vtn[^>]*>2</, 'two votes still to cast');
   h = VS.renderVotes('menu');
-  assert.equal((h.match(/data-act="vote"/g) || []).length, 4, 'two candidates a vote');
-  assert.equal((h.match(/data-act="vote-try"/g) || []).length, 4, 'playtest every game in the vote, the leaving pair too');
   assert.equal(P.renderPremiumAsk('menu'), '', 'a member never sees the card');
   assert.ok(V.playtestOk('pig') && V.playtestOk('ttt') && !V.playtestOk('hilo'));
-  assert.doesNotMatch(h, /aria-checked="true"/, 'nothing cast yet: every box empty');
+  function checkPicks(html, selected, muted) {
+    const controls = html.match(/<button [^>]*data-act="vote(?:-try)?"[^>]*>/g) || [];
+    const game = button => button.match(/data-t="([^"]+)"/)[1];
+    assert.deepEqual(controls.map(b => [b.match(/data-act="([^"]+)"/)[1], game(b)]), [
+      ['vote-try', 'pig'], ['vote', 'pig'], ['vote', 'war'], ['vote-try', 'war'],
+      ['vote-try', 'ttt'], ['vote', 'ttt'], ['vote', 'c4'], ['vote-try', 'c4'],
+    ], 'both ballots put the two votes between the playtests in DOM order');
+    assert.deepEqual(controls.filter(b => b.includes('aria-checked="true"')).map(game), selected);
+    assert.deepEqual(controls.filter(b => /class="[^"]*\bon\b/.test(b)).map(game), selected);
+    assert.deepEqual(controls.filter(b => /\bvtother\b/.test(b)).map(game), muted);
+    for (const b of controls) {
+      assert.doesNotMatch(b, /\sdisabled\b|aria-disabled="true"/, 'even the muted choice stays enabled');
+      if (b.includes('data-act="vote-try"')) assert.doesNotMatch(b, /\bvtother\b/);
+    }
+  }
+  checkPicks(h, [], []);
   V.vote.ballot[wk] = { add: 'pig' };
   h = VS.renderVotes('menu');
   assert.match(h, /data-kind="add" data-t="pig"[^>]*aria-checked="true"><i class="vtbox" aria-hidden="true"><svg[\s\S]*?<\/i><b>Voted/);
   assert.match(h, /data-kind="add" data-t="war"[^>]*aria-checked="false"><i class="vtbox" aria-hidden="true"><svg[\s\S]*?<\/i><b>Vote</, 'the other game keeps a box to move the tick (its tick in the page, unseen: a vote changes no element, so the page and its scroll are kept)');
-  assert.match(h, /class="pn y vtgo"[^>]*data-t="war"/, 'not picked: the plain panel, whose tick the stylesheet hides');
-  assert.equal((h.match(/aria-checked="true"/g) || []).length, 1, 'one tick: the leave vote is not cast');
+  checkPicks(h, ['pig'], ['war']);
+  V.vote.ballot[wk] = { add: 'pig', leave: 'c4' };
+  checkPicks(VS.renderVotes('menu'), ['pig', 'c4'], ['war', 'ttt']);
+  V.vote.ballot[wk].add = 'war';
+  checkPicks(VS.renderVotes('menu'), ['war', 'c4'], ['pig', 'ttt']);
+  V.vote.ballot[wk].leave = 'ttt';
+  checkPicks(VS.renderVotes('menu'), ['war', 'ttt'], ['pig', 'c4']);
   V.vote.ballot[wk] = {};
   assert.equal(VS.renderVotes('profile'), '', 'only over the menu');
   assert.equal(VS.votesOpen, false, 'and shut by leaving it');
@@ -112,7 +132,7 @@ test('Playtest lives outside the normal games: no "Game in progress", the comput
     return { ok: true };
   });
   R.setPremiumLive(true); A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 1 });
-  V.vote.plans[wk] = { add: { a: 'pig', b: 'war' }, leave: { a: 'ttt', b: 'c4' } };
+  V.vote.plans[wk] = plan;
   Object.assign(state, E.newMatch(E.makeRng('pt'), { games: ['ttt', 'c4', 'coins', 'hilo', 'pig', 'bs', 'hangman', 'snakes', 'wordle'] }));
   state.online = null; state.practice = null; state.winner = null; state.stats = { id: 'pt1', mode: 'cpu', sent: false }; state.screen = 'menu';
   const sq = JSON.stringify(state.squares);
