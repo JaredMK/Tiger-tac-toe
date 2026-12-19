@@ -43,8 +43,8 @@ test('premium stars follow long player names and fit the match header at phone w
   const errors = await p.evaluate(() => [...document.querySelectorAll('.hdr .tside')].flatMap(el => {
    const star=el.querySelector('.prostar'), n=el.querySelector('.nmt'), nm=el.querySelector('.nm');
    if(!star || !n || star.previousElementSibling !== n) return ['badge does not follow name'];
-   const s=star.getBoundingClientRect(), r=n.getBoundingClientRect(), box=el.getBoundingClientRect();
-   return [s.left < r.right-1 && 'overlap', s.right > box.right+1 && 'badge outside side', s.bottom > box.bottom+1 && 'badge below side', getComputedStyle(star).position !== 'static' && 'badge is positioned'].filter(Boolean);
+   const s=star.getBoundingClientRect(), r=n.getBoundingClientRect(), box=el.getBoundingClientRect(), toon=el.querySelector('.tg').getBoundingClientRect(), namebox=nm.getBoundingClientRect();
+   return [s.right > namebox.right+1 && 'badge outside name width', s.left < toon.right && s.right > toon.left && 'badge overlaps character', s.left < r.right-1 && 'overlap', s.right > box.right+1 && 'badge outside side', s.bottom > box.bottom+1 && 'badge below side', getComputedStyle(star).position !== 'static' && 'badge is positioned'].filter(Boolean);
   }));
   assert.deepEqual(errors,[],`${width}px`); await ctx.close();
  }} finally {await browser.close();await new Promise(ok=>srv.close(ok));}

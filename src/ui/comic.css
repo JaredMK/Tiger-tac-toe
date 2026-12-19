@@ -1611,7 +1611,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .protag { display: inline-block; flex: none; vertical-align: middle; margin: -3px 0 0 6px; font: 400 16px/1.15 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; text-transform: none; text-decoration: none; white-space: nowrap; background: var(--ink, #161210); color: var(--o); padding: 1px 6px 0; border: 0; border-radius: 5px; opacity: 1; overflow: visible; }
 .menu-top .chip .protag { margin: 0; }
 .hdr .tside { position: relative; }
-.hdr .tside .nm { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
+.hdr .tside .nm { display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .hdr .tside .nm .nmt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hdr .tside.O .nm { justify-content: flex-end; }
 .hdr .tside .nm .prostar { position: static; flex: none; margin: 0; width: 15px; height: 15px; padding: 0; border-radius: 50%; font: 700 11px/15px sans-serif; text-align: center; letter-spacing: 0; pointer-events: none; }

@@ -155,3 +155,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Fixed invisible lineup Playtest and moved Weekly vote Playtest onto the flipped card back. Test front/back visibility, taps, return and stable layout on small phones | yes
 
 - 2026-12-19 | (this commit) | Moved the in-game Premium star after each player name to match the other name badges. Test both sides, long names and opponent profile taps | yes
+
+- 2026-12-19 | (this commit) | Constrained the combined name and Premium star to the name column; verified no overlap with O at small widths. Test long names on both sides | yes

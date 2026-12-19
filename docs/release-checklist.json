@@ -52,6 +52,11 @@
           "id": "match-premium-after-name",
           "title": "Premium star follows player names in matches",
           "steps": "Play an online match with Premium on each side. Check the star follows each name, long names fit, and tapping the opponent still opens the profile. Compare menu, profiles and leaderboard badge placement."
+        },
+        {
+          "id": "premium-name-character-spacing",
+          "title": "Pro badge counts toward name width beside O",
+          "steps": "On a 320px phone with long Premium player names, verify the full name-and-star group fits its column without overlapping either X or O. Check the top-right O with and without the match clock."
         }
       ]
     },
