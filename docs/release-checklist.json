@@ -1,0 +1,467 @@
+{
+  "groups": [
+    {
+      "title": "iPhone · First launch and public games",
+      "items": [
+        {
+          "id": "first-match-guidance",
+          "title": "Guest first match",
+          "steps": "Start as a guest on a clean install at the smallest supported width. Read the match goal, open the suggested Sea Battle square, make one move, and return to the board. Verify the square keeps its progress and the next turn is clear. Finish the match."
+        },
+        {
+          "id": "startup-views-audio",
+          "title": "Cold start, game views and audio",
+          "steps": "Open Play Computer on slow Wi-Fi from a fresh launch. Open several unfamiliar squares, then view a finished match and a replay. Repeat Play Computer offline. Try sound off and on and enable iOS Reduce Motion. Check that the board and games load, needed sounds play, and the animated title filter is suppressed with Reduce Motion."
+        },
+        {
+          "id": "five-letters-guess-limit",
+          "title": "Five Letters guesses, lockout and draw",
+          "steps": "Compare each side’s neutral numeric guesses left in the game and on its board tile. Miss the final guess on one side and check that the other side can still guess. In a second square, exhaust both players and verify the draw resets the square. Win on the final allowed guess in a third run. Check that the lineup preview fits inside its card on a narrow phone."
+        },
+        {
+          "id": "five-letters-client-compatibility",
+          "title": "Five Letters mixed-version matches",
+          "steps": "Start new online matches with two 1.46.0 clients and with one 1.45.0 client. Confirm the new rules are available for an all-current deal and Five Letters is excluded from mixed-version new deals. If resuming an older running match, verify it remains playable."
+        },
+        {
+          "id": "higher-lower-counts",
+          "title": "Higher/Lower guesses and range",
+          "steps": "In a limited-guess game, miss from both sides, then exhaust one side. Check the range, markers and neutral numeric guesses left in the square and on the board, including zero. Verify the other player can continue."
+        },
+        {
+          "id": "coin-flip-tally",
+          "title": "Coin Flip tally",
+          "steps": "Flip coins and compare the game with its board tile. The five coins themselves show the tally. Check that the redundant figures below them are gone."
+        },
+        {
+          "id": "peg-drop-slots",
+          "title": "Peg Drop used slots",
+          "steps": "Launch from different slots and return to the board between turns. Each used slot shows an ×. Use all seven and check that the marks clear when the slots reopen."
+        },
+        {
+          "id": "little-wheel-results",
+          "title": "Little Wheel play and review",
+          "steps": "Check the wheel and hit markers during play. Review a zero win and confirm the winning zero is still shown."
+        }
+      ]
+    },
+    {
+      "title": "iPhone · Online matches and notifications",
+      "items": [
+        {
+          "id": "online-first-read-recovery",
+          "title": "Stalled match entry",
+          "steps": "Interrupt connectivity while opening a live match. Restore it during the retry window and check the board loads. Repeat with connectivity held down and check that a clear connection error eventually replaces the loading screen."
+        },
+        {
+          "id": "online-move-recovery",
+          "title": "Quiet match after a move",
+          "steps": "With two test accounts in a live match, interrupt the receiving connection after a move. Check that a missing accepted update or server refusal caused by a stale board triggers a refresh. Confirm both clients converge on the same move and turn, with no duplicate move."
+        },
+        {
+          "id": "live-match-menu-resume",
+          "title": "Reconnect to a held live match",
+          "steps": "Use Go home during a live match. Background and foreground the app, reconnect before the normal deadline, then resume. Check that your presence returns and the board, clock, opponent and turn reflect the current match."
+        },
+        {
+          "id": "daily-switch-race",
+          "title": "Daily game switching",
+          "steps": "Open several Daily games and switch between them while a refresh is delayed. Check that the older response cannot replace the current board or opponent and the next move reaches the right game. Reopen one game repeatedly and check that its updates appear once."
+        },
+        {
+          "id": "daily-cold-push-link",
+          "title": "Daily notification from a closed app",
+          "steps": "Terminate the app and open an incoming Daily notification. Confirm it waits for the right match and opens that board once. Check that its unread state and badge agree after opening it."
+        },
+        {
+          "id": "installation-account-switch",
+          "title": "Account switch and push ownership",
+          "steps": "Sign in as A and hold a live game. Disconnect, sign out, reconnect and sign in as B on the same iPhone. Check that B sees only B’s held games, Daily games, preferences and Premium status. Send fresh alerts to both accounts and verify only B’s arrives here. Repeat with the relevant opt-out enabled."
+        },
+        {
+          "id": "daily-random-concurrent-claims",
+          "title": "Simultaneous Daily Random searches",
+          "steps": "Start Daily Random from two seekers at the same time. Confirm one match per player and that both accounts see the same match. Disconnect and retry one search, then check that no extra pairing appears."
+        },
+        {
+          "id": "concurrent-rated-finishes",
+          "title": "Overlapping rated finishes",
+          "steps": "Finish two rated Daily matches involving the same account close together, including a disconnect and retry. Check that the rating, match history, tallies and each player’s result reflect each finish once."
+        }
+      ]
+    },
+    {
+      "title": "iPhone · Stats, profiles and leaderboard",
+      "items": [
+        {
+          "id": "rematch-stats-reset",
+          "title": "Consecutive local matches",
+          "steps": "Finish two local matches in a row. Use different opening picks and match-point situations. Confirm the second match starts fresh and its comeback, opener, winning line and match-point stats reflect that match."
+        },
+        {
+          "id": "my-stats-x-o-lines",
+          "title": "My Stats records and winning lines",
+          "steps": "Finish games as X and O, with a win, loss and draw across test matches. Check the X and O rows show matching win, loss and draw counts and win rates. Check that Winning lines shows the correct lines and the redundant caption has been removed."
+        },
+        {
+          "id": "profile-hub-and-public-profile",
+          "title": "Profile hub and head-to-head",
+          "steps": "Open your profile hub and check the chevrons on its navigation buttons, Premium tag on Your look and top five friends. Open another player’s profile. Confirm it shows human games without record-mode tabs and one head-to-head line below the friend or challenge actions. Check You lead, You trail and All square with suitable records."
+        },
+        {
+          "id": "rating-chart-ranges",
+          "title": "Rating history ranges",
+          "steps": "Open My Stats under vs Human or All. Switch between 30 days and All time, then finish a rated match and verify the day’s latest rating appears. Review an existing account and check the chart follows the leaderboard launch switch."
+        },
+        {
+          "id": "stats-mini-game-lineup",
+          "title": "Mini-game stats follow the current lineup",
+          "steps": "Expand All mini-games. Check that currently available games appear in descending win rate and games outside the lineup are hidden. Include a known tie and compare squares finished first, then names. Recheck after a staging lineup change."
+        },
+        {
+          "id": "leaderboard-two-column-layout",
+          "title": "Two-column leaderboard on a narrow phone",
+          "steps": "Open the trophy with the feature visible to your account. Verify All time is on the left and This week on the right. Each outlined list scrolls independently, with your rank pinned below it. Check compact stat rows, a long name at the smallest width and profile navigation from both columns."
+        },
+        {
+          "id": "premium-pro-badge-placements",
+          "title": "Shared Premium badge and in-match star",
+          "steps": "Compare a Premium member with a regular account across the menu, leaderboard, friends and search lists, own profile, public profile and quick match profile. Check the same compact ★ PRO mark appears beside eligible names, and a small star fits on the match character. On a narrow phone, verify names retain priority and the public profile’s Joined date stays on a separate line."
+        }
+      ]
+    },
+    {
+      "title": "iPhone · Lineup, Weekly Vote and accessories",
+      "items": [
+        {
+          "id": "lineup-menu-and-card-back",
+          "title": "Game Lineup on the menu and card backs",
+          "steps": "Open every full main menu state, including a signed-in device without a completed match. Open Game Lineup and flip a card without shifting the surrounding cards. Check its description and luck/skill meter, and confirm the old Race or Head to head sticker is gone."
+        },
+        {
+          "id": "lineup-playtest-held-match",
+          "title": "Game Lineup Playtest and return",
+          "steps": "Hold a computer match, flip an in-rotation Game Lineup card and use Playtest on the card back. Check that the chosen game starts against Easy without recording match stats. Return to the same card and scroll position, then resume the held match. Verify a Coming soon card has no lineup Playtest button."
+        },
+        {
+          "id": "how-to-play-practice-held-match",
+          "title": "How to Play Practice with a held match",
+          "steps": "With a saved local match, open How to Play, choose a game and tap Practice. Check that it starts without a Game in progress prompt. Return to the instructions, use Practice again and resume the original match. Compare its board before and after."
+        },
+        {
+          "id": "weekly-vote-mobile-layout",
+          "title": "Weekly Vote entry, controls and flips",
+          "steps": "With an open ballot and an eligible account, enter Weekly Vote from the menu on an iPhone SE. Check both questions about the game coming in or leaving next week, and the Playtest, Vote, Vote, Playtest button order on each ballot. Flip the candidates in place. Check overview and luck/skill details, scrolling for longer text, and player-visible result percentages with both names."
+        },
+        {
+          "id": "weekly-vote-switch-and-retain",
+          "title": "Vote, change the pick and refresh",
+          "steps": "Vote on both ballots, then tap each grey alternative to move the vote. Check that the selection changes without a page jump and the final picks and counts survive reopening the page. Coordinate with the matching staging Admin live-results check to cover both paths in the same run."
+        },
+        {
+          "id": "weekly-vote-playtest-and-gate",
+          "title": "Weekly Vote Playtest and Premium gate",
+          "steps": "Playtest a game from each open ballot and verify you return to the same vote and can recover a held match. Use a free account that can see the staging feature, such as an admin without Premium. Vote and Playtest should open the appropriate Go premium card without recording a vote or starting a game."
+        },
+        {
+          "id": "server-time-lineup-and-votes",
+          "title": "Published rotation and server vote clock",
+          "steps": "Move the test iPhone clock past a scheduled release or removal and a future ballot. Check that local play uses the last published release switches, including offline, and the server refuses an early ballot playtest. Restore the clock, then compare the lineup after the server actually publishes the change."
+        },
+        {
+          "id": "premium-accessories-picker",
+          "title": "Your look has five accessory classes",
+          "steps": "With Premium, open Your look and visit all five tabs. Each has five picture choices and None. Choose one piece in each class, replace one and clear one. Verify the selected pieces stay on after reopening. Check the X shoes and foam finger at a narrow width."
+        },
+        {
+          "id": "premium-accessories-in-matches",
+          "title": "Accessory placement before and during matches",
+          "steps": "Choose a look and check your own character on Play Computer, Random opponent and the friend challenge wait. Play an online test match between differently dressed accounts. Check each character wears the correct pieces in the match, side reveal, results and share card. Check a free account receives the Premium prompt when it tries to equip a piece."
+        }
+      ]
+    },
+    {
+      "title": "iPhone · What’s New, Settings and chat",
+      "items": [
+        {
+          "id": "news-popup-archive",
+          "title": "What’s New pop-up and 30-day archive",
+          "steps": "Open a staging post on a device that has played before. Follow the archive link from the pop-up, dismiss the post, then reopen it from Settings → What’s New. Check the archive includes recent posts and an older fixture past 30 days stays out. Confirm that taking down the current post removes it from the player list."
+        },
+        {
+          "id": "news-card-flips-and-playtest",
+          "title": "Game cards in What’s New",
+          "steps": "Open the same game-card post in the pop-up and the archive. Flip a released game, read its details and Playtest, then return to that post. Flip a game outside the lineup and check its details appear without Playtest."
+        },
+        {
+          "id": "news-premium-gift-audience",
+          "title": "Premium gift for eligible and ineligible readers",
+          "steps": "Compare the same gift post on an account with the early lifetime grant and as a guest or an account without that grant. Only the eligible account should see a headline confirming the gift. Both versions show the January 1, 2027 New York cutoff and membership benefits."
+        },
+        {
+          "id": "settings-support-and-report",
+          "title": "Settings support and problem reports",
+          "steps": "Open Settings from the menu and during a match. Find Report a problem and Contact support as quiet underlined links at the bottom. Open the report dialog and check the build and device ID. Submit one staging report and verify it appears in Admin, including from an owner device. Check the support email opens the mail composer."
+        },
+        {
+          "id": "chat-custom-reactions-two-clients",
+          "title": "Custom reactions on both online clients",
+          "steps": "During a staging match with two updated clients, have an admin save a custom emoji such as 👩🏽‍🚀. Check it reaches both pickers and send it in a live game and a Daily game. Remove it in Admin, check it leaves the pickers and confirm the already sent reaction still renders. Restore the original six defaults."
+        }
+      ]
+    },
+    {
+      "title": "Staging web · Admin, rotation and web-only checks",
+      "items": [
+        {
+          "id": "admin-search-and-setting-shortcuts",
+          "title": "Admin search and Settings shortcuts",
+          "steps": "Use the dashboard search to find a known game and player. Open a result and go back. In Settings, follow the Premium and What’s new jump links and verify they land on the intended controls."
+        },
+        {
+          "id": "admin-growth-and-owner-devices",
+          "title": "Growth funnel and platform filters",
+          "steps": "Start fresh staging sessions on web and iOS and verify the first-run tap and first move are counted once per device. Compare the All platforms, Web and iOS retention views. Confirm owner-device exclusions still apply to metrics and the owner’s problem reports can still be inspected."
+        },
+        {
+          "id": "server-retention-and-backfills",
+          "title": "Server retention and existing account data",
+          "steps": "Use the staging deployment checks and server tests to verify stale disconnect and leaderboard cleanup runs without disturbing active matches or current leaderboard rows. Check that existing Premium members receive the PRO mark after the badge backfill, and that existing news and rating data stay readable."
+        },
+        {
+          "id": "admin-leaderboard-hidden-players",
+          "title": "Hidden leaderboard players",
+          "steps": "Find a staging test account by username in the leaderboard controls. Hide it and confirm it disappears from both leaderboard lists while its match history remains. Restore it and check the separate public feature switch still controls visibility."
+        },
+        {
+          "id": "admin-vote-planner-live-results",
+          "title": "Weekly Vote planner and live results",
+          "steps": "With a staging ballot scheduled, open Admin → Weekly votes and leave an unsaved planner selection in place. Cast and change picks on both ballots from two eligible clients. Verify counts and winners update without replacing the unsaved selection. Check that a closed week becomes read-only."
+        },
+        {
+          "id": "admin-vote-close-and-go-live",
+          "title": "Scheduled ballot close and lineup rotation",
+          "steps": "Observe an existing staging test ballot at close and go-live. At close, the incoming winner is Coming soon, the outgoing winner is Leaving soon and the current lineup still applies. At go-live, verify the incoming game joins new deals and the outgoing game leaves them. Check a tied result records a coin toss."
+        },
+        {
+          "id": "admin-lineup-and-ballot-history",
+          "title": "Lineup timeline and ballot history",
+          "steps": "Open Weekly votes → Lineup history. Check live entry and previous removal dates, earlier stints, both ballot types and the three-New-York-week suggested return. Search for a game and inspect one with an unknown historical date. Open Ballot history and compare both matchups, an outcome or tie, the recorded dates and a saved future plan."
+        },
+        {
+          "id": "admin-weekly-rotation-news",
+          "title": "Automatic Weekly Vote announcement",
+          "steps": "After a staging rotation actually changes the lineup, open the player menu and the What’s New archive. Check that one post shows the incoming and outgoing game cards, with only the actual changes and no push. Check it can be reopened after dismissal."
+        },
+        {
+          "id": "admin-news-preview-and-correction",
+          "title": "Visual news previews and silent corrections",
+          "steps": "In Admin → Settings → What’s new, preview Plain text, Game card and Premium gift. Compare the eligible and standard gift previews. Edit an existing card post under History and verify the new wording appears with the same cards and without a fresh pop-up or push."
+        },
+        {
+          "id": "admin-chat-emoji-editor",
+          "title": "Chat emoji editor and default set",
+          "steps": "Open Settings → Chat emojis and paste a custom Unicode emoji. Use Add and Save, then verify the choice remains after refreshing. Remove it, save and verify Restore defaults brings back the six original choices. Combine with the two-client reaction test."
+        },
+        {
+          "id": "web-iphone-app-promo",
+          "title": "Get the iPhone app on the web",
+          "steps": "Open staging web on iPhone Safari. Check the web menu and result links to the correct App Store listing and confirm the Safari Smart App Banner where supported. Open the installed app and confirm the web promotion does not appear there."
+        }
+      ]
+    },
+    {
+      "title": "Admin access · Mini-game changes outside the launch lineup",
+      "optional": true,
+      "items": [
+        {
+          "id": "split-it-cancel-hold",
+          "title": "Split It cancel a hold",
+          "steps": "Begin a hold, drag off the play area or interrupt the gesture, then release. Confirm no attempt was spent. Retry with a normal hold and check it resolves once."
+        },
+        {
+          "id": "shape-split-cancel-and-confirm",
+          "title": "Shape Split cancel and confirm a cut",
+          "steps": "Lift outside the mat and verify no move is spent. Try a cut that misses or splits 20/80 or worse. Check Redraw cancels the attempt and Use cut commits it once. Then make an ordinary cut and verify it resolves normally."
+        },
+        {
+          "id": "barrel-launch-board-track",
+          "title": "Barrel Launch track markers",
+          "steps": "Move both players a few steps and return to the board. Compare the player markers with their current climb steps in the opened game. Check the barrel at the top of each track."
+        },
+        {
+          "id": "coin-flip-race-board-coins",
+          "title": "Coin Flip Race coin groups",
+          "steps": "Flip from both sides, then compare the two board-tile coin groups with the opened game. Each player has one group and wrong-side coins remain visible."
+        },
+        {
+          "id": "dice-combo-claimed-boxes",
+          "title": "Dice Combo claimed-category boxes",
+          "steps": "Claim two categories and return to the board. Confirm two boxes fill. Try a different claim target in Admin Test play and check the box total follows it."
+        },
+        {
+          "id": "dominoes-ends-and-hand-counts",
+          "title": "Dominoes playable ends and hand counts",
+          "steps": "Grow a long line from both ends. On the board tile, verify both playable end faces and both players’ current hand counts fit and match the opened game."
+        },
+        {
+          "id": "find-the-pair-race-privacy",
+          "title": "Find the Pair Race tiles and review",
+          "steps": "Flip a mismatched pair and return to the board. Check that closed cards look alike and the other deck only reveals a current flip. Open a finished square in history and look for the winning pair."
+        },
+        {
+          "id": "fruit-merge-board-total-and-drops",
+          "title": "Fruit Merge scores and drop markers",
+          "steps": "Merge fruit from both sides and compare the exact totals and filled or outlined drop markers on the board. Use the maximum drop allotment and a large score to check what fits."
+        },
+        {
+          "id": "glass-bridge-board-runners",
+          "title": "Glass Bridge shared and separate runners",
+          "steps": "Check that Shared puts both runners on the same bridge and Separate shows each runner on their own. Hop successfully, then fall and return to the right start. On the board tile, untried and safe glass should look alike."
+        },
+        {
+          "id": "number-shuffle-shared-orders",
+          "title": "Number Shuffle orders left",
+          "steps": "In Shared, guess from both sides and check that the single Orders left count updates on the board tile. Inspect an old Race square for its two separate ranges."
+        },
+        {
+          "id": "poker-hands-points-and-bars",
+          "title": "Poker Hands exact points and target bars",
+          "steps": "Score with both players and check each last scored hand and exact points on the board tile. Raise the target and verify the bars scale to it."
+        },
+        {
+          "id": "ride-the-bus-board-calls",
+          "title": "Ride the Bus ranks and suits",
+          "steps": "Play through higher or lower, inside or outside, then the suit call. Check the board tile keeps ranks such as 10 readable and switches to suits at the final call."
+        },
+        {
+          "id": "seating-customer-preview",
+          "title": "Seating next customer and seat highlights",
+          "steps": "Preview the next customer on the board tile. Check that only matching empty seats are highlighted and the highlight updates when a customer is seated. Open a finished square as well."
+        },
+        {
+          "id": "shell-game-five-cup-markers",
+          "title": "Shell Game cup markers",
+          "steps": "Set five required catches. At zero and mid-run, check all five cup markers fit for both players on a narrow phone."
+        },
+        {
+          "id": "ship-captain-crew-board-cargo",
+          "title": "Ship, Captain & Crew cargo totals",
+          "steps": "Score cargo on both sides and compare each exact board-tile total below its boat with the opened game."
+        },
+        {
+          "id": "thirty-one-public-discard",
+          "title": "Thirty-One centered deck and discard",
+          "steps": "Discard a card and return to the board. Check the public deck and face-up discard are centered and readable while both hands remain private."
+        },
+        {
+          "id": "wall-race-wall-counts",
+          "title": "Wall Race remaining walls",
+          "steps": "Place walls from both sides, including one player’s final wall. Compare the two remaining counts on the board with the opened game, including zero."
+        },
+        {
+          "id": "word-tiles-board-scores",
+          "title": "Word Tiles exact scores by the grid",
+          "steps": "Score from both sides. Check that the shared grid remains visible beside the two exact board-tile totals, including a three-digit score."
+        },
+        {
+          "id": "flood-board-scores-only",
+          "title": "Flood board-tile score labels",
+          "steps": "Grow each player’s area once and return to the board. Compare each exact score with the grid and check the target bars remain visible."
+        },
+        {
+          "id": "pool-soccer-board-pitch-only",
+          "title": "Pool Soccer board-tile pitch and goal markers",
+          "steps": "Check the larger pitch on a one-goal board tile. In a multi-goal game, score once and check that one goal marker appears on the board."
+        },
+        {
+          "id": "brick-break-shared-wall-tile-only",
+          "title": "Brick Break shared-wall board tile",
+          "steps": "Break one target on a Shared wall and return to the board. Check the brick field is centered, the extra side tally is gone and the broken target has a dashed outline."
+        }
+      ]
+    },
+    {
+      "title": "Apple sandbox · Premium on iPhone and staging web",
+      "items": [
+        {
+          "id": "sandbox-product-and-environment-setup",
+          "title": "Staging sandbox setup",
+          "steps": "Follow the Premium sandbox setup on a registered iPhone with a staging Xcode build. Confirm the paid agreement and In-App Purchase capability, both product listings and the staging V2 sandbox notification endpoint. Keep the public Premium switch Hidden, disable Family Sharing and use separate disposable game and Sandbox Apple Accounts for the purchase cases.",
+          "url": "https://github.com/JaredMK/Tiger-tac-toe/blob/staging/docs/premium-sandbox.md"
+        },
+        {
+          "id": "premium-early-grant-exact-cutoff",
+          "title": "Early lifetime entitlement and cutoff",
+          "steps": "Compare a real account created before January 1, 2027 begins in New York, a guest and a test account at the exact cutoff of 05:00 UTC. Confirm the earlier account gets lifetime access on staging web and iPhone after migration or sign-in, the guest gets no grant and the cutoff account can buy. Check Included on an early staging admin account."
+        },
+        {
+          "id": "premium-sandbox-monthly",
+          "title": "Monthly purchase and cancel",
+          "steps": "Open Settings → Premium on a monthly test account. Check the localized price and renewal terms, including $0.99 per month in the US storefront. Cancel the Apple sheet and check that membership is unchanged. Reopen and complete the sandbox purchase, then confirm Premium on iPhone and staging web for the same game account."
+        },
+        {
+          "id": "premium-sandbox-lifetime",
+          "title": "Lifetime purchase",
+          "steps": "Use a clean game account and Sandbox Apple Account. Confirm the localized one-time price, $12.99 in the US storefront, then buy Lifetime and check access on iPhone and staging web. Confirm that both the monthly and lifetime test accounts can reach Restore Purchases."
+        },
+        {
+          "id": "premium-sandbox-restore-reinstall",
+          "title": "Restore after reinstall and repeat restore",
+          "steps": "Reinstall the staging build. Sign in to the original game account with its matching Sandbox Apple Account and restore purchases for each product. Confirm access is consistent on both platforms and a repeated restore leaves the same entitlement."
+        },
+        {
+          "id": "premium-sandbox-account-ownership",
+          "title": "Purchase ownership across account switches",
+          "steps": "Keep the purchasing Sandbox Apple Account and try restoring from a different game account. Confirm that account stays free and the original game account can restore. Also switch game accounts while the Apple purchase sheet is open and check that the other game account never inherits the purchase."
+        },
+        {
+          "id": "premium-sandbox-renewal-and-expiration",
+          "title": "Monthly renewal and expiration",
+          "steps": "Use the shortened sandbox subscription interval and close the app before renewal. Confirm the V2 notification advances access. Turn off auto-renew, verify access through the paid period and check that both clients lose the Apple entitlement after expiration."
+        },
+        {
+          "id": "premium-sandbox-refund-and-grant-overlap",
+          "title": "Sandbox refund and independent grants",
+          "steps": "Request a sandbox refund from Settings for each paid plan and confirm only the Apple entitlement is withdrawn. Repeat with an overlapping admin grant and check it still works after the refund. Remove an admin grant from a still-paid account and confirm its paid access remains."
+        },
+        {
+          "id": "premium-sandbox-isolation",
+          "title": "Sandbox and production isolation",
+          "steps": "Confirm test transactions appear only in the staging project and check the automated environment-mismatch cases. Use the staging build for these purchases, including when a production-targeted TestFlight build would use sandbox transactions."
+        }
+      ]
+    },
+    {
+      "title": "Only if updating from App Store 1.44.0",
+      "optional": true,
+      "items": [
+        {
+          "id": "upgrade-144-board-and-reactions",
+          "title": "Earlier board and reaction changes",
+          "steps": "Check the board shades unfinished squares by who leads and shows your side while you move. Try an unseen reaction after returning to both a live and a Daily game. Verify the reaction bubble stays clear of the player’s name."
+        },
+        {
+          "id": "upgrade-144-results-profiles-settings",
+          "title": "Earlier result screen, quick profile and Settings changes",
+          "steps": "Finish a match and check rating, head-to-head and squares appear together. Open the quick profile from the board and return to the match. Check shutout and comeback stats, rating and legible digits. Find blocked players under Friends and the build and device ID in Report a problem."
+        },
+        {
+          "id": "upgrade-144-lineup-search-news",
+          "title": "Earlier lineup, search and optional news alert",
+          "steps": "Check a fresh release is enabled by default in the computer checklist and shows its new-release badge. Type several searches quickly and verify only the current result appears. With a controlled staging test post, check optional What’s New push delivery and its admin history."
+        },
+        {
+          "id": "upgrade-144-leaderboard-and-operations",
+          "title": "Earlier leaderboard and staging operations",
+          "steps": "Check weekly date ranges, weekly win percentage, all-time appearance after a rated game and the per-pair weekly limit. On staging, verify leaderboard simulation controls and selectable computer strength in Admin Test play. Check that ios:update handles an existing Xcode session as documented."
+        },
+        {
+          "id": "upgrade-144-optional-admin-mini-games",
+          "title": "Earlier admin-only mini-game changes when relevant",
+          "steps": "If included in your test scope, check Stop Watch and Page Turner scoring and perfect results, Fish Frenzy joystick and drag, Tank Duel fuel reset, Block Drop settling after line clears and Bingo’s card label. The earlier Flood grid and growth options, Takeover early clinch setting, Pool Soccer shot clock and Brick Break time bar are historical notes for this upgrade."
+        }
+      ]
+    }
+  ]
+}

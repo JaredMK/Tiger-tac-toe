@@ -80,8 +80,7 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
 - `check:headers` and `check:minitext` not re-run since art audit 3.
 
 ## Test checklist
-Jared keeps a test checklist at https://claude.ai/artifact/JKMaKgSCZ2paEABg738uuV. You can't edit it:
-list every change in the log below instead (with how to test it), and Claude will add them to the checklist on return.
+Use the [staging release checklist](https://staging.tictacchaos.com/release-checklist.html) to test the next build. For each requested change or tweak, append a new item with a fresh ID to `docs/release-checklist.json` and log it below. Keep existing IDs and items intact so Jared’s saved checkmarks continue to match. The checklist can copy and import checkmarks across browsers.
 
 ## Changes while away (append one line per change, newest last)
 Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS build: yes/no`
@@ -144,3 +143,4 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Added custom Unicode chat emojis to Admin Settings. Paste and save one, exchange it in a match, then disable it and check a prior reaction still displays | yes
 - 2026-12-19 | (this commit) | Placed the ★ PRO badge beside the profile name and removed it from the clipped subtitle. Check own and public profiles at narrow widths, including the separate Joined date | yes
 - 2026-12-19 | (this commit) | Restored the shared ★ PRO badge in leaderboard rows at a compact size. Check the symbol matches profiles and the name still has visual priority | yes
+- 2026-12-19 | (this commit) | Added a staging web release checklist that merges pre-handoff and current tests and saves checkmarks by stable ID. Check a task, reload, add a task and verify the original checkmark stays set | no

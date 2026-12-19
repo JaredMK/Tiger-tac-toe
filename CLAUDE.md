@@ -293,5 +293,6 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Keep changes scoped to what's asked. Touch only the relevant game folders.
 - Run `npm test` for the games you changed. Run simulations only when a prompt asks or when changing a game's balance.
 - Don't stop for review unless the prompt asks. If something is ambiguous, pick the option most consistent with these rules and note it.
+- Add a new item with a stable, unique ID to `docs/release-checklist.json` for every requested change or tweak. Keep previous items and IDs intact even when a fix needs its own recheck. The staging-only release checklist stores checkmarks by ID.
 - Deploy once at the end, to staging: `npm run deploy:staging -- "message"`. Production only when I say "release" (`npm run release`).
 - Finish with a short report: what changed, anything skipped or uncertain, and the staging URL (https://staging.tictacchaos.com; the production URL too after a release). Keep it under 10 lines.

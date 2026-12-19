@@ -152,6 +152,11 @@ function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scrip
     fs.cpSync(path.join(ROOT, 'assets', 'turn-indicator'), path.join(OUT, 'assets', 'turn-indicator'), { recursive: true });
   }
   if (env === 'staging') for (const f of ['index.html', 'privacy.html', 'support.html', 'admin.html', 'styles.html', 'icons.html', 'icons-patchwork.html', 'icons-comic.html', 'icons-faceoff.html', 'design-review.html', 'turn-indicator.html']) { const p = path.join(OUT, f); if (fs.existsSync(p)) fs.writeFileSync(p, noindex(fs.readFileSync(p, 'utf8'))); }
+  if (env === 'staging' && !opts?.app) {
+    for (const f of ['release-checklist.html', 'release-checklist.js', 'release-checklist.json']) {
+      fs.copyFileSync(path.join(ROOT, 'docs', f), path.join(OUT, f));
+    }
+  }
   fs.writeFileSync(path.join(OUT, 'robots.txt'), robots(env));
   const links = aasa(require('./app-config.js'));
   if (links) { fs.mkdirSync(path.join(OUT, '.well-known'), { recursive: true }); fs.writeFileSync(path.join(OUT, '.well-known', 'apple-app-site-association'), JSON.stringify(links) + '\n'); }

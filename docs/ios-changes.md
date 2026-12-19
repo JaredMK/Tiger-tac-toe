@@ -8,7 +8,7 @@ Use the [staging site](https://staging.tictacchaos.com) for web checks. On the M
 
 ## Changes since the 1.45.0 build
 
-Playtest each row on iPhone where it affects the app. Admin controls, server migrations, and web-only changes can be tested on staging web.
+Mark your checks in the [staging release checklist](https://staging.tictacchaos.com/release-checklist.html). Playtest each row on iPhone where it affects the app. Admin controls, server migrations, and web-only changes can be tested on staging web.
 
 | Area | Changes and what to test |
 |---|---|
@@ -91,4 +91,4 @@ Use the earlier batch to add board, reaction, and mini-game improvements if this
 
 ## Maintenance
 
-Until the next iOS build is submitted, add every staged behavior change to this file with a short test. Group related revisions into the existing rows. Record the submitted build’s version and commit here when it becomes the next baseline, and keep the previous section for the release record.
+Until the next iOS build is submitted, add every staged behavior change to this file with a short test. Group related revisions into the existing rows here. In the checkable list, append a new item with a fresh ID for each tweak. Preserve existing checklist items and IDs so saved progress survives updates. Record the submitted build’s version and commit here when it becomes the next baseline, and keep the previous section for the release record.

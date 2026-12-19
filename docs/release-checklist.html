@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Tic Tac Chaos Release Checklist</title>
+  <link rel="stylesheet" href="/src/ui/fonts.css">
+  <style>
+    :root { color-scheme: light; --ink: #161210; --page: #f4e6c8; --card: #fffdf6; --line: #d9c7a6; --muted: #6b5a45; --link: #304881; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 700 17px/1.4 'Comic Neue', sans-serif; }
+    main { max-width: 760px; margin: auto; padding: 20px max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    h1 { margin: 0 0 10px; font: 400 clamp(29px, 7vw, 41px)/1 'Bangers', sans-serif; letter-spacing: .04em; }
+    p { margin: 6px 0; }
+    a { color: var(--link); }
+    :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+    .tools, .group, .backup { margin-top: 12px; background: var(--card); border: 2px solid var(--ink); border-radius: 10px; }
+    .tools, .backup { padding: 10px 12px; }
+    .tools { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+    .tools label, .track label { display: flex; gap: 9px; align-items: center; min-height: 44px; cursor: pointer; }
+    .track { grid-column: 1 / -1; width: 100%; color: var(--muted); font-size: 16px; }
+    input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--link); }
+    summary { min-height: 44px; display: list-item; padding: 10px 12px; cursor: pointer; }
+    .group summary span { font-family: 'Bangers', sans-serif; font-weight: 400; font-size: 21px; letter-spacing: .025em; }
+    .group summary small { float: right; margin-left: 8px; color: var(--muted); font-size: 15px; }
+    .group ul { margin: 0; padding: 0; list-style: none; }
+    .group li { border-top: 1px solid var(--line); }
+    .todo label { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 12px; cursor: pointer; }
+    .todo input { margin-top: 2px; }
+    .todo label > span { min-width: 0; overflow-wrap: anywhere; }
+    .todo strong, .todo .steps { display: block; }
+    .todo .steps { margin-top: 2px; font-weight: 400; white-space: pre-line; }
+    .todo .platform { color: var(--muted); font-size: 14px; }
+    .todo a { display: inline-block; margin: 0 10px 10px 42px; }
+    .todo:has(input:checked) { background: #edf1e4; }
+    .todo:last-child { border-radius: 0 0 8px 8px; }
+    .backup summary { padding: 5px 0; }
+    button { min-height: 44px; padding: 5px 10px; font: inherit; color: inherit; border: 1px solid var(--ink); border-radius: 6px; background: #fff; cursor: pointer; }
+    textarea { display: block; width: 100%; min-height: 75px; margin: 8px 0; padding: 8px; font: 16px monospace; }
+    .error { color: #852813; }
+  </style>
+  <script type="module" src="./release-checklist.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tic Tac Chaos Release Checklist</h1>
+    <p>Test 1.46.0 from the 1.45.0 iOS build at <a href="https://github.com/JaredMK/Tiger-tac-toe/commit/162f88d2">162f88d2</a>. Use the <a href="/">staging site</a> and a fresh staging iOS build. Keep the public Premium and leaderboard switches hidden while testing.</p>
+  </header>
+  <div class="tools" id="tools" hidden>
+    <strong id="progress" aria-live="polite"></strong>
+    <label><input id="remaining" type="checkbox"> Show unchecked only</label>
+    <div class="track" id="tracks"></div>
+  </div>
+  <div id="groups" aria-busy="true"><p>Loading the checklist…</p></div>
+  <details class="backup" id="backup" hidden>
+    <summary>Back up or transfer progress</summary>
+    <p>Checkmarks are saved in this browser. Copy a backup to keep them or move them to another device. Import adds checkmarks without clearing any.</p>
+    <button type="button" id="copy">Copy progress</button>
+    <textarea id="progress-data" placeholder="Paste a progress backup" spellcheck="false" aria-label="Checklist progress backup"></textarea>
+    <button type="button" id="merge">Import checkmarks</button>
+    <p id="backup-status" role="status"></p>
+  </details>
+  <p id="storage-status" class="error" role="status"></p>
+  <noscript><p>Enable JavaScript to view and mark the checklist.</p></noscript>
+</main>
+</body>
+</html>
