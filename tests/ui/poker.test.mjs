@@ -111,3 +111,15 @@ test('the sounds: a slide and a turn for every card that comes, the hand\'s own 
   assert.deepEqual(snd({ kind: 'draw', thrown: [0, 0, 0, 0, 0], pts: 5, rank: 'flush' }), [['sparkle', R.pokTimes({ kind: 'draw', thrown: [0, 0, 0, 0, 0] }).say]]);
   assert.deepEqual(snd({ kind: 'draw', thrown: [0, 0, 0, 0, 0], pts: 0, rank: 'none' }).map(s => s[0]), ['nopair', 'thud']);
 });
+
+test('Poker Hands miniature shows each total and proportion even above twelve points', () => {
+  const m = E.newMini('poker', E.makeRng('poker-mini'));
+  m.tune = { target: 20 }; m.score = { X: 15, O: 13 };
+  m.hands.X = ['KC', 'KH', 'KD', '3S', '9D'];
+  const html = V.miniature(m, false);
+  assert.match(html, /X<\/b><span>15<\/span>.*?width:75%/);
+  assert.match(html, /O<\/b><span>13<\/span>.*?width:65%/);
+  assert.equal((html.match(/class="tpoks /g) || []).length, 5, 'one scored hand');
+  m.cur = { by: 'O', hand: ['AC', 'AH', '9S', 'TD', '7H'] };
+  assert.equal(V.miniature(m, false), html, 'a pending deal does not replace the last scored hand');
+});

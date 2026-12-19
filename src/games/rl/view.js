@@ -114,7 +114,7 @@ function rlTable(mini, a, o) {
   const bigTxt = !spin ? '' : anyHit ? 'Hit' : 'Miss';
   const bigCls = !spin ? '' : zeroHit ? 'zero' : anyHit ? 'hit' + (hitter.length === 1 ? ' ' + hitter : '') : 'miss';
   const big = spin ? `<b ${lateAt('rlbig ' + bigCls, tEnd)} role="status">${bigTxt}</b>` : '';
-  // Beside the wheel, under the result: the recent spins, as on the miniature (a hit in the spinner's colour, a miss
+  // Beside the wheel, under the result: the recent spins (a hit in the spinner's colour, a miss
   // plain). While a spin plays, the row before it stays; the new one takes its place as the ball lands.
   const chips = list => (list.length ? list.map(x => `<i class="sp ${x.n === 0 ? 'g' : rlRed(x.n) ? 'r' : 'b'}${x.hit ? ' hit ' + (x.by || '') : ''}" title="${x.n}${x.hit ? ': a hit' : ''}">${x.n}</i>`).join('') : '<small>No spins yet</small>');
   const all = (mini.spins || []).map(x => (typeof x === 'number' ? { n: x, hit: false } : x)).filter(x => x && Number.isInteger(x.n)), HIST = 4;
@@ -145,17 +145,19 @@ export function rlMarker() {
     { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 1 },
   ], { duration: 480, delay: t, fill: 'both', easing: 'cubic-bezier(.4, 0, .2, 1)' });
 }
-// A small wheel for the miniature: the pockets in their colours (green zero, then red and black around), the hub,
-// the pointer and, once a spin has been made, the ball lying in the pocket under it.
-function rlMiniWheel(ball) {
+// The green pocket stays under the pointer. Show the ball there only for a winning zero.
+function rlMiniWheel(zero) {
   const n = 12, seg = Array.from({ length: n }, (_, k) => { const a0 = (k - 0.5) / n * Math.PI * 2 - Math.PI / 2, a1 = (k + 0.5) / n * Math.PI * 2 - Math.PI / 2, f = a => `${(50 + 43 * Math.cos(a)).toFixed(1)} ${(50 + 43 * Math.sin(a)).toFixed(1)}`;
     return `<path d="M50 50 L${f(a0)} A43 43 0 0 1 ${f(a1)}Z" fill="${k === 0 ? 'var(--green)' : k % 2 ? 'var(--paper)' : 'var(--ink)'}" stroke="var(--ink)" stroke-width="1.5"/>`; }).join('');
-  return `<svg class="tmwheel" viewBox="0 -6 100 108" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="var(--stone)" stroke="var(--ink)" stroke-width="5"/>${seg}<circle cx="50" cy="50" r="20" fill="var(--stone)" stroke="var(--ink)" stroke-width="4"/><circle cx="50" cy="50" r="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>${ball ? '<circle cx="50" cy="18" r="6.5" fill="#fff" stroke="var(--ink)" stroke-width="3"/>' : ''}<path d="M41 -5h18l-9 13z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  return `<svg class="tmwheel" viewBox="0 -6 100 108" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="var(--stone)" stroke="var(--ink)" stroke-width="5"/>${seg}<circle cx="50" cy="50" r="20" fill="var(--stone)" stroke="var(--ink)" stroke-width="4"/><circle cx="50" cy="50" r="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>${zero ? '<circle cx="50" cy="18" r="6.5" fill="#fff" stroke="var(--ink)" stroke-width="3"/>' : ''}<path d="M41 -5h18l-9 13z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }
-export function miniature(mini, final) {   // the wheel, each player's hits so far beside it, and the last three spins (their numbers as large as the board's other text): a hit in the spinner's colour, a miss plain
-  const spins = (mini.spins || []).map(x => (typeof x === 'number' ? { n: x, hit: false } : x)).filter(x => x && Number.isInteger(x.n)).slice(-3);
-  const chip = x => `<i class="sp ${x.n === 0 ? 'g' : rlRed(x.n) ? 'r' : 'b'}${x.hit ? ' hit ' + (x.by || '') : ''}" title="${x.n}${x.hit ? ': a hit' : ''}">${x.n}</i>`;
-  return `<div class="tpip rlmini"><div class="rlmrow">${rlMiniWheel(spins.length > 0)}<div class="rlmcol">${['X', 'O'].map(p => `<div class="tr ${p}"><b class="${p}">${p}</b>${Array.from({ length: tune(mini).goal }, (_, k) => `<i class="${k < mini.hits[p] ? 'on' : ''}"></i>`).join('')}</div>`).join('')}</div></div>${spins.length ? `<div class="tspins" aria-label="Recent spins: ${spins.map(x => x.n + (x.hit ? ' (hit)' : '')).join(', ')}">${spins.map(chip).join('')}</div>` : ''}</div>`;
+export function miniature(mini, final) {
+  const goal = tune(mini).goal;
+  const last = mini.spins && mini.spins[mini.spins.length - 1] || mini.last;   // the merged spin in Super Chaos
+  const zero = final && last && last.n === 0 && last.hit;
+  const rows = ['X', 'O'].map(p => `<div class="tr ${p}"><b class="${p}">${p}</b>${Array.from({ length: goal }, (_, k) => `<i class="${k < mini.hits[p] ? 'on' : ''}"></i>`).join('')}</div>`).join('');
+  const wheel = zero ? `<div class="rlzero">${rlMiniWheel(true)}<span>0</span></div>` : rlMiniWheel(false);
+  return `<div class="tpip rlmini" style="--n:${goal}" aria-label="Little Wheel: X ${mini.hits.X}, O ${mini.hits.O} of ${goal} hits${zero ? ', won on green zero' : ''}"><div class="rlmrow">${wheel}<div class="rlmcol">${rows}</div></div></div>`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   g = rlTable(mini, a, { view, locked, turn, zoom: state.zoom, moved: !!(f || d) }); return g;

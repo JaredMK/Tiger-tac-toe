@@ -8,7 +8,6 @@ import { SUIT_PATH, pcard } from '../../ui/cards.js';
 import { cfAnchor } from '../../ui/cardfly.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { pipRows, thumbArt } from '../../ui/thumbs.js';
 
 // The table: both players' totals toward the target at the top, then the felt: the muck and the deck (a stack) at its
 // top corners, the mover's five cards in a row, and one result line; one button under it. Deal flies five cards in from
@@ -110,17 +109,19 @@ const replaySynth = m => {
   return out;
 };
 export const replay = { input: replayInput, synth: replaySynth };
-// The miniature: each player's last scored hand as five little cards (each suit drawn in its colour, no figures), X's
-// over O's, beside their totals as pips.
+// Each player's last scored hand (never the draw in progress) beside the total and its share of the target.
 export function miniature(mini, final) {
   const goal = tune(mini).target, S = 7 / 24;
-  const row = (p, y) => Array.from({ length: 5 }, (_, k) => {
+  const hand = p => Array.from({ length: 5 }, (_, k) => {
     const c = mini.hands[p] ? mini.hands[p][k] : null, x = k * 12 + 1;
-    const suit = c ? `<path class="tpoks${'HD'.includes(c[1]) ? ' red' : ''} su${c[1]}" transform="translate(${x + 1.5} ${y + 3.5}) scale(${S})" d="${SUIT_PATH[c[1]]}"/>` : '';
-    return `<rect class="tpokc${c ? '' : ' none'}" x="${x}" y="${y}" width="10" height="14" rx="1.6"/>${suit}`;
+    const suit = c ? `<path class="tpoks${'HD'.includes(c[1]) ? ' red' : ''} su${c[1]}" transform="translate(${x + 1.5} 3.5) scale(${S})" d="${SUIT_PATH[c[1]]}"/>` : '';
+    return `<rect class="tpokc${c ? '' : ' none'}" x="${x}" width="10" height="14" rx="1.6"/>${suit}`;
   }).join('');
-  const art = `<svg class="tpok" viewBox="0 0 60 32" aria-hidden="true">${row('X', 0)}${row('O', 17)}</svg>`;
-  return thumbArt(art, pipRows({ X: Math.min(goal, mini.score.X), O: Math.min(goal, mini.score.O) }, Math.min(goal, 12)), 'tcol tpokw', `Poker Hands: X ${mini.score.X}, O ${mini.score.O} of ${goal} points`);
+  const rows = ['X', 'O'].map(p => {
+    const score = Number(mini.score[p]), pct = Math.max(0, Math.min(100, 100 * score / goal));
+    return `<svg class="tpok" viewBox="0 -.5 60 15" aria-hidden="true">${hand(p)}</svg><div class="tpokscore ${p}"><div class="tpoknum"><b class="${p}">${p}</b><span>${score}</span></div><div class="tpokbar"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+  return `<div class="tpokw" aria-label="Poker Hands: X ${Number(mini.score.X)}, O ${Number(mini.score.O)} of ${goal} points">${rows}</div>`;
 }
 // The header's line while the move holds the turn (ui/mini.js heldSub): the hand dealt, or a scoring hand that goes again.
 export function heldSub(mini, turn, f, a) {

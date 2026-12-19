@@ -7,6 +7,7 @@
 import { WALLS, wallFits, wallGoal, wallSteps } from './rules.js';
 import { mv } from '../../ui/app.js';
 import { arcTally } from '../../ui/progress.js';
+import { markSvgG } from '../../ui/thumbs.js';
 import { tok } from '../../ui/tok.js';
 
 export const ownLine = true;
@@ -33,14 +34,21 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const line = `<p class="wlline"></p>`;
   return `<div class="g-wl pc-${s ? a.by : turn}" style="--ts:${WALLS.step}ms;--tw:${WALLS.wall}ms"><div class="ctals">${tal('X')}${tal('O')}</div><div class="wlbox"><div class="wlgrid" style="--n:${n}">${out}</div></div>${line}</div>`;
 }
-// The miniature: the board from above with its walls and the two pawns.
+// Both players started with the same stock. Placed walls stay on the board and leave empty slots in the side racks.
+function wallRack(p, left, stock) {
+  const colour = p === 'X' ? 'var(--x)' : 'var(--o)', step = Math.min(9, 42 / stock);
+  const rack = Array.from({ length: stock }, (_, i) => `<rect x="-5.3" y="${(8 + i * step).toFixed(1)}" width="10.6" height="5.5" rx="1.5" fill="${i < left ? colour : 'none'}" opacity="${i < left ? 1 : 0.35}"/>`).join('');
+  return `<g transform="translate(${p === 'X' ? -8 : 68} ${((52 - step * stock) / 2).toFixed(1)})" stroke="var(--ink)" stroke-width="1.25"><g stroke="${colour}">${markSvgG(p, 3.6)}</g>${rack}</g>`;
+}
 export function miniature(mini, final) {
   const n = mini.n, u = 60 / n; let out = `<rect class="twlb" x="1" y="1" width="58" height="58" rx="5"/><rect class="twlx" x="3" y="3" width="54" height="${(u * 0.3).toFixed(1)}"/><rect class="twlo" x="3" y="${(57 - u * 0.3).toFixed(1)}" width="54" height="${(u * 0.3).toFixed(1)}"/>`;
   for (let k = 1; k < n; k++) out += `<path class="twll" d="M${(k * u).toFixed(1)} 3V57M3 ${(k * u).toFixed(1)}H57"/>`;
   for (const [o, r, c] of mini.walls) out += o === 'h' ? `<path class="twlw" d="M${(c * u + 2).toFixed(1)} ${((r + 1) * u).toFixed(1)}H${((c + 2) * u - 2).toFixed(1)}"/>` : `<path class="twlw" d="M${((c + 1) * u).toFixed(1)} ${(r * u + 2).toFixed(1)}V${((r + 2) * u - 2).toFixed(1)}"/>`;
   const same = mini.at.X[0] === mini.at.O[0] && mini.at.X[1] === mini.at.O[1];
   for (const p of ['X', 'O']) out += `<circle class="twlp ${p}" cx="${((mini.at[p][1] + 0.5) * u + (same ? (p === 'X' ? -u * 0.18 : u * 0.18) : 0)).toFixed(1)}" cy="${((mini.at[p][0] + 0.5) * u).toFixed(1)}" r="${(u * 0.3).toFixed(1)}"/>`;
-  return `<div class="twl" aria-label="Wall Race: X ${mini.at.X[0] - wallGoal(n, 'X')} rows from home, O ${wallGoal(n, 'O') - mini.at.O[0]}"><svg viewBox="0 0 60 60" aria-hidden="true">${out}</svg></div>`;
+  const stock = (mini.left.X + mini.left.O + mini.walls.length) / 2;
+  if (stock) for (const p of ['X', 'O']) out += wallRack(p, mini.left[p], stock);
+  return `<div class="twl"${stock ? ' style="width:90cqw"' : ''} aria-label="Wall Race: X ${mini.at.X[0] - wallGoal(n, 'X')} rows from home, O ${wallGoal(n, 'O') - mini.at.O[0]}. Walls left: X ${mini.left.X}, O ${mini.left.O}"><svg viewBox="${stock ? '-15 0 90 60' : '0 0 60 60'}" aria-hidden="true">${out}</svg></div>`;
 }
 export function moveText(f, who) { const l = f.wr; return l && l.wall ? `${who} placed a wall` : `${who} stepped`; }
 // A step's tap as the pawn lands; a wall's block dropping in.

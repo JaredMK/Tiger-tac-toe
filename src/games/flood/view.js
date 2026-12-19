@@ -56,12 +56,13 @@ function floodTable(mini, a, o) {
     : `<p class="arcnote">${o.view ? '' : o.locked ? waitLine(turn) : ''}</p>`;
   return `<div class="g-arc g-fl t${turn}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="flood"><div class="flgrid" style="--fn:${n}">${cells}</div><div class="fbars">${fbar('X')}${fbar('O')}</div>${res}</div>${btns}</div>`;
 }
-// The miniature: the grid in small (a grabbed cell carries a dot in its player's colour), and under it a bar each of
-// how far they are to the target.
+// The exact counts flank the grid. The two bars below still show progress towards the square's target.
 export function miniature(mini, final) {
   const goal = floodCfg(mini).goal, pct = p => Math.min(100, 100 * mini.score[p] / goal).toFixed(1);
   const pl = w => w === 'X' || w === 'O';
-  return `<div class="tfl" aria-label="Flood: X ${mini.score.X}, O ${mini.score.O} of ${goal}"><div class="tg gfl" style="--fn:${floodN(mini)}">${mini.colors.map((c, i) => `<i class="${pl(mini.owner[i]) ? 'own ' + mini.owner[i] : ''}" style="background:${FLOOD_COL[c]}"></i>`).join('')}</div><div class="tflbars" aria-hidden="true">${['X', 'O'].map(p => `<span class="${p}"><i style="width:${pct(p)}%"></i></span>`).join('')}</div></div>`;
+  const score = p => `<div style="display:grid;justify-items:center;gap:3cqw;font:400 max(var(--mtn),15cqw)/1 var(--font-display)"><b class="${p}" style="font-size:13cqw">${p}</b><span class="tflscore ${p}">${mini.score[p]}</span></div>`;
+  const grid = `<div class="tg gfl" style="--fn:${floodN(mini)}">${mini.colors.map((c, i) => `<i class="${pl(mini.owner[i]) ? 'own ' + mini.owner[i] : ''}" style="background:${FLOOD_COL[c]}"></i>`).join('')}</div>`;
+  return `<div class="tfl" aria-label="Flood: X ${mini.score.X}, O ${mini.score.O} of ${goal}"><div aria-hidden="true" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%">${score('X')}${grid}${score('O')}</div><div class="tflbars" aria-hidden="true">${['X', 'O'].map(p => `<span class="${p}"><i style="width:${pct(p)}%"></i></span>`).join('')}</div></div>`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   g = floodTable(mini, a, { view, locked, turn, fresh: !!fresh, zoom: state.zoom, done: !!d }); return g;

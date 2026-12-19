@@ -87,16 +87,20 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const tal = p => arcTally(p, o, `<span class="nscount">${mini.g.filter(e => e.by === p).length}<small> guess${mini.g.filter(e => e.by === p).length === 1 ? '' : 'es'}</small></span>`);
   return `<div class="g-ns pc-${s ? s.by : turn} ${c.mode}" style="--n:${n}"><div class="ctals">${tal('X')}${tal('O')}</div>${res}<div class="nsslots">${slots}</div><div class="nsdigs">${digits}</div>${btns}<div class="nslists">${fixList}</div></div>`;
 }
-// The miniature: each player's hidden number as a bar of what is still possible, narrowing as the guesses close in
-// (one bar in Shared), under their marks.
+// Shared guesses narrow one set of possible orders. Older race squares still have a range for each player.
 export function miniature(mini, final) {
   if (mini.v !== 2) return '<div class="tnsw"></div>';
-  const c = nsCfg(mini), bar = (p, x) => {
+  const bar = (p, x) => {
     const r = nsRange(mini, p), tot = r.all.length, y0 = 8 + 48 * (r.lo / tot), y1 = 8 + 48 * ((r.hi + 1) / tot);
-    return `<rect class="tnsb" x="${x}" y="8" width="14" height="48" rx="3"/><rect class="tnsf ${c.mode === 'shared' ? 'S' : p}" x="${x}" y="${y0.toFixed(1)}" width="14" height="${Math.max(2, y1 - y0).toFixed(1)}" rx="2"/>`;
+    return `<rect class="tnsb" x="${x}" y="8" width="14" height="48" rx="3"/><rect class="tnsf ${p}" x="${x}" y="${y0.toFixed(1)}" width="14" height="${Math.max(2, y1 - y0).toFixed(1)}" rx="2"/>`;
   };
-  const art = c.mode === 'shared' ? bar('X', 23) : bar('X', 12) + bar('O', 34);
-  return `<div class="tnsw" aria-label="Number Shuffle: ${mini.g.length} guesses"><svg viewBox="0 0 60 60" aria-hidden="true">${art}</svg></div>`;
+  if (mini.mode === 'shared') {
+    const left = fmt(nsRange(mini, 'X').left);
+    return `<div class="tnsw tnsorder" aria-label="Number Shuffle: ${left} possible orders left">
+      <svg viewBox="0 0 86 52" aria-hidden="true"><rect class="tnsb" x="1" y="2" width="84" height="48" rx="9"/></svg>
+      <span aria-hidden="true"><b class="tnsleft">${left}</b><small>Orders left</small></span></div>`;
+  }
+  return `<div class="tnsw" aria-label="Number Shuffle: ${mini.g.length} guesses"><svg viewBox="0 0 60 60" aria-hidden="true">${bar('X', 12) + bar('O', 34)}</svg></div>`;
 }
 export function moveText(f, who) { const s = f.ns; return !s ? `${who} guessed` : s.r === 'eq' ? `${who} found the number` : `${who} guessed ${s.o.join('')}: ${ANS[s.r][0].toLowerCase()}`; }
 // A tick as each digit slides in, then the answer: a rising or falling blip, or the chime of the hit.

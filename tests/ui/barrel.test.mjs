@@ -137,12 +137,22 @@ test('the scene keeps one clock a column and one camera through a shot and every
   } finally { performance.now = real; }
 });
 
-test('the miniature: two little columns of barrels, each player\'s mark at their height, beside their climb as a bar', () => {
-  const m = match();
-  let html = V.miniature(m, false);
-  assert.match(html, /class="tart tbrlw" aria-label="Barrel Launch: X 0, O 0 of 7 barrels up"/); assert.match(html, /<svg class="tbrl"/);
-  assert.equal((html.match(/<i class="nb" style="--w:0\.0%"><\/i>/g) || []).length, 2, 'a bar each, empty');
-  m.at.X = 7; html = V.miniature(m, false);
-  assert.match(html, /<circle class="tbrt X" cx="15" cy="7"/); assert.match(html, /<i class="nb" style="--w:100\.0%"><\/i>/);
-  assert.doesNotMatch(html, /class="[^"]*\b(back|sq|btn|big)\b/);
+test('the miniature: each climb advances one mark on its own track, right up to the finish', () => {
+  const m = match(), html = V.miniature(m, false);
+  assert.match(html, /aria-label="Barrel Launch: X 0, O 0 of 7 barrels up"/);
+  assert.equal((html.match(/class="tbrb"/g) || []).length, 2, 'one finish barrel per track');
+  assert.doesNotMatch(html, /class="nb"|class="[^"]*\b(back|sq|btn|big)\b/);
+  const height = (pic, p) => +pic.match(new RegExp('class="ttok ' + p + '" transform="translate\\(\\d+ ([\\d.]+)\\)"'))[1];
+  for (const top of [3, 7, 12]) {
+    m.top = top;
+    const start = height(html, 'O');
+    let prev = start;
+    for (let i = 1; i <= top; i++) {
+      m.at.X = i;
+      const pic = V.miniature(m, i === top), y = height(pic, 'X');
+      assert.ok(y < prev, 'X moved up a step');
+      assert.equal(height(pic, 'O'), start, 'O stayed put');
+      prev = y;
+    }
+  }
 });

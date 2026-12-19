@@ -15,8 +15,7 @@ import { fxAt } from '../../ui/fx.js';
 import { lateAt, arcTally } from '../../ui/progress.js';
 import { runColours, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
-import { thumbArt } from '../../ui/thumbs.js';
-import { barRows } from '../../ui/tok.js';
+import { thumbArt, tokSvg } from '../../ui/thumbs.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is the drop: played from the flash
@@ -149,11 +148,17 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const G = fmGeom(cfg.w);
   return `<div class="g-fm pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="fmbox"><div class="fmfield${mine ? ' live' : ''}" style="aspect-ratio:${G.vw}/${G.vh};width:min(100cqw,${(100 * G.vw / G.vh).toFixed(2)}cqh)"><canvas class="fmcv" aria-label="The jar: ${mini.jar.length} fruit"></canvas></div></div>${line}</div>`;
 }
-// The miniature: the jar with its fruit, over each player's points as a bar.
+// The miniature: the jar beside each player's points and drops, a filled fruit for each drop left.
 export function miniature(mini, final) {
-  const cfg = fmCfg(mini), w = cfg.w, top = Math.max(1, mini.score.X, mini.score.O, 12);
+  const { w, turns } = fmCfg(mini);
   const art = `<svg class="tfm" viewBox="-5 ${FM.h - 76} ${w + 10} 81"><rect class="tfmj" x="0" y="${FM.h - 74}" width="${w}" height="74"/>${mini.jar.map(q => `<circle class="tfk k${q[2]}" cx="${(q[0] / FM.Q).toFixed(1)}" cy="${(q[1] / FM.Q).toFixed(1)}" r="${(FM.R[q[2]] - 0.8).toFixed(1)}"/>`).join('')}<path class="tfmg" d="M-3 ${FM.h - 76}L0 ${FM.h - 72}V${FM.h}H${w}V${FM.h - 72}L${w + 3} ${FM.h - 76}"/></svg>`;
-  return thumbArt(art, barRows(mini.score, top), 'tfmw', `Fruit Merge: X ${mini.score.X}, O ${mini.score.O} points; drops left: X ${fmLeft(mini, 'X')}, O ${fmLeft(mini, 'O')}`);
+  const tally = p => {
+    const left = fmLeft(mini, p);
+    const slots = Array.from({ length: turns }, (_, i) => `<g transform="translate(${5 + 10 * i} 8)"><circle r="3.9" fill="${i < left ? '#ff9742' : 'var(--paper)'}"/><path d="M0 -4Q0 -7 3 -7" fill="none" stroke-linecap="round"/></g>`).join('');
+    return `<div class="tfmline"><svg viewBox="0 0 24 24" aria-hidden="true">${tokSvg(p, 12, 12, 11)}</svg>${mini.score[p]}</div>
+      <svg class="tfmslots" viewBox="0 0 ${turns * 10} 13" stroke="var(--ink)" stroke-width="1.35" aria-hidden="true">${slots}</svg>`;
+  };
+  return thumbArt(art, tally('X') + tally('O'), 'tfmw', `Fruit Merge: X ${mini.score.X}, O ${mini.score.O} points; drops left: X ${fmLeft(mini, 'X')}, O ${fmLeft(mini, 'O')}`);
 }
 export function moveText(f, who) { const s = f.fm; return !s ? `${who} dropped a fruit` : s.pts > 0 ? `${who} scored ${s.pts}` : `${who} dropped a fruit: no merge`; }
 // The fruit let go, its landing, then every merge of the drop as a pop, each higher than the one before.

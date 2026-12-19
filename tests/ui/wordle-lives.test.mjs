@@ -1,5 +1,5 @@
-// Five Letters' guesses left (December 2026, as Higher/Lower's): a "Guesses left" caption over each player's hearts and
-// count; this phone's player on their last guess is warned in that line, and once out of guesses is told so with the
+// Five Letters' guesses left (December 2026, as Higher/Lower's): a "Guesses left" caption over each player's count.
+// This phone's player on their last guess is warned in that line, and once out of guesses is told so with the
 // keyboard shut (the other plays on alone). Rendered in Node, the browser stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,12 +26,13 @@ function match() {
   return m;
 }
 
-test('Five Letters: hearts and a "Guesses left" caption, the last-guess warning, then out of guesses with the keys shut', () => {
+test('Five Letters: plain counts and a "Guesses left" caption, the last-guess warning, then out of guesses with the keys shut', () => {
   const m = match();
   let html = renderMini(state.squares[0]);
   const OPEN = /class="key[^"]*"[^>]*data-k="[A-Z]"(?![^>]*disabled)/;
   assert.match(html, OPEN, 'the keys open');
-  assert.match(html, /class="hlcap">Guesses left</); assert.equal((html.match(/class="hlives /g) || []).length, 2);
+  assert.match(html, /class="hlcap">Guesses left</); assert.equal((html.match(/class="gleft" aria-label="[XO]: 5 guesses left">5</g) || []).length, 2);
+  assert.doesNotMatch(html, /hlives|class="hlh"/);
   for (const w of ['SLATE', 'MOUNT', 'BRICK', 'FUDGY']) E.applyMove(m, 'X', w, g);
   html = renderMini(state.squares[0]);
   assert.match(html, /hlcap wwarn">Last guess — miss and you're out here\./);
@@ -43,5 +44,9 @@ test('Five Letters: hearts and a "Guesses left" caption, the last-guess warning,
   html = renderMini(state.squares[0]);
   assert.match(html, /class="hlcap">Guesses left</, 'the other player is not warned');
   assert.match(explainOf('wordle').win, /can't guess here again/);
-  assert.match(view.miniature(m), /class="hlives X"/);
+  for (const display of [html, view.miniature(m)]) {
+    assert.match(display, /aria-label="X: 0 guesses left">0</);
+    assert.match(display, /aria-label="O: 5 guesses left">5</);
+    assert.doesNotMatch(display, /hlives|class="hlh"/);
+  }
 });

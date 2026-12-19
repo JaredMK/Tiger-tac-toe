@@ -66,8 +66,41 @@ test('a miniature shows public information only: the same from the full square a
 test('the miniatures never put a game\'s secret in the markup', () => {
   const rng = E.makeRng('secrets');
   const w = E.newMini('wordle', rng); assert.ok(!viewOf('wordle').miniature(w, false).includes(w.word), 'Five Letters\' word');
-  const h = E.newMini('hilo', rng); assert.ok(!new RegExp(`\\b${h.target}\\b`).test(viewOf('hilo').miniature(h, false).replace(/\d+–\d+/, '')), 'Higher/Lower\'s number');
+  const h = E.newMini('hilo', rng);
+  const hilo = viewOf('hilo');
+  const target = h.target === h.lo ? h.lo + 1 : h.lo;
+  assert.equal(hilo.miniature(h, false), hilo.miniature({ ...h, target }, false), 'Higher/Lower miniature is independent of the hidden number');
   const o = E.newMini('oddone', rng); assert.ok(!viewOf('oddone').miniature(o, false).includes(`"${o.pos.X}"`), 'Odd One Out\'s tile');
+});
+
+test('Number Shuffle counts the possible orders once when both players share the number', () => {
+  const mini = {
+    type: 'numbers', v: 2, mode: 'shared', d: [1, 2, 3],
+    g: [{ by: 'X', o: [1, 3, 2], r: 'hi' }, { by: 'O', o: [3, 1, 2], r: 'lo' }],
+  };
+  const html = viewOf('numbers').miniature(mini, false);
+  assert.match(html, /2 possible orders left/);
+  assert.equal((html.match(/class="tnsleft"/g) || []).length, 1);
+  const race = viewOf('numbers').miniature({ ...mini, mode: 'race' }, false);
+  assert.match(race, /class="tnsf X"/);
+  assert.match(race, /class="tnsf O"/);
+});
+
+test('Glass Bridge keeps separate progress visible and draws all intact panes alike', () => {
+  const mini = {
+    sep: true, n: [3, 3], seen: { X: [[1, 0, 2], [0, 0, 0]], O: [[0, 0, 0], [0, 0, 0]] },
+    at: { X: 0, O: -1 }, pos: { X: 0, O: -1 },
+  };
+  const view = viewOf('bridge');
+  const html = view.miniature(mini, false);
+  assert.match(html, /X on row 1 of 2, O at the start/);
+  assert.equal((html.match(/class="tgbbank"/g) || []).length, 2);
+  assert.equal((html.match(/class="tgbp"/g) || []).length, 11);
+  assert.equal(view.miniature({ ...mini, seen: { ...mini.seen, X: [[0, 0, 2], [0, 0, 0]] } }, false), html);
+  const shared = view.miniature({ ...mini, sep: false, seen: mini.seen.X }, false);
+  assert.equal((shared.match(/class="tgbbank"/g) || []).length, 1);
+  assert.match(shared, /class="tgbt X"/);
+  assert.match(shared, /class="tgbt O"/);
 });
 
 // A miniature's classes are its own: the stylesheet's buttons, tiles and controls have classes of their own (.back is the

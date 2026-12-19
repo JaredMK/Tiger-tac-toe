@@ -6,13 +6,12 @@
 // drew (the flash's `tossed` and `res`), a ring bursting off each one that lands right, a clink as each comes down; a
 // single last coin goes higher and slower. Each tally counts "7/10" on as the coins land. Everything is timed from the
 // move's event (the coins' --k, the row's --w; the stylesheet's [coinrace] block mirrors CRT).
-// The miniature: both rows of small coins, the right-side ones filled, over each player's count as a bar.
+// The miniature: the right-side coins filled in each player's colour.
 import { CRT, raceMs, raceRight, raceWrong } from './rules.js';
 import { N, NT, mv } from '../../ui/app.js';
 import { mySide } from '../../ui/haptics.js';
 import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
-import { markSvgG, thumbArt } from '../../ui/thumbs.js';
-import { barRows } from '../../ui/tok.js';
+import { markSvgG, tokSvg } from '../../ui/thumbs.js';
 
 export const ownLine = true;
 const other = p => (p === 'X' ? 'O' : 'X');
@@ -47,14 +46,15 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const btn = `<button class="big ${turn} crbtn" data-act="move" ${mv('flip')}${locked ? ' disabled' : ''}${view ? ' style="visibility:hidden" aria-hidden="true"' : ''}>Flip${view ? '' : held > 0 ? ' ' + held : ''}</button>`;
   return `<div class="g-cr pc-${by}" style="--land:${CRT.land}ms;--len:${CRT.len}ms;--gap:${CRT.gap}ms;--solo:${CRT.solo}"><div class="crtable"><div class="crside top">${tally(them)}<div class="crbox">${row(them)}</div></div>${line}<div class="crside bot"><div class="crbox">${row(me)}</div>${tally(me)}</div></div>${btn}</div>`;
 }
-// The miniature: both rows of small coins (X's over O's), a coin right side up filled in its player's colour, a wrong
-// one a pale ring; beside them each player's count as a bar.
+// One row per player for six coins, two rows for the larger sets. Keep the order on the player's tray.
 export function miniature(mini, final) {
-  const n = mini.n, cols = n <= 6 ? n : Math.ceil(n / 2), rows = Math.ceil(n / cols), c = 40 / cols, r = Math.min(c * 0.4, 3.6), h = rows * c;
-  const band = (p, y0) => mini.up[p].map((v, i) => `<circle class="tcrc ${v ? p : 'no'}" cx="${(2 + (i % cols + 0.5) * c).toFixed(1)}" cy="${(y0 + (Math.floor(i / cols) + 0.5) * c).toFixed(1)}" r="${r.toFixed(1)}"/>`).join('');
-  const H = 2 * h + 8, art = `<svg class="tcrs" viewBox="0 0 44 ${H.toFixed(1)}" aria-hidden="true"><rect class="tcrb" x="1" y="1" width="42" height="${(H - 2).toFixed(1)}" rx="4"/><path class="tcrl" d="M4 ${(H / 2).toFixed(1)}h36"/>${band('X', 2)}${band('O', h + 6)}</svg>`;
-  const x = raceRight(mini, 'X'), y = raceRight(mini, 'O');
-  return thumbArt(art, barRows({ X: x, O: y }, n), 'tcrw col', `Coin Flip Race: X ${x} of ${n} coins right side up, O ${y}`);
+  const n = mini.n, cols = n <= 6 ? n : Math.ceil(n / 2), step = 70 / cols, r = Math.min(6.5, step * 0.41);
+  const band = (p, y) => tokSvg(p, 12, y, 10) + mini.up[p].map((v, i) => {
+    const cx = 25 + (i % cols + 0.5) * step, cy = n <= 6 ? y : y + (i < cols ? -7.5 : 7.5);
+    return `<circle class="tcrc ${v ? p : 'no'}" cx="${cx.toFixed(1)}" cy="${cy}" r="${r.toFixed(1)}"/>`;
+  }).join('');
+  const label = `Coin Flip Race: X ${raceRight(mini, 'X')} of ${n} coins right side up, O ${raceRight(mini, 'O')}`;
+  return `<svg class="tcrs" viewBox="0 0 96 76" role="img" aria-label="${label}"><path class="tcrl" d="M5 38h86"/>${band('X', 19)}${band('O', 57)}</svg>`;
 }
 export function moveText(f, who) { const s = f.cr; if (!s) return `${who} flipped`; const got = s.to - s.from; return s.to === s.n ? `${who} has every coin right side up` : got ? `${who} got ${got} of ${s.tossed.length}` : `${who} got none of ${s.tossed.length}`; }
 // The thumb's flick and the coins ringing as they go up; as each comes down a bright clink for one that lands right

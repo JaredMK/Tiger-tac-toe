@@ -200,7 +200,7 @@ test('the controls: the deck and the pile to take, a hand card to let go (deck, 
   assert.deepEqual(c, { deck: true, pile: true, d0: false, d1: false, d2: false });
 });
 
-test('the miniature: public alone (the same from the hidden square as from the full one), a picture of the table with each hand as backs', () => {
+test('the miniature: public alone (the same from the hidden square as from the full one), the deck and top discard only', () => {
   const rng = E.makeRng('t31-mini'); let m = E.newMini('t31', rng), p = 'X';
   for (let n = 0; n < 14; n++) {
     const hid = clone(m); hideMini(hid, 0, {});
@@ -208,12 +208,13 @@ test('the miniature: public alone (the same from the hidden square as from the f
     assert.equal(a, b, 'move ' + n);
     const shown = [...a.matchAll(/<i class="tcd[^"]* su([SHDC])"><b>([^<]+)<\/b>/g)].map(x => (x[2] === '10' ? 'T' : x[2]) + x[1]);
     assert.deepEqual(shown, m.pile.slice(-1), 'the one face on the board is the pile\'s top card');
-    assert.equal((a.match(/tt31b X/g) || []).length, m.hand.X.length); assert.equal((a.match(/tt31b O/g) || []).length, m.hand.O.length);
+    assert.equal((a.match(/class="tcd cdb/g) || []).length, 1, 'only the deck appears face down');
     assert.ok(!/\d+\/30|>\d\d<\/span>/.test(a), 'no score on the board');
     const r = E.applyMove(m, p, E.localBest(pv(m, p), p, rng, {}, { level: 'easy' }).move, rng);
     if (r.outcome === 'win') break;
     if (!r.again) p = other(p);
   }
+  assert.match(V.miniature({ ...m, pile: [] }, false), /class="tcd tt31e"/, 'an empty discard keeps its place');
   // a square from before the rework (as a claimed one may still be in a match under way): drawn without a throw
   const old = { type: 't31', v: 1, hand: { X: ['2C', '3H', '4D'], O: ['5C', '6H', '9D'] }, pile: { X: ['9C'], O: ['8C'] }, deckN: { X: 1, O: 1 }, held: null, turns: { X: 0, O: 0 }, last: null };
   assert.ok(V.miniature(old, false).includes('tt31w'));

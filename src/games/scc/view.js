@@ -110,7 +110,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   g = sccTable(mini, a, { view, locked, turn, zoom: state.zoom, done: a ? null : d, won: !!fresh }); return g;
 }
 // The miniature: each player's ship on the water, the mast standing on the deck and the sail over the hull's right half
-// (beside the cargo hold, which fills toward the target).
+// (beside the cargo hold, which fills toward the target). The exact cargo goes below each hull.
 export function miniature(mini, final) {
   const T = sccCfg(mini).target;
   const ship = (p, x) => {
@@ -119,7 +119,8 @@ export function miniature(mini, final) {
       + `<rect class="tscch" x="6" y="31" width="13" height="13" rx="1.5"/><rect class="tsccf" x="6" y="${(44 - hh).toFixed(2)}" width="13" height="${hh.toFixed(2)}" rx="1.5"/>`
       + `<path class="tsccb" d="M2 44h40l-6 9H8z"/></g>`;
   };
-  return `<div class="tscc" aria-label="Ship, Captain and Crew: X ${mini.score.X}, O ${mini.score.O} of ${T}"><svg viewBox="0 0 96 60" aria-hidden="true"><path class="tsccw" d="M0 54q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0V60H0z"/>${ship('X', 2)}${ship('O', 50)}</svg></div>`;
+  const totals = ['X', 'O'].map(p => `<span><b class="${p}">${p}</b>${mini.score[p]}</span>`).join('');
+  return `<div class="tscc" aria-label="Ship, Captain and Crew: X ${mini.score.X}, O ${mini.score.O} of ${T}"><svg viewBox="0 0 96 60" aria-hidden="true"><path class="tsccw" d="M0 54q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0V60H0z"/>${ship('X', 2)}${ship('O', 50)}</svg><div class="tswn" aria-hidden="true">${totals}</div></div>`;
 }
 // The line under the game's name while the turn is held to the square (ui/mini.js heldSub): the turn under way, or
 // (with "Go again on success" on) a score that keeps the turn.

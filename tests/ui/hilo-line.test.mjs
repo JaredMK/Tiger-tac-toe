@@ -42,9 +42,12 @@ test('a guess: its pin flies from its key to the line, the ruled-out side sweeps
   assert.deepEqual(key(html, 13), ['', ' disabled'], 'still possible (the pad locked while the move plays)');
   assert.match(html, /<b class="cnt" data-from="1" data-delay="\d+" data-ms="\d+">13<\/b><span>and<\/span><b>30<\/b>/, 'the bound that moved counts over as the line closes');
   assert.match(html, /class="guess fresh"><b class="X hn">Xena<\/b> said <b class="n">12<\/b><span class="arrow up">▲<\/span><b class="hres">Higher!<\/b>/);
-  assert.match(html, /class="hlives X" aria-label="X: 4 guesses left"><i class="hlh">(<i class="on"><svg[^]*?<\/i>){4}<i class="use"><svg/, 'the guess spent, its heart breaking');
-  assert.match(html, /<div class="hlcap">Guesses left<\/div>/, 'labelled, never bare dots');
-  assert.match(html, /<b class="hlc">4<\/b>/, 'the count beside the hearts');
+  assert.match(html, /<div class="hlcap">Guesses left<\/div>/);
+  for (const display of [html, V.miniature(state.squares[0].mini, false)]) {
+    assert.match(display, /class="gleft" aria-label="X: 4 guesses left">4</);
+    assert.match(display, /class="gleft" aria-label="O: 5 guesses left">5</);
+    assert.doesNotMatch(display, /hlives|class="hlh"/);
+  }
   assert.doesNotMatch(html, /hlnum|number was/, 'the number stays out of the page');
   const snd = moveSounds(state.flash).map(s => s[0]);
   assert.deepEqual(snd, ['hiloBlip', 'higher']); assert.ok(RESULT_SOUNDS.has('higher') && RESULT_SOUNDS.has('lower'), 'the answer buzzes as a result');
@@ -76,6 +79,8 @@ test('found: the line closes onto the number and the card says it; the last gues
   const r = E.playMove(state, 0, 15, E.makeRng('g')); assert.ok(r.ok);
   const out = renderMini(state.squares[0]);
   assert.match(out, /class="guess fresh"><b class="n X">15<\/b><span class="arrow up">▲<\/span><b class="hres">Higher!<\/b><span class="hout">No guesses left<\/span>/);
+  assert.match(out, /aria-label="X: 0 guesses left">0</);
+  assert.match(V.miniature(m2, false), /aria-label="O: 1 guess left">1</);
   assert.doesNotMatch(out, /number was|hlnum/, 'the number stays hidden while the result plays');
   assert.equal(V.miniature(m2, false).includes('29'), false, 'and out of the miniature');
 });

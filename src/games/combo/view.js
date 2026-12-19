@@ -186,16 +186,20 @@ const replaySynth = m => {
   return out;
 };
 export const replay = { input: replayInput, synth: replaySynth };
-// The miniature: five little dice over the two combo cards (each a band in its player's colour with their mark and
-// its six cells, a claimed one filled in their colour), X's on the left, O's on the right.
+// One slot per claim needed to win. The full cards in the square show which categories were claimed.
 const MINI_PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
 export function miniature(mini, final) {
   const goal = tune(mini).goal;
   const shown = mini.cur && mini.cur.dice && mini.cur.dice.length === 5 ? mini.cur.dice : [1, 2, 3, 4, 5];   // (the dice of the move under way; else a row of dice as the game's picture)
   const dice = shown.map((v, i) => { const x = 12 + i * 19; return `<rect class="tcmbd" x="${x - 7}" y="2" width="14" height="14" rx="3.4"/>${(MINI_PIPS[v] || []).map(([dx, dy]) => `<circle class="tcmbp" cx="${x + dx * 3.6}" cy="${9 + dy * 3.6}" r="1.45"/>`).join('')}`; }).join('');
   const cardOf = (p, x) => {
-    const cells = COMBO.kinds.map((k, i) => `<rect class="tcmbc${mini.claimed[p].includes(k) ? ' on' : ''}" x="${x + 3.5 + (i % 3) * 13.4}" y="${39 + Math.floor(i / 3) * 12.5}" width="10.6" height="9.6" rx="2"/>`).join('');
-    return `<g class="tcmbk ${p}"><rect class="tcmbb" x="${x}" y="22" width="45" height="44" rx="5"/><path class="tcmbh" d="M${x} 36V27a5 5 0 0 1 5-5h35a5 5 0 0 1 5 5v9z"/><g transform="translate(${x + 22.5} 29)">${markSvgG(p, 4.3)}</g>${cells}</g>`;
+    const cols = goal <= 3 ? goal : Math.ceil(goal / 2);
+    const cells = Array.from({ length: goal }, (_, i) => {
+      const row = Math.floor(i / cols), count = Math.min(cols, goal - row * cols);
+      const left = x + 17.2 + (i % cols - (count - 1) / 2) * 13.4;
+      return `<rect class="tcmbc${i < mini.claimed[p].length ? ' on' : ''}" x="${left.toFixed(1)}" y="${goal <= 3 ? 44 : 39 + row * 12.5}" width="10.6" height="${goal <= 3 ? 12 : 9.6}" rx="2"/>`;
+    }).join('');
+    return `<g class="tcmbk ${p}"><rect class="tcmbb" x="${x}" y="22" width="45" height="${goal <= 3 ? 42 : 44}" rx="5"/><path class="tcmbh" d="M${x} 36V27a5 5 0 0 1 5-5h35a5 5 0 0 1 5 5v9z"/><g transform="translate(${x + 22.5} 29)">${markSvgG(p, 4.3)}</g>${cells}</g>`;
   };
   return `<div class="tcmb" aria-label="Dice Combo: X ${mini.claimed.X.length}, O ${mini.claimed.O.length} of ${goal} combos"><svg viewBox="0 0 100 68" aria-hidden="true">${dice}${cardOf('X', 2)}${cardOf('O', 53)}</svg></div>`;
 }

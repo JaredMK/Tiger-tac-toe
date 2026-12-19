@@ -5,6 +5,10 @@ import { N } from './app.js';
 // a move only appears once its cards or its spin have played out.
 export const lateAt = (cls, t, how = 'appear') => `class="${cls}${t != null ? ' ' + how : ''}"${t != null ? ` style="--t:${Math.round(t)}ms"` : ''}`;
 export const arcTally = (p, o, inner, extra) => `<div class="ctal ${p}${!o.view && o.turn === p ? ' now' : ''}"><b class="${p} tnm">${N(p)}</b>${extra || ''}${inner}</div>`;
+// Five Letters and Higher/Lower: spending the last guess only closes this player's input.
+const guessCount = (p, n) => `<b class="gleft" aria-label="${p}: ${n} guess${n === 1 ? '' : 'es'} left">${n}</b>`;
+export const guessTallies = (mini, left, opts) => `<div class="ctals hleft">${['X', 'O'].map(p => arcTally(p, opts, guessCount(p, left(mini, p)))).join('')}</div>`;
+export const miniGuesses = (mini, left) => `<span class="tguesses">${['X', 'O'].map(p => `<span><b class="${p}">${p}</b>${guessCount(p, left(mini, p))}</span>`).join('')}</span>`;
 // A tally's gauge (December 2026: Risky Rolls' behaviour for every game with a score gauge): the banked fill, `now` of
 // `goal` (from `was`, eased over `ms` at `at` when it has just changed), solid as points are secured; and, for points
 // that can still be lost (a push-your-luck pot, a hand or a word not yet played), a PENDING segment beyond it, striped in

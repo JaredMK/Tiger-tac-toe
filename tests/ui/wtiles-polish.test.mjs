@@ -146,3 +146,15 @@ test('the 11x11 board (December 2026): 121 squares in an 11-wide grid, its premi
     assert.ok(m.score.X > 0);
   } finally { E.setTune('wtiles', { size: 7 }); }
 });
+
+test('Word Tiles miniature shows close three-digit totals and keeps tile ownership visible', () => {
+  const m = E.newMini('wtiles', E.makeRng('wt-totals'));
+  m.tune = { target: 150 }; m.score = { X: 146, O: 145 };
+  m.board[24] = 'A'; m.own[24] = 'X';
+  m.board[25] = 'T'; m.own[25] = 'O';
+  const html = V.miniature(m, false);
+  assert.match(html, /X<\/b><span>146<\/span>/);
+  assert.match(html, /O<\/b><span>145<\/span>/);
+  assert.match(html, /class="twc on oX"/);
+  assert.match(html, /class="twc on oO"/);
+});

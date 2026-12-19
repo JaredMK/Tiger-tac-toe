@@ -1,8 +1,6 @@
 // Race mode on the page (core/race.js, rv 2), Find the Pair: the square's screen is two boards (ui/race.js raceBoards):
-// this phone's own cards large (turned back down after a flip: a memory game), the other player's smaller under it with
-// every card they have turned face up and their newest two turning as they land; the first card picked shows on the
-// picker's board; no layout of an open square in the markup; the miniature each player's cards turned and pairs seen; a
-// claimed square's review shows both layouts.
+// both turn cards back down after the live flip. The board miniature never marks seen cards while the square is open.
+// A claimed square's review shows both layouts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -38,7 +36,7 @@ const upCards = html => [...mainOf(html).matchAll(/<button class="mc (up|down)[^
 const oppUp = html => [...oppOf(html).matchAll(/<i class="(up|dn)[^"]*"[^>]*>/g)].map((x, i) => (x[1] === 'up' ? i : -1)).filter(i => i >= 0);
 const faceCount = html => (html.match(/<svg viewBox="0 0 24 24" fill="#/g) || []).length;
 
-test('race: two boards, ours face down with the controls, theirs with every card they turned face up; no layout of an open square', () => {
+test('race: two boards, both face down between flips; no layout of an open square', () => {
   const m = raceMatch();
   const [a, b] = twoOthers(m.tg.O); E.applyMove(m, 'O', [a, b], E.makeRng('a'));
   const [c, d] = twoOthers(m.tg.X); E.applyMove(m, 'X', [c, d], E.makeRng('b'));
@@ -46,8 +44,8 @@ test('race: two boards, ours face down with the controls, theirs with every card
   assert.match(html, /class="rboards mrb"/);
   assert.deepEqual(upCards(html), [], 'ours turned back down: a memory game');
   assert.equal((mainOf(html).match(/data-act="pick"/g) || []).length, 9);
-  assert.deepEqual(oppUp(html), [a, b].sort((x, y) => x - y), "their turned cards face up on theirs"); assert.doesNotMatch(oppOf(html), /data-act=/);
-  assert.equal(faceCount(mainOf(html)), 0, 'no face on ours'); assert.equal(faceCount(oppOf(html)), 2, 'their two faces');
+  assert.deepEqual(oppUp(html), [], 'their cards turn back down too'); assert.doesNotMatch(oppOf(html), /data-act=/);
+  assert.equal(faceCount(mainOf(html)), 0, 'no face on ours'); assert.equal(faceCount(oppOf(html)), 0, 'no face on theirs');
   assert.match(html, /class="rnote">1 flip</);
 });
 
@@ -63,7 +61,7 @@ test('race: their flip turns up on their board; ours flips on ours; our first ca
   state.pick = 4; state.pickSq = 0;
   html = renderMini(state.squares[0]);
   assert.deepEqual(upCards(html), [4], 'our pick shows on ours'); assert.match(mainOf(html), /class="mc up pick flipup"/);
-  assert.equal(faceCount(oppOf(html)), 2, 'theirs as it was');
+  assert.equal(faceCount(oppOf(html)), 0, 'no old flip to consult');
   state.pick = null; state.pickSq = null;
   const [c, d] = twoOthers(m.tg.X);
   assert.ok(E.playMove(state, 0, [c, d], E.makeRng('x')).ok);
@@ -75,25 +73,34 @@ test('race: their flip turns up on their board; ours flips on ours; our first ca
   assert.equal(pub.tg, undefined); assert.deepEqual(pub.up, Object.assign({ i: 7 }, m.tg.O[7]));
   state.squares[0].mini = pub;
   html = renderMini(state.squares[0]);
-  assert.ok(oppUp(html).includes(7), 'their pick up on theirs'); assert.deepEqual(upCards(html), [], 'not on ours');
+  assert.deepEqual(oppUp(html), [7], 'only their current pick is up'); assert.deepEqual(upCards(html), [], 'not on ours');
   state.squares[0].mini = m; state.pick = null; state.pickSq = null; state.turn = 'X';
 });
 
-test('race: the miniature is each player\'s cards turned and pairs seen (public: the same from the hidden square); the review shows both layouts', () => {
+test('race: earlier cards and pairs leave no hints in the miniature. The review shows both layouts', () => {
   const m = raceMatch('memory-race-3');
-  E.applyMove(m, 'X', twoOthers(m.tg.X), E.makeRng('a'));
+  const mini = V.miniature(m, false);
+  for (const p of ['X', 'O']) {
+    const [a, b] = pairIn(m.tg[p]), [c, d] = twoOthers(m.tg[p], [a, b]);
+    E.applyMove(m, p, [a, c], E.makeRng('a'));
+    E.applyMove(m, p, [b, d], E.makeRng('b'));
+  }
+  assert.equal(V.miniature(m, false), mini, 'even seeing both cards of a pair leaves no position or count hint');
+  const open = renderMini(state.squares[0]);
+  assert.equal(faceCount(open), 0);
+  assert.doesNotMatch(open, /cards seen|pairs? seen/);
   state.screen = 'board'; state.zoom = null;
   const board = renderBoard(), sq = board.slice(board.indexOf('<button class="sq'), board.indexOf('</button>'));
   assert.match(sq, /class="trace2 tmemr2"/); assert.equal((sq.match(/class="tmem2 [XO]"/g) || []).length, 2);
-  const mini = V.miniature(m, false), half = p => mini.slice(mini.indexOf(`class="tmem2 ${p}"`)).split('</svg>')[0];
-  assert.equal((half('X').match(/class="sn"/g) || []).length, 2, 'X: two cards turned'); assert.equal((half('O').match(/class="sn"|class="pr"/g) || []).length, 0);
+  assert.equal((mini.match(/<rect /g) || []).length, 18);
+  assert.doesNotMatch(mini, /class="sn"|class="pr"|cards seen|pairs? seen/);
   const hidden = JSON.parse(JSON.stringify(m)); hideMini(hidden, 0, state);
   assert.equal(V.miniature(hidden, false), mini, 'public information only');
-  // X turns up both cards of its pair: solid, the pip filled; claimed: both layouts face up in the review
+  // X turns up both cards of its pair: only the winning pair is marked; claimed: both layouts face up in the review
   E.applyMove(m, 'X', pairIn(m.tg.X), E.makeRng('w'));
   m.winCells = pairIn(m.tg.X);
   const won = V.miniature(m, true);
-  assert.equal((won.slice(0, won.indexOf('tmem2 O')).match(/class="pr"/g) || []).length, 2); assert.match(won, /circle class="on"/);
+  assert.equal((won.slice(0, won.indexOf('tmem2 O')).match(/class="pr"/g) || []).length, 2); assert.doesNotMatch(won.slice(won.indexOf('tmem2 O')), /class="pr"/);
   state.squares[0].owner = 'X'; state.screen = 'mini'; state.zoom = 0;
   const review = renderMini(state.squares[0]);
   assert.equal(upCards(review).length, 9, 'our layout face up'); assert.equal(oppUp(review).length, 9, 'theirs too');

@@ -153,9 +153,6 @@ b.X { color: var(--x); } b.O { color: var(--o); }
 .twr i.g { background: var(--green); box-shadow: none; color: #fff; }
 .twr i.y { background: var(--clue); box-shadow: none; color: #1a1a1a; }
 .twr i.x { background: var(--line); box-shadow: none; color: var(--muted); }
-.twp { display: flex; align-items: center; gap: 1.5cqw; margin-top: 1cqw; }
-.twp b { font-family: var(--font-display); font-weight: 400; font-size: 7cqw; line-height: 1; } .twp b.X { color: var(--x); } .twp b.O { color: #b88a00; margin-left: 2cqw; }
-.twp .hpips { gap: .8cqw; } .twp .hpips i { width: 3.6cqw; height: 3.6cqw; border-width: .6cqw; }
 .tw small, .thg small, .thilo small { font-size: 8cqw; color: var(--muted); font-weight: 700; line-height: 1.2; }
 .thg { display: flex; flex-direction: column; align-items: center; gap: 3cqw; }
 .thg .hw { display: flex; gap: 1.2cqw; --tw: min(12cqw, calc(82cqw / var(--n))); }
@@ -335,13 +332,11 @@ main.scr.mini:has(.fing), main.scr.mini:has(.fing) * { touch-action: none; -webk
 .g-wordle .wcur .notice { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(100% + 1px); width: max-content; max-width: 100%; margin: 0 auto; white-space: nowrap; }
 .wrow.cur .wby.wnext { opacity: .45; }   /* whose guess the row being typed is */
 .g-wordle .key[data-act="enter"]:not(:disabled) { background: var(--ink); color: var(--paper); }   /* five letters in: Enter is the thing to press */
-@media (max-width: 340px) { .g-wordle .hleft { gap: 6px; } .g-wordle .hleft > span { gap: 4px; } .g-wordle .hleft .hpips { gap: 2px; } .g-wordle .hleft .hpips i { width: 10px; height: 10px; } }   /* a narrow phone: smaller dots, so each name keeps its room */
-/* Five Letters' guesses left, as Higher/Lower's (December 2026): a "Guesses left" caption over the tallies' hearts, its one
+@media (max-width: 340px) { .g-wordle .hleft { gap: 6px; } }
+/* Five Letters' guesses left, as Higher/Lower's (December 2026): a "Guesses left" caption over the counts, its one
    line also the last-guess warning and "Out of guesses here." (wordle/view.js caption), so nothing moves as it changes */
 .g-wordle .hlwrap { flex: none; display: flex; flex-direction: column; gap: 2px; }
 .g-wordle .hlcap { height: 16px; text-align: center; font-weight: 700; font-size: 14px; line-height: 16px; color: var(--ink); white-space: nowrap; }
-.twp > span { display: inline-flex; align-items: center; gap: 1cqw; }
-.twp .hlives { gap: 0; } .twp .hlh { gap: .6cqw; } .twp .hlh i { width: 5cqw; height: 4.6cqw; } .twp .hlh i.off::after { width: 5cqw; height: 1px; } .twp .hlc { display: none; }   /* (the miniature: the hearts alone) */
 @keyframes wtin { from { transform: scale(.7); } 60% { transform: scale(1.12); } to { transform: scale(1); } }
 @keyframes wdance { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-36%) scale(1.04); } 70% { transform: translateY(5%) scale(1.03, .95); } }
 @keyframes wkeyin { 50% { transform: scale(1.14); } }
@@ -3170,8 +3165,14 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .shbox.live .shtap:focus-visible { outline: 3px solid var(--ink); outline-offset: -4px; }
 /* its miniature: the cups and the ball, each player's level as cups filling in */
 .tatt.shm { display: block; width: 100%; } .tatt.shm svg { width: 100%; } .tatt.shm g { stroke: var(--ink); } .tatt.shm path { fill: var(--sea); } .tatt.shm circle { fill: var(--green); }
-.tart.tshellw { gap: 3cqw; width: 94cqw; padding-right: 6cqw; box-sizing: border-box; } .tart.tshellw .tpic { width: 40cqw; } .tart.tshellw .tpip { gap: 5cqw; }   /* (clear of the leader's pip on the square's right edge) */
-.tshellw .tr { gap: 1.2cqw; } .tshellw .tr b { width: 8.5cqw; } .tshellw .tr u { display: block; flex: none; width: min(9.5cqw, calc(30cqw / var(--n, 3))); text-decoration: none; }
+/* Shell Game and multi-goal Pool Soccer reserve the full mark and gaps before sharing the row among the cups or goals. */
+.thumb .tart.tshellw { width: 96cqw; padding-right: 0; gap: 2cqw; }
+.thumb .tart.tshellw .tpic { width: 32cqw; }
+.thumb :is(.tshellw, .tpsw) .tpip .tr { gap: 1.2cqw; --slot: min(9.5cqw, calc((100% - max(16px, 12cqw) - var(--n) * 1.2cqw) / var(--n))); }
+.thumb .tshellw .tpip .tr u { width: var(--slot); }
+.thumb .tpsw .tpip .tr i { width: var(--slot); height: auto; aspect-ratio: 1; border-width: 1cqw; }
+.tart.tshellw .tpip { gap: 5cqw; }
+.tshellw .tr { gap: 1.2cqw; } .tshellw .tr b { width: 8.5cqw; } .tshellw .tr u { display: block; flex: none; text-decoration: none; }
 .tshellw .tr u svg { display: block; width: 100%; height: auto; overflow: visible; }
 .tshellw .tr u path { fill: var(--paper); stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
 .tshellw .tr.X u.on path { fill: var(--x); } .tshellw .tr.O u.on path { fill: var(--o); }
@@ -3466,8 +3467,8 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 /* Pips that always fit (November 2026, the board's fit check, scripts/check-miniature-fit.js): a row is its mark and --pb, the pips' room
    (pips and their gaps, split .76/.24), however many pips the game's settings ask for (Home Run Heroes, Target Practice, Glass Bridge,
    Block Drop, Rock Paper Scissors, Echo, Mahjong: each one's picture P and --pb kept to P + 3cqw + the mark's 16px + --pb within the 92cqw of .tart). */
-.tart:is(.thrw, .ttpw, .tgbw, .tbdw, .trpsw, .techow, .tmjw) .tpip .tr { --pw: min(9cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .76)); gap: min(2.6cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .24)); }
-.tart:is(.thrw, .ttpw, .tgbw, .tbdw, .trpsw, .techow, .tmjw) .tpip i { border-width: min(1.3cqw, calc(var(--pw) * .2)); }
+.tart:is(.thrw, .ttpw, .tbdw, .trpsw, .techow, .tmjw) .tpip .tr { --pw: min(9cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .76)); gap: min(2.6cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .24)); }
+.tart:is(.thrw, .ttpw, .tbdw, .trpsw, .techow, .tmjw) .tpip i { border-width: min(1.3cqw, calc(var(--pw) * .2)); }
 .ttok circle { stroke: var(--ink); stroke-width: 1.6; } .ttok.X circle { fill: var(--x); } .ttok.O circle { fill: var(--o); }
 .ttok text { fill: #fff; font-weight: 900; text-anchor: middle; font-family: var(--font-text); } .ttok.O text { fill: var(--ink); }
 .tfin .a { fill: var(--ink); } .tfin .b { fill: var(--paper); }
@@ -3539,7 +3540,6 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .thl svg { width: 100%; height: auto; display: block; overflow: visible; } .thl .rail { fill: var(--panel-2); stroke: var(--ink); stroke-width: 1.5; } .thl .open { fill: var(--sea); stroke: var(--ink); stroke-width: 1.5; }
 .thl .tk { stroke-width: 2.2; stroke-linecap: round; } .thl .tk.X { stroke: var(--x); } .thl .tk.O { stroke: var(--o); }
 .thl b { font: 400 13cqw/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: .02em; padding-top: 1cqw; }
-.thl .thpips { margin-top: 0; }
 /* Trivia: the question card */
 .tqc { width: 26cqw; aspect-ratio: .78; border-radius: 3cqw; border: 1.2cqw solid var(--ink); background: #fff; display: grid; place-items: center; color: var(--ink); } .tqc svg { width: 70%; height: 70%; }
 .tqc.tqdn { background: repeating-linear-gradient(45deg, var(--sea) 0 3cqw, var(--sea-2) 3cqw 6cqw); box-shadow: inset 0 0 0 1cqw var(--paper); color: #fff; } .tqc.tqdn svg { filter: drop-shadow(0 .6cqw 0 var(--ink)); }   /* Trivia's card face down: its patterned back */
@@ -3606,15 +3606,6 @@ svg.d8 text { font-family: var(--font-display); font-size: 30px; fill: var(--ink
 .g-hilo .pad button { height: clamp(30px, calc((var(--gh) - 250px) / 4 - 8px), 52px); }
 .g-hilo.t30 .pad button { height: clamp(28px, calc((var(--gh) - 228px) / 5 - 7px), 46px); }
 .ctals.hleft { flex: none; }   /* the guesses left: the shared tallies (ui/progress.js arcTally), as every game's (the art audit: it was a bare strip of dots) */
-.thpips b.X { color: var(--x); } .thpips b.O { color: #b88a00; }
-.hpips { display: inline-flex; gap: 3px; font-style: normal; flex: none; }
-.hpips i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); background: transparent; box-sizing: border-box; }
-.hpips.X i.on { background: var(--x); } .hpips.O i.on { background: var(--o); }
-.thpips { display: flex; flex-direction: column; align-items: center; gap: 2cqw; margin-top: 2cqw; }
-.thpips > span { display: flex; align-items: center; gap: 2cqw; }
-.thpips b { font-family: var(--font-display); font-weight: 400; font-size: 8cqw; display: inline; line-height: 1; }
-.thpips .hpips { gap: 1.5cqw; }
-.thpips .hpips i { width: 7cqw; height: 7cqw; border-width: 1.2px; }
 
 /* ---- Roads' honeycomb: the hexagons' faces under the edges (the layers above as before: grey never over a road) ---- */
 .rcell { fill: #f3e9d2; stroke: none; }
@@ -4042,12 +4033,14 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .domtile.sel { transform: translateY(-7px); } .domtile.sel .dface { fill: var(--o-soft); stroke-width: .13; }
 .domhand.two { height: auto; padding: 0; align-content: flex-start; --tw: min(42px, calc((100cqw - (var(--cols) - 1) * 6px) / var(--cols))); } .domhand .dhn { width: 100%; text-align: center; font-size: var(--txt-min); font-weight: 800; line-height: 1; margin-bottom: -2px; } .domhand .dhn b { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .dhempty { display: block; width: 100%; height: calc(var(--tw) / 2); }
-.tdoms .tpic { width: 40cqw; } .tdom { width: 100%; height: auto; display: block; overflow: visible; }   /* the miniature: the last six tiles of the line snaking down three rows, each player's stack and count */
+/* Dominoes: both playable ends, plus the public hand sizes. The stacks give way to two-digit counts. */
+.tart.tdoms { width: 96cqw; }
+.tart.tdoms .tpic { width: 52cqw; flex-shrink: 1; min-width: 0; padding: 2.2cqw 1.6cqw; border-radius: 4.5cqw; background: var(--felt-green); border: 1.4cqw solid var(--ink); }
 .tdom .dempty { fill: none; stroke: rgba(255, 255, 255, .6); stroke-width: .08; stroke-dasharray: .22 .16; }
-.tart.tdoms .tpic { box-sizing: border-box; padding: 2.2cqw 1.6cqw; border-radius: 4.5cqw; background: var(--felt-green); border: 1.4cqw solid var(--ink); }   /* (the polish sweep: the line on its felt) */
-.tdom .dshd { display: none; }
-.tdoms .tpip { width: 48cqw; gap: 4cqw; } .tpip .tr.tdr { gap: 2.5cqw; } .tpip .tr.tdr b { width: 9cqw; }
-.tpip .tr i.tdstk { display: block; height: 12cqw; width: calc(var(--n) * 8cqw - 1.5cqw); border: 0; border-radius: 1.5cqw; background: repeating-linear-gradient(90deg, var(--sea) 0 6.5cqw, var(--ink) 6.5cqw 8cqw); box-shadow: 0 0 0 1.2cqw var(--ink); } .tpip .tr i.tdstk[style="--n:0"] { display: none; }
+.tdoms .tpip { min-width: min-content; }
+.tpip .tr.tdr { gap: 2cqw; }
+.tpip .tr i.tdstk { display: block; flex-shrink: 1; min-width: 5cqw; max-width: 14cqw; height: 12cqw; width: calc(var(--n) * 6.5cqw - 1.5cqw); border: 0; border-radius: 1.5cqw; background: linear-gradient(90deg, var(--sea) 76%, var(--ink) 76%) 0 0 / calc(100% / var(--n)) 100%; box-shadow: 0 0 0 1.2cqw var(--ink); }
+.tpip .tr i.tdstk[style="--n:0"] { display: none; }
 .tdn { font-size: 10cqw; font-weight: 800; font-variant-numeric: tabular-nums; margin-left: auto; }
 /* ---- Bingo (bingo, November 2026; its polish pass the same month): the two cards side by side (sized by the room, width and height; each a header band in its owner's colour over its grid), the number tracker, the tray (the cage, the rail, Pick numbers, the drawn balls rolling out), a call's flight, stamp and a line struck through (rules.js BINGOT/BINGOD, bingoTimes, bingoDrawTimes); the miniature's two tiny cards. Every animation's resting state is its end (reduced motion: nothing moves, everything is there). ---- */
 .g-bingo { --pc: var(--x); --pct: #fff; } .g-bingo.pc-O { --pc: var(--o); --pct: var(--ink); }   /* the mover's colour: Pick numbers, the crank's knob, the ring round a ball that can be called */
@@ -4458,6 +4451,11 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .tbus { gap: 3.5cqw; } .tbus .tr { gap: 2cqw; } .tbus .tr b.X, .tbus .tr b.O { width: max(16px, 12cqw); height: max(16px, 12cqw); font-size: max(16px, 12cqw); margin-right: 1cqw; }   /* (the polish sweep: no bus on top; each player's own bus stands at the stop they are on, the stops larger) */
 .tbus .tcd { width: 16cqw; height: 22cqw; border-radius: 2.4cqw; } .tbus .tcd.tsuit svg { width: 11cqw; height: 11cqw; }
 .tbus .tcd.tbat { border-style: solid; border-color: var(--ink); } .tbus .tcd.tbat svg { width: 14cqw; height: 8.4cqw; overflow: visible; }
+/* Ride the Bus: show only the rank until the suit call. */
+.tbus .tbrank { grid-template-columns: 100%; }
+.tbus .tbrank svg { display: none; }
+.tbus .tbrank b { width: auto; font: 400 var(--mt)/1 var(--font-display); color: var(--ink); padding-top: .12em; }
+.tbus .tbrank.ten b { transform: scaleX(.75); }
 .tbus .tbat.X { background: color-mix(in srgb, var(--x) 18%, var(--paper)); } .tbus .tbat.O { background: color-mix(in srgb, var(--o) 30%, var(--paper)); }
 .tbat .bb { stroke: var(--ink); stroke-width: 2.4; } .tbat.X .bb { fill: var(--x); } .tbat.O .bb { fill: var(--o); } .tbat .bw { fill: var(--paper); stroke: var(--ink); stroke-width: 1; } .tbat .bt { fill: var(--ink); }
 .tseq.tnums { justify-content: center; }   /* Patterns: the gap and the two numbers by it */
@@ -4473,13 +4471,19 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .tdice .tmpot { flex: none; width: 15cqw; height: 15cqw; border-radius: 50%; border: 1cqw dashed rgba(255, 255, 255, .7); }
 .tdice .tmpot.on { background: var(--green); border: 1.2cqw solid var(--ink); }
 .tdice .tr { grid-template-columns: auto 1fr auto; font-size: var(--mt); } .tdice .tr b { font-size: .8em; } .tdice .tr span { min-width: 1.3em; padding-top: .12em; }
-.tpip.rlmini { gap: 4cqw; }   /* Little Wheel: the last three spins */
+.tpip.rlmini { gap: 4cqw; width: 91cqw; }
+.rlmini .tmwheel { width: 39cqw; height: auto; }
+.rlmini .rlmcol { flex: 1; }
+.thumb .rlmini .tr { gap: calc(6cqw / var(--n)); }
+.rlmini .tr i { height: auto; aspect-ratio: 1; border-width: min(1.6cqw, calc(4.8cqw / var(--n))); }
+.rlmini .rlzero { position: relative; }
+.rlmini .rlzero svg { display: block; }
+.rlmini .rlzero span { position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%); width: 1.3em; height: 1.3em; border-radius: 50%; font: 400 var(--mt)/1.4 var(--font-display); color: white; background: var(--green); }
 .tpip .tspins i.sp { width: calc(var(--mt) * 1.75); height: calc(var(--mt) * 1.75); font-size: var(--mt); border-width: 1cqw; padding-top: .14em; }
 .tbs .tg.g4 { width: 64cqw; height: 64cqw; } .tship svg { height: 8cqw; }   /* Sea Battle: the ship drawn, no name */
 .tw { gap: 1.2cqw; } .twr { gap: 1cqw; }   /* Five Letters: the latest guess's letters at the floor, the ones before as strips */
 .twr i { width: calc(var(--mt) * 1.2); height: calc(var(--mt) * 1.2); font-size: var(--mt); padding-top: .1em; }
 .twr.tws i { height: 4.5cqw; }
-.twp b { font-size: 10cqw; } .twp .hpips { gap: 1cqw; } .twp .hpips i { width: 5cqw; height: 5cqw; border-width: .8cqw; }
 .tcoin i { --cw: min(17cqw, calc((96cqw - (var(--n, 5) - 1) * 1.5cqw) / var(--n, 5))); width: var(--cw); height: var(--cw); padding: 0; }   /* Coin Flip: each coin's mark drawn */
 .tcoin i svg { width: 78%; height: 78%; display: block; overflow: visible; }
 .tcoin i.X .tmk { stroke: #fff; } .tcoin i.O .tmk { stroke: var(--ink); } .tcoin i.m path { stroke: var(--ink); } .tcoin i.m circle { fill: var(--ink); }
@@ -4503,7 +4507,6 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .tmun .mr { grid-template-columns: auto minmax(0, 1fr) auto; font: 400 var(--mt)/1 var(--font-display); } .tmun .mr b { font-size: .8em; } .tmun .mr span { min-width: 1.3em; padding-top: .12em; }   /* Muncher */
 .tmun .mpic { width: 36cqw; } .tmun .mr { gap: 1.5cqw; } .tmun .mr b { font-size: .7em; } .tmun .mr span { min-width: 1.1em; }
 .twh .trun .tr { grid-template-columns: auto 1fr auto; } .twh .trun .tr b { font-size: calc(var(--mt) * .8); } .twh .trun .tr span { font-size: var(--mt); min-width: 1.3em; padding-top: .12em; }   /* Risky Spins */
-.tdoms .tpic { width: 36cqw; } .tdoms .tpip { width: auto; flex: 1; } .tpip .tr i.tdstk { width: calc(var(--n) * 6.5cqw - 1.5cqw); background: repeating-linear-gradient(90deg, var(--sea) 0 5cqw, var(--ink) 5cqw 6.5cqw); }   /* Dominoes */
 .tdn { font: 400 var(--mt)/1 var(--font-display); padding-top: .12em; }
 .thl b { font-size: var(--mt); }   /* Higher/Lower: the range */
 .board .sq .spot-lab:not(.scv) { left: 3%; right: 3%; padding: 3px 4px 1px; font-size: max(15px, 12.5cqw); line-height: 1.05; max-height: 2.4em; }   /* "Computer plays here" over a space: at the board's floor too, two lines at most */
@@ -4528,7 +4531,6 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .tw.trace .twq > b { font-size: 13cqw; line-height: 1; }
 .tw.trace .twqs { display: flex; flex-direction: column; gap: 1.2cqw; }
 .tw.trace .twr.tws i { width: 10cqw; height: 6cqw; border-radius: 1.2cqw; }
-.tw.trace .twq .hpips { gap: .8cqw; } .tw.trace .twq .hpips i { width: 3.6cqw; height: 3.6cqw; border-width: .6cqw; }
 /* Race mode, Hangman: the other player's blanks (filled ones darkened, no letters) and wrong count in a reserved row; the miniature's two rows of blanks. */
 .g-hang .hopp { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 30px; }
 .g-hang .hopp .hoby { width: 26px; height: 26px; flex: none; display: grid; place-items: center; } .g-hang .hopp .hoby .pc { width: 22px; height: 22px; }
@@ -5023,11 +5025,9 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 @keyframes moppflip { 0% { transform: scaleX(1) scaleY(1); background: var(--sea); box-shadow: inset 0 0 0 1.5px var(--ink); } 49% { transform: scaleX(.04) scaleY(1.12); background: var(--sea); box-shadow: inset 0 0 0 1.5px var(--ink); } 51% { transform: scaleX(.04) scaleY(1.12); } 100% { transform: scaleX(1) scaleY(1); } }
 @keyframes moppface { 0%, 50% { opacity: 0; } 51%, 100% { opacity: 1; } }
 @keyframes mopppair { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.28) rotate(-3deg); } 65% { transform: scale(.96); } }
-.trace2 .tmem2 { width: 100%; height: auto; max-width: 100%; max-height: min(100%, 72cqh); aspect-ratio: 34 / 44; overflow: visible; }   /* (sized by its column's width as well as the height: the two grids never meet) */
+.trace2 .tmem2 { width: 100%; height: auto; max-width: 100%; max-height: min(100%, 72cqh); aspect-ratio: 1; overflow: visible; }   /* (sized by its column's width as well as the height: the two grids never meet) */
 .tmem2 rect { fill: var(--panel-2); stroke: var(--ink); stroke-width: 1.4; }
-.tmem2.X rect.sn { fill: color-mix(in srgb, var(--x) 40%, #fff); } .tmem2.O rect.sn { fill: color-mix(in srgb, var(--o) 40%, #fff); }
 .tmem2.X rect.pr { fill: var(--x); } .tmem2.O rect.pr { fill: var(--o); }
-.tmem2 circle { fill: none; stroke: var(--ink); stroke-width: 1.4; } .tmem2.X circle.on { fill: var(--x); } .tmem2.O circle.on { fill: var(--o); }
 
 /* Race v2: Higher/Lower, Five Letters, Hangman (ui/race.js two boards; their games' views). Each board sizes from its own
    box (both size containers): this phone's large, the other player's smaller under it, its height fixed by .ropp. */
@@ -5096,9 +5096,6 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .g-hilo .guess.fresh .arrow.dn { animation: hlsay .28s .26s cubic-bezier(.3, 1.7, .5, 1) both, bobdn .5s .56s ease-in-out 2; }
 .g-hilo .guess.fresh .hout { animation-delay: .62s; }
 @keyframes hlsay { from { opacity: 0; transform: scale(.3); } }
-.hpips i.use { animation: hpuse .42s .26s cubic-bezier(.4, 0, .2, 1) both; }
-.hpips.X i.use { --pc: var(--x); } .hpips.O i.use { --pc: var(--o); }
-@keyframes hpuse { 0% { background: var(--pc); transform: none; } 45% { background: var(--pc); transform: scale(1.55); } }
 .gwrap .g-hilo .pad button { position: relative; max-height: 72px; }
 .gwrap .g-hilo .pad button:disabled { opacity: 1; box-shadow: none; transform: translateY(3px); color: rgba(22, 18, 16, .6); border-color: rgba(22, 18, 16, .6); }
 .gwrap .g-hilo .pad button.shut { background: repeating-linear-gradient(-55deg, transparent 0 5px, rgba(22, 18, 16, .07) 5px 10px); border: 2.5px dashed rgba(22, 18, 16, .28); color: rgba(22, 18, 16, .3); }
@@ -5116,7 +5113,6 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 @keyframes hlwin { 50% { transform: translateY(3px) scale(1.16); } }
 .g-hilo.tX .pad button:active:not(:disabled) { background: var(--x-soft); } .g-hilo.tO .pad button:active:not(:disabled) { background: var(--o-soft); }
 @media (prefers-reduced-motion: reduce) { .hlhd .hlwas { display: none; } }
-@media (max-width: 340px) { .hleft > span { gap: 4px; } .hleft .hpips { gap: 2px; } .hleft .hpips i { width: 10px; height: 10px; } }   /* a narrow phone: smaller pips, so both names keep their room */
 /* ...in a race: this phone's board has less room (the range on one line), the other player's line smaller */
 .rb-hilo .rmain .g-hilo .range { padding: min(5px, 1cqh) 12px min(8px, 1.6cqh); }
 .rb-hilo .rmain .g-hilo .hlhd { height: min(30px, 9.5cqh); }
@@ -5473,6 +5469,12 @@ button.cmbd { cursor: pointer; } button.cmbd:active .d3 { transform: scale(.93);
 /* the miniature: two ships on the water, each hold filling with cargo */
 .tscc { width: 100%; height: 100%; display: grid; place-items: center; }
 .tscc svg { width: 100%; height: 100%; overflow: visible; }
+/* Ship, Captain & Crew: keep the cargo totals legible even with a two-line title. */
+.tscc { grid-template-rows: minmax(0, 1fr) auto; gap: 1cqw; }
+.tscc svg { min-height: 0; }
+.tscc .tswn { width: 90%; margin: 0; }
+.tscc .tswn span { display: flex; align-items: center; justify-content: center; gap: 2cqw; padding-top: .12em; }
+.tscc .tswn b { font-size: .9em; margin-top: -.12em; }
 .tsccw { fill: var(--sea-2); }
 .tsccb { stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; fill: var(--wood); }
 .tsccm { stroke: var(--ink); stroke-width: 1.8; fill: none; }
@@ -5766,13 +5768,11 @@ button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.b
 .t31c.can .plc { filter: drop-shadow(2px 0 0 var(--paper)) drop-shadow(-2px 0 0 var(--paper)) drop-shadow(0 2px 0 var(--paper)) drop-shadow(0 -2px 0 var(--paper)); transition: transform .12s cubic-bezier(.4, 0, .2, 1); }
 .t31c:not(:disabled):active .plc { transform: translateY(-5px); }
 .t31row .t31dk { --sx: 0px; --sy: -110px; } .t31row .t31pk { --sx: 60px; --sy: -110px; } .t31pile .t31in { --sx: -40px; --sy: 110px; } .t31pile .t31od { --sx: -30px; --sy: -110px; }
-.tart.tt31w { gap: 2.5cqw; width: 96cqw; } .tart.tt31w .tpic { width: 49cqw; } .tart.tt31w .tpip { width: auto; flex: 1; gap: 6cqw; }   /* the miniature: the felt with the deck and the pile's top card, each hand as backs beside its mark */
-.tt31f { display: flex; gap: 2.6cqw; justify-content: center; align-items: center; padding: 4cqw 1.6cqw; border-radius: 5cqw; background: var(--felt-green); border: 1.4cqw solid var(--ink); }
-.tt31f .tcd { width: 20cqw; height: 28cqw; border-width: 1.2cqw; border-radius: 2.6cqw; } .tt31f .tcd b { font-size: var(--mt); line-height: .9; } .tt31f .tcd svg { width: 9cqw; height: 9cqw; }
-.tt31f .tcd.tt31e { background: none; border-style: dashed; border-color: rgba(255, 255, 255, .5); }
-.tt31w .tpip .tr { gap: 2cqw; } .tt31h { display: flex; }
-.tt31h .tcd { width: 8cqw; height: 11cqw; border-width: 1cqw; border-radius: 1.5cqw; } .tt31h .tcd + .tcd { margin-left: -2.4cqw; }
-.tt31h .tcd.X { box-shadow: inset 0 0 0 .7cqw var(--x); } .tt31h .tcd.O { box-shadow: inset 0 0 0 .7cqw var(--o); }
+/* Thirty-One: the deck and the public top discard. */
+.tt31w { width: 76cqw; display: flex; gap: 5cqw; justify-content: center; align-items: center; padding: 3.5cqw 5cqw; border-radius: 5cqw; background: var(--felt-green); border: 1.6cqw solid var(--ink); }
+.tt31w .tcd { width: 27cqw; height: 39cqw; border-width: 1.6cqw; border-radius: 2.6cqw; }
+.tt31w .tcd b { font-size: max(18px, 17cqw); line-height: .9; } .tt31w .tcd svg { width: 14cqw; height: 14cqw; }
+.tt31w .tcd.tt31e { background: none; border-style: dashed; border-color: rgba(255, 255, 255, .5); }
 /* Rummy Lite (rummy; the polish sweep: Thirty-One's sibling): one felt with the other hand as backs at the top, the shared deck and pile, the move's line and this phone's hand (seven cards' room, whatever it holds); melds ringed in their player's colour */
 .g-arc.rmy { gap: 6px; }
 .rmyfelt { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center; justify-items: center; gap: 6px; padding: 10px 4px 12px; background: var(--felt-green); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09); container-type: size; --cw: min(60px, calc((100cqw - 18px) / 7)); --dw: min(84px, 24cqw, 22cqh); --ow: min(32px, calc(var(--cw) * .7)); touch-action: none; }
@@ -5851,9 +5851,14 @@ button.pokc:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px
 .pokpts { display: inline-block; min-width: 1.5em; padding: 4px 8px 1px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--x); color: #fff; font: 400 .85em/1.1 var(--font-display); box-shadow: 0 2px 0 var(--ink); } .pokpts.O { background: var(--o); color: var(--ink); }
 .pok .poknil { font: 700 14px/1 var(--font-text); letter-spacing: 0; opacity: .85; }
 .pokn { display: inline-flex; align-items: baseline; gap: 2px; font-family: var(--font-display); } .pokn small { color: var(--muted); }
-.tart.tpokw .tpic { width: 62cqw; } .tart.tpokw .tpip { gap: 3cqw; }   /* (the cards above the pips, as 21's; the pips sized by how many) */
-.tpokw .tpip .tr { gap: 1.6cqw; } .tpokw .tpip .tr b { margin-right: 1.5cqw; } .tpokw .tpip i { width: min(8.5cqw, calc(66cqw / var(--n))); height: min(8.5cqw, calc(66cqw / var(--n))); border-width: 1.2cqw; }
-.tpok { width: 100%; height: auto; overflow: visible; }
+/* Poker Hands: each scored hand beside its total and progress toward the configured goal. */
+.tpokw { width: 96cqw; display: grid; grid-template-columns: minmax(0, 1fr) min-content; align-items: center; gap: 3cqw; }
+.tpok { width: 100%; height: auto; display: block; }
+.tpokscore { min-width: 34cqw; display: flex; flex-direction: column; gap: 1.4cqw; }
+.tpoknum, .twtnum { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; font: 400 var(--mt)/1 var(--font-display); color: var(--ink); padding-top: .12em; }
+.tpoknum b, .twtnum b { font-size: max(14px, 12cqw); margin-top: -.12em; }
+.tpokbar { height: 5cqw; border: 1px solid var(--ink); border-radius: 3px; background: var(--paper); overflow: hidden; }
+.tpokbar i { display: block; height: 100%; background: var(--x); } .tpokscore.O .tpokbar i { background: var(--o); }
 .tpok .tpokc { fill: #fff; stroke: var(--ink); stroke-width: .8; } .tpok .tpokc.none { fill: none; stroke-dasharray: 2 1.5; opacity: .5; }
 .tpok .tpoks { fill: var(--ink); } .tpok .tpoks.red { fill: var(--suit-h); } .tpok .tpoks.suD { fill: var(--suit-d); } .tpok .tpoks.suC { fill: var(--suit-c); }
 .t31mk.X .tmk { stroke: var(--x); } .t31mk.O .tmk { stroke: var(--o); }   /* Thirty-One: whose hand it is, in their colour */
@@ -6060,13 +6065,12 @@ button.dukd:active .dukf, .dukd.rpress .dukf { scale: .88; }
 .wtg .cbtns .big { height: clamp(46px, 7dvh, 58px); font-size: 18px; white-space: nowrap; padding: 0 4px; } .wtplay b { margin-left: .15em; font-weight: inherit; }
 .wtsteps small { font-size: .8em; margin-left: .35em; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .wtt.stamp, .wtstep, .wtr.sel .wtt { animation: none !important; } .wtwb, .wtstep.on { display: none; } }
-/* the miniature: both boards as blocks, each owner's mark over it and a bar of points under it */
-.thumb svg.twt { width: 94cqw; height: auto; max-height: 76cqh; display: block; overflow: visible; }
+/* Word Tiles: the grid shrinks to leave space for three-digit totals. */
+.twtwrap { width: 96cqw; height: 100%; display: flex; align-items: center; justify-content: center; gap: 3cqw; }
+.thumb svg.twt { width: 58cqw; min-width: 0; height: auto; max-height: 100%; display: block; }
+.twtscores { display: flex; flex-direction: column; gap: 5cqw; }
 .twt .twc { fill: var(--panel-2); } .twt .twc.pl { fill: color-mix(in srgb, var(--sea-2) 45%, #fff); } .twt .twc.pw { fill: color-mix(in srgb, var(--purple) 45%, #fff); }
 .twt .twc.on { fill: var(--panel); stroke: var(--ink); stroke-width: .7; }
-.twt .twb.X .twc.on { fill: var(--x-soft); } .twt .twb.O .twc.on { fill: var(--o-soft); }
-.twt .twbar { fill: none; stroke: var(--ink); stroke-width: .8; } .twt .twb.X .twfill { fill: var(--x); } .twt .twb.O .twfill { fill: var(--o); }
-.twt .twb.X .tmk { stroke: var(--x); } .twt .twb.O .tmk { stroke: var(--o); }
 .wtg .wtbw, .wtg .wtrack, .wtg .wtmid, .wtg .cbtns { width: 100%; align-self: stretch; }   /* (size containers have no width of their own: the column's full width) */
 .twt .twbg { fill: var(--card); stroke: var(--ink); stroke-width: .9; } .twt .twc { fill: var(--stone); }   /* (each miniature board on a backing of its own: the plain squares never melt into the page) */
 .dukc.X { box-shadow: 0 0 0 2.5px var(--x); } .dukc.O { box-shadow: 0 0 0 2.5px var(--o); }   /* Hook-a-Duck's shared pond: each catch ringed in its hooker's colour */
@@ -6199,7 +6203,8 @@ button.gbp { cursor: pointer; touch-action: manipulation; }
 .gbline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .gbline.ok { color: var(--green); } .gbline.no { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .gbj.fallin { display: none; } }
-.tart.tgbw { --pb: 42cqw; } .tgbw .tpic { width: 30cqw; } .tgb { width: 100%; display: block; }
+.thumb > .tgb { width: 88%; height: 92%; display: block; }
+.tgbbank { fill: var(--panel-2); stroke: var(--ink); stroke-width: 1; }
 .tgbp { fill: color-mix(in srgb, var(--sea-2) 70%, #fff); stroke: var(--ink); stroke-width: 1; } 
 .tgbt { stroke: var(--ink); stroke-width: 1; fill: var(--x); } .tgbt.O { fill: var(--o); }
 /* A tally whose figures always take their own line under the name (many pips: the name keeps the whole width). */
@@ -7000,8 +7005,9 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .crline.no { color: rgba(255, 255, 255, .72); } .crline b.X { color: var(--x-soft); } .crline b.O { color: var(--o); }
 .g-cr .crbtn { height: 56px; }
 .g-cr .wtal { gap: 10px; } .g-cr .wbar { width: clamp(70px, 36vw, 170px); height: 14px; } .g-cr .wtal small { min-width: 0; } .g-cr .npts { font-size: 22px; align-items: center; } .g-cr .npts small { font-size: 15px; }   /* the count, "7/10", beside its gauge: a set width (two figures' room), so nothing beside it moves */
-.tcrw.col .tpic { width: 44cqw; } .tcrs { width: 100%; display: block; } .tcrb { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 2; } .tcrl { stroke: var(--ink); stroke-width: 1; opacity: .5; fill: none; stroke-dasharray: 2 2; }
-.tcrc { stroke: var(--ink); stroke-width: 1.1; } .tcrc.X { fill: var(--x); } .tcrc.O { fill: var(--o); } .tcrc.no { fill: var(--glass); opacity: .5; }
+.thumb > svg:is(.tpss, .tbrl, .tcrs) { width: 94%; height: 96%; display: block; }
+.tcrl { stroke: var(--ink); stroke-width: 1; opacity: .5; fill: none; stroke-dasharray: 2 2; }
+.tcrc { stroke: var(--ink); stroke-width: 1.1; } .tcrc.X { fill: var(--x); } .tcrc.O { fill: var(--o); } .tcrs .tcrc.no { fill: var(--paper); stroke-width: 1.7; }
 /* ---------- Fruit Merge (fmerge/view.js): the tallies (drops left as pips, the points), the jar's canvas in the room left, the result line's reserved row ---------- */
 .g-fm { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 6px; }
 .g-fm > * { flex: none; }
@@ -7014,7 +7020,13 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .g-fm .fmtal { justify-content: space-between; gap: 8px; } .g-fm .npts { font-size: 22px; }
 .g-fm .ctal .pips.fmdrops { gap: 3px; } .g-fm .ctal .pips.fmdrops i { width: 12px; height: 12px; border-width: 2px; } .g-fm .ctal .pips.fmdrops.many i { width: 10px; height: 10px; }
 .g-fm .ctal.X .pips.fmdrops i.on { background: var(--x); } .g-fm .ctal.O .pips.fmdrops i.on { background: var(--o); }
-.tfmw .tpic { width: 44cqw; } .tfm { width: 100%; display: block; } .tfmj { fill: var(--glass); } .tfmg { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+/* Fruit Merge: let the jar give way to a long score. Keep the drop rows the same height with two to eight drops. */
+.tart.tfmw .tpic { flex: 1; min-width: 0; }
+.tart.tfmw .tpip { flex: none; width: min-content; gap: 1.4cqw; }
+.tfmw .tfmline { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; font-size: var(--mtn); line-height: 1; font-weight: 900; }
+.tfmw .tfmline svg { width: max(16px, 17cqw); height: max(16px, 17cqw); flex: none; }
+.tfmw .tfmslots { width: 41cqw; height: 10.7cqw; align-self: center; }
+.tfm { width: 100%; display: block; } .tfmj { fill: var(--glass); } .tfmg { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
 .tfk { stroke: var(--ink); stroke-width: 1.6; } .tfk.k0 { fill: #5b7be6; } .tfk.k1 { fill: #d9296b; } .tfk.k2 { fill: #9a5ad6; } .tfk.k3 { fill: #a6d93a; } .tfk.k4 { fill: #f7912a; } .tfk.k5 { fill: #9a6a45; } .tfk.k6 { fill: #ffb394; } .tfk.k7 { fill: #3fae63; }
 /* [/coinrace] */
 /* [gumball] Gumball Guess (src/games/gumball/view.js; its moments are rules.js GUMT, on the game as --coin the quarter
@@ -7310,7 +7322,13 @@ button.nsslot { cursor: pointer; touch-action: manipulation; }
 .nsmark.out { animation: nsout .2s var(--t, 0ms) ease-out both; }
 @keyframes nsout { to { opacity: 0; scale: .8; } }
 @media (prefers-reduced-motion: reduce) { .nstrack.mv, .nsit.mv, .nsg.nw { animation: none; } .nsmark.out { animation: none; opacity: 0; } }
-.tnsw svg { width: 60cqw; display: block; margin: 0 auto; } .tnsb { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; } .tnsf.X { fill: var(--x); } .tnsf.O { fill: var(--o); } .tnsf.S { fill: var(--sea); }
+.tnsw svg { width: 60cqw; display: block; margin: 0 auto; } .tnsb { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; } .tnsf.X { fill: var(--x); } .tnsf.O { fill: var(--o); }
+.tnsorder { display: grid; place-items: center; }
+.tnsorder > * { grid-area: 1/1; }
+.tnsorder svg { width: 81cqw; }
+.tnsorder span { display: grid; justify-items: center; color: var(--ink); line-height: 1; font-weight: 900; }
+.tnsleft { font-size: var(--mtn); font-variant-numeric: tabular-nums; }
+.tnsorder small { font-size: var(--mt); }
 
 /* Trail Race: tallies (rows crossed), the board (an SVG grid with a button over each square the trail may grow
    into), the result line, Undo and Done. */
@@ -7544,8 +7562,8 @@ button.gsc { cursor: pointer; touch-action: none; }
 .pscnum.low { color: #fff; background: var(--purple); }
 .pscclock .tf .pscnum { animation: dnum .32s var(--f, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 .pscline.ok { color: var(--green); } .pscline.no { color: var(--muted); }
-/* the miniature: the pitch with the discs and the ball as dots, beside each player's goals as a bar */
-.tpsw .tpic { width: 37cqw; } svg.tpss { width: 100%; display: block; }
+/* The pitch fills single-goal tiles. Multi-goal tiles show the pitch beside goal markers. */
+.tpsw .tpic { width: 37cqw; }
 .tpsp { fill: #4fae55; stroke: var(--ink); stroke-width: 2; } .tpsn { fill: #fff; stroke: var(--ink); stroke-width: 1.2; } .tpsl { fill: none; stroke: #fff; stroke-width: .9; opacity: .8; }
 .tpsd { stroke: var(--ink); stroke-width: 1; } .tpsd.X { fill: var(--x); } .tpsd.O { fill: var(--o); } .tpsb { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }
 /* [/psoccer] */
@@ -7811,9 +7829,7 @@ button.jgcell { cursor: pointer; touch-action: none; }
 .g-brl .brlbtn { height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .g-brl .brlbtn svg { width: 24px; height: 24px; flex: none; }
 /* the miniature: two little columns of barrels, each player's mark at the height they have reached */
-.tbrlw .tpic { width: 38cqw; } .tbrl { width: 100%; display: block; }
-.tbrb { fill: #c27b3c; stroke: var(--ink); stroke-width: 1.8; } .tbrb.g { fill: #2fb38a; } .tbrh { stroke: #3b3f4a; stroke-width: 1.6; }
-.tbrt { stroke: var(--ink); stroke-width: 1.8; } .tbrt.X { fill: var(--x); } .tbrt.O { fill: var(--o); }
+.tbrl .tbrb { fill: var(--gold); stroke: var(--ink); stroke-width: 1.8; } .tbrh { stroke: #3b3f4a; stroke-width: 1.6; }
 /* [/barrel] */
 /* [hot-potato] Hot Potato (src/games/hot-potato/view.js; its moments are rules.js HPT: toss 620, tick 520, boom 760).
    The square: a table split in two, each half a player's (token, name), the bomb on the holder's half (the middle before
@@ -7979,27 +7995,17 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .tbsfp .X i.on { background: var(--x); } .tbsfp .O i.on { background: var(--o); }
 .tbs.tbsf { flex-direction: row; gap: 4cqw; }
 
-/* Higher/Lower's guesses left (December 2026): hearts and a count under a "Guesses left" caption, never dots (dots
-   elsewhere mean squares won); the caption and the tallies one block, so the pad loses only the caption's line. */
+/* Higher/Lower: group the caption and tallies so the pad stays put as each player guesses. */
 .g-hilo .hlwrap { flex: none; display: flex; flex-direction: column; gap: 2px; }
 .g-hilo .hlcap { text-align: center; font-weight: 700; font-size: 14px; line-height: 16px; color: var(--ink); }
 .g-hilo:not(.t30):has(.hlcap) .pad button { height: clamp(28px, calc((var(--gh) - 268px) / 4 - 8px), 52px); }
 .g-hilo.t30:has(.hlcap) .pad button { height: clamp(26px, calc((var(--gh) - 248px) / 5 - 7px), 46px); }
-.hlives { display: inline-flex; align-items: center; gap: 5px; font-style: normal; flex: none; }
-.hlives .hlh { display: inline-flex; gap: 2px; font-style: normal; }
-.hlives .hlh i { display: block; width: 15px; height: 14px; font-style: normal; position: relative; }
-.hlives .hlh svg { display: block; width: 100%; height: 100%; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.hlives.X .hlh i.on svg { fill: var(--x); } .hlives.O .hlh i.on svg { fill: var(--o); }
-.hlives .hlh i.off svg, .hlives .hlh i.use svg { fill: var(--panel-2); stroke: var(--muted); }
-.hlives .hlh i.off::after, .hlives .hlh i.use::after { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 2px; background: var(--muted); transform: translate(-50%, -50%) rotate(-40deg); border-radius: 1px; }
-.hlives .hlh i.use { animation: hpuse .42s .26s cubic-bezier(.4, 0, .2, 1) both; }
-.hlives .hlc { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1; min-width: .7em; text-align: center; }
-.hlives .hlc.low { color: var(--muted); }   /* (the last guess: quieter, never a player's red) */
+.hleft .gleft { font: 400 20px/1 var(--font-display); color: var(--ink); min-width: 2ch; text-align: center; }
+.tguesses { display: flex; align-items: center; gap: 8cqw; }
+.tguesses > span { display: inline-flex; align-items: center; gap: 2cqw; }
+.tguesses b { font: 400 var(--mtn)/1 var(--font-display); color: var(--ink); padding-top: 0; }
+.tguesses .gleft, .hleft .gleft { position: relative; top: .12em; }   /* centre the display font’s digits beside the marks and names */
 .g-hilo .hist.hwarn { align-content: center; font-weight: 700; color: var(--ink); }
-@media (max-width: 370px) { .hlives .hlh i { width: 12px; height: 11px; } .hlives .hlh { gap: 1px; } .hlives { gap: 3px; } }
-/* the miniature's hearts */
-.thpips .hlives { gap: 1cqw; } .thpips .hlh { gap: .8cqw; } .thpips .hlh i { width: 6.5cqw; height: 6cqw; } .thpips .hlc { font-size: 8cqw; }
-.thpips .hlh i.off::after { width: 6.5cqw; height: 1px; }
 
 /* [paintmix] Paint Mix: tallies, the table (an SVG: the target's chip, the bowl), the result line, the bands' key, the five
    pots, Undo / Clear / Mix. Times from the rules' PMT (set on .g-pm by the view while a mix plays): --tm the swirl's

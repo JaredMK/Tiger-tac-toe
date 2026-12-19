@@ -13,7 +13,6 @@ import { BRIDGE, bridgeBankAt, bridgeSeen } from './rules.js';
 import { N, REDUCED, app, mv } from '../../ui/app.js';
 import { fx, fxAt } from '../../ui/fx.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { tok } from '../../ui/tok.js';
 
 export const ownLine = true;
@@ -97,21 +96,30 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   return `<div class="g-gb${mini.sep ? ' sep' : ''}" style="--hop:${T.hop}ms;--crk:${T.hop + T.crack}ms;--bk:${T.hop + T.crack + T.drop}ms;--dr:${T.drop}ms;--dc:${bridgeBankAt()}ms;--dn:${T.dance}ms"><div class="ctals two">${tal("X")}${tal("O")}</div><div class="gbwrap">${br}</div>${line}</div>`;
 }
 export function heldSub(mini, turn, f, a) { return f ? '' : `<b class="${turn}">${N(turn)}</b> hops again`; }
-// The miniature: the bridge from above (its rows of glass: untried, safe, broken; a dot where each player stands),
-// beside each player's rows crossed as pips.
+// Each bridge shows the runners on the glass or on their starting bank. Only broken panes look different.
 export function miniature(mini, final) {
-  const R = mini.n.length, one = (own, x0, w) => {
-    const seen = own ? mini.seen[own] : mini.seen, h = 56 / R; let out = '';
-    for (let r = 0; r < R; r++) for (let i = 0; i < mini.n[r]; i++) {
-      const cw = w / mini.n[r], x = x0 + i * cw, y = 58 - (r + 1) * h;
-      if (seen[r][i] === 2) continue;   // (a broken pane is gone; one that held looks untried)
-      out += `<rect class="tgbp" x="${(x + 0.8).toFixed(1)}" y="${(y + 0.8).toFixed(1)}" width="${(cw - 1.6).toFixed(1)}" height="${(h - 1.6).toFixed(1)}" rx="1.5"/>`;
-      for (const p of own ? [own] : ['X', 'O']) if (mini.at[p] === r && mini.pos[p] === i) out += `<circle class="tgbt ${p}" cx="${(x + cw / 2 + (own ? 0 : p === 'X' ? -cw * 0.18 : cw * 0.18)).toFixed(1)}" cy="${(y + h / 2).toFixed(1)}" r="${Math.min(3.4, h * 0.34).toFixed(1)}"/>`;
-    }
-    return out;
+  const rows = mini.n.length, height = 47 / rows, base = 49;
+  const one = (players, x, width, seen) => {
+    const bank = `<rect class="tgbbank" x="${x}" y="51" width="${width}" height="9" rx="2"/>`;
+    const panes = mini.n.map((count, row) => {
+      const cell = width / count, y = base - (row + 1) * height;
+      return Array.from({ length: count }, (_, i) => seen[row][i] === 2 ? '' :
+        `<rect class="tgbp" x="${(x + i * cell + 0.8).toFixed(1)}" y="${(y + 0.8).toFixed(1)}" width="${(cell - 1.6).toFixed(1)}" height="${(height - 1.6).toFixed(1)}" rx="1.5"/>`).join('');
+    }).join('');
+    const runners = players.map((p, i) => {
+      const row = mini.at[p];
+      const cell = row < 0 ? width : width / mini.n[row];
+      const offset = players.length === 2 ? Math.min(cell * 0.24, 4) * (i === 0 ? -1 : 1) : 0;
+      const cx = x + (row < 0 ? width / 2 : cell * (mini.pos[p] + 0.5)) + offset;
+      const cy = row < 0 ? 55.5 : base - (row + 0.5) * height;
+      const radius = Math.min(3.5, cell * 0.22, row < 0 ? 3.5 : height * 0.4);
+      return `<circle class="tgbt ${p}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${radius.toFixed(1)}"/>`;
+    }).join('');
+    return bank + panes + runners;
   };
-  const art = `<svg class="tgb" viewBox="0 0 60 60">${mini.sep ? one('X', 2, 26) + one('O', 32, 26) : one(null, 8, 44)}</svg>`;
-  return thumbArt(art, pipRows({ X: mini.at.X + 1, O: mini.at.O + 1 }, R), 'tgbw', `Glass Bridge: X on row ${mini.at.X + 1}, O on row ${mini.at.O + 1} of ${R}`);
+  const art = mini.sep ? one(['X'], 3, 39, mini.seen.X) + one(['O'], 48, 39, mini.seen.O) : one(['X', 'O'], 14, 62, mini.seen);
+  const place = p => mini.at[p] < 0 ? 'at the start' : `on row ${mini.at[p] + 1} of ${rows}`;
+  return `<svg class="tgb" viewBox="0 0 90 62" role="img" aria-label="Glass Bridge: X ${place('X')}, O ${place('O')}">${art}</svg>`;
 }
 export function moveText(f, who) { const s = f.gb; return !s ? `${who} hopped` : s.fall ? `${who} broke the glass on row ${s.r + 1}` : `${who} reached row ${s.r + 1}`; }
 // The jump, then its landing: a glass tink where it holds; a crack, the smash and the drop where it breaks. The winning

@@ -1,11 +1,12 @@
 // Thirty-One: the screen, the miniature, the move's words and sounds, and the inputs (November 2026; one deck, one pile
 // and private hands from the rework, v 2).
 import { T31, t31Best, t31Cfg, t31Score, t31Times } from './rules.js';
-import { N, REDUCED, mv, state, waitLine } from '../../ui/app.js';
+import { N, REDUCED, esc, mv, state, waitLine } from '../../ui/app.js';
+import { cardName } from '../shared/cards.js';
 import { pcard, cardShort } from '../../ui/cards.js';
 import { cfAnchor } from '../../ui/cardfly.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
-import { markSvgG, thumbArt, tinyCard } from '../../ui/thumbs.js';
+import { markSvgG, tinyCard } from '../../ui/thumbs.js';
 import { mySide } from '../../net/room.js';
 export const T31G = { gap: 60, fly: 220, deal: 180 };   // a reshuffle's gather (card motion): three backs from the pile into the deck, `gap` apart, then the take after `deal`
 
@@ -117,13 +118,11 @@ function t31Table(sq, mini, a, o) {
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   g = t31Table(sq, mini, a, { view, locked, turn, done: !!d }); return g;
 }
-// The miniature (public alone: the hands and their scores are each side's own): the felt with the deck and the pile's
-// top card, and each player's hand as card backs beside their mark (four while a card is taken).
+// The two draw options, using only the public discard pile.
 export function miniature(mini, final) {
   const pile = pileOf(mini), top = pile.length ? pile[pile.length - 1] : null;
-  const art = `<div class="tt31f"><i class="tcd cdb"></i>${top ? tinyCard(top, 'tt31p') : '<i class="tcd tt31e"></i>'}</div>`;
-  const rows = ['X', 'O'].map(p => `<div class="tr ${p}"><b class="${p}">${p}</b><span class="tt31h">${Array.from({ length: Math.min(4, handN(mini, p)) }, () => tinyCard(null, 'tt31b ' + p)).join('')}</span></div>`).join('');
-  return thumbArt(art, rows, 'tt31w', `Thirty-One: X holds ${handN(mini, 'X')} cards, O ${handN(mini, 'O')}; ${t31Cfg(mini).target} in one suit wins`);
+  const label = top ? `top discard ${esc(cardName(top))}` : 'empty discard pile';
+  return `<div class="tt31w" aria-label="Thirty-One: ${label}, ${t31Cfg(mini).target} in one suit wins">${tinyCard(null)}${top ? tinyCard(top, 'tt31p') : '<i class="tcd tt31e"></i>'}</div>`;
 }
 export function moveText(f, who) {
   const s = f.t31;

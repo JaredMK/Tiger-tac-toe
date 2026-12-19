@@ -64,17 +64,21 @@ function seatingTable(mini, a, o) {
   return `<div class="g-arc g-seat t${turn}${o.locked || o.view ? '' : ' open'}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="seating" style="--rows:${rows}"><div class="sdoor"><span class="snext"><span class="snl">Next customer:</span>${next}</span></div><div class="stbls" style="--n:${who.length / 2}">${tables}${leave}</div>${res}</div></div>`;
 }
 const markSvg = p => `<svg class="smk ${p}" viewBox="-10 -10 20 20" aria-hidden="true">${markSvgG(p, 6)}</svg>`;
-// The miniature: the room's floor with the tables as a little floor plan (a seat a dot: the players' in their colours, a customer grey, an
-// empty seat its own colour, faint; a table where a player scored ringed in their colour), each player's score beside it.
+// The next customer sits above the scores. Every empty seat of that colour stands out, including seats across from players.
 export function miniature(mini, final) {
   const who = mini.who, n = who.length / 2, cols = 3, rows = Math.ceil(n / cols), W = cols * 22, H = rows * 12, sc = seatScore(mini);
+  const next = final || mini.last?.end ? null : mini.next;
+  const door = next == null ? '' : `<span style="display:grid;width:17cqw;height:17cqw;align-self:center;fill:${col(next)};stroke:var(--ink);stroke-width:1.3">${GUEST}</span>`;
   const tbl = Array.from({ length: n }, (_, k) => {
     const x = (k % cols) * 22 + 2, y = Math.floor(k / cols) * 12 + 2, l = who[2 * k], r = who[2 * k + 1], pl = [l, r].find(v => v === 'X' || v === 'O'), full = !!(l && r);
-    const dot = (i, cx) => { const w = who[i]; return `<circle class="tsd${w ? ' ' + w : ''}" cx="${cx}" cy="${y + 4}" r="3.2"${w ? '' : ` style="--sc:${col(mini.color[i])}"`}/>`; };
+    const dot = (i, cx) => {
+      const w = who[i], c = mini.color[i], match = next != null && c === next;
+      return `<circle class="tsd${w ? ' ' + w : ''}" cx="${cx}" cy="${y + 4}" r="3.2"${w ? '' : ` style="--sc:${col(c)}${match ? ';opacity:1' : ''}"`}/>`;
+    };
     return `<rect class="tst${full && pl ? ' ' + pl : ''}" x="${x + 5.5}" y="${y + 1}" width="7" height="6" rx="1.5"/>${dot(2 * k, x + 2.5)}${dot(2 * k + 1, x + 15.5)}`;
   }).join('');
   const rowsHtml = ['X', 'O'].map(p => `<div class="tr ${p}"><b class="${p}">${p}</b><span class="tsn">${sc[p]}</span></div>`).join('');
-  return thumbArt(`<svg class="tseat2" viewBox="-3 -3 ${W + 6} ${H + 4}" aria-hidden="true"><rect class="tsf" x="-2" y="-2" width="${W + 4}" height="${H + 2}" rx="4"/>${tbl}</svg>`, rowsHtml, 'tseatw', `Seating: X ${sc.X}, O ${sc.O}`);
+  return thumbArt(`<svg class="tseat2" viewBox="-3 -3 ${W + 6} ${H + 4}" aria-hidden="true"><rect class="tsf" x="-2" y="-2" width="${W + 4}" height="${H + 2}" rx="4"/>${tbl}</svg>`, door + rowsHtml, 'tseatw', `Seating: X ${sc.X}, O ${sc.O}${next == null ? '' : ', next customer ' + cname(next)}`);
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   g = seatingTable(mini, a, { view, locked, turn, fresh: !!fresh, zoom: state.zoom, done: !!d }); return g;

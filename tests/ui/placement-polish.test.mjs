@@ -67,7 +67,7 @@ test('flood: the dye ripples out from the start, each wave joins at its moment w
   assert.ok(s.every(x => SFX[x[0]]), 'every sound exists'); assert.ok(H.RESULT_SOUNDS.has('plop'), 'the last wave carries the result\'s buzz');
 });
 
-test('flood: a win ripples through the winner\'s tokens once the waves are in; the miniature shows the grid and a bar each', () => {
+test('flood: a win ripples through the winner\'s tokens once the waves are in; the miniature shows the grid, bars and scores', () => {
   const rng = E.makeRng('fl3'), mini = E.newMini('flood', rng); let p = 'X', last = null;
   for (let n = 0; n < 80 && !(last && last.r.outcome === 'win'); n++) { let best = -1, g = -1; for (let c = 0; c < 5; c++) if (c !== mini.colors[0] && FR.floodGain(mini, c) > g) { g = FR.floodGain(mini, c); best = c; } last = move(mini, p, best, rng); if (last.r.outcome !== 'win') p = p === 'X' ? 'O' : 'X'; }
   assert.equal(last.r.outcome, 'win');
@@ -76,7 +76,9 @@ test('flood: a win ripples through the winner\'s tokens once the waves are in; t
   const w = [...live.matchAll(/--w:(\d+)ms/g)].map(m => Number(m[1]));
   assert.ok(Math.min(...w) >= T.end, 'after the move\'s own animation'); assert.ok(Math.max(...w) + 420 <= FR.flashMs(last.f, 0, true), 'inside the won move\'s time');
   const m = flood.miniature(mini);
-  assert.equal(count(m, /<i class="own [XO]"/g), mini.score.X + mini.score.O); assert.match(m, /class="tflbars"/); assert.doesNotMatch(m.replace(/aria-label="[^"]*"/g, ''), />[^<]+</, 'a picture, no text');
+  assert.equal(count(m, /<i class="own [XO]"/g), mini.score.X + mini.score.O);
+  assert.match(m, /class="tflbars"/);
+  for (const p of ['X', 'O']) assert.ok(m.includes(`<span class="tflscore ${p}">${mini.score[p]}</span>`));
 });
 
 test('seating: the same seat buttons in the same order; free tables open, a seat kept for a customer ringed for its player', () => {

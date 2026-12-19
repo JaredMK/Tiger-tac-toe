@@ -114,10 +114,17 @@ export function busFly() {
   el.style.setProperty('--fy', `${Math.round(z.top + z.height / 2 - (a.top + a.height / 2))}px`);
   el.style.setProperty('--fs', (z.width / a.width).toFixed(3));
 }
-// The miniature: each player's route of four stops: a kept card face up (its suit in its colour, public once kept;
-// no rank: too small to read at this size), their bus at the stop they are on, the stops ahead dashed.
+// Show ranks for higher/lower and inside/outside, then suits for the last call. Only kept cards are public.
 export function miniature(mini, final) {
-  const row = p => { const n = mini.prog[p].length; return `<div class="tr ${p}"><b class="${p}">${p}</b>${Array.from({ length: BUS.rounds }, (_, k) => (mini.prog[p][k] ? tinyCard(mini.prog[p][k], '', true) : k === n ? `<i class="tcd tnil tbat ${p}">${BUS_ART}</i>` : '<i class="tcd tnil"></i>')).join('')}</div>`; };
+  const row = p => {
+    const kept = mini.prog[p], suits = kept.length >= 3;
+    const stops = Array.from({ length: BUS.rounds }, (_, k) => {
+      const c = kept[k];
+      if (c) return suits ? tinyCard(c, '', true) : tinyCard(c, c[0] === 'T' ? 'tbrank ten' : 'tbrank');
+      return k === kept.length ? `<i class="tcd tnil tbat ${p}">${BUS_ART}</i>` : '<i class="tcd tnil"></i>';
+    });
+    return `<div class="tr ${p}"><b class="${p}">${p}</b>${stops.join('')}</div>`;
+  };
   return `<div class="tbus" aria-label="Ride the Bus: X has ${mini.prog.X.length}, O ${mini.prog.O.length} of ${BUS.rounds} rounds">${row('X')}${row('O')}</div>`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {

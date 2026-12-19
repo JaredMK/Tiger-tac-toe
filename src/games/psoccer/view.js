@@ -9,7 +9,7 @@
 // The move plays from its event, for everyone: the disc draws back a moment (PST.pre) with its arrow, then the
 // motion, the rules' own (psRun from the places before the move, its frames 60 a second), each strike's sound at its
 // step. A goal: the net bulges, a comic burst with GOAL!, the whistle.
-// The miniature: the pitch with the discs and the ball as dots, the goals scored as a bar each.
+// The miniature: the whole pitch, plus goal pips for a multi-goal game.
 import { PS, PST, psCfg, psIndex, psMs, psRun, psShotsLeft } from './rules.js';
 import { ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
@@ -20,8 +20,8 @@ import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
 import { runColours, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
-import { thumbArt } from '../../ui/thumbs.js';
-import { barRows, ptsTally } from '../../ui/tok.js';
+import { pipRows, thumbArt } from '../../ui/thumbs.js';
+import { ptsTally } from '../../ui/tok.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the pull is never sent: the flick plays from the move
@@ -227,13 +227,14 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const label = `The pitch: ${N('X')} has ${mini.goals.X} goal${mini.goals.X === 1 ? '' : 's'}, ${N('O')} ${mini.goals.O}`;
   return `<div class="g-psc pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="pscbox"><div class="pscfield${mine ? ' live' : ''}"><canvas class="psccv" role="img" aria-label="${label.replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}"></canvas></div></div><div class="pscfoot">${clock}${line}</div></div>`;
 }
-// The miniature: the pitch with its goals, every disc and the ball as dots, beside each player's goals as a bar.
+// A single goal takes the square, so give the pitch the whole tile in that game.
 export function miniature(mini, final) {
   const c = psCfg(mini), k = 0.4, X = x => (2 + x * k).toFixed(1), Y = y => (5 + (PS.h - y) * k).toFixed(1), gx = 2 + (PS.w / 2 - c.gw / 2) * k, gw = c.gw * k;
   const dots = mini.pcs.map((q, i) => `<circle class="tpsd ${i < c.pieces ? 'X' : 'O'}" cx="${X(q[0])}" cy="${Y(q[1])}" r="${(c.rp * k).toFixed(1)}"/>`).join('');
   const by = clamp(mini.ball[1], -PS.net / 2, PS.h + PS.net / 2);
-  const art = `<svg class="tpss" viewBox="0 0 44 66" aria-hidden="true"><rect class="tpsn" x="${gx.toFixed(1)}" y="1.500" width="${gw.toFixed(1)}" height="3.500"/><rect class="tpsn" x="${gx.toFixed(1)}" y="61" width="${gw.toFixed(1)}" height="3.500"/><rect class="tpsp" x="2" y="5" width="40" height="56" rx="1.500"/><path class="tpsl" d="M2 33h40"/><circle class="tpsl" cx="22" cy="33" r="5"/>${dots}<circle class="tpsb" cx="${X(mini.ball[0])}" cy="${Y(by)}" r="${Math.max(1.8, c.rb * k).toFixed(1)}"/></svg>`;
-  return thumbArt(art, barRows(mini.goals, c.goals), 'tpsw', `Pool Soccer: X ${mini.goals.X}, O ${mini.goals.O} of ${c.goals} goal${c.goals === 1 ? '' : 's'}`);
+  const label = `Pool Soccer: X ${mini.goals.X}, O ${mini.goals.O} of ${c.goals} goal${c.goals === 1 ? '' : 's'}`;
+  const art = `<svg class="tpss" viewBox="0 0 44 66" role="img" aria-label="${label}"><rect class="tpsn" x="${gx.toFixed(1)}" y="1.500" width="${gw.toFixed(1)}" height="3.500"/><rect class="tpsn" x="${gx.toFixed(1)}" y="61" width="${gw.toFixed(1)}" height="3.500"/><rect class="tpsp" x="2" y="5" width="40" height="56" rx="1.500"/><path class="tpsl" d="M2 33h40"/><circle class="tpsl" cx="22" cy="33" r="5"/>${dots}<circle class="tpsb" cx="${X(mini.ball[0])}" cy="${Y(by)}" r="${Math.max(1.8, c.rb * k).toFixed(1)}"/></svg>`;
+  return c.goals === 1 ? art : thumbArt(art, pipRows(mini.goals, c.goals), 'tpsw', label);
 }
 export function moveText(f, who) { const s = f.ps; return !s ? `${who} flicked a disc` : s.goal ? (s.goal === f.by ? `${who} scored` : `${who} scored an own goal`) : `${who} flicked a disc`; }
 // The flick as the disc leaves (higher for more power), then each strike at its step: a kick where a disc meets the

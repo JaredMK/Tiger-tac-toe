@@ -48,8 +48,7 @@ import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { runColours, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
-import { thumbArt } from '../../ui/thumbs.js';
-import { barRows } from '../../ui/tok.js';
+import { tokSvg } from '../../ui/thumbs.js';
 import { dismissFlash, skipFlash } from '../../ui/turns.js';
 
 export const ownLine = true;
@@ -582,16 +581,18 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 // Someone else's catch keeps the turn: its result is held a short moment only (the redraw that clears it comes once
 // the camera has settled, never in its climb); a miss holds its result the usual moment.
 export function hold(f) { return f && f.br && f.br.hit && f.kind === 'again' ? 150 : null; }
-// The miniature: two little columns of barrels, X's and O's, each player's mark at the barrel they have reached, the
-// top barrel green; each player's climb as a bar beside it.
+// One tick for each landing below the finish. Reserve room for the barrel even with all twelve climbs enabled.
 export function miniature(mini, final) {
-  const top = barrelCfg(mini).top, col = (p, x) => {
-    const n = 4, y = k => 53 - k * 13, k = Math.min(n - 1, Math.round(mini.at[p] / top * (n - 1)));
-    const barrels = Array.from({ length: n }, (_, i) => `<g transform="translate(${x} ${y(i)}) rotate(${i % 2 ? 14 : -14})"><rect class="tbrb${i === n - 1 ? ' g' : ''}" x="-8" y="-6" width="16" height="12" rx="3"/><path class="tbrh" d="M-8.400 -2.500h16.800M-8.400 2.500h16.800"/></g>`).join('');
-    return `${barrels}<circle class="tbrt ${p}" cx="${x}" cy="${y(k) - 7}" r="5.500"/>`;
+  const top = barrelCfg(mini).top, y = i => i === top ? 12 : +(69 - 47 * i / (top - 1)).toFixed(2);
+  const col = (p, x, side) => {
+    const at = mini.at[p], ticks = Array.from({ length: top }, (_, i) =>
+      `<path d="M${x - 7} ${y(i)}h14" stroke="${i <= at ? 'var(--' + p.toLowerCase() + ')' : 'var(--ink)'}"/>`).join('');
+    return `<path d="M${x} 69V12M${x + 6 * side} ${y(at)}h${6 * side}" stroke="var(--ink)" stroke-width="2"/>
+      <g stroke-width="${top > 9 ? 2.6 : 3.3}" stroke-linecap="round">${ticks}</g>
+      <g transform="translate(${x} 12)"><rect class="tbrb" x="-10" y="-7" width="20" height="14" rx="4"/><path class="tbrh" d="M-10 -3h20M-10 3h20"/></g>
+      ${tokSvg(p, x + 19 * side, y(at), 10.4)}`;
   };
-  const art = `<svg class="tbrl" viewBox="0 0 60 60">${col('X', 15)}${col('O', 45)}</svg>`;
-  return thumbArt(art, barRows(mini.at, top), 'tbrlw', `Barrel Launch: X ${mini.at.X}, O ${mini.at.O} of ${top} barrels up`);
+  return `<svg class="tbrl" viewBox="0 0 104 83" role="img" aria-label="Barrel Launch: X ${mini.at.X}, O ${mini.at.O} of ${top} barrels up">${col('X', 31, -1)}${col('O', 73, 1)}</svg>`;
 }
 // The title bar's line while the turn is held to the square (ui/mini.js heldSub): a catch, so the player fires again.
 export function heldSub(mini, turn, f, a) { return f || shot ? '' : `<b class="${turn}">${N(turn)}</b> fires again`; }

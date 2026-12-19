@@ -6,7 +6,6 @@ import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { fxAttr } from '../../ui/fx.js';
 import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { markSvgG } from '../../ui/thumbs.js';
 import { mySide } from '../../net/room.js';
 
 // The shared board (v 2: the premium squares tinted and named, the tiles laid so far, each in the colour of whoever
@@ -171,16 +170,13 @@ function wtTable(mini, a, o) {
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   g = wtTable(mini, a, { view, locked, turn, zoom: state.zoom, done: !!d, won: !!a && (a.kind === 'claim' || a.kind === 'match') }); return g;
 }
-// The miniature: the shared board as it stands (the tiles laid as blocks tinted by whoever laid them, the premium squares
-// faintly tinted), and beside it each player's drawn mark over a bar of their points toward the target.
+// The shared grid keeps each tile's owner. Exact totals distinguish a narrow lead when neither side can play.
 export function miniature(mini, final) {
   const c = wtCfg(mini), own = mini.own || [], board = Array.isArray(mini.board) ? mini.board : [], n = wtSide(board), prem = wtPrem(n), cs = 6.2 * 7 / n, bw = cs * n;   // (the board drawn the same size whatever its side)
   const cells = board.map((l, i) => { const pr = prem[i], cx = (i % n) * cs, cy = 1 + Math.floor(i / n) * cs; return `<rect class="twc${l ? ' on' + (own[i] ? ' o' + own[i] : '') : pr !== '.' ? ' p' + (pr === pr.toUpperCase() ? 'w' : 'l') : ''}" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" width="${(cs * 0.87).toFixed(2)}" height="${(cs * 0.87).toFixed(2)}" rx="${(cs * 0.15).toFixed(2)}"/>`; }).join('');
-  const bar = (p, k) => {
-    const f = Math.max(0, Math.min(1, (mini.score ? mini.score[p] : 0) / c.target)), x = bw + 5, y = 4 + k * 21, h = 14;
-    return `<g class="twb ${p}"><g transform="translate(${x + 4} ${y + 4})">${markSvgG(p, 4)}</g><rect class="twbar" x="${x + 11}" y="${y}" width="5" height="${h}" rx="2"/><rect class="twfill" x="${x + 11}" y="${(y + h * (1 - f)).toFixed(2)}" width="5" height="${(h * f).toFixed(2)}" rx="2"/></g>`;
-  };
-  return `<svg class="twt" viewBox="0 0 ${bw + 22} ${bw + 2}" aria-label="Word Tiles: X ${mini.score.X}, O ${mini.score.O} of ${c.target} points"><rect class="twbg" x="-0.9" y="0.1" width="${bw + 1}" height="${bw + 1}" rx="1.6"/>${cells}${bar('X', 0)}${bar('O', 1)}</svg>`;
+  const art = `<svg class="twt" viewBox="-1.6 -.6 ${bw + 2.4} ${bw + 2.4}" aria-hidden="true"><rect class="twbg" x="-.9" y=".1" width="${bw + 1}" height="${bw + 1}" rx="1.6"/>${cells}</svg>`;
+  const rows = ['X', 'O'].map(p => `<div class="twtnum"><b class="${p}">${p}</b><span>${Number(mini.score[p])}</span></div>`).join('');
+  return `<div class="twtwrap" aria-label="Word Tiles: X ${Number(mini.score.X)}, O ${Number(mini.score.O)} of ${c.target} points">${art}<div class="twtscores">${rows}</div></div>`;
 }
 export function moveText(f, who) {
   const s = f.wt;

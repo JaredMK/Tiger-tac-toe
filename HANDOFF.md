@@ -104,3 +104,24 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Added 30 days and All time to rating history in My Stats. Finish a rated match and check that both ranges show the new daily rating | yes
 - 2026-12-19 | (this commit) | Applied the approved Peg Drop slot mockup. Use several launch slots and check the markers, then use all seven and verify they clear | yes
 - 2026-12-19 | (this commit) | Sorted All mini-games in Stats by win rate and filtered it to the current lineup. Expand the list and check the order and that a game outside rotation is hidden | yes
+- 2026-12-19 | (this commit) | Dominoes shows both playable ends and both hand counts. Grow a long line on both ends and check what fits | yes
+- 2026-12-19 | (this commit) | Five Letters uses neutral guess counts on the tile and in the game. Run one player out of guesses and let the opponent continue | yes
+- 2026-12-19 | (this commit) | Shell Game fits five cup markers on the tile. Set five catches and check both rows on a narrow phone | yes
+- 2026-12-19 | (this commit) | Poker Hands shows exact points next to each hand with bars scaled to the goal. Check a high target after both players score | yes
+- 2026-12-19 | (this commit) | Find the Pair removes remembered positions from Race views. Turn two cards, check they flip back, and review the winning pair | yes
+- 2026-12-19 | (this commit) | Barrel Launch puts each runner on their current climb step. Compare both marks with the scores inside the game | yes
+- 2026-12-19 | (this commit) | Dice Combo shows boxes for claimed categories. Claim two categories and compare the filled boxes with the configured target | yes
+- 2026-12-19 | (this commit) | Number Shuffle shows one possible-order count in Shared. Guess from both sides and verify the same count changes after each guess | yes
+- 2026-12-19 | (this commit) | Ship, Captain & Crew shows cargo totals under both boats. Compare the exact totals with the opened game | yes
+- 2026-12-19 | (this commit) | Ride the Bus shows ranks before the suit call. Check higher/lower, inside/outside, then the final suit call | yes
+- 2026-12-19 | (this commit) | Glass Bridge enlarges the bridge and tracks positions on shared or separate boards. Check a successful hop and a return to the start in each mode | yes
+- 2026-12-19 | (this commit) | Pool Soccer enlarges the one-goal pitch and uses markers for multi-goal games. Check both target settings after a goal | yes
+- 2026-12-19 | (this commit) | Coin Flip Race uses one row of coins per player. Compare both coin groups to the flip results | yes
+- 2026-12-19 | (this commit) | Word Tiles shows exact scores beside the shared grid. Compare both totals after scoring | yes
+- 2026-12-19 | (this commit) | Flood shows exact scores beside the grid and keeps the target bars. Grow both territories and compare their exact counts | yes
+- 2026-12-19 | (this commit) | Fruit Merge shows scores and filled or outlined drop markers. Merge fruit and check remaining drops for both players | yes
+- 2026-12-19 | (this commit) | Thirty-One centers the public deck and discard. Discard a card and check neither hand appears | yes
+- 2026-12-19 | (this commit) | Seating previews the next customer and matching empty seats. Check the new highlight after a customer is seated | yes
+- 2026-12-19 | (this commit) | Higher/Lower uses neutral guess counts on the tile and in the game. Check the range and both counts after a miss, including at zero | yes
+- 2026-12-19 | (this commit) | Wall Race shows both remaining wall counts. Place walls from each side, including the final wall | yes
+- 2026-12-19 | (this commit) | Little Wheel shows the wheel and hit totals during play and keeps the winning zero in review. Check one hit and a zero win | yes

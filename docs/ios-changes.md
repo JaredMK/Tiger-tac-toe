@@ -18,7 +18,7 @@ Playtest each row on iPhone where it affects the app. Admin controls, server mig
 | Daily links and account switching | A cold Daily push waits for the relevant game. Held live resumes, preferences and Premium updates belong to their account. Open a notification from a terminated app. Switch accounts with a live game held and check the second account can play its own Daily games and sees its own membership. Reopen the same Daily match repeatedly to check that callbacks do not stack. |
 | Notifications | One game account owns each iPhone installation token. On staging, sign in as A, disconnect and sign out, then reconnect and sign in as B. Use controlled test accounts to check that A’s future alerts no longer reach this iPhone, that B’s alerts and badge arrive, and that opt-outs still hold. Apple can still deliver an alert that it had already queued before the switch. |
 | Matchmaking and results | Simultaneous Daily Random seekers get one match each. Rated finishes for a shared account are recorded once each. Exercise two simultaneous seekers and overlapping Daily finishes, including a lost connection and retry. Confirm rating, tally, history and both players’ final records agree. |
-| Five Letters | A missed last guess leaves the opponent able to play. Both out means a draw. Guesses left appear as hearts. New online deals offer Five Letters only when both clients are 1.46.0 or later. Try two new builds and then a new build against an older one. An already-running game can still show the old explanation in the older binary. |
+| Five Letters | A missed last guess leaves the opponent able to play. Both out means a draw. Neutral counts show each player’s guesses left in the game and on the board. New online deals offer Five Letters only when both clients are 1.46.0 or later. Try two new builds and then a new build against an older one. An already-running game can still show the old explanation in the older binary. |
 | Split It / Shape Split | Slide off the play area during a pint hold to cancel. In Shape Split, lift off the mat to redraw. A cut of 20/80 or worse, or a miss, offers **Redraw** and **Use cut**. Test a 99/1 cut, cancel and confirm separately, then make a normal cut. A canceled attempt spends no move. |
 | Rematch and stats | A new local match clears the last match’s timing, opening-pick and match-point counters. Finish two matches in a row and inspect the second game’s comeback, winning lines and opener statistics. My Stats includes X/O records and winning lines. Profiles show the top five friends and the player’s head-to-head record in one line. |
 | Match recovery and reports | A stalled initial connection reconnects or shows an error. If an accepted move fails to appear, the client reads the record again. **Report a problem** warms up when opened and the server alerts on new reports. Try interrupting Wi-Fi before entry and after a move. Verify the report appears in the admin log. [Match loading](https://github.com/JaredMK/Tiger-tac-toe/commit/2371ee12) · [Move recovery and reports](https://github.com/JaredMK/Tiger-tac-toe/commit/8a6b20bc) |
@@ -26,6 +26,7 @@ Playtest each row on iPhone where it affects the app. Admin controls, server mig
 | Game Lineup playtests | Flip an in-rotation card and tap **Playtest** to try that mini-game against the computer on Easy. Use **Back to lineup** to return to the same card, then resume the match you had put aside. Check that a **Coming soon** card has no Playtest button. |
 | Brick Break | The shared-wall tile centers the brick field. After breaking a target, return to the board and check the dashed outline in the wall. |
 | Peg Drop | The board tile marks used launch slots with an ×. Drop from different slots and return to the board between turns. Check that the markers clear when all seven slots reopen. |
+| Board tiles | Updated 21 mini-game views after review. Use the [board tile playtests](#board-tile-playtests) to check the individual changes. |
 | Rating history | In **My Stats** under **vs Human** or **All**, switch between **30 days** and **All time**. Play a rated match to add the day's latest rating. The chart follows the rating launch switch. Earlier accounts can see their existing rating, and the chart builds from newly recorded matches. |
 | Mini-game stats list | Expand **All mini-games** in Stats and check that the games appear from highest to lowest win rate. Games outside the current Game Lineup are hidden from the list. |
 | Weekly rotation | The admin’s **Weekly votes** page follows both tallies and results as they change. Cast and change picks from two test accounts and check the saved picks and counts after refreshing. At close, verify **Coming soon** and **Leaving soon** while the old lineup is still in rotation. After the scheduled go-live, verify the incoming game is eligible for new deals and the outgoing one is gone. Advance the iPhone clock past both the game release date and a future ballot. Confirm the lineup stays on the published release switches and the server rejects early playtests. |
@@ -34,6 +35,34 @@ Playtest each row on iPhone where it affects the app. Admin controls, server mig
 | Admin and operations | Test dashboard search, What’s New/Premium jump links, report visibility, server retention work, and Growth’s first-run steps and platform-retention labels. Compare **All platforms** with the web and iOS filters. These controls and backend deploys can be tested without rebuilding the iPhone app. |
 
 [Full commit history since the 1.45.0 build](https://github.com/JaredMK/Tiger-tac-toe/compare/162f88d2...staging)
+
+## Board tile playtests
+
+Use a staging test match. After each move, return to the tic-tac-toe board. Check a narrow phone and a finished-square review where listed.
+
+| Game | What to check |
+|---|---|
+| Barrel Launch | Each player’s mark rises to the correct step. The top of each track has a barrel. |
+| Coin Flip Race | Each player has one group of coins. Wrong-side coins remain visible and the coin groups carry the score. |
+| Dice Combo | Claim two categories and check that the corresponding number of boxes fills. Try a different claim target. |
+| Dominoes | Grow the line from both sides. Both playable end faces and both hand counts stay visible, even with a long line. |
+| Find the Pair | Turn over a mismatched pair and return to the board. In Race, the closed cards look alike and the other deck reveals only the current flip. Check the winning pair in history. |
+| Five Letters | Compare clues and both players’ numeric guess counts. At zero, the opponent may keep guessing. Test in the square and on the board. |
+| Flood | Grow each player’s area and compare the two visible scores with the grid and target bars. |
+| Fruit Merge | Check the score and filled/outline drop markers after a merge. Try a large score and the maximum drop allotment. |
+| Glass Bridge | In Separate, check each bridge’s runner and that a fallen runner returns to their own start. In Shared, both runners use the same bridge. Untried and safe glass look alike. |
+| Higher/Lower | Check the range, guess markers and each player’s numeric guesses left in the square and on the board. Exhaust one player’s guesses and let the other continue. |
+| Little Wheel | Check that only the wheel and hit markers are shown during play. Confirm the zero-win result in review. |
+| Number Shuffle | Set the playtest to Shared. Make a guess from each side and confirm one **Orders left** count updates. Check an old Race square still has two ranges. |
+| Poker Hands | Check each player’s last scored hand and exact points. Try a higher target and check the bars scale to it. |
+| Pool Soccer | Check the larger pitch in a one-goal game. With several goals required, check that a goal adds one marker. |
+| Ride the Bus | Check readable ranks, including a 10, during the rank calls. Check that suits replace ranks for the final call. |
+| Seating | Check that the next customer appears and only matching empty seats are highlighted. Check a finished square. |
+| Shell Game | Set five required catches and check all five cup markers remain visible on the smallest screen, at zero and mid-run. |
+| Ship, Captain & Crew | Check that each cargo total matches the opened game and sits below its boat. |
+| Thirty-One | After a discard, check that the central face-up card is readable and both hands stay private. |
+| Wall Race | Place walls from both sides and check each remaining count, including zero, against the opened game. |
+| Word Tiles | Score from both sides. The shared grid stays visible beside each player’s exact total, including three-digit scores. |
 
 ## Earlier batch to include if updating from 1.44.0
 
@@ -47,7 +76,7 @@ Playtest each row on iPhone where it affects the app. Admin controls, server mig
 
 ## App Store release-note draft
 
-Online games reconnect more reliably, and switching between Daily matches is smoother. The first match gives clearer guidance. You can catch up on recent updates any time in Settings. This update also brings a faster start, clearer game stats, and ways to cancel accidental cuts and holds.
+Online games reconnect more reliably, and switching between Daily matches is smoother. The first match gives clearer guidance. You can catch up on recent updates any time in Settings. This update also brings a faster start, clearer game stats, more readable mini-game board tiles, and ways to cancel accidental cuts and holds.
 
 Use the earlier batch to add board, reaction, and mini-game improvements if this update is going out directly from 1.44.0. Mention Premium, weekly voting, accessories, and the leaderboard only when their public switches are on.
 

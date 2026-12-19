@@ -1,6 +1,6 @@
 // Dominoes: the screen draws the viewer's own hand face up and never the other player's tiles (their count alone, as
 // a face-down stack); a placed tile carries its placer's dot; the ghost of a tile that fits both ends sits at each; the
-// replay's synthetic inputs pick the tile then make the move; the miniature is the line and the counts. Rendered in Node
+// replay's synthetic inputs pick the tile then make the move; the miniature shows the open ends and counts. Rendered in Node
 // with the browser's names stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -90,11 +90,13 @@ test('Dominoes: a move replayed animates from its recorded flash: the placed til
   assert.deepEqual(snd, [['cardSlide', 60], ['cardSlide', 360], ['cardSlide', 660], ['domClick', 960]]);
 });
 
-test('Dominoes: the miniature is the line\'s last tiles and each player\'s count, the same from the square as the other phone has it', () => {
+test('Dominoes: the miniature is the line\'s two open ends and each player\'s count, the same from the square as the other phone has it', () => {
   setup();
-  const mini = sq({ line: [[6, 2, 'O'], [2, 5, 'X'], [5, 5, 'O'], [5, 1, 'X'], [1, 1, 'O'], [1, 4, 'X']], left: 1, hands: { X: [id(0, 0), id(3, 5)], O: [id(1, 1)] }, pile: [1, 2, 3] });
+  const mini = sq({ line: [[0, 6, 'X'], [6, 2, 'O'], [2, 5, 'X'], [5, 5, 'O'], [5, 1, 'X'], [1, 1, 'O'], [1, 4, 'X']], left: 1, hands: { X: [id(0, 0), id(3, 5)], O: [id(1, 1)] }, pile: [1, 2, 3] });
   const html = V.miniature(mini, false);
-  assert.match(html, /<svg class="tdom"/); assert.equal((html.match(/<g class="dtl">/g) || []).length, 6, 'the last six tiles');
+  const pips = s => [...s.matchAll(/<g class="dtl"[^>]*>(.*?)<\/g>/g)].map(face => (face[1].match(/class="dpip"/g) || []).length);
+  assert.deepEqual(pips(html), [0, 4], 'a blank stays visible beyond six tiles');
+  assert.deepEqual(pips(V.miniature(sq({ line: [[6, 6, 0]] }), false)), [6, 6], 'a double opens both ends');
   assert.match(html, /class="tr tdr X"><b class="X">X<\/b><i class="tdstk" style="--n:2"><\/i><small class="tdn">2<\/small>/);
   assert.match(html, /class="tr tdr O">.*--n:1.*<small class="tdn">1<\/small>/);
   const pub = E.publicMini(mini); delete pub.hands; pub.pileN = 3;

@@ -1,5 +1,5 @@
 // Five Letters: the screen, the miniature, the move's words and sounds, and the inputs.
-import { arcTally } from '../../ui/progress.js';
+import { guessTallies, miniGuesses } from '../../ui/progress.js';
 import { noticeSeq } from '../../net/moves.js';
 import { N, esc, state } from '../../ui/app.js';
 import { toon } from '../../ui/art.js';
@@ -12,10 +12,6 @@ import { apply as applyGuess, wordleBest, wordleGuesses, wordleLeft, wordleLimit
 // Race mode (core/race.js, `rv: 2`): each player their own word; both players' rows are open, so the square is two
 // boards (ui/race.js): this phone's own rows, the row being typed and the keyboard, large; the other player's rows,
 // letters and colours, smaller under it, their new row turning there as it lands.
-// Each player's guesses left, as Higher/Lower's: hearts (full: left; a crossed-out grey heart: used; `spent`: the one
-// this move used up, breaking as it lands) with the count beside them, under a "Guesses left" caption. A square from before the limit: none.
-const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A5.6 5.6 0 0 1 12 3.9a5.6 5.6 0 0 1 9.4 7.7Z"/></svg>';
-const pips = (mini, p, spent) => { const k = wordleLimit(mini), left = wordleLeft(mini, p); return `<i class="hlives ${p}" aria-label="${p}: ${left} guess${left === 1 ? '' : 'es'} left"><i class="hlh">${Array.from({ length: k }, (_, j) => `<i class="${j < left ? 'on' : spent && j === left ? 'use' : 'off'}">${HEART}</i>`).join('')}</i><b class="hlc${left <= 1 ? ' low' : ''}">${left}</b></i>`; };
 // A last guess that missed: 'out' (the other plays on alone) or 'tie' (both out: a draw, the square resets).
 const OUT = new Set(['out', 'tie']);
 // The caption over the guesses left (its one line always there, so nothing moves): this phone's player on the move with
@@ -34,7 +30,7 @@ export const PREVIEW_WORD = 'CHAOS';
 export function preview(mini, rng) { if (!mini.race) applyGuess(mini, 'X', PREVIEW_WORD, rng); }
 
 // The miniature: the latest guess in its coloured tiles, its letters as large as the board's other text, the guesses
-// before it (two, or three without the dots) as thin strips of their colours above it, and each player's guesses left.
+// before it (two, or three without a guess limit) as thin strips of their colours above it, and each player's guesses left.
 // A race: each player's best row so far (most greens, then yellows) as coloured tiles, side by side.
 export function miniature(mini, final) {
   const lim = wordleLimit(mini);
@@ -46,7 +42,7 @@ export function miniature(mini, final) {
   const rows = last
     ? before.map(g => `<div class="twr tws">${g.marks.map(m => `<i class="${m}"></i>`).join('')}</div>`).join('') + `<div class="twr">${last.word.split('').map((ch, k) => `<i class="${last.marks[k]}">${esc(ch)}</i>`).join('')}</div>`
     : `<div class="twr">${'<i></i>'.repeat(5)}</div><div class="twr">${'<i></i>'.repeat(5)}</div>`;
-  return `<div class="tw">${rows}${lim ? `<span class="twp">${['X', 'O'].map(p => `<span><b class="${p}">${p}</b>${pips(mini, p)}</span>`).join('')}</span>` : ''}</div>`;
+  return `<div class="tw">${rows}${lim ? miniGuesses(mini, wordleLeft) : ''}</div>`;
 }
 const rank = { x: 1, y: 2, g: 3 };
 const bestOf = list => { const b = {}; for (const gs of list) gs.word.split('').forEach((ch, k) => { if ((rank[gs.marks[k]] || 0) > (rank[b[ch]] || 0)) b[ch] = gs.marks[k]; }); return b; };
@@ -76,7 +72,7 @@ function board(own, locked, a, view, race, extra, who) {
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   if (!mini.race) {
     if (!view && turn && wordleLimit(mini) && wordleLeft(mini, turn) <= 0) locked = true;   // the player on the move has used every guess: can't guess here (rules.js canMove)
-    const left = wordleLimit(mini) ? `<div class="hlwrap">${caption(mini, turn, view, a)}<div class="ctals hleft">${['X', 'O'].map(p => arcTally(p, { view, turn }, pips(mini, p, !!a && a.by === p))).join('')}</div></div>` : '';   // each player's guesses left (always there: nothing moves)
+    const left = wordleLimit(mini) ? `<div class="hlwrap">${caption(mini, turn, view, a)}${guessTallies(mini, wordleLeft, { view, turn })}</div>` : '';   // each player's guesses left (always there: nothing moves)
     return board(mini.guesses, locked, a, view, false, { left }, turn === 'O' ? 'O' : 'X');   // (the row being typed carries the mark of the player on the move)
   }
   const me = raceMe(), them = me === 'X' ? 'O' : 'X';

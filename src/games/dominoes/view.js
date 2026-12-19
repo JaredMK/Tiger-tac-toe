@@ -119,14 +119,14 @@ function ghostAt(mini, k, e, box) {
 const tick = (vals, times, cls) => `<b class="dtick${cls ? ' ' + cls : ''}">${vals.map((v, k) => { const last = k === vals.length - 1, c = `${k ? 'dtv' : ''}${!last ? (k ? ' ' : '') + 'dtvo' : ''}`, st = `${k ? `--t:${Math.round(times[k - 1])}ms` : ''}${!last ? `${k ? ';' : ''}--t2:${Math.round(times[k])}ms` : ''}`; return `<span${c ? ` class="${c}"` : ''}${st ? ` style="${st}"` : ''}>${v}</span>`; }).join('')}</b>`;
 export let domDraft = null;   // { sq, t, by }: the tile picked on this phone (or in a replay), its end still to choose
 let seen = null;              // { sq, p, ids }: the viewer's hand as last drawn, so a draw's new tiles pop in
-// The miniature: the last stretch of the line as tiny tiles (their pips as dots) and each player's tiles left, as a
-// small face-down stack and its count.
+// Only the two exposed ends can be played, even when the line snakes over several rows.
 export function miniature(mini, final) {
-  const line = mini.line.slice(-6), n = line.length;   // the last six tiles, snaking down three rows of two (the picture one shape always)
-  const at = k => { const r = Math.floor(k / 2), c = r % 2 ? 1 - (k % 2) : k % 2; return [1.15 + c * 2.1, 0.7 + r * 1.2]; };
-  const art = `<svg class="tdom" viewBox="0 0 4.4 3.8" aria-hidden="true">${n ? line.map((t, k) => { const [x, y] = at(k); return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})">${tileG(t)}</g>`; }).join('') : `<rect class="dempty" x="1.2" y="1.4" width="2" height="1" rx=".16"/>`}</svg>`;
+  const ends = domEnds(mini);
+  const face = (v, x) => `<g class="dtl" transform="translate(${x} 0)"><rect class="dface" x="-.5" y="-.5" width="1" height="1" rx=".15"/>${half(v, 0, 0.105)}</g>`;
+  const tiles = ends ? `<path d="M-.2 0H.2" stroke="var(--paper)" stroke-width=".085"/>${face(ends[0], -0.7)}${face(ends[1], 0.7)}` : '<rect class="dempty" x="-1" y="-.5" width="2" height="1" rx=".16"/>';
+  const art = `<svg class="tdom" viewBox="-1.25 -.55 2.5 1.1" aria-hidden="true">${tiles}</svg>`;
   const rows = ['X', 'O'].map(p => { const c = domCount(mini, p); return `<div class="tr tdr ${p}"><b class="${p}">${p}</b><i class="tdstk" style="--n:${Math.min(c, 4)}"></i><small class="tdn">${c}</small></div>`; }).join('');
-  return thumbArt(art, rows, 'tdoms', `Dominoes: ${mini.line.length} tile${mini.line.length === 1 ? '' : 's'} on the line, X has ${domCount(mini, 'X')} and O has ${domCount(mini, 'O')} in hand`);
+  return thumbArt(art, rows, 'tdoms', `Dominoes: ${ends ? 'open ends ' + ends.join(' and ') : 'empty table'}, X has ${domCount(mini, 'X')} and O has ${domCount(mini, 'O')} in hand`);
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const dm = a && a.dom ? a.dom : null, t = dm ? domTimes(dm) : null, left = mini.left || 0, o = { view, locked, turn, zoom: state.zoom };
