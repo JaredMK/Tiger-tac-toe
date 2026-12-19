@@ -212,8 +212,6 @@ function loadModel(read, oldTypes) {
     fld('Leaving tomorrow', region(GAMESCORE, /export function leavingSticker[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n  if \(x\.days === 1\) return '([^']*)';/, 'sq')),
     fld('Card back, luck end', after(LINEUP, /const LU_WORDS = \{ luck: /)),
     fld('Card back, skill end', after(LINEUP, /const LU_WORDS = \{ luck: '[^']*', skill: /)),
-    fld('Card back, race', after(LINEUP, /const LU_WORDS = \{ luck: '[^']*', skill: '[^']*', race: /)),
-    fld('Card back, head-to-head', after(LINEUP, /const LU_WORDS = \{ luck: '[^']*', skill: '[^']*', race: '[^']*', shared: /)),
   ]);
   sec('other', 'rating-history', 'Rating history', [
     fld('Heading', region(RATING, /<h3 id="rating-history">([^<]*)<\/h3>/, 'tpl')),

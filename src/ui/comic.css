@@ -877,7 +877,6 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtc .lufin { flex-direction: column; align-items: center; gap: 3px; position: relative; }
 .vtc .luflip .lubn { font-size: 16px; overflow-wrap: anywhere; }
 .vtc .luflip .lubl { font-size: 14px; line-height: 1.2; }
-.vtc .luflip .lubf { gap: 3px 8px; } .vtc .lufmt { font-size: 14px; padding: 3px 5px 1px; }
 .vtc .lusm { width: min(var(--art), 100%); aspect-ratio: 1; border: 2.5px solid var(--ink); overflow: hidden; position: relative; background: #fff; box-sizing: border-box; }
 .vtc .lusm > .lumys { width: 100%; height: 100%; }
 .vtname { display: grid; place-items: center; min-height: 2.1em; font: 400 18px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; text-align: center; padding: 0 19px; box-sizing: border-box; width: 100%; overflow-wrap: break-word; }
@@ -973,14 +972,11 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lusoonc .lubn { font-size: 24px; }
 .luflip .lubl { display: block; max-width: 100%; font: 700 calc(14px * var(--lufs, 1))/1.22 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); overflow-wrap: break-word; hyphens: manual; }
 .lusoonc .lubl { font-size: calc(15px * var(--lufs, 1)); }
-.luflip .lubf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: 100%; }
 .lumeter { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .lumeter > small { font: 700 12px/1 'Comic Neue', 'Patrick Hand', sans-serif; letter-spacing: .02em; text-transform: uppercase; }
 .lumeter .lupips { display: inline-flex; align-items: center; gap: 3px; }
 .lumeter .lupips > i { width: 9px; height: 9px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; box-sizing: border-box; }
 .lumeter .lupips > i.on { width: 14px; height: 14px; background: var(--x); }
-.lufmt { display: inline-block; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 4px 7px 2px; border: 2px solid var(--ink); background: var(--o); white-space: nowrap; }
-.lufmt.race { background: #7fd3ec; }
 .lusoonc .lub .lustk { margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .luflip .luin, .luflip.on .luin { transition: none; transform: none; }

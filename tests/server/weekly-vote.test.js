@@ -23,6 +23,41 @@ function week() {
   return f;
 }
 
+const changeEvent = (params, before, after, time, id = 'test-event') => ({
+  id, time: new Date(time).toISOString(), params, data: { before: { val: () => before }, after: { val: () => after } },
+});
+
+test('lineup history records effective transitions at their original time with one entry per event', async () => {
+  const f = week(), at = f.time - 60000;
+  const wrote = (...args) => f.api.lineupReleaseHistory.run(changeEvent(...args));
+  await wrote({ type: 'ttt' }, null, true, at, 'default-was-already-live');
+  await wrote({ type: 'soon' }, null, { reels: true }, at);
+  assert.equal(f.get('admin/lineupHistory'), null);
+  await wrote({ type: 'ttt' }, true, false, at, 'off');
+  await wrote({ type: 'ttt' }, false, true, at + 1, 'on');
+  await wrote({ type: 'ttt' }, true, false, at, 'off');
+  const history = Object.values(f.get('admin/lineupHistory/ttt')).sort((a,b) => a.at - b.at);
+  assert.deepEqual(history, [{ at, on: false }, { at: at + 1, on: true }]);
+});
+
+test('lineup vote history preserves both ballots and candidates replaced or cleared during the week', async () => {
+  const f = week();
+  const wrote = (before, after, time) => f.api.lineupVoteHistory.run(changeEvent({ wk }, before, after, time));
+  await wrote(null, plan, E.voteTimes(wk).open - 1000);
+  assert.equal(f.get('admin/lineupVoteHistory'), null, 'future drafts are not historical appearances');
+  await f.api.applyVotes(f.time);
+  assert.deepEqual(f.get('admin/lineupVoteHistory/' + wk), {
+    add: { piggy: true, reels: true }, leave: { ttt: true, c4: true },
+  });
+  const changed = { add: { a: 'piggy', b: 'fmerge' } };
+  await wrote(plan, changed, f.time);
+  await wrote(changed, null, f.time);
+  await wrote(null, { add: { a: 'psoccer', b: 'fmerge' } }, close);
+  assert.deepEqual(f.get('admin/lineupVoteHistory/' + wk), {
+    add: { piggy: true, reels: true, fmerge: true }, leave: { ttt: true, c4: true },
+  });
+});
+
 // Load fresh ES module state per mock player. Supply the network, account, and decorative art at the edges.
 // Both the ballot listener and the rendered percentages and checkboxes come from the game's own modules.
 function pageModule(path) {

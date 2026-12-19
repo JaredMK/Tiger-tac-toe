@@ -51,7 +51,9 @@ const pad = x => String(x).padStart(2, '0');
 // ---------- the page ----------
 function render() { draw(); showNote(); if (ENVS && env.data) envSync(); }
 function draw() {
-  if (vt.active && (view.status !== 'ready' || route()[0] !== 'votes')) vtStop();
+  const [where, sub] = route(), historyPage = where === 'votes' && sub === 'lineup';
+  if (vt.active && (view.status !== 'ready' || where !== 'votes' || historyPage)) vtStop();
+  if (lh.load && (view.status !== 'ready' || !historyPage)) lhStop();
   if (view.status === 'loading') { app.innerHTML = '<div class="card msg"><h1>Tic Tac Chaos Stats</h1><p>Loading…</p></div>'; return; }
   if (view.status === 'signin') {
     app.innerHTML = `<div class="card msg"><h1>Tic Tac Chaos Stats</h1><p>For the game's admin only. Log in with your game account.</p>
@@ -65,23 +67,23 @@ function draw() {
     return;
   }
   if (!P || !model) { app.innerHTML = '<div class="card msg"><h1>Tic Tac Chaos Admin</h1><p>Loading…</p></div>'; if (!P) loadMetas().then(() => { rebuild(); render(); }).catch(() => {}); return; }
-  const [where, sub] = route(), ctx = ctxOf();
+  const ctx = ctxOf();
   const game = where === 'games' && sub && GAMES[sub];
   const pages = {
     overview: () => P.overview(ctx),
     players: () => (sub ? P.profile(ctx, decodeURIComponent(sub)) : P.players(ctx) + flaggedCard()),
     matches: () => (sub ? P.match(ctx, decodeURIComponent(sub)) : P.matches(ctx)),
-    games: () => (game ? gamePage(sub) + P.gameStats(ctx, sub) : P.filterBar(ctx, { version: true, quality: true }) + P.gamesQuality(ctx) + P.gamesCompare(ctx) + gamesIndex()),
+    games: () => (game ? gamePage(sub) + P.gameStats(ctx, sub) : LINEUP_HISTORY_LINK + P.filterBar(ctx, { version: true, quality: true }) + P.gamesQuality(ctx) + P.gamesCompare(ctx) + gamesIndex()),
     growth: () => P.growth(ctx),
     health: () => P.health(ctx),
     settings: () => settingsPage(),
     envs: () => envsView(),
-    votes: () => votesView(),
+    votes: () => historyPage ? lineupHistoryView() : votesView(),
     text: () => textView(),
     drill: () => P.drill(ctx, location.hash.replace(/^#\/?drill\//, '')),
   };
-  const title = game ? `${gameIcon(sub)}${esc(GAMES[sub])}` : where === 'players' && sub ? 'Player' : where === 'matches' && sub ? 'Match' : where === 'drill' ? 'The rows behind a number' : (NAV.find(x => x[0] === where) || NAV[0])[1];
-  const back = game ? ['#games', 'Games'] : where === 'players' && sub ? ['#players', 'Players'] : where === 'matches' && sub ? ['#matches', 'Matches'] : where === 'drill' ? ['back', 'Back'] : null;
+  const title = game ? `${gameIcon(sub)}${esc(GAMES[sub])}` : historyPage ? 'Lineup history' : where === 'players' && sub ? 'Player' : where === 'matches' && sub ? 'Match' : where === 'drill' ? 'The rows behind a number' : (NAV.find(x => x[0] === where) || NAV[0])[1];
+  const back = game ? ['#games', 'Games'] : historyPage ? ['#votes', 'Weekly votes'] : where === 'players' && sub ? ['#players', 'Players'] : where === 'matches' && sub ? ['#matches', 'Matches'] : where === 'drill' ? ['back', 'Back'] : null;
   const nav = `<nav class="nav" aria-label="Sections">${NAV.map(([k, l]) => `<a href="#${k}"${k === where ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
   app.innerHTML = `<div class="top"><h1>Tic Tac Chaos Admin${STAGING ? ' <span class="badge adm">staging</span>' : ''}</h1><span id="srchSlot"></span><span class="sp"></span><span class="who">${esc(user.email || 'admin')}</span><button class="btn sm" data-act="refresh">Refresh</button><button class="btn sm" data-act="signout">Sign out</button></div>${nav}
     <div class="sechead">${back ? (back[0] === 'back' ? '<button class="btn back" data-act="goback">‹ Back</button>' : `<a class="btn back" href="${back[0]}" aria-label="Back to ${back[1]}">‹ ${back[1]}</a>`) : ''}<h2>${title}</h2></div>${(pages[where] || pages.overview)()}`;
@@ -216,11 +218,48 @@ function envsView() {
 // minute sweep closes each week and puts the winners live, functions/index.js applyVotes) ----------
 let VOTES = null;
 const vt = { data: null, active: null, clock: null, msg: {} };
+const LINEUP_HISTORY_LINK = '<p class="note"><a href="#votes/lineup">View lineup and ballot history</a></p>';
 function votesView() {
   if (!VOTES) { import('./src/admin/votes.js').then(m => { VOTES = m; if (route()[0] === 'votes') render(); }); return '<div class="card"><p>Loading…</p></div>'; }
   if (!vt.active) vtLoad();
   if (!vt.data) return '<div class="card"><p>Loading…</p></div>';
-  return VOTES.votesPage(vt.data, { now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, msg: vt.msg });
+  return LINEUP_HISTORY_LINK +
+    VOTES.votesPage(vt.data, { now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, msg: vt.msg });
+}
+const lh = { load: null, sources: null, page: null, error: false };
+function lineupHistoryView() {
+  if (!lh.load) lhLoad();
+  if (lh.error || (lh.sources && lh.sources.releases === undefined)) {
+    return '<div class="card"><p class="note">Lineup history is unavailable. Refresh to try again.</p></div>';
+  }
+  if (!lh.sources) return '<div class="card"><p role="status">Loading lineup history…</p></div>';
+  return lh.page.lineupHistoryPage(lh.sources, GAMES, Date.now());
+}
+function lhStop() {
+  lh.load = null;
+  lh.sources = null;
+  lh.error = false;
+}
+async function lhLoad() {
+  const load = lh.load = {}, M = fb.dbM;
+  const get = path => M.get(M.ref(fb.db, path)).then(s => s.val()).catch(() => undefined);
+  const paths = {
+    releases: 'releases', releaseAt: 'releaseAt', scheduleLog: 'admin/scheduleLog',
+    releaseLog: 'admin/lineupHistory', ballotHistory: 'admin/lineupVoteHistory', plans: 'votes', done: 'voteDone',
+  };
+  try {
+    const [page, entries] = await Promise.all([
+      import('./src/admin/lineup-history.js'),
+      Promise.all(Object.entries(paths).map(async ([key, path]) => [key, await get(path)])),
+    ]);
+    if (lh.load !== load) return;
+    lh.page = page;
+    lh.sources = Object.fromEntries(entries);
+  } catch {
+    if (lh.load !== load) return;
+    lh.error = true;
+  }
+  render();
 }
 function vtStop() {
   const active = vt.active;
@@ -1910,7 +1949,7 @@ app.addEventListener('click', e => {
   if (b.dataset.act === 'google') signIn('google');
   else if (b.dataset.act === 'email') signIn('email');
   else if (b.dataset.act === 'signout') fb.authM.signOut(fb.auth);
-  else if (b.dataset.act === 'refresh') { b.disabled = true; vtStop(); load(); }
+  else if (b.dataset.act === 'refresh') { b.disabled = true; vtStop(); lhStop(); load(); }
   else if (b.dataset.act === 'save-keys') saveKeys();
   else if (b.dataset.act === 'chat-emoji-save' || b.dataset.act === 'chat-emoji-reset') saveChatEmojis(b.dataset.act === 'chat-emoji-reset');
   else if (b.dataset.testplay) testPlay(b.dataset.testplay);
@@ -1933,6 +1972,10 @@ app.addEventListener('click', e => {
   else if (b.dataset.act === 'news-edit-cancel' && !newsEdit?.busy) { newsEdit = null; render(); }
 });
 app.addEventListener('input', e => {
+  if (e.target.id === 'lineupGameFilter' && lh.page) {
+    lh.page.filterLineupHistory(app, e.target.value);
+    return;
+  }
   if (e.target.id === 'newsTitle') { newsDraft.title = e.target.value; newsUpdatePreview(); }
   if (e.target.id === 'newsBody') { newsDraft.body = e.target.value; newsUpdatePreview(); }
   if (newsEdit && e.target.id === 'newsEditTitle') newsEdit.title = e.target.value;

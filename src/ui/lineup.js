@@ -13,11 +13,11 @@
 // flag and date, releases/soon/{type}, never on a platform the game is released on). The cards are information: flat,
 // outlined, never shadowed or skewed; the stickers flat and tilted.
 // Every card flips (November 2026): a tap (or Enter / Space: each card is a button) turns it over in 3-D to its back (the
-// game's name, a line on what it is and how you win, a luck-to-skill meter of five pips with its place filled, a Race or
-// Head-to-head tag, and on a Coming soon card its sticker again); a tap again, or on another card, turns it back: one
+// game's name, a line on what it is and how you win, a luck-to-skill meter of five pips with its place filled, and on a
+// Coming soon card its sticker again); a tap again, or on another card, turns it back: one
 // card over at a time. The flip is the interface's own moment (dur(LU_FLIP_MS, 'ui'): Speed halves it), a card's height
 // never changes (both faces in one grid cell; the back's words shrink to the front's height, fitLineupBacks), and with
-// reduced motion the faces crossfade instead. The back's words: each game's meta.js (lineupBlurb, luckSkill, format),
+// reduced motion the faces crossfade instead. The back's words: each game's meta.js (lineupBlurb, luckSkill),
 // overridden by the admin's Lineup card (config/lineup/{type}, read at the start: setLineupCfg; core/games.js lineupInfo).
 import { clientHas } from '../core/client.js';
 import { NEW_WORDS, leavingDate, leavingSticker, lineup, lineupInfo, newReleaseOn, releasedOn, soonDate, soonSticker } from '../core/games.js';
@@ -126,12 +126,11 @@ let luCfg = null;
 export function setLineupCfg(v) { luCfg = v && typeof v === 'object' ? v : null; }
 export const cardInfo = t => lineupInfo(t, luCfg);
 // The back's fixed words (registered in scripts/help-text.js).
-const LU_WORDS = { luck: 'Luck', skill: 'Skill', race: 'Race', shared: 'Head-to-head' };
+const LU_WORDS = { luck: 'Luck', skill: 'Skill' };
 export const LU_FLIP_MS = 400;
 const meter = n => `<span class="lumeter" aria-hidden="true"><small>${LU_WORDS.luck}</small><span class="lupips">${[1, 2, 3, 4, 5].map(k => `<i${k === n ? ' class="on"' : ''}></i>`).join('')}</span><small>${LU_WORDS.skill}</small></span>`;
-const fmtTag = f => `<i class="lufmt ${f === 'race' ? 'race' : 'h2h'}">${f === 'race' ? LU_WORDS.race : LU_WORDS.shared}</i>`;
-const backOf = (t, soon, leave, fresh) => { const c = cardInfo(t); return `<span class="lubin"><b class="lubn">${name(t)}</b><span class="lubl">${esc(c.blurb)}</span><span class="lubf">${meter(c.luckSkill)}${fmtTag(c.format)}</span>${soon ? sticker(t) : ''}${leave ? `<i class="lustk lulvs">${esc(leaveWords(t))}</i>` : fresh ? `<i class="lustk lulvs lunws">${esc(NEW_WORDS)}</i>` : ''}</span>`; };
-const ariaOf = (t, soon, leave, fresh) => { const c = cardInfo(t); return esc(`${INFO[t].name}${soon ? ', ' + soonSticker(soonDate(t, releases)) : ''}${leave ? ', ' + leaveWords(t) : fresh ? ', ' + NEW_WORDS : ''}. ${c.blurb} ${LU_WORDS.luck} to ${LU_WORDS.skill}: ${c.luckSkill} of 5. ${c.format === 'race' ? LU_WORDS.race : LU_WORDS.shared}.`); };
+const backOf = (t, soon, leave, fresh) => { const c = cardInfo(t); return `<span class="lubin"><b class="lubn">${name(t)}</b><span class="lubl">${esc(c.blurb)}</span>${meter(c.luckSkill)}${soon ? sticker(t) : ''}${leave ? `<i class="lustk lulvs">${esc(leaveWords(t))}</i>` : fresh ? `<i class="lustk lulvs lunws">${esc(NEW_WORDS)}</i>` : ''}</span>`; };
+const ariaOf = (t, soon, leave, fresh) => { const c = cardInfo(t); return esc(`${INFO[t].name}${soon ? ', ' + soonSticker(soonDate(t, releases)) : ''}${leave ? ', ' + leaveWords(t) : fresh ? ', ' + NEW_WORDS : ''}. ${c.blurb} ${LU_WORDS.luck} to ${LU_WORDS.skill}: ${c.luckSkill} of 5.`); };
 // The one card turned over (its list and type, 's:dominoes' / 'r:ttt'), or null; kept across a redraw, dropped as the lineup shuts.
 let flipped = null;
 export const flippedCard = () => flipped;

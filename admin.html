@@ -165,6 +165,48 @@ select { border: 2.5px solid var(--ink); border-radius: 10px; padding: 4px 8px; 
 .gbadges { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; flex: 0 1 auto; max-width: 52%; }
 .badge { display: inline-block; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 8px 0; font: 400 12px/1.4 'Luckiest Guy', sans-serif; letter-spacing: .03em; background: #fff; white-space: nowrap; }
 .vpair { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; } .vpair select { max-width: 46%; } .vlab { font-weight: 700; min-width: 86px; } .vres { flex-basis: 100%; font-size: 14px; } .vweek.ph-live, .vweek.ph-closed { opacity: .85; } h2.vh { margin: 18px 0 4px; }
+/* Lineup history (#votes/lineup) */
+.lhhistory { --lh-live: #287642; --lh-in: #075e72; --lh-out: #673e90; }
+.lhhistory > .note:first-child { margin-top: 0; }
+.lhfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 14px 0; font-weight: 700; }
+.lhfilter input { width: min(100%, 280px); padding: 5px 8px; border: 2px solid var(--ink); border-radius: 8px; font: inherit; }
+.lhlegend { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 7px 9px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font-size: 15px; }
+.lhlegend > span { display: inline-flex; align-items: center; gap: 7px; }
+.lhaxisrow, .lhgame { display: grid; grid-template-columns: minmax(175px, 24%) minmax(0, 1fr); gap: 0 14px; }
+.lhgroup { margin-top: 16px; border-top: 2px solid var(--ink); }
+.lhaxisrow { position: sticky; top: 0; align-items: end; z-index: 2; padding: 7px 0; background: var(--card); border-bottom: 1px solid var(--line); }
+.lhhistory .lhaxisrow h3 { margin: 0; }
+.lhaxis { position: relative; height: 1.35em; font-size: 14px; color: var(--muted); }
+.lhtick { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.lhtick-0 { transform: none; }
+.lhtick-4 { transform: translateX(-100%); }
+.lhgames { list-style: none; margin: 0; padding: 0; }
+.lhgame { align-items: start; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.lhgame[hidden] { display: none; }
+.lhidentity { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.lhidentity span, .lhsummary, .lhdetails { color: var(--muted); font-size: 15px; }
+.lhtrack { position: relative; height: 29px; background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 25%), var(--paper); border: 1px solid var(--line); border-radius: 5px; margin-inline: 5px; }
+.lhbar, .lhend, .lhmarker, .lhtoday { display: block; position: absolute; }
+.lhbar { top: 4px; height: 7px; min-width: 3px; border-radius: 3px; background: var(--lh-live); }
+.lhend { top: 3px; width: 0; height: 9px; border-left: 3px dashed var(--lh-live); transform: translateX(-50%); }
+.lhmarker { top: 15px; width: 8px; height: 8px; transform: translateX(-50%); }
+.lhadd { background: var(--lh-in); border: 1px solid var(--lh-in); border-radius: 50%; }
+.lhleave { background: var(--lh-out); border: 1px solid var(--lh-out); transform: translateX(-50%) rotate(45deg); }
+.lhplanned { background: var(--card); }
+.lhtoday { inset-block: -2px; width: 0; border-left: 2px dotted var(--muted); transform: translateX(-50%); }
+.lhlegend i { position: static; transform: none; }
+.lhlegend i.lhbar { width: 16px; }
+.lhlegend i.lhleave { transform: rotate(45deg); }
+.lhlegend i.lhtoday { height: 12px; }
+.lhsummary { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 4px; }
+.lhwait { color: #854317; font-weight: 700; }
+.lhdetails summary { cursor: pointer; width: fit-content; }
+.lhdetails p { font-weight: 700; margin: 5px 0 0; }
+.lhdetails ul { padding-left: 20px; margin: 0; }
+@media (max-width: 600px) {
+  .lhaxisrow, .lhgame { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .lhtick-1, .lhtick-3 { display: none; }
+}
 .badge.rel { background: color-mix(in srgb, var(--green) 28%, #fff); } .badge.adm { background: var(--paper); color: var(--muted); }
 .badge.ios { background: color-mix(in srgb, var(--stone) 35%, #fff); } .badge.soon { background: var(--o-soft); } .note.warn { color: #9a3412; background: #fff3e0; border-left: 4px solid #ea580c; padding: 6px 10px; } .rf.soondate input { min-width: 150px; } .badge.race { background: color-mix(in srgb, var(--plum) 30%, #fff); } .badge.shared { background: var(--paper); } .badge.chg { background: var(--o-soft); color: var(--x); }
 .luform { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .luform .lublurb { grid-column: 1 / -1; } .luform .rf small { color: var(--muted); font-size: 12px; } .luform .rf.chg > span { color: var(--x); font-weight: 700; }

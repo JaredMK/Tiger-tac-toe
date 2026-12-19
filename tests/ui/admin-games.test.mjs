@@ -111,6 +111,7 @@ test('the Games list: every mini-game once, alphabetical, with its icon, categor
   assert.doesNotMatch(row('ttt'), /badge race/);
   assert.doesNotMatch(html, /id="clientsCard"|id="scCard"|id="animCard"/, 'nothing that is not a game\'s on the Games page');
   assert.ok(html.indexOf('id="compareCard"') > 0 && html.indexOf('id="compareCard"') < html.indexOf('id="gamesCard"'), 'the comparison table above the list');
+  assert.match(html, /href="#votes\/lineup">View lineup and ballot history/);
   assert.match(html, /data-gf="version"/, 'the settings-version filter');
   assert.doesNotMatch(html, /Mini-game Settings|href="#releases/, 'no trace of the old pages');
   const set = draw('#settings');
@@ -594,7 +595,9 @@ test('Weekly votes: live counts and winners leave unsaved controls alone, and su
   draw('#votes');
   for (let i = 0; i < 100 && !listeners.size; i++) await new Promise(ok => setTimeout(ok, 5));
   assert.deepEqual([...listeners.keys()], paths, 'just the two weeks of counts and results, no ballots');
-  assert.match(draw('#votes'), /data-vresult="add"/);
+  const planner = draw('#votes');
+  assert.match(planner, /data-vresult="add"/);
+  assert.match(planner, /href="#votes\/lineup">View lineup and ballot history/);
   const add = { dataset: { vresult: 'add' } }, leave = { dataset: { vresult: 'leave' } }, phase = {};
   const candidate = { value: 'gems' }, schedule = { value: '17' };
   const row = { classList: { contains: c => c === 'ph-open' }, querySelector: () => phase,
@@ -631,6 +634,26 @@ test('Weekly votes: live counts and winners leave unsaved controls alone, and su
     await new Promise(ok => setImmediate(ok));
     assert.deepEqual([...listeners.keys()], paths, 'returning subscribes once');
   } finally { app.querySelector = query; draw('#overview'); }
+});
+
+test('Lineup history loads only its read-only sources, with a route back to the planner', async () => {
+  const reads = [], db = mockDb({
+    releases: { ttt: true, c4: false },
+    'admin/lineupHistory': { ttt: { first: { at: Date.parse('2026-11-13T17:00:00Z'), on: true } } },
+    'admin/lineupVoteHistory': { '2026-W47': { leave: { ttt: true } } },
+  });
+  const get = db.fb.dbM.get;
+  db.fb.dbM.get = async p => { reads.push(p); return get(p); };
+  A.ctl = ctl0(); A.fb = db.fb;
+  assert.match(draw('#votes/lineup'), /Loading lineup history/);
+  for (let i = 0; i < 100 && !app.innerHTML.includes('lineupGameRows'); i++) await new Promise(ok => setTimeout(ok, 5));
+  const html = app.innerHTML;
+  assert.match(html, /href="#votes" aria-label="Back to Weekly votes"/);
+  assert.match(html, /Lineup history<\/h2>/);
+  assert.match(html, /Tic-tac-toe.*Live since <time[^>]+>Nov 13, 2026.*Latest ballot · Week of <time[^>]+>Nov 16, 2026<\/time> · Leaving/s);
+  assert.deepEqual(reads, ['releases', 'releaseAt', 'admin/scheduleLog', 'admin/lineupHistory', 'admin/lineupVoteHistory', 'votes', 'voteDone']);
+  assert.deepEqual(db.writes, []);
+  draw('#overview');
 });
 
 test('Weekly votes: lock at the close, follow the new week and wait for the server to confirm go-live', async () => {

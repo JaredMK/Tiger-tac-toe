@@ -918,8 +918,6 @@ Leaving today: Leaving today
 Leaving tomorrow: Leaving tomorrow
 Card back, luck end: Luck
 Card back, skill end: Skill
-Card back, race: Race
-Card back, head-to-head: Head-to-head
 
 ## Rating history [rating-history]
 Heading: Rating history

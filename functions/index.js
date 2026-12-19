@@ -321,6 +321,17 @@ exports.releaseAtSync = onValueWritten({ ref: '/releases/{type}' }, async event 
   if (v !== undefined) await db.ref(`releaseAt/${t}`).set(v);
 });
 
+// Only effective global lineup changes count. Retried and out-of-order events keep the original timestamp.
+exports.lineupReleaseHistory = onValueWritten({ ref: '/releases/{type}', retry: true }, async event => {
+  const { type } = event.params;
+  if (!E.TYPES.includes(type)) return;
+  const before = E.isReleased(type, { [type]: event.data.before.val() });
+  const on = E.isReleased(type, { [type]: event.data.after.val() });
+  if (before === on) return;
+  const key = Buffer.from(event.id).toString('base64url');
+  await db.ref(`admin/lineupHistory/${type}/${key}`).set({ at: Date.parse(event.time), on });
+});
+
 // Public badge. Re-read the current membership even if this event was delivered late.
 exports.proSync = onValueWritten({ ref: '/premium/{uid}' }, event => premium.syncPro(db, event.params.uid));
 
@@ -1694,6 +1705,27 @@ exports.premiumGrant = onCall(CALL, async req => {
 // goes down as the new one's goes up, all in one update after the ballot's own transaction). While premium is hidden
 // (features/premium false) only an admin may vote, and only with premium too.
 async function voteSchedNow() { return E.voteSched((await db.ref('config/votes').get()).val()); }
+async function rememberLineupVotes(wk, ...plans) {
+  const up = {};
+  for (const input of plans) {
+    const plan = E.votePlan(input);
+    for (const kind of E.VOTE_KINDS) {
+      if (!plan?.[kind]) continue;
+      for (const type of Object.values(plan[kind])) {
+        if (E.TYPES.includes(type)) up[`admin/lineupVoteHistory/${wk}/${kind}/${type}`] = true;
+      }
+    }
+  }
+  if (Object.keys(up).length) await db.ref().update(up);
+}
+
+// An open plan can be edited or cleared. Retain each candidate players had a chance to see.
+exports.lineupVoteHistory = onValueWritten({ ref: '/votes/{wk}', retry: true }, async event => {
+  const { wk } = event.params, at = Date.parse(event.time);
+  if (E.lbWeek(at) !== wk || E.votePhase(wk, await voteSchedNow(), at) !== 'open') return;
+  await rememberLineupVotes(wk, event.data.before.val(), event.data.after.val());
+});
+
 async function voteAccess(req, t) {
   const uid = await needAccount(req), expected = (req.data || {}).wk;
   const admin = !!(req.auth.token && req.auth.token.admin === true);
@@ -1741,6 +1773,12 @@ async function applyVotes(t) {
   let n = 0;
   for (const wk of [E.weekAdd(E.lbWeek(t), -2), ...E.voteWeeks(t)]) {
     const ph = E.votePhase(wk, sched, t);
+    if (ph === 'open') {
+      // A plan saved in advance has no write event when its ballot opens.
+      const [plan, seen] = await Promise.all([db.ref(`votes/${wk}`).get(), db.ref(`admin/lineupVoteHistory/${wk}`).get()]);
+      if (!seen.exists()) await rememberLineupVotes(wk, plan.val());
+      continue;
+    }
     if (ph !== 'closed' && ph !== 'live') continue;
     const [planV, doneV] = await Promise.all([db.ref(`votes/${wk}`).get(), db.ref(`voteDone/${wk}`).get()]);
     const plan = E.votePlan(planV.val());

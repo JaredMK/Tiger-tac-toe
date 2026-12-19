@@ -73,7 +73,7 @@ test('the lineup card: never on a first visit, on the full menu with no match fi
   R.setReleases({});
 });
 
-// Every card flips (November 2026): the back's name, line, luck-to-skill pips and Race / Head-to-head tag (a Coming soon
+// Every card flips (November 2026): the back's name, line and luck-to-skill pips (a Coming soon
 // card's sticker too), from each game's meta.js or the admin's Lineup card (config/lineup), one card over at a time.
 test('the lineup cards flip: every card a button with its back, one over at a time, the admin\'s words over the meta\'s', async () => {
   const { metaOf } = await import('../../src/games/index.js');
@@ -92,12 +92,15 @@ test('the lineup cards flip: every card a button with its back, one over at a ti
   const pipList = pips.split('<i').slice(1);
   assert.equal(pipList.length, 5); assert.deepEqual(pipList.map((x, k) => (x.includes('class="on"') ? k + 1 : 0)).filter(Boolean), [metaOf('dominoes').luckSkill], 'its place filled, alone');
   assert.match(d, /<small>Luck<\/small>.*<small>Skill<\/small>/s);
-  assert.match(back('r:ttt'), /class="lufmt h2h">Head-to-head</); assert.match(back('r:snakes'), /class="lufmt race">Race</);
+  for (const html of [d, back('r:ttt'), back('r:snakes'), LU.voteCard('snakes', 'Candidate')]) {
+    assert.doesNotMatch(html, /class="lufmt|of 5\. (?:Race|Head-to-head)\./);
+    assert.match(html, /class="lumeter"/);
+  }
   assert.doesNotMatch(back('r:ttt'), /class="lustk"/, 'no sticker in rotation');
   assert.match(back('r:ttt'), /aria-pressed="false" aria-label="Tic-Tac-Toe\. Place your mark/);
   LU.setLineupCfg({ ttt: { blurb: 'Edited line.', luckSkill: 2, format: 'race' }, snakes: { blurb: 'x'.repeat(121), luckSkill: 9, format: 'nope' } });
   const p2 = LU.renderLineup('menu'), t2 = p2.slice(p2.indexOf('data-lu="r:ttt"')), s2 = p2.slice(p2.indexOf('data-lu="r:snakes"'));
-  assert.match(t2.slice(0, t2.indexOf('</button>')), /Edited line\..*class="lufmt race"/s, 'the admin\'s words');
+  assert.match(t2.slice(0, t2.indexOf('</button>')), /Edited line\. Luck to Skill: 2 of 5\."/, 'the admin\'s words and meter');
   assert.ok(s2.slice(0, s2.indexOf('</button>')).includes(metaOf('snakes').lineupBlurb), 'an override out of shape is ignored');
   LU.setLineupCfg(null);
   // one over at a time, by the page itself (no redraw): a stand-in page of two cards

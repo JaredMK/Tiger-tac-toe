@@ -25,6 +25,9 @@ test('the lineup card shows the example guess CHAOS, a word the game takes, colo
   const html = LU.gameArt('wordle');
   assert.equal(letters(html), 'CHAOS', 'the latest guess on show is CHAOS');
   assert.equal((html.match(/class="twr/g) || []).length, 1, 'one guess: no other word drawn from the list');
+  assert.match(html, /class="gleft" aria-label="X: 4 guesses left">4<\/b>/);
+  assert.match(html, /class="gleft" aria-label="O: 5 guesses left">5<\/b>/);
+  assert.doesNotMatch(html, /class="hlives|class="hlh/, 'the preview uses compact counts');
   assert.doesNotMatch(html, /class="g">.*class="g">.*class="g">.*class="g">.*class="g">/, 'never the answer itself');
   // the preview square's own word is never in the picture
   const m = E.newMini('wordle', E.makeRng('p'), { shared: true }); V.preview(m, E.makeRng('p'));
