@@ -92,16 +92,19 @@ function plinkoTable(mini, a, o) {
     : '<p class="arcnote"></p>';
   return `<div class="g-arc g-plk"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="plinko"><div class="pboard pc-${(by || turn) === 'O' ? 'O' : 'X'}">${style}<svg viewBox="0 0 ${PK.w} ${PK.h}" aria-hidden="true">${posts}${bins}${pegs.join('')}${bonus}${chip}${burst}</svg>${slots}</div>${res}</div></div>`;
 }
-// The miniature: the board small (its pegs, the gold bonus peg, the bins shaded by their points, the last drop's chip in its
-// bin in the dropper's colour), and under it each player's mark, a bar to the target and their points.
+// The miniature shows which slots are still open to either player. Read the flags, not the last drop:
+// on the seventh drop the rules reopen every slot even though the last drop is still recorded.
 export function miniature(mini, final) {
-  const pts = mini.pts || { X: 0, O: 0 }, tg = mini.target || PLINKO_DEFAULTS.target, vals = mini.vals || [], l = mini.last, b = mini.bonus;
+  const pts = mini.pts || { X: 0, O: 0 }, tg = mini.target || PLINKO_DEFAULTS.target, vals = mini.vals || [], used = mini.used || [], b = mini.bonus;
   const X = x => 6 + x * 6, Y = r => 5 + (r - 1) * 5.4, pegs = [];
+  const slots = Array.from({ length: PLINKO.slots }, (_, k) =>
+    `<g class="tpkslot${used[k] ? ' used' : ''}" transform="translate(${X(k * 2)} -5.8)"><rect x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.8"/>${used[k] ? '<path d="M-2.25 -2.15l4.5 4.3m0 -4.3l-4.5 4.3"/>' : ''}</g>`).join('');
   for (let r = 1; r <= 4; r++) for (let x = (r - 1) % 2; x <= 12; x += 2) pegs.push(`<circle class="tpkp" cx="${X(x)}" cy="${n1(Y(r))}" r="1.5"/>`);
   const bins = vals.map((v, k) => `<rect class="tpkb v${v}" x="${X(k * 2) - 5.4}" y="28" width="10.8" height="11" rx="1.6"/>`).join('');
-  const gold = b && b.r <= 4 ? `<circle class="tpkg" cx="${X(b.x)}" cy="${n1(Y(b.r))}" r="2.4"/>` : '';
-  const chip = l && (l.by === 'X' || l.by === 'O') ? `<circle class="tpkc ${l.by}" cx="${X(l.bin * 2)}" cy="33.5" r="4"/>` : '';
-  return `<div class="tplk" aria-label="Peg Drop: X ${pts.X}, O ${pts.O} of ${tg} points"><svg class="tpkbd" viewBox="0 0 84 41" aria-hidden="true">${pegs.join('')}${gold}${bins}${chip}</svg>
+  const spent = used.slice(0, PLINKO.slots).flatMap((slot, k) => slot ? [k + 1] : []);
+  // Show the last four rows for a low bonus peg, keeping the stagger and its column.
+  const gold = b ? `<circle class="tpkg" cx="${X(b.x)}" cy="${n1(Y(b.r > 4 ? b.r - 2 : b.r))}" r="2.4"/>` : '';
+  return `<div class="tplk" aria-label="Peg Drop: X ${pts.X}, O ${pts.O} of ${tg} points. ${spent.length ? `Used slots: ${spent.join(', ')}` : 'All slots available'}"><svg class="tpkbd" viewBox="0 -12 84 53" aria-hidden="true">${slots}${pegs.join('')}${gold}${bins}</svg>
     <div class="trun bscore">${['X', 'O'].map(p => `<div class="tr ${p}"><b class="${p}">${p}</b><i style="--w:${(100 * Math.min(1, pts[p] / tg)).toFixed(1)}%"></i><span>${Math.min(tg, pts[p])}</span></div>`).join('')}</div></div>`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {

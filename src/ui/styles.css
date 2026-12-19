@@ -3419,11 +3419,15 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 .tpip i { width: 13cqw; height: 13cqw; border-radius: 50%; border: 1.6cqw solid var(--ink); background: var(--paper); }
 .tpip i.psq { border-radius: 3cqw; width: 11cqw; height: 11cqw; }
 .tpip.t7 .tr { gap: 2cqw; } .tpip.t7 .tr b { margin-right: 2cqw; } .tpip.t7 i { width: 8.5cqw; height: 8.5cqw; border-width: 1.3cqw; }
-.tplk { display: flex; flex-direction: column; align-items: center; gap: 3cqw; width: 88cqw; }   /* Peg Drop: the board small (pegs, the gold bonus peg, the bins by their points, the last chip in its bin), each player's bar and points under it */
-.tplk .tpkbd { width: 100%; height: auto; display: block; overflow: visible; } .tplk .trun { padding: 0; }
+.tplk { display: flex; flex-direction: column; align-items: center; gap: 1cqw; width: 88cqw; max-height: 100%; }   /* Peg Drop: launch slots, pegs and bins above each player's bar and points */
+.tplk .tpkbd { width: 100%; height: auto; min-height: 0; display: block; }   /* Keep both totals at full size and fit the drawing into the space left. */
+.tplk .trun { flex: none; padding: 0; gap: 1cqw; }
+.tplk .trun.bscore .tr span { padding-top: 0; }
+.tpkslot rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1.45; }
+.tpkslot.used rect { fill: var(--ink); }
+.tpkslot path { fill: none; stroke: #fff; stroke-width: 1.25; stroke-linecap: round; }
 .tpkp { fill: var(--ink); } .tpkg { fill: var(--gold); stroke: var(--ink); stroke-width: 1.3; }
 .tpkb { fill: var(--bin); stroke: var(--ink); stroke-width: 1.6; }
-.tpkc { stroke: var(--ink); stroke-width: 1.5; } .tpkc.X { fill: var(--x); } .tpkc.O { fill: var(--o); }
 .tpip .X i.on { background: var(--x); } .tpip .O i.on { background: var(--o); }
 .tpip .topts, .tart .topts { display: flex; justify-content: center; gap: 3cqw; padding-top: 3cqw; border-top: 1.2cqw dashed var(--muted); } .tpip .topts i, .tart .topts i { position: relative; width: 15cqw; height: 8.4cqw; border-radius: 2.8cqw; border: 1.2cqw solid var(--ink); background: #fff; }   /* Trivia: the answers as little bars, each with its letter's dot */
 .tpip .topts i::before, .tart .topts i::before { content: ''; position: absolute; left: 1.3cqw; top: 50%; width: 2.8cqw; height: 2.8cqw; margin-top: -1.4cqw; border-radius: 50%; background: var(--ink); }

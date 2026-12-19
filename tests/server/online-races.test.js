@@ -35,6 +35,7 @@ test('Daily Random: cancellation and re-entry during a deal invalidate the origi
 
 test('concurrent results sharing a player chain Elo and count both games, including during a visibility change', async () => {
   const f = fixture(), one = await f.pair(a, b), two = await f.pair(a, c);
+  f.time = Date.now();
   f.beforeWrite = () => f.hide(a);
   await Promise.all([f.lose(b, one), f.lose(c, two)]);
   const results = [one, two].map(id => {
@@ -44,12 +45,40 @@ test('concurrent results sharing a player chain Elo and count both games, includ
   const first = R.skillUpdate(null, null, 1).X, last = R.skillUpdate(first, null, 1).X;
   assert.deepEqual(results.map(x => [x.before, x.after, x.n]), [[1000, first, 1], [first, last, 2]]);
   assert.equal(f.data.skill[a], last);
+  assert.deepEqual(Object.values(f.data.lbTrend[a]), [last], 'same day saves the last serialized rating even when hidden');
   assert.equal(f.data.lbMine[a].w, 2);
   assert.equal(f.data.lbAll[a], undefined);
-  assert.equal(f.data.lbWeek[E.lbWeek(Date.now())][a], undefined);
+  assert.equal(f.data.lbWeek[E.lbWeek(f.time)][a], undefined);
   assert.equal(f.data.users[a].friend.wins, 2);
   assert.equal(await f.api.finishGame(one), false);
   assert.equal(f.data.users[a].friend.wins, 2);
+});
+
+test('My Stats records each New York day’s closing Elo using the successful attempt’s date', async () => {
+  const f = fixture();
+  f.time = Date.parse('2026-07-09T03:59:00Z');   // July 8 in New York
+  const one = await f.pair(a, b);
+  await f.lose(b, one);
+  const first = f.data.skill[a];
+  assert.deepEqual(f.data.lbTrend[a], { '2026-07-08': first });
+  assert.deepEqual(f.data.lbTrend[b], { '2026-07-08': f.data.skill[b] });
+
+  const two = await f.pair(a, c);
+  f.beforeWrite = async () => {
+    f.time = Date.parse('2026-07-09T04:01:00Z');   // midnight passed after the finish but before the retry
+    await f.hide(a);
+    assert.deepEqual(f.data.lbTrend[a], { '2026-07-08': first });
+  };
+  await f.lose(a, two);
+  assert.ok(f.conflicts);
+  assert.notEqual(f.data.skill[a], first);
+  assert.deepEqual(f.data.lbTrend[a], { '2026-07-08': first, '2026-07-09': f.data.skill[a] });
+  assert.deepEqual(f.data.lbTrend[c], { '2026-07-09': f.data.skill[c] });
+  f.put('admin/config/lb/cap', 1);
+  const overCap = await f.pair(a, b);
+  await f.lose(b, overCap);
+  assert.ok(f.data.games[overCap].pub.result.unrated);
+  assert.deepEqual(f.data.lbTrend[b], { '2026-07-08': f.data.skill[b] }, 'a capped game creates no daily point');
 });
 
 test('a weekly cap counts one of two concurrent results and an interrupted write consumes no slot', async () => {
@@ -67,6 +96,7 @@ test('a weekly cap counts one of two concurrent results and an interrupted write
   f.beforeWrite = () => f.put('games/' + next + '/pub/recorded', { claim: 'replacement', at: 1 });
   await f.lose(c, next);
   assert.equal(f.data.lbPair[E.lbWeek(Date.now())][E.lbPairKey(a, c)], undefined, 'stale finisher cannot commit');
+  assert.equal(f.data.lbTrend[c], undefined, 'an interrupted write leaves no rating history');
   assert.equal(await f.api.finishGame(next), true);
   assert.equal(f.data.lbPair[E.lbWeek(Date.now())][E.lbPairKey(a, c)], 1);
   assert.equal(f.data.lbMine[a].n, 2);

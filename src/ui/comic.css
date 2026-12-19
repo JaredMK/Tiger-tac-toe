@@ -1525,6 +1525,22 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .cc .pcard.ph2h > b { font-size: 26px; line-height: 1.05; padding-top: 3px; }
 .cc .pcard.ph2h > span { font: 400 14px/1.2 'Comic Neue', sans-serif; color: #4a3f36; overflow-wrap: anywhere; }
 
+/* My Stats rating history */
+.cc .pcard.rh-card { display: block; margin-top: 12px; padding: 12px; }
+.rh-card h3 { margin: 0 0 8px; font: 400 24px/1.1 'Bangers', sans-serif; letter-spacing: .05em; }
+.rh-ranges { display: flex; gap: 8px; margin-bottom: 10px; }
+.rh-ranges .seg { min-height: 44px; white-space: nowrap; }
+.rh-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; font-size: 14px; }
+.rh-scale { display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.rh-bars { display: grid; grid-template-columns: repeat(var(--bars), minmax(0, 1fr)); gap: clamp(1px, .5vw, 4px); height: 92px; margin: 0; padding: 0 2px; list-style: none; border-block: 1px solid var(--ink); }
+.rh-bars li { position: relative; display: flex; align-items: flex-end; }
+.rh-bar { width: 100%; max-width: 32px; margin-inline: auto; height: var(--height); background: #356f88; border-radius: 2px 2px 0 0; }
+.rh-bars li:last-child .rh-bar { background: var(--ink); }
+.rh-dates { grid-column: 2; display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.rh-dates span:last-child { text-align: right; }
+.rh-caption, .rh-empty { margin: 8px 0 0; font-size: 15px; }
+.rh-sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* The premium tag (December 2026, Jared's pick of the mock-ups: "★ PRO" after a member's name, on the menu's chip and
    wherever others see the name: net/pro.js). Information: flat ink, the yellow the Premium tag on Your look has. */
 .protag { display: inline-block; flex: none; vertical-align: middle; margin: -3px 0 0 6px; font: 400 16px/1.15 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; text-transform: none; text-decoration: none; white-space: nowrap; background: var(--ink, #161210); color: var(--o); padding: 1px 6px 0; border: 0; border-radius: 5px; opacity: 1; overflow: visible; }

@@ -921,6 +921,11 @@ Card back, skill end: Skill
 Card back, race: Race
 Card back, head-to-head: Head-to-head
 
+## Rating history [rating-history]
+Heading: Rating history
+30-day range: 30 days
+All-time range: All time
+
 ## Mini Golf trap key [golfkey]
 Title: Traps
 slopes name: Slope

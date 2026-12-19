@@ -545,7 +545,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbAll', 'premium', 'pro', 'gear']) up[`${node}/${uid}`] = null;
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbTrend', 'lbAll', 'premium', 'pro', 'gear']) up[`${node}/${uid}`] = null;
   for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`lbRev/${uid}`] = null;
@@ -1610,6 +1610,8 @@ async function rateGame(pub, st, t, names) {
   if (cap && count >= cap) return {};
   const [sx, so, mx, mo, hx, ho] = await Promise.all([read(`skill/${ux}`), read(`skill/${uo}`), read(`lbMine/${ux}`), read(`lbMine/${uo}`), read(`prefs/${ux}/lb`), read(`prefs/${uo}/lb`)]);
   const nx = R.skillUpdate(sx, so, st.winner === 'X' ? 1 : st.winner === 'O' ? 0 : 0.5);
+  // My Stats keeps the last rating recorded on each New York day. Recompute on retry, even for an older match.
+  const day = nyDay(now());
   const up = { [pair]: count + 1 }, rated = {};   // counted even without a cap, in the SAME write as the result
   for (const [s, uid, mine, hid, was] of [['X', ux, mx, hx, sx], ['O', uo, mo, ho, so]]) {
     const m = E.lbMineAfter(mine, R.resultFor(st, s), nx[s], t), rows = E.lbRows(names[s], m, hid !== false, t);
@@ -1617,6 +1619,7 @@ async function rateGame(pub, st, t, names) {
     rated[s] = { before, after: nx[s], delta: nx[s] - before, n: m.n };
     up[`skill/${uid}`] = nx[s];
     up[`lbMine/${uid}`] = m;
+    up[`lbTrend/${uid}/${day}`] = nx[s];
     up[`lbAll/${uid}`] = rows.all;
     up[`lbWeek/${wk}/${uid}`] = rows.week;
   }

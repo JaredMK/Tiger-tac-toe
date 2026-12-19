@@ -15,7 +15,7 @@ import { newState } from '../../core/match.js';
 import { upgradeMini } from '../../core/minis.js';
 import { TYPES } from '../../games/index.js';
 import { acct, connectQuiet, isPremium, needAccount, pendingMe } from '../../net/accounts.js';
-import { fb } from '../../net/connect.js';
+import { fb, serverNow } from '../../net/connect.js';
 import { fetchOwnStats, readStats, writeStats } from '../../net/statscache.js';
 import { NAV_SCREENS, RNG, commit, esc, state, withView } from '../app.js';
 import { CHEV, toon } from '../art.js';
@@ -29,6 +29,7 @@ import { renderMini } from '../mini.js';
 import { accountRow, deleteDialog } from './account-row.js';
 import { viewRec, winPct } from '../pstats.js';
 import { render } from '../render.js';
+import { renderRatingHistory } from './rating-chart.js';
 
 export let prof = null;                             // the profile on show: { uid, user, hist, opps, back, prev, error }
 export let hist = null;                             // a past game on the review board: { entry, view, zoom }
@@ -243,10 +244,28 @@ export function renderProfile() {
 }
 // Your stats (the profile's Stats button): the record by Online / vs Computer / All, then the stats page (ui/screens/
 // statspage.js): mini-games, the board heat map, highlights.
+export async function loadRatingHistory(retry = false) {
+  const p = prof;
+  if (!p?.own || p.uid !== acct.user?.uid || !lbVisible() || p.ratingLoading || (!retry && p.ratingHistory !== undefined)) return;
+  p.ratingLoading = true;
+  try {
+    if (!(await connectQuiet()) || acct.user?.uid !== p.uid) throw new Error('Rating history unavailable');
+    const m = fb.m;
+    p.ratingHistory = (await m.get(m.ref(fb.db, 'lbTrend/' + p.uid))).val() || {};
+  } catch (e) { p.ratingHistory = null; }
+  finally { p.ratingLoading = false; }
+  if (prof === p && acct.user?.uid === p.uid && state.screen === 'profstats') render();
+}
 export function renderProfStats() {
   const p = prof || {}, u = p.user;
   if (!u || p.error) return renderProfile();
-  return page(toHub(p), 'Stats', `${esc(u.username || '')} · ${joinedLine(u)}`, `${recordCard(p, u, p.local, true)}${statsSections(u, p.local, 'You', p.view || 'online')}`, 'profstats');
+  const view = p.view || 'online';
+  let rating = '';
+  if (p.own && p.uid === acct.user?.uid && lbVisible() && view !== 'local') {
+    loadRatingHistory();
+    rating = renderRatingHistory(p.ratingHistory, p.lb, p.ratingRange || '30', serverNow());
+  }
+  return page(toHub(p), 'Stats', `${esc(u.username || '')} · ${joinedLine(u)}`, `${recordCard(p, u, p.local, true)}${rating}${statsSections(u, p.local, 'You', view)}`, 'profstats');
 }
 // Your friends (the profile's Friends button): the friend requests waiting, every friend with the record against them
 // (most played first) with a Challenge button beside each, a way to find more, and the Top opponents.

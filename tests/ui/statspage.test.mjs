@@ -152,6 +152,35 @@ test('the score (the leaderboard rating) beside the record and win rate: vs Huma
   R.setLbLive(false);
 });
 
+test('the rating history follows New York calendar days and is private to My Stats', async () => {
+  const { ratingBars, renderRatingHistory } = await import('../../src/ui/screens/rating-chart.js');
+  const R = await import('../../src/net/releases.js');
+  const now = Date.parse('2026-12-19T03:00:00Z');   // still Dec 18 in New York
+  const h = { '2026-01-01': 1001, '2026-12-17': 1020, '2026-12-19': 999 };
+  const recent = ratingBars(h, null, '30', now), all = ratingBars(h, null, 'all', now);
+  assert.equal(recent.length, 30);
+  assert.equal(recent[0].value, 1001, 'prior rating carries forward across idle days');
+  assert.equal(recent.at(-1).value, 1020);
+  assert.equal(new Date(recent.at(-1).to).toISOString().slice(0, 10), '2026-12-18');
+  assert.ok(all.length <= 30 && all[0].from < recent[0].from);
+  assert.equal(all.at(-1).value, 1020);
+  assert.equal(ratingBars({ '2026-12-17': 1020 }, null, '30', now)[0].value, null, 'no history before first recording');
+  assert.equal(ratingBars({}, { n: 8, elo: 1040, at: now }, '30', now).at(-1).value, 1040);
+  assert.match(renderRatingHistory(h, null, 'all', now), /aria-pressed="true" data-act="rating-range" data-v="all"/);
+  assert.match(renderRatingHistory({}, null, '30', now), /Play a rated match/);
+  R.setLbLive(true);
+  const own = { uid: 'me', own: true, user, view: 'online', ratingHistory: h };
+  P.setProf(own);
+  assert.match(P.renderProfStats(), /Rating history/);
+  own.view = 'local';
+  assert.doesNotMatch(P.renderProfStats(), /Rating history/);
+  P.setProf({ ...own, uid: 'other', view: 'all' });
+  assert.doesNotMatch(P.renderProfStats(), /Rating history/);
+  R.setLbLive(false);
+  P.setProf({ ...own, view: 'all' });
+  assert.doesNotMatch(P.renderProfStats(), /Rating history/);
+});
+
 test('the results show the rating change after a game against a person, only while the leaderboard is visible', async () => {
   const R = await import('../../src/net/releases.js');
   const { setRoom } = await import('../../src/net/room.js');

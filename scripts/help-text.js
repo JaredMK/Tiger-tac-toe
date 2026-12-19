@@ -11,6 +11,7 @@ const { pathToFileURL } = require('url');
 
 const ROOT = path.join(__dirname, '..');
 const DOC = 'docs/help-text.md';
+const RATING = 'src/ui/screens/rating-chart.js';
 const GOLFV = 'src/games/golf/view.js', ONBOARD = 'src/ui/onboard.js', LINEUP = 'src/ui/lineup.js', GAMESCORE = 'src/core/games.js', ASK = 'src/ui/acctask.js', EXPLAINER = 'src/ui/explainer.js', ACCOUNT = 'src/ui/screens/account.js', ENVJS = 'src/env.js', SHELL = 'index.html';
 
 /* ----- reading and writing JS string literals ----- */
@@ -213,6 +214,11 @@ function loadModel(read, oldTypes) {
     fld('Card back, skill end', after(LINEUP, /const LU_WORDS = \{ luck: '[^']*', skill: /)),
     fld('Card back, race', after(LINEUP, /const LU_WORDS = \{ luck: '[^']*', skill: '[^']*', race: /)),
     fld('Card back, head-to-head', after(LINEUP, /const LU_WORDS = \{ luck: '[^']*', skill: '[^']*', race: '[^']*', shared: /)),
+  ]);
+  sec('other', 'rating-history', 'Rating history', [
+    fld('Heading', region(RATING, /<h3 id="rating-history">([^<]*)<\/h3>/, 'tpl')),
+    fld('30-day range', region(RATING, /\['30', '([^']*)'\]/, 'sq')),
+    fld('All-time range', region(RATING, /\['all', '([^']*)'\]/, 'sq')),
   ]);
   // Mini Golf's trap key (games/golf/view.js TRAPS): each trap's name and what it does.
   sec('other', 'golfkey', 'Mini Golf trap key', [

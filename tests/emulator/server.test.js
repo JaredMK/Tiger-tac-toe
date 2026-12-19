@@ -251,7 +251,7 @@ test('deleting an account: refused in a match (Find Match or a friend room); the
   assert.equal(await get('usernames/gone_a'), a.uid);
   const lobby = await openRoom(a, { games: { ttt: true }, timer: 0 });              // a lobby left open: it goes with the host
   assert.deepEqual(await a.call('deleteAccount', {}), { ok: true });
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'queue/match']) assert.equal(await get(`${node}/${a.uid}`), null, node);
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'lbTrend', 'queue/match']) assert.equal(await get(`${node}/${a.uid}`), null, node);
   assert.equal(await get('usernames/gone_a'), null, 'the username is free');
   assert.equal(await get(`rooms/${lobby}`), null, "the host's lobby");
   assert.equal(await authUser(a.uid), null, 'the login is gone');
@@ -1334,6 +1334,11 @@ test('bots: never paired unasked (no hidden bots); a lone searcher who asks gets
   assert.equal((await a.read(`lbAll/${a.uid}`)).n, 1, 'one game: on All time already');
   const mine = await a.read(`lbMine/${a.uid}`);
   assert.deepEqual([mine.n, mine.elo, mine.wk], [1, ska, wk], 'their own tally, the rating in it');
+  const trend = `lbTrend/${a.uid}`, points = await a.read(trend), [day] = Object.keys(points);
+  assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(points, { [day]: ska });
+  await denied(b.read(trend), 'another player’s rating history');
+  await denied(a.write(`${trend}/${day}`, 1200), 'editing one’s own rating history');
   const rated = (await get(`games/${g.id}/pub/result`)).rated, sa = (await get(`games/${g.id}/pub`)).players.X.uid === a.uid ? 'X' : 'O';
   assert.deepEqual([rated[sa].before, rated[sa].after, rated[sa].delta, rated[sa].n], [1000, ska, ska - 1000, 1], 'the results screen\'s rating change, on the match\'s result');
   await denied(b.read(`lbMine/${a.uid}`), 'someone else\'s tally');
@@ -1381,6 +1386,7 @@ test('bots: never paired unasked (no hidden bots); a lone searcher who asks gets
   assert.ok((await findRows()).some(f => f.k === 'bot' && f.u === c.uid), 'the computer taken: its search row');
   await c.call('resign', { game: r.game }); await recorded(r.game);
   assert.equal(await get(`lbMine/${c.uid}`), null, 'a game against the computer: never rated');
+  assert.equal(await get(`lbTrend/${c.uid}`), null, 'a bot match creates no rating history');
   await put('admin/config', null);
 });
 

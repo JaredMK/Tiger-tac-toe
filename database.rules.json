@@ -287,6 +287,14 @@
         ".read": "auth != null && auth.uid === $uid"
       }
     },
+    "lbTrend": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$day": {
+          ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && newData.isNumber()"
+        }
+      }
+    },
     "history": {
       "$uid": {
         ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true",

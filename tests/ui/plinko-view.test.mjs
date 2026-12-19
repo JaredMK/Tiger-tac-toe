@@ -110,15 +110,41 @@ test('all seven used: the others fill again as the chip lands (never with the in
   assert.doesNotMatch(html, /class="[^"]*\bback\b/);
   assert.match(html, /All seven used/);
 });
-test('the winning drop bursts from its bin; the miniature shows the board, the last chip in its bin and both players\' bars and points', () => {
+test('the miniature marks the shared launch slots, then clears all seven on the last drop', () => {
+  let m = fresh(); m.target = 40;
+  const usedSlots = m => {
+    const html = V.miniature(m, false);
+    const slots = [...html.matchAll(/<g class="tpkslot( used)?" transform="translate\((\d+) -5\.8\)">(.*?)<\/g>/g)];
+    assert.deepEqual(slots.map(s => Number(s[2])), [6, 18, 30, 42, 54, 66, 78]);
+    for (const s of slots) {
+      assert.match(s[3], /<rect /);
+      assert.equal(s[3].includes('<path '), !!s[1], 'only used slots have a cross');
+    }
+    assert.doesNotMatch(html, /tpkc/);
+    return slots.flatMap((s, i) => s[1] ? [i + 1] : []);
+  };
+  assert.deepEqual(usedSlots(m), []);
+  for (const [i, slot] of [1, 4, 6, 0, 2, 3, 5].entries()) {
+    m = play(m, i % 2 ? 'O' : 'X', slot, 'slots-' + i).mini;
+    if (i === 2) assert.deepEqual(usedSlots(m), [2, 5, 7]);
+    if (i === 5) assert.deepEqual(usedSlots(m), [1, 2, 3, 4, 5, 7]);
+  }
+  assert.equal(m.last.reset, true);
+  assert.deepEqual(usedSlots(m), []);
+});
+test('the winning drop bursts from its bin; the miniature shows the bonus, bins and both players\' bars and points', () => {
   const m = fresh(); m.pts.X = m.target - 1;
   const w = play(m, 'X', 0, 'win'), html = replay(m, w.flash, 'X');
   assert.equal(w.flash.kind, 'claim'); assert.match(html, /<g class="pkstars" style="--t:\d+ms"/); assert.doesNotMatch(replay(fresh(), play(fresh(), 'O', 2, 'x').flash), /pkstars/);
   const mini = V.miniature(w.mini, false);
   assert.match(mini, /<svg class="tpkbd"/); assert.equal(count(mini, /class="tpkb v\d"/g), 7, 'the seven bins, shaded by their points');
-  assert.match(mini, /<circle class="tpkc X"/, 'the last chip, in the dropper\'s colour');
+  assert.doesNotMatch(mini, /tpkc/);
+  for (const bonus of R.plinkoPegs().filter(q => q.r > 1)) {
+    const html = V.miniature({ ...w.mini, bonus }, true);
+    const gold = html.match(/class="tpkg" (cx="[^"]+" cy="[^"]+")/);
+    assert.ok(gold && html.includes(`class="tpkp" ${gold[1]}`), 'the bonus always sits on a visible peg');
+  }
   assert.match(mini, new RegExp(`<div class="tr X"><b class="X">X</b><i style="--w:100.0%"></i><span>${m.target}</span></div>`)); assert.match(mini, /<div class="tr O"><b class="O">O<\/b><i style="--w:0.0%"><\/i><span>0<\/span><\/div>/);
-  assert.doesNotMatch(V.miniature(fresh(), false), /tpkc/);
 });
 test('the stylesheet plays the chip by the view\'s keyframes and keeps the board its shape', () => {
   assert.match(CSS, /\.pkchip\.drop, \.pkchip\.drop \.pkroll \{ animation: var\(--path\) var\(--d, 1800ms\) linear both; \}/);

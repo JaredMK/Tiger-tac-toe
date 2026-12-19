@@ -57,7 +57,7 @@ import { scJointFrame, scPopup, scSkip } from './chaos.js';
 import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
 import { closeQuick, openQuick, quick, quickGone } from './screens/quickprof.js';
-import { hist, openHistory, openProfile, prof, profileBack, setGearTab, setHist } from './screens/profile.js';
+import { hist, loadRatingHistory, openHistory, openProfile, prof, profileBack, setGearTab, setHist } from './screens/profile.js';
 import { lbTab, openLeaderboard } from './screens/leaderboard.js';
 import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
@@ -430,6 +430,14 @@ export function init() {
       openProfile(null, 'menu');
     } else if (act === 'pview') {                 // your stats: Online, Local or All
       if (prof) { prof.view = ['online', 'local', 'all'].includes(el.dataset.v) ? el.dataset.v : 'online'; render(); }
+    } else if (act === 'rating-range') {
+      if (prof && state.screen === 'profstats') {
+        prof.ratingRange = el.dataset.v === 'all' ? 'all' : '30';
+        render();
+        app.querySelector('.rh-ranges .on')?.focus({ preventScroll: true });
+      }
+    } else if (act === 'rating-retry') {
+      loadRatingHistory(true);
     } else if (act === 'st-all') {              // a stats page: every mini-game's win %, shown or folded (ui/screens/statspage.js)
       toggleAllMinis(); render();
     } else if (act === 'games-hist') {          // Active Games' link: every finished game, in Game History (Back returns to Active Games)
