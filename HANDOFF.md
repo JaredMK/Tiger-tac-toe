@@ -125,3 +125,4 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Higher/Lower uses neutral guess counts on the tile and in the game. Check the range and both counts after a miss, including at zero | yes
 - 2026-12-19 | (this commit) | Wall Race shows both remaining wall counts. Place walls from each side, including the final wall | yes
 - 2026-12-19 | (this commit) | Little Wheel shows the wheel and hit totals during play and keeps the winning zero in review. Check one hit and a zero win | yes
+- 2026-12-19 | (this commit) | Leaderboard shows All time and This week in independently scrolling outlined columns, with two-line rows and your ranks pinned below. Open the trophy, scroll each column, and tap a player to open their profile | yes

@@ -16,7 +16,7 @@ const LS = await import('../../src/ui/screens/leaderboard.js');
 const { renderMenu } = await import('../../src/ui/screens/menu.js');
 const { state } = await import('../../src/ui/app.js');
 const R = await import('../../src/net/releases.js');
-const { renderSettings } = await import('../../src/ui/settings.js');
+const { applyAccountPrefs, renderSettings } = await import('../../src/ui/settings.js');
 
 const D = 86400000;
 const MON = Date.UTC(2026, 11, 14, 5, 0);   // Monday 14 December 2026, 00:00 in New York
@@ -85,34 +85,72 @@ test('the back-fill: every game between two accounts once, oldest first, no bots
   assert.deepEqual(r.pairs, { a_b: 3 });
 });
 
-test('the screen: the tabs, the rows opening profiles, your own row pinned, why you are not on the board', () => {
+test('All time and This week have separate lists, each with a pinned profile even when you rank in the top', () => {
   A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Me' }, active: null, ready: true });
-  const rows = {};
+  state.screen = 'leaderboard';
+  const mine = { n: 9, elo: 1234, at: MON };
+  const all = L.lbRank({ me: { name: 'Me', ...mine } }, 'all', MON);
+  const rows = { me: { name: 'Me', w: 1, l: 5, d: 0 } };
   for (let i = 0; i < 60; i++) rows['u' + i] = { name: 'P' + i, w: 100 - i, l: 0, d: 0 };
-  rows.me = { name: 'Me', w: 1, l: 5, d: 0 };
-  Object.assign(state, { screen: 'leaderboard' });
-  const lb = { tab: 'week', week: L.lbRank(rows, 'week', MON), all: [], mine: { n: 0, elo: 1000, at: MON }, error: null, at: MON };
+  LS.setLb({ all, week: L.lbRank(rows, 'week', MON), mine, error: null, at: MON });
+  const html = LS.renderLeaderboard();
+  const panels = html.match(/<section\b[^>]*\blbpanel\b[^>]*>[\s\S]*?<\/section>/g) || [];
+  assert.equal(panels.length, 2);
+  const [ratings, weekly] = panels;
+  assert.match(ratings, /<h2[^>]*id="lb-title-all"[^>]*>All time<\/h2>/);
+  assert.match(weekly, /<h2[^>]*id="lb-title-week"[^>]*>This week<\/h2>/);
+  assert.deepEqual(html.match(/data-keep-scroll="leaderboard-[^"]+"/g), ['data-keep-scroll="leaderboard-all"', 'data-keep-scroll="leaderboard-week"']);
+  const profiles = panel => panel.match(/<button [^>]*data-act="profile"[^>]*>[\s\S]*?<\/button>/g) || [];
+  const rated = profiles(ratings), wins = profiles(weekly);
+  for (const panel of panels) {
+    const pinned = panel.match(/<\/div>\s*<div class="lbme">\s*(<button [\s\S]*?<\/button>)/)?.[1];
+    assert.ok(pinned, 'my own row below each list');
+    assert.equal(pinned, profiles(panel).at(-1));
+    assert.match(pinned, /class="lbr me"/);
+    assert.match(pinned, />You</);
+    assert.match(pinned, /data-uid="me"/);
+    assert.match(pinned, /data-name="Me"/);
+  }
+  assert.equal(rated.length, 2, 'my top rating stays in the list as well as below it');
+  assert.match(rated[0], />Me</, 'the list itself shows my username');
+  for (const row of rated) {
+    assert.match(row, /data-uid="me"[^>]*data-name="Me"/);
+    assert.match(row, /aria-label="Number 1, Me \(you\): rating 1234, 9 games/);
+    assert.match(row, /<b class="lbfig">1,234<\/b>/);
+  }
+  assert.doesNotMatch(ratings, /lbpct/);
+  assert.equal(wins.length, L.LB_TOP + 1, 'only the top weekly rows plus my own rank below the cutoff');
+  assert.match(wins[0], /data-uid="u0"[^>]*data-name="P0"/);
+  assert.match(wins[0], /<b class="lbfig">100<small class="lbpct">100%<\/small><\/b>/);
+  assert.match(wins.at(-1), /aria-label="Number 61, Me \(you\): 1 wins, 5 losses, 0 draws, 17% won/);
+  assert.match(wins.at(-1), /<b class="lbfig">1<small class="lbpct">17%<\/small><\/b>/);
+  assert.ok(weekly.includes('Wins · ' + L.lbWeekRange(MON)), 'the dates belong to the weekly list');
+  assert.match(ratings, />Rating</);
+  assert.match(ratings, /last 30 days/);
+  LS.setLb(null);
+});
+
+test('empty leaderboards explain how to qualify, with one sign-in prompt for guests', () => {
+  A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Me' }, active: null, ready: true });
+  state.screen = 'leaderboard';
+  const lb = { all: [], week: [], mine: { n: 0, elo: 1000, at: MON }, error: null, at: MON };
   LS.setLb(lb);
-  let html = LS.renderLeaderboard();
-  assert.match(html, /data-act="lb-tab" data-v="week"[^>]*>This week/);
-  assert.match(html, /data-act="lb-tab" data-v="all"[^>]*>All time/);
-  assert.equal((html.match(/class="popp lbr/g) || []).length, L.LB_TOP + 1, 'the top 50 and my own row under them');
-  assert.match(html, /<div class="lbme"><small>You<\/small><button class="popp lbr me" data-act="profile" data-uid="me"/);
-  assert.match(html, /data-uid="u0" data-name="P0"/);
-  assert.match(html, new RegExp(`<p class="lbsub">Games ended ${L.lbWeekRange(MON)}</p>\\s*<div class="setup-box"`), 'the week\'s dates over the list');
-  assert.doesNotMatch(html, /Resets|Rating ·/);
-  assert.match(html, /data-uid="u0"[^>]*>.*<b class="pr lbfig">100<small class="lbpct">100%<\/small><\/b>/, 'the wins with the win rate beside them');
-  assert.match(html, /data-uid="me"[^>]*1 wins, 5 losses, 0 draws, 17% won[^>]*>.*<b class="pr lbfig">1<small class="lbpct">17%<\/small><\/b>/);
-  lb.tab = 'all';
-  html = LS.renderLeaderboard();
-  assert.match(html, /Nobody has a rating yet\.<\/p><p class="lbsub lbfoot">Rating · players who played in the last 30 days<\/p><\/div>/, 'what counts, at the foot of the list');
-  assert.doesNotMatch(html, /Games ended/);
-  assert.match(html, /Play a game against people to appear here/);
+  const html = LS.renderLeaderboard();
   assert.match(html, /Nobody has a rating yet/);
+  assert.match(html, /Play a game against people to appear here/);
+  assert.match(html, /Play someone this week to get on the board/);
   lb.mine = { n: 9, elo: 1234, at: MON - 40 * D };
   assert.match(LS.renderLeaderboard(), /Your rating is 1234\. Play a game against someone to get back on the board/);
+  applyAccountPrefs({ lb: false });
+  const hidden = LS.renderLeaderboard();
+  applyAccountPrefs({ lb: true });
+  assert.equal((hidden.match(/hidden from the leaderboard/g) || []).length, 1);
+  assert.doesNotMatch(hidden, /Your rating|Play someone this week/);
   A.setAcct({ user: null, profile: null, active: null, ready: true });
-  assert.match(LS.renderLeaderboard(), /data-act="login">Log in<\/button> to get on the board/);
+  const guest = LS.renderLeaderboard();
+  assert.equal((guest.match(/data-act="login"/g) || []).length, 1);
+  assert.doesNotMatch(guest, /Your rating|Play someone this week/);
+  LS.setLb(null);
 });
 
 test('the trophy on the main menu, beside your name; never on a first visit', () => {

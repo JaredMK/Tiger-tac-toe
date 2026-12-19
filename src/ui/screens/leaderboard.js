@@ -1,7 +1,6 @@
 // The leaderboard (December 2026, Jared's choices; the rules in src/core/leaderboard.js): the trophy on the main menu opens
-// it. Two tabs: This week (wins against people this week, New York's Monday to Sunday) and All time (the Elo rating, players
-// with LB_MIN rated games who played in the last 30 days). The top LB_TOP of each, every row opening that player's profile,
-// and your own row pinned under the list when you are not in it (or why you are not listed). Read straight from the
+// it. All time (Elo for active players) and This week (wins from Monday to Sunday in New York) scroll independently.
+// The top LB_TOP of each opens player profiles, with a player's own rank pinned under its list. Read straight from the
 // database (lbWeek/{week}, lbAll, lbMine/{uid}: database.rules.json), nothing written here; hiding from the boards is
 // Settings' (ui/settings.js setLbShown, the server's lbShow).
 import { LB_MIN, LB_IDLE_MS, LB_TOP, lbWeek, lbWeekRange, lbRank, lbPct } from '../../core/leaderboard.js';
@@ -14,15 +13,18 @@ import { render } from '../render.js';
 import { lbShown } from '../settings.js';
 import { lbVisible } from '../../net/releases.js';
 
-export let lb = null;                          // { tab, week: rows | null, all: rows | null, mine, error }
-const TABS = [['week', 'This week'], ['all', 'All time']];
+export let lb = null;
 
-export async function openLeaderboard(tab) {
+export async function openLeaderboard() {
   if (!lbVisible()) { state.screen = 'menu'; commit(); return; }   // not launched yet (features/leaderboard): the admin's alone
-  lb = { tab: tab === 'all' ? 'all' : (lb && lb.tab) || 'week', week: null, all: null, mine: null, error: null, at: Date.now() };
+  const me = lb = { week: null, all: null, mine: null, error: null, at: Date.now() };
   state.screen = 'leaderboard'; commit();
-  if (!(await connectQuiet())) { lb.error = 'No connection. Check your internet and try again.'; render(); return; }
-  const me = lb, m = fb.m, t = me.at, wk = lbWeek(t);
+  if (!(await connectQuiet())) {
+    if (lb === me) { me.error = 'No connection. Check your internet and try again.'; render(); }
+    return;
+  }
+  if (lb !== me) return;
+  const m = fb.m, t = me.at, wk = lbWeek(t);
   try {
     const uid = acct.user && acct.user.uid;
     const [w, a, mine] = await Promise.all([
@@ -38,48 +40,59 @@ export async function openLeaderboard(tab) {
   if (lb === me) render();
 }
 export function setLb(v) { lb = v; }   // (the tests)
-export function lbTab(tab) { if (lb && (tab === 'week' || tab === 'all')) { lb.tab = tab; render(); } }
+function rowOf(r, period, mine, pinned = false) {
+  const all = period === 'all', winRate = lbPct(r) ?? 0;
+  const score = all ? r.elo.toLocaleString('en-US') : `${r.w || 0}<small class="lbpct">${winRate}%</small>`;
+  const description = all ? `rating ${r.elo}, ${r.n} game${r.n === 1 ? '' : 's'}`
+    : `${r.w || 0} wins, ${r.l || 0} losses, ${r.d || 0} draws, ${winRate}% won`;
+  const name = esc(r.name), tag = proTag(r.uid);
+  return `<button class="lbr${mine ? ' me' : ''}" data-act="profile" data-uid="${esc(r.uid)}" data-name="${name}" aria-label="Number ${r.rank}, ${name}${mine ? ' (you)' : ''}: ${description}. Open their profile">
+    <span class="lbrank">${r.rank}</span><span class="lbplayer"><span class="lbname" title="${name}">${pinned ? 'You' : name}</span>${tag}</span><b class="lbfig">${score}</b></button>`;
+}
 
-// This week: the wins with their win rate beside them (Jared, December 2026).
-const figure = (r, tab) => (tab === 'all' ? `${r.elo}` : `${r.w || 0}<small class="lbpct">${lbPct(r) ?? 0}%</small>`);
-const detail = (r, tab) => (tab === 'all' ? `${r.n} game${r.n === 1 ? '' : 's'}` : `${r.w || 0}-${r.l || 0}-${r.d || 0}`);
-const rowOf = (r, tab, me) => `<button class="popp lbr${me ? ' me' : ''}" data-act="profile" data-uid="${esc(r.uid)}" data-name="${esc(r.name)}" aria-label="Number ${r.rank}, ${esc(r.name)}${me ? ' (you)' : ''}: ${tab === 'all' ? `rating ${r.elo}, ${detail(r, tab)}` : `${r.w || 0} wins, ${r.l || 0} losses, ${r.d || 0} draws, ${lbPct(r) ?? 0}% won`}. Open their profile"><b class="prk">${r.rank}</b><span class="pnm">${proTag(r.uid) ? `<span class="pnr">${esc(r.name)}${proTag(r.uid)}</span>` : esc(r.name)}<small class="ptagl">${detail(r, tab)}</small></span><b class="pr lbfig">${figure(r, tab)}</b><i class="pc" aria-hidden="true">${CHEV}</i></button>`;
+function mineLine(L, period, list) {
+  if (!loggedIn() || !lbShown) return '';
+  const mine = list.find(r => r.uid === acct.user.uid);
+  if (mine) return `<div class="lbme">${rowOf(mine, period, true, true)}</div>`;
+  const m = L.mine || {};
+  let hint = '';
+  if (period === 'week') hint = 'Play someone this week to get on the board.';
+  else if ((m.n || 0) < LB_MIN) {
+    const k = LB_MIN - (m.n || 0);
+    hint = `${k === 1 ? 'Play a game' : `Play ${k} more games`} against people to appear here.`;
+  } else if (L.at - (m.at || 0) >= LB_IDLE_MS) {
+    hint = `Your rating is ${m.elo}. Play a game against someone to get back on the board.`;
+  }
+  return hint ? `<p class="lbme lbnote">${hint}</p>` : '';
+}
 
-// Your own line under the list: your row when you are ranked but not in the top, else why you are not on it.
-function mineLine(tab, list) {
-  if (!loggedIn()) return '<p class="lbme hint"><button class="link" data-act="login">Log in</button> to get on the board.</p>';
-  const uid = acct.user.uid, at = list.findIndex(r => r.uid === uid);
-  if (at >= 0 && at < LB_TOP) return '';
-  if (at >= 0) return `<div class="lbme"><small>You</small>${rowOf(list[at], tab, true)}</div>`;
-  if (!lbShown) return '<p class="lbme hint">You are hidden from the leaderboard. Change it in Settings.</p>';
-  const m = lb.mine || {};
-  if (tab === 'week') return '<p class="lbme hint">Play someone this week to get on the board.</p>';
-  if ((m.n || 0) < LB_MIN) { const k = LB_MIN - (m.n || 0); return `<p class="lbme hint">${k === 1 ? 'Play a game' : `Play ${k} more games`} against people to appear here.</p>`; }
-  if (lb.at - (m.at || 0) >= LB_IDLE_MS) return `<p class="lbme hint">Your rating is ${m.elo}. Play a game against someone to get back on the board.</p>`;
-  return '';
+function panel(L, period, label) {
+  const all = period === 'all', list = L[period], uid = acct.user?.uid;
+  const top = list?.slice(0, LB_TOP);
+  const sub = all ? 'Rating' : `Wins · ${lbWeekRange(L.at)}`;
+  let body = '';
+  if (top) {
+    body = top.length ? top.map(r => rowOf(r, period, r.uid === uid)).join('')
+      : `<p class="lbnote">${all ? 'Nobody has a rating yet.' : 'No games against people yet this week.'}</p>`;
+    if (all) body += '<p class="lbnote">Rating · players who played in the last 30 days</p>';
+  }
+  return `<section class="lbpanel" aria-labelledby="lb-title-${period}">
+    <header class="lbpanelhead"><h2 id="lb-title-${period}">${label}</h2><p>${sub}</p></header>
+    <div class="lbscroll" role="region" aria-label="${label} rankings" tabindex="0" data-keep-scroll="leaderboard-${period}">${body}</div>
+    ${list ? mineLine(L, period, list) : ''}</section>`;
 }
 
 export function renderLeaderboard() {
-  const L = lb || { tab: 'week' }, tab = L.tab;
-  const tabs = `<div class="ptabs lbtabs" role="tablist" aria-label="Which leaderboard">${TABS.map(([v, l]) => `<button class="seg${tab === v ? ' on' : ''}" role="tab" aria-selected="${tab === v}" data-act="lb-tab" data-v="${v}">${l}</button>`).join('')}</div>`;
-  // This week: the week's dates over the list; All time: what counts, under it (Jared, December 2026).
-  const sub = tab === 'week' ? `<p class="lbsub">Games ended ${lbWeekRange(L.at || Date.now())}</p>` : '';
-  const foot = tab === 'all' ? `<p class="lbsub lbfoot">Rating · players who played in the last 30 days</p>` : '';
-  const list = L[tab];
-  let body, mine = '';
-  if (L.error) body = `<div class="warn">${esc(L.error)}</div><button class="btn" data-act="leaderboard">Try again</button>`;
-  else if (!list) body = '<p class="hint center">Loading…</p>';
-  else {
-    const top = list.slice(0, LB_TOP), uid = acct.user && acct.user.uid;
-    body = top.length ? `<div class="popps lb">${top.map(r => rowOf(r, tab, r.uid === uid)).join('')}</div>`
-      : `<p class="hint center lbnone">${tab === 'week' ? 'No games against people yet this week. Win one to top the board!' : 'Nobody has a rating yet.'}</p>`;
-    mine = mineLine(tab, list);
-  }
-  return `<main class="scr setup acct-scr lb-scr cc calm">
-    <div class="bar"><button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>
-      <div class="ttl"><b>Leaderboard</b></div></div>
-    ${tabs}${sub}
-    <div class="setup-box" data-keep-scroll="leaderboard-${tab}">${body}${list && !L.error ? foot : ''}</div>${mine}</main>`;
+  const L = lb || { at: Date.now() };
+  let status = '';
+  if (L.error) status = `<p role="status">${esc(L.error)}</p><button class="lbaction" data-act="leaderboard">Try again</button>`;
+  else if (!L.all || !L.week) status = '<p role="status">Loading…</p>';
+  else if (!loggedIn()) status = '<p><button class="link" data-act="login">Log in</button> to get on the board.</p>';
+  else if (!lbShown) status = '<p>You are hidden from the leaderboard. Change it in Settings.</p>';
+  return `<main class="scr setup lb-scr">
+    <header class="lbhead"><button class="lbaction" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button><h1>Leaderboard</h1></header>
+    ${status ? `<div class="lbstatus">${status}</div>` : ''}
+    <div class="lbpanels">${panel(L, 'all', 'All time')}${panel(L, 'week', 'This week')}</div></main>`;
 }
 
 // The trophy on the main menu's top row (ui/screens/menu.js menuTop).

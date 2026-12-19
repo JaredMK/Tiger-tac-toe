@@ -58,7 +58,7 @@ import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
 import { closeQuick, openQuick, quick, quickGone } from './screens/quickprof.js';
 import { hist, loadRatingHistory, openHistory, openProfile, prof, profileBack, setGearTab, setHist } from './screens/profile.js';
-import { lbTab, openLeaderboard } from './screens/leaderboard.js';
+import { openLeaderboard } from './screens/leaderboard.js';
 import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
@@ -242,7 +242,7 @@ export function init() {
     if (act === 'test-back') { if (sbx.back) sbx.back(); return; }                   // the admin's Test play (ui/sandbox.js): back to the admin page, at any moment
     if (act === 'test-again') { if (sbx.again) sbx.again(); return; }
     if (act === 'practice-back') { practiceEnd(); return; }                             // a practice match's Back to How to Play (ui/explainer.js): at any moment, the computer's turn or a result on show too
-    const free = ['anim-set', 'speed-try', 'set-sound', 'set-vib', 'pause-settings', 'pause', 'pause-games', 'pause-jump', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'lb-tab', 'set-lb', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
+    const free = ['anim-set', 'speed-try', 'set-sound', 'set-vib', 'pause-settings', 'pause', 'pause-games', 'pause-jump', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'set-lb', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
     if (act === 'set-sound') { setSound(el.dataset.v === 'on'); return; }            // Settings (ui/settings.js): this phone and the account, any time, the menu open or not
     if (act === 'set-vib') { setVibration(el.dataset.v === 'on'); if (el.dataset.v === 'on') haptic('tap'); return; }
     if (act === 'set-lb') { setLbShown(el.dataset.v === 'on'); return; }             // Settings: show me on the leaderboard (the server's lbShow)
@@ -424,8 +424,6 @@ export function init() {
       logout();
     } else if (act === 'leaderboard') {
       openLeaderboard();
-    } else if (act === 'lb-tab') {              // the leaderboard's This week | All time (ui/screens/leaderboard.js)
-      lbTab(el.dataset.v);
     } else if (act === 'mystats') {
       openProfile(null, 'menu');
     } else if (act === 'pview') {                 // your stats: Online, Local or All

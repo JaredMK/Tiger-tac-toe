@@ -70,10 +70,15 @@ test('the tag sits by the name: the menu chip, the leaderboard, a profile; a sta
   assert.match(M.renderMenu(), /<span>sam<\/span><mark class="protag"/, 'the menu chip');
   A.acct.premium = null;
   assert.doesNotMatch(M.renderMenu(), /protag/, 'a free player: a plain chip');
-  L.setLb({ tab: 'all', at: Date.now(), mine: {}, all: [{ uid: 'u2', name: 'pat', elo: 1100, n: 9, rank: 1, at: Date.now() }, { uid: 'u3', name: 'lee', elo: 990, n: 4, rank: 2, at: Date.now() }] });
+  const at = Date.now();
+  L.setLb({ at, mine: {},
+    all: [{ uid: 'u2', name: 'pat', elo: 1100, n: 9, rank: 1, at }, { uid: 'u3', name: 'lee', elo: 990, n: 4, rank: 2, at }],
+    week: [{ uid: 'u3', name: 'lee', w: 3, rank: 1 }, { uid: 'u2', name: 'pat', w: 2, rank: 2 }],
+  });
   state.screen = 'leaderboard';
   const lb = L.renderLeaderboard();
-  assert.match(lb, /pat<mark class="protag"/); assert.equal(lb.split('protag').length - 1, 1, 'only the member');
+  assert.equal((lb.match(/>pat<\/span>\s*<mark class="protag"/g) || []).length, 2, 'the tag follows the member’s name on both lists');
+  assert.equal((lb.match(/class="protag"/g) || []).length, 2, 'only the member');
   state.screen = 'board'; state.online = { kind: 'mm', side: 'X' };
   RM.setRoom({ pub: { players: { X: { uid: 'me1', name: 'sam' }, O: { uid: 'u2', name: 'pat' } } } });
   const h = T.renderHeader();
