@@ -21,7 +21,7 @@ import { clockLeft } from '../../ui/clock.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { markSvgG, pipRows, thumbArt } from '../../ui/thumbs.js';
+import { markSvgG } from '../../ui/thumbs.js';
 import { drawTimeBar, outlined, rr, runCanvas, runColours, runInputAt } from '../../ui/runner.js';
 import { banner, impact, jolt, starPath } from '../../ui/runfx.js';
 import { cpuTurn, skipFlash } from '../../ui/turns.js';
@@ -455,13 +455,13 @@ export function sounds(f, add, won, mini, last) {
   }
   add(b.auto ? 'thud' : b.to > b.from ? 'ding' : 'thud', pre + 250);
 }
-// The miniature. A shared wall: the one wall (plain bricks faint, each player's targets standing in their colour, a
-// broken one a dashed outline) with each player's targets broken as pips beside it. A wall each: the two fields side
+// The miniature. A shared wall: the one wall centred (plain bricks faint, each player's targets standing in their colour,
+// a broken one a dashed outline). A wall each: the two fields side
 // by side under their players' drawn marks, each with its own targets standing, its paddle and ball.
 const MINI_W = 42, MINI_H = 26;
 export function miniature(mini, final) {
   const t = tune(mini), n = brkWall(mini, 'X').length, fits = t.rows * t.cols === n, rows = fits ? t.rows : Math.max(1, Math.round(Math.sqrt(n * 5 / 7))), cols = fits ? t.cols : Math.ceil(n / rows);
-  const total = brkTotal(mini, 'X'), legacy = !mini.tg, label = `Brick Break: X ${brkBroken(mini, 'X')} of ${brkTotal(mini, 'X')} target bricks broken, O ${brkBroken(mini, 'O')} of ${brkTotal(mini, 'O')}`;
+  const legacy = !mini.tg, label = `Brick Break: X ${brkBroken(mini, 'X')} of ${brkTotal(mini, 'X')} target bricks broken, O ${brkBroken(mini, 'O')} of ${brkTotal(mini, 'O')}`;
   const cellD = (x0, y0, bw, bh, k) => { const i = Math.floor(k / cols), j = k % cols; return `M${(x0 + j * bw + 0.5).toFixed(1)} ${(y0 + i * bh + 0.4).toFixed(1)}h${(bw - 1).toFixed(1)}v${(bh - 0.8).toFixed(1)}h-${(bw - 1).toFixed(1)}z`; };
   const wallG = (w, x0, y0, W, H, who) => {                        // a wall's bricks: plain standing, each owner's targets standing and broken
     const bw = W / cols, bh = H / rows, own = Array(n).fill(null), d = { plain: '', X: '', O: '', gX: '', gO: '' };
@@ -471,7 +471,7 @@ export function miniature(mini, final) {
   };
   if (brkShared(mini)) {
     const art = `<svg viewBox="0 0 66 62" aria-hidden="true"><rect class="tbrkf" x="0" y="0" width="66" height="62" rx="3"/>${wallG(mini.wall.S, 3, 4, 60, 34, ['X', 'O'])}<path class="tbrkt" d="M34.5 47l3-6.500"/><rect class="tbrkp N" x="23" y="53" width="20" height="4.800" rx="2.400"/><circle class="tbrko" cx="33" cy="49.500" r="2.800"/></svg>`;
-    return thumbArt(art, pipRows({ X: brkBroken(mini, 'X'), O: brkBroken(mini, 'O') }, total, true), 'tbrk tbrks', label);
+    return `<div class="tbrk tbrks" aria-label="${label}">${art}</div>`;
   }
   const half = (p, x0) => `<g class="tbrkw ${p}">${wallG(mini.wall[p], x0, 4, MINI_W, MINI_H, [p])}<path class="tbrkt" d="M${(x0 + MINI_W / 2 + 1.2).toFixed(1)} 46.5l2.5-6"/><rect class="tbrkp ${p}" x="${(x0 + MINI_W / 2 - 8).toFixed(1)}" y="52" width="16" height="4.5" rx="2.2"/><circle class="tbrko" cx="${(x0 + MINI_W / 2).toFixed(1)}" cy="49" r="2.6"/><g class="tbrkl ${p}" transform="translate(${(x0 + 5).toFixed(1)} 55.5)">${markSvgG(p, 3.2)}</g></g>`;   // (the player's mark drawn: a letter would be too small to read)
   return `<div class="tbrk" aria-label="${label}"><svg viewBox="0 0 100 62" aria-hidden="true"><rect class="tbrkf" x="0" y="0" width="47" height="62" rx="3"/><rect class="tbrkf" x="53" y="0" width="47" height="62" rx="3"/>${half('X', 2.5)}${half('O', 55.5)}</svg></div>`;

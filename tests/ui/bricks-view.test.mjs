@@ -90,17 +90,18 @@ test('the last target: the words say so and the move\'s text too; the other side
   assert.equal(V.moveText({ brk: { total: 5, by: 'X', from: 1, to: 1, ofrom: 4, oto: 5, won: 'O', end: 'clear', broke: [1], n: 1 } }, 'X'), "X broke the other side's last one");
   assert.equal(V.moveText({ brk: { total: 5, by: 'X', from: 1, to: 2, ofrom: 2, oto: 3, end: 'miss', broke: [1, 2], n: 2 } }, 'X'), "X broke 1 target · 1 of the other side's · 3 left");
 });
-test('the miniature: the shared wall (plain bricks set back, each player\'s targets standing in their colour, a broken one a dashed outline), each player\'s targets broken as pips; a wall each: two fields; public information only', () => {
+test('the miniature: the shared wall alone, standing and broken targets, or two individual fields', () => {
   const m = square(), fresh = V.miniature(m, false);
-  assert.match(fresh, /^<div class="tart tbrk tbrks" aria-label="Brick Break: X 0 of 5 target bricks broken, O 0 of 5">/);
+  assert.match(fresh, /^<div class="tbrk tbrks" aria-label="Brick Break: X 0 of 5 target bricks broken, O 0 of 5"><svg /);
   assert.equal(count(fresh, /class="tbrkn"/g), 1, 'the plain bricks, one path'); assert.equal(count(fresh.split('class="tbrkn" d="')[1].split('"')[0], /M/g), 25, '25 plain bricks');
   for (const p of ['X', 'O']) assert.equal(count(fresh.split(`class="tbrkb ${p}" d="`)[1].split('"')[0], /M/g), 5, `${p}'s five targets standing`);
-  assert.equal(count(fresh, /class="tbrkg /g), 0, 'none broken'); assert.equal(count(fresh, /class="tr X"/g), 1); assert.equal(count(fresh, /class="psq on"/g), 0); assert.equal(count(fresh, /class="psq"/g), 10);
+  assert.equal(count(fresh, /class="tbrkg /g), 0, 'none broken');
   let r = null;
   for (let k = 0; k < 20 && !(r && r.flash.brk.to > 0 && r.flash.kind === 'move'); k++) r = play(square(k), 'X');
   const part = V.miniature(r.mini, false), got = r.flash.brk.to;
   assert.match(part, new RegExp(`aria-label="Brick Break: X ${got} of 5 target bricks broken, O 0 of 5"`));
-  assert.equal(count(part.split('class="tbrkg X" d="')[1].split('"')[0], /M/g), got, 'X\'s broken targets dashed'); assert.equal(count(part, /class="psq on"/g), got);
+  assert.equal(count(part.split('class="tbrkg X" d="')[1].split('"')[0], /M/g), got, 'X\'s broken targets dashed');
+  assert.doesNotMatch(part, /\btpip\b|\bpsq\b/, 'no visual tally');
   assert.equal(V.miniature(E.publicMini(r.mini), false), part, 'the same from the square as the other phone has it');
   assert.ok(!/\.back|class="sq|class="btn|class="seg"|class="chip"/.test(part), 'no interface class');
   const two = V.miniature(separate(), false);

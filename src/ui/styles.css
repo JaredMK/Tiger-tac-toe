@@ -4370,7 +4370,7 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
 .tbrk .tbrkn { fill: var(--stone); stroke: var(--ink); stroke-width: .5; } .tbrk .tbrkw.X .tbrkn.own { fill: var(--x); fill-opacity: 1; } .tbrk .tbrkw.O .tbrkn.own { fill: var(--o); fill-opacity: 1; }   /* plain bricks: stone, set back (a square from before: the whole wall its player's) */
 .tbrk .tbrkb.X { fill: var(--x); } .tbrk .tbrkb.O { fill: var(--o); } .tbrk .tbrkb { stroke-width: .8; }   /* a target brick standing: its owner's colour */
 .tbrk .tbrkg.X { stroke: var(--x); stroke-width: .9; } .tbrk .tbrkg.O { stroke: var(--o); stroke-width: .9; } .tbrk .tbrkp.N { fill: var(--paper); }
-.tart.tbrk.tbrks { width: 94cqw; gap: 2cqw; padding-right: 6cqw; box-sizing: border-box; } .tart.tbrks .tpic { width: 44cqw; } .tart.tbrks .tpip { gap: 5cqw; } .tart.tbrks .tpip .tr { --pw: min(6.4cqw, calc(26cqw / var(--n, 5))); gap: 1cqw; } .tart.tbrks .tpip i.psq { width: var(--pw); height: var(--pw); border-width: 1.1cqw; flex: none; }   /* the shared wall: the one field, each player's targets broken beside it */
+.tbrk.tbrks { width: 62cqw; }   /* the shared wall sits on its own */
 .tbrk .tbrkg { fill: none; stroke: color-mix(in srgb, var(--felt-blue) 60%, var(--paper)); stroke-width: .5; stroke-dasharray: 1.2 1; } .tbrk .tbrkt { fill: none; stroke: var(--paper); stroke-width: 1.6; stroke-linecap: round; opacity: .35; }
 .tbrk .tbrkp { stroke: var(--ink); stroke-width: 1; } .tbrk .tbrkp.X { fill: var(--x); } .tbrk .tbrkp.O { fill: var(--o); }
 .tbrk .tbrko { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
