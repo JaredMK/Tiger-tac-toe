@@ -147,3 +147,4 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Added the shared ★ PRO voting requirement to Weekly vote. Check both ballots fit on a small phone as a member and free player | yes
 - 2026-12-19 | (this commit) | Added reversible PRO suspension in Admin Settings → Premium. Find a member, suspend, verify no voting or checkout, lift and verify only valid grants return. Apple billing continues | yes for player messaging and checkout UI, no for Admin
 - 2026-12-19 | (this commit) | Put Current votes above the Admin weekly planner. Cast and switch both votes on another device and check live totals and final winners | no
+- 2026-12-19 | (this commit) | Corrected an outdated test for the existing How to Play practice behavior. Run the practice and tester-fixes suites or use the existing held match checklist item | no
