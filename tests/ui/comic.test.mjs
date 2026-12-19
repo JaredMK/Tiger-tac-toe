@@ -174,10 +174,10 @@ test('the remaining screens are Comic Chaos (calm); their dialogs and cards are 
   assert.match(renderJoin(), /<main class="scr setup cc calm join-scr">/);
   assert.match(renderSettings(), /<main class="scr setup settings-scr cc calm">/);
   const { settingsBody } = await import('../../src/ui/settings.js');
-  assert.match(renderSettings(), /data-act="set-report">Report a problem</, 'Settings: Report a problem, from anywhere');
-  assert.match(renderSettings(), /<a class="btn support" href="mailto:tictacchaos@gmail\.com\?subject=/, 'Settings: Contact support by email');
+  assert.match(renderSettings(), /data-act="news-history"[\s\S]*<div class="sethelp"><button class="setquiet" type="button" data-act="set-report">Report a problem<\/button><a class="setquiet" href="mailto:tictacchaos@gmail\.com\?subject=[^"]*"[^>]*>Contact support<\/a><\/div><\/div>/, 'Settings ends with quiet report and email actions');
   assert.doesNotMatch(settingsBody(), /set-report/, 'the in-game Settings step: its menu has Report a problem already');
   assert.match(settingsBody(), /mailto:tictacchaos@gmail\.com/, 'Contact support in the in-game Settings too');
+  assert.match(settingsBody({ report: true, reportAct: 'pause-report' }), /class="setquiet" type="button" data-act="pause-report">Report a problem</);
   state.setup.vs = 'same';
   assert.match(renderSetup(), /<main class="scr setup cc calm sameset">/, 'Same phone (restored): its own calm screen');
   assert.match(CSS, /\.cc \.sameset \.slot \.field input \{ background: transparent; \}/, 'Same phone: each player\'s box one solid colour, the name field included');

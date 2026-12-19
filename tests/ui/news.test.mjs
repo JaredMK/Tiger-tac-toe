@@ -20,6 +20,8 @@ const { PREMIUM_GIFT_DRAFT, renderNewsVisual } = await import('../../src/ui/news
 const { renderSettings, settingsBody } = await import('../../src/ui/settings.js');
 const { GAMES } = await import('../../src/games/index.js');
 const { initViews, loadViews } = await import('../../src/ui/views.js');
+const X = await import('../../src/ui/explainer.js');
+const R = await import('../../src/net/releases.js');
 const msg = (id, extra) => Object.assign({ id, at: id, title: 'New: <Mole> Bonk!', body: 'Line one.\n\nLine two.' }, extra);
 
 test('a first visit: the message is never shown and is marked seen, so a new player gets no old news', () => {
@@ -93,12 +95,40 @@ test('game illustrations use known game IDs, escape display names, and leave pla
   N._newsReset(); OB.firstOver(); state.screen = 'other';
   const id = Date.now();
   N.setNews(msg(id, { visual: { kind: 'game', game: 'ttt' } }));
-  assert.match(N.renderNews('menu', false), /news-visual-game[\s\S]*news-visual-art[\s\S]*Tic-Tac-Toe/);
+  assert.match(N.renderNews('menu', false), /news-visual-game[\s\S]*news-game-art[\s\S]*Tic-Tac-Toe/);
   N.setNews(msg(id, { visual: { kind: 'game', game: 'constructor' } }));
   assert.match(N.renderNews('menu', false), /New: &lt;Mole&gt; Bonk!/);
   assert.doesNotMatch(N.renderNews('menu', false), /news-visual/);
   const adminPreview = renderNewsVisual({ kind: 'game', game: 'ttt' }, { gameName: () => '<A & B>' });
   assert.match(adminPreview, /news-visual-art[\s\S]*<svg[\s\S]*&lt;A &amp; B&gt;/);
+});
+
+test('news cards flip for details and only playtest released games, returning to the same card', async t => {
+  N._newsReset(); OB.firstOver();
+  const original = R.releases;
+  t.after(() => { state.screen = 'other'; R.setReleases(original); });
+  R.setReleases({ ttt: true, dominoes: false });
+  Object.assign(state, { screen: 'menu', online: null, practice: null });
+  const id = Date.now(), key = `${id}:game:ttt`;
+  const card = { dataset: { lu: key }, closest: () => ({ querySelectorAll: () => [] }) };
+  N.setNews(msg(id, { visual: { kind: 'game', game: 'ttt' }, rotation: { outgoing: 'dominoes' } }));
+  const html = N.renderNews('menu', false);
+  assert.match(html, /data-act="news-flip"[^>]*aria-pressed="false"/);
+  assert.match(html, /class="lubl">Place your mark\. Three in a row wins\./);
+  assert.match(html, /<\/button><button[^>]*data-act="news-try" data-t="ttt"/);
+  assert.doesNotMatch(html, /data-act="news-try" data-t="dominoes"/);
+  assert.equal(await X.practiceStart('ttt', 'news', card), false, 'the card is still face up');
+  N.flipNewsCard(card);
+  assert.match(N.renderNews('menu', false), /class="luflip on"[^>]*aria-pressed="true"/);
+  R.setReleases({ ttt: true, platform: { web: { ttt: false }, ios: { ttt: false } } });
+  assert.equal(await X.practiceStart('ttt', 'news', card), false, 'the platform switch is checked at the tap');
+  R.setReleases({ ttt: true, dominoes: false });
+  assert.equal(await X.practiceStart('ttt', 'news', card), true);
+  assert.equal(state.practice.type, 'ttt');
+  assert.match(X.practiceBack(), /Back to What’s New/);
+  X.practiceEnd();
+  assert.equal(state.screen, 'menu');
+  assert.match(N.renderNews('menu', false), /class="luflip on"[^>]*aria-pressed="true"/);
 });
 
 test('the Premium gift artwork invites friends, and names the gift only for early grant accounts', t => {
@@ -185,6 +215,12 @@ test('the popup shortcut marks the message seen and history lists recent posts n
     assert.match(html, /Joining the lineup[\s\S]*Tic-Tac-Toe/);
     assert.match(html, /Earlier update[\s\S]*news-visual-game[\s\S]*Pool Soccer/);
     assert.doesNotMatch(html, /Expired update/);
+    const card = { dataset: { lu: `${id}:incoming:ttt` }, closest: () => ({ querySelectorAll: () => [] }) };
+    N.flipNewsCard(card);
+    assert.equal(await X.practiceStart('ttt', 'news', card), true);
+    X.practiceEnd();
+    assert.equal(state.screen, 'news-history');
+    assert.match(N.renderNewsHistory(id), /class="luflip on"[^>]*aria-pressed="true"/);
   });
 });
 

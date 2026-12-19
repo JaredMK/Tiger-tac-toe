@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterLineupHistory, lineupHistoryPage } from '../../src/admin/lineup-history.js';
+import { ballotHistoryPage, filterLineupHistory, lineupHistoryPage } from '../../src/admin/lineup-history.js';
 
 const date = s => Date.parse(s + 'T17:00:00Z');
 const names = { pool: 'Pool', slam: 'Slam <test>', bump: 'Bump', scales: 'Scales', bells: 'Bells' };
@@ -60,4 +60,50 @@ test('name filtering hides unmatched rows and empty groups, and restores them on
   assert.deepEqual([live.hidden, out.hidden, empty.hidden], [true, true, false]);
   filterLineupHistory(app, '');
   assert.deepEqual([live.hidden, out.hidden, bells.hidden, bump.hidden, empty.hidden], [false, false, false, false, true]);
+});
+
+test('ballot history lists both final matchups, their outcomes and dates, with edits labeled separately', () => {
+  const html = ballotHistoryPage({
+    plans: {
+      '2026-W48': { add: { a: 'scales', b: 'slam' } },
+      '2026-W50': { add: { a: 'scales', b: 'slam' }, leave: { a: 'pool', b: 'bells' } },
+    },
+    done: {
+      '2026-W50': {
+        at: Date.parse('2026-12-14T02:00:00Z'), live: date('2026-12-14'),
+        add: { a: 'bump', b: 'slam', win: 'bump', tie: true },
+        leave: { a: 4, b: 1, win: 'pool', tie: false },
+      },
+    },
+    ballotHistory: { '2026-W50': { add: { scales: true, bump: true, slam: true } } },
+    voteSchedule: null,
+  }, names, date('2026-12-14'));
+  assert.ok(html.indexOf('Dec 7, 2026') < html.indexOf('Nov 23, 2026'));
+  assert.match(html, /Result recorded <time[^>]+>Dec 13, 2026<\/time> · Went live <time[^>]+>Dec 14, 2026/);
+  assert.match(html, /Coming in<\/h4>.*>Bump<\/a>.*vs.*>Slam &lt;test&gt;<\/a>.*Picked to enter · .*Bump<\/a><\/b> · tie settled by coin toss/s);
+  assert.match(html, /Earlier recorded candidates · <a[^>]+>Scales<\/a>/);
+  assert.match(html, /Leaving<\/h4>.*>Pool<\/a>.*vs.*>Bells<\/a>.*Picked to leave · .*Pool<\/a>/s);
+  assert.match(html, /No result recorded/);
+});
+
+test('ballot history distinguishes open, planned, missing, and archived votes', () => {
+  const html = ballotHistoryPage({
+    plans: { '2026-W51': { add: { a: 'bump', b: 'scales' } }, '2026-W52': { leave: { a: 'pool', b: 'bells' } } },
+    done: null,
+    voteSchedule: { close: { d: 5, h: 12 } },
+    ballotHistory: { '2026-W48': { leave: { pool: true, scales: true } } },
+    voteLog: {
+      closed: { wk: '2026-W49', what: 'closed', at: date('2026-12-06'), add: { win: 'bump', a: 2, b: 1 }, leave: { win: 'bells', a: 'pool', b: 'bells' } },
+      live: { wk: '2026-W49', what: 'live', at: date('2026-12-07') },
+    },
+  }, names, date('2026-12-15'));
+  assert.match(html, /Voting open · closes <time[^>]+>Dec 18, 2026/);
+  assert.match(html, /Went live <time[^>]+>Dec 7, 2026/);
+  assert.match(html, /other candidate unavailable/);
+  assert.match(html, /Picked to enter · <a[^>]+>Bump<\/a>/);
+  assert.match(html, /Picked to leave · <a[^>]+>Bells<\/a>/);
+  assert.match(html, /Final matchup unavailable.*No result recorded.*Recorded appearances/s);
+  assert.match(html, /Saved future ballots.*Dec 21, 2026.*Planned/s);
+  assert.doesNotMatch(html.split('Saved future ballots')[1], /Picked to|Went live/);
+  assert.match(ballotHistoryPage({ done: undefined }, names, date('2026-12-15')), /Some ballot records could not be loaded/);
 });

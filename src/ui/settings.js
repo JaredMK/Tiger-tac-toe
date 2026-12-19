@@ -28,7 +28,8 @@ const volPct = () => Math.round(SND.volume * 100);
 const supportHref = () => `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Tic Tac Chaos support')}&body=${encodeURIComponent(`\n\n(Build ${APP_VERSION})`)}`;
 export function settingsBody(o) {
   const news = o && o.news && !DEMO;
-  const help = `<div class="sethelp${news ? ' sethistory' : ''}">${news ? `<button class="btn" data-act="news-history">What's new</button>` : ''}${o && o.report ? `<button class="btn repset" data-act="${o.reportAct || 'set-report'}">Report a problem</button>` : ''}<a class="btn support" href="${supportHref()}" aria-label="Contact support by email">Contact support</a></div>`;
+  const device = markLine(o);
+  const help = `<div class="sethelp">${o && o.report ? `<button class="setquiet" type="button" data-act="${o.reportAct || 'set-report'}">Report a problem</button>` : ''}<a class="setquiet" href="${supportHref()}" aria-label="Contact support by email">Contact support</a></div>`;
   return `<div class="settings">${row('Sound', pick('set-sound', 'on', !SND.muted, 'On') + pick('set-sound', 'off', SND.muted, 'Off'))}
     ${row('Volume', `<input id="setvol" class="setvol" type="range" min="0" max="100" step="5" value="${volPct()}" aria-label="Volume"${SND.muted ? ' disabled' : ''}><b class="volnum" aria-hidden="true">${volPct()}</b>`, 'vol')}
     ${row('Animation', pick('anim-set', 'normal', ANIM.mode !== 'speed', 'Normal') + pick('anim-set', 'speed', ANIM.mode === 'speed', 'Speed'))}
@@ -36,17 +37,17 @@ export function settingsBody(o) {
     ${o && o.account && loggedIn() && pushSupported() ? row('Notifications', `<button class="pk sochal" data-act="so-notifs" aria-label="Notifications">Daily games ›</button>`) : ''}
     ${o && o.account && loggedIn() && lbVisible() ? row('Leaderboard', pick('set-lb', 'on', lbShown, 'Show me') + pick('set-lb', 'off', !lbShown, 'Hide me'), 'lbset') : ''}
     ${o && o.account && loggedIn() && premiumVisible() ? row('Premium', `<button class="pk sochal" data-act="prem-open">${isPremium() && acct.premium.via === 'early' ? 'Included' : 'View'} ›</button>`) : ''}
-    ${help}
+    ${news ? `<div class="setextras"><button class="btn sethistory" type="button" data-act="news-history">What's new</button>${device}</div>` : device}
     ${o && o.account && loggedIn() ? accountRow() : ''}
-    ${markLine(o)}</div>`;   // (the build and device ID are on Report a problem's foot alone: ui/report.js, December 2026)
+    ${help}</div>`;   // (the build and device ID are on Report a problem's foot alone: ui/report.js, December 2026)
 }
-// The foot, for an admin on the Settings screen alone: "Mark this device as mine" (its stats left out by default:
+// For an admin on the Settings screen alone: "Mark this device as mine" (its stats left out by default:
 // functions/index.js markDevice), or a tick once it is. The build and this device's short ID are not shown here (Jared,
 // December 2026): they are the small print at the foot of Report a problem (ui/report.js).
 let markNote = '';
 export function setMarkNote(v) { markNote = v; }
 function markLine(o) {
-  const mine = o && o.account && acct.admin ? (markedMine() || markNote === 'ok' ? '<span class="devmine">Marked as yours ✓</span>' : `<button class="link devmark" data-act="set-mine"${markNote === 'busy' ? ' disabled' : ''}>${markNote === 'fail' ? 'Not marked: try again' : 'Mark this device as mine'}</button>`) : '';
+  const mine = o && o.account && acct.admin ? (markedMine() || markNote === 'ok' ? '<span class="devmine">Marked as yours ✓</span>' : `<button class="devmark" type="button" data-act="set-mine"${markNote === 'busy' ? ' disabled' : ''}>${markNote === 'fail' ? 'Not marked: try again' : 'Mark this device as mine'}</button>`) : '';
   return mine ? `<p class="build devown">${mine}</p>` : '';
 }
 // The Settings screen, from the main menu.

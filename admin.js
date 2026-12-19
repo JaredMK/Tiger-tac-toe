@@ -13,6 +13,7 @@ let P = null, PS = null;                                                   // sr
 let fb = null, user = null, flagged = null, view = { status: 'loading', error: '' };
 let ctl = { config: {}, secretsSet: {}, bots: {}, botStats: {}, alertLog: [], alertStats: {} }, testResult = null, keyMsg = '';
 const CHAT_EMOJI_PATH = 'config/chatEmojis';
+const CHAT_EMOJI_CATALOG = 'config/chatEmojiCatalog';
 let CHAT = null, chatEmojiEditor = {};
 // The defaults the server uses for anything not set (functions/bots.js).
 const DEF = { lb: { cap: 0 }, bots: { enabled: false, waitMin: 40, waitMax: 70, countInRecords: true, level: 'normal' }, alerts: { enabled: false, sms: false, email: true, phone: '', to: '', after: 5, cooldownMin: 30, gapMin: 3, dailyCap: 20 } };
@@ -51,7 +52,8 @@ const pad = x => String(x).padStart(2, '0');
 // ---------- the page ----------
 function render() { draw(); showNote(); if (ENVS && env.data) envSync(); }
 function draw() {
-  const [where, sub] = route(), historyPage = where === 'votes' && sub === 'lineup';
+  const [where, sub, historyTab] = route(), historyPage = where === 'votes' && sub === 'lineup';
+  const ballotPage = historyPage && historyTab === 'ballots';
   if (vt.active && (view.status !== 'ready' || where !== 'votes' || historyPage)) vtStop();
   if (lh.load && (view.status !== 'ready' || !historyPage)) lhStop();
   if (view.status === 'loading') { app.innerHTML = '<div class="card msg"><h1>Tic Tac Chaos Stats</h1><p>Loading…</p></div>'; return; }
@@ -78,11 +80,11 @@ function draw() {
     health: () => P.health(ctx),
     settings: () => settingsPage(),
     envs: () => envsView(),
-    votes: () => historyPage ? lineupHistoryView() : votesView(),
+    votes: () => historyPage ? lineupHistoryView(ballotPage) : votesView(),
     text: () => textView(),
     drill: () => P.drill(ctx, location.hash.replace(/^#\/?drill\//, '')),
   };
-  const title = game ? `${gameIcon(sub)}${esc(GAMES[sub])}` : historyPage ? 'Lineup history' : where === 'players' && sub ? 'Player' : where === 'matches' && sub ? 'Match' : where === 'drill' ? 'The rows behind a number' : (NAV.find(x => x[0] === where) || NAV[0])[1];
+  const title = game ? `${gameIcon(sub)}${esc(GAMES[sub])}` : ballotPage ? 'Ballot history' : historyPage ? 'Lineup history' : where === 'players' && sub ? 'Player' : where === 'matches' && sub ? 'Match' : where === 'drill' ? 'The rows behind a number' : (NAV.find(x => x[0] === where) || NAV[0])[1];
   const back = game ? ['#games', 'Games'] : historyPage ? ['#votes', 'Weekly votes'] : where === 'players' && sub ? ['#players', 'Players'] : where === 'matches' && sub ? ['#matches', 'Matches'] : where === 'drill' ? ['back', 'Back'] : null;
   const nav = `<nav class="nav" aria-label="Sections">${NAV.map(([k, l]) => `<a href="#${k}"${k === where ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
   app.innerHTML = `<div class="top"><h1>Tic Tac Chaos Admin${STAGING ? ' <span class="badge adm">staging</span>' : ''}</h1><span id="srchSlot"></span><span class="sp"></span><span class="who">${esc(user.email || 'admin')}</span><button class="btn sm" data-act="refresh">Refresh</button><button class="btn sm" data-act="signout">Sign out</button></div>${nav}
@@ -218,22 +220,24 @@ function envsView() {
 // minute sweep closes each week and puts the winners live, functions/index.js applyVotes) ----------
 let VOTES = null;
 const vt = { data: null, active: null, clock: null, msg: {} };
-const LINEUP_HISTORY_LINK = '<p class="note"><a href="#votes/lineup">View lineup and ballot history</a></p>';
+const LINEUP_HISTORY_LINK = '<div class="lhlinks"><a href="#votes/lineup">Lineup history</a><a href="#votes/lineup/ballots">Ballot history</a></div>';
 function votesView() {
-  if (!VOTES) { import('./src/admin/votes.js').then(m => { VOTES = m; if (route()[0] === 'votes') render(); }); return '<div class="card"><p>Loading…</p></div>'; }
+  if (!VOTES) { import('./src/admin/votes.js').then(m => { VOTES = m; if (route()[0] === 'votes' && route()[1] !== 'lineup') render(); }); return LINEUP_HISTORY_LINK + '<div class="card"><p>Loading…</p></div>'; }
   if (!vt.active) vtLoad();
-  if (!vt.data) return '<div class="card"><p>Loading…</p></div>';
+  if (!vt.data) return LINEUP_HISTORY_LINK + '<div class="card"><p>Loading…</p></div>';
   return LINEUP_HISTORY_LINK +
     VOTES.votesPage(vt.data, { now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, msg: vt.msg });
 }
 const lh = { load: null, sources: null, page: null, error: false };
-function lineupHistoryView() {
+function lineupHistoryView(ballots) {
   if (!lh.load) lhLoad();
-  if (lh.error || (lh.sources && lh.sources.releases === undefined)) {
-    return '<div class="card"><p class="note">Lineup history is unavailable. Refresh to try again.</p></div>';
+  const nav = `<nav class="lhlinks" aria-label="History views"><a href="#votes/lineup"${ballots ? '' : ' aria-current="page"'}>Lineup history</a><a href="#votes/lineup/ballots"${ballots ? ' aria-current="page"' : ''}>Ballot history</a></nav>`;
+  if (lh.error || (!ballots && lh.sources && lh.sources.releases === undefined)) {
+    return nav + `<div class="card"><p class="note">${ballots ? 'Ballot' : 'Lineup'} history is unavailable. Refresh to try again.</p></div>`;
   }
-  if (!lh.sources) return '<div class="card"><p role="status">Loading lineup history…</p></div>';
-  return lh.page.lineupHistoryPage(lh.sources, GAMES, Date.now());
+  if (!lh.sources) return nav + `<div class="card"><p role="status">Loading ${ballots ? 'ballot' : 'lineup'} history…</p></div>`;
+  const page = ballots ? lh.page.ballotHistoryPage : lh.page.lineupHistoryPage;
+  return nav + page(lh.sources, GAMES, Date.now());
 }
 function lhStop() {
   lh.load = null;
@@ -246,6 +250,7 @@ async function lhLoad() {
   const paths = {
     releases: 'releases', releaseAt: 'releaseAt', scheduleLog: 'admin/scheduleLog',
     releaseLog: 'admin/lineupHistory', ballotHistory: 'admin/lineupVoteHistory', plans: 'votes', done: 'voteDone',
+    voteSchedule: 'config/votes', voteLog: 'admin/voteLog',
   };
   try {
     const [page, entries] = await Promise.all([
@@ -488,29 +493,51 @@ function settingsPage() {
   return `<nav class="jump" aria-label="On this page">${jump.map(([id, l]) => `<a href="#settings" data-jump="${id}">${l}</a>`).join('')}</nav>
     ${animCard()}${platformsCard()}${timerCard()}${findCard()}${chatEmojiCard()}${newsCard()}${lbCard()}${premiumCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
 }
-// Chat reactions (config/chatEmojis): the local selection is published together on Save.
+// Chat reactions: only Save publishes the selection and registers new emoji for reaction history.
+function chatEmojiCatalog() {
+  return { ...ctl.chatEmojiCatalog, ...chatEmojiEditor.added };
+}
 function chatEmojiState() {
-  const saved = CHAT.enabledChatEmojiIds(ctl.chatEmojis), { draft, busy } = chatEmojiEditor;
+  const saved = CHAT.enabledChatEmojiIds(ctl.chatEmojis, ctl.chatEmojiCatalog), { draft, busy, message, error } = chatEmojiEditor;
   const ids = draft || new Set(saved);
   const changed = ids.size !== saved.length || saved.some(id => !ids.has(id));
   return { ids, busy, canSave: !busy && changed && ids.size > 0, canReset: !busy && (changed || ctl.chatEmojis != null),
-    message: busy ? 'Saving…' : ids.size ? chatEmojiEditor.message || '' : 'Keep at least one emoji selected.' };
+    message: busy ? 'Saving…' : error ? message : ids.size ? message || '' : 'Keep at least one emoji selected.' };
+}
+function chatEmojiOptions(ids) {
+  const catalog = chatEmojiCatalog();
+  const options = [...CHAT.CHAT_EMOJIS.keys(), ...Object.keys(catalog)];
+  return options.map(id => {
+    const option = CHAT.chatEmoji(id, catalog);
+    if (!option) return '';
+    const [emoji, name] = option;
+    const custom = typeof id === 'string';
+    return `<label><input type="checkbox" data-chat-emoji="${esc(id)}"${ids.has(id) ? ' checked' : ''}${custom ? ` aria-label="${esc(name)}"` : ''}><span aria-hidden="true">${esc(emoji)}</span>${custom ? '' : `<span>${esc(name)}</span>`}</label>`;
+  }).join('');
 }
 function chatEmojiCard() {
   const { ids, busy, canSave, canReset, message } = chatEmojiState();
   return `<div class="card ctl" id="chatEmojiCard"><h2 id="chatEmojiTitle">Chat emojis</h2>
     <p class="note">Choose which emojis players can send in online matches.</p>
-    <fieldset class="fields chat-emoji-options" aria-labelledby="chatEmojiTitle"${busy ? ' disabled' : ''}>
-      ${CHAT.CHAT_EMOJIS.map(([emoji, name], id) => `<label><input type="checkbox" data-chat-emoji="${id}"${ids.has(id) ? ' checked' : ''}><span aria-hidden="true">${esc(emoji)}</span><span>${esc(name)}</span></label>`).join('')}
-    </fieldset>
+    <fieldset class="fields chat-emoji-options" aria-labelledby="chatEmojiTitle"${busy ? ' disabled' : ''}>${chatEmojiOptions(ids)}</fieldset>
+    <form class="fields chat-emoji-add" id="chatEmojiAdd"><label for="chatEmojiInput">Add a custom emoji</label>
+      <input id="chatEmojiInput" type="text" placeholder="Paste one emoji" autocomplete="off" spellcheck="false" value="${esc(chatEmojiEditor.text || '')}"${busy ? ' disabled' : ''}>
+      <button class="btn" type="submit"${busy ? ' disabled' : ''}>Add</button></form>
     <div class="row"><button class="btn go" data-act="chat-emoji-save"${canSave ? '' : ' disabled'}>Save</button><button class="btn" data-act="chat-emoji-reset"${canReset ? '' : ' disabled'}>Restore defaults</button><span class="chat-emoji-note${chatEmojiEditor.error ? ' bad' : ''}" role="status">${esc(message)}</span></div></div>`;
 }
-function syncChatEmojiCard() {
+const chatEmojiInputId = input => /^\d+$/.test(input.dataset.chatEmoji) ? Number(input.dataset.chatEmoji) : input.dataset.chatEmoji;
+function syncChatEmojiCard(refreshOptions = false) {
   const card = document.getElementById('chatEmojiCard');
   if (!card) return;
   const { ids, busy, canSave, canReset, message } = chatEmojiState();
-  card.querySelector('fieldset').disabled = !!busy;
-  for (const input of card.querySelectorAll('[data-chat-emoji]')) input.checked = ids.has(Number(input.dataset.chatEmoji));
+  const fieldset = card.querySelector('fieldset');
+  fieldset.disabled = !!busy;
+  if (refreshOptions) fieldset.innerHTML = chatEmojiOptions(ids);
+  else for (const input of fieldset.querySelectorAll('[data-chat-emoji]')) input.checked = ids.has(chatEmojiInputId(input));
+  const emojiInput = card.querySelector('#chatEmojiInput'), text = chatEmojiEditor.text || '';
+  if (emojiInput.value !== text) emojiInput.value = text;
+  emojiInput.disabled = !!busy;
+  card.querySelector('#chatEmojiAdd button').disabled = !!busy;
   card.querySelector('[data-act="chat-emoji-save"]').disabled = !canSave;
   card.querySelector('[data-act="chat-emoji-reset"]').disabled = !canReset;
   const status = card.querySelector('.chat-emoji-note');
@@ -518,32 +545,56 @@ function syncChatEmojiCard() {
   status.classList.toggle('bad', !!chatEmojiEditor.error);
 }
 function changeChatEmoji(input) {
-  const id = Number(input.dataset.chatEmoji);
-  if (chatEmojiEditor.busy || !CHAT.CHAT_EMOJIS[id]) return;
+  const id = chatEmojiInputId(input);
+  if (chatEmojiEditor.busy || !CHAT.chatEmoji(id, chatEmojiCatalog())) return;
   const { ids } = chatEmojiState();
   if (input.checked) ids.add(id); else ids.delete(id);
   Object.assign(chatEmojiEditor, { draft: ids, message: '', error: false });
   syncChatEmojiCard();
 }
+function addChatEmoji() {
+  const editor = chatEmojiEditor;
+  if (editor.busy) return;
+  const custom = CHAT.customChatEmoji(editor.text);
+  if (!custom) {
+    Object.assign(editor, { message: 'Enter one emoji at a time.', error: true });
+    syncChatEmojiCard();
+    return;
+  }
+  const { ids } = chatEmojiState();
+  const glyph = custom.emoji.replaceAll('\uFE0F', '');
+  const preset = CHAT.CHAT_EMOJIS.findIndex(([emoji]) => emoji.replaceAll('\uFE0F', '') === glyph);
+  const id = preset >= 0 ? preset : custom.id;
+  const alreadySelected = ids.has(id);
+  if (preset < 0 && !Object.hasOwn(ctl.chatEmojiCatalog || {}, id)) editor.added = { ...editor.added, [id]: custom.emoji };
+  ids.add(id);
+  Object.assign(editor, { draft: ids, text: '', message: alreadySelected ? 'That emoji is already selected.' : 'Emoji selected. Save to publish.', error: false });
+  syncChatEmojiCard(true);
+}
 async function saveChatEmojis(reset) {
   const { ids, canSave, canReset } = chatEmojiState(), editor = chatEmojiEditor;
   if (reset ? !canReset : !canSave) return;
-  const value = reset ? null : Object.fromEntries(Array.from(ids, id => [`e${id}`, true]));
+  const value = reset ? null : Object.fromEntries(Array.from(ids, id => [typeof id === 'number' ? `e${id}` : id, true]));
+  const added = reset ? [] : Object.entries(editor.added || {}).filter(([id]) => ids.has(id));
   editor.busy = true;
   editor.error = false;
   syncChatEmojiCard();
   try {
-    await fb.dbM.set(fb.dbM.ref(fb.db, CHAT_EMOJI_PATH), value);
+    const { db, dbM } = fb;
+    if (added.length) {
+      const updates = Object.fromEntries(added.map(([id, glyph]) => [`${CHAT_EMOJI_CATALOG}/${id}`, glyph]));
+      await dbM.update(dbM.ref(db), { [CHAT_EMOJI_PATH]: value, ...updates });
+    } else await dbM.set(dbM.ref(db, CHAT_EMOJI_PATH), value);
     if (editor !== chatEmojiEditor) return;
     ctl.chatEmojis = value;
-    editor.draft = null;
-    editor.message = reset ? 'Default emojis restored.' : 'Chat emojis saved.';
+    ctl.chatEmojiCatalog = { ...ctl.chatEmojiCatalog, ...Object.fromEntries(added) };
+    Object.assign(editor, { draft: null, added: null, message: reset ? 'Default emojis restored.' : 'Chat emojis saved.' });
   } catch (e) {
     editor.message = failed(e);
     editor.error = true;
   } finally {
     editor.busy = false;
-    if (editor === chatEmojiEditor) syncChatEmojiCard();
+    if (editor === chatEmojiEditor) syncChatEmojiCard(true);
   }
 }
 // My game templates (templates/{uid}: made and used on the game's own setup screens): listed here, each can be deleted.
@@ -1852,9 +1903,9 @@ function setRaw(d) {
 }
 async function loadCtl() {
   const g = p => fb.dbM.get(fb.dbM.ref(fb.db, p)).then(s => s.val()).catch(() => null);
-  const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg, chatEmojis] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
-    fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), g(CHAT_EMOJI_PATH), loadMetas()]);
-  ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, chatEmojis, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
+  const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg, chatEmojis, chatEmojiCatalog] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
+    fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), g(CHAT_EMOJI_PATH), g(CHAT_EMOJI_CATALOG), loadMetas()]);
+  ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, chatEmojis, chatEmojiCatalog, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
     alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
 }
 async function signIn(how) {
@@ -1971,7 +2022,17 @@ app.addEventListener('click', e => {
   else if (b.dataset.act === 'news-edit-save') newsEditSave();
   else if (b.dataset.act === 'news-edit-cancel' && !newsEdit?.busy) { newsEdit = null; render(); }
 });
+app.addEventListener('submit', e => {
+  if (e.target.id !== 'chatEmojiAdd') return;
+  e.preventDefault();
+  addChatEmoji();
+});
 app.addEventListener('input', e => {
+  if (e.target.id === 'chatEmojiInput') {
+    Object.assign(chatEmojiEditor, { text: e.target.value, message: '', error: false });
+    syncChatEmojiCard();
+    return;
+  }
   if (e.target.id === 'lineupGameFilter' && lh.page) {
     lh.page.filterLineupHistory(app, e.target.value);
     return;

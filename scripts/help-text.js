@@ -202,7 +202,7 @@ function loadModel(read, oldTypes) {
     fld('Title, word 2', region(LINEUP, /<h1 class="lutitle ccpunch"><span>[^<]*<\/span> <span>([^<]*)<\/span>/, 'tpl')),
     fld('Coming soon', region(LINEUP, /\? `<h2 class="cap luh">([^<]*)<\/h2><ul class="lusoonl">/, 'tpl')),
     fld('In rotation', region(LINEUP, /<h2 class="cap luh">([^<]*)<\/h2><ul class="lunowl">/, 'tpl')),
-    fld('Playtest button', region(LINEUP, /data-act="lineup-try"[^\n]+?><b>([^<]*)<\/b><\/button>/, 'tpl')),
+    fld('Playtest button', region(LINEUP, /class="btn luplay"[^\n]+?><b>([^<]*)<\/b><\/button>/, 'tpl')),
     fld('Sticker no date', region(GAMESCORE, /export function soonSticker[^\n]*\n[^\n]*\n  if \(!x \|\| x\.days < 0\) return '([^']*)';/, 'sq')),
     fld('Sticker today', region(GAMESCORE, /export function soonSticker[^\n]*\n[^\n]*\n[^\n]*\n  if \(x\.days === 0\) return '([^']*)';/, 'sq')),
     fld('Sticker tomorrow', region(GAMESCORE, /export function soonSticker[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n  if \(x\.days === 1\) return '([^']*)';/, 'sq')),

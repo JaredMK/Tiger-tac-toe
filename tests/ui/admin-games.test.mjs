@@ -111,7 +111,8 @@ test('the Games list: every mini-game once, alphabetical, with its icon, categor
   assert.doesNotMatch(row('ttt'), /badge race/);
   assert.doesNotMatch(html, /id="clientsCard"|id="scCard"|id="animCard"/, 'nothing that is not a game\'s on the Games page');
   assert.ok(html.indexOf('id="compareCard"') > 0 && html.indexOf('id="compareCard"') < html.indexOf('id="gamesCard"'), 'the comparison table above the list');
-  assert.match(html, /href="#votes\/lineup">View lineup and ballot history/);
+  assert.match(html, /href="#votes\/lineup">Lineup history/);
+  assert.match(html, /href="#votes\/lineup\/ballots">Ballot history/);
   assert.match(html, /data-gf="version"/, 'the settings-version filter');
   assert.doesNotMatch(html, /Mini-game Settings|href="#releases/, 'no trace of the old pages');
   const set = draw('#settings');
@@ -597,7 +598,8 @@ test('Weekly votes: live counts and winners leave unsaved controls alone, and su
   assert.deepEqual([...listeners.keys()], paths, 'just the two weeks of counts and results, no ballots');
   const planner = draw('#votes');
   assert.match(planner, /data-vresult="add"/);
-  assert.match(planner, /href="#votes\/lineup">View lineup and ballot history/);
+  assert.match(planner, /href="#votes\/lineup">Lineup history/);
+  assert.match(planner, /href="#votes\/lineup\/ballots">Ballot history/);
   const add = { dataset: { vresult: 'add' } }, leave = { dataset: { vresult: 'leave' } }, phase = {};
   const candidate = { value: 'gems' }, schedule = { value: '17' };
   const row = { classList: { contains: c => c === 'ph-open' }, querySelector: () => phase,
@@ -641,6 +643,7 @@ test('Lineup history loads only its read-only sources, with a route back to the 
     releases: { ttt: true, c4: false },
     'admin/lineupHistory': { ttt: { first: { at: Date.parse('2026-11-13T17:00:00Z'), on: true } } },
     'admin/lineupVoteHistory': { '2026-W47': { leave: { ttt: true } } },
+    voteDone: { '2026-W46': { at: Date.parse('2026-11-15T17:00:00Z'), leave: { a: 'ttt', b: 'c4', win: 'c4' } } },
   });
   const get = db.fb.dbM.get;
   db.fb.dbM.get = async p => { reads.push(p); return get(p); };
@@ -651,7 +654,11 @@ test('Lineup history loads only its read-only sources, with a route back to the 
   assert.match(html, /href="#votes" aria-label="Back to Weekly votes"/);
   assert.match(html, /Lineup history<\/h2>/);
   assert.match(html, /Tic-tac-toe.*Live since <time[^>]+>Nov 13, 2026.*Latest ballot · Week of <time[^>]+>Nov 16, 2026<\/time> · Leaving/s);
-  assert.deepEqual(reads, ['releases', 'releaseAt', 'admin/scheduleLog', 'admin/lineupHistory', 'admin/lineupVoteHistory', 'votes', 'voteDone']);
+  const ballots = draw('#votes/lineup/ballots');
+  assert.match(ballots, /Ballot history<\/h2>/);
+  assert.match(ballots, /href="#votes\/lineup\/ballots" aria-current="page"/);
+  assert.match(ballots, /Picked to leave · <a href="#games\/c4">Four in a Row/);
+  assert.deepEqual(reads, ['releases', 'releaseAt', 'admin/scheduleLog', 'admin/lineupHistory', 'admin/lineupVoteHistory', 'votes', 'voteDone', 'config/votes', 'admin/voteLog']);
   assert.deepEqual(db.writes, []);
   draw('#overview');
 });
@@ -731,4 +738,59 @@ test('Chat emojis opens with defaults, saves a nonempty selection and restores d
   assert.deepEqual(db.writes[1], ['config/chatEmojis', null]);
   assert.match(draw('#settings'), /Default emojis restored/);
   assert.deepEqual(selected(), DEFAULT_CHAT_EMOJI_IDS);
+});
+
+test('Chat emojis accepts a pasted Unicode emoji and keeps it available after restoring defaults', async () => {
+  const { CHAT_EMOJIS } = await import('../../src/core/chat-emojis.js');
+  const emoji = '👩🏽‍🚀', id = 'c1f469-1f3fd-200d-1f680', catalog = 'config/chatEmojiCatalog';
+  const db = mockDb();
+  const updates = [];
+  db.fb.dbM.update = async (path, patch) => {
+    assert.equal(path, undefined, 'new custom IDs and the selection are written from the root');
+    updates.push(patch);
+    db.store['config/chatEmojis'] = patch['config/chatEmojis'];
+    db.store[catalog] = { [id]: patch[`${catalog}/${id}`] };
+  };
+  A.ready();
+  A.fb = db.fb;
+  await A.loadCtl();
+  const add = value => {
+    handlers.get('input')({ target: { id: 'chatEmojiInput', value } });
+    handlers.get('submit')({ target: { id: 'chatEmojiAdd' }, preventDefault() {} });
+    return draw('#settings');
+  };
+  const click = async act => {
+    const button = { tagName: 'BUTTON', dataset: { act } };
+    handlers.get('click')({ target: { closest: sel => sel === 'button' ? button : null } });
+    await new Promise(ok => setImmediate(ok));
+  };
+  const option = () => app.querySelector(`[data-chat-emoji="${id}"]`);
+
+  assert.match(add('Hello 🌈'), /Enter one emoji at a time/);
+  assert.match(add('👋'), /That emoji is already selected/);
+  assert.equal(app.querySelector('[data-act="chat-emoji-save"]').disabled, true);
+  assert.match(add('❤'), /Emoji selected/);
+  assert.equal(app.querySelectorAll('[data-chat-emoji]').length, CHAT_EMOJIS.length);
+  const heart = CHAT_EMOJIS.findIndex(([emoji]) => emoji === '❤️');
+  handlers.get('change')({ target: { checked: false, dataset: { chatEmoji: String(heart) } } });
+  assert.match(add(` ${emoji} `), /Emoji selected. Save to publish/);
+  assert.equal(option().checked, true);
+  assert.deepEqual(updates, []);
+  await click('chat-emoji-save');
+  assert.deepEqual(updates, [{ 'config/chatEmojis': { e0: true, e1: true, e2: true, e3: true, e4: true, e5: true, [id]: true }, [`${catalog}/${id}`]: emoji }]);
+  assert.deepEqual(db.writes, []);
+  await A.loadCtl();
+  draw('#settings');
+  assert.equal(option().checked, true);
+
+  await click('chat-emoji-reset');
+  await A.loadCtl();
+  draw('#settings');
+  assert.deepEqual(db.writes, [['config/chatEmojis', null]]);
+  assert.equal(option().checked, false);
+  add(emoji);
+  await click('chat-emoji-save');
+  assert.equal(updates.length, 1, 're-enabling a custom entry does not rewrite its glyph');
+  assert.equal(db.writes[1][1][id], true);
+  await click('chat-emoji-reset');
 });

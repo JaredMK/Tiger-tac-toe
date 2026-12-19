@@ -12,7 +12,7 @@ Object.defineProperty(globalThis, 'localStorage', { value: { getItem: k => (stor
 (await import('../../src/ui/onboard.js')).obState.done = true;
 const C = await import('../../src/net/connect.js');
 const R = await import('../../src/net/reactions.js');
-const { CHAT_EMOJIS } = await import('../../src/core/chat-emojis.js');
+const { CHAT_EMOJIS, customChatEmoji, chatEmoji, enabledChatEmojiIds } = await import('../../src/core/chat-emojis.js');
 const { renderReactDock } = await import('../../src/ui/turnbar.js');
 const { state } = await import('../../src/ui/app.js');
 
@@ -119,4 +119,32 @@ test('live settings change the tray and sends while old reactions keep their mea
   assert.equal(R.chatEmojiIds.length, 6);
   R.stopReacts();
   assert.equal(config, null);
+});
+
+test('custom emojis accept single keyboard sequences with stable IDs', () => {
+  for (const emoji of ['🧩', '🫶🏽', '🇮🇪', '2️⃣', '👩🏽‍🚀', '🏳️‍🌈']) {
+    const custom = customChatEmoji(emoji);
+    assert.equal(custom.emoji, emoji);
+    assert.equal(chatEmoji(custom.id)[0], emoji);
+    assert.deepEqual(enabledChatEmojiIds({ [custom.id]: true }, { [custom.id]: emoji }), [custom.id]);
+  }
+  for (const invalid of ['hello', '<b>', '12', '😂😮', '😂x', '👩‍', '']) assert.equal(customChatEmoji(invalid), null);
+  assert.equal(chatEmoji('c110000'), undefined);
+});
+
+test('a custom emoji is sent when selected and still shown after removal', async () => {
+  sent.length = 0;
+  enter('g6', 'daily')();
+  const { id, emoji } = customChatEmoji('👩🏽‍🚀');
+  config({ e1: true, [id]: true });
+  R.rx.tray = true;
+  assert.match(renderReactDock(), /Reaction 👩🏽‍🚀/);
+  R.sendReact(id);
+  assert.deepEqual(sent, [{ path: 'reacts/g6/X', value: { e: id, t: 1 } }]);
+  await new Promise(resolve => setImmediate(resolve));
+  config({ e1: true });
+  feed({ O: { e: id, t: Date.now() } });
+  assert.equal(R.rx.card.e, emoji);
+  assert.equal(R.chatEmojiIds.includes(id), false);
+  R.stopReacts();
 });

@@ -91,6 +91,9 @@ select { border: 2.5px solid var(--ink); border-radius: 10px; padding: 4px 8px; 
 .chat-emoji-options.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)); gap: 4px 12px; padding: 0; border: 0; margin: 8px 0 12px; min-width: 0; }
 .chat-emoji-options label { min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
 .chat-emoji-options input { flex: 0 0 auto; }
+.chat-emoji-add.fields { margin: 0 0 12px; gap: 6px 10px; }
+.chat-emoji-add label { flex-basis: 100%; }
+.chat-emoji-add.fields input { width: min(100%, 160px); }
 .chat-emoji-note { font-size: 15px; }
 .fields { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 10px; }
 .fields label { display: inline-flex; align-items: center; gap: 6px; }
@@ -166,6 +169,10 @@ select { border: 2.5px solid var(--ink); border-radius: 10px; padding: 4px 8px; 
 .badge { display: inline-block; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 8px 0; font: 400 12px/1.4 'Luckiest Guy', sans-serif; letter-spacing: .03em; background: #fff; white-space: nowrap; }
 .vpair { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; } .vpair select { max-width: 46%; } .vlab { font-weight: 700; min-width: 86px; } .vres { flex-basis: 100%; font-size: 14px; } .vweek.ph-live, .vweek.ph-closed { opacity: .85; } h2.vh { margin: 18px 0 4px; }
 /* Lineup history (#votes/lineup) */
+.lhlinks { display: flex; gap: 8px; flex-wrap: wrap; }
+.lhlinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; text-decoration: none; font-weight: 700; }
+.lhlinks a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+.lhlinks a:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 .lhhistory { --lh-live: #287642; --lh-in: #075e72; --lh-out: #673e90; }
 .lhhistory > .note:first-child { margin-top: 0; }
 .lhfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 14px 0; font-weight: 700; }
@@ -203,9 +210,22 @@ select { border: 2.5px solid var(--ink); border-radius: 10px; padding: 4px 8px; 
 .lhdetails summary { cursor: pointer; width: fit-content; }
 .lhdetails p { font-weight: 700; margin: 5px 0 0; }
 .lhdetails ul { padding-left: 20px; margin: 0; }
+.lhballotlist { list-style: none; padding: 0; margin: 12px 0 0; }
+.lhballotweek { padding: 10px 0; border-top: 1px solid var(--line); }
+.lhhistory .lhballotweek h3, .lhhistory .lhballotfuture h3 { margin: 0; }
+.lhballotweek > .note { margin: 2px 0 0; }
+.lhballots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.lhballot { border: 1px solid var(--line); border-left: 3px solid var(--lh-in); border-radius: 8px; background: var(--paper); padding: 6px 8px; overflow-wrap: anywhere; }
+.lhballot-leave { border-left-color: var(--lh-out); }
+.lhballot h4 { margin: 0; color: var(--lh-in); font-size: 15px; }
+.lhballot-leave h4 { color: var(--lh-out); }
+.lhballot p { margin: 2px 0 0; }
+.lhoutcome { font-size: 15px; }
+.lhballotfuture { margin-top: 12px; }
 @media (max-width: 600px) {
   .lhaxisrow, .lhgame { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
   .lhtick-1, .lhtick-3 { display: none; }
+  .lhballots { grid-template-columns: minmax(0, 1fr); }
 }
 .badge.rel { background: color-mix(in srgb, var(--green) 28%, #fff); } .badge.adm { background: var(--paper); color: var(--muted); }
 .badge.ios { background: color-mix(in srgb, var(--stone) 35%, #fff); } .badge.soon { background: var(--o-soft); } .note.warn { color: #9a3412; background: #fff3e0; border-left: 4px solid #ea580c; padding: 6px 10px; } .rf.soondate input { min-width: 150px; } .badge.race { background: color-mix(in srgb, var(--plum) 30%, #fff); } .badge.shared { background: var(--paper); } .badge.chg { background: var(--o-soft); color: var(--x); }

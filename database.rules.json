@@ -391,7 +391,7 @@
           ".write": "auth != null && $side.matches(/^[XO]$/) && (root.child('rooms').child($key).child('players').child($side).child('uid').val() === auth.uid || root.child('games').child($key).child('pub/players').child($side).child('uid').val() === auth.uid) && (!data.exists() || data.child('t').val() <= now - 2000)",
           ".validate": "newData.hasChildren(['e', 't'])",
           "e": {
-            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 15 && (root.child('config/chatEmojis').exists() ? root.child('config/chatEmojis').child('e' + newData.val()).val() === true : newData.val() <= 5)"
+            ".validate": "(newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 15 && (root.child('config/chatEmojis').exists() ? root.child('config/chatEmojis').child('e' + newData.val()).val() === true : newData.val() <= 5)) || (newData.isString() && newData.val().length <= 160 && newData.val().matches(/^c[0-9a-f]{1,6}(-[0-9a-f]{1,6})*$/) && root.child('config/chatEmojis').child(newData.val()).val() === true && root.child('config/chatEmojiCatalog').child(newData.val()).isString())"
           },
           "t": {
             ".validate": "newData.val() == now"
@@ -502,6 +502,9 @@
         }
       },
       "scheduleLog": {
+        ".read": "auth != null && auth.token.admin === true"
+      },
+      "voteLog": {
         ".read": "auth != null && auth.token.admin === true"
       },
       "lineupHistory": {
@@ -622,7 +625,13 @@
       "chatEmojis": {
         ".write": "auth != null && auth.token.admin === true",
         ".validate": "newData.hasChildren()",
-        "$id": { ".validate": "$id.matches(/^e([0-9]|1[0-5])$/) && newData.val() === true" }
+        "$id": { ".validate": "newData.val() === true && ($id.matches(/^e([0-9]|1[0-5])$/) || ($id.length <= 160 && $id.matches(/^c[0-9a-f]{1,6}(-[0-9a-f]{1,6})*$/) && newData.parent().parent().child('chatEmojiCatalog').child($id).isString()))" }
+      },
+      "chatEmojiCatalog": {
+        "$id": {
+          ".write": "auth != null && auth.token.admin === true && newData.exists() && (!data.exists() || data.val() === newData.val())",
+          ".validate": "$id.length <= 160 && $id.matches(/^c[0-9a-f]{1,6}(-[0-9a-f]{1,6})*$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 40 && !newData.val().contains('<') && !newData.val().contains('>')"
+        }
       },
       "news": {
         ".write": "auth != null && auth.uid === 'ttc-internal-news-writer' && auth.token.ttcNewsWriter === true"

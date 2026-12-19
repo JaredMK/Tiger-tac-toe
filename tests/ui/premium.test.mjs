@@ -77,7 +77,8 @@ test('the tag sits by the name: the menu chip, the leaderboard, a profile; a sta
   });
   state.screen = 'leaderboard';
   const lb = L.renderLeaderboard();
-  assert.equal((lb.match(/>pat<\/span>\s*<mark class="protag"/g) || []).length, 2, 'the tag follows the member’s name on both lists');
+  assert.equal((lb.match(/>pat<\/span>\s*<mark class="protag" aria-hidden="true">Pro<\/mark>/g) || []).length, 2, 'the quiet tag follows the name on both lists');
+  assert.equal((lb.match(/aria-label="[^"]*pat, Premium member:/g) || []).length, 2, 'the row announces membership');
   assert.equal((lb.match(/class="protag"/g) || []).length, 2, 'only the member');
   state.screen = 'board'; state.online = { kind: 'mm', side: 'X' };
   RM.setRoom({ pub: { players: { X: { uid: 'me1', name: 'sam' }, O: { uid: 'u2', name: 'pat' } } } });

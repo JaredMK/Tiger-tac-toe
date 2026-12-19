@@ -38,9 +38,11 @@ test('How to Play: every game\'s explainer opened there offers Practice; the sam
 });
 test('Practice: that game alone against the computer on Easy, with the side reveal; Back to How to Play where Menu is, on the board and in the square; nothing tracked', () => {
   Object.assign(state, board(), { screen: 'howto', online: null, practice: null, stats: { id: 'old', mode: 'cpu', sent: false } });
+  const saved = JSON.stringify(state.squares);
   const pend = T.pendingLocal().length, out = T.outbox().length;
   assert.equal(X.practiceStart('hilo'), true);
-  assert.deepEqual(state.practice, { type: 'hilo' }); assert.equal(state.screen, 'mini'); assert.equal(state.zoom, 4, 'it opens inside the centre square');
+  assert.deepEqual(state.practice, { type: 'hilo', parked: true }); assert.equal(state.screen, 'mini'); assert.equal(state.zoom, 4, 'it opens inside the centre square');
+  assert.equal(T.isParked(), true, 'the ongoing match is held for the whole playtest');
   assert.ok(state.squares.every(sq => sq.mini.type === 'hilo')); assert.equal(state.cpuLevel, 'easy');
   assert.ok(state.cpu === 'X' || state.cpu === 'O');
   assert.ok(MM.mmIntro, 'the side reveal is up'); assert.equal(MM.mmIntro.me, E.other(state.cpu)); MM.closeIntro();
@@ -54,14 +56,28 @@ test('Practice: that game alone against the computer on Easy, with the side reve
   assert.match(hdr, /data-act="practice-back"/, 'in the square too'); assert.doesNotMatch(hdr, /data-act="pause"/);
   assert.match(renderMain(), /class="back gone"[^>]*data-act="back"/, 'the Board button is hidden (its room kept): a practice match never leaves its square');
   assert.equal(T.pendingLocal().length, pend); assert.equal(T.outbox().length, out);
+  Object.assign(state, { screen: 'win', winner: 'X' });
+  assert.equal(X.practiceStart('hilo'), true, 'Practice again keeps the original match parked');
+  assert.equal(T.isParked(), true);
   // Back part way through: the match stops, nothing recorded, How to Play open at the game's explainer
   X.practiceEnd();
   assert.equal(state.screen, 'howto'); assert.equal(state.practice, null); assert.equal(X.explainT, 'hilo', "that game's explainer is open");
-  assert.equal(state.winner, null, 'no loss'); assert.equal(state.stats, null);
+  assert.equal(state.winner, null, 'no loss'); assert.equal(state.stats?.id, 'old');
+  assert.equal(T.isParked(), false); assert.equal(JSON.stringify(state.squares), saved);
   assert.equal(T.pendingLocal().length, pend); assert.equal(T.outbox().length, out, 'nothing sent');
   X.closeExplain(true);
   Object.assign(state, board(), { screen: 'board', online: null });
   assert.match(renderHeader(), /data-act="pause" aria-label="Menu">Menu</, 'an ordinary match: Menu again');
+});
+test('How to Play leaves an attached online match untouched', () => {
+  const online = { kind: 'mm', game: 'running-match', me: 'X' };
+  Object.assign(state, board(), { screen: 'howto', online, practice: null });
+  const squares = state.squares;
+  assert.equal(X.practiceStart('ttt'), false);
+  assert.equal(state.online, online);
+  assert.equal(state.squares, squares);
+  assert.equal(state.practice, null);
+  state.online = null;
 });
 test('the practice match\'s end: the result screen with Practice again and Back to How to Play alone; Back returns to the explainer; stats and history untouched', () => {
   Object.assign(state, board(), { screen: 'howto', online: null, practice: null });

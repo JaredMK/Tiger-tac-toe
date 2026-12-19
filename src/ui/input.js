@@ -1,7 +1,7 @@
 // Input: the page's click handler (each game's own controls go to its view.js: actions), the keyboard,
 // scrolling lists, and joining by link.
 import { busyNow } from './busy.js';
-import { newsDone, openNewsHistory, refreshNewsHistory } from './news.js';
+import { flipNewsCard, newsDone, openNewsHistory, refreshNewsHistory } from './news.js';
 import { startChaos } from '../core/chaos.js';
 import { settleTurn } from '../core/board.js';
 import { PICK_MIN, restrictGames, freshGames } from '../core/games.js';
@@ -98,11 +98,11 @@ export let joinAsk = null;                             // a shared link opened d
 // "Start a new game?" (November 2026): a local match saved from the last visit (net/tracking.js heldLocal, the menu's
 // Continue match) is lost by anything that starts another match. Every new-match path goes through guardNew: with a saved
 // match, the question first; Keep playing (the default) goes back into the saved match, Start new gives it up (reported
-// as closed, as before) and then starts. Paths: Play (the first visit's), Play Computer's Start and Same phone's Start,
-// Practice. (Find Match, hosting or joining a room, daily games and challenges put it aside instead: below.)
+// as closed, as before) and then starts. Paths: Play (the first visit's), Play Computer's Start and Same phone's Start.
+// (Find Match, hosting or joining a room, daily games and challenges put it aside instead: below.)
 export let newAsk = null;                              // { go }: what Start new goes on to do
 export const setNewAsk = v => { newAsk = v; };
-// December 2026 (Jared): only a new LOCAL match (local = true: Play Computer, Same phone, Practice, the first visit's Play)
+// December 2026 (Jared): only a new LOCAL match (local = true: Play Computer, Same phone, the first visit's Play)
 // asks and gives the held match up; an online or daily game opened instead puts it aside (parkLocal) and it waits in
 // Active Games for Continue.
 export function guardNew(go, local = false) {
@@ -233,6 +233,9 @@ export function init() {
       return;
     }
     if (act === 'news-retry') { refreshNewsHistory(); render(); return; }
+    if (act === 'news-flip') { flipNewsCard(el); return; }
+    if (act === 'news-try') { practiceStart(el.dataset.t, 'news', el); return; }
+    if (act === 'practice') { practiceStart(el.dataset.t, undefined, el); return; }
     if (act === 'new-keep') { newAsk = null; if (resumeHeld()) SND.play('tap'); commit(); return; }
     if (act === 'new-start') { const go = newAsk && newAsk.go; newAsk = null; abandonHeld(); if (go) go(); else commit(); return; }
     if (act === 'ask-stay') { joinAsk = null; render(); scheduleCpu(); return; }
@@ -278,7 +281,11 @@ export function init() {
     if (repActive() && !free.includes(act)) return;   // an opponent's inputs are playing back
     if (state.screen === 'mini' && !free.includes(act) && !['zoom', 'back', 'sound', 'key', 'bksp', 'enter'].includes(act)) repNote(act, repVal(el));   // this phone's input, for the move's replay on the other side (the keyboard logs its own)
     if (act === 'react-open') { if (!reactCooling()) { rx.tray = !rx.tray; render(); } return; }   // (before the stamp: a reaction never clears a claim's stamp)
-    if (act === 'react-send') { sendReact(Number(el.dataset.i)); return; }
+    if (act === 'react-send') {
+      const id = el.dataset.i;
+      sendReact(id?.startsWith('c') ? id : Number(id));
+      return;
+    }
     state.stamp = null; state.drawStamp = null;   // a claim (or a draw's stamp) stamps in once
     if (act === 'zoom') {                        // open squares to play, claimed squares to look
       const i = Number(el.dataset.i);
@@ -335,8 +342,6 @@ export function init() {
       if (state.winner) { state.screen = 'review'; state.zoom = null; render(); }
     } else if (act === 'results') {
       if (state.winner) { state.screen = 'win'; state.zoom = null; render(); }
-    } else if (act === 'practice') {               // How to Play's Practice: that mini-game alone against the computer on Easy (ui/explainer.js)
-      guardNew(() => practiceStart(el.dataset.t), true);
     } else if (act.startsWith('tpl-')) {           // the setup's Templates row, admin only (ui/screens/setup.js)
       tplAct(act, el);
     } else if (act === 'howto') {

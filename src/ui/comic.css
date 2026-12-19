@@ -502,13 +502,16 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 
 /* ----- Settings (the screen and the in-game menu's step) ----- */
 .cc .settings, .flash.pause .settings { gap: clamp(8px, calc(2.4 * var(--u)), 16px); }
-.cc .settings { margin: 2px 0 6px; } .cc .sethelp { margin: 4px 0 0; }
+.cc .settings { margin: 2px 0 6px; }
+.cc .settings .setextras { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 12px; }
+.cc .settings .sethistory { min-height: 44px; }
 /* The Account row (screens/account-row.js): Log out a small pill, Delete account a quiet underlined link that only asks. */
 .cc .acctrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding-top: 8px; border-top: 2.5px dashed rgba(22, 18, 16, .35); font-weight: 800; }
 .cc .acctrow .setctl { gap: 6px; padding-right: 0; flex-wrap: wrap; justify-content: flex-end; }
 .cc .acctrow button.pk { min-width: 0; height: 40px; font-size: 16px !important; padding: 0 14px; }
-.cc .acctrow .delq { min-height: 44px; padding: 0 8px; border: 0; background: none; font: 700 14px/1.1 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.cc .acctrow .delq:active { color: var(--ink); }
+.cc .acctrow .delq, .settings .setquiet { min-height: 44px; padding: 0 8px; border: 0; background: none; font: 700 14px/1.1 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.settings .setquiet { display: inline-flex; align-items: center; text-align: center; }
+.cc .acctrow .delq:active, .settings .setquiet:active { color: var(--ink); }
 .cc .setrow, .flash.pause .setrow { background: transparent; border: 0; box-shadow: none; padding: 0; gap: 10px; }
 .cc .setctl, .flash.pause .setctl { gap: 14px; padding-right: 6px; }
 .cc button.pk, .flash.pause button.pk { min-width: 72px; height: 46px; font-size: 18px !important; padding-left: 10px; padding-right: 10px; }
@@ -761,7 +764,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 /* Settings' foot (December 2026): the device's short ID beside the build, and the admin's "Mark this device as mine" (net/owner.js). */
 .settings .build .devid { font-weight: 700; color: var(--ink); letter-spacing: .06em; }
 .settings .build.devown { margin-top: 4px; }
-.settings .build .devmark { font: 700 12px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; min-height: 32px; padding: 6px 10px; background: none; border: 0; text-decoration: underline; color: var(--ink); box-shadow: none; transform: none; }
+.settings .build .devmark { font: 700 12px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; min-height: 44px; padding: 6px 10px; background: none; border: 0; text-decoration: underline; color: var(--ink); }
 .settings .build .devmine { color: var(--ink); }
 /* Road Hop's controls row (ui/settings.js, ui/hopctl.js): one row more, so on a short phone the rows sit closer and Settings still fits one screen */
 @media (max-height: 700px) { .cc .settings:has(.setrow.hop) { gap: 6px; } .settings:has(.setrow.hop) .build { margin-top: 6px; } }
@@ -932,9 +935,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lunowc .lusm { width: 100%; aspect-ratio: 1; border: 2.5px solid var(--ink); overflow: hidden; }
 .lunowc .lusm > .lumys { width: 100%; height: 100%; }
 .lunowc .lufin > b { font: 400 18px/1.12 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; text-align: center; padding: 0 .2em; hyphens: manual; min-height: 2.24em; display: grid; place-items: center; }
-.cc.lupage .lunowc .luplay { display: none; width: calc(100% - 12px); margin: 8px auto 4px; scroll-margin-block: 10px; }
-.cc.lupage .lunowc .luflip.on + .luplay { display: flex; }
-.cc.lupage .luplay > b { font-size: 20px; }
+.lunowc:has(> .luplay) { align-self: start; }
 @media (min-width: 560px) { .lunowl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Leaving soon (core/games.js leavingOn): a tape stuck across the art's top corner, skewed and tilted, the card's name below
    left clear; information, so flat (an ink outline, no shadow); its words whole (two lines on a narrow card rather than cut). */
@@ -950,9 +951,9 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
    changes), turned over in 3-D about its upright (--lufm: the interface's 400 ms through dur, Speed halves it). The back is
    information like the front: flat white, ink outlined, never shadowed: the name, the line, the luck-to-skill pips, the
    Race or Head-to-head tag and, on a Coming soon card, the sticker. Reduced motion: the back fades in over the front. */
-.lupage .luflip { display: grid; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; text-align: left;
+:is(.lupage, .news-playcard) .luflip { display: grid; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; text-align: left;
   cursor: pointer; perspective: 1100px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; transform: none; }
-.lupage .luflip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+:is(.lupage, .news-playcard) .luflip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .luflip .luin { display: grid; min-width: 0; transform-style: preserve-3d; transition: transform var(--lufm, 400ms) cubic-bezier(.4, 0, .2, 1); }
 .luflip.on .luin { transform: rotateY(180deg); }
 .luflip .luface { grid-area: 1 / 1; min-width: 0; box-sizing: border-box; background: #fff; border: 3px solid var(--ink); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
@@ -978,6 +979,15 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lumeter .lupips > i { width: 9px; height: 9px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; box-sizing: border-box; }
 .lumeter .lupips > i.on { width: 14px; height: 14px; background: var(--x); }
 .lusoonc .lub .lustk { margin-top: 4px; }
+/* The separate Playtest control sits inside the back’s lower edge without participating in the grid. */
+:is(.lunowc, .news-playcard):has(> .luplay) { position: relative; }
+:is(.lunowc, .news-playcard) .luflip:has(+ .luplay) .luin { position: relative; }
+:is(.lunowc, .news-playcard) .luflip:has(+ .luplay) .lub { position: absolute; inset: 0; padding-bottom: 55px; }
+:is(.lunowc, .news-playcard) .luflip:has(+ .luplay) .lubin { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
+:is(.lunowc, .news-playcard) > .luplay.btn { position: absolute; inset: auto 8px 7px; width: auto; min-height: 44px; margin: 0; padding: 4px; color: var(--ink);
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; font: 400 17px/1.1 'Bangers', sans-serif; box-shadow: none; transform: none; visibility: hidden; }
+:is(.lunowc, .news-playcard) > .luflip.on + .luplay { visibility: visible; transition: visibility 0s linear calc(var(--lufm, 400ms) / 2); }
+:is(.lunowc, .news-playcard) > .luplay:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) {
   .luflip .luin, .luflip.on .luin { transition: none; transform: none; }
   .luflip .luface { -webkit-backface-visibility: visible; backface-visibility: visible; transition: opacity var(--lufm, 400ms) ease !important; }   /* (!important over styles.css's reduced-motion `* { transition: none !important }`: the owner's crossfade is the reduced-motion form) */
@@ -1297,11 +1307,6 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .repltag { display: inline-flex; align-items: center; gap: 3px; height: 1.35em; margin-right: 4px; padding: 0 6px 0 4px; border: 2px solid var(--ink); background: var(--rc, var(--ink)); color: var(--ink); font: 400 .95em/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .06em; text-transform: uppercase; vertical-align: .05em; white-space: nowrap; }
 .repltag.X { background: var(--x); color: #fff; } .repltag.O { background: var(--o); }
 .repltag svg { width: 1em; height: 1em; flex: none; }
-/* (the in-game Settings: Report a problem and Contact support as flat links on one row, the secondary look, so the card
-   fits a 360x640 phone with Mute opponent's reactions under them) */
-.flash.pause .sethelp { flex-wrap: nowrap; gap: 0 12px; margin-top: 4px; }
-.flash.pause .sethelp .btn { height: auto; min-height: 44px; padding: 0 4px; border: 0 !important; box-shadow: none !important; transform: none !important; background: none !important; color: var(--ink); font: 700 14px/1.15 'Comic Neue', 'Patrick Hand', sans-serif !important; letter-spacing: 0; white-space: nowrap; text-transform: none; text-decoration: underline; text-underline-offset: 3px; }
-.flash.pause .sethelp .btn:active { opacity: .6; transform: none !important; }
 .flash.pause .pmsubs { border-top: 0; margin-top: 0; padding-top: 0; }
 .flash.pause .card .settings { gap: 9px; }
 /* Play Human's Join with a code, typed in place (December 2026): the code box, then Join once it is whole. */
@@ -1383,7 +1388,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .menu-top .menu-right .chip { max-width: none; min-width: 0; }
 .cc .menu-top .lbbtn { flex: none; width: 46px; min-width: 46px; height: 46px; padding: 0; display: grid; place-items: center; background: var(--o); }
 .cc .menu-top .lbbtn svg { transform: skew(calc(-1 * var(--cc-skew))); }
-/* Calm working screen. Keep the display type in the headings and the shared PRO mark. */
+/* The compact split view borrows the original leaderboard's cards and display numerals. */
 .lb-scr { color: var(--ink); font: 700 15px/1.25 'Comic Neue', 'Patrick Hand', sans-serif; }
 .lb-scr h1.ttl { margin: 0; }
 .lbpanels, .lbstatus { width: 100%; max-width: 600px; }
@@ -1392,33 +1397,31 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .lbstatus .btn { margin-top: 6px; }
 .lbstatus .link { margin-right: 8px; }
 .lbpanels { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.lbpanel { min-height: 0; min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; border: 2.5px solid var(--ink); background: #fff; overflow: hidden; }
-.lbpanelhead { padding: 8px 4px; text-align: center; background: var(--panel); border-bottom: 2px solid var(--ink); }
+.lbpanel { min-height: 0; min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; border: 2px solid var(--ink); background: var(--panel); overflow: hidden; }
+.lbpanelhead { padding: 8px 4px; text-align: center; border-bottom: 2px solid var(--ink); }
 .lbpanelhead h2 { margin: 0 0 2px; font-size: 21px; line-height: 1.15; }
 .lbpanelhead p { margin: 0; color: var(--muted); font-size: 14px; }
-.lbscroll { overflow: auto; min-height: 0; touch-action: pan-y; scrollbar-width: thin; }
-.lbr { display: grid; grid-template-columns: minmax(17px, auto) minmax(0, 1fr); align-items: baseline; gap: 1px 5px; min-height: 51px; width: 100%; padding: 5px 6px; text-align: left; border: 0; background: #fff; font-variant-numeric: tabular-nums; }
-.lbscroll .lbr + .lbr { border-top: 1px solid var(--stone); }
-.lbidentity { display: flex; align-items: center; gap: 3px; min-width: 0; }
-.lbname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lbrank, .lbpct { color: var(--muted); font-size: 14px; }
-.lbrank { text-align: right; }
-.lbscore { grid-column: 2; min-height: 20px; }
-.lbfig { white-space: nowrap; }
-.lbpct { margin-left: 5px; }
-.lbidentity .protag { flex: none; margin: 0; padding: 1px 3px 0; }
-.lb-scr .lbme { display: block; margin: 0; padding: 0; border-top: 2px solid var(--ink); background: var(--panel); }
-.lbr.me { background: var(--panel); }
+.lbscroll { overflow: auto; min-height: 0; padding: 4px 5px 6px 4px; touch-action: pan-y; scrollbar-width: thin; }
+.lbr { display: grid; grid-template-columns: minmax(16px, auto) minmax(0, 1fr); align-items: baseline; align-content: center; gap: 4px; min-height: 44px; width: 100%; padding: 4px; text-align: left; border: 1.5px solid var(--ink); box-shadow: 1px 1px 0 var(--ink); background: #fff; font-variant-numeric: tabular-nums; }
+.lbscroll .lbr + .lbr { margin-top: 4px; }
+/* Fit rank, identity and score on one line when there is room. Otherwise only the score moves down. */
+.lbentry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 5px; }
+.lbidentity { display: flex; flex: 1 1 auto; align-items: baseline; gap: 3px; min-width: 0; max-width: 100%; }
+.lbname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(14px, 4vw, 16px); }
+.lbrank, .lbfig { font: 400 14px/1.2 'Luckiest Guy', sans-serif; }
+.lbrank { color: var(--muted); text-align: right; }
+.lbscore { margin-inline-start: auto; white-space: nowrap; color: var(--felt-blue); }
+.lbpct { margin-left: 4px; color: var(--muted); font: 700 13px/1.2 'Comic Neue', sans-serif; }
+.lb-scr .lbidentity .protag { margin: 0; padding: 0; border-radius: 0; background: transparent; color: var(--muted); font: 700 11px/1.1 'Comic Neue', sans-serif; letter-spacing: 0; }
+.lb-scr .lbme { display: block; margin: 0; padding: 4px 5px 5px 4px; border-top: 1px solid var(--stone); background: var(--panel); }
+.lbr.me { background: var(--o-soft); }
+.lbr.me .lbscore { color: var(--ink); }
 .lbr:active { background: var(--panel-2); }
 .lb-scr .lbnote { margin: 0; padding: 8px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .lb-scr :is(button, .lbscroll):focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 /* Settings signed in (the Leaderboard row added December 2026) still fits a short phone with no scrolling: rows closer under 700px tall. */
-@media (max-height: 700px) { .cc.settings-scr .settings { gap: 5px; } .cc.settings-scr .settings .build { margin-top: 6px; }
-  .cc.settings-scr .sethelp { flex-wrap: nowrap; gap: 12px; } .cc.settings-scr .sethelp .btn { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 14px !important; white-space: nowrap; } }
-.cc.settings-scr .sethelp.sethistory { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.cc.settings-scr .sethelp.sethistory .btn {
-  min-width: 0; height: auto; padding: 4px; font-size: 14px !important; line-height: 1.1; text-align: center; white-space: normal;
-}
+@media (max-height: 700px) { .cc.settings-scr .settings { gap: 5px; } }
+.cc.settings-scr .settings .setextras .devown { margin: 0; }
 @media (max-height: 600px) {
   .cc.settings-scr { gap: 4px; }
   .cc.settings-scr > .bar { height: 48px; }
@@ -1426,7 +1429,8 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
   .cc.settings-scr .setrow .pk { height: 44px; min-height: 44px; }
   .cc.settings-scr .setvol { margin: 0; }
   .cc.settings-scr .acctrow { padding-top: 0; }
-  .cc.settings-scr .sethelp, .cc.settings-scr .settings .build { margin-top: 0; }
+  .cc.settings-scr .acctrow button.pk { padding-inline: 8px; }
+  .cc.settings-scr .settings .build { margin-top: 0; }
 }
 
 /* Premium, ui/premium.js. Keep the storefront's own price and currency legible, even when it wraps. */
@@ -1474,17 +1478,25 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 }
 .newsask .news-rotation { margin-inline: auto; }
 .news-game {
-  display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; padding: 6px;
-  background: #fff; border: 2px solid var(--ink); text-align: center;
+  display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; text-align: center;
 }
 .news-game-status { font: 700 14px/1.2 'Comic Neue', sans-serif; }
 .news-game-name { font: 400 18px/1.1 'Bangers', sans-serif; overflow-wrap: anywhere; }
-.news-game-art, .news-visual-art { position: relative; width: min(100%, 88px); aspect-ratio: 1; overflow: hidden; border: 2px solid var(--ink); }
+.news-game-art, .news-visual-art { position: relative; display: block; width: min(100%, 88px); aspect-ratio: 1; overflow: hidden; border: 2px solid var(--ink); }
 :is(.news-game-art, .news-visual-art) .sq.luart { position: absolute; inset: 0; }
 :is(.news-game-art, .news-visual-art) .lumys { width: 100%; height: 100%; }
+.news-playcard { width: 100%; min-width: 0; }
+.news-playcard .lufin { align-items: center; flex-direction: column; gap: 5px; padding: 8px; text-align: center; }
+.news-playcard .luf { min-height: 154px; }
+.news-playcard .luin { position: relative; }
+.news-playcard .lub { position: absolute; inset: 0; padding: 8px; }
+.news-playcard .lubin { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.news-playcard .lumeter { gap: 2px; }
+.news-playcard .lupips { gap: 2px; }
+.news-game-hint { font: 700 13px/1 'Comic Neue', sans-serif; color: var(--muted); }
 /* The same reveal works in the menu popup and in the archive. */
 .news-visual { margin-block: 10px 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
-.news-visual-game { display: grid; justify-items: center; gap: 6px; max-width: 240px; padding: 8px; }
+.news-visual-game { max-width: 240px; border: 0; background: none; }
 .newsask .news-visual-game { margin-inline: auto; }
 .news-visual-name { font: 400 18px/1.1 'Bangers', sans-serif; text-align: center; overflow-wrap: anywhere; }
 .news-visual-gift { display: grid; justify-items: center; gap: 8px; padding: 10px; }

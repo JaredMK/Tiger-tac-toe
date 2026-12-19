@@ -183,8 +183,19 @@ test('chat emojis: only admins set the selection and players send only available
     await boss.write(configPath, null);
     await put(react('X'), null);
     await send(a, 'X', 5);
+
+    const custom = 'c1f469-1f3fd-200d-1f680', catalogPath = `config/chatEmojiCatalog/${custom}`;
+    await put(react('O'), null);
+    await denied(send(b, 'O', custom), 'unregistered custom emoji');
+    await denied(boss.write(configPath, { [custom]: true }), 'unregistered custom selection');
+    const register = { [catalogPath]: '👩🏽‍🚀', [configPath]: { [custom]: true } };
+    await denied(D.update(D.ref(a.db), register), 'player registering an emoji');
+    await D.update(D.ref(boss.db), register);
+    await send(b, 'O', custom);
+    assert.equal((await a.read(react('O'))).e, custom);
+    await denied(boss.write(catalogPath, null), 'deleting a registered emoji used by old reactions');
   } finally {
-    await Promise.all([put(configPath, null), put(`games/${game}`, null), put(`reacts/${game}`, null)]);
+    await Promise.all([put(configPath, null), put('config/chatEmojiCatalog/c1f469-1f3fd-200d-1f680', null), put(`games/${game}`, null), put(`reacts/${game}`, null)]);
   }
 });
 

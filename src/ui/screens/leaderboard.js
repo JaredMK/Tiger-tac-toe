@@ -5,7 +5,7 @@
 // Settings' (ui/settings.js setLbShown, the server's lbShow).
 import { LB_MIN, LB_IDLE_MS, LB_TOP, lbWeek, lbWeekRange, lbRank, lbPct } from '../../core/leaderboard.js';
 import { acct, connectQuiet, loggedIn } from '../../net/accounts.js';
-import { proTag } from '../../net/pro.js';
+import { isPro } from '../../net/pro.js';
 import { fb } from '../../net/connect.js';
 import { commit, esc, state } from '../app.js';
 import { CHEV } from '../art.js';
@@ -45,10 +45,12 @@ function rowOf(r, period, mine, pinned = false) {
   const score = all ? r.elo.toLocaleString('en-US') : `${r.w || 0}<small class="lbpct">${winRate}%</small>`;
   const description = all ? `rating ${r.elo}, ${r.n} game${r.n === 1 ? '' : 's'}`
     : `${r.w || 0} wins, ${r.l || 0} losses, ${r.d || 0} draws, ${winRate}% won`;
-  const name = esc(r.name), tag = proTag(r.uid);
-  return `<button class="lbr${mine ? ' me' : ''}" data-act="profile" data-uid="${esc(r.uid)}" data-name="${name}" aria-label="Number ${r.rank}, ${name}${mine ? ' (you)' : ''}: ${description}. Open their profile">
-    <span class="lbrank">${r.rank}</span><span class="lbidentity"><span class="lbname" title="${name}">${pinned ? 'You' : name}</span>${tag}</span>
-    <span class="lbscore"><b class="lbfig">${score}</b></span></button>`;
+  const name = esc(r.name), pro = isPro(r.uid);
+  return `<button class="lbr${mine ? ' me' : ''}" data-act="profile" data-uid="${esc(r.uid)}" data-name="${name}" aria-label="Number ${r.rank}, ${name}${mine ? ' (you)' : ''}${pro ? ', Premium member' : ''}: ${description}. Open their profile">
+    <span class="lbrank">${r.rank}</span><span class="lbentry">
+      <span class="lbidentity"><span class="lbname" title="${name}">${pinned ? 'You' : name}</span>${pro ? '<mark class="protag" aria-hidden="true">Pro</mark>' : ''}</span>
+      <span class="lbscore"><b class="lbfig">${score}</b></span>
+    </span></button>`;
 }
 
 function mineLine(L, period, list) {

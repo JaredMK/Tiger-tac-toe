@@ -1,7 +1,7 @@
 // The turn bar: whose turn, the clock, the network state.
 import { other } from '../core/util.js';
 import { connected, netLost } from '../net/connect.js';
-import { CHAT_EMOJIS } from '../core/chat-emojis.js';
+import { chatEmoji } from '../core/chat-emojis.js';
 import { chatEmojiIds, reactCooling, reactOn, rx } from '../net/reactions.js';
 import { awayNote, net, presence, room } from '../net/room.js';
 import { N, NAV_SCREENS, esc, menuOpen, state, isYou } from './app.js';
@@ -36,7 +36,7 @@ export function renderHeader() {
   // the turn line, over the top of the board, on the sender's side, its tail pointing up at them; laid over, so
   // nothing moves, and always fully lit.
   const rc = rx.card && !menuOpen ? rx.card : null;              // (not over the in-game menu)
-  const rbub = `<span class="rbub${rc ? ` on rx-${rc.side}` : ''}"${rc ? fxAttr(rc.at, 'rt') : ''} aria-live="polite">${rc ? rc.e : ''}</span>`;   // straight out of the sender's character: a child of the top bar, so the greyed side never dims it
+  const rbub = `<span class="rbub${rc ? ` on rx-${rc.side}` : ''}"${rc ? fxAttr(rc.at, 'rt') : ''} aria-live="polite">${rc ? esc(rc.e) : ''}</span>`;   // straight out of the sender's character: a child of the top bar, so the greyed side never dims it
   const me = !sc ? mySide() : null;                              // whose side this phone plays: its half of the VS bar in its colour, the other greyed (December 2026)
   const mt = myTurnNow();                                         // your turn come round: your character pops (ui/fx.js myTurnNow), once
   const side = p => `<div class="tside ${p}${p === t ? ' on' : ''}${mt && mt.me === p && mt.loud ? ' mypop' : ''}"><span class="tg">${mt && mt.me === p && mt.loud ? toon(p).replace('<svg ', `<svg${fxAttr(mt.at)} `) : toon(p)}</span>${isPro(sideUid(p)) ? PRO_STAR : ''}${quickOpp(p) ? `<b class="nm nmlink"><span class="nmt">${N(p)}</span><i class="nmgo" aria-hidden="true">›</i></b>` : `<b class="nm">${N(p)}</b>`}${pclk(p)}${quickOpp(p) ? `<button class="tsopen" data-act="qp-open" data-side="${p}" aria-label="${esc(quickOpp(p).name)}'s profile"></button>` : ''}</div>`;
@@ -54,8 +54,8 @@ export function renderReactDock() {
   if (!reactOn()) return '';
   const cool = reactCooling();
   const tray = rx.tray && !menuOpen ? `<div class="rtray" role="group" aria-label="Send a reaction">${chatEmojiIds.map(i => {
-    const [emoji, name] = CHAT_EMOJIS[i];
-    return `<button data-act="react-send" data-i="${i}" aria-label="${name}"${cool ? ' disabled' : ''}>${emoji}</button>`;
+    const [emoji, name] = chatEmoji(i);
+    return `<button data-act="react-send" data-i="${esc(i)}" aria-label="${esc(name)}"${cool ? ' disabled' : ''}>${esc(emoji)}</button>`;
   }).join('')}</div>` : '';
   return `<div class="rxdock"><button class="rbtn${cool ? ' cool' : ''}" data-act="react-open" aria-label="Send a reaction" aria-expanded="${rx.tray}"${cool ? ' aria-disabled="true"' : ''}>${CHAT_ICON}</button>${tray}</div>`;
 }

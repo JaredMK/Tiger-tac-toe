@@ -26,7 +26,7 @@ import { SND } from '../audio/sound.js';
 import { applyMove, newMini, randomLegalMove } from '../core/minis.js';
 import { makeRng } from '../core/random.js';
 import { requestPreview } from './views.js';
-import { INFO, SC_ONLY, viewOf } from '../games/index.js';
+import { INFO, SC_ONLY, TYPES, viewOf } from '../games/index.js';
 import { PLATFORM, clientInfo, haptic } from '../net/platform.js';
 import { nowReleases, releaseAt, releases } from '../net/releases.js';
 import { esc } from './app.js';
@@ -43,7 +43,7 @@ export const luState = lu;
 // The lists for this platform and client (an older app leaves out the games it does not have).
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };   // (this phone's own day)
 export const lineupNow = () => lineup(nowReleases(), PLATFORM, t => clientHas(clientInfo(), t), todayStr());
-export const lineupCanPlay = t => !!INFO[t] && !SC_ONLY.includes(t) && releasedOn(t, releases, PLATFORM) && clientHas(clientInfo(), t);
+export const lineupCanPlay = t => TYPES.includes(t) && !SC_ONLY.includes(t) && releasedOn(t, releases, PLATFORM) && clientHas(clientInfo(), t);
 const keysOf = L => L.now.map(t => 'r:' + t).concat(L.soon.map(t => 's:' + t), (L.leaving || []).map(t => 'l:' + t));   // (a game newly flagged Leaving soon is NEW too)
 // Shown on the menu: once this device has finished a match.
 export const lineupShown = () => true;   // (December 2026, Jared: it waited for a match finished on this device, so a player logged in on a new phone or browser had none: now on every full menu; a first visit's menu has no top row, ui/screens/menu.js)
@@ -134,31 +134,37 @@ const ariaOf = (t, soon, leave, fresh) => { const c = cardInfo(t); return esc(`$
 // The one card turned over (its list and type, 's:dominoes' / 'r:ttt'), or null; kept across a redraw, dropped as the lineup shuts.
 let flipped = null;
 export const flippedCard = () => flipped;
-const card = (key, t, soon, front, back, leave = false, fresh = false) => { const on = flipped === key; return `<button type="button" class="luflip${on ? ' on' : ''}" data-act="lu-flip" data-lu="${key}" aria-pressed="${on}" aria-label="${ariaOf(t, soon, leave, fresh)}"><span class="luin"><span class="luface luf"${on ? ' aria-hidden="true"' : ''}>${front}</span><span class="luface lub"${on ? '' : ' aria-hidden="true"'}>${back}</span></span></button>`; };
+const card = (key, t, soon, front, back, leave = false, fresh = false, on = flipped === key, act = 'lu-flip') => `<button type="button" class="luflip${on ? ' on' : ''}" data-act="${act}" data-lu="${esc(key)}" aria-pressed="${on}" aria-label="${ariaOf(t, soon, leave, fresh)}"><span class="luin"><span class="luface luf"${on ? ' aria-hidden="true"' : ''}>${front}</span><span class="luface lub"${on ? '' : ' aria-hidden="true"'}>${back}</span></span></button>`;
 // The weekly vote's candidates are the same flip cards (ui/votes.js): a front of its own, the lineup's back.
 export const voteCard = (t, front) => card('v:' + t, t, false, front, backOf(t, false, false, false));
+export const newsCard = (key, t, front, on) => card(key, t, false, front, backOf(t, false, false, false), false, false, on, 'news-flip');
+// A sibling so its keyboard and pointer events are independent from the flip button, positioned on the back by CSS.
+export const cardPlaytest = (t, act, key = '') => lineupCanPlay(t) ? `<button type="button" class="btn luplay" data-act="${act}" data-t="${t}"${key ? ` data-lu="${esc(key)}"` : ''} aria-label="Playtest ${esc(INFO[t].name)}"><b>Playtest</b></button>` : '';
 export function resetFlip() { flipped = null; }
 // A tap on a card: it turns over (another turned back first), or back again. Straight on the page, no redraw (the lineup's
 // own entrances never play again); the state kept for the next redraw.
 export function flipCard(el) {
   if (!el || !el.dataset) return;
-  const key = el.dataset.lu, on = flipped !== key, root = el.closest('.lupage') || document;
-  flipped = on ? key : null;
+  const key = el.dataset.lu, root = el.closest('.lupage') || document;
+  flipped = flipped === key ? null : key;
+  turnCards(root, flipped);
+}
+export function turnCards(root, key) {
   for (const b of root.querySelectorAll('.luflip')) {
-    const me = b.dataset.lu === flipped;
+    const me = b.dataset.lu === key;
     b.classList.toggle('on', me); b.setAttribute('aria-pressed', String(me));
     const f = b.querySelector('.luf'), k = b.querySelector('.lub');
     if (f) { if (me) f.setAttribute('aria-hidden', 'true'); else f.removeAttribute('aria-hidden'); }
     if (k) { if (me) k.removeAttribute('aria-hidden'); else k.setAttribute('aria-hidden', 'true'); }
   }
-  SND.play(on ? 'flipUp' : 'flipDown', { ui: true });
+  SND.play(key ? 'flipUp' : 'flipDown', { ui: true });
   haptic('tap');
 }
 // The back's words fit the card: a card's height is its front's (the art and the name), and a back with more to say than
 // that room shrinks its words (--lufs, to 0.72 at the least) rather than growing the card or cutting a word off.
 export function fitLineupBacks(root) {
   if (!root || !root.querySelectorAll) return;
-  for (const b of root.querySelectorAll('.lupage:not(.vtpage) .luflip')) {
+  for (const b of root.querySelectorAll('.lupage:not(.vtpage) .luflip:not(:has(+ .luplay))')) {
     const fi = b.querySelector('.luf > .lufin'), bi = b.querySelector('.lub > .lubin');
     if (!fi || !bi) continue;
     let s = 1;
@@ -175,7 +181,7 @@ let openAt = 0;
 export function setLineupOpen(v, card = null) { lineupOpen = !!v; flipped = v ? card : null; if (lineupOpen) { openAt = performance.now(); markSeen(); fitWatch(); } else freshNow = new Set(); }
 const name = t => softName(esc(INFO[t].name));
 const soonCard = (t, k) => `<li class="lusoonc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('s:' + t, t, true, `<span class="lufin"><div class="lubig">${preview(t)}</div><div class="lutxt"><b>${name(t)}</b>${sticker(t)}</div></span>`, backOf(t, true))}</li>`;
-const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}${lineupCanPlay(t) ? `<button type="button" class="pn w luplay" data-act="lineup-try" data-t="${t}" aria-label="Playtest ${esc(INFO[t].name)}"><b>Playtest</b></button>` : ''}</li>`;
+const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}${cardPlaytest(t, 'lineup-try')}</li>`;
 export function renderLineup(screen) {
   if (screen !== 'menu') { lineupOpen = false; flipped = null; }          // (shut once the menu is left)
   if (!lineupOpen) return '';
