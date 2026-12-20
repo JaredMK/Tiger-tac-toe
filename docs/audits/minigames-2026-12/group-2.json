@@ -1,0 +1,791 @@
+[
+  {
+    "id": "trivia",
+    "summary": "Keep the shared cross-outs and separate Race questions. Check the difference between winning a question and winning the square in computer play.",
+    "verdict": "improve",
+    "verified": [
+      "Scanned the 776 local questions for empty fields and duplicated options after case and space normalization. None were found. This was not a factual review of all answers.",
+      "Reviewed face-down data, turn locking, Race difficulty matching, older states, reveal timing and answer sounds. Tested a shared question with one option remaining."
+    ],
+    "findings": [
+      {
+        "key": "trivia-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "A guaranteed first point can look like a guaranteed claim",
+        "problem": "Shared Easy and Normal intentionally report the chance of answering correctly as the chance of winning the square. With one option left and zero points this reaches 1. The main AI uses that value to identify immediate line wins. Hard and Race already distinguish the final point.",
+        "recommendation": "Compare existing play with a version that reserves claim probability for the last point and uses progress for earlier answers. Preserve level-specific guessing rates.",
+        "evidence": [
+          "src/games/trivia/ai.js:52",
+          "src/games/trivia/ai.js:53",
+          "src/core/ai.js:183",
+          "src/core/ai.js:275"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local shared question with makeRng(\"quiz\"), 0 of 3 points and all distractors crossed out returned q=1 on Easy and Normal and q=0 on Hard. Test a board with this square and a real immediate win or forced block.",
+        "needsDecision": true
+      },
+      {
+        "key": "trivia-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Correct the author credit in the question bank",
+        "problem": "Question 12593fd16a spells Mary Shelley’s surname “Shelly”.",
+        "recommendation": "Correct the spelling in both bank copies and the regeneration source or correction list. Preserve the question ID and attribution.",
+        "evidence": [
+          "trivia.json:1",
+          "functions/trivia.json:1"
+        ],
+        "confidence": "confirmed",
+        "verification": "Search for ID 12593fd16a and check that client and server banks remain identical after regeneration.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "oddone",
+    "summary": "The colour puzzle works locally, but a public board and device-only reveal timer weaken fairness online. Keep the timed experience and make the server own its start.",
+    "verdict": "fix",
+    "verified": [
+      "The local online-record fixture carried both unrevealed grids. The saved position field was absent, as the current test requires.",
+      "Reviewed the device reload timer, fixed miniature, escalating grid sizes, AI skill multipliers, correct-pick streak and result sounds."
+    ],
+    "findings": [
+      {
+        "key": "oddone-01",
+        "priority": "high",
+        "kind": "validation",
+        "title": "Reveal and the five-second limit are local only",
+        "problem": "The online record carries the complete tile colours for both sides before Reveal. The reveal timestamp lives on one phone. A pick can be accepted without a server start or a matching answer window, so a resumed Daily turn on another device cannot reliably enforce the original clock.",
+        "recommendation": "Issue the grid to the mover on a recorded Reveal. Persist its expiry, bind it to the active turn, and publish the completed grid with the replay. Evaluate eligibility for competitive matchmaking until the timer is enforced.",
+        "evidence": [
+          "src/games/oddone/rules.js:68",
+          "src/games/oddone/rules.js:102",
+          "src/games/oddone/view.js:96",
+          "src/core/verify.js:41",
+          "src/core/games.js:31",
+          "tests/games/oddone.test.js:13"
+        ],
+        "confidence": "confirmed",
+        "verification": "A local newOnlineMatch with makeRng(\"od\") had both 3×3 grids before Reveal. onlineCheck and applyOnlineMove accepted a pick 12 seconds into the turn without a reveal. Test reconnect, second device, deadline, streak and opponent replay.",
+        "needsDecision": false
+      },
+      {
+        "key": "oddone-02",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A difficulty edit can change a game already in progress",
+        "problem": "Grid dimensions and seconds come from the square, but every new grid reads the current global shade difference. In a long match players can face different settings for the same level after an admin edit.",
+        "recommendation": "Store the three shade differences when dealing the square and use them on redraw. Choose and test a fallback for existing saves.",
+        "evidence": [
+          "src/games/oddone/rules.js:56",
+          "src/games/oddone/rules.js:71",
+          "src/games/oddone/rules.js:84"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local check with makeRng(\"od\"), cloned boards and makeRng(\"reveal\") for the next grid after a miss. The same board and seed gave odd-tile lightness 47.5% under the original settings and 30.7% after changing d1 to 15. Check old and new saves after an edit.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "dash",
+    "summary": "Keep the tap and hold distinction. Check the reason each run ended before saving distance.",
+    "verdict": "fix",
+    "verified": [
+      "The default course takes about 27.3 seconds without a crash. The 20-second attempt cap means even a clean run needs a return visit. Checked paired hazards, safe passage below flyers and AI hold timing.",
+      "Calculated duration with runSecs at the repository defaults. Checked local engine validation, saved distances, per-level pilot settings and shared result playback in source."
+    ],
+    "findings": [
+      {
+        "key": "dash-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "A partial run counts without a clock expiry",
+        "problem": "The server checks the input log and elapsed time, but a partial run marked out need not coincide with a turn deadline. 13.20 m counted in a one-second local check without a collision or finish. The UI only ends a run this way when the turn clock expires.",
+        "recommendation": "Check partial results against the authoritative turn clock, with a measured allowance for delivery. Keep live spectator samples separate from final moves. Apply once for all four runners.",
+        "evidence": [
+          "src/ui/runner.js:120",
+          "src/games/shared/runner.js:159",
+          "src/core/verify.js:45",
+          "functions/index.js:1497"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local engine only. On a fresh dash square, advance runStart for 240 ticks without input and call runResult(sim, true). Both onlineCheck at one second and applyMove accepted it. Test early, untimed, Daily and genuine near-deadline endings.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "lane",
+    "summary": "The default lanes and controls are coherent. Check early timeout submissions and make the distance instructions follow the deal.",
+    "verdict": "fix",
+    "verified": [
+      "Inspected row spacing, mid-change collisions, swipes, arrow presses, tyre marks and skid sounds. The default course takes about 25.7 seconds against a 20-second attempt cap.",
+      "Calculated duration with runSecs at the repository defaults. Checked local engine validation, saved distances, per-level pilot settings and shared result playback in source."
+    ],
+    "findings": [
+      {
+        "key": "lane-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "The shared runner accepts an early timeout",
+        "problem": "The server checks the input log and elapsed time, but a partial run marked out need not coincide with a turn deadline. 27.37 m counted in a one-second local check without a collision or finish. The UI only ends a run this way when the turn clock expires.",
+        "recommendation": "Check partial results against the authoritative turn clock, with a measured allowance for delivery. Keep live spectator samples separate from final moves. Apply once for all four runners.",
+        "evidence": [
+          "src/ui/runner.js:120",
+          "src/games/shared/runner.js:159",
+          "src/core/verify.js:45",
+          "functions/index.js:1497"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local engine only. On a fresh lane square, advance runStart for 240 ticks without input and call runResult(sim, true). Both onlineCheck at one second and applyMove accepted it. Test early, untimed, Daily and genuine near-deadline endings.",
+        "needsDecision": false
+      },
+      {
+        "key": "lane-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Help always promises 1,000 metres",
+        "problem": "The admin target can range from 200 to 5,000 m. Both the explainer and lineup name the default, while scoring and the progress bars use the saved course.",
+        "recommendation": "Use the dealt distance in the explainer and a general finish-line goal on the lineup card.",
+        "evidence": [
+          "src/games/lane/meta.js:9",
+          "src/games/lane/meta.js:26",
+          "admin.js:958",
+          "src/games/shared/runner.js:373",
+          "src/ui/explainer.js:71"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. Compare a 750 m deal with a 1,000 m game resumed after a settings change.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "golf",
+    "summary": "Keep the shot physics and first-ball-in win. Make the hazard tips match the course and how the windmills move.",
+    "verdict": "improve",
+    "verified": [
+      "Source review covered legacy holes without terrain, both balls entering hazards, knocking in the opponent, recorded windmill phase, splash feedback and per-level aim and power errors."
+    ],
+    "findings": [
+      {
+        "key": "golf-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Hazard help assumes a fixed water penalty and suggests waiting",
+        "problem": "The explainer always charges one extra stroke. The course can charge zero to three, and the hazard key already shows that value. The key says to time a shot at the windmill, but the sails stand still while aiming.",
+        "recommendation": "Use the saved course settings for the water text. Explain that adjusting power changes when the ball reaches the sails. Keep first in the cup as the victory condition.",
+        "evidence": [
+          "src/games/golf/meta.js:8",
+          "src/games/golf/meta.js:17",
+          "src/games/golf/rules.js:36",
+          "src/games/golf/rules.js:44",
+          "src/games/golf/rules.js:54",
+          "src/games/golf/rules.js:57",
+          "src/games/golf/view.js:475",
+          "src/games/golf/view.js:482"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. Check water off and penalties of zero, one and three. Compare identical putts released after different waits on the same hole and check a legacy hole.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "pool",
+    "summary": "Keep the aim guide and optional extra shot. Check the final position of the cue ball after a scratch on a crowded table.",
+    "verdict": "fix",
+    "verified": [
+      "Reproduced an overlapping cue and object ball using the local physics engine and a constructed position.",
+      "Reviewed drag controls, aim and power variation by level, the black ball taking precedence, simultaneous clearance, scratch penalties, miniature counts and pocket sounds."
+    ],
+    "findings": [
+      {
+        "key": "pool-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A scratch can put the cue ball inside another ball",
+        "problem": "The rules test a candidate position for clearance and then move it back within the table. A position beyond the rail can pass that test even when its returned position overlaps a ball.",
+        "recommendation": "Test the actual returned position. If every spot directly below the mark is occupied, continue searching nearby within the rails and check clearance from all live balls.",
+        "evidence": [
+          "src/games/pool/rules.js:33",
+          "src/games/pool/rules.js:37",
+          "src/games/pool/rules.js:39",
+          "src/games/pool/rules.js:123",
+          "tests/games/pool.test.js:34"
+        ],
+        "confidence": "confirmed",
+        "verification": "With tests/physics.js and a new pool game from makeRng(\"p\"), set cue to [8,90] and x1, x2, x3 to [50,144], [50,158], [50,171]. An X shot at aim −π/2 and power 0.5 returned the cue at [50,175.1], just 4.1 from x3 against a diameter of 7.8. Check both penalty variants and replay.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "bowling",
+    "summary": "Preserve the three taps and fresh racks. Align move checks with the meters and show the true pin total during a reply.",
+    "verdict": "fix",
+    "verified": [
+      "Local engine probes checked submitted roll parameters. Source review covered the three timed AI errors, older frames, equal-roll option, replayed stops and event-based audio.",
+      "The project documents a historical 67–78% opener rate with equal rolls off. Recheck the optional reply rule before wider release. No fresh balance run."
+    ],
+    "findings": [
+      {
+        "key": "bowling-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "The accepted shot range exceeds the visible meters",
+        "problem": "The current view produces aim within ±0.24 and power from 0.70 to 1.00. The shared shot parser allows a wider interval and the bowling parser only adds the curve bound. The engine computes the resulting pins correctly, but these rolls cannot be made with the controls.",
+        "recommendation": "Check new-format bowling shots against the three meter ranges at the online boundary. Preserve playback of older shots and explicitly handle older clients.",
+        "evidence": [
+          "src/games/bowling/rules.js:22",
+          "src/games/bowling/rules.js:119",
+          "src/games/shared/physics.js:24",
+          "src/core/verify.js:38",
+          "src/games/bowling/view.js:61"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local engine with tests/physics.js accepted a straight shot at 0.4 power and scored five pins. Test both extremes of each meter, one step beyond each and a legacy replay.",
+        "needsDecision": false
+      },
+      {
+        "key": "bowling-02",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "The board hides the score to beat on an answer roll",
+        "problem": "With equal rolls enabled a leader can exceed the goal while the square stays open. The visible miniature caps the number at the goal, even though the answer must beat the higher total and the game view shows it.",
+        "recommendation": "Cap only the progress bar. Keep the exact pin count visible and identify the pending reply.",
+        "evidence": [
+          "src/games/bowling/rules.js:55",
+          "src/games/bowling/rules.js:63",
+          "src/games/bowling/view.js:44",
+          "src/games/bowling/view.js:449",
+          "src/games/bowling/view.js:451"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. Set a 35 goal, X at 38, O at 30 and X awaiting a reply. Verify 38 on the tile and test 7, 8 and 9 pins in the answer.",
+        "needsDecision": false
+      },
+      {
+        "key": "bowling-03",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Evaluate the existing equal-roll option before rotation",
+        "problem": "The default is first to the target. Historical data in the rules puts the opener above the project target, and the balance test only asserts the opener bound when replies are enabled.",
+        "recommendation": "Compare the existing reply setting with the default at current timing settings. Include the leader returning first if the opponent chose another square. Keep the setting a product decision.",
+        "evidence": [
+          "src/games/bowling/rules.js:42",
+          "src/games/bowling/meta.js:17",
+          "tests/sim/bowling.sim.js:47"
+        ],
+        "confidence": "proposal",
+        "verification": "Rerun the bowling comparisons and check reply frequency, draws and turns in multi-square matches.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "craps",
+    "summary": "Preserve automatic rounds and the optional winning streak. Make unusually long rolls easier to follow.",
+    "verdict": "improve",
+    "verified": [
+      "Source review covered come-out odds, legacy points, streak and timeout tests, automatic rolls, the result strip, miniature and roll-by-roll sound timing. A single Roll action gives the computer no strategy choice."
+    ],
+    "findings": [
+      {
+        "key": "craps-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "The beginning of a long round has no roll history",
+        "problem": "The two-line history uses the final roll count to discard early entries before animation starts. In a 20-roll round the first four rolls never appear in the log, including the roll that set the point. The dice still animate.",
+        "recommendation": "Show up to the latest 16 landed rolls during playback. Keep the current fixed-height area and end the round on the same 16 totals as today.",
+        "evidence": [
+          "src/games/craps/view.js:38",
+          "src/games/craps/view.js:76",
+          "src/games/craps/view.js:77",
+          "src/games/craps/rules.js:36"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local crapsTimes for 20 rolls with a point puts roll five at 5,420 ms and the end at 17,180 ms before extra result time. Source inspection shows indices 0–3 omitted. Test a point 4, eighteen neutral rolls and a final 7 at normal and reduced motion.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "takeover",
+    "summary": "The optional early finish correctly considers repeated visits by one side. Bring the AI’s immediate-win signal into line with that rule.",
+    "verdict": "improve",
+    "verified": [
+      "Reviewed orthogonal capture, early search of both sides in any order, conservative search cap, 5×5 and 7×7 AI paths, previews, miniature and replay effects. Tested the optional early ending locally."
+    ],
+    "findings": [
+      {
+        "key": "takeover-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "AI can miss that its selected move wins immediately",
+        "problem": "The AI calls a move a win only on a full board, whereas the early setting can award the square with gaps left. The board planner can underrate a move that completes a match line. The rules themselves awarded the correct side.",
+        "recommendation": "When early endings are enabled, evaluate the selected move with the same decision check used by the rules. Pass the actual winner to the planner without running the full check at every search node.",
+        "evidence": [
+          "src/games/takeover/ai.js:106",
+          "src/games/takeover/ai.js:108",
+          "src/games/takeover/rules.js:40",
+          "src/games/takeover/rules.js:179",
+          "src/core/ai.js:275"
+        ],
+        "confidence": "confirmed",
+        "verification": "On a fresh 5×5 with early on and makeRng(\"seed\"), use Normal best and applyMove repeatedly for X, representing O visiting elsewhere. Moves 6,17,8,19,20,23 produced win=false on the last choice but outcome win, note decided. Compare early off and a position where the other side wins.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "flood",
+    "summary": "Keep strategic passes optional. Show the true number of captured cells when a final wave exceeds the goal.",
+    "verdict": "improve",
+    "verified": [
+      "Reviewed the neutral start, shared territory, 4×4 to 8×8 goal limits, growth-only setting, Hard pass strategy, wave sounds and miniature. Tested a seven-cell winning capture."
+    ],
+    "findings": [
+      {
+        "key": "flood-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "The final tally can contradict the last capture",
+        "problem": "The visible and accessible game totals cap at the target, while the rules count the full wave and the miniature reads the actual score. A gain of seven from 17 shows 18 against an 18 target even though 24 cells belong to that player.",
+        "recommendation": "Cap the progress bar but show the actual count beside the goal, including in replay and review.",
+        "evidence": [
+          "src/games/flood/rules.js:47",
+          "src/games/flood/rules.js:196",
+          "src/games/flood/view.js:28",
+          "src/games/flood/view.js:30",
+          "src/games/flood/view.js:55",
+          "src/games/flood/view.js:63"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local fresh default using makeRng(\"seed\"), X choices 0,2,3,2,4,0,1,4 while O plays elsewhere. Engine reached 24 after +7. Compared displayed values in source. Check narrow widths with an 8×8 board.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "seating",
+    "summary": "The next-customer preview gives useful information, but the instructions omit the seat-selection rule needed to use it.",
+    "verdict": "improve",
+    "verified": [
+      "Source review covered the random choice among matching seats, pair closure, departures, score for either side, safe early finish, Normal and Hard seat valuation, the preview and the score sound."
+    ],
+    "findings": [
+      {
+        "key": "seating-01",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "Explain which seat to leave open",
+        "problem": "The text mentions the next customer but omits their random choice among empty seats of their colour. Sitting on the matching seat can remove the very chance to score. The miniature highlights matches while the open board uses seat colour and the customer name.",
+        "recommendation": "Tell players to leave a matching seat opposite them. Explain that the guest picks any matching vacancy and a pair closes an empty table. Reuse the miniature’s outline on matching seats, distinguishing them from legal player taps.",
+        "evidence": [
+          "src/games/seating/meta.js:7",
+          "src/games/seating/rules.js:36",
+          "src/games/seating/rules.js:42",
+          "src/games/seating/view.js:27",
+          "src/games/seating/view.js:67"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. With one matching seat left, test choosing it versus sitting opposite. Repeat with a match opposite the opponent, multiple matches and eight colours on a small phone.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "districts",
+    "summary": "Keep the map and shared-border scoring. Correct the win instructions and revisit the documented opener advantage before wider release.",
+    "verdict": "improve",
+    "verified": [
+      "Source review covered grey placements, older maps without them, lock timing and sounds, accessible region labels, miniature lock pips and Hard search over grey moves."
+    ],
+    "findings": [
+      {
+        "key": "districts-01",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "Three locks are neither always required nor always sufficient",
+        "problem": "The explainer and lineup promise a win at three. A six-region map requires four locks. On a full map, leading more regions can win without reaching the lock threshold.",
+        "recommendation": "Say that locking more than half wins early. When the map fills, the most regions wins and an equal count resets the square. Use the same rule on the card.",
+        "evidence": [
+          "src/games/districts/meta.js:7",
+          "src/games/districts/meta.js:11",
+          "src/games/districts/meta.js:17",
+          "src/games/districts/rules.js:110",
+          "src/games/districts/rules.js:117",
+          "src/games/districts/view.js:114"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. Check four, five and six regions, including a full map at 2–1 with tied regions and a full tie.",
+        "needsDecision": false
+      },
+      {
+        "key": "districts-02",
+        "priority": "high",
+        "kind": "gameplay",
+        "title": "First moves dominate the documented results",
+        "problem": "Project notes report 81% opener wins on Normal and 91% on Hard among decided squares, with 35–39% draws. That makes a three-region junction especially important to evaluate. These figures predate this review.",
+        "recommendation": "Keep the existing restriction while comparing region and spot counts. Break out starts by how many regions the first dot touches. If junctions dominate, trial fewer triple contacts using the same rules for both players.",
+        "evidence": [
+          "CLAUDE.md:245",
+          "src/games/districts/meta.js:11",
+          "src/games/districts/rules.js:102",
+          "src/games/districts/ai.js:24"
+        ],
+        "confidence": "proposal",
+        "verification": "Repeat seeded level comparisons under current settings and record draws, early locks and return visits separately before changing defaults.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "shelves",
+    "summary": "Keep out of general rotation pending a balance trial. Scoring and neutral resets work, but the default gives the opener a sixth placement against five in alternating play.",
+    "verdict": "investigate",
+    "verified": [
+      "Source review covered shelf ownership, grey placements, the old six-shelf layout, Easy and Normal priorities, Hard search, shelf indicators and event timing.",
+      "The existing test explicitly checks for the imbalance in decided computer games. It does not measure human play."
+    ],
+    "findings": [
+      {
+        "key": "shelves-01",
+        "priority": "high",
+        "kind": "gameplay",
+        "title": "The opener wins almost all decided test games",
+        "problem": "A shelf scores once per side. On 21 spots with a grey after each mark, the extra placement is especially valuable. The repository test expects the opener to win over 90% of decided games.",
+        "recommendation": "Compare the existing six-by-four and five-by-four settings, both with equal placement counts under alternation. Keep tied boards as resets. Check draw frequency separately before deciding whether this design is viable.",
+        "evidence": [
+          "src/games/shelves/rules.js:16",
+          "src/games/shelves/rules.js:36",
+          "src/games/shelves/meta.js:11",
+          "tests/games/shelves.test.js:34",
+          "tests/games/shelves.test.js:43",
+          "CLAUDE.md:245"
+        ],
+        "confidence": "confirmed",
+        "verification": "Use the existing seeded alternating fixture for each size, then allow visits to other squares. Report opener share among decided games, draws and turns. Historical test threshold only.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "roads",
+    "summary": "The early win can erase a winning reply when the leader plays elsewhere. Keep the trail scoring, but change the test for a mathematically certain lead.",
+    "verdict": "fix",
+    "verified": [
+      "Local engine reproduction used the standard seven-hexagon board, one random block per move and an open Tic-Tac-Toe square.",
+      "Source review covered the smaller layout, old grid, Hard search, selectable edges, barrier sounds and the replay of the longest trail."
+    ],
+    "findings": [
+      {
+        "key": "roads-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "A legal fourth edge can be ruled out at 3–2",
+        "problem": "The early finish budgets alternating visits to this square. The match only alternates players. With two edges open after O plays, X can choose another square, leaving O the next edge and potentially the win. The current test checks the same assumption.",
+        "recommendation": "For a free-choice board, bound the trailing player by all remaining placements after compulsory blocks. Only count forced alternating visits in a mode that guarantees them. Keep checking whether the new edges can join disconnected roads.",
+        "evidence": [
+          "src/games/roads/rules.js:100",
+          "src/games/roads/rules.js:136",
+          "src/core/board.js:178",
+          "src/core/board.js:250",
+          "tests/games/roads.test.js:241"
+        ],
+        "confidence": "confirmed",
+        "verification": "Reproduced locally. Start X on E.newMatch(E.makeRng(\"board\"), {games:[\"roads\",\"ttt\"]}). With rng = E.makeRng(\"fixture7\"), replace the minis at squares 4 then 0 with E.newMini(\"roads\", rng) and E.newMini(\"ttt\", rng). Alternate 14 calls to randomLegalMove followed by playMove and settleTurn with the same rng. Edges 9,12,20,22,29,14,15,4,26,1,8,23,28,27 award X 3–2. X then legally played elsewhere. O was refused at 18 as claimed. Applying 18 to a clone of the open position gave O 4–3. Repeat with both layouts and 0–2 blocks.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "flap",
+    "summary": "Keep the default gap progression. Check early timeout submissions and guard against impossible jumps on unusually fast custom courses.",
+    "verdict": "fix",
+    "verified": [
+      "Checked fixed-step flap inputs, the initial hover, pilot aim, collision box, replayed presses and miniature progress. The default course takes about 50.3 seconds against a 30-second attempt cap.",
+      "Calculated duration with runSecs at the repository defaults. Checked local engine validation, saved distances, per-level pilot settings and shared result playback in source."
+    ],
+    "findings": [
+      {
+        "key": "flap-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "The shared runner accepts an early timeout",
+        "problem": "The server checks the input log and elapsed time, but a partial run marked out need not coincide with a turn deadline. 6.05 m counted in a one-second local check without a collision or finish. The UI only ends a run this way when the turn clock expires.",
+        "recommendation": "Check partial results against the authoritative turn clock, with a measured allowance for delivery. Keep live spectator samples separate from final moves. Apply once for all four runners.",
+        "evidence": [
+          "src/ui/runner.js:120",
+          "src/games/shared/runner.js:159",
+          "src/core/verify.js:45",
+          "functions/index.js:1497"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local engine only. On a fresh flap square, advance runStart for 240 ticks without input and call runResult(sim, true). Both onlineCheck at one second and applyMove accepted it. Test early, untimed, Daily and genuine near-deadline endings.",
+        "needsDecision": false
+      },
+      {
+        "key": "flap-02",
+        "priority": "low",
+        "kind": "gameplay",
+        "title": "Extreme legal speed settings can generate impassable pairs",
+        "problem": "One custom course requires a 0.42 m climb between two posts with about 35 ms available. Even at uninterrupted maximum upward speed the bird gains only about 0.30 m. A later attempt can skip the obstacle during grace. The forced crash affects that attempt.",
+        "recommendation": "Validate speed and spacing combinations together or limit vertical shifts to what the player can reach. Keep existing courses reproducible.",
+        "evidence": [
+          "src/games/shared/runner.js:90",
+          "src/games/shared/runner.js:225",
+          "src/games/shared/runner.js:300",
+          "src/games/flap/rules.js:13",
+          "admin.js:958"
+        ],
+        "confidence": "confirmed",
+        "verification": "Generated with makeRng(\"audit4\"), target 2500, start 30, ramp 10, spacing 8–10, narrow only, gaps 95%. X posts at 1952.22 and 1962.18 m have centres 4.32 and 6.84 and height 2.66. Allow for the post and bird widths and verify the climb bound including a tick at either edge.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "chopper",
+    "summary": "Keep the hold-and-release mechanic and narrowing cave. Check early timeout submissions and show the actual course target in help.",
+    "verdict": "fix",
+    "verified": [
+      "Inspected cave clearance, pilot steering, touch cancellation and the rotor loop. The default course takes about 46.7 seconds against a 30-second attempt cap.",
+      "Calculated duration with runSecs at the repository defaults. Checked local engine validation, saved distances, per-level pilot settings and shared result playback in source."
+    ],
+    "findings": [
+      {
+        "key": "chopper-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "The shared runner accepts an early timeout",
+        "problem": "The server checks the input log and elapsed time, but a partial run marked out need not coincide with a turn deadline. 14.52 m counted in a one-second local check without a collision or finish. The UI only ends a run this way when the turn clock expires.",
+        "recommendation": "Check partial results against the authoritative turn clock, with a measured allowance for delivery. Keep live spectator samples separate from final moves. Apply once for all four runners.",
+        "evidence": [
+          "src/ui/runner.js:120",
+          "src/games/shared/runner.js:159",
+          "src/core/verify.js:45",
+          "functions/index.js:1497"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local engine only. On a fresh chopper square, advance runStart for 240 ticks without input and call runResult(sim, true). Both onlineCheck at one second and applyMove accepted it. Test early, untimed, Daily and genuine near-deadline endings.",
+        "needsDecision": false
+      },
+      {
+        "key": "chopper-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Help always promises 1,000 metres",
+        "problem": "The admin target can range from 200 to 5,000 m. Both the explainer and lineup name the default, while scoring and the progress bars use the saved course.",
+        "recommendation": "Use the dealt distance in the explainer and a general finish-line goal on the lineup card.",
+        "evidence": [
+          "src/games/chopper/meta.js:9",
+          "src/games/chopper/meta.js:27",
+          "admin.js:958",
+          "src/games/shared/runner.js:373",
+          "src/ui/explainer.js:71"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. Compare a 750 m deal with a 1,000 m game resumed after a settings change.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "patterns",
+    "summary": "Keep the generated puzzles and paired Race progression. The code checks candidate answers for uniqueness and keeps subsequent paired puzzles private.",
+    "verdict": "keep",
+    "verified": [
+      "Source review covered the number, dot and shape generators, unique fit check, middle gaps, shared versus private cross-outs, AI rates and the visible-puzzle solver.",
+      "In a targeted local check, 300 pairs generated with seeds pair0 through pair299 had matching rule names. The code also has a same-family fallback, so that sample is not a universal guarantee.",
+      "Reviewed labelled options, miniature and replay timing, secret removal, old-race redealing and the existing 1,000-puzzle test. No new default change recommended."
+    ],
+    "findings": []
+  },
+  {
+    "id": "wheels",
+    "summary": "Keep the two-wheel choice, automatic timeout bank and legacy wheel support. Examine how the Normal computer plays close finishes.",
+    "verdict": "improve",
+    "verified": [
+      "Reviewed server-side spin selection, saving and losing the unbanked pot, legacy three-wheel deals, Hard’s time budget, replay ticks, bank fill and public score bars. Tested a near-target decision."
+    ],
+    "findings": [
+      {
+        "key": "wheels-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Normal can bank one point short against an imminent win",
+        "problem": "The AI subtracts the pot from the remaining goal, then compares the pot against that reduced amount. At 28–29 with a pot of 1 it banks to 29 even when eight of ten low-wheel sectors would immediately put a win within reach. This may be too cautious for the intended risk setting.",
+        "recommendation": "Compare the threshold against the original gap to the target. Test the endgame choice against Hard and keep deliberate Easy mistakes separate from the risk calculation.",
+        "evidence": [
+          "src/games/wheels/ai.js:92",
+          "src/games/wheels/ai.js:105",
+          "src/games/wheels/rules.js:120",
+          "tests/games/wheels.test.js:114"
+        ],
+        "confidence": "confirmed",
+        "verification": "On a deal from makeRng(\"q0\") with X at 28, O at 29 and X holding 1, Normal selected bank. Compare against spinning when level, ahead and behind and ensure a winning pot still always banks.",
+        "needsDecision": true
+      },
+      {
+        "key": "wheels-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "The lineup can imply losing banked points",
+        "problem": "The lineup says a skull loses your points. A skull only erases the current pot. The low-risk wheel has two skulls by default despite the label “safe”.",
+        "recommendation": "State that either wheel can lose unbanked points. Call the two choices lower and higher risk.",
+        "evidence": [
+          "src/games/wheels/meta.js:9",
+          "src/games/wheels/meta.js:22",
+          "src/games/wheels/meta.js:24",
+          "src/games/wheels/rules.js:129"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. Check the lineup and help against a bust from a nonzero banked total.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "apple",
+    "summary": "The default wheel needs no scoring change. Guard the combinations of admin settings that turn a short race into a nearly endless streak.",
+    "verdict": "improve",
+    "verified": [
+      "Reviewed reset and spill bounds, one-move AI, score and miniature, wheel animation and tick timing, and independent buckets in simultaneous play. Tested an extreme custom deal locally."
+    ],
+    "findings": [
+      {
+        "key": "apple-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Allowed settings can require 30 consecutive successful spins",
+        "problem": "Set 30 apples with one pick-1 and one 100% spill. Every failure returns the player to zero. The expected waiting time for 30 heads in a row on a fair coin is 2³¹ − 2 spins, over two billion. The AI’s fixed iteration count yielded about 4,000 and did not indicate non-convergence.",
+        "recommendation": "Show an expected duration and warn before saving configurations far outside the intended pace. Flag estimates that fail to converge. Keep existing deals deterministic.",
+        "evidence": [
+          "src/games/apple/meta.js:15",
+          "src/games/apple/meta.js:23",
+          "src/games/apple/rules.js:21",
+          "src/games/apple/rules.js:38",
+          "src/games/apple/ai.js:18",
+          "src/games/apple/ai.js:26"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local setTune with apples 30, one 1, two/three/four/bird 0, spill 1, spillPct 100 produced segments [1, −2] and needsOf near 4,000. Check the default, one-segment and all-zero fallback wheels too.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "dominoes",
+    "summary": "Align online hand visibility with the intended rules and correct the draw instructions. Preserve the two playable ends and public counts.",
+    "verdict": "fix",
+    "verified": [
+      "A local online match returned both hands in its shared state while hiding the pile. This is an explicit compatibility setting in the code.",
+      "Reviewed random starter, legacy opener draw, blocked-hand scoring, variable draw animation and sound, held turns, timeouts and the AI’s sampling of unseen tiles."
+    ],
+    "findings": [
+      {
+        "key": "dominoes-01",
+        "priority": "high",
+        "kind": "validation",
+        "title": "The screen hides the opponent’s hand but the shared record includes it",
+        "problem": "Both tile lists are intentionally sent to both phones under a temporary flag. The original comment says the engine lacked a private player channel. That channel now exists. This matters to competitive and Daily play even if the normal UI draws only one hand.",
+        "recommendation": "Choose whether hands are private. For the current hidden-hand experience, use the per-player record channel for new games. Keep counts public, keep both hands available to the server and give the AI only its own hand. Verify compatibility with older deals and final reviews.",
+        "evidence": [
+          "src/games/dominoes/rules.js:16",
+          "src/games/dominoes/rules.js:22",
+          "src/games/dominoes/rules.js:170",
+          "src/games/dominoes/view.js:179",
+          "src/core/records.js:46",
+          "src/core/records.js:62",
+          "tests/games/dominoes.test.js:117"
+        ],
+        "confidence": "confirmed",
+        "verification": "Local newOnlineMatch using only Dominoes and makeRng(\"od\") returned two three-tile hands in the shared mini. Test both viewpoints, spectator data, entries after a draw, a reconnect and a blocked result.",
+        "needsDecision": true
+      },
+      {
+        "key": "dominoes-02",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "One Draw can add several tiles",
+        "problem": "Help says to draw one tile. One press draws until a tile fits or the pile runs out. A fit keeps the player in the square to place it, which affects hand size and turn planning.",
+        "recommendation": "Explain the whole draw, including the required placement and automatic pass if no tile fits.",
+        "evidence": [
+          "src/games/dominoes/meta.js:9",
+          "src/games/dominoes/rules.js:95",
+          "src/games/dominoes/rules.js:100",
+          "src/games/dominoes/view.js:202",
+          "tests/games/dominoes.test.js:68"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. Replay a three-tile draw ending in a match and an empty pile without a match. Check the held turn and the two hand counts.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "scratch",
+    "summary": "Preserve the hidden cards and decoy pairs. Winning triples always form a line, giving players a deduction to make after the first few scratches.",
+    "verdict": "keep",
+    "verified": [
+      "Source review covered one or two nonintersecting winning lines, limits on extra pairs, repeated picks, secret card removal and visible matches.",
+      "Reviewed how the computer uses exposed symbols, the panel and miniature feedback, timed reveal and pair sounds, and simultaneous play on separate cards. Existing tests cover card generation and hidden information."
+    ],
+    "findings": []
+  },
+  {
+    "id": "bingo",
+    "summary": "Keep the held draw and call, including offers carried across a timeout. Adapt the tray and line instructions to the deal.",
+    "verdict": "improve",
+    "verified": [
+      "Reviewed both-card marks, gifts, simultaneous wins, replay of the recorded offer, accessible ball labels and miniature progress. Hard uses exact play where available and simulations otherwise.",
+      "The custom four-ball layout finding is based on CSS and rendering code. The exact touch target sizes need a device check."
+    ],
+    "findings": [
+      {
+        "key": "bingo-01",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "A four-ball offer wraps below a three-place rail",
+        "problem": "The rules allow four balls per draw. The tray has three columns in a fixed-height area and sizes balls for thirds of its width. The fourth choice starts another row, squeezing the controls and separating them from the intended rail.",
+        "recommendation": "Use the offer count to size the slots and adjust the roll and flight paths. Keep each number and its card indicators legible and tappable at phone widths.",
+        "evidence": [
+          "src/games/bingo/meta.js:17",
+          "src/games/bingo/rules.js:21",
+          "src/games/bingo/rules.js:77",
+          "src/games/bingo/view.js:125",
+          "src/games/bingo/view.js:126",
+          "src/ui/styles.css:4093",
+          "src/ui/styles.css:4114",
+          "src/ui/styles.css:4119"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. Check offers of two, three and four at 320 and 360 px. Tap the fourth ball, watch both phones replay the call, then test fewer remaining numbers than the configured offer.",
+        "needsDecision": false
+      },
+      {
+        "key": "bingo-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Which lines win is left implicit",
+        "problem": "Help only asks for a line. The diagonal setting can change which calls win and a shared final number can reset the square.",
+        "recommendation": "Name rows and columns, add diagonals only when enabled, and explain that both cards finishing together is a draw.",
+        "evidence": [
+          "src/games/bingo/meta.js:8",
+          "src/games/bingo/meta.js:18",
+          "src/games/bingo/rules.js:29",
+          "src/games/bingo/rules.js:32",
+          "src/games/bingo/rules.js:92",
+          "src/games/bingo/view.js:33"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source comparison. Check three- and five-wide boards, diagonals on and off, a legacy deal, and a call that completes both cards.",
+        "needsDecision": false
+      }
+    ]
+  }
+]

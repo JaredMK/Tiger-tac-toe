@@ -1,0 +1,775 @@
+[
+  {
+    "id": "slice",
+    "summary": "Fruit can disappear from the tally when a bomb thrown earlier is sliced later.",
+    "verdict": "fix",
+    "verified": [
+      "Recreated overlapping flight windows for X using makeRng('audit1') and compared live cut order with the rules.",
+      "Checked bomb penalties, repeated rounds keyed by player and attempt, level-specific hit and bomb chances, bar totals and replay tray sounds. Hit IDs remain phone-reported and excluded from Find Match."
+    ],
+    "findings": [
+      {
+        "key": "slice-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Keep swipe order through scoring",
+        "problem": "The phone counts cuts as made, sorts them by throw index and the rules stop at the earliest thrown bomb. On audit1 fruit 9 and bomb 8 are simultaneously airborne in different places. Cutting 0–6, 9 then 8 shows eight cuts but awards seven minus five, costing one point.",
+        "recommendation": "Keep contact order in new moves and use it for the cutoff. For one segment touching several objects, sort by distance along the swipe. Keep legacy sorted logs readable.",
+        "evidence": [
+          "src/games/slice/view.js:28",
+          "src/games/slice/view.js:39",
+          "src/games/slice/view.js:45",
+          "src/games/slice/rules.js:29",
+          "tests/games/slice.test.js:31"
+        ],
+        "confidence": "confirmed",
+        "verification": "At 4508 ms cut fruit 9 around (22,68), then hit bomb 8 near (45,36) at 4708 ms. With seven earlier fruit the live tally, committed net +3 and tray should agree. Test the reverse order too.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "rhythm",
+    "summary": "Overlapping tap windows can play a success sound for a point the rules subsequently discard.",
+    "verdict": "fix",
+    "verified": [
+      "Compared the live lane hit and miss handling with ordered scoring, score bars and the three-count summary replay.",
+      "Generated a two-lane example on the bundled synth chart. TRACKS is empty. AI timing spread and let-go rates vary by level. Taps use the phone clock and stay out of Find Match."
+    ],
+    "findings": [
+      {
+        "key": "rhythm-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Resolve early hits consistently with a pending final miss",
+        "problem": "With one life and a 250 ms window, the first two notes on makeRng('time0') fall at 1200 and 1500 ms in different lanes. A tap at 1400 on lane 2 scores Perfect immediately. The untapped lane 1 note takes the last life after 1450 ms. Scoring then stops before the credited hit.",
+        "recommendation": "Keep note order authoritative. Hold later hit feedback until earlier windows close when the pending miss could end the round, or constrain the overlapping windows. Use the pointer timestamp for grading.",
+        "evidence": [
+          "src/games/rhythm/view.js:51",
+          "src/games/rhythm/view.js:59",
+          "src/games/rhythm/view.js:65",
+          "src/games/rhythm/rules.js:53",
+          "src/games/rhythm/meta.js:20"
+        ],
+        "confidence": "confirmed",
+        "verification": "Use the time0 case, leave lane 1 blank, and check live points, note sound, final score and replay. Repeat while rescuing the first note at 1420 ms.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "rally",
+    "summary": "An inconsistent steering log can distort Road Race playback speed. The shared turn clock remains capped.",
+    "verdict": "fix",
+    "verified": [
+      "Re-ran a default seeded drive through apply, moveFlash and flashMs and compared the simulated stop step.",
+      "Checked v2 restarts, v3 crash checkpoints, X/O position dots and lap pips, steering pointer ownership, bounded track cache and computer lapse settings. Find Match excludes phone-paced runs.",
+      "Local onlineCheck and applyOnlineMove accepted the inconsistent duration. On an online match seeded 'on', the condensed speed was 491× and the fallback start was still capped at 7.3 seconds. The normal handset sends its actual steps."
+    ],
+    "findings": [
+      {
+        "key": "rally-01",
+        "priority": "low",
+        "kind": "validation",
+        "title": "Time the replay from the simulated finish",
+        "problem": "A local makeRng('audit') drive crashed at step 110 but the rules accepted 100,000 reported steps and computed a 1,668,517 ms base flash. In a separate local online match this inflated duration caused about 491× playback, making the actual steering nearly invisible. Condensation and clock caps prevent a corresponding wait in ordinary Classic. This requires inconsistent input.",
+        "recommendation": "Persist the actual simulated step count and trim unused steering events. Reject inconsistent new runs or normalize them. Bound playback for previously stored flashes as well.",
+        "evidence": [
+          "src/games/rally/rules.js:134",
+          "src/games/rally/rules.js:159",
+          "src/games/rally/rules.js:202",
+          "src/games/rally/view.js:211",
+          "src/core/timer.js:147",
+          "src/games/rally/view.js:65",
+          "src/core/timer.js:168",
+          "src/core/timer.js:181",
+          "src/net/room.js:401"
+        ],
+        "confidence": "confirmed",
+        "verification": "Compare the actual stop step with the duration, engine sound and next-turn clock for a normal crash, a lap and an overlong step count. Verify a saved v2 replay as well.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "blocks",
+    "summary": "Block Drop resolves equal piece counts correctly, but leaves players guessing why one board won.",
+    "verdict": "improve",
+    "verified": [
+      "Traced the separate stacks, legacy piece set, junk overflow, held multi-drop turn, timeout closure, optional answer and unanswered Take it path.",
+      "Checked the falling/clearing/sinking flash and sounds, column and rotate controls, two miniature boards and row pips. This is the falling-piece game, distinct from blox."
+    ],
+    "findings": [
+      {
+        "key": "blocks-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Show the cleaner-board tiebreak",
+        "problem": "At equal piece counts fewer occupied cells wins. Help stops at fewer pieces, and the result displays only two equal counts, even in the existing test where an extra remaining cell decides the square.",
+        "recommendation": "Mention remaining cells in equal-turn help and display both remaining-cell counts when piece counts tie. Keep a draw when both figures match.",
+        "evidence": [
+          "src/games/blocks/meta.js:9",
+          "src/games/blocks/rules.js:104",
+          "src/games/blocks/view.js:35",
+          "tests/games/blocks.test.js:73"
+        ],
+        "confidence": "confirmed",
+        "verification": "Play the equal-piece fixture with one extra cell, then without it. Check both replay results and the short-screen layout.",
+        "needsDecision": false
+      },
+      {
+        "key": "blocks-02",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Give both sides the same next-piece preview",
+        "problem": "Hard evaluates the exact next piece even on the last drop of a turn. The human preview disappears with one piece left, so it hides the first piece of the next visit.",
+        "recommendation": "Keep the next-piece preview visible on the last drop whenever another visit is possible, or limit lookahead to visible pieces.",
+        "evidence": [
+          "src/games/blocks/ai.js:15",
+          "src/games/blocks/ai.js:18",
+          "src/games/blocks/view.js:61",
+          "src/games/blocks/view.js:62"
+        ],
+        "confidence": "confirmed",
+        "verification": "Compare an ordinary last drop with a one-piece-per-turn setting. Show the same future piece used in Hard evaluation, including after a revisit.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "numbers",
+    "summary": "Number Shuffle keeps both targets private until victory. Long seven-digit histories make the same range expensive to recompute.",
+    "verdict": "improve",
+    "verified": [
+      "Checked v2 stale handling, permutation validation, hidden target stripping, race-only final reveal, Shared single count versus Race ranges, sorted guesses and replay ticks.",
+      "Hard chooses the midpoint of the remaining range. The existing default simulation reports six guesses each and 56% first-mover wins. Repeated guesses by the same side contribute only that side’s Race bounds.",
+      "The cross-game computer decision defect reproduced with hidden Number Shuffle targets is tracked in hot-potato-01."
+    ],
+    "findings": [
+      {
+        "key": "numbers-01",
+        "priority": "low",
+        "kind": "performance",
+        "title": "Index permutation ranks for larger puzzles",
+        "problem": "Every range calculation searches up to 5,040 permutations per prior guess. Both lead estimates and the miniature request ranges repeatedly. A local 50-guess descending seven-digit history took about 10 ms per range on this host. Default five-digit histories are much smaller.",
+        "recommendation": "Cache a value-to-index map with the sorted permutation list. Reuse results within one render and bound the cache if needed.",
+        "evidence": [
+          "src/games/numbers/rules.js:17",
+          "src/games/numbers/rules.js:33",
+          "src/games/numbers/rules.js:36",
+          "src/games/numbers/ai.js:7",
+          "src/games/numbers/view.js:94"
+        ],
+        "confidence": "confirmed",
+        "verification": "Compare ranges to current output in both modes. Profile full-board redraws with 7 digits and 50 guesses descending from 7654321, and with default digits. Device timing remains unmeasured.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "trail",
+    "summary": "The default Trail Race works within its documented pacing targets. The optional tiebreak counts steps that have vanished from the board.",
+    "verdict": "improve",
+    "verified": [
+      "Checked path legality, automatic commit at the edge, early Done, self and opponent wipes, path/wipe sounds and the board preview. A seeded local check of 2,000 games with repeated turns found no stranded next player.",
+      "Reviewed claim after a skipped answer and Hard path search. The simulation notes report 55% first at Normal on size 6, a strong second-player edge on size 7 and deterministic Hard openings."
+    ],
+    "findings": [
+      {
+        "key": "trail-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Tell players that erased steps still count",
+        "problem": "With equal turns enabled, help promises the shorter trail. The tiebreak uses every step ever drawn, including erased trails. The tally shows only current rows crossed, so the visibly shorter trail can lose.",
+        "recommendation": "Explain the total-step rule in the optional help. Display cumulative steps alongside the answer target when that setting is active.",
+        "evidence": [
+          "src/games/trail/meta.js:9",
+          "src/games/trail/rules.js:53",
+          "src/games/trail/rules.js:61",
+          "src/games/trail/rules.js:75",
+          "src/games/trail/view.js:63",
+          "src/games/trail/view.js:71"
+        ],
+        "confidence": "confirmed",
+        "verification": "Wipe one trail, then get both sides across on the answer. Check the displayed totals include erased steps and match the winner.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "keydrop",
+    "summary": "A second finger lifting can stop the moving key and spend the attempt.",
+    "verdict": "fix",
+    "verified": [
+      "Checked wall capacity and distinct prize ownership, repeated empty holes, attempt speed cap, level-dependent release error, pip totals and hit/near/empty replay timing.",
+      "The rules validate the two positions and recompute the hit. Release times stay phone-side and excluded from Find Match."
+    ],
+    "findings": [
+      {
+        "key": "keydrop-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Track the finger holding the key",
+        "problem": "Press starts a phase without saving its pointer ID. Any window pointerup or pointercancel calls release, and a vertical release immediately posts the move. A second touch can unintentionally spend either hold.",
+        "recommendation": "Bind the hold to its initiating pointer and ignore unrelated up/cancel events. Keep keyboard input separate. Decide how interruptions of the active hold should work independently.",
+        "evidence": [
+          "src/games/keydrop/view.js:42",
+          "src/games/keydrop/view.js:52",
+          "src/games/keydrop/view.js:61",
+          "src/games/keydrop/view.js:65"
+        ],
+        "confidence": "confirmed",
+        "verification": "Hold upward with finger A, tap and lift B, and verify no movement is posted until A lifts. Repeat horizontally and with a keyboard.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "pint",
+    "summary": "Split It correctly cancels interrupted holds. A delayed release handler can still turn a perfect split into a miss.",
+    "verdict": "fix",
+    "verified": [
+      "Checked pointer capture and ownership, drag-out, blur, cancellation, lost capture, keyboard handling and stale game/turn guards. Preserve these and the existing misfire behavior.",
+      "Verified tolerance and perfect bands, optional extra attempts, the timing-error AI, previous fill/mark preview, replay duration and gulp/stop/verdict cues. Find Match excludes phone-reported levels."
+    ],
+    "findings": [
+      {
+        "key": "pint-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Judge the hold from the two input timestamps",
+        "problem": "Both ends use handler execution time. Queue delay that changes during a hold changes its measured duration. With seed mark, X’s 0.537 mark takes 1,034.9 ms. A 20 ms release delay reduces 2 points to 1, and an 80 ms delay gives 0 at defaults.",
+        "recommendation": "Use pressTime for both ends of accepted pointer and keyboard holds, with the current clock for automatic emptying. Preserve cancellation, pointer ownership, fresh attempts, and rejection of stale releases.",
+        "evidence": [
+          "src/games/pint/view.js:61",
+          "src/games/pint/view.js:75",
+          "src/games/pint/view.js:96",
+          "src/games/pint/view.js:105",
+          "src/games/pint/rules.js:40",
+          "src/ui/press.js:12",
+          "CLAUDE.md:171"
+        ],
+        "confidence": "confirmed",
+        "verification": "Inject identical timestamped events with 0, 20 and 80 ms dispatch delays. Verify equal marks, points and replay positions. Repeat drag-out, blur, second finger and automatic emptying.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "gems",
+    "summary": "Gem Swap can skip the opponent’s answer after a bonus swap times out.",
+    "verdict": "fix",
+    "verified": [
+      "Reproduced through playMove, endFlash and timeoutMove, including an intervening main-board move elsewhere. Go again defaults off, equal turns on.",
+      "Reviewed server-drawn refills, rejection of invalid swaps, touch/drag controls, Hint, cascade reconstruction, shuffle audio and Hard preview based only on visible gems."
+    ],
+    "findings": [
+      {
+        "key": "gems-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "Clear the bonus-turn flag on timeout",
+        "problem": "With Go again enabled, a timeout releases the square but leaves mini.go assigned. If the opponent visits another game, the same player’s next visit counts as a continuation of the expired turn. A local fixture gave X an immediate 9–3 win with recorded turns 1–1 although X had two separate turns. O lost the equal-turn answer.",
+        "recommendation": "Clear pending bonus ownership on timeout without adding a swap or losing banked points. Check how an already-started answer ends when a bonus expires.",
+        "evidence": [
+          "src/games/gems/rules.js:174",
+          "src/games/gems/rules.js:184",
+          "src/games/gems/rules.js:191",
+          "src/core/board.js:42",
+          "src/core/board.js:47",
+          "tests/games/gems.test.js:154"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set again on, againAt 4, target 8. Use one makeRng('gem7') to create a tic-tac-toe match then a Gems square at 4. O swaps 17/24, X swaps 37/38 then times out, O plays cell 0 on square 0, X swaps 14/21. Expect turns 2–1 and an answer for O.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "castle",
+    "summary": "Earlier throws lose their flight animation in a multi-shot replay. Choosing a shot can also occupy the UI thread for several frames.",
+    "verdict": "fix",
+    "verified": [
+      "Replayed two legal throws through applyOnlineMove with Matter enabled. The first broke two blocks, earned an extra throw and lost its recording when the second fell short.",
+      "Checked the separate copies of the two castles, launch controls, damage and crystal outcomes, sound events, score display and candidate cache."
+    ],
+    "findings": [
+      {
+        "key": "castle-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Show the flight of earlier throws",
+        "problem": "Online history drops the recording of all but the latest move. For a previous hit, the renderer immediately shows the damaged castle and draws no flying boulder. It still schedules the flight and impact sounds. This affects a player catching up on multiple throws.",
+        "recommendation": "Reconstruct missing trajectories once from the retained starting blocks, aim, power and square settings. Keep the recorded outcome authoritative. If physics is unavailable, show a short explicit impact summary.",
+        "evidence": [
+          "src/core/records.js:151",
+          "src/net/room.js:533",
+          "src/games/castle/rules.js:69",
+          "src/games/castle/view.js:322",
+          "src/games/castle/view.js:372",
+          "src/games/castle/view.js:399",
+          "src/games/castle/view.js:404",
+          "src/games/castle/view.js:465"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set Go again on and stoneHits to 1. Deal q0 with makeRng, then throw at aim 0.3 and power 0.718 followed by aim 1.45 and power 0. Watch both recent moves from the other phone and verify that the hit precedes the damage.",
+        "needsDecision": false
+      },
+      {
+        "key": "castle-02",
+        "priority": "medium",
+        "kind": "performance",
+        "title": "Limit physics work before the computer worker starts",
+        "problem": "Before dispatching to the worker, the UI evaluates every unclaimed castle. A fresh target triggers a full simulation of each candidate even when the budget is exhausted. Four cold Hard calls with a zero budget took roughly 65–146 ms each in local Node tests. A phone measurement is still needed.",
+        "recommendation": "Skip ineligible squares and move candidate simulations into a worker or process them in bounded batches. Preserve deterministic fallback shots and the cache.",
+        "evidence": [
+          "src/ui/think.js:46",
+          "src/games/castle/ai.js:58",
+          "src/games/castle/ai.js:64",
+          "src/games/castle/ai.js:70",
+          "src/games/castle/ai.js:77"
+        ],
+        "confidence": "confirmed",
+        "verification": "Profile a cold computer turn on a phone with several castles, then a repeat turn and a locked bonus. Compare frame gaps and shot quality. For local timing, use seeds budget0 through budget3 with Matter loaded and until returning zero.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "tanks",
+    "summary": "Tank Duel’s defaults work, but the editor permits combinations where neither side can reach the other.",
+    "verdict": "fix",
+    "verified": [
+      "Exhaustively checked all 16,471 legal angle and power pairs per side on a stationary, flat, windless deal with low speed and high gravity.",
+      "Checked the drive limit and stepper, direct and splash damage, simultaneous knockout, optional hit chain, replay trajectory and timed impact sounds, terrain preview and level-based aim error."
+    ],
+    "findings": [
+      {
+        "key": "tanks-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "Warn before saving unreachable tank settings",
+        "problem": "For seed tank with hills, fuel, splash, crater and windMax all 0, speed 40 and gravity 60, tanks are 60 columns apart. Neither can damage the other with any legal shot. Both can damage themselves. The field never changes, leaving self-destruction as the only route to a result.",
+        "recommendation": "Add a reachability check or clear warning for incompatible movement and projectile settings before dealing new squares. Keep normal defaults and existing saved terrain intact.",
+        "evidence": [
+          "src/games/tanks/meta.js:26",
+          "src/games/tanks/meta.js:34",
+          "src/games/tanks/rules.js:93",
+          "src/games/tanks/rules.js:143",
+          "src/games/tanks/rules.js:150",
+          "src/games/tanks/rules.js:165"
+        ],
+        "confidence": "confirmed",
+        "verification": "Repeat the fixed deal and sweep angles 0–180 and power 10–100. Count damaging shots against each side separately. Verify a compatible preset still allows an opponent hit.",
+        "needsDecision": false
+      },
+      {
+        "key": "tanks-02",
+        "priority": "low",
+        "kind": "bug",
+        "title": "Keep the barrel facing its original side through vertical",
+        "problem": "For a left-facing barrel at internal angle 91°, raising once gives 90°. Lowering once then gives 89°, reversing direction instead of restoring 91°. A player adjusting a near-vertical shot can unexpectedly aim toward their own side.",
+        "recommendation": "Remember the previous direction at exactly 90° for the stepper. Keep intentional side changes by dragging available.",
+        "evidence": [
+          "src/games/tanks/view.js:64",
+          "src/games/tanks/view.js:101",
+          "src/games/tanks/view.js:266"
+        ],
+        "confidence": "confirmed",
+        "verification": "Raise and lower once from 89° and 91°, with both players. Each sequence should recover the initial direction and displayed angle.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "jigsaw",
+    "summary": "Puzzle Build can lose a piece deadline when a second match starts a timer on the same phone.",
+    "verdict": "fix",
+    "verified": [
+      "Traced the local timer, drag and tap placement, optional rotation, turn sounds and the online draw and placement checks. Reviewed an empty 3×3 opening, optional centre and even boards.",
+      "Called jigChance for Normal with four, five and nine choices. It returned 75%, 66.7% and 62.5%."
+    ],
+    "findings": [
+      {
+        "key": "jigsaw-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Preserve each active piece’s deadline",
+        "problem": "Although the piece ID distinguishes matches, the phone keeps only one start time. A second puzzle replaces it. On reopening the first puzzle, an outstanding piece can get a fresh timer. Placement itself also relies on the timeout callback running first.",
+        "recommendation": "Store start times by piece ID and discard resolved or stale entries. Recheck expiry on tap and drop before submitting a placement. Keep the existing timeout move and read old single entries.",
+        "evidence": [
+          "src/games/jigsaw/view.js:69",
+          "src/games/jigsaw/view.js:74",
+          "src/games/jigsaw/view.js:88",
+          "src/games/jigsaw/view.js:99",
+          "src/games/jigsaw/view.js:104",
+          "src/games/jigsaw/view.js:120",
+          "src/games/jigsaw/rules.js:106"
+        ],
+        "confidence": "likely",
+        "verification": "Draw in match A, draw in B on the same device and reopen A after eight seconds. Confirm that A expires once and B keeps its own deadline. Repeat after a reload and with a suspended tab.",
+        "needsDecision": false
+      },
+      {
+        "key": "jigsaw-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Describe computer accuracy at four choices",
+        "problem": "The Normal setting promises 75% for four or more choices. The default opening offers nine choices and uses 62.5%. Easy and Hard use the same adjustment.",
+        "recommendation": "Label the percentage as the rate for exactly four possible cells and note the adjustment with more or fewer choices. Keep current probabilities.",
+        "evidence": [
+          "src/games/jigsaw/meta.js:31",
+          "src/games/jigsaw/meta.js:32",
+          "src/games/jigsaw/meta.js:33",
+          "src/games/jigsaw/ai.js:21",
+          "src/games/jigsaw/ai.js:24",
+          "src/games/jigsaw/ai.js:40"
+        ],
+        "confidence": "confirmed",
+        "verification": "Check the displayed guidance against jigChance at one, four, five and nine cells on all levels.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "hive",
+    "summary": "Letter Hive accepts contradictory computer word limits. A reload also restarts an unfinished burst on the same letters.",
+    "verdict": "fix",
+    "verified": [
+      "Verified the fresh deal at Go, older puzzle migration, shared duplicate detection, full-hive bonus, timeout handling and per-word replay cues.",
+      "Used makeRng('test') to deal and play Go, then called Normal best with minimum 12 and maximum 1. The computer submitted twelve words."
+    ],
+    "findings": [
+      {
+        "key": "hive-01",
+        "priority": "low",
+        "kind": "validation",
+        "title": "Check the minimum and maximum together",
+        "problem": "Each level permits a minimum above the maximum. The computer then takes the higher minimum each time if enough words remain, while its estimate still uses the midpoint.",
+        "recommendation": "Require the minimum to be at most the maximum on save. Normalize existing inverted ranges consistently for choice and scoring estimates.",
+        "evidence": [
+          "src/games/hive/meta.js:34",
+          "src/games/hive/meta.js:35",
+          "src/games/hive/meta.js:37",
+          "src/games/hive/meta.js:41",
+          "src/games/hive/rules.js:38",
+          "src/games/hive/ai.js:23",
+          "src/games/hive/ai.js:49"
+        ],
+        "confidence": "confirmed",
+        "verification": "Exercise inverted, equal and ordinary limits on all three levels. Confirm the saved settings and sampled counts agree.",
+        "needsDecision": false
+      },
+      {
+        "key": "hive-02",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Decide how an interrupted word burst should resume",
+        "problem": "The current restart policy discards accepted words that have yet to be sent. Returning to the same seven letters starts the burst clock again within any remaining turn time. This can cost a player points or give extra thinking time.",
+        "recommendation": "Consider restoring accepted words and the original deadline together, keyed to the match, square, player and burst. If restart is intentional, tell players what a reload loses.",
+        "evidence": [
+          "src/games/hive/view.js:10",
+          "src/games/hive/view.js:65",
+          "src/games/hive/view.js:87",
+          "src/games/hive/view.js:95",
+          "src/games/hive/meta.js:11"
+        ],
+        "confidence": "confirmed",
+        "verification": "Reload halfway through a burst after entering two words, then reopen after its deadline. Compare the visible score, duplicate checks and submission count with the chosen policy.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "barrel",
+    "summary": "Barrel Launch advances correctly on catches. A very long idle period can send an elapsed time beyond the rules’ limit.",
+    "verdict": "improve",
+    "verified": [
+      "Traced reachability from generated offset bounds, same-player catch chains, miss and timeout behavior, pointer timestamp use, replayed angle, landing cues and both miniature positions.",
+      "Reviewed AI crossing prediction and level-dependent error. The server recomputes the catch, while the phone reports tap timing and remains excluded from Find Match."
+    ],
+    "findings": [
+      {
+        "key": "barrel-01",
+        "priority": "low",
+        "kind": "bug",
+        "title": "Normalize the swing clock after a long idle",
+        "problem": "The rules reject elapsed times above 600,000 ms. The view folds long delays into a swing period only while initializing an aim. A player leaving the same aim live for over ten minutes on an untimed or Daily turn can submit an invalid time despite a visible shot.",
+        "recommendation": "Apply the same period normalization just before computing the shot whenever the elapsed time exceeds the limit. Preserve the visible angle and ordinary tap timings.",
+        "evidence": [
+          "src/games/barrel/rules.js:24",
+          "src/games/barrel/rules.js:57",
+          "src/games/barrel/view.js:98",
+          "src/games/barrel/view.js:104",
+          "src/games/barrel/view.js:566"
+        ],
+        "confidence": "likely",
+        "verification": "Advance a fake clock past 600,000 ms on an unchanged aim. Check that the shot is accepted at the shown angle, including with the speed ramp enabled.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "doors",
+    "summary": "Door Drop’s default separate towers reveal the destination in the tally map while the runner is still approaching the door.",
+    "verdict": "improve",
+    "verified": [
+      "Checked v3 repeatable doors, old v2 marked-door behavior, server-only good/link tables, dead-end exits and level-specific memory using observed events.",
+      "Traced the intro skip tap, optional consecutive picks, public unmarked board maps and cue timings through the door, tumble and descent."
+    ],
+    "findings": [
+      {
+        "key": "doors-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Move the tally marker when the runner arrives",
+        "problem": "The separate-tower tally draws the final floor and horizontal position directly from the updated square as soon as the flash starts. This telegraphs a successful drop or the dead-end exit while the door is still opening. Shared-tower pips already delay credit.",
+        "recommendation": "Start the marker at the flash’s original floor and position, then move it with the exit or landing. Preserve the unmarked v3 door appearance.",
+        "evidence": [
+          "src/games/doors/rules.js:73",
+          "src/games/doors/rules.js:87",
+          "src/games/doors/rules.js:113",
+          "src/games/doors/view.js:621",
+          "src/games/doors/view.js:630"
+        ],
+        "confidence": "confirmed",
+        "verification": "Watch the small map during a successful drop and a dead end, live and on replay. Check that repeated successful picks do not replay the intro.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "hot-potato",
+    "summary": "A computer holding the bomb can use another square’s secret to decide whether to go for the win.",
+    "verdict": "fix",
+    "verified": [
+      "Reproduced a move choice that changes with only a hidden cover or number changed. The same seed and public board produced different moves.",
+      "Checked holder-only toss after activation, ticking on missed turns and other squares, no ticks on bonus submoves, escalating odds, per-tick sound guard, visible holder/odds and online tick recording."
+    ],
+    "findings": [
+      {
+        "key": "hot-potato-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "Keep hidden answers out of the bomb-holder decision",
+        "problem": "The candidate comes from public information, but the guaranteed-win check applies it eight times to copies of the actual private square. With O holding the bomb on 4 and owning 6 and 7, O chose a winning shot at 8 only when X was secretly behind cover 0. Changing only the secret to cover 1 caused a toss. The same happened with Number Shuffle ranks 60 and 59. This changes computer decisions without a visible clue.",
+        "recommendation": "Use only a public proof of a guaranteed win, such as a sole possible number or one standing cover for a final hit. For games without a proof, toss the bomb. Keep the existing certain tic-tac-toe win exception.",
+        "evidence": [
+          "src/core/ai.js:15",
+          "src/core/ai.js:216",
+          "src/core/ai.js:228",
+          "src/core/ai.js:244",
+          "tests/games/hot-potato.test.js:112",
+          "src/games/paintball/rules.js:45",
+          "src/games/numbers/rules.js:46",
+          "src/ui/turns.js:102",
+          "src/ui/think.js:42",
+          "src/ui/think.js:50",
+          "src/ui/ai.worker.js:16"
+        ],
+        "confidence": "confirmed",
+        "verification": "Extend the hp match fixture. Use makeRng('test') for square 8, makeRng('cw') for Normal, and give O one hit. Change only spot.X across all four values. Assert identical decisions. Repeat with two possible hidden numbers and a deterministic tic-tac-toe finish. For picked cover tests let O hit with shot 0, hiding at 1, then X hit 1, choosing the variable cover, before X tosses.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "hibachi-chef",
+    "summary": "Uniform random catches work as described. The five-diner default runs slightly beyond the usual pacing target.",
+    "verdict": "improve",
+    "verified": [
+      "Checked seated-target rejection, fresh open diner each throw, repeated visits, exhaustion victory or draw and uniform computer aim at all levels.",
+      "Checked standing-diner controls, two-stage catch sound, score delay, public replay and remaining diner indicators. The recorded simulation distinguishes a modestly long default from high-draw alternatives."
+    ],
+    "findings": [
+      {
+        "key": "hibachi-chef-01",
+        "priority": "low",
+        "kind": "gameplay",
+        "title": "Compare two catches with the current three",
+        "problem": "With five diners the existing simulation reports a 6.5-turn median per side and 52.9% first-mover wins. Three catches can stretch a game where selecting a diner carries no statistical advantage.",
+        "recommendation": "Keep the default pending a short playtest. Compare five diners and two catches, reported at 4.5 turns each with similar first-mover share. Avoid reducing to four diners while keeping three catches because the recorded draw rate is 59%.",
+        "evidence": [
+          "tests/sim/hibachi-chef.sim.js:5",
+          "src/games/hibachi-chef/rules.js:26",
+          "src/games/hibachi-chef/meta.js:17"
+        ],
+        "confidence": "proposal",
+        "verification": "Compare time to claim, consecutive misses, draws and replay time in mixed boards under both settings.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "moles",
+    "summary": "Some allowed settings let the computer win with moles appearing after the player’s round has ended.",
+    "verdict": "fix",
+    "verified": [
+      "Generated the spawn schedule and applied Hard’s actual move on a constrained lawn. The phone stops at eight seconds, but the move won at 12.609 seconds.",
+      "Checked default bag symmetry, hit ordering, opponent gifts including wins, bomb cutoff, two score bars and summary replay cues. Find Match excludes the phone-timed round."
+    ],
+    "findings": [
+      {
+        "key": "moles-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Keep the whole spawn bag inside the round",
+        "problem": "With 3 holes, 300 ms gap, 3,000 ms up, no jitter, bombs off and opponent share 0, only 8 of 14 moles start by 8 seconds. When holes are busy the generator pushes spawns past the end. The computer and rules still count them, so Hard earned all 10 points in one round that could give a person at most 8.",
+        "recommendation": "Calculate a feasible equal bag for both players and constrain scheduling to the round. Ensure the AI and accepted timestamps obey the same deadline. Flag incompatible settings in the editor.",
+        "evidence": [
+          "src/games/moles/meta.js:20",
+          "src/games/moles/meta.js:27",
+          "src/games/moles/rules.js:32",
+          "src/games/moles/rules.js:58",
+          "src/games/moles/rules.js:93",
+          "src/games/moles/view.js:34",
+          "src/games/moles/ai.js:16"
+        ],
+        "confidence": "confirmed",
+        "verification": "Use makeRng('m') for the deal and makeRng('click') for Hard with the specified settings. Assert every credited tap is within eight seconds and both players have the same reachable mix.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "reversi",
+    "summary": "The 4×4 game can end in two visits by the same player, a threat the board AI underrates.",
+    "verdict": "improve",
+    "verified": [
+      "From the default deal, applied X at indices 1 then 11 with O playing elsewhere. X eliminated O. The mirrored O sequence 2 then 8 also wins. This follows the shared board rules.",
+      "Checked eight-direction flips, locked extra move on a pass, terminal draw, count transitions and flip sounds. The existing alternating simulation puts Normal at 5.5 turns each while 6×6 takes about 16."
+    ],
+    "findings": [
+      {
+        "key": "reversi-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Recognize one-move disc eliminations",
+        "problem": "After the opening move, the player who moved can wipe out the other side on a return. The needs estimate still says 5.5 moves for that player and even a winning choice gets at most 0.3 confidence. The board planner can miss a forced defense or claim.",
+        "recommendation": "Detect a legal move that immediately leaves neither side able to play and wins on count. Give it a one-turn threat estimate and certain-win rating, keeping the current pass and board-selection rules.",
+        "evidence": [
+          "src/games/reversi/rules.js:40",
+          "src/games/reversi/ai.js:8",
+          "src/games/reversi/ai.js:33",
+          "src/games/reversi/ai.js:37",
+          "src/core/ai.js:276"
+        ],
+        "confidence": "confirmed",
+        "verification": "Place X at 1 on an otherwise fresh 4×4 board. When the square completes a line, verify the planner prioritizes a defense for O or the win at 11 for X. Check that an ordinary pass does not count as a win.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "psoccer",
+    "summary": "Pool Soccer counts remaining turns per side, but the single shot clock looks like a global limit.",
+    "verdict": "improve",
+    "verified": [
+      "Applied six low-power X flicks with maxTurns 3. The count was 5, 4, 3, 3, 3, 3. The existing test explicitly supports extra visits by a player who has used their share.",
+      "Checked mirrored drag coordinates, cancellation, own goals, restart after a non-winning goal, deterministic replay and impact cues, multi-goal pips and the time-limited Hard search. The recorded default median is 4.5 turns each."
+    ],
+    "findings": [
+      {
+        "key": "psoccer-01",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "Explain why the shot clock can stop counting down",
+        "problem": "The no-goal result requires both sides to reach their own limit. When one plays elsewhere the other can keep flicking without reducing the displayed count. Help omits the limit, how a goal resets it, and how the leading side wins on expiry in multi-goal games.",
+        "recommendation": "Retain the current repeated-visit rule. Show each side’s outstanding turns or indicate whose turns are outstanding, and explain the no-goal result in help.",
+        "evidence": [
+          "src/games/psoccer/rules.js:145",
+          "src/games/psoccer/rules.js:148",
+          "src/games/psoccer/rules.js:157",
+          "src/games/psoccer/view.js:220",
+          "src/games/psoccer/view.js:224",
+          "src/games/psoccer/meta.js:10",
+          "tests/games/psoccer.test.js:156"
+        ],
+        "confidence": "confirmed",
+        "verification": "With maxTurns 3 let X visit six times while O plays elsewhere. Then let O use their three shots. Verify the visible countdown, a tied expiry, a leader on expiry and a reset after a goal.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "blox",
+    "summary": "The compact board’s 2×2 boxes interact badly with starting-fill controls. The 9×9 default is unaffected by this case.",
+    "verdict": "fix",
+    "verified": [
+      "Inspected the 1.48.0 deal gate, inference from 36 or 81 saved cells, compact pool of up to four cells spanning at most three rows or columns, nine boxes, simultaneous clears, fallback offers and repeated-turn progression.",
+      "Checked tap/drag and Place, replay reconstruction and clear sounds. The existing default 9×9 simulation reports 5.5 turns each. Compact tests cover completion and legal moves, but omit opening density."
+    ],
+    "findings": [
+      {
+        "key": "blox-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Make compact opening settings achievable",
+        "problem": "At 6×6 and the other defaults, 20 local deals seeded cheap0–cheap19 started with 5–8 filled cells against a requested 20. A single occupied cell already makes a 2×2 box fillable with a corner. This consumes the readiness allowance quickly. With ready=0 all 20 boards were empty, yet cheap3 offered a square that immediately cleared an empty box.",
+        "recommendation": "Keep the existing sizes, compact pieces and box rules. Define readiness separately on 6×6, for example by counting nearly full nonempty boxes instead of every box fillable by any shape. Explain the exception for a square piece fitting an empty box and test actual deal density.",
+        "evidence": [
+          "src/games/blox/meta.js:18",
+          "src/games/blox/meta.js:22",
+          "src/games/blox/meta.js:23",
+          "src/games/blox/rules.js:120",
+          "src/games/blox/rules.js:136",
+          "src/games/blox/rules.js:154",
+          "tests/games/blox.test.js:31",
+          "tests/games/blox.test.js:125"
+        ],
+        "confidence": "confirmed",
+        "verification": "Deal cheap0–cheap19 with board 6, fill 55 and ready 0, 4 and 9. Measure filled cells and available clears under the agreed definition. Repeat on 9×9 and resume old boards.",
+        "needsDecision": true
+      },
+      {
+        "key": "blox-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Keep the outer score pip inside its tile",
+        "problem": "The shared 360×640 miniature check flagged an i element 2.2 px outside space 8 at three and nine moves. The Blocks board is SVG, whereas the score pips use i elements alongside it.",
+        "recommendation": "Reserve the mark’s actual width before distributing the remaining space between pips. Retain board and pip legibility at both sizes.",
+        "evidence": [
+          "src/games/blox/view.js:106",
+          "src/games/blox/view.js:107",
+          "src/ui/styles.css:3463",
+          "src/ui/styles.css:6748",
+          "scripts/check-miniature-fit.js:81"
+        ],
+        "confidence": "confirmed",
+        "verification": "Recheck at 360×640 in space 8 after three and nine moves, then with one and eight clears as the target and on the compact board.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "paintball",
+    "summary": "Active hiding picks are masked, but the unused pick from the final shot appears in the claimed record.",
+    "verdict": "improve",
+    "verified": [
+      "Checked v2 stale replacement, same-phone random mode, sidePart and sideMerge, privateMove and the public replay origin. Repeated shots consume the target pick and fall back to a standing cover until they choose again.",
+      "Reviewed the board’s two cover rows, fall and rebuild animations/sounds, single-cover auto-selection and expected shots. The documented default median is four turns per side.",
+      "The separate cross-game computer decision defect is tracked under hot-potato-01."
+    ],
+    "findings": [
+      {
+        "key": "paintball-01",
+        "priority": "low",
+        "kind": "validation",
+        "title": "Discard the unused hiding pick on a winning shot",
+        "problem": "The winning move still stores a new hiding spot. The record and replay entry skip masking claimed squares. In local applyOnlineMove the final choice h=3 appeared as spot.X=3 in both public copies. The completed square offers no subsequent shot or competitive advantage.",
+        "recommendation": "Omit the unused new spot once won, leaving the target’s just-revealed position in the shot flash. Keep active side-channel picks unchanged.",
+        "evidence": [
+          "src/games/paintball/rules.js:50",
+          "src/games/paintball/rules.js:53",
+          "src/games/paintball/rules.js:65",
+          "src/core/records.js:68",
+          "src/core/records.js:145",
+          "tests/games/paintball.test.js:84"
+        ],
+        "confidence": "confirmed",
+        "verification": "Give X one previous hit and force a winning shot with a different hiding choice. Check entry.after and the public square, then repeat on a non-winning hit and verify only X receives the next pick.",
+        "needsDecision": false
+      }
+    ]
+  }
+]

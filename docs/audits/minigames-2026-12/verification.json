@@ -1,0 +1,78 @@
+{
+  "reviewedAt": "2026-12-20",
+  "priorityKeys": [
+    "roads-01",
+    "hot-potato-01",
+    "fmerge-01",
+    "wtiles-01",
+    "roadhop-01",
+    "hippo-01",
+    "snapshot-01",
+    "piggy-01",
+    "mahjong-01"
+  ],
+  "summary": [
+    "The coordinator independently reproduced Roads ending before a legal winning continuation, Hot Potato decisions depending on hidden information, Fruit Merge blocking retries, Word Tiles ending after one player’s four swaps, the tied Hippo/Shark/Fish Frenzy replay errors, and an unreachable Snakes and Ladders deal under custom settings.",
+    "The header audit passed at 320, 360, 390 and 430 pixels. The miniature audit exercised 127 ordinary current games at 360×640, 390×660 and 430×932. It found a 2.2-pixel Blocks overflow at the smallest width and no overflow at the two larger sizes. Standoff Grid uses the separate Super Chaos mode and the two retired games were assessed from their retained code.",
+    "The final automated suite passed 2,491 checks, with no failures and two skipped database-emulator checks. An outdated friend-page order assertion was updated to match the approved search-first layout. The report passed browser checks at 320, 390 and 430 pixels for all 130 entries, filters, saved feedback, copying replies and preservation of release-checklist checkmarks."
+  ],
+  "probes": [
+    "roads-consecutive-turn.cjs",
+    "hot-potato-public-view.cjs",
+    "fruit-merge-retry.mjs",
+    "draw-replay.mjs",
+    "word-tiles-swaps.cjs"
+  ],
+  "limitations": [
+    "Production Admin release overrides and usage data were not read.",
+    "Physical iPhone 16 Pro thermal and audio measurements were not possible in the cloud.",
+    "No new large balance simulation campaign was run. Existing balance results are labelled as historical evidence."
+  ],
+  "results": {
+    "automatedSuite": {
+      "tests": 2493,
+      "passed": 2491,
+      "failed": 0,
+      "skipped": 2
+    },
+    "headers": {
+      "widths": [
+        320,
+        360,
+        390,
+        430
+      ],
+      "problems": 0
+    },
+    "miniatures": {
+      "games": 127,
+      "viewports": [
+        "360x640",
+        "390x660",
+        "430x932"
+      ],
+      "findings": [
+        "blox-02"
+      ]
+    },
+    "reportBrowser": {
+      "widths": [
+        320,
+        390,
+        430
+      ],
+      "passed": [
+        "130-game coverage",
+        "search and filters",
+        "feedback persists after reload",
+        "copy feedback",
+        "release checklist storage preserved",
+        "no horizontal overflow"
+      ]
+    },
+    "buildChecks": {
+      "tests": 10,
+      "passed": 10
+    }
+  }
+}

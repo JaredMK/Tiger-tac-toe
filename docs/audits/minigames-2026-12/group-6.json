@@ -1,0 +1,772 @@
+[
+  {
+    "id": "timeline",
+    "summary": "Keep the confidence-based computer and event placement rules. Preserve the player's place in long timelines.",
+    "verdict": "fix",
+    "verified": [
+      "Traced redraws and the once-per-move scroll helper through src/ui/render.js.",
+      "Checked sorted insertion, replacement on a miss, flash timing, remaining-hand pips and stable computer estimates against tests/games/timeline.test.js."
+    ],
+    "findings": [
+      {
+        "key": "timeline-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Selecting a late gap can jump back to the start",
+        "problem": "A tap on a card or gap calls render(). The scrollable line is replaced without a data-keep-scroll key. The follow helper sees the same square and move count and skips repositioning, so the chosen gap can disappear before Place.",
+        "recommendation": "Give the scroller a stable key for this square and move. Preserve it on selection changes and let a fresh move follow the result.",
+        "evidence": [
+          "src/games/timeline/view.js:58",
+          "src/games/timeline/view.js:66",
+          "src/games/timeline/view.js:106",
+          "src/ui/render.js:99",
+          "src/ui/render.js:115"
+        ],
+        "confidence": "confirmed",
+        "verification": "On a 360×640 phone, with 15 events, scroll to the bottom and choose the last gap. Change the card, check the gap is still visible and place. Confirm a new result still scrolls into view.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "roadhop",
+    "summary": "Fix reachability before wider play. The default road can trap every scoring token beyond a permanent barrier.",
+    "verdict": "fix",
+    "verified": [
+      "Constructed a default newMini deal with controlled random values. Checked rhOpen against the terminal hop, pickup and bank rules for both roads.",
+      "Reviewed the computer's route planner, pad, swipe queue, collision sounds, score pips and timed input checks in src/core/verify.js and tests/games/roadhop.test.js."
+    ],
+    "findings": [
+      {
+        "key": "roadhop-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "Both players can be dealt a road with no reachable scoring token",
+        "problem": "With default settings, a deal placed both own tokens at [5,0] and [5,1], fenced off by opposing tokens at [4,0], [4,1] and [5,2] on each road. rhOpen accepted it by treating the far kerb as a route back into the lane. Reaching the kerb immediately ends the attempt. Neither player can bank a token, so the refill never runs.",
+        "recommendation": "Treat the far kerb as terminal in deal, refill and computer route searches. Require both a route to each token and a route to finish. Use a verified fallback after retries and handle already stranded saves.",
+        "evidence": [
+          "src/games/roadhop/rules.js:47",
+          "src/games/roadhop/rules.js:60",
+          "src/games/roadhop/rules.js:89",
+          "src/games/roadhop/rules.js:138",
+          "src/games/roadhop/rules.js:175"
+        ],
+        "confidence": "confirmed",
+        "verification": "Feed newMini the successive draws 0.1, 27.1/34, 27.1/33, 20.1/32, 20.1/31 and 25.1/30. Reject this layout and check both mirrored roads. Test a matching refill and an old stranded save.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "coinrace",
+    "summary": "Keep the default race and coin rows. Clarify how to claim an unanswered finish when equal turns are enabled.",
+    "verdict": "improve",
+    "verified": [
+      "Checked the 10-coin tie calculation documented in rules.js, the per-coin landing sounds and the AI's remaining-flip estimate.",
+      "Compared answer, draw and unanswered branches against tests/games/coinrace.test.js and the active button text."
+    ],
+    "findings": [
+      {
+        "key": "coinrace-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "The leader is asked to flip with no coins left",
+        "problem": "With equal turns on, finish first and let the opponent play another square. When the leader returns, the message still offers one flip to answer and the button reads Flip. The action actually awards the square without tossing a coin.",
+        "recommendation": "Use Claim for the leader and keep the answering prompt for the trailing player. Explain the consequence of playing elsewhere in the optional rule text.",
+        "evidence": [
+          "src/games/coinrace/rules.js:32",
+          "src/games/coinrace/view.js:42",
+          "src/games/coinrace/view.js:46",
+          "src/games/coinrace/meta.js:10"
+        ],
+        "confidence": "confirmed",
+        "verification": "Run an equal-turn finish, skip the answer by taking another square and return as leader. Check Claim, no toss sound and correct ownership. Also exercise an immediate answer.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "hippo",
+    "summary": "Keep the aimed lunge and banked progress. Fix opponent replay when both players clear their ponds.",
+    "verdict": "fix",
+    "verified": [
+      "Reused the hp-31 equal-turn test fixture through playMove with Tic-Tac-Toe as the replacement. The real view sound handler threw in a Node VM. Retrying with the drawn snapshot succeeded.",
+      "Checked lunge timing, penalties, stale version handling, shared hazards, AI aim and log verification against tests/games/hippo.test.js."
+    ],
+    "findings": [
+      {
+        "key": "hippo-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "A tied pond can break the opponent's replay",
+        "problem": "A draw immediately deals the next game. The replay reads that new square. With Tic-Tac-Toe as the replacement, hippoBefore tried to write O into an absent ate map, throwing during sound preparation. A replacement pond can silently supply the wrong seed instead.",
+        "recommendation": "Reconstruct the round from flash.drawn on a draw. Share that source across the sound and canvas paths and fall back safely if it is unavailable.",
+        "evidence": [
+          "src/games/hippo/view.js:216",
+          "src/games/hippo/view.js:279",
+          "src/games/hippo/rules.js:158",
+          "src/core/board.js:234",
+          "src/ui/chaos.js:93"
+        ],
+        "confidence": "confirmed",
+        "verification": "Use the fixture from tests/games/hippo.test.js line 159. Play O's last round through the board engine, force a Tic-Tac-Toe reset, and check full replay with sound on and off. Repeat with a new pond and verify the original seed.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "shark",
+    "summary": "Keep the movement, stun and penalty model. Correct replay after a tied finish and clarify the live control.",
+    "verdict": "fix",
+    "verified": [
+      "Replayed the sk-31 equal-turn fixture through playMove and the actual sound handler with a mocked Classic view. A Tic-Tac-Toe replacement caused an exception. The drawn snapshot succeeded.",
+      "Compared drag sampling, fish markings, stun and shared hazard counts, computer avoidance and server log checks with tests/games/shark.test.js."
+    ],
+    "findings": [
+      {
+        "key": "shark-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "A tied shark round reads the replacement game's fish counts",
+        "problem": "When both players clear, the replay takes its starting state from the current square after replacement. sharkBefore throws when that game lacks ate. This interrupted sound construction in the reproduced tie and affects the canvas path using the same helper.",
+        "recommendation": "Use flash.drawn as the replay source whenever present, including sound setup. Preserve the original seed, attempt number and hazard counts.",
+        "evidence": [
+          "src/games/shark/view.js:206",
+          "src/games/shark/view.js:269",
+          "src/games/shark/rules.js:125",
+          "src/core/board.js:242",
+          "src/ui/chaos.js:93"
+        ],
+        "confidence": "confirmed",
+        "verification": "Use tests/games/shark.test.js line 138 with sk-31. Resolve both clears and replace with Tic-Tac-Toe. Check the observer sees the actual catch, tie and new square without an error, then test another Shark Snack deal.",
+        "needsDecision": false
+      },
+      {
+        "key": "shark-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Snack looks like a live action while it is disabled",
+        "problem": "After Go, the large control reads Snack! but is disabled. Active steering is on the water, which can leave a first-time player trying to tap the button.",
+        "recommendation": "Use the reserved space for a live stun or remaining-time indicator during play, or use a visibly passive status. Keep the pond fixed in place.",
+        "evidence": [
+          "src/games/shark/view.js:74",
+          "src/games/shark/view.js:253",
+          "src/games/shark/meta.js:11"
+        ],
+        "confidence": "proposal",
+        "verification": "Observe first attempts on a small phone. Count taps on the lower control after Go and verify the pond stays in place through the change.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "colorwars",
+    "summary": "The chain replay and mirrored starts are worth keeping. Make the chosen goal consistent across the deal, help, tally and computer.",
+    "verdict": "fix",
+    "verified": [
+      "Traced simultaneous bursts, elimination, the wave cap, compact replay and capture sounds against tests/games/colorwars.test.js.",
+      "Ran newMini with goal 2 and makeRng('c'), then evaluated and played the Normal computer's first move."
+    ],
+    "findings": [
+      {
+        "key": "colorwars-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "Small targets can award an opening win and disagree with help",
+        "problem": "Setting goal 2 with three starting circles stores 2 for help and deals a goal of 5. On seed c, X tapping index 5 reached 5 circles on move one. The current test checks the clamped number but misses the immediate win. With goal 0 the tile instead announces first to 25, although elimination alone wins.",
+        "recommendation": "Validate size, start and goal together. Reject positive goals reachable immediately or generate an opening with no first-tap win. Use the effective goal everywhere and show counts without a numerical target in elimination mode.",
+        "evidence": [
+          "src/games/colorwars/rules.js:67",
+          "src/games/colorwars/meta.js:10",
+          "src/games/colorwars/view.js:34",
+          "src/games/colorwars/view.js:80",
+          "tests/games/colorwars.test.js:29"
+        ],
+        "confidence": "confirmed",
+        "verification": "Repeat the seed c case and inspect the help and score displays. Test 0, small positive and above-board targets for each size. Confirm elimination still wins.",
+        "needsDecision": false
+      },
+      {
+        "key": "colorwars-02",
+        "priority": "low",
+        "kind": "gameplay",
+        "title": "The AI understates a certain win",
+        "problem": "In the same position Normal returned move 5 with probability 0.1 even though cwPlay resolved a certain win. The shared board selector uses certainty for its immediate match-win check.",
+        "recommendation": "Report a certain win when the selected move ends the square. Reserve rough estimates for moves that continue.",
+        "evidence": [
+          "src/games/colorwars/ai.js:56",
+          "src/games/colorwars/ai.js:60",
+          "src/core/ai.js:275"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set two owned squares in a row and this winning move in the third. Verify the tactics return certainty before the board search on Normal and Hard.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "gumball",
+    "summary": "The uneven draw supports a simple counting strategy. Fix the chip layout on nonstandard refills.",
+    "verdict": "fix",
+    "verified": [
+      "Checked random draws without replacement, go-again, refill, empty-colour rejection and majority-colour AI against tests/games/gumball.test.js.",
+      "Compared refill markup to lateAt and the three-, four- and five-colour grid styles."
+    ],
+    "findings": [
+      {
+        "key": "gumball-01",
+        "priority": "low",
+        "kind": "bug",
+        "title": "A refill drops the configured chip count",
+        "problem": "On a refill, lateAt already adds a style attribute. A second style carries the column count and is ignored by HTML parsers. The grid falls back to four columns, so the fifth choice wraps below its fixed-height row until the next render.",
+        "recommendation": "Emit the delay and column count in one style attribute. Preserve the delayed reveal and compact five-chip spacing.",
+        "evidence": [
+          "src/games/gumball/view.js:105",
+          "src/ui/progress.js:6",
+          "src/ui/styles.css:7104",
+          "src/ui/styles.css:7109"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set colours to five and goal to four. Empty the machine without winning and inspect the refill flash on a narrow screen. Repeat with three colours. Expect one row, one style attribute and the correct count.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "mtiles",
+    "summary": "Keep the swipe controls and automatic redeal. Align Race instructions with the actual one-answer rule.",
+    "verdict": "improve",
+    "verified": [
+      "Checked merge ordering, no-op rejection, dead-board refill, score persistence, replay and sound ordering against tests/games/mtiles.test.js.",
+      "Compared separate-board counters, the answer logic, swipe and arrow controls and the AI's final-gain ranking."
+    ],
+    "findings": [
+      {
+        "key": "mtiles-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Race promises an equal number of swipes it cannot guarantee",
+        "problem": "The help promises equal swipes. If X revisits while O plays other squares, X can finish several swipes ahead. O gets only one answer. If O plays elsewhere again, X can swipe to claim. The status can still invite O to answer while X controls the board.",
+        "recommendation": "Describe the one-swipe answer when the leader has used more swipes. State that skipping it allows the leader to claim, and show a leader-specific prompt on return.",
+        "evidence": [
+          "src/games/mtiles/meta.js:10",
+          "src/games/mtiles/rules.js:95",
+          "src/games/mtiles/rules.js:100",
+          "src/games/mtiles/view.js:85"
+        ],
+        "confidence": "confirmed",
+        "verification": "In Race, let X swipe repeatedly and use other squares for O. Test one answer that passes, ties or falls short, then a skipped answer and X's return.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "paintmix",
+    "summary": "Keep the colour model, undo and preview options. Show the actual deciding totals and isolate unfinished recipes.",
+    "verdict": "fix",
+    "verified": [
+      "Checked target shape, input validation, sampled computer recipes, undo and clear, and flash timing against tests/games/paintmix.test.js.",
+      "Played exact recipes from a 6–5 position. The engine held for X with raw scores of 9–8 while both displayed scores were 7."
+    ],
+    "findings": [
+      {
+        "key": "paintmix-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "The deciding points are hidden on an answering mix",
+        "problem": "With the default seven-point goal and equal turns enabled, two exact mixes from 6–5 finish 9–8. The view shows 7–7 and identical percentages. X correctly wins on total points, but the player cannot see why.",
+        "recommendation": "Keep bars capped. Show raw totals in the tally and accessible text, and show the leader's percentage when it can decide the result.",
+        "evidence": [
+          "src/games/paintmix/rules.js:98",
+          "src/games/paintmix/rules.js:103",
+          "src/games/paintmix/view.js:55",
+          "src/games/paintmix/view.js:78",
+          "src/games/paintmix/view.js:94",
+          "src/games/paintmix/meta.js:19",
+          "src/games/paintmix/meta.js:21",
+          "src/games/paintmix/meta.js:26"
+        ],
+        "confidence": "confirmed",
+        "verification": "From 6–5, apply each player's exact target recipe and check 9–8 in live play and review. Repeat with tied totals and different percentages.",
+        "needsDecision": false
+      },
+      {
+        "key": "paintmix-02",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A draft can carry over to a different target",
+        "problem": "The module-level recipe is keyed by square number, side and attempt number. Another match opened at the same square with that side and count can inherit the first match's drops. A fresh Practice match is a simple way to reuse that location.",
+        "recommendation": "Include the match and target identity in the draft key. Preserve a draft through ordinary redraws of the same attempt only.",
+        "evidence": [
+          "src/games/paintmix/view.js:30",
+          "src/games/paintmix/view.js:33",
+          "src/games/paintmix/view.js:52",
+          "src/games/paintmix/rules.js:68"
+        ],
+        "confidence": "likely",
+        "verification": "Add two drops in Practice, leave without mixing, and start Practice again on the same side. Check for an empty bowl, then confirm opening and closing help retains the new draft.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "fmerge",
+    "summary": "Keep the deterministic physics, drop counters and shared jar. Ensure a refused drop can be retried and the selected scoring table can award points.",
+    "verdict": "fix",
+    "verified": [
+      "Ran the real view's pointer handlers in a Node VM with mocked UI and send functions. Repeated a release after a no-flash redraw.",
+      "Checked aim sampling, replay caching, early finishes, consecutive same-side drops and score markers against tests/games/fmerge.test.js. Played a four-drop zero-scoring fixture."
+    ],
+    "findings": [
+      {
+        "key": "fmerge-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "A failed drop can block every retry on that square",
+        "problem": "When a drop goes to the server without local prediction, a failed request may return without a result flash. The view's pending flag still blocks input after the shared send lock clears. In an isolated handler test the block survived seven seconds, reconnection, a refreshed record, reopening the same square and even a new match at that index. An actual drop flash or loading Fruit Merge at another index cleared it.",
+        "recommendation": "Tie pending aim to the current match and send. Clear it on rejection, cancellation, timeout and confirmed refresh, without accepting duplicate drops while a request is outstanding.",
+        "evidence": [
+          "src/games/fmerge/view.js:99",
+          "src/games/fmerge/view.js:112",
+          "src/games/fmerge/view.js:127",
+          "src/games/fmerge/view.js:137",
+          "src/net/moves.js:57",
+          "src/net/moves.js:143",
+          "src/net/moves.js:63",
+          "src/ui/board.js:189"
+        ],
+        "confidence": "confirmed",
+        "verification": "Disable prediction with an active Hot Potato elsewhere. Interrupt the first drop request and confirm the server did not accept it. Restore connectivity and retry on the same square. Check exactly one scored drop, including in Daily.",
+        "needsDecision": false
+      },
+      {
+        "key": "fmerge-02",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "A legal scoring table can make every finish a draw",
+        "problem": "With no starting fruit, two drops each and only blueberries, the largest possible merge uses four blueberries to make a grape. Setting cherry and grape points to zero therefore makes all attainable merges worthless. Four centered drops produced three merges and a 0–0 draw. The result text also reports no merge when a merge pays zero.",
+        "recommendation": "Validate that at least one scoring tier is attainable from the fruit count and kinds. Report merge count independently from points for legal zero-value tiers.",
+        "evidence": [
+          "src/games/fmerge/meta.js:15",
+          "src/games/fmerge/meta.js:17",
+          "src/games/fmerge/meta.js:25",
+          "src/games/fmerge/rules.js:96",
+          "src/games/fmerge/rules.js:142",
+          "src/games/fmerge/view.js:132"
+        ],
+        "confidence": "confirmed",
+        "verification": "Use start 0, turns 2, kinds 1 and p2 and p3 at zero. Reject that combination. With p3 positive, confirm the first merge is acknowledged at zero points.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "mpaint",
+    "summary": "Keep the maze reachability checks, shared repaint limit and multi-roll controls. Give Race players a visible roll budget for the tie-break.",
+    "verdict": "improve",
+    "verified": [
+      "Compared the generator's reachability test, shared majority, dry cells, Hard search, lock, timeout and replay with tests/games/mpaint.test.js.",
+      "Traced swipe, arrow, keyboard and cancellation handling. Checked both board previews, per-turn pips and path sound timing."
+    ],
+    "findings": [
+      {
+        "key": "mpaint-01",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "The last Race turn can end with pips still available",
+        "problem": "Race ends an answer as soon as the responder has used as many cumulative rolls as the leader without finishing. The screen shows the leader's total and the responder's normal per-turn allowance, but omits the responder's cumulative count. For example, at 19 rolls against 21, only two of a five-roll turn can matter.",
+        "recommendation": "Show both total rolls during an answer. Limit the displayed remaining allowance to the smaller of the turn budget and the rolls left to tie. Explain a tied finish in help.",
+        "evidence": [
+          "src/games/mpaint/rules.js:176",
+          "src/games/mpaint/rules.js:183",
+          "src/games/mpaint/view.js:104",
+          "src/games/mpaint/view.js:106",
+          "src/games/mpaint/meta.js:13"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set Race to five rolls per turn. Start an answer two rolls behind and verify the countdown through an early win, last-roll tie and unfinished loss.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "frenzy",
+    "summary": "Keep the two scoring modes and joystick. Correct tie replay and avoid asking a leader to play a redundant round.",
+    "verdict": "fix",
+    "verified": [
+      "Ran a tied answer through playMove with an equal-score fixture modeled on tests/games/frenzy.test.js. The view sound handler failed on the new board and succeeded with the drawn snapshot.",
+      "Checked size loss, points persistence, changing food thresholds, steering release, AI hazard avoidance, time checks and the replay speed cap."
+    ],
+    "findings": [
+      {
+        "key": "frenzy-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "Equal scores can break the final feeding replay",
+        "problem": "When an answering round ties, the board deals the next game. The replay reads the new square. With Tic-Tac-Toe as the replacement, frenzyBefore threw while trying to restore O's total. A new Fish Frenzy square would supply another seed.",
+        "recommendation": "Prefer flash.drawn when rebuilding the original sea for audio and animation. Preserve the original mode, seed, totals, attempts and pending answer.",
+        "evidence": [
+          "src/games/frenzy/view.js:247",
+          "src/games/frenzy/view.js:313",
+          "src/games/frenzy/rules.js:142",
+          "src/core/board.js:242",
+          "src/ui/chaos.js:93"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set equal turns and target 10. Use the tied-answer fixture in tests/games/frenzy.test.js line 142 and replace with Tic-Tac-Toe. Verify the sound and animation paths on the observing client. Repeat in size mode.",
+        "needsDecision": false
+      },
+      {
+        "key": "frenzy-02",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "An unanswered leader must play a disposable round",
+        "problem": "After reaching the target with equal turns enabled, the opponent can play elsewhere. The returning leader still gets Go and must start another round. The rules apply gains or shrinkage before awarding the already-decided square, so a size-mode winner can finish below the target.",
+        "recommendation": "Offer an explicit claim on the leader's return, preserving the original total. Keep any move format change compatible with saved games and the timed-run verifier.",
+        "evidence": [
+          "src/games/frenzy/rules.js:53",
+          "src/games/frenzy/rules.js:160",
+          "src/games/frenzy/rules.js:166",
+          "src/games/frenzy/view.js:291",
+          "src/games/frenzy/view.js:295",
+          "src/core/verify.js:48"
+        ],
+        "confidence": "confirmed",
+        "verification": "Reach the size goal with equal turns on, have the rival play elsewhere and return. Verify one claim, unchanged size and no extra attempt. Retain the rival's immediate answer option.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "stopwatch",
+    "summary": "Keep the fading watch and skill levels. Protect valid finishes near timeout and show the score the second player must beat.",
+    "verdict": "fix",
+    "verified": [
+      "Ran exact-time and over-goal cases through newMini and applyMove. Checked percentage rounding, perfect win, claim and AI error settings.",
+      "Compared the live stop and opponent replay clocks and sound triggers with tests/games/stopwatch.test.js. Listed in FIND_MATCH_HOLD."
+    ],
+    "findings": [
+      {
+        "key": "stopwatch-01",
+        "priority": "high",
+        "kind": "validation",
+        "title": "Allowing zero points in every band can leave the square unwinnable",
+        "problem": "With perfect wins disabled and all three point values set to zero, the engine accepts the settings. A direct check of an exact 8.00-second stop returned miss, zero points and continue. All other attempts also award zero and the minimum goal is one.",
+        "recommendation": "Reject configurations with no reachable positive band when perfect wins are disabled. Validate ordered thresholds and apply the same safeguard at deal time for stored configurations.",
+        "evidence": [
+          "src/games/stopwatch/meta.js:19",
+          "src/games/stopwatch/meta.js:21",
+          "src/games/stopwatch/meta.js:23",
+          "src/games/stopwatch/meta.js:25",
+          "src/games/stopwatch/rules.js:36",
+          "src/games/stopwatch/rules.js:50",
+          "admin.js:1439"
+        ],
+        "confidence": "confirmed",
+        "verification": "Try all-zero values with perfect off and on. Reject the first and prove the second still awards an exact win. Also test coinciding band thresholds where only an unreachable band scores.",
+        "needsDecision": false
+      },
+      {
+        "key": "stopwatch-02",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Show the actual score to beat on the answering turn",
+        "problem": "The tally caps both numbers at 9, but actual totals decide the outcome. A direct rules check produced 15–13 and a held win. Both tallies would read 9/9. Equal points also depend on the leader's previous error, which is missing from the answering prompt.",
+        "recommendation": "Pass raw totals to ptsTally, which already caps the bar. Show the leader's error on the answering turn and the deciding comparison on a close result.",
+        "evidence": [
+          "src/games/stopwatch/rules.js:53",
+          "src/games/stopwatch/view.js:149",
+          "src/games/stopwatch/view.js:159",
+          "src/ui/tok.js:9"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set up 8–6 and stop both watches 10 ms late. Check 15–13 on both devices, then test a tied total with different errors and a draw.",
+        "needsDecision": false
+      },
+      {
+        "key": "stopwatch-03",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "The result animation can cost a timely stop",
+        "problem": "A stop during the last two seconds disables the near-deadline path. Submission waits for a 450 ms beat and 1,800 ms reveal. The other phone can send a timeout at zero while the result is still local.",
+        "recommendation": "Submit the captured result immediately when time is tight. Preserve a single reveal and reconcile against the server response.",
+        "evidence": [
+          "src/games/stopwatch/view.js:102",
+          "src/games/stopwatch/view.js:112",
+          "src/games/stopwatch/rules.js:19",
+          "src/ui/clock.js:104",
+          "functions/index.js:1506"
+        ],
+        "confidence": "likely",
+        "verification": "In a two-client clock test, stop with one second left and a 200 ms network delay. Check the recorded move, one reveal and no missed turn. Repeat with no input.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "pageturn",
+    "summary": "Keep hold acceleration and compressed replay. Fix scoring visibility, clock handling and unsafe settings before wider testing.",
+    "verdict": "fix",
+    "verified": [
+      "Used the rules' hold generator and applyMove to reach an exact target and two over-goal scores. Checked hold limits, replay compression and AI aim.",
+      "Compared live input, scoring and reveal sounds against tests/games/pageturn.test.js. Listed in FIND_MATCH_HOLD."
+    ],
+    "findings": [
+      {
+        "key": "pageturn-01",
+        "priority": "high",
+        "kind": "validation",
+        "title": "Allowing zero points in every band can leave the square unwinnable",
+        "problem": "With perfect wins disabled and all three point values set to zero, the engine accepts the settings. A direct check of an exact landing on page 487 returned miss, zero points and continue. All other attempts also award zero and the minimum goal is one.",
+        "recommendation": "Reject configurations with no reachable positive band when perfect wins are disabled. Validate ordered thresholds and apply the same safeguard at deal time for stored configurations.",
+        "evidence": [
+          "src/games/pageturn/meta.js:20",
+          "src/games/pageturn/meta.js:22",
+          "src/games/pageturn/meta.js:24",
+          "src/games/pageturn/meta.js:25",
+          "src/games/pageturn/rules.js:45",
+          "src/games/pageturn/rules.js:82",
+          "admin.js:1439"
+        ],
+        "confidence": "confirmed",
+        "verification": "Try all-zero values with perfect off and on. Reject the first and prove the second still awards an exact win. Also test coinciding band thresholds where only an unreachable band scores.",
+        "needsDecision": false
+      },
+      {
+        "key": "pageturn-02",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Show the actual score to beat on the answering turn",
+        "problem": "The tally caps both numbers at 8, but actual totals decide the outcome. A direct rules check produced 12–10 and a held win. Both tallies would read 8/8. Equal points also depend on the leader's previous error, which is missing from the answering prompt.",
+        "recommendation": "Pass raw totals to ptsTally, which already caps the bar. Show the leader's error on the answering turn and the deciding comparison on a close result.",
+        "evidence": [
+          "src/games/pageturn/rules.js:85",
+          "src/games/pageturn/view.js:290",
+          "src/games/pageturn/view.js:296",
+          "src/ui/tok.js:9"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set up 7–5 and end both attempts one spread above target. Check 12–10 on both devices, then test a tied total with different errors and a draw.",
+        "needsDecision": false
+      },
+      {
+        "key": "pageturn-03",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "The result animation can cost a timely stop",
+        "problem": "A stop during the last two seconds disables the near-deadline path. Submission waits for a 450 ms beat and 1,800 ms reveal. The other phone can send a timeout at zero while the result is still local.",
+        "recommendation": "Submit the captured result immediately when time is tight. Preserve a single reveal and reconcile against the server response.",
+        "evidence": [
+          "src/games/pageturn/view.js:93",
+          "src/games/pageturn/view.js:102",
+          "src/games/pageturn/rules.js:23",
+          "src/ui/clock.js:104",
+          "functions/index.js:1506"
+        ],
+        "confidence": "likely",
+        "verification": "In a two-client clock test, stop with one second left and a 200 ms network delay. Check the recorded move, one reveal and no missed turn. Repeat with no input.",
+        "needsDecision": false
+      },
+      {
+        "key": "pageturn-04",
+        "priority": "low",
+        "kind": "bug",
+        "title": "Another finger can stop a hold",
+        "problem": "The first press starts a turn of the pages. Any pointerup or pointercancel releases it, including a second touch ignored on press. The release uses callback time, which can count extra leaves after a busy frame.",
+        "recommendation": "Track the active pointer ID, use the original release timestamp and keep blur as a forced release. Match keyboard releases to the key that began the turn.",
+        "evidence": [
+          "src/games/pageturn/view.js:72",
+          "src/games/pageturn/view.js:80",
+          "src/games/pageturn/view.js:118",
+          "src/games/pageturn/view.js:120"
+        ],
+        "confidence": "confirmed",
+        "verification": "Hold right, then tap and lift a second finger. Verify the first hold continues and finishes on its own release. Replay under a delayed event handler and compare the landing spread.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "redlight",
+    "summary": "Keep the server-timed attempt and replay. Check whether the advance warning gives away the monster's real wake too early.",
+    "verdict": "investigate",
+    "verified": [
+      "Read private seed handling, edge persistence and cue delivery in functions/redlight.js and src/net/redlight.js. Checked claim, penalties, false wakes, equal-turn ties and replay rendering.",
+      "Compared the hold and release handlers, audio schedule and skill settings with tests/games/redlight.test.js and the shared Find Match hold."
+    ],
+    "findings": [
+      {
+        "key": "redlight-01",
+        "priority": "low",
+        "kind": "gameplay",
+        "title": "Measure how early players can identify the real wake",
+        "problem": "The real wake alone gets rising audio and screen shading 460 ms before the configured eye warning. At Normal this can signal danger 760 ms before capture. The AI samples reaction from the later wake. Players who learn the cue may ignore fake-outs, while late network cues can shorten that advantage.",
+        "recommendation": "Playtest with and without sound, then compare false stops and catches across latency levels. If the extra cue removes the intended uncertainty, make it less predictive or include it in the documented warning window.",
+        "evidence": [
+          "src/games/redlight/view.js:23",
+          "src/games/redlight/view.js:43",
+          "src/games/redlight/view.js:132",
+          "src/games/redlight/art.js:160",
+          "src/games/redlight/rules.js:77",
+          "functions/redlight.js:45"
+        ],
+        "confidence": "proposal",
+        "verification": "Record first cue, wake, release and catch times on local and online runs with 300 ms telegraph. Compare fake-outs and real wakes before changing timing.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "minusone",
+    "summary": "Keep the new house contest and private preselected keep. Address the Easy setting and distinguish the older two-player rules in help.",
+    "verdict": "fix",
+    "verified": [
+      "Traced houseHands, chooseHouseKeep, privateMove, hide, timeout cleanup, the held turn and one optional replay.",
+      "Compared legacy readiness and reveal branches with the new active-player-only scoring and private keep assertions in tests/games/minusone.test.js."
+    ],
+    "findings": [
+      {
+        "key": "minusone-01",
+        "priority": "low",
+        "kind": "gameplay",
+        "title": "Easy becomes Normal when repeats are disabled",
+        "problem": "The Easy house only selects a random keep when identical hands are allowed. With repeats disabled, Easy and Normal both shuffle distinct signs and use the same Normal keep strategy, including its unique-sign preference.",
+        "recommendation": "Apply the repeat restriction only to dealing. Select a random legal keep on Easy regardless of that restriction. Preserve the hidden decision before the player locks in.",
+        "evidence": [
+          "src/games/minusone/house.js:6",
+          "src/games/minusone/house.js:10",
+          "src/games/minusone/ai.js:53",
+          "src/games/minusone/meta.js:23"
+        ],
+        "confidence": "confirmed",
+        "verification": "Give Easy and Normal two different signs each, turn repeats off and set the Normal preference to 100%. With controlled random inputs verify Easy can select either index and Normal uses its preference.",
+        "needsDecision": false
+      },
+      {
+        "key": "minusone-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Legacy squares show the house instructions",
+        "problem": "An older shared square still waits for two private throws and two keeps. The only in-game explainer says each player faces a computer and the computer has already chosen its keep.",
+        "recommendation": "Use explainerFor for a saved square without computer mode. Describe the two commitments, tie and scoring options. Keep the house text for new deals.",
+        "evidence": [
+          "src/games/minusone/rules.js:44",
+          "src/games/minusone/rules.js:56",
+          "src/games/minusone/meta.js:11",
+          "src/ui/explainer.js:54"
+        ],
+        "confidence": "confirmed",
+        "verification": "Open help for a pre-1.48 saved game during throw and keep, then for a new Practice square. Verify different instructions and no private selections.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "treasure",
+    "summary": "Keep the hidden draw and jam effects. Make the designated picker visible before opening the square.",
+    "verdict": "improve",
+    "verified": [
+      "Checked publicView, hide, flash, automatic final key and same-type draw reset against tests/games/treasure.test.js.",
+      "Traced random-first Practice in src/core/match.js and src/core/board.js. The computer selects uniformly among unused keys."
+    ],
+    "findings": [
+      {
+        "key": "treasure-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "The tile omits who can try the next key",
+        "problem": "A key can only be tried by m.next. The miniature shows how many remain, while the identity of the next picker appears inside the square. This matters after playing elsewhere and with random first picker.",
+        "recommendation": "Pair the key count with a small player mark and include the next picker in the accessible label. Hide it once next is null.",
+        "evidence": [
+          "src/games/treasure/rules.js:27",
+          "src/games/treasure/view.js:91",
+          "src/games/treasure/view.js:107"
+        ],
+        "confidence": "proposal",
+        "verification": "Deal random-first chests to each side, alternate with moves in other squares, then draw a replacement. Check each marker against canMove for both players.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "clash",
+    "summary": "Keep Standoff Grid out of Classic. Correct both computer evaluations before considering a return of simultaneous play.",
+    "verdict": "fix",
+    "verified": [
+      "Checked scOnly and src/core/config.js:12, merging collisions, simultaneous wins, blocked resets, dynamic grid and dual sound sequence against tests/games/clash.test.js.",
+      "Compared computer choices on a 5×5 position with X at 0, 1, 2, all others empty and a fixed random value of 0.1."
+    ],
+    "findings": [
+      {
+        "key": "clash-01",
+        "priority": "low",
+        "kind": "bug",
+        "title": "Hard evaluates every deeper candidate as a guaranteed collision",
+        "problem": "Hard passes [candidate] as the complete open list to its second search. That also restricts the rival's options to the candidate. In the test position Hard chose 3 with a one-round search and 11 with time for a deeper search. The second search never considered a rival playing elsewhere.",
+        "recommendation": "Keep separate lists for candidate moves and legal replies. Score each shortlisted move against the full rival distribution. Fall back to the last complete evaluation on budget expiry.",
+        "evidence": [
+          "src/games/clash/ai.js:83",
+          "src/games/clash/ai.js:88",
+          "src/games/clash/ai.js:105"
+        ],
+        "confidence": "confirmed",
+        "verification": "Call best on the fixture with and without until returning 1000. Inspect the deeper search for noncollision replies and both win and block outcomes. Keep the mode off during testing.",
+        "needsDecision": false
+      },
+      {
+        "key": "clash-02",
+        "priority": "low",
+        "kind": "bug",
+        "title": "Normal estimates wins from the cell's position in a list",
+        "problem": "The map index shadows the target length. A line completed by the first empty cell compares against an undefined weight. On the same fixture Normal chose 3 but reported zero chance of winning even if the rival played elsewhere.",
+        "recommendation": "Check whether the candidate actually completes a line using the configured target. Keep the collision discount independent of cell ordering.",
+        "evidence": [
+          "src/games/clash/ai.js:27",
+          "src/games/clash/ai.js:34",
+          "src/games/clash/ai.js:37"
+        ],
+        "confidence": "confirmed",
+        "verification": "Move an open winning endpoint from first to last in the open list. Check that noncollision wins are recognized in either case for both target lengths.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "dice",
+    "summary": "Keep Dice Race retired and preserve its 15 numbered spaces plus a finish. Only the legacy roll text needs attention.",
+    "verdict": "improve",
+    "verified": [
+      "Checked the retired flag, die generation, per-side totals, AI finish probability and track sound delegation.",
+      "Compared rules.js and src/ui/track.js to tests/games/dice.test.js including three straight rolls and overshoot."
+    ],
+    "findings": [
+      {
+        "key": "dice-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Winning rolls are described as space 15",
+        "problem": "The flag is one step beyond space 15. The move description clamps every finish or overshoot to space 15, the same description as a nonwinning roll.",
+        "recommendation": "If maintaining old match summaries, report reaching the finish for totals of 16 or greater. Leave the goal and retirement unchanged.",
+        "evidence": [
+          "src/games/dice/view.js:19",
+          "src/games/dice/rules.js:5",
+          "src/games/dice/rules.js:12",
+          "src/ui/track.js:37"
+        ],
+        "confidence": "confirmed",
+        "verification": "Compare totals of 15, 16 and 20 in a saved match. Only the last two should read as finishes.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "hexapawn",
+    "summary": "Keep Hexapawn retired. Its saved-game path already handles stranded pawns and a second visit by the same player.",
+    "verdict": "keep",
+    "verified": [
+      "Compared legal moves, promotion and no-move handling with src/core/minis.js:20 and src/core/board.js:209. Both players stranded causes a reset.",
+      "Checked solver passes, Hard tie-breaking, capture ghost and sound, selection replay, accessible targets and the retired-match cases in tests/games/hexapawn.test.js."
+    ],
+    "findings": []
+  }
+]

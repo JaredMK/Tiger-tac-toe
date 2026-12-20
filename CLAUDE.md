@@ -313,3 +313,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Stats All mini-games is a subordinate 15px Comic Neue dropdown with a 44px tap target. Its row SVG icons are 18px inside 26px discs so the graphic stays centered within the border.
 
 - Challenge a friend orders Find someone else (username search), quick Friends, invite code, sent challenges, then the mini-game selector. Search explains it finds someone outside the friend list. Leaving the friend screen clears query/results and invalidates pending replies, while opening its mini-game sheet preserves the query.
+
+- The read-only Astra mini-game review is served on staging at /minigame-audit.html and linked from the release checklist. docs/audits/minigames-2026-12 holds the fixed 130-game inventory, six reports and local reproductions. assemble.cjs generates the report JSON. Recommendations remain pending decisions and are not implemented by the feedback controls. Code release defaults in the report do not establish live Admin settings.

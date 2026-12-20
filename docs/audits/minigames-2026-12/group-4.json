@@ -1,0 +1,761 @@
+[
+  {
+    "id": "skyhop",
+    "summary": "The saved peak and shared course make failed jumps useful. The board can hide a substantial lead.",
+    "verdict": "improve",
+    "verified": [
+      "Passed tests/games/skyhop.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked shared course generation, protected restart height and cap in rules.js:18,66,111. Traced drag capture, cancellation, live and replay cues in src/ui/finger.js:145,494,515 and miniature progress in view.js:17.",
+      "Checked server Start and elapsed-time checks in src/core/verify.js:59, then input replay in src/games/shared/finger.js:98.",
+      "Called boardSnap with X at 140 m and O at 40 m. It returned the level marker."
+    ],
+    "findings": [
+      {
+        "key": "skyhop-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Active Games can show a tied climb despite a large lead",
+        "problem": "At the 150 m default, X at 140 m and O at 40 m both return one attempt remaining. The Active Games snapshot treats that as level. The game tile still displays the saved heights.",
+        "recommendation": "Break equal one-attempt estimates using actual height when building the snapshot. Keep the computer’s planning estimate separate.",
+        "evidence": [
+          "src/games/skyhop/meta.js:11",
+          "src/games/shared/finger.js:122",
+          "src/core/ai.js:45",
+          "functions/index.js:2348"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set heights to 140 and 40 on an unclaimed default square. Check boardSnap reports x, then reverse and check o.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "scoop",
+    "summary": "Catch, hazard and miss outcomes survive replay. The instructions leave the miss allowance implicit.",
+    "verdict": "improve",
+    "verified": [
+      "Passed tests/games/scoop.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Traced seeded items, acceleration and sway, delayed misses and the saved stack in rules.js:31,69,94 and src/games/shared/finger.js:135.",
+      "Checked player cones on the tile, timer and drag handling in view.js:15,143 and src/ui/finger.js:153,529. Replay restores the earlier stack and attempt number before playing catch and miss sounds at lines 64 and 497 of that file."
+    ],
+    "findings": [
+      {
+        "key": "scoop-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Explain when a missed scoop costs the turn",
+        "problem": "The help covers catching, hazards and carryover. It omits the configurable miss limit and the fact that touching a hazard immediately ends the run. Near misses count only after they leave the screen.",
+        "recommendation": "Use the dealt miss limit in help and distinguish the immediate hazard penalty from a scoop that falls past the cone.",
+        "evidence": [
+          "src/games/scoop/meta.js:9",
+          "src/games/scoop/rules.js:92",
+          "src/games/scoop/rules.js:95",
+          "src/ui/finger.js:47",
+          "src/games/scoop/meta.js:16"
+        ],
+        "confidence": "proposal",
+        "verification": "Read help with one and three misses configured. Check the last miss and a hazard both match the description.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "pinball",
+    "summary": "The simulator judges targets from recorded inputs. Its result cache misses a per-square time setting.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/pinball.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Reviewed layout and legacy table handling, press and pull cancellation, replayed flippers and audio in rules.js:28, src/ui/finger.js:460,521,539 and view.js:167,172.",
+      "Compared warm and cold pinReplayCheck responses on two copies of a single dealt table. Checked the server Start and elapsed-time gate in src/core/verify.js:59."
+    ],
+    "findings": [
+      {
+        "key": "pinball-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A cached ball can use another square’s time limit",
+        "problem": "pinReplayCheck keys the table, physics config, lights, log and steps. The table also depends on tune.maxSecs. Replaying six idle seconds under the default cap and then a five-second cap returned 6000 ms and out both times. Clearing PIN_MEMO returned 5000 ms and drain on the second square. This requires identical replay inputs across different caps.",
+        "recommendation": "Include the effective table time limit in the cache key. Use the same resolved table for the key and the replay.",
+        "evidence": [
+          "src/games/pinball/rules.js:51",
+          "src/games/pinball/rules.js:54",
+          "src/games/shared/physics-sim.js:563",
+          "src/games/shared/physics-sim.js:809",
+          "src/games/pinball/meta.js:16"
+        ],
+        "confidence": "confirmed",
+        "verification": "Clone a dealt table, set maxSecs to 5 on the clone and replay six seconds of empty input on both copies in both orders. Compare each with a fresh cache.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "piggy",
+    "summary": "Banking and timeout behavior work. High permitted banking thresholds can stall the computer and match previews.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/piggy.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked held pot ownership, forced banking, timeout banking, the configurable die and the existing tile in rules.js:18,27,39 and view.js:21,43,74. Preserve the approved tile.",
+      "Counted recursive visits by recurrence for a legal configuration without running the expensive traversal."
+    ],
+    "findings": [
+      {
+        "key": "piggy-01",
+        "priority": "high",
+        "kind": "performance",
+        "title": "Large banking thresholds cause billions of repeated calculations",
+        "problem": "With an eight-sided die, bust 6, target and Normal threshold 30 and no roll cap, turnDist recursively visits 2,932,752,859 nodes for the last threshold alone. It recomputes identical pot totals along different roll histories. The estimate runs in computer planning and the Active Games snapshot on the server. The default threshold is 9.",
+        "recommendation": "Accumulate probability by pot and rolls used, merging equivalent states. Cache the resulting distribution and test the largest allowed settings.",
+        "evidence": [
+          "src/games/piggy/meta.js:15",
+          "src/games/piggy/meta.js:19",
+          "src/games/piggy/ai.js:20",
+          "src/games/piggy/ai.js:37",
+          "src/games/piggy/ai.js:77",
+          "src/core/ai.js:45",
+          "functions/index.js:2348",
+          "functions/index.js:2364",
+          "functions/index.js:2381",
+          "src/games/piggy/ai.js:25",
+          "src/games/piggy/meta.js:18"
+        ],
+        "confidence": "confirmed",
+        "verification": "The audit counted C(k) = 1 + sum C(k − f) for every non-busting face f, with C(k ≤ 0) = 1. A separate Node 24 process entered boardSnap on a fresh square and exceeded a two-second timeout (exit 124). Total runtime was not measured. Compare a replacement against small thresholds and bound its work at 30.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "bridge",
+    "summary": "The shared and separate layouts both support retries. Separate bridges already exist as a setting.",
+    "verdict": "improve",
+    "verified": [
+      "Passed tests/games/bridge.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked layout hiding, independent discoveries in separate mode, v1 fall behavior, v2 reset and held-hop timeout in rules.js:19,33,41,46 and tests/games/bridge.test.js:35.",
+      "Traced known-safe AI choices, winning leap, break cues and paired miniature in ai.js:12 and view.js:79,120,131. The code default is shared. Live settings were not read."
+    ],
+    "findings": [
+      {
+        "key": "bridge-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Explain whether a discovered path helps both players",
+        "problem": "The same help appears for shared and separate deals. On shared bridges a revealed path is usable by either player. On separate ones only the row sizes and numbers of weak panes match.",
+        "recommendation": "Use the dealt board mode in help to say whose path each discovery reveals. Retain the existing separate option.",
+        "evidence": [
+          "src/games/bridge/meta.js:8",
+          "src/games/bridge/meta.js:22",
+          "src/games/bridge/rules.js:19",
+          "src/games/bridge/view.js:94"
+        ],
+        "confidence": "proposal",
+        "verification": "Open the explainer in both modes. Break a pane as X, then confirm O sees that discovery only on a shared bridge.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "reels",
+    "summary": "The five lines and immediate star win score correctly. The computer undervalues nearly complete squares.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/reels.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked three rows, two diagonals, overlapping wins, star toggle, old deal rejection, staggered audio and last-grid tile in rules.js:13,19,24 and view.js:40,58,74. Fruit colors remain an owner decision."
+    ],
+    "findings": [
+      {
+        "key": "reels-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "The computer overlooks ordinary winning lines",
+        "problem": "At 9 of 10 points the default computer reports about 0.5% chance to claim the square, counting only stars. Even the first row alone wins 10% of the time. With immediate star wins disabled the estimate is zero at every score. The board planner uses this estimate to choose squares. Spin payouts remain correct.",
+        "recommendation": "Calculate the probability of enough points or a star line for the remaining score, accounting for intersecting lines. Cache the payout distribution per settings combination.",
+        "evidence": [
+          "src/games/reels/ai.js:6",
+          "src/games/reels/ai.js:16",
+          "src/games/reels/rules.js:23",
+          "src/games/reels/meta.js:18",
+          "src/core/ai.js:183",
+          "src/games/reels/rules.js:24",
+          "src/games/reels/meta.js:24"
+        ],
+        "confidence": "confirmed",
+        "verification": "At 9 points check the estimated chance against the weighted distribution of all 4⁹ windows, with stars enabled and disabled.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "homer",
+    "summary": "The live swing and replay use the same pitch schedule. Early endings can make a replay show extra pitches.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/homer.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked player and at-bat seeds, swing windows, first winning pitch, AI timing error and Easy skips in rules.js:19,35 and ai.js:16.",
+      "Reviewed press timing, local sound suppression, result pips and pitch audio in view.js:89,186,198,207. Timing comes from the client. Random matching excludes it in src/core/games.js:31."
+    ],
+    "findings": [
+      {
+        "key": "homer-01",
+        "priority": "low",
+        "kind": "bug",
+        "title": "A cut-short at-bat replays pitches that never happened",
+        "problem": "When the clock is low or the player leaves, finish pads the remaining swings with null. Rules treat all nulls as pitches taken, and the replay throws each remaining ball with a mitt sound. One completed nonwinning pitch in a default three-pitch turn can produce two extra pitches.",
+        "recommendation": "Record the number of pitches actually reached for presentation. Preserve the current scoring of all unplayed pitches as zero and keep older records readable.",
+        "evidence": [
+          "src/games/homer/view.js:59",
+          "src/games/homer/view.js:81",
+          "src/games/homer/rules.js:35",
+          "src/games/homer/rules.js:52",
+          "src/games/homer/view.js:209"
+        ],
+        "confidence": "confirmed",
+        "verification": "End a nonwinning at-bat just after the first pitch. Verify no second or third pitch plays in the opponent replay and that a deliberate no-swing still shows a full pitch.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "maze",
+    "summary": "Fog, energy and the winning reveal work. Custom deals can spend seconds chasing a duration they cannot attain.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/maze.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked public cells, hidden walls, consecutive dashes, timeout energy reset, single-runner position and legacy geometry in rules.js:34,191,196,213,221.",
+      "Reviewed visibility-based path choices, the energy meter, map tile and staged reveal audio in ai.js:26 and view.js:83,265,273."
+    ],
+    "findings": [
+      {
+        "key": "maze-01",
+        "priority": "medium",
+        "kind": "performance",
+        "title": "Deal selection ignores energy and repeats expensive searches",
+        "problem": "The deal evaluates up to 40 mazes, with 24 test runs each and up to 30 generation attempts per candidate per side. These runs count dead ends but omit energy. Seed audit4 produced identical 28-step routes per side at energy 10 and 1. At 1, even perfect play needs 28 turns against the configured target of 8. A 12×14, branching 100, minimum path 120, target 2 deal took about 1.9 s in one local Node run and produced paths of 32 and 30.",
+        "recommendation": "Flag infeasible combinations and bound the search. Include energy in estimates or clearly label the target as a no-energy estimate. Preserve ongoing layouts.",
+        "evidence": [
+          "src/games/maze/meta.js:20",
+          "src/games/maze/rules.js:28",
+          "src/games/maze/rules.js:145",
+          "src/games/maze/rules.js:160",
+          "src/games/maze/rules.js:168",
+          "src/games/maze/rules.js:175",
+          "src/games/maze/rules.js:191"
+        ],
+        "confidence": "confirmed",
+        "verification": "Recheck those configurations with seed audit4. Track candidate count and deal latency on a small phone separately from this Node measurement.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "split",
+    "summary": "A sound cut and redraw flow reports rounded percentages that can contradict the scoring key.",
+    "verdict": "improve",
+    "verified": [
+      "Passed tests/games/split.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked polygon clipping and AI aim, pointer cancellation, bad-cut confirmation, reveal sound and tile in rules.js:38,63, ai.js:14 and view.js:99,118,127.",
+      "Reproduced a 51.4% share at the first default band boundary."
+    ],
+    "findings": [
+      {
+        "key": "split-01",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "The displayed split can promise a different score",
+        "problem": "With seed audit4, X cutting from [0,50.5] to [100,50.5] produces 51.4% and earns two points. The parts and result show 51 / 49, which the visible ±1% key says should earn three. The same discrepancy occurs at the zero-point boundary.",
+        "recommendation": "Show the scored tenths in the result and review when rounding changes the apparent band. Keep the server’s existing score.",
+        "evidence": [
+          "src/games/split/rules.js:40",
+          "src/games/split/rules.js:45",
+          "src/games/split/view.js:24",
+          "src/games/split/view.js:32",
+          "src/games/split/view.js:48",
+          "src/games/split/view.js:123"
+        ],
+        "confidence": "confirmed",
+        "verification": "Check the example cut and both sides of ±1%, ±3% and ±6% in the live result, replay and move summary.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "faces",
+    "summary": "Hidden faces stay private. Hard’s single-feature strategy models a different clue than the one players get.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/faces.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked shared and separate guesses, duplicate-guess rejection, hidden target removal, visible traits, guess dots and feature-specific sounds in rules.js:27,52,70,74 and view.js:69,94,105."
+    ],
+    "findings": [
+      {
+        "key": "faces-01",
+        "priority": "low",
+        "kind": "gameplay",
+        "title": "Hard predicts the first match instead of a fresh clue",
+        "problem": "In one-feature mode, Hard groups outcomes by the first matching trait. The actual clue randomly chooses among matching traits that are still unknown, falling back to known matches only if necessary. Once a hat is known, a guess matching the hat and eyes reveals the eyes, yet Hard predicts the hat.",
+        "recommendation": "Have Hard evaluate the distribution of clues the rules can actually give, with a separate immediate-win outcome. Keep the current logic for count and full-match modes.",
+        "evidence": [
+          "src/games/faces/ai.js:7",
+          "src/games/faces/ai.js:18",
+          "src/games/faces/rules.js:61",
+          "src/games/faces/rules.js:62"
+        ],
+        "confidence": "confirmed",
+        "verification": "Construct a known hat with two remaining matches, hat and eyes. Verify the predicted clue is eyes and compare expected remaining faces against all valid clue choices.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "mahjong",
+    "summary": "Default hands and hidden draws work. Small shared tile sets can underdeal one player and break the first draw.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/mahjong.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked v2 stale handling, same-phone exclusion, concealed wall, side merge, discard visibility and fallback display in meta.js:5, rules.js:103,150,159 and view.js:45,67.",
+      "Reviewed AI use of visible discards, timeout throws, tile and slide audio in ai.js:17, rules.js:136,145 and view.js:122,136. Reproduced the short deal with both 7- and 10-tile hands."
+    ],
+    "findings": [
+      {
+        "key": "mahjong-01",
+        "priority": "high",
+        "kind": "validation",
+        "title": "Legal settings can break the first wall draw",
+        "problem": "Shared mode with one suit, numbers 1–3 and honours off has 12 tiles. With hand size 10 the engine gives X ten and O two, reports ten each and leaves an empty wall. The first wall draw raises a TypeError while sorting an undefined tile. With seven-tile hands the same pool gives O only two because the second splice starts at a negative offset.",
+        "recommendation": "Validate pool size against both hands plus draw and discard capacity in the editor and engine. Prevent undefined draws, provide recovery for affected deals and preserve the private hand split.",
+        "evidence": [
+          "src/games/mahjong/meta.js:21",
+          "src/games/mahjong/meta.js:22",
+          "src/games/mahjong/meta.js:23",
+          "src/games/mahjong/rules.js:35",
+          "src/games/mahjong/rules.js:96",
+          "src/games/mahjong/rules.js:99",
+          "src/games/mahjong/rules.js:108",
+          "src/games/mahjong/rules.js:115",
+          "src/games/mahjong/rules.js:128"
+        ],
+        "confidence": "confirmed",
+        "verification": "Use seed audit4, shared mode, one suit and three numbers. Try hand sizes 7 and 10. Require equal real and public counts and a legal wall draw, or a clear pre-deal rejection. Include the 20-tile pool with two hands of 10.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "pegs",
+    "summary": "A legal four-peg position leaves a human with no control to take the required pass.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/pegs.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked steps, chain jumps, home, AI choice, timeout stop, move sounds and tile in rules.js:22,54,61, ai.js:43 and view.js:68,76.",
+      "Replayed twelve alternating moves through applyMove with four pegs on a 4×4 board. All were accepted, ended the turn and left the game open.",
+      "Rendered the blocked position with the Node UI stubs. The game produced zero buttons. The fallback in src/core/minis.js:20 leaves this square selectable."
+    ],
+    "findings": [
+      {
+        "key": "pegs-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "A blocked player has no Pass button",
+        "problem": "After the sequence below X has only [3,0]. O occupies [2,0], [1,0], [2,1] and [1,2]. X cannot step or jump. pegMoves returns an empty list, and the engine accepts pass. The screen only offers peg moves or End turn during a chain. In untimed practice a human can get stuck. Random tests incorrectly assume a move always exists.",
+        "recommendation": "Offer Pass when no move exists outside a chain. Preserve the current engine and AI handling. Replace the universal random-test assertion with an explicit blocked-position test and a pass check.",
+        "evidence": [
+          "src/games/pegs/rules.js:47",
+          "src/games/pegs/ai.js:43",
+          "src/games/pegs/view.js:38",
+          "src/games/pegs/view.js:49",
+          "src/games/pegs/view.js:63",
+          "tests/games/pegs.test.js:45",
+          "src/core/minis.js:20"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set rows, columns and pegs to 4. Alternate from X using zero-based [peg,row,column] moves [1,2,0] [0,1,0] [1,0,0] [0,2,0] [2,2,1] [1,1,0] [3,2,2] [2,1,1] [2,0,1] [3,1,2] [3,0,0] [2,2,1]. Confirm X can pass and O can move.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "twist",
+    "summary": "Placement wins, simultaneous lines and gifts resolve correctly. An unfinished twist can follow a player into another game.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/twist.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked line precedence and mandatory rotation, AI safety filtering, direction preview, tile and sounds in rules.js:37, ai.js:38 and view.js:29,40,75,84.",
+      "In a Node UI harness, selected cell 5, quarter 0 and clockwise. Replacing the match left an enabled Twist button with that move in the new game. Also verified the help text with size 4 and line 5."
+    ],
+    "findings": [
+      {
+        "key": "twist-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A draft can reappear in another match",
+        "problem": "The module keeps its draft by square, player and move count. A second Daily or practice game on the same square with the same count and a free draft cell satisfies all checks. The pending piece, quadrant and direction can carry across, enabling Twist before the player chooses anything on the new board.",
+        "recommendation": "Scope drafts to match and deal identity as well as turn, and discard stale selections after submission or replacement of the square.",
+        "evidence": [
+          "src/games/twist/view.js:19",
+          "src/games/twist/view.js:30",
+          "src/games/twist/view.js:48",
+          "src/games/twist/view.js:66",
+          "src/games/twist/view.js:20",
+          "src/games/twist/view.js:68"
+        ],
+        "confidence": "confirmed",
+        "verification": "Place a piece, choose a quadrant and direction, then open a fresh same-side game at that square. Verify the new game has no draft and Twist is disabled.",
+        "needsDecision": false
+      },
+      {
+        "key": "twist-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Help can ask for five in a row on a four-cell board",
+        "problem": "Rules clamp line length to the board width. Help interpolates the configured line length, which allows five on the smaller board.",
+        "recommendation": "Display the effective line length in help and constrain that pairing in settings. Mention that a winning placement ends the move immediately.",
+        "evidence": [
+          "src/games/twist/meta.js:8",
+          "src/games/twist/meta.js:14",
+          "src/games/twist/rules.js:11",
+          "src/games/twist/rules.js:40",
+          "src/ui/explainer.js:75"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set size 4 and line 5. Check both the rule card and the open square agree with mini.L = 4.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "mancala",
+    "summary": "Extra turns, captures and final sweeps resolve cleanly. Help misses two rule details.",
+    "verdict": "improve",
+    "verified": [
+      "Passed tests/games/mancala.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Compared target-first adjudication, empty-side sweeps, v1 endings and the computer’s terminal scoring in rules.js:64,79 and ai.js:13,42. Checked turn chaining and absence of a forced timeout move.",
+      "Reviewed hand motion, bank tile and count sounds in view.js:94,142,156. Hard returned a legal move with lookahead 4 and six seeds per pit."
+    ],
+    "findings": [
+      {
+        "key": "mancala-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Sowing and capture instructions can contradict play",
+        "problem": "Help always says seeds continue along the other side. With cross disabled they continue on the mover’s side. It also describes a capture on every empty own pit, although the opposite pit must contain seeds.",
+        "recommendation": "Describe the path using the dealt cross setting and specify the occupied opposite pit requirement. Keep the existing sweep rules.",
+        "evidence": [
+          "src/games/mancala/meta.js:8",
+          "src/games/mancala/meta.js:9",
+          "src/games/mancala/meta.js:18",
+          "src/games/mancala/rules.js:40",
+          "src/games/mancala/rules.js:46"
+        ],
+        "confidence": "confirmed",
+        "verification": "With cross off, sow beyond the bank and inspect help. With capture on, compare landing in an empty own pit opposite zero versus one seed.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "walls",
+    "summary": "Both pawns retain a route after legal wall placement. The stock display can change length as walls are used.",
+    "verdict": "improve",
+    "verified": [
+      "Passed tests/games/walls.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked shared cells, blocked edges, path validity, AI shortest routes, gap taps and wall sounds in rules.js:37,43, ai.js:35, view.js:27,55 and src/ui/styles.css:6521.",
+      "Compared the main pips and miniature rack formulas with unequal wall use."
+    ],
+    "findings": [
+      {
+        "key": "walls-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Wall stock slots can vanish and reappear",
+        "problem": "Start with three walls each. After X places three and O places one, the open view computes two slots per side while the miniature correctly keeps three. When O spends the final walls the slots return. Counts of remaining walls stay correct, but the visual denominator changes.",
+        "recommendation": "Reuse the miniature’s stock formula for the main tally. Keep all original slots visible as empty or filled.",
+        "evidence": [
+          "src/games/walls/view.js:14",
+          "src/games/walls/view.js:17",
+          "src/games/walls/view.js:49",
+          "src/games/walls/rules.js:65"
+        ],
+        "confidence": "confirmed",
+        "verification": "On a default board place X walls at horizontal (0,0), (1,0), (2,0) and an O wall at (3,0). With remaining stock 0 and 2, compare the slot count to the three on the tile.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "target",
+    "summary": "All three aiming stages work on normal turns. Custom target placement and recovery after submission need attention.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/target.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked stop coordinates, server-drawn scatter, AI settings, replay ticks, tile and the client-timing hold in rules.js:32, ai.js:11, view.js:127,138 and src/core/games.js:31.",
+      "Replayed custom placement and random move creation using seed audit4.",
+      "Using the Node UI stubs, completed all stops with a stub submission that left the turn unchanged. Re-rendering disabled Stop. The network path was reviewed in source only."
+    ],
+    "findings": [
+      {
+        "key": "target-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A seven-target round can deal only one target",
+        "problem": "The editor allows seven targets of radius 20. Seed audit4 placed one at (51,43). After 400 placement attempts the rules silently accept that list, so a single hit wins despite the configured goal of seven.",
+        "recommendation": "Validate target count and radius together. Give feasible deals a deterministic placement fallback and report impossible combinations in the editor.",
+        "evidence": [
+          "src/games/target/meta.js:9",
+          "src/games/target/meta.js:15",
+          "src/games/target/rules.js:18",
+          "src/games/target/rules.js:22",
+          "src/games/target/rules.js:39",
+          "src/ui/explainer.js:75",
+          "src/games/target/meta.js:16"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set targets to 7 and size to 20. Deal seed audit4 and compare tg.X.length with the requested goal. Cover all allowed count and size pairs.",
+        "needsDecision": false
+      },
+      {
+        "key": "target-02",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A failed throw can leave Stop disabled",
+        "problem": "The final press sets phase 3 before sending the throw. If a friend move fails before a result arrives, rollback renders the same square with the same player and throw count. That keeps the completed aim and disables Stop. The aim key also omits match identity.",
+        "recommendation": "On rejection or an unconfirmed timeout, reconcile the turn and reset the aim if the move was never accepted. Include match identity in the draft key.",
+        "evidence": [
+          "src/games/target/view.js:32",
+          "src/games/target/view.js:38",
+          "src/games/target/view.js:113",
+          "src/games/target/view.js:122",
+          "src/net/moves.js:52",
+          "src/net/moves.js:98",
+          "src/net/moves.js:143"
+        ],
+        "confidence": "confirmed",
+        "verification": "In an untimed friend game, fail the move request after stop 3. Reconnect to the unchanged turn and throw again without reloading. Test switching Daily games at the same square and throw count.",
+        "needsDecision": false
+      },
+      {
+        "key": "target-03",
+        "priority": "low",
+        "kind": "validation",
+        "title": "The random legal move can exceed the aiming ring",
+        "problem": "With both radius limits at 5, randomMove can still add four units to the minimum. The rules reject that throw. The normal computer uses a separate aiming function.",
+        "recommendation": "Sample within the intersection of the configured range and the first four units above its minimum.",
+        "evidence": [
+          "src/games/target/meta.js:18",
+          "src/games/target/rules.js:32",
+          "src/games/target/rules.js:49"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set both circle bounds to 5, size to 20 and targets to 7. The first randomLegalMove after deal audit4 gave r ≈ 6.716 and applyMove returned bad.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "heads",
+    "summary": "Shared flips award the correct winner, but the computer overlooks gifts when selecting a square.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/heads.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked right and wrong calls, gift wins, random AI calls, turn text, coin tile and pips in rules.js:14,19 and view.js:20,28,34. Default boards are separate.",
+      "Ran localBest and moveGain with shared scoring, X on zero and O on two."
+    ],
+    "findings": [
+      {
+        "key": "heads-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Shared flips hide a 50% loss risk from the computer",
+        "problem": "On a shared first-to-three square with X at 0 and O at 2, either X call has a 50% chance to hand O the square. Hard returns no loss chance and moveGain scored the attempt positively at +0.0357.",
+        "recommendation": "Return qLose when a wrong call would give the other player the square. Account for opponent progress on other wrong calls in shared mode.",
+        "evidence": [
+          "src/games/heads/ai.js:5",
+          "src/games/heads/rules.js:14",
+          "src/games/heads/rules.js:19",
+          "src/core/ai.js:183"
+        ],
+        "confidence": "confirmed",
+        "verification": "Compare shared and separate at 0–2 and 2–2. Shared at 0–2 should have a negative expected gain and separate should have no gift risk.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "proll",
+    "summary": "The short roll history preserves the final result and the choice between safer and higher-paying sums.",
+    "verdict": "keep",
+    "verified": [
+      "Passed tests/games/proll.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked symmetric payouts, hidden earlier rolls, the cap, final stop, timing and AI long-shot settings in rules.js:12,24,40, ai.js:21,28 and meta.js:20.",
+      "Traced the omitted-roll count, selection labels, tile and audio in view.js:30,33,38,45. The retained roll count controls replay duration, even after a long sequence."
+    ],
+    "findings": []
+  },
+  {
+    "id": "marble",
+    "summary": "The first roll can leave a stale marble on the table for the next roll of the same turn.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/marble.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked v2 slow capture and skip timing, legacy endpoint scoring, held-turn timeout, AI aim samples and sound scheduling in rules.js:28,65,74, ai.js:27 and view.js:108.",
+      "A Node harness recorded the actual canvas calls with a stub drawing context and the engine’s playMove and endFlash. At 300 px width the active marble’s y coordinate changed from 333 to 234.1 on the next ready frame."
+    ],
+    "findings": [
+      {
+        "key": "marble-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "The next marble appears partway through the previous roll",
+        "problem": "An own flick creates a pending preview. The zero-delay cleanup runs while the same result is still active, and the next unlocked render on the same square leaves that preview intact. On the default second roll a marble sits 85% along the previous aim and the spare count still includes the active marble.",
+        "recommendation": "Keep the launch timestamp separately for the accepted animation. Clear the pending preview when the move resolves, on rejection and when the turn changes. Apply the same lifecycle to the other flick games.",
+        "evidence": [
+          "src/games/marble/view.js:30",
+          "src/games/marble/view.js:58",
+          "src/games/marble/view.js:75",
+          "src/games/marble/view.js:79",
+          "src/games/marble/view.js:88",
+          "src/games/marble/view.js:94",
+          "src/core/board.js:276"
+        ],
+        "confidence": "confirmed",
+        "verification": "Flick straight at 0.6 px/ms on the default board. After the first result, verify the second marble is centered at launch and there are no spare marbles. Repeat after a delayed online response.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "shuffle",
+    "summary": "The lane keeps stale shot previews and chalk. Some custom scoring settings make victory impossible.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/shuffle.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked legal flick bounds, collision chains, knock-off deductions, gift wins, AI targeting and replay sounds in rules.js:35,41,53,67, ai.js:26 and view.js:162.",
+      "In a Node canvas harness with a 300 px wide lane, the puck returned at y ≈ 292 instead of its launch y of 560 after a same-player revisit. Called explainOf with a shared lane and inspected the rendered text."
+    ],
+    "findings": [
+      {
+        "key": "shuffle-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "The previous flick can hide the ready puck and guide",
+        "problem": "After an own result, returning to the same slot can draw the previous pending puck at 85% of its aim. That branch also takes priority over the next drag guide. Chalk history is keyed only by slot and side, so new games can inherit previous stops.",
+        "recommendation": "Clear pending state on resolution and rejection. Key chalk to the game, deal and side, then clear it on a new deal. Record a stop after it lands so a replay does not mark the destination in advance.",
+        "evidence": [
+          "src/games/shuffle/view.js:66",
+          "src/games/shuffle/view.js:110",
+          "src/games/shuffle/view.js:121",
+          "src/games/shuffle/view.js:122",
+          "src/games/shuffle/view.js:142",
+          "src/games/shuffle/view.js:144",
+          "src/games/shuffle/view.js:148"
+        ],
+        "confidence": "confirmed",
+        "verification": "Make a straight 0.6 px/ms flick. Revisit as the same side before anyone else flicks here. Check the puck starts at the line and follows a drag. Restart practice and check chalk is empty.",
+        "needsDecision": false
+      },
+      {
+        "key": "shuffle-02",
+        "priority": "high",
+        "kind": "validation",
+        "title": "A custom lane can have no scoring shot",
+        "problem": "All three zone values can be zero while the goal is positive. Even with positive points in the far zone, setting only that zone to score, spread 0 and friction 160 on separate default-length lanes makes it unreachable. Maximum reach is 78.125 and the far zone begins at 90.",
+        "recommendation": "Require a positive reachable scoring zone at save and deal time. Check the actual flick curve and include a safe way to recover already-dealt unwinnable lanes.",
+        "evidence": [
+          "src/games/shuffle/meta.js:17",
+          "src/games/shuffle/meta.js:19",
+          "src/games/shuffle/meta.js:21",
+          "src/games/shuffle/meta.js:23",
+          "src/games/shuffle/rules.js:20",
+          "src/games/shuffle/rules.js:24",
+          "src/games/shuffle/rules.js:27",
+          "src/games/shuffle/rules.js:66",
+          "src/games/shuffle/view.js:33"
+        ],
+        "confidence": "confirmed",
+        "verification": "Check all-zero points, then values 0/0/4, spread 0, friction 160 and zone length 10. A full straight shot in the second configuration reaches 78.125 before rounding.",
+        "needsDecision": false
+      },
+      {
+        "key": "shuffle-03",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Shared-lane help displays a raw placeholder",
+        "problem": "The shared description contains {lossText}. Help substitutes the outer sharedText variable once and leaves the inner token visible. The phrase about scoring again also obscures that moving a puck replaces its old score.",
+        "recommendation": "Build the complete sentence directly in explainVars. Describe the net change and how fractional deductions round down.",
+        "evidence": [
+          "src/games/shuffle/meta.js:10",
+          "src/ui/explainer.js:81",
+          "src/games/shuffle/rules.js:53",
+          "src/games/shuffle/rules.js:54",
+          "src/ui/explainer.js:82"
+        ],
+        "confidence": "confirmed",
+        "verification": "Read shared help at 0%, 50% and 100% loss. Check that no placeholders remain and that the examples agree with a one-point puck.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "toss",
+    "summary": "The fan and rim outcomes are consistent. A stale throw can replace the next ready ball.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/toss.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked the camera projection, AI fan compensation, changing wind, v1 and v2 rim behavior, tile and replay cues in view.js:52,164,172, ai.js:14 and rules.js:36,43. Preserve the approved tile.",
+      "Recorded canvas calls on a stub 300×360 drawing surface. Before the flick the paper was centered at (150,331). On a same-player revisit it was near (127,149), without its launch ring."
+    ],
+    "findings": [
+      {
+        "key": "toss-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "The last paper ball can remain suspended on return",
+        "problem": "The pending object survives a successful own throw when the cleanup callback runs during its flash. Reopening the same slot can show that paper ball partway to the bin, recomputed under the new wind, instead of drawing the ready ball and launch ring.",
+        "recommendation": "End pending state on server acceptance or local resolution. Preserve only the start time needed to finish the accepted flight. Clear rejected throws and scope previews to their original game and turn.",
+        "evidence": [
+          "src/games/toss/view.js:32",
+          "src/games/toss/view.js:86",
+          "src/games/toss/view.js:106",
+          "src/games/toss/view.js:146",
+          "src/games/toss/view.js:154",
+          "src/games/toss/view.js:158"
+        ],
+        "confidence": "confirmed",
+        "verification": "Flick straight at 0.6 px/ms, let the flash finish and return as the same player. Verify the paper sits inside the launch ring and moves only after the next flick.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "cricket",
+    "summary": "The two-stop throw and optional scoring are coherent. Keep the existing design and matchmaking hold while checking recovery.",
+    "verdict": "fix",
+    "verified": [
+      "Passed tests/games/cricket.test.js. With seed audit4, X on Normal played two consecutive turns. The engine accepted all moves, including bonus moves, with state restored from JSON after each.",
+      "Checked wedges, bull, doubles, points when a number stays open for the opponent, and the behind-on-points case in rules.js:31,51,57 and ai.js:21.",
+      "Traced stop input, marks tile and local versus remote throw audio in view.js:49,135,144. Random matching excludes the client-reported stops in src/core/games.js:31. No launch change proposed.",
+      "Using the Node UI stubs, completed all stops with a stub submission that left the turn unchanged. Re-rendering disabled Stop. The network path was reviewed in source only."
+    ],
+    "findings": [
+      {
+        "key": "cricket-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A failed throw can leave Stop disabled",
+        "problem": "The final press sets phase 2 before sending the throw. If a friend move fails before a result arrives, rollback renders the same square with the same player and throw count. That keeps the completed aim and disables Stop. The aim key also omits match identity.",
+        "recommendation": "On rejection or an unconfirmed timeout, reconcile the turn and reset the aim if the move was never accepted. Include match identity in the draft key.",
+        "evidence": [
+          "src/games/cricket/view.js:37",
+          "src/games/cricket/view.js:41",
+          "src/games/cricket/view.js:120",
+          "src/games/cricket/view.js:130",
+          "src/net/moves.js:52",
+          "src/net/moves.js:98",
+          "src/net/moves.js:143"
+        ],
+        "confidence": "confirmed",
+        "verification": "In an untimed friend game, fail the move request after stop 2. Reconnect to the unchanged turn and throw again without reloading. Test switching Daily games at the same square and throw count.",
+        "needsDecision": false
+      }
+    ]
+  }
+]

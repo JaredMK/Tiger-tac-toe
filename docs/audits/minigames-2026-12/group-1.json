@@ -1,0 +1,794 @@
+[
+  {
+    "id": "ttt",
+    "summary": "Keep the fast blocked-board reset, last-mark highlight and tactical difficulty levels.",
+    "verdict": "keep",
+    "verified": [
+      "Node check through applyMove placed X at 0, 1 and 2 consecutively and returned a win on the third mark.",
+      "Source review of src/games/ttt/rules.js:13–17 and tests/games/ttt.test.js:109–144 distinguishes both sides blocked from a one-sided block. Hard checks actual marks and uses a trap score to break ties (ai.js:94–113).",
+      "The full cell buttons disable occupied spaces. The last mark, animated line and pen sounds use committed state (view.js:28–43). There is no hidden deal.",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": []
+  },
+  {
+    "id": "c4",
+    "summary": "Keep column-wide controls and gravity. Make the Hard search budget behave as described in Admin.",
+    "verdict": "fix",
+    "verified": [
+      "Reviewed full-column rejection, tuned runs and the saved five-column migration (src/core/minis.js:54–61, tests/games/c4.test.js:56–165). Consecutive drops need no alternating-piece assumption.",
+      "The tile rings the last drop. Replay landing audio uses the drawn board after a reset (view.js:23–46). The position is public.",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "c4-01",
+        "priority": "medium",
+        "kind": "performance",
+        "title": "Timed Hard turns ignore the configured position limit",
+        "problem": "Hard reads aiNodesHard for four-in-a-row, but a supplied clock replaces the position limit. The alternative run lengths also bypass this setting. The same setting therefore controls work in an untimed test and can have no effect in a match.",
+        "recommendation": "Stop on either the node or time budget and pass the configured limit into the other run lengths too. Preserve the last completed search depth.",
+        "evidence": [
+          "src/games/c4/meta.js:15",
+          "src/games/c4/ai.js:84",
+          "src/games/c4/ai.js:222",
+          "src/games/c4/rules.js:120",
+          "src/core/ai.js:266"
+        ],
+        "confidence": "confirmed",
+        "verification": "Reproduced in Node with zero-based columns 3,3,2,4,4,2,3 and a 1,000-node cap. c4Deep visited 1,024 nodes without a clock and 12,800 with a clock expiring on check 50. Test k=3,4,5 and both limits.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "bs",
+    "summary": "Preserve the three sea layouts and private fleet delivery. Correct Hard strategy for ordinary one-shot turns.",
+    "verdict": "fix",
+    "verified": [
+      "Node checked a forced endgame and an overfull fleet configuration. Source review covered legacy 3×3 migration, repeated shots, Race ships and public/own fleet separation (tests/games/bs.test.js:170,330, rules.js:103–116).",
+      "The view labels coordinates, disables known ships and spent cells and times splash or sink audio from the committed shot (view.js:94–127,166–168).",
+      "Local Node tested two moves in Shared, Race and fleet mode through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "bs-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Hard sets up the other player’s winning shot",
+        "problem": "The shared solver scores a nonfinal hit as another shot for the same player. Default Go again is off. It also discards empty water, sometimes the only winning choice when players alternate.",
+        "recommendation": "Branch on goAgain, account for whose shot follows a hit and include legal water when passing is strategically useful. Separate memo entries for the two rules.",
+        "evidence": [
+          "src/games/bs/ai.js:206",
+          "src/games/bs/ai.js:245",
+          "src/games/bs/ai.js:256",
+          "src/games/bs/ai.js:261",
+          "src/games/bs/rules.js:72",
+          "src/core/tune.js:79"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node reproduction, zero-based 4×4 board, ship [0,1,2], hit 0, only 1,2,15 unshot. Hard played 1 and O won on 2. Choosing 15 forces O to expose the finish if both return in turn. Check both Go again settings.",
+        "needsDecision": false
+      },
+      {
+        "key": "bs-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Saved fleet size can exceed the dealt fleet",
+        "problem": "The grid settings accept combinations that cannot fit two fleets. The dealer intentionally removes ships to fit, after retrying random placements. Admin may see a different fleet from the deal.",
+        "recommendation": "Show a validation warning before saving impossible sizes, and skip futile placement attempts when the total area exceeds the grid. Keep the fallback for saved configurations.",
+        "evidence": [
+          "src/games/bs/meta.js:24",
+          "src/games/bs/fleet.js:15",
+          "src/games/bs/fleet.js:30"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node dealt [4,4] per side after setting gridN=4 and ships=4,4,4. Check that a valid 4,4 deal remains unchanged.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "wordle",
+    "summary": "Keep duplicate-aware scoring, separate guess allowances and committed-word replay. Clarify grey tiles.",
+    "verdict": "improve",
+    "verified": [
+      "Node checked repeated letters. The validator and candidate filter use the same mark function, and exhausted players are individually gated (rules.js:53–74,89–96). Reviewed tests/games/wordle.test.js:218–277,293–359 for final guesses and public Race records.",
+      "The tile uses neutral remaining counts. The keyboard preserves the best clue per letter, replay synthesizes the submitted word only and the solve cue excludes exhaustion (view.js:35–48,84–100).",
+      "Local Node tested two moves in Shared and Race through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "wordle-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Grey can also mean a surplus copy",
+        "problem": "Both explainers say grey means the letter is absent. A repeated letter can have a green and a grey tile in the same guess.",
+        "recommendation": "Use wording such as “Grey means no more copies of that letter.” Keep the current colour priority on the keyboard.",
+        "evidence": [
+          "src/games/wordle/meta.js:9",
+          "src/games/wordle/meta.js:10",
+          "src/games/wordle/rules.js:12",
+          "src/games/wordle/rules.js:18",
+          "src/games/wordle/view.js:48"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node wordleMarks(\"EERIE\",\"CRANE\") returned x,x,y,x,g. Verify the short explanation against that row in Shared and Race.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "hangman",
+    "summary": "Correct the computer’s estimate of an immediate win when it recognizes the word.",
+    "verdict": "fix",
+    "verified": [
+      "Reviewed all-copy reveals, duplicate rejection, masked target delivery, bonus-turn timeouts, unlimited Race misses and private answers (rules.js:34–51,86–88, tests/games/hangman.test.js:144,263–307).",
+      "Letter ownership, miss history and the disabled keyboard reflect the played letters. Sound counts repeated hits and caps the notes at four (view.js:67–101,113–118).",
+      "Local Node tested two moves in Shared and Race through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "hangman-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "The computer treats knowing the word as finishing it",
+        "problem": "With Go again off, a known word can still need several turns. The computer returns q=1 for a unique candidate. The shared match picker treats this as an immediate win on a line-closing square. Hard also counts a successful clue as retaining the turn in its search.",
+        "recommendation": "For one-letter turns, count only candidates the submitted letter would complete. Switch player after other hits in Shared search. Keep separate calculations for bonus turns and Race.",
+        "evidence": [
+          "src/games/hangman/ai.js:26",
+          "src/games/hangman/ai.js:38",
+          "src/games/hangman/ai.js:175",
+          "src/games/hangman/ai.js:211",
+          "src/games/hangman/rules.js:46",
+          "src/core/ai.js:275"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node checked BUCKET after B,U,C. Hard chose E with q=1, but applyMove continued and passed the turn. Compare BUC___ and BUCK_T under both Go again settings, including a second square the computer could actually win.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "hex",
+    "summary": "Keep the deliberate tap-and-confirm gesture. Isolate the pending stone between games and respect Hard search limits.",
+    "verdict": "fix",
+    "verified": [
+      "Node checked four consecutive X moves in a row on the 4×4 deal. The reported path was [3,2,1,0]. Reviewed six-neighbour geometry, winding paths, both orientations, 3–7 sizing and the intentional lack of swaps (tests/games/hex.test.js:36–96,169,228–283).",
+      "The miniature and path audio use confirmed stones. Replay intentionally omits drafting (view.js:15–18,117–141).",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "hex-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A pending stone can reappear in another match",
+        "problem": "The module-level draft is matched by square index, player and number of stones. There is no match or deal identity and no clearing step on a normal Confirm in this module. A second game with the same counts can show a pending cell the player never picked there.",
+        "recommendation": "Tie pending choices to the active deal and clear after a successful move or match change. Keep the current tap-to-retract behaviour.",
+        "evidence": [
+          "src/games/hex/view.js:19",
+          "src/games/hex/view.js:21",
+          "src/games/hex/view.js:28",
+          "src/games/hex/view.js:127",
+          "src/games/hex/view.js:132"
+        ],
+        "confidence": "likely",
+        "verification": "Source trace. Start a practice board, select a cell, then leave and open a fresh Hex board in the same square as X. Repeat after a successful Confirm and across two Daily matches. Confirm should start disabled each time.",
+        "needsDecision": false
+      },
+      {
+        "key": "hex-02",
+        "priority": "medium",
+        "kind": "performance",
+        "title": "The Hard search can bypass its node budget",
+        "problem": "A clock replaces the position cap on the standard search. The special 5×5 search uses fixed work allowances and does not consult the configured node value.",
+        "recommendation": "Use the earlier of both stopping conditions, and make the special 5×5 solver respect the budget or document its separate behaviour in Admin.",
+        "evidence": [
+          "src/games/hex/meta.js:14",
+          "src/games/hex/ai.js:222",
+          "src/games/hex/ai.js:250",
+          "src/games/hex/ai.js:260",
+          "src/games/hex/rules.js:166"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node checked an empty 4×4 with a 1,000-node limit. hexHard visited 1,024 nodes without a clock and 4,608 with a clock expiring on check 18. Repeat for 5×5 after the opening book and at 7×7.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "hilo",
+    "summary": "Keep the shared range, separate neutral guess counts and unrestricted Race attempts.",
+    "verdict": "keep",
+    "verified": [
+      "Node forced target 30. After five consecutive X misses, canMove was false for X and true for O. O won by guessing 30.",
+      "Reviewed legacy 1–20 and unlimited states, hidden targets, merged ranges and the Hard odds calculation bounded at 99 numbers and 12 attempts (rules.js:15–16,45–62,82–95, ai.js:46–89, tests/games/hilo.test.js:48,103,179).",
+      "Source review found grid columns adapt to the range, closed cells disable and replay stores the previous range with directional sound. At the 99-number extreme, the 11-column Race keypad merits a physical phone check for tap accuracy (view.js:75–85,111–115).",
+      "Local Node tested two moves in Shared and Race through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": []
+  },
+  {
+    "id": "snakes",
+    "summary": "Guard tuned boards against an unreachable finish. The standard six-face die cannot get trapped by three snake heads.",
+    "verdict": "fix",
+    "verified": [
+      "Node enumerated every reachable landing on an actual seeded board. Existing settings tests pair a three-face die with only one snake (tests/games/snakes.test.js:79–93).",
+      "Source review found the only action checks roll, AI uses the dealt die and the move records landing and slide separately for path animation and shared track audio (rules.js:53–63,88–100, ai.js:5–9, view.js:8,48–58).",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "snakes-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "Some allowed boards cannot be finished",
+        "problem": "With a three-face die and three snakes, consecutive heads can block every route to 20. Generation checks endpoint spacing and uniqueness only. Both players can keep rolling forever on this square. This affects an optional configuration.",
+        "recommendation": "Before accepting a board, enumerate each reachable position and its die outcomes including jumps. Reject deals where any reachable position lacks a path to 20. Bound retries and decide how to reset an already stranded saved square.",
+        "evidence": [
+          "src/games/snakes/meta.js:11",
+          "src/games/snakes/rules.js:18",
+          "src/games/snakes/rules.js:32",
+          "src/games/snakes/rules.js:38",
+          "src/games/snakes/rules.js:57",
+          "tests/games/snakes.test.js:79"
+        ],
+        "confidence": "confirmed",
+        "verification": "Reproduced using setTune(\"snakes\",{snakes:3,die:3,ladders:0}) and makeRng(\"lock1\"). snlValid returned true for 18→9, 19→11, 17→10. Breadth-first enumeration reached only 0 through 16. Cover both a fresh deal and restored board.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "memory",
+    "summary": "Keep face-down cards between attempts. Correct how the computer values two unknown cards.",
+    "verdict": "fix",
+    "verified": [
+      "Reviewed pair generation, two different positions, Race reshuffles, hidden layout handling and committed-pair replay (rules.js:24–39,51–77,97–112, tests/games/memory.test.js:201–270).",
+      "The miniature and both play views show temporary picks or review faces without persistent location hints. The match cue follows the flip (view.js:46–99,104–130).",
+      "Local Node tested two moves in Shared and Race through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "memory-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Two unseen cards can be mistaken for a certain match",
+        "problem": "Normal and Easy estimate that the pair is entirely among the remaining unseen cards. With seven distinct cards seen and two unknown, q becomes 1 even though one unknown may match a seen card. The match picker can then skip a genuine winning move.",
+        "recommendation": "Use the existing memoryOdds calculation for seen and unseen counts, including the configured pair count. Keep the difficulty-specific forgetting and card choices.",
+        "evidence": [
+          "src/games/memory/ai.js:23",
+          "src/games/memory/ai.js:28",
+          "src/games/memory/ai.js:65",
+          "src/core/ai.js:275"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node with a one-pair deck, seven distinct seen cards and unknown cards 6 and 0 from different designs returned q=1 on Normal. applyMove returned nomatch. Add a legal seven-seen fixture and compare against the Hard probability, with no extra hints in the UI.",
+        "needsDecision": false
+      },
+      {
+        "key": "memory-02",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Hard can repeat its intentional wait indefinitely",
+        "problem": "The game intentionally sometimes revisits two known cards. Shared public state omits the flip count, so the Hard cache can reuse the same wait after a turn that revealed nothing. The configured chance no longer gets a fresh draw.",
+        "recommendation": "Keep the strategy and face-down presentation. Cache evaluated odds only, or skip caching the chosen random action. Do not add location hints.",
+        "evidence": [
+          "src/games/memory/ai.js:76",
+          "src/games/memory/rules.js:77",
+          "src/core/ai.js:256",
+          "src/core/ai.js:271",
+          "tests/games/memory.test.js:304",
+          "src/core/ai.js:267"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node cpuMove in a one-square fixture with six distinct cards seen. A 0.11 draw chose known cards [1,2]. A 0.87 draw reused [1,2], while that same second draw with the cache disabled chose [0,6], revealing a new card.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "candy",
+    "summary": "Explain the shortcut to the finish and validate the spin command. Leave the palette decision open.",
+    "verdict": "fix",
+    "verified": [
+      "Reviewed gap 1–4, consecutive spins, shared positions, the finish probability calculation and synchronized spinner, trail and landing sounds (tests/games/candy.test.js:68–115, ai.js:4–10, view.js:17–43). The track is public and the spin colour comes from the rules.",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "candy-01",
+        "priority": "low",
+        "kind": "validation",
+        "title": "Any move value triggers a spin",
+        "problem": "The move implementation ignores its input. A malformed command advances the token through the same engine used by valid spins. It does not let a player select the colour.",
+        "recommendation": "Require the numeric 1 that the view and computer emit, before consuming randomness. Check any saved replay formats first.",
+        "evidence": [
+          "src/games/candy/rules.js:22",
+          "src/games/candy/rules.js:49",
+          "src/games/candy/view.js:31"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node applyMove accepted an object in place of the number 1 and returned continue with note spin. Assert malformed values leave the state and random stream unchanged.",
+        "needsDecision": false
+      },
+      {
+        "key": "candy-02",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "A winning spin can have no matching tile",
+        "problem": "No matching tile ahead sends the player directly to the finish. A colour can even be absent on the opening spin. The explainer only describes jumping to a matching space.",
+        "recommendation": "Add “No matching space ahead? Go straight to the finish.” Keep the existing rule.",
+        "evidence": [
+          "src/games/candy/meta.js:8",
+          "src/games/candy/rules.js:25",
+          "tests/games/candy.test.js:83"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source inspection. Use the existing all-red, green and yellow track test and check a blue opening spin against the revised help.",
+        "needsDecision": false
+      },
+      {
+        "key": "candy-03",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Track colours overlap the player colours",
+        "problem": "Red and yellow are both destinations and player identities. HANDOFF lists this palette as an open owner choice.",
+        "recommendation": "Review alternate colours or matching symbols on the wheel and track with the owner. Preserve legacy spin values and replay labels.",
+        "evidence": [
+          "src/games/candy/rules.js:7",
+          "src/games/candy/view.js:11",
+          "src/games/candy/view.js:28",
+          "HANDOFF.md:78"
+        ],
+        "confidence": "proposal",
+        "verification": "Compare the tile and full board with both tokens sharing a red or yellow space before approving any change.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "bump",
+    "summary": "Keep the single-spin race and the separate simultaneous collision rule.",
+    "verdict": "keep",
+    "verified": [
+      "Node rejected a malformed spin. From X=3, O=4 a one-step X spin left X=4 and O at Home.",
+      "Source review covered the optional starting position, finish overshoot and joint knockback (rules.js:11–24,54–68, tests/games/bump.test.js:36,65). The starting setting affects the deal. A bump still returns to Home.",
+      "The AI estimates spins from both positions. The tile uses current tokens, and playback distinguishes a joint knock from ordinary hops and impact sounds (ai.js:10–36, view.js:8–32,45–59). No private inputs.",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": []
+  },
+  {
+    "id": "coins",
+    "summary": "Keep the premarked flips and the possibility of winning on the other side’s turn.",
+    "verdict": "keep",
+    "verified": [
+      "Node checked a malformed move and a marked X flip with four O faces and the mystery still present. All O results credited O correctly.",
+      "Source review covered the 3/5/7-coin layouts, one through four flips, mark validation and record round trips (rules.js:19–45, tests/games/coins.test.js:132–216). The computer uses the exact marked set to value both win and loss risk (ai.js:12–20).",
+      "The tile distinguishes the mystery face. The view and clinks use the committed flip set and prior faces, with a legacy fallback (view.js:13–24,33–45,59–60).",
+      "Local Node tested a winning flip through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": []
+  },
+  {
+    "id": "pig",
+    "summary": "Keep the repeated-roll and bank flow. Make Hard tuning predictable above the default goal.",
+    "verdict": "improve",
+    "verified": [
+      "Reviewed d6 legacy and d8 current states, rejection of another player’s pot, required banking, repeat busts, consecutive banks and timeout coverage (rules.js:17–48, tests/games/pig.test.js:118–176,207–238).",
+      "The view separates current pot and bank, disables invalid rolls and times the die, bust and bank cues to the move (view.js:23–82). All roll results are public.",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "pig-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Hard’s banking setting stops working above 64 points",
+        "problem": "Admin allows goals through 200. The exact Hard calculation is capped at 64. Above it, the fallback uses the Normal risk setting and ignores riskHard, despite its visible label. The default goal is 51.",
+        "recommendation": "Clarify the solver limit in Admin and use riskHard in a bounded heuristic fallback for larger targets. Keep the time limit on the exact calculation.",
+        "evidence": [
+          "admin.js:1045",
+          "src/games/pig/meta.js:19",
+          "src/games/pig/ai.js:79",
+          "src/games/pig/ai.js:99",
+          "src/games/pig/ai.js:126",
+          "src/games/pig/ai.js:155"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node confirmed pigRace(8,65) returns null. Compare identical open pots at goals 64,65 and 200 while changing only riskHard.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "hunt",
+    "summary": "Keep the adjustable distance bands and separate Race maps.",
+    "verdict": "keep",
+    "verified": [
+      "Node checked both players at all five grid sizes and all three hint settings in Race. After digging every non-treasure cell, the public clues identified exactly the right remaining cell without exposing tg.",
+      "Source review covered saved-size inference, repeat rejection, edge-matched Race targets and simultaneous clue merges (rules.js:42,70–96,131–159, tests/games/hunt.test.js:166,230–292,336–416).",
+      "Hard separates the shared waiting strategy from solo clue splitting. The tile distinguishes clue grids from Race thermometers, and reveal sounds follow the band and dig order (ai.js:137–198, view.js:45–51,83–106).",
+      "Local Node tested a Shared win and two Race moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": []
+  },
+  {
+    "id": "mastermind",
+    "summary": "Restore editing with four colours, distinguish exploratory guesses from possible answers and keep the palette decision separate.",
+    "verdict": "fix",
+    "verified": [
+      "Reviewed four distinct pegs, feedback counts, separate Race codes, secret stripping, per-slot controls, marker timing and replay of submitted rows (rules.js:10–15,66–88,108–113, view.js:54–91,102–140, tests/games/mastermind.test.js:94,222–286).",
+      "Local Node tested two moves in Shared and Race through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "mastermind-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "A full four-colour row cannot be corrected",
+        "problem": "With the allowed four-colour setting, using all four pegs disables every palette option except the selected slot’s existing colour. Tapping a filled slot only selects it. The player cannot change the order after placing the last peg.",
+        "recommendation": "Allow a used colour to swap positions or let a player clear a selected slot. Keep the unique-colour rule and the committed guess replay.",
+        "evidence": [
+          "src/games/mastermind/meta.js:15",
+          "src/games/mastermind/view.js:84",
+          "src/games/mastermind/view.js:86",
+          "src/games/mastermind/view.js:109",
+          "src/games/mastermind/view.js:115"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source trace. Choose four colours, fill 0,1,2,3, select slot one and try to change to 1,0,2,3 without submitting or exiting. Repeat in Race and at six colours.",
+        "needsDecision": false
+      },
+      {
+        "key": "mastermind-02",
+        "priority": "low",
+        "kind": "gameplay",
+        "title": "Normal values a clue-gathering guess as a possible win",
+        "problem": "The minimax choice can be outside the remaining answers. Normal still reports a chance of winning on that guess, affecting how it selects a square. Hard already checks membership.",
+        "recommendation": "Return zero immediate win probability when the probe cannot be the code. Keep informative probes legal.",
+        "evidence": [
+          "src/games/mastermind/ai.js:42",
+          "src/games/mastermind/ai.js:182",
+          "src/games/mastermind/rules.js:48"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node with six colours, row 0,1,2,3 and feedback three solid, zero hollow left eight answers. Normal with the split option chose 0,1,3,4 outside the eight and reported q=0.125.",
+        "needsDecision": false
+      },
+      {
+        "key": "mastermind-03",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "The explainer omits the no-repeat rule",
+        "problem": "The editor and rules require four different colours. The directions describe a four-colour code without stating this constraint.",
+        "recommendation": "Say “Use four different colours” in the regular, Race and simultaneous explainers.",
+        "evidence": [
+          "src/games/mastermind/meta.js:9",
+          "src/games/mastermind/rules.js:15",
+          "src/games/mastermind/view.js:86"
+        ],
+        "confidence": "confirmed",
+        "verification": "Check how a first-time player interprets a disabled colour after using it once.",
+        "needsDecision": false
+      },
+      {
+        "key": "mastermind-04",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Red and yellow pegs share the players’ colours",
+        "problem": "The full pegs have distinct shapes, but the tiny board rows rely on colour and include both player colours. The owner has left the palette open.",
+        "recommendation": "Review alternate peg colours with the owner while preserving the six symbols, stored indices and replay order.",
+        "evidence": [
+          "src/games/mastermind/view.js:12",
+          "src/games/mastermind/view.js:58",
+          "HANDOFF.md:78"
+        ],
+        "confidence": "proposal",
+        "verification": "Compare rows on the board and inside the game, including four-colour settings and reduced colour discrimination.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "bj",
+    "summary": "Keep the hidden dealer card and automatic push redeal. Make the dealer’s stopping rule visible in help.",
+    "verdict": "improve",
+    "verified": [
+      "Source review covered soft aces, naturals, active hand ownership, repeated hits, fresh decks, optional streaks, timeout stands and simultaneous shoes (rules.js:14–34,58–107,125–145, tests/games/bj.test.js:130,225,291).",
+      "Hard weighs Hit and Stand against the configured dealer threshold. The tile shows the player cards and score, and the view and sound schedule share bjPlan (ai.js:24–33, view.js:98–130).",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "bj-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "The human cannot see the configured dealer threshold in the explainer",
+        "problem": "The dealer can stop at totals from 15 to 19. This changes when to stand. Hard knows the dealt setting, while the explainer mentions only the goal and a push.",
+        "recommendation": "Include “Dealer stands on {stand} or higher” in the regular and simultaneous help using the dealt value.",
+        "evidence": [
+          "src/games/bj/meta.js:9",
+          "src/games/bj/meta.js:17",
+          "src/games/bj/rules.js:22",
+          "src/games/bj/ai.js:28"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source review. Check a saved threshold-15 game after changing the admin value to 19. Verify the new deal says 19 and the old one 15.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "bus",
+    "summary": "Keep the contextual rank and suit preview. Explain equal ranks and ace order before the guess.",
+    "verdict": "improve",
+    "verified": [
+      "Reviewed correct-stage validation, separate kept cards, wrong-card replacement, optional streaks and timeout coverage (rules.js:17–49, tests/games/bus.test.js:30–114). AI computes legal guess odds using the player’s remaining deck.",
+      "The committed card either flies to its slot or returns to the deck. Timing for sounds and the mobile button groups follows the stage, and the miniature switches ranks to suits for the final call (view.js:79–103,118–140).",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "bus-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Ace order and the tie rule appear too late",
+        "problem": "An ace is high and equal ranks can be set to count as right or wrong. The result explains a tie after a card lands. The rules shown before the guess omit both facts.",
+        "recommendation": "Add an ace-high note and a short line derived from the saved ties setting to the explainer.",
+        "evidence": [
+          "src/games/bus/meta.js:9",
+          "src/games/bus/meta.js:15",
+          "src/games/bus/rules.js:6",
+          "src/games/bus/rules.js:21",
+          "src/games/bus/rules.js:24",
+          "src/games/bus/view.js:43"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source check. Compare an ace followed by an ace and an inside guess landing exactly on a boundary under both settings.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "rl",
+    "summary": "Keep the zero-win review and committed selections. Correct the one-spin strategy and reject malformed picks.",
+    "verdict": "fix",
+    "verified": [
+      "Source review covered group and number controls, spin timing, zero wins, the shared spin secret, hot streaks, six-spin history and replay synthesis (rules.js:35–77, view.js:92–109,154–209, tests/games/rl.test.js:19–44,114–137).",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "rl-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Hard assumes every hit earns the next spin",
+        "problem": "The lookup is keyed only by goal and gives the hitter another spin even with Go again off. At the optional three- and four-hit goals this changes when a zero attempt is worth taking. The two-hit default still picks correctly.",
+        "recommendation": "Include the streak setting in the calculation and cache. For ordinary turns swap sides after a non-winning hit as well as after a miss.",
+        "evidence": [
+          "src/games/rl/ai.js:20",
+          "src/games/rl/ai.js:43",
+          "src/games/rl/ai.js:50",
+          "src/games/rl/rules.js:44",
+          "tests/games/rl.test.js:93"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node compared the current table with an alternating-turn recurrence. At 0–3 to four, a group gave about 7.8% and zero 11.5% assuming best replies. Current Hard always chooses eight numbers. Preserve existing streak tests.",
+        "needsDecision": false
+      },
+      {
+        "key": "rl-02",
+        "priority": "low",
+        "kind": "validation",
+        "title": "A one-item array can pass as a group",
+        "problem": "The group lookup coerces the move into a property name before checking whether it is a string or eight distinct numbers. This permits an invalid selection to be recorded.",
+        "recommendation": "Require a string and an own group key, or an array of exactly eight distinct valid numbers. Use the same canonical checks during replay.",
+        "evidence": [
+          "src/games/rl/rules.js:19",
+          "src/games/rl/rules.js:26",
+          "src/games/rl/rules.js:36",
+          "tests/games/rl.test.js:27"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node accepted [\"g1\"] as a spin. Reject it while keeping \"g1\" and sorted or unsorted sets of eight valid.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "bullseye",
+    "summary": "Fix the score jump on an overshooting win. Keep two taps by default and the optional third accuracy tap.",
+    "verdict": "fix",
+    "verified": [
+      "Reviewed old board migration, per-player speed caps, widest-circle fallback on older input and stored replay coordinates (rules.js:54–64,86–109,123–145, tests/games/bullseye.test.js:72,107,211,239).",
+      "The view uses press time, separates delayed online flight from impact audio and draws the committed landing. The rules validate aim ranges and score the coordinates. The server cannot verify physical tap timing, a known accepted tradeoff (src/core/games.js:31).",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "bullseye-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "An overshooting throw briefly subtracts points",
+        "problem": "Both score and gauge subtract the throw from an already capped total. A player at 6 who scores 3 to pass 7 appears to start at 4 during the winning animation.",
+        "recommendation": "Compute the previous score from the uncapped new total minus the throw. Clamp the gauge only after calculating both endpoints. Keep the displayed final total and accessible label consistent.",
+        "evidence": [
+          "src/games/bullseye/rules.js:105",
+          "src/games/bullseye/view.js:55",
+          "src/games/bullseye/view.js:59",
+          "src/games/bullseye/view.js:345"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node started X at 6 with goal 7. A throw at x=0.5, y=0.45 scored 3 for 9. The current view computes 7−3=4. Verify a 6-point start in both live and replay, including a five-point bull.",
+        "needsDecision": false
+      },
+      {
+        "key": "bullseye-02",
+        "priority": "low",
+        "kind": "gameplay",
+        "title": "Narrow custom rings can invalidate the computer’s intended hit",
+        "problem": "The AI offsets a ring’s inner radius with a fixed multiplier. With closely spaced but permitted boundaries that minimum can lie beyond the ring, so the actual result differs from the configured rate even with the accuracy circle off.",
+        "recommendation": "Keep the sampled radius inside the configured band, reserving a margin that shrinks with the available width.",
+        "evidence": [
+          "src/games/bullseye/rules.js:25",
+          "src/games/bullseye/ai.js:23",
+          "src/games/bullseye/ai.js:28"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node set board=16, mid=15, bull=14. Normal with a 0.25 random draw selected the inner ring but landed 15.84 away, scoring one point. Check all three zones at narrow and ordinary settings.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "echo",
+    "summary": "Separate watching from responding, and review how online attempts expose future steps.",
+    "verdict": "fix",
+    "verified": [
+      "Reviewed same-pattern prefixes, repeated attempts, legacy per-player sequences, streak-free level advancement, AI pass rates, sound offsets and replay (rules.js:13–36,55–57, ai.js:6–15, view.js:125–142, tests/games/echo.test.js:13–64).",
+      "A local fixture used newOnlineMatch and inspected its public state. It did not connect to a server.",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "echo-01",
+        "priority": "high",
+        "kind": "validation",
+        "title": "The initial online record contains future patterns",
+        "problem": "The AI-facing view omits the pattern, but the online match record includes the entire base sequence before Play pattern. The server can compare the submitted sequence, while the once-only viewing restriction uses local storage. Future levels are available before either player reaches them. The code does not hold Echo back from Find Match. Live eligibility and any effect on competitive games are unverified.",
+        "recommendation": "Decide how much trust is acceptable for competitive play. For stricter play, keep future steps server-side, release the current prefix at attempt start and track that start across reconnects. Preserve the existing public replay of completed attempts.",
+        "evidence": [
+          "src/games/echo/rules.js:15",
+          "src/games/echo/rules.js:20",
+          "src/games/echo/rules.js:38",
+          "src/core/records.js:38",
+          "src/core/records.js:227",
+          "src/games/echo/view.js:37",
+          "src/games/echo/view.js:60",
+          "src/core/games.js:31"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node newOnlineMatch with only Echo produced state.squares[0].mini.base of length 10 before level one, which uses four. Check a fresh record, Daily reconnect, prior completed replay and the old client path.",
+        "needsDecision": true
+      },
+      {
+        "key": "echo-02",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Taps count while the pattern is still playing",
+        "problem": "Pads become live as soon as playback starts. The pointer handler appends taps without testing playEnd. Players can follow the lights in real time or lose an attempt by tapping during the watch phase. The separate click action does nothing for keyboard activation.",
+        "recommendation": "Gate input until the watch phase ends, including after redraw. Route keyboard activation through the same check and avoid double counting pointer clicks.",
+        "evidence": [
+          "src/games/echo/view.js:64",
+          "src/games/echo/view.js:76",
+          "src/games/echo/view.js:108",
+          "src/games/echo/view.js:145",
+          "src/games/echo/view.js:161",
+          "src/games/echo/meta.js:9"
+        ],
+        "confidence": "likely",
+        "verification": "Source trace. On a phone, tap before the first light, halfway through and just after the hand icon. Only the last tap should count. Repeat with reduced motion, a keyboard and restored play.",
+        "needsDecision": false
+      },
+      {
+        "key": "echo-03",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Hard can repeat the same failed attempt",
+        "problem": "The Hard cache holds the sampled pass or fail decision and failure step. Echo’s AI view contains only levels and settings. A miss leaves that key unchanged, so repeated attempts at the same level can fail at the same step until something else changes.",
+        "recommendation": "Cache pass probabilities only and sample the outcome anew for each attempt, without revealing the target to the strategy.",
+        "evidence": [
+          "src/games/echo/ai.js:14",
+          "src/games/echo/rules.js:39",
+          "src/core/ai.js:256",
+          "src/core/ai.js:271",
+          "src/core/ai.js:274",
+          "src/core/ai.js:267"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node cpuMove at level four in a single-square fixture. A 0.98 draw failed on the last step. A 0.03 draw failed there again, but the same 0.03 draw with the cache disabled won. Repeat while the opponent plays elsewhere.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "plinko",
+    "summary": "Keep shared slot markers, seven-slot reset and deterministic bounce replay. Correct overshoot totals in the final tile.",
+    "verdict": "fix",
+    "verified": [
+      "Reviewed the six-row path, bonus relocation and turn-independent slot locks, as well as the old single-bin migration (rules.js:44–78, src/core/minis.js:34–40, tests/games/plinko.test.js:64–113).",
+      "The computer considers open slots and bonus values. The full view disables used slots and uses the recorded path to time peg and bin sounds (ai.js:114–138, view.js:87–93,119–128).",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "plinko-01",
+        "priority": "low",
+        "kind": "bug",
+        "title": "The final tile caps the winning score at the goal",
+        "problem": "The tile clamps both the progress width and the printed score. A win above the target shows a smaller number than the rules, accessible label and opened review.",
+        "recommendation": "Clamp the bar width only. Print the stored point total, including an overshoot. Preserve the approved slot layout.",
+        "evidence": [
+          "src/games/plinko/rules.js:71",
+          "src/games/plinko/view.js:91",
+          "src/games/plinko/view.js:107",
+          "src/games/plinko/view.js:108",
+          "src/ui/board.js:140"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node with seed Astra1, X at 11, target 12, slot 4 and alternating right/left landed a 5 for 16. The tile expression prints 12. Compare the review and tile at exact and overshooting wins.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "pong",
+    "summary": "Keep the perspective flick and committed bounce. Validate the speed interval and separate cup success from winning the square.",
+    "verdict": "fix",
+    "verified": [
+      "Source review covered short and sideways flick rejection, pointer cancellation, immediate boundary release, separate racks, rim decisions, deterministic replay and sound timing (rules.js:17–44,109–125,153–164, view.js:65–110,306–338, tests/games/pong.test.js:90–141,197).",
+      "The computer aims at standing cups and on Hard also tests positions between cups. Server rules derive scatter, rim bounce and scoring from the submitted aim and power.",
+      "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
+    ],
+    "findings": [
+      {
+        "key": "pong-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "Allowed speed settings can collapse the flick range",
+        "problem": "Admin accepts a short-throw speed above the maximum-throw speed. The denominator then falls back to 0.05 px/ms, turning most flicks into minimum or maximum power.",
+        "recommendation": "Validate the pair together before saving and provide a safe interpretation for older reversed ranges. Preserve valid settings.",
+        "evidence": [
+          "src/games/pong/meta.js:19",
+          "src/games/pong/meta.js:20",
+          "src/games/pong/rules.js:155",
+          "src/core/tune.js:28"
+        ],
+        "confidence": "confirmed",
+        "verification": "Node set flickMin=1.5, flickMax=0.6. At speeds 0.6, 1.5, 1.525 and 1.55, pongFlick produced power 0, 0, 0.5 and 1 respectively. Also cover equal bounds and a valid custom range.",
+        "needsDecision": false
+      },
+      {
+        "key": "pong-02",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "A single cup is valued as a whole-square win",
+        "problem": "The default turn ends after one throw, but the AI passes its chance of sinking any cup as q even when three cups remain. The shared chooser uses q as a chance of claiming the square immediately. This can crowd out better match moves.",
+        "recommendation": "With Go again off, report zero immediate win chance until only one cup remains. Estimate the full sequence when extra throws are enabled. Keep the sampled cup odds for choosing the aim point.",
+        "evidence": [
+          "src/games/pong/ai.js:29",
+          "src/games/pong/ai.js:39",
+          "src/games/pong/rules.js:42",
+          "src/games/pong/rules.js:43",
+          "src/core/ai.js:183"
+        ],
+        "confidence": "confirmed",
+        "verification": "Source trace. Compare a fresh rack with one remaining cup and verify the aim stays legal while the immediate win estimate changes. Repeat under both streak settings.",
+        "needsDecision": false
+      }
+    ]
+  }
+]

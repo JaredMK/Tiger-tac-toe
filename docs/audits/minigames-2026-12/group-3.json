@@ -1,0 +1,781 @@
+[
+  {
+    "id": "war",
+    "verdict": "improve",
+    "summary": "Keep the single Flip action and the two score rows. A winning war can animate a round the player already earned.",
+    "verified": [
+      "Checked the dealer comparison, separate decks, refill, private record, optional streak and Super Chaos one-flip path against tests/games/war.test.js.",
+      "The AI has one legal action. The tile uses only the last public pair and scored rounds. The replay and sounds both follow warPlan."
+    ],
+    "findings": [
+      {
+        "key": "war-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Animate only the rounds actually added",
+        "problem": "At two rounds out of three, winning a war worth two caps the tally at three, but the view sends tokens into both the second and third pips and schedules two dings.",
+        "recommendation": "Keep the stated war value. Carry the pre-flip score or credited amount in the flash and use the actual increase for token flights and dings.",
+        "evidence": [
+          "src/games/war/rules.js:56",
+          "src/games/war/rules.js:70",
+          "src/games/war/view.js:54",
+          "src/games/war/view.js:111"
+        ],
+        "confidence": "confirmed",
+        "verification": "Engine fixture with X on two, tied sevens and then ace over two returned gain 2 and wins.X 3. Replay it and check that only pip three fills. Also check a war from zero.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "shut",
+    "verdict": "fix",
+    "summary": "The standard six-tile box works. Some allowed dice thresholds can leave both boxes impossible to finish.",
+    "verified": [
+      "Replayed legal flips for both players and enumerated all possible next totals at two allowed settings.",
+      "Reviewed tile selection, roll and flip timing, timeout drop, AI tables and both rails in tests/games/shut.test.js and the view."
+    ],
+    "findings": [
+      {
+        "key": "shut-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "Prevent unwinnable one-die settings",
+        "problem": "With a threshold of zero, two dice can never make a remaining 1. With seven tiles and a threshold of seven, one die can never make a remaining 7. Both players can end in the same dead end, even in practice.",
+        "recommendation": "Restrict new settings to thresholds that keep every tile reachable. For existing squares, fall back to the other dice count when no total can move. Use the same rule for the computer and dice shown.",
+        "evidence": [
+          "src/games/shut/meta.js:15",
+          "src/games/shut/meta.js:16",
+          "src/games/shut/rules.js:22",
+          "src/games/shut/rules.js:48",
+          "src/games/shut/ai.js:33",
+          "src/games/shut/view.js:67"
+        ],
+        "confidence": "confirmed",
+        "verification": "With four tiles and oneDie 0, flip 2+3 then 4 for each player. With seven tiles and oneDie 7, flip 1+2+3, 4+5, then 6. The engine accepted both sequences and shutWays returned no choice for any next total.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "combo",
+    "verdict": "fix",
+    "summary": "Keep the goal boxes. The first lead calculation can stall the board, and held dice can carry to another turn.",
+    "verified": [
+      "Checked sorted dice, hold masks, final-roll auto-claim, timeout and older replay timing against tests/games/combo.test.js.",
+      "Measured cold needs calls in Node at the defaults and at the setting of six categories with four rolls. Reviewed the existing difficulty results in docs/ai-levels.md:57."
+    ],
+    "findings": [
+      {
+        "key": "combo-01",
+        "priority": "medium",
+        "kind": "performance",
+        "title": "Keep the full dice search off the board render",
+        "problem": "The lead indicator calls needs, which builds exact tables for combinations of future claims synchronously on first use. An uncached calculation took 549 ms at defaults and 1,151 ms at six categories and four rolls in this workspace. Device timings will vary.",
+        "recommendation": "Use a cheap public comparison for the existing lead indicator or prepare the exact table off the rendering thread. Keep the full strategy for Hard.",
+        "evidence": [
+          "src/ui/board.js:82",
+          "src/games/combo/ai.js:27",
+          "src/games/combo/ai.js:112"
+        ],
+        "confidence": "confirmed",
+        "verification": "In a fresh process call needs on a new square, then repeat on the warm cache. Profile the first board render separately on a phone.",
+        "needsDecision": false
+      },
+      {
+        "key": "combo-02",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Clear holds when a turn ends",
+        "problem": "Holds are stored by square, player and roll number. A player can hold a die, claim directly, then visit again after the opponent chooses a different square. The next first roll matches the old key and inherits the old hold.",
+        "recommendation": "Clear the draft on a claim, timeout, or new first roll. Keep it during redraws and isolate replay input from live holds.",
+        "evidence": [
+          "src/games/combo/view.js:26",
+          "src/games/combo/view.js:29",
+          "src/games/combo/view.js:78",
+          "src/games/combo/view.js:162",
+          "src/games/combo/rules.js:69"
+        ],
+        "confidence": "confirmed",
+        "verification": "Using the Node view fixture, held die 0 on 2-2-2-3-4, claimed three alike and rendered another first roll for X, 3-4-5-6-6. Die 0 was still marked held. Check an intervening move elsewhere and the optional bonus turn.",
+        "needsDecision": false
+      },
+      {
+        "key": "combo-03",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Warn about requiring five alike in one roll",
+        "problem": "The allowed six-category goal requires five alike. With one roll per turn that occurs on only 6 of 7,776 possible rolls, an average wait of 1,296 turns per player for that category alone.",
+        "recommendation": "Warn when selecting this combination or disallow it for new deals. Keep the default of three categories and two rolls.",
+        "evidence": [
+          "src/games/combo/meta.js:19",
+          "src/games/combo/meta.js:20",
+          "src/games/combo/rules.js:29",
+          "src/games/combo/rules.js:37",
+          "src/games/combo/rules.js:72"
+        ],
+        "confidence": "confirmed",
+        "verification": "Count the six uniform outcomes among 6⁵ ordered results and verify that a sixth claim cannot duplicate a previous category.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "bglite",
+    "verdict": "fix",
+    "summary": "A timed-out roll can still be used if the other player visits a different square.",
+    "verified": [
+      "Checked bar priority, maximum dice use, version-specific bearing off, temporary steps, undo, hit and bearing-off cues, and the miniature.",
+      "Compared tests/games/bglite.test.js:120 with a full timeout followed by a move elsewhere. The existing test covers the opponent rolling on the same square."
+    ],
+    "findings": [
+      {
+        "key": "bglite-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Discard unused dice on timeout",
+        "problem": "After a roll times out, the board passes play without clearing the dice. The opponent can replace them by rolling here. If the opponent plays elsewhere, the original player returns with the expired roll and cannot roll fresh.",
+        "recommendation": "Clear that player’s unspent dice during timeout without submitting steps. Leave already committed historical steps intact. Reset any local draft tied to that roll.",
+        "evidence": [
+          "src/core/board.js:42",
+          "src/core/board.js:66",
+          "src/games/bglite/rules.js:76",
+          "src/games/bglite/rules.js:160",
+          "src/games/bglite/view.js:217",
+          "tests/games/bglite.test.js:120"
+        ],
+        "confidence": "confirmed",
+        "verification": "Ran newMatch, rolled double fours as X, ended the flash, timed out, and played War as O elsewhere. X’s new roll was rejected and an old die moved a piece from 1 to 5.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "scc",
+    "verdict": "keep",
+    "summary": "The dice set themselves aside in order and players choose when to bank cargo. The two totals below the boats give the board enough information.",
+    "verified": [
+      "Checked incomplete crew, reroll and Keep, final roll, optional extra turn and timeout stop against tests/games/scc.test.js and src/games/scc/rules.js:85.",
+      "Reviewed dice timing, pending versus banked cargo, sounds, replay and AI keep thresholds. The near tie between Hard and Normal is documented in docs/ai-levels.md:59 and fits the small decision space."
+    ],
+    "findings": []
+  },
+  {
+    "id": "rps",
+    "verdict": "improve",
+    "summary": "Keep random house throws at every difficulty. The optional hidden-pick mode misattributes some losses.",
+    "verified": [
+      "Checked tie repeats, optional win streaks, old deck removal, side-specific secret handling, private replay suppression and the public score rows.",
+      "Reproduced a player-set paper beating rock. Reviewed tests/games/rps.test.js and the three sound outcomes."
+    ],
+    "findings": [
+      {
+        "key": "rps-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Credit the opponent’s hidden throw in the move description",
+        "problem": "In pick mode the arena distinguishes a player’s choice from a house throw, but the loss description always calls it the house’s throw.",
+        "recommendation": "Use the revealed picked flag to credit the opponent or simply name the winning gesture. Keep the next hidden choice out of the description.",
+        "evidence": [
+          "src/games/rps/rules.js:40",
+          "src/games/rps/rules.js:58",
+          "src/games/rps/rules.js:62",
+          "src/games/rps/view.js:68",
+          "src/games/rps/view.js:90"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set throws to pick. X set paper and O played rock. The engine reported picked true and lose. Compare the move description with the arena for that case and a random house loss.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "poker",
+    "verdict": "fix",
+    "summary": "At defaults the score table matches the card play and the tile shows both totals. Custom payouts can contradict Help or disable scoring entirely.",
+    "verified": [
+      "Checked hand ranking, held Deal, redraw, timeout keeping all five cards, AI discard masks and replay timings against tests/games/poker.test.js.",
+      "Applied the allowed zero-payout settings and inspected the resulting points table. Checked how src/ui/explainer.js builds list entries."
+    ],
+    "findings": [
+      {
+        "key": "poker-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "Reject a payout table with no scoring hands",
+        "problem": "Every hand value accepts zero. The target is always positive and the square has no other ending. Saving all zeroes leaves every possible hand worth zero forever.",
+        "recommendation": "Validate the combined payout table before saving and dealing. Provide a defined recovery for already dealt impossible tables.",
+        "evidence": [
+          "src/games/poker/meta.js:19",
+          "src/games/poker/meta.js:27",
+          "src/games/poker/rules.js:23",
+          "src/games/poker/rules.js:59",
+          "src/games/poker/rules.js:65",
+          "src/core/tune.js:34"
+        ],
+        "confidence": "confirmed",
+        "verification": "setTune accepted eight zero payouts. pokPoints returned zero for all nine outcomes including Nothing, and a suited A–5 scored zero. Preserve individual zero payouts when another category scores.",
+        "needsDecision": false
+      },
+      {
+        "key": "poker-02",
+        "priority": "medium",
+        "kind": "clarity",
+        "title": "Show the dealt hand values in Help",
+        "problem": "The explainer list hardcodes the default points, while settlement and Hard strategy use the custom table. A changed pair value can alter discard decisions.",
+        "recommendation": "Interpolate each hand value from the square’s settings in the list and support the same placeholders in text overrides.",
+        "evidence": [
+          "src/games/poker/meta.js:10",
+          "src/games/poker/rules.js:23",
+          "src/ui/explainer.js:86",
+          "src/games/poker/ai.js:109"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set a pair to three, deal a new square, compare its pair payout with Help, then revisit an older one-point square. The current list always says Pair (1) under the built-in copy.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "t31",
+    "verdict": "keep",
+    "summary": "Keep the public deck and discard on the tile. Thirty points is a practical default for the three-card race.",
+    "verified": [
+      "After X drew from the deck, O’s public view contained only O’s hand and the public record hid the drawn card. Checked same-phone exclusion, version-one redeals, private records and reveal on claim.",
+      "Reviewed the single-suit tally, discard taps, timeout return, card sounds and hidden-hand AI in tests/games/t31.test.js and the view. CLAUDE.md:68 documents longer games and unfinished trials at 31."
+    ],
+    "findings": []
+  },
+  {
+    "id": "rummy",
+    "verdict": "improve",
+    "summary": "Keep public meld counts and private cards. The explainer should describe the ranks actually in the shortened deck.",
+    "verified": [
+      "Verified a deck take as X omitted the new card and X’s hand from O’s publicMini. Checked stale version handling, private side merge, hand controls, deck recycling, timeout discard and meld sounds.",
+      "Reviewed disjoint meld selection, unseen-card strategy, meld pips and tests/games/rummy.test.js. The default eight-rank deck contains only aces through eights."
+    ],
+    "findings": [
+      {
+        "key": "rummy-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Explain which runs the shortened deck allows",
+        "problem": "Help says an ace can be low or high. The default deck has no queens or kings, so only the low ace run is possible. Knowing that no nine will come also matters when keeping a seven and eight.",
+        "recommendation": "State the dealt rank range. Only mention Q–K–A for a full deck, and explain that the two melds cannot reuse cards.",
+        "evidence": [
+          "src/games/rummy/meta.js:9",
+          "src/games/rummy/meta.js:20",
+          "src/games/rummy/rules.js:30",
+          "src/games/rummy/rules.js:35",
+          "src/games/rummy/rules.js:55"
+        ],
+        "confidence": "confirmed",
+        "verification": "Inspected rmyDeck(8) and found A and 2–8. Compare Help for 5, 8 and 13 ranks with the actual deck.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "claw",
+    "verdict": "fix",
+    "summary": "The shared cabinet needs to keep moving during long turns and replenish before the next player aims.",
+    "verified": [
+      "Checked the sweep, grip and slip calculations, old case conversion, drop and pointer-cancel paths, replay motor cues and AI crossings.",
+      "Compared the public shelf with the tile and reproduced an empty cabinet using allowed settings. Reviewed tests/games/claw.test.js."
+    ],
+    "findings": [
+      {
+        "key": "claw-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Keep the claw moving beyond 75 seconds",
+        "problem": "An untimed turn, or returning to a Daily square after a long pause, can leave the claw permanently stationary. Both drawing and Drop clamp the elapsed sweep at step 9,000. The loop keeps requesting frames.",
+        "recommendation": "Restart a bounded sweep at a controlled transition or support continuous motion using a bounded replay representation. Reset on a new match or resumed session without changing an already sent drop.",
+        "evidence": [
+          "src/games/claw/rules.js:22",
+          "src/games/claw/view.js:36",
+          "src/games/claw/view.js:41",
+          "src/games/claw/view.js:256",
+          "src/games/claw/view.js:362"
+        ],
+        "confidence": "confirmed",
+        "verification": "At 120 steps per second the expression returns 9,000 at both 75 and 95 seconds. Check a no-limit turn after 80 seconds and after backgrounding. Confirm the tap matches the moving claw in replay.",
+        "needsDecision": false
+      },
+      {
+        "key": "claw-02",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Refill the cabinet before asking for a drop",
+        "problem": "Higher prize goals can exhaust the case while the game is still open. The next player gets an empty case and the rules secretly deal targets only after Drop. The AI also has no prize to aim for.",
+        "recommendation": "Refill after the last nonwinning prize is awarded and show the new layout when its replay finishes. Restore already-empty active cases before accepting a new aim.",
+        "evidence": [
+          "src/games/claw/rules.js:83",
+          "src/games/claw/rules.js:101",
+          "src/games/claw/rules.js:110",
+          "src/games/claw/ai.js:35",
+          "src/games/claw/view.js:248"
+        ],
+        "confidence": "confirmed",
+        "verification": "With seed empty, goal 4, prizes 4, grip at 100 and slip at zero, five alternating grabs at steps 0, 0, 0, 158 and 421 left an empty case at X 3, O 2.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "duck",
+    "verdict": "fix",
+    "summary": "The secret shared pond and boot reveal work at defaults. Admin settings can create a pond with no points.",
+    "verified": [
+      "Reviewed pond taps, hidden values, remaining-duck tile, refill cues, no-choice AI and the older separate-pond path against tests/games/duck.test.js.",
+      "Played all 12 slots after setting the five prize counts to zero. Verified the result again after refill."
+    ],
+    "findings": [
+      {
+        "key": "duck-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "Prevent a permanent all-boot pond",
+        "problem": "The prize counts each allow zero. Unfilled slots become boots, even when the configured boot count is lower. No hook can score and each refill repeats that mix.",
+        "recommendation": "Check the resulting pond before saving and dealing. Require at least one scoring duck, show the effective counts after padding or truncation, and recover already dealt zero-value ponds.",
+        "evidence": [
+          "src/games/duck/meta.js:22",
+          "src/games/duck/meta.js:27",
+          "src/games/duck/rules.js:22",
+          "src/games/duck/rules.js:47",
+          "src/games/duck/rules.js:53",
+          "src/games/duck/rules.js:65"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set v1 through v5 to zero. The engine dealt 12 boots, left the score 0–0 after all 12 hooks and refilled with 12 more boots.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "pusher",
+    "verdict": "fix",
+    "summary": "Keep the shared shelf and the first coin to reach the target. Slow physics settings can cause the server to reject a valid Speed move.",
+    "verified": [
+      "Reviewed real-time drop scheduling, dry-run and replay physics, side losses, ownership, star scoring, AI planning, older shelf conversion and tests/games/pusher.test.js.",
+      "Compared accepted tap logs with onlineCheck and checked the same mover returning after a different square."
+    ],
+    "findings": [
+      {
+        "key": "pusher-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "Separate the last tap from automatic settling in time checks",
+        "problem": "The client speeds up automatic settling while the server compares the full unaccelerated simulation to elapsed turn time. With slow configured physics, a legitimate Speed-mode move can arrive too early and be rejected.",
+        "recommendation": "Validate the real-time input span through the last tap actually played. Simulate the rest authoritatively for scoring without charging the user its animation time. Keep the existing early-win behavior.",
+        "evidence": [
+          "src/games/pusher/view.js:44",
+          "src/games/pusher/view.js:152",
+          "src/games/pusher/rules.js:210",
+          "src/core/verify.js:56",
+          "src/core/timer.js:109",
+          "functions/index.js:1497"
+        ],
+        "confidence": "confirmed",
+        "verification": "With seed ps3, pace 0.5, period 4, ph 0, dp 500 and steps [0,12,24], pushRunMs gave 8,833 ms. At 5,600 ms, enough for 800 ms of taps and the remaining settle at 2×, onlineCheck returned fast. applyMove accepted the log.",
+        "needsDecision": false
+      },
+      {
+        "key": "pusher-02",
+        "priority": "low",
+        "kind": "bug",
+        "title": "Count separate visits by the same player as separate turns",
+        "problem": "The turn tally increments only if the last mover on this shelf was different. With extra turns off, X can use the shelf twice with O playing elsewhere between visits and still have just one recorded turn. Scoring uses a separate counter.",
+        "recommendation": "Use the actual bonus-turn state or remove the unused tally after checking record consumers.",
+        "evidence": [
+          "src/games/pusher/rules.js:239",
+          "src/games/pusher/rules.js:240",
+          "src/games/pusher/rules.js:241",
+          "src/games/pusher/rules.js:250"
+        ],
+        "confidence": "confirmed",
+        "verification": "Applied two separate X drops with bonus turns off. Both yielded continue without again, moves.X became 2 and turns.X stayed 1. Test the same sequence with a real bonus and a timeout.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "wtiles",
+    "verdict": "fix",
+    "summary": "The board and private racks support word play well. Four swaps by one player can end the square before the opponent plays here.",
+    "verified": [
+      "Reviewed premium squares, word and cross-word validation, 7×7 and 11×11 boards, private racks, zoom and pan, draft points, replay and tile totals.",
+      "Reproduced a one-sided claim with the engine and checked the alternating swaps test in tests/games/wtiles.test.js:149."
+    ],
+    "findings": [
+      {
+        "key": "wtiles-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "Require both players to contribute the advertised two swaps",
+        "problem": "The counter tracks four swaps anywhere in this square since the last word. A leader can swap four times while the opponent plays other squares and claim this one. Help promises two swaps per side. Even on an empty playable board the result can say there was no room.",
+        "recommendation": "Track swaps separately by side and reset both counts on a word. End when each has swapped at least twice. Retain the higher-score win and tied reset. Describe the actual swap condition in the result and handle older aggregate counts conservatively.",
+        "evidence": [
+          "src/games/wtiles/meta.js:9",
+          "src/games/wtiles/rules.js:211",
+          "src/games/wtiles/rules.js:213",
+          "src/games/wtiles/rules.js:225",
+          "src/games/wtiles/view.js:154",
+          "src/games/wtiles/view.js:167",
+          "tests/games/wtiles.test.js:149"
+        ],
+        "confidence": "confirmed",
+        "verification": "In a match with Word Tiles seeded word-swap, X placed ANTAE on cells 60–64 for six and then swapped four times. O played War between each visit. X won with five plays to O’s zero. Retest a 3–1 split and swaps interrupted by a word.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "snake",
+    "verdict": "fix",
+    "summary": "Both scores stay visible and the replay logs account for food given away. Leaving during the opening pause can award an unseen point.",
+    "verified": [
+      "Reviewed swipe, tap and turn queue behavior, bombs, server replay, older targets, live sounds and Super Chaos combined scores against the rules and view tests.",
+      "Replayed the first tick for two seeded deals and checked the visibility handler’s ready and end phases."
+    ],
+    "findings": [
+      {
+        "key": "snake-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Avoid moving the snake during the ready pause on backgrounding",
+        "problem": "The first 600 ms are a ready pause. Hiding the page then forces a tick to build a valid run. Food can occupy that first cell, so the forced tick can even award the square to the opponent.",
+        "recommendation": "Handle a zero-tick interruption explicitly without moving or scoring. Preserve the agreed turn cost for a started run and ensure the replay shows the same outcome.",
+        "evidence": [
+          "src/games/snake/view.js:36",
+          "src/games/snake/view.js:115",
+          "src/games/snake/view.js:605",
+          "src/games/snake/rules.js:50",
+          "src/games/snake/rules.js:95",
+          "src/games/snake/rules.js:129",
+          "src/games/snake/rules.js:336"
+        ],
+        "confidence": "confirmed",
+        "verification": "With seed a37 and O on 29, ran the exact first tick used by stopRun and applied snakeResult. O received the winning point. Seed a18 awarded X one point. Test hiding immediately after Start and after a real tick.",
+        "needsDecision": false
+      },
+      {
+        "key": "snake-02",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Send a completed run before the online clock expires",
+        "problem": "The 700 ms early cutoff is checked only during play. A winning tick with 750 ms left enters a 900 ms pause, so the phone can trigger timeout before submitting the win. Backgrounding during the end phase also skips the flush.",
+        "recommendation": "Submit the final log immediately on a tight deadline or when the page hides, keeping the local ending visible and guarding against a second submission.",
+        "evidence": [
+          "src/games/snake/rules.js:26",
+          "src/games/snake/view.js:94",
+          "src/games/snake/view.js:110",
+          "src/games/snake/view.js:605",
+          "src/ui/clock.js:102"
+        ],
+        "confidence": "likely",
+        "verification": "Use a controlled clock to trigger a winning tick at 750 ms remaining. The current timing puts submission 150 ms past the deadline before network time. Also hide during the final animation.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "swarm",
+    "verdict": "fix",
+    "summary": "The ship controls and weighted scoring are clear. The saved attempt can be too short to restore after a quick reload.",
+    "verified": [
+      "Reviewed drag and keyboard input, weighted hits, event sounds, duration checks, saved attempts, replay and both progress bars in the game and UI tests.",
+      "Reconstructed the initial persisted run from swarmStart and swarmResult. The checker rejected its zero-step result."
+    ],
+    "findings": [
+      {
+        "key": "swarm-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Avoid resubmitting an empty saved flight",
+        "problem": "Start immediately saves a zero-step flight. Until the next save more than half a second later, an abrupt reload can restore this invalid move. Resume tries to submit it once even though the engine requires at least one step.",
+        "recommendation": "Skip zero-step saves or ignore them on restore. Preserve valid interrupted flights, and ensure the final state is saved before the 700 ms ending animation.",
+        "evidence": [
+          "src/games/swarm/view.js:44",
+          "src/games/swarm/view.js:58",
+          "src/games/swarm/view.js:77",
+          "src/games/swarm/view.js:109",
+          "src/games/swarm/view.js:450",
+          "src/games/swarm/rules.js:120"
+        ],
+        "confidence": "confirmed",
+        "verification": "swarmResult on the initial state produced zero steps and swarmCheck returned bad. Reload before the first periodic save, during the ending and after a valid save. Confirm one valid submission or a usable Start button.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "bricks",
+    "verdict": "fix",
+    "summary": "Keep the centered shared wall and dashed gaps. Two optional configurations can mislead the computer or the player.",
+    "verified": [
+      "Reviewed paddle controls, replay and sound timing, target allocation, legacy walls, ownership and the separate-wall tile against the game and UI tests.",
+      "Compared the Hard choice with the winner returned by applying that exact run. Also counted actual targets on a small wall."
+    ],
+    "findings": [
+      {
+        "key": "bricks-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Teach the computer who won a shared-wall clear",
+        "problem": "When breaking the opponent’s bricks is enabled, either side can win during a run. The AI assigns a win probability of one to every clear, even when it gives away the square. That can distort the main board choice.",
+        "recommendation": "Use the simulated winner when calculating q and qLose. Keep the recorded run and the wall physics unchanged.",
+        "evidence": [
+          "src/games/bricks/ai.js:14",
+          "src/games/bricks/ai.js:15",
+          "src/games/bricks/rules.js:163",
+          "src/games/bricks/rules.js:229",
+          "src/games/bricks/rules.js:317",
+          "src/core/ai.js:183"
+        ],
+        "confidence": "confirmed",
+        "verification": "With rows 2, cols 3, targets 5 and theirs break, seed b10, used one RNG for the deal and Hard move. The AI returned q 1 and end clear. Applying it as X awarded O the square with note gift.",
+        "needsDecision": false
+      },
+      {
+        "key": "bricks-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Show the number of targets that actually fit",
+        "problem": "The shared wall caps targets to available mirrored positions. Help substitutes the requested count, so it can promise five targets while the player sees one.",
+        "recommendation": "Use the dealt count in Help, preview the effective maximum in settings and retain the existing centered shared-wall tile.",
+        "evidence": [
+          "src/games/bricks/meta.js:10",
+          "src/games/bricks/meta.js:12",
+          "src/games/bricks/rules.js:54",
+          "src/games/bricks/rules.js:58",
+          "src/games/bricks/view.js:464",
+          "src/ui/explainer.js:75"
+        ],
+        "confidence": "confirmed",
+        "verification": "A shared 2×3 wall with five requested targets dealt one for each side. Check that the explainer agrees with the wall and its accessible description on both board types.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "muncher",
+    "verdict": "improve",
+    "summary": "The seven-second run and saved maze position support short visits. The rules can show a different goal from the one in play.",
+    "verified": [
+      "Reviewed maze layouts, buffered turns, wrapping tunnels, ghost points, position after capture or time, old boards, replay reconstruction, sounds and AI recovery.",
+      "Checked all four current layouts at a requested target of 120 and compared their actual targets with Help and the tile."
+    ],
+    "findings": [
+      {
+        "key": "muncher-01",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Use the effective maze goal in Help",
+        "problem": "A requested target above the dot count is lowered to fit the layout. The game and miniature use that lower value while Help continues to use the raw target. Help also describes power pellets even when their count is zero.",
+        "recommendation": "Resolve the in-square goal with munTarget and omit the pellet sentence when disabled. Explain in settings that the maze can limit the goal.",
+        "evidence": [
+          "src/games/muncher/meta.js:10",
+          "src/games/muncher/meta.js:18",
+          "src/games/muncher/meta.js:23",
+          "src/games/muncher/rules.js:99",
+          "src/games/muncher/view.js:437",
+          "src/games/muncher/view.js:509",
+          "src/ui/explainer.js:75"
+        ],
+        "confidence": "confirmed",
+        "verification": "At target 120, munTarget returned 92, 93, 87 and 91 across the four layouts. Compare Help with the HUD in each, including a pellet-free round.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "sniff",
+    "verdict": "fix",
+    "summary": "Shared play and the two-dog race use different clues. In local Race play the board can keep showing a tie after one dog moves ahead.",
+    "verified": [
+      "Reviewed the eight directions, old 5×5 migration, public trails, hidden treasures, AI memory, movement cues and simultaneous steps against tests/games/sniff.test.js.",
+      "Compared the board’s leader calculation before and after three legal steps, then with a fresh copy of the same position."
+    ],
+    "findings": [
+      {
+        "key": "sniff-01",
+        "priority": "medium",
+        "kind": "bug",
+        "title": "Refresh the lead after a Race step",
+        "problem": "The board caches the lead using fields that stay unchanged when a dog moves in Race. On a local board the same square object can keep its initial shading.",
+        "recommendation": "Include both dogs’ path lengths in the cache key, or invalidate the cached lead when a move lands. Keep the existing board treatment.",
+        "evidence": [
+          "src/games/sniff/rules.js:74",
+          "src/games/sniff/rules.js:97",
+          "src/games/sniff/ai.js:14",
+          "src/games/sniff/ai.js:20",
+          "src/core/board.js:187",
+          "src/ui/board.js:75",
+          "src/ui/board.js:132"
+        ],
+        "confidence": "confirmed",
+        "verification": "Deal Race with seed sniff-lead and call leader before moving. After X walks N, SW and W, the cached result is blank on every step. Recomputing on a copy gives X each time.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "headcount",
+    "verdict": "fix",
+    "summary": "The illustrated count prompt and number pad work together. Some custom crossings exceed the whole turn, and the normal online answer limit is hidden.",
+    "verified": [
+      "Reviewed target counts, lanes, stops, two-digit input, AI near misses, replay and the progress pips against the shared attention tests.",
+      "With seed att-headcount, the Daily clock showed 1:33 and the keypad was active when the server counted a correct answer as late. See snapshot-01."
+    ],
+    "findings": [
+      {
+        "key": "headcount-01",
+        "priority": "medium",
+        "kind": "validation",
+        "title": "Allow time to count and answer",
+        "problem": "With 30 targets, 15 decoys, an 8-second crossing and a 3-second gap, the crossing can run beyond the 120-second Daily attempt limit. The keypad stays disabled until it finishes.",
+        "recommendation": "Check the generated duration against the available attempt time before dealing. Warn on incompatible settings and reserve the 15 seconds needed to answer.",
+        "evidence": [
+          "src/games/headcount/rules.js:25",
+          "src/games/headcount/rules.js:64",
+          "src/games/headcount/rules.js:82",
+          "src/games/headcount/rules.js:85",
+          "src/games/headcount/view.js:45",
+          "src/ui/attention.js:65",
+          "src/core/timer.js:231"
+        ],
+        "confidence": "confirmed",
+        "verification": "With both level-one count ranges fixed at those maxima, seed slow-headcount produced a 123,926 ms round. Recheck both Daily and 30-second turns.",
+        "needsDecision": false
+      },
+      {
+        "key": "headcount-02",
+        "priority": "low",
+        "kind": "clarity",
+        "title": "Distinguish similar creatures without relying solely on colour",
+        "problem": "In all three level-three pairings, the target and decoy use the same drawing with different fills. Players with poor colour discrimination can struggle to tell them apart in motion.",
+        "recommendation": "Try a small second distinction such as the spot pattern. Keep the similar silhouettes and compare difficulty on a phone before adopting it.",
+        "evidence": [
+          "src/games/headcount/rules.js:23",
+          "src/games/headcount/view.js:24",
+          "src/games/headcount/view.js:25",
+          "src/games/headcount/view.js:60"
+        ],
+        "confidence": "proposal",
+        "verification": "Compare all target and decoy pairs at game size in greyscale and with colour-vision filters.",
+        "needsDecision": true
+      }
+    ]
+  },
+  {
+    "id": "flash",
+    "verdict": "fix",
+    "summary": "The card rhythm and delayed question work well. The answer choices give away information, and long custom sequences can use the whole turn.",
+    "verified": [
+      "Checked count questions, repeated cards, hidden options, four answer buttons, AI wrong picks, ticks and result replay against tests/games/flash.test.js.",
+      "With seed att-flash, choices were still enabled and the Daily clock showed 1:43 when the answer became late. See snapshot-01."
+    ],
+    "findings": [
+      {
+        "key": "flash-01",
+        "priority": "medium",
+        "kind": "gameplay",
+        "title": "Vary which counts appear beside the answer",
+        "problem": "The generator requires a positive count and at least two distinct shapes and colours. It always includes both adjacent counts, so the smallest and largest of four options are never correct. Sometimes the choices alone identify the answer.",
+        "recommendation": "Vary the direction and size of the near misses so all four sorted positions can be right across rounds. Keep one correct choice and three different alternatives.",
+        "evidence": [
+          "src/games/shared/attention.js:38",
+          "src/games/shared/attention.js:45",
+          "src/games/shared/attention.js:48",
+          "src/games/shared/attention.js:52",
+          "src/games/flash/view.js:36"
+        ],
+        "confidence": "confirmed",
+        "verification": "In the first X round of a Flash match with seed att-flash, choices are 3, 5, 0 and 4. Only 4 has both neighbours. Check the rank of the true count across fixed test deals.",
+        "needsDecision": true
+      },
+      {
+        "key": "flash-02",
+        "priority": "low",
+        "kind": "validation",
+        "title": "Keep the card sequence within a timed turn",
+        "problem": "At 12 cards and 3 seconds per card, choices unlock after 36.3 seconds. The optional 30-second turn can end before anyone can answer.",
+        "recommendation": "Check card count times duration plus the transition and answer window for each timed mode. Flag incompatible settings before dealing.",
+        "evidence": [
+          "src/games/flash/rules.js:10",
+          "src/games/shared/attention.js:114",
+          "src/core/timer.js:76",
+          "src/ui/attention.js:65"
+        ],
+        "confidence": "confirmed",
+        "verification": "Set n1 to 12 and ms1 to 3000. Verified attMs returns 36,300 and the game has no time extension.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "snapshot",
+    "verdict": "fix",
+    "summary": "Snapshot counts down the blank grid, then gives no warning about the separate deadline for submitting the pattern.",
+    "verified": [
+      "Checked pattern generation, cell limits, invalid and duplicate input, tap toggles, replay, answer sorting, AI slips and the hidden pre-Start grid.",
+      "Compared the Daily clock and server validation at the exact cutoff and one millisecond later in all four attention games."
+    ],
+    "findings": [
+      {
+        "key": "snapshot-01",
+        "priority": "high",
+        "kind": "bug",
+        "title": "Show the online answer deadline in all four attention games",
+        "problem": "The server can mark a correct answer late while the screen still allows it. After playback the limits are 20 seconds for Snapshot, 15 for Headcount, 12 for Flash and 10 for Shell Game. Daily displays the longer attempt clock. No-limit online games still enforce these windows.",
+        "recommendation": "Use the first server Start timestamp and playback length to show the remaining answer time near the controls. Respect an earlier turn deadline, preserve the connection allowance and handle expiry on resume. Keep local play unchanged.",
+        "evidence": [
+          "src/games/snapshot/view.js:47",
+          "src/ui/attention.js:45",
+          "src/ui/attention.js:65",
+          "src/ui/clock.js:32",
+          "src/core/timer.js:231",
+          "src/games/shared/attention.js:24",
+          "src/core/verify.js:71",
+          "functions/index.js:1497",
+          "src/ui/turnbar.js:31"
+        ],
+        "confidence": "confirmed",
+        "verification": "On square zero with seed att-snapshot, the correct answer passed 32,500 ms after Start. At 32,501 ms the rendered clock showed 1:28 and Submit was enabled. The server check converted that answer to a timeout. Repeat after reload.",
+        "needsDecision": false
+      }
+    ]
+  },
+  {
+    "id": "shell",
+    "verdict": "fix",
+    "summary": "The recorded shuffle and cup controls agree. Custom timing can exceed a turn. The online answer deadline needs the same treatment as Snapshot.",
+    "verified": [
+      "Reviewed the presets, independent cup paths, canvas and button positions, lift and slide sounds, optional extra turn, AI picks and hidden shuffle in tests/games/shell.test.js. The registry defaults to admin and holds this game out of Find Match.",
+      "With seed att-shell, the Daily clock showed 1:44 and cup buttons were enabled when the answer became late. See snapshot-01."
+    ],
+    "findings": [
+      {
+        "key": "shell-01",
+        "priority": "low",
+        "kind": "validation",
+        "title": "Leave time to choose a cup",
+        "problem": "A valid custom shuffle can last longer than a 30-second turn. Cup buttons only activate once it finishes.",
+        "recommendation": "Check actual shuffle duration plus the 10-second selection window against timed settings. Keep the standard presets.",
+        "evidence": [
+          "src/games/shell/meta.js:38",
+          "src/games/shell/meta.js:39",
+          "src/games/shell/rules.js:81",
+          "src/games/shell/rules.js:84",
+          "src/games/shell/rules.js:89",
+          "src/games/shell/view.js:151",
+          "src/core/timer.js:76"
+        ],
+        "confidence": "confirmed",
+        "verification": "With 40 adjacent swaps at 1,200 ms each, no acceleration and a 400 ms reveal, seed slow-shell gave 51,688 ms before selection.",
+        "needsDecision": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,915 @@
+{
+  "baseline": "ced56e5f0bada5116e48d030f82995653c9c3ce0",
+  "games": [
+    {
+      "id": "ttt",
+      "name": "Tic-Tac-Toe",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "c4",
+      "name": "Four in a Row",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "bs",
+      "name": "Sea Battle",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "wordle",
+      "name": "Five Letters",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "hangman",
+      "name": "Hangman",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "hex",
+      "name": "Hex",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "hilo",
+      "name": "Higher/Lower",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "snakes",
+      "name": "Snakes and Ladders",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "memory",
+      "name": "Find the Pair",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "candy",
+      "name": "Candy Race",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "bump",
+      "name": "Bump",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "coins",
+      "name": "Coin Flip",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "pig",
+      "name": "Risky Rolls",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "hunt",
+      "name": "Treasure Hunt",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "mastermind",
+      "name": "Codebreaker",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "bj",
+      "name": "21",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "bus",
+      "name": "Ride the Bus",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "rl",
+      "name": "Little Wheel",
+      "defaultRelease": "released",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "bullseye",
+      "name": "Bullseye",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "echo",
+      "name": "Echo",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "plinko",
+      "name": "Peg Drop",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "pong",
+      "name": "Cup Pong",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 1
+    },
+    {
+      "id": "trivia",
+      "name": "Trivia",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "oddone",
+      "name": "Odd One Out",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "dash",
+      "name": "Dash",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "lane",
+      "name": "Lane Rush",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "golf",
+      "name": "Mini Golf",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "pool",
+      "name": "Pool",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "bowling",
+      "name": "Bowling",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "craps",
+      "name": "Krabs",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "takeover",
+      "name": "Takeover",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "flood",
+      "name": "Flood",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "seating",
+      "name": "Seating",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "districts",
+      "name": "Districts",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "shelves",
+      "name": "Shelves",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "roads",
+      "name": "Roads",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "flap",
+      "name": "Flap",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "chopper",
+      "name": "Chopper",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "patterns",
+      "name": "Patterns",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "wheels",
+      "name": "Risky Spins",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "apple",
+      "name": "Apple Pick",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "dominoes",
+      "name": "Dominoes",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "scratch",
+      "name": "Scratch & Match",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "bingo",
+      "name": "Bingo",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 2
+    },
+    {
+      "id": "war",
+      "name": "War",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "shut",
+      "name": "Shut the Box",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "combo",
+      "name": "Dice Combo",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "bglite",
+      "name": "Backgammon Lite",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "scc",
+      "name": "Ship, Captain & Crew",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "rps",
+      "name": "Rock Paper Scissors",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "poker",
+      "name": "Poker Hands",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "t31",
+      "name": "Thirty-One",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "rummy",
+      "name": "Rummy Lite",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "claw",
+      "name": "Claw Machine",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "duck",
+      "name": "Hook-a-Duck",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "pusher",
+      "name": "Coin Pusher",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "wtiles",
+      "name": "Word Tiles",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "snake",
+      "name": "Snake",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "swarm",
+      "name": "Star Swarm",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "bricks",
+      "name": "Brick Break",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "muncher",
+      "name": "Muncher",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "sniff",
+      "name": "Sniff",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "headcount",
+      "name": "Headcount",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "flash",
+      "name": "Flash",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "snapshot",
+      "name": "Snapshot",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "shell",
+      "name": "Shell Game",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 3
+    },
+    {
+      "id": "skyhop",
+      "name": "Sky Hop",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "scoop",
+      "name": "Scoop Stack",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "pinball",
+      "name": "Pinball",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "piggy",
+      "name": "Pig",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "bridge",
+      "name": "Glass Bridge",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "reels",
+      "name": "Fruit Reels",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "homer",
+      "name": "Home Run Heroes",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "maze",
+      "name": "Maze Runner",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "split",
+      "name": "Shape Split",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "faces",
+      "name": "Mystery Face",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "mahjong",
+      "name": "Mahjong",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "pegs",
+      "name": "Peg Jump Race",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "twist",
+      "name": "Twist Four",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "mancala",
+      "name": "Mancala Race",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "walls",
+      "name": "Wall Race",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "target",
+      "name": "Target Practice",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "heads",
+      "name": "Heads or Tails",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "proll",
+      "name": "Point Roll",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "marble",
+      "name": "Marble Toss",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "shuffle",
+      "name": "Shuffleboard",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "toss",
+      "name": "Bin Shot",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "cricket",
+      "name": "Darts Cricket",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 4
+    },
+    {
+      "id": "slice",
+      "name": "Fruit Slice",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "rhythm",
+      "name": "Rhythm Tap",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "rally",
+      "name": "Road Race",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "blocks",
+      "name": "Block Drop",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "numbers",
+      "name": "Number Shuffle",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "trail",
+      "name": "Trail Race",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "keydrop",
+      "name": "Key Drop",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "pint",
+      "name": "Split It",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "gems",
+      "name": "Gem Swap",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "castle",
+      "name": "Castle Smash",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "tanks",
+      "name": "Tank Duel",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "jigsaw",
+      "name": "Puzzle Build",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "hive",
+      "name": "Letter Hive",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "barrel",
+      "name": "Barrel Launch",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "doors",
+      "name": "Door Drop",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "hot-potato",
+      "name": "Hot Potato",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "hibachi-chef",
+      "name": "Hibachi Chef",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "moles",
+      "name": "Mole Bonk",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "reversi",
+      "name": "Reversi",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "psoccer",
+      "name": "Pool Soccer",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "blox",
+      "name": "Blocks",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "paintball",
+      "name": "Paintball",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 5
+    },
+    {
+      "id": "timeline",
+      "name": "History Line",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "roadhop",
+      "name": "Road Hop",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "coinrace",
+      "name": "Coin Flip Race",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "hippo",
+      "name": "Hippo Gobble",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "shark",
+      "name": "Shark Snack",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "colorwars",
+      "name": "Color Wars",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "gumball",
+      "name": "Gumball Guess",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "mtiles",
+      "name": "Merge Tiles",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "paintmix",
+      "name": "Paint Mix",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "fmerge",
+      "name": "Fruit Merge",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "mpaint",
+      "name": "Maze Paint",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "frenzy",
+      "name": "Fish Frenzy",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "stopwatch",
+      "name": "Stop Watch",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "pageturn",
+      "name": "Page Turner",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "redlight",
+      "name": "Red Light Green Light",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "minusone",
+      "name": "Minus One",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "treasure",
+      "name": "Treasure Keys",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "clash",
+      "name": "Standoff Grid",
+      "defaultRelease": "admin",
+      "retired": false,
+      "group": 6
+    },
+    {
+      "id": "dice",
+      "name": "Dice Race",
+      "defaultRelease": "released",
+      "retired": true,
+      "group": 6
+    },
+    {
+      "id": "hexapawn",
+      "name": "Hexapawn",
+      "defaultRelease": "released",
+      "retired": true,
+      "group": 6
+    }
+  ]
+}

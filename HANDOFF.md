@@ -174,3 +174,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-20 | (this commit) | Moved Challenge a friend mini-games below friend/code/sent choices. Test selecting games and challenge eligibility | yes
 - 2026-12-20 | (this commit) | Moved username search above quick friends and clarified it finds someone outside the friends list. Test search and friend shortcuts on a small phone | yes
 - 2026-12-20 | (this commit) | Clear friend search when leaving and ignore its late replies. Test type, leave, return and a delayed response | yes
+
+- 2026-12-20 | (this commit) | Added Astra review of all 130 registered mini-games with evidence and copyable feedback, linked from the staging release checklist. Corrected an outdated friend-page order assertion. Review /minigame-audit.html; no gameplay changes | no
