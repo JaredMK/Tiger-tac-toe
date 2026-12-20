@@ -17,7 +17,7 @@ export const DAILY_KEEP_MS = 14 * 86400 * 1000;
 export let daily = {};                                        // game id -> its entry
 let uidNow = null, openRequest = 0;
 export let seeking = null;                                    // Daily Random: { at } while this player waits in the queue (dailyQueue/{uid})
-export function dailyReset() { daily = {}; uidNow = null; seeking = null; openRequest++; snaps++; }
+export function dailyReset() { resetSeen(); daily = {}; uidNow = null; seeking = null; openRequest++; snaps++; }
 // The list fast (December 2026, Jared: a "your move" notification, then the app opened, and Active Games took a few seconds
 // to say so): (1) the last list read is kept on the device (KEY.daily, this account's alone) and shown the moment the
 // account is known, before the database has answered; (2) whenever the app comes back in front, the list is read at once
@@ -55,6 +55,7 @@ function wireFront() {
   });
 }
 export function listenDaily(uid) {
+  if (uid !== uidNow) resetSeen();
   uidNow = uid;
   const c = listCache(uid);
   if (c && !Object.keys(daily).length) daily = c;             // (shown at once; the database's answer replaces it)
@@ -178,15 +179,35 @@ export async function openDaily(id, made) {
   enterGame(id, e.side, e);
 }
 // Seen: the moves played back here (net/room.js showLatest), written once a second at most.
-let seenAt = 0, seenVal = {};
+let seenAt = 0, seenVal = {}, seenPending = {}, seenTimer = null;
+function resetSeen() {
+  clearTimeout(seenTimer); seenTimer = null;
+  seenAt = 0; seenVal = {}; seenPending = {};
+}
+function flushSeen() {
+  seenTimer = null;
+  if (!uidNow || !fb) return;
+  const id = Object.keys(seenPending)[0];
+  if (!id) return;
+  const wait = Math.max(0, 1000 - (now() - seenAt));
+  if (wait) { seenTimer = setTimeout(flushSeen, wait); return; }
+  const seq = seenPending[id];
+  delete seenPending[id];
+  if (daily[id] && (daily[id].seen || 0) < seq) {
+    seenAt = now(); seenVal[id] = seq;
+    fb.m.set(fb.m.ref(fb.db, `daily/${uidNow}/${id}/seen`), seq).catch(() => {});
+  }
+  if (Object.keys(seenPending).length) {
+    seenTimer = setTimeout(flushSeen, Math.max(0, 1000 - (now() - seenAt)));
+  }
+}
 export function dailySeen(id, seq) {
-  if (!uidNow || !id || !daily[id] || !Number.isInteger(seq) || seenVal[id] === seq) return;
+  if (!uidNow || !id || !daily[id] || !Number.isInteger(seq) || (seenVal[id] ?? -1) >= seq) return;
   if ((daily[id].seen || 0) >= seq) { seenVal[id] = seq; return; }
-  seenVal[id] = seq;
-  const t = now();
-  if (t - seenAt < 1000) { setTimeout(() => dailySeen(id, seq), 1100); seenVal[id] = null; return; }
-  seenAt = t;
-  fb.m.set(fb.m.ref(fb.db, `daily/${uidNow}/${id}/seen`), seq).catch(() => {});
+  // Coalesce snapshots while throttled. One timer serves every active game, and
+  // account changes discard its queue before any receipt can reach another user.
+  seenPending[id] = Math.max(seenPending[id] ?? -1, seq);
+  if (!seenTimer) flushSeen();
 }
 // A finished game seen (its result opened here) or dismissed from Recent: it leaves the list (daily/{uid}/{game}/ack, this
 // player's own mark, as `seen` is). Until then it stays under Recent, so its result and Rematch can be reached.

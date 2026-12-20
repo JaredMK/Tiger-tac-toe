@@ -554,6 +554,16 @@ function keep(tag, g, src, end) {
   held.push(h);
   return h;
 }
+// Finished sources no longer need their connection to the master or their replay entry.
+// Release both explicitly so a long session does not rely on Web Audio graph collection.
+function releaseOnEnd(src, g, entry) {
+  src.onended = () => {
+    try { src.disconnect(); } catch (e) { /* already released */ }
+    try { g.disconnect(); } catch (e) { /* already released */ }
+    if (entry) held = held.filter(h => h !== entry);
+    src.onended = null;
+  };
+}
 // A first play may still be rendering when its replay is skipped, its loop released, or
 // the page muted. Keep the original scope and context, never the ones current at completion.
 const pending = new Set();
@@ -588,6 +598,7 @@ SND.loop = function (name) {
     src.buffer = b; src.loop = true; g.gain.value = 1;
     src.connect(g); g.connect(SND.out); src.start();
     const h = tag != null ? keep(tag, g, src, Infinity) : null;
+    releaseOnEnd(src, g, h);
     stop = () => { if (h) h.end = 0; try { const t = c.currentTime; g.gain.setTargetAtTime(0, t, 0.02); src.stop(t + 0.1); } catch (e) { /* already stopped */ } };
     SND.log.push(name);
   };
@@ -617,7 +628,8 @@ SND.play = function (name, o = {}) {
       src.playbackRate.value = o.rate || (s.vary ? 0.94 + Math.random() * 0.12 : 1);
       const when = Math.max(at, c.currentTime);                    // keep the original audio deadline across synthesis
       src.connect(g); src.start(when);
-      if (tag != null) keep(tag, g, src, when + buf.duration / src.playbackRate.value + 0.05);
+      const entry = tag != null ? keep(tag, g, src, when + buf.duration / src.playbackRate.value + 0.05) : null;
+      releaseOnEnd(src, g, entry);
     }
     SND.log.push(name); if (SND.log.length > 400) SND.log.splice(0, 200);
   };

@@ -305,3 +305,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Premium symbols always follow the player name. The match header uses its compact star inline after the name on both sides, including the opponent profile link.
 
 - Daily Rematch from results or history asks the server to open an active Daily game with that opponent first, accept a pending incoming Daily challenge second, and only then reuse/send an outgoing challenge. The rematch tap authorizes accepting the incoming challenge. Ordinary Challenge still needs explicit acceptance.
+
+- Daily seen acknowledgements share one coalesced retry timer and are cleared with account resets. Finished or stopped audio sources explicitly disconnect their source/gain nodes and leave the held-source list. Sustained-session checks must include real iPhone heat, frame pacing, input and sound timing.

@@ -1,6 +1,76 @@
 {
   "groups": [
     {
+      "title": "New games · Red Light Green Light, Minus One and Treasure Keys",
+      "items": [
+        {
+          "id": "new-games-147-gate",
+          "title": "1.47.0 game access",
+          "steps": "Sign in as an admin on staging and confirm all three games start in Testing. Check a regular account cannot select them and a friend room with a 1.46.0 or older player deals none of them. Use two 1.47.0 clients for the remaining checks."
+        },
+        {
+          "id": "redlight-walk",
+          "title": "Red Light Green Light · stop and go",
+          "steps": "Hold anywhere on the track, lift, then hold again. Walk through a twitch, snort or sleepy peek. Stop as the snore rises and the edges darken. Stay frozen through the full wake and confirm both positions persist and the board pip matches the leader."
+        },
+        {
+          "id": "redlight-finish",
+          "title": "Red Light Green Light · caught and finish",
+          "steps": "Stay moving until both eyes open. Check the reset to start, then try half and fixed penalties. Finish first with equal turns on and tie on the reply. Confirm a draw resets the square. Turn equal turns off and check an immediate win."
+        },
+        {
+          "id": "redlight-sync",
+          "title": "Red Light Green Light · network and presets",
+          "steps": "Test Easy, Normal and Hard, fake-outs off and high, and each computer level. In a friend and Daily game, interrupt the network during a hold and rejoin. Check the same attempt resumes, the result agrees on both devices and the opponent sees the walk replay."
+        },
+        {
+          "id": "minusone-secrets",
+          "title": "Minus One · two private decisions",
+          "steps": "In Daily, throw two hands and reopen both phones before the other player throws. Check the waiting message and hidden choices. Watch both pairs appear. Keep one hand, reopen, and verify that choice stays hidden until the other player commits. Check the pullback, hit, replay and score pip."
+        },
+        {
+          "id": "minusone-rounds",
+          "title": "Minus One · scoring and variants",
+          "steps": "Try identical signs and a tie with no score. Reach three points. Test the three-hand variant, no duplicates, one keep rematch on a tie, weaker-hand bonus, fast and slow reveals, and each computer level. Confirm the first player to reach the goal wins even when the other submitted last."
+        },
+        {
+          "id": "treasure-attempt",
+          "title": "Treasure Keys · attempts and replay",
+          "steps": "Check ten distinct keys on a shuffled rack. Pick one and watch it slide, turn and hang at the lock. Verify wrong keys disappear, jams vary and the heartbeat and shaking build. Reopen a Daily game and watch the opponent’s try. Check that only the designated player can pick."
+        },
+        {
+          "id": "treasure-final",
+          "title": "Treasure Keys · opening and last key",
+          "steps": "Test with four keys to reach the last-key rule quickly. Check a draw gives a new chest and rack. Set automatic opening and check the next player gets the square. On a win verify the prize spins up with the matching banner, coins and confetti. Confirm the other player sees the prize and “So close…”."
+        },
+        {
+          "id": "treasure-settings",
+          "title": "Treasure Keys · settings and phone layout",
+          "steps": "Try 4 and 12 keys, X and random first picker, all suspense lengths, and both prize pools. Check that the computer picks after a short pause. Verify a rare star crystal gets the larger celebration when it appears."
+        },
+        {
+          "id": "three-games-accessories",
+          "title": "Three new games · device polish",
+          "steps": "On a small iPhone, try all three with equipped characters, replay, reduced motion and sound on and off. Check miniature fit, the How to Play text and that leaving practice returns to the original match."
+        },
+        {
+          "id": "redlight-admin-tuning",
+          "title": "Red Light Green Light · every tuning control",
+          "steps": "In Admin Test play, change track length, walk speed, shortest and longest sleep, wake warning, fake-out frequency and scariness. Try the presets and confirm their displayed values change together. Test start, half and fixed catch penalties, including the fixed distance. Check equal turns both on and off, computer skill override and reaction settings. Restore the intended defaults after testing."
+        },
+        {
+          "id": "minusone-goal-and-variant-settings",
+          "title": "Minus One · rock-paper-scissors goals and variants",
+          "steps": "Play a one-point game and a five-point game. Test two hands and three hands, identical hands allowed and disallowed, both tie rules, weaker-hand bonus off and on, and minimum and maximum reveal duration. Check all computer levels and the skill override. Confirm the points shown on the board match the opened square."
+        },
+        {
+          "id": "new-games-daily-reopen-and-resign",
+          "title": "New games · Daily reopen, replay and resignation",
+          "steps": "For each new game, close and reopen the app on both sides during an unfinished square. Confirm progress and waiting state persist, the correct opponent action replays and neither player can take the other turn. Resign the match during an unresolved Treasure Keys chest or Minus One hidden step. Review the match and confirm unopened treasure and uncommitted choices are not revealed."
+        }
+      ]
+    },
+    {
       "title": "iPhone · First launch and public games",
       "items": [
         {
@@ -62,6 +132,11 @@
           "id": "daily-rematch-existing-first",
           "title": "Rematch reuses existing friend games and challenges",
           "steps": "Finish a Daily game. Have the friend request and accept a rematch before tapping Rematch on the old result. Check it opens that game. Repeat with an incoming challenge pending, an outgoing challenge waiting, both players tapping together and rapid repeated taps. Confirm only one game is created. Repeat from history and offline then reconnect."
+        },
+        {
+          "id": "sustained-daily-audio-cleanup",
+          "title": "Long session, Daily switching and sound timing",
+          "steps": "On iPhone, play for at least 30 minutes and switch among several active Daily games repeatedly. Check heat, smoothness, reliable taps and submissions, reconnect and sound timing. Repeat background/resume, sound off/on and account switch. Compare a fresh session with the long session and record the phone model/build. Confirm previously checked items stay checked."
         }
       ]
     },
@@ -107,6 +182,11 @@
           "id": "concurrent-rated-finishes",
           "title": "Overlapping rated finishes",
           "steps": "Finish two rated Daily matches involving the same account close together, including a disconnect and retry. Check that the rating, match history, tallies and each player’s result reflect each finish once."
+        },
+        {
+          "id": "daily-challenge-explicit-consent",
+          "title": "Daily challenges start only after acceptance",
+          "steps": "Send a friend challenge and leave it unanswered. Confirm neither account gets a playable new match. Decline once and retry, then accept and verify one matching game appears on both accounts. Ordinary challenges must still wait for Accept. Repeat the separate Rematch check, where tapping Rematch is the acceptance when an incoming invitation is pending."
         }
       ]
     },
@@ -146,7 +226,7 @@
         {
           "id": "premium-pro-badge-placements",
           "title": "Shared Premium badge and in-match star",
-          "steps": "Compare a Premium member with a regular account across the menu, leaderboard, friends and search lists, own profile, public profile and quick match profile. Check the same compact ★ PRO mark appears beside eligible names, and a small star fits on the match character. On a narrow phone, verify names retain priority and the public profile’s Joined date stays on a separate line."
+          "steps": "Compare a Premium member with a regular account across the menu, leaderboard, friends and search lists, own profile, public profile and quick match profile. Check the same compact ★ PRO mark appears beside eligible names, and a small star follows each match player name and fits clear of the character. On a narrow phone, verify names retain priority and the public profile’s Joined date stays on a separate line."
         }
       ]
     },
@@ -171,7 +251,7 @@
         {
           "id": "weekly-vote-mobile-layout",
           "title": "Weekly Vote entry, controls and flips",
-          "steps": "With an open ballot and an eligible account, enter Weekly Vote from the menu on an iPhone SE. Check both questions about the game coming in or leaving next week, and the Playtest, Vote, Vote, Playtest button order on each ballot. Flip the candidates in place. Check overview and luck/skill details, scrolling for longer text, and player-visible result percentages with both names."
+          "steps": "With an open ballot and an eligible account, enter Weekly Vote from the menu on an iPhone SE. Check both questions about the game coming in or leaving next week, and Vote beneath each candidate and Playtest on its flipped card back. Flip the candidates in place. Check overview and luck/skill details, scrolling for longer text, and player-visible result percentages with both names."
         },
         {
           "id": "weekly-vote-switch-and-retain",
@@ -302,12 +382,16 @@
           "id": "admin-pro-suspension",
           "title": "Suspend and restore PRO",
           "steps": "In Admin → Settings → Premium, find a test member. Cancel once, then confirm Suspend PRO. Check badge, accessories and voting on web and iPhone, including after sign-in. Existing votes stay counted. Check that Lift suspension restores eligible perks. Removing only an admin grant must preserve early access."
+        },
+        {
+          "id": "checklist-progress-and-new-items",
+          "title": "Release checklist keeps checked work as new tests arrive",
+          "steps": "Check an item, reload and confirm it stays checked. Verify the new-games section is visible without enabling an optional track. Use Show unchecked only, Copy progress and Import checkmarks in a second browser. Confirm imports add checks, every item has a distinct checkmark and new unchecked items do not clear earlier checks. Progress is saved per browser."
         }
       ]
     },
     {
       "title": "Admin access · Mini-game changes outside the launch lineup",
-      "optional": true,
       "items": [
         {
           "id": "split-it-cancel-hold",
@@ -413,56 +497,6 @@
           "id": "brick-break-shared-wall-tile-only",
           "title": "Brick Break shared-wall board tile",
           "steps": "Break one target on a Shared wall and return to the board. Check the brick field is centered, the extra side tally is gone and the broken target has a dashed outline."
-        },
-        {
-          "id": "new-games-147-gate",
-          "title": "1.47.0 game access",
-          "steps": "Sign in as an admin on staging and confirm all three games start in Testing. Check a regular account cannot select them and a friend room with a 1.46.0 or older player deals none of them. Use two 1.47.0 clients for the remaining checks."
-        },
-        {
-          "id": "redlight-walk",
-          "title": "Red Light Green Light · stop and go",
-          "steps": "Hold anywhere on the track, lift, then hold again. Walk through a twitch, snort or sleepy peek. Stop as the snore rises and the edges darken. Stay frozen through the full wake and confirm both positions persist and the board pip matches the leader."
-        },
-        {
-          "id": "redlight-finish",
-          "title": "Red Light Green Light · caught and finish",
-          "steps": "Stay moving until both eyes open. Check the reset to start, then try half and fixed penalties. Finish first with equal turns on and tie on the reply. Confirm a draw resets the square. Turn equal turns off and check an immediate win."
-        },
-        {
-          "id": "redlight-sync",
-          "title": "Red Light Green Light · network and presets",
-          "steps": "Test Easy, Normal and Hard, fake-outs off and high, and each computer level. In a friend and Daily game, interrupt the network during a hold and rejoin. Check the same attempt resumes, the result agrees on both devices and the opponent sees the walk replay."
-        },
-        {
-          "id": "minusone-secrets",
-          "title": "Minus One · two private decisions",
-          "steps": "In Daily, throw two hands and reopen both phones before the other player throws. Check the waiting message and hidden choices. Watch both pairs appear. Keep one hand, reopen, and verify that choice stays hidden until the other player commits. Check the pullback, hit, replay and score pip."
-        },
-        {
-          "id": "minusone-rounds",
-          "title": "Minus One · scoring and variants",
-          "steps": "Try identical signs and a tie with no score. Reach three points. Test the three-hand variant, no duplicates, one keep rematch on a tie, weaker-hand bonus, fast and slow reveals, and each computer level. Confirm the first player to reach the goal wins even when the other submitted last."
-        },
-        {
-          "id": "treasure-attempt",
-          "title": "Treasure Keys · attempts and replay",
-          "steps": "Check ten distinct keys on a shuffled rack. Pick one and watch it slide, turn and hang at the lock. Verify wrong keys disappear, jams vary and the heartbeat and shaking build. Reopen a Daily game and watch the opponent’s try. Check that only the designated player can pick."
-        },
-        {
-          "id": "treasure-final",
-          "title": "Treasure Keys · opening and last key",
-          "steps": "Test with four keys to reach the last-key rule quickly. Check a draw gives a new chest and rack. Set automatic opening and check the next player gets the square. On a win verify the prize spins up with the matching banner, coins and confetti. Confirm the other player sees the prize and “So close…”."
-        },
-        {
-          "id": "treasure-settings",
-          "title": "Treasure Keys · settings and phone layout",
-          "steps": "Try 4 and 12 keys, X and random first picker, all suspense lengths, and both prize pools. Check that the computer picks after a short pause. Verify a rare star crystal gets the larger celebration when it appears."
-        },
-        {
-          "id": "three-games-accessories",
-          "title": "Three new games · device polish",
-          "steps": "On a small iPhone, try all three with equipped characters, replay, reduced motion and sound on and off. Check miniature fit, the How to Play text and that leaving practice returns to the original match."
         }
       ]
     },
@@ -519,6 +553,16 @@
           "id": "sandbox-suspended-pro",
           "title": "Suspension during a sandbox subscription",
           "steps": "Suspend a sandbox subscriber. Confirm checkout is blocked and Manage subscription still works. Restore purchases or wait for a renewal and verify PRO remains suspended. Lift while active and confirm access returns. Repeat after expiry and verify expired access stays off. Use a test account without early access."
+        },
+        {
+          "id": "premium-new-signup-and-guest-upgrade",
+          "title": "Early Premium on new real accounts and guest upgrade",
+          "steps": "Before the cutoff in the controlled staging test, create a real account and check that lifetime Premium appears on iPhone and web. Compare a guest that remains anonymous with a guest upgraded to a real account. Check Firebase Auth creation time decides eligibility. Keep an exact-cutoff test account free, including after signing out and back in."
+        },
+        {
+          "id": "premium-manage-and-independent-admin-grants",
+          "title": "Manage subscription and remove only an admin grant",
+          "steps": "Open Premium settings as a monthly buyer, lifetime buyer and early lifetime member. Check the plan and restore/manage actions are appropriate. Add and remove only an admin grant on an early member and a paid member. Confirm their other valid source still grants access. Use Suspend PRO for the separate test that intentionally removes all privileges."
         }
       ]
     },

@@ -159,3 +159,7 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-19 | (this commit) | Constrained the combined name and Premium star to the name column; verified no overlap with O at small widths. Test long names on both sides | yes
 
 - 2026-12-19 | (this commit) | Daily result and history Rematch reuses an active friend game, accepts an incoming challenge, or reuses/sends an outgoing challenge. Test crossed and repeated taps, existing games and no-connection retry | yes
+
+- 2026-12-20 | (this commit) | Coalesced Daily seen updates and explicitly released finished sound nodes. Test prolonged switching, background/resume, audio timing and account changes; iPhone thermal behavior still requires device profiling | yes
+
+- 2026-12-20 | (this commit) | Audited checklist coverage since iOS 162f88d and made Admin mini-game checks visible by default. Test new-game sections and preserved prior checkmarks | no
