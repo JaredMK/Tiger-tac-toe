@@ -66,3 +66,14 @@ for (const type of ['redlight', 'minusone', 'treasure']) test(type + ' is admin 
   assert.deepEqual(E.clientTypes([type], [web, older], {}), []);
   assert.deepEqual(E.clientTypes([type], [web, app], {}), [type]);
 });
+
+test('client: new Block Drop battles and Mystery Face questions require both clients to support their moves', () => {
+  for (const type of ['blocks', 'faces']) {
+    const minimum = GAMES[type].meta.minVersion;
+    const parts = minimum.split('.').map(Number);
+    const before = [parts[0], Math.max(0, parts[1] - 1), 0].join('.');
+    const current = { v: E.CLIENT_VERSION, p: 'web' };
+    assert.deepEqual(E.clientTypes([type], [current, { v: before, p: 'ios' }], {}), [], type + ' excluded for older app');
+    assert.deepEqual(E.clientTypes([type], [current, { v: minimum, p: 'ios' }], {}), [type], type + ' available when both support it');
+  }
+});

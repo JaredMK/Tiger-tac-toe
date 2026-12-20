@@ -1,0 +1,39 @@
+// Battle controls and the opponent's rising garbage in a real phone browser.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+let chromium; try { ({ chromium } = require('playwright')); } catch { /* skipped below */ }
+const MIME = { '.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml' };
+async function serve() {
+ const server=http.createServer((q,r)=>{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/index.html';const f=path.join(ROOT,p);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));return server;
+}
+test('battle controls fit phones and garbage visibly rises before the top-out result', { skip: !chromium && 'Playwright is not installed' }, async()=>{
+ const server=await serve(),base='http://127.0.0.1:'+server.address().port,b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});
+ try{for(const width of [320,360,390]){
+  const height=width===320?568:660,ctx=await b.newContext({viewport:{width,height},hasTouch:true,isMobile:true});
+  await ctx.route('**/src/env.js',r=>r.fulfill({contentType:'application/javascript',body:'window.TTC_ENV={};'}));await ctx.route(/gstatic|firebase|cdnjs|googleapis|recaptcha/,r=>r.abort());
+  await ctx.addInitScript(()=>localStorage.setItem('tiger-tac-toe.v4.onboard',JSON.stringify({done:true,quiet:true,n:9,speed:true,seen:{}})));
+  const p=await ctx.newPage();await p.goto(base);await p.waitForSelector('[data-act="cpu-go"]');await p.tap('[data-act="cpu-go"]');await p.tap('[data-act="start"]');await p.waitForFunction(()=>window.state.screen==='board'&&!document.querySelector('.vsintro'));
+  await p.evaluate(async()=>{await(await import('/src/ui/views.js')).loadViews(['blocks']);const s=window.state;s.squares[4]={mini:window.newMini('blocks',window.makeRng('battle-ui')),owner:null};s.screen='mini';s.zoom=4;s.turn='X';s.cpu=null;s.flash=null;s.done=null;s.spot=null;window.render()});
+  await p.waitForSelector('.g-bd.battle');await p.waitForFunction(()=>{const e=document.querySelector('.bdopwell');return Math.abs(e.getBoundingClientRect().width-e.offsetWidth)<1});
+  const layout=await p.evaluate(()=>({scroll:document.documentElement.scrollWidth>innerWidth,drop:document.querySelector('[data-act="bd-drop"]').getBoundingClientRect().bottom,buttons:[...document.querySelectorAll('.bdctl.battle button')].map(e=>[e.offsetWidth,e.offsetHeight]),count:document.querySelector('.bdnx').textContent}));
+  assert.equal(layout.scroll,false);assert.ok(layout.drop<=height+2);assert.ok(layout.buttons.every(([w,h])=>w>=44&&h>=44));assert.match(layout.count,/5 left/);
+  const col=()=>p.evaluate(()=>Number(document.querySelector('.bdc.hov').style.getPropertyValue('--x')));
+  const before=await col();await p.tap('[data-act="bd-left"]');assert.ok(await col()<=before);await p.tap('[data-act="bd-right"]');assert.equal(await col(),before);
+  await p.tap('[data-act="bd-drop"]');await p.waitForFunction(()=>window.state.squares[4].mini.k.X===1&&!window.state.flash);
+  assert.match(await p.locator('.bdnx').textContent(),/4 left/);assert.equal(await p.locator('[data-act="bd-end"]').isEnabled(),true);
+  await p.tap('[data-act="bd-end"]');await p.waitForFunction(()=>window.state.turn==='O'&&!window.state.squares[4].mini.run&&!window.state.flash);
+  // Replay a recorded attack while the engine also holds a completed result.
+  await p.evaluate(async()=>{const s=window.state;s.screen='mini';s.zoom=4;s.turn='X';const m=s.squares[4].mini,was=m.grid.O.map(r=>r.slice());was[0][0]=5;const after=was.map(r=>r.slice());after.pop();after.unshift(after[0].map((_,i)=>i===2?0:30));m.grid.O=after;m.sent.X=1;const bd={battle:true,by:'X',kind:4,was:m.grid.X.map(r=>r.slice()),at:[[0,0]],cleared:[0],over:false,junk:1,enemyWas:was,enemyAfter:after,topped:null,sentFrom:0,sentTo:1,from:0,to:1,left:4};s.flash={kind:'move',type:'blocks',square:4,by:'X',bd};s.done={};(await import('/src/ui/fx.js')).startFx('move',s.flash);window.render()});
+  await p.waitForSelector('.bdopwell .lift');const first=await p.locator('.bdopwell .lift').first().evaluate(e=>getComputedStyle(e).transform);
+  await p.waitForTimeout(1000);const last=await p.locator('.bdopwell .lift').first().evaluate(e=>getComputedStyle(e).transform);assert.notEqual(first,last);
+  await p.evaluate(async()=>{const f=window.state.flash;f.bd.hit=true;f.bd.topped='O';(await import('/src/ui/fx.js')).startFx('move',f);window.render()});
+  assert.match(await p.locator('.bdline').textContent(),/O topped out/);assert.equal(await p.locator('.bdopwell.topped').count(),1);assert.equal(await p.locator('.bdc.bust').count(),0);
+  await ctx.close();
+ }}finally{await b.close();await new Promise(ok=>server.close(ok))}
+});

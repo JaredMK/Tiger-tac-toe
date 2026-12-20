@@ -1,12 +1,12 @@
 {
   "groups": [
     {
-      "title": "New games · Red Light Green Light, Minus One and Treasure Keys",
+      "title": "New and updated mini-games",
       "items": [
         {
           "id": "new-games-147-gate",
           "title": "New-game access and version gates",
-          "steps": "Sign in as an admin and confirm the new games remain in Testing. A regular account cannot select them. New Minus One and Blocks squares need 1.48.0 on both devices. Red Light Green Light and Treasure Keys need 1.47.0. Test an older client against a new client and verify incompatible games are excluded."
+          "steps": "Sign in as an admin and confirm these games remain in Testing. A regular account cannot select them. New Block Drop battles and Mystery Face questions need both clients on 1.49.0. Minus One and Blocks need 1.48.0. Red Light Green Light and Treasure Keys need 1.47.0. Pair older and newer clients and verify incompatible new squares are excluded."
         },
         {
           "id": "redlight-walk",
@@ -87,6 +87,36 @@
           "id": "redlight-visible-replay",
           "title": "Red Light Green Light · visible opponent replay",
           "steps": "On two Daily devices, play hold/release and reopen as the opponent. Watch the character walk and freeze, fake-outs, real wake and caught/safe result. Confirm sound matches visible movement. Repeat Replay last move, catch and finish turns."
+        },
+        {
+          "id": "block-drop-garbage-battle",
+          "title": "Block Drop · clear rows to attack",
+          "steps": "In a new square clear one, two and four rows. Verify exactly one junk row per cleared row rises on the opponent board, each with a hole. Check the replay shows the cleared and inserted rows and both boards agree on two devices."
+        },
+        {
+          "id": "block-drop-topout-win",
+          "title": "Block Drop · top-out decides the square",
+          "steps": "Push occupied cells above the opponent board with junk and check you win the square. In another square try to place a piece with no space and verify you lose. Confirm there is no board wipe or target-line win in the new battle."
+        },
+        {
+          "id": "block-drop-five-piece-turn",
+          "title": "Block Drop · five pieces and version compatibility",
+          "steps": "Place five pieces on the new 14-row board and verify the turn passes after the fifth drop. Check End turn can stop earlier. Test each computer skill, interrupted/reopened Daily turns, Admin battle height and piece-count settings, and an older saved line-race square. New battles require both clients on 1.49.0 or later."
+        },
+        {
+          "id": "mystery-face-question-board",
+          "title": "Mystery Face · different boards and feature questions",
+          "steps": "Start a new square on two devices and compare the boards. Ask about each category, then choose a specific feature. Verify one question consumes one turn, Yes keeps matching faces, No keeps nonmatching faces, eliminated cards flip down and the target remains possible."
+        },
+        {
+          "id": "mystery-face-explicit-guesses",
+          "title": "Mystery Face · wrong and correct guesses",
+          "steps": "Switch from Ask to Guess. Pick a remaining face and confirm the guess. A wrong guess removes only that face and ends your turn. Narrow to one face and verify you still have to guess it. A correct guess wins the square. Check target data stays hidden before the win."
+        },
+        {
+          "id": "mystery-face-reopen-replay",
+          "title": "Mystery Face · Daily replay, computer and legacy",
+          "steps": "Ask a question in Daily, leave and reopen on both phones. Verify visible yes/no replay, correct board, eliminated faces and turn ownership. Play each computer skill, two consecutive visits by the same player, and an older clue-based square. Check all controls fit a small iPhone."
         }
       ]
     },

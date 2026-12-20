@@ -1,18 +1,32 @@
 'use strict';
-// Simulations: Block Drop (slow, never part of npm test: `npm run sim -- blocks`). The computer against itself, 500
-// squares at Normal (the batch's standard), then by setting and by level.
+// Block Drop battle pacing. A turn is the player's entire stretch of placements,
+// so a five-piece turn is counted once. Every printed first-mover rate is from
+// fixed alternating visits to this square, rather than choices on the full board.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { duel, line } = require('./duel.js');
-
-test('blocks: 500 squares at Normal: the first mover and the turns each (the defaults)', () => {
-  const r = duel('blocks', 'normal', 'normal', 500);
-  console.log(line('Normal v Normal', r));
-  assert.equal(r.open, 0); assert.ok(r.first >= 0.45 && r.first <= 0.6, `first mover ${r.first}`); assert.ok(r.eachMed >= 3 && r.eachMed <= 6, `median turns ${r.eachMed}`);
+function battle(label, count, settings, x = 'normal', o = 'normal') {
+  const r = duel('blocks', x, o, count, settings, { seed: 'battle-comparison', cap: 600 });
+  console.log(line(label, r));
+  assert.equal(r.open, 0, label + ' finishes within the move cap');
+  assert.equal(r.draws, 0, label + ' ends by one player topping out');
+  assert.ok(r.each > 0 && r.each < 20, label + ' stays within a bounded square length');
+  return r;
+}
+test('blocks battle: 500 default squares finish with five-piece turns', () => {
+  battle('5 pieces, 14 rows, Normal v Normal', 500);
 });
-test('blocks: by setting and by level', () => {
-  const T = (label, t, a = 'normal', b = 'normal') => console.log(line(label, duel('blocks', a, b, 2000, t)));
-  T('the defaults, 2,000 squares', null);
-  T('3 rows', { lines: 3 }); T('5 rows', { lines: 5 }); T('6 rows', { lines: 6 }); T('2 pieces a turn', { pieces: 2 }); T('board 5 wide', { cols: 5 }); T('board 7 wide', { cols: 7 }); T('junk rows on', { junk: 'on' }); T('equal turns off (as asked: first to the target)', { even: 'off' }); T('equal turns off, junk rows on', { even: 'off', junk: 'on' });
-  T('Hard v Hard', null, 'hard', 'hard'); T('Easy v Easy', null, 'easy', 'easy'); T('Hard v Normal', null, 'hard', 'normal'); T('Normal v Hard', null, 'normal', 'hard');
+test('blocks battle: compare three and five pieces at both board heights', () => {
+  for (const rows of [8, 14]) {
+    const three = battle('3 pieces, ' + rows + ' rows', 500, { battlePieces: 3, battleRows: rows });
+    const five = battle('5 pieces, ' + rows + ' rows', 500, { battlePieces: 5, battleRows: rows });
+    assert.ok(five.each < three.each, 'five placements shorten the number of turns');
+    assert.ok(five.moves > three.moves * .7 && five.moves < three.moves * 1.3, 'both settings allow a similar amount of play');
+  }
+});
+test('blocks battle: computer levels and narrow boards produce complete squares', () => {
+  battle('Easy v Easy', 100, null, 'easy', 'easy');
+  battle('Hard v Hard', 100, null, 'hard', 'hard');
+  battle('Hard v Normal', 100, null, 'hard', 'normal');
+  battle('4 columns, 8 rows', 100, { cols: 4, battleRows: 8 });
 });

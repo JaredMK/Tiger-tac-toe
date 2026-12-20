@@ -82,9 +82,9 @@ Lineup card: Call a ball from the ones that roll out: it marks every card. Compl
 
 ## Block Drop [blocks]
 Category: More brain
-Play: You get {pieces} pieces a turn. Tap a column to line the piece up, turn it if you like, then drop it. A full row clears and counts. If a piece will not fit, your board is cleared and you lose a row.{junkText}
-Win: First to clear {lines} rows.{evenText}
-Lineup card: Drop your pieces to fill rows on your board. A full row clears. Clear enough rows first.
+Play: You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends one junk row with a gap to the other board.
+Win: Push the other player above the top of their board. If your own piece cannot fit, you lose the square.
+Lineup card: Clear rows to send junk to the other stack. Push their blocks above the top to win.
 
 ## Blocks [blox]
 Category: More brain
@@ -486,9 +486,9 @@ Lineup card: Steer round the maze eating dots. Dodge the spooks, or eat them aft
 
 ## Mystery Face [faces]
 Category: More brain
-Play: Tap a face to guess it. {clueText} Use the clues to narrow it down.{boardText}
-Win: First to guess their mystery face wins.
-Lineup card: Guess faces and read the clues to find your mystery face. Guess it first to win.
+Play: You each have a different board of {faces} faces and a hidden mystery person. On your turn, ask about one feature or guess a face. A yes or no answer flips down faces that do not fit. A wrong guess flips down that face and ends your turn.
+Win: First to guess their own mystery person correctly wins the square. One face left? You still need to guess it.
+Lineup card: Ask about one feature, flip down faces that do not fit, then guess your mystery person before the other player.
 
 ## Number Shuffle [numbers]
 Category: More brain

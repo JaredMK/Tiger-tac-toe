@@ -7,18 +7,20 @@ const R = require('../../src/games/blocks/rules.js');
 const M = require('../../src/games/blocks/meta.js');
 
 const rows = (...r) => r.reverse().map(s => s.split('').map(ch => (ch === '.' ? 0 : 1)));   // a grid written top row first
-const v1 = m => { delete m.v; return m; };   // a square dealt before the tetrominoes (its pieces of two, three and four cells): the hand-built boards below are written for them
+const oldBoard = m => { m.rows = 8; m.grid.X = m.grid.X.slice(0, 8); m.grid.O = m.grid.O.slice(0, 8); return m; };
+const v1 = m => { delete m.v; return oldBoard(m); };
+const v2 = m => oldBoard(Object.assign(m, { v: 2 }));   // a square dealt before the tetrominoes (its pieces of two, three and four cells): the hand-built boards below are written for them
 const pad = (g, n) => { while (g.length < n) g.push(Array(g[0].length).fill(0)); return g; };
 // a square whose next pieces for `p` are the kinds asked for (found by trying seeds)
 const withKinds = (p, kinds, tune) => { for (let s = 0; s < 20000; s++) { const m = v1(E.newMini('blocks', E.makeRng('k' + s))); if (kinds.every((k, i) => R.blockKind(m, p, i) === k)) return m; } throw new Error('no such square'); };
 
 test('blocks: Admin only, brain; allowed in Find Match (the server makes the same move); its settings; pieces of its own', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, !!M.realTime], ['admin', 'brain', '1.40.0', false, false]);
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, !!M.realTime], ['admin', 'brain', '1.49.0', false, false]);
   assert.ok(!E.FIND_MATCH_HOLD.includes('blocks'));
-  assert.deepEqual(E.gameFields('blocks').map(f => f.k), ['pieces', 'lines', 'cols', 'rows', 'even', 'junk', 'aiLookEasy', 'aiLookNormal', 'aiLookHard', 'aiLooseEasy', 'aiLooseNormal', 'aiLooseHard', 'aiShareEasy', 'aiShareNormal', 'aiShareHard']);
+  assert.deepEqual(E.gameFields('blocks').map(f => f.k), ['battlePieces', 'pieces', 'lines', 'cols', 'battleRows', 'rows', 'even', 'junk', 'aiLookEasy', 'aiLookNormal', 'aiLookHard', 'aiLooseEasy', 'aiLooseNormal', 'aiLooseHard', 'aiShareEasy', 'aiShareNormal', 'aiShareHard']);
   const m = E.newMini('blocks', E.makeRng('a')), c = R.blocksCfg(m);
-  assert.deepEqual([m.cols, m.rows, c.lines, c.pieces, c.junk, c.even, E.secretOf(m)], [6, 8, 4, 3, false, true, null]);
-  assert.equal(m.v, 2, 'dealt with the seven tetrominoes');
+  assert.deepEqual([m.cols, m.rows, c.lines, c.pieces, c.junk, c.even, E.secretOf(m)], [6, 14, 4, 5, true, false, null]);
+  assert.equal(m.v, 3, 'dealt with the seven tetrominoes');
   assert.deepEqual(R.KINDS.slice(4).map(k => [k.id, k.rot.length, k.rot[0].length]), [['I', 2, 4], ['O', 1, 4], ['T', 4, 4], ['S', 2, 4], ['Z', 2, 4], ['J', 4, 4], ['L', 4, 4]]);
   for (const k of R.KINDS.slice(4)) for (const rot of k.rot) { assert.equal(new Set(rot.map(q => q.join())).size, 4); assert.equal(Math.min(...rot.map(q => q[0])), 0); assert.equal(Math.min(...rot.map(q => q[1])), 0); }
   const seen = {}; for (let k = 0; k < 7000; k++) { const i = R.blockKind(m, 'X', k); seen[i] = (seen[i] || 0) + 1; }
@@ -86,14 +88,112 @@ test('blocks: junk rows; the computer by level; the flash; whole squares end', (
     const r = E.applyMove(m, 'X', { r: 0, c: 0 }, E.makeRng('j'));
     assert.deepEqual([m.lines.X, m.last.junk, m.grid.O[0].filter(v => v === 9).length, m.grid.O[1].join(''), r.note], [2, 1, 5, '100000', 'line'], 'two rows with one piece: a junk row in under the other stack, one gap in it');
   } finally { E.setTune('blocks', null); }
-  const rowsOf = level => { let s = 0; for (let g = 0; g < 60; g++) { const m = E.newMini('blocks', E.makeRng('q' + g)), rng = E.makeRng(level + g); for (let k = 0; k < 12; k++) { m.final = null; m.lines.X = Math.min(m.lines.X, 3); const before = m.lines.X; E.applyMove(m, 'X', E.localBest(E.publicMini(m), 'X', rng, {}, { level }).move, rng); s += Math.max(0, m.lines.X - before); } } return s / 60; };
+  const rowsOf = level => { let s = 0; for (let g = 0; g < 60; g++) { const m = v2(E.newMini('blocks', E.makeRng('q' + g))), rng = E.makeRng(level + g); for (let k = 0; k < 12; k++) { m.final = null; m.lines.X = Math.min(m.lines.X, 3); const before = m.lines.X; E.applyMove(m, 'X', E.localBest(E.publicMini(m), 'X', rng, {}, { level }).move, rng); s += Math.max(0, m.lines.X - before); } } return s / 60; };
   const e = rowsOf('easy'), n = rowsOf('normal'), h = rowsOf('hard');
   assert.ok(e < n && n <= h + 0.3, `rows in 12 pieces: easy ${e.toFixed(2)} < normal ${n.toFixed(2)} <= hard ${h.toFixed(2)}`);
   const st = E.newMatch(E.makeRng('i'), { games: ['blocks'] });
+  v2(st.squares[4].mini);
   assert.ok(E.playMove(st, 4, { r: 0, c: 0 }, E.makeRng('s')).ok);
   assert.deepEqual(Object.keys(st.flash.bd).sort(), ['at', 'by', 'c', 'cleared', 'from', 'hit', 'junk', 'kind', 'left', 'over', 'r', 'to', 'was']);
   assert.ok(E.playMs(st.flash) >= R.BLOCKS.fall);
   let ends = 0;
-  for (let g = 0; g < 90; g++) { const rng = E.makeRng('w' + g), t = E.newMini('blocks', rng); let q = 'X'; for (let k = 0; k < 3000; k++) { const r = E.applyMove(t, q, E.localBest(E.publicMini(t), q, rng, {}, { level: ['easy', 'normal', 'hard'][g % 3] }).move, rng); assert.ok(r.ok, r.reason); if (r.outcome !== 'continue') { ends++; break; } if (!r.again) q = q === 'X' ? 'O' : 'X'; } }
+  for (let g = 0; g < 90; g++) { const rng = E.makeRng('w' + g), t = v2(E.newMini('blocks', rng)); let q = 'X'; for (let k = 0; k < 3000; k++) { const r = E.applyMove(t, q, E.localBest(E.publicMini(t), q, rng, {}, { level: ['easy', 'normal', 'hard'][g % 3] }).move, rng); assert.ok(r.ok, r.reason); if (r.outcome !== 'continue') { ends++; break; } if (!r.again) q = q === 'X' ? 'O' : 'X'; } }
   assert.equal(ends, 90);
+});
+
+const battleWith = kind => {
+  for (let k = 0; k < 1000; k++) {
+    const mini = E.newMini('blocks', E.makeRng('battle' + k));
+    if (R.blockKind(mini, 'X', 0) === kind) return mini;
+  }
+  throw Error('missing battle piece');
+};
+test('blocks battle: five pieces per turn, timeouts end the current run and malformed moves do not mutate', () => {
+  const m = battleWith(4);
+  assert.equal(R.blocksCfg(m).pieces, 5);
+  const before = JSON.stringify(m);
+  for (const bad of [null, {}, { r: 4, c: 0 }, { r: 0, c: -1 }, { r: 0, c: 99 }]) {
+    assert.equal(E.applyMove(m, 'X', bad, E.makeRng('bad')).ok, false);
+    assert.equal(JSON.stringify(m), before);
+  }
+  const r = E.applyMove(m, 'X', { r: 0, c: 0 }, E.makeRng('drop'));
+  assert.equal(r.again, true); assert.equal(m.run.left, 4);
+  const held = JSON.stringify(m);
+  assert.equal(E.applyMove(m, 'O', { r: 0, c: 0 }, E.makeRng('bad')).ok, false);
+  assert.equal(JSON.stringify(m), held);
+  assert.equal(R.timeoutClose(m, 'X'), 'end');
+  assert.equal(E.applyMove(m, 'X', 'end', E.makeRng('end')).outcome, 'continue');
+  assert.equal(m.run, null); assert.equal(m.over, null);
+});
+test('blocks battle: every cleared row attacks, with seeded holes and uncapped clear totals', () => {
+  const m = battleWith(4), copy = structuredClone(m);
+  for (const q of [m, copy]) { q.grid.X[0] = [0, 0, 0, 0, 1, 1]; q.grid.O[0][0] = 1; q.lines.X = 99; }
+  const r = E.applyMove(m, 'X', { r: 0, c: 0 }, E.makeRng('attack'));
+  const s = E.applyMove(copy, 'X', { r: 0, c: 0 }, E.makeRng('attack'));
+  assert.deepEqual(m, copy); assert.deepEqual(r, s);
+  assert.equal(r.outcome, 'continue'); assert.equal(m.lines.X, 100);
+  assert.equal(m.last.junk, 1); assert.equal(m.sent.X, 1);
+  assert.equal(m.grid.O[0].filter(v => v === 30).length, 5);
+  assert.equal(m.grid.O[1][0], 1);
+  assert.equal(m.grid.O[0].filter(v => v === 0).length, 1);
+  assert.equal(m.final, null);
+  const two = battleWith(5);
+  two.grid.X[0] = two.grid.X[1] = [0, 0, 1, 1, 1, 1];
+  E.applyMove(two, 'X', { r: 0, c: 0 }, E.makeRng('double'));
+  assert.equal(two.last.junk, 2); assert.equal(two.sent.X, 2);
+  assert.equal(two.grid.O.slice(0, 2).flat().filter(v => v === 30).length, 10);
+});
+test('blocks battle: raising occupied cells over the ceiling wins and a failed placement loses', () => {
+  const m = battleWith(4);
+  m.grid.X[0] = [0, 0, 0, 0, 1, 1]; m.grid.O[m.rows - 1][5] = 1;
+  let r = E.applyMove(m, 'X', { r: 0, c: 0 }, E.makeRng('top'));
+  assert.deepEqual([r.outcome, r.winner, m.over, m.run, m.last.hit, m.last.topped], ['win', 'X', 'O', null, true, 'O']);
+  const n = battleWith(4); n.grid.X[n.rows - 1][0] = 1;
+  const was = structuredClone(n.grid.X);
+  r = E.applyMove(n, 'X', { r: 0, c: 0 }, E.makeRng('self'));
+  assert.deepEqual([r.outcome, r.winner, n.over, n.last.junk, n.run], ['win', 'O', 'X', 0, null]);
+  assert.deepEqual(n.grid.X, was, 'topout never clears the failed stack');
+  assert.equal(n.sent.X, 0);
+});
+test('blocks battle: top cells safely rise below the ceiling and legacy help retains the line-race rules', () => {
+  const g = Array.from({ length: 8 }, () => Array(6).fill(0)); g[6][2] = 7;
+  const original = structuredClone(g), a = R.blockGarbage(g, [1]);
+  assert.equal(a.over, false); assert.equal(a.grid[7][2], 7); assert.deepEqual(g, original);
+  assert.equal(R.blockGarbage(g, [1, 4]).over, true);
+  assert.equal(M.explainerFor({ v: 2 }).win.includes('First to clear'), true);
+  assert.equal(M.explainerFor({ v: 3 }), null);
+});
+
+test('blocks battle: a full run releases the turn after its fifth piece and attack time includes the rise', () => {
+  const m = battleWith(4);
+  for (let k = 0; k < 5; k++) {
+    const kind = R.blockKind(m, 'X', m.k.X);
+    const choices = R.blockPlaces(m.grid.X, kind).map(move => ({ move, t: R.blockTry(m.grid.X, kind, move.r, move.c) })).filter(q => !q.t.over);
+    choices.sort((a, b) => Math.max(...a.t.at.map(q => q[1])) - Math.max(...b.t.at.map(q => q[1])));
+    const r = E.applyMove(m, 'X', choices[0].move, E.makeRng('piece' + k));
+    assert.equal(r.outcome, 'continue');
+    assert.equal(!!r.again, k < 4);
+    assert.equal(m.run?.left ?? 0, 4 - k);
+  }
+  assert.equal(m.turns.X, 1); assert.equal(m.k.X, 5);
+  const a = battleWith(4); a.grid.X[0] = [0, 0, 0, 0, 1, 1];
+  E.applyMove(a, 'X', { r: 0, c: 0 }, E.makeRng('attack-time'));
+  const bd = a.last;
+  assert.equal(R.flashMs({ bd }, 0, false), R.BLOCKS.fall + R.BLOCKS.clear + R.BLOCKS.sink + R.BLOCKS.hold);
+});
+test('blocks battle: old saved tuning does not override new battle pacing, while explicit battle settings apply', () => {
+  E.setTune('blocks', { pieces: 1, rows: 5, lines: 1, junk: 'off', even: 'on' });
+  try {
+    const m = E.newMini('blocks', E.makeRng('old-admin-settings'));
+    assert.equal(m.rows, 14); assert.equal(R.blocksCfg(m).pieces, 5);
+    assert.equal(m.grid.X.length, 14);
+    m.v = 2; m.rows = 5; m.grid.X = m.grid.X.slice(0, 5); m.grid.O = m.grid.O.slice(0, 5);
+    assert.equal(R.blocksCfg(m).pieces, 1); assert.equal(R.blocksCfg(m).lines, 1);
+  } finally { E.setTune('blocks', null); }
+  E.setTune('blocks', { battlePieces: 4, battleRows: 20 });
+  try {
+    const m = E.newMini('blocks', E.makeRng('custom-battle'));
+    assert.equal(m.rows, 20); assert.equal(R.blocksCfg(m).pieces, 4);
+    assert.equal(m.grid.X.length, 20);
+  } finally { E.setTune('blocks', null); }
 });

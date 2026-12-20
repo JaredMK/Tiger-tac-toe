@@ -1,6 +1,6 @@
 # Tic Tac Chaos iOS change log
 
-## 1.48.0 testing baseline
+## 1.49.0 testing baseline
 
 The last known iOS build was **1.45.0** from [`162f88d2`](https://github.com/JaredMK/Tiger-tac-toe/commit/162f88d2). The last version recorded as publicly available was **1.44.0**. Check App Store Connect before selecting the public notes. If the store is still on 1.44.0, include the earlier batch below as well. Its [source range](https://github.com/JaredMK/Tiger-tac-toe/compare/517330e5...162f88d2) uses the last repository revision before the 1.45 version bump as a proxy for the 1.44 archive.
 
@@ -12,6 +12,8 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Mystery Face questions in 1.49.0 | Ask about hats, glasses, glasses colour, skin tone, hair and mouth, or guess a person. Check each player has a different board, answers flip incompatible faces, a wrong guess ends the move, and only a correct guess wins. |
+| Block Drop battle in 1.49.0 | New squares use up to five pieces per turn on a 14-row board and send one junk row for each cleared row. Top out to lose the square. Test attacks, blocked pieces, replay, AI and an older saved line-race square. |
 | Challenge a friend | Search for someone outside the friend list appears above quick friends. The mini-game selector is at the bottom. Type a search, leave, return and check it is empty even if the old reply arrived late. |
 | Stats hierarchy and icons | All mini-games is smaller than section titles. Expand it and check the icon drawings are centered within their circles on a narrow iPhone. |
 | Mini-game revisions in 1.48.0 | Play Minus One against the computer on each player’s turn. Try Blocks on 6×6 and 9×9. Watch Treasure Keys insert into the keyhole. Reopen Red Light Green Light and confirm the opponent replay visibly moves. Use the new individual checklist rows. |

@@ -1940,7 +1940,7 @@ async function newsPush(news) {
 function finalOf(rec, names) {
   const f = E.fullState(rec);
   for (const { mini } of f.squares) {
-    if (['minusone', 'treasure', 'redlight'].includes(mini.type)) E.hideMini(mini);
+    if (['minusone', 'treasure', 'redlight'].includes(mini.type) || (mini.type === 'faces' && mini.v >= 2)) E.hideMini(mini);
   }
   const keep = {};
   for (const k of ['id', 'squares', 'winner', 'winLine', 'winReason', 'resigned', 'counts', 'moves', 'games', 'lastSquare', 'lastBy']) if (f[k] !== undefined) keep[k] = f[k];

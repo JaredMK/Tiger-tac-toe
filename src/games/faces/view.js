@@ -5,10 +5,13 @@
 // what the clues have pinned down so far: each feature's kind once known. A guess: the face pops (FACES.flip), its
 // marks land one after another (FACES.mark), the words say the clue; the mystery face found bursts gold.
 // With a mystery face each, the clues on show are the mover's own; with one for both, everyone's.
-import { FACES, faceClues, faceKnown } from './rules.js';
-import { N, mv } from '../../ui/app.js';
+import { FACES, FACE_TRAITS, faceBoard, faceClues, faceKnown, faceLeft, faceQuestions } from './rules.js';
+import { N, mv, state } from '../../ui/app.js';
 import { CROSS, TICK } from '../../ui/art.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
+import { render } from '../../ui/render.js';
+import { attemptMove } from '../../net/moves.js';
+import { SND, ownPress } from '../../audio/sound.js';
 
 export const ownLine = true;
 const SKIN = ['#8fd3f4', '#b9e769', '#ffb3c6', '#ffc46b'], INK = '#161210';
@@ -62,7 +65,7 @@ function clueWords(kind, c, T) {
   if (kind === 'one') return c.j < 0 ? 'Nothing in common' : `Same ${NAME[c.j]}!`;
   const n = c.m.reduce((x, v) => x + v, 0); return `${n} of ${T} match`;
 }
-export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
+function legacyScreen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const T = mini.faces[0].length, n = mini.faces.length, s = a && a.fc ? a.fc : null, o = { view, locked, turn };
   const who = s ? a.by : (view || d) && mini.last ? mini.last.by : turn, kind = mini.clue || 'which';
   const clues = faceClues(mini, who), byFace = new Map(), owner = new Map();
@@ -91,17 +94,156 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 }
 export function heldSub(mini, turn, f, a) { return `<b class="${turn}">${N(turn)}</b>`; }
 // The miniature: four of the board's faces, and each player's guesses so far as dots under their mark.
-export function miniature(mini, final) {
+function legacyMiniature(mini, final) {
   const pick = [0, 1, 2, 3].map(k => mini.faces[k % mini.faces.length]);
   const dots = p => `<div class="tfcr ${p}"><b class="${p}">${p}</b>${Array.from({ length: Math.min(6, mini.g[p].length) }, () => '<i></i>').join('')}</div>`;
   return `<div class="tfc" aria-label="Mystery Face: X ${mini.g.X.length} guesses, O ${mini.g.O.length} guesses"><div class="tfcf" aria-hidden="true">${pick.map(k => faceSvg(k)).join('')}</div>${dots('X')}${dots('O')}</div>`;
 }
-export function moveText(f, who) { const c = f.fc; return !c ? `${who} guessed` : c.hit ? `${who} found the mystery face` : `${who} guessed a face`; }
+function legacyMoveText(f, who) { const c = f.fc; return !c ? `${who} guessed` : c.hit ? `${who} found the mystery face` : `${who} guessed a face`; }
 // The face popping, a tick for each mark as it lands (higher for a match), then a chime for the mystery face found.
-export function sounds(f, add, won, mini, last) {
+function legacySounds(f, add, won, mini, last) {
   const c = f.fc; if (!c) return;
   add('pop', 0);
   if (c.hit) { add('ding', FACES.flip); add('sparkle', FACES.flip + 130); return; }
   if (c.clue === 'which') c.m.forEach((v, j) => add(v ? 'fcYes' : 'fcNo', FACES.flip + j * FACES.mark));
   else add((c.clue === 'one' ? c.j >= 0 : c.n > 0) ? 'fcYes' : 'fcNo', FACES.flip);
+}
+
+// New boards use real feature questions. Draft choices stay on this device and
+// are discarded when the board, player or committed history changes.
+const FACE_SKIN = ['#f2d3b3', '#d0a17b', '#aa7652', '#67442f'];
+const FRAME = ['#161210', '#161210', '#397cbd', '#805aa3'];
+const QUESTIONS = ['Hat', 'Glasses', 'Glasses colour', 'Skin tone', 'Hair', 'Mouth'];
+let draft, active;
+function keyOf(m, p) {
+  return [state.online?.game || state.id || '', state.zoom, p, faceBoard(m, p).map(x => x.join('')).join('-'), m.g[p].length].join('|');
+}
+function choices(m, p) {
+  const key = keyOf(m, p);
+  if (!draft || draft.key !== key) draft = { key, mode: 'ask', trait: null, value: null, guess: null };
+  if (!faceQuestions(m, p).length) draft.mode = 'guess';
+  return draft;
+}
+function ready() {
+  const m = state.squares?.[state.zoom]?.mini;
+  return m?.type === 'faces' && m.v >= 2 && active?.key === keyOf(m, state.turn) && active.allowed && !state.flash && !state.done && !state.winner ? m : null;
+}
+export const replay = { synth: () => [] };
+export const actions = {
+  'fc-mode': el => {
+    const m = ready(); if (!m) return;
+    const d = choices(m, state.turn), mode = el.dataset.mode;
+    if (mode !== 'ask' && mode !== 'guess') return;
+    if (mode === 'ask' && !faceQuestions(m, state.turn).length) return;
+    d.mode = mode; d.guess = null; ownPress(); SND.play('pop'); render();
+  },
+  'fc-trait': el => {
+    const m = ready(); if (!m) return;
+    const d = choices(m, state.turn), j = Number(el.dataset.trait);
+    if (j !== -1 && !faceQuestions(m, state.turn).some(q => q.trait === j)) return;
+    d.trait = j === -1 ? null : j; d.value = null;
+    ownPress(); SND.play(j === -1 ? 'back' : 'pop'); render();
+  },
+  'fc-value': el => {
+    const m = ready(); if (!m) return;
+    const d = choices(m, state.turn), value = Number(el.dataset.value);
+    if (!faceQuestions(m, state.turn).some(q => q.trait === d.trait && q.value === value)) return;
+    d.value = value; ownPress(); SND.play('pop'); render();
+  },
+  'fc-choose': el => {
+    const m = ready(); if (!m) return;
+    const d = choices(m, state.turn), i = Number(el.dataset.i);
+    if (d.mode !== 'guess' || !faceLeft(m, state.turn).includes(i)) return;
+    d.guess = i; ownPress(); SND.play('pop'); render();
+  },
+  'fc-send': () => {
+    const m = ready(); if (!m) return;
+    const d = choices(m, state.turn);
+    const move = d.mode === 'guess' && faceLeft(m, state.turn).includes(d.guess) ? { guess: d.guess }
+      : d.mode === 'ask' && faceQuestions(m, state.turn).some(q => q.trait === d.trait && q.value === d.value) ? { ask: { trait: d.trait, value: d.value } } : null;
+    if (move) { ownPress(); attemptMove(move); }
+  }
+};
+// Original artwork for the question boards. The glasses colour always belongs
+// to a visible frame. A person without glasses has no hidden frame colour.
+export function questionFaceSvg(k) {
+  const [hat, glasses, colour, skin, hair, mouth] = k, tone = FACE_SKIN[skin % 4], frame = FRAME[colour % 4];
+  const outline = 'stroke="#161210" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const heads = `<ellipse cx="10" cy="34" rx="4" ry="5" fill="${tone}" ${outline}/><ellipse cx="50" cy="34" rx="4" ry="5" fill="${tone}" ${outline}/><path d="M11 30C11 7 49 7 49 30v7c0 24-38 24-38 0z" fill="${tone}" ${outline}/>`;
+  const hairs = [
+    `<path d="M11 28c-1-16 13-21 21-17 10-2 20 5 17 17l-6-7-7 1-6-7-8 8-7 1z" fill="#49342b" ${outline}/>`,
+    `<path d="M10 48C3 17 13 10 29 11c19-3 28 9 22 38l-5-4 1-19-8-4-9-7-7 8-10 3 1 21z" fill="#49342b" ${outline}/>`,
+    `<path d="M10 31c-7-4-5-11 0-12-4-8 4-13 10-9 1-8 12-9 15-2 7-6 16-1 14 6 9 2 10 10 3 13l-5 5-2-8-7 1-7-7-8 7-9-1z" fill="#49342b" ${outline}/>`,
+    ''
+  ];
+  const eyes = '<circle cx="22" cy="33" r="2.3" fill="#161210"/><circle cx="38" cy="33" r="2.3" fill="#161210"/>';
+  const spectacles = glasses === 1 ? `<g fill="#fff" fill-opacity=".7" stroke="${frame}" stroke-width="2.8"><circle cx="21" cy="33" r="7"/><circle cx="39" cy="33" r="7"/><path d="M28 32h4M14 31l-4-2M46 31l4-2" fill="none"/></g>`
+    : glasses === 2 ? `<g fill="#fff" fill-opacity=".7" stroke="${frame}" stroke-width="2.8"><rect x="14" y="27" width="14" height="12" rx="2"/><rect x="32" y="27" width="14" height="12" rx="2"/><path d="M28 31h4M14 29l-4-1M46 29l4-1" fill="none"/></g>`
+    : glasses === 3 ? `<path d="M12 27h36l-3 11H34l-4-6-4 6H15z" fill="#33343d" stroke="${frame}" stroke-width="3" stroke-linejoin="round"/><path d="M17 29l5-1M36 29l5-1" stroke="#fff" stroke-width="1.8"/>` : '';
+  const mouths = [
+    '<path d="M23 44q7 8 14 0" fill="none" stroke="#161210" stroke-width="2.5" stroke-linecap="round"/>',
+    '<path d="M23 46h14" stroke="#161210" stroke-width="2.5" stroke-linecap="round"/>',
+    '<ellipse cx="30" cy="45" rx="4" ry="5" fill="#514039" stroke="#161210" stroke-width="2"/>',
+    '<path d="M23 48q7-8 14 0" fill="none" stroke="#161210" stroke-width="2.5" stroke-linecap="round"/>'
+  ];
+  return `<svg class="fcface fcqportrait" viewBox="0 0 60 62" aria-hidden="true"><path d="M17 61v-8q13 8 26 0v8" fill="#9ac6c5" ${outline}/>${heads}${hairs[hair % 4]}${spectacles}${glasses === 3 ? '' : eyes}${mouths[mouth % 4]}${hat ? HAT[hat % 4] : ''}</svg>`;
+}
+const traitLabel = j => FACE_TRAITS[j]?.label || FACE_TRAITS[j]?.name || QUESTIONS[j];
+const valueLabel = (j, v) => FACE_TRAITS[j]?.values?.[v] || String(v);
+function questionWords(l) {
+  if (l.kind === 'ask') return `${traitLabel(l.trait)} · ${valueLabel(l.trait, l.value)}? ${l.answer ? 'Yes!' : 'No!'}`;
+  return l.hit ? 'That is the mystery face!' : `Not face ${l.f + 1}`;
+}
+function questionControls(m, p, d, allowed) {
+  const all = faceQuestions(m, p), disabled = !allowed ? ' disabled' : '';
+  const mode = `<div class="fcqmodes" role="group" aria-label="Choose your move"><button class="${d.mode === 'ask' ? 'on' : ''}" data-act="fc-mode" data-mode="ask" aria-pressed="${d.mode === 'ask'}"${!allowed || !all.length ? ' disabled' : ''}>Ask a question</button><button class="${d.mode === 'guess' ? 'on' : ''}" data-act="fc-mode" data-mode="guess" aria-pressed="${d.mode === 'guess'}"${disabled}>Guess a face</button></div>`;
+  let options;
+  if (d.mode === 'guess') options = '<p class="fcqprompt">Tap a standing face, then confirm your guess.</p>';
+  else if (d.trait == null) options = FACE_TRAITS.map((x, j) => `<button data-act="fc-trait" data-trait="${j}"${!allowed || !all.some(q => q.trait === j) ? ' disabled' : ''}>${traitLabel(j)}</button>`).join('');
+  else options = `<button class="fcqback" data-act="fc-trait" data-trait="-1"${disabled}>‹ Categories</button>` +
+    FACE_TRAITS[d.trait].values.map((name, value) => `<button class="${d.value === value ? 'on' : ''}" data-act="fc-value" data-value="${value}"${!allowed || !all.some(q => q.trait === d.trait && q.value === value) ? ' disabled' : ''}>${name}</button>`).join('');
+  const canSend = d.mode === 'guess' ? faceLeft(m, p).includes(d.guess) : all.some(q => q.trait === d.trait && q.value === d.value);
+  const label = d.mode === 'guess' ? d.guess == null ? 'Choose a face' : `Guess face ${d.guess + 1}` : d.value == null ? 'Choose a feature' : 'Ask this question';
+  return `${mode}<div class="fcqoptions" role="group" aria-label="${d.mode === 'guess' ? 'Choose a face from the board' : d.trait == null ? 'Question categories' : traitLabel(d.trait)}">${options}</div><button class="fcqsend" data-act="fc-send"${!allowed || !canSend ? ' disabled' : ''}>${label}</button>`;
+}
+function questionScreen(sq, f, d, m, view, locked, a, anim, won, wk, fresh, turn) {
+  const event = a?.fc?.kind ? a.fc : null, last = event || ((view || d) && m.last ? m.last : null);
+  const who = event?.by || a?.by || ((view || d) && m.last ? m.last.by : turn), board = faceBoard(m, who);
+  const left = new Set(faceLeft(m, who)), removed = new Set(event?.removed || []), draft = choices(m, who);
+  const allowed = !view && !locked && !a && !d;
+  active = { key: keyOf(m, turn), allowed };
+  const cols = board.length <= 9 ? 3 : board.length <= 16 ? 4 : 5, rows = Math.ceil(board.length / cols);
+  const card = (face, i) => {
+    const down = !left.has(i), folding = down && removed.has(i), guess = draft.mode === 'guess' && draft.guess === i;
+    const fresh = last?.kind === 'guess' && last.f === i;
+    const description = down ? ', eliminated' : ', ' + FACE_TRAITS.map((t,j) => t.label + ' ' + t.values[face[j]]).join(', ');
+    const cls = `fcqcard${down ? ' down' : ''}${folding ? ' folding' : ''}${guess ? ' selected' : ''}${fresh && last.hit ? ' found' : ''}`;
+    const delay = folding ? 320 + event.removed.indexOf(i) * 24 : 0;
+    const inside = `<span class="fcqfront"${folding ? ` style="--t:${delay}ms"` : ''}>${questionFaceSvg(face)}</span><span class="fcqnum">${i + 1}</span>`;
+    return `<button class="${cls}" data-act="fc-choose" data-i="${i}" aria-label="Face ${i + 1}${description}" aria-pressed="${guess}"${!allowed || down || draft.mode !== 'guess' ? ' disabled' : ''}>${inside}</button>`;
+  };
+  const before = p => faceLeft(m, p).length + (event && who === p ? event.removed.length : 0);
+  const count = p => event && who === p ? `<b class="fcqbefore" style="--t:${320 + event.removed.length * 24 + 260}ms">${before(p)}</b><b ${lateAt('fcqafter', 320 + event.removed.length * 24 + 260)}>${faceLeft(m, p).length}</b>` : `<b>${faceLeft(m, p).length}</b>`;
+  const tal = p => arcTally(p, { view, locked, turn }, `<span class="fcqcount">${count(p)}<small>standing</small></span>`);
+  const question = draft.mode === 'ask' && draft.trait != null && draft.value != null ? `${traitLabel(draft.trait)} · ${valueLabel(draft.trait, draft.value)}?` : '';
+  const line = last ? questionWords(last) : question || (draft.mode === 'guess' ? 'Choose the face you think it is' : 'Choose an attribute to ask about');
+  return `<div class="g-fc fcq" style="--cols:${cols};--rows:${rows}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="fcqboard" aria-label="${who}'s face board">${board.map(card).join('')}</div><p class="fcqline" role="status">${event ? `<span ${lateAt('',240)}>${line}</span>` : line}</p><div class="fcqcontrols">${questionControls(m, who, draft, allowed)}</div></div>`;
+}
+export function screen(...args) { return args[3].v >= 2 ? questionScreen(...args) : legacyScreen(...args); }
+export function miniature(m, final) {
+  if (!(m.v >= 2)) return legacyMiniature(m, final);
+  const cells = p => {
+    const left = new Set(faceLeft(m, p));
+    return `<div class="tfcqrow ${p}"><b class="${p}">${p}</b><span class="tfcqfaces">${faceBoard(m, p).slice(0, 4).map((face, i) => `<i class="${left.has(i) ? '' : 'down'}">${left.has(i) ? questionFaceSvg(face) : ''}</i>`).join('')}</span><small>${left.size}</small></div>`;
+  };
+  return `<div class="tfc tfcq" aria-label="Mystery Face: X ${faceLeft(m, 'X').length}, O ${faceLeft(m, 'O').length} standing">${cells('X')}${cells('O')}</div>`;
+}
+export function moveText(f, who) { return f.fc?.kind ? `${who} ${f.fc.kind === 'ask' ? 'asked a feature question' : f.fc.hit ? 'found the mystery face' : 'guessed a face'}` : legacyMoveText(f, who); }
+export function sounds(f, add, ...args) {
+  const l = f.fc;
+  if (!l?.kind) return legacySounds(f, add, ...args);
+  add('pop', 0);
+  add(l.kind === 'ask' ? l.answer ? 'fcYes' : 'fcNo' : l.hit ? 'ding' : 'fcNo', 240);
+  if (l.kind === 'guess' && l.hit) add('sparkle', 400);
+  else (l.removed || []).slice(0, 5).forEach((i, n) => add('flipDown', 320 + n * 24));
 }

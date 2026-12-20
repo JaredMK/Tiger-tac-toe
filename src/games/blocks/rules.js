@@ -1,3 +1,5 @@
+// New v3 squares are junk-row battles. Each cleared row raises the other stack, and topout loses.
+// The line-race description below applies to saved v2 and earlier squares.
 // Block Drop: the rules (pure: no page, no clock; the server runs the same code).
 // Each player their own board (`grid[p]`: rows from the bottom, each cell 0 or a piece's colour) and their own run of
 // pieces (the k-th piece of a player is the same wherever it is worked out: `blockKind`, from the square's public
@@ -48,12 +50,28 @@ export const KINDS = [
   { id: 'J', w: 1, rot: turns([[0, 0], [1, 0], [2, 0], [0, 1]]) },
   { id: 'L', w: 1, rot: turns([[0, 0], [1, 0], [2, 0], [2, 1]]) },
 ];
-const SET = mini => (mini && mini.v === 2 ? [4, 5, 6, 7, 8, 9, 10] : [0, 1, 2, 3]);
-export const blockJunk = mini => (mini && mini.v === 2 ? 30 : BLOCKS.junkCol);   // a junk cell's value (a square from before: 9)
-export function blocksCfg(mini) { const t = tune(mini); return { lines: t.lines, pieces: t.pieces, junk: t.junk === 'on', even: t.even !== 'off' }; }
+const SET = mini => (mini && mini.v >= 2 ? [4, 5, 6, 7, 8, 9, 10] : [0, 1, 2, 3]);
+export const blockJunk = mini => (mini && mini.v >= 2 ? 30 : BLOCKS.junkCol);   // a junk cell's value (a square from before: 9)
+export const blockBattle = mini => !!mini && mini.v >= 3;
+export function blocksCfg(mini) {
+  const t = tune(mini), battle = blockBattle(mini);
+  return { battle, lines: t.lines, pieces: battle ? t.battlePieces : t.pieces, junk: battle || t.junk === 'on', even: !battle && t.even !== 'off' };
+}
+// Rows are indexed from the floor. Each inserted row raises every existing row.
+// Keep an overflow flag even though the cells above the ceiling leave the array.
+export function blockGarbage(grid, holes, value = 30) {
+  const next = grid.map(row => row.slice()), cols = grid[0].length;
+  let over = false;
+  for (const gap of holes) {
+    if (next[next.length - 1].some(Boolean)) over = true;
+    next.pop();
+    next.unshift(Array.from({ length: cols }, (_, x) => x === gap ? 0 : value));
+  }
+  return { grid: next, over };
+}
 export function create(type, rng) {
-  const t = tuneLive(type), cols = t.cols, rows = t.rows, empty = () => Array.from({ length: rows }, () => Array(cols).fill(0));
-  return { type, v: 2, seed: Math.floor(needRng(rng)() * 1e9), cols, rows, grid: { X: empty(), O: empty() }, lines: { X: 0, O: 0 }, k: { X: 0, O: 0 }, turns: { X: 0, O: 0 }, run: null, final: null, last: null };
+  const t = tuneLive(type), cols = t.cols, rows = t.battleRows, empty = () => Array.from({ length: rows }, () => Array(cols).fill(0));
+  return { type, v: 3, sent: { X: 0, O: 0 }, over: null, seed: Math.floor(needRng(rng)() * 1e9), cols, rows, grid: { X: empty(), O: empty() }, lines: { X: 0, O: 0 }, k: { X: 0, O: 0 }, turns: { X: 0, O: 0 }, run: null, final: null, last: null };
 }
 export function blockKind(mini, p, k) { const r = makeRng(`blocks:${mini.seed}:${p}:${k}`), set = SET(mini), tot = set.reduce((x, i) => x + KINDS[i].w, 0); let v = r() * tot; for (const i of set) { v -= KINDS[i].w; if (v < 0) return i; } return set[0]; }
 export const blockCells = (kind, r) => { const q = KINDS[kind].rot; return q[((r % q.length) + q.length) % q.length]; };
@@ -78,6 +96,7 @@ export function blockTry(grid, kind, r, c) {
 }
 export function blockPlaces(grid, kind) { const out = []; KINDS[kind].rot.forEach((cells, r) => { for (let c = 0; c + blockWide(cells) <= grid[0].length; c++) out.push({ r, c }); }); return out; }
 export function apply(mini, p, m, rng, idx) {
+  if (blockBattle(mini)) return battleApply(mini, p, m, rng);
   const c = blocksCfg(mini), o = p === 'X' ? 'O' : 'X', mine = mini.run && mini.run.by === p;
   const answering = mini.final && mini.final.by === o;
   if (m === 'end') { if (!mine) return { ok: false, reason: 'norun' }; mini.run = null; return answering ? { ok: true, outcome: 'win', winner: o, note: 'held' } : { ok: true, outcome: 'continue', note: 'end' }; }
@@ -112,6 +131,42 @@ export function apply(mini, p, m, rng, idx) {
   mini.run = left > 0 ? { by: p, left } : null;
   return { ok: true, outcome: 'continue', note: t.over ? 'over' : t.cleared.length ? 'line' : 'place', again: left > 0 };
 }
+function battleApply(mini, p, m, rng) {
+  const c = blocksCfg(mini), o = p === 'X' ? 'O' : 'X', mine = mini.run && mini.run.by === p;
+  if (mini.over || (mini.run && !mine)) return { ok: false, reason: 'over' };
+  if (m === 'end') {
+    if (!mine) return { ok: false, reason: 'norun' };
+    mini.run = null;
+    return { ok: true, outcome: 'continue', note: 'end' };
+  }
+  if (!m || typeof m !== 'object' || !Number.isInteger(m.r) || m.r < 0 || m.r > 3 || !Number.isInteger(m.c)) return { ok: false, reason: 'bad' };
+  const kind = blockKind(mini, p, mini.k[p]), t = blockTry(mini.grid[p], kind, m.r, m.c);
+  if (!t) return { ok: false, reason: 'off' };
+  const junk = t.over ? 0 : t.cleared.length;
+  const random = junk ? needRng(rng) : null;
+  const holes = Array.from({ length: junk }, () => Math.floor(random() * mini.cols));
+  const was = mini.grid[p].map(row => row.slice()), enemyWas = mini.grid[o].map(row => row.slice());
+  const attack = blockGarbage(enemyWas, holes, blockJunk(mini));
+  const from = mini.lines[p], sentFrom = mini.sent?.[p] || 0;
+  if (!mine) mini.turns[p] = (mini.turns[p] || 0) + 1;
+  mini.k[p]++;
+  // A failed placement tops out immediately and keeps the old stack for its result.
+  mini.grid[p] = t.over ? was : t.grid;
+  mini.lines[p] = from + junk;
+  mini.sent = Object.assign({ X: 0, O: 0 }, mini.sent, { [p]: sentFrom + junk });
+  mini.grid[o] = attack.grid;
+  const topped = t.over ? p : attack.over ? o : null;
+  const left = topped ? 0 : (mine ? mini.run.left : c.pieces) - 1;
+  mini.last = { battle: true, by: p, kind, r: m.r % KINDS[kind].rot.length, c: m.c, at: t.at,
+    cleared: t.cleared, over: t.over, junk, holes, hit: attack.over, topped,
+    from, to: mini.lines[p], sentFrom, sentTo: mini.sent[p], left, was, enemyWas, enemyAfter: attack.grid.map(row => row.slice()) };
+  mini.run = !topped && left > 0 ? { by: p, left } : null;
+  if (topped) {
+    mini.over = topped;
+    return { ok: true, outcome: 'win', winner: topped === p ? o : p, note: topped === p ? 'over' : 'attack' };
+  }
+  return { ok: true, outcome: 'continue', note: junk ? 'line' : 'place', again: left > 0 };
+}
 export function timeoutClose(mini, p) { return mini.run && mini.run.by === p ? 'end' : null; }
 export function publicView(mini) { return JSON.parse(JSON.stringify(mini)); }
 // A move without thought, but not without sense (the tests' stand-in, the flows'): a place that clears a row where
@@ -122,5 +177,5 @@ export function randomMove(mini, p, rng, from, empties) {
   const low = Math.min(...all.map(e => e.top)); return from(all.filter(e => e.top === low)).m;
 }
 export function moveFlash(m, p, range, bjFrom, mini, flash) { if (m !== 'end' && mini.last) flash.bd = JSON.parse(JSON.stringify(mini.last)); }
-export function flashMs(f, winLen, won) { return f.bd ? BLOCKS.fall + (f.bd.cleared.length || f.bd.over ? BLOCKS.clear : 0) + (sinks(f.bd) ? BLOCKS.sink : 0) + BLOCKS.hold + (won ? 500 : 0) : 0; }
+export function flashMs(f, winLen, won) { return f.bd ? BLOCKS.fall + (f.bd.cleared.length || f.bd.over ? BLOCKS.clear : 0) + (sinks(f.bd) ? BLOCKS.sink : 0) + (f.bd.battle && f.bd.junk ? BLOCKS.sink : 0) + BLOCKS.hold + (won ? 500 : 0) : 0; }
 export const blockSinks = sinks;
