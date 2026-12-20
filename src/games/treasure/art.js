@@ -19,6 +19,7 @@ const bows = [
   'M-9-7C-16-24 16-24 9-7C30-11 24 20 6 13L6 19H-6V13C-24 20-30-11-9-7Z'
 ];
 const teeth = ['h13v8h-6v6h6v7h-13', 'h7v6h7v15h-7v-6h-7', 'h15v9h-8v6h8v6h-15', 'h12v5l-4 5 4 5v6h-12'];
+export const keyTip = id => 32 + 51 * (id === 4 ? .71 : id === 5 ? 1.12 : 1);
 export function keyArt(id) {
   const color = colors[id] ? 'var(' + colors[id] + ')' : brass;
   const size = id === 4 ? .71 : id === 5 ? 1.12 : 1;

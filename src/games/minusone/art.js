@@ -18,7 +18,7 @@ const mystery = '<path class="moquestion" d="M25 29Q27 22 35 23C47 23 48 35 40 3
 export function glove(k, side) {
   return `<svg class="moglove" aria-hidden="true" viewBox="0 0 70 84" fill="var(--card)" stroke="var(--ink)" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
     <g${!k ? ' fill="var(--glass)"' : ''}>${k ? art[k] : '<path d="M18 65Q7 58 7 42V32Q7 14 24 14H45Q62 14 62 31V44Q62 59 49 66Z"/>' + mystery}</g>
-    <rect x="12" y="63" width="44" height="17" rx="6" fill="var(--${side === 'X' ? 'x' : 'o'})"/>
+    <rect x="12" y="63" width="44" height="17" rx="6" fill="var(--${side === 'computer' ? 'muted' : side === 'X' ? 'x' : 'o'})"/>
     <path d="M14 73H54" opacity=".28" stroke-width="2"/>
     <path d="M20 68H26" class="mohi"/>
   </svg>`;

@@ -79,3 +79,5 @@ Checkmarks are attached to item IDs and saved by the checklist page in the curre
 The pending sustained-session cleanup is covered by `sustained-daily-audio-cleanup`. It checks Daily acknowledgement coalescing and completed audio-node cleanup, plus a 30-minute iPhone test. Cloud tests cannot confirm iPhone temperature, thermal throttling or audio timing on the reported iPhone 16 Pro.
 
 Unimplemented proposals, declined mockups and unchanged mini-game designs do not represent shipped changes. Bowling, Pig, Mystery Face, Bin Shot and Darts Cricket did not receive the proposed tile replacements. The earlier 1.44.0-only section retains the Stop Watch, Page Turner, Fish Frenzy, Tank Duel, Block Drop, Bingo, Flood, Takeover, Pool Soccer and Brick Break checks in case that older upgrade path applies.
+
+The next 1.48.0 mini-game revisions add separate checks for Minus One against the computer, 6x6 Blocks, key insertion, and visible Red Light replay. All previous checklist IDs remain retained.

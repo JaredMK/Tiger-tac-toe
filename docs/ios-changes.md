@@ -1,6 +1,6 @@
 # Tic Tac Chaos iOS change log
 
-## 1.47.0 testing baseline
+## 1.48.0 testing baseline
 
 The last known iOS build was **1.45.0** from [`162f88d2`](https://github.com/JaredMK/Tiger-tac-toe/commit/162f88d2). The last version recorded as publicly available was **1.44.0**. Check App Store Connect before selecting the public notes. If the store is still on 1.44.0, include the earlier batch below as well. Its [source range](https://github.com/JaredMK/Tiger-tac-toe/compare/517330e5...162f88d2) uses the last repository revision before the 1.45 version bump as a proxy for the 1.44 archive.
 
@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Mini-game revisions in 1.48.0 | Play Minus One against the computer on each player’s turn. Try Blocks on 6×6 and 9×9. Watch Treasure Keys insert into the keyhole. Reopen Red Light Green Light and confirm the opponent replay visibly moves. Use the new individual checklist rows. |
 | Sustained-session cleanup | Daily seen acknowledgements coalesce retries and reset with the account. Finished sounds release their nodes. Play for 30 minutes while switching Daily games, then check heat, input, connection, sound timing and background/resume. Device profiling is still needed to confirm the cause of heating. |
 | Daily rematch | From results and history, Rematch opens an existing friend game first, accepts an incoming challenge next, or sends/reuses one outgoing challenge. Test both players tapping together, repeat taps, an incoming rematch already waiting and offline retry. |
 | Premium name placement | Check the Premium star follows both player names during a match, including long names and the opponent profile link. |

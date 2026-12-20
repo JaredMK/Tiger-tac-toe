@@ -8145,11 +8145,20 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .tkslot:not(:disabled):active .tkflight { transform:translateY(-4%) rotate(6deg); }
 .tkslot.fly { z-index:2; --start:0ms; --hit:var(--res); }
 .tkslot.auto { --start:calc(var(--open) - 1000ms); --hit:var(--open); }
+.tkattempt { position:absolute; pointer-events:none; z-index:2; left:50%; top:27%; width:34cqw; height:26.273cqw; margin-left:-17cqw; margin-top:-13.1365cqw; --start:0ms; --hit:var(--res); }
+.tkattempt.auto { --start:calc(var(--open) - 1000ms); --hit:var(--open); }
+.tkapproach,.tkapproach>svg { display:block; width:100%; height:100%; overflow:visible; }
+.tkapproach { transform-origin:50% 50%; animation:tkapproach calc(var(--in) * .7) var(--start) ease-in-out both; }
+.tkattempt-advance { animation:tkinsert calc(var(--in) * .3) calc(var(--start) + var(--in) * .7) ease-in forwards; transform:translateX(-18px); }
+.tkattempt-turn { transform-origin:0 0; animation:tkseat calc(var(--hit) - var(--start) - var(--in)) calc(var(--start) + var(--in)) linear forwards; }
+.tkattempt-result { transform-origin:0 0; animation:tkvanish .13s var(--hit) both; }
+.tkattempt.jam .tkattempt-result { animation:tkdrop .71s var(--hit) both; }
+.tkinsertion-rim { visibility:hidden; animation:tkrim .001s calc(var(--start) + var(--in) * .7) forwards,tkvanish .13s var(--hit) both; }
+@keyframes tkrim { to { visibility:visible; } }
+@keyframes tkapproach { from { transform:translate(var(--fromx),var(--fromy)) rotate(90deg) scale(var(--rackscale)); } 75% { transform:translate(-3cqw,2cqh) rotate(-10deg); } to { transform:none; } }
+@keyframes tkinsert { to { transform:translateX(32px); } }
+@keyframes tkseat { 0%,100% { transform:none; } 18%,43% { transform:scaleY(.65) rotate(-4deg); } 30%,57% { transform:scaleY(1) rotate(3deg); } 72%,90% { transform:scaleY(.38); } }
 .tkflight { position:relative; }
-.fly .tkflight { animation:tkfly var(--in) var(--start) cubic-bezier(.3,0,.15,1) forwards; }
-.fly .tktwist { animation:tkwiggle calc(var(--hit) - var(--start) - var(--in)) calc(var(--start) + var(--in)) linear forwards; }
-.fly .tktoss { animation:tkvanish .13s var(--hit) both; }
-.jam .tktoss { animation:tkdrop .71s var(--hit) both; }
 .bend .tkshaft { transform-origin:50% 0; animation:tkbend .24s var(--res) both; }
 .moving .tksafe { animation:tkpush var(--res) ease-in forwards,tkpop .45s var(--res) forwards; }
 .moving .tkchest { animation:tkshock .44s var(--res) both; }
@@ -8181,8 +8190,6 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 @media (prefers-reduced-motion:reduce) { .g-treasure.idle .tkchest,.g-treasure .tkeye,.g-treasure .tkshine g { animation:none; } }
 @keyframes tkrattle { 0%,70%,100% { transform:none } 74%,82%,90% { transform:rotate(var(--shake)) } 78%,86%,94% { transform:rotate(calc(-1 * var(--shake))) } }
 @keyframes tkblink { 0%,87%,91%,100% { transform:none } 89% { transform:scaleY(.06) } }
-@keyframes tkfly { 0% { transform:none } 26% { transform:translateY(-16%) rotate(-28deg) scale(1.17) } 100% { transform:translate(var(--dx),var(--dy)) rotate(-47deg) scale(1.03) } }
-@keyframes tkwiggle { 0%,100% { transform:none } 12%,30% { transform:rotate(18deg) } 22%,39% { transform:rotate(-12deg) } 53%,89% { transform:rotate(40deg) scaleX(.54) } }
 @keyframes tkpush { to { transform:scale(1.23) } }
 @keyframes tkpop { from { transform:scale(1.23) } to { transform:none } }
 @keyframes tkshock { 0%,100% { transform:none } 23%,64% { transform:translateX(5%) rotate(5deg) } 45%,82% { transform:translateX(-5%) rotate(-5deg) } }

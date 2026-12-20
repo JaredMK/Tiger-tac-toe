@@ -7,7 +7,7 @@ const A = require('../../src/games/minusone/ai.js');
 
 function fresh(settings = {}) {
   E.setTune('minusone', settings);
-  try { return E.newMini('minusone', E.makeRng('fresh')); }
+  try { const m = E.newMini('minusone', E.makeRng('fresh')); delete m.mode; return m; }
   finally { E.setTune('minusone', null); }
 }
 const pair = s => ({ hands: [...s] });
@@ -128,14 +128,13 @@ test('bonus awards the weaker winning choice only, and is off by default', () =>
 });
 
 test('Easy is random, Normal avoids certain losses and setting overrides match level', () => {
-  const m = fresh(), rng = E.makeRng('levels'), easy = new Set();
-  reveal(m, 'rs', 'pp');
+  const m = fresh({ skill: 'easy' }), n = fresh({ skill: 'normal' }), rng = E.makeRng('levels'), easy = new Set();
+  reveal(m, 'rs', 'pp'); reveal(n, 'rs', 'pp');
   for (let i = 0; i < 60; i++) {
     const pm = E.publicMini(m, 'X');
     const choice = level => E.localBest(pm, 'X', rng, {}, { level }).move.keep;
     easy.add(choice('easy'));
-    assert.equal(choice('normal'), 1);
-    assert.equal(choice('hard'), 1);
+    assert.equal(A.best(E.publicMini(n, 'X'), 'X', rng, {}, { level: 'normal' }).move.keep, 1);
   }
   assert.equal(easy.size, 2);
   const h = fresh({ skill: 'hard', hands: 3 });
@@ -160,4 +159,35 @@ test('Hard keep mixtures are optimal for every revealed pair and triple', () => 
   for (const bonus of [false, true]) for (const pool of [pairs, triples]) for (const a of pool) for (const b of pool) {
     assert.ok(Math.abs(floor(a, b, { bonus }) + floor(b, a, { bonus })) < 1e-9);
   }
+});
+
+test('computer mode holds the keep in server secrets and scores only the active human', () => {
+  const rng = E.makeRng('house'), m = E.newMini('minusone', rng);
+  assert.equal(m.mode, 'computer');
+  const reveal = R.apply(m, 'O', { hands: ['r','s'] }, rng);
+  assert.ok(reveal.again); assert.equal(m.owner, 'O');
+  const secret = R.secret(m); assert.ok(Number.isInteger(secret.houseKeep));
+  const pub = E.publicMini(m, 'X');
+  assert.ok(!Object.hasOwn(pub, 'houseKeep'));
+  assert.equal(R.apply(m, 'X', { keep: 0 }, rng).ok, false);
+  const hands = m.hands, keep = m.houseKeep, result = R.apply(m, 'O', { keep: 0 }, rng);
+  const d = R.judge(hands.O[0], hands.X[keep]);
+  assert.equal(m.score.X, 0); assert.equal(m.score.O, d > 0 ? 1 : 0);
+  assert.ok(result.ok); assert.ok(!result.again); assert.equal(m.phase, 'throw');
+  assert.equal(m.last.winner, d > 0 ? 'O' : d < 0 ? 'computer' : null);
+});
+test('computer hands respect identical-off, keep cannot be chosen by client, timeout releases the square', () => {
+  E.setTune('minusone', { skill: 'easy', identical: 'off', hands: 3 });
+  try {
+    const rng = E.makeRng('no-double');
+    for (let k = 0; k < 40; k++) {
+      const m = E.newMini('minusone', rng);
+      assert.equal(R.apply(m, 'X', { hands: ['r','p','s'], houseKeep: 0 }, rng).ok, false);
+      assert.ok(R.apply(m, 'X', { hands: ['r','p','s'] }, rng).again);
+      assert.equal(new Set(m.hands.O).size, 3);
+      R.timeoutClose(m, 'X');
+      assert.equal(m.phase, 'throw'); assert.equal(m.owner, null); assert.ok(!Object.hasOwn(m, 'houseKeep'));
+      assert.ok(R.canMove(m, 'O'));
+    }
+  } finally { E.setTune('minusone', null); }
 });

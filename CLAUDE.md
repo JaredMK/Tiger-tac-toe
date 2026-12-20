@@ -307,3 +307,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Daily Rematch from results or history asks the server to open an active Daily game with that opponent first, accept a pending incoming Daily challenge second, and only then reuse/send an outgoing challenge. The rematch tap authorizes accepting the incoming challenge. Ordinary Challenge still needs explicit acceptance.
 
 - Daily seen acknowledgements share one coalesced retry timer and are cleared with account resets. Finished or stopped audio sources explicitly disconnect their source/gain nodes and leave the held-source list. Sustained-session checks must include real iPhone heat, frame pacing, input and sound timing.
+
+- 1.48.0 mini-game revisions keep older shared Minus One squares playable. New Minus One squares have each player face the house computer and compete on their own scores. Blocks has a 9x9 default and a 6x6 option with nine 2x2 boxes and compact pieces. Both updated games require 1.48.0 for new deals. Treasure Keys inserts the shaft tip into the lock before turning. Red Light replay keeps drawing while a flash is active even when state.done is already set.

@@ -1,5 +1,5 @@
 // Blocks: the screen, the miniature, the move's words and sounds, and this phone's shape in hand.
-// The shared board is a 9 by 9 grid in nine boxes of nine, as on a number puzzle: the blocks it was dealt with are
+// The shared board is a 9 by 9 or 6 by 6 grid in nine boxes, as on a number puzzle: the blocks it was dealt with are
 // plain stone, every block a player laid is in that player's colour. Under it the turn's three shapes (a shape with no
 // room anywhere is greyed) and Place. The mover taps a shape to pick it up and taps or drags on the board to put its
 // ghost where they want it (the ghost keeps inside the board; over taken cells it is hatched and cannot be placed; the
@@ -19,7 +19,7 @@ import { pipRows, thumbArt } from '../../ui/thumbs.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // trying places is never sent: the move plays from the flash
-const B9 = BLOX.n;
+
 let draft = null;                                                  // the shape in hand on this phone: { sq, t, k, at (the board cell under its middle, or null) }
 let hooked = false, drag = null;
 const cur = () => { const sq = state.squares && state.squares[state.zoom], mini = sq && sq.mini; return mini && mini.type === 'blox' && draft && draft.sq === state.zoom && draft.t === mini.t && !state.flash && !state.done ? mini : null; };
@@ -31,9 +31,9 @@ function hand(mini, offer) {
 // cells, whether it fits, and the cells of every line it would clear.
 function ghost(mini, offer, p) {
   if (!draft || draft.at == null) return null;
-  const s = SHAPES[offer[draft.k]], r = Math.max(0, Math.min(B9 - s.h, Math.floor(draft.at / B9) - Math.floor((s.h - 1) / 2))), c = Math.max(0, Math.min(B9 - s.w, (draft.at % B9) - Math.floor((s.w - 1) / 2)));
+  const B9 = bloxCfg(mini).n, s = SHAPES[offer[draft.k]], r = Math.max(0, Math.min(B9 - s.h, Math.floor(draft.at / B9) - Math.floor((s.h - 1) / 2))), c = Math.max(0, Math.min(B9 - s.w, (draft.at % B9) - Math.floor((s.w - 1) / 2)));
   const at = s.cells.map(([dr, dc]) => (r + dr) * B9 + c + dc), ok = bloxFits(mini.cells, s, r, c), will = new Set();
-  if (ok) for (const [kind, i] of bloxTry(mini.cells, s, r, c, p).lines) for (const k of bloxLine(kind, i)) will.add(k);
+  if (ok) for (const [kind, i] of bloxTry(mini.cells, s, r, c, p).lines) for (const k of bloxLine(kind, i, bloxCfg(mini).n)) will.add(k);
   return { r, c, at: new Set(at), ok, will };
 }
 // The ghost moved without a redraw (a drag: the cells under the finger must stay the ones the press began on).
@@ -44,6 +44,7 @@ function paint(mini) {
   const go = app.querySelector('.bxgo'); if (go) go.disabled = !(g && g.ok);
 }
 function setAt(mini, k, loud) {
+  const B9 = bloxCfg(mini).n;
   if (!(k >= 0 && k < B9 * B9) || draft.at === k) return false;
   draft.at = k; if (loud) { SND.play('rtTick'); haptic('tap'); }
   return true;
@@ -71,13 +72,13 @@ const shapeSvg = s => { const u = 10, x0 = (5 - s.w) * u / 2, y0 = (5 - s.h) * u
 const words = l => (!l || !l.lines.length ? '' : l.lines.length === 1 ? (l.lines[0][0] === 'r' ? 'Row cleared!' : l.lines[0][0] === 'c' ? 'Column cleared!' : 'Box cleared!') : `${l.lines.length} clears!`);
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   hook();
-  const c = bloxCfg(mini), s = a && a.bx ? a.bx : null, o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
+  const c = bloxCfg(mini), B9 = c.n, s = a && a.bx ? a.bx : null, o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
   const by = s ? s.by : turn, mine = !view && !locked && !s && !d, end = s ? bloxMs(s) : 0;
   const tal = p => arcTally(p, o, pips(p, mini.got[p], c.clears, !!(s && s.by === p && s.to > s.from), end - BLOX.clear / 2));
   let cells = mini.cells, clrAt = new Map(), laid = new Set(), offer, gh = null, pickK = -1;
   if (s) {                                                         // the move playing: the board with the shape on it and the lines it filled still there, going one after the other
     cells = mini.cells.slice(); for (const [k, v] of s.gone) cells[k] = v; for (const k of s.at) cells[k] = s.by;
-    s.lines.forEach(([kind, i], j) => { for (const k of bloxLine(kind, i)) if (!clrAt.has(k)) clrAt.set(k, BLOX.place + j * BLOX.step); });
+    s.lines.forEach(([kind, i], j) => { for (const k of bloxLine(kind, i, bloxCfg(mini).n)) if (!clrAt.has(k)) clrAt.set(k, BLOX.place + j * BLOX.step); });
     laid = new Set(s.at);
     const before = cells.slice(); for (const k of s.at) before[k] = null;
     offer = bloxOffer(Object.assign({}, mini, { t: s.t, cells: before })); pickK = s.k;
@@ -91,18 +92,18 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     return mine ? `<button class="${cls}" data-act="bx-at" data-i="${k}" aria-label="Row ${Math.floor(k / B9) + 1}, column ${(k % B9) + 1}${v ? ': taken' : ''}"${st}></button>` : `<i class="${cls}" data-i="${k}"${st}></i>`;
   };
   let boxes = '';
-  for (let b = 0; b < 9; b++) boxes += `<div class="bxbox">${bloxLine('b', b).map(cell).join('')}</div>`;
+  for (let b = 0; b < 9; b++) boxes += `<div class="bxbox" style="grid-template-columns:repeat(${c.box},minmax(0,1fr));grid-template-rows:repeat(${c.box},minmax(0,1fr))">${bloxLine('b', b, B9).map(cell).join('')}</div>`;
   const tray = offer.map((id, k) => { const fits = s ? true : bloxAny(mini.cells, SHAPES[id]); return `<button class="bxpick${k === pickK ? ' on' : ''}${fits ? '' : ' no'}" data-act="bx-pick" data-k="${k}"${mine && fits ? '' : ' disabled'} aria-label="Shape ${k + 1} of ${offer.length}: ${SHAPES[id].size} block${SHAPES[id].size === 1 ? '' : 's'}${fits ? '' : ', no room'}"${k === pickK ? ' aria-pressed="true"' : ''}>${shapeSvg(SHAPES[id])}</button>`; }).join('');
   const txt = words(l), line = s ? `<p ${lateAt('bxline', BLOX.place)} role="status">${txt}</p>` : `<p class="bxline">${txt}</p>`;
   const ctl = `<div class="bxctl" style="--k:${offer.length}">${tray}<button class="big ${turn} bxgo" data-act="bx-go"${mine && gh && gh.ok ? '' : ' disabled'}>Place</button></div>`;
-  return `<div class="g-bx pc-${by}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="bxwrap"><div class="bxgrid${mine ? ' live' : ''}${s ? ' play' : ''}" style="--pl:${BLOX.place}ms;--cl:${BLOX.clear}ms"${mine ? '' : ` role="img" aria-label="The board: ${mini.cells.filter(Boolean).length} of 81 cells filled"`}>${boxes}</div></div>${line}${ctl}</div>`;
+  return `<div class="g-bx pc-${by}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="bxwrap"><div class="bxgrid${mine ? ' live' : ''}${s ? ' play' : ''}" style="--pl:${BLOX.place}ms;--cl:${BLOX.clear}ms"${mine ? '' : ` role="img" aria-label="The board: ${mini.cells.filter(Boolean).length} of ${B9 * B9} cells filled"`}>${boxes}</div></div>${line}${ctl}</div>`;
 }
 // The miniature: the board as tinted cells (stone for the dealt blocks, each player's own in their colour) in its nine boxes, beside each player's clears as pips.
 export function miniature(mini, final) {
-  const c = bloxCfg(mini), u = 4.6, gap = 0.9, at = i => 1.6 + i * u + Math.floor(i / 3) * gap;
+  const c = bloxCfg(mini), B9 = c.n, u = 4.6, gap = 0.9, at = i => 1.6 + i * u + Math.floor(i / c.box) * gap;
   let cells = '';
   mini.cells.forEach((v, k) => { cells += `<rect class="tbxc ${v || 'e'}" x="${at(k % B9).toFixed(1)}" y="${at(Math.floor(k / B9)).toFixed(1)}" width="${(u - 0.5).toFixed(1)}" height="${(u - 0.5).toFixed(1)}" rx=".8"/>`; });
-  const W = (at(8) + u + 1.1).toFixed(1), art = `<svg class="tbx" viewBox="0 0 ${W} ${W}"><rect class="tbxb" x=".7" y=".7" width="${(W - 1.4).toFixed(1)}" height="${(W - 1.4).toFixed(1)}" rx="3"/>${cells}</svg>`;
+  const W = (at(B9 - 1) + u + 1.1).toFixed(1), art = `<svg class="tbx" viewBox="0 0 ${W} ${W}"><rect class="tbxb" x=".7" y=".7" width="${(W - 1.4).toFixed(1)}" height="${(W - 1.4).toFixed(1)}" rx="3"/>${cells}</svg>`;
   return thumbArt(art, pipRows(mini.got, c.clears), 'tbxw', `Blocks: X ${mini.got.X}, O ${mini.got.O} of ${c.clears} clears`);
 }
 export function moveText(f, who) { const s = f.bx; return s && s.lines.length ? `${who} cleared ${s.lines.length === 1 ? (s.lines[0][0] === 'r' ? 'a row' : s.lines[0][0] === 'c' ? 'a column' : 'a box') : s.lines.length + ' lines'}` : `${who} placed a shape`; }

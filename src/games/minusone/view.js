@@ -55,16 +55,17 @@ function tally(m, c, p, view, turn, event) {
 
 function arena(m, c, turn, hands, event, animate) {
   const show = event?.hands || m.hands, keep = event?.keep, time = event?.t;
+  const human = event?.by || m.owner || turn, house = p => m.mode === 'computer' && p !== human;
   const slot = (p, label, i) => {
     const mark = show?.[p][i] || (p === turn && hands[i]);
     const kept = keep && keep[p] === i;
     const cls = keep ? (kept ? 'kept' : 'gone') : mark ? 'shown' : 'mystery';
     const pos = (c.hands - 1) / 2 - i;
     return `<div class="moslot ${cls}" style="--shift:${pos * 100}%">
-      <div class="moarm"><i></i>${glove(mark, p)}</div>
-      <span class="sr">${p} ${label} ${mark ? names[mark] : 'hidden'}</span></div>`;
+      <div class="moarm"><i></i>${glove(mark, house(p) ? 'computer' : p)}</div>
+      <span class="sr">${house(p) ? 'Computer' : p} ${label} ${mark ? names[mark] : 'hidden'}</span></div>`;
   };
-  const row = p => `<div class="moside ${p}${event?.winner === p ? ' victor' : ''}">${slots(c.hands).map((label, i) => slot(p, label, i)).join('')}</div>`;
+  const row = p => `<div class="moside ${p}${event?.winner === p || (house(p) && event?.winner === 'computer') ? ' victor' : ''}"${house(p) ? ' style="--sleeve:var(--muted)"' : ''}>${slots(c.hands).map((label, i) => slot(p, label, i)).join('')}</div>`;
   const timing = time ? ` style="--show:${time.show}ms;--pull:${time.pull}ms;--hit:${time.hit}ms;--sweep:${Math.max(1, time.hit - time.pull)}ms"` : '';
   return `<div class="moarena${animate ? ' motion' : ''}${keep ? ' showdown' : ''} n${c.hands}"${timing}>
     ${row('X')}<i class="mobang" aria-hidden="true"></i>${row('O')}</div>`;
@@ -81,17 +82,17 @@ function controls(c, m, turn, hands, disabled) {
     <button class="btn go" data-act="move" ${mv({ hands })}${disabled || !ready ? ' disabled' : ''}>Lock in</button></div>`;
   return `<div class="mopicks">${buttons.join('')}</div>${commit}`;
 }
-const verdict = event => event.winner ? `${event.winner} +${event.points}` : event.replay ? 'Tie! Keep again' : 'Tie!';
+const verdict = event => event.winner === 'computer' ? 'Computer wins this round' : event.winner ? `${event.winner} +${event.points}` : event.replay ? 'Tie! Keep again' : 'Tie!';
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn) {
   const c = minusCfg(mini), replay = !f && !d && replaying?.mini === mini ? replaying : null;
   const event = a?.minusone || replay?.last || (d || view ? mini.last : null);
   const animate = !!(a || replay), can = !locked && !event && !mini.ready[turn] && !view;
   const hands = can && mini.phase === 'throw' ? picked(mini, turn) : [];
   const action = event?.kind === 'showdown' ? verdict(event)
-    : event?.kind === 'reveal' ? 'Hands revealed!'
+    : event?.kind === 'reveal' ? (mini.mode === 'computer' ? 'Computer revealed!' : 'Hands revealed!')
     : event?.kind === 'commit' ? 'Locked in!'
     : mini.ready[turn] || (state.online && state.online.me !== turn) ? 'Waiting for opponent'
-    : mini.phase === 'keep' ? 'Keep one' : hands.length === c.hands ? 'Ready?' : `${slots(c.hands)[hands.length]} hand`;
+    : mini.phase === 'keep' ? (mini.mode === 'computer' ? 'Keep one · vs Computer' : 'Keep one') : hands.length === c.hands ? 'Ready?' : `${slots(c.hands)[hands.length]} hand${mini.mode === 'computer' ? ' · vs Computer' : ''}`;
   const resultTime = animate && event?.kind === 'showdown' ? event.t.hit : null;
   const replayBtn = mini.revealed && !f && !d && !replay ? '<button class="moplay" data-act="mo-replay">Replay</button>' : '';
   return `<div class="g-minusone"${replay ? fxAttr(replay.at) : ''}>
@@ -109,7 +110,7 @@ export function miniature(mini) {
 }
 export function moveText(f, who) {
   const l = f.minusone;
-  if (l?.kind === 'showdown') return l.winner ? `${l.winner} scored ${l.points}` : l.replay ? 'Tie! Keep again' : 'Tie!';
+  if (l?.kind === 'showdown') return l.winner === 'computer' ? 'Computer wins this round' : l.winner ? `${l.winner} scored ${l.points}` : l.replay ? 'Tie! Keep again' : 'Tie!';
   return l?.kind === 'reveal' ? 'Hands revealed!' : `${who} locked in`;
 }
 export function sounds(f, add) {
@@ -122,3 +123,5 @@ export function sounds(f, add) {
     add(l.winner ? 'moHit' : 'moTie', l.t.hit);
   }
 }
+
+export const heldSub = (m, turn, f) => m.mode === 'computer' ? (f ? '' : 'Choose one hand to keep') : undefined;

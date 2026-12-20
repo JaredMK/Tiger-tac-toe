@@ -1,14 +1,14 @@
 export const info = { name: 'Minus One', hint: 'Pick your hands, then keep one to win the showdown' };
 export const release = 'admin';
-export const minVersion = '1.47.0';
+export const minVersion = '1.48.0';
 export const category = 'brain';
 export const placeholder = false;
 export const superChaos = false;
-export const format = 'shared';
-export const lineupBlurb = 'Throw rock, paper or scissors with each hand. See their throw, then secretly choose which hand to keep.';
+export const format = 'race';
+export const lineupBlurb = 'Throw two hands against the computer, then keep one. Race the other player to the target score.';
 export const luckSkill = 3;
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 15V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v7l2-2q4-2 3 2l-5 8H8Z"/><path d="M8 15h5"/></svg>';
-export const explainer = { name: 'Minus One', play: 'Secretly choose {hands} hands. {repeatText}After both throws show, each player secretly keeps one hand on their turn. Rock beats scissors, scissors beat paper, paper beats rock. {tieText}', win: 'A win scores a point.{bonusText} First to {goal} {pointText} takes the square.' };
+export const explainer = { name: 'Minus One', play: 'Secretly choose {hands} hands. {repeatText}The computer throws too. See both sets, then keep one of your hands. The computer has already secretly chosen its keep. Rock beats scissors, scissors beat paper, paper beats rock. {tieText}', win: 'Beat the computer to score a point. Each player faces the computer on their own turn.{bonusText} First to {goal} {pointText} takes the square.' };
 export const explainVars = v => ({
   repeatText: v.identical === 'off' ? 'Use different signs. ' : 'You can repeat a sign. ',
   tieText: v.tie === 'replay' ? 'A tie lets you choose again once if a winner is possible.' : 'Ties score nothing. Throw fresh hands.',
@@ -23,6 +23,6 @@ export const TUNE = [
   { k: 'identical', label: 'Allow identical hands', def: 'on', opts: ['on', 'off'], group: 'Rules' },
   { k: 'bonus', label: 'Extra point for winning with a weaker hand', def: 'off', opts: ['off', 'on'], group: 'Rules' },
   { k: 'speed', label: 'Reveal duration (ms)', def: 1400, min: 600, max: 2400, step: 100, group: 'Timing' },
-  { k: 'skill', label: 'Computer skill (match uses the selected level)', def: 'match', opts: ['match', 'easy', 'normal', 'hard'], group: 'Computer' },
+  { k: 'skill', label: 'Computer opponent skill', def: 'normal', opts: ['easy', 'normal', 'hard'], group: 'Computer' },
   { k: 'unique', label: 'Chance to favor a sign missing from their throw (%)', def: 15, min: 0, max: 100, step: 5, group: 'Computer: Normal' }
 ];

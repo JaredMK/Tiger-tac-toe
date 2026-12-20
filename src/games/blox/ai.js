@@ -5,7 +5,7 @@
 // setting). Hard takes Normal's best few and looks a reply ahead: for each, the clears the other player should expect
 // from it, over every shape they could be offered (their offer is not on show, so it is weighed, not read), within the
 // time it is given.
-import { BLOX_LINES, SHAPES, bloxCfg, bloxMoves, bloxOffer, bloxPlaces, bloxPool, bloxTry } from './rules.js';
+import { bloxLines, bloxN, SHAPES, bloxCfg, bloxMoves, bloxOffer, bloxPlaces, bloxPool, bloxTry } from './rules.js';
 
 const other = p => (p === 'X' ? 'O' : 'X');
 export const BLOX_AI = { w: [0, 10, 4, 1.5, 0.4], top: 12, win: 1000, clear: 100 };
@@ -13,7 +13,7 @@ export function needs(pm, p) { const c = bloxCfg(pm); return Math.max(1, (c.clea
 // How dangerous a board is to leave: each line's weight by the cells it still lacks (one short is a gift).
 export function danger(cells) {
   let v = 0;
-  for (const l of BLOX_LINES) { let miss = 0; for (const k of l.cells) if (!cells[k]) miss++; v += BLOX_AI.w[miss] || 0; }
+  for (const l of bloxLines(bloxN(cells))) { let miss = 0; for (const k of l.cells) if (!cells[k]) miss++; v += BLOX_AI.w[miss] || 0; }
   return v;
 }
 // The clears the other player should expect from this board: for each family of shapes the most one of its forms
@@ -40,7 +40,7 @@ export function best(pm, me, rng, style, ctx) {
   let scored = moves.map(m => { const t = bloxTry(pm.cells, SHAPES[offer[m.k]], m.r, m.c, me), n = t.lines.length; return { m, t, n, v: (n >= need ? BLOX_AI.win : 0) + n * BLOX_AI.clear - danger(t.cells) + rng() * 0.01 }; });
   scored.sort((a, b) => b.v - a.v);
   if (level === 'hard' && scored[0].n < need) {
-    const pool = bloxPool(c.maxSize), oppNeed = c.clears - pm.got[other(me)];
+    const pool = bloxPool(c.maxSize, c.n), oppNeed = c.clears - pm.got[other(me)];
     const top = scored.slice(0, BLOX_AI.top);
     for (const s of top) {
       if (until && until() <= 0) break;

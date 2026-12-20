@@ -52,7 +52,7 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
 - Jared builds on his Mac: `npm run ios:update -- staging` (test what staging has) or `npm run ios:update -- production`
   (only after a release), then Run in Xcode. Archive/upload to the App Store is **Jared's call only**; never do it unasked.
 - App Store: 1.44.0 is live. 1.45.0 was built from production 162f88d and (re)submitted by Jared; ask him for its status.
-- **Next iOS version: 1.46.0.** `CLIENT_VERSION` and Xcode's `MARKETING_VERSION` match the new Five Letters eligibility threshold.
+- **Next iOS version: 1.48.0.** `CLIENT_VERSION` and Xcode's `MARKETING_VERSION` match the new Minus One and Blocks move/state eligibility threshold.
 - Keep [the running iOS change log](docs/ios-changes.md) current alongside the dated log below. It groups changes since the last known build, gives test steps, and has a draft for App Store Connect.
 
 ## Current state (2026-12-18)
@@ -163,3 +163,8 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-20 | (this commit) | Coalesced Daily seen updates and explicitly released finished sound nodes. Test prolonged switching, background/resume, audio timing and account changes; iPhone thermal behavior still requires device profiling | yes
 
 - 2026-12-20 | (this commit) | Audited checklist coverage since iOS 162f88d and made Admin mini-game checks visible by default. Test new-game sections and preserved prior checkmarks | no
+
+- 2026-12-20 | (this commit) | Minus One now faces the computer on each player’s turn; test both players’ scoring, hidden computer choices and older shared games | yes
+- 2026-12-20 | (this commit) | Added 6x6 Blocks with compact pieces alongside the 9x9 default; test clears, pieces and ongoing 9x9 games | yes
+- 2026-12-20 | (this commit) | Treasure Keys aligns the key tip with the lock and inserts the shaft before turning; test misses, openings and replay | yes
+- 2026-12-20 | (this commit) | Fixed Red Light Green Light replay drawing; test walk, freeze, wake and catch with sound synchronized | yes

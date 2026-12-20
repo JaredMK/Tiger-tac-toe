@@ -5,8 +5,8 @@
       "items": [
         {
           "id": "new-games-147-gate",
-          "title": "1.47.0 game access",
-          "steps": "Sign in as an admin on staging and confirm all three games start in Testing. Check a regular account cannot select them and a friend room with a 1.46.0 or older player deals none of them. Use two 1.47.0 clients for the remaining checks."
+          "title": "New-game access and version gates",
+          "steps": "Sign in as an admin and confirm the new games remain in Testing. A regular account cannot select them. New Minus One and Blocks squares need 1.48.0 on both devices. Red Light Green Light and Treasure Keys need 1.47.0. Test an older client against a new client and verify incompatible games are excluded."
         },
         {
           "id": "redlight-walk",
@@ -25,8 +25,8 @@
         },
         {
           "id": "minusone-secrets",
-          "title": "Minus One · two private decisions",
-          "steps": "In Daily, throw two hands and reopen both phones before the other player throws. Check the waiting message and hidden choices. Watch both pairs appear. Keep one hand, reopen, and verify that choice stays hidden until the other player commits. Check the pullback, hit, replay and score pip."
+          "title": "Minus One · private computer choice and Daily replay",
+          "steps": "In a new Daily square, throw your hands and reveal the computer pair. Reopen both phones before keeping a hand. Confirm the human opponent cannot choose for the house, the computer keep stays hidden, and your turn remains held for your keep. Finish the showdown and check pullback, replay, score pip and both players’ separate scores. Older shared squares retain their original hidden two-player flow."
         },
         {
           "id": "minusone-rounds",
@@ -67,6 +67,26 @@
           "id": "new-games-daily-reopen-and-resign",
           "title": "New games · Daily reopen, replay and resignation",
           "steps": "For each new game, close and reopen the app on both sides during an unfinished square. Confirm progress and waiting state persist, the correct opponent action replays and neither player can take the other turn. Resign the match during an unresolved Treasure Keys chest or Minus One hidden step. Review the match and confirm unopened treasure and uncommitted choices are not revealed."
+        },
+        {
+          "id": "minusone-computer-opponent",
+          "title": "Minus One · each player faces the computer",
+          "steps": "Play as X and O, each against the house computer. Confirm the other human never picks the house hands. Test throw/reveal/keep/scoring, house skill settings, ties and the target score. Reopen in Daily and check hidden house choices stay hidden. Also reopen an older shared square."
+        },
+        {
+          "id": "blocks-six-board",
+          "title": "Blocks · 6×6 option and compact pieces",
+          "steps": "In Admin choose 6×6 for Blocks. Verify nine 2×2 boxes, compact pieces, row/column/box clears and play against the computer. Repeat 9×9 and reopen an existing 9×9 game. Older apps must not receive incompatible new squares."
+        },
+        {
+          "id": "treasure-key-insertion",
+          "title": "Treasure Keys · key enters the lock",
+          "steps": "Watch several different key shapes travel tip-first into the keyhole, with shaft disappearing into the lock before it wiggles and turns. Check wrong reactions, opening, rare prize and opponent replay at small phone sizes."
+        },
+        {
+          "id": "redlight-visible-replay",
+          "title": "Red Light Green Light · visible opponent replay",
+          "steps": "On two Daily devices, play hold/release and reopen as the opponent. Watch the character walk and freeze, fake-outs, real wake and caught/safe result. Confirm sound matches visible movement. Repeat Replay last move, catch and finish turns."
         }
       ]
     },

@@ -190,7 +190,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const waits = !view && !d && !a && redWaits(mini, turn);
   // Hold the last painted position until the committed move arrives, even on a slow connection.
   if (!moveWait || pending?.game !== state.online?.game || pending?.sq !== state.zoom || a || d || view) pending = null;
-  const rest = (view || d || own) && mini.last ? mini.last : pending;
+  // Online presentation holds its done result alongside the active flash.
+  // It must not stop the replay loop before the attempt has played.
+  const rest = flash ? null : (view || d || own) && mini.last ? mini.last : pending;
   const by = live?.by || flash?.redlight.by || rest?.by || turn;
   const mine = !view && !locked && !d && !a && !waits;
   const c = redCfg(mini);

@@ -10,7 +10,7 @@ globalThis.window = { matchMedia: () => ({ matches: false }), addEventListener()
 const E = await import('../../src/core/engine.js');
 const { state } = await import('../../src/ui/app.js');
 const V = await import('../../src/games/treasure/view.js');
-const { keyNames, keyArt } = await import('../../src/games/treasure/art.js');
+const { keyNames, keyArt, keyTip } = await import('../../src/games/treasure/art.js');
 const { PRIZES } = await import('../../src/games/treasure/prizes.js');
 const { prizeArt } = await import('../../src/games/treasure/prize-art.js');
 
@@ -64,4 +64,17 @@ test('The winner and loser see the same prize in replay and only the loser sees 
     V.sounds(f, (n, at) => sounds.push([n, at]));
     assert.ok(sounds.some(([n, at]) => n === 'tkOpen' && at === f.treasure.t.open));
   } finally { state.online = null; }
+});
+
+test('Each key seats by its shaft tip and occludes the inserted end at the lock face', () => {
+  assert.equal(keyTip(4), 32 + 51 * .71);
+  assert.equal(keyTip(5), 32 + 51 * 1.12);
+  for (const key of [0,4,5,11]) {
+    const m=E.newMini('treasure',E.makeRng('lock-tip'));
+    m.order=Array.from({length:12},(_,i)=>i); m.answer=key;
+    const html=render(m,tryKey(m,key));
+    assert.match(html,new RegExp('translate\\(-'+keyTip(key).toString().replace('.', '\\.')+' 0\\) rotate\\(-90\\)'));
+    assert.match(html,/class="tkattempt-advance"/);
+    assert.match(html,/clipPath[^]*?width="220"/);
+  }
 });

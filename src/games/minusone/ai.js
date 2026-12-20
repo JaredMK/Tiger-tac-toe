@@ -40,7 +40,7 @@ export function keepMix(mine, theirs, cfg) {
   }
   return weights;
 }
-function keep(mine, theirs, c, hard, rng) {
+export function chooseKeep(mine, theirs, c, hard, rng) {
   if (hard) {
     const weights = keepMix(mine, theirs, c);
     let n = rng();
@@ -54,13 +54,13 @@ function keep(mine, theirs, c, hard, rng) {
   return pool[randInt(rng, pool.length)];
 }
 export function best(m, me, rng, style, ctx) {
-  const c = minusCfg(m), level = c.skill === 'match' ? ctx?.level : c.skill;
+  const c = minusCfg(m), level = m.mode === 'computer' ? ctx?.level || 'normal' : c.skill === 'match' ? ctx?.level : c.skill;
   if (!m.hands) {
     const move = level === 'easy' ? randomMove(m, me, rng) : { hands: shuffle(RPS.kinds.slice(), rng).slice(0, c.hands) };
     return { move, q: 0 };
   }
   const mine = m.hands[me], theirs = m.hands[me === 'X' ? 'O' : 'X'];
-  const i = level === 'easy' ? randInt(rng, mine.length) : keep(mine, theirs, c, level === 'hard', rng);
+  const i = level === 'easy' ? randInt(rng, mine.length) : chooseKeep(mine, theirs, c, level === 'hard', rng);
   const q = m.score[me] + points(mine, theirs, i, c) >= c.goal
     ? theirs.filter(b => judge(mine[i], b) > 0).length / theirs.length : 0;
   return { move: { keep: i }, q };

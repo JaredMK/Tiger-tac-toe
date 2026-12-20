@@ -11,7 +11,7 @@ const R = await import('../../src/games/minusone/rules.js');
 const V = await import('../../src/games/minusone/view.js');
 const play = (m, p, move) => assert.ok(R.apply(m, p, move).ok);
 const draw = (m, turn, f = null) => V.screen({ mini: m }, f, null, m, false, !!f, f, null, null, null, null, turn);
-const game = () => E.newMini('minusone', E.makeRng('test'));
+const game = () => { const m = E.newMini('minusone', E.makeRng('test')); delete m.mode; return m; };
 const reveal = m => {
   play(m, 'X', { hands: ['r', 's'] });
   play(m, 'O', { hands: ['s', 'r'] });
@@ -58,4 +58,13 @@ test('Minus Two draws all six signs and offers three keep choices', () => {
     assert.match(html, /X Middle Rock/);
     assert.equal((html.match(/data-act="move"/g) || []).length, 3);
   } finally { E.setTune('minusone', {}); }
+});
+
+test('computer match identifies the house and never awards a loss to the other human', () => {
+  const rng = E.makeRng('visible-house'), m = E.newMini('minusone', rng);
+  R.apply(m, 'X', { hands: ['r','s'] }, rng);
+  assert.match(draw(m, 'X'), /Computer Left/);
+  assert.match(draw(m, 'X'), /Keep one/);
+  assert.match(draw(m, 'X'), /--sleeve:var\(--muted\)/);
+  assert.equal(V.moveText({ minusone: { kind: 'showdown', winner: 'computer', points: 0 } }, 'X'), 'Computer wins this round');
 });

@@ -2,12 +2,13 @@
 // the private lock state, including for a move played back on the next day.
 import { toon } from '../../ui/art.js';
 import { mv, state, esc, REDUCED } from '../../ui/app.js';
-import { keyNames, keyArt, chest, cavern } from './art.js';
+import { keyNames, keyArt, keyTip, chest, cavern } from './art.js';
 import { prizeById } from './prizes.js';
 import { prizeArt } from './prize-art.js';
 
 const gags = { clunk: 'CLUNK!', trombone: 'Womp womp…', raspberry: 'Pffft!', bend: 'BOING!' };
 const gagSounds = { clunk: 'tkClunk', trombone: 'tkSad', raspberry: 'tkRasp', bend: 'tkBend' };
+let attemptId = 0;
 const winner = l => l.auto == null ? l.by : l.by === 'X' ? 'O' : 'X';
 export const ownLine = true;
 export const drawAt = f => (f.treasure?.t.end || 680) - 260;
@@ -30,20 +31,40 @@ export function moveText(f, who) {
   return !l ? '' : l.auto != null ? 'The last key opened it!' : l.prize ? `${who} opened the chest!` : `${who} tried the ${keyNames[l.key].toLowerCase()} key`;
 }
 
-// The slots fill the lower 44% in two rows. During a move the same key
-// translates in its slot's units to the lock (50%,27%) on every screen size.
+// The hooks fill the lower 44% in two rows. The flight below uses the same
+// source positions, but seats by the shaft tip instead of the key's centre.
 function hooks(m, l, moving, disabled) {
   const keys = m.order, count = Math.ceil(keys.length / 2);
   return keys.map((id, i) => {
     const row = i < count ? 0 : 1, col = i % count + (row && keys.length % 2 ? .5 : 0);
     const flight = moving && (id === l.key || id === l.auto), auto = flight && id === l.auto;
     const gone = !flight && (m.used.includes(id) || id === l?.auto);
-    const style = `left:${col * 100 / count}%;width:${100 / count}%;top:${56 + row * 22}%;--dx:${(count / 2 - col - .5) * 100}%;--dy:${(-40 / 22 - row) * 100}%`;
+    const style = `left:${col * 100 / count}%;width:${100 / count}%;top:${56 + row * 22}%`;
     const hook = '<i class="tkpeg"></i>';
     if (gone) return `<div class="tkslot gone" style="${style}">${hook}</div>`;
     const act = flight ? ` fly${auto ? ' auto' : l.wrong ? ' jam ' + l.wrong : ''}` : '';
     return `<button class="tkslot${act}" style="${style}" data-act="move" ${mv(id)} aria-label="${keyNames[id]} key"${disabled ? ' disabled' : ''}>${hook}
-      <span class="tkflight"><span class="tktwist"><span class="tktoss">${keyArt(id)}</span></span></span></button>`;
+      ${flight ? '' : `<span class="tkflight"><span class="tktwist"><span class="tktoss">${keyArt(id)}</span></span></span>`}</button>`;
+  }).join('');
+}
+// The key's tip meets the centre of the keyhole, then its shaft slides behind
+// the lock face. The bow stays outside and turns around the seated shaft.
+function attempts(m, l, moving) {
+  if (!moving) return '';
+  const count = Math.ceil(m.order.length / 2);
+  return [l.key, l.auto].filter(k => k != null).map((id, n) => {
+    const i = m.order.indexOf(id), row = i < count ? 0 : 1, col = i % count + (row && m.order.length % 2 ? .5 : 0);
+    const clip = 'tk-lock-' + (++attemptId);
+    const key = keyArt(id).replace('<svg ', '<svg x="-28" y="-26" width="56" height="118" ');
+    const x = (col + .5) * 100 / count - 50, y = 56 + row * 22 + 20 - 27;
+    return `<div class="tkattempt${n ? ' auto' : l.wrong ? ' jam ' + l.wrong : ''}" style="--fromx:${x}cqw;--fromy:${y}cqh;--rackscale:${Math.min(1.8,10.4 / count).toFixed(3)}">
+      <div class="tkapproach"><svg viewBox="-110 -85 220 170" aria-hidden="true">
+        <defs><clipPath id="${clip}"><rect x="-220" y="-150" width="220" height="300"/></clipPath></defs>
+        <g class="tkattempt-result"><g clip-path="url(#${clip})"><g class="tkattempt-turn">
+          <g class="tkattempt-advance"><g transform="translate(-${keyTip(id)} 0) rotate(-90)">${key}</g></g>
+        </g></g></g>
+        <ellipse class="tkinsertion-rim" cx="0" cy="0" rx="2" ry="7" fill="var(--line)"/>
+      </svg></div></div>`;
   }).join('');
 }
 function loot(l) {
@@ -80,6 +101,7 @@ export function screen(sq, f, d, m, view, locked, a, anim, won, wk, fresh, turn)
     ${l?.wrong ? `<b class="tkgag">${gags[l.wrong]}</b>` : ''}
     ${l?.prize ? loot(l) : ''}
     ${hooks(m, l, moving, !!(locked || waiting || l || view))}
+    ${attempts(m, l, moving)}
   </div>`;
 }
 export function miniature(m) {

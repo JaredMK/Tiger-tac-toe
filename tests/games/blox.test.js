@@ -14,10 +14,10 @@ const offerWith = (m, id) => { for (let t = 0; t < 4000; t++) { m.t = t; const k
 const shapeOf = (cells) => R.SHAPES.find(s => JSON.stringify(s.cells) === JSON.stringify(cells));
 const DOT = shapeOf([[0, 0]]), BAR3 = shapeOf([[0, 0], [0, 1], [0, 2]]), BOX4 = shapeOf([[0, 0], [0, 1], [1, 0], [1, 1]]);
 
-test('blox: Admin only, brain, shared, 1.44.0; its settings; the shapes are one to five cells, each form inside its own box, no two alike', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format], ['admin', 'brain', '1.44.0', false, false, 'shared']);
-  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.44.0') >= 0); assert.ok(E.TYPES.includes('blox') && E.TEST_TYPES.includes('blox'));
-  assert.deepEqual(M.TUNE.map(f => f.k), ['clears', 'offer', 'maxSize', 'fill', 'ready']);
+test('blox: Admin only, brain, shared, version-gated; its settings; the shapes are one to five cells, each form inside its own box, no two alike', () => {
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format], ['admin', 'brain', M.minVersion, false, false, 'shared']);
+  assert.ok(E.cmpVersion(E.CLIENT_VERSION, M.minVersion) >= 0); assert.ok(E.TYPES.includes('blox') && E.TEST_TYPES.includes('blox'));
+  assert.deepEqual(M.TUNE.map(f => f.k), ['board', 'clears', 'offer', 'maxSize', 'fill', 'ready']);
   const seen = new Set();
   for (const s of R.SHAPES) {
     assert.ok(s.size >= 1 && s.size <= 5 && s.cells.length === s.size);
@@ -120,4 +120,46 @@ test('blox: the computer: every level\'s move is legal; Normal takes a clear on 
   }
   assert.ok(hard > games / 2, `Hard wins more than half against Normal (${hard} of ${games})`);
   const stop = A.best(E.publicMini(mini(2)), 'X', E.makeRng('u'), {}, { level: 'hard', until: () => 0 }); assert.ok(stop.move, 'out of time, Hard still answers');
+});
+
+test('blox: 6 by 6 uses nine compact boxes and compact shapes; the 9 by 9 default stays intact', () => {
+  assert.equal(mini(1).cells.length, 81);
+  const m = mini(3, { board: 6 });
+  assert.equal(m.cells.length, 36);
+  assert.deepEqual([R.bloxCfg(m).n, R.bloxCfg(m).box, R.bloxCfg(m).maxSize], [6, 2, 4]);
+  assert.equal(R.bloxLines(6).length, 21);
+  assert.equal(R.bloxLine('b', 8, 6).length, 4);
+  for (let t = 0; t < 80; t++) {
+    m.t = t;
+    for (const id of R.bloxOffer(m)) {
+      const s = R.SHAPES[id];
+      assert.ok(s.size <= 4 && s.h <= 3 && s.w <= 3);
+    }
+    assert.ok(R.bloxMoves(m).length);
+  }
+  E.setTune('blox', { board: 9, maxSize: 5 });
+  try { assert.equal(R.bloxCfg(m).n, 6); assert.equal(R.bloxCfg(m).maxSize, 4); }
+  finally { E.setTune('blox', null); }
+});
+test('blox: a compact placement can clear a row, column and 2 by 2 box together, without wrapping edges', () => {
+  const cells = Array(36).fill(null);
+  for (const k of [...R.bloxLine('r', 2, 6), ...R.bloxLine('c', 2, 6), ...R.bloxLine('b', 4, 6)]) if (k !== 14) cells[k] = 'N';
+  const t = R.bloxTry(cells, DOT, 2, 2, 'O');
+  assert.deepEqual(t.lines, [['r', 2], ['c', 2], ['b', 4]]);
+  assert.equal(t.cells.filter(Boolean).length, 0);
+  assert.equal(R.bloxFits(cells, BAR3, 0, 4), false);
+  assert.equal(R.bloxTry(cells, DOT, 6, 0, 'X'), null);
+});
+test('blox: compact squares play to completion with legal AI choices and no stuck offers', () => {
+  for (let seed = 1; seed <= 15; seed++) {
+    const m = mini(seed, { board: 6 }), rng = E.makeRng('compact' + seed);
+    for (let turn = 0; ; turn++) {
+      assert.ok(turn < 120, 'compact square ends');
+      const p = turn % 2 ? 'O' : 'X', choice = A.best(m, p, rng, null, { level: 'normal' }).move;
+      assert.ok(choice); const r = R.apply(m, p, choice, rng);
+      assert.equal(r.ok, true);
+      for (const l of R.bloxLines(6)) assert.ok(l.cells.some(k => !m.cells[k]));
+      if (r.outcome === 'win') break;
+    }
+  }
 });

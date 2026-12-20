@@ -88,7 +88,7 @@ Lineup card: Drop your pieces to fill rows on your board. A full row clears. Cle
 
 ## Blocks [blox]
 Category: More brain
-Play: You both share one board. Each turn you get {offer} shapes: pick one, tap the board to put it where you want it, then Place. Fill a whole row, column or 3-by-3 box and it clears: each one counts for you.
+Play: You both share one board. Each turn you get {offer} shapes: pick one, tap the board to put it where you want it, then Place. Fill a whole row, column or {box}-by-{box} box and it clears: each one counts for you.
 Win: First to {clears} clears.
 Lineup card: Place a shape a turn on one shared board. Fill a row, column or box to clear it. Mostly skill.
 
@@ -468,9 +468,9 @@ Lineup card: Drag to aim and putt past slopes, sand, water and windmills. Sink y
 
 ## Minus One [minusone]
 Category: More brain
-Play: Secretly choose {hands} hands. {repeatText}After both throws show, each player secretly keeps one hand on their turn. Rock beats scissors, scissors beat paper, paper beats rock. {tieText}
-Win: A win scores a point.{bonusText} First to {goal} {pointText} takes the square.
-Lineup card: Throw rock, paper or scissors with each hand. See their throw, then secretly choose which hand to keep.
+Play: Secretly choose {hands} hands. {repeatText}The computer throws too. See both sets, then keep one of your hands. The computer has already secretly chosen its keep. Rock beats scissors, scissors beat paper, paper beats rock. {tieText}
+Win: Beat the computer to score a point. Each player faces the computer on their own turn.{bonusText} First to {goal} {pointText} takes the square.
+Lineup card: Throw two hands against the computer, then keep one. Race the other player to the target score.
 
 ## Mole Bonk [moles]
 Category: More skill

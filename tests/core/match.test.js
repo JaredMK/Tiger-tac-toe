@@ -724,7 +724,8 @@ test('a match record keeps every secret out of the public state and puts it back
     const rec = L.matchRecord(st);
     const pub = rec.state.squares[0].mini;
     if (type === 'redlight') assert.ok(!('fakeSeed' in pub));
-    const key = SECRET_KEYS[type];
+    // Computer Minus One creates its hidden house keep after the first throw.
+    const key = type === 'minusone' && pub.mode === 'computer' ? null : SECRET_KEYS[type];
     if (key) {
       assert.ok(rec.secrets[0], `${type}: a secret is kept`);
       if (type === 'hangman') assert.match(pub.word, /^_+$/, 'hangman shows only the length');
