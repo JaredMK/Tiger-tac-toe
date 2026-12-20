@@ -45,6 +45,8 @@ test('Challenge a friend, signed in: the search, the friend requests, the sent o
   signIn(); seed();
   const html = V.renderFriend();
   assert.match(html, /id="sosearch"/);
+  assert.match(html, /Find someone else/);
+  assert.match(html, /Search by username to challenge someone outside your friends list\./);
   assert.doesNotMatch(html, /challenges you/, 'the challenges to answer are on Active Games (December 2026)');
   const games = renderGames();
   assert.match(games, /<span>Challenges<\/span>[\s\S]*Alex<\/button><small class="sosub">challenges you/);
@@ -60,7 +62,7 @@ test('Challenge a friend, signed in: the search, the friend requests, the sent o
   assert.doesNotMatch(html, /Sam<\/button><small class="sosub">waiting/, 'a declined one is not waiting');
   for (const a of ['so-cancel', 'so-ch']) assert.ok(acts(html).includes(a), a);
   for (const a of ['host', 'join-go', 'same-go']) assert.ok(!acts(html).includes(a), a + ': on Play Human, not here');
-  assert.ok(html.indexOf('<span>Friends</span>') > 0 && html.indexOf('<span>Friends</span>') < html.indexOf('id="sosearch"') && html.indexOf('id="sosearch"') < html.indexOf('<span>Sent</span>'), 'in that order: friends, the search, the sent ones');
+  assert.ok(html.indexOf('id="sosearch"') > 0 && html.indexOf('id="sosearch"') < html.indexOf('<span>Friends</span>') && html.indexOf('<span>Friends</span>') < html.indexOf('<span>Sent</span>') && html.indexOf('<span>Sent</span>') < html.indexOf('data-act="adv"'), 'search, quick friends and sent challenges precede mini-games');
 });
 
 test('the search: nothing under two letters; results with Challenge and Add, or Friend / Requested', () => {
@@ -272,4 +274,32 @@ test('accepting a daily challenge: the sides drawn at once, the game entered fro
     assert.equal(state.online.me, 'O'); assert.equal(state.online.mode, 'daily');
     assert.match(renderIntro(), /Drawing sides/, 'still drawing while the game loads');
   } finally { C.setCall(was); C.setFb(fb0); state.online = null; state.screen = 'friend'; }
+});
+
+test('leaving Challenge a friend clears the search and ignores its delayed response', async () => {
+  const C = await import('../../src/net/connect.js'), was = C.call, fb0 = C.fb;
+  C.setFb({ auth: {} }); signIn(); seed();
+  const wait = ms => new Promise(ok => setTimeout(ok, ms));
+  let release, calls = 0;
+  C.setCall((name, data) => { calls++; return new Promise(ok => { release = ok; }); });
+  try {
+    state.screen = 'friend'; S.syncFriendSearch('friend');
+    S.searchInput('lat'); await wait(160);
+    assert.equal(calls, 1);
+    assert.equal(S.search.busy, true);
+    state.screen = 'human'; S.syncFriendSearch('human');
+    assert.deepEqual({ q: S.search.q, users: S.search.users, busy: S.search.busy, msg: S.search.msg },
+      { q: '', users: null, busy: false, msg: '' });
+    state.screen = 'friend'; S.syncFriendSearch('friend');
+    release({ ok: true, users: [{ uid: 'late1', name: 'Late result' }] }); await wait(20);
+    assert.equal(S.search.q, '');
+    assert.equal(S.search.users, null, 'the old reply cannot reappear during the next visit');
+    assert.equal(calls, 1, 'leaving does not queue another lookup');
+    S.searchInput('s'); S.syncFriendSearch('friend');
+    assert.equal(S.search.q, 's', 'redraws or the mini-game overlay keep the current visit’s input');
+    state.screen = 'human'; S.syncFriendSearch('human');
+    assert.equal(S.search.q, '');
+  } finally {
+    C.setCall(was); C.setFb(fb0); S.resetFriendSearch(); state.screen = 'friend';
+  }
 });

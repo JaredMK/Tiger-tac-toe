@@ -99,6 +99,17 @@ export const leftText = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); ret
 
 // The search: as the player types (a moment after the last key), never under SEARCH_MIN letters.
 let searchTimer = null, searchSeq = 0;
+let friendSearchOpen = false;
+export function resetFriendSearch() {
+  clearTimeout(searchTimer); searchTimer = null;
+  searchSeq++; searchNext = null;
+  search.q = ''; search.users = null; search.busy = false; search.msg = '';
+}
+export function syncFriendSearch(screen) {
+  const on = screen === 'friend';
+  if (friendSearchOpen && !on) resetFriendSearch();
+  friendSearchOpen = on;
+}
 export function searchInput(q) {
   search.q = String(q || '').slice(0, 16);
   clearTimeout(searchTimer);

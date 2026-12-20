@@ -1,5 +1,6 @@
 // Rendering: everything drawn from state, kept in place (no element is replaced when it need not be).
 import { settleTurn } from '../core/board.js';
+import { syncFriendSearch } from '../net/social.js';
 import { room, net } from '../net/room.js';
 import { liveNote } from '../net/live.js';
 import { busFly } from '../games/bus/view.js';
@@ -79,6 +80,7 @@ function fallback(e) {
   app.innerHTML = `<main class="scr"><div class="card" style="margin:24px auto;max-width:360px;padding:20px;text-align:center"><b>Something went wrong drawing this screen.</b><p class="muted" style="margin:10px 0 16px">${esc(String(e && e.message || e).slice(0, 120))}</p><button class="primary" data-act="${state.online ? 'leave' : 'menu'}">Main menu</button></div></main>`;
 }
 function renderNow() {
+  syncFriendSearch(state.screen);
   watchApplePremium();                                         // sync once per signed-in app session and on StoreKit updates
   proWatch(render);                                             // (the premium tag's readings redraw the page as they land: net/pro.js)
   syncGear(render);                                             // who wears what (premium accessories: net/gear.js), before anything draws a character

@@ -311,3 +311,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - 1.48.0 mini-game revisions keep older shared Minus One squares playable. New Minus One squares have each player face the house computer and compete on their own scores. Blocks has a 9x9 default and a 6x6 option with nine 2x2 boxes and compact pieces. Both updated games require 1.48.0 for new deals. Treasure Keys inserts the shaft tip into the lock before turning. Red Light replay keeps drawing while a flash is active even when state.done is already set.
 
 - Stats All mini-games is a subordinate 15px Comic Neue dropdown with a 44px tap target. Its row SVG icons are 18px inside 26px discs so the graphic stays centered within the border.
+
+- Challenge a friend orders Find someone else (username search), quick Friends, invite code, sent challenges, then the mini-game selector. Search explains it finds someone outside the friend list. Leaving the friend screen clears query/results and invalidates pending replies, while opening its mini-game sheet preserves the query.

@@ -170,3 +170,7 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-20 | (this commit) | Fixed Red Light Green Light replay drawing; test walk, freeze, wake and catch with sound synchronized | yes
 
 - 2026-12-20 | (this commit) | Made Stats All mini-games a quieter dropdown below the section title and centered SVGs within their icon discs. Test collapsed/expanded stats at phone widths | yes
+
+- 2026-12-20 | (this commit) | Moved Challenge a friend mini-games below friend/code/sent choices. Test selecting games and challenge eligibility | yes
+- 2026-12-20 | (this commit) | Moved username search above quick friends and clarified it finds someone outside the friends list. Test search and friend shortcuts on a small phone | yes
+- 2026-12-20 | (this commit) | Clear friend search when leaving and ignore its late replies. Test type, leave, return and a delayed response | yes

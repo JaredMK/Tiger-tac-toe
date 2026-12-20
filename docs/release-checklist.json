@@ -162,6 +162,21 @@
           "id": "stats-dropdown-icons-alignment",
           "title": "Stats mini-game dropdown hierarchy and centered icons",
           "steps": "Open Stats with recorded mini-game results. Verify All mini-games is visually smaller than section titles and remains easy to tap. Expand/collapse it and check icons are centered within their circles in both highlights and the results list at narrow phone widths."
+        },
+        {
+          "id": "friend-minigames-bottom",
+          "title": "Challenge a friend · mini-games at the bottom",
+          "steps": "Open Challenge a friend and verify mini-game selection follows search, quick friends, code invite and sent challenges. Open the selector and confirm selections still control challenge eligibility."
+        },
+        {
+          "id": "friend-search-purpose",
+          "title": "Challenge a friend · find someone else above friends",
+          "steps": "Check username search is above quick friend choices and explains finding someone outside the friend list. Search a username, send/add as appropriate and challenge a quick friend. Check small phone layout."
+        },
+        {
+          "id": "friend-search-clears-on-exit",
+          "title": "Challenge a friend · search clears when leaving",
+          "steps": "Type a username and leave the page, then return. Verify query and results are empty. Repeat while the network response is delayed and ensure the late reply cannot restore old results. Opening the mini-game selector within the page should preserve the search."
         }
       ]
     },
