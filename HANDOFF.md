@@ -52,7 +52,7 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
 - Jared builds on his Mac: `npm run ios:update -- staging` (test what staging has) or `npm run ios:update -- production`
   (only after a release), then Run in Xcode. Archive/upload to the App Store is **Jared's call only**; never do it unasked.
 - App Store: 1.44.0 is live. 1.45.0 was built from production 162f88d and (re)submitted by Jared; ask him for its status.
-- **Next iOS version: 1.49.0.** `CLIENT_VERSION` and Xcode's `MARKETING_VERSION` match the new Minus One and Blocks move/state eligibility threshold.
+- **Next iOS version: 1.50.0.** `CLIENT_VERSION` and Xcode's `MARKETING_VERSION` match the new Minus One and Blocks move/state eligibility threshold.
 - Keep [the running iOS change log](docs/ios-changes.md) current alongside the dated log below. It groups changes since the last known build, gives test steps, and has a draft for App Store Connect.
 
 ## Current state (2026-12-18)
@@ -180,3 +180,6 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-20 | (this commit) | Reworked new Block Drop squares into junk-row battles with up to five pieces a turn on a 14-row board. Test each clear sends one row, multi-line attacks, top-out, online replay and legacy races; check the balance results | yes
 
 - 2026-12-20 | (this commit) | Rebuilt new Mystery Face squares with different boards, feature questions, yes/no elimination and explicit guesses. Test query/guess flow, hidden targets, replay, wrong guesses and legacy squares | yes
+
+- 2026-12-20 | (this commit) | New Block Drop battles send two junk rows per cleared line and support one Hold per placed piece. Test multi-line attacks, empty/swap Hold, replay and older battle compatibility | yes
+- 2026-12-20 | (this commit) | Enlarged the Block Drop battle board and compacted its surrounding controls. Test small phone fit and placement controls | yes

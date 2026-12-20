@@ -15,12 +15,13 @@ const pad = (g, n) => { while (g.length < n) g.push(Array(g[0].length).fill(0));
 const withKinds = (p, kinds, tune) => { for (let s = 0; s < 20000; s++) { const m = v1(E.newMini('blocks', E.makeRng('k' + s))); if (kinds.every((k, i) => R.blockKind(m, p, i) === k)) return m; } throw new Error('no such square'); };
 
 test('blocks: Admin only, brain; allowed in Find Match (the server makes the same move); its settings; pieces of its own', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, !!M.realTime], ['admin', 'brain', '1.49.0', false, false]);
+  assert.deepEqual([M.release, M.category, M.placeholder, !!M.realTime], ['admin', 'brain', false, false]);
+  assert.ok(E.versionOk(M.minVersion));
   assert.ok(!E.FIND_MATCH_HOLD.includes('blocks'));
   assert.deepEqual(E.gameFields('blocks').map(f => f.k), ['battlePieces', 'pieces', 'lines', 'cols', 'battleRows', 'rows', 'even', 'junk', 'aiLookEasy', 'aiLookNormal', 'aiLookHard', 'aiLooseEasy', 'aiLooseNormal', 'aiLooseHard', 'aiShareEasy', 'aiShareNormal', 'aiShareHard']);
   const m = E.newMini('blocks', E.makeRng('a')), c = R.blocksCfg(m);
   assert.deepEqual([m.cols, m.rows, c.lines, c.pieces, c.junk, c.even, E.secretOf(m)], [6, 14, 4, 5, true, false, null]);
-  assert.equal(m.v, 3, 'dealt with the seven tetrominoes');
+  assert.equal(m.v, 4, 'dealt with the seven tetrominoes');
   assert.deepEqual(R.KINDS.slice(4).map(k => [k.id, k.rot.length, k.rot[0].length]), [['I', 2, 4], ['O', 1, 4], ['T', 4, 4], ['S', 2, 4], ['Z', 2, 4], ['J', 4, 4], ['L', 4, 4]]);
   for (const k of R.KINDS.slice(4)) for (const rot of k.rot) { assert.equal(new Set(rot.map(q => q.join())).size, 4); assert.equal(Math.min(...rot.map(q => q[0])), 0); assert.equal(Math.min(...rot.map(q => q[1])), 0); }
   const seen = {}; for (let k = 0; k < 7000; k++) { const i = R.blockKind(m, 'X', k); seen[i] = (seen[i] || 0) + 1; }
@@ -132,16 +133,16 @@ test('blocks battle: every cleared row attacks, with seeded holes and uncapped c
   const s = E.applyMove(copy, 'X', { r: 0, c: 0 }, E.makeRng('attack'));
   assert.deepEqual(m, copy); assert.deepEqual(r, s);
   assert.equal(r.outcome, 'continue'); assert.equal(m.lines.X, 100);
-  assert.equal(m.last.junk, 1); assert.equal(m.sent.X, 1);
+  assert.equal(m.last.junk, 2); assert.equal(m.sent.X, 2);
   assert.equal(m.grid.O[0].filter(v => v === 30).length, 5);
-  assert.equal(m.grid.O[1][0], 1);
+  assert.equal(m.grid.O[2][0], 1);
   assert.equal(m.grid.O[0].filter(v => v === 0).length, 1);
   assert.equal(m.final, null);
   const two = battleWith(5);
   two.grid.X[0] = two.grid.X[1] = [0, 0, 1, 1, 1, 1];
   E.applyMove(two, 'X', { r: 0, c: 0 }, E.makeRng('double'));
-  assert.equal(two.last.junk, 2); assert.equal(two.sent.X, 2);
-  assert.equal(two.grid.O.slice(0, 2).flat().filter(v => v === 30).length, 10);
+  assert.equal(two.last.junk, 4); assert.equal(two.sent.X, 4);
+  assert.equal(two.grid.O.slice(0, 4).flat().filter(v => v === 30).length, 20);
 });
 test('blocks battle: raising occupied cells over the ceiling wins and a failed placement loses', () => {
   const m = battleWith(4);
@@ -161,7 +162,8 @@ test('blocks battle: top cells safely rise below the ceiling and legacy help ret
   assert.equal(a.over, false); assert.equal(a.grid[7][2], 7); assert.deepEqual(g, original);
   assert.equal(R.blockGarbage(g, [1, 4]).over, true);
   assert.equal(M.explainerFor({ v: 2 }).win.includes('First to clear'), true);
-  assert.equal(M.explainerFor({ v: 3 }), null);
+  assert.match(M.explainerFor({ v: 3 }).play, /one junk row/);
+  assert.equal(M.explainerFor({ v: 4 }), null);
 });
 
 test('blocks battle: a full run releases the turn after its fifth piece and attack time includes the rise', () => {
@@ -196,4 +198,62 @@ test('blocks battle: old saved tuning does not override new battle pacing, while
     assert.equal(m.rows, 20); assert.equal(R.blocksCfg(m).pieces, 4);
     assert.equal(m.grid.X.length, 20);
   } finally { E.setTune('blocks', null); }
+});
+
+test('blocks hold: reserve, next queue, one swap per placement and unchanged five-piece budget', () => {
+  const m = E.newMini('blocks', E.makeRng('reserve')), other = structuredClone(m);
+  const first = R.blockKind(m, 'X', 0), second = R.blockKind(m, 'X', 1), third = R.blockKind(m, 'X', 2);
+  const preview = R.blockHold(m, 'X');
+  assert.equal(m.held.X, null, 'preview helper is pure');
+  assert.equal(preview.current.X, second);
+  let r = E.applyMove(m, 'X', 'hold', E.makeRng('unused'));
+  assert.deepEqual([r.ok, r.again, m.held.X, R.blockKind(m, 'X', m.k.X), R.blockKind(m, 'X', m.k.X + 1), m.k.X, m.run.left, m.turns.X], [true, true, first, second, third, 0, 5, 1]);
+  assert.deepEqual(m.grid, other.grid);
+  assert.equal(m.last.hold, true);
+  assert.equal(m.last.action, 'hold');
+  assert.equal(R.flashMs({ bd: m.last }), R.BLOCKS.hold);
+  const held = JSON.stringify(m);
+  assert.equal(E.applyMove(m, 'X', 'hold', E.makeRng('unused')).ok, false);
+  assert.equal(E.applyMove(m, 'O', 'hold', E.makeRng('unused')).ok, false);
+  assert.equal(JSON.stringify(m), held);
+  assert.equal(R.blockCanHold(m, 'X'), false);
+  r = E.applyMove(m, 'X', { r: 0, c: 0 }, E.makeRng('drop'));
+  assert.equal(r.ok, true); assert.equal(m.k.X, 1); assert.equal(m.run.left, 4);
+  assert.equal(m.turns.X, 1); assert.equal(R.blockCanHold(m, 'X'), true);
+  const cursor = m.next.X;
+  assert.equal(m.current.X, third);
+  r = E.applyMove(m, 'X', 'hold', E.makeRng('unused'));
+  assert.equal(r.ok, true);
+  assert.deepEqual([m.current.X, m.held.X, m.next.X, m.k.X, m.run.left], [first, third, cursor, 1, 4]);
+});
+test('blocks hold: ending or reopening a turn cannot refresh hold before a drop', () => {
+  const m = E.newMini('blocks', E.makeRng('hold-reset'));
+  E.applyMove(m, 'X', 'hold', E.makeRng('unused'));
+  assert.equal(R.timeoutClose(m, 'X'), 'end');
+  E.applyMove(m, 'X', 'end', E.makeRng('unused'));
+  const reopened = JSON.parse(JSON.stringify(m));
+  const before = JSON.stringify(reopened);
+  assert.equal(R.blockCanHold(reopened, 'X'), false);
+  assert.equal(E.applyMove(reopened, 'X', 'hold', E.makeRng('unused')).ok, false);
+  assert.equal(JSON.stringify(reopened), before);
+  assert.equal(E.applyMove(reopened, 'X', { r: 0, c: 0 }, E.makeRng('drop')).ok, true);
+  assert.equal(R.blockCanHold(reopened, 'X'), true);
+  assert.equal(reopened.turns.X, 2);
+  const old = E.newMini('blocks', E.makeRng('v3')); old.v = 3;
+  const oldBefore = JSON.stringify(old);
+  assert.equal(E.applyMove(old, 'X', 'hold', E.makeRng('unused')).ok, false);
+  assert.equal(JSON.stringify(old), oldBefore);
+  assert.equal(R.blockCanHold(old, 'X'), false);
+});
+test('blocks v4: a four-line clear sends eight rows and v3 retains its one-row attack', () => {
+  const m = battleWith(4);
+  for (let i = 0; i < 4; i++) m.grid.X[i] = [0, 1, 1, 1, 1, 1];
+  const old = structuredClone(m); old.v = 3;
+  // Both start with I in the vertical orientation.
+  assert.equal(R.blockKind(old, 'X', old.k.X), 4);
+  E.applyMove(m, 'X', { r: 1, c: 0 }, E.makeRng('eight'));
+  E.applyMove(old, 'X', { r: 1, c: 0 }, E.makeRng('eight'));
+  assert.deepEqual([m.lines.X, m.sent.X, m.last.junk, m.last.holes.length], [4, 8, 8, 8]);
+  assert.equal(m.grid.O.slice(0, 8).flat().filter(v => v === 30).length, 40);
+  assert.deepEqual([old.lines.X, old.sent.X, old.last.junk], [4, 4, 4]);
 });

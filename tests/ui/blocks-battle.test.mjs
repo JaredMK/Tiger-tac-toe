@@ -30,3 +30,14 @@ test('old line-race squares retain their goal and overflow description', () => {
  const f={by:'X',bd:{by:'X',kind:4,was:m.grid.X,at:[],cleared:[],over:true,junk:0,from:0,to:0,left:0}};
  assert.match(draw(m,f),/Board full! −1 row/);
 });
+test('new battle squares put a hold pocket beside the full-height well and preserve its replay', () => {
+ const m=E.newMini('blocks',rng());assert.equal(m.v,4);
+ assert.match(draw(m),/battle roomy/);assert.match(draw(m),/data-act="bd-hold"/);assert.match(draw(m),/In hand/);
+ assert.doesNotMatch(draw(m),/class="bdc[^\"]* hov/);
+ const old=m.current.X;m.held.X=old;m.current.X=(old+1)%7+4;m.holdUsed.X=true;
+ const bd={hold:true,battle:true,by:'X',kind:old,currentFrom:old,currentTo:m.current.X,heldFrom:null,heldTo:old,was:m.grid.X,enemyWas:m.grid.O,enemyAfter:m.grid.O,at:[],cleared:[],junk:0,left:5};
+ const h=draw(m,{by:'X',bd});assert.match(h,/Piece held/);assert.match(h,/bdpocket swapped/);assert.doesNotMatch(h,/bdc[^\"]* drop/);
+ const sounds=[];V.sounds({bd},(...x)=>sounds.push(x));assert.deepEqual(sounds,[['bdTurn',80]]);
+ assert.match(V.moveText({bd},'Player'),/held a piece/);
+ assert.equal(V.heldSub(m,'X',false), '');
+});

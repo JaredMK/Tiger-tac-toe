@@ -23,14 +23,14 @@ function setup(top = false) {
   const play = move => { f.time += 3600000; return f.call(a, 'move', { game: 'battleDaily', square: 0, move }); };
   return { f, pub, play };
 }
-test('Daily Block Drop derives one garbage row from its own clear and ignores claimed attack fields', async () => {
+test('Daily Block Drop derives two garbage rows from its own clear and ignores claimed attack fields', async () => {
   const { pub, play } = setup(), before = pub();
   assert.equal((await play({ r: 0, c: -1 })).ok, false);
   assert.deepEqual(pub(), before);
   assert.equal((await play({ r: 0, c: 0, junk: 99, winner: 'O', holes: [0, 0, 0] })).ok, true);
   const st = pub(), m = st.squares[0].mini;
-  assert.equal(m.v, 3); assert.equal(m.sent.X, 1); assert.equal(m.last.junk, 1);
-  assert.equal(m.last.holes.length, 1);
+  assert.equal(m.v, 4); assert.equal(m.sent.X, 2); assert.equal(m.last.junk, 2);
+  assert.equal(m.last.holes.length, 2);
   assert.equal(m.grid.O[0].filter(x => x === 30).length, 5);
   assert.equal(m.run.left, 4); assert.equal(st.turn, 'X'); assert.equal(st.squares[0].owner, null);
   const packed = E.matchRecord(E.fullState({ state: st, secrets: {} }));
@@ -41,5 +41,28 @@ test('Daily Block Drop ends a square when its authoritative garbage row raises t
   assert.equal((await play({ r: 0, c: 0 })).ok, true);
   const st = pub(), sq = st.squares[0];
   assert.equal(sq.owner, 'X'); assert.equal(sq.mini.over, 'O');
-  assert.equal(sq.mini.last.topped, 'O'); assert.equal(sq.mini.sent.X, 1);
+  assert.equal(sq.mini.last.topped, 'O'); assert.equal(sq.mini.sent.X, 2);
+});
+
+test('Daily Block Drop derives Hold state and preserves its use through server reread and timeout', async () => {
+  const { f, pub, play } = setup();
+  const before = pub().squares[0].mini, first = R.blockKind(before, 'X', 0), next = R.blockKind(before, 'X', 1);
+  assert.equal((await f.call(b, 'move', { game: 'battleDaily', square: 0, move: 'hold' })).ok, false);
+  assert.equal((await play('hold')).ok, true);
+  let st = pub(), m = st.squares[0].mini;
+  assert.deepEqual([m.held.X, m.current.X, m.k.X, m.run.left, st.turn], [first, next, 0, 5, 'X']);
+  assert.equal(m.last.hold, true);
+  assert.equal((await play('hold')).ok, false);
+  assert.deepEqual(pub(), st);
+  const packed = E.matchRecord(E.fullState({ state: st, secrets: {} }));
+  assert.deepEqual(packed.state.squares[0].mini, m);
+  assert.equal((await play('end')).ok, true);
+  // A later turn on the same square does not make the same active piece holdable twice.
+  st = pub(); st.turn = 'X'; E.armClock(st, [], f.time);
+  f.put('games/battleDaily/pub/state', JSON.stringify(st));
+  assert.equal((await play('hold')).ok, false);
+  assert.equal((await play({ r: 0, c: 0 })).ok, true);
+  m = pub().squares[0].mini;
+  assert.equal(m.holdUsed.X, false); assert.equal(m.k.X, 1);
+  assert.equal((await play('hold')).ok, true);
 });

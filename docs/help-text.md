@@ -82,7 +82,7 @@ Lineup card: Call a ball from the ones that roll out: it marks every card. Compl
 
 ## Block Drop [blocks]
 Category: More brain
-Play: You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends one junk row with a gap to the other board.
+Play: You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with a gap in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop.
 Win: Push the other player above the top of their board. If your own piece cannot fit, you lose the square.
 Lineup card: Clear rows to send junk to the other stack. Push their blocks above the top to win.
 

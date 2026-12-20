@@ -1,6 +1,6 @@
 'use strict';
 // Block Drop battle pacing. A turn is the player's entire stretch of placements,
-// so a five-piece turn is counted once. Every printed first-mover rate is from
+// so a five-piece turn is counted once. Hold actions keep that same turn. Every printed first-mover rate is from
 // fixed alternating visits to this square, rather than choices on the full board.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -13,8 +13,8 @@ function battle(label, count, settings, x = 'normal', o = 'normal') {
   assert.ok(r.each > 0 && r.each < 20, label + ' stays within a bounded square length');
   return r;
 }
-test('blocks battle: 500 default squares finish with five-piece turns', () => {
-  battle('5 pieces, 14 rows, Normal v Normal', 500);
+test('blocks battle: 500 double-junk Hold squares finish with five-piece turns', () => {
+  battle('5 pieces, 14 rows, two junk rows per clear, Hold, Normal v Normal', 500);
 });
 test('blocks battle: compare three and five pieces at both board heights', () => {
   for (const rows of [8, 14]) {

@@ -7347,6 +7347,34 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
   .bdopwell .bdc.junkin, .bdopwell.topped, .bdc.topout, .bdc.drop.topout { animation: none; }
 }
 
+/* New battle squares devote the entire main well to playable rows. The piece in
+   hand and held piece sit in a narrow rail instead of four empty spawn rows. */
+.g-bd.roomy { height: var(--gh); gap: 4px; }
+.bdsummary { display: flex; align-items: center; justify-content: center; gap: 12px; height: 24px; min-width: 0; font: 700 13px/24px var(--font-text); }
+.bdsummary > b { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 17px/24px var(--font-display); }
+.bdsummary > span { white-space: nowrap; }
+.g-bd.roomy .bdgrid { --u: min(calc(100cqw / var(--c)), calc(100cqh / var(--r))); height: calc(var(--u) * var(--r)); }
+.g-bd.roomy .bdsky { display: none; }
+.g-bd.roomy .bdduel { grid-template-columns: minmax(0, 1fr) 74px; gap: 5px; }
+.g-bd.roomy .bdopponent { gap: 3px; justify-content: space-between; }
+.g-bd.roomy .bdopwell { height: min(23cqh, 150px); width: min(100cqw, calc(23cqh * var(--c) / var(--r))); }
+.g-bd.roomy .bdopponent > b { font-size: 13px; }
+.g-bd.roomy .bdopponent > small { font-size: 11px; }
+.g-bd.roomy .bdnx { height: 54px; border-width: 1.5px; gap: 1px; }
+.g-bd.roomy .bdnx .bdnext { width: calc(var(--w) * 8px); height: calc(var(--h) * 8px); }
+.g-bd.roomy .bdline { height: 20px; font-size: 17px; line-height: 20px; }
+.g-bd.roomy .bdctl { gap: 5px; }
+.g-bd.roomy .bdctl > button { height: 48px; }
+.bdpocket { width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.bdcurrent { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 48px; gap: 2px; }
+.bdcurrent > small, .bdhold > small { font: 700 12px/14px var(--font-text); }
+.g-bd.roomy .bdhold.btn { width: 100%; min-width: 44px; height: 56px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.bdpocket .bdnext { width: calc(var(--w) * 9px); height: calc(var(--h) * 9px); }
+.bdempty { font: 700 20px/20px var(--font-text); }
+.bdpocket.swapped .bdcurrent .bdnext { animation: bdholdin 380ms ease-out both; }
+@keyframes bdholdin { from { opacity: .2; transform: translateY(-12px) rotate(-12deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bdpocket.swapped .bdcurrent .bdnext { animation: none; } }
+
 /* Number Shuffle: tallies (guesses made), the line (what is known, or the answer), the guess's slots, the digits,
    Clear and Guess, the guesses with their answers (a column each in a race, one list in Shared). */
 .g-ns { width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 8px; }

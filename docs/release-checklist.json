@@ -6,7 +6,7 @@
         {
           "id": "new-games-147-gate",
           "title": "New-game access and version gates",
-          "steps": "Sign in as an admin and confirm these games remain in Testing. A regular account cannot select them. New Block Drop battles and Mystery Face questions need both clients on 1.49.0. Minus One and Blocks need 1.48.0. Red Light Green Light and Treasure Keys need 1.47.0. Pair older and newer clients and verify incompatible new squares are excluded."
+          "steps": "Sign in as an admin and confirm these games remain in Testing. New Block Drop Hold/two-row battles need both clients on 1.50.0. Mystery Face questions need 1.49.0, Minus One and Blocks 1.48.0, and Red Light Green Light/Treasure Keys 1.47.0. Pair older and newer clients and verify incompatible new squares are excluded."
         },
         {
           "id": "redlight-walk",
@@ -91,7 +91,7 @@
         {
           "id": "block-drop-garbage-battle",
           "title": "Block Drop · clear rows to attack",
-          "steps": "In a new square clear one, two and four rows. Verify exactly one junk row per cleared row rises on the opponent board, each with a hole. Check the replay shows the cleared and inserted rows and both boards agree on two devices."
+          "steps": "In a saved 1.49.0 one-row battle, clear one, two and four rows. Verify one junk row per cleared row. Use the new 1.50.0 two-row-attack check for new squares. Check the replay and both boards agree on two devices."
         },
         {
           "id": "block-drop-topout-win",
@@ -117,6 +117,21 @@
           "id": "mystery-face-reopen-replay",
           "title": "Mystery Face · Daily replay, computer and legacy",
           "steps": "Ask a question in Daily, leave and reopen on both phones. Verify visible yes/no replay, correct board, eliminated faces and turn ownership. Play each computer skill, two consecutive visits by the same player, and an older clue-based square. Check all controls fit a small iPhone."
+        },
+        {
+          "id": "block-drop-double-junk",
+          "title": "Block Drop · two junk rows per cleared line",
+          "steps": "In a new battle, clear one, two and four rows and verify the opponent receives two, four and eight junk rows respectively. Check the server result, top-out, animations and opponent replay. Reopen an older one-row battle and confirm it retains its original rules."
+        },
+        {
+          "id": "block-drop-hold-piece",
+          "title": "Block Drop · Hold and swap",
+          "steps": "Hold into an empty slot, then drop the replacement. Check Hold becomes available again. Swap with the held block and verify neither Hold consumes a placement. A second Hold before dropping must be blocked. Check held/current/next pieces and the remaining-piece count across End turn, Daily reopen, replay and every computer level."
+        },
+        {
+          "id": "block-drop-larger-board",
+          "title": "Block Drop · larger gameplay area",
+          "steps": "Compare the main board with the previous layout on a small phone and iPhone 16 Pro. Verify it uses more of the section, all rows and the landing ghost are visible, controls remain easy to tap, and current/held/next/opponent previews fit without scrolling."
         }
       ]
     },
