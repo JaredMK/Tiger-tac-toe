@@ -309,3 +309,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Daily seen acknowledgements share one coalesced retry timer and are cleared with account resets. Finished or stopped audio sources explicitly disconnect their source/gain nodes and leave the held-source list. Sustained-session checks must include real iPhone heat, frame pacing, input and sound timing.
 
 - 1.48.0 mini-game revisions keep older shared Minus One squares playable. New Minus One squares have each player face the house computer and compete on their own scores. Blocks has a 9x9 default and a 6x6 option with nine 2x2 boxes and compact pieces. Both updated games require 1.48.0 for new deals. Treasure Keys inserts the shaft tip into the lock before turning. Red Light replay keeps drawing while a flash is active even when state.done is already set.
+
+- Stats All mini-games is a subordinate 15px Comic Neue dropdown with a 44px tap target. Its row SVG icons are 18px inside 26px discs so the graphic stays centered within the border.

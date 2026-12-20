@@ -157,6 +157,11 @@
           "id": "sustained-daily-audio-cleanup",
           "title": "Long session, Daily switching and sound timing",
           "steps": "On iPhone, play for at least 30 minutes and switch among several active Daily games repeatedly. Check heat, smoothness, reliable taps and submissions, reconnect and sound timing. Repeat background/resume, sound off/on and account switch. Compare a fresh session with the long session and record the phone model/build. Confirm previously checked items stay checked."
+        },
+        {
+          "id": "stats-dropdown-icons-alignment",
+          "title": "Stats mini-game dropdown hierarchy and centered icons",
+          "steps": "Open Stats with recorded mini-game results. Verify All mini-games is visually smaller than section titles and remains easy to tap. Expand/collapse it and check icons are centered within their circles in both highlights and the results list at narrow phone widths."
         }
       ]
     },

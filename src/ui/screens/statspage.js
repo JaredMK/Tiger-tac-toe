@@ -61,7 +61,7 @@ export function statsSections(u, loc, who, view = 'online') {
     ? `<div class="stlist">${inRotation.map(r => `<div class="strow">${gameIcon(r.t)}<span class="stn">${esc(r.name)}</span><small>${r.won}-${r.lost}</small><span class="stbar" aria-label="${r.pct}% won"><i style="width:${r.pct}%"></i></span><b>${r.pct}%</b></div>`).join('')}</div>`
     : '<p class="sohint">No finished squares in the current lineup.</p>';
   const minis = mp ? `<div class="sttiles">${tile('Most played', mp.most, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Least played', mp.least, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Best', mp.best, r => `${r.pct}% won`)}${tile('Worst', mp.worst, r => `${r.pct}% won`)}</div>
-      <button class="link stall" data-act="st-all" aria-expanded="${allOpen}">All mini-games (${inRotation.length}) ${allOpen ? '▴' : '▾'}</button>
+      <button class="stall" data-act="st-all" aria-expanded="${allOpen}">All mini-games (${inRotation.length}) ${allOpen ? '▴' : '▾'}</button>
       ${allOpen ? allList() : ''}`
     : '<p class="sohint">No squares finished yet.</p>';
   const top = Math.max(0, ...v.heat.map(c => c.w));

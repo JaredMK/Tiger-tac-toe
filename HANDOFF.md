@@ -168,3 +168,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-20 | (this commit) | Added 6x6 Blocks with compact pieces alongside the 9x9 default; test clears, pieces and ongoing 9x9 games | yes
 - 2026-12-20 | (this commit) | Treasure Keys aligns the key tip with the lock and inserts the shaft before turning; test misses, openings and replay | yes
 - 2026-12-20 | (this commit) | Fixed Red Light Green Light replay drawing; test walk, freeze, wake and catch with sound synchronized | yes
+
+- 2026-12-20 | (this commit) | Made Stats All mini-games a quieter dropdown below the section title and centered SVGs within their icon discs. Test collapsed/expanded stats at phone widths | yes

@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Stats hierarchy and icons | All mini-games is smaller than section titles. Expand it and check the icon drawings are centered within their circles on a narrow iPhone. |
 | Mini-game revisions in 1.48.0 | Play Minus One against the computer on each player’s turn. Try Blocks on 6×6 and 9×9. Watch Treasure Keys insert into the keyhole. Reopen Red Light Green Light and confirm the opponent replay visibly moves. Use the new individual checklist rows. |
 | Sustained-session cleanup | Daily seen acknowledgements coalesce retries and reset with the account. Finished sounds release their nodes. Play for 30 minutes while switching Daily games, then check heat, input, connection, sound timing and background/resume. Device profiling is still needed to confirm the cause of heating. |
 | Daily rematch | From results and history, Rematch opens an existing friend game first, accepts an incoming challenge next, or sends/reuses one outgoing challenge. Test both players tapping together, repeat taps, an incoming rematch already waiting and offline retry. |

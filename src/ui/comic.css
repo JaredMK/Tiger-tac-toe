@@ -1119,10 +1119,12 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .sttile.hl { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lb" "nm" "sb"; text-align: center; padding: 8px 4px; }
 .cc .sttile.hl > b.stbig { font: 400 30px/1.1 'Bangers', sans-serif; letter-spacing: .02em; }
 .cc .sttile.hl > span { font-size: 13px; line-height: 1.2; }
-.cc .stall { align-self: flex-start; min-height: 44px; padding: 0 2px; }
+.cc .stall { align-self: flex-start; display: flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); box-shadow: none; transform: none; font: 700 15px/1.25 'Comic Neue', sans-serif; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cc .sttile > .gic > svg { display: block; width: 22px; height: 22px; }
 .cc .stlist { display: flex; flex-direction: column; gap: 4px; }
 .cc .strow { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 64px 40px; gap: 8px; align-items: center; min-height: 34px; padding: 2px 8px; background: #fff; border: 2px solid #161210; }
-.cc .strow .gic { width: 26px; height: 26px; }
+.cc .strow .gic { width: 26px; height: 26px; justify-self: center; }
+.cc .strow .gic > svg { display: block; width: 18px; height: 18px; }
 .cc .strow .stn { font: 700 15px 'Comic Neue', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cc .strow small { font: 400 13px 'Comic Neue', sans-serif; color: #4a3f36; }
 .cc .strow .stbar { height: 10px; border: 2px solid #161210; background: #fff; }
