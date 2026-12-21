@@ -8228,13 +8228,11 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 /* Treasure Keys. Flight, camera and opening all use the shared move clock. */
 @media (max-width:359px) { main.scr.mini:has(.g-treasure) > .bar .ttl > b { font-size:15px; white-space:normal; line-height:1; padding:3px 6px 2px; } }
 .g-treasure { width:min(var(--gw),460px); height:min(var(--gh),740px); position:relative; isolation:isolate; overflow:hidden; container-type:size; border:3px solid var(--line); border-radius:15px; background:color-mix(in srgb,var(--felt-pink) var(--heat),var(--glass)); touch-action:none; }
-.tkcave,.tkshelf,.tkcast,.tksafe,.tksign,.tkgag,.tkloot,.tkprize,.tkbanner,.tkshine,.tkbit,.tkclose { position:absolute; pointer-events:none; }
+.tkcave,.tkshelf,.tksafe,.tksign,.tkgag,.tkloot,.tkprize,.tkbanner,.tkshine,.tkbit,.tkclose { position:absolute; pointer-events:none; }
 .tkcave { width:100%; height:56%; inset:0 0 auto; }
 .tkshelf { inset:56% 0 0; background:var(--panel-2); border-top:4px solid var(--line); }
 .tkshelf::before,.tkshelf::after { content:""; position:absolute; top:2%; left:0; width:100%; height:13%; background:var(--wood); border-block:3px solid var(--line); box-shadow:0 3px 0 var(--stone); }
 .tkshelf::after { top:52%; }
-.tkcast { top:34%; width:100%; display:flex; justify-content:space-between; }
-.tkcast .pc { width:21%; height:16cqh; }
 .tksafe { width:61%; height:34%; top:10%; left:19.5%; }
 .tkchest,.tkchest>svg { width:100%; height:100%; overflow:visible; }
 .tktongue { display:none; }

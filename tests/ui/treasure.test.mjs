@@ -29,6 +29,8 @@ test('Treasures have their own drawings and every key is visually distinct', () 
 test('Every pick has the same layout regardless of the unrevealed prize and answer', () => {
   const m = E.newMini('treasure', E.makeRng('keys'));
   const html = render(m);
+  assert.doesNotMatch(html, /tkcast|class="pc(?:\s|")/, 'the scene leaves out idle player figures');
+  assert.match(html, /class="tkchest"/, 'the chest stays central');
   assert.equal(html, render({ ...m, prize: 'steak', answer: (m.answer + 1) % 10 }));
   assert.equal((html.match(/data-act="move"/g) || []).length, 10);
   const onOTurn = render(m, null, 'O');
@@ -61,6 +63,7 @@ test('The winner and loser see the same prize in replay and only the loser sees 
   try {
     state.online = { me: 'X' };
     assert.match(render(m, f), /A STEAK!/);
+    assert.doesNotMatch(render(m, f), /tkcast|class="pc(?:\s|")/, 'the prize reveal also omits idle figures');
     assert.doesNotMatch(render(m, f), /So close/);
     state.online = { me: 'O' };
     assert.match(render(m, f), /A STEAK![\s\S]+So close/);

@@ -338,3 +338,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Visual is a standard tuning group after Timing, shared by the registry validator and Admin settings ordering.
 
 - All mini-games stats uses the actual in-rotation lineup, not the broader lineup playtest eligibility that includes Coming Soon.
+
+- Treasure Keys omits the idle decorative X/O cast in its play scene; identity and turn stay in the match header while chest, keys and loot remain the focus.

@@ -152,6 +152,11 @@
           "id": "treasure-match-turn-151",
           "title": "Treasure Keys · square wins pass the match turn (1.51.0)",
           "steps": "With both clients on 1.51.0, start a new Treasure-only match. Win a square and confirm it counts one move and passes the next board turn to the opponent, who can enter any unclaimed chest. Test X and O wins, wrong keys, draw/reset, last-key auto-open and same-player re-entry on a later legal board turn. In standalone practice verify first-picker and alternating picks remain. Check old squares retain their saved rules and older clients cannot be dealt new v2 chests."
+        },
+        {
+          "id": "treasure-remove-idle-characters",
+          "title": "Treasure Keys · remove idle X and O figures",
+          "steps": "Open Treasure Keys and confirm the decorative standing X/O figures are gone. Try wrong and winning keys, opponent replay and the rare celebration. Verify chest, key animation, loot, player names and whose-turn indicator remain readable, with no empty panel or shifted controls."
         }
       ]
     },

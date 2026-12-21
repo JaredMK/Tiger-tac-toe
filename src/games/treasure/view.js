@@ -1,6 +1,5 @@
 // All motion is a function of a settled flash. This view never sees or needs
 // the private lock state, including for a move played back on the next day.
-import { toon } from '../../ui/art.js';
 import { mv, state, esc, REDUCED } from '../../ui/app.js';
 import { keyNames, keyArt, keyTip, chest, cavern } from './art.js';
 import { prizeById } from './prizes.js';
@@ -96,7 +95,6 @@ export function screen(sq, f, d, m, view, locked, a, anim, won, wk, fresh, turn)
   const className = ['g-treasure', l ? moving ? 'moving' : 'still' : 'idle', l?.wrong || '', l?.prize ? 'opening' : '', l?.rare ? 'rare' : ''].join(' ');
   return `<div class="${className}" style="${timing}--heat:${Math.round(heat * 100)}%;--beat:${Math.round(2600 - 1950 * heat)}ms;--shake:${(1 + 4 * heat).toFixed(2)}deg">
     ${cavern()}<div class="tkshelf"></div>
-    <div class="tkcast">${toon('X')}${toon('O')}</div>
     <div class="tksafe"><div class="tkchest"><svg viewBox="0 0 220 150" aria-hidden="true">${chest()}</svg></div></div>
     ${!l ? `<b class="tksign">${title}</b>` : ''}
     ${l?.wrong ? `<b class="tkgag">${gags[l.wrong]}</b>` : ''}
