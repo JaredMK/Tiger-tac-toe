@@ -31,6 +31,7 @@ export const TUNE = [
   { k: 'telegraph', label: 'Wake warning (ms)', def: normal.telegraph, min: 150, max: 800, step: 10, group: 'Timing' },
   { k: 'freq', label: 'Fake-out frequency', def: normal.freq, opts: ['none', 'low', 'medium', 'high'], group: 'Timing' },
   { k: 'scare', label: 'Fake-out scariness (%)', def: normal.scare, min: 0, max: 100, step: 5, group: 'Timing' },
+  { k: 'wakeShadow', label: 'Wake shadow strength (%, 0 = off)', def: 100, min: 0, max: 100, step: 5, group: 'Visual' },
   { k: 'penalty', label: 'When caught', def: 'start', opts: ['start', 'half', 'fixed'], group: 'Rules' },
   { k: 'fixed', label: 'Steps lost with fixed penalty', def: 15, min: 2, max: 100, step: 1, group: 'Rules' },
   { k: 'even', label: 'Equal turns (allow one answer to tie)', def: 'on', opts: ['on', 'off'], group: 'Rules' },
@@ -40,4 +41,4 @@ export const TUNE = [
   { k: 'aiHard', label: 'Reaction time (ms at a 300 ms warning)', def: 200, min: 100, max: 350, step: 5, group: 'Computer: Hard' }
 ];
 export const tuneCheck = v => Number(v.sleepMin) > Number(v.sleepMax) ? 'Shortest sleep cannot exceed longest sleep.' : null;
-export const PRESET_NOTE = 'Presets change the track, timing and monster. The penalty, equal turns and computer settings stay as selected. Save to apply.';
+export const PRESET_NOTE = 'Presets change the track, timing and monster. The wake shadow, penalty, equal turns and computer settings stay as selected. Save to apply.';

@@ -1,6 +1,7 @@
 // The same timestamp log drives the player's walk and the committed replay. The online clock starts
 // on the server. The client can animate footsteps immediately but only gets the real cue near wake-up.
 import { redCfg, redResult, redTimeline, redWaits, redWalk, RED_SHOW } from './rules.js';
+import { tune } from '../../core/tune.js';
 import { scene, paint, miniature as tile } from './art.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { redStart } from '../../net/redlight.js';
@@ -34,13 +35,13 @@ const walkingLabel = 'Hold to walk';
 
 // A fake eye never completes a wake. The real cue always takes priority, including if the tail
 // of a snort overlaps it. The penalty slides the runner back from the point of capture.
-export function redFrame(c, pos, by, l, ms) {
+export function redFrame(c, pos, by, l, ms, shadow = 1) {
   const t = Math.max(0, ms), end = l?.end ?? Infinity, done = t >= end;
   const awake = l && end >= l.open, wake = l && (!done || awake) ? clamp((t - l.wake) / Math.max(1, l.open - l.wake)) : 0;
   const f = l && !done && t < l.wake ? l.fakes?.find(a => a.at <= t && t < a.at + a.duration) : null;
   const frame = { X: pos.X / c.length, O: pos.O / c.length, mover: by, t,
     walking: !!l && !done && walking(l.times || [], t), caught: !!(done && l.caught), wake,
-    tension: l && (!done || awake) ? clamp((t - l.wake + TENSION) / TENSION) : 0,
+    tension: l && (!done || awake) ? clamp((t - l.wake + TENSION) / TENSION) * clamp(shadow) : 0,
     fake: f ? (f.kind === 'peek' ? 'eye' : f.kind) : null, scare: f ? (.3 + .7 * c.scare) * Math.sin(Math.PI * (t - f.at) / f.duration) : 0 };
   if (l) {
     const back = frame.caught ? 1 - clamp((t - end - 150) / 450) : 0;
@@ -168,7 +169,7 @@ function frame(now) {
   if (live) ms = live.expired && !Number.isFinite(live.open) ? -1 : now - live.start;
   else if (flash) ms = now - (fxAt('move', flash) ?? now);
   else if (rest) ms = rest.end + RED_SHOW;
-  const r = redFrame(c, mini.pos, by, ms < 0 ? null : l, ms < 0 ? now : ms);
+  const r = redFrame(c, mini.pos, by, ms < 0 ? null : l, ms < 0 ? now : ms, tune(mini).wakeShadow / 100);
   paint(svg, r);
   const fig = root.querySelector('.rl-' + by);
   if (fig && fig.textContent !== percent(r[by])) fig.textContent = percent(r[by]);

@@ -132,6 +132,11 @@
           "id": "block-drop-larger-board",
           "title": "Block Drop · larger gameplay area",
           "steps": "Compare the main board with the previous layout on a small phone and iPhone 16 Pro. Verify it uses more of the section, all rows and the landing ghost are visible, controls remain easy to tap, and current/held/next/opponent previews fit without scrolling."
+        },
+        {
+          "id": "redlight-wake-shadow-strength",
+          "title": "Red Light Green Light · adjustable wake shadow",
+          "steps": "In Admin > Red Light Green Light > Visual set Wake shadow strength to 0, Save and start a new square. Confirm the edge shadow stays absent during the real wake, with eyes, timing, snore and catching unchanged. Try 50 and 100 and check weaker versus original strength in live play and opponent replay. Verify a square already underway retains its saved setting and difficulty presets do not reset this preference."
         }
       ]
     },

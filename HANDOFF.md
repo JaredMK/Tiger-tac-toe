@@ -191,3 +191,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-21 | (this commit) | Added back-of-card Playtest for explicitly Coming Soon games, preserving saved matches and returning to the selected card; normal release eligibility is unchanged. Test dated/undated cards, practice return and older clients | yes
 - 2026-12-21 | (this commit) | Coming Soon cards share regular lineup grid dimensions. Test equal width/height, date sticker fit and stable flips on phones | yes
 - 2026-12-21 | (this commit) | Corrected mirrored 1 on the left foam-finger glove while preserving hand direction. Test both gloves on X/O across look and match screens | yes
+
+- 2026-12-21 | (this commit) | Added Red Light Green Light wake-shadow strength in Admin, 0 disables it and 100 keeps the original appearance. Test new squares at 0/50/100 in live/replay and saved-square consistency; eye timing, sounds and catch rules stay unchanged | yes

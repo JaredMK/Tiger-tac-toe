@@ -14,6 +14,43 @@ const mini = E.newMini('redlight', E.makeRng('red-test'));
 const c = R.redCfg(mini);
 const tl = { wake: 3000, open: 3300, fakes: [{ kind: 'peek', at: 700, duration: 400 }, { kind: 'snort', at: 2900, duration: 420 }] };
 
+test('wake shadow strength scales only the visual cue, including off and saved settings', async () => {
+  const { setTune, tune } = await import('../../src/core/tune.js');
+  const { paint } = await import('../../src/games/redlight/art.js');
+  const make = value => {
+    setTune('redlight', { wakeShadow: value });
+    return E.newMini('redlight', E.makeRng('shadow-settings'));
+  };
+  try {
+    const off = make(0), quarter = make(25), full = make(100);
+    setTune('redlight', { wakeShadow: 50 });
+    const l = R.redResult(full, 'X', [0, 3200], tl);
+    const at = (m, ms) => V.redFrame(R.redCfg(m), m.pos, 'X', l, ms, tune(m).wakeShadow / 100);
+    for (const ms of [2700, 3000, 3150, 3300, 3900]) {
+      const normal = V.redFrame(c, full.pos, 'X', l, ms);
+      const expected = at(full, ms);
+      assert.deepEqual(expected, normal, '100% preserves the existing cue');
+      assert.equal(at(off, ms).tension, 0, '0% disables the shadow');
+      assert.equal(at(quarter, ms).tension, expected.tension / 4, 'strength scales the shadow');
+      for (const m of [off, quarter]) {
+        const { tension, ...visual } = at(m, ms), { tension: oldTension, ...oldVisual } = normal;
+        assert.deepEqual(visual, oldVisual, 'walk, eyes, fakes and result stay identical');
+      }
+    }
+    assert.deepEqual([tune(off).wakeShadow, tune(quarter).wakeShadow, tune(full).wakeShadow], [0, 25, 100], 'existing squares keep their settings after an admin change');
+    const shadeOpacity = m => {
+      let opacity;
+      const names = ['X', 'O', 'stepX', 'stepO', 'body', 'belly', 'nose', 'snort', 'sleep', 'alert', 'shade', 'lid-1', 'lid1', 'eye-1', 'eye1', 'z0', 'z1', 'z2'];
+      const svg = { querySelectorAll: () => names.map(rl => ({ dataset: { rl }, getAttribute: () => null, setAttribute: (name, value) => { if (rl === 'shade' && name === 'opacity') opacity = value; } })) };
+      paint(svg, at(m, 3150));
+      return Number(opacity);
+    };
+    assert.equal(shadeOpacity(off), 0);
+    assert.equal(shadeOpacity(quarter), .06);
+    assert.equal(shadeOpacity(full), .24);
+  } finally { setTune('redlight', null); }
+});
+
 test('the same walk powers live and replay, with a harmless half-peek, real warning and two positions', () => {
   const l = R.redResult(mini, 'X', [0, 400, 1400, 3200], tl);
   const frame = t => V.redFrame(c, { X: l.to, O: c.length / 2 }, 'X', l, t);

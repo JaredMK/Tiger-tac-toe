@@ -311,7 +311,7 @@ test('Red Light Green Light starts in Testing and its presets change the race wi
   assert.match(html, /data-testplay="redlight"/);
   assert.deepEqual([...html.matchAll(/data-preset="(\w+)" data-pgame="redlight" aria-pressed="(\w+)"/g)].map(m => [m[1], m[2]]),
     [['Easy', 'false'], ['Normal', 'true'], ['Hard', 'false']]);
-  for (const group of ['Rules', 'Timing', 'Computer', 'Computer: Easy', 'Computer: Normal', 'Computer: Hard']) assert.ok(html.includes(`<h3>${group}</h3>`), group);
+  for (const group of ['Rules', 'Timing', 'Visual', 'Computer', 'Computer: Easy', 'Computer: Normal', 'Computer: Hard']) assert.ok(html.includes(`<h3>${group}</h3>`), group);
   // Keep these controls alive between preset clicks and Save, as in a browser.
   const select = app.querySelectorAll, fields = select('[data-tune="redlight"]'), buttons = select('[data-preset]');
   const field = k => fields.find(el => el.dataset.k === k);
@@ -322,6 +322,7 @@ test('Red Light Green Light starts in Testing and its presets change the race wi
     field('penalty').value = 'fixed';
     field('skill').value = 'easy';
     field('even').value = 'off';
+    field('wakeShadow').value = '0';
     for (const b of buttons) {
       handlers.get('click')({ target: { closest: sel => sel === 'button' ? b : null } });
       for (const [key, value] of Object.entries(PRESETS[b.dataset.preset])) assert.equal(field(key).value, String(value), key);
@@ -330,6 +331,7 @@ test('Red Light Green Light starts in Testing and its presets change the race wi
     await A.saveGame('redlight', btn('redlight'));
     const saved = db.store['config/tune/redlight'];
     assert.equal(saved.skill, 'easy');
+    assert.equal(saved.wakeShadow, 0, 'presets preserve the selected shadow setting and Save keeps zero');
     assert.equal(saved.penalty, 'fixed');
     assert.equal(saved.even, 'off');
     assert.match(app.innerHTML, /data-preset="Hard" data-pgame="redlight" aria-pressed="true"/);
