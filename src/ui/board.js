@@ -1,6 +1,6 @@
 // The main board: the nine squares and their miniatures (each game's view.js: miniature).
 import { hashSvg } from './hash.js';
-import { dailyNext, isDailyMatch } from '../net/daily.js';
+import { dailyNext, dailyNextCount, isDailyMatch } from '../net/daily.js';
 import { isRace, raceView } from '../core/race.js';
 import { playerName } from '../core/match.js';
 import { liveSquare } from '../net/live.js';
@@ -58,7 +58,8 @@ export function waitBand(spot) {
   if (!band || (band.out && now - band.at > 400)) return { on: false, html: '' };
   const left = !band.out ? clockLeft() : null;
   const lv = !sc && !band.out ? liveSquare() : null;            // (the square they have open: Watch takes this phone there, read-only, net/live.js)
-  const html = `<div class="wband ${band.side}${band.out ? ' out' : ''}${lv != null ? ' haswatch' : ''}" role="status" aria-live="polite"${fxAttr(band.at)}><span class="wtoon">${toon(band.side)}</span><span class="wtxt">${band.txt}</span>${left != null ? `<span class="wleft">${fmtClock(left)}</span>` : ''}${lv != null ? `<button class="wwatch" data-act="watch" aria-label="Watch ${esc(playerName(state, band.side))} play">${EYE}Watch</button>` : ''}${isDailyMatch() && !band.out ? (dailyNext() ? '<button class="wwatch wnext" data-act="daily-next" aria-label="Your next daily game">Next game ›</button>' : '<button class="wwatch wnext" data-act="daily-back" aria-label="Back to Active Games">Active Games</button>') : ''}</div>`;
+  const nextBtn = n => `<button class="wwatch wnext" data-act="daily-next" aria-label="Your next daily game: ${n} game${n === 1 ? '' : 's'} on your turn">Next game ›<i class="wncnt" aria-hidden="true">${n}</i></button>`;   // (the count: daily games on my turn but this one)
+  const html = `<div class="wband ${band.side}${band.out ? ' out' : ''}${lv != null ? ' haswatch' : ''}" role="status" aria-live="polite"${fxAttr(band.at)}><span class="wtoon">${toon(band.side)}</span><span class="wtxt">${band.txt}</span>${left != null ? `<span class="wleft">${fmtClock(left)}</span>` : ''}${lv != null ? `<button class="wwatch" data-act="watch" aria-label="Watch ${esc(playerName(state, band.side))} play">${EYE}Watch</button>` : ''}${isDailyMatch() && !band.out ? (dailyNext() ? nextBtn(dailyNextCount()) : '<button class="wwatch wnext" data-act="daily-back" aria-label="Back to Active Games">Active Games</button>') : ''}</div>`;
   return { on: !band.out, html };
 }
 // Match drama (December 2026, CL-3): a square that would complete a line for a side (its two partners in a line that
