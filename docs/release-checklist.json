@@ -473,6 +473,16 @@
           "id": "foam-finger-left-numeral",
           "title": "Foam fingers · readable 1 on both gloves",
           "steps": "Equip foam fingers on X and O. Check the numeral 1 reads correctly on both hands in Your look, profile/pre-match and match characters. Verify the glove and wrist shapes still face the correct way."
+        },
+        {
+          "id": "premium-out-of-lineup-section",
+          "title": "Out of lineup section in Game lineup",
+          "steps": "In Admin → Games, open a game, un-release it (or tick “Out of lineup (premium)”). With Premium visible, open Game lineup as a free player: an Out of lineup section lists it with a ★ Premium tag and Playtest asks you to go premium. As a member, Playtest starts a practice and returns to the card."
+        },
+        {
+          "id": "premium-out-of-lineup-setups",
+          "title": "Out of lineup games in mini-game pickers",
+          "steps": "As a member, open Play Computer’s and Challenge a friend’s Mini-games sheet: the out-of-lineup game is in its own “Out of lineup ★ Premium” group, unticked until you pick it. Pick it and start a match or challenge: it can be dealt. As a free player it is not listed. Re-release the game and check it leaves the section and joins the normal list."
         }
       ]
     },

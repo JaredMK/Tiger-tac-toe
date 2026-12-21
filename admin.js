@@ -797,6 +797,7 @@ function releaseCard(t) {
       <label class="rf soondate"><span>Release date</span><input type="date" data-soondate="${t}" value="${esc(soonDateOf(t))}"${soonShown(t) ? '' : ' disabled'}></label></div>
     <div class="row leaverow"><label class="sw leave"><input type="checkbox" data-leaving="${t}"${leaveShown(t) ? ' checked' : ''}${on ? '' : ' disabled'}><span class="${leaveShown(t) ? 'good' : ''}">${leaveShown(t) ? 'Leaving soon' : on ? 'Not leaving' : 'Leaving soon: not released'}</span></label>
       <label class="rf leavedate"><span>Leaving date</span><input type="date" data-leavedate="${t}" value="${esc(leaveDateOf(t))}"${leaveShown(t) ? '' : ' disabled'}></label>${leaveShown(t) && !leaveDateOf(t) && retRaw('all', t) ? `<span class="note" style="margin:0">Banner: the removal day, ${esc(shortDay(retRaw('all', t)))}</span>` : ''}</div>
+    <div class="row outrow"><label class="sw out"><input type="checkbox" data-outl="${t}"${outShown(t) ? ' checked' : ''}${on || depriOf(t) ? ' disabled' : ''}><span class="${outShown(t) ? 'good' : ''}">${outShown(t) ? 'Out of lineup (premium)' : on ? 'Out of lineup: released' : depriOf(t) ? 'Out of lineup: deprioritized' : 'Not out of lineup'}</span></label></div>
     <div class="row retrow"><h3>Remove from rotation</h3>${RET_PLATS.map(([p, lab]) => `<label class="rf"><span>${lab}${retGone(p, t) ? ' (out)' : ''}</span><input type="date" data-retire="${p}" data-rt="${t}" value="${esc(retRaw(p, t))}"></label>${retRaw(p, t) ? `<button class="btn sm" data-retclear="${t}" data-p="${p}">Clear</button>` : ''}`).join('')}</div>
     ${effectiveLine(t)}${soonLate(t) ? `<p class="note warn" id="soonLate">The release date (${esc(soonDateOf(t))}) has come: the game goes live within a minute (the server's sweep releases it).</p>` : ''}
     <p class="note">${esc(catName(t))} · ${esc((m.info && m.info.hint) || '')}${from}</p>
@@ -904,6 +905,18 @@ async function saveSoon(el) {
   } catch (e) { render(); said(el, false, failed(e)); return; }
   render(); said(app.querySelector(`[data-soon="${t}"]`) || el, true, 'Saved');
 }
+// Out of lineup (December 2026, Jared): a game that was in the lineup and left it (outLineup/{type}, ms; the server stamps it
+// as the game is un-released and clears it as it is released): shown on everyone's Game lineup, played by premium members.
+const outShown = t => Number(ctl.outLineup && ctl.outLineup[t]) > 0;
+async function saveOut(el) {
+  const t = el.dataset.outl; if (!GAMES[t]) return;
+  const on = el.checked && !isReleased(t), at = Date.now();
+  try {
+    await fb.dbM.set(fb.dbM.ref(fb.db, `outLineup/${t}`), on ? at : null);
+    const o = Object.assign({}, ctl.outLineup); if (on) o[t] = at; else delete o[t]; ctl.outLineup = o;
+  } catch (e) { render(); said(el, false, failed(e)); return; }
+  render(); said(app.querySelector(`[data-outl="${t}"]`) || el, true, 'Saved');
+}
 async function saveLeaving(el) {
   const t = el.dataset.leaving || el.dataset.leavedate, dateEl = app.querySelector(`[data-leavedate="${t}"]`), date = dateEl && SOON_RE.test(dateEl.value) ? dateEl.value : '';
   if (!GAMES[t]) return;
@@ -936,6 +949,7 @@ async function saveRelease(el) {
   try {
     await fb.dbM.set(fb.dbM.ref(fb.db, `releases/${t}`), on);
     ctl.releases = Object.assign({}, ctl.releases, { [t]: on });
+    { const o = Object.assign({}, ctl.outLineup); if (on) delete o[t]; else if (st !== 'depri' && !o[t]) o[t] = Date.now(); ctl.outLineup = o; }   // (as the server's outLineupSync will have it)
     if (radio) {
       const dep = st === 'depri', had = !!(ctl.releases.depri && ctl.releases.depri[t]);
       if (dep !== had) {
@@ -1939,7 +1953,7 @@ async function loadCtl() {
   const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg, chatEmojis, chatEmojiCatalog] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
     fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), g(CHAT_EMOJI_PATH), g(CHAT_EMOJI_CATALOG), loadMetas()]);
   ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, chatEmojis, chatEmojiCatalog, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
-    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
+    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, outLineup: (await g('outLineup')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
 }
 async function signIn(how) {
   view.error = '';
@@ -2120,6 +2134,7 @@ app.addEventListener('change', e => {
   else if (d.relios) saveRelIos(e.target);
   else if (d.soon || d.soondate) saveSoon(e.target);
   else if (d.leaving || d.leavedate) saveLeaving(e.target);
+  else if (d.outl) saveOut(e.target);
   else if (d.retire) saveRetire(e.target, false);
   else dirtyMark(e.target);   // (a select or the Mode switch on a game's page)
 });

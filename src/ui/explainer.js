@@ -123,7 +123,7 @@ export function practiceStart(t, from, button) {
 async function startLineupPractice(type) {
   const { screen, squares, practice } = state, key = flippedCard();
   const current = () => state.screen === screen && state.squares === squares && lineupCanPlay(type) &&
-    (screen === 'menu' ? lineupOpen && (key === 'r:' + type || key === 's:' + type) && flippedCard() === key : screen === 'win' && practice?.from === 'lineup' && practice.type === type);
+    (screen === 'menu' ? lineupOpen && (key === 'r:' + type || key === 's:' + type || key === 'o:' + type) && flippedCard() === key : screen === 'win' && practice?.from === 'lineup' && practice.type === type);
   if (!current()) return false;
   if (!dealable(type) && (!await preparePractice(type, app.querySelector?.(`[data-act="lineup-try"][data-t="${type}"]`)) || !current())) return false;
   return startPracticeMatch(type, 'lineup');
@@ -209,7 +209,7 @@ export function practiceEnd() {
   if (p.from === 'news') { returnToNews(p.newsOrigin); return; }
   if (p.from === 'vote') { setVotesOpen(true); commit(); return; }
   if (p.from === 'lineup') {
-    setLineupOpen(true, (lineupNow().soon.includes(p.type) ? 's:' : 'r:') + p.type);
+    { const L = lineupNow(); setLineupOpen(true, (L.soon.includes(p.type) ? 's:' : L.now.includes(p.type) ? 'r:' : 'o:') + p.type); }
     commit();
     const list = app.querySelector?.('.lubody');
     if (list) list.scrollTop = p.lineupScroll;

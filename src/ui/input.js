@@ -23,14 +23,14 @@ import {
 import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, onIntroClosed, openFind, resignMM, resumeMatch, search, showSides, startSearch } from '../net/matchmaking.js';
 import { attemptMove, dbOpen, setTapEl, tapEl } from '../net/moves.js';
 import { reactCooling, rx, sendReact } from '../net/reactions.js';
-import { friendPick, releaseAt, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
+import { friendPick, isVault, releaseAt, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
   applyMatch, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
   setNet, shareRoom, copyInvite, startOnline, validCode, replayLast
 } from '../net/room.js';
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
-import { flipCard, lineupOpen, setLineupOpen } from './lineup.js';
+import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
 import { castVote } from '../net/votes.js';
 import { setVotesOpen, votesOpen } from './votes.js';
 import { premiumAsk, premiumAskClose, goPremium, premiumAction } from './premium.js';
@@ -171,7 +171,7 @@ export function playStarter(coach, then, quiet) {   // (quiet: no side reveal: t
 export function playComputer(then) {
   const name = (loggedIn() ? acct.profile.username : '') || 'You';
   setMode('classic');
-  const s = state.setup, vis = visibleTypes(), keep = freshGames(s, vis, releaseAt, Date.now()).games;
+  const s = state.setup, vis = visibleTypes(), keep = freshGames(s, vis.filter(t => !isVault(t)), releaseAt, Date.now()).games;   // (an out-of-lineup game: off until picked)
   s.games = restrictGames(Object.assign({}, keep), vis);       // never a game this player may not see (on a copy: the checklist keeps the rest as it was)
   prepDeal(state);                                            // (the games dealt here lately last: ui/rotation.js)
   let ok; try { ok = startCpu(state, RNG, name); } finally { s.games = keep; }
@@ -537,6 +537,8 @@ export function init() {
       SND.play('tap'); premiumAskClose();
     } else if (act === 'lineup-try') {
       practiceStart(el.dataset.t, 'lineup');
+    } else if (act === 'lineup-out') {            // an out-of-lineup game's Playtest: a premium member's practice; anyone else: Go premium (ui/premium.js)
+      if (lineupCanPlay(el.dataset.t)) practiceStart(el.dataset.t, 'lineup'); else { SND.play('tap'); premiumAsk('test'); }
     } else if (act === 'lu-flip') {              // a lineup card: turned over to its back, or back again (one at a time; on the page, no redraw)
       flipCard(el);
     } else if (act === 'adv') {

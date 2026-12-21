@@ -43,7 +43,7 @@ test('the rules: only the admin writes releases/retire, a plain day under all, w
   const idx = fs.readFileSync(path.join(__dirname, '../../functions/index.js'), 'utf8');
   assert.match(idx, /async function releasesNow\(\) \{ return E\.inRotation\(/);
   const page = fs.readFileSync(path.join(__dirname, '../../src/net/releases.js'), 'utf8');
-  assert.match(page, /export const visibleTypes = \(\) => \{ const r = nowReleases\(\);/);
+  assert.match(page, /export const visibleTypes = \(\) => \{ const r = nowReleases\(\)[,;]/);
 });
 
 test('release dates: from its New York day a game coming soon is released everywhere it was coming soon; the sweep writes it into the switches', () => {

@@ -2,10 +2,10 @@
 import { SUPER_CHAOS_ENABLED } from '../core/config.js';
 import { platformOff } from '../core/client.js';
 import { timerSpec, TIMER_DEFAULT } from '../core/timer.js';
-import { PICK_MIN, allowedTypes, isReleased } from '../core/games.js';
+import { PICK_MIN, allowedTypes, isReleased, vaultTypes, vaultOn } from '../core/games.js';
 import { NO_SAME_PHONE, SC_ONLY } from '../games/index.js';
 import { PLATFORM } from './platform.js';
-import { acct } from './accounts.js';
+import { acct, isPremium } from './accounts.js';
 import { FIREBASE_CONFIG, configured } from './connect.js';
 import { state } from '../ui/app.js';
 import { KEY } from '../ui/config.js';
@@ -36,6 +36,22 @@ export function setReleaseAt(v) {
   try { localStorage.setItem(RAT_KEY, JSON.stringify(next)); } catch (e) { /* no storage: read again next visit */ }
   if (state.screen === 'menu') render();
 }
+// Out of lineup (December 2026, Jared): when each game left the lineup (outLineup/{type}, ms; stamped by the server's
+// outLineupSync as a game is un-released, the admin's too), read with the switches, followed live, kept for the next visit.
+// Anyone sees them on the Game lineup; only a premium member plays them (vaultOpen: Play Computer, a challenge, a code).
+const OUT_KEY = KEY + '.outLineup';
+export let outLineup = (() => { try { const v = JSON.parse(localStorage.getItem(OUT_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })();
+export function setOutLineup(v) {
+  const next = v && typeof v === 'object' ? v : {};
+  if (JSON.stringify(next) === JSON.stringify(outLineup)) return;
+  outLineup = next;
+  try { localStorage.setItem(OUT_KEY, JSON.stringify(next)); } catch (e) { /* no storage: read again next visit */ }
+  if (['menu', 'setup', 'friend', 'howto'].includes(state.screen)) render();
+}
+export const vaultNow = () => vaultTypes(nowReleases(), outLineup);   // the out-of-lineup games (core/games.js vaultOn)
+export const isVault = t => vaultOn(t, nowReleases(), outLineup);
+// A premium member (premium launched) plays them; the admin already sees every game (allowedTypes).
+export const vaultOpen = () => premiumVisible() && !isAdmin() && isPremium();
 // The admin's Timer (config/timer/spec): Find Match's clock and the default a friend room opens with ('off' never: 30 s
 // a turn). Kept live (net/connect.js).
 export let timerDefault = TIMER_DEFAULT;                    // the admin's Timer (config/timer/spec): Find Match's, and a friend game's to begin with
@@ -45,6 +61,7 @@ export function fetchReleases() {                                     // a plain
   const hook = window.TTT_FIREBASE, c = (hook && hook.config) || FIREBASE_CONFIG;
   const url = hook && hook.emulator ? `http://${hook.emulator.host}:${hook.emulator.port}/releases.json?ns=${c.projectId}-default-rtdb` : `${c.databaseURL}/releases.json`;
   try { fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : undefined)).then(v => { if (v !== undefined) setReleases(v || {}); }).catch(() => {}); } catch (e) { /* offline: as last known */ }   // (an empty node, null: nothing released any more)
+  try { fetch(url.replace('/releases.json', '/outLineup.json'), { cache: 'no-store' }).then(r => (r.ok ? r.json() : undefined)).then(v => { if (v !== undefined) setOutLineup(v || {}); }).catch(() => {}); } catch (e) { /* offline: as last known */ }
   try { fetch(url.replace('/releases.json', '/releaseAt.json'), { cache: 'no-store' }).then(r => (r.ok ? r.json() : undefined)).then(v => { if (v !== undefined) setReleaseAt(v || {}); }).catch(() => {}); } catch (e) { /* offline: as last known */ }
 }
 // Staging's access switch (config/staging/mode, the admin's Staging access: 'open' or 'allowlist'), a plain read of the
@@ -59,16 +76,18 @@ const isAdmin = () => !!(acct && acct.admin);
 const isPremiumTester = () => !!(acct && acct.premiumTester);   // a staging sandbox account (scripts/seed-premium-sandbox.js): Premium while hidden, nothing else of the admin's
 // The games this player may see and play: the released ones (every one for the admin), less any the admin has switched
 // off for this platform (releases/platform/{p}/{type} false: core/client.js; the admin still sees them, to test).
-export const visibleTypes = () => { const r = nowReleases(); return allowedTypes(r, isAdmin()).filter(t => isAdmin() || !platformOff(t, r, PLATFORM)); };
+export const visibleTypes = () => { const r = nowReleases(), a = allowedTypes(r, isAdmin()).filter(t => isAdmin() || !platformOff(t, r, PLATFORM)); return vaultOpen() ? a.concat(vaultNow().filter(t => !a.includes(t))) : a; };   // (a premium member: the out-of-lineup games too)
 // The friend games' picker (December 2026: a challenge, a code, Same phone): the mini-games this player picked, kept on the
 // device as the ones they turned OFF (setup.foff), so a game released later, or one they never saw, is on by default. The
 // picked set is those of the visible games not turned off (on one phone: never a game with hidden hands). Sent with a
 // challenge or a code (the server deals from it, at least PICK_MIN); Random opponent and Daily Random never send it.
 export const friendOff = setup => new Set(setup && Array.isArray(setup.foff) ? setup.foff : []);
 export const friendTypes = same => visibleTypes().filter(t => !SC_ONLY.includes(t) && !(same && NO_SAME_PHONE.includes(t)));
-export function friendPick(same) { const off = friendOff(state.setup); return friendTypes(same).filter(t => !off.has(t)); }
+// An out-of-lineup game is OFF until picked (kept as setup.fon, the ones turned on), so a premium member's friend games stay the lineup by default.
+export const friendOn = setup => new Set(setup && Array.isArray(setup.fon) ? setup.fon : []);
+export function friendPick(same) { const off = friendOff(state.setup), on = friendOn(state.setup); return friendTypes(same).filter(t => (isVault(t) ? on.has(t) : !off.has(t))); }
 export const pickOk = same => friendPick(same).length >= PICK_MIN;
-export const testBadge = t => (!isReleased(t, releases) ? '<i class="tst">Testing</i>' : platformOff(t, releases, PLATFORM) ? `<i class="tst">Off on ${PLATFORM === 'ios' ? 'iOS' : PLATFORM}</i>` : '');   // (only the admin ever sees one)
+export const testBadge = t => (isVault(t) ? '<i class="tst vlt">★ Premium</i>' : !isReleased(t, releases) ? '<i class="tst">Testing</i>' : platformOff(t, releases, PLATFORM) ? `<i class="tst">Off on ${PLATFORM === 'ios' ? 'iOS' : PLATFORM}</i>` : '');   // (only the admin ever sees one)
 // Super Chaos (simultaneous rounds) is off everywhere for now, admins included (core/config.js SUPER_CHAOS_ENABLED):
 // every match is Classic and no mode is offered anywhere. Its code stays: with the switch back on, it is always open
 // against the computer, and online (a friend room's host; Find Match is the server's) it has its own release switch,

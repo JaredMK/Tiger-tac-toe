@@ -936,6 +936,8 @@ Leaving today: Leaving today
 Leaving tomorrow: Leaving tomorrow
 Card back, luck end: Luck
 Card back, skill end: Skill
+Out of lineup: Out of lineup
+Out of lineup note: Premium members can still play these.
 
 ## Rating history [rating-history]
 Heading: Rating history

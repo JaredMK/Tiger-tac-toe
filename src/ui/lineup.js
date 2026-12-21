@@ -28,7 +28,7 @@ import { makeRng } from '../core/random.js';
 import { requestPreview } from './views.js';
 import { INFO, SC_ONLY, TYPES, viewOf } from '../games/index.js';
 import { PLATFORM, clientInfo, haptic } from '../net/platform.js';
-import { nowReleases, releaseAt, releases } from '../net/releases.js';
+import { isVault, nowReleases, outLineup, premiumVisible, releaseAt, releases, vaultOpen } from '../net/releases.js';
 import { esc } from './app.js';
 import { softName } from './board.js';
 import { rays } from './comic.js';
@@ -42,9 +42,9 @@ export const luState = lu;
 
 // The lists for this platform and client (an older app leaves out the games it does not have).
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };   // (this phone's own day)
-export const lineupNow = () => lineup(nowReleases(), PLATFORM, t => clientHas(clientInfo(), t), todayStr());
-export const lineupCanPlay = t => TYPES.includes(t) && !SC_ONLY.includes(t) && (releasedOn(t, releases, PLATFORM) || soonOn(t, releases, PLATFORM)) && clientHas(clientInfo(), t);
-const keysOf = L => L.now.map(t => 'r:' + t).concat(L.soon.map(t => 's:' + t), (L.leaving || []).map(t => 'l:' + t));   // (a game newly flagged Leaving soon is NEW too)
+export const lineupNow = () => lineup(nowReleases(), PLATFORM, t => clientHas(clientInfo(), t), todayStr(), premiumVisible() ? outLineup : null);   // (out of lineup: shown once premium is)
+export const lineupCanPlay = t => TYPES.includes(t) && !SC_ONLY.includes(t) && (releasedOn(t, releases, PLATFORM) || soonOn(t, releases, PLATFORM) || (isVault(t) && vaultOpen())) && clientHas(clientInfo(), t);   // (out of lineup: a premium member's)
+const keysOf = L => L.now.map(t => 'r:' + t).concat(L.soon.map(t => 's:' + t), (L.leaving || []).map(t => 'l:' + t), (L.out || []).map(t => 'o:' + t));   // (a game newly flagged Leaving soon is NEW too)
 // Shown on the menu: once this device has finished a match.
 export const lineupShown = () => true;   // (December 2026, Jared: it waited for a match finished on this device, so a player logged in on a new phone or browser had none: now on every full menu; a first visit's menu has no top row, ui/screens/menu.js)
 // NEW: never opened, or a game in a list it was not in when the lineup was last opened.
@@ -182,6 +182,11 @@ export function setLineupOpen(v, card = null) { lineupOpen = !!v; flipped = v ? 
 const name = t => softName(esc(INFO[t].name));
 const soonCard = (t, k) => `<li class="lunowc lusoonc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('s:' + t, t, true, `<span class="lufin"><div class="lusm">${preview(t)}${sticker(t)}</div><b>${name(t)}</b></span>`, backOf(t, true))}${cardPlaytest(t, 'lineup-try')}</li>`;
 const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}${cardPlaytest(t, 'lineup-try')}</li>`;
+// Out of lineup (December 2026, Jared): the games that were in rotation and left it, seen by everyone, played only by a
+// premium member (its ★ Premium tag on the art; its Playtest: a member's practice, anyone else's the Go premium card).
+const PREM_TAG = '<i class="luprem" aria-hidden="true">★ Premium</i>';
+const outCard = (t, k) => `<li class="lunowc luoutc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('o:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${PREM_TAG}</div><b>${name(t)}</b></span>`, backOf(t, false))}${cardPlaytest(t, 'lineup-out', 'o:' + t, TYPES.includes(t) && clientHas(clientInfo(), t))}</li>`;
+export const OUT_WORDS = { head: 'Out of lineup', note: 'Premium members can still play these.' };
 export function renderLineup(screen) {
   if (screen !== 'menu') { lineupOpen = false; flipped = null; }          // (shut once the menu is left)
   if (!lineupOpen) return '';
@@ -191,6 +196,7 @@ export function renderLineup(screen) {
     <div class="lubody" data-keep-scroll="lineup">
       ${L.soon.length ? `<h2 class="cap luh">Coming soon</h2><ul class="lusoonl">${L.soon.map((t, k) => soonCard(t, k)).join('')}</ul>` : ''}
       <h2 class="cap luh">In rotation now</h2><ul class="lunowl">${L.now.map((t, k) => nowCard(t, k + L.soon.length, L.leaving.includes(t))).join('')}</ul>
+      ${L.out.length ? `<h2 class="cap luh">${OUT_WORDS.head}</h2><p class="luoutn">${OUT_WORDS.note}</p><ul class="lunowl luoutl">${L.out.map((t, k) => outCard(t, k + L.soon.length + L.now.length)).join('')}</ul>` : ''}
     </div></div>`;
 }
 // The menu's card (its top row, left): a fan of three previews (coming soon first, then in rotation) and GAME LINEUP.

@@ -322,6 +322,23 @@ exports.releaseAtSync = onValueWritten({ ref: '/releases/{type}' }, async event 
   if (v !== undefined) await db.ref(`releaseAt/${t}`).set(v);
 });
 
+// Out of lineup (December 2026, Jared): the moment a released game left the lineup, outLineup/{type} (ms; public read; the
+// admin may also set or clear it): premium members may still play it (core/games.js vaultOn). Released again: cleared.
+exports.outLineupSync = onValueWritten({ ref: '/releases/{type}' }, async event => {
+  const t = event.params.type;
+  if (!E.TYPES.includes(t)) return;
+  const v = E.outLineupWrite(t, event.data.before.val(), event.data.after.val(), Date.parse(event.time) || now());
+  if (v !== undefined) await db.ref(`outLineup/${t}`).set(v);
+});
+// The out-of-lineup games a chooser may pick (a challenge, a code, the room it opens): a premium member's while premium
+// is launched (features/premium; the admin already picks any game: allowedTypes). [] for anyone else.
+async function vaultOf(uid, admin, rel) {
+  if (admin || !uid) return [];
+  const [live, prem, out] = await Promise.all([db.ref('features/premium').get(), db.ref(`premium/${uid}`).get(), db.ref('outLineup').get()]);
+  if (live.val() !== true || !premium.premiumOn(prem.val(), now())) return [];
+  return E.vaultTypes(rel || await releasesNow(), out.val() || {});
+}
+const withVault = (allowed, vault) => (vault && vault.length ? allowed.concat(vault.filter(t => !allowed.includes(t))) : allowed);
 // Only effective global lineup changes count. Retried and out-of-order events keep the original timestamp.
 exports.lineupReleaseHistory = onValueWritten({ ref: '/releases/{type}', retry: true }, async event => {
   const { type } = event.params;
@@ -795,7 +812,7 @@ async function createBotGame(key, uid, id, bot) {
 // its time per turn and its Super Chaos switch; no queue, no `active` entry (Find Match stays free), the records
 // credited as friend games (finishGame).
 async function makeGame(key, id, X, O, opts) {
-  const bot = opts && opts.bot, daily = opts && opts.daily, friend = (opts && opts.friend) || (daily ? { setup: daily.games ? { games: daily.games } : {}, admin: !!daily.admin, code: null } : null);   // (daily.games: a challenge's or a code's picked mini-games, true or false by type)   // (a daily game: as a friend room's match, with no room: every game both have, released or the admin's, none held back)
+  const bot = opts && opts.bot, daily = opts && opts.daily, friend = (opts && opts.friend) || (daily ? { setup: daily.games ? { games: daily.games } : {}, admin: !!daily.admin, vault: daily.vault || null, code: null } : null);   // (daily.games: a challenge's or a code's picked mini-games, true or false by type)   // (a daily game: as a friend room's match, with no room: every game both have, released or the admin's, none held back)
   const live = await liveTimer();                                // every live game's clock: 5 minutes each, +5 s a move, no options (December 2026)
   const Q = daily ? { mode: 'daily', chaos: false, timer: SOC.DAILY_TIMER } : friend ? { mode: 'friend', chaos: !!friend.setup.chaos, timer: testHeld(friend.setup) ? testRoomTimer(friend.setup, !!friend.admin, live) : live } : Object.assign({}, R.QUEUES[key], R.QUEUES[key] && !R.QUEUES[key].chaos ? { timer: live } : {}), t = now();   // (the clock: a code, core/timer.js timerSpec)
   const rng = seedRng();
@@ -806,7 +823,7 @@ async function makeGame(key, id, X, O, opts) {
   const on = g => !friend || !friend.setup.games || friend.setup.games[g] !== false;   // (a room: the games its host left on)
   const clients = [X, O].filter(p => !(bot && p.uid === bot.uid)).map(p => p.e.client);   // (a bot plays every game)
   const both = types => E.clientTypes(types, clients, rel);    // only games both players' clients have, on for both their platforms (core/client.js)
-  const allowed = friend ? both(E.allowedTypes(rel, !!friend.admin)) : null;
+  const allowed = friend ? both(withVault(E.allowedTypes(rel, !!friend.admin), friend.vault)) : null;   // (a premium chooser's out-of-lineup games too: vaultOf)
   let rec, node, avail = null;
   if (Q.chaos) {                                                  // Super Chaos, run here (core/scgame.js): the released Super Chaos games (every one when both players are admins, or in the admin's room)
     if (friend && !(SC_OK() && (friend.admin || rel.superchaos === true))) return false;   // (Super Chaos not open to this room's host, or off everywhere)
@@ -2051,9 +2068,10 @@ function newRoomCode() { let c = ''; for (let i = 0; i < 5; i++) c += ROOM_ALPHA
 // The lobby's setup as the host sends it, checked: the games (true or false by type; a game the host may not deal is off),
 // the time per turn and the Super Chaos switch (only where it is open to them). The host is Player 1 and the friend Player 2:
 // X and O are drawn at random when each match starts (hostPick always 'random'; startRoom draws the seats).
-function roomSetupOf(d, rel, admin) {
-  const o = d && typeof d === 'object' ? d : {}, allowed = E.allowedTypes(rel, admin), games = {};
-  for (const t of E.TYPES) games[t] = allowed.includes(t) && (!o.games || typeof o.games !== 'object' || o.games[t] !== false);
+function roomSetupOf(d, rel, admin, vault) {
+  const o = d && typeof d === 'object' ? d : {}, allowed = withVault(E.allowedTypes(rel, admin), vault), games = {};
+  const vt = new Set(vault || []), g = o.games && typeof o.games === 'object' ? o.games : null;
+  for (const t of E.TYPES) games[t] = allowed.includes(t) && (vt.has(t) && !E.allowedTypes(rel, admin).includes(t) ? !!g && g[t] === true : !g || g[t] !== false);   // (an out-of-lineup game only when picked)
   return { games, timer: E.normTimer(Number(o.timer) || 0), ...(o.clock != null ? { clock: E.timerSpec(o.clock) } : {}), hostPick: TEST_SEATS() && o.hostPick === 'X' ? 'X' : 'random', chaos: !!o.chaos && SC_OK() && (admin || rel.superchaos === true) };
 }
 const TEST_SEATS = () => process.env.FUNCTIONS_EMULATOR === 'true';   // (the tests alone may keep the host on X, hostPick 'X', so their moves know whose turn it is)
@@ -2073,9 +2091,10 @@ exports.openRoom = onCall(HOT, async req => {
   const uname = await usernameOf(uid);
   if (badGuestName(uname, d.name)) return { ok: false, reason: 'name' };   // (a guest's name held to the usernames' filter)
   const side = d.side === 'O' ? 'O' : 'X', name = roomName(uname || d.name, side);
-  const setup = Object.assign(roomSetupOf(d.setup, rel, admin), { hostSide: side });
+  const vault = await vaultOf(uid, admin, rel);                 // (a premium host's out-of-lineup games too)
+  const setup = Object.assign(roomSetupOf(d.setup, rel, admin, vault), { hostSide: side });
   if (d.pick != null) {                                          // the host's picked mini-games (December 2026): the known ones they may deal, at least PICK_MIN; the room deals only those (its rematches too)
-    const pick = E.pickedTypes(d.pick, E.allowedTypes(rel, admin));
+    const pick = E.pickedTypes(d.pick, withVault(E.allowedTypes(rel, admin), vault));
     if (pick.length < E.PICK_MIN) return { ok: false, reason: 'few' };
     setup.games = E.pickMap(pick, E.TYPES);
   }
@@ -2173,7 +2192,8 @@ async function startDaily(aUid, aClient, bUid, bClient, how, games, out) {   // 
   const pick = how !== 'random' && games && typeof games === 'object' ? games : null;
   const made = {};
   const seek = how === 'random' && out && out.seek;
-  if (!(await makeGame(null, gid, X, O, { daily: { admin, games: pick, seek, chooser: how === 'random' ? null : aUid }, made }))) return null;
+  const vault = pick ? await vaultOf(aUid, admin) : [];          // (a premium chooser's out-of-lineup games: a challenge's or a code's)
+  if (!(await makeGame(null, gid, X, O, { daily: { admin, games: pick, seek, vault, chooser: how === 'random' ? null : aUid }, made }))) return null;
   if (out) out.sides = { [X.uid]: 'X', [O.uid]: 'O' };
   try {                                                           // (the reminder and the push together, from what was made: December 2026)
     const st = made.state, first = made.pub.players[st.turn];
@@ -2242,7 +2262,8 @@ async function startRoomFor(code, uid, client) {
     const named = await Promise.all(['X', 'O'].map(s => usernameOf(seats.players[s].uid)));
     const at = s => ({ uid: seats.players[s].uid, account: !!named[s === 'X' ? 0 : 1], e: { name: roomName(named[s === 'X' ? 0 : 1] || seats.players[s].name, s), client: seats.players[s].client } });   // (a username, always, for a player with one)
     const id = db.ref('games').push().key;
-    const ok = await makeGame(null, id, at('X'), at('O'), { friend: { code, host: room.host, setup: room.setup || {}, admin, prev: rematch && room.game ? room.game : null } });   // (prev: a rematch's match, on the new row: rematch rates)
+    const vault = await vaultOf(room.host, admin);               // (a premium host's out-of-lineup games)
+    const ok = await makeGame(null, id, at('X'), at('O'), { friend: { code, host: room.host, setup: room.setup || {}, admin, vault, prev: rematch && room.game ? room.game : null } });   // (prev: a rematch's match, on the new row: rematch rates)
     if (!ok) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'games' }; }   // (no game left to deal: the setup refused)
     const sr = room.series || {}, decided = Object.entries(sr).some(([k, v]) => k !== 'n' && v >= 2);   // (a best-of-3 decided, or a first match: a new series)
     const up = { [`rooms/${code}/game`]: id, [`rooms/${code}/status`]: 'playing', [`rooms/${code}/rematch`]: null, [`rooms/${code}/left`]: null, [`rooms/${code}/starting`]: null, [`rooms/${code}/players/${side}/client`]: client };
@@ -2639,7 +2660,8 @@ async function sendChallenge(req) {
   }
   let games = null;                                              // the challenger's picked mini-games (December 2026): the known ones they may deal, at least PICK_MIN (admin-only ones dealt only when both are admins: challengeRespond)
   if (req.data && req.data.pick != null) {
-    const pick = E.pickedTypes(req.data.pick, E.allowedTypes(await releasesNow(), !!(req.auth.token && req.auth.token.admin === true)));
+    const rel = await releasesNow(), adm = !!(req.auth.token && req.auth.token.admin === true);
+    const pick = E.pickedTypes(req.data.pick, withVault(E.allowedTypes(rel, adm), await vaultOf(uid, adm, rel)));   // (a premium challenger's out-of-lineup games too)
     if (pick.length < E.PICK_MIN) return { ok: false, reason: 'few', name: toName };
     games = E.pickText(pick);
   }
@@ -2709,7 +2731,7 @@ async function respondChallenge(req) {
     return { ok: true, game: gid, side: made.sides[uid], daily: true };
   }
   const [rel, admin, fromName] = await Promise.all([releasesNow(), Promise.all([isAdminUser(from), isAdminUser(uid)]).then(a => a[0] && a[1]), usernameOf(from)]);   // (unreleased games only when both are admins)
-  const setup = Object.assign(roomSetupOf(out.games ? { games: E.pickMap(E.pickedTypes(out.games, E.TYPES), E.TYPES) } : {}, rel, admin), { hostSide: 'X' });   // (the challenger's picked mini-games, among those the two may be dealt; the room's rematches keep them)
+  const setup = Object.assign(roomSetupOf(out.games ? { games: E.pickMap(E.pickedTypes(out.games, E.TYPES), E.TYPES) } : {}, rel, admin, await vaultOf(from, admin, rel)), { hostSide: 'X' });   // (the challenger's picked mini-games, among those the two may be dealt; the room's rematches keep them)
   let code = null;
   for (let k = 0; k < 8 && !code; k++) {
     const c2 = newRoomCode();

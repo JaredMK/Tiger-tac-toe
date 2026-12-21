@@ -1615,3 +1615,13 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 
 /* Voting keeps the vote below the card and practice on its back. */
 .vtacts, .vtc.a .vtacts { grid-template-columns: minmax(0, 1fr); }
+
+/* Out of lineup (December 2026, Jared): premium's games that left the lineup. The Game lineup's section (dimmed art, a
+   flat ★ Premium tag on it: information, never pressable) and the setup sheet's group under the lineup's games. */
+.luoutn { margin: -4px 4px 10px; font: 700 16px/1.3 'Comic Neue', sans-serif; color: var(--ink); background: #fff; border: 2.5px solid var(--ink); padding: 6px 10px; }
+.luoutc .lusm .thumb { filter: grayscale(.55); }
+.luoutc .luprem { position: absolute; z-index: 2; right: 6px; bottom: 7px; font: 400 16px/1.1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; background: var(--ink); color: var(--o); padding: 3px 7px 1px; border-radius: 5px; transform: rotate(-4deg); pointer-events: none; white-space: nowrap; }
+.chk .tst.vlt { background: var(--ink); color: var(--o); }
+.gvhead { display: flex; align-items: center; gap: 10px; margin: 22px 0 8px; }
+.gvhead .tst.vlt { font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 4px 7px 3px; border-radius: 999px; font-style: normal; }
+.gvhead .tst.vlt, .cc .pn.gt > .tst.vlt { background: var(--ink); color: var(--o); }

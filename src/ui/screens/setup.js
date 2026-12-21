@@ -10,7 +10,7 @@ import { other } from '../../core/util.js';
 import { GAMES, INFO, NO_SAME_PHONE, SC_ONLY, TYPES } from '../../games/index.js';
 import { connected } from '../../net/connect.js';
 import { noticeSeq } from '../../net/moves.js';
-import { chaosBadge, chaosVisible, friendOff, friendTypes, releaseAt, scPicked, testBadge, visibleTypes } from '../../net/releases.js';
+import { chaosBadge, chaosVisible, friendOff, friendOn, friendTypes, isVault, releaseAt, scPicked, testBadge, visibleTypes } from '../../net/releases.js';
 import { dbSetup, isHost, net, starting } from '../../net/room.js';
 import { advOpen, app, esc, save, state } from '../app.js';
 import { CHEV, ICONS, gameIcon, toon, toonT } from '../art.js';
@@ -32,8 +32,8 @@ export const samePhone = () => !isHost() && state.setup.vs === 'same';   // two 
 export const friendPicker = () => state.screen === 'friend' || (state.screen === 'setup' && samePhone());
 export function gmap() {
   if (!friendPicker()) return state.setup.games;
-  const off = friendOff(state.setup);
-  return Object.fromEntries(TYPES.map(t => [t, !off.has(t)]));
+  const off = friendOff(state.setup), on = friendOn(state.setup);
+  return Object.fromEntries(TYPES.map(t => [t, isVault(t) ? on.has(t) : !off.has(t)]));   // (an out-of-lineup game: off until picked)
 }
 const need = () => (friendPicker() ? PICK_MIN : 1);   // (the fewest a start or a send needs)
 // The Mode selector, Super Chaos | Classic (Play Local, the host's room, Find Match): only where Super Chaos is open
@@ -56,7 +56,7 @@ function timerRows(cur) {
 export function renderSetup() {
   const s = state.setup;
   if (!isHost() && s.vs !== 'cpu' && s.vs !== 'same') s.vs = 'cpu';   // (Play Computer or Same phone, restored December 2026)
-  if (!isHost() && s.vs === 'cpu') freshGames(s, visibleTypes(), releaseAt, Date.now());   // (a game released since the checklist last offered it: on)
+  if (!isHost() && s.vs === 'cpu') freshGames(s, visibleTypes().filter(t => !isVault(t)), releaseAt, Date.now());   // (a game released since the checklist last offered it: on)
   const G = gmap(), VT = setupTypes(), on = VT.filter(t => G[t]).length;   // (an admin-only game does not exist here for anyone but the admin)
   const host = isHost();
   const sc = chaosSetup();
@@ -252,8 +252,13 @@ function gamesPanel(VT, on, chk) {
   sheetWas = advOpen;
   const kind = state.screen === 'friend' ? 'friend-scr' : isHost() ? 'hostset' : state.setup.vs === 'cpu' ? 'cpuset' : 'sameset';   // (the screen's own classes on the sheet's root, display: contents: the checklist keeps the screen's look)
   sheetHtml = !advOpen ? '' : `<div class="gsheet-root setup cc calm ${kind}"${fxAttr(Math.round(sheetAt))}><div class="gsheet-dim" data-act="adv" aria-hidden="true"></div><div class="gsheet in" role="dialog" aria-modal="true" aria-label="Mini-games"><div class="gsh-bar"><b>Mini-games</b><span class="gsh-c"><small class="gsh-n">${gamesSummary(on, VT.length)}</small>${friendPicker() ? `<i class="gsh-warn" role="status">${on < PICK_MIN ? pickLine : ''}</i>` : ''}</span><button class="pn y gdone" data-act="adv"><b>Done</b></button></div>
-      <div class="gsh-body" data-keep-scroll="gsheet">${templatesRow(VT)}<div class="games-top"><button class="btn selall" data-act="games-none"${on === 0 ? ' disabled' : ''}>Deselect all</button><button class="btn selall" data-act="games-all"${on === VT.length ? ' disabled' : ''}>Select all</button></div><div class="games">${byName(VT).map(chk).join('')}</div></div></div></div>`;
+      <div class="gsh-body" data-keep-scroll="gsheet">${templatesRow(VT)}<div class="games-top"><button class="btn selall" data-act="games-none"${on === 0 ? ' disabled' : ''}>Deselect all</button><button class="btn selall" data-act="games-all"${on === VT.length ? ' disabled' : ''}>Select all</button></div>${gamesGroups(VT, chk)}</div></div></div>`;
   return `<div class="adv">${row}</div>`;
+}
+// The checklist: the lineup's games, then (a premium member's, December 2026) the out-of-lineup ones in a group of their own.
+function gamesGroups(VT, chk) {
+  const out = VT.filter(t => isVault(t)), main = VT.filter(t => !out.includes(t));
+  return `<div class="games">${byName(main).map(chk).join('')}</div>` + (out.length ? `<div class="gvhead"><i class="cap">Out of lineup</i><i class="tst vlt">★ Premium</i></div><div class="games gvault">${byName(out).map(chk).join('')}</div>` : '');
 }
 // The sheet, drawn after the screen (ui/render.js): only while a setup screen with it open is on show.
 export function renderGameSheet() { return (state.screen === 'setup' || state.screen === 'friend') && advOpen ? sheetHtml : ''; }
@@ -272,7 +277,9 @@ export function setGames(change) {
   if (friendPicker()) {                                            // the friend set: kept as the games turned off (a game this screen does not show keeps its own state)
     const m = gmap(), was = friendOff(s);
     change(m);
-    s.foff = TYPES.filter(t => (VT.includes(t) ? !m[t] : was.has(t)));
+    const wasOn = friendOn(s);
+    s.foff = TYPES.filter(t => (VT.includes(t) && !isVault(t) ? !m[t] : was.has(t)));
+    s.fon = TYPES.filter(t => (VT.includes(t) && isVault(t) ? !!m[t] : wasOn.has(t)));   // (out-of-lineup games: kept as the ones picked)
   } else change(s.games);
   save();
   const G = gmap(), on = onGames().length;

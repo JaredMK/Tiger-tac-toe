@@ -120,15 +120,32 @@ export function releaseAtWrite(before, after, now) {
   if (before === true && after !== true) return null;
   return undefined;
 }
+// Out of lineup (December 2026, Jared): a game that was in the lineup and has left it (outLineup/{type}: ms it left; public
+// read; stamped by the server as releases/{type} turns off by any path, cleared as it turns on again: functions/index.js
+// outLineupSync; the admin can also set or clear it on a game's Release card). Everyone sees these games in the Game
+// lineup's "Out of lineup" section; only premium members may play them (the setups' Mini-games lists, Practice, and the
+// server deals them to a premium chooser: a challenge, a code, Same phone, Play Computer). Never a game released again,
+// coming soon, deprioritized or Super Chaos only.
+export function outAt(t, out) { const v = out && typeof out === 'object' ? Number(out[t]) : NaN; return v > 0 ? v : 0; }
+export function vaultOn(t, releases, out) { return outAt(t, out) > 0 && TYPES.includes(t) && !SC_ONLY.includes(t) && !isReleased(t, releases) && !soonFlag(t, releases) && !depriOn(t, releases); }
+export const vaultTypes = (releases, out) => TYPES.filter(t => vaultOn(t, releases, out));
+// What outLineup/{type} becomes when releases/{type} changes from `before` to `after` (undefined: leave it): the moment a
+// released game turned off, or null once it is released again.
+export function outLineupWrite(t, before, after, now) {
+  const b = isReleased(t, { [t]: before }), a = isReleased(t, { [t]: after });
+  if (b && !a) return now;
+  if (!b && a) return null;
+  return undefined;
+}
 // { now, soon }: the games in rotation and coming soon on platform p (has(t): this client has the game); in rotation by
 // shown name, coming soon by date (the soonest first, undated and past dates last), then name.
 // (today: the viewer's 'YYYY-MM-DD'; a date before it sorts with the undated, as its sticker reads "Coming soon")
-export function lineup(releases, p, has = () => true, today = '') {
+export function lineup(releases, p, has = () => true, today = '', out = null) {
   const nm = t => String((INFO[t] || {}).name || t), by = (a, b) => nm(a).localeCompare(nm(b), undefined, { numeric: true, sensitivity: 'base' });
   const dt = t => { const d = soonDate(t, releases); return d && d >= today ? d : '9999-99-99'; };
   const ok = TYPES.filter(t => !SC_ONLY.includes(t));
   const now = ok.filter(t => releasedOn(t, releases, p) && has(t)).sort(by);
-  return { now, soon: ok.filter(t => soonOn(t, releases, p)).sort((a, b) => (dt(a) < dt(b) ? -1 : dt(a) > dt(b) ? 1 : by(a, b))), leaving: now.filter(t => leavingOn(t, releases, p)) };
+  return { now, soon: ok.filter(t => soonOn(t, releases, p)).sort((a, b) => (dt(a) < dt(b) ? -1 : dt(a) > dt(b) ? 1 : by(a, b))), leaving: now.filter(t => leavingOn(t, releases, p)), out: vaultTypes(releases, out).filter(t => has(t)).sort(by) };
 }
 // A date's days from the viewer's own local day (`now`), or null for no date, a malformed one or no such day.
 function daysTo(date, now) {

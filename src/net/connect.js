@@ -3,7 +3,7 @@
 import { onAuthUser, redirectPending } from './accounts.js';
 import { heldSeat, setFindOn, setFindAdminOnly } from './matchmaking.js';
 import { NATIVE, clientInfo } from './platform.js';
-import { setLbLive, setPremiumLive, setReleaseAt, setReleases, setTimerDefault } from './releases.js';
+import { setLbLive, setPremiumLive, setReleaseAt, setOutLineup, setReleases, setTimerDefault } from './releases.js';
 import { presenceUp, setNet } from './room.js';
 import { commit, state } from '../ui/app.js';
 import { render } from '../ui/render.js';
@@ -83,6 +83,7 @@ export function loadFirebase() {
     m.onValue(m.ref(db, 'features/premium'), s => setPremiumLive(s.val() === true), () => {});   // (premium's launch switch: net/releases.js premiumVisible)
     m.onValue(m.ref(db, 'releases'), s => setReleases(s.val() || {}), () => {});
     m.onValue(m.ref(db, 'releaseAt'), s => setReleaseAt(s.val() || {}), () => {});   // (when each game was released: the lineup's New release tape)
+    m.onValue(m.ref(db, 'outLineup'), s => setOutLineup(s.val() || {}), () => {});   // (when a game left the lineup: premium's out-of-lineup games)
     m.onValue(m.ref(db, 'config/timer/spec'), s => setTimerDefault(s.val()), () => {});   // (the admin's Timer: Find Match's clock, a friend room's default)
     if (!mock) { onAuthUser(f.auth.currentUser); authM.onAuthStateChanged(f.auth, u => onAuthUser(u)); }
     return fb;
