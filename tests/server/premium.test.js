@@ -75,6 +75,10 @@ test('migration is paged, dry by default, resumable and idempotent across existi
   assert.deepEqual(await backfill(auth, db, {}), { scanned: 4, eligible: 2, existing: 0, granted: 0 });
   assert.deepEqual(db.data, {});
   await db.ref('premium/one').set({ on: true, via: 'admin', at: 10, by: 'boss' });
+  assert.equal(await P.syncEarly(db, 'two'), null, 'held: the admin switch is off');
+  assert.deepEqual(await backfill(auth, db, { apply: true, once: true }), { held: true });
+  assert.equal(db.data.meta, undefined, 'held leaves no mark, so the deploy runs it once the switch is on');
+  await db.ref('admin/config/premium/early').set(true);
   await P.syncEarly(db, 'two');
   assert.deepEqual(await backfill(auth, db, { apply: true }), { scanned: 4, eligible: 2, existing: 1, granted: 1 });
   assert.deepEqual(db.data.pro, { one: true, two: true });
@@ -98,6 +102,7 @@ test('only an admin can suspend or resume, and changes to grants never undo a su
   t.after(() => app.delete());
   t.mock.method(admin.auth(), 'getUser', async uid => user(uid, cutoff - 1));
   const f = fixture(), uid = a;
+  f.put('admin/config/premium/early', true);
   const grant = data => f.api.premiumGrant.run({ auth: { uid: 'boss', token: { admin: true } }, data });
   const list = async () => (await grant({ list: true })).members;
   const legacy = { on: true, via: 'admin', at: 10, by: 'boss' };

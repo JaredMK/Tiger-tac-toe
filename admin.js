@@ -16,7 +16,7 @@ const CHAT_EMOJI_PATH = 'config/chatEmojis';
 const CHAT_EMOJI_CATALOG = 'config/chatEmojiCatalog';
 let CHAT = null, chatEmojiEditor = {};
 // The defaults the server uses for anything not set (functions/bots.js).
-const DEF = { lb: { cap: 0 }, bots: { enabled: false, waitMin: 40, waitMax: 70, countInRecords: true, level: 'normal' }, alerts: { enabled: false, sms: false, email: true, phone: '', to: '', after: 5, cooldownMin: 30, gapMin: 3, dailyCap: 20 } };
+const DEF = { lb: { cap: 0 }, premium: { early: false }, bots: { enabled: false, waitMin: 40, waitMax: 70, countInRecords: true, level: 'normal' }, alerts: { enabled: false, sms: false, email: true, phone: '', to: '', after: 5, cooldownMin: 30, gapMin: 3, dailyCap: 20 } };
 const cfgGet = (sec, k) => { const v = ((ctl.config || {})[sec] || {})[k]; return v === undefined || v === null || v === '' ? DEF[sec][k] : v; };
 // ---------- the dashboard's data and its one set of filters (December 2026) ----------
 // Everything the pages count is read once as rows (raw: matches mfacts/, Find Match searches finds/, devices/ and devlog/,
@@ -1721,6 +1721,8 @@ function premiumCard() {
   const on = !!(ctl.features && ctl.features.premium === true);
   return `<div class="card ctl" id="premCard"><div class="row"><h2>Premium</h2><label class="sw"><input type="checkbox" data-feat="premium"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
     <p class="note">While Hidden, only admins see Premium. Admin grants are independent of early-account access and Apple purchases.</p>
+    <div class="row"><h3>Free Premium for early accounts</h3><label class="sw">${chk('premium', 'early')}<span>${cfgGet('premium', 'early') ? 'Giving' : 'Held'}</span></label></div>
+    <p class="note dim">Accounts made before Jan 1, 2027 get Premium for life once this is on (at sign-up, sign-in and the next deploy's back-fill). Held: nothing new is granted; grants already made stay.</p>
     <div class="row"><h3>Members</h3><button class="btn sm" data-act="premrefresh">Refresh members</button></div>
     <label>Find a member <input type="search" id="premSearch" value="${esc(premSearch)}" autocomplete="off"></label>
     <p class="note dim">Suspend PRO pauses all perks until you lift it. Apple subscriptions keep billing. Removing an admin grant only removes that grant.</p>

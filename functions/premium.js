@@ -86,12 +86,15 @@ async function write(db, uid, apply) {
 const updateApple = (db, uid, update) => write(db, uid, (cur, t) => change(cur, 'apple', update, t));
 const updateAdmin = (db, uid, grant) => write(db, uid, (cur, t) => change(cur, 'admin', () => grant, t));
 const setSuspended = (db, uid, suspended) => write(db, uid, (cur, t) => effective(sourcesOf(cur), t, suspended));
+// Early lifetime Premium is held until the admin turns it on (admin/config/premium/early true:
+// Jared, December 2026, to decide after launch). Off: nothing is granted, grants already made stay.
+const earlyOn = async db => (await db.ref('admin/config/premium/early').get()).val() === true;
 async function syncEarly(db, uid) {
   const user = await admin.auth().getUser(uid);
   if (!realAccount(user)) throw Object.assign(new Error('A real account is required.'), { code: 'auth/invalid-provider-id' });
   const grant = earlyGrant(user);
   const v = (await db.ref('premium/' + uid).get()).val();
-  if (!grant || v?.sources?.early) return v;
+  if (!grant || v?.sources?.early || !await earlyOn(db)) return v;
   return write(db, uid, (cur, t) => change(cur, 'early', () => grant, t));
 }
 async function expire(db, t) {
@@ -103,4 +106,4 @@ async function expire(db, t) {
   }));
 }
 
-module.exports = { EARLY_CUTOFF, earlyGrant, premiumOn, sourcesOf, change, memberInfo, syncPro, syncEarly, updateApple, updateAdmin, setSuspended, expire };
+module.exports = { EARLY_CUTOFF, earlyGrant, earlyOn, premiumOn, sourcesOf, change, memberInfo, syncPro, syncEarly, updateApple, updateAdmin, setSuspended, expire };

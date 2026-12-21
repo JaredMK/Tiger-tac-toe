@@ -861,6 +861,16 @@
             "Check the account has no admin page access and no admin-only games.",
             "Accounts made by the old script still have admin: remove that claim or use fresh accounts."
           ]
+        },
+        {
+          "id": "early-premium-held",
+          "title": "Early-account free Premium is held until switched on",
+          "steps": [
+            "Admin page, Settings, Premium: Free Premium for early accounts reads Held.",
+            "Make a new email account on staging: it gets no Premium (no PRO tag, not listed under Members as Early account).",
+            "Accounts already granted on staging keep their Premium.",
+            "Turn it to Giving, sign in again with that new account: it now gets Premium for life. Turn it back to Held afterwards."
+          ]
         }
       ]
     },

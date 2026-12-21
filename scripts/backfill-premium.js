@@ -10,6 +10,7 @@ const MARK = 'meta/backfill/earlyPremium1';
 
 async function backfill(auth, db, { apply, once }) {
   if (once && (await db.ref(MARK).get()).exists()) return { completed: true };
+  if (apply && !await premium.earlyOn(db)) return { held: true };   // the admin's switch is off: nothing granted, no mark, so it runs once it is on
   const counts = { scanned: 0, eligible: 0, existing: 0, granted: 0 };
   let cursor;
   do {
