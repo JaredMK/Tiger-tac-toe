@@ -3,6 +3,14 @@
 Written 2026-12-18 for another AI assistant (ChatGPT / Codex) taking over for a few days.
 Claude will read this file and `git log origin/staging` on return, so **keep the log at the bottom up to date**.
 
+## Current return handoff for Claude (2026-12-21)
+
+- **Start with [the full return handoff](docs/claude-return-handoff.md)** and [the copyable takeover prompt](docs/claude-return-prompt.txt). They supersede historical state/pending-decision descriptions below and require independent review of every Codex commit.
+- Latest feature baseline: **7ce798e4**, successful staging Deploy **50735598693**. Current iOS source version **1.52.0**; actual installed/App Store build still needs confirmation. Production was not changed.
+- [Live checklist](https://staging.tictacchaos.com/release-checklist.html): 148 feature test entries plus the new handoff-review entry; keep every ID and the browser storage key unchanged. Saved checkmarks are browser-local; use Copy progress/import to transfer.
+- **All 128 current games are enabled on staging only** by a one-shot guarded release set. Client/mode gates and production settings remain separate. Premium launch stays off during testing.
+- **Do not treat prior work as release acceptance:** review Apple ownership/verification, all versioned game revisions and the unresolved Astra findings. iPhone 16 Pro heat/jank has mitigations but still requires the sustained-session device test.
+
 ## What this is
 Tic Tac Chaos: tic-tac-toe where every square is a mini-game. Mobile-first web game plus an iOS app (Capacitor, same files),
 Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, no build step in development.
@@ -219,3 +227,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 
 - 2026-12-21 | (this commit) | Enlarged Block Drop opponent board and tightened gaps around its name/label. Test short/tall phone fit, own-board size, controls and attack/top-out replay | yes
 - 2026-12-21 | (this commit) | Replaced Mystery Face specific question choices with matching trait illustrations while keeping category buttons as text. Test all traits, None cases, selection/submission, accessibility and legacy flow | yes
+
+- 2026-12-21 | (this commit) | Added full Claude return handoff and copyable prompt with complete Codex commit inventory, review priorities, checklist preservation, evidence and outstanding device/payment checks. Test document links and perform the new handoff review checklist item | no

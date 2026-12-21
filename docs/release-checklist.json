@@ -192,6 +192,11 @@
           "id": "mystery-face-question-illustrations",
           "title": "Guess Who / Mystery Face · illustrated specific choices",
           "steps": "Open each question category. Confirm broad categories remain text while specific hat, glasses, frame colour, skin, hair and mouth choices use matching illustrations instead of text labels. Check None/no-hat/no-glasses/bald are clear, selected state and accessible names remain, and Ask this question sends the same feature choice. Verify short-phone fit, face guesses, opponent replay and older clue-based games."
+        },
+        {
+          "id": "claude-return-complete-review",
+          "title": "Claude handoff · review all changes and release coverage",
+          "steps": "Read HANDOFF.md and docs/claude-return-handoff.md on latest staging. Account for every Codex commit since 5b76e4eb in a review ledger and reconcile pre-Codex changes since iOS 162f88d. Review combined code/tests, ownership and compatibility, unresolved Astra findings and remaining Mac/iPhone checks. Preserve every existing checklist ID and saved progress; do not mark device or payment acceptance complete from cloud tests."
         }
       ]
     },
