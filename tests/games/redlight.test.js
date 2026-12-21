@@ -76,7 +76,7 @@ test('redlight: caught while still moving, penalties use distance at the instant
     assert.deepEqual([m.last.from, m.last.peak, m.last.to, m.pos.X], [10, 33, to, to]);
     const flash = {};
     R.moveFlash({}, 'X', null, null, m, flash);
-    assert.deepEqual(flash.redlight, m.last);
+    assert.deepEqual(flash.redlight, { ...m.last, sh: 100 });
     assert.equal(R.flashMs(flash), 2300 + R.RED_SHOW);
   }
   const m = fresh({ penalty: 'fixed', fixed: 100 });

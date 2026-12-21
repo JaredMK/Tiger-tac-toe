@@ -896,6 +896,16 @@
             "Do the same but switch apps mid-hold: on return the hold has gone in as a try.",
             "A normal hold and release still works as before."
           ]
+        },
+        {
+          "id": "redlight-silent-no-shadow",
+          "title": "Red Light: no warning rumble when the wake shadow is off",
+          "steps": [
+            "Admin, Red Light Green Light: set Wake shadow strength to 0, Save, Test play.",
+            "Walk until the eyes open: no rising rumble or darkening before it; the eyes-open sound still plays.",
+            "Set it back to 100: the rumble and the shadow return before the eyes open.",
+            "Online at 0: the other phone's replay of a turn plays no rumble either."
+          ]
         }
       ]
     },

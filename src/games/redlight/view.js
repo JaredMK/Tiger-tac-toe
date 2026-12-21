@@ -58,7 +58,7 @@ export function redFrame(c, pos, by, l, ms, shadow = 1, reduced = false) {
 function begin(id, at) {
   const sq = state.squares?.[state.zoom], mini = sq?.mini, by = state.turn;
   if (!src?.mine || src.mini !== mini || src.by !== by || mini?.type !== 'redlight' || redWaits(mini, by) || sq.owner || state.flash || state.done || state.winner || blocked()) return false;
-  const L = live = { sq: state.zoom, game: state.online?.game, match: state.id, mini, by, from: mini.pos[by], c: redCfg(mini),
+  const L = live = { sq: state.zoom, game: state.online?.game, match: state.id, mini, by, sh: tune(mini).wakeShadow, from: mini.pos[by], c: redCfg(mini),
     pointer: id, start: at, times: [0], heard: -1, end: Infinity, finished: false };
   if (!state.online) Object.assign(L, redTimeline(mini, by));
   else {
@@ -133,7 +133,8 @@ function cues(l, from, to, add) {
   for (let i = Math.max(0, Math.floor(from / SNORE) + 1) * SNORE; i < Math.min(l.wake - TENSION, l.end) && i <= last; i += SNORE) cue('rlSnore', i);
   for (let i = Math.max(0, Math.floor(from / STEP) + 1) * STEP; i < l.end && i <= last; i += STEP) if (walking(l.times || [], i)) cue('rlStep', i);
   for (const f of l.fakes || []) if (f.at < Math.min(l.wake, l.end)) cue('rlSnort', f.at);
-  if (l.wake - TENSION < l.end) cue('rlRise', Math.max(0, l.wake - TENSION));
+  // The warning rumble goes with the wake shadow (Jared, December 2026): at 0 the eyes open with no warning at all.
+  if (l.sh !== 0 && l.wake - TENSION < l.end) cue('rlRise', Math.max(0, l.wake - TENSION));
   if (l.wake < l.end) cue('rlWake', l.wake);
   if (Number.isFinite(l.end)) cue(l.caught ? 'rlCaught' : 'rlSafe', l.end);
 }

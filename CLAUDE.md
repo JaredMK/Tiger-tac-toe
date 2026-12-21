@@ -328,7 +328,7 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 
 - Coming Soon lineup cards share regular card/grid dimensions and put Playtest on their flipped back. Practice eligibility includes explicitly Coming Soon games on the current platform when the client supports them, but never changes real-match release eligibility. Practice returns to the game’s current Coming Soon or in-rotation card. The foam-finger numeral counter-mirrors on the left glove so both hands show a readable 1.
 
-- Red Light Green Light’s Visual settings include wake-shadow strength (0–100%, default 100, 0 disables the edge darkening). It is saved with each square’s tune values and scales only the visual wake shadow in live play and replay. Difficulty presets preserve the choice. Eyes, wake timing, sound and catch rules do not change.
+- Red Light Green Light’s Visual settings include wake-shadow strength (0–100%, default 100, 0 disables the edge darkening). It is saved with each square’s tune values and scales only the visual wake shadow in live play and replay. At 0 the warning rumble before the eyes open is silent too (Jared, December 2026), live and in replays. Difficulty presets preserve the choice. Eyes, wake timing, the eyes-open sound and catch rules do not change.
 
 - Minus One has a Hard random-keep chance under Computer: Hard (`hardRandom`, 0–100%, default 10). On Hard, that percentage of keep decisions use a uniform random hand from the computer’s revealed set; the rest use the existing calculated mix. The setting does not alter the initial throw or Easy/Normal. The house still commits the keep before the player chooses, and each square snapshots the setting.
 

@@ -143,6 +143,20 @@ test('finish before wake plays no wake cue and own sounds never repeat', () => {
   state.cpu = null;
 });
 
+test('the warning rumble before the eyes open goes with the wake shadow: silent at 0', () => {
+  const l = R.redResult(mini, 'X', [0], tl), heard = sh => {
+    const out = [];
+    state.cpu = 'X';
+    V.sounds({ by: 'X', redlight: { ...l, sh } }, n => out.push(n));
+    state.cpu = null;
+    return out;
+  };
+  assert.ok(l.wake < l.end, 'the eyes open during this run');
+  assert.equal(heard(100).includes('rlRise'), true);
+  assert.equal(heard(undefined).includes('rlRise'), true, 'a flash from before keeps the warning');
+  assert.equal(heard(0).includes('rlRise'), false);
+  assert.equal(heard(0).includes('rlWake'), true, 'the eyes opening still sounds');
+});
 test('the track, both players and a hold button are replaced by a claim only when an answer was skipped', () => {
   const html = m => V.screen({ mini: m }, null, null, m, false, false, null, null, null, null, false, 'X');
   const h = html(mini);
