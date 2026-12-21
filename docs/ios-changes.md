@@ -152,4 +152,5 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Sandbox purchase accounts use a `premiumTester` claim instead of admin. The app needs the build to show Premium to them while it is Hidden. Test: item `sandbox-tester-not-admin`.
 - Server only, no build: weekly votes wait for Premium's launch; copy-settings skips `releases`.
 - Server only, no build: early-account free Premium is held behind the admin's switch (off). Test: item `early-premium-held`.
+- Client, needs the iOS build: Split It counts a hold cut short (finger off the game, app interrupted) as the try at the level reached; no free retry. Test: item `pint-cut-short-counts`.
 - Background music: Chaos Bounce loops under the game, muffled inside a mini-game square and silent in Rhythm Tap and Echo; Settings has Music On/Off (kept on the account). Client change: needs the iOS build. Test: item `music-chaos-bounce`.

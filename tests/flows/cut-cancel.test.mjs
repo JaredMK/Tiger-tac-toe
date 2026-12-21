@@ -24,7 +24,7 @@ function serve() {
   return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok(srv)));
 }
 
-test('Shape Split and Split It: cancel a drag, redraw or confirm a cut, and spend just one move', { skip: !chromium && !process.env.CI && 'Playwright is not installed (npm i --no-save playwright && npx playwright install chromium)' }, async () => {
+test('Shape Split: cancel a drag, redraw or confirm a cut; Split It: a hold cut short is a try', { skip: !chromium && !process.env.CI && 'Playwright is not installed (npm i --no-save playwright && npx playwright install chromium)' }, async () => {
   const browser = await chromium.launch(), srv = await serve();
   try {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
@@ -85,12 +85,8 @@ test('Shape Split and Split It: cancel a drag, redraw or confirm a cut, and spen
     await touch('touchMove', { x: at.x, y: 10 });
     await touch('touchMove', at);
     await touch('touchEnd');
-    assert.deepEqual(await moves(), [0, 0], 'leaving the game cancels even if the finger comes back');
-    await touch('touchStart', at);
-    await p.waitForSelector('.pntbtn.held');
-    await touch('touchEnd');
     await p.waitForFunction(() => state.moves === 1);
-    assert.deepEqual(await moves(), [1, 1]);
+    assert.deepEqual(await moves(), [1, 1], 'leaving the game ends the hold as a try (no free retry), even if the finger comes back');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); srv.close(); }
 });

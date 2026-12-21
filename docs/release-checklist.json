@@ -886,6 +886,16 @@
             "Accounts already granted on staging keep their Premium.",
             "Turn it to Giving, sign in again with that new account: it now gets Premium for life. Turn it back to Held afterwards."
           ]
+        },
+        {
+          "id": "pint-cut-short-counts",
+          "title": "Split It: a hold cut short counts as the try",
+          "steps": [
+            "Admin Test play Split It. Hold to drink, then slide the finger off the game area while still holding.",
+            "The drink stops where it got to and is judged as a try (Too little, Split or Too much); the turn passes, no free retry.",
+            "Do the same but switch apps mid-hold: on return the hold has gone in as a try.",
+            "A normal hold and release still works as before."
+          ]
         }
       ]
     },

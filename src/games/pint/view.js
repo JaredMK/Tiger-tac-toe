@@ -62,7 +62,15 @@ function press(pointer = null) {
   SND.play('pnGulp', { rate: 0.9 }); haptic('tap'); label(); go();
   return true;
 }
+// A hold cut short (the finger off the game, the gesture or the app interrupted) still counts: the drink stops
+// where it got to and goes in as the try (Jared, December 2026: no free retry). Only a hold whose square has gone
+// is let go.
 function cancelHold() {
+  if (aim?.phase !== 1) return;
+  if (live()) { release(); return; }
+  dropHold();
+}
+function dropHold() {
   if (aim?.phase !== 1) return;
   aim.phase = 0;
   aim.pointer = null;
@@ -71,7 +79,7 @@ function cancelHold() {
 }
 function release() {
   if (!aim || aim.phase !== 1) return false;
-  const m = live(); if (!m) { cancelHold(); return false; }
+  const m = live(); if (!m) { dropHold(); return false; }
   aim.lv = r3(pintLevel(pintCfg(m), performance.now() - aim.t0)); aim.phase = 4; aim.t0 = performance.now();
   SND.play('pnStop'); haptic('tap'); label();
   attemptMove({ lv: aim.lv });                                     // (the move may redraw the screen at once and drop the aim: nothing of it is read after)
