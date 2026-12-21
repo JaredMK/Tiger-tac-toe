@@ -29,7 +29,7 @@ import { CICON, smallPanel } from './comic.js';
 import { cpuStop, scheduleCpu } from './turns.js';
 import { setVotesOpen, votesOpen } from './votes.js';
 import { authorizePlaytest, vote } from '../net/votes.js';
-import { flippedCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
+import { flippedCard, lineupCanPlay, lineupNow, lineupOpen, setLineupOpen } from './lineup.js';
 import { newsPracticeOrigin, returnToNews } from './news.js';
 import { prepareDeal } from './views.js';
 
@@ -121,9 +121,9 @@ export function practiceStart(t, from, button) {
   return preparePractice(t, button).then(ready => ready && state.screen === screen && state.squares === squares && explainT === explaining && practiceOffered(t) && startPracticeMatch(t));
 }
 async function startLineupPractice(type) {
-  const { screen, squares, practice } = state, key = 'r:' + type;
+  const { screen, squares, practice } = state, key = flippedCard();
   const current = () => state.screen === screen && state.squares === squares && lineupCanPlay(type) &&
-    (screen === 'menu' ? lineupOpen && flippedCard() === key : screen === 'win' && practice?.from === 'lineup' && practice.type === type);
+    (screen === 'menu' ? lineupOpen && (key === 'r:' + type || key === 's:' + type) && flippedCard() === key : screen === 'win' && practice?.from === 'lineup' && practice.type === type);
   if (!current()) return false;
   if (!dealable(type) && (!await preparePractice(type, app.querySelector?.(`[data-act="lineup-try"][data-t="${type}"]`)) || !current())) return false;
   return startPracticeMatch(type, 'lineup');
@@ -164,7 +164,8 @@ async function startVotePractice(type) {
   return startPracticeMatch(type, 'vote');
 }
 function startPracticeMatch(t, from, newsOrigin) {
-  if (state.online || !TYPES.includes(t) || !dealable(t) || (from !== 'vote' && !visibleTypes().includes(t))) return false;
+  const offered = from === 'vote' || (from === 'lineup' || from === 'news') && lineupCanPlay(t) || visibleTypes().includes(t);
+  if (state.online || !TYPES.includes(t) || !dealable(t) || !offered) return false;
   const lineupScroll = from === 'lineup' && (state.practice?.lineupScroll ?? app.querySelector?.('.lubody')?.scrollTop ?? 0);
   closeExplain(true);
   closeIntro();
@@ -208,7 +209,7 @@ export function practiceEnd() {
   if (p.from === 'news') { returnToNews(p.newsOrigin); return; }
   if (p.from === 'vote') { setVotesOpen(true); commit(); return; }
   if (p.from === 'lineup') {
-    setLineupOpen(true, 'r:' + p.type);
+    setLineupOpen(true, (lineupNow().soon.includes(p.type) ? 's:' : 'r:') + p.type);
     commit();
     const list = app.querySelector?.('.lubody');
     if (list) list.scrollTop = p.lineupScroll;

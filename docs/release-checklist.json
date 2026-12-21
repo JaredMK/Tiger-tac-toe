@@ -367,6 +367,11 @@
           "id": "vote-pro-header",
           "title": "Weekly vote eligibility",
           "steps": "Open Weekly vote as a PRO member and as a free player with the feature visible. Check “Only ★ PRO members can vote” under the heading, both ballots on a small phone, and that only members can submit votes."
+        },
+        {
+          "id": "foam-finger-left-numeral",
+          "title": "Foam fingers · readable 1 on both gloves",
+          "steps": "Equip foam fingers on X and O. Check the numeral 1 reads correctly on both hands in Your look, profile/pre-match and match characters. Verify the glove and wrist shapes still face the correct way."
         }
       ]
     },
@@ -397,6 +402,16 @@
           "id": "chat-custom-reactions-two-clients",
           "title": "Custom reactions on both online clients",
           "steps": "During a staging match with two updated clients, have an admin save a custom emoji such as 👩🏽‍🚀. Check it reaches both pickers and send it in a live game and a Daily game. Remove it in Admin, check it leaves the pickers and confirm the already sent reaction still renders. Restore the original six defaults."
+        },
+        {
+          "id": "lineup-coming-soon-playtest",
+          "title": "Coming Soon · Playtest on card back",
+          "steps": "Flip a Coming Soon card with a date and one without a date. Tap Playtest on the back, finish or exit practice, and confirm Back to lineup restores that card and any ongoing match untouched. Confirm unreleased games still cannot appear in normal matches and incompatible older apps do not offer them."
+        },
+        {
+          "id": "lineup-coming-soon-card-size",
+          "title": "Coming Soon · same card size",
+          "steps": "Compare Coming Soon cards with the regular lineup on small and large phones. Confirm matching width and height, readable date stickers, no layout shift when flipping, and no Playtest control showing through the front."
         }
       ]
     },

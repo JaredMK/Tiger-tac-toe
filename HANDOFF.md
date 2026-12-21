@@ -187,3 +187,7 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-20 | (this commit) | Game Stats exclusions count unique identifiable setup choosers offered each game, with server-recorded host/challenger attribution. Older ambiguous online choices are omitted. Test repeated exclusions, eligible denominator and CSV | no
 - 2026-12-20 | (this commit) | Confirmed and regression-tested completed-only mini-game median turns, rejecting invalid/zero-turn samples. Test unfinished plays do not affect the median | no
 - 2026-12-20 | (this commit) | Froze the game-name column in both Game Stats tables. Test horizontal scrolling, filters and sorting on a phone | no
+
+- 2026-12-21 | (this commit) | Added back-of-card Playtest for explicitly Coming Soon games, preserving saved matches and returning to the selected card; normal release eligibility is unchanged. Test dated/undated cards, practice return and older clients | yes
+- 2026-12-21 | (this commit) | Coming Soon cards share regular lineup grid dimensions. Test equal width/height, date sticker fit and stable flips on phones | yes
+- 2026-12-21 | (this commit) | Corrected mirrored 1 on the left foam-finger glove while preserving hand direction. Test both gloves on X/O across look and match screens | yes

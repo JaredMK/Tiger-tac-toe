@@ -12,6 +12,8 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Coming Soon lineup cards | Same size as regular cards, with Playtest on the back. Test dated/undated stickers, practice return and an ongoing match restored untouched. Requires iOS rebuild. |
+| Foam-finger left glove | The numeral 1 reads correctly on both gloves without changing hand direction. Check X and O in Your look and in matches. Requires iOS rebuild. |
 | Admin Game Stats (web/server only) | Exclusions show unique players who excluded at least once out of identifiable eligible setup choosers, with host/challenger attribution going forward. Historical unknown online choices are omitted. Check completed-only median turns and frozen game names while scrolling both tables. No iOS build needed. |
 | Block Drop attacks and Hold in 1.50.0 | New battles send two junk rows for each cleared row. Use Hold once per placement, empty then swap, and check held pieces survive a turn/reopen. Check the larger board at phone widths. Older battles retain their saved rules. |
 | Mystery Face questions in 1.49.0 | Ask about hats, glasses, glasses colour, skin tone, hair and mouth, or guess a person. Check each player has a different board, answers flip incompatible faces, a wrong guess ends the move, and only a correct guess wins. |
@@ -89,6 +91,8 @@ Use a staging test match. After each move, return to the tic-tac-toe board. Chec
 
 | Area | Changes and what to test |
 |---|---|
+| Coming Soon lineup cards | Same size as regular cards, with Playtest on the back. Test dated/undated stickers, practice return and an ongoing match restored untouched. Requires iOS rebuild. |
+| Foam-finger left glove | The numeral 1 reads correctly on both gloves without changing hand direction. Check X and O in Your look and in matches. Requires iOS rebuild. |
 | Admin Game Stats (web/server only) | Exclusions show unique players who excluded at least once out of identifiable eligible setup choosers, with host/challenger attribution going forward. Historical unknown online choices are omitted. Check completed-only median turns and frozen game names while scrolling both tables. No iOS build needed. |
 | Mini-games | Admin-only **Stop Watch** and **Page Turner**, including their scoring and perfect results. Fish Frenzy has a joystick and keeps drag controls. Tank Duel resets fuel when a later turn begins. Block Drop settles blocks above cleared rows before returning to the board. Bingo labels and emphasizes your card. Pool Soccer shows remaining shots, Brick Break centers its time bar, and Flood has grid size and growth-only options. Takeover’s early clinch setting defaults to off. |
 | Board and reactions | The board shades squares by who leads, shows your color while you move, and carries reactions through live and Daily games. Test opening a previously unseen reaction after being away and confirm the bubble stays clear of the player’s name. |

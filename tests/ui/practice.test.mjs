@@ -117,7 +117,7 @@ test('a saved practice match is never restored (ui/app.js load clears the mark; 
 test('Game Lineup playtests offer released games, preserve a held match, and return to the selected card', async () => {
   const L = await import('../../src/ui/lineup.js');
   const R = await import('../../src/net/releases.js');
-  R.setReleases({ c4: true, dominoes: false, soon: { dominoes: '2099-01-05' } });
+  R.setReleases({ c4: true, dominoes: false });
   Object.assign(state, board(), { screen: 'menu', online: null, practice: null, stats: { id: 'held-lineup', mode: 'cpu', sent: false } });
   const saved = JSON.stringify(state.squares);
   L.setLineupOpen(true, 's:dominoes');
@@ -140,6 +140,26 @@ test('Game Lineup playtests offer released games, preserve a held match, and ret
   assert.equal(L.lineupOpen, true);
   assert.equal(T.isParked(), false);
   T.abandonHeld(); L.setLineupOpen(false); R.setReleases({});
+});
+test('Coming Soon playtests preserve an active match, return to the coming card and keep real matches gated', async () => {
+  const L = await import('../../src/ui/lineup.js'), R = await import('../../src/net/releases.js');
+  for (const flag of [true, '2099-01-05']) {
+    R.setReleases({ dominoes: false, soon: { dominoes: flag } });
+    Object.assign(state, board(), { screen: 'menu', online: null, practice: null, stats: { id: 'held-coming', mode: 'cpu', sent: false } });
+    const saved = JSON.stringify(state.squares);
+    L.setLineupOpen(true, 's:dominoes');
+    assert.match(L.renderLineup('menu'), /data-act="lineup-try" data-t="dominoes"/);
+    assert.equal((await import('../../src/core/games.js')).releasedTypes(R.releases).includes('dominoes'), false, 'playtesting does not release the game');
+    assert.equal(await X.practiceStart('dominoes', 'lineup'), true);
+    assert.equal(state.practice.type, 'dominoes');
+    MM.closeIntro(); X.practiceEnd();
+    assert.equal(state.stats.id, 'held-coming');
+    assert.equal(JSON.stringify(state.squares), saved);
+    assert.equal(L.flippedCard(), 's:dominoes');
+    assert.equal(L.lineupOpen, true);
+    T.abandonHeld(); L.setLineupOpen(false);
+  }
+  R.setReleases({});
 });
 test('Back to How to Play mid-match stops everything at once: the computer\'s timer and plan, the move on show, every sound and buzz still to come; nothing acts on the match after', async () => {
   const A = await import('../../src/ui/app.js');

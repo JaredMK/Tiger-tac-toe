@@ -67,8 +67,8 @@ test('the lineup card: never on a first visit, on the full menu with no match fi
   LU.setLineupOpen(true);
   const s2 = LU.renderLineup('menu');
   assert.ok(s2.indexOf('Coming soon</h2>') < s2.indexOf('In rotation now</h2>'), 'Coming soon first');
-  assert.match(s2, /class="lusoonc mys" style="--k:0"><button type="button" class="luflip" data-act="lu-flip" data-lu="s:dominoes"[^>]*><span class="luin"><span class="luface luf"><span class="lufin"><div class="lubig"><div class="lumys" aria-hidden="true"><b>\?<\/b><\/div><\/div><div class="lutxt"><b>Dom.?inoes<\/b><i class="lustk">Coming Jan 5<\/i>/s, 'no miniature loaded: a mystery card, the name and its sticker');
-  assert.match(s2, /Shell Game<\/b><i class="lustk">Coming soon<\/i>/, 'no date: Coming soon');
+  assert.match(s2, /class="lunowc lusoonc mys" style="--k:0"><button type="button" class="luflip" data-act="lu-flip" data-lu="s:dominoes"[^>]*><span class="luin"><span class="luface luf"><span class="lufin"><div class="lusm"><div class="lumys" aria-hidden="true"><b>\?<\/b><\/div><i class="lustk">Coming Jan 5<\/i><\/div><b>Dom.?inoes<\/b>/s, 'no miniature loaded: a mystery card, the name and its sticker');
+  assert.match(s2, /<i class="lustk">Coming soon<\/i><\/div><b>Shell Game<\/b>/, 'no date: Coming soon');
   LU.setLineupOpen(false);
   R.setReleases({});
 });

@@ -27,7 +27,7 @@ test('lineup and vote playtests appear on the back, accept taps, and keep cards 
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
   try {
-    for (const width of [320, 360, 390]) for (const reducedMotion of ['no-preference', 'reduce']) {
+    for (const width of [320, 390, 430, 720]) for (const reducedMotion of ['no-preference', 'reduce']) {
       const ctx = await browser.newContext({ viewport: { width, height: width === 320 ? 568 : 844 }, hasTouch: true, isMobile: true, reducedMotion });
       await ctx.route('**/src/env.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.TTC_ENV={};' }));
       await ctx.route(/gstatic|firebase|cdnjs|googleapis|recaptcha/, r => r.abort());
@@ -35,7 +35,7 @@ test('lineup and vote playtests appear on the back, accept taps, and keep cards 
       const p = await ctx.newPage();
       await p.goto(base, { waitUntil: 'load' });
       await p.waitForSelector('[data-act="cpu-go"]');
-      for (const kind of ['lineup', 'vote']) {
+      for (const kind of ['lineup', 'soon', 'vote']) {
         await p.evaluate(async kind => {
           const L = await import('/src/ui/lineup.js'), V = await import('/src/ui/votes.js'), R = await import('/src/net/releases.js');
           const { state } = await import('/src/ui/app.js');
@@ -43,7 +43,10 @@ test('lineup and vote playtests appear on the back, accept taps, and keep cards 
           state.screen = 'menu';
           L.setLineupOpen(false); V.setVotesOpen(false);
           R.setReleases({ pig: true, war: true, ttt: true, c4: true });
-          if (kind === 'lineup') L.setLineupOpen(true);
+          if (kind !== 'vote') {
+            if (kind === 'soon') R.setReleases({ pig: false, war: true, ttt: true, c4: true, soon: { pig: '2099-01-05' } });
+            L.setLineupOpen(true);
+          }
           else {
             const N = await import('/src/net/votes.js'), W = await import('/src/core/votes.js');
             const { serverNow } = await import('/src/net/connect.js');
@@ -56,7 +59,7 @@ test('lineup and vote playtests appear on the back, accept taps, and keep cards 
           }
           render();
         }, kind);
-        const holder = p.locator(kind === 'lineup' ? '.lunowc' : '.vtcard').filter({ has: p.locator('[data-t="pig"].luplay') }).first();
+        const holder = p.locator(kind === 'lineup' ? '.lunowl .lunowc' : kind === 'soon' ? '.lusoonc' : '.vtcard').filter({ has: p.locator('[data-t="pig"].luplay') }).first();
         const flip = holder.locator('.luflip'), play = holder.locator('.luplay');
         await holder.waitFor();
         await p.waitForTimeout(1000);
@@ -64,6 +67,10 @@ test('lineup and vote playtests appear on the back, accept taps, and keep cards 
         await p.waitForTimeout(600);
         assert.equal(await play.isVisible(), false, `${kind} front at ${width} ${reducedMotion}`);
         const before = await holder.boundingBox();
+        if (kind === 'soon') {
+          const regular = await p.locator('.lunowl .lunowc').first().boundingBox();
+          assert.ok(Math.abs(before.width - regular.width) < 1 && Math.abs(before.height - regular.height) < 1, `Coming Soon card matches regular card size at ${width}: ${JSON.stringify({before, regular})}`);
+        }
         await flip.tap();
         await p.waitForTimeout(500);
         assert.equal(await play.isVisible(), true, `${kind} back at ${width} ${reducedMotion}`);
@@ -72,7 +79,7 @@ test('lineup and vote playtests appear on the back, accept taps, and keep cards 
         assert.ok(await play.evaluate(el => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), `${kind} playtest receives touch`);
         // The tap goes through the app's real handler. Free voting opens its Premium prompt.
         await play.tap();
-        await p.waitForFunction(kind => kind === 'lineup' ? !!window.state.practice : !!document.querySelector('[data-act="prem-no"]'), kind);
+        await p.waitForFunction(kind => kind !== 'vote' ? !!window.state.practice : !!document.querySelector('[data-act="prem-no"]'), kind);
       }
       await ctx.close();
     }

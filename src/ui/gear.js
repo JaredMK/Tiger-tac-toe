@@ -143,8 +143,8 @@ const MITT = `<ellipse ${st('#2f9a94')} cx="13.5" cy="1" rx="5.2" ry="8" transfo
   + `<rect ${st('#f2f7f6')} x="-14.5" y="5" width="29" height="8.5" rx="3.6"/>`
   + `<path ${ln('#2f9a94', 1.8)} d="M-7.5 7.2 v4 M-2.5 7.2 v4 M2.5 7.2 v4 M7.5 7.2 v4"/>`;
 // A pair of hands: drawn for the left one about its wrist, fingers up (out, once turned); the right mirrored.
-const hands = (body, kX = 1, kO = .86) => p => (p === 'X' ? at(20.5, 18.5, -43, kX, body) + at(79.5, 18.5, 43, kX, body, -1)
-  : at(6, 55, -68, kO, body) + at(94, 55, 68, kO, body, -1));
+const hands = (body, kX = 1, kO = .86, mirroredBody = body) => p => (p === 'X' ? at(20.5, 18.5, -43, kX, body) + at(79.5, 18.5, 43, kX, mirroredBody, -1)
+  : at(6, 55, -68, kO, body) + at(94, 55, 68, kO, mirroredBody, -1));
 const mitts = hands(MITT);
 const BOXING = `<ellipse ${st('#8a5cc9')} cx="13.5" cy="-1" rx="6" ry="8.6" transform="rotate(24 13.5 -1)"/>`
   + `<path ${st('#8a5cc9')} d="M-14 4 V-5 Q-15 -19 0 -19.5 Q15 -19 14 -5 V4 Z"/>`
@@ -164,8 +164,11 @@ const POM = (() => {
 // A foam hand: a wide flat palm with a "1" on it and the pointing finger up its thumb side (never up the middle).
 const FOAM = `<ellipse ${st('#3b7dd8')} cx="15.5" cy="0" rx="5" ry="8" transform="rotate(38 15.5 0)"/>`
   + `<path ${st('#3b7dd8')} d="M-14.5 8 V-11 Q-14.5 -16 -9.5 -16 H2 V-29 Q2 -34.5 7.75 -34.5 Q13.5 -34.5 13.5 -29 V8 Z"/>`
-  + `<path ${ln('#9cc0f0', 2.2)} d="M5.6 -30 V-19"/>`
-  + `<path ${ln('#fbfbf7', 3)} d="M-8.5 -7.5 L-4.5 -11 V2.5 M-9 2.5 H0"/>`;
+  + `<path ${ln('#9cc0f0', 2.2)} d="M5.6 -30 V-19"/>`;
+const FOAM_ONE = `<path ${ln('#fbfbf7', 3)} d="M-8.5 -7.5 L-4.5 -11 V2.5 M-9 2.5 H0"/>`;
+// The opposite glove is mirrored, but its printed 1 must still read forwards.
+// Reflect the print about its palm centre (-4.5), cancelling that glove's reflection.
+const foam = hands(FOAM + FOAM_ONE, .9, .8, FOAM + `<g transform="translate(-9 0) scale(-1 1)">${FOAM_ONE}</g>`);
 
 // ---- feet ---- (a shoe drawn toe to the right about its ankle; the left one mirrored, toes out)
 const BOOT = `<path ${st('#8a5a33')} d="M-8.5 -13 H3 V-4 Q14 -4 14.5 3 V6 H-8.5 Z"/>`
@@ -251,7 +254,7 @@ export const GEAR_ITEMS = {
   boxing: { name: 'Boxing gloves', spot: 'hands', draw: hands(BOXING) },
   gloves: { name: 'Toon gloves', spot: 'hands', draw: hands(GLOVE) },
   poms: { name: 'Pom-poms', spot: 'hands', draw: hands(POM, 1.12, .98) },
-  foam: { name: 'Foam fingers', spot: 'hands', draw: hands(FOAM, .9, .8) },
+  foam: { name: 'Foam fingers', spot: 'hands', draw: foam },
   boots: { name: 'Boots', spot: 'feet', draw: feet(BOOT, XBOOT) },
   sneakers: { name: 'Sneakers', spot: 'feet', draw: feet(SNEAKER, XSNEAKER) },
   skates: { name: 'Roller skates', spot: 'feet', draw: feet(SKATE, XSKATE) },
