@@ -151,3 +151,4 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Block Drop battles deal 3 pieces a turn on a 7 by 16 board (two junk rows a clear kept). Server deals take the new defaults with no build; the app's own vs Computer games need the iOS build. Squares dealt before keep their size. Test: item `block-drop-battle-tuned`.
 - Sandbox purchase accounts use a `premiumTester` claim instead of admin. The app needs the build to show Premium to them while it is Hidden. Test: item `sandbox-tester-not-admin`.
 - Server only, no build: weekly votes wait for Premium's launch; copy-settings skips `releases`.
+- Background music: Chaos Bounce loops under the game, muffled inside a mini-game square and silent in Rhythm Tap and Echo; Settings has Music On/Off (kept on the account). Client change: needs the iOS build. Test: item `music-chaos-bounce`.
