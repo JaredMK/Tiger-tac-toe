@@ -399,9 +399,20 @@ export function gameStats(S, type, versions, pick) {
 export const posOf = i => (!Number.isInteger(i) ? null : i === 4 ? 'center' : i % 2 === 0 ? 'corner' : 'side');
 export const AI_MODES = ['cpu', 'bot', 'cvc'];
 const mean = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
+// Exclusions belong to the person who chose the setup, not everyone who joined it.
+// Old local rows identify their one reporter. An old online row does not identify
+// the host, so it cannot say which of its people made the exclusion.
+function setupChooser(m) {
+  const by = m.su && m.su.by;
+  if (by === 'none') return null;
+  const humans = m.who.filter(w => !w.bot && (by !== 'X' && by !== 'O' || w.s === by));
+  if (by !== 'X' && by !== 'O' && by !== 'local' && !['cpu', 'local'].includes(m.mode)) return null;
+  const ids = [...new Set(humans.map(w => w.u ? 'u:' + w.u : w.pid || (w.h ? 'd:' + w.h : null)).filter(Boolean))];
+  return ids.length === 1 ? ids[0] : null;
+}
 // Of the matches in scope (the filters: dates, my devices, platform, mode) and, by the page's own filters, the opponent type (the
 // computer: vs Computer and Find Match's bot) and the board position (the plays in squares of that place; the board's games dealt
-// there), per game: exclusion (of the setups that offered it, left out), play and never-played (of the matches it was dealt into,
+// there), per game: exclusion (unique setup choosers who left it out at least once, of those offered it), play and never-played (of the matches it was dealt into,
 // with a setup on their row: played, or never), started but not finished (plays left open when the match ended), the finished
 // plays' median length (its first move to its end) and turns, draws, the first mover's wins, the human's wins against the
 // computer, the average pick number, "?" taps a play, and rematches after the finished matches it was played in. Super Chaos apart.
@@ -410,10 +421,17 @@ export function gameQuality(S) {
   const oppOk = m => f.opp === 'all' || (f.opp === 'ai') === AI_MODES.includes(m.mode);
   const ms = S.matches().filter(m => !m.sc && oppOk(m));
   const rematched = new Set(S.M.matches.map(m => m.su && m.su.rp).filter(Boolean));
-  const G = new Map(), acc = t => { if (!G.has(t)) G.set(t, { t, av: 0, ex: 0, board: 0, played: 0, plays: [], remOf: 0, rem: 0 }); return G.get(t); };
+  const G = new Map(), acc = t => { if (!G.has(t)) G.set(t, { t, av: new Set(), ex: new Set(), exUnknown: 0, board: 0, played: 0, plays: [], remOf: 0, rem: 0 }); return G.get(t); };
   for (const m of ms) {
     const su = m.su || {};
-    if (Array.isArray(su.av)) for (const t of su.av) { const a = acc(t); a.av++; if (Array.isArray(su.ex) && su.ex.includes(t)) a.ex++; }
+    const chooser = setupChooser(m);
+    // av is what was offered at this match's time, including its client/version
+    // gates. Never reconstruct it from today's release switches or all games.
+    if (Array.isArray(su.av)) for (const t of new Set(su.av)) {
+      const a = acc(t);
+      if (chooser) { a.av.add(chooser); if (Array.isArray(su.ex) && su.ex.includes(t)) a.ex.add(chooser); }
+      else if (su.by !== 'none') a.exUnknown++;
+    }
     if (Array.isArray(su.b) && su.b.length === 9) {               // (the board's games: dealt at the start, and every game dealt there after a draw)
       const dealt = new Set(su.b.filter((t, i) => posOk(i)));
       for (const e of m.sq) if (Number.isInteger(e.i) && posOk(e.i)) dealt.add(e.t);
@@ -427,10 +445,11 @@ export function gameQuality(S) {
     const p = a.plays, done = p.filter(e => e.end === 'won' || e.end === 'draw'), won = p.filter(e => e.end === 'won');
     const fm = won.filter(e => e.f === 'X' || e.f === 'O'), hum = won.map(e => ({ e, h: humanSide(e.m) })).filter(x => x.h);
     const len = done.map(e => (Number.isFinite(e.e) && Number.isFinite(e.s) ? e.e - e.s : Number.isFinite(e.ms) ? e.ms : null)).filter(v => v != null);
+    const turns = done.filter(e => Number.isInteger(e.X) && e.X >= 0 && Number.isInteger(e.O) && e.O >= 0 && e.X + e.O > 0).map(e => e.X + e.O);
     const ks = p.filter(e => Number.isInteger(e.k)).map(e => e.k), withHelp = p.filter(e => Number.isInteger(e.k));
     return { t: a.t, plays: p.length, rows: p,
-      exclusion: ratio(a.ex, a.av), exOf: a.av, playRate: ratio(a.played, a.board), neverRate: ratio(a.board - a.played, a.board), boardOf: a.board,
-      unfinished: ratio(p.filter(e => e.end === 'open').length, p.length), secs: quant(len.map(v => v / 1000), 0.5), turns: quant(done.map(e => e.X + e.O), 0.5),
+      exclusion: ratio(a.ex.size, a.av.size), exCount: a.ex.size, exOf: a.av.size, exUnknown: a.exUnknown, playRate: ratio(a.played, a.board), neverRate: ratio(a.board - a.played, a.board), boardOf: a.board,
+      unfinished: ratio(p.filter(e => e.end === 'open').length, p.length), secs: quant(len.map(v => v / 1000), 0.5), turns: quant(turns, 0.5), turnsOf: turns.length,
       drawRate: ratio(done.filter(e => e.end === 'draw').length, done.length), firstMover: ratio(fm.filter(e => e.f === e.w).length, fm.length), fmOf: fm.length,
       humanWin: ratio(hum.filter(x => x.e.w === x.h).length, hum.length), humanOf: hum.length, pick: mean(ks),
       help: withHelp.length ? withHelp.reduce((s, e) => s + (e.hX || 0) + (e.hO || 0), 0) / withHelp.length : null, rematch: ratio(a.rem, a.remOf), remOf: a.remOf };

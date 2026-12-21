@@ -98,6 +98,9 @@ test('stats: the match data: setup, every play (square, pick, follows, times, si
   const start = S.factStart('cpu', 1000, [{ s: 'X', u: 'acct1' }], { su });
   assert.deepEqual(JSON.parse(start.su), { av: ['ttt', 'c4', 'bs'], ex: ['bs'], b: st.squares.map(q => q.mini.type), lv: 'hard', f1: 'X', rp: 'l_abcdef12' });
   assert.equal(S.factSetup({ b: ['ttt'] }, E.TYPES), undefined, 'a board that is not nine games: left out (and nothing else: no setup)');
+  for (const by of ['X', 'O', 'local', 'none']) assert.equal(JSON.parse(S.factSetup({ av: ['ttt'], by }, E.TYPES)).by, by, 'the setup chooser is preserved');
+  for (const by of ['uid-123', 'both', 1, {}, null]) assert.equal(JSON.parse(S.factSetup({ av: ['ttt'], by }, E.TYPES)).by, undefined, 'unknown chooser values are dropped');
+  assert.deepEqual(JSON.parse(S.factSetup({ av: E.TYPES, ex: E.TYPES }, E.TYPES)), { av: E.TYPES, ex: E.TYPES }, 'the full registry fits, including more than 120 admin games');
 });
 
 test('stats: Snakes and Ladders and Bump are kept; a Dice race from an older match still is, under its own name', () => {

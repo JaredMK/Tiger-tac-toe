@@ -301,6 +301,11 @@ a { color: inherit; }
 .tb th { font-size: 12px; white-space: nowrap; }
 .tb td { max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
 .tb td small { font-size: 12px; }
+/* Freeze the game name while the wide Game Stats tables scroll on a phone. */
+.tb.tbsticky .tbl { isolation: isolate; }
+.tb.tbsticky table { border-collapse: separate; border-spacing: 0; }
+.tb.tbsticky tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--card); box-shadow: 2px 0 0 var(--line); }
+.tb.tbsticky thead tr > :first-child { z-index: 2; }
 .tb tr.tbf th { padding: 2px 4px 6px; border-bottom-width: 3px; }
 .tb tr.tbf input { width: 100%; min-width: 64px; border: 1.5px solid var(--stone); border-radius: 7px; padding: 2px 6px; background: #fff; font: 13px system-ui, sans-serif !important; }
 .tb tbody tr:hover td { background: var(--paper); }

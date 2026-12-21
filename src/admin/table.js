@@ -39,7 +39,7 @@ export function csv(cols, rows) { return [cols.map(c => cell(c.label)).join(',')
 export const csvOf = id => { const t = LIVE.get(id); return t ? csv(t.cols, t.rows) : ''; };
 export const colsOf = id => (LIVE.get(id) || {}).cols || [];
 
-// opts: { title, note, row: r => attributes for its <tr> (a link: data-go="#…"), empty, bare (no toolbar) }
+// opts: { title, note, row: r => attributes for its <tr> (a link: data-go="#…"), empty, bare (no toolbar), stickyFirst (freeze the first column) }
 export function html(id, cols, rows, st, opts) {
   st = st || newState(); opts = opts || {};
   const shown = apply(cols, rows, st), lim = st.all ? shown.length : LIMIT, cut = shown.slice(0, lim), any = (st.q || '').trim() || Object.values(st.filt || {}).some(v => String(v).trim());
@@ -50,6 +50,6 @@ export function html(id, cols, rows, st, opts) {
   const bar = opts.bare ? '' : `<div class="tbbar">${opts.title ? `<h3>${esc(opts.title)}</h3>` : ''}<input type="search" data-tq="${esc(id)}" value="${esc(st.q || '')}" placeholder="Search" aria-label="Search this table">
     <button class="btn sm" data-tfilt="${esc(id)}" aria-pressed="${!!st.open}">Filters</button>${any ? `<button class="btn sm" data-tclear="${esc(id)}">Clear</button>` : ''}
     <span class="tbn">${shown.length === rows.length ? `${rows.length} row${rows.length === 1 ? '' : 's'}` : `${shown.length} of ${rows.length}`}</span><button class="btn sm" data-tcsv="${esc(id)}"${shown.length ? '' : ' disabled'}>CSV</button></div>`;
-  return `<div class="tb" data-tb="${esc(id)}">${bar}<div class="tbl"><table><thead><tr>${cols.map(th).join('')}</tr>${filtRow}</thead><tbody>${body || `<tr><td colspan="${cols.length}" class="dim">${esc(opts.empty || (rows.length ? 'Nothing matches' : 'Nothing yet'))}</td></tr>`}</tbody></table></div>
+  return `<div class="tb${opts.stickyFirst ? ' tbsticky' : ''}" data-tb="${esc(id)}">${bar}<div class="tbl"><table><thead><tr>${cols.map(th).join('')}</tr>${filtRow}</thead><tbody>${body || `<tr><td colspan="${cols.length}" class="dim">${esc(opts.empty || (rows.length ? 'Nothing matches' : 'Nothing yet'))}</td></tr>`}</tbody></table></div>
     ${shown.length > lim ? `<button class="btn sm" data-tall="${esc(id)}">Show all ${shown.length}</button>` : ''}${opts.note ? `<p class="note">${opts.note}</p>` : ''}</div>`;
 }

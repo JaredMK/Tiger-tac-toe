@@ -234,19 +234,19 @@ export function gamesQuality(ctx) {
   const P = (k, label, get, tip, of) => C(k, label, r => pctC(get(r)), { num: true, tip, html: of ? r => (get(r) == null ? '–' : `${pctC(get(r))}% <span class="dim">of ${of(r)}</span>`) : undefined });
   const cols = [C('name', 'Mini-game', r => r.name, { html: r => `<a href="#games/${esc(r.t)}">${esc(r.name)}</a>` }), C('rel', 'Status', r => (r.rel ? 'Released' : 'Admin only')),
     C('plays', 'Plays', r => r.plays, { num: true, tip: 'Every play of it: each time it was dealt into a square and played, finished or not', html: r => drillLink(ctx, 'q:' + r.t, `${r.name}: plays`, 'squares', r.rows, r.plays) }),
-    P('ex', 'Excluded %', r => r.exclusion, 'Of the setups that offered it (its checklist), the ones that left it out. The board position does not apply.', r => r.exOf),
+    C('ex', 'Excluded %', r => pctC(r.exclusion), { num: true, tip: 'Unique players who excluded this game at least once, out of unique players whose setup offered the game. Unreleased or unavailable games do not count. Older choices with an unknown chooser are omitted. The board position does not apply.', csv: r => r.exclusion == null ? '' : `${r.exCount} of ${r.exOf} players (${pctC(r.exclusion)}%)`, html: r => r.exclusion == null ? '–' : `${r.exCount} player${r.exCount === 1 ? '' : 's'} <span class="dim">· ${pctC(r.exclusion)}% of ${r.exOf}</span>` }),
     P('pr', 'Played %', r => r.playRate, 'Of the matches it was dealt into (at the start or after a draw), the ones where someone played it', r => r.boardOf),
     P('nv', 'Never played %', r => r.neverRate, 'Of the matches it was dealt into, the ones where nobody ever played it'),
     P('un', 'Not finished %', r => r.unfinished, 'Of its plays, the ones begun and still open when the match ended (left, resigned, or the match won elsewhere)'),
     C('secs', 'Seconds (median)', r => (r.secs == null ? null : Math.round(r.secs)), { num: true, tip: 'A finished play\'s length, its first move to its end' }),
-    C('turns', 'Turns (median)', r => r.turns, { num: true, tip: 'Both sides\' turns in a finished play' }),
+    C('turns', 'Turns (median)', r => r.turns, { num: true, tip: 'Both sides\' turns to complete the mini-game, including draws. Unfinished plays are excluded, even when moves were made.' }),
     P('dr', 'Draw %', r => r.drawRate, 'Of its finished plays, the ones drawn (the square dealt again)'),
     P('fm', 'First mover wins %', r => r.firstMover, 'Of its won plays, the ones won by the side that moved first in it', r => r.fmOf),
     P('hw', 'Human beats AI %', r => r.humanWin, 'Of its won plays against the computer (vs Computer, Find Match\'s bot), the ones the person won', r => r.humanOf),
     C('pick', 'Avg pick order', r => (r.pick == null ? null : Math.round(r.pick * 10) / 10), { num: true, tip: 'When its plays began: 1 is the match\'s first square played' }),
     C('help', 'Help taps / play', r => (r.help == null ? null : Math.round(r.help * 100) / 100), { num: true, tip: 'The "?" tapped inside the square, a play' }),
     P('re', 'Rematch %', r => r.rematch, 'Of the finished matches it was played in, the ones followed by a rematch', r => r.remOf)];
-  return `<div class="card" id="qualityCard"><h2>Game quality</h2>${T.html('quality', cols, rows, ctx.ts('quality', { sort: { k: 'plays', dir: -1 }, open: true }), { note: 'Each game across every match in the filters, finished or not; the Opponent and Board position filters apply here. Counted from the match rows from December 2026 on: older matches carry no setup or square positions.' })}</div>`;
+  return `<div class="card" id="qualityCard"><h2>Game quality</h2>${T.html('quality', cols, rows, ctx.ts('quality', { sort: { k: 'plays', dir: -1 }, open: true }), { stickyFirst: true, note: 'Each game across every match in the filters, finished or not; the Opponent and Board position filters apply here. Counted from the match rows from December 2026 on: older matches carry no setup or square positions.' })}</div>`;
 }
 export function gamesCompare(ctx) {
   const rows = Object.keys(ctx.names).map(t => Object.assign({ t, name: ctx.names[t], rel: ctx.released(t) }, X.gameStats(ctx.S, t, ctx.versions)));
@@ -256,7 +256,7 @@ export function gamesCompare(ctx) {
     C('secs', 'Seconds median', r => (r.secs.med == null ? null : Math.round(r.secs.med)), { num: true, tip: X.tip('secs') }), C('reset', 'Reset %', r => (r.resetRate == null ? null : Math.round(r.resetRate * 100)), { num: true, tip: X.tip('resets') }),
     C('open', 'Left open %', r => (r.openRate == null ? null : Math.round(r.openRate * 100)), { num: true, tip: X.tip('open') }), C('fm', 'First mover wins %', r => (r.firstMover == null ? null : Math.round(r.firstMover * 100)), { num: true, tip: X.tip('firstMover') }),
     C('flags', 'Flags', r => (r.n ? r.flags.join(' ') : ''), { html: r => (r.n ? flagsHtml(r) : '') })];
-  return `<div class="card" id="compareCard"><h2>Compare the games</h2>${T.html('compare', cols, rows, ctx.ts('compare', { sort: { k: 'n', dir: -1 }, filt: { rel: 'Released' }, open: true }), { note: 'Each game\'s squares in finished matches, for the settings version picked in the filters. The Status filter starts on Released: clear it for every game. Tap a game for its settings and its numbers by version.' })}</div>`;
+  return `<div class="card" id="compareCard"><h2>Compare the games</h2>${T.html('compare', cols, rows, ctx.ts('compare', { sort: { k: 'n', dir: -1 }, filt: { rel: 'Released' }, open: true }), { stickyFirst: true, note: 'Each game\'s squares in finished matches, for the settings version picked in the filters. The Status filter starts on Released: clear it for every game. Tap a game for its settings and its numbers by version.' })}</div>`;
 }
 export function gameStats(ctx, t) {
   const g = X.gameStats(ctx.S, t, ctx.versions), name = ctx.names[t] || t;

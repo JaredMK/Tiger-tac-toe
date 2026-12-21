@@ -472,6 +472,21 @@
           "id": "checklist-progress-and-new-items",
           "title": "Release checklist keeps checked work as new tests arrive",
           "steps": "Check an item, reload and confirm it stays checked. Verify the new-games section is visible without enabling an optional track. Use Show unchecked only, Copy progress and Import checkmarks in a second browser. Confirm imports add checks, every item has a distinct checkmark and new unchecked items do not clear earlier checks. Progress is saved per browser."
+        },
+        {
+          "id": "admin-game-stats-unique-exclusions",
+          "title": "Game Stats · eligible unique-player exclusions",
+          "steps": "Exclude the same game in several setups with one account, then with a second account. Confirm each player counts only once, and the denominator counts only identifiable setup choosers offered that game. Games unavailable or unreleased at that setup must not add to its denominator. Check local/CPU, Daily challenge and code host attribution, sorting and CSV. Older online rows without a known chooser are omitted rather than attributed to both players."
+        },
+        {
+          "id": "admin-game-stats-completed-turns",
+          "title": "Game Stats · completed-only median turns",
+          "steps": "Compare a game with completed wins/draws and unfinished plays with a few moves. Confirm Turns (median) uses only completed mini-games, including a completed square in a match that later ended elsewhere or was abandoned. A game with only unfinished plays shows no median."
+        },
+        {
+          "id": "admin-game-stats-fixed-name",
+          "title": "Game Stats · frozen game-name column",
+          "steps": "On a narrow phone scroll both Game quality and Compare the games horizontally. Confirm the game name, heading and filter remain visible while other columns move. Sort, filter and export CSV and verify the correct game stays aligned with its numbers."
         }
       ]
     },

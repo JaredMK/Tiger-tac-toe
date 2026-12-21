@@ -141,15 +141,18 @@ test('game quality: exclusion, play and never-played, unfinished, length, draws,
   // its rematch: ttt in a corner won by O (the computer), the second mover; c4 left open when the guest left
   put('l_q2', row('cpu', day(1) + 70000, [{ s: 'X', h: H('a') }], su({ rp: 'l_q1' }), [play('ttt', 2, 1, 'won', 'O', { f: 'X' }), play('c4', 3, 2, 'open', null)], null, 'left'));
   // a friend room (two people): pig in the centre won; one "?" tap from O's phone, on the match's play 1
-  put('g9', row('friend', day(1) + 200000, [{ s: 'X', u: 'u1' }, { s: 'O', h: H('c') }], su({ ex: ['bs', 'c4'] }), [play('pig', 4, 1, 'won', 'X')], 'X', 'line'));
+  put('g9', row('friend', day(1) + 200000, [{ s: 'X', u: 'u1' }, { s: 'O', h: H('c') }], su({ ex: ['bs', 'c4'], by: 'X' }), [play('pig', 4, 1, 'won', 'X')], 'X', 'line'));
   // the owner's match: left out of every number until Include my devices
   put('l_own', row('cpu', day(1) + 300000, [{ s: 'X', h: H('d') }], su({}), [play('ttt', 0, 1, 'won', 'X')], 'X', 'line', true));
   const data = { matches, users: { u1: { username: 'sam', joined: day(5) } }, devices: { [H('a')]: { first: day(1), last: day(1) }, [H('c')]: { first: day(1), last: day(1) } },
     logs: { [H('c')]: { e: { t: day(1) + 260000, ev: 'finish', m: 'friend', g: 'mg9', s: 'O', hp: '1:1' } } }, meta: { dddddddd: { ex: true } } };
   const M = X.build(data, NOW), Q = f => Object.fromEntries(X.gameQuality(X.scope(M, Object.assign({ range: '7' }, f))).map(r => [r.t, r]));
   const q = Q({});
-  // exclusion: bs left out of all three setups, c4 of one in three; ttt never
-  assert.deepEqual([q.bs.exclusion, q.c4.exclusion, q.ttt.exclusion], [1, 1 / 3, 0]);
+  // exclusion: two unique setup choosers (the guest's two matches count once).
+  // The guest and host exclude bs; only the host excludes c4. The guest who joins
+  // the room is not treated as choosing the host's exclusions.
+  assert.deepEqual([q.bs.exclusion, q.c4.exclusion, q.ttt.exclusion], [1, 1 / 2, 0]);
+  assert.deepEqual([q.c4.exCount, q.c4.exOf, q.c4.exUnknown], [1, 2, 0]);
   assert.equal(q.bs.plays, 0);
   // play and never-played, of the matches it was dealt into: pig dealt into all three, played in one
   assert.deepEqual([q.pig.boardOf, q.pig.playRate, q.pig.neverRate], [3, 1 / 3, 2 / 3]);
@@ -174,6 +177,45 @@ test('game quality: exclusion, play and never-played, unfinished, length, draws,
   assert.deepEqual([corners.ttt.plays, corners.c4.plays, corners.pig.plays], [2, 0, 0], 'the corners: ttt\'s plays alone');
   assert.deepEqual([corners.ttt.boardOf, corners.pig.boardOf], [3, 0], 'dealt into a corner: ttt in all three, pig never');
   assert.deepEqual(X.normFilters({ opp: 'x', pos: 'y' }).opp + X.normFilters({ pos: 'y' }).pos, 'allall');
+});
+
+test('game exclusions count unique setup choosers only when that game was offered, retaining unknown historical hosts', () => {
+  const S0 = require('../../functions/statsRules.js'), T = ['ttt', 'c4'], matches = { [S0.periodKeys(day(1)).d]: {} };
+  const add = (id, who, su, mode = 'cpu', own = false) => {
+    matches[S0.periodKeys(day(1)).d][id] = S0.factStart(mode, day(1), who, { su: S0.factSetup(su, T), own });
+  };
+  add('l_a1', [{ s: 'X', u: 'p1', h: H('a'), pl: 'web' }], { av: T, ex: ['c4'] });
+  add('l_a2', [{ s: 'O', u: 'p1', h: H('b'), pl: 'ios' }], { av: T, ex: ['c4'], by: 'local' });
+  add('l_a3', [{ s: 'X', u: 'p1' }], { av: T, by: 'local' });
+  add('l_not_available', [{ s: 'X', u: 'p8' }], { av: ['ttt'], ex: ['c4'], by: 'local' });
+  add('host_o', [{ s: 'X', u: 'guest' }, { s: 'O', u: 'p2' }], { av: T, ex: ['c4'], by: 'O' }, 'friend');
+  add('host_x', [{ s: 'X', u: 'p4' }, { s: 'O', u: 'other' }], { av: T, by: 'X' }, 'daily');
+  add('unknown_host', [{ s: 'X', u: 'p5' }, { s: 'O', u: 'p6' }], { av: T, ex: ['c4'] }, 'friend');
+  add('automatic', [{ s: 'X', u: 'p7' }, { s: 'O', u: 'p9' }], { av: T, by: 'none' }, 'match');
+  add('missing_offer', [{ s: 'X', u: 'p10' }], { ex: ['c4'], by: 'local' });
+  add('owner', [{ s: 'X', u: 'boss' }], { av: T, ex: ['c4'], by: 'local' }, 'cpu', true);
+  const M = X.build({ matches }, NOW), quality = f => Object.fromEntries(X.gameQuality(X.scope(M, { range: '7', ...f })).map(r => [r.t, r]));
+  const q = quality({});
+  assert.deepEqual([q.c4.exCount, q.c4.exOf, q.c4.exclusion], [2, 3, 2 / 3], 'a repeat exclusion on another device is still one player; joining a host is not choosing');
+  assert.deepEqual([q.ttt.exCount, q.ttt.exOf, q.ttt.exclusion], [0, 4, 0], 'a player offered only ttt is not in the c4 denominator');
+  assert.equal(q.c4.exUnknown, 1, 'the old online host is unknown, not two alleged excluders');
+  assert.deepEqual([quality({ mine: true }).c4.exCount, quality({ mine: true }).c4.exOf], [3, 4], 'owner filter still applies');
+  assert.deepEqual([quality({ platform: 'ios' }).c4.exCount, quality({ platform: 'ios' }).c4.exOf], [1, 1], 'platform filter applies before unique-player counting');
+  assert.equal(quality({ pos: 'center' }).c4.exclusion, q.c4.exclusion, 'board positions do not change setup exclusions');
+});
+
+test('game turns median uses only completed mini-games, including completed squares in an abandoned match', () => {
+  const plays = [
+    { t: 'ttt', end: 'open', X: 1, O: 0 }, { t: 'ttt', end: 'open', X: 50, O: 50 },
+    { t: 'ttt', end: 'won', w: 'X', X: 6, O: 4 }, { t: 'ttt', end: 'draw', X: 5, O: 3 },
+    { t: 'ttt', end: 'won', w: 'O', X: 6, O: 6 },
+    { t: 'ttt', end: 'won', w: 'O', X: 0, O: 0 },
+    { t: 'c4', end: 'open', X: 1, O: 1 }
+  ];
+  const raw = { t0: day(1), t1: day(1) + 60000, end: 'left', m: 'cpu', sq: JSON.stringify(plays), who: [{ s: 'X', u: 'p1' }] };
+  const q = Object.fromEntries(X.gameQuality(X.scope(X.build({ matches: { [day(1)]: { test: raw } } }, NOW), { range: '7' })).map(r => [r.t, r]));
+  assert.deepEqual([q.ttt.turns, q.ttt.turnsOf], [10, 3], 'won/drawn plays count; short/long unfinished and missing zero counts do not');
+  assert.deepEqual([q.c4.turns, q.c4.turnsOf], [null, 0], 'never completed means no median, not its few abandoned turns');
 });
 
 test('the "Create an account" prompt: shown, Not now, tapped, accounts made after a tap, and its conversion', () => {

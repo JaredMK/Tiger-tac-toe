@@ -150,13 +150,15 @@ function factEnd(sum, ms, t) {
 // have had (the setup's checklist; online, what both clients have and may play), ex the ones left out of it (av less the
 // match's own list), b the nine dealt, by square (0-8: corners 0 2 6 8, sides 1 3 5 7, the centre 4), lv the computer's level
 // (vs Computer; a Find Match bot: the bots' level), f1 the side that moved first, rp the match this one is a rematch of (its row
-// id). Types are checked against the registry; a field that does not hold together is left out.
+// id), by the setup chooser (X/O online, local for its one reporter, none for an
+// automatic queue with no exclusion control). Types are checked against the registry;
+// a field that does not hold together is left out.
 const LEVELS = ['easy', 'normal', 'hard'];
 function factSetup(o, types) {
   if (!o || typeof o !== 'object') return undefined;
   const list = (v, n) => (Array.isArray(v) && v.length <= n ? [...new Set(v.filter(t => typeof t === 'string' && types.includes(t)))] : null);
-  const av = list(o.av, 120), ex = list(o.ex, 120), b = Array.isArray(o.b) && o.b.length === 9 && o.b.every(t => typeof t === 'string' && types.includes(t)) ? o.b : null;
-  const su = clean({ av: av && av.length ? av : undefined, ex: ex && ex.length ? ex : undefined, b: b || undefined, lv: LEVELS.includes(o.lv) ? o.lv : undefined, f1: o.f1 === 'X' || o.f1 === 'O' ? o.f1 : undefined,
+  const av = list(o.av, types.length), ex = list(o.ex, types.length), b = Array.isArray(o.b) && o.b.length === 9 && o.b.every(t => typeof t === 'string' && types.includes(t)) ? o.b : null;
+  const su = clean({ av: av && av.length ? av : undefined, ex: ex && ex.length ? ex : undefined, b: b || undefined, lv: LEVELS.includes(o.lv) ? o.lv : undefined, f1: o.f1 === 'X' || o.f1 === 'O' ? o.f1 : undefined, by: ['X', 'O', 'local', 'none'].includes(o.by) ? o.by : undefined,
     rp: typeof o.rp === 'string' && /^[-\w]{4,60}$/.test(o.rp) ? o.rp : undefined });
   return Object.keys(su).length ? JSON.stringify(su) : undefined;
 }

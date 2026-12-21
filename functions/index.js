@@ -354,7 +354,7 @@ exports.track = onCall(CALL, async req => {
   if (!S.CLIENT_MODES.includes(d.mode) || !S.idOk(d.id)) throw new HttpsError('invalid-argument', 'Not a match.');
   const id = 'l_' + d.id;
   const me = [{ s: d.mode === 'cpu' ? d.side : undefined, u: isAnon(req) ? undefined : req.auth.uid, h, pl: cl.p, cv: cl.v }];   // the one phone it is played on (against the computer: its player's side)
-  const start = t0 => S.factStart(d.mode, t0, me, { timer: 'none', own, sc: d.mode === 'chaos', su: S.factSetup(d.setup, E.TYPES) });   // (its setup: the games it could have had and left out, the nine dealt, the level, the first mover, a rematch's match)
+  const start = t0 => S.factStart(d.mode, t0, me, { timer: 'none', own, sc: d.mode === 'chaos', su: S.factSetup({ ...d.setup, by: 'local' }, E.TYPES) });   // (the one phone chose the setup, including reports from older apps)
   if (d.ev === 'start') {
     if (!(await claimMatch(id, 's', t))) return { ok: true, seen: true };
     await db.ref(factPath(t, id)).update(start(t));
@@ -860,7 +860,9 @@ async function makeGame(key, id, X, O, opts) {
         })),
         bot ? adminConfig().then(c => B.botConfig(c).level) : undefined,
       ]);
-      const su = Q.chaos ? undefined : S.factSetup({ av: avail, ex: avail ? avail.filter(g => !rec.state.games.includes(g)) : [], b: rec.state.squares.map(q => q.mini.type), f1: rec.state.turn,
+      const chooser = daily ? daily.chooser : friend && friend.host;
+      const by = chooser === X.uid ? 'X' : chooser === O.uid ? 'O' : 'none';
+      const su = Q.chaos ? undefined : S.factSetup({ av: avail, ex: avail ? avail.filter(g => !rec.state.games.includes(g)) : [], by, b: rec.state.squares.map(q => q.mini.type), f1: rec.state.turn,
         lv, rp: friend && friend.prev ? friend.prev : undefined }, E.TYPES);   // (its setup: statsRules.js factSetup)
       await factSafe(db.ref(factPath(t, id)).update(S.factStart(bot ? 'bot' : Q.mode, t, who, { timer: Q.chaos ? 'none' : E.timerSpec(Q.timer), own, sc: !!Q.chaos, room: friend && friend.code ? friend.code : undefined, su })));   // the match's row (statsRules.js)
     };
@@ -2164,7 +2166,7 @@ async function startDaily(aUid, aClient, bUid, bClient, how, games, out) {   // 
   const pick = how !== 'random' && games && typeof games === 'object' ? games : null;
   const made = {};
   const seek = how === 'random' && out && out.seek;
-  if (!(await makeGame(null, gid, X, O, { daily: { admin, games: pick, seek }, made }))) return null;
+  if (!(await makeGame(null, gid, X, O, { daily: { admin, games: pick, seek, chooser: how === 'random' ? null : aUid }, made }))) return null;
   if (out) out.sides = { [X.uid]: 'X', [O.uid]: 'O' };
   try {                                                           // (the reminder and the push together, from what was made: December 2026)
     const st = made.state, first = made.pub.players[st.turn];
@@ -2233,7 +2235,7 @@ async function startRoomFor(code, uid, client) {
     const named = await Promise.all(['X', 'O'].map(s => usernameOf(seats.players[s].uid)));
     const at = s => ({ uid: seats.players[s].uid, account: !!named[s === 'X' ? 0 : 1], e: { name: roomName(named[s === 'X' ? 0 : 1] || seats.players[s].name, s), client: seats.players[s].client } });   // (a username, always, for a player with one)
     const id = db.ref('games').push().key;
-    const ok = await makeGame(null, id, at('X'), at('O'), { friend: { code, setup: room.setup || {}, admin, prev: rematch && room.game ? room.game : null } });   // (prev: a rematch's match, on the new row: rematch rates)
+    const ok = await makeGame(null, id, at('X'), at('O'), { friend: { code, host: room.host, setup: room.setup || {}, admin, prev: rematch && room.game ? room.game : null } });   // (prev: a rematch's match, on the new row: rematch rates)
     if (!ok) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'games' }; }   // (no game left to deal: the setup refused)
     const sr = room.series || {}, decided = Object.entries(sr).some(([k, v]) => k !== 'n' && v >= 2);   // (a best-of-3 decided, or a first match: a new series)
     const up = { [`rooms/${code}/game`]: id, [`rooms/${code}/status`]: 'playing', [`rooms/${code}/rematch`]: null, [`rooms/${code}/left`]: null, [`rooms/${code}/starting`]: null, [`rooms/${code}/players/${side}/client`]: client };

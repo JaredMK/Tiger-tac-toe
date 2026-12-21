@@ -183,3 +183,7 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 
 - 2026-12-20 | (this commit) | New Block Drop battles send two junk rows per cleared line and support one Hold per placed piece. Test multi-line attacks, empty/swap Hold, replay and older battle compatibility | yes
 - 2026-12-20 | (this commit) | Enlarged the Block Drop battle board and compacted its surrounding controls. Test small phone fit and placement controls | yes
+
+- 2026-12-20 | (this commit) | Game Stats exclusions count unique identifiable setup choosers offered each game, with server-recorded host/challenger attribution. Older ambiguous online choices are omitted. Test repeated exclusions, eligible denominator and CSV | no
+- 2026-12-20 | (this commit) | Confirmed and regression-tested completed-only mini-game median turns, rejecting invalid/zero-turn samples. Test unfinished plays do not affect the median | no
+- 2026-12-20 | (this commit) | Froze the game-name column in both Game Stats tables. Test horizontal scrolling, filters and sorting on a phone | no
