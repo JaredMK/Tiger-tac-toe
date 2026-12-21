@@ -52,6 +52,7 @@ export const vaultNow = () => vaultTypes(nowReleases(), outLineup);   // the out
 export const isVault = t => vaultOn(t, nowReleases(), outLineup);
 // A premium member (premium launched) plays them; the admin already sees every game (allowedTypes).
 export const vaultOpen = () => premiumVisible() && !isAdmin() && isPremium();
+export const vaultPlay = () => premiumVisible() && (isAdmin() || isPremium());   // Playtest an out-of-lineup game (the lineup's card): a member or the admin (December 2026, Jared)
 // The admin's Timer (config/timer/spec): Find Match's clock and the default a friend room opens with ('off' never: 30 s
 // a turn). Kept live (net/connect.js).
 export let timerDefault = TIMER_DEFAULT;                    // the admin's Timer (config/timer/spec): Find Match's, and a friend game's to begin with

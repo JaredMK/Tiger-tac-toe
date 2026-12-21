@@ -28,7 +28,7 @@ import { makeRng } from '../core/random.js';
 import { requestPreview } from './views.js';
 import { INFO, SC_ONLY, TYPES, viewOf } from '../games/index.js';
 import { PLATFORM, clientInfo, haptic } from '../net/platform.js';
-import { isVault, nowReleases, outLineup, premiumVisible, releaseAt, releases, vaultOpen } from '../net/releases.js';
+import { isVault, nowReleases, outLineup, premiumVisible, releaseAt, releases, vaultPlay } from '../net/releases.js';
 import { esc } from './app.js';
 import { softName } from './board.js';
 import { rays } from './comic.js';
@@ -43,7 +43,7 @@ export const luState = lu;
 // The lists for this platform and client (an older app leaves out the games it does not have).
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };   // (this phone's own day)
 export const lineupNow = () => lineup(nowReleases(), PLATFORM, t => clientHas(clientInfo(), t), todayStr(), premiumVisible() ? outLineup : null);   // (out of lineup: shown once premium is)
-export const lineupCanPlay = t => TYPES.includes(t) && !SC_ONLY.includes(t) && (releasedOn(t, releases, PLATFORM) || soonOn(t, releases, PLATFORM) || (isVault(t) && vaultOpen())) && clientHas(clientInfo(), t);   // (out of lineup: a premium member's)
+export const lineupCanPlay = t => TYPES.includes(t) && !SC_ONLY.includes(t) && (releasedOn(t, releases, PLATFORM) || soonOn(t, releases, PLATFORM) || (isVault(t) && vaultPlay())) && clientHas(clientInfo(), t);   // (out of lineup: a premium member's or the admin's)
 const keysOf = L => L.now.map(t => 'r:' + t).concat(L.soon.map(t => 's:' + t), (L.leaving || []).map(t => 'l:' + t), (L.out || []).map(t => 'o:' + t));   // (a game newly flagged Leaving soon is NEW too)
 // Shown on the menu: once this device has finished a match.
 export const lineupShown = () => true;   // (December 2026, Jared: it waited for a match finished on this device, so a player logged in on a new phone or browser had none: now on every full menu; a first visit's menu has no top row, ui/screens/menu.js)

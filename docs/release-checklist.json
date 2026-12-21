@@ -498,6 +498,11 @@
           "id": "premium-out-of-lineup-setups",
           "title": "Out of lineup games in mini-game pickers",
           "steps": "As a member, open Play Computer’s and Challenge a friend’s Mini-games sheet: the out-of-lineup game is in its own “Out of lineup ★ Premium” group, unticked until you pick it. Pick it and start a match or challenge: it can be dealt. As a free player it is not listed. Re-release the game and check it leaves the section and joins the normal list."
+        },
+        {
+          "id": "premium-out-of-lineup-playtest",
+          "title": "Out of lineup Playtest works for admins and members",
+          "steps": "With a game out of lineup, open Game lineup as the admin, flip its Out of lineup card and tap Playtest: a practice of that game starts, and Back returns to the card. Repeat as a premium member. As a free player Playtest still opens the Go premium card."
         }
       ]
     },
