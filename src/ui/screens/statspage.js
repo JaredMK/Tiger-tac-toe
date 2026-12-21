@@ -15,7 +15,7 @@ import { LINES, LINE_NAMES, PS_KEYS, SQUARE_NAMES, miniPicks, statsView } from '
 import { esc } from '../app.js';
 import { gameIcon, toon } from '../art.js';
 import { hashSvg } from '../hash.js';
-import { lineupCanPlay } from '../lineup.js';
+import { lineupNow } from '../lineup.js';
 import { games as nGames, recText, viewMinis, viewSides, winPct } from '../pstats.js';
 
 let allOpen = false;
@@ -53,7 +53,8 @@ export function statsSections(u, loc, who, view = 'online') {
   u = u || {};
   const rows = viewMinis(u, loc, view);
   const mp = miniPicks(rows);
-  const inRotation = (mp?.all || []).filter(r => lineupCanPlay(r.t))
+  const current = new Set(lineupNow().now);
+  const inRotation = (mp?.all || []).filter(r => current.has(r.t))
     .sort((a, b) => b.won / b.n - a.won / a.n || b.n - a.n || a.name.localeCompare(b.name));
   const v = statsView(u[PS_KEYS[view] || 'ps']);
   const tile = (label, r, sub) => (r ? `<div class="sttile"><small>${label}</small>${gameIcon(r.t)}<b>${esc(r.name)}</b><span>${sub(r)}</span></div>` : `<div class="sttile none"><small>${label}</small><b>–</b></div>`);

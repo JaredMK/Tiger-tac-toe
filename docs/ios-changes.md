@@ -1,6 +1,6 @@
 # Tic Tac Chaos iOS change log
 
-## 1.50.0 testing baseline
+## 1.51.0 testing baseline
 
 The last known iOS build was **1.45.0** from [`162f88d2`](https://github.com/JaredMK/Tiger-tac-toe/commit/162f88d2). The last version recorded as publicly available was **1.44.0**. Check App Store Connect before selecting the public notes. If the store is still on 1.44.0, include the earlier batch below as well. Its [source range](https://github.com/JaredMK/Tiger-tac-toe/compare/517330e5...162f88d2) uses the last repository revision before the 1.45 version bump as a proxy for the 1.44 archive.
 
@@ -12,6 +12,10 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Stats lineup filter | Coming Soon games remain excluded from All mini-games stats while their cards can still be playtested. Verify released games remain sorted by win percentage. Requires iOS rebuild. |
+| Treasure Keys match turns in 1.51.0 | New chests follow the main board’s turn order, including after a winning key. Test a Treasure-only board, alternating players, re-entry and real turn counts. First-picker setting remains for standalone practice. Older squares retain their saved behavior. Requires both clients on 1.51.0 and an iOS rebuild. |
+| Challenge availability errors | Selecting only games unavailable to the other account now explains the compatibility problem. Test Testing-only games versus a non-admin, then released games. Access rules stay enforced. Requires iOS rebuild. |
+| Mini-game frame spacing | Board, ?, and header instructions clear the colored game frame. Test Minus One keep prompt, both player colors and replay on short phones. Requires iOS rebuild. |
 | Minus One Hard randomness | Admin can set the chance Hard keeps a random revealed hand (0–100%, default 10). Test 0/10/100, both hand counts, Daily hidden keep/reopen and saved settings. Requires iOS rebuild. |
 | Red Light Green Light wake shadow | Admin can set wake-shadow strength from 0 (off) to 100 (original). Test a new square at 0, 50 and 100, live and replay; existing squares retain their saved setting. Requires iOS rebuild. |
 | Coming Soon lineup cards | Same size as regular cards, with Playtest on the back. Test dated/undated stickers, practice return and an ongoing match restored untouched. Requires iOS rebuild. |
@@ -93,6 +97,10 @@ Use a staging test match. After each move, return to the tic-tac-toe board. Chec
 
 | Area | Changes and what to test |
 |---|---|
+| Stats lineup filter | Coming Soon games remain excluded from All mini-games stats while their cards can still be playtested. Verify released games remain sorted by win percentage. Requires iOS rebuild. |
+| Treasure Keys match turns in 1.51.0 | New chests follow the main board’s turn order, including after a winning key. Test a Treasure-only board, alternating players, re-entry and real turn counts. First-picker setting remains for standalone practice. Older squares retain their saved behavior. Requires both clients on 1.51.0 and an iOS rebuild. |
+| Challenge availability errors | Selecting only games unavailable to the other account now explains the compatibility problem. Test Testing-only games versus a non-admin, then released games. Access rules stay enforced. Requires iOS rebuild. |
+| Mini-game frame spacing | Board, ?, and header instructions clear the colored game frame. Test Minus One keep prompt, both player colors and replay on short phones. Requires iOS rebuild. |
 | Minus One Hard randomness | Admin can set the chance Hard keeps a random revealed hand (0–100%, default 10). Test 0/10/100, both hand counts, Daily hidden keep/reopen and saved settings. Requires iOS rebuild. |
 | Red Light Green Light wake shadow | Admin can set wake-shadow strength from 0 (off) to 100 (original). Test a new square at 0, 50 and 100, live and replay; existing squares retain their saved setting. Requires iOS rebuild. |
 | Coming Soon lineup cards | Same size as regular cards, with Playtest on the back. Test dated/undated stickers, practice return and an ongoing match restored untouched. Requires iOS rebuild. |

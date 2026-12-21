@@ -90,7 +90,7 @@ export const goAgain = mini => tune(mini).again === 'on';
 // game's own TUNE is kept as the game has it (its label, range and group).
 export const AI_LEVELS_LIST = ['easy', 'normal', 'hard'];
 export const AI_GROUPS = { easy: 'Computer: Easy', normal: 'Computer: Normal', hard: 'Computer: Hard' };
-export const TUNE_GROUPS = ['Board', 'Rules', 'Timing', 'Legacy squares', 'Computer', AI_GROUPS.easy, AI_GROUPS.normal, AI_GROUPS.hard];
+export const TUNE_GROUPS = ['Board', 'Rules', 'Timing', 'Visual', 'Legacy squares', 'Computer', AI_GROUPS.easy, AI_GROUPS.normal, AI_GROUPS.hard];
 const LV_CAP = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 export const aiMissKey = level => 'aiMiss' + (LV_CAP[level] || 'Normal');
 export const aiThinkKey = level => 'aiThink' + (LV_CAP[level] || 'Normal');

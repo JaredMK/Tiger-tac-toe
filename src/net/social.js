@@ -27,6 +27,7 @@ export const REPORT_WHY = [['name', 'Offensive name'], ['harassment', 'Harassmen
 const WHY = {
   blocked: n => `${n} isn't taking challenges from you.`, none: n => `${n} isn't taking challenges right now.`, friends: n => `${n} only takes challenges from friends.`,
   many: () => 'You have too many challenges waiting. Cancel one first.', few: () => 'Pick at least 9 mini-games.', dmax: () => 'Too many daily games are running. Finish one first.', update: () => 'Update the game to play daily games.', missing: () => 'This player no longer exists.', rate: () => 'Slow down a moment and try again.',
+  games: () => 'None of the selected mini-games are available to both players. Choose other games or update both apps, then send a new challenge.',
 };
 const blank = () => ({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {}, privacy: 'everyone', notify: {} });
 export let social = blank();

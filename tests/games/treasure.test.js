@@ -25,24 +25,24 @@ test('treasure: keyed permutation, deterministic draws, private answer and prize
   assert.deepEqual(m, fresh());
   assert.notDeepEqual(m.order, fresh({}, 'new-chest').order);
   assert.deepEqual(R.secret(m), { answer: m.answer, prize: m.prize });
-  assert.deepEqual(view, { type: 'treasure', order: m.order, next: 'X', used: [], last: null });
+  assert.deepEqual(view, { type: 'treasure', v: 2, order: m.order, next: 'X', used: [], last: null });
   const m2 = { ...structuredClone(m), answer: wrong(m), prize: 'meteor' };
   assert.deepEqual(E.publicMini(m2, 'O'), view);
   const key = m.order.find(k => k !== m.answer && k !== m2.answer);
   assert.ok(play(m, key).ok && play(m2, key).ok);
   assert.deepEqual(E.publicMini(m), E.publicMini(m2), 'nothing about a miss depends on the hidden key or prize');
-  assert.ok(!E.canMove(m, 'X') && E.canMove(m, 'O'));
+  assert.ok(E.canMove(m, 'X') && E.canMove(m, 'O'), 'either side may return on its actual match turn');
   assert.equal(m.last.prize, null);
   assert.equal(m.last.t.result - m.last.t.insert, 1000);
 });
-test('treasure: invalid picks and attempts out of turn are refused without changing the board', () => {
+test('treasure: invalid picks and invalid players are refused without changing the board', () => {
   const m = fresh(), miss = wrong(m);
   assert.ok(play(m, miss).ok);
   const copy = structuredClone(m);
   for (const bad of [miss, '0', -1, 10, 1.5, null, undefined, 'auto', true, [m.answer], { key: m.answer, prize: 'meteor' }]) {
     assert.equal(play(m, bad).ok, false);
   }
-  assert.equal(play(m, m.answer, 'X').ok, false);
+  assert.equal(play(m, m.answer, 'Z').ok, false);
   assert.equal(play(E.publicMini(m), m.answer).ok, false);
   assert.deepEqual(m, copy);
 });
@@ -147,4 +147,75 @@ test('treasure: random-first Practice starts and restarts on the designated side
     }
   } finally { E.setTune('treasure', null); }
   for (const sides of [starts, resets]) assert.deepEqual(sides, new Set(['X', 'O']));
+});
+
+test('treasure: new chests follow the match turn; old chests retain picker rules and version gate', () => {
+  const m = fresh(), old = structuredClone(m);
+  delete old.v;
+  assert.ok(E.canMove(m, 'X') && E.canMove(m, 'O'));
+  assert.ok(E.canMove(old, 'X') && !E.canMove(old, 'O'));
+  assert.equal(play(old, old.answer, 'O').ok, false);
+  assert.ok(!Object.hasOwn(E.publicMini(old), 'v'));
+  const min = E.minVersionOf('treasure'), [major, minor] = min.split('.').map(Number);
+  assert.equal(E.clientHas({ v: min, p: 'ios' }, 'treasure'), true);
+  assert.equal(E.clientHas({ v: `${major}.${minor - 1}.0`, p: 'ios' }, 'treasure'), false);
+});
+test('treasure: winning counts one turn and passes on all-chest and mixed boards, locally and online', () => {
+  for (const mixed of [false, true]) for (const p of ['X', 'O']) for (const online of [false, true]) {
+    const rng = E.makeRng('claim-turn'), st = E.newMatch(rng, { games: ['treasure'] });
+    if (mixed) st.squares[1].mini = E.newMini('ttt', rng);
+    st.turn = p;
+    const m = st.squares[0].mini, next = p === 'X' ? 'O' : 'X';
+    if (online) {
+      const r = E.applyOnlineMove(E.matchRecord(st), p, 0, m.answer, rng);
+      assert.equal(r.ok, true);
+      assert.equal(r.rec.state.turn, next);
+      assert.equal(r.rec.state.moves, 1);
+      assert.equal(r.rec.state.squares[0].owner, p);
+      assert.equal(r.entries[0].pass, null);
+      assert.equal(r.rec.state.sqlog[0][p], 1);
+    } else {
+      const r = E.playMove(st, 0, m.answer, rng);
+      assert.equal(r.ok, true);
+      assert.equal(r.flash.kind, 'claim');
+      assert.equal(r.flash.pass, null);
+      assert.equal(r.flash.next, next);
+      assert.equal(st.moves, 1);
+      assert.equal(st.squares[0].mv[p], 1);
+      E.endFlash(st, false);
+      assert.equal(st.turn, next);
+      assert.equal(st.screen, 'board');
+    }
+  }
+});
+test('treasure: a player can revisit a chest after the opponent plays elsewhere', () => {
+  const rng = E.makeRng('return-chest'), st = E.newMatch(rng, { games: ['treasure'] });
+  st.squares[1].mini = E.newMini('ttt', rng);
+  const m = st.squares[0].mini;
+  assert.ok(E.playMove(st, 0, wrong(m), rng).ok); E.endFlash(st, false);
+  assert.equal(st.turn, 'O');
+  assert.ok(E.playMove(st, 1, 0, rng).ok); E.endFlash(st, false);
+  assert.equal(st.turn, 'X');
+  assert.equal(m.next, 'O', 'standalone picker hint must not block a real match turn');
+  assert.ok(E.playMove(st, 0, m.answer, rng).ok); E.endFlash(st, false);
+  assert.equal(st.turn, 'O');
+  assert.equal(st.squares[0].owner, 'X');
+  assert.equal(st.moves, 3);
+});
+test('treasure: draw resets and last-key automatic opening also consume the mover’s turn', () => {
+  for (const last of ['draw', 'open']) {
+    const rng = E.makeRng('last-turn'), st = E.newMatch(rng, { games: ['treasure'] });
+    const m = st.squares[0].mini = fresh({ keys: 4, last });
+    m.used = m.order.filter(k => k !== m.answer).slice(0, 2);
+    const r = E.playMove(st, 0, wrong(m), rng);
+    assert.equal(r.ok, true);
+    assert.equal(r.flash.kind, last === 'draw' ? 'draw' : 'claim');
+    assert.equal(r.flash.pass, null);
+    assert.equal(r.flash.next, 'O');
+    assert.equal(st.moves, 1);
+    if (last === 'open') assert.equal(st.squares[0].owner, 'O');
+    else assert.equal(st.squares[0].mini.used.length, 0);
+    E.endFlash(st, false);
+    assert.equal(st.turn, 'O');
+  }
 });

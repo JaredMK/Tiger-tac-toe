@@ -207,7 +207,7 @@ svg text { text-rendering: geometricPrecision; }   /* laid out at its true size,
 
 /* ---------- zoomed mini-game ---------- */
 .mini {
-  --gh: calc(var(--vh) - var(--hdr) - var(--bar) - var(--rxh) - 2 * var(--pad) - var(--sat) - var(--sab));
+  --gh: calc(var(--vh) - var(--hdr) - var(--bar) - var(--mini-frame-gap, 0px) - var(--rxh) - 2 * var(--pad) - var(--sat) - var(--sab));
   --g: min(var(--gw), var(--gh));
 }
 .bar { flex: none; height: var(--bar); width: 100%; display: flex; align-items: center; gap: 12px; }

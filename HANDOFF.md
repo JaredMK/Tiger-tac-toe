@@ -52,7 +52,7 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
 - Jared builds on his Mac: `npm run ios:update -- staging` (test what staging has) or `npm run ios:update -- production`
   (only after a release), then Run in Xcode. Archive/upload to the App Store is **Jared's call only**; never do it unasked.
 - App Store: 1.44.0 is live. 1.45.0 was built from production 162f88d and (re)submitted by Jared; ask him for its status.
-- **Next iOS version: 1.50.0.** `CLIENT_VERSION` and Xcode's `MARKETING_VERSION` match the new Minus One and Blocks move/state eligibility threshold.
+- **Next iOS version: 1.51.0.** `CLIENT_VERSION` and Xcode's `MARKETING_VERSION` match the new Treasure Keys turn-order eligibility threshold.
 - Keep [the running iOS change log](docs/ios-changes.md) current alongside the dated log below. It groups changes since the last known build, gives test steps, and has a draft for App Store Connect.
 
 ## Current state (2026-12-18)
@@ -195,3 +195,13 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-21 | (this commit) | Added Red Light Green Light wake-shadow strength in Admin, 0 disables it and 100 keeps the original appearance. Test new squares at 0/50/100 in live/replay and saved-square consistency; eye timing, sounds and catch rules stay unchanged | yes
 
 - 2026-12-21 | (this commit) | Added Minus One Hard random-keep chance in Admin (0–100%, default 10). Test 0 calculated mix, 100 uniform revealed-hand keep, intermediate probability, two/three hands and server-hidden keep; new squares retain their saved value | yes
+
+- 2026-12-21 | (this commit) | Added clearance between the mini-game frame and Board/? buttons and instruction text. Test Minus One keep prompt, both player colors and replay at short phone sizes with all controls fitting | yes
+
+- 2026-12-21 | (this commit) | Added a clear challenge error when no selected mini-games can be played by both accounts, replacing the misleading closed-invitation message. Test Testing-only admin-to-non-admin challenge refusal, then compatible released games; access restrictions remain enforced | yes
+
+- 2026-12-21 | (this commit) | New Treasure Keys chests follow match turns so winning one cannot force the other player to be skipped on a Treasure-only board. First-picker applies to standalone practice. Test claims, counts, repeated entry and legacy squares; 1.51.0 client gate | yes
+
+- 2026-12-21 | (this commit) | Registered Visual as a standard tuning group so the Red Light wake-shadow control passes registry validation and stays ordered after Timing. Test Admin Visual group, Save and Reset | yes
+
+- 2026-12-21 | (this commit) | Corrected the current-lineup Stats filter after Coming Soon playtests were enabled. Test Coming Soon remains playtestable but absent from All mini-games stats until released | yes

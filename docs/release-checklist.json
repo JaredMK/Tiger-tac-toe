@@ -142,6 +142,16 @@
           "id": "minusone-hard-random-keep",
           "title": "Minus One · Hard random-hand percentage",
           "steps": "In Admin > Minus One > Computer: Hard set random-hand chance to 0, 10 and 100, Save and start a new square each time. At 0 it uses the calculated mix; at 100 it can keep any of its revealed hands, including a strategically weaker hand. Check two/three-hand variants, no unavailable signs, unchanged Easy/Normal behavior, and Daily reopen/replay with the computer keep hidden until your choice. Verify an existing square keeps its saved setting."
+        },
+        {
+          "id": "minigame-frame-header-clearance",
+          "title": "Mini-game frame · header and instructions stay clear",
+          "steps": "Open Minus One and reach Choose one hand to keep. On a small phone verify the colored frame stays clear of that instruction, the Board button and the ? button including their shadows. Repeat with both player colors, another game and an opponent replay. Confirm the game and bottom controls still fit without scrolling."
+        },
+        {
+          "id": "treasure-match-turn-151",
+          "title": "Treasure Keys · square wins pass the match turn (1.51.0)",
+          "steps": "With both clients on 1.51.0, start a new Treasure-only match. Win a square and confirm it counts one move and passes the next board turn to the opponent, who can enter any unclaimed chest. Test X and O wins, wrong keys, draw/reset, last-key auto-open and same-player re-entry on a later legal board turn. In standalone practice verify first-picker and alternating picks remain. Check old squares retain their saved rules and older clients cannot be dealt new v2 chests."
         }
       ]
     },
@@ -422,6 +432,11 @@
           "id": "lineup-coming-soon-card-size",
           "title": "Coming Soon · same card size",
           "steps": "Compare Coming Soon cards with the regular lineup on small and large phones. Confirm matching width and height, readable date stickers, no layout shift when flipping, and no Playtest control showing through the front."
+        },
+        {
+          "id": "stats-current-lineup-after-soon-playtest",
+          "title": "Stats · Coming Soon playtests stay out of lineup stats",
+          "steps": "Mark a previously played game Coming Soon but not released. Confirm its card offers Playtest, while All mini-games stats still hides it until it joins the current lineup. Confirm current games remain sorted by win percentage."
         }
       ]
     },
@@ -512,6 +527,16 @@
           "id": "admin-game-stats-fixed-name",
           "title": "Game Stats · frozen game-name column",
           "steps": "On a narrow phone scroll both Game quality and Compare the games horizontally. Confirm the game name, heading and filter remain visible while other columns move. Sort, filter and export CSV and verify the correct game stays aligned with its numbers."
+        },
+        {
+          "id": "challenge-no-compatible-games-message",
+          "title": "Challenges · explain unavailable selected games",
+          "steps": "On staging send a challenge selecting only Testing games from an admin to a non-admin and accept it. Confirm no match starts, the message explains that none of the selected mini-games are available to both players, and it does not falsely say the invitation expired. Then choose released compatible games and confirm acceptance creates one match. Check older-client compatibility failures are also explained clearly."
+        },
+        {
+          "id": "admin-visual-settings-group",
+          "title": "Admin · Visual game settings group",
+          "steps": "Open Red Light Green Light settings. Confirm Visual follows Timing, the wake-shadow control is present, Save keeps 0, and Reset restores the default. Verify the difficulty presets preserve a custom shadow value."
         }
       ]
     },

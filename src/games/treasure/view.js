@@ -88,10 +88,11 @@ export function screen(sq, f, d, m, view, locked, a, anim, won, wk, fresh, turn)
   // A draw has already dealt a fresh chest. Animate the outgoing rack.
   if (a?.drawn) m = a.drawn;
   const l = a?.treasure || d?.treasure || (view && m.last?.prize ? m.last : null), moving = !!a?.treasure && !REDUCED;
-  const waiting = !l && m.next && (turn !== m.next || (state.online && state.online.me !== m.next));
+  const next = m.v >= 2 ? turn : m.next;
+  const waiting = !l && next && (turn !== next || (state.online && state.online.me !== next));
   const n = m.order.length - m.used.length + (moving ? 1 : 0), heat = (m.order.length - n) / (m.order.length - 1);
   const t = l?.t, timing = t ? `--in:${t.insert}ms;--res:${t.result}ms;--open:${t.open}ms;` : '';
-  const title = waiting ? `${m.next} picks next` : `${n} keys left`;
+  const title = waiting ? `${next} picks next` : `${n} keys left`;
   const className = ['g-treasure', l ? moving ? 'moving' : 'still' : 'idle', l?.wrong || '', l?.prize ? 'opening' : '', l?.rare ? 'rare' : ''].join(' ');
   return `<div class="${className}" style="${timing}--heat:${Math.round(heat * 100)}%;--beat:${Math.round(2600 - 1950 * heat)}ms;--shake:${(1 + 4 * heat).toFixed(2)}deg">
     ${cavern()}<div class="tkshelf"></div>

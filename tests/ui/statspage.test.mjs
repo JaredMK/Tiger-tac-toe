@@ -45,6 +45,7 @@ test('someone else\'s stats page: games against people alone, the mini-games pic
 });
 test('All mini-games ranks current-lineup results by win percentage', async t => {
   const R = await import('../../src/net/releases.js');
+  const LU = await import('../../src/ui/lineup.js');
   t.after(() => { SP.resetStatsPage(); R.setReleases({}); });
   const stats = { minis: { ...user.minis, dominoes: { won: 6, lost: 0 }, coins: { won: 1, lost: 2 } } };
   const list = () => SP.statsSections(stats, null, 'You').match(/<div class="stlist">(.*?)<h3/s)?.[1] || '';
@@ -52,6 +53,7 @@ test('All mini-games ranks current-lineup results by win percentage', async t =>
   SP.resetStatsPage();
   SP.toggleAllMinis();
   R.setReleases({ c4: false, dominoes: false, soon: { dominoes: true } });
+  assert.equal(LU.lineupCanPlay('dominoes'), true, 'Coming Soon can be playtested without joining current-lineup stats');
   assert.deepEqual(names(list()), ['Higher/Lower', 'Tic-Tac-Toe', 'Coin Flip']);
   assert.match(SP.statsSections(stats, null, 'You'), /All mini-games \(3\)/);
   R.setReleases({ c4: true, dominoes: false, platform: { web: { hilo: false } } });

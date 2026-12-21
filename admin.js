@@ -1198,7 +1198,7 @@ function testPlay(t) {
 // server and the copy to production read). One Save and one Reset to defaults cover the whole page; Test play opens the
 // game alone in a new tab with the page's values, saved or not. (This took over Mini-game Settings and Releases, November 2026.) ----------
 const CATS = [['luck', 'Luck'], ['skill', 'Skill'], ['brain', 'Brain']];
-const TGROUPS = ['Board', 'Rules', 'Timing', 'Legacy squares', 'Computer', 'Computer: Easy', 'Computer: Normal', 'Computer: Hard'];   // (core/tune.js TUNE_GROUPS: a game's own groups, e.g. Shell Game's Level 1-5, come after Timing; then Computer, what the levels share, and the per-level groups in Easy, Normal, Hard order)
+const TGROUPS = ['Board', 'Rules', 'Timing', 'Visual', 'Legacy squares', 'Computer', 'Computer: Easy', 'Computer: Normal', 'Computer: Hard'];   // (core/tune.js TUNE_GROUPS: a game's own groups, e.g. Shell Game's Level 1-5, come after Timing; then Computer, what the levels share, and the per-level groups in Easy, Normal, Hard order)
 let META = {}, TUNE = null, CLIENT = null, RACE = null;      // each game's meta.js; core/tune.js (tuneValue, tuneNorm); core/client.js (versions); core/race.js (RACE_TYPES)
 let GCORE = null;
 async function loadMetas() {

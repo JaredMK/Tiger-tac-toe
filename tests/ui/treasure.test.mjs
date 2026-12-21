@@ -31,7 +31,11 @@ test('Every pick has the same layout regardless of the unrevealed prize and answ
   const html = render(m);
   assert.equal(html, render({ ...m, prize: 'steak', answer: (m.answer + 1) % 10 }));
   assert.equal((html.match(/data-act="move"/g) || []).length, 10);
-  const waiting = render(m, null, 'O');
+  const onOTurn = render(m, null, 'O');
+  assert.doesNotMatch(onOTurn, /X picks next/);
+  assert.equal((onOTurn.match(/ disabled/g) || []).length, 0, 'the current match player can choose a new chest');
+  const old = { ...m }; delete old.v;
+  const waiting = render(old, null, 'O');
   assert.match(waiting, /X picks next/);
   assert.equal((waiting.match(/ disabled/g) || []).length, 10);
   const wrong = tryKey(m, m.order.find(k => k !== m.answer));

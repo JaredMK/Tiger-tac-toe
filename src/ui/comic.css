@@ -88,6 +88,10 @@ main.board-scr::before, main.scr.mini::before { content: ''; position: absolute;
 .rxdock .rbtn:active, .rxdock .rbtn.cool { transform: skew(var(--cc-skew)) translate(3px, 3px); box-shadow: var(--cc-sh-in); }
 
 /* the mini-game frame: Board and "?" are skewed panels, the name a flat caption, the game on a raised cream page */
+/* The outward colour ring and button shadows need real space below the header,
+   including when a held-turn instruction wraps. The game's --gh deducts this gap too. */
+main.scr.mini:not(.screplay) { --mini-frame-gap: 16px; }
+main.scr.mini:not(.screplay) > .bar { height: calc(var(--bar) + var(--mini-frame-gap)); padding-bottom: var(--mini-frame-gap); }
 main.scr.mini > .bar .back { border: 3px solid var(--ink) !important; border-radius: 2px !important; background: #fff; box-shadow: var(--cc-sh) !important; transform: skew(var(--cc-skew));
   font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding-top: 3px; margin-right: 4px; transition: transform .07s, box-shadow .07s; }
 main.scr.mini > .bar .back:active:not(:disabled) { transform: skew(var(--cc-skew)) translate(3px, 3px) !important; box-shadow: var(--cc-sh-in) !important; }

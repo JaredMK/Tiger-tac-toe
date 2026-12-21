@@ -838,7 +838,7 @@ Lineup card: Dig for buried treasure. Each dig tells you how close you are. Dig 
 
 ## Treasure Keys [treasure]
 Category: More luck
-Play: {firstText} Take turns trying one of {keys} keys. Tap a key to try it. A wrong key breaks.
+Play: On your turn, tap one of {keys} keys to try it. A wrong key breaks. Trying a key uses your turn, whether it opens the chest or not.
 Win: Find the one key that opens the chest. {lastText}
 Lineup card: One key opens the chest. Each wrong key disappears. Who will get the treasure?
 

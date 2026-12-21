@@ -14,7 +14,7 @@ export function create(type, rng) {
   const next = c.first === 'random' && rng() < .5 ? 'O' : 'X';
   const answer = pick(order, rng), rare = rng() < .02;
   const prize = pick(PRIZES.filter(x => !!x.rare === rare && (c.pool === 'all' || !x.silly)), rng).id;
-  return { type, order, used: [], next, last: null, answer, prize };
+  return { type, v: 2, order, used: [], next, last: null, answer, prize };
 }
 export function secret(m) {
   return m.answer == null ? null : { answer: m.answer, prize: m.prize };
@@ -22,9 +22,12 @@ export function secret(m) {
 export function hide(m) { delete m.answer; delete m.prize; }
 export function publicView(m) {
   const { type, order, used, next, last } = m;
-  return { type, order: order.slice(), used: used.slice(), next, last: last ? { ...last, t: { ...last.t } } : null };
+  return { type, ...(m.v ? { v: m.v } : {}), order: order.slice(), used: used.slice(), next, last: last ? { ...last, t: { ...last.t } } : null };
 }
-export const canMove = (m, p) => m.next === p;
+// In a match, the board owns the turn. A chest must not reserve untouched
+// squares for X or require the opponent to visit this chest between our turns.
+// `next` still selects the first player and alternation in standalone Practice.
+export const canMove = (m, p) => m.v >= 2 ? (p === 'X' || p === 'O') && m.next != null : m.next === p;
 export function randomMove(m, p, rng) {
   if (!canMove(m, p)) return null;
   return pick(m.order.filter(k => !m.used.includes(k)), needRng(rng));

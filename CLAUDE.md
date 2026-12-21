@@ -328,3 +328,13 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Red Light Green Light’s Visual settings include wake-shadow strength (0–100%, default 100, 0 disables the edge darkening). It is saved with each square’s tune values and scales only the visual wake shadow in live play and replay. Difficulty presets preserve the choice. Eyes, wake timing, sound and catch rules do not change.
 
 - Minus One has a Hard random-keep chance under Computer: Hard (`hardRandom`, 0–100%, default 10). On Hard, that percentage of keep decisions use a uniform random hand from the computer’s revealed set; the rest use the existing calculated mix. The setting does not alter the initial throw or Easy/Normal. The house still commits the keep before the player chooses, and each square snapshots the setting.
+
+- The mini-game header reserves clearance for the colored frame’s outer ring and the Board/? panels’ shadows. Header instructions, including Minus One’s keep prompt, must stay above the frame; game-height calculations must match the reserved space so bottom controls remain on screen.
+
+- A challenge refused with `games` explains that no selected mini-games are available to both players and suggests choosing other games or updating the apps. Never present this as an expired invitation, and never bypass admin/release/client-version gates to start the match.
+
+- New Treasure Keys squares (v2, minVersion 1.51.0) follow the main board’s actual mover rather than enforcing a separate alternating picker per chest. This prevents untouched X-first chests making O lose their turn after X claims a square. Standalone practice retains the first-picker/alternation setting through mini.next. Legacy squares keep their original picker gate.
+
+- Visual is a standard tuning group after Timing, shared by the registry validator and Admin settings ordering.
+
+- All mini-games stats uses the actual in-rotation lineup, not the broader lineup playtest eligibility that includes Coming Soon.
