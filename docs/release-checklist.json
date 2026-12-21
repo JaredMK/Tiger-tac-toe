@@ -223,6 +223,11 @@
             "Play a whole square: it should usually take 3 to 6 of your turns.",
             "Check the board, Hold, Next, End turn and Drop all fit with no scrolling on your iPhone."
           ]
+        },
+        {
+          "id": "wall-race-wall-confirm",
+          "title": "Wall Race: wall preview and Place wall",
+          "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your colour shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640."
         }
       ]
     },
@@ -548,6 +553,11 @@
           "id": "stats-current-lineup-after-soon-playtest",
           "title": "Stats · Coming Soon playtests stay out of lineup stats",
           "steps": "Mark a previously played game Coming Soon but not released. Confirm its card offers Playtest, while All mini-games stats still hides it until it joins the current lineup. Confirm current games remain sorted by win percentage."
+        },
+        {
+          "id": "music-chaos-bounce",
+          "title": "Background music (Chaos Bounce)",
+          "steps": "Tap once on the main menu and check the Chaos Bounce loop starts quietly under the game's sounds. Open a mini-game square: the drums drop out and the tune goes muffled and quieter; back on the board it opens up again, never restarting. Open Rhythm Tap or Echo: no music while in it. Settings → Music Off stops it and On brings it back; Sound Off silences it too; it stops when the app goes to the background."
         }
       ]
     },

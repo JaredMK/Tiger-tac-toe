@@ -1,4 +1,5 @@
 // Rendering: everything drawn from state, kept in place (no element is replaced when it need not be).
+import { musicSync } from '../audio/music.js';
 import { settleTurn } from '../core/board.js';
 import { syncFriendSearch } from '../net/social.js';
 import { room, net } from '../net/room.js';
@@ -74,6 +75,7 @@ export function render() {
       try { renderNow(); renderFails = 0; } catch (e2) { renderFails++; fallback(e2); }
     } else fallback(e);
   } finally { rendering = 0; }
+  try { musicSync(); } catch (e) { /* (the music follows the screen: never what breaks a render) */ }   // board or square (audio/music.js)
   try { liveNote(); } catch (e) { /* (the live layer is a nicety: never what breaks a render) */ }   // this phone's open square, for the other side (net/live.js)
 }
 function fallback(e) {
