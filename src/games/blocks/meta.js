@@ -14,11 +14,12 @@ export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 // Battle uses its own pieces-per-turn setting. Saved old squares retain the legacy line-race settings.
 export const AI_LEVELS = { think: { normal: 150, hard: 300 } };
 export const TUNE = [
-  { k: 'battlePieces', label: 'Pieces per battle turn', def: 5, min: 1, max: 6, step: 1, group: 'Rules' },
+  { k: 'battlePieces', label: 'Pieces per battle turn', def: 3, min: 1, max: 6, step: 1, group: 'Rules' },
   { k: 'pieces', label: 'Pieces a turn (old line-race squares)', def: 3, min: 1, max: 6, step: 1, group: 'Legacy squares' },
   { k: 'lines', label: 'Rows to take an old square', def: 4, min: 1, max: 10, step: 1, group: 'Legacy squares' },
-  { k: 'cols', label: 'Board width', def: 6, min: 4, max: 8, step: 1, group: 'Board' },
-  { k: 'battleRows', label: 'Battle board height', def: 14, min: 8, max: 20, step: 1, group: 'Board' },
+  { k: 'battleCols', label: 'Battle board width', def: 7, min: 4, max: 8, step: 1, group: 'Board' },
+  { k: 'cols', label: 'Board width (old line-race squares)', def: 6, min: 4, max: 8, step: 1, group: 'Legacy squares' },
+  { k: 'battleRows', label: 'Battle board height', def: 16, min: 8, max: 20, step: 1, group: 'Board' },
   { k: 'rows', label: 'Board height (old line-race squares)', def: 8, min: 5, max: 10, step: 1, group: 'Legacy squares' },
   { k: 'even', label: 'Equal turns (the other player answers; fewer pieces wins)', def: 'on', opts: ['on', 'off'], group: 'Legacy squares' },
   { k: 'junk', label: 'Junk rows sent to the other player', def: 'off', opts: ['off', 'on'], group: 'Legacy squares' },

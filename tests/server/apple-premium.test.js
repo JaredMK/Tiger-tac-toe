@@ -158,6 +158,8 @@ test('checkout requires login, visibility and a fresh eligibility check, restore
   await assert.rejects(api.verify(monthly(randomUUID()), 'blocked'), { code: 'resource-exhausted' });
   assert.deepEqual(await api.account(req()), { appAccountToken: null });
   await assert.rejects(api.token(), { code: 'permission-denied' });
+  const tester = { auth: { uid: 'tester', token: { premiumTester: true } }, data: { purchase: true } };   // a sandbox account: checkout while hidden, never admin
+  assert.equal(typeof (await api.account(tester)).appAccountToken, 'string');
   await assert.rejects(api.token('early', true), { code: 'already-exists' });
   assert.equal(api.values['premium/early'].via, 'early');
   assert.equal(api.values['applePremium/accounts/early'], undefined);

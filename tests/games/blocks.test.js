@@ -6,6 +6,10 @@ const E = require('../engine.js');
 const R = require('../../src/games/blocks/rules.js');
 const M = require('../../src/games/blocks/meta.js');
 
+// The rules tests below were written on the five-piece 6x14 battle (the defaults until 21 December 2026); they keep it
+// so their hand-built boards stand. The current defaults are checked where noted, with the tuning cleared.
+const PACE = { battleCols: 6, battleRows: 14, battlePieces: 5 };
+E.setTune('blocks', PACE);
 const rows = (...r) => r.reverse().map(s => s.split('').map(ch => (ch === '.' ? 0 : 1)));   // a grid written top row first
 const oldBoard = m => { m.rows = 8; m.grid.X = m.grid.X.slice(0, 8); m.grid.O = m.grid.O.slice(0, 8); return m; };
 const v1 = m => { delete m.v; return oldBoard(m); };
@@ -18,9 +22,9 @@ test('blocks: Admin only, brain; allowed in Find Match (the server makes the sam
   assert.deepEqual([M.release, M.category, M.placeholder, !!M.realTime], ['admin', 'brain', false, false]);
   assert.ok(E.versionOk(M.minVersion));
   assert.ok(!E.FIND_MATCH_HOLD.includes('blocks'));
-  assert.deepEqual(E.gameFields('blocks').map(f => f.k), ['battlePieces', 'pieces', 'lines', 'cols', 'battleRows', 'rows', 'even', 'junk', 'aiLookEasy', 'aiLookNormal', 'aiLookHard', 'aiLooseEasy', 'aiLooseNormal', 'aiLooseHard', 'aiShareEasy', 'aiShareNormal', 'aiShareHard']);
-  const m = E.newMini('blocks', E.makeRng('a')), c = R.blocksCfg(m);
-  assert.deepEqual([m.cols, m.rows, c.lines, c.pieces, c.junk, c.even, E.secretOf(m)], [6, 14, 4, 5, true, false, null]);
+  assert.deepEqual(E.gameFields('blocks').map(f => f.k), ['battlePieces', 'pieces', 'lines', 'battleCols', 'cols', 'battleRows', 'rows', 'even', 'junk', 'aiLookEasy', 'aiLookNormal', 'aiLookHard', 'aiLooseEasy', 'aiLooseNormal', 'aiLooseHard', 'aiShareEasy', 'aiShareNormal', 'aiShareHard']);
+  E.setTune('blocks', null); const m = E.newMini('blocks', E.makeRng('a')), c = R.blocksCfg(m); E.setTune('blocks', PACE);
+  assert.deepEqual([m.cols, m.rows, c.lines, c.pieces, c.junk, c.even, E.secretOf(m)], [7, 16, 4, 3, true, false, null], 'the battle defaults: 3 pieces a turn on 7 by 16');
   assert.equal(m.v, 4, 'dealt with the seven tetrominoes');
   assert.deepEqual(R.KINDS.slice(4).map(k => [k.id, k.rot.length, k.rot[0].length]), [['I', 2, 4], ['O', 1, 4], ['T', 4, 4], ['S', 2, 4], ['Z', 2, 4], ['J', 4, 4], ['L', 4, 4]]);
   for (const k of R.KINDS.slice(4)) for (const rot of k.rot) { assert.equal(new Set(rot.map(q => q.join())).size, 4); assert.equal(Math.min(...rot.map(q => q[0])), 0); assert.equal(Math.min(...rot.map(q => q[1])), 0); }
@@ -46,7 +50,7 @@ test('blocks: a piece falls straight down and rests on what is there; a full row
 });
 
 test('blocks: three pieces a turn; rows count; first to 4 with equal turns off; the turn out of time ends where it stands', () => {
-  E.setTune('blocks', { even: 'off' });
+  E.setTune('blocks', { ...PACE, even: 'off' });
   try {
     const m = withKinds('X', [1, 1, 3]);                             // three in a line twice, then a square
     let r = E.applyMove(m, 'X', { r: 0, c: 0 }, E.makeRng('x'));
@@ -62,7 +66,7 @@ test('blocks: three pieces a turn; rows count; first to 4 with equal turns off; 
     const o = v1(E.newMini('blocks', E.makeRng('o'))); o.lines.O = 2; o.grid.O = pad(rows('#.....', '#.....', '#.....', '#.....', '#.....', '#.....', '#.....', '#.....'), 8);
     r = E.applyMove(o, 'O', { r: R.blockKind(o, 'O', 0) === 0 ? 1 : 0, c: 0 }, E.makeRng('x'));
     assert.deepEqual([r.note, !!r.again, o.lines.O, o.last.over, o.grid.O.flat().some(v => v), o.run], ['over', false, 1, true, false, null], 'the board filled: cleared, a row lost, the turn over');
-  } finally { E.setTune('blocks', null); }
+  } finally { E.setTune('blocks', PACE); }
 });
 
 test('blocks: equal turns: the first to move reaching the target is answered: fewer pieces wins, then the cleaner board, then a draw; unanswered, it is theirs', () => {
@@ -83,12 +87,12 @@ test('blocks: equal turns: the first to move reaching the target is answered: fe
 });
 
 test('blocks: junk rows; the computer by level; the flash; whole squares end', () => {
-  E.setTune('blocks', { junk: 'on' });
+  E.setTune('blocks', { ...PACE, junk: 'on' });
   try {
     const m = withKinds('X', [3]); m.grid.X[0] = [0, 0, 1, 1, 1, 1]; m.grid.X[1] = [0, 0, 1, 1, 1, 1]; m.grid.O[0] = [1, 0, 0, 0, 0, 0];
     const r = E.applyMove(m, 'X', { r: 0, c: 0 }, E.makeRng('j'));
     assert.deepEqual([m.lines.X, m.last.junk, m.grid.O[0].filter(v => v === 9).length, m.grid.O[1].join(''), r.note], [2, 1, 5, '100000', 'line'], 'two rows with one piece: a junk row in under the other stack, one gap in it');
-  } finally { E.setTune('blocks', null); }
+  } finally { E.setTune('blocks', PACE); }
   const rowsOf = level => { let s = 0; for (let g = 0; g < 60; g++) { const m = v2(E.newMini('blocks', E.makeRng('q' + g))), rng = E.makeRng(level + g); for (let k = 0; k < 12; k++) { m.final = null; m.lines.X = Math.min(m.lines.X, 3); const before = m.lines.X; E.applyMove(m, 'X', E.localBest(E.publicMini(m), 'X', rng, {}, { level }).move, rng); s += Math.max(0, m.lines.X - before); } } return s / 60; };
   const e = rowsOf('easy'), n = rowsOf('normal'), h = rowsOf('hard');
   assert.ok(e < n && n <= h + 0.3, `rows in 12 pieces: easy ${e.toFixed(2)} < normal ${n.toFixed(2)} <= hard ${h.toFixed(2)}`);
@@ -184,20 +188,20 @@ test('blocks battle: a full run releases the turn after its fifth piece and atta
   assert.equal(R.flashMs({ bd }, 0, false), R.BLOCKS.fall + R.BLOCKS.clear + R.BLOCKS.sink + R.BLOCKS.hold);
 });
 test('blocks battle: old saved tuning does not override new battle pacing, while explicit battle settings apply', () => {
-  E.setTune('blocks', { pieces: 1, rows: 5, lines: 1, junk: 'off', even: 'on' });
+  E.setTune('blocks', { pieces: 1, rows: 5, cols: 5, lines: 1, junk: 'off', even: 'on' });   // old saved tuning, no battle keys
   try {
     const m = E.newMini('blocks', E.makeRng('old-admin-settings'));
-    assert.equal(m.rows, 14); assert.equal(R.blocksCfg(m).pieces, 5);
-    assert.equal(m.grid.X.length, 14);
+    assert.equal(m.rows, 16); assert.equal(m.cols, 7); assert.equal(R.blocksCfg(m).pieces, 3);
+    assert.equal(m.grid.X.length, 16);
     m.v = 2; m.rows = 5; m.grid.X = m.grid.X.slice(0, 5); m.grid.O = m.grid.O.slice(0, 5);
     assert.equal(R.blocksCfg(m).pieces, 1); assert.equal(R.blocksCfg(m).lines, 1);
-  } finally { E.setTune('blocks', null); }
+  } finally { E.setTune('blocks', PACE); }
   E.setTune('blocks', { battlePieces: 4, battleRows: 20 });
   try {
     const m = E.newMini('blocks', E.makeRng('custom-battle'));
     assert.equal(m.rows, 20); assert.equal(R.blocksCfg(m).pieces, 4);
     assert.equal(m.grid.X.length, 20);
-  } finally { E.setTune('blocks', null); }
+  } finally { E.setTune('blocks', PACE); }
 });
 
 test('blocks hold: reserve, next queue, one swap per placement and unchanged five-piece budget', () => {

@@ -146,3 +146,7 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Daily game on the opponent's turn: leave it open for several minutes; the clock counts down and the phone should stay cool. Needs the next iOS build.
 - Treasure Keys: coins are gold, not O's yellow. Needs the next iOS build.
 - Still not done: iPhone 16 Pro sustained heat profile (`iphone-sustained-profile`) and every Apple sandbox purchase check.
+
+- Block Drop battles deal 3 pieces a turn on a 7 by 16 board (two junk rows a clear kept). Server deals take the new defaults with no build; the app's own vs Computer games need the iOS build. Squares dealt before keep their size. Test: item `block-drop-battle-tuned`.
+- Sandbox purchase accounts use a `premiumTester` claim instead of admin. The app needs the build to show Premium to them while it is Hidden. Test: item `sandbox-tester-not-admin`.
+- Server only, no build: weekly votes wait for Premium's launch; copy-settings skips `releases`.

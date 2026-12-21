@@ -13,7 +13,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const admin = require(path.join(__dirname, '..', 'functions', 'node_modules', 'firebase-admin'));
 
-const PATHS = ['releases', 'features',
+// No `releases` (Jared, 21 December 2026): staging has every game released for testing, so copying the release
+// switches would release them all in production. Releases are set in production on its own admin page.
+const PATHS = ['features',
   'config/tune', 'config/ai', 'config/anim', 'config/timer', 'config/wheels', 'config/pig', 'config/run', 'config/bulls', 'config/plinko',
   'config/oddone', 'config/headcount', 'config/flash', 'config/snapshot', 'config/skyhop', 'config/scoop', 'config/pinball',
   'config/roads', 'config/lineup', 'config/text',

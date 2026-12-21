@@ -1,6 +1,7 @@
 'use strict';
 
-// Creates a disposable staging admin for Apple sandbox testing while Premium is hidden.
+// Creates a disposable staging account for Apple sandbox testing while Premium is hidden. It carries the
+// premiumTester claim (Premium's screens and checkout while hidden), never admin: an admin could reach Compare environments.
 const { randomBytes } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -32,7 +33,7 @@ async function main(email) {
   if (Date.parse(user.metadata.creationTime) !== EARLY_CUTOFF) {
     throw new Error(`Firebase did not retain the cutoff timestamp. Test account ${uid} remains disabled.`);
   }
-  await auth.setCustomUserClaims(uid, { admin: true, staging: true });
+  await auth.setCustomUserClaims(uid, { premiumTester: true, staging: true });
   await auth.updateUser(uid, { disabled: false, password: randomBytes(32).toString('base64url') });
   console.log(`Staging test account ${uid} created. Use Forgot password on staging for ${email}, then choose a username.`);
 }

@@ -56,6 +56,7 @@ export function fetchStagingMode() {
   try { return fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(v => (v === 'open' ? 'open' : 'allowlist')).catch(() => 'allowlist'); } catch (e) { return Promise.resolve('allowlist'); }
 }
 const isAdmin = () => !!(acct && acct.admin);
+const isPremiumTester = () => !!(acct && acct.premiumTester);   // a staging sandbox account (scripts/seed-premium-sandbox.js): Premium while hidden, nothing else of the admin's
 // The games this player may see and play: the released ones (every one for the admin), less any the admin has switched
 // off for this platform (releases/platform/{p}/{type} false: core/client.js; the admin still sees them, to test).
 export const visibleTypes = () => { const r = nowReleases(); return allowedTypes(r, isAdmin()).filter(t => isAdmin() || !platformOff(t, r, PLATFORM)); };
@@ -96,10 +97,10 @@ export function setPremiumLive(on) {
   if (on === premiumLive) return;
   premiumLive = on;
   try { localStorage.setItem(PREM_KEY, on ? 'on' : 'off'); } catch (e) { /* this visit only */ }
-  if (!on && !isAdmin() && state.screen === 'premium') state.screen = 'menu';
+  if (!on && !isAdmin() && !isPremiumTester() && state.screen === 'premium') state.screen = 'menu';
   render();
 }
-export const premiumVisible = () => premiumLive || isAdmin();
+export const premiumVisible = () => premiumLive || isAdmin() || isPremiumTester();
 export const chaosReleased = () => SUPER_CHAOS_ENABLED && releases.superchaos === true;
 export const chaosVisible = () => SUPER_CHAOS_ENABLED && (isAdmin() || chaosReleased());
 // The game mode, Super Chaos or Classic: one choice for Play Local and the host's room, kept on this device. Super

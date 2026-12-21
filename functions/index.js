@@ -1806,7 +1806,7 @@ exports.voteCast = onCall(CALL, async req => {
 // switches in admin/scheduleLog as a release date's are). Last week's and this week's votes are looked at.
 async function applyVotes(t) {
   const sched = await voteSchedNow();
-  let n = 0;
+  let n = 0, launched;
   for (const wk of [E.weekAdd(E.lbWeek(t), -2), ...E.voteWeeks(t)]) {
     const ph = E.votePhase(wk, sched, t);
     if (ph === 'open') {
@@ -1816,6 +1816,11 @@ async function applyVotes(t) {
       continue;
     }
     if (ph !== 'closed' && ph !== 'live') continue;
+    // Jared (21 December 2026): a ballot decides nothing until Premium is launched. While features/premium is Hidden
+    // the sweep leaves a closed or due week alone (no result, no Coming soon or Leaving flags, no release switch);
+    // once launched, the next sweep settles it as usual.
+    if (launched === undefined) launched = (await db.ref('features/premium').get()).val() === true;
+    if (!launched) continue;
     const [planV, doneV] = await Promise.all([db.ref(`votes/${wk}`).get(), db.ref(`voteDone/${wk}`).get()]);
     const plan = E.votePlan(planV.val());
     if (!plan) continue;

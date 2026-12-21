@@ -70,7 +70,7 @@ export function blockGarbage(grid, holes, value = 30) {
   return { grid: next, over };
 }
 export function create(type, rng) {
-  const t = tuneLive(type), cols = t.cols, rows = t.battleRows, empty = () => Array.from({ length: rows }, () => Array(cols).fill(0));
+  const t = tuneLive(type), cols = t.battleCols, rows = t.battleRows, empty = () => Array.from({ length: rows }, () => Array(cols).fill(0));
   const seed = Math.floor(needRng(rng)() * 1e9), m = { type, v: 4, seed, sent: { X: 0, O: 0 }, over: null, cols, rows, grid: { X: empty(), O: empty() }, lines: { X: 0, O: 0 }, k: { X: 0, O: 0 }, turns: { X: 0, O: 0 }, run: null, final: null, last: null };
   m.current = { X: blockDraw(m, 'X', 0), O: blockDraw(m, 'O', 0) };
   m.next = { X: 1, O: 1 }; m.held = { X: null, O: null }; m.holdUsed = { X: false, O: false };

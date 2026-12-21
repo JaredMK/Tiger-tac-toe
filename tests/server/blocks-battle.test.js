@@ -10,10 +10,14 @@ function setup(top = false) {
   const full = E.fullState(E.newOnlineMatch({ timer: 'd1' }, rng, 'battleDaily', f.time));
   full.turn = 'X'; E.armClock(full, [], f.time);
   let m;
-  for (let k = 0; k < 1000; k++) {
-    m = E.newMini('blocks', E.makeRng('battle-server-' + k));
-    if (R.blockKind(m, 'X', 0) === 4) break;
-  }
+  // written on the five-piece 6x14 battle (the defaults until 21 December 2026); the square keeps it in mini.tune
+  E.setTune('blocks', { battleCols: 6, battleRows: 14, battlePieces: 5 });
+  try {
+    for (let k = 0; k < 1000; k++) {
+      m = E.newMini('blocks', E.makeRng('battle-server-' + k));
+      if (R.blockKind(m, 'X', 0) === 4) break;
+    }
+  } finally { E.setTune('blocks', null); }
   m.grid.X[0] = [0, 0, 0, 0, 1, 1];
   if (top) m.grid.O[m.rows - 1][5] = 1;
   full.squares[0].mini = m;

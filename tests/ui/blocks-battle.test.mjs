@@ -8,10 +8,10 @@ const V = await import('../../src/games/blocks/view.js');
 const { state } = await import('../../src/ui/app.js');
 const rng = () => E.makeRng('battle-ui');
 const draw = (m, f = null, view = false) => V.screen({mini:m},f,null,m,view,!!f,f,false,null,null,false,f?.by || 'X');
-test('battle shows both stack heights, junk sent and five remaining pieces without a line goal', () => {
+test('battle shows both stack heights, junk sent and the pieces left without a line goal', () => {
  const m=E.newMini('blocks',rng());m.v=3;m.sent={X:3,O:2};m.grid.O[0][0]=30;
  const h=draw(m);
- assert.match(h,/5 left/);assert.match(h,/Stack/);assert.match(h,/junk sent/);assert.match(h,/bdopponent/);
+ assert.match(h,/3 left/);assert.match(h,/Stack/);assert.match(h,/junk sent/);assert.match(h,/bdopponent/);
  assert.doesNotMatch(h,/of \d+ rows cleared|class="pips"|Take it/);
  const tile=V.miniature(m);assert.match(tile,/tbd-battle/);assert.match(tile,/stacks: X 0 high, O 1 high/);assert.doesNotMatch(tile,/tpip/);
 });

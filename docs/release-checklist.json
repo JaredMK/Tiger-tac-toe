@@ -212,6 +212,17 @@
           "id": "legacy-squares-admin-group",
           "title": "Older squares play on after updates",
           "steps": "In a match dealt before a game's update (Block Drop v2/v3, Mystery Face v1, Minus One shared, Treasure Keys v1, Blocks v1/v2), open the square on the new build. It keeps its original rules and finishes normally; only new deals use the new rules."
+        },
+        {
+          "id": "block-drop-battle-tuned",
+          "title": "Block Drop battles: 3 pieces a turn on a 7 by 16 board, two junk rows a clear",
+          "steps": [
+            "Admin: open Block Drop in a new vs Computer match (Normal).",
+            "Check the board is 7 columns wide and 16 rows high and the turn shows \"3 left\" before the first piece.",
+            "Clear a line: two junk rows rise under the computer's stack.",
+            "Play a whole square: it should usually take 3 to 6 of your turns.",
+            "Check the board, Hold, Next, End turn and Drop all fit with no scrolling on your iPhone."
+          ]
         }
       ]
     },
@@ -617,6 +628,23 @@
           "id": "minigame-audit-page-feedback",
           "title": "Mini-game audit page",
           "steps": "Open https://staging.tictacchaos.com/minigame-audit.html from the release checklist. All 130 games are listed with their evidence; the feedback controls save your choices without changing any game."
+        },
+        {
+          "id": "votes-wait-for-premium-launch",
+          "title": "Weekly votes decide nothing while Premium is Hidden",
+          "steps": [
+            "On staging admin Settings, leave Premium Hidden.",
+            "After a planned week's close time passes, open Weekly votes: no result, no Coming soon or Leaving soon flag, no release change.",
+            "Switch Premium to Launched: within a minute the closed week shows its result and flags."
+          ]
+        },
+        {
+          "id": "copy-settings-no-releases",
+          "title": "Copy settings to production no longer carries release switches",
+          "steps": [
+            "Only if you ever run the Copy settings workflow: its dry run lists no releases/ paths.",
+            "Production's released games stay as set on production's own admin page."
+          ]
         }
       ]
     },
@@ -793,6 +821,16 @@
           "id": "premium-manage-and-independent-admin-grants",
           "title": "Manage subscription and remove only an admin grant",
           "steps": "Open Premium settings as a monthly buyer, lifetime buyer and early lifetime member. Check the plan and restore/manage actions are appropriate. Add and remove only an admin grant on an early member and a paid member. Confirm their other valid source still grants access. Use Suspend PRO for the separate test that intentionally removes all privileges."
+        },
+        {
+          "id": "sandbox-tester-not-admin",
+          "title": "Sandbox test accounts see Premium without being admins",
+          "steps": [
+            "Create a fresh sandbox account with scripts/seed-premium-sandbox.js.",
+            "Sign in on staging: Premium shows in Settings and checkout works while Premium is Hidden.",
+            "Check the account has no admin page access and no admin-only games.",
+            "Accounts made by the old script still have admin: remove that claim or use fresh accounts."
+          ]
         }
       ]
     },

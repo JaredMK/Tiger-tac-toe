@@ -63,3 +63,11 @@ Pre-Codex (`162f88d`..`5b76e4e`, Claude's own): premium foundation, weekly votes
 
 - `node --test` on Red Light server and game (15/15), Treasure (18/18), clock/daily/turn UI (25/25), Mystery Face sim (2/2); the domain reviewers' focused runs (premium 29, reliability 33, votes/admin 173+, new games 102, blocks/faces/tiles 161: all passing).
 - Full `npm test` before pushing (result in the HANDOFF line for this change).
+
+## Decisions settled (21 December 2026)
+
+- D1: Jared kept two junk rows; defaults tuned to 3 pieces on 7x16 (4.0 turns each, first mover 47.6%).
+- D2: applyVotes now settles a week only once `features/premium` is launched.
+- D3: `releases` dropped from copy-settings `PATHS`. Compare environments can still copy a release switch if an admin ticks it by hand.
+- D4: sandbox accounts get `premiumTester` (Premium visible, checkout while hidden), never admin. Accounts made earlier still carry admin until removed.
+- D5: promoted IAP and offer codes stay off in App Store Connect (no code change).

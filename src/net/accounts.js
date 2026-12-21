@@ -167,7 +167,7 @@ export function onAuthUser(u, again) {
   if (uid) firstOver();                                              // (an account logged in on this phone: never the first visit's menu again, ui/onboard.js)
   const c = cachedMe(); if (c && c.uid !== uid) { cacheMe(null); clearStats(); }    // a guest or another account now: the cached one goes
   setTemplates(null);                                                // (another account, or a guest: the templates go with the one before)
-  if (uid) { const me = acct; u.getIdTokenResult(true).then(r => { if (acct === me && r && r.claims && r.claims.admin === true) { me.admin = true; listenTemplates(uid); ownerAuto(); render(); } }).catch(() => {}); }   // the admin flag: admin-only games show, and the admin's game templates are read
+  if (uid) { const me = acct; u.getIdTokenResult(true).then(r => { if (acct === me && r && r.claims) { if (r.claims.admin === true) { me.admin = true; listenTemplates(uid); ownerAuto(); render(); } else if (r.claims.premiumTester === true) { me.premiumTester = true; render(); } } }).catch(() => {}); }   // the admin flag: admin-only games show, and the admin's game templates are read
   if (uid && !again) track({ ev: 'login' });                     // a login (or a returning one) for the stats
   if (!uid && (state.screen === 'login' || state.screen === 'username')) return;   // a guest session starting: nothing on these screens changes
   if (uid) {

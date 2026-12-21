@@ -24,7 +24,7 @@ test('Block Drop gives the opponent a larger square-cell board with tight labels
    for (const [cols,rows] of [[6,14],[4,20],[8,8]]) {
     await p.evaluate(async ([cols,rows])=>{
      const E=await import('/src/core/engine.js');await(await import('/src/ui/views.js')).loadViews(['blocks']);
-     E.setTune('blocks',{cols,battleRows:rows});const mini=E.newMini('blocks',E.makeRng('opponent-size'));E.setTune('blocks',null);
+     E.setTune('blocks',{battleCols:cols,battleRows:rows});const mini=E.newMini('blocks',E.makeRng('opponent-size'));E.setTune('blocks',null);
      const s=window.state;s.squares[4]={mini,owner:null};Object.assign(s,{screen:'mini',zoom:4,turn:'X',cpu:null,flash:null,done:null,spot:null});s.names={X:'You',O:'Computer'};window.render();
     },[cols,rows]);
     await p.waitForTimeout(650);

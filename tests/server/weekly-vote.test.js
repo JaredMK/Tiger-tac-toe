@@ -176,6 +176,11 @@ test('weekly votes: the close flags the winners and only the Monday go-live chan
   const sweep = at => { f.time = at; return f.api.applyVotes(at); };
   assert.equal(await sweep(close - 1), 0);
   assert.equal(f.get('voteDone/' + wk), null);
+  f.put('features/premium', false);
+  assert.equal(await sweep(close), 0, 'while Premium is hidden a closed ballot decides nothing');
+  assert.equal(f.get('voteDone/' + wk), null);
+  assert.equal(f.get('releases/soon'), null, 'no Coming soon flag while hidden');
+  f.put('features/premium', true);
   const ongoing = await rotation(['c4', 'ttt']);
   assert.equal(await sweep(close), 1);
   assert.equal(ann.state().phase, 'closed');

@@ -25,23 +25,23 @@ test('battle controls fit phones and garbage visibly rises before the top-out re
   const oldWell=await p.evaluate(()=>{const m=window.state.squares[4].mini;m.v=3;window.render();return document.querySelector('.bdwell').getBoundingClientRect().toJSON()});
   await p.evaluate(()=>{window.state.squares[4].mini.v=4;window.render()});await p.waitForTimeout(200);
   const layout=await p.evaluate(()=>({scroll:document.documentElement.scrollWidth>innerWidth,drop:document.querySelector('[data-act="bd-drop"]').getBoundingClientRect().bottom,buttons:[...document.querySelectorAll('.bdctl.battle button')].map(e=>[e.offsetWidth,e.offsetHeight]),count:document.querySelector('.bdnx').textContent,well:document.querySelector('.bdwell').getBoundingClientRect().toJSON(),hold:document.querySelector('[data-act="bd-hold"]').getBoundingClientRect().toJSON()}));
-  assert.equal(layout.scroll,false);assert.ok(layout.drop<=height+2);assert.ok(layout.buttons.every(([w,h])=>w>=44&&h>=44));assert.match(layout.count,/5 left/);
+  assert.equal(layout.scroll,false);assert.ok(layout.drop<=height+2);assert.ok(layout.buttons.every(([w,h])=>w>=44&&h>=44));assert.match(layout.count,/3 left/);
   assert.ok(layout.hold.width>=44&&layout.hold.height>=44);
   console.log('Block Drop active well',width,height,'before',oldWell.width,oldWell.height,'after',layout.well.width,layout.well.height);
   assert.ok(layout.well.width>=oldWell.width*1.25,'active board should become substantially larger');
   await p.screenshot({path:`/tmp/blocks-hold-${width}-${height}.png`});
   await p.tap('[data-act="bd-hold"]');await p.waitForFunction(()=>window.state.squares[4].mini.held.X!=null&&!window.state.flash);
-  assert.equal(await p.evaluate(()=>window.state.squares[4].mini.k.X),0);assert.match(await p.locator('.bdnx').textContent(),/5 left/);assert.equal(await p.locator('[data-act="bd-hold"]').isEnabled(),false);
+  assert.equal(await p.evaluate(()=>window.state.squares[4].mini.k.X),0);assert.match(await p.locator('.bdnx').textContent(),/3 left/);assert.equal(await p.locator('[data-act="bd-hold"]').isEnabled(),false);
   const col=()=>p.evaluate(()=>Number(document.querySelector('.bdc.ghost').style.getPropertyValue('--x')));
   const before=await col();await p.tap('[data-act="bd-left"]');assert.ok(await col()<=before);await p.tap('[data-act="bd-right"]');assert.equal(await col(),before);
   await p.tap('[data-act="bd-drop"]');await p.waitForFunction(()=>window.state.squares[4].mini.k.X===1&&!window.state.flash);
   assert.equal(await p.locator('[data-act="bd-hold"]').isEnabled(),true);
-  assert.match(await p.locator('.bdnx').textContent(),/4 left/);assert.equal(await p.locator('[data-act="bd-end"]').isEnabled(),true);
+  assert.match(await p.locator('.bdnx').textContent(),/2 left/);assert.equal(await p.locator('[data-act="bd-end"]').isEnabled(),true);
   const pocket=await p.evaluate(()=>{const m=window.state.squares[4].mini;return {current:m.current.X,held:m.held.X}});
   await p.tap('[data-act="bd-hold"]');await p.waitForSelector('.bdpocket.swapped');
   assert.match(await p.locator('.bdline').textContent(),/Pieces swapped/);
   await p.waitForFunction(()=>!window.state.flash);
-  assert.deepEqual(await p.evaluate(()=>{const m=window.state.squares[4].mini;return {current:m.current.X,held:m.held.X,k:m.k.X,left:m.run.left}}),{current:pocket.held,held:pocket.current,k:1,left:4});
+  assert.deepEqual(await p.evaluate(()=>{const m=window.state.squares[4].mini;return {current:m.current.X,held:m.held.X,k:m.k.X,left:m.run.left}}),{current:pocket.held,held:pocket.current,k:1,left:2});
   await p.tap('[data-act="bd-end"]');await p.waitForFunction(()=>window.state.turn==='O'&&!window.state.squares[4].mini.run&&!window.state.flash);
   // Replay a recorded attack while the engine also holds a completed result.
   await p.evaluate(async()=>{const s=window.state;s.screen='mini';s.zoom=4;s.turn='X';const m=s.squares[4].mini,was=m.grid.O.map(r=>r.slice());was[0][0]=5;const after=was.map(r=>r.slice());after.pop();after.pop();after.unshift(after[0].map((_,i)=>i===2?0:30),after[0].map((_,i)=>i===3?0:30));m.grid.O=after;m.sent.X=2;const bd={battle:true,by:'X',kind:4,was:m.grid.X.map(r=>r.slice()),at:[[0,0]],cleared:[0],over:false,junk:2,enemyWas:was,enemyAfter:after,topped:null,sentFrom:0,sentTo:2,from:0,to:1,left:4};s.flash={kind:'move',type:'blocks',square:4,by:'X',bd};s.done={};(await import('/src/ui/fx.js')).startFx('move',s.flash);window.render()});
