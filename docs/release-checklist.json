@@ -548,6 +548,11 @@
           "id": "stats-current-lineup-after-soon-playtest",
           "title": "Stats · Coming Soon playtests stay out of lineup stats",
           "steps": "Mark a previously played game Coming Soon but not released. Confirm its card offers Playtest, while All mini-games stats still hides it until it joins the current lineup. Confirm current games remain sorted by win percentage."
+        },
+        {
+          "id": "music-chaos-bounce",
+          "title": "Background music (Chaos Bounce)",
+          "steps": "Tap once on the main menu and check the Chaos Bounce loop starts quietly under the game's sounds. Open a mini-game square: the drums drop out and the tune goes muffled and quieter; back on the board it opens up again, never restarting. Open Rhythm Tap or Echo: no music while in it. Settings → Music Off stops it and On brings it back; Sound Off silences it too; it stops when the app goes to the background."
         }
       ]
     },

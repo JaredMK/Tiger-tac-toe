@@ -21,6 +21,7 @@ import { triviaReady } from './games/trivia/rules.js';
 import { setWheelsConfig } from './games/wheels/rules.js';
 import { initViews, loadGameStyles } from './ui/views.js';
 import { SND, init as soundInit } from './audio/sound.js';
+import { init as musicInit } from './audio/music.js';
 import { connectQuiet, finishLogin, gateStart, hadAccount, redirectPending } from './net/accounts.js';
 import { connected, init as connectInit } from './net/connect.js';
 import { checkResume, freshVisit, openFind, resumable } from './net/matchmaking.js';
@@ -94,6 +95,7 @@ inputInit();
 pongInit();
 SND.report = devAudio;                                      // (the sound's ups and downs, to the device's and match's logs)
 soundInit();
+musicInit();
 chaosInit();
 AI_CLOCK.now = () => performance.now();                      // the engine's computer keeps to its time budget here (the Hard computer, where the core runs it itself: Super Chaos)
 // The admin's settings (config/*: Mini-game Settings, the tuning cards, the Hard computer's weights), for the

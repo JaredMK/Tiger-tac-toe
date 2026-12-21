@@ -172,6 +172,9 @@
         "vib": {
           ".validate": "newData.isBoolean()"
         },
+        "music": {
+          ".validate": "newData.isString() && (newData.val() === 'on' || newData.val() === 'off')"
+        },
         "lb": {
           ".write": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true",
           ".validate": "auth != null && auth.uid === 'ttc-internal-game-writer' && auth.token.ttcGameWriter === true && newData.isBoolean()"
