@@ -795,6 +795,11 @@
           "id": "brick-break-shared-wall-tile-only",
           "title": "Brick Break shared-wall board tile",
           "steps": "Break one target on a Shared wall and return to the board. Check the brick field is centered, the extra side tally is gone and the broken target has a dashed outline."
+        },
+        {
+          "id": "wtiles-board-steady",
+          "title": "Word Tiles board stays still",
+          "steps": "In Word Tiles, pick a rack tile and lay it on the board several times, zoomed in and out. The board must not shake or flicker; only the tile lands. Clear, swap and play a word still work."
         }
       ]
     },
