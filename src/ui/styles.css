@@ -6553,7 +6553,7 @@ button.mcp { cursor: pointer; touch-action: manipulation; }
 .g-wl > * { flex: none; }
 .wlpips { display: flex; gap: 3px; flex: none; } .wlpips i { width: 7px; height: 17px; border-radius: 3px; border: 2px solid var(--ink); background: var(--paper); } .wlpips i.on { background: var(--wood-2); }
 .g-wl .wlbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
-.wlgrid { --gap: 16px; --side: min(100cqw, 100cqh); --cell: calc((var(--side) - 14px - (var(--n) - 1) * var(--gap)) / var(--n)); width: var(--side); height: var(--side); padding: 7px; display: grid; grid-template-columns: repeat(calc(var(--n) - 1), var(--cell) var(--gap)) var(--cell); grid-template-rows: repeat(calc(var(--n) - 1), var(--cell) var(--gap)) var(--cell); border: 3.5px solid var(--ink); border-radius: 16px; background: color-mix(in srgb, var(--green) 28%, var(--paper)); box-shadow: 0 4px 0 var(--ink); --tk: calc(var(--cell) * .62); }
+.wlgrid { --gap: 20px; --side: min(100cqw, 100cqh); --cell: calc((var(--side) - 14px - (var(--n) - 1) * var(--gap)) / var(--n)); width: var(--side); height: var(--side); padding: 7px; display: grid; grid-template-columns: repeat(calc(var(--n) - 1), var(--cell) var(--gap)) var(--cell); grid-template-rows: repeat(calc(var(--n) - 1), var(--cell) var(--gap)) var(--cell); border: 3.5px solid var(--ink); border-radius: 16px; background: color-mix(in srgb, var(--green) 28%, var(--paper)); box-shadow: 0 4px 0 var(--ink); --tk: calc(var(--cell) * .62); }
 .wlc { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); display: flex; align-items: center; justify-content: center; font: inherit; }
 .wlc.gx { background: var(--x-soft); } .wlc.go { background: var(--o-soft); }
 button.wlc { cursor: pointer; touch-action: manipulation; }
@@ -6570,6 +6570,17 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .wlw.h { margin: 1px 0; } .wlw.v { margin: 0 1px; }
 .wlw.new { animation: wlwall var(--tw) cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes wlwall { from { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
 .wlline { margin: 0; height: 12px; }
+/* The wall being placed (a draft): a ghost in the mover's colour, breathing; its gap ringed; Cancel, Slide, Place wall (their room always kept). */
+.wlw.ghost { background: color-mix(in srgb, var(--x) 85%, var(--paper)); border-style: dashed; box-shadow: none; animation: wlghost 1.1s ease-in-out infinite alternate; }
+.wlw.ghost.O { background: var(--o); }
+@keyframes wlghost { from { opacity: .7; } to { opacity: 1; } }
+.wlg { background: rgba(22, 18, 16, .14); } .wlg.on { background: transparent; }
+.wlctl { display: grid; grid-template-columns: 1fr 52px 1.4fr; gap: 8px; align-items: center; height: 52px; }
+.wlbt { height: 46px; min-width: 0; margin: 0; padding: 0 8px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); font: 400 18px/1 var(--font-display); cursor: pointer; touch-action: manipulation; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wlbt:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.wlbt:disabled { opacity: .4; cursor: default; }
+.wlbt.sl { padding: 6px; line-height: 0; } .wlbt.sl svg { width: 100%; height: 100%; }
+.wlbt.go { background: var(--x); color: #fff; } .wlbt.go.O { background: var(--o); color: var(--ink); }
 .twl { width: 62cqw; } .twl svg { width: 100%; display: block; } .twlb { fill: color-mix(in srgb, var(--green) 28%, var(--paper)); stroke: var(--ink); stroke-width: 2.4; } .twlx { fill: var(--x-soft); } .twlo { fill: var(--o-soft); } .twll { stroke: rgba(22, 18, 16, .25); stroke-width: 1; fill: none; } .twlw { stroke: var(--wood-2); stroke-width: 4.5; stroke-linecap: round; fill: none; } .twlp { fill: var(--x); stroke: var(--ink); stroke-width: 1.6; } .twlp.O { fill: var(--o); }
 
 /* Target Practice: tallies, the field (a square canvas), the result line, Stop. */

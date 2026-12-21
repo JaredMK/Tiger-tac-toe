@@ -1,22 +1,65 @@
 // Wall Race: the screen, the miniature, the move's words and sounds.
 // The board is a grid of squares with a gap between them for the walls. X's far side is the top (a band in X's colour
 // there), O's the bottom. On your turn the squares your pawn can step to carry a dot (a button each), and, while you
-// have walls, every gap between two squares is a button: a wall goes down there, two squares long, running on to the
-// right or downwards (back the other way at the board's edge); a gap where no wall may go is not a button. A step:
-// the pawn slides (WALLS.step); a wall drops in (WALLS.wall). Pawns may share a square, side by side.
+// have walls, every gap between two squares is a button. A wall is a draft (December 2026, Jared: one tap placed it, at
+// a place hard to foresee): a tap on a gap shows the wall it would make as a ghost in the mover's colour, two squares long
+// over that gap and the next one along (back the other way where that will not fit); a tap on the same gap again, or
+// Slide, moves it to the other wall covering that gap; Cancel drops it; Place wall sends it. A step is still one tap.
+// A gap where no wall may go is not a button. A step: the pawn slides (WALLS.step); a wall drops in (WALLS.wall).
+// Pawns may share a square, side by side.
 import { WALLS, wallFits, wallGoal, wallSteps } from './rules.js';
-import { mv } from '../../ui/app.js';
+import { SND, ownPress } from '../../audio/sound.js';
+import { attemptMove } from '../../net/moves.js';
+import { haptic } from '../../net/platform.js';
+import { blocked } from '../../net/room.js';
+import { mv, state } from '../../ui/app.js';
+import { render } from '../../ui/render.js';
 import { arcTally } from '../../ui/progress.js';
 import { markSvgG } from '../../ui/thumbs.js';
 import { tok } from '../../ui/tok.js';
 
 export const ownLine = true;
+export const replay = { synth: () => [] };                         // the move is the step or the wall: shown from the flash
+// This phone's wall being placed: { sq, p, key (the board it was drawn on), o, r, c (the gap tapped), k (its wall's start) }.
+let draft = null;
+const boardKey = m => JSON.stringify([m.at, m.walls, m.left]);
+// The walls that cover a gap, the one running on first: [o, r, c] each, only those that may go down.
+export function gapWalls(mini, o, r, c) {
+  const n = mini.n, ks = o === 'h' ? [c, c - 1] : [r, r - 1], out = [];
+  for (const k of ks) { if (k < 0 || k > n - 2) continue; const w = o === 'h' ? ['h', r, k] : ['v', k, c]; if (wallFits(mini, ...w)) out.push(w); }
+  return out;
+}
+const draftFor = (sq, p, mini) => (draft && draft.sq === sq && draft.p === p && draft.key === boardKey(mini) && mini.left[p] > 0 ? draft : null);
+const draftWall = dr => (dr.o === 'h' ? ['h', dr.r, dr.k] : ['v', dr.k, dr.c]);
+const live = () => { const sq = state.squares && state.squares[state.zoom], m = sq && sq.mini; return m && m.type === 'walls' && !state.flash && !state.done && !blocked() ? m : null; };
+function gapAct(el) {
+  const m = live(); if (!m) return;
+  const p = state.turn, o = el.dataset.o === 'v' ? 'v' : 'h', r = Number(el.dataset.r), c = Number(el.dataset.c);
+  const ws = gapWalls(m, o, r, c); if (!ws.length) return;
+  const dr = draftFor(state.zoom, p, m), ks = ws.map(w => (o === 'h' ? w[2] : w[1]));
+  let k = ks[0];
+  if (dr && dr.o === o && dr.r === r && dr.c === c) { if (ks.length < 2) return; k = ks[(ks.indexOf(dr.k) + 1) % ks.length]; }   // the same gap again: the other wall over it
+  draft = { sq: state.zoom, p, key: boardKey(m), o, r, c, k }; SND.play('wlStep', { rate: 1.4 }); haptic('tap'); render();
+}
+function slideAct() {
+  const m = live(), dr = m && draftFor(state.zoom, state.turn, m); if (!dr) return;
+  const ks = gapWalls(m, dr.o, dr.r, dr.c).map(w => (dr.o === 'h' ? w[2] : w[1])); if (ks.length < 2) return;
+  dr.k = ks[(ks.indexOf(dr.k) + 1) % ks.length]; SND.play('wlStep', { rate: 1.4 }); haptic('tap'); render();
+}
+function cancelAct() { if (!draft) return; draft = null; SND.play('wlStep', { rate: 0.8 }); render(); }
+function placeAct() {
+  const m = live(), dr = m && draftFor(state.zoom, state.turn, m); if (!dr) return;
+  const w = draftWall(dr); draft = null;
+  if (wallFits(m, ...w)) attemptMove({ w });
+}
+export const actions = { 'wl-gap': el => { ownPress(); gapAct(el); }, 'wl-slide': () => { ownPress(); slideAct(); }, 'wl-cancel': () => { ownPress(); cancelAct(); }, 'wl-place': () => { ownPress(); placeAct(); } };
+const SLIDE = o => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${o === 'h' ? '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>' : '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>'}</svg>`;
 const wallPips = (p, n, total) => `<span class="wlpips" aria-label="${n} walls left">${Array.from({ length: total }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const n = mini.n, s = a && a.wr ? a.wr : null, o = { view, locked, turn }, live = !view && !locked;
   const total = Math.max(mini.left.X + mini.walls.length, mini.left.O + mini.walls.length, 1), each = Math.max(mini.left.X, mini.left.O, Math.ceil(mini.walls.length / 2) + Math.min(mini.left.X, mini.left.O));
   const tal = p => arcTally(p, o, wallPips(p, mini.left[p], Math.min(6, Math.max(each, mini.left[p]))));
-  const steps = live ? wallSteps(mini, turn) : [], canWall = live && mini.left[turn] > 0;
+  const steps = live ? wallSteps(mini, turn) : [], canWall = live && mini.left[turn] > 0, dr = canWall ? draftFor(state.zoom, turn, mini) : null;
   let out = '';
   const gp = (r, c) => `grid-row:${r};grid-column:${c}`;
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
@@ -27,12 +70,18 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   }
   // the gaps: a wall goes down from the gap tapped (on along the row or down the column; at the last one, back)
   if (canWall) {
-    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n; c++) { const wc = Math.min(c, n - 2); if (wallFits(mini, 'h', r, wc)) out += `<button class="wlg h ${turn}" style="${gp(2 * r + 2, 2 * c + 1)}" data-act="move" ${mv({ w: ['h', r, wc] })} aria-label="Wall under row ${r + 1}, column ${c + 1}"></button>`; }
-    for (let r = 0; r < n; r++) for (let c = 0; c < n - 1; c++) { const wr = Math.min(r, n - 2); if (wallFits(mini, 'v', wr, c)) out += `<button class="wlg v ${turn}" style="${gp(2 * r + 1, 2 * c + 2)}" data-act="move" ${mv({ w: ['v', wr, c] })} aria-label="Wall right of row ${r + 1}, column ${c + 1}"></button>`; }
+    const gap = (o2, r, c, row, col, label) => { if (!gapWalls(mini, o2, r, c).length) return; const on = dr && dr.o === o2 && dr.r === r && dr.c === c; out += `<button class="wlg ${o2} ${turn}${on ? ' on' : ''}" style="${gp(row, col)}" data-act="wl-gap" data-o="${o2}" data-r="${r}" data-c="${c}" aria-label="${label}${on ? ': tap again to slide it' : ''}"></button>`; };
+    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n; c++) gap('h', r, c, 2 * r + 2, 2 * c + 1, `Wall under row ${r + 1}, column ${c + 1}`);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n - 1; c++) gap('v', r, c, 2 * r + 1, 2 * c + 2, `Wall right of row ${r + 1}, column ${c + 1}`);
   }
+  const ghost = dr ? draftWall(dr) : null;
+  if (ghost) out += `<i class="wlw ghost ${ghost[0]} ${turn}" style="${ghost[0] === 'h' ? `grid-row:${2 * ghost[1] + 2};grid-column:${2 * ghost[2] + 1} / span 3` : `grid-column:${2 * ghost[2] + 2};grid-row:${2 * ghost[1] + 1} / span 3`}"></i>`;
   for (const [o2, r, c] of mini.walls) { const fresh1 = s && s.wall && s.wall[0] === o2 && s.wall[1] === r && s.wall[2] === c; out += `<i class="wlw ${o2}${fresh1 ? ' new' : ''}" style="${o2 === 'h' ? `grid-row:${2 * r + 2};grid-column:${2 * c + 1} / span 3` : `grid-column:${2 * c + 2};grid-row:${2 * r + 1} / span 3`}"></i>`; }
   const line = `<p class="wlline"></p>`;
-  return `<div class="g-wl pc-${s ? a.by : turn}" style="--ts:${WALLS.step}ms;--tw:${WALLS.wall}ms"><div class="ctals">${tal('X')}${tal('O')}</div><div class="wlbox"><div class="wlgrid" style="--n:${n}">${out}</div></div>${line}</div>`;
+  // the wall's controls: their room always kept; only on the mover's own turn with walls in hand, live while a wall is drafted
+  const two = dr && gapWalls(mini, dr.o, dr.r, dr.c).length > 1, off = d => (d ? '' : ' disabled');
+  const ctl = canWall ? `<div class="wlctl"><button class="wlbt" data-act="wl-cancel"${off(dr)} aria-label="Cancel the wall">Cancel</button><button class="wlbt sl" data-act="wl-slide"${off(two)} aria-label="Slide the wall">${SLIDE(dr ? dr.o : 'h')}</button><button class="wlbt go ${turn}" data-act="wl-place"${off(dr)}>Place wall</button></div>` : `<div class="wlctl"></div>`;
+  return `<div class="g-wl pc-${s ? a.by : turn}" style="--ts:${WALLS.step}ms;--tw:${WALLS.wall}ms"><div class="ctals">${tal('X')}${tal('O')}</div><div class="wlbox"><div class="wlgrid" style="--n:${n}">${out}</div></div>${line}${ctl}</div>`;
 }
 // Both players started with the same stock. Placed walls stay on the board and leave empty slots in the side racks.
 function wallRack(p, left, stock) {

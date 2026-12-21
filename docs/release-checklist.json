@@ -223,6 +223,11 @@
             "Play a whole square: it should usually take 3 to 6 of your turns.",
             "Check the board, Hold, Next, End turn and Drop all fit with no scrolling on your iPhone."
           ]
+        },
+        {
+          "id": "wall-race-wall-confirm",
+          "title": "Wall Race: wall preview and Place wall",
+          "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your colour shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640."
         }
       ]
     },

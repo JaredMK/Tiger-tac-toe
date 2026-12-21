@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Wall Race wall placing | A tap on a gap now shows the wall as a preview in your colour; tap again or Slide to shift it, Cancel, then Place wall. Steps stay one tap. Check both players' colours, edge gaps (one position, no Slide) and replays. Requires iOS rebuild. |
 | Block Drop opponent view | Larger opponent board with tight name/board/label spacing. Check your board and all controls remain visible on short and tall phones. Requires iOS rebuild. |
 | Mystery Face question choices | Specific trait choices use matching illustrations; broad categories stay as text. Check all categories, None options, selection/submission and small-phone fit. Requires iOS rebuild. |
 | Staging game availability (config only) | All current games are released on staging for testing, with version gates intact and production unchanged. Check a regular account can select compatible formerly Testing games and accept a challenge. No rebuild solely for the switch changes. |
