@@ -71,7 +71,7 @@ function loot(l) {
   const prize = prizeById(l.prize);
   const pieces = Array.from({ length: l.rare ? 42 : 23 }, (_, i) => {
     const x = ((i * 17) % 23 - 11) * 3.9, y = -12 - i * 19 % 26;
-    return `<i class="tkbit${i % 3 === 0 ? ' coin' : ''}" style="--x:${x}cqw;--y:${y}cqh;--lag:${i * 37}ms;--spin:${i % 2 ? 570 : -470}deg"></i>`;
+    return `<i class="tkbit${i % 3 === 0 ? ' coin' : ''}" style="--tkx:${x}cqw;--tky:${y}cqh;--lag:${i * 37}ms;--spin:${i % 2 ? 570 : -470}deg"></i>`;
   }).join('');
   const human = state.online?.me || (state.cpu === 'O' ? 'X' : state.cpu === 'X' ? 'O' : null);
   const lost = human && human !== winner(l);

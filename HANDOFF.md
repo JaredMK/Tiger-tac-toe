@@ -229,3 +229,7 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-21 | (this commit) | Replaced Mystery Face specific question choices with matching trait illustrations while keeping category buttons as text. Test all traits, None cases, selection/submission, accessibility and legacy flow | yes
 
 - 2026-12-21 | (this commit) | Added full Claude return handoff and copyable prompt with complete Codex commit inventory, review priorities, checklist preservation, evidence and outstanding device/payment checks. Test document links and perform the new handoff review checklist item | no
+- 2026-12-21 | (this commit) | Claude review: Red Light online timeout now settles a run still held when the eyes opened as caught (walking away no longer dodges the catch); test in tests/server/redlight.test.js. Check item review-redlight-timeout-catch | no (server)
+- 2026-12-21 | (this commit) | Daily games no longer call the server's tick every 2.5 s or re-parse the record 4x a second while waiting on the opponent (src/ui/clock.js). Check item review-daily-clock-quiet | yes
+- 2026-12-21 | (this commit) | Treasure Keys coins use gold, not O's yellow; confetti vars renamed off --x/--y. Check item review-treasure-colours | yes
+- 2026-12-21 | (this commit) | Review ledger docs/claude-review-ledger.md (fixes, Jared's decisions D1-D9, device-only checks); Mystery Face and Block Drop sim headers state measured balance; 6 new checklist items appended, no IDs changed | no

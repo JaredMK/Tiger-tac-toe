@@ -4,7 +4,7 @@ import { render } from './render.js';
 import { incoming, leftText, sentTick } from '../net/social.js';
 import { checkDailyCodes, seeking } from '../net/daily.js';
 import { applyOnlineTimeout } from '../core/records.js';
-import { armClock, clockDeadline, clockLeft as timesLeft, matchClock, turnLimit } from '../core/timer.js';
+import { armClock, clockDeadline, clockLeft as timesLeft, isDaily, matchClock, turnLimit } from '../core/timer.js';
 import { SND } from '../audio/sound.js';
 import { call, connected, fb, serverNow } from '../net/connect.js';
 import { fireTimeoutMM, isMM, search } from '../net/matchmaking.js';
@@ -95,13 +95,19 @@ export function tick() {
   if (runDraft && runDraft.phase === 'run' && clockLeft() != null && clockLeft() <= 0) runEnd(true);   // a run under way when the turn's time is up: it ends there, the distance saved
   if (state.sc) { scTick(); return; }                             // Super Chaos: the round's time up, the game's timeout rule
   if (!state.online || !fb || !connected || !room || !room.match || timeoutBusy || state.online.joined === false) return;
-  const rec = parseMatch(room.match);
+  const rec = clockRec(room.match);
   if (!rec) return;
   const st = rec.state, t = st.timer;
-  if (isMM() && !st.winner && st.turn !== state.online.me) nudgeMM();
+  if (isMM() && !st.winner && st.turn !== state.online.me && !isDaily(t)) nudgeMM();   // (a daily game: no bot and no 2-minute drop, so nothing to nudge while the other side has a day to move)
   const dl = clockDeadline(t);
   if (dl == null || st.winner || serverNow() < dl) return;
   fireTimeout(st.seq, dl);
+}
+// The record parsed once per change, not four times a second (a match left open for hours on a daily turn).
+let recSrc = null, recVal = null;
+function clockRec(m) {
+  if (!m || m.state !== recSrc) { recSrc = m ? m.state : null; recVal = parseMatch(m); }
+  return recVal;
 }
 // A matchmaking game, the other side on the move: a word to the server every few seconds, which keeps
 // its own timings for the game going.

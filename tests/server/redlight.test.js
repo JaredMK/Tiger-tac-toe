@@ -174,6 +174,22 @@ test('redlight: skipping the fake-out index cannot reveal a future wake sooner',
   assert.equal(f.time, r.start + wake - 650);
 });
 
+test('redlight: a run still held when the eyes opened is caught on the timeout, not thrown away', async () => {
+  const { f, start, edge, pub, sec, timeline } = setup('t30', m => { m.pos.X = 3; });
+  const r = await start();
+  f.time = r.start + 10;
+  assert.equal((await edge([0])).ok, true);   // pressed and held, then the app closed
+  const { open } = timeline();
+  f.time = Math.max(pub().timer.deadline + 1, r.start + open + 1);
+  assert.equal((await f.call(b, 'timeout', { game })).ok, true);
+  const mini = pub().squares[0].mini;
+  assert.equal(mini.last.caught, true);
+  assert.equal(mini.pos.X, mini.last.to);
+  assert.ok(mini.pos.X < 3);
+  assert.equal(pub().turn, 'O');
+  assert.equal(sec().redRun, undefined);
+});
+
 test('redlight: an abandoned attempt times out, loses its private timeline and cannot be resumed', async () => {
   const { f, start, pub, sec, call } = setup('t30');
   const r = await start();

@@ -95,4 +95,17 @@ function check(E, rec, mini, side, i, move, now) {
   return { move: { times } };
 }
 
-module.exports = { start, cue, edge, check };
+// The turn ran out with a run under way. Once the eyes have opened its result is settled by the presses
+// the server already holds, so closing the app while caught cannot dodge the penalty, and a run that
+// crossed the line before a dropped connection still counts. A run the eyes had not judged is let go.
+function settle(E, rec, now) {
+  const st = rec.state, run = rec.secrets && rec.secrets.redRun;
+  if (!run || st.winner || st.lock !== run.i || st.turn !== run.side) return null;
+  const mini = E.fullState(rec).squares[run.i].mini;
+  if (mini.type !== 'redlight' || mini.final?.by === run.side) return null;
+  const timeline = E.redTimeline(mini, run.side);
+  if (now < run.at + timeline.open) return null;
+  return { i: run.i, move: { times: run.times.filter(ms => ms <= timeline.open) } };
+}
+
+module.exports = { start, cue, edge, check, settle };

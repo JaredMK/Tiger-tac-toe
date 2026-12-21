@@ -8297,7 +8297,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .tkbit { width:3cqw; height:2cqw; top:41%; left:48.5%; background:var(--purple); border:1px solid var(--line); animation:tkconfetti 1.44s calc(var(--open) + var(--lag)) both; }
 .tkbit:nth-child(even) { background:var(--felt-pink); }
 .tkbit:nth-child(5n) { background:var(--felt-teal); }
-.tkbit.coin { width:5cqw; height:5cqw; border-radius:50%; background:color-mix(in srgb,var(--wood) 54%,var(--o-soft)); border:2px solid var(--line); box-shadow:inset 0 0 0 2px var(--panel); }
+.tkbit.coin { width:5cqw; height:5cqw; border-radius:50%; background:color-mix(in srgb,var(--wood) 54%,var(--gold)); border:2px solid var(--line); box-shadow:inset 0 0 0 2px var(--panel); }
 .rare .tkprize { height:27%; top:11%; animation-duration:1.04s; }
 .rare .tkbanner { background:var(--glass); box-shadow:3px 3px 0 var(--purple),5px 5px 0 var(--line); }
 .rare .tkshine { opacity:.9; }
@@ -8324,4 +8324,4 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 @keyframes tkspin { to { transform:rotate(1turn) } }
 @keyframes tkprize { 0% { transform:translateY(90%) rotate(-1turn) scale(0) } 75% { transform:scale(1.08) } 100% { transform:none } }
 @keyframes tkbanner { 0% { transform:translateX(-50%) scale(0) } 75% { transform:translateX(-50%) scale(1.1) rotate(3deg) } }
-@keyframes tkconfetti { 0% { transform:scale(0) } 37% { transform:translate(var(--x),var(--y)) rotate(var(--spin));opacity:1 } 100% { transform:translate(var(--x),65cqh) rotate(2turn);opacity:0 } }
+@keyframes tkconfetti { 0% { transform:scale(0) } 37% { transform:translate(var(--tkx),var(--tky)) rotate(var(--spin));opacity:1 } 100% { transform:translate(var(--tkx),65cqh) rotate(2turn);opacity:0 } }

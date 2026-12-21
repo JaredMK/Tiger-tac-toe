@@ -197,6 +197,21 @@
           "id": "claude-return-complete-review",
           "title": "Claude handoff · review all changes and release coverage",
           "steps": "Read HANDOFF.md and docs/claude-return-handoff.md on latest staging. Account for every Codex commit since 5b76e4eb in a review ledger and reconcile pre-Codex changes since iOS 162f88d. Review combined code/tests, ownership and compatibility, unresolved Astra findings and remaining Mac/iPhone checks. Preserve every existing checklist ID and saved progress; do not mark device or payment acceptance complete from cloud tests."
+        },
+        {
+          "id": "review-redlight-timeout-catch",
+          "title": "Red Light: walking away while holding is caught",
+          "steps": "Online, start a Red Light run and keep holding as the eyes open, then close the app (or let the turn run out). After the timeout the runner is caught and sent back as if they had been seen, and the turn passes. A run abandoned before the eyes open still counts as an empty attempt."
+        },
+        {
+          "id": "review-treasure-colours",
+          "title": "Treasure Keys: coins and confetti colours",
+          "steps": "Open a chest that pays coins and one that ends the game. Coins are gold, never the O player's yellow, and the confetti still flies in every direction."
+        },
+        {
+          "id": "legacy-squares-admin-group",
+          "title": "Older squares play on after updates",
+          "steps": "In a match dealt before a game's update (Block Drop v2/v3, Mystery Face v1, Minus One shared, Treasure Keys v1, Blocks v1/v2), open the square on the new build. It keeps its original rules and finishes normally; only new deals use the new rules."
         }
       ]
     },
@@ -337,6 +352,16 @@
           "id": "daily-challenge-explicit-consent",
           "title": "Daily challenges start only after acceptance",
           "steps": "Send a friend challenge and leave it unanswered. Confirm neither account gets a playable new match. Decline once and retry, then accept and verify one matching game appears on both accounts. Ordinary challenges must still wait for Accept. Repeat the separate Rematch check, where tapping Rematch is the acceptance when an incoming invitation is pending."
+        },
+        {
+          "id": "review-daily-clock-quiet",
+          "title": "Daily game: quiet while waiting",
+          "steps": "Open a daily game on the opponent's turn and leave it on screen for a few minutes. The clock still counts down in hours and minutes and the opponent's move still arrives, while the phone stays cool (no network calls every few seconds)."
+        },
+        {
+          "id": "iphone-sustained-profile",
+          "title": "iPhone 16 Pro: sustained heat and smoothness profile",
+          "steps": "On the iPhone 16 Pro, run Instruments (Time Profiler and Core Animation) for 10 minutes on the main menu and 10 minutes in a daily match on your turn. Record frame rate, CPU and thermal state. Not yet done: heat and jank are not confirmed fixed."
         }
       ]
     },
@@ -587,6 +612,11 @@
           "id": "staging-all-games-released",
           "title": "Staging · all current games released",
           "steps": "On staging, use a regular account and confirm every current game release switch is on for web and iOS, with no Coming Soon/removal/platform-off flag hiding a supported game. Send a challenge using formerly Testing games and accept it from the other account. Check version-gated games still require compatible clients and retired games are not revived. Confirm later Admin switch edits are preserved by subsequent deploys. Production must retain its existing lineup."
+        },
+        {
+          "id": "minigame-audit-page-feedback",
+          "title": "Mini-game audit page",
+          "steps": "Open https://staging.tictacchaos.com/minigame-audit.html from the release checklist. All 130 games are listed with their evidence; the feedback controls save your choices without changing any game."
         }
       ]
     },

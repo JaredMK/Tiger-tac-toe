@@ -1,7 +1,7 @@
 // The pegboard keys share one pivot and scale. Their silhouettes are fixed by
 // public key ID only, with no relation to the private draw inside the chest.
 export const keyNames = ['Skeleton', 'Gold', 'Rusty', 'Star', 'Tiny', 'Giant', 'Heart', 'Moon', 'Flower', 'Diamond', 'Anchor', 'Clover'];
-const ink = 'var(--line)', brass = 'color-mix(in srgb,var(--wood) 54%,var(--o-soft))', pale = 'var(--panel)';
+const ink = 'var(--line)', brass = 'color-mix(in srgb,var(--wood) 54%,var(--gold))', pale = 'var(--panel)';
 const outline = 'stroke="var(--line)" stroke-linejoin="round" stroke-linecap="round"';
 const colors = ['--panel', '', '--wood', '--purple', '--felt-pink', '--sea-2', '--felt-pink', '--glass', '--sea', '--glass', '--wall', '--green'];
 const bows = [

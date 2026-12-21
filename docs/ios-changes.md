@@ -139,3 +139,10 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Check the shared ★ PRO eligibility line above both ballots on a small iPhone.
 - In Admin → Settings → Premium, search for a member and suspend PRO. Check loss of perks and blocked checkout in the app, then lift the suspension. Active grants should return. Apple billing continues independently.
 - In Admin → Weekly votes, compare Current votes against two devices casting and changing both votes. This panel is web only.
+
+### Claude review follow-up (21 December 2026)
+
+- Red Light online: hold through the eyes opening, then leave the app. The timeout catches you (server change, works on any 1.47.0+ app).
+- Daily game on the opponent's turn: leave it open for several minutes; the clock counts down and the phone should stay cool. Needs the next iOS build.
+- Treasure Keys: coins are gold, not O's yellow. Needs the next iOS build.
+- Still not done: iPhone 16 Pro sustained heat profile (`iphone-sustained-profile`) and every Apple sandbox purchase check.

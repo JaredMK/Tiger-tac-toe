@@ -2,6 +2,10 @@
 // Block Drop battle pacing. A turn is the player's entire stretch of placements,
 // so a five-piece turn is counted once. Hold actions keep that same turn. Every printed first-mover rate is from
 // fixed alternating visits to this square, rather than choices on the full board.
+// It does NOT meet the batch's targets at the defaults (5 pieces, 14 rows, two junk rows a clear, v4) and says so
+// rather than assert them: measured on review (21 December 2026, 300 squares, Normal v Normal) 1.89 turns each
+// (median 2) with the first mover winning only 31%; 3 pieces a turn gave 2.99 turns and 44%. The one-junk battle (v3)
+// was 3.16 turns and 44.6%. Choosing the balance is the owner's call.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { duel, line } = require('./duel.js');

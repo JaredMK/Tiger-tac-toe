@@ -1509,6 +1509,8 @@ function timeoutStep(rec) {
   const t = rec.state.timer, dl = E.clockDeadline(t);
   if (rec.state.winner) return { ok: false, reason: 'over' };
   if (dl == null || now() < dl) return { ok: false, reason: 'early' };
+  const red = RED.settle(E, rec, now());   // Red Light: a run the eyes already judged counts as it was played, never thrown away
+  if (red) return E.applyOnlineMove(rec, rec.state.turn, red.i, red.move, seedRng(), { at: now() });
   return E.applyOnlineTimeout(rec, seedRng());
 }
 exports.timeout = onCall(CALL, async req => {
