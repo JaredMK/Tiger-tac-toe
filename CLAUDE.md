@@ -346,3 +346,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - Blocks placement previews use a visibly marked filled anchor cell, not an empty bounding-box corner. Empty cells are uniformly white, and legal clear previews highlight every cell of the affected row/column/box green, including ghost cells. Place remains the only submitted move. New small 6x6 boards (v3, minVersion 1.52.0) omit solid 2x2 offers because scoring boxes are 2x2; 9x9 and saved older offers retain their pools.
 
 - All current games were released on staging at Jared’s request via a one-shot exact-staging-project release set. Production’s defaults remain unchanged. Later Admin release edits are not reapplied, new games still default Admin-only, and normal client/mode gates remain.
+
+- Block Drop’s opponent rail keeps the name, larger aspect-correct board and label tightly grouped without shrinking the player board or hiding Hold/Next/End turn. Mystery Face v2 keeps broad question categories as text but illustrates specific trait choices using the same face artwork, with accessible names and unchanged question payloads.

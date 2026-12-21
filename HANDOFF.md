@@ -216,3 +216,6 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-21 | (this commit) | New small 6x6 Blocks games exclude solid 2x2 pieces; regular 9x9 and saved legacy offers stay unchanged. Test offers, AI and client gate at 1.52.0. 500 normal-v-normal simulations per board: small 3.57 turns/player, 56.4% first mover; regular 5.65 turns/player, 55.2%; no stalls | yes
 
 - 2026-12-21 | (this commit) | Released all current registered games on staging only through a one-shot, exact-project guarded release set; cleared staging soon/removal/platform-off blockers, kept retired games off and left production/features unchanged. Test regular-account lineup and challenges plus compatible-client gating; later Admin edits persist | no
+
+- 2026-12-21 | (this commit) | Enlarged Block Drop opponent board and tightened gaps around its name/label. Test short/tall phone fit, own-board size, controls and attack/top-out replay | yes
+- 2026-12-21 | (this commit) | Replaced Mystery Face specific question choices with matching trait illustrations while keeping category buttons as text. Test all traits, None cases, selection/submission, accessibility and legacy flow | yes

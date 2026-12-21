@@ -166,8 +166,8 @@ export const actions = {
 };
 // Original artwork for the question boards. The glasses colour always belongs
 // to a visible frame. A person without glasses has no hidden frame colour.
-export function questionFaceSvg(k) {
-  const [hat, glasses, colour, skin, hair, mouth] = k, tone = FACE_SKIN[skin % 4], frame = FRAME[colour % 4];
+function questionFaceParts(k, neutralTone) {
+  const [hat, glasses, colour, skin, hair, mouth] = k, tone = neutralTone || FACE_SKIN[skin % 4], frame = FRAME[colour % 4];
   const outline = 'stroke="#161210" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   const heads = `<ellipse cx="10" cy="34" rx="4" ry="5" fill="${tone}" ${outline}/><ellipse cx="50" cy="34" rx="4" ry="5" fill="${tone}" ${outline}/><path d="M11 30C11 7 49 7 49 30v7c0 24-38 24-38 0z" fill="${tone}" ${outline}/>`;
   const hairs = [
@@ -186,7 +186,23 @@ export function questionFaceSvg(k) {
     '<ellipse cx="30" cy="45" rx="4" ry="5" fill="#514039" stroke="#161210" stroke-width="2"/>',
     '<path d="M23 48q7-8 14 0" fill="none" stroke="#161210" stroke-width="2.5" stroke-linecap="round"/>'
   ];
-  return `<svg class="fcface fcqportrait" viewBox="0 0 60 62" aria-hidden="true"><path d="M17 61v-8q13 8 26 0v8" fill="#9ac6c5" ${outline}/>${heads}${hairs[hair % 4]}${spectacles}${glasses === 3 ? '' : eyes}${mouths[mouth % 4]}${hat ? HAT[hat % 4] : ''}</svg>`;
+  return { outline, heads, hair: hairs[hair % 4], spectacles, eyes: glasses === 3 ? '' : eyes, mouth: mouths[mouth % 4], hat: hat ? HAT[hat % 4] : '' };
+}
+export function questionFaceSvg(k) {
+  const p = questionFaceParts(k);
+  return `<svg class="fcface fcqportrait" viewBox="0 0 60 62" aria-hidden="true"><path d="M17 61v-8q13 8 26 0v8" fill="#9ac6c5" ${p.outline}/>${p.heads}${p.hair}${p.spectacles}${p.eyes}${p.mouth}${p.hat}</svg>`;
+}
+// The choice uses the exact portrait part. Other attributes stay out of the
+// illustration so choosing a hat, for example, never asks about a whole face.
+export function questionTraitSvg(trait, value) {
+  if (!FACE_TRAITS[trait]?.values[value]) return '';
+  const face = [0, 0, 0, 0, 3, 1];
+  face[trait] = value;
+  if (trait === 2) face[1] = value ? 1 : 0;
+  const p = questionFaceParts(face, trait === 3 ? null : '#e9dfcf');
+  const box = ['4 0 52 53', '4 19 52 28', '4 19 52 28', '4 7 52 53', '2 1 56 54', '17 36 26 22'][trait];
+  const detail = trait === 0 ? p.hat : trait === 1 || trait === 2 ? p.spectacles : trait === 4 ? p.hair : trait === 5 ? p.mouth : '';
+  return `<svg class="fcqtraitart" viewBox="${box}" aria-hidden="true" data-trait-art="${trait}" data-value-art="${value}">${p.heads}${trait === 5 ? '' : p.eyes}${detail}</svg>`;
 }
 const traitLabel = j => FACE_TRAITS[j]?.label || FACE_TRAITS[j]?.name || QUESTIONS[j];
 const valueLabel = (j, v) => FACE_TRAITS[j]?.values?.[v] || String(v);
@@ -201,7 +217,7 @@ function questionControls(m, p, d, allowed) {
   if (d.mode === 'guess') options = '<p class="fcqprompt">Tap a standing face, then confirm your guess.</p>';
   else if (d.trait == null) options = FACE_TRAITS.map((x, j) => `<button data-act="fc-trait" data-trait="${j}"${!allowed || !all.some(q => q.trait === j) ? ' disabled' : ''}>${traitLabel(j)}</button>`).join('');
   else options = `<button class="fcqback" data-act="fc-trait" data-trait="-1"${disabled}>‹ Categories</button>` +
-    FACE_TRAITS[d.trait].values.map((name, value) => `<button class="${d.value === value ? 'on' : ''}" data-act="fc-value" data-value="${value}"${!allowed || !all.some(q => q.trait === d.trait && q.value === value) ? ' disabled' : ''}>${name}</button>`).join('');
+    FACE_TRAITS[d.trait].values.map((name, value) => `<button class="fcqvalue${d.value === value ? ' on' : ''}" data-act="fc-value" data-value="${value}" aria-label="${traitLabel(d.trait)}: ${name}" title="${traitLabel(d.trait)}: ${name}" aria-pressed="${d.value === value}"${!allowed || !all.some(q => q.trait === d.trait && q.value === value) ? ' disabled' : ''}>${questionTraitSvg(d.trait, value)}</button>`).join('');
   const canSend = d.mode === 'guess' ? faceLeft(m, p).includes(d.guess) : all.some(q => q.trait === d.trait && q.value === d.value);
   const label = d.mode === 'guess' ? d.guess == null ? 'Choose a face' : `Guess face ${d.guess + 1}` : d.value == null ? 'Choose a feature' : 'Ask this question';
   return `${mode}<div class="fcqoptions" role="group" aria-label="${d.mode === 'guess' ? 'Choose a face from the board' : d.trait == null ? 'Question categories' : traitLabel(d.trait)}">${options}</div><button class="fcqsend" data-act="fc-send"${!allowed || !canSend ? ' disabled' : ''}>${label}</button>`;

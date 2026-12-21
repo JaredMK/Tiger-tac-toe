@@ -12,6 +12,8 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Block Drop opponent view | Larger opponent board with tight name/board/label spacing. Check your board and all controls remain visible on short and tall phones. Requires iOS rebuild. |
+| Mystery Face question choices | Specific trait choices use matching illustrations; broad categories stay as text. Check all categories, None options, selection/submission and small-phone fit. Requires iOS rebuild. |
 | Staging game availability (config only) | All current games are released on staging for testing, with version gates intact and production unchanged. Check a regular account can select compatible formerly Testing games and accept a challenge. No rebuild solely for the switch changes. |
 | Blocks placement and small-board pool in 1.52.0 | Marked filled-cell anchor and stronger ghost preview, uniformly white empty cells, whole clear groups green including the incoming shape. New 6x6 games exclude solid 2x2 pieces; 9x9 and older offers keep their pools. Test tap/drag, edge/collision previews and Place confirmation. Requires both clients on 1.52.0 and an iOS rebuild for new games. |
 | Red Light Green Light escape | A runner reaching the finish escapes behind the monster. Check both characters and accessories, opponent replay, equal-turn reply/tie and reduced motion. Requires iOS rebuild. |
@@ -101,6 +103,8 @@ Use a staging test match. After each move, return to the tic-tac-toe board. Chec
 
 | Area | Changes and what to test |
 |---|---|
+| Block Drop opponent view | Larger opponent board with tight name/board/label spacing. Check your board and all controls remain visible on short and tall phones. Requires iOS rebuild. |
+| Mystery Face question choices | Specific trait choices use matching illustrations; broad categories stay as text. Check all categories, None options, selection/submission and small-phone fit. Requires iOS rebuild. |
 | Staging game availability (config only) | All current games are released on staging for testing, with version gates intact and production unchanged. Check a regular account can select compatible formerly Testing games and accept a challenge. No rebuild solely for the switch changes. |
 | Blocks placement and small-board pool in 1.52.0 | Marked filled-cell anchor and stronger ghost preview, uniformly white empty cells, whole clear groups green including the incoming shape. New 6x6 games exclude solid 2x2 pieces; 9x9 and older offers keep their pools. Test tap/drag, edge/collision previews and Place confirmation. Requires both clients on 1.52.0 and an iOS rebuild for new games. |
 | Red Light Green Light escape | A runner reaching the finish escapes behind the monster. Check both characters and accessories, opponent replay, equal-turn reply/tie and reduced motion. Requires iOS rebuild. |
