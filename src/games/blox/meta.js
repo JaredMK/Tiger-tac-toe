@@ -2,7 +2,7 @@
 
 export const info = { name: 'Blocks', hint: 'Place a shape. Fill a row, column or box to clear it. First to 3 clears wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it): Admin only on every platform
-export const minVersion = '1.48.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.52.0';   // new compact squares exclude the solid 2x2; older squares keep their original offers
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const superChaos = false;   // (one shared board, a shape a turn: Classic only)

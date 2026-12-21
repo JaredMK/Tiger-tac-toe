@@ -38,7 +38,9 @@ FAMILIES.forEach((f, fi) => f.forms.forEach(cells => SHAPES.push({ id: SHAPES.le
 const FIRST = FAMILIES.map((f, fi) => SHAPES.findIndex(s => s.fam === fi));
 export const bloxN = cells => cells.length === 36 ? 6 : 9;
 export function bloxCfg(mini) { const t = tune(mini), n = bloxN(mini.cells); return { clears: t.clears, offer: t.offer, maxSize: n === 6 ? Math.min(4, t.maxSize) : t.maxSize, n, box: n / 3 }; }
-export const bloxPool = (size, n = 9) => SHAPES.filter(s => s.size <= Math.max(1, n === 6 ? Math.min(size, 4) : size) && (n !== 6 || Math.max(s.h, s.w) <= 3));
+// A solid 2x2 fills an entire compact scoring box without any setup. New compact
+// squares leave it out; saved squares keep their exact old pool and seeded offers.
+export const bloxPool = (size, n = 9, version = 1) => SHAPES.filter(s => s.size <= Math.max(1, n === 6 ? Math.min(size, 4) : size) && (n !== 6 || Math.max(s.h, s.w) <= 3) && !(n === 6 && version >= 3 && s.size === 4 && s.h === 2 && s.w === 2));
 // Does shape s fit with its top-left corner on (r, c)?
 export function bloxFits(cells, s, r, c) {
   const N = bloxN(cells);
@@ -95,7 +97,7 @@ export function bloxTry(cells, s, r, c, p) {
 // from the public seed and the turn's number, the bigger shapes likelier (BLOX.wt, by cells). An offer none of which fits is drawn again (the same for everyone: the
 // board is public); past BLOX.redeals draws the single block takes the first place.
 export function bloxOffer(mini) {
-  const c = bloxCfg(mini), fams = [...new Set(bloxPool(c.maxSize, c.n).map(s => s.fam))], n = Math.max(1, Math.min(4, c.offer));
+  const c = bloxCfg(mini), fams = [...new Set(bloxPool(c.maxSize, c.n, mini.v).map(s => s.fam))], n = Math.max(1, Math.min(4, c.offer));
   let out = [];
   for (let j = 0; j <= BLOX.redeals; j++) {
     const rng = makeRng(`blox:${mini.seed}:${mini.t}:${j}`), left = fams.slice();
@@ -133,9 +135,9 @@ function fillable(cells, line, pool) {
   }
   return false;
 }
-function deal(rng, fill, maxSize, lines, N = 9) {
+function deal(rng, fill, maxSize, lines, N = 9, version = 1) {
   const box = N / 3, LINE = grid(N), boxCap = box * box - Math.min(2, box - 1);
-  const want = Math.round(N * N * Math.max(0, Math.min(70, fill)) / 100), pool = bloxPool(maxSize, N), cap = N - BLOX.gap;
+  const want = Math.round(N * N * Math.max(0, Math.min(70, fill)) / 100), pool = bloxPool(maxSize, N, version), cap = N - BLOX.gap;
   const cells = Array(N * N).fill(null), rows = Array(N).fill(0), cols = Array(N).fill(0), boxes = Array(9).fill(0), ban = Array(N * N).fill(false);
   const boxOf = k => 3 * Math.floor(Math.floor(k / N) / box) + Math.floor((k % N) / box);
   let ready = 0;
@@ -158,7 +160,7 @@ function deal(rng, fill, maxSize, lines, N = 9) {
 }
 export function create(type, rng) {
   const t = tuneLive(type), r = needRng(rng);
-  return { type, v: 1, seed: Math.floor(r() * 1e9), t: 0, cells: deal(r, t.fill, t.maxSize, t.ready, t.board === 6 ? 6 : 9), got: { X: 0, O: 0 }, last: null };
+  return { type, v: 3, seed: Math.floor(r() * 1e9), t: 0, cells: deal(r, t.fill, t.maxSize, t.ready, t.board === 6 ? 6 : 9, 3), got: { X: 0, O: 0 }, last: null };
 }
 export function canMove(mini, p) { return true; }                  // (an offer always holds a shape that fits)
 export function apply(mini, p, m, rng, idx) {

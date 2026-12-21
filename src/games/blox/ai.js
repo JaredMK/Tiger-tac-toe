@@ -40,7 +40,7 @@ export function best(pm, me, rng, style, ctx) {
   let scored = moves.map(m => { const t = bloxTry(pm.cells, SHAPES[offer[m.k]], m.r, m.c, me), n = t.lines.length; return { m, t, n, v: (n >= need ? BLOX_AI.win : 0) + n * BLOX_AI.clear - danger(t.cells) + rng() * 0.01 }; });
   scored.sort((a, b) => b.v - a.v);
   if (level === 'hard' && scored[0].n < need) {
-    const pool = bloxPool(c.maxSize, c.n), oppNeed = c.clears - pm.got[other(me)];
+    const pool = bloxPool(c.maxSize, c.n, pm.v), oppNeed = c.clears - pm.got[other(me)];
     const top = scored.slice(0, BLOX_AI.top);
     for (const s of top) {
       if (until && until() <= 0) break;

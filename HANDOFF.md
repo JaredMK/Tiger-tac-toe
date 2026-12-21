@@ -52,7 +52,7 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
 - Jared builds on his Mac: `npm run ios:update -- staging` (test what staging has) or `npm run ios:update -- production`
   (only after a release), then Run in Xcode. Archive/upload to the App Store is **Jared's call only**; never do it unasked.
 - App Store: 1.44.0 is live. 1.45.0 was built from production 162f88d and (re)submitted by Jared; ask him for its status.
-- **Next iOS version: 1.51.0.** `CLIENT_VERSION` and Xcode's `MARKETING_VERSION` match the new Treasure Keys turn-order eligibility threshold.
+- **Next iOS version: 1.52.0.** `CLIENT_VERSION` and Xcode's `MARKETING_VERSION` match the new smaller Blocks piece-pool eligibility threshold.
 - Keep [the running iOS change log](docs/ios-changes.md) current alongside the dated log below. It groups changes since the last known build, gives test steps, and has a draft for App Store Connect.
 
 ## Current state (2026-12-18)
@@ -209,3 +209,10 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-21 | (this commit) | Removed the idle decorative X/O figures from Treasure Keys. Test chest, keys, wrong/win replay and loot reveal remain intact, with player/turn information in the match header | yes
 
 - 2026-12-21 | (this commit) | Added a finish escape animation in Red Light Green Light: the finisher runs behind the monster and disappears. Test X/O, accessories, opponent replay, equal-turn ties and reduced motion; rules and timing unchanged | yes
+
+- 2026-12-21 | (this commit) | Blocks now anchors placement previews on a marked filled cell, with a clearer ghost before Place. Test backward L rotations, dragging, edge adjustment, collisions and no turn consumed until confirmation | yes
+- 2026-12-21 | (this commit) | Made empty Blocks cells uniformly white. Test both 6x6 and 9x9 regions and occupied-cell legibility | yes
+- 2026-12-21 | (this commit) | Blocks clear previews highlight the whole row, column or box green, including incoming piece cells. Test all clear types and invalid placement | yes
+- 2026-12-21 | (this commit) | New small 6x6 Blocks games exclude solid 2x2 pieces; regular 9x9 and saved legacy offers stay unchanged. Test offers, AI and client gate at 1.52.0. 500 normal-v-normal simulations per board: small 3.57 turns/player, 56.4% first mover; regular 5.65 turns/player, 55.2%; no stalls | yes
+
+- 2026-12-21 | (this commit) | Released all current registered games on staging only through a one-shot, exact-project guarded release set; cleared staging soon/removal/platform-off blockers, kept retired games off and left production/features unchanged. Test regular-account lineup and challenges plus compatible-client gating; later Admin edits persist | no

@@ -163,3 +163,69 @@ test('blox: compact squares play to completion with legal AI choices and no stuc
     }
   }
 });
+
+test('blox: new compact offers omit the free 2 by 2 clear while saved compact offers keep their seed sequence', () => {
+  const m = mini(3, { board: 6 });
+  assert.equal(m.v, 3);
+  const pool = R.bloxPool(5, 6, m.v);
+  assert.ok(!pool.includes(BOX4));
+  assert.ok(pool.some(s => s.size === 3 && s.h === 2 && s.w === 2), 'three-block corners remain available');
+  for (let seed = 0; seed < 12; seed++) {
+    const q = mini(seed, { board: 6, offer: seed % 2 ? 1 : 4, fill: seed % 3 ? 55 : 0 });
+    for (let t = 0; t < 100; t++) {
+      q.t = t;
+      const offer = R.bloxOffer(q);
+      assert.ok(!offer.includes(BOX4.id), 'no solid square on any new compact offer');
+      assert.ok(offer.some(id => R.bloxAny(q.cells, R.SHAPES[id])), 'removing the square does not leave a stuck offer');
+    }
+    for (const level of ['easy', 'normal', 'hard']) {
+      const copy = clone(q), choice = A.best(copy, 'X', E.makeRng(level + seed), null, { level }).move;
+      assert.ok(choice);
+      assert.notEqual(R.bloxOffer(copy)[choice.k], BOX4.id);
+      assert.equal(R.apply(copy, 'X', choice).ok, true);
+      assert.notEqual(copy.last.s, BOX4.id);
+    }
+  }
+  const expected = [[9,3,13],[14,3,9],[2,4,9],[3,8,9],[9,3,0],[12,3,9],[8,12,0],[9,7,13],[8,9,2],[2,8,4],[0,13,4],[3,9,1]];
+  for (const v of [undefined, 1, 2]) {
+    const old = { type: 'blox', seed: 4321, t: 0, cells: Array(36).fill(null), got: { X: 0, O: 0 }, tune: { board: 6 } };
+    if (v != null) old.v = v;
+    const offers = expected.map((_, t) => { old.t = t; return R.bloxOffer(old); });
+    assert.deepEqual(offers, expected, 'saved compact games keep their original deterministic offers');
+    assert.ok(offers.flat().includes(BOX4.id));
+  }
+});
+
+test('blox: the normal board retains its square, dealt board and exact offers', () => {
+  const m = mini('compat-9');
+  assert.equal(m.seed, 458536274);
+  assert.deepEqual(Array.from({ length: 9 }, (_, i) => m.cells.slice(i * 9, i * 9 + 9).map(x => x ? 'N' : '.').join('')), [
+    '.NNN.....', 'NN..NNN..', 'NNNNNNN..', '.N.N.NN.N', 'NNNNNNN..', 'NNNNN.NN.', 'N.NNNN...', 'NNNN.N...', '..N......'
+  ]);
+  assert.ok(R.bloxPool(5, 9, m.v).includes(BOX4));
+  const old = { ...clone(m), v: 1 };
+  let offeredSquare = false;
+  for (let t = 0; t < 200; t++) {
+    m.t = old.t = t;
+    const offer = R.bloxOffer(m);
+    assert.deepEqual(offer, R.bloxOffer(old));
+    offeredSquare ||= offer.includes(BOX4.id);
+  }
+  assert.ok(offeredSquare);
+});
+
+test('blox: compact fallback and move validation still use the square-free offer', () => {
+  const m = mini(40, { board: 6 });
+  // Only isolated holes: the single block fallback must remain possible.
+  m.cells = Array.from({ length: 36 }, (_, k) => (Math.floor(k / 6) + k % 6) % 2 ? 'N' : null);
+  for (let t = 0; t < 100; t++) {
+    m.t = t;
+    assert.ok(!R.bloxOffer(m).includes(BOX4.id));
+    const choices = R.bloxMoves(m);
+    assert.ok(choices.length);
+    assert.ok(choices.every(move => R.bloxOffer(m)[move.k] !== BOX4.id));
+  }
+  const before = clone(m);
+  assert.equal(R.apply(m, 'X', { k: R.bloxOffer(m).length, r: 0, c: 0 }).ok, false);
+  assert.deepEqual(m, before, 'an out-of-offer request never mutates the authoritative board');
+});

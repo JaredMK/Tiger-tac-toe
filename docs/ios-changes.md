@@ -1,6 +1,6 @@
 # Tic Tac Chaos iOS change log
 
-## 1.51.0 testing baseline
+## 1.52.0 testing baseline
 
 The last known iOS build was **1.45.0** from [`162f88d2`](https://github.com/JaredMK/Tiger-tac-toe/commit/162f88d2). The last version recorded as publicly available was **1.44.0**. Check App Store Connect before selecting the public notes. If the store is still on 1.44.0, include the earlier batch below as well. Its [source range](https://github.com/JaredMK/Tiger-tac-toe/compare/517330e5...162f88d2) uses the last repository revision before the 1.45 version bump as a proxy for the 1.44 archive.
 
@@ -12,6 +12,8 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Staging game availability (config only) | All current games are released on staging for testing, with version gates intact and production unchanged. Check a regular account can select compatible formerly Testing games and accept a challenge. No rebuild solely for the switch changes. |
+| Blocks placement and small-board pool in 1.52.0 | Marked filled-cell anchor and stronger ghost preview, uniformly white empty cells, whole clear groups green including the incoming shape. New 6x6 games exclude solid 2x2 pieces; 9x9 and older offers keep their pools. Test tap/drag, edge/collision previews and Place confirmation. Requires both clients on 1.52.0 and an iOS rebuild for new games. |
 | Red Light Green Light escape | A runner reaching the finish escapes behind the monster. Check both characters and accessories, opponent replay, equal-turn reply/tie and reduced motion. Requires iOS rebuild. |
 | Treasure Keys scene | Removed idle decorative X/O figures. Check key attempts, opponent replay and treasure reveal, with identity and turn shown in the match header. Requires iOS rebuild. |
 | Stats lineup filter | Coming Soon games remain excluded from All mini-games stats while their cards can still be playtested. Verify released games remain sorted by win percentage. Requires iOS rebuild. |
@@ -99,6 +101,8 @@ Use a staging test match. After each move, return to the tic-tac-toe board. Chec
 
 | Area | Changes and what to test |
 |---|---|
+| Staging game availability (config only) | All current games are released on staging for testing, with version gates intact and production unchanged. Check a regular account can select compatible formerly Testing games and accept a challenge. No rebuild solely for the switch changes. |
+| Blocks placement and small-board pool in 1.52.0 | Marked filled-cell anchor and stronger ghost preview, uniformly white empty cells, whole clear groups green including the incoming shape. New 6x6 games exclude solid 2x2 pieces; 9x9 and older offers keep their pools. Test tap/drag, edge/collision previews and Place confirmation. Requires both clients on 1.52.0 and an iOS rebuild for new games. |
 | Red Light Green Light escape | A runner reaching the finish escapes behind the monster. Check both characters and accessories, opponent replay, equal-turn reply/tie and reduced motion. Requires iOS rebuild. |
 | Treasure Keys scene | Removed idle decorative X/O figures. Check key attempts, opponent replay and treasure reveal, with identity and turn shown in the match header. Requires iOS rebuild. |
 | Stats lineup filter | Coming Soon games remain excluded from All mini-games stats while their cards can still be playtested. Verify released games remain sorted by win percentage. Requires iOS rebuild. |

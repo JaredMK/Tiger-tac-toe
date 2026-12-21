@@ -162,6 +162,26 @@
           "id": "redlight-finish-escape-animation",
           "title": "Red Light Green Light · escape behind the monster",
           "steps": "Reach the finish as X and as O. Watch the finisher run behind the monster and disappear, with equipped accessories intact. Replay the move on the opponent device. Check caught runners and safe unfinished turns do not escape, equal-turn waiting and ties still work, and reduced-motion mode shows a clear final escaped state without forced running animation."
+        },
+        {
+          "id": "blocks-filled-anchor-preview",
+          "title": "Blocks · filled-cell anchor and clear placement preview",
+          "steps": "Select backward-L shapes in each rotation on 6x6 and 9x9. Tap and drag the board and compare the marked filled anchor in the tray and ghost. Check every preview cell matches the final placement, edge adjustment is obvious, collisions block Place, and previewing never consumes a turn."
+        },
+        {
+          "id": "blocks-white-empty-cells",
+          "title": "Blocks · uniformly white empty cells",
+          "steps": "Open 6x6 and 9x9 Blocks boards. Confirm empty cells are white in every region. Check placed blocks, neutral starting blocks, invalid ghosts and the selected piece remain distinguishable."
+        },
+        {
+          "id": "blocks-whole-green-clear-preview",
+          "title": "Blocks · whole clear group turns green",
+          "steps": "Preview placements completing a row, column, scoring box and multiple groups at once. Confirm every cell in each cleared group turns green, including the incoming piece cells. Cancel or move the ghost and confirm the old highlight clears. Invalid placements must not advertise a clear."
+        },
+        {
+          "id": "blocks-small-no-solid-square-152",
+          "title": "Blocks · no solid 2x2 piece on new small boards (1.52.0)",
+          "steps": "With both clients on 1.52.0 create new 6x6 games, cycle offers and play every computer level. Confirm solid 2x2 pieces never appear, while other corners and shapes remain usable. Check 9x9 still supports the solid square, saved older small games retain their original offers, and older clients cannot receive new v3 Blocks squares."
         }
       ]
     },
@@ -547,6 +567,11 @@
           "id": "admin-visual-settings-group",
           "title": "Admin · Visual game settings group",
           "steps": "Open Red Light Green Light settings. Confirm Visual follows Timing, the wake-shadow control is present, Save keeps 0, and Reset restores the default. Verify the difficulty presets preserve a custom shadow value."
+        },
+        {
+          "id": "staging-all-games-released",
+          "title": "Staging · all current games released",
+          "steps": "On staging, use a regular account and confirm every current game release switch is on for web and iOS, with no Coming Soon/removal/platform-off flag hiding a supported game. Send a challenge using formerly Testing games and accept it from the other account. Check version-gated games still require compatible clients and retired games are not revived. Confirm later Admin switch edits are preserved by subsequent deploys. Production must retain its existing lineup."
         }
       ]
     },

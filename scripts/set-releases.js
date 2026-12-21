@@ -16,6 +16,7 @@ const SETS = [
   { id: 'rel3', set: { shelves: false, hex: false } },   // Shelves admin only (a tie is a draw now, and its first mover wins nearly every other square); Hex admin only (5x5 with the swap rule, the first mover still over 60%)
   { id: 'rel4', set: lineup() },   // the launch lineup (December 2026): these 18 released on the web and iOS, every other mini-game admin only
   { id: 'rel5', set: { wheels: false } },   // Risky Spins admin only at launch (out of the lineup; rel4 had released it where it already ran: staging)
+  { id: 'allStagingGames1', env: 'staging', project: 'tic-tac-chaos-staging', set: stagingAllGames() },   // Jared's staging-only request; applied once so later admin edits stay put
 ];
 // The launch lineup: LAUNCH released (and any iOS-off switch of theirs cleared), every other game (TYPES and the retired ones)
 // admin only. tests/server/release-lineup.test.js holds ALL to the registry.
@@ -24,6 +25,25 @@ function lineup() {
   for (const t of ALL) out[t] = LAUNCH.includes(t);
   for (const t of LAUNCH) out[`platform/ios/${t}`] = null;
   return out;
+}
+function stagingAllGames() {
+  const out = { soon: null, leaving: null, retire: null, depri: null };
+  const retired = ['dice', 'hexapawn'];
+  for (const t of ALL) {
+    if (retired.includes(t)) continue;
+    out[t] = true;
+    out[`platform/web/${t}`] = null;
+    out[`platform/ios/${t}`] = null;
+  }
+  return out;
+}
+async function verifyStagingAllGames(db, set) {
+  const releases = (await db.ref('releases').get()).val() || {};
+  const types = Object.keys(set).filter(t => !t.includes('/') && set[t] === true);
+  const bad = types.filter(t => releases[t] !== true || ['web', 'ios'].some(p => releases.platform?.[p]?.[t] === false));
+  const flags = ['soon', 'leaving', 'retire', 'depri'].filter(k => releases[k] != null);
+  if (bad.length || flags.length) throw new Error(`Staging release verification failed: games ${bad.join(', ') || 'none'}, uncleared flags ${flags.join(', ') || 'none'}.`);
+  console.log(`Verified ${types.length} registered games released on web and iOS in ${PROJECT}; cleared Coming soon, Leaving soon, removal schedules, deprioritized flags and platform-off switches.`);
 }
 // Game settings set by a request (config/tune/{type}/{key}, the admin's Mini-game Settings): each set once, like the releases.
 const TUNE_SETS = [
@@ -52,10 +72,13 @@ const ENV = process.env.TARGET || (PROJECT === 'tic-tac-chaos' ? 'production' : 
 (async () => {
   admin.initializeApp({ projectId: PROJECT, databaseURL: `https://${PROJECT}-default-rtdb.firebaseio.com` });
   const db = admin.database();
-  for (const { id, set } of SETS) {
+  for (const { id, set, env, project } of SETS) {
+    if (env && env !== ENV) continue;
+    if (project && project !== PROJECT) continue;
     const mark = `meta/releases/${id}`;
     if ((await db.ref(mark).get()).val()) { console.log(`Release set ${id}: applied already.`); continue; }
     await db.ref().update(Object.assign(Object.fromEntries(Object.entries(set).map(([t, on]) => [`releases/${t}`, on])), { [mark]: { at: Date.now() } }));
+    if (id === 'allStagingGames1') await verifyStagingAllGames(db, set);
     console.log(`Release set ${id}: ${Object.entries(set).map(([t, on]) => `${t} ${on === null ? 'cleared' : on ? 'released' : 'admin only'}`).join(', ')}.`);
   }
   for (const { id, type, set } of TUNE_SETS) {

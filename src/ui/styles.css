@@ -6761,27 +6761,30 @@ button.cwc.can.last::after { display: none; }
 .g-bx > * { flex: none; }
 .g-bx .bxwrap { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
 .bxgrid { width: min(100cqw, 100cqh - 4px); aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; box-sizing: border-box; background: var(--ink); border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
-.bxbox { --bxe: var(--card); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1.5px; min-width: 0; min-height: 0; }
-.bxbox:nth-child(even) { --bxe: var(--panel-2); }
+.bxbox { --bxe: #fff; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1.5px; min-width: 0; min-height: 0; }
+
 .bxc { position: relative; display: block; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 4px; background: var(--bxe); font: inherit; }
 button.bxc { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; }
 .bxc.f { box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .34), inset -2px -3px 0 rgba(22, 18, 16, .24); }
 .bxc.f.N { background: var(--bxn); } .bxc.f.X { background: var(--x); } .bxc.f.O { background: var(--o); }
 .bxc.last::after { content: ''; position: absolute; inset: 22%; border-radius: 50%; background: var(--paper); opacity: .85; pointer-events: none; }
-.bxc.gh:not(.f) { background: color-mix(in srgb, var(--bxp) 62%, var(--bxe)); box-shadow: inset 0 0 0 2.5px var(--ink); }
+.bxc.gh { outline: 2px dashed var(--ink); outline-offset: -3px; }
+.bxc.gh:not(.f) { background: color-mix(in srgb, var(--bxp) 78%, var(--bxe)); box-shadow: inset 0 0 0 1px var(--ink); }
+.bxc.gh.anchor::after { content: ''; position: absolute; inset: 29%; border-radius: 50%; background: var(--ink); border: 2px solid var(--paper); pointer-events: none; }
 .bxc.gh.bad::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(45deg, var(--ink) 0 2.5px, transparent 2.5px 6px); opacity: .75; pointer-events: none; }
 .bxc.gh.bad:not(.f) { background: var(--bxe); }
-.bxc.will { box-shadow: inset 0 0 0 3px var(--green); }
-.bxc.will.f { box-shadow: inset 0 0 0 3px var(--green), inset -2px -3px 0 rgba(22, 18, 16, .24); }
+.bxc.will, .bxc.gh.will:not(.f), .bxc.will.f { background: var(--green); box-shadow: inset 0 0 0 2px var(--ink); }
 .bxgrid.play .bxc.new { animation: bxdrop var(--pl) cubic-bezier(.3, 1.5, .5, 1) backwards; }
 .bxgrid.play .bxc.clr { animation: bxclr var(--cl) var(--t) ease-in forwards; }
 .bxgrid.play .bxc.new.clr { animation: bxdrop var(--pl) cubic-bezier(.3, 1.5, .5, 1) backwards, bxclr var(--cl) var(--t) ease-in forwards; }
 @keyframes bxdrop { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes bxclr { 30% { background: #fff; box-shadow: none; transform: scale(1.14); } 70% { background: #fff; box-shadow: none; transform: scale(.4); } 100% { background: var(--bxe); box-shadow: none; transform: scale(1); } }
 .bxline { margin: 0; height: 24px; text-align: center; white-space: nowrap; overflow: hidden; font: 400 20px/26px var(--font-display); letter-spacing: .02em; }
+.bxline.hint { font: 700 13px/24px var(--font-text); letter-spacing: 0; }
 .bxctl { display: grid; grid-template-columns: repeat(var(--k, 3), minmax(0, 66px)) minmax(0, 1fr); gap: 8px; align-items: stretch; }
 .bxpick { height: 62px; min-width: 0; padding: 3px; margin: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 13px 10px 14px 9px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
 .bxpick .bxs { width: 100%; height: 100%; display: block; } .bxpick .bxs rect { fill: var(--bxp); stroke: var(--ink); stroke-width: 1.5; }
+.bxpick .bxs .bxanchor { fill: var(--ink); stroke: var(--paper); stroke-width: 1.1; }
 .bxpick.on { background: var(--ink); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); } .bxpick.on .bxs rect { stroke: var(--paper); }
 .bxpick.no { opacity: .32; } .bxpick.no .bxs rect { fill: var(--stone); }
 .bxpick:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
