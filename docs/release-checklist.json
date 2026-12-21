@@ -375,15 +375,14 @@
           "steps": "On the iPhone 16 Pro, run Instruments (Time Profiler and Core Animation) for 10 minutes on the main menu and 10 minutes in a daily match on your turn. Record frame rate, CPU and thermal state. Not yet done: heat and jank are not confirmed fixed."
         },
         {
-<<<<<<< HEAD
           "id": "board-both-last-moves",
           "title": "Both players' last moves on the board",
           "steps": "Play a few turns against the computer and online. Check your last square and the other player's each carry a small X or O token under the ahead pip, both stacked when you both last played the same square, and the other player's appears only once their move has played back."
-=======
+        },
+        {
           "id": "daily-next-game-count",
           "title": "Next game counts your-turn daily games",
           "steps": "With two or more daily games on your turn, open one while it's the opponent's move. Next game at the bottom shows a red number: the other daily games waiting on you (the one on screen and any game vs the computer not counted). Play one, come back, and check the number drops."
->>>>>>> origin/staging
         }
       ]
     },
