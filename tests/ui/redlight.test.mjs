@@ -79,6 +79,57 @@ test('caught runners slide back to the penalty position while their opponent sta
   assert.equal(frame(3900).X, .25);
 });
 
+test('a finisher escapes during the existing result tail, stays escaped on later turns and replays from before the finish', () => {
+  const near = { ...mini, pos: { X: c.length - 1, O: c.length / 3 } };
+  const l = R.redResult(near, 'X', [0], tl);
+  const committed = { X: c.length, O: near.pos.O };
+  const frame = (t, reduced = false) => V.redFrame(c, committed, 'X', l, t, 1, reduced);
+  assert.equal(frame(l.end - 1).escapeX, 0, 'a committed result never hides the replay before crossing');
+  assert.equal(frame(l.end).escapeX, 0, 'the run starts continuously at the finish line');
+  assert.equal(frame(l.end + R.RED_SHOW / 2).escapeX, .5);
+  assert.equal(frame(l.end + R.RED_SHOW).escapeX, 1);
+  assert.equal(frame(l.end + 1, true).escapeX, 1, 'reduced motion goes straight to the escaped pose');
+  for (const t of [l.end, l.end + R.RED_SHOW / 2, l.end + R.RED_SHOW]) {
+    assert.equal(frame(t).X, 1, 'cosmetic escape never changes race distance');
+    assert.equal(frame(t).O, near.pos.O / c.length);
+  }
+  assert.equal(V.redFrame(c, committed, 'O', null, 0).escapeX, 1, 'the previous finisher stays escaped on the next turn');
+  assert.equal(V.redFrame(c, committed, 'O', null, 0).escapeO, 0);
+  assert.equal(V.redFrame(c, committed, 'X', { ...l, reached: true }, l.end + R.RED_SHOW).escapeX, 1, 'equal-turn first arrival may escape without declaring a win');
+  assert.equal(V.redFrame(c, committed, 'X', { ...l, ans: 'tie' }, l.end + R.RED_SHOW).escapeX, 1, 'a tying finisher also escapes');
+  const safe = R.redResult(mini, 'X', [0, 400], tl), caught = R.redResult(mini, 'X', [0], tl);
+  for (const attempt of [safe, caught]) assert.equal(V.redFrame(c, mini.pos, 'X', attempt, attempt.end + R.RED_SHOW).escapeX, 0, 'safe unfinished and caught runners do not escape');
+});
+
+test('escape reuses the runner and its accessories, moves behind the monster and resets correctly for a replay', async () => {
+  const A = await import('../../src/games/redlight/art.js');
+  const html = A.scene();
+  assert.ok(html.indexOf('data-rl="behind"') < html.indexOf('data-rl="body"'));
+  assert.ok(html.indexOf('data-rl="body"') < html.indexOf('data-rl="runners"'));
+  const nodes = Object.fromEntries([...html.matchAll(/data-rl="([^"]+)"/g)].map(([, key]) => {
+    const attrs = new Map();
+    return [key, { dataset: { rl: key }, attrs, getAttribute: name => attrs.get(name), setAttribute: (name, value) => attrs.set(name, String(value)), appendChild(child) { child.parentNode = this; } }];
+  }));
+  const runner = nodes.X, gear = runner.accessories = {};
+  const svg = { querySelectorAll: () => Object.values(nodes) };
+  const frame = escapeX => ({ X: 1, O: .3, escapeX, escapeO: 0, mover: 'X', walking: false, t: 700 });
+  A.paint(svg, frame(0));
+  assert.equal(runner.parentNode, nodes.runners);
+  const finishTransform = runner.attrs.get('transform');
+  A.paint(svg, frame(.6));
+  assert.equal(runner.parentNode, nodes.behind, 'the real character is occluded by the monster layer');
+  assert.notEqual(runner.attrs.get('transform'), finishTransform);
+  assert.equal(runner.attrs.get('opacity'), '1', 'passing behind is not merely an opacity fade');
+  assert.equal(runner.accessories, gear, 'the existing accessorized character is moved, not replaced');
+  A.paint(svg, frame(1));
+  assert.equal(runner.parentNode, nodes.behind);
+  assert.equal(runner.attrs.get('opacity'), '0');
+  A.paint(svg, frame(0));
+  assert.equal(runner.parentNode, nodes.runners, 'replaying the same scene brings the runner back in front');
+  assert.equal(runner.attrs.get('opacity'), '1');
+  assert.equal(runner.attrs.get('transform'), finishTransform);
+});
+
 test('finish before wake plays no wake cue and own sounds never repeat', () => {
   const l = R.redResult({ ...mini, pos: { X: c.length - 1, O: 0 } }, 'X', [0], tl);
   const sounds = [], f = { by: 'X', redlight: l };

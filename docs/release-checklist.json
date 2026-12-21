@@ -157,6 +157,11 @@
           "id": "treasure-remove-idle-characters",
           "title": "Treasure Keys · remove idle X and O figures",
           "steps": "Open Treasure Keys and confirm the decorative standing X/O figures are gone. Try wrong and winning keys, opponent replay and the rare celebration. Verify chest, key animation, loot, player names and whose-turn indicator remain readable, with no empty panel or shifted controls."
+        },
+        {
+          "id": "redlight-finish-escape-animation",
+          "title": "Red Light Green Light · escape behind the monster",
+          "steps": "Reach the finish as X and as O. Watch the finisher run behind the monster and disappear, with equipped accessories intact. Replay the move on the opponent device. Check caught runners and safe unfinished turns do not escape, equal-turn waiting and ties still work, and reduced-motion mode shows a clear final escaped state without forced running animation."
         }
       ]
     },

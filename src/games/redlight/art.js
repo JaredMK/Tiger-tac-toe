@@ -106,6 +106,9 @@ function track() {
 }
 const clamp = n => Math.min(1, Math.max(0, n || 0));
 const pos = (side, f) => `translate(${160+(side === 'X' ? -1 : 1)*(59-18*f)} ${395-206*f}) scale(${.64-.18*f})`;
+// After crossing the line, skirt the monster's feet, pass behind it and
+// disappear into the forest. Reuse the same accessorized runner in both layers.
+const escapePos = (side, f) => `translate(${160+(side === 'X' ? -1 : 1)*(41*(1-f)+64*Math.sin(Math.PI*f))} ${189-150*f}) scale(${.46-.24*f})`;
 function runner(p) {
   return `<g data-rl="${p}" transform="${pos(p,0)}">
     <ellipse cy="-1" rx="50" ry="10" fill="${ink}" opacity=".24"/>
@@ -117,7 +120,7 @@ export function scene() {
     <rect x="3" y="5" width="317" height="425" rx="14" fill="${ink}"/>
     <defs><clipPath id="rl-clip"><rect x="1" y="1" width="318" height="427" rx="13"/></clipPath></defs>
     <g transform="scale(.99)" clip-path="url(#rl-clip)">
-    ${forest()}${track()}${monster()}${runner('X')}${runner('O')}
+    ${forest()}${track()}<g data-rl="behind"></g>${monster()}<g data-rl="runners">${runner('X')}${runner('O')}</g>
     <g data-rl="shade" fill="${ink}" opacity="0">
       <path fill-rule="evenodd" d="M0 0H320V430H0Z M160 7Q15 0 13 216Q11 422 160 421Q309 421 307 216Q302 1 160 7Z"/>
       <path fill-rule="evenodd" opacity=".48" d="M0 0H320V430H0Z M160 20Q33 23 34 216Q30 402 160 402Q290 401 286 216Q288 22 160 20Z"/>
@@ -130,7 +133,7 @@ export function scene() {
 // Cache the poseable parts for the lifetime of the drawing. Keep gear, blinks and
 // all static scenery in place when animating the strides and the monster's face.
 const parts = new WeakMap();
-export function paint(svg, { X, O, mover, walking, fake, scare, wake, tension, caught, t = 0 }) {
+export function paint(svg, { X, O, escapeX = 0, escapeO = 0, mover, walking, fake, scare, wake, tension, caught, t = 0 }) {
   let g = parts.get(svg);
   if (!g) {
     g = Object.fromEntries(Array.from(svg.querySelectorAll('[data-rl]'), el => [el.dataset.rl, el]));
@@ -143,9 +146,13 @@ export function paint(svg, { X, O, mover, walking, fake, scare, wake, tension, c
   const show = (name, v) => set(name, 'opacity', v);
   const step = Math.sin(t/72), w = clamp(wake), f = clamp(scare) * (1-w);
   for (const p of ['X', 'O']) {
-    const stride = mover === p && walking ? step : 0;
+    const escape = clamp(p === 'X' ? escapeX : escapeO);
+    const stride = mover === p && (walking || escape > 0 && escape < 1) ? step : 0;
     const bump = mover === p && caught ? Math.sin(t/38) * 5 : 0;
-    transform(p, pos(p, clamp(p === 'X' ? X : O)));
+    const layer = escape >= .45 ? g.behind : g.runners;
+    if (layer?.appendChild && g[p].parentNode !== layer) layer.appendChild(g[p]);
+    transform(p, escape ? escapePos(p, escape) : pos(p, clamp(p === 'X' ? X : O)));
+    show(p, escape > .85 ? (1-escape)/.15 : 1);
     transform('step'+p, `translate(${bump} ${-48-9*Math.abs(stride)}) rotate(${6*stride+bump}) translate(-50 -50)`);
   }
   const breath = (1-w)*Math.sin(2*Math.PI*t/1280);

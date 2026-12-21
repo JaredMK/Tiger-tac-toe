@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Red Light Green Light escape | A runner reaching the finish escapes behind the monster. Check both characters and accessories, opponent replay, equal-turn reply/tie and reduced motion. Requires iOS rebuild. |
 | Treasure Keys scene | Removed idle decorative X/O figures. Check key attempts, opponent replay and treasure reveal, with identity and turn shown in the match header. Requires iOS rebuild. |
 | Stats lineup filter | Coming Soon games remain excluded from All mini-games stats while their cards can still be playtested. Verify released games remain sorted by win percentage. Requires iOS rebuild. |
 | Treasure Keys match turns in 1.51.0 | New chests follow the main board’s turn order, including after a winning key. Test a Treasure-only board, alternating players, re-entry and real turn counts. First-picker setting remains for standalone practice. Older squares retain their saved behavior. Requires both clients on 1.51.0 and an iOS rebuild. |
@@ -98,6 +99,7 @@ Use a staging test match. After each move, return to the tic-tac-toe board. Chec
 
 | Area | Changes and what to test |
 |---|---|
+| Red Light Green Light escape | A runner reaching the finish escapes behind the monster. Check both characters and accessories, opponent replay, equal-turn reply/tie and reduced motion. Requires iOS rebuild. |
 | Treasure Keys scene | Removed idle decorative X/O figures. Check key attempts, opponent replay and treasure reveal, with identity and turn shown in the match header. Requires iOS rebuild. |
 | Stats lineup filter | Coming Soon games remain excluded from All mini-games stats while their cards can still be playtested. Verify released games remain sorted by win percentage. Requires iOS rebuild. |
 | Treasure Keys match turns in 1.51.0 | New chests follow the main board’s turn order, including after a winning key. Test a Treasure-only board, alternating players, re-entry and real turn counts. First-picker setting remains for standalone practice. Older squares retain their saved behavior. Requires both clients on 1.51.0 and an iOS rebuild. |

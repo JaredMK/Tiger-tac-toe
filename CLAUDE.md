@@ -340,3 +340,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - All mini-games stats uses the actual in-rotation lineup, not the broader lineup playtest eligibility that includes Coming Soon.
 
 - Treasure Keys omits the idle decorative X/O cast in its play scene; identity and turn stay in the match header while chest, keys and loot remain the focus.
+
+- Red Light Green Light finishers visually escape behind the monster during the existing result tail, including replay. Equal-turn reply/tie rules still determine the square outcome. Caught or unfinished runners do not escape, and reduced motion shows the final escaped state.

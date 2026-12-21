@@ -207,3 +207,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-21 | (this commit) | Corrected the current-lineup Stats filter after Coming Soon playtests were enabled. Test Coming Soon remains playtestable but absent from All mini-games stats until released | yes
 
 - 2026-12-21 | (this commit) | Removed the idle decorative X/O figures from Treasure Keys. Test chest, keys, wrong/win replay and loot reveal remain intact, with player/turn information in the match header | yes
+
+- 2026-12-21 | (this commit) | Added a finish escape animation in Red Light Green Light: the finisher runs behind the monster and disappears. Test X/O, accessories, opponent replay, equal-turn ties and reduced motion; rules and timing unchanged | yes
