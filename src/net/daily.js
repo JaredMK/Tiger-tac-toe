@@ -132,6 +132,11 @@ export function dailyNext() {
   const here = state.online && state.online.game;
   return dailyGroups().mine.find(g => g.id !== here) || null;
 }
+// How many daily games wait on me, other than the one on screen (Next game's count, December 2026: never a computer game).
+export function dailyNextCount() {
+  const here = state.online && state.online.game;
+  return dailyGroups().mine.filter(g => g.id !== here).length;
+}
 // "5h left", "42m left", "2d left".
 export function leftText(ms) {
   if (ms == null) return '';

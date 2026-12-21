@@ -80,6 +80,10 @@ test('in a daily game: the menu leaves it for Active Games (Resign apart); the l
   assert.match(pauseMenu(), /Resign\?/); assert.match(pauseMenu(), /count as a loss/);
   app.setMenuOpen(false); app.setMenuStep('main');
   assert.equal(D.dailyNext().id, 'b', 'the next game waiting on me, not this one');
+  assert.equal(D.dailyNextCount(), 2, 'Next game counts the daily games on my turn but this one');
+  state.online.game = 'a';
+  assert.equal(D.dailyNextCount(), 1, 'the game on screen is never counted');
+  state.online.game = 'c';
   state.online = null;
 });
 // The online audit's fixes (December 2026, docs/online-audit.md).

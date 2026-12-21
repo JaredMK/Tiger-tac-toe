@@ -1178,6 +1178,8 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .sochoose .row.col .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; }
 .sochoose .row.col .btn small { font: 400 14px 'Comic Neue', sans-serif; text-transform: none; }
 .foot .wband .wnext { margin-left: 6px; white-space: nowrap; }
+.foot .wband .wnext .wncnt { position: absolute; top: -12px; right: -10px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box;
+  border-radius: 11px; background: var(--red, #e5432a); color: #fff; border: 2px solid var(--ink); font: 700 13px/1 'Comic Neue', sans-serif; font-style: normal; letter-spacing: 0; transform: skewX(7deg); pointer-events: none; }   /* (Next game's count of daily games on my turn, December 2026) */
 .flash.pause .btn.dresign { margin-top: 6px; }
 #app:has(.chban) .cc .setup-box { padding-bottom: 120px; }        /* (the banner over a list: the list's end scrolls clear of it) */
 .sochoose .row.col .btn:not(:has(small)) { min-height: 48px; justify-content: center; }
