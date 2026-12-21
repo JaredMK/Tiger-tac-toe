@@ -42,6 +42,10 @@ export function keepMix(mine, theirs, cfg) {
 }
 export function chooseKeep(mine, theirs, c, hard, rng) {
   if (hard) {
+    // Occasionally ignore the calculated mix and keep any available hand.
+    // At zero, keep the original mix and its RNG sequence unchanged.
+    const random = Math.min(100, Math.max(0, Number(c.hardRandom) || 0));
+    if (random === 100 || random > 0 && rng() < random / 100) return randInt(rng, mine.length);
     const weights = keepMix(mine, theirs, c);
     let n = rng();
     for (let i = 0; i < weights.length; i++) if ((n -= weights[i]) < 0) return i;

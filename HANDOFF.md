@@ -193,3 +193,5 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-21 | (this commit) | Corrected mirrored 1 on the left foam-finger glove while preserving hand direction. Test both gloves on X/O across look and match screens | yes
 
 - 2026-12-21 | (this commit) | Added Red Light Green Light wake-shadow strength in Admin, 0 disables it and 100 keeps the original appearance. Test new squares at 0/50/100 in live/replay and saved-square consistency; eye timing, sounds and catch rules stay unchanged | yes
+
+- 2026-12-21 | (this commit) | Added Minus One Hard random-keep chance in Admin (0–100%, default 10). Test 0 calculated mix, 100 uniform revealed-hand keep, intermediate probability, two/three hands and server-hidden keep; new squares retain their saved value | yes

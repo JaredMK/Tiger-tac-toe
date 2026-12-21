@@ -24,5 +24,6 @@ export const TUNE = [
   { k: 'bonus', label: 'Extra point for winning with a weaker hand', def: 'off', opts: ['off', 'on'], group: 'Rules' },
   { k: 'speed', label: 'Reveal duration (ms)', def: 1400, min: 600, max: 2400, step: 100, group: 'Timing' },
   { k: 'skill', label: 'Computer opponent skill', def: 'normal', opts: ['easy', 'normal', 'hard'], group: 'Computer' },
-  { k: 'unique', label: 'Chance to favor a sign missing from their throw (%)', def: 15, min: 0, max: 100, step: 5, group: 'Computer: Normal' }
+  { k: 'unique', label: 'Chance to favor a sign missing from their throw (%)', def: 15, min: 0, max: 100, step: 5, group: 'Computer: Normal' },
+  { k: 'hardRandom', label: 'Random-hand chance when keeping (%)', def: 10, min: 0, max: 100, step: 5, group: 'Computer: Hard' }
 ];

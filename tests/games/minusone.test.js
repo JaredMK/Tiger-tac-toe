@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const E = require('../engine.js');
 const R = require('../../src/games/minusone/rules.js');
 const A = require('../../src/games/minusone/ai.js');
+const H = require('../../src/games/minusone/house.js');
 
 function fresh(settings = {}) {
   E.setTune('minusone', settings);
@@ -158,6 +159,58 @@ test('Hard keep mixtures are optimal for every revealed pair and triple', () => 
   }
   for (const bonus of [false, true]) for (const pool of [pairs, triples]) for (const a of pool) for (const b of pool) {
     assert.ok(Math.abs(floor(a, b, { bonus }) + floor(b, a, { bonus })) < 1e-9);
+  }
+});
+
+test('Hard random keeps have exact endpoints and use the original mix otherwise', () => {
+  const cfg = { skill: 'hard', unique: 15, bonus: false };
+  const sequence = values => { let i = 0; return () => { assert.ok(i < values.length, 'no unexpected RNG draw'); return values[i++]; }; };
+  for (const mine of [['r', 's'], ['r', 'p', 's']]) {
+    const theirs = mine.map(() => 'p'), best = mine.indexOf('s');
+    assert.equal(A.chooseKeep(mine, theirs, { ...cfg, hardRandom: 0 }, true, sequence([.4])), best, '0% retains original one-draw calculated mix');
+    for (let i = 0; i < mine.length; i++) {
+      const random = (i + .5) / mine.length;
+      assert.equal(A.chooseKeep(mine, theirs, { ...cfg, hardRandom: 100 }, true, sequence([random])), i, '100% selects any legal hand uniformly');
+      assert.equal(H.chooseHouseKeep(mine, theirs, { ...cfg, hardRandom: 100 }, sequence([random])), i, 'server house uses the same decision');
+    }
+    assert.equal(A.chooseKeep(mine, theirs, { ...cfg, hardRandom: 10 }, true, sequence([.099, 0])), 0, 'below 10% chooses a random hand even if it loses');
+    assert.equal(A.chooseKeep(mine, theirs, { ...cfg, hardRandom: 10 }, true, sequence([.1, .4])), best, 'at the boundary uses the calculated mix');
+  }
+  const mine = ['r', 's'], theirs = ['p', 'p'];
+  for (const skill of ['easy', 'normal']) {
+    const rng0 = E.makeRng(skill), rng100 = E.makeRng(skill);
+    for (let i = 0; i < 100; i++) assert.equal(
+      H.chooseHouseKeep(mine, theirs, { ...cfg, skill, identical: true, hardRandom: 0 }, rng0),
+      H.chooseHouseKeep(mine, theirs, { ...cfg, skill, identical: true, hardRandom: 100 }, rng100),
+      'Hard setting does not change other difficulties or their RNG draws');
+  }
+});
+
+test('Hard random chance snapshots with the square and applies to shared computer players', () => {
+  assert.equal(R.minusCfg(fresh()).hardRandom, 10);
+  for (const value of [0, 100]) {
+    const m = fresh({ skill: 'hard', hardRandom: value });
+    reveal(m, 'rs', 'pp');
+    E.setTune('minusone', { hardRandom: 50 });
+    try {
+      assert.equal(R.minusCfg(m).hardRandom, value, 'new admin settings do not alter an existing square');
+      assert.equal(A.best(E.publicMini(m, 'X'), 'X', () => 0, {}, { level: 'hard' }).move.keep, value ? 0 : 1);
+    } finally { E.setTune('minusone', null); }
+  }
+  assert.equal(R.minusCfg(fresh({ hardRandom: -5 })).hardRandom, 0);
+  assert.equal(R.minusCfg(fresh({ hardRandom: 105 })).hardRandom, 100);
+});
+
+test('Hard default random-keeps distribution matches a 10% uniform override', () => {
+  const cfg = { skill: 'hard', unique: 15, bonus: false, hardRandom: 10 }, n = 20000;
+  for (const mine of [['r', 's'], ['r', 'p', 's']]) {
+    const theirs = mine.map(() => 'p'), best = mine.indexOf('s'), rng = E.makeRng('hard-random-' + mine.length);
+    const counts = mine.map(() => 0);
+    for (let i = 0; i < n; i++) counts[H.chooseHouseKeep(mine, theirs, cfg, rng)]++;
+    const expected = .1 * (mine.length - 1) / mine.length;
+    const departures = (n - counts[best]) / n;
+    assert.ok(Math.abs(departures - expected) < .008, JSON.stringify({ counts, departures, expected }));
+    console.log(`Minus One Hard 10% override, ${mine.length} hands: ${counts.join('/')} keeps in ${n} decisions; ${(departures * 100).toFixed(2)}% depart from the otherwise certain best hand`);
   }
 });
 

@@ -137,6 +137,11 @@
           "id": "redlight-wake-shadow-strength",
           "title": "Red Light Green Light · adjustable wake shadow",
           "steps": "In Admin > Red Light Green Light > Visual set Wake shadow strength to 0, Save and start a new square. Confirm the edge shadow stays absent during the real wake, with eyes, timing, snore and catching unchanged. Try 50 and 100 and check weaker versus original strength in live play and opponent replay. Verify a square already underway retains its saved setting and difficulty presets do not reset this preference."
+        },
+        {
+          "id": "minusone-hard-random-keep",
+          "title": "Minus One · Hard random-hand percentage",
+          "steps": "In Admin > Minus One > Computer: Hard set random-hand chance to 0, 10 and 100, Save and start a new square each time. At 0 it uses the calculated mix; at 100 it can keep any of its revealed hands, including a strategically weaker hand. Check two/three-hand variants, no unavailable signs, unchanged Easy/Normal behavior, and Daily reopen/replay with the computer keep hidden until your choice. Verify an existing square keeps its saved setting."
         }
       ]
     },

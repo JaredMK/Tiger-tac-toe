@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Minus One Hard randomness | Admin can set the chance Hard keeps a random revealed hand (0–100%, default 10). Test 0/10/100, both hand counts, Daily hidden keep/reopen and saved settings. Requires iOS rebuild. |
 | Red Light Green Light wake shadow | Admin can set wake-shadow strength from 0 (off) to 100 (original). Test a new square at 0, 50 and 100, live and replay; existing squares retain their saved setting. Requires iOS rebuild. |
 | Coming Soon lineup cards | Same size as regular cards, with Playtest on the back. Test dated/undated stickers, practice return and an ongoing match restored untouched. Requires iOS rebuild. |
 | Foam-finger left glove | The numeral 1 reads correctly on both gloves without changing hand direction. Check X and O in Your look and in matches. Requires iOS rebuild. |
@@ -92,6 +93,7 @@ Use a staging test match. After each move, return to the tic-tac-toe board. Chec
 
 | Area | Changes and what to test |
 |---|---|
+| Minus One Hard randomness | Admin can set the chance Hard keeps a random revealed hand (0–100%, default 10). Test 0/10/100, both hand counts, Daily hidden keep/reopen and saved settings. Requires iOS rebuild. |
 | Red Light Green Light wake shadow | Admin can set wake-shadow strength from 0 (off) to 100 (original). Test a new square at 0, 50 and 100, live and replay; existing squares retain their saved setting. Requires iOS rebuild. |
 | Coming Soon lineup cards | Same size as regular cards, with Playtest on the back. Test dated/undated stickers, practice return and an ongoing match restored untouched. Requires iOS rebuild. |
 | Foam-finger left glove | The numeral 1 reads correctly on both gloves without changing hand direction. Check X and O in Your look and in matches. Requires iOS rebuild. |

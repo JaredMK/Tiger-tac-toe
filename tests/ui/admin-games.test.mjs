@@ -876,7 +876,7 @@ test('Premium member suspension requires confirmation and stays separate from gr
 });
 
 for (const [type, fields] of Object.entries({
-  minusone: { goal: 5, hands: 3, tie: 'replay', identical: 'off', speed: 1800, skill: 'hard', bonus: 'on' },
+  minusone: { goal: 5, hands: 3, tie: 'replay', identical: 'off', speed: 1800, skill: 'hard', hardRandom: 0, bonus: 'on' },
   treasure: { keys: 12, last: 'open', first: 'random', suspense: 'short', pool: 'valuable' }
 })) test(type + ' is in Testing and saves the grouped game settings', async () => {
   const db = mockDb();
