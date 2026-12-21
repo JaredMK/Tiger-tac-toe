@@ -8,7 +8,7 @@ import { cardFly } from './cardfly.js';
 import { refusedNote } from '../net/moves.js';
 import { devError, devWatch } from '../net/tracking.js';
 import { app, entering, esc, lastView, menuOpen, setEntering, setLastView, setMenuOpen, state } from './app.js';
-import { renderBoard, reviewSquares } from './board.js';
+import { fitBoardKey, renderBoard, reviewSquares } from './board.js';
 import { scJointFrame, scPopup, scShown } from './chaos.js';
 import { closeExplain, explainT, renderExplain, renderHowTo, renderPracticeEnd } from './explainer.js';
 import { renderSettings } from './settings.js';
@@ -121,6 +121,7 @@ function renderNow() {
   busFly();
   try { aimTail(app); } catch (e) { /* (no layout here: the tail at its default) */ }                                             // the turn bubble's tail at the side on the move (ui/turnbar.js)
   if (state.screen === 'menu') { try { fitMenu(app); } catch (e) { /* (a nicety: never what breaks a render) */ } }   // the main menu tightened until it fits the screen less its safe areas (ui/screens/menu.js)
+  try { fitBoardKey(app); } catch (e) { /* (a nicety) */ }    // the board's key: under the foot, or at its left where there is no room (ui/board.js)
   fitLineupArt(app);                                          // the Game lineup's art: each board miniature scaled to its card (ui/lineup.js)
   cardFly();                                                  // cards and tiles a move moves: each from where it was (ui/cardfly.js), before anchorFx sets their time
   anchorFx();

@@ -181,8 +181,25 @@ export function renderBoard(review) {
   const hash = mt ? HASH_SVG.replace('<svg ', `<svg${mt.at != null ? fxAttr(mt.at) : ''} `) : HASH_SVG;
   const coach = !under && !spot ? coachLine(state, state.setup && state.setup.human) : '';   // the guided first match's tips (ui/onboard.js): in the hint's room, nothing moves
   const rlBtn = rl ? `<button class="lastrep ${rl[0].by}" data-act="replay-last" aria-label="Replay ${esc(playerName(state, rl[0].by))}'s last move">${REPLAY_ICON}<span>Replay last move</span></button>` : '';
+  const key = !sc && !state.guided && !state.practice ? boardKey() : '';   // the key at the foot's left: what the last-move tokens and the lead shading mean
   return `<main class="scr board-scr${sc && w.on ? ' waiting' : ''}">${netBar()}<div class="board${mc ? ` mine mine-${mc}` : ''}${mt ? ` myturn my-${mt.me}` : ''}">${sqs}${hash}${pow}${sc ? w.html : ''}</div>
-    <div class="foot${under ? ' fwait' : ''}${rlBtn ? ' frep' : ''}">${under ? w.html : coach ? `<p class="coach" role="status">${coach}</p>` : rlBtn || `<span class="hint">${hint}</span>`}</div>${pauseMenu()}</main>`;
+    <div class="foot${under ? ' fwait' : ''}${rlBtn ? ' frep' : ''}${key ? ' fkey' : ''}">${key}${key ? '<div class="fmain">' : ''}${under ? w.html : coach ? `<p class="coach" role="status">${coach}</p>` : rlBtn || `<span class="hint">${hint}</span>`}${key ? '</div>' : ''}</div>${pauseMenu()}</main>`;
+}
+// The board's key (Jared, December 2026): two lines at the foot's left, under the board. The X and O tokens are the
+// squares each side played last (.lastcap); the shaded tile with its pip is the side ahead in a square (.lead-X, .leadp).
+// Information, never a control: flat, no tap.
+export function boardKey() {
+  return `<div class="bkey" aria-hidden="true"><span class="bkr"><span class="bktk">${tok('X')}${tok('O')}</span><span class="bkt">Last moves</span></span>`
+    + `<span class="bkr"><span class="bksw"><i></i></span><span class="bkt">Leading</span></span></div>`;
+}
+// After each render: the key hangs under the foot where the screen has room for it (above the home bar), else it sits at
+// the foot's left (.kin). Measured from the page, so it holds on every phone and in the app's safe areas.
+export function fitBoardKey(app) {
+  const foot = app.querySelector('main.board-scr > .foot.fkey'), key = foot && foot.querySelector('.bkey');
+  if (!foot || !key) return;
+  foot.classList.remove('kin');
+  const pb = parseFloat(getComputedStyle(app).paddingBottom) || 0, room = innerHeight - pb - foot.getBoundingClientRect().bottom;
+  if (room < key.offsetHeight + 2) foot.classList.add('kin');
 }
 // A drawn square's overlay on the board: the old game's tile (its label and miniature as the draw left them), and the
 // Draw stamp over it. Each goes off the page once the shuffle is over (data-bend: sweepBursts), animations or none.
