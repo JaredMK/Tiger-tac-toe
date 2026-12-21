@@ -508,6 +508,11 @@
           "id": "premium-out-of-lineup-playtest",
           "title": "Out of lineup Playtest works for admins and members",
           "steps": "With a game out of lineup, open Game lineup as the admin, flip its Out of lineup card and tap Playtest: a practice of that game starts, and Back returns to the card. Repeat as a premium member. As a free player Playtest still opens the Go premium card."
+        },
+        {
+          "id": "lineup-smooth-many-games",
+          "title": "Game lineup stays smooth with every game",
+          "steps": "On staging with all games released, open the Game lineup straight after launch, scroll to the bottom and back, and flip a few cards. It should scroll without stutter or cards jumping while previews load, and each card should flip cleanly."
         }
       ]
     },
@@ -558,6 +563,11 @@
           "id": "music-chaos-bounce",
           "title": "Background music (Chaos Bounce)",
           "steps": "Tap once on the main menu and check the Chaos Bounce loop starts quietly under the game's sounds. Open a mini-game square: the drums drop out and the tune goes muffled and quieter; back on the board it opens up again, never restarting. Open Rhythm Tap or Echo: no music while in it. Settings → Music Off stops it and On brings it back; Sound Off silences it too; it stops when the app goes to the background."
+        },
+        {
+          "id": "heat-back-to-back-sound",
+          "title": "Back-to-back games: warmth and sound",
+          "steps": "With Music on, play 5 or more matches back to back (about 20 minutes). Note how warm the phone gets and whether sounds or music go late, crackly or out of step. Repeat with Music off. Then check Settings > Battery for Tic Tac Chaos's share. Echo's pad tones should still sound right."
         }
       ]
     },

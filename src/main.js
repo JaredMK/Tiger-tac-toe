@@ -29,10 +29,10 @@ import { fetchReleases } from './net/releases.js';
 import { closeSeat, init as roomInit, joinCode, joinName, joinRoom, resumeOnline, setJoinCode, setJoinName } from './net/room.js';
 import { chunkFailed, devAct, devAudio, devError, devOpen, devPulse, init as trackingInit, quitOnBoot, takeTag } from './net/tracking.js';
 import { devShort, ownerLink } from './net/owner.js';
-import { clockTimer, commit, save, setClockTimer, setMenuNote, state } from './ui/app.js';
+import { app, clockTimer, commit, save, setClockTimer, setMenuNote, state } from './ui/app.js';
 import { loadSettings } from './net/settings.js';
 import { refreshNewsHistory, setNews } from './ui/news.js';
-import { setLineupCfg } from './ui/lineup.js';
+import { lineupOpen, patchLineupArt, setLineupCfg } from './ui/lineup.js';
 import { setTuneVersions, setTunes } from './core/tune.js';
 import { AI_CLOCK } from './core/ai.js';
 import { setAiWeights } from './core/aiw.js';
@@ -80,7 +80,7 @@ initViews(async t => {
 }, (t, e) => {
   const msg = String(e && e.message || e);
   if (!chunkFailed(msg)) devError('views', t + ': ' + msg);
-}, () => { if (state.screen === 'menu' || state.screen === 'news-history') render(); }, prepareData);
+}, types => { if (state.screen === 'menu' && lineupOpen && types && patchLineupArt(app, types)) return; if (state.screen === 'menu' || state.screen === 'news-history') render(); }, prepareData);
 bullseyeInit();
 echoInit();
 fingerInit();

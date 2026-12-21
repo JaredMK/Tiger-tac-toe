@@ -622,6 +622,7 @@ SND.play = function (name, o = {}) {
     if (s.live) {
       s.make(c, g, at, o.rate || 1);                              // (Echo's pads: oscillators, made now)
       if (tag != null) keep(tag, g, null, at + s.dur + 0.1);
+      setTimeout(() => { try { g.disconnect(); } catch (e) { /* gone */ } }, Math.ceil((at - c.currentTime + s.dur + 0.3) * 1000));   // (its oscillators end with it: let go of the gain too)
     } else {
       const src = c.createBufferSource();
       src.buffer = buf;
