@@ -259,6 +259,7 @@ export function playMove(state, i, m, rng, opts) {
   }
   state.draft = ''; state.pick = null; state.sel = [];
   state.moves += 1; state.lastSquare = i; state.lastBy = p;
+  state.prev = Object.assign({}, state.prev, { [p]: i });   // each side's last square played (the board marks both: ui/board.js lastOf)
   state.flash = flash;
   return { ok: true, flash };
 }

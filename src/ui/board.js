@@ -65,6 +65,11 @@ export function waitBand(spot) {
 // side's) glows and carries a "Match point!" caption in that side's colour (both: both); and every open square's
 // miniature carries a small pip for the side ahead in it (fewer moves still needed, by its ai.js needs on the public
 // view, never a secret; or the game's own ai.js lead where it has one: Castle Smash), none while level. Classic only, never in a review.
+// Each side's last square played: state.prev (core/board.js playMove), else, for a match from before it, the last move's alone.
+export function lastOf(st) {
+  if (st.prev && typeof st.prev === 'object') return st.prev;
+  return st.lastBy && Number.isInteger(st.lastSquare) ? { [st.lastBy]: st.lastSquare } : {};
+}
 export function matchPoint(squares, i) {
   if (squares[i].owner) return '';
   const pts = ['X', 'O'].filter(p => LINES.some(l => l.includes(i) && l.every(k => k === i || squares[k].owner === p)));
@@ -113,6 +118,7 @@ export function renderBoard(review) {
   const lastP = review ? null : scLastPlayed();                       // Super Chaos: the square each player played last, a badge in their colour on it
   const rc = !review && state.sc && state.sc.recap;
   const csq = !review && !spot && state.guided && state.turn === (state.setup && state.setup.human) ? coachSquare(state) : null;   // the first match: the square to tap (ui/onboard.js)
+  const lasts = lastOf(state);
   const sqs = state.squares.map((sq, i) => {
     const cls = ['sq'];
     if (i === csq) cls.push('coachsq');
@@ -122,9 +128,13 @@ export function renderBoard(review) {
     if (vd) cls.push(...vd.cls);
     const plock = !review && state.practice && i !== PRACTICE_SQ;         // (a practice match: the centre square alone; the other eight greyed, never tapped)
     if (plock) cls.push('plock');
-    let lastCap = '';
+    let lastCap = '', lastBy = [];
     if (sq.owner) cls.push('own-' + sq.owner);
-    else if (!lastP && i === state.lastSquare && state.lastBy && !(spot && spot.square === i)) { cls.push('last-' + state.lastBy); if (!review) lastCap = `<span class="lastcap ${state.lastBy}" aria-hidden="true">${toon(state.lastBy)}</span>`; }   // (Comic Chaos: their character in a disc in the label's right strip under the ahead pip, never in the name: the name keeps its width and lines)
+    else if (!lastP && !(spot && spot.square === i)) {             // each side's last square played (December 2026, Jared: yours and theirs), a disc with their character in the label's right strip under the ahead pip, never in the name; the most recent move's square also glows
+      if (i === state.lastSquare && state.lastBy) cls.push('last-' + state.lastBy);
+      const by = review ? [] : ['X', 'O'].filter(p => lasts[p] === i && !(spot && spot.by === p));   // (a move about to be played back: its mover's badge waits for it)
+      if (by.length) { lastCap = by.map(p => `<span class="lastcap ${p}" aria-hidden="true">${tok(p)}</span>`).join(''); lastBy = by; }
+    }
     if (spot && spot.square === i) cls.push('spot', 'spot-' + spot.by);
     const lvHere = !review && !spot && liveAt === i;                 // the other side has this square open on their turn (net/live.js): it glows in their colour, live
     if (lvHere) cls.push('livesq', 'live-' + state.turn);
@@ -137,7 +147,7 @@ export function renderBoard(review) {
     if (drew) cls.push('drawfx');
     const dn = drew ? ` dnew"${fxAttr(drawAt)}` : '"';
     // a claimed square keeps its label and final state, with the owner's mark laid over them
-    const body = `<div class="lab${info.name.length > 14 ? ' long' : ''}${lastCap ? ' haslast' : ''}${dn}>${ICONS[sq.mini.type]}${lastCap}<span class="lnm">${softName(info.name)}</span>${lead ? `<i class="leadp ${lead}" aria-hidden="true"></i>` : ''}</div><div class="thumb${dn}>${thumb(sq.mini, !!sq.owner)}</div>`
+    const body = `<div class="lab${info.name.length > 14 ? ' long' : ''}${lastCap ? ' haslast' + (lastBy.length > 1 ? ' last2' : '') : ''}${dn}>${ICONS[sq.mini.type]}${lastCap}<span class="lnm">${softName(info.name)}</span>${lead ? `<i class="leadp ${lead}" aria-hidden="true"></i>` : ''}</div><div class="thumb${dn}>${thumb(sq.mini, !!sq.owner)}</div>`
       + (drew ? drawOver(drawAt) : '')
       + (sq.owner ? `<div class="own-ov${stampOn && stamped(i) ? ' stamp' : ''}"${stampOn && stamped(i) ? fxAttr(stampAt) : ''} aria-hidden="true">${toon(sq.owner)}<b class="sr">${esc(sq.owner)}</b></div>` : '')   // a fresh claim stamps in
       + (lastP && (lastP.X === i || lastP.O === i) ? `<div class="lpbs" aria-hidden="true">${['X', 'O'].filter(p => lastP[p] === i).map(p => `<i class="lpb ${p}">${p}</i>`).join('')}</div>` : '')   // (both players' badges at once, in a fixed corner: nothing moves)
@@ -145,7 +155,7 @@ export function renderBoard(review) {
       + (mp && !lvHere && !(spot && spot.square === i) ? `<div class="mpcap ${mp}" aria-hidden="true">Match point!</div>` : '')
       + (lvHere ? `<div class="live-lab ${state.turn}" role="status" aria-label="${esc(playerName(state, state.turn))} is playing here"><i class="ldot" aria-hidden="true"></i>Live</div>` : '')
       + (spot && spot.square === i ? `<div class="spot-lab ${spot.by}${spot.html ? ' sc' : ''}" role="status">${spot.html ? spot.html : `${cpuPlays(spot.by) ? CPU_ICON : ''}${esc(spot.label)}`}</div>` : '');
-    const lastTxt = lastP ? ['X', 'O'].filter(p => lastP[p] === i).map(p => `, ${esc(playerName(state, p))} played here last`).join('') : '';
+    const lastTxt = (lastP ? ['X', 'O'].filter(p => lastP[p] === i) : lastBy).map(p => `, ${esc(playerName(state, p))} played here last`).join('');
     const label = (sq.owner ? `Square ${i + 1}: ${info.name}, won by ${esc(playerName(state, sq.owner))}. Tap to view` : `Square ${i + 1}: ${info.name}${drew ? ', a draw: a new game' : ''}`) + lastTxt
       + (mp ? `, match point for ${[...mp].map(p => esc(playerName(state, p))).join(' and ')}` : '') + (lead ? `, ${esc(playerName(state, lead))} ahead` : '');
     if (review) return `<button class="${cls.join(' ')}" data-act="${reviewCtx.sq}" data-i="${i}" aria-label="${label}. Tap to see it">${body}</button>`;

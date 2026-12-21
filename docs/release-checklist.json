@@ -373,6 +373,11 @@
           "id": "iphone-sustained-profile",
           "title": "iPhone 16 Pro: sustained heat and smoothness profile",
           "steps": "On the iPhone 16 Pro, run Instruments (Time Profiler and Core Animation) for 10 minutes on the main menu and 10 minutes in a daily match on your turn. Record frame rate, CPU and thermal state. Not yet done: heat and jank are not confirmed fixed."
+        },
+        {
+          "id": "board-both-last-moves",
+          "title": "Both players' last moves on the board",
+          "steps": "Play a few turns against the computer and online. Check your last square and the other player's each carry a small X or O token under the ahead pip, both stacked when you both last played the same square, and the other player's appears only once their move has played back."
         }
       ]
     },

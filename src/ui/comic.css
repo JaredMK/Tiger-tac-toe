@@ -782,7 +782,10 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .board .sq .lab > .lnm { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis;
   font-size: 14.5px; line-height: 1.02; padding: .06em .04em .02em; letter-spacing: -.012em; text-wrap: wrap; }   /* (greedy: balancing would take a soft hyphen where the word fits) */
 .board .sq .lab.long > .lnm { letter-spacing: -.03em; }   /* (the long names, fixed per name: Backgammon Lite's first word fits the 360 px board's middle column) */
-.board .sq .lab > .lastcap { position: absolute; right: 0; top: 15px; width: 14px; height: 14px; min-width: 0; min-height: 0; margin: 0; border-width: 2px; z-index: 1; }
+.board .sq .lab > .lastcap { position: absolute; right: -1px; top: 15px; width: auto; height: auto; min-width: 0; min-height: 0; margin: 0; border: 0; border-radius: 0; background: none; z-index: 1; }   /* (each side's last square: their token, December 2026) */
+.board .sq .lab > .lastcap .ntok { --tk: 19px; border-width: 2px; box-shadow: none; }
+.board .sq .lab > .lastcap svg { display: block; width: 74%; height: 74%; }   /* (the label hides its svgs, styles.css ".board .lab svg": the badge was an empty disc before) */
+.board .sq .lab.last2 > .lastcap.O { top: 36px; }   /* (both sides last played here: O's under X's) */
 /* The other side's square (spot): the ring is drawn round the square's own box, outside it (under the # lines between
    squares), so it never crosses the title or the drawing: it once sat 5% inside and its corner ran through the name. It
    pulses by its opacity alone (a scale would bring it in over the name). The halftone dots stop at the letters (a halo

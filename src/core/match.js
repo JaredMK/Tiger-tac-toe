@@ -185,7 +185,7 @@ export function newState(rng) {
     confirm: null,            // 'new' while the "abandon this match?" card is up
     notice: null,             // short message over the Five Letters keyboard ("Not a word")
     winner: null, winLine: null, winReason: null, counts: null,
-    lastSquare: null, lastBy: null, moves: 0,
+    lastSquare: null, lastBy: null, prev: null, moves: 0,
     sqlog: [],                // every mini-game that ended this match: { t: type, end: 'won' | 'draw', w: winner, X, O: turns each side spent in it }
   };
 }
@@ -217,7 +217,7 @@ export function startMatch(state, rng, only) {   // only: the games this kind of
   state.zoom = null; state.flash = null; state.done = null; state.stamp = null; state.drawStamp = null; state.lock = null;
   state.draft = ''; state.pick = null; state.pickSq = null; state.sel = []; state.confirm = null; state.notice = null;
   state.winner = null; state.winLine = null; state.winReason = null; state.counts = null;
-  state.lastSquare = null; state.lastBy = null; state.moves = 0; state.sqlog = [];
+  state.lastSquare = null; state.lastBy = null; state.prev = null; state.moves = 0; state.sqlog = [];
   // A local rematch reuses this object. Its first pick, elapsed times, match point and result belong to this deal alone.
   state.mp = null; state.mpn = null; state.picks = 0; state.at0 = null; state.lastAt = null;
   state.resigned = null; delete state.quitBy; state.stats = null;

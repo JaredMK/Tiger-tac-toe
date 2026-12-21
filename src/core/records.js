@@ -23,7 +23,7 @@ import { TYPES, rulesOf } from '../games/index.js';
  * last few moves, so a phone that was away can play back what it missed, one move at a time.
  */
 export const RECENT_MAX = 8;
-export const MATCH_FIELDS = ['id', 'seq', 'recent', 'games', 'squares', 'turn', 'lock', 'lockBy', 'moves', 'winner', 'winLine', 'winReason', 'resigned', 'counts', 'lastSquare', 'lastBy', 'pick', 'pickSq', 'timer', 'sqlog', 'sc', 'lastAt', 'at0', 'picks', 'mp', 'mpn', 'quitBy'];   // (quitBy: how a resignation came, 'drop' for a phone offline 2 minutes: the abandonment data, core/quit.js)   // (lastAt: the last move's time, for the time spent in a square: core/board.js)   // (sc: a Super Chaos match's round, the moves sent in, the last recap)
+export const MATCH_FIELDS = ['id', 'seq', 'recent', 'games', 'squares', 'turn', 'lock', 'lockBy', 'moves', 'winner', 'winLine', 'winReason', 'resigned', 'counts', 'lastSquare', 'lastBy', 'prev', 'pick', 'pickSq', 'timer', 'sqlog', 'sc', 'lastAt', 'at0', 'picks', 'mp', 'mpn', 'quitBy'];   // (quitBy: how a resignation came, 'drop' for a phone offline 2 minutes: the abandonment data, core/quit.js)   // (lastAt: the last move's time, for the time spent in a square: core/board.js)   // (sc: a Super Chaos match's round, the moves sent in, the last recap)
 // The hidden part of a mini-game, or null when it has none.
 export function secretOf(mini) {
   const game = rulesOf(mini.type);
@@ -80,7 +80,7 @@ const FIELD_OK = {
   winner: v => v === null || SIDE(v) || v === 'draw', winLine: v => v === null || (Array.isArray(v) && v.every(Number.isInteger)),
   winReason: v => v === null || typeof v === 'string', resigned: v => v === null || SIDE(v), counts: v => v === null || (v && typeof v === 'object'),
   quitBy: v => v === null || v === 'drop',
-  lastSquare: v => v === null || Number.isInteger(v), lastBy: v => v === null || SIDE(v), pick: v => v === null || Number.isInteger(v), pickSq: v => v === null || Number.isInteger(v),
+  lastSquare: v => v === null || Number.isInteger(v), lastBy: v => v === null || SIDE(v), prev: v => v === null || (!!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every(k => SIDE(k) && Number.isInteger(v[k]) && v[k] >= 0 && v[k] <= 8)), pick: v => v === null || Number.isInteger(v), pickSq: v => v === null || Number.isInteger(v),
   timer: v => v === null || (v && typeof v === 'object'), sqlog: Array.isArray, sc: v => v === null || (v && typeof v === 'object'), lastAt: v => v === null || Number.isFinite(v),
   at0: v => v === null || Number.isFinite(v), picks: v => v === null || (Number.isInteger(v) && v >= 0), mp: v => v === null || SIDE(v), mpn: v => v === null || Number.isInteger(v),   // (the match data, December 2026: its first move's time, the plays begun, who reached match point first and when: core/board.js)
 };
