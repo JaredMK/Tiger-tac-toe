@@ -14,9 +14,9 @@ const clone = v => JSON.parse(JSON.stringify(v));
 const deal = (tune, seed = 'gpn') => { E.setTune('geopin', tune || null); try { return E.newMini('geopin', E.makeRng(seed)); } finally { E.setTune('geopin', null); } };
 const at = (m, p, dLat = 0) => { const q = R.gpPlace(R.gpPhoto(m, p)); return { lat: q.lat + (q.lat > 0 ? -dLat : dLat), lon: q.lon }; };
 
-test('geopin: Admin only, 1.55.0, radius by default with 500 miles and 5 guesses; never the well-known game\'s name', () => {
-  assert.deepEqual([M.release, M.minVersion, M.placeholder, M.superChaos, M.format], ['admin', '1.55.0', false, false, 'shared']);
-  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.55.0') >= 0); assert.ok(E.TYPES.includes('geopin') && E.TEST_TYPES.includes('geopin') && !E.FIND_MATCH_HOLD.includes('geopin'));
+test('geopin: Admin only, 1.56.0, radius by default with 500 miles and 5 guesses; never the well-known game\'s name', () => {
+  assert.deepEqual([M.release, M.minVersion, M.placeholder, M.superChaos, M.format], ['admin', '1.56.0', false, false, 'shared']);
+  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.56.0') >= 0); assert.ok(E.TYPES.includes('geopin') && E.TEST_TYPES.includes('geopin') && !E.FIND_MATCH_HOLD.includes('geopin'));
   const m = deal(); assert.equal(m.mode, 'radius'); assert.deepEqual(m.guesses, []); assert.ok(m.ph >= 0 && m.ph < PHOTOS.length);
   assert.deepEqual([E.tuneDefaults('geopin').radius, E.tuneDefaults('geopin').guesses, E.tuneDefaults('geopin').target], [500, 5, 2000]);
   assert.doesNotMatch(JSON.stringify([M.info, M.explainer, M.lineupBlurb]), /guessr|street view|google/i);

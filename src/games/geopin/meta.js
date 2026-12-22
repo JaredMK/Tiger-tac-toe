@@ -1,7 +1,7 @@
 // Drop a Pin: its names, its "?" explainer, its icon, its release default and its settings.
 export const info = { name: 'Drop a Pin', hint: 'Look at the photo and drop a pin on the map where it was taken' };
 export const release = 'admin';   // the default (the admin's dashboard can change it): Admin only on every platform
-export const minVersion = '1.55.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.56.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const superChaos = false;   // (one map, a pin a turn: Classic only)

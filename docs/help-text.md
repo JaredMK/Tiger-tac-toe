@@ -74,6 +74,12 @@ Play: Each player has their own column of barrels, and every barrel swings. Tap 
 Win: First to the top barrel ({top} up).
 Lineup card: Tap to fire from barrel to barrel up your column. Miss and your turn ends. Reach the top first.
 
+## Beam Down [beams]
+Category: More luck
+Play: Pick a landing pad, then the wheel spins for how many of your aliens land there. They count for every ring the pad is inside. The wheel starts with just a 1 and gains a number {growText}, up to {wheel}. Most aliens holds a ring, and it locks once nobody can win it back.
+Win: Lock more than half of the rings, or hold the most after {total} spins. Level on rings, more aliens wins.
+Lineup card: Pick a landing pad where the rings overlap, then spin the wheel for how many aliens you get. Hold the most rings.
+
 ## Bin Shot [toss]
 Category: More skill
 Play: Swipe up to throw the paper ball at the bin: the swipe's angle aims it, its speed throws it further. The fan beside the bin pushes it sideways: its arrow shows which way and its number how many bins wide. A ball on the rim may drop in or bounce out. The fan changes after every throw.
@@ -861,6 +867,12 @@ Lineup card: Hold to drink and let go to stop the level on your mark. Score enou
 Walkthrough 1: Press and hold to drink.
 Walkthrough 2: Let go when the drink is level with your mark.
 Walkthrough 3: Closer is better. Reach the target first to win.
+
+## Squad Up [squads]
+Category: More brain
+Play: Send your squad to a free camp. Its soldiers count at every fort the camp has a path to. Squads grow for both players: one squad of 1, two of 2, three of 3, four of 4. Most soldiers holds a fort, and it locks once nobody can win it back.
+Win: Lock more than half of the forts, or hold the most once all {total} camps are taken. Level on forts, more soldiers wins.
+Lineup card: Send squads to camps that guard several forts at once. Every squad is bigger than the last. Hold the most forts.
 
 ## Standoff Grid [clash]
 Category: More brain

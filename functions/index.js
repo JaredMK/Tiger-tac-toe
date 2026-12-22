@@ -215,6 +215,21 @@ async function needCurrent(req) {
   if (E.needsUpdate(c, await clientMins())) throw new HttpsError('failed-precondition', 'Please update the game to keep playing.', { update: true });
   return c;
 }
+// The oldest version that may start a game against a person (December 2026, Jared; config/online { web, ios }, the admin's
+// Minimum app version card): a client below it is refused every new match with people, { update: true, online: true }, and keeps
+// the computer, Same phone, Practice and the matches already under way (config/clients, above, stops it altogether). The page
+// shows "Update to play people" (ui/update.js); an app from before 1.54.0 knows only `update` and shows "Please update".
+let onlineAt = 0, onlineNow = {};
+async function onlineMins() {
+  if (now() - onlineAt > 20000 || process.env.FUNCTIONS_EMULATOR === 'true') { onlineNow = E.normMins((await db.ref('config/online').get()).val()); onlineAt = now(); }
+  return onlineNow;
+}
+const tooOldOnline = async c => E.needsUpdate(c, await onlineMins());
+async function needOnline(c) {
+  if (await tooOldOnline(c)) throw new HttpsError('failed-precondition', 'Please update the game to play other people.', { update: true, online: true });
+  return c;
+}
+const needCurrentOnline = async req => needOnline(await needCurrent(req));
 function gameId(v) {
   if (typeof v !== 'string' || !/^[-\w]{8,40}$/.test(v)) throw new HttpsError('invalid-argument', 'No such game.');
   return v;
@@ -614,6 +629,7 @@ exports.findMatch = onCall(Object.assign({ secrets: BOUND_SECRETS }, HOT), async
   const skill = (await db.ref(`skill/${uid}`).get()).val();      // the hidden skill rating (serverRules.js pairBySkill): pairing alone, never sent
   const act = await activeGame(uid);
   if (act) return matchedOf(act);
+  if (!(prev && prev.game)) await needOnline(client);             // (a match already made goes on)
   if (!(await findMatchOn())) {                                 // switched off on the admin page: out of the queue, nobody new is paired
     let paired = null;
     await db.ref(`queue/${key}/${uid}`).transaction(cur => { paired = cur && cur.game ? { game: cur.game, side: cur.side } : null; return paired ? undefined : null; }, undefined, false);
@@ -2088,7 +2104,7 @@ async function usernameOf(uid) { try { return (await db.ref(`users/${uid}/userna
 const LIVE_CODES = false;   // live invite codes (December 2026: off with live play; an older app's live code opens as a daily one, openRoom)
 exports.openRoom = onCall(HOT, async req => {
   const d = req.data || {}, t = now();
-  const [uid, client, rel] = await Promise.all([needAccount(req), needCurrent(req), releasesNow()]);   // hosting needs an account (as the page asks before Host)
+  const [uid, client, rel] = await Promise.all([needAccount(req), needCurrentOnline(req), releasesNow()]);   // hosting needs an account (as the page asks before Host)
   const admin = !!(req.auth.token && req.auth.token.admin === true);
   const uname = await usernameOf(uid);
   if (badGuestName(uname, d.name)) return { ok: false, reason: 'name' };   // (a guest's name held to the usernames' filter)
@@ -2126,7 +2142,12 @@ exports.openRoom = onCall(HOT, async req => {
 exports.joinRoom = onCall(HOT, async req => {
   const uid = needUid(req), d = req.data || {}, code = roomCodeOf(d.code), client = await needCurrent(req);
   if (!roomCodeOk(code)) return { ok: false, reason: 'code' };
-  const [uname, kind0] = await Promise.all([usernameOf(uid), db.ref(`rooms/${code}/kind`).get().then(s => s.val())]);
+  const [uname, room0] = await Promise.all([usernameOf(uid), db.ref(`rooms/${code}`).get().then(s => s.val())]);
+  const kind0 = room0 && room0.kind, seats0 = Object.values((room0 && room0.players) || {}).filter(Boolean);
+  if (!seats0.some(p => p.uid === uid)) {                       // (their own seat again, after a reload: always let back in)
+    await needOnline(client);
+    for (const p of seats0) if (p.client && await tooOldOnline(p.client)) return { ok: false, reason: 'old' };   // the host's app is too old: opened before the minimum went up
+  }
   if (badGuestName(uname, d.name)) return { ok: false, reason: 'name' };
   if (kind0 === 'daily') {                                      // a daily code: an account with a username, a page that has daily games, room for one more
     if (!uname) return { ok: false, reason: 'username', kind: 'daily' };
@@ -2233,7 +2254,7 @@ function drawSeats(players, host) {
 // The match starts: by the host from the lobby, or by either player once both want a rematch (the flags on the room).
 // One match at a time: a lock on the room while it is made (two phones starting the rematch at once make one).
 exports.startRoom = onCall(HOT, async req => {
-  const uid = needUid(req), code = roomCodeOf((req.data || {}).code), client = await needCurrent(req);
+  const uid = needUid(req), code = roomCodeOf((req.data || {}).code), client = await needCurrentOnline(req);
   if (!roomCodeOk(code)) return { ok: false, reason: 'code' };
   return startRoomFor(code, uid, client);
 });
@@ -2425,7 +2446,7 @@ async function withdrawTicket(uid, ticket) {
   return db.ref(`dailyQueue/${uid}`).transaction(cur => !cur || ticketOf(cur) === ticket ? null : undefined, undefined, false);
 }
 exports.dailySeek = onCall(HOT, async req => {
-  const { uid } = await needNamed(req), client = await needCurrent(req), t = now();
+  const { uid } = await needNamed(req), client = await needCurrentOnline(req), t = now();
   if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
   const admin = !!(req.auth.token && req.auth.token.admin === true);
   if (!admin && (await db.ref('features/findMatchAdmin').get()).val() === true) return { ok: false, reason: 'closed' };   // (Random, Live and Daily, under the one switch)
@@ -2437,6 +2458,7 @@ exports.dailySeek = onCall(HOT, async req => {
   const q = (await db.ref('dailyQueue').orderByChild('at').limitToFirst(51).get()).val() || {};
   const cands = Object.entries(q).filter(([u, e]) => u !== uid && e && e.at > t - DAILY_SEEK_MS && SOC.uidOk(u)).sort((a, b) => a[1].at - b[1].at);
   for (const [other, e] of cands) {
+    if (e.client && await tooOldOnline(e.client)) continue;       // (waiting since before the minimum went up: paired once they update and look again)
     if (await blockedEither(uid, other)) continue;
     if ((await dailyRunning(other)) >= SOC.DAILY_MAX) continue;
     const made = { seek: { [other]: ticketOf(e), [uid]: ticket } };
@@ -2680,7 +2702,7 @@ exports.dailyRematch = onCall(HOT, async req => {
 // A challenge: live for CHALLENGE_MS. Refused when either player blocked the other or the recipient's setting does not
 // allow it (prefs/{uid}/challenge: everyone, friends or none); one waiting per recipient, CH_OUT_MAX waiting at most.
 async function sendChallenge(req) {
-  const { uid, name } = await needNamed(req), to = needOther(req.data, uid), client = await needCurrent(req), t = now();
+  const { uid, name } = await needNamed(req), to = needOther(req.data, uid), client = await needCurrentOnline(req), t = now();
   if (!(await rateOk('challenge', uid, SOC.CHALLENGE_PER_MIN))) return { ok: false, reason: 'rate' };
   const toName = await usernameOf(to);
   if (!toName) return { ok: false, reason: 'missing' };
@@ -2731,7 +2753,7 @@ async function respondChallenge(req) {
   const d = req.data || {}, id = d.id, t = now();
   if (!SOC.idOk(id)) throw new HttpsError('invalid-argument', 'Not a challenge.');
   const uid0 = needUid(req);
-  const [{ uid, name }, client, c] = await Promise.all([needNamed(req), needCurrent(req), db.ref(`challenges/${uid0}/${id}`).get().then(x => x.val())]);   // (together: December 2026)
+  const [{ uid, name }, client, c] = await Promise.all([needNamed(req), d.accept === true ? needCurrentOnline(req) : clientOf(req), db.ref(`challenges/${uid0}/${id}`).get().then(x => x.val())]);   // (together: December 2026)
   if (!c || !SOC.uidOk(c.from)) return { ok: false, reason: 'gone' };
   const from = c.from;
   if (d.accept !== true) {
@@ -2755,6 +2777,7 @@ async function respondChallenge(req) {
   const fail = async reason => { await db.ref().update({ [`challengesOut/${from}/${id}/status`]: 'failed', [`challenges/${uid}/${id}`]: null }); return { ok: false, reason }; };
   const [blocked, runMe, runThem] = await checks;
   if (blocked) return fail('gone');
+  if (out.client && await tooOldOnline(out.client)) return fail('games');   // (sent before the minimum went up, from an app too old now: "no games you can both play", with the update named)
   if (out.kind === 'daily') {                                     // a daily game: made at once, no room (makeGame's daily option); both lists say so
     if (E.cmpVersion(client.v, SOC.DAILY_MIN_CLIENT) < 0) { await db.ref(`challengesOut/${from}/${id}/status`).set('pending'); return { ok: false, reason: 'update' }; }   // (an older page: put back for a newer one)
     if (!daily0) { if ((await dailyRunning(uid)) >= SOC.DAILY_MAX || (await dailyRunning(from)) >= SOC.DAILY_MAX) return fail('dmax'); }

@@ -929,6 +929,19 @@ def('chsStep', 0.09, (c, d, t) => { sfxTone(c, d, t, 440, .07, { type: 'triangle
 def('chsTrip', 0.36, (c, d, t) => { sfxTone(c, d, t, 520, .12, { type: 'triangle', to: 380, vol: .35 }); sfxTone(c, d, t + .15, 400, .18, { type: 'triangle', to: 270, vol: .35 }); }, { level: .4 });
 def('chsCatch', 0.5, (c, d, t) => { sfxNoise(c, d, t, .09, { f: 1300, to: 500, q: .6, vol: .7, att: .001 }); sfxTone(c, d, t, 300, .12, { type: 'triangle', to: 190, vol: .5, att: .001 }); [660, 880, 1320].forEach((f, i) => sfxTone(c, d, t + .1 + i * .08, f, .16, { type: 'triangle', vol: .34 })); }, { level: .6 });
 def('chsCage', 0.55, (c, d, t) => { sfxNoise(c, d, t, .06, { f: 2200, q: 1.2, vol: .6, att: .001 }); [310, 742, 1187, 1730].forEach((f, i) => sfxTone(c, d, t, f, .45 - i * .07, { type: 'triangle', vol: .32 - i * .05, att: .001 })); }, { level: .6 });
+// [squads] Squad Up: the call to march, a soldier's boots, a fort's count turning over, its gate dropping.
+def('sqHorn', 0.3, (c, d, t) => { sfxTone(c, d, t, 392, .09, { type: 'triangle', vol: .4, att: .01 }); sfxTone(c, d, t + .1, 523, .17, { type: 'triangle', vol: .42, att: .01 }); }, { level: .4 });
+def('sqStep', 0.1, (c, d, t) => { sfxNoise(c, d, t, .035, { f: 800, q: .9, vol: .5, att: .001 }); sfxTone(c, d, t, 260, .06, { to: 170, type: 'triangle', vol: .45, att: .002 }); }, { level: .4, vary: true });
+def('sqCount', 0.12, (c, d, t) => { sfxNoise(c, d, t, .015, { f: 2600, q: 1.5, vol: .3, att: .001 }); sfxTone(c, d, t, 587, .1, { type: 'triangle', vol: .42, att: .002 }); }, { level: .4 });
+def('sqGate', 0.42, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 900, q: .8, vol: .6, att: .001 }); sfxTone(c, d, t, 294, .12, { to: 196, type: 'triangle', vol: .55, att: .002 }); [784, 1175].forEach((f, i) => sfxTone(c, d, t + .12 + i * .08, f, .16, { type: 'triangle', vol: .32, att: .003 })); }, { level: .6 });
+// [beams] Beam Down: the saucer's hum, the wheel's tick and stop, the beam, an alien landing, a ring's count, a ring closing.
+def('bmHover', 0.5, (c, d, t) => { sfxTone(c, d, t, 330, .24, { to: 440, vol: .3, att: .06 }); sfxTone(c, d, t + .22, 440, .26, { to: 350, vol: .3, att: .04 }); }, { level: .3 });
+def('bmTick', 0.05, (c, d, t) => { sfxTone(c, d, t, 1050, .035, { to: 820, type: 'triangle', vol: .36, att: .001 }); }, { level: .3 });
+def('bmStop', 0.24, (c, d, t) => { sfxTone(c, d, t, 659, .1, { type: 'triangle', vol: .42, att: .002 }); sfxTone(c, d, t + .07, 988, .15, { type: 'triangle', vol: .36, att: .003 }); }, { level: .5 });
+def('bmBeam', 0.4, (c, d, t) => { sfxTone(c, d, t, 1320, .36, { to: 440, vol: .3, att: .04 }); sfxTone(c, d, t, 1330, .36, { to: 452, type: 'triangle', vol: .2, att: .04 }); }, { level: .36 });
+def('bmPlop', 0.13, (c, d, t) => { sfxTone(c, d, t, 240, .09, { to: 560, vol: .5, att: .003 }); sfxNoise(c, d, t, .02, { f: 900, vol: .25, att: .001 }); }, { level: .42 });
+def('bmBlip', 0.12, (c, d, t) => { sfxTone(c, d, t, 784, .1, { vol: .4, att: .002 }); }, { level: .36 });
+def('bmShield', 0.5, (c, d, t) => { sfxTone(c, d, t, 294, .3, { to: 880, type: 'triangle', vol: .42, att: .02 }); [880, 1320].forEach((f, i) => sfxTone(c, d, t + .24 + i * .06, f, .2, { type: 'triangle', vol: .3, att: .004 })); }, { level: .6 });
 // [geopin] Drop a Pin: the draft pin stood on the map, a pin landing, and a guess that was off (played higher the nearer it was).
 def('gpnPin', 0.1, (c, d, t) => { sfxTone(c, d, t, 620, .06, { type: 'triangle', to: 880, vol: .4, att: .002 }); sfxNoise(c, d, t, .02, { f: 2600, q: 1, vol: .3, att: .001 }); }, { level: .35 });
 def('gpnDrop', 0.18, (c, d, t) => { sfxNoise(c, d, t, .04, { f: 900, q: .8, vol: .7, att: .001 }); sfxTone(c, d, t, 340, .13, { type: 'triangle', to: 210, vol: .5, att: .001 }); }, { level: .5 });
