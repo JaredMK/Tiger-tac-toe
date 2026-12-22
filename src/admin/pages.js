@@ -140,7 +140,7 @@ export function playerReportsCard(ctx) {
   const cols = [tm('at', 'When', r => r.at), C('who', 'Reported', r => r.whoName || '', { html: r => who(r.who, r.whoName) }), C('by', 'By', r => r.byName || '', { html: r => who(r.by, r.byName) }),
     C('why', 'Why', r => WHY[r.why] || r.why || ''), C('where', 'From', r => r.where || ''), C('note', 'Note', r => r.note || ''),
     C('chat', 'Chat', r => (r.chat || []).map(c => `${c.by === 'me' ? r.byName || 'Reporter' : r.whoName || 'Reported'}: ${c.m}`).join(' / '), { html: r => (r.chat || []).map(c => `<div><b>${esc(c.by === 'me' ? r.byName || 'Reporter' : r.whoName || 'Reported')}:</b> ${esc(c.m)}</div>`).join('') }), C('blk', 'Blocked', r => (r.block ? 'Yes' : 'No'))];
-  return `<div class="card"><h2>Player reports</h2>${T.html('preports', cols, rows, ctx.ts('preports', { sort: { k: 'at', dir: -1 } }), { note: 'Players reporting other players (a profile, a challenge, a friend request, a match). Chat: the last messages of the match, when reported from one. Each is also emailed (Settings: Alerts). The latest 500.', empty: 'No player reports.' })}</div>`;
+  return `<div class="card"><h2>Player reports</h2>${T.html('preports', cols, rows, ctx.ts('preports', { sort: { k: 'at', dir: -1 } }), { note: 'Players reporting other players (a profile, a challenge, a friend request, a match). Chat: the last messages of the match, when reported from one. Each is also emailed (Setup: Alerts). The latest 500.', empty: 'No player reports.' })}</div>`;
 }
 export function profile(ctx, id) {
   const p = ctx.S.M.people.get(id);
@@ -301,7 +301,7 @@ export function health(ctx) {
     <div class="grid2"><div class="card"><h2>Errors per day</h2>${chart(S.days, [{ name: 'Errors', values: X.eventsByDay(S, 'error'), color: 'var(--x)' }], 'Errors per day')}</div>
       <div class="card"><h2>By build</h2>${T.html('builds', bCols, X.buildRows(S), ctx.ts('builds'), { bare: true })}<h3>Platforms and client versions</h3>${T.html('clients', cCols, X.clientRows(S), ctx.ts('clients'), { bare: true })}</div></div>
     <div class="card"><h2>Errors</h2>${rowsTable(ctx, 'errors', 'events', S.events('error'), { note: 'Every uncaught error and rejected promise on a phone (each distinct one once a visit), and the game\'s own error logs.' })}</div>
-    <div class="card"><h2>Problem reports</h2>${rowsTable(ctx, 'reports', 'reports', S.reports(), { note: '"Report a problem" from the in-game menu or Settings. Each is also emailed (Settings: Alerts). My devices\' reports always shown. Kept 90 days.' })}</div>
+    <div class="card"><h2>Problem reports</h2>${rowsTable(ctx, 'reports', 'reports', S.reports(), { note: '"Report a problem" from the in-game menu or Settings. Each is also emailed (Setup: Alerts). My devices\' reports always shown. Kept 90 days.' })}</div>
     <div class="card"><h2>Find Match</h2>${kpis(ctx, ['findPeople', 'findBot', 'findCancel', 'findFill', 'findWait'])}
       <div class="kpis"><div class="card kpi"><small>Matches against the computer, finished</small><b class="big">${drillLink(ctx, 'bots', 'Find Match against the computer: finished', 'matches', bots)}</b><span>players won ${pw.length} · computer won ${bw.length} · draws ${bots.length - pw.length - bw.length}</span></div></div>
       ${rowsTable(ctx, 'finds', 'finds', S.finds(), { title: 'Searches' })}</div>

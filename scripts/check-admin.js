@@ -75,6 +75,7 @@ const world = makeWorld();
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const put = async (p, v) => { const r = await fetch(`http://${DBH}/${p}.json?ns=${NS}`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify(v) }); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + await r.text()); };
 const get = async p => (await fetch(`http://${DBH}/${p}.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' } })).json();
+const SHOTS = process.env.ADMIN_SHOTS;   // a directory: pictures of the pages
 let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) bad++; };
 (async () => {
   for (const k of ['mfacts:matches', 'finds:finds', 'devices:devices', 'devlog:logs', 'users:users', 'lastSeen:seen', 'reports:reports', 'matchLogIndex:logIndex', 'devmeta:devmeta', 'bots:bots']) { const [node, key] = k.split(':'); await put(node, world[key] || null); }
@@ -92,7 +93,7 @@ let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') 
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const port = srv.address().port;
   const HOOK = { config: { apiKey: 'demo-key', authDomain: 'localhost', projectId: PROJECT, databaseURL: `https://${NS}.firebaseio.com`, appId: '1:1:web:demo' }, emulator: { host: DBH.split(':')[0], port: Number(DBH.split(':')[1]) }, auth: `http://${AUTH}`, cdn: `http://127.0.0.1:${port}/vendor/firebase/` };
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }), p = await ctx.newPage(), errs = [];
-  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|WebSocket/.test(m.text())) errs.push('console: ' + m.text()); });
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|WebSocket|cloudfunctions/.test(m.text())) errs.push('console: ' + m.text()); });
   await p.addInitScript(h => { window.TTT_FIREBASE = h; }, HOOK);
   await p.goto(`http://127.0.0.1:${port}/admin.html`);
   await p.waitForSelector('#em', { timeout: 20000 });
@@ -146,13 +147,33 @@ let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') 
   check(((await get(`devmeta/${hash}`)) || {}).nick === "Fay's laptop", 'a nickname typed on their page is saved (devmeta, by the admin under the rules)');
   await p.click('[data-tb="pMatches"] tbody tr td:nth-child(1)'); await p.waitForTimeout(300);
   check(/#matches\//.test(await p.evaluate(() => location.hash)) && await p.locator('.facts a[href^="#players/"]').count() >= 1, 'their match opens, its players links back to their pages');
-  await go('#games'); check(await p.locator('#compareCard [data-tb="compare"] tbody tr').count() > 5 && await p.locator('#gamesCard .grow').count() > 50, 'Games: the comparison table and the list');
+  await go('#gamestats'); check(await p.locator('#compareCard [data-tb="compare"] tbody tr').count() > 5, 'Game stats: the comparison table');
+  await go('#games'); check(await p.locator('#gamesCard .grow').count() > 50, 'All games: the list');
+  await p.click('[data-gshow="testing"]'); check(await p.locator('#ggrp-released').count() === 0 && await p.locator('#ggrp-testing').count() === 1, 'All games: the Testing filter'); await p.click('[data-gshow="all"]');
   await go('#games/pig'); check(await p.locator('#relCard').count() === 1 && await p.locator('[data-gamesave="pig"]').count() === 1 && await p.locator('#gameStats').count() === 1, 'a game\'s page: its settings as ever, its numbers under them');
-  await go('#settings'); check(await p.locator('#animCard, #clientsCard, #timerCard, #botsCard, #aiCard, #alertsCard, #templatesCard, #ownerCard').count() === 8 && (await p.textContent('#templatesCard')).includes('Quick games') && (await p.textContent('#ownerCard')).includes('tok_e2e_abcdefghijkl'), 'Settings: every global card, my templates, the owner link');
-  check((await p.textContent('#ownerCard')).includes("Jared's computer"), 'Settings: my excluded device listed');
+  for (const [h, ids] of Object.entries({ rules: ['timerCard', 'findCard', 'animCard', 'templatesCard'], computer: ['aiCard', 'botsCard'], alerts: ['alertsCard'], news: ['newsCard'], chat: ['chatCard', 'chatEmojiCard'], leaderboard: ['lbCard'], premium: ['premCard'], access: ['ownerCard', 'clientsCard'], votes: ['upcomingCard', 'voteSched'] })) {
+    await go('#' + h); await p.waitForTimeout(400); const miss = []; for (const id of ids) if (await p.locator('#' + id).count() !== 1) miss.push(id);
+    check(!miss.length, `#${h}: ${ids.join(', ')}${miss.length ? '; missing ' + miss.join(', ') : ''}`);
+  }
+  await go('#rules'); check((await p.textContent('#templatesCard')).includes('Quick games'), 'Match rules: my templates');
+  await go('#access'); check((await p.textContent('#ownerCard')).includes('tok_e2e_abcdefghijkl') && (await p.textContent('#ownerCard')).includes("Jared's computer"), 'Access & devices: the owner link and my excluded device');
+  // the search: each kind of thing, opened at the thing found
+  const find = async (q, hash, sel) => {
+    await p.fill('#srchIn', q); await p.waitForSelector('#srchList .srchopt, #srchList .srchnone'); await p.waitForTimeout(150);
+    const top = await p.evaluate(() => (document.querySelector('.srchopt b') || {}).textContent); await p.press('#srchIn', 'Enter'); await p.waitForTimeout(700);
+    const at = await p.evaluate(s => { const e = s && document.querySelector(s), r = e && e.getBoundingClientRect(); return [location.hash, !s || !!(r && r.top >= 0 && r.top < innerHeight)]; }, sel);
+    check(at[0].startsWith(hash) && at[1], `search "${q}": ${top}, ${at[0]}${at[1] ? '' : ' (not in view)'}`);
+  };
+  await find('premium', '#premium'); await find('bots play at', '#computer', '[data-cfg="bots.level"]'); await find('increment', '#rules', '#tmInc'); await find('easy: mistakes', '#computer', '[data-aik="easyMistake"]');
+  await find('bowling release', '#games/bowling', '#relCard'); await find('ballot history', '#votes/lineup/ballots'); await find('fay', '#players/'); await find('0200d915', '#players/');
+  await find('hangman: how you win', '#text', '[data-tx="hangman:win"]'); await find(Object.keys(Object.values(world.matches)[0])[0], '#matches/'); await find('hangmna', '#games/hangman');
   // a phone
   await p.setViewportSize({ width: 390, height: 844 });
-  for (const h of ['#overview', '#players', '#matches', '#games', '#growth', '#health', '#settings']) { await go(h); const o = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]); check(o[0] <= o[1] + 1, `at 390 px ${h} does not scroll sideways (${o[0]} / ${o[1]})`); }
+  for (const h of ['#overview', '#players', '#matches', '#gamestats', '#games', '#games/pig', '#growth', '#health', '#votes', '#text', '#news', '#chat', '#leaderboard', '#premium', '#rules', '#computer', '#alerts', '#access']) { await go(h); const o = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]); check(o[0] <= o[1] + 1, `at 390 px ${h} does not scroll sideways (${o[0]} / ${o[1]})`); }
+  await go('#overview'); await p.click('.navbtn'); check(await p.isVisible('#adminNav') && !await p.isVisible('.page'), 'a phone: Menu opens the sections'); if (SHOTS) await p.screenshot({ path: `${SHOTS}/phone-menu.png` });
+  await p.click('#adminNav a[href="#rules"]'); await p.waitForTimeout(200); check(!await p.isVisible('#adminNav') && await p.isVisible('#timerCard'), 'a section opens and the menu closes'); if (SHOTS) await p.screenshot({ path: `${SHOTS}/phone-rules.png` });
+  await p.setViewportSize({ width: 1280, height: 900 });
+  if (SHOTS) for (const h of ['overview', 'games', 'votes', 'rules', 'access', 'games/pig', 'gamestats']) { await go('#' + h); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/${h.replace('/', '-')}.png` }); }
   check(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 5).join(' | ') : ''));
   await b.close(); srv.close();
   console.log(bad ? `\n${bad} check(s) failed` : '\nAll checks passed.'); process.exit(bad ? 1 : 0);

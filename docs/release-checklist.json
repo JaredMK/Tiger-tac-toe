@@ -1638,6 +1638,28 @@
             "on": "2026-12-22",
             "how": "Loaded in a browser with old checkmarks saved: they are kept in both lists."
           }
+        },
+        {
+          "id": "admin-grouped-menu",
+          "title": "Admin · grouped menu",
+          "steps": "Open admin on a computer and a phone. The side menu (Menu on a phone) has four groups: Numbers, Games, Community and Setup. Open each page and check that everything from the old Settings page is on one of them. An old #settings link opens Match rules.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Every page was opened in a real browser at computer and phone widths with made-up data. Each card was on its new page, nothing scrolled sideways and there were no page errors."
+          }
+        },
+        {
+          "id": "admin-search-everything",
+          "title": "Admin · search finds everything",
+          "steps": "Press / and search for a page, a setting, a game's words, a player, a guest's device ID and a match ID. Each result opens its page at the thing found. A search with one wrong letter still finds the game.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Eleven searches were run in a real browser, one or more of each kind. Each opened the right page, and the ones aimed at a setting, card or text field had it in view."
+          }
         }
       ]
     },

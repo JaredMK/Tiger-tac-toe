@@ -184,7 +184,7 @@ async function adminSections(browser, rows, full, ctl, when) {
     A.seed(Object.assign({}, w, { devmeta: meta || {}, token: tok || null, templates: tpl || {} })); A.ready(); A.render();
   }, [rows, ctl, full.devmeta, Object.assign({}, ...Object.values(full.templates || {})), (full.admin || {}).ownerToken]);
   const out = [];
-  for (const h of ['overview', 'players', 'matches', 'games', 'games/ttt', 'growth', 'health', 'settings']) {
+  for (const h of ['overview', 'players', 'matches', 'gamestats', 'games', 'games/ttt', 'growth', 'health', 'votes', 'news', 'chat', 'leaderboard', 'premium', 'rules', 'computer', 'alerts', 'access']) {
     await p.evaluate(x => { location.hash = '#' + x; }, h); await p.waitForTimeout(150);
     const ok = await p.evaluate(() => !!document.querySelector('nav.nav') && document.querySelectorAll('.card').length > 0);
     out.push(`${h}${ok ? '' : ' (empty)'}`);
