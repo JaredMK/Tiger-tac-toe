@@ -124,3 +124,14 @@ test('The checklist lights the template it matches exactly, and goes Custom the 
   tpl.base = null; assert.equal(tplMatch(setupTypes()), 'tplB', 'none chosen: the first that matches, in order of name');
   for (const t of TYPES) state.setup.games[t] = false; assert.equal(tplMatch(setupTypes()), null, 'nothing ticked matches nothing');
 });
+test('More than three templates: the list says there are more, and keeps its place on a pick', () => {
+  cpuSetup(); A.acct.admin = true;
+  const some = n => A.setTemplates(Object.fromEntries(Array.from({ length: n }, (_, i) => ['tpl' + i, { name: 'T' + i, games: { ttt: true }, at: i + 1 }])));
+  some(3); let html = renderSetup();
+  assert.match(html, /class="tpllist" data-keep-scroll="tpls"/); assert.doesNotMatch(html, /tplcue/, 'three fit: no cue');
+  some(8); html = renderSetup();
+  assert.match(html, /class="tpllist long" data-keep-scroll="tpls"/);
+  assert.match(html, /class="tplcue dn"><button data-act="tpl-more" data-dir="dn"[^>]*><b>5 more</, 'the ones under the three on show');
+  assert.match(html, /class="tplcue up off"/, 'nothing above yet');
+  A.setTemplates(null);
+});

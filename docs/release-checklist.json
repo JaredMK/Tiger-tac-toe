@@ -1964,6 +1964,28 @@
             "on": "2026-12-22",
             "how": "Eleven searches were run in a real browser, one or more of each kind. Each opened the right page, and the ones aimed at a setting, card or text field had it in view."
           }
+        },
+        {
+          "id": "templates-list-scrolls",
+          "title": "Game templates · clear there are more to scroll to",
+          "steps": "With more than three templates saved, open Mini-games on a setup screen. Half of the fourth template shows, with a label saying how many more there are. Drag the list or tap the label to reach the rest. Pick one lower down and the list stays where it was.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Nine, four and three made-up templates in a real browser at 390, 360 and 320 px wide: the label, its count, a tap on it, a touch drag, the end of the list and picking a lower template."
+          }
+        },
+        {
+          "id": "templates-picked-count",
+          "title": "Game templates · the picked one shows its number of games",
+          "steps": "Pick a template. Its number of games reads in white at the right of the black row.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "A picked template looked at in a real browser at 390 px wide, and its text colour read from the page."
+          }
         }
       ]
     },

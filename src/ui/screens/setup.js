@@ -182,6 +182,29 @@ export function tplSync() {
   if (tpl.note) { tpl.note = ''; const n = app.querySelector('.tpls .games-h small'); if (n) n.textContent = 'On your account'; }   // (an "applied" note is about the last tap)
   for (const a of ['tpl-update', 'tpl-rename', 'tpl-del']) { const b = app.querySelector(`[data-act="${a}"]`); if (b) b.disabled = !(base && templates && templates[base]); }
 }
+// More templates than the list shows (December 2026, Jared: three whole rows looked like all there were): the list ends in
+// half a row, fades at an edge with more past it, and says how many ("5 more ▾", a tap goes on to them). The cues lie in
+// the list itself (sticky), so a drag from one scrolls it; tplCue follows the scroll, in place, never a redraw.
+export const TPL_ROWS = 3;   // (whole rows on show; styles.css .tpllist)
+const cueText = n => `${n} more`;
+const cueHtml = (dir, n) => `<div class="tplcue ${dir}${n ? '' : ' off'}"><button data-act="tpl-more" data-dir="${dir}" aria-label="Show more templates ${dir === 'dn' ? 'below' : 'above'}"${n ? '' : ' tabindex="-1"'}><b>${cueText(n)}</b>${CHEV}</button></div>`;
+export function tplCue(box = app.querySelector && app.querySelector('.tpllist.long')) {
+  if (!box || !box.getBoundingClientRect) return;
+  const v = box.getBoundingClientRect(), n = { up: 0, dn: 0 };
+  for (const b of box.querySelectorAll('.tplrow')) { const r = b.getBoundingClientRect(); if (r.top < v.top - 6) n.up++; else if (r.bottom > v.bottom + 6) n.dn++; }   // (a row not whole on show counts as more)
+  for (const dir of ['up', 'dn']) {
+    const c = box.querySelector('.tplcue.' + dir); if (!c) continue;
+    c.classList.toggle('off', !n[dir]);
+    c.firstElementChild.tabIndex = n[dir] ? 0 : -1;
+    if (n[dir]) c.querySelector('b').textContent = cueText(n[dir]);   // (none left: it fades out with the words it had)
+  }
+}
+function tplMore(el) {
+  const box = el && el.closest && el.closest('.tpllist'); if (!box) return;
+  const by = (box.clientHeight - 30) * (el.dataset.dir === 'up' ? -1 : 1);
+  const go = () => box.scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  requestAnimationFrame(() => requestAnimationFrame(go));   // (after ui/input.js has put a tapped list back where it stood)
+}
 // The checklist's selection as a template's games: the games on, among those this screen may deal.
 const tplSelection = VT => { const G = gmap(); return Object.fromEntries(TYPES.filter(t => G[t] && VT.includes(t)).map(t => [t, true])); };
 export function templatesRow(VT) {
@@ -195,6 +218,7 @@ export function templatesRow(VT) {
   const n = t => Object.keys(t.games).filter(k => VT.includes(k)).length;
   const rows = list.length ? list.map(t => `<button class="tplrow${t.id === tpl.sel ? ' on' : ''}" data-act="tpl-pick" data-id="${esc(t.id)}" aria-pressed="${t.id === tpl.sel}"><b>${esc(t.name)}</b><small>${n(t)} game${n(t) === 1 ? '' : 's'}</small></button>`).join('')
     : `<i class="tplnone">${templates ? 'No templates yet' : 'Loading your templates…'}</i>`;
+  const long = list.length > TPL_ROWS;
   let bar;
   if (tpl.mode) bar = `<label class="tplfield"><input id="tplname" aria-label="Template name" maxlength="${TPL_NAME_MAX}" value="${esc(tpl.draft)}" placeholder="${tpl.mode === 'rename' ? 'New name' : 'Template name'}" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
       <div class="tplbtns"><button class="btn tplb go" data-act="tpl-ok">${tpl.mode === 'rename' ? 'Rename' : 'Save'}</button><button class="btn tplb" data-act="tpl-cancel">Cancel</button></div>`;
@@ -203,11 +227,12 @@ export function templatesRow(VT) {
   else bar = `<div class="tplbtns"><button class="btn tplb" data-act="tpl-update"${cur ? '' : ' disabled'}>Update</button><button class="btn tplb" data-act="tpl-rename"${cur ? '' : ' disabled'}>Rename</button><button class="btn tplb" data-act="tpl-del"${cur ? '' : ' disabled'}>Delete</button></div>
       <div class="tplbtns"><button class="btn tplb wide" data-act="tpl-save">Save as template</button></div>`;
   return `<div class="tpls" role="group" aria-label="Templates"><div class="games-h"><span>Templates</span><small>${tpl.note ? esc(tpl.note) : 'On your account'}</small><em class="tplcus${tpl.sel ? ' off' : ''}">Custom</em></div>
-      <div class="tpllist">${rows}</div><div class="tplbar">${bar}</div></div>`;
+      <div class="tpllist${long ? ' long' : ''}" data-keep-scroll="tpls">${long ? cueHtml('up', 0) : ''}${rows}${long ? cueHtml('dn', list.length - TPL_ROWS) : ''}</div><div class="tplbar">${bar}</div></div>`;
 }
 // The Templates row's buttons (ui/input.js hands every tpl-* action here).
 export function tplAct(act, el) {
   if (!tplOn() || (state.screen !== 'setup' && state.screen !== 'friend')) return;
+  if (act === 'tpl-more') { tplMore(el); return; }
   const VT = setupTypes(), cur = templates && templates[tpl.sel || tpl.base];
   tpl.note = '';
   if (act === 'tpl-pick') {                                                        // (choosing a template checks exactly its games, at once)
@@ -228,7 +253,7 @@ export function tplAct(act, el) {
   else if (act === 'tpl-cancel') { tpl.mode = null; tpl.confirm = false; tpl.draft = ''; }
   else if (act === 'tpl-del' && cur) tpl.confirm = true;
   else if (act === 'tpl-del-yes' && cur) { deleteTemplate(tpl.sel || tpl.base); tpl.sel = null; tpl.base = null; tpl.confirm = false; tpl.note = 'Deleted'; }
-  render();
+  render(); tplCue();
   if (tpl.mode) { const f = app.querySelector && app.querySelector('#tplname'); if (f && f.focus) f.focus({ preventScroll: true }); }
 }
 // A checklist box: the game, ticked from the map in use (gmap: Play Computer's checklist, or the friend set).

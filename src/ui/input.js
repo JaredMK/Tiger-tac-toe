@@ -64,7 +64,7 @@ import { runGo } from './runner.js';
 import { closeQuick, openQuick, quick, quickGone } from './screens/quickprof.js';
 import { hist, loadRatingHistory, openHistory, openProfile, prof, profileBack, setGearTab, setHist } from './screens/profile.js';
 import { openLeaderboard } from './screens/leaderboard.js';
-import { chaosSetup, friendPicker, setGames, setupTypes, tplAct } from './screens/setup.js';
+import { chaosSetup, friendPicker, setGames, setupTypes, tplAct, tplCue } from './screens/setup.js';
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
 import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, dailyRematch, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
@@ -625,6 +625,7 @@ export function init() {
     }
   });
   app.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button:not(:disabled)'); if (b) tapPop(b); }, { passive: true });   // every press pops under the finger (ui/fx.js: its own scale, the Effects intensity)
+  app.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('tpllist')) tplCue(e.target.classList.contains('long') ? e.target : null); }, { passive: true, capture: true });   // (the templates list's "N more")
   app.addEventListener('pointerdown', e => {
     const sc = e.target.closest && e.target.closest('[data-keep-scroll]');
     const typing = e.target.closest && e.target.closest('input:not([type="checkbox"]), textarea, select');   // a text field may scroll up for the keyboard
