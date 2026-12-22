@@ -87,6 +87,7 @@
           "steps": "On the iPhone, place a wall in Wall Race (tap, slide, Place wall). In Word Tiles, pick up and place tiles. The board should not jump or shake.",
           "covers": [
             "wall-race-wall-confirm",
+            "wall-race-step-confirm",
             "wtiles-board-steady"
           ]
         },
@@ -746,6 +747,12 @@
           "id": "wall-race-wall-confirm",
           "title": "Wall Race: wall preview and Place wall",
           "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your colour shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640.",
+          "who": "you"
+        },
+        {
+          "id": "wall-race-step-confirm",
+          "title": "Wall Race: confirm a pawn step",
+          "steps": "Open Wall Race on your turn. Tap a dotted square: a faded pawn shows there and the square is ringed; nothing moves yet. Tap it again to take it back, or tap another square or a gap to change your mind. Move sends the step. Check the opponent's step still plays normally.",
           "who": "you"
         },
         {

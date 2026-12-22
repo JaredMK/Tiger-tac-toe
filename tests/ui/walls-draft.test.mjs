@@ -15,6 +15,7 @@ const { state } = await import('../../src/ui/app.js');
 const { renderMini } = await import('../../src/ui/mini.js');
 const { GAMES } = await import('../../src/games/index.js');
 const V = await import('../../src/games/walls/view.js');
+const { wallSteps } = await import('../../src/games/walls/rules.js');
 GAMES.walls.view = V;
 
 function match() {
@@ -55,4 +56,25 @@ test('the edge gap goes back the other way; a vertical gap runs down; Place wall
   V.actions['wl-place']();
   assert.deepEqual(mini.walls, [['v', 2, 1]], 'the ghost is the wall placed');
   assert.equal(mini.left.X, E.tune(mini).walls - 1);
+});
+
+test('a step is a draft too: the ghost pawn, taken back on a second tap, sent by Move (December 2026, as in Hex)', () => {
+  const mini = match(); const from = mini.at.X.slice();
+  let html = renderMini(state.squares[0]);
+  assert.ok(html.includes('data-act="wl-step"') && !/class="wlc[^"]*way[^"]*"[^>]*data-act="move"/.test(html), 'a step square drafts, never sends');
+  const [r, c] = wallSteps(mini, 'X')[0];
+  V.actions['wl-step'](el({ r: String(r), c: String(c) }));
+  html = renderMini(state.squares[0]);
+  assert.ok(html.includes('wlghost') && html.includes(' pend"'), 'the ghost pawn on its square');
+  assert.match(html, /data-act="wl-place">Move</, 'Move live');
+  V.actions['wl-step'](el({ r: String(r), c: String(c) }));
+  assert.ok(!renderMini(state.squares[0]).includes('wlghost'), 'the same square again takes it back');
+  assert.deepEqual(mini.at.X, from, 'nothing moved');
+  V.actions['wl-step'](el({ r: String(r), c: String(c) }));
+  V.actions['wl-gap'](el({ o: 'h', r: '1', c: '2' }));
+  html = renderMini(state.squares[0]);
+  assert.ok(!html.includes('wlghost') && ghost(html), 'a gap replaces the step with a wall');
+  V.actions['wl-step'](el({ r: String(r), c: String(c) }));
+  V.actions['wl-place']();
+  assert.deepEqual([mini.at.X, mini.walls.length], [[r, c], 0], 'Move plays the step drafted');
 });
