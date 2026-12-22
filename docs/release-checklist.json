@@ -1329,6 +1329,12 @@
             "Try each on X and O. Note any that still reads baby-ish, or that you would drop or have redrawn."
           ],
           "who": "you"
+        },
+        {
+          "id": "lineup-sticker-whole",
+          "title": "New release sticker shown whole on a flipped card",
+          "steps": "Open Game lineup and flip a card marked New release (and one marked Leaving, if any). The tilted green or red sticker on the back should be whole, with no white edge cutting its bottom, and fully above Playtest on a small phone (the words shrink a little to make room).",
+          "who": "you"
         }
       ]
     },
