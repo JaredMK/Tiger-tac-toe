@@ -55,6 +55,8 @@ for (const n of ['rhCrash']) BAD_SOUNDS.add(n);   // [roadhop] bad
 for (const n of ['crHit', 'crAll']) RESULT_SOUNDS.add(n);   // [coinrace] results
 for (const n of ['chsCatch', 'chsCage']) RESULT_SOUNDS.add(n);   // [chase] results (the catch, the cage down)
 for (const n of ['chsTrip']) BAD_SOUNDS.add(n);   // [chase] bad (a card worth nothing)
+for (const n of ['sqGate']) RESULT_SOUNDS.add(n);   // [squads] results (a fort locked)
+for (const n of ['bmStop', 'bmShield']) RESULT_SOUNDS.add(n);   // [beams] results (the wheel's number, a ring closed)
 for (const n of ['gumKnock', 'gumPop']) RESULT_SOUNDS.add(n);   // [gumball] results (the gumball in the tray, the bubble's pop)
 for (const n of ['mtMerge']) RESULT_SOUNDS.add(n);   // [mtiles] results
 for (const n of ['pmSwirl']) RESULT_SOUNDS.add(n);   // [paintmix] results (the paints turning into the one colour)

@@ -8399,3 +8399,71 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 @media (prefers-reduced-motion: reduce) { .g-chs *, .g-chs.play * { animation: none !important; } }
 @media (max-height: 700px) { .g-chs { gap: 6px; } .chshand { height: 108px; } .chsvals i { line-height: 34px; } .chscn .chspic { width: 28px; height: 28px; } }
 .tchsw.col { gap: 3cqw; } .tchsw.col .tpic { width: 50cqw; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
+
+/* [squads] Squad Up and Beam Down share their result line and how a new count comes in (rules: games/shared/troops.js) */
+.trline { flex: none; height: 28px; margin: 0 84px; text-align: center; font: 400 19px/28px var(--font-display); color: var(--ink); white-space: nowrap; } .trline.ok { color: var(--green); }
+.g-sqd .trline, .g-bmd .trline { margin: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; }
+/* [squads] Squad Up: a play mat, toy block forts, tents and dirt paths; the marching order over it (views: games/squads/view.js; the times SQT) */
+.sqorder { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; height: 38px; margin: 0; padding: 0; list-style: none; }
+.sqorder li { flex: 0 1 26px; min-width: 0; height: 26px; display: flex; align-items: center; justify-content: center; border: 2.5px solid var(--ink); border-radius: 5px; background: var(--paper); font: 400 16px/1 var(--font-display); color: var(--ink); }
+.sqorder li.new { margin-left: 5px; } .sqorder li b { font-weight: 400; }
+.sqorder li.gone { background: none; border-color: color-mix(in srgb, var(--ink) 30%, transparent); color: var(--muted); }
+.sqorder li.at { flex: 0 0 50px; height: 36px; gap: 3px; font-size: 24px; box-shadow: 0 3px 0 var(--ink); } .sqorder li.at.X { background: var(--x); color: #fff; } .sqorder li.at.O { background: var(--o); }
+.sqorder li svg { width: 15px; height: 19px; overflow: visible; } .sqorder .sqbody { fill: var(--paper); } .sqorder .at .sqhelm { fill: var(--stone); }
+.sqbox, .bmbox { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+.sqmap { display: block; width: min(100cqw, calc(100cqh * 106 / 121)); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+.sqmap *, .bmmap *, .bmwheel * { vector-effect: none; }
+.sqmatsh { fill: var(--ink); } .sqmat { fill: color-mix(in srgb, var(--felt-green) 62%, var(--paper)); stroke: var(--ink); stroke-width: 1.2; } .sqtuft { fill: none; stroke: var(--felt-green); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.sqroad { fill: none; stroke: var(--stone); stroke-width: 3.4; stroke-linecap: round; } .sqdash { fill: none; stroke: var(--wood-2); stroke-width: .8; stroke-dasharray: 1.8 2; stroke-linecap: round; }
+.sqdash.X, .sqdash.O { stroke-width: 1.5; stroke-dasharray: none; } .sqdash.X { stroke: var(--x); } .sqdash.O { stroke: var(--o); } .sqdash.in { animation: appear .2s var(--t) both; }
+.sqsh { fill: color-mix(in srgb, var(--ink) 45%, var(--felt-green)); } .sqwall { fill: var(--stone); stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .sqwall.X { fill: var(--x); } .sqwall.O { fill: var(--o); }
+.sqpole { stroke: var(--ink); stroke-width: 1; stroke-linecap: round; } .sqflag { stroke: var(--ink); stroke-width: .8; stroke-linejoin: round; } .sqflag.X { fill: var(--x); } .sqflag.O { fill: var(--o); }
+.sqarch, .sqgate { fill: var(--wood-2); stroke: var(--ink); stroke-width: .8; } .sqarch { fill: var(--ink); } .sqpad { fill: var(--paper); stroke: var(--ink); stroke-width: .7; } .sqshk { fill: none; stroke: var(--ink); stroke-width: .9; }
+.sqn rect { stroke: var(--ink); stroke-width: .8; } .sqn.X rect { fill: var(--x); } .sqn.O rect { fill: var(--o); } .sqn.nil rect { fill: var(--paper); }
+.sqn text { font: 400 7px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .sqn.X:not(.nil) text { fill: #fff; } .sqn.nil text { fill: var(--muted); }
+.sqtent { fill: var(--paper); stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .sqdoor { fill: var(--wood); stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; }
+.sqtap, .bmtap { fill: transparent; } .sqcamp.open, .bmspot.open { cursor: pointer; outline: none; } .sqmap.go.tX .sqtent { fill: var(--x-soft); } .sqmap.go.tO .sqtent { fill: var(--o-soft); }
+.sqmap.go .sqcamp.open .sqtent { animation: sqready 1.8s ease-in-out infinite; transform-origin: 0 3.8px; } @keyframes sqready { 50% { transform: scale(1.14); } }
+.sqcamp.open:active .sqtent, .sqcamp.open:focus-visible .sqtent { stroke-width: 1.8; }
+.sqbase { stroke: var(--ink); stroke-width: 1; } .sqbase.sqlast { stroke-width: 1.8; } .sqcamp.X .sqbase { fill: var(--x); } .sqcamp.O .sqbase { fill: var(--o); }
+.sqface { fill: var(--paper); stroke: var(--ink); stroke-width: .4; } .sqbelt { fill: none; stroke: var(--ink); stroke-width: .4; } .sqbody, .sqhelm { fill: var(--paper); stroke: var(--ink); stroke-width: .5; stroke-linejoin: round; } .sqcamp.X .sqhelm { fill: var(--x-soft); } .sqcamp.O .sqhelm { fill: var(--o-soft); }
+.sqpop { animation: sqpop .3s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes sqpop { from { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } }
+.sqin { animation: sqin var(--walk) var(--t) linear both; } @keyframes sqin { from { transform: translateX(var(--fx)); } }
+.sqhop { animation: sqhop calc(var(--walk) / 4) var(--t) ease-in-out 4; } @keyframes sqhop { 50% { transform: translateY(-1.8px); } }
+.sqrunner { opacity: 0; stroke: var(--ink); stroke-width: .9; animation: sqrun var(--run) var(--t) ease-in-out; } .sqrunner.X { fill: var(--x); } .sqrunner.O { fill: var(--o); }
+@keyframes sqrun { from { opacity: 1; transform: none; } to { opacity: 1; transform: translate(var(--rx), var(--ry)); } }
+.sqlock.in { animation: sqlockin var(--lk) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; } @keyframes sqlockin { from { transform: translateY(-9px) scale(1.7); opacity: 0; } 35% { opacity: 1; } }
+.sqwon { animation: sqwon .3s var(--t) ease-in-out; } @keyframes sqwon { 40% { transform: translateY(-2.5px); } }
+.tsqd { display: block; width: 100%; } .tsqr { stroke: var(--wood); stroke-width: 2; } .tsqf { fill: var(--stone); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .tsqf.X { fill: color-mix(in srgb, var(--x) 55%, var(--paper)); } .tsqf.O { fill: color-mix(in srgb, var(--o) 55%, var(--paper)); } .tsqf.X.lock { fill: var(--x); } .tsqf.O.lock { fill: var(--o); } .tsqf.lock { stroke-width: 3.6; }
+.tsqc { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .tsqc.X { fill: var(--x); } .tsqc.O { fill: var(--o); }
+/* [beams] Beam Down: a night sky, force fields, stations and landing pads; the wheel between the tallies (games/beams/view.js; the times BMT) */
+.g-bmd { --sky: color-mix(in srgb, var(--cabinet) 48%, var(--ink)); }
+.bmtop { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; } .bmtop .ctal { flex-direction: column; flex-wrap: nowrap; align-items: center; } .bmtop .ctal > .tnm { flex: none; max-width: 100%; } .bmtop .ctal > .tnm + * { margin: 0; }
+.bmwheel { display: block; height: auto; overflow: visible; width: clamp(108px, calc(var(--gh) * .22), 140px); }
+.bmwsh { fill: var(--ink); } .bmrim { fill: var(--cabinet); stroke: var(--ink); stroke-width: 2.6; } .bmwb { fill: var(--paper); stroke: var(--ink); stroke-width: 1; } .bmwb.off { fill: var(--ink); }
+.bmseg { stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; } .bmseg.s0, .bmseg.s5 { fill: var(--glass); } .bmseg.s1, .bmseg.s6 { fill: var(--sea-2); } .bmseg.s2, .bmseg.s7 { fill: var(--purple); } .bmseg.s3 { fill: var(--felt-teal); } .bmseg.s4 { fill: var(--felt-pink); }
+.bmwheel text { font: 400 19px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmwheel text.one { font-size: 30px; transform: translateY(-15px); } .bmhub { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+.bmptr { stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .bmptr.X { fill: var(--x); } .bmptr.O { fill: var(--o); } .bmwheel.over { opacity: .55; }
+.bmturn { transform: rotate(var(--from, 0deg)); } .g-bmd.play .bmturn { animation: wspinw var(--ms) both; }
+.bmmap { display: block; width: min(100cqw, calc(100cqh * 106 / 126)); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+.bmsksh { fill: var(--ink); } .bmsky { fill: var(--sky); stroke: var(--ink); stroke-width: 1.2; } .bmstar { fill: var(--paper); opacity: .75; }
+.bmring { fill: color-mix(in srgb, var(--glass) 9%, transparent); stroke: var(--glass); stroke-width: 1.1; stroke-dasharray: 3 2; } .bmring.X { fill: color-mix(in srgb, var(--x) 22%, transparent); stroke: var(--x); } .bmring.O { fill: color-mix(in srgb, var(--o) 22%, transparent); stroke: var(--o); }
+.bmring.lock { stroke-width: 2.6; stroke-dasharray: none; } .bmring.lock.X { fill: color-mix(in srgb, var(--x) 40%, transparent); } .bmring.lock.O { fill: color-mix(in srgb, var(--o) 40%, transparent); }
+.bmwon { fill: none; stroke: var(--paper); stroke-width: 1.4; opacity: 0; animation: bmwon .35s var(--t) ease-out; } @keyframes bmwon { from { opacity: 1; stroke-width: 6; } to { opacity: 0; } }
+.bmn path { stroke: var(--ink); stroke-width: .9; stroke-linejoin: round; } .bmn.X path { fill: var(--x); } .bmn.O path { fill: var(--o); } .bmn.nil path { fill: var(--paper); }
+.bmn text { font: 400 6.4px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmn.X:not(.nil) text { fill: #fff; } .bmn.nil text { fill: var(--muted); }
+.bmlock path { fill: none; stroke: var(--ink); stroke-width: 1.1; } .bmlock rect { fill: var(--paper); stroke: var(--ink); stroke-width: .8; } .bmlock.in { animation: sqlockin var(--lk) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; }
+.bmpsh { fill: var(--ink); } .bmpad { fill: color-mix(in srgb, var(--cabinet) 50%, var(--glass)); stroke: var(--ink); stroke-width: 1; } .bmlt { fill: var(--paper); stroke: var(--ink); stroke-width: .6; }
+.bmmap.go .bmspot.open .bmpad { stroke: var(--paper); stroke-width: 1.3; animation: bmready 1.8s ease-in-out infinite; } .bmmap.go.tX .bmspot.open .bmpad { fill: var(--x-soft); } .bmmap.go.tO .bmspot.open .bmpad { fill: var(--o-soft); } @keyframes bmready { 50% { transform: scale(1.14); } }
+.bmspot.open:active .bmpad, .bmspot.open:focus-visible .bmpad { stroke-width: 2.2; }
+.bmskin { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .bmfeel { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; } .bmtip, .bmskin { fill: inherit; } .bmtip { stroke: var(--ink); stroke-width: .6; }
+.bmalien.X, .bmfall.X { fill: var(--x); } .bmalien.O, .bmfall.O { fill: var(--o); } .bmeye { fill: var(--paper); stroke: var(--ink); stroke-width: .5; } .bmpup { fill: var(--ink); }
+.bmnum { font: 400 6.6px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .X .bmnum { fill: #fff; } .bmalien.last .bmskin { stroke: var(--paper); }
+.bmalien.in { animation: sqpop .26s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; transform-origin: 0 5px; }
+.bmfall { opacity: 0; animation: bmfall var(--land) var(--t) cubic-bezier(.5, 0, .9, .6); } @keyframes bmfall { from { opacity: 1; transform: translateY(var(--dy)) scale(.5); } to { opacity: 1; transform: none; } }
+.bmbeam { opacity: 0; animation: bmbeam 1ms var(--t) forwards, bmoff .16s var(--u) forwards; } .bmbeam.X { fill: color-mix(in srgb, var(--x) 45%, var(--paper)); } .bmbeam.O { fill: color-mix(in srgb, var(--o) 45%, var(--paper)); } @keyframes bmbeam { to { opacity: .6; } } @keyframes bmoff { to { opacity: 0; } }
+.bmship { opacity: 0; animation: bmship .55s cubic-bezier(.2, .8, .3, 1) forwards, bmgone .32s var(--u) cubic-bezier(.6, 0, .9, .5) forwards; } @keyframes bmship { from { opacity: 1; transform: translateX(var(--sx)); } to { opacity: 1; } } @keyframes bmgone { from { opacity: 1; transform: none; } to { opacity: 1; transform: translate(calc(var(--sx) * -1.6), -14px); } }
+.bmbob { animation: bmbob .8s ease-in-out infinite; } @keyframes bmbob { 50% { transform: translateY(-1.3px); } }
+.bmdome { fill: var(--glass); stroke: var(--ink); stroke-width: .9; } .bmhull { stroke: var(--ink); stroke-width: 1; } .bmship.X .bmhull { fill: var(--x); } .bmship.O .bmhull { fill: var(--o); } .bmbulb { fill: var(--paper); stroke: var(--ink); stroke-width: .5; }
+.tbmd { display: block; width: 100%; } .tbmsky { fill: color-mix(in srgb, var(--cabinet) 48%, var(--ink)); stroke: var(--ink); stroke-width: 2; } .tbmr { fill: color-mix(in srgb, var(--glass) 12%, transparent); stroke: var(--glass); stroke-width: 1.6; }
+.tbmr.X { fill: color-mix(in srgb, var(--x) 32%, transparent); stroke: var(--x); } .tbmr.O { fill: color-mix(in srgb, var(--o) 32%, transparent); stroke: var(--o); } .tbmr.lock { stroke-width: 4.5; } .tbmp { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; } .tbmp.X { fill: var(--x); } .tbmp.O { fill: var(--o); }

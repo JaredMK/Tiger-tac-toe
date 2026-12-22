@@ -138,6 +138,8 @@ import * as rlgR from './redlight/rules.js'; import * as rlgA from './redlight/a
 import * as mnoR from './minusone/rules.js'; import * as mnoA from './minusone/ai.js'; import * as mnoM from './minusone/meta.js'; add('minusone', mnoR, mnoA, mnoM);
 import * as tkeyR from './treasure/rules.js'; import * as tkeyA from './treasure/ai.js'; import * as tkeyM from './treasure/meta.js'; add('treasure', tkeyR, tkeyA, tkeyM);
 import * as chsR from './chase/rules.js'; import * as chsA from './chase/ai.js'; import * as chsM from './chase/meta.js'; add('chase', chsR, chsA, chsM);
+import * as sqdR from './squads/rules.js'; import * as sqdA from './squads/ai.js'; import * as sqdM from './squads/meta.js'; add('squads', sqdR, sqdA, sqdM);
+import * as bmdR from './beams/rules.js'; import * as bmdA from './beams/ai.js'; import * as bmdM from './beams/meta.js'; add('beams', bmdR, bmdA, bmdM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);
