@@ -11,7 +11,8 @@ const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPr
 for (const k of ['document', 'window', 'localStorage', 'sessionStorage', 'navigator', 'location', 'history', 'matchMedia', 'requestAnimationFrame', 'cancelAnimationFrame', 'Element', 'HTMLElement', 'CSS', 'AudioContext', 'Image', 'getComputedStyle']) {
   try { Object.defineProperty(globalThis, k, { value: stub(), configurable: true, writable: true }); } catch (e) { /* (kept) */ }
 }
-const { setClientMins, mustUpdate, updateNeeded, renderUpdate } = await import('../../src/ui/update.js');
+const U = await import('../../src/ui/update.js');
+const { setClientMins, mustUpdate, updateNeeded, renderUpdate } = U;
 const { renderLogin } = await import('../../src/ui/screens/account.js');
 const { linkCode } = await import('../../src/ui/input.js');
 const { PLATFORM, clientInfo } = await import('../../src/net/platform.js');
@@ -26,6 +27,14 @@ test('"Please update": only below this platform\'s minimum, or when the server s
   setClientMins({ ios: '99.0.0' }); assert.equal(updateNeeded(), false, 'the app\'s minimum is not the web\'s');
   setClientMins({ web: '99.0.0' }); assert.equal(updateNeeded(), true);
   setClientMins({ web: CLIENT_VERSION }); assert.equal(updateNeeded(), false, 'at the minimum: plays');
+  // too old to play people alone (config/online): the game stays, and starting one against a person shows a card
+  U.setOnlineMins({ ios: '99.0.0' }); assert.equal(U.onlineBlocked(), false);
+  U.setOnlineMins({ web: '99.0.0' }); assert.equal(U.onlineBlocked(), true); assert.equal(updateNeeded(), false, 'the computer stays open');
+  assert.equal(U.renderOnlineAsk(false), '');
+  U.openOnlineAsk();
+  assert.match(U.renderOnlineAsk(false), /Update to play people[\s\S]*data-act="online-update"[\s\S]*data-act="online-cpu"/);
+  assert.doesNotMatch(U.renderOnlineAsk(true), /online-cpu/, 'in an online match: the computer is not offered');
+  U.closeOnlineAsk(); U.setOnlineMins(null);
   const html = renderUpdate();
   assert.match(html, /Please update/);
   assert.equal((html.match(/data-act="/g) || []).length, 1);

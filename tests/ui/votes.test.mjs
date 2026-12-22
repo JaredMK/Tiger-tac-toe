@@ -184,3 +184,24 @@ test('a fast phone clock cannot rotate the lineup or start a future playtest the
   assert.equal(state.practice, null);
   assert.match(V.vote.msg, /no longer available/);
 });
+
+test('the first-time tap hint: a finger over the first card of an open vote until a card is turned or a Playtest started, then never', async t => {
+  t.mock.method(Date, 'now', () => voteTimes(wk, null).open + 60000);
+  t.after(() => { VS.setVotesOpen(false); R.setPremiumLive(false); });
+  state.screen = 'menu';
+  R.setPremiumLive(true);
+  V.vote.plans[wk] = plan;
+  VS.setVotesOpen(true);
+  const tips = () => (VS.renderVotes('menu').match(/class="vttip"/g) || []).length;
+  assert.equal(VS.voteTipOn(), true);
+  assert.equal(tips(), 1, 'one finger, on the first card alone');
+  assert.match(VS.renderVotes('menu'), /<i class="vttip" aria-hidden="true">/, 'decoration: hidden from screen readers');
+  VS.voteTipDone();
+  assert.equal(VS.voteTipOn(), false);
+  assert.equal(tips(), 0, 'gone for good');
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
+  assert.match(src, /act === 'vote-try'\) \{[^\n]*\n\s*voteTipDone\(\);/, 'a Playtest ends the hint');
+  assert.match(src, /flipCard\(el\);\n[^\n]*closest\('\.vtpage'\)\) voteTipDone\(\);/, 'a vote card turned ends the hint');
+  assert.match(readFileSync(new URL('../../src/ui/comic.css', import.meta.url), 'utf8'), /\.vttip \{[^}]*pointer-events: none/, 'it never takes a tap');
+});

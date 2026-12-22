@@ -28,6 +28,7 @@
     "check:headers": "node scripts/check-headers.js",
     "ios:build": "node scripts/ios-build.js",
     "ios:update": "node scripts/ios-update.js",
+    "live:key": "node scripts/live-key.js",
     "icon-options": "node scripts/make-icon-options.js",
     "check:minitext": "node scripts/check-miniature-text.js",
     "check:minifit": "node scripts/check-miniature-fit.js 360x640,375x667,430x932"
@@ -48,6 +49,7 @@
     "matter-js": "^0.20.0"
   },
   "dependencies": {
-    "@capacitor-firebase/messaging": "^8.5.2"
+    "@capacitor-firebase/messaging": "^8.5.2",
+    "@capgo/capacitor-updater": "8.54.7"
   }
 }

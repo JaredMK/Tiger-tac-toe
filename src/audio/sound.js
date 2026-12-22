@@ -678,6 +678,10 @@ def('stwBest', 0.75, (c, d, t) => { [784, 988, 1175, 1568].forEach((f, i) => sfx
 def('stwGood', 0.36, (c, d, t) => { sfxTone(c, d, t, 784, .28, { type: 'triangle', vol: .45, att: .003 }); sfxTone(c, d, t + .08, 1175, .26, { type: 'triangle', vol: .32, att: .003 }); }, { level: .44 });
 def('stwMiss', 0.3, (c, d, t) => { sfxTone(c, d, t, 262, .24, { to: 175, type: 'triangle', vol: .5, att: .006 }); sfxTone(c, d, t, 131, .2, { to: 90, vol: .28 }); }, { level: .4 });
 // [/stopwatch]
+// [pizza] Pizza Chef: a cut right across (the wheel's roll, a crackle through the crust at each side), and the slices pulled apart.
+def('pzCut', 0.4, (c, d, t) => { sfxNoise(c, d, t, .06, { f: 2600, q: 1.1, vol: .55, att: .001 }); sfxNoise(c, d, t + .04, .26, { f: 900, to: 1700, q: 1.4, vol: .34, att: .02 }); sfxTone(c, d, t + .02, 320, .26, { to: 620, type: 'triangle', vol: .2, att: .01 }); sfxNoise(c, d, t + .29, .07, { f: 2300, q: 1.1, vol: .5, att: .001 }); }, { level: .5 });
+def('pzPart', 0.22, (c, d, t) => { [0, .035, .07, .1].forEach((o, i) => sfxNoise(c, d, t + o, .03, { f: 1500 + i * 420, q: 1.6, vol: .42, att: .001 })); sfxTone(c, d, t, 440, .12, { to: 700, type: 'triangle', vol: .28, att: .003 }); }, { level: .4 });
+// [/pizza]
 //
 // [pageturn] Page Turner: its sounds (names start `pt`; the reveal borrows Stop Watch's chimes)
 // A leaf turning: a short papery flick (band-passed noise sweeping up, played faster as the flipping speeds up). The
@@ -945,6 +949,23 @@ def('chsStep', 0.09, (c, d, t) => { sfxTone(c, d, t, 440, .07, { type: 'triangle
 def('chsTrip', 0.36, (c, d, t) => { sfxTone(c, d, t, 520, .12, { type: 'triangle', to: 380, vol: .35 }); sfxTone(c, d, t + .15, 400, .18, { type: 'triangle', to: 270, vol: .35 }); }, { level: .4 });
 def('chsCatch', 0.5, (c, d, t) => { sfxNoise(c, d, t, .09, { f: 1300, to: 500, q: .6, vol: .7, att: .001 }); sfxTone(c, d, t, 300, .12, { type: 'triangle', to: 190, vol: .5, att: .001 }); [660, 880, 1320].forEach((f, i) => sfxTone(c, d, t + .1 + i * .08, f, .16, { type: 'triangle', vol: .34 })); }, { level: .6 });
 def('chsCage', 0.55, (c, d, t) => { sfxNoise(c, d, t, .06, { f: 2200, q: 1.2, vol: .6, att: .001 }); [310, 742, 1187, 1730].forEach((f, i) => sfxTone(c, d, t, f, .45 - i * .07, { type: 'triangle', vol: .32 - i * .05, att: .001 })); }, { level: .6 });
+// [squads] Squad Up: the call to march, a soldier's boots, a fort's count turning over, its gate dropping.
+def('sqHorn', 0.3, (c, d, t) => { sfxTone(c, d, t, 392, .09, { type: 'triangle', vol: .4, att: .01 }); sfxTone(c, d, t + .1, 523, .17, { type: 'triangle', vol: .42, att: .01 }); }, { level: .4 });
+def('sqStep', 0.1, (c, d, t) => { sfxNoise(c, d, t, .035, { f: 800, q: .9, vol: .5, att: .001 }); sfxTone(c, d, t, 260, .06, { to: 170, type: 'triangle', vol: .45, att: .002 }); }, { level: .4, vary: true });
+def('sqCount', 0.12, (c, d, t) => { sfxNoise(c, d, t, .015, { f: 2600, q: 1.5, vol: .3, att: .001 }); sfxTone(c, d, t, 587, .1, { type: 'triangle', vol: .42, att: .002 }); }, { level: .4 });
+def('sqGate', 0.42, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 900, q: .8, vol: .6, att: .001 }); sfxTone(c, d, t, 294, .12, { to: 196, type: 'triangle', vol: .55, att: .002 }); [784, 1175].forEach((f, i) => sfxTone(c, d, t + .12 + i * .08, f, .16, { type: 'triangle', vol: .32, att: .003 })); }, { level: .6 });
+// [beams] Beam Down: the saucer's hum, the wheel's tick and stop, the beam, an alien landing, a ring's count, a ring closing.
+def('bmHover', 0.5, (c, d, t) => { sfxTone(c, d, t, 330, .24, { to: 440, vol: .3, att: .06 }); sfxTone(c, d, t + .22, 440, .26, { to: 350, vol: .3, att: .04 }); }, { level: .3 });
+def('bmTick', 0.05, (c, d, t) => { sfxTone(c, d, t, 1050, .035, { to: 820, type: 'triangle', vol: .36, att: .001 }); }, { level: .3 });
+def('bmStop', 0.24, (c, d, t) => { sfxTone(c, d, t, 659, .1, { type: 'triangle', vol: .42, att: .002 }); sfxTone(c, d, t + .07, 988, .15, { type: 'triangle', vol: .36, att: .003 }); }, { level: .5 });
+def('bmBeam', 0.4, (c, d, t) => { sfxTone(c, d, t, 1320, .36, { to: 440, vol: .3, att: .04 }); sfxTone(c, d, t, 1330, .36, { to: 452, type: 'triangle', vol: .2, att: .04 }); }, { level: .36 });
+def('bmPlop', 0.13, (c, d, t) => { sfxTone(c, d, t, 240, .09, { to: 560, vol: .5, att: .003 }); sfxNoise(c, d, t, .02, { f: 900, vol: .25, att: .001 }); }, { level: .42 });
+def('bmBlip', 0.12, (c, d, t) => { sfxTone(c, d, t, 784, .1, { vol: .4, att: .002 }); }, { level: .36 });
+def('bmShield', 0.5, (c, d, t) => { sfxTone(c, d, t, 294, .3, { to: 880, type: 'triangle', vol: .42, att: .02 }); [880, 1320].forEach((f, i) => sfxTone(c, d, t + .24 + i * .06, f, .2, { type: 'triangle', vol: .3, att: .004 })); }, { level: .6 });
+// [geopin] Drop a Pin: the draft pin stood on the map, a pin landing, and a guess that was off (played higher the nearer it was).
+def('gpnPin', 0.1, (c, d, t) => { sfxTone(c, d, t, 620, .06, { type: 'triangle', to: 880, vol: .4, att: .002 }); sfxNoise(c, d, t, .02, { f: 2600, q: 1, vol: .3, att: .001 }); }, { level: .35 });
+def('gpnDrop', 0.18, (c, d, t) => { sfxNoise(c, d, t, .04, { f: 900, q: .8, vol: .7, att: .001 }); sfxTone(c, d, t, 340, .13, { type: 'triangle', to: 210, vol: .5, att: .001 }); }, { level: .5 });
+def('gpnFar', 0.34, (c, d, t) => { sfxTone(c, d, t, 494, .13, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .13, 392, .2, { type: 'triangle', to: 370, vol: .4, att: .004 }); }, { level: .45 });
 // [gumball] Gumball Guess
 def('gumCoin', 0.2, (c, d, t) => { sfxNoise(c, d, t, .012, { f: 6000, q: 2, vol: .3, att: .001 }); sfxTone(c, d, t, 3100, .1, { vol: .32 }); sfxTone(c, d, t + .07, 2350, .12, { vol: .26 }); sfxNoise(c, d, t + .09, .04, { f: 900, filter: 'lowpass', vol: .3, att: .002 }); }, { level: .42, vary: true });   // the quarter into the slot: a clink, then it drops inside
 def('gumCrank', 0.58, (c, d, t) => { for (let i = 0; i < 9; i++) { sfxNoise(c, d, t + i * .062, .028, { f: 1900 + (i % 2) * 500, q: 3, vol: .42, att: .001 }); sfxTone(c, d, t + i * .062, 240 + i * 9, .03, { type: 'square', vol: .08, att: .001 }); } }, { level: .4 });   // the crank: a ratchet's clicks through one turn
@@ -1016,7 +1037,7 @@ let ownDown = false, ownUp = -1e9;
 export function ownPress() { ownDown = true; }
 // Every control plays its tap sound when pressed (whether or not the game takes the press). The moves
 // and card turns play their own sounds, from their events. A press on a disabled control is an error.
-const GAME_ACT = /^(pint|gems|castle|tanks|jig|hive|stw|pt|ey|rl|mo|tk|wl)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
+const GAME_ACT = /^(pint|gems|castle|tanks|jig|hive|stw|pt|ey|rl|mo|tk|wl|gpn|pizza)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
 const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pick': null, 'tw-place': null, wtzoom: null, wtpan: null, 'tw-q': null, 'tw-dir': null, 'tp-stop': null, 'tl-go': null, 'tl-undo': null, 'tl-done': null, 'ns-d': null, 'ns-s': null, 'ns-clr': null, 'bd-col': null, 'bd-turn': null, 'bd-drop': null, 'rr-go': null, 'rt-go': null, 'fs-go': null, 'ck-stop': null, 'hr-go': null, explain: 'open', 'explain-close': 'close', pause: 'open', 'pause-resume': 'close', zoom: null, move: null, pick: null,
   'echo-tap': null, 'echo-play': null, bulls: null, bowl: null, 'run-go': null, 'fing-start': null, 'odd-reveal': null, 'trivia-reveal': null, 'att-start': null, 'hc-key': null, 'snap-cell': null, 'snap-submit': null, pokmark: null, domtile: null, hpsel: 'select',   // a game's own inputs: each plays its own sound (from its handler or its move), never the click as well
   mmcol: 'peg', mmslot: 'peg', rlnum: 'peg', rlgrp: 'peg', rlzero: 'peg', key: 'key', bksp: 'key', enter: 'key', side: 'toggle', kind: 'toggle', 'anim-set': 'toggle', lside: 'toggle', timer: 'toggle', adv: 'toggle',

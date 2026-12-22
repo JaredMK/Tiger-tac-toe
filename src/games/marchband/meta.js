@@ -4,7 +4,7 @@ import { eyeTune, eyeVars } from '../shared/eye.js';
 
 export const info = { name: 'Marching Band', hint: 'Keep the beat when the drummer stops. First to 10 points wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
-export const minVersion = '1.55.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.58.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const realTime = true;   // its move is a run of taps in real time (core/timer.js moveRate)

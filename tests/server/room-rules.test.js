@@ -252,6 +252,14 @@ test('templates rules: an admin\'s game templates (templates/{uid}/{id}: name, g
   await me.write(`templates/${me.uid}/t1abc`, null);                                        // deleted by its owner
   assert.equal(await me.read(`templates/${me.uid}/t1abc`), null);
 });
+test('the live updates\' switch (config/live) is the admin\'s alone, a true or a false; anyone reads it', async () => {
+  await admin.write('config/live', { ios: false });
+  assert.deepEqual(await anon.read('config/live'), { ios: false });
+  await denied(me.write('config/live', { ios: true }), 'a player at the switch');
+  await denied(admin.write('config/live', { ios: 'yes' }), 'not a true or a false');
+  await denied(admin.write('config/live', { url: 'https://example.com' }), 'nothing but the switch');
+  await admin.write('config/live', null);
+});
 test('release rules: Deprioritized (releases/depri/{type}) and Leaving soon (releases/leaving/{type}) are the admin\'s alone, held to their shapes; anyone reads them', async () => {
   const app = initializeApp({ apiKey: 'test', projectId: PROJECT, databaseURL: `https://${NS}.firebaseio.com`, appId: '1:1:web:1' }, 'c' + (++n));
   const db = D.getDatabase(app);

@@ -138,6 +138,10 @@ import * as rlgR from './redlight/rules.js'; import * as rlgA from './redlight/a
 import * as mnoR from './minusone/rules.js'; import * as mnoA from './minusone/ai.js'; import * as mnoM from './minusone/meta.js'; add('minusone', mnoR, mnoA, mnoM);
 import * as tkeyR from './treasure/rules.js'; import * as tkeyA from './treasure/ai.js'; import * as tkeyM from './treasure/meta.js'; add('treasure', tkeyR, tkeyA, tkeyM);
 import * as chsR from './chase/rules.js'; import * as chsA from './chase/ai.js'; import * as chsM from './chase/meta.js'; add('chase', chsR, chsA, chsM);
+import * as pzR from './pizza/rules.js'; import * as pzA from './pizza/ai.js'; import * as pzM from './pizza/meta.js'; add('pizza', pzR, pzA, pzM);
+import * as sqdR from './squads/rules.js'; import * as sqdA from './squads/ai.js'; import * as sqdM from './squads/meta.js'; add('squads', sqdR, sqdA, sqdM);
+import * as bmdR from './beams/rules.js'; import * as bmdA from './beams/ai.js'; import * as bmdM from './beams/meta.js'; add('beams', bmdR, bmdA, bmdM);
+import * as gpnR from './geopin/rules.js'; import * as gpnA from './geopin/ai.js'; import * as gpnM from './geopin/meta.js'; add('geopin', gpnR, gpnA, gpnM);
 import * as snetR from './safetynet/rules.js'; import * as snetA from './safetynet/ai.js'; import * as snetM from './safetynet/meta.js'; add('safetynet', snetR, snetA, snetM);
 import * as crocR from './crocbite/rules.js'; import * as crocA from './crocbite/ai.js'; import * as crocM from './crocbite/meta.js'; add('crocbite', crocR, crocA, crocM);
 import * as fhsR from './fullhouse/rules.js'; import * as fhsA from './fullhouse/ai.js'; import * as fhsM from './fullhouse/meta.js'; add('fullhouse', fhsR, fhsA, fhsM);

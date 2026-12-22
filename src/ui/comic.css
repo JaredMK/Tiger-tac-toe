@@ -928,6 +928,14 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtwin { position: absolute; z-index: 2; pointer-events: none; right: -12px; top: -12px; width: 124px; height: 50px; display: grid; place-items: center; background: var(--cc-burst) center / 100% 100% no-repeat; transform: rotate(8deg); font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; white-space: nowrap; animation: ccpunch .5s cubic-bezier(.2, 1.7, .4, 1) backwards .5s; }
 .vtwin > span { padding-top: 3px; }
 .vtc.won .vtflip { display: none; }
+/* The vote's first-time tap hint (ui/votes.js voteTipOn): a drawn finger tapping over the first card until a card is turned or a Playtest started; decoration, no tap. */
+.vtcard { position: relative; }
+.vttip { position: absolute; z-index: 3; left: 57%; top: 30%; width: clamp(30px, 34%, 46px); pointer-events: none; color: var(--ink); animation: vttap 1.5s ease-in-out infinite; transform-origin: 30% 10%; }
+.vttip svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(2px 2px 0 var(--ink)); }
+.vttip u { position: absolute; left: 43%; top: 12%; width: 0; height: 0; }
+.vttip u::before { content: ''; position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border: 3px solid var(--ink); border-radius: 50%; opacity: 0; animation: vtring 1.5s ease-out infinite; }
+@keyframes vttap { 0%, 55%, 100% { transform: translate(7px, 9px) rotate(-14deg); } 25%, 35% { transform: translate(0, 0) rotate(-14deg) scale(.9); } }
+@keyframes vtring { 0%, 28% { transform: scale(.3); opacity: 0; } 34% { opacity: .75; } 70%, 100% { transform: scale(1.25); opacity: 0; } }
 .vtacts { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 7px; padding: 0 3px 5px; }
 .vtc.a .vtacts { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
 .cc .vtacts .pn, .cc .vtacts .pn.vttry { width: 100%; min-width: 0; min-height: 0; height: clamp(36px, calc(5.4 * var(--u)), 44px); margin: 0; padding: 4px 2px 2px; }
@@ -968,7 +976,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 }
 @media (max-height: 600px) {
   .vtpage .lubody { gap: 4px; padding-bottom: var(--sab, 0px); }
-  .vtc { gap: 4px; --art: 42px; }
+  .vtc { gap: 4px; --art: 42px; } .vttip { left: 66%; top: 3%; width: 26px; }
   .vtballot { padding-block: 3px; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .vtballot, .vtwin { animation: none; } }

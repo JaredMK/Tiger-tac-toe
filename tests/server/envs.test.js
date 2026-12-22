@@ -8,7 +8,7 @@ const ENV = require('../../functions/envRules.js');
 test('the settings compared: every admin settings node, none of the play data or what is meant to differ', () => {
   for (const p of ['releases/war', 'releases/platform/ios/war', 'releases/soon/war', 'releases/superchaos', 'features/findMatch', 'config/tune/rps/goal', 'config/ai/hard/search', 'config/anim/speed', 'config/timer/spec', 'config/lineup/war/blurb', 'config/wheels/target', 'admin/config/bots/level', 'config/bowling/x'])
     assert.ok(ENV.allowed(p), p);
-  for (const p of ['config/clients/ios', 'config/verify/since', 'config/staging/mode', 'admin/staging/allow/a', 'admin/secrets/resendKey', 'admin/ownerToken', 'config/versions/rps', 'config/versionLog/rps/v2', 'devmeta/abc', 'templates/u1/t1', 'users/u1', 'games/g1', 'mfacts/2026-11-26', 'releasesX', 'config/tunes', '../releases', 'releases/war/../x', 'releases/a b', ''])
+  for (const p of ['config/clients/ios', 'config/online/ios', 'config/live/ios', 'config/verify/since', 'config/staging/mode', 'admin/staging/allow/a', 'admin/secrets/resendKey', 'admin/ownerToken', 'config/versions/rps', 'config/versionLog/rps/v2', 'devmeta/abc', 'templates/u1/t1', 'users/u1', 'games/g1', 'mfacts/2026-11-26', 'releasesX', 'config/tunes', '../releases', 'releases/war/../x', 'releases/a b', ''])
     assert.ok(!ENV.allowed(p), p);
   assert.equal(ENV.peerOf('tic-tac-chaos'), 'tic-tac-chaos-staging'); assert.equal(ENV.peerOf('tic-tac-chaos-staging'), 'tic-tac-chaos');
   assert.equal(ENV.tuneGame('config/tune/rps/goal'), 'rps'); assert.equal(ENV.tuneGame('config/ai/hard'), null);

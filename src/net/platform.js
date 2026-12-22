@@ -9,7 +9,7 @@ const cap = () => (typeof window !== 'undefined' && window.Capacitor) || null;
 // The platform: 'ios' inside the app, 'web' anywhere else (a browser, the home screen, the tests).
 export const PLATFORM = (() => { try { const c = cap(); return c && c.isNativePlatform && c.isNativePlatform() === true && c.getPlatform() === 'ios' ? 'ios' : 'web'; } catch (e) { return 'web'; } })();
 export const NATIVE = PLATFORM !== 'web';
-const plugin = name => { const c = NATIVE && cap(); return (c && c.Plugins && c.Plugins[name]) || null; };   // (the app's native plugins: never on the web)
+export const plugin = name => { const c = NATIVE && cap(); return (c && c.Plugins && c.Plugins[name]) || null; };   // (the app's native plugins: never on the web)
 export const clientInfo = () => ({ v: CLIENT_VERSION, p: PLATFORM });
 // The game's public address (links and invites point here, wherever the game runs): the page's own on the web (staging's
 // on staging), the production site's in the app (its own address is capacitor://localhost, which no one else can open).
@@ -30,6 +30,7 @@ export function inviteSite() {
 // the page's own copy on the web (a relative link, whichever site this is), the live site's in the app (a page inside the
 // app opens in its in-app browser, initPlatform below; its own address, capacitor://localhost, is no address to send anyone to).
 export function privacyUrl() { return NATIVE ? siteUrl() + 'privacy.html' : 'privacy.html'; }
+export function photoCreditsUrl() { return NATIVE ? siteUrl() + 'photo-credits.html' : 'photo-credits.html'; }   // who took Drop a Pin's photos (scripts/photo-credits.js)
 // Share a text (the invite): the share sheet (the app's Share plugin, or the browser's), else false (the caller copies it).
 export async function shareText(text) {
   const sh = plugin('Share');

@@ -129,7 +129,7 @@ function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scrip
   const OUT = out || OUT_SITE;
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT);
-  for (const f of ['index.html', 'privacy.html', 'admin.html', 'admin.js', 'trivia.json', 'styles.html']) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));   // (privacy.html: the privacy policy, on both sites and in the app's build)
+  for (const f of ['index.html', 'privacy.html', 'photo-credits.html', 'admin.html', 'admin.js', 'trivia.json', 'styles.html']) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));   // (privacy.html: the privacy policy, on both sites and in the app's build)
   if (!(opts && opts.app) && fs.existsSync(path.join(ROOT, 'support.html'))) fs.copyFileSync(path.join(ROOT, 'support.html'), path.join(OUT, 'support.html'));   // (the web site's public support page: never in the app's build: opts.app, scripts/build-app.js)
   fs.cpSync(path.join(ROOT, 'src'), path.join(OUT, 'src'), { recursive: true });
   const matter = path.join(ROOT, 'node_modules', 'matter-js', 'build', 'matter.min.js');
@@ -141,6 +141,7 @@ function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scrip
   if (!process.env.TTC_NO_BUNDLE) bundle(OUT);                   // (TTC_NO_BUNDLE=1: the modules as they are, to measure against) the page's modules and stylesheets bundled, minified and hashed (December 2026: the first load)
   fs.cpSync(path.join(ROOT, 'assets', 'share'), path.join(OUT, 'assets', 'share'), { recursive: true });
   fs.cpSync(path.join(ROOT, 'assets', 'clips'), path.join(OUT, 'assets', 'clips'), { recursive: true });   // the "?" cards' walkthroughs (ui/clips.js): in the app's build too, so they play with no connection
+  fs.cpSync(path.join(ROOT, 'assets', 'geopin'), path.join(OUT, 'assets', 'geopin'), { recursive: true });   // Drop a Pin's photos (src/games/geopin/photos.js), in the app's build too
   if (!(opts && opts.app)) fs.writeFileSync(path.join(OUT, 'assets', 'clips', 'clips.json'), JSON.stringify(clipsJson()));   // (their list, by which the app finds the site's newer ones: src/ui/clipdata.js)
   const rhythm = path.join(ROOT, 'assets', 'rhythm');            // Rhythm Tap's music (scripts/rhythm-chart.js): the audio files alone
   if (fs.existsSync(rhythm)) for (const f of fs.readdirSync(rhythm).filter(f => /\.(mp3|wav|m4a|aac|ogg|oga|flac)$/i.test(f))) { fs.mkdirSync(path.join(OUT, 'assets', 'rhythm'), { recursive: true }); fs.copyFileSync(path.join(rhythm, f), path.join(OUT, 'assets', 'rhythm', f)); }
@@ -158,7 +159,7 @@ function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scrip
     fs.copyFileSync(path.join(ROOT, 'turn-indicator.html'), path.join(OUT, 'turn-indicator.html'));
     fs.cpSync(path.join(ROOT, 'assets', 'turn-indicator'), path.join(OUT, 'assets', 'turn-indicator'), { recursive: true });
   }
-  if (env === 'staging') for (const f of ['index.html', 'privacy.html', 'support.html', 'admin.html', 'styles.html', 'icons.html', 'icons-patchwork.html', 'icons-comic.html', 'icons-faceoff.html', 'design-review.html', 'turn-indicator.html']) { const p = path.join(OUT, f); if (fs.existsSync(p)) fs.writeFileSync(p, noindex(fs.readFileSync(p, 'utf8'))); }
+  if (env === 'staging') for (const f of ['index.html', 'privacy.html', 'photo-credits.html', 'support.html', 'admin.html', 'styles.html', 'icons.html', 'icons-patchwork.html', 'icons-comic.html', 'icons-faceoff.html', 'design-review.html', 'turn-indicator.html']) { const p = path.join(OUT, f); if (fs.existsSync(p)) fs.writeFileSync(p, noindex(fs.readFileSync(p, 'utf8'))); }
   if (env === 'staging' && !opts?.app) {
     for (const f of ['release-checklist.html', 'release-checklist.js', 'release-checklist.json', 'minigame-audit.html', 'minigame-audit.js', 'minigame-audit.json']) {
       fs.copyFileSync(path.join(ROOT, 'docs', f), path.join(OUT, f));
@@ -179,5 +180,7 @@ if (require.main === module) {
   (async () => {
     const keep = RETAIN_ENV[env] || RETAIN_MS, r = process.env.TTC_NO_BUNDLE || !SITES[env] ? null : await retainBuilds(path.join(OUT_SITE, 'b'), SITES[env], fetchLive, Date.now(), keep);
     console.log(`Built _site/ for ${env} at ${sha.slice(0, 7)}.${r ? ` Kept ${r.kept.length} files of earlier builds (${keep / 86400000} day${keep > 86400000 ? 's' : ''})${r.failed.length ? `; ${r.failed.length} could not be fetched` : ''}.` : ''}`);
+    const live = SITES[env] && !process.env.TTC_NO_BUNDLE ? await require('./build-live.js').publishLive(env, sha, OUT_SITE) : null;   // the same game for the iOS app, which picks it up by itself
+    console.log(live ? `Live update for the iOS app: ${live.v}, ${(live.size / 1e6).toFixed(1)} MB.` : 'No live update for the iOS app (this environment has no LIVE_UPDATE_KEY: npm run live:key).');
   })().catch(e => { console.error(e); process.exit(1); });
 }

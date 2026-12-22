@@ -66,7 +66,7 @@ jobs:
           if [ -n "$last" ] && git cat-file -e "$last" 2>/dev/null && [ '${{ github.event_name }}' = push ]; then changed=$(git diff --name-only "$last" "$GITHUB_SHA"); echo "Changed since ${last::7}:"; echo "$changed"; else changed=ALL; fi
           wf='^\.github/workflows/deploy\.yml$'
           only=''
-          if [ "$changed" = ALL ] || echo "$changed" | grep -qE "$wf|^(index\.html|privacy\.html|support\.html|admin\.html|admin\.js|styles\.html|icons[^/]*\.html|design-review\.html|trivia\.json|src/|assets/(share|icon-options|design-review)/|docs/release-checklist\.(html|js|json)$|package-lock\.json|firebase\.json|scripts/build-site\.js)"; then only=hosting; fi   # (every file scripts/build-site.js copies: a change to any of them is the site's)
+          if [ "$changed" = ALL ] || echo "$changed" | grep -qE "$wf|^(index\.html|privacy\.html|support\.html|admin\.html|admin\.js|styles\.html|icons[^/]*\.html|design-review\.html|trivia\.json|src/|assets/(share|icon-options|design-review)/|docs/release-checklist\.(html|js|json)$|package-lock\.json|firebase\.json|scripts/(build-site|build-app|build-live)\.js|package\.json)"; then only=hosting; fi   # (every file scripts/build-site.js copies: a change to any of them is the site's)
           if [ "$changed" = ALL ] || echo "$changed" | grep -v '/view\.js$' | grep -qE "$wf|^(functions/|src/core/|src/games/|trivia\.json|firebase\.json|\.firebaserc|scripts/sync-functions\.js)"; then only="${only:+$only,}functions"; fi
           if [ "$changed" = ALL ] || echo "$changed" | grep -qE "$wf|^(database\.rules\.json|firebase\.json|scripts/staging-rules\.js)"; then only="${only:+$only,}database"; fi
           echo "only=$only" >> "$GITHUB_OUTPUT"
@@ -241,6 +241,9 @@ jobs:
         # Again after two minutes if it fails (Google's services can need a few minutes after first use), only what failed.
         # Every function is deployed, changed or not: a fresh stamp gives each attempt a new source hash, so a revision
         # that failed to start is never skipped as "unchanged". The site is built by firebase.json's predeploy (scripts/build-site.js).
+        # LIVE_UPDATE_KEY signs the iOS app's live update, built with the site (scripts/build-live.js); without it none is published.
+        env:
+          LIVE_UPDATE_KEY: ${{ secrets.LIVE_UPDATE_KEY }}
         run: |
           only='${{ needs.changes.outputs.only }}'
           if [ -z "$only" ]; then echo "Nothing to deploy."; exit 0; fi

@@ -154,8 +154,9 @@ Run these on the Mac, or as the cloud build's steps.
     needed.
 - **Minimum functionality (guideline 4.2):** the app bundles its own files and plays offline (Play Computer, Same
   phone), so it's not a wrapped website. Keep it that way: don't point Capacitor at the live site (`server.url`).
-- **Executable code (guideline 2.5.2):** game code ships inside the app. Live config (settings, releases, animation
-  speed) is data, which is fine. New mini-games need an app update (that's what `minVersion` is for).
+- **Live updates (December 2026):** the app also takes newer web files from our own site (`src/net/liveupdate.js`; CLAUDE.md, Updating the iOS app). Apple's licence (3.3.1(B)) allows downloaded interpreted code that keeps the app's advertised purpose; anything that changes what the app is, or sells something new, goes through the App Store. The updates are signed and sealed with iOS's own cryptography.
+- **Executable code (guideline 2.5.2):** the first copy of the game's code ships inside the app. Live config (settings, releases, animation
+  speed) is data, which is fine. New mini-games need a newer copy of the game (that's what `minVersion` is for).
 - **Export compliance:** the app uses only standard HTTPS. Set `ITSAppUsesNonExemptEncryption` to `NO` in Info.plist.
 - **Ratings/leaderboard** are off; nothing else here needs Game Center.
 

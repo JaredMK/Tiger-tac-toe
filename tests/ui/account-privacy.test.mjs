@@ -78,7 +78,7 @@ test('the busy overlay is wired: sign-in, a new account, the username and deleti
   assert.match(acc, /delState = 'busy'; busyOn\('Deleting account…'\)/);
   assert.equal((acc.match(/busyOff\(\)/g) || []).length >= 6, true, 'every way a flow fails ends it');
   assert.match(src('src/ui/input.js'), /if \(busyNow\(\)\) \{ e\.preventDefault\(\); e\.stopImmediatePropagation\(\); return; \}/);
-  assert.match(src('src/ui/render.js'), /renderNewAsk\(\)\) \+ [^\n]*\(refusedNote[^\n]*\+ renderBusy\(\);/, 'drawn last, over everything');
+  assert.match(src('src/ui/render.js'), /renderNewAsk\(\) \|\| renderOnlineAsk\([^\n]*\)\) \+ [^\n]*\(refusedNote[^\n]*\+ renderBusy\(\);/, 'drawn last, over everything');
   assert.match(src("src/ui/comic.css"), /#app > \.busyov, \.busyov \{ position: fixed; inset: 0; z-index: 9000;/, "fixed over the whole screen (#app > * is relative)");
 });
 test('your profile: Game History, Stats and Friends, then Log out and Delete account; the question (No / Yes, delete) only after a tap, and gone on No', () => {

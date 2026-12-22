@@ -26,7 +26,9 @@ export function clipList(raw) {
   }
   return Object.keys(out).length ? out : null;
 }
-export const OWN = Object.fromEntries(Object.keys(CLIP_CUES).filter(t => Object.hasOwn(CLIP_TEXT, t)).map(t => [t, { ...CLIP_CUES[t], text: CLIP_TEXT[t] }]));
+// (a game that came over the air, net/liveupdate.js, carries no films: those saved on the phone, whatever build saved them, and the site's)
+const AIR = typeof document !== 'undefined' && !!document.querySelector?.('meta[name="ttc-live"]');
+export const OWN = AIR ? {} : Object.fromEntries(Object.keys(CLIP_CUES).filter(t => Object.hasOwn(CLIP_TEXT, t)).map(t => [t, { ...CLIP_CUES[t], text: CLIP_TEXT[t] }]));
 const id = (t, c) => t + '@' + c.v, ours = (t, c) => Object.hasOwn(OWN, t) && OWN[t].v === c.v;
 // The site's list as this phone can play it: a walkthrough whose film is here (the build's own, or saved: `has`), else the
 // build's own of that game, else none. One the site has taken down goes.
@@ -66,7 +68,7 @@ export async function clipFilm(t) {
 let back = null;
 const restore = () => (back = back || (async () => {
   try {
-    const s = JSON.parse(localStorage.getItem(SAVED)), was = s && s.app === APP_VERSION && clipList(s);
+    const s = JSON.parse(localStorage.getItem(SAVED)), was = s && (AIR || s.app === APP_VERSION) && clipList(s);
     if (!was) return;
     const want = Object.entries(was).filter(([t, c]) => !ours(t, c)).map(([t, c]) => id(t, c));
     for (const k of want) try { const f = await store('readonly', o => o.get(k)); if (f) keep(k, f); } catch (e) { /* (fetched again) */ }

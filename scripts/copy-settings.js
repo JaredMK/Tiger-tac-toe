@@ -2,7 +2,7 @@
 // Staging's settings copied to production (a game whose settings change gets a new settings version there: bumpVersions) (the "Copy settings to production" workflow,
 // .github/workflows/copy-settings.yml): the release switches, every game's settings, the computer's and the
 // animation's, the bots' and alerts' settings and the Find Match switch. Never the accounts, the play data, the
-// client minimums (config/clients), the email cutoff (config/verify), the alert keys (admin/secrets) or staging's
+// client minimums (config/clients and config/online), the live updates' switch (config/live), the email cutoff (config/verify), the alert keys (admin/secrets) or staging's
 // allowlist (admin/staging). The admin's game templates (templates/{uid}) go too: an account's uid differs between the
 // projects, so they travel by the admin account's email (staging's admins, by their claim) and land on the production
 // account with that email and the admin claim; a template set is replaced whole.

@@ -75,6 +75,7 @@ async function searchTick() {
       search.msg = '';
     } catch (e) {
       searchBusy = false;
+      if (e && e.details && e.details.online) { stopSearch(); state.screen = search.from || 'menu'; commit(); return; }   // this version is too old to play people: the card is up (net/connect.js call)
       if (e && e.details && e.details.off) { stopSearch(); setFindOn(false); state.screen = 'menu'; commit(); return; }   // switched off: already out of the queue
       search.msg = e && /precondition|invalid-argument|unauthenticated/.test(String(e.code)) ? String(e.message) : 'Connection trouble: still trying…';
     }

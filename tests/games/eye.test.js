@@ -16,7 +16,7 @@ const guess = (t, m, p, off, sign = 1) => {                         // the move 
 for (const t of IDS) {
   const { R, A, M } = G[t];
   test(`${t}: Admin only, skill, a race, its client version, held out of Find Match only where time is the phone's word`, () => {
-    assert.deepEqual([M.release, M.category, M.format, M.placeholder, M.minVersion], ['admin', 'skill', 'race', false, '1.55.0']);
+    assert.deepEqual([M.release, M.category, M.format, M.placeholder, M.minVersion], ['admin', 'skill', 'race', false, '1.58.0']);
     assert.ok(E.TEST_TYPES.includes(t)); assert.ok(E.cmpVersion(E.CLIENT_VERSION, M.minVersion) >= 0);
     assert.equal(E.FIND_MATCH_HOLD.includes(t), HELD.includes(t)); assert.equal(E.turnSecs(t), 60); assert.ok(M.lineupBlurb.length <= 120);
   });

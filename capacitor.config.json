@@ -19,6 +19,18 @@
       "presentationOptions": [
         "badge"
       ]
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "statsUrl": "",
+      "updateUrl": "",
+      "channelUrl": "",
+      "appReadyTimeout": 30000,
+      "responseTimeout": 600,
+      "autoDeleteFailed": true,
+      "autoDeletePrevious": true,
+      "resetWhenUpdate": true,
+      "stripShakeMenu": true
     }
   },
   "experimental": {

@@ -220,6 +220,12 @@ Word Tiles checks its words against [ENABLE](https://github.com/dolph/dictionary
 Benchmark Lexicon, public domain): its words of 2 to 7 letters, the offensive ones left out, are kept in
 `src/games/wtiles/words.js`, written by `scripts/make-wtiles-words.js` from `enable1.txt`.
 
+Drop a Pin's street photos (`assets/geopin/`) come from contributors to [Panoramax](https://panoramax.xyz), under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) or the
+[Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/), cropped and made smaller; who took each
+is in `src/games/geopin/credits.js` and on `photo-credits.html` (`scripts/photo-credits.js` writes it). Its map is made
+from [Natural Earth](https://www.naturalearthdata.com) (public domain).
+
 ## Playing online
 
 Play a Friend offers "Host game" and "Join game" (and Same phone, above). The host gets a five-letter
