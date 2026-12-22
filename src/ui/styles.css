@@ -8398,7 +8398,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 @media (min-height: 760px) { .chsscene { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; } .chsbook { flex-direction: row; align-items: center; } .chsrow { flex: 1 1 0; height: 46px; min-width: 0; } .chswho { display: block; flex: none; width: 24px; height: 24px; } }
 @media (prefers-reduced-motion: reduce) { .g-chs *, .g-chs.play * { animation: none !important; } }
 @media (max-height: 700px) { .g-chs { gap: 6px; } .chshand { height: 108px; } .chsvals i { line-height: 34px; } .chscn .chspic { width: 28px; height: 28px; } }
-.tchsw.col { gap: 3cqw; } .tchsw.col .tpic { width: 50cqw; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
+.tart.tchsw { justify-content: center; } .tchsw .tpic { width: min(66cqw, 60cqh); } .tchsw .tpip { display: none; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
 
 /* [squads] Squad Up and Beam Down share their result line and how a new count comes in (rules: games/shared/troops.js) */
 .trline { flex: none; height: 28px; margin: 0 84px; text-align: center; font: 400 19px/28px var(--font-display); color: var(--ink); white-space: nowrap; } .trline.ok { color: var(--green); }
