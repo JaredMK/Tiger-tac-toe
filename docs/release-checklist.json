@@ -145,6 +145,14 @@
             "eye-games-play",
             "eye-games-fairness"
           ]
+        },
+        {
+          "id": "your-hippo-lunge",
+          "title": "Hippo Gobble",
+          "steps": "Test play it from its admin page. Tap when food drifts in front of the hippo. Judge whether the lunge feels right and the lane is wide enough.",
+          "covers": [
+            "hippo-straight-lunge"
+          ]
         }
       ]
     },
@@ -993,6 +1001,17 @@
             "on": "2026-12-22",
             "how": "Played 600 squares at each computer level with no first-kick win by either player, searched 160 positions a level for a scoring first kick and found none, and looked at the boards in the game."
           }
+        },
+        {
+          "id": "hippo-straight-lunge",
+          "title": "Hippo Gobble: tap to lunge straight ahead",
+          "steps": [
+            "In Admin, Games, Hippo Gobble, tap Test play, then Go.",
+            "Tap anywhere, at the sides too: the hippo always shoots straight ahead and eats everything in the lane in front of it.",
+            "A piece of the other color in the lane is bitten too and puts one of yours back in the pond.",
+            "Judge the lunge's speed, how wide the lane is and how soon you can lunge again. All are settings on its admin page."
+          ],
+          "who": "you"
         },
         {
           "id": "drop-a-pin-computer-on-land",
