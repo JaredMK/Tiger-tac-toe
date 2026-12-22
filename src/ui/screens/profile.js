@@ -234,7 +234,8 @@ export function renderProfile() {
       <section class="phsec" aria-label="Friends">${go(panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 }))}
         <div class="popps phfriend">${tops.length ? tops.map((r, i) => oppBtn(r, i + 1, i === 0 && r.games ? 'most played' : '')).join('') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>
       ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${go(panel('prof-gear', 'Your look<i class="prembadge">★ Premium</i>', { cls: 'g', k: 3, aria: isPremium() ? 'Your look, premium' : 'Your look, a premium feature' }))}
-        <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}</div></section>` : ''}`;
+        <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}</div></section>
+      <section class="phsec" aria-label="Premium features">${go(panel('perks', 'Premium features', { cls: 'k', k: 4 }))}</section>` : ''}`;     // (everything Premium gets you: ui/perks.js)
   } else {
     const loc = localOf(p, u, false);
     body = `${profileActions(p.uid, u.username || 'Player')}${h2hCard(p, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;

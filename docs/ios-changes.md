@@ -166,3 +166,4 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Game History rows: your X or O sits just left of "vs [name]"; the "You: X" tag and the small pill under it (empty for daily games) are gone. Client change: needs the iOS build. Test: item `history-your-mark`.
 - Server only, no build: a daily challenge accepted within 2 minutes of being sent opens (it was refused as busy; never in production). Test: item `daily-challenge-quick-accept`.
 - Client, needs the iOS build: Mystery Face's board tile counts are bigger and Blocks' board tile stays inside its space. Test: item `board-tile-text-fit`.
+- Client, needs the iOS build: shorter wording on the Premium perks page, and a Premium features button at the bottom of your profile that opens it. Unseen by players until Premium is launched. Test: items `premium-perks-wording`, `premium-perks-profile-link`.

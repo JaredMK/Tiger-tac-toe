@@ -185,10 +185,12 @@
         {
           "id": "your-premium-pages",
           "title": "Founding member thank-you and Premium perks",
-          "steps": "Read the thank-you card and the perks page as a player would. Check the wording and that nothing is missing.",
+          "steps": "Read the thank-you card, then open Premium features at the foot of your profile. Read both as a player would. Check the wording and that nothing is missing.",
           "covers": [
             "founding-member-thanks",
-            "premium-perks-page"
+            "premium-perks-page",
+            "premium-perks-profile-link",
+            "premium-perks-wording"
           ]
         },
         {
@@ -1929,9 +1931,29 @@
           "id": "premium-perks-page",
           "title": "Page of everything Premium gets you",
           "steps": [
-            "Settings, Premium, See everything you get: five perks (customize X and O, vote, unreleased games, games that left, PRO tag). Done returns to Settings.",
+            "Settings, Premium, See everything you get: four perks (customize X and O, vote, unreleased games, games that left). Done returns to Settings.",
             "As a player without Premium it is titled Go Premium and has a Go premium button that opens the prices.",
             "On the smallest iPhone the list scrolls and no text is cut."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "premium-perks-profile-link",
+          "title": "Premium features button on your profile",
+          "steps": [
+            "Tap your username on the main menu and scroll down: Premium features is the last button, under Your look.",
+            "It opens the Premium page. Done returns to your profile.",
+            "Another player's profile has no such button."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "premium-perks-wording",
+          "title": "Shorter wording on the Premium perks page",
+          "steps": [
+            "As a founding member, open the perks page: the line at the top reads Founding member, with no Yours for life.",
+            "Customize your X and O reads Mix and match hats, glasses, and more.",
+            "There are four perks; Wear the PRO tag is gone."
           ],
           "who": "you"
         },
