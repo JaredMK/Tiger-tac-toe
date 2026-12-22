@@ -12,7 +12,7 @@ function setup() {
   const full = E.fullState(E.newOnlineMatch({ timer: 'd1' }, rng, game, f.time));
   full.turn = 'X';
   E.armClock(full, [], f.time);
-  full.squares[0].mini = E.newMini('faces', rng);
+  full.squares.forEach((q, i) => { q.mini = E.newMini(i ? 'ttt' : 'faces', rng); });   // (the others plain: a game dealt beside it can have a public field called tg, as Brick Break's targets)
   const { state, secrets } = E.matchRecord(full);
   const players = { X: { uid: a, name: a }, O: { uid: b, name: b } };
   f.put(path, { pub: { players, mode: 'daily', status: 'playing', state: JSON.stringify(state) }, sec: JSON.stringify(secrets) });

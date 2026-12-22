@@ -92,3 +92,17 @@ test('snakes: the admin settings deal their ladders and snakes (any count, any s
   }
   assert.ok(!('tune' in L.newMini('snakes', lcg(1))));
 });
+
+test('snakes: every ladder leaves a snake\'s head between its top and the finish, at every count and span', () => {
+  assert.ok(L.snlValid({ ladders: [[3, 8], [9, 17]], snakes: [[14, 6], [19, 12]] }));
+  assert.ok(!L.snlValid({ ladders: [[3, 8], [9, 17]], snakes: [[14, 6], [16, 5]] }), 'a ladder to 17 with no head above it');
+  for (let ladders = 0; ladders <= 3; ladders++) for (let snakes = 0; snakes <= 3; snakes++) for (let minSpan = 2; minSpan <= 6; minSpan++) {
+    const c = Object.assign({}, L.SNL, { ladders, snakes, minSpan });
+    for (let k = 0; k < 100; k++) {
+      const b = L.snlBoard(L.makeRng(`g${ladders}${snakes}${minSpan}-${k}`), c);
+      assert.ok(L.snlValid(b, c), JSON.stringify([c, b]));
+      if (snakes) for (const [, top] of b.ladders) assert.ok(b.snakes.some(([head]) => head > top && head < 20), JSON.stringify(b));
+    }
+  }
+  for (const v of [0, 0.5, 0.999]) assert.ok(L.snlValid(L.snlBoard(() => v)), 'a constant rng still deals a proper board');
+});

@@ -141,8 +141,9 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   R.setPremiumLive(false); A.acct.admin = false;
   assert.equal(NG.myGear(), null);
   state.screen = 'profile';
-  assert.doesNotMatch(P.renderProfile(), /prof-gear/);
+  assert.doesNotMatch(P.renderProfile(), /prof-gear|data-act="perks"/);
   R.setPremiumLive(true);
   assert.match(P.renderProfile(), /data-act="prof-gear"/);
+  assert.match(P.renderProfile(), /data-act="prof-gear"[\s\S]*data-act="perks"[^>]*><b>Premium features</, 'the way back to everything Premium gets you, last');
   assert.match(P.renderProfile(), /data-act="prof-gear"[^>]*><b>Your look<i class="prembadge">★ Premium<\/i><\/b><i class="phgo"/, 'the Premium tag rides in the Your look bar, which ends in an arrow');
 });

@@ -26,6 +26,7 @@ import { gearMine } from '../../net/gear.js';
 import { proTag } from '../../net/pro.js';
 import { GEAR_ITEMS, GEAR_SPOTS, SPOT_NAMES, gearIds, gearSvg } from '../gear.js';
 import { renderMini } from '../mini.js';
+import { tok } from '../tok.js';
 import { accountRow, deleteDialog } from './account-row.js';
 import { viewRec, winPct } from '../pstats.js';
 import { render } from '../render.js';
@@ -118,7 +119,6 @@ export function renderHistory() {
 }
 const fmtDate = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
 const HOW_TEXT = { line: 'three in a row', majority: 'most squares', timeout: 'timeout', clock: 'out of time', resign: 'resignation', draw: 'no line left' };
-const MODE_TEXT = RATINGS_ENABLED ? { ranked: 'Ranked', casual: 'Casual', match: 'Find Match', friend: 'Unrated', local: 'vs Computer' } : { ranked: 'Find Match', casual: 'Find Match', match: 'Find Match', friend: 'Friend', local: 'vs Computer' };
 export function record(u) { u = u || {}; return `${u.wins || 0}-${u.losses || 0}-${u.draws || 0}`; }   // wins-losses-draws
 export function signed(d) { return (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d); }
 // The screens under your own profile (its Back returns to the hub).
@@ -234,7 +234,8 @@ export function renderProfile() {
       <section class="phsec" aria-label="Friends">${go(panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 }))}
         <div class="popps phfriend">${tops.length ? tops.map((r, i) => oppBtn(r, i + 1, i === 0 && r.games ? 'most played' : '')).join('') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>
       ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${go(panel('prof-gear', 'Your look<i class="prembadge">★ Premium</i>', { cls: 'g', k: 3, aria: isPremium() ? 'Your look, premium' : 'Your look, a premium feature' }))}
-        <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}</div></section>` : ''}`;
+        <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}</div></section>
+      <section class="phsec" aria-label="Premium features">${go(panel('perks', 'Premium features', { cls: 'k', k: 4 }))}</section>` : ''}`;     // (everything Premium gets you: ui/perks.js)
   } else {
     const loc = localOf(p, u, false);
     body = `${profileActions(p.uid, u.username || 'Player')}${h2hCard(p, u.username || 'Player')}${recordCard(p, u, loc, false)}${statsSections(u, loc, u.username, 'online')}<p class="hint center ppriv">Game history and opponents are private.</p>${profileSafety(p.uid, u.username || 'Player')}`;
@@ -293,12 +294,13 @@ function histSnap(h) {
   const me = h.side === 'X' || h.side === 'O' ? h.side : null;
   return `<span class="hsnap" aria-hidden="true">${own.map(o => `<i class="${o}${o && o === me ? ' mine' : ''}">${esc(o)}</i>`).join('')}${SNAP_HASH}</span>`;
 }
-// A past game's row: the final board small, the result, the opponent, how it ended and when; it opens its final board.
+// A past game's row: the final board small, the result, the X or O they played beside the opponent's name, how it ended
+// and when; it opens its final board.
 function histRow(h) {
   const r = h.result === 'win' ? 'Won' : h.result === 'loss' ? 'Lost' : 'Draw';
   const chg = RATINGS_ENABLED && h.ratingAfter != null ? `<small class="hchg ${h.ratingAfter >= h.ratingBefore ? 'up' : 'down'}">${h.ratingBefore} → ${h.ratingAfter} (${signed(h.ratingAfter - h.ratingBefore)})</small>` : '';
   return `<button class="hirow ${h.result}" data-act="hist-open" data-id="${esc(h.id)}" aria-label="${r} against ${esc(h.opponent && h.opponent.name)}${h.side === 'X' || h.side === 'O' ? `, you played ${h.side}` : ''}, ${HOW_TEXT[h.how] || ''}, ${fmtDate(h.date)}. Tap to see the final board">
-    <span class="hin">${histSnap(h)}<span class="hres">${r}</span><span class="hvs"><span class="hname">vs ${esc(h.opponent && h.opponent.name || '?')}</span><small>${HOW_TEXT[h.how] || ''} · ${fmtDate(h.date)}</small></span><span class="hmeta">${h.side === 'X' || h.side === 'O' ? `<i class="hyou ${h.side}">You: ${h.side}</i>` : ''}<i class="badge ${h.mode}">${MODE_TEXT[h.mode] || ''}</i>${chg}</span></span></button>`;
+    <span class="hin">${histSnap(h)}<span class="hres">${r}</span><span class="hvs"><span class="hwho">${h.side === 'X' || h.side === 'O' ? tok(h.side) : ''}<span class="hname">vs ${esc(h.opponent && h.opponent.name || '?')}</span></span><small>${HOW_TEXT[h.how] || ''} · ${fmtDate(h.date)}</small></span>${chg}</span></button>`;
 }
 // The game history of the profile on show: every online game, newest first, each opening its final board.
 export function renderProfHist() {

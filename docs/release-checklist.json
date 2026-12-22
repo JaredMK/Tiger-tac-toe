@@ -233,6 +233,28 @@
           "id": "how-to-play-walkthroughs",
           "title": "How-to-play walkthroughs in the \"?\" cards",
           "steps": "Open How to Play and tap Castle Smash: a short film plays at the top of the card, with a finger showing where to drag, and numbered captions that change with it. Tap the film: it pauses, tap again: it plays, and the card stays open; a tap elsewhere closes it. Do the same from the \"?\" inside a game. Look through the 28: the 18 live games, Gem Swap, Split It, Pool Soccer, Ride the Bus, Shut the Box, Risky Spins, Coin Flip Race, Bowling, 21 and Brick Break. On iPhone, check it plays with Low Power Mode off, shows a play button with it on or with Reduce Motion, and that music carries on. Other games' cards are as before."
+        },
+        {
+          "id": "snakes-head-above-ladders",
+          "title": "Snakes and Ladders: a snake's head after every ladder",
+          "steps": "Open several new Snakes and Ladders squares (vs Computer and online). On every board, look at where each ladder ends: at least one snake's head stands on a space between there and the finish. A square dealt before this change keeps its old board."
+        },
+        {
+          "id": "circle-chase-new-game",
+          "title": "New game: Chase Around",
+          "steps": [
+            "In Admin, Games, Chase Around, tap Test play. Tap Draw two, then play one of the two cards.",
+            "Each card shows its three numbers, with the one it plays now lit; the two spaces those cards would take you to are coloured on the track.",
+            "Catch the computer by landing on or passing it. Back into it with a Slingshot and you lose. Play Trap three times and you win.",
+            "Play one square against the computer on Easy and one on Hard.",
+            "On two phones with accounts that can both see it, play it online: the other player's draw, card and run all play back.",
+            "On the smallest phone you have, check both cards and the whole track show with no scrolling, and names are readable."
+          ]
+        },
+        {
+          "id": "chase-around-rename",
+          "title": "Chase Around: the new name",
+          "steps": "The chase mini-game is called Chase Around everywhere: its square on the board, the title in the game, its \"?\" card, How to Play and Admin's Games list. No Circle Chase anywhere."
         }
       ]
     },
@@ -443,6 +465,11 @@
           "id": "premium-pro-badge-placements",
           "title": "Shared Premium badge and in-match star",
           "steps": "Compare a Premium member with a regular account across the menu, leaderboard, friends and search lists, own profile, public profile and quick match profile. Check the same compact ★ PRO mark appears beside eligible names, and a small star follows each match player name and fits clear of the character. On a narrow phone, verify names retain priority and the public profile’s Joined date stays on a separate line."
+        },
+        {
+          "id": "history-your-mark",
+          "title": "Game History: your X or O beside the opponent",
+          "steps": "Open your profile and look at Game History, then the whole list. Each game shows the X or O you played just left of \"vs [name]\". There is no \"You: X\" tag and no small empty pill at the right. Tap a game: it still opens its final board."
         }
       ]
     },
@@ -523,6 +550,11 @@
           "id": "lineup-smooth-many-games",
           "title": "Game lineup stays smooth with every game",
           "steps": "On staging with all games released, open the Game lineup straight after launch, scroll to the bottom and back, and flip a few cards. It should scroll without stutter or cards jumping while previews load, and each card should flip cleanly."
+        },
+        {
+          "id": "lineup-flip-no-pop",
+          "title": "Lineup card flip turns all the way",
+          "steps": "Flip several Game lineup cards over and back. The back should turn into view smoothly past the halfway point, with no blank moment and no jump into place; Playtest fades in as the card lands. Check a Weekly vote card flips the same way."
         }
       ]
     },
@@ -946,6 +978,15 @@
             "Settings, Premium, See everything you get: four perks (customize X and O, vote, unreleased games, games that left). Done returns to Settings.",
             "As a player without Premium it is titled Go Premium and has a Go premium button that opens the prices.",
             "On the smallest iPhone the list scrolls and no text is cut."
+          ]
+        },
+        {
+          "id": "premium-perks-profile-link",
+          "title": "Premium features button on your profile",
+          "steps": [
+            "Tap your username on the main menu and scroll down: Premium features is the last button, under Your look.",
+            "It opens the Premium page. Done returns to your profile.",
+            "Another player's profile has no such button."
           ]
         },
         {

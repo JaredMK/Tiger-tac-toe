@@ -156,6 +156,12 @@ Walkthrough 1: Drag back anywhere to aim your catapult. Further is stronger.
 Walkthrough 2: Let go to fling a boulder at the other castle.
 Walkthrough 3: Smash the crystal inside to win.
 
+## Chase Around [chase]
+Category: More brain
+Play: You are chasing each other round one track. On your turn, draw two cards and play one. Its three numbers are how far you run the 1st, 2nd and 3rd time you play that card. Minus runs you backwards.
+Win: Land on or pass the other player.{trapText} Back into them and you lose.
+Lineup card: Chase each other round one track. Draw two cards, play one, and be the first to catch the other.
+
 ## Chopper [chopper]
 Category: More skill
 Play: Hold to rise, let go to drop.
