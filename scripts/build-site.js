@@ -120,6 +120,11 @@ async function crawlLive(base, fetchFile) {
 const SITES = { production: 'https://tictacchaos.com', staging: 'https://staging.tictacchaos.com' };
 async function fetchLive(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status} ${url}`); return Buffer.from(await r.arrayBuffer()); }
 function robots(env) { return env === 'staging' ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\n'; }
+// The walkthroughs' list for the iOS app (src/ui/clipdata.js): the page's own, as one file.
+function clipsJson() {
+  const { CLIP_CUES } = require('../src/ui/clipcues.js'), { CLIP_TEXT } = require('../src/ui/cliptext.js');
+  return { games: Object.fromEntries(Object.keys(CLIP_CUES).map(t => [t, { ...CLIP_CUES[t], text: CLIP_TEXT[t] }])) };
+}
 function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scripts/build-app.js: no web-only pages)
   const OUT = out || OUT_SITE;
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -135,7 +140,10 @@ function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scrip
   fs.writeFileSync(cfg, stamped);
   if (!process.env.TTC_NO_BUNDLE) bundle(OUT);                   // (TTC_NO_BUNDLE=1: the modules as they are, to measure against) the page's modules and stylesheets bundled, minified and hashed (December 2026: the first load)
   fs.cpSync(path.join(ROOT, 'assets', 'share'), path.join(OUT, 'assets', 'share'), { recursive: true });
-  fs.cpSync(path.join(ROOT, 'assets', 'clips'), path.join(OUT, 'assets', 'clips'), { recursive: true });   // the "?" cards' walkthroughs (ui/clips.js), in the app's build too
+  if (!(opts && opts.app)) {                                     // the "?" cards' walkthroughs (ui/clips.js) and their list, which the iOS app reads from the live site: never in the app's build
+    fs.cpSync(path.join(ROOT, 'assets', 'clips'), path.join(OUT, 'assets', 'clips'), { recursive: true });
+    fs.writeFileSync(path.join(OUT, 'assets', 'clips', 'clips.json'), JSON.stringify(clipsJson()));
+  }
   const rhythm = path.join(ROOT, 'assets', 'rhythm');            // Rhythm Tap's music (scripts/rhythm-chart.js): the audio files alone
   if (fs.existsSync(rhythm)) for (const f of fs.readdirSync(rhythm).filter(f => /\.(mp3|wav|m4a|aac|ogg|oga|flac)$/i.test(f))) { fs.mkdirSync(path.join(OUT, 'assets', 'rhythm'), { recursive: true }); fs.copyFileSync(path.join(rhythm, f), path.join(OUT, 'assets', 'rhythm', f)); }
   for (const [f, to] of [['favicon.ico', 'favicon.ico'], ['apple-touch-icon.png', 'apple-touch-icon.png']]) fs.copyFileSync(path.join(ROOT, 'assets', 'share', f), path.join(OUT, to));
@@ -164,7 +172,7 @@ function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scrip
   fs.writeFileSync(path.join(OUT, 'version.json'), JSON.stringify({ sha, env, built: new Date().toISOString() }) + '\n');
   return OUT;
 }
-module.exports = { envOf, noindex, previewHost, robots, aasa, build, bundle, retainBuilds, RETAIN_MS, RETAIN_ENV, PRODUCTION_PROJECT };
+module.exports = { envOf, noindex, previewHost, robots, aasa, build, bundle, clipsJson, retainBuilds, RETAIN_MS, RETAIN_ENV, PRODUCTION_PROJECT };
 if (require.main === module) {
   const env = envOf(process.argv[2], process.env.GCLOUD_PROJECT);
   let sha = process.env.GITHUB_SHA || '';

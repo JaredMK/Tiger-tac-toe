@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { CLIP_CUES } from '../../src/ui/clipcues.js';
 import { CLIP_TEXT } from '../../src/ui/cliptext.js';
 
@@ -20,6 +22,7 @@ test('every walkthrough has its film, its first picture, and a caption for each 
     c.at.forEach((v, i) => assert.ok(v < c.ms - 800 && (!i || v - c.at[i - 1] >= 550), `${t}: caption ${i + 1} has time to be read`));
     for (const s of words) assert.ok(s.length <= 64 && !/[<>{}]/.test(s) && /[.?]$/.test(s), `${t}: ${s}`);
     const film = readFileSync(at(`assets/clips/${t}.mp4`)), head = film.indexOf('moov'), body = film.indexOf('mdat');
+    assert.equal(c.v, createHash('sha256').update(film).digest('hex').slice(0, 8), `${t}: its version is its film's (phones keep a film by it)`);
     assert.equal(film.toString('latin1', 4, 8), 'ftyp', t);
     assert.ok(head > 0 && head < body, `${t}: ready to play from its start`);
     assert.ok(film.length < 450e3 && statSync(at(`assets/clips/${t}.jpg`)).size < 90e3, `${t}: small enough for a phone`);
@@ -33,6 +36,64 @@ test('each game with a walkthrough has its script', () => {
 });
 
 test('the site serves the films and its policy lets them play from memory', () => {
-  assert.match(read('scripts/build-site.js'), /'assets', 'clips'/);
+  const head = JSON.parse(read('firebase.json')).hosting.headers, of = src => Object.fromEntries(head.find(h => h.source === src).headers.map(h => [h.key, h.value]));
   assert.match(read('firebase.json'), /media-src 'self' blob:;/);
+  assert.equal(of('/assets/clips/*')['Access-Control-Allow-Origin'], '*', 'the app, whose page is not the site, may read them');
+  assert.match(of('/assets/clips/*.@(mp4|jpg)')['Cache-Control'], /immutable/);
+});
+
+// ---- the card's film on a page of stand-ins ----
+class El {
+  constructor() { this.on = {}; this.attrs = {}; this.paused = true; this.currentTime = 0; this.readyState = 0; this.parentNode = null; }
+  addEventListener(k, f) { (this.on[k] = this.on[k] || []).push(f); }
+  fire(k) { for (const f of this.on[k] || []) f(); }
+  setAttribute(k, v) { this.attrs[k] = v; } removeAttribute(k) { delete this.attrs[k]; }
+  play() { this.paused = false; return Promise.resolve(); } pause() { this.paused = true; } remove() { this.parentNode = null; }
+}
+test('the arrows play the step before or after, from its start, and stop at the ends', async () => {
+  const film = new El(), t = 'castle', at = CLIP_CUES[t].at;
+  const li = CLIP_TEXT[t].map(() => ({ on: false }));
+  li.forEach(x => { x.classList = { toggle: (c, v) => { x.on = v; } }; });
+  const arrows = [{ dataset: { by: '-1' } }, { dataset: { by: '1' } }], still = { on: null }, frame = { prepend: el => { el.parentNode = frame; } };
+  const box = { dataset: { clip: t }, classList: { toggle: (c, v) => { still.on = v; } }, querySelector: () => frame, querySelectorAll: s => (s.endsWith(' li') ? li : arrows), remove() {} };
+  const app = { querySelector: s => (s.startsWith('.explain .clip') ? box : null), querySelectorAll: () => [], addEventListener() {}, classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, insertAdjacentHTML() {}, style: {} };
+  const old = { document: globalThis.document, window: globalThis.window, fetch: globalThis.fetch, make: URL.createObjectURL, drop: URL.revokeObjectURL };
+  let sent; const film1 = new Promise(ok => { sent = ok; });
+  Object.assign(globalThis, {
+    window: globalThis, addEventListener() {}, matchMedia: () => ({ matches: false }), fetch: () => film1,
+    document: { getElementById: () => app, querySelector: () => null, querySelectorAll: () => [], createElement: () => film, addEventListener() {}, documentElement: { classList: { toggle() {}, add() {}, remove() {} }, style: { setProperty() {} } }, body: app, visibilityState: 'visible' },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, sessionStorage: { getItem: () => null, setItem() {} }, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+  });
+  URL.createObjectURL = () => 'blob:film'; URL.revokeObjectURL = () => {};
+  try {
+    const C = await import('../../src/ui/clips.js'), shown = () => li.findIndex(x => x.on) + 1, ends = () => arrows.map(a => !!a.disabled);
+    C.clipMount();
+    C.clipStep(1);                                                 // (asked for before the film is in: kept for it)
+    assert.equal(shown(), 2); assert.equal(film.currentTime, 0);
+    sent({ ok: true, headers: { get: () => 'video/mp4' }, arrayBuffer: async () => new ArrayBuffer(8) });
+    await new Promise(ok => setTimeout(ok, 5));
+    film.readyState = 4; film.fire('loadedmetadata');
+    assert.ok(film.currentTime * 1000 >= at[1] && film.currentTime * 1000 < at[1] + 100); assert.equal(film.paused, false);
+    assert.deepEqual(ends(), [false, false]);
+    C.clipStep(1); assert.equal(shown(), 3); assert.deepEqual(ends(), [false, true]);
+    const held = film.currentTime; C.clipStep(1); assert.equal(film.currentTime, held, 'nothing past the last step');
+    C.clipTap(); assert.equal(film.paused, true);
+    C.clipStep(-1); assert.equal(shown(), 2); assert.equal(film.paused, false, 'a stopped film plays the step asked for');
+    C.clipStep(-1); assert.equal(film.currentTime, 0); assert.deepEqual(ends(), [true, false]);
+    const html = C.clipHtml(t);
+    assert.equal((html.match(/data-act="clip-step"/g) || []).length, 2);
+    assert.match(html, /data-by="-1" aria-label="Step before" disabled/);
+    C.clipShut();
+  } finally { URL.createObjectURL = old.make; URL.revokeObjectURL = old.drop; for (const k of ['document', 'window', 'fetch']) if (old[k] === undefined) delete globalThis[k]; else globalThis[k] = old[k]; }
+});
+
+test('the list the site writes for the app is whole, and one from the site is held to its shape', async () => {
+  const { clipList } = await import('../../src/ui/clipdata.js');
+  const raw = JSON.parse(JSON.stringify(createRequire(import.meta.url)('../../scripts/build-site.js').clipsJson())), all = clipList(raw);
+  assert.deepEqual(Object.keys(all).sort(), GAMES);
+  assert.deepEqual(all.castle, { ...CLIP_CUES.castle, text: CLIP_TEXT.castle });
+  for (const bad of [null, 7, {}, { games: [] }, { games: { castle: { v: 'x' } } }]) assert.equal(clipList(bad), null);
+  const one = change => clipList({ games: { castle: { ...raw.games.castle, ...change }, c4: raw.games.c4 } });
+  for (const change of [{ v: '../x' }, { size: [504] }, { at: [0, 5, 5] }, { at: [1, 2, 3] }, { text: ['One.'] }, { text: [1, 2, 3] }, { ms: 'long' }]) assert.deepEqual(Object.keys(one(change)), ['c4'], JSON.stringify(change));
+  assert.deepEqual(Object.keys(clipList({ games: { 'a"b': raw.games.c4, c4: raw.games.c4 } })), ['c4']);
 });

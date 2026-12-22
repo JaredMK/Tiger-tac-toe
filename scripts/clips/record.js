@@ -4,7 +4,7 @@
 // slowed so no frame is missed, then put back to its own speed. Writes assets/clips/<id>.mp4 and .jpg (its first
 // picture) and the captions' times, src/ui/clipcues.js. Needs ffmpeg. `--stills`: a sheet of pictures to look at too
 // (_shots/clips/<id>.jpg).
-const L = require('./lib.js'), fs = require('fs'), path = require('path'), os = require('os'), { execFile } = require('child_process'), { chromium } = require('playwright');
+const { createHash } = require('crypto'), L = require('./lib.js'), fs = require('fs'), path = require('path'), os = require('os'), { execFile } = require('child_process'), { chromium } = require('playwright');
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
 const W = 360, H = 560;
 // What a script reads of a view's own state, to stop a meter where it means to (window.__peek.<game>()).
@@ -62,7 +62,7 @@ async function film(b, srv, type, stills) {
   await run('ffmpeg', ['-y', '-v', 'error', '-i', mp4, '-frames:v', '1', '-q:v', '5', path.join(OUT, type + '.jpg')]);
   if (stills) { const d = path.join(L.ROOT, '_shots', 'clips'); fs.mkdirSync(d, { recursive: true }); await run('ffmpeg', ['-y', '-v', 'error', '-i', mp4, '-vf', `fps=${(20 / (ms / 1000)).toFixed(4)},scale=240:-2,tile=5x4`, '-frames:v', '1', path.join(d, type + '.jpg')]); }
   fs.rmSync(dir, { recursive: true, force: true }); await ctx.close();
-  return { ms: Math.round(ms), size: [WIDE, tallness], cues: r.cues.map(c => Math.max(0, Math.round(inFilm(c)))), frames: list.length, kb: Math.round(fs.statSync(mp4).size / 1024) };
+  return { v: createHash('sha256').update(fs.readFileSync(mp4)).digest('hex').slice(0, 8), ms: Math.round(ms), size: [WIDE, tallness], cues: r.cues.map(c => Math.max(0, Math.round(inFilm(c)))), frames: list.length, kb: Math.round(fs.statSync(mp4).size / 1024) };
 }
 async function main(args) {
   const stills = args.includes('--stills'), src = fs.readFileSync(path.join(__dirname, 'games.js'), 'utf8'), all = [...src.matchAll(/^  (\w+): \{/gm)].map(m => m[1]), asked = args.filter(a => !a.startsWith('-')), types = asked.length ? asked : all;
@@ -71,8 +71,8 @@ async function main(args) {
   await Promise.all([0, 1].map(async () => { for (let t; (t = todo.shift());) { try { made[t] = await film(b, srv, t, stills); console.log(t, JSON.stringify(made[t])); } catch (e) { failed.push(t); console.error(t, 'FAILED', e.message.slice(0, 700)); } } }));
   await b.close(); srv.close();
   const old = fs.existsSync(CUES) ? JSON.parse(fs.readFileSync(CUES, 'utf8').replace(/^[^]*?CLIP_CUES = /, '').replace(/;\s*$/, '')) : {};
-  for (const t in made) old[t] = { ms: made[t].ms, size: made[t].size, at: made[t].cues };
-  fs.writeFileSync(CUES, '// Written by scripts/clips/record.js (npm run clips): each walkthrough\'s length, its size and when each of its captions begins (ms).\nexport const CLIP_CUES = {\n' + Object.keys(old).sort().map(t => `  "${t}": ${JSON.stringify(old[t])}`).join(',\n') + '\n};\n');
+  for (const t in made) old[t] = { v: made[t].v, ms: made[t].ms, size: made[t].size, at: made[t].cues };
+  fs.writeFileSync(CUES, '// Written by scripts/clips/record.js (npm run clips): each walkthrough\'s version (its film\'s hash), length and size, and when each of its captions begins (ms).\nexport const CLIP_CUES = {\n' + Object.keys(old).sort().map(t => `  "${t}": ${JSON.stringify(old[t])}`).join(',\n') + '\n};\n');
   if (failed.length) { console.error('Not filmed: ' + failed.join(', ')); process.exitCode = 1; }
 }
 module.exports = { openGame, W, H, CFG };

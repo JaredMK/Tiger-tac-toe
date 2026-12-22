@@ -104,9 +104,10 @@
         {
           "id": "your-walkthroughs",
           "title": "How-to-play films",
-          "steps": "Open the \"?\" on Castle Smash, Gem Swap and two more. Check the finger and captions would make sense to a new player.",
+          "steps": "Open the \"?\" on Castle Smash, Gem Swap and two more. Check the finger and captions would make sense to a new player. On the iPhone, check a film plays online and that the card still opens, words only, in Airplane Mode.",
           "covers": [
-            "how-to-play-walkthroughs"
+            "how-to-play-walkthroughs",
+            "walkthroughs-from-web"
           ]
         }
       ]
@@ -775,6 +776,23 @@
           "id": "how-to-play-walkthroughs",
           "title": "How-to-play walkthroughs in the \"?\" cards",
           "steps": "Open How to Play and tap Castle Smash: a short film plays at the top of the card, with a finger showing where to drag, and numbered captions that change with it. Tap the film: it pauses, tap again: it plays, and the card stays open; a tap elsewhere closes it. Do the same from the \"?\" inside a game. Look through the 28: the 18 live games, Gem Swap, Split It, Pool Soccer, Ride the Bus, Shut the Box, Risky Spins, Coin Flip Race, Bowling, 21 and Brick Break. On iPhone, check it plays with Low Power Mode off, shows a play button with it on or with Reduce Motion, and that music carries on. Other games' cards are as before.",
+          "who": "you"
+        },
+        {
+          "id": "walkthrough-step-arrows",
+          "title": "Walkthrough step arrows",
+          "steps": "Open a \"?\" card with a film (Castle Smash). The arrows either side of the caption go to the next step or the one before, and the film plays from there. The left arrow is greyed on step 1 and the right one on the last step. A tap on the caption between them does not close the card.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tapped forward, back and from a paused film in a browser, all 28 cards measured from 320 to 430 px wide."
+          }
+        },
+        {
+          "id": "walkthroughs-from-web",
+          "title": "iPhone: walkthrough films come from the web",
+          "steps": "In the rebuilt app, open the \"?\" on Castle Smash online: the film plays. Close the app, turn on Airplane Mode, open it and tap \"?\" on a game whose film you have not seen: the card shows its words with no film and no error. A film changed on staging shows in the app after it is opened again, with no rebuild.",
           "who": "you"
         },
         {

@@ -18,7 +18,7 @@ import { testBadge, visibleTypes } from '../net/releases.js';
 import { RNG, app, commit, esc, flashTimer, holdTimer, setFlashTimer, setHoldTimer, setMenuOpen, setMenuStep, setSpotTimer, spotTimer, state } from './app.js';
 import { CHEV, ICONS, gameIcon, toon } from './art.js';
 import { hashSvg } from './hash.js';
-import { clipHtml, clipMount, clipStop } from './clips.js';
+import { clipHtml, clipMount, clipOpen, clipShut } from './clips.js';
 import { burstSvg, fxAt, fxAttr, startFx } from './fx.js';
 import { render } from './render.js';
 import { repStop } from './replay.js';
@@ -243,6 +243,8 @@ export function renderPracticeEnd() {
 export function openExplain(t) {
   if (!explainOf(t)) return;
   closeExplain(true);
+  clipShut();
+  clipOpen();
   explainT = t;
   startFx('explain', t);
   app.insertAdjacentHTML('beforeend', renderExplain());
@@ -254,7 +256,7 @@ export function closeExplain(quiet) {
   if (el) el.remove();
   if (!explainT) return;
   explainT = null;
-  clipStop();
+  clipShut();
   if (!quiet) scheduleCpu();
 }
 // How to Play (Comic Chaos, calm): the three core rules as three drawn comic panels (information: flat frames, no

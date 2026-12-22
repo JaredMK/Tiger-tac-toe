@@ -32,6 +32,7 @@ import { devShort, ownerLink } from './net/owner.js';
 import { app, clockTimer, commit, save, setClockTimer, setMenuNote, state } from './ui/app.js';
 import { loadSettings } from './net/settings.js';
 import { refreshNewsHistory, setNews } from './ui/news.js';
+import { clipsFetch } from './ui/clipdata.js';
 import { lineupOpen, patchLineupArt, setLineupCfg } from './ui/lineup.js';
 import { setTuneVersions, setTunes } from './core/tune.js';
 import { AI_CLOCK } from './core/ai.js';
@@ -115,6 +116,7 @@ function loadConfigs() {
     ['snapshot', setSnapConfig], ['skyhop', setHopConfig], ['scoop', setScoopConfig],
     ['pinball', setPinConfig], ['bowling', setBowlConfig],
   ]);
+  clipsFetch();                                               // the app's walkthroughs, from the live site (ui/clipdata.js)
   refreshNewsHistory();                                       // when the app returns to the foreground with What's new open
 }
 document.addEventListener('visibilitychange', () => {
