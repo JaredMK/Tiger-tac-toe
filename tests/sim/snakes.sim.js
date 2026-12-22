@@ -42,6 +42,7 @@ test('snakes: 50,000 boards, every one keeps every placement rule', () => {
     assert.equal(new Set(ends).size, 8, `no shared ends (${JSON.stringify(b)})`);
     const starts = b.ladders.concat(b.snakes).map(x => x[0]), finishes = b.ladders.concat(b.snakes).map(x => x[1]);
     assert.ok(starts.every(a => !finishes.includes(a)), 'nothing starts where another ends');
+    for (const [, top] of b.ladders) assert.ok(b.snakes.some(([head]) => head > top), `a snake's head above every ladder's top (${JSON.stringify(b)})`);
     assert.equal(L.snlValid(b), true);
     seen.add(JSON.stringify(b));
   }
@@ -57,5 +58,6 @@ test('snakes: 50,000 boards, every one keeps every placement rule', () => {
     { ladders: [[3, 8], [8, 17]], snakes: [[14, 6], [19, 12]] },     // starts where another ends
     { ladders: [[3, 8], [9, 17]], snakes: [[14, 6], [19, 6]] },      // a shared end
     { ladders: [[8, 3], [9, 17]], snakes: [[14, 6], [19, 12]] },     // a ladder going down
+    { ladders: [[3, 8], [9, 17]], snakes: [[14, 6], [16, 12]] },     // no snake's head above the ladder to 17
   ]) assert.equal(L.snlValid(bad), false, JSON.stringify(bad));
 });

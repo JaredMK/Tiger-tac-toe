@@ -11,12 +11,18 @@ const snlDie = mini => tune(mini).die || SNL.die;
 
 // Snakes and Ladders: the row (0 at the bottom) of a space from 1 to 20.
 export function snlRow(k) { return Math.floor((k - 1) / SNL.perRow); }
+// Whether every ladder still leaves a snake's head to get past: the highest head stands above the highest
+// ladder top. (A board set to have no snakes has none to put there.)
+export function snlGuarded(b) {
+  return !b.snakes.length || b.ladders.every(([, top]) => b.snakes.some(([head]) => head > top));
+}
 // A fresh board: 2 ladders (up) and 2 snakes (down) as [start, end] pairs. Every one crosses rows and
 // spans at least 3 spaces; no two share an end (so none starts where another ends, and none chains);
-// none starts on space 1 or touches the top space, 20.
+// none starts on space 1 or touches the top space, 20. Every ladder's top has a snake's head somewhere
+// between it and the finish (snlGuarded): no ladder leads to a clear run home.
 // (c: the counts and the shortest span, the admin's settings.)
 export function snlBoard(rng, c = SNL) {
-  for (let tries = 0; tries < 50; tries++) {
+  for (let tries = 0; tries < 400; tries++) {
     const used = new Set(), out = { ladders: [], snakes: [] };
     for (let k = 0; k < c.ladders + c.snakes; k++) {
       const up = k < c.ladders, opts = [];
@@ -29,7 +35,7 @@ export function snlBoard(rng, c = SNL) {
       used.add(pair[0]); used.add(pair[1]);
       (up ? out.ladders : out.snakes).push(pair);
     }
-    if (out.ladders.length === c.ladders && out.snakes.length === c.snakes) return out;
+    if (out.ladders.length === c.ladders && out.snakes.length === c.snakes && snlGuarded(out)) return out;
   }
   if (c !== SNL) return snlBoard(rng);                                    // (settings with no room: the usual board)
   return { ladders: [[3, 8], [9, 17]], snakes: [[14, 6], [19, 12]] };   // never needed: there is always room
@@ -45,7 +51,7 @@ export function snlValid(b, c = SNL) {
     if ((up ? e - a : a - e) < c.minSpan || snlRow(a) === snlRow(e)) return false;
     ends.push(a, e);
   }
-  return new Set(ends).size === ends.length;                             // no shared ends
+  return new Set(ends).size === ends.length && snlGuarded(b);            // no shared ends, and a snake's head above every ladder's top
 }
 export function create(type, rng) {
   const b = snlBoard(rng, tuneLive(type)); return { type, ladders: b.ladders, snakes: b.snakes, pos: { X: 0, O: 0 }, last: null };
