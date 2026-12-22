@@ -40,14 +40,14 @@ import { setAiWeights } from './core/aiw.js';
 import { setAnimFast, setAnimFx, setAnimSpeed } from './core/timer.js';
 import { paceInit } from './ui/pace.js';
 import { init as settingsInit } from './ui/settings.js';
-import { setClientMins, updateNeeded } from './ui/update.js';
+import { setClientMins, setOnlineMins, updateNeeded } from './ui/update.js';
 import { initPlatform, onAppLink, startLink, tidyLink } from './net/platform.js';
 import { init as chaosInit } from './ui/chaos.js';
 import { tick } from './ui/clock.js';
 import { KEY } from './ui/config.js';
 import { init as debugInit } from './ui/debug.js';
 import { init as fingerInit } from './ui/finger.js';
-import { init as inputInit, guardNew, joinAsk, linkCode, matchUnderway, setJoinAsk } from './ui/input.js';
+import { init as inputInit, guardNew, guardOnline, joinAsk, linkCode, matchUnderway, setJoinAsk } from './ui/input.js';
 import { init as physicsInit, loadPhysics } from './ui/physics.js';
 import { render } from './ui/render.js';
 import { setRunConfig } from './games/shared/runner.js';
@@ -107,6 +107,7 @@ function loadConfigs() {
   configsAt = Date.now();
   loadSettings([
     ['clients', v => { const was = updateNeeded(); setClientMins(v); if (updateNeeded() !== was) render(); }, true],
+    ['online', setOnlineMins, true],
     ['tune', setTunes, true], ['versions', setTuneVersions, true], ['ai', setAiWeights, true],
     ['anim', v => { setAnimSpeed(v && v.speed); setAnimFast(v && v.fast); setAnimFx(v && v.fx); }, true],
     ['lineup', setLineupCfg, true], ['news', setNews, true], ['text', setGameText, true],
@@ -153,10 +154,10 @@ function boot() {
   if (state.online) resumeOnline();
   else if (hadAccount() || redirectPending()) {             // logged in before, or back from Google's sign-in page: the account, in the background
     setAcctLoading(true); render();
-    connectQuiet().then(() => { setAcctLoading(false); finishLogin(); commit(); if (play && !joinAsk) guardNew(openFind); });
+    connectQuiet().then(() => { setAcctLoading(false); finishLogin(); commit(); if (play && !joinAsk) guardOnline(openFind); });
   }
-  else if (play) guardNew(openFind);                          // (a saved local match: the question first, ui/input.js guardNew)
-  if (autoJoin) guardNew(() => joinRoom(autoJoin, joinName.trim() || 'Friend', false));
+  else if (play) guardOnline(openFind);                          // (a saved local match: the question first, ui/input.js guardNew)
+  if (autoJoin) guardOnline(() => joinRoom(autoJoin, joinName.trim() || 'Friend', false));
   onAppLink(openLink);                                        // the app: a link opened while it runs (a Universal Link to tictacchaos.com/join/CODE or /?room=CODE)
 }
 const playLink = url => { try { return new URL(url, 'https://tictacchaos.com/').searchParams.get('play') === 'find'; } catch (e) { return false; } };
@@ -173,8 +174,8 @@ function roomLink(link) {
 // the alert's Find Match link opens Find Match.
 function openLink(url) {
   const link = linkCode(url);
-  if (link) { const code = roomLink(link); commit(); if (code) guardNew(() => joinRoom(code, joinName.trim() || 'Friend', false)); return; }
-  if (playLink(url) && !matchUnderway()) guardNew(openFind);
+  if (link) { const code = roomLink(link); commit(); if (code) guardOnline(() => joinRoom(code, joinName.trim() || 'Friend', false)); return; }
+  if (playLink(url) && !matchUnderway()) guardOnline(openFind);
 }
 
 SND.load();                                                // menu sounds only, and only with sound on

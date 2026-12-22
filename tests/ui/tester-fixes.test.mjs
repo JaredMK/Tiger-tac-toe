@@ -57,9 +57,10 @@ test('Game in progress: every new-match path goes through guardNew; the dialog o
   const src = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
   for (const path of ["guardNew(() => playStarter(true, null, true), true)", "guardNew(() => playComputer(), true)", "guardNew(openFind)", "guardNew(() => hostRoom(null, false, challengeKind))", "guardNew(() => joinRoom(joinCode, joinName, false))"]) assert.ok(src.includes(path), path);
   assert.match(src, /act === 'practice'\) \{\s*practiceStart\(el\.dataset\.t, undefined, el\)/, 'How to Play practice skips the new-match prompt');
-  assert.match(src, /act === 'cpu-go'[^\n]*\n\s*guardNew\(/, 'Play Computer: asked right at the tap on the main menu'); for (const p of ["guardNew(() => challenge(uid, name, 'live'))", 'guardNew(() => answer(id, true))']) assert.ok(src.includes(p), p + ': a challenge sent or accepted starts a match, so it asks too (Play and Play a Friend themselves start nothing)');
+  assert.match(src, /act === 'cpu-go'[^\n]*\n\s*playCpu\(\);/, 'Play Computer: asked right at the tap on the main menu'); for (const p of ["guardNew(() => challenge(uid, name, 'live'))", 'guardNew(() => answer(id, true))']) assert.ok(src.includes(p), p + ': a challenge sent or accepted starts a match, so it asks too (Play and Play a Friend themselves start nothing)');
   const main = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
-  assert.equal((main.match(/guardNew\(/g) || []).length, 5, 'the links: Find Match and a room, at the start and while it runs');
+  assert.equal((main.match(/guardOnline\(/g) || []).length, 5, 'the links: Find Match and a room, at the start and while it runs (this version too old to play people: the card, else guardNew)');
+  assert.match(src, /const playCpu = \(\) => guardNew\(/); assert.match(src, /export function guardOnline\(go\) \{\s*if \(!onlineBlocked\(\)\) \{ guardNew\(go\); return; \}/);
   const { renderNewAsk } = await import('../../src/ui/screens/online.js');
   const I = await import('../../src/ui/input.js');
   assert.equal(renderNewAsk(), '');

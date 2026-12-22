@@ -52,7 +52,7 @@ import { nextSeries } from './series.js';
 import { setPace } from './pace.js';
 import { backspace, submitWord, typeLetter } from './keyboard.js';
 import { render } from './render.js';
-import { updateNeeded } from './update.js';
+import { closeOnlineAsk, onlineAsk, onlineBlocked, openOnlineAsk, updateNeeded } from './update.js';
 import { matchStale, setStaleConfirm } from './screens/stale.js';
 import { haptic, openUpdate, startLink } from '../net/platform.js';
 import { setMarkNote, setMusic, setSound, setVibration, setLbShown } from './settings.js';
@@ -116,6 +116,22 @@ export function guardNew(go, local = false) {
 }
 // The question closed with nothing chosen: the saved match stays held, the screen under it as it was.
 export function closeNewAsk() { newAsk = null; SND.play('ccBack'); render(); }
+// Starting a game against a person, with this version too old for that (config/online: ui/update.js): the card instead.
+// Games already under way are never asked here. guardOnline: the same for a link, back on the menu.
+const PEOPLE = new Set(['host', 'host-share', 'join', 'search-go', 'find-again', 'so-ch', 'so-chdaily', 'so-yes', 'ask-leave']);
+function startsOnline(act) {
+  if (PEOPLE.has(act)) return true;
+  if (act === 'find-go') return !activeElsewhere();
+  if (act === 'rand-go') return challengeKind === 'daily' ? !seeking : !activeElsewhere();
+  if (act === 'host-retry') return !(state.online && room);      // (a room already open: only the line to it is made again)
+  if (act === 'rematch') return !!state.online && !isDailyMatch();   // (a daily rematch may open a game already going: the server says)
+  return false;
+}
+const playCpu = () => guardNew(() => { state.setup.mode = 'two'; state.setup.vs = 'cpu'; normSetup(state.setup); normCpu(state.setup); state.screen = 'setup'; setAdvOpen(false); commit(); }, true);
+export function guardOnline(go) {
+  if (!onlineBlocked()) { guardNew(go); return; }
+  openOnlineAsk(); if (!state.online && (state.screen === 'join' || state.screen === 'find')) state.screen = 'menu'; commit();
+}
 const ASK_TAP_MS = 350;                                // a tap outside the card this soon after it opened is the opening tap's second half (a double tap), not a close
 // A local match in the page, under way (on the menu or still on its board: the in-game menu's Play into a daily game).
 const liveHere = () => !state.online && !state.practice && !state.winner && Array.isArray(state.squares) && (holdingLocal() || (state.stats && state.stats.id && !state.stats.sent && ['cpu', 'local'].includes(state.stats.mode)));
@@ -205,6 +221,7 @@ export function init() {
     if (busyNow()) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // signing in, setting up or deleting the account: nothing under the busy overlay is tapped (ui/busy.js)
     if (quick && !e.target.closest('.qpcard .card')) { e.preventDefault(); e.stopImmediatePropagation(); closeQuick(); return; }   // the opponent's quick profile: a tap outside its card only closes it, never reaches the board under it
     if (newAsk && !e.target.closest('.newask .card')) { e.preventDefault(); e.stopImmediatePropagation(); if (Date.now() - newAsk.at >= ASK_TAP_MS) closeNewAsk(); return; }   // Game in progress: a tap outside its card only closes it
+    if (onlineAsk && !e.target.closest('.newask .card')) { e.preventDefault(); e.stopImmediatePropagation(); if (Date.now() - onlineAsk.at >= ASK_TAP_MS) { closeOnlineAsk(); SND.play('ccBack'); render(); } return; }
     if (rx.tray && !e.target.closest('.rtray, [data-act="react-open"]')) { rx.tray = false; render(); }   // a tap elsewhere closes the reaction tray
     if ((scPopup() || scJointFrame()) && e.target.closest('main.screplay') && !e.target.closest('[data-act="explain"]')) { e.preventDefault(); scSkip(); return; }   // Super Chaos's replay: a tap anywhere on it (or its Skip) goes to its end
     if (rep && rep.cpu && !speedMode() && state.screen === 'mini' && !menuOpen && !explainT && e.target.closest('main.mini') && !e.target.closest('[data-act="explain"], [data-act="pause"], [data-act="rep-skip"], .rxdock')) { e.preventDefault(); repSkip(); return; }   // the computer's replay: a tap anywhere finishes it (CL-1; Speed: any move, below)
@@ -253,6 +270,10 @@ export function init() {
     if (act === 'new-keep') { newAsk = null; if (resumeHeld()) SND.play('tap'); commit(); return; }
     if (act === 'new-close') { closeNewAsk(); return; }
     if (act === 'new-start') { const go = newAsk && newAsk.go; newAsk = null; abandonHeld(); if (go) go(); else commit(); return; }
+    if (act === 'online-close') { closeOnlineAsk(); SND.play('ccBack'); render(); return; }
+    if (act === 'online-update') { openUpdate(); return; }
+    if (act === 'online-cpu') { closeOnlineAsk(); if (state.online) leaveRoom(); playCpu(); return; }
+    if (onlineBlocked() && startsOnline(act)) { if (act === 'ask-leave') { joinAsk = null; scheduleCpu(); } openOnlineAsk(); render(); return; }
     if (act === 'ask-stay') { joinAsk = null; render(); scheduleCpu(); return; }
     if (act === 'ask-leave') { if (joinAsk) leaveAndJoin(joinAsk.code); return; }
     if (act === 'dismiss') { if (Date.now() >= flashReady) dismissFlash(); return; }   // not before the animation is over
@@ -341,7 +362,7 @@ export function init() {
     } else if (act === 'cpu-go' && DEMO) {       // the offline demo's menu: a new match at once, you as X against the computer on Easy (no setup screen)
       guardNew(() => { const v = normCpu(state.setup); v.pick = 'X'; v.level = 'easy'; state.setup.mode = 'two'; state.setup.vs = 'cpu'; playComputer(); }, true);
     } else if (act === 'cpu-go') {               // the main menu: Play Computer, its setup (You vs Computer, your side, mini-games, level), then Start
-      guardNew(() => { state.setup.mode = 'two'; state.setup.vs = 'cpu'; normSetup(state.setup); normCpu(state.setup); state.screen = 'setup'; setAdvOpen(false); commit(); }, true);   // (a saved match: asked right here, as the player taps to play a new game)
+      playCpu();   // (a saved match: asked right here, as the player taps to play a new game)
     } else if (act === 'cside') {                // Play Computer: your side, X, O or Random (drawn at every start)
       normCpu(state.setup).pick = ['X', 'O', 'random'].includes(el.dataset.side) ? el.dataset.side : 'random'; save(); commit();
     } else if (act === 'clevel') {               // Play Computer: the computer's level, Easy, Normal or Hard
@@ -648,6 +669,7 @@ export function init() {
   document.addEventListener('keydown', e => {
     if (explainT) { if (e.key === 'Escape' || e.key === 'Enter') closeExplain(); return; }
     if (newAsk && e.key === 'Escape') { closeNewAsk(); return; }
+    if (onlineAsk && e.key === 'Escape') { closeOnlineAsk(); render(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;   // typing a name, or a report's note
     const type = zoomedType();

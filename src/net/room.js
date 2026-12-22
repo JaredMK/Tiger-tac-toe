@@ -134,7 +134,12 @@ export function stopListening() {                                 // (the match'
 }
 
 // Why a daily code room could not be opened or joined (functions/index.js openRoom, joinRoom).
-const ROOM_WHY = { username: 'Daily games need an account with a username. Log in first.', update: 'Update the game to play daily games.', dmax: 'You have too many daily games going. Finish some first.', few: 'Pick at least 9 mini-games.' };
+const ROOM_WHY = { username: 'Daily games need an account with a username. Log in first.', update: 'Update the game to play daily games.', dmax: 'You have too many daily games going. Finish some first.', few: 'Pick at least 9 mini-games.', old: 'Your friend has to update their game before you can play together.' };
+// The server refused this version a game against a person (config/online; the card is up, net/connect.js call): out of the room.
+function refusedOnline(e) {
+  if (!(e && e.details && e.details.online)) return false;
+  state.online = null; state.screen = 'human'; setNet('idle', ''); commit(); return true;
+}
 // A daily code room's game has started (the friend joined: functions/index.js autoStart): this phone lets go of the room and
 // opens the daily game, as from Active Games.
 function enterDailyRoom(id) {
@@ -186,7 +191,7 @@ export async function hostRoom(code, resume, kind) {
       const now = setupNow();                                    // (the checklist or timer changed while the room was opening: that write was refused, the room did not exist yet; send it now)
       if (JSON.stringify(now) !== JSON.stringify(sent)) await dbSetup(now);
     } catch (e) {
-      if (state.online !== o) return;
+      if (state.online !== o || refusedOnline(e)) return;
       setNet('error', e && /permission/i.test(String(e.code)) ? String(e.message) : "Couldn't open a room. Check your internet connection (switching to Wi-Fi helps) and try again."); commit(); return;
     }
   }
@@ -291,7 +296,7 @@ export async function joinRoom(code, name, resume) {
     if (!resume) devAct('invite-join');                           // (the growth events: a room joined)
     if (r.daily && r.game) { enterDailyRoom(r.game); return; }    // (a daily code: the game made as this phone joined; into it)
   } catch (e) {
-    if (state.online !== o) return;
+    if (state.online !== o || refusedOnline(e)) return;
     setNet('error', e && /permission/i.test(String(e.code)) ? String(e.message) : 'No connection. Check your internet (switching to Wi-Fi helps) and try again.');
     commit(); return;
   }
@@ -587,7 +592,7 @@ async function rematchStart() {
   const o = state.online;
   if (!fb || !o || !validCode(o.code) || !connected || rematchBusy) return;
   rematchBusy = true;
-  try { await call('startRoom', { code: o.code }); } catch (e) { /* the flags stay: the next room value tries again */ }
+  try { await call('startRoom', { code: o.code }); } catch (e) { if (e && e.details && e.details.online) await rematchCancel(); /* else the flags stay: the next room value tries again */ }
   rematchBusy = false;
 }
 // The database side of leaving a friend room: a match under way ends as a loss for the one leaving (the server's

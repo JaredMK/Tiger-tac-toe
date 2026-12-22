@@ -2,7 +2,8 @@
 // device event carries it ({ v, p }: net/connect.js call, net/tracking.js). Shared with the server: a match deals only
 // the mini-games both players' clients have (a game's meta.js minVersion) and that are on for both their platforms
 // (the admin's per-platform release switch, releases/platform/{p}/{type} false), and a client older than the admin's
-// minimum for its platform (config/clients { web, ios }) is told to update instead of playing.
+// minimum for its platform (config/clients { web, ios }) is told to update instead of playing; one older than the
+// minimum for playing people (config/online { web, ios }) keeps the computer and starts no new match with a person.
 import { GAMES } from '../games/index.js';
 
 // This code's version. The web page is always the latest (it is served from this commit); the app carries the version
