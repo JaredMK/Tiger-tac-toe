@@ -1003,7 +1003,9 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
    as the card turns over and the back as it turns back, and its transformed parts take the face's backface rule too; the
    back says its status once, its own upright sticker.) */
 .luflip.lu3d .luface * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.luflip .luf, .luflip .lub { transition: visibility 0s linear calc(var(--lufm, 400ms) / 2); }
+/* (December 2026: the faces swap when the card is edge-on: the turn's curve, cubic-bezier(.4, 0, .2, 1), reaches 90 degrees at
+   35% of its time, not half way; swapped at half, the card went blank for a moment and the back popped in nearly flat.) */
+.luflip .luf, .luflip .lub { transition: visibility 0s linear calc(var(--lufm, 400ms) * .35); }
 .luflip.on .luf, .luflip:not(.on) .lub { visibility: hidden; }
 .luflip .lufin, .luflip .lubin { display: flex; min-width: 0; }
 .luflip .lubin { flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -1023,7 +1025,9 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 :is(.lunowc, .news-playcard, .vtcard) .luflip:has(+ .luplay) .lubin { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
 :is(.lunowc, .news-playcard, .vtcard) > .luplay.btn { position: absolute; inset: auto 8px 7px; width: auto; min-height: 44px; margin: 0; padding: 4px; color: var(--ink);
   background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; font: 400 17px/1.1 'Bangers', sans-serif; box-shadow: none; transform: none; visibility: hidden; }
-:is(.lunowc, .news-playcard, .vtcard) > .luflip.on + .luplay.btn { visibility: visible; transition: visibility 0s linear calc(var(--lufm, 400ms) / 2); }
+:is(.lunowc, .news-playcard, .vtcard) > .luplay.btn { opacity: 0; }
+/* (Playtest sits outside the turning card, so it fades in as the back lands rather than showing flat beside a card still edge-on.) */
+:is(.lunowc, .news-playcard, .vtcard) > .luflip.on + .luplay.btn { visibility: visible; opacity: 1; transition: visibility 0s linear calc(var(--lufm, 400ms) * .6), opacity calc(var(--lufm, 400ms) * .4) ease calc(var(--lufm, 400ms) * .6); }
 :is(.lunowc, .news-playcard, .vtcard) > .luplay:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) {
   .luflip .luin, .luflip.on .luin { transition: none; transform: none; }
@@ -1494,6 +1498,33 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
   .flash.premask .card p { font-size: 15px; }
   .flash.premask .card h2 { font-size: 24px; }
 }
+.premask .premmore { justify-self: center; background: none; border: 0; padding: 0 8px; min-height: 44px; margin: -8px 0;
+  color: var(--ink); font: 700 16px/1.15 'Comic Neue', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+/* The founding members' thank-you and the Premium perks page (ui/perks.js). */
+#app > .fmask .card { width: min(92vw, 400px); max-height: 98%; overflow-y: auto; touch-action: pan-y; box-sizing: border-box; display: grid; justify-items: center;
+  gap: clamp(8px, calc(1.8 * var(--u)), 16px); padding: clamp(14px, calc(3 * var(--u)), 28px) 18px; background: radial-gradient(rgba(22, 18, 16, .13) 24%, transparent 26%) 0 0 / 11px 11px, var(--o); }
+.flash.fmask .card .fmtitle { margin: 0; font: 400 clamp(46px, 15vw, 66px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; color: #fff;
+  -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--ink); transform: rotate(-3deg); padding: 4px .12em 0; animation: ccpunch .45s cubic-bezier(.2, 1.7, .4, 1) backwards .1s; }
+.pkcast { display: flex; justify-content: center; }
+.fmask .pkcast { gap: 26px; padding-top: 34px; }
+.fmask .pkcast .pc { width: clamp(84px, 27vw, 116px); height: clamp(84px, 27vw, 116px); overflow: visible; }
+.flash.fmask .card p { margin: 0; background: #fff; border: 2.5px solid var(--ink); padding: 10px 14px; font: 700 18px/1.3 'Comic Neue', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+.flash.fmask .card p.fmlead { background: var(--ink); color: #fff; font: 400 22px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; padding: 9px 14px 6px; transform: rotate(-1deg); }
+.flash.fmask .card > .btn { margin: 0; min-height: 48px; }
+@media (max-height: 670px) { .fmask .pkcast .pc { width: 78px; height: 78px; } .fmask .pkcast { padding-top: 24px; } .flash.fmask .card p { font-size: 16px; padding: 7px 12px; } }
+#app > .pkpage, .pkpage { background: linear-gradient(162deg, var(--felt-blue) 0 46%, var(--sea-2) 46%); }
+.pkline { display: inline-block; margin: 0 0 12px; background: var(--ink); color: var(--o); font: 400 20px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 7px 11px 4px; transform: rotate(-1.2deg); }
+.pkl { display: grid; gap: 10px; }
+.pk-perk { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; background: var(--card); border: 3px solid var(--ink); padding: 9px 12px 9px 9px;
+  animation: ccpunch .4s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--k, 0) * 60ms + 160ms); }
+.pkart { display: grid; place-items: center; height: 72px; color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); }
+.pkart > svg { width: 48px; height: 48px; }
+.pkart .protag { margin: 0; }
+.pkart .pkcast { gap: 5px; padding-top: 10px; }
+.pkart .pc { width: 33px; height: 33px; overflow: visible; }
+.pktx { display: grid; gap: 3px; font: 700 16px/1.25 'Comic Neue', sans-serif; }
+.pktx > b { font: 400 21px/1.1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
+.pkgo { display: block; margin: 18px auto 0; }
 /* What's new (ui/news.js): the admin's message over the main menu and the list of recent updates. */
 #app > .newsask .card { max-width: min(92vw, 420px); }
 .newsask h2 { overflow-wrap: anywhere; }

@@ -86,8 +86,8 @@ async function write(db, uid, apply) {
 const updateApple = (db, uid, update) => write(db, uid, (cur, t) => change(cur, 'apple', update, t));
 const updateAdmin = (db, uid, grant) => write(db, uid, (cur, t) => change(cur, 'admin', () => grant, t));
 const setSuspended = (db, uid, suspended) => write(db, uid, (cur, t) => effective(sourcesOf(cur), t, suspended));
-// Early lifetime Premium is held until the admin turns it on (admin/config/premium/early true:
-// Jared, December 2026, to decide after launch). Off: nothing is granted, grants already made stay.
+// Founding members (Jared, December 2026): every account made before EARLY_CUTOFF has Premium for life,
+// while the admin's switch is on (admin/config/premium/early). Off: nothing is granted, grants already made stay.
 const earlyOn = async db => (await db.ref('admin/config/premium/early').get()).val() === true;
 async function syncEarly(db, uid) {
   const user = await admin.auth().getUser(uid);

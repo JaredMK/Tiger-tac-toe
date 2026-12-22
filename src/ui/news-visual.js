@@ -34,7 +34,7 @@ const gamePlaceholder = `<svg viewBox="0 0 56 56" width="56" height="56" aria-hi
 // gameName supplies plain text for a known ID. gameArt may supply trusted miniature markup for that ID.
 export function renderNewsVisual(visual, { gameName, gameArt, early } = {}) {
   if (visual?.kind === 'premium-gift') return `<div class="news-visual news-visual-gift">
-    ${giftArt}<strong class="news-gift-title">${early === true ? 'You’ve been gifted lifetime Premium' : 'Lifetime Premium for early players'}</strong>
+    ${giftArt}<strong class="news-gift-title">${early === true ? 'You’ve been gifted lifetime Premium' : 'Lifetime Premium for founding members'}</strong>
     <ul class="news-gift-features"><li>Vote for games to be added and removed each week</li><li>Customize your X and O marks</li></ul>
   </div>`;
   if (visual?.kind !== 'game' || typeof visual.game !== 'string') return '';

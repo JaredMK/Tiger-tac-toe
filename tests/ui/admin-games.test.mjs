@@ -180,7 +180,7 @@ test("What's new previews layouts locally, then publishes only an explicitly sel
     assert.match(preview(), /news-visual-game[\s\S]*Five Letters/);
     change('newsLayout', 'premium-gift');
     assert.match(preview(), /An update[\s\S]*news-visual-gift[\s\S]*Read &amp; enjoy/);
-    assert.match(fields.get('newsLayoutFields').innerHTML, /Eligible early account/);
+    assert.match(fields.get('newsLayoutFields').innerHTML, /Founding member/);
     const standard = preview();
     change('newsPreviewFor', 'early');
     assert.notEqual(preview(), standard);

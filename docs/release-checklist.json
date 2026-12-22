@@ -235,6 +235,11 @@
           "steps": "Open How to Play and tap Castle Smash: a short film plays at the top of the card, with a finger showing where to drag, and numbered captions that change with it. Tap the film: it pauses, tap again: it plays, and the card stays open; a tap elsewhere closes it. Do the same from the \"?\" inside a game. Look through the 28: the 18 live games, Gem Swap, Split It, Pool Soccer, Ride the Bus, Shut the Box, Risky Spins, Coin Flip Race, Bowling, 21 and Brick Break. On iPhone, check it plays with Low Power Mode off, shows a play button with it on or with Reduce Motion, and that music carries on. Other games' cards are as before."
         },
         {
+          "id": "snakes-head-above-ladders",
+          "title": "Snakes and Ladders: a snake's head after every ladder",
+          "steps": "Open several new Snakes and Ladders squares (vs Computer and online). On every board, look at where each ladder ends: at least one snake's head stands on a space between there and the finish. A square dealt before this change keeps its old board."
+        },
+        {
           "id": "circle-chase-new-game",
           "title": "New game: Circle Chase",
           "steps": [
@@ -535,6 +540,11 @@
           "id": "lineup-smooth-many-games",
           "title": "Game lineup stays smooth with every game",
           "steps": "On staging with all games released, open the Game lineup straight after launch, scroll to the bottom and back, and flip a few cards. It should scroll without stutter or cards jumping while previews load, and each card should flip cleanly."
+        },
+        {
+          "id": "lineup-flip-no-pop",
+          "title": "Lineup card flip turns all the way",
+          "steps": "Flip several Game lineup cards over and back. The back should turn into view smoothly past the halfway point, with no blank moment and no jump into place; Playtest fades in as the card lands. Check a Weekly vote card flips the same way."
         }
       ]
     },
@@ -929,6 +939,35 @@
             "Make a new email account on staging: it gets no Premium (no PRO tag, not listed under Members as Early account).",
             "Accounts already granted on staging keep their Premium.",
             "Turn it to Giving, sign in again with that new account: it now gets Premium for life. Turn it back to Held afterwards."
+          ]
+        },
+        {
+          "id": "founding-members-on",
+          "title": "Founding members have Premium for life",
+          "steps": [
+            "Replaces early-premium-held on staging: Admin, Settings, Premium: Free Premium for founding members reads Giving.",
+            "Members lists the accounts made before Jan 1, 2027 as Founding member.",
+            "Make a new email account on staging: it gets Premium for life by itself.",
+            "Before launch on production: turn the same switch to Giving there, then launch Premium."
+          ]
+        },
+        {
+          "id": "founding-member-thanks",
+          "title": "Thank-you card for founding members",
+          "steps": [
+            "Open the main menu signed in as a founding member (Premium is hidden, so as the admin for now): a big yellow Thank you! card with your name shows once.",
+            "See what you get opens the Your Premium page. Done goes back to the menu.",
+            "Close and reopen the app: the card does not come back. Another founding account on the same phone gets its own.",
+            "A guest, a first visit or a player with bought Premium never sees it."
+          ]
+        },
+        {
+          "id": "premium-perks-page",
+          "title": "Page of everything Premium gets you",
+          "steps": [
+            "Settings, Premium, See everything you get: five perks (customize X and O, vote, unreleased games, games that left, PRO tag). Done returns to Settings.",
+            "As a player without Premium it is titled Go Premium and has a Go premium button that opens the prices.",
+            "On the smallest iPhone the list scrolls and no text is cut."
           ]
         },
         {
