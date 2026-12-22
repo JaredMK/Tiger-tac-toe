@@ -16,7 +16,7 @@ export const FACE_TRAITS = [
   { key: 'hat', label: 'Hat', values: ['No hat', 'Cap', 'Top hat', 'Beanie'] },
   { key: 'glasses', label: 'Glasses', values: ['No glasses', 'Round', 'Square', 'Sunglasses'] },
   { key: 'glassesColor', label: 'Glasses colour', values: ['No glasses', 'Black', 'Blue', 'Purple'] },
-  { key: 'skin', label: 'Skin tone', values: ['Light', 'Medium', 'Tan', 'Deep'] },
+  { key: 'skin', label: 'Skin colour', values: ['Pink', 'Blue', 'Green', 'Yellow'] },
   { key: 'hair', label: 'Hair', values: ['Short', 'Long', 'Curly', 'Bald'] },
   { key: 'mouth', label: 'Mouth', values: ['Smile', 'Straight', 'Open', 'Frown'] }
 ].map(t => ({ ...t, name: t.label }));

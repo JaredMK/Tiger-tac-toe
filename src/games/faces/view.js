@@ -111,9 +111,10 @@ function legacySounds(f, add, won, mini, last) {
 
 // New boards use real feature questions. Draft choices stay on this device and
 // are discarded when the board, player or committed history changes.
-const FACE_SKIN = ['#f2d3b3', '#d0a17b', '#aa7652', '#67442f'];
+// Four cartoon colours, far apart at a glance (pink, blue, green, yellow); the shirt is plain so only the face carries one.
+const FACE_SKIN = ['#ff9ec9', '#6cb6f5', '#7ccb5c', '#ffe566'];
 const FRAME = ['#161210', '#161210', '#397cbd', '#805aa3'];
-const QUESTIONS = ['Hat', 'Glasses', 'Glasses colour', 'Skin tone', 'Hair', 'Mouth'];
+const QUESTIONS = ['Hat', 'Glasses', 'Glasses colour', 'Skin colour', 'Hair', 'Mouth'];
 let draft, active;
 function keyOf(m, p) {
   return [state.online?.game || state.id || '', state.zoom, p, faceBoard(m, p).map(x => x.join('')).join('-'), m.g[p].length].join('|');
@@ -190,7 +191,7 @@ function questionFaceParts(k, neutralTone) {
 }
 export function questionFaceSvg(k) {
   const p = questionFaceParts(k);
-  return `<svg class="fcface fcqportrait" viewBox="0 0 60 62" aria-hidden="true"><path d="M17 61v-8q13 8 26 0v8" fill="#9ac6c5" ${p.outline}/>${p.heads}${p.hair}${p.spectacles}${p.eyes}${p.mouth}${p.hat}</svg>`;
+  return `<svg class="fcface fcqportrait" viewBox="0 0 60 62" aria-hidden="true"><path d="M17 61v-8q13 8 26 0v8" fill="#f1ebdf" ${p.outline}/>${p.heads}${p.hair}${p.spectacles}${p.eyes}${p.mouth}${p.hat}</svg>`;
 }
 // The choice uses the exact portrait part. Other attributes stay out of the
 // illustration so choosing a hat, for example, never asks about a whole face.

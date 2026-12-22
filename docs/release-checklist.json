@@ -57,7 +57,8 @@
           "covers": [
             "mystery-face-question-board",
             "mystery-face-explicit-guesses",
-            "mystery-face-question-illustrations"
+            "mystery-face-question-illustrations",
+            "mystery-face-skin-colours"
           ]
         },
         {
@@ -543,6 +544,12 @@
           "id": "mystery-face-question-board",
           "title": "Mystery Face · different boards and feature questions",
           "steps": "Start a new square on two devices and compare the boards. Ask about each category, then choose a specific feature. Verify one question consumes one turn, Yes keeps matching faces, No keeps nonmatching faces, eliminated cards flip down and the target remains possible.",
+          "who": "you"
+        },
+        {
+          "id": "mystery-face-skin-colours",
+          "title": "Mystery Face · pink, blue, green and yellow faces",
+          "steps": "Open Mystery Face. Every face is pink, blue, green or yellow, easy to tell apart at a glance on the grid and the board tile. Ask a question, Skin colour, and check the four choices match the faces.",
           "who": "you"
         },
         {
