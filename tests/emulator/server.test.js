@@ -3080,6 +3080,9 @@ test('early Premium: real signups and older accounts only, independent of admin 
   const guest = await player(null, { anonymous: true });
   await assert.rejects(guest.call('premiumSync', {}), /Log in first/);
   assert.equal(await get(`premium/${guest.uid}`), null);
+  const held = await player('Early_Held', { createdAt: premiumCutoff - 1000 });
+  assert.equal(await get(`premium/${held.uid}`), null, 'held until the admin turns early Premium on');
+  await put('admin/config/premium/early', true);
   const m = await player('Early_Mem', { createdAt: premiumCutoff - 1000 });
   assert.equal((await get(`premium/${m.uid}`)).via, 'early', 'the username call covered older clients');
   const f = await freePlayer('Early_Free');

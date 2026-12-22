@@ -41,6 +41,28 @@ test('the Game lineup: an Out of lineup section once premium shows, for members 
   A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 5 });
   assert.equal(LU.lineupCanPlay('ttt'), true, 'a member: playtest');
   A.acct.premium = null;
+  A.acct.admin = true;
+  assert.equal(LU.lineupCanPlay('ttt'), true, 'the admin: playtest (December 2026, Jared: it did nothing for him)');
+  A.acct.admin = false;
+  LU.setLineupOpen(false);
+});
+
+test('Playtest on an out-of-lineup card starts the practice match (a member, the admin)', async () => {
+  const { practiceStart } = await import('../../src/ui/explainer.js');
+  R.setPremiumLive(true);
+  for (const who of ['member', 'admin']) {
+    if (who === 'member') A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 5 }); else { A.acct.premium = null; A.acct.admin = true; }
+    Object.assign(state, { screen: 'menu', online: null, practice: null });
+    LU.setLineupOpen(true); LU.renderLineup('menu');
+    LU.flipCard({ dataset: { lu: 'o:ttt' }, closest: () => null });
+    assert.equal(LU.flippedCard(), 'o:ttt');
+    await practiceStart('ttt', 'lineup');
+    assert.equal(state.practice?.type, 'ttt', who + ': a practice of the game');
+    assert.equal(state.practice?.from, 'lineup');
+    if (LU.flippedCard()) LU.flipCard({ dataset: { lu: LU.flippedCard() }, closest: () => null });
+    state.practice = null; state.screen = 'menu';
+  }
+  A.acct.premium = null; A.acct.admin = false;
   LU.setLineupOpen(false);
 });
 

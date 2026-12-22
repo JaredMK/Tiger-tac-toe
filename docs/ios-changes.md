@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Wall Race wall placing | A tap on a gap now shows the wall as a preview in your colour; tap again or Slide to shift it, Cancel, then Place wall. Steps stay one tap. Check both players' colours, edge gaps (one position, no Slide) and replays. Requires iOS rebuild. |
 | Block Drop opponent view | Larger opponent board with tight name/board/label spacing. Check your board and all controls remain visible on short and tall phones. Requires iOS rebuild. |
 | Mystery Face question choices | Specific trait choices use matching illustrations; broad categories stay as text. Check all categories, None options, selection/submission and small-phone fit. Requires iOS rebuild. |
 | Staging game availability (config only) | All current games are released on staging for testing, with version gates intact and production unchanged. Check a regular account can select compatible formerly Testing games and accept a challenge. No rebuild solely for the switch changes. |
@@ -150,3 +151,7 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Block Drop battles deal 3 pieces a turn on a 7 by 16 board (two junk rows a clear kept). Server deals take the new defaults with no build; the app's own vs Computer games need the iOS build. Squares dealt before keep their size. Test: item `block-drop-battle-tuned`.
 - Sandbox purchase accounts use a `premiumTester` claim instead of admin. The app needs the build to show Premium to them while it is Hidden. Test: item `sandbox-tester-not-admin`.
 - Server only, no build: weekly votes wait for Premium's launch; copy-settings skips `releases`.
+- Server only, no build: early-account free Premium is held behind the admin's switch (off). Test: item `early-premium-held`.
+- Client, needs the iOS build: Split It counts a hold cut short (finger off the game, app interrupted) as the try at the level reached; no free retry. Test: item `pint-cut-short-counts`.
+- Client, needs the iOS build: Red Light Green Light plays no warning rumble before the eyes open when the wake shadow is 0 (the eyes-open sound stays). Test: item `redlight-silent-no-shadow`.
+- Background music: Chaos Bounce loops under the game, muffled inside a mini-game square and silent in Rhythm Tap and Echo; Settings has Music On/Off (kept on the account). Client change: needs the iOS build. Test: item `music-chaos-bounce`.

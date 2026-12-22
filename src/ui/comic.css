@@ -938,6 +938,10 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 /* In rotation: a grid of cards, art and name. */
 .lunowl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .lunowc { min-width: 0; display: grid; align-content: start; animation: ccpunch .45s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(min(var(--k, 0), 12) * 50ms + 260ms); }
+/* (December 2026: the first dozen cards of a list pop in, the rest are simply there (they start below the fold), and a
+   card out of view is not drawn at all, content-visibility, so 120 games cost what the screenful on show costs.) */
+.lunowl > .lunowc:nth-child(n+13), .luoutl > .lunowc { animation: none; }
+.lunowl > .lunowc { content-visibility: auto; contain-intrinsic-size: auto 200px; }
 .lunowc .luf { padding: 6px 6px 8px; }
 .lunowc .lufin { flex-direction: column; gap: 6px; }
 .lunowc .lusm { width: 100%; aspect-ratio: 1; border: 2.5px solid var(--ink); overflow: hidden; }
@@ -960,17 +964,26 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
    information like the front: flat white, ink outlined, never shadowed: the name, the line, the luck-to-skill pips, the
    Race or Head-to-head tag and, on a Coming soon card, the sticker. Reduced motion: the back fades in over the front. */
 :is(.lupage, .news-playcard) .luflip { display: grid; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; text-align: left;
-  cursor: pointer; perspective: 1100px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; transform: none; }
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; transform: none; }
 :is(.lupage, .news-playcard) .luflip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.luflip .luin { display: grid; min-width: 0; transform-style: preserve-3d; transition: transform var(--lufm, 400ms) cubic-bezier(.4, 0, .2, 1); }
-.luflip.on .luin { transform: rotateY(180deg); }
-.luflip .luface { grid-area: 1 / 1; min-width: 0; box-sizing: border-box; background: #fff; border: 3px solid var(--ink); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.luflip .lub { transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; }
+/* (December 2026: a card is flat, no 3-D, perspective or backface rule, except while it turns (.lu3d, ui/lineup.js
+   turnCards, for the turn alone, .lu3t its transition): 127 cards each a 3-D scene, every drawing's part taking the
+   backface rule, made the lineup's scrolling stutter and the phone warm. At rest the face on show is the visibility
+   rule's below.) */
+.luflip .luin { display: grid; min-width: 0; }
+.luflip.lu3d { perspective: 1100px; }
+.luflip.lu3d .luin { transform-style: preserve-3d; }
+.luflip.lu3d.lu3t .luin { transition: transform var(--lufm, 400ms) cubic-bezier(.4, 0, .2, 1); }
+.luflip.lu3d.on .luin { transform: rotateY(180deg); }
+.luflip .luface { grid-area: 1 / 1; min-width: 0; box-sizing: border-box; background: #fff; border: 3px solid var(--ink); }
+.luflip.lu3d .luface { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.luflip .lub { display: flex; flex-direction: column; justify-content: center; }
+.luflip.lu3d .lub { transform: rotateY(180deg); }
 /* (November 2026: a front's tilted Coming soon sticker or Leaving tape, each with a transform of its own, showed through the
    back mirrored in WebKit, beside the back's own sticker. Each face is hidden outright from the turn's midpoint, the front
    as the card turns over and the back as it turns back, and its transformed parts take the face's backface rule too; the
    back says its status once, its own upright sticker.) */
-.luflip .luface * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.luflip.lu3d .luface * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .luflip .luf, .luflip .lub { transition: visibility 0s linear calc(var(--lufm, 400ms) / 2); }
 .luflip.on .luf, .luflip:not(.on) .lub { visibility: hidden; }
 .luflip .lufin, .luflip .lubin { display: flex; min-width: 0; }

@@ -21,6 +21,7 @@ import { triviaReady } from './games/trivia/rules.js';
 import { setWheelsConfig } from './games/wheels/rules.js';
 import { initViews, loadGameStyles } from './ui/views.js';
 import { SND, init as soundInit } from './audio/sound.js';
+import { init as musicInit } from './audio/music.js';
 import { connectQuiet, finishLogin, gateStart, hadAccount, redirectPending } from './net/accounts.js';
 import { connected, init as connectInit } from './net/connect.js';
 import { checkResume, freshVisit, openFind, resumable } from './net/matchmaking.js';
@@ -28,10 +29,10 @@ import { fetchReleases } from './net/releases.js';
 import { closeSeat, init as roomInit, joinCode, joinName, joinRoom, resumeOnline, setJoinCode, setJoinName } from './net/room.js';
 import { chunkFailed, devAct, devAudio, devError, devOpen, devPulse, init as trackingInit, quitOnBoot, takeTag } from './net/tracking.js';
 import { devShort, ownerLink } from './net/owner.js';
-import { clockTimer, commit, save, setClockTimer, setMenuNote, state } from './ui/app.js';
+import { app, clockTimer, commit, save, setClockTimer, setMenuNote, state } from './ui/app.js';
 import { loadSettings } from './net/settings.js';
 import { refreshNewsHistory, setNews } from './ui/news.js';
-import { setLineupCfg } from './ui/lineup.js';
+import { lineupOpen, patchLineupArt, setLineupCfg } from './ui/lineup.js';
 import { setTuneVersions, setTunes } from './core/tune.js';
 import { AI_CLOCK } from './core/ai.js';
 import { setAiWeights } from './core/aiw.js';
@@ -79,7 +80,7 @@ initViews(async t => {
 }, (t, e) => {
   const msg = String(e && e.message || e);
   if (!chunkFailed(msg)) devError('views', t + ': ' + msg);
-}, () => { if (state.screen === 'menu' || state.screen === 'news-history') render(); }, prepareData);
+}, types => { if (state.screen === 'menu' && lineupOpen && types && patchLineupArt(app, types)) return; if (state.screen === 'menu' || state.screen === 'news-history') render(); }, prepareData);
 bullseyeInit();
 echoInit();
 fingerInit();
@@ -94,6 +95,7 @@ inputInit();
 pongInit();
 SND.report = devAudio;                                      // (the sound's ups and downs, to the device's and match's logs)
 soundInit();
+musicInit();
 chaosInit();
 AI_CLOCK.now = () => performance.now();                      // the engine's computer keeps to its time budget here (the Hard computer, where the core runs it itself: Super Chaos)
 // The admin's settings (config/*: Mini-game Settings, the tuning cards, the Hard computer's weights), for the

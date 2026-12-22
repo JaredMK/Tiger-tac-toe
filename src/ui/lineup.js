@@ -28,7 +28,7 @@ import { makeRng } from '../core/random.js';
 import { requestPreview } from './views.js';
 import { INFO, SC_ONLY, TYPES, viewOf } from '../games/index.js';
 import { PLATFORM, clientInfo, haptic } from '../net/platform.js';
-import { isVault, nowReleases, outLineup, premiumVisible, releaseAt, releases, vaultOpen } from '../net/releases.js';
+import { isVault, nowReleases, outLineup, premiumVisible, releaseAt, releases, vaultPlay } from '../net/releases.js';
 import { esc } from './app.js';
 import { softName } from './board.js';
 import { rays } from './comic.js';
@@ -43,7 +43,7 @@ export const luState = lu;
 // The lists for this platform and client (an older app leaves out the games it does not have).
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };   // (this phone's own day)
 export const lineupNow = () => lineup(nowReleases(), PLATFORM, t => clientHas(clientInfo(), t), todayStr(), premiumVisible() ? outLineup : null);   // (out of lineup: shown once premium is)
-export const lineupCanPlay = t => TYPES.includes(t) && !SC_ONLY.includes(t) && (releasedOn(t, releases, PLATFORM) || soonOn(t, releases, PLATFORM) || (isVault(t) && vaultOpen())) && clientHas(clientInfo(), t);   // (out of lineup: a premium member's)
+export const lineupCanPlay = t => TYPES.includes(t) && !SC_ONLY.includes(t) && (releasedOn(t, releases, PLATFORM) || soonOn(t, releases, PLATFORM) || (isVault(t) && vaultPlay())) && clientHas(clientInfo(), t);   // (out of lineup: a premium member's or the admin's)
 const keysOf = L => L.now.map(t => 'r:' + t).concat(L.soon.map(t => 's:' + t), (L.leaving || []).map(t => 'l:' + t), (L.out || []).map(t => 'o:' + t));   // (a game newly flagged Leaving soon is NEW too)
 // Shown on the menu: once this device has finished a match.
 export const lineupShown = () => true;   // (December 2026, Jared: it waited for a match finished on this device, so a player logged in on a new phone or browser had none: now on every full menu; a first visit's menu has no top row, ui/screens/menu.js)
@@ -96,14 +96,49 @@ export function gameArt(t) {
 // (fitLineupArt, after each render and on a resize): a scaled drawing, never a picture, so it stays sharp at any size.
 export const ART_PX = 128;
 export const preview = t => { const a = gameArt(t); return a ? `<div class="sq luart" aria-hidden="true"><div class="thumb">${a}</div></div>` : `<div class="lumys" aria-hidden="true"><b>?</b></div>`; };
-export function fitLineupArt(root) {
+// Every box measured first, then every scale written (December 2026: a read after each write made the browser lay the
+// whole lineup out again per card, 120 layouts a render).
+export function fitLineupArt(root, only) {
   if (!root || !root.querySelectorAll) return;
-  for (const e of root.querySelectorAll('.lupage .sq.luart, .lucard .sq.luart, .news-game-art .sq.luart, .news-visual-art .sq.luart')) {
-    const box = e.parentElement, w = box ? box.clientWidth : 0;
-    if (w > 0) e.style.scale = String(Math.round((w / ART_PX) * 1000) / 1000);
-    if (box?.matches('.news-game-art, .news-visual-art')) fitWatch();
+  const els = only || [...root.querySelectorAll('.lupage .sq.luart, .lucard .sq.luart, .news-game-art .sq.luart, .news-visual-art .sq.luart')];
+  const lists = new Map();                                          // (a lineup list's cards are all one width: its first measured stands for all, so a card out of view is never laid out for it)
+  const ws = els.map(e => {
+    const ul = e.closest('.lupage ul');
+    if (ul && lists.has(ul)) return lists.get(ul);
+    const w = e.parentElement ? e.parentElement.clientWidth : 0;
+    if (ul && w > 0) lists.set(ul, w);
+    return w;
+  });
+  els.forEach((e, k) => {
+    const s = String(Math.round((ws[k] / ART_PX) * 1000) / 1000);
+    if (ws[k] > 0 && e.style.scale !== s) e.style.scale = s;
+    if (e.parentElement?.matches('.news-game-art, .news-visual-art')) fitWatch();
+  });
+  if (!only) fitLineupBacks(root);
+}
+// A game's view came in while the lineup is open (ui/views.js requestPreview): its cards' mystery art is swapped for the
+// drawing in place, nothing else redrawn (a whole redraw of the lineup's 120 cards for each view that arrived made it
+// stutter as it opened). False where a card cannot be patched (the caller draws the page again).
+export function patchLineupArt(root, types) {
+  const page = root && root.querySelector ? root.querySelector('.lupage') : null;
+  if (!page) return false;
+  const added = [];
+  for (const t of types) {
+    if (!gameArt(t)) continue;
+    for (const b of page.querySelectorAll('.luflip[data-lu]')) {
+      const key = b.dataset.lu;
+      if (key.slice(key.indexOf(':') + 1) !== t) continue;
+      const m = b.querySelector('.lumys');
+      if (!m) continue;
+      m.insertAdjacentHTML('afterend', preview(t));
+      const art = m.nextElementSibling;
+      m.remove();
+      b.closest('.mys')?.classList.remove('mys');
+      if (art && art.matches('.sq.luart')) added.push(art);
+    }
   }
-  fitLineupBacks(root);
+  if (added.length) fitLineupArt(page, added);
+  return true;
 }
 let fitOn = false;
 function fitWatch() {
@@ -149,10 +184,24 @@ export function flipCard(el) {
   flipped = flipped === key ? null : key;
   turnCards(root, flipped);
 }
+const stillOnly = () => { try { return !!(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
+// A card turning: 3-D for the turn alone (.lu3d: set first in the pose it stands in, unanimated; then .lu3t and the
+// turn), flat again once it has turned (comic.css). Reduced motion: the crossfade, never 3-D.
+function turnOne(b, me) {
+  try {
+    if (b.classList.contains('on') !== me && !stillOnly()) {
+      clearTimeout(b._lu3d);
+      if (!b.classList.contains('lu3d')) { b.classList.remove('lu3t'); b.classList.add('lu3d'); void b.offsetWidth; }
+      b.classList.add('lu3t');
+      b._lu3d = setTimeout(() => b.classList.remove('lu3d', 'lu3t'), Math.round(dur(LU_FLIP_MS, 'ui')) + 80);
+    }
+  } catch (e) { /* (no layout here: it just turns) */ }
+  b.classList.toggle('on', me);
+}
 export function turnCards(root, key) {
   for (const b of root.querySelectorAll('.luflip')) {
     const me = b.dataset.lu === key;
-    b.classList.toggle('on', me); b.setAttribute('aria-pressed', String(me));
+    turnOne(b, me); b.setAttribute('aria-pressed', String(me));
     const f = b.querySelector('.luf'), k = b.querySelector('.lub');
     if (f) { if (me) f.setAttribute('aria-hidden', 'true'); else f.removeAttribute('aria-hidden'); }
     if (k) { if (me) k.removeAttribute('aria-hidden'); else k.setAttribute('aria-hidden', 'true'); }
@@ -164,14 +213,16 @@ export function turnCards(root, key) {
 // that room shrinks its words (--lufs, to 0.72 at the least) rather than growing the card or cutting a word off.
 export function fitLineupBacks(root) {
   if (!root || !root.querySelectorAll) return;
+  const cards = [];
   for (const b of root.querySelectorAll('.lupage:not(.vtpage) .luflip:not(:has(+ .luplay))')) {
     const fi = b.querySelector('.luf > .lufin'), bi = b.querySelector('.lub > .lubin');
-    if (!fi || !bi) continue;
+    if (fi && bi) cards.push({ fi, bi });
+  }
+  for (const c of cards) if (c.bi.style.getPropertyValue('--lufs') !== '1') c.bi.style.setProperty('--lufs', '1');   // (all written, then all read: one layout)
+  const over = cards.filter(c => { c.h = Math.max(c.fi.offsetHeight, (c.bi.parentElement.clientHeight || 0) - 12); return c.h > 0 && c.bi.offsetHeight > c.h + 0.5; });
+  for (const c of over) {                                          // (only a back with too much to say shrinks, a step at a time)
     let s = 1;
-    bi.style.setProperty('--lufs', '1');
-    const h = Math.max(fi.offsetHeight, (bi.parentElement.clientHeight || 0) - 12);
-    if (!(h > 0)) continue;
-    while (bi.offsetHeight > h + 0.5 && s > 0.72) { s = Math.round((s - 0.04) * 100) / 100; bi.style.setProperty('--lufs', String(s)); }
+    while (c.bi.offsetHeight > c.h + 0.5 && s > 0.72) { s = Math.round((s - 0.04) * 100) / 100; c.bi.style.setProperty('--lufs', String(s)); }
   }
 }
 

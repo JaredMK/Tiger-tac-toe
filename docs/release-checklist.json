@@ -223,6 +223,11 @@
             "Play a whole square: it should usually take 3 to 6 of your turns.",
             "Check the board, Hold, Next, End turn and Drop all fit with no scrolling on your iPhone."
           ]
+        },
+        {
+          "id": "wall-race-wall-confirm",
+          "title": "Wall Race: wall preview and Place wall",
+          "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your colour shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640."
         }
       ]
     },
@@ -503,6 +508,16 @@
           "id": "premium-out-of-lineup-setups",
           "title": "Out of lineup games in mini-game pickers",
           "steps": "As a member, open Play Computer’s and Challenge a friend’s Mini-games sheet: the out-of-lineup game is in its own “Out of lineup ★ Premium” group, unticked until you pick it. Pick it and start a match or challenge: it can be dealt. As a free player it is not listed. Re-release the game and check it leaves the section and joins the normal list."
+        },
+        {
+          "id": "premium-out-of-lineup-playtest",
+          "title": "Out of lineup Playtest works for admins and members",
+          "steps": "With a game out of lineup, open Game lineup as the admin, flip its Out of lineup card and tap Playtest: a practice of that game starts, and Back returns to the card. Repeat as a premium member. As a free player Playtest still opens the Go premium card."
+        },
+        {
+          "id": "lineup-smooth-many-games",
+          "title": "Game lineup stays smooth with every game",
+          "steps": "On staging with all games released, open the Game lineup straight after launch, scroll to the bottom and back, and flip a few cards. It should scroll without stutter or cards jumping while previews load, and each card should flip cleanly."
         }
       ]
     },
@@ -548,6 +563,16 @@
           "id": "stats-current-lineup-after-soon-playtest",
           "title": "Stats · Coming Soon playtests stay out of lineup stats",
           "steps": "Mark a previously played game Coming Soon but not released. Confirm its card offers Playtest, while All mini-games stats still hides it until it joins the current lineup. Confirm current games remain sorted by win percentage."
+        },
+        {
+          "id": "music-chaos-bounce",
+          "title": "Background music (Chaos Bounce)",
+          "steps": "Tap once on the main menu and check the Chaos Bounce loop starts quietly under the game's sounds. Open a mini-game square: the drums drop out and the tune goes muffled and quieter; back on the board it opens up again, never restarting. Open Rhythm Tap or Echo: no music while in it. Settings → Music Off stops it and On brings it back; Sound Off silences it too; it stops when the app goes to the background."
+        },
+        {
+          "id": "heat-back-to-back-sound",
+          "title": "Back-to-back games: warmth and sound",
+          "steps": "With Music on, play 5 or more matches back to back (about 20 minutes). Note how warm the phone gets and whether sounds or music go late, crackly or out of step. Repeat with Music off. Then check Settings > Battery for Tic Tac Chaos's share. Echo's pad tones should still sound right."
         }
       ]
     },
@@ -785,6 +810,11 @@
           "id": "brick-break-shared-wall-tile-only",
           "title": "Brick Break shared-wall board tile",
           "steps": "Break one target on a Shared wall and return to the board. Check the brick field is centered, the extra side tally is gone and the broken target has a dashed outline."
+        },
+        {
+          "id": "wtiles-board-steady",
+          "title": "Word Tiles board stays still",
+          "steps": "In Word Tiles, pick a rack tile and lay it on the board several times, zoomed in and out. The board must not shake or flicker; only the tile lands. Clear, swap and play a word still work."
         }
       ]
     },
@@ -860,6 +890,36 @@
             "Sign in on staging: Premium shows in Settings and checkout works while Premium is Hidden.",
             "Check the account has no admin page access and no admin-only games.",
             "Accounts made by the old script still have admin: remove that claim or use fresh accounts."
+          ]
+        },
+        {
+          "id": "early-premium-held",
+          "title": "Early-account free Premium is held until switched on",
+          "steps": [
+            "Admin page, Settings, Premium: Free Premium for early accounts reads Held.",
+            "Make a new email account on staging: it gets no Premium (no PRO tag, not listed under Members as Early account).",
+            "Accounts already granted on staging keep their Premium.",
+            "Turn it to Giving, sign in again with that new account: it now gets Premium for life. Turn it back to Held afterwards."
+          ]
+        },
+        {
+          "id": "pint-cut-short-counts",
+          "title": "Split It: a hold cut short counts as the try",
+          "steps": [
+            "Admin Test play Split It. Hold to drink, then slide the finger off the game area while still holding.",
+            "The drink stops where it got to and is judged as a try (Too little, Split or Too much); the turn passes, no free retry.",
+            "Do the same but switch apps mid-hold: on return the hold has gone in as a try.",
+            "A normal hold and release still works as before."
+          ]
+        },
+        {
+          "id": "redlight-silent-no-shadow",
+          "title": "Red Light: no warning rumble when the wake shadow is off",
+          "steps": [
+            "Admin, Red Light Green Light: set Wake shadow strength to 0, Save, Test play.",
+            "Walk until the eyes open: no rising rumble or darkening before it; the eyes-open sound still plays.",
+            "Set it back to 100: the rumble and the shadow return before the eyes open.",
+            "Online at 0: the other phone's replay of a turn plays no rumble either."
           ]
         }
       ]

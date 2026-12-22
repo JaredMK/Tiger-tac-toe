@@ -4,6 +4,7 @@
 // net/platform.js) and, logged in, on the account (prefs/{uid}: sound 'on'|'off', vol 0-100, anim, vib true|false;
 // net/accounts.js), whose value wins when it says something; a setting the account lacks gets this device's.
 import { SND } from '../audio/sound.js';
+import { musicOn, setMusicOn } from '../audio/music.js';
 import { ANIM } from '../core/timer.js';
 import { acct, isPremium, loggedIn, savePref } from '../net/accounts.js';
 import { markedMine } from '../net/owner.js';
@@ -31,6 +32,7 @@ export function settingsBody(o) {
   const device = markLine(o);
   const help = `<div class="sethelp">${o && o.report ? `<button class="setquiet" type="button" data-act="${o.reportAct || 'set-report'}">Report a problem</button>` : ''}<a class="setquiet" href="${supportHref()}" aria-label="Contact support by email">Contact support</a></div>`;
   return `<div class="settings">${row('Sound', pick('set-sound', 'on', !SND.muted, 'On') + pick('set-sound', 'off', SND.muted, 'Off'))}
+    ${row('Music', pick('set-music', 'on', musicOn, 'On') + pick('set-music', 'off', !musicOn, 'Off'))}
     ${row('Volume', `<input id="setvol" class="setvol" type="range" min="0" max="100" step="5" value="${volPct()}" aria-label="Volume"${SND.muted ? ' disabled' : ''}><b class="volnum" aria-hidden="true">${volPct()}</b>`, 'vol')}
     ${row('Animation', pick('anim-set', 'normal', ANIM.mode !== 'speed', 'Normal') + pick('anim-set', 'speed', ANIM.mode === 'speed', 'Speed'))}
     ${canVibrate() ? row('Vibration', pick('set-vib', 'on', vibOn, 'On') + pick('set-vib', 'off', !vibOn, 'Off')) : ''}
@@ -64,6 +66,11 @@ export function setSound(on, fromAccount) {
   if (!fromAccount) savePref('sound', on ? 'on' : 'off');
   render();
 }
+export function setMusic(on, fromAccount) {
+  setMusicOn(on);
+  if (!fromAccount) savePref('music', on ? 'on' : 'off');
+  render();
+}
 export function setVolume(pct, fromAccount, save) {
   SND.setVolume(pct);
   if (!fromAccount && save) savePref('vol', volPct());
@@ -82,6 +89,7 @@ export function applyAccountPrefs(p) {
   p = p && typeof p === 'object' ? p : {};
   if (p.anim === 'normal' || p.anim === 'speed') { if (p.anim !== ANIM.mode) setPace(p.anim, true); } else savePref('anim', ANIM.mode === 'speed' ? 'speed' : 'normal');
   if (p.sound === 'on' || p.sound === 'off') { if ((p.sound === 'off') !== SND.muted) setSound(p.sound === 'on', true); } else savePref('sound', SND.muted ? 'off' : 'on');
+  if (p.music === 'on' || p.music === 'off') { if ((p.music === 'on') !== musicOn) setMusic(p.music === 'on', true); } else savePref('music', musicOn ? 'on' : 'off');
   if (Number.isInteger(p.vol) && p.vol >= 0 && p.vol <= 100) { if (p.vol !== volPct()) setVolume(p.vol, true); } else savePref('vol', volPct());
   if (typeof p.vib === 'boolean') { if (p.vib !== vibOn) setVibration(p.vib, true); } else savePref('vib', vibOn);
   if ((p.lb !== false) !== lbShown) { lbShown = p.lb !== false; render(); }   // (the leaderboard: written by the server alone, lbShow)

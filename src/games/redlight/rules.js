@@ -114,6 +114,7 @@ export function randomMove(mini, p, rng) {
   return { times: [0, Math.round(redCfg(mini).min * (0.75 + 0.25 * needRng(rng)()))] };
 }
 export function moveFlash(m, p, range, bjFrom, mini, flash) {
-  if (mini.last) flash.redlight = { ...mini.last };
+  // `sh`: the square's wake shadow (%), so a replay knows to stay silent before the eyes open at 0.
+  if (mini.last) flash.redlight = { ...mini.last, sh: tune(mini).wakeShadow };
 }
 export function flashMs(f, winLen, won) { return f.redlight ? f.redlight.end + RED_SHOW + (won ? 400 : 0) : 0; }

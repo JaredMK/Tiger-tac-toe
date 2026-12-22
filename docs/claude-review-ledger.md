@@ -70,4 +70,8 @@ Pre-Codex (`162f88d`..`5b76e4e`, Claude's own): premium foundation, weekly votes
 - D2: applyVotes now settles a week only once `features/premium` is launched.
 - D3: `releases` dropped from copy-settings `PATHS`. Compare environments can still copy a release switch if an admin ticks it by hand.
 - D4: sandbox accounts get `premiumTester` (Premium visible, checkout while hidden), never admin. Accounts made earlier still carry admin until removed.
+- D6: Jared will decide after launch how early players earn free Premium (referral of friends who join was suggested; rewarding App Store ratings breaks Apple's 3.2.2). The early grant is held behind `admin/config/premium/early` (off), on staging and production.
+- D7: a Split It hold cut short (finger off the game, app interrupted) counts as the try at the level reached; no free retry (`pint/view.js` `cancelHold`).
+- D8: Shape Split keeps Redraw / Use cut for a missed or lopsided (20/80 or worse) cut; no change (Jared, Keep as is).
+- D9: Red Light's warning rumble (`rlRise`) is silent when the wake shadow is 0; the eyes-open sound stays; the server's early wake cue is unchanged (`redlight/view.js` `cues`, the flash's `sh`).
 - D5: promoted IAP and offer codes stay off in App Store Connect (no code change).

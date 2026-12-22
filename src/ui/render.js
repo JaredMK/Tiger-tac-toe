@@ -1,4 +1,5 @@
 // Rendering: everything drawn from state, kept in place (no element is replaced when it need not be).
+import { musicSync } from '../audio/music.js';
 import { settleTurn } from '../core/board.js';
 import { syncFriendSearch } from '../net/social.js';
 import { room, net } from '../net/room.js';
@@ -74,6 +75,7 @@ export function render() {
       try { renderNow(); renderFails = 0; } catch (e2) { renderFails++; fallback(e2); }
     } else fallback(e);
   } finally { rendering = 0; }
+  try { musicSync(); } catch (e) { /* (the music follows the screen: never what breaks a render) */ }   // board or square (audio/music.js)
   try { liveNote(); } catch (e) { /* (the live layer is a nicety: never what breaks a render) */ }   // this phone's open square, for the other side (net/live.js)
 }
 function fallback(e) {
@@ -107,7 +109,7 @@ function renderNow() {
   else {
     const fresh = document.createElement('div');
     fresh.innerHTML = html;
-    graft(app, fresh, boards.map(([sel, old]) => [old, fresh.querySelector(sel)]).filter(([old, now]) => now && sameShape(old, now) && sameChain(old, now, app, fresh)));
+    graft(app, fresh, boards.map(([sel, old]) => [old, fresh.querySelector(sel), sel]).filter(([old, now, sel]) => now && (PATCH_BOARDS.has(sel) || sameShape(old, now)) && sameChain(old, now, app, fresh)).map(([old, now, sel]) => { if (PATCH_BOARDS.has(sel)) patched.add(old); return [old, now]; }));
   }
   swapRun(sp);
   zoomRun(zp);                                                // the zoom starts (or, on a redraw part way through, carries on: never starts again)
@@ -136,7 +138,21 @@ function renderNow() {
 // Boards kept across a re-render of the same screen: their cells take the new classes and labels, but
 // the elements stay, so only a cell that changed repaints (rebuilding the whole Hex board on a tap made
 // phones blank part of it for a frame) and a running animation runs on (the Find Match hop).
-const KEEP_BOARDS = ['.hexboard', '.searching .spinner', '.vsintro', '.hdr .tbar', '.g-brl', '.vtpage'];   // (the weekly vote's page: a vote changes words and classes alone, so its scroller is never made anew and stays where it was scrolled, Jared, December 2026) (the turn bar: its bounce runs on through re-renders; Barrel Launch: its canvas stays through a redraw, never made anew mid-shot)   // (the searching hop: re-rendered every few seconds, it would restart and hitch)
+const KEEP_BOARDS = ['.hexboard', '.searching .spinner', '.vsintro', '.hdr .tbar', '.g-brl', '.vtpage', '.wtbw'];   // (the weekly vote's page: a vote changes words and classes alone, so its scroller is never made anew and stays where it was scrolled, Jared, December 2026) (the turn bar: its bounce runs on through re-renders; Barrel Launch: its canvas stays through a redraw, never made anew mid-shot)   // (the searching hop: re-rendered every few seconds, it would restart and hitch)
+// Kept even when their cells change shape: only the cells that changed are made anew (Word Tiles' board: a tile laid
+// rebuilt all 121 squares and the board's size containers, and on a phone the whole board shook for a frame, Jared,
+// December 2026).
+const PATCH_BOARDS = new Set(['.wtbw']);
+const patched = new WeakSet();
+const onlyEls = e => [...e.childNodes].every(c => c.nodeType === 1 || (c.nodeType === 3 && !c.textContent.trim()));
+function patchNode(a, b, depth) {
+  if (sameShape(a, b)) return syncNode(a, b);
+  if (depth <= 0 || a.tagName !== b.tagName || !onlyEls(a) || !onlyEls(b)) return a.replaceWith(b);
+  syncAttrs(a, b);
+  const ac = [...a.children], bc = [...b.children];
+  bc.forEach((c, k) => (k < ac.length ? patchNode(ac[k], c, depth - 1) : a.appendChild(c)));
+  for (let k = bc.length; k < ac.length; k++) ac[k].remove();
+}
 function sameShape(a, b) {
   if (a.tagName !== b.tagName || a.children.length !== b.children.length) return false;
   for (let k = 0; k < a.children.length; k++) if (!sameShape(a.children[k], b.children[k])) return false;
@@ -175,7 +191,7 @@ function graft(oldP, newP, pairs) {
     if (!s) { oldP.insertBefore(nc, at); continue; }
     const [oc, inner] = s;
     if (oc !== at) oldP.insertBefore(oc, at);                   // two boards the other way round: moved
-    if (inner.some(([old]) => old === oc)) syncNode(oc, nc);
+    if (inner.some(([old]) => old === oc)) { if (patched.has(oc)) patchNode(oc, nc, 2); else syncNode(oc, nc); }
     else { syncAttrs(oc, nc); graft(oc, nc, inner); }
     at = oc.nextSibling;
   }

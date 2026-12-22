@@ -39,8 +39,10 @@ export function loadViews(types, preview = false) {
 
 export const squareTypes = squares => (squares || []).map(s => s?.mini?.type);
 
-const previews = new Set();
+const previews = new Set(), arrived = new Set();
 let frame = null;
+// The previews that came in since the last frame go to the page together, once a frame (redraw(types)): an open
+// Game lineup patches those cards in place (ui/lineup.js patchLineupArt) instead of drawing its 120 cards again.
 export function requestPreview(type) {
   if (!redraw || previews.has(type)) return;
   const wait = loadViews([type], true);
@@ -48,7 +50,9 @@ export function requestPreview(type) {
   previews.add(type);
   wait.then(() => {
     previews.delete(type);
-    if (frame == null && GAMES[type].view) frame = requestAnimationFrame(() => { frame = null; redraw(); });
+    if (!GAMES[type].view) return;
+    arrived.add(type);
+    if (frame == null) frame = requestAnimationFrame(() => { frame = null; const ts = [...arrived]; arrived.clear(); redraw(ts); });
   });
 }
 
