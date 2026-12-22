@@ -495,10 +495,10 @@ export function init() {
       setAdvOpen(false);
       if (!loggedIn()) { needAccount('host'); return; }
       guardNew(() => hostRoom(null, false, challengeKind));
-    } else if (act === 'host-share' || act === 'host-copy') {   // Challenge a friend's invite: the room opens (its code drawn here at once) and the invite goes in the same tap
+    } else if (act === 'host-share') {   // Challenge a friend's Invite someone new: the room opens (its code drawn here at once) and the invite goes in the same tap
       setAdvOpen(false);
       if (!loggedIn()) { needAccount('host'); return; }
-      guardNew(() => { hostRoom(null, false, challengeKind); if (state.online && state.online.code) (act === 'host-share' ? shareRoom : copyInvite)(); });
+      guardNew(() => { hostRoom(null, false, challengeKind); if (state.online && state.online.code) shareRoom(); });
     } else if (act === 'share-result') {          // the win screen: the result card, through the share sheet (ui/sharecard.js)
       shareResult();
     } else if (act === 'host-retry') {

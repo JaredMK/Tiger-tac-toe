@@ -157,6 +157,14 @@
           ]
         },
         {
+          "id": "your-challenge-friend",
+          "title": "Challenge a friend",
+          "steps": "Open Play Human, Challenge a friend. Check the page makes sense without help, then tap Invite someone new on the iPhone and see that the share sheet opens with the link and code.",
+          "covers": [
+            "challenge-friend-clearer"
+          ]
+        },
+        {
           "id": "your-profile",
           "title": "Profile, stats and leaderboard",
           "steps": "Open your profile, Stats, Game History and the leaderboard. Judge the layout, the PRO badges and the X or O shown beside each opponent.",
@@ -891,9 +899,10 @@
           "steps": "Open Challenge a friend and verify mini-game selection follows search, quick friends, code invite and sent challenges. Open the selector and confirm selections still control challenge eligibility.",
           "who": "claude",
           "verified": {
-            "status": "checked",
+            "status": "replaced",
             "on": "2026-12-22",
-            "how": "Screen tests pass for the order, the search and clearing it on exit."
+            "how": "Covered by the newer Challenge a friend layout, which has a different order.",
+            "by": "your-challenge-friend"
           }
         },
         {
@@ -902,9 +911,10 @@
           "steps": "Check username search is above quick friend choices and explains finding someone outside the friend list. Search a username, send/add as appropriate and challenge a quick friend. Check small phone layout.",
           "who": "claude",
           "verified": {
-            "status": "checked",
+            "status": "replaced",
             "on": "2026-12-22",
-            "how": "Screen tests pass for the order, the search and clearing it on exit."
+            "how": "Covered by the newer Challenge a friend layout, which has a different order.",
+            "by": "your-challenge-friend"
           }
         },
         {
@@ -917,6 +927,16 @@
             "on": "2026-12-22",
             "how": "Screen tests pass for the order, the search and clearing it on exit."
           }
+        },
+        {
+          "id": "challenge-friend-clearer",
+          "title": "Challenge a friend: clearer layout",
+          "steps": [
+            "Open Play Human, Challenge a friend. From the top: Games to draw from, your friends, Search by username, then Invite someone new. Only Challenge is yellow.",
+            "Tap Games to draw from and leave fewer than 9 games on: Challenge and Invite someone new grey out and the line says Pick at least 9.",
+            "On the iPhone, tap Invite someone new. The share sheet opens with a link and a code. Judge whether the page now makes sense without help."
+          ],
+          "who": "you"
         }
       ]
     },

@@ -58,7 +58,7 @@ test('daily only: no Live or Daily on Play Human, Challenge a friend sends a dai
   assert.doesNotMatch(h, /so-kind|<b>Live<\/b>/);
   const f = V.renderFriend();
   assert.doesNotMatch(f, /A day a move|starts when your friend joins/, 'the terms are said once the challenge is sent');
-  assert.match(f, /id="sosearch"[\s\S]*<span>Friends<\/span>[\s\S]*Sam[\s\S]*Or invite with a code/, 'search, friends, then the code');
+  assert.match(f, /Games to draw from[\s\S]*>Friends<\/h3>[\s\S]*Sam[\s\S]*id="sosearch"[\s\S]*Invite someone new/, 'the games, friends, the search, then the invite');
   assert.doesNotMatch(f, /5 minutes/);
   assert.match(f, /data-act="so-ch"[^>]*>Challenge</);
   S.setSocial({ chIn: { x: { from: 'u9', name: 'Kim', at: T, exp: T + 70 * H, kind: 'daily' } } });

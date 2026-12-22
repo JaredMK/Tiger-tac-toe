@@ -45,8 +45,8 @@ test('Challenge a friend, signed in: the search, the friend requests, the sent o
   signIn(); seed();
   const html = V.renderFriend();
   assert.match(html, /id="sosearch"/);
-  assert.match(html, /Find someone else/);
-  assert.match(html, /Search by username to challenge someone outside your friends list\./);
+  assert.match(html, /Search by username/);
+  assert.match(html, /<h3 class="mkh">Sent<\/h3>[^]*Priya[^]*data-act="so-cancel"/, 'the challenges sent, with Cancel');
   assert.doesNotMatch(html, /challenges you/, 'the challenges to answer are on Active Games (December 2026)');
   const games = renderGames();
   assert.match(games, /<span>Challenges<\/span>[\s\S]*Alex<\/button><small class="sosub">challenges you/);
@@ -62,7 +62,8 @@ test('Challenge a friend, signed in: the search, the friend requests, the sent o
   assert.doesNotMatch(html, /Sam<\/button><small class="sosub">waiting/, 'a declined one is not waiting');
   for (const a of ['so-cancel', 'so-ch']) assert.ok(acts(html).includes(a), a);
   for (const a of ['host', 'join-go', 'same-go']) assert.ok(!acts(html).includes(a), a + ': on Play Human, not here');
-  assert.ok(html.indexOf('id="sosearch"') > 0 && html.indexOf('id="sosearch"') < html.indexOf('<span>Friends</span>') && html.indexOf('<span>Friends</span>') < html.indexOf('<span>Sent</span>') && html.indexOf('<span>Sent</span>') < html.indexOf('data-act="adv"'), 'search, quick friends and sent challenges precede mini-games');
+  const at = ['data-act="adv"', '>Friends</h3>', 'id="sosearch"', 'data-act="host-share"', '>Sent</h3>'].map(s => html.indexOf(s));
+  assert.ok(at[0] > 0 && at.every((n, k) => !k || n > at[k - 1]), 'the games to draw from, friends, the search, the invite, the challenges sent');
 });
 
 test('the search: nothing under two letters; results with Challenge and Add, or Friend / Requested', () => {

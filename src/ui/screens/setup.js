@@ -234,7 +234,7 @@ export function tplAct(act, el) {
 // A checklist box: the game, ticked from the map in use (gmap: Play Computer's checklist, or the friend set).
 const chkOf = G => t => `<label class="chk${G[t] ? '' : ' off'}${dealable(t) ? '' : ' wait'}" title="${dealable(t) ? '' : `Loading its ${t === 'trivia' ? 'questions' : 'physics'}… (needs a connection the first time)`}"><input type="checkbox" data-t="${t}"${G[t] ? ' checked' : ''}>${gameIcon(t)}<span>${INFO[t].name.replace(/\//g, '/<wbr>')}</span>${testBadge(t)}${dealable(t) ? '' : '<i class="tst wait">Loading</i>'}${qBtn(t, 'sm')}</label>`;
 // Challenge a friend's Mini-games row (ui/screens/social.js): the friend set's summary, its sheet behind it.
-export function friendGamesRow() { const G = gmap(), VT = setupTypes(); return gamesPanel(VT, VT.filter(t => G[t]).length, chkOf(G)); }
+export function friendGamesRow() { const G = gmap(), VT = setupTypes(); return gamesPanel(VT, VT.filter(t => G[t]).length, chkOf(G), 'Games to draw from'); }
 // How many mini-games are on: "All", or "x/N".
 export const gamesCount = (on, n) => (on === n ? 'All' : `${on}/${n}`);
 // The summary the setup's Mini-games row shows (December 2026): "All 17", or "5 of 17".
@@ -246,8 +246,8 @@ export const gamesSummary = (on, n) => (on === n ? `All ${n}` : `${on} of ${n}`)
 // the same data-act as the row, setAdvOpen in ui/input.js), the templates at the top (an admin's), Select / Deselect all
 // and the checklist below, scrolling within the sheet. It slides up once, as it opens (`sheetAt`, its animations anchored there: ui/fx.js anchorFx), never on a redraw.
 let sheetHtml = '', sheetWas = false, sheetAt = 0;
-function gamesPanel(VT, on, chk) {
-  const row = `<button class="adv-h gsum" data-act="adv" aria-haspopup="dialog" aria-expanded="${advOpen}"><span>Mini-games</span><small>${gamesSummary(on, VT.length)}</small><i class="chev">${CHEV}</i></button>`;
+function gamesPanel(VT, on, chk, label = 'Mini-games') {
+  const row = `<button class="adv-h gsum" data-act="adv" aria-haspopup="dialog" aria-expanded="${advOpen}"><span>${label}</span><small>${gamesSummary(on, VT.length)}</small><i class="chev">${CHEV}</i></button>`;
   if (advOpen && !sheetWas) sheetAt = performance.now();
   sheetWas = advOpen;
   const kind = state.screen === 'friend' ? 'friend-scr' : isHost() ? 'hostset' : state.setup.vs === 'cpu' ? 'cpuset' : 'sameset';   // (the screen's own classes on the sheet's root, display: contents: the checklist keeps the screen's look)
