@@ -110,6 +110,14 @@
             "walkthroughs-from-web",
             "walkthroughs-offline"
           ]
+        },
+        {
+          "id": "your-pizza-chef",
+          "title": "Pizza Chef",
+          "steps": "Cut a few pizzas in Test play. Judge the chef's speed, how easy it is to aim an even slice, the points, and whether 8 slices is the right default (4, 6 and 12 are on its admin page).",
+          "covers": [
+            "pizza-chef-new-game"
+          ]
         }
       ]
     },
@@ -842,6 +850,18 @@
             "on": "2026-12-22",
             "how": "Measured in a browser from 360 to 430 px wide."
           }
+        },
+        {
+          "id": "pizza-chef-new-game",
+          "title": "New game: Pizza Chef",
+          "steps": [
+            "In Admin, Games, Pizza Chef, tap Test play, then Start. The chef runs round the pizza with a line where he will cut.",
+            "Tap anywhere: he cuts straight through the middle, comes out on the far side and runs back the other way. After four cuts the slices part, each marked with how much bigger or smaller than even it is.",
+            "Judge the chef's speed, whether you can aim at an even slice, and whether 94%, 88% and 80% even are fair marks for 5, 3 and 1 points.",
+            "Watch the computer's pizza play back.",
+            "On its admin page, set Slices to 4, 6 and 12 and try each."
+          ],
+          "who": "you"
         }
       ]
     },

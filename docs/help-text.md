@@ -611,6 +611,12 @@ Play: Tap left or right to flip. One ball per turn.
 Win: Light every target first.
 Lineup card: Tap left or right to flip. One ball a turn. Light every target first.
 
+## Pizza Chef [pizza]
+Category: More skill
+Play: Cut the pizza into {slices} even slices. The chef runs round it, and the line shows where he will cut. Tap to stop him: he cuts straight through the middle, then runs back the other way. {cutsText}. The more even the slices, the more points: up to {p1}.
+Win: First to {goal} points.{evenText}
+Lineup card: The chef runs round the pizza. Stop him to cut right across. The more even your slices, the more you score.
+
 ## Point Roll [proll]
 Category: More luck
 Play: Pick a number from 2 to 12, but not 7. The dice roll until they make your number or a 7. Your number first: you score its points. A 7 first: nothing. Rarer numbers are worth more.
