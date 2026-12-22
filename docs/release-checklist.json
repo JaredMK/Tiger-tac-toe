@@ -533,6 +533,11 @@
           "id": "lineup-flip-no-pop",
           "title": "Lineup card flip turns all the way",
           "steps": "Flip several Game lineup cards over and back. The back should turn into view smoothly past the halfway point, with no blank moment and no jump into place; Playtest fades in as the card lands. Check a Weekly vote card flips the same way."
+        },
+        {
+          "id": "lineup-sticker-whole",
+          "title": "New release sticker shown whole on a flipped card",
+          "steps": "Open Game lineup and flip a card marked New release (and one marked Leaving, if any). The tilted green or red sticker on the back should be whole, with no white edge cutting its bottom, and fully above Playtest on a small phone (the words shrink a little to make room)."
         }
       ]
     },

@@ -1023,6 +1023,8 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 :is(.lunowc, .news-playcard, .vtcard) .luflip:has(+ .luplay) .luin { position: relative; }
 :is(.lunowc, .news-playcard, .vtcard) .luflip:has(+ .luplay) .lub { position: absolute; inset: 0; padding-bottom: 55px; }
 :is(.lunowc, .news-playcard, .vtcard) .luflip:has(+ .luplay) .lubin { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
+/* (December 2026: the box scrolls, so it clips: room under and beside its last line for a tilted sticker's corners, New release's and Leaving's.) */
+:is(.lunowc, .news-playcard, .vtcard) .luflip:has(+ .luplay) .lubin { padding: 0 4px 7px 3px; margin: 0 -4px 0 -3px; }
 :is(.lunowc, .news-playcard, .vtcard) > .luplay.btn { position: absolute; inset: auto 8px 7px; width: auto; min-height: 44px; margin: 0; padding: 4px; color: var(--ink);
   background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; font: 400 17px/1.1 'Bangers', sans-serif; box-shadow: none; transform: none; visibility: hidden; }
 :is(.lunowc, .news-playcard, .vtcard) > .luplay.btn { opacity: 0; }

@@ -214,15 +214,18 @@ export function turnCards(root, key) {
 export function fitLineupBacks(root) {
   if (!root || !root.querySelectorAll) return;
   const cards = [];
-  for (const b of root.querySelectorAll('.lupage:not(.vtpage) .luflip:not(:has(+ .luplay))')) {
+  for (const b of root.querySelectorAll('.lupage:not(.vtpage) .luflip')) {
     const fi = b.querySelector('.luf > .lufin'), bi = b.querySelector('.lub > .lubin');
-    if (fi && bi) cards.push({ fi, bi });
+    // (a card with Playtest under it: its back's box scrolls above the button, so what must fit is the box's own height:
+    // December 2026, a New release sticker sat out of sight under Playtest at 360px)
+    if (fi && bi) cards.push({ fi, bi, box: !!(b.nextElementSibling && b.nextElementSibling.classList && b.nextElementSibling.classList.contains('luplay')) });
   }
   for (const c of cards) if (c.bi.style.getPropertyValue('--lufs') !== '1') c.bi.style.setProperty('--lufs', '1');   // (all written, then all read: one layout)
-  const over = cards.filter(c => { c.h = Math.max(c.fi.offsetHeight, (c.bi.parentElement.clientHeight || 0) - 12); return c.h > 0 && c.bi.offsetHeight > c.h + 0.5; });
+  const tall = c => c.box ? c.bi.scrollHeight > c.bi.clientHeight + 0.5 : c.bi.offsetHeight > c.h + 0.5;
+  const over = cards.filter(c => { c.h = c.box ? c.bi.clientHeight : Math.max(c.fi.offsetHeight, (c.bi.parentElement.clientHeight || 0) - 12); return c.h > 0 && tall(c); });
   for (const c of over) {                                          // (only a back with too much to say shrinks, a step at a time)
     let s = 1;
-    while (c.bi.offsetHeight > c.h + 0.5 && s > 0.72) { s = Math.round((s - 0.04) * 100) / 100; c.bi.style.setProperty('--lufs', String(s)); }
+    while (tall(c) && s > 0.72) { s = Math.round((s - 0.04) * 100) / 100; c.bi.style.setProperty('--lufs', String(s)); }
   }
 }
 
