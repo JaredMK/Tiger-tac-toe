@@ -11,7 +11,8 @@ import { chatOn } from '../net/chat.js';
 import { rx } from '../net/reactions.js';
 import { blocked, leaveLoses, lockMine, mySide, pinned, remoteTurn } from '../net/room.js';
 import { N, esc, isYou, menuOpen, menuStep, state, waitsOn , viewer } from './app.js';
-import { CHEV, toon } from './art.js';
+import { toon } from './art.js';
+import { hashD } from './hash.js';
 import { attPinned } from './attention.js';
 import { scJointFrame, scWaiting } from './chaos.js';
 import { waitBand } from './board.js';
@@ -67,14 +68,14 @@ export function renderMini(sq, review, popup) {
   const repl = !popup && !review && !view && rep && rep.sq === state.zoom && (rep.by === 'X' || rep.by === 'O') ? rep.by : null;   // someone else's move replaying here (Classic): framed in their colour, a REPLAY tag in the title (December 2026)
   if (repl) sub = `<span class="repltag ${repl}">${REPLAY_ICON}Replay</span>${sub && !/Waiting for/.test(sub) ? ' ' + sub : ''}`;   // (whose move it is: the turn bubble over it says so)
   const back = popup ? `<span class="back rtag ${turn}" aria-hidden="true">${REPLAY_ICON}</span>`
-    : review ? `<button class="back" data-act="${reviewCtx.mback}" aria-label="Back to the final board">${CHEV}Board</button>`
-    : `<button class="back${state.practice || (!f && !d && ((mini.type === 'trivia' && lockMine()) || attPinned() || fingPinned() || (FINGER_TYPES.includes(mini.type) && lockMine()))) ? ' gone' : ''}" data-act="back" aria-label="Back to the board"${f || d || lockMine() || cpuTurn() || pinned() || repActive() ? ' disabled' : ''}>${CHEV}Board</button>`;
+    : review ? `<button class="back" data-act="${reviewCtx.mback}" aria-label="Back to the final board">${boardBack()}</button>`
+    : `<button class="back${state.practice || (!f && !d && ((mini.type === 'trivia' && lockMine()) || attPinned() || fingPinned() || (FINGER_TYPES.includes(mini.type) && lockMine()))) ? ' gone' : ''}" data-act="back" aria-label="Back to the board"${f || d || lockMine() || cpuTurn() || pinned() || repActive() ? ' disabled' : ''}>${boardBack()}</button>`;
   const wb = state.sc && !popup && !review && !view && !f && !d ? waitBand(null) : { on: false, html: '' };   // Super Chaos: waiting in the square (a shot or a spin locked in), the board's own band over the game
   const mine = !popup && !review && !view && !repl ? myColourNow(true) : null;   // your turn: the game's page framed in your colour
   const banner = popup ? `<div class="repban ${turn}" role="status">${REPLAY_ICON}<span>${joint ? 'Both moves' : `<b>${N(turn)}</b>'s move`} — replay</span></div>` : '';   // Super Chaos's replay: whose move it is, in their colour, on the pop-up's edge (the whole pop-up: a tap skips to its end)
   return `<main class="scr mini${popup ? ` screplay rep-${turn}` : ''}${repl ? ` repl rep-${repl}` : ''}"${popup ? ` role="dialog" aria-label="${esc(playerName(state, turn))}'s move — replay"` : ''}>${popup ? banner : netBar()}
     <div class="bar${view && sq.owner ? ' won won-' + sq.owner : ''}" role="${view ? 'status' : 'presentation'}">${back}
-      <div class="ttl"><b${info.name.length > 14 ? ' class="long"' : ''}>${info.name}</b><small${view ? ' class="won"' : ''}>${sub}</small></div>${qBtn(mini.type)}</div>
+      <div class="ttl" style="--n:${info.name.replace(/&\w+;/g, '&').length}"><b>${info.name}</b><small${view ? ' class="won"' : ''}>${sub}</small></div>${qBtn(mini.type)}</div>
     <div class="gwrap${mine ? ` mine mine-${mine}` : ''}"${f ? fxAttr(fxAt('move', f), 'm') : fxAttr(d ? fxAt('back', d) : null)}>${g}</div>${wb.html}${f ? renderFlash(f) : ''}${repSkipBtn() || (joint ? '<button class="rskip late" data-act="rep-skip" aria-label="Skip the replay">Skip</button>' : '')}${popup ? '' : pauseMenu()}</main>`;   // the move's animations count from the move
 }
 // Classic online never waits on this phone's own move: from the tap, through its play here (a physics shot's local
@@ -83,6 +84,8 @@ export function renderMini(sq, review, popup) {
 // is awaited through waitLine (ui/app.js: the other side alone); a view that still words it itself is held to it here.
 const OWN_WAIT = /Waiting for <b class="([XO])">(?:(?!<\/b>)[\s\S])*<\/b>…|Sending your (?:move|run|go|attempt)…/g;
 export const noOwnWait = html => (html ? html.replace(OWN_WAIT, (m, p) => (p && waitsOn(p) && !isDailyMatch() ? m : '')) : html);
+// Back to the board: the back arrow beside a small # board with a mark of each player's (no word: the title is the big text of this bar).
+export const boardBack = () => `<span class="bback" aria-hidden="true"><svg class="bba" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12H3M9.5 5 2.8 12l6.7 7"/></svg><svg class="bbh" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-linecap="round"><path d="${hashD()}" stroke-width="24"/><path d="M128 128l44 44M172 128l-44 44" stroke-width="26"/><circle cx="248" cy="52" r="25" stroke-width="22"/></svg></span>`;
 export const REPLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>';
 // The in-game menu (December 2026 layout): Resume, Back to active games (the match left as it is: a daily game, the
 // computer game, a live match held for Active Games), Resign in red (asks first); under them, set apart, Settings, which

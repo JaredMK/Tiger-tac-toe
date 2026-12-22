@@ -1056,7 +1056,6 @@ b.O { box-shadow: inset 0 -.38em 0 var(--o-soft); }
 
 /* the zoomed mini-game */
 .ttl > b { font-size: clamp(17px, 5.4vw, 21px); padding-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ttl > b.long { font-size: clamp(14px, 4.3vw, 19px); }                          /* Snakes and Ladders: the whole name still fits */
 .ttl small { color: var(--muted); font-size: 14px; font-weight: 400; }
 .ttl small.won { color: var(--ink); }
 .bar.won { border: 3.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); border-radius: 18px 12px 20px 14px; }
@@ -8253,7 +8252,6 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 @media (prefers-reduced-motion: reduce) { .moarena.motion * { animation: none !important; } }
 
 /* Treasure Keys. Flight, camera and opening all use the shared move clock. */
-@media (max-width:359px) { main.scr.mini:has(.g-treasure) > .bar .ttl > b { font-size:15px; white-space:normal; line-height:1; padding:3px 6px 2px; } }
 .g-treasure { width:min(var(--gw),460px); height:min(var(--gh),740px); position:relative; isolation:isolate; overflow:hidden; container-type:size; border:3px solid var(--line); border-radius:15px; background:color-mix(in srgb,var(--felt-pink) var(--heat),var(--glass)); touch-action:none; }
 .tkcave,.tkshelf,.tksafe,.tksign,.tkgag,.tkloot,.tkprize,.tkbanner,.tkshine,.tkbit,.tkclose { position:absolute; pointer-events:none; }
 .tkcave { width:100%; height:56%; inset:0 0 auto; }

@@ -94,11 +94,17 @@ main.scr.mini:not(.screplay) { --mini-frame-gap: 16px; }
 main.scr.mini:not(.screplay) > .bar { height: calc(var(--bar) + var(--mini-frame-gap)); padding-bottom: var(--mini-frame-gap); }
 main.scr.mini > .bar .back { border: 3px solid var(--ink) !important; border-radius: 2px !important; background: #fff; box-shadow: var(--cc-sh) !important; transform: skew(var(--cc-skew));
   font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding-top: 3px; margin-right: 4px; transition: transform .07s, box-shadow .07s; }
+main.scr.mini > .bar .back:has(.bback) { width: 68px; height: 46px; padding: 0; justify-content: center; }
+.bback { display: flex; align-items: center; transform: skew(7deg); }
+.back .bback svg.bba { width: 17px; height: 20px; margin-right: 4px; }
+.back .bback svg.bbh { width: 29px; height: 29px; }
 main.scr.mini > .bar .back:active:not(:disabled) { transform: skew(var(--cc-skew)) translate(3px, 3px) !important; box-shadow: var(--cc-sh-in) !important; }
 main.scr.mini > .bar .back:disabled { opacity: .45; }
-main.scr.mini > .bar .ttl > b { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top;
-  font: 400 21px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; background: var(--o); border: 2.5px solid var(--ink); padding: 4px 9px 1px; }
-main.scr.mini > .bar .ttl > b.long { white-space: normal; text-wrap: balance; display: -webkit-inline-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(15px, 4.6vw, 18px); line-height: .98; padding: 3px 8px 1px; }   /* a long name (Backgammon Lite, Ship, Captain & Crew) takes two lines, whole */
+/* The game's name is the biggest text of its bar (Jared, December 2026): 28px, a long one as big as its room allows (--n its letters),
+   and at 18px it takes two lines rather than being cut. */
+main.scr.mini > .bar .ttl { container-type: inline-size; }
+main.scr.mini > .bar .ttl > b { display: -webkit-inline-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; overflow: hidden; text-wrap: balance; white-space: normal; vertical-align: top;
+  font: 400 clamp(18px, calc((100cqw - 26px) / (var(--n, 12) * .47)), 28px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; background: var(--o); border: 2.5px solid var(--ink); padding: 4px 9px 1px; }
 main.scr.mini > .bar .ttl small { font: 700 13px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); margin-top: 2px; }
 main.scr.mini > .bar .qbtn { width: 46px; height: 46px; border: 3px solid var(--ink); border-radius: 2px; background: var(--o); box-shadow: var(--cc-sh); transform: skew(var(--cc-skew));
   font: 400 24px/1 'Bangers', 'Luckiest Guy', sans-serif; padding-top: 3px; margin-right: 4px; transition: transform .07s, box-shadow .07s; }
