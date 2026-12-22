@@ -226,7 +226,7 @@ export function renderProfile() {
     const hum = viewRec(u, p.local, 'online');   // (vs Human first: the tabs on Stats hold the rest)
     const nreq = requests().length, nfr = friendList().length, tops = topFriends(p);
     // A hub button opens a page: an arrow at its right end says so (December 2026, Jared).
-    const go = h => h.replace('</button>', '<i class="phgo" aria-hidden="true">›</i></button>');
+    const go = h => h.replace('</button>', '<i class="phgo" aria-hidden="true"><svg viewBox="0 0 14 22"><path d="M3 3 11 11 3 19"/></svg></i></button>');
     body = `<section class="phsec" aria-label="Game history">${go(panel('prof-hist', 'Game History', { cls: 'y', k: 0, attrs: p.hist ? '' : ' disabled', aria: `Game history${nh != null ? `: ${nh} game${nh === 1 ? '' : 's'}` : ''}` }))}
         ${recent.length ? `<div class="hlist phrecent">${recent.map(histRow).join('')}</div>` : `<p class="hint center phnone">${p.hist ? 'No games yet.' : 'Loading games…'}</p>`}</section>
       <section class="phsec" aria-label="Stats">${go(panel('prof-stats', 'Stats', { cls: 'c fr', k: 1 }))}

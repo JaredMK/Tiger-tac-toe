@@ -178,3 +178,4 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Client, needs the iOS build: Mystery Face's skin tones are now pink, blue, green and yellow instead of four tans (squares already dealt too), and the question reads Skin colour. Test: item `mystery-face-skin-colours`.
 - Client, needs the iOS build: Split It lets an obvious misclick go (a quick tap or swipe: no try, glass full); a hold cut short once the drink has started still counts. Test: item `pint-misclick-no-try`.
 - Client, needs the iOS build: a mini-game's name is now the biggest text in its header (28px, long names as big as they fit), and the Board button is a back arrow with a small tic-tac-toe board instead of the word. Test: item `mini-title-board-icon`.
+- Client, needs the iOS build: the arrows on your profile's buttons are drawn, so their tips are no longer cut off at the right. Test: item `profile-arrows-whole`.

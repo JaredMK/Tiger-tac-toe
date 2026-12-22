@@ -2091,6 +2091,15 @@
           "who": "you"
         },
         {
+          "id": "profile-arrows-whole",
+          "title": "Profile arrows are whole",
+          "steps": [
+            "Tap your username on the main menu. The arrow at the right of Game History, Stats, Friends, Your look and Premium features is complete, with its tip showing."
+          ],
+          "who": "claude",
+          "verified": "2026-12-22: measured and looked at in Chromium at 320, 360, 375, 390, 402, 430, 440 and 768 px wide"
+        },
+        {
           "id": "premium-perks-profile-link",
           "title": "Premium features button on your profile",
           "steps": [
