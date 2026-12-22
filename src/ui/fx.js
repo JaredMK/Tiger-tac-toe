@@ -3,6 +3,7 @@ import { devStep } from '../net/tracking.js';
 import { ANIM, dur, durRate, playMs } from '../core/timer.js';
 import { ATT, ATT_TYPES, attMs } from '../games/shared/attention.js';
 import { FINGER_TYPES, fingMs } from '../games/shared/finger.js';
+import { eyePre } from '../games/shared/eye.js';
 import { bullsAim } from '../games/bullseye/rules.js';
 import { bullsPre } from '../games/bullseye/view.js';
 import { BUST } from '../games/bus/rules.js';
@@ -16,7 +17,7 @@ import { triviaPre } from '../games/trivia/view.js';
 import { SND } from '../audio/sound.js';
 import { REDUCED, WAAPI, app, lastView, state } from './app.js';
 import { attPre } from './attention.js';
-import { claimHaptic, mySide } from './haptics.js';
+import { claimHaptic, mySide, ownMove } from './haptics.js';
 import { shownSq } from './chaos.js';
 import { DRAW_MS, DRAW_SHUFFLE } from './board.js';
 import { fingPre } from './finger.js';
@@ -196,7 +197,7 @@ export function momentPower(f) {
   return null;
 }
 // How long the move's animation takes. The result toast or card waits this long, and so does any tap.
-export function animMs(f) { return REDUCED ? 0 : playMs(f, hexLen(f)) + runPre(f) - (f.type === 'bus' ? BUST.pre - busPre(f) : 0) - (f.type === 'bullseye' && f.bull ? bullsAim(f.bull).fly - bullsPre(f) : 0) - (f.type === 'echo' && f.echo && !f.timeout ? echoAim(f.echo).end - echoPre(f) : 0) - (f.type === 'oddone' && f.odd && !f.timeout ? ODD.show + ODD.pause - oddPre(f) : 0) - (ATT_TYPES.includes(f.type) && f.att && !f.timeout ? attMs(f.type, f.att.round) + ATT.pause - attPre(f) : 0) - (FINGER_TYPES.includes(f.type) && f.fing && !f.timeout ? fingMs(f.fing) - fingPre(f) : 0) - (f.type === 'trivia' && f.trivia ? (f.trivia.fresh ? TRIVIA.flip : 0) + TRIVIA.pause - triviaPre(f) : 0); }   // (your own Ride the Bus guess skips the moment it is shown)
+export function animMs(f) { return REDUCED ? 0 : playMs(f, hexLen(f)) + runPre(f) - (f.type === 'bus' ? BUST.pre - busPre(f) : 0) - (f.type === 'bullseye' && f.bull ? bullsAim(f.bull).fly - bullsPre(f) : 0) - (f.type === 'echo' && f.echo && !f.timeout ? echoAim(f.echo).end - echoPre(f) : 0) - (f.type === 'oddone' && f.odd && !f.timeout ? ODD.show + ODD.pause - oddPre(f) : 0) - (ATT_TYPES.includes(f.type) && f.att && !f.timeout ? attMs(f.type, f.att.round) + ATT.pause - attPre(f) : 0) - (FINGER_TYPES.includes(f.type) && f.fing && !f.timeout ? fingMs(f.fing) - fingPre(f) : 0) - (f.type === 'trivia' && f.trivia ? (f.trivia.fresh ? TRIVIA.flip : 0) + TRIVIA.pause - triviaPre(f) : 0) - (f.eye && ownMove(f) ? eyePre(f.eye) : 0); }   // (your own Ride the Bus guess skips the moment it is shown)
 export function hexLen(f) { const sq = shownSq(f.square); return sq && sq.mini.winCells ? sq.mini.winCells.length : 4; }
 // The JS-driven bits of the animations: numbers that count up or down, and the candy token's hops.
 export function animate() {

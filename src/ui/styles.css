@@ -8511,3 +8511,29 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .gpnx { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); font: 400 28px/36px var(--font-display); box-shadow: 2px 3px 0 var(--ink); }
 @media (max-height: 700px) { .g-gpn { gap: 5px; } .g-gpn .gpngo { height: 46px; } .gpnline { height: 24px; line-height: 24px; } }
 .tgpnw.col { gap: 5cqw; } .tgpnw.col .tpic { width: 88cqw; } .tgpn { display: block; width: 100%; } .tgsea { fill: var(--sky); stroke: var(--ink); stroke-width: 5; } .tgland { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; } .tgpin circle:first-child { stroke: var(--ink); stroke-width: 5; } .tgpin.X circle:first-child { fill: var(--x); } .tgpin.O circle:first-child { fill: var(--o); } .tgpin .tmk { stroke: var(--ink); }
+.tchsw.col { gap: 3cqw; } .tchsw.col .tpic { width: 50cqw; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
+/* [eye] The judge-by-eye games (src/ui/eye.js): the tallies, the card with what is asked, the scene (a canvas, sized from the room left), the result's line, the slider, the button, the scoring key. */
+.g-eye { width: min(var(--gw), 460px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
+.g-eye > * { flex: none; }
+.eytgt { align-self: center; display: flex; align-items: center; gap: 10px; height: 44px; box-sizing: border-box; padding: 4px 16px 0; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; font-family: var(--font-display); line-height: 1; white-space: nowrap; max-width: 100%; }
+.eytgt span { font-size: 20px; letter-spacing: .02em; } .eytgt b { font-size: 30px; font-weight: 400; letter-spacing: .02em; padding-right: .06em; } .eytgt .eynum { min-width: 2.1em; text-align: center; font-variant-numeric: tabular-nums; }
+.g-eye .eyfield { position: relative; flex: 1 1 0; min-height: 0; border: 3.5px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--glass); box-shadow: 0 4px 0 var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.eycv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.eyline { margin: 4px 0 0; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .3em; font: 400 20px/28px var(--font-display); letter-spacing: .02em; }
+.eyline.note { font: 700 16px/28px var(--font-text); letter-spacing: 0; }
+.eyline.b-best { color: var(--green); } .eyline.b-good { color: var(--sea); } .eyline.b-ok { color: var(--purple); } .eyline.b-miss { color: var(--muted); }
+.eydial { height: 48px; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 6px; align-items: center; }
+.eystep { height: 44px; margin: 0; padding: 0; border: 3px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); font: 400 28px/1 var(--font-display); touch-action: manipulation; }
+.eystep:active:not(:disabled) { transform: translateY(3px); box-shadow: none; } .eystep:disabled { opacity: .4; }
+.eytrack { height: 48px; padding: 0 17px; display: flex; align-items: center; touch-action: none; -webkit-user-select: none; user-select: none; opacity: .4; } .eytrack.live { opacity: 1; cursor: pointer; }
+.eyrail { position: relative; flex: 1 1 auto; height: 12px; background: #fff; border: 3px solid var(--ink); border-radius: 99px; }
+.eyknob { position: absolute; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 50%; background: var(--x); } .g-eye.pc-O .eyknob { background: var(--o); }
+.g-eye .eygo { height: 54px; margin: 0; }
+.eykey { height: 26px; display: flex; justify-content: center; align-items: center; gap: 6px; }
+.eyk { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 14px/18px var(--font-text); } .eyk b { font-weight: 700; margin-right: 3px; }
+.g-eye.pc-X .eyk.hit { background: var(--x-soft); border-color: var(--x); } .g-eye.pc-O .eyk.hit { background: var(--o-soft); border-color: #b8860b; }
+.eyk.hit.late { animation: stwhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
+@media (max-height: 700px) { .g-eye { gap: 5px; } .eytgt { height: 38px; } .eytgt b { font-size: 26px; } .g-eye .eygo { height: 48px; } .eydial { height: 44px; } }
+.eyeye { position: absolute; right: 6px; top: 6px; width: 48px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); } .eyeye svg { width: 28px; height: 28px; } .eyeye.on { background: var(--ink); color: #fff; }
+.teyw.col .tpic { width: 48cqw; } .teyw .tpic svg { width: 100%; display: block; } .teyw svg * { vector-effect: none; }
+/* [/eye] */

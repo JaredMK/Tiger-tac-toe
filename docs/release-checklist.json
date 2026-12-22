@@ -136,6 +136,15 @@
           "covers": [
             "pizza-chef-new-game"
           ]
+        },
+        {
+          "id": "your-eye-games",
+          "title": "The ten new judge-by-eye games",
+          "steps": "In Admin, Games, open each one and tap Test play. Say which feel too easy, too hard or not fun: Safety Net, Croc Bite, Full House, Tippy Tray, Ramp Up, Lumberjack, Leftover Pizza, Patio Job, Marching Band, Bird Song.",
+          "covers": [
+            "eye-games-play",
+            "eye-games-fairness"
+          ]
         }
       ]
     },
@@ -238,8 +247,9 @@
         {
           "id": "your-premium-pages",
           "title": "Founding member thank-you and Premium perks",
-          "steps": "Read the thank-you card, then open Premium features at the foot of your profile. Read both as a player would. Check the wording and that nothing is missing.",
+          "steps": "In a private window on staging, tap Play, leave the match and go to the main menu: read the Free Premium! card and create an account from it. Read the thank-you card, then open Premium features at the foot of your profile. Read both as a player would. Check the wording and that nothing is missing.",
           "covers": [
+            "founding-member-guest-offer",
             "founding-member-thanks",
             "premium-perks-page",
             "premium-perks-profile-link",
@@ -403,6 +413,18 @@
     {
       "title": "New and updated mini-games",
       "items": [
+        {
+          "id": "eye-games-play",
+          "title": "Ten new mini-games: play each one",
+          "steps": "In Admin, Games, open Safety Net, Croc Bite, Full House, Tippy Tray, Ramp Up, Lumberjack, Leftover Pizza, Patio Job, Marching Band and Bird Song in turn and tap Test play. Each asks one thing, you guess, and the answer plays out with your points. Judge the look, the sounds and whether it is fun. In Bird Song, tap the eye: the notes become shades, so it plays with no sound.",
+          "who": "you"
+        },
+        {
+          "id": "eye-games-fairness",
+          "title": "Ten new mini-games: how hard each one is",
+          "steps": "Play each one a few times and note how often you land in each of the three scoring bands under the button. If you almost always get 5, or almost always 0, the bands need changing: they are on each game's admin page under Rules. On a real iPhone, check Marching Band's taps feel in time.",
+          "who": "you"
+        },
         {
           "id": "mini-title-board-icon",
           "title": "Mini-game header: bigger name, Board as a picture",
@@ -2220,6 +2242,18 @@
             "Members lists the accounts made before Jan 1, 2027 as Founding member.",
             "Make a new email account on staging: it gets Premium for life by itself.",
             "Before launch on production: turn the same switch to Giving there, then launch Premium."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "founding-member-guest-offer",
+          "title": "Founding member offer for players without an account",
+          "steps": [
+            "In a private window on staging, not logged in, tap Play, leave the match and go to the main menu: a yellow Free Premium! card asks you to create an account by December 31.",
+            "See what you get opens the perks page with a Create account button. Done brings the card back.",
+            "Create account opens the login screen, which says the same. Make an account: the Thank you! card shows on the main menu.",
+            "Not now puts the card away for 3 days (it also comes back once on December 30 and once on December 31). After a couple of finished matches, the results ask too.",
+            "It never shows to someone logged in, on a first visit, while Premium is Hidden, while founding members is Held, or from January 1."
           ],
           "who": "you"
         },

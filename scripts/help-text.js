@@ -12,7 +12,7 @@ const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..');
 const DOC = 'docs/help-text.md';
 const RATING = 'src/ui/screens/rating-chart.js';
-const CLIPTEXT = 'src/ui/cliptext.js', GOLFV = 'src/games/golf/view.js', ONBOARD = 'src/ui/onboard.js', LINEUP = 'src/ui/lineup.js', GAMESCORE = 'src/core/games.js', ASK = 'src/ui/acctask.js', EXPLAINER = 'src/ui/explainer.js', ACCOUNT = 'src/ui/screens/account.js', ENVJS = 'src/env.js', SHELL = 'index.html';
+const CLIPTEXT = 'src/ui/cliptext.js', GOLFV = 'src/games/golf/view.js', ONBOARD = 'src/ui/onboard.js', LINEUP = 'src/ui/lineup.js', GAMESCORE = 'src/core/games.js', ASK = 'src/ui/acctask.js', FOUND = 'src/ui/foundask.js', PERKSJS = 'src/ui/perks.js', EXPLAINER = 'src/ui/explainer.js', ACCOUNT = 'src/ui/screens/account.js', ENVJS = 'src/env.js', SHELL = 'index.html';
 
 /* ----- reading and writing JS string literals ----- */
 const isQuote = c => c === "'" || c === '"' || c === '`';
@@ -231,9 +231,19 @@ function loadModel(read, oldTypes) {
     ]),
   ]);
   sec('other', 'acctask', 'Create an account prompt', [
-    fld('Line', region(ASK, /<\/b> ([^<]*)<\/p>/, 'tpl')),
+    fld('Line', region(ASK, /foundingOffer\(\) \? '[^']*' : '([^']*)'/, 'sq')),
+    fld('Line, founding members', region(ASK, /foundingOffer\(\) \? '([^']*)'/, 'sq')),
     fld('Button', region(ASK, /panel\('acct-ask', '([^']*)'/, 'sq')),
     fld('Not now', region(ASK, /data-act="acct-not">([^<]*)<\/button>/, 'tpl')),
+  ]);
+  sec('other', 'foundask', 'Founding member offer', [   // (to a player with no account: ui/foundask.js)
+    fld('Last day', region(FOUND, /class="fmlead">\$\{[^?]*\? '([^']*)'/, 'sq')),
+    fld('Heading', region(FOUND, /class="fmlead">\$\{[^?]*\? '[^']*' : '([^']*)'/, 'sq')),
+    fld('Create account', region(FOUND, /data-act="found-join" autofocus>([^<]*)</, 'tpl')),
+    fld('See more', region(FOUND, /data-act="perks">([^<]*)</, 'tpl')),
+    fld('Not now', region(FOUND, /data-act="found-not">([^<]*)</, 'tpl')),
+    fld('Login screen', region(ACCOUNT, /: offer \? '([^']*)'/, 'sq')),
+    fld('Perks page', region(PERKSJS, /offer \? '(Free with [^']*)'/, 'sq')),
   ]);
   sec('other', 'credits', 'Credits', [
     fld('Trivia', after(EXPLAINER, /visibleTypes\(\)\.includes\('trivia'\) \? (?=')/)),

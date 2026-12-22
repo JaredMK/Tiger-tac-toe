@@ -95,6 +95,12 @@ Walkthrough 1: Tap Pick numbers and the balls roll out.
 Walkthrough 2: Tap one to call it. It marks both cards if it's on them.
 Walkthrough 3: Complete a line on your card first.
 
+## Bird Song [birdsong]
+Category: More skill
+Play: Two birds sing, one low and one high. Slide the third bird’s note to exactly halfway between them. With no sound, tap the eye: each note becomes a shade, and you look for the shade halfway between. The closer you are, the more points: within {b1}% of the gap scores {p1}, within {b2}% of the gap {p2}, within {b3}% of the gap {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: Two birds sing. Slide a third bird to the note halfway between. Works with the sound off too. Closest scores most.
+
 ## Block Drop [blocks]
 Category: More brain
 Play: You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with {gapText} in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop.
@@ -218,6 +224,12 @@ Category: More brain
 Play: Tap one of your circles to add a dot. At {burst} dots it bursts: a dot flies to each space beside it, and any circle there becomes yours. Those can burst too.
 Win: {winText}
 Lineup card: Load your circles with dots until they burst and take the ones around them. All skill: set off the bigger chain.
+
+## Croc Bite [crocbite]
+Category: More skill
+Play: A croc opens its jaws for a moment, then snaps them shut. Guess how many degrees wide they were. The closer you are, the more points: within {b1}° scores {p1}, within {b2}° {p2}, within {b3}° {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: A croc opens wide for a moment. Guess the angle of its bite in degrees. Closest scores most.
 
 ## Cup Pong [pong]
 Category: More skill
@@ -350,6 +362,12 @@ Play: A turn is one round of {secs} seconds. Swipe through the fruit as it flies
 Win: First to {target} points.
 Lineup card: Swipe through the flying fruit for points. Slice a bomb and your round ends. Reach the target first.
 
+## Full House [fullhouse]
+Category: More skill
+Play: The curtain opens on a theater for {lookSecs}. Guess how many people are in the seats. The closer you are, the more points: within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: The curtain opens on a packed theater for two seconds. How many people did you see? Closest scores most.
+
 ## Gem Swap [gems]
 Category: More brain
 Play: Swap two gems side by side to line up three or more of a kind. They burst, new gems drop in, and anything that lines up then bursts too. Every gem burst is a point.{goAgain}
@@ -472,6 +490,12 @@ Play: Swipe, or tap the arrows, to change lanes and dodge traffic.
 Win: Reach 1,000 m first.
 Lineup card: Swipe or tap the arrows to change lanes and dodge traffic. Reach 1,000 m first.
 
+## Leftover Pizza [leftover]
+Category: More skill
+Play: A pizza box opens for a moment. Guess what percent of the pizza is left. The closer you are, the more points: within {b1} points scores {p1}, within {b2} points {p2}, within {b3} points {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: A half-eaten pizza flashes up. What percent is left in the box? Closest scores most.
+
 ## Letter Hive [hive]
 Category: More brain
 Play: Each turn deals seven new letters, hidden until you tap Go!, then a burst of {secs} seconds. Tap the letters to make words of 4 letters or more, always with the centre letter; a letter can be used again. A 4-letter word scores {four}, a longer word its length, and a word with all seven letters {bonus} more. A word either player has already found scores nothing.{goAgain}
@@ -485,6 +509,12 @@ Win: {goal} hits, or hit green 0 for an instant win.
 Super Chaos Play: Pick 8 numbers, a group of 8, or green 0, then spin.
 Super Chaos Win: {goal} hits, or hit green 0 for an instant win.
 Lineup card: Pick eight numbers, a group or green 0, then spin. Get enough hits, or hit green 0 to win at once.
+
+## Lumberjack [lumberjack]
+Category: More skill
+Play: You are asked for a share of the log, like 3/8 or 62%. Drag the saw to that spot, measuring from the left end, then cut. The closer you are, the more points: within {b1}% of the log scores {p1}, within {b2}% of the log {p2}, within {b3}% of the log {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: Saw a log at exactly 3/8, or 62%, of its length with no ruler. Closest scores most.
 
 ## Mahjong [mahjong]
 Category: More luck
@@ -503,6 +533,12 @@ Category: More skill
 Play: Flick up the table to roll a marble: a faster flick rolls further. You get {marbles} marbles a turn. A marble rolling slowly over a hole drops in and scores its number; a fast one skips over. A miss scores nothing.
 Win: First to {target} points.
 Lineup card: Flick marbles up the table into the holes. Each hole scores its number. Reach the target first.
+
+## Marching Band [marchband]
+Category: More skill
+Play: The drummer gives {lead} beats, then drops the sticks. Keep the same beat going: tap {taps} times. The closer your speed is to the drummer’s, the more points: within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: The drummer drops the sticks. Tap on to keep the band in step at the same beat. Closest scores most.
 
 ## Maze Paint [mpaint]
 Category: More brain
@@ -583,6 +619,12 @@ Category: More luck
 Play: You each hide behind one of your {walls} covers. Tap one of theirs to shoot it: a hit if they are behind it.{knockText}{hideText}
 Win: First to {hits} hits.
 Lineup card: Shoot the cover the other player hides behind. Every miss knocks one down, so the next shot is surer.
+
+## Patio Job [patiojob]
+Category: More skill
+Play: You see one tile and a patio of an odd shape. Guess how many tiles it takes to cover it. The closer you are, the more points: within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: One tile, one oddly shaped patio. How many tiles will cover it? Closest scores most.
 
 ## Patterns [patterns]
 Category: More brain
@@ -670,6 +712,12 @@ Play: You both build one picture puzzle. Draw a piece: it fits next to a piece o
 Win: Place more than half of the pieces.
 Lineup card: Build one picture puzzle together, a piece a go. Place more than half the pieces to win.
 
+## Ramp Up [rampup]
+Category: More skill
+Play: You are asked for an angle. Drag the skate ramp until it looks right, with no numbers to help, then send the skater. The closer you are, the more points: within {b1}° scores {p1}, within {b2}° {p2}, within {b3}° {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: Tilt a skate ramp to the angle asked for, by eye alone, then watch the jump. Closest scores most.
+
 ## Red Light Green Light [redlight]
 Category: More skill
 Play: Hold anywhere to walk. Lift to freeze. Twitches and sleepy peeks are harmless. When the monster wakes, freeze before its eyes open all the way. If it catches you moving, {penaltyText} Your turn ends when it wakes.
@@ -746,6 +794,12 @@ Category: More luck
 Play: Take the top card of the pile or the deck, then throw one onto the pile. A meld is three of a kind, or three in a row in one suit (an ace is low or high).{goAgain}
 Win: Hold {melds} melds.
 Lineup card: Take a card, throw one away. Make melds: three of a kind or three in a row. Hold enough melds first.
+
+## Safety Net [safetynet]
+Category: More skill
+Play: A daredevil is fired from a cannon and disappears into a cloud. Tap Fire, watch the start, then drag the net to where the daredevil will come down. The closer the net, the more points: within {b1}% of the width scores {p1}, within {b2}% of the width {p2}, within {b3}% of the width {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: Fired from a cannon, lost in a cloud. Put the net where the daredevil will land. Closest scores most.
 
 ## Scoop Stack [scoop]
 Category: More skill
@@ -931,6 +985,12 @@ Play: Place your mark.
 Win: Three in a row. No line left? The square resets.
 Lineup card: Place your mark. Three in a row wins.
 
+## Tippy Tray [tippytray]
+Category: More skill
+Play: A waiter has to hold a lopsided pudding on one finger. Drag the finger to where the tray will balance, then let go. The closer you are, the more points: within {b1}% of the tray scores {p1}, within {b2}% of the tray {p2}, within {b3}% of the tray {p3}.
+Win: First to {goal} points.{evenText}
+Lineup card: Hold a lopsided pudding on one finger. Find the spot where the tray balances. Closest scores most.
+
 ## Trail Race [trail]
 Category: More brain
 Play: Grow your trail by up to {cells} squares a turn: forward or sideways, never back. Both trails are walls: nobody crosses one. If you have no way to go when your turn comes, your trail is rubbed out and you start again from your own edge.
@@ -1071,8 +1131,18 @@ mills does: Its sails turn while a ball rolls and knock it away. Time your shot.
 
 ## Create an account prompt [acctask]
 Line: Create an account to keep your stats.
+Line, founding members: Sign up by December 31 for free Premium, for life.
 Button: Create account
 Not now: Not now
+
+## Founding member offer [foundask]
+Last day: Last day to be a founding member
+Heading: Become a founding member
+Create account: Create account
+See more: See what you get
+Not now: Not now
+Login screen: Create an account by December 31 and get Premium, free for life!
+Perks page: Free with an account by December 31
 
 ## Credits [credits]
 Trivia: <p>Trivia questions from the <a href="https://opentdb.com" target="_blank" rel="noopener noreferrer">Open Trivia Database</a>, opentdb.com, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>

@@ -9,6 +9,7 @@ import { esc, state } from './app.js';
 import { toon } from './art.js';
 import { KEY } from './config.js';
 import { DEMO } from './demo.js';
+import { foundingOffer } from './foundask.js';
 import { firstVisit, obState } from './onboard.js';
 
 const SEEN_KEY = KEY + '.founder';
@@ -54,13 +55,13 @@ export function founderDone(perks) { founderSeen(); if (perks) setPerksOpen(true
 export function renderPerks(screen) {
   if (perksOpen && (screen !== openOn || !premiumVisible())) perksOpen = false;
   if (!perksOpen) return '';
-  const member = isPremium(), founder = member && acct.premium.via === 'early';
-  const line = founder ? 'Founding member' : member ? 'All yours' : 'Everything you get';
+  const member = isPremium(), founder = member && acct.premium.via === 'early', offer = !member && foundingOffer();
+  const line = founder ? 'Founding member' : member ? 'All yours' : offer ? 'Free with an account by December 31' : 'Everything you get';
   return `<div class="lupage pkpage cc loud" role="dialog" aria-modal="true" aria-label="What Premium gets you">
-    <div class="luhead"><h1 class="lutitle"><span>${member ? 'Your' : 'Go'}</span> <span>Premium</span></h1><button class="pn y gdone" data-act="perks-close"><b>Done</b></button></div>
+    <div class="luhead"><h1 class="lutitle"><span>${member ? 'Your' : offer ? 'Free' : 'Go'}</span> <span>Premium</span></h1><button class="pn y gdone" data-act="perks-close"><b>Done</b></button></div>
     <div class="lubody" data-keep-scroll="perks"><p class="pkline">${line}</p>
       <ul class="pkl">${PERKS.map((p, i) => `<li class="pk-perk" style="--k:${i}"><span class="pkart" aria-hidden="true">${p.art()}</span><span class="pktx"><b>${p.title}</b><span>${p.text}</span></span></li>`).join('')}</ul>
-      ${member || acct.premiumSuspended ? '' : '<button class="btn go pkgo" data-act="perks-go">Go premium</button>'}
+      ${offer ? '<button class="btn go pkgo" data-act="found-join">Create account</button>' : member || acct.premiumSuspended ? '' : '<button class="btn go pkgo" data-act="perks-go">Go premium</button>'}
     </div></div>`;
 }
 // (the tests)
