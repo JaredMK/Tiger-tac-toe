@@ -110,6 +110,15 @@
             "walkthroughs-from-web",
             "walkthroughs-offline"
           ]
+        },
+        {
+          "id": "your-eye-games",
+          "title": "The ten new judge-by-eye games",
+          "steps": "In Admin, Games, open each one and tap Test play. Say which feel too easy, too hard or not fun: Safety Net, Croc Bite, Full House, Tippy Tray, Ramp Up, Lumberjack, Leftover Pizza, Patio Job, Marching Band, Bird Song.",
+          "covers": [
+            "eye-games-play",
+            "eye-games-fairness"
+          ]
         }
       ]
     },
@@ -368,6 +377,18 @@
     {
       "title": "New and updated mini-games",
       "items": [
+        {
+          "id": "eye-games-play",
+          "title": "Ten new mini-games: play each one",
+          "steps": "In Admin, Games, open Safety Net, Croc Bite, Full House, Tippy Tray, Ramp Up, Lumberjack, Leftover Pizza, Patio Job, Marching Band and Bird Song in turn and tap Test play. Each asks one thing, you guess, and the answer plays out with your points. Judge the look, the sounds and whether it is fun. In Bird Song, tap the eye: the notes become shades, so it plays with no sound.",
+          "who": "you"
+        },
+        {
+          "id": "eye-games-fairness",
+          "title": "Ten new mini-games: how hard each one is",
+          "steps": "Play each one a few times and note how often you land in each of the three scoring bands under the button. If you almost always get 5, or almost always 0, the bands need changing: they are on each game's admin page under Rules. On a real iPhone, check Marching Band's taps feel in time.",
+          "who": "you"
+        },
         {
           "id": "mini-title-board-icon",
           "title": "Mini-game header: bigger name, Board as a picture",

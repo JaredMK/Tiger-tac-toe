@@ -138,6 +138,16 @@ import * as rlgR from './redlight/rules.js'; import * as rlgA from './redlight/a
 import * as mnoR from './minusone/rules.js'; import * as mnoA from './minusone/ai.js'; import * as mnoM from './minusone/meta.js'; add('minusone', mnoR, mnoA, mnoM);
 import * as tkeyR from './treasure/rules.js'; import * as tkeyA from './treasure/ai.js'; import * as tkeyM from './treasure/meta.js'; add('treasure', tkeyR, tkeyA, tkeyM);
 import * as chsR from './chase/rules.js'; import * as chsA from './chase/ai.js'; import * as chsM from './chase/meta.js'; add('chase', chsR, chsA, chsM);
+import * as snetR from './safetynet/rules.js'; import * as snetA from './safetynet/ai.js'; import * as snetM from './safetynet/meta.js'; add('safetynet', snetR, snetA, snetM);
+import * as crocR from './crocbite/rules.js'; import * as crocA from './crocbite/ai.js'; import * as crocM from './crocbite/meta.js'; add('crocbite', crocR, crocA, crocM);
+import * as fhsR from './fullhouse/rules.js'; import * as fhsA from './fullhouse/ai.js'; import * as fhsM from './fullhouse/meta.js'; add('fullhouse', fhsR, fhsA, fhsM);
+import * as ttrR from './tippytray/rules.js'; import * as ttrA from './tippytray/ai.js'; import * as ttrM from './tippytray/meta.js'; add('tippytray', ttrR, ttrA, ttrM);
+import * as rmpR from './rampup/rules.js'; import * as rmpA from './rampup/ai.js'; import * as rmpM from './rampup/meta.js'; add('rampup', rmpR, rmpA, rmpM);
+import * as ljkR from './lumberjack/rules.js'; import * as ljkA from './lumberjack/ai.js'; import * as ljkM from './lumberjack/meta.js'; add('lumberjack', ljkR, ljkA, ljkM);
+import * as lpzR from './leftover/rules.js'; import * as lpzA from './leftover/ai.js'; import * as lpzM from './leftover/meta.js'; add('leftover', lpzR, lpzA, lpzM);
+import * as pjbR from './patiojob/rules.js'; import * as pjbA from './patiojob/ai.js'; import * as pjbM from './patiojob/meta.js'; add('patiojob', pjbR, pjbA, pjbM);
+import * as mbdR from './marchband/rules.js'; import * as mbdA from './marchband/ai.js'; import * as mbdM from './marchband/meta.js'; add('marchband', mbdR, mbdA, mbdM);
+import * as bsgR from './birdsong/rules.js'; import * as bsgA from './birdsong/ai.js'; import * as bsgM from './birdsong/meta.js'; add('birdsong', bsgR, bsgA, bsgM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);

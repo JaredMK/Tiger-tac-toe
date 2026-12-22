@@ -180,3 +180,4 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Client, needs the iOS build: a mini-game's name is now the biggest text in its header (28px, long names as big as they fit), and the Board button is a back arrow with a small tic-tac-toe board instead of the word. Test: item `mini-title-board-icon`.
 - Client, needs the iOS build: the arrows on your profile's buttons are drawn, so their tips are no longer cut off at the right. Test: item `profile-arrows-whole`.
 - Client, needs the iOS build: Settings no longer says "Marked as yours" beside What's new (admin only). Test: item `settings-no-marked-text`.
+- Ten new mini-games (Admin only, 1.55.0): Safety Net, Croc Bite, Full House, Tippy Tray, Ramp Up, Lumberjack, Leftover Pizza, Patio Job, Marching Band, Bird Song. Client change: needs the iOS build; online they are dealt only when both apps are 1.55.0 or later. Test: items `eye-games-play`, `eye-games-fairness`.
