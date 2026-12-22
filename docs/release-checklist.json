@@ -144,7 +144,8 @@
           "steps": "In Admin, Games, open each one and tap Test play. Say which feel too easy, too hard or not fun: Safety Net, Croc Bite, Full House, Tippy Tray, Ramp Up, Lumberjack, Leftover Pizza, Patio Job, Marching Band, Bird Song.",
           "covers": [
             "eye-games-play",
-            "eye-games-fairness"
+            "eye-games-fairness",
+            "croc-bite-level-jaw"
           ]
         },
         {
@@ -423,6 +424,12 @@
     {
       "title": "New and updated mini-games",
       "items": [
+        {
+          "id": "croc-bite-level-jaw",
+          "title": "Croc Bite: the bottom jaw stays level",
+          "steps": "In Admin, All games, open Croc Bite and tap Test play. The croc's bottom jaw stays level with the ground and only the top jaw opens. After you guess, your angle and the real one are both measured up from the bottom jaw.",
+          "who": "you"
+        },
         {
           "id": "eye-games-play",
           "title": "Ten new mini-games: play each one",
