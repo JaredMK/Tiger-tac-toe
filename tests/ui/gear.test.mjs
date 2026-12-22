@@ -147,3 +147,15 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   assert.match(P.renderProfile(), /data-act="prof-gear"[\s\S]*data-act="perks"[^>]*><b>Premium features</, 'the way back to everything Premium gets you, last');
   assert.match(P.renderProfile(), /data-act="prof-gear"[^>]*><b>Your look<i class="prembadge">★ Premium<\/i><\/b><i class="phgo"/, 'the Premium tag rides in the Your look bar, which ends in an arrow');
 });
+
+test('a claimed square holds the whole dressed character: the drawing grows only as far as the pieces reach', () => {
+  const { X, O } = { X: { head: 'wizard', hands: 'poms', feet: 'flippers' }, O: { head: 'cowboy', face: 'shades', neck: 'medal', hands: 'boxing', feet: 'skates' } };
+  for (const id of Object.keys(G.GEAR_ITEMS)) for (const p of ['X', 'O']) assert.equal((G.GEAR_BOUNDS[id] || {})[p]?.length, 4, id + ' ' + p);
+  assert.deepEqual(G.fitBox('X', null), [0, 0, 100, 100]);
+  assert.deepEqual(G.fitBox('O', { face: 'glasses' }), [0, 0, 100, 100]);
+  for (const [p, look] of [['X', X], ['O', O]]) {
+    const [x, y, w, h] = G.fitBox(p, look);
+    assert.equal(w, h);
+    for (const id of Object.values(look)) { const [l, t, r, b] = G.GEAR_BOUNDS[id][p]; assert.ok(l >= x && t >= y && r <= x + w && b <= y + h, `${p} ${id}`); }
+  }
+});

@@ -12,7 +12,7 @@ import { devError } from '../net/tracking.js';
 import { lastTurnEntries, parseMatch, presenting, remoteTurn, room } from '../net/room.js';
 import { N, NT, cpuPlays, esc, state } from './app.js';
 import { tok } from './tok.js';
-import { CHEV, CPU_ICON, ICONS, toon } from './art.js';
+import { CHEV, CPU_ICON, ICONS, toon, toonFit } from './art.js';
 import { scHeld, scHint, scLastPlayed, scRecapStage, scShown, scVerdict } from './chaos.js';
 import { clockLeft, fmtClock } from './clock.js';
 import { scHuman } from '../core/chaos.js';
@@ -150,7 +150,7 @@ export function renderBoard(review) {
     // a claimed square keeps its label and final state, with the owner's mark laid over them
     const body = `<div class="lab${info.name.length > 14 ? ' long' : ''}${lastCap ? ' haslast' + (lastBy.length > 1 ? ' last2' : '') : ''}${dn}>${ICONS[sq.mini.type]}${lastCap}<span class="lnm">${softName(info.name)}</span>${lead ? `<i class="leadp ${lead}" aria-hidden="true"></i>` : ''}</div><div class="thumb${dn}>${thumb(sq.mini, !!sq.owner)}</div>`
       + (drew ? drawOver(drawAt) : '')
-      + (sq.owner ? `<div class="own-ov${stampOn && stamped(i) ? ' stamp' : ''}"${stampOn && stamped(i) ? fxAttr(stampAt) : ''} aria-hidden="true">${toon(sq.owner)}<b class="sr">${esc(sq.owner)}</b></div>` : '')   // a fresh claim stamps in
+      + (sq.owner ? `<div class="own-ov${stampOn && stamped(i) ? ' stamp' : ''}"${stampOn && stamped(i) ? fxAttr(stampAt) : ''} aria-hidden="true">${toonFit(sq.owner)}<b class="sr">${esc(sq.owner)}</b></div>` : '')   // a fresh claim stamps in
       + (lastP && (lastP.X === i || lastP.O === i) ? `<div class="lpbs" aria-hidden="true">${['X', 'O'].filter(p => lastP[p] === i).map(p => `<i class="lpb ${p}">${p}</i>`).join('')}</div>` : '')   // (both players' badges at once, in a fixed corner: nothing moves)
       + (vd ? vd.html : '')
       + (mp && !lvHere && !(spot && spot.square === i) ? `<div class="mpcap ${mp}" aria-hidden="true">Match point!</div>` : '')

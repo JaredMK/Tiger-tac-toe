@@ -18,6 +18,7 @@ import { other } from '../core/util.js';
 import { copyText, downloadFile, shareFile } from '../net/platform.js';
 import { esc, state } from './app.js';
 import { toonG } from './art.js';
+import { fitBox } from './gear.js';
 import { CICON, smallPanel } from './comic.js';
 import { render } from './render.js';
 
@@ -74,7 +75,7 @@ export function fitSize(measure, text, maxW, size, min = 22) {
 // canvas through an Image from a data: URL.
 export function toonSvg(p, pal) {
   const w = p === 'X' ? 26 : 25, col = p === 'X' ? pal.x : pal.o;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><style>.ol{stroke:${pal.ink};fill:none;stroke-linecap:round;stroke-width:${w}}.fl{stroke:${col};fill:none;stroke-linecap:round;stroke-width:15}.eye{fill:#fff;stroke:${pal.ink};stroke-width:3}.pup{fill:${pal.ink}}.mouth{fill:none;stroke:${pal.ink};stroke-width:3.5;stroke-linecap:round}</style>${toonG(p)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fitBox(p).join(' ')}" width="400" height="400"><style>.ol{stroke:${pal.ink};fill:none;stroke-linecap:round;stroke-width:${w}}.fl{stroke:${col};fill:none;stroke-linecap:round;stroke-width:15}.eye{fill:#fff;stroke:${pal.ink};stroke-width:3}.pup{fill:${pal.ink}}.mouth{fill:none;stroke:${pal.ink};stroke-width:3.5;stroke-linecap:round}</style>${toonG(p)}</svg>`;
 }
 export const toonUrl = (p, pal) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(toonSvg(p, pal));
 // The colours, from the page's style tokens (styles.css :root), with the same values as fallbacks.

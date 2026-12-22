@@ -555,6 +555,11 @@
           "id": "lineup-flip-no-pop",
           "title": "Lineup card flip turns all the way",
           "steps": "Flip several Game lineup cards over and back. The back should turn into view smoothly past the halfway point, with no blank moment and no jump into place; Playtest fades in as the card lands. Check a Weekly vote card flips the same way."
+        },
+        {
+          "id": "accessories-inside-square",
+          "title": "Dressed character stays inside its square",
+          "steps": "Wear a hat, glasses, neck piece, gloves and shoes, then win a square. Once it has landed, the whole character sits inside the square and touches no # line. Check the small board on the results screen, then Share result: the hat, hands and shoes are not cut off in the picture."
         }
       ]
     },
