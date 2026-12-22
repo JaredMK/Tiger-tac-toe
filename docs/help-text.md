@@ -442,9 +442,9 @@ Walkthrough 3: Guess it first to win.
 
 ## Hippo Gobble [hippo]
 Category: More skill
-Play: A turn is one round of {secs} seconds. Your hippo stays at your side of the pond. Tap and it lunges out and takes a big bite{aimText}. Food with your mark caught in the bite is eaten, and stays eaten. {penaltyText}
+Play: A turn is one round of {secs} seconds. Tap anywhere, at the right moment: your hippo lunges straight ahead and bites everything right in front of it. Food with your mark is eaten, and stays eaten. {penaltyText}
 Win: First to eat all {balls} pieces with their mark.{evenText}
-Lineup card: Tap and your hippo lunges for a big bite. Gobble all the food with your mark; bite the other and one comes back.
+Lineup card: Time your tap: your hippo lunges and eats what is right in front. Gobble your mark; bite the other and one comes back.
 
 ## History Line [timeline]
 Category: More brain
