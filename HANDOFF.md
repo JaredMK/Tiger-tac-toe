@@ -252,9 +252,6 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-22 | (this commit) | Split It: an obvious misclick (a hold ended within 300 ms, or a quick swipe) is let go, glass full, no try; a hold cut short after the drink has started still counts (Jared). Check item pint-misclick-no-try | yes
 - 2026-12-22 | (this commit) | Walkthroughs in the "?" cards: back and forward arrows either side of the caption step the film (Jared). Check item walkthrough-step-arrows | yes
 - 2026-12-22 | (this commit) | Walkthrough films and captions are read from the live site by the app (src/ui/clipdata.js, assets/clips/clips.json), never bundled: a new or changed film needs a site deploy (a release for players), no iOS rebuild (Jared). Check item walkthroughs-from-web | yes, once
-<<<<<<< HEAD
 - 2026-12-22 | (this commit) | Walkthrough films play with no connection in the iOS app (Jared): the build carries them (about 7 MB), and newer ones from the live site are saved on the phone (IndexedDB) in the background (src/ui/clipdata.js). Check item walkthroughs-offline | yes
-=======
 - 2026-12-22 | (this commit) | Profile hub arrows (.phgo) are an SVG, not the font's ›, whose tip was clipped (Jared). Check item profile-arrows-whole | yes
->>>>>>> origin/staging
 - 2026-12-22 | (this commit) | Settings: the admin-only "Marked as yours" text is gone; Mark this device as mine still shows on an unmarked device (Jared). Check item settings-no-marked-text | yes
