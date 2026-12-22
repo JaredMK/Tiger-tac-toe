@@ -18,7 +18,7 @@
 //                     skyhop, scoop, pinball, roads, bowling
 //   admin/config      the bots (level, waits) and the alerts' settings
 // Excluded (player data, analytics, or meant to differ per environment):
-//   config/clients (each platform's oldest client: tied to what each environment serves), config/verify (each one's email
+//   config/clients and config/online (each platform's oldest client: tied to what each environment serves), config/verify (each one's email
 //   cutoff), config/staging and admin/staging (staging's access switch and allowlist), config/versions and
 //   config/versionLog (each environment's own version numbers: a copy into config/tune makes a new version there),
 //   admin/secrets, admin/secretsSet, admin/ownerToken (keys and links), devmeta (owner devices), templates (per account),

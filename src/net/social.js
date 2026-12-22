@@ -236,7 +236,7 @@ export async function dailyRematch(uid, name, pick) {
     note = r.again ? `A daily challenge to ${name} is already waiting.` : `Daily challenge sent to ${name}.`;
     leaveDaily();
   } catch (e) {
-    if (acct.user?.uid === user) { note = 'No connection. Try again.'; showNotice(note, 3000); render(); }
+    if (acct.user?.uid === user && !(e && e.details && e.details.online)) { note = 'No connection. Try again.'; showNotice(note, 3000); render(); }
   } finally { rematching = false; }
 }
 

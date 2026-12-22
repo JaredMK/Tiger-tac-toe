@@ -961,17 +961,23 @@ async function saveRelIos(el) {
 // A client below its platform's minimum shows "Please update" instead of the game, and the server refuses it a new match.
 // The web page always runs the code's own version (it is served from the latest deploy), so its minimum can never be
 // above that; the app runs the version it was built with until the player updates it.
+// Two of them: config/online for playing other people alone (the computer, Same phone and games under way stay open), and
+// config/clients for everything.
 function clientsCard() {
-  const m = ctl.clients || {}, cur = CLIENT ? CLIENT.CLIENT_VERSION : '?';
-  const f = (p, label) => `<label class="rf"><span>${label}</span><input type="text" inputmode="decimal" placeholder="none" data-clientmin="${p}" value="${esc(m[p] || '')}"></label>`;
+  const cur = CLIENT ? CLIENT.CLIENT_VERSION : '?', at = { online: ctl.online || {}, clients: ctl.clients || {} };
+  const f = (node, p, label) => `<label class="rf"><span>${label}</span><input type="text" inputmode="decimal" placeholder="none" data-clientnode="${node}" data-clientmin="${p}" value="${esc(at[node][p] || '')}"></label>`;
+  const form = node => `<div class="rform">${f(node, 'web', 'Web: minimum')}${f(node, 'ios', 'iOS: minimum')}<button class="btn" data-clientsave="${node}">Save</button></div>`;
   return `<div class="card ctl" id="clientsCard"><h2>Minimum app version</h2>
-    <p class="note">This code is version <b>${esc(cur)}</b> (src/core/client.js CLIENT_VERSION). Every phone reports its version and platform; online matches deal only games both players' clients have (a game's meta.js minVersion) and that are on for both their platforms (each game's iOS switch, on its page).</p>
-    <p class="note">Minimum supported version: below it the game shows "Please update" instead of playing (the app sends the player to the App Store; the web reloads). Empty: no minimum. The web's can be no higher than ${esc(cur)}.</p>
-    <div class="rform">${f('web', 'Web: minimum')}${f('ios', 'iOS: minimum')}<button class="btn" data-clientsave="1">Save</button></div></div>`;
+    <p class="note"><b>Set an iOS minimum only once that version can be downloaded from the App Store.</b> Before that, nobody can update to it. Empty means no minimum.</p>
+    <h3>To play other people</h3>
+    <p class="note">Older versions can't start a game against a person. They can still play the computer and finish the games they have going.</p>${form('online')}
+    <h3>To play at all</h3>
+    <p class="note">Older versions show only "Please update", the computer included. Keep this for emergencies.</p>${form('clients')}
+    <p class="note">This code is version <b>${esc(cur)}</b> (src/core/client.js CLIENT_VERSION), the most the web's minimum can be. A new game in the lineup needs no minimum: online matches deal only games both players' versions have. Use one when a change would not work between an old version and a new one.</p></div>`;
 }
 async function saveClients(btn) {
-  const out = {};
-  for (const el of app.querySelectorAll('input[data-clientmin]')) {
+  const out = {}, node = btn.dataset.clientsave === 'online' ? 'online' : 'clients';
+  for (const el of app.querySelectorAll(`input[data-clientnode="${node}"]`)) {
     const p = el.dataset.clientmin, v = el.value.trim();
     if (!v) continue;
     if (!CLIENT.versionOk(v)) { said(btn, false, `${p}: a version such as 1.2.0`); return; }
@@ -979,8 +985,8 @@ async function saveClients(btn) {
     out[p] = v;
   }
   btn.disabled = true;
-  try { await fb.dbM.set(fb.dbM.ref(fb.db, 'config/clients'), Object.keys(out).length ? out : null); ctl.clients = out; } catch (e) { btn.disabled = false; said(btn, false, failed(e)); return; }
-  render(); said(app.querySelector('[data-clientsave]') || btn, true, 'Saved');
+  try { await fb.dbM.set(fb.dbM.ref(fb.db, `config/${node}`), Object.keys(out).length ? out : null); ctl[node] = out; } catch (e) { btn.disabled = false; said(btn, false, failed(e)); return; }
+  render(); said(app.querySelector(`[data-clientsave="${node}"]`) || btn, true, 'Saved');
 }
 // Released on every platform now: the Coming soon flag goes (a game is never both on one platform).
 async function clearSoonIfEverywhere(t) {
@@ -2053,7 +2059,7 @@ async function loadCtl() {
   const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg, chatEmojis, chatEmojiCatalog] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
     fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), g(CHAT_EMOJI_PATH), g(CHAT_EMOJI_CATALOG), loadMetas()]);
   ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, chatEmojis, chatEmojiCatalog, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
-    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, outLineup: (await g('outLineup')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
+    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, outLineup: (await g('outLineup')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, online: (await g('config/online')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
 }
 async function signIn(how) {
   view.error = '';

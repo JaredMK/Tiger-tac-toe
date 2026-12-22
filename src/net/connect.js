@@ -7,7 +7,7 @@ import { setLbLive, setPremiumLive, setTextChat, setReleaseAt, setOutLineup, set
 import { presenceUp, setNet } from './room.js';
 import { commit, state } from '../ui/app.js';
 import { render } from '../ui/render.js';
-import { mustUpdate } from '../ui/update.js';
+import { mustUpdate, openOnlineAsk } from '../ui/update.js';
 import { noteNet } from '../ui/turnbar.js';
 import { tick } from '../ui/clock.js';
 
@@ -178,7 +178,7 @@ async function appCheck(app, base, hook) {
 // Every server call says which client sent it (its version and platform: core/client.js), for what the server may deal it and whether it must update first.
 export function call(name, data) {
   return fb.fnM.httpsCallable(fb.fns, name)(Object.assign({}, data || {}, { client: clientInfo() })).then(r => r.data, e => {
-    if (e && e.details && e.details.update === true) { mustUpdate(); render(); }   // too old for the server: "Please update" (ui/update.js)
+    if (e && e.details && e.details.update === true) { if (e.details.online) openOnlineAsk(); else mustUpdate(); render(); }   // too old for the server: "Please update", or for playing people alone the card over the page (ui/update.js)
     throw e;
   });
 }

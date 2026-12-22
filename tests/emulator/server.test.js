@@ -849,6 +849,19 @@ test('clients: cross-play deals only the games on for both players\' platforms; 
     assert.equal((await host.call('openRoom', { name: 'h', side: 'X', setup: {} })).ok, true, 'the web\'s minimum is not the app\'s');
   } finally { await put('releases/platform/ios/c4', null); await put('config/clients', null); }
 });
+test('clients: below the minimum for playing people (config/online) a client starts nothing against a person, and what is under way plays on', async () => {
+  const old = { v: '1.44.0', p: 'ios' }, a = await player('OnlineOld', { client: old }), b = await player('OnlineNew');
+  const refused = e => !!(e.details && e.details.update === true && e.details.online === true);
+  const going = await friendRoom(b, a, { games: only('hilo', 'ttt'), timer: 30, hostPick: 'X' });
+  try {
+    await put('config/online', { ios: '1.46.0' });
+    for (const [name, data] of [['findMatch', {}], ['openRoom', { name: 'x', side: 'X', setup: {} }], ['dailySeek', {}], ['challengeSend', { uid: b.uid, kind: 'daily' }]]) await assert.rejects(a.call(name, data), refused, name);
+    const code = await openRoom(b, { games: only('hilo', 'ttt'), timer: 30, hostPick: 'X' });
+    await assert.rejects(a.call('joinRoom', { code, name: 'OnlineOld' }), refused, 'a code');
+    assert.ok(!((await get(`rooms/${code}/players/O`)) || {}).uid, 'never seated');
+    assert.ok(await a.call('resign', { game: going.id }), 'the match under way is still theirs'); await recorded(going.id);
+  } finally { await put('config/online', null); }
+});
 test('clients: a seat keeps its latest report (a client older than it was): the start deals for what the client is now, and an older client can tell which games of a match it lacks', async () => {
   const hostOpts = { client: { v: '0.9.0', p: 'web' } };         // a host running a client older than every game's minVersion (none is below 1.0.0)
   const host = await player('StaleHost', hostOpts), friend = await player('StaleFriend');

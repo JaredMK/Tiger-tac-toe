@@ -1146,6 +1146,17 @@
             "on": "2026-12-22",
             "how": "Fixed on the server, then run on the test server and with two simulated phones."
           }
+        },
+        {
+          "id": "update-to-play-people",
+          "title": "Older versions can't start games against people",
+          "steps": "In Admin, Setup, Access & devices, Minimum app version, set To play other people above a phone's version. On that phone every way to start a game with a person shows Update to play people. Play Computer, Same phone, Practice and the games already going still work. Clear the box to lift it.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server on the emulators (random opponent, code, join, Daily Random and challenge refused, a match under way left alone) and real taps in Chromium at 360x640. Not run on an iPhone."
+          }
         }
       ]
     },
