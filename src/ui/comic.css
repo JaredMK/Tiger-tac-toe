@@ -105,6 +105,8 @@ main.scr.mini > .bar .back:disabled { opacity: .45; }
 main.scr.mini > .bar .ttl { container-type: inline-size; }
 main.scr.mini > .bar .ttl > b { display: -webkit-inline-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; overflow: hidden; text-wrap: balance; white-space: normal; vertical-align: top;
   font: 400 clamp(18px, calc((100cqw - 26px) / (var(--n, 12) * .47)), 28px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; background: var(--o); border: 2.5px solid var(--ink); padding: 4px 9px 1px; }
+main.scr.mini > .bar.won .ttl > b { font-size: clamp(18px, calc((100cqw - 26px) / (var(--n, 12) * .47)), 23px); }   /* a finished square: the bar is a framed panel with who won under the name, so the name keeps clear of its edge */
+main.scr.mini:not(.screplay) > .bar.won { padding-bottom: calc(var(--mini-frame-gap) / 2); }
 main.scr.mini > .bar .ttl small { font: 700 13px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); margin-top: 2px; }
 main.scr.mini > .bar .qbtn { width: 46px; height: 46px; border: 3px solid var(--ink); border-radius: 2px; background: var(--o); box-shadow: var(--cc-sh); transform: skew(var(--cc-skew));
   font: 400 24px/1 'Bangers', 'Luckiest Guy', sans-serif; padding-top: 3px; margin-right: 4px; transition: transform .07s, box-shadow .07s; }
