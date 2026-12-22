@@ -39,14 +39,15 @@
         {
           "id": "your-block-drop",
           "title": "Block Drop battle",
-          "steps": "Play a full square. Judge the row of five controls (Hold, left, turn, right, Drop), the board size, 3 pieces a turn, and the two junk rows you send for each cleared line.",
+          "steps": "Play a full square. Judge the row of five controls (Hold, left, turn, right, Drop), the board size, 3 pieces a turn, and the two junk rows (three gaps in each) you send for each cleared line.",
           "covers": [
             "block-drop-battle-tuned",
             "block-drop-larger-board",
             "block-drop-larger-opponent-board",
             "block-drop-double-junk",
             "block-drop-hold-piece",
-            "block-drop-controls-row"
+            "block-drop-controls-row",
+            "block-drop-junk-gaps"
           ]
         },
         {
@@ -720,6 +721,12 @@
             "Play a whole square: it should usually take 3 to 6 of your turns.",
             "Check the board, Hold, Next, End turn and Drop all fit with no scrolling on your iPhone."
           ],
+          "who": "you"
+        },
+        {
+          "id": "block-drop-junk-gaps",
+          "title": "Block Drop · three gaps in each junk row",
+          "steps": "Clear a line in Block Drop. Each of the two junk rows the other player gets has three gaps, not one, so they can be cleared. Admin, Block Drop, Rules, Gaps in each junk row changes the number for new squares.",
           "who": "you"
         },
         {

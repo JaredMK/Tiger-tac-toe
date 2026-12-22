@@ -1,4 +1,5 @@
 // New v4 squares send two junk rows per clear and can hold one piece. Saved v3 battles send one row.
+// Each junk row of a v4 square has `battleGaps` gaps (the admin's), a v3 one a single gap.
 // The line-race description below applies to saved v2 and earlier squares.
 // Block Drop: the rules (pure: no page, no clock; the server runs the same code).
 // Each player their own board (`grid[p]`: rows from the bottom, each cell 0 or a piece's colour) and their own run of
@@ -53,19 +54,27 @@ export const KINDS = [
 const SET = mini => (mini && mini.v >= 2 ? [4, 5, 6, 7, 8, 9, 10] : [0, 1, 2, 3]);
 export const blockJunk = mini => (mini && mini.v >= 2 ? 30 : BLOCKS.junkCol);   // a junk cell's value (a square from before: 9)
 export const blockBattle = mini => !!mini && mini.v >= 3;
+// The gaps in a junk row on a board `cols` wide: at least one, and always a block or more left in the row.
+export const blockGaps = (n, cols) => Math.max(1, Math.min(cols - 1, Math.floor(Number(n)) || 1));
+// The columns left open in one junk row: `n` different ones, each as likely as another.
+function junkGaps(random, cols, n) {
+  const free = Array.from({ length: cols }, (_, x) => x), out = [];
+  while (out.length < n) out.push(free.splice(Math.floor(random() * free.length), 1)[0]);
+  return out.sort((a, b) => a - b);
+}
 export function blocksCfg(mini) {
   const t = tune(mini), battle = blockBattle(mini);
-  return { battle, attackRows: mini?.v >= 4 ? 2 : 1, lines: t.lines, pieces: battle ? t.battlePieces : t.pieces, junk: battle || t.junk === 'on', even: !battle && t.even !== 'off' };
+  return { battle, attackRows: mini?.v >= 4 ? 2 : 1, gaps: mini?.v >= 4 ? blockGaps(t.battleGaps, mini.cols) : 1, lines: t.lines, pieces: battle ? t.battlePieces : t.pieces, junk: battle || t.junk === 'on', even: !battle && t.even !== 'off' };
 }
-// Rows are indexed from the floor. Each inserted row raises every existing row.
+// Rows are indexed from the floor. Each inserted row raises every existing row. `holes` is the open columns of each row.
 // Keep an overflow flag even though the cells above the ceiling leave the array.
 export function blockGarbage(grid, holes, value = 30) {
   const next = grid.map(row => row.slice()), cols = grid[0].length;
   let over = false;
-  for (const gap of holes) {
+  for (const gaps of holes) {
     if (next[next.length - 1].some(Boolean)) over = true;
     next.pop();
-    next.unshift(Array.from({ length: cols }, (_, x) => x === gap ? 0 : value));
+    next.unshift(Array.from({ length: cols }, (_, x) => gaps.includes(x) ? 0 : value));
   }
   return { grid: next, over };
 }
@@ -178,7 +187,7 @@ function battleApply(mini, p, m, rng) {
   if (!t) return { ok: false, reason: 'off' };
   const junk = t.over ? 0 : t.cleared.length * c.attackRows;
   const random = junk ? needRng(rng) : null;
-  const holes = Array.from({ length: junk }, () => Math.floor(random() * mini.cols));
+  const holes = Array.from({ length: junk }, () => junkGaps(random, mini.cols, c.gaps));
   const was = mini.grid[p].map(row => row.slice()), enemyWas = mini.grid[o].map(row => row.slice());
   const attack = blockGarbage(enemyWas, holes, blockJunk(mini));
   const from = mini.lines[p], sentFrom = mini.sent?.[p] || 0;

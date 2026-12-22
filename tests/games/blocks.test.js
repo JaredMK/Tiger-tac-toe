@@ -22,7 +22,7 @@ test('blocks: Admin only, brain; allowed in Find Match (the server makes the sam
   assert.deepEqual([M.release, M.category, M.placeholder, !!M.realTime], ['admin', 'brain', false, false]);
   assert.ok(E.versionOk(M.minVersion));
   assert.ok(!E.FIND_MATCH_HOLD.includes('blocks'));
-  assert.deepEqual(E.gameFields('blocks').map(f => f.k), ['battlePieces', 'pieces', 'lines', 'battleCols', 'cols', 'battleRows', 'rows', 'even', 'junk', 'aiLookEasy', 'aiLookNormal', 'aiLookHard', 'aiLooseEasy', 'aiLooseNormal', 'aiLooseHard', 'aiShareEasy', 'aiShareNormal', 'aiShareHard']);
+  assert.deepEqual(E.gameFields('blocks').map(f => f.k), ['battlePieces', 'battleGaps', 'pieces', 'lines', 'battleCols', 'cols', 'battleRows', 'rows', 'even', 'junk', 'aiLookEasy', 'aiLookNormal', 'aiLookHard', 'aiLooseEasy', 'aiLooseNormal', 'aiLooseHard', 'aiShareEasy', 'aiShareNormal', 'aiShareHard']);
   E.setTune('blocks', null); const m = E.newMini('blocks', E.makeRng('a')), c = R.blocksCfg(m); E.setTune('blocks', PACE);
   assert.deepEqual([m.cols, m.rows, c.lines, c.pieces, c.junk, c.even, E.secretOf(m)], [7, 16, 4, 3, true, false, null], 'the battle defaults: 3 pieces a turn on 7 by 16');
   assert.equal(m.v, 4, 'dealt with the seven tetrominoes');
@@ -138,15 +138,15 @@ test('blocks battle: every cleared row attacks, with seeded holes and uncapped c
   assert.deepEqual(m, copy); assert.deepEqual(r, s);
   assert.equal(r.outcome, 'continue'); assert.equal(m.lines.X, 100);
   assert.equal(m.last.junk, 2); assert.equal(m.sent.X, 2);
-  assert.equal(m.grid.O[0].filter(v => v === 30).length, 5);
+  assert.equal(m.grid.O[0].filter(v => v === 30).length, 3);
   assert.equal(m.grid.O[2][0], 1);
-  assert.equal(m.grid.O[0].filter(v => v === 0).length, 1);
+  assert.equal(m.grid.O[0].filter(v => v === 0).length, 3);
   assert.equal(m.final, null);
   const two = battleWith(5);
   two.grid.X[0] = two.grid.X[1] = [0, 0, 1, 1, 1, 1];
   E.applyMove(two, 'X', { r: 0, c: 0 }, E.makeRng('double'));
   assert.equal(two.last.junk, 4); assert.equal(two.sent.X, 4);
-  assert.equal(two.grid.O.slice(0, 4).flat().filter(v => v === 30).length, 20);
+  assert.equal(two.grid.O.slice(0, 4).flat().filter(v => v === 30).length, 12);
 });
 test('blocks battle: raising occupied cells over the ceiling wins and a failed placement loses', () => {
   const m = battleWith(4);
@@ -162,9 +162,9 @@ test('blocks battle: raising occupied cells over the ceiling wins and a failed p
 });
 test('blocks battle: top cells safely rise below the ceiling and legacy help retains the line-race rules', () => {
   const g = Array.from({ length: 8 }, () => Array(6).fill(0)); g[6][2] = 7;
-  const original = structuredClone(g), a = R.blockGarbage(g, [1]);
+  const original = structuredClone(g), a = R.blockGarbage(g, [[1]]);
   assert.equal(a.over, false); assert.equal(a.grid[7][2], 7); assert.deepEqual(g, original);
-  assert.equal(R.blockGarbage(g, [1, 4]).over, true);
+  assert.equal(R.blockGarbage(g, [[1], [4]]).over, true);
   assert.equal(M.explainerFor({ v: 2 }).win.includes('First to clear'), true);
   assert.match(M.explainerFor({ v: 3 }).play, /one junk row/);
   assert.equal(M.explainerFor({ v: 4 }), null);
@@ -258,6 +258,29 @@ test('blocks v4: a four-line clear sends eight rows and v3 retains its one-row a
   E.applyMove(m, 'X', { r: 1, c: 0 }, E.makeRng('eight'));
   E.applyMove(old, 'X', { r: 1, c: 0 }, E.makeRng('eight'));
   assert.deepEqual([m.lines.X, m.sent.X, m.last.junk, m.last.holes.length], [4, 8, 8, 8]);
-  assert.equal(m.grid.O.slice(0, 8).flat().filter(v => v === 30).length, 40);
+  assert.equal(m.grid.O.slice(0, 8).flat().filter(v => v === 30).length, 24);
+  assert.equal(old.grid.O.slice(0, 4).flat().filter(v => v === 30).length, 20, 'a saved one-row battle keeps a single gap');
   assert.deepEqual([old.lines.X, old.sent.X, old.last.junk], [4, 4, 4]);
+});
+
+test('blocks battle: a junk row has as many gaps as the admin sets, in different columns, and never empties the row', () => {
+  const seen = new Set();
+  for (const [set, want] of [[null, 3], [1, 1], [2, 2], [3, 3], [6, 5]]) {   // (a board 6 wide keeps one block a row)
+    for (let i = 0; i < 40; i++) {
+      const m = battleWith(5);
+      if (set != null) m.tune = { ...m.tune, battleGaps: set };
+      m.grid.X[0] = m.grid.X[1] = [0, 0, 1, 1, 1, 1];
+      E.applyMove(m, 'X', { r: 0, c: 0 }, E.makeRng(`gaps:${i}`));
+      assert.equal(m.last.junk, 4);
+      m.last.holes.forEach((gaps, k) => {
+        assert.equal(new Set(gaps).size, want);
+        const row = m.grid.O[m.last.junk - 1 - k];
+        assert.deepEqual(row.flatMap((v, x) => (v ? [] : [x])), gaps);
+        if (want === 3) seen.add(gaps.join());
+      });
+    }
+  }
+  assert.equal(seen.size, 20, 'every choice of 3 columns of 6 comes up');
+  const say = n => M.explainVars({ battleGaps: n, battleCols: 7 }).gapText;
+  assert.deepEqual([say(1), say(2), say(3)], ['a gap', '2 gaps', '3 gaps']);
 });
