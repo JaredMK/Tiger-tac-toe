@@ -112,6 +112,15 @@
           ]
         },
         {
+          "id": "your-squad-beam",
+          "title": "Squad Up and Beam Down",
+          "steps": "Test play a square of each from Admin, Games. Judge whether each feels like its own game, and whether the growing squads and the growing wheel are fun.",
+          "covers": [
+            "squad-up-new-game",
+            "beam-down-new-game"
+          ]
+        },
+        {
           "id": "your-pizza-chef",
           "title": "Pizza Chef",
           "steps": "Cut a few pizzas in Test play. Judge the chef's speed, how easy it is to aim an even slice, the points, and whether 8 slices is the right default (4, 6 and 12 are on its admin page).",
@@ -849,6 +858,41 @@
             "status": "checked",
             "on": "2026-12-22",
             "how": "Measured in a browser from 360 to 430 px wide."
+          }
+        },
+        {
+          "id": "squad-up-new-game",
+          "title": "New game: Squad Up",
+          "steps": [
+            "In Admin, Games, Squad Up, tap Test play. Send a squad to a free camp: its soldiers count at every fort the camp has a path to.",
+            "The strip shows the squads still to come: one of 1, two of 2, three of 3, four of 4. No camp is ever closed off at random.",
+            "A fort nobody can win back locks. Locking more than half of the forts ends the square early.",
+            "In its settings set Camps to 12, 14 and 16 in turn and Test play each: everything still fits.",
+            "Judge the look: a green toy battlefield of block forts, nothing like Districts."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "beam-down-new-game",
+          "title": "New game: Beam Down",
+          "steps": [
+            "In Admin, Games, Beam Down, tap Test play. Pick a landing pad, then the wheel spins for how many aliens land there.",
+            "The first round's wheel has only a 1, the next 1 and 2, up to 1 to 5. Those aliens count in every ring the pad is inside.",
+            "A ring nobody can win back locks. Locking more than half of the rings ends the square early.",
+            "Try the setting for the wheel gaining a number every turn in place of every round, and Spins at 12, 14 and 16.",
+            "Judge the look: night sky, a saucer and a wheel, nothing like Districts."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "squad-beam-gates",
+          "title": "Squad Up and Beam Down: access, fit and online record",
+          "steps": "Both start as Admin only and are dealt online only when both apps are 1.55.0 or later. Neither scrolls or cuts text at 360x640, and a square won in either comes back to the board, against the computer, on one phone and online.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Unit tests, phone-size checks at 320 to 430 wide and full matches played on the page (computer, one phone and online on the engine) all pass. Not played on two real phones."
           }
         },
         {
