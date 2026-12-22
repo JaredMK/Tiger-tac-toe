@@ -465,6 +465,11 @@
           "id": "premium-pro-badge-placements",
           "title": "Shared Premium badge and in-match star",
           "steps": "Compare a Premium member with a regular account across the menu, leaderboard, friends and search lists, own profile, public profile and quick match profile. Check the same compact ★ PRO mark appears beside eligible names, and a small star follows each match player name and fits clear of the character. On a narrow phone, verify names retain priority and the public profile’s Joined date stays on a separate line."
+        },
+        {
+          "id": "history-your-mark",
+          "title": "Game History: your X or O beside the opponent",
+          "steps": "Open your profile and look at Game History, then the whole list. Each game shows the X or O you played just left of \"vs [name]\". There is no \"You: X\" tag and no small empty pill at the right. Tap a game: it still opens its final board."
         }
       ]
     },

@@ -87,3 +87,14 @@ test('a past game in Game History: their name opens their profile, one Rematch u
   }
   P.setHist(null);
 });
+
+test('a Game History row: the X or O this player was beside the opponent, no "You: X" tag and no mode pill', () => {
+  const e = { mode: 'daily', result: 'win', how: 'line', opponent: { uid: 'u9', name: 'Sam' }, final: '{}', date: 1 };
+  for (const side of ['X', 'O']) {
+    P.setProf({ uid: 'me', own: true, user: { username: 'Jared' }, hist: [{ ...e, id: 'h' + side, side }] });
+    const h = P.renderProfHist();
+    assert.match(h, new RegExp(`<span class="hwho"><i class="ntok ${side}"[^>]*>.*?</i><span class="hname">vs Sam</span></span>`));
+    assert.match(h, new RegExp(`you played ${side}`), 'said to a screen reader');
+    assert.doesNotMatch(h, /You: |class="badge|hmeta/);
+  }
+});
