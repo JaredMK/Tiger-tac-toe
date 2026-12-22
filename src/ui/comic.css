@@ -1150,6 +1150,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .sttile.hl { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lb" "nm" "sb"; text-align: center; padding: 8px 4px; }
 .cc .sttile.hl > b.stbig { font: 400 30px/1.1 'Bangers', sans-serif; letter-spacing: .02em; }
 .cc .sttile.hl > span { font-size: 13px; line-height: 1.2; }
+.cc .sttile.hl > small { font-size: 16px; line-height: 1.2; color: #161210; -webkit-text-stroke: .5px #161210; }   /* the box's heading, heavier than Comic Neue's own bold */
 .cc .stall { align-self: flex-start; display: flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); box-shadow: none; transform: none; font: 700 15px/1.25 'Comic Neue', sans-serif; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cc .sttile > .gic > svg { display: block; width: 22px; height: 22px; }
 .cc .stlist { display: flex; flex-direction: column; gap: 4px; }
@@ -1161,6 +1162,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .strow .stbar { height: 10px; border: 2px solid #161210; background: #fff; }
 .cc .strow .stbar > i { display: block; height: 100%; background: #2fa35a; }
 .cc .strow > b { font: 700 15px 'Comic Neue', sans-serif; text-align: right; }
+.cc .stsub { margin: 4px 2px 0; font: 700 15px/1.2 'Comic Neue', sans-serif; color: #161210; }   /* a line under a section's heading, a list's part */
 .cc .stnote { margin: 2px 2px 6px; font: 400 13px 'Comic Neue', sans-serif; color: #6b5e52; }
 .cc .sthm { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: min(100%, 320px); aspect-ratio: 1; margin: 4px auto 6px; }
 .cc .sthm > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
@@ -1656,17 +1658,20 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .cc .pcard.rh-card { display: block; margin-top: 12px; padding: 12px; }
 .rh-card h3 { margin: 0 0 8px; font: 400 24px/1.1 'Bangers', sans-serif; letter-spacing: .05em; }
 .rh-ranges { display: flex; gap: 8px; margin-bottom: 10px; }
+.cc .rh-ranges.sthby { margin: 8px 2px 10px; }
 .rh-ranges .seg { min-height: 44px; white-space: nowrap; }
 .rh-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; font-size: 14px; }
 .rh-scale { display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums; }
-.rh-bars { display: grid; grid-template-columns: repeat(var(--bars), minmax(0, 1fr)); gap: clamp(1px, .5vw, 4px); height: 92px; margin: 0; padding: 0 2px; list-style: none; border-block: 1px solid var(--ink); }
-.rh-bars li { position: relative; display: flex; align-items: flex-end; }
-.rh-bar { width: 100%; max-width: 32px; margin-inline: auto; height: var(--height); background: #356f88; border-radius: 2px 2px 0 0; }
-.rh-bars li:last-child .rh-bar { background: var(--ink); }
+.rh-line { position: relative; height: 110px; margin-right: 6px; border-block: 1px solid var(--ink); }
+.rh-line > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rh-grid { fill: none; stroke: #d9cfc2; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rh-path { fill: none; stroke: #356f88; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.rh-hit { fill: transparent; }
+.rh-dot { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #356f88; box-shadow: 0 0 0 2px #fff; }
 .rh-dates { grid-column: 2; display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .rh-dates span:last-child { text-align: right; }
-.rh-caption, .rh-empty { margin: 8px 0 0; font-size: 15px; }
-.rh-sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rh-dates.one { justify-content: center; }
+.rh-empty { margin: 8px 0 0; font-size: 15px; }
 
 /* The premium tag (December 2026, Jared's pick of the mock-ups: "★ PRO" after a member's name, on the menu's chip and
    wherever others see the name: net/pro.js). Information: flat ink, the yellow the Premium tag on Your look has. */

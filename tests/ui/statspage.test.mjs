@@ -54,13 +54,27 @@ test('All mini-games ranks current-lineup results by win percentage', async t =>
   SP.toggleAllMinis();
   R.setReleases({ c4: false, dominoes: false, soon: { dominoes: true } });
   assert.equal(LU.lineupCanPlay('dominoes'), true, 'Coming Soon can be playtested without joining current-lineup stats');
-  assert.deepEqual(names(list()), ['Higher/Lower', 'Tic-Tac-Toe', 'Coin Flip']);
-  assert.match(SP.statsSections(stats, null, 'You'), /All mini-games \(3\)/);
+  const parts = html => html.split('Out of lineup').map(names);
+  assert.deepEqual(parts(list()), [['Higher/Lower', 'Tic-Tac-Toe', 'Coin Flip'], ['Dominoes', 'Four in a Row']]);
+  assert.match(SP.statsSections(stats, null, 'You'), /All mini-games \(5\)/);
+  assert.doesNotMatch(SP.statsSections(stats, null, 'You').split('All mini-games')[0], /Dominoes|Four in a Row/, 'the four callouts: the lineup alone');
+  assert.doesNotMatch(SP.statsSections(stats, null, 'Riley'), /Out of lineup|Dominoes/, "someone else's page never names a game that was never released");
   R.setReleases({ c4: true, dominoes: false, platform: { web: { hilo: false } } });
-  assert.deepEqual(names(list()), ['Tic-Tac-Toe', 'Coin Flip', 'Four in a Row']);
+  assert.deepEqual(parts(list()), [['Tic-Tac-Toe', 'Coin Flip', 'Four in a Row'], ['Dominoes', 'Higher/Lower']]);
   const retired = SP.statsSections({ minis: { dominoes: { won: 1 } } }, null, 'You');
-  assert.match(retired, /All mini-games \(0\)/);
+  assert.match(retired, /All mini-games \(1\)/);
   assert.match(retired, /No finished squares in the current lineup/);
+});
+
+test('the board shows the wins in each square, or the win rate by its switch', () => {
+  SP.resetStatsPage();
+  const wins = SP.statsSections(user, null, 'You', 'all');
+  assert.match(wins, /Mini-games won in each square/); assert.match(wins, /aria-pressed="true" data-act="st-heat" data-v="wins"/);
+  SP.setHeatBy('rate');
+  const rate = SP.statsSections(user, null, 'You', 'all');
+  assert.match(rate, /Win rate in each square/); assert.match(rate, /aria-pressed="true" data-act="st-heat" data-v="rate"/);
+  assert.match(rate, /<b>\d+%<\/b><small>\d+ of \d+<\/small>/); assert.doesNotMatch(rate, /NaN|Infinity/);
+  SP.resetStatsPage();
 });
 
 test('every eligible mini-game on a tap; nothing played yet says so', () => {
@@ -173,25 +187,31 @@ test('the score (the leaderboard rating) beside the record and win rate: vs Huma
 });
 
 test('the rating history follows New York calendar days and is private to My Stats', async () => {
-  const { ratingBars, renderRatingHistory } = await import('../../src/ui/screens/rating-chart.js');
+  const { ratingPoints, renderRatingHistory } = await import('../../src/ui/screens/rating-chart.js');
   const R = await import('../../src/net/releases.js');
   const now = Date.parse('2026-12-19T03:00:00Z');   // still Dec 18 in New York
   const h = { '2026-01-01': 1001, '2026-12-17': 1020, '2026-12-19': 999 };
-  const recent = ratingBars(h, null, '30', now), all = ratingBars(h, null, 'all', now);
+  const recent = ratingPoints(h, null, '30', now), all = ratingPoints(h, null, 'all', now);
   assert.equal(recent.length, 30);
   assert.equal(recent[0].value, 1001, 'prior rating carries forward across idle days');
   assert.equal(recent.at(-1).value, 1020);
   assert.equal(new Date(recent.at(-1).to).toISOString().slice(0, 10), '2026-12-18');
-  assert.ok(all.length <= 30 && all[0].from < recent[0].from);
+  assert.ok(all.length <= 90 && all[0].from < recent[0].from);
   assert.equal(all.at(-1).value, 1020);
-  assert.equal(ratingBars({ '2026-12-17': 1020 }, null, '30', now)[0].value, null, 'no history before first recording');
-  assert.equal(ratingBars({}, { n: 8, elo: 1040, at: now }, '30', now).at(-1).value, 1040);
+  for (const range of ['30', 'all']) assert.deepEqual(ratingPoints({ '2026-12-14': 1012, '2026-12-17': 1020 }, null, range, now).map(p => p.value), [1012, 1012, 1012, 1020, 1020], 'a short history: the axis is just its own days');
+  assert.equal(ratingPoints({}, { n: 8, elo: 1040, at: now }, '30', now).at(-1).value, 1040);
   assert.match(renderRatingHistory(h, null, 'all', now), /aria-pressed="true" data-act="rating-range" data-v="all"/);
   assert.match(renderRatingHistory({}, null, '30', now), /Play a rated match/);
+  const chart = renderRatingHistory(h, null, 'all', now);
+  assert.match(chart, /<polyline class="rh-path" points="0,[\d.]+ /); assert.match(chart, /started at 1001, now 1020/);
+  assert.doesNotMatch(chart, /Latest recorded|rh-bar/);
+  const one = renderRatingHistory({ '2026-12-18': 1016 }, null, 'all', now);
+  assert.doesNotMatch(one, /<polyline|NaN/); assert.match(one, /rh-dates one" aria-hidden="true"><span>Dec 18<\/span><\/div>/);
   R.setLbLive(true);
   const own = { uid: 'me', own: true, user, view: 'online', ratingHistory: h };
   P.setProf(own);
   assert.match(P.renderProfStats(), /Rating history/);
+  assert.match(P.renderProfStats(), /aria-pressed="true" data-act="rating-range" data-v="all"/, 'All time by default');
   own.view = 'local';
   assert.doesNotMatch(P.renderProfStats(), /Rating history/);
   P.setProf({ ...own, uid: 'other', view: 'all' });

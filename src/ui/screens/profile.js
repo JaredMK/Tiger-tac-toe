@@ -266,7 +266,7 @@ export function renderProfStats() {
   let rating = '';
   if (p.own && p.uid === acct.user?.uid && lbVisible() && view !== 'local') {
     loadRatingHistory();
-    rating = renderRatingHistory(p.ratingHistory, p.lb, p.ratingRange || '30', serverNow());
+    rating = renderRatingHistory(p.ratingHistory, p.lb, p.ratingRange || 'all', serverNow());
   }
   return page(toHub(p), 'Stats', `${esc(u.username || '')} · ${joinedLine(u)}`, `${recordCard(p, u, p.local, true)}${rating}${statsSections(u, p.local, 'You', view)}`, 'profstats');
 }

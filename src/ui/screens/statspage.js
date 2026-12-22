@@ -2,8 +2,10 @@
 // profile.js renderProfile). Every number is counted by src/core/playerstats.js and kept by the server (users/{uid}/ps,
 // copied to profiles/{uid}/ps); the squares per mini-game are the records kept since launch (users/{uid}/minis online,
 // localStats/{uid}/minis vs Computer: ui/pstats.js viewMinis, "the old per-mini-game stats", on show again).
-//   Mini-games: most and least played, best and worst by win % (squares won of squares claimed), then in-rotation results.
-//   Board: a 3x3 heat map of the squares won at each position (deeper the more won; the win % under each count), the
+//   Mini-games: most and least played, best and worst by win % (squares won of squares claimed), all four from the
+//   current lineup alone (Jared, December 2026); then every game played, In lineup and Out of lineup apart.
+//   Board: a 3x3 heat map of the squares won at each position (deeper the more won; the win % under each count) or,
+//   by its switch, of the win rate there (deeper the higher; the squares won of those claimed under it), the
 //   square they open first most often, the square they most often win first.
 //   Every section follows the record's tab (vs Human by default: users/{uid}/pso; vs Computer psl; All ps).
 //   X and O (December 2026, Jared's ask): games played as X and as O, each with its W-L-D and win rate (the records by
@@ -13,20 +15,23 @@
 //   Highlights: comeback wins, match points converted, the best (and current) win streak, shutouts (won with no square lost).
 import { LINES, LINE_NAMES, PS_KEYS, SQUARE_NAMES, miniPicks, statsView } from '../../core/playerstats.js';
 import { esc } from '../app.js';
+import { acct } from '../../net/accounts.js';
+import { outLineup } from '../../net/releases.js';
 import { gameIcon, toon } from '../art.js';
 import { hashSvg } from '../hash.js';
 import { lineupNow } from '../lineup.js';
 import { games as nGames, recText, viewMinis, viewSides, winPct } from '../pstats.js';
 
-let allOpen = false;
+let allOpen = false, heatBy = 'wins';   // the board's numbers: 'wins' or 'rate'
 export function toggleAllMinis() { allOpen = !allOpen; }
-export function resetStatsPage() { allOpen = false; }
+export function setHeatBy(v) { heatBy = v === 'rate' ? 'rate' : 'wins'; }
+export function resetStatsPage() { allOpen = false; heatBy = 'wins'; }
 
 const pctText = p => (p == null ? '–' : p + '%');
-// The tint of a heat-map cell: deeper green the more squares were won there, against the square won most; none unwon.
-function heat(c, top) {
-  if (!c.w || !top) return '';
-  return `--hc: color-mix(in srgb, #2fa35a ${Math.round(18 + 72 * (c.w / top))}%, #fff)`;
+// The tint of a heat-map cell, deeper green the higher f (0 to 1); none where nothing was won.
+function heat(c, f) {
+  if (!c.w) return '';
+  return `--hc: color-mix(in srgb, #2fa35a ${Math.round(18 + 72 * f)}%, #fff)`;
 }
 // A line's two ends on the 300-unit board, a little past the outer squares' middles.
 const C = i => [50 + 100 * (i % 3), 50 + 100 * Math.floor(i / 3)];
@@ -52,23 +57,32 @@ const lineIcon = k => `<svg class="stli" viewBox="0 0 30 30" aria-hidden="true">
 export function statsSections(u, loc, who, view = 'online') {
   u = u || {};
   const rows = viewMinis(u, loc, view);
-  const mp = miniPicks(rows);
   const current = new Set(lineupNow().now);
-  const inRotation = (mp?.all || []).filter(r => current.has(r.t))
-    .sort((a, b) => b.won / b.n - a.won / a.n || b.n - a.n || a.name.localeCompare(b.name));
+  const mp = miniPicks(rows.filter(r => current.has(r.t)));
+  const byRate = (a, b) => b.won / b.n - a.won / a.n || b.n - a.n || a.name.localeCompare(b.name);
+  // Out of lineup: every other game you finished squares in. On someone else's page only the games that were once in the
+  // lineup (a game never released is the admin's alone to see).
+  const every = (miniPicks(rows)?.all || []).slice().sort(byRate);
+  const inL = every.filter(r => current.has(r.t)), outL = every.filter(r => !current.has(r.t) && (who === 'You' || acct.admin || outLineup[r.t]));
   const v = statsView(u[PS_KEYS[view] || 'ps']);
   const tile = (label, r, sub) => (r ? `<div class="sttile"><small>${label}</small>${gameIcon(r.t)}<b>${esc(r.name)}</b><span>${sub(r)}</span></div>` : `<div class="sttile none"><small>${label}</small><b>–</b></div>`);
-  const allList = () => inRotation.length
-    ? `<div class="stlist">${inRotation.map(r => `<div class="strow">${gameIcon(r.t)}<span class="stn">${esc(r.name)}</span><small>${r.won}-${r.lost}</small><span class="stbar" aria-label="${r.pct}% won"><i style="width:${r.pct}%"></i></span><b>${r.pct}%</b></div>`).join('')}</div>`
-    : '<p class="sohint">No finished squares in the current lineup.</p>';
-  const minis = mp ? `<div class="sttiles">${tile('Most played', mp.most, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Least played', mp.least, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Best', mp.best, r => `${r.pct}% won`)}${tile('Worst', mp.worst, r => `${r.pct}% won`)}</div>
-      <button class="stall" data-act="st-all" aria-expanded="${allOpen}">All mini-games (${inRotation.length}) ${allOpen ? '▴' : '▾'}</button>
+  const listOf = l => `<div class="stlist">${l.map(r => `<div class="strow">${gameIcon(r.t)}<span class="stn">${esc(r.name)}</span><small>${r.won}-${r.lost}</small><span class="stbar" aria-label="${r.pct}% won"><i style="width:${r.pct}%"></i></span><b>${r.pct}%</b></div>`).join('')}</div>`;
+  const allList = () => `<h4 class="stsub">In lineup (${inL.length})</h4>${inL.length ? listOf(inL) : '<p class="sohint">No finished squares in the current lineup.</p>'}
+      ${outL.length ? `<h4 class="stsub">Out of lineup (${outL.length})</h4>${listOf(outL)}` : ''}`;
+  const minis = inL.length || outL.length ? `<div class="sttiles">${tile('Most played', mp?.most, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Least played', mp?.least, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Best', mp?.best, r => `${r.pct}% won`)}${tile('Worst', mp?.worst, r => `${r.pct}% won`)}</div>
+      <button class="stall" data-act="st-all" aria-expanded="${allOpen}">All mini-games (${inL.length + outL.length}) ${allOpen ? '▴' : '▾'}</button>
       ${allOpen ? allList() : ''}`
     : '<p class="sohint">No squares finished yet.</p>';
-  const top = Math.max(0, ...v.heat.map(c => c.w));
-  const cell = (c, i) => `<div class="sthc${c.n ? '' : ' none'}" style="${heat(c, top)}" aria-label="${SQUARE_NAMES[i]}: ${c.n ? `${c.w} won, ${c.pct}% of ${c.n}` : 'none finished'}">
-      <b>${c.w}</b><small>${c.n ? pctText(c.pct) : ''}</small>${v.open && v.open.i === i ? '<i class="stmk op" title="Opens here most">Opens</i>' : ''}${v.first && v.first.i === i ? '<i class="stmk fw" title="Wins first here most">1st win</i>' : ''}</div>`;
-  const board = v.n ? `<div class="sthm">${hashSvg('sthash', 7)}${v.heat.map(cell).join('')}</div>
+  // By wins, against the square won most; by win rate, between the lowest and highest rate (they sit close together).
+  const rate = heatBy === 'rate', top = Math.max(1, ...v.heat.map(c => c.w));
+  const rates = v.heat.filter(c => c.w).map(c => c.pct), lo = Math.min(...rates), span = Math.max(...rates) - lo;
+  const depth = c => (rate ? (span ? (c.pct - lo) / span : 1) : c.w / top);
+  const cell = (c, i) => `<div class="sthc${c.n ? '' : ' none'}" style="${heat(c, depth(c))}" aria-label="${SQUARE_NAMES[i]}: ${c.n ? `${c.w} won, ${c.pct}% of ${c.n}` : 'none finished'}">
+      <b>${!rate ? c.w : c.n ? pctText(c.pct) : '–'}</b><small>${!c.n ? '' : rate ? `${c.w} of ${c.n}` : pctText(c.pct)}</small>${v.open && v.open.i === i ? '<i class="stmk op" title="Opens here most">Opens</i>' : ''}${v.first && v.first.i === i ? '<i class="stmk fw" title="Wins first here most">1st win</i>' : ''}</div>`;
+  const by = (k, name) => `<button type="button" class="seg${heatBy === k ? ' on' : ''}" aria-pressed="${heatBy === k}" data-act="st-heat" data-v="${k}">${name}</button>`;
+  const board = v.n ? `<p class="stsub">${rate ? 'Win rate' : 'Mini-games won'} in each square</p>
+      <div class="rh-ranges sthby" role="group" aria-label="Board numbers">${by('wins', 'Wins')}${by('rate', 'Win rate')}</div>
+      <div class="sthm">${hashSvg('sthash', 7)}${v.heat.map(cell).join('')}</div>
       <ul class="stfacts">
         <li><b>Opens with</b> ${v.open ? `${SQUARE_NAMES[v.open.i]} <small>(${v.open.pct}% of ${v.order} matches)</small>` : '<small>counting from now</small>'}</li>
         <li><b>Wins first</b> ${v.first ? `${SQUARE_NAMES[v.first.i]} <small>(${v.first.pct}%)</small>` : '<small>counting from now</small>'}</li>

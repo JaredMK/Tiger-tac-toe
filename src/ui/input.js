@@ -67,7 +67,7 @@ import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash 
 import { closeReport, openReport } from './report.js';
 import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, dailyRematch, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
 import { setMoreFor } from './screens/social.js';
-import { toggleAllMinis } from './screens/statspage.js';
+import { setHeatBy, toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
 import { cancelDailyCode, daily, dailyAck, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, leaveForLater, openDaily, seekBusy, seeking, showSeek } from '../net/daily.js';
 import { shareResult } from './sharecard.js';
@@ -445,7 +445,7 @@ export function init() {
       if (prof) { prof.view = ['online', 'local', 'all'].includes(el.dataset.v) ? el.dataset.v : 'online'; render(); }
     } else if (act === 'rating-range') {
       if (prof && state.screen === 'profstats') {
-        prof.ratingRange = el.dataset.v === 'all' ? 'all' : '30';
+        prof.ratingRange = el.dataset.v === '30' ? '30' : 'all';
         render();
         app.querySelector('.rh-ranges .on')?.focus({ preventScroll: true });
       }
@@ -453,6 +453,8 @@ export function init() {
       loadRatingHistory(true);
     } else if (act === 'st-all') {              // a stats page: every mini-game's win %, shown or folded (ui/screens/statspage.js)
       toggleAllMinis(); render();
+    } else if (act === 'st-heat') {            // a stats page's board: the wins in each square, or the win rate
+      setHeatBy(el.dataset.v); render();
     } else if (act === 'games-hist') {          // Active Games' link: every finished game, in Game History (Back returns to Active Games)
       openProfile(null, 'games', null, 'profhist');
     } else if (act === 'prof-hist') {
