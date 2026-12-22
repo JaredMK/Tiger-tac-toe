@@ -1006,6 +1006,7 @@ const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pi
   mmcol: 'peg', mmslot: 'peg', rlnum: 'peg', rlgrp: 'peg', rlzero: 'peg', key: 'key', bksp: 'key', enter: 'key', side: 'toggle', kind: 'toggle', 'anim-set': 'toggle', lside: 'toggle', timer: 'toggle', adv: 'toggle',
   'set-sound': 'toggle', 'set-vib': 'toggle', settings: 'open', 'settings-back': 'close', 'pause-settings': 'open', 'games-all': 'select', 'games-none': 'deselect', share: 'copy', back: 'tap' };   // (back: the Board button in a square, a plain tap)
 TAP_SOUND['brl-fire'] = null;
+TAP_SOUND['new-close'] = null;   // Game in progress closed: its own going-back sound (ui/input.js closeNewAsk)
 TAP_SOUND['lu-flip'] = null;   // a Game lineup card turning over: its own flip (ui/lineup.js flipCard), never the click as well   // [barrel] Barrel Launch's Fire: the shot's own thump, from its press
 TAP_SOUND['mp-go'] = null;   // [mpaint] Maze Paint's arrows: the roll's own sounds
 TAP_SOUND['hgb-go'] = null;   // [hippo] Hippo Gobble's Go and, in a round, Chomp!: the round's own sounds (go, the lunge)
