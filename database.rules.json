@@ -412,6 +412,11 @@
         }
       }
     },
+    "chat": {
+      "$key": {
+        ".read": "auth != null && (root.child('games').child($key).child('pub/players/X/uid').val() === auth.uid || root.child('games').child($key).child('pub/players/O/uid').val() === auth.uid)"
+      }
+    },
     "features": {
       ".read": true,
       "findMatch": {
@@ -423,6 +428,10 @@
         ".validate": "newData.isBoolean()"
       },
       "leaderboard": {
+        ".write": "auth != null && auth.token.admin === true",
+        ".validate": "newData.isBoolean()"
+      },
+      "textChat": {
         ".write": "auth != null && auth.token.admin === true",
         ".validate": "newData.isBoolean()"
       },

@@ -22,6 +22,7 @@ import {
 } from '../net/accounts.js';
 import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, onIntroClosed, openFind, resignMM, resumeMatch, search, showSides, startSearch } from '../net/matchmaking.js';
 import { attemptMove, dbOpen, setTapEl, tapEl } from '../net/moves.js';
+import { chatOn, chatOpen } from '../net/chat.js';
 import { reactCooling, rx, sendReact } from '../net/reactions.js';
 import { friendPick, isVault, releaseAt, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
@@ -281,6 +282,7 @@ export function init() {
     if (cpuTurn() && !free.includes(act)) return;   // the computer is playing
     if (repActive() && !free.includes(act)) return;   // an opponent's inputs are playing back
     if (state.screen === 'mini' && !free.includes(act) && !['zoom', 'back', 'sound', 'key', 'bksp', 'enter'].includes(act)) repNote(act, repVal(el));   // this phone's input, for the move's replay on the other side (the keyboard logs its own)
+    if (act === 'react-open' && chatOn()) { chatOpen(!rx.tray); return; }
     if (act === 'react-open') { if (!reactCooling()) { rx.tray = !rx.tray; render(); } return; }   // (before the stamp: a reaction never clears a claim's stamp)
     if (act === 'react-send') {
       const id = el.dataset.i;
@@ -668,7 +670,7 @@ function socialAct(act, el) {
   if (act === 'so-unblock') { setBlock(uid, false); return; }
   if (act === 'so-more') { setMoreFor({ uid, name, where: el.dataset.where || 'profile', ch: el.dataset.ch || null }); render(); return; }
   if (act === 'so-moreclose') { setMoreFor(null); render(); return; }
-  if (act === 'so-report') { setMoreFor(null); reportOpen(uid, name, el.dataset.where, el.dataset.ch); return; }
+  if (act === 'so-report') { setMoreFor(null); reportOpen(uid, name, el.dataset.where, el.dataset.ch, el.dataset.where === 'game' && state.online && state.online.game); return; }
   if (act === 'so-why') { reportSet('why', el.dataset.v); return; }
   if (act === 'so-repblock') { reportSet('block', !!el.checked); return; }
   if (act === 'so-repsend') { reportSend(); return; }

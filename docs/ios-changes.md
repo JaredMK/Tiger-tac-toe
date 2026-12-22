@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Match text chat in 1.53.0 | The chat button in an online match opens typed messages beside the emojis, for two players with usernames. Admin → Settings → Match chat switches it (on for staging, off for production). Check the bubble, the unread count, the keyboard, refused links and words, Mute and Report. Update App Store Connect: privacy label Emails or Text Messages, and the age rating's messaging and chat question. Requires iOS rebuild. |
 | Wall Race wall placing | A tap on a gap now shows the wall as a preview in your colour; tap again or Slide to shift it, Cancel, then Place wall. Steps stay one tap. Check both players' colours, edge gaps (one position, no Slide) and replays. Requires iOS rebuild. |
 | Block Drop opponent view | Larger opponent board with tight name/board/label spacing. Check your board and all controls remain visible on short and tall phones. Requires iOS rebuild. |
 | Mystery Face question choices | Specific trait choices use matching illustrations; broad categories stay as text. Check all categories, None options, selection/submission and small-phone fit. Requires iOS rebuild. |

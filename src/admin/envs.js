@@ -11,7 +11,7 @@ const flatten = (v, at, out = {}) => {
 };
 export const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
 const CARD_GAME = { wheels: 'wheels', pig: 'pig', bulls: 'bullseye', plinko: 'plinko', oddone: 'oddone', headcount: 'headcount', flash: 'flash', snapshot: 'snapshot', skyhop: 'skyhop', scoop: 'scoop', pinball: 'pinball', roads: 'roads', bowling: 'bowling' };
-const SECTION = { features: 'Find Match and leaderboard', 'config/ai': 'Computer difficulty', 'config/anim': 'Pace', 'config/timer': 'Timer', 'config/run': 'Runners (Dash, Lane Rush, Flap, Chopper)', 'admin/config': 'Bots and alerts' };
+const SECTION = { features: 'Find Match, leaderboard and match chat', 'config/ai': 'Computer difficulty', 'config/anim': 'Pace', 'config/timer': 'Timer', 'config/run': 'Runners (Dash, Lane Rush, Flap, Chopper)', 'admin/config': 'Bots and alerts' };
 const REL_WORD = { platform: 'Off on', soon: 'Coming soon', leaving: 'Leaving soon', retire: 'Remove from rotation', depri: 'Deprioritized' };
 // A setting's place: { group (a game's id or a section's name), game, label, release }.
 export function placeOf(path, games) {

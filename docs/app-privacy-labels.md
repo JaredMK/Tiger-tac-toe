@@ -32,6 +32,7 @@ Capacitor shell) before submitting, and update them when the code changes. Apple
 | **Usage events** (app opened, a local match started and ended with its mode, winner and squares; client version and platform with every call) | `track`, `devlog` (`ev: open|start|end`), `clientInfo` | `mfacts/{day}/{id}` (one row a match: mode, timer, result, squares, and its players by account id and device hash, platform and client version), `finds/{day}/{id}` (a Find Match search: how it ended, the wait, the account), `statsSeen` (which local matches were written), `devlog/{hash}` | Match and search rows name the account and the device: **linked**. Device events: as above | 90 days (`sweep`: `pruneSeen`, `pruneRetained`) |
 | **Diagnostics**: error events with a short message (`devError`: e.g. a move that would not save, a replay that could not play), the sound's state changes (`devAudio`), and each online match's event log (moves, presence, the phones' events, "Report a problem" with the player's note of up to a few hundred characters: `ui/report.js`) | `devlog` (`ev: error|audio|mlog|report`), the server's own writes | `devlog/{hash}`, `matchLogs/{key}`, `matchLogIndex/{key}` | Match logs name the match's players (uids) and the devices in it: **linked** | Match logs: deleted 30 days after their last event (`sweep`) |
 | **Reactions** (an emoji sent during a match) | `net/reactions.js` | `reacts/{game}/{side}` | Yes, for the match | Removed with the game or room |
+| **Chat messages** (typed text in an online match, while the admin's Match chat switch is on; both players need a username) | `net/chat.js`, `functions/index.js` `chatSend` | `chat/{game}` (the last 50); a player report from a match carries the reported player's last 10 in `playerReports/{id}` | Yes, for the match | Removed with the game; in a report, as the report |
 | **Friend-room names** (a guest without an account types a display name) | `net/room.js` | `rooms/{code}` seats, `games/{id}/pub` | A guest has no account: not linked | Rooms a day; games swept |
 
 Not collected anywhere in the code: name (Apple's or Google's display name is not stored; the `Sign in with Apple` relay
@@ -58,7 +59,7 @@ definition (across apps and websites owned by other companies, or shared with da
 | Location (precise, coarse) | No | | | |
 | Sensitive Info | No | | | |
 | Contacts | No | | | |
-| User Content → Emails or Text Messages | No | | | |
+| **User Content → Emails or Text Messages** | Yes (the messages typed in an online match) | Yes | No | App Functionality |
 | User Content → Photos or Videos | No | | | |
 | User Content → Audio Data | No | | | |
 | **User Content → Gameplay Content** | Yes (moves, match records and history, reactions) | Yes | No | App Functionality, Analytics |

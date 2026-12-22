@@ -495,9 +495,9 @@ function txSearch(el) {
 // Devices pages): the pace, Super Chaos and the platforms' minimum versions, the timer, Find Match and its bots, the
 // computer's levels, the alerts, staging's access, my game templates, my devices.
 function settingsPage() {
-  const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['chatEmojiCard', 'Chat emojis'], ['newsCard', "What's new"], ['lbCard', 'Leaderboard'], ['premCard', 'Premium'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
+  const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['chatCard', 'Match chat'], ['chatEmojiCard', 'Chat emojis'], ['newsCard', "What's new"], ['lbCard', 'Leaderboard'], ['premCard', 'Premium'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
   return `<nav class="jump" aria-label="On this page">${jump.map(([id, l]) => `<a href="#settings" data-jump="${id}">${l}</a>`).join('')}</nav>
-    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${chatEmojiCard()}${newsCard()}${lbCard()}${premiumCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
+    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${chatCard()}${chatEmojiCard()}${newsCard()}${lbCard()}${premiumCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
 }
 // Chat reactions: only Save publishes the selection and registers new emoji for reaction history.
 function chatEmojiCatalog() {
@@ -520,6 +520,12 @@ function chatEmojiOptions(ids) {
     const custom = typeof id === 'string';
     return `<label><input type="checkbox" data-chat-emoji="${esc(id)}"${ids.has(id) ? ' checked' : ''}${custom ? ` aria-label="${esc(name)}"` : ''}><span aria-hidden="true">${esc(emoji)}</span>${custom ? '' : `<span>${esc(name)}</span>`}</label>`;
   }).join('');
+}
+// The match chat's switch (features/textChat, read by the game: net/releases.js textChat, and by the server: chatSend).
+function chatCard() {
+  const on = !!(ctl.features && ctl.features.textChat === true);
+  return `<div class="card ctl" id="chatCard"><div class="row"><h2>Match chat</h2><label class="sw"><input type="checkbox" data-feat="textChat"${on ? ' checked' : ''}><span>${on ? 'Text and emojis' : 'Emojis only'}</span></label></div>
+    <p class="note">On: players type messages to each other in online matches, as well as sending emojis. Off: emojis only. Both players need a username. Swear words, links and phone numbers are refused. A report made in a match carries its last 10 messages (Players, Player reports).</p></div>`;
 }
 function chatEmojiCard() {
   const { ids, busy, canSave, canReset, message } = chatEmojiState();

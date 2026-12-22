@@ -289,7 +289,8 @@ export async function answer(id, yes) {
 }
 
 // Report a player (and block them too, if ticked): the dialog over any screen.
-export function reportOpen(uid, name, where, ch) { reportFor = { uid, name, where: where || 'profile', ch: ch || null, why: '', note: '', block: false, state: 'edit' }; render(); }
+// (game: made in a match with them, so the server adds its last messages.)
+export function reportOpen(uid, name, where, ch, game) { reportFor = { uid, name, where: where || 'profile', ch: ch || null, game: game || null, why: '', note: '', block: false, state: 'edit' }; render(); }
 export function reportClose() { reportFor = null; render(); }
 export function reportSet(k, v) { if (reportFor && reportFor.state === 'edit') { reportFor[k] = v; if (k !== 'note') render(); } }
 export async function reportSend() {
@@ -298,7 +299,7 @@ export async function reportSend() {
   r.state = 'busy'; render();
   try {
     if (!(await connectQuiet())) throw new Error('offline');
-    const a = await call('reportPlayer', Object.assign({ uid: r.uid, why: r.why, note: r.note, where: r.where, block: !!r.block }, r.ch ? { ch: r.ch } : {}));
+    const a = await call('reportPlayer', Object.assign({ uid: r.uid, why: r.why, note: r.note, where: r.where, block: !!r.block }, r.ch ? { ch: r.ch } : {}, r.game ? { game: r.game } : {}));
     r.state = a && a.ok ? 'done' : 'error';
   } catch (e) { r.state = 'error'; }
   render();

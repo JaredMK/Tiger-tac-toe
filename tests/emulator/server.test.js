@@ -161,6 +161,33 @@ test("What's new: admin-only publish and correction, public archive, optional pu
   await optedOut.call('unregisterPush', { token: 'opted-out-token-1234567890' });
 });
 
+test('match chat: sent through the server, filtered, refused to strangers and the blocked, and carried by a report', async () => {
+  const a = await player('ChatAnn'), b = await player('ChatBob'), c = await player('ChatCat'), guest = await player(null, { anonymous: true });
+  const game = 'chat-test-1', open = (x, o) => put(`games/${game}/pub/players`, { X: { uid: x.uid }, O: { uid: o.uid } });
+  await open(a, b);
+  try {
+    assert.equal((await a.call('chatSend', { game, text: 'hi' })).reason, 'off');
+    await put('features/textChat', true);
+    const r = await a.call('chatSend', { game, text: '  good   move ' });
+    assert.ok(r.ok && r.m === 'good move');
+    assert.equal((await b.read(`chat/${game}`))[r.id].s, 'X');
+    assert.equal((await a.call('chatSend', { game, text: 'fuck' })).reason, 'word');
+    assert.equal((await a.call('chatSend', { game, text: 'see evil.com' })).reason, 'link');
+    await assert.rejects(c.call('chatSend', { game, text: 'hi' }), /Not your game/);
+    await denied(c.read(`chat/${game}`), 'a stranger reading it');
+    await b.call('chatSend', { game, text: 'thanks' });
+    await a.call('reportPlayer', { uid: b.uid, why: 'harassment', where: 'chat', game, block: true });
+    const rep = Object.values(await get('playerReports')).find(x => x.who === b.uid);
+    assert.deepEqual(rep.chat.map(x => [x.by, x.m]), [['me', 'good move'], ['them', 'thanks']]);
+    assert.equal((await b.call('chatSend', { game, text: 'hey' })).reason, 'blocked');
+    await open(a, guest);
+    assert.equal((await a.call('chatSend', { game, text: 'hi' })).reason, 'nobody');
+    await open(a, c);
+    const last = []; for (let i = 0; i < 20; i++) last.push(await a.call('chatSend', { game, text: 'm' + i }));
+    assert.equal(last[19].reason, 'rate');
+  } finally { await Promise.all([put('features/textChat', null), put(`games/${game}`, null), put(`chat/${game}`, null)]); }
+});
+
 test('chat emojis: only admins set the selection and players send only available reactions', async () => {
   const boss = await player(null), a = await player(null), b = await player(null);
   await authAdmin('update', { localId: boss.uid, customAttributes: JSON.stringify({ admin: true }) });

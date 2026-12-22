@@ -34,6 +34,8 @@
  *   games/{id}/dl          the turn deadline (for the sweep); 1 once over and not yet recorded
  *   reacts/{room or game}/{side}  the emoji a player last sent: { e: emoji ID, t: server time }. Only that side writes it,
  *                          one every 2 seconds (database.rules.json); removed with its game (sweep) or room (cleanup)
+ *   chat/{game}/{id}       the match's typed messages, the last 50: { s: side, m: text, t }. Written by chatSend alone, read by its
+ *                          two players; removed with the game (sweep)
  *   stats/...              anonymous game stats (see statsRules.js): readable by the admin only
  *   statsSeen/match/{id}   a match the stats have counted (its start time, whether start and end were counted)
  *   statsSeen/{d|w|m|a}/{period}/{hash}  a player counted as active in that day, week, month or ever (never readable)
@@ -2592,6 +2594,12 @@ exports.reportPlayer = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), a
   if (!(await rateOk('preport', uid, SOC.PREPORT_PER_MIN))) return { ok: false, reason: 'rate' };
   const [byName, whoName] = await Promise.all([usernameOf(uid), usernameOf(r.who)]);
   const rec = Object.assign({ at: t, by: uid, byName: byName || '', whoName: whoName || '', block: !!(req.data && req.data.block === true) }, r);
+  // Made in a match between the two of them: its last messages go with the report, read here, never the phone's word.
+  if (r.game) {
+    const [ps, chat] = await Promise.all([db.ref(`games/${r.game}/pub/players`).get(), db.ref(`chat/${r.game}`).get()]).then(a => a.map(v => v.val()));
+    const mine = ['X', 'O'].find(s => ps && ps[s] && ps[s].uid === uid), said = mine && ps[E.other(mine)] && ps[E.other(mine)].uid === r.who ? CHAT.forReport(chat, mine) : [];
+    if (said.length) rec.chat = said;
+  }
   const ref = db.ref('playerReports').push();
   const up = { [`playerReports/${ref.key}`]: rec };
   if (req.data && req.data.block === true) { up[`blocks/${uid}/${r.who}`] = { name: whoName || 'Player', at: t }; await apartUp(uid, r.who, up); }
@@ -2602,6 +2610,33 @@ exports.reportPlayer = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), a
     if (n <= SOC.PREPORT_ALERTS) await opsAlert(`preport-${ref.key}`, 'Player report', SOC.reportText(rec, env), { also: [SUPPORT_EMAIL] });
   } catch (e) { logger.error('player report alert', e); }
   return { ok: true, blocked: !!(req.data && req.data.block === true) };
+});
+// A typed message in a match (December 2026, Jared's ask; the admin's switch features/textChat, off = emoji only). The
+// server alone writes chat/{game}: it holds the sender to a seat, both players to a username and neither blocked, and the
+// text to chatRules.js (length, the usernames' word filter, no links or numbers to call). A refusal says why, and is
+// never "you were blocked".
+const CHAT = require('./chatRules.js');
+exports.chatSend = onCall(Object.assign({}, CALL, { cpu: 1 }), async req => {
+  const uid = await needAccount(req), d = req.data || {}, text = CHAT.cleanText(d.text);
+  if (!SOC.idOk(d.game)) throw new HttpsError('invalid-argument', 'Not a game.');
+  const why = CHAT.problem(text);
+  if (why) return { ok: false, reason: why };
+  const [on, ps, name] = await Promise.all([db.ref('features/textChat').get(), db.ref(`games/${d.game}/pub/players`).get(), usernameOf(uid)]).then(([a, b, c]) => [a.val() === true, b.val(), c]);
+  const side = ['X', 'O'].find(s => ps && ps[s] && ps[s].uid === uid), them = side && ps[E.other(side)];
+  if (!side) throw new HttpsError('permission-denied', 'Not your game.');
+  if (!on) return { ok: false, reason: 'off' };
+  if (!name) return { ok: false, reason: 'guest' };
+  if (!them || !them.uid || them.bot) return { ok: false, reason: 'nobody' };
+  const [theirs, blocked, dev, fine] = await Promise.all([usernameOf(them.uid), blockedEither(uid, them.uid), db.ref(`lastDev/${them.uid}`).get().then(v => v.val()), rateOk('chat', uid, CHAT.PER_MIN)]);
+  if (!theirs) return { ok: false, reason: 'nobody' };
+  if (blocked) return { ok: false, reason: 'blocked' };
+  if (!fine) return { ok: false, reason: 'rate' };
+  // An app from before the chat would show them nothing: said, rather than sent into silence.
+  const seen = dev ? (await db.ref(`devices/${dev}`).get()).val() : null;
+  if (seen && seen.p === 'ios' && E.versionOk(seen.cv) && E.cmpVersion(seen.cv, CHAT.MIN_CLIENT) < 0) return { ok: false, reason: 'old' };
+  const ref = db.ref(`chat/${d.game}`), id = ref.push().key, t = now();
+  await ref.transaction(cur => CHAT.withMessage(cur, id, { s: side, m: text, t }), undefined, false);
+  return { ok: true, id, t, m: text };
 });
 // Serialize Daily rematch resolution with challenge creation and acceptance for this pair.
 // The lease survives a crashed invocation. Only its holder can release it.
@@ -2814,7 +2849,7 @@ async function sweep() {
   await sweepChallenges(t, up).catch(e => logger.error('challenge sweep', e));
   await sweepDailyDue(t, up).catch(e => logger.error('daily reminders', e));
   await sweepDailyQueue(t).catch(e => logger.error('daily queue', e));
-  for (const [id, g] of Object.entries(old)) if (g.pub && g.pub.recorded && g.pub.recorded.done) { up[`games/${id}`] = null; up[`gpresence/${id}`] = null; up[`glive/${id}`] = null; up[`botGames/${id}`] = null; up[`reacts/${id}`] = null; deleted++; }
+  for (const [id, g] of Object.entries(old)) if (g.pub && g.pub.recorded && g.pub.recorded.done) { up[`games/${id}`] = null; up[`gpresence/${id}`] = null; up[`glive/${id}`] = null; up[`botGames/${id}`] = null; up[`reacts/${id}`] = null; up[`chat/${id}`] = null; deleted++; }
   await pruneSeen(t, up).catch(e => logger.error('stats prune', e));
   await pruneRate(t, up).catch(e => logger.error('rate prune', e));
   const logs = await pruneLogs(t, up).catch(e => { logger.error('match log prune', e); return 0; });

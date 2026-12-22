@@ -7,6 +7,7 @@ import { TIMED_RUN_TYPES } from '../core/verify.js';
 import { INFO, viewOf } from '../games/index.js';
 import { settingsBody } from './settings.js';
 import { isMM } from '../net/matchmaking.js';
+import { chatOn } from '../net/chat.js';
 import { rx } from '../net/reactions.js';
 import { blocked, leaveLoses, lockMine, mySide, pinned, remoteTurn } from '../net/room.js';
 import { N, esc, isYou, menuOpen, menuStep, state, waitsOn , viewer } from './app.js';
@@ -104,7 +105,7 @@ export function pauseMenu() {
       <div class="row"><button class="btn" data-act="pause-back">No</button><button class="btn pmres" data-act="pause-leave">Resign</button></div></div></div>`;
   }
   if (menuStep === 'settings') {
-    const mute = state.online && mySide() ? `<button class="pmsub react-mute" data-act="react-mute" aria-pressed="${rx.mute}">${rx.mute ? 'Unmute' : 'Mute'} opponent's reactions</button>` : '';
+    const mute = state.online && mySide() ? `<button class="pmsub react-mute" data-act="react-mute" aria-pressed="${rx.mute}">${rx.mute ? 'Unmute' : 'Mute'} opponent's ${chatOn() ? 'chat' : 'reactions'}</button>` : '';
     return `<div class="flash pause" role="dialog" aria-label="Settings"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Settings</h2>${settingsBody({ report: true, reportAct: 'pause-report' })}${mute ? `<div class="pmsubs">${mute}</div>` : ''}
     <div class="row"><button class="btn go" data-act="pause-back">Back</button></div></div></div>`;
   }

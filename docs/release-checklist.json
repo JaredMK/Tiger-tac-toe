@@ -573,6 +573,18 @@
           "id": "heat-back-to-back-sound",
           "title": "Back-to-back games: warmth and sound",
           "steps": "With Music on, play 5 or more matches back to back (about 20 minutes). Note how warm the phone gets and whether sounds or music go late, crackly or out of step. Repeat with Music off. Then check Settings > Battery for Tic Tac Chaos's share. Echo's pad tones should still sound right."
+        },
+        {
+          "id": "match-text-chat",
+          "title": "Text chat in online matches",
+          "steps": [
+            "Two accounts with usernames, in the same online game: tap the chat button at the bottom right, type a message and send it.",
+            "On the other phone the message shows in a bubble under the header, clear of the names and clocks, and the chat button counts what is unread.",
+            "Open the chat there and answer. Check the keyboard never covers the message box.",
+            "Try a link, a phone number and a swear word: each is refused with a reason and your text is kept.",
+            "Mute the other player: their messages stop popping up. Report them: the report on the admin's Players page shows their last messages.",
+            "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text and emojis to turn it on again."
+          ]
         }
       ]
     },

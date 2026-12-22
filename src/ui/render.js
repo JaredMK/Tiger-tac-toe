@@ -40,6 +40,7 @@ import { renderPremiumAsk } from './premium.js';
 import { newsMenuShown, newsRedraw, renderNews, renderNewsHistory } from './news.js';
 import { matchStale, renderStale } from './screens/stale.js';
 import { renderWin } from './screens/win.js';
+import { syncChat } from './chat.js';
 import { aimTail, renderHeader, renderReactDock } from './turnbar.js';
 import { reactOn } from '../net/reactions.js';
 import { matchEnded, menuShown } from '../net/statscache.js';
@@ -76,6 +77,7 @@ export function render() {
     } else fallback(e);
   } finally { rendering = 0; }
   try { musicSync(); } catch (e) { /* (the music follows the screen: never what breaks a render) */ }   // board or square (audio/music.js)
+  try { syncChat(); } catch (e) { devError('chat', e && e.message); }   // the chat panel beside the page (ui/chat.js)
   try { liveNote(); } catch (e) { /* (the live layer is a nicety: never what breaks a render) */ }   // this phone's open square, for the other side (net/live.js)
 }
 function fallback(e) {
