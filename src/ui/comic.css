@@ -1337,7 +1337,8 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .prof-scr.cc .phsec > .pn > b { font-size: clamp(24px, calc(4.2 * var(--u)), 30px); }
 .prof-scr.cc .phsec > .pn[disabled] { opacity: .6; }
 .prof-scr.cc .phsec > .pn { padding-left: 36px; padding-right: 36px; }     /* (room for the arrow, the label still centred) */
-.prof-scr.cc .phsec > .pn > .phgo { position: absolute; right: 12px; top: 50%; transform: translateY(-54%) skew(7deg); font: 400 34px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; pointer-events: none; }     /* (this button opens a page) */
+.prof-scr.cc .phsec > .pn > .phgo { position: absolute; right: 14px; top: 50%; width: 14px; height: 22px; transform: translateY(-50%) skew(7deg); pointer-events: none; }     /* (this button opens a page; drawn, never the font's ›: its tip ran past its box and was cut) */
+.phgo svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 350px) { .prof-scr.cc .phsec > .pn { padding-left: 14px; padding-right: 30px; } .prof-scr.cc .phsec .pn .prembadge { margin-left: 6px; font-size: 14px; padding: 2px 5px; letter-spacing: 0; } }
 .prof-scr.cc .phsec .phrecent { padding: 0 6px 4px 0; }
 .prof-scr.cc .phsec .phnone { margin: 0; min-height: 24px; }

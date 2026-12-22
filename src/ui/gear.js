@@ -1,12 +1,12 @@
 // Accessories (premium, December 2026; the second pass the same month, Jared's ask): finished pieces a premium
 // player's X or O wears, five in each of five spots (December 2026, Jared: five unique options a class): hats (top hat,
 // cowboy, beanie, wizard, chef), glasses (glasses, shades, monocle, star specs, goggles), neck (scarf, bow tie,
-// necktie, bandana, medal), hands (mittens, boxing gloves, toon gloves, pom-poms, foam fingers), shoes (boots,
+// necktie, bandana; the medal removed December 2026, Jared), hands (mittens, boxing gloves, toon gloves, pom-poms, foam fingers), shoes (boots,
 // sneakers, roller skates, flippers, bunny slippers), and five cooler ones a spot after them (December 2026, Jared: "a
 // little baby-ish"; generic styles, nobody's likeness): hats (fedora, flat cap, snapback, pompadour, bucket hat), glasses
 // (aviators, round shades, browline glasses, visor shades, slim shades), neck (chain, leather collar, headphones, bolo
 // tie, turtleneck), hands (fingerless gloves, driving gloves, drumsticks, microphone, rock hands), shoes (high-tops,
-// cowboy boots, biker boots, two-tone shoes, platform boots): ten a spot, fifty in all. Each has its one look (no colour choice) and its spot (head, face, neck, hands, feet); a look is one piece a spot at most (or none
+// cowboy boots, biker boots, two-tone shoes, platform boots): ten a spot but neck's nine, forty-nine in all. Each has its one look (no colour choice) and its spot (head, face, neck, hands, feet); a look is one piece a spot at most (or none
 // there: December 2026, Jared), so up to GEAR_MAX five, stored by spot ({ head: 'tophat', neck: 'scarf' }), so two hats cannot even be written down.
 // Pure drawing and data: no page, no network. GEAR holds what each side wears right now (net/gear.js syncGear sets it
 // before each draw from the match's players); art.js toonG draws it on every character of that side. Colours keep
@@ -197,15 +197,6 @@ function bandana(p) {
     + `<path ${st(B)} d="M${x0} ${y} Q50 ${y + 2 * sag} ${x1} ${y} L${x1 - 1} ${y + 6.5} Q62 ${y + 14} 50 ${tip} Q38 ${y + 14} ${x0 + 1} ${y + 6.5} Z"/>`
     + `<path ${ln('#8ea5d8', 2.2)} d="M${x0 + 3} ${y + 5.5} Q50 ${y + 2 * sag + 6} ${x1 - 3} ${y + 5.5}"/>` + dots;
 }
-function medal(p) {
-  const [y, w] = p === 'X' ? [61, 13] : [62, 17];
-  const my = y + 25, S = '#cfd8e2';
-  const strap = k => `<path ${st('#3b7dd8', 2.4)} d="M${50 + k * w} ${y} L${50 + k * (w - 7.5)} ${y - 1} L${50 - k * 1} ${my - 9} L${50 + k * 5} ${my - 6} Z"/>`
-    + `<path ${ln('#fbfbf7', 2.2)} d="M${50 + k * (w - 3.8)} ${y + .5} L${50 + k * 2.4} ${my - 8.5}"/>`;
-  return strap(-1) + strap(1) + `<circle ${st(S)} cx="50" cy="${my}" r="9"/><circle ${ln('#8d99a8', 1.6)} cx="50" cy="${my}" r="6.2"/>`
-    + `<g transform="translate(50 ${my + .4}) scale(.8)"><path ${st('#8a5cc9', 1.6)} d="${STAR}"/></g>`;
-}
-
 // The cooler neckwear: a chain with a # tag, a leather jacket's collar, headphones round the neck, a bolo tie, a turtleneck.
 function chain(p) {
   const [y, w, d] = p === 'X' ? [64.5, 16, 17] : [62, 20, 21], S = '#cfd8e2', by = y + d;
@@ -457,7 +448,6 @@ export const GEAR_ITEMS = {
   bowtie: { name: 'Bow tie', spot: 'neck', draw: bowtie },
   necktie: { name: 'Necktie', spot: 'neck', draw: necktie },
   bandana: { name: 'Bandana', spot: 'neck', draw: bandana },
-  medal: { name: 'Medal', spot: 'neck', draw: medal },
   mitts: { name: 'Mittens', spot: 'hands', draw: mitts },
   boxing: { name: 'Boxing gloves', spot: 'hands', draw: hands(BOXING) },
   gloves: { name: 'Toon gloves', spot: 'hands', draw: hands(GLOVE) },
@@ -569,7 +559,6 @@ export const GEAR_BOUNDS = {
   bowtie: { X: [30, 64, 70, 86], O: [29, 69, 71, 92] },
   necktie: { X: [35, 62, 65, 97], O: [35, 68, 65, 102] },
   bandana: { X: [17, 60, 90, 98], O: [11, 62, 96, 102] },
-  medal: { X: [35, 58, 65, 97], O: [31, 59, 69, 98] },
   mitts: { X: [3, 0, 97, 39], O: [-10, 37, 110, 72] },
   boxing: { X: [0, -2, 100, 38], O: [-12, 36, 112, 71] },
   gloves: { X: [1, -1, 99, 38], O: [-11, 36, 111, 71] },

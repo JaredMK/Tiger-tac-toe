@@ -1383,6 +1383,17 @@
           "title": "New release sticker shown whole on a flipped card",
           "steps": "Open Game lineup and flip a card marked New release (and one marked Leaving, if any). The tilted green or red sticker on the back should be whole, with no white edge cutting its bottom, and fully above Playtest on a small phone (the words shrink a little to make room).",
           "who": "you"
+        },
+        {
+          "id": "accessories-medal-removed",
+          "title": "Medal accessory removed",
+          "steps": "Your look, Neck tab: no medal with a star; the chain with the # is there. Neck shows None and nine pieces.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "The catalogue test holds neck to nine pieces with no medal, and the database rules refuse it; a look that had the medal stored reads as no neck piece."
+          }
         }
       ]
     },
@@ -2085,6 +2096,15 @@
             "On the smallest iPhone the list scrolls and no text is cut."
           ],
           "who": "you"
+        },
+        {
+          "id": "profile-arrows-whole",
+          "title": "Profile arrows are whole",
+          "steps": [
+            "Tap your username on the main menu. The arrow at the right of Game History, Stats, Friends, Your look and Premium features is complete, with its tip showing."
+          ],
+          "who": "claude",
+          "verified": "2026-12-22: measured and looked at in Chromium at 320, 360, 375, 390, 402, 430, 440 and 768 px wide"
         },
         {
           "id": "premium-perks-profile-link",
