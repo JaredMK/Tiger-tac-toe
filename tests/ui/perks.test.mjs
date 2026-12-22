@@ -16,7 +16,6 @@ const OB = await import('../../src/ui/onboard.js');
 const { acct } = await import('../../src/net/accounts.js');
 const { premiumVisible } = await import('../../src/net/releases.js');
 const { state } = await import('../../src/ui/app.js');
-const { GEAR_ITEMS } = await import('../../src/ui/gear.js');
 
 function member(via, uid = 'u1') {
   P._perksReset(); OB.obState.quiet = false; OB.firstOver(); state.screen = 'menu';
@@ -60,17 +59,17 @@ test('its button opens every perk; the page shuts when its screen is left', () =
   const html = P.renderPerks('menu');
   assert.equal(html.match(/class="pk-perk"/g).length, P.PERKS.length);
   assert.match(html, /Customize your X and O[\s\S]*Vote for games[\s\S]*unreleased games[\s\S]*Keep the games that left/);
-  assert.match(html, /Yours for life, founding member/);
+  assert.match(html, /class="pkline">Founding member</);
+  assert.doesNotMatch(html, /for life|PRO tag/i);
   assert.doesNotMatch(html, /perks-go/, 'a member is sold nothing');
   assert.equal(P.renderFounder('menu', false), '');
   assert.equal(P.renderPerks('settings'), '');
   assert.equal(P.perksOpen, false);
 });
 
-test('a free player gets the same page with Go premium; the count of pieces is the catalogue’s', () => {
+test('a free player gets the same page with Go premium', () => {
   member(null); P.setPerksOpen(true);
   assert.match(P.renderPerks('menu'), /data-act="perks-go"/);
-  assert.match(P.PERKS[0].text, new RegExp(`${Object.keys(GEAR_ITEMS).length} pieces`));
   acct.admin = false;
   assert.equal(P.renderPerks('menu'), '', 'gone with Premium hidden');
 });

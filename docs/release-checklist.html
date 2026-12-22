@@ -32,6 +32,10 @@
     .todo label > span { min-width: 0; overflow-wrap: anywhere; }
     .todo strong, .todo .steps { display: block; }
     .todo .steps { margin-top: 2px; font-weight: 400; white-space: pre-line; }
+    .todo .verified { display: block; margin-top: 6px; padding-left: 8px; border-left: 3px solid var(--line); color: var(--muted); font-weight: 400; font-size: 15px; }
+    .views { display: flex; gap: 8px; width: 100%; }
+    .views button { flex: 1; }
+    .views button[aria-pressed=true] { background: var(--ink); color: #ffd64a; }
     .todo .platform { color: var(--muted); font-size: 14px; }
     .todo a { display: inline-block; margin: 0 10px 10px 42px; }
     .todo:has(input:checked) { background: #edf1e4; }
@@ -48,11 +52,14 @@
   <header>
     <h1>Tic Tac Chaos Release Checklist</h1>
     <p>Test 1.52.0 from the 1.45.0 iOS build at <a href="https://github.com/JaredMK/Tiger-tac-toe/commit/162f88d2">162f88d2</a>. Use the <a href="/">staging site</a> and a fresh staging iOS build. Keep the public Premium and leaderboard switches hidden while testing.</p>
-    <p>Staging releases all current games for testing. Older Admin-only availability checks apply to the intended production settings, which must be checked before release.</p>
-    <p>Current-release checks include Admin-only games. Expand each section to see its tests. Checkmarks stay saved when new tests are added.</p>
+    <p>Your list has only what needs your eye, your iPhone or your Apple account. Claude checked the rest. Everything shows the full list, with how each item was checked. Your earlier checkmarks are kept.</p>
     <p><a href="/minigame-audit.html">Read the Astra mini-game audit and record your feedback</a>. Recommendations have their own review page.</p>
   </header>
   <div class="tools" id="tools" hidden>
+    <div class="views" role="group" aria-label="Which items to show">
+      <button type="button" id="show-short" aria-pressed="true">Your list</button>
+      <button type="button" id="show-all" aria-pressed="false">Everything</button>
+    </div>
     <strong id="progress" aria-live="polite"></strong>
     <label><input id="remaining" type="checkbox"> Show unchecked only</label>
     <div class="track" id="tracks"></div>
