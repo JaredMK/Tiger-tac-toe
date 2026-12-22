@@ -19,7 +19,7 @@ export function needs(pm, p) {
 function search(pm, p, me, d, a, b, until) {
   const f = squadFuture(pm), res = troopResult(troopTally(pm.f.length, pm.c, pm.own, pm.num, f), f.length);
   if (res.win) return res.win === me ? 1 + 0.01 * d : -1 - 0.01 * d;
-  if (!d || !f.length || (until && Date.now() > until)) return troopEval(pm.f.length, pm.c, pm.own, pm.num, f, f, me);
+  if (!d || !f.length || (until && until() <= 0)) return troopEval(pm.f.length, pm.c, pm.own, pm.num, f, f, me);
   let kids = squadMoves(pm).map(i => after(pm, i, p));
   if (d > 1) kids = kids.map(k => ({ k, v: evalOf(k, p) })).sort((x, y) => y.v - x.v).map(x => x.k);
   let best = p === me ? -9 : 9;
@@ -35,7 +35,7 @@ export function best(pm, me, rng, style, ctx = {}) {
   let opts = [];
   const rank = squadMoves(pm).map(i => ({ i, v: evalOf(after(pm, i, me), me) })).sort((x, y) => y.v - x.v);
   if (d === 1) opts = rank;
-  else { let a = -9; for (const { i } of rank) { const v = search(after(pm, i, me), other(me), me, d - 1, a - 1e-9, 9, ctx.until); opts.push({ i, v }); a = Math.max(a, v); } }
+  else { let a = -9; for (const { i } of rank) { const v = search(after(pm, i, me), other(me), me, d - 1, a - 1e-9, 9, ctx.until); if (opts.length && ctx.until && ctx.until() <= 0) break; opts.push({ i, v }); a = Math.max(a, v); } }   // (out of time: the camp being weighed is dropped, so only whole answers are compared)
   const top = Math.max(...opts.map(o => o.v)), c = opts.filter(o => o.v > top - 1e-6);
   return { move: c[randInt(rng, c.length)].i };
 }

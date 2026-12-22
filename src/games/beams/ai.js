@@ -25,7 +25,7 @@ function replied(pm, me) {
 }
 export function best(pm, me, rng, style, ctx = {}) {
   let opts = beamMoves(pm).map(i => ({ i, v: over(pm, i, me, k => evalOf(k, me)) })).sort((x, y) => y.v - x.v);
-  if (ctx.level === 'hard') { const deep = []; for (const o of opts) { if (deep.length && ctx.until && Date.now() > ctx.until) break; deep.push({ i: o.i, v: over(pm, o.i, me, k => replied(k, me)) }); } opts = deep; }
+  if (ctx.level === 'hard') { const deep = []; for (const o of opts) { if (deep.length && ctx.until && ctx.until() <= 0) break; deep.push({ i: o.i, v: over(pm, o.i, me, k => replied(k, me)) }); } opts = deep; }
   const top = Math.max(...opts.map(o => o.v)), c = opts.filter(o => o.v > top - 1e-6);
   return { move: c[randInt(rng, c.length)].i };
 }
