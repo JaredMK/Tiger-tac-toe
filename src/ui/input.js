@@ -103,7 +103,7 @@ export let joinAsk = null;                             // a shared link opened d
 // match, the question first; Keep playing (the default) goes back into the saved match, Start new gives it up (reported
 // as closed, as before) and then starts. Paths: Play (the first visit's), Play Computer's Start and Same phone's Start.
 // (Find Match, hosting or joining a room, daily games and challenges put it aside instead: below.)
-export let newAsk = null;                              // { go }: what Start new goes on to do
+export let newAsk = null;                              // { go, at }: what Start new goes on to do, and when it was asked
 export const setNewAsk = v => { newAsk = v; };
 // December 2026 (Jared): only a new LOCAL match (local = true: Play Computer, Same phone, the first visit's Play)
 // asks and gives the held match up; an online or daily game opened instead puts it aside (parkLocal) and it waits in
@@ -112,8 +112,11 @@ export function guardNew(go, local = false) {
   if (!local && !isParked() && liveHere()) { parkLocal(); go(); return; }
   if (!holdingLocal()) { go(); return; }
   if (!local) { go(); return; }                         // (already parked: nothing in the page to lose)
-  newAsk = { go }; SND.play('tap'); render();
+  newAsk = { go, at: Date.now() }; SND.play('tap'); render();
 }
+// The question closed with nothing chosen: the saved match stays held, the screen under it as it was.
+export function closeNewAsk() { newAsk = null; SND.play('ccBack'); render(); }
+const ASK_TAP_MS = 350;                                // a tap outside the card this soon after it opened is the opening tap's second half (a double tap), not a close
 // A local match in the page, under way (on the menu or still on its board: the in-game menu's Play into a daily game).
 const liveHere = () => !state.online && !state.practice && !state.winner && Array.isArray(state.squares) && (holdingLocal() || (state.stats && state.stats.id && !state.stats.sent && ['cpu', 'local'].includes(state.stats.mode)));
 function resumeHeld() {
@@ -201,6 +204,7 @@ export function init() {
   app.addEventListener('click', e => {
     if (busyNow()) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // signing in, setting up or deleting the account: nothing under the busy overlay is tapped (ui/busy.js)
     if (quick && !e.target.closest('.qpcard .card')) { e.preventDefault(); e.stopImmediatePropagation(); closeQuick(); return; }   // the opponent's quick profile: a tap outside its card only closes it, never reaches the board under it
+    if (newAsk && !e.target.closest('.newask .card')) { e.preventDefault(); e.stopImmediatePropagation(); if (Date.now() - newAsk.at >= ASK_TAP_MS) closeNewAsk(); return; }   // Game in progress: a tap outside its card only closes it
     if (rx.tray && !e.target.closest('.rtray, [data-act="react-open"]')) { rx.tray = false; render(); }   // a tap elsewhere closes the reaction tray
     if ((scPopup() || scJointFrame()) && e.target.closest('main.screplay') && !e.target.closest('[data-act="explain"]')) { e.preventDefault(); scSkip(); return; }   // Super Chaos's replay: a tap anywhere on it (or its Skip) goes to its end
     if (rep && rep.cpu && !speedMode() && state.screen === 'mini' && !menuOpen && !explainT && e.target.closest('main.mini') && !e.target.closest('[data-act="explain"], [data-act="pause"], [data-act="rep-skip"], .rxdock')) { e.preventDefault(); repSkip(); return; }   // the computer's replay: a tap anywhere finishes it (CL-1; Speed: any move, below)
@@ -245,6 +249,7 @@ export function init() {
     if (act === 'news-try') { practiceStart(el.dataset.t, 'news', el); return; }
     if (act === 'practice') { practiceStart(el.dataset.t, undefined, el); return; }
     if (act === 'new-keep') { newAsk = null; if (resumeHeld()) SND.play('tap'); commit(); return; }
+    if (act === 'new-close') { closeNewAsk(); return; }
     if (act === 'new-start') { const go = newAsk && newAsk.go; newAsk = null; abandonHeld(); if (go) go(); else commit(); return; }
     if (act === 'ask-stay') { joinAsk = null; render(); scheduleCpu(); return; }
     if (act === 'ask-leave') { if (joinAsk) leaveAndJoin(joinAsk.code); return; }
@@ -640,6 +645,7 @@ export function init() {
   // Physical keyboard, for desktops: Five Letters typing and Hangman letters.
   document.addEventListener('keydown', e => {
     if (explainT) { if (e.key === 'Escape' || e.key === 'Enter') closeExplain(); return; }
+    if (newAsk && e.key === 'Escape') { closeNewAsk(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;   // typing a name, or a report's note
     const type = zoomedType();

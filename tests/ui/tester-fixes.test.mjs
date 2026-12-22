@@ -71,7 +71,10 @@ test('Game in progress: every new-match path goes through guardNew; the dialog o
   const html = renderNewAsk();
   assert.match(html, /Game in progress/); assert.match(html, /You have a game against the computer going\./);
   assert.match(html, /class="btn go" data-act="new-keep"[^>]*>Continue/); assert.match(html, /data-act="new-start">New game/);
-  I.setNewAsk(null); T.continueHeld();
+  assert.match(html, /data-act="new-close" aria-label="Close"/, 'and a way out with neither');
+  I.closeNewAsk();
+  assert.equal(renderNewAsk(), ''); assert.equal(went, 0); assert.equal(T.holdingLocal(), true, 'closed: nothing started, the saved match still held');
+  T.continueHeld();
   I.guardNew(() => { went++; }, true);
   assert.equal(went, 1, 'no saved match: straight on');
 });

@@ -787,6 +787,20 @@
       "title": "iPhone · First launch and public games",
       "items": [
         {
+          "id": "game-in-progress-close",
+          "title": "Game in progress: close it",
+          "steps": [
+            "With a game against the computer under way, tap Play Computer on the main menu.",
+            "Tap the × in the corner, or anywhere outside the card. You are back on the main menu and the game is still in Active Games."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Played in a phone-sized browser at 320, 360 and 390 wide: the ×, a tap outside and Escape each return to the menu with the game kept; Continue still works."
+          }
+        },
+        {
           "id": "first-match-guidance",
           "title": "Guest first match",
           "steps": "Start as a guest on a clean install at the smallest supported width. Read the match goal, open the suggested Sea Battle square, make one move, and return to the board. Verify the square keeps its progress and the next turn is clear. Finish the match.",
