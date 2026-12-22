@@ -238,8 +238,9 @@
         {
           "id": "your-premium-pages",
           "title": "Founding member thank-you and Premium perks",
-          "steps": "Read the thank-you card, then open Premium features at the foot of your profile. Read both as a player would. Check the wording and that nothing is missing.",
+          "steps": "In a private window on staging, tap Play, leave the match and go to the main menu: read the Free Premium! card and create an account from it. Read the thank-you card, then open Premium features at the foot of your profile. Read both as a player would. Check the wording and that nothing is missing.",
           "covers": [
+            "founding-member-guest-offer",
             "founding-member-thanks",
             "premium-perks-page",
             "premium-perks-profile-link",
@@ -2220,6 +2221,18 @@
             "Members lists the accounts made before Jan 1, 2027 as Founding member.",
             "Make a new email account on staging: it gets Premium for life by itself.",
             "Before launch on production: turn the same switch to Giving there, then launch Premium."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "founding-member-guest-offer",
+          "title": "Founding member offer for players without an account",
+          "steps": [
+            "In a private window on staging, not logged in, tap Play, leave the match and go to the main menu: a yellow Free Premium! card asks you to create an account by December 31.",
+            "See what you get opens the perks page with a Create account button. Done brings the card back.",
+            "Create account opens the login screen, which says the same. Make an account: the Thank you! card shows on the main menu.",
+            "Not now puts the card away for 3 days (it also comes back once on December 30 and once on December 31). After a couple of finished matches, the results ask too.",
+            "It never shows to someone logged in, on a first visit, while Premium is Hidden, while founding members is Held, or from January 1."
           ],
           "who": "you"
         },

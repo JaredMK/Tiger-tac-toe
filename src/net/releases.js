@@ -124,6 +124,17 @@ export function setPremiumLive(on) {
   if (!on && !isAdmin() && !isPremiumTester() && state.screen === 'premium') state.screen = 'menu';
   render();
 }
+// The founding members' free Premium (the admin's Giving / Held, admin/config/premium/early): read by every page, so a guest
+// is offered it only while the server would really give it (ui/foundask.js).
+const FOUND_KEY = KEY + '.foundersOn';
+export let foundersOn = (() => { try { return localStorage.getItem(FOUND_KEY) === 'on'; } catch (e) { return false; } })();
+export function setFoundersOn(on) {
+  on = on === true;
+  if (on === foundersOn) return;
+  foundersOn = on;
+  try { localStorage.setItem(FOUND_KEY, on ? 'on' : 'off'); } catch (e) { /* this visit only */ }
+  render();
+}
 export const premiumVisible = () => premiumLive || isAdmin() || isPremiumTester();
 export const chaosReleased = () => SUPER_CHAOS_ENABLED && releases.superchaos === true;
 export const chaosVisible = () => SUPER_CHAOS_ENABLED && (isAdmin() || chaosReleased());

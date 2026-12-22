@@ -1841,7 +1841,7 @@ function premiumCard() {
   return `<div class="card ctl" id="premCard"><div class="row"><h2>Premium</h2><label class="sw"><input type="checkbox" data-feat="premium"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
     <p class="note">While Hidden, only admins see Premium. Admin grants are independent of early-account access and Apple purchases.</p>
     <div class="row"><h3>Free Premium for founding members</h3><label class="sw">${chk('premium', 'early')}<span>${cfgGet('premium', 'early') ? 'Giving' : 'Held'}</span></label></div>
-    <p class="note dim">Every account made before Jan 1, 2027 (New York) is a founding member and gets Premium for life while this is on (at sign-up, sign-in and the next deploy's back-fill). Held: nothing new is granted; grants already made stay.</p>
+    <p class="note dim">Every account made before Jan 1, 2027 (New York) is a founding member and gets Premium for life while this is on (at sign-up, sign-in and the next deploy's back-fill). Held: nothing new is granted; grants already made stay. While Premium is Launched and this is Giving, players without an account are asked on the main menu to make one by Dec 31.</p>
     <div class="row"><h3>Members</h3><button class="btn sm" data-act="premrefresh">Refresh members</button></div>
     <label>Find a member <input type="search" id="premSearch" value="${esc(premSearch)}" autocomplete="off"></label>
     <p class="note dim">Suspend PRO pauses all perks until you lift it. Apple subscriptions keep billing. Removing an admin grant only removes that grant.</p>
