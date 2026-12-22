@@ -318,3 +318,42 @@ export function gearImage(p, g = GEAR[p]) {
   }
   return img.complete && img.naturalWidth ? img : null;
 }
+
+// The room each piece paints on each character, [left, top, right, bottom] on the 100 x 100 grid, its strokes included
+// (measured from its drawing: tests/flows/gear-fit.test.mjs measures them again and fails if one is out of date).
+export const GEAR_BOUNDS = {
+  tophat: { X: [25, -6, 75, 34], O: [22, -25, 77, 19] },
+  cowboy: { X: [14, -6, 83, 36], O: [10, -21, 87, 26] },
+  beanie: { X: [27, -7, 72, 34], O: [25, -26, 75, 20] },
+  wizard: { X: [20, -18, 79, 35], O: [17, -38, 82, 20] },
+  chef: { X: [22, -14, 74, 32], O: [18, -32, 76, 18] },
+  glasses: { X: [20, 29, 80, 60], O: [21, 31, 79, 62] },
+  shades: { X: [21, 30, 79, 58], O: [22, 32, 78, 60] },
+  monocle: { X: [46, 28, 78, 81], O: [45, 30, 77, 83] },
+  stars: { X: [13, 26, 87, 62], O: [14, 28, 86, 64] },
+  goggles: { X: [15, 31, 85, 58], O: [16, 33, 84, 60] },
+  scarf: { X: [17, 65, 83, 104], O: [11, 67, 89, 108] },
+  bowtie: { X: [30, 64, 70, 86], O: [29, 69, 71, 92] },
+  necktie: { X: [35, 62, 65, 97], O: [35, 68, 65, 102] },
+  bandana: { X: [17, 60, 90, 98], O: [11, 62, 96, 102] },
+  medal: { X: [35, 58, 65, 97], O: [31, 59, 69, 98] },
+  mitts: { X: [3, 0, 97, 39], O: [-10, 37, 110, 72] },
+  boxing: { X: [0, -2, 100, 38], O: [-12, 36, 112, 71] },
+  gloves: { X: [1, -1, 99, 38], O: [-11, 36, 111, 71] },
+  poms: { X: [-6, -9, 106, 38], O: [-18, 33, 118, 74] },
+  foam: { X: [1, -12, 99, 34], O: [-19, 34, 119, 70] },
+  boots: { X: [-3, 58, 103, 97], O: [15, 74, 85, 100] },
+  sneakers: { X: [-2, 64, 102, 97], O: [13, 77, 87, 99] },
+  skates: { X: [-3, 58, 103, 103], O: [15, 74, 85, 103] },
+  flippers: { X: [-8, 64, 108, 98], O: [4, 77, 96, 100] },
+  slippers: { X: [-3, 60, 103, 97], O: [13, 72, 87, 100] },
+};
+// The viewBox that holds a character and everything it wears: the plain grid while nothing reaches past it, else a square
+// just big enough, moved no more than it must. For a drawing that has to stay inside its frame (a claimed square, the
+// final boards, the share card); everywhere else the accessories may reach past the character's box.
+export function fitBox(p, g = GEAR[p]) {
+  const on = Object.values(gearOf(g) || {}).map(id => GEAR_BOUNDS[id] && GEAR_BOUNDS[id][p]).filter(Boolean);
+  const [l, t, r, b] = on.reduce((a, c) => [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])], p === 'X' ? [9, 7, 91, 93] : [5, 5, 95, 95]);
+  const size = Math.max(100, r - l, b - t), from = (lo, hi) => Math.min(lo, Math.max(hi - size, 50 - size / 2));
+  return [from(l, r), from(t, b), size, size];
+}
