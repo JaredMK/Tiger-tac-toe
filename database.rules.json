@@ -237,11 +237,11 @@
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",
         ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",
-        "head": { ".validate": "newData.isString() && newData.val().matches(/^(tophat|cowboy|beanie|wizard|chef)$/)" },
-        "face": { ".validate": "newData.isString() && newData.val().matches(/^(glasses|shades|monocle|stars|goggles)$/)" },
-        "neck": { ".validate": "newData.isString() && newData.val().matches(/^(scarf|bowtie|necktie|bandana|medal)$/)" },
-        "hands": { ".validate": "newData.isString() && newData.val().matches(/^(mitts|boxing|gloves|poms|foam)$/)" },
-        "feet": { ".validate": "newData.isString() && newData.val().matches(/^(boots|sneakers|skates|flippers|slippers)$/)" },
+        "head": { ".validate": "newData.isString() && newData.val().matches(/^(tophat|cowboy|beanie|wizard|chef|fedora|flatcap|snapback|pompadour|bucket)$/)" },
+        "face": { ".validate": "newData.isString() && newData.val().matches(/^(glasses|shades|monocle|stars|goggles|aviators|rounds|browline|visor|slims)$/)" },
+        "neck": { ".validate": "newData.isString() && newData.val().matches(/^(scarf|bowtie|necktie|bandana|medal|chain|collar|headphones|bolo|turtleneck)$/)" },
+        "hands": { ".validate": "newData.isString() && newData.val().matches(/^(mitts|boxing|gloves|poms|foam|fingerless|driving|drumsticks|mic|horns)$/)" },
+        "feet": { ".validate": "newData.isString() && newData.val().matches(/^(boots|sneakers|skates|flippers|slippers|hightops|western|biker|twotone|platforms)$/)" },
         "$other": { ".validate": false }
       }
     },

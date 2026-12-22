@@ -180,7 +180,8 @@
             "premium-accessories-picker",
             "premium-accessories-in-matches",
             "foam-finger-left-numeral",
-            "accessories-inside-square"
+            "accessories-inside-square",
+            "accessories-cooler-pieces"
           ]
         },
         {
@@ -1262,6 +1263,16 @@
           "id": "accessories-inside-square",
           "title": "Dressed character stays inside its square",
           "steps": "Wear a hat, glasses, neck piece, gloves and shoes, then win a square. Once it has landed, the whole character sits inside the square and touches no # line. Check the small board on the results screen, then Share result: the hat, hands and shoes are not cut off in the picture.",
+          "who": "you"
+        },
+        {
+          "id": "accessories-cooler-pieces",
+          "title": "Cooler accessories: ten in each tab",
+          "steps": [
+            "Open your profile, Your look. Each tab (Hat, Glasses, Neck, Hands, Shoes) shows None and ten pieces, four across, with no scrolling.",
+            "The five new ones in each tab come last: fedora, flat cap, snapback, pompadour, bucket hat; aviators, round shades, browline glasses, visor shades, slim shades; chain, leather collar, headphones, bolo tie, turtleneck; fingerless gloves, driving gloves, drumsticks, microphone, rock hands; high-tops, cowboy boots, biker boots, two-tone shoes, platform boots.",
+            "Try each on X and O. Note any that still reads baby-ish, or that you would drop or have redrawn."
+          ],
           "who": "you"
         }
       ]

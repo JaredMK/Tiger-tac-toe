@@ -1604,7 +1604,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .grows, .prof-scr .gearhint { flex: none; }
 /* Your look: a row a class (December 2026, Jared: one from each, None first), its name a caption on the row's top edge. */
 .prof-scr .grows { display: grid; gap: 14px; width: 100%; max-width: 400px; margin: 6px auto 0; padding: 0 6px; box-sizing: border-box; }
-.prof-scr .grow { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 11px; }
+.prof-scr .grow { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px 10px; }     /* (four across: None and ten pieces a class, December 2026) */
 /* The class tabs (December 2026: five pieces a class, one class on show): flat-topped skewed panels, the open one ink and yellow like every selected thing; a dot where that class is worn. */
 .prof-scr .gtabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .prof-scr .gtab { position: relative; min-width: 0; min-height: 44px; padding: 0 2px; box-sizing: border-box; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ink); transform: skew(-7deg); }
@@ -1614,9 +1614,9 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .gtab:active:not(.on) { transform: skew(-7deg) translate(3px, 3px); box-shadow: none; }
 .prof-scr .gtab .gdot { position: absolute; top: -7px; right: -5px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: var(--felt-teal, #38b6c8); border: 2.5px solid var(--ink); }
 .prof-scr .grow .gcap { position: absolute; z-index: 1; top: -12px; left: -2px; background: var(--ink); color: #fff; font: 400 16px/1.25 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 0 8px; pointer-events: none; }
-.prof-scr .gcard { position: relative; min-width: 0; box-sizing: border-box; display: grid; justify-items: center; align-content: center; min-height: 92px; padding: 14px 2px 8px; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ink); transform: skew(-5deg); }
+.prof-scr .gcard { position: relative; min-width: 0; box-sizing: border-box; display: grid; justify-items: center; align-content: center; min-height: 74px; padding: 10px 2px 5px; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ink); transform: skew(-5deg); }
 .prof-scr .gcard > * { transform: skew(5deg); }
-.prof-scr .gcard .pc { width: 64px; height: 64px; margin: 0; }
+.prof-scr .gcard .pc { width: 52px; height: 52px; margin: 0; }
 .prof-scr .gcard .gno { fill: none; stroke: #6b6457; stroke-width: 7; stroke-linecap: round; }
 .prof-scr .gcard.gnone .gghost { opacity: .55; }
 .prof-scr .gcard.on { background: var(--ink); box-shadow: none; transform: skew(-5deg) translate(4px, 4px); }
@@ -1645,7 +1645,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 
 @media (max-height: 700px) {
   .prof-scr .gearpv.gbig { padding-top: 18px; } .prof-scr .gearpv.gbig .pc { width: 72px; height: 72px; margin: 6px 10px 8px; }
-  .prof-scr .grows { gap: 12px; margin-top: 4px; } .prof-scr .gcard { min-height: 80px; padding: 11px 2px 5px; } .prof-scr .gcard .pc { width: 54px; height: 54px; } .prof-scr .gearhint { margin-top: 12px; }
+  .prof-scr .grows { gap: 12px; margin-top: 4px; } .prof-scr .grow { gap: 9px 8px; } .prof-scr .gcard { min-height: 62px; padding: 8px 2px 3px; } .prof-scr .gcard .pc { width: 44px; height: 44px; } .prof-scr .gearhint { margin-top: 12px; }
 }
 /* Your record against the player whose profile is on show (December 2026, ui/screens/profile.js h2hCard) */
 .cc .pcard.ph2h { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px; margin-bottom: 8px; text-align: center; }
