@@ -20,6 +20,14 @@ export const FACE_TRAITS = [
   { key: 'hair', label: 'Hair', values: ['Short', 'Long', 'Curly', 'Bald'] },
   { key: 'mouth', label: 'Mouth', values: ['Smile', 'Straight', 'Open', 'Frown'] }
 ].map(t => ({ ...t, name: t.label }));
+// A question or a guess played out (ms from the move): the question pops up, the mystery card thinks, the answer lands on
+// it, then the faces it rules out go down one after another, and the count is left on show.
+export const FACE_ASK = { think: 1000, answer: 1900, sort: 2700, gap: 110, span: 900, fold: 300, hold: 1100, won: 700 };
+export function faceAskTimes(l) {
+  const n = l.removed?.length || 0, gap = n > 1 ? Math.min(FACE_ASK.gap, FACE_ASK.span / (n - 1)) : 0, down = k => Math.round(FACE_ASK.sort + k * gap);
+  const end = n ? down(n - 1) + FACE_ASK.fold : FACE_ASK.sort;
+  return { think: FACE_ASK.think, answer: FACE_ASK.answer, down, end, ms: end + FACE_ASK.hold };
+}
 const modern = m => m.v >= 2 && !!m.boards;
 let facePool;
 function pool() {
@@ -165,5 +173,5 @@ export function moveFlash(m, p, range, bjFrom, mini, flash) {
  flash.fc = Object.assign({}, l, l.m ? { m: l.m.slice() } : null, { k: mini.faces[0].length, clue: mini.clue }); delete flash.fc.by; }
 export const facesMs = (kind, n) => FACES.flip + (kind === 'which' ? n : 1) * FACES.mark;
 export function flashMs(f, winLen, won) {
-  if (f.fc?.v === 2) return FACES.flip + 80 + Math.max(0, (f.fc.removed?.length || 0) - 1) * 24 + 260 + FACES.hold + (won ? 400 : 0);
+  if (f.fc?.v === 2) return faceAskTimes(f.fc).ms + (won ? FACE_ASK.won : 0);
   return facesMs(f.fc ? f.fc.clue : 'one', f.fc ? f.fc.k : 5) + FACES.hold + (won ? 400 : 0); }

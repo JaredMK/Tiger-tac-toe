@@ -1,6 +1,7 @@
 // The walkthroughs' scripts: what the finger does in each game, and where each caption (src/ui/cliptext.js, in order)
 // begins (h.cue). `h` is stage.js's: tap, glide, press, lift, move (a move's own button, its luck chosen where the
 // outcome matters), mine (my turn again), them (a move of the other side's), cut and roll (what is not worth showing).
+import { faceQuestions, faceLeft, apply as faceApply } from '/src/games/faces/rules.js';
 import { castleCands } from '/src/games/castle/ai.js';
 import { castleCfg, castleLib, castleShot } from '/src/games/castle/rules.js';
 import { CSV } from '/src/games/castle/view.js';
@@ -33,6 +34,16 @@ function meets(f, t, want, near) { for (let k = 0; k < 6000; k++) if (Math.abs(f
 async function stop(h, t) { await h.when(t, h.press); await h.wait(110); h.lift(); }
 
 export const SCRIPTS = {
+  faces: {
+    tall: true,
+    async play(h) {
+      const pick = async (t, v) => { await h.tap(await h.until(() => h.q(`[data-act="fc-trait"][data-trait="${t}"]:not(:disabled)`)), 380); await h.wait(420); await h.tap(await h.until(() => h.q(`[data-act="fc-value"][data-value="${v}"]:not(:disabled)`)), 380); await h.wait(380); await h.tap('.fcqsend', 380); };
+      const ask = async yes => { const m = h.mini(), q = faceQuestions(m, 'X').filter(x => (m.boards.X[m.tg.X][x.trait] === x.value) === yes).sort((a, b) => Math.abs(a.yes * 2 - a.count) - Math.abs(b.yes * 2 - b.count))[0]; h.cue(); await pick(q.trait, q.value); await h.mine(); await h.wait(500); };
+      await h.wait(600); await ask(false); await ask(true);
+      h.cut(); const m = h.mini(); while (faceLeft(m, 'X').length > 2) { const q = faceQuestions(m, 'X')[0]; faceApply(m, 'X', { ask: { trait: q.trait, value: q.value } }); } m.last = null; h.set(() => {}); await h.wait(300); h.roll(); h.cue();
+      await h.tap('[data-act="fc-mode"][data-mode="guess"]'); await h.wait(300); await h.tap(`.fcqcard[data-i="${m.tg.X}"]`); await h.wait(350); await h.tap('.fcqsend'); await h.won();
+    },
+  },
   castle: {
     async play(h) {
       const m = h.mini(), c = castleCfg(m), M = castleLib(), all = castleCands(m.c.O, c);
