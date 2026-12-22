@@ -2104,7 +2104,24 @@
             "Tap your username on the main menu. The arrow at the right of Game History, Stats, Friends, Your look and Premium features is complete, with its tip showing."
           ],
           "who": "claude",
-          "verified": "2026-12-22: measured and looked at in Chromium at 320, 360, 375, 390, 402, 430, 440 and 768 px wide"
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Measured in Chromium at eight widths from 320 to 768 px, and looked at three of them: every arrow is whole, inside its button."
+          }
+        },
+        {
+          "id": "settings-no-marked-text",
+          "title": "Settings: no \"Marked as yours\" text",
+          "steps": [
+            "Sign in as the admin on a device already marked as yours and open Settings. Nothing stands beside What's new."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Drawn in Chromium at 360 px wide as an admin on a marked device: What's new stands alone."
+          }
         },
         {
           "id": "premium-perks-profile-link",

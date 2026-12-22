@@ -257,3 +257,4 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 =======
 - 2026-12-22 | (this commit) | Profile hub arrows (.phgo) are an SVG, not the font's ›, whose tip was clipped (Jared). Check item profile-arrows-whole | yes
 >>>>>>> origin/staging
+- 2026-12-22 | (this commit) | Settings: the admin-only "Marked as yours" text is gone; Mark this device as mine still shows on an unmarked device (Jared). Check item settings-no-marked-text | yes

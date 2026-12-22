@@ -44,12 +44,12 @@ export function settingsBody(o) {
     ${help}</div>`;   // (the build and device ID are on Report a problem's foot alone: ui/report.js, December 2026)
 }
 // For an admin on the Settings screen alone: "Mark this device as mine" (its stats left out by default:
-// functions/index.js markDevice), or a tick once it is. The build and this device's short ID are not shown here (Jared,
+// functions/index.js markDevice); nothing once it is (Jared, December 2026). The build and this device's short ID are not shown here (Jared,
 // December 2026): they are the small print at the foot of Report a problem (ui/report.js).
 let markNote = '';
 export function setMarkNote(v) { markNote = v; }
 function markLine(o) {
-  const mine = o && o.account && acct.admin ? (markedMine() || markNote === 'ok' ? '<span class="devmine">Marked as yours ✓</span>' : `<button class="devmark" type="button" data-act="set-mine"${markNote === 'busy' ? ' disabled' : ''}>${markNote === 'fail' ? 'Not marked: try again' : 'Mark this device as mine'}</button>`) : '';
+  const mine = o && o.account && acct.admin && !markedMine() && markNote !== 'ok' ? `<button class="devmark" type="button" data-act="set-mine"${markNote === 'busy' ? ' disabled' : ''}>${markNote === 'fail' ? 'Not marked: try again' : 'Mark this device as mine'}</button>` : '';
   return mine ? `<p class="build devown">${mine}</p>` : '';
 }
 // The Settings screen, from the main menu.

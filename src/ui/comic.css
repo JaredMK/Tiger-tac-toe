@@ -807,7 +807,6 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .settings .build .devid { font-weight: 700; color: var(--ink); letter-spacing: .06em; }
 .settings .build.devown { margin-top: 4px; }
 .settings .build .devmark { font: 700 12px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; min-height: 44px; padding: 6px 10px; background: none; border: 0; text-decoration: underline; color: var(--ink); }
-.settings .build .devmine { color: var(--ink); }
 /* Road Hop's controls row (ui/settings.js, ui/hopctl.js): one row more, so on a short phone the rows sit closer and Settings still fits one screen */
 @media (max-height: 700px) { .cc .settings:has(.setrow.hop) { gap: 6px; } .settings:has(.setrow.hop) .build { margin-top: 6px; } }
 
