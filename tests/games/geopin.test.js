@@ -8,7 +8,8 @@ const R = require('../../src/games/geopin/rules.js');
 const M = require('../../src/games/geopin/meta.js');
 const { PHOTOS } = require('../../src/games/geopin/photos.js');
 const { LICENCES, PHOTO_BY, photoLink } = require('../../src/games/geopin/credits.js');
-const { LAND } = require('../../src/games/geopin/land.js');
+const { LAND, SPECKS } = require('../../src/games/geopin/land.js');
+const { mapRings } = require('../../src/games/geopin/map.js');
 const ROOT = path.join(__dirname, '..', '..');
 const clone = v => JSON.parse(JSON.stringify(v));
 const deal = (tune, seed = 'gpn') => { E.setTune('geopin', tune || null); try { return E.newMini('geopin', E.makeRng(seed)); } finally { E.setTune('geopin', null); } };
@@ -29,7 +30,7 @@ test('geopin: every photo has its picture, its place and its credit, and the cre
     assert.ok(Math.abs(lat) <= 78 && Math.abs(lon) <= 180 && name.length <= 30 && !/["<>]/.test(name), name); assert.ok(!names.has(name), name); names.add(name);
     const f = path.join(ROOT, 'assets', 'geopin', `${String(i + 1).padStart(3, '0')}.webp`); assert.ok(fs.statSync(f).size > 5000 && fs.statSync(f).size < 200000, f);
     const [who, lic, id] = PHOTO_BY[i]; assert.ok(who && !who.includes('@') && LICENCES[lic] && /^[0-9a-f-]{36}$/.test(id), String(who)); assert.ok(page.includes(photoLink(i).replace('&', '&amp;')));
-    assert.ok(LAND.some(([la, lo]) => R.gpMiles(la, lo, lat, lon) < 400), `the computer can reach ${name}`);
+    assert.ok([...LAND, ...SPECKS].some(([la, lo]) => R.gpMiles(la, lo, lat, lon) < 400), `the computer can reach ${name}`);
   });
   assert.equal(fs.readdirSync(path.join(ROOT, 'assets', 'geopin')).length, PHOTOS.length);
 });
@@ -67,6 +68,15 @@ test('geopin: the place rides a move only once it is decided; the computer\'s mo
     const q = deal(tune, `ai${s}`), rng = E.makeRng(`r${s}`); let p = 'X', k = 0;
     for (; k < 80; k++) { const b = E.localBest(E.publicMini(q, p), p, rng, {}, { level, until: null }), r = E.applyMove(q, p, b.move, rng); assert.ok(r.ok, JSON.stringify(b.move)); if (r.outcome !== 'continue') break; p = E.canMove(q, p === 'X' ? 'O' : 'X') ? (p === 'X' ? 'O' : 'X') : p; }
     assert.ok(k < 80, `${level} ends`);
+  }
+});
+test('geopin: every pin the computer drops is on land the map draws, in both modes and at every level', () => {
+  const inside = (lat, lon) => { let n = false; for (const r of mapRings()) for (let k = 0, j = r.length - 1; k < r.length; j = k++) { const [x, y] = r[k], [u, v] = r[j]; if ((y > lat) !== (v > lat) && lon < (u - x) * (lat - y) / (v - y) + x) n = !n; } return n; };
+  assert.ok(!inside(0, -30) && !inside(30, -150) && inside(48.9, 2.3) && inside(-21.1, 55.5), 'the seas, Paris, Réunion');
+  assert.ok(LAND.length > 2000); const keys = L => new Set(L.map(([la, lo]) => { assert.ok(inside(la, lo), `${la}, ${lo}`); return `${la},${lo}`; })), land = keys(LAND), specks = keys(SPECKS);
+  for (const tune of [null, { mode: 'points' }]) for (const level of ['easy', 'normal', 'hard']) for (let s = 0; s < 40; s++) {
+    const m = deal(tune, `land${s}`), rng = E.makeRng(`l${s}`);
+    let near = false; for (let k = 0; k < 6; k++) { const p = k % 2 ? 'O' : 'X', { move } = E.localBest(E.publicMini(m, p), p, rng, {}, { level, until: null }); const at = `${move.lat},${move.lon}`; assert.ok(land.has(at) || (specks.has(at) && !tune && near), JSON.stringify(move)); if (R.apply(m, p, move).outcome !== 'continue') break; near = near || m.last.mi <= 1500; }
   }
 });
 test('geopin: the explainer says the mode it is dealt in', () => {

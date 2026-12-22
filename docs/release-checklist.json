@@ -993,6 +993,21 @@
             "on": "2026-12-22",
             "how": "Played 600 squares at each computer level with no first-kick win by either player, searched 160 positions a level for a scoring first kick and found none, and looked at the boards in the game."
           }
+        },
+        {
+          "id": "drop-a-pin-computer-on-land",
+          "title": "Drop a Pin: the computer only guesses on land",
+          "steps": [
+            "Play Drop a Pin against the computer.",
+            "Every pin it drops is on land where people live, never in the sea.",
+            "Zoom the map: small islands such as Hawaii and Réunion are drawn."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "A test drops hundreds of the computer's pins in both modes and at every level and holds each to land the map draws; 150 first guesses looked at on a map; the map looked at on a 390x844 screen."
+          }
         }
       ]
     },

@@ -4,10 +4,10 @@
 // The computer against itself on tests/sim/duel.js (the targets: a median of 3 to 6 turns each, the first mover 45 to
 // 60% of the decided squares). It stands in for a person who knows the world a little: real play decides the radius.
 // December 2026, 500 to 1,500 squares each:
-//   radius (the default, 500 miles, 5 guesses): Normal v Normal about 2.7 turns each (median 2.5), first mover about 48%,
-//     draws about 2%: **under the length target**, which this file says instead of asserting (every pin's miles are there
-//     for both, so the two close in together); Hard beats Normal about 71%, Normal beats Easy about 68% (either seat)
-//   points (to 2,000): 4.8 (4.5), 58%; Hard first beats Normal 75%, Normal first beats Easy 74%
+//   radius (the default, 500 miles, 5 guesses): Normal v Normal about 2.8 turns each (median 3), first mover about 50%,
+//     draws about 2%: at the short end of the target (every pin's miles are there for both, so the two close in together);
+//     Hard beats Normal about 70%, Normal beats Easy about 66% (either seat)
+//   points (to 2,000): 4.8 (4.5), 59%; Hard first beats Normal 73%, Normal first beats Easy 74%
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { duel, line } = require('./duel.js');
