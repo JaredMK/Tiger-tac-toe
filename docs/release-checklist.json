@@ -977,6 +977,21 @@
             "On its admin page, set Slices to 4, 6 and 12 and try each."
           ],
           "who": "you"
+        },
+        {
+          "id": "pool-soccer-first-kick-shut",
+          "title": "Pool Soccer: nobody can win on their first kick",
+          "steps": [
+            "In Admin, Games, Pool Soccer, tap Test play. On your first kick both goals are boarded up with black and white boards, and a ball hit at one bounces back.",
+            "The computer's first kick is the same.",
+            "From each player's second kick the boards are gone and a goal wins the square as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Played 600 squares at each computer level with no first-kick win by either player, searched 160 positions a level for a scoring first kick and found none, and looked at the boards in the game."
+          }
         }
       ]
     },

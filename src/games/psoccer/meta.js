@@ -2,7 +2,7 @@
 
 export const info = { name: 'Pool Soccer', hint: 'Pull back one of your discs and let go to flick it. Knock the ball into the other goal' };
 export const release = 'admin';   // the default (the admin's dashboard can change it): Admin only on every platform
-export const minVersion = '1.57.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.58.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const superChaos = false;   // (one shared pitch, a flick a turn: Classic only)

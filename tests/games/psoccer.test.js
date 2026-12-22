@@ -17,9 +17,9 @@ function setup(tune, o) {
   return m;
 }
 
-test('psoccer: Admin only, skill, shared, 1.57.0; five discs a side in a mirrored kick-off, the ball on the centre spot', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'skill', '1.57.0', false, false, 'shared', 4]);
-  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.57.0') >= 0); assert.ok(E.TYPES.includes('psoccer') && E.TEST_TYPES.includes('psoccer'));
+test('psoccer: Admin only, skill, shared, 1.58.0; five discs a side in a mirrored kick-off, the ball on the centre spot', () => {
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'skill', '1.58.0', false, false, 'shared', 4]);
+  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.58.0') >= 0); assert.ok(E.TYPES.includes('psoccer') && E.TEST_TYPES.includes('psoccer'));
   const m = mini(), c = R.psCfg(m);
   assert.deepEqual([c.goals, c.pieces, c.maxTurns, c.gw], [1, 5, 12, 36]);
   assert.equal(m.pcs.length, 10); assert.deepEqual(m.ball, [50, 70]); assert.deepEqual(m.goals, { X: 0, O: 0 });
