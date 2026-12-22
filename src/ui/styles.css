@@ -8398,7 +8398,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 @media (min-height: 760px) { .chsscene { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; } .chsbook { flex-direction: row; align-items: center; } .chsrow { flex: 1 1 0; height: 46px; min-width: 0; } .chswho { display: block; flex: none; width: 24px; height: 24px; } }
 @media (prefers-reduced-motion: reduce) { .g-chs *, .g-chs.play * { animation: none !important; } }
 @media (max-height: 700px) { .g-chs { gap: 6px; } .chshand { height: 108px; } .chsvals i { line-height: 34px; } .chscn .chspic { width: 28px; height: 28px; } }
-.tchsw.col { gap: 3cqw; } .tchsw.col .tpic { width: 50cqw; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
+.tart.tchsw { justify-content: center; } .tchsw .tpic { width: min(66cqw, 60cqh); } .tchsw .tpip { display: none; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
 
 /* [pizza] Pizza Chef (src/games/pizza/view.js): the tallies, the table (a canvas, the room left), one row for the order (a dot a cut) and then the result's words, the button, the scoring key. */
 .g-pz { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 7px; }

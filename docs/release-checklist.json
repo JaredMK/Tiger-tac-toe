@@ -894,6 +894,17 @@
           "who": "you"
         },
         {
+          "id": "chase-around-tile-fits",
+          "title": "Chase Around: its board tile stays inside its square",
+          "steps": "On a small phone, a Chase Around square on the board shows the track with both runners, centred, clear of the game's name and the # lines. The two bars under it are gone: the track already shows how far apart the runners are.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Measured in a test browser at 360x640, 375x667 and 430x932, part way through games in a square of every row and column, and looked at in screenshots."
+          }
+        },
+        {
           "id": "squad-beam-gates",
           "title": "Squad Up and Beam Down: access, fit and online record",
           "steps": "Both start as Admin only and are dealt online only when both apps are 1.55.0 or later. Neither scrolls or cuts text at 360x640, and a square won in either comes back to the board, against the computer, on one phone and online.",

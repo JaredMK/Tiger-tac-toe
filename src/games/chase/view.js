@@ -13,7 +13,7 @@ import { N, NT, isYou, mv } from '../../ui/app.js';
 import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { markSvgG, thumbArt } from '../../ui/thumbs.js';
-import { barRows, tok } from '../../ui/tok.js';
+import { tok } from '../../ui/tok.js';
 
 export const ownLine = true;
 export const hold = f => (f.kind === 'again' ? 0 : null);   // (a pair drawn: pick at once)
@@ -89,14 +89,14 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   return `<div class="g-chs pc-${by}${play ? ' play' : ''}" style="${vars}"><div class="ctals">${tally('X')}${tally('O')}</div>` +
     `<div class="chsscene">${book(mini, c, 'X', s)}<div class="chsmid">${track(mini, c, play, marks)}<span class="chsdeck"${cfAnchor('chsdeck')} aria-hidden="true"><i></i><i></i></span></div>${book(mini, c, 'O', s)}</div>${line}<div class="chshand">${hand}</div></div>`;
 }
-// The miniature: the track with both runners on it, over each player's way to the other as a bar.
+// The miniature: the track with both runners on it, as big as its space allows (how far each is behind the other is
+// there to see, so no bars).
 export function miniature(mini) {
   const c = chaseCfg(mini), n = c.n, l = mini.last, w = l && l.end ? (l.end === 'backed' ? other(l.by) : l.by) : null;
-  const gone = p => (w ? (p === w ? n : 0) : n - chaseGap(mini, p, n));
   const pads = Array.from({ length: n }, (_, i) => { const [x, y] = xy(n, i); return `<circle class="chspad" cx="${x}" cy="${y}" r="9"/>`; }).join('');
   const man = p => { const [x, y] = xy(n, mini.pos[p], w && p !== w && mini.pos.X === mini.pos.O ? 52 : R); return `<g class="chsrun c-${p}" transform="translate(${x} ${y})"><circle class="chsdisc" r="26"/><g class="${p}">${markSvgG(p, 11.5)}</g></g>`; };
   const order = w === 'X' ? ['O', 'X'] : ['X', 'O'];
-  return thumbArt(`<svg class="tchs" viewBox="-128 -128 256 256" aria-hidden="true"><circle class="chsroad" r="${R}"/><circle class="chsroad in" r="${R}"/>${pads}${order.map(man).join('')}</svg>`, barRows({ X: gone('X'), O: gone('O') }, n), 'tchsw col', `Chase Around: X ${chaseGap(mini, 'X', n)} spaces behind O, O ${chaseGap(mini, 'O', n)} behind X`);
+  return thumbArt(`<svg class="tchs" viewBox="-128 -128 256 256" aria-hidden="true"><circle class="chsroad" r="${R}"/><circle class="chsroad in" r="${R}"/>${pads}${order.map(man).join('')}</svg>`, '', 'tchsw', `Chase Around: X ${chaseGap(mini, 'X', n)} spaces behind O, O ${chaseGap(mini, 'O', n)} behind X`);
 }
 export function moveText(f, who) {
   const l = f.chs; if (!l || l.none) return `${who} ran out of time`;
