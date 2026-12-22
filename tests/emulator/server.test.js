@@ -66,7 +66,7 @@ async function player(username, opts = {}) {
   return p;
 }
 const denied = async (promise, what) => {
-  await assert.rejects(promise, e => /permission[_ ]denied/i.test(String(e.code || e.message)), `${what} should be refused`);
+  await assert.rejects(promise, e => /permission[_ -]denied/i.test(String(e.code || e.message)), `${what} should be refused`);
 };
 
 // ---------- matches ----------
@@ -886,7 +886,7 @@ test('stats: a phone reports its local matches; each is one row, written once; b
     assert.deepEqual(await guest.call('track', { ev: 'start', mode: 'cpu', id, dev, side: 'O', setup: { av: ['ttt', 'coins', 'c4'], ex: ['c4'], b: Array(9).fill('ttt'), lv: 'hard', f1: 'X', rp: 'l_before1' } }), { ok: true });
     const first = (await factsNow())['l_' + id];
     assert.deepEqual([first.m, first.tm, first.t1], ['cpu', 'none', undefined], 'the row from its start: no result yet');
-    assert.deepEqual(JSON.parse(first.su), { av: ['ttt', 'coins', 'c4'], ex: ['c4'], b: Array(9).fill('ttt'), lv: 'hard', f1: 'X', rp: 'l_before1' }, 'its setup (December 2026)');
+    assert.deepEqual(JSON.parse(first.su), { av: ['ttt', 'coins', 'c4'], ex: ['c4'], b: Array(9).fill('ttt'), lv: 'hard', f1: 'X', rp: 'l_before1', by: 'local' }, 'its setup (December 2026)');
     assert.deepEqual(await guest.call('track', { ev: 'start', mode: 'cpu', id, dev, side: 'O' }), { ok: true, seen: true }, 'a repeated start changes nothing');
     assert.deepEqual(await guest.call('track', { ev: 'end', mode: 'cpu', id, dev, side: 'O', winner: 'X', reason: 'line', squares }), { ok: true });
     assert.deepEqual(await guest.call('track', { ev: 'end', mode: 'cpu', id, dev, side: 'O', winner: 'X', reason: 'line', squares }), { ok: true, seen: true }, 'nor a repeated end');

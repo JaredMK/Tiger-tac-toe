@@ -6387,7 +6387,7 @@ button.fccard { cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0
 .tfcqrow { width: 100%; display: flex; align-items: center; gap: 3cqw; min-height: 0; }
 .tfcqrow > b { flex: none; width: 9cqw; font: 400 9cqw/1 var(--font-display); }
 .tfcqfaces { flex: 1; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1cqw; min-width: 0; }
-.tfcqrow > small { flex: none; width: 13cqw; text-align: right; font: 400 12cqw/1 var(--font-display); }
+.tfcqrow > small { flex: none; width: 15cqw; text-align: right; font: 400 max(16px, 14cqw)/1 var(--font-display); }
 .tfcqfaces > i { display: grid; place-items: center; min-height: 0; aspect-ratio: 1; border: .8cqw solid var(--ink); background: #fff; border-radius: 1cqw; }
 .tfcqfaces > i.down { background: #c9bfaf; }
 .tfcqfaces .fcface { width: 100%; height: 100%; min-width: 0; }
@@ -6800,7 +6800,7 @@ button.bxc { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-ac
 .bxpick.no { opacity: .32; } .bxpick.no .bxs rect { fill: var(--stone); }
 .bxpick:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 .g-bx .bxgo { height: 62px; min-width: 0; }
-.tart.tbxw { --pb: 30cqw; gap: 3cqw; } .tbxw .tpic { width: 52cqw; } .tbx { width: 100%; display: block; } .tbxb { fill: var(--ink); } .tbxc.e { fill: var(--card); } .tbxc.N { fill: color-mix(in srgb, var(--ink) 42%, var(--stone)); } .tbxc.X { fill: var(--x); } .tbxc.O { fill: var(--o); }
+.tart.tbxw { --pb: 28cqw; gap: 3cqw; } .tbxw .tpic { width: 50cqw; } .tbx { width: 100%; display: block; } .tbxb { fill: var(--ink); } .tbxc.e { fill: var(--card); } .tbxc.N { fill: color-mix(in srgb, var(--ink) 42%, var(--stone)); } .tbxc.X { fill: var(--x); } .tbxc.O { fill: var(--o); }
 .tart.tbxw .tpip .tr { --pw: min(9cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .76)); gap: min(2.6cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .24)); }
 .tart.tbxw .tpip i { border-width: min(1.3cqw, calc(var(--pw) * .2)); }
 /* [/blox] */

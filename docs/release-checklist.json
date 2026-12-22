@@ -1,4 +1,340 @@
 {
+  "short": [
+    {
+      "title": "Play these games once",
+      "items": [
+        {
+          "id": "your-red-light",
+          "title": "Red Light Green Light",
+          "steps": "Play a square against the computer. Get caught once and finish once. Judge the walk, the monster waking (its shadow and rumble) and the escape at the finish.",
+          "covers": [
+            "redlight-walk",
+            "redlight-finish",
+            "redlight-finish-escape-animation",
+            "redlight-silent-no-shadow",
+            "redlight-wake-shadow-strength"
+          ]
+        },
+        {
+          "id": "your-treasure-keys",
+          "title": "Treasure Keys",
+          "steps": "Play until a chest opens. Judge the key going into the lock, the jam on a wrong key, the prize and the colours.",
+          "covers": [
+            "treasure-key-insertion",
+            "treasure-remove-idle-characters",
+            "review-treasure-colours",
+            "treasure-final",
+            "treasure-attempt"
+          ]
+        },
+        {
+          "id": "your-minus-one",
+          "title": "Minus One",
+          "steps": "Play a square. Check it is clear that you each play the computer, and that throwing and then keeping a hand makes sense without help.",
+          "covers": [
+            "minusone-computer-opponent",
+            "minusone-rounds"
+          ]
+        },
+        {
+          "id": "your-block-drop",
+          "title": "Block Drop battle",
+          "steps": "Play a full square. Judge the board size, 3 pieces a turn, Hold, and the two junk rows you send for each cleared line.",
+          "covers": [
+            "block-drop-battle-tuned",
+            "block-drop-larger-board",
+            "block-drop-larger-opponent-board",
+            "block-drop-double-junk",
+            "block-drop-hold-piece"
+          ]
+        },
+        {
+          "id": "your-mystery-face",
+          "title": "Mystery Face",
+          "steps": "Ask a few questions, then guess. Judge the illustrated questions and whether the faces are big enough to tell apart.",
+          "covers": [
+            "mystery-face-question-board",
+            "mystery-face-explicit-guesses",
+            "mystery-face-question-illustrations"
+          ]
+        },
+        {
+          "id": "your-blocks",
+          "title": "Blocks",
+          "steps": "Place a few shapes. Judge the preview under your finger, the white empty cells and the green highlight before a clear.",
+          "covers": [
+            "blocks-filled-anchor-preview",
+            "blocks-white-empty-cells",
+            "blocks-whole-green-clear-preview",
+            "blocks-six-board"
+          ]
+        },
+        {
+          "id": "your-chase-around",
+          "title": "Chase Around",
+          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards and the look are what you pictured.",
+          "covers": [
+            "circle-chase-new-game",
+            "chase-around-rename"
+          ]
+        },
+        {
+          "id": "your-touch-controls",
+          "title": "Wall Race and Word Tiles",
+          "steps": "On the iPhone, place a wall in Wall Race (tap, slide, Place wall). In Word Tiles, pick up and place tiles. The board should not jump or shake.",
+          "covers": [
+            "wall-race-wall-confirm",
+            "wtiles-board-steady"
+          ]
+        },
+        {
+          "id": "your-split-it",
+          "title": "Split It and Shape Split",
+          "steps": "Let your finger slide off the glass in the middle of a hold: it should count as your try. In Shape Split, make a bad cut and choose Redraw. Judge whether both feel fair.",
+          "covers": [
+            "pint-cut-short-counts",
+            "shape-split-cancel-and-confirm"
+          ]
+        },
+        {
+          "id": "your-walkthroughs",
+          "title": "How-to-play films",
+          "steps": "Open the \"?\" on Castle Smash, Gem Swap and two more. Check the finger and captions would make sense to a new player.",
+          "covers": [
+            "how-to-play-walkthroughs"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Look over these screens",
+      "items": [
+        {
+          "id": "your-board",
+          "title": "Board tiles, tokens and key",
+          "steps": "Start a match as admin and play a few turns. Check the last-move tokens, the key under the board and that the small game pictures look right. I checked their size and fit.",
+          "covers": [
+            "board-both-last-moves",
+            "board-key-under-board",
+            "board-key-leading-first",
+            "barrel-launch-board-track",
+            "coin-flip-race-board-coins",
+            "dice-combo-claimed-boxes",
+            "dominoes-ends-and-hand-counts",
+            "fruit-merge-board-total-and-drops",
+            "poker-hands-points-and-bars",
+            "ride-the-bus-board-calls",
+            "seating-customer-preview",
+            "shell-game-five-cup-markers",
+            "ship-captain-crew-board-cargo",
+            "thirty-one-public-discard",
+            "wall-race-wall-counts",
+            "word-tiles-board-scores",
+            "flood-board-scores-only",
+            "pool-soccer-board-pitch-only",
+            "brick-break-shared-wall-tile-only"
+          ]
+        },
+        {
+          "id": "your-lineup",
+          "title": "Game lineup",
+          "steps": "On the iPhone, scroll the whole lineup and flip several cards. It should stay smooth and turn all the way over. Check where Playtest sits on the back.",
+          "covers": [
+            "lineup-smooth-many-games",
+            "lineup-flip-no-pop",
+            "flip-card-playtest-visibility",
+            "lineup-coming-soon-card-size"
+          ]
+        },
+        {
+          "id": "your-weekly-vote",
+          "title": "Weekly vote",
+          "steps": "Open the vote, flip a card, vote, then change your vote. Judge the layout and wording.",
+          "covers": [
+            "weekly-vote-mobile-layout",
+            "weekly-vote-switch-and-retain",
+            "vote-pro-header"
+          ]
+        },
+        {
+          "id": "your-profile",
+          "title": "Profile, stats and leaderboard",
+          "steps": "Open your profile, Stats, Game History and the leaderboard. Judge the layout, the PRO badges and the X or O shown beside each opponent.",
+          "covers": [
+            "profile-hub-and-public-profile",
+            "my-stats-x-o-lines",
+            "stats-dropdown-icons-alignment",
+            "history-your-mark",
+            "leaderboard-two-column-layout",
+            "match-premium-after-name",
+            "premium-name-character-spacing",
+            "premium-pro-badge-placements"
+          ]
+        },
+        {
+          "id": "your-accessories",
+          "title": "Accessories",
+          "steps": "In Your look, try something from every tab on both X and O, then start a match. Note any piece you would drop or have redrawn.",
+          "covers": [
+            "premium-accessories-picker",
+            "premium-accessories-in-matches",
+            "foam-finger-left-numeral"
+          ]
+        },
+        {
+          "id": "your-premium-pages",
+          "title": "Founding member thank-you and Premium perks",
+          "steps": "Read the thank-you card and the perks page as a player would. Check the wording and that nothing is missing.",
+          "covers": [
+            "founding-member-thanks",
+            "premium-perks-page"
+          ]
+        },
+        {
+          "id": "your-whats-new",
+          "title": "What's New",
+          "steps": "Preview each layout in Admin, publish one on staging, then read it in the game. Judge the look and the wording.",
+          "covers": [
+            "news-popup-archive",
+            "news-card-flips-and-playtest",
+            "news-premium-gift-audience"
+          ]
+        },
+        {
+          "id": "your-music",
+          "title": "Music",
+          "steps": "Play for a few minutes with the music on. Judge the tune, its volume beside the effects, and how it fades inside a game.",
+          "covers": [
+            "music-chaos-bounce"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Only your iPhone can show this",
+      "items": [
+        {
+          "id": "your-ios-build",
+          "title": "Install the new staging build",
+          "steps": "On your Mac, run \"npm run ios:update -- staging\", then press Run in Xcode. Do this first: the rest of the iPhone checks need it.",
+          "covers": []
+        },
+        {
+          "id": "your-first-match",
+          "title": "First match from a clean install",
+          "steps": "Delete the app, install it again and tap Play without logging in. Check the start-up speed, the tips and the sound.",
+          "covers": [
+            "first-match-guidance",
+            "startup-views-audio"
+          ]
+        },
+        {
+          "id": "your-heat",
+          "title": "Heat, battery and sound",
+          "steps": "Play for 20 to 30 minutes across several games and Daily matches. Note any heat, stutter, or sound that drops or lags.",
+          "covers": [
+            "iphone-sustained-profile",
+            "heat-back-to-back-sound",
+            "sustained-daily-audio-cleanup",
+            "review-daily-clock-quiet"
+          ]
+        },
+        {
+          "id": "your-push",
+          "title": "Notifications",
+          "steps": "Close the app and have a friend move in a Daily game. Tap the notification: it should open that game. Then log out, log in with another account and check that only its alerts and badge arrive.",
+          "covers": [
+            "daily-cold-push-link",
+            "installation-account-switch"
+          ]
+        },
+        {
+          "id": "your-two-phones",
+          "title": "A Daily game and chat with a friend",
+          "steps": "Challenge a friend, send text and emojis, finish the game, then tap Rematch. Check the message box stays above the keyboard and that Next game counts correctly.",
+          "covers": [
+            "match-text-chat",
+            "daily-rematch-existing-first",
+            "daily-next-game-count"
+          ]
+        },
+        {
+          "id": "your-bad-signal",
+          "title": "Losing signal during a match",
+          "steps": "During an online game, turn on airplane mode for 20 seconds, then turn it off. Also put the app in the background and return. The match should catch up by itself.",
+          "covers": [
+            "online-move-recovery",
+            "online-first-read-recovery",
+            "live-match-menu-resume"
+          ]
+        },
+        {
+          "id": "your-safari",
+          "title": "Safari and support links",
+          "steps": "Open staging in iPhone Safari and look for the App Store banner and the Get the iPhone app link. In Settings, tap Contact support and check that Mail opens.",
+          "covers": [
+            "web-iphone-app-promo",
+            "settings-support-and-report"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Apple test purchases",
+      "items": [
+        {
+          "id": "your-sandbox-setup",
+          "title": "Set up the test account",
+          "steps": "Follow docs/premium-sandbox.md: sign the iPhone in to an Apple sandbox account, log in to a staging test account and check that both prices show.",
+          "covers": [
+            "sandbox-product-and-environment-setup"
+          ]
+        },
+        {
+          "id": "your-monthly",
+          "title": "Buy monthly, then cancel",
+          "steps": "Buy the monthly plan, let it renew once, cancel it and let it run out. Premium should stay until the paid time ends, then stop.",
+          "covers": [
+            "premium-sandbox-monthly",
+            "premium-sandbox-renewal-and-expiration",
+            "premium-manage-and-independent-admin-grants"
+          ]
+        },
+        {
+          "id": "your-lifetime",
+          "title": "Buy lifetime, then restore",
+          "steps": "Buy lifetime on a second test account. Delete the app, install it again and tap Restore. Then log in to a different account: Restore must not give it Premium.",
+          "covers": [
+            "premium-sandbox-lifetime",
+            "premium-sandbox-restore-reinstall",
+            "premium-sandbox-account-ownership"
+          ]
+        },
+        {
+          "id": "your-refund",
+          "title": "Refund and pause",
+          "steps": "Ask for a sandbox refund and check that Premium stops. In Admin, pause a member and resume them: access should stop, then return.",
+          "covers": [
+            "premium-sandbox-refund-and-grant-overlap",
+            "sandbox-suspended-pro"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On launch day, in production",
+      "items": [
+        {
+          "id": "your-launch-switches",
+          "title": "Turn Premium on",
+          "steps": "In production Admin, Settings, Premium: set Founding members to Giving first, then set Premium to Launched. Check one early account shows as a founding member.",
+          "covers": [
+            "founding-members-on"
+          ]
+        }
+      ]
+    }
+  ],
   "groups": [
     {
       "title": "New and updated mini-games",
@@ -6,212 +342,359 @@
         {
           "id": "new-games-147-gate",
           "title": "New-game access and version gates",
-          "steps": "Sign in as an admin and confirm these games remain in Testing. New Block Drop Hold/two-row battles need both clients on 1.50.0. Mystery Face questions need 1.49.0, Minus One and Blocks 1.48.0, and Red Light Green Light/Treasure Keys 1.47.0. Pair older and newer clients and verify incompatible new squares are excluded."
+          "steps": "Sign in as an admin and confirm these games remain in Testing. New Block Drop Hold/two-row battles need both clients on 1.50.0. Mystery Face questions need 1.49.0, Minus One and Blocks 1.48.0, and Red Light Green Light/Treasure Keys 1.47.0. Pair older and newer clients and verify incompatible new squares are excluded.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "The server deal and version tests pass: a game is left out when either phone is too old for it. The part saying new games stay in Testing is out of date, since staging has every game released."
+          }
         },
         {
           "id": "redlight-walk",
           "title": "Red Light Green Light · stop and go",
-          "steps": "Hold anywhere on the track, lift, then hold again. Walk through a twitch, snort or sleepy peek. Stop as the snore rises and the edges darken. Stay frozen through the full wake and confirm both positions persist and the board pip matches the leader."
+          "steps": "Hold anywhere on the track, lift, then hold again. Walk through a twitch, snort or sleepy peek. Stop as the snore rises and the edges darken. Stay frozen through the full wake and confirm both positions persist and the board pip matches the leader.",
+          "who": "you"
         },
         {
           "id": "redlight-finish",
           "title": "Red Light Green Light · caught and finish",
-          "steps": "Stay moving until both eyes open. Check the reset to start, then try half and fixed penalties. Finish first with equal turns on and tie on the reply. Confirm a draw resets the square. Turn equal turns off and check an immediate win."
+          "steps": "Stay moving until both eyes open. Check the reset to start, then try half and fixed penalties. Finish first with equal turns on and tie on the reply. Confirm a draw resets the square. Turn equal turns off and check an immediate win.",
+          "who": "you"
         },
         {
           "id": "redlight-sync",
           "title": "Red Light Green Light · network and presets",
-          "steps": "Test Easy, Normal and Hard, fake-outs off and high, and each computer level. In a friend and Daily game, interrupt the network during a hold and rejoin. Check the same attempt resumes, the result agrees on both devices and the opponent sees the walk replay."
+          "steps": "Test Easy, Normal and Hard, fake-outs off and high, and each computer level. In a friend and Daily game, interrupt the network during a hold and rejoin. Check the same attempt resumes, the result agrees on both devices and the opponent sees the walk replay.",
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-22",
+            "how": "The server timing, replay and preset tests pass, and a dropped connection resumes the same attempt. Not tried on two real phones."
+          }
         },
         {
           "id": "minusone-secrets",
           "title": "Minus One · private computer choice and Daily replay",
-          "steps": "In a new Daily square, throw your hands and reveal the computer pair. Reopen both phones before keeping a hand. Confirm the human opponent cannot choose for the house, the computer keep stays hidden, and your turn remains held for your keep. Finish the showdown and check pullback, replay, score pip and both players’ separate scores. Older shared squares retain their original hidden two-player flow."
+          "steps": "In a new Daily square, throw your hands and reveal the computer pair. Reopen both phones before keeping a hand. Confirm the human opponent cannot choose for the house, the computer keep stays hidden, and your turn remains held for your keep. Finish the showdown and check pullback, replay, score pip and both players’ separate scores. Older shared squares retain their original hidden two-player flow.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Rules, replay and public-record tests pass. No hidden choice reaches the other phone."
+          }
         },
         {
           "id": "minusone-rounds",
           "title": "Minus One · scoring and variants",
-          "steps": "Try identical signs and a tie with no score. Reach three points. Test the three-hand variant, no duplicates, one keep rematch on a tie, weaker-hand bonus, fast and slow reveals, and each computer level. Confirm the first player to reach the goal wins even when the other submitted last."
+          "steps": "Try identical signs and a tie with no score. Reach three points. Test the three-hand variant, no duplicates, one keep rematch on a tie, weaker-hand bonus, fast and slow reveals, and each computer level. Confirm the first player to reach the goal wins even when the other submitted last.",
+          "who": "you"
         },
         {
           "id": "treasure-attempt",
           "title": "Treasure Keys · attempts and replay",
-          "steps": "Check ten distinct keys on a shuffled rack. Pick one and watch it slide, turn and hang at the lock. Verify wrong keys disappear, jams vary and the heartbeat and shaking build. Reopen a Daily game and watch the opponent’s try. Check that only the designated player can pick."
+          "steps": "Check ten distinct keys on a shuffled rack. Pick one and watch it slide, turn and hang at the lock. Verify wrong keys disappear, jams vary and the heartbeat and shaking build. Reopen a Daily game and watch the opponent’s try. Check that only the designated player can pick.",
+          "who": "you"
         },
         {
           "id": "treasure-final",
           "title": "Treasure Keys · opening and last key",
-          "steps": "Test with four keys to reach the last-key rule quickly. Check a draw gives a new chest and rack. Set automatic opening and check the next player gets the square. On a win verify the prize spins up with the matching banner, coins and confetti. Confirm the other player sees the prize and “So close…”."
+          "steps": "Test with four keys to reach the last-key rule quickly. Check a draw gives a new chest and rack. Set automatic opening and check the next player gets the square. On a win verify the prize spins up with the matching banner, coins and confetti. Confirm the other player sees the prize and “So close…”.",
+          "who": "you"
         },
         {
           "id": "treasure-settings",
           "title": "Treasure Keys · settings and phone layout",
-          "steps": "Try 4 and 12 keys, X and random first picker, all suspense lengths, and both prize pools. Check that the computer picks after a short pause. Verify a rare star crystal gets the larger celebration when it appears."
+          "steps": "Try 4 and 12 keys, X and random first picker, all suspense lengths, and both prize pools. Check that the computer picks after a short pause. Verify a rare star crystal gets the larger celebration when it appears.",
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-22",
+            "how": "Covered by the newer Treasure Keys checks.",
+            "by": "your-treasure-keys"
+          }
         },
         {
           "id": "three-games-accessories",
           "title": "Three new games · device polish",
-          "steps": "On a small iPhone, try all three with equipped characters, replay, reduced motion and sound on and off. Check miniature fit, the How to Play text and that leaving practice returns to the original match."
+          "steps": "On a small iPhone, try all three with equipped characters, replay, reduced motion and sound on and off. Check miniature fit, the How to Play text and that leaving practice returns to the original match.",
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-22",
+            "how": "Covered by the accessories and game checks in your list.",
+            "by": "your-accessories"
+          }
         },
         {
           "id": "redlight-admin-tuning",
           "title": "Red Light Green Light · every tuning control",
-          "steps": "In Admin Test play, change track length, walk speed, shortest and longest sleep, wake warning, fake-out frequency and scariness. Try the presets and confirm their displayed values change together. Test start, half and fixed catch penalties, including the fixed distance. Check equal turns both on and off, computer skill override and reaction settings. Restore the intended defaults after testing."
+          "steps": "In Admin Test play, change track length, walk speed, shortest and longest sleep, wake warning, fake-out frequency and scariness. Try the presets and confirm their displayed values change together. Test start, half and fixed catch penalties, including the fixed distance. Check equal turns both on and off, computer skill override and reaction settings. Restore the intended defaults after testing.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Every tuning control is checked against the rules and saved with its square."
+          }
         },
         {
           "id": "minusone-goal-and-variant-settings",
           "title": "Minus One · rock-paper-scissors goals and variants",
-          "steps": "Play a one-point game and a five-point game. Test two hands and three hands, identical hands allowed and disallowed, both tie rules, weaker-hand bonus off and on, and minimum and maximum reveal duration. Check all computer levels and the skill override. Confirm the points shown on the board match the opened square."
+          "steps": "Play a one-point game and a five-point game. Test two hands and three hands, identical hands allowed and disallowed, both tie rules, weaker-hand bonus off and on, and minimum and maximum reveal duration. Check all computer levels and the skill override. Confirm the points shown on the board match the opened square.",
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-22",
+            "how": "Written for the first version, where players faced each other.",
+            "by": "your-minus-one"
+          }
         },
         {
           "id": "new-games-daily-reopen-and-resign",
           "title": "New games · Daily reopen, replay and resignation",
-          "steps": "For each new game, close and reopen the app on both sides during an unfinished square. Confirm progress and waiting state persist, the correct opponent action replays and neither player can take the other turn. Resign the match during an unresolved Treasure Keys chest or Minus One hidden step. Review the match and confirm unopened treasure and uncommitted choices are not revealed."
+          "steps": "For each new game, close and reopen the app on both sides during an unfinished square. Confirm progress and waiting state persist, the correct opponent action replays and neither player can take the other turn. Resign the match during an unresolved Treasure Keys chest or Minus One hidden step. Review the match and confirm unopened treasure and uncommitted choices are not revealed.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server tests pass for each new game: hidden answers stay hidden through replay, reopening and resignation."
+          }
         },
         {
           "id": "minusone-computer-opponent",
           "title": "Minus One · each player faces the computer",
-          "steps": "Play as X and O, each against the house computer. Confirm the other human never picks the house hands. Test throw/reveal/keep/scoring, house skill settings, ties and the target score. Reopen in Daily and check hidden house choices stay hidden. Also reopen an older shared square."
+          "steps": "Play as X and O, each against the house computer. Confirm the other human never picks the house hands. Test throw/reveal/keep/scoring, house skill settings, ties and the target score. Reopen in Daily and check hidden house choices stay hidden. Also reopen an older shared square.",
+          "who": "you"
         },
         {
           "id": "blocks-six-board",
           "title": "Blocks · 6×6 option and compact pieces",
-          "steps": "In Admin choose 6×6 for Blocks. Verify nine 2×2 boxes, compact pieces, row/column/box clears and play against the computer. Repeat 9×9 and reopen an existing 9×9 game. Older apps must not receive incompatible new squares."
+          "steps": "In Admin choose 6×6 for Blocks. Verify nine 2×2 boxes, compact pieces, row/column/box clears and play against the computer. Repeat 9×9 and reopen an existing 9×9 game. Older apps must not receive incompatible new squares.",
+          "who": "you"
         },
         {
           "id": "treasure-key-insertion",
           "title": "Treasure Keys · key enters the lock",
-          "steps": "Watch several different key shapes travel tip-first into the keyhole, with shaft disappearing into the lock before it wiggles and turns. Check wrong reactions, opening, rare prize and opponent replay at small phone sizes."
+          "steps": "Watch several different key shapes travel tip-first into the keyhole, with shaft disappearing into the lock before it wiggles and turns. Check wrong reactions, opening, rare prize and opponent replay at small phone sizes.",
+          "who": "you"
         },
         {
           "id": "redlight-visible-replay",
           "title": "Red Light Green Light · visible opponent replay",
-          "steps": "On two Daily devices, play hold/release and reopen as the opponent. Watch the character walk and freeze, fake-outs, real wake and caught/safe result. Confirm sound matches visible movement. Repeat Replay last move, catch and finish turns."
+          "steps": "On two Daily devices, play hold/release and reopen as the opponent. Watch the character walk and freeze, fake-outs, real wake and caught/safe result. Confirm sound matches visible movement. Repeat Replay last move, catch and finish turns.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "The replay was played in a browser and ran to the end."
+          }
         },
         {
           "id": "block-drop-garbage-battle",
           "title": "Block Drop · clear rows to attack",
-          "steps": "In a saved 1.49.0 one-row battle, clear one, two and four rows. Verify one junk row per cleared row. Use the new 1.50.0 two-row-attack check for new squares. Check the replay and both boards agree on two devices."
+          "steps": "In a saved 1.49.0 one-row battle, clear one, two and four rows. Verify one junk row per cleared row. Use the new 1.50.0 two-row-attack check for new squares. Check the replay and both boards agree on two devices.",
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-22",
+            "how": "An older rule. Battles now use 3 pieces a turn and send two junk rows.",
+            "by": "your-block-drop"
+          }
         },
         {
           "id": "block-drop-topout-win",
           "title": "Block Drop · top-out decides the square",
-          "steps": "Push occupied cells above the opponent board with junk and check you win the square. In another square try to place a piece with no space and verify you lose. Confirm there is no board wipe or target-line win in the new battle."
+          "steps": "Push occupied cells above the opponent board with junk and check you win the square. In another square try to place a piece with no space and verify you lose. Confirm there is no board wipe or target-line win in the new battle.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Rules tests pass, including the battle played on a phone-size browser."
+          }
         },
         {
           "id": "block-drop-five-piece-turn",
           "title": "Block Drop · five pieces and version compatibility",
-          "steps": "Place five pieces on the new 14-row board and verify the turn passes after the fifth drop. Check End turn can stop earlier. Test each computer skill, interrupted/reopened Daily turns, Admin battle height and piece-count settings, and an older saved line-race square. New battles require both clients on 1.49.0 or later."
+          "steps": "Place five pieces on the new 14-row board and verify the turn passes after the fifth drop. Check End turn can stop earlier. Test each computer skill, interrupted/reopened Daily turns, Admin battle height and piece-count settings, and an older saved line-race square. New battles require both clients on 1.49.0 or later.",
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-22",
+            "how": "An older rule. Battles now use 3 pieces a turn and send two junk rows.",
+            "by": "your-block-drop"
+          }
         },
         {
           "id": "mystery-face-question-board",
           "title": "Mystery Face · different boards and feature questions",
-          "steps": "Start a new square on two devices and compare the boards. Ask about each category, then choose a specific feature. Verify one question consumes one turn, Yes keeps matching faces, No keeps nonmatching faces, eliminated cards flip down and the target remains possible."
+          "steps": "Start a new square on two devices and compare the boards. Ask about each category, then choose a specific feature. Verify one question consumes one turn, Yes keeps matching faces, No keeps nonmatching faces, eliminated cards flip down and the target remains possible.",
+          "who": "you"
         },
         {
           "id": "mystery-face-explicit-guesses",
           "title": "Mystery Face · wrong and correct guesses",
-          "steps": "Switch from Ask to Guess. Pick a remaining face and confirm the guess. A wrong guess removes only that face and ends your turn. Narrow to one face and verify you still have to guess it. A correct guess wins the square. Check target data stays hidden before the win."
+          "steps": "Switch from Ask to Guess. Pick a remaining face and confirm the guess. A wrong guess removes only that face and ends your turn. Narrow to one face and verify you still have to guess it. A correct guess wins the square. Check target data stays hidden before the win.",
+          "who": "you"
         },
         {
           "id": "mystery-face-reopen-replay",
           "title": "Mystery Face · Daily replay, computer and legacy",
-          "steps": "Ask a question in Daily, leave and reopen on both phones. Verify visible yes/no replay, correct board, eliminated faces and turn ownership. Play each computer skill, two consecutive visits by the same player, and an older clue-based square. Check all controls fit a small iPhone."
+          "steps": "Ask a question in Daily, leave and reopen on both phones. Verify visible yes/no replay, correct board, eliminated faces and turn ownership. Play each computer skill, two consecutive visits by the same player, and an older clue-based square. Check all controls fit a small iPhone.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Reopen, replay, computer and older-square tests pass."
+          }
         },
         {
           "id": "block-drop-double-junk",
           "title": "Block Drop · two junk rows per cleared line",
-          "steps": "In a new battle, clear one, two and four rows and verify the opponent receives two, four and eight junk rows respectively. Check the server result, top-out, animations and opponent replay. Reopen an older one-row battle and confirm it retains its original rules."
+          "steps": "In a new battle, clear one, two and four rows and verify the opponent receives two, four and eight junk rows respectively. Check the server result, top-out, animations and opponent replay. Reopen an older one-row battle and confirm it retains its original rules.",
+          "who": "you"
         },
         {
           "id": "block-drop-hold-piece",
           "title": "Block Drop · Hold and swap",
-          "steps": "Hold into an empty slot, then drop the replacement. Check Hold becomes available again. Swap with the held block and verify neither Hold consumes a placement. A second Hold before dropping must be blocked. Check held/current/next pieces and the remaining-piece count across End turn, Daily reopen, replay and every computer level."
+          "steps": "Hold into an empty slot, then drop the replacement. Check Hold becomes available again. Swap with the held block and verify neither Hold consumes a placement. A second Hold before dropping must be blocked. Check held/current/next pieces and the remaining-piece count across End turn, Daily reopen, replay and every computer level.",
+          "who": "you"
         },
         {
           "id": "block-drop-larger-board",
           "title": "Block Drop · larger gameplay area",
-          "steps": "Compare the main board with the previous layout on a small phone and iPhone 16 Pro. Verify it uses more of the section, all rows and the landing ghost are visible, controls remain easy to tap, and current/held/next/opponent previews fit without scrolling."
+          "steps": "Compare the main board with the previous layout on a small phone and iPhone 16 Pro. Verify it uses more of the section, all rows and the landing ghost are visible, controls remain easy to tap, and current/held/next/opponent previews fit without scrolling.",
+          "who": "you"
         },
         {
           "id": "redlight-wake-shadow-strength",
           "title": "Red Light Green Light · adjustable wake shadow",
-          "steps": "In Admin > Red Light Green Light > Visual set Wake shadow strength to 0, Save and start a new square. Confirm the edge shadow stays absent during the real wake, with eyes, timing, snore and catching unchanged. Try 50 and 100 and check weaker versus original strength in live play and opponent replay. Verify a square already underway retains its saved setting and difficulty presets do not reset this preference."
+          "steps": "In Admin > Red Light Green Light > Visual set Wake shadow strength to 0, Save and start a new square. Confirm the edge shadow stays absent during the real wake, with eyes, timing, snore and catching unchanged. Try 50 and 100 and check weaker versus original strength in live play and opponent replay. Verify a square already underway retains its saved setting and difficulty presets do not reset this preference.",
+          "who": "you"
         },
         {
           "id": "minusone-hard-random-keep",
           "title": "Minus One · Hard random-hand percentage",
-          "steps": "In Admin > Minus One > Computer: Hard set random-hand chance to 0, 10 and 100, Save and start a new square each time. At 0 it uses the calculated mix; at 100 it can keep any of its revealed hands, including a strategically weaker hand. Check two/three-hand variants, no unavailable signs, unchanged Easy/Normal behavior, and Daily reopen/replay with the computer keep hidden until your choice. Verify an existing square keeps its saved setting."
+          "steps": "In Admin > Minus One > Computer: Hard set random-hand chance to 0, 10 and 100, Save and start a new square each time. At 0 it uses the calculated mix; at 100 it can keep any of its revealed hands, including a strategically weaker hand. Check two/three-hand variants, no unavailable signs, unchanged Easy/Normal behavior, and Daily reopen/replay with the computer keep hidden until your choice. Verify an existing square keeps its saved setting.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "The 0, 10 and 100 percent settings are covered by tests."
+          }
         },
         {
           "id": "minigame-frame-header-clearance",
           "title": "Mini-game frame · header and instructions stay clear",
-          "steps": "Open Minus One and reach Choose one hand to keep. On a small phone verify the colored frame stays clear of that instruction, the Board button and the ? button including their shadows. Repeat with both player colors, another game and an opponent replay. Confirm the game and bottom controls still fit without scrolling."
+          "steps": "Open Minus One and reach Choose one hand to keep. On a small phone verify the colored frame stays clear of that instruction, the Board button and the ? button including their shadows. Repeat with both player colors, another game and an opponent replay. Confirm the game and bottom controls still fit without scrolling.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Measured in a browser at phone sizes. Nothing overlaps."
+          }
         },
         {
           "id": "treasure-match-turn-151",
           "title": "Treasure Keys · square wins pass the match turn (1.51.0)",
-          "steps": "With both clients on 1.51.0, start a new Treasure-only match. Win a square and confirm it counts one move and passes the next board turn to the opponent, who can enter any unclaimed chest. Test X and O wins, wrong keys, draw/reset, last-key auto-open and same-player re-entry on a later legal board turn. In standalone practice verify first-picker and alternating picks remain. Check old squares retain their saved rules and older clients cannot be dealt new v2 chests."
+          "steps": "With both clients on 1.51.0, start a new Treasure-only match. Win a square and confirm it counts one move and passes the next board turn to the opponent, who can enter any unclaimed chest. Test X and O wins, wrong keys, draw/reset, last-key auto-open and same-player re-entry on a later legal board turn. In standalone practice verify first-picker and alternating picks remain. Check old squares retain their saved rules and older clients cannot be dealt new v2 chests.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests cover the turn order, including squares dealt before the change."
+          }
         },
         {
           "id": "treasure-remove-idle-characters",
           "title": "Treasure Keys · remove idle X and O figures",
-          "steps": "Open Treasure Keys and confirm the decorative standing X/O figures are gone. Try wrong and winning keys, opponent replay and the rare celebration. Verify chest, key animation, loot, player names and whose-turn indicator remain readable, with no empty panel or shifted controls."
+          "steps": "Open Treasure Keys and confirm the decorative standing X/O figures are gone. Try wrong and winning keys, opponent replay and the rare celebration. Verify chest, key animation, loot, player names and whose-turn indicator remain readable, with no empty panel or shifted controls.",
+          "who": "you"
         },
         {
           "id": "redlight-finish-escape-animation",
           "title": "Red Light Green Light · escape behind the monster",
-          "steps": "Reach the finish as X and as O. Watch the finisher run behind the monster and disappear, with equipped accessories intact. Replay the move on the opponent device. Check caught runners and safe unfinished turns do not escape, equal-turn waiting and ties still work, and reduced-motion mode shows a clear final escaped state without forced running animation."
+          "steps": "Reach the finish as X and as O. Watch the finisher run behind the monster and disappear, with equipped accessories intact. Replay the move on the opponent device. Check caught runners and safe unfinished turns do not escape, equal-turn waiting and ties still work, and reduced-motion mode shows a clear final escaped state without forced running animation.",
+          "who": "you"
         },
         {
           "id": "blocks-filled-anchor-preview",
           "title": "Blocks · filled-cell anchor and clear placement preview",
-          "steps": "Select backward-L shapes in each rotation on 6x6 and 9x9. Tap and drag the board and compare the marked filled anchor in the tray and ghost. Check every preview cell matches the final placement, edge adjustment is obvious, collisions block Place, and previewing never consumes a turn."
+          "steps": "Select backward-L shapes in each rotation on 6x6 and 9x9. Tap and drag the board and compare the marked filled anchor in the tray and ghost. Check every preview cell matches the final placement, edge adjustment is obvious, collisions block Place, and previewing never consumes a turn.",
+          "who": "you"
         },
         {
           "id": "blocks-white-empty-cells",
           "title": "Blocks · uniformly white empty cells",
-          "steps": "Open 6x6 and 9x9 Blocks boards. Confirm empty cells are white in every region. Check placed blocks, neutral starting blocks, invalid ghosts and the selected piece remain distinguishable."
+          "steps": "Open 6x6 and 9x9 Blocks boards. Confirm empty cells are white in every region. Check placed blocks, neutral starting blocks, invalid ghosts and the selected piece remain distinguishable.",
+          "who": "you"
         },
         {
           "id": "blocks-whole-green-clear-preview",
           "title": "Blocks · whole clear group turns green",
-          "steps": "Preview placements completing a row, column, scoring box and multiple groups at once. Confirm every cell in each cleared group turns green, including the incoming piece cells. Cancel or move the ghost and confirm the old highlight clears. Invalid placements must not advertise a clear."
+          "steps": "Preview placements completing a row, column, scoring box and multiple groups at once. Confirm every cell in each cleared group turns green, including the incoming piece cells. Cancel or move the ghost and confirm the old highlight clears. Invalid placements must not advertise a clear.",
+          "who": "you"
         },
         {
           "id": "blocks-small-no-solid-square-152",
           "title": "Blocks · no solid 2x2 piece on new small boards (1.52.0)",
-          "steps": "With both clients on 1.52.0 create new 6x6 games, cycle offers and play every computer level. Confirm solid 2x2 pieces never appear, while other corners and shapes remain usable. Check 9x9 still supports the solid square, saved older small games retain their original offers, and older clients cannot receive new v3 Blocks squares."
+          "steps": "With both clients on 1.52.0 create new 6x6 games, cycle offers and play every computer level. Confirm solid 2x2 pieces never appear, while other corners and shapes remain usable. Check 9x9 still supports the solid square, saved older small games retain their original offers, and older clients cannot receive new v3 Blocks squares.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm new small boards never offer it, and older squares are unchanged."
+          }
         },
         {
           "id": "block-drop-larger-opponent-board",
           "title": "Block Drop · larger opponent board and tighter labels",
-          "steps": "On small and large phones compare the opponent board before and after. Confirm Computer/opponent name, the board and Opponent label form a compact group with a larger aspect-correct board. Verify your own board remains the same size and Hold, current/next pieces, End turn and Drop remain visible and tappable, including junk-row and top-out replay."
+          "steps": "On small and large phones compare the opponent board before and after. Confirm Computer/opponent name, the board and Opponent label form a compact group with a larger aspect-correct board. Verify your own board remains the same size and Hold, current/next pieces, End turn and Drop remain visible and tappable, including junk-row and top-out replay.",
+          "who": "you"
         },
         {
           "id": "mystery-face-question-illustrations",
           "title": "Guess Who / Mystery Face · illustrated specific choices",
-          "steps": "Open each question category. Confirm broad categories remain text while specific hat, glasses, frame colour, skin, hair and mouth choices use matching illustrations instead of text labels. Check None/no-hat/no-glasses/bald are clear, selected state and accessible names remain, and Ask this question sends the same feature choice. Verify short-phone fit, face guesses, opponent replay and older clue-based games."
+          "steps": "Open each question category. Confirm broad categories remain text while specific hat, glasses, frame colour, skin, hair and mouth choices use matching illustrations instead of text labels. Check None/no-hat/no-glasses/bald are clear, selected state and accessible names remain, and Ask this question sends the same feature choice. Verify short-phone fit, face guesses, opponent replay and older clue-based games.",
+          "who": "you"
         },
         {
           "id": "claude-return-complete-review",
           "title": "Claude handoff · review all changes and release coverage",
-          "steps": "Read HANDOFF.md and docs/claude-return-handoff.md on latest staging. Account for every Codex commit since 5b76e4eb in a review ledger and reconcile pre-Codex changes since iOS 162f88d. Review combined code/tests, ownership and compatibility, unresolved Astra findings and remaining Mac/iPhone checks. Preserve every existing checklist ID and saved progress; do not mark device or payment acceptance complete from cloud tests."
+          "steps": "Read HANDOFF.md and docs/claude-return-handoff.md on latest staging. Account for every Codex commit since 5b76e4eb in a review ledger and reconcile pre-Codex changes since iOS 162f88d. Review combined code/tests, ownership and compatibility, unresolved Astra findings and remaining Mac/iPhone checks. Preserve every existing checklist ID and saved progress; do not mark device or payment acceptance complete from cloud tests.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "The review is finished and recorded in docs/claude-review-ledger.md."
+          }
         },
         {
           "id": "review-redlight-timeout-catch",
           "title": "Red Light: walking away while holding is caught",
-          "steps": "Online, start a Red Light run and keep holding as the eyes open, then close the app (or let the turn run out). After the timeout the runner is caught and sent back as if they had been seen, and the turn passes. A run abandoned before the eyes open still counts as an empty attempt."
+          "steps": "Online, start a Red Light run and keep holding as the eyes open, then close the app (or let the turn run out). After the timeout the runner is caught and sent back as if they had been seen, and the turn passes. A run abandoned before the eyes open still counts as an empty attempt.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server tests confirm a player still holding when the eyes open is caught after leaving."
+          }
         },
         {
           "id": "review-treasure-colours",
           "title": "Treasure Keys: coins and confetti colours",
-          "steps": "Open a chest that pays coins and one that ends the game. Coins are gold, never the O player's yellow, and the confetti still flies in every direction."
+          "steps": "Open a chest that pays coins and one that ends the game. Coins are gold, never the O player's yellow, and the confetti still flies in every direction.",
+          "who": "you"
         },
         {
           "id": "legacy-squares-admin-group",
           "title": "Older squares play on after updates",
-          "steps": "In a match dealt before a game's update (Block Drop v2/v3, Mystery Face v1, Minus One shared, Treasure Keys v1, Blocks v1/v2), open the square on the new build. It keeps its original rules and finishes normally; only new deals use the new rules."
+          "steps": "In a match dealt before a game's update (Block Drop v2/v3, Mystery Face v1, Minus One shared, Treasure Keys v1, Blocks v1/v2), open the square on the new build. It keeps its original rules and finishes normally; only new deals use the new rules.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Rules tests play older squares to the end under their original rules."
+          }
         },
         {
           "id": "block-drop-battle-tuned",
@@ -222,22 +705,31 @@
             "Clear a line: two junk rows rise under the computer's stack.",
             "Play a whole square: it should usually take 3 to 6 of your turns.",
             "Check the board, Hold, Next, End turn and Drop all fit with no scrolling on your iPhone."
-          ]
+          ],
+          "who": "you"
         },
         {
           "id": "wall-race-wall-confirm",
           "title": "Wall Race: wall preview and Place wall",
-          "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your colour shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640."
+          "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your colour shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640.",
+          "who": "you"
         },
         {
           "id": "how-to-play-walkthroughs",
           "title": "How-to-play walkthroughs in the \"?\" cards",
-          "steps": "Open How to Play and tap Castle Smash: a short film plays at the top of the card, with a finger showing where to drag, and numbered captions that change with it. Tap the film: it pauses, tap again: it plays, and the card stays open; a tap elsewhere closes it. Do the same from the \"?\" inside a game. Look through the 28: the 18 live games, Gem Swap, Split It, Pool Soccer, Ride the Bus, Shut the Box, Risky Spins, Coin Flip Race, Bowling, 21 and Brick Break. On iPhone, check it plays with Low Power Mode off, shows a play button with it on or with Reduce Motion, and that music carries on. Other games' cards are as before."
+          "steps": "Open How to Play and tap Castle Smash: a short film plays at the top of the card, with a finger showing where to drag, and numbered captions that change with it. Tap the film: it pauses, tap again: it plays, and the card stays open; a tap elsewhere closes it. Do the same from the \"?\" inside a game. Look through the 28: the 18 live games, Gem Swap, Split It, Pool Soccer, Ride the Bus, Shut the Box, Risky Spins, Coin Flip Race, Bowling, 21 and Brick Break. On iPhone, check it plays with Low Power Mode off, shows a play button with it on or with Reduce Motion, and that music carries on. Other games' cards are as before.",
+          "who": "you"
         },
         {
           "id": "snakes-head-above-ladders",
           "title": "Snakes and Ladders: a snake's head after every ladder",
-          "steps": "Open several new Snakes and Ladders squares (vs Computer and online). On every board, look at where each ladder ends: at least one snake's head stands on a space between there and the finish. A square dealt before this change keeps its old board."
+          "steps": "Open several new Snakes and Ladders squares (vs Computer and online). On every board, look at where each ladder ends: at least one snake's head stands on a space between there and the finish. A square dealt before this change keeps its old board.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests check every board that can be dealt."
+          }
         },
         {
           "id": "circle-chase-new-game",
@@ -249,12 +741,25 @@
             "Play one square against the computer on Easy and one on Hard.",
             "On two phones with accounts that can both see it, play it online: the other player's draw, card and run all play back.",
             "On the smallest phone you have, check both cards and the whole track show with no scrolling, and names are readable."
-          ]
+          ],
+          "who": "you"
         },
         {
           "id": "chase-around-rename",
           "title": "Chase Around: the new name",
-          "steps": "The chase mini-game is called Chase Around everywhere: its square on the board, the title in the game, its \"?\" card, How to Play and Admin's Games list. No Circle Chase anywhere."
+          "steps": "The chase mini-game is called Chase Around everywhere: its square on the board, the title in the game, its \"?\" card, How to Play and Admin's Games list. No Circle Chase anywhere.",
+          "who": "you"
+        },
+        {
+          "id": "board-tile-text-fit",
+          "title": "Mystery Face and Blocks board tiles fit",
+          "steps": "On the board, the counts on the Mystery Face tile are readable and the Blocks tile stays inside its space.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Measured in a browser from 360 to 430 px wide."
+          }
         }
       ]
     },
@@ -264,87 +769,149 @@
         {
           "id": "first-match-guidance",
           "title": "Guest first match",
-          "steps": "Start as a guest on a clean install at the smallest supported width. Read the match goal, open the suggested Sea Battle square, make one move, and return to the board. Verify the square keeps its progress and the next turn is clear. Finish the match."
+          "steps": "Start as a guest on a clean install at the smallest supported width. Read the match goal, open the suggested Sea Battle square, make one move, and return to the board. Verify the square keeps its progress and the next turn is clear. Finish the match.",
+          "who": "you"
         },
         {
           "id": "startup-views-audio",
           "title": "Cold start, game views and audio",
-          "steps": "Open Play Computer on slow Wi-Fi from a fresh launch. Open several unfamiliar squares, then view a finished match and a replay. Repeat Play Computer offline. Try sound off and on and enable iOS Reduce Motion. Check that the board and games load, needed sounds play, and the animated title filter is suppressed with Reduce Motion."
+          "steps": "Open Play Computer on slow Wi-Fi from a fresh launch. Open several unfamiliar squares, then view a finished match and a replay. Repeat Play Computer offline. Try sound off and on and enable iOS Reduce Motion. Check that the board and games load, needed sounds play, and the animated title filter is suppressed with Reduce Motion.",
+          "who": "you"
         },
         {
           "id": "five-letters-guess-limit",
           "title": "Five Letters guesses, lockout and draw",
-          "steps": "Compare each side’s neutral numeric guesses left in the game and on its board tile. Miss the final guess on one side and check that the other side can still guess. In a second square, exhaust both players and verify the draw resets the square. Win on the final allowed guess in a third run. Check that the lineup preview fits inside its card on a narrow phone."
+          "steps": "Compare each side’s neutral numeric guesses left in the game and on its board tile. Miss the final guess on one side and check that the other side can still guess. In a second square, exhaust both players and verify the draw resets the square. Win on the final allowed guess in a third run. Check that the lineup preview fits inside its card on a narrow phone.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Rules and screen tests pass for the last guess, the lockout and the draw."
+          }
         },
         {
           "id": "five-letters-client-compatibility",
           "title": "Five Letters mixed-version matches",
-          "steps": "Start new online matches with two 1.46.0 clients and with one 1.45.0 client. Confirm the new rules are available for an all-current deal and Five Letters is excluded from mixed-version new deals. If resuming an older running match, verify it remains playable."
+          "steps": "Start new online matches with two 1.46.0 clients and with one 1.45.0 client. Confirm the new rules are available for an all-current deal and Five Letters is excluded from mixed-version new deals. If resuming an older running match, verify it remains playable.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Mixed-version deal tests pass."
+          }
         },
         {
           "id": "higher-lower-counts",
           "title": "Higher/Lower guesses and range",
-          "steps": "In a limited-guess game, miss from both sides, then exhaust one side. Check the range, markers and neutral numeric guesses left in the square and on the board, including zero. Verify the other player can continue."
+          "steps": "In a limited-guess game, miss from both sides, then exhaust one side. Check the range, markers and neutral numeric guesses left in the square and on the board, including zero. Verify the other player can continue.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Screen tests pass for the guesses left and the range."
+          }
         },
         {
           "id": "coin-flip-tally",
           "title": "Coin Flip tally",
-          "steps": "Flip coins and compare the game with its board tile. The five coins themselves show the tally. Check that the redundant figures below them are gone."
+          "steps": "Flip coins and compare the game with its board tile. The five coins themselves show the tally. Check that the redundant figures below them are gone.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Screen tests pass."
+          }
         },
         {
           "id": "peg-drop-slots",
           "title": "Peg Drop used slots",
-          "steps": "Launch from different slots and return to the board between turns. Each used slot shows an ×. Use all seven and check that the marks clear when the slots reopen."
+          "steps": "Launch from different slots and return to the board between turns. Each used slot shows an ×. Use all seven and check that the marks clear when the slots reopen.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Screen tests pass."
+          }
         },
         {
           "id": "little-wheel-results",
           "title": "Little Wheel play and review",
-          "steps": "Check the wheel and hit markers during play. Review a zero win and confirm the winning zero is still shown."
+          "steps": "Check the wheel and hit markers during play. Review a zero win and confirm the winning zero is still shown.",
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-22",
+            "how": "The wheel, result and replay tests pass. I did not look at a finished zero win by eye."
+          }
         },
         {
           "id": "flip-card-playtest-visibility",
           "title": "Lineup and Weekly vote Playtest on card backs",
-          "steps": "On a small iPhone, flip a Game Lineup card and check Playtest is visible and tappable. Repeat on both incoming and outgoing Weekly vote cards. Check practice returns correctly, Vote stays below each voting card, front faces hide Playtest, cards keep their size and adjacent cards never shift. Repeat with Reduce Motion."
+          "steps": "On a small iPhone, flip a Game Lineup card and check Playtest is visible and tappable. Repeat on both incoming and outgoing Weekly vote cards. Check practice returns correctly, Vote stays below each voting card, front faces hide Playtest, cards keep their size and adjacent cards never shift. Repeat with Reduce Motion.",
+          "who": "you"
         },
         {
           "id": "match-premium-after-name",
           "title": "Premium star follows player names in matches",
-          "steps": "Play an online match with Premium on each side. Check the star follows each name, long names fit, and tapping the opponent still opens the profile. Compare menu, profiles and leaderboard badge placement."
+          "steps": "Play an online match with Premium on each side. Check the star follows each name, long names fit, and tapping the opponent still opens the profile. Compare menu, profiles and leaderboard badge placement.",
+          "who": "you"
         },
         {
           "id": "premium-name-character-spacing",
           "title": "Pro badge counts toward name width beside O",
-          "steps": "On a 320px phone with long Premium player names, verify the full name-and-star group fits its column without overlapping either X or O. Check the top-right O with and without the match clock."
+          "steps": "On a 320px phone with long Premium player names, verify the full name-and-star group fits its column without overlapping either X or O. Check the top-right O with and without the match clock.",
+          "who": "you"
         },
         {
           "id": "daily-rematch-existing-first",
           "title": "Rematch reuses existing friend games and challenges",
-          "steps": "Finish a Daily game. Have the friend request and accept a rematch before tapping Rematch on the old result. Check it opens that game. Repeat with an incoming challenge pending, an outgoing challenge waiting, both players tapping together and rapid repeated taps. Confirm only one game is created. Repeat from history and offline then reconnect."
+          "steps": "Finish a Daily game. Have the friend request and accept a rematch before tapping Rematch on the old result. Check it opens that game. Repeat with an incoming challenge pending, an outgoing challenge waiting, both players tapping together and rapid repeated taps. Confirm only one game is created. Repeat from history and offline then reconnect.",
+          "who": "you"
         },
         {
           "id": "sustained-daily-audio-cleanup",
           "title": "Long session, Daily switching and sound timing",
-          "steps": "On iPhone, play for at least 30 minutes and switch among several active Daily games repeatedly. Check heat, smoothness, reliable taps and submissions, reconnect and sound timing. Repeat background/resume, sound off/on and account switch. Compare a fresh session with the long session and record the phone model/build. Confirm previously checked items stay checked."
+          "steps": "On iPhone, play for at least 30 minutes and switch among several active Daily games repeatedly. Check heat, smoothness, reliable taps and submissions, reconnect and sound timing. Repeat background/resume, sound off/on and account switch. Compare a fresh session with the long session and record the phone model/build. Confirm previously checked items stay checked.",
+          "who": "you"
         },
         {
           "id": "stats-dropdown-icons-alignment",
           "title": "Stats mini-game dropdown hierarchy and centered icons",
-          "steps": "Open Stats with recorded mini-game results. Verify All mini-games is visually smaller than section titles and remains easy to tap. Expand/collapse it and check icons are centered within their circles in both highlights and the results list at narrow phone widths."
+          "steps": "Open Stats with recorded mini-game results. Verify All mini-games is visually smaller than section titles and remains easy to tap. Expand/collapse it and check icons are centered within their circles in both highlights and the results list at narrow phone widths.",
+          "who": "you"
         },
         {
           "id": "friend-minigames-bottom",
           "title": "Challenge a friend · mini-games at the bottom",
-          "steps": "Open Challenge a friend and verify mini-game selection follows search, quick friends, code invite and sent challenges. Open the selector and confirm selections still control challenge eligibility."
+          "steps": "Open Challenge a friend and verify mini-game selection follows search, quick friends, code invite and sent challenges. Open the selector and confirm selections still control challenge eligibility.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Screen tests pass for the order, the search and clearing it on exit."
+          }
         },
         {
           "id": "friend-search-purpose",
           "title": "Challenge a friend · find someone else above friends",
-          "steps": "Check username search is above quick friend choices and explains finding someone outside the friend list. Search a username, send/add as appropriate and challenge a quick friend. Check small phone layout."
+          "steps": "Check username search is above quick friend choices and explains finding someone outside the friend list. Search a username, send/add as appropriate and challenge a quick friend. Check small phone layout.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Screen tests pass for the order, the search and clearing it on exit."
+          }
         },
         {
           "id": "friend-search-clears-on-exit",
           "title": "Challenge a friend · search clears when leaving",
-          "steps": "Type a username and leave the page, then return. Verify query and results are empty. Repeat while the network response is delayed and ensure the late reply cannot restore old results. Opening the mini-game selector within the page should preserve the search."
+          "steps": "Type a username and leave the page, then return. Verify query and results are empty. Repeat while the network response is delayed and ensure the late reply cannot restore old results. Opening the mini-game selector within the page should preserve the search.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Screen tests pass for the order, the search and clearing it on exit."
+          }
         }
       ]
     },
@@ -354,77 +921,123 @@
         {
           "id": "online-first-read-recovery",
           "title": "Stalled match entry",
-          "steps": "Interrupt connectivity while opening a live match. Restore it during the retry window and check the board loads. Repeat with connectivity held down and check that a clear connection error eventually replaces the loading screen."
+          "steps": "Interrupt connectivity while opening a live match. Restore it during the retry window and check the board loads. Repeat with connectivity held down and check that a clear connection error eventually replaces the loading screen.",
+          "who": "you"
         },
         {
           "id": "online-move-recovery",
           "title": "Quiet match after a move",
-          "steps": "With two test accounts in a live match, interrupt the receiving connection after a move. Check that a missing accepted update or server refusal caused by a stale board triggers a refresh. Confirm both clients converge on the same move and turn, with no duplicate move."
+          "steps": "With two test accounts in a live match, interrupt the receiving connection after a move. Check that a missing accepted update or server refusal caused by a stale board triggers a refresh. Confirm both clients converge on the same move and turn, with no duplicate move.",
+          "who": "you"
         },
         {
           "id": "live-match-menu-resume",
           "title": "Reconnect to a held live match",
-          "steps": "Use Go home during a live match. Background and foreground the app, reconnect before the normal deadline, then resume. Check that your presence returns and the board, clock, opponent and turn reflect the current match."
+          "steps": "Use Go home during a live match. Background and foreground the app, reconnect before the normal deadline, then resume. Check that your presence returns and the board, clock, opponent and turn reflect the current match.",
+          "who": "you"
         },
         {
           "id": "daily-switch-race",
           "title": "Daily game switching",
-          "steps": "Open several Daily games and switch between them while a refresh is delayed. Check that the older response cannot replace the current board or opponent and the next move reaches the right game. Reopen one game repeatedly and check that its updates appear once."
+          "steps": "Open several Daily games and switch between them while a refresh is delayed. Check that the older response cannot replace the current board or opponent and the next move reaches the right game. Reopen one game repeatedly and check that its updates appear once.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm late replies cannot change the game you switched to."
+          }
         },
         {
           "id": "daily-cold-push-link",
           "title": "Daily notification from a closed app",
-          "steps": "Terminate the app and open an incoming Daily notification. Confirm it waits for the right match and opens that board once. Check that its unread state and badge agree after opening it."
+          "steps": "Terminate the app and open an incoming Daily notification. Confirm it waits for the right match and opens that board once. Check that its unread state and badge agree after opening it.",
+          "who": "you"
         },
         {
           "id": "installation-account-switch",
           "title": "Account switch and push ownership",
-          "steps": "Sign in as A and hold a live game. Disconnect, sign out, reconnect and sign in as B on the same iPhone. Check that B sees only B’s held games, Daily games, preferences and Premium status. Send fresh alerts to both accounts and verify only B’s arrives here. Repeat with the relevant opt-out enabled."
+          "steps": "Sign in as A and hold a live game. Disconnect, sign out, reconnect and sign in as B on the same iPhone. Check that B sees only B’s held games, Daily games, preferences and Premium status. Send fresh alerts to both accounts and verify only B’s arrives here. Repeat with the relevant opt-out enabled.",
+          "who": "you"
         },
         {
           "id": "daily-random-concurrent-claims",
           "title": "Simultaneous Daily Random searches",
-          "steps": "Start Daily Random from two seekers at the same time. Confirm one match per player and that both accounts see the same match. Disconnect and retry one search, then check that no extra pairing appears."
+          "steps": "Start Daily Random from two seekers at the same time. Confirm one match per player and that both accounts see the same match. Disconnect and retry one search, then check that no extra pairing appears.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Run against the test server with searches at the same moment: one match each."
+          }
         },
         {
           "id": "concurrent-rated-finishes",
           "title": "Overlapping rated finishes",
-          "steps": "Finish two rated Daily matches involving the same account close together, including a disconnect and retry. Check that the rating, match history, tallies and each player’s result reflect each finish once."
+          "steps": "Finish two rated Daily matches involving the same account close together, including a disconnect and retry. Check that the rating, match history, tallies and each player’s result reflect each finish once.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Run against the test server with two finishes at once: each counts once."
+          }
         },
         {
           "id": "daily-challenge-explicit-consent",
           "title": "Daily challenges start only after acceptance",
-          "steps": "Send a friend challenge and leave it unanswered. Confirm neither account gets a playable new match. Decline once and retry, then accept and verify one matching game appears on both accounts. Ordinary challenges must still wait for Accept. Repeat the separate Rematch check, where tapping Rematch is the acceptance when an incoming invitation is pending."
+          "steps": "Send a friend challenge and leave it unanswered. Confirm neither account gets a playable new match. Decline once and retry, then accept and verify one matching game appears on both accounts. Ordinary challenges must still wait for Accept. Repeat the separate Rematch check, where tapping Rematch is the acceptance when an incoming invitation is pending.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Played with two simulated phones. I found and fixed a bug here: accepting within 2 minutes of the challenge being sent was refused."
+          }
         },
         {
           "id": "review-daily-clock-quiet",
           "title": "Daily game: quiet while waiting",
-          "steps": "Open a daily game on the opponent's turn and leave it on screen for a few minutes. The clock still counts down in hours and minutes and the opponent's move still arrives, while the phone stays cool (no network calls every few seconds)."
+          "steps": "Open a daily game on the opponent's turn and leave it on screen for a few minutes. The clock still counts down in hours and minutes and the opponent's move still arrives, while the phone stays cool (no network calls every few seconds).",
+          "who": "you"
         },
         {
           "id": "iphone-sustained-profile",
           "title": "iPhone 16 Pro: sustained heat and smoothness profile",
-          "steps": "On the iPhone 16 Pro, run Instruments (Time Profiler and Core Animation) for 10 minutes on the main menu and 10 minutes in a daily match on your turn. Record frame rate, CPU and thermal state. Not yet done: heat and jank are not confirmed fixed."
+          "steps": "On the iPhone 16 Pro, run Instruments (Time Profiler and Core Animation) for 10 minutes on the main menu and 10 minutes in a daily match on your turn. Record frame rate, CPU and thermal state. Not yet done: heat and jank are not confirmed fixed.",
+          "who": "you"
         },
         {
           "id": "board-both-last-moves",
           "title": "Both players' last moves on the board",
-          "steps": "Play a few turns against the computer and online. Check your last square and the other player's each carry a small X or O token under the ahead pip, both stacked when you both last played the same square, and the other player's appears only once their move has played back."
+          "steps": "Play a few turns against the computer and online. Check your last square and the other player's each carry a small X or O token under the ahead pip, both stacked when you both last played the same square, and the other player's appears only once their move has played back.",
+          "who": "you"
         },
         {
           "id": "board-key-under-board",
           "title": "Board key under the board",
-          "steps": "In a match, check a small key at the bottom left under the board: an X and O token for Last moves, and a shaded square with the ahead pip for Leading. It never covers the waiting bar, Replay last move or the coach. On a very short screen it sits at the left of the bar instead. Not shown in Practice or the first guided match."
+          "steps": "In a match, check a small key at the bottom left under the board: an X and O token for Last moves, and a shaded square with the ahead pip for Leading. It never covers the waiting bar, Replay last move or the coach. On a very short screen it sits at the left of the bar instead. Not shown in Practice or the first guided match.",
+          "who": "you"
         },
         {
           "id": "daily-next-game-count",
           "title": "Next game counts your-turn daily games",
-          "steps": "With two or more daily games on your turn, open one while it's the opponent's move. Next game at the bottom shows a red number: the other daily games waiting on you (the one on screen and any game vs the computer not counted). Play one, come back, and check the number drops."
+          "steps": "With two or more daily games on your turn, open one while it's the opponent's move. Next game at the bottom shows a red number: the other daily games waiting on you (the one on screen and any game vs the computer not counted). Play one, come back, and check the number drops.",
+          "who": "you"
         },
         {
           "id": "board-key-leading-first",
           "title": "Board key: Leading row above Last moves",
-          "steps": "In a match, check the key under the board at the bottom left: the Leading row (shaded square with the pip) is now on top, the Last moves row (X and O tokens) under it."
+          "steps": "In a match, check the key under the board at the bottom left: the Leading row (shaded square with the pip) is now on top, the Last moves row (X and O tokens) under it.",
+          "who": "you"
+        },
+        {
+          "id": "daily-challenge-quick-accept",
+          "title": "Daily challenge accepted straight away",
+          "steps": "Send a Daily challenge or rematch and accept it on the other phone within 2 minutes. The game opens at once.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Fixed on the server, then run on the test server and with two simulated phones."
+          }
         }
       ]
     },
@@ -434,42 +1047,65 @@
         {
           "id": "rematch-stats-reset",
           "title": "Consecutive local matches",
-          "steps": "Finish two local matches in a row. Use different opening picks and match-point situations. Confirm the second match starts fresh and its comeback, opener, winning line and match-point stats reflect that match."
+          "steps": "Finish two local matches in a row. Use different opening picks and match-point situations. Confirm the second match starts fresh and its comeback, opener, winning line and match-point stats reflect that match.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm each match starts with fresh stats."
+          }
         },
         {
           "id": "my-stats-x-o-lines",
           "title": "My Stats records and winning lines",
-          "steps": "Finish games as X and O, with a win, loss and draw across test matches. Check the X and O rows show matching win, loss and draw counts and win rates. Check that Winning lines shows the correct lines and the redundant caption has been removed."
+          "steps": "Finish games as X and O, with a win, loss and draw across test matches. Check the X and O rows show matching win, loss and draw counts and win rates. Check that Winning lines shows the correct lines and the redundant caption has been removed.",
+          "who": "you"
         },
         {
           "id": "profile-hub-and-public-profile",
           "title": "Profile hub and head-to-head",
-          "steps": "Open your profile hub and check the chevrons on its navigation buttons, Premium tag on Your look and top five friends. Open another player’s profile. Confirm it shows human games without record-mode tabs and one head-to-head line below the friend or challenge actions. Check You lead, You trail and All square with suitable records."
+          "steps": "Open your profile hub and check the chevrons on its navigation buttons, Premium tag on Your look and top five friends. Open another player’s profile. Confirm it shows human games without record-mode tabs and one head-to-head line below the friend or challenge actions. Check You lead, You trail and All square with suitable records.",
+          "who": "you"
         },
         {
           "id": "rating-chart-ranges",
           "title": "Rating history ranges",
-          "steps": "Open My Stats under vs Human or All. Switch between 30 days and All time, then finish a rated match and verify the day’s latest rating appears. Review an existing account and check the chart follows the leaderboard launch switch."
+          "steps": "Open My Stats under vs Human or All. Switch between 30 days and All time, then finish a rated match and verify the day’s latest rating appears. Review an existing account and check the chart follows the leaderboard launch switch.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests pass for both ranges, New York days and privacy."
+          }
         },
         {
           "id": "stats-mini-game-lineup",
           "title": "Mini-game stats follow the current lineup",
-          "steps": "Expand All mini-games. Check that currently available games appear in descending win rate and games outside the lineup are hidden. Include a known tie and compare squares finished first, then names. Recheck after a staging lineup change."
+          "steps": "Expand All mini-games. Check that currently available games appear in descending win rate and games outside the lineup are hidden. Include a known tie and compare squares finished first, then names. Recheck after a staging lineup change.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm only games in the current lineup are listed."
+          }
         },
         {
           "id": "leaderboard-two-column-layout",
           "title": "Two-column leaderboard on a narrow phone",
-          "steps": "Open the trophy with the feature visible to your account. Verify All time is on the left and This week on the right. Each outlined list scrolls independently, with your rank pinned below it. Check compact stat rows, a long name at the smallest width and profile navigation from both columns."
+          "steps": "Open the trophy with the feature visible to your account. Verify All time is on the left and This week on the right. Each outlined list scrolls independently, with your rank pinned below it. Check compact stat rows, a long name at the smallest width and profile navigation from both columns.",
+          "who": "you"
         },
         {
           "id": "premium-pro-badge-placements",
           "title": "Shared Premium badge and in-match star",
-          "steps": "Compare a Premium member with a regular account across the menu, leaderboard, friends and search lists, own profile, public profile and quick match profile. Check the same compact ★ PRO mark appears beside eligible names, and a small star follows each match player name and fits clear of the character. On a narrow phone, verify names retain priority and the public profile’s Joined date stays on a separate line."
+          "steps": "Compare a Premium member with a regular account across the menu, leaderboard, friends and search lists, own profile, public profile and quick match profile. Check the same compact ★ PRO mark appears beside eligible names, and a small star follows each match player name and fits clear of the character. On a narrow phone, verify names retain priority and the public profile’s Joined date stays on a separate line.",
+          "who": "you"
         },
         {
           "id": "history-your-mark",
           "title": "Game History: your X or O beside the opponent",
-          "steps": "Open your profile and look at Game History, then the whole list. Each game shows the X or O you played just left of \"vs [name]\". There is no \"You: X\" tag and no small empty pill at the right. Tap a game: it still opens its final board."
+          "steps": "Open your profile and look at Game History, then the whole list. Each game shows the X or O you played just left of \"vs [name]\". There is no \"You: X\" tag and no small empty pill at the right. Tap a game: it still opens its final board.",
+          "who": "you"
         }
       ]
     },
@@ -479,82 +1115,138 @@
         {
           "id": "lineup-menu-and-card-back",
           "title": "Game Lineup on the menu and card backs",
-          "steps": "Open every full main menu state, including a signed-in device without a completed match. Open Game Lineup and flip a card without shifting the surrounding cards. Check its description and luck/skill meter, and confirm the old Race or Head to head sticker is gone."
+          "steps": "Open every full main menu state, including a signed-in device without a completed match. Open Game Lineup and flip a card without shifting the surrounding cards. Check its description and luck/skill meter, and confirm the old Race or Head to head sticker is gone.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests pass, and the menu fits every iPhone size with nothing cut off."
+          }
         },
         {
           "id": "lineup-playtest-held-match",
           "title": "Game Lineup Playtest and return",
-          "steps": "Hold a computer match, flip an in-rotation Game Lineup card and use Playtest on the card back. Check that the chosen game starts against Easy without recording match stats. Return to the same card and scroll position, then resume the held match. Verify a Coming soon card has no lineup Playtest button."
+          "steps": "Hold a computer match, flip an in-rotation Game Lineup card and use Playtest on the card back. Check that the chosen game starts against Easy without recording match stats. Return to the same card and scroll position, then resume the held match. Verify a Coming soon card has no lineup Playtest button.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm your match is kept and you return to the same place. The old line saying Coming soon has no Playtest is out of date."
+          }
         },
         {
           "id": "how-to-play-practice-held-match",
           "title": "How to Play Practice with a held match",
-          "steps": "With a saved local match, open How to Play, choose a game and tap Practice. Check that it starts without a Game in progress prompt. Return to the instructions, use Practice again and resume the original match. Compare its board before and after."
+          "steps": "With a saved local match, open How to Play, choose a game and tap Practice. Check that it starts without a Game in progress prompt. Return to the instructions, use Practice again and resume the original match. Compare its board before and after.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm your match is kept and you return to the same place."
+          }
         },
         {
           "id": "weekly-vote-mobile-layout",
           "title": "Weekly Vote entry, controls and flips",
-          "steps": "With an open ballot and an eligible account, enter Weekly Vote from the menu on an iPhone SE. Check both questions about the game coming in or leaving next week, and Vote beneath each candidate and Playtest on its flipped card back. Flip the candidates in place. Check overview and luck/skill details, scrolling for longer text, and player-visible result percentages with both names."
+          "steps": "With an open ballot and an eligible account, enter Weekly Vote from the menu on an iPhone SE. Check both questions about the game coming in or leaving next week, and Vote beneath each candidate and Playtest on its flipped card back. Flip the candidates in place. Check overview and luck/skill details, scrolling for longer text, and player-visible result percentages with both names.",
+          "who": "you"
         },
         {
           "id": "weekly-vote-switch-and-retain",
           "title": "Vote, change the pick and refresh",
-          "steps": "Vote on both ballots, then tap each grey alternative to move the vote. Check that the selection changes without a page jump and the final picks and counts survive reopening the page. Coordinate with the matching staging Admin live-results check to cover both paths in the same run."
+          "steps": "Vote on both ballots, then tap each grey alternative to move the vote. Check that the selection changes without a page jump and the final picks and counts survive reopening the page. Coordinate with the matching staging Admin live-results check to cover both paths in the same run.",
+          "who": "you"
         },
         {
           "id": "weekly-vote-playtest-and-gate",
           "title": "Weekly Vote Playtest and Premium gate",
-          "steps": "Playtest a game from each open ballot and verify you return to the same vote and can recover a held match. Use a free account that can see the staging feature, such as an admin without Premium. Vote and Playtest should open the appropriate Go premium card without recording a vote or starting a game."
+          "steps": "Playtest a game from each open ballot and verify you return to the same vote and can recover a held match. Use a free account that can see the staging feature, such as an admin without Premium. Vote and Playtest should open the appropriate Go premium card without recording a vote or starting a game.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server tests refuse a playtest without Premium, outside the vote or for another game."
+          }
         },
         {
           "id": "server-time-lineup-and-votes",
           "title": "Published rotation and server vote clock",
-          "steps": "Move the test iPhone clock past a scheduled release or removal and a future ballot. Check that local play uses the last published release switches, including offline, and the server refuses an early ballot playtest. Restore the clock, then compare the lineup after the server actually publishes the change."
+          "steps": "Move the test iPhone clock past a scheduled release or removal and a future ballot. Check that local play uses the last published release switches, including offline, and the server refuses an early ballot playtest. Restore the clock, then compare the lineup after the server actually publishes the change.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests use a wrong phone clock: the server time still decides."
+          }
         },
         {
           "id": "premium-accessories-picker",
           "title": "Your look has five accessory classes",
-          "steps": "With Premium, open Your look and visit all five tabs. Each has five picture choices and None. Choose one piece in each class, replace one and clear one. Verify the selected pieces stay on after reopening. Check the X shoes and foam finger at a narrow width."
+          "steps": "With Premium, open Your look and visit all five tabs. Each has five picture choices and None. Choose one piece in each class, replace one and clear one. Verify the selected pieces stay on after reopening. Check the X shoes and foam finger at a narrow width.",
+          "who": "you"
         },
         {
           "id": "premium-accessories-in-matches",
           "title": "Accessory placement before and during matches",
-          "steps": "Choose a look and check your own character on Play Computer, Random opponent and the friend challenge wait. Play an online test match between differently dressed accounts. Check each character wears the correct pieces in the match, side reveal, results and share card. Check a free account receives the Premium prompt when it tries to equip a piece."
+          "steps": "Choose a look and check your own character on Play Computer, Random opponent and the friend challenge wait. Play an online test match between differently dressed accounts. Check each character wears the correct pieces in the match, side reveal, results and share card. Check a free account receives the Premium prompt when it tries to equip a piece.",
+          "who": "you"
         },
         {
           "id": "vote-pro-header",
           "title": "Weekly vote eligibility",
-          "steps": "Open Weekly vote as a PRO member and as a free player with the feature visible. Check “Only ★ PRO members can vote” under the heading, both ballots on a small phone, and that only members can submit votes."
+          "steps": "Open Weekly vote as a PRO member and as a free player with the feature visible. Check “Only ★ PRO members can vote” under the heading, both ballots on a small phone, and that only members can submit votes.",
+          "who": "you"
         },
         {
           "id": "foam-finger-left-numeral",
           "title": "Foam fingers · readable 1 on both gloves",
-          "steps": "Equip foam fingers on X and O. Check the numeral 1 reads correctly on both hands in Your look, profile/pre-match and match characters. Verify the glove and wrist shapes still face the correct way."
+          "steps": "Equip foam fingers on X and O. Check the numeral 1 reads correctly on both hands in Your look, profile/pre-match and match characters. Verify the glove and wrist shapes still face the correct way.",
+          "who": "you"
         },
         {
           "id": "premium-out-of-lineup-section",
           "title": "Out of lineup section in Game lineup",
-          "steps": "In Admin → Games, open a game, un-release it (or tick “Out of lineup (premium)”). With Premium visible, open Game lineup as a free player: an Out of lineup section lists it with a ★ Premium tag and Playtest asks you to go premium. As a member, Playtest starts a practice and returns to the card."
+          "steps": "In Admin → Games, open a game, un-release it (or tick “Out of lineup (premium)”). With Premium visible, open Game lineup as a free player: an Out of lineup section lists it with a ★ Premium tag and Playtest asks you to go premium. As a member, Playtest starts a practice and returns to the card.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests pass for members, admins and free players."
+          }
         },
         {
           "id": "premium-out-of-lineup-setups",
           "title": "Out of lineup games in mini-game pickers",
-          "steps": "As a member, open Play Computer’s and Challenge a friend’s Mini-games sheet: the out-of-lineup game is in its own “Out of lineup ★ Premium” group, unticked until you pick it. Pick it and start a match or challenge: it can be dealt. As a free player it is not listed. Re-release the game and check it leaves the section and joins the normal list."
+          "steps": "As a member, open Play Computer’s and Challenge a friend’s Mini-games sheet: the out-of-lineup game is in its own “Out of lineup ★ Premium” group, unticked until you pick it. Pick it and start a match or challenge: it can be dealt. As a free player it is not listed. Re-release the game and check it leaves the section and joins the normal list.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests pass for members, admins and free players."
+          }
         },
         {
           "id": "premium-out-of-lineup-playtest",
           "title": "Out of lineup Playtest works for admins and members",
-          "steps": "With a game out of lineup, open Game lineup as the admin, flip its Out of lineup card and tap Playtest: a practice of that game starts, and Back returns to the card. Repeat as a premium member. As a free player Playtest still opens the Go premium card."
+          "steps": "With a game out of lineup, open Game lineup as the admin, flip its Out of lineup card and tap Playtest: a practice of that game starts, and Back returns to the card. Repeat as a premium member. As a free player Playtest still opens the Go premium card.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests pass for members, admins and free players."
+          }
         },
         {
           "id": "lineup-smooth-many-games",
           "title": "Game lineup stays smooth with every game",
-          "steps": "On staging with all games released, open the Game lineup straight after launch, scroll to the bottom and back, and flip a few cards. It should scroll without stutter or cards jumping while previews load, and each card should flip cleanly."
+          "steps": "On staging with all games released, open the Game lineup straight after launch, scroll to the bottom and back, and flip a few cards. It should scroll without stutter or cards jumping while previews load, and each card should flip cleanly.",
+          "who": "you"
         },
         {
           "id": "lineup-flip-no-pop",
           "title": "Lineup card flip turns all the way",
-          "steps": "Flip several Game lineup cards over and back. The back should turn into view smoothly past the halfway point, with no blank moment and no jump into place; Playtest fades in as the card lands. Check a Weekly vote card flips the same way."
+          "steps": "Flip several Game lineup cards over and back. The back should turn into view smoothly past the halfway point, with no blank moment and no jump into place; Playtest fades in as the card lands. Check a Weekly vote card flips the same way.",
+          "who": "you"
         }
       ]
     },
@@ -564,52 +1256,77 @@
         {
           "id": "news-popup-archive",
           "title": "What’s New pop-up and 30-day archive",
-          "steps": "Open a staging post on a device that has played before. Follow the archive link from the pop-up, dismiss the post, then reopen it from Settings → What’s New. Check the archive includes recent posts and an older fixture past 30 days stays out. Confirm that taking down the current post removes it from the player list."
+          "steps": "Open a staging post on a device that has played before. Follow the archive link from the pop-up, dismiss the post, then reopen it from Settings → What’s New. Check the archive includes recent posts and an older fixture past 30 days stays out. Confirm that taking down the current post removes it from the player list.",
+          "who": "you"
         },
         {
           "id": "news-card-flips-and-playtest",
           "title": "Game cards in What’s New",
-          "steps": "Open the same game-card post in the pop-up and the archive. Flip a released game, read its details and Playtest, then return to that post. Flip a game outside the lineup and check its details appear without Playtest."
+          "steps": "Open the same game-card post in the pop-up and the archive. Flip a released game, read its details and Playtest, then return to that post. Flip a game outside the lineup and check its details appear without Playtest.",
+          "who": "you"
         },
         {
           "id": "news-premium-gift-audience",
           "title": "Premium gift for eligible and ineligible readers",
-          "steps": "Compare the same gift post on an account with the early lifetime grant and as a guest or an account without that grant. Only the eligible account should see a headline confirming the gift. Both versions show the January 1, 2027 New York cutoff and membership benefits."
+          "steps": "Compare the same gift post on an account with the early lifetime grant and as a guest or an account without that grant. Only the eligible account should see a headline confirming the gift. Both versions show the January 1, 2027 New York cutoff and membership benefits.",
+          "who": "you"
         },
         {
           "id": "settings-support-and-report",
           "title": "Settings support and problem reports",
-          "steps": "Open Settings from the menu and during a match. Find Report a problem and Contact support as quiet underlined links at the bottom. Open the report dialog and check the build and device ID. Submit one staging report and verify it appears in Admin, including from an owner device. Check the support email opens the mail composer."
+          "steps": "Open Settings from the menu and during a match. Find Report a problem and Contact support as quiet underlined links at the bottom. Open the report dialog and check the build and device ID. Submit one staging report and verify it appears in Admin, including from an owner device. Check the support email opens the mail composer.",
+          "who": "you"
         },
         {
           "id": "chat-custom-reactions-two-clients",
           "title": "Custom reactions on both online clients",
-          "steps": "During a staging match with two updated clients, have an admin save a custom emoji such as 👩🏽‍🚀. Check it reaches both pickers and send it in a live game and a Daily game. Remove it in Admin, check it leaves the pickers and confirm the already sent reaction still renders. Restore the original six defaults."
+          "steps": "During a staging match with two updated clients, have an admin save a custom emoji such as 👩🏽‍🚀. Check it reaches both pickers and send it in a live game and a Daily game. Remove it in Admin, check it leaves the pickers and confirm the already sent reaction still renders. Restore the original six defaults.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests pass on both the server and the screen, including a custom emoji removed after it was sent."
+          }
         },
         {
           "id": "lineup-coming-soon-playtest",
           "title": "Coming Soon · Playtest on card back",
-          "steps": "Flip a Coming Soon card with a date and one without a date. Tap Playtest on the back, finish or exit practice, and confirm Back to lineup restores that card and any ongoing match untouched. Confirm unreleased games still cannot appear in normal matches and incompatible older apps do not offer them."
+          "steps": "Flip a Coming Soon card with a date and one without a date. Tap Playtest on the back, finish or exit practice, and confirm Back to lineup restores that card and any ongoing match untouched. Confirm unreleased games still cannot appear in normal matches and incompatible older apps do not offer them.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm your match is kept and you return to the same place."
+          }
         },
         {
           "id": "lineup-coming-soon-card-size",
           "title": "Coming Soon · same card size",
-          "steps": "Compare Coming Soon cards with the regular lineup on small and large phones. Confirm matching width and height, readable date stickers, no layout shift when flipping, and no Playtest control showing through the front."
+          "steps": "Compare Coming Soon cards with the regular lineup on small and large phones. Confirm matching width and height, readable date stickers, no layout shift when flipping, and no Playtest control showing through the front.",
+          "who": "you"
         },
         {
           "id": "stats-current-lineup-after-soon-playtest",
           "title": "Stats · Coming Soon playtests stay out of lineup stats",
-          "steps": "Mark a previously played game Coming Soon but not released. Confirm its card offers Playtest, while All mini-games stats still hides it until it joins the current lineup. Confirm current games remain sorted by win percentage."
+          "steps": "Mark a previously played game Coming Soon but not released. Confirm its card offers Playtest, while All mini-games stats still hides it until it joins the current lineup. Confirm current games remain sorted by win percentage.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm only games in the current lineup are listed."
+          }
         },
         {
           "id": "music-chaos-bounce",
           "title": "Background music (Chaos Bounce)",
-          "steps": "Tap once on the main menu and check the Chaos Bounce loop starts quietly under the game's sounds. Open a mini-game square: the drums drop out and the tune goes muffled and quieter; back on the board it opens up again, never restarting. Open Rhythm Tap or Echo: no music while in it. Settings → Music Off stops it and On brings it back; Sound Off silences it too; it stops when the app goes to the background."
+          "steps": "Tap once on the main menu and check the Chaos Bounce loop starts quietly under the game's sounds. Open a mini-game square: the drums drop out and the tune goes muffled and quieter; back on the board it opens up again, never restarting. Open Rhythm Tap or Echo: no music while in it. Settings → Music Off stops it and On brings it back; Sound Off silences it too; it stops when the app goes to the background.",
+          "who": "you"
         },
         {
           "id": "heat-back-to-back-sound",
           "title": "Back-to-back games: warmth and sound",
-          "steps": "With Music on, play 5 or more matches back to back (about 20 minutes). Note how warm the phone gets and whether sounds or music go late, crackly or out of step. Repeat with Music off. Then check Settings > Battery for Tic Tac Chaos's share. Echo's pad tones should still sound right."
+          "steps": "With Music on, play 5 or more matches back to back (about 20 minutes). Note how warm the phone gets and whether sounds or music go late, crackly or out of step. Repeat with Music off. Then check Settings > Battery for Tic Tac Chaos's share. Echo's pad tones should still sound right.",
+          "who": "you"
         },
         {
           "id": "match-text-chat",
@@ -621,7 +1338,8 @@
             "Try a link, a phone number and a swear word: each is refused with a reason and your text is kept.",
             "Mute the other player: their messages stop popping up. Report them: the report on the admin's Players page shows their last messages.",
             "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text and emojis to turn it on again."
-          ]
+          ],
+          "who": "you"
         }
       ]
     },
@@ -631,107 +1349,228 @@
         {
           "id": "admin-search-and-setting-shortcuts",
           "title": "Admin search and Settings shortcuts",
-          "steps": "Use the dashboard search to find a known game and player. Open a result and go back. In Settings, follow the Premium and What’s new jump links and verify they land on the intended controls."
+          "steps": "Use the dashboard search to find a known game and player. Open a result and go back. In Settings, follow the Premium and What’s new jump links and verify they land on the intended controls.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Admin page tests pass."
+          }
         },
         {
           "id": "admin-growth-and-owner-devices",
           "title": "Growth funnel and platform filters",
-          "steps": "Start fresh staging sessions on web and iOS and verify the first-run tap and first move are counted once per device. Compare the All platforms, Web and iOS retention views. Confirm owner-device exclusions still apply to metrics and the owner’s problem reports can still be inspected."
+          "steps": "Start fresh staging sessions on web and iOS and verify the first-run tap and first move are counted once per device. Compare the All platforms, Web and iOS retention views. Confirm owner-device exclusions still apply to metrics and the owner’s problem reports can still be inspected.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Counts match a separate count made from the raw records."
+          }
         },
         {
           "id": "server-retention-and-backfills",
           "title": "Server retention and existing account data",
-          "steps": "Use the staging deployment checks and server tests to verify stale disconnect and leaderboard cleanup runs without disturbing active matches or current leaderboard rows. Check that existing Premium members receive the PRO mark after the badge backfill, and that existing news and rating data stay readable."
+          "steps": "Use the staging deployment checks and server tests to verify stale disconnect and leaderboard cleanup runs without disturbing active matches or current leaderboard rows. Check that existing Premium members receive the PRO mark after the badge backfill, and that existing news and rating data stay readable.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server tests pass for clean-up and for existing accounts."
+          }
         },
         {
           "id": "admin-leaderboard-hidden-players",
           "title": "Hidden leaderboard players",
-          "steps": "Find a staging test account by username in the leaderboard controls. Hide it and confirm it disappears from both leaderboard lists while its match history remains. Restore it and check the separate public feature switch still controls visibility."
+          "steps": "Find a staging test account by username in the leaderboard controls. Hide it and confirm it disappears from both leaderboard lists while its match history remains. Restore it and check the separate public feature switch still controls visibility.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Leaderboard and server permission tests pass."
+          }
         },
         {
           "id": "admin-vote-planner-live-results",
           "title": "Weekly Vote planner and live results",
-          "steps": "With a staging ballot scheduled, open Admin → Weekly votes and leave an unsaved planner selection in place. Cast and change picks on both ballots from two eligible clients. Verify counts and winners update without replacing the unsaved selection. Check that a closed week becomes read-only."
+          "steps": "With a staging ballot scheduled, open Admin → Weekly votes and leave an unsaved planner selection in place. Cast and change picks on both ballots from two eligible clients. Verify counts and winners update without replacing the unsaved selection. Check that a closed week becomes read-only.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server and admin page tests pass for a full week, including a tie and two sweeps at once."
+          }
         },
         {
           "id": "admin-vote-close-and-go-live",
           "title": "Scheduled ballot close and lineup rotation",
-          "steps": "Observe an existing staging test ballot at close and go-live. At close, the incoming winner is Coming soon, the outgoing winner is Leaving soon and the current lineup still applies. At go-live, verify the incoming game joins new deals and the outgoing game leaves them. Check a tied result records a coin toss."
+          "steps": "Observe an existing staging test ballot at close and go-live. At close, the incoming winner is Coming soon, the outgoing winner is Leaving soon and the current lineup still applies. At go-live, verify the incoming game joins new deals and the outgoing game leaves them. Check a tied result records a coin toss.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server and admin page tests pass for a full week, including a tie and two sweeps at once."
+          }
         },
         {
           "id": "admin-lineup-and-ballot-history",
           "title": "Lineup timeline and ballot history",
-          "steps": "Open Weekly votes → Lineup history. Check live entry and previous removal dates, earlier stints, both ballot types and the three-New-York-week suggested return. Search for a game and inspect one with an unknown historical date. Open Ballot history and compare both matchups, an outcome or tie, the recorded dates and a saved future plan."
+          "steps": "Open Weekly votes → Lineup history. Check live entry and previous removal dates, earlier stints, both ballot types and the three-New-York-week suggested return. Search for a game and inspect one with an unknown historical date. Open Ballot history and compare both matchups, an outcome or tie, the recorded dates and a saved future plan.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Admin page tests pass."
+          }
         },
         {
           "id": "admin-weekly-rotation-news",
           "title": "Automatic Weekly Vote announcement",
-          "steps": "After a staging rotation actually changes the lineup, open the player menu and the What’s New archive. Check that one post shows the incoming and outgoing game cards, with only the actual changes and no push. Check it can be reopened after dismissal."
+          "steps": "After a staging rotation actually changes the lineup, open the player menu and the What’s New archive. Check that one post shows the incoming and outgoing game cards, with only the actual changes and no push. Check it can be reopened after dismissal.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server and admin page tests pass for a full week, including a tie and two sweeps at once."
+          }
         },
         {
           "id": "admin-news-preview-and-correction",
           "title": "Visual news previews and silent corrections",
-          "steps": "In Admin → Settings → What’s new, preview Plain text, Game card and Premium gift. Compare the eligible and standard gift previews. Edit an existing card post under History and verify the new wording appears with the same cards and without a fresh pop-up or push."
+          "steps": "In Admin → Settings → What’s new, preview Plain text, Game card and Premium gift. Compare the eligible and standard gift previews. Edit an existing card post under History and verify the new wording appears with the same cards and without a fresh pop-up or push.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm a correction keeps the cards and does not notify anyone again."
+          }
         },
         {
           "id": "admin-chat-emoji-editor",
           "title": "Chat emoji editor and default set",
-          "steps": "Open Settings → Chat emojis and paste a custom Unicode emoji. Use Add and Save, then verify the choice remains after refreshing. Remove it, save and verify Restore defaults brings back the six original choices. Combine with the two-client reaction test."
+          "steps": "Open Settings → Chat emojis and paste a custom Unicode emoji. Use Add and Save, then verify the choice remains after refreshing. Remove it, save and verify Restore defaults brings back the six original choices. Combine with the two-client reaction test.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests pass on both the server and the screen, including a custom emoji removed after it was sent."
+          }
         },
         {
           "id": "web-iphone-app-promo",
           "title": "Get the iPhone app on the web",
-          "steps": "Open staging web on iPhone Safari. Check the web menu and result links to the correct App Store listing and confirm the Safari Smart App Banner where supported. Open the installed app and confirm the web promotion does not appear there."
+          "steps": "Open staging web on iPhone Safari. Check the web menu and result links to the correct App Store listing and confirm the Safari Smart App Banner where supported. Open the installed app and confirm the web promotion does not appear there.",
+          "who": "you"
         },
         {
           "id": "admin-current-votes-panel",
           "title": "Current votes at the top of Weekly votes",
-          "steps": "Open Admin → Weekly votes with both ballots scheduled. Cast and switch votes from another device. Check candidate counts and totals for Coming in and Leaving without refreshing, keep an unsaved future pick, then refresh and compare results. Check winners after close."
+          "steps": "Open Admin → Weekly votes with both ballots scheduled. Cast and switch votes from another device. Check candidate counts and totals for Coming in and Leaving without refreshing, keep an unsaved future pick, then refresh and compare results. Check winners after close.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Admin page tests pass."
+          }
         },
         {
           "id": "admin-pro-suspension",
           "title": "Suspend and restore PRO",
-          "steps": "In Admin → Settings → Premium, find a test member. Cancel once, then confirm Suspend PRO. Check badge, accessories and voting on web and iPhone, including after sign-in. Existing votes stay counted. Check that Lift suspension restores eligible perks. Removing only an admin grant must preserve early access."
+          "steps": "In Admin → Settings → Premium, find a test member. Cancel once, then confirm Suspend PRO. Check badge, accessories and voting on web and iPhone, including after sign-in. Existing votes stay counted. Check that Lift suspension restores eligible perks. Removing only an admin grant must preserve early access.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server tests confirm paused members lose access and get it back."
+          }
         },
         {
           "id": "checklist-progress-and-new-items",
           "title": "Release checklist keeps checked work as new tests arrive",
-          "steps": "Check an item, reload and confirm it stays checked. Verify the new-games section is visible without enabling an optional track. Use Show unchecked only, Copy progress and Import checkmarks in a second browser. Confirm imports add checks, every item has a distinct checkmark and new unchecked items do not clear earlier checks. Progress is saved per browser."
+          "steps": "Check an item, reload and confirm it stays checked. Verify the new-games section is visible without enabling an optional track. Use Show unchecked only, Copy progress and Import checkmarks in a second browser. Confirm imports add checks, every item has a distinct checkmark and new unchecked items do not clear earlier checks. Progress is saved per browser.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Loaded in a browser: your saved checks stay, new items arrive unchecked, and a backup imports."
+          }
         },
         {
           "id": "admin-game-stats-unique-exclusions",
           "title": "Game Stats · eligible unique-player exclusions",
-          "steps": "Exclude the same game in several setups with one account, then with a second account. Confirm each player counts only once, and the denominator counts only identifiable setup choosers offered that game. Games unavailable or unreleased at that setup must not add to its denominator. Check local/CPU, Daily challenge and code host attribution, sorting and CSV. Older online rows without a known chooser are omitted rather than attributed to both players."
+          "steps": "Exclude the same game in several setups with one account, then with a second account. Confirm each player counts only once, and the denominator counts only identifiable setup choosers offered that game. Games unavailable or unreleased at that setup must not add to its denominator. Check local/CPU, Daily challenge and code host attribution, sorting and CSV. Older online rows without a known chooser are omitted rather than attributed to both players.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server tests confirm exclusions belong to the player who chose the games."
+          }
         },
         {
           "id": "admin-game-stats-completed-turns",
           "title": "Game Stats · completed-only median turns",
-          "steps": "Compare a game with completed wins/draws and unfinished plays with a few moves. Confirm Turns (median) uses only completed mini-games, including a completed square in a match that later ended elsewhere or was abandoned. A game with only unfinished plays shows no median."
+          "steps": "Compare a game with completed wins/draws and unfinished plays with a few moves. Confirm Turns (median) uses only completed mini-games, including a completed square in a match that later ended elsewhere or was abandoned. A game with only unfinished plays shows no median.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Counts match a separate count made from the raw records."
+          }
         },
         {
           "id": "admin-game-stats-fixed-name",
           "title": "Game Stats · frozen game-name column",
-          "steps": "On a narrow phone scroll both Game quality and Compare the games horizontally. Confirm the game name, heading and filter remain visible while other columns move. Sort, filter and export CSV and verify the correct game stays aligned with its numbers."
+          "steps": "On a narrow phone scroll both Game quality and Compare the games horizontally. Confirm the game name, heading and filter remain visible while other columns move. Sort, filter and export CSV and verify the correct game stays aligned with its numbers.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Admin page tests pass."
+          }
         },
         {
           "id": "challenge-no-compatible-games-message",
           "title": "Challenges · explain unavailable selected games",
-          "steps": "On staging send a challenge selecting only Testing games from an admin to a non-admin and accept it. Confirm no match starts, the message explains that none of the selected mini-games are available to both players, and it does not falsely say the invitation expired. Then choose released compatible games and confirm acceptance creates one match. Check older-client compatibility failures are also explained clearly."
+          "steps": "On staging send a challenge selecting only Testing games from an admin to a non-admin and accept it. Confirm no match starts, the message explains that none of the selected mini-games are available to both players, and it does not falsely say the invitation expired. Then choose released compatible games and confirm acceptance creates one match. Check older-client compatibility failures are also explained clearly.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests pass for the message and for keeping unavailable games out."
+          }
         },
         {
           "id": "admin-visual-settings-group",
           "title": "Admin · Visual game settings group",
-          "steps": "Open Red Light Green Light settings. Confirm Visual follows Timing, the wake-shadow control is present, Save keeps 0, and Reset restores the default. Verify the difficulty presets preserve a custom shadow value."
+          "steps": "Open Red Light Green Light settings. Confirm Visual follows Timing, the wake-shadow control is present, Save keeps 0, and Reset restores the default. Verify the difficulty presets preserve a custom shadow value.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Admin page tests pass."
+          }
         },
         {
           "id": "staging-all-games-released",
           "title": "Staging · all current games released",
-          "steps": "On staging, use a regular account and confirm every current game release switch is on for web and iOS, with no Coming Soon/removal/platform-off flag hiding a supported game. Send a challenge using formerly Testing games and accept it from the other account. Check version-gated games still require compatible clients and retired games are not revived. Confirm later Admin switch edits are preserved by subsequent deploys. Production must retain its existing lineup."
+          "steps": "On staging, use a regular account and confirm every current game release switch is on for web and iOS, with no Coming Soon/removal/platform-off flag hiding a supported game. Send a challenge using formerly Testing games and accept it from the other account. Check version-gated games still require compatible clients and retired games are not revived. Confirm later Admin switch edits are preserved by subsequent deploys. Production must retain its existing lineup.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm the change only ever ran on staging."
+          }
         },
         {
           "id": "minigame-audit-page-feedback",
           "title": "Mini-game audit page",
-          "steps": "Open https://staging.tictacchaos.com/minigame-audit.html from the release checklist. All 130 games are listed with their evidence; the feedback controls save your choices without changing any game."
+          "steps": "Open https://staging.tictacchaos.com/minigame-audit.html from the release checklist. All 130 games are listed with their evidence; the feedback controls save your choices without changing any game.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Opened in a browser: all 130 games are listed and a choice survives a reload."
+          }
         },
         {
           "id": "votes-wait-for-premium-launch",
@@ -740,7 +1579,13 @@
             "On staging admin Settings, leave Premium Hidden.",
             "After a planned week's close time passes, open Weekly votes: no result, no Coming soon or Leaving soon flag, no release change.",
             "Switch Premium to Launched: within a minute the closed week shows its result and flags."
-          ]
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm nothing is decided until Premium is launched."
+          }
         },
         {
           "id": "copy-settings-no-releases",
@@ -748,7 +1593,24 @@
           "steps": [
             "Only if you ever run the Copy settings workflow: its dry run lists no releases/ paths.",
             "Production's released games stay as set on production's own admin page."
-          ]
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "The script and its tests leave release switches out."
+          }
+        },
+        {
+          "id": "checklist-short-list",
+          "title": "Release checklist opens on a short list",
+          "steps": "Open the checklist. Your list shows only what needs you, Everything shows every item with how it was checked. Earlier checkmarks are still there.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Loaded in a browser with old checkmarks saved: they are kept in both lists."
+          }
         }
       ]
     },
@@ -758,112 +1620,155 @@
         {
           "id": "split-it-cancel-hold",
           "title": "Split It cancel a hold",
-          "steps": "Begin a hold, drag off the play area or interrupt the gesture, then release. Confirm no attempt was spent. Retry with a normal hold and check it resolves once."
+          "steps": "Begin a hold, drag off the play area or interrupt the gesture, then release. Confirm no attempt was spent. Retry with a normal hold and check it resolves once.",
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-22",
+            "how": "You changed this rule: a hold cut short now counts as the try.",
+            "by": "your-split-it"
+          }
         },
         {
           "id": "shape-split-cancel-and-confirm",
           "title": "Shape Split cancel and confirm a cut",
-          "steps": "Lift outside the mat and verify no move is spent. Try a cut that misses or splits 20/80 or worse. Check Redraw cancels the attempt and Use cut commits it once. Then make an ordinary cut and verify it resolves normally."
+          "steps": "Lift outside the mat and verify no move is spent. Try a cut that misses or splits 20/80 or worse. Check Redraw cancels the attempt and Use cut commits it once. Then make an ordinary cut and verify it resolves normally.",
+          "who": "you"
         },
         {
           "id": "barrel-launch-board-track",
           "title": "Barrel Launch track markers",
-          "steps": "Move both players a few steps and return to the board. Compare the player markers with their current climb steps in the opened game. Check the barrel at the top of each track."
+          "steps": "Move both players a few steps and return to the board. Compare the player markers with their current climb steps in the opened game. Check the barrel at the top of each track.",
+          "who": "you"
         },
         {
           "id": "coin-flip-race-board-coins",
           "title": "Coin Flip Race coin groups",
-          "steps": "Flip from both sides, then compare the two board-tile coin groups with the opened game. Each player has one group and wrong-side coins remain visible."
+          "steps": "Flip from both sides, then compare the two board-tile coin groups with the opened game. Each player has one group and wrong-side coins remain visible.",
+          "who": "you"
         },
         {
           "id": "dice-combo-claimed-boxes",
           "title": "Dice Combo claimed-category boxes",
-          "steps": "Claim two categories and return to the board. Confirm two boxes fill. Try a different claim target in Admin Test play and check the box total follows it."
+          "steps": "Claim two categories and return to the board. Confirm two boxes fill. Try a different claim target in Admin Test play and check the box total follows it.",
+          "who": "you"
         },
         {
           "id": "dominoes-ends-and-hand-counts",
           "title": "Dominoes playable ends and hand counts",
-          "steps": "Grow a long line from both ends. On the board tile, verify both playable end faces and both players’ current hand counts fit and match the opened game."
+          "steps": "Grow a long line from both ends. On the board tile, verify both playable end faces and both players’ current hand counts fit and match the opened game.",
+          "who": "you"
         },
         {
           "id": "find-the-pair-race-privacy",
           "title": "Find the Pair Race tiles and review",
-          "steps": "Flip a mismatched pair and return to the board. Check that closed cards look alike and the other deck only reveals a current flip. Open a finished square in history and look for the winning pair."
+          "steps": "Flip a mismatched pair and return to the board. Check that closed cards look alike and the other deck only reveals a current flip. Open a finished square in history and look for the winning pair.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm neither board shows a hint from earlier cards, and the review shows both."
+          }
         },
         {
           "id": "fruit-merge-board-total-and-drops",
           "title": "Fruit Merge scores and drop markers",
-          "steps": "Merge fruit from both sides and compare the exact totals and filled or outlined drop markers on the board. Use the maximum drop allotment and a large score to check what fits."
+          "steps": "Merge fruit from both sides and compare the exact totals and filled or outlined drop markers on the board. Use the maximum drop allotment and a large score to check what fits.",
+          "who": "you"
         },
         {
           "id": "glass-bridge-board-runners",
           "title": "Glass Bridge shared and separate runners",
-          "steps": "Check that Shared puts both runners on the same bridge and Separate shows each runner on their own. Hop successfully, then fall and return to the right start. On the board tile, untried and safe glass should look alike."
+          "steps": "Check that Shared puts both runners on the same bridge and Separate shows each runner on their own. Hop successfully, then fall and return to the right start. On the board tile, untried and safe glass should look alike.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests pass for separate and shared bridges, with safe glass left unmarked."
+          }
         },
         {
           "id": "number-shuffle-shared-orders",
           "title": "Number Shuffle orders left",
-          "steps": "In Shared, guess from both sides and check that the single Orders left count updates on the board tile. Inspect an old Race square for its two separate ranges."
+          "steps": "In Shared, guess from both sides and check that the single Orders left count updates on the board tile. Inspect an old Race square for its two separate ranges.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm one count of possible orders on a shared square."
+          }
         },
         {
           "id": "poker-hands-points-and-bars",
           "title": "Poker Hands exact points and target bars",
-          "steps": "Score with both players and check each last scored hand and exact points on the board tile. Raise the target and verify the bars scale to it."
+          "steps": "Score with both players and check each last scored hand and exact points on the board tile. Raise the target and verify the bars scale to it.",
+          "who": "you"
         },
         {
           "id": "ride-the-bus-board-calls",
           "title": "Ride the Bus ranks and suits",
-          "steps": "Play through higher or lower, inside or outside, then the suit call. Check the board tile keeps ranks such as 10 readable and switches to suits at the final call."
+          "steps": "Play through higher or lower, inside or outside, then the suit call. Check the board tile keeps ranks such as 10 readable and switches to suits at the final call.",
+          "who": "you"
         },
         {
           "id": "seating-customer-preview",
           "title": "Seating next customer and seat highlights",
-          "steps": "Preview the next customer on the board tile. Check that only matching empty seats are highlighted and the highlight updates when a customer is seated. Open a finished square as well."
+          "steps": "Preview the next customer on the board tile. Check that only matching empty seats are highlighted and the highlight updates when a customer is seated. Open a finished square as well.",
+          "who": "you"
         },
         {
           "id": "shell-game-five-cup-markers",
           "title": "Shell Game cup markers",
-          "steps": "Set five required catches. At zero and mid-run, check all five cup markers fit for both players on a narrow phone."
+          "steps": "Set five required catches. At zero and mid-run, check all five cup markers fit for both players on a narrow phone.",
+          "who": "you"
         },
         {
           "id": "ship-captain-crew-board-cargo",
           "title": "Ship, Captain & Crew cargo totals",
-          "steps": "Score cargo on both sides and compare each exact board-tile total below its boat with the opened game."
+          "steps": "Score cargo on both sides and compare each exact board-tile total below its boat with the opened game.",
+          "who": "you"
         },
         {
           "id": "thirty-one-public-discard",
           "title": "Thirty-One centered deck and discard",
-          "steps": "Discard a card and return to the board. Check the public deck and face-up discard are centered and readable while both hands remain private."
+          "steps": "Discard a card and return to the board. Check the public deck and face-up discard are centered and readable while both hands remain private.",
+          "who": "you"
         },
         {
           "id": "wall-race-wall-counts",
           "title": "Wall Race remaining walls",
-          "steps": "Place walls from both sides, including one player’s final wall. Compare the two remaining counts on the board with the opened game, including zero."
+          "steps": "Place walls from both sides, including one player’s final wall. Compare the two remaining counts on the board with the opened game, including zero.",
+          "who": "you"
         },
         {
           "id": "word-tiles-board-scores",
           "title": "Word Tiles exact scores by the grid",
-          "steps": "Score from both sides. Check that the shared grid remains visible beside the two exact board-tile totals, including a three-digit score."
+          "steps": "Score from both sides. Check that the shared grid remains visible beside the two exact board-tile totals, including a three-digit score.",
+          "who": "you"
         },
         {
           "id": "flood-board-scores-only",
           "title": "Flood board-tile score labels",
-          "steps": "Grow each player’s area once and return to the board. Compare each exact score with the grid and check the target bars remain visible."
+          "steps": "Grow each player’s area once and return to the board. Compare each exact score with the grid and check the target bars remain visible.",
+          "who": "you"
         },
         {
           "id": "pool-soccer-board-pitch-only",
           "title": "Pool Soccer board-tile pitch and goal markers",
-          "steps": "Check the larger pitch on a one-goal board tile. In a multi-goal game, score once and check that one goal marker appears on the board."
+          "steps": "Check the larger pitch on a one-goal board tile. In a multi-goal game, score once and check that one goal marker appears on the board.",
+          "who": "you"
         },
         {
           "id": "brick-break-shared-wall-tile-only",
           "title": "Brick Break shared-wall board tile",
-          "steps": "Break one target on a Shared wall and return to the board. Check the brick field is centered, the extra side tally is gone and the broken target has a dashed outline."
+          "steps": "Break one target on a Shared wall and return to the board. Check the brick field is centered, the extra side tally is gone and the broken target has a dashed outline.",
+          "who": "you"
         },
         {
           "id": "wtiles-board-steady",
           "title": "Word Tiles board stays still",
-          "steps": "In Word Tiles, pick a rack tile and lay it on the board several times, zoomed in and out. The board must not shake or flicker; only the tile lands. Clear, swap and play a word still work."
+          "steps": "In Word Tiles, pick a rack tile and lay it on the board several times, zoomed in and out. The board must not shake or flicker; only the tile lands. Clear, swap and play a word still work.",
+          "who": "you"
         }
       ]
     },
@@ -874,62 +1779,89 @@
           "id": "sandbox-product-and-environment-setup",
           "title": "Staging sandbox setup",
           "steps": "Follow the Premium sandbox setup on a registered iPhone with a staging Xcode build. Confirm the paid agreement and In-App Purchase capability, both product listings and the staging V2 sandbox notification endpoint. Keep the public Premium switch Hidden, disable Family Sharing and use separate disposable game and Sandbox Apple Accounts for the purchase cases.",
-          "url": "https://github.com/JaredMK/Tiger-tac-toe/blob/staging/docs/premium-sandbox.md"
+          "url": "https://github.com/JaredMK/Tiger-tac-toe/blob/staging/docs/premium-sandbox.md",
+          "who": "you"
         },
         {
           "id": "premium-early-grant-exact-cutoff",
           "title": "Early lifetime entitlement and cutoff",
-          "steps": "Compare a real account created before January 1, 2027 begins in New York, a guest and a test account at the exact cutoff of 05:00 UTC. Confirm the earlier account gets lifetime access on staging web and iPhone after migration or sign-in, the guest gets no grant and the cutoff account can buy. Check Included on an early staging admin account."
+          "steps": "Compare a real account created before January 1, 2027 begins in New York, a guest and a test account at the exact cutoff of 05:00 UTC. Confirm the earlier account gets lifetime access on staging web and iPhone after migration or sign-in, the guest gets no grant and the cutoff account can buy. Check Included on an early staging admin account.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server tests pass at the exact cutoff, for new accounts, guests and upgrades."
+          }
         },
         {
           "id": "premium-sandbox-monthly",
           "title": "Monthly purchase and cancel",
-          "steps": "Open Settings → Premium on a monthly test account. Check the localized price and renewal terms, including $0.99 per month in the US storefront. Cancel the Apple sheet and check that membership is unchanged. Reopen and complete the sandbox purchase, then confirm Premium on iPhone and staging web for the same game account."
+          "steps": "Open Settings → Premium on a monthly test account. Check the localized price and renewal terms, including $0.99 per month in the US storefront. Cancel the Apple sheet and check that membership is unchanged. Reopen and complete the sandbox purchase, then confirm Premium on iPhone and staging web for the same game account.",
+          "who": "you"
         },
         {
           "id": "premium-sandbox-lifetime",
           "title": "Lifetime purchase",
-          "steps": "Use a clean game account and Sandbox Apple Account. Confirm the localized one-time price, $12.99 in the US storefront, then buy Lifetime and check access on iPhone and staging web. Confirm that both the monthly and lifetime test accounts can reach Restore Purchases."
+          "steps": "Use a clean game account and Sandbox Apple Account. Confirm the localized one-time price, $12.99 in the US storefront, then buy Lifetime and check access on iPhone and staging web. Confirm that both the monthly and lifetime test accounts can reach Restore Purchases.",
+          "who": "you"
         },
         {
           "id": "premium-sandbox-restore-reinstall",
           "title": "Restore after reinstall and repeat restore",
-          "steps": "Reinstall the staging build. Sign in to the original game account with its matching Sandbox Apple Account and restore purchases for each product. Confirm access is consistent on both platforms and a repeated restore leaves the same entitlement."
+          "steps": "Reinstall the staging build. Sign in to the original game account with its matching Sandbox Apple Account and restore purchases for each product. Confirm access is consistent on both platforms and a repeated restore leaves the same entitlement.",
+          "who": "you"
         },
         {
           "id": "premium-sandbox-account-ownership",
           "title": "Purchase ownership across account switches",
-          "steps": "Keep the purchasing Sandbox Apple Account and try restoring from a different game account. Confirm that account stays free and the original game account can restore. Also switch game accounts while the Apple purchase sheet is open and check that the other game account never inherits the purchase."
+          "steps": "Keep the purchasing Sandbox Apple Account and try restoring from a different game account. Confirm that account stays free and the original game account can restore. Also switch game accounts while the Apple purchase sheet is open and check that the other game account never inherits the purchase.",
+          "who": "you"
         },
         {
           "id": "premium-sandbox-renewal-and-expiration",
           "title": "Monthly renewal and expiration",
-          "steps": "Use the shortened sandbox subscription interval and close the app before renewal. Confirm the V2 notification advances access. Turn off auto-renew, verify access through the paid period and check that both clients lose the Apple entitlement after expiration."
+          "steps": "Use the shortened sandbox subscription interval and close the app before renewal. Confirm the V2 notification advances access. Turn off auto-renew, verify access through the paid period and check that both clients lose the Apple entitlement after expiration.",
+          "who": "you"
         },
         {
           "id": "premium-sandbox-refund-and-grant-overlap",
           "title": "Sandbox refund and independent grants",
-          "steps": "Request a sandbox refund from Settings for each paid plan and confirm only the Apple entitlement is withdrawn. Repeat with an overlapping admin grant and check it still works after the refund. Remove an admin grant from a still-paid account and confirm its paid access remains."
+          "steps": "Request a sandbox refund from Settings for each paid plan and confirm only the Apple entitlement is withdrawn. Repeat with an overlapping admin grant and check it still works after the refund. Remove an admin grant from a still-paid account and confirm its paid access remains.",
+          "who": "you"
         },
         {
           "id": "premium-sandbox-isolation",
           "title": "Sandbox and production isolation",
-          "steps": "Confirm test transactions appear only in the staging project and check the automated environment-mismatch cases. Use the staging build for these purchases, including when a production-targeted TestFlight build would use sandbox transactions."
+          "steps": "Confirm test transactions appear only in the staging project and check the automated environment-mismatch cases. Use the staging build for these purchases, including when a production-targeted TestFlight build would use sandbox transactions.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server tests confirm production refuses sandbox purchases."
+          }
         },
         {
           "id": "sandbox-suspended-pro",
           "title": "Suspension during a sandbox subscription",
-          "steps": "Suspend a sandbox subscriber. Confirm checkout is blocked and Manage subscription still works. Restore purchases or wait for a renewal and verify PRO remains suspended. Lift while active and confirm access returns. Repeat after expiry and verify expired access stays off. Use a test account without early access."
+          "steps": "Suspend a sandbox subscriber. Confirm checkout is blocked and Manage subscription still works. Restore purchases or wait for a renewal and verify PRO remains suspended. Lift while active and confirm access returns. Repeat after expiry and verify expired access stays off. Use a test account without early access.",
+          "who": "you"
         },
         {
           "id": "premium-new-signup-and-guest-upgrade",
           "title": "Early Premium on new real accounts and guest upgrade",
-          "steps": "Before the cutoff in the controlled staging test, create a real account and check that lifetime Premium appears on iPhone and web. Compare a guest that remains anonymous with a guest upgraded to a real account. Check Firebase Auth creation time decides eligibility. Keep an exact-cutoff test account free, including after signing out and back in."
+          "steps": "Before the cutoff in the controlled staging test, create a real account and check that lifetime Premium appears on iPhone and web. Compare a guest that remains anonymous with a guest upgraded to a real account. Check Firebase Auth creation time decides eligibility. Keep an exact-cutoff test account free, including after signing out and back in.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Server tests pass at the exact cutoff, for new accounts, guests and upgrades."
+          }
         },
         {
           "id": "premium-manage-and-independent-admin-grants",
           "title": "Manage subscription and remove only an admin grant",
-          "steps": "Open Premium settings as a monthly buyer, lifetime buyer and early lifetime member. Check the plan and restore/manage actions are appropriate. Add and remove only an admin grant on an early member and a paid member. Confirm their other valid source still grants access. Use Suspend PRO for the separate test that intentionally removes all privileges."
+          "steps": "Open Premium settings as a monthly buyer, lifetime buyer and early lifetime member. Check the plan and restore/manage actions are appropriate. Add and remove only an admin grant on an early member and a paid member. Confirm their other valid source still grants access. Use Suspend PRO for the separate test that intentionally removes all privileges.",
+          "who": "you"
         },
         {
           "id": "sandbox-tester-not-admin",
@@ -939,7 +1871,13 @@
             "Sign in on staging: Premium shows in Settings and checkout works while Premium is Hidden.",
             "Check the account has no admin page access and no admin-only games.",
             "Accounts made by the old script still have admin: remove that claim or use fresh accounts."
-          ]
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Tests confirm these accounts see Premium and never get admin access."
+          }
         },
         {
           "id": "early-premium-held",
@@ -949,7 +1887,14 @@
             "Make a new email account on staging: it gets no Premium (no PRO tag, not listed under Members as Early account).",
             "Accounts already granted on staging keep their Premium.",
             "Turn it to Giving, sign in again with that new account: it now gets Premium for life. Turn it back to Held afterwards."
-          ]
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-22",
+            "how": "Replaced by your founding members decision.",
+            "by": "founding-members-on"
+          }
         },
         {
           "id": "founding-members-on",
@@ -959,7 +1904,8 @@
             "Members lists the accounts made before Jan 1, 2027 as Founding member.",
             "Make a new email account on staging: it gets Premium for life by itself.",
             "Before launch on production: turn the same switch to Giving there, then launch Premium."
-          ]
+          ],
+          "who": "you"
         },
         {
           "id": "founding-member-thanks",
@@ -969,7 +1915,8 @@
             "See what you get opens the Your Premium page. Done goes back to the menu.",
             "Close and reopen the app: the card does not come back. Another founding account on the same phone gets its own.",
             "A guest, a first visit or a player with bought Premium never sees it."
-          ]
+          ],
+          "who": "you"
         },
         {
           "id": "premium-perks-page",
@@ -978,7 +1925,8 @@
             "Settings, Premium, See everything you get: five perks (customize X and O, vote, unreleased games, games that left, PRO tag). Done returns to Settings.",
             "As a player without Premium it is titled Go Premium and has a Go premium button that opens the prices.",
             "On the smallest iPhone the list scrolls and no text is cut."
-          ]
+          ],
+          "who": "you"
         },
         {
           "id": "pint-cut-short-counts",
@@ -988,7 +1936,8 @@
             "The drink stops where it got to and is judged as a try (Too little, Split or Too much); the turn passes, no free retry.",
             "Do the same but switch apps mid-hold: on return the hold has gone in as a try.",
             "A normal hold and release still works as before."
-          ]
+          ],
+          "who": "you"
         },
         {
           "id": "redlight-silent-no-shadow",
@@ -998,7 +1947,8 @@
             "Walk until the eyes open: no rising rumble or darkening before it; the eyes-open sound still plays.",
             "Set it back to 100: the rumble and the shadow return before the eyes open.",
             "Online at 0: the other phone's replay of a turn plays no rumble either."
-          ]
+          ],
+          "who": "you"
         }
       ]
     },

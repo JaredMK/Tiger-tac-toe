@@ -163,3 +163,5 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Snakes and Ladders: every ladder's top has a snake's head somewhere between it and the finish (new boards; a square already dealt keeps its board). Online the server deals it, so every app gets it; the app's own vs-computer and Same phone games need the iOS build. Test: item `snakes-head-above-ladders`.
 - The mini-game Circle Chase is renamed Chase Around (Admin only, same id `chase`). Client change: needs the iOS build. Test: item `chase-around-rename`.
 - Game History rows: your X or O sits just left of "vs [name]"; the "You: X" tag and the small pill under it (empty for daily games) are gone. Client change: needs the iOS build. Test: item `history-your-mark`.
+- Server only, no build: a daily challenge accepted within 2 minutes of being sent opens (it was refused as busy; never in production). Test: item `daily-challenge-quick-accept`.
+- Client, needs the iOS build: Mystery Face's board tile counts are bigger and Blocks' board tile stays inside its space. Test: item `board-tile-text-fit`.
