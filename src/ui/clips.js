@@ -3,14 +3,14 @@
 // (scripts/clips/, `npm run clips -- <game>`: assets/clips/<game>.mp4 and its first picture .jpg, and clipcues.js, when
 // each caption begins); the captions are real text (cliptext.js). One <video> for the page: the card is drawn afresh with
 // every render, so the film is put back into it where it was (clipMount, after each draw) and never starts again.
-// Where they come from (the app takes them from the live site): clipdata.js. A film is fetched whole and played from memory: iPhones refuse a film from a server that answers a range with the whole
+// Where they come from (the app carries them, and saves the live site's newer ones): clipdata.js. A film is fetched whole and played from memory: iPhones refuse a film from a server that answers a range with the whole
 // file, as Firebase Hosting does. Plays by itself, muted and in line; where the phone will not have that (Low Power
 // Mode) or motion is to be kept down, its first picture with a big play button. A tap on it stops and starts it, and the
 // arrows either side of the caption play the part before or after (clipStep); neither closes the card. A film that cannot be had: the card without it.
 import { DEMO } from './demo.js';
 import { REDUCED, app, esc } from './app.js';
 import { CHEV } from './art.js';
-import { clipOf, clipSwap, clipUrl, clipsFetch } from './clipdata.js';
+import { clipFilm, clipOf, clipPic, clipSwap, clipsFetch } from './clipdata.js';
 
 const failed = new Set();                                          // the films that did not come, while their card is open
 let now = null;                                                    // the film on show: { t, el, url, play, to (the part asked for before the film was in) }
@@ -22,7 +22,7 @@ const part = t => (now && now.t === t ? now.to ?? clipPart(t, now.el.currentTime
 export function clipHtml(t) {
   if (!hasClip(t)) return '';
   const { size: [w, h], text } = clipOf(t), k = part(t);
-  return `<div class="clip" data-clip="${t}"><button class="clipv" data-act="clip-tap" aria-label="Play or pause the walkthrough" style="--cr:${w} / ${h};background-image:url(${clipUrl(t, 'jpg')})"><i class="clipgo" aria-hidden="true"></i></button>
+  return `<div class="clip" data-clip="${t}"><button class="clipv" data-act="clip-tap" aria-label="Play or pause the walkthrough" style="--cr:${w} / ${h};background-image:url(${clipPic(t)})"><i class="clipgo" aria-hidden="true"></i></button>
     <div class="cliprow" data-act="clip-row"><button class="cliparr" data-act="clip-step" data-by="-1" aria-label="Step before"${k ? '' : ' disabled'}><i>${CHEV}</i></button>
     <ol class="clipcaps">${text.map((s, i) => `<li${i === k ? ' class="on"' : ''}><b aria-hidden="true">${i + 1}</b><span>${esc(s)}</span></li>`).join('')}</ol>
     <button class="cliparr nx" data-act="clip-step" data-by="1" aria-label="Next step"${k < text.length - 1 ? '' : ' disabled'}><i>${CHEV}</i></button></div></div>`;
@@ -42,9 +42,7 @@ function start() {
 }
 async function load(c) {
   try {
-    const r = await fetch(clipUrl(c.t, 'mp4'));
-    if (!r.ok) throw new Error(String(r.status));
-    const url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: r.headers.get('content-type') || 'video/mp4' }));
+    const url = URL.createObjectURL(await clipFilm(c.t));
     if (now !== c) { URL.revokeObjectURL(url); return; }
     c.url = url; c.el.src = url;
     if (c.play) start(); else paint();

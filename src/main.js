@@ -116,7 +116,7 @@ function loadConfigs() {
     ['snapshot', setSnapConfig], ['skyhop', setHopConfig], ['scoop', setScoopConfig],
     ['pinball', setPinConfig], ['bowling', setBowlConfig],
   ]);
-  clipsFetch();                                               // the app's walkthroughs, from the live site (ui/clipdata.js)
+  clipsFetch();                                               // the app: the live site's newer walkthroughs saved on the phone (ui/clipdata.js)
   refreshNewsHistory();                                       // when the app returns to the foreground with What's new open
 }
 document.addEventListener('visibilitychange', () => {

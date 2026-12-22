@@ -104,10 +104,11 @@
         {
           "id": "your-walkthroughs",
           "title": "How-to-play films",
-          "steps": "Open the \"?\" on Castle Smash, Gem Swap and two more. Check the finger and captions would make sense to a new player. On the iPhone, check a film plays online and that the card still opens, words only, in Airplane Mode.",
+          "steps": "Open the \"?\" on Castle Smash, Gem Swap and two more. Check the finger and captions would make sense to a new player. On the iPhone, check a film plays online and in Airplane Mode.",
           "covers": [
             "how-to-play-walkthroughs",
-            "walkthroughs-from-web"
+            "walkthroughs-from-web",
+            "walkthroughs-offline"
           ]
         }
       ]
@@ -788,6 +789,12 @@
             "on": "2026-12-22",
             "how": "Tapped forward, back and from a paused film in a browser, all 28 cards measured from 320 to 430 px wide."
           }
+        },
+        {
+          "id": "walkthroughs-offline",
+          "title": "iPhone: walkthrough films play in Airplane Mode",
+          "steps": "In the rebuilt app, turn on Airplane Mode, close the app and open it again, start Play Computer and tap \"?\" in a few games: the film plays in each. This replaces the Airplane Mode part of the item below.",
+          "who": "you"
         },
         {
           "id": "walkthroughs-from-web",

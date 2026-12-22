@@ -87,6 +87,22 @@ test('the arrows play the step before or after, from its start, and stop at the 
   } finally { URL.createObjectURL = old.make; URL.revokeObjectURL = old.drop; for (const k of ['document', 'window', 'fetch']) if (old[k] === undefined) delete globalThis[k]; else globalThis[k] = old[k]; }
 });
 
+test('the app carries every film, and takes up a newer one of the site\'s only once it is on the phone', async () => {
+  const src = read('scripts/build-site.js');
+  assert.match(src, /^  fs\.cpSync\(path\.join\(ROOT, 'assets', 'clips'\)/m, 'in both builds, the app\'s too');
+  assert.match(src, /if \(!\(opts && opts\.app\)\) fs\.writeFileSync\([^\n]*clips\.json/, 'the list is the site\'s alone');
+  const { OWN, playable } = await import('../../src/ui/clipdata.js');
+  assert.deepEqual(Object.keys(OWN).sort(), GAMES);
+  const site = { ...OWN, castle: { ...OWN.castle, v: '00000001', text: ['New.', 'New.', 'New.'] }, c4: { ...OWN.c4, text: ['Reworded.'] }, ttt: { ...OWN.c4, v: '00000002' } };
+  delete site.coins;
+  const none = playable(site, () => false);
+  assert.equal(none.castle, OWN.castle, 'the film in the app until the new one has come');
+  assert.equal(none.c4.text[0], 'Reworded.', 'new words for the same film at once');
+  assert.ok(!('ttt' in none) && !('coins' in none), 'a new game waits for its film; one taken down goes');
+  const all = playable(site, k => ['castle@00000001', 'ttt@00000002'].includes(k));
+  assert.equal(all.castle.text[0], 'New.'); assert.ok('ttt' in all);
+});
+
 test('the list the site writes for the app is whole, and one from the site is held to its shape', async () => {
   const { clipList } = await import('../../src/ui/clipdata.js');
   const raw = JSON.parse(JSON.stringify(createRequire(import.meta.url)('../../scripts/build-site.js').clipsJson())), all = clipList(raw);
