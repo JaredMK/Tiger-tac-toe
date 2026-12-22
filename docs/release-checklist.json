@@ -915,6 +915,35 @@
           ]
         },
         {
+          "id": "founding-members-on",
+          "title": "Founding members have Premium for life",
+          "steps": [
+            "Replaces early-premium-held on staging: Admin, Settings, Premium: Free Premium for founding members reads Giving.",
+            "Members lists the accounts made before Jan 1, 2027 as Founding member.",
+            "Make a new email account on staging: it gets Premium for life by itself.",
+            "Before launch on production: turn the same switch to Giving there, then launch Premium."
+          ]
+        },
+        {
+          "id": "founding-member-thanks",
+          "title": "Thank-you card for founding members",
+          "steps": [
+            "Open the main menu signed in as a founding member (Premium is hidden, so as the admin for now): a big yellow Thank you! card with your name shows once.",
+            "See what you get opens the Your Premium page. Done goes back to the menu.",
+            "Close and reopen the app: the card does not come back. Another founding account on the same phone gets its own.",
+            "A guest, a first visit or a player with bought Premium never sees it."
+          ]
+        },
+        {
+          "id": "premium-perks-page",
+          "title": "Page of everything Premium gets you",
+          "steps": [
+            "Settings, Premium, See everything you get: five perks (customize X and O, vote, unreleased games, games that left, PRO tag). Done returns to Settings.",
+            "As a player without Premium it is titled Go Premium and has a Go premium button that opens the prices.",
+            "On the smallest iPhone the list scrolls and no text is cut."
+          ]
+        },
+        {
           "id": "pint-cut-short-counts",
           "title": "Split It: a hold cut short counts as the try",
           "steps": [

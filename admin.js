@@ -1556,7 +1556,7 @@ function newsLayoutFields() {
   if (newsDraft.layout === 'premium-gift') return `<button class="btn sm" type="button" data-act="news-starter">Use starter copy</button>
     <label>Preview for <select id="newsPreviewFor">
       <option value="standard">Standard account</option>
-      <option value="early"${newsDraft.previewFor === 'early' ? ' selected' : ''}>Eligible early account</option>
+      <option value="early"${newsDraft.previewFor === 'early' ? ' selected' : ''}>Founding member</option>
     </select></label>`;
   return '';
 }
@@ -1727,8 +1727,8 @@ function premiumCard() {
   const on = !!(ctl.features && ctl.features.premium === true);
   return `<div class="card ctl" id="premCard"><div class="row"><h2>Premium</h2><label class="sw"><input type="checkbox" data-feat="premium"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
     <p class="note">While Hidden, only admins see Premium. Admin grants are independent of early-account access and Apple purchases.</p>
-    <div class="row"><h3>Free Premium for early accounts</h3><label class="sw">${chk('premium', 'early')}<span>${cfgGet('premium', 'early') ? 'Giving' : 'Held'}</span></label></div>
-    <p class="note dim">Accounts made before Jan 1, 2027 get Premium for life once this is on (at sign-up, sign-in and the next deploy's back-fill). Held: nothing new is granted; grants already made stay.</p>
+    <div class="row"><h3>Free Premium for founding members</h3><label class="sw">${chk('premium', 'early')}<span>${cfgGet('premium', 'early') ? 'Giving' : 'Held'}</span></label></div>
+    <p class="note dim">Every account made before Jan 1, 2027 (New York) is a founding member and gets Premium for life while this is on (at sign-up, sign-in and the next deploy's back-fill). Held: nothing new is granted; grants already made stay.</p>
     <div class="row"><h3>Members</h3><button class="btn sm" data-act="premrefresh">Refresh members</button></div>
     <label>Find a member <input type="search" id="premSearch" value="${esc(premSearch)}" autocomplete="off"></label>
     <p class="note dim">Suspend PRO pauses all perks until you lift it. Apple subscriptions keep billing. Removing an admin grant only removes that grant.</p>
@@ -1736,7 +1736,7 @@ function premiumCard() {
     <div class="fields"><label>Give premium by username <input id="premIn" type="text" autocomplete="off" spellcheck="false" placeholder="tester1"></label><button class="btn" data-act="premgive">Give</button></div>
     ${premMsg ? `<p class="note">${esc(premMsg)}</p>` : ''}</div>`;
 }
-const premSource = { early: 'Early account', apple: 'Apple purchase', admin: 'Admin grant' };
+const premSource = { early: 'Founding member', apple: 'Apple purchase', admin: 'Admin grant' };
 let premSearch = '';
 function premResults() {
   if (premMembers === null) return '<p class="note dim">Loading…</p>';

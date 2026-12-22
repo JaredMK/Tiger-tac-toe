@@ -34,6 +34,7 @@ import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
 import { castVote } from '../net/votes.js';
 import { setVotesOpen, votesOpen } from './votes.js';
+import { founderDone, setPerksOpen } from './perks.js';
 import { premiumAsk, premiumAskClose, goPremium, premiumAction } from './premium.js';
 import { askAct } from './acctask.js';
 import { abandonHeld, continueHeld, holdingLocal, isParked, parkLocal, devAct, devStep, noteHelp, noteLeave, noteRematch, reportLocal, trackEnd, trackLeft, trackStart } from '../net/tracking.js';
@@ -228,6 +229,10 @@ export function init() {
     if (act === 'explain-close') { closeExplain(); return; }
     if (act === 'intro-close') { closeIntro(); return; }
     if (act === 'news-ok') { SND.play('tap'); newsDone(); return; }
+    if (act === 'founder-ok' || act === 'founder-perks') { SND.play('tap'); founderDone(act === 'founder-perks'); render(); return; }   // the founding members' thank-you (ui/perks.js): seen, and on to the perks page or not
+    if (act === 'perks') { SND.play('tap'); premiumAskClose(); setPerksOpen(true); render(); return; }   // everything Premium gets you, in place of the Premium card
+    if (act === 'perks-close') { SND.play('tap'); setPerksOpen(false); render(); return; }
+    if (act === 'perks-go') { SND.play('tap'); setPerksOpen(false); premiumAsk(); return; }
     if (act === 'news-recent' || act === 'news-history') {
       SND.play('tap');
       openNewsHistory(act === 'news-recent' ? 'menu' : 'settings');

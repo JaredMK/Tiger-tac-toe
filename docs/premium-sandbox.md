@@ -25,7 +25,7 @@ Run payments against [Tic Tac Chaos staging](https://staging.tictacchaos.com). K
 
 | Test | Expected result |
 |---|---|
-| Early real account, guest and exact cutoff | A real account created before `2027-01-01T05:00:00Z` gets lifetime access after migration or sign-in. A guest gets no grant. The test account created at the cutoff can buy. An early staging admin sees **Included** under Settings. |
+| Early real account, guest and exact cutoff | A real account created before `2027-01-01T05:00:00Z` gets lifetime access after migration or sign-in. A guest gets no grant. The test account created at the cutoff can buy. A founding-member staging admin sees **Included** under Settings. |
 | Monthly | Open **Settings → Premium** on the monthly test account. Confirm the price and monthly terms, buy in Apple's sandbox, and confirm Premium appears. Sign into the same game account on staging web and check its membership. Try cancelling the purchase sheet before buying to confirm it leaves access unchanged. |
 | Lifetime | Use a clean game account and Sandbox Apple Account. Confirm the localized one-time price, buy, and check access on iPhone and staging web. Check that the subscribed and lifetime accounts can both reach Restore Purchases. |
 | Reinstall and restore | Delete the app from the device and reinstall the staging build. Sign into the original game account with the original Sandbox Apple Account active. Use **Restore Purchases** for each product and confirm the account retains access across iOS and web. Repeat restore to check that it is idempotent. |
