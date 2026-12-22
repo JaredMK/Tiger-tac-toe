@@ -29,12 +29,16 @@ test('an answered question replays elimination folds while keeping the whole boa
   const h=draw(m,'O',f);
   assert.equal((h.match(/data-act="fc-choose"/g)||[]).length,16);
   assert.equal((h.match(/fcqcard down folding/g)||[]).length,m.last.removed.length);
-  assert.match(h,m.last.answer?/Yes!/:/No!/);
-  assert.match(h,/--t:320ms/);
+  assert.match(h,/class="fcqstage/,'the question is asked in place of the controls');
+  assert.doesNotMatch(h,/fcqcontrols|data-act="fc-send"/);
+  assert.match(h,m.last.answer?/YES!/:/NO!/);
+  assert.match(h,new RegExp(`--t:${R.FACE_ASK.sort}ms`),'the first face falls only after the answer');
   assert.doesNotMatch(h,/fcqcard selected/);
   const out=[];V.sounds(f,(s,at)=>out.push([s,at]));
-  assert.ok(out.some(([s,at])=>s===(m.last.answer?'fcYes':'fcNo')&&at===240));
-  assert.ok(out.some(([s])=>s==='flipDown'));
+  assert.ok(out.some(([s,at])=>s===(m.last.answer?'ding':'fcNo')&&at===R.FACE_ASK.answer));
+  const falls=out.filter(([s])=>s==='flipDown');
+  assert.ok(falls.length&&falls.every(([,at])=>at>=R.FACE_ASK.sort));
+  assert.ok(R.flashMs(f)>=R.faceAskTimes(m.last).end,'the move lasts until the last face is down');
 });
 
 test('guessing requires choosing a face and a separate confirmation', () => {

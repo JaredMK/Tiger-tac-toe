@@ -58,7 +58,8 @@
             "mystery-face-question-board",
             "mystery-face-explicit-guesses",
             "mystery-face-question-illustrations",
-            "mystery-face-skin-colours"
+            "mystery-face-skin-colours",
+            "mystery-face-question-moment"
           ]
         },
         {
@@ -635,6 +636,12 @@
           "id": "mystery-face-skin-colours",
           "title": "Mystery Face · pink, blue, green and yellow faces",
           "steps": "Open Mystery Face. Every face is pink, blue, green or yellow, easy to tell apart at a glance on the grid and the board tile. Ask a question, Skin colour, and check the four choices match the faces.",
+          "who": "you"
+        },
+        {
+          "id": "mystery-face-question-moment",
+          "title": "Mystery Face · asking and answering is an event",
+          "steps": "Ask a question. Your X or O says it in a speech bubble, the mystery card thinks, YES! or NO! stamps down, then the faces it rules out are crossed out and fold one by one while the count drops. Guess a face, wrong and right: a right guess turns the mystery card over. Watch the computer ask one too. The whole thing takes about 5 seconds: say if that drags after a few turns.",
           "who": "you"
         },
         {
