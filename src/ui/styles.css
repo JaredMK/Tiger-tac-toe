@@ -8398,8 +8398,31 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 @media (min-height: 760px) { .chsscene { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; } .chsbook { flex-direction: row; align-items: center; } .chsrow { flex: 1 1 0; height: 46px; min-width: 0; } .chswho { display: block; flex: none; width: 24px; height: 24px; } }
 @media (prefers-reduced-motion: reduce) { .g-chs *, .g-chs.play * { animation: none !important; } }
 @media (max-height: 700px) { .g-chs { gap: 6px; } .chshand { height: 108px; } .chsvals i { line-height: 34px; } .chscn .chspic { width: 28px; height: 28px; } }
-.tchsw.col { gap: 3cqw; } .tchsw.col .tpic { width: 50cqw; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
+.tart.tchsw { justify-content: center; } .tchsw .tpic { width: min(66cqw, 60cqh); } .tchsw .tpip { display: none; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
 
+/* [pizza] Pizza Chef (src/games/pizza/view.js): the tallies, the table (a canvas, the room left), one row for the order (a dot a cut) and then the result's words, the button, the scoring key. */
+.g-pz { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 7px; }
+.g-pz > * { flex: none; }
+.pzrow { height: 36px; margin-top: 3px; display: grid; place-items: center; } .pzrow > * { grid-area: 1 / 1; max-width: 100%; }
+.pzord { display: flex; align-items: center; gap: 8px; height: 36px; box-sizing: border-box; padding: 0 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; font-family: var(--font-display); line-height: 1; }
+.pzord b { font-size: 26px; font-weight: 400; } .pzord span { font-size: 17px; letter-spacing: .03em; }
+.pzdots { display: flex; gap: 4px; margin-left: 4px; } .pzdots i { width: 11px; height: 11px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: #fff; }
+.g-pz.pc-X .pzdots i.on { background: var(--x); } .g-pz.pc-O .pzdots i.on { background: var(--o); }
+.pzdots i.on.late { animation: pzdot .01s var(--t, 0ms) both; } @keyframes pzdot { from { background: #fff; } }
+.g-pz .pztable { flex: 1 1 0; min-height: 0; position: relative; box-sizing: border-box; border: 3.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); overflow: hidden; background: var(--glass); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pzcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pzord.pzgone { animation: pzgone .01s var(--t, 0ms) both; } @keyframes pzgone { from { visibility: visible; } to { visibility: hidden; } }
+.pzline { margin: 0; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .3em; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.pzline.note { font: 700 16px/28px var(--font-text); letter-spacing: 0; }
+.pzline.b-best { color: var(--green); } .pzline.b-good { color: var(--sea); } .pzline.b-ok { color: var(--purple); } .pzline.b-miss { color: var(--muted); }
+.g-pz .pzbtn { height: 54px; }
+.pzkey { height: 26px; display: flex; justify-content: center; align-items: center; gap: 6px; }
+.pzk { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: pre; font: 700 14px/18px var(--font-text); }
+.g-pz.pc-X .pzk.hit { background: var(--x-soft); border-color: var(--x); } .g-pz.pc-O .pzk.hit { background: var(--o-soft); border-color: #b8860b; }
+.pzk.hit.late { animation: stwhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
+@media (max-height: 700px) { .g-pz { gap: 6px; } .g-pz .pzbtn { height: 48px; } }
+.tpzw.col .tpic { width: 34cqw; } .tpz { width: 100%; display: block; } .tpzc { fill: color-mix(in srgb, var(--wood) 80%, var(--paper)); stroke: var(--ink); stroke-width: 3; } .tpzh { fill: color-mix(in srgb, var(--paper) 83%, var(--wood)); stroke: var(--ink); stroke-width: 1.6; }
+.tpzm { fill: color-mix(in srgb, var(--felt-pink) 50%, var(--wood-2)); stroke: var(--ink); stroke-width: 1.4; } .tpzl { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
 /* [squads] Squad Up and Beam Down share their result line and how a new count comes in (rules: games/shared/troops.js) */
 .trline { flex: none; height: 28px; margin: 0 84px; text-align: center; font: 400 19px/28px var(--font-display); color: var(--ink); white-space: nowrap; } .trline.ok { color: var(--green); }
 .g-sqd .trline, .g-bmd .trline { margin: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; }

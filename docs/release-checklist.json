@@ -128,6 +128,14 @@
             "squad-up-new-game",
             "beam-down-new-game"
           ]
+        },
+        {
+          "id": "your-pizza-chef",
+          "title": "Pizza Chef",
+          "steps": "Cut a few pizzas in Test play. Judge the chef's speed, how easy it is to aim an even slice, the points, and whether 8 slices is the right default (4, 6 and 12 are on its admin page).",
+          "covers": [
+            "pizza-chef-new-game"
+          ]
         }
       ]
     },
@@ -894,6 +902,17 @@
           "who": "you"
         },
         {
+          "id": "chase-around-tile-fits",
+          "title": "Chase Around: its board tile stays inside its square",
+          "steps": "On a small phone, a Chase Around square on the board shows the track with both runners, centred, clear of the game's name and the # lines. The two bars under it are gone: the track already shows how far apart the runners are.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Measured in a test browser at 360x640, 375x667 and 430x932, part way through games in a square of every row and column, and looked at in screenshots."
+          }
+        },
+        {
           "id": "squad-beam-gates",
           "title": "Squad Up and Beam Down: access, fit and online record",
           "steps": "Both start as Admin only and are dealt online only when both apps are 1.55.0 or later. Neither scrolls or cuts text at 360x640, and a square won in either comes back to the board, against the computer, on one phone and online.",
@@ -922,6 +941,18 @@
           "id": "drop-a-pin-points-mode",
           "title": "Drop a Pin: points mode",
           "steps": "In Admin, Games, Drop a Pin, set How a square is won to points and tap Test play. Each turn is a new photo, each guess scores up to 1,000 by distance and shows the place, and the first to 2,000 wins the square.",
+          "who": "you"
+        },
+        {
+          "id": "pizza-chef-new-game",
+          "title": "New game: Pizza Chef",
+          "steps": [
+            "In Admin, Games, Pizza Chef, tap Test play, then Start. The chef runs round the pizza with a line where he will cut.",
+            "Tap anywhere: he cuts straight through the middle, comes out on the far side and runs back the other way. After four cuts the slices part, each marked with how much bigger or smaller than even it is.",
+            "Judge the chef's speed, whether you can aim at an even slice, and whether 94%, 88% and 80% even are fair marks for 5, 3 and 1 points.",
+            "Watch the computer's pizza play back.",
+            "On its admin page, set Slices to 4, 6 and 12 and try each."
+          ],
           "who": "you"
         }
       ]
