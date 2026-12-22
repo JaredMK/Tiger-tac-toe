@@ -24,7 +24,7 @@ function serve() {
   return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok(srv)));
 }
 
-test('Shape Split: cancel a drag, redraw or confirm a cut; Split It: a hold cut short is a try', { skip: !chromium && !process.env.CI && 'Playwright is not installed (npm i --no-save playwright && npx playwright install chromium)' }, async () => {
+test('Shape Split: cancel a drag, redraw or confirm a cut; Split It: a misclick is let go, a hold cut short is a try', { skip: !chromium && !process.env.CI && 'Playwright is not installed (npm i --no-save playwright && npx playwright install chromium)' }, async () => {
   const browser = await chromium.launch(), srv = await serve();
   try {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
@@ -82,6 +82,14 @@ test('Shape Split: cancel a drag, redraw or confirm a cut; Split It: a hold cut 
     const at = { x: button.x + button.width / 2, y: button.y + button.height / 2 };
     await touch('touchStart', at);
     await p.waitForSelector('.pntbtn.held');
+    await touch('touchMove', { x: at.x, y: 10 });                   // a quick swipe across: a misclick, no try
+    await touch('touchEnd');
+    await p.waitForTimeout(200);
+    assert.equal(await p.evaluate(() => state.moves), 0, 'an obvious misclick (a quick swipe) is no try');
+    assert.equal(await p.evaluate(() => !!document.querySelector('.pntbtn.held')), false, 'the glass is full again');
+    await touch('touchStart', at);
+    await p.waitForSelector('.pntbtn.held');
+    await p.waitForTimeout(650);                                   // the drink has really started
     await touch('touchMove', { x: at.x, y: 10 });
     await touch('touchMove', at);
     await touch('touchEnd');
