@@ -96,6 +96,7 @@
           "steps": "Let your finger slide off the glass in the middle of a hold: it should count as your try. In Shape Split, make a bad cut and choose Redraw. Judge whether both feel fair.",
           "covers": [
             "pint-cut-short-counts",
+            "pint-misclick-no-try",
             "shape-split-cancel-and-confirm"
           ]
         },
@@ -146,7 +147,8 @@
             "lineup-smooth-many-games",
             "lineup-flip-no-pop",
             "flip-card-playtest-visibility",
-            "lineup-coming-soon-card-size"
+            "lineup-coming-soon-card-size",
+            "lineup-sticker-whole"
           ]
         },
         {
@@ -2077,6 +2079,17 @@
             "Walk until the eyes open: no rising rumble or darkening before it; the eyes-open sound still plays.",
             "Set it back to 100: the rumble and the shadow return before the eyes open.",
             "Online at 0: the other phone's replay of a turn plays no rumble either."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "pint-misclick-no-try",
+          "title": "Split It: an obvious misclick is no try",
+          "steps": [
+            "Admin Test play Split It. Tap the glass or the button quickly and let go: nothing is drunk, the glass stays full, still your turn.",
+            "Swipe quickly across the screen over the glass: the same, no try.",
+            "Hold until the drink has clearly started (half a second or more), then slide off the game: it goes in as the try.",
+            "A normal hold and release still works as before."
           ],
           "who": "you"
         }

@@ -102,3 +102,14 @@ test('the miniature: a full glass before any attempt; then the glass as the last
   assert.match(html, /<g class="tpnm X" transform="translate\(30 31\.0\)">/); assert.equal((html.match(/<i class=" on">/g) || []).length, 2);
   assert.doesNotMatch(html, /class="[^"]*\b(back|sq|btn|big)\b/);
 });
+
+test('a misclick is no try: a quick tap or swipe is let go, a hold that has really started counts', () => {
+  assert.equal(V.pintSlip(120), true, 'a quick tap');
+  assert.equal(V.pintSlip(299), true);
+  assert.equal(V.pintSlip(400, 80), true, 'a swipe across the screen');
+  assert.equal(V.pintSlip(400, 10), false, 'a steady hold');
+  assert.equal(V.pintSlip(700, 200), false, 'the drink has really started: cut short, it counts');
+  // Nothing a real try could aim at is drunk by then: the level is always far above the highest mark.
+  const c = R.pintCfg({ type: 'pint', tune: {} });
+  assert.ok(R.pintLevel(c, V.PINT_SLIP.swipe) > c.hi + c.tol);
+});

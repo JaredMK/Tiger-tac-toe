@@ -58,16 +58,22 @@ function label() {                                                 // the button
 }
 function press(pointer = null) {
   const m = live(); if (!m || aim.phase !== 0) return false;
-  aim.phase = 1; aim.pointer = pointer; aim.t0 = performance.now(); aim.tick = 0;
+  aim.phase = 1; aim.pointer = pointer; aim.t0 = performance.now(); aim.tick = 0; aim.at = null; aim.moved = 0;
   SND.play('pnGulp', { rate: 0.9 }); haptic('tap'); label(); go();
   return true;
 }
-// A hold cut short (the finger off the game, the gesture or the app interrupted) still counts: the drink stops
-// where it got to and goes in as the try (Jared, December 2026: no free retry). Only a hold whose square has gone
-// is let go.
+// A misclick is no try (Jared, December 2026): a hold that ends within `PINT_SLIP.ms` of the press, or a finger
+// that swipes `PINT_SLIP.px` from where it pressed within `PINT_SLIP.swipe` ms, is let go and the glass stays full.
+// The drink has barely started by then (under a tenth of the glass), so a real try is never one of these.
+export const PINT_SLIP = { ms: 300, swipe: 500, px: 40 };
+export function pintSlip(held, moved = 0) { return held < PINT_SLIP.ms || (held < PINT_SLIP.swipe && moved >= PINT_SLIP.px); }
+const heldMs = () => performance.now() - aim.t0;
+// A hold cut short (the finger off the game, the gesture or the app interrupted) once the drink has really
+// started still counts: the drink stops where it got to and goes in as the try (no free retry). A misclick,
+// or a hold whose square has gone, is let go.
 function cancelHold() {
   if (aim?.phase !== 1) return;
-  if (live()) { release(); return; }
+  if (live() && !pintSlip(heldMs(), aim.moved || 0)) { release(); return; }
   dropHold();
 }
 function dropHold() {
@@ -79,7 +85,7 @@ function dropHold() {
 }
 function release() {
   if (!aim || aim.phase !== 1) return false;
-  const m = live(); if (!m) { dropHold(); return false; }
+  const m = live(); if (!m || pintSlip(heldMs(), aim.moved || 0)) { dropHold(); return false; }
   aim.lv = r3(pintLevel(pintCfg(m), performance.now() - aim.t0)); aim.phase = 4; aim.t0 = performance.now();
   SND.play('pnStop'); haptic('tap'); label();
   attemptMove({ lv: aim.lv });                                     // (the move may redraw the screen at once and drop the aim: nothing of it is read after)
@@ -92,6 +98,7 @@ function hook() {
   app.addEventListener('pointerdown', e => {
     if (state.screen !== 'mini' || e.button !== 0 || !runInputAt(e.target) || !(e.target.closest && e.target.closest('.pntfield.live, .pntbtn:not(:disabled)'))) return;
     if (!press(e.pointerId)) return;
+    aim.at = [e.clientX, e.clientY]; aim.moved = 0;
     e.preventDefault();
     try { app.setPointerCapture?.(e.pointerId); } catch (e) { /* the window still handles release */ }
     ownPress();
@@ -101,7 +108,11 @@ function hook() {
     const r = app.querySelector('.g-pnt')?.getBoundingClientRect();
     return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
   };
-  window.addEventListener('pointermove', e => { if (holdingPointer(e) && !withinGame(e)) cancelHold(); });
+  window.addEventListener('pointermove', e => {
+    if (!holdingPointer(e)) return;
+    if (aim.at) aim.moved = Math.max(aim.moved || 0, Math.hypot(e.clientX - aim.at[0], e.clientY - aim.at[1]));
+    if (!withinGame(e) || pintSlip(heldMs(), aim.moved)) cancelHold();
+  });
   window.addEventListener('pointerup', e => { if (holdingPointer(e)) { if (withinGame(e)) release(); else cancelHold(); } });
   window.addEventListener('pointercancel', e => { if (holdingPointer(e)) cancelHold(); });
   app.addEventListener('lostpointercapture', e => { if (holdingPointer(e)) cancelHold(); });

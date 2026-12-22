@@ -175,3 +175,4 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Block Drop's junk rows have three gaps each instead of one, set on its admin page (Rules, Gaps in each junk row). Online squares take it from the server with no build; the app's own vs Computer games and the "?" card need the iOS build.
 - Client, needs the iOS build: the Game in progress popup has a close button; a tap outside it closes it too, back to the main menu with the game kept. Test: item `game-in-progress-close`.
 - Client, needs the iOS build: Mystery Face's skin tones are now pink, blue, green and yellow instead of four tans (squares already dealt too), and the question reads Skin colour. Test: item `mystery-face-skin-colours`.
+- Client, needs the iOS build: Split It lets an obvious misclick go (a quick tap or swipe: no try, glass full); a hold cut short once the drink has started still counts. Test: item `pint-misclick-no-try`.
