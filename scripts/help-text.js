@@ -12,7 +12,7 @@ const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..');
 const DOC = 'docs/help-text.md';
 const RATING = 'src/ui/screens/rating-chart.js';
-const GOLFV = 'src/games/golf/view.js', ONBOARD = 'src/ui/onboard.js', LINEUP = 'src/ui/lineup.js', GAMESCORE = 'src/core/games.js', ASK = 'src/ui/acctask.js', EXPLAINER = 'src/ui/explainer.js', ACCOUNT = 'src/ui/screens/account.js', ENVJS = 'src/env.js', SHELL = 'index.html';
+const CLIPTEXT = 'src/ui/cliptext.js', GOLFV = 'src/games/golf/view.js', ONBOARD = 'src/ui/onboard.js', LINEUP = 'src/ui/lineup.js', GAMESCORE = 'src/core/games.js', ASK = 'src/ui/acctask.js', EXPLAINER = 'src/ui/explainer.js', ACCOUNT = 'src/ui/screens/account.js', ENVJS = 'src/env.js', SHELL = 'index.html';
 
 /* ----- reading and writing JS string literals ----- */
 const isQuote = c => c === "'" || c === '"' || c === '`';
@@ -161,6 +161,8 @@ function loadModel(read, oldTypes) {
     }
     const lb = constLit(src, 'lineupBlurb');   // its Game lineup card's back (ui/lineup.js): what it is and how you win
     if (lb) fields.push(fld('Lineup card', site(file, lb), { kind: 'text' }));
+    const cl = new RegExp(`^  ${g}: \\[`, 'm').exec(read(CLIPTEXT));   // its walkthrough's captions (ui/clips.js)
+    if (cl) allLiterals(read(CLIPTEXT), cl.index, lineEnd(read(CLIPTEXT), cl.index)).forEach((l, n) => fields.push(fld(`Walkthrough ${n + 1}`, site(CLIPTEXT, l), { kind: 'text' })));
     const ek = /^export const EXPLAIN_KEYS = \[([^\]]*)\]/m.exec(src);   // settings outside TUNE the explainer fills in (Risky Rolls' target, from config/pig)
     const allowed = new Set([...src.matchAll(/\bk: '(\w+)'/g)].map(m => m[1]).concat(ek ? [...ek[1].matchAll(/'(\w+)'/g)].map(m => m[1]) : []));
     for (const f of fields) for (const s of f.sites) for (const m of siteValue(read, s).matchAll(/\{(\w+)\}/g)) allowed.add(m[1]);

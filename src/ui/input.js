@@ -43,6 +43,7 @@ import {
   RNG, advOpen, app, commit, cpuPlan, cpuTimer, flashReady, menuNote, menuOpen, menuStep, save, setAdvOpen,
   sbx, setCpuPlan, setCpuTimer, setMenuNote, setMenuOpen, setMenuStep, state, zoomedType
 } from './app.js';
+import { clipTap } from './clips.js';
 import { closeExplain, explainT, openExplain, practiceEnd, practiceStart, resetCredits, toggleCredits } from './explainer.js';
 import { fingGo } from './finger.js';
 import { myTurnStop, startFx, tapPop } from './fx.js';
@@ -226,6 +227,7 @@ export function init() {
       return;
     }
     if (act === 'explain') { e.preventDefault(); noteHelp(); openExplain(el.dataset.t); return; }   // (a "?" tapped in a square: counted for its play, net/tracking.js)    // never a move: open over anything, even mid-turn
+    if (act === 'clip-tap') { clipTap(); return; }                                     // the card's walkthrough stopped or started: the card stays
     if (act === 'explain-close') { closeExplain(); return; }
     if (act === 'intro-close') { closeIntro(); return; }
     if (act === 'news-ok') { SND.play('tap'); newsDone(); return; }

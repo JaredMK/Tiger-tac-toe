@@ -18,6 +18,7 @@ import { testBadge, visibleTypes } from '../net/releases.js';
 import { RNG, app, commit, esc, flashTimer, holdTimer, setFlashTimer, setHoldTimer, setMenuOpen, setMenuStep, setSpotTimer, spotTimer, state } from './app.js';
 import { CHEV, ICONS, gameIcon, toon } from './art.js';
 import { hashSvg } from './hash.js';
+import { clipHtml, clipMount, clipStop } from './clips.js';
 import { burstSvg, fxAt, fxAttr, startFx } from './fx.js';
 import { render } from './render.js';
 import { repStop } from './replay.js';
@@ -87,13 +88,16 @@ const exList = t => { const l = GAMES[t] && GAMES[t].meta.explainerList; if (!l)
 export let explainT = null;                          // the mini-game whose explainer is open
 export const qBtn = (t, cls) => `<button class="qbtn${cls ? ' ' + cls : ''}" data-act="explain" data-t="${t}" aria-label="How to play ${explainOf(t).name}">${cls === 'sm' ? '<i>?</i>' : '?'}</button>`;   // the small one: a 26px sticker in a 40px tap target
 const CAT_LABEL = { luck: 'More luck', skill: 'More skill', brain: 'More brain' };   // a game's kind (meta.js category), at the top of its "?"
+// The game's walkthrough (ui/clips.js), where its film shows the game this card explains: never a Race square's or, for Sea
+// Battle, the classic sea's (its film is the shared grid).
+const clipFor = t => (GAMES[t] && !scNow() && (t === 'bs' ? altExplainer(t) : !raceNow(t)) ? clipHtml(t) : '');
 export function renderExplain() {
   const x = explainT && explainOf(explainT);
   if (!x) return '';
   return `<div class="explain" data-act="explain-close" role="dialog" aria-modal="true" aria-label="How to play ${x.name}"${fxAttr(fxAt('explain', explainT))}><div class="excard">
     <p class="excat">${GAMES[explainT] && CAT_LABEL[GAMES[explainT].meta.category] || '&nbsp;'}</p>
     <h2>${gameIcon(explainT, explainT === 'timer' ? CLOCK_ICON : explainT === 'superchaos' || explainT === 'mode' ? SC_ICON : null)}<span>${x.name}</span></h2>
-    ${x.text ? `<p class="exline wide"><span>${x.text}</span></p>` : x.lines ? x.lines.map(([k, v]) => `<p class="exline wide"><b>${k}</b><span>${v}</span></p>`).join('') : `<p class="exline play"><b>Play</b><span>${x.play}</span></p>
+    ${clipFor(explainT)}${x.text ? `<p class="exline wide"><span>${x.text}</span></p>` : x.lines ? x.lines.map(([k, v]) => `<p class="exline wide"><b>${k}</b><span>${v}</span></p>`).join('') : `<p class="exline play"><b>Play</b><span>${x.play}</span></p>
     <p class="exline win"><b>Win</b><span>${x.win}</span></p>${exList(explainT)}`}
     ${practiceOffered(explainT) ? `<button class="btn practice" data-act="practice" data-t="${explainT}">Practice</button>` : ''}
     <small>Tap anywhere to close</small></div></div>`;
@@ -242,6 +246,7 @@ export function openExplain(t) {
   explainT = t;
   startFx('explain', t);
   app.insertAdjacentHTML('beforeend', renderExplain());
+  clipMount();
   scheduleCpu();
 }
 export function closeExplain(quiet) {
@@ -249,6 +254,7 @@ export function closeExplain(quiet) {
   if (el) el.remove();
   if (!explainT) return;
   explainT = null;
+  clipStop();
   if (!quiet) scheduleCpu();
 }
 // How to Play (Comic Chaos, calm): the three core rules as three drawn comic panels (information: flat frames, no
