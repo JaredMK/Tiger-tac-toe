@@ -554,6 +554,25 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .exline > span { font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; font-size: 17px; }
 .excard .btn.practice { width: calc(100% - 10px); height: 54px; font-size: 24px !important; }
 .excard small { font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; color: var(--ink); }
+/* the card's walkthrough (ui/clips.js): the film in an ink frame, giving way in height so the card fits a short phone, over
+   its numbered captions, one at a time in a box as tall as the longest */
+.clip { flex: 0 1 auto; min-height: 236px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.excard:has(.clip) > :not(.clip) { flex: none; }
+@media (max-height: 700px) {
+  .excard:has(.clip) { padding: 12px 14px 8px; gap: 8px; }
+  .excard:has(.clip) h2 { padding-top: 0; } .excard:has(.clip) h2 > span { font-size: 26px; } .excard:has(.clip) h2 .gic { width: 34px; height: 34px; } .excard:has(.clip) h2 .gic > svg { width: 20px; height: 20px; }
+  .excard:has(.clip) .exline > span { font-size: 15.5px; line-height: 1.22; }
+  .excard:has(.clip) .btn.practice { height: 46px; }
+}
+.clipv { flex: 0 1 330px; min-height: 0; aspect-ratio: var(--cr); max-width: 100%; position: relative; padding: 0; border: 3px solid var(--ink); background: var(--paper) center / 100% 100% no-repeat; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.clipv video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.clipgo { display: none; position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; background: var(--ink); border-radius: 50%; }
+.clipgo::before { content: ''; position: absolute; left: 25px; top: 18px; border: solid transparent; border-width: 16px 0 16px 26px; border-left-color: #fff; }
+.clip.still .clipgo { display: block; }
+.clipcaps { flex: none; width: 100%; margin: 0; padding: 0; list-style: none; display: grid; }
+.clipcaps li { grid-area: 1 / 1; visibility: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 17px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); min-height: 28px; }
+.clipcaps li.on { visibility: visible; }
+.clipcaps b { flex: none; width: 26px; height: 26px; display: grid; place-items: center; background: var(--ink); color: #fff; border-radius: 50%; font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; padding-top: 1px; }
 
 /* the Same phone players' cards and the host's names: flat (information round its controls), an ink frame, no shadow */
 .cc .slot { border: 2.5px solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }

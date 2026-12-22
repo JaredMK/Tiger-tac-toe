@@ -11,6 +11,7 @@ import { devError, devWatch } from '../net/tracking.js';
 import { app, entering, esc, lastView, menuOpen, setEntering, setLastView, setMenuOpen, state } from './app.js';
 import { fitBoardKey, renderBoard, reviewSquares } from './board.js';
 import { scJointFrame, scPopup, scShown } from './chaos.js';
+import { clipMount } from './clips.js';
 import { closeExplain, explainT, renderExplain, renderHowTo, renderPracticeEnd } from './explainer.js';
 import { renderSettings } from './settings.js';
 import { fingPaint } from './finger.js';
@@ -113,6 +114,7 @@ function renderNow() {
     fresh.innerHTML = html;
     graft(app, fresh, boards.map(([sel, old]) => [old, fresh.querySelector(sel), sel]).filter(([old, now, sel]) => now && (PATCH_BOARDS.has(sel) || sameShape(old, now)) && sameChain(old, now, app, fresh)).map(([old, now, sel]) => { if (PATCH_BOARDS.has(sel)) patched.add(old); return [old, now]; }));
   }
+  if (explainT) clipMount();                                   // the "?" card's walkthrough goes on in the card drawn afresh
   swapRun(sp);
   zoomRun(zp);                                                // the zoom starts (or, on a redraw part way through, carries on: never starts again)
   const keptEls = [];
