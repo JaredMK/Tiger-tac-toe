@@ -39,13 +39,14 @@
         {
           "id": "your-block-drop",
           "title": "Block Drop battle",
-          "steps": "Play a full square. Judge the board size, 3 pieces a turn, Hold, and the two junk rows you send for each cleared line.",
+          "steps": "Play a full square. Judge the row of five controls (Hold, left, turn, right, Drop), the board size, 3 pieces a turn, and the two junk rows you send for each cleared line.",
           "covers": [
             "block-drop-battle-tuned",
             "block-drop-larger-board",
             "block-drop-larger-opponent-board",
             "block-drop-double-junk",
-            "block-drop-hold-piece"
+            "block-drop-hold-piece",
+            "block-drop-controls-row"
           ]
         },
         {
@@ -719,6 +720,12 @@
             "Play a whole square: it should usually take 3 to 6 of your turns.",
             "Check the board, Hold, Next, End turn and Drop all fit with no scrolling on your iPhone."
           ],
+          "who": "you"
+        },
+        {
+          "id": "block-drop-controls-row",
+          "title": "Block Drop: one row of equal controls, Hold included",
+          "steps": "Open Block Drop on your turn. Under the board are five buttons of the same size: Hold, left, turn, right, Drop. Tap Hold: the piece in hand goes onto the button, and a second tap before you drop does nothing. Check nothing touches the frame's edge or scrolls.",
           "who": "you"
         },
         {

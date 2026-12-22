@@ -357,3 +357,5 @@ Caching (audited November 2026): no service worker, no `server.url` and no live-
 - All current games were released on staging at Jared’s request via a one-shot exact-staging-project release set. Production’s defaults remain unchanged. Later Admin release edits are not reapplied, new games still default Admin-only, and normal client/mode gates remain.
 
 - Block Drop’s opponent rail keeps the name, larger aspect-correct board and label tightly grouped without shrinking the player board or hiding Hold/Next/End turn. Mystery Face v2 keeps broad question categories as text but illustrates specific trait choices using the same face artwork, with accessible names and unchanged question payloads.
+
+- Block Drop's battle controls (December 2026, Jared: Drop was far bigger than the arrows and Hold sat off in the rail) are one row of equal buttons under the board: Hold (with the held piece on it), left, turn, right, Drop. Hold is no longer in the rail, which keeps In hand, Next and End turn. View only. `tests/flows/block-drop-opponent-size.test.mjs`.
