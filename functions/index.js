@@ -2652,7 +2652,7 @@ async function withDailyFriend(a, b, work) {
   }
   if (!took?.committed) return { ok: false, reason: 'busy' };
   try { return await work(); }
-  finally { await ref.transaction(cur => cur?.token === token ? null : undefined, undefined, false); }
+  finally { await ref.transaction(cur => cur === null ? null : cur.token === token ? null : undefined, undefined, false); }   // (null: a first guess from an empty cache; undefined there would leave the lock on for its whole lease)
 }
 // A tap on Rematch authorizes accepting this friend's invitation. Ordinary challenge sends still wait for Accept.
 exports.dailyRematch = onCall(HOT, async req => {

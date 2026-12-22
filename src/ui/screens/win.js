@@ -8,7 +8,7 @@ import { daily, dailyAck, isDailyMatch } from '../../net/daily.js';
 import { dailyPending } from '../../net/social.js';
 import { lobby, room } from '../../net/room.js';
 import { N, esc, save, state, isYou } from '../app.js';
-import { toonT } from '../art.js';
+import { toonFit, toonT } from '../art.js';
 import { RATINGS_ENABLED } from '../config.js';
 import { record, signed } from './profile.js';
 import { netBar } from '../turnbar.js';
@@ -164,7 +164,7 @@ function celebrate(list) {
 }
 // The board as it ended, on a flat white card (information), the line it was won by lit.
 function boardCard(lineCells) {
-  const final = state.squares.map((s, i) => `<i class="${s.owner || ''}${lineCells && lineCells.includes(i) ? ' hl' : ''}">${s.owner ? toonT(s.owner) : ''}</i>`).join('');
+  const final = state.squares.map((s, i) => `<i class="${s.owner || ''}${lineCells && lineCells.includes(i) ? ' hl' : ''}">${s.owner ? `${toonFit(s.owner)}<b class="sr">${esc(s.owner)}</b>` : ''}</i>`).join('');
   return `<div class="endboard ccpunch"><div class="final" aria-hidden="true">${final}${hashSvg('hash', 10)}</div></div>`;
 }
 // How many squares each side ended with, from the winner's side (a draw: X first).

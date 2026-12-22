@@ -158,14 +158,17 @@ for (const pass of PASSES) for (const mode of ['cpu', 'same']) {
 // ---- online (a friend match: this phone X, the other player O on the server): this phone's claims and the replayed ones ----
 // The server here is the engine on the record, as the move function runs it (core/records.js applyOnlineMove): a call's
 // answer and the record's arrival (net/matchmaking.js onGameValue) come in either order, as they do live.
+let matchNo = 0;
+const luck = (type, n, seq) => lcg(type === 'chase' ? n + 31 * seq : n);   // the server's draws, the same every move; Chase Around's pair must differ, or two cards alone go round for ever
 function onlineMatch(type, seed, timer) {
+  const gid = 'g-' + type + '-' + (++matchNo);                    // (a match of its own: the page refuses an older record of the same match, so one game alone could not be played twice)
   const rng = lcg(seed), games = Object.fromEntries(G.TYPES.map(g => [g, g === type]));
   let rec = E.newOnlineMatch({ names: { X: 'Ann', O: 'Bo' }, games, timer: timer || 0 }, rng, 'm-' + type, Date.now());
   if (!rec || !rec.state.squares.every(q => q.mini.type === type)) return null;
   rec = JSON.parse(JSON.stringify(rec));
   E.armClock(rec.state, [], Date.now());
   const pub = () => ({ players: { X: { name: 'Ann' }, O: { name: 'Bo' } }, state: JSON.stringify(rec.state), timer: timer || 0, mode: 'friend', status: 'playing' });
-  state.online = { kind: 'mm', game: 'g-' + type, me: 'X', joined: true, matchId: null, shownSeq: null, room: 'ABCDE', code: 'ABCDE', role: 'host', introFor: 'g-' + type };
+  state.online = { kind: 'mm', game: gid, me: 'X', joined: true, matchId: null, shownSeq: null, room: 'ABCDE', code: 'ABCDE', role: 'host', introFor: gid };
   Object.assign(state, { sc: null, cpu: null, practice: null, flash: null, done: null, spot: null, winner: null, stats: null, lock: null, stamp: null, drawStamp: null, screen: 'board', zoom: null });
   state.setup.names = { X: 'Ann', O: 'Bo' };
   R.setPresentingSeq(null); R.setMoveWait(null); R.setPendingRoom(null); M.setPredicted(null); RP.repStop(); P.physDrop(true);
@@ -185,7 +188,7 @@ function onlineMatch(type, seed, timer) {
     if (d.kind === 'open') return server('X', r => E.applyOnlineOpen(r, 'X', d.square));
     if (d.kind === 'pick') return server('X', r => E.applyOnlinePick(r, 'X', d.square, d.card));
     if (d.kind === 'reveal') return server('X', r => E.applyOnlineReveal(r, 'X', d.square));
-    return server('X', r => E.applyOnlineMove(r, 'X', d.square, d.move, lcg(5), { rep: d.rep }));
+    return server('X', r => E.applyOnlineMove(r, 'X', d.square, d.move, luck(type, 5, r.state.seq), { rep: d.rep }));
   });
   MM.onGameValue(pub());
   return { get rec() { return rec; }, pub, server };
@@ -217,7 +220,7 @@ async function playOnlineUntilClaim(type, seed, timer) {
       const st2 = S.rec.state, mv = pickMove(st2, 'O', moves, E.fullState(S.rec));
       if (!mv) return { skipped: 'no move for O' };
       const seqO = S.rec.state.seq;
-      let ans = null; S.server('O', r => E.applyOnlineMove(r, 'O', mv.i, mv.m, lcg(9), {})).then(a => { ans = a; });   // (answered on the test's clock)
+      let ans = null; S.server('O', r => E.applyOnlineMove(r, 'O', mv.i, mv.m, luck(type, 9, r.state.seq), {})).then(a => { ans = a; });   // (answered on the test's clock)
       advance(200); await flush();
       if (!ans) return { stuck: 'O\'s move never answered' };
       if (!ans.ok) return { skipped: `O's move refused (${ans.reason}: ${JSON.stringify(mv.m).slice(0, 40)})` };

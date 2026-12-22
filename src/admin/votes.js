@@ -114,7 +114,7 @@ export function votesPage(data, o) {
   const note = k => (msg[k] ? `<p class="note ${msg[k].ok ? 'good' : 'bad'}">${esc(msg[k].text)}</p>` : '');
   const dsel = (id, v) => `<select id="${id}">${VOTE_DAYS.map((d, i) => `<option value="${i}"${i === v ? ' selected' : ''}>${d}</option>`).join('')}</select>`;
   const hsel = (id, v) => `<select id="${id}">${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === v ? ' selected' : ''}>${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}</option>`).join('')}</select>`;
-  const sched = `<div class="card ctl" id="voteSched"><h2>Schedule</h2>
+  const sched = `<div class="card ctl" id="voteSched"><h2>Vote schedule</h2>
     <p class="note">Each week's vote opens Monday 12 AM and closes at the time below; the winners go live at the first live time after the close. New York time. Now: closes ${esc(dayHour(s.close))}, goes live ${esc(dayHour(s.live))}.</p>
     <div class="fields"><label>Voting closes ${dsel('vsCd', s.close.d)} ${hsel('vsCh', s.close.h)}</label><label>Winners go live ${dsel('vsLd', s.live.d)} ${hsel('vsLh', s.live.h)}</label><button class="btn" data-act="vsched">Save schedule</button></div>${note('sched')}
     <p class="note dim">Players: everyone sees both votes and the counts; only premium members playtest and vote. A level count is settled by a coin toss. At the close the winner coming in is marked Coming soon and the one leaving Leaving soon; at go-live one is released and the other taken out.</p></div>`;

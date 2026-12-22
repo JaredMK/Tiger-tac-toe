@@ -91,7 +91,7 @@ Walkthrough 3: Complete a line on your card first.
 
 ## Block Drop [blocks]
 Category: More brain
-Play: You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with a gap in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop.
+Play: You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with {gapText} in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop.
 Win: Push the other player above the top of their board. If your own piece cannot fit, you lose the square.
 Lineup card: Clear rows to send junk to the other stack. Push their blocks above the top to win.
 
@@ -155,6 +155,12 @@ Lineup card: Fling boulders with your catapult at the other castle. Smash its cr
 Walkthrough 1: Drag back anywhere to aim your catapult. Further is stronger.
 Walkthrough 2: Let go to fling a boulder at the other castle.
 Walkthrough 3: Smash the crystal inside to win.
+
+## Chase Around [chase]
+Category: More brain
+Play: You are chasing each other round one track. On your turn, draw two cards and play one. Its three numbers are how far you run the 1st, 2nd and 3rd time you play that card. Minus runs you backwards.
+Win: Land on or pass the other player.{trapText} Back into them and you lose.
+Lineup card: Chase each other round one track. Draw two cards, play one, and be the first to catch the other.
 
 ## Chopper [chopper]
 Category: More skill

@@ -67,6 +67,8 @@ export function topFriends(friends) {
   const games = new Map(((st && (st.oppsAll || st.opps)) || []).map(r => [r.uid, r.games || 0]));
   return friends.slice().sort((a, b) => (games.get(b.uid) || 0) - (games.get(a.uid) || 0)).slice(0, 3);
 }
+// Challenge a friend (December 2026, Jared: the page was confusing): the games to draw from, the friends, a username
+// search, then one way to invite someone new (the share sheet, else copied: net/room.js shareRoom); yellow is Challenge's alone.
 export function renderFriend() {
   const t = now();
   let top;
@@ -85,13 +87,13 @@ export function renderFriend() {
     const friends = friendList();
     const ok = pickOk();
     const fr = topFriends(friends);
-    top = `<div class="sosec"><h3 class="hh"><span>Find someone else</span></h3><p class="sohint">Search by username to challenge someone outside your friends list.</p><label class="sosearch"><span class="sr">Find someone outside your friends list</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Enter their username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
+    top = `<div class="sopick">${friendGamesRow()}<i class="pickwarn" role="status">${ok ? '' : pickLine}</i></div>
+      ${fr.length ? `<div class="sosec sofr"><h3 class="mkh">Friends</h3><div class="solist">${fr.map(f => row(f.uid, f.name, chBtn(f.uid, f.name, 'Challenge'))).join('')}</div></div>` : ''}
+      <div class="sosec"><h3 class="mkh">Search by username</h3><label class="sosearch"><span class="sr">Search for a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Enter their username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
       <div class="sores" aria-live="polite">${res}</div></div>
-      ${fr.length ? `<div class="sosec sofr"><h3 class="hh"><span>Friends</span></h3><div class="solist">${fr.map(f => row(f.uid, f.name, chBtn(f.uid, f.name, 'Challenge'))).join('')}</div></div>` : ''}
-      <div class="sosec soinv"><h3 class="hh"><span>Or invite with a code</span></h3><div class="soinvb">${pill('host-share', 'Share code', ok ? '' : ' disabled', 'go needpick')}${pill('host-copy', 'Copy invite', ok ? '' : ' disabled', 'needpick')}</div></div>
+      <div class="sosec soinv">${pill('host-share', 'Invite someone new', ok ? '' : ' disabled', 'needpick mkinv')}<p class="sohint mkc">Sends them a link and a code</p></div>
       ${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}
-      ${sentRows.length ? `<h3 class="hh"><span>Sent</span></h3><div class="solist sosentl">${sentRows.join('')}</div>` : ''}
-      <div class="sopick">${friendGamesRow()}<i class="pickwarn" role="status">${ok ? '' : pickLine}</i></div>`;
+      ${sentRows.length ? `<div class="sosec"><h3 class="mkh">Sent</h3><div class="solist sosentl">${sentRows.join('')}</div></div>` : ''}`;
   }
   return `<main class="scr setup friend-scr cc calm">
     <div class="bar">${back('human-go', 'Back', 'Back to Play Human')}<div class="ttl"><b>Challenge a friend</b></div></div>

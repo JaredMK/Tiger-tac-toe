@@ -35,10 +35,11 @@ export function renderJoinAsk() {
     <div class="row"><button class="btn" data-act="ask-stay">Stay</button><button class="btn go" data-act="ask-leave">Leave &amp; Join</button></div></div></div>`;
 }
 // "Start a new game?" (ui/input.js guardNew): a saved local match is lost by starting another. Keep playing, the default and
-// the big button, goes back into it; Start new gives it up. A flat ink-framed card like the other dialogs.
+// the big button, goes back into it; Start new gives it up; the × (or a tap outside the card, or Escape) only closes the
+// question, the saved match still held and the screen under it as it was. A flat ink-framed card like the other dialogs.
 export function renderNewAsk() {
   if (!newAsk) return '';
-  return `<div class="flash pause ask newask" role="dialog" aria-modal="true" aria-label="Game in progress"><div class="card"><h2>Game in progress</h2>
+  return `<div class="flash pause ask newask" role="dialog" aria-modal="true" aria-label="Game in progress"><div class="card"><button class="askx" data-act="new-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button><h2>Game in progress</h2>
     <p>You have a game against the computer going. Continue it, or start a new game? (A new game ends that one.)</p>
     <div class="row"><button class="btn go" data-act="new-keep" autofocus>Continue</button><button class="btn" data-act="new-start">New game</button></div></div></div>`;
 }

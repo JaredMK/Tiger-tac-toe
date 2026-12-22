@@ -80,7 +80,7 @@ const { RACE_TYPES } = await import('../../src/core/race.js');
 function mockDb(seed = {}) {
   const store = Object.assign({}, seed), writes = [], versions = [];   // (versions: the settings-version writes, kept apart: config/versions and config/versionLog)
   const put = (p, v) => { (/^config\/version/.test(p) ? versions : writes).push([p, v]); if (v === null) delete store[p]; else store[p] = v; };
-  const dbM = { ref: (db, p) => p, set: async (p, v) => put(p, v), get: async p => ({ val: () => (p in store ? store[p] : null) }), query: p => p, orderByChild: () => null, limitToLast: () => null, startAt: () => null,
+  const dbM = { ref: (db, p) => p, onValue: () => () => {}, set: async (p, v) => put(p, v), get: async p => ({ val: () => (p in store ? store[p] : null) }), query: p => p, orderByChild: () => null, limitToLast: () => null, startAt: () => null,
     runTransaction: async (p, fn) => { const v = fn(p in store ? store[p] : null); put(p, v); return { committed: true, snapshot: { val: () => v } }; } };
   return { fb: { dbM, db: null, fnM: {}, fns: null }, writes, store, versions };
 }
@@ -88,7 +88,7 @@ const ctl0 = () => ({ config: {}, secretsSet: {}, bots: {}, botStats: {}, alertS
 const draw = hash => { location.hash = hash; app.edits = []; A.draw(); return app.innerHTML; };
 const btn = t => ({ dataset: { tunereset: t }, tagName: 'BUTTON', disabled: false, closest: () => null, insertAdjacentElement() {} });
 
-test('the Games list: every mini-game once, alphabetical, with its icon, category, release badges, the Race badge and the changed marker, under the comparison table; Platforms and Pace are on Settings', () => {
+test('the Games list: every mini-game once, alphabetical, with its icon, category, release badges, the Race badge and the changed marker, with a status filter; the numbers and the settings are on their own pages', () => {
   A.ready();
   A.ctl = Object.assign(ctl0(), { tune: { wordle: { mode: 'race' }, pig: { target: 60 } }, releases: { hex: true, pig: false, platform: { ios: { c4: false } } }, pigCfg: { sides: 6, target: 51 }, clients: { ios: '1.2.0' } });
   const html = draw('#games');
@@ -110,17 +110,24 @@ test('the Games list: every mini-game once, alphabetical, with its icon, categor
   assert.doesNotMatch(row('hangman'), /badge race/, 'a race game in Shared: no badge');
   assert.doesNotMatch(row('ttt'), /badge race/);
   assert.doesNotMatch(html, /id="clientsCard"|id="scCard"|id="animCard"/, 'nothing that is not a game\'s on the Games page');
-  assert.ok(html.indexOf('id="compareCard"') > 0 && html.indexOf('id="compareCard"') < html.indexOf('id="gamesCard"'), 'the comparison table above the list');
-  assert.match(html, /href="#votes\/lineup">Lineup history/);
-  assert.match(html, /href="#votes\/lineup\/ballots">Ballot history/);
-  assert.match(html, /data-gf="version"/, 'the settings-version filter');
+  assert.doesNotMatch(html, /id="compareCard"|id="qualityCard"|data-gf=/, 'the numbers are on Game stats');
+  assert.deepEqual([...html.matchAll(/data-gshow="(\w+)" aria-pressed="(\w+)"/g)].map(m => m[1] + ':' + m[2]), ['all:true', 'released:false', 'testing:false', 'depri:false'], 'the status filter');
+  const stats = draw('#gamestats');
+  assert.ok(stats.indexOf('id="qualityCard"') > 0 && stats.indexOf('id="qualityCard"') < stats.indexOf('id="compareCard"'), 'the games\' numbers');
+  assert.match(stats, /data-gf="version"/, 'the settings-version filter');
+  const votes = draw('#votes');
+  assert.match(votes, /href="#votes\/lineup">Lineup history/); assert.match(votes, /href="#votes\/lineup\/ballots">Ballot history/);
   assert.doesNotMatch(html, /Mini-game Settings|href="#releases/, 'no trace of the old pages');
-  const set = draw('#settings');
-  assert.match(set, /id="clientsCard"/, 'the Clients card'); assert.match(set, /data-clientmin="ios" value="1.2.0"/);
-  assert.match(set, /id="scCard"[\s\S]*data-rel="superchaos"/, 'the Super Chaos switch'); assert.match(set, /SUPER_CHAOS_ENABLED/);
-  assert.match(set, /id="animCard"><h2>Pace<\/h2>/, 'the Pace card (the Animation figures)');
-  for (const id of ['timerCard', 'findCard', 'botsCard', 'aiCard', 'alertsCard', 'templatesCard', 'ownerCard']) assert.match(set, new RegExp(`id="${id}"`), id);
-  assert.doesNotMatch(set, /class="grow"/, 'no game on Settings');
+  const access = draw('#access');
+  assert.match(access, /id="clientsCard"/, 'the Clients card'); assert.match(access, /data-clientmin="ios" value="1.2.0"/); assert.match(access, /id="ownerCard"/);
+  const rules = draw('#rules');
+  assert.match(rules, /id="scCard"[\s\S]*data-rel="superchaos"/, 'the Super Chaos switch'); assert.match(rules, /SUPER_CHAOS_ENABLED/);
+  assert.match(rules, /id="animCard"><h2>Pace<\/h2>/, 'the Pace card (the Animation figures)');
+  for (const [page, ids] of Object.entries({ rules: ['timerCard', 'findCard', 'templatesCard'], computer: ['aiCard', 'botsCard'], alerts: ['alertsCard'], news: ['newsCard'], chat: ['chatCard', 'chatEmojiCard'], leaderboard: ['lbCard'], premium: ['premCard'] })) {
+    const at = draw('#' + page);
+    for (const id of ids) assert.match(at, new RegExp(`id="${id}"`), `${page}: ${id}`);
+    assert.doesNotMatch(at, /class="grow"/, 'no game there');
+  }
 });
 test('the tuning card\'s stored values count as changed', () => {
   A.ctl = Object.assign(ctl0(), { pigCfg: { sides: 6, target: 51 } });
@@ -136,7 +143,7 @@ test("What's new previews layouts locally, then publishes only an explicitly sel
   A.ready();
   A.ctl = ctl0();
   A.fb = null;
-  const html = draw('#settings');
+  const html = draw('#news');
   assert.match(html, /<option value="text">Plain text<\/option>/);
   assert.doesNotMatch(html, /id="newsGame"|id="newsPreviewFor"/);
   const fields = new Map(['newsTitle', 'newsBody', 'newsPush', 'newsLayoutFields', 'newsPreview'].map(id => [id, { id, value: '' }]));
@@ -232,12 +239,12 @@ test("What's new previews layouts locally, then publishes only an explicitly sel
     globalThis.confirm = confirm;
   }
 });
-test('one bar of sections on every page: Overview, Players, Matches, Games, Growth, Health, Settings; no page is the old menu', () => {
+test('one menu of sections on every page, in four groups', () => {
   A.ctl = ctl0();
-  for (const h of ['', '#overview', '#players', '#matches', '#games', '#games/ttt', '#growth', '#health', '#settings']) {
+  for (const h of ['', '#overview', '#players', '#matches', '#games', '#gamestats', '#games/ttt', '#growth', '#health', '#news', '#rules', '#access']) {
     const html = draw(h);
     assert.deepEqual([...html.matchAll(/<nav class="nav"[\s\S]*?<\/nav>/g)].length, 1, h);
-    assert.deepEqual([...html.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0].matchAll(/href="#(\w+)"/g)].map(m => m[1]), ['overview', 'players', 'matches', 'games', 'growth', 'health', 'settings', 'votes', 'text', 'envs'], h);
+    assert.deepEqual([...html.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0].matchAll(/href="#(\w+)"/g)].map(m => m[1]), ['overview', 'players', 'matches', 'gamestats', 'growth', 'health', 'games', 'votes', 'text', 'news', 'chat', 'leaderboard', 'premium', 'rules', 'computer', 'alerts', 'access', 'envs'], h);
   }
   assert.match(draw(''), /href="#overview" aria-current="page"/, 'no hash: the Overview');
   assert.match(draw('#games/ttt'), /href="#games" aria-current="page"/);
@@ -342,12 +349,12 @@ test('Red Light Green Light starts in Testing and its presets change the race wi
   } finally { app.querySelectorAll = select; A.fb = null; }
 });
 
-test('the old hashes open where their content went: #settings/<type> and #releases to Games, Playtesters to Players, Stats and Balance to Games, Bots, Devices and Staging Access to Settings', () => {
+test('the old hashes open where their content went: #settings/<type> and #releases to Games, Playtesters to Players, Stats and Balance to Game stats, Settings to Match rules, Bots to Computer, Devices to Access & devices', () => {
   A.ctl = ctl0();
   replaced.length = 0;
-  location.hash = '#settings'; assert.deepEqual(A.route(), ['settings']); assert.deepEqual(replaced, [], 'Settings is a page of its own now');
+  location.hash = '#settings'; assert.deepEqual(A.route(), ['rules']);
   location.hash = '#settings/pig'; assert.deepEqual(A.route(), ['games', 'pig']); assert.equal(replaced.at(-1), '#games/pig');
-  for (const [from, to] of [['releases', 'games'], ['playtest', 'players'], ['stats', 'games'], ['balance', 'games'], ['bots', 'settings'], ['devices', 'settings'], ['access', 'settings']]) {
+  for (const [from, to] of [['releases', 'games'], ['playtest', 'players'], ['stats', 'gamestats'], ['balance', 'gamestats'], ['bots', 'computer'], ['devices', 'access']]) {
     location.hash = '#' + from; assert.deepEqual(A.route(), [to], from); assert.equal(replaced.at(-1), '#' + to);
   }
   location.hash = '#nonsense'; assert.deepEqual(A.route(), ['overview']);
@@ -424,7 +431,7 @@ const kpiOf = (html, id) => { const m = html.match(new RegExp(`data-metric="${id
 test('a game\'s numbers are on its own page, by settings version, and in the comparison table: the same figures; its version card', () => {
   A.ctl = Object.assign(ctl0(), { releases: { ttt: true, pig: true }, versions: { ttt: 2 }, versionLog: { ttt: { v2: { at: Date.parse('2026-11-16'), by: 'admin@x', ch: {} } } } });
   seedWorld(); A.setFilter('version', 'current'); A.setFilter('mine', false);
-  const list = draw('#games'), cmp = list.slice(list.indexOf('id="compareCard"'));
+  const list = draw('#gamestats'), cmp = list.slice(list.indexOf('id="compareCard"'));
   assert.ok(list.indexOf('id="qualityCard"') > 0 && list.indexOf('id="qualityCard"') < list.indexOf('id="compareCard"'), 'the games\' quality first (December 2026), then the comparison');
   assert.match(list, /data-gf="opp"[\s\S]*?The computer[\s\S]*?data-gf="pos"[\s\S]*?Corners/, 'its own filters: the opponent type and the board position');
   assert.match(list, /id="qualityCard"[\s\S]*?Excluded %[\s\S]*?Never played %[\s\S]*?Not finished %[\s\S]*?Human beats AI %[\s\S]*?Avg pick order[\s\S]*?Help taps \/ play[\s\S]*?Rematch %/);
@@ -444,7 +451,7 @@ test('a game\'s numbers are on its own page, by settings version, and in the com
 
 test('Include my devices: off by default, on every stats page, remembered; every number takes my devices in or leaves them out together', () => {
   A.ctl = ctl0(); seedWorld();
-  for (const h of ['#overview', '#players', '#matches', '#games', '#growth', '#health']) assert.match(draw(h), /<input type="checkbox" data-gf="mine">/, h + ': the switch, off');
+  for (const h of ['#overview', '#players', '#matches', '#gamestats', '#growth', '#health']) assert.match(draw(h), /<input type="checkbox" data-gf="mine">/, h + ': the switch, off');
   assert.equal(kpiOf(draw('#overview'), 'active'), '3'); assert.equal(kpiOf(draw('#players'), 'active'), '3', 'the same number on its detail page');
   assert.equal(kpiOf(draw('#overview'), 'finished'), kpiOf(draw('#matches'), 'finished'));
   A.setFilter('mine', true);
@@ -456,7 +463,7 @@ test('Include my devices: off by default, on every stats page, remembered; every
   A.setFilter('platform', 'all'); A.setFilter('mine', false);
 });
 
-test('Players: people and their devices together; a person\'s page has their devices (nickname, Excluded), matches, sessions and games; Settings lists my devices and the owner link', async () => {
+test('Players: people and their devices together; a person\'s page has their devices (nickname, Excluded), matches, sessions and games; Access & devices lists my devices and the owner link', async () => {
   A.ctl = ctl0(); const m = mockDb(); A.fb = m.fb; seedWorld();
   let html = draw('#players');
   for (const h of ['Player', 'Type', 'Username', 'Nickname', 'Devices', 'Device IDs', 'Platform', 'Source', 'First seen', 'Last seen', 'Sessions', 'Matches', 'Record', 'Excluded']) assert.match(html, new RegExp(`data-k="[a-z]+">${h}</button>`), h);
@@ -469,7 +476,7 @@ test('Players: people and their devices together; a person\'s page has their dev
   assert.match(html, /data-go="#matches\/l_d1"/, 'their match, a link to it');
   html = draw('#players/' + encodeURIComponent('u:u1'));
   assert.match(html, new RegExp(`data-devex="${W.H('b')}" aria`), 'a player\'s device: counted'); assert.match(html, /tiktok/, 'the source tag');
-  const set = draw('#settings');
+  const set = draw('#access');
   assert.match(set, /\?owner=abcdefghijklmnopqrstuvwx/, 'the owner link'); assert.match(set, /id="exId"/);
   assert.match(set, /<code>dddddddd<\/code>[\s\S]*?jarhad/, 'an excluded device, and who it is');
   await A.metaPut(W.H('b'), { nick: "Sam's phone" });
@@ -587,7 +594,7 @@ test('a game\'s Lineup card: luck or skill and the format, its meta.js the defau
   await A.saveLineup('coins', { dataset: { lureset: 'coins' }, tagName: 'BUTTON', disabled: false, closest: () => null, insertAdjacentElement() {} }, true);
   assert.deepEqual(db.writes.pop(), ['config/lineup/coins', { blurb: 'Words from Game text.' }], 'Reset: the meter and the tag back, the words kept');
 });
-test('Remove from rotation: a date everywhere and one for iOS on a game\'s Release card, saved to releases/retire and cleared; badges and the Scheduled removals list on Games', async () => {
+test('Remove from rotation: a date everywhere and one for iOS on a game\'s Release card, saved to releases/retire and cleared; badges and the Scheduled removals list on Schedule & votes', async () => {
   await A.loadMetas();
   const db = mockDb(); A.fb = db.fb;
   A.ctl = Object.assign(ctl0(), { releases: { retire: { all: { war: '2020-01-02' }, ios: { claw: '2999-03-04' } } } });
@@ -596,8 +603,8 @@ test('Remove from rotation: a date everywhere and one for iOS on a game\'s Relea
   assert.match(html, /<span>Everywhere \(out\)<\/span><input type="date" data-retire="all" data-rt="war" value="2020-01-02">/, 'a day passed: out of rotation');
   assert.match(html, /data-retclear="war" data-p="all"/, 'a Clear beside a date set');
   assert.match(html, /data-retire="ios" data-rt="war" value="">/); assert.doesNotMatch(html, /data-retclear="war" data-p="ios"/);
-  const list = draw('#games');
-  assert.ok(list.indexOf('id="retireCard"') > 0 && list.indexOf('id="retireCard"') < list.indexOf('id="gamesCard"'), 'the scheduled removals above the list');
+  const list = draw('#votes') + draw('#games');
+  assert.ok(list.indexOf('id="retireCard"') > 0 && list.indexOf('id="retireCard"') < list.indexOf('id="gamesCard"'), 'the scheduled removals on Schedule & votes');
   assert.deepEqual([...list.matchAll(/<tr><td><a href="#games\/(\w+)">/g)].map(m => m[1]).filter(t => ['war', 'claw'].includes(t)), ['war', 'claw'], 'soonest first');
   assert.match(list, /href="#games\/war">[\s\S]*?Out of rotation/); assert.match(list, /href="#games\/claw">[^<]*<\/a><\/td><td>iOS<\/td><td>2999-03-04<\/td><td><span class="badge soon">Scheduled/);
   const row = t => (list.match(new RegExp(`<li><a class="grow" href="#games/${t}"[\\s\\S]*?</a></li>`)) || [''])[0];
@@ -611,7 +618,8 @@ test('Remove from rotation: a date everywhere and one for iOS on a game\'s Relea
   assert.equal(A.ctl.releases.retire.all.war, undefined);
   await A.saveRetire({ dataset: { retire: 'all', rt: 'ttt' }, value: '', closest: () => null, insertAdjacentElement() {} }, false);
   assert.equal(db.writes.length, 0, 'no day: nothing written');
-  assert.doesNotMatch(draw('#games'), /href="#games\/war">[^<]*<\/a><\/td>/, 'cleared: off the list');
+  assert.doesNotMatch(draw('#votes'), /href="#games\/war">[^<]*<\/a><\/td>/, 'cleared: off the list');
+  draw('#games');   // (leaving the votes page stops its listeners)
 });
 test('Matches: "Why matches end early" with its tables and the export for analysis', () => {
   A.ctl = ctl0();
@@ -698,7 +706,7 @@ test('Lineup history loads only its read-only sources, with a route back to the 
   assert.match(draw('#votes/lineup'), /Loading lineup history/);
   for (let i = 0; i < 100 && !app.innerHTML.includes('lineupGameRows'); i++) await new Promise(ok => setTimeout(ok, 5));
   const html = app.innerHTML;
-  assert.match(html, /href="#votes" aria-label="Back to Weekly votes"/);
+  assert.match(html, /href="#votes" aria-label="Back to Schedule &amp; votes"/);
   assert.match(html, /Lineup history<\/h2>/);
   assert.match(html, /Tic-tac-toe.*Live since <time[^>]+>Nov 13, 2026.*Latest ballot · Week of <time[^>]+>Nov 16, 2026<\/time> · Leaving/s);
   const ballots = draw('#votes/lineup/ballots');
@@ -759,34 +767,34 @@ test('Chat emojis opens with defaults, saves a nonempty selection and restores d
     await new Promise(ok => setImmediate(ok));
   };
 
-  assert.match(draw('#settings'), /data-jump="chatEmojiCard"/);
+  draw('#chat');
   assert.equal(inputs().length, CHAT_EMOJIS.length);
   assert.deepEqual(selected(), DEFAULT_CHAT_EMOJI_IDS);
   for (const id of DEFAULT_CHAT_EMOJI_IDS) change(id, false);
-  assert.match(draw('#settings'), /Keep at least one emoji selected/);
+  assert.match(draw('#chat'), /Keep at least one emoji selected/);
   assert.equal(app.querySelector('[data-act="chat-emoji-save"]').disabled, true);
   await click('chat-emoji-save');
   assert.deepEqual(db.writes, []);
 
   const added = CHAT_EMOJIS.length - 1;
   change(added, true);
-  draw('#settings');
+  draw('#chat');
   assert.deepEqual(selected(), [added]);
   const save = db.fb.dbM.set;
   db.fb.dbM.set = async () => { throw new Error('permission denied'); };
   await click('chat-emoji-save');
-  assert.match(draw('#settings'), /Not saved: permission denied/);
+  assert.match(draw('#chat'), /Not saved: permission denied/);
   assert.deepEqual(selected(), [added], 'the draft can be retried');
   db.fb.dbM.set = save;
   await click('chat-emoji-save');
   assert.deepEqual(db.writes, [['config/chatEmojis', { [`e${added}`]: true }]]);
   await A.loadCtl();
-  assert.match(draw('#settings'), /Chat emojis saved/);
+  assert.match(draw('#chat'), /Chat emojis saved/);
   assert.deepEqual(selected(), [added]);
 
   await click('chat-emoji-reset');
   assert.deepEqual(db.writes[1], ['config/chatEmojis', null]);
-  assert.match(draw('#settings'), /Default emojis restored/);
+  assert.match(draw('#chat'), /Default emojis restored/);
   assert.deepEqual(selected(), DEFAULT_CHAT_EMOJI_IDS);
 });
 
@@ -807,7 +815,7 @@ test('Chat emojis accepts a pasted Unicode emoji and keeps it available after re
   const add = value => {
     handlers.get('input')({ target: { id: 'chatEmojiInput', value } });
     handlers.get('submit')({ target: { id: 'chatEmojiAdd' }, preventDefault() {} });
-    return draw('#settings');
+    return draw('#chat');
   };
   const click = async act => {
     const button = { tagName: 'BUTTON', dataset: { act } };
@@ -830,12 +838,12 @@ test('Chat emojis accepts a pasted Unicode emoji and keeps it available after re
   assert.deepEqual(updates, [{ 'config/chatEmojis': { e0: true, e1: true, e2: true, e3: true, e4: true, e5: true, [id]: true }, [`${catalog}/${id}`]: emoji }]);
   assert.deepEqual(db.writes, []);
   await A.loadCtl();
-  draw('#settings');
+  draw('#chat');
   assert.equal(option().checked, true);
 
   await click('chat-emoji-reset');
   await A.loadCtl();
-  draw('#settings');
+  draw('#chat');
   assert.deepEqual(db.writes, [['config/chatEmojis', null]]);
   assert.equal(option().checked, false);
   add(emoji);
@@ -860,7 +868,7 @@ test('Premium member suspension requires confirmation and stays separate from gr
     await new Promise(ok => setImmediate(ok));
   };
   try {
-    A.ready(); A.fb = db.fb; A.ctl = ctl0(); draw('#settings');
+    A.ready(); A.fb = db.fb; A.ctl = ctl0(); draw('#premium');
     await click({ act: 'premrefresh' });
     assert.match(app.innerHTML, /Suspend PRO<\/button>/);
     assert.match(app.innerHTML, /Remove admin grant/);

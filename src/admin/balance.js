@@ -15,5 +15,5 @@ export function changeText(entry, labelOf) {
 export function versionCard(type, versions, log, labelOf) {
   const cur = curVersion(versions, type), entries = Object.entries((log && log[type]) || {}).map(([k, e]) => [Number(k.slice(1)), e]).filter(([v]) => v >= 2).sort((a, b) => b[0] - a[0]);
   const lines = entries.map(([v, e]) => `<li><b>v${v}</b> ${esc(dt(e.at))}${e.by ? ` <small>${esc(e.by)}</small>` : ''}: ${esc(changeText(e, labelOf))}</li>`).join('');
-  return `<div class="card"><h3>Settings version ${cur}</h3><p class="note">Every Save (or Reset) makes a new version; squares dealt from then on are filed under it, so the game's numbers below can be read by version. v1: the settings before versions were kept.</p>${lines ? `<ul class="vlog">${lines}</ul>` : '<p class="note">No save since versions were kept.</p>'}</div>`;
+  return `<div class="card" id="versionCard"><h3>Settings version ${cur}</h3><p class="note">Every Save (or Reset) makes a new version; squares dealt from then on are filed under it, so the game's numbers below can be read by version. v1: the settings before versions were kept.</p>${lines ? `<ul class="vlog">${lines}</ul>` : '<p class="note">No save since versions were kept.</p>'}</div>`;
 }

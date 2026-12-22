@@ -6,6 +6,9 @@
 // 2026 to the batch's targets (Jared kept the two junk rows): 3,000 squares over six seeds, Normal v Normal, 4.0 turns
 // each (median 4), the first mover 47.6% (one 500-square seed runs 43% to 52%: about 4.5 points of noise either way). The five-piece 6x14 battle before them ran 1.89 turns each (median 2), first mover 31%; 2 pieces
 // on 6x14 4.4 turns, 49%; 3 pieces on 6x14 3.0, 44%; 3 pieces on 6x16 3.4, 44%; 3 pieces on 7x14 3.5, 47%.
+// Since 22 December 2026 each junk row has `battleGaps` 3 gaps (Jared: one gap was too easy to weaponize): 3,000 squares
+// over six seeds, Normal v Normal, 4.5 turns each (median 4.5), the first mover 51.9%. 500 squares each: 1 gap (the
+// figures above) 4.0 turns, 2 gaps 4.3, 4 gaps 4.6.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { duel, line } = require('./duel.js');

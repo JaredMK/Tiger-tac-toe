@@ -5,7 +5,7 @@ const FIREBASE_CONFIG = window.TTC_ENV.config;   // production or staging, by th
 const STAGING = window.TTC_ENV.staging;
 const MODES = [['local', 'Two players'], ['cpu', 'vs Computer'], ['chaos', 'Super Chaos'], ['cvc', 'Computer vs Computer (old)'], ['friend', 'Friend code'], ['match', 'Find Match'], ['bot', 'Find Match vs a bot'], ['casual', 'Casual (old)'], ['ranked', 'Ranked (old)']];
 const MODE_COLORS = { local: 'var(--o)', cpu: 'var(--sky)', chaos: '#d9622b', cvc: 'var(--stone)', friend: 'var(--plum)', match: 'var(--green)', bot: '#2f7f6f', casual: '#8fbf7a', ranked: 'var(--x)' };
-const GAMES = { ttt: 'Tic-tac-toe', c4: 'Four in a Row', bs: 'Sea Battle', wordle: 'Five Letters', hangman: 'Hangman', hex: 'Hex', hilo: 'Higher/Lower', snakes: 'Snakes and Ladders', memory: 'Find the Pair', candy: 'Candy Race', bump: 'Bump', coins: 'Coin Flip', pig: 'Risky Rolls', hunt: 'Treasure Hunt', mastermind: 'Codebreaker', bj: '21', bus: 'Ride the Bus', rl: 'Little Wheel', bullseye: 'Bullseye', echo: 'Echo', plinko: 'Peg Drop', pong: 'Cup Pong', trivia: 'Trivia', oddone: 'Odd One Out', dash: 'Dash', lane: 'Lane Rush', golf: 'Mini Golf', pool: 'Pool', bowling: 'Bowling', craps: 'Krabs', takeover: 'Takeover', flood: 'Flood', seating: 'Seating', districts: 'Districts', shelves: 'Shelves', roads: 'Roads', flap: 'Flap', chopper: 'Chopper', patterns: 'Patterns', wheels: 'Risky Spins', apple: 'Apple Pick', sniff: 'Sniff', clash: 'Standoff Grid', headcount: 'Headcount', flash: 'Flash', snapshot: 'Snapshot', shell: 'Shell Game', skyhop: 'Sky Hop', scoop: 'Scoop Stack', pinball: 'Pinball', muncher: 'Muncher', swarm: 'Star Swarm', bricks: 'Brick Break', snake: 'Snake', dominoes: 'Dominoes', war: 'War', shut: 'Shut the Box', combo: 'Dice Combo', bglite: 'Backgammon Lite', scc: 'Ship, Captain & Crew', rps: 'Rock Paper Scissors', poker: 'Poker Hands', t31: 'Thirty-One', rummy: 'Rummy Lite', claw: 'Claw Machine', duck: 'Hook-a-Duck', pusher: 'Coin Pusher', wtiles: 'Word Tiles', scratch: 'Scratch & Match', bingo: 'Bingo', piggy: 'Pig', bridge: 'Glass Bridge', reels: 'Fruit Reels', homer: 'Home Run Heroes', stopwatch: 'Stop Watch', pageturn: 'Page Turner', redlight: 'Red Light Green Light', minusone: 'Minus One', treasure: 'Treasure Keys', maze: 'Maze Runner', split: 'Shape Split', faces: 'Mystery Face', mahjong: 'Mahjong', pegs: 'Peg Jump Race', twist: 'Twist Four', mancala: 'Mancala Race', walls: 'Wall Race', target: 'Target Practice', heads: 'Heads or Tails', proll: 'Point Roll', marble: 'Marble Toss', shuffle: 'Shuffleboard', toss: 'Bin Shot', cricket: 'Darts Cricket', slice: 'Fruit Slice', rhythm: 'Rhythm Tap', rally: 'Road Race', blocks: 'Block Drop', numbers: 'Number Shuffle', trail: 'Trail Race', keydrop: 'Key Drop', pint: 'Split It', gems: 'Gem Swap', castle: 'Castle Smash', tanks: 'Tank Duel', jigsaw: 'Puzzle Build', hive: 'Letter Hive', barrel: 'Barrel Launch', doors: 'Door Drop', 'hot-potato': 'Hot Potato', 'hibachi-chef': 'Hibachi Chef', moles: 'Mole Bonk', reversi: 'Reversi', paintball: 'Paintball', timeline: 'History Line', roadhop: 'Road Hop', coinrace: 'Coin Flip Race', colorwars: 'Color Wars', blox: 'Blocks', gumball: 'Gumball Guess', mtiles: 'Merge Tiles', paintmix: 'Paint Mix', fmerge: 'Fruit Merge', hippo: 'Hippo Gobble', shark: 'Shark Snack', psoccer: 'Pool Soccer', mpaint: 'Maze Paint', frenzy: 'Fish Frenzy' };   // the games in the pool (Hexapawn and the Dice race are gone; their numbers stay in the database)
+const GAMES = { ttt: 'Tic-tac-toe', c4: 'Four in a Row', bs: 'Sea Battle', wordle: 'Five Letters', hangman: 'Hangman', hex: 'Hex', hilo: 'Higher/Lower', snakes: 'Snakes and Ladders', memory: 'Find the Pair', candy: 'Candy Race', bump: 'Bump', coins: 'Coin Flip', pig: 'Risky Rolls', hunt: 'Treasure Hunt', mastermind: 'Codebreaker', bj: '21', bus: 'Ride the Bus', rl: 'Little Wheel', bullseye: 'Bullseye', echo: 'Echo', plinko: 'Peg Drop', pong: 'Cup Pong', trivia: 'Trivia', oddone: 'Odd One Out', dash: 'Dash', lane: 'Lane Rush', golf: 'Mini Golf', pool: 'Pool', bowling: 'Bowling', craps: 'Krabs', takeover: 'Takeover', flood: 'Flood', seating: 'Seating', districts: 'Districts', shelves: 'Shelves', roads: 'Roads', flap: 'Flap', chopper: 'Chopper', patterns: 'Patterns', wheels: 'Risky Spins', apple: 'Apple Pick', sniff: 'Sniff', clash: 'Standoff Grid', headcount: 'Headcount', flash: 'Flash', snapshot: 'Snapshot', shell: 'Shell Game', skyhop: 'Sky Hop', scoop: 'Scoop Stack', pinball: 'Pinball', muncher: 'Muncher', swarm: 'Star Swarm', bricks: 'Brick Break', snake: 'Snake', dominoes: 'Dominoes', war: 'War', shut: 'Shut the Box', combo: 'Dice Combo', bglite: 'Backgammon Lite', scc: 'Ship, Captain & Crew', rps: 'Rock Paper Scissors', poker: 'Poker Hands', t31: 'Thirty-One', rummy: 'Rummy Lite', claw: 'Claw Machine', duck: 'Hook-a-Duck', pusher: 'Coin Pusher', wtiles: 'Word Tiles', scratch: 'Scratch & Match', bingo: 'Bingo', piggy: 'Pig', bridge: 'Glass Bridge', reels: 'Fruit Reels', homer: 'Home Run Heroes', stopwatch: 'Stop Watch', pageturn: 'Page Turner', redlight: 'Red Light Green Light', minusone: 'Minus One', treasure: 'Treasure Keys', chase: 'Chase Around', maze: 'Maze Runner', split: 'Shape Split', faces: 'Mystery Face', mahjong: 'Mahjong', pegs: 'Peg Jump Race', twist: 'Twist Four', mancala: 'Mancala Race', walls: 'Wall Race', target: 'Target Practice', heads: 'Heads or Tails', proll: 'Point Roll', marble: 'Marble Toss', shuffle: 'Shuffleboard', toss: 'Bin Shot', cricket: 'Darts Cricket', slice: 'Fruit Slice', rhythm: 'Rhythm Tap', rally: 'Road Race', blocks: 'Block Drop', numbers: 'Number Shuffle', trail: 'Trail Race', keydrop: 'Key Drop', pint: 'Split It', gems: 'Gem Swap', castle: 'Castle Smash', tanks: 'Tank Duel', jigsaw: 'Puzzle Build', hive: 'Letter Hive', barrel: 'Barrel Launch', doors: 'Door Drop', 'hot-potato': 'Hot Potato', 'hibachi-chef': 'Hibachi Chef', moles: 'Mole Bonk', reversi: 'Reversi', paintball: 'Paintball', timeline: 'History Line', roadhop: 'Road Hop', coinrace: 'Coin Flip Race', colorwars: 'Color Wars', blox: 'Blocks', gumball: 'Gumball Guess', mtiles: 'Merge Tiles', paintmix: 'Paint Mix', fmerge: 'Fruit Merge', hippo: 'Hippo Gobble', shark: 'Shark Snack', psoccer: 'Pool Soccer', mpaint: 'Maze Paint', frenzy: 'Fish Frenzy' };   // the games in the pool (Hexapawn and the Dice race are gone; their numbers stay in the database)
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let BAL = null;                                                            // src/admin/balance.js: a game's version card (its saves)
@@ -50,7 +50,21 @@ const num = (v, d = 1) => (v == null ? '–' : (Math.round(v * 10 ** d) / 10 ** 
 const pad = x => String(x).padStart(2, '0');
 
 // ---------- the page ----------
-function render() { draw(); showNote(); if (ENVS && env.data) envSync(); }
+function render() { draw(); foldNotes(); showNote(); if (ENVS && env.data) envSync(); }
+// A card's long explanations folded under one "How this works" at its foot, so its controls are what is seen; left open
+// where it was opened (a card by its heading).
+const notesOpen = new Set();
+function foldNotes() {
+  if (!app.firstElementChild) return;
+  for (const card of app.querySelectorAll('.page .card.ctl')) {
+    const long = [...card.children].filter(x => x.matches('p.note') && x.textContent.length > 140 && !x.textContent.includes('Now: '));
+    if (!long.length) continue;
+    const d = document.createElement('details'), key = (card.querySelector('h2, h3') || card).textContent;
+    d.className = 'how'; d.open = notesOpen.has(key);
+    d.innerHTML = '<summary>How this works</summary>'; d.append(...long); card.append(d);
+    d.addEventListener('toggle', () => (d.open ? notesOpen.add(key) : notesOpen.delete(key)));
+  }
+}
 function draw() {
   const [where, sub, historyTab] = route(), historyPage = where === 'votes' && sub === 'lineup';
   const ballotPage = historyPage && historyTab === 'ballots';
@@ -75,29 +89,49 @@ function draw() {
     overview: () => P.overview(ctx),
     players: () => (sub ? P.profile(ctx, decodeURIComponent(sub)) : P.players(ctx) + flaggedCard()),
     matches: () => (sub ? P.match(ctx, decodeURIComponent(sub)) : P.matches(ctx)),
-    games: () => (game ? gamePage(sub) + P.gameStats(ctx, sub) : LINEUP_HISTORY_LINK + P.filterBar(ctx, { version: true, quality: true }) + P.gamesQuality(ctx) + P.gamesCompare(ctx) + gamesIndex()),
+    games: () => (game ? withJump(gamePage(sub) + P.gameStats(ctx, sub)) : gamesIndex()),
+    gamestats: () => P.filterBar(ctx, { version: true, quality: true }) + P.gamesQuality(ctx) + P.gamesCompare(ctx),
     growth: () => P.growth(ctx),
     health: () => P.health(ctx),
-    settings: () => settingsPage(),
+    ...CONTROL_PAGES,
     envs: () => envsView(),
-    votes: () => historyPage ? lineupHistoryView(ballotPage) : votesView(),
+    votes: () => historyPage ? lineupHistoryView(ballotPage) : upcomingCard() + retireCard() + votesView(),
     text: () => textView(),
     drill: () => P.drill(ctx, location.hash.replace(/^#\/?drill\//, '')),
   };
   const title = game ? `${gameIcon(sub)}${esc(GAMES[sub])}` : ballotPage ? 'Ballot history' : historyPage ? 'Lineup history' : where === 'players' && sub ? 'Player' : where === 'matches' && sub ? 'Match' : where === 'drill' ? 'The rows behind a number' : (NAV.find(x => x[0] === where) || NAV[0])[1];
-  const back = game ? ['#games', 'Games'] : historyPage ? ['#votes', 'Weekly votes'] : where === 'players' && sub ? ['#players', 'Players'] : where === 'matches' && sub ? ['#matches', 'Matches'] : where === 'drill' ? ['back', 'Back'] : null;
-  const nav = `<nav class="nav" aria-label="Sections">${NAV.map(([k, l]) => `<a href="#${k}"${k === where ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
-  app.innerHTML = `<div class="top"><h1>Tic Tac Chaos Admin${STAGING ? ' <span class="badge adm">staging</span>' : ''}</h1><span id="srchSlot"></span><span class="sp"></span><span class="who">${esc(user.email || 'admin')}</span><button class="btn sm" data-act="refresh">Refresh</button><button class="btn sm" data-act="signout">Sign out</button></div>${nav}
-    <div class="sechead">${back ? (back[0] === 'back' ? '<button class="btn back" data-act="goback">‹ Back</button>' : `<a class="btn back" href="${back[0]}" aria-label="Back to ${back[1]}">‹ ${back[1]}</a>`) : ''}<h2>${title}</h2></div>${(pages[where] || pages.overview)()}`;
+  const back = game ? ['#games', 'All games'] : historyPage ? ['#votes', 'Schedule & votes'] : where === 'players' && sub ? ['#players', 'Players'] : where === 'matches' && sub ? ['#matches', 'Matches'] : where === 'drill' ? ['back', 'Back'] : null;
+  const nav = `<nav class="nav" id="adminNav" aria-label="Sections">${NAV_GROUPS.map(([g, list]) => `<h3>${g}</h3><div class="navg">${list.map(([k, l]) => `<a href="#${k}"${k === where ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div>`).join('')}
+    <div class="navfoot"><span class="who">${esc(user.email || 'admin')}</span><button class="btn sm" data-act="signout">Sign out</button></div></nav>`;
+  app.innerHTML = `<div class="top"><button class="btn sm navbtn" data-act="nav" aria-controls="adminNav" aria-expanded="${navOpen}">Menu</button><h1>Admin${STAGING ? ' <span class="badge adm">staging</span>' : ''}</h1><span id="srchSlot"></span><span class="sp"></span><button class="btn sm" data-act="refresh">Refresh</button></div>
+    <div class="shell${navOpen ? ' navopen' : ''}">${nav}<div class="page"><div class="sechead">${back ? (back[0] === 'back' ? '<button class="btn back" data-act="goback">‹ Back</button>' : `<a class="btn back" href="${back[0]}" aria-label="Back to ${esc(back[1])}">‹ ${esc(back[1])}</a>`) : ''}<h2>${title}</h2></div>${(pages[where] || pages.overview)()}</div></div>`;
   srchPlace();
   if (where === 'matches' && sub) { const m = model.matches.find(x => x.id === decodeURIComponent(sub)); if (m && mlEvents[m.logKey] === undefined) mlLoad(m.logKey); }
 }
-// ---------- the sections (December 2026): one bar on every page; a game's page is #games/<type>, a person #players/<id>,
-// a match #matches/<id>, the rows behind a number #drill/<metric> ----------
-const NAV = [['overview', 'Overview'], ['players', 'Players'], ['matches', 'Matches'], ['games', 'Games'], ['growth', 'Growth'], ['health', 'Health'], ['settings', 'Settings'], ['votes', 'Weekly votes'], ['text', 'Game text'], ['envs', 'Compare environments']];
+// ---------- the sections (December 2026): one menu on every page, in four groups (a side menu; on a phone, behind the Menu
+// button); a game's page is #games/<type>, a person #players/<id>, a match #matches/<id>, the rows behind a number
+// #drill/<metric>. Numbers holds what is only read; the other three what is changed. ----------
+const NAV_GROUPS = [
+  ['Numbers', [['overview', 'Overview'], ['players', 'Players'], ['matches', 'Matches'], ['gamestats', 'Game stats'], ['growth', 'Growth'], ['health', 'Health']]],
+  ['Games', [['games', 'All games'], ['votes', 'Schedule & votes'], ['text', 'Game text']]],
+  ['Community', [['news', "What's new"], ['chat', 'Chat'], ['leaderboard', 'Leaderboard'], ['premium', 'Premium']]],
+  ['Setup', [['rules', 'Match rules'], ['computer', 'Computer'], ['alerts', 'Alerts'], ['access', 'Access & devices'], ['envs', 'Staging vs production']]],
+];
+const NAV = NAV_GROUPS.flatMap(g => g[1]);
+let navOpen = false;                                       // the menu on a phone
+function setNav(on) {                                      // (in place: an edit on the page is never redrawn away)
+  navOpen = on;
+  const shell = app.querySelector('.shell'), b = app.querySelector('.navbtn');
+  if (shell) shell.classList.toggle('navopen', on);
+  if (b) b.setAttribute('aria-expanded', String(on));
+  if (on) window.scrollTo(0, 0);
+}
+// A game's page is long: links to its cards at its top, those it has.
+const GAME_CARDS = [['relCard', 'Release'], ['lineupCard', 'Lineup card'], ['modeCard', 'Mode'], ['tuneCard', 'Settings'], ['versionCard', 'Versions'], ['gameStats', 'Numbers']];
+const withJump = html => `<nav class="jump" aria-label="On this page">${GAME_CARDS.filter(([id]) => html.includes(`id="${id}"`)).map(([id, l]) => `<a href="#${id}" data-jump="${id}">${l}</a>`).join('')}</nav>${html}`;
 // ---------- the search box (December 2026, Jared's ask; the matching in src/admin/search.js): in the top bar on every
-// section, "/" or Ctrl+K to it. It finds a section, a card on any section (its heading, a sub-heading, a field's name in
-// it), a game, any game's setting, or a player by username, and opens it scrolled to the thing found, lit for a moment.
+// section, "/" or Ctrl+K to it. It finds a section, a card or a control on any section, a game, any game's setting or words,
+// a player or guest (username, nickname, device ID), or a match by its ID, and opens it at the thing found, lit for a moment.
 // The box is one element kept across redraws (moved into each new top bar, its text and focus kept). ----------
 let SRCH = null, srchIdx = null, srchFor = null, srchHits = [], srchAt = 0;
 const srch = { box: null, inp: null, list: null };
@@ -105,7 +139,7 @@ function srchEl() {
   if (srch.box) return srch.box;
   const w = document.createElement('div');
   w.className = 'srch'; w.setAttribute('role', 'search');
-  w.innerHTML = '<input id="srchIn" type="search" placeholder="Search (/)" autocomplete="off" spellcheck="false" aria-label="Search the admin page" role="combobox" aria-autocomplete="list" aria-controls="srchList" aria-expanded="false"><div class="srchlist" id="srchList" role="listbox" hidden></div>';
+  w.innerHTML = '<input id="srchIn" type="search" placeholder="Search everything" autocomplete="off" spellcheck="false" aria-label="Search the admin page" role="combobox" aria-autocomplete="list" aria-controls="srchList" aria-expanded="false"><div class="srchlist" id="srchList" role="listbox" hidden></div>';
   const inp = w.querySelector('input'), list = w.querySelector('.srchlist');
   Object.assign(srch, { box: w, inp, list });
   for (const ev of ['input', 'keydown', 'click', 'change', 'focusin', 'focusout']) w.addEventListener(ev, e => e.stopPropagation());   // (never the page's own handlers: an edit mark, a table's search)
@@ -129,29 +163,73 @@ function srchPlace() {
 }
 // The entries: built when the box is used, again once the numbers or the settings were read again.
 function srchHead(h) { const c = h.cloneNode(true); c.querySelectorAll('button, label, .badge, [data-tip], .tip, select, input').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').replace(/\s*\?$/, '').trim(); }
+const srchPages = ctx => [['overview', () => P.overview(ctx)], ['players', () => P.players(ctx) + flaggedCard()], ['matches', () => P.matches(ctx)], ['gamestats', () => P.gamesQuality(ctx) + P.gamesCompare(ctx)], ['growth', () => P.growth(ctx)], ['health', () => P.health(ctx)],
+  ['votes', () => upcomingCard() + retireCard()], ...Object.entries(CONTROL_PAGES)];
+// How to find a control again once its page is open: its id, else its first data attribute.
+function srchSel(el) {
+  if (el.id) return '#' + CSS.escape(el.id);
+  const a = [...el.attributes].find(x => x.name.startsWith('data-'));
+  return a ? `[${a.name}="${CSS.escape(a.value)}"]` : null;
+}
+// The controls in a drawn page, each by its label (a table's by its row and column).
+function srchControls(div, h, page) {
+  const out = [];
+  for (const el of div.querySelectorAll('.card input, .card select, .card textarea')) {
+    if (el.closest('.fbar, .tb') || el.type === 'radio') continue;
+    const card = el.closest('.card'), lab = el.closest('label'), td = el.closest('td'), find = srchSel(el);
+    if (!find) continue;
+    let name = '';
+    if (lab) { const c = lab.cloneNode(true); c.querySelectorAll('input, select, textarea, small, .set, .unset, .badge').forEach(x => x.remove()); name = c.textContent; }
+    else if (td) { const tr = td.closest('tr'), th = td.closest('table').querySelectorAll('thead th')[td.cellIndex]; name = `${tr.cells[0].textContent}: ${th ? th.textContent : ''}`; }
+    else name = el.getAttribute('aria-label') || '';
+    name = name.replace(/\s+/g, ' ').trim();
+    const head = card.querySelector('h2') ? srchHead(card.querySelector('h2')) : '';
+    if (!name || SRCH.STATES.has(name.toLowerCase())) continue;   // (a switch that only says On: its card's heading finds it)
+    out.push({ t: name, sub: head && head !== page ? `${page} › ${head}` : page, h, sel: find });
+  }
+  return out;
+}
 function srchCards() {
-  const ctx = ctxOf(), out = [], div = document.createElement('div');
-  const pages = [['overview', () => P.overview(ctx)], ['players', () => P.players(ctx) + flaggedCard()], ['matches', () => P.matches(ctx)], ['games', () => P.gamesQuality(ctx) + P.gamesCompare(ctx) + gamesIndex()], ['growth', () => P.growth(ctx)], ['health', () => P.health(ctx)], ['settings', () => settingsPage()]];
-  for (const [where, html] of pages) {
+  const cards = [], controls = [], div = document.createElement('div');
+  for (const [where, html] of srchPages(ctxOf())) {
     try { div.innerHTML = html(); } catch (e) { continue; }
     const page = (NAV.find(x => x[0] === where) || [])[1] || where;
     for (const h of div.querySelectorAll('h2, h3')) {
       const card = h.closest('.card'), head = srchHead(h); if (!head) continue;
       const top = card && h.tagName === 'H3' && card.querySelector('h2') ? srchHead(card.querySelector('h2')) : '';
       const text = h.tagName === 'H2' && card ? [...card.querySelectorAll('label > span, label > b, th, h3')].map(x => x.textContent).join(' ').slice(0, 600) : '';
-      out.push({ where, page, head, in: top || undefined, id: h.tagName === 'H2' && card && card.id ? card.id : undefined, text });
+      cards.push({ where, page, head, in: top || undefined, id: h.tagName === 'H2' && card && card.id ? card.id : undefined, text });
     }
+    controls.push(...srchControls(div, '#' + where, page));
   }
-  return out;
+  for (const t of Object.keys(GAMES)) {                    // (a game's own tuning card: its fields are not in its TUNE)
+    const html = legacyCard(t); if (!html) continue;
+    div.innerHTML = html;
+    controls.push(...srchControls(div, '#games/' + t, GAMES[t]));
+  }
+  return { cards, controls };
+}
+// Every game's words (the Game text page), by what they say now.
+function srchTexts() {
+  return Object.keys(GAMES).filter(t => META[t]).flatMap(t => {
+    const stored = txStored(t);
+    return txFields(t).map(f => ({ t, k: f.k, name: GAMES[t], label: f.label, text: TX.fieldState(f, stored, txt.drafts[t]).now }));
+  });
+}
+function srchPeople() {
+  return [...model.people.values()].map(p => ({ id: p.id, name: p.name, guest: p.kind !== 'account', nick: p.username ? p.nick : '', ids: [p.uid, ...p.devices.map(d => d.h)].filter(Boolean).join(' ') }));
+}
+function srchMatches() {
+  return model.matches.map(m => ({ id: m.id, day: m.day, room: m.room, key: m.logKey, who: m.who.map(w => (w.bot ? 'Computer' : (model.people.get(w.pid) || {}).name || '')).filter(Boolean).join(' v ') }));
 }
 async function srchIndex() {
   if (!SRCH) SRCH = await import('./src/admin/search.js');
+  await txLoad();
   if (srchIdx && srchFor && srchFor[0] === model && srchFor[1] === ctl) return srchIdx;
   if (!P || !model) return [];
   const fields = [];
   for (const t of Object.keys(GAMES)) for (const f of tuneList(t)) fields.push({ t, k: f.k, label: f.label || f.k, group: f.group, name: GAMES[t] });
-  const people = [...model.people.values()].filter(p => p.kind === 'account' && p.username).map(p => [p.id, p.username]);
-  srchIdx = SRCH.buildIndex({ nav: NAV, cards: srchCards(), games: Object.entries(GAMES), fields, people });
+  srchIdx = SRCH.buildIndex({ nav: NAV, ...srchCards(), games: Object.entries(GAMES), fields, texts: srchTexts(), people: srchPeople(), matches: srchMatches() });
   srchFor = [model, ctl];
   return srchIdx;
 }
@@ -160,7 +238,7 @@ async function srchRun() {
   if (!q.trim()) { srchHits = []; srchShow(false); return; }
   const idx = await srchIndex();
   if (srch.inp.value !== q) return;   // (typed on meanwhile: its own run draws)
-  srchHits = SRCH.find(idx, q, 12); srchAt = 0; srchDraw();
+  srchHits = SRCH.find(idx, q, 20); srchAt = 0; srchDraw();
 }
 function srchShow(on) { srch.list.hidden = !on; srch.inp.setAttribute('aria-expanded', on ? 'true' : 'false'); }
 function srchDraw() {
@@ -174,7 +252,8 @@ function srchTarget(f) {
   return [...app.querySelectorAll('h2, h3')].find(h => srchHead(h) === f.head) || null;
 }
 function srchGo(e) {
-  srchShow(false); srch.inp.value = ''; srchHits = []; srch.inp.blur();
+  srchShow(false); srch.inp.value = ''; srchHits = []; srch.inp.blur(); setNav(false);
+  if (e.h === '#text' && txt.query) { txt.query = ''; if (location.hash === '#text') render(); }   // (its own search would hide the game)
   if (location.hash !== e.h) location.hash = e.h; else if (!e.find) window.scrollTo(0, 0);
   if (!e.find) return;
   let k = 0;
@@ -182,7 +261,7 @@ function srchGo(e) {
     const el = srchTarget(e.find);
     if (!el) { if (++k < 40) setTimeout(look, 100); return; }
     const lit = el.matches('input, select, textarea') ? el.closest('label') || el : el.closest('.card') || el;
-    lit.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    lit.scrollIntoView({ block: 'center' });   // (at once: Game text is a very long page)
     lit.classList.add('srchhit'); setTimeout(() => lit.classList.remove('srchhit'), 2200);
     if (el.matches('input, select, textarea')) el.focus({ preventScroll: true });
   };
@@ -194,13 +273,13 @@ document.addEventListener('keydown', e => {
   if ((e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K'))) { e.preventDefault(); srch.inp.focus(); srch.inp.select(); }
 });
 // The pages from before (bookmarks): each opens where its content went.
-const ALIAS = { playtest: 'players', devices: 'settings', stats: 'games', balance: 'games', bots: 'settings', access: 'settings', releases: 'games' };
+const ALIAS = { playtest: 'players', devices: 'access', stats: 'gamestats', balance: 'gamestats', bots: 'computer', settings: 'rules', releases: 'games' };
 function route() {
   const parts = (location.hash || '').replace(/^#\/?/, '').split('/');
   let to = null;
   if (!parts[0]) parts[0] = 'overview';
-  if (ALIAS[parts[0]]) to = [ALIAS[parts[0]]];
-  else if (parts[0] === 'settings' && parts[1] && GAMES[parts[1]]) to = ['games', parts[1]];   // (a game's old settings page)
+  if (parts[0] === 'settings' && parts[1] && GAMES[parts[1]]) to = ['games', parts[1]];   // (a game's old settings page)
+  else if (ALIAS[parts[0]]) to = [ALIAS[parts[0]]];
   if (to) { parts.length = 0; parts.push(...to); const h = '#' + to.join('/'); try { history.replaceState(null, '', h); } catch (e) { /* (drawn as the new page anyway) */ } }
   if (!NAV.some(x => x[0] === parts[0]) && parts[0] !== 'drill') parts[0] = 'overview';
   return parts;
@@ -412,8 +491,9 @@ let TX = null, TXC = null;
 const TX_AUTO = 1500;
 if (typeof window !== 'undefined') window.addEventListener('beforeunload', e => { if (Object.values(txt.drafts).some(d => d && Object.keys(d).length)) { e.preventDefault(); e.returnValue = ''; } });   // (an edit not yet saved: the browser asks first)
 const txt = { drafts: {}, query: '', msg: '', busy: false, timers: {} };
+async function txLoad() { if (!TX || !TXC) [TX, TXC] = await Promise.all([import('./src/admin/gametext.js'), import('./src/core/gametext.js')]); }
 function textView() {
-  if (!TX || !TXC) { Promise.all([import('./src/admin/gametext.js'), import('./src/core/gametext.js')]).then(([a, b]) => { TX = a; TXC = b; render(); }); return '<div class="card"><p>Loading…</p></div>'; }
+  if (!TX || !TXC) { txLoad().then(render); return '<div class="card"><p>Loading…</p></div>'; }
   const types = Object.keys(GAMES).filter(t => META[t]).sort((a, b) => GAMES[a].localeCompare(GAMES[b], undefined, { numeric: true, sensitivity: 'base' }));
   return TX.textPage({ types, names: GAMES, meta: META, text: ctl.text || {}, lineup: ctl.lineup || {}, drafts: txt.drafts, query: txt.query, msg: txt.msg, busy: txt.busy, gameIcon });
 }
@@ -491,14 +571,17 @@ function txSearch(el) {
   txt.query = el.value; const q = el.value.trim().toLowerCase();
   for (const c of app.querySelectorAll('[data-txg]')) c.hidden = !!q && !String(c.dataset.hay || '').includes(q);
 }
-// Settings: everything that is not one game's (moved here from the Games list and the old Bot Settings, Staging Access and
-// Devices pages): the pace, Super Chaos and the platforms' minimum versions, the timer, Find Match and its bots, the
-// computer's levels, the alerts, staging's access, my game templates, my devices.
-function settingsPage() {
-  const jump = [['animCard', 'Pace'], ['clientsCard', 'Platforms'], ['timerCard', 'Timer'], ['findCard', 'Find Match'], ['chatCard', 'Match chat'], ['chatEmojiCard', 'Chat emojis'], ['newsCard', "What's new"], ['lbCard', 'Leaderboard'], ['premCard', 'Premium'], ['botsCard', 'Bots'], ['aiCard', 'Computer difficulty'], ['alertsCard', 'Alerts']].concat(STAGING ? [['accessCard', 'Staging access']] : [], [['templatesCard', 'Templates'], ['ownerCard', 'My devices']]);
-  return `<nav class="jump" aria-label="On this page">${jump.map(([id, l]) => `<a href="#settings" data-jump="${id}">${l}</a>`).join('')}</nav>
-    ${animCard()}${platformsCard()}${timerCard()}${findCard()}${chatCard()}${chatEmojiCard()}${newsCard()}${lbCard()}${premiumCard()}${botsCard()}${aiCard()}${alertsCard()}${STAGING ? accessCard() : ''}${templatesCard()}${ownerCard()}`;
-}
+// The pages of Community and Setup: each a few cards, drawn from ctl alone (the search reads them too).
+const CONTROL_PAGES = {
+  news: () => newsCard(),
+  chat: () => chatCard() + chatEmojiCard(),
+  leaderboard: () => lbCard(),
+  premium: () => premiumCard(),
+  rules: () => timerCard() + findCard() + animCard() + templatesCard() + superChaosCard(),
+  computer: () => aiCard() + botsCard(),
+  alerts: () => alertsCard(),
+  access: () => ownerCard() + clientsCard() + (STAGING ? accessCard() : ''),
+};
 // Chat reactions: only Save publishes the selection and registers new emoji for reaction history.
 function chatEmojiCatalog() {
   return { ...ctl.chatEmojiCatalog, ...chatEmojiEditor.added };
@@ -629,7 +712,7 @@ const onGamesList = h => /^#games\/?$/.test(h);
 window.addEventListener('hashchange', e => {
   if (view.status !== 'ready') { lastHash = location.hash; return; }
   const from = lastHash, to = location.hash;
-  lastHash = to;
+  lastHash = to; navOpen = false; srchIdx = null;           // (the search reads the page's values afresh)
   if (onGamesList(from)) {                                  // leaving the list: its scroll stays, with the game opened (the hash's)
     const m = /^#games\/([\w-]+)/.exec(to);
     if (m) gamesMemo = { y: gamesMemo && gamesMemo.live != null ? gamesMemo.live : window.scrollY, t: m[1] };
@@ -729,7 +812,7 @@ async function allowEdit(el, email, on) {
 
 // ---------- game releases: Released or Admin only, per mini-game (releases/{type}, read by the game and the server) ----------
 // A game not in the database is as the code has it (TEST_TYPES in src/games/index.js, from each game's meta.js: admin only until released here).
-const TEST_TYPES = ['treasure', 'minusone', 'redlight', 'pageturn', 'stopwatch', 'frenzy', 'mpaint', 'psoccer', 'hippo', 'shark', 'fmerge', 'paintmix', 'mtiles', 'gumball', 'blox', 'colorwars', 'coinrace', 'roadhop', 'timeline', 'paintball', 'reversi', 'moles', 'hibachi-chef', 'hot-potato', 'barrel', 'doors', 'pint', 'gems', 'castle', 'tanks', 'jigsaw', 'hive', 'keydrop', 'trail', 'numbers', 'blocks', 'rally', 'rhythm', 'slice', 'cricket', 'toss', 'shuffle', 'marble', 'proll', 'heads', 'target', 'walls', 'mancala', 'twist', 'pegs', 'mahjong', 'faces', 'split', 'maze', 'homer', 'reels', 'bridge', 'piggy', 'shell', 'wtiles', 'claw', 'duck', 'pusher', 'poker', 't31', 'rummy', 'rps', 'shut', 'combo', 'bglite', 'scc', 'bullseye', 'echo', 'plinko', 'pong', 'trivia', 'oddone', 'dash', 'lane', 'golf', 'pool', 'bowling', 'craps', 'takeover', 'flood', 'seating', 'districts', 'shelves', 'roads', 'flap', 'chopper', 'patterns', 'wheels', 'sniff', 'headcount', 'flash', 'snapshot', 'skyhop', 'scoop', 'pinball', 'clash', 'hex', 'apple', 'muncher', 'swarm', 'bricks', 'snake', 'dominoes', 'war', 'scratch', 'bingo'];   // (as engine.js has them; the switches cover every game the stats know)
+const TEST_TYPES = ['chase', 'treasure', 'minusone', 'redlight', 'pageturn', 'stopwatch', 'frenzy', 'mpaint', 'psoccer', 'hippo', 'shark', 'fmerge', 'paintmix', 'mtiles', 'gumball', 'blox', 'colorwars', 'coinrace', 'roadhop', 'timeline', 'paintball', 'reversi', 'moles', 'hibachi-chef', 'hot-potato', 'barrel', 'doors', 'pint', 'gems', 'castle', 'tanks', 'jigsaw', 'hive', 'keydrop', 'trail', 'numbers', 'blocks', 'rally', 'rhythm', 'slice', 'cricket', 'toss', 'shuffle', 'marble', 'proll', 'heads', 'target', 'walls', 'mancala', 'twist', 'pegs', 'mahjong', 'faces', 'split', 'maze', 'homer', 'reels', 'bridge', 'piggy', 'shell', 'wtiles', 'claw', 'duck', 'pusher', 'poker', 't31', 'rummy', 'rps', 'shut', 'combo', 'bglite', 'scc', 'bullseye', 'echo', 'plinko', 'pong', 'trivia', 'oddone', 'dash', 'lane', 'golf', 'pool', 'bowling', 'craps', 'takeover', 'flood', 'seating', 'districts', 'shelves', 'roads', 'flap', 'chopper', 'patterns', 'wheels', 'sniff', 'headcount', 'flash', 'snapshot', 'skyhop', 'scoop', 'pinball', 'clash', 'hex', 'apple', 'muncher', 'swarm', 'bricks', 'snake', 'dominoes', 'war', 'scratch', 'bingo'];   // (as engine.js has them; the switches cover every game the stats know)
 const isReleased = t => (ctl.releases && typeof ctl.releases[t] === 'boolean' ? ctl.releases[t] : !TEST_TYPES.includes(t));
 // Per platform (src/core/client.js): a released game can be switched off on iOS alone (releases/platform/ios/{type} false);
 // on means as released. The web has no switch of its own: a game is off there by un-releasing it.
@@ -775,6 +858,12 @@ function retireList() {
   for (const [p] of RET_PLATS) for (const t of Object.keys(r[p] || {})) if (retRaw(p, t) && GAMES[t]) out.push({ t, p, date: retRaw(p, t) });
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : GAMES[a.t].localeCompare(GAMES[b.t])));
 }
+// What changes by itself, soonest first: release dates and leaving dates (the removals have their own card, with Clear).
+function upcomingCard() {
+  const rows = Object.keys(GAMES).flatMap(t => [soonShown(t) && soonDateOf(t) ? [soonDateOf(t), t, 'Released', soonWhere(t)] : null, leaveShown(t) && leaveDateOf(t) ? [leaveDateOf(t), t, 'Leaves the lineup', 'Everywhere'] : null]).filter(Boolean)
+    .sort((a, b) => a[0].localeCompare(b[0]) || GAMES[a[1]].localeCompare(GAMES[b[1]]));
+  return `<div class="card" id="upcomingCard"><h2>Coming up</h2>${rows.length ? `<div class="tw"><table class="tbl"><thead><tr><th>Game</th><th>Day (New York)</th><th>What happens</th><th>Where</th></tr></thead><tbody>${rows.map(([d, t, what, on]) => `<tr><td><a href="#games/${t}">${esc(GAMES[t])}</a></td><td>${esc(d)}</td><td>${what}</td><td>${esc(on)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">No release or leaving dates set. Set one on a game\'s page, under Release.</p>'}</div>`;
+}
 function retireCard() {
   const list = retireList();
   if (!list.length) return '';
@@ -811,7 +900,7 @@ function releaseCard(t) {
     <p class="note">Coming soon lists the game first in the main menu's Game lineup, on each platform where it is not released (never Released and Coming soon on one platform), with a sticker from its release date as each player's own day has it ("Out today!", "Coming tomorrow", "Coming Wednesday", "Coming Dec 3"; no date, or a date passed: "Coming soon"). On its release date (New York's day) the game is released by itself, everywhere it was coming soon, within a minute (the server's minute sweep writes the switches; no page needs to be open). Releasing it everywhere takes it off Coming soon.</p>
     <p class="note">Status: Released (everyone), Testing (admin only: you alone see and play it) or Deprioritized (kept in the code, its page and numbers here, but dealt to nobody, you included: off your Mini-games checklists and templates, How to Play, Practice and the Game lineup, Coming soon too). Releasing it clears Deprioritized; deprioritizing takes it off Coming soon.</p>
     <p class="note">Leaving soon puts a banner across the game's card in the Game lineup's In rotation list, with its day as each player's own day has it ("Leaving today", "Leaving tomorrow", "Leaving Friday", "Leaving Dec 3"; no date, or a date passed: "Leaving soon"; no date of its own: its Remove from rotation day, where one is set). With a Leaving date the game also leaves on that day by itself (New York's day, within a minute, no page needed: it is set to Testing everywhere and the flag cleared), as a Release date releases it; matches already under way keep it. With no date it is a banner alone. Un-releasing it clears the flag.</p>
-    <p class="note">Remove from rotation: from that day (New York's) the game is dealt to no new match, everywhere or on iOS alone, as if un-released there (the server's minute sweep then switches it off and clears the date); matches already under way keep it. Clear: back to what the switches above say. Scheduled removals are listed at the top of the Games list.</p></div>`;
+    <p class="note">Remove from rotation: from that day (New York's) the game is dealt to no new match, everywhere or on iOS alone, as if un-released there (the server's minute sweep then switches it off and clears the date); matches already under way keep it. Clear: back to what the switches above say. Scheduled removals are listed on Schedule & votes.</p></div>`;
 }
 // A game's Game lineup card (the main menu's lineup, src/ui/lineup.js): where it sits from luck (1) to skill (5) and race or
 // head-to-head. Its meta.js gives the defaults (luckSkill, format); Save keeps only what differs from them at
@@ -851,9 +940,9 @@ async function saveLineup(t, btn, reset) {
   render(); said(app.querySelector(`[data-lusave="${t}"]`) || btn, true, reset ? 'Back to the defaults' : 'Saved');
 }
 // ---------- Platforms (the top of the Games page): the clients' minimum versions and the Super Chaos switch, neither a game's own ----------
-function platformsCard() {
+function superChaosCard() {
   const sc = !!(ctl.releases && ctl.releases.superchaos === true);   // the Super Chaos mode: admin only until released here (releases/superchaos)
-  return clientsCard() + `<div class="card ctl" id="scCard"><div class="row"><h2>Super Chaos mode</h2><label class="sw"><input type="checkbox" data-rel="superchaos"${sc ? ' checked' : ''}><span class="${sc ? 'good' : ''}">${sc ? 'Released' : 'Admin only'}</span></label></div>
+  return `<div class="card ctl" id="scCard"><div class="row"><h2>Super Chaos mode</h2><label class="sw"><input type="checkbox" data-rel="superchaos"${sc ? ' checked' : ''}><span class="${sc ? 'good' : ''}">${sc ? 'Released' : 'Admin only'}</span></label></div>
     <p class="note">Super Chaos is switched off in the code for everyone, you included (src/core/config.js SUPER_CHAOS_ENABLED): every match is Classic, Find Match too, and no Mode selector shows, whatever this switch says. Its code and settings are kept; once the code switch is back on, this switch decides again (off: Classic only; on: the Mode selector for everyone).</p></div>`;
 }
 async function saveRelIos(el) {
@@ -875,8 +964,8 @@ async function saveRelIos(el) {
 function clientsCard() {
   const m = ctl.clients || {}, cur = CLIENT ? CLIENT.CLIENT_VERSION : '?';
   const f = (p, label) => `<label class="rf"><span>${label}</span><input type="text" inputmode="decimal" placeholder="none" data-clientmin="${p}" value="${esc(m[p] || '')}"></label>`;
-  return `<div class="card ctl" id="clientsCard"><h2>Platforms: clients</h2>
-    <p class="note">This code is version <b>${esc(cur)}</b> (src/core/client.js CLIENT_VERSION). Every phone reports its version and platform; online matches deal only games both players' clients have (a game's meta.js minVersion) and that are on for both their platforms (each game's iOS switch, on its page below).</p>
+  return `<div class="card ctl" id="clientsCard"><h2>Minimum app version</h2>
+    <p class="note">This code is version <b>${esc(cur)}</b> (src/core/client.js CLIENT_VERSION). Every phone reports its version and platform; online matches deal only games both players' clients have (a game's meta.js minVersion) and that are on for both their platforms (each game's iOS switch, on its page).</p>
     <p class="note">Minimum supported version: below it the game shows "Please update" instead of playing (the app sends the player to the App Store; the web reloads). Empty: no minimum. The web's can be no higher than ${esc(cur)}.</p>
     <div class="rform">${f('web', 'Web: minimum')}${f('ios', 'iOS: minimum')}<button class="btn" data-clientsave="1">Save</button></div></div>`;
 }
@@ -1299,6 +1388,7 @@ async function saveAnimCfg(btn, reset) {
   render(); said(app.querySelector('[data-animsave]') || btn, true, 'Saved');
 }
 const badge = (cls, text) => `<span class="badge ${cls}">${text}</span>`;
+let gamesShow = 'all';                                     // the list's status filter
 function gamesIndex() {
   const ts = Object.keys(GAMES).sort((a, b) => GAMES[a].localeCompare(GAMES[b]));   // alphabetical by the shown name
   const row = t => {
@@ -1306,8 +1396,10 @@ function gamesIndex() {
     return `<li><a class="grow" href="#games/${t}">${gameIcon(t)}<span class="gnm"><b>${esc(GAMES[t])}</b><small>${esc(catName(t))} · ${k} setting${k === 1 ? '' : 's'}</small></span><span class="gbadges">${badge(...STATUS_BADGE[statusOf(t)])}${leaveShown(t) ? badge('ret', leaveDateOf(t) ? 'Leaving ' + esc(shortDay(leaveDateOf(t))) : 'Leaving soon') : ''}${iosOff(t) ? badge('ios', 'iOS off') : ''}${soonShown(t) ? badge('soon', soonDateOf(t) ? (soonLate(t) ? 'Releasing now' : 'Releases ' + esc(shortDay(soonDateOf(t)))) : 'Coming soon') : ''}${retBadges(t)}${raceOn(t) ? badge('race', 'Race') : ''}${gameChanged(t) ? badge('chg', 'changed') : ''}</span></a></li>`;
   };
   // Three groups, each alphabetical: Released, Testing (admin only), Deprioritized (kept, dealt to nobody).
-  const rows = STATUS.map(([k, lab]) => { const g = ts.filter(t => statusOf(t) === k); return g.length ? `<h3 class="ggrp" id="ggrp-${k}">${lab} <small>${g.length}</small></h3><ul class="glist">${g.map(row).join('')}</ul>` : ''; }).join('');
-  return retireCard() + `<div class="card" id="gamesCard"><div class="row"><h2>Mini-games</h2><span class="note" style="margin:0">${ts.length} games · ${ts.filter(isReleased).length} released</span></div>
+  const rows = STATUS.filter(([k]) => gamesShow === 'all' || gamesShow === k).map(([k, lab]) => { const g = ts.filter(t => statusOf(t) === k); return g.length ? `<h3 class="ggrp" id="ggrp-${k}">${lab} <small>${g.length}</small></h3><ul class="glist">${g.map(row).join('')}</ul>` : ''; }).join('');
+  const chip = ([k, lab]) => `<button data-gshow="${k}" aria-pressed="${gamesShow === k}">${lab}</button>`;
+  return `<div class="card" id="gamesCard"><div class="row"><h2>Mini-games</h2><span class="note" style="margin:0">${ts.length} games · ${ts.filter(isReleased).length} released</span></div>
+    <div class="tabs seg" role="group" aria-label="Show">${[['all', 'All'], ...STATUS].map(chip).join('')}</div>
     ${rows}
     <p class="note">Each game's page: its release switches (the web's Released or Admin only; iOS on or off), its Mode where it has one (Shared or Race), every setting and, where it has one, its tuning card, then Save, Reset to defaults and Test play. A change applies to squares dealt from then on (a square under way keeps the values it was dealt with). "changed": a setting saved with a value other than the code's default.</p></div>`;
 }
@@ -1695,7 +1787,7 @@ async function newsPublish(b, clear) {
 }
 // ---------- the leaderboard's launch switch (features/leaderboard, read by the game: net/releases.js lbVisible) ----------
 function lbCard() {
-  if (!lbAsked && fb) setTimeout(lbList, 0);   // (the hidden players, read once the Settings page is drawn)
+  if (!lbAsked && fb) setTimeout(lbList, 0);   // (the hidden players, read once its page is drawn)
   const on = !!(ctl.features && ctl.features.leaderboard === true);
   return `<div class="card ctl" id="lbCard"><div class="row"><h2>Leaderboard</h2><label class="sw"><input type="checkbox" data-feat="leaderboard"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
     <p class="note">Hidden: players see no trophy on the main menu, no leaderboard screen and no Leaderboard row in Settings; admins still see all of it, to test. Either way the server keeps recording every game against a person (ratings, this week's wins), so the boards are full the day you launch it. Takes effect at once on every open phone, the iOS app included (one with the leaderboard built in).</p>
@@ -2017,13 +2109,16 @@ app.addEventListener('click', e => {
   if (txj) { e.preventDefault(); const t = txj.dataset.txjump; location.hash = '#text'; let k = 0; const go = () => { const c = app.querySelector(`[data-txg="${t}"]`); if (c) c.scrollIntoView({ block: 'start' }); else if (++k < 30) setTimeout(go, 100); }; setTimeout(go, 60); return; }   // (the page's modules may still be loading)
   const txr = e.target.closest && e.target.closest('a[data-txreset]');
   if (txr) { e.preventDefault(); txReset(txr); return; }
+  if (navOpen && e.target.closest('.nav a')) setNav(false);
   const b = e.target.closest('button'), jump = !b && e.target.closest('a[data-jump]');
-  if (jump) { e.preventDefault(); const el = document.getElementById(jump.dataset.jump); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }   // (Settings: a card on the page)
+  if (jump) { e.preventDefault(); const el = document.getElementById(jump.dataset.jump); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }   // (a card on the page)
   if (!b) {                                                  // a row that opens something (a person, a match): anywhere on it but a link or a control
     const tr = e.target.closest('tr[data-go]');
     if (tr && !e.target.closest('a, input, select, label, button')) location.hash = tr.dataset.go;
     return;
   }
+  if (b.dataset.act === 'nav') { setNav(!navOpen); return; }
+  if (b.dataset.gshow) { gamesShow = b.dataset.gshow; render(); return; }
   if (!fb) return;
   if (tableAct(b)) return;
   if (b.dataset.nick) { devEdit = b.dataset.nick; devMsg = ''; render(); const i = document.getElementById('nickIn'); if (i) { i.focus(); i.select(); } return; }
@@ -2150,6 +2245,6 @@ if (window.TTT_FIREBASE && window.TTT_FIREBASE.offline) {   // the tests (tests/
   window.TTC_ADMIN = { get ctl() { return ctl; }, set ctl(v) { ctl = v; }, set fb(v) { fb = v; }, get devmeta() { return devmeta; }, get model() { return model; }, get filters() { return filters; }, get scope() { return scopeOf(); },
     seed(o) { devmeta = o.devmeta || {}; ownerToken = o.token || null; templates = o.templates || {}; flagged = o.flagged || null; setRaw(o); },   // the rows a page counts (src/admin/metrics.js build's data)
     ready() { user = { email: 'test', uid: 'admin' }; view = { status: 'ready', error: '' }; if (!raw) setRaw({}); },
-    setFilter, tstate, metaPut, exAdd, loadMetas, loadCtl, draw, render, route, gamesIndex, gamePage, settingsPage, saveGame, resetGame, legacyPath, isReleased, iosOff, gameChanged, raceOn, TEST_TYPES, saveRetire, retireList, saveLineup, saveRelease, saveLeaving, statusOf };
+    setFilter, tstate, metaPut, exAdd, loadMetas, loadCtl, draw, render, route, gamesIndex, gamePage, saveGame, resetGame, legacyPath, isReleased, iosOff, gameChanged, raceOn, TEST_TYPES, saveRetire, retireList, saveLineup, saveRelease, saveLeaving, statusOf };
 } else boot().catch(() => { app.innerHTML = '<div class="card msg"><h1>Tic Tac Chaos Stats</h1><p>Could not load. Check the connection and reload.</p></div>'; });
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false }); document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });   // (iPhone's pinch)

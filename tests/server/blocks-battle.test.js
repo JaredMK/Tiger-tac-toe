@@ -35,7 +35,7 @@ test('Daily Block Drop derives two garbage rows from its own clear and ignores c
   const st = pub(), m = st.squares[0].mini;
   assert.equal(m.v, 4); assert.equal(m.sent.X, 2); assert.equal(m.last.junk, 2);
   assert.equal(m.last.holes.length, 2);
-  assert.equal(m.grid.O[0].filter(x => x === 30).length, 5);
+  assert.equal(m.grid.O[0].filter(x => x === 30).length, 3);
   assert.equal(m.run.left, 4); assert.equal(st.turn, 'X'); assert.equal(st.squares[0].owner, null);
   const packed = E.matchRecord(E.fullState({ state: st, secrets: {} }));
   assert.deepEqual(packed.state.squares[0].mini, m, 'reopening keeps battle stacks and five-piece run');

@@ -1,8 +1,9 @@
 // Block Drop: the screen, the miniature, the move's words and sounds, and this phone's piece in hand.
 // The mover's board is a grid of chunky blocks (original pieces of two, three and four cells in their own colours,
-// never a player's). New battle squares put the current and held pieces in a rail, leaving every main-board row
-// playable (saved squares retain their spawn space). A tap on a column lines up the landing shadow, Turn rotates it,
-// Drop drops it (`{ r, c }`), and Hold stores or swaps it once before that drop. Thus
+// never a player's). New battle squares put the piece in hand and the next one in a rail, and five controls on one row
+// under the board, all the same size (Hold, left, turn, right, Drop), leaving every main-board row playable (saved
+// squares retain their spawn space). A tap on a column lines up the landing shadow, Turn rotates it, Drop drops it
+// (`{ r, c }`), and Hold stores or swaps it once before that drop. Thus
 // lining up costs nothing and is never sent. A move plays from the move itself, for everyone: the piece falls into
 // place (BLOCKS.fall), a full row flashes and goes (BLOCKS.clear), the blocks above drop into the gap (BLOCKS.sink, by
 // the rows cleared under them). Battle attacks lift the opponent stack and top-outs stay visible.
@@ -83,10 +84,14 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const next = `<span class="bdnx" aria-label="Next piece">${roomy ? '<small>Next</small>' : ''}${nextK != null && left > 1 ? pieceSvg(nextK) : ''}<small>${mine ? `${left} left` : ''}</small></span>`;
   const currentK = s?.hold ? s.currentTo : blockKind(mini, by, mini.k[by]);
   const heldK = s?.hold ? s.heldTo : mini.held?.[by];
-  const pocket = roomy ? `<div class="bdpocket${s?.hold ? ' swapped' : ''}"><span class="bdcurrent"><small>In hand</small>${pieceSvg(currentK, mine ? draft.r : 0)}</span><button class="btn bdhold" data-act="bd-hold"${mine && blockCanHold(mini, turn) ? '' : ' disabled'} aria-label="${heldK == null ? 'Hold piece' : 'Swap held piece'}"><small>Hold</small>${heldK == null ? '<span class="bdempty">—</span>' : pieceSvg(heldK)}</button></div>` : '';
+  const pocket = roomy ? `<div class="bdpocket${s?.hold ? ' swapped' : ''}"><span class="bdcurrent"><small>In hand</small>${pieceSvg(currentK, mine ? draft.r : 0)}</span></div>` : '';
+  const hold = roomy ? `<button class="btn bdhold${s?.hold ? ' swapped' : ''}" data-act="bd-hold"${mine && blockCanHold(mini, turn) ? '' : ' disabled'} aria-label="${heldK == null ? 'Hold piece' : 'Swap held piece'}"><small>Hold</small><span class="bdslot">${heldK == null ? '<i class="bdempty"></i>' : pieceSvg(heldK)}</span></button>` : '';
   const rotate = `<button class="btn bdturn" data-act="bd-turn"${mine ? '' : ' disabled'} aria-label="Turn the piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.500-5.360"/><path d="M19.500 3.500v4.200h-4.200"/></svg></button>`;
   const drop = `<button class="big ${turn} bddrop" data-act="bd-drop"${mine ? '' : ' disabled'}>${fin && fin.by === turn && mine ? 'Take it' : 'Drop'}</button>`;
-  const ctl = view ? '' : battle(mini) ? `<div class="bdctl battle"><button class="btn bdshift" data-act="bd-left" aria-label="Move piece left"${mine ? '' : ' disabled'}>←</button>${rotate}<button class="btn bdshift" data-act="bd-right" aria-label="Move piece right"${mine ? '' : ' disabled'}>→</button>${drop}</div>` : `<div class="bdctl">${next}${rotate}${drop}</div>`;
+  const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const shift = (act, way, d) => `<button class="btn bdshift" data-act="${act}" aria-label="Move piece ${way}"${mine ? '' : ' disabled'}>${icon(d)}</button>`;
+  const plunge = `<button class="big ${turn} bddrop" data-act="bd-drop"${mine ? '' : ' disabled'}>${icon('M12 4v15M5.500 12.500L12 19l6.500-6.500')}<span>Drop</span></button>`;
+  const ctl = view ? '' : battle(mini) ? `<div class="bdctl battle">${hold}${shift('bd-left', 'left', 'M20 12H5M11.500 5.500L5 12l6.500 6.500')}${rotate}${shift('bd-right', 'right', 'M4 12h15M12.500 5.500L19 12l-6.500 6.500')}${plunge}</div>` : `<div class="bdctl">${next}${rotate}${drop}</div>`;
 
   const field = `<div class="bdgrid${mini.v >= 2 ? ' v2' : ''}${s && s.over ? ' over' : ''}" style="--c:${cols};--r:${rows}" role="img" aria-label="${NT(by)}'s board: ${battle(mini) ? `stack ${stackHeight(mini.grid[by])} of ${rows} rows high` : `${mini.lines[by]} of ${c.lines} rows cleared`}"><div class="bdsky"></div><div class="bdwell"></div>${cells}${hov}${cols2}</div>`;
   let foe = '';

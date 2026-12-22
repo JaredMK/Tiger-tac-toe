@@ -31,7 +31,7 @@ test('Block Drop gives the opponent a larger square-cell board with tight labels
     const layout=await p.evaluate(()=>{
      const rail=document.querySelector('.bdopponent'), well=rail.querySelector('.bdopwell'), name=rail.querySelector(':scope > b'), label=rail.querySelector(':scope > small');
      const r=e=>e.getBoundingClientRect().toJSON(), style=getComputedStyle(well);
-     return {main:r(document.querySelector('.bdwell')),rail:r(rail),well:r(well),name:r(name),label:r(label),contentW:parseFloat(style.width),contentH:parseFloat(style.height),children:[...rail.children].map(r),hold:r(rail.querySelector('[data-act="bd-hold"]')),drop:r(document.querySelector('[data-act="bd-drop"]')),scroll:document.documentElement.scrollWidth>innerWidth};
+     return {main:r(document.querySelector('.bdwell')),rail:r(rail),well:r(well),name:r(name),label:r(label),contentW:parseFloat(style.width),contentH:parseFloat(style.height),children:[...rail.children].map(r),controls:[...document.querySelectorAll('.bdctl.battle > button')].map(e=>({act:e.dataset.act,wide:e.scrollWidth>e.clientWidth+1,...r(e)})),frame:r(document.querySelector('.gwrap')),hold:r(document.querySelector('[data-act="bd-hold"]')),drop:r(document.querySelector('[data-act="bd-drop"]')),scroll:document.documentElement.scrollWidth>innerWidth};
     });
     assert.ok(layout.well.width<=layout.rail.width+1,'opponent board stays inside its rail');
     assert.ok(layout.main.right<=layout.rail.x+1,'opponent rail does not overlap the active board');
@@ -42,6 +42,12 @@ test('Block Drop gives the opponent a larger square-cell board with tight labels
     assert.equal(layout.scroll,false);
     assert.ok(layout.drop.bottom<=height+1);
     assert.ok(layout.hold.width>=44&&layout.hold.height>=44);
+    assert.deepEqual(layout.controls.map(c=>c.act),['bd-hold','bd-left','bd-turn','bd-right','bd-drop'],'the controls share one row, Hold first and Drop last');
+    for(const c of layout.controls){
+     assert.ok(Math.abs(c.width-layout.drop.width)<1&&Math.abs(c.height-layout.drop.height)<1&&Math.abs(c.y-layout.drop.y)<1,`${c.act} is the same size as Drop and on its line`);
+     assert.ok(!c.wide,`${c.act}'s words fit in it at ${width}`);
+     assert.ok(c.x>=layout.frame.x&&c.right<=layout.frame.right,'inside the frame');
+    }
     for(let i=0;i<layout.children.length;i++){
      assert.ok(layout.children[i].bottom<=layout.rail.bottom+1,'right-rail controls stay in their allotted area');
      if(i)assert.ok(layout.children[i].y>=layout.children[i-1].bottom,'right-rail items do not overlap');

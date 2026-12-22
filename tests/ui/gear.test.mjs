@@ -20,10 +20,10 @@ const { state } = await import('../../src/ui/app.js');
 const S = await import('../../src/ui/screens/setup.js');
 const { readFileSync } = await import('node:fs');
 
-test('catalogue: 25 pieces, five in each of five spots, no red or yellow, a stored look held to its shape, one piece a spot', () => {
+test('catalogue: 50 pieces, ten in each of five spots, no red or yellow, a stored look held to its shape, one piece a spot', () => {
   assert.deepEqual(G.GEAR_SPOTS, ['head', 'face', 'neck', 'hands', 'feet']);
   assert.equal(G.GEAR_MAX, 5);
-  assert.deepEqual(Object.keys(G.GEAR_ITEMS), ['tophat', 'cowboy', 'beanie', 'wizard', 'chef', 'glasses', 'shades', 'monocle', 'stars', 'goggles', 'scarf', 'bowtie', 'necktie', 'bandana', 'medal', 'mitts', 'boxing', 'gloves', 'poms', 'foam', 'boots', 'sneakers', 'skates', 'flippers', 'slippers']);
+  assert.deepEqual(Object.keys(G.GEAR_ITEMS), ['tophat', 'cowboy', 'beanie', 'wizard', 'chef', 'glasses', 'shades', 'monocle', 'stars', 'goggles', 'scarf', 'bowtie', 'necktie', 'bandana', 'medal', 'mitts', 'boxing', 'gloves', 'poms', 'foam', 'boots', 'sneakers', 'skates', 'flippers', 'slippers', 'fedora', 'flatcap', 'snapback', 'pompadour', 'bucket', 'aviators', 'rounds', 'browline', 'visor', 'slims', 'chain', 'collar', 'headphones', 'bolo', 'turtleneck', 'fingerless', 'driving', 'drumsticks', 'mic', 'horns', 'hightops', 'western', 'biker', 'twotone', 'platforms']);
   for (const [id, it] of Object.entries(G.GEAR_ITEMS)) {
     assert.ok(G.GEAR_SPOTS.includes(it.spot) && it.name, id);
     for (const p of ['X', 'O']) {
@@ -107,13 +107,13 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   assert.match(h, /data-item="scarf"[^>]*aria-checked="true"/);
   assert.match(h, /data-item="bowtie"[^>]*aria-checked="false"/);
   // five pieces a class (December 2026, Jared), every one drawn for both characters; a tab a class, one class on show
-  for (const sp of G.GEAR_SPOTS) assert.equal(G.gearIds(sp).length, 5, sp);
+  for (const sp of G.GEAR_SPOTS) assert.equal(G.gearIds(sp).length, 10, sp);                    // (ten a class: five cooler ones added, December 2026)
   for (const id of Object.keys(G.GEAR_ITEMS)) for (const pl of ['X', 'O']) { const d = G.GEAR_ITEMS[id].draw(pl); assert.ok(d.length > 40 && !/NaN|undefined/.test(d), id + ' ' + pl); assert.doesNotMatch(d, /#e5432a|#f6c21b|var\(--[xo]\)/i, id + ': never the players\' red or yellow'); }
   assert.equal((h.match(/data-act="gear-tab"/g) || []).length, 5);                // (hat, glasses, neck, hands, shoes)
   assert.match(h, /class="gtab on"[^>]*data-spot="neck"/);
   assert.equal((h.match(/class="gdot"/g) || []).length, 1);                       // (a dot on the class that is worn)
   assert.equal((h.match(/class="grow"/g) || []).length, 1);
-  assert.equal((h.match(/data-act="gear-set"/g) || []).length, 6);                // (five pieces and a None)
+  assert.equal((h.match(/data-act="gear-set"/g) || []).length, 11);               // (ten pieces and a None)
   assert.match(h, /class="gcard gnone" data-act="gear-set" data-spot="neck"[^>]*aria-checked="false"/);
   assert.equal(P.setGearTab('cape'), false);
   assert.equal(P.setGearTab('head'), true);
@@ -141,8 +141,21 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   R.setPremiumLive(false); A.acct.admin = false;
   assert.equal(NG.myGear(), null);
   state.screen = 'profile';
-  assert.doesNotMatch(P.renderProfile(), /prof-gear/);
+  assert.doesNotMatch(P.renderProfile(), /prof-gear|data-act="perks"/);
   R.setPremiumLive(true);
   assert.match(P.renderProfile(), /data-act="prof-gear"/);
+  assert.match(P.renderProfile(), /data-act="prof-gear"[\s\S]*data-act="perks"[^>]*><b>Premium features</, 'the way back to everything Premium gets you, last');
   assert.match(P.renderProfile(), /data-act="prof-gear"[^>]*><b>Your look<i class="prembadge">★ Premium<\/i><\/b><i class="phgo"/, 'the Premium tag rides in the Your look bar, which ends in an arrow');
+});
+
+test('a claimed square holds the whole dressed character: the drawing grows only as far as the pieces reach', () => {
+  const { X, O } = { X: { head: 'wizard', hands: 'poms', feet: 'flippers' }, O: { head: 'cowboy', face: 'shades', neck: 'medal', hands: 'boxing', feet: 'skates' } };
+  for (const id of Object.keys(G.GEAR_ITEMS)) for (const p of ['X', 'O']) assert.equal((G.GEAR_BOUNDS[id] || {})[p]?.length, 4, id + ' ' + p);
+  assert.deepEqual(G.fitBox('X', null), [0, 0, 100, 100]);
+  assert.deepEqual(G.fitBox('O', { face: 'glasses' }), [0, 0, 100, 100]);
+  for (const [p, look] of [['X', X], ['O', O]]) {
+    const [x, y, w, h] = G.fitBox(p, look);
+    assert.equal(w, h);
+    for (const id of Object.values(look)) { const [l, t, r, b] = G.GEAR_BOUNDS[id][p]; assert.ok(l >= x && t >= y && r <= x + w && b <= y + h, `${p} ${id}`); }
+  }
 });

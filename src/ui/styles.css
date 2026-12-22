@@ -1766,17 +1766,13 @@ button.qbtn.sm:active { transform: none; } button.qbtn.sm:active i { transform: 
 .hsnap i { min-width: 0; min-height: 0; overflow: hidden; display: grid; place-items: center; background: var(--paper); border-radius: 3px; font-style: normal; font-family: var(--font-display); font-size: 10px; line-height: 1; padding-top: 1px; color: transparent; }
 .hsnap i.X { background: var(--x-soft); color: var(--x); } .hsnap i.O { background: var(--o-soft); color: #b8860b; }
 .hsnap i.mine { box-shadow: 0 0 0 2px var(--ink); position: relative; z-index: 1; border-radius: 2px; }   /* the player's own squares: a firm ink outline */
-.hirow .hname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hyou { font-style: normal; font-family: var(--font-display); font-size: 13px; line-height: 1; padding: 4px 7px 2px; border: 2px solid var(--ink); border-radius: 999px; white-space: nowrap; }
-.hyou.X { background: var(--x-soft); } .hyou.O { background: var(--o-soft); }
+.hirow .hwho { min-width: 0; display: flex; align-items: center; gap: 6px; }   /* the X or O this player was, then the opponent */
+.hirow .hwho .ntok { --tk: 22px; border-width: 2px; box-shadow: none; }
+.hirow .hname { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hirow .hres { font-family: var(--font-display); padding-top: 3px; white-space: nowrap; overflow: hidden; }
 .hirow.win .hres { color: var(--green); } .hirow.loss .hres { color: var(--x); }
 .hirow .hvs { min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
-.hirow .hvs small { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hirow .hmeta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
-.hirow .hmeta > * { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.badge { font-style: normal; font-size: 13px; padding: 1px 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); }
-.badge.ranked { background: var(--o); } .badge.casual { background: var(--sky); }
+.hirow .hvs small { line-height: 1.3; padding-bottom: 1px; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hchg { font-size: 13px; color: var(--muted); }
 .hchg.up { color: var(--green); } .hchg.down { color: var(--x); }
 .rchg { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 20px; }
@@ -6391,7 +6387,7 @@ button.fccard { cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0
 .tfcqrow { width: 100%; display: flex; align-items: center; gap: 3cqw; min-height: 0; }
 .tfcqrow > b { flex: none; width: 9cqw; font: 400 9cqw/1 var(--font-display); }
 .tfcqfaces { flex: 1; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1cqw; min-width: 0; }
-.tfcqrow > small { flex: none; width: 13cqw; text-align: right; font: 400 12cqw/1 var(--font-display); }
+.tfcqrow > small { flex: none; width: 15cqw; text-align: right; font: 400 max(16px, 14cqw)/1 var(--font-display); }
 .tfcqfaces > i { display: grid; place-items: center; min-height: 0; aspect-ratio: 1; border: .8cqw solid var(--ink); background: #fff; border-radius: 1cqw; }
 .tfcqfaces > i.down { background: #c9bfaf; }
 .tfcqfaces .fcface { width: 100%; height: 100%; min-width: 0; }
@@ -6804,7 +6800,7 @@ button.bxc { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-ac
 .bxpick.no { opacity: .32; } .bxpick.no .bxs rect { fill: var(--stone); }
 .bxpick:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 .g-bx .bxgo { height: 62px; min-width: 0; }
-.tart.tbxw { --pb: 30cqw; gap: 3cqw; } .tbxw .tpic { width: 52cqw; } .tbx { width: 100%; display: block; } .tbxb { fill: var(--ink); } .tbxc.e { fill: var(--card); } .tbxc.N { fill: color-mix(in srgb, var(--ink) 42%, var(--stone)); } .tbxc.X { fill: var(--x); } .tbxc.O { fill: var(--o); }
+.tart.tbxw { --pb: 28cqw; gap: 3cqw; } .tbxw .tpic { width: 50cqw; } .tbx { width: 100%; display: block; } .tbxb { fill: var(--ink); } .tbxc.e { fill: var(--card); } .tbxc.N { fill: color-mix(in srgb, var(--ink) 42%, var(--stone)); } .tbxc.X { fill: var(--x); } .tbxc.O { fill: var(--o); }
 .tart.tbxw .tpip .tr { --pw: min(9cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .76)); gap: min(2.6cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .24)); }
 .tart.tbxw .tpip i { border-width: min(1.3cqw, calc(var(--pw) * .2)); }
 /* [/blox] */
@@ -7344,8 +7340,11 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .bdopwell { --u: calc(100cqw / var(--c)); width: min(100cqw, calc(42cqh * var(--c) / var(--r))); height: 42cqh; flex: none; position: relative; container-type: inline-size; border: 2px solid var(--ink); border-top-style: dashed; background: var(--glass); overflow: hidden; }
 .bdopponent .bdnx { width: 100%; height: 54px; flex: none; }
 .bdopponent .bdend.btn { width: 100%; min-width: 0; height: 44px; padding: 0 2px; font-size: 15px !important; white-space: normal; }
-.g-bd .bdctl.battle { grid-template-columns: 44px 44px 44px minmax(0, 1fr); }
-.g-bd .bdshift.btn { min-width: 0; height: 54px; padding: 0; font: 700 25px/1 sans-serif !important; }
+.g-bd .bdctl.battle { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); gap: 7px; }   /* one row, every control the same width: Hold (v 4), left, turn, right, Drop */
+.g-bd .bdctl.battle > button { min-width: 0; width: 100%; height: 56px; padding: 0; margin: 0; }
+.g-bd .bdshift.btn { display: grid; place-items: center; } .g-bd .bdshift svg { width: 28px; height: 28px; }
+.g-bd .battle > .bddrop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 17px; line-height: 18px; } .g-bd .battle > .bddrop svg { width: 24px; height: 24px; }
+@media (max-width: 340px) { .g-bd .battle > .bddrop { font-size: 15px; } }
 .bdopwell .bdc { border-width: 1px; border-radius: 15%; }
 .bdopwell.v2 .bdc.k9 { --bk: var(--felt-teal); }
 .bdopwell .bdc.lift { animation: bdlift 240ms var(--t) ease-out forwards; }
@@ -7365,9 +7364,11 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
   .bdopwell .bdc.junkin, .bdopwell.topped, .bdc.topout, .bdc.drop.topout { animation: none; }
 }
 
+@media (max-height: 600px) { .g-bd .bdctl.battle > button { height: 50px; } }
+
 /* New battle squares devote the entire main well to playable rows. The piece in
-   hand and held piece sit in a narrow rail instead of four empty spawn rows. */
-.g-bd.roomy { height: var(--gh); gap: 4px; }
+   hand sits in a narrow rail (the held one on its button below) instead of four empty spawn rows. */
+.g-bd.roomy { height: var(--gh); gap: 4px; box-sizing: border-box; padding: 0 5px 6px; }
 .bdsummary { display: flex; align-items: center; justify-content: center; gap: 12px; height: 24px; min-width: 0; font: 700 13px/24px var(--font-text); }
 .bdsummary > b { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 17px/24px var(--font-display); }
 .bdsummary > span { white-space: nowrap; }
@@ -7378,10 +7379,10 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .g-bd.roomy .bdopponent > b, .g-bd.roomy .bdopponent > small { flex: none; }
 /* Fit the full opponent grid into its rail after reserving the labels and controls.
    Keep the content, not its border, in the board's ratio so every cell stays square. */
-.g-bd.roomy .bdopwell { box-sizing: content-box; width: min(calc(100cqw - 4px), calc((100cqh - 198px) * var(--c) / var(--r))); height: auto; aspect-ratio: var(--c) / var(--r); }
+.g-bd.roomy .bdopwell { box-sizing: content-box; width: min(calc(100cqw - 4px), calc((100cqh - 188px) * var(--c) / var(--r))); height: auto; aspect-ratio: var(--c) / var(--r); }
 .g-bd.roomy .bdopponent:not(:has(.bdpocket)) .bdopwell { width: min(calc(100cqw - 4px), calc((100cqh - 39px) * var(--c) / var(--r))); }
-.g-bd.roomy .bdpocket { height: 50px; flex: none; flex-direction: row; gap: 4px; align-items: center; }
-.g-bd.roomy .bdcurrent { height: 50px; flex: 1; min-width: 0; }
+.g-bd.roomy .bdpocket { height: 40px; flex: none; flex-direction: row; gap: 4px; align-items: center; }
+.g-bd.roomy .bdcurrent { height: 40px; flex: 1; min-width: 0; }
 .g-bd.roomy .bdpocket .bdnext { max-width: 100%; height: auto; max-height: 24px; }
 .g-bd.roomy .bdopponent .bdnx { height: 56px; }
 .g-bd.roomy .bdend { margin-top: auto; }
@@ -7390,17 +7391,16 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .g-bd.roomy .bdnx { height: 54px; border-width: 1.5px; gap: 1px; }
 .g-bd.roomy .bdnx .bdnext { width: calc(var(--w) * 8px); height: calc(var(--h) * 8px); }
 .g-bd.roomy .bdline { height: 20px; font-size: 17px; line-height: 20px; }
-.g-bd.roomy .bdctl { gap: 5px; }
-.g-bd.roomy .bdctl > button { height: 48px; }
 .bdpocket { width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: center; }
 .bdcurrent { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 48px; gap: 2px; }
-.bdcurrent > small, .bdhold > small { font: 700 12px/14px var(--font-text); }
-.g-bd.roomy .bdhold.btn { width: 44px; min-width: 44px; height: 50px; flex: none; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.bdcurrent > small { font: 700 12px/14px var(--font-text); white-space: nowrap; } .bdhold > small { font: 700 var(--txt-min)/16px var(--font-text); }
+.g-bd .bdhold.btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.bdslot { height: 24px; display: grid; place-items: center; } .bdhold .bdnext { width: calc(var(--w) * 10px); height: calc(var(--h) * 10px); max-height: 24px; }
 .bdpocket .bdnext { width: calc(var(--w) * 9px); height: calc(var(--h) * 9px); }
-.bdempty { font: 700 20px/20px var(--font-text); }
-.bdpocket.swapped .bdcurrent .bdnext { animation: bdholdin 380ms ease-out both; }
+.bdempty { width: 26px; height: 18px; box-sizing: border-box; border: 2px dashed var(--muted); border-radius: 5px; }
+.bdpocket.swapped .bdcurrent .bdnext, .bdhold.swapped .bdnext { animation: bdholdin 380ms ease-out both; }
 @keyframes bdholdin { from { opacity: .2; transform: translateY(-12px) rotate(-12deg); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .bdpocket.swapped .bdcurrent .bdnext { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bdpocket.swapped .bdcurrent .bdnext, .bdhold.swapped .bdnext { animation: none; } }
 
 /* Number Shuffle: tallies (guesses made), the line (what is known, or the answer), the guess's slots, the digits,
    Clear and Guess, the guesses with their answers (a column each in a race, one list in Shared). */
@@ -8336,3 +8336,65 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 @keyframes tkprize { 0% { transform:translateY(90%) rotate(-1turn) scale(0) } 75% { transform:scale(1.08) } 100% { transform:none } }
 @keyframes tkbanner { 0% { transform:translateX(-50%) scale(0) } 75% { transform:translateX(-50%) scale(1.1) rotate(3deg) } }
 @keyframes tkconfetti { 0% { transform:scale(0) } 37% { transform:translate(var(--tkx),var(--tky)) rotate(var(--spin));opacity:1 } 100% { transform:translate(var(--tkx),65cqh) rotate(2turn);opacity:0 } }
+/* [chase] Chase Around (src/games/chase/view.js; its moments are rules.js CHT, on the game as --go the card down and the
+   runner off, --run its whole run of --hops hops of --hop, --land where it stops, --stay a stumble, --catch and --trap
+   the ends). The track sized from its room between the two players' card lists, then the result line and the pair. The
+   cards' colours (.k0 to .k4) are never a player's. */
+.g-chs { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
+.g-chs > * { flex: none; }
+.g-chs .k0, .g-chs .chspad.k0 { --kc: #7cc466; } .g-chs .k1, .g-chs .chspad.k1 { --kc: var(--purple); } .g-chs .k2, .g-chs .chspad.k2 { --kc: var(--stone); } .g-chs .k3, .g-chs .chspad.k3 { --kc: var(--sea-2); } .g-chs .k4, .g-chs .chspad.k4 { --kc: var(--felt-pink); }
+.chsgo { font: 400 17px/1.1 var(--font-display); white-space: nowrap; margin-left: auto; } .chsgo b { font-weight: 400; font-size: 22px; }
+.chsscene { flex: 1 1 0 !important; min-height: 0; box-sizing: border-box; display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 2px; padding: 6px; background: var(--paper); border: 3.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }
+.chsmid { position: relative; min-width: 0; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+.chsring { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); display: block; overflow: visible; }
+.chsroad { fill: none; stroke: var(--ink); stroke-width: 33; } .chsroad.in { stroke: var(--glass); stroke-width: 26; }
+.chspad { fill: #fff; stroke: var(--ink); stroke-width: 2; } .chspad.to { fill: var(--kc); stroke-width: 4; }
+.chsway { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chsdeck { position: absolute; left: 50%; top: 50%; width: min(17cqw, 17cqh); height: min(23cqw, 23cqh); translate: -50% -50%; }
+.chsdeck i { position: absolute; inset: 0; border: 2.5px solid var(--ink); border-radius: 5px; background: var(--felt-teal); } .chsdeck i + i { translate: 3px -3px; background: var(--felt-teal) radial-gradient(var(--glass) 24%, transparent 26%) 0 0 / 7px 7px; }
+.chsdisc { stroke: var(--ink); stroke-width: 3; } .c-X > .chsdisc, .c-X .chsdisc { fill: var(--x); } .c-O > .chsdisc, .c-O .chsdisc { fill: var(--o); }
+.chsrun .tmk { stroke: #fff; } .chsrun.c-O .tmk { stroke: var(--ink); }
+.chsleg { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.g-chs .chsrun { transform: rotate(var(--a1)); } .chsup { transform: rotate(var(--b1)); }
+.chsrun.knocked .chsout { transform: translate(0, -4px) rotate(-150deg) scale(.86); } .chsrun.knocked { transform: rotate(var(--a1)) translate(-34px, 0); }
+.chsstar { fill: #fff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.chscage path, .chscage circle { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; } .chscage circle { fill: var(--stone); } .chscage .b { fill: rgba(217, 199, 166, .35); }
+/* a player's cards: what each does next, and how often it has been played */
+.chsbook { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 0; }
+.chsrow { flex: 0 1 46px; min-height: 0; box-sizing: border-box; display: grid; grid-template: 1fr auto / 24px 1fr; align-items: center; gap: 0 1px; padding: 2px 3px 3px; background: var(--kc); border: 2px solid var(--ink); border-radius: 8px; }
+.chsic { display: block; line-height: 0; } .chsic .chspic { width: 22px; height: 22px; } .chsnx { font: 400 17px/1 var(--font-display); text-align: center; white-space: nowrap; }
+.chspp { grid-column: 1 / 3; display: flex; gap: 3px; justify-content: center; } .chspp i { width: 12px; height: 6px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 3px; background: #fff; } .chspp i.on { background: var(--ink); }
+.chspp i.fillin { animation: chsfill .3s var(--t, 0ms) ease-out both; } @keyframes chsfill { from { background: #fff; } }
+.chspic { display: block; overflow: visible; } .chspic path { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; } .chspic .f { fill: #fff; } .chspic .k { fill: var(--ink); }
+.chsline { height: 28px; margin: 0; font: 400 22px/28px var(--font-display); text-align: center; white-space: nowrap; } .chsline.chsend { font-size: 26px; }
+/* the pair */
+.chshand { position: relative; height: 122px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 5px; box-sizing: border-box; }
+.chscard, .chsslot { box-sizing: border-box; min-width: 0; border-radius: 14px; }
+.chsslot { border: 3px dashed var(--muted); opacity: .6; }
+.chscard { display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; margin: 0; padding: 7px 7px 8px; color: var(--ink); background: var(--kc); border: 3.5px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font-family: var(--font-display); touch-action: manipulation; }
+.chscard:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.chscard:disabled { opacity: 1; }
+.chscn { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; } .chscn b { font: 400 21px/1.1 var(--font-display); white-space: nowrap; } .chscn .chspic { width: 34px; height: 34px; flex: none; }
+.chsvals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .chsvals i { font: 400 18px/40px var(--font-display); font-style: normal; text-align: center; border: 2px solid transparent; border-radius: 8px; white-space: nowrap; } .chsvals i.now { background: #fff; border-color: var(--ink); font-size: 25px; } .chsvals i:not(.now) { opacity: .62; }
+.chsdraw { position: absolute; left: 50%; top: 50%; translate: -50% calc(-50% - 2px); width: min(210px, 64%); height: 60px; margin: 0; }
+.chscard.chsoff { opacity: .4; box-shadow: none; } .chscard.pick { box-shadow: 0 8px 0 var(--ink); transform: translateY(-3px); }
+/* a play (only while its flash is on the square) */
+.g-chs.play .chscard.pick { animation: chspick var(--go) cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes chspick { from { transform: none; } 45% { transform: translateY(-9px) scale(1.04); } to { transform: translateY(-3px); } }
+.g-chs.play .chscard.chsoff { animation: chsback var(--go) ease-out both; } @keyframes chsback { from { opacity: 1; } }
+.chsrun.run { animation: chsrun var(--run) var(--go) linear both; } .chsrun.run .chsup { animation: chsup var(--run) var(--go) linear both; }
+@keyframes chsrun { from { transform: rotate(var(--a0)); } to { transform: rotate(var(--a1)); } } @keyframes chsup { from { transform: rotate(var(--b0)); } to { transform: rotate(var(--b1)); } }
+.chsrun.run .chshop { animation: chshop var(--hop) var(--go) var(--hops) cubic-bezier(.3, .6, .6, 1); } @keyframes chshop { 0%, 100% { transform: translate(0, 0) scale(1.05, .93); } 50% { transform: translate(0, -11px) scale(.96, 1.05); } }
+.chsrun.run .chsleg.l { animation: chsleg var(--hop) var(--go) var(--hops) linear; } .chsrun.run .chsleg.r { animation: chsleg var(--hop) var(--go) var(--hops) linear reverse; } @keyframes chsleg { 0%, 100% { transform: translate(-4px, 0); } 50% { transform: translate(5px, -3px); } }
+.chsrun.trip .chshop { animation: chstrip var(--stay) var(--go) ease-in-out both; } @keyframes chstrip { 0%, 100% { transform: rotate(0deg); } 25% { transform: translate(3px, 2px) rotate(26deg); } 55% { transform: translate(-2px, 0) rotate(-14deg); } 78% { transform: rotate(7deg); } }
+.g-chs.play .chsrun.knocked:not(.run) { animation: chsknock calc(var(--catch) * .7) var(--land) cubic-bezier(.2, .8, .4, 1) both; } @keyframes chsknock { from { transform: rotate(var(--a1)); } to { transform: rotate(var(--a1)) translate(-34px, 0); } }
+.g-chs.play .chsrun.knocked .chsout { animation: chstumble calc(var(--catch) * .7) var(--land) cubic-bezier(.2, .8, .4, 1) both; } @keyframes chstumble { from { transform: none; } }
+.g-chs.play .chsrun.knocked.run { animation: chsrun2 var(--run) var(--go) linear both, chsknock calc(var(--catch) * .7) var(--land) cubic-bezier(.2, .8, .4, 1) forwards; } @keyframes chsrun2 { from { transform: rotate(var(--a0)); } to { transform: rotate(var(--a1)); } }
+.g-chs.play .chsstar { animation: chsstar calc(var(--catch) * .6) var(--land) cubic-bezier(.2, 1.7, .4, 1) both; } @keyframes chsstar { from { transform: scale(0); } }
+.g-chs.play .chscage { animation: chscage 420ms var(--go) cubic-bezier(.5, 0, .8, .6) both; } @keyframes chscage { 0% { opacity: 0; transform: translate(0, -120px); } 15% { opacity: 1; } 78% { transform: translate(0, 0); } 88% { transform: translate(0, -5px); } 100% { opacity: 1; transform: translate(0, 0); } }
+.g-chs.play .chsrun.caged .chshop { animation: chstrip var(--stay) calc(var(--go) + 380ms) ease-in-out both; }
+/* a tall phone: each player's cards in a row (theirs over the track, this one under the other), so the track has the width */
+.chswho { display: none; } .chsnx.w { font-size: 14px; } .chsvals i.w, .chsvals i.now.w { font-size: 18px; }
+@media (min-height: 760px) { .chsscene { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; } .chsbook { flex-direction: row; align-items: center; } .chsrow { flex: 1 1 0; height: 46px; min-width: 0; } .chswho { display: block; flex: none; width: 24px; height: 24px; } }
+@media (prefers-reduced-motion: reduce) { .g-chs *, .g-chs.play * { animation: none !important; } }
+@media (max-height: 700px) { .g-chs { gap: 6px; } .chshand { height: 108px; } .chsvals i { line-height: 34px; } .chscn .chspic { width: 28px; height: 28px; } }
+.tchsw.col { gap: 3cqw; } .tchsw.col .tpic { width: 50cqw; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }

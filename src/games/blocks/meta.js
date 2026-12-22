@@ -5,16 +5,17 @@ export const release = 'admin';   // the default (the admin's dashboard can chan
 export const minVersion = '1.50.0';   // (1.50.0: Hold and double junk; earlier squares retain their original rules) the oldest client version that has this game (core/client.js)
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
-export const explainer = { name: 'Block Drop', play: 'You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with a gap in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop.', win: 'Push the other player above the top of their board. If your own piece cannot fit, you lose the square.' };
+export const explainer = { name: 'Block Drop', play: 'You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with {gapText} in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop.', win: 'Push the other player above the top of their board. If your own piece cannot fit, you lose the square.' };
 const legacyExplainer = { name: 'Block Drop', play: 'You get {pieces} pieces a turn. Tap a column to line the piece up, turn it if you like, then drop it. A full row clears and counts. If a piece will not fit, your board is cleared and you lose a row.{junkText}', win: 'First to clear {lines} rows.{evenText}' };
 const firstBattleExplainer = { ...explainer, play: 'You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends one junk row with a gap to the other board.' };
 export const explainerFor = mini => mini && mini.v === 3 ? firstBattleExplainer : mini && !(mini.v >= 3) ? legacyExplainer : null;
-export const explainVars = v => ({ evenText: v.even !== 'off' ? ' If the first player gets there first, the other player gets their turn to answer: whoever used fewer pieces wins.' : '', junkText: v.junk === 'on' ? ' Clear two rows or more with one piece and the other player gets junk rows.' : '' });
+export const explainVars = v => ({ gapText: Math.min(v.battleGaps, v.battleCols - 1) > 1 ? `${Math.min(v.battleGaps, v.battleCols - 1)} gaps` : 'a gap', evenText: v.even !== 'off' ? ' If the first player gets there first, the other player gets their turn to answer: whoever used fewer pieces wins.' : '', junkText: v.junk === 'on' ? ' Clear two rows or more with one piece and the other player gets junk rows.' : '' });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6H9zM3 15h6v6H3zM9 15h6v6H9zM15 15h6v6h-6z"/><path d="M12 10.500v2.500"/></svg>';
 // Battle uses its own pieces-per-turn setting. Saved old squares retain the legacy line-race settings.
 export const AI_LEVELS = { think: { normal: 150, hard: 300 } };
 export const TUNE = [
   { k: 'battlePieces', label: 'Pieces per battle turn', def: 3, min: 1, max: 6, step: 1, group: 'Rules' },
+  { k: 'battleGaps', label: 'Gaps in each junk row', def: 3, min: 1, max: 6, step: 1, group: 'Rules' },
   { k: 'pieces', label: 'Pieces a turn (old line-race squares)', def: 3, min: 1, max: 6, step: 1, group: 'Legacy squares' },
   { k: 'lines', label: 'Rows to take an old square', def: 4, min: 1, max: 10, step: 1, group: 'Legacy squares' },
   { k: 'battleCols', label: 'Battle board width', def: 7, min: 4, max: 8, step: 1, group: 'Board' },
