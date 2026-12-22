@@ -33,7 +33,7 @@ import {
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
 import { castVote } from '../net/votes.js';
-import { setVotesOpen, votesOpen } from './votes.js';
+import { setVotesOpen, votesOpen, voteTipDone } from './votes.js';
 import { founderDone, setPerksOpen } from './perks.js';
 import { premiumAsk, premiumAskClose, goPremium, premiumAction } from './premium.js';
 import { askAct } from './acctask.js';
@@ -565,7 +565,7 @@ export function init() {
       SND.play('tap');
       if (!isPremium()) premiumAsk('vote'); else castVote(el.dataset.kind, el.dataset.t);   // (not a member: the same screen, the tap opens Go premium, ui/premium.js)
     } else if (act === 'vote-try') {             // the vote's Playtest: that game alone against the computer, back to the vote after (ui/explainer.js)
-      if (!isPremium()) { SND.play('tap'); premiumAsk('test'); }
+      voteTipDone(); if (!isPremium()) { SND.play('tap'); premiumAsk('test'); }   // (the first-time tap hint is done with, ui/votes.js)
       else practiceStart(el.dataset.t, 'vote');   // (never asks about a game in progress: the playtest puts it aside and gives it back)
     } else if (act === 'prem-open') {
       SND.play('tap'); premiumAsk();
@@ -581,6 +581,7 @@ export function init() {
       if (lineupCanPlay(el.dataset.t)) practiceStart(el.dataset.t, 'lineup'); else { SND.play('tap'); premiumAsk('test'); }
     } else if (act === 'lu-flip') {              // a lineup card: turned over to its back, or back again (one at a time; on the page, no redraw)
       flipCard(el);
+      if (el.closest && el.closest('.vtpage')) voteTipDone();   // (the vote's first-time tap hint: gone for good once a card is turned)
     } else if (act === 'adv') {
       setAdvOpen(!advOpen); render();
     } else if (act === 'games-none') {            // Deselect all: every mini-game off, in place (Start waits for one)

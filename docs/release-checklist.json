@@ -191,11 +191,12 @@
         {
           "id": "your-weekly-vote",
           "title": "Weekly vote",
-          "steps": "Open the vote, flip a card, vote, then change your vote. Judge the layout and wording.",
+          "steps": "Open the vote for the first time on the phone: a finger taps over the first card until you flip one, then never again. Flip a card, vote, then change your vote. Judge the layout and wording.",
           "covers": [
             "weekly-vote-mobile-layout",
             "weekly-vote-switch-and-retain",
-            "vote-pro-header"
+            "vote-pro-header",
+            "weekly-vote-tap-hint"
           ]
         },
         {
@@ -1396,6 +1397,12 @@
             "on": "2026-12-22",
             "how": "Server tests refuse a playtest without Premium, outside the vote or for another game."
           }
+        },
+        {
+          "id": "weekly-vote-tap-hint",
+          "title": "Weekly Vote first-time tap hint",
+          "steps": "On a device that has never flipped a vote card (a fresh install, or a new browser profile on staging), open Weekly Vote with an open ballot. A drawn finger taps over the first card and covers no game name. Flip any card: the finger goes at once. Close and reopen Weekly Vote, and restart the app: it never comes back. On another fresh device, a Playtest started from a card also ends it.",
+          "who": "you"
         },
         {
           "id": "server-time-lineup-and-votes",
