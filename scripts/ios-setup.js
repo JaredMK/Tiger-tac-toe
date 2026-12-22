@@ -119,6 +119,9 @@ const COLLECTED = [['EmailAddress', ['AppFunctionality']], ['UserID', ['AppFunct
   ['PurchaseHistory', ['AppFunctionality']], ['EmailsOrTextMessages', ['AppFunctionality']],
   ['GameplayContent', ['AppFunctionality', 'Analytics']], ['CustomerSupport', ['AppFunctionality']], ['OtherUserContent', ['AppFunctionality']],
   ['ProductInteraction', ['AppFunctionality', 'Analytics']], ['OtherDiagnosticData', ['AppFunctionality']]];
+// The system calls Apple wants a reason for: the live-update plugin's, which has no manifest of its own (its settings and
+// list of updates, how long a start took, room for a download, its files' dates).
+const ACCESSED = [['UserDefaults', 'CA92.1'], ['SystemBootTime', '35F9.1'], ['DiskSpace', 'E174.1'], ['FileTimestamp', 'C617.1']];
 function privacyText() {
   const item = ([type, purposes]) => `		<dict>
 			<key>NSPrivacyCollectedDataType</key>
@@ -145,7 +148,16 @@ ${purposes.map(x => `				<string>NSPrivacyCollectedDataTypePurpose${x}</string>`
 ${COLLECTED.map(item).join('\n')}
 	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+${ACCESSED.map(([type, why]) => `		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategory${type}</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>${why}</string>
+			</array>
+		</dict>`).join('\n')}
+	</array>
 </dict>
 </plist>
 `;
@@ -278,6 +290,11 @@ function appDelegate() {
 // are left out of the app. Kept here so a config written afresh never brings them back (npm run ios:build runs this
 // before `cap sync`). Apple sign-in is the plugin's own code (AuthenticationServices), in every trait.
 const AUTH_PLUGIN = '@capacitor-firebase/authentication', AUTH_TRAITS = ['Google'], PUSH_PLUGIN = '@capacitor-firebase/messaging';
+// Live updates (net/liveupdate.js): the plugin does only what the page asks (autoUpdate off), sends nothing to its maker (the
+// three addresses empty), and takes back an update that has not said it started within appReadyTimeout. A new build from the
+// App Store starts on its own files (resetWhenUpdate). The key that checks an update's signature is each environment's own,
+// put into the app's copy of this config by liveKey below.
+const LIVE = { autoUpdate: false, statsUrl: '', updateUrl: '', channelUrl: '', appReadyTimeout: 30000, responseTimeout: 600, autoDeleteFailed: true, autoDeletePrevious: true, resetWhenUpdate: true, stripShakeMenu: true };
 function capConfigText(text) {
   const c = JSON.parse(text);
   const spm = (((c.experimental = c.experimental || {}).ios = c.experimental.ios || {}).spm = c.experimental.ios.spm || {});
@@ -285,7 +302,18 @@ function capConfigText(text) {
   (spm.packageTraits = spm.packageTraits || {})[AUTH_PLUGIN] = AUTH_TRAITS.slice();
   ((spm.packageOptions = spm.packageOptions || {})[PUSH_PLUGIN] = spm.packageOptions[PUSH_PLUGIN] || {}).symlink = true;   // (its README: a SwiftPM package identity collision otherwise)
   ((c.plugins = c.plugins || {}).FirebaseMessaging = c.plugins.FirebaseMessaging || {}).presentationOptions = ['badge'];   // (December 2026, the owner's ask: with the app in front a notification shows no banner and plays no sound, only the icon's count changes)
+  c.plugins.CapacitorUpdater = { ...LIVE };
   return JSON.stringify(c, null, 2) + '\n';
+}
+// After `cap sync`: the environment's public key (ios-config/live-update.<env>.pem, npm run live:key) into the app's own copy
+// of the config. False: there is none, so this build carries no build number for updates (build-app.js) and takes none.
+function liveKey(env, file = path.join(APP, 'capacitor.config.json')) {
+  const pem = require('./live-key.js').pubFile(env);
+  if (!fs.existsSync(pem)) return false;
+  const c = JSON.parse(rd(file));
+  c.plugins.CapacitorUpdater.publicKey = rd(pem);
+  wr(file, JSON.stringify(c, null, 2) + '\n');
+  return true;
 }
 function capConfig() {
   const p = path.join(ROOT, 'capacitor.config.json'), was = rd(p), now = capConfigText(was);
@@ -307,4 +335,4 @@ function main() {
   infoPlist(fb.reversed); entitlements(); privacy(); project(build); art(); appDelegate(); capConfig();
 }
 if (require.main === module) main();
-module.exports = { plistValue, findPlist, projectText, privacyText, COLLECTED, LAUNCH_SLOTS, capConfigText, appDelegateText, AUTH_PLUGIN, AUTH_TRAITS, PUSH_PLUGIN };
+module.exports = { LIVE, liveKey, ACCESSED, plistValue, findPlist, projectText, privacyText, COLLECTED, LAUNCH_SLOTS, capConfigText, appDelegateText, AUTH_PLUGIN, AUTH_TRAITS, PUSH_PLUGIN };

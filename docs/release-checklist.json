@@ -323,6 +323,14 @@
             "web-iphone-app-promo",
             "settings-support-and-report"
           ]
+        },
+        {
+          "id": "your-live-update",
+          "title": "The app updates itself",
+          "steps": "With the new staging build on your phone, wait for the next staging deploy, open the app for half a minute, close it and open it again. The build number at the foot of Report a problem should have changed.",
+          "covers": [
+            "live-app-updates"
+          ]
         }
       ]
     },
@@ -1093,6 +1101,23 @@
             "On the iPhone, tap Invite someone new. The share sheet opens with a link and a code. Judge whether the page now makes sense without help."
           ],
           "who": "you"
+        },
+        {
+          "id": "live-app-updates",
+          "title": "The app updates itself from the web",
+          "steps": "Build the staging app with the live-update key in place (npm run live:key once, then npm run ios:update -- staging). After the next staging deploy, open the app for half a minute, close it from the app switcher and open it again. Report a problem should show the new build at its foot, your login, settings and games should still be there, and a walkthrough film should still play. Then start a match, put the app away and come back: it must not restart in the middle of the match.",
+          "who": "you"
+        },
+        {
+          "id": "live-app-updates-safety",
+          "title": "Live updates: a bad or forged one is refused",
+          "steps": "A tampered or wrongly signed update does not open, an update that never starts is tried twice and dropped, older builds are never taken, and the admin switch stops new ones.",
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-22",
+            "how": "Automated tests of the signing and the app's logic, and the built app in a browser with a stand-in for the iPhone plugin: it found, downloaded and changed over to a signed update. The real plugin's own refusal and roll-back need an iPhone."
+          }
         }
       ]
     },

@@ -54,7 +54,8 @@ import { backspace, submitWord, typeLetter } from './keyboard.js';
 import { render } from './render.js';
 import { closeOnlineAsk, onlineAsk, onlineBlocked, openOnlineAsk, updateNeeded } from './update.js';
 import { matchStale, setStaleConfirm } from './screens/stale.js';
-import { haptic, openUpdate, startLink } from '../net/platform.js';
+import { haptic, startLink } from '../net/platform.js';
+import { updateNow } from '../net/liveupdate.js';
 import { setMarkNote, setMusic, setSound, setVibration, setLbShown } from './settings.js';
 import { scJointFrame, scPopup, scSkip } from './chaos.js';
 import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
@@ -232,7 +233,7 @@ export function init() {
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
     const act = el.dataset.act;
-    if (updateNeeded()) { if (act === 'update-app') openUpdate(); return; }             // "Please update": its one button only
+    if (updateNeeded()) { if (act === 'update-app') updateNow(render); return; }             // "Please update": its one button only
     if (gateOn()) {                                                                     // staging's gate: only its own buttons and the login's
       if (act.startsWith('gate-')) gateAct(act);
       else if (LOGIN_ACTS[act]) loginWith(LOGIN_ACTS[act]);
@@ -240,7 +241,7 @@ export function init() {
       return;
     }
     if (matchStale()) {                                                                 // a match with a mini-game this version lacks (ui/screens/stale.js): its own buttons only
-      if (act === 'stale-update') openUpdate();
+      if (act === 'stale-update') updateNow(render);
       else if (act === 'stale-leave') { setStaleConfirm(true); render(); }
       else if (act === 'stale-stay') { setStaleConfirm(false); render(); }
       else if (act === 'stale-leave-yes') { setStaleConfirm(false); quitMatch(); }      // the usual leaving: a resignation, the loss on the record (resignMM, or a room's leaveMatch)
@@ -271,7 +272,7 @@ export function init() {
     if (act === 'new-close') { closeNewAsk(); return; }
     if (act === 'new-start') { const go = newAsk && newAsk.go; newAsk = null; abandonHeld(); if (go) go(); else commit(); return; }
     if (act === 'online-close') { closeOnlineAsk(); SND.play('ccBack'); render(); return; }
-    if (act === 'online-update') { openUpdate(); return; }
+    if (act === 'online-update') { updateNow(render); return; }
     if (act === 'online-cpu') { closeOnlineAsk(); if (state.online) leaveRoom(); playCpu(); return; }
     if (onlineBlocked() && startsOnline(act)) { if (act === 'ask-leave') { joinAsk = null; scheduleCpu(); } openOnlineAsk(); render(); return; }
     if (act === 'ask-stay') { joinAsk = null; render(); scheduleCpu(); return; }

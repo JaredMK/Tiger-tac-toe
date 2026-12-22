@@ -580,7 +580,7 @@ const CONTROL_PAGES = {
   rules: () => timerCard() + findCard() + animCard() + templatesCard() + superChaosCard(),
   computer: () => aiCard() + botsCard(),
   alerts: () => alertsCard(),
-  access: () => ownerCard() + clientsCard() + (STAGING ? accessCard() : ''),
+  access: () => ownerCard() + liveCard() + clientsCard() + (STAGING ? accessCard() : ''),
 };
 // Chat reactions: only Save publishes the selection and registers new emoji for reaction history.
 function chatEmojiCatalog() {
@@ -987,6 +987,21 @@ async function saveClients(btn) {
   btn.disabled = true;
   try { await fb.dbM.set(fb.dbM.ref(fb.db, `config/${node}`), Object.keys(out).length ? out : null); ctl[node] = out; } catch (e) { btn.disabled = false; said(btn, false, failed(e)); return; }
   render(); said(app.querySelector(`[data-clientsave="${node}"]`) || btn, true, 'Saved');
+}
+// ---------- live updates: the iOS app takes the site's newer game by itself (config/live { ios: false } stops it; src/net/liveupdate.js) ----------
+function liveCard() {
+  const on = !(ctl.live && ctl.live.ios === false);
+  return `<div class="card ctl" id="liveCard"><h2>Live app updates</h2>
+    <p>Now: <b>${on ? 'On' : 'Off'}</b></p>
+    <div class="rform"><button class="btn" data-livesave="${on ? 'off' : 'on'}">${on ? 'Turn off' : 'Turn on'}</button></div>
+    <p class="note">On, the iPhone app downloads each new ${STAGING ? 'staging deploy' : 'release'} by itself and changes over when it is next opened, or once it is put away from the main menu. Never during a match. Off, phones stay on the version they have.</p>
+    <p class="note">Turning it off does not undo an update a phone already has. To take back a bad one, undo the change and ${STAGING ? 'deploy' : 'release'} again. New Apple features (such as a new kind of purchase or notification) still need the App Store.</p></div>`;
+}
+async function saveLive(btn) {
+  const live = { ios: btn.dataset.livesave === 'on' };
+  btn.disabled = true;
+  try { await fb.dbM.set(fb.dbM.ref(fb.db, 'config/live'), live); ctl.live = live; } catch (e) { btn.disabled = false; said(btn, false, failed(e)); return; }
+  render(); said(app.querySelector('[data-livesave]') || btn, true, 'Saved');
 }
 // Released on every platform now: the Coming soon flag goes (a game is never both on one platform).
 async function clearSoonIfEverywhere(t) {
@@ -2059,7 +2074,7 @@ async function loadCtl() {
   const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg, chatEmojis, chatEmojiCatalog] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
     fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), g(CHAT_EMOJI_PATH), g(CHAT_EMOJI_CATALOG), loadMetas()]);
   ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, chatEmojis, chatEmojiCatalog, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
-    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, outLineup: (await g('outLineup')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, online: (await g('config/online')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
+    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, outLineup: (await g('outLineup')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, online: (await g('config/online')) || {}, live: (await g('config/live')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
 }
 async function signIn(how) {
   view.error = '';
@@ -2171,6 +2186,7 @@ app.addEventListener('click', e => {
   else if (b.dataset.animsave) saveAnimCfg(b, false);
   else if (b.dataset.aisave) saveAi(b);
   else if (b.dataset.clientsave) saveClients(b);
+  else if (b.dataset.livesave) saveLive(b);
   else if (b.dataset.animreset) saveAnimCfg(b, true);
   else if (b.dataset.act === 'test-alert') testAlert(b);
   else if (b.dataset.act === 'news-starter') newsUseStarter();

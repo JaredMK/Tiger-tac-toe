@@ -119,7 +119,7 @@ test('the Games list: every mini-game once, alphabetical, with its icon, categor
   assert.match(votes, /href="#votes\/lineup">Lineup history/); assert.match(votes, /href="#votes\/lineup\/ballots">Ballot history/);
   assert.doesNotMatch(html, /Mini-game Settings|href="#releases/, 'no trace of the old pages');
   const access = draw('#access');
-  assert.match(access, /id="clientsCard"/, 'the Clients card'); assert.match(access, /data-clientnode="clients" data-clientmin="ios" value="1.2.0"/); assert.match(access, /data-clientnode="online" data-clientmin="ios" value=""/); assert.match(access, /id="ownerCard"/);
+  assert.match(access, /id="clientsCard"/, 'the Clients card'); assert.match(access, /id="liveCard"[\s\S]*Now: <b>On<\/b>[\s\S]*data-livesave="off"/, 'live updates: on until turned off'); assert.match(access, /data-clientnode="clients" data-clientmin="ios" value="1.2.0"/); assert.match(access, /data-clientnode="online" data-clientmin="ios" value=""/); assert.match(access, /id="ownerCard"/);
   const rules = draw('#rules');
   assert.match(rules, /id="scCard"[\s\S]*data-rel="superchaos"/, 'the Super Chaos switch'); assert.match(rules, /SUPER_CHAOS_ENABLED/);
   assert.match(rules, /id="animCard"><h2>Pace<\/h2>/, 'the Pace card (the Animation figures)');

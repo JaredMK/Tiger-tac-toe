@@ -48,13 +48,19 @@ test('iCloud\'s conflict copies never go into the app', t => {
   dropConflictCopies(dir);
   assert.deepEqual(fs.readdirSync(dir), ['core']); assert.deepEqual(fs.readdirSync(path.join(dir, 'core')), ['client.js']);
 });
-// No cache can keep an old game: no service worker on any page, nothing loaded from a site, no live-update plugin, and
-// the app's own scheme handler answers every file with no-cache.
+// No cache can keep an old game: no service worker on any page, the app never opened on a site's address, and
+// the app's own scheme handler answers every file with no-cache. The one live-update plugin (net/liveupdate.js, December 2026) does
+// only what the page asks: its own update loop off, no address of its maker's.
 test('no cache and no URL between the app and its bundled files', () => {
   const root = path.join(__dirname, '..', '..'), cap = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
   assert.equal(cap.server, undefined, 'capacitor.config.json: no server.url');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.deepEqual(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter(d => /live-?update|capgo|appflow|code-?push/i.test(d)), [], 'no live-update plugin');
+  assert.deepEqual(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter(d => /live-?update|capgo|appflow|code-?push/i.test(d)), ['@capgo/capacitor-updater'], 'the one live-update plugin');
+  const u = cap.plugins.CapacitorUpdater;
+  assert.equal(u.autoUpdate, false);
+  for (const k of ['statsUrl', 'updateUrl', 'channelUrl']) assert.equal(u[k], '', k + ': nothing asked of or told to its maker');
+  assert.equal(u.resetWhenUpdate, true, 'a newer app from the App Store starts on its own files');
+  assert.equal(u.publicKey, undefined, 'the key is put in at the build (scripts/ios-setup.js liveKey)');
   const all = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? all(path.join(d, e.name)) : /\.js$/.test(e.name) ? [path.join(d, e.name)] : []);
   for (const f of all(path.join(root, 'src'))) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /serviceWorker|caches\.open/, f);
 });

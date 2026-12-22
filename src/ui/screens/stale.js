@@ -2,7 +2,7 @@
 // mini-game this client lacks, unknown to it or newer than it (core/client.js lackedTypes), which happens only to a client
 // older than it was (the app reinstalled older, an old page from a cache) back in a match dealt for the newer one. Nothing
 // of the match is drawn or played here (its view could not draw that game): this screen instead, on every way in (Find
-// Match, a room's match, Resume match, a reload: net/matchmaking.js onGameValue) with Update (net/platform.js openUpdate)
+// Match, a room's match, Resume match, a reload: net/matchmaking.js onGameValue) with Update (net/liveupdate.js updateNow)
 // and Leave match, which resigns by the usual path (a loss on the record, as leaving a match always is; never by itself).
 // The match over meanwhile (the leaving, a forfeit): its result in words and Main menu.
 import { lackedTypes } from '../../core/client.js';

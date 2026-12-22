@@ -56,6 +56,15 @@
         ]
       },
       {
+        "source": "/app/*",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          }
+        ]
+      },
+      {
         "source": "/assets/clips/*",
         "headers": [
           {

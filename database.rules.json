@@ -975,6 +975,15 @@
           ".validate": "$p.matches(/^(web|ios)$/) && newData.isString() && newData.val().matches(/^[0-9]{1,4}([.][0-9]{1,4}){0,2}$/)"
         }
       },
+      "live": {
+        ".write": "auth != null && auth.token.admin === true",
+        "ios": {
+          ".validate": "newData.isBoolean()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
       "timer": {
         ".write": "auth != null && auth.token.admin === true",
         "spec": {

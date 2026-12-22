@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execSync } = require('node:child_process');
 const { build, envOf } = require('./build-site.js');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, '_app');
+const ROOT = path.join(__dirname, '..'), OUT_APP = path.join(ROOT, '_app');
 const SDK = ['firebase-app.js', 'firebase-database.js', 'firebase-auth.js', 'firebase-functions.js', 'firebase-app-check.js'];
 function versionOfSdk() {
   const m = fs.readFileSync(path.join(ROOT, 'src', 'net', 'connect.js'), 'utf8').match(/FIREBASE_VERSION = '([\d.]+)'/);
@@ -20,8 +20,10 @@ function versionOfSdk() {
   return m[1];
 }
 // The page's head with the app's own tags (after <head>, before src/env.js reads them).
-function appHead(html, env, sdk) {
-  const tags = [`<meta name="ttc-env" content="${env}">`].concat(sdk ? ['<meta name="ttc-sdk" content="vendor/firebase/">'] : []);
+// opts.seq: the build's place in time, opts.live: a live update rather than the App Store's build (src/net/liveupdate.js).
+function appHead(html, env, sdk, opts) {
+  const tags = [`<meta name="ttc-env" content="${env}">`].concat(sdk ? ['<meta name="ttc-sdk" content="vendor/firebase/">'] : [])
+    .concat(opts && opts.seq ? [`<meta name="ttc-seq" content="${opts.seq}">`] : [], opts && opts.live ? ['<meta name="ttc-live" content="1">'] : []);
   return html.replace(/<meta name="apple-itunes-app"[^>]*>\n?/i, '')   // (Safari's App Store banner is the web's alone: src/ui/getapp.js)
     .replace(/<head>\n?/i, m => m + tags.join('\n') + '\n');
 }
@@ -61,6 +63,7 @@ function dropConflictCopies(dir) {
   }
 }
 async function buildApp(env, sha, opts) {
+  const OUT = (opts && opts.out) || OUT_APP;
   build(env, sha, OUT, { app: true });
   dropConflictCopies(OUT);
   for (const f of ['admin.html', 'admin.js', 'styles.html', 'robots.txt', 'version.json']) fs.rmSync(path.join(OUT, f), { force: true });
@@ -68,7 +71,7 @@ async function buildApp(env, sha, opts) {
   const sdk = !(opts && opts.noSdk);
   const v = sdk ? await vendorSdk(path.join(OUT, 'vendor', 'firebase')) : null;
   const p = path.join(OUT, 'index.html');
-  fs.writeFileSync(p, appHead(fs.readFileSync(p, 'utf8'), env, sdk));
+  fs.writeFileSync(p, appHead(fs.readFileSync(p, 'utf8'), env, sdk, opts));
   return { out: OUT, sdk: v };
 }
 module.exports = { appHead, localImports, isConflictCopy, dropConflictCopies, buildApp, SDK };
@@ -76,6 +79,6 @@ if (require.main === module) {
   const args = process.argv.slice(2), env = envOf(args.find(a => !a.startsWith('--')) || 'production');
   let sha = process.env.GITHUB_SHA || '';
   if (!sha) try { sha = execSync('git rev-parse HEAD', { cwd: ROOT }).toString().trim(); } catch (e) { sha = 'unknown'; }
-  buildApp(env, sha, { noSdk: args.includes('--no-sdk') }).then(r => console.log(`Built _app/ for ${env} at ${sha.slice(0, 7)}${r.sdk ? ` with Firebase ${r.sdk}` : ' (the SDK from the CDN)'}.`))
+  buildApp(env, sha, { noSdk: args.includes('--no-sdk'), seq: fs.existsSync(require('./live-key.js').pubFile(env)) ? require('./build-live.js').seqOf(sha) : 0 }).then(r => console.log(`Built _app/ for ${env} at ${sha.slice(0, 7)}${r.sdk ? ` with Firebase ${r.sdk}` : ' (the SDK from the CDN)'}.`))
     .catch(e => { console.error('Could not build the app: ' + e.message); process.exit(1); });
 }

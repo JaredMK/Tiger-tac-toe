@@ -20,7 +20,7 @@ const { execSync, execFileSync } = require('node:child_process');
 const ROOT = path.join(__dirname, '..');
 const BRANCH = { staging: 'staging', production: 'main' };
 // What cap sync adds beside the build's own files.
-const CAP_FILES = ['cordova.js', 'cordova_plugins.js'];
+const CAP_FILES = ['cordova.js', 'cordova_plugins.js', 'ota-builtin-hashes.json'];   // (the last is the live-update plugin's)
 const OUT = path.join(ROOT, '_app'), PUBLIC = path.join(ROOT, 'ios', 'App', 'App', 'public');
 
 function parseArgs(args) {

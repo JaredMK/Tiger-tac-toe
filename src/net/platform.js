@@ -9,7 +9,7 @@ const cap = () => (typeof window !== 'undefined' && window.Capacitor) || null;
 // The platform: 'ios' inside the app, 'web' anywhere else (a browser, the home screen, the tests).
 export const PLATFORM = (() => { try { const c = cap(); return c && c.isNativePlatform && c.isNativePlatform() === true && c.getPlatform() === 'ios' ? 'ios' : 'web'; } catch (e) { return 'web'; } })();
 export const NATIVE = PLATFORM !== 'web';
-const plugin = name => { const c = NATIVE && cap(); return (c && c.Plugins && c.Plugins[name]) || null; };   // (the app's native plugins: never on the web)
+export const plugin = name => { const c = NATIVE && cap(); return (c && c.Plugins && c.Plugins[name]) || null; };   // (the app's native plugins: never on the web)
 export const clientInfo = () => ({ v: CLIENT_VERSION, p: PLATFORM });
 // The game's public address (links and invites point here, wherever the game runs): the page's own on the web (staging's
 // on staging), the production site's in the app (its own address is capacitor://localhost, which no one else can open).

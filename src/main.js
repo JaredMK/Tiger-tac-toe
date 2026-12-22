@@ -42,6 +42,7 @@ import { paceInit } from './ui/pace.js';
 import { init as settingsInit } from './ui/settings.js';
 import { setClientMins, setOnlineMins, updateNeeded } from './ui/update.js';
 import { initPlatform, onAppLink, startLink, tidyLink } from './net/platform.js';
+import { liveBoot, liveReady, liveSeen, setLive } from './net/liveupdate.js';
 import { init as chaosInit } from './ui/chaos.js';
 import { tick } from './ui/clock.js';
 import { KEY } from './ui/config.js';
@@ -49,7 +50,7 @@ import { init as debugInit } from './ui/debug.js';
 import { init as fingerInit } from './ui/finger.js';
 import { init as inputInit, guardNew, guardOnline, joinAsk, linkCode, matchUnderway, setJoinAsk } from './ui/input.js';
 import { init as physicsInit, loadPhysics } from './ui/physics.js';
-import { render } from './ui/render.js';
+import { drawn, render } from './ui/render.js';
 import { setRunConfig } from './games/shared/runner.js';
 import { init as runnerInit } from './ui/runner.js';
 import { sandboxBoot, sandboxParams } from './ui/sandbox.js';
@@ -107,7 +108,7 @@ function loadConfigs() {
   configsAt = Date.now();
   loadSettings([
     ['clients', v => { const was = updateNeeded(); setClientMins(v); if (updateNeeded() !== was) render(); }, true],
-    ['online', setOnlineMins, true],
+    ['online', setOnlineMins, true], ['live', setLive, true],
     ['tune', setTunes, true], ['versions', setTuneVersions, true], ['ai', setAiWeights, true],
     ['anim', v => { setAnimSpeed(v && v.speed); setAnimFast(v && v.fast); setAnimFx(v && v.fx); }, true],
     ['lineup', setLineupCfg, true], ['news', setNews, true], ['text', setGameText, true],
@@ -121,6 +122,7 @@ function loadConfigs() {
   refreshNewsHistory();                                       // when the app returns to the foreground with What's new open
 }
 document.addEventListener('visibilitychange', () => {
+  liveSeen(document.visibilityState === 'visible');            // the app: a newer game looked for, or taken once put away (net/liveupdate.js)
   if (document.visibilityState !== 'visible' || sandboxParams()) return;
   if (!connected) fetchReleases();   // guests may be using REST without a live database listener
   if (Date.now() - configsAt > 60000) loadConfigs();
@@ -180,4 +182,11 @@ function openLink(url) {
 
 SND.load();                                                // menu sounds only, and only with sound on
 
-boot();
+// The app: a newer game already on the phone is taken before this one starts; once this one is up and drawn, it is kept.
+liveBoot().catch(() => false).then(going => {
+  if (going) return;
+  boot();
+  let looks = 0;
+  const look = () => { if (drawn()) liveReady(); else if (++looks < 40) setTimeout(look, 500); };   // (never drawn: the plugin takes this game back)
+  setTimeout(look, 0);
+});

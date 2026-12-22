@@ -1,6 +1,6 @@
 // "Please update": this client is older than the admin's minimum for its platform (config/clients: core/client.js
 // needsUpdate), or the server said so when asked for a match. Nothing of the game shows until the player updates:
-// the app sends them to the App Store, the web page loads the latest (net/platform.js openUpdate).
+// the app takes a live update where there is one, else opens the App Store (net/liveupdate.js updateNow); the web page loads the latest.
 // "Update to play people": older than the minimum for playing other people alone (config/online). The computer, Same
 // phone, Practice and the games already under way stay open; starting one against a person shows this card instead.
 import { needsUpdate } from '../core/client.js';
@@ -16,7 +16,7 @@ export function renderUpdate() {
     <div class="bar"><div class="ttl"><b>Please update</b><small>A newer version of Tic Tac Chaos is out</small></div></div>
     <div class="setup-box"><div class="searching" role="status"><div class="spinner still" aria-hidden="true">${toon('X')}${toon('O')}</div>
       <h2>Update to keep playing</h2><p class="hint">This version can no longer play online with everyone else.</p></div>
-      <button class="primary" data-act="update-app">${NATIVE ? 'Open the App Store' : 'Load the latest version'}</button></div></main>`;
+      <button class="primary" data-act="update-app">${NATIVE ? 'Update now' : 'Load the latest version'}</button></div></main>`;
 }
 
 export function setOnlineMins(v) { onlineMins = v && typeof v === 'object' ? v : null; }

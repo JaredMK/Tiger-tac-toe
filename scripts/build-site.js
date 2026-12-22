@@ -180,5 +180,7 @@ if (require.main === module) {
   (async () => {
     const keep = RETAIN_ENV[env] || RETAIN_MS, r = process.env.TTC_NO_BUNDLE || !SITES[env] ? null : await retainBuilds(path.join(OUT_SITE, 'b'), SITES[env], fetchLive, Date.now(), keep);
     console.log(`Built _site/ for ${env} at ${sha.slice(0, 7)}.${r ? ` Kept ${r.kept.length} files of earlier builds (${keep / 86400000} day${keep > 86400000 ? 's' : ''})${r.failed.length ? `; ${r.failed.length} could not be fetched` : ''}.` : ''}`);
+    const live = SITES[env] && !process.env.TTC_NO_BUNDLE ? await require('./build-live.js').publishLive(env, sha, OUT_SITE) : null;   // the same game for the iOS app, which picks it up by itself
+    console.log(live ? `Live update for the iOS app: ${live.v}, ${(live.size / 1e6).toFixed(1)} MB.` : 'No live update for the iOS app (this environment has no LIVE_UPDATE_KEY: npm run live:key).');
   })().catch(e => { console.error(e); process.exit(1); });
 }

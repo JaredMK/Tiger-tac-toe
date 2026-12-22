@@ -3,7 +3,7 @@
 //   1. npm run build:app: the web files into _app/ (the Firebase SDK is copied in, so this needs the network),
 //   2. npx cap add ios, the first time only,
 //   3. scripts/ios-setup.js: signing, entitlements, the Firebase plist, icon, launch screen,
-//   4. npx cap sync ios: the web files and the plugins into the project.
+//   4. npx cap sync ios: the web files and the plugins into the project, then the live updates' public key.
 //   npm run ios:build [-- production|staging] [--open] [--run] [--build N] [--plists DIR]
 // production (the default) is the build for TestFlight and the App Store; staging talks to the staging project (a tester's
 // build of the staging site's game). --open opens the project in Xcode after; --run runs it in the iOS Simulator (npx cap run).
@@ -19,6 +19,8 @@ run(`node scripts/build-app.js ${env}`);
 if (!fs.existsSync(path.join(ROOT, 'ios', 'App', 'App.xcodeproj'))) run('npx cap add ios');
 run(`node scripts/ios-setup.js ${env}${opt('--build')}${opt('--plists')}`);
 run('npx cap sync ios');
+const live = require('./ios-setup.js').liveKey(env);
 console.log(`\nThe ${env} app is ready in ios/App (open it with: npx cap open ios).`);
+console.log(live ? 'Live updates: on (the app will take newer versions of the game by itself).' : `\n!! Live updates: OFF in this build. There is no ${env} key yet: run "npm run live:key" once, then this again.`);
 if (args.includes('--open')) run('npx cap open ios');
 if (args.includes('--run')) run('npx cap run ios');
