@@ -946,6 +946,10 @@ def('bmBeam', 0.4, (c, d, t) => { sfxTone(c, d, t, 1320, .36, { to: 440, vol: .3
 def('bmPlop', 0.13, (c, d, t) => { sfxTone(c, d, t, 240, .09, { to: 560, vol: .5, att: .003 }); sfxNoise(c, d, t, .02, { f: 900, vol: .25, att: .001 }); }, { level: .42 });
 def('bmBlip', 0.12, (c, d, t) => { sfxTone(c, d, t, 784, .1, { vol: .4, att: .002 }); }, { level: .36 });
 def('bmShield', 0.5, (c, d, t) => { sfxTone(c, d, t, 294, .3, { to: 880, type: 'triangle', vol: .42, att: .02 }); [880, 1320].forEach((f, i) => sfxTone(c, d, t + .24 + i * .06, f, .2, { type: 'triangle', vol: .3, att: .004 })); }, { level: .6 });
+// [geopin] Drop a Pin: the draft pin stood on the map, a pin landing, and a guess that was off (played higher the nearer it was).
+def('gpnPin', 0.1, (c, d, t) => { sfxTone(c, d, t, 620, .06, { type: 'triangle', to: 880, vol: .4, att: .002 }); sfxNoise(c, d, t, .02, { f: 2600, q: 1, vol: .3, att: .001 }); }, { level: .35 });
+def('gpnDrop', 0.18, (c, d, t) => { sfxNoise(c, d, t, .04, { f: 900, q: .8, vol: .7, att: .001 }); sfxTone(c, d, t, 340, .13, { type: 'triangle', to: 210, vol: .5, att: .001 }); }, { level: .5 });
+def('gpnFar', 0.34, (c, d, t) => { sfxTone(c, d, t, 494, .13, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .13, 392, .2, { type: 'triangle', to: 370, vol: .4, att: .004 }); }, { level: .45 });
 // [gumball] Gumball Guess
 def('gumCoin', 0.2, (c, d, t) => { sfxNoise(c, d, t, .012, { f: 6000, q: 2, vol: .3, att: .001 }); sfxTone(c, d, t, 3100, .1, { vol: .32 }); sfxTone(c, d, t + .07, 2350, .12, { vol: .26 }); sfxNoise(c, d, t + .09, .04, { f: 900, filter: 'lowpass', vol: .3, att: .002 }); }, { level: .42, vary: true });   // the quarter into the slot: a clink, then it drops inside
 def('gumCrank', 0.58, (c, d, t) => { for (let i = 0; i < 9; i++) { sfxNoise(c, d, t + i * .062, .028, { f: 1900 + (i % 2) * 500, q: 3, vol: .42, att: .001 }); sfxTone(c, d, t + i * .062, 240 + i * 9, .03, { type: 'square', vol: .08, att: .001 }); } }, { level: .4 });   // the crank: a ratchet's clicks through one turn
@@ -1017,7 +1021,7 @@ let ownDown = false, ownUp = -1e9;
 export function ownPress() { ownDown = true; }
 // Every control plays its tap sound when pressed (whether or not the game takes the press). The moves
 // and card turns play their own sounds, from their events. A press on a disabled control is an error.
-const GAME_ACT = /^(pint|gems|castle|tanks|jig|hive|stw|pt|rl|mo|tk|wl|pizza)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
+const GAME_ACT = /^(pint|gems|castle|tanks|jig|hive|stw|pt|rl|mo|tk|wl|gpn|pizza)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
 const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pick': null, 'tw-place': null, wtzoom: null, wtpan: null, 'tw-q': null, 'tw-dir': null, 'tp-stop': null, 'tl-go': null, 'tl-undo': null, 'tl-done': null, 'ns-d': null, 'ns-s': null, 'ns-clr': null, 'bd-col': null, 'bd-turn': null, 'bd-drop': null, 'rr-go': null, 'rt-go': null, 'fs-go': null, 'ck-stop': null, 'hr-go': null, explain: 'open', 'explain-close': 'close', pause: 'open', 'pause-resume': 'close', zoom: null, move: null, pick: null,
   'echo-tap': null, 'echo-play': null, bulls: null, bowl: null, 'run-go': null, 'fing-start': null, 'odd-reveal': null, 'trivia-reveal': null, 'att-start': null, 'hc-key': null, 'snap-cell': null, 'snap-submit': null, pokmark: null, domtile: null, hpsel: 'select',   // a game's own inputs: each plays its own sound (from its handler or its move), never the click as well
   mmcol: 'peg', mmslot: 'peg', rlnum: 'peg', rlgrp: 'peg', rlzero: 'peg', key: 'key', bksp: 'key', enter: 'key', side: 'toggle', kind: 'toggle', 'anim-set': 'toggle', lside: 'toggle', timer: 'toggle', adv: 'toggle',

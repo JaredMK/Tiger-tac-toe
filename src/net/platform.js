@@ -30,6 +30,7 @@ export function inviteSite() {
 // the page's own copy on the web (a relative link, whichever site this is), the live site's in the app (a page inside the
 // app opens in its in-app browser, initPlatform below; its own address, capacitor://localhost, is no address to send anyone to).
 export function privacyUrl() { return NATIVE ? siteUrl() + 'privacy.html' : 'privacy.html'; }
+export function photoCreditsUrl() { return NATIVE ? siteUrl() + 'photo-credits.html' : 'photo-credits.html'; }   // who took Drop a Pin's photos (scripts/photo-credits.js)
 // Share a text (the invite): the share sheet (the app's Share plugin, or the browser's), else false (the caller copies it).
 export async function shareText(text) {
   const sh = plugin('Share');

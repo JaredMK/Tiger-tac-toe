@@ -240,6 +240,8 @@ function loadModel(read, oldTypes) {
     fld('Physics games', after(EXPLAINER, /t === 'pinball'\) \? (?=')/)),
     fld('Word Tiles', after(EXPLAINER, /visibleTypes\(\)\.includes\('wtiles'\) \? (?=')/)),
     fld('Letter Hive', after(EXPLAINER, /visibleTypes\(\)\.includes\('hive'\) \? (?=')/)),
+    fld('Drop a Pin', region(EXPLAINER, /includes\('geopin'\) \? `<p>(Drop a Pin: street photos from) <a/, 'tpl')),
+    fld('Drop a Pin link', region(EXPLAINER, /\$\{photoCreditsUrl\(\)\}"[^>]*>(.*?)<\/a>/, 'tpl')),
     fld('Fonts', region(EXPLAINER, /: ''\}<p>(Fonts: .*?)<\/p><p class="priv">/, 'tpl')),
     fld('Privacy note', region(EXPLAINER, /<p class="priv">(.*?): <a href="\$\{privacyUrl\(\)\}"/, 'tpl')),
     fld('Privacy link', region(EXPLAINER, /<p class="priv">[^<]*<a href="\$\{privacyUrl\(\)\}"[^>]*>(.*?)<\/a>/, 'tpl')),

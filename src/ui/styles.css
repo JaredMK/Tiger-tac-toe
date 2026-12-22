@@ -8490,3 +8490,24 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .bmdome { fill: var(--glass); stroke: var(--ink); stroke-width: .9; } .bmhull { stroke: var(--ink); stroke-width: 1; } .bmship.X .bmhull { fill: var(--x); } .bmship.O .bmhull { fill: var(--o); } .bmbulb { fill: var(--paper); stroke: var(--ink); stroke-width: .5; }
 .tbmd { display: block; width: 100%; } .tbmsky { fill: color-mix(in srgb, var(--cabinet) 48%, var(--ink)); stroke: var(--ink); stroke-width: 2; } .tbmr { fill: color-mix(in srgb, var(--glass) 12%, transparent); stroke: var(--glass); stroke-width: 1.6; }
 .tbmr.X { fill: color-mix(in srgb, var(--x) 32%, transparent); stroke: var(--x); } .tbmr.O { fill: color-mix(in srgb, var(--o) 32%, transparent); stroke: var(--o); } .tbmr.lock { stroke-width: 4.5; } .tbmp { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; } .tbmp.X { fill: var(--x); } .tbmp.O { fill: var(--o); }
+
+/* [geopin] Drop a Pin (src/games/geopin/view.js): the tallies, the photo, the map (a canvas), the line, Guess; the photo
+   opened lies over the whole game. The map keeps the world's own shape; the photo takes the room left. */
+.g-gpn { position: relative; width: min(var(--gw), 460px); height: min(var(--gh), 700px); display: flex; flex-direction: column; gap: 7px; }
+.g-gpn > * { flex: none; }
+.gpnleft { font: 700 15px/1.1 var(--font-text); white-space: nowrap; } .gpnleft b { font: 400 20px/1 var(--font-display); position: relative; top: .08em; }
+.g-gpn .gpnphoto { position: relative; flex: 1 1 0; min-height: 0; width: 100%; padding: 0; border: 3px solid var(--ink); border-radius: 12px; background: var(--stone); overflow: hidden; box-shadow: 3px 4px 0 var(--ink); }
+.gpnphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none; }
+.gpnphoto i { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); } .gpnphoto i svg { width: 18px; height: 18px; }
+.gpnmap { position: relative; width: 100%; aspect-ratio: 360 / 172; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--sky); box-shadow: 3px 4px 0 var(--ink); }
+.gpncv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.gpnzs { position: absolute; left: 5px; bottom: 5px; display: flex; gap: 5px; pointer-events: none; }
+.gpnz { pointer-events: auto; position: relative; width: 34px; height: 34px; padding: 0; border: 2px solid var(--ink); border-radius: 9px; background: var(--paper); color: var(--ink); font: 400 24px/30px var(--font-display); } .gpnz::after { content: ''; position: absolute; inset: -5px -2px; } .gpnz:disabled { opacity: .45; } .gpnz:active:not(:disabled) { transform: translateY(2px); }
+.gpnline { height: 26px; margin: 0; font: 400 21px/26px var(--font-display); text-align: center; white-space: nowrap; } .gpnline.ok { color: var(--green); } .gpnline small { margin-left: 8px; font: 700 15px/1 var(--font-text); }
+.g-gpn .gpngo { width: 100%; height: 52px; }
+.gpnbig { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); overflow: hidden; } .gpnbig[hidden] { display: none; }
+.gpnpan { flex: 1 1 0; min-height: 0; background: var(--ink) var(--at, 50%) 50% / cover no-repeat; touch-action: none; cursor: grab; }
+.gpnbig p { flex: none; margin: 0; padding: 5px 8px; font: 700 14px/1.2 var(--font-text); text-align: center; overflow-wrap: anywhere; } .gpnbig a { color: inherit; }
+.gpnx { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); font: 400 28px/36px var(--font-display); box-shadow: 2px 3px 0 var(--ink); }
+@media (max-height: 700px) { .g-gpn { gap: 5px; } .g-gpn .gpngo { height: 46px; } .gpnline { height: 24px; line-height: 24px; } }
+.tgpnw.col { gap: 5cqw; } .tgpnw.col .tpic { width: 88cqw; } .tgpn { display: block; width: 100%; } .tgsea { fill: var(--sky); stroke: var(--ink); stroke-width: 5; } .tgland { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; } .tgpin circle:first-child { stroke: var(--ink); stroke-width: 5; } .tgpin.X circle:first-child { fill: var(--x); } .tgpin.O circle:first-child { fill: var(--o); } .tgpin .tmk { stroke: var(--ink); }

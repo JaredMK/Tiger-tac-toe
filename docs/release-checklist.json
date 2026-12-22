@@ -82,6 +82,15 @@
           ]
         },
         {
+          "id": "your-drop-a-pin",
+          "title": "Drop a Pin",
+          "steps": "Play a few squares. This is your photo game, so judge the photos, how easy the map is to pinch and tap on the iPhone, and whether 500 miles and 5 guesses feel right. Try points mode once from Admin.",
+          "covers": [
+            "drop-a-pin-new-game",
+            "drop-a-pin-points-mode"
+          ]
+        },
+        {
           "id": "your-touch-controls",
           "title": "Wall Race and Word Tiles",
           "steps": "On the iPhone, place a wall in Wall Race (tap, slide, Place wall). In Word Tiles, pick up and place tiles. The board should not jump or shake.",
@@ -894,6 +903,26 @@
             "on": "2026-12-22",
             "how": "Unit tests, phone-size checks at 320 to 430 wide and full matches played on the page (computer, one phone and online on the engine) all pass. Not played on two real phones."
           }
+        },
+        {
+          "id": "drop-a-pin-new-game",
+          "title": "New game: Drop a Pin",
+          "steps": [
+            "In Admin, Games, Drop a Pin, tap Test play.",
+            "Tap the photo: it opens large, a drag looks along it, a tap closes it.",
+            "Pinch and drag the map, tap to stand a pin, drag the pin to move it, then Guess. It says how far off you were (6k miles away) and the pin stays with its distance.",
+            "The computer's pins stay on the map too, in its colour.",
+            "Land within 500 miles: the flag and the place's name show, and the square is yours.",
+            "Use all 5 guesses: you can't guess there any more, and the other player plays on.",
+            "On two phones with accounts that can both see it, play it online."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "drop-a-pin-points-mode",
+          "title": "Drop a Pin: points mode",
+          "steps": "In Admin, Games, Drop a Pin, set How a square is won to points and tap Test play. Each turn is a new photo, each guess scores up to 1,000 by distance and shows the place, and the first to 2,000 wins the square.",
+          "who": "you"
         },
         {
           "id": "pizza-chef-new-game",
