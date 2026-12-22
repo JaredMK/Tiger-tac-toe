@@ -165,6 +165,7 @@
             "my-stats-x-o-lines",
             "stats-dropdown-icons-alignment",
             "history-your-mark",
+            "stats-screen-polish",
             "leaderboard-two-column-layout",
             "match-premium-after-name",
             "premium-name-character-spacing",
@@ -1073,7 +1074,7 @@
         {
           "id": "rating-chart-ranges",
           "title": "Rating history ranges",
-          "steps": "Open My Stats under vs Human or All. Switch between 30 days and All time, then finish a rated match and verify the day’s latest rating appears. Review an existing account and check the chart follows the leaderboard launch switch.",
+          "steps": "Open My Stats under vs Human or All. It opens on All time as a line graph. Switch to 30 days and back, then finish a rated match and verify the day’s latest rating appears. Review an existing account and check the chart follows the leaderboard launch switch.",
           "who": "claude",
           "verified": {
             "status": "checked",
@@ -1084,7 +1085,7 @@
         {
           "id": "stats-mini-game-lineup",
           "title": "Mini-game stats follow the current lineup",
-          "steps": "Expand All mini-games. Check that currently available games appear in descending win rate and games outside the lineup are hidden. Include a known tie and compare squares finished first, then names. Recheck after a staging lineup change.",
+          "steps": "Expand All mini-games. Check that currently available games appear under In lineup in descending win rate and other games you played under Out of lineup. Include a known tie and compare squares finished first, then names. Recheck after a staging lineup change.",
           "who": "claude",
           "verified": {
             "status": "checked",
@@ -1108,6 +1109,12 @@
           "id": "history-your-mark",
           "title": "Game History: your X or O beside the opponent",
           "steps": "Open your profile and look at Game History, then the whole list. Each game shows the X or O you played just left of \"vs [name]\". There is no \"You: X\" tag and no small empty pill at the right. Tap a game: it still opens its final board.",
+          "who": "you"
+        },
+        {
+          "id": "stats-screen-polish",
+          "title": "Stats: rating line, lineup split, board switch",
+          "steps": "Open your profile, then Stats. Rating history is a line graph on All time, starts at your first recorded day and has no Latest recorded line. Most played, Least played, Best and Worst are all games in the lineup now. Open All mini-games: In lineup and Out of lineup are listed apart. Under Board, tap Wins and Win rate: the numbers, the shading and the line above change. The Highlights headings are bold.",
           "who": "you"
         }
       ]
