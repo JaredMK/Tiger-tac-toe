@@ -228,6 +228,16 @@
           "id": "wall-race-wall-confirm",
           "title": "Wall Race: wall preview and Place wall",
           "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your colour shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640."
+        },
+        {
+          "id": "how-to-play-walkthroughs",
+          "title": "How-to-play walkthroughs in the \"?\" cards",
+          "steps": "Open How to Play and tap Castle Smash: a short film plays at the top of the card, with a finger showing where to drag, and numbered captions that change with it. Tap the film: it pauses, tap again: it plays, and the card stays open; a tap elsewhere closes it. Do the same from the \"?\" inside a game. Look through the 28: the 18 live games, Gem Swap, Split It, Pool Soccer, Ride the Bus, Shut the Box, Risky Spins, Coin Flip Race, Bowling, 21 and Brick Break. On iPhone, check it plays with Low Power Mode off, shows a play button with it on or with Reduce Motion, and that music carries on. Other games' cards are as before."
+        },
+        {
+          "id": "snakes-head-above-ladders",
+          "title": "Snakes and Ladders: a snake's head after every ladder",
+          "steps": "Open several new Snakes and Ladders squares (vs Computer and online). On every board, look at where each ladder ends: at least one snake's head stands on a space between there and the finish. A square dealt before this change keeps its old board."
         }
       ]
     },
@@ -393,6 +403,11 @@
           "id": "daily-next-game-count",
           "title": "Next game counts your-turn daily games",
           "steps": "With two or more daily games on your turn, open one while it's the opponent's move. Next game at the bottom shows a red number: the other daily games waiting on you (the one on screen and any game vs the computer not counted). Play one, come back, and check the number drops."
+        },
+        {
+          "id": "board-key-leading-first",
+          "title": "Board key: Leading row above Last moves",
+          "steps": "In a match, check the key under the board at the bottom left: the Leading row (shaded square with the pip) is now on top, the Last moves row (X and O tokens) under it."
         }
       ]
     },
@@ -573,6 +588,18 @@
           "id": "heat-back-to-back-sound",
           "title": "Back-to-back games: warmth and sound",
           "steps": "With Music on, play 5 or more matches back to back (about 20 minutes). Note how warm the phone gets and whether sounds or music go late, crackly or out of step. Repeat with Music off. Then check Settings > Battery for Tic Tac Chaos's share. Echo's pad tones should still sound right."
+        },
+        {
+          "id": "match-text-chat",
+          "title": "Text chat in online matches",
+          "steps": [
+            "Two accounts with usernames, in the same online game: tap the chat button at the bottom right, type a message and send it.",
+            "On the other phone the message shows in a bubble under the header, clear of the names and clocks, and the chat button counts what is unread.",
+            "Open the chat there and answer. Check the keyboard never covers the message box.",
+            "Try a link, a phone number and a swear word: each is refused with a reason and your text is kept.",
+            "Mute the other player: their messages stop popping up. Report them: the report on the admin's Players page shows their last messages.",
+            "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text and emojis to turn it on again."
+          ]
         }
       ]
     },
@@ -900,6 +927,35 @@
             "Make a new email account on staging: it gets no Premium (no PRO tag, not listed under Members as Early account).",
             "Accounts already granted on staging keep their Premium.",
             "Turn it to Giving, sign in again with that new account: it now gets Premium for life. Turn it back to Held afterwards."
+          ]
+        },
+        {
+          "id": "founding-members-on",
+          "title": "Founding members have Premium for life",
+          "steps": [
+            "Replaces early-premium-held on staging: Admin, Settings, Premium: Free Premium for founding members reads Giving.",
+            "Members lists the accounts made before Jan 1, 2027 as Founding member.",
+            "Make a new email account on staging: it gets Premium for life by itself.",
+            "Before launch on production: turn the same switch to Giving there, then launch Premium."
+          ]
+        },
+        {
+          "id": "founding-member-thanks",
+          "title": "Thank-you card for founding members",
+          "steps": [
+            "Open the main menu signed in as a founding member (Premium is hidden, so as the admin for now): a big yellow Thank you! card with your name shows once.",
+            "See what you get opens the Your Premium page. Done goes back to the menu.",
+            "Close and reopen the app: the card does not come back. Another founding account on the same phone gets its own.",
+            "A guest, a first visit or a player with bought Premium never sees it."
+          ]
+        },
+        {
+          "id": "premium-perks-page",
+          "title": "Page of everything Premium gets you",
+          "steps": [
+            "Settings, Premium, See everything you get: five perks (customize X and O, vote, unreleased games, games that left, PRO tag). Done returns to Settings.",
+            "As a player without Premium it is titled Go Premium and has a Go premium button that opens the prices.",
+            "On the smallest iPhone the list scrolls and no text is cut."
           ]
         },
         {

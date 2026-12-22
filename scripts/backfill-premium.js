@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const admin = require('../functions/node_modules/firebase-admin');
 const premium = require('../functions/premium');
-const MARK = 'meta/backfill/earlyPremium1';
+const MARK = 'meta/backfill/foundingPremium1';
 
 async function backfill(auth, db, { apply, once }) {
   if (once && (await db.ref(MARK).get()).exists()) return { completed: true };

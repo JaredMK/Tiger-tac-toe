@@ -94,7 +94,7 @@ function plans(card, dis) {
 }
 function membership() {
   const p = acct.premium;
-  if (p.via === 'early') return 'Premium included for life. Thanks for joining early!';
+  if (p.via === 'early') return 'Premium included for life. Thank you for being a founding member!';
   if (p.via === 'admin') return 'Premium is included with your account.';
   return p.until ? 'Monthly Premium · Active through ' + new Date(p.until).toLocaleDateString() : 'Lifetime Premium is active.';
 }
@@ -104,7 +104,7 @@ export function renderPremiumAsk(screen) {
   const suspended = acct.premiumSuspended, why = !suspended && ask.why, busy = ask.busy, member = isPremium(), dis = busy ? ' disabled' : '';
   // A pending purchase can be approved, or a retry accepted, while this card is still open.
   const note = member && !ask.wasMember && !busy ? notes.active : ask.note;
-  const title = why ? PREM_WORDS[why] : member && acct.premium.via === 'early' ? 'Premium included' : 'Tic Tac Chaos Premium';
+  const title = why ? PREM_WORDS[why] : member && acct.premium.via === 'early' ? 'Founding member' : 'Tic Tac Chaos Premium';
   let content = '', extras = '';
   if (why) content = `<button class="btn go" data-act="prem-go" autofocus>${PREM_WORDS.go}</button>`;
   else {
@@ -122,7 +122,7 @@ export function renderPremiumAsk(screen) {
     extras += link('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/', 'Terms of Use') + link(privacyUrl(), 'Privacy Policy');
   }
   return `<div class="flash pause ask premask" role="dialog" aria-modal="true" aria-label="${title}"><div class="card" data-keep-scroll="premium">
-    <h2>${title}</h2>${suspended ? '' : `<p>${PREM_WORDS.body}</p>`}${content}
+    <h2>${title}</h2>${suspended ? '' : `<p>${PREM_WORDS.body}</p><button class="premmore" data-act="perks">See everything you get</button>`}${content}
     ${!why && appleStore() && loggedIn() ? `<p class="premnote" role="status">${esc(note || 'Game account · ' + acct.profile.username)}</p>` : ''}
     ${extras ? `<div class="premlinks">${extras}</div>` : ''}
     <button class="btn" data-act="prem-no">${why ? PREM_WORDS.no : 'Done'}</button></div></div>`;

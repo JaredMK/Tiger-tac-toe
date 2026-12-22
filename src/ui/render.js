@@ -11,6 +11,7 @@ import { devError, devWatch } from '../net/tracking.js';
 import { app, entering, esc, lastView, menuOpen, setEntering, setLastView, setMenuOpen, state } from './app.js';
 import { fitBoardKey, renderBoard, reviewSquares } from './board.js';
 import { scJointFrame, scPopup, scShown } from './chaos.js';
+import { clipMount } from './clips.js';
 import { closeExplain, explainT, renderExplain, renderHowTo, renderPracticeEnd } from './explainer.js';
 import { renderSettings } from './settings.js';
 import { fingPaint } from './finger.js';
@@ -37,9 +38,11 @@ import { renderGameSheet, renderSetup } from './screens/setup.js';
 import { fitLineupArt, lineupOpen, renderLineup } from './lineup.js';
 import { renderVotes, votesOpen } from './votes.js';
 import { renderPremiumAsk } from './premium.js';
+import { perksOpen, renderFounder, renderPerks } from './perks.js';
 import { newsMenuShown, newsRedraw, renderNews, renderNewsHistory } from './news.js';
 import { matchStale, renderStale } from './screens/stale.js';
 import { renderWin } from './screens/win.js';
+import { syncChat } from './chat.js';
 import { aimTail, renderHeader, renderReactDock } from './turnbar.js';
 import { reactOn } from '../net/reactions.js';
 import { matchEnded, menuShown } from '../net/statscache.js';
@@ -76,6 +79,7 @@ export function render() {
     } else fallback(e);
   } finally { rendering = 0; }
   try { musicSync(); } catch (e) { /* (the music follows the screen: never what breaks a render) */ }   // board or square (audio/music.js)
+  try { syncChat(); } catch (e) { devError('chat', e && e.message); }   // the chat panel beside the page (ui/chat.js)
   try { liveNote(); } catch (e) { /* (the live layer is a nicety: never what breaks a render) */ }   // this phone's open square, for the other side (net/live.js)
 }
 function fallback(e) {
@@ -104,13 +108,14 @@ function renderNow() {
   const stale = matchStale();                                   // (a match with a mini-game this version lacks: its screen alone, no turn bar, menu or reactions around it)
   app.classList.toggle('rxon', reactOn() && !stale);             // (an online match: the reactions' strip at the bottom, kept the whole match)
   let ask = '';
-  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderVotes(state.screen) + renderPremiumAsk(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + (stale ? '' : renderQuick()) + renderMore() + renderReport() + (ask = renderNewAsk()) + (stale ? '' : renderNews(state.screen, lineupOpen || votesOpen || !!ask || busyNow() || !!explainT)) + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
+  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderVotes(state.screen) + renderPremiumAsk(state.screen) + renderPerks(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + (stale ? '' : renderQuick()) + renderMore() + renderReport() + (ask = renderNewAsk()) + (stale ? '' : renderFounder(state.screen, lineupOpen || votesOpen || !!ask || busyNow() || !!explainT) || renderNews(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT)) + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
   if (!boards.length) app.innerHTML = html;
   else {
     const fresh = document.createElement('div');
     fresh.innerHTML = html;
     graft(app, fresh, boards.map(([sel, old]) => [old, fresh.querySelector(sel), sel]).filter(([old, now, sel]) => now && (PATCH_BOARDS.has(sel) || sameShape(old, now)) && sameChain(old, now, app, fresh)).map(([old, now, sel]) => { if (PATCH_BOARDS.has(sel)) patched.add(old); return [old, now]; }));
   }
+  if (explainT) clipMount();                                   // the "?" card's walkthrough goes on in the card drawn afresh
   swapRun(sp);
   zoomRun(zp);                                                // the zoom starts (or, on a redraw part way through, carries on: never starts again)
   const keptEls = [];

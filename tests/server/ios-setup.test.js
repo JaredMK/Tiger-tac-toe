@@ -126,7 +126,7 @@ test('the privacy manifest: no tracking, the labels\' data types, in the app\'s 
   assert.match(xml, /<key>NSPrivacyTracking<\/key>\s*<false\/>/);
   assert.doesNotMatch(xml, /<key>NSPrivacyCollectedDataTypeTracking<\/key>\s*<true\/>/, 'nothing collected for tracking');
   const labels = fs.readFileSync(path.join(root, 'docs', 'app-privacy-labels.md'), 'utf8');
-  const named = { EmailAddress: 'Email Address', UserID: 'User ID', DeviceID: 'Device ID', PurchaseHistory: 'Purchase History', GameplayContent: 'Gameplay Content', CustomerSupport: 'Customer Support', OtherUserContent: 'Other User Content', ProductInteraction: 'Product Interaction', OtherDiagnosticData: 'Other Diagnostic Data' };
+  const named = { EmailAddress: 'Email Address', UserID: 'User ID', DeviceID: 'Device ID', PurchaseHistory: 'Purchase History', EmailsOrTextMessages: 'Emails or Text Messages', GameplayContent: 'Gameplay Content', CustomerSupport: 'Customer Support', OtherUserContent: 'Other User Content', ProductInteraction: 'Product Interaction', OtherDiagnosticData: 'Other Diagnostic Data' };
   for (const [t] of COLLECTED) assert.match(labels, new RegExp('\\*\\*[^|]*' + named[t] + '\\*\\* \\| Yes'), t + ' is a Yes in the labels');
   for (const t of ['5A0F1A00C0DE0000000F0004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference;', '5A0F1A00C0DE0000000F0004 /* PrivacyInfo.xcprivacy */,', '5A0F1A00C0DE0000000F0005 /* PrivacyInfo.xcprivacy in Resources */,']) assert.ok(committed.includes(t), t);
 });

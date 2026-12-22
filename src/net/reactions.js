@@ -74,10 +74,10 @@ function onReacts(v) {
 }
 // One bubble at a time: a new reaction replaces the one on show. It shows for RX_SHOW_MS as it is sent, and on
 // the other phone as it arrives or, sent while that player was away, as they open the game (Jared, December 2026).
-function showReact(side, emoji) {
+export function showReact(side, emoji, o = {}) {              // (o.text: a typed message's bubble, up for o.ms: net/chat.js)
   clearTimeout(rx.hide);
-  const card = rx.card = { side, e: emoji, at: performance.now() }, mine = rx;
-  mine.hide = setTimeout(() => { if (mine.card === card) { mine.card = null; if (rx === mine && state.online) render(); } }, RX_SHOW_MS);
+  const card = rx.card = { side, e: emoji, at: performance.now(), text: !!o.text }, mine = rx;
+  mine.hide = setTimeout(() => { if (mine.card === card) { mine.card = null; if (rx === mine && state.online) render(); } }, o.ms || RX_SHOW_MS);
   render();
 }
 // Our own: shown at once (the pop is ours to play), then written. The button stays greyed until the write is

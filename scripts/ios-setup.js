@@ -116,7 +116,7 @@ const ID = { plistRef: '5A0F1A00C0DE0000000F0001', plistBuild: '5A0F1A00C0DE0000
 // The app's own native code calls no required-reason API (the game's storage is WebKit's localStorage); Capacitor and the
 // Firebase iOS SDK ship their own manifests for theirs. Kept in step with that doc by tests/server/ios-setup.test.js.
 const COLLECTED = [['EmailAddress', ['AppFunctionality']], ['UserID', ['AppFunctionality', 'Analytics']], ['DeviceID', ['AppFunctionality', 'Analytics']],
-  ['PurchaseHistory', ['AppFunctionality']],
+  ['PurchaseHistory', ['AppFunctionality']], ['EmailsOrTextMessages', ['AppFunctionality']],
   ['GameplayContent', ['AppFunctionality', 'Analytics']], ['CustomerSupport', ['AppFunctionality']], ['OtherUserContent', ['AppFunctionality']],
   ['ProductInteraction', ['AppFunctionality', 'Analytics']], ['OtherDiagnosticData', ['AppFunctionality']]];
 function privacyText() {

@@ -130,6 +130,15 @@ test('room rules: a room is the server\'s to make and run; its two players read 
   await denied(host.write(`rooms/${code}/left`, { side: 'X', name: 'H', at: D.serverTimestamp() }), 'left is written once');
   assert.equal((await host.read(`rooms/${code}/left`)).side, 'O');
 });
+test('match chat: read by the two players, written by the server alone; its switch the admin\'s', async () => {
+  const a = client('uid-ca'), b = client('uid-cb'), stranger = client('uid-cs');
+  await owner('PUT', '/games/gchat/pub/players.json', JSON.stringify({ X: { uid: a.uid }, O: { uid: b.uid } }));
+  await owner('PUT', '/chat/gchat.json', JSON.stringify({ k1: { s: 'X', m: 'hi', t: 1 } }));
+  assert.equal((await b.read('chat/gchat')).k1.m, 'hi');
+  await denied(stranger.read('chat/gchat'), "a stranger reading a match's chat");
+  await denied(a.write('chat/gchat/k2', { s: 'X', m: 'yo', t: 2 }), 'a phone writing a message');
+  await denied(a.write('features/textChat', true), 'a player switching chat on');
+});
 test('room rules: presence has a shape, is the seat\'s own, and is read by the two players only; a game\'s presence the same', async () => {
   const host = client('uid-ph'), guest = client('uid-pg'), stranger = client('uid-ps');
   const code = 'PRESE', t = Date.now();

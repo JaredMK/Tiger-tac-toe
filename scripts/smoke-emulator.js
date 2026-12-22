@@ -357,7 +357,42 @@ async function dailyCodeFlow(host, guest) {
   if (hp.length !== 1 || !/joined your daily game/.test(hp[0].title)) fails.push(`daily code: the host was not told the friend joined (${JSON.stringify(hp).slice(0, 160)})`);
   void n0;
   await sleep(3800); await shot(guest, 'k2-daily-board');
+  if (!fails.length) {
+    await host.page.click(`[data-act="daily-open"][data-id="${gid}"]`).catch(() => host.page.click('[data-act="daily-open"]'));
+    fails.push(...await chatFlow(host, guest).catch(e => [`chat: threw ${e && e.message}`]));
+  }
   for (const p of [host, guest]) await toMenu(p);
+  return fails;
+}
+// Typed chat (December 2026), both phones in the same match: one writes, the other sees the bubble and the count, opens
+// the panel and answers; a refused message comes back with its reason. SMOKE_SHOTS saves t1-t4.
+async function chatFlow(host, guest) {
+  const fails = [], need = async (p, fn, what) => { const bad = await until(p, fn, 12000, what); if (bad) fails.push('chat: ' + bad); return !bad; };
+  for (const p of [host, guest]) if (!await need(p, () => window.state.screen === 'board' && !!document.querySelector('[data-act="react-open"][aria-label^="Chat"]') && !document.querySelector('.vsintro'), 'the chat button on the board')) return fails;
+  const say = async (p, text) => { await p.page.fill('.chroot.on .chin', text); await p.page.click('.chroot.on .chgo'); };
+  await host.page.click('[data-act="react-open"]');
+  if (!await need(host, () => !!document.querySelector('.chroot.on .chin'), 'the panel open')) return fails;
+  await say(host, 'Nice opening! I did not see that one coming at all');
+  if (!await need(guest, () => /Nice opening/.test((document.querySelector('.rbub.txt.on') || {}).textContent || '') && !!document.querySelector('.rxn'), 'the message in a bubble with the count')) return fails;
+  await sleep(500); await shot(guest, 't1-chat-bubble');
+  await guest.page.click('[data-act="react-open"]');
+  await need(guest, () => /Nice opening/.test(document.querySelector('.chroot.on .chlist').textContent) && !document.querySelector('.rxn'), 'the message in the panel, the count gone');
+  await say(guest, 'Thanks! Your move');
+  await need(host, () => /Your move/.test(document.querySelector('.chroot.on .chlist').textContent), 'the answer in the open panel');
+  await need(guest, () => !document.querySelector('.chm.wait'), 'the answer taken by the server');
+  await sleep(300); await shot(guest, 't2-chat-panel');
+  const size = guest.page.viewportSize();
+  for (const [w, h, tag] of [[360, 640, 't2b-360x640'], [360, 340, 't2c-keyboard']]) {   // (a short phone; then with its keyboard up)
+    await guest.page.setViewportSize({ width: w, height: h }); await sleep(400);
+    const out = await guest.ev(() => ['.chx', '.chin', '.chgo'].filter(q => { const r = document.querySelector('.chroot.on ' + q).getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight; }).join(' '));
+    if (out) fails.push(`chat: out of a ${w}x${h} screen: ${out}`);
+    await shot(guest, tag);
+  }
+  await guest.page.setViewportSize(size);
+  await say(host, 'go to evil.com');
+  await need(host, () => /Links/.test(document.querySelector('.chnote').textContent) && document.querySelector('.chin').value === 'go to evil.com', 'a link refused, given back');
+  await shot(host, 't3-chat-refused');
+  for (const p of [host, guest]) { await p.page.click('.chx'); await need(p, () => !document.querySelector('.chroot.on'), 'the panel shut'); }
   return fails;
 }
 // Daily Random (December 2026): the first player waits (back on Active Games, the search with Cancel); the second is
@@ -528,7 +563,7 @@ async function cpuHeldFlow(host) {
 async function main() {
   const { chromium } = require('playwright');
   const srv = await serveSite();
-  for (const [k, v] of [['features/findMatch', true], ['features/findMatchAdmin', false]]) {   // (Random, Live and Daily, open to everyone as on staging: the emulator's database starts empty)
+  for (const [k, v] of [['features/findMatch', true], ['features/findMatchAdmin', false], ['features/textChat', true]]) {   // (Random, Live and Daily, open to everyone as on staging: the emulator's database starts empty)
     await fetch(`http://${DB[0]}:${DB[1]}/${k}.json?ns=${NS}`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify(v) }).catch(e => log(`could not set ${k}: ${e.message}`));
   }
   const E = require(path.join(ROOT, 'tests', 'engine.js'));
@@ -550,13 +585,15 @@ async function main() {
       log(`${f.length ? 'FAIL' : 'ok  '} challenge${f.length ? ': ' + f.join('; ') : ''}`);
       fails.push(...f);
     }
-    if (!fails.length && !process.env.SMOKE_NO_CHALLENGE) {
+    const flow1 = process.env.SMOKE_FLOW || '';                   // (one online flow alone, by its name below: SMOKE_FLOW='daily code')
+    if (!flow1 && !fails.length && !process.env.SMOKE_NO_CHALLENGE) {
       const f = await dailyFlow(host, guest).catch(e => [`daily: threw ${e && e.message}`]);
       log(`${f.length ? 'FAIL' : 'ok  '} daily game${f.length ? ': ' + f.join('; ') : ''}`);
       fails.push(...f);
     }
     for (const [name, flow] of [['daily result, Recent, rematch', dailyEndFlow], ['daily code', dailyCodeFlow], ['daily random', dailyRandomFlow]]) {
       if (fails.length || process.env.SMOKE_NO_CHALLENGE) break;
+      if (flow1 && name !== flow1) continue;
       const f = await flow(host, guest).catch(e => [`${name}: threw ${e && e.message}`]);
       log(`${f.length ? 'FAIL' : 'ok  '} ${name}${f.length ? ': ' + f.join('; ') : ''}`);
       fails.push(...f);

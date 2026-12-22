@@ -108,6 +108,10 @@ export function setLbLive(on) {
   render();
 }
 export const lbVisible = () => lbLive || isAdmin();
+// Typed chat in online matches (December 2026, Jared's ask), the admin's switch features/textChat: true opens the chat
+// panel to everyone (ui/chat.js), off (no value) leaves the reactions as they were, emoji alone.
+export let textChat = false;
+export function setTextChat(on) { if ((on === true) !== textChat) { textChat = on === true; render(); } }
 // Premium's launch switch (December 2026, Jared: built over time, hidden until launched): features/premium true shows
 // premium to everyone; off (no value) only the admin sees it, for testing. Who has premium is premium/{uid} (the server's).
 const PREM_KEY = KEY + '.premLive';

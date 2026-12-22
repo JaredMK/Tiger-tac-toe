@@ -49,12 +49,18 @@ Win: First to {goal} wins.
 Super Chaos Play: Hit or stand. Beat the dealer without going over 21.
 Super Chaos Win: First to {goal} wins.
 Lineup card: Hit or stand to beat the dealer without going over 21. Win enough hands first.
+Walkthrough 1: Tap Deal.
+Walkthrough 2: Hit for another card, or Stand. Don't go over 21.
+Walkthrough 3: Beat the dealer to score a win.
 
 ## Apple Pick [apple]
 Category: More luck
 Play: Spin to pick apples into your bucket. Watch out for the bird and spills, which put apples back on the tree.
 Win: Empty your tree first.
 Lineup card: Spin to pick apples into your bucket. Birds and spills put some back. Empty your tree first.
+Walkthrough 1: Tap Spin. Picked apples drop into your bucket.
+Walkthrough 2: The bird takes some back.
+Walkthrough 3: Fill your bucket first to win.
 
 ## Backgammon Lite [bglite]
 Category: More luck
@@ -79,6 +85,9 @@ Category: More luck
 Play: Pick numbers: {offer} balls roll out. Call one; it marks every card it's on.
 Win: Complete a line on your card first.
 Lineup card: Call a ball from the ones that roll out: it marks every card. Complete a line first.
+Walkthrough 1: Tap Pick numbers and the balls roll out.
+Walkthrough 2: Tap one to call it. It marks both cards if it's on them.
+Walkthrough 3: Complete a line on your card first.
 
 ## Block Drop [blocks]
 Category: More brain
@@ -97,18 +106,30 @@ Category: More skill
 Play: Three meters sweep in turn: tap to stop the aim, then the curve, then the power. A curve hooks the ball late, into the pins. One roll a turn at a fresh rack.
 Win: {target} pins.{evenText}
 Lineup card: Stop the aim, curve and power meters to roll. Knock down enough pins first.
+Walkthrough 1: Tap to stop the aim.
+Walkthrough 2: Tap again to set the curve.
+Walkthrough 3: Tap once more for the power.
+Walkthrough 4: Every pin is a point. Reach the target to win.
 
 ## Brick Break [bricks]
 Category: More skill
 Play: Drag the paddle to bounce the ball into the wall. {targets} of its bricks carry your mark. Broken bricks stay broken. Miss the ball and your go ends.{boardText}
 Win: Break all {targets} of your own bricks first.
 Lineup card: Bounce the ball into the wall. Some bricks carry your mark: break all of yours before the other player breaks theirs.
+Walkthrough 1: Drag to slide the paddle under the ball.
+Walkthrough 2: Break the bricks with your mark on them.
+Walkthrough 3: Miss the ball and your go ends. Broken bricks stay broken.
+Walkthrough 4: Break all of yours first to win.
 
 ## Bullseye [bullseye]
 Category: More skill
 Play: {aimText} Bullseye is {bullPts}, the inner ring 2, the outer ring 1.
 Win: First to {goal}.
 Lineup card: Stop two sweeping lines to throw a dart where they cross. Score the target first.
+Walkthrough 1: Tap to stop the line going across.
+Walkthrough 2: Tap again to stop the one going up and down.
+Walkthrough 3: Tap once more while the circle is small.
+Walkthrough 4: The closer to the middle, the more points.
 
 ## Bump [bump]
 Category: More luck
@@ -123,12 +144,17 @@ Category: More luck
 Play: Spin and jump to the next space of that colour.
 Win: Reach the finish first.
 Lineup card: Spin and jump to the next space of that colour. Reach the finish first.
+Walkthrough 1: Tap Spin. You jump to the next space of that colour.
+Walkthrough 2: Reach the finish first to win.
 
 ## Castle Smash [castle]
 Category: More skill
 Play: Drag back to aim your catapult, further for more power, and let go to fling a boulder at the other castle. Timber snaps, stone cracks and then crumbles, and what falls stays fallen.{goAgain}
 Win: Smash the other castle's crystal first: hit it hard with a boulder, crush it under a falling block or knock it off its perch.
 Lineup card: Fling boulders with your catapult at the other castle. Smash its crystal first to win.
+Walkthrough 1: Drag back anywhere to aim your catapult. Further is stronger.
+Walkthrough 2: Let go to fling a boulder at the other castle.
+Walkthrough 3: Smash the crystal inside to win.
 
 ## Chopper [chopper]
 Category: More skill
@@ -157,12 +183,17 @@ Category: More luck
 Play: Flip up to {flips} coins that aren't yours.
 Win: All {n} coins show your side.
 Lineup card: Flip the coins that aren't yours. Win when every coin shows your side.
+Walkthrough 1: Tap Flip. Coins that show your side stay put.
+Walkthrough 2: Get every coin on your side to win.
 
 ## Coin Flip Race [coinrace]
 Category: More luck
 Play: You each have {coins} coins, all wrong side up. Tap Flip to toss every coin of yours that is still wrong side up. A coin that lands right side up stays.
 Win: First with every coin right side up.{evenText}
 Lineup card: Toss every coin of yours that is still wrong side up. First to get them all right side up wins. Pure luck, all nerves.
+Walkthrough 1: Tap Flip to toss all your coins.
+Walkthrough 2: Coins that land right side up stay.
+Walkthrough 3: Get every coin right side up first.
 
 ## Coin Pusher [pusher]
 Category: More luck
@@ -253,6 +284,9 @@ Super Chaos Win: Guess the word first. Use up your {limit} guesses and you can't
 Race Play: You each have your own 5-letter word. Green: right spot. Blue: wrong spot. Grey: not in the word.
 Race Win: Guess your word first. No guess limit.
 Lineup card: Guess the five-letter word. Green is the right spot, blue the wrong spot. Guess it to win.
+Walkthrough 1: Type a five-letter word, then tap Enter.
+Walkthrough 2: Green is the right spot. Blue is in the word, wrong spot.
+Walkthrough 3: You both share the clues. Get the word first to win.
 
 ## Flap [flap]
 Category: More skill
@@ -277,6 +311,8 @@ Category: More brain
 Play: Drop a piece into a column.
 Win: {k} in a row, any direction.
 Lineup card: Drop pieces into the columns. Line up four in a row, any direction, to win.
+Walkthrough 1: Tap a column to drop your piece in.
+Walkthrough 2: Get four in a row in any direction.
 
 ## Fruit Merge [fmerge]
 Category: More skill
@@ -301,6 +337,9 @@ Category: More brain
 Play: Swap two gems side by side to line up three or more of a kind. They burst, new gems drop in, and anything that lines up then bursts too. Every gem burst is a point.{goAgain}
 Win: First to {target} points.{evenText}
 Lineup card: Swap two gems to line up three or more. Every gem burst is a point. Reach the target first.
+Walkthrough 1: Tap a gem, then the one next to it, to swap them.
+Walkthrough 2: Line up three or more and they burst. Each is a point.
+Walkthrough 3: Reach the target first to win.
 
 ## Glass Bridge [bridge]
 Category: More luck
@@ -323,6 +362,8 @@ Super Chaos Win: Reveal the last letter.
 Race Play: You each have your own word, the same length. Guess a letter.{goAgain} You can see the other player's word fill in.
 Race Win: Reveal the last letter of your word first.
 Lineup card: Guess a letter at a time. Reveal the last letter of the word to win.
+Walkthrough 1: Tap a letter. You both fill in the same word.
+Walkthrough 2: Reveal the last letter to win.
 
 ## Headcount [headcount]
 Category: More brain
@@ -341,6 +382,8 @@ Category: More brain
 Play: Claim a hex. X connects left to right, O connects top to bottom.
 Win: Complete your path.
 Lineup card: Claim hexes. X joins left to right, O top to bottom. Complete your path first.
+Walkthrough 1: Tap a hex, then Confirm. Red joins left to right.
+Walkthrough 2: Complete your path across to win.
 
 ## Hibachi Chef [hibachi-chef]
 Category: More luck
@@ -357,6 +400,9 @@ Super Chaos Win: Guess it first. Use up your {limit} guesses and you can't guess
 Race Play: You each have your own number from 1 to {hi}. Guess yours: you'll be told higher or lower. You can watch the other player close in on theirs.
 Race Win: Guess your number first. No guess limit.
 Lineup card: Guess the number and hear higher or lower. Find it before your guesses run out.
+Walkthrough 1: Tap a number to guess the hidden one.
+Walkthrough 2: Higher or lower? Every guess narrows it for both of you.
+Walkthrough 3: Guess it first to win.
 
 ## Hippo Gobble [hippo]
 Category: More skill
@@ -537,6 +583,9 @@ Win: Reach the target score first.
 Super Chaos Play: Drop the chip from an open slot. The gold bonus peg adds points.
 Super Chaos Win: First to the target score.
 Lineup card: Drop a disc down through the pegs and score the bin it lands in. Reach the target first.
+Walkthrough 1: Tap an open slot to drop your chip.
+Walkthrough 2: Hit the gold peg for bonus points.
+Walkthrough 3: Reach the target score first to win.
 
 ## Peg Jump Race [pegs]
 Category: More brain
@@ -587,6 +636,9 @@ Category: More skill
 Play: Each turn, flick one of your discs: pull back on it like a slingshot and let go. Discs bounce off each other, the ball and the walls. Knock the ball into the other player's goal. Careful: an own goal counts for them.
 Win: {goalText}
 Lineup card: Flick your discs like a slingshot to knock the ball past the keeper. First goal takes it.
+Walkthrough 1: Pull back on one of your discs, like a slingshot.
+Walkthrough 2: Let go to flick it at the ball.
+Walkthrough 3: Knock the ball into the goal at the top to win.
 
 ## Puzzle Build [jigsaw]
 Category: More brain
@@ -617,18 +669,29 @@ Category: More luck
 Play: Guess red or black, then higher or lower, then inside or outside, then the suit.{goAgain}
 Win: Get through all four.
 Lineup card: Guess red or black, higher or lower, inside or outside, then the suit. Get through all four.
+Walkthrough 1: First: red or black?
+Walkthrough 2: Then: higher or lower than that card?
+Walkthrough 3: Then: inside or outside those two cards?
+Walkthrough 4: Last: which suit? Get through all four to win.
 
 ## Risky Rolls [pig]
 Category: More luck
 Play: Roll as many times as you dare, then bank your points. Roll a number you already rolled this turn and you lose them.
 Win: Bank {target} first.
 Lineup card: Roll as often as you dare, then bank. Roll a repeat and lose the lot. Bank the target first.
+Walkthrough 1: Tap Roll to add points to your pot.
+Walkthrough 2: Tap Bank to keep them.
+Walkthrough 3: Roll a number twice in one turn and you lose the pot.
+Walkthrough 4: Bank enough to reach the target and win.
 
 ## Risky Spins [wheels]
 Category: More luck
 Play: Spin the safe wheel or the risky one. Keep spinning to build points, then bank. A skull loses them. The risky wheel pays more, with more skulls.
 Win: Reach {target} first.
 Lineup card: Spin the safe wheel or the risky one, then bank. A skull loses your points. Reach the target first.
+Walkthrough 1: Spin the safe wheel or the risky one to build points.
+Walkthrough 2: Tap Bank to keep them.
+Walkthrough 3: Land on a skull and you lose what you didn't bank.
 
 ## Road Hop [roadhop]
 Category: More skill
@@ -683,6 +746,9 @@ Race Win: Sink your ship first.
 Grid Play: One sea for both. Your ships are shown; theirs are hidden. Fire at any square that isn't one of your ships.{goAgain}
 Grid Win: Sink all their ships first.
 Lineup card: Fire at the sea to find the hidden ship. Sink it to win.
+Walkthrough 1: Tap the sea to fire at their hidden ship.
+Walkthrough 2: A hit! Try the squares next to it.
+Walkthrough 3: Hit every part to sink it and win.
 
 ## Seating [seating]
 Category: More brain
@@ -695,6 +761,9 @@ Category: More skill
 Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The nearer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
 Win: First to {target} points.
 Lineup card: Cut your shape in two with one straight line. The nearer to half and half, the more you score.
+Walkthrough 1: Drag one straight line across the shape.
+Walkthrough 2: The closer to two equal halves, the more points.
+Walkthrough 3: Reach the target first to win.
 
 ## Shark Snack [shark]
 Category: More skill
@@ -731,6 +800,9 @@ Category: More luck
 Play: Roll, then flip down open tiles that add up to the roll. Roll one die once your tiles add up to {oneDie} or less. No way to make it? Your turn ends.{goAgain}
 Win: Shut all your tiles first.
 Lineup card: Roll, then flip down tiles that add up to the roll. Shut all your tiles first.
+Walkthrough 1: Tap Roll.
+Walkthrough 2: Tap open tiles that add up to your roll.
+Walkthrough 3: Shut all your tiles first to win.
 
 ## Sky Hop [skyhop]
 Category: More skill
@@ -749,6 +821,9 @@ Category: More luck
 Play: Roll and move up that many spaces. Ladders lift you up, snakes slide you down.
 Win: Reach the top first.
 Lineup card: Roll and climb. Ladders lift you up, snakes slide you down. Reach the top first.
+Walkthrough 1: Tap Roll to move up.
+Walkthrough 2: Ladders lift you up. Snakes slide you down.
+Walkthrough 3: Reach the top first to win.
 
 ## Snapshot [snapshot]
 Category: More brain
@@ -768,9 +843,12 @@ Lineup card: Move the dog a step and hear hotter, colder or the same. Be the one
 
 ## Split It [pint]
 Category: More skill
-Play: Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop, or drag out of the play area to cancel. Stop the level on the middle of your mark: a split scores 1, a perfect split 2. One hold a go, and a fresh pint every time.{goAgain}
+Play: Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop, and wherever it stops counts. Stop the level on the middle of your mark: a split scores 1, a perfect split 2. One hold a go, and a fresh pint every time.{goAgain}
 Win: First to {goal} points.
 Lineup card: Hold to drink and let go to stop the level on your mark. Score enough splits first.
+Walkthrough 1: Press and hold to drink.
+Walkthrough 2: Let go when the drink is level with your mark.
+Walkthrough 3: Closer is better. Reach the target first to win.
 
 ## Standoff Grid [clash]
 Category: More brain
@@ -795,6 +873,9 @@ Category: More brain
 Play: Tap an empty square to take it and the squares around it, even your opponent's.
 Win: Own the most when the board is full.{earlyText}
 Lineup card: Take an empty square and every square around it, even your rival's. Own the most when it's full.
+Walkthrough 1: Tap an empty square. You take it and the ones around it.
+Walkthrough 2: You can take your opponent's squares too.
+Walkthrough 3: Own the most when the board is full.
 
 ## Tank Duel [tanks]
 Category: More skill
@@ -835,6 +916,9 @@ Super Chaos Win: Dig up the treasure.
 Race Play: Each of you has your own treasure on your own map. Dig a square: it tells you if your treasure is {bandWords}. Steps count up, down, left and right only, not diagonally.{hintText} You can watch the other player's digs.
 Race Win: Dig up your treasure first.
 Lineup card: Dig for buried treasure. Each dig tells you how close you are. Dig it up to win.
+Walkthrough 1: Tap a square to dig.
+Walkthrough 2: The colour tells you how close the treasure is.
+Walkthrough 3: Dig it up first to win.
 
 ## Treasure Keys [treasure]
 Category: More luck

@@ -554,6 +554,25 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .exline > span { font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; font-size: 17px; }
 .excard .btn.practice { width: calc(100% - 10px); height: 54px; font-size: 24px !important; }
 .excard small { font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; color: var(--ink); }
+/* the card's walkthrough (ui/clips.js): the film in an ink frame, giving way in height so the card fits a short phone, over
+   its numbered captions, one at a time in a box as tall as the longest */
+.clip { flex: 0 1 auto; min-height: 236px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.excard:has(.clip) > :not(.clip) { flex: none; }
+@media (max-height: 700px) {
+  .excard:has(.clip) { padding: 12px 14px 8px; gap: 8px; }
+  .excard:has(.clip) h2 { padding-top: 0; } .excard:has(.clip) h2 > span { font-size: 26px; } .excard:has(.clip) h2 .gic { width: 34px; height: 34px; } .excard:has(.clip) h2 .gic > svg { width: 20px; height: 20px; }
+  .excard:has(.clip) .exline > span { font-size: 15.5px; line-height: 1.22; }
+  .excard:has(.clip) .btn.practice { height: 46px; }
+}
+.clipv { flex: 0 1 330px; min-height: 0; aspect-ratio: var(--cr); max-width: 100%; position: relative; padding: 0; border: 3px solid var(--ink); background: var(--paper) center / 100% 100% no-repeat; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.clipv video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.clipgo { display: none; position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; background: var(--ink); border-radius: 50%; }
+.clipgo::before { content: ''; position: absolute; left: 25px; top: 18px; border: solid transparent; border-width: 16px 0 16px 26px; border-left-color: #fff; }
+.clip.still .clipgo { display: block; }
+.clipcaps { flex: none; width: 100%; margin: 0; padding: 0; list-style: none; display: grid; }
+.clipcaps li { grid-area: 1 / 1; visibility: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 17px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); min-height: 28px; }
+.clipcaps li.on { visibility: visible; }
+.clipcaps b { flex: none; width: 26px; height: 26px; display: grid; place-items: center; background: var(--ink); color: #fff; border-radius: 50%; font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; padding-top: 1px; }
 
 /* the Same phone players' cards and the host's names: flat (information round its controls), an ink frame, no shadow */
 .cc .slot { border: 2.5px solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
@@ -1479,6 +1498,33 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
   .flash.premask .card p { font-size: 15px; }
   .flash.premask .card h2 { font-size: 24px; }
 }
+.premask .premmore { justify-self: center; background: none; border: 0; padding: 0 8px; min-height: 44px; margin: -8px 0;
+  color: var(--ink); font: 700 16px/1.15 'Comic Neue', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+/* The founding members' thank-you and the Premium perks page (ui/perks.js). */
+#app > .fmask .card { width: min(92vw, 400px); max-height: 98%; overflow-y: auto; touch-action: pan-y; box-sizing: border-box; display: grid; justify-items: center;
+  gap: clamp(8px, calc(1.8 * var(--u)), 16px); padding: clamp(14px, calc(3 * var(--u)), 28px) 18px; background: radial-gradient(rgba(22, 18, 16, .13) 24%, transparent 26%) 0 0 / 11px 11px, var(--o); }
+.flash.fmask .card .fmtitle { margin: 0; font: 400 clamp(46px, 15vw, 66px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; color: #fff;
+  -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--ink); transform: rotate(-3deg); padding: 4px .12em 0; animation: ccpunch .45s cubic-bezier(.2, 1.7, .4, 1) backwards .1s; }
+.pkcast { display: flex; justify-content: center; }
+.fmask .pkcast { gap: 26px; padding-top: 34px; }
+.fmask .pkcast .pc { width: clamp(84px, 27vw, 116px); height: clamp(84px, 27vw, 116px); overflow: visible; }
+.flash.fmask .card p { margin: 0; background: #fff; border: 2.5px solid var(--ink); padding: 10px 14px; font: 700 18px/1.3 'Comic Neue', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+.flash.fmask .card p.fmlead { background: var(--ink); color: #fff; font: 400 22px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; padding: 9px 14px 6px; transform: rotate(-1deg); }
+.flash.fmask .card > .btn { margin: 0; min-height: 48px; }
+@media (max-height: 670px) { .fmask .pkcast .pc { width: 78px; height: 78px; } .fmask .pkcast { padding-top: 24px; } .flash.fmask .card p { font-size: 16px; padding: 7px 12px; } }
+#app > .pkpage, .pkpage { background: linear-gradient(162deg, var(--felt-blue) 0 46%, var(--sea-2) 46%); }
+.pkline { display: inline-block; margin: 0 0 12px; background: var(--ink); color: var(--o); font: 400 20px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 7px 11px 4px; transform: rotate(-1.2deg); }
+.pkl { display: grid; gap: 10px; }
+.pk-perk { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; background: var(--card); border: 3px solid var(--ink); padding: 9px 12px 9px 9px;
+  animation: ccpunch .4s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--k, 0) * 60ms + 160ms); }
+.pkart { display: grid; place-items: center; height: 72px; color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); }
+.pkart > svg { width: 48px; height: 48px; }
+.pkart .protag { margin: 0; }
+.pkart .pkcast { gap: 5px; padding-top: 10px; }
+.pkart .pc { width: 33px; height: 33px; overflow: visible; }
+.pktx { display: grid; gap: 3px; font: 700 16px/1.25 'Comic Neue', sans-serif; }
+.pktx > b { font: 400 21px/1.1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
+.pkgo { display: block; margin: 18px auto 0; }
 /* What's new (ui/news.js): the admin's message over the main menu and the list of recent updates. */
 #app > .newsask .card { max-width: min(92vw, 420px); }
 .newsask h2 { overflow-wrap: anywhere; }
@@ -1666,3 +1712,37 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .foot .bkey .bksw { position: relative; width: 38px; height: 18px; border-radius: 5px; background: radial-gradient(farthest-corner, color-mix(in srgb, var(--x) 30%, transparent) 40%, transparent 100%); }
 .foot .bkey .bksw i { position: absolute; right: 2px; top: 2px; width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--x); }
 .foot .bkey .bksw i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-50%, -58%); border: 2.5px solid transparent; border-bottom: 3.5px solid var(--ink); border-top: 0; }
+
+/* typed chat (ui/chat.js): a panel beside #app over the match, its foot on the keyboard; a message's bubble; the count on the button */
+.chroot { display: none; position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 44; }
+.chroot.on { display: block; }
+.chdim { position: absolute; inset: 0; background: rgb(22 18 16 / .28); }
+.chpanel { position: absolute; right: max(8px, var(--sar)); bottom: calc(8px + var(--sab)); width: min(400px, calc(100% - 16px)); height: min(440px, calc(100% - 16px - var(--sat) - var(--sab))); box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 3.5px solid var(--ink); border-radius: 4px; background: #fff; box-shadow: var(--cc-sh); color: var(--ink); font: 400 16px/1.3 'Comic Neue', 'Patrick Hand', sans-serif; }
+.chroot.kb .chpanel { bottom: 8px; height: min(440px, calc(100% - 16px - var(--sat))); }
+.chtop { display: flex; align-items: center; gap: 4px; flex: none; }
+.chname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .2em; font: 400 22px/1.2 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .03em; }
+.chlink, .chx { flex: none; min-width: 44px; height: 44px; margin: -6px 0; padding: 0 6px; border: 0; background: none; color: var(--ink); font: 700 15px/1 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; }
+.chx { font-size: 30px; text-decoration: none; }
+.chlist { flex: 1 1 0; min-height: 44px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; display: flex; flex-direction: column; gap: 6px; padding: 2px; }
+.chlist > :first-child { margin-top: auto; }
+.chm { margin: 0; max-width: 82%; align-self: flex-start; box-sizing: border-box; padding: 6px 10px; border: 2.5px solid var(--ink); border-radius: 14px 14px 14px 3px; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.chm.me { align-self: flex-end; border-radius: 14px 14px 3px 14px; }
+.chm.c-X { background: color-mix(in srgb, var(--x) 16%, #fff); }
+.chm.c-O { background: color-mix(in srgb, var(--o) 32%, #fff); }
+.chm.wait { opacity: .55; }
+.chnone { margin: auto; color: var(--muted); }
+.chemo { flex: none; display: flex; gap: 6px; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; }
+.chemo button { flex: 0 0 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: var(--cream); font-size: 24px; line-height: 1; }
+.chemo button:disabled { opacity: .4; }
+.chnote { flex: none; margin: 0; min-height: 1.3em; font-weight: 700; }
+.chform { flex: none; display: flex; gap: 8px; }
+.chform[hidden], .chlink[hidden] { display: none; }
+.chin { flex: 1 1 auto; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 12px; border: 3px solid var(--ink); border-radius: 2px; background: #fff; color: var(--ink); font: 400 17px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; user-select: text; -webkit-user-select: text; }
+.chgo { flex: none; height: 46px; padding: 0 16px; border: 3px solid var(--ink); border-radius: 2px; background: var(--ink); color: var(--o); font: 400 20px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
+.rbub.txt { top: calc(100% + 42px); left: 0; margin-top: 0; height: auto; max-width: 100%; padding: 7px 12px; justify-content: flex-start; font: 700 16px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.rbub.txt.rx-O { left: auto; right: 0; }
+.rbub.txt::after, .rbub.txt.rx-O::after { left: 14px; right: auto; top: -10px; border: 7px solid transparent; border-bottom: 8px solid var(--ink); border-top: 0; }   /* (under the header, its tail up at the sender: the names, the turn and the clocks stay readable) */
+.rbub.txt.rx-O::after { left: auto; right: 14px; }
+body:has(.chroot.on) .rotate { display: none !important; }   /* (a phone whose keyboard shrinks the page reads as landscape while someone types) */
+.rbub.txt.on { animation-duration: 8s; }
+.rxdock .rxn { position: absolute; top: -9px; right: -6px; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 4px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 700 15px/19px 'Comic Neue', 'Patrick Hand', sans-serif; text-align: center; pointer-events: none; }

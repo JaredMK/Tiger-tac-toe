@@ -135,6 +135,7 @@ function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scrip
   fs.writeFileSync(cfg, stamped);
   if (!process.env.TTC_NO_BUNDLE) bundle(OUT);                   // (TTC_NO_BUNDLE=1: the modules as they are, to measure against) the page's modules and stylesheets bundled, minified and hashed (December 2026: the first load)
   fs.cpSync(path.join(ROOT, 'assets', 'share'), path.join(OUT, 'assets', 'share'), { recursive: true });
+  fs.cpSync(path.join(ROOT, 'assets', 'clips'), path.join(OUT, 'assets', 'clips'), { recursive: true });   // the "?" cards' walkthroughs (ui/clips.js), in the app's build too
   const rhythm = path.join(ROOT, 'assets', 'rhythm');            // Rhythm Tap's music (scripts/rhythm-chart.js): the audio files alone
   if (fs.existsSync(rhythm)) for (const f of fs.readdirSync(rhythm).filter(f => /\.(mp3|wav|m4a|aac|ogg|oga|flac)$/i.test(f))) { fs.mkdirSync(path.join(OUT, 'assets', 'rhythm'), { recursive: true }); fs.copyFileSync(path.join(rhythm, f), path.join(OUT, 'assets', 'rhythm', f)); }
   for (const [f, to] of [['favicon.ico', 'favicon.ico'], ['apple-touch-icon.png', 'apple-touch-icon.png']]) fs.copyFileSync(path.join(ROOT, 'assets', 'share', f), path.join(OUT, to));

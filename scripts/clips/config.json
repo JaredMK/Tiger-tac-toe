@@ -1,0 +1,122 @@
+{
+ "tune": {
+  "bingo": {
+   "range": 20
+  },
+  "bowling": {
+   "aimMs": 1000,
+   "curveMs": 1200,
+   "hook": 18,
+   "powerMs": 800,
+   "target": 30,
+   "vMax": 110
+  },
+  "bricks": {
+   "cols": 8,
+   "depthMax": 7,
+   "depthMin": 3,
+   "rows": 8,
+   "runSecs": 20,
+   "sides": "split",
+   "spread": "random",
+   "targets": 12
+  },
+  "bs": {
+   "again": "on",
+   "board": "grid"
+  },
+  "bullseye": {
+   "aiBoard": 95,
+   "aiBull": 20,
+   "aiMid": 50,
+   "aiMissEasy": 10,
+   "aiMissHard": 3,
+   "aiMissNormal": 5,
+   "aim": "on",
+   "goal": 9,
+   "pulseMs": 300
+  },
+  "bus": {
+   "again": "on"
+  },
+  "coinrace": {
+   "coins": 12
+  },
+  "gems": {
+   "aiEasy": 100,
+   "aiMissEasy": 25,
+   "aiMissHard": 20,
+   "aiMissNormal": 20,
+   "aiNormal": 70,
+   "aiThinkHard": 0,
+   "aiThinkNormal": 0,
+   "even": "off",
+   "target": 30
+  },
+  "hangman": {
+   "again": "on",
+   "aiListEasy": 30,
+   "aiMissEasy": 30,
+   "aiMissHard": 10,
+   "aiMissNormal": 20,
+   "aiPoolEasy": 12,
+   "aiPoolNormal": 3,
+   "aiThinkHard": 0
+  },
+  "hex": {
+   "size": 5
+  },
+  "hilo": {
+   "hi": 50
+  },
+  "hunt": {
+   "aiMissEasy": 25,
+   "aiMissHard": 5,
+   "aiMissNormal": 10,
+   "aiSplitNormal": 50,
+   "n": 8
+  },
+  "split": {
+   "corners": 14,
+   "target": 9
+  },
+  "takeover": {
+   "early": "on"
+  },
+  "wordle": {
+   "aiMissEasy": 50,
+   "aiMissHard": 20,
+   "aiMissNormal": 33,
+   "aiPoolEasy": 12,
+   "aiPoolNormal": 12
+  }
+ },
+ "bulls": {
+  "board": 32,
+  "bull": 6.5,
+  "mid": 17.5,
+  "ramp": 1.15,
+  "sweep": 700
+ },
+ "wheels": {
+  "evSpread": 10,
+  "gap": 0.4,
+  "highLo": 7,
+  "highSkulls": 4,
+  "lowHi": 4,
+  "lowLo": 1,
+  "lowSkulls": 2,
+  "target": 30,
+  "tensMax": 2,
+  "tensMin": 1
+ },
+ "pig": {
+  "sides": 8,
+  "target": 41
+ },
+ "anim": {
+  "fast": 1.5,
+  "fx": 2,
+  "speed": 1.3
+ }
+}

@@ -138,8 +138,9 @@ export function playerReportsCard(ctx) {
   const rows = Object.entries(ctx.playerReports || {}).map(([id, r]) => Object.assign({ id }, r || {}));
   const who = (uid, name) => personLink(ctx, uid ? 'u:' + uid : null, name || 'Player');
   const cols = [tm('at', 'When', r => r.at), C('who', 'Reported', r => r.whoName || '', { html: r => who(r.who, r.whoName) }), C('by', 'By', r => r.byName || '', { html: r => who(r.by, r.byName) }),
-    C('why', 'Why', r => WHY[r.why] || r.why || ''), C('where', 'From', r => r.where || ''), C('note', 'Note', r => r.note || ''), C('blk', 'Blocked', r => (r.block ? 'Yes' : 'No'))];
-  return `<div class="card"><h2>Player reports</h2>${T.html('preports', cols, rows, ctx.ts('preports', { sort: { k: 'at', dir: -1 } }), { note: 'Players reporting other players (a profile, a challenge, a friend request). Each is also emailed (Settings: Alerts). The latest 500.', empty: 'No player reports.' })}</div>`;
+    C('why', 'Why', r => WHY[r.why] || r.why || ''), C('where', 'From', r => r.where || ''), C('note', 'Note', r => r.note || ''),
+    C('chat', 'Chat', r => (r.chat || []).map(c => `${c.by === 'me' ? r.byName || 'Reporter' : r.whoName || 'Reported'}: ${c.m}`).join(' / '), { html: r => (r.chat || []).map(c => `<div><b>${esc(c.by === 'me' ? r.byName || 'Reporter' : r.whoName || 'Reported')}:</b> ${esc(c.m)}</div>`).join('') }), C('blk', 'Blocked', r => (r.block ? 'Yes' : 'No'))];
+  return `<div class="card"><h2>Player reports</h2>${T.html('preports', cols, rows, ctx.ts('preports', { sort: { k: 'at', dir: -1 } }), { note: 'Players reporting other players (a profile, a challenge, a friend request, a match). Chat: the last messages of the match, when reported from one. Each is also emailed (Settings: Alerts). The latest 500.', empty: 'No player reports.' })}</div>`;
 }
 export function profile(ctx, id) {
   const p = ctx.S.M.people.get(id);

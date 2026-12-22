@@ -9,6 +9,7 @@
 
 // More words a section or card is found by (lowercase): what an admin is likely to type for it.
 export const SYNONYMS = {
+  'match chat': 'text messages typing emojis reactions friends talk',
   premium: 'pro membership members subscription paid perks grant',
   leaderboard: 'trophy rating elo rank ranking weekly',
   "what's new": 'news announcement message push notification',

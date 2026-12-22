@@ -22,6 +22,7 @@ import {
 } from '../net/accounts.js';
 import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, onIntroClosed, openFind, resignMM, resumeMatch, search, showSides, startSearch } from '../net/matchmaking.js';
 import { attemptMove, dbOpen, setTapEl, tapEl } from '../net/moves.js';
+import { chatOn, chatOpen } from '../net/chat.js';
 import { reactCooling, rx, sendReact } from '../net/reactions.js';
 import { friendPick, isVault, releaseAt, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
@@ -33,6 +34,7 @@ import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
 import { castVote } from '../net/votes.js';
 import { setVotesOpen, votesOpen } from './votes.js';
+import { founderDone, setPerksOpen } from './perks.js';
 import { premiumAsk, premiumAskClose, goPremium, premiumAction } from './premium.js';
 import { askAct } from './acctask.js';
 import { abandonHeld, continueHeld, holdingLocal, isParked, parkLocal, devAct, devStep, noteHelp, noteLeave, noteRematch, reportLocal, trackEnd, trackLeft, trackStart } from '../net/tracking.js';
@@ -41,6 +43,7 @@ import {
   RNG, advOpen, app, commit, cpuPlan, cpuTimer, flashReady, menuNote, menuOpen, menuStep, save, setAdvOpen,
   sbx, setCpuPlan, setCpuTimer, setMenuNote, setMenuOpen, setMenuStep, state, zoomedType
 } from './app.js';
+import { clipTap } from './clips.js';
 import { closeExplain, explainT, openExplain, practiceEnd, practiceStart, resetCredits, toggleCredits } from './explainer.js';
 import { fingGo } from './finger.js';
 import { myTurnStop, startFx, tapPop } from './fx.js';
@@ -224,9 +227,14 @@ export function init() {
       return;
     }
     if (act === 'explain') { e.preventDefault(); noteHelp(); openExplain(el.dataset.t); return; }   // (a "?" tapped in a square: counted for its play, net/tracking.js)    // never a move: open over anything, even mid-turn
+    if (act === 'clip-tap') { clipTap(); return; }                                     // the card's walkthrough stopped or started: the card stays
     if (act === 'explain-close') { closeExplain(); return; }
     if (act === 'intro-close') { closeIntro(); return; }
     if (act === 'news-ok') { SND.play('tap'); newsDone(); return; }
+    if (act === 'founder-ok' || act === 'founder-perks') { SND.play('tap'); founderDone(act === 'founder-perks'); render(); return; }   // the founding members' thank-you (ui/perks.js): seen, and on to the perks page or not
+    if (act === 'perks') { SND.play('tap'); premiumAskClose(); setPerksOpen(true); render(); return; }   // everything Premium gets you, in place of the Premium card
+    if (act === 'perks-close') { SND.play('tap'); setPerksOpen(false); render(); return; }
+    if (act === 'perks-go') { SND.play('tap'); setPerksOpen(false); premiumAsk(); return; }
     if (act === 'news-recent' || act === 'news-history') {
       SND.play('tap');
       openNewsHistory(act === 'news-recent' ? 'menu' : 'settings');
@@ -281,6 +289,7 @@ export function init() {
     if (cpuTurn() && !free.includes(act)) return;   // the computer is playing
     if (repActive() && !free.includes(act)) return;   // an opponent's inputs are playing back
     if (state.screen === 'mini' && !free.includes(act) && !['zoom', 'back', 'sound', 'key', 'bksp', 'enter'].includes(act)) repNote(act, repVal(el));   // this phone's input, for the move's replay on the other side (the keyboard logs its own)
+    if (act === 'react-open' && chatOn()) { chatOpen(!rx.tray); return; }
     if (act === 'react-open') { if (!reactCooling()) { rx.tray = !rx.tray; render(); } return; }   // (before the stamp: a reaction never clears a claim's stamp)
     if (act === 'react-send') {
       const id = el.dataset.i;
@@ -668,7 +677,7 @@ function socialAct(act, el) {
   if (act === 'so-unblock') { setBlock(uid, false); return; }
   if (act === 'so-more') { setMoreFor({ uid, name, where: el.dataset.where || 'profile', ch: el.dataset.ch || null }); render(); return; }
   if (act === 'so-moreclose') { setMoreFor(null); render(); return; }
-  if (act === 'so-report') { setMoreFor(null); reportOpen(uid, name, el.dataset.where, el.dataset.ch); return; }
+  if (act === 'so-report') { setMoreFor(null); reportOpen(uid, name, el.dataset.where, el.dataset.ch, el.dataset.where === 'game' && state.online && state.online.game); return; }
   if (act === 'so-why') { reportSet('why', el.dataset.v); return; }
   if (act === 'so-repblock') { reportSet('block', !!el.checked); return; }
   if (act === 'so-repsend') { reportSend(); return; }
