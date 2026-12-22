@@ -8336,7 +8336,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 @keyframes tkprize { 0% { transform:translateY(90%) rotate(-1turn) scale(0) } 75% { transform:scale(1.08) } 100% { transform:none } }
 @keyframes tkbanner { 0% { transform:translateX(-50%) scale(0) } 75% { transform:translateX(-50%) scale(1.1) rotate(3deg) } }
 @keyframes tkconfetti { 0% { transform:scale(0) } 37% { transform:translate(var(--tkx),var(--tky)) rotate(var(--spin));opacity:1 } 100% { transform:translate(var(--tkx),65cqh) rotate(2turn);opacity:0 } }
-/* [chase] Circle Chase (src/games/chase/view.js; its moments are rules.js CHT, on the game as --go the card down and the
+/* [chase] Chase Around (src/games/chase/view.js; its moments are rules.js CHT, on the game as --go the card down and the
    runner off, --run its whole run of --hops hops of --hop, --land where it stops, --stay a stumble, --catch and --trap
    the ends). The track sized from its room between the two players' card lists, then the result line and the pair. The
    cards' colours (.k0 to .k4) are never a player's. */

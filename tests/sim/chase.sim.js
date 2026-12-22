@@ -1,5 +1,5 @@
 'use strict';
-// Simulations: Circle Chase. Slow, so never part of npm test:
+// Simulations: Chase Around. Slow, so never part of npm test:
 // npm run sim -- chase
 // The computer against itself on tests/sim/duel.js (the targets: a median of 3 to 6 turns each, the first mover 45 to
 // 60% of the decided squares). Hard and Normal play the exact solution (ai.js solve), Normal slipping 20% of the time.

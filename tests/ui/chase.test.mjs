@@ -1,4 +1,4 @@
-// Circle Chase's screen (games/chase/view.js), rendered in Node with the browser's names stubbed: Draw, then the pair with
+// Chase Around's screen (games/chase/view.js), rendered in Node with the browser's names stubbed: Draw, then the pair with
 // what each card does now; the track, both players' cards; a play's run, catch, trap and stumble from the move's flash,
 // its sounds at the rules' moments; no class of the app's own; the miniature.
 import test from 'node:test';

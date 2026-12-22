@@ -1,4 +1,4 @@
-// Circle Chase: the rules (pure: no page, no clock; the server runs the same code).
+// Chase Around: the rules (pure: no page, no clock; the server runs the same code).
 // One circular track of `spaces` (18) for both players, who start on opposite sides and run the same way round: each is
 // chasing the other. A turn is two moves, as Bingo's: 'draw' turns up two cards from the deck (drawn with the move's rng,
 // the server's online: nothing exists before it, so nothing is hidden; the turn is held to the square, `again`), then the

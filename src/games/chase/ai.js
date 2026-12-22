@@ -1,4 +1,4 @@
-// Circle Chase: the computer's play. Everything is on show but the next pair, so a position is the mover's distance and
+// Chase Around: the computer's play. Everything is on show but the next pair, so a position is the mover's distance and
 // what each side has played, and Hard and Normal play the solved game: every position's chance of winning, worked out
 // once for a square's settings (`solve`, a fraction of a second, kept) with both sides then playing their better card.
 // Easy judges the two cards by what each leaves (`turns`: the turns a side still needs). Normal and Easy slip by their

@@ -1,4 +1,4 @@
-// Circle Chase: the cards (on their own, importing nothing: rules.js and meta.js both read them as they load).
+// Chase Around: the cards (on their own, importing nothing: rules.js and meta.js both read them as they load).
 // The cards, by number: id (its settings are <id>1..<id>3 and <id>Odds), name, the values by default and its share of the deck.
 export const CHASE_CARDS = [
   { id: 'warm', name: 'Warm-up', vals: [1, 2, 3], odds: 3 },

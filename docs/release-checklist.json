@@ -241,15 +241,20 @@
         },
         {
           "id": "circle-chase-new-game",
-          "title": "New game: Circle Chase",
+          "title": "New game: Chase Around",
           "steps": [
-            "In Admin, Games, Circle Chase, tap Test play. Tap Draw two, then play one of the two cards.",
+            "In Admin, Games, Chase Around, tap Test play. Tap Draw two, then play one of the two cards.",
             "Each card shows its three numbers, with the one it plays now lit; the two spaces those cards would take you to are coloured on the track.",
             "Catch the computer by landing on or passing it. Back into it with a Slingshot and you lose. Play Trap three times and you win.",
             "Play one square against the computer on Easy and one on Hard.",
             "On two phones with accounts that can both see it, play it online: the other player's draw, card and run all play back.",
             "On the smallest phone you have, check both cards and the whole track show with no scrolling, and names are readable."
           ]
+        },
+        {
+          "id": "chase-around-rename",
+          "title": "Chase Around: the new name",
+          "steps": "The chase mini-game is called Chase Around everywhere: its square on the board, the title in the game, its \"?\" card, How to Play and Admin's Games list. No Circle Chase anywhere."
         }
       ]
     },

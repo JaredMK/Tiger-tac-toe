@@ -1,4 +1,4 @@
-// Circle Chase: the screen, the miniature, a move's words and sounds.
+// Chase Around: the screen, the miniature, a move's words and sounds.
 // One drawing (an SVG about 0,0, 240 across): the track, `n` round spaces on an ink ring with chevrons showing the way
 // round, both players as runners on it (a disc with their drawn mark on running legs), the deck in the middle. Beside
 // it each player's five cards (X's on the left, O's on the right) with what the card does for them next and a pip a
@@ -96,7 +96,7 @@ export function miniature(mini) {
   const pads = Array.from({ length: n }, (_, i) => { const [x, y] = xy(n, i); return `<circle class="chspad" cx="${x}" cy="${y}" r="9"/>`; }).join('');
   const man = p => { const [x, y] = xy(n, mini.pos[p], w && p !== w && mini.pos.X === mini.pos.O ? 52 : R); return `<g class="chsrun c-${p}" transform="translate(${x} ${y})"><circle class="chsdisc" r="26"/><g class="${p}">${markSvgG(p, 11.5)}</g></g>`; };
   const order = w === 'X' ? ['O', 'X'] : ['X', 'O'];
-  return thumbArt(`<svg class="tchs" viewBox="-128 -128 256 256" aria-hidden="true"><circle class="chsroad" r="${R}"/><circle class="chsroad in" r="${R}"/>${pads}${order.map(man).join('')}</svg>`, barRows({ X: gone('X'), O: gone('O') }, n), 'tchsw col', `Circle Chase: X ${chaseGap(mini, 'X', n)} spaces behind O, O ${chaseGap(mini, 'O', n)} behind X`);
+  return thumbArt(`<svg class="tchs" viewBox="-128 -128 256 256" aria-hidden="true"><circle class="chsroad" r="${R}"/><circle class="chsroad in" r="${R}"/>${pads}${order.map(man).join('')}</svg>`, barRows({ X: gone('X'), O: gone('O') }, n), 'tchsw col', `Chase Around: X ${chaseGap(mini, 'X', n)} spaces behind O, O ${chaseGap(mini, 'O', n)} behind X`);
 }
 export function moveText(f, who) {
   const l = f.chs; if (!l || l.none) return `${who} ran out of time`;

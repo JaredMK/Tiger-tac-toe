@@ -1,5 +1,5 @@
 'use strict';
-// Circle Chase: its rules and AI, test by test (npm test). The engine is the one the page and the server run.
+// Chase Around: its rules and AI, test by test (npm test). The engine is the one the page and the server run.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');

@@ -159,7 +159,7 @@ for (const pass of PASSES) for (const mode of ['cpu', 'same']) {
 // The server here is the engine on the record, as the move function runs it (core/records.js applyOnlineMove): a call's
 // answer and the record's arrival (net/matchmaking.js onGameValue) come in either order, as they do live.
 let matchNo = 0;
-const luck = (type, n, seq) => lcg(type === 'chase' ? n + 31 * seq : n);   // the server's draws, the same every move; Circle Chase's pair must differ, or two cards alone go round for ever
+const luck = (type, n, seq) => lcg(type === 'chase' ? n + 31 * seq : n);   // the server's draws, the same every move; Chase Around's pair must differ, or two cards alone go round for ever
 function onlineMatch(type, seed, timer) {
   const gid = 'g-' + type + '-' + (++matchNo);                    // (a match of its own: the page refuses an older record of the same match, so one game alone could not be played twice)
   const rng = lcg(seed), games = Object.fromEntries(G.TYPES.map(g => [g, g === type]));
