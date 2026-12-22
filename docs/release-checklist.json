@@ -205,7 +205,8 @@
             "weekly-vote-mobile-layout",
             "weekly-vote-switch-and-retain",
             "vote-pro-header",
-            "weekly-vote-tap-hint"
+            "weekly-vote-tap-hint",
+            "weekly-vote-back-fits"
           ]
         },
         {
@@ -1464,6 +1465,12 @@
           "id": "weekly-vote-tap-hint",
           "title": "Weekly Vote first-time tap hint",
           "steps": "On a device that has never flipped a vote card (a fresh install, or a new browser profile on staging), open Weekly Vote with an open ballot. A drawn finger taps over the first card and covers no game name. Flip any card: the finger goes at once. Close and reopen Weekly Vote, and restart the app: it never comes back. On another fresh device, a Playtest started from a card also ends it.",
+          "who": "you"
+        },
+        {
+          "id": "weekly-vote-back-fits",
+          "title": "Weekly Vote card back fits with Playtest",
+          "steps": "Open Weekly Vote with an open ballot and flip each of the four cards. The back opens across both cards: the game name, the whole description, the luck to skill meter and Playtest all show, and Playtest covers no words. Flip it back and Vote is where it was.",
           "who": "you"
         },
         {
