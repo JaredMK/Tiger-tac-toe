@@ -1515,7 +1515,6 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
   animation: ccpunch .4s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--k, 0) * 60ms + 160ms); }
 .pkart { display: grid; place-items: center; height: 72px; color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); }
 .pkart > svg { width: 48px; height: 48px; }
-.pkart .protag { margin: 0; }
 .pkart .pkcast { gap: 5px; padding-top: 10px; }
 .pkart .pc { width: 33px; height: 33px; overflow: visible; }
 .pktx { display: grid; gap: 3px; font: 700 16px/1.25 'Comic Neue', sans-serif; }
