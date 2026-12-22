@@ -471,8 +471,8 @@ history entry to `localStats/{uid}` and `localHistory/{uid}`, readable only by t
 waits on the phone while offline and goes when it can. The online records are not touched.
 
 **Game history**: each game is one row: a small snapshot of its final main board (X, O and empty squares,
-the player's own squares outlined), Won / Lost / Draw, the opponent, how it ended and when, a **You: X** (or O)
-badge for the side the player was, and the mode; a tap opens the full final board.
+the player's own squares outlined), Won / Lost / Draw, the X or O the player was beside the
+opponent's name, how it ended and when; a tap opens the full final board.
 
 **My Stats** (tap your username): the **Game history** button first, then a selector, **Online / Local / All**. Online covers Find Match and
 friend games together (with a "Find Match x-y-z · Friends x-y-z" line under it), Local the local

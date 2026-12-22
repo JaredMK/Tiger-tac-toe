@@ -1766,17 +1766,13 @@ button.qbtn.sm:active { transform: none; } button.qbtn.sm:active i { transform: 
 .hsnap i { min-width: 0; min-height: 0; overflow: hidden; display: grid; place-items: center; background: var(--paper); border-radius: 3px; font-style: normal; font-family: var(--font-display); font-size: 10px; line-height: 1; padding-top: 1px; color: transparent; }
 .hsnap i.X { background: var(--x-soft); color: var(--x); } .hsnap i.O { background: var(--o-soft); color: #b8860b; }
 .hsnap i.mine { box-shadow: 0 0 0 2px var(--ink); position: relative; z-index: 1; border-radius: 2px; }   /* the player's own squares: a firm ink outline */
-.hirow .hname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hyou { font-style: normal; font-family: var(--font-display); font-size: 13px; line-height: 1; padding: 4px 7px 2px; border: 2px solid var(--ink); border-radius: 999px; white-space: nowrap; }
-.hyou.X { background: var(--x-soft); } .hyou.O { background: var(--o-soft); }
+.hirow .hwho { min-width: 0; display: flex; align-items: center; gap: 6px; }   /* the X or O this player was, then the opponent */
+.hirow .hwho .ntok { --tk: 22px; border-width: 2px; box-shadow: none; }
+.hirow .hname { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hirow .hres { font-family: var(--font-display); padding-top: 3px; white-space: nowrap; overflow: hidden; }
 .hirow.win .hres { color: var(--green); } .hirow.loss .hres { color: var(--x); }
 .hirow .hvs { min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
-.hirow .hvs small { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hirow .hmeta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
-.hirow .hmeta > * { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.badge { font-style: normal; font-size: 13px; padding: 1px 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); }
-.badge.ranked { background: var(--o); } .badge.casual { background: var(--sky); }
+.hirow .hvs small { line-height: 1.3; padding-bottom: 1px; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hchg { font-size: 13px; color: var(--muted); }
 .hchg.up { color: var(--green); } .hchg.down { color: var(--x); }
 .rchg { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 20px; }
