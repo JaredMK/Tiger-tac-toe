@@ -37,6 +37,7 @@ import { setVotesOpen, votesOpen, voteTipDone } from './votes.js';
 import { founderDone, setPerksOpen } from './perks.js';
 import { premiumAsk, premiumAskClose, goPremium, premiumAction } from './premium.js';
 import { askAct } from './acctask.js';
+import { foundDone } from './foundask.js';
 import { abandonHeld, continueHeld, holdingLocal, isParked, parkLocal, devAct, devStep, noteHelp, noteLeave, noteRematch, reportLocal, trackEnd, trackLeft, trackStart } from '../net/tracking.js';
 import { markMine } from '../net/owner.js';
 import {
@@ -258,6 +259,8 @@ export function init() {
     if (act === 'founder-ok' || act === 'founder-perks') { SND.play('tap'); founderDone(act === 'founder-perks'); render(); return; }   // the founding members' thank-you (ui/perks.js): seen, and on to the perks page or not
     if (act === 'perks') { SND.play('tap'); premiumAskClose(); setPerksOpen(true); render(); return; }   // everything Premium gets you, in place of the Premium card
     if (act === 'perks-close') { SND.play('tap'); setPerksOpen(false); render(); return; }
+    if (act === 'found-not') { SND.play('tap'); foundDone(false); render(); return; }   // a guest's founding member offer (ui/foundask.js): not now, or on to the sign-up
+    if (act === 'found-join') { SND.play('tap'); setPerksOpen(false); foundDone(true); setAfterLogin(null); setLoginMsg(null); state.screen = 'login'; commit(); connectQuiet(); return; }
     if (act === 'perks-go') { SND.play('tap'); setPerksOpen(false); premiumAsk(); return; }
     if (act === 'news-recent' || act === 'news-history') {
       SND.play('tap');

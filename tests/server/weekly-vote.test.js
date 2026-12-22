@@ -95,7 +95,7 @@ function phone(f, uid, platform = 'web') {
   const net = loadClient({ './connect.js': connect, './accounts.js': accounts, './releases.js': releases,
     '../core/votes.js': E, '../ui/render.js': { render() {} } });
   const page = loadPage({ '../net/pro.js': { PRO_TAG: '<mark>★ PRO</mark>' }, '../net/connect.js': connect, '../net/accounts.js': accounts, '../net/releases.js': releases,
-    '../net/votes.js': net, '../games/index.js': E, './app.js': { esc: String }, './comic.js': { rays: () => '' },
+    '../net/votes.js': net, '../games/index.js': E, './app.js': { esc: String }, './config.js': { KEY: uid }, './comic.js': { rays: () => '' },
     './fx.js': { fxAttr: () => '' }, './lineup.js': { preview: () => '', resetFlip() {}, cardPlaytest: () => '', voteCard: (_, html) => html } });
   page.setVotesOpen(true);
   net.watchVotes();

@@ -534,7 +534,12 @@
       },
       "config": {
         ".read": "auth != null && auth.token.admin === true",
-        ".write": "auth != null && auth.token.admin === true"
+        ".write": "auth != null && auth.token.admin === true",
+        "premium": {
+          "early": {
+            ".read": true
+          }
+        }
       },
       "secretsSet": {
         ".read": "auth != null && auth.token.admin === true",

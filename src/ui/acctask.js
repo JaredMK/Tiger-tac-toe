@@ -10,6 +10,7 @@ import { KEY } from './config.js';
 import { obState } from './onboard.js';
 import { panel } from './comic.js';
 import { DEMO } from './demo.js';
+import { foundingOffer } from './foundask.js';
 
 const SESSION_KEY = KEY + '.askedThisSession';
 // The match just over, as the results screen names it (ui/render.js counts it once by this key).
@@ -37,7 +38,8 @@ export function askLine(r = guestRecord()) {
 }
 export function askHtml(key) {
   if (!askShowing(key)) return '';
-  return `<div class="acctask" role="region" aria-label="Create an account"><p><b>${askLine()}</b> Create an account to keep your stats.</p>
+  const why = foundingOffer() ? 'Sign up by December 31 for free Premium, for life.' : 'Create an account to keep your stats.';
+  return `<div class="acctask" role="region" aria-label="Create an account"><p><b>${askLine()}</b> ${why}</p>
     <div class="askrow">${panel('acct-ask', 'Create account', { cls: 'g', k: 9 })}<button class="link asknot" data-act="acct-not">Not now</button></div></div>`;
 }
 // Not now: gone for this match (and this session). Create account: on to the sign-up, remembered for the account it makes.
