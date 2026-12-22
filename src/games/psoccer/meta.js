@@ -2,11 +2,11 @@
 
 export const info = { name: 'Pool Soccer', hint: 'Pull back one of your discs and let go to flick it. Knock the ball into the other goal' };
 export const release = 'admin';   // the default (the admin's dashboard can change it): Admin only on every platform
-export const minVersion = '1.44.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.57.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const superChaos = false;   // (one shared pitch, a flick a turn: Classic only)
-export const explainer = { name: 'Pool Soccer', play: 'Each turn, flick one of your discs: pull back on it like a slingshot and let go. Discs bounce off each other, the ball and the walls. Knock the ball into the other player\'s goal. Careful: an own goal counts for them.', win: '{goalText}' };
+export const explainer = { name: 'Pool Soccer', play: 'Each turn, flick one of your discs: pull back on it like a slingshot and let go. Discs bounce off each other, the ball and the walls. Knock the ball into the other player\'s goal. Careful: an own goal counts for them. Both goals are shut for each player\'s first flick.', win: '{goalText}' };
 export const explainVars = v => ({ goalText: Number(v.goals) > 1 ? `First to ${Number(v.goals)} goals.` : 'Score a goal.' });
 // The icon: a ball between two discs, a goal at the top.
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.500"/><path d="M8.500 3v2.500h7V3"/><circle cx="12" cy="11.500" r="1.800" fill="currentColor"/><circle cx="8" cy="17" r="2.300"/><circle cx="16.500" cy="16" r="2.300"/></svg>';

@@ -8,9 +8,10 @@
 // The pull is this phone's alone and never sent: the move is { k, a, p } (rules.js).
 // The move plays from its event, for everyone: the disc draws back a moment (PST.pre) with its arrow, then the
 // motion, the rules' own (psRun from the places before the move, its frames 60 a second), each strike's sound at its
-// step. A goal: the net bulges, a comic burst with GOAL!, the whistle.
+// step. While a player's first flick is to come or plays, boards stand across both goals (`boards`: shut, rules.js
+// psShut). A goal: the net bulges, a comic burst with GOAL!, the whistle.
 // The miniature: the whole pitch, plus goal pips for a multi-goal game.
-import { PS, PST, psCfg, psIndex, psMs, psRun, psShotsLeft } from './rules.js';
+import { PS, PST, psCfg, psIndex, psMs, psRun, psShotsLeft, psShut } from './rules.js';
 import { ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
@@ -119,6 +120,14 @@ function net(c, u, P, X, Y, c2, top, bulge) {                       // a goal: i
   c.strokeStyle = P.ink; c.lineWidth = Math.max(1.6, u * 0.6); c.lineJoin = 'round'; c.beginPath(); c.moveTo(xa, yl); c.lineTo(xa, yl + d * 0.82); c.quadraticCurveTo((xa + xb) / 2, yl + d + b * 2, xb, yl + d * 0.82); c.lineTo(xb, yl); c.stroke();
   for (const px of [xa, xb]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(px, yl, PS.post * u, 0, 7); c.fill(); c.stroke(); }
 }
+function boards(c, u, P, X, Y, c2, top) {                           // a shut goal: hoarding across its mouth, flat and in no player's colour
+  const half = c2.gw / 2, xa = Math.min(X(PS.w / 2 - half), X(PS.w / 2 + half)), w = c2.gw * u, yl = Y(top ? PS.h : 0), dir = Y(top ? PS.h + 1 : -1) > yl ? 1 : -1, h = 5 * u, y0 = dir > 0 ? yl : yl - h, st = w / 9;
+  c.fillStyle = '#fff'; c.fillRect(xa, y0, w, h);
+  c.save(); c.beginPath(); c.rect(xa, y0, w, h); c.clip(); c.fillStyle = P.ink;
+  for (let k = -1; k < 10; k++) { const x = xa + k * st; c.beginPath(); c.moveTo(x, y0 + h); c.lineTo(x + st / 2, y0 + h); c.lineTo(x + st, y0); c.lineTo(x + st / 2, y0); c.closePath(); c.fill(); }
+  c.restore();
+  c.strokeStyle = P.ink; c.lineWidth = Math.max(1.8, 0.7 * u); c.lineJoin = 'round'; c.strokeRect(xa, y0, w, h);
+}
 const go = stage('canvas.psccv', (c, W, H, now) => {
   if (!src) return false;
   const { mini, a, by } = src, P = runColours(), u = W / VW, cfg = a && a.ps && a.ps.cfg ? Object.assign({}, psCfg(mini), a.ps.cfg) : psCfg(mini), f = flipped();
@@ -145,6 +154,7 @@ const go = stage('canvas.psccv', (c, W, H, now) => {
   }
   const scoredTop = s && s.goal === 'X', bulge = tg >= 0 ? Math.max(0, 1 - tg / 520) * Math.abs(Math.cos(tg / 70)) + (tg < 520 ? 0.25 : 0) : 0;
   net(c, u, P, X, Y, cfg, false, s && s.goal && !scoredTop ? bulge : 0); net(c, u, P, X, Y, cfg, true, scoredTop ? bulge : 0);
+  if (src.shut) { boards(c, u, P, X, Y, cfg, false); boards(c, u, P, X, Y, cfg, true); }
   // the places now: a move playing (the wind-up, then the frame at its moment), else the square's own
   const n = cfg.pieces * 2;
   let pos = null, pull = null, rollD = 0;
@@ -222,9 +232,10 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const low = k => (k <= 4 ? ' low' : ''), dig = k => `<b class="pscnum${low(k)}">${k}</b>`;
   const num = s && was !== left ? `<span class="bswap"><span class="tu" style="--u:${Math.round(end)}ms">${was == null ? '' : dig(was)}</span><span class="tf" style="--f:${Math.round(end)}ms">${dig(left)}</span></span>` : dig(left);
   const clock = `<div class="pscclock" role="timer" aria-label="Shot clock: ${left} shot${left === 1 ? '' : 's'} of ${full} left before the square ends"><span class="psclab">Shot clock</span>${num}</div>`;
-  src = { mini, a: s ? a : null, by, mine, zoom: state.zoom };
+  const shut = l ? !!l.shut : !view && !d && psShut(mini, by);
+  src = { mini, a: s ? a : null, by, mine, zoom: state.zoom, shut };
   go();
-  const label = `The pitch: ${N('X')} has ${mini.goals.X} goal${mini.goals.X === 1 ? '' : 's'}, ${N('O')} ${mini.goals.O}`;
+  const label = `The pitch${shut ? ', both goals shut' : ''}: ${N('X')} has ${mini.goals.X} goal${mini.goals.X === 1 ? '' : 's'}, ${N('O')} ${mini.goals.O}`;
   return `<div class="g-psc pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="pscbox"><div class="pscfield${mine ? ' live' : ''}"><canvas class="psccv" role="img" aria-label="${label.replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}"></canvas></div></div><div class="pscfoot">${clock}${line}</div></div>`;
 }
 // A single goal takes the square, so give the pitch the whole tile in that game.

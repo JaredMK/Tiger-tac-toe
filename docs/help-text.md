@@ -657,7 +657,7 @@ Lineup card: Drag to aim and shoot. Sink all your balls first, and never the bla
 
 ## Pool Soccer [psoccer]
 Category: More skill
-Play: Each turn, flick one of your discs: pull back on it like a slingshot and let go. Discs bounce off each other, the ball and the walls. Knock the ball into the other player's goal. Careful: an own goal counts for them.
+Play: Each turn, flick one of your discs: pull back on it like a slingshot and let go. Discs bounce off each other, the ball and the walls. Knock the ball into the other player's goal. Careful: an own goal counts for them. Both goals are shut for each player's first flick.
 Win: {goalText}
 Lineup card: Flick your discs like a slingshot to knock the ball past the keeper. First goal takes it.
 Walkthrough 1: Pull back on one of your discs, like a slingshot.
