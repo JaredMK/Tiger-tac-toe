@@ -42,7 +42,7 @@ test('Challenge a friend: one Mini-games row at the top (All N), its sheet; unde
   state.screen = 'friend'; state.setup.foff = [];
   const VT = setupTypes(), html = V.renderFriend();
   assert.ok(VT.length >= 9);
-  assert.match(html, /<div class="sopick"><div class="adv"><button class="adv-h gsum" data-act="adv"[^>]*><span>Mini-games<\/span><small>All \d+<\/small>/, 'the summary row, first');
+  assert.match(html, /<div class="sopick"><div class="adv"><button class="adv-h gsum" data-act="adv"[^>]*><span>Games to draw from<\/span><small>All \d+<\/small>/, 'the summary row, first');
   assert.match(html, /<i class="pickwarn" role="status"><\/i>/, 'the line reserved, empty');
   assert.doesNotMatch(html, /needpick" disabled|needpick"[^>]*disabled/);
   assert.equal(R.friendPick().length, VT.length, 'every visible game on by default');
@@ -51,7 +51,7 @@ test('Challenge a friend: one Mini-games row at the top (All N), its sheet; unde
   assert.match(few, /<small>8 of \d+<\/small>/);
   assert.match(few, /<i class="pickwarn" role="status">Pick at least 9<\/i>/);
   assert.match(few, /data-act="so-ch" data-uid="f1" data-name="Sam" disabled/, 'a Challenge disabled');
-  assert.match(few, /data-act="host-share" disabled/); assert.match(few, /data-act="host-copy" disabled/);
+  assert.match(few, /data-act="host-share" disabled/); assert.doesNotMatch(html, /host-copy/, 'one way to invite: Invite someone new');
   assert.equal(R.pickOk(), false);
   setAdvOpen(true);
   V.renderFriend();
