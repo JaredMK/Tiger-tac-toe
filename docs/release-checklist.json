@@ -346,7 +346,7 @@
         {
           "id": "your-live-update",
           "title": "The app updates itself",
-          "steps": "With the new staging build on your phone, wait for the next staging deploy, open the app for half a minute, close it and open it again. The build number at the foot of Report a problem should have changed.",
+          "steps": "With the new staging build on your phone, wait for the next staging deploy, open the app for half a minute, close it and open it again. The build number (Settings, Report a problem, small print at the bottom) should have changed.",
           "covers": [
             "live-app-updates"
           ]
