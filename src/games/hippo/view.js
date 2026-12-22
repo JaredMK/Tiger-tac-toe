@@ -166,6 +166,7 @@ function scene(c, W, H, P, sim, frac, v, now) {
   bank(c, W, H, u, P);
   const T = sim.end && v && v.endAtMs != null ? sim.n + (now - v.endAtMs) * HIP.hz / 1000 : sim.n + (sim.end ? 0 : frac), ms = n => (T - n) * 1000 / HIP.hz;   // the round's clock, in steps, running on past its end for the last effects
   const px = HIP.px * u, py = HIP.py * u;
+  for (const f of (v ? v.fx : [])) if (f.kind === 'snap') { const s = ms(f.n) / HIPV.snap; if (s >= 0 && s < 1) { c.strokeStyle = P.ink; c.globalAlpha = 1 - s; c.lineWidth = Math.max(4, 1.9 * u); lanePath(c, u, sim, 1.5 * (1 - Math.min(1, s * 3))); if (f.hit) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fill(); } c.stroke(); c.strokeStyle = f.hit ? '#fff' : 'rgba(255,255,255,.75)'; c.lineWidth = Math.max(2, 1.0 * u); c.stroke(); c.globalAlpha = 1; } }   // the bite's flash down its lane, under the food and the hippo
   sim.balls.forEach((b, i) => {
     if (!b.on) return;
     const x = (b.x - b.vx * back) * k, y = (b.y - b.vy * back) * k;
@@ -188,11 +189,10 @@ function scene(c, W, H, P, sim, frac, v, now) {
   c.strokeStyle = col; c.lineWidth = hr * 0.95; c.beginPath(); c.moveTo(px, py - 2 * u); c.lineTo(nx, ny); c.stroke();
   if (m[2] > 0.3) { c.strokeStyle = 'rgba(22,18,16,.22)'; c.lineWidth = Math.max(1.2, hr * 0.09); for (const f of [0.3, 0.5, 0.7]) { const wy = py - 2 * u + (ny - py + 2 * u) * f; c.beginPath(); c.moveTo(px - hr * 0.5, wy); c.lineTo(px + hr * 0.5, wy); c.stroke(); } }   // creases on the stretched neck
   c.save(); c.translate(hx, hy); c.rotate(-Math.PI / 2); head(c, P, col, hr, wide, gulp, sick); c.restore();
-  for (const f of st.fx) {                                           // what has just happened: the bite's flash down its lane, a splash and a +1 for a meal, a word for the other mark, a pop and a -1 for a piece put back
+  for (const f of st.fx) {                                           // what has just happened: a splash and a +1 for a meal, a word for the other mark, a pop and a -1 for a piece put back
     const tt = ms(f.n); if (tt < 0 || tt > HIPV.word) continue;
     const x = f.x * k, y = f.y * k, e = tt / HIPV.splash, fc = (f.k === 0 ? by : q) === 'O' ? P.O : P.X;
-    if (f.kind === 'snap') { const s = Math.min(1, tt / HIPV.snap); if (s < 1) { c.strokeStyle = P.ink; c.globalAlpha = 1 - s; c.lineWidth = Math.max(4, 1.9 * u); lanePath(c, u, sim, 1.5 * (1 - Math.min(1, s * 3))); if (f.hit) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fill(); } c.stroke(); c.strokeStyle = f.hit ? '#fff' : 'rgba(255,255,255,.75)'; c.lineWidth = Math.max(2, 1.0 * u); c.stroke(); c.globalAlpha = 1; } }
-    else if (f.kind === 'eat') {
+    if (f.kind === 'eat') {
       if (e < 1) { c.fillStyle = `rgba(255,255,255,${(0.9 * (1 - e)).toFixed(2)})`; for (let s = 0; s < 6; s++) { const an = s * 1.05 + f.n; c.beginPath(); c.arc(x + Math.cos(an) * (4 + e * 9) * u, y + Math.sin(an) * (4 + e * 9) * u - Math.sin(e * Math.PI) * 2 * u, (1.1 - e * 0.6) * u, 0, 7); c.fill(); } }
       const g = tt / HIPV.word; word(c, u, P, '+1', x, y - (5 + g * 9) * u, fc, Math.max(0, 1 - g * g));
     } else if (f.kind === 'bite') burst(c, u, Math.max(17 * u, Math.min(W - 17 * u, x)), Math.max(12 * u, y - 10 * u), REDUCED ? 0.4 : tt / HIPV.word, '#fff', P, 'YUCK!');

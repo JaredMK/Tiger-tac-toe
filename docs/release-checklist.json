@@ -213,7 +213,8 @@
             "weekly-vote-mobile-layout",
             "weekly-vote-switch-and-retain",
             "vote-pro-header",
-            "weekly-vote-tap-hint"
+            "weekly-vote-tap-hint",
+            "weekly-vote-back-fits"
           ]
         },
         {
@@ -354,7 +355,7 @@
         {
           "id": "your-live-update",
           "title": "The app updates itself",
-          "steps": "With the new staging build on your phone, wait for the next staging deploy, open the app for half a minute, close it and open it again. The build number at the foot of Report a problem should have changed.",
+          "steps": "With the new staging build on your phone, wait for the next staging deploy, open the app for half a minute, close it and open it again. The build number (Settings, Report a problem, small print at the bottom) should have changed.",
           "covers": [
             "live-app-updates"
           ]
@@ -1486,6 +1487,12 @@
           "who": "you"
         },
         {
+          "id": "weekly-vote-back-fits",
+          "title": "Weekly Vote card back fits with Playtest",
+          "steps": "Open Weekly Vote with an open ballot and flip each of the four cards. The back opens across both cards: the game name, the whole description, the luck to skill meter and Playtest all show, and Playtest covers no words. Flip it back and Vote is where it was.",
+          "who": "you"
+        },
+        {
           "id": "server-time-lineup-and-votes",
           "title": "Published rotation and server vote clock",
           "steps": "Move the test iPhone clock past a scheduled release or removal and a future ballot. Check that local play uses the last published release switches, including offline, and the server refuses an early ballot playtest. Restore the clock, then compare the lineup after the server actually publishes the change.",
@@ -1982,6 +1989,28 @@
             "status": "checked",
             "on": "2026-12-22",
             "how": "Eleven searches were run in a real browser, one or more of each kind. Each opened the right page, and the ones aimed at a setting, card or text field had it in view."
+          }
+        },
+        {
+          "id": "templates-list-scrolls",
+          "title": "Game templates · clear there are more to scroll to",
+          "steps": "With more than three templates saved, open Mini-games on a setup screen. Half of the fourth template shows, with a label saying how many more there are. Drag the list or tap the label to reach the rest. Pick one lower down and the list stays where it was.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Nine, four and three made-up templates in a real browser at 390, 360 and 320 px wide: the label, its count, a tap on it, a touch drag, the end of the list and picking a lower template."
+          }
+        },
+        {
+          "id": "templates-picked-count",
+          "title": "Game templates · the picked one shows its number of games",
+          "steps": "Pick a template. Its number of games reads in white at the right of the black row.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "A picked template looked at in a real browser at 390 px wide, and its text colour read from the page."
           }
         }
       ]

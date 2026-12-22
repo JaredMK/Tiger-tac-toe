@@ -205,3 +205,11 @@ test('the first-time tap hint: a finger over the first card of an open vote unti
   assert.match(src, /flipCard\(el\);\n[^\n]*closest\('\.vtpage'\)\) voteTipDone\(\);/, 'a vote card turned ends the hint');
   assert.match(readFileSync(new URL('../../src/ui/comic.css', import.meta.url), 'utf8'), /\.vttip \{[^}]*pointer-events: none/, 'it never takes a tap');
 });
+
+test('a turned vote card opens out so Playtest never covers its words', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../src/ui/comic.css', import.meta.url), 'utf8');
+  assert.match(css, /\.vtc\.a:has\(\.luflip\.on\) \.vtcard \{ margin-right: calc\(-100% - 16px\); \}/);
+  assert.match(css, /\.vtc\.b:has\(\.luflip\.on\) \.vtcard \{ margin-left: calc\(-100% - 16px\); \}/);
+  assert.match(css, /\.vtc:has\(\.luflip\.on\) \{ z-index: 4;/);
+});
