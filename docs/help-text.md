@@ -162,6 +162,12 @@ Play: Hold to rise, let go to drop.
 Win: Reach 1,000 m first.
 Lineup card: Hold to rise, let go to drop, and dodge the walls. Reach 1,000 m first.
 
+## Circle Chase [chase]
+Category: More brain
+Play: You are chasing each other round one track. On your turn, draw two cards and play one. Its three numbers are how far you run the 1st, 2nd and 3rd time you play that card. Minus runs you backwards.
+Win: Land on or pass the other player.{trapText} Back into them and you lose.
+Lineup card: Chase each other round one track. Draw two cards, play one, and be the first to catch the other.
+
 ## Claw Machine [claw]
 Category: More skill
 Play: The claw sweeps and swings. Drop it on a prize: the more centred, the better the grip. Prizes can slip on the way to the chute.{goAgain}

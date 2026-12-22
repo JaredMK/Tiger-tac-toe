@@ -157,3 +157,4 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Client, needs the iOS build: Split It counts a hold cut short (finger off the game, app interrupted) as the try at the level reached; no free retry. Test: item `pint-cut-short-counts`.
 - Client, needs the iOS build: Red Light Green Light plays no warning rumble before the eyes open when the wake shadow is 0 (the eyes-open sound stays). Test: item `redlight-silent-no-shadow`.
 - Background music: Chaos Bounce loops under the game, muffled inside a mini-game square and silent in Rhythm Tap and Echo; Settings has Music On/Off (kept on the account). Client change: needs the iOS build. Test: item `music-chaos-bounce`.
+- New mini-game: Circle Chase (`chase`, Admin only, 1.54.0). Client change: needs the iOS build; online it is dealt only when both apps are 1.54.0 or later. Test: item `circle-chase-new-game`.

@@ -233,6 +233,18 @@
           "id": "how-to-play-walkthroughs",
           "title": "How-to-play walkthroughs in the \"?\" cards",
           "steps": "Open How to Play and tap Castle Smash: a short film plays at the top of the card, with a finger showing where to drag, and numbered captions that change with it. Tap the film: it pauses, tap again: it plays, and the card stays open; a tap elsewhere closes it. Do the same from the \"?\" inside a game. Look through the 28: the 18 live games, Gem Swap, Split It, Pool Soccer, Ride the Bus, Shut the Box, Risky Spins, Coin Flip Race, Bowling, 21 and Brick Break. On iPhone, check it plays with Low Power Mode off, shows a play button with it on or with Reduce Motion, and that music carries on. Other games' cards are as before."
+        },
+        {
+          "id": "circle-chase-new-game",
+          "title": "New game: Circle Chase",
+          "steps": [
+            "In Admin, Games, Circle Chase, tap Test play. Tap Draw two, then play one of the two cards.",
+            "Each card shows its three numbers, with the one it plays now lit; the two spaces those cards would take you to are coloured on the track.",
+            "Catch the computer by landing on or passing it. Back into it with a Slingshot and you lose. Play Trap three times and you win.",
+            "Play one square against the computer on Easy and one on Hard.",
+            "On two phones with accounts that can both see it, play it online: the other player's draw, card and run all play back.",
+            "On the smallest phone you have, check both cards and the whole track show with no scrolling, and names are readable."
+          ]
         }
       ]
     },
