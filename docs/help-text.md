@@ -261,6 +261,12 @@ Play: Start on the top floor and pick a door. One door on each floor drops you t
 Win: First to the ground floor wins.
 Lineup card: Pick a door on each floor: one drops you down. Nothing is marked, so remember! First to the ground wins.
 
+## Drop a Pin [geopin]
+Category: More brain
+Play: Look at the street photo and drop a pin on the map where you think it was taken. Tap the photo to see it bigger, pinch the map to zoom.{playText}
+Win: {winText}
+Lineup card: A street photo from somewhere on Earth. Drop a pin on the map and land close enough to win.
+
 ## Echo [echo]
 Category: More brain
 Play: Watch the pattern once, then tap it back.
@@ -1055,6 +1061,8 @@ Trivia: <p>Trivia questions from the <a href="https://opentdb.com" target="_blan
 Physics games: <p>Mini Golf, Pool, Bowling and Pinball run on <a href="https://brm.io/matter-js" target="_blank" rel="noopener noreferrer">Matter.js</a> (MIT licence).</p>
 Word Tiles: <p>Word Tiles checks its words against the ENABLE word list (public domain).</p>
 Letter Hive: <p>Letter Hive puzzles are made from the ENABLE word list (public domain).</p>
+Drop a Pin: Drop a Pin: street photos from
+Drop a Pin link: who took each one
 Fonts: Fonts: Luckiest Guy, Patrick Hand, Bangers and Comic Neue (SIL Open Font License).
 Privacy note: What the game keeps about you, and how to delete your account
 Privacy link: Privacy policy

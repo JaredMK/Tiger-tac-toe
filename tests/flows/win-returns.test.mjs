@@ -73,7 +73,7 @@ const passTypes = pass => (pass.race ? ALL.filter(t => E.RACE_TYPES.includes(t))
 const noneHere = pass => passTypes(pass).length === 0 && 'no game this change touches plays here (FLOW_GAMES)';
 let types = ALL;
 function setPass(pass) { for (const t of E.RACE_TYPES) E.setTune(t, { mode: pass.race ? 'race' : 'shared' }); types = passTypes(pass); }
-const CPU_PICK = new Set(['wordle']);
+const CPU_PICK = new Set(['wordle', 'geopin']);
 const needsStart = t => E.ATT_TYPES.includes(t) || E.FINGER_TYPES.includes(t);
 // The square and the move for the player on the move (a legal move at random, after Start where the game needs one).
 function pickMove(st, p, rng, full) {
