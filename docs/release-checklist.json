@@ -282,9 +282,10 @@
         {
           "id": "your-home-screen",
           "title": "The new home screen",
-          "steps": "Open the game with a daily game on your turn. Judge My games (Play goes straight in), the three New game tiles, Random starting in one tap, Settings at the top left and the small tiles at the bottom. Also look at it logged out.",
+          "steps": "Open the game with a daily game on your turn. Judge My games (Play goes straight in), the three New game tiles, Random starting in one tap, Settings at the top left and the small tiles at the bottom. Also look at it logged out. With nothing on your turn, My games should be a slim row under the tiles.",
           "covers": [
-            "home-hub-menu"
+            "home-hub-menu",
+            "home-hub-quiet"
           ]
         }
       ]
@@ -446,9 +447,11 @@
         {
           "id": "your-hippo-lunge",
           "title": "Hippo Gobble",
-          "steps": "Test play it from its admin page. Tap when food drifts in front of the hippo. Judge whether the lunge feels right and the lane is wide enough.",
+          "steps": "Test play it from its admin page. Tap when food drifts in front of the hippo. Judge whether the lunge feels right and the lane is wide enough. Both score bars fill with stripes as you eat. Then turn on Biting the other mark counts as a piece eaten for the other player and see if you like it.",
           "covers": [
-            "hippo-straight-lunge"
+            "hippo-straight-lunge",
+            "hippo-gift-setting",
+            "hippo-live-score-bars"
           ]
         },
         {
@@ -1103,6 +1106,27 @@
           }
         },
         {
+          "id": "hippo-gift-setting",
+          "title": "Hippo Gobble: the other color counts for the other player",
+          "steps": [
+            "In Admin, Games, Hippo Gobble, under Rules, set Biting the other mark counts as a piece eaten for the other player to on, then tap Test play.",
+            "Bite a piece of the other color: it leaves the pond, a +1 in their color shows and their score goes up.",
+            "Feed them their last piece: your round ends and they win the square.",
+            "Set it back to off: their score never moves on your turn."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "hippo-live-score-bars",
+          "title": "Hippo Gobble: score bars fill as you eat",
+          "steps": [
+            "In Test play, tap Go and eat: your bar and number go up with every bite, striped, and go down when a piece is put back.",
+            "When the round is over the stripes turn solid.",
+            "The computer's round shows the same on its bar."
+          ],
+          "who": "you"
+        },
+        {
           "id": "fruit-merge-first-to-25",
           "title": "Fruit Merge: first to 25 points",
           "steps": [
@@ -1406,6 +1430,15 @@
             "on": "2026-12-23",
             "how": "npm run check:menu in Chromium: 28 layouts on 7 iPhone sizes (first visit, nothing going, a game held, the fullest menu with two Your turn rows, Vote and Ranks) all pass; the UI tests were updated to the new menu and pass."
           }
+        },
+        {
+          "who": "you",
+          "id": "home-hub-quiet",
+          "title": "Home screen: My games moves down when nothing needs you",
+          "steps": [
+            "With only a computer game going, or only games on the other player's turn, My games is one slim row under the New game tiles.",
+            "With a game on your turn, a challenge to answer or an unseen result, My games is back on top."
+          ]
         }
       ]
     },

@@ -16,6 +16,9 @@
 //     13.7 turns. The lane is long, so with the 12 of the other mark of the aimed lunge (v 2) hardly a bite was clean
 //     (a median 45 turns): 6 is the default.
 //   One shared pond: 4.4 turns each, first mover 49%.
+//   THE OTHER MARK COUNTING FOR THE OTHER PLAYER (`gift`, off by default) shortens a square a lot, both counts going up on
+//   every turn: on with the other defaults 2.2 turns each, first mover 62% (nothing put back: 1.6, 76%). 18 pieces and
+//   5 s rounds bring it back: 4.0 turns (median 4), 58%.
 //   Equal turns (a pond each): 5.6 turns, first mover 47%, 10.5% of squares drawn (reset): off by default.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -49,6 +52,9 @@ test('hippo gobble: other settings and levels (reported)', () => {
   console.log(line('2 put back', duel('hippo', 'normal', 'normal', 1000, { penalty: 2 }, { cap: 600 })));
   console.log(line('a bite 20 wide', duel('hippo', 'normal', 'normal', 1000, { bite: 20 }, { cap: 400 })));
   console.log(line('one shared pond', duel('hippo', 'normal', 'normal', 1500, { boards: 'shared' }, { cap: 400 })));
+  console.log(line('bites count for the other player', duel('hippo', 'normal', 'normal', 1500, { gift: 'on' }, { cap: 400 })));
+  console.log(line('the same, 18 pieces, a 5 s round', duel('hippo', 'normal', 'normal', 1500, { gift: 'on', balls: 18, secs: 5 }, { cap: 400 })));
+  console.log(line('the same, nothing put back', duel('hippo', 'normal', 'normal', 1500, { gift: 'on', penalty: 0 }, { cap: 400 })));
   console.log(line('equal turns', duel('hippo', 'normal', 'normal', 1000, { even: 'on' }, { cap: 400 })));
 });
 test('hippo gobble: the levels: Hard beats Normal, Normal beats Easy (the first mover alternating)', () => {

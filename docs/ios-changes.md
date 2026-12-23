@@ -204,4 +204,8 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Number Shuffle (Shared): the board square is a picture, the mystery number as tiles (a digit turned up once it is certain) over a number line closing in from both sides, in place of "32 Orders left". View only. Client, needs the iOS build (or arrives as a live update). Test: item `number-shuffle-picture-tile`.
 - New mini-game Stack Trail (Admin only; CLIENT_VERSION 1.60.0): put a disc on a stack, lift the stack and walk it over the tray leaving a disc on each spot; four of your discs on top in a row wins. Client and server: needs the iOS build (or arrives as a live update); dealt online only when both apps are 1.60.0 or later. Test: item `stack-trail-new-game`.
 - Road Hop: a stopwatch strip over the road says "12 seconds to get across" before Go, then counts down with a draining bar, ticking and amber from 5 seconds, red from 3 (it was a thin bar on the road's top edge). View and words only, the 12 seconds unchanged. Client, needs the iOS build (or arrives as a live update). Test: item `road-hop-timer-obvious`.
+<<<<<<< HEAD
 - App Review's account: production takes Apple's test purchases from one account alone (Make review account workflow); the review note is rewritten for 1.46. Server only, no build. Test: item `review-account-sandbox-purchases`.
+=======
+- Hippo Gobble: a new admin setting, Biting the other mark counts as a piece eaten for the other player (off by default), and both score bars count up with stripes while a round plays, live and in replays. Client and server, needs the iOS build (or arrives as a live update). Admin only, dealt online from 1.63.0. Test: items `hippo-gift-setting`, `hippo-live-score-bars`.
+>>>>>>> origin/staging

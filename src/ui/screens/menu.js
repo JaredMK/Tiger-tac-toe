@@ -34,12 +34,12 @@ export function renderMenu() {
   const hub = !first && !DEMO;
   return `<main class="scr menu cc loud${first ? ' first' : ''}${hub ? ' hub' : ''}">${rays()}${menuTop(first)}<div class="menu-card">
     <h1 class="title ccpunch"><span class="sr">Tic Tac Chaos</span><span class="ttop wob" aria-hidden="true">${'TIC TAC'.split('').map((c, k) => c === ' ' ? '<span>&nbsp;</span>' : `<span style="animation-delay:${(k * .09).toFixed(2)}s">${c}</span>`).join('')}</span><span class="chaos wob">${burstSvg('CHAOS!', 'w', 300, 150, 54)}</span></h1>
-    ${first ? `<div class="ccpals"><span class="pal X" aria-hidden="true">${toon('X')}</span>${bubble('Win a mini-game to claim a square.<br>Get three in a row to win!', '', 'ccpunch')}<span class="pal O" aria-hidden="true">${toon('O')}</span></div>` : hub ? myGames() : ''}${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
+    ${first ? `<div class="ccpals"><span class="pal X" aria-hidden="true">${toon('X')}</span>${bubble('Win a mini-game to claim a square.<br>Get three in a row to win!', '', 'ccpunch')}<span class="pal O" aria-hidden="true">${toon('O')}</span></div>` : hub && !quietGames() ? myGames() : ''}${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
     ${first ? `${panel('first-go', 'Play!', { tag: 'First time? Play here', cls: 'k firstgo', k: 2, aria: 'First time? Play here: you against the computer' })}
     <button class="firstlog" data-act="login" style="--k:4">Have an account? <b>Log in</b></button>` : `${DEMO && held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
     ${DEMO ? `${panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 })}
     ${storeLink('c', 3)}
-    <div class="ccsmall">${tile('howto', CICON.help, 'How to play', 'pn sm', 5)}${tile('settings', CICON.cog, 'Settings', 'pn sm w fr', 6)}</div>` : `${newGame()}${moreBar()}`}`}
+    <div class="ccsmall">${tile('howto', CICON.help, 'How to play', 'pn sm', 5)}${tile('settings', CICON.cog, 'Settings', 'pn sm w fr', 6)}</div>` : `${newGame()}${hub && quietGames() ? myGames(true) : ''}${moreBar()}`}`}
   </div><div class="menu-foot">${first ? '' : getAppLink('menu')}<a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
 }
 const tile = (act, icon, label, cls, k, more = '', attrs = '') => `<button class="${cls}" data-act="${act}" style="--k:${k}"${attrs}>${icon}<b>${label}</b>${more}</button>`;
@@ -57,9 +57,17 @@ const ICO = {                                         // (the menu's own drawing
 const turnsNow = () => (loggedIn() ? dailyGroups().mine.filter(g => !g.over) : []);
 const badge = n => (n > 0 ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : '');
 export const MENU_TURNS = 2;
-function myGames() {
+// Nothing waits on this player (no turn of theirs against a person, no challenge to answer, no result unseen; a game
+// against the computer never counts): My games gives up the top of the menu and is one quiet row under New game
+// (23 December 2026, Jared).
+const quietGames = () => !activeWaiting() && !activeDone();
+function myGames(quiet) {
   const na = activeCount(), nw = activeWaiting(), nd = activeDone(), np = activePending();
   if (!(na || nw || np || nd)) return '';
+  if (quiet) {
+    const q = [na ? `${na} going` : '', np ? `${np} pending` : ''].filter(Boolean).join(' · ');
+    return `<section class="mgames quiet" aria-label="My games"><div class="mghub"><button class="mgrow mgall" data-act="games" aria-label="My games: ${q}"><span class="mgtx"><b>My games</b><small>${q}</small></span><em>See all ›</em></button></div></section>`;
+  }
   const due = turnsNow().slice(0, MENU_TURNS);
   const rows = due.map((g, k) => {
     const who = `vs ${esc(g.oppName || 'your opponent')}`, left = g.dl ? ` · ${leftText(g.dl - Date.now())}` : '';   // (a long name gives way with "…"; the time left never does)
