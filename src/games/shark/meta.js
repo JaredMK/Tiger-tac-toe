@@ -34,12 +34,12 @@ export const TUNE = [
   { k: 'aiReact', label: 'Looks again every (ms)', def: 380, min: 50, max: 1500, step: 10, group: 'Computer: Normal' },
   { k: 'aiErr', label: 'Aim error (units)', def: 8, min: 0, max: 30, step: 0.5, group: 'Computer: Normal' },
   { k: 'aiCare', label: 'Notices the other colour coming (%)', def: 75, min: 0, max: 100, step: 1, group: 'Computer: Normal' },
-  { k: 'aiReactHard', label: 'Looks again every (ms)', def: 260, min: 50, max: 1500, step: 10, group: 'Computer: Hard' },
-  { k: 'aiErrHard', label: 'Aim error (units)', def: 5, min: 0, max: 30, step: 0.5, group: 'Computer: Hard' },
-  { k: 'aiCareHard', label: 'Notices the other colour coming (%)', def: 88, min: 0, max: 100, step: 1, group: 'Computer: Hard' },
-  { k: 'aiReactEasy', label: 'Looks again every (ms)', def: 520, min: 50, max: 1500, step: 10, group: 'Computer: Easy' },
-  { k: 'aiErrEasy', label: 'Aim error (units)', def: 11, min: 0, max: 30, step: 0.5, group: 'Computer: Easy' },
-  { k: 'aiCareEasy', label: 'Notices the other colour coming (%)', def: 60, min: 0, max: 100, step: 1, group: 'Computer: Easy' },
+  { k: 'aiReactHard', label: 'Looks again every (ms)', def: 200, min: 50, max: 1500, step: 10, group: 'Computer: Hard' },
+  { k: 'aiErrHard', label: 'Aim error (units)', def: 3.5, min: 0, max: 30, step: 0.5, group: 'Computer: Hard' },
+  { k: 'aiCareHard', label: 'Notices the other colour coming (%)', def: 94, min: 0, max: 100, step: 1, group: 'Computer: Hard' },
+  { k: 'aiReactEasy', label: 'Looks again every (ms)', def: 620, min: 50, max: 1500, step: 10, group: 'Computer: Easy' },
+  { k: 'aiErrEasy', label: 'Aim error (units)', def: 13, min: 0, max: 30, step: 0.5, group: 'Computer: Easy' },
+  { k: 'aiCareEasy', label: 'Notices the other colour coming (%)', def: 50, min: 0, max: 100, step: 1, group: 'Computer: Easy' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/shark): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
 export const lineupBlurb = 'Steer your shark and snap up every little fish of your colour. Bite the other colour and one of yours swims free.';

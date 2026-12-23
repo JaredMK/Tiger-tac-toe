@@ -27,8 +27,8 @@ export const TUNE = [
   { k: 'aiPow', label: 'Power error (points of 100)', def: 8, min: 0, max: 40, step: 1, group: 'Computer: Normal' },
   { k: 'aiAngHard', label: 'Aim error (degrees)', def: 1.5, min: 0, max: 20, step: 0.25, group: 'Computer: Hard' },
   { k: 'aiPowHard', label: 'Power error (points of 100)', def: 4, min: 0, max: 40, step: 1, group: 'Computer: Hard' },
-  { k: 'aiAngEasy', label: 'Aim error (degrees)', def: 5, min: 0, max: 20, step: 0.25, group: 'Computer: Easy' },
-  { k: 'aiPowEasy', label: 'Power error (points of 100)', def: 15, min: 0, max: 40, step: 1, group: 'Computer: Easy' },
+  { k: 'aiAngEasy', label: 'Aim error (degrees)', def: 4.25, min: 0, max: 20, step: 0.25, group: 'Computer: Easy' },
+  { k: 'aiPowEasy', label: 'Power error (points of 100)', def: 12, min: 0, max: 40, step: 1, group: 'Computer: Easy' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/psoccer): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
 export const lineupBlurb = 'Flick your discs like a slingshot to knock the ball past the keeper. First goal takes it.';

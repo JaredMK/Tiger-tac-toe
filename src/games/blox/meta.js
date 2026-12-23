@@ -13,7 +13,7 @@ export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 // offer a turn and the biggest shape. The computer (ai.js): Easy places anywhere half the time (core/tune.js
 // levelTune: its slips); Normal takes the most clears and avoids leaving a line nearly full; Hard also weighs the
 // other player's best reply over the shapes they could be offered.
-export const AI_LEVELS = { miss: { easy: 45 }, think: { hard: 300 } };
+export const AI_LEVELS = { miss: { easy: 55, normal: 15 }, think: { hard: 300 } };
 export const TUNE = [
   { k: 'board', label: 'Board size (6: compact shapes, 2 by 2 boxes)', def: 9, opts: [6, 9], group: 'Board' },
   { k: 'clears', label: 'Clears to take the square', def: 3, min: 1, max: 8, step: 1, group: 'Rules' },

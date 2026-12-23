@@ -27,9 +27,9 @@ export const TUNE = [
   { k: 'squirts', label: 'Squirts a bowl holds', def: 6, min: 4, max: 8, step: 1, group: 'Board' },
   { k: 'diff', label: 'Target difficulty (1: two paints; 2: two or three; 3: up to four, uneven amounts)', def: 2, opts: [1, 2, 3], group: 'Board' },
   { k: 'preview', label: 'Show the blended colour in the bowl before Mix (off: the paints lie unmixed until the swirl)', def: 'off', opts: ['off', 'on'], group: 'Board' },
-  { k: 'aiSeeEasy', label: 'Its eye for colour: the share of all possible mixes it weighs (%)', def: 1, min: 1, max: 100, step: 1, group: 'Computer: Easy' },
-  { k: 'aiSee', label: 'Its eye for colour: the share of all possible mixes it weighs (%)', def: 3, min: 1, max: 100, step: 1, group: 'Computer: Normal' },
-  { k: 'aiSeeHard', label: 'Its eye for colour: the share of all possible mixes it weighs (%; 100: always the best mix)', def: 12, min: 1, max: 100, step: 1, group: 'Computer: Hard' },
+  { k: 'aiSeeEasy', label: 'Its eye for colour: the share of all possible mixes it weighs (%)', def: 2, min: 1, max: 100, step: 1, group: 'Computer: Easy' },
+  { k: 'aiSee', label: 'Its eye for colour: the share of all possible mixes it weighs (%)', def: 4, min: 1, max: 100, step: 1, group: 'Computer: Normal' },
+  { k: 'aiSeeHard', label: 'Its eye for colour: the share of all possible mixes it weighs (%; 100: always the best mix)', def: 7, min: 1, max: 100, step: 1, group: 'Computer: Hard' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/paintmix): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
 export const lineupBlurb = 'Squirt red, yellow, blue, black and white into the bowl to match your colour. The nearer your mix, the more you score.';

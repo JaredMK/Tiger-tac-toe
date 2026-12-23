@@ -12,7 +12,7 @@ export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 // Its settings (the admin's Games page; core/tune.js): the field's size, each player's circles and dots at the start,
 // the dots at which a circle bursts, the circles that win at once. The computer (ai.js): Normal takes the best field after its chain, minding a
 // loaded circle next door; Easy slips to any circle of its own 40% of the time (core/tune.js levelTune); Hard looks ahead.
-export const AI_LEVELS = { miss: { easy: 40 } };
+export const AI_LEVELS = { miss: { easy: 88, hard: 30 } };
 export const TUNE = [
   { k: 'size', label: 'Field size (cells a side)', def: 5, opts: [4, 5, 6], group: 'Board' },
   { k: 'start', label: 'Circles each player starts with', def: 3, min: 1, max: 4, step: 1, group: 'Board' },

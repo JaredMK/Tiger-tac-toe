@@ -1,6 +1,6 @@
 // Paint Mix: the computer's play. It knows what every recipe the bowl can hold mixes to (rules.js paintAll, paintMix); its
 // level is its eye for colour: how many of those mixes it weighs against its target before it takes the nearest of them
-// (`aiSee`, a share of them all, drawn at random: Normal 3%, a dozen or so; Easy 1%, a handful, so a rough one; Hard 12%,
+// (`aiSee`, a share of them all, drawn at random: Normal 4%, a dozen or so; Easy 2%, a handful, so a rough one; Hard 7%,
 // some fifty: at 100% it would mix every target exactly and take every square in three mixes, which nobody could answer).
 import { paintAll, paintCfg, paintMatch, paintMix, paintTarget, paintWaits } from './rules.js';
 

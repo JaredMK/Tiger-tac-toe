@@ -11,7 +11,7 @@ export const explainVars = v => ({ boardsText: v.boards === 'race' ? ' You each 
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.500" height="7.500" rx="1.800"/><rect x="13.500" y="3" width="7.500" height="7.500" rx="1.800" fill="currentColor"/><rect x="3" y="13.500" width="7.500" height="7.500" rx="1.800"/><path d="M13.500 17.250h7.500M18 14.250l3 3-3 3"/></svg>';
 // Its settings (the admin's Games page; core/tune.js). The computer (ai.js): Easy swipes any legal way (its mistake
 // setting, 100%); Normal takes the most points now, wary of what it leaves; Hard looks ahead over the reply.
-export const AI_LEVELS = { miss: { easy: 100 } };
+export const AI_LEVELS = { miss: { easy: 60, normal: 15 } };
 export const TUNE = [
   { k: 'target', label: 'Points to win (a merge scores the value of the tile it makes)', def: 20, min: 8, max: 400, step: 4, group: 'Rules' },
   { k: 'boards', label: 'Boards (shared: one for both; race: one each, dealt alike, played in equal swipes: 28 points suits it)', def: 'shared', opts: ['shared', 'race'], group: 'Board' },

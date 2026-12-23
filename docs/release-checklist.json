@@ -2460,6 +2460,17 @@
           "title": "The app on an iPad and on iPhone Duo",
           "steps": "Needs a new Xcode build. On an iPad (or its simulator): the launch picture, both ways up, turned part way through a mini-game, and half of a split screen; the board and the mini-game sit side by side whenever there is room. On the iPhone Duo simulator (Xcode 27.1): closed is one screen, open is both panels, folding part way through a game loses nothing.",
           "who": "you"
+        },
+        {
+          "id": "computer-levels-retuned",
+          "title": "Computer opponents · levels retuned in ten mini-games",
+          "steps": "Nothing to do unless you want to: play Reversi, Color Wars, Paint Mix, Cup Pong, Merge Tiles, Blocks, Block Drop, Mole Bonk, Shark Snack or Pool Soccer against the computer on Easy, Normal and Hard. Each step up should feel harder, and Easy and Normal should stay beatable.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "300 squares for each pair of levels in every mini-game, then 600 whole matches: Hard beats Normal about three in four, Normal beats Easy nine in ten. Hard's square choice was tested over 4,800 matches against 12 changed versions of itself and kept, since none played better."
+          }
         }
       ]
     },
