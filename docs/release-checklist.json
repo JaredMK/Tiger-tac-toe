@@ -1805,6 +1805,17 @@
             "on": "2026-12-23",
             "how": "Opened the page with made-up numbers in Chromium at 320, 360 and 390 px wide: the order, the totals and every name shown whole. Automated tests hold the order and the sums."
           }
+        },
+        {
+          "id": "stats-as-x-o-label-match",
+          "title": "Stats: As X and As O headings match the other highlights",
+          "steps": "Open your profile, then Stats. In Highlights, As X and As O are the same font, size and colour as Mini-games won, Mini-games lost and Comebacks.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Opened the page with made-up numbers in Chromium at 360, 390 and 430 px wide: the headings match and no text is cut."
+          }
         }
       ]
     },
