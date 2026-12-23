@@ -48,7 +48,10 @@ test('Active Games: the rows, the urgency and the miss warning, Rematch on a fin
   assert.match(html, /Their turn · moved 2h ago/); assert.match(html, /You won/);
   assert.match(html, /data-act="so-chdaily" data-uid="u4" data-name="Bea"[^>]*>Rematch/);
   assert.doesNotMatch(html, /vs Old/, 'past 14 days: gone');
-  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>Active Games<i class="sobadge" aria-label="3 waiting">3<\/i><\/b>/s, 'Active Games on the menu counts the games waiting on me and the finished one not yet seen');
+  { const m = renderMenu();
+    assert.equal((m.match(/class="mgrow mgturn" data-act="pause-jump"/g) || []).length, 2, 'My games: the two games on my turn, one tap from their boards');
+    assert.ok(m.indexOf('vs Tom') < m.indexOf('vs Sam'), 'nearest its deadline first');
+    assert.match(m, /data-act="games"[^>]*>.*?<b>All games<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s, 'All games counts what waits on me beyond those rows: the finished one not yet seen'); }
   assert.match(html, /data-act="daily-ack" data-id="[^"]+"[^>]*>×/, 'a finished game can be dismissed');
 });
 test('daily only: no Live or Daily on Play Human, Challenge a friend sends a daily challenge; a daily challenge reads its days in hours', () => {
@@ -70,7 +73,7 @@ test('in a daily game: the menu leaves it for Active Games (Resign apart); the l
   Object.assign(state, { screen: 'board', online: { kind: 'mm', mode: 'daily', game: 'c', me: 'X', joined: true }, winner: null });
   app.setMenuOpen(true); app.setMenuStep('main');
   const m = pauseMenu();
-  assert.doesNotMatch(m, /A day a move/); assert.match(m, /data-act="pause-games">Go home/); assert.match(m, /class="btn pmres" data-act="pause-main">Resign/);
+  assert.doesNotMatch(m, /A day a move/); assert.match(m, /data-act="pause-games">Go home/); assert.match(m, /class="pmfoot">.*data-act="pause-settings".*data-act="pause-main">.*Resign/, 'Resign is under the rule, beside Settings');
   assert.match(m, /class="pmjump" data-act="pause-jump" data-id="[^"]+">.*Your turn in 2 games.*Play ›/, 'the other games waiting on me: a button straight into one');
   assert.match(m, /data-act="pause-settings"/); assert.doesNotMatch(m, /pause-report|react-mute/, 'Report and Mute live under Settings');
   app.setMenuStep('settings');
@@ -109,9 +112,9 @@ test('a finished daily game: Rematch and Back to Active Games, never a live sear
 test('Recent keeps a finished game until it is seen or dismissed; the menu opens Active Games for it', async () => {
   D.setDaily({ d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', seq: 9, over: { res: 'loss', how: 'timeout', at: T - H } } });
   assert.match(G.renderGames(), /Recent<\/span><\/h3>/);
-  assert.match(renderMenu(), /data-act="games"[^>]*><i class="ptag"[^>]*>1 finished<\/i>/, 'enabled, and says so');
+  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<small>1 finished<\/small>/s, 'shown, and says so');
   assert.match(G.renderGames(), /data-act="games-hist">See all recent games in Game History/, 'the link to Game History under Recent');
-  assert.doesNotMatch(renderMenu(), /data-act="games"[^>]*disabled/);
+  assert.match(renderMenu(), /data-act="games"/);
   D.setDaily({ d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', seq: 9, ack: true, over: { res: 'loss', how: 'timeout', at: T - H } } });
   assert.doesNotMatch(G.renderGames(), /Recent/, 'seen or dismissed: gone');
   assert.match(G.renderGames(), /data-act="games-hist"/, 'the link stays: every finished game is in Game History');
@@ -120,18 +123,18 @@ test('Recent keeps a finished game until it is seen or dismissed; the menu opens
     assert.match(P.renderProfHist(), /data-act="games"[^>]*>.*Active Games/s, 'opened from Active Games: Back returns there');
     P.setProf({ uid: 'u1', own: true, user: { username: 'me' }, hist: [] });
     assert.match(P.renderProfHist(), /data-act="profile"/); P.setProf(null); }
-  assert.match(renderMenu(), /data-act="games"[^>]*disabled/);
+  assert.doesNotMatch(renderMenu(), /data-act="games"/);
 });
 test('"N going" counts only games under way: a challenge sent, a search or a code waiting is pending', () => {
   D.setDaily({ g1: { opp: 'u4', oppName: 'Bea', side: 'X', turn: 'O', sq: '.........', seq: 1, dl: T + 9 * H } });
   S.setSocial({ chOut: { c9: { to: 'u3', name: 'May', exp: Date.now() + H, status: 'pending', kind: 'daily' } } });
   D.setSeeking({ at: T });
-  assert.match(renderMenu(), /data-act="games"[^>]*><i class="ptag"[^>]*>1 going<\/i>/, 'the game alone, not the challenge or the search');
+  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<small>1 going · 2 pending<\/small>/s, 'the game alone, not the challenge or the search');
   D.setDaily({});
-  assert.match(renderMenu(), /data-act="games"[^>]*><i class="ptag"[^>]*>2 pending<\/i>/, 'nothing under way: still opens, says pending');
-  assert.doesNotMatch(renderMenu(), /data-act="games"[^>]*disabled/);
+  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<small>2 pending<\/small>/s, 'nothing under way: still opens, says pending');
+  assert.match(renderMenu(), /data-act="games"/);
   S.setSocial({}); D.setSeeking(null);
-  assert.match(renderMenu(), /data-act="games"[^>]*disabled/);
+  assert.doesNotMatch(renderMenu(), /data-act="games"/);
 });
 
 test("the other side's last move ended a game: under Your turn (Watch, nothing of the result) until it is watched; then Recent, not off the list", () => {

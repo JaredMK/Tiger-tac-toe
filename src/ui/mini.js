@@ -97,6 +97,7 @@ export function otherTurns() {
 }
 export const canHoldMatch = () => !state.winner && !state.practice && !state.sc && (!state.online || isMM());
 const SET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
+const FLAG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21.5V3M6 4h12.5l-3 4.5 3 4.5H6"/></svg>';
 export function pauseMenu() {
   if (!menuOpen) return '';
   if (menuStep === 'confirm') {
@@ -116,9 +117,9 @@ export function pauseMenu() {
   const lead = dly ? '' : state.online && state.timer.limit && !state.winner ? 'Your clock keeps running.' : state.cpu && !state.winner ? 'The computer waits.' : '';
   const turnNote = others.length ? `<div class="pmlist pmtop"><button class="pmjump" data-act="pause-jump" data-id="${esc(jump.id)}"><i class="pmdot" aria-hidden="true"></i><span>${others.length === 1 ? `Your turn vs <b>${esc(jump.oppName || 'your opponent')}</b>` : `Your turn in ${others.length} games`}</span><em>Play ›</em></button></div>` : '';
   const badge = others.length ? ` <i class="pmcount" aria-label="${others.length} waiting">${others.length}</i>` : '';
-  return `<div class="flash pause" role="dialog" aria-label="Menu"${fxAttr(fxAt('menu', menuStep))}><div class="card"><h2>Menu</h2>${turnNote}${lead ? `<p>${lead}</p>` : ''}
-    <div class="pmlist"><button class="btn go" data-act="pause-resume">Resume</button>${hold ? `<button class="btn" data-act="pause-games">Go home${badge}</button>` : '<button class="btn" data-act="pause-main">Main menu</button>'}${state.winner ? '' : '<button class="btn pmres" data-act="pause-main">Resign</button>'}</div>
-    <button class="pmset" data-act="pause-settings">${SET_ICON}<span>Settings</span></button></div></div>`;
+  return `<div class="flash pause" role="dialog" aria-label="Menu"${fxAttr(fxAt('menu', menuStep))}><div class="card pmcardw"><h2>Menu</h2>${turnNote}${lead ? `<p>${lead}</p>` : ''}
+    <div class="pmlist"><button class="btn go" data-act="pause-resume">Resume</button>${hold ? `<button class="btn" data-act="pause-games">Go home${badge}</button>` : '<button class="btn" data-act="pause-main">Main menu</button>'}</div>
+    <div class="pmfoot"><button class="pmset" data-act="pause-settings">${SET_ICON}<span>Settings</span></button>${state.winner ? '' : `<button class="pmset pmquit" data-act="pause-main">${FLAG_ICON}<span>Resign</span></button>`}</div></div></div>`;
 }
 // The end of a square in words, wherever it is said (the result line live and in replays, the held result, a
 // finished square's review): "Won by" and the winner's mark, or "Draw". Nothing more (no word, no score, no reset).

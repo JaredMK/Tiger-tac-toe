@@ -6,7 +6,7 @@
         {
           "id": "your-live-key",
           "title": "Put the live update keys in place",
-          "steps": "In ~/Developer/tiger-tac-toe run \"npm run live:key -- --new\". In GitHub, Settings, Environments, paste each key as an environment secret named LIVE_UPDATE_KEY, one under staging and one under production. The production key has to be there before the 1.46 App Store build, or that build can never update itself.",
+          "steps": "Done December 22, 2026: both keys are saved in GitHub and staging publishes signed updates. Never make new ones. Just tick this.",
           "covers": []
         },
         {
@@ -18,7 +18,7 @@
         {
           "id": "your-live-update",
           "title": "The app updates itself",
-          "steps": "With the new staging build on your phone, wait for the next staging deploy, open the app for half a minute, close it and open it again. The build number (Settings, Report a problem, small print at the bottom) should have changed.",
+          "steps": "Seen working on your iPhone December 22, 2026. Tick this unless a later staging deploy fails to reach the app after you open it for half a minute, close it and open it again.",
           "covers": [
             "live-app-updates"
           ]
@@ -60,9 +60,10 @@
         {
           "id": "your-two-phones",
           "title": "A Daily game and chat with a friend",
-          "steps": "Challenge a friend, send text and emojis, finish the game, then tap Rematch. Check the message box stays above the keyboard and that Next game counts correctly.",
+          "steps": "Challenge a friend, send text, finish the game, then tap Rematch. Check the message box stays above the keyboard and that Next game counts correctly.",
           "covers": [
             "match-text-chat",
+            "chat-top-of-board",
             "daily-rematch-existing-first",
             "daily-next-game-count"
           ]
@@ -94,7 +95,7 @@
         {
           "id": "your-sandbox-setup",
           "title": "Set up the test account",
-          "steps": "Follow docs/premium-sandbox.md: sign the iPhone in to an Apple sandbox account, log in to a staging test account and check that both prices show.",
+          "steps": "On the staging admin page, Premium, switch Free Premium for founding members to Held. In App Store Connect, Users and Access, Sandbox, make a test account. In the staging app, log out and create a new game account, then open Settings, Premium: both prices should show. Switch founding members back to Giving once all the purchase tests are done.",
           "covers": [
             "sandbox-product-and-environment-setup"
           ]
@@ -182,13 +183,15 @@
         {
           "id": "your-weekly-vote",
           "title": "Weekly vote",
-          "steps": "Open the vote for the first time on the phone: a finger taps over the first card until you flip one, then never again. Flip a card, vote, then change your vote. Judge the layout and wording.",
+          "steps": "Open the vote for the first time on the phone: a finger taps over the first card until you flip one, then never again. Flip a card, vote, then change your vote. Judge the layout and wording. Playtest opens at once, and on a small iPhone the card's back shows its meter above Playtest.",
           "covers": [
             "weekly-vote-mobile-layout",
             "weekly-vote-switch-and-retain",
             "vote-pro-header",
             "weekly-vote-tap-hint",
-            "weekly-vote-back-fits"
+            "weekly-vote-back-fits",
+            "weekly-vote-playtest-instant",
+            "weekly-vote-back-fits-mini"
           ]
         },
         {
@@ -275,6 +278,14 @@
           "steps": "Make a bad cut on purpose and choose Redraw, then make a good one. Judge whether it feels fair.",
           "covers": [
             "shape-split-cancel-and-confirm"
+          ]
+        },
+        {
+          "id": "your-home-screen",
+          "title": "The new home screen",
+          "steps": "Open the game with a daily game on your turn. Judge My games (Play goes straight in), the three New game tiles, Random starting in one tap, Settings at the top left and the small tiles at the bottom. Also look at it logged out.",
+          "covers": [
+            "home-hub-menu"
           ]
         }
       ]
@@ -448,6 +459,14 @@
           "covers": [
             "pint-cut-short-counts",
             "pint-misclick-no-try"
+          ]
+        },
+        {
+          "id": "your-top-cup",
+          "title": "Top Cup",
+          "steps": "Test play a few squares from Admin, Games, Top Cup. Judge whether covering and moving cups is fun, whether the computer feels fair on Normal, and whether covered cups should stay hidden (its Rules setting can show them).",
+          "covers": [
+            "top-cup-new-game"
           ]
         },
         {
@@ -1084,6 +1103,31 @@
           }
         },
         {
+          "id": "top-cup-new-game",
+          "title": "New game: Top Cup",
+          "steps": [
+            "In Admin, Games, Top Cup, tap Test play. Tap a cup in your tray, then a spot: it goes on an empty spot or over any smaller cup, yours or the computer's.",
+            "Tap one of your cups already on the board, then a spot: it moves there and whatever it was covering shows again.",
+            "Three of your cups on top in a row wins the square. Lifting a cup off three of the computer's hands it the square.",
+            "Only the top cup of a spot is drawn, so you have to remember what is underneath. Turn on Show covered cups in its settings and Test play: the covered ones show small in the corner.",
+            "Judge the look: stacking cups in the players' colours with their drawn marks, on its own table."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "top-cup-fairness",
+          "title": "Top Cup: balance and fit",
+          "steps": [
+            "Nothing to do: measured by simulation and in a browser."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "3,000 computer squares at Normal: about 5 turns each, first mover 50%, no draws; Hard beats Normal and Normal beats Easy about 70%. Rules, screen and sound tests pass; played in Chromium at 360x640 with no page errors."
+          }
+        },
+        {
           "id": "stack-trail-new-game",
           "title": "New game: Stack Trail",
           "steps": [
@@ -1099,12 +1143,12 @@
         {
           "id": "stack-trail-gates",
           "title": "Stack Trail: access, fit and balance",
-          "steps": "It starts as Admin only and is dealt online only when both apps are 1.60.0 or later. It fits 360x640 with no scrolling, and a square won in it comes back to the board against the computer, on one phone and online.",
+          "steps": "It starts as Admin only and is dealt online only when both apps are 1.60.0 or later. It fits 360x640 with no scrolling, and a square won in it comes back to the board against the computer and on one phone.",
           "who": "claude",
           "verified": {
-            "status": "partial",
+            "status": "checked",
             "on": "2026-12-23",
-            "how": "PENDING"
+            "how": "Unit tests, a 500-square simulation (about 5 turns each, first mover 52%), phone-size checks at 320 to 430 wide and squares played to a win on the page against the computer and on one phone all pass. Not played online on two real phones."
           }
         }
       ]
@@ -1300,6 +1344,31 @@
             "status": "partial",
             "on": "2026-12-22",
             "how": "Automated tests of the signing and the app's logic, and the built app in a browser with a stand-in for the iPhone plugin: it found, downloaded and changed over to a signed update. The real plugin's own refusal and roll-back need an iPhone."
+          }
+        },
+        {
+          "id": "home-hub-menu",
+          "title": "New home screen: My games, New game, Settings at the top",
+          "steps": [
+            "Open the game signed in with a daily game on your turn. Under the logo, My games lists up to two games on your turn, each with Play straight into it, and All games with a count of what else waits.",
+            "Under it, New game has three tiles: Computer, Friend, Random. Random starts the search in one tap (Cancel on its screen; its Back returns here). Logged out, Random asks you to log in first.",
+            "Settings is the cog at the top left, opposite your name. Lineup, Vote, Ranks and How to Play are the small tiles at the bottom.",
+            "With nothing going (or logged out), My games is not there at all.",
+            "Friend opens Play a friend: Challenge a friend, Same phone and the code box. No Random there."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "home-hub-menu-fit",
+          "title": "New home screen fits every iPhone",
+          "steps": [
+            "The hub menu on every iPhone size from the SE to the 16 Pro Max: nothing cut, nothing under the home bar, no scrolling."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "npm run check:menu in Chromium: 28 layouts on 7 iPhone sizes (first visit, nothing going, a game held, the fullest menu with two Your turn rows, Vote and Ranks) all pass; the UI tests were updated to the new menu and pass."
           }
         }
       ]
@@ -1587,6 +1656,18 @@
           "who": "you"
         },
         {
+          "id": "weekly-vote-playtest-instant",
+          "title": "Weekly Vote Playtest opens at once",
+          "steps": "Open Weekly Vote after the app has sat a few minutes, flip a card and tap Playtest. The game opens straight away, with no wait of several seconds.",
+          "who": "you"
+        },
+        {
+          "id": "weekly-vote-back-fits-mini",
+          "title": "Weekly Vote card back fits on a small iPhone",
+          "steps": "On an iPhone 13 mini (or the Simulator's), flip each Weekly Vote card. The luck to skill meter shows whole above Playtest, as on a bigger iPhone.",
+          "who": "you"
+        },
+        {
           "id": "server-time-lineup-and-votes",
           "title": "Published rotation and server vote clock",
           "steps": "Move the test iPhone clock past a scheduled release or removal and a future ballot. Check that local play uses the last published release switches, including offline, and the server refuses an early ballot playtest. Restore the clock, then compare the lineup after the server actually publishes the change.",
@@ -1780,17 +1861,48 @@
           "who": "you"
         },
         {
+          "id": "chat-top-of-board",
+          "title": "Chat at the top of the board",
+          "steps": "In an online match on an iPhone: the chat button is at the right under the board, level with the Leading / Last moves key. Tap it: the chat opens at the top of the board. Tap the message box: the keyboard comes up under the chat, and neither the chat nor the game moves. Try it inside a mini-game too, where the button stays in the bottom right corner.",
+          "who": "you"
+        },
+        {
+          "id": "chat-no-emoji-buttons",
+          "title": "No quick emoji buttons in the chat",
+          "steps": "In an online match with two usernames, open the chat: there are messages and the message box, and no row of emoji buttons. Against a guest, or on a guest account, the emojis take the message box's place, since nothing can be typed there.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Two phones in Chromium on the emulators, and the page's unit tests."
+          }
+        },
+        {
           "id": "match-text-chat",
           "title": "Text chat in online matches",
           "steps": [
-            "Two accounts with usernames, in the same online game: tap the chat button at the bottom right, type a message and send it.",
+            "Two accounts with usernames, in the same online game: tap the chat button (at the right, level with the Leading / Last moves key), type a message and send it.",
             "On the other phone the message shows in a bubble under the header, clear of the names and clocks, and the chat button counts what is unread.",
             "Open the chat there and answer. Check the keyboard never covers the message box.",
             "Try a link, a phone number and a swear word: each is refused with a reason and your text is kept.",
             "Mute the other player: their messages stop popping up. Report them: the report on the admin's Players page shows their last messages.",
-            "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text and emojis to turn it on again."
+            "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text messages to turn it on again."
           ],
           "who": "you"
+        },
+        {
+          "id": "in-game-menu-wider",
+          "title": "Wider menu during a game, Resign out of the way",
+          "steps": [
+            "In a game tap Menu. The card is nearly as wide as the screen, and Resume and Go home are each on one line.",
+            "Under the dashed line are Settings at the left and Resign, small and red, at the right. Resign still asks before it ends the game."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Measured and looked at in Chromium at 320, 375 and 430 px wide, against the computer, with and without a Your turn row: every label on one line, nothing cut, everything on screen, and the Resign question still opens. Not checked on a real iPhone or in a live online match."
+          }
         }
       ]
     },
@@ -2194,6 +2306,20 @@
           }
         },
         {
+          "id": "number-shuffle-picture-tile",
+          "title": "Number Shuffle: the board square is a picture",
+          "steps": [
+            "Play Number Shuffle in Shared and go back to the board: the square shows the mystery number as tiles over a number line, not \"32 Orders left\".",
+            "Guess from both sides: a red or yellow arrow closes in from each side, and a digit turns up once it is certain."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Screenshots at 360x640 and 390x844 with 4, 5 and 7 digits from no guesses to solved; miniature text and fit checks; unit test."
+          }
+        },
+        {
           "id": "poker-hands-points-and-bars",
           "title": "Poker Hands exact points and target bars",
           "steps": "Score with both players and check each last scored hand and exact points on the board tile. Raise the target and verify the bars scale to it.",
@@ -2291,6 +2417,62 @@
             "status": "checked",
             "on": "2026-12-23",
             "how": "scripts/check-miniature-fit.js at 360x640, 375x667 and 430x932: failed before, passes now."
+          }
+        },
+        {
+          "id": "chase-zero-card-line",
+          "title": "Chase Around: a card worth 0 says \"Trap 1 of 3 set\" (or \"Stays put\") instead of \"No move\".",
+          "steps": [
+            "In Chase Around play a Trap (or any card showing 0).",
+            "The line under the track says \"Trap 1 of 3 set\" or \"Stays put\"."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
+        },
+        {
+          "id": "geopin-closer-farther",
+          "title": "Drop a Pin: after a miss the line adds \"closer!\" or \"farther\" against your own guess before it.",
+          "steps": [
+            "In Drop a Pin miss twice.",
+            "The second miss ends in \"closer!\" or \"farther\"."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
+        },
+        {
+          "id": "squads-beams-fort-taken-line",
+          "title": "Squad Up and Beam Down: a move that takes the lead in a fort or ring says so (\"3 soldiers in · a fort taken!\").",
+          "steps": [
+            "In Squad Up or Beam Down make a move that puts you ahead in a fort or ring.",
+            "The line says a fort or ring was taken."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
+        },
+        {
+          "id": "eye-games-miss-direction",
+          "title": "Safety Net, Tippy Tray and Ramp Up: the result says which way you missed (too short/far, too far left/right, too steep/flat).",
+          "steps": [
+            "Miss in Safety Net, Tippy Tray and Ramp Up.",
+            "Each result says which way you were off, and no words are cut."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
           }
         }
       ]

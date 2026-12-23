@@ -34,7 +34,7 @@ function draw(S) {
 const V = eyeView({
   type: 'tippytray', name: 'Tippy Tray', cls: 'ey-ttr', R, unit: '%', go: 'Let go!',
   ask: () => ['Where does it balance?'], start: () => 500, at: x => (x - X0) / W * 1000,
-  words: l => (l.band === 0 ? 'Perfect balance!' : l.band < 3 ? `It holds! ${l.off}% off` : `Splat! ${l.off}% off`),
+  words: (l, q) => (l.band === 0 ? 'Perfect balance!' : `${l.band < 3 ? 'It holds!' : 'Splat!'} ${l.off >= 10 ? Math.round(l.off) : l.off}% too far ${l.v < q.mid ? 'left' : 'right'}`),
   showSounds: (q, l) => [['blWhoosh', 0], ...(l.band < 3 ? [['eyCreak', 330]] : [['eyCreak', 300], ['eyThump', 1010]])], draw,
   icon: '<svg viewBox="0 0 60 44"><path d="M8 24C9 14 18 17 22 9s12 2 16 5 12 1 14 10z" fill="var(--felt-pink)" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round"/><rect x="3" y="24" width="54" height="4" rx="2" fill="var(--stone)" stroke="var(--ink)" stroke-width="2.500"/><path d="M27 43v-7c-3 0-3-3 0-3v-5h4v5h4v10z" fill="#fff" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round"/></svg>',
 });

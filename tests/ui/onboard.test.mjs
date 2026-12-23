@@ -94,7 +94,7 @@ test('the first visit ends when its match starts (finished or quit, the menu aft
   state.screen = 'menu'; state.winner = 'X'; state.done = 'X';       // (quit through the menu: back on the main menu)
   const html = renderMenu();
   assert.doesNotMatch(html, /data-act="first-go"|class="firstlog"/);
-  for (const act of ['cpu-go', 'human-go', 'games', 'howto', 'settings']) assert.match(html, new RegExp('data-act="' + act + '"'), act);
+  for (const act of ['cpu-go', 'human-go', 'howto', 'settings']) assert.match(html, new RegExp('data-act="' + act + '"'), act);
   Object.assign(state, keep);
   // logging in: the account's sign-in marks it (net/accounts.js onAuthUser), and the menu never shows it with an account in
   const acc = readFileSync(new URL('../../src/net/accounts.js', import.meta.url), 'utf8');

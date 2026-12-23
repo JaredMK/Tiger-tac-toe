@@ -997,6 +997,12 @@ Play: A waiter has to hold a lopsided pudding on one finger. Drag the finger to 
 Win: First to {goal} points.{evenText}
 Lineup card: Hold a lopsided pudding on one finger. Find the spot where the tray balances. Closest scores most.
 
+## Top Cup [topcup]
+Category: More brain
+Play: Put a cup on an empty spot, or over any smaller cup, yours or theirs. Only the top cup counts.{liftText}
+Win: Get three of your cups on top in a row.{giftText} No winner after {maxTurns} moves each is a draw.
+Lineup card: Three in a row with nesting cups. Cover their small cups with your bigger ones and line up three on top.
+
 ## Trail Race [trail]
 Category: More brain
 Play: Grow your trail by up to {cells} squares a turn: forward or sideways, never back. Both trails are walls: nobody crosses one. If you have no way to go when your turn comes, your trail is rubbed out and you start again from your own edge.

@@ -152,6 +152,7 @@ import * as lpzR from './leftover/rules.js'; import * as lpzA from './leftover/a
 import * as pjbR from './patiojob/rules.js'; import * as pjbA from './patiojob/ai.js'; import * as pjbM from './patiojob/meta.js'; add('patiojob', pjbR, pjbA, pjbM);
 import * as mbdR from './marchband/rules.js'; import * as mbdA from './marchband/ai.js'; import * as mbdM from './marchband/meta.js'; add('marchband', mbdR, mbdA, mbdM);
 import * as bsgR from './birdsong/rules.js'; import * as bsgA from './birdsong/ai.js'; import * as bsgM from './birdsong/meta.js'; add('birdsong', bsgR, bsgA, bsgM);
+import * as tcuR from './topcup/rules.js'; import * as tcuA from './topcup/ai.js'; import * as tcuM from './topcup/meta.js'; add('topcup', tcuR, tcuA, tcuM);
 import * as strailR from './strail/rules.js'; import * as strailA from './strail/ai.js'; import * as strailM from './strail/meta.js'; add('strail', strailR, strailA, strailM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
