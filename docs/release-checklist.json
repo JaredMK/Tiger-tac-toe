@@ -1785,6 +1785,17 @@
           "who": "you"
         },
         {
+          "id": "rating-history-backfill",
+          "title": "Rating history shows the days before tracking began",
+          "steps": "Open your profile, then Stats. Rating history on All time starts at your first game against a person, not at the day tracking began, and ends at your rating now.",
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Automated tests rebuild a made-up player's days from past games and never change a recorded day. Production fills in at its next release."
+          }
+        },
+        {
           "id": "stats-highlights-first",
           "title": "Stats: Highlights first, mini-games won and lost, Nemesis",
           "steps": "Open your profile, then Stats. Highlights sits right under Rating history and starts with As X and As O, then Mini-games won and Mini-games lost. There is no X and O section. Mini-games shows Most played, Most won, Best, Worst and Nemesis (the game you lost the most squares in), and Least played is gone.",

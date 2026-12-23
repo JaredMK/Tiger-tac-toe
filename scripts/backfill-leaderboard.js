@@ -30,22 +30,23 @@ function gamesOf(histories, named, bots) {
   }
   return [...games.values()].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
 }
-// Replays them: { skill, mine, pairs (this week's games a pair) }. cap: the limit a week between two (0: none).
+// Replays them: { skill, mine, pairs (this week's games a pair), steps (each player's rating after each game) }. cap: the limit a week between two (0: none).
 function replay(games, L, t, cap = L.LB_CAP) {
-  const skill = {}, mine = {}, pairs = {}, wkNow = L.lbWeek(t);
+  const skill = {}, mine = {}, pairs = {}, steps = [], wkNow = L.lbWeek(t);
   for (const g of games) {
     const wk = L.lbWeek(g.at), key = `${wk}/${L.lbPairKey(g.me, g.opp)}`;
     if (cap && (pairs[key] || 0) >= cap) continue;
     pairs[key] = (pairs[key] || 0) + 1;
     const n = R.skillUpdate(skill[g.me], skill[g.opp], g.res === 'win' ? 1 : g.res === 'loss' ? 0 : 0.5);
     skill[g.me] = n.X; skill[g.opp] = n.O;
+    steps.push({ uid: g.me, at: g.at, elo: n.X }, { uid: g.opp, at: g.at, elo: n.O });
     const back = { win: 'loss', loss: 'win', draw: 'draw' }[g.res];
     mine[g.me] = L.lbMineAfter(mine[g.me], g.res, n.X, g.at);
     mine[g.opp] = L.lbMineAfter(mine[g.opp], back, n.O, g.at);
   }
   const thisWeek = {};
   for (const [k, v] of Object.entries(pairs)) if (k.startsWith(wkNow + '/')) thisWeek[k.slice(wkNow.length + 1)] = v;
-  return { skill, mine, pairs: thisWeek };
+  return { skill, mine, pairs: thisWeek, steps };
 }
 module.exports = { gamesOf, replay };
 

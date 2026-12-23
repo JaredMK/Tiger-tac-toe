@@ -319,6 +319,8 @@ jobs:
         run: node scripts/backfill-pstats.js
       - name: Back-fill the leaderboard (Elo and this week's wins from game history, once; the server keeps it from then on)
         run: node scripts/backfill-leaderboard.js
+      - name: Back-fill the Rating history line's earlier days (once; the server keeps it from then on)
+        run: node scripts/backfill-trend.js
       - name: Back-fill the premium tags (pro/, once; the proSync trigger keeps them from then on)
         run: node scripts/backfill-pro.js
       - name: Check existing usernames against the word list (once per rules version)
