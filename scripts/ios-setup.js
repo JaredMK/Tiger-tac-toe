@@ -98,6 +98,8 @@ function entitlements() {
 	</array>
 	<key>aps-environment</key>
 	<string>development</string>
+	<key>com.apple.developer.game-center</key>
+	<true/>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:tictacchaos.com</string>
@@ -106,7 +108,7 @@ function entitlements() {
 </dict>
 </plist>
 `);
-  log('App.entitlements: Sign in with Apple, push notifications (aps-environment: Xcode makes it production for TestFlight and the App Store), applinks:tictacchaos.com and applinks:staging.tictacchaos.com');
+  log('App.entitlements: Sign in with Apple, Game Center, push notifications (aps-environment: Xcode makes it production for TestFlight and the App Store), applinks:tictacchaos.com and applinks:staging.tictacchaos.com');
 }
 
 // ---- the Xcode project (project.pbxproj): the two files it must know, the signing and version settings
@@ -184,23 +186,25 @@ function projectText(s, build) {
   add('/* Begin PBXFileReference section */', 'ref', `\t\t${ID.entRef} /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };`);
   add('/* Begin PBXBuildFile section */', 'build', `\t\t${ID.privBuild} /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ${ID.privRef} /* PrivacyInfo.xcprivacy */; };`);
   add('/* Begin PBXFileReference section */', 'ref', `\t\t${ID.privRef} /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };`);
-  // The local StoreKit plugin belongs to the app target, outside the packages that cap sync manages.
-  // Swift links StoreKit through the import. In-App Purchase has no App.entitlements entry.
+  // The local StoreKit and Game Center plugins belong to the app target, outside the packages that cap sync manages.
+  // Swift links StoreKit and GameKit through the import. In-App Purchase has no App.entitlements entry.
   if (!s.includes('com.apple.InAppPurchase')) {
     const target = /(TargetAttributes = \{\s*504EC3031FED79650016851F = \{\n)/;
     if (!target.test(s)) die('project.pbxproj: the App target attributes were not found');
     s = s.replace(target, '$1\t\t\t\t\t\tSystemCapabilities = {\n\t\t\t\t\t\t\tcom.apple.InAppPurchase = {\n\t\t\t\t\t\t\t\tenabled = 1;\n\t\t\t\t\t\t\t};\n\t\t\t\t\t\t};\n');
   }
-  const storeRef = '5A0F1A00C0DE0000000F0006', storeBuild = '5A0F1A00C0DE0000000F0007';
-  add('/* Begin PBXFileReference section */', 'ref', `\t\t${storeRef} /* PremiumPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumPlugin.swift; sourceTree = "<group>"; };`);
-  add('/* Begin PBXBuildFile section */', 'build', `\t\t${storeBuild} /* PremiumPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = ${storeRef} /* PremiumPlugin.swift */; };`);
-  const sources = s.match(/(\/\* Sources \*\/ = \{\s*isa = PBXSourcesBuildPhase;[\s\S]*?files = \(\n)/);
-  if (!sources) die('project.pbxproj: the Sources build phase was not found');
-  if (!s.includes(`${storeBuild} /* PremiumPlugin.swift in Sources */,`)) s = s.replace(sources[1], `${sources[1]}\t\t\t\t${storeBuild} /* PremiumPlugin.swift in Sources */,\n`);
+  const swift = [['5A0F1A00C0DE0000000F0006', '5A0F1A00C0DE0000000F0007', 'PremiumPlugin.swift'], ['5A0F1A00C0DE0000000F0008', '5A0F1A00C0DE0000000F0009', 'GameCenterPlugin.swift']];
+  for (const [ref, build, name] of swift) {
+    add('/* Begin PBXFileReference section */', 'ref', `\t\t${ref} /* ${name} */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ${name}; sourceTree = "<group>"; };`);
+    add('/* Begin PBXBuildFile section */', 'build', `\t\t${build} /* ${name} in Sources */ = {isa = PBXBuildFile; fileRef = ${ref} /* ${name} */; };`);
+    const sources = s.match(/(\/\* Sources \*\/ = \{\s*isa = PBXSourcesBuildPhase;[\s\S]*?files = \(\n)/);
+    if (!sources) die('project.pbxproj: the Sources build phase was not found');
+    if (!s.includes(`${build} /* ${name} in Sources */,`)) s = s.replace(sources[1], `${sources[1]}\t\t\t\t${build} /* ${name} in Sources */,\n`);
+  }
   // the App group's children, and the Resources build phase's files
   const grp = s.match(/(504EC3061FED79650016851F \/\* App \*\/ = \{\s*isa = PBXGroup;\s*children = \(\n)/);
   if (!grp) die('project.pbxproj: the App group was not found');
-  for (const [id, name] of [[ID.plistRef, 'GoogleService-Info.plist'], [ID.entRef, 'App.entitlements'], [ID.privRef, 'PrivacyInfo.xcprivacy'], [storeRef, 'PremiumPlugin.swift']]) if (!s.includes(`${id} /* ${name} */,`)) s = s.replace(grp[1], `${grp[1]}\t\t\t\t${id} /* ${name} */,\n`);
+  for (const [id, name] of [[ID.plistRef, 'GoogleService-Info.plist'], [ID.entRef, 'App.entitlements'], [ID.privRef, 'PrivacyInfo.xcprivacy'], ...swift.map(([ref, , name]) => [ref, name])]) if (!s.includes(`${id} /* ${name} */,`)) s = s.replace(grp[1], `${grp[1]}\t\t\t\t${id} /* ${name} */,\n`);
   const res = s.match(/(\/\* Resources \*\/ = \{\s*isa = PBXResourcesBuildPhase;[\s\S]*?files = \(\n)/);
   if (!res) die('project.pbxproj: the Resources build phase was not found');
   if (!s.includes(`${ID.plistBuild} /* GoogleService-Info.plist in Resources */,`)) s = s.replace(res[1], `${res[1]}\t\t\t\t${ID.plistBuild} /* GoogleService-Info.plist in Resources */,\n`);

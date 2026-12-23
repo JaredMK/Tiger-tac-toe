@@ -881,7 +881,7 @@ async function makeGame(key, id, X, O, opts) {
       bgNew = { bot: bot.uid, key: bot.key, side, human, live: true, created: t };
       up[`botGames/${id}`] = bgNew;
       up[`gpresence/${id}/${side}`] = { online: true, away: false, at: t };
-    }
+    } else if (!Q.chaos && (seek || !friend)) for (const p of [X, O]) up[`users/${p.uid}/rnd`] = ServerValue.increment(1);   // (a game with a random opponent begun: the Stranger Danger achievement, src/ui/achievements.js)
     // What goes with a new match, all at once (December 2026: one after another, these were about a dozen round trips
     // before the caller heard back; an accepted challenge waited on them): the players' lists or `active`, the match log,
     // its row, the players seen.

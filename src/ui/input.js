@@ -69,6 +69,7 @@ import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash 
 import { closeReport, openReport } from './report.js';
 import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, dailyRematch, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
 import { setMoreFor } from './screens/social.js';
+import { gcOpen } from '../net/gamecenter.js';
 import { setHeatBy, toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
 import { cancelDailyCode, daily, dailyAck, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, leaveForLater, openDaily, seekBusy, seeking, showSeek } from '../net/daily.js';
@@ -497,6 +498,8 @@ export function init() {
       state.screen = 'profhist'; render();
     } else if (act === 'prof-stats' || act === 'prof-friends') {   // your profile's Stats and Friends pages (ui/screens/profile.js)
       if (prof && prof.user) { state.screen = act === 'prof-stats' ? 'profstats' : 'proffriends'; render(); }
+    } else if (act === 'gc-open') {            // your profile's Achievements: Game Center, in the app alone
+      gcOpen(render);
     } else if (act === 'prof-gear') {          // your profile's Your look (premium accessories)
       if (prof && prof.user) { state.screen = 'profgear'; render(); }
     } else if (act === 'gear-set') {           // a piece of your look tapped, or its spot's None (one from each spot: ui/gear.js gearTap, gearClear)

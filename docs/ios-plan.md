@@ -158,7 +158,7 @@ Run these on the Mac, or as the cloud build's steps.
 - **Executable code (guideline 2.5.2):** the first copy of the game's code ships inside the app. Live config (settings, releases, animation
   speed) is data, which is fine. New mini-games need a newer copy of the game (that's what `minVersion` is for).
 - **Export compliance:** the app uses only standard HTTPS. Set `ITSAppUsesNonExemptEncryption` to `NO` in Info.plist.
-- **Ratings/leaderboard** are off; nothing else here needs Game Center.
+- **Ratings/leaderboard** are off; Game Center (1.47) is for achievements alone: `docs/game-center.md`.
 
 ## 5. Checklist to TestFlight
 
