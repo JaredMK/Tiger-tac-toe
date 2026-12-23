@@ -335,7 +335,8 @@
             "mystery-face-explicit-guesses",
             "mystery-face-question-illustrations",
             "mystery-face-skin-colours",
-            "mystery-face-question-moment"
+            "mystery-face-question-moment",
+            "mystery-face-names"
           ]
         },
         {
@@ -735,6 +736,12 @@
           "id": "mystery-face-question-moment",
           "title": "Mystery Face · asking and answering is an event",
           "steps": "Ask a question. Your X or O says it in a speech bubble, the mystery card thinks, YES! or NO! stamps down, then the faces it rules out are crossed out and fold one by one while the count drops. Guess a face, wrong and right: a right guess turns the mystery card over. Watch the computer ask one too. The whole thing takes about 5 seconds: say if that drags after a few turns.",
+          "who": "you"
+        },
+        {
+          "id": "mystery-face-names",
+          "title": "Mystery Face · names instead of numbers",
+          "steps": "Every face has a name under it (beside it on a short phone). Guess one: the button says Guess Alice, the bubble asks Is it Alice?, and the answer reads Not Alice or It's Alice! Judge whether the names read easily and the faces are still big enough.",
           "who": "you"
         },
         {

@@ -49,7 +49,7 @@ test('guessing requires choosing a face and a separate confirmation', () => {
   V.actions['fc-choose']({dataset:{i:'3'}});
   h=draw(m);
   assert.match(h,/fcqcard selected/);
-  assert.match(h,/data-act="fc-send">Guess face 4<\/button>/);
+  assert.ok(h.includes(`data-act="fc-send">Guess ${V.faceNames(m,'X')[3]}</button>`));
   const other=game();state.id='new-match';mount(other);
   assert.doesNotMatch(draw(other),/fcqcard selected/,'a selection cannot follow into another match');
 });
@@ -66,4 +66,20 @@ test('legacy face snapshots still render the prior guess-and-clue flow', () => {
   const h=draw(m);
   assert.match(h,/fcknown/);assert.match(h,/data-act="move"/);
   assert.doesNotMatch(h,/fcqmodes/);
+});
+
+test('every face has a name of its own, the same on both phones, and guesses speak by name', () => {
+  assert.equal(new Set(V.FACE_NAMES).size,V.FACE_NAMES.length);
+  assert.ok(V.FACE_NAMES.length>=40&&V.FACE_NAMES.every(n=>n.length<=5),'two boards of 20, each name fitting its card');
+  const m=game(), X=V.faceNames(m,'X'), O=V.faceNames(m,'O');
+  assert.equal(new Set(X.concat(O)).size,32);
+  assert.deepEqual(V.faceNames(structuredClone(R.publicView(m)),'X'),X,'worked out from the public boards alone');
+  const h=draw(m);X.forEach(n=>assert.ok(h.includes(`<span class="fcqname">${n}</span>`)));
+  assert.doesNotMatch(h,/[Ff]ace \d/);
+  const hit=structuredClone(m), t=m.tg.X, miss=(t+1)%16;
+  E.applyMove(m,'X',{guess:miss},E.makeRng('g'));
+  const a=draw(m,'O',{type:'faces',by:'X',fc:{...m.last,v:2}});
+  assert.ok(a.includes(`Is it ${X[miss]}?`)&&a.includes(`Not ${X[miss]} · 15 left`));
+  E.applyMove(hit,'X',{guess:t},E.makeRng('g'));
+  assert.ok(draw(hit,'X',{type:'faces',by:'X',fc:{...hit.last,v:2}}).includes(`It's ${X[t]}!`));
 });
