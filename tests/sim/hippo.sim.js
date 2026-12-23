@@ -1,30 +1,22 @@
 'use strict';
-// Simulations: Hippo Gobble (the December 2026 rework: the hippo fixed at its bank, lunging). Slow, so never part of
-// npm test:  npm run sim -- hippo
+// Simulations: Hippo Gobble (December 2026: the hippo fixed at its bank, a tap lunging it straight ahead). Slow, so
+// never part of npm test:  npm run sim -- hippo
 // The computer against itself on tests/sim/duel.js (the targets: a median of 3 to 6 turns each, the first mover 45 to
 // 60%). The computer stands in for a finger: it looks every so often, judges the moment of the snap a little off and
-// notices the other mark in the bite most of the time (Normal: every 260 ms, 90 ms off, 75%). December 2026:
-//   the defaults (12 pieces each, 12 of the other mark in a pond each, food at 24 units a second, reach 52, a bite 28
-//   wide, aimed up to 34 to a side, 900 ms between lunges, an 8 s round, each of the other mark bitten puts 1 back),
-//   Normal v Normal, 1,500 squares:
-//     4.4 turns each (median 4; the winner's median 4), first mover 55.4%; a first round is 6.8 lunges that eat 11.3,
-//     bite 5.0 of the other mark and keep 6.4 of 12 (a bite this wide is rarely clean: that is the game)
-//   Hard v Hard: 3.5 turns (median 3.5), 54% · Easy v Easy: 5.3 turns (median 4.5), 53%
-//   Hard beats Normal 62%, Normal beats Easy 60%
-//   16 pieces: 4.7 turns, 57% · 8 of the other mark: 2.6 turns, 60% · 16 of the other mark: 10 turns, 54%
-//   a 6 s round: 5.9 turns, 53% · a 10 s round: 3.6 turns, 56%
-//   a bite 20 wide (with the 8 s round): 3.0 turns, 60%; (with a 6 s round: 4.0 turns, 59%)
-//   THE PENALTY DECIDES THE LENGTH: none: 1.4 turns each, first mover 84% (a round clears a pond); 2 put back: a
-//     median 14 turns (with 12 of the other mark about, a round can lose as much as it gains). 1 is the default.
-//   straight ahead only (aim 0): a median 12.5 turns, 52% (one spot to watch: the board game's way, but long here)
-//   ONE SHARED POND (the other mark is what the other player has left): 2.0 turns each (median 2), first mover 53.5%:
-//     under the 3-turn floor (whoever is ahead leaves the other an emptier, cleaner pond, so squares end in a rush).
-//     A pond each is the default.
-//   Equal turns (a pond each): 4.6 turns, first mover 49.7%, 10% of squares drawn (reset): off by default.
-// Every round runs its whole time and adds about the same, which is the shape that favours the first to move
-// (CLAUDE.md): what keeps it under 60% here is the short round, as many of the other mark as of your own (so few
-// bites are clean, and a round's gain varies a lot), and the piece put back. Equal turns (a setting) takes the rest
-// away at the cost of drawn squares.
+// notices the other mark in the lane most of the time (Normal: every 260 ms, 90 ms off, 75%). 22 December 2026:
+//   the defaults (12 pieces each, 6 of the other mark in a pond each, food at 24 units a second, reach 52, a lane 24
+//   wide, 600 ms between lunges, an 8 s round, each of the other mark bitten puts 1 back), Normal v Normal, 1,500 squares:
+//     5.5 turns each (median 5; the winner's median 5), first mover 53.2%; a first round is 5.5 lunges that eat 8.6,
+//     bite 3.2 of the other mark and keep 5.6 of 12
+//   Hard v Hard: 4.1 turns (median 4), 56% · Easy v Easy: 7.6 turns (median 7), 52%
+//   Hard beats Normal 67%, Normal beats Easy 65%
+//   16 pieces: 5.9 turns, 52% · 4 of the other mark: 4.0 turns, 57% · 9 of the other mark: 11.9 turns, 49%
+//   a 6 s round: 8.6 turns, 51% · a 10 s round: 4.3 turns, 58% · a lane 20 wide: 5.4 turns, 53%
+//   THE PENALTY AND THE OTHER MARK'S COUNT DECIDE THE LENGTH: no penalty: 2.5 turns each, first mover 65%; 2 put back:
+//     13.7 turns. The lane is long, so with the 12 of the other mark of the aimed lunge (v 2) hardly a bite was clean
+//     (a median 45 turns): 6 is the default.
+//   One shared pond: 4.4 turns each, first mover 49%.
+//   Equal turns (a pond each): 5.6 turns, first mover 47%, 10.5% of squares drawn (reset): off by default.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');
@@ -49,13 +41,12 @@ test('hippo gobble: other settings and levels (reported)', () => {
   console.log(line('hard v hard', duel('hippo', 'hard', 'hard', 1000, null, { cap: 400 })));
   console.log(line('easy v easy', duel('hippo', 'easy', 'easy', 1000, null, { cap: 400 })));
   console.log(line('16 pieces', duel('hippo', 'normal', 'normal', 1000, { balls: 16 }, { cap: 400 })));
-  console.log(line('8 of the other mark', duel('hippo', 'normal', 'normal', 1000, { hazards: 8 }, { cap: 400 })));
-  console.log(line('16 of the other mark', duel('hippo', 'normal', 'normal', 1000, { hazards: 16 }, { cap: 400 })));
+  console.log(line('4 of the other mark', duel('hippo', 'normal', 'normal', 1000, { hazards: 4 }, { cap: 400 })));
+  console.log(line('9 of the other mark', duel('hippo', 'normal', 'normal', 1000, { hazards: 9 }, { cap: 400 })));
   console.log(line('a 6 s round', duel('hippo', 'normal', 'normal', 1000, { secs: 6 }, { cap: 400 })));
   console.log(line('a 10 s round', duel('hippo', 'normal', 'normal', 1000, { secs: 10 }, { cap: 400 })));
   console.log(line('no penalty', duel('hippo', 'normal', 'normal', 1000, { penalty: 0 }, { cap: 400 })));
   console.log(line('2 put back', duel('hippo', 'normal', 'normal', 1000, { penalty: 2 }, { cap: 600 })));
-  console.log(line('straight ahead only (aim 0)', duel('hippo', 'normal', 'normal', 600, { aim: 0 }, { cap: 600 })));
   console.log(line('a bite 20 wide', duel('hippo', 'normal', 'normal', 1000, { bite: 20 }, { cap: 400 })));
   console.log(line('one shared pond', duel('hippo', 'normal', 'normal', 1500, { boards: 'shared' }, { cap: 400 })));
   console.log(line('equal turns', duel('hippo', 'normal', 'normal', 1000, { even: 'on' }, { cap: 400 })));

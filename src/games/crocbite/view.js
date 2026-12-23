@@ -2,7 +2,7 @@
 // moment about their hinge, snap shut, and open again for the answer with the angle drawn in them and the guess over it.
 import * as R from './rules.js';
 import { dot, ease, eyeView, fillInk, poly, text } from '../../ui/eye.js';
-const { CB } = R, HX = 34, HY = 32, L = 33, RAD = Math.PI / 180, GRN = '#6fae4f', DK = '#4f8a3a';
+const { CB } = R, HX = 42, HY = 39, L = 33, RAD = Math.PI / 180, GRN = '#6fae4f', DK = '#4f8a3a';
 function jaw(S, a, up) {                                            // one jaw, its biting edge along the angle a (degrees up from level)
   const { c } = S, s = up ? -1 : 1; c.save(); c.translate(HX, HY); c.rotate(-a * RAD);
   c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { const x = 8 + i * 4.2; poly(c, [[x, 0], [x + 3.4, 0], [x + 1.7, -s * (i % 2 ? 2.4 : 3.4)]]); fillInk(c, '#fff'); }
@@ -20,19 +20,19 @@ function draw(S) {
   let k = 0;
   if (ph === 'look') k = t < CB.open ? ease(t / CB.open) : t < CB.open + q.look ? 1 : 1 - ease((t - CB.open - q.look) / CB.shut);
   if (ph === 'show') k = ease(t / 520);
-  const a = q.deg * k, hi = q.tilt + a / 2, lo = q.tilt - a / 2;
+  const a = q.deg * k, hi = a, lo = 0;                                 // (the lower jaw level with the ground, the upper one opening from it)
   // the body: a neck running off to the left, half in the water
-  c.beginPath(); c.moveTo(S.x0 - 2, 27); c.quadraticCurveTo(18, 18, HX - 1, 21); c.quadraticCurveTo(HX + 6, 32, HX - 1, 42); c.quadraticCurveTo(14, 50, S.x0 - 2, 50); c.closePath(); fillInk(c, GRN);
-  for (let x = HX - 9; x > S.x0 - 6; x -= 7) { poly(c, [[x - 3, 21.4], [x, 15.5], [x + 3, 20.6]]); fillInk(c, DK); }
+  c.beginPath(); c.moveTo(S.x0 - 2, HY - 5); c.quadraticCurveTo(HX - 16, HY - 14, HX - 1, HY - 11); c.quadraticCurveTo(HX + 6, HY, HX - 1, HY + 9); c.quadraticCurveTo(HX - 20, HY + 15, S.x0 - 2, HY + 16); c.closePath(); fillInk(c, GRN);
+  for (let x = HX - 9; x > S.x0 - 6; x -= 7) { poly(c, [[x - 3, HY - 10.6], [x, HY - 16.5], [x + 3, HY - 11.4]]); fillInk(c, DK); }
   if (a > 1) { wedge(c, 17, lo, hi); fillInk(c, P.pink); }
   jaw(S, lo, false); jaw(S, hi, true);
   c.fillStyle = GRN; c.beginPath(); c.arc(HX - 2, HY, 6.4, 0, 7); c.fill(); c.beginPath(); c.arc(HX - 1, HY, 2.2, 0, 7); c.stroke();
-  if (ph === 'look' && t > CB.open + q.look + CB.shut) { c.beginPath(); for (const d of [-26, 0, 26]) { const x = Math.cos((d - q.tilt) * RAD), y = Math.sin((d - q.tilt) * RAD); c.moveTo(HX + x * 39, HY + y * 39); c.lineTo(HX + x * 44, HY + y * 44); } c.stroke(); }
+  if (ph === 'look' && t > CB.open + q.look + CB.shut) { c.beginPath(); for (const d of [-26, 0, 26]) { const x = Math.cos((d - 4) * RAD), y = Math.sin((d - 4) * RAD); c.moveTo(HX + x * 39, HY + y * 39); c.lineTo(HX + x * 44, HY + y * 44); } c.stroke(); }
   if (ph === 'show' && t > 420) {
-    const g = S.v / 2; c.save(); c.globalAlpha = 0.45; wedge(c, 28, q.tilt - g, q.tilt + g); c.fillStyle = S.col; c.fill(); c.restore();
-    c.lineWidth = 1.4; c.strokeStyle = S.P.ink; c.setLineDash([2, 2.4]); wedge(c, 28, q.tilt - g, q.tilt + g); c.stroke(); c.setLineDash([]);
+    const g = S.v; c.save(); c.globalAlpha = 0.45; wedge(c, 28, 0, g); c.fillStyle = S.col; c.fill(); c.restore();
+    c.lineWidth = 1.4; c.strokeStyle = S.P.ink; c.setLineDash([2, 2.4]); wedge(c, 28, 0, g); c.stroke(); c.setLineDash([]);
     c.strokeStyle = P.green; c.lineWidth = 2; c.beginPath(); c.arc(HX, HY, 36.5, -hi * RAD, -lo * RAD); c.stroke(); c.strokeStyle = P.ink; c.lineWidth = S.lw;
-    text(S, q.deg + '°', HX + 49 * Math.cos(q.tilt * RAD), HY - 49 * Math.sin(q.tilt * RAD), 11, P.green);
+    text(S, q.deg + '°', HX + 47 * Math.cos(Math.min(45, a / 2) * RAD), HY - 47 * Math.sin(Math.min(45, a / 2) * RAD), 11, P.green);
   }
   return ph === 'show' && t < 700;
 }

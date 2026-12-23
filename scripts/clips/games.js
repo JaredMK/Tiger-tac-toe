@@ -12,7 +12,7 @@ import { BRK, brkAimCol, brkLanding } from '/src/games/bricks/rules.js';
 import { gemsArr, gemsMoves } from '/src/games/gems/rules.js';
 import { pintCfg, pintTime } from '/src/games/pint/rules.js';
 import { psCands, psWorth } from '/src/games/psoccer/ai.js';
-import { PS, psCfg, psIndex, psRun } from '/src/games/psoccer/rules.js';
+import { PS, psCfg, psCfgFor, psIndex, psRun } from '/src/games/psoccer/rules.js';
 import { PSV } from '/src/games/psoccer/view.js';
 import { splitAim, splitShape } from '/src/games/split/rules.js';
 import { tune } from '/src/core/tune.js';
@@ -148,7 +148,7 @@ export const SCRIPTS = {
   psoccer: {
     async play(h) {
       const cv = () => h.q('canvas.psccv').getBoundingClientRect(), put = q => { const r = cv(), u = r.width / (PS.w + 2 * PSV.padX); return [r.left + (q[0] + PSV.padX) * u, r.top + (PS.h + PSV.padY - q[1]) * u]; };
-      const run = (m, s) => psRun(psCfg(m), m.pcs, m.ball, psIndex(psCfg(m), 'X', s.k), s.a, s.p, false);
+      const run = (m, s) => psRun(psCfgFor(m, 'X'), m.pcs, m.ball, psIndex(psCfg(m), 'X', s.k), s.a, s.p, false);
       const flick = async (s, ms) => {
         const from = h.mini().pcs[psIndex(psCfg(h.mini()), 'X', s.k)], w = s.a / 1800 * Math.PI, len = s.p / 100 * PSV.reach;
         await h.glide(put(from), 600); await h.wait(150); h.press(); await h.wait(150);

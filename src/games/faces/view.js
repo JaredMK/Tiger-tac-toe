@@ -5,15 +5,16 @@
 // what the clues have pinned down so far: each feature's kind once known. A guess: the face pops (FACES.flip), its
 // marks land one after another (FACES.mark), the words say the clue; the mystery face found bursts gold.
 // With a mystery face each, the clues on show are the mover's own; with one for both, everyone's.
-import { FACES, FACE_TRAITS, faceBoard, faceClues, faceKnown, faceLeft, faceQuestions } from './rules.js';
-import { N, mv, state } from '../../ui/app.js';
-import { CROSS, TICK } from '../../ui/art.js';
+import { FACES, FACE_ASK, FACE_TRAITS, faceAskTimes, faceBoard, faceClues, faceKnown, faceLeft, faceQuestions } from './rules.js';
+import { N, REDUCED, mv, state } from '../../ui/app.js';
+import { CROSS, TICK, toon } from '../../ui/art.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
 import { attemptMove } from '../../net/moves.js';
 import { SND, ownPress } from '../../audio/sound.js';
 
 export const ownLine = true;
+export const hold = f => (REDUCED && f.fc?.v === 2 ? 2600 : null);   // (reduced motion shows the question, its answer and the fallen faces at once: time to read them)
 const SKIN = ['#8fd3f4', '#b9e769', '#ffb3c6', '#ffc46b'], INK = '#161210';
 // A face's parts by feature (60 by 60): 0 hat, 1 eyes, 2 mouth, 3 colour (the head), 4 collar.
 const HAT = [
@@ -211,6 +212,25 @@ function questionWords(l) {
   if (l.kind === 'ask') return `${traitLabel(l.trait)} · ${valueLabel(l.trait, l.value)}? ${l.answer ? 'Yes!' : 'No!'}`;
   return l.hit ? 'That is the mystery face!' : `Not face ${l.f + 1}`;
 }
+// The question as it is asked aloud, by feature and kind.
+const ASKED = [
+  ['Are they hatless?', 'Do they wear a cap?', 'Do they wear a top hat?', 'Do they wear a beanie?'],
+  ['Are they without glasses?', 'Are their glasses round?', 'Are their glasses square?', 'Do they wear sunglasses?'],
+  ['Are they without glasses?', 'Are their glasses black?', 'Are their glasses blue?', 'Are their glasses purple?'],
+  ['Are they pink?', 'Are they blue?', 'Are they green?', 'Are they yellow?'],
+  ['Do they have short hair?', 'Do they have long hair?', 'Do they have curly hair?', 'Are they bald?'],
+  ['Are they smiling?', 'Is their mouth straight?', 'Is their mouth open?', 'Are they frowning?']
+];
+// The moment of a question or a guess, in the controls' room: the asker says it in a bubble, the mystery card thinks it
+// over, and the answer lands on the card.
+function questionStage(l, board) {
+  const T = faceAskTimes(l), yes = l.kind === 'ask' ? l.answer : l.hit;
+  const art = l.kind === 'ask' ? questionTraitSvg(l.trait, l.value) : questionFaceSvg(board[l.f]);
+  const said = l.kind === 'ask' ? ASKED[l.trait][l.value] : `Is it face ${l.f + 1}?`;
+  return `<div class="fcqstage ${yes ? 'yes' : 'no'}" style="--think:${T.think}ms;--ans:${T.answer}ms"><span class="fcqwho">${toon(l.by)}</span><div class="fcqsay"><b>${said}</b>${art}</div>` +
+    `<div class="fcqmys"><span class="fcqmcard">${l.hit ? `<i class="fcqmface">${questionFaceSvg(board[l.f])}</i>` : ''}<i class="fcqq">?</i></span><span class="fcqdots"><i></i><i></i><i></i></span><strong class="fcqans">${yes ? 'YES!' : 'NO!'}</strong></div></div>`;
+}
+const downWords = (l, left) => (l.kind === 'ask' ? `${l.removed.length} ${l.removed.length === 1 ? 'face goes' : 'faces go'} down · ${left} left` : l.hit ? 'That is the mystery face!' : `Not face ${l.f + 1} · ${left} left`);
 function questionControls(m, p, d, allowed) {
   const all = faceQuestions(m, p), disabled = !allowed ? ' disabled' : '';
   const mode = `<div class="fcqmodes" role="group" aria-label="Choose your move"><button class="${d.mode === 'ask' ? 'on' : ''}" data-act="fc-mode" data-mode="ask" aria-pressed="${d.mode === 'ask'}"${!allowed || !all.length ? ' disabled' : ''}>Ask a question</button><button class="${d.mode === 'guess' ? 'on' : ''}" data-act="fc-mode" data-mode="guess" aria-pressed="${d.mode === 'guess'}"${disabled}>Guess a face</button></div>`;
@@ -227,24 +247,25 @@ function questionScreen(sq, f, d, m, view, locked, a, anim, won, wk, fresh, turn
   const event = a?.fc?.kind ? a.fc : null, last = event || ((view || d) && m.last ? m.last : null);
   const who = event?.by || a?.by || ((view || d) && m.last ? m.last.by : turn), board = faceBoard(m, who);
   const left = new Set(faceLeft(m, who)), removed = new Set(event?.removed || []), draft = choices(m, who);
-  const allowed = !view && !locked && !a && !d;
+  const allowed = !view && !locked && !a && !d, T = event ? faceAskTimes(event) : null;
   active = { key: keyOf(m, turn), allowed };
   const cols = board.length <= 9 ? 3 : board.length <= 16 ? 4 : 5, rows = Math.ceil(board.length / cols);
   const card = (face, i) => {
     const down = !left.has(i), folding = down && removed.has(i), guess = draft.mode === 'guess' && draft.guess === i;
     const fresh = last?.kind === 'guess' && last.f === i;
     const description = down ? ', eliminated' : ', ' + FACE_TRAITS.map((t,j) => t.label + ' ' + t.values[face[j]]).join(', ');
-    const cls = `fcqcard${down ? ' down' : ''}${folding ? ' folding' : ''}${guess ? ' selected' : ''}${fresh && last.hit ? ' found' : ''}`;
-    const delay = folding ? 320 + event.removed.indexOf(i) * 24 : 0;
-    const inside = `<span class="fcqfront"${folding ? ` style="--t:${delay}ms"` : ''}>${questionFaceSvg(face)}</span><span class="fcqnum">${i + 1}</span>`;
-    return `<button class="${cls}" data-act="fc-choose" data-i="${i}" aria-label="Face ${i + 1}${description}" aria-pressed="${guess}"${!allowed || down || draft.mode !== 'guess' ? ' disabled' : ''}>${inside}</button>`;
+    const cls = `fcqcard${down ? ' down' : ''}${folding ? ' folding' : ''}${guess ? ' selected' : ''}${fresh && last.hit ? ' found' + (event ? ' late' : '') : ''}`;
+    const delay = folding ? T.down(event.removed.indexOf(i)) : 0;
+    const inside = `<span class="fcqfront"${folding ? ` style="--t:${delay}ms"` : ''}>${questionFaceSvg(face)}</span><span class="fcqnum">${i + 1}</span>${folding ? `<span class="fcqx" style="--t:${FACE_ASK.answer + 350}ms">${CROSS}</span>` : ''}`;
+    return `<button class="${cls}"${folding ? ` style="--at:${delay}ms"` : event && fresh && last.hit ? ` style="--at:${T.answer}ms"` : ''} data-act="fc-choose" data-i="${i}" aria-label="Face ${i + 1}${description}" aria-pressed="${guess}"${!allowed || down || draft.mode !== 'guess' ? ' disabled' : ''}>${inside}</button>`;
   };
   const before = p => faceLeft(m, p).length + (event && who === p ? event.removed.length : 0);
-  const count = p => event && who === p ? `<b class="fcqbefore" style="--t:${320 + event.removed.length * 24 + 260}ms">${before(p)}</b><b ${lateAt('fcqafter', 320 + event.removed.length * 24 + 260)}>${faceLeft(m, p).length}</b>` : `<b>${faceLeft(m, p).length}</b>`;
+  const count = p => event && who === p ? `<b class="fcqbefore" style="--t:${T.end}ms">${before(p)}</b><b ${lateAt('fcqafter', T.end)}>${faceLeft(m, p).length}</b>` : `<b>${faceLeft(m, p).length}</b>`;
   const tal = p => arcTally(p, { view, locked, turn }, `<span class="fcqcount">${count(p)}<small>standing</small></span>`);
   const question = draft.mode === 'ask' && draft.trait != null && draft.value != null ? `${traitLabel(draft.trait)} · ${valueLabel(draft.trait, draft.value)}?` : '';
-  const line = last ? questionWords(last) : question || (draft.mode === 'guess' ? 'Choose the face you think it is' : 'Choose an attribute to ask about');
-  return `<div class="g-fc fcq" style="--cols:${cols};--rows:${rows}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="fcqboard" aria-label="${who}'s face board">${board.map(card).join('')}</div><p class="fcqline" role="status">${event ? `<span ${lateAt('',240)}>${line}</span>` : line}</p><div class="fcqcontrols">${questionControls(m, who, draft, allowed)}</div></div>`;
+  const said = !event && !last && draft.mode === 'ask' && m.g[who].filter(c => c.kind === 'ask').pop();
+  const line = event ? downWords(event, left.size) : last ? questionWords(last) : question || (draft.mode === 'guess' ? 'Choose the face you think it is' : said ? `Last answer: ${questionWords(said)}` : 'Choose an attribute to ask about');
+  return `<div class="g-fc fcq" style="--cols:${cols};--rows:${rows}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="fcqboard" aria-label="${who}'s face board">${board.map(card).join('')}</div><p class="fcqline" role="status">${event ? `<span ${lateAt('', event.hit ? T.answer + 300 : FACE_ASK.sort)}>${line}</span>` : line}</p>${event ? questionStage(event, board) : `<div class="fcqcontrols">${questionControls(m, who, draft, allowed)}</div>`}</div>`;
 }
 export function screen(...args) { return args[3].v >= 2 ? questionScreen(...args) : legacyScreen(...args); }
 export function miniature(m, final) {
@@ -259,8 +280,9 @@ export function moveText(f, who) { return f.fc?.kind ? `${who} ${f.fc.kind === '
 export function sounds(f, add, ...args) {
   const l = f.fc;
   if (!l?.kind) return legacySounds(f, add, ...args);
-  add('pop', 0);
-  add(l.kind === 'ask' ? l.answer ? 'fcYes' : 'fcNo' : l.hit ? 'ding' : 'fcNo', 240);
-  if (l.kind === 'guess' && l.hit) add('sparkle', 400);
-  else (l.removed || []).slice(0, 5).forEach((i, n) => add('flipDown', 320 + n * 24));
+  const T = faceAskTimes(l), yes = l.kind === 'ask' ? l.answer : l.hit;
+  add('pop', 0); add('shTense', T.think);
+  add(yes ? 'ding' : 'fcNo', T.answer);
+  if (l.hit) add('sparkle', T.answer + 260);
+  (l.removed || []).forEach((i, n) => add('flipDown', T.down(n)));
 }

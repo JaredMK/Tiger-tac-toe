@@ -1,149 +1,131 @@
 {
   "short": [
     {
-      "title": "Play these games once",
+      "title": "Do these first",
       "items": [
         {
-          "id": "your-red-light",
-          "title": "Red Light Green Light",
-          "steps": "Play a square against the computer. Get caught once and finish once. Judge the walk, the monster waking (its shadow and rumble) and the escape at the finish.",
+          "id": "your-live-key",
+          "title": "Put the live update keys in place",
+          "steps": "In ~/Developer/tiger-tac-toe run \"npm run live:key -- --new\". In GitHub, Settings, Environments, paste each key as an environment secret named LIVE_UPDATE_KEY, one under staging and one under production. The production key has to be there before the 1.46 App Store build, or that build can never update itself.",
+          "covers": []
+        },
+        {
+          "id": "your-ios-build",
+          "title": "Install the new staging build",
+          "steps": "On your Mac, run \"npm run ios:update -- staging\", then press Run in Xcode. Do this first: the rest of the iPhone checks need it.",
+          "covers": []
+        },
+        {
+          "id": "your-live-update",
+          "title": "The app updates itself",
+          "steps": "With the new staging build on your phone, wait for the next staging deploy, open the app for half a minute, close it and open it again. The build number (Settings, Report a problem, small print at the bottom) should have changed.",
           "covers": [
-            "redlight-walk",
-            "redlight-finish",
-            "redlight-finish-escape-animation",
-            "redlight-silent-no-shadow",
-            "redlight-wake-shadow-strength"
+            "live-app-updates"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Only your iPhone can show this",
+      "items": [
+        {
+          "id": "your-first-match",
+          "title": "First match from a clean install",
+          "steps": "Delete the app, install it again and tap Play without logging in. Check the start-up speed, the tips and the sound.",
+          "covers": [
+            "first-match-guidance",
+            "startup-views-audio"
           ]
         },
         {
-          "id": "your-treasure-keys",
-          "title": "Treasure Keys",
-          "steps": "Play until a chest opens. Judge the key going into the lock, the jam on a wrong key, the prize and the colours.",
+          "id": "your-heat",
+          "title": "Heat, battery and sound",
+          "steps": "Play for 20 to 30 minutes across several games and Daily matches. Note any heat, stutter, or sound that drops or lags.",
           "covers": [
-            "treasure-key-insertion",
-            "treasure-remove-idle-characters",
-            "review-treasure-colours",
-            "treasure-final",
-            "treasure-attempt"
+            "iphone-sustained-profile",
+            "heat-back-to-back-sound",
+            "sustained-daily-audio-cleanup",
+            "review-daily-clock-quiet"
           ]
         },
         {
-          "id": "your-minus-one",
-          "title": "Minus One",
-          "steps": "Play a square. Check it is clear that you each play the computer, and that throwing and then keeping a hand makes sense without help.",
+          "id": "your-push",
+          "title": "Notifications",
+          "steps": "Close the app and have a friend move in a Daily game. Tap the notification: it should open that game. Then log out, log in with another account and check that only its alerts and badge arrive.",
           "covers": [
-            "minusone-computer-opponent",
-            "minusone-rounds"
+            "daily-cold-push-link",
+            "installation-account-switch"
           ]
         },
         {
-          "id": "your-block-drop",
-          "title": "Block Drop battle",
-          "steps": "Play a full square. Judge the row of five controls (Hold, left, turn, right, Drop), the board size, 3 pieces a turn, and the two junk rows (three gaps in each) you send for each cleared line.",
+          "id": "your-two-phones",
+          "title": "A Daily game and chat with a friend",
+          "steps": "Challenge a friend, send text and emojis, finish the game, then tap Rematch. Check the message box stays above the keyboard and that Next game counts correctly.",
           "covers": [
-            "block-drop-battle-tuned",
-            "block-drop-larger-board",
-            "block-drop-larger-opponent-board",
-            "block-drop-double-junk",
-            "block-drop-hold-piece",
-            "block-drop-controls-row",
-            "block-drop-junk-gaps"
+            "match-text-chat",
+            "daily-rematch-existing-first",
+            "daily-next-game-count"
           ]
         },
         {
-          "id": "your-mystery-face",
-          "title": "Mystery Face",
-          "steps": "Ask a few questions, then guess. Judge the illustrated questions and whether the faces are big enough to tell apart.",
+          "id": "your-bad-signal",
+          "title": "Losing signal during a match",
+          "steps": "During an online game, turn on airplane mode for 20 seconds, then turn it off. Also put the app in the background and return. The match should catch up by itself.",
           "covers": [
-            "mystery-face-question-board",
-            "mystery-face-explicit-guesses",
-            "mystery-face-question-illustrations",
-            "mystery-face-skin-colours"
+            "online-move-recovery",
+            "online-first-read-recovery",
+            "live-match-menu-resume"
           ]
         },
         {
-          "id": "your-blocks",
-          "title": "Blocks",
-          "steps": "Place a few shapes. Judge the preview under your finger, the white empty cells and the green highlight before a clear.",
+          "id": "your-safari",
+          "title": "Safari and support links",
+          "steps": "Open staging in iPhone Safari and look for the App Store banner and the Get the iPhone app link. In Settings, tap Contact support and check that Mail opens.",
           "covers": [
-            "blocks-filled-anchor-preview",
-            "blocks-white-empty-cells",
-            "blocks-whole-green-clear-preview",
-            "blocks-six-board"
+            "web-iphone-app-promo",
+            "settings-support-and-report"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Apple test purchases",
+      "items": [
+        {
+          "id": "your-sandbox-setup",
+          "title": "Set up the test account",
+          "steps": "Follow docs/premium-sandbox.md: sign the iPhone in to an Apple sandbox account, log in to a staging test account and check that both prices show.",
+          "covers": [
+            "sandbox-product-and-environment-setup"
           ]
         },
         {
-          "id": "your-chase-around",
-          "title": "Chase Around",
-          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards and the look are what you pictured.",
+          "id": "your-monthly",
+          "title": "Buy monthly, then cancel",
+          "steps": "Buy the monthly plan, let it renew once, cancel it and let it run out. Premium should stay until the paid time ends, then stop.",
           "covers": [
-            "circle-chase-new-game",
-            "chase-around-rename"
+            "premium-sandbox-monthly",
+            "premium-sandbox-renewal-and-expiration",
+            "premium-manage-and-independent-admin-grants"
           ]
         },
         {
-          "id": "your-drop-a-pin",
-          "title": "Drop a Pin",
-          "steps": "Play a few squares. This is your photo game, so judge the photos, how easy the map is to pinch and tap on the iPhone, and whether 500 miles and 5 guesses feel right. Try points mode once from Admin.",
+          "id": "your-lifetime",
+          "title": "Buy lifetime, then restore",
+          "steps": "Buy lifetime on a second test account. Delete the app, install it again and tap Restore. Then log in to a different account: Restore must not give it Premium.",
           "covers": [
-            "drop-a-pin-new-game",
-            "drop-a-pin-points-mode"
+            "premium-sandbox-lifetime",
+            "premium-sandbox-restore-reinstall",
+            "premium-sandbox-account-ownership"
           ]
         },
         {
-          "id": "your-touch-controls",
-          "title": "Wall Race and Word Tiles",
-          "steps": "On the iPhone, place a wall in Wall Race (tap, slide, Place wall). In Word Tiles, pick up and place tiles. The board should not jump or shake.",
+          "id": "your-refund",
+          "title": "Refund and pause",
+          "steps": "Ask for a sandbox refund and check that Premium stops. In Admin, pause a member and resume them: access should stop, then return.",
           "covers": [
-            "wall-race-wall-confirm",
-            "wall-race-step-confirm",
-            "wtiles-board-steady"
-          ]
-        },
-        {
-          "id": "your-split-it",
-          "title": "Split It and Shape Split",
-          "steps": "Let your finger slide off the glass in the middle of a hold: it should count as your try. In Shape Split, make a bad cut and choose Redraw. Judge whether both feel fair.",
-          "covers": [
-            "pint-cut-short-counts",
-            "pint-misclick-no-try",
-            "shape-split-cancel-and-confirm"
-          ]
-        },
-        {
-          "id": "your-walkthroughs",
-          "title": "How-to-play films",
-          "steps": "Open the \"?\" on Castle Smash, Gem Swap and two more. Check the finger and captions would make sense to a new player. On the iPhone, check a film plays online and in Airplane Mode.",
-          "covers": [
-            "how-to-play-walkthroughs",
-            "walkthroughs-from-web",
-            "walkthroughs-offline"
-          ]
-        },
-        {
-          "id": "your-squad-beam",
-          "title": "Squad Up and Beam Down",
-          "steps": "Test play a square of each from Admin, Games. Judge whether each feels like its own game, and whether the growing squads and the growing wheel are fun.",
-          "covers": [
-            "squad-up-new-game",
-            "beam-down-new-game"
-          ]
-        },
-        {
-          "id": "your-pizza-chef",
-          "title": "Pizza Chef",
-          "steps": "Cut a few pizzas in Test play. Judge the chef's speed, how easy it is to aim an even slice, the points, and whether 8 slices is the right default (4, 6 and 12 are on its admin page).",
-          "covers": [
-            "pizza-chef-new-game"
-          ]
-        },
-        {
-          "id": "your-eye-games",
-          "title": "The ten new judge-by-eye games",
-          "steps": "In Admin, Games, open each one and tap Test play. Say which feel too easy, too hard or not fun: Safety Net, Croc Bite, Full House, Tippy Tray, Ramp Up, Lumberjack, Leftover Pizza, Patio Job, Marching Band, Bird Song.",
-          "covers": [
-            "eye-games-play",
-            "eye-games-fairness"
+            "premium-sandbox-refund-and-grant-overlap",
+            "sandbox-suspended-pro"
           ]
         }
       ]
@@ -162,7 +144,7 @@
         {
           "id": "your-board",
           "title": "Board tiles, tokens and key",
-          "steps": "Start a match as admin and play a few turns. Check the last-move tokens, the key under the board and that the small game pictures look right. I checked their size and fit.",
+          "steps": "Start a match and play a few turns. Check the last-move tokens, the key under the board and that the small game pictures look right. Only the games in rotation matter for 1.46. I checked their size and fit.",
           "covers": [
             "board-both-last-moves",
             "board-key-under-board",
@@ -205,7 +187,8 @@
             "weekly-vote-mobile-layout",
             "weekly-vote-switch-and-retain",
             "vote-pro-header",
-            "weekly-vote-tap-hint"
+            "weekly-vote-tap-hint",
+            "weekly-vote-back-fits"
           ]
         },
         {
@@ -273,137 +256,196 @@
           "covers": [
             "music-chaos-bounce"
           ]
+        },
+        {
+          "id": "your-walkthroughs",
+          "title": "How-to-play films",
+          "steps": "Open the \"?\" on Castle Smash, Gem Swap and two more. Check the finger and captions would make sense to a new player. On the iPhone, check a film plays online and in Airplane Mode.",
+          "covers": [
+            "how-to-play-walkthroughs",
+            "walkthroughs-from-web",
+            "walkthroughs-offline"
+          ]
+        },
+        {
+          "id": "your-split-it",
+          "title": "Shape Split",
+          "steps": "Make a bad cut on purpose and choose Redraw, then make a good one. Judge whether it feels fair.",
+          "covers": [
+            "shape-split-cancel-and-confirm"
+          ]
         }
       ]
     },
     {
-      "title": "Only your iPhone can show this",
+      "title": "To submit and launch 1.46",
       "items": [
         {
-          "id": "your-ios-build",
-          "title": "Install the new staging build",
-          "steps": "On your Mac, run \"npm run ios:update -- staging\", then press Run in Xcode. Do this first: the rest of the iPhone checks need it.",
+          "id": "your-store-setup",
+          "title": "App Store Connect for 1.46",
+          "steps": "Update the privacy answers for chat messages and purchases (docs/app-privacy-labels.md), and add the two Premium purchases to the 1.46 submission.",
           "covers": []
         },
         {
-          "id": "your-first-match",
-          "title": "First match from a clean install",
-          "steps": "Delete the app, install it again and tap Play without logging in. Check the start-up speed, the tips and the sound.",
-          "covers": [
-            "first-match-guidance",
-            "startup-views-audio"
-          ]
+          "id": "your-production-build",
+          "title": "Build and submit 1.46",
+          "steps": "After you say release and it is live: run \"npm run ios:update -- production\" on the Mac, make sure it does not say \"Live updates: OFF\", then archive and upload in Xcode.",
+          "covers": []
         },
-        {
-          "id": "your-heat",
-          "title": "Heat, battery and sound",
-          "steps": "Play for 20 to 30 minutes across several games and Daily matches. Note any heat, stutter, or sound that drops or lags.",
-          "covers": [
-            "iphone-sustained-profile",
-            "heat-back-to-back-sound",
-            "sustained-daily-audio-cleanup",
-            "review-daily-clock-quiet"
-          ]
-        },
-        {
-          "id": "your-push",
-          "title": "Notifications",
-          "steps": "Close the app and have a friend move in a Daily game. Tap the notification: it should open that game. Then log out, log in with another account and check that only its alerts and badge arrive.",
-          "covers": [
-            "daily-cold-push-link",
-            "installation-account-switch"
-          ]
-        },
-        {
-          "id": "your-two-phones",
-          "title": "A Daily game and chat with a friend",
-          "steps": "Challenge a friend, send text and emojis, finish the game, then tap Rematch. Check the message box stays above the keyboard and that Next game counts correctly.",
-          "covers": [
-            "match-text-chat",
-            "daily-rematch-existing-first",
-            "daily-next-game-count"
-          ]
-        },
-        {
-          "id": "your-bad-signal",
-          "title": "Losing signal during a match",
-          "steps": "During an online game, turn on airplane mode for 20 seconds, then turn it off. Also put the app in the background and return. The match should catch up by itself.",
-          "covers": [
-            "online-move-recovery",
-            "online-first-read-recovery",
-            "live-match-menu-resume"
-          ]
-        },
-        {
-          "id": "your-safari",
-          "title": "Safari and support links",
-          "steps": "Open staging in iPhone Safari and look for the App Store banner and the Get the iPhone app link. In Settings, tap Contact support and check that Mail opens.",
-          "covers": [
-            "web-iphone-app-promo",
-            "settings-support-and-report"
-          ]
-        },
-        {
-          "id": "your-live-update",
-          "title": "The app updates itself",
-          "steps": "With the new staging build on your phone, wait for the next staging deploy, open the app for half a minute, close it and open it again. The build number at the foot of Report a problem should have changed.",
-          "covers": [
-            "live-app-updates"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Apple test purchases",
-      "items": [
-        {
-          "id": "your-sandbox-setup",
-          "title": "Set up the test account",
-          "steps": "Follow docs/premium-sandbox.md: sign the iPhone in to an Apple sandbox account, log in to a staging test account and check that both prices show.",
-          "covers": [
-            "sandbox-product-and-environment-setup"
-          ]
-        },
-        {
-          "id": "your-monthly",
-          "title": "Buy monthly, then cancel",
-          "steps": "Buy the monthly plan, let it renew once, cancel it and let it run out. Premium should stay until the paid time ends, then stop.",
-          "covers": [
-            "premium-sandbox-monthly",
-            "premium-sandbox-renewal-and-expiration",
-            "premium-manage-and-independent-admin-grants"
-          ]
-        },
-        {
-          "id": "your-lifetime",
-          "title": "Buy lifetime, then restore",
-          "steps": "Buy lifetime on a second test account. Delete the app, install it again and tap Restore. Then log in to a different account: Restore must not give it Premium.",
-          "covers": [
-            "premium-sandbox-lifetime",
-            "premium-sandbox-restore-reinstall",
-            "premium-sandbox-account-ownership"
-          ]
-        },
-        {
-          "id": "your-refund",
-          "title": "Refund and pause",
-          "steps": "Ask for a sandbox refund and check that Premium stops. In Admin, pause a member and resume them: access should stop, then return.",
-          "covers": [
-            "premium-sandbox-refund-and-grant-overlap",
-            "sandbox-suspended-pro"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "On launch day, in production",
-      "items": [
         {
           "id": "your-launch-switches",
-          "title": "Turn Premium on",
-          "steps": "In production Admin, Settings, Premium: set Founding members to Giving first, then set Premium to Launched. Check one early account shows as a founding member.",
+          "title": "Turn on Premium and chat",
+          "steps": "Once 1.46 is live in the App Store, and before December 31: in production Admin, Premium, set Founding members to Giving first, then set Premium to Launched. Check one early account shows as a founding member. In Community, Chat, turn on text if you want typed chat for everyone (it is emojis only in production now).",
           "covers": [
             "founding-members-on"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Later: games not in rotation yet (not needed for 1.46)",
+      "later": true,
+      "items": [
+        {
+          "id": "your-red-light",
+          "title": "Red Light Green Light",
+          "steps": "Play a square against the computer. Get caught once and finish once. Judge the walk, the monster waking (its shadow and rumble) and the escape at the finish.",
+          "covers": [
+            "redlight-walk",
+            "redlight-finish",
+            "redlight-finish-escape-animation",
+            "redlight-silent-no-shadow",
+            "redlight-wake-shadow-strength"
+          ]
+        },
+        {
+          "id": "your-treasure-keys",
+          "title": "Treasure Keys",
+          "steps": "Play until a chest opens. Judge the key going into the lock, the jam on a wrong key, the prize and the colours.",
+          "covers": [
+            "treasure-key-insertion",
+            "treasure-remove-idle-characters",
+            "review-treasure-colours",
+            "treasure-final",
+            "treasure-attempt"
+          ]
+        },
+        {
+          "id": "your-minus-one",
+          "title": "Minus One",
+          "steps": "Play a square. Check it is clear that you each play the computer, and that throwing and then keeping a hand makes sense without help.",
+          "covers": [
+            "minusone-computer-opponent",
+            "minusone-rounds"
+          ]
+        },
+        {
+          "id": "your-block-drop",
+          "title": "Block Drop battle",
+          "steps": "Play a full square. Judge the row of five controls (Hold, left, turn, right, Drop), the board size, 3 pieces a turn, and the two junk rows (three gaps in each) you send for each cleared line.",
+          "covers": [
+            "block-drop-battle-tuned",
+            "block-drop-larger-board",
+            "block-drop-larger-opponent-board",
+            "block-drop-double-junk",
+            "block-drop-hold-piece",
+            "block-drop-controls-row",
+            "block-drop-junk-gaps"
+          ]
+        },
+        {
+          "id": "your-mystery-face",
+          "title": "Mystery Face",
+          "steps": "Ask a few questions, then guess. Judge the illustrated questions and whether the faces are big enough to tell apart.",
+          "covers": [
+            "mystery-face-question-board",
+            "mystery-face-explicit-guesses",
+            "mystery-face-question-illustrations",
+            "mystery-face-skin-colours",
+            "mystery-face-question-moment"
+          ]
+        },
+        {
+          "id": "your-blocks",
+          "title": "Blocks",
+          "steps": "Place a few shapes. Judge the preview under your finger, the white empty cells and the green highlight before a clear.",
+          "covers": [
+            "blocks-filled-anchor-preview",
+            "blocks-white-empty-cells",
+            "blocks-whole-green-clear-preview",
+            "blocks-six-board"
+          ]
+        },
+        {
+          "id": "your-chase-around",
+          "title": "Chase Around",
+          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards and the look are what you pictured.",
+          "covers": [
+            "circle-chase-new-game",
+            "chase-around-rename"
+          ]
+        },
+        {
+          "id": "your-drop-a-pin",
+          "title": "Drop a Pin",
+          "steps": "Play a few squares. This is your photo game, so judge the photos, how easy the map is to pinch and tap on the iPhone, and whether 500 miles and 5 guesses feel right. Try points mode once from Admin.",
+          "covers": [
+            "drop-a-pin-new-game",
+            "drop-a-pin-points-mode"
+          ]
+        },
+        {
+          "id": "your-touch-controls",
+          "title": "Wall Race and Word Tiles",
+          "steps": "On the iPhone, place a wall in Wall Race (tap, slide, Place wall). In Word Tiles, pick up and place tiles. The board should not jump or shake.",
+          "covers": [
+            "wall-race-wall-confirm",
+            "wall-race-step-confirm",
+            "wtiles-board-steady"
+          ]
+        },
+        {
+          "id": "your-squad-beam",
+          "title": "Squad Up and Beam Down",
+          "steps": "Test play a square of each from Admin, Games. Judge whether each feels like its own game, and whether the growing squads and the growing wheel are fun.",
+          "covers": [
+            "squad-up-new-game",
+            "beam-down-new-game"
+          ]
+        },
+        {
+          "id": "your-pizza-chef",
+          "title": "Pizza Chef",
+          "steps": "Cut a few pizzas in Test play. Judge the chef's speed, how easy it is to aim an even slice, the points, and whether 8 slices is the right default (4, 6 and 12 are on its admin page).",
+          "covers": [
+            "pizza-chef-new-game"
+          ]
+        },
+        {
+          "id": "your-eye-games",
+          "title": "The ten new judge-by-eye games",
+          "steps": "In Admin, Games, open each one and tap Test play. Say which feel too easy, too hard or not fun: Safety Net, Croc Bite, Full House, Tippy Tray, Ramp Up, Lumberjack, Leftover Pizza, Patio Job, Marching Band, Bird Song.",
+          "covers": [
+            "eye-games-play",
+            "eye-games-fairness",
+            "croc-bite-level-jaw"
+          ]
+        },
+        {
+          "id": "your-hippo-lunge",
+          "title": "Hippo Gobble",
+          "steps": "Test play it from its admin page. Tap when food drifts in front of the hippo. Judge whether the lunge feels right and the lane is wide enough.",
+          "covers": [
+            "hippo-straight-lunge"
+          ]
+        },
+        {
+          "id": "your-split-it-hold",
+          "title": "Split It",
+          "steps": "Let your finger slide off the glass in the middle of a hold: it should count as your try. A quick tap by mistake should not.",
+          "covers": [
+            "pint-cut-short-counts",
+            "pint-misclick-no-try"
           ]
         }
       ]
@@ -413,6 +455,12 @@
     {
       "title": "New and updated mini-games",
       "items": [
+        {
+          "id": "croc-bite-level-jaw",
+          "title": "Croc Bite: the bottom jaw stays level",
+          "steps": "In Admin, All games, open Croc Bite and tap Test play. The croc's bottom jaw stays level with the ground and only the top jaw opens. After you guess, your angle and the real one are both measured up from the bottom jaw.",
+          "who": "you"
+        },
         {
           "id": "eye-games-play",
           "title": "Ten new mini-games: play each one",
@@ -626,6 +674,12 @@
           "id": "mystery-face-skin-colours",
           "title": "Mystery Face · pink, blue, green and yellow faces",
           "steps": "Open Mystery Face. Every face is pink, blue, green or yellow, easy to tell apart at a glance on the grid and the board tile. Ask a question, Skin colour, and check the four choices match the faces.",
+          "who": "you"
+        },
+        {
+          "id": "mystery-face-question-moment",
+          "title": "Mystery Face · asking and answering is an event",
+          "steps": "Ask a question. Your X or O says it in a speech bubble, the mystery card thinks, YES! or NO! stamps down, then the faces it rules out are crossed out and fold one by one while the count drops. Guess a face, wrong and right: a right guess turns the mystery card over. Watch the computer ask one too. The whole thing takes about 5 seconds: say if that drags after a few turns.",
           "who": "you"
         },
         {
@@ -977,6 +1031,47 @@
             "On its admin page, set Slices to 4, 6 and 12 and try each."
           ],
           "who": "you"
+        },
+        {
+          "id": "pool-soccer-first-kick-shut",
+          "title": "Pool Soccer: nobody can win on their first kick",
+          "steps": [
+            "In Admin, Games, Pool Soccer, tap Test play. On your first kick both goals are boarded up with black and white boards, and a ball hit at one bounces back.",
+            "The computer's first kick is the same.",
+            "From each player's second kick the boards are gone and a goal wins the square as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Played 600 squares at each computer level with no first-kick win by either player, searched 160 positions a level for a scoring first kick and found none, and looked at the boards in the game."
+          }
+        },
+        {
+          "id": "hippo-straight-lunge",
+          "title": "Hippo Gobble: tap to lunge straight ahead",
+          "steps": [
+            "In Admin, Games, Hippo Gobble, tap Test play, then Go.",
+            "Tap anywhere, at the sides too: the hippo always shoots straight ahead and eats everything in the lane in front of it.",
+            "A piece of the other color in the lane is bitten too and puts one of yours back in the pond.",
+            "Judge the lunge's speed, how wide the lane is and how soon you can lunge again. All are settings on its admin page."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "drop-a-pin-computer-on-land",
+          "title": "Drop a Pin: the computer only guesses on land",
+          "steps": [
+            "Play Drop a Pin against the computer.",
+            "Every pin it drops is on land where people live, never in the sea.",
+            "Zoom the map: small islands such as Hawaii and Réunion are drawn."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "A test drops hundreds of the computer's pins in both modes and at every level and holds each to land the map draws; 150 first guesses looked at on a map; the map looked at on a 390x844 screen."
+          }
         }
       ]
     },
@@ -1159,7 +1254,7 @@
         {
           "id": "live-app-updates",
           "title": "The app updates itself from the web",
-          "steps": "Build the staging app with the live-update key in place (npm run live:key once, then npm run ios:update -- staging). After the next staging deploy, open the app for half a minute, close it from the app switcher and open it again. Report a problem should show the new build at its foot, your login, settings and games should still be there, and a walkthrough film should still play. Then start a match, put the app away and come back: it must not restart in the middle of the match.",
+          "steps": "Build the staging app (npm run ios:update -- staging; its signing keys are already made). After the next staging deploy, open the app for half a minute, close it from the app switcher and open it again. Report a problem should show the new build at its foot, your login, settings and games should still be there, and a walkthrough film should still play. Then start a match, put the app away and come back: it must not restart in the middle of the match.",
           "who": "you"
         },
         {
@@ -1449,6 +1544,12 @@
           "id": "weekly-vote-tap-hint",
           "title": "Weekly Vote first-time tap hint",
           "steps": "On a device that has never flipped a vote card (a fresh install, or a new browser profile on staging), open Weekly Vote with an open ballot. A drawn finger taps over the first card and covers no game name. Flip any card: the finger goes at once. Close and reopen Weekly Vote, and restart the app: it never comes back. On another fresh device, a Playtest started from a card also ends it.",
+          "who": "you"
+        },
+        {
+          "id": "weekly-vote-back-fits",
+          "title": "Weekly Vote card back fits with Playtest",
+          "steps": "Open Weekly Vote with an open ballot and flip each of the four cards. The back opens across both cards: the game name, the whole description, the luck to skill meter and Playtest all show, and Playtest covers no words. Flip it back and Vote is where it was.",
           "who": "you"
         },
         {
@@ -1948,6 +2049,28 @@
             "status": "checked",
             "on": "2026-12-22",
             "how": "Eleven searches were run in a real browser, one or more of each kind. Each opened the right page, and the ones aimed at a setting, card or text field had it in view."
+          }
+        },
+        {
+          "id": "templates-list-scrolls",
+          "title": "Game templates · clear there are more to scroll to",
+          "steps": "With more than three templates saved, open Mini-games on a setup screen. Half of the fourth template shows, with a label saying how many more there are. Drag the list or tap the label to reach the rest. Pick one lower down and the list stays where it was.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "Nine, four and three made-up templates in a real browser at 390, 360 and 320 px wide: the label, its count, a tap on it, a touch drag, the end of the list and picking a lower template."
+          }
+        },
+        {
+          "id": "templates-picked-count",
+          "title": "Game templates · the picked one shows its number of games",
+          "steps": "Pick a template. Its number of games reads in white at the right of the black row.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-22",
+            "how": "A picked template looked at in a real browser at 390 px wide, and its text colour read from the page."
           }
         }
       ]

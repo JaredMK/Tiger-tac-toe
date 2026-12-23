@@ -8,7 +8,9 @@
 // slowed by the pitch, until everything rests (or PS.cap steps). The goals are gaps in the end walls for the ball
 // alone (a disc bounces off the goal line as off a wall): a ball wholly over a goal line scores for the side attacking
 // that goal, whoever flicked (an own goal counts for the other side). After a goal that does not take the square the
-// discs and the ball go back to the kick-off and the turn passes. First to `goals` takes the square. `maxTurns` turns
+// discs and the ball go back to the kick-off and the turn passes. Both goals are SHUT for each player's own first
+// flick in the square (psShut, December 2026, Jared: no first kick may win): the ball bounces off a shut goal line as
+// off a wall, so that flick never scores, for either side. First to `goals` takes the square. `maxTurns` turns
 // each from a kick-off with no goal end it: the side ahead on goals takes it, level is a draw (the square resets).
 // The motion is worked out in fixed steps (PS.hz a second) of plain arithmetic (+ - * / and sqrt; the flick's
 // direction by dsin/dcos below, never Math.sin), so it is the same to the last bit on every phone and the server:
@@ -55,10 +57,14 @@ export function psKickoff(n) {
   const f = PS_FORM[n] || PS_FORM[5];
   return { pcs: f.map(q => [q[0], q[1]]).concat(f.map(q => [q[0], PS.h - q[1]])), ball: [PS.w / 2, PS.h / 2] };
 }
+// Whether p's next flick finds the goals shut: their first in this square (`n`, never reset by a goal).
+export const psShut = (mini, p) => !(mini.n && mini.n[p] > 0);
 export const psSide = (c, i) => (i < c.pieces ? 'X' : 'O');
 export const psIndex = (c, p, k) => (p === 'X' ? k : c.pieces + k);
+// The settings with the goals as p's next flick finds them (`shut`: psRun's).
+export const psCfgFor = (mini, p) => { const c = psCfg(mini); if (psShut(mini, p)) c.shut = true; return c; };
 // One flick played out from the places `pcs` (every disc, X's first) and `ball`: disc `idx` leaves at angle `a`
-// (tenths of a degree) and power `p`. Returns the places after ({ pcs, ball }, to 1/100), `goal` (the side that
+// (tenths of a degree) and power `p`; `c.shut`: the goals are walls for the ball too. Returns the places after ({ pcs, ball }, to 1/100), `goal` (the side that
 // scored, or null), `steps`, and with `rec`: `frames` (every second step: the places of every disc then the ball,
 // flat) and `ev` (what was struck: [step, kind, speed, x, y], kind 'k' a disc on the ball, 'c' two discs, 'w' a wall,
 // 'p' a post, 'g' the goal), for the view and the sounds.
@@ -99,7 +105,7 @@ export function psRun(c, pcs, ball, idx, a, p, rec) {
       const ri = r[i];
       if (x[i] < ri) { x[i] = ri; if (vx[i] < 0) { note(s, 'w', -vx[i], 0, y[i]); vx[i] = -vx[i] * PS.eWall; } }
       else if (x[i] > W - ri) { x[i] = W - ri; if (vx[i] > 0) { note(s, 'w', vx[i], W, y[i]); vx[i] = -vx[i] * PS.eWall; } }
-      const mouth = i === n && x[i] > mid - half && x[i] < mid + half;
+      const mouth = i === n && !c.shut && x[i] > mid - half && x[i] < mid + half;
       if (!mouth) {
         if (y[i] < ri) { y[i] = ri; if (vy[i] < 0) { note(s, 'w', -vy[i], x[i], 0); vy[i] = -vy[i] * PS.eWall; } }
         else if (y[i] > H - ri) { y[i] = H - ri; if (vy[i] > 0) { note(s, 'w', vy[i], x[i], H); vy[i] = -vy[i] * PS.eWall; } }
@@ -133,12 +139,13 @@ export function create(type, rng) {
 export const psOk = (m, c) => !!m && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).length === 3 && Number.isInteger(m.k) && Number.isInteger(m.a) && Number.isInteger(m.p)
   && m.k >= 0 && m.k < c.pieces && m.a >= 0 && m.a < 3600 && m.p >= 1 && m.p <= 100;
 export function apply(mini, p, m, rng, idx) {
-  const c = psCfg(mini);
+  const c = psCfgFor(mini, p);
   if (!psOk(m, c) || mini.pcs.length !== 2 * c.pieces) return { ok: false, reason: 'bad' };
   const q = other(p), was = { pcs: mini.pcs.map(v => v.slice()), ball: mini.ball.slice() }, from = { X: mini.goals.X, O: mini.goals.O };
   const r = psRun(c, mini.pcs, mini.ball, psIndex(c, p, m.k), m.a, m.p, false);
   mini.pcs = r.pcs; mini.ball = r.ball; mini.n[p]++; mini.ko[p]++;
   mini.last = { by: p, k: m.k, a: m.a, p: m.p, was, goal: r.goal, from, steps: r.steps };
+  if (c.shut) mini.last.shut = true;
   if (r.goal) {
     mini.goals[r.goal]++;
     if (mini.goals[r.goal] >= c.goals) return r.goal === p ? { ok: true, outcome: 'win', note: 'goal' } : { ok: true, outcome: 'win', winner: q, note: 'gift' };
@@ -169,6 +176,7 @@ export function randomMove(mini, p, rng, from, empties) {
 export function moveFlash(m, p, range, bjFrom, mini, flash) {
   const c = psCfg(mini);
   flash.ps = Object.assign(JSON.parse(JSON.stringify(mini.last)), { to: { X: mini.goals.X, O: mini.goals.O }, cfg: { pieces: c.pieces, friction: c.friction, power: c.power, rp: c.rp, rb: c.rb, gw: c.gw } });
+  if (mini.last.shut) flash.ps.cfg.shut = true;
 }
 // A flick, played (ms from the move): the wind-up, the roll (its steps in real time), then a goal's celebration.
 export const psMs = s => PST.pre + s.steps / PS.hz * 1000;

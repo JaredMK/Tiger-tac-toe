@@ -30,3 +30,9 @@ test('an item off the short list says how it was checked', () => {
   }
   for (const i of items) if (i.who) assert.ok(['you', 'claude'].includes(i.who), i.id);
 });
+
+test('games not in rotation yet stay in one later group, at the end of the short list', () => {
+  const later = data.short.filter(g => g.later);
+  assert.equal(later.length, 1);
+  assert.equal(data.short.at(-1), later[0]);
+});

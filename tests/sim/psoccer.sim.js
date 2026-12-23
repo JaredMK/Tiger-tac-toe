@@ -4,14 +4,14 @@
 // The computer against itself on tests/sim/duel.js (the targets: a median of 3 to 6 turns each, the first mover 45 to
 // 60% of the decided squares). December 2026, the defaults (one goal wins, 5 discs a side, a goal 36 wide, 12 turns
 // each before the square is called off):
-//   Normal v Normal, 1,000 squares: 4.7 turns each (median 4.5), the first mover 46% of the decided, draws 6%
-//     (a goal 30 wide with 10 turns: 5.0 turns, 45%, draws 20%; 34 wide, 12 turns: 4.8, 47%, draws 8%)
-//   3 discs a side: 4.2 turns (median 3.5), 43%, draws 5%; 4 discs: 4.9 (median 4.5), 45%, draws 8%
-//   2 goals to win: 11 turns each, 49%, draws 12% (one goal is the default for that)
-//   Easy v Easy: 5.9 turns (median 5.5), 44%, draws 31% (it often fails to score in 12 turns)
-//   Hard v Hard: 4.7 turns (median 4), the first mover 40%: the kick-off's first flick cannot score and opens the
-//     pitch for the reply; Hard (first) beats Normal 67%, Normal (first) beats Hard 23%; Normal (first) beats Easy 79%
-// The first flick of a kick-off never scores (the formation: tests/games/psoccer.test.js; here a denser sample).
+// Figures with both goals shut for each player's first flick (22 December 2026):
+//   Normal v Normal, 1,000 squares: 5.1 turns each (median 4.5), the first mover 51% of the decided, draws 6%
+//   3 discs a side: 4.6 turns (median 4), 47%, draws 6%; 4 discs: 4.9 (median 4.5), 47%, draws 9%
+//   2 goals to win: 11.8 turns each, 50%, draws 12% (one goal is the default for that)
+//   Easy v Easy: 6.1 turns (median 5.5), 49%, draws 30% (it often fails to score in 12 turns)
+//   Hard v Hard: 4.8 turns (median 4), the first mover 41%; Hard (first) beats Normal 69%, Normal (first) beats Hard
+//     27%; Normal (first) beats Easy 80%
+// Before it the second player could win on their first flick, and the first mover took 46% (Normal v Normal).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');

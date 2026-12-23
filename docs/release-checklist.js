@@ -44,7 +44,7 @@ function element(tag, text, className) {
 
 function renderProgress() {
   let total = 0, done = 0;
-  for (const { section, short, optional, title, items, counter } of rows) {
+  for (const { section, short, optional, later, title, items, counter } of rows) {
     const selected = short !== showAll && (!optional || tracks.has(title));
     let groupDone = 0;
     for (const item of items) {
@@ -56,8 +56,9 @@ function renderProgress() {
       if (input.checked) groupDone++;
     }
     counter.textContent = `${groupDone}/${items.length}`;
-    section.hidden = !selected || (byId('remaining').checked && groupDone === items.length);
-    if (selected) {
+    section.hidden = !selected || (byId('remaining').checked && (later || groupDone === items.length));
+    // A later group is on show but is not part of this release's count.
+    if (selected && !later) {
       total += items.length;
       done += groupDone;
     }
@@ -102,7 +103,7 @@ function addItem(list, { id, title, steps, platform, url, covers = [], verified 
   return { id, row, input, covers };
 }
 
-function addGroup({ title, optional, items }, first, short = false) {
+function addGroup({ title, optional, later, items }, first, short = false) {
   const section = element('details', '', 'group');
   section.open = first || (optional && tracks.has(title));
   const summary = element('summary');
@@ -111,7 +112,7 @@ function addGroup({ title, optional, items }, first, short = false) {
   const list = element('ul');
   section.append(summary, list);
   groups.append(section);
-  rows.push({ section, title, optional, short, counter, items: items.map(item => addItem(list, item, short)) });
+  rows.push({ section, title, optional, later, short, counter, items: items.map(item => addItem(list, item, short)) });
   if (!optional) return;
   const toggle = element('input');
   toggle.type = 'checkbox';

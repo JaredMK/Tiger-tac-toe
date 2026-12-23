@@ -1,9 +1,9 @@
 // Hippo Gobble: the rules (pure: no page, no clock; the server runs the same code).
-// December 2026 rework (`v: 2`), closer to the board game: the hippo no longer swims. It sits at the mover's side of
-// the pond (the bottom bank, its head pointing in) and a tap makes it LUNGE: its head shoots out `reach` units and its
-// jaws snap shut on everything in a wide bite zone (`bite` across) at that spot; then it draws back, and it cannot
-// lunge again until `cooldown` ms after the tap. Where the tap was aims the lunge a little: the bite lands up to
-// `aim` units to either side of straight ahead (0: straight ahead only); the hippo itself never moves.
+// `v: 3` (22 December 2026, Jared's ask: as in the board game, the player only picks WHEN): the hippo sits at the
+// mover's side of the pond (the bottom bank, its head pointing in) and a tap, wherever it lands, makes it LUNGE
+// straight ahead: its head shoots out `reach` units and its jaws snap shut on everything right in front of it, the
+// whole lane `bite` across from the bank to as far as it reached (hippoLane); then it draws back, and it cannot lunge
+// again until `cooldown` ms after the tap. There is no aim: neither the tap's place nor the hippo ever moves it.
 // Each player has `balls` pieces of food of their own mark to eat (X's red, O's yellow). A move is ONE round, played
 // in real time on the mover's phone: the mover's food still to eat and food of the OTHER mark bounce about the whole
 // pond. Food of the mover's own mark caught in a bite is eaten, for good (`mini.ate[p]`: the next round has that many
@@ -16,25 +16,24 @@
 // eat). Equal turns (`even`, race only): a player who clears their pond having played a round more than the other
 // does not take the square yet: the other player has one round to answer; clearing theirs too is a draw (the square
 // resets), else the square is the first's.
-// A round is worked out here in fixed steps of whole-number arithmetic (HIP.hz a second; a square root where a bite
-// lands, the same to the last bit everywhere), so the same inputs give the same round on every phone and the server:
-// the phone sends its lunges (the log: [step, aim] for each one), with what it says came of it, and the server plays
+// A round is worked out here in fixed steps of whole-number arithmetic (HIP.hz a second), so the same inputs give the
+// same round on every phone and the server: the phone sends its lunges (the log: [step, 0] for each one), with what it says came of it, and the server plays
 // it through again and takes the result only when it is the same (hippoCheck; core/verify.js holds the round to the
 // time the turn has lasted). A round's food comes from the square's public seed, the player and the number of their
 // round. The food bounces off the pond's banks and passes over one another.
-// A square dealt before the rework (the hippo that swam to the finger: now Shark Snack, games/shark) is dealt again
-// as the record is read (`stale`, core/records.js).
+// A square dealt before (`v: 2`, a lunge aimed by the tap at a round bite at its far end; none, the hippo that swam to
+// the finger, now Shark Snack, games/shark) is dealt again as the record is read (`stale`, core/records.js).
 import { makeRng, needRng } from '../../core/random.js';
 import { tune } from '../../core/tune.js';
 import { fingLog, fingUnlog } from '../shared/finger.js';
 
 // W, H: the scene (units); floor: the pond ends here (the hippo's bank below it); px, py: the hippo's neck, the
-// point its head swings out from; rest: its mouth at rest, this far out from the neck; Q: whole-number parts of a
-// unit; ball: a piece's radius; aims: an aim is a whole number 0..2*aims (aims: straight ahead); hold: steps the jaws
-// stay shut on a bite; back: steps the head takes to draw back; end: a live round's last moment on show, ms, by how
-// it ended; rep: someone else's round replays this many times faster, and no longer than replayMax ms; pre: the beat
+// point its head shoots out from; rest: its mouth at rest, this far out from the neck; Q: whole-number parts of a
+// unit; ball: a piece's radius; lip: how far past the mouth the
+// jaws close; hold: steps they stay shut on a bite; back: steps the head takes to draw back; end: a live round's last
+// moment on show, ms, by how it ended; rep: someone else's round replays this many times faster, and no longer than replayMax ms; pre: the beat
 // before it; slackSteps: steps past the time a round may claim.
-export const HIP = { hz: 60, W: 100, H: 110, floor: 95, px: 50, py: 107, rest: 15, Q: 100, ball: 3.2, aims: 20, hold: 5, back: 9, rep: 2, replayMax: 9000, pre: 300, end: { won: 900, time: 500, stop: 300 }, slackSteps: 4 };
+export const HIP = { hz: 60, W: 100, H: 110, floor: 95, px: 50, py: 107, rest: 15, Q: 100, ball: 3.2, lip: 5, hold: 5, back: 9, rep: 2, replayMax: 9000, pre: 300, end: { won: 900, time: 500, stop: 300 }, slackSteps: 4 };
 export const HIP_ENDS = ['won', 'time', 'stop'];
 const other = p => (p === 'X' ? 'O' : 'X');
 const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
@@ -42,36 +41,28 @@ export function hippoCfg(mini) {
   const t = tune(mini), boards = t.boards === 'shared' ? 'shared' : 'race';
   const hand = s => ({ react: Math.max(1, Math.round(num(t['aiReact' + s], 260) * HIP.hz / 1000)), err: Math.max(0, num(t['aiErr' + s], 90)) * HIP.hz / 1000, care: Math.max(0, Math.min(100, num(t['aiCare' + s], 75))) / 100 });
   const reach = Math.max(25, Math.min(90, num(t.reach, 52)));
-  return { balls: Math.max(1, Math.round(num(t.balls, 12))), hazards: Math.max(0, Math.round(num(t.hazards, 12))), speed: Math.max(4, num(t.speed, 24)), reach, bite: Math.max(6, num(t.bite, 28)), aim: Math.max(0, Math.min(reach * 0.9, num(t.aim, 34))),
-    lunge: Math.max(30, num(t.lunge, 130)), cooldown: Math.max(200, num(t.cooldown, 900)), secs: Math.max(3, num(t.secs, 8)),
+  return { balls: Math.max(1, Math.round(num(t.balls, 12))), hazards: Math.max(0, Math.round(num(t.hazards, 6))), speed: Math.max(4, num(t.speed, 24)), reach, bite: Math.max(6, num(t.bite, 24)),
+    lunge: Math.max(30, num(t.lunge, 130)), cooldown: Math.max(200, num(t.cooldown, 600)), secs: Math.max(3, num(t.secs, 8)),
     penalty: Math.max(0, Math.min(3, Math.round(num(t.penalty, 1)))), boards, even: t.even === 'on' && boards === 'race', ai: { easy: hand('Easy'), normal: hand(''), hard: hand('Hard') } };
 }
 export const hippoMaxSteps = c => Math.round(c.secs * HIP.hz);
-export function create(type, rng) { return { type, v: 2, seed: Math.floor(needRng(rng)() * 1e9), ate: { X: 0, O: 0 }, n: { X: 0, O: 0 }, final: null, last: null }; }
-export const stale = mini => mini.v !== 2;                         // (a square from before the rework: dealt again, core/records.js)
+export function create(type, rng) { return { type, v: 3, seed: Math.floor(needRng(rng)() * 1e9), ate: { X: 0, O: 0 }, n: { X: 0, O: 0 }, final: null, last: null }; }
+export const stale = mini => mini.v !== 3;                         // (a square from before the straight lunge: dealt again, core/records.js)
 // How many of the other mark are in p's pond.
 export const hippoHazards = (mini, p, c) => { const cc = c || hippoCfg(mini); return cc.boards === 'shared' ? Math.max(0, cc.balls - mini.ate[other(p)]) : cc.hazards; };
 
 // ---- a round ----
-// Where a lunge aimed `v` (0..2*HIP.aims) lands: on the circle `reach` out from the neck, `aim` units to either side
-// at most (whole parts of a unit; one square root).
-export function hippoBite(c, v) {
-  const Q = HIP.Q, a = Math.max(0, Math.min(2 * HIP.aims, Math.round(v))), dx = Math.round((a - HIP.aims) * c.aim * Q / HIP.aims), r = Math.round(c.reach * Q);
-  return [HIP.px * Q + dx, HIP.py * Q - Math.round(Math.sqrt(Math.max(0, r * r - dx * dx)))];
-}
-// The aim that sends the bite towards a place in the scene (units): the lunge points at it, held to the sides it can
-// reach; a place level with the hippo or below it: straight ahead.
-export function hippoAim(c, x, y) {
-  const dx = x - HIP.px, dy = HIP.py - y;
-  if (!(dy > 2) || !(c.aim > 0)) return HIP.aims;
-  const side = dx * c.reach / Math.sqrt(dx * dx + dy * dy);
-  return Math.max(0, Math.min(2 * HIP.aims, HIP.aims + Math.round(side * HIP.aims / c.aim)));
+// What a lunge takes: everything whose middle is in the lane right in front of the hippo, in whole parts of a unit:
+// { x0, x1 } its sides, y the far end, by the mouth's place at full stretch (the lane runs back to the bank).
+export function hippoLane(c) {
+  const Q = HIP.Q, half = Math.round((c.bite / 2 + HIP.ball / 2) * Q), by = Math.round((HIP.py - c.reach) * Q);
+  return { x0: HIP.px * Q - half, x1: HIP.px * Q + half, y: by - HIP.lip * Q, by };
 }
 const DIRS = [[-0.6, -0.8], [0.6, -0.8], [-0.92, -0.39], [0.92, -0.39], [-0.28, -0.96], [0.28, -0.96]];   // the ways a piece put back leaves the mouth, in turn
 // Its start: p's food still to eat (k 0) and the other mark's (k 1) at drawn places all over the pond, each with a
 // drawn heading and a speed within a fifth of the setting. The hippo at rest, ready.
 export function hippoStart(mini, p) {
-  const c = hippoCfg(mini), Q = HIP.Q, r = makeRng(`hippo2:${mini.seed}:${p}:${mini.n[p]}`), rad = Math.round(HIP.ball * Q), W = HIP.W * Q, F = HIP.floor * Q;
+  const c = hippoCfg(mini), Q = HIP.Q, r = makeRng(`hippo3:${mini.seed}:${p}:${mini.n[p]}`), rad = Math.round(HIP.ball * Q), W = HIP.W * Q, F = HIP.floor * Q;
   const left = Math.max(0, c.balls - mini.ate[p]), haz = hippoHazards(mini, p, c), balls = [];
   for (let i = 0; i < left + haz; i++) {
     const x = rad + Math.floor(r() * (W - 2 * rad)), y = rad + Math.floor(r() * (F - 2 * rad));
@@ -83,16 +74,16 @@ export function hippoStart(mini, p) {
   }
   const out = Math.max(2, Math.round(c.lunge * HIP.hz / 1000));
   return { c, p, n: 0, max: hippoMaxSteps(c), balls, ate: mini.ate[p], from: mini.ate[p], got: 0, spat: 0, bites: 0, lunges: 0, L: null, cool: 0, end: left ? null : 'won', ev: [],
-    out, cd: Math.max(out + HIP.hold + HIP.back, Math.round(c.cooldown * HIP.hz / 1000)), R: Math.round((c.bite / 2 + HIP.ball / 2) * Q), sv: Math.max(1, Math.round(c.speed * Q / HIP.hz)), rad, W, F };
+    out, cd: Math.max(out + HIP.hold + HIP.back, Math.round(c.cooldown * HIP.hz / 1000)), lane: hippoLane(c), sv: Math.max(1, Math.round(c.speed * Q / HIP.hz)), rad, W, F };
 }
 export const hippoReady = sim => !sim.end && !sim.L && sim.cool <= 0;   // it may lunge now
-// One step: `v` (an aim, or null) is a tap made at this step: a lunge, if the hippo is ready (else nothing). sim.ev:
+// One step: `v` (0, or null for none) is a tap made at this step: a lunge, if the hippo is ready (else nothing). sim.ev:
 // what happened this step ([kind, piece]: 'lunge', then at the snap 'eat', 'bite', 'spit' or 'miss'), for the drawing
-// and the sounds. sim.L: the lunge under way { n0: the step it began, v, bx, by: where it bites, hit: caught anything }.
+// and the sounds. sim.L: the lunge under way { n0: the step it began, hit: how many it caught }.
 export function hippoStep(sim, v) {
   sim.ev = [];
   if (sim.end) return sim;
-  if (v != null && hippoReady(sim)) { const [bx, by] = hippoBite(sim.c, v); sim.L = { n0: sim.n, v: Math.max(0, Math.min(2 * HIP.aims, Math.round(v))), bx, by, hit: 0 }; sim.cool = sim.cd; sim.lunges += 1; sim.ev.push(['lunge', -1]); }
+  if (v != null && hippoReady(sim)) { sim.L = { n0: sim.n, hit: 0 }; sim.cool = sim.cd; sim.lunges += 1; sim.ev.push(['lunge', -1]); }
   const lo = sim.rad, xh = sim.W - sim.rad, yh = sim.F - sim.rad;
   for (const b of sim.balls) {
     if (!b.on) continue;
@@ -104,18 +95,18 @@ export function hippoStep(sim, v) {
   if (sim.cool > 0) sim.cool -= 1;
   const L = sim.L;
   if (L && sim.n - L.n0 === sim.out) {                             // the jaws snap: its own first (eaten), then the other mark's (each a penalty)
-    const R2 = sim.R * sim.R, count = sim.balls.length, wrong = [];
+    const Z = sim.lane, mx = HIP.px * HIP.Q, count = sim.balls.length, wrong = [];
     for (let i = 0; i < count; i++) {
       const b = sim.balls[i]; if (!b.on) continue;
-      const dx = b.x - L.bx, dy = b.y - L.by; if (dx * dx + dy * dy > R2) continue;
+      if (b.x < Z.x0 || b.x > Z.x1 || b.y < Z.y) continue;
       if (b.k === 0) { b.on = false; sim.ate += 1; sim.got += 1; L.hit += 1; sim.ev.push(['eat', i]); } else wrong.push(i);
     }
     for (const i of wrong) {
       const b = sim.balls[i]; sim.bites += 1; L.hit += 1; sim.ev.push(['bite', i]);
-      b.vy = -Math.abs(b.vy); if (b.x < L.bx) b.vx = -Math.abs(b.vx); else b.vx = Math.abs(b.vx);   // spat out: up the pond, away from the mouth
+      b.vy = -Math.abs(b.vy); b.y = Math.max(lo, Math.min(b.y, Z.by)); if (b.x < mx) b.vx = -Math.abs(b.vx); else b.vx = Math.abs(b.vx);   // spat out from the far end of the lunge: on up the pond, away from the mouth
       for (let j = 0; j < sim.c.penalty && sim.ate > 0; j++) {       // one of its own goes back into the pond, out of the mouth
         const d = DIRS[sim.spat % DIRS.length]; sim.ate -= 1; sim.spat += 1;
-        sim.balls.push({ x: Math.max(lo, Math.min(xh, L.bx)), y: Math.max(lo, Math.min(yh, L.by)), vx: Math.round(d[0] * sim.sv) || 1, vy: Math.round(d[1] * sim.sv) || -1, k: 0, on: true });
+        sim.balls.push({ x: mx, y: Math.max(lo, Math.min(yh, Z.by)), vx: Math.round(d[0] * sim.sv) || 1, vy: Math.round(d[1] * sim.sv) || -1, k: 0, on: true });
         sim.ev.push(['spit', sim.balls.length - 1]);
       }
     }
@@ -131,12 +122,11 @@ export function hippoMouth(sim, t) {
   const Q = HIP.Q, L = sim.L, rx = HIP.px * Q, ry = (HIP.py - HIP.rest) * Q;
   if (!L || t == null) return [rx, ry, 0];
   const u = t <= sim.out ? Math.max(0, t / sim.out) : t <= sim.out + HIP.hold ? 1 : Math.max(0, 1 - (t - sim.out - HIP.hold) / HIP.back), k = t <= sim.out ? u * u * (3 - 2 * u) * 0.35 + u * 0.65 : u * u * (3 - 2 * u);
-  const nx = HIP.px * Q + (L.bx - HIP.px * Q) * HIP.rest / sim.c.reach, ny = HIP.py * Q + (L.by - HIP.py * Q) * HIP.rest / sim.c.reach;   // the mouth at rest, turned the lunge's way
-  return [nx + (L.bx - nx) * k, ny + (L.by - ny) * k, k];
+  return [rx, ry + (sim.lane.by - ry) * k, k];
 }
 export const hippoLog = fingLog;
-export const hippoUnlog = (str, steps) => fingUnlog(str, steps, 2 * HIP.aims);
-// A round played through from its inputs ([step, aim] pairs): the same steps the phone took.
+export const hippoUnlog = (str, steps) => fingUnlog(str, steps, 0);
+// A round played through from its inputs ([step, 0] pairs): the same steps the phone took.
 export function hippoReplay(mini, p, log, steps) {
   const sim = hippoStart(mini, p);
   let k = 0;
@@ -180,30 +170,32 @@ export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.hg = JSON.pa
 export function flashMs(f, winLen, won) { return (f.hg && !f.timeout ? HIP.pre + hippoMs(f.hg) + (HIP.end[f.hg.end] || 0) : 0) + 500 + (won ? 500 : 0); }
 
 // ---------- the computer: a hand on the hippo ----------
-// It stands in for a finger. While the hippo is ready it looks every `react` steps: for each way it could aim, it
-// counts the food that will be in the bite when the jaws snap, as it judges the moment (off by up to `err` steps:
-// its timing), its own mark for it and, when it NOTICES (`care`: the share of looks on which it does), the other
-// mark against it; it lunges at the best aim when that is worth a piece, else it waits and looks again.
+// It stands in for a finger. While the hippo is ready it looks every `react` steps: it counts the food that will be
+// right in front when the jaws snap, as it judges the moment (off by up to `err` steps: its timing), its own mark for
+// and, when it NOTICES (`care`: the share of looks on which it does), the other mark against, and lunges when that is
+// worth `HIP_AI.want` pieces, a little less for each look it has let go by (it does not wait for ever).
+export const HIP_AI = { want: 1.5, tire: 0.12, least: 0.6, bad: 1.2 };
 const fold = (v, lo, hi) => { const span = hi - lo; let u = (v - lo) % (2 * span); if (u < 0) u += 2 * span; return lo + (u > span ? 2 * span - u : u); };   // a piece's place after bouncing between two banks
 export function hippoHand(mini, level) { const c = hippoCfg(mini); return c.ai[level] || c.ai.normal; }
-function look(sim, rng, hand) {
-  const lo = sim.rad, xh = sim.W - sim.rad, yh = sim.F - sim.rad, sees = rng() < hand.care, k = sim.out + (rng() + rng() - 1) * hand.err, sure = sim.R * 0.86, s2 = sure * sure;
-  const at = sim.balls.filter(b => b.on).map(b => [fold(b.x + b.vx * k, lo, xh), fold(b.y + b.vy * k, lo, yh), b.k]);
-  let best = null, bs = 0.5;
-  for (let v = 0; v <= 2 * HIP.aims; v += 2) {
-    if (!(sim.c.aim > 0) && v !== HIP.aims) continue;
-    const [bx, by] = hippoBite(sim.c, v); let sc = 0;
-    for (const [x, y, kind] of at) { const dx = x - bx, dy = y - by; if (dx * dx + dy * dy <= s2) sc += kind === 0 ? 1 : sees ? -1.5 : 0; }
-    if (sc > bs + 1e-9 || (sc > 0.5 && Math.abs(sc - bs) < 1e-9 && rng() < 0.4)) { bs = sc; best = v; }
+function look(sim, rng, hand, waited) {
+  const lo = sim.rad, xh = sim.W - sim.rad, yh = sim.F - sim.rad, sees = rng() < hand.care, k = sim.out + (rng() + rng() - 1) * hand.err, Z = sim.lane;
+  let sc = 0;
+  for (const b of sim.balls) {
+    if (!b.on) continue;
+    const x = fold(b.x + b.vx * k, lo, xh), y = fold(b.y + b.vy * k, lo, yh);
+    if (x >= Z.x0 && x <= Z.x1 && y >= Z.y) sc += b.k === 0 ? 1 : sees ? -HIP_AI.bad : 0;
   }
-  return best;
+  return sc >= Math.max(HIP_AI.least, HIP_AI.want - HIP_AI.tire * waited);
 }
 export function hippoAi(mini, p, rng, hand) {
   const sim = hippoStart(mini, p), pairs = [];
-  let next = hand.react;
+  let next = hand.react, waited = 0;
   while (!sim.end) {
     let d = null;
-    if (hippoReady(sim) && sim.n >= next) { d = look(sim, rng, hand); next = sim.n + (d == null ? Math.max(1, Math.round(hand.react / 3)) : sim.cd + hand.react); if (d != null) pairs.push([sim.n, d]); }
+    if (hippoReady(sim) && sim.n >= next) {
+      if (look(sim, rng, hand, waited)) { d = 0; pairs.push([sim.n, 0]); waited = 0; next = sim.n + sim.cd + hand.react; }
+      else { waited += 1; next = sim.n + Math.max(1, Math.round(hand.react / 3)); }
+    }
     hippoStep(sim, d);
   }
   return { move: { log: hippoLog(pairs), steps: sim.n, end: sim.end, got: sim.ate }, sim };

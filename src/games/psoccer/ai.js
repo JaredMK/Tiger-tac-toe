@@ -9,10 +9,11 @@
 // its own keeper's place in front of its goal.
 // Easy: a handful of the candidates, a big error. Normal: all the plain ones. Hard: more powers and the wall shots,
 // and for its best few it looks at the other side's best plain reply (psThreat: a reply that scores costs it dear),
-// within the time it is given (ctx.until).
+// within the time it is given (ctx.until). Its own first flick, and the reply to it, are weighed with the goals shut
+// where they will be (psCfgFor).
 import { gaussOf } from '../../core/random.js';
 import { other } from '../../core/util.js';
-import { PS, psCfg, psIndex, psRun } from './rules.js';
+import { PS, psCfg, psCfgFor, psIndex, psRun } from './rules.js';
 
 const left = until => (typeof until === 'function' ? until() : Infinity);
 const RAD10 = 1800 / Math.PI;
@@ -45,7 +46,8 @@ export function psWorth(c, r, me) {
   return v;
 }
 // The other side's best plain reply from these places: true where one of them scores.
-export function psThreat(c, pcs, ball, me, until) {
+export function psThreat(c, pcs, ball, me, until) {                // (c: the settings as the other side's flick finds them)
+  if (c.shut) return false;
   const o = other(me);
   for (const m of psCands(c, pcs, ball, o, [100, 70], false)) {
     if (left(until) <= 0) return false;
@@ -59,7 +61,7 @@ export function needs(pm, p) {
 }
 const LV = { easy: ['aiAngEasy', 'aiPowEasy'], normal: ['aiAng', 'aiPow'], hard: ['aiAngHard', 'aiPowHard'] };
 export function best(pm, me, rng, style, ctx) {
-  const c = psCfg(pm), level = LV[(ctx && ctx.level)] ? ctx.level : 'normal', until = ctx && typeof ctx.until === 'function' ? ctx.until : null;
+  const c = psCfgFor(pm, me), co = psCfgFor(pm, other(me)), level = LV[(ctx && ctx.level)] ? ctx.level : 'normal', until = ctx && typeof ctx.until === 'function' ? ctx.until : null;
   const err = [Number(c.t[LV[level][0]]) || 0, Number(c.t[LV[level][1]]) || 0];
   let cands = psCands(c, pm.pcs, pm.ball, me, level === 'hard' ? [100, 85, 70, 55] : [100, 75, 50], level === 'hard');
   if (level === 'easy') { const few = []; for (let i = 0; i < 8 && cands.length; i++) few.push(cands.splice(Math.floor(rng() * cands.length), 1)[0]); cands = few; }
@@ -76,7 +78,7 @@ export function best(pm, me, rng, style, ctx) {
     let bv = -Infinity;
     for (const s of scored.slice(0, 6)) {
       if (left(until) <= 0) break;
-      const v = s.v - (psThreat(c, s.r.pcs, s.r.ball, me, until) ? 60 : 0);
+      const v = s.v - (psThreat(co, s.r.pcs, s.r.ball, me, until) ? 60 : 0);
       if (v > bv) { bv = v; pick = s; }
     }
   }
