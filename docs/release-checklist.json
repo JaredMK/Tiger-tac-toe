@@ -237,7 +237,8 @@
             "premium-perks-page",
             "premium-perks-profile-link",
             "premium-perks-wording",
-            "premium-free-wording"
+            "premium-free-wording",
+            "premium-features-back"
           ]
         },
         {
@@ -2383,7 +2384,7 @@
           "title": "Founding member offer for players without an account",
           "steps": [
             "In a private window on staging, not logged in, tap Play, leave the match and go to the main menu: a yellow Free Premium! card asks you to create an account by December 31.",
-            "See what you get opens the perks page with a Create account button. Done brings the card back.",
+            "See what you get opens the perks page with a Create account button. Back (top left) brings the card back.",
             "Create account opens the login screen, which says the same. Make an account: the Thank you! card shows on the main menu.",
             "Not now puts the card away for 3 days (it also comes back once on December 30 and once on December 31). After a couple of finished matches, the results ask too.",
             "It never shows to someone logged in, on a first visit, while Premium is Hidden, while founding members is Held, or from January 1."
@@ -2395,7 +2396,7 @@
           "title": "Thank-you card for founding members",
           "steps": [
             "Open the main menu signed in as a founding member (Premium is hidden, so as the admin for now): a big yellow Thank you! card with your name shows once.",
-            "See what you get opens the Your Premium page. Done goes back to the menu.",
+            "See what you get opens the Your Premium page. Back goes to the menu.",
             "Close and reopen the app: the card does not come back. Another founding account on the same phone gets its own.",
             "A guest, a first visit or a player with bought Premium never sees it."
           ],
@@ -2405,7 +2406,7 @@
           "id": "premium-perks-page",
           "title": "Page of everything Premium gets you",
           "steps": [
-            "Settings, Premium, See everything you get: four perks (customize X and O, vote, unreleased games, games that left). Done returns to Settings.",
+            "Settings, Premium, See everything you get: four perks (customize X and O, vote, unreleased games, games that left). Back returns to Settings.",
             "As a player without Premium it is titled Go Premium and has a Go premium button that opens the prices.",
             "On the smallest iPhone the list scrolls and no text is cut."
           ],
@@ -2438,11 +2439,19 @@
           }
         },
         {
+          "id": "premium-features-back",
+          "title": "Premium features has the same back button as the other profile pages",
+          "steps": [
+            "On your profile open Friends, Stats, Your look and Premium features in turn: each has a Profile button with an arrow at the top left, and it returns to your profile."
+          ],
+          "who": "you"
+        },
+        {
           "id": "premium-perks-profile-link",
           "title": "Premium features button on your profile",
           "steps": [
             "Tap your username on the main menu and scroll down: Premium features is the last button, under Your look.",
-            "It opens the Premium page. Done returns to your profile.",
+            "It opens the Premium page. Back returns to your profile.",
             "Another player's profile has no such button."
           ],
           "who": "you"

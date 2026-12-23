@@ -63,6 +63,8 @@ test('its button opens every perk; the page shuts when its screen is left', () =
   assert.doesNotMatch(html, /for life|PRO tag/i);
   assert.doesNotMatch(html, /perks-go/, 'a member is sold nothing');
   assert.equal(P.renderFounder('menu', false), '');
+  assert.match(html, /class="luhead"><button class="back" data-act="perks-close">[\s\S]*?<\/svg>Menu<\/button><h1/, 'its Back at the top left, as the profile pages');
+  assert.doesNotMatch(html, />Done</);
   assert.equal(P.renderPerks('settings'), '');
   assert.equal(P.perksOpen, false);
 });
