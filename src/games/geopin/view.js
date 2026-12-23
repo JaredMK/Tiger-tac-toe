@@ -226,7 +226,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     const n = gpLeft(mini, p), used = mini.guesses.filter(q => q.by === p).length;
     return arcTally(p, o, `<span class="gpnleft"><b>${n === Infinity ? used : n}</b> ${n === Infinity ? (used === 1 ? 'guess' : 'guesses') : 'left'}</span>`);
   };
-  const cls = `gpnline ${l && (l.hit || (l.pts != null && l.mi <= 1000)) ? 'ok' : 'no'}`, text = l ? words(l) : '';
+  const cls = `gpnline ${l && (l.hit || (l.pts != null && l.mi <= 1000)) ? 'ok' : 'no'}`, mineAll = radius && l && !l.hit && !(a && a.note === 'out') ? mini.guesses.filter(q => q.by === l.by) : [],
+    prev = mineAll.length ? mineAll[mineAll.length - (mineAll[mineAll.length - 1].lat === l.lat && mineAll[mineAll.length - 1].lon === l.lon ? 2 : 1)] : null,   // (this player's guess before this one)
+    text = l ? words(l) + (prev && prev.mi !== l.mi ? (l.mi < prev.mi ? ' · closer!' : ' · farther') : '') : '';
   const line = l ? `<p ${s ? lateAt(cls, GPT.say) : `class="${cls}"`} role="status">${text}${s && !gpShown(s) && a.note === 'out' ? '<small>No guesses left</small>' : ''}</p>` : '<p class="gpnline"></p>';
   const pins = radius ? mini.guesses.map(q => `${NT(q.by)}, ${milesText(q.mi)} miles away`).join('; ') : '';
   const who = PHOTO_BY[ph], file = photoFile(ph);

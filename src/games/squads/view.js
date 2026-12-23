@@ -70,12 +70,13 @@ function order(mini, l, turn, over) {
   const k = l ? l.k : troopsDown(mini.own), p = l ? l.by : turn;
   return `<ol class="sqorder" aria-label="${over ? 'Every squad is out' : `This squad: ${squadSize(k)}`}">${Array.from({ length: mini.total }, (_, i) => `<li class="${i < k || over ? 'gone' : i === k ? 'at ' + p : ''}${i && squadSize(i) !== squadSize(i - 1) ? ' new' : ''}">${i === k && !over ? `<svg viewBox="-2.4 -5 4.8 5.6" aria-hidden="true">${MAN}</svg>` : ''}<b>${squadSize(i)}</b></li>`).join('')}</ol>`;
 }
+const took = l => l.now.filter((n, i) => lead(n) === l.by && lead(l.was[i]) !== l.by).length;   // (the forts this move took the lead in)
 function words(l, T, a) {
   const men = l.n === 1 ? '1 soldier' : `${l.n} soldiers`, held = p => l.now.filter(n => lead(n) === p).length;
   if (a.note === 'tie') return `Level: ${held('X')} fort${held('X') === 1 ? '' : 's'} each`;
   if (a.note === 'more') return `Level on forts. ${N(a.winner || a.by)} ${isYou(a.winner || a.by) ? 'have' : 'has'} more soldiers!`;
   if (a.note === 'most') { const p = a.winner || a.by; return `${N(p)} ${isYou(p) ? 'hold' : 'holds'} ${held(p)} forts!`; }
-  return T.locks.length ? (T.locks.length > 1 ? `${T.locks.length} forts locked!` : 'Fort locked!') : `${men} in!`;
+  return T.locks.length ? (T.locks.length > 1 ? `${T.locks.length} forts locked!` : 'Fort locked!') : took(l) ? `${men} in · ${took(l) > 1 ? took(l) + ' forts' : 'a fort'} taken!` : `${men} in!`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn) {
   const l = a && a.sq ? a.sq : null, T = l ? squadTimes(l) : null, now = l ? l.now : squadTally(mini).map(q => [q.X, q.O, q.lock ? 1 : 0]), need = troopNeed(mini.f.length);

@@ -2278,6 +2278,62 @@
             "on": "2026-12-23",
             "how": "scripts/check-miniature-fit.js at 360x640, 375x667 and 430x932: failed before, passes now."
           }
+        },
+        {
+          "id": "chase-zero-card-line",
+          "title": "Chase Around: a card worth 0 says \"Trap 1 of 3 set\" (or \"Stays put\") instead of \"No move\".",
+          "steps": [
+            "In Chase Around play a Trap (or any card showing 0).",
+            "The line under the track says \"Trap 1 of 3 set\" or \"Stays put\"."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
+        },
+        {
+          "id": "geopin-closer-farther",
+          "title": "Drop a Pin: after a miss the line adds \"closer!\" or \"farther\" against your own guess before it.",
+          "steps": [
+            "In Drop a Pin miss twice.",
+            "The second miss ends in \"closer!\" or \"farther\"."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
+        },
+        {
+          "id": "squads-beams-fort-taken-line",
+          "title": "Squad Up and Beam Down: a move that takes the lead in a fort or ring says so (\"3 soldiers in · a fort taken!\").",
+          "steps": [
+            "In Squad Up or Beam Down make a move that puts you ahead in a fort or ring.",
+            "The line says a fort or ring was taken."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
+        },
+        {
+          "id": "eye-games-miss-direction",
+          "title": "Safety Net, Tippy Tray and Ramp Up: the result says which way you missed (too short/far, too far left/right, too steep/flat).",
+          "steps": [
+            "Miss in Safety Net, Tippy Tray and Ramp Up.",
+            "Each result says which way you were off, and no words are cut."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
         }
       ]
     },
