@@ -73,14 +73,20 @@ test('the miniatures never put a game\'s secret in the markup', () => {
   const o = E.newMini('oddone', rng); assert.ok(!viewOf('oddone').miniature(o, false).includes(`"${o.pos.X}"`), 'Odd One Out\'s tile');
 });
 
-test('Number Shuffle counts the possible orders once when both players share the number', () => {
+test('Number Shuffle draws the shared mystery number as tiles over its closing number line', () => {
   const mini = {
     type: 'numbers', v: 2, mode: 'shared', d: [1, 2, 3],
     g: [{ by: 'X', o: [1, 3, 2], r: 'hi' }, { by: 'O', o: [3, 1, 2], r: 'lo' }],
   };
-  const html = viewOf('numbers').miniature(mini, false);
+  const draw = m => viewOf('numbers').miniature(m, false), tiles = h => [...h.matchAll(/<b[^>]*>(.)<\/b>/g)].map(x => x[1]).join('');
+  const html = draw(mini);
   assert.match(html, /2 possible orders left/);
-  assert.equal((html.match(/class="tnsleft"/g) || []).length, 1);
+  assert.equal(tiles(html), '2??', 'the digit every order still possible shares is turned up');
+  assert.match(html, /class="tnsa X"/); assert.match(html, /class="tnsa O"/);
+  assert.equal(tiles(draw({ ...mini, g: [] })), '???');
+  assert.equal(html, draw({ ...mini, tg: { X: [2, 1, 3], O: [2, 1, 3] } }), 'nothing of the hidden order itself');
+  const hit = draw({ ...mini, g: [...mini.g, { by: 'X', o: [2, 3, 1], r: 'eq' }] });
+  assert.equal(tiles(hit), '231'); assert.match(hit, /tnssh hit/);
   const race = viewOf('numbers').miniature({ ...mini, mode: 'race' }, false);
   assert.match(race, /class="tnsf X"/);
   assert.match(race, /class="tnsf O"/);
