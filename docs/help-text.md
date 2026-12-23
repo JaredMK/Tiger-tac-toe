@@ -53,6 +53,15 @@ Walkthrough 1: Tap Deal.
 Walkthrough 2: Hit for another card, or Stand. Don't go over 21.
 Walkthrough 3: Beat the dealer to score a win.
 
+## ABC Tac Toe [abctac]
+Category: More luck
+Play: Draw a tile, A, B or C, then put your mark in that column. There are three tiles of each letter, and a used tile is gone.
+Win: Get three in a row first. If nobody can, it's a draw.
+Lineup card: Tic-tac-toe with a twist: draw A, B or C, then play in that column. First to three in a row wins.
+Walkthrough 1: Draw a tile: A, B or C.
+Walkthrough 2: Put your mark in that column.
+Walkthrough 3: Get three in a row first to win.
+
 ## Apple Pick [apple]
 Category: More luck
 Play: Spin to pick apples into your bucket. Watch out for the bird and spills, which put apples back on the tree.

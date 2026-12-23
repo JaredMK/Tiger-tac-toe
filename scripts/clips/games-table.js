@@ -256,6 +256,15 @@ export const SCRIPTS = {
       await later(h, m => { m.placed = 'XOX.XO.XO'; m.got.X = 4; m.got.O = 3; m.k = 7; m.offer = null; }); await draw(); await put(h.mini().offer); await h.won();
     },
   },
+  abctac: {
+    async play(h) {
+      const draw = async c => { await h.move('draw', m => m.offer === c); await h.until(() => h.btn(c) || h.btn(c + 3) || h.btn(c + 6)); await h.wait(500); };
+      h.cue(); await h.wait(700); await draw(1); h.cue(); await h.wait(400); await h.move(4); await h.mine();
+      await h.them('draw'); await h.them(h.mini().offer); await h.wait(300);
+      await later(h, m => { m.cells = ['O', null, 'X', null, 'X', 'O', null, null, null]; m.offer = null; m.last = 5; });
+      await draw(0); await h.wait(300); await h.move(6); await h.won();
+    },
+  },
   topcup: {
     async play(h) {
       const put = async (s, to) => { await h.tap(`[data-act="tcu-pick"][data-s="${s}"]`); await h.wait(350); await h.move({ s, to }); };

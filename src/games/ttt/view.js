@@ -10,7 +10,7 @@ export const TTT_T = { stroke2: 130, line: 480, won: 600 };
 /* ----- zoomed mini-game ----- */
 // The mark as it is being drawn: the character's own strokes one at a time (its outlines under both its fills, so the
 // X's crossing looks as the finished character's does), then its face. Drawn through, it is the character exactly.
-function drawnMark(p) {
+export function drawnMark(p) {
   const g = toonG(p), face = g.slice(g.indexOf('<g class="eyes"'));
   const parts = p === 'X' ? ['M22 20 L78 80', 'M78 20 L22 80'].map((d, k) => c => `<path class="${c} s${k + 1}" pathLength="1" d="${d}"/>`)
     : [c => `<path class="${c} s1" pathLength="1" d="M50 18a32 32 0 1 1 0 64a32 32 0 1 1 0-64"/>`];   // (the ring from its top, clockwise; paths throughout: pathLength is honoured on a path everywhere)
@@ -18,7 +18,7 @@ function drawnMark(p) {
 }
 // Tic-tac-toe's winning line, drawn across the grid behind the three marks (drawn as a stroke when the win is fresh).
 // One unit a cell's pitch (the stylesheet lays the drawing half a gap outside the grid, so a cell's middle is k + 0.5).
-function tttLine(run, p, animate) {
+export function tttLine(run, p, animate) {
   const c = k => [k % 3 + 0.5, Math.floor(k / 3) + 0.5];
   const [x1, y1] = c(run[0]), [x2, y2] = c(run[run.length - 1]);
   const len = Math.hypot(x2 - x1, y2 - y1) || 1, ex = (x2 - x1) / len * 0.34, ey = (y2 - y1) / len * 0.34;   // a little past the end cells
