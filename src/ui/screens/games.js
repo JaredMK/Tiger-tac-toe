@@ -13,6 +13,7 @@ import { incomingRows } from './social.js';
 import { esc, menuNote, state } from '../app.js';
 import { CHEV, CPU_ICON, toon } from '../art.js';
 import { render } from '../render.js';
+import { panel } from '../comic.js';
 import { boardSnap } from '../../core/ai.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
@@ -70,15 +71,15 @@ function cpuGame() {
 // What the main menu's Active Games counts as "N going": the games under way alone (December 2026, Jared: never a game
 // still pending, a Daily Random search, a code waiting for a friend or a challenge sent and not yet accepted).
 export function activeCount() {
-  const g = loggedIn() ? dailyGroups() : { mine: [], theirs: [] };
+  const g = (loggedIn() || dailyAny()) ? dailyGroups() : { mine: [], theirs: [] };   // (an account's games, or a guest's: a guest sign-in's list: net/accounts.js guestDailySync)
   return g.mine.length + g.theirs.length + (liveGame() ? 1 : 0) + (cpuGame() ? 1 : 0);
 }
 // The pending ones, listed on Active Games but not counted: they still open it ("1 pending" when nothing is under way).
 export const activePending = () => (loggedIn() ? (seeking ? 1 : 0) + dailyCodes().length + outgoing().length : 0);
-export const activeDone = () => (loggedIn() ? dailyDone() : 0);    // (daily games finished and not yet seen: Recent)
+export const activeDone = () => (loggedIn() || dailyAny() ? dailyDone() : 0);    // (daily games finished and not yet seen: Recent)
 export function activeWaiting() {
   const lg = liveGame(), li = lg && liveInfo[lg.id];
-  return (loggedIn() ? dailyGroups().mine.length + incoming().length + dailyDone() : 0) + (li && li.turn === 'me' ? 1 : 0);   // (and the challenges to answer: the badge, December 2026)
+  return ((loggedIn() || dailyAny()) ? dailyGroups().mine.length + incoming().length + dailyDone() : 0) + (li && li.turn === 'me' ? 1 : 0);   // (and the challenges to answer: the badge, December 2026)
 }
 function liveRow(lg) {
   liveRead(lg);
@@ -104,8 +105,15 @@ const codeRow = (c, t) => `<div class="dgrow dgseek dgcode"><span class="dgopen 
 const sentRow = (c, t) => `<div class="dgrow dgseek dgsent"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">vs ${esc(c.name)}${kindTag(c.daily ? 'daily' : 'live')}</span><small>Challenge sent · waiting to accept · ${leftText(c.exp - t)}</small></span></span>
     <button class="pk sopill" data-act="so-cancel" data-id="${esc(c.id)}" aria-label="Cancel your challenge to ${esc(c.name)}">Cancel</button></div>`;
 
+// A guest with a daily game going (an invited friend, no account yet): the one line that says what an account adds, and
+// the way into it. The games come along (net/accounts.js guestKeepNow).
+export const guestPlaying = () => !acct.user && dailyGroups().mine.length + dailyGroups().theirs.length > 0;
+export const GUEST_KEEP = 'You are playing as a guest. Create an account to keep this game on any device and get told when it is your turn.';
+export function guestKeepHtml() {
+  return guestPlaying() ? `<div class="acctask guestkeep" role="region" aria-label="Create an account"><p>${GUEST_KEEP}</p><div class="askrow">${panel('guest-acct', 'Create account', { cls: 'g', k: 2 })}</div></div>` : '';
+}
 export function renderGames() {
-  const g = loggedIn() ? dailyGroups() : { mine: [], theirs: [], done: [] }, t = now();
+  const g = (loggedIn() || dailyAny()) ? dailyGroups() : { mine: [], theirs: [], done: [] }, t = now();
   const lg = liveGame(), li = lg ? (liveRead(lg), liveInfo[lg.id] || {}) : null, cpu = cpuGame();
   const mine = [], theirs = [];
   if (lg) (li.turn === 'me' ? mine : theirs).push(liveRow(lg));   // (only a turn known to be mine goes under Your turn)
@@ -123,6 +131,7 @@ export function renderGames() {
     <div class="bar">${back('menu', 'Menu', 'Back to the main menu')}<div class="ttl"><b>Active Games</b></div></div>
     <div class="setup-box" data-keep-scroll="games">
       ${msg ? `<p class="sonote" role="status">${esc(msg)}</p>` : ''}
+      ${guestKeepHtml()}
       ${ch.length ? `<h3 class="hh"><span>Challenges</span></h3><div class="solist dgch">${ch.join('')}</div>` : ''}
       ${sec('Your turn', mine, 'Nothing waiting on you.')}
       ${sec('Their turn', theirs, 'None.', true)}

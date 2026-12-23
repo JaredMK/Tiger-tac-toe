@@ -45,7 +45,8 @@ function dailyEntry(pub, st, side, t) {
   const opp = side === 'X' ? 'O' : 'X', p = (pub && pub.players) || {};
   const tm = (st && st.timer) || {};
   const res = st && st.winner ? (st.winner === side ? 'win' : st.winner === opp ? 'loss' : 'draw') : null;
-  return { opp: (p[opp] && p[opp].uid) || null, oppName: String((p[opp] && p[opp].name) || opp).slice(0, 16), side, turn: res ? null : st.turn === side ? 'me' : 'them',
+  return { opp: (p[opp] && !p[opp].guest && p[opp].uid) || null,   // (a guest, no account yet: nobody to challenge or look up)
+     oppName: String((p[opp] && p[opp].name) || opp).slice(0, 16), side, turn: res ? null : st.turn === side ? 'me' : 'them',
     dl: res ? null : Number(tm.deadline) || null, n: Number(st.moves) || 0, seq: Number(st.seq) || 0,
     sq: (st.squares || []).map(q => (q && (q.owner === 'X' || q.owner === 'O') ? q.owner : '.')).join(''),
     miss: res ? 0 : Number(tm.streak && tm.streak[side]) || 0, upd: t, over: res ? { res, how: st.winReason || null, at: t } : null };

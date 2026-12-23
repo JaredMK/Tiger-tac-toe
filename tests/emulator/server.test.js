@@ -3009,6 +3009,37 @@ test('a daily code: an account with a username; joined, a daily game for the two
   assert.equal((await get(`rooms/${o.code}`)).game, j.game);
   await until(async () => (await h.read(`daily/${h.uid}/${j.game}`)) && (await g.read(`daily/${g.uid}/${j.game}`)), 10000, 'both lists');
 });
+test('a guest in a daily code\'s game (December 2026): a page that says it can keep one is seated under its typed name; the game is on the guest\'s own list; signing up moves it to the account with the guest\'s own token', async () => {
+  const h = await player('Gk_Host'), anon = await player(null, { anonymous: true });
+  const o = await h.call('openRoom', { name: 'Gk_Host', side: 'X', kind: 'daily', setup: { hostPick: 'random' } });
+  assert.equal((await anon.call('joinRoom', { code: o.code, name: 'Pat' })).reason, 'username', 'an older page: still the account');
+  const j = await anon.call('joinRoom', { code: o.code, name: 'Pat', guest: true });
+  assert.deepEqual([j.ok, j.status, j.daily], [true, 'playing', true], JSON.stringify(j));
+  const pub = await get(`games/${j.game}/pub`), gs = pub.players.X.uid === anon.uid ? 'X' : 'O', hs = gs === 'X' ? 'O' : 'X';
+  assert.equal(pub.players[gs].name, 'Pat'); assert.equal(pub.players[gs].guest, true); assert.equal(pub.players[hs].guest, undefined);
+  await until(async () => (await anon.read(`daily/${anon.uid}/${j.game}`)) && (await h.read(`daily/${h.uid}/${j.game}`)), 10000, 'both lists');
+  const he = await h.read(`daily/${h.uid}/${j.game}`);
+  assert.equal(he.oppName, 'Pat'); assert.equal(he.opp || null, null, 'nobody to challenge or look up yet');
+  assert.equal((await anon.read(`daily/${anon.uid}/${j.game}`)).opp, h.uid);
+  assert.ok(await anon.read(`games/${j.game}/pub`), 'the guest reads its game');
+  // signing up: another uid; the guest's own ID token moves the game
+  const token = await anon.auth.currentUser.getIdToken(true);
+  const acc = await player('Gk_Pat'), other = await player('Gk_Else');
+  assert.equal((await acc.call('guestKeep', { token: 'nonsense' })).ok, false);
+  assert.equal((await acc.call('guestKeep', { token: await other.auth.currentUser.getIdToken() })).ok, false, 'an account\'s token moves nothing');
+  await assert.rejects(anon.call('guestKeep', { token }), 'a guest keeps nothing');
+  assert.deepEqual(await h.call('guestKeep', { token }), { ok: true, moved: 0 }, 'never a game against oneself');
+  const j2 = await (async () => { const a2 = await player(null, { anonymous: true }); const o2 = await h.call('openRoom', { name: 'Gk_Host', side: 'X', kind: 'daily', setup: { hostPick: 'random' } }); const r = await a2.call('joinRoom', { code: o2.code, name: 'Pat', guest: true }); return { a2, game: r.game }; })();
+  const k = await acc.call('guestKeep', { token: await j2.a2.auth.currentUser.getIdToken(true) });
+  assert.deepEqual(k, { ok: true, moved: 1 }, JSON.stringify(k));
+  const pub2 = await get(`games/${j2.game}/pub`), s2 = pub2.players.X.uid === acc.uid ? 'X' : 'O';
+  assert.equal(pub2.players[s2].uid, acc.uid); assert.equal(pub2.players[s2].name, 'Gk_Pat'); assert.equal(pub2.players[s2].guest, undefined);
+  assert.equal(await get(`daily/${j2.a2.uid}/${j2.game}`), null, 'off the guest\'s list');
+  assert.equal((await acc.read(`daily/${acc.uid}/${j2.game}`)).opp, h.uid);
+  assert.equal((await h.read(`daily/${h.uid}/${j2.game}`)).opp, acc.uid, 'the host can look them up now');
+  await denied(j2.a2.read(`games/${j2.game}/pub`), 'the guest sign-in after the move');
+  assert.ok(await acc.read(`games/${j2.game}/pub`));
+});
 test('Daily Random: the first waits in the queue (their own entry, the server\'s to write); the next is paired with them at once, the one waiting pushed; Cancel leaves it', async () => {
   const a = await player('Dq_Ann'), b = await player('Dq_Bob'), c = await player('Dq_Cat');
   const w = await a.call('dailySeek', {});

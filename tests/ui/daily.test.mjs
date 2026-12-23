@@ -157,3 +157,19 @@ test("the other side's last move ended a game: under Your turn (Watch, nothing o
   assert.match(G.gameRow(D.daily.f, T), /You lost[^]*Rematch/);
   D.setDaily(was);
 });
+
+// A guest in a daily game (December 2026: an invited friend plays before signing up; net/accounts.js guestDailySync).
+test('a guest with a daily game: it is on Active Games and the menu with one line into the sign-up; an account never sees the line', () => {
+  const was = A.acct, list = D.daily;
+  A.setAcct({ user: null, profile: null, active: null, ready: true });
+  D.setDaily({ g1: { opp: 'h1', oppName: 'Jared', side: 'O', turn: 'me', dl: T + 20 * H, sq: '.........', upd: T - H, seq: 1 } });
+  state.screen = 'games';
+  assert.equal(G.guestPlaying(), true);
+  const html = G.renderGames();
+  assert.match(html, /vs Jared/); assert.match(html, /class="acctask guestkeep"/); assert.match(html, /data-act="guest-acct"/);
+  assert.ok(html.includes(G.GUEST_KEEP));
+  assert.equal(G.activeCount() >= 1, true); assert.equal(G.activeWaiting() >= 1, true);
+  D.setDaily({}); assert.equal(G.guestPlaying(), false, 'no game: no line');
+  A.setAcct(was); D.setDaily(list);
+  assert.equal(G.guestPlaying(), false); assert.doesNotMatch(G.renderGames(), /guestkeep/);
+});

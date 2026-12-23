@@ -21,6 +21,7 @@ import { scFollow } from './chaos.js';
 import { dbGo, moveSeen, predicted, setPredicted, showNotice, stopMoves } from './moves.js';
 import { liveElapsed, liveSeen, liveStop, watch } from './live.js';
 import { dailySeen, dropDailyCode, keepDailyCode, openDailySoon } from './daily.js';
+import { firstOver } from '../ui/onboard.js';
 import { listenReacts, stopReacts } from './reactions.js';
 import { friendPick, scMode, timerDefault, visibleTypes } from './releases.js';
 import { matchLog, noteLeave, reportLocal, trackEnd, trackLeft, devAct } from './tracking.js';
@@ -275,7 +276,7 @@ export async function joinRoom(code, name, resume) {
   try {
     // A code shared the moment it showed can reach a friend before its room is open (the host's phone draws it at once):
     // a room not there yet is "Connecting to room…" and asked for again for JOIN_WAIT_MS before it is said to be missing.
-    const ask = () => call('joinRoom', Object.assign({ code: o.code }, resume ? {} : { name: String(o.name || '').trim().slice(0, NAME_MAX) || 'Friend' }));   // the server seats this phone (the free seat, or its own from before)
+    const ask = () => call('joinRoom', Object.assign({ code: o.code, guest: true }, resume ? {} : { name: String(o.name || '').trim().slice(0, NAME_MAX) || 'Friend' }));   // the server seats this phone (the free seat, or its own from before)
     let r = await ask();
     for (const t0 = Date.now(); r && r.reason === 'missing' && state.online === o && Date.now() - t0 < JOIN_WAIT_MS;) {
       setNet('connecting', 'Connecting to room…'); commit();
@@ -294,7 +295,7 @@ export async function joinRoom(code, name, resume) {
     }
     o.me = r.side;
     if (!resume) devAct('invite-join');                           // (the growth events: a room joined)
-    if (r.daily && r.game) { enterDailyRoom(r.game); return; }    // (a daily code: the game made as this phone joined; into it)
+    if (r.daily && r.game) { firstOver(); enterDailyRoom(r.game); return; }    // (a daily code: the game made as this phone joined; into it)
   } catch (e) {
     if (state.online !== o || refusedOnline(e)) return;
     setNet('error', e && /permission/i.test(String(e.code)) ? String(e.message) : 'No connection. Check your internet (switching to Wi-Fi helps) and try again.');

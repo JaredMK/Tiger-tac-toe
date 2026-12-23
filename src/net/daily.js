@@ -126,6 +126,8 @@ const ENDED_QUIETLY = ['resign', 'timeout', 'clock'];
 export const dailyUnseen = g => !!(g && g.over && !g.ack && !ENDED_QUIETLY.includes(g.over.how) && Number.isInteger(g.seq) && g.seq > 0 && (g.seen || 0) < g.seq);
 export const dailyWaiting = () => dailyGroups().mine.length;
 export const dailyAny = () => list().length > 0;
+// A list is being kept: an account's, or a guest sign-in's (an invited friend playing before signing up: net/accounts.js guestDailySync).
+export const dailyOn = () => !!uidNow;
 export const isDailyMatch = () => !!(state.online && state.online.kind === 'mm' && state.online.mode === 'daily');
 // The next game waiting on me, other than the one on screen.
 export function dailyNext() {

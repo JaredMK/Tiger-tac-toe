@@ -236,6 +236,10 @@ function loadModel(read, oldTypes) {
     fld('Button', region(ASK, /panel\('acct-ask', '([^']*)'/, 'sq')),
     fld('Not now', region(ASK, /data-act="acct-not">([^<]*)<\/button>/, 'tpl')),
   ]);
+  sec('other', 'guestkeep', 'Guest in a daily game', [   // (an invited friend playing before signing up: ui/screens/games.js)
+    fld('Line', region('src/ui/screens/games.js', /export const GUEST_KEEP = '([^']*)'/, 'sq')),
+    fld('Button', region('src/ui/screens/games.js', /panel\('guest-acct', '([^']*)'/, 'sq')),
+  ]);
   sec('other', 'foundask', 'Founding member offer', [   // (to a player with no account: ui/foundask.js)
     fld('Last day', region(FOUND, /class="fmlead">\$\{[^?]*\? '([^']*)'/, 'sq')),
     fld('Heading', region(FOUND, /class="fmlead">\$\{[^?]*\? '[^']*' : '([^']*)'/, 'sq')),
