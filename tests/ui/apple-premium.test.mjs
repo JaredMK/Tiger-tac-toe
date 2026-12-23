@@ -153,7 +153,7 @@ test('early, admin, lifetime and monthly members can restore without another pur
     P.premiumAsk();
     assert.doesNotMatch(html(), /prem-buy/);
     assert.match(html(), /Restore Purchases/);
-    if (via === 'early') assert.match(html(), /Premium included for life/);
+    if (via === 'early') assert.match(html(), /Premium is included/);
     if (until) {
       assert.match(html(), /Manage subscription/);
       await P.premiumAction('prem-manage');

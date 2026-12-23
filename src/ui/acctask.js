@@ -38,7 +38,7 @@ export function askLine(r = guestRecord()) {
 }
 export function askHtml(key) {
   if (!askShowing(key)) return '';
-  const why = foundingOffer() ? 'Sign up by December 31 for free Premium, for life.' : 'Create an account to keep your stats.';
+  const why = foundingOffer() ? 'Sign up by December 31 to get Premium free.' : 'Create an account to keep your stats.';
   return `<div class="acctask" role="region" aria-label="Create an account"><p><b>${askLine()}</b> ${why}</p>
     <div class="askrow">${panel('acct-ask', 'Create account', { cls: 'g', k: 9 })}<button class="link asknot" data-act="acct-not">Not now</button></div></div>`;
 }

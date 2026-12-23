@@ -94,7 +94,7 @@ function plans(card, dis) {
 }
 function membership() {
   const p = acct.premium;
-  if (p.via === 'early') return 'Premium included for life. Thank you for being a founding member!';
+  if (p.via === 'early') return 'Premium is included. Thank you for being a founding member!';
   if (p.via === 'admin') return 'Premium is included with your account.';
   return p.until ? 'Monthly Premium · Active through ' + new Date(p.until).toLocaleDateString() : 'Lifetime Premium is active.';
 }

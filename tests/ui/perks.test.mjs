@@ -30,7 +30,7 @@ test('a founding member is thanked once, over the main menu alone', () => {
   const html = P.renderFounder('menu', false);
   assert.match(html, /role="dialog"/);
   assert.match(html, /Sam, you’re a founding member/);
-  assert.match(html, /Premium, free for life/);
+  assert.match(html, /Premium free/);
   assert.match(html, /data-act="founder-perks"/);
   assert.equal(P.renderFounder('board', false), '');
   assert.equal(P.renderFounder('menu', true), '', 'never over another card');

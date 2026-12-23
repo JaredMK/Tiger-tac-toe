@@ -30,7 +30,7 @@ export function renderFoundAsk(screen, covered, now = serverNow()) {
     <h2 class="fmtitle" id="fdtitle"><span>Free</span> <span>Premium!</span></h2>
     <span class="pkcast" aria-hidden="true">${toon('X', LOOKS.X)}${toon('O', LOOKS.O)}</span>
     <p class="fmlead">${now >= FOUND_END - DAY ? 'Last day to be a founding member' : 'Become a founding member'}</p>
-    <p>Create an account by <b>December 31</b> and get <b>Premium, free for life</b>.</p>
+    <p>Create an account by <b>December 31</b> and get <b>Premium free</b>.</p>
     <button class="btn go" data-act="found-join" autofocus>Create account</button>
     <button class="btn" data-act="perks">See what you get</button>
     <button class="asknot" data-act="found-not">Not now</button></div></div>`;

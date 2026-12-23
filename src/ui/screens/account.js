@@ -44,7 +44,7 @@ export function renderLogin(gated) {
     <div class="bar">${gated ? '' : `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>`}
       <div class="ttl"><b>Log in</b></div></div>
     <div class="setup-box" data-keep-scroll="login">
-      <div class="acchead"><span class="accfaces" aria-hidden="true">${toon('X')}${toon('O')}</span>${bubble(gated ? 'Staging: for testers on the list only' : offer ? 'Create an account by December 31 and get Premium, free for life!' : 'Log in to play friends online and keep your stats!', '')}</div>
+      <div class="acchead"><span class="accfaces" aria-hidden="true">${toon('X')}${toon('O')}</span>${bubble(gated ? 'Staging: for testers on the list only' : offer ? 'Create an account by December 31 and get Premium free!' : 'Log in to play friends online and keep your stats!', '')}</div>
       <button class="sso google" data-act="login-google"${off}>${GOOGLE_G}<span>Continue with Google</span></button>
       ${appleOn() ? `<button class="sso apple" data-act="login-apple"${off}>${APPLE_MARK}<span>Continue with Apple</span></button>` : ''}
       <div class="or">${cap('or with your email', 'w')}</div>

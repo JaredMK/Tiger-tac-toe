@@ -1,7 +1,7 @@
 // Shared by the player’s What’s New card, the admin preview, and local previews.
 export const PREMIUM_GIFT_DRAFT = Object.freeze({
   title: 'A New Year’s gift',
-  body: 'Create an account before January 1, 2027, at 12:00 a.m. New York time to get Premium for life. Tell your friends so they can get it too!',
+  body: 'Create an account before January 1, 2027, at 12:00 a.m. New York time to get Premium free. Tell your friends so they can get it too!',
 });
 
 const giftArt = `<svg class="news-gift-art" viewBox="0 0 300 108" width="300" height="108" aria-hidden="true" focusable="false">

@@ -236,7 +236,8 @@
             "founding-member-thanks",
             "premium-perks-page",
             "premium-perks-profile-link",
-            "premium-perks-wording"
+            "premium-perks-wording",
+            "premium-free-wording"
           ]
         },
         {
@@ -2365,6 +2366,15 @@
             "Members lists the accounts made before Jan 1, 2027 as Founding member.",
             "Make a new email account on staging: it gets Premium for life by itself.",
             "Before launch on production: turn the same switch to Giving there, then launch Premium."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "premium-free-wording",
+          "title": "Founding member notices say get Premium free",
+          "steps": [
+            "The Free Premium! card, the login screen, the results' account prompt and the Thank you! card say Premium free. None says free for life.",
+            "See what you get: the voting line starts Every week help pick, with no comma after week."
           ],
           "who": "you"
         },

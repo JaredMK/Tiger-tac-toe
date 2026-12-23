@@ -20,7 +20,7 @@ const cast = () => `<span class="pkcast" aria-hidden="true">${toon('X', LOOKS.X)
 const icon = d => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 export const PERKS = [
   { art: cast, title: 'Customize your X and O', text: 'Mix and match hats, glasses, and more.' },
-  { art: () => icon('<path d="M8 25v15h32V25M5 25h8m22 0h8"/><path d="m16 20 6 6 11-14"/>'), title: 'Vote for games', text: 'Every week, help pick which game joins the lineup and which one leaves.' },
+  { art: () => icon('<path d="M8 25v15h32V25M5 25h8m22 0h8"/><path d="m16 20 6 6 11-14"/>'), title: 'Vote for games', text: 'Every week help pick which game joins the lineup and which one leaves.' },
   { art: () => icon('<path d="M19 6h10M21 6v13L9 38a3 3 0 0 0 3 4h24a3 3 0 0 0 3-4L27 19V6"/><path d="M15 30h18"/>'), title: 'Play unreleased games', text: 'Playtest the new games up for the vote before they join the lineup.' },
   { art: () => icon('<path d="M7 9h34v9H7zM10 18v21h28V18"/><path d="M19 26h10"/>'), title: 'Keep the games that left', text: 'Games out of the lineup stay open to you. Add them to matches against the computer or friends.' }
 ];
@@ -42,7 +42,7 @@ export function renderFounder(screen, covered) {
     <h2 class="fmtitle" id="fmtitle"><span>Thank</span> <span>you!</span></h2>
     ${cast()}
     <p class="fmlead">${esc(acct.profile.username)}, you’re a founding member</p>
-    <p>You were here at the very start, so you’re getting <b>Premium, free for life</b>.</p>
+    <p>You were here at the very start, so you’re getting <b>Premium free</b>.</p>
     <button class="btn go" data-act="founder-perks" autofocus>See what you get</button>
     <button class="btn" data-act="founder-ok">Got it</button></div></div>`;
 }

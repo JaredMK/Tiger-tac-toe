@@ -40,7 +40,7 @@ test('a guest who has played is offered it on the main menu', () => {
   const html = card();
   assert.match(html, /role="dialog"/);
   assert.match(html, /Become a founding member/);
-  assert.match(html, /by <b>December 31<\/b> and get <b>Premium, free for life/);
+  assert.match(html, /by <b>December 31<\/b> and get <b>Premium free/);
   for (const a of ['found-join', 'perks', 'found-not']) assert.match(html, new RegExp(`data-act="${a}"`));
   assert.equal(card(NOW, 'board'), '');
   assert.equal(card(NOW, 'menu', true), '', 'never over another card');
@@ -75,7 +75,7 @@ test('put away, it comes back after 3 days and on each of the last two days', ()
 test('the login screen and the perks page say it, and send a guest to sign up', t => {
   t.mock.timers.enable({ apis: ['Date'], now: NOW });
   guest();
-  assert.match(renderLogin(false), /by December 31 and get Premium, free for life/);
+  assert.match(renderLogin(false), /by December 31 and get Premium free/);
   P.setPerksOpen(true);
   const page = P.renderPerks('menu');
   assert.match(page, /Free with an account by December 31/);
