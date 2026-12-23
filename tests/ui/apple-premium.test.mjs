@@ -56,7 +56,7 @@ test('iOS products, localized prices and disclosures are reachable for a staging
   await reset();
   const native = readFileSync(new URL('../../ios/App/App/PremiumPlugin.swift', import.meta.url), 'utf8');
   for (const id of Object.values(APPLE_IDS)) assert.ok(native.includes('"' + id + '"'));
-  for (const label of ['Subscribe monthly', '€1,29', 'Lifetime', '€13,99', 'auto-renews', 'Restore Purchases', 'privacy.html', 'dev/stdeula/']) assert.ok(html().includes(label), label);
+  for (const label of ['Monthly', '€1,29 / month', 'Lifetime', '€13,99', 'auto-renews', 'Restore Purchases', 'privacy.html', 'dev/stdeula/']) assert.ok(html().includes(label), label);
   A.acct.admin = false;
   assert.equal(html(), '');
   assert.equal(await purchaseApplePremium('monthly', () => true), 'failed');
@@ -179,7 +179,7 @@ test('early, admin, lifetime and monthly members can restore without another pur
   }
 });
 
-test('sandbox refund opens only on a staging admin tap for an active Apple plan and never changes access', async () => {
+test('sandbox refund opens only on staging, for any account with an active Apple plan and never changes access', async () => {
   await reset();
   A.acct.premium = { via: 'apple', at: 1, until: null };
   window.TTC_ENV = { staging: false };
@@ -187,10 +187,7 @@ test('sandbox refund opens only on a staging admin tap for an active Apple plan 
   await P.premiumAction('prem-refund');
   window.TTC_ENV.staging = true;
   setPremiumLive(true);
-  A.acct.admin = false;
-  assert.doesNotMatch(html(), /prem-refund/);
-  await P.premiumAction('prem-refund');
-  A.acct.admin = true;
+  A.acct.admin = false;                              // (the purchase tests' accounts are ordinary ones)
   A.acct.premium = { via: 'early', at: 1 };
   assert.doesNotMatch(html(), /prem-refund/);
   A.acct.premium = { via: 'apple', at: 1, until: null };
@@ -225,4 +222,16 @@ test('a suspension blocks even an already open checkout and keeps subscription m
   await P.premiumAction('prem-buy', 'monthly');
   assert.equal(await purchaseApplePremium('lifetime', () => true), 'failed');
   assert.deepEqual(calls, []);
+});
+
+test('deleting an account tells a monthly subscriber that Apple keeps billing, and nobody else', async () => {
+  await reset();
+  const { deleteDialog } = await import('../../src/ui/screens/account-row.js');
+  A.askDelete();
+  A.acct.premium = { via: 'apple', at: 1, until: null };
+  assert.doesNotMatch(deleteDialog(), /Apple will keep charging/, 'lifetime: nothing more is charged');
+  A.acct.premium = { via: 'early', at: 1 };
+  A.acct.applePremium = { via: 'apple', at: 2, until: Date.now() + 60000 };
+  assert.match(deleteDialog(), /Apple will keep charging[\s\S]*account\/subscriptions/);
+  A.cancelDelete();
 });

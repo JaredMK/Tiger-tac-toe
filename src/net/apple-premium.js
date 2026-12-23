@@ -82,8 +82,9 @@ export function watchApplePremium() {
 export async function restoreApplePremium() {
   return premiumVisible() ? reconcile(acct, true) : 'failed';
 }
+// Any staging account that bought with Apple's sandbox: the purchase tests use ordinary accounts, never an admin.
 export function canRefundSandbox() {
-  return !!appleStore()?.sandboxRefund && window.TTC_ENV?.staging === true && acct.admin === true &&
+  return !!appleStore()?.sandboxRefund && window.TTC_ENV?.staging === true &&
     sameUser(acct) && !!appleMembership();
 }
 export async function requestSandboxRefund(stillOpen) {

@@ -40,3 +40,18 @@ machine). They are only ways to win a square of tic-tac-toe:
 We answered the age rating's Simulated Gambling question as Infrequent/Mild on that basis.
 
 Support: tictacchaos@gmail.com
+
+---
+
+## For 1.47: replaces "NOTHING IS SOLD"
+
+PREMIUM is sold as Premium Monthly (auto-renewable, one month) and Premium Lifetime (one payment). To find it: log in with
+the demo account, tap the gear on the main menu, then Premium. Restore Purchases, Terms of Use and Privacy Policy are on the
+same card. Premium gives accessories for the player's X and O, a vote on which mini-games join and leave, early and past
+mini-games to play, and a PRO tag beside their name. It never affects who wins.
+
+The demo account sees the prices now. Other players see them once this version is live and we open sales. Accounts made
+before then have Premium free, so they see "Founding member" there instead of prices.
+
+Premium belongs to the game account, so it also works on our website. Nothing is sold on the website. Deleting an account
+with a monthly plan first tells the player that Apple keeps billing until they cancel, with a link to do so.

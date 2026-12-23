@@ -2958,6 +2958,50 @@
             "Make a new account: it gets Premium free."
           ],
           "who": "you"
+        },
+        {
+          "id": "premium-checkout-monthly-price",
+          "title": "The monthly price says it is per month",
+          "steps": "On a new staging account with Paid Premium Selling, open Settings, Premium in the iPhone app. Monthly shows its price with / month, Lifetime a single price.",
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Seen in a browser at 440 and 360 px with stand-in prices. Apple's real prices need the sandbox."
+          }
+        },
+        {
+          "id": "premium-refund-ordinary-account",
+          "title": "Sandbox refund works from an ordinary test account",
+          "steps": "On staging, with a paid test account that is not an admin, Settings, Premium shows Request sandbox refund. Production never shows it.",
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Tests pass. Apple's refund sheet itself needs the iPhone."
+          }
+        },
+        {
+          "id": "delete-account-subscription-warning",
+          "title": "Deleting an account warns a monthly subscriber",
+          "steps": "With monthly Premium active, tap Delete account: the card says Apple keeps charging until you cancel, with a link. Lifetime and free accounts see no such line.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "A test covers it, and the card was looked at in a browser."
+          }
+        },
+        {
+          "id": "review-account-founding-grant",
+          "title": "The review account sees prices even if it signed up as a founding member",
+          "steps": "Run Make review account on an account that got free Premium by signing up: Settings, Premium then shows prices.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Tested on the server emulator."
+          }
         }
       ]
     },

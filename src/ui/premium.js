@@ -90,8 +90,8 @@ const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopene
 function plans(card, dis) {
   if (card.blockBuy) return '';
   const prices = card.prices || {};
-  const offer = (plan, label) => prices[plan] ? `<button class="btn go" data-act="prem-buy" data-plan="${plan}"${dis}>${label} <bdi>${esc(prices[plan])}</bdi></button>` : '';
-  const buttons = offer('monthly', 'Subscribe monthly') + offer('lifetime', 'Lifetime · Pay once');
+  const offer = (plan, label, per = '') => prices[plan] ? `<button class="btn go" data-act="prem-buy" data-plan="${plan}"${dis}>${label} <bdi>${esc(prices[plan])}${per}</bdi></button>` : '';
+  const buttons = offer('monthly', 'Monthly', ' / month') + offer('lifetime', 'Lifetime · Pay once');
   if (!buttons) return card.busy ? '' : '<button class="btn" data-act="prem-go">Try again</button>';
   return `<div class="premplans">${buttons}</div>${prices.monthly ? '<p class="premterms">Apple charges you at confirmation. Monthly Premium auto-renews unless you cancel at least 24 hours before renewal in Apple Account subscriptions.</p>' : ''}`;
 }

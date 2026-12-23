@@ -3194,7 +3194,9 @@ test('expired Premium: no gear reads by others or writes, sweep clears the badge
 test('make-reviewer.js: flags one ordinary account for App Review and takes it back; never an admin or a member', async () => {
   const r = await freePlayer('Rev_Acct');
   const claims = async () => (await r.auth.currentUser.getIdTokenResult(true)).claims;
+  await put(`premium/${r.uid}`, { on: true, via: 'early', at: 1, sources: { early: { at: 1 } } });   // (signed up while founding members were Giving)
   assert.match(await runScript('make-reviewer.js', 'Rev_Acct', 'grant'), /now the review account/);
+  assert.equal(await get(`premium/${r.uid}`), null, 'the founding members\' grant is taken back, so the prices show');
   assert.equal((await claims()).premiumTester, true);
   assert.match(await runScript('make-reviewer.js', 'Rev_Acct', 'revoke'), /no longer the review account/);
   assert.equal((await claims()).premiumTester, undefined);
