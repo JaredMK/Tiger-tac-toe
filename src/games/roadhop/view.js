@@ -21,7 +21,7 @@ import { tune } from '../../core/tune.js';
 const hopMode = mini => tune(mini).controls === 'swipe' ? 'swipe' : 'pad';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
+import { runColours, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { skipFlash } from '../../ui/turns.js';
@@ -32,6 +32,31 @@ const other = p => (p === 'X' ? 'O' : 'X');
 let src = null, hooked = false, ptr = null, mineKey = null, outro = null;   // mineKey: the attempt this phone just made { sq, p, try }; outro: its last moment, kept while its result shows
 const reps = new WeakMap(), skipped = new WeakSet();
 const isOwn = (a, zoom) => !!(a && a.rh && mineKey && mineKey.sq === zoom && a.rh.by === mineKey.p && a.rh.try === mineKey.try && !a.rh.auto);
+// The crossing's clock, in a strip of its own over the road (December 2026: the thin bar on the road's top edge was missed,
+// and a crossing read as untimed): before Go it says how long a crossing may take, from Go its bar drains and its seconds
+// count down, amber from RHC.warn and red, the road's frame pulsing with it, from RHC.low. Written by the frame loop from
+// the attempt's own steps (live and in replays), so it is always the rules' time.
+const RHC = { warn: 5, low: 3 };
+const secsLeft = sim => Math.max(0, Math.ceil((sim.max - sim.n) / RH.hz));
+const clkLow = (sim, s) => (sim.end && sim.end !== 'time' ? 0 : s <= RHC.low ? 2 : s <= RHC.warn ? 1 : 0);
+const clkFill = sim => Math.max(0, 1 - sim.n / sim.max).toFixed(3);
+function clock(sim, secs) {                                        // sim: the attempt on show, null at rest
+  const s = sim ? secsLeft(sim) : secs;
+  return `<div class="rhclk${sim ? ' on' : ''}" data-low="${sim ? clkLow(sim, s) : 0}" style="--k:${sim ? clkFill(sim) : 1}" role="timer" aria-label="${secs} seconds to get across"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 2h5M12 2v3"/><circle cx="12" cy="13.500" r="8"/><path d="M12 9v4.500l3 2"/></svg><b class="rhcs">${s}</b><span class="rhcb"><i></i><span class="rhct">seconds to get across</span></span></div>`;
+}
+function paintClock(sim) {
+  const el = app && app.querySelector ? app.querySelector('.rhclk') : null; if (!el || !el.style) return;
+  const s = secsLeft(sim), low = String(clkLow(sim, s)), n = el.querySelector('.rhcs');
+  el.classList.add('on'); el.style.setProperty('--k', clkFill(sim));
+  if (el.dataset.low !== low) el.dataset.low = low;
+  if (n && n.textContent !== String(s)) n.textContent = String(s);
+}
+// The last seconds tick, once each, on this phone's own attempt: a step higher each of the last three (as the turn's clock).
+function clockTicks(L) {
+  const s = secsLeft(L.sim); if (L.sim.end || s === L.sec) return;
+  L.sec = s; if (s > RHC.warn || s < 1) return;
+  if (s <= RHC.low) SND.play('tickLoud', { rate: [1, 1.26, 1.12, 1][s] }); else SND.play('tickSoft');
+}
 // One step of an attempt shown here (this phone's own, or a replay's), noting what it did for the drawing and, with
 // `loud`, sounding it (buzzing too for this phone's own).
 function tick(v, d, loud, own) {
@@ -49,6 +74,7 @@ const round = makeRound('roadhop', {
       if (L.queue.length && L.sim.want == null && L.sim.cool <= 1) { d = L.queue.shift(); L.pairs.push([L.sim.n, d]); }   // (a hop asked for goes in as the last one is done: up to two wait)
       tick(L, d, true, true);
     }
+    clockTicks(L);
     if (L.sim.end && L.endAt == null) L.endAt = ms;
     return !(L.sim.end && ms > L.endAt + (RH.end[L.sim.end] || 500));
   },
@@ -178,16 +204,16 @@ const go = stage('canvas.rhcv', (c, W, H, now) => {
   if (L) {                                                          // this phone's attempt
     const ms = now - L.t0; if (L.sim.end && L.endAtMs == null) L.endAtMs = now;
     scene(c, W, H, P, L.sim, ms * RH.hz / 1000 - Math.floor(ms * RH.hz / 1000), L, now);
-    drawTimeBar(c, W, H, 1 - L.sim.n / L.sim.max, P);
+    paintClock(L.sim);
     return true;
   }
   const a = src.a, pre = a ? rhPre(a, src.zoom) : 0, start = a ? fxAt('move', a) : null;
   if (pre && start != null) {                                       // someone else's attempt, as it played
     const rep = repOf(a);
-    if (rep) { const e = Math.max(0, now - start), T = Math.min(e, rep.ms) * rep.speed / 1000; repTo(rep, T, now); scene(c, W, H, P, rep.sim, rep.sim.end ? 0 : T * RH.hz - Math.floor(T * RH.hz), rep, now); drawTimeBar(c, W, H, 1 - rep.sim.n / rep.sim.max, P); return e < pre + 1200; }
+    if (rep) { const e = Math.max(0, now - start), T = Math.min(e, rep.ms) * rep.speed / 1000; repTo(rep, T, now); scene(c, W, H, P, rep.sim, rep.sim.end ? 0 : T * RH.hz - Math.floor(T * RH.hz), rep, now); paintClock(rep.sim); return e < pre + 1200; }
   }
   const O = outro && outro.sq === src.zoom && (a ? isOwn(a, src.zoom) : mineKey && src.mini.n[mineKey.p] === mineKey.try) ? outro : null;
-  if (O) { scene(c, W, H, P, O.L.sim, 0, O.L, now); return now - (O.L.endAtMs || now) < 900; }   // this phone's own, just made: its last moment while it goes in and its result shows
+  if (O) { scene(c, W, H, P, O.L.sim, 0, O.L, now); paintClock(O.L.sim); return now - (O.L.endAtMs || now) < 900; }   // this phone's own, just made: its last moment while it goes in and its result shows
   scene(c, W, H, P, rhStart(src.mini, src.by), 0, null, now);        // at rest: the road of the player on the move, as their next attempt will find it
   return false;
 });
@@ -209,9 +235,11 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   // The controls' room, the same whether an attempt is on or not (nothing moves when Go goes): with the arrow buttons,
   // Go in the top row and, once the attempt is on, the four arrows in its place (up over left, down, right).
   const btn = view ? '' : !pad ? goBtn : `<div class="rhctl${on ? ' on' : ''}">${on ? [0, 3, 2, 1].map(k => `<button class="big ${turn} rhpad rh${'urdl'[k]}" data-hop="${k}" aria-label="Hop ${HOP_NAMES[k]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HOP_ARROW[k]}"/></svg></button>`).join('') : goBtn}</div>`;
+  // The clock's strip, its room always kept: this phone's attempt as it stands (or as it just ended), else a crossing's whole time.
+  const shown = on ? round.live.sim : own && outro && outro.sq === state.zoom ? outro.L.sim : null, clk = view ? '' : clock(shown, c.maxSecs);
   go();
   if (own && typeof queueMicrotask === 'function' && !skipped.has(a)) queueMicrotask(() => { if (state.flash === a && fxAt('move', a) != null && !skipped.has(a)) { skipped.add(a); skipFlash(); } });   // this phone's own attempt: seen as it was played, so its result comes at once
-  return `<div class="g-rh pc-${by}${on ? ' run' : ''}"><div class="ctals${c.target > 5 ? ' two' : ''}">${tal('X')}${tal('O')}</div><div class="rhbox"><div class="rhfield${on ? ' live' : ''}" style="--rows:${mini.lanes + 2}"><canvas class="rhcv" aria-label="The road: lanes of cars, tokens to pick up, the far side"></canvas></div></div>${line}${btn}</div>`;
+  return `<div class="g-rh pc-${by}${on ? ' run' : ''}"><div class="ctals${c.target > 5 ? ' two' : ''}">${tal('X')}${tal('O')}</div>${clk}<div class="rhbox"><div class="rhfield${on ? ' live' : ''}" style="--rows:${mini.lanes + 2}"><canvas class="rhcv" aria-label="The road: lanes of cars, tokens to pick up, the far side"></canvas></div></div>${line}${btn}</div>`;
 }
 // The miniature: a strip of road with a car, a token and the hopper setting out, over each player's tokens banked as pips.
 export function miniature(mini, final) {

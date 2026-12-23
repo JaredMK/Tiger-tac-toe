@@ -3,7 +3,7 @@ import { FLICK_TUNE } from '../shared/flick.js';
 
 export const info = { name: 'Marble Toss', hint: 'Roll marbles into the holes from any edge. Small holes score more. First to 13 wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
-export const minVersion = '1.59.0';   // (1.59.0: December 2026, the roll from any edge, see CLAUDE.md) the oldest client version that has this game (core/client.js)
+export const minVersion = '1.62.0';   // (1.62.0: December 2026, the roll from any edge, see CLAUDE.md) the oldest client version that has this game (core/client.js)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const explainer = { name: 'Marble Toss', play: 'Put your finger down anywhere along the edge of the table and flick: the marble rolls, slows and bounces off the walls. You get {marbles} marbles a turn. A marble rolling slowly over a hole drops in and scores its number; a fast one rolls over it.', win: 'First to {target} points.' };

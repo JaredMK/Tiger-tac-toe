@@ -185,6 +185,29 @@ test('a fast phone clock cannot rotate the lineup or start a future playtest the
   assert.match(V.vote.msg, /no longer available/);
 });
 
+test('Playtest opens at once: the game starts before the server answers, a refusal ends it, a lost connection leaves it', async t => {
+  const X = await import('../../src/ui/explainer.js');
+  t.mock.method(Date, 'now', () => voteTimes(wk, null).open + 60000);
+  const originalCall = call;
+  t.after(() => { setCall(originalCall); VS.setVotesOpen(false); V.vote.msg = ''; R.setPremiumLive(false); A.acct.premium = null; });
+  R.setPremiumLive(true); A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 1 });
+  V.vote.plans[wk] = plan;
+  const go = async answer => {
+    let reply; setCall(() => new Promise((res, rej) => { reply = () => answer instanceof Error ? rej(answer) : res(answer); }));
+    state.online = null; state.practice = null; state.screen = 'menu'; VS.setVotesOpen(true);
+    const done = X.practiceStart('pig', 'vote');
+    await new Promise(r => setTimeout(r, 0));
+    assert.equal(state.practice?.type, 'pig', 'playing while the server has not answered');
+    reply(); return done;
+  };
+  assert.equal(await go({ ok: true }), true); assert.equal(state.practice.type, 'pig'); X.practiceEnd();
+  assert.equal(await go(new Error('offline')), true); assert.equal(state.practice.type, 'pig', 'no answer: left be'); X.practiceEnd();
+  assert.equal(await go({ ok: false, reason: 'premium' }), false);
+  assert.equal(state.practice, null); assert.equal(VS.votesOpen, true, 'back on the vote'); assert.match(V.vote.msg, /no longer available/);
+  const src = (await import('node:fs')).readFileSync(new URL('../../src/ui/votes.js', import.meta.url), 'utf8');
+  assert.match(src, /warm\?\.\(\['votePlaytest', 'voteCast'\]\)/, 'both calls woken as the vote opens');
+});
+
 test('the first-time tap hint: a finger over the first card of an open vote until a card is turned or a Playtest started, then never', async t => {
   t.mock.method(Date, 'now', () => voteTimes(wk, null).open + 60000);
   t.after(() => { VS.setVotesOpen(false); R.setPremiumLive(false); });
@@ -212,4 +235,6 @@ test('a turned vote card opens out so Playtest never covers its words', async ()
   assert.match(css, /\.vtc\.a:has\(\.luflip\.on\) \.vtcard \{ margin-right: calc\(-100% - 16px\); \}/);
   assert.match(css, /\.vtc\.b:has\(\.luflip\.on\) \.vtcard \{ margin-left: calc\(-100% - 16px\); \}/);
   assert.match(css, /\.vtc:has\(\.luflip\.on\) \{ z-index: 4;/);
+  // (an iPhone 13 mini, 812 tall with its safe areas, takes the Vote row's height too: Jared, December 2026)
+  assert.match(css, /@media \(max-height: 860px\) \{ \.vtc:has\(\.luflip\.on\) \.vtcard \{ margin-bottom: -62px; \} \}/);
 });

@@ -13,7 +13,7 @@ const flat = () => 0.5;
 const fresh = seed => E.newMini('marble', E.makeRng(seed || 'a'));
 test('marble: Admin only, skill; its settings; the deal: the layout\'s holes with their points, every hole clear of the start strip', () => {
   assert.deepEqual([M.release, M.category, M.placeholder], ['admin', 'skill', false]);
-  assert.ok(E.cmpVersion(M.minVersion, '1.59.0') >= 0 && E.cmpVersion(M.minVersion, E.CLIENT_VERSION) <= 0);
+  assert.ok(E.cmpVersion(M.minVersion, '1.62.0') >= 0 && E.cmpVersion(M.minVersion, E.CLIENT_VERSION) <= 0);
   assert.deepEqual(E.gameFields('marble').map(f => f.k), ['marbles', 'target', 'drop', 'pull', 'layout', 'v1', 'v2', 'v3', 'hole', 'rim', 'friction', 'bounce', 'slow', 'power', 'flickMin', 'flickMax', 'aiAng', 'aiPow', 'aiAngHard', 'aiPowHard', 'aiAngEasy', 'aiPowEasy']);
   const m = fresh(), c = R.marbleCfg(m);
   assert.deepEqual([m.v, m.lay, m.holes.length, c.target, c.marbles, m.holes.map(h => h.v)], [3, 'classic', 7, 13, 2, [1, 1, 2, 2, 2, 2, 4]]);
