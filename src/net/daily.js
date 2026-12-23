@@ -90,12 +90,12 @@ export async function dailySeek() {
     seekBusy = false;
     if (r && r.ok && r.paired && r.game) { if (seeking && seeking.soon) seeking = null; if (onMenus()) await openDailySoon(r.game); else render(); return; }
     if (r && r.ok && r.waiting) { if (!seekPaired()) render(); return; }   // the listener may have the pairing already
-    seeking = was; setMenuNote(SEEK_WHY[r && r.reason] || "Couldn't join the queue. Try again."); if (state.screen === 'dseek') state.screen = 'human'; commit();
-  } catch (e) { seekBusy = false; seeking = was; setMenuNote((e && e.details && e.details.update) ? SEEK_WHY.update : 'No connection. Try again.'); if (state.screen === 'dseek') state.screen = 'human'; commit(); }
+    seeking = was; setMenuNote(SEEK_WHY[r && r.reason] || "Couldn't join the queue. Try again."); if (state.screen === 'dseek') state.screen = 'menu'; commit();
+  } catch (e) { seekBusy = false; seeking = was; setMenuNote((e && e.details && e.details.update) ? SEEK_WHY.update : 'No connection. Try again.'); if (state.screen === 'dseek') state.screen = 'menu'; commit(); }
 }
 export async function dailyUnseek() {
   seeking = null; setMenuNote('');
-  if (state.screen === 'dseek') { state.screen = 'human'; commit(); } else render();   // (Cancel search on its screen: back to Play Human)
+  if (state.screen === 'dseek') { state.screen = 'menu'; commit(); } else render();   // (Cancel search on its screen: back to the main menu, where Random lives)
   try { await call('dailyUnseek', {}); } catch (e) { /* the entry ages out on the server */ }
 }
 // A game just made (a daily code joined, Daily Random paired, a challenge accepted): its entry reaches this phone's list a

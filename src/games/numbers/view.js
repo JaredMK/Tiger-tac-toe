@@ -87,19 +87,37 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const tal = p => arcTally(p, o, `<span class="nscount">${mini.g.filter(e => e.by === p).length}<small> guess${mini.g.filter(e => e.by === p).length === 1 ? '' : 'es'}</small></span>`);
   return `<div class="g-ns pc-${s ? s.by : turn} ${c.mode}" style="--n:${n}"><div class="ctals">${tal('X')}${tal('O')}</div>${res}<div class="nsslots">${slots}</div><div class="nsdigs">${digits}</div>${btns}<div class="nslists">${fixList}</div></div>`;
 }
-// Shared guesses narrow one set of possible orders. Older race squares still have a range for each player.
+// The Shared board square (Jared, December 2026, in place of a count of the orders left): the mystery number as a row of
+// tiles, a digit turned up once every order still possible has it there, over a number line with the stretch it can still
+// be in lit and each guess a tick in its player's colour, the nearest on either side an arrow closing in on it.
+const LINE = { x0: 12, x1: 88, y: 13, h: 10 };                     // (in the drawing's 100 by 26)
+function sharedMini(mini) {
+  const r = nsRange(mini, 'X'), tot = r.all.length, lo = r.all[r.lo], hi = r.all[r.hi], hit = mini.g.some(e => e.r === 'eq');
+  let known = 0; while (known < mini.d.length && lo && hi && lo[known] === hi[known]) known++;
+  const tiles = mini.d.map((_, k) => (k < known ? `<b class="on">${lo[k]}</b>` : '<b>?</b>')).join('');
+  const at = k => LINE.x0 + (LINE.x1 - LINE.x0) * (k / tot), n1 = v => v.toFixed(1);
+  const x = at(r.lo), w = Math.max(4, at(r.hi + 1) - x), y1 = LINE.y + LINE.h / 2;
+  let ticks = '', low = '', high = '';
+  for (const e of mini.g) {
+    if (e.r === 'eq') continue;
+    const v = nsVal(e.o), k = r.all.findIndex(o => nsVal(o) === v);
+    if (k === r.lo - 1) low = `<path class="tnsa ${e.by}" d="M${n1(x - 9)} ${y1 - 9}L${n1(x)} ${y1}L${n1(x - 9)} ${y1 + 9}Z"/>`;
+    else if (k === r.hi + 1) high = `<path class="tnsa ${e.by}" d="M${n1(x + w + 9)} ${y1 - 9}L${n1(x + w)} ${y1}L${n1(x + w + 9)} ${y1 + 9}Z"/>`;
+    else ticks += `<rect class="tnst ${e.by}" x="${n1(at(k + 0.5) - 1.5)}" y="${LINE.y - 3}" width="3" height="${LINE.h + 6}" rx="1"/>`;
+  }
+  const say = Array.from(mini.d, (_, k) => (k < known ? lo[k] : 'unknown')).join(', ');
+  return `<div class="tnsw tnssh${hit ? ' hit' : ''}" aria-label="Number Shuffle: the mystery number so far: ${say}. ${fmt(r.left)} possible orders left">
+    <div class="tnstl" style="--n:${mini.d.length}" aria-hidden="true">${tiles}</div>
+    <svg viewBox="0 0 100 26" aria-hidden="true"><rect class="tnsb" x="${LINE.x0}" y="${LINE.y}" width="${LINE.x1 - LINE.x0}" height="${LINE.h}" rx="3"/>${ticks}<rect class="tnsok" x="${n1(x)}" y="${LINE.y}" width="${n1(w)}" height="${LINE.h}" rx="2"/>${low}${high}</svg></div>`;
+}
+// A race square: a range for each player.
 export function miniature(mini, final) {
   if (mini.v !== 2) return '<div class="tnsw"></div>';
   const bar = (p, x) => {
     const r = nsRange(mini, p), tot = r.all.length, y0 = 8 + 48 * (r.lo / tot), y1 = 8 + 48 * ((r.hi + 1) / tot);
     return `<rect class="tnsb" x="${x}" y="8" width="14" height="48" rx="3"/><rect class="tnsf ${p}" x="${x}" y="${y0.toFixed(1)}" width="14" height="${Math.max(2, y1 - y0).toFixed(1)}" rx="2"/>`;
   };
-  if (mini.mode === 'shared') {
-    const left = fmt(nsRange(mini, 'X').left);
-    return `<div class="tnsw tnsorder" aria-label="Number Shuffle: ${left} possible orders left">
-      <svg viewBox="0 0 86 52" aria-hidden="true"><rect class="tnsb" x="1" y="2" width="84" height="48" rx="9"/></svg>
-      <span aria-hidden="true"><b class="tnsleft">${left}</b><small>Orders left</small></span></div>`;
-  }
+  if (mini.mode === 'shared') return sharedMini(mini);
   return `<div class="tnsw" aria-label="Number Shuffle: ${mini.g.length} guesses"><svg viewBox="0 0 60 60" aria-hidden="true">${bar('X', 12) + bar('O', 34)}</svg></div>`;
 }
 export function moveText(f, who) { const s = f.ns; return !s ? `${who} guessed` : s.r === 'eq' ? `${who} found the number` : `${who} guessed ${s.o.join('')}: ${ANS[s.r][0].toLowerCase()}`; }

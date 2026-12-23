@@ -6,7 +6,7 @@
 import { acct, isPremium, loggedIn } from '../net/accounts.js';
 import { premiumVisible } from '../net/releases.js';
 import { esc, state } from './app.js';
-import { toon } from './art.js';
+import { CHEV, toon } from './art.js';
 import { KEY } from './config.js';
 import { DEMO } from './demo.js';
 import { foundingOffer } from './foundask.js';
@@ -52,13 +52,14 @@ export let perksOpen = false;
 let openOn = null;                                   // (the screen it was opened over: it shuts when that is left)
 export function setPerksOpen(v) { perksOpen = !!v && premiumVisible(); openOn = state.screen; }
 export function founderDone(perks) { founderSeen(); if (perks) setPerksOpen(true); }
+const BACK_TO = { profile: 'Profile', settings: 'Settings', menu: 'Menu' };   // (its Back, top left, as the profile's own pages: named for the screen under it)
 export function renderPerks(screen) {
   if (perksOpen && (screen !== openOn || !premiumVisible())) perksOpen = false;
   if (!perksOpen) return '';
   const member = isPremium(), founder = member && acct.premium.via === 'early', offer = !member && foundingOffer();
   const line = founder ? 'Founding member' : member ? 'All yours' : offer ? 'Free with an account by December 31' : 'Everything you get';
   return `<div class="lupage pkpage cc loud" role="dialog" aria-modal="true" aria-label="What Premium gets you">
-    <div class="luhead"><h1 class="lutitle"><span>${member ? 'Your' : offer ? 'Free' : 'Go'}</span> <span>Premium</span></h1><button class="pn y gdone" data-act="perks-close"><b>Done</b></button></div>
+    <div class="luhead"><button class="back" data-act="perks-close">${CHEV}${BACK_TO[openOn] || 'Back'}</button><h1 class="lutitle"><span>${member ? 'Your' : offer ? 'Free' : 'Go'}</span> <span>Premium</span></h1></div>
     <div class="lubody" data-keep-scroll="perks"><p class="pkline">${line}</p>
       <ul class="pkl">${PERKS.map((p, i) => `<li class="pk-perk" style="--k:${i}"><span class="pkart" aria-hidden="true">${p.art()}</span><span class="pktx"><b>${p.title}</b><span>${p.text}</span></span></li>`).join('')}</ul>
       ${offer ? '<button class="btn go pkgo" data-act="found-join">Create account</button>' : member || acct.premiumSuspended ? '' : '<button class="btn go pkgo" data-act="perks-go">Go premium</button>'}

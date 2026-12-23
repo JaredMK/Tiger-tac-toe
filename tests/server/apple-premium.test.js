@@ -27,6 +27,7 @@ function lifetime(token) {
   return { ...t, type: 'Non-Consumable', productId: bundleId + '.premium.lifetime', transactionId: '9876543210', originalTransactionId: '9876543210' };
 }
 
+const testers = new Set();   // accounts with the premiumTester claim
 function setup(t, live = true, mode = 'staging') {
   const app = admin.initializeApp({ projectId: 'demo-apple-premium' });
   const before = process.env.TTC_ENV;
@@ -37,7 +38,7 @@ function setup(t, live = true, mode = 'staging') {
     return app.delete();
   });
   t.mock.method(admin.auth(), 'getUser', async uid => ({
-    uid, providerData: [{ providerId: 'password' }],
+    uid, providerData: [{ providerId: 'password' }], customClaims: testers.has(uid) ? { premiumTester: true } : undefined,
     metadata: { creationTime: new Date(EARLY_CUTOFF - (uid === 'early' ? 1000 : 0)).toISOString() }
   }));
   const values = { 'features/premium': live };
@@ -66,11 +67,11 @@ function setup(t, live = true, mode = 'staging') {
   return { ...api, post, values, member: () => values['premium/me'] };
 }
 
-function apple(t, live, mode = 'staging') {
+function apple(t, live, mode = 'staging', sandbox = false) {
   const api = setup(t, live, mode);
   const data = new Map();
   const wire = (kind, payload) => {
-    const key = kind + '.' + data.size + '.signed';
+    const key = kind + '.' + (sandbox ? Buffer.from(JSON.stringify({ n: data.size, environment: payload.environment, data: { environment: payload.data?.environment } })).toString('base64url') : data.size) + '.signed';
     data.set(key, payload);
     return key;
   };
@@ -78,7 +79,7 @@ function apple(t, live, mode = 'staging') {
     t.mock.method(SignedDataVerifier.prototype, 'verifyAndDecode' + kind, async function (jws) {
       assert.equal(this.enableOnlineChecks, true);
       assert.equal(this.bundleId, bundleId);
-      assert.equal(this.environment, mode === 'staging' ? 'Sandbox' : 'Production');
+      assert.equal(this.environment, sandbox || mode === 'staging' ? 'Sandbox' : 'Production');
       assert.equal(this.appAppleId, 6841026107);
       assert.equal(this.rootCertificates[0].subject.split('\n')[0], 'CN=Apple Root CA - G3');
       if (!jws.startsWith(kind + '.') || !data.has(jws)) throw new VerificationException(VerificationStatus.VERIFICATION_FAILURE);
@@ -126,6 +127,36 @@ test('production rejects Sandbox transactions, even for a matching account token
   assert.equal(await api.notify('SUBSCRIBED', tx), 400);
   assert.equal(api.member(), undefined);
   assert.equal((await api.verify({ ...tx, environment: 'Production' })).active, true);
+});
+
+test('production takes a Sandbox purchase from the App Review account alone, while it holds the claim', async t => {
+  t.after(() => testers.clear());
+  testers.add('review');
+  const api = apple(t, true, 'production', true);
+  const other = lifetime(await api.token('me'));
+  await assert.rejects(api.verify(other, 'me'), { code: 'invalid-argument' });
+  assert.equal(await api.notify('ONE_TIME_CHARGE', other), 400);
+  assert.equal(api.member(), undefined);
+  assert.ok(!Object.keys(api.values).some(k => k.startsWith('applePremium/owners/')), 'a refused purchase binds nothing');
+
+  const tx = monthly(await api.token('review'));
+  await assert.rejects(api.verify(tx, 'me'), { code: 'permission-denied' });
+  assert.equal((await api.verify(tx, 'review')).active, true);
+  assert.equal(premiumOn(api.values['premium/review']), true);
+  assert.equal(await api.notify('REFUND', { ...tx, revocationDate: now - 10000 }), 200);
+  assert.equal(premiumOn(api.values['premium/review']), false);
+
+  testers.clear();
+  await assert.rejects(api.verify(lifetime(tx.appAccountToken), 'review'), { code: 'invalid-argument' });
+  assert.equal(premiumOn(api.values['premium/review']), false);
+});
+
+test('staging never takes a Production purchase, even from a test account', async t => {
+  t.after(() => testers.clear());
+  testers.add('me');
+  const api = apple(t, true), tx = monthly(await api.token());
+  await assert.rejects(api.verify({ ...tx, environment: 'Production' }), { code: 'invalid-argument' });
+  assert.equal(api.member(), undefined);
 });
 
 test('a temporary Apple verification failure requests redelivery without persisting or logging a receipt', async t => {

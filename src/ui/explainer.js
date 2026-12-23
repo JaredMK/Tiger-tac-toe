@@ -29,7 +29,7 @@ import { renderWin } from './screens/win.js';
 import { CICON, smallPanel } from './comic.js';
 import { cpuStop, scheduleCpu } from './turns.js';
 import { setVotesOpen, votesOpen } from './votes.js';
-import { authorizePlaytest, vote } from '../net/votes.js';
+import { authorizePlaytest, playtestOk, vote } from '../net/votes.js';
 import { flippedCard, lineupCanPlay, lineupNow, lineupOpen, setLineupOpen } from './lineup.js';
 import { newsPracticeOrigin, returnToNews } from './news.js';
 import { prepareDeal } from './views.js';
@@ -155,21 +155,25 @@ async function startNewsPractice(type, button) {
     !(again ? state.practice === practice && lineupCanPlay(type) : newsPracticeOrigin(type, origin.key)))) return false;
   return startPracticeMatch(type, 'news', origin);
 }
-let playtestPending = false;
+// The vote's Playtest opens at once (December 2026, Jared: it waited on the server, 3-5 s on a cold start, and looked
+// dead): the phone's own checks start it (net/votes.js playtestOk), and the server's check of the vote's window, the
+// membership and the candidate runs behind it; refused, the playtest ends there, back on the vote with why. A check that
+// could not be made (offline, busy) leaves the playtest be.
+const PLAYTEST_NO = ['closed', 'pick', 'premium', 'hidden'];
 async function startVotePractice(type) {
-  if (playtestPending) return false;
-  const { screen, squares } = state, account = acct;
-  playtestPending = true;
-  const result = await authorizePlaytest(type);
-  playtestPending = false;
-  if (acct !== account || state.screen !== screen || state.squares !== squares || (screen === 'menu' && !votesOpen)) return false;
-  if (!result?.ok) {
-    vote.msg = result?.reason === 'closed' || result?.reason === 'pick' ? 'This playtest is no longer available.' : 'Could not start the playtest. Try again.';
-    render();
-    return false;
-  }
+  const { screen, squares } = state;
+  const here = () => state.screen === screen && state.squares === squares && (screen !== 'menu' || votesOpen);
+  if (!playtestOk(type)) { vote.msg = 'This playtest is no longer available.'; render(); return false; }
+  const check = authorizePlaytest(type);                      // (sent now, never waited for before the game opens)
+  if (!dealable(type) && (!await preparePractice(type, app.querySelector?.(`[data-act="vote-try"][data-t="${type}"]`)) || !here())) return false;
   vote.msg = '';
-  return startPracticeMatch(type, 'vote');
+  if (!startPracticeMatch(type, 'vote')) return false;
+  const mine = state.practice, result = await check;
+  if (result?.ok || !PLAYTEST_NO.includes(result?.reason)) return true;
+  if (state.practice === mine) practiceEnd();
+  vote.msg = 'This playtest is no longer available.';
+  render();
+  return false;
 }
 function startPracticeMatch(t, from, newsOrigin) {
   const offered = from === 'vote' || (from === 'lineup' || from === 'news') && lineupCanPlay(t) || visibleTypes().includes(t);

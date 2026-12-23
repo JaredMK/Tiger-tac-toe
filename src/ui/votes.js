@@ -23,7 +23,7 @@
 // premium card (ui/premium.js: "Go premium to vote", a Go premium button), nothing is cast.
 import { INFO } from '../games/index.js';
 import { isPremium } from '../net/accounts.js';
-import { serverNow } from '../net/connect.js';
+import { serverNow, warm } from '../net/connect.js';
 import { PRO_TAG } from '../net/pro.js';
 import { premiumVisible } from '../net/releases.js';
 import { closeWords, liveWords, vote, voteNow, watchVotes } from '../net/votes.js';
@@ -81,7 +81,7 @@ const TIP = '<i class="vttip" aria-hidden="true"><u></u><svg viewBox="0 0 40 48"
 // ----- the screen -----
 export let votesOpen = false;
 let openAt = 0;
-export function setVotesOpen(v) { votesOpen = !!v; resetFlip(); if (votesOpen) openAt = performance.now(); }
+export function setVotesOpen(v) { votesOpen = !!v; resetFlip(); if (votesOpen) { openAt = performance.now(); warm?.(['votePlaytest', 'voteCast']); } }   // (its two calls woken as the vote opens, so a Playtest's check or a vote never meets a cold start: net/connect.js warm)
 function cand(v, kind, t, side, tip) {
   const open = v.phase === 'open', mine = v.ballot[kind] === t, done = v.done && v.done[kind], won = !!done && done.win === t, lost = !!done && !won;
   const name = esc(INFO[t] ? INFO[t].name : t);

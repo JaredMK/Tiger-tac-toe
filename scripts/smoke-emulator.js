@@ -375,6 +375,8 @@ async function chatFlow(host, guest) {
   await say(host, 'Nice opening! I did not see that one coming at all');
   if (!await need(guest, () => /Nice opening/.test((document.querySelector('.rbub.txt.on') || {}).textContent || '') && !!document.querySelector('.rxn'), 'the message in a bubble with the count')) return fails;
   await sleep(500); await shot(guest, 't1-chat-bubble');
+  const lvl = await guest.ev(() => { const a = document.querySelector('.bkey').getBoundingClientRect(), b = document.querySelector('.rxdock .rbtn').getBoundingClientRect(); return Math.abs(a.top - b.top) > 8 ? `${a.top} v ${b.top}` : ''; });
+  if (lvl) fails.push(`chat: the button is not level with the board's key (${lvl})`);
   await guest.page.click('[data-act="react-open"]');
   await need(guest, () => /Nice opening/.test(document.querySelector('.chroot.on .chlist').textContent) && !document.querySelector('.rxn'), 'the message in the panel, the count gone');
   await say(guest, 'Thanks! Your move');
@@ -382,7 +384,22 @@ async function chatFlow(host, guest) {
   await need(guest, () => !document.querySelector('.chm.wait'), 'the answer taken by the server');
   await sleep(300); await shot(guest, 't2-chat-panel');
   const size = guest.page.viewportSize();
-  for (const [w, h, tag] of [[360, 640, 't2b-360x640'], [360, 340, 't2c-keyboard']]) {   // (a short phone; then with its keyboard up)
+  for (const [w, h, kb, tag] of [[390, 844, 380, 't2a-keyboard'], [430, 932, 390, 't2a-keyboard-430'], [375, 667, 290, 't2a-keyboard-375'], [360, 640, 280, 't2b-keyboard-360']]) {   // (an iPhone's keyboard covers the page's foot and the page keeps its size: the panel and the game stay where they are)
+    await guest.page.setViewportSize({ width: w, height: h }); await sleep(400);
+    const bad = await guest.ev(kb => {
+      const at = () => ['.board', '.chroot.on .chpanel'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.top, r.height].map(Math.round).join('+'); }).join(' ');
+      const vv = window.visualViewport, was = at(), top = document.querySelector('.hdr').getBoundingClientRect().bottom;
+      Object.defineProperty(vv, 'height', { value: innerHeight - kb, configurable: true }); vv.dispatchEvent(new Event('resize'));
+      const now = at(), r = document.querySelector('.chroot.on .chform').getBoundingClientRect(), p = document.querySelector('.chroot.on .chpanel').getBoundingClientRect();
+      const out = [now !== was && `moved ${was} -> ${now}`, r.bottom > innerHeight - kb && `the message box is under the keyboard (${r.bottom})`, Math.abs(p.top - top) > 12 && `not at the top of the board (${p.top}, header ${top})`].filter(Boolean).join('; ');
+      const k = document.createElement('div'); k.id = 'kbfake'; k.style.cssText = `position:fixed;left:0;right:0;bottom:0;height:${kb}px;background:#c9ccd3;z-index:99`; document.body.appendChild(k);
+      return out;
+    }, kb);
+    if (bad) fails.push(`chat: keyboard on ${w}x${h}: ${bad}`);
+    await shot(guest, tag);
+    await guest.ev(() => { document.getElementById('kbfake').remove(); delete window.visualViewport.height; window.visualViewport.dispatchEvent(new Event('resize')); });
+  }
+  for (const [w, h, tag] of [[360, 640, 't2b-360x640'], [360, 340, 't2c-shrunk']]) {   // (a short phone; then a page its keyboard shrinks)
     await guest.page.setViewportSize({ width: w, height: h }); await sleep(400);
     const out = await guest.ev(() => ['.chx', '.chin', '.chgo'].filter(q => { const r = document.querySelector('.chroot.on ' + q).getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight; }).join(' '));
     if (out) fails.push(`chat: out of a ${w}x${h} screen: ${out}`);
@@ -391,7 +408,13 @@ async function chatFlow(host, guest) {
   await guest.page.setViewportSize(size);
   await say(host, 'go to evil.com');
   await need(host, () => /Links/.test(document.querySelector('.chnote').textContent) && document.querySelector('.chin').value === 'go to evil.com', 'a link refused, given back');
+  await need(host, () => document.querySelector('.chemo').hidden && !document.querySelector('.chemo button') && !document.querySelector('.chform').hidden, 'no emoji buttons beside the message box');
   await shot(host, 't3-chat-refused');
+  // The other player on a guest account (the server's 'nobody'): the emojis take the message box's place.
+  await host.ev(async () => { (await import('/src/net/chat.js')).chat.emojis = true; (await import('/src/ui/render.js')).render(); });
+  await need(host, () => document.querySelector('.chform').hidden && document.querySelectorAll('.chemo button').length > 0, 'the emojis where nothing can be typed');
+  await shot(host, 't4-chat-emojis-only');
+  await host.ev(async () => { (await import('/src/net/chat.js')).chat.emojis = false; (await import('/src/ui/render.js')).render(); });
   for (const p of [host, guest]) { await p.page.click('.chx'); await need(p, () => !document.querySelector('.chroot.on'), 'the panel shut'); }
   return fails;
 }
@@ -400,12 +423,11 @@ async function chatFlow(host, guest) {
 async function dailyRandomFlow(host, guest) {
   const fails = [];
   for (const p of [host, guest]) await toMenu(p);
-  await host.page.click('[data-act="human-go"]');
-  await shot(host, 'q0-human-daily');
-  await host.page.click('[data-act="rand-go"]');
+  await shot(host, 'q0-menu');                                    // (Random is on the main menu itself: the hub menu, December 2026)
+  await host.page.click('main.menu [data-act="rand-go"]');
   let wait = await until(host, () => window.state.screen === 'dseek', 15000, 'Daily Random: its search screen');   // (Find opponent's own screen, December 2026)
   if (wait) return [wait];
-  await host.page.click('.dseek-scr [data-act="human-go"]').catch(() => {});
+  await host.page.click('.dseek-scr [data-act="play-go"]').catch(() => {});
   await toMenu(host);
   await host.page.click('main.menu [data-act="games"]').catch(() => {});
   wait = await until(host, () => window.state.screen === 'games' && !!document.querySelector('.dgseek [data-act="daily-unseek"]'), 15000, 'Daily Random: the search on Active Games with Cancel');
@@ -414,8 +436,7 @@ async function dailyRandomFlow(host, guest) {
   const clip = await host.ev(() => { const b = document.querySelector('.dgseek [data-act="daily-unseek"]').getBoundingClientRect(), box = document.querySelector('.games-scr .setup-box').getBoundingClientRect(); return b.right + 4 > box.right ? `${Math.round(b.right)} against ${Math.round(box.right)}` : ''; });
   if (clip) fails.push(`Daily Random: the search's Cancel runs past the list's edge (${clip})`);
   await shot(host, 'q1-seeking');
-  await guest.page.click('[data-act="human-go"]');
-  await guest.page.click('[data-act="rand-go"]');
+  await guest.page.click('main.menu [data-act="rand-go"]');
   const paired = await until(guest, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'Daily Random: the second player in the game');
   if (paired) fails.push(paired);
   const listed = await until(host, () => !document.querySelector('.dgseek') && document.querySelectorAll('[data-act="daily-open"]').length > 0, 15000, 'Daily Random: the game on the first player\'s Active Games');

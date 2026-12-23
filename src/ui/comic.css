@@ -280,9 +280,9 @@ main.scr.cc { overflow: clip; }
 
 /* ----- the working screens (calm): a back panel, a shouted title, captions over the choices ----- */
 .cc .bar { position: relative; z-index: 1; }
-.cc .bar .back { height: 44px; border: 3px solid var(--ink) !important; border-radius: 0 !important; background: #fff; box-shadow: var(--cc-sh) !important; transform: skew(var(--cc-skew));
+.cc :is(.bar, .luhead) .back { height: 44px; border: 3px solid var(--ink) !important; border-radius: 0 !important; background: #fff; box-shadow: var(--cc-sh) !important; transform: skew(var(--cc-skew));
   font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 3px 12px 0 8px; margin-right: 4px; animation: ccinL .4s cubic-bezier(.2, 1.3, .4, 1) backwards .05s; }
-.cc .bar .back:active:not(:disabled) { transform: skew(var(--cc-skew)) translate(3px, 3px) !important; box-shadow: var(--cc-sh-in) !important; }
+.cc :is(.bar, .luhead) .back:active:not(:disabled) { transform: skew(var(--cc-skew)) translate(3px, 3px) !important; box-shadow: var(--cc-sh-in) !important; }
 .cc .bar .ttl > b { display: block; font: 400 clamp(26px, calc(4.6 * var(--u)), 32px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; transform: rotate(-2deg); padding: 4px 4px 0 6px; margin-bottom: 4px; }   /* (the stroke's half and the slant's overhang inside its box: the J of Join game was clipped; clear of the line under it) */
 .cc .bar .ttl small { font: 700 15px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); margin-top: 2px; padding-left: 2px; -webkit-line-clamp: 1; }
 /* The screen titles (December 2026): the bar grows with its title instead of holding the fixed 56px (the title's stroke,
@@ -940,7 +940,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtc:has(.luflip.on) .vtcard { position: relative; z-index: 1; }   /* (over its own Vote row where it reaches down) */
 .vtc .luflip.on .lubin { width: 100%; box-sizing: content-box; }
 .vtc .luflip.on .lubn { font-size: 18px; }
-@media (max-height: 760px) { .vtc:has(.luflip.on) .vtcard { margin-bottom: -62px; } }
+@media (max-height: 860px) { .vtc:has(.luflip.on) .vtcard { margin-bottom: -62px; } }
 @media (max-height: 600px) { .vtc:has(.luflip.on) .vtcard { margin: -26px 0 -78px; } .vtc.a:has(.luflip.on) .vtcard { margin-right: calc(-100% - 16px); } .vtc.b:has(.luflip.on) .vtcard { margin-left: calc(-100% - 16px); } }   /* (the smallest phones: over the question and the result bar too) */
 /* The vote's first-time tap hint (ui/votes.js voteTipOn): a drawn finger tapping over the first card until a card is turned or a Playtest started; decoration, no tap. */
 .vtcard { position: relative; }
@@ -1348,8 +1348,6 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .gsh-c { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .gsh-c > small { font: 700 16px/1.1 'Comic Neue', 'Patrick Hand', sans-serif; }
 .cc .pk.needpick:disabled { opacity: .45; }
-.human-scr.cc .hmways.hmsame { padding-top: 0; }
-.human-scr.cc .hmsame > .pn { min-height: 56px; }
 
 /* Your own profile (tap your name; December 2026, ui/screens/profile.js): a hub of three buttons, top to bottom, Game
    History, Stats and Friends, each a panel with a taste of what it opens right under it (the 3 latest games, the overall
@@ -1369,12 +1367,13 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .prof-scr.cc .pfl { margin-bottom: 4px; }
 .prof-scr.cc .pfind { display: flex; justify-content: center; margin: 12px 0 6px; }
 .prof-scr.cc .pblk { display: flex; justify-content: center; margin: 18px 0 6px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
-/* The in-game menu (December 2026 layout): Resume, Back to active games and Resign (red) stacked; Settings under a rule,
-   flat and small (no outline-and-shadow pair, never skewed): the secondary, admin-ish part. A note on top when it is this
+/* The in-game menu (December 2026 layout): a card of its own width (.pmcardw), Resume and Go home stacked; under a rule, flat
+   and small (no outline-and-shadow pair, never skewed), Settings at the left and Resign at the right, apart: seldom wanted. A note on top when it is this
    player's turn in another game, and a dot on the Menu button for it. */
 .flash.pause .pmlist { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 14px; padding-right: 4px; }
 .flash.pause .pmlist .btn { width: calc(100% - 14px); }
 .flash.pause .pmlist.pmtop { margin-top: 12px; }
+.flash.pause .card .pmlist.pmtop + p { margin-top: 12px; }
 .flash.pause .pmjump { display: flex; align-items: center; gap: 10px; width: calc(100% - 14px); min-height: 48px; padding: 6px 12px; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); transform: skew(var(--cc-skew)); font: 700 16px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); text-align: left; transition: transform .07s, box-shadow .07s; -webkit-tap-highlight-color: transparent; }
 .flash.pause .pmjump:active { transform: skew(var(--cc-skew)) translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .flash.pause .pmjump > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -1382,7 +1381,12 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .flash.pause .pmjump > .pmdot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
 .flash.pause .btn.pmres { background: var(--x); color: #fff; }
 .flash.pause .pmcount { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 5px; border-radius: 11px; background: var(--x); color: #fff; font: 700 13px/1 'Comic Neue', 'Patrick Hand', sans-serif; font-style: normal; vertical-align: 2px; }
-.flash.pause .pmset { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 16px; padding: 10px 0 0; border: 0; border-top: 2px dashed rgba(0, 0, 0, .25); background: none; color: var(--ink); opacity: .78; font: 700 16px/1 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.flash.pause .card.pmcardw { width: min(320px, 100%); max-width: 100%; }
+.flash.pause .pmcardw .pmlist .btn { white-space: nowrap; }
+.flash.pause .pmfoot { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 8px 4px 0; border-top: 2px dashed rgba(0, 0, 0, .25); }
+.flash.pause .pmfoot > .pmset:only-child { margin: 0 auto; }
+.flash.pause .pmset { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--ink); opacity: .78; font: 700 16px/1 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.flash.pause .pmset.pmquit { color: color-mix(in srgb, var(--x) 80%, var(--ink)); opacity: 1; }
 .flash.pause .pmset svg { width: 20px; height: 20px; flex: none; }
 .flash.pause .pmset:active { opacity: 1; }
 .flash.pause .card p.pmturn { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 8px 10px; border: 2.5px solid var(--ink); background: var(--o); font-size: 15px; }
@@ -1770,12 +1774,11 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .foot .bkey .bksw i { position: absolute; right: 2px; top: 2px; width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--x); }
 .foot .bkey .bksw i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-50%, -58%); border: 2.5px solid transparent; border-bottom: 3.5px solid var(--ink); border-top: 0; }
 
-/* typed chat (ui/chat.js): a panel beside #app over the match, its foot on the keyboard; a message's bubble; the count on the button */
+/* typed chat (ui/chat.js): a panel beside #app over the top of the board, a keyboard's room under it (its place from chat.js place); a message's bubble; the count on the button */
 .chroot { display: none; position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 44; }
 .chroot.on { display: block; }
 .chdim { position: absolute; inset: 0; background: rgb(22 18 16 / .28); }
-.chpanel { position: absolute; right: max(8px, var(--sar)); bottom: calc(8px + var(--sab)); width: min(400px, calc(100% - 16px)); height: min(440px, calc(100% - 16px - var(--sat) - var(--sab))); box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 3.5px solid var(--ink); border-radius: 4px; background: #fff; box-shadow: var(--cc-sh); color: var(--ink); font: 400 16px/1.3 'Comic Neue', 'Patrick Hand', sans-serif; }
-.chroot.kb .chpanel { bottom: 8px; height: min(440px, calc(100% - 16px - var(--sat))); }
+.chpanel { position: absolute; right: max(8px, var(--sar)); top: 96px; width: min(400px, calc(100% - 16px)); height: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 3.5px solid var(--ink); border-radius: 4px; background: #fff; box-shadow: var(--cc-sh); color: var(--ink); font: 400 16px/1.3 'Comic Neue', 'Patrick Hand', sans-serif; }
 .chtop { display: flex; align-items: center; gap: 4px; flex: none; }
 .chname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .2em; font: 400 22px/1.2 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .03em; }
 .chlink, .chx { flex: none; min-width: 44px; height: 44px; margin: -6px 0; padding: 0 6px; border: 0; background: none; color: var(--ink); font: 700 15px/1 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; }
@@ -1790,8 +1793,12 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .chnone { margin: auto; color: var(--muted); }
 .chemo { flex: none; display: flex; gap: 6px; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; }
 .chemo button { flex: 0 0 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: var(--cream); font-size: 24px; line-height: 1; }
+.chemo[hidden] { display: none; }
 .chemo button:disabled { opacity: .4; }
-.chnote { flex: none; margin: 0; min-height: 1.3em; font-weight: 700; }
+.chnote { flex: none; position: relative; height: 0; margin: 0 0 -8px; font-weight: 700; }   /* (laid over the messages' foot, so no room is kept empty for it) */
+.chnote span { position: absolute; left: 0; right: 0; bottom: 4px; padding: 4px 2px; background: #fff; }
+.chpanel:has(.chform[hidden]) .chnote { height: auto; margin: 0; }
+.chpanel:has(.chform[hidden]) .chnote span { position: static; }
 .chform { flex: none; display: flex; gap: 8px; }
 .chform[hidden], .chlink[hidden] { display: none; }
 .chin { flex: 1 1 auto; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 12px; border: 3px solid var(--ink); border-radius: 2px; background: #fff; color: var(--ink); font: 400 17px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; user-select: text; -webkit-user-select: text; }
@@ -1803,3 +1810,70 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 body:has(.chroot.on) .rotate { display: none !important; }   /* (a phone whose keyboard shrinks the page reads as landscape while someone types) */
 .rbub.txt.on { animation-duration: 8s; }
 .rxdock .rxn { position: absolute; top: -9px; right: -6px; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 4px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 700 15px/19px 'Comic Neue', 'Patrick Hand', sans-serif; text-align: center; pointer-events: none; }
+
+/* ----- The main menu as a hub (December 2026, Jared's pick C: ui/screens/menu.js). Settings at the top left opposite the
+   account; My games (a straight white box of rows, each a button: your turn rows with a red Play, then All games); New game
+   (three tiles, an icon over its word); a row of small white tiles for what is not a game. Fitted a step at a time like the
+   menu before it (data-fit 1 to 4). ----- */
+.cc .menu-top .mset { flex: none; width: 46px; min-width: 46px; height: 46px; padding: 0; display: grid; place-items: center; background: #fff; }
+.cc .menu-top .mset svg { width: 30px; height: 30px; transform: skew(calc(-1 * var(--cc-skew))); }
+.scr.menu.cc.hub .menu-top .menu-right { max-width: 72%; }
+.scr.menu.cc.hub .menu-card { gap: clamp(10px, calc(1.7 * var(--u)), 16px); }
+.scr.menu.cc.hub .title .ttop { font-size: clamp(30px, calc(5 * var(--u)), 44px); }
+.scr.menu.cc.hub .title .chaos { width: min(200px, 56vw); margin: -6px auto -8px; }
+.cc .menu-card :is(.mgames, .mnew) { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; }
+.cc .menu-card .mcap { align-self: flex-start; margin: 0 0 0 4px; padding: 4px 10px 2px; background: var(--ink); color: var(--o); font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .06em;
+  transform: skew(var(--cc-skew)); animation: ccinCap .3s cubic-bezier(.2, .9, .3, 1) backwards .1s; }
+.cc .mghub { width: calc(100% - 6px); background: #fff; border: 3.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); animation: ccpunch .4s cubic-bezier(.2, 1.4, .4, 1) backwards .12s; }
+.cc .mgrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px 5px 12px; border: 0; border-radius: 0; background: #fff; color: var(--ink); text-align: left; cursor: pointer;
+  font: inherit; -webkit-tap-highlight-color: transparent; }
+.cc .mgrow + .mgrow { border-top: 2px dashed #cfc7b4; }
+.cc .mgames.quiet .mghub { box-shadow: 4px 4px 0 var(--ink); }
+.cc .mgames.quiet .mgrow { min-height: 44px; flex-direction: row; padding-top: 3px; padding-bottom: 2px; }
+.cc .mgames.quiet .mgrow > .mgtx { flex-direction: row; align-items: baseline; gap: 10px; }
+.cc .mgames.quiet .mgrow > em { font-size: 16px; padding: 5px 8px 3px; border-width: 2.5px; }
+.cc .mgrow:active { background: #f3ecd9; }
+.cc .mgrow:focus-visible { outline: 3px solid #35c4e0; outline-offset: -3px; }
+.cc .mgrow > .ytdot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
+.cc .mgrow > .mgtx { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.cc .mgrow > .mgtx > b { display: flex; align-items: center; font: 400 20px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 2px .15em 0 0; }
+.cc .mgrow > .mgtx > small { display: flex; max-width: 100%; font: 700 15px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; white-space: nowrap; }
+.cc .mgrow .mgwho { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cc .mgrow .mgleft { flex: none; white-space: pre; }
+.cc .mgrow > em { flex: none; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 7px 10px 4px; background: var(--x); color: #fff; border: 3px solid var(--ink); }
+.cc .mgrow.mgall > em { background: #fff; color: var(--ink); }
+.cc .mgrow .sobadge { margin-left: 8px; min-width: 22px; height: 22px; font-size: 14px; padding: 0 5px; }
+.cc .mtiles { display: flex; gap: 12px; padding-right: 6px; }
+.cc .mtiles > .pn.mtile { flex: 1 1 0; width: auto; min-width: 0; margin: 0; height: clamp(76px, calc(12.5 * var(--u)), 104px); padding: 6px 4px 3px; gap: 2px; }
+.cc .pn.mtile > svg { width: clamp(28px, calc(4.4 * var(--u)), 36px); height: clamp(28px, calc(4.4 * var(--u)), 36px); flex: none; }
+.cc .pn.mtile > b { font-size: clamp(19px, 5.6vw, 23px); overflow: visible; }
+.cc .pn.mtile .ptag { left: 6px; top: -14px; font-size: 16px; padding: 3px 5px 1px; }
+.cc .mbar { display: flex; gap: 10px; width: 100%; padding-right: 6px; box-sizing: border-box; }
+.cc .mbar > .pn.mut { flex: 1 1 0; width: auto; min-width: 0; margin: 0; height: 60px; padding: 4px 2px 2px; gap: 1px; box-shadow: 4px 4px 0 var(--ink); border-width: 3px; }
+.cc .pn.mut > svg { width: 26px; height: 26px; flex: none; }
+.cc .pn.mut > b { font-size: 16px; line-height: 1; letter-spacing: .03em; white-space: nowrap; overflow: visible; text-align: center; padding: 1px .1em 0; }
+.cc .mbar > .pn.mut.mhow { flex-grow: 1.7; }                    /* (its three words on one line beside three one-word tiles) */
+@media (max-width: 349px) { .cc .pn.mut > b { letter-spacing: 0; } .cc .mbar { gap: 7px; } .cc .mbar > .pn.mut { border-width: 2.5px; padding-left: 0; padding-right: 0; } }
+.cc .pn.mut.mvote > svg { color: var(--felt-blue); } .cc .pn.mut.mvote.done > svg { color: var(--green); }
+.cc .pn.mut .sobadge { position: absolute; right: -8px; top: -10px; margin: 0; min-width: 22px; height: 22px; font-size: 14px; padding: 0 5px; background: var(--felt-blue); transform: skew(7deg); }
+.cc .pn.mut .lunew { position: absolute; right: -9px; top: -9px; pointer-events: none; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; color: #fff; background: var(--x);
+  border: 2.5px solid var(--ink); padding: 2px 4px 0; transform: skew(7deg) rotate(8deg); }
+.scr.menu.cc.hub[data-fit] .menu-card { gap: 9px; }
+.scr.menu.cc.hub[data-fit] .mtiles > .pn.mtile { height: 76px; }
+.scr.menu.cc.hub[data-fit] .mgrow { min-height: 48px; padding-top: 4px; padding-bottom: 3px; }
+.scr.menu.cc.hub:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .title .ttop { font-size: 28px; }
+.scr.menu.cc.hub:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .title .chaos { width: min(150px, 46vw); margin: -6px auto -8px; }
+.scr.menu.cc.hub:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .mtiles > .pn.mtile { height: 68px; }
+.scr.menu.cc.hub:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .mbar > .pn.mut { height: 54px; }
+.scr.menu.cc.hub:is([data-fit="3"], [data-fit="4"]) .menu-card { gap: 7px; }
+.scr.menu.cc.hub:is([data-fit="3"], [data-fit="4"]) .mgturn + .mgturn { display: none; }   /* the shortest phones: the one game nearest its deadline; the rest behind All games */
+.scr.menu.cc.hub:is([data-fit="3"], [data-fit="4"]) .mgrow { min-height: 44px; }
+.scr.menu.cc.hub[data-fit="4"] .title .ttop { font-size: 24px; }
+.scr.menu.cc.hub[data-fit="4"] .title .chaos { width: min(120px, 40vw); margin: -5px auto -7px; }
+.scr.menu.cc.hub[data-fit="4"] .mtiles > .pn.mtile { height: 60px; }
+.scr.menu.cc.hub[data-fit="4"] .pn.mtile > svg { width: 24px; height: 24px; }
+.scr.menu.cc.hub[data-fit="4"] .mbar > .pn.mut { height: 50px; }
+.scr.menu.cc.hub[data-fit="4"] .pn.mut > svg { width: 22px; height: 22px; }
+.scr.menu.cc.hub[data-fit="4"] .menu-card .mcap { font-size: 16px; padding: 3px 8px 1px; }
+@media (prefers-reduced-motion: reduce) { .cc .mghub, .cc .menu-card .mcap { animation: none; } }
+.scr.menu.cc.hub:is([data-fit="3"], [data-fit="4"]) .pn.mut .lunew { top: -4px; right: -7px; }

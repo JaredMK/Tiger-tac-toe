@@ -1,0 +1,91 @@
+'use strict';
+// Top Cup (December 2026): its rules and computer (npm test).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../engine.js');
+const R = require('../../src/games/topcup/rules.js');
+const A = require('../../src/games/topcup/ai.js');
+const M = require('../../src/games/topcup/meta.js');
+
+const board = (cells, o = {}) => Object.assign({ type: 'topcup', v: 1, sizes: 3, cells: cells.slice(), hand: { X: [2, 2, 2], O: [2, 2, 2] }, turns: { X: 0, O: 0 }, cap: 12, lift: true, peek: false, last: null }, o);
+const EMPTY = Array(9).fill('-');
+const rng = () => E.makeRng('tc');
+
+test('topcup: Admin only, brain, shared; the deal: nine empty spots, two cups of each of three sizes a player, nothing hidden', () => {
+  assert.deepEqual([M.release, M.category, M.format, M.placeholder], ['admin', 'brain', 'shared', false]);
+  assert.ok(E.cmpVersion(M.minVersion, E.CLIENT_VERSION) <= 0);
+  const m = E.newMini('topcup', rng());
+  assert.deepEqual([m.sizes, m.cells, m.hand, m.cap, m.lift, m.peek], [3, EMPTY, { X: [2, 2, 2], O: [2, 2, 2] }, 12, true, false]);
+  assert.deepEqual(E.publicMini(m).cells, m.cells); assert.equal(E.secretOf(m), null);
+  assert.equal(R.tcMoves(m, 'X').length, 27, 'three sizes onto nine spots');
+  assert.ok(!/gobbl/i.test(JSON.stringify(M)), 'never the name of the game it is like');
+});
+
+test('topcup: a cup goes on an empty spot or over any smaller cup, either player\'s; never over one its size or bigger', () => {
+  const m = board(['X2', '-', '-', '-', 'O1', '-', '-', '-', 'O3']);
+  assert.equal(E.applyMove(m, 'X', { s: 2, to: 0 }, rng()).reason, 'illegal', 'not over its own size');
+  assert.equal(E.applyMove(m, 'X', { s: 1, to: 4 }, rng()).reason, 'illegal');
+  assert.equal(E.applyMove(m, 'X', { s: 3, to: 8 }, rng()).reason, 'illegal');
+  const r = E.applyMove(m, 'X', { s: 2, to: 4 }, rng()); assert.equal(r.ok, true); assert.equal(r.note, 'cover');
+  assert.deepEqual([m.cells[4], m.hand.X, m.last.cov, m.turns.X], ['O1X2', [2, 1, 2], 'O1', 1]);
+  assert.deepEqual(R.tcTop(m.cells[4]), { p: 'X', s: 2 });
+  assert.equal(E.applyMove(m, 'O', { s: 3, to: 0 }, rng()).ok, true, 'over the other player\'s smaller cup'); assert.equal(m.cells[0], 'X2O3');
+  assert.equal(E.applyMove(m, 'X', { s: 3, to: 3 }, rng()).ok, true); assert.equal(E.applyMove(m, 'X', { s: 3, to: 5 }, rng()).ok, true);
+  assert.equal(E.applyMove(m, 'X', { s: 3, to: 6 }, rng()).reason, 'illegal', 'none of that size left');
+  for (const bad of [null, {}, 'x', 3, { s: 1 }, { to: 1 }, { s: 0, to: 1 }, { s: 4, to: 1 }, { s: 1, to: 9 }, { s: 1.5, to: 1 }, { s: 1, f: 0, to: 1 }, { f: 1, to: 1 }, { f: 7, to: 1 }, 'pass']) assert.equal(E.applyMove(m, 'O', bad, rng()).ok, false, JSON.stringify(bad));
+});
+
+test('topcup: a top cup of your own may move to another spot and uncovers what it stood over; never the other player\'s, never with moving off', () => {
+  const m = board(['O1X3', '-', '-', '-', 'O2', '-', '-', '-', '-']);
+  assert.equal(E.applyMove(m, 'O', { f: 0, to: 1 }, rng()).reason, 'illegal', 'X\'s cup is on top there');
+  const r = E.applyMove(m, 'X', { f: 0, to: 4 }, rng()); assert.equal(r.ok, true);
+  assert.deepEqual([m.cells[0], m.cells[4], m.last.rev, m.last.cov, m.hand.X], ['O1', 'O2X3', 'O1', 'O2', [2, 2, 2]]);
+  const off = board(['X3', '-', '-', '-', '-', '-', '-', '-', '-'], { lift: false });
+  assert.equal(E.applyMove(off, 'X', { f: 0, to: 1 }, rng()).reason, 'illegal'); assert.ok(R.tcMoves(off, 'X').every(x => x.f == null));
+});
+
+test('topcup: three of your cups on top in a row takes the square; a covered cup never counts', () => {
+  const m = board(['X1', 'X2', '-', 'O1', 'O2', '-', '-', '-', '-']);
+  const r = E.applyMove(m, 'X', { s: 3, to: 2 }, rng()); assert.deepEqual([r.outcome, r.note, r.cells], ['win', 'line', [0, 1, 2]]); assert.equal(r.winner, undefined);
+  const c = board(['X1', 'X2', 'O1', '-', '-', '-', '-', '-', '-']);
+  assert.equal(E.applyMove(c, 'X', { s: 2, to: 2 }, rng()).outcome, 'win', 'covering their cup completes the line');
+  const b = board(['X1O2', 'X2', 'X3', '-', '-', '-', '-', '-', '-']); assert.equal(R.tcLine(b.cells, 'X'), null);
+});
+
+test('topcup: lifting a cup off a line of the other player\'s hands them the square, unless the same move makes your own line', () => {
+  const m = board(['O1X2', 'O2', 'O3', '-', '-', '-', '-', '-', '-']);
+  const r = E.applyMove(m, 'X', { f: 0, to: 4 }, rng()); assert.deepEqual([r.outcome, r.winner, r.note, r.cells], ['win', 'O', 'gift', [0, 1, 2]]);
+  const k = board(['O1X2', 'O2', 'O3', 'X1', '-', 'X3', '-', '-', '-']);
+  const w = E.applyMove(k, 'X', { f: 0, to: 4 }, rng()); assert.deepEqual([w.outcome, w.winner, w.note], ['win', undefined, 'line'], 'the mover\'s own line comes first');
+});
+
+test('topcup: not won once both have made the most moves is a draw; a pass only with no move', () => {
+  const m = board(['X1', '-', '-', '-', '-', '-', '-', '-', '-'], { cap: 4, turns: { X: 4, O: 3 } });
+  assert.equal(E.applyMove(m, 'O', 'pass', rng()).ok, false);
+  const r = E.applyMove(m, 'O', { s: 1, to: 8 }, rng()); assert.deepEqual([r.outcome, r.note], ['draw', 'tie']);
+  const stuck = board(['O3', 'O3', 'X3', 'X3', 'O2', 'O2', 'X2', 'O1', 'O1'], { hand: { X: [2, 0, 0], O: [0, 0, 0] }, lift: false });
+  assert.deepEqual(R.tcMoves(stuck, 'X'), []); assert.equal(E.applyMove(stuck, 'X', 'pass', rng()).ok, true);
+});
+
+test('topcup: the flash carries the move alone; the sizes and counts settings deal as set', () => {
+  const st = E.newMatch(E.makeRng('tcf'), { games: ['topcup'] }); const r = E.playMove(st, 4, { s: 2, to: 4 }, E.makeRng('p'));
+  assert.ok(r.ok); assert.deepEqual(st.flash.tc, { by: st.flash.by, s: 2, f: null, to: 4, cov: null, rev: null, line: null, w: null });
+  assert.ok(R.flashMs(st.flash) >= R.TCT.drop);
+  E.setTune('topcup', { sizes: 4, each: 1, move: 'off', maxTurns: 8, peek: 'on' });
+  try { const m = E.newMini('topcup', rng()); assert.deepEqual([m.sizes, m.hand.X, m.cap, m.lift, m.peek], [4, [1, 1, 1, 1], 8, false, true]); } finally { E.setTune('topcup', null); }
+});
+
+test('topcup: the computer takes a line, blocks one, never hands one over; every level plays whole squares to an end', () => {
+  const win = board(['X1', 'X2', '-', 'O1', 'O2', '-', '-', '-', '-']);
+  for (const level of ['easy', 'normal', 'hard']) { const m = A.best(E.publicMini(win), 'X', rng(), null, { level }).move; assert.equal(R.tcTry(win, 'X', m).w, 'X', level); }
+  const blk = board(['O2', 'O2', '-', 'X1', '-', '-', '-', '-', '-'], { hand: { X: [1, 2, 2], O: [2, 0, 2] } });
+  for (const level of ['normal', 'hard']) for (let i = 0; i < 8; i++) { const m = A.best(E.publicMini(blk), 'X', E.makeRng('b' + i), null, { level }).move; const t = R.tcTry(blk, 'X', m); assert.equal(R.tcLine(t.cells, 'O'), null); assert.ok(m.to === 2 || m.to === 0 || m.to === 1, `${level}: ${JSON.stringify(m)}`); }
+  const gift = board(['O1X2', 'O2', 'O3', '-', '-', '-', '-', '-', '-'], { hand: { X: [2, 1, 2], O: [1, 1, 1] } });
+  for (let i = 0; i < 12; i++) { const m = A.best(E.publicMini(gift), 'X', E.makeRng('g' + i), null, { level: 'normal' }).move; assert.notEqual(m.f, 0, 'never lifts the cup off their line'); }
+  for (const level of ['easy', 'normal', 'hard']) for (let g = 0; g < (level === 'hard' ? 3 : 20); g++) {
+    const m = E.newMini('topcup', E.makeRng('w' + g)), r = E.makeRng('r' + level + g); let p = 'X', out = null, n = 0;
+    while (!out && n++ < 60) { const mv = A.best(E.publicMini(m), p, r, null, { level }).move; const res = E.applyMove(m, p, mv, r); assert.ok(res.ok, JSON.stringify([mv, res])); if (res.outcome !== 'continue') out = res; p = p === 'X' ? 'O' : 'X'; }
+    assert.ok(out, 'ended'); assert.ok(m.turns.X <= m.cap && m.turns.O <= m.cap);
+  }
+  const pm = E.publicMini(E.newMini('topcup', rng())); assert.ok(A.needs(pm, 'X') >= 1);
+});

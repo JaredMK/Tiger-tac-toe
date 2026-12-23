@@ -81,10 +81,10 @@ test('the search: nothing under two letters; results with Challenge and Add, or 
 test('the counts: Active Games counts the challenges to answer (and opens for them alone); Play Human and its Challenge a friend the friend requests', () => {
   signIn(); seed();
   assert.equal(S.inboxCount(), 2);
-  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>Active Games<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s);
-  assert.doesNotMatch(renderMenu(), /data-act="games"[^>]*disabled/, 'a challenge alone opens Active Games');
+  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<b>All games<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s);
+  assert.match(renderMenu(), /class="mgrow mgall" data-act="games"/, 'a challenge alone shows My games');
   assert.match(renderMenu(), /data-act="profile" aria-label="Your profile: Jared, 1 friend request"><span>Jared<\/span><i class="sobadge chipb" aria-hidden="true">1<\/i>/, 'the friend request: counted on the name');
-  assert.doesNotMatch(renderMenu(), /<b>Play Human<i class="sobadge"/); assert.doesNotMatch(V.renderHuman(), /<b>Challenge a friend<i class="sobadge"/);
+  assert.doesNotMatch(renderMenu(), /<b>Friend<\/b><i class="sobadge"/); assert.doesNotMatch(V.renderHuman(), /<b>Challenge a friend<i class="sobadge"/);
 });
 test('a daily challenge already waiting on a player: Sent in place of Challenge, no second one sent', async () => {
   signIn(); seed();

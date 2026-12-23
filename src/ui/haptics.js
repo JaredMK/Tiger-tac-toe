@@ -44,6 +44,7 @@ for (const n of ['hbCatch']) RESULT_SOUNDS.add(n);   // [hibachi-chef] results
 for (const n of ['brkStar']) RESULT_SOUNDS.add(n);   // Brick Break: one of the mover's own target bricks broken
 for (const n of ['mlBonk']) RESULT_SOUNDS.add(n);   // [moles] results
 for (const n of ['cwTake']) RESULT_SOUNDS.add(n);   // [colorwars] results
+for (const n of ['skLine']) RESULT_SOUNDS.add(n);   // [strail] results
 for (const n of ['bxClear']) RESULT_SOUNDS.add(n);   // [blox] results
 for (const n of ['psNet']) RESULT_SOUNDS.add(n);   // [psoccer] results
 for (const n of ['mpThunk']) RESULT_SOUNDS.add(n);   // [mpaint] results
@@ -57,6 +58,7 @@ for (const n of ['eyBounce', 'eyCheer']) RESULT_SOUNDS.add(n);   // [eye] result
 for (const n of ['eyThump']) BAD_SOUNDS.add(n);   // [eye] bad
 for (const n of ['chsCatch', 'chsCage']) RESULT_SOUNDS.add(n);   // [chase] results (the catch, the cage down)
 for (const n of ['chsTrip']) BAD_SOUNDS.add(n);   // [chase] bad (a card worth nothing)
+for (const n of ['tcuCover']) RESULT_SOUNDS.add(n);   // [topcup] results (a cup covered)
 for (const n of ['sqGate']) RESULT_SOUNDS.add(n);   // [squads] results (a fort locked)
 for (const n of ['bmStop', 'bmShield']) RESULT_SOUNDS.add(n);   // [beams] results (the wheel's number, a ring closed)
 for (const n of ['gpnDrop']) RESULT_SOUNDS.add(n);   // [geopin] results (the pin landing)

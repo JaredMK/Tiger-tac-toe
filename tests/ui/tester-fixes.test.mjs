@@ -28,7 +28,7 @@ test('Continue match: a local match left by a reload is listed in Active Games, 
   Object.assign(state, E.newMatch(E.makeRng('cm'), { games: ['ttt', 'c4', 'coins', 'hilo', 'pig', 'bs', 'hangman', 'snakes', 'wordle'] }));
   state.online = null; state.practice = null; state.winner = null; state.screen = 'menu';
   state.stats = { id: 'abc', mode: 'cpu', sent: false };
-  assert.match(renderMenu(), /data-act="games" style="--k:4"><i class="ptag" aria-hidden="true">1 going/, 'a match under way with the menu over it: Active Games, whichever way it was left');
+  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<small>1 going/s, 'a match under way with the menu over it: Active Games, whichever way it was left');
   T.quitOnBoot('reload');
   state.screen = 'games';
   assert.match(renderGames(), /data-act="continue" aria-label="Your game against the computer"[\s\S]*vs <i class="dgcpu"><svg class="cpui"[\s\S]*<\/i>Computer/);

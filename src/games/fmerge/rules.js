@@ -4,11 +4,13 @@
 // top of the jar (the move, `{ x }`: 0..1000, thousandths of the way from the left wall to the right). It falls, rolls
 // and settles; two fruit of the same kind that touch merge into one of the next kind up (FM.R: eight kinds, the
 // biggest never merges), which can set off more merges. Every merge the drop causes scores for the mover, the chain's
-// too (`p2`..`p8`: the points for making each kind). Each player has `turns` drops here; a player out of drops cannot
-// play here (canMove), and the square ends as soon as it is decided: a player out of drops with the other ahead loses
-// it; both out: the more points wins, level points are a draw (the square resets, note 'tie').
-// THE JAR NEVER OVERFLOWS: its walls go on up past the rim, so fruit piled over the rim just stands there (with the
-// drops a square can have, at most 8 each of the 4 smallest kinds on 10 to begin with in a jar 80 wide, it stays under the rim).
+// too (`p2`..`p8`: the points for making each kind). The first to `goal` points takes the square on that drop (note
+// 'reached'). There is no limit on drops (December 2026, Jared: a square must be winnable by a player whose opponent
+// never plays there; with a number of drops each it was not), and no draw: only the mover ever scores.
+// A FULL JAR: its walls go on up past the rim, so a drop always plays out whole; a drop that leaves fruit over the rim
+// empties the jar for a fresh one (`last.fresh`: dealt from the public seed and the drop's number, so every phone has
+// the same; the points are kept). Rare: none in 1,000 squares at the defaults.
+// A square dealt before (v 1: `turns` drops each) plays on under this rule, its points kept.
 // THE PHYSICS is a fixed-step simulation in plain arithmetic (+ - * / and sqrt: the same on every phone and the server),
 // every fruit in a fixed order, a fixed number of passes a step: gravity, then the overlaps pushed apart (a bigger fruit
 // gives way less), the speed read back from where each fruit ended up. A drop runs until nothing moves (FM.rest steps
@@ -24,7 +26,7 @@ export const FM_KINDS = FM.R.length;
 export const FM_NAMES = ['blueberry', 'cherry', 'grape', 'lime', 'orange', 'coconut', 'peach', 'melon'];
 export function fmCfg(mini) {
   const t = tune(mini);
-  return { w: Math.max(80, Math.min(140, t.width || 100)), turns: Math.max(1, Math.min(8, t.turns | 0)), kinds: Math.max(1, Math.min(4, t.kinds | 0)), start: Math.max(0, Math.min(10, t.start | 0)), pts: [0, t.p2, t.p3, t.p4, t.p5, t.p6, t.p7, t.p8].map(v => Math.max(0, v | 0)), t };
+  return { w: Math.max(80, Math.min(140, t.width || 100)), goal: Math.max(1, (t.goal == null ? 25 : t.goal) | 0), kinds: Math.max(1, Math.min(4, t.kinds | 0)), start: Math.max(0, Math.min(10, t.start | 0)), pts: [0, t.p2, t.p3, t.p4, t.p5, t.p6, t.p7, t.p8].map(v => Math.max(0, v | 0)), t };
 }
 // The fruit handed out for drop number n of the square (0 the first): one of the `kinds` smallest, from the public seed.
 export const fmKind = (mini, n, kinds) => Math.min(kinds - 1, Math.floor(makeRng(`fmerge:${mini.seed == null ? 0 : mini.seed}:${n}`)() * kinds));
@@ -122,33 +124,36 @@ export function fmSim(c, jar, k, x, frames) {
   while (!fmOver(sim)) fmStep(sim);
   return { jar: fmRest(sim), pts: sim.pts, n: sim.n, events: sim.ev, steps: sim.s, ms: Math.round(sim.s * 1000 / FM.hz), frames: sim.frames };
 }
+// A jar as a square starts with it: `start` fruit let go one by one; what they merge into is nobody's.
+function fmDeal(c, r) {
+  let jar = [];
+  for (let i = 0; i < c.start; i++) jar = fmSim(c, jar, randInt(r, c.kinds), randInt(r, 1001), false).jar;
+  return jar;
+}
+export const fmFull = jar => jar.some(([, y, k]) => y / FM.Q - FM.R[k] < 0);   // fruit over the rim
 export function create(type, rng) {
-  const r = needRng(rng), mini = { type, v: 1, seed: randInt(r, 1e9), jar: [], score: { X: 0, O: 0 }, n: { X: 0, O: 0 }, last: null };
-  const c = fmCfg(Object.assign({ tune: tuneLive(type) }, mini));
-  for (let i = 0; i < c.start; i++) mini.jar = fmSim(c, mini.jar, randInt(r, c.kinds), randInt(r, 1001), false).jar;   // (the fruit it starts with: let go one by one; what they merge into is nobody's)
+  const r = needRng(rng), mini = { type, v: 2, seed: randInt(r, 1e9), jar: [], score: { X: 0, O: 0 }, n: { X: 0, O: 0 }, last: null };
+  mini.jar = fmDeal(fmCfg(Object.assign({ tune: tuneLive(type) }, mini)), r);
   return mini;
 }
 export const fmMove = m => (m && typeof m === 'object' && Number.isInteger(m.x) && m.x >= 0 && m.x <= 1000 ? { x: m.x } : null);
-export const fmLeft = (mini, p) => Math.max(0, fmCfg(mini).turns - mini.n[p]);   // p's drops still to make here
-export function canMove(mini, p) { return fmLeft(mini, p) > 0; }
 export function apply(mini, p, m, rng, idx) {
   const c = fmCfg(mini), mv = fmMove(m), o = p === 'X' ? 'O' : 'X';
   if (!mv) return { ok: false, reason: 'bad' };
-  if (mini.n[p] >= c.turns) return { ok: false, reason: 'nodrops' };
-  const k = fmKind(mini, fmDrops(mini), c.kinds), from = mini.jar.map(a => a.slice()), res = fmSim(c, from, k, mv.x, false), before = mini.score[p];
+  const nth = fmDrops(mini), k = fmKind(mini, nth, c.kinds), from = mini.jar.map(a => a.slice()), res = fmSim(c, from, k, mv.x, false), before = mini.score[p];
   mini.jar = res.jar; mini.score[p] = before + res.pts; mini.n[p] += 1;
   mini.last = { by: p, x: mv.x, k, from, pts: res.pts, n: res.n, before, after: mini.score[p], ms: res.ms, steps: res.steps };
-  const outP = mini.n[p] >= c.turns, outO = mini.n[o] >= c.turns, sp = mini.score[p], so = mini.score[o];
-  if (outP && outO) return sp === so ? { ok: true, outcome: 'draw', note: 'tie' } : { ok: true, outcome: 'win', winner: sp > so ? p : o, note: 'most' };
-  if (outO && sp > so) return { ok: true, outcome: 'win', winner: p, note: 'ahead' };   // (the other side has no drop left to answer with)
-  if (outP && so > sp) return { ok: true, outcome: 'win', winner: o, note: 'ahead' };
+  if (mini.score[p] >= c.goal) return { ok: true, outcome: 'win', note: 'reached' };
+  if (mini.score[o] >= c.goal) return { ok: true, outcome: 'win', winner: o, note: 'reached' };   // (only in a square from before, already past the goal)
+  if (fmFull(mini.jar)) { mini.jar = fmDeal(c, makeRng(`fmerge:${mini.seed}:fresh:${nth}`)); mini.last.fresh = true; }
   return { ok: true, outcome: 'continue', note: res.pts > 0 ? 'merged' : 'none' };
 }
 export function publicView(mini) { return JSON.parse(JSON.stringify(mini)); }   // (nothing hidden: the jar, the seed and so every fruit to come are on show)
 export function randomMove(mini, p, rng) { return { x: randInt(needRng(rng), 1001) }; }
 export function moveFlash(m, p, range, bjFrom, mini, flash) {
   const l = mini.last, c = fmCfg(mini);
-  flash.fm = { by: p, x: l.x, k: l.k, from: l.from.map(a => a.slice()), pts: l.pts, n: l.n, before: l.before, after: l.after, ms: l.ms, w: c.w, pv: c.pts.slice(), score: { X: mini.score.X, O: mini.score.O }, left: { X: fmLeft(mini, 'X'), O: fmLeft(mini, 'O') } };
+  flash.fm = { by: p, x: l.x, k: l.k, from: l.from.map(a => a.slice()), pts: l.pts, n: l.n, before: l.before, after: l.after, ms: l.ms, w: c.w, pv: c.pts.slice(), score: { X: mini.score.X, O: mini.score.O } };
+  if (l.fresh) flash.fm.fresh = true;
 }
 // The drop's frames and events, worked out again from the flash (the same as the server's).
 export function fmReplay(g) { return fmSim({ w: g.w, pts: g.pv }, g.from, g.k, g.x, true); }

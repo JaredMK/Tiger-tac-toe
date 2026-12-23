@@ -31,14 +31,29 @@ function environment(project, mode) {
   throw new HttpsError('failed-precondition', 'App Store purchases are unavailable here.');
 }
 
+// App Review buys with Apple's sandbox, from the production app. Production therefore takes a Sandbox
+// purchase as well, for an account with the premiumTester claim and for nobody else (reviewer below;
+// scripts/make-reviewer.js gives the claim). Staging never takes a Production purchase.
+const accepts = (env, got) => got === env || (env === 'Production' && got === 'Sandbox');
+// Which of Apple's environments a message claims, read before its signature is checked: it only picks
+// the verifier, which then holds the signed message to that same environment.
+function claimed(jws, env) {
+  try {
+    const v = JSON.parse(Buffer.from(jws.split('.')[1], 'base64url').toString());
+    const got = v.environment ?? v.data?.environment;
+    return accepts(env, got) ? got : env;
+  } catch { return env; }
+}
+
 // Keep the Apple SDK off the cold-start path of unrelated game functions. Use its
 // certificate chain and online revocation checks for each layer of Apple's message.
 function decoder(env) {
   const { SignedDataVerifier, VerificationException, VerificationStatus } = require('@apple/app-store-server-library');
-  const verifier = new SignedDataVerifier([require('./apple-premium-root')], true, env, BUNDLE, APP_ID);
+  const verifiers = {};
+  const verifier = got => verifiers[got] ??= new SignedDataVerifier([require('./apple-premium-root')], true, got, BUNDLE, APP_ID);
   return async (method, jws) => {
     if (typeof jws !== 'string' || jws.length > 65536 || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(jws)) throw invalid();
-    try { return await verifier[method](jws); }
+    try { return await verifier(claimed(jws, env))[method](jws); }
     catch (e) {
       if (!(e instanceof VerificationException) || e.status === VerificationStatus.RETRYABLE_VERIFICATION_FAILURE) {
         throw new HttpsError('unavailable', 'Please try verifying the purchase again.');
@@ -86,7 +101,7 @@ function purchase(tx, env, note, renewal) {
       grant.until = Math.max(grant.until, renewal.gracePeriodExpiresDate);
     }
   }
-  return { token, original: hash(tx.originalTransactionId), grant };
+  return { token, original: hash(tx.originalTransactionId), grant, env };
 }
 
 // One revision per original purchase, including the last period after loss of access.
@@ -168,6 +183,15 @@ function handlers({ db, projectId, needAccount, rateOk }) {
     return { appAccountToken: r.snapshot.val().token };
   }
 
+  // The claim as it stands now, never the caller's token: taking it away stops test purchases at once.
+  async function reviewer(uid) {
+    try { return (await admin.auth().getUser(uid)).customClaims?.premiumTester === true; }
+    catch (e) {
+      if (e.code === 'auth/user-not-found') return false;
+      throw e;
+    }
+  }
+
   async function record(p, uid) {
     const owner = db.ref('applePremium/owners/' + p.original);
     // Only Apple notifications can omit a token, and then only for a purchase
@@ -186,6 +210,7 @@ function handlers({ db, projectId, needAccount, rateOk }) {
       if (Object.keys(matches).length !== 1) throw mismatch();
       uid = Object.keys(matches)[0];
     }
+    if (p.env !== env() && !await reviewer(uid)) throw invalid();
     // Atomically bind an original across all renewals, devices, deliveries and
     // accounts. Only two one-way hashes remain after account deletion.
     const r = await owner.transaction(cur => !cur || cur === key ? key : undefined, undefined, false);
@@ -198,7 +223,8 @@ function handlers({ db, projectId, needAccount, rateOk }) {
     const uid = await caller(req, 'appleVerify');
     decode ??= decoder(env());
     const tx = await decode('verifyAndDecodeTransaction', req.data?.signedTransaction);
-    const p = purchase(tx, env());
+    if (!accepts(env(), tx.environment)) throw invalid();
+    const p = purchase(tx, tx.environment);
     const result = await record(p, uid);
     if (!result) throw mismatch();
     const reply = { ok: true, active: premium.premiumOn(result), plan: result.plan };
@@ -215,11 +241,11 @@ function handlers({ db, projectId, needAccount, rateOk }) {
       // TEST and informational events have no entitlement to apply.
       if (!EVENTS.has(note.notificationType)) return res.status(200).end();
       const data = note.data;
-      if (!data || data.bundleId !== BUNDLE || data.environment !== env()
+      if (!data || data.bundleId !== BUNDLE || !accepts(env(), data.environment)
         || (data.appAppleId != null && data.appAppleId !== APP_ID)) throw invalid();
       const tx = await decode('verifyAndDecodeTransaction', data.signedTransactionInfo);
       const renewal = data.signedRenewalInfo == null ? null : await decode('verifyAndDecodeRenewalInfo', data.signedRenewalInfo);
-      await record(purchase(tx, env(), note, renewal));
+      await record(purchase(tx, data.environment, note, renewal));
       return res.status(200).end();
     } catch (e) {
       // Apple retries transient failures. No signed payloads or account data in logs.
