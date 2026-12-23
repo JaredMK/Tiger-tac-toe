@@ -160,7 +160,9 @@ function handlers({ db, projectId, needAccount, rateOk }) {
     // Pending transactions and restores still sync if launch is switched off again.
     // Only an eligible checkout can create a token, before StoreKit takes payment.
     if (req.data?.purchase !== true) return { appAccountToken: (await ref.get()).val()?.token ?? null };
-    if (req.auth.token.admin !== true && req.auth.token.premiumTester !== true && (await db.ref('features/premium').get()).val() !== true) {
+    // Nothing is sold until the admin opens paid Premium (config/premiumSale), to anyone but a purchase tester.
+    const [live, saleAt] = await Promise.all([db.ref('features/premium').get(), premium.saleAt(db)]);
+    if (req.auth.token.premiumTester !== true && (!saleAt || (req.auth.token.admin !== true && live.val() !== true))) {
       throw new HttpsError('permission-denied', 'Premium is not available yet.');
     }
     let membership;

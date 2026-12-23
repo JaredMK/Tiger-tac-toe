@@ -18,6 +18,7 @@ const P = await import('../../src/ui/premium.js');
 const V = await import('../../src/net/votes.js');
 const A = await import('../../src/net/accounts.js');
 const R = await import('../../src/net/releases.js');
+R.setPremiumSale(1);   // (paid Premium is open)
 const { voteWeeks, voteTimes, weekAdd } = await import('../../src/core/votes.js');
 const { call, serverNow, setCall } = await import('../../src/net/connect.js');
 const { state } = await import('../../src/ui/app.js');

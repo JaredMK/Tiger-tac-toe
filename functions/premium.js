@@ -3,15 +3,15 @@
 // while on/via/at/until stay readable by older apps, the vote server and the accessories rule.
 // Only the effective expiry (or true for lifetime) is public, in pro/{uid}.
 const admin = require('firebase-admin');
-const EARLY_CUTOFF = Date.parse('2027-01-01T05:00:00Z');   // midnight New York, exclusive
+const SALE = 'config/premiumSale';   // when paid Premium opened (ms), the admin's switch; no value: nothing is for sale
 const realAccount = user => !!user?.providerData?.some(p => p.providerId && p.providerId !== 'anonymous');
-function earlyGrant(user) {
+function earlyGrant(user, saleAt = null) {
   // Firebase Auth, never the app's profile, joined timestamp, request payload or device clock.
   if (!realAccount(user)) return null;
   // An account that tests purchases (App Review's, the sandbox testers') must still see the prices.
   if (user.customClaims?.premiumTester === true) return null;
   const at = Date.parse(user.metadata?.creationTime);
-  return at > 0 && at < EARLY_CUTOFF ? { at } : null;
+  return at > 0 && !(saleAt && at >= saleAt) ? { at } : null;
 }
 
 const premiumOn = (v, t = Date.now()) => !!(v && !v.suspended && v.on === true && (v.until == null || v.until > t));
@@ -88,13 +88,14 @@ async function write(db, uid, apply) {
 const updateApple = (db, uid, update) => write(db, uid, (cur, t) => change(cur, 'apple', update, t));
 const updateAdmin = (db, uid, grant) => write(db, uid, (cur, t) => change(cur, 'admin', () => grant, t));
 const setSuspended = (db, uid, suspended) => write(db, uid, (cur, t) => effective(sourcesOf(cur), t, suspended));
-// Founding members (Jared, December 2026): every account made before EARLY_CUTOFF has Premium for life,
+// Founding members (Jared, December 2026): every account made before paid Premium opens has Premium for life,
 // while the admin's switch is on (admin/config/premium/early). Off: nothing is granted, grants already made stay.
 const earlyOn = async db => (await db.ref('admin/config/premium/early').get()).val() === true;
+const saleAt = async db => { const v = (await db.ref(SALE).get()).val(); return v > 0 ? v : null; };
 async function syncEarly(db, uid) {
   const user = await admin.auth().getUser(uid);
   if (!realAccount(user)) throw Object.assign(new Error('A real account is required.'), { code: 'auth/invalid-provider-id' });
-  const grant = earlyGrant(user);
+  const grant = earlyGrant(user, await saleAt(db));
   const v = (await db.ref('premium/' + uid).get()).val();
   if (!grant || v?.sources?.early || !await earlyOn(db)) return v;
   return write(db, uid, (cur, t) => change(cur, 'early', () => grant, t));
@@ -108,4 +109,4 @@ async function expire(db, t) {
   }));
 }
 
-module.exports = { EARLY_CUTOFF, earlyGrant, earlyOn, premiumOn, sourcesOf, change, memberInfo, syncPro, syncEarly, updateApple, updateAdmin, setSuspended, expire };
+module.exports = { earlyGrant, earlyOn, saleAt, premiumOn, sourcesOf, change, memberInfo, syncPro, syncEarly, updateApple, updateAdmin, setSuspended, expire };

@@ -90,48 +90,6 @@
       ]
     },
     {
-      "title": "Apple test purchases",
-      "items": [
-        {
-          "id": "your-sandbox-setup",
-          "title": "Set up the test account",
-          "steps": "On the staging admin page, Premium, switch Free Premium for founding members to Held. In App Store Connect, Users and Access, Sandbox, make a test account. In the staging app, log out and create a new game account, then open Settings, Premium: both prices should show. Switch founding members back to Giving once all the purchase tests are done.",
-          "covers": [
-            "sandbox-product-and-environment-setup"
-          ]
-        },
-        {
-          "id": "your-monthly",
-          "title": "Buy monthly, then cancel",
-          "steps": "Buy the monthly plan, let it renew once, cancel it and let it run out. Premium should stay until the paid time ends, then stop.",
-          "covers": [
-            "premium-sandbox-monthly",
-            "premium-sandbox-renewal-and-expiration",
-            "premium-manage-and-independent-admin-grants"
-          ]
-        },
-        {
-          "id": "your-lifetime",
-          "title": "Buy lifetime, then restore",
-          "steps": "Buy lifetime on a second test account. Delete the app, install it again and tap Restore. Then log in to a different account: Restore must not give it Premium.",
-          "covers": [
-            "premium-sandbox-lifetime",
-            "premium-sandbox-restore-reinstall",
-            "premium-sandbox-account-ownership"
-          ]
-        },
-        {
-          "id": "your-refund",
-          "title": "Refund and pause",
-          "steps": "Ask for a sandbox refund and check that Premium stops. In Admin, pause a member and resume them: access should stop, then return.",
-          "covers": [
-            "premium-sandbox-refund-and-grant-overlap",
-            "sandbox-suspended-pro"
-          ]
-        }
-      ]
-    },
-    {
       "title": "Look over these screens",
       "items": [
         {
@@ -232,7 +190,7 @@
         {
           "id": "your-premium-pages",
           "title": "Founding member thank-you and Premium perks",
-          "steps": "In a private window on staging, tap Play, leave the match and go to the main menu: read the Free Premium! card and create an account from it. Read the thank-you card, then open Premium features at the foot of your profile. Read both as a player would. Check the wording and that nothing is missing.",
+          "steps": "In a private window on staging, tap Play, leave the match and go to the main menu: read the Free Premium! card and create an account from it. Read the thank-you card, then open Premium features at the foot of your profile. Read both as a player would. Check the wording and that nothing is missing. No price or Restore button should show anywhere.",
           "covers": [
             "founding-member-guest-offer",
             "founding-member-thanks",
@@ -240,7 +198,8 @@
             "premium-perks-profile-link",
             "premium-perks-wording",
             "premium-free-wording",
-            "premium-features-back"
+            "premium-features-back",
+            "premium-nothing-for-sale"
           ]
         },
         {
@@ -296,7 +255,7 @@
         {
           "id": "your-store-setup",
           "title": "App Store Connect for 1.46",
-          "steps": "Update the privacy answers for chat messages and purchases (docs/app-privacy-labels.md), and add the two Premium purchases to the 1.46 submission. For App Review: sign up an email account in the production game, run the Make review account workflow on GitHub with its username (after the release), log in again and check both prices show. Put its login and docs/app-review-note.md in App Review Information.",
+          "steps": "Do not attach the two Premium purchases: 1.46 sells nothing. Update the privacy answers for chat messages (docs/app-privacy-labels.md). For App Review: sign up an ordinary email account in the production game, then put its login and docs/app-review-note.md in App Review Information.",
           "covers": []
         },
         {
@@ -308,7 +267,7 @@
         {
           "id": "your-launch-switches",
           "title": "Turn on Premium and chat",
-          "steps": "Once 1.46 is live in the App Store, and before December 31: in production Admin, Premium, set Founding members to Giving first, then set Premium to Launched. Check one early account shows as a founding member. In Community, Chat, turn on text if you want typed chat for everyone (it is emojis only in production now).",
+          "steps": "Once 1.46 is live in the App Store, and before December 31 (the offer names that date): in production Admin, Premium, set Founding members to Giving first, then set Premium to Launched. Leave Paid Premium on Not selling until 1.47. Check one account shows as a founding member. In Community, Chat, turn on text for typed chat (it is emojis only in production now).",
           "covers": [
             "founding-members-on"
           ]
@@ -316,7 +275,7 @@
       ]
     },
     {
-      "title": "Later: games not in rotation yet (not needed for 1.46)",
+      "title": "Later: 1.47 purchase tests, and games not in rotation yet (not needed for 1.46)",
       "later": true,
       "items": [
         {
@@ -493,6 +452,43 @@
           "steps": "Test play a square against the computer. Judge whether the stack, lift and trail are clear to play, the look, the name and the length of a square.",
           "covers": [
             "stack-trail-new-game"
+          ]
+        },
+        {
+          "id": "your-sandbox-setup",
+          "title": "Set up the test account",
+          "steps": "For 1.47. On the staging admin page, Premium, switch Paid Premium to Selling. In App Store Connect, Users and Access, Sandbox, make a test account. In the staging app, log out and create a new game account, then open Settings, Premium: both prices should show. Switch Paid Premium back to Not selling once the purchase tests are done.",
+          "covers": [
+            "sandbox-product-and-environment-setup"
+          ]
+        },
+        {
+          "id": "your-monthly",
+          "title": "Buy monthly, then cancel",
+          "steps": "Buy the monthly plan, let it renew once, cancel it and let it run out. Premium should stay until the paid time ends, then stop.",
+          "covers": [
+            "premium-sandbox-monthly",
+            "premium-sandbox-renewal-and-expiration",
+            "premium-manage-and-independent-admin-grants"
+          ]
+        },
+        {
+          "id": "your-lifetime",
+          "title": "Buy lifetime, then restore",
+          "steps": "Buy lifetime on a second test account. Delete the app, install it again and tap Restore. Then log in to a different account: Restore must not give it Premium.",
+          "covers": [
+            "premium-sandbox-lifetime",
+            "premium-sandbox-restore-reinstall",
+            "premium-sandbox-account-ownership"
+          ]
+        },
+        {
+          "id": "your-refund",
+          "title": "Refund and pause",
+          "steps": "Ask for a sandbox refund and check that Premium stops. In Admin, pause a member and resume them: access should stop, then return.",
+          "covers": [
+            "premium-sandbox-refund-and-grant-overlap",
+            "sandbox-suspended-pro"
           ]
         }
       ]
@@ -2707,9 +2703,9 @@
           "title": "Founding members have Premium for life",
           "steps": [
             "Replaces early-premium-held on staging: Admin, Settings, Premium: Free Premium for founding members reads Giving.",
-            "Members lists the accounts made before Jan 1, 2027 as Founding member.",
+            "Members lists every account made before paid Premium opened as Founding member (all of them, until 1.47).",
             "Make a new email account on staging: it gets Premium for life by itself.",
-            "Before launch on production: turn the same switch to Giving there, then launch Premium."
+            "Before launch on production: turn the same switch to Giving there, then launch Premium. Paid Premium stays Not selling."
           ],
           "who": "you"
         },
@@ -2729,8 +2725,8 @@
             "In a private window on staging, not logged in, tap Play, leave the match and go to the main menu: a yellow Free Premium! card asks you to create an account by December 31.",
             "See what you get opens the perks page with a Create account button. Back (top left) brings the card back.",
             "Create account opens the login screen, which says the same. Make an account: the Thank you! card shows on the main menu.",
-            "Not now puts the card away for 3 days (it also comes back once on December 30 and once on December 31). After a couple of finished matches, the results ask too.",
-            "It never shows to someone logged in, on a first visit, while Premium is Hidden, while founding members is Held, or from January 1."
+            "Not now puts the card away for 3 days, and it shows once more on December 30 and on December 31. After a couple of finished matches, the results ask too.",
+            "It never shows to someone logged in, on a first visit, while Premium is Hidden, while founding members is Held, from January 1, or once Paid Premium is Selling."
           ],
           "who": "you"
         },
@@ -2839,6 +2835,15 @@
             "Swipe quickly across the screen over the glass: the same, no try.",
             "Hold until the drink has clearly started (half a second or more), then slide off the game: it goes in as the try.",
             "A normal hold and release still works as before."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "premium-nothing-for-sale",
+          "title": "1.46 gives Premium free and sells nothing",
+          "steps": [
+            "In the staging app with Paid Premium on Not selling, open Settings, Premium: no price, no Buy and no Restore button.",
+            "Make a new account: it gets Premium free."
           ],
           "who": "you"
         }

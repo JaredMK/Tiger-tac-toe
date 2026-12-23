@@ -71,7 +71,7 @@ async function film(b, srv, type, stills) {
   await run('ffmpeg', ['-y', '-v', 'error', '-i', mp4, '-frames:v', '1', '-q:v', '5', path.join(OUT, type + '.jpg')]);
   if (stills) { const d = path.join(L.ROOT, '_shots', 'clips'); fs.mkdirSync(d, { recursive: true }); await run('ffmpeg', ['-y', '-v', 'error', '-i', mp4, '-vf', `fps=${(20 / (ms / 1000)).toFixed(4)},scale=240:-2,tile=5x4`, '-frames:v', '1', path.join(d, type + '.jpg')]); }
   fs.rmSync(dir, { recursive: true, force: true }); await ctx.close();
-  return { v: createHash('sha256').update(fs.readFileSync(mp4)).digest('hex').slice(0, 8), ms: Math.round(ms), size: [WIDE, tallness], cues: r.cues.map(c => Math.max(0, Math.round(inFilm(c)))), frames: list.length, kb: Math.round(fs.statSync(mp4).size / 1024) };
+  return { v: createHash('sha256').update(fs.readFileSync(mp4)).digest('hex').slice(0, 8), ms: Math.round(ms), size: [WIDE, tallness], cues: r.cues.map((c, i) => i ? Math.max(0, Math.round(inFilm(c))) : 0), frames: list.length, kb: Math.round(fs.statSync(mp4).size / 1024) };
 }
 async function main(args) {
   const stills = args.includes('--stills'), all = L.scriptIds(), asked = args.filter(a => !a.startsWith('-')), types = asked.length ? asked : all;

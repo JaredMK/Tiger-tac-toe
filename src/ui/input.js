@@ -260,7 +260,7 @@ export function init() {
     if (act === 'perks') { SND.play('tap'); premiumAskClose(); setPerksOpen(true); render(); return; }   // everything Premium gets you, in place of the Premium card
     if (act === 'perks-close') { setPerksOpen(false); render(); return; }
     if (act === 'found-not') { SND.play('tap'); foundDone(false); render(); return; }   // a guest's founding member offer (ui/foundask.js): not now, or on to the sign-up
-    if (act === 'found-join') { SND.play('tap'); setPerksOpen(false); foundDone(true); setAfterLogin(null); setLoginMsg(null); state.screen = 'login'; commit(); connectQuiet(); return; }
+    if (act === 'found-join') { SND.play('tap'); setPerksOpen(false); premiumAskClose(); foundDone(true); setAfterLogin(null); setLoginMsg(null); state.screen = 'login'; commit(); connectQuiet(); return; }
     if (act === 'perks-go') { SND.play('tap'); setPerksOpen(false); premiumAsk(); return; }
     if (act === 'news-recent' || act === 'news-history') {
       SND.play('tap');
@@ -454,6 +454,7 @@ export function init() {
     } else if (act === 'find-again') {
       findAgain();
     } else if (act === 'login') {
+      premiumAskClose();
       setAfterLogin(null); setLoginMsg(null); state.screen = acct.user && acct.ready && !loggedIn() ? 'username' : 'login'; commit(); connectQuiet();
     } else if (act === 'del-account') {           // My Stats: Delete account, its question first
       askDelete();

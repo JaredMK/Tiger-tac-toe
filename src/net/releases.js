@@ -135,6 +135,18 @@ export function setFoundersOn(on) {
   try { localStorage.setItem(FOUND_KEY, on ? 'on' : 'off'); } catch (e) { /* this visit only */ }
   render();
 }
+// When paid Premium opened (config/premiumSale, ms; the admin's Paid Premium switch). None: nothing is for sale, no price or
+// Restore is shown, and every new account is a founding member (functions/premium.js). A purchase tester always sees the prices.
+const SALE_KEY = KEY + '.premSale';
+export let premiumSaleAt = (() => { try { return Number(localStorage.getItem(SALE_KEY)) || 0; } catch (e) { return 0; } })();
+export function setPremiumSale(v) {
+  v = v > 0 ? Number(v) : 0;
+  if (v === premiumSaleAt) return;
+  premiumSaleAt = v;
+  try { localStorage.setItem(SALE_KEY, String(v)); } catch (e) { /* this visit only */ }
+  render();
+}
+export const salesOpen = () => !!premiumSaleAt || isPremiumTester();
 export const premiumVisible = () => premiumLive || isAdmin() || isPremiumTester();
 export const chaosReleased = () => SUPER_CHAOS_ENABLED && releases.superchaos === true;
 export const chaosVisible = () => SUPER_CHAOS_ENABLED && (isAdmin() || chaosReleased());

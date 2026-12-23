@@ -3122,6 +3122,7 @@ test('early Premium: real signups and older accounts only, independent of admin 
   assert.equal(await get(`premium/${guest.uid}`), null);
   const held = await player('Early_Held', { createdAt: premiumCutoff - 1000 });
   assert.equal(await get(`premium/${held.uid}`), null, 'held until the admin turns early Premium on');
+  await put('config/premiumSale', premiumCutoff);   // paid Premium opened: later accounts are not founding members
   await put('admin/config/premium/early', true);
   const m = await player('Early_Mem', { createdAt: premiumCutoff - 1000 });
   assert.equal((await get(`premium/${m.uid}`)).via, 'early', 'the username call covered older clients');

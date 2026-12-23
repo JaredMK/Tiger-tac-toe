@@ -26,7 +26,7 @@ globalThis.window = { addEventListener() {}, Capacitor: { getPlatform: () => 'io
 const A = await import('../../src/net/accounts.js');
 const { state } = await import('../../src/ui/app.js');
 const { setFb } = await import('../../src/net/connect.js');
-const { setPremiumLive } = await import('../../src/net/releases.js');
+const { setPremiumLive, setPremiumSale } = await import('../../src/net/releases.js');
 const P = await import('../../src/ui/premium.js');
 const { APPLE_IDS, watchApplePremium, purchaseApplePremium } = await import('../../src/net/apple-premium.js');
 const auth = {};
@@ -43,7 +43,7 @@ async function reset() {
   P.premiumAskClose();
   auth.currentUser = { uid: 'me' };
   A.setAcct({ user: { uid: 'me' }, profile: { username: 'player' }, ready: true, premiumReady: true, admin: true });
-  setPremiumLive(false);
+  setPremiumLive(false); setPremiumSale(1);
   transactions = []; preflight = null; approved = true;
   next = { status: 'purchased', transaction: item };
   watchApplePremium();
@@ -66,6 +66,23 @@ test('iOS products, localized prices and disclosures are reachable for a staging
   assert.match(html(), /Log in to buy or restore/);
   assert.doesNotMatch(html(), /prem-buy/);
   assert.deepEqual(calls, []);
+});
+
+test('nothing for sale: no price, no Restore, no Apple call; someone who has bought keeps Restore', async () => {
+  await reset();
+  setPremiumLive(true); setPremiumSale(null);
+  P.premiumAskClose(); P.premiumAsk();
+  await tick();
+  assert.doesNotMatch(html(), /prem-buy|prem-restore|prem-go|€|Go premium/);
+  assert.match(html(), /available on this account yet/);
+  assert.equal(await purchaseApplePremium('monthly', () => true), 'failed');
+  assert.deepEqual(calls, []);
+  P.premiumAskClose(); P.premiumAsk('vote');
+  assert.match(html(), /Voting comes with Premium/);
+  assert.doesNotMatch(html(), /prem-buy|prem-go/);
+  A.acct.user = null;
+  P.premiumAskClose(); P.premiumAsk('test');
+  assert.match(html(), /data-act="(login|found-join)"/);
 });
 
 test('both products use the server token, submit the Apple JWS and finish after acceptance only', async () => {

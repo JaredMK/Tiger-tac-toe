@@ -12,12 +12,13 @@ async function backfill(auth, db, { apply, once }) {
   if (once && (await db.ref(MARK).get()).exists()) return { completed: true };
   if (apply && !await premium.earlyOn(db)) return { held: true };   // the admin's switch is off: nothing granted, no mark, so it runs once it is on
   const counts = { scanned: 0, eligible: 0, existing: 0, granted: 0 };
+  const saleAt = await premium.saleAt(db);
   let cursor;
   do {
     const page = await auth.listUsers(1000, cursor);
     cursor = page.pageToken;
     counts.scanned += page.users.length;
-    const users = page.users.filter(premium.earlyGrant);
+    const users = page.users.filter(u => premium.earlyGrant(u, saleAt));
     counts.eligible += users.length;
     // Bound concurrent reads/writes and use the same transaction as signup and login.
     for (let i = 0; i < users.length; i += 10) {

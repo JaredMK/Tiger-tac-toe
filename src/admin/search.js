@@ -11,7 +11,7 @@
 export const SYNONYMS = {
   'match chat': 'text messages typing emojis reactions friends talk',
   chat: 'messages emojis reactions',
-  premium: 'pro membership members subscription paid perks grant',
+  premium: 'pro membership members subscription paid perks grant selling sell price prices purchase purchases buy founding',
   leaderboard: 'trophy rating elo rank ranking weekly',
   "what's new": 'news announcement message push notification',
   pace: 'animation speed fast',

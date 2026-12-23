@@ -1841,7 +1841,9 @@ function premiumCard() {
   return `<div class="card ctl" id="premCard"><div class="row"><h2>Premium</h2><label class="sw"><input type="checkbox" data-feat="premium"${on ? ' checked' : ''}><span>${on ? 'Launched' : 'Hidden'}</span></label></div>
     <p class="note">While Hidden, only admins see Premium. Admin grants are independent of early-account access and Apple purchases.</p>
     <div class="row"><h3>Free Premium for founding members</h3><label class="sw">${chk('premium', 'early')}<span>${cfgGet('premium', 'early') ? 'Giving' : 'Held'}</span></label></div>
-    <p class="note dim">Every account made before Jan 1, 2027 (New York) is a founding member and gets Premium for life while this is on (at sign-up, sign-in and the next deploy's back-fill). Held: nothing new is granted; grants already made stay. While Premium is Launched and this is Giving, players without an account are asked on the main menu to make one by Dec 31.</p>
+    <p class="note dim">Every account made before Paid Premium opens is a founding member and gets Premium for life while this is on (at sign-up, sign-in and the next deploy's back-fill). Held: nothing new is granted; grants already made stay. While Premium is Launched and this is Giving, players without an account are asked on the main menu to make one.</p>
+    <div class="row"><h3>Paid Premium</h3><label class="sw"><input type="checkbox" data-sale${ctl.premiumSale ? ' checked' : ''}><span>${ctl.premiumSale ? 'Selling' : 'Not selling'}</span></label></div>
+    <p class="note dim">Not selling: no price or purchase button shows anywhere, except to a purchase test account. Selling: the prices show in the iPhone app, and accounts made from that moment on no longer get Premium free. Turn it on only once the App Store version with the purchases is live.</p>
     <div class="row"><h3>Members</h3><button class="btn sm" data-act="premrefresh">Refresh members</button></div>
     <label>Find a member <input type="search" id="premSearch" value="${esc(premSearch)}" autocomplete="off"></label>
     <p class="note dim">Suspend PRO pauses all perks until you lift it. Apple subscriptions keep billing. Removing an admin grant only removes that grant.</p>
@@ -1889,6 +1891,13 @@ async function premAct(b, uid) {
       : uid ? 'Admin grant removed.' : `Admin grant added for ${r.name || name}.`;
   } catch (e) { premMsg = 'Could not change it.'; }
   await premList();
+}
+// Paid Premium (config/premiumSale: the moment it opened; none: nothing for sale). Each environment's own, never copied.
+async function saveSale(el) {
+  if (el.checked && !confirm('Open Paid Premium? From now on new accounts no longer get Premium free, and the app shows the prices.')) { render(); return; }
+  const at = el.checked ? Date.now() : null;
+  try { await fb.dbM.set(fb.dbM.ref(fb.db, 'config/premiumSale'), at); ctl.premiumSale = at; } catch (e) { render(); said(app.querySelector('[data-sale]'), false, failed(e)); return; }
+  render(); said(app.querySelector('[data-sale]'), true, 'Saved');
 }
 async function saveFeat(el) {
   const k = el.dataset.feat;
@@ -2074,7 +2083,7 @@ async function loadCtl() {
   const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg, chatEmojis, chatEmojiCatalog] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
     fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), g(CHAT_EMOJI_PATH), g(CHAT_EMOJI_CATALOG), loadMetas()]);
   ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, chatEmojis, chatEmojiCatalog, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
-    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, outLineup: (await g('outLineup')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, online: (await g('config/online')) || {}, live: (await g('config/live')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
+    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, outLineup: (await g('outLineup')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, online: (await g('config/online')) || {}, premiumSale: (await g('config/premiumSale')) || null, live: (await g('config/live')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
 }
 async function signIn(how) {
   view.error = '';
@@ -2255,6 +2264,7 @@ app.addEventListener('change', e => {
   if (['tmKind', 'tmMins', 'tmInc', 'tmSecs'].includes(e.target.id)) saveTimer();
   else if (d.cfg) saveCfg(e.target);
   else if (d.feat) saveFeat(e.target);
+  else if (d.sale !== undefined) saveSale(e.target);
   else if (d.rel) saveRelease(e.target);
   else if (d.relios) saveRelIos(e.target);
   else if (d.soon || d.soondate) saveSoon(e.target);

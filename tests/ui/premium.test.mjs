@@ -9,6 +9,7 @@ for (const k of ['document', 'window', 'localStorage', 'sessionStorage', 'naviga
 }
 const A = await import('../../src/net/accounts.js');
 const R = await import('../../src/net/releases.js');
+R.setPremiumSale(1);   // (paid Premium is open)
 
 test('premium is hidden from players until launched; the admin sees it either way', () => {
   R.setPremiumLive(false);

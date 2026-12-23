@@ -15,6 +15,7 @@ const { toon, toonG } = await import('../../src/ui/art.js');
 const NG = await import('../../src/net/gear.js');
 const A = await import('../../src/net/accounts.js');
 const R = await import('../../src/net/releases.js');
+R.setPremiumSale(1);   // (paid Premium is open)
 const P = await import('../../src/ui/screens/profile.js');
 const { state } = await import('../../src/ui/app.js');
 const S = await import('../../src/ui/screens/setup.js');
