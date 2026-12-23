@@ -2213,6 +2213,20 @@
           }
         },
         {
+          "id": "number-shuffle-picture-tile",
+          "title": "Number Shuffle: the board square is a picture",
+          "steps": [
+            "Play Number Shuffle in Shared and go back to the board: the square shows the mystery number as tiles over a number line, not \"32 Orders left\".",
+            "Guess from both sides: a red or yellow arrow closes in from each side, and a digit turns up once it is certain."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Screenshots at 360x640 and 390x844 with 4, 5 and 7 digits from no guesses to solved; miniature text and fit checks; unit test."
+          }
+        },
+        {
           "id": "poker-hands-points-and-bars",
           "title": "Poker Hands exact points and target bars",
           "steps": "Score with both players and check each last scored hand and exact points on the board tile. Raise the target and verify the bars scale to it.",
