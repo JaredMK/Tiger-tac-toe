@@ -309,7 +309,8 @@ async function dailyEndFlow(host, guest) {
 
 // Back to the main menu from wherever a phone is (a daily game's menu, a list, a result).
 async function toMenu(p) {
-  for (let k = 0; k < 20 && !(await p.ev(() => !!document.querySelector('main.menu [data-act="cpu-go"]'))); k++) {
+  const there = () => p.ev(() => window.state.screen === 'menu' && !!document.querySelector('main.menu [data-act="cpu-go"]'));   // (the screen too: a menu just left is still in the page while it slides out)
+  for (let k = 0; k < 20 && !(await there()); k++) {
     if (await p.ev(() => window.state.online && window.state.online.mode === 'daily')) {   // a daily game: its board's Active Games (or its menu's), nothing lost
       const out = await p.page.$('.wband [data-act="daily-back"]');
       if (out) await out.click().catch(() => {});
@@ -318,7 +319,7 @@ async function toMenu(p) {
     }
     const b = await p.page.$('[data-act="menu"], [data-act="leave"], [data-act="lobby-back"]'); if (b) await b.click().catch(() => {}); await sleep(300);
   }
-  if (!(await p.ev(() => !!document.querySelector('main.menu [data-act="cpu-go"]')))) { log(`${p.name}: not back on the menu (screen ${await p.ev(() => window.state.screen)}, ${await p.ev(() => JSON.stringify(window.state.online && { mode: window.state.online.mode, kind: window.state.online.kind }))})`); await shot(p, 'tomenu-stuck'); }
+  if (!(await there())) { log(`${p.name}: not back on the menu (screen ${await p.ev(() => window.state.screen)}, ${await p.ev(() => JSON.stringify(window.state.online && { mode: window.state.online.mode, kind: window.state.online.kind }))})`); await shot(p, 'tomenu-stuck'); }
 }
 // A daily code (December 2026): the host, on Play Human with Daily, invites with a code; the friend joins with it and both
 // land in the daily game at once (no Start), which then sits on each one's Active Games.
