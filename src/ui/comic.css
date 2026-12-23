@@ -87,7 +87,7 @@ main.board-scr::before, main.scr.mini::before { content: ''; position: absolute;
 .rxdock .rbtn svg { width: 28px; height: 28px; transform: skew(7deg); }
 .rxdock .rbtn:active, .rxdock .rbtn.cool { transform: skew(var(--cc-skew)) translate(3px, 3px); box-shadow: var(--cc-sh-in); }
 
-/* the mini-game frame: Board and "?" are skewed panels, the name a flat caption, the game on a raised cream page */
+/* the mini-game frame: Board and "Learn to play" are skewed panels, the name a flat caption, the game on a raised cream page */
 /* The outward colour ring and button shadows need real space below the header,
    including when a held-turn instruction wraps. The game's --gh deducts this gap too. */
 main.scr.mini:not(.screplay) { --mini-frame-gap: 16px; }
@@ -108,8 +108,13 @@ main.scr.mini > .bar .ttl > b { display: -webkit-inline-box; -webkit-box-orient:
 main.scr.mini > .bar.won .ttl > b { font-size: clamp(18px, calc((100cqw - 26px) / (var(--n, 12) * .47)), 23px); }   /* a finished square: the bar is a framed panel with who won under the name, so the name keeps clear of its edge */
 main.scr.mini:not(.screplay) > .bar.won { padding-bottom: calc(var(--mini-frame-gap) / 2); }
 main.scr.mini > .bar .ttl small { font: 700 13px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); margin-top: 2px; }
-main.scr.mini > .bar .qbtn { width: 46px; height: 46px; border: 3px solid var(--ink); border-radius: 2px; background: var(--o); box-shadow: var(--cc-sh); transform: skew(var(--cc-skew));
-  font: 400 24px/1 'Bangers', 'Luckiest Guy', sans-serif; padding-top: 3px; margin-right: 4px; transition: transform .07s, box-shadow .07s; }
+main.scr.mini > .bar .qbtn { width: 62px; height: 46px; border: 3px solid var(--ink); border-radius: 2px; background: var(--o); box-shadow: var(--cc-sh); transform: skew(var(--cc-skew));
+  font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .03em; padding: 2px 0 0; margin-right: 4px; transition: transform .07s, box-shadow .07s; }
+@media (max-width: 350px) {   /* (a held turn's line stays on one row) */
+  main.scr.mini > .bar .qbtn { width: 54px; font-size: 16px; letter-spacing: 0; }
+  main.scr.mini > .bar .ttl small { margin-inline: -7px; }
+}
+main.scr.mini > .bar .qbtn > span { transform: skew(7deg); white-space: nowrap; }
 main.scr.mini > .bar .qbtn:active { transform: skew(var(--cc-skew)) translate(3px, 3px); box-shadow: var(--cc-sh-in); }
 main.scr.mini:not(.screplay) > .gwrap { background: var(--bg); box-shadow: 0 0 0 3px var(--ink), 5px 5px 0 3px var(--ink); border-radius: 2px; }
 

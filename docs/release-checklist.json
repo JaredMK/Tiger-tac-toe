@@ -2152,6 +2152,35 @@
             "on": "2026-12-23",
             "how": "Measured and looked at in Chromium at 320, 375 and 430 px wide, against the computer, with and without a Your turn row: every label on one line, nothing cut, everything on screen, and the Resign question still opens. Not checked on a real iPhone or in a live online match."
           }
+        },
+        {
+          "id": "learn-to-play-button",
+          "title": "Mini-games: Learn to play button in place of the ?",
+          "steps": [
+            "Open any mini-game from the board.",
+            "The top right button says Learn to play. Tap it: that game's card opens."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Every mini-game's header in a browser at 320, 360, 390 and 430 px: no name cut, no overlap."
+          }
+        },
+        {
+          "id": "vote-playtest-card-opens",
+          "title": "Weekly vote: Learn to play opens with a playtest",
+          "steps": [
+            "In the weekly vote, playtest a game you have not playtested from a vote before.",
+            "Its Learn to play card opens with the game.",
+            "Close it, go back, playtest it again: the card does not open by itself."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Real taps in a browser on a planned vote, and tests/ui/votes.test.mjs."
+          }
         }
       ]
     },

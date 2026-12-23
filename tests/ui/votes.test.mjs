@@ -149,7 +149,10 @@ test('Playtest lives outside the normal games: no "Game in progress", the comput
   assert.ok(await X.practiceStart('pig', 'vote'));
   assert.equal(I.newAsk, null, 'no question');
   assert.equal(state.practice.type, 'pig'); assert.equal(T.isParked(), true, 'the computer game put aside');
+  assert.equal(X.explainT, 'pig', 'its card opens with the game');
+  X.closeExplain();
   assert.ok(await X.practiceStart('pig', 'vote'), 'Playtest again');
+  assert.equal(X.explainT, null, 'once a game on this phone');
   X.practiceEnd();
   assert.equal(T.isParked(), false); assert.equal(state.practice, null);
   assert.equal(state.stats.id, 'pt1'); assert.equal(state.stats.sent, false, 'never given up or reported');
