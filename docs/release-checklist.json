@@ -2306,6 +2306,21 @@
           }
         },
         {
+          "id": "road-hop-timer-obvious",
+          "title": "Road Hop: you can see a crossing is timed",
+          "steps": [
+            "Open Road Hop: before Go, a stopwatch strip over the road says \"12 seconds to get across\".",
+            "Tap Go and wait: the seconds count down and the bar drains, amber from 5 with a tick each second, then red from 3 with the road's frame pulsing.",
+            "Let it run out: it says Out of time. The computer's crossing shows the same clock."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "A whole crossing run out in Chromium at 360x640, 390x660, 390x844 and 320x568, and the computer's replay after it: nothing cut, no scrolling; unit tests. The ticks were not listened to."
+          }
+        },
+        {
           "id": "number-shuffle-picture-tile",
           "title": "Number Shuffle: the board square is a picture",
           "steps": [

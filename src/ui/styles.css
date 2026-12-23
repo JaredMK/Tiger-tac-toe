@@ -7074,6 +7074,20 @@ button.hycard:disabled { opacity: .6; }
 .rhfield { position: relative; width: min(100cqw, calc(100cqh * 7 / var(--rows, 7))); aspect-ratio: 7 / var(--rows, 7); border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: color-mix(in srgb, var(--cabinet) 40%, var(--ink)); touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 main.scr.mini:has(.g-rh.run), main.scr.mini:has(.g-rh.run) * { touch-action: none; -webkit-user-select: none; user-select: none; }
 main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }   /* an attempt under way: held to the square until it goes in */
+/* the crossing's clock: a strip over the road, full and worded before Go, draining from it; red with the road's frame at the end */
+.rhclk { --cc: var(--green); display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 8px; box-sizing: border-box; border-radius: 10px; background: var(--ink); color: var(--paper, #fffaf0); }
+.rhclk > svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.rhcb { position: relative; flex: 1 1 0; min-width: 0; height: 20px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--card) 24%, var(--ink)); }
+.rhcb > i { position: absolute; inset: 0; background: var(--cc); transform: scaleX(var(--k, 1)); transform-origin: 0 50%; }
+.rhct { position: absolute; inset: 0; padding-left: 8px; color: #fff; font: 700 15px/20px var(--font-text); white-space: nowrap; }
+.rhclk.on .rhct { visibility: hidden; }
+.rhcs { flex: none; min-width: 32px; padding-top: 5px; text-align: center; font: 400 25px/29px var(--font-display); font-variant-numeric: tabular-nums; }
+.rhclk[data-low="1"] { --cc: #f0a020; } .rhclk[data-low="2"] { --cc: var(--cr); }
+.rhclk[data-low="2"] > svg, .rhclk[data-low="2"] .rhcs { animation: rhclk .5s ease-in-out infinite alternate; }
+.g-rh:has(.rhclk[data-low="2"]) .rhfield { animation: rhedge .5s ease-in-out infinite alternate; }
+@keyframes rhclk { to { transform: scale(1.22); } }
+@keyframes rhedge { to { border-color: var(--cr); } }
+@media (prefers-reduced-motion: reduce) { .g-rh:has(.rhclk[data-low="2"]) .rhfield { border-color: var(--cr); } }
 .rhcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .rhline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .rhline.ok { color: var(--green); } .rhline.no { color: var(--muted); }
@@ -7085,7 +7099,7 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .rhctl .rhpad { height: var(--ph); min-width: 0; min-height: 52px; margin: 0; padding: 0; display: grid; place-items: center; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .rhctl .rhu { grid-column: 2; grid-row: 1; } .rhctl .rhl { grid-column: 1; grid-row: 2; } .rhctl .rhd { grid-column: 2; grid-row: 2; } .rhctl .rhr { grid-column: 3; grid-row: 2; }
 .rhctl .rhpad svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-@media (max-height: 700px) { .g-rh:has(.rhctl) { gap: 6px; } .rhctl { --ph: 52px; gap: 6px; } }
+@media (max-height: 700px) { .g-rh:has(.rhctl) { gap: 6px; } .rhclk { height: 30px; } .rhcs { font-size: 23px; line-height: 25px; } .rhctl { --ph: 52px; gap: 6px; } }
 .trhw.col .tpic { width: 60cqw; } .trh { width: 100%; display: block; } .trhg { fill: color-mix(in srgb, var(--green) 75%, var(--paper)); stroke: var(--ink); stroke-width: 2; } .trhr { fill: color-mix(in srgb, var(--cabinet) 40%, var(--ink)); } .trhd { stroke: var(--paper); stroke-width: 1.6; opacity: .6; } .trhc { fill: var(--sea); stroke: var(--ink); stroke-width: 1.5; } .trhc.b { fill: var(--purple); } .trht { fill: var(--gold); stroke: var(--ink); stroke-width: 1.4; } .trhh { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .trha { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* [/roadhop] */
 /* [coinrace] Coin Flip Race (src/games/coinrace/view.js; its moments are rules.js CRT, on the game as --land a coin
