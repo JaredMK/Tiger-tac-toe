@@ -14,7 +14,7 @@ function serve() {
 
 // ---- in the page, before anything else: one virtual clock behind Date, performance, frames, timers and events ----
 function pageClock(seed) {
-  try { localStorage.setItem('tiger-tac-toe.v4.onboard', JSON.stringify({ done: true, quiet: true, n: 9, speed: true })); } catch (e) { /* (none) */ }
+  try { localStorage.setItem('tiger-tac-toe.v4.onboard', JSON.stringify({ done: true, quiet: true, n: 9, speed: true })); localStorage.setItem('tiger-tac-toe.v4.birdpic', '0'); } catch (e) { /* (none) */ }
   const P = performance, real = P.now.bind(P), D0 = Date.now(), RD = Date, raf = requestAnimationFrame.bind(window), sT = setTimeout.bind(window);
   let rate = 1, r0 = real(), v0 = r0; const start = r0;
   let held = null; const now = () => (held != null ? held : v0 + (real() - r0) * rate), at = t => v0 + (t - r0) * rate;

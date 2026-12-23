@@ -5,11 +5,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { SC_ONLY, TYPES } from '../../src/games/index.js';
 import { CLIP_CUES } from '../../src/ui/clipcues.js';
 import { CLIP_TEXT } from '../../src/ui/cliptext.js';
 
 const root = new URL('../../', import.meta.url), at = p => new URL(p, root), read = p => readFileSync(at(p), 'utf8');
-const GAMES = 'apple bingo bj bowling bricks bs bullseye bus c4 candy castle coinrace coins gems hangman hex hilo hunt pig pint plinko psoccer shut snakes split takeover wheels wordle'.split(' ');
+const GAMES = TYPES.filter(t => !SC_ONLY.includes(t)).sort();   // every game a player can be dealt: a new one is filmed before it ships (scripts/clips/)
 
 test('every walkthrough has its film, its first picture, and a caption for each of its parts', () => {
   assert.deepEqual(Object.keys(CLIP_CUES).sort(), GAMES);
@@ -31,8 +32,15 @@ test('every walkthrough has its film, its first picture, and a caption for each 
 });
 
 test('each game with a walkthrough has its script', () => {
-  const src = read('scripts/clips/games.js');
-  assert.deepEqual([...src.matchAll(/^  (\w+): \{$/gm)].map(m => m[1]).sort(), GAMES);
+  const src = readdirSync(at('scripts/clips/')).filter(f => /^games/.test(f)).map(f => read('scripts/clips/' + f)).join('\n');
+  assert.deepEqual([...src.matchAll(/^  '?([\w-]+)'?: \{$/gm)].map(m => m[1]).sort(), GAMES);
+});
+
+test('the "?" card: an X in its corner closes it, and with a film the Play and Win words give way to it', () => {
+  const js = read('src/ui/explainer.js'), css = read('src/ui/comic.css');
+  assert.match(js, /<button class="exx" data-act="explain-close" aria-label="Close">/);
+  assert.match(js, /Tap anywhere to close/i);
+  assert.match(css, /\.excard:has\(\.clip\) > \.exline:is\(\.play, \.win\) \{ display: none; \}/, 'no film (it failed to load, a race square): the words are there');
 });
 
 test('the site serves the films and its policy lets them play from memory', () => {
@@ -93,14 +101,14 @@ test('the app carries every film, and takes up a newer one of the site\'s only o
   assert.match(src, /if \(!\(opts && opts\.app\)\) fs\.writeFileSync\([^\n]*clips\.json/, 'the list is the site\'s alone');
   const { OWN, playable } = await import('../../src/ui/clipdata.js');
   assert.deepEqual(Object.keys(OWN).sort(), GAMES);
-  const site = { ...OWN, castle: { ...OWN.castle, v: '00000001', text: ['New.', 'New.', 'New.'] }, c4: { ...OWN.c4, text: ['Reworded.'] }, ttt: { ...OWN.c4, v: '00000002' } };
+  const site = { ...OWN, castle: { ...OWN.castle, v: '00000001', text: ['New.', 'New.', 'New.'] }, c4: { ...OWN.c4, text: ['Reworded.'] }, dice: { ...OWN.c4, v: '00000002' } };
   delete site.coins;
   const none = playable(site, () => false);
   assert.equal(none.castle, OWN.castle, 'the film in the app until the new one has come');
   assert.equal(none.c4.text[0], 'Reworded.', 'new words for the same film at once');
-  assert.ok(!('ttt' in none) && !('coins' in none), 'a new game waits for its film; one taken down goes');
-  const all = playable(site, k => ['castle@00000001', 'ttt@00000002'].includes(k));
-  assert.equal(all.castle.text[0], 'New.'); assert.ok('ttt' in all);
+  assert.ok(!('dice' in none) && !('coins' in none), 'a new game waits for its film; one taken down goes');
+  const all = playable(site, k => ['castle@00000001', 'dice@00000002'].includes(k));
+  assert.equal(all.castle.text[0], 'New.'); assert.ok('dice' in all);
 });
 
 test('the list the site writes for the app is whole, and one from the site is held to its shape', async () => {

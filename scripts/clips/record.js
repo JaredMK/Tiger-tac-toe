@@ -36,6 +36,7 @@ async function openGame(b, srv, type, seed, dsf = 2) {
   return { page, ctx, clip };
 }
 const RATE = 1 / 2, FPS = 30, WIDE = 504, TAIL = 900;                 // the page's speed while filming; the film's frames a second, its width, and the last picture's hold (ms)
+const BIGGEST = 440 * 1024;
 const OUT = path.join(L.ROOT, 'assets', 'clips'), CUES = path.join(L.ROOT, 'src', 'ui', 'clipcues.js');
 const run = (cmd, args) => new Promise((ok, no) => execFile(cmd, args, { maxBuffer: 1 << 26 }, (e, out, err) => (e ? no(new Error(cmd + ': ' + String(err).slice(-600))) : ok(out))));
 async function film(b, srv, type, stills) {
@@ -63,7 +64,10 @@ async function film(b, srv, type, stills) {
   fs.writeFileSync(txt, list.map((s, i) => `file '${s.n}'\nduration ${(Math.max(1, (i + 1 < times.length ? times[i + 1] : ms) - times[i]) / 1000).toFixed(4)}`).join('\n') + `\nfile '${list[list.length - 1].n}'\n`);
   const even = v => 2 * Math.round(v / 2), tallness = even(WIDE * clip.height / clip.width);
   const vf = `fps=${FPS},scale=${WIDE}:${tallness}:flags=lanczos,format=yuv420p`, mp4 = path.join(OUT, type + '.mp4');
-  await run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', txt, '-vf', vf, '-t', (ms / 1000).toFixed(3), '-c:v', 'libx264', '-profile:v', 'main', '-preset', 'slow', '-crf', '27', '-g', '90', '-threads', '1', '-an', '-movflags', '+faststart', mp4]);
+  for (const crf of [27, 31, 35]) {   // (a busy film, a sea full of fish: a little softer, so no film weighs more than BIGGEST)
+    await run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', txt, '-vf', vf, '-t', (ms / 1000).toFixed(3), '-c:v', 'libx264', '-profile:v', 'main', '-preset', 'slow', '-crf', String(crf), '-g', '90', '-threads', '1', '-an', '-movflags', '+faststart', mp4]);
+    if (fs.statSync(mp4).size < BIGGEST) break;
+  }
   await run('ffmpeg', ['-y', '-v', 'error', '-i', mp4, '-frames:v', '1', '-q:v', '5', path.join(OUT, type + '.jpg')]);
   if (stills) { const d = path.join(L.ROOT, '_shots', 'clips'); fs.mkdirSync(d, { recursive: true }); await run('ffmpeg', ['-y', '-v', 'error', '-i', mp4, '-vf', `fps=${(20 / (ms / 1000)).toFixed(4)},scale=240:-2,tile=5x4`, '-frames:v', '1', path.join(d, type + '.jpg')]); }
   fs.rmSync(dir, { recursive: true, force: true }); await ctx.close();

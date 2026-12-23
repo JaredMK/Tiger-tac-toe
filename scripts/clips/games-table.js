@@ -256,4 +256,21 @@ export const SCRIPTS = {
       await later(h, m => { m.placed = 'XOX.XO.XO'; m.got.X = 4; m.got.O = 3; m.k = 7; m.offer = null; }); await draw(); await put(h.mini().offer); await h.won();
     },
   },
+  topcup: {
+    async play(h) {
+      const put = async (s, to) => { await h.tap(`[data-act="tcu-pick"][data-s="${s}"]`); await h.wait(350); await h.move({ s, to }); };
+      h.cue(); await h.wait(700); await put(2, 4); await h.mine(); await h.them({ s: 1, to: 0 }); await h.wait(300);
+      h.cue(); await h.wait(300); await put(3, 0); await h.mine(); await h.them({ s: 2, to: 8 }); await h.wait(300);
+      h.cue(); await h.wait(400); await put(3, 8); await h.won();
+    },
+  },
+  strail: {
+    async play(h) {
+      const pick = c => h.tap(`[data-act="strail-pick"][data-k="${c}"]`), walk = async m => { for (const k of m.path) { await h.tap(`[data-act="strail-go"][data-k="${k}"]`); await h.wait(250); } await h.move(m); };
+      const m = smart(h);
+      h.cue(); await h.wait(800); await pick(m.c); await h.wait(900); h.cue(); await h.wait(300); await walk(m); await h.mine(); await h.them(smart(h, 'O')); await h.wait(300);
+      await later(h, x => { x.st = ['NO', '', 'N', '', 'NX', 'OX', 'X', '', '', '', 'O', '', 'NO', '', '', 'NNO']; x.moves += 8; x.left = { X: 5, O: 5 }; });
+      await pick(2); await h.wait(500); await walk({ c: 2, path: [3, 7] }); await h.won();
+    },
+  },
 };

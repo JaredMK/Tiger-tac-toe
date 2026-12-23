@@ -9,11 +9,12 @@ import { stwTarget } from '/src/games/stopwatch/rules.js';
 import { ptCfg, ptFlips } from '/src/games/pageturn/rules.js';
 import { PZ, pzAt } from '/src/games/pizza/rules.js';
 import { paintTarget } from '/src/games/paintmix/rules.js';
-import { FM, fmCfg, fmKind } from '/src/games/fmerge/rules.js';
+import { FM, fmCfg, fmKind, fmSim } from '/src/games/fmerge/rules.js';
 import { fmGeom } from '/src/games/fmerge/view.js';
 import { TANK, tankCfg, tankHeights, tankTry } from '/src/games/tanks/rules.js';
 import { TANKV } from '/src/games/tanks/view.js';
-import { flickMove } from '/src/games/shared/flick.js';
+import { MARB, marbleCfg, marbleFlick, marbleRun, marbleSnap } from '/src/games/marble/rules.js';
+import { marblePower } from '/src/games/marble/view.js';
 import { shufCfg } from '/src/games/shuffle/rules.js';
 import { shufScreenFlick } from '/src/games/shuffle/view.js';
 import { tossScreenFlick } from '/src/games/toss/view.js';
@@ -213,7 +214,13 @@ export const SCRIPTS = {
       };
       h.cue(); await h.wait(300); await drop(smart(h, 'X', 'hard').x, 500); await h.wait(500); h.cue(); await h.mine(); await h.wait(300);
       h.cue(); await h.them(smart(h, 'O', 'hard')); await h.wait(200);
-      await later(h, m => { m.n = { X: 4, O: 5 }; m.score = { X: m.score.X + 24, O: m.score.O + 19 };}); await drop(smart(h, 'X', 'hard').x, 300); await h.won();
+      // (the fruit in hand is one that merges with something in the jar as it stands)
+      const merge = m => {
+        const c = fmCfg(m), k = fmKind(m, m.n.X + m.n.O, c.kinds); let best = null;
+        for (let x = 0; x <= 1000; x += 50) { const r = fmSim(c, m.jar, k, x); if (r.pts && (!best || r.pts > best.pts)) best = { x, pts: r.pts }; }
+        return best;
+      };
+      await later(h, m => { m.score = { X: 24, O: 19 }; for (let i = 0; i < 12 && !merge(m); i++) { m.n.X++; m.n.O++; } }); await drop(merge(h.mini()).x, 300); await h.won();
     },
   },
   claw: {
@@ -233,10 +240,23 @@ export const SCRIPTS = {
   },
   marble: {
     async play(h) {
-      const go = (want, ok) => swipe(h, '.mbfield.live', (a, v) => flickMove(a, v, tune(h.mini())), want, ok), at = (x, y) => Math.atan2(x - 50, y - 0);
-      h.cue(); await h.wait(700); await go({ a: 0, p: 0.34 }, scored(1)); await h.mine(); await h.wait(200);
-      h.cue(); await go(smart(h, 'X', 'hard'), scored(4)); await h.mine(); await h.wait(200);
-      await later(h, m => { m.score = { X: 20, O: 15 }; m.run = null; }); await go({ a: 0, p: 0.7 }, wins); await h.won();
+      // A flick from the near edge that drops into a hole worth `v` (0: over a hole and on), and still does when it is measured a hair off.
+      const toss = async v => {
+        const m = h.mini(), c = marbleCfg(m), T = tune(m), made = (q, a, s) => marbleFlick(c, q[0], q[1], Math.sin(a), -Math.cos(a), marblePower(s, T));
+        const worth = (q, a, s) => { const f = made(q, a, s), r = marbleRun(c, m.holes, f.x, f.y, f.dx, f.dy); return r.hole >= 0 ? m.holes[r.hole].v : r.ev.some(e => e[1] === 'r') ? 0 : -1; };
+        let best = null;
+        for (let x = 24; x <= 76; x += 4) for (let a = -0.6; a <= 0.6; a += 0.05) for (let s = 0.4; s <= 1.5; s += 0.05) {
+          const q = marbleSnap(c, x, MARB.h - 5); if (worth(q, a, s) !== v) continue;
+          let n = 0; for (const da of [-0.03, 0, 0.03]) for (const ds of [-0.05, 0, 0.05]) if (worth(q, a + da, s + ds) === v) n++;
+          if (!best || n > best.n) best = { n, q, a, s };
+        }
+        if (!best || best.n < 7) throw new Error('no toss worth ' + v);
+        const r = h.q('canvas.mbcv').getBoundingClientRect(), u = r.width / MARB.w;
+        await h.flick([r.left + best.q[0] * u, r.top + best.q[1] * u], best.a, best.s, null, Math.min(200, 130 / best.s)); h.hide();
+      };
+      h.cue(); await h.wait(700); await toss(2); await h.mine(); await h.wait(200);
+      h.cue(); await toss(0); await h.mine(); await h.wait(200);
+      await later(h, m => { m.score = { X: 11, O: 9 }; m.run = null; }); await toss(2); await h.won();
     },
   },
   shuffle: {

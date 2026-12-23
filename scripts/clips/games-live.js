@@ -25,7 +25,7 @@ async function run(h, k, show) {
     if (at[1] === 'r') h.lift(); else { h.press(); if (lane || h.mini().type === 'flap') { await h.wait(50); h.lift(); } }
     i++;
   }
-  h.lift();
+  h.lift(); h.hide();
 }
 // Three scenes: a run that ends in a crash, its distance kept, and a later run that reaches the finish.
 const runs = (k, near) => async h => {

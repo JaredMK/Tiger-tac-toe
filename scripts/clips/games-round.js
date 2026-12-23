@@ -316,8 +316,8 @@ export const SCRIPTS = {
         }
         throw new Error('no coin would fall');
       };
-      const get = () => peek('pusher').pd, drop = async () => { const r = box(h); for (let i = 0; i < 3; i++) { await h.tap([r.left + r.width * 0.55, r.top + r.height * 0.62], i ? 500 : 700); await h.wait(700); } h.hide(); };
-      h.set(m => ripe(m, 1)); h.cue(); await h.wait(500); await drop(); h.cue(); await h.until(() => !get() || false, 20000); await h.mine();
+      const get = () => peek('pusher').pd, drop = async () => { const r = box(h); for (let i = 0; i < 3 && !state.flash && !state.done && state.screen === 'mini'; i++) { await h.tap([r.left + r.width * 0.55, r.top + r.height * 0.62], i ? 500 : 700); for (let n = 0; n < 14 && !(state.flash && state.flash.type === 'pusher'); n++) await h.wait(50); } h.hide(); };
+      h.set(m => ripe(m, 1)); h.cue(); await h.wait(500); const go = drop(); await h.wait(3400); h.cue(); await go; await h.until(() => !get() || false, 20000); await h.mine();
       await later(h, m => { m.score.X = 13; m.score.O = 9; m.coins = m.coins.map((c, i) => [c[0], c[1], c[2] || 0, i % 3 ? 1 : 2]); ripe(m, 1); }); await drop(); await h.won();
     },
   },
@@ -345,7 +345,7 @@ export const SCRIPTS = {
   },
   skyhop: {
     async play(h) {
-      h.cue(); await h.wait(300); await follow(h, r => r.steps > 500, 6000); h.cue(); await h.wait(700);
+      h.cue(); await h.wait(300); const go = follow(h, r => r.steps > 500, 6000); await h.wait(4100); h.cue(); await go; await h.wait(700);
       await near(h, playing, m => { m.height.X = 128; m.height.O = 90; }); await follow(h, wonRun); await h.won();
     },
   },
@@ -400,14 +400,14 @@ export const SCRIPTS = {
   },
   rally: {
     async play(h) {
-      h.cue(); await h.wait(300); await drive(h, 5600); h.cue(); await h.wait(600); await h.mine();
+      h.cue(); await h.wait(300); const go = drive(h, 5600); await h.wait(6900); h.cue(); await go; await h.wait(600); await h.mine();
       await near(h, live('rally'), m => { m.laps.X = 2; m.laps.O = 1; m.pos.X = rallyTrack(m).x.length - 90; }); await drive(h); await h.won();
     },
   },
   roadhop: {
     tall: true,
     async play(h) {
-      h.cue(); await h.wait(300); await hop(h); h.cue(); await h.wait(700);
+      h.cue(); await h.wait(300); const go = hop(h); await h.wait(3000); h.cue(); await go; await h.wait(700);
       await near(h, live('roadhop'), m => { m.bank.X = 2; m.bank.O = 1; }); await hop(h); await h.won();
     },
   },
@@ -423,7 +423,7 @@ export const SCRIPTS = {
     async play(h) {
       const at = () => { const m = h.mini(), k = peek('blocks').draft; return ready(k.kind, m.cols, m.rows); };
       const s = at(); h.cut(); h.set(m => { m.grid.X = s.grid; m.grid.O = tower(m.cols, 4, m.rows); }); await h.wait(600); h.roll();
-      h.cue(); await h.wait(500); const go = lay(h, s); await h.wait(2600); h.cue(); await go; h.hide(); await h.wait(500);
+      h.cue(); await h.wait(500); const go = lay(h, s); await h.wait(2100); h.cue(); await go; h.hide(); await h.wait(1100);
       let q; await later(h, m => { q = at(); m.grid.X = q.grid; m.grid.O = tower(m.cols, m.rows - 1, m.rows); }); await lay(h, q); await h.won();
     },
   },

@@ -258,7 +258,7 @@ export function tplAct(act, el) {
   if (tpl.mode) { const f = app.querySelector && app.querySelector('#tplname'); if (f && f.focus) f.focus({ preventScroll: true }); }
 }
 // A checklist box: the game, ticked from the map in use (gmap: Play Computer's checklist, or the friend set).
-const chkOf = G => t => `<label class="chk${G[t] ? '' : ' off'}${dealable(t) ? '' : ' wait'}" title="${dealable(t) ? '' : `Loading its ${t === 'trivia' ? 'questions' : 'physics'}… (needs a connection the first time)`}"><input type="checkbox" data-t="${t}"${G[t] ? ' checked' : ''}>${gameIcon(t)}<span>${INFO[t].name.replace(/\//g, '/<wbr>')}</span>${testBadge(t)}${dealable(t) ? '' : '<i class="tst wait">Loading</i>'}${qBtn(t, 'sm')}</label>`;
+const chkOf = G => t => `<label class="chk${G[t] ? '' : ' off'}${dealable(t) ? '' : ' wait'}" title="${dealable(t) ? '' : `Loading its ${t === 'trivia' ? 'questions' : 'physics'}… (needs a connection the first time)`}"><input type="checkbox" data-t="${t}"${G[t] ? ' checked' : ''}>${gameIcon(t)}<span>${INFO[t].name.replace(/\//g, '/<wbr>')}</span>${isVault(t) ? '' : testBadge(t)}${dealable(t) ? '' : '<i class="tst wait">Loading</i>'}${qBtn(t, 'sm')}</label>`;
 // Challenge a friend's Mini-games row (ui/screens/social.js): the friend set's summary, its sheet behind it.
 export function friendGamesRow() { const G = gmap(), VT = setupTypes(); return gamesPanel(VT, VT.filter(t => G[t]).length, chkOf(G), 'Games to draw from'); }
 // How many mini-games are on: "All", or "x/N".
