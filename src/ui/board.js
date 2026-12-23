@@ -107,7 +107,8 @@ export const BOARD_BURST = [320, 500];           // when the two bursts on the b
 const HASH_SVG = hashSvg('hash', 7);   // the board's #: drawn over the spaces, never taking a tap (each space is its whole button)
 export const DRAW_MS = 1150;
 export const DRAW_SHUFFLE = [620, 760];          // the old game flicks away, the new one deals in (ms after the stamp starts)
-export function renderBoard(review) {
+// `duo`: this board is one of two panels (ui/duo.js): { at: when it came into view, open: the square open beside it }.
+export function renderBoard(review, duo) {
   const spot = review ? null : state.spot, liveAt = review ? null : liveSquare();
   // A fresh claim stamps in once, from the moment it landed on the board (stampFx). A re-render while it
   // plays carries it on from there; after that the owner's mark simply sits there. Nothing replays it.
@@ -119,11 +120,12 @@ export function renderBoard(review) {
   const drawI = drawAt != null && (performance.now() - drawAt) * durRate('ui') < DRAW_MS ? state.drawStamp : null;   // (after it, the new game simply sits there: nothing replays it)
   const lastP = review ? null : scLastPlayed();                       // Super Chaos: the square each player played last, a badge in their colour on it
   const rc = !review && state.sc && state.sc.recap;
-  const csq = !review && !spot && state.guided && state.turn === (state.setup && state.setup.human) ? coachSquare(state) : null;   // the first match: the square to tap (ui/onboard.js)
+  const csq = !review && !spot && (!duo || duo.open == null) && state.guided && state.turn === (state.setup && state.setup.human) ? coachSquare(state) : null;   // the first match: the square to tap (ui/onboard.js)
   const lasts = lastOf(state);
   const sqs = state.squares.map((sq, i) => {
     const cls = ['sq'];
     if (i === csq) cls.push('coachsq');
+    if (duo && duo.open === i) cls.push('opened');
     if (spot && spot.square === i && spot.before) sq = spot.before;     // a move about to be played back: the square as it was until then
     if (!review) sq = scShown(i) || sq;                                  // Super Chaos's recap: both moves in, nothing claimed yet
     const vd = review ? null : scVerdict(i);                          // Super Chaos's results: this square's, now playing
@@ -134,7 +136,7 @@ export function renderBoard(review) {
     if (sq.owner) cls.push('own-' + sq.owner);
     else if (!lastP && !(spot && spot.square === i)) {             // each side's last square played (December 2026, Jared: yours and theirs), a disc with their character in the label's right strip under the ahead pip, never in the name; the most recent move's square also glows
       if (i === state.lastSquare && state.lastBy) cls.push('last-' + state.lastBy);
-      const by = review ? [] : ['X', 'O'].filter(p => lasts[p] === i && !(spot && spot.by === p));   // (a move about to be played back: its mover's badge waits for it)
+      const by = review ? [] : ['X', 'O'].filter(p => lasts[p] === i && !(spot && spot.by === p) && !(duo && duo.open === i && remoteTurn() && presenting()));   // (a move about to be played back: its mover's badge waits for it)
       if (by.length) { lastCap = by.map(p => `<span class="lastcap ${p}" aria-hidden="true">${tok(p)}</span>`).join(''); lastBy = by; }
     }
     if (spot && spot.square === i) cls.push('spot', 'spot-' + spot.by);
@@ -163,9 +165,9 @@ export function renderBoard(review) {
     if (review) return `<button class="${cls.join(' ')}" data-act="${reviewCtx.sq}" data-i="${i}" aria-label="${label}. Tap to see it">${body}</button>`;
     return `<button class="${cls.join(' ')}" data-act="zoom" data-i="${i}" aria-label="${label}"${spot && spot.square === i ? fxAttr(fxAt('spot', spot)) : vd && vd.at != null ? fxAttr(vd.at) : ''}${cpuTurn() || rc || plock ? ' disabled' : ''}${plock ? ' aria-disabled="true"' : ''}>${body}</button>`;
   }).join('');
-  if (review) return `<main class="scr board-scr review-scr"><div class="revhead"><button class="back" data-act="${reviewCtx.back}" aria-label="${reviewCtx.backAria}">${CHEV}${reviewCtx.backLabel}</button>
+  if (review) return `<main class="scr board-scr review-scr"${duo ? fxAttr(duo.at) : ''}><div class="revhead"><button class="back" data-act="${reviewCtx.back}" aria-label="${reviewCtx.backAria}">${CHEV}${reviewCtx.backLabel}</button>
       <div class="ttl revvs" aria-label="${NT('X')} as X against ${NT('O')} as O">${['X', 'O'].map(p => { const o = reviewCtx.opp && reviewCtx.opp(); return o && o.side === p ? `<button class="rvp ${p} rvlink" data-act="profile" data-uid="${esc(o.uid)}" data-name="${esc(o.name)}" aria-label="${esc(o.name)}'s profile">${tok(p)}<b>${NT(p)}</b><i class="rvgo" aria-hidden="true">›</i></button>` : `<span class="rvp ${p}">${tok(p)}<b>${NT(p)}</b></span>`; }).join('<i class="rvvs">vs</i>')}</div></div><div class="board">${sqs}${HASH_SVG}</div>
-    <div class="foot${reviewCtx.foot && reviewCtx.foot() ? ' hfoot' : ''}">${(reviewCtx.foot && reviewCtx.foot()) || '<span class="hint"></span>'}</div>${pauseMenu()}</main>`;
+    <div class="foot${reviewCtx.foot && reviewCtx.foot() ? ' hfoot' : ''}">${(reviewCtx.foot && reviewCtx.foot()) || '<span class="hint"></span>'}</div>${duo ? '' : pauseMenu()}</main>`;
   const hint = state.sc && !state.winner ? scHint() : spot ? (cpuPlays(spot.by) ? CPU_ICON : '') + esc(spot.label) : cpuTurn() ? `${N(state.turn)} is thinking…` : remoteTurn() && !isDailyMatch() ? `Waiting for ${N(state.turn)}…`
     : '';   // (your move: the header's bubble says so; the open squares are plain to see)
   const st = el < BOARD_BURST[1] + BURST_MS ? state.stamp : null;    // a fresh claim: two bursts around it, gone after about a second
@@ -183,8 +185,8 @@ export function renderBoard(review) {
   const coach = !under && !spot ? coachLine(state, state.setup && state.setup.human) : '';   // the guided first match's tips (ui/onboard.js): in the hint's room, nothing moves
   const rlBtn = rl ? `<button class="lastrep ${rl[0].by}" data-act="replay-last" aria-label="Replay ${esc(playerName(state, rl[0].by))}'s last move">${REPLAY_ICON}<span>Replay last move</span></button>` : '';
   const key = !sc && !state.guided && !state.practice ? boardKey() : '';   // the key at the foot's left: what the last-move tokens and the lead shading mean
-  return `<main class="scr board-scr${sc && w.on ? ' waiting' : ''}">${netBar()}<div class="board${mc ? ` mine mine-${mc}` : ''}${mt ? ` myturn my-${mt.me}` : ''}">${sqs}${hash}${pow}${sc ? w.html : ''}</div>
-    <div class="foot${under ? ' fwait' : ''}${rlBtn ? ' frep' : ''}${key ? ' fkey' : ''}">${key}${key ? '<div class="fmain">' : ''}${under ? w.html : coach ? `<p class="coach" role="status">${coach}</p>` : rlBtn || `<span class="hint">${hint}</span>`}${key ? '</div>' : ''}</div>${pauseMenu()}</main>`;
+  return `<main class="scr board-scr${sc && w.on ? ' waiting' : ''}"${duo ? fxAttr(duo.at) : ''}>${netBar()}<div class="board${mc ? ` mine mine-${mc}` : ''}${mt ? ` myturn my-${mt.me}` : ''}">${sqs}${hash}${pow}${sc ? w.html : ''}</div>
+    <div class="foot${under ? ' fwait' : ''}${rlBtn ? ' frep' : ''}${key ? ' fkey' : ''}">${key}${key ? '<div class="fmain">' : ''}${under ? w.html : coach ? `<p class="coach" role="status">${coach}</p>` : rlBtn || `<span class="hint">${hint}</span>`}${key ? '</div>' : ''}</div>${duo ? '' : pauseMenu()}</main>`;
 }
 // The board's key (Jared, December 2026): two lines at the foot's left, under the board. The X and O tokens are the
 // squares each side played last (.lastcap); the shaded tile with its pip is the side ahead in a square (.lead-X, .leadp).

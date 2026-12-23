@@ -52,9 +52,10 @@ function infoPlist(reversed) {
   let s = rd(p);
   s = s.replace(new RegExp(`\\s*${BEGIN}[\\s\\S]*?${END}`), '');
   s = s.replace(/<string>armv7<\/string>/, '<string>arm64</string>');
-  // Orientation: portrait only (the app is iPhone only; an iPad runs the iPhone app, portrait too).
+  // Orientation: an iPhone upright alone (a folding one's inner screen turns with the hand whatever this says); an iPad all
+  // four ways, which its split windows ask for. Never UIRequiresFullScreen: the page lays itself out in any window (ui/duo.js).
   s = s.replace(/(<key>UISupportedInterfaceOrientations<\/key>\s*<array>)[\s\S]*?(<\/array>)/, '$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$2');
-  s = s.replace(/(<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>)[\s\S]*?(<\/array>)/, '$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$2');
+  s = s.replace(/(<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>)[\s\S]*?(<\/array>)/, '$1' + ['Portrait', 'PortraitUpsideDown', 'LandscapeLeft', 'LandscapeRight'].map(o => `\n\t\t<string>UIInterfaceOrientation${o}</string>`).join('') + '\n\t$2');
   s = s.replace(/\s*<key>UIRequiresFullScreen<\/key>\s*<(true|false)\/>/, '');
   const block = `
 	${BEGIN}
@@ -206,9 +207,8 @@ function projectText(s, build) {
   if (!s.includes(`${ID.plistBuild} /* GoogleService-Info.plist in Resources */,`)) s = s.replace(res[1], `${res[1]}\t\t\t\t${ID.plistBuild} /* GoogleService-Info.plist in Resources */,\n`);
   if (!s.includes(`${ID.privBuild} /* PrivacyInfo.xcprivacy in Resources */,`)) s = s.replace(res[1], `${res[1]}\t\t\t\t${ID.privBuild} /* PrivacyInfo.xcprivacy in Resources */,\n`);
   // signing and versions, in the app target's two configurations (Debug, Release): the ones that name PRODUCT_BUNDLE_IDENTIFIER
-  // iPhone only (December 2026, for the first App Store release: no iPad screenshots or iPad review; an iPad runs the
-  // iPhone app as it is): TARGETED_DEVICE_FAMILY 1.
-  const settings = { CODE_SIGN_ENTITLEMENTS: 'App/App.entitlements', DEVELOPMENT_TEAM: cfg.teamId, CODE_SIGN_STYLE: 'Automatic', PRODUCT_BUNDLE_IDENTIFIER: cfg.bundleId, MARKETING_VERSION: clientVersion(), CURRENT_PROJECT_VERSION: String(build), TARGETED_DEVICE_FAMILY: '1' };
+  // One app for iPhone and iPad (December 2026; iPhone only until then): TARGETED_DEVICE_FAMILY 1,2.
+  const settings = { CODE_SIGN_ENTITLEMENTS: 'App/App.entitlements', DEVELOPMENT_TEAM: cfg.teamId, CODE_SIGN_STYLE: 'Automatic', PRODUCT_BUNDLE_IDENTIFIER: cfg.bundleId, MARKETING_VERSION: clientVersion(), CURRENT_PROJECT_VERSION: String(build), TARGETED_DEVICE_FAMILY: '1,2' };
   let n = 0;
   s = s.replace(/(buildSettings = \{\n)((?:(?!\n\t\t\t\};)[\s\S])*?PRODUCT_BUNDLE_IDENTIFIER[\s\S]*?\n)(\t\t\t\};)/g, (m, a, body, z) => {
     n++;
@@ -231,8 +231,9 @@ function projectText(s, build) {
 // The launch screen (November 2026): the Face-off page (assets/app/launch.png, scripts/make-app-icons.js), a phone-tall
 // picture filling the screen (aspect fill), behind it the game's yellow (--o, #f6c21b) as a fixed sRGB colour, so nothing
 // changes in Dark Mode. iOS caches a launch screen: after changing it, delete the app (or restart the phone) to see the new one.
-// The Splash set's slots (Capacitor's names) and the picture each takes: 3x, 2x, 1x.
-const LAUNCH_SLOTS = [['splash-2732x2732.png', 'launch.png'], ['splash-2732x2732-1.png', 'launch@2x.png'], ['splash-2732x2732-2.png', 'launch@1x.png']];
+// The Splash set's slots (Capacitor's names) and the picture each takes: 3x, 2x, 1x; then an iPad's own, a square (2x, 1x).
+const LAUNCH_SLOTS = [['splash-2732x2732.png', 'launch.png'], ['splash-2732x2732-1.png', 'launch@2x.png'], ['splash-2732x2732-2.png', 'launch@1x.png'], ['splash-ipad@2x.png', 'launch-ipad@2x.png'], ['splash-ipad.png', 'launch-ipad@1x.png']];
+const splashSet = () => ({ images: [['universal', '1x', 2], ['universal', '2x', 1], ['universal', '3x', 0], ['ipad', '1x', 4], ['ipad', '2x', 3]].map(([idiom, scale, i]) => ({ idiom, filename: LAUNCH_SLOTS[i][0], scale })), info: { version: 1, author: 'xcode' } });
 const LAUNCH_BG = '<color key="backgroundColor" red="0.96470588235294119" green="0.76078431372549016" blue="0.10588235294117647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>';
 function art() {
   const icon = path.join(ROOT, 'assets', 'app', 'icon-1024.png'), launch = LAUNCH_SLOTS.map(([, a]) => path.join(ROOT, 'assets', 'app', a));
@@ -241,6 +242,7 @@ function art() {
   fs.copyFileSync(icon, path.join(set, 'AppIcon-512@2x.png'));          // (the template's one slot, Single Size, now the game's icon)
   const splash = path.join(APP, 'Assets.xcassets', 'Splash.imageset');
   LAUNCH_SLOTS.forEach(([slot], i) => fs.copyFileSync(launch[i], path.join(splash, slot)));
+  wr(path.join(splash, 'Contents.json'), JSON.stringify(splashSet(), null, 2) + '\n');
   const sb = path.join(APP, 'Base.lproj', 'LaunchScreen.storyboard');
   let s = rd(sb);
   s = s.replace('contentMode="scaleAspectFit"', 'contentMode="scaleAspectFill"');                          // (the phone-tall picture fills every screen: assets/app/launch.png, its art inside the crop of the shortest iPhone)

@@ -8,6 +8,7 @@
 // sets off the other way round. After the last cut, a beat (PZ.beat), and the slices part, each with how much bigger or
 // smaller than an equal share it came out, with the words in the line ("94% even · +3") and the points filling in; the
 // attempt goes in once that has been on show (PZ.show). Someone else's attempt plays from the runs they made.
+import { underWay } from '../../ui/underway.js';
 import { PZ, pzAt, pzCfg, pzResult, pzRate, pzRuns, pzRunMs, pzSlices, pzStart, pzTopping, pzWaits } from './rules.js';
 import { makeRng } from '../../core/random.js';
 import { SND, ownPress } from '../../audio/sound.js';
@@ -34,6 +35,7 @@ export const replay = { synth: () => [] };                         // the move i
 export const PZV = { r: 0.335, orbit: 0.39, chef: 0.21, part: 0.1, open: 320 };
 const BAND = ['best', 'good', 'ok', 'miss'], TAU = Math.PI * 2, rad = t => (t / 10 - 90) * Math.PI / 180;   // (a tenth of a degree clockwise from the top, as a canvas angle)
 let live = null;                                                   // this phone's attempt: { sq, p, mini, c, st, top, t: [ms], leg (when this run began), cutAt, end (when the last cut lands), res, shown }
+underWay(() => (live ? live.sq : null));
 let src = null, skipped = null, hooked = false;
 
 // ---- words ----

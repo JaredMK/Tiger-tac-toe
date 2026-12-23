@@ -53,8 +53,7 @@ test('ios-setup: StoreKit, the local Premium plugin and both Capacitor bridge en
 // The December 2026 iOS audit: the committed project is the current client's (its marketing version is CLIENT_VERSION,
 // docs/ios-plan.md), the app is always light (the page is a light one: in Dark Mode the status bar's text would turn white
 // over the cream), the web view's own background is the game's cream (no white flash between the launch screen and the
-// page), the app is iPhone only and portrait only (December 2026: no iPad build for the first App Store release; an iPad
-// runs the iPhone app, portrait too), and the launch screen's picture is the one npm run app-icons draws (the Comic Chaos logo).
+// page), the app is one for iPhone (upright) and iPad (any way up, in any window: ui/duo.js), and the launch screen's picture is the one npm run app-icons draws (the Comic Chaos logo).
 test('the committed iOS project: the client\'s version, light appearance, the cream web view, portrait on iPhone, the launch art', () => {
   const root = path.join(__dirname, '..', '..');
   const v = fs.readFileSync(path.join(root, 'src', 'core', 'client.js'), 'utf8').match(/CLIENT_VERSION = '([\d.]+)'/)[1];
@@ -63,21 +62,22 @@ test('the committed iOS project: the client\'s version, light appearance, the cr
   const info = fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Info.plist'), 'utf8');
   assert.match(info, /<key>UIUserInterfaceStyle<\/key>\s*<string>Light<\/string>/);
   assert.match(info, /<key>UISupportedInterfaceOrientations<\/key>\s*<array>\s*<string>UIInterfaceOrientationPortrait<\/string>\s*<\/array>/, 'an iPhone: portrait alone');
-  assert.equal((info.match(/<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>([\s\S]*?)<\/array>/)[1].match(/<string>/g) || []).length, 1, 'an iPad runs the iPhone app: portrait too');
-  assert.deepEqual([...committed.matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map(m => m[1]), ['1', '1'], 'iPhone only, both configurations');
+  assert.equal((info.match(/<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>([\s\S]*?)<\/array>/)[1].match(/<string>/g) || []).length, 4, 'an iPad: every way up, which its split windows need');
+  assert.doesNotMatch(info, /UIRequiresFullScreen/, 'in any window');
+  assert.deepEqual([...committed.matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map(m => m[1]), ['"1,2"', '"1,2"'], 'iPhone and iPad, both configurations');
   assert.match(info, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/, 'no export-compliance question');
   assert.match(fs.readFileSync(path.join(root, 'scripts', 'ios-setup.js'), 'utf8'), /UIUserInterfaceStyle/, 'ios-setup writes it every build');
   const cap = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
   assert.equal(cap.ios.backgroundColor, '#f4e6c8'); assert.equal(cap.ios.contentInset, 'never'); assert.equal(cap.webDir, '_app');
   const { LAUNCH_SLOTS } = require('../../scripts/ios-setup.js');
-  const sizes = { 'launch.png': [1290, 2796], 'launch@2x.png': [860, 1864], 'launch@1x.png': [430, 932] };
+  const sizes = { 'launch.png': [1290, 2796], 'launch@2x.png': [860, 1864], 'launch@1x.png': [430, 932], 'launch-ipad@2x.png': [2048, 2048], 'launch-ipad@1x.png': [1024, 1024] };
   for (const [slot, art] of LAUNCH_SLOTS) {
     const a = fs.readFileSync(path.join(root, 'assets', 'app', art));
     assert.ok(a.equals(fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Assets.xcassets', 'Splash.imageset', slot))), slot + ' is ' + art);
-    assert.deepEqual([a.readUInt32BE(16), a.readUInt32BE(20)], sizes[art], art + ': phone-tall, its own scale\'s size');
+    assert.deepEqual([a.readUInt32BE(16), a.readUInt32BE(20)], sizes[art], art + ': its own scale\'s size (a phone\'s tall, an iPad\'s square)');
   }
   const set = JSON.parse(fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Assets.xcassets', 'Splash.imageset', 'Contents.json'), 'utf8'));
-  assert.deepEqual(Object.fromEntries(set.images.map(i => [i.scale, i.filename])), { '3x': LAUNCH_SLOTS[0][0], '2x': LAUNCH_SLOTS[1][0], '1x': LAUNCH_SLOTS[2][0] });
+  assert.deepEqual(Object.fromEntries(set.images.map(i => [(i.idiom === 'ipad' ? 'ipad ' : '') + i.scale, i.filename])), { 'ipad 2x': LAUNCH_SLOTS[3][0], 'ipad 1x': LAUNCH_SLOTS[4][0], '3x': LAUNCH_SLOTS[0][0], '2x': LAUNCH_SLOTS[1][0], '1x': LAUNCH_SLOTS[2][0] });
   // The launch screen (November 2026): the Face-off page filling the screen (aspect fill) over a fixed yellow, the same in
   // Dark Mode (no system colour), and ios-setup writes it so every build.
   const sb = fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Base.lproj', 'LaunchScreen.storyboard'), 'utf8');

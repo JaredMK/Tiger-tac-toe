@@ -1,4 +1,5 @@
 // Muncher: the screen, the miniature, the move's words and sounds, and the inputs.
+import { underWay } from '../../ui/underway.js';
 import { liveRun } from '../../net/live.js';
 import { DIRS, MUN, MUN_VIEW, cellAt, layoutOf, munAte, munCell, munGh, munInput, munMove, munMs, munPos, munRawMs, munScore, munSimScore, munStart, munStep, munTarget, munUnlog, munVer } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
@@ -60,6 +61,7 @@ const fmtN = n => Math.floor(n + 1e-9).toLocaleString('en-US');
 export function munPre(f) { return f && f.type === 'muncher' && f.mun && !f.mun.auto && !f.timeout && !REDUCED && (state.online ? f.by !== state.online.me : cpuPlays(f.by)) ? munMs(f.mun) : 0; }
 MUN_VIEW.own = f => !munPre(f);                                    // (rules.js flashMs: the mover's own phone holds the result alone, never its own run again)
 export const munPinned = () => !!(munDraft && state.screen === 'mini' && state.zoom === munDraft.sq && !state.flash);
+underWay(() => (munDraft ? munDraft.sq : null));
 
 // ---- Start: the run begins (and holds the player to the square, here: the Board button goes while it is on) ----
 export function munGo() {

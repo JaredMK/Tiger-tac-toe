@@ -1,5 +1,6 @@
 // Coin Pusher: the screen, the miniature, the move's words and sounds, and the inputs (November 2026; reworked the same
 // month: a live machine and a dropper to time).
+import { underWay } from '../../ui/underway.js';
 import { OWN, OWNER, PUSH, pushBar, pushCfg, pushDropX, pushGoal, pushHz, pushInit, pushMaxSteps, pushOver, pushPhAfter, pushR, pushRest, pushShelf, pushStars, pushStep, pushReplay, pushWorth } from './rules.js';
 import { durRate } from '../../core/timer.js';
 import { SND, ownPress } from '../../audio/sound.js';
@@ -28,6 +29,7 @@ import { cpuTurn, flashAnimating, skipFlash } from '../../ui/turns.js';
 // the rest of the move; one off a side drops into its gutter), the same live and in a replay, and the mover's total
 // counts on coin by coin as each lands (liveNow / frame: written into the page from the machine's own events).
 let pd = null;                                       // this phone's move under way: { sq, p, sim, ph, ph0, dp, k, c, n, at, acc (steps owed), phase, raf, lastK, queued }
+underWay(() => (pd ? pd.sq : null));
 let pLive = null;                                    // the move just made here: { sq, p, view (its last frame), at } (kept on show while it goes in)
 let src = null, raf = 0, ready = false, skipped = null, rsim = null;
 const PSH_EARLY = 700;                               // online: a move under way is finished and goes in this long before the turn's time is up

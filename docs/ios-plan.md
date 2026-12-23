@@ -49,9 +49,10 @@ to reach TestFlight.
     the screens and the bottom buttons keep clear of the notch and the home bar; the overlays laid from the page's edges
     (explainer, side reveal, join question, report dialog, the refused note, the reaction dock, the sound chip) use the
     same variables. Keep `"contentInset": "never"` in `capacitor.config.json` so the web view runs under the status bar.
-  - **iPad:** at 700px and wider the board and every mini-game keep to 600px (`--gw` cap) and the turn bar's rows, a
+  - **iPad, unfolded phones:** the board and the open square side by side wherever the window has the room
+    (`src/ui/duo.js`; CLAUDE.md, Two panels). One screen at a time (Practice, a narrow window): at 700px and wider the board and every mini-game keep to 600px (`--gw` cap) and the turn bar's rows, a
     mini-game's title bar and the board's foot to 720px, centred (the end of `styles.css`). Nothing scrolls at 768x1024,
-    1024x768 or 1180x820. Keep `UIRequiresFullScreen` off only if the layout is checked at Split View widths too.
+    1024x768 or 1180x820. `UIRequiresFullScreen` stays off: any window size works.
 - **The app's web files** (`npm run build:app`, `scripts/build-app.js`):
   - The site build goes into `_app/`.
   - `index.html` gets a `<meta name="ttc-env">` tag naming the Firebase project. Inside the app the page's address is
@@ -360,8 +361,9 @@ iPhone 17 Pro Max's safe areas (62 top, 34 bottom), every outside request blocke
 | Admin / debug | No admin page; Test play and the owner link in the code, unreachable | Both refuse to run in the app (`sandboxParams`, `ownerLink`) |
 | Web-only wording | Two login errors named the browser | The app's words never name a browser (`net/accounts.js` `authError`) |
 | Privacy manifest | None of the app's own | `ios/App/App/PrivacyInfo.xcprivacy`: no tracking, the 8 data types of `docs/app-privacy-labels.md`, written by `ios-setup.js` and in the app's resources |
-| Devices | iPhone and iPad | **iPhone only** (`TARGETED_DEVICE_FAMILY 1`; an iPad runs the iPhone app, portrait) |
+| Devices | iPhone and iPad | iPhone only for the first releases; **iPhone and iPad from the build after 1.63.0** (`TARGETED_DEVICE_FAMILY 1,2`; 13" iPad screenshots are then required, `SHOT_APP=1 npm run app-shots`; an app cannot drop iPad again once it has shipped with it) |
 | Xcode | This doc said 16.3 | **Xcode 26 and the iOS 26 SDK** (App Store Connect requires them for uploads since April 28, 2026) |
+| iPhone Duo | Not known then | Built with the iOS 26 SDK the app keeps a phone's shape on the inner screen; **Xcode 27.1 (the iOS 27.1 SDK)** gives it the whole of it, and the two panels with it ([Apple's guide](https://developer.apple.com/iphone-duo/prepare/)) |
 | Icon, launch, portrait, export compliance, version | Patchwork 1024 RGB (no alpha), comic launch screen, portrait, `ITSAppUsesNonExemptEncryption` NO, 1.23.0 | Unchanged |
 
 Screenshots for the 6.9" iPhone (1320x2868): `SHOT_APP=1 SHOT_DEVICES=iphone69 SHOT_MINIS=bullseye npm run app-shots` after

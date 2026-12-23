@@ -72,7 +72,8 @@ const CSP = (() => {
 
 // A phone: a browser context at a phone's size, its page errors and console errors kept.
 async function phone(browser, name) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: Number(process.env.SMOKE_SCALE || 1), hasTouch: true, isMobile: true });
+  const [w, h] = (name === 'host' && process.env.SMOKE_HOST_SIZE || '390x844').split('x').map(Number);   // (SMOKE_HOST_SIZE=1180x820: the host on an iPad, two panels, against a phone)
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SMOKE_SCALE || 1), hasTouch: true, isMobile: true });
   await ctx.addInitScript(() => { try { localStorage.setItem('tiger-tac-toe.v4.onboard', JSON.stringify({ done: true, quiet: true, n: 9, speed: true })); } catch (e) { /* (none) */ } });   // (no first-visit menu, tips or offers: src/ui/onboard.js ONBOARD_QUIET)
   const page = await ctx.newPage(), errors = [], calls = [];
   page.on('pageerror', e => errors.push(`${name}: ${String(e.message).slice(0, 200)}`));

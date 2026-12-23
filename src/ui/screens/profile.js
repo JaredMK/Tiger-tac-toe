@@ -25,7 +25,9 @@ import { lbVisible, premiumVisible, salesOpen } from '../../net/releases.js';
 import { gearMine } from '../../net/gear.js';
 import { proTag } from '../../net/pro.js';
 import { GEAR_ITEMS, GEAR_SPOTS, SPOT_NAMES, gearIds, gearSvg } from '../gear.js';
+import { duoOn } from '../duo.js';
 import { renderMini } from '../mini.js';
+import { renderPanels } from '../render.js';
 import { tok } from '../tok.js';
 import { accountRow, deleteDialog } from './account-row.js';
 import { viewRec, winPct } from '../pstats.js';
@@ -112,9 +114,10 @@ export let reviewCtx = REVIEW_LIVE;
 export function renderHistory() {
   if (!hist) return renderProfile();
   const mini = state.screen === 'hreview-mini' && hist.zoom != null;      // (read before the past game takes the place of the live state)
+  const duo = duoOn();
   reviewCtx = REVIEW_HIST;
   try {
-    return withView(hist.view, () => (mini ? renderMini(state.squares[hist.zoom], true) : renderBoard(true)));
+    return withView(hist.view, () => (duo ? renderPanels(true, mini ? state.squares[hist.zoom] : null, hist.zoom) : mini ? renderMini(state.squares[hist.zoom], true) : renderBoard(true)));
   } finally { reviewCtx = REVIEW_LIVE; }
 }
 const fmtDate = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };

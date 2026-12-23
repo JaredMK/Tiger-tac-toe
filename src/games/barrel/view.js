@@ -31,6 +31,7 @@
 // climb and the next shot's readiness are this view's alone (`shot`, `finish`: the button and the scene are switched
 // back on in place), so the next shot is ready the moment the rules' clock says. Someone else's column is joined to their true clock over their lead-in
 // (`slip`: the swing a little quicker or slower for that moment, never a step).
+import { underWay } from '../../ui/underway.js';
 import { GEAR, GEAR_BOX, gearImage } from '../../ui/gear.js';
 const gearKey = p => (gearImage(p) ? JSON.stringify(GEAR[p]) : '');
 import { BARREL, barrelAim, barrelCfg, barrelJudge, barrelMs, barrelPeriod, barrelTarget } from './rules.js';
@@ -73,6 +74,7 @@ const spring = (k, w) => Math.exp(-5.2 * k) * Math.cos(w * k);       // a jolt d
 
 let aim = null;                                                    // this phone's turn to fire: { sq, p, n, phase 0 ready, 4 fired; at }
 let shot = null;                                                   // this phone's shot under way, worked out here as it was fired: { sq, p, at, rate, s, due }
+underWay(() => (shot ? shot.sq : null));
 let src = null, hooked = false, ended = null;
 // What the canvas keeps from frame to frame (never a render): each column's clock (its value `tau` at this page's time
 // `at`, running on from there), the camera, the clock last shown and the join under way.

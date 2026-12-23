@@ -7,6 +7,7 @@
 // is in flashMs, so the server reckons the playback), then the result; the phone that flew a run has seen
 // it already, so it takes its own move's flash straight to the result (skipFlash). While a run is on, the
 // page keeps a copy of it (SW_KEY): after a reload or a send that never arrived, it goes in from where it stood.
+import { underWay } from '../../ui/underway.js';
 import { liveRun } from '../../net/live.js';
 import { SW, swClampX, swarmGoal, swarmMs, swarmRaw, swarmResult, swarmStart, swarmStep } from './rules.js';
 import { fingLog, fingRecorder, fingUnlog } from '../shared/finger.js';
@@ -32,6 +33,7 @@ const SW_PEW_GAP = 0.13;                                         // a shot fired
 const SW_END = 700;                                              // the end of a run (the ship blown up, the target reached) plays this long before it goes in
 const fmtN = n => Math.floor(n + 1e-9).toLocaleString('en-US');
 let swDraft = null;                                              // the run under way on this phone (swGo)
+underWay(() => (swDraft ? swDraft.sq : null));
 let swLive = null;                                               // the run just flown here: { sq, p, id, to, view, at } (its last moment stays on the sky while its result shows)
 let swRep = null;                                                // someone else's run playing on the sky: { f, rep }
 let swRaf = 0, swPaintDue = false, swReady = false, swSkipped = null;

@@ -13,6 +13,7 @@
 // the mark, the words in the reserved line, the points filling in; and, where the same player goes again, a fresh pint
 // slides up (PINT.next); a turn that passes leaves the glass as the attempt left it until the board is back. The clocks are real time whatever the Animation setting. Someone else's attempt plays the same hold
 // first, for the time their level took (the move's `ms`).
+import { underWay } from '../../ui/underway.js';
 import { PINT, pintCfg, pintKeep, pintLevel, pintPre } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
@@ -43,6 +44,7 @@ const INNER = [[-radI(GLASS.f), GLASS.f], [radI(GLASS.f), GLASS.f], [radI(GLASS.
 const REST = { x: 67, y: 86 }, NECK = { x: 21, y: 44 }, HEAD = { x: 22, y: 27, r: 14 }, MOUTH = { x: 35.4, y: 37.2 }, SHOULDER = { x: 33, y: 61 };
 const INK_DRINK = '#231512', FOAM = '#f3e3bf', FOAM_TOP = '#fff4d8', WALL = '#58a8cf', SKIN = '#f2c9a0', NOSE = '#eeb08a', SHIRT = '#7a5cc2', HAT = '#2b3a6b', TASH = '#5a3a26';
 let aim = null;                                                    // this phone's attempt under way: { sq, p, n, phase 0 ready, 1 holding, 4 sent; t0, lv, tick }
+underWay(() => (aim && aim.phase === 1 ? aim.sq : null));
 let src = null, hooked = false, skipped = null;
 const r3 = v => Math.round(v * 1000) / 1000;
 const clamp = v => (v <= 0 ? 0 : v >= 1 ? 1 : v), easeOut = v => { const k = clamp(v); return 1 - (1 - k) * (1 - k); }, easeIn = v => { const k = clamp(v); return k * k; }, easeIO = v => { const k = clamp(v); return k * k * (3 - 2 * k); };

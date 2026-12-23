@@ -5,6 +5,7 @@
 // sweeps up and down and a tap stops it (bullseye/rules.js bullsWave; real time whatever the Animation setting; a tap
 // anywhere on the board or the Stop button), and the dart lands where they cross. Someone else's throw shows their
 // two stops first, each run straight to where it was made (CRK.ax, CRK.ay), then the dart.
+import { underWay } from '../../ui/underway.js';
 import { bullsWave } from '../bullseye/rules.js';
 import { CRK, cricketCfg, cricketMs, cricketWedge } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
@@ -25,6 +26,7 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its two stops: shown from the flash
 let aim = null, src = null, hooked = false, skipped = null;       // aim: this phone's throw under way: { sq, p, n, phase 0-2, t0, x }
+underWay(() => (aim && aim.phase ? aim.sq : null));
 // The numbers' wedges, in the page's art tokens (never a player's red or yellow): on the canvas from runColours, in
 // the miniature as the same tokens in CSS.
 const wcol = P => [P.sky, mixCol(P.green, P.paper, 0.35), P.purple, P.pink, P.teal];

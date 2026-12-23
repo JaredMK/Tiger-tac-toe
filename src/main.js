@@ -47,6 +47,7 @@ import { init as chaosInit } from './ui/chaos.js';
 import { tick } from './ui/clock.js';
 import { KEY } from './ui/config.js';
 import { init as debugInit } from './ui/debug.js';
+import { init as duoInit } from './ui/duo.js';
 import { init as fingerInit } from './ui/finger.js';
 import { init as inputInit, guardNew, guardOnline, joinAsk, linkCode, matchUnderway, setJoinAsk } from './ui/input.js';
 import { init as physicsInit, loadPhysics } from './ui/physics.js';
@@ -91,6 +92,7 @@ physicsInit();
 runnerInit();
 trackingInit();
 settingsInit();
+duoInit();                                                  // two panels where the window has the room (ui/duo.js), before the first draw
 connectInit();                                              // (back in front: the socket bounced before the room's resync below)
 roomInit();
 inputInit();

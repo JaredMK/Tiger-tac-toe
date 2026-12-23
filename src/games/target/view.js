@@ -6,6 +6,7 @@
 // throw goes in with the third tap; the dart flies in from below and sticks where the server drew it inside the
 // circle: a burst for a hit, a puff for a miss. Someone else's throw shows their three stops first, each run straight
 // to where it was made (TARGET.ax, .ay, .ac), then the dart.
+import { underWay } from '../../ui/underway.js';
 import { TARGET, targetCfg, targetLine, targetMs, targetRing } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
@@ -24,6 +25,7 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its three stops: shown from the flash
 let aim = null;                                                    // this phone's throw under way: { sq, p, n, phase 0-3, t0, x, y, r }
+underWay(() => (aim && aim.phase ? aim.sq : null));
 let src = null, hooked = false, skipped = null;
 const r1 = v => Math.round(v * 10) / 10;
 // A stop at `at`: the moment of the press itself (ui/press.js pressTime: the finger's own moment, never when the page got to it).

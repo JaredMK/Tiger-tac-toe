@@ -33,13 +33,15 @@ const ICON = s => `<!doctype html><meta charset="utf-8"><style>html,body{margin:
 // white CHAOS! burst with its red word). A phone-tall picture the storyboard fills the screen with (aspect fill):
 // everything inside LAUNCH_SAFE, so no iPhone's crop, status bar or home indicator reaches it. Fixed colours only: the
 // launch screen is the same in Dark Mode (the app is always light, Info.plist UIUserInterfaceStyle).
-const LAUNCH = (W = LAUNCH_W, H = LAUNCH_H) => page(W, H, `
+// An iPad's is a square: the same page at the same height with its sides carried on, so either way up it fills the screen
+// with the logo and the two characters whole.
+const LAUNCH = (W = LAUNCH_W, H = LAUNCH_H, P = W) => page(W, H, `
 .art{position:absolute;inset:0} .art svg{display:block;width:100%;height:100%}
 .title{position:absolute;left:0;right:0;top:${H * .16}px;display:flex;flex-direction:column;align-items:center}
-.tt{font-family:'Bangers',sans-serif;font-size:${W * .25}px;line-height:.95;color:#fff;-webkit-text-stroke:${W * .024}px ${INK};paint-order:stroke fill;letter-spacing:${W * .01}px;transform:rotate(-4deg);text-shadow:${W * .014}px ${W * .016}px 0 ${INK}}
-.bw{width:${W * .74}px;height:${W * .37}px;margin-top:${-W * .03}px;transform:rotate(3deg)} .bw svg{width:100%;height:100%;overflow:visible}
+.tt{font-family:'Bangers',sans-serif;font-size:${P * .25}px;line-height:.95;color:#fff;-webkit-text-stroke:${P * .024}px ${INK};paint-order:stroke fill;letter-spacing:${P * .01}px;transform:rotate(-4deg);text-shadow:${P * .014}px ${P * .016}px 0 ${INK}}
+.bw{width:${P * .74}px;height:${P * .37}px;margin-top:${-P * .03}px;transform:rotate(3deg)} .bw svg{width:100%;height:100%;overflow:visible}
 .ct{font-family:'Bangers',sans-serif;fill:${X};stroke:${INK};stroke-width:7;paint-order:stroke fill;letter-spacing:4px}`,
-`<div class="art">${launchArt(W, H)}</div><div class="title"><div class="tt">TIC TAC</div><div class="bw">${chaos}</div></div>`, O);
+`<div class="art">${launchArt(W, H, P)}</div><div class="title"><div class="tt">TIC TAC</div><div class="bw">${chaos}</div></div>`, O);
 // The studio's mark: the logo's drawing without its background square, on a transparent canvas.
 const MARK = s => `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;width:${s}px;height:${s}px;overflow:hidden;background:transparent}svg{width:${s}px;height:${s}px;display:block}</style>${LOGO.replace(/<rect width="1024" height="1024"[^>]*\/>\s*/, '')}`;
 
@@ -60,6 +62,7 @@ async function main() {
   if (process.argv[2] !== 'icon') {
     await shot(LAUNCH(), LAUNCH_W, LAUNCH_H, 'launch.png');
     for (const k of [2, 1]) await shot(LAUNCH(LAUNCH_W * k / 3, LAUNCH_H * k / 3), LAUNCH_W * k / 3, LAUNCH_H * k / 3, `launch@${k}x.png`);   // (each scale its own size: a launch image is decoded whole)
+    for (const k of [2, 1]) await shot(LAUNCH(1024 * k, 1024 * k, 1024 * k * LAUNCH_W / LAUNCH_H), 1024 * k, 1024 * k, `launch-ipad@${k}x.png`);
     await shot(MARK(512), 512, 512, 'jarhad-mark-512.png', true);
   }
   await b.close();

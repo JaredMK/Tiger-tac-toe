@@ -24,6 +24,7 @@ import { fingPre } from './finger.js';
 import { runPre } from './runner.js';
 import { hopToken } from './track.js';
 import { viewOf } from '../games/index.js';
+import { duoOn } from './duo.js';
 import { render } from './render.js';
 
 // A comic-book burst with uneven points, and its word.
@@ -293,7 +294,7 @@ function zoomPair(prev, view) {
 // result over, the screen just set back to the board: lastView is still the square). 0 when there is none.
 export function zoomLeft() {
   if (zoom && zoom.dir === 'out') return Math.max(0, zoom.end - performance.now());
-  if (state.sc || !lastView) return 0;
+  if (state.sc || !lastView || duoOn()) return 0;               // (two panels: the board never went)
   const p = zoomPair(lastView, state.screen + ':' + state.zoom);
   return p && p.dir === 'out' ? zoomMs() : 0;
 }
@@ -342,7 +343,7 @@ export function zoomCancel() { if (zoom) zoomEnd(zoom); }
 export function zoomPrep(prev, view) {
   zoomCancel();                                                   // (another screen change part way through: the first one is over)
   try {
-    const p = zoomPair(prev, view), D = p && !state.sc ? zoomMs() : 0;
+    const p = zoomPair(prev, view), D = p && !state.sc && !duoOn() ? zoomMs() : 0;   // (two panels: the board stays where it is, nothing zooms)
     if (!p || !D) return null;
     const old = app.querySelector(':scope > main.scr');
     if (!old) return null;
@@ -469,7 +470,7 @@ export function swapPrep(prev, view) {
     const D = k && swapMs(k.kind);
     if (!k || !D) return null;
     const r = app.getBoundingClientRect(), cs = getComputedStyle(app);
-    const o = Object.assign({}, k, { D, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, bg: cs.background, pad: cs.padding });
+    const o = Object.assign({}, k, { D, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, bg: cs.background, pad: cs.padding, duo: app.classList.contains('duo') });
     if (!good(o.rect)) return null;
     if (k.kind === 'slide') { o.old = app.querySelector(':scope > main.scr'); if (!o.old) return null; o.oldRect = rectOf(o.old); o.snap = animSnap(o.old); }
     else { o.olds = [...app.children].filter(e => !e.classList.contains('explain')); o.snap = animSnap(app); }
@@ -505,7 +506,7 @@ export function swapRun(o) {
     const r = o.kind === 'slide' ? o.oldRect : o.rect;
     g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
     if (o.kind === 'slide') { g.appendChild(o.old); }
-    else { g.style.background = o.bg; g.style.padding = o.pad; g.classList.add('full'); for (const e of o.olds) g.appendChild(e); }
+    else { g.style.background = o.bg; g.style.padding = o.pad; g.classList.add('full'); if (o.duo) g.classList.add('duo'); for (const e of o.olds) g.appendChild(e); }
     // a slide between pages that differ (the loud menu, a calm screen): the old page stays behind the screen that is
     // going and fades off as it leaves, never snapping to the new page under it
     if (o.kind === 'slide' && o.bg && o.bg !== getComputedStyle(app).background) {

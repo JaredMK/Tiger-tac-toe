@@ -27,9 +27,10 @@ import { reactCooling, rx, sendReact } from '../net/reactions.js';
 import { friendPick, isVault, releaseAt, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
-  applyMatch, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
+  applyMatch, blocked, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
   setNet, shareRoom, copyInvite, startOnline, validCode, replayLast
 } from '../net/room.js';
+import { attemptIn } from './underway.js';
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
 import { castVote } from '../net/votes.js';
@@ -334,6 +335,11 @@ export function init() {
       if (state.winner || !state.squares[i]) { SND.play('error'); return; }
       if (state.practice && i !== PRACTICE_SQ) { SND.play('error'); return; }   // (a practice match: the centre square alone)
       if (lockMine() && state.lock !== i) { SND.play('error'); return; }
+      if (state.screen === 'mini') {               // two panels (ui/duo.js): the board is there to tap while a square is open
+        if (state.zoom === i) return;
+        if (pinned() || (!blocked() && attemptIn(state.zoom))) { SND.play('error'); return; }   // (never out of an attempt under way)
+        liveUnwatch();
+      }
       myTurnStop();                                // (your turn's pulse stops as you open a square: ui/fx.js)
       coachOpen(state);                            // (the first match's tips move on: ui/onboard.js)
       if (!sq0Owned(i) && !remoteTurn() && !cpuTurn()) devStep('tap');   // (the first-run funnel: the first square opened on the board, once)

@@ -1,4 +1,5 @@
 // Bullseye: the screen, the miniature, the move's words and sounds, and the inputs.
+import { underWay } from '../../ui/underway.js';
 import { r3 } from '../../core/util.js';
 import { BULLS, BULLT, bullsAim, bullsCircle, bullsConfig, bullsGeom, bullsPeriod, bullsPeriodY, bullsPlan, bullsPoint, bullsRing, bullsWave } from './rules.js';
 import { tune } from '../../core/tune.js';
@@ -36,6 +37,7 @@ let aim = null;                                // this phone's taps: { key, t0 (
 const THROWN = c => (c ? 4 : 3);
 let launch = null;                             // this phone's throw let go online, before the server's record: { sq, p, at, fx, fy }
 let src = null;                                // what the last render drew: { mini, f, turn, view, zoom, mine, pend, done, key, per, perY }
+underWay(() => (aim && aim.stage > 1 && src && aim.key === src.key ? src.zoom : null));
 let raf = 0, lastF = null, popAt = 0;
 const cfgOf = mini => (mini && mini.v === 3 && mini.cfg && mini.cfg.mid ? mini.cfg : bullsConfig());   // (a square from before, not yet thrown at: the board of the day)
 const dartsOf = mini => (mini && mini.v === 3 && Array.isArray(mini.darts) ? mini.darts : []);
