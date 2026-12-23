@@ -37,7 +37,7 @@ test('a fresh visit: an online match in progress opens the main menu, listed in 
   MM.freshVisit();
   assert.equal(state.screen, 'menu'); assert.equal(state.online, null, 'not in the match until Resume');
   assert.deepEqual(MM.resumable, { game: 'game-12345', me: 'O', room: 'ABCDE' });
-  assert.match(renderMenu(), /data-act="games" style="--k:4"><i class="ptag" aria-hidden="true">1 going<\/i>/, 'Active Games counts it');
+  assert.match(renderMenu(), /data-act="games"[^>]*>.*?<small>1 going<\/small>/s, 'Active Games counts it');
   assert.match(renderGames(), /data-act="live-open"/, 'Active Games: the live match, tapped to go back in');
   MM.holdResume(null);
   Object.assign(state, board(), { screen: 'win', winner: 'X', online: { kind: 'mm', game: 'game-12345', me: 'O', joined: true } });

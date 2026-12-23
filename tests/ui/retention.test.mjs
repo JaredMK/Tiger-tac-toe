@@ -47,14 +47,12 @@ test('the lineup card: never on a first visit, on the full menu with no match fi
   assert.equal(OB.matchesDone(), 0);
   assert.doesNotMatch(renderMenu(), /data-act="lineup"/, 'a first visit: no card');
   OB.firstOver();
-  assert.match(renderMenu(), /class="btn lucard" data-act="lineup"/, 'no match finished here (logged in on a new device): the card');
+  assert.match(renderMenu(), /class="pn w mut" data-act="lineup"/, 'no match finished here (logged in on a new device): the tile');
   OB.matchDone('k1');
   const html = renderMenu();
-  assert.match(html, /class="btn lucard" data-act="lineup"/);
-  assert.equal((html.match(/class="lufc f\d"/g) || []).length, 3, 'a fan of three previews');
-  assert.match(html, /<span class="luword"><b>Game<\/b><b>Lineup<\/b><\/span>/);
-  assert.match(html, /class="lunew"/, 'never opened: NEW');
-  assert.ok(html.indexOf('data-act="lineup"') < html.indexOf('data-act="cpu-go"'), 'on the top row, above Play Computer');
+  assert.match(html, /class="pn w mut" data-act="lineup"[^>]*aria-label="Game lineup: new games">.*?<b>Lineup<\/b><i class="lunew"/s, 'a small tile; never opened: NEW');
+  assert.ok(html.indexOf('data-act="lineup"') > html.indexOf('data-act="cpu-go"'), 'with the small tiles, under New game');
+  { const { lineupButton } = LU; const card = lineupButton(); assert.match(card, /class="btn lucard" data-act="lineup"/); assert.equal((card.match(/class="lufc f\d"/g) || []).length, 3, 'the card itself (kept): a fan of three previews'); }
   LU.setLineupOpen(true);
   const page = LU.renderLineup('menu');
   assert.match(page, /class="lupage cc loud"/, 'full screen, the loud page');

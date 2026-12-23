@@ -7495,12 +7495,14 @@ button.nsslot { cursor: pointer; touch-action: manipulation; }
 @keyframes nsout { to { opacity: 0; scale: .8; } }
 @media (prefers-reduced-motion: reduce) { .nstrack.mv, .nsit.mv, .nsg.nw { animation: none; } .nsmark.out { animation: none; opacity: 0; } }
 .tnsw svg { width: 60cqw; display: block; margin: 0 auto; } .tnsb { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; } .tnsf.X { fill: var(--x); } .tnsf.O { fill: var(--o); }
-.tnsorder { display: grid; place-items: center; }
-.tnsorder > * { grid-area: 1/1; }
-.tnsorder svg { width: 81cqw; }
-.tnsorder span { display: grid; justify-items: center; color: var(--ink); line-height: 1; font-weight: 900; }
-.tnsleft { font-size: var(--mtn); font-variant-numeric: tabular-nums; }
-.tnsorder small { font-size: var(--mt); }
+.tnssh { display: grid; gap: 3cqw; justify-items: center; align-content: center; }   /* Shared: the mystery number's tiles over its number line */
+.tnstl { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.6cqw; width: min(82cqw, calc(var(--n) * 17cqw)); }
+.tnstl b { display: grid; place-items: center; height: calc(var(--mtn) * 1.55); border: 2px solid var(--ink); border-radius: 5px; background: var(--clue); color: var(--card); font-size: var(--mtn); line-height: 1; font-weight: 900; }
+.tnstl b.on { background: var(--card); color: var(--ink); } .tnssh.hit .tnstl b { background: var(--green); color: var(--card); }
+.tnssh svg { width: 88cqw; overflow: visible; } .tnssh .tnsb { fill: var(--stone); }
+.tnsok { fill: var(--clue); stroke: var(--ink); stroke-width: 1.6; } .tnssh.hit .tnsok { fill: var(--green); }
+.tnsa, .tnst { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .tnst { stroke-width: .8; }
+.tnsa.X, .tnst.X { fill: var(--x); } .tnsa.O, .tnst.O { fill: var(--o); }
 
 /* Trail Race: tallies (rows crossed), the board (an SVG grid with a button over each square the trail may grow
    into), the result line, Undo and Done. */
