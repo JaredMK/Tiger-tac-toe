@@ -1822,6 +1822,10 @@ body:has(.chroot.on) .rotate { display: none !important; }   /* (a phone whose k
 .cc .mgrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px 5px 12px; border: 0; border-radius: 0; background: #fff; color: var(--ink); text-align: left; cursor: pointer;
   font: inherit; -webkit-tap-highlight-color: transparent; }
 .cc .mgrow + .mgrow { border-top: 2px dashed #cfc7b4; }
+.cc .mgames.quiet .mghub { box-shadow: 4px 4px 0 var(--ink); }
+.cc .mgames.quiet .mgrow { min-height: 44px; flex-direction: row; padding-top: 3px; padding-bottom: 2px; }
+.cc .mgames.quiet .mgrow > .mgtx { flex-direction: row; align-items: baseline; gap: 10px; }
+.cc .mgames.quiet .mgrow > em { font-size: 16px; padding: 5px 8px 3px; border-width: 2.5px; }
 .cc .mgrow:active { background: #f3ecd9; }
 .cc .mgrow:focus-visible { outline: 3px solid #35c4e0; outline-offset: -3px; }
 .cc .mgrow > .ytdot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }

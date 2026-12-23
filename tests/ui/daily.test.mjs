@@ -51,6 +51,7 @@ test('Active Games: the rows, the urgency and the miss warning, Rematch on a fin
   { const m = renderMenu();
     assert.equal((m.match(/class="mgrow mgturn" data-act="pause-jump"/g) || []).length, 2, 'My games: the two games on my turn, one tap from their boards');
     assert.ok(m.indexOf('vs Tom') < m.indexOf('vs Sam'), 'nearest its deadline first');
+    assert.ok(m.indexOf('class="mgames"') > 0 && m.indexOf('class="mgames"') < m.indexOf('class="mnew"'), 'something waits on me: My games leads the menu');
     assert.match(m, /data-act="games"[^>]*>.*?<b>All games<i class="sobadge" aria-label="1 waiting">1<\/i><\/b>/s, 'All games counts what waits on me beyond those rows: the finished one not yet seen'); }
   assert.match(html, /data-act="daily-ack" data-id="[^"]+"[^>]*>×/, 'a finished game can be dismissed');
 });

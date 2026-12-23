@@ -282,9 +282,10 @@
         {
           "id": "your-home-screen",
           "title": "The new home screen",
-          "steps": "Open the game with a daily game on your turn. Judge My games (Play goes straight in), the three New game tiles, Random starting in one tap, Settings at the top left and the small tiles at the bottom. Also look at it logged out.",
+          "steps": "Open the game with a daily game on your turn. Judge My games (Play goes straight in), the three New game tiles, Random starting in one tap, Settings at the top left and the small tiles at the bottom. Also look at it logged out. With nothing on your turn, My games should be a slim row under the tiles.",
           "covers": [
-            "home-hub-menu"
+            "home-hub-menu",
+            "home-hub-quiet"
           ]
         }
       ]
@@ -1387,6 +1388,15 @@
             "on": "2026-12-23",
             "how": "npm run check:menu in Chromium: 28 layouts on 7 iPhone sizes (first visit, nothing going, a game held, the fullest menu with two Your turn rows, Vote and Ranks) all pass; the UI tests were updated to the new menu and pass."
           }
+        },
+        {
+          "who": "you",
+          "id": "home-hub-quiet",
+          "title": "Home screen: My games moves down when nothing needs you",
+          "steps": [
+            "With only a computer game going, or only games on the other player's turn, My games is one slim row under the New game tiles.",
+            "With a game on your turn, a challenge to answer or an unseen result, My games is back on top."
+          ]
         }
       ]
     },
