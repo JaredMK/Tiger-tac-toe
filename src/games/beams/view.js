@@ -103,12 +103,13 @@ function wheel(mini, l, T, turn, over, held) {   // `held`: the spin just played
   return `<svg class="bmwheel${over ? ' over' : ''}" viewBox="-50 -53 100 103" role="img" aria-label="The wheel: ${w === 1 ? 'only a 1' : `1 to ${w}`}. ${mini.total - used} spin${mini.total - used === 1 ? '' : 's'} left"><circle class="bmwsh" cx="1.5" cy="2.5" r="47"/><circle class="bmrim" r="47"/>${bulbs}`
     + `<g class="bmturn"${l ? ` style="--from:${s.from}deg;--end:${s.end.toFixed(1)}deg;--ms:${T.stop}ms"` : ` style="--from:${s ? s.end.toFixed(1) : w === 1 ? 0 : -180 / w}deg"`}>${seg}<circle class="bmhub" r="5"/></g><path class="bmptr ${p}" d="M-6.5 -51.5H6.5L0 -33Z"/></svg>`;
 }
+const took = l => l.now.filter((n, i) => lead(n) === l.by && lead(l.was[i]) !== l.by).length;   // (the rings this move took the lead in)
 function words(l, T, a) {
   const men = l.n === 1 ? '1 alien' : `${l.n} aliens`, held = p => l.now.filter(n => lead(n) === p).length;
   if (a.note === 'tie') return `Level: ${held('X')} ring${held('X') === 1 ? '' : 's'} each`;
   if (a.note === 'more') return `Level on rings. ${N(a.winner || a.by)} ${isYou(a.winner || a.by) ? 'have' : 'has'} more aliens!`;
   if (a.note === 'most') { const p = a.winner || a.by; return `${N(p)} ${isYou(p) ? 'hold' : 'holds'} ${held(p)} rings!`; }
-  return T.locks.length ? (T.locks.length > 1 ? `${T.locks.length} rings locked!` : 'Ring locked!') : `${men} landed!`;
+  return T.locks.length ? (T.locks.length > 1 ? `${T.locks.length} rings locked!` : 'Ring locked!') : took(l) ? `${men} landed · ${took(l) > 1 ? took(l) + ' rings' : 'a ring'} taken!` : `${men} landed!`;
 }
 const STARS = [[6, 5, 1], [94, 12, 0.7], [50, 4, 0.7], [3, 40, 0.7], [97, 53, 1], [5, 74, 0.7], [95, 96, 0.8], [8, 104, 1], [50, 107, 0.7], [73, 3, 0.6], [24, 101, 0.6]].map(([x, y, r]) => `<circle class="bmstar" cx="${x}" cy="${y}" r="${r}"/>`).join('');
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn) {

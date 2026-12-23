@@ -38,7 +38,7 @@ function draw(S) {
 const V = eyeView({
   type: 'rampup', name: 'Ramp Up', cls: 'ey-rmp', R, unit: '°', go: 'Send it!',
   ask: q => ['Set the ramp to', q.deg + '°'], start: () => 0, at: (x, y) => Math.atan2(PY - y, Math.max(0.001, x - PX)) / RAD * 10,
-  words: l => (l.band === 0 ? 'Nailed it!' : l.band < 3 ? 'Landed!' : 'Wipeout!') + ` Yours was ${(l.v / 10).toFixed(0)}°`,
+  words: (l, q) => (l.band === 0 ? 'Nailed it!' : l.band < 3 ? 'Landed!' : 'Wipeout!') + (l.off >= 0.5 ? ` ${Math.round(l.off)}° too ${l.v > q.deg * 10 ? 'steep' : 'flat'}` : ` Yours was ${(l.v / 10).toFixed(0)}°`),
   showSounds: (q, l) => [['eyRoll', 0], ['blWhoosh', RU.roll], [l.band < 3 ? 'eyBounce' : 'eyThump', RU.roll + RU.air]], draw,
   icon: '<svg viewBox="0 0 60 44"><path d="M6 39h42V13z" fill="var(--wood)" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round"/><path d="M16 39v-6M26 39V27M36 39V21" stroke="var(--ink)" stroke-width="1.500"/><g transform="rotate(-32 26 20)"><path d="M14 19c1 2 3 2 4 2h16c1 0 3 0 4-2" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="24" r="2" fill="#fff" stroke="var(--ink)" stroke-width="1.500"/><circle cx="32" cy="24" r="2" fill="#fff" stroke="var(--ink)" stroke-width="1.500"/></g></svg>',
 });
