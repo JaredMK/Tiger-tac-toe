@@ -99,7 +99,7 @@ async function sharkRound(h, stop) {
       const a = k / 24 * 2 * Math.PI, dx = Math.cos(a), dy = Math.sin(a); let score = 0;
       for (const b of all) for (let n = 4; n <= 48; n += 4) {
         const gap = Math.hypot(clamp(hx + dx * v * n, 4, SHK.W - 4) - (b.x + b.vx * n) / Q, clamp(hy + dy * v * n, 4, SHK.H - 4) - (b.y + b.vy * n) / Q);
-        if (b.k) score -= gap < 13 ? (13 - gap) * 3 : 0; else score += gap < 7 ? 60 / n : 1 / (gap + n / 2);
+        if (b.k) score -= gap < 11 ? (11 - gap) * 2 : 0; else score += gap < 7 ? 160 / n : 12 / (gap + n / 2);
       }
       if (!best || score > best.score) best = { score, dx, dy };
     }

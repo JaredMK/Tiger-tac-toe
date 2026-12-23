@@ -299,11 +299,13 @@ export const SCRIPTS = {
   marchband: {
     async play(h) {
       const band = async off => {
+        await h.until(() => h.q('[data-act="ey-look"]:not([disabled])'), 9000);
         await h.tap('main .gwrap [data-act="ey-look"]', 600); const D = await h.until(() => eyeDraft() && eyeDraft().ph === 'play' && eyeDraft()), q = D.q;
         await h.glide('main .gwrap .eygo', 300);
         for (let i = 0; i < q.taps; i++) { await h.when(D.t0 + (q.lead + i) * q.beat + off(i), h.press); if (!i && !h.said) { h.said = true; h.cue(); } await h.wait(90); h.lift(); }
       };
-      h.cue(); await h.wait(600); await band(i => [0, 30, -20, 40, 10, -30, 20, 0][i % 8]); h.hide(); await h.mine(); await h.wait(300);
+      h.cue(); await h.wait(600); await band(i => [0, 30, -20, 40, 10, -30, 20, 0][i % 8]); h.hide(); await h.until(() => state.flash || state.turn !== 'X', 3000); await h.mine();   // (the result shows a moment after the last tap)
+      await h.wait(300);
       await later(h, m => { m.pts.X = 7; m.pts.O = 6; m.n = { X: 2, O: 3 }; }); await band(() => 0); h.hide(); await h.won();
     },
   },
