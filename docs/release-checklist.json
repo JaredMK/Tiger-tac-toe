@@ -183,13 +183,15 @@
         {
           "id": "your-weekly-vote",
           "title": "Weekly vote",
-          "steps": "Open the vote for the first time on the phone: a finger taps over the first card until you flip one, then never again. Flip a card, vote, then change your vote. Judge the layout and wording.",
+          "steps": "Open the vote for the first time on the phone: a finger taps over the first card until you flip one, then never again. Flip a card, vote, then change your vote. Judge the layout and wording. Playtest opens at once, and on a small iPhone the card's back shows its meter above Playtest.",
           "covers": [
             "weekly-vote-mobile-layout",
             "weekly-vote-switch-and-retain",
             "vote-pro-header",
             "weekly-vote-tap-hint",
-            "weekly-vote-back-fits"
+            "weekly-vote-back-fits",
+            "weekly-vote-playtest-instant",
+            "weekly-vote-back-fits-mini"
           ]
         },
         {
@@ -457,6 +459,14 @@
           "covers": [
             "pint-cut-short-counts",
             "pint-misclick-no-try"
+          ]
+        },
+        {
+          "id": "your-top-cup",
+          "title": "Top Cup",
+          "steps": "Test play a few squares from Admin, Games, Top Cup. Judge whether covering and moving cups is fun, whether the computer feels fair on Normal, and whether covered cups should stay hidden (its Rules setting can show them).",
+          "covers": [
+            "top-cup-new-game"
           ]
         }
       ]
@@ -1083,6 +1093,31 @@
             "on": "2026-12-22",
             "how": "A test drops hundreds of the computer's pins in both modes and at every level and holds each to land the map draws; 150 first guesses looked at on a map; the map looked at on a 390x844 screen."
           }
+        },
+        {
+          "id": "top-cup-new-game",
+          "title": "New game: Top Cup",
+          "steps": [
+            "In Admin, Games, Top Cup, tap Test play. Tap a cup in your tray, then a spot: it goes on an empty spot or over any smaller cup, yours or the computer's.",
+            "Tap one of your cups already on the board, then a spot: it moves there and whatever it was covering shows again.",
+            "Three of your cups on top in a row wins the square. Lifting a cup off three of the computer's hands it the square.",
+            "Only the top cup of a spot is drawn, so you have to remember what is underneath. Turn on Show covered cups in its settings and Test play: the covered ones show small in the corner.",
+            "Judge the look: stacking cups in the players' colours with their drawn marks, on its own table."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "top-cup-fairness",
+          "title": "Top Cup: balance and fit",
+          "steps": [
+            "Nothing to do: measured by simulation and in a browser."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "3,000 computer squares at Normal: about 5 turns each, first mover 50%, no draws; Hard beats Normal and Normal beats Easy about 70%. Rules, screen and sound tests pass; played in Chromium at 360x640 with no page errors."
+          }
         }
       ]
     },
@@ -1589,6 +1624,18 @@
           "who": "you"
         },
         {
+          "id": "weekly-vote-playtest-instant",
+          "title": "Weekly Vote Playtest opens at once",
+          "steps": "Open Weekly Vote after the app has sat a few minutes, flip a card and tap Playtest. The game opens straight away, with no wait of several seconds.",
+          "who": "you"
+        },
+        {
+          "id": "weekly-vote-back-fits-mini",
+          "title": "Weekly Vote card back fits on a small iPhone",
+          "steps": "On an iPhone 13 mini (or the Simulator's), flip each Weekly Vote card. The luck to skill meter shows whole above Playtest, as on a bigger iPhone.",
+          "who": "you"
+        },
+        {
           "id": "server-time-lineup-and-votes",
           "title": "Published rotation and server vote clock",
           "steps": "Move the test iPhone clock past a scheduled release or removal and a future ballot. Check that local play uses the last published release switches, including offline, and the server refuses an early ballot playtest. Restore the clock, then compare the lineup after the server actually publishes the change.",
@@ -1810,6 +1857,20 @@
             "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text messages to turn it on again."
           ],
           "who": "you"
+        },
+        {
+          "id": "in-game-menu-wider",
+          "title": "Wider menu during a game, Resign out of the way",
+          "steps": [
+            "In a game tap Menu. The card is nearly as wide as the screen, and Resume and Go home are each on one line.",
+            "Under the dashed line are Settings at the left and Resign, small and red, at the right. Resign still asks before it ends the game."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Measured and looked at in Chromium at 320, 375 and 430 px wide, against the computer, with and without a Your turn row: every label on one line, nothing cut, everything on screen, and the Resign question still opens. Not checked on a real iPhone or in a live online match."
+          }
         }
       ]
     },
