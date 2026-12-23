@@ -55,9 +55,12 @@ test('Mystery Face questions fit phone screens and animate eliminated cards', { 
       await p.locator('[data-act="fc-send"]').tap();
       await p.waitForSelector('.fcqcard.folding');
       const pose=()=>p.locator('.fcqcard.folding .fcqfront').first().evaluate(el=>getComputedStyle(el).transform);
-      const before=await pose();await p.waitForTimeout(650);const after=await pose();
+      // The answer is a scene first (FACE_ASK): the faces fold only after it, so wait for the fold itself.
+      const before=await pose();
+      await p.waitForFunction(b=>{const el=document.querySelector('.fcqcard.folding .fcqfront');return el&&getComputedStyle(el).transform!==b;},before,{timeout:8000});
+      const after=await pose();
       assert.notEqual(before,after,'card faces visibly fold after the answer');
-      assert.match(await p.locator('.fcqline').innerText(),/Yes!|No!/);
+      assert.match(await p.locator('.fcqans').first().textContent(),/YES!|NO!/);
       assert.deepEqual(errors,[]);
       await p.screenshot({path:`/tmp/faces-answer-${width}-${n}.png`});
       await p.evaluate(async()=>{
