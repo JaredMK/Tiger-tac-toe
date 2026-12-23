@@ -3,7 +3,7 @@
 import { onAuthUser, redirectPending } from './accounts.js';
 import { heldSeat, setFindOn, setFindAdminOnly } from './matchmaking.js';
 import { NATIVE, clientInfo } from './platform.js';
-import { setFoundersOn, setLbLive, setPremiumLive, setTextChat, setReleaseAt, setOutLineup, setReleases, setTimerDefault } from './releases.js';
+import { setFoundersOn, setLbLive, setPremiumLive, setPremiumSale, setTextChat, setReleaseAt, setOutLineup, setReleases, setTimerDefault } from './releases.js';
 import { presenceUp, setNet } from './room.js';
 import { commit, state } from '../ui/app.js';
 import { render } from '../ui/render.js';
@@ -83,6 +83,7 @@ export function loadFirebase() {
     m.onValue(m.ref(db, 'features/textChat'), s => setTextChat(s.val() === true), () => {});   // (typed chat in matches: net/releases.js textChat)
     m.onValue(m.ref(db, 'features/premium'), s => setPremiumLive(s.val() === true), () => {});   // (premium's launch switch: net/releases.js premiumVisible)
     m.onValue(m.ref(db, 'admin/config/premium/early'), s => setFoundersOn(s.val() === true), () => {});   // (founding members' free Premium, Giving or Held: ui/foundask.js)
+    m.onValue(m.ref(db, 'config/premiumSale'), s => setPremiumSale(s.val()), () => {});   // (when paid Premium opened, none: nothing for sale: net/releases.js salesOpen)
     m.onValue(m.ref(db, 'releases'), s => setReleases(s.val() || {}), () => {});
     m.onValue(m.ref(db, 'releaseAt'), s => setReleaseAt(s.val() || {}), () => {});   // (when each game was released: the lineup's New release tape)
     m.onValue(m.ref(db, 'outLineup'), s => setOutLineup(s.val() || {}), () => {});   // (when a game left the lineup: premium's out-of-lineup games)

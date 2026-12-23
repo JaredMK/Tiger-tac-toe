@@ -14,6 +14,7 @@ const E = require('../engine.js');
 (await import('../../src/ui/onboard.js')).obState.done = true;
 const A = await import('../../src/net/accounts.js');
 const R = await import('../../src/net/releases.js');
+R.setPremiumSale(1);   // (paid Premium is open)
 const LU = await import('../../src/ui/lineup.js');
 const { renderGameSheet, setupTypes, gmap, renderSetup } = await import('../../src/ui/screens/setup.js');
 const V = await import('../../src/ui/screens/social.js');

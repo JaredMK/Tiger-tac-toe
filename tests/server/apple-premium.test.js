@@ -9,7 +9,8 @@ const admin = require('../../functions/node_modules/firebase-admin');
 const logger = require('node:module').createRequire(require.resolve('../../functions/package.json'))('firebase-functions/logger');
 const { SignedDataVerifier, VerificationException, VerificationStatus } = require('../../functions/node_modules/@apple/app-store-server-library');
 const { handlers, environment } = require('../../functions/apple-premium');
-const { premiumOn, EARLY_CUTOFF } = require('../../functions/premium');
+const { premiumOn } = require('../../functions/premium');
+const SALE_AT = Date.parse('2027-01-08T17:00:00Z');   // (paid Premium opened)
 const { appId: bundleId } = require('../../capacitor.config.json');
 const { projects } = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../../.firebaserc')));
 const hash = s => createHash('sha256').update(s).digest('hex');
@@ -39,9 +40,9 @@ function setup(t, live = true, mode = 'staging') {
   });
   t.mock.method(admin.auth(), 'getUser', async uid => ({
     uid, providerData: [{ providerId: 'password' }], customClaims: testers.has(uid) ? { premiumTester: true } : undefined,
-    metadata: { creationTime: new Date(EARLY_CUTOFF - (uid === 'early' ? 1000 : 0)).toISOString() }
+    metadata: { creationTime: new Date(SALE_AT - (uid === 'early' ? 1000 : 0)).toISOString() }
   }));
-  const values = { 'features/premium': live };
+  const values = { 'features/premium': live, 'config/premiumSale': SALE_AT };
   const db = { ref(path) {
     const val = () => values[path] ?? null;
     const set = async v => { values[path] = v; };
@@ -118,7 +119,7 @@ test('the installed verifier refuses fabricated phone and webhook signatures wit
     assert.equal(await api.post(signedTransaction), 400);
   }
   assert.equal(await api.post(fake, 'GET'), 405);
-  assert.deepEqual(api.values, { 'features/premium': true });
+  assert.deepEqual(api.values, { 'features/premium': true, 'config/premiumSale': SALE_AT });
 });
 
 test('production rejects Sandbox transactions, even for a matching account token', async t => {
@@ -169,14 +170,14 @@ test('a temporary Apple verification failure requests redelivery without persist
   await assert.rejects(api.verify(req('me', { signedTransaction })), { code: 'unavailable' });
   assert.equal(await api.post(signedTransaction), 503);
   assert.equal(JSON.stringify(log.mock.calls).includes(signedTransaction), false);
-  assert.deepEqual(api.values, { 'features/premium': true });
+  assert.deepEqual(api.values, { 'features/premium': true, 'config/premiumSale': SALE_AT });
 });
 
 test('preflight removes its token if the account was deleted during eligibility checks', async t => {
   const api = apple(t), auth = admin.auth();
   let reads = 0;
   auth.getUser.mock.mockImplementation(async uid => {
-    if (++reads === 1) return { uid, providerData: [{ providerId: 'password' }], metadata: { creationTime: new Date(EARLY_CUTOFF).toISOString() } };
+    if (++reads === 1) return { uid, providerData: [{ providerId: 'password' }], metadata: { creationTime: new Date(SALE_AT).toISOString() } };
     throw Object.assign(new Error('deleted'), { code: 'auth/user-not-found' });
   });
   await assert.rejects(api.token(), { code: 'unauthenticated' });
@@ -191,6 +192,11 @@ test('checkout requires login, visibility and a fresh eligibility check, restore
   await assert.rejects(api.token(), { code: 'permission-denied' });
   const tester = { auth: { uid: 'tester', token: { premiumTester: true } }, data: { purchase: true } };   // a sandbox account: checkout while hidden, never admin
   assert.equal(typeof (await api.account(tester)).appAccountToken, 'string');
+  Object.assign(api.values, { 'features/premium': true, 'config/premiumSale': null });   // Premium launched, nothing for sale
+  await assert.rejects(api.token(), { code: 'permission-denied' });
+  await assert.rejects(api.token('me', true), { code: 'permission-denied' }, 'the admin neither');
+  assert.equal(typeof (await api.account(tester)).appAccountToken, 'string', 'a purchase tester still may');
+  Object.assign(api.values, { 'features/premium': false, 'config/premiumSale': SALE_AT });
   api.values['admin/config/premium/early'] = true;   // the admin's early-account switch (held by default)
   await assert.rejects(api.token('early', true), { code: 'already-exists' });
   assert.equal(api.values['premium/early'].via, 'early');

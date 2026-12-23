@@ -26,14 +26,9 @@ function guest() {
   store.clear(); F._foundReset(); P._perksReset();
   OB.obState.quiet = false; OB.firstOver(); state.screen = 'menu';
   acct.user = null; acct.profile = null; acct.admin = false; acct.premium = null;
-  R.setPremiumLive(true); R.setFoundersOn(true);
+  R.setPremiumLive(true); R.setFoundersOn(true); R.setPremiumSale(null);
 }
 const card = (now = NOW, screen = 'menu', covered = false) => F.renderFoundAsk(screen, covered, now);
-
-test('the offer ends when the server stops giving', () => {
-  const src = readFileSync(new URL('../../functions/premium.js', import.meta.url), 'utf8');
-  assert.equal(F.FOUND_END, Date.parse(src.match(/EARLY_CUTOFF = Date\.parse\('([^']+)'\)/)[1]));
-});
 
 test('a guest who has played is offered it on the main menu', () => {
   guest();
@@ -51,6 +46,7 @@ test('nobody else: an account, one had before, Premium hidden, the switch held, 
   guest(); R.setFoundersOn(false); assert.equal(card(), '');
   guest(); R.setPremiumLive(false); assert.equal(card(), '');
   guest(); assert.equal(card(F.FOUND_END), ''); assert.notEqual(card(F.FOUND_END - 1), '');
+  guest(); R.setPremiumSale(NOW); assert.equal(card(), '', 'paid Premium is open');
   guest(); OB.obState.quiet = true; assert.equal(card(), '');
   guest(); assert.notEqual(card(), ''); store.set(KEY + '.acct', '1'); assert.equal(card(), '', 'logged out, but has an account');
 });
@@ -83,5 +79,7 @@ test('the login screen and the perks page say it, and send a guest to sign up', 
   assert.doesNotMatch(page, /perks-go/);
   t.mock.timers.setTime(F.FOUND_END + 1);
   assert.doesNotMatch(renderLogin(false), /December 31/);
+  assert.doesNotMatch(P.renderPerks('menu'), /perks-go/, 'nothing for sale yet');
+  R.setPremiumSale(NOW);
   assert.match(P.renderPerks('menu'), /data-act="perks-go"/, 'after the deadline: the usual Go premium');
 });

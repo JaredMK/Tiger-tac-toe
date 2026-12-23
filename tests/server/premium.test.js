@@ -13,9 +13,10 @@ const user = (uid, at, providerId = 'password') => ({
 
 test('only real Auth accounts created before New York midnight get lifetime Premium', () => {
   for (const id of ['password', 'apple.com', 'google.com']) {
-    assert.deepEqual(P.earlyGrant(user('uid', cutoff - 1, id)), { at: cutoff - 1 });
-    assert.equal(P.earlyGrant(user('uid', cutoff, id)), null);
-    assert.equal(P.earlyGrant(user('uid', cutoff + 1, id)), null);
+    assert.deepEqual(P.earlyGrant(user('uid', cutoff - 1, id), cutoff), { at: cutoff - 1 });
+    assert.equal(P.earlyGrant(user('uid', cutoff, id), cutoff), null);
+    assert.equal(P.earlyGrant(user('uid', cutoff + 1, id), cutoff), null);
+    assert.deepEqual(P.earlyGrant(user('uid', cutoff + 1, id)), { at: cutoff + 1 }, 'nothing for sale: everyone who joins');
   }
   for (const id of [null, 'anonymous']) assert.equal(P.earlyGrant(user('uid', cutoff - 1, id)), null);
   assert.equal(P.earlyGrant({ uid: 'x', providerData: [{ providerId: 'password' }], joined: 1, creationTime: 1 }), null);
@@ -76,9 +77,10 @@ test('migration is paged, dry by default, resumable and idempotent across existi
   t.mock.method(auth, 'getUser', async uid => users.find(u => u.uid === uid));
   t.mock.method(auth, 'listUsers', async (_, cursor) => cursor ? { users: users.slice(2) } : { users: users.slice(0, 2), pageToken: 'next' });
   await assert.rejects(P.syncEarly(db, 'guest'), { code: 'auth/invalid-provider-id' });
+  await db.ref('config/premiumSale').set(cutoff);
   assert.equal(await P.syncEarly(db, 'late'), null);
   assert.deepEqual(await backfill(auth, db, {}), { scanned: 4, eligible: 2, existing: 0, granted: 0 });
-  assert.deepEqual(db.data, {});
+  assert.deepEqual(db.data, { config: { premiumSale: cutoff } });
   await db.ref('premium/one').set({ on: true, via: 'admin', at: 10, by: 'boss' });
   assert.equal(await P.syncEarly(db, 'two'), null, 'held: the admin switch is off');
   assert.deepEqual(await backfill(auth, db, { apply: true, once: true }), { held: true });

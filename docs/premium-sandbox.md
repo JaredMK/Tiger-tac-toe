@@ -1,6 +1,8 @@
 # Premium sandbox checklist
 
-Run payments against [Tic Tac Chaos staging](https://staging.tictacchaos.com). Keep **Admin → Settings → Premium** set to **Hidden**. Complete the real Apple sandbox tests on an iPhone using a staging build from Xcode.
+**For 1.47.** 1.46 gives Premium free and sells nothing: the switch **Paid Premium** (Admin → Premium, `config/premiumSale`) is **Not selling**, so no price shows and no checkout starts. Everyone with an account before it is first set to **Selling** gets Premium free.
+
+Run payments against [Tic Tac Chaos staging](https://staging.tictacchaos.com). Complete the real Apple sandbox tests on an iPhone using a staging build from Xcode.
 
 ## Set up in App Store Connect and on the Mac
 
@@ -14,9 +16,9 @@ Run payments against [Tic Tac Chaos staging](https://staging.tictacchaos.com). K
 
 3. Configure the deployed `applePremiumNotifications` HTTPS URL from **Firebase Console → staging → Functions** as the **Sandbox Server URL**, version **2**, in the app's App Store Server Notifications setup. Production configuration is part of a future release.
 4. Create separate Sandbox Apple Accounts for the two products and for ownership rejection tests. In the Xcode scheme, choose **None** for the StoreKit configuration. On the Mac, run `npm run ios:update -- staging --open`, then run against a registered iPhone. On the iPhone, sign in with the test Apple account in **Settings → Developer → Sandbox Apple Account**. Xcode's local StoreKit configuration uses a different signing environment from Apple's sandbox.
-5. Make a fresh staging game account for each purchase test. The simple way, with no script: on staging's admin page, **Premium**, switch **Free Premium for founding members** to **Held** and leave Premium **Launched**, then create the account in the staging app. Held accounts get no free Premium, so the prices show. Keep it Held until every purchase test is done (an account made while Held becomes a founding member at its next sign-in once it is Giving again).
+5. Make a fresh staging game account for each purchase test. The simple way, with no script: on staging's admin page, **Premium**, leave Premium **Launched** and switch **Paid Premium** to **Selling**, then create the account in the staging app. Accounts made after that moment get no free Premium, so the prices show. Switch it back to **Not selling** once every purchase test is done.
 
-   With Premium **Hidden**, or founding members **Giving**, use the script instead. Use a fresh email address you control for each purchase test account. From a checkout with `npm ci --prefix functions` completed and staging Firebase Admin credentials configured, create a disposable account and set its password through staging's **Forgot password** form. Choose a username on first sign-in. The script uses the exact cutoff timestamp and gives the account the `premiumTester` claim (not admin), so it sees Premium and can buy while the public switch is hidden. It cannot vote while hidden (votes then need an admin) and never reaches the admin page. Accounts made by the earlier script carry the admin claim: remove it (Firebase Console or a fresh account) before more testing.
+   With Premium **Hidden** or Paid Premium **Not selling**, use the script instead. Use a fresh email address you control for each purchase test account. From a checkout with `npm ci --prefix functions` completed and staging Firebase Admin credentials configured, create a disposable account and set its password through staging's **Forgot password** form. Choose a username on first sign-in. The script uses the exact cutoff timestamp and gives the account the `premiumTester` claim (not admin), so it sees Premium and can buy while the public switch is hidden. It cannot vote while hidden (votes then need an admin) and never reaches the admin page. Accounts made by the earlier script carry the admin claim: remove it (Firebase Console or a fresh account) before more testing.
 
    ```sh
    TTC_PROJECT=tic-tac-chaos-staging node scripts/seed-premium-sandbox.js you+monthly@example.com
@@ -27,7 +29,7 @@ Run payments against [Tic Tac Chaos staging](https://staging.tictacchaos.com). K
 
 | Test | Expected result |
 |---|---|
-| Early real account, guest and exact cutoff | A real account created before `2027-01-01T05:00:00Z` gets lifetime access after migration or sign-in. A guest gets no grant. The test account created at the cutoff can buy. A founding-member staging admin sees **Included** under Settings. |
+| Early real account, guest and exact cutoff | A real account created before Paid Premium was set to Selling gets lifetime access after migration or sign-in. A guest gets no grant. The test account created at the cutoff can buy. A founding-member staging admin sees **Included** under Settings. |
 | Monthly | Open **Settings → Premium** on the monthly test account. Confirm the price and monthly terms, buy in Apple's sandbox, and confirm Premium appears. Sign into the same game account on staging web and check its membership. Try cancelling the purchase sheet before buying to confirm it leaves access unchanged. |
 | Lifetime | Use a clean game account and Sandbox Apple Account. Confirm the localized one-time price, buy, and check access on iPhone and staging web. Check that the subscribed and lifetime accounts can both reach Restore Purchases. |
 | Reinstall and restore | Delete the app from the device and reinstall the staging build. Sign into the original game account with the original Sandbox Apple Account active. Use **Restore Purchases** for each product and confirm the account retains access across iOS and web. Repeat restore to check that it is idempotent. |

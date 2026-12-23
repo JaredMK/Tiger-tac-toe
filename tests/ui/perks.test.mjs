@@ -14,7 +14,7 @@ await import('../../src/ui/screens/menu.js');
 const P = await import('../../src/ui/perks.js');
 const OB = await import('../../src/ui/onboard.js');
 const { acct } = await import('../../src/net/accounts.js');
-const { premiumVisible } = await import('../../src/net/releases.js');
+const { premiumVisible, setPremiumSale } = await import('../../src/net/releases.js');
 const { state } = await import('../../src/ui/app.js');
 
 function member(via, uid = 'u1') {
@@ -71,6 +71,9 @@ test('its button opens every perk; the page shuts when its screen is left', () =
 
 test('a free player gets the same page with Go premium', () => {
   member(null); P.setPerksOpen(true);
+  setPremiumSale(null);
+  assert.doesNotMatch(P.renderPerks('menu'), /Go premium/, 'nothing for sale');
+  setPremiumSale(1);
   assert.match(P.renderPerks('menu'), /data-act="perks-go"/);
   acct.admin = false;
   assert.equal(P.renderPerks('menu'), '', 'gone with Premium hidden');

@@ -6,7 +6,6 @@ const { randomBytes } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const admin = require('../functions/node_modules/firebase-admin');
-const { EARLY_CUTOFF } = require('../functions/premium');
 const { projects } = JSON.parse(readFileSync(join(__dirname, '../.firebaserc'), 'utf8'));
 
 async function main(email) {
@@ -26,13 +25,9 @@ async function main(email) {
     uid,
     email,
     disabled: true,
-    metadata: { creationTime: new Date(EARLY_CUTOFF).toUTCString() },
   }]);
   if (result.failureCount) throw result.errors[0].error;
-  const user = await auth.getUser(uid);
-  if (Date.parse(user.metadata.creationTime) !== EARLY_CUTOFF) {
-    throw new Error(`Firebase did not retain the cutoff timestamp. Test account ${uid} remains disabled.`);
-  }
+  // The premiumTester claim keeps it out of the founding members' free Premium (functions/premium.js).
   await auth.setCustomUserClaims(uid, { premiumTester: true, staging: true });
   await auth.updateUser(uid, { disabled: false, password: randomBytes(32).toString('base64url') });
   console.log(`Staging test account ${uid} created. Use Forgot password on staging for ${email}, then choose a username.`);

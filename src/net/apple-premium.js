@@ -3,7 +3,7 @@
 import { acct, appleMembership, isPremium, loggedIn } from './accounts.js';
 import { fb, call } from './connect.js';
 import { NATIVE } from './platform.js';
-import { premiumVisible } from './releases.js';
+import { premiumVisible, salesOpen } from './releases.js';
 
 export const appleStore = () => NATIVE && window.Capacitor?.Plugins?.ApplePremium;
 export const APPLE_IDS = {
@@ -96,7 +96,7 @@ export async function requestSandboxRefund(stillOpen) {
 }
 export async function purchaseApplePremium(plan, stillOpen) {
   const me = acct, store = appleStore();
-  const allowed = () => sameUser(me) && me.premiumReady && !me.premiumSuspended && premiumVisible() && !isPremium() && stillOpen();
+  const allowed = () => sameUser(me) && me.premiumReady && !me.premiumSuspended && premiumVisible() && salesOpen() && !isPremium() && stillOpen();
   if (!store || purchasing || !Object.hasOwn(APPLE_IDS, plan) || !allowed()) return 'failed';
   purchasing = true;
   try {
