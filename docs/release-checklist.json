@@ -458,6 +458,14 @@
             "pint-cut-short-counts",
             "pint-misclick-no-try"
           ]
+        },
+        {
+          "id": "your-marble-toss-roll",
+          "title": "Marble Toss",
+          "steps": "Test play it from its admin page. Put a finger down near any edge and flick the marble at a hole. Judge whether the roll and bounces feel right and whether a flick is easy to control.",
+          "covers": [
+            "marble-toss-edge-roll"
+          ]
         }
       ]
     }
@@ -2381,6 +2389,17 @@
             "on": "2026-12-23",
             "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
           }
+        },
+        {
+          "id": "marble-toss-edge-roll",
+          "title": "Marble Toss: toss from any edge, a marble that really rolls",
+          "steps": [
+            "Test play Marble Toss from its admin page.",
+            "Put your finger down anywhere on the table: the marble appears at the nearest edge. Swipe and let go: it rolls the way you swiped, faster for a faster swipe.",
+            "It slows down, bounces off the walls, drops into a hole it crosses slowly and rolls over one it crosses fast.",
+            "Judge the feel: is a flick easy to control, is the softest toss too long, are the holes too easy or too hard."
+          ],
+          "who": "you"
         }
       ]
     },

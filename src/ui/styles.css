@@ -6677,6 +6677,7 @@ button.wlc { cursor: pointer; touch-action: manipulation; }
 .mbcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mbline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .mbline.ok { color: var(--green); } .mbline.no { color: var(--muted); }
+.mbleft { display: inline-flex; gap: 6px; vertical-align: middle; } .mbleft i { width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--x); } .g-mb.pc-O .mbleft i { background: var(--o); }
 .tmbw .tpic { width: 34cqw; } .tmb { width: 100%; display: block; } .tmbt { fill: color-mix(in srgb, var(--wood) 72%, var(--paper)); stroke: var(--ink); stroke-width: 4; } .tmbh { fill: color-mix(in srgb, var(--wood-2) 45%, var(--ink)); stroke: var(--ink); stroke-width: 2.5; } .tmbm { stroke: var(--ink); stroke-width: 3; } .tmbm.X { fill: var(--x); } .tmbm.O { fill: var(--o); }
 
 /* Shuffleboard: tallies, the lane (a tall canvas, 60 by 122), the result line. */
