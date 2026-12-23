@@ -312,9 +312,11 @@ async function toMenu(p) {
   const there = () => p.ev(() => window.state.screen === 'menu' && !!document.querySelector('main.menu [data-act="cpu-go"]'));   // (the screen too: a menu just left is still in the page while it slides out)
   for (let k = 0; k < 20 && !(await there()); k++) {
     if (await p.ev(() => window.state.online && window.state.online.mode === 'daily')) {   // a daily game: its board's Active Games (or its menu's), nothing lost
-      const out = await p.page.$('.wband [data-act="daily-back"]');
-      if (out) await out.click().catch(() => {});
-      else { await p.page.click('[data-act="pause"]', { timeout: 3000 }).catch(() => {}); await p.page.click('[data-act="pause-games"], [data-act="daily-back"]', { timeout: 3000 }).catch(() => {}); }
+      // (the in-game menu open: its Go home first; the board's own button is still in the page behind it, where no tap reaches)
+      const tap = sel => p.page.click(sel, { timeout: 3000 }).catch(() => {}), has = async sel => !!(await p.page.$(sel));
+      if (await has('[data-act="pause-games"]')) await tap('[data-act="pause-games"]');
+      else if (await has('.wband [data-act="daily-back"]')) await tap('.wband [data-act="daily-back"]');
+      else { await tap('[data-act="pause"]'); await tap('[data-act="pause-games"]'); }
       await sleep(300); continue;
     }
     const b = await p.page.$('[data-act="menu"], [data-act="leave"], [data-act="lobby-back"]'); if (b) await b.click().catch(() => {}); await sleep(300);
