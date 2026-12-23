@@ -19,6 +19,7 @@ import { RNG, app, commit, esc, flashTimer, holdTimer, setFlashTimer, setHoldTim
 import { CHEV, ICONS, gameIcon, toon } from './art.js';
 import { hashSvg } from './hash.js';
 import { clipHtml, clipMount, clipOpen, clipShut } from './clips.js';
+import { seenOnce } from './onboard.js';
 import { burstSvg, fxAt, fxAttr, startFx } from './fx.js';
 import { render } from './render.js';
 import { repStop } from './replay.js';
@@ -86,7 +87,9 @@ function fillTune(t, x) {
 // A game's list under Play and Win (meta.js explainerList: { key: 'Label: meaning' }, e.g. Dice Combo's combos).
 const exList = t => { const l = GAMES[t] && GAMES[t].meta.explainerList; if (!l) return ''; return `<ul class="exlist">${Object.entries(l).map(([k, v0]) => gameText(t, 'list_' + k, v0)).map(v => { const i = v.indexOf(': '); return `<li>${i > 0 ? `<b>${v.slice(0, i)}</b> ${v.slice(i + 2)}` : v}</li>`; }).join('')}</ul>`; };
 export let explainT = null;                          // the mini-game whose explainer is open
-export const qBtn = (t, cls) => `<button class="qbtn${cls ? ' ' + cls : ''}" data-act="explain" data-t="${t}" aria-label="How to play ${explainOf(t).name}">${cls === 'sm' ? '<i>?</i>' : '?'}</button>`;   // the small one: a 26px sticker in a 40px tap target
+// What opens the card: "Learn to play" in a mini-game's title bar, a small "?" (a 26px sticker in a 40px tap target) in a list.
+export const qBtn = (t, cls) => cls === 'sm' ? `<button class="qbtn sm" data-act="explain" data-t="${t}" aria-label="How to play ${explainOf(t).name}"><i>?</i></button>`
+  : `<button class="qbtn learn" data-act="explain" data-t="${t}" aria-label="Learn to play ${explainOf(t).name}"><span>Learn<br>to play</span></button>`;
 const CAT_LABEL = { luck: 'More luck', skill: 'More skill', brain: 'More brain' };   // a game's kind (meta.js category), at the top of its "?"
 // The game's walkthrough (ui/clips.js), where its film shows the game this card explains: never a Race square's or, for Sea
 // Battle, the classic sea's (its film is the shared grid).
@@ -192,7 +195,15 @@ function startPracticeMatch(t, from, newsOrigin) {
   const n = p => { const v = state.setup.names[p]; return v && v !== p ? v : p; };
   showSides({ X: { name: n('X') }, O: { name: n('O') } }, human);   // the side reveal, as every match opens (net/matchmaking.js)
   commit();
+  if (from === 'vote') votePlaytestCard(t);
   return true;
+}
+// A vote's playtest opens the game's card with the game (December 2026, Jared), the first time each game is playtested on
+// this phone, even one whose card was seen in a match before.
+function votePlaytestCard(t) {
+  const first = seenOnce('vote:' + t);
+  seenOnce(t);                                                   // (seen: a match with this game doesn't open it again)
+  if (first) openExplain(t);
 }
 // The header's top-left in a practice match (ui/turnbar.js, in Menu's place): Back to How to Play, always there.
 export function practiceBack() {
