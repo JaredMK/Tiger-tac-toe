@@ -83,7 +83,12 @@ test('an attempt: the words only after the drink has settled, the points after t
   assert.deepEqual(snd.filter(s => s[0] !== 'pnGulp'), [['pnStop', pre], ['pnSlosh', pre + 40], ['pnMiss', pre + R.PINT.settle]]);
   assert.ok(RESULT_SOUNDS.has('pnSplit') && RESULT_SOUNDS.has('pnPerfect') && BAD_SOUNDS.has('pnMiss'), 'the verdicts buzz');
   for (const [lv, words] of [[0.52, 'Split!'], [0.4, 'Too much'], [0, 'Too much']]) { match('O'); state.squares[0].mini.mark.O = 0.5; E.playMove(state, 0, { lv }, E.makeRng('s')); assert.match(renderMini(state.squares[0]), new RegExp(`role="status">${words}</p>`)); }
-  assert.equal(V.moveText({ pn: { pts: 2 } }, 'Xena'), 'Xena split it perfectly'); assert.equal(V.moveText({ pn: { pts: 0, lv: 0.8, d: 0.2 } }, 'Xena'), 'Xena drank too little'); assert.equal(V.moveText({ pn: { pts: 0, lv: 0, d: -0.5 } }, 'Xena'), 'Xena drank too much');
+  assert.equal(V.moveText({ pn: { pts: 2 } }, 'Xena'), 'Xena split it perfectly'); assert.equal(V.moveText({ pn: { pts: 1, perf: true } }, 'Xena'), 'Xena split it perfectly'); assert.equal(V.moveText({ pn: { pts: 1 } }, 'Xena'), 'Xena split it'); assert.equal(V.moveText({ pn: { pts: 0, lv: 0.8, d: 0.2 } }, 'Xena'), 'Xena drank too little'); assert.equal(V.moveText({ pn: { pts: 0, lv: 0, d: -0.5 } }, 'Xena'), 'Xena drank too much');
+  // Extra point for a perfect split off: the same words and chime, one pip
+  match('X', { extra: 'off' }); state.squares[0].mini.mark.X = 0.5;
+  assert.ok(E.playMove(state, 0, { lv: 0.5 }, E.makeRng('s')).ok);
+  const one = renderMini(state.squares[0]); assert.match(one, /role="status">Perfect split!<\/p>/); assert.equal((one.match(/<i class="on fillin"/g) || []).length, 1);
+  assert.deepEqual(names(state.flash), [['pnSlosh', 40], ['pnPerfect', R.PINT.settle]]);
   // Go again on success: a split keeps the turn, and then the fresh pint does slide in for the same player
   match('X', { again: 'on' }); state.squares[0].mini.mark.X = 0.5;
   assert.ok(E.playMove(state, 0, { lv: 0.52 }, E.makeRng('s')).ok);

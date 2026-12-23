@@ -5,7 +5,8 @@
 // falls (pintLevel: the share left after t ms, gently at first as the glass tips, then steadily and a little faster
 // as it goes; the same function for the view, the replays and the computer); letting go stops it. The move is
 // `{ lv }`, the level left at the release (0 to 1, kept to 3 places). Within `tol` of the mark's middle is a split
-// (1 point), within `perfect` a perfect split (2); else nothing (too little drunk, or too much; a glass drunk
+// (1 point), within `perfect` a perfect split (2, or 1 with "Extra point for a perfect split" off, still
+// said to be perfect: `last.perf`); else nothing (too little drunk, or too much; a glass drunk
 // empty is always a miss). A fresh pint and a fresh mark after every attempt. First to `goal` points takes the
 // square. "Go again on success" (off by default): any split keeps the turn. Nothing is hidden. Where the drink was
 // stopped is the phone's word (the server cannot time a finger letting go, as with Key Drop's stops), so the game is
@@ -21,7 +22,7 @@ export const PINT = { ease: 320, gain: 0.2, up: 300, settle: 700, say: 400, hold
 const r3 = v => Math.round(v * 1000) / 1000, other = p => (p === 'X' ? 'O' : 'X');
 export function pintCfg(mini) {
   const t = tune(mini), tol = t.tol / 100, lo = Math.min(t.markLo, t.markHi) / 100, hi = Math.max(t.markLo, t.markHi) / 100;
-  return { goal: t.goal, tol, perfect: Math.min(t.perfect / 100, tol), rate: t.rate / 100, lo, hi, ai: { easy: t.aiMsEasy, normal: t.aiMs, hard: t.aiMsHard } };
+  return { goal: t.goal, tol, perfect: Math.min(t.perfect / 100, tol), perfPts: t.extra === 'off' ? 1 : 2, rate: t.rate / 100, lo, hi, ai: { easy: t.aiMsEasy, normal: t.aiMs, hard: t.aiMsHard } };
 }
 // The share of the glass drunk after a hold of t ms, the level left then, and the hold that leaves a level (the
 // time to the empty glass for 0).
@@ -36,8 +37,10 @@ export function pintTime(c, lv) {
 }
 export const pintSpeed = (c, t) => (pintDrunk(c, t + 1) - pintDrunk(c, t - 1)) * 500;   // the level's fall, shares a second, t ms into a hold
 const drawMark = (c, rng) => r3(c.lo + (c.hi - c.lo) * needRng(rng)());
-// An attempt judged: 2 a perfect split, 1 a split, 0 neither (d: the level less the mark; above it, too little drunk).
-export function pintJudge(c, lv, mark) { const off = Math.abs(lv - mark); return lv <= 0 ? 0 : off <= c.perfect + 1e-9 ? 2 : off <= c.tol + 1e-9 ? 1 : 0; }
+// An attempt judged: 'perfect', 'split' or '' for neither (d: the level less the mark; above it, too little drunk).
+export function pintJudge(c, lv, mark) { const off = Math.abs(lv - mark); return lv <= 0 ? '' : off <= c.perfect + 1e-9 ? 'perfect' : off <= c.tol + 1e-9 ? 'split' : ''; }
+// Whether an attempt on the record was a perfect split (one from before `perf` was kept: by its 2 points).
+export const pintPerfect = l => !!l && (l.perf === true || l.pts === 2);
 export function create(type, rng) {
   const m = { type, v: 1, mark: { X: 0.5, O: 0.5 }, pts: { X: 0, O: 0 }, n: { X: 0, O: 0 }, last: null }, t = tuneLive(type);
   const c = pintCfg({ type, tune: t });
@@ -46,13 +49,14 @@ export function create(type, rng) {
 }
 export function apply(mini, p, m, rng, idx) {
   if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.lv !== 'number' || !Number.isFinite(m.lv) || m.lv < 0 || m.lv > 1) return { ok: false, reason: 'bad' };
-  const c = pintCfg(mini), lv = r3(m.lv), mark = mini.mark[p], pts = pintJudge(c, lv, mark), from = mini.pts[p];
+  const c = pintCfg(mini), lv = r3(m.lv), mark = mini.mark[p], got = pintJudge(c, lv, mark), pts = got === 'perfect' ? c.perfPts : got ? 1 : 0, from = mini.pts[p];
   mini.pts[p] = Math.min(c.goal, from + pts);
   const won = mini.pts[p] >= c.goal, ag = !won && pts > 0 && goAgain(mini);
   mini.last = { by: p, n: mini.n[p], lv, mark, d: r3(lv - mark), pts, from, to: mini.pts[p], ms: Math.round(pintTime(c, lv)), next: ag ? p : other(p) };
+  if (got === 'perfect') mini.last.perf = true;
   mini.n[p]++;
   mini.mark[p] = drawMark(c, rng);
-  const note = pts === 2 ? 'perfect' : pts === 1 ? 'split' : lv <= 0 ? 'empty' : lv > mark ? 'soon' : 'far';
+  const note = got || (lv <= 0 ? 'empty' : lv > mark ? 'soon' : 'far');
   if (won) return { ok: true, outcome: 'win', note: 'won' };
   return ag ? { ok: true, outcome: 'continue', note, again: true } : { ok: true, outcome: 'continue', note };
 }

@@ -16,11 +16,11 @@ function within(w, sd) {
 function odds(c, mark) { const sd = c.ai.normal * pintSpeed(c, pintTime(c, mark)) / 1000; return { split: within(c.tol, sd), perfect: within(c.perfect, sd) }; }
 export function needs(pm, p) {
   const c = pintCfg(pm), left = c.goal - pm.pts[p]; if (left <= 0) return 0;
-  const o = odds(c, (c.lo + c.hi) / 2), per = Math.max(0.05, o.split + o.perfect) * (goAgain(pm) ? 1 / Math.max(0.2, 1 - o.split) : 1);
+  const o = odds(c, (c.lo + c.hi) / 2), per = Math.max(0.05, o.split + (c.perfPts - 1) * o.perfect) * (goAgain(pm) ? 1 / Math.max(0.2, 1 - o.split) : 1);
   return Math.max(1, left / per);
 }
 export function best(pm, me, rng, style, ctx) {
   const c = pintCfg(pm), level = (ctx && ctx.level) || 'normal', sd = c.ai[level] == null ? c.ai.normal : c.ai[level];
   const t = Math.max(0, pintTime(c, pm.mark[me]) + gaussOf(rng) * sd), left = c.goal - pm.pts[me], o = odds(c, pm.mark[me]);
-  return { move: { lv: Math.round(pintLevel(c, t) * 1000) / 1000 }, q: left <= 1 ? o.split : left === 2 ? o.perfect : 0 };
+  return { move: { lv: Math.round(pintLevel(c, t) * 1000) / 1000 }, q: left <= 1 ? o.split : left <= c.perfPts ? o.perfect : 0 };
 }

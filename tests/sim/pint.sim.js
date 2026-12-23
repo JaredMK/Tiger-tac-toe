@@ -12,7 +12,7 @@ const { duel, line } = require('./duel.js');
 
 const shots = (level, N, t) => {
   E.setTune('pint', t || null);
-  try { const n = [0, 0, 0]; let soon = 0; for (let k = 0; k < N; k++) { const rng = E.makeRng(level + ':' + k), m = E.newMini('pint', rng), r = E.applyMove(m, 'X', E.localBest(E.publicMini(m, 'X'), 'X', rng, {}, { level }).move, rng); n[m.last.pts]++; if (r.note === 'soon') soon++; } return { miss: n[0] / N, split: n[1] / N, perfect: n[2] / N, soon: soon / N }; } finally { E.setTune('pint', null); }
+  try { const n = [0, 0, 0]; let soon = 0; for (let k = 0; k < N; k++) { const rng = E.makeRng(level + ':' + k), m = E.newMini('pint', rng), r = E.applyMove(m, 'X', E.localBest(E.publicMini(m, 'X'), 'X', rng, {}, { level }).move, rng); n[m.last.perf ? 2 : m.last.pts]++; if (r.note === 'soon') soon++; } return { miss: n[0] / N, split: n[1] / N, perfect: n[2] / N, soon: soon / N }; } finally { E.setTune('pint', null); }
 };
 test('pint: 500 squares at Normal: the first mover and the turns each (the defaults: 3 points, a split within 3.5% of the glass, a perfect one within 1%, half a glass a second)', () => {
   const r = duel('pint', 'normal', 'normal', 500);
@@ -37,6 +37,7 @@ test('pint: by setting and by level', () => {
   T('a split within 2.5%', { tol: 2.5 }); T('a split within 5%', { tol: 5 }); T('a perfect split within 0.5%', { perfect: 0.5 }); T('a perfect split within 2%', { perfect: 2 });
   T('a slower drink (35% a second)', { rate: 35 }); T('a faster drink (70% a second)', { rate: 70 });
   T('marks high on the glass (60 to 85%)', { markLo: 60, markHi: 85 }); T('marks low on the glass (30 to 45%)', { markLo: 30, markHi: 45 });
+  T('No extra point for a perfect split', { extra: 'off' }); T('No extra point, 2 points', { extra: 'off', goal: 2 });
   T('Go again on success', { again: 'on' });
   T('Hard v Hard', null, 'hard', 'hard'); T('Easy v Easy', null, 'easy', 'easy'); T('Hard v Normal', null, 'hard', 'normal'); T('Normal v Hard', null, 'normal', 'hard'); T('Normal v Easy', null, 'normal', 'easy');
 });

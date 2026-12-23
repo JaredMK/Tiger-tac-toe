@@ -1229,7 +1229,7 @@ Walkthrough 3: Find the treasure first to win.
 
 ## Split It [pint]
 Category: More skill
-Play: Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop, and wherever it stops counts. Stop the level on the middle of your mark: a split scores 1, a perfect split 2. One hold a go, and a fresh pint every time.{goAgain}
+Play: Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop, and wherever it stops counts. Stop the level on the middle of your mark: a split scores 1{perfectText}. One hold a go, and a fresh pint every time.{goAgain}
 Win: First to {goal} points.
 Lineup card: Hold to drink and let go to stop the level on your mark. Score enough splits first.
 Walkthrough 1: Press and hold to drink.

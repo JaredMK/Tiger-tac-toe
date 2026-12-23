@@ -10,7 +10,7 @@ const close = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
 test('pint: Admin only, skill, real time, held out of Find Match; the deal: a mark each within the settings\' range, nothing hidden', () => {
   assert.deepEqual([M.release, M.category, M.minVersion, M.realTime, M.placeholder], ['admin', 'skill', '1.30.0', true, false]);
   assert.ok(E.FIND_MATCH_HOLD.includes('pint'), 'the server cannot time a finger letting go');
-  assert.deepEqual(E.gameFields('pint').map(f => f.k), ['goal', 'tol', 'perfect', 'again', 'rate', 'markLo', 'markHi', 'aiMs', 'aiMsHard', 'aiMsEasy']);
+  assert.deepEqual(E.gameFields('pint').map(f => f.k), ['goal', 'tol', 'perfect', 'extra', 'again', 'rate', 'markLo', 'markHi', 'aiMs', 'aiMsHard', 'aiMsEasy']);
   const m = E.newMini('pint', E.makeRng('d')), c = R.pintCfg(m);
   assert.deepEqual([c.goal, c.tol, c.perfect, c.rate, c.lo, c.hi], [3, 0.035, 0.01, 0.5, 0.35, 0.7]);
   assert.deepEqual([m.pts, m.n, m.last], [{ X: 0, O: 0 }, { X: 0, O: 0 }, null]); assert.equal(E.secretOf(m), null);
@@ -47,6 +47,22 @@ test('pint: within the tolerance of the mark\'s middle is a split (1), very clos
   const two = E.newMini('pint', E.makeRng('t')); two.pts.X = 2; two.mark.X = 0.5; r = E.applyMove(two, 'X', { lv: 0.5 }, E.makeRng('x')); assert.deepEqual([r.outcome, two.pts.X], ['win', 3], 'the points never pass the goal');
 });
 
+test('pint: Extra point for a perfect split: on by default (2); off, a perfect split is still perfect but scores 1, for the computer too; the explainer says so', () => {
+  const f = E.gameFields('pint').find(x => x.k === 'extra'); assert.deepEqual([f.def, f.opts, f.group], ['on', ['on', 'off'], 'Rules']);
+  const on = E.newMini('pint', E.makeRng('e'));
+  E.setTune('pint', { extra: 'off' });
+  try {
+    const m = E.newMini('pint', E.makeRng('e')); m.mark.X = 0.5;
+    let r = E.applyMove(m, 'X', { lv: 0.5 }, E.makeRng('x')); assert.deepEqual([r.outcome, r.note, m.pts.X, m.last.pts, m.last.perf, m.last.to], ['continue', 'perfect', 1, 1, true, 1]);
+    m.mark.X = 0.5; r = E.applyMove(m, 'X', { lv: 0.52 }, E.makeRng('x')); assert.deepEqual([r.note, m.pts.X, m.last.perf], ['split', 2, undefined]);
+    m.mark.X = 0.5; r = E.applyMove(m, 'X', { lv: 0.5 }, E.makeRng('x')); assert.deepEqual([r.outcome, m.pts.X], ['win', 3], 'three splits, perfect or not');
+    const two = E.newMini('pint', E.makeRng('q')); two.pts.X = 1; assert.equal(E.localBest(E.publicMini(two, 'X'), 'X', E.makeRng('x'), {}, { level: 'normal' }).q, 0, 'two points away is never one hold away');
+    assert.ok(E.aiOf('pint').needs(E.newMini('pint', E.makeRng('n')), 'X') > E.aiOf('pint').needs(on, 'X'), 'more holds to the goal');
+    on.mark.X = 0.5; E.applyMove(on, 'X', { lv: 0.5 }, E.makeRng('x')); assert.equal(on.pts.X, 2, 'a square dealt before keeps its rule');
+  } finally { E.setTune('pint', null); }
+  assert.equal(M.explainVars({ extra: 'on' }).perfectText, ', a perfect split 2'); assert.equal(M.explainVars({ extra: 'off' }).perfectText, '');
+});
+
 test('pint: a move is held to its shape and range', () => {
   for (const bad of [null, undefined, {}, 'x', 0.5, [0.5], { lv: '0.5' }, { lv: NaN }, { lv: Infinity }, { lv: -0.001 }, { lv: 1.001 }, { lv: null }, { level: 0.5 }]) {
     const m = E.newMini('pint', E.makeRng('z')), before = JSON.stringify(m);
@@ -72,7 +88,7 @@ test('pint: the public view is the whole square (nothing hidden) and a copy; the
   assert.deepEqual(pv, JSON.parse(JSON.stringify(m))); pv.mark.X = 9; pv.pts.O = 9; assert.notEqual(m.mark.X, 9); assert.equal(m.pts.O, 0);
   const st = E.newMatch(E.makeRng('i'), { games: ['pint'] }), p = st.turn, mark = st.squares[4].mini.mark[p];
   assert.ok(E.playMove(st, 4, { lv: mark }, E.makeRng('s')).ok);
-  assert.deepEqual(Object.keys(st.flash.pn).sort(), ['by', 'd', 'from', 'lv', 'mark', 'ms', 'n', 'next', 'pts', 'to']); assert.deepEqual([st.flash.pn.by, st.flash.pn.pts, st.flash.pn.mark], [p, 2, mark]);
+  assert.deepEqual(Object.keys(st.flash.pn).sort(), ['by', 'd', 'from', 'lv', 'mark', 'ms', 'n', 'next', 'perf', 'pts', 'to']); assert.deepEqual([st.flash.pn.by, st.flash.pn.pts, st.flash.pn.mark], [p, 2, mark]);
   const c = R.pintCfg(st.squares[4].mini); assert.ok(Math.abs(st.flash.pn.ms - R.pintTime(c, mark)) <= 0.5, 'the hold the level took, for the replay');
   assert.ok(E.playMs(st.flash) >= R.pintMs(st.flash.pn, false), 'the flash covers the hold, the settle, the verdict and the fresh pint'); assert.equal(R.pintMs({ ms: 900 }, false), 900 + R.PINT.settle + R.PINT.say + R.PINT.hold + R.PINT.next);
   assert.equal(R.timeoutClose(st.squares[4].mini, p), null);

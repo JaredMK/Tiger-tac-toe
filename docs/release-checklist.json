@@ -3063,6 +3063,21 @@
           "who": "you"
         },
         {
+          "id": "pint-extra-point-setting",
+          "title": "Split It: the extra point for a perfect split can be turned off",
+          "steps": [
+            "Admin, All games, Split It, Rules: set Extra point for a perfect split to off, then Test play. A perfect split still says Perfect split! but adds 1 point, not 2.",
+            "The how-to-play words no longer say a perfect split scores 2 while it is off.",
+            "Set it back to on: a perfect split adds 2 again. A square already dealt keeps the setting it was dealt with."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Automatic tests play it both ways: the points, the words, the sound, the pips, the computer and the how-to-play text."
+          }
+        },
+        {
           "id": "premium-nothing-for-sale",
           "title": "1.46 gives Premium free and sells nothing",
           "steps": [
