@@ -1,5 +1,6 @@
-// The chat panel (December 2026): the match's typed messages, the emoji row and the box to type in. It opens from the
-// reactions' button in place of their tray while the admin's switch is on (net/chat.js).
+// The chat panel (December 2026): the match's typed messages and the box to type in, or, where nothing can be typed
+// (this player is a guest, or the other one is or has an old app), the emojis in the box's place (Jared, December 2026).
+// It opens from the reactions' button in place of their tray while the admin's switch is on (net/chat.js).
 import { other } from '../core/util.js';
 import { chatEmoji } from '../core/chat-emojis.js';
 import { SND } from '../audio/sound.js';
@@ -68,7 +69,7 @@ function place() {
 function toEnd() { const l = $('.chlist'); l.scrollTop = l.scrollHeight; }
 const put = (s, html) => { const n = $(s); if (n.chHtml !== html) { n.innerHTML = html; n.chHtml = html; return true; } return false; };
 function paint() {
-  const me = mySide(), them = other(me), can = loggedIn();
+  const me = mySide(), them = other(me), can = loggedIn(), type = can && !chat.emojis;
   put('.chname', esc(NT(them)));
   put('[data-ch="mute"]', rx.mute ? 'Unmute' : 'Mute');
   $('[data-ch="report"]').hidden = !can;
@@ -77,10 +78,11 @@ function paint() {
     || `<p class="chnone">${rx.mute ? 'Muted for this match.' : 'No messages yet.'}</p>`;
   if (put('.chlist', html)) toEnd();
   const cool = reactCooling();
-  put('.chemo', chatEmojiIds.map(i => { const o = chatEmoji(i); return o ? `<button data-ch="emoji" data-i="${esc(i)}" aria-label="${esc(o[1])}"${cool ? ' disabled' : ''}>${esc(o[0])}</button>` : ''; }).join(''));
+  $('.chemo').hidden = type;
+  put('.chemo', type ? '' : chatEmojiIds.map(i => { const o = chatEmoji(i); return o ? `<button data-ch="emoji" data-i="${esc(i)}" aria-label="${esc(o[1])}"${cool ? ' disabled' : ''}>${esc(o[0])}</button>` : ''; }).join(''));
   const note = chat.note || (can ? '' : 'Log in to type messages.');
   put('.chnote', note ? `<span>${esc(note)}</span>` : '');
-  $('.chform').hidden = !can;
+  $('.chform').hidden = !type;
   if (chat.back || !$('.chin').value) { chat.back = false; if ($('.chin').value !== chat.draft && (!$('.chin').value || document.activeElement !== $('.chin'))) $('.chin').value = chat.draft; }
 }
 // After every render: the messages followed, the panel shown, changed or put away.

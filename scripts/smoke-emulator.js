@@ -408,7 +408,13 @@ async function chatFlow(host, guest) {
   await guest.page.setViewportSize(size);
   await say(host, 'go to evil.com');
   await need(host, () => /Links/.test(document.querySelector('.chnote').textContent) && document.querySelector('.chin').value === 'go to evil.com', 'a link refused, given back');
+  await need(host, () => document.querySelector('.chemo').hidden && !document.querySelector('.chemo button') && !document.querySelector('.chform').hidden, 'no emoji buttons beside the message box');
   await shot(host, 't3-chat-refused');
+  // The other player on a guest account (the server's 'nobody'): the emojis take the message box's place.
+  await host.ev(async () => { (await import('/src/net/chat.js')).chat.emojis = true; (await import('/src/ui/render.js')).render(); });
+  await need(host, () => document.querySelector('.chform').hidden && document.querySelectorAll('.chemo button').length > 0, 'the emojis where nothing can be typed');
+  await shot(host, 't4-chat-emojis-only');
+  await host.ev(async () => { (await import('/src/net/chat.js')).chat.emojis = false; (await import('/src/ui/render.js')).render(); });
   for (const p of [host, guest]) { await p.page.click('.chx'); await need(p, () => !document.querySelector('.chroot.on'), 'the panel shut'); }
   return fails;
 }

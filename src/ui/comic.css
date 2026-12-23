@@ -280,9 +280,9 @@ main.scr.cc { overflow: clip; }
 
 /* ----- the working screens (calm): a back panel, a shouted title, captions over the choices ----- */
 .cc .bar { position: relative; z-index: 1; }
-.cc .bar .back { height: 44px; border: 3px solid var(--ink) !important; border-radius: 0 !important; background: #fff; box-shadow: var(--cc-sh) !important; transform: skew(var(--cc-skew));
+.cc :is(.bar, .luhead) .back { height: 44px; border: 3px solid var(--ink) !important; border-radius: 0 !important; background: #fff; box-shadow: var(--cc-sh) !important; transform: skew(var(--cc-skew));
   font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 3px 12px 0 8px; margin-right: 4px; animation: ccinL .4s cubic-bezier(.2, 1.3, .4, 1) backwards .05s; }
-.cc .bar .back:active:not(:disabled) { transform: skew(var(--cc-skew)) translate(3px, 3px) !important; box-shadow: var(--cc-sh-in) !important; }
+.cc :is(.bar, .luhead) .back:active:not(:disabled) { transform: skew(var(--cc-skew)) translate(3px, 3px) !important; box-shadow: var(--cc-sh-in) !important; }
 .cc .bar .ttl > b { display: block; font: 400 clamp(26px, calc(4.6 * var(--u)), 32px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; transform: rotate(-2deg); padding: 4px 4px 0 6px; margin-bottom: 4px; }   /* (the stroke's half and the slant's overhang inside its box: the J of Join game was clipped; clear of the line under it) */
 .cc .bar .ttl small { font: 700 15px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); margin-top: 2px; padding-left: 2px; -webkit-line-clamp: 1; }
 /* The screen titles (December 2026): the bar grows with its title instead of holding the fixed 56px (the title's stroke,
@@ -1783,6 +1783,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .chnone { margin: auto; color: var(--muted); }
 .chemo { flex: none; display: flex; gap: 6px; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; }
 .chemo button { flex: 0 0 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: var(--cream); font-size: 24px; line-height: 1; }
+.chemo[hidden] { display: none; }
 .chemo button:disabled { opacity: .4; }
 .chnote { flex: none; position: relative; height: 0; margin: 0 0 -8px; font-weight: 700; }   /* (laid over the messages' foot, so no room is kept empty for it) */
 .chnote span { position: absolute; left: 0; right: 0; bottom: 4px; padding: 4px 2px; background: #fff; }

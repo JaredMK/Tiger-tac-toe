@@ -189,7 +189,8 @@ export function eyeView(spec) {
     const tal = p => ptsTally(p, o, c.goal, Math.min(c.goal, s && s.by === p ? s.to : mini.pts[p]), s && s.by === p ? Math.min(c.goal, s.from) : null, say || 0);
     const D = (mine && !waits) || (dr && dr.ph === 'play' && dr.id === id) ? dr : null, ph = D ? D.ph : null;
     const note = !l && !view && !d && mini.final ? (waits ? 'No answer came: the square is yours' : `${NT(mini.final.by)} is there: one go to answer`) : '';
-    const line = s ? `<p ${lateAt('eyline b-' + BAND[s.band], say)} role="status">${words(s, q)}</p>` : `<p class="eyline${rest ? ' b-' + BAND[rest.band] : note ? ' note' : ''}" role="status">${rest ? words(rest, q) : note}</p>`;
+    const ans = l && l.ans ? ' ans' : '';                           // (an answering go's verdict rides the line: set smaller, so it is never cut)
+    const line = s ? `<p ${lateAt('eyline b-' + BAND[s.band] + ans, say)} role="status">${words(s, q)}</p>` : `<p class="eyline${rest ? ' b-' + BAND[rest.band] + ans : note ? ' note' : ''}" role="status">${rest ? words(rest, q) : note}</p>`;
     const [w, big] = spec.ask(q), card = `<div class="eytgt"><span>${w}</span>${spec.num ? `<b class="eynum">${l ? spec.num(l.v) : D && D.v != null ? spec.num(D.v) : '?'}</b>` : big ? `<b>${big}</b>` : ''}</div>`;
     const can = ph === 'set', dial = spec.dial ? `<div class="eydial"><button class="eystep" data-act="ey-dn" aria-label="Less"${can ? '' : ' disabled'}>−</button><div class="eytrack${can ? ' live' : ''}"><div class="eyrail"><i class="eyknob"></i></div></div><button class="eystep" data-act="ey-up" aria-label="More"${can ? '' : ' disabled'}>+</button></div>` : '';
     const opening = spec.look && (!D || ph === 'idle' || ph === 'look' || ph === 'play');

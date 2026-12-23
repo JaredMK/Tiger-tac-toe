@@ -21,15 +21,16 @@ export const TEXT_MAX = 140, TEXT_SHOW_MS = 8000;
 const BUBBLE_MAX = 60, SEEN_MAX = 60;
 export let chat = fresh(null);
 let unsub = null;
-function fresh(key) { return { key, list: [], out: [], ready: false, unread: 0, draft: '', note: '' }; }
+function fresh(key) { return { key, list: [], out: [], ready: false, unread: 0, draft: '', note: '', emojis: false }; }
 // Chat in this match: online, the server's own match, against a person (never a bot).
 export const chatOn = () => textChat && reactOn() && isMM() && !!sideUid(other(mySide()));
 
 const WHY = {
   empty: '', word: "That has a word that isn't allowed.", link: "Links and phone numbers can't be sent.", rate: 'Too many at once. Wait a moment.',
-  blocked: "This player isn't taking messages.", nobody: "This player is on a guest account, so it's emojis only.", old: 'Their app needs an update to see messages. Emojis still work.',
+  blocked: "This player isn't taking messages.", nobody: "This player is on a guest account, so you can only send emojis.", old: 'Their app needs an update to see messages. Emojis still work.',
   guest: 'Log in to type messages.', off: 'Chat is switched off right now.',
 };
+const EMOJI_ONLY = ['nobody', 'old'];      // (nothing typed can reach them: the panel gives the emojis in place of the message box)
 const OFFLINE = 'Not sent. Check your connection.';
 
 function readAt(key) { try { return (JSON.parse(localStorage.getItem(KEY + '.chseen')) || {})[key] || 0; } catch (e) { return 0; } }
@@ -86,7 +87,7 @@ export async function chatSend(text) {
     if (!(await connectQuiet())) throw new Error('offline');
     const a = await call('chatSend', { game: mine.key, text: m });
     if (a && a.ok) { o.id = a.id; o.m = a.m; if (mine.list.some(x => x.id === a.id)) mine.out = mine.out.filter(x => x !== o); }
-    else why = WHY[a && a.reason] || OFFLINE;
+    else { why = WHY[a && a.reason] || OFFLINE; if (a && EMOJI_ONLY.includes(a.reason)) mine.emojis = true; }
   } catch (e) { why = OFFLINE; }
   if (why != null) { mine.out = mine.out.filter(x => x !== o); mine.note = why; if (!mine.draft) mine.draft = m; mine.back = true; }
   if (chat === mine) render();
