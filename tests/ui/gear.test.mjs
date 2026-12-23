@@ -145,7 +145,7 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   R.setPremiumLive(true);
   assert.match(P.renderProfile(), /data-act="prof-gear"/);
   assert.match(P.renderProfile(), /data-act="prof-gear"[\s\S]*data-act="perks"[^>]*><b>Premium features</, 'the way back to everything Premium gets you, last');
-  assert.match(P.renderProfile(), /data-act="prof-gear"[^>]*><b>Your look<i class="prembadge">★ Premium<\/i><\/b><i class="phgo"/, 'the Premium tag rides in the Your look bar, which ends in an arrow');
+  assert.match(P.renderProfile(), /data-act="prof-gear"[^>]*><b>Your look<i class="pstar prembadge"[^>]*aria-label="Premium">[\s\S]*?<\/i><\/b><i class="phgo"/, 'the Premium star rides in the Your look bar, which ends in an arrow');
 });
 
 test('a claimed square holds the whole dressed character: the drawing grows only as far as the pieces reach', () => {

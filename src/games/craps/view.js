@@ -1,7 +1,7 @@
 // Craps: the screen, the miniature, the move's words and sounds, and the inputs.
 import { tune } from '../../core/tune.js';
 import { CRAPS, CRAPS_QUICK_MORE, crapsTimes } from './rules.js';
-import { N, mv, state } from '../../ui/app.js';
+import { N, mv, state, isYou } from '../../ui/app.js';
 import { CROSS, TICK, dieFace } from '../../ui/art.js';
 import { DIE_BOUNCE, die3d } from '../../ui/dice.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
@@ -80,7 +80,7 @@ function crapsTable(mini, a, o) {
     : l && (o.done || o.view || (o.held && l.by === turn)) ? `<p class="arcres ${l.result === 'win' ? 'ok' : l.result === 'lose' ? 'no' : ''}">${W(l.by)}: ${crapsSay(l)}</p>`
     : o.view ? '<p class="arcnote"></p>'
     : mini.point != null ? `<p class="arcnote">${W(turn)} · point ${mini.point} is on</p>`
-    : `<p class="arcnote">${W(turn)}'s turn</p>`;
+    : `<p class="arcnote">${isYou(turn) ? 'Your' : W(turn) + "'s"} turn</p>`;
   const again = !c && o.held && l && l.by === turn && l.result === 'win';   // a round won with the turn kept (Go again on success)
   const btn = o.view ? '' : `<div class="cbtns one"><button class="big ${turn}" data-act="move" ${mv('roll')}${o.locked ? ' disabled' : ''}>${again ? 'Roll again' : 'Roll'}</button></div>`;
   return `<div class="g-arc"><div class="ctals">${tal('X')}${tal('O')}</div><div class="krabs">${top}<div class="kfelt${glow}"${glow && play ? ` style="--d:${tRes}ms"` : ''}>${dice}</div>${log}${res}</div>${btn}</div>`;

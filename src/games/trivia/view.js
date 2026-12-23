@@ -3,7 +3,7 @@ import { TRIVIA, setTriviaBank, triviaReady, triviaReveal } from './rules.js';
 import { SND } from '../../audio/sound.js';
 import { dbReveal } from '../../net/moves.js';
 import { blocked } from '../../net/room.js';
-import { N, REDUCED, commit, cpuPlays, esc, mv, state } from '../../ui/app.js';
+import { N, REDUCED, commit, cpuPlays, esc, mv, state, isYou } from '../../ui/app.js';
 import { KEY } from '../../ui/config.js';
 import { fxAttr } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
@@ -60,7 +60,7 @@ function triviaTable(mini, a, o) {
   const W = p => `<b class="${p}">${N(p)}</b>`;
   if (!shown && down) {                                        // face down: Reveal (the player to move), or waiting
     const mine = !o.view && !o.locked;
-    const note = mine ? '<p class="arcnote"></p>' : `<p class="arcnote">${o.view ? '' : `${W(turn)}'s turn · the question is face down`}</p>`;
+    const note = mine ? '<p class="arcnote"></p>' : `<p class="arcnote">${o.view ? '' : `${isYou(turn) ? 'Your' : W(turn) + "'s"} turn · the question is face down`}</p>`;
     const btn = o.view ? '' : `<div class="cbtns one${mine ? '' : ' hold'}"><button class="big${mine ? ' ' + turn : ''}" data-act="trivia-reveal"${mine ? '' : ' disabled tabindex="-1" aria-hidden="true"'}>Reveal</button></div>`;
     return `<div class="g-arc g-quiz"><div class="ctals">${tal('X')}${tal('O')}</div><div class="trivia">${TQBACK}${note}</div>${btn}</div>`;
   }
@@ -70,7 +70,7 @@ function triviaTable(mini, a, o) {
   const who = pick ? pick.by || (t && a.by) : turn, left = shown.opts.length - crossed.size;
   const res = t ? `<p ${lateAt('arcres ' + (t.correct ? 'ok' : 'no'), T)} role="status">${pre ? `${W(a.by)} ${t.correct ? 'got it right' : t.picked < 0 || t.auto ? 'ran out of time' : 'got it wrong'}` : t.correct ? 'Right!' : t.picked < 0 ? 'Time\'s up' : t.auto ? 'Time\'s up: one crossed out' : 'Wrong: crossed out'}</p>`
     : pick ? `<p class="arcres ${pick.correct ? 'ok' : 'no'}">${W(who)} ${pick.correct ? 'got it right' : 'got it wrong'}</p>`
-    : `<p class="arcnote">${o.view ? '' : `${W(turn)}'s turn · ${left} option${left === 1 ? '' : 's'} left`}</p>`;
+    : `<p class="arcnote">${o.view ? '' : `${isYou(turn) ? 'Your' : W(turn) + "'s"} turn · ${left} option${left === 1 ? '' : 's'} left`}</p>`;
   const fl = ownFlip(t, o);                                    // this phone's own reveal: the card turns up
   const f0 = flipT ? TRIVIA.flip - TQF.lead : fl != null ? 0 : null;   // someone else's reveal: face down, then turned up
   const card = f0 != null ? tqFlip(tqFront(shown), TQBACK, f0) : tqFront(shown);
@@ -123,7 +123,7 @@ function triviaRace(mini, a, o) {
   const res = t && a.by === me ? `<p ${lateAt('arcres ' + (t.correct ? 'ok' : 'no'), Tof(me))} role="status">${t.correct ? 'Right!' : t.picked < 0 ? 'Time\'s up' : t.auto ? 'Time\'s up: one crossed out' : 'Wrong: crossed out'}</p>`
     : t ? `<p ${lateAt('arcres ' + (t.correct ? 'ok' : 'no'), pre + QUIZ.beat)} role="status">${W(a.by)} ${t.correct ? 'got it right' : t.picked < 0 || t.auto ? 'ran out of time' : 'got it wrong'}</p>`
     : mp.pick ? `<p class="arcres ${mp.pick.correct ? 'ok' : 'no'}">${mp.pick.correct ? 'Right!' : 'Wrong: crossed out'}</p>`
-    : `<p class="arcnote">${o.view ? '' : turn === me ? (mp.ask ? `Your turn · ${left} option${left === 1 ? '' : 's'} left` : 'Your turn') : `${W(turn)}'s turn`}</p>`;
+    : `<p class="arcnote">${o.view ? '' : turn === me ? (mp.ask ? `Your turn · ${left} option${left === 1 ? '' : 's'} left` : 'Your turn') : `${isYou(turn) ? 'Your' : W(turn) + "'s"} turn`}</p>`;
   const mine = `<div class="g-arc g-quiz trq${can ? ' q' + me : ''}"><div class="ctals col">${arcTally(me, o, tally(me))}</div>${body}${res}</div>`;
   // the other player's board
   const tp = racePart(mini, them, a, o), late = t && a.by === them;

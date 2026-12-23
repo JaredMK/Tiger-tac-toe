@@ -1,10 +1,10 @@
-// In the page: what a walkthrough's script (games.js) plays with. Everything runs on the page's own (slowed) clock, and
+// In the page: what a walkthrough's script (games*.js) plays with. Everything runs on the page's own (slowed) clock, and
 // the finger's presses are the page's real pointer events, so what is filmed is the game itself.
 import { makeRng } from '/src/core/random.js';
 import { cpuStop, playFlash } from '/src/ui/turns.js';
 import * as E from '/src/core/engine.js';
 import { randomLegalMove as randomMove } from '/src/core/minis.js';
-import { SCRIPTS } from './games.js';
+import { SCRIPTS } from './all.js';
 
 const SQ = 4;                                                      // (Practice plays in the centre square)
 const finger = document.getElementById('wfinger');
@@ -47,22 +47,35 @@ function lift() {
 async function tap(to, ms) { if (to) await glide(to, ms); await wait(90); press(); await wait(110); lift(); away = setTimeout(() => finger.classList.remove('on'), 380); }
 // The finger down (or up) at an exact moment: a meter stopped, a hold let go.
 async function when(t, f) { finger.classList.add('on'); clearTimeout(away); await until(() => clock() >= t - 4); window.__clock.hold(t); try { f(); } finally { window.__clock.hold(null); } }
+// A swipe at a steady speed `v` (px a ms) at `ang` from straight up, from `from`; `before` runs just before it is let go.
+async function flick(from, ang, v, before, ms = 110) {
+  await glide(from, 500); await wait(120); press(); await wait(130); if (before) before();
+  const a = { ...at }, t0 = clock();
+  for (;;) {
+    const t = clock() - t0;
+    at = { x: a.x + Math.sin(ang) * v * t, y: a.y - Math.cos(ang) * v * t }; fire('pointermove');
+    if (t >= ms) break; await frame();
+  }
+  lift(); away = setTimeout(() => finger.classList.remove('on'), 380);
+}
 const moveBtn = m => [...document.querySelectorAll('main .gwrap [data-act="move"]')].find(b => b.dataset.m === JSON.stringify(m) && !b.disabled);
 const mini = () => state.squares[SQ].mini;
 const busy = () => !!(state.flash || state.done || state.spot);
 // The next move will come out as `ok` says: the page's randomness is set to a run of it that does.
-function luck(by, move, ok) {
-  for (let s = 1; s < 6000; s++) {
+// `near`: moves a hair off it that must come out so too (a flick is measured as it is made, never exactly as planned).
+function luck(by, move, ok, near = []) {
+  const comes = (m, s) => {
     const st = structuredClone(state); st.turn = by; st.flash = null; st.done = null;
-    const r = E.playMove(st, SQ, move, makeRng('clip' + s), { at: Date.now() });
-    if (r.ok && ok(st.squares[SQ].mini, r, st)) { window.__R = makeRng('clip' + s); return; }
-  }
+    const r = E.playMove(st, SQ, m, makeRng('clip' + s), { at: Date.now() });
+    return r.ok && ok(st.squares[SQ].mini, r, st);
+  };
+  for (let s = 1; s < 6000; s++) if (comes(move, s) && near.every(m => comes(m, s))) { window.__R = makeRng('clip' + s); return; }
   throw new Error('no luck for ' + JSON.stringify(move));
 }
 const h = {
   wait, frame, until, when, at: () => at, glide, press, lift, spot, mini, luck, E, clock,
   q: s => document.querySelector('main .gwrap ' + s), qa: s => [...document.querySelectorAll('main .gwrap ' + s)],
-  tap, btn: moveBtn,
+  tap, flick, btn: moveBtn,
   move: async (m, ok, ms) => { const b = await until(() => moveBtn(m)); await glide(b, ms); if (ok) luck('X', m, ok); await tap(null); },
   type: async (word, ms = 170) => { for (const k of word) await tap(await until(() => h.q(`.key[data-k="${k}"]:not(:disabled)`)), ms); },
   hide: () => finger.classList.remove('on'),
@@ -78,7 +91,7 @@ const h = {
   },
   landed: ms => until(() => !busy()).then(() => wait(ms || 0)),
   // The square is won and its move has played out: the film stops there, before the end card.
-  won: async () => { await until(() => state.winner && !state.flash || state.screen !== 'mini' || state.done || document.querySelector('.endcard'), 15000); },
+  won: async () => { h.hide(); await until(() => state.winner && !state.flash || state.screen !== 'mini' || state.done || document.querySelector('.endcard'), 15000); if ((state.squares[SQ].owner || state.winner) !== 'X') throw new Error('the last scene did not win: ' + JSON.stringify(state.squares[SQ].mini.last || null).slice(0, 200)); },
   set: f => { f(mini()); cpuStop(); state.turn = 'X'; commit(); },
   // The square a move short of won: random play from here, until a move of mine wins it (`ok`: a game worth showing).
   near: (ok = () => true) => {

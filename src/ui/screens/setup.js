@@ -1,6 +1,7 @@
 // The setup screen: sides, names, the timer and the mini-game checklist.
 import { scTypes } from '../../core/chaos.js';
 import { SUPER_CHAOS_ENABLED } from '../../core/config.js';
+import { premStar } from '../config.js';
 import { PICK_MIN, restrictGames, freshGames } from '../../core/games.js';
 import { CPU_NAME, NAME_MAX, dealable, normCpu, normLocal } from '../../core/match.js';
 import { LEVELS, LEVEL_NAME } from '../../core/aiw.js';
@@ -283,7 +284,7 @@ function gamesPanel(VT, on, chk, label = 'Mini-games') {
 // The checklist: the lineup's games, then (a premium member's, December 2026) the out-of-lineup ones in a group of their own.
 function gamesGroups(VT, chk) {
   const out = VT.filter(t => isVault(t)), main = VT.filter(t => !out.includes(t));
-  return `<div class="games">${byName(main).map(chk).join('')}</div>` + (out.length ? `<div class="gvhead"><i class="cap">Out of lineup</i><i class="tst vlt">★ Premium</i></div><div class="games gvault">${byName(out).map(chk).join('')}</div>` : '');
+  return `<div class="games">${byName(main).map(chk).join('')}</div>` + (out.length ? `<div class="gvhead"><i class="cap">Out of lineup</i>${premStar('vlt')}</div><div class="games gvault">${byName(out).map(chk).join('')}</div>` : '');
 }
 // The sheet, drawn after the screen (ui/render.js): only while a setup screen with it open is on show.
 export function renderGameSheet() { return (state.screen === 'setup' || state.screen === 'friend') && advOpen ? sheetHtml : ''; }

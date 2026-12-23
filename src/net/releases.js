@@ -8,7 +8,7 @@ import { PLATFORM } from './platform.js';
 import { acct, isPremium } from './accounts.js';
 import { FIREBASE_CONFIG, configured } from './connect.js';
 import { state } from '../ui/app.js';
-import { KEY } from '../ui/config.js';
+import { KEY, premStar } from '../ui/config.js';
 import { render } from '../ui/render.js';
 
 // Release control (engine.js: isReleased): which mini-games are released, as the database last said
@@ -88,7 +88,7 @@ export const friendTypes = same => visibleTypes().filter(t => !SC_ONLY.includes(
 export const friendOn = setup => new Set(setup && Array.isArray(setup.fon) ? setup.fon : []);
 export function friendPick(same) { const off = friendOff(state.setup), on = friendOn(state.setup); return friendTypes(same).filter(t => (isVault(t) ? on.has(t) : !off.has(t))); }
 export const pickOk = same => friendPick(same).length >= PICK_MIN;
-export const testBadge = t => (isVault(t) ? '<i class="tst vlt">★ Premium</i>' : !isReleased(t, releases) ? '<i class="tst">Testing</i>' : platformOff(t, releases, PLATFORM) ? `<i class="tst">Off on ${PLATFORM === 'ios' ? 'iOS' : PLATFORM}</i>` : '');   // (only the admin ever sees one)
+export const testBadge = t => (isVault(t) ? premStar('vlt') : !isReleased(t, releases) ? '<i class="tst">Testing</i>' : platformOff(t, releases, PLATFORM) ? `<i class="tst">Off on ${PLATFORM === 'ios' ? 'iOS' : PLATFORM}</i>` : '');   // (only the admin ever sees one)
 // Super Chaos (simultaneous rounds) is off everywhere for now, admins included (core/config.js SUPER_CHAOS_ENABLED):
 // every match is Classic and no mode is offered anywhere. Its code stays: with the switch back on, it is always open
 // against the computer, and online (a friend room's host; Find Match is the server's) it has its own release switch,

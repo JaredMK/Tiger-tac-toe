@@ -1,5 +1,5 @@
 // Out of lineup (December 2026, Jared): games that were in the lineup and left it. Everyone sees them in the Game lineup
-// (a ★ Premium tag); only a premium member plays them: their Playtest, Play Computer's checklist and the friend set, in a
+// (a Premium star); only a premium member plays them: their Playtest, Play Computer's checklist and the friend set, in a
 // group of their own and off until picked. Rendered in Node with the browser's names stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,7 +34,7 @@ test('the Game lineup: an Out of lineup section once premium shows, for members 
   const page = LU.renderLineup('menu');
   assert.match(page, /<h2 class="cap luh">Out of lineup<\/h2>/);
   assert.match(page, /data-lu="o:ttt"/);
-  assert.match(page, /class="luprem"[^>]*>★ Premium</);
+  assert.match(page, /class="pstar luprem"[^>]*aria-label="Premium"/);
   assert.match(page, /data-act="lineup-out" data-t="ttt"/, 'a Playtest for anyone: a member plays, anyone else is asked to go premium');
   assert.doesNotMatch(page, /data-lu="r:ttt"/, 'not in rotation');
   assert.equal(LU.lineupCanPlay('ttt'), false, 'not a member: no playtest');
@@ -77,7 +77,7 @@ test('setups: a member sees out-of-lineup games in their own group, off until pi
   assert.ok(!state.setup.games.ttt, 'Play Computer: a newly seen out-of-lineup game is not turned on');
   setAdvOpen(true); renderSetup();
   const sheet = renderGameSheet();
-  assert.match(sheet, /<div class="gvhead"><i class="cap">Out of lineup<\/i><i class="tst vlt">★ Premium<\/i><\/div><div class="games gvault">.*data-t="ttt"/s);
+  assert.match(sheet, /<div class="gvhead"><i class="cap">Out of lineup<\/i><i class="pstar vlt".*?<\/i><\/div><div class="games gvault">.*data-t="ttt"/s);
   state.screen = 'friend'; state.setup.foff = []; state.setup.fon = [];
   assert.ok(!R.friendPick().includes('ttt') && gmap().ttt === false, 'the friend set: off until picked');
   state.setup.fon = ['ttt'];

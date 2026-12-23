@@ -19,3 +19,5 @@ export const RATINGS_ENABLED = false;
 
 // Contact support (Settings): the address players write to (December 2026: the privacy address, until a support mailbox exists).
 export const SUPPORT_EMAIL = 'tictacchaos@gmail.com';
+// What marks a Premium thing everywhere (a game out of the lineup, Your look): the star alone, in its ink disc, never the word (December 2026, Jared).
+export const premStar = cls => `<i class="pstar ${cls}" role="img" aria-label="Premium"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L10 15.2l-5.3 2.9 1.1-6L1.4 7.9l6-.8z"/></svg></i>`;

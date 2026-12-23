@@ -7,7 +7,7 @@ import { SHELL } from '../games/shell/rules.js';
 import { SND } from '../audio/sound.js';
 import { dbStart } from '../net/moves.js';
 import { blocked, remoteTurn } from '../net/room.js';
-import { N, REDUCED, cpuPlays, esc, save, state, zoomedType } from './app.js';
+import { N, REDUCED, cpuPlays, esc, save, state, zoomedType, isYou } from './app.js';
 import { fxAttr } from './fx.js';
 import { ownMove } from './haptics.js';
 import { arcTally, lateAt } from './progress.js';
@@ -82,7 +82,7 @@ export function attTable(mini, a, o) {
     : playing ? `<span class="atstack"${fxAttr(c.startPerf, 'rt')}><span class="tu" style="--u:${len - since}ms">${vw()}</span><span class="tf" style="--f:${len - since}ms">${va()}</span></span>`
     : answering ? `<span>${va()}</span>`
     : mine ? `<span>Level ${round.level + 1} of ${goal}${v.watch ? ' · ' + (v.watchHtml || esc(v.watch)) : ''}</span>`
-    : o.view ? '' : `<span>${W(turn)}'s turn</span>`;   // (each in one span: the box is a grid, and a picture in the line stays in the line)
+    : o.view ? '' : `<span>${isYou(turn) ? 'Your' : W(turn) + "'s"} turn</span>`;   // (each in one span: the box is a grid, and a picture in the line stays in the line)
   const go = mine && !started, sub = type === 'snapshot' && answering;
   const btn = o.view ? '' : `<div class="cbtns one${go || sub ? '' : ' hold'}">${go ? `<button class="big ${turn}" data-act="att-start"${live && attStarting == null ? '' : ' disabled'}>Start</button>` : sub ? `<button class="big ${turn}" data-act="snap-submit"${live ? '' : ' disabled'}>Submit</button>` : '<button class="big" disabled tabindex="-1" aria-hidden="true">Start</button>'}</div>`;   // the row stays (hidden) so nothing moves; Start and Submit in the mover's colour
   const phase = shown ? 'res' : playing ? 'watch' : answering ? 'ans' : mine ? 'ready' : 'idle';

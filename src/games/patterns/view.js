@@ -2,7 +2,7 @@
 import { patCfg, patRot } from './rules.js';
 import { raceOld } from '../../core/race.js';
 import { raceBoards, raceMe, raceThem, raceThumb } from '../../ui/race.js';
-import { N, REDUCED, cpuPlays, esc, mv, state } from '../../ui/app.js';
+import { N, REDUCED, cpuPlays, esc, mv, state, isYou } from '../../ui/app.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { QUIZ, qMark, qPick, quizPips, quizPoint } from '../../ui/quiz.js';
@@ -56,7 +56,7 @@ function patternsTable(mini, a, o) {
   const theirs = !!t && (state.online ? a.by !== state.online.me : cpuPlays(a.by));   // someone else's pick (the computer's, the other phone's): the line names them, as Trivia's
   const res = t ? `<p ${lateAt('arcres ' + (t.correct ? 'ok' : 'no'), T)} role="status">${theirs ? `<b class="${a.by}">${N(a.by)}</b> ${t.correct ? 'got it right' : t.picked < 0 || t.auto ? 'ran out of time' : 'got it wrong'}` : t.correct ? 'Right!' : t.picked < 0 ? 'Time\'s up' : t.auto ? 'Time\'s up: one crossed out' : 'Wrong: crossed out'}</p>`
     : pick ? `<p class="arcres ${pick.correct ? 'ok' : 'no'}"><b class="${who}">${N(who)}</b> ${pick.correct ? 'got it right' : 'got it wrong'}</p>`
-    : `<p class="arcnote">${o.view ? '' : `<b class="${turn}">${N(turn)}</b>'s turn · ${left} option${left === 1 ? '' : 's'} left`}</p>`;
+    : `<p class="arcnote">${o.view ? '' : `${isYou(turn) ? `<b class="${turn}">Your</b>` : `<b class="${turn}">${N(turn)}</b>'s`} turn · ${left} option${left === 1 ? '' : 's'} left`}</p>`;
   const can = !pick && !o.locked && !o.view;                   // this phone's pick to make: the letters in the mover's colour, the gap beckoning
   return `<div class="g-arc g-quiz${can ? ' q' + turn : ''}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="patterns">${cardHtml(shown, seq, !!(t && solved))}<div class="popts">${opts}</div>${res}</div></div>`;
 }
@@ -114,7 +114,7 @@ function patternsRace(mini, a, o) {
   const res = t && a.by === me ? `<p ${lateAt('arcres ' + (t.correct ? 'ok' : 'no'), T)} role="status">${t.correct ? 'Right!' : t.picked < 0 ? 'Time\'s up' : t.auto ? 'Time\'s up: one crossed out' : 'Wrong: crossed out'}</p>`
     : t ? `<p ${lateAt('arcres ' + (t.correct ? 'ok' : 'no'), T)} role="status">${W(a.by)} ${t.correct ? 'got it' : t.picked < 0 || t.auto ? 'ran out of time' : 'got it wrong'}</p>`
     : mp.pick ? `<p class="arcres ${mp.pick.correct ? 'ok' : 'no'}">${mp.pick.correct ? 'Right!' : 'Wrong: crossed out'}</p>`
-    : `<p class="arcnote">${o.view ? '' : turn === me ? `Your turn · ${left} option${left === 1 ? '' : 's'} left` : `${W(turn)}'s turn`}</p>`;
+    : `<p class="arcnote">${o.view ? '' : turn === me ? `Your turn · ${left} option${left === 1 ? '' : 's'} left` : `${isYou(turn) ? 'Your' : W(turn) + "'s"} turn`}</p>`;
   const mine = `<div class="g-arc g-quiz trq ptq${can ? ' q' + me : ''}"><div class="ctals col">${arcTally(me, o, tally(me))}</div>${body}${res}</div>`;
   // the other player's board: their puzzle small, its options as chips
   const tp = racePart(mini, them, a, o), late = !!(t && a.by === them);

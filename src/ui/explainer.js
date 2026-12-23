@@ -91,10 +91,14 @@ const CAT_LABEL = { luck: 'More luck', skill: 'More skill', brain: 'More brain' 
 // The game's walkthrough (ui/clips.js), where its film shows the game this card explains: never a Race square's or, for Sea
 // Battle, the classic sea's (its film is the shared grid).
 const clipFor = t => (GAMES[t] && !scNow() && (t === 'bs' ? altExplainer(t) : !raceNow(t)) ? clipHtml(t) : '');
+// A card with a walkthrough shows no Play and Win lines: the film says it. They stay in the card, hidden (comic.css), and
+// show by themselves where there is no film or it could not be loaded (clips.js takes it out).
+const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>';
 export function renderExplain() {
   const x = explainT && explainOf(explainT);
   if (!x) return '';
   return `<div class="explain" data-act="explain-close" role="dialog" aria-modal="true" aria-label="How to play ${x.name}"${fxAttr(fxAt('explain', explainT))}><div class="excard">
+    <button class="exx" data-act="explain-close" aria-label="Close"><i>${CROSS}</i></button>
     <p class="excat">${GAMES[explainT] && CAT_LABEL[GAMES[explainT].meta.category] || '&nbsp;'}</p>
     <h2>${gameIcon(explainT, explainT === 'timer' ? CLOCK_ICON : explainT === 'superchaos' || explainT === 'mode' ? SC_ICON : null)}<span>${x.name}</span></h2>
     ${clipFor(explainT)}${x.text ? `<p class="exline wide"><span>${x.text}</span></p>` : x.lines ? x.lines.map(([k, v]) => `<p class="exline wide"><b>${k}</b><span>${v}</span></p>`).join('') : `<p class="exline play"><b>Play</b><span>${x.play}</span></p>

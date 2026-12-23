@@ -4,7 +4,7 @@ import { tune } from '../../core/tune.js';
 import { SND } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { blocked } from '../../net/room.js';
-import { N, REDUCED, cpuPlays, esc, mv, state, zoomedType } from '../../ui/app.js';
+import { N, REDUCED, cpuPlays, esc, mv, state, zoomedType, isYou } from '../../ui/app.js';
 import { fxAttr } from '../../ui/fx.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { ownMove } from '../../ui/haptics.js';
@@ -64,7 +64,7 @@ function oddTable(mini, a, o) {
     : shown ? `<p class="arcres ${shown.correct ? 'ok' : 'no'}">${W(who)} ${shown.correct ? 'found it' : 'missed it'}</p>`
     : open ? `<p class="arcnote onote"><span class="obar"><i style="--d:${oddDraft.secs * 1000}ms"></i></span></p>`
     : mine ? '<p class="arcnote"></p>'
-    : `<p class="arcnote">${o.view ? '' : `${W(who)}'s turn`}</p>`;
+    : `<p class="arcnote">${o.view ? '' : `${isYou(who) ? 'Your' : W(who) + "'s"} turn`}</p>`;
   const go = mine && !open;
   const btn = o.view ? '' : `<div class="cbtns one${go ? '' : ' hold'}"><button class="big${go ? ' ' + turn : ''}" data-act="odd-reveal"${go ? '' : ' disabled tabindex="-1" aria-hidden="true"'}>Reveal</button></div>`;   // the row stays (hidden) so the grid never moves
   // (open: the shades are up and the bar runs, both from the Reveal's own moment, in real time: the tiles pop as they show, already in their colours)

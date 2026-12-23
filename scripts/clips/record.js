@@ -1,6 +1,6 @@
 // Films the walkthroughs in the "?" cards (src/ui/clips.js): `npm run clips -- castle gems` (no names: all of them; the playwright module must be
 // found: NODE_PATH=$(npm root -g) where it is installed for the machine). Each is the
-// game itself, played in Chromium by its script (games.js) with a drawn finger, at the live game's settings (config.json),
+// game itself, played in Chromium by its script (games.js and its fellows) with a drawn finger, at the live game's settings (config.json),
 // slowed so no frame is missed, then put back to its own speed. Writes assets/clips/<id>.mp4 and .jpg (its first
 // picture) and the captions' times, src/ui/clipcues.js. Needs ffmpeg. `--stills`: a sheet of pictures to look at too
 // (_shots/clips/<id>.jpg).
@@ -8,9 +8,14 @@ const { createHash } = require('crypto'), L = require('./lib.js'), fs = require(
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
 const W = 360, H = 560;
 // What a script reads of a view's own state, to stop a meter where it means to (window.__peek.<game>()).
-const PEEK = { bullseye: '{ aim, src }', bowling: '{ live }' };
+const PEEK = {
+  bullseye: '{ aim, src }', bowling: '{ live }', target: '{ aim }', cricket: '{ aim }', homer: '{ live }', keydrop: '{ aim }', barrel: '{ aim, tauOf }', stopwatch: '{ live }',
+  pageturn: '{ live }', pizza: '{ live }', claw: '{ sweep }',
+  snake: '{ draft }', swarm: '{ swDraft }', pusher: '{ pd }', blocks: '{ draft }', geopin: '{ cam, draft }', redlight: '{ live }', hive: '{ live }',
+  slice: '{ round }', rhythm: '{ round }', rally: '{ round }', moles: '{ round }', roadhop: '{ round }', hippo: '{ round }', shark: '{ round }', frenzy: '{ round }',
+};
 async function openGame(b, srv, type, seed, dsf = 2) {
-  const tall = new RegExp(`^  ${type}: \\{\\n    tall: true`, 'm').test(fs.readFileSync(path.join(__dirname, 'games.js'), 'utf8'));
+  const tall = new RegExp(`^  '?${type}'?: \\{\\n    tall: true`, 'm').test(L.scriptText());
   const ctx = await b.newContext({ viewport: { width: W, height: tall ? 660 : H }, deviceScaleFactor: dsf, hasTouch: false });
   await ctx.route('**/src/env.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.TTC_ENV={};' }));
   // (the page's randomness: a run stage.js picked for the next move, else its own, seeded)
@@ -65,7 +70,7 @@ async function film(b, srv, type, stills) {
   return { v: createHash('sha256').update(fs.readFileSync(mp4)).digest('hex').slice(0, 8), ms: Math.round(ms), size: [WIDE, tallness], cues: r.cues.map(c => Math.max(0, Math.round(inFilm(c)))), frames: list.length, kb: Math.round(fs.statSync(mp4).size / 1024) };
 }
 async function main(args) {
-  const stills = args.includes('--stills'), src = fs.readFileSync(path.join(__dirname, 'games.js'), 'utf8'), all = [...src.matchAll(/^  (\w+): \{/gm)].map(m => m[1]), asked = args.filter(a => !a.startsWith('-')), types = asked.length ? asked : all;
+  const stills = args.includes('--stills'), all = L.scriptIds(), asked = args.filter(a => !a.startsWith('-')), types = asked.length ? asked : all;
   fs.mkdirSync(OUT, { recursive: true });
   const srv = await L.serve(), b = await chromium.launch(), todo = types.slice(), made = {}, failed = [];
   await Promise.all([0, 1].map(async () => { for (let t; (t = todo.shift());) { try { made[t] = await film(b, srv, t, stills); console.log(t, JSON.stringify(made[t])); } catch (e) { failed.push(t); console.error(t, 'FAILED', e.message.slice(0, 700)); } } }));

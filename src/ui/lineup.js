@@ -32,7 +32,7 @@ import { isVault, nowReleases, outLineup, premiumVisible, releaseAt, releases, v
 import { esc } from './app.js';
 import { softName } from './board.js';
 import { rays } from './comic.js';
-import { KEY } from './config.js';
+import { KEY, premStar } from './config.js';
 import { fxAttr } from './fx.js';
 
 const LU_KEY = KEY + '.lineup';
@@ -237,8 +237,8 @@ const name = t => softName(esc(INFO[t].name));
 const soonCard = (t, k) => `<li class="lunowc lusoonc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('s:' + t, t, true, `<span class="lufin"><div class="lusm">${preview(t)}${sticker(t)}</div><b>${name(t)}</b></span>`, backOf(t, true))}${cardPlaytest(t, 'lineup-try')}</li>`;
 const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}${cardPlaytest(t, 'lineup-try')}</li>`;
 // Out of lineup (December 2026, Jared): the games that were in rotation and left it, seen by everyone, played only by a
-// premium member (its ★ Premium tag on the art; its Playtest: a member's practice, anyone else's the Go premium card).
-const PREM_TAG = '<i class="luprem" aria-hidden="true">★ Premium</i>';
+// premium member (its star on the art; its Playtest: a member's practice, anyone else's the Go premium card).
+const PREM_TAG = premStar('luprem');
 const outCard = (t, k) => `<li class="lunowc luoutc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('o:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${PREM_TAG}</div><b>${name(t)}</b></span>`, backOf(t, false))}${cardPlaytest(t, 'lineup-out', 'o:' + t, TYPES.includes(t) && clientHas(clientInfo(), t))}</li>`;
 export const OUT_WORDS = { head: 'Out of lineup', note: 'Premium members can still play these.' };
 export function renderLineup(screen) {

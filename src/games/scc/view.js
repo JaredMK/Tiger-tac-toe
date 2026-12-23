@@ -1,6 +1,6 @@
 // Ship, Captain & Crew: the screen, the miniature, the move's words and sounds, and the inputs.
 import { SCC, sccCfg, sccSum, sccTimes } from './rules.js';
-import { N, mv, state } from '../../ui/app.js';
+import { N, mv, state, isYou } from '../../ui/app.js';
 import { dieFace } from '../../ui/art.js';
 import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { DIE_BOUNCE, die3d } from '../../ui/dice.js';
@@ -96,7 +96,7 @@ function sccTable(mini, a, o) {
       : lv0 >= 3 ? `New cargo: ${sccSum(m.cargo)}` : `No ${ROLE[lv0]} yet`;
     const ok = ends ? m.pts > 0 : lv > lv0 || lv0 >= 3;
     res = `<p ${lateAt('arcres ' + (ok ? 'ok' : 'no'), at)} role="status">${say}</p>`;
-  } else res = `<p class="arcnote">${o.view ? '' : t && t.by === turn ? `${W(turn)}: ${t.lv >= 3 ? `cargo ${sccSum(t.cargo)}` : ['no ship yet', 'the ship is in', 'ship and captain in'][t.lv]}` : `${W(turn)}'s turn`}</p>`;
+  } else res = `<p class="arcnote">${o.view ? '' : t && t.by === turn ? `${W(turn)}: ${t.lv >= 3 ? `cargo ${sccSum(t.cargo)}` : ['no ship yet', 'the ship is in', 'ship and captain in'][t.lv]}` : `${isYou(turn) ? 'Your' : W(turn) + "'s"} turn`}</p>`;
   // the buttons: Roll (again, or the cargo) and Keep (what it scores); while a move plays, as they were before it
   const mine = t && t.by === turn ? t : null, busy = !!m;
   const pre = busy ? (roll && m.n > 1 ? { lv: m.lv0 } : !roll ? { lv: 3, cargo: m.cargo } : null) : mine;

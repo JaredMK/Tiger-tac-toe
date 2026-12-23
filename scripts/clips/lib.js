@@ -61,4 +61,7 @@ async function pageStart([type, cfg, hand]) {
 // An original comic hand, pointing: the fingertip at (19, 7).
 const HAND = '<i></i><svg viewBox="0 0 74 86"><path d="M12 14c0-9 14-9 14 0v24c1-5 12-5 12 2 2-5 12-4 12 3 2-4 11-3 11 4v14c0 13-7 21-20 21-11 0-16-4-21-13L6 52c-4-8 4-12 8-7z" transform="translate(4 5)" fill="#161210" opacity=".28"/><path d="M12 14c0-9 14-9 14 0v24c1-5 12-5 12 2 2-5 12-4 12 3 2-4 11-3 11 4v14c0 13-7 21-20 21-11 0-16-4-21-13L6 52c-4-8 4-12 8-7z" fill="#fff" stroke="#161210" stroke-width="4" stroke-linejoin="round"/><path d="M26 38v12M38 42v9M50 45v8" stroke="#161210" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>';
 
-module.exports = { ROOT, serve, pageClock, pageStart, HAND };
+// The scripts' own text (every games*.js), and the games it holds.
+const scriptText = () => fs.readdirSync(__dirname).filter(f => /^games.*\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+const scriptIds = () => [...scriptText().matchAll(/^  '?([\w-]+)'?: \{$/gm)].map(m => m[1]);
+module.exports = { ROOT, scriptText, scriptIds, serve, pageClock, pageStart, HAND };
