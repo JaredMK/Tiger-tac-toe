@@ -14,9 +14,9 @@ const Q = R.FM.Q, C = { w: 100, pts: [0, 1, 3, 6, 10, 15, 21, 28] };
 const at = (x, k) => [Math.round(x * Q), Math.round((R.FM.h - R.FM.R[k]) * Q), k];   // a fruit of kind k standing on the floor at x
 const dropAt = (jx, k) => Math.round((jx - R.FM.R[k]) / (C.w - 2 * R.FM.R[k]) * 1000);   // the move that lets a fruit of kind k go over jar x
 
-test('fmerge: Admin only, skill, shared, 1.60.0; its settings; never held out of Find Match (the server runs the drop itself)', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'skill', '1.60.0', false, false, 'shared', 4]);
-  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.60.0') >= 0); assert.ok(E.TYPES.includes('fmerge') && E.TEST_TYPES.includes('fmerge')); assert.ok(!E.FIND_MATCH_HOLD.includes('fmerge'));
+test('fmerge: Admin only, skill, shared, 1.61.0; its settings; never held out of Find Match (the server runs the drop itself)', () => {
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'skill', '1.61.0', false, false, 'shared', 4]);
+  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.61.0') >= 0); assert.ok(E.TYPES.includes('fmerge') && E.TEST_TYPES.includes('fmerge')); assert.ok(!E.FIND_MATCH_HOLD.includes('fmerge'));
   assert.deepEqual(M.TUNE.filter(f => !f.group.startsWith('Computer')).map(f => [f.k, f.def]), [['goal', 25], ['kinds', 3], ['p2', 1], ['p3', 3], ['p4', 6], ['p5', 10], ['p6', 15], ['p7', 21], ['p8', 28], ['width', 100], ['start', 8]]);
   assert.equal(M.info.name, 'Fruit Merge');
   for (const s of [M.info.name, M.info.hint, M.explainer.play, M.explainer.win, M.lineupBlurb]) assert.ok(!/suika|watermelon game/i.test(s), 'its own name and words');

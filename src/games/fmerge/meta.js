@@ -2,7 +2,7 @@
 
 export const info = { name: 'Fruit Merge', hint: 'Drop fruit into the jar. Two of a kind merge into a bigger one. First to the points target wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it): Admin only on every platform
-export const minVersion = '1.60.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.61.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const superChaos = false;   // (one shared jar, a drop a turn: Classic only)

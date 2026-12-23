@@ -7492,12 +7492,14 @@ button.nsslot { cursor: pointer; touch-action: manipulation; }
 @keyframes nsout { to { opacity: 0; scale: .8; } }
 @media (prefers-reduced-motion: reduce) { .nstrack.mv, .nsit.mv, .nsg.nw { animation: none; } .nsmark.out { animation: none; opacity: 0; } }
 .tnsw svg { width: 60cqw; display: block; margin: 0 auto; } .tnsb { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; } .tnsf.X { fill: var(--x); } .tnsf.O { fill: var(--o); }
-.tnsorder { display: grid; place-items: center; }
-.tnsorder > * { grid-area: 1/1; }
-.tnsorder svg { width: 81cqw; }
-.tnsorder span { display: grid; justify-items: center; color: var(--ink); line-height: 1; font-weight: 900; }
-.tnsleft { font-size: var(--mtn); font-variant-numeric: tabular-nums; }
-.tnsorder small { font-size: var(--mt); }
+.tnssh { display: grid; gap: 3cqw; justify-items: center; align-content: center; }   /* Shared: the mystery number's tiles over its number line */
+.tnstl { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.6cqw; width: min(82cqw, calc(var(--n) * 17cqw)); }
+.tnstl b { display: grid; place-items: center; height: calc(var(--mtn) * 1.55); border: 2px solid var(--ink); border-radius: 5px; background: var(--clue); color: var(--card); font-size: var(--mtn); line-height: 1; font-weight: 900; }
+.tnstl b.on { background: var(--card); color: var(--ink); } .tnssh.hit .tnstl b { background: var(--green); color: var(--card); }
+.tnssh svg { width: 88cqw; overflow: visible; } .tnssh .tnsb { fill: var(--stone); }
+.tnsok { fill: var(--clue); stroke: var(--ink); stroke-width: 1.6; } .tnssh.hit .tnsok { fill: var(--green); }
+.tnsa, .tnst { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .tnst { stroke-width: .8; }
+.tnsa.X, .tnst.X { fill: var(--x); } .tnsa.O, .tnst.O { fill: var(--o); }
 
 /* Trail Race: tallies (rows crossed), the board (an SVG grid with a button over each square the trail may grow
    into), the result line, Undo and Done. */
@@ -8573,3 +8575,41 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .eyeye { position: absolute; right: 6px; top: 6px; width: 48px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); } .eyeye svg { width: 28px; height: 28px; } .eyeye.on { background: var(--ink); color: #fff; }
 .teyw.col .tpic { width: 48cqw; } .teyw .tpic svg { width: 100%; display: block; } .teyw svg * { vector-effect: none; }
 /* [/eye] */
+/* [topcup] Top Cup: a wooden tray of nine spots, upturned cups in the players' colours that nest by size, the mover's hand under it (view: games/topcup/view.js; the times TCT) */
+.g-tcu { width: min(var(--gw), 440px); height: min(var(--gh), 580px); display: flex; flex-direction: column; gap: 8px; }
+.g-tcu > * { flex: none; }
+.tculeft { display: inline-flex; align-items: center; gap: 8px; } .tcun { display: inline-flex; align-items: center; gap: 2px; } .tcun .tcuc { width: calc(var(--k) * 24px); } .tcun b { font: 700 15px/1 var(--font-text); min-width: 9px; } .tcun.none { opacity: .35; }
+.g-tcu .tcubox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.tcugrid { --cell: min(calc((100cqw - 8px) / 3), calc((100cqh - 12px) / 3)); width: calc(var(--cell) * 3); height: calc(var(--cell) * 3); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); border: 3.5px solid var(--ink); border-radius: 16px; background: color-mix(in srgb, var(--wood) 46%, var(--paper)); box-shadow: 0 4px 0 var(--ink); overflow: visible; }
+.tcus { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; display: block; }
+.tcus:not(:nth-child(3n)) { border-right: 2.5px solid var(--ink); } .tcus:nth-child(-n+6) { border-bottom: 2.5px solid var(--ink); }
+button.tcus { cursor: pointer; touch-action: manipulation; }
+.tcus.way::after { content: ''; position: absolute; inset: 7%; border-radius: 14px; border: 3.5px dashed var(--ink); background: color-mix(in srgb, var(--x) 26%, transparent); z-index: 4; pointer-events: none; } .tcus.way.O::after { background: color-mix(in srgb, var(--o) 34%, transparent); }
+.tcumv { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; z-index: 1; }
+.tcuc { display: block; width: calc(var(--k) * 88%); aspect-ratio: 1; font-style: normal; } .tcuc svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tcub { fill: var(--x); stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; } .tcuc.O .tcub { fill: var(--o); }
+.tcur { fill: color-mix(in srgb, var(--x) 62%, var(--ink)); stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; } .tcuc.O .tcur { fill: color-mix(in srgb, var(--o) 70%, var(--ink)); }
+.tcuc .tmk { stroke: #fff; } .tcuc.O .tmk { stroke: var(--ink); }
+.tcus.can .tcumv::before { content: ''; position: absolute; left: 50%; bottom: 6%; width: 34%; height: 5px; translate: -50% 0; border-radius: 3px; background: var(--ink); opacity: .55; }
+.tcumv.up { z-index: 3; } .tcumv.up .tcuc { translate: 0 -12%; scale: 1.08; } .tcumv.up::before { opacity: 1; }
+.tcumv.drop { z-index: 3; animation: tcudrop var(--t) cubic-bezier(.4, 0, .2, 1) both; }
+.tcumv.slide { z-index: 3; animation: tcuslide var(--t) cubic-bezier(.4, 0, .2, 1) both; } .tcumv.slide .tcuc { animation: tcucarry var(--t) ease-in-out both; }
+.tcumv.hop .tcuc { animation: tcuhop .36s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes tcudrop { from { transform: translateY(-70%) scale(1.25); opacity: 0; } 30% { opacity: 1; } 85% { transform: translateY(0) scale(1.04, .94); } }
+@keyframes tcuslide { from { transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); } }
+@keyframes tcucarry { 50% { scale: 1.2; translate: 0 -14%; } }
+@keyframes tcuhop { 40% { translate: 0 -16%; scale: 1.1; } }
+.tcuund { position: absolute; left: 4px; top: 4px; z-index: 5; display: flex; align-items: flex-end; gap: 1px; padding: 2px 4px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); pointer-events: none; } .tcuund .tcuc { width: calc(var(--k) * 18px); }
+.tculine { margin: 0; height: 30px; display: grid; place-items: center; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
+.tculine.ok { color: var(--green); } .tculine.no { color: var(--muted); }
+.tcutray { height: 66px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+.tcuh { position: relative; min-width: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 14px; background: #fff; box-shadow: 0 3px 0 var(--ink); font: inherit; color: var(--ink); }
+button.tcuh { cursor: pointer; touch-action: manipulation; } button.tcuh:active { translate: 0 3px; box-shadow: none; }
+.tcuh .tcuc { width: calc(var(--k) * 56px); } .tcuh .tcux { position: absolute; right: 7px; top: 4px; font: 700 16px/1 var(--font-text); }
+.tcuh.on { background: var(--ink); color: var(--o); } .tcuh.on .tcub, .tcuh.on .tcur { stroke: #fff; }
+.tcuh.off { box-shadow: none; background: color-mix(in srgb, var(--paper) 70%, #fff); } .tcuh.off .tcuc { opacity: .55; } .tcuh.none .tcuc { opacity: .18; }
+@media (max-height: 700px) { .g-tcu { gap: 6px; } .tcutray { height: 58px; } .tcuh .tcuc { width: calc(var(--k) * 48px); } .tculine { height: 26px; font-size: 19px; } }
+@media (prefers-reduced-motion: reduce) { .tcumv.drop, .tcumv.slide, .tcumv.slide .tcuc, .tcumv.hop .tcuc { animation: none; } }
+.ttcw { width: 62cqw; } .ttcw svg { width: 100%; display: block; } .ttcb { fill: color-mix(in srgb, var(--wood) 46%, var(--paper)); stroke: var(--ink); stroke-width: 2.4; } .ttcl { stroke: var(--ink); stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.ttcc circle:first-child { fill: var(--x); stroke: var(--ink); stroke-width: 1.6; } .ttcc.O circle:first-child { fill: var(--o); } .ttcc .tmk { stroke: #fff; } .ttcc.O .tmk { stroke: var(--ink); }
+/* [/topcup] */

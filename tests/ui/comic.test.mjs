@@ -37,13 +37,14 @@ test('the stylesheet and the two faces are the page\'s', () => {
   assert.match(fonts, /Open Font License/);
 });
 
-test('the main menu: a panel with a caption tag for each way to play, then How to Play and Settings; Active Games greyed out while none is going', async () => {
+test('the main menu: New game\'s three tiles as panels, then the small tiles; Settings a top-row button; My games a flat box of rows', async () => {
   Object.assign(state, board(), { screen: 'menu', online: null, stats: null });
   const html = renderMenu();
-  assert.match(html, /<main class="scr menu cc loud">/);
-  for (const [act, b, tag] of [['cpu-go', 'Play Computer', '1 player'], ['human-go', 'Play Human', '2 players'], ['games', 'Active Games', 'none yet']]) assert.match(html, new RegExp(`class="pn [^"]*" data-act="${act}"[^>]*><i class="ptag" aria-hidden="true">${tag}</i><b>${b}</b></button>`), b);
-  assert.deepEqual(panels(html).map(p => p.act), ['cpu-go', 'human-go', 'games', 'howto', 'settings']);
-  assert.match(html, /class="pn y none" data-act="games" disabled/, 'greyed out');
+  assert.match(html, /<main class="scr menu cc loud hub">/);
+  for (const [act, b] of [['cpu-go', 'Computer'], ['human-go', 'Friend']]) assert.match(html, new RegExp(`class="pn [^"]*mtile[^"]*" data-act="${act}"[^>]*><svg[^]*?</svg><b>${b}</b></button>`), b);
+  assert.deepEqual(panels(html).map(p => p.act).filter(a => a !== 'rand-go'), ['cpu-go', 'human-go', 'lineup', 'howto']);
+  assert.match(html, /<button class="btn mset" data-act="settings"/, 'Settings: the top row');
+  assert.doesNotMatch(html, /class="mghub"/, 'nothing going: no My games');
 });
 
 test('tappable panels are 44 px or more, skewed, shadowed and press in; information never takes the panel\'s look', () => {
@@ -170,7 +171,7 @@ test('the remaining screens are Comic Chaos (calm); their dialogs and cards are 
   const hu = renderHuman();
   MM.setFindAdminOnly(true);
   assert.match(hu, /<main class="scr setup human-scr cc calm">/);
-  assert.deepEqual(panels(hu).map(p => p.act), ['friend-go', 'rand-go', 'same-go', 'join'], 'Play Human: Challenge a friend, Random opponent, Same phone, then the code box\'s Join as panels');
+  assert.deepEqual(panels(hu).map(p => p.act), ['friend-go', 'same-go', 'join'], 'Play a friend: Challenge a friend, Same phone, then the code box\'s Join as panels');
   assert.match(renderJoin(), /<main class="scr setup cc calm join-scr">/);
   assert.match(renderSettings(), /<main class="scr setup settings-scr cc calm">/);
   const { settingsBody } = await import('../../src/ui/settings.js');
