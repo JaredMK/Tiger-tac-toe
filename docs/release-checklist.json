@@ -2231,6 +2231,34 @@
           "title": "Word Tiles board stays still",
           "steps": "In Word Tiles, pick a rack tile and lay it on the board several times, zoomed in and out. The board must not shake or flicker; only the tile lands. Clear, swap and play a word still work.",
           "who": "you"
+        },
+        {
+          "id": "eye-games-answer-line-whole",
+          "title": "Judge-by-eye games: the result line is never cut",
+          "steps": [
+            "Admin Test play Ramp Up, Lumberjack or Patio Job to the answering go (one side reaches 10 with a go more).",
+            "The result line with its verdict (\"takes it!\", \"not enough\", \"dead level!\") shows whole, a little smaller, with no \"…\"."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "The longest lines of all ten games measured in Chromium (342px at the old size, about 274px now); header and fit checks pass at 320 to 430px. Not seen on an iPhone."
+          }
+        },
+        {
+          "id": "hippo-board-picture-clear-of-title",
+          "title": "Hippo Gobble: board picture clear of its name",
+          "steps": [
+            "Deal Hippo Gobble into the middle square on a small phone (360 or 375 wide).",
+            "Its pond picture sits under the name, not over it."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "scripts/check-miniature-fit.js at 360x640, 375x667 and 430x932: failed before, passes now."
+          }
         }
       ]
     },
