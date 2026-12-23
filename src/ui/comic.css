@@ -937,7 +937,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtc:has(.luflip.on) .vtcard { position: relative; z-index: 1; }   /* (over its own Vote row where it reaches down) */
 .vtc .luflip.on .lubin { width: 100%; box-sizing: content-box; }
 .vtc .luflip.on .lubn { font-size: 18px; }
-@media (max-height: 760px) { .vtc:has(.luflip.on) .vtcard { margin-bottom: -62px; } }
+@media (max-height: 860px) { .vtc:has(.luflip.on) .vtcard { margin-bottom: -62px; } }
 @media (max-height: 600px) { .vtc:has(.luflip.on) .vtcard { margin: -26px 0 -78px; } .vtc.a:has(.luflip.on) .vtcard { margin-right: calc(-100% - 16px); } .vtc.b:has(.luflip.on) .vtcard { margin-left: calc(-100% - 16px); } }   /* (the smallest phones: over the question and the result bar too) */
 /* The vote's first-time tap hint (ui/votes.js voteTipOn): a drawn finger tapping over the first card until a card is turned or a Playtest started; decoration, no tap. */
 .vtcard { position: relative; }
