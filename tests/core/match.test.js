@@ -80,7 +80,7 @@ test('setup: the app opens on the main menu with default names and every game ti
   assert.equal(st.screen, 'menu', 'the main menu comes first');
   assert.deepEqual(st.setup.names, { X: 'X', O: 'O' });
   assert.deepEqual(L.enabledGames(st.setup), L.TYPES);
-  assert.equal(L.TYPES.length, 145);
+  assert.equal(L.TYPES.length, 146);
   assert.ok(st.setup.games.coins && st.setup.games.pig && st.setup.games.hunt && st.setup.games.snakes && st.setup.games.bump, 'the newer games are on by default');
   assert.ok(st.setup.games.bj && st.setup.games.bus && st.setup.games.rl, 'and the card games and the wheel too');
   assert.ok(L.TEST_TYPES.every(t => st.setup.games[t] && L.TYPES.includes(t)), 'the games on test are in the pool and on by default (for the admin, who alone sees them)');
@@ -702,7 +702,8 @@ test('timeouts over every kind of game keep the state legal and plain, and play 
         const r = L.timeoutMove(st, rng);
         assert.equal(r.ok, true, `timeout failed: ${r.reason}`);
         if (r.lost) { assert.equal(st.winner, L.other(p)); break; }
-        if (held == null) { misses++; assert.ok(noMarks(st.squares) === sqs, 'a missed turn changes no square'); assert.equal(st.turn === p, !L.anyMove(st, L.other(p))); }
+        if (held == null) { misses++; const was = JSON.parse(sqs), boom = i => st.squares[i].mini.type === 'hot-potato' && !was[i].owner && st.squares[i].mini.boom;   // (a bomb may go off as a missed turn ends: Hot Potato's rule, the one change)
+          assert.ok(JSON.parse(noMarks(st.squares)).every((q, i) => boom(i) || JSON.stringify(q) === JSON.stringify(was[i])), 'a missed turn changes no square'); assert.ok(st.winner || (st.turn === p) === !L.anyMove(st, L.other(p))); }
         else if (r.closed) assert.ok(st.flash && st.flash.timeout && st.flash.square === held, 'a move under way ended by its own closing move');
         st.timer.streak[p] = 0;                                    // (as if they then played in time: the match goes on)
       } else {

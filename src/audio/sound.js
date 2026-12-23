@@ -954,6 +954,10 @@ def('chsStep', 0.09, (c, d, t) => { sfxTone(c, d, t, 440, .07, { type: 'triangle
 def('chsTrip', 0.36, (c, d, t) => { sfxTone(c, d, t, 520, .12, { type: 'triangle', to: 380, vol: .35 }); sfxTone(c, d, t + .15, 400, .18, { type: 'triangle', to: 270, vol: .35 }); }, { level: .4 });
 def('chsCatch', 0.5, (c, d, t) => { sfxNoise(c, d, t, .09, { f: 1300, to: 500, q: .6, vol: .7, att: .001 }); sfxTone(c, d, t, 300, .12, { type: 'triangle', to: 190, vol: .5, att: .001 }); [660, 880, 1320].forEach((f, i) => sfxTone(c, d, t + .1 + i * .08, f, .16, { type: 'triangle', vol: .34 })); }, { level: .6 });
 def('chsCage', 0.55, (c, d, t) => { sfxNoise(c, d, t, .06, { f: 2200, q: 1.2, vol: .6, att: .001 }); [310, 742, 1187, 1730].forEach((f, i) => sfxTone(c, d, t, f, .45 - i * .07, { type: 'triangle', vol: .32 - i * .05, att: .001 })); }, { level: .6 });
+// [abctac] ABC Tac Toe: the bag shaken, a tile out of it, the tile turned over to its letter.
+def('abcShake', 0.34, (c, d, t) => { for (let i = 0; i < 6; i++) { sfxNoise(c, d, t + i * .052, .03, { f: 1500 + (i % 2) * 600, q: 1.6, vol: .42, att: .001 }); sfxTone(c, d, t + i * .052, 520 + (i % 3) * 90, .03, { to: 420, type: 'triangle', vol: .22, att: .001 }); } }, { level: .36 });
+def('abcOut', 0.16, (c, d, t) => { sfxNoise(c, d, t, .13, { f: 900, to: 1900, q: 1, vol: .3, att: .03 }); }, { level: .3 });
+def('abcTurn', 0.24, (c, d, t) => { sfxNoise(c, d, t, .02, { f: 1900, q: 1.3, vol: .4, att: .001 }); sfxTone(c, d, t, 523, .09, { type: 'triangle', vol: .42, att: .002 }); sfxTone(c, d, t + .07, 784, .15, { type: 'triangle', vol: .38, att: .003 }); }, { level: .46 });
 // [topcup] Top Cup: a cup picked up, a cup set down on the tray, a cup coming down over another, a cup lifted off its spot.
 def('tcuPick', 0.07, (c, d, t) => { sfxTone(c, d, t, 700, .05, { to: 900, type: 'triangle', vol: .34 }); }, { level: .34, vary: true });
 def('tcuPut', 0.12, (c, d, t) => { sfxTone(c, d, t, 360, .09, { to: 210, type: 'triangle', vol: .5 }); sfxNoise(c, d, t, .02, { f: 1500, q: 1.2, vol: .26, att: .001 }); }, { level: .42, vary: true });

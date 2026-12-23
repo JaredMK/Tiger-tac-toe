@@ -8693,3 +8693,43 @@ button.tcuh { cursor: pointer; touch-action: manipulation; } button.tcuh:active 
 .ttcw { width: 62cqw; } .ttcw svg { width: 100%; display: block; } .ttcb { fill: color-mix(in srgb, var(--wood) 46%, var(--paper)); stroke: var(--ink); stroke-width: 2.4; } .ttcl { stroke: var(--ink); stroke-width: 1.4; fill: none; stroke-linecap: round; }
 .ttcc circle:first-child { fill: var(--x); stroke: var(--ink); stroke-width: 1.6; } .ttcc.O circle:first-child { fill: var(--o); } .ttcc .tmk { stroke: #fff; } .ttcc.O .tmk { stroke: var(--ink); }
 /* [/topcup] */
+/* [abctac] ABC Tac Toe: tic-tac-toe's board under three lettered heads, the bag, the drawn tile and Draw under it (view: games/abctac/view.js; a draw's times ABCT) */
+.abk0 { --kc: var(--sea); } .abk1 { --kc: var(--green); } .abk2 { --kc: var(--purple); }
+.g-abc { width: min(calc(var(--gw) - 14px), 440px); height: min(calc(var(--gh) - 6px), 600px); display: flex; flex-direction: column; gap: 12px; }
+.g-abc .abcbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.abcin { --g: min(calc(100cqw - 4px), calc(100cqh - 66px)); width: var(--g); display: flex; flex-direction: column; gap: 10px; }
+.abchd { height: 46px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.abch { box-sizing: border-box; min-width: 0; display: flex; align-items: center; justify-content: center; gap: min(8px, calc(var(--g) * .02)); border: 3px solid var(--ink); border-radius: 12px; background: color-mix(in srgb, var(--kc) 34%, var(--paper)); }
+.abch > b { font: 400 25px/1 var(--font-display); padding-top: 4px; }
+.abch span { display: flex; gap: 3px; } .abch i { box-sizing: border-box; width: min(12px, calc(var(--g) * .04)); height: 15px; border: 2px solid var(--ink); border-radius: 4px; background: var(--kc); } .abch i.no { background: none; border-style: dashed; opacity: .4; }
+.abch.on { background: var(--kc); } .abch.on > b { color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; } .abch.on i { background: var(--paper); } .abch.on i.no { background: none; } .abch.off { opacity: .5; }
+.abch.on.late { animation: abclit .22s var(--t) both; } .abch.off.late { animation: abcdim .22s var(--t) both; } .abch.on.late > b { animation: abchl .22s var(--t) both; } .abch.on.late i:not(.no) { animation: abchi .22s var(--t) both; } .abch.on.late i.go { animation: abcgo .24s var(--t) both; }   /* (nothing of the column shows before its letter does) */
+.abcg .cell.on { background: color-mix(in srgb, var(--kc) 42%, #fff); } .abcg .cell.off { background: color-mix(in srgb, var(--paper) 60%, var(--stone)); }
+.abcg .cell.on.late, .abcg .cell.off.late { animation: abccell .22s var(--t) both; }
+.abcft { flex: none; height: 74px; display: grid; grid-template-columns: 74px 74px 1fr; gap: 12px; align-items: center; }
+.abcbag { position: relative; height: 74px; display: grid; place-items: center; } .abcbag svg { width: 72px; height: 72px; display: block; } .abcb1 { fill: var(--wood); stroke: var(--ink); stroke-width: 3.4; stroke-linejoin: round; } .abcb2 { fill: none; stroke: var(--ink); stroke-width: 4.4; stroke-linecap: round; }
+.abcbag b { position: absolute; left: 0; right: 0; bottom: 13px; text-align: center; font: 400 24px/1 var(--font-display); color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
+.abcbag.shake svg { transform-origin: 50% 90%; animation: abcshake calc(var(--shake) / 4) 4 linear both; }
+.abcslot { box-sizing: border-box; position: relative; width: 74px; height: 74px; display: grid; place-items: center; border: 3px dashed color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 16px; }
+.abct { box-sizing: border-box; width: 60px; height: 60px; display: grid; place-items: center; font-style: normal; border: 3.5px solid var(--ink); border-radius: 13px; background: var(--kc); box-shadow: 0 4px 0 var(--ink); } .abct b { font: 400 38px/1 var(--font-display); color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; padding-top: 6px; }
+.abcfly { display: block; animation: abcout var(--out) var(--shake) cubic-bezier(.3, .6, .4, 1) both; }
+.abct.turn { animation: abcturn var(--turn) calc(var(--shake) + var(--out)) linear both; } .abct.turn b { animation: abcface var(--turn) calc(var(--shake) + var(--out)) step-end both; }
+.abct.gone { animation: abcgone .24s cubic-bezier(.4, 0, 1, 1) both; }
+.abcdraw { min-width: 0; height: 60px; margin: 0; padding: 4px 0 0; border: 3.5px solid var(--ink); border-radius: 16px; background: var(--x); color: #fff; box-shadow: 0 5px 0 var(--ink); font: 400 27px/1 var(--font-display); letter-spacing: .03em; cursor: pointer; touch-action: manipulation; } .abcdraw.O { background: var(--o); color: var(--ink); }
+.abcdraw:active:not(:disabled), .abcdraw.rpress { translate: 0 4px; box-shadow: 0 1px 0 var(--ink); } .abcdraw:disabled { opacity: .4; box-shadow: 0 2px 0 var(--ink); } .abcdraw.none { visibility: hidden; }
+@keyframes abclit { from { background: color-mix(in srgb, var(--kc) 34%, var(--paper)); } 50% { transform: scale(1.08); } }
+@keyframes abchl { from { color: var(--ink); -webkit-text-stroke-color: transparent; } }
+@keyframes abchi { from { background: var(--kc); } }
+@keyframes abcdim { from { opacity: 1; } }
+@keyframes abccell { from { background: #fff; } }
+@keyframes abcgo { from { background: var(--kc); } to { transform: translateY(8px); opacity: 0; } }
+@keyframes abcshake { 25% { transform: rotate(-11deg); } 75% { transform: rotate(11deg); } }
+@keyframes abcout { 0% { transform: translate(-86px, 10px) scale(.3); opacity: 0; } 12% { opacity: 1; } 55% { transform: translate(-40px, -34px) scale(1.05); } }
+@keyframes abcturn { 0% { transform: none; background: var(--stone); } 49% { transform: scaleX(.04); background: var(--stone); } 50% { transform: scaleX(.04); background: var(--kc); } 85% { transform: scaleX(1.1); } }
+@keyframes abcface { 0% { visibility: hidden; } 50% { visibility: visible; } }
+@keyframes abcgone { to { transform: translateY(-16px) scale(.5); opacity: 0; } }
+@media (max-height: 700px) { .g-abc { gap: 8px; } .abcft { height: 64px; } .abcbag { height: 64px; } .abcbag svg { width: 64px; height: 64px; } .abcslot { width: 64px; height: 64px; } .abct { width: 52px; height: 52px; } .abcdraw { height: 54px; } }
+@media (prefers-reduced-motion: reduce) { .g-abc *, .abcfly { animation: none !important; } }
+.tabcw { width: 58cqw; } .tabcw svg { width: 100%; display: block; overflow: visible; } .tabk { fill: var(--kc); stroke: var(--ink); stroke-width: 1.4; } .tabl { font: 400 16px/1 var(--font-display); text-anchor: middle; fill: #fff; stroke: var(--ink); stroke-width: 2.6; paint-order: stroke fill; }
+.tabc { fill: #fff; stroke: var(--ink); stroke-width: 1.3; } .tabc.abk0, .tabc.abk1, .tabc.abk2 { fill: color-mix(in srgb, var(--kc) 45%, #fff); }
+/* [/abctac] */

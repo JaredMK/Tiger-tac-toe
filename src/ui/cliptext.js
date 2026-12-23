@@ -134,6 +134,7 @@ export const CLIP_TEXT = {
   target: ['Tap to stop the line going across.', 'Tap again to stop the one going up and down.', 'Tap once more while the circle is small.', 'Knock out all your targets first to win.'],
   timeline: ['Tap an event, then where it belongs in time.', 'Wrong spot? It moves, and you draw another.', 'Place all your events first to win.'],
   tippytray: ['Slide to where the pudding would balance.', 'See how far off you were.', 'Closer scores more. Reach the target first to win.'],
+  abctac: ['Draw a tile: A, B or C.', 'Put your mark in that column.', 'Get three in a row first to win.'],
   topcup: ['Pick a cup and put it on a spot.', 'A bigger cup covers a smaller one, even theirs.', 'Get three of your cups on top in a row to win.'],
   toss: ['Swipe up to throw. The fan blows it sideways.', 'Aim into the wind.', 'Get enough in the bin first to win.'],
   trail: ['Tap the dots to grow your trail, then tap Done.', 'You can\'t cross either trail.', 'Reach the far side first to win.'],
