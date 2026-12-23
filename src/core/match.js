@@ -12,7 +12,7 @@ import { PLACE_TYPES, NO_SAME_PHONE, SC_ONLY, TYPES } from '../games/index.js';
 export const NAME_MAX = 12;
 export function pickType(games, rng) { return games[randInt(rng, games.length)]; }
 // How a square is dealt in this match (core/minis.js newMini opts): two people on one phone never play a race (core/race.js).
-export const dealOpts = state => ({ shared: !!(state && state.setup && state.setup.vs === 'same' && !state.online) });
+export const dealOpts = state => ({ shared: !!(state && state.setup && state.setup.vs === 'same' && !state.online), skip: (state && !state.online && state.skip) || undefined });   // (skip: the words dealt lately, core/recentwords.js)
 export function newSquare(games, rng, opts) { return { owner: null, mini: newMini(pickType(games, rng), rng, opts) }; }
 // The nine starting squares: nine different games when the match has nine or more to deal from (fewer:
 // each square any of them, as ever).

@@ -13,6 +13,7 @@ import { WHEEL_DEFAULTS } from '../games/wheels/meta.js';
 import { WHEELS_ALL, WHEEL_SEGS } from '../games/wheels/rules.js';
 import { isRace, raceOld, raceShape, raceSide } from './race.js';
 import { rulesOf } from '../games/index.js';
+import { noteDealt } from './recentwords.js';
 import { tuneSnap, tuneVersion } from './tune.js';
 
 // Does p have a legal move in this mini-game? Only Hexapawn can leave a player stuck; every other game
@@ -83,19 +84,24 @@ export function anyMove(state, p) { return state.squares.some(s => !s.owner && c
 
 // A square keeps the settings it was dealt with (core/tune.js): only those that differ from the defaults.
 export function withTune(mini) { const s = mini && tuneSnap(mini.type); if (s) mini.tune = s; const v = mini && tuneVersion(mini.type); if (v > 1) mini.sv = v; return mini; }   // (sv: the settings version it was dealt under, core/tune.js; none = 1)
-export function newMini(type, rng, opts) {   // opts.shared: two people on one phone (a race game is dealt Shared: core/race.js)
+export function newMini(type, rng, opts) {   // opts.shared: two people on one phone (a race game is dealt Shared: core/race.js); opts.skip: the words dealt lately
   const game = rulesOf(type);
-  if (game.create) return withTune(game.create(type, rng, opts));
+  if (game.create) {
+    const mini = withTune(game.create(type, rng, opts));
+    if (opts && opts.skip) noteDealt(opts.skip, mini);            // (its words are dealt now: not again soon, core/recentwords.js)
+    return mini;
+  }
   throw new Error('unknown mini-game: ' + type);
 }
 
 // One move by player p in a mini-game. Mutates mini.
 // Returns { ok:false, reason } or { ok:true, outcome:'win'|'draw'|'continue', cells?, note?, again? }.
 // again = the same player moves again at once (Hangman after a correct letter).
-export function applyMove(mini, p, m, rng) {
+// skip: the match's words dealt lately, where it has them (core/recentwords.js: Letter Hive draws its letters in a move).
+export function applyMove(mini, p, m, rng, skip) {
   const idx = (max) => Number.isInteger(m) && m >= 0 && m < max;
   const game = rulesOf(mini.type);
-  if (game.apply) return game.apply(mini, p, m, rng, idx);
+  if (game.apply) return skip ? game.apply(mini, p, m, rng, idx, undefined, skip) : game.apply(mini, p, m, rng, idx);
   return { ok: false, reason: 'bad' };
 }
 

@@ -14,6 +14,7 @@ import { ATT_TYPES, attStart } from '../games/shared/attention.js';
 import { PHYS_TYPES } from '../games/shared/physics.js';
 import { triviaReveal } from '../games/trivia/rules.js';
 import { TYPES, rulesOf } from '../games/index.js';
+import { MATCH_KEEP, trimWords } from './recentwords.js';
 
 /* ===================== Online match records (what the shared database holds) =====================
  * Over the network a match is a record { state, secrets }: `state` is what either phone may render,
@@ -61,6 +62,7 @@ export function matchRecord(full) {
     if (rs) for (const p of ['X', 'O']) if (rs[p]) sides[p][i] = JSON.parse(JSON.stringify(rs[p]));
     if (!sq.owner) for (const p of ['X', 'O']) { const part = sidePartOf(sq.mini, p); if (part) sides[p][i] = JSON.parse(JSON.stringify(part)); }
   });
+  if (full.skip) secrets.skip = Object.assign(trimWords(full.skip, MATCH_KEEP), full.skip.fresh ? { fresh: full.skip.fresh } : {});   // (the words dealt lately, those in play among them: the server's alone, core/recentwords.js)
   const state = {};
   for (const k of MATCH_FIELDS) if (full[k] !== undefined) state[k] = JSON.parse(JSON.stringify(full[k]));
   if (!Array.isArray(state.recent)) state.recent = [];
@@ -129,6 +131,7 @@ export function fullState(rec) {
     upgradeMini(sq.mini);
   });
   Object.assign(st, { flash: null, done: null, screen: 'board', zoom: null, draft: '', sel: [], notice: null, stamp: null, spot: null, cpu: null, online: null, confirm: null });
+  if (secrets.skip) st.skip = trimWords(secrets.skip, MATCH_KEEP);   // (without `fresh`: that is each change's own)
   if (!st.timer) st.timer = newTimer(0);
   if (!Array.isArray(st.recent)) st.recent = [];
   if (!Array.isArray(st.sqlog)) st.sqlog = [];
@@ -224,10 +227,11 @@ export function applyOnlinePick(rec, side, i, card) {
   return { ok: true, rec: matchRecord(full) };
 }
 // A fresh match for a room: the names, the mini-games and the time per turn from the lobby.
-export function newOnlineMatch(setup, rng, id, now) {         // now: server time (a Super Chaos match's first round is timed from it)
+export function newOnlineMatch(setup, rng, id, now, skip) {   // now: server time (a Super Chaos match's first round is timed from it); skip: the words its players were dealt lately (core/recentwords.js)
   const st = newState(rng);
   st.setup = Object.assign(defaultSetup(), setup || {}, { mode: 'online' });
   if (setup && setup.games) st.setup.games = Object.assign({}, st.setup.games, setup.games);
+  if (skip) st.skip = skip;
   if (!startMatch(st, rng, st.setup.chaos ? scTypes() : null)) return null;
   if (st.setup.chaos) startChaosOnline(st, rng, now || 0);      // Super Chaos: simultaneous rounds (core/chaos.js)
   st.id = id; st.seq = 0; st.recent = [];

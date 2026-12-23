@@ -7,6 +7,7 @@
 import { KEY } from './config.js';
 import { randInt } from '../core/random.js';
 import { abandonHeld } from '../net/tracking.js';
+import { deviceWords } from './words.js';
 
 const RECENT_KEY = KEY + '.recent';
 export const BOARDS = 3;                                       // (three boards back: with 18 games, two boards' worth are new before any comes round)
@@ -25,7 +26,7 @@ export function noteBoard(state) {
 }
 // Before a local deal: the recent games on the state for core/match.js startMatch.
 // (and a local match held from before the page's load, not continued: given up now, net/tracking.js abandonHeld)
-export function prepDeal(state) { abandonHeld(); state.recent = recentTypes(); }
+export function prepDeal(state) { abandonHeld(); state.recent = recentTypes(); state.skip = deviceWords(); }   // (skip: the words dealt here lately, ui/words.js)
 // The games ticked (a map), topped up to nine from `allowed` where fewer than nine of them can be dealt: the ones not
 // dealt lately first, then at random. Returns the map (changed in place).
 export function fillNine(games, allowed, ok, rng) {

@@ -19,7 +19,7 @@ const next = (m, k) => { m.used = Array.from({ length: R.hiveCount() }, (_, i) =
 const go = (m, p, k) => { if (k != null) next(m, k); const r = E.applyMove(m, p, R.HIVE_GO, E.makeRng('go:' + p + ':' + m.n[p])); assert.deepEqual([r.ok, r.outcome, r.note, r.again], [true, 'continue', 'go', true], 'Go! holds the turn'); return R.hivePuzzle(m.pz); };
 
 test('hive: Admin only, brain, a timed burst, a 60 s turn, held out of Find Match; its settings', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.realTime, M.turnSecs], ['admin', 'brain', '1.31.0', false, true, 60]);
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.realTime, M.turnSecs], ['admin', 'brain', '1.65.0', false, true, 60]);
   assert.ok(E.FIND_MATCH_HOLD.includes('hive'), 'what a phone found in its burst is the phone\'s word');
   assert.deepEqual(E.gameFields('hive').map(f => f.k), ['again', 'secs', 'target', 'four', 'bonus', 'aiRare', 'aiMin', 'aiMax', 'aiShort', 'aiMinHard', 'aiMaxHard', 'aiShortHard', 'aiFullHard', 'aiMinEasy', 'aiMaxEasy', 'aiShortEasy']);
   const c = R.hiveCfg(fresh('a'));
@@ -30,7 +30,7 @@ test('hive: Admin only, brain, a timed burst, a 60 s turn, held out of Find Matc
 
 test('hive: every puzzle keeps to the curation rules', () => {
   const n = R.hiveCount(), top = E.gameFields('hive').find(f => f.k === 'target'), c = R.hiveCfg(fresh('a')), seen = new Set();
-  assert.ok(n >= 40 && n <= 60, `${n} puzzles`); assert.equal(n, HIVE_PUZZLES.length);
+  assert.ok(n >= 180 && n <= 260, `${n} puzzles`); assert.equal(n, HIVE_PUZZLES.length);
   for (let i = 0; i < n; i++) {
     const pz = R.hivePuzzle(i), tag = `puzzle ${i} (${pz.letters})`;
     assert.match(pz.letters, /^[a-z]{7}$/, tag); assert.equal(new Set(pz.letters).size, 7, `${tag}: seven different letters`); assert.equal(pz.centre, pz.letters[0]);
@@ -49,7 +49,7 @@ test('hive: every puzzle keeps to the curation rules', () => {
     assert.ok(pz.full.some(w => pz.plain.has(w)), `${tag}: an everyday full-hive word`);
   }
   assert.equal(R.hivePuzzle(n), R.hivePuzzle(0), 'a number past the list comes round'); assert.equal(R.hivePuzzle(-1), R.hivePuzzle(n - 1)); assert.equal(R.hivePuzzle('x'), R.hivePuzzle(0));
-  assert.ok(JSON.stringify(HIVE_PUZZLES).length < 40000, 'the puzzles stay a few tens of KB');
+  assert.ok(JSON.stringify(HIVE_PUZZLES).length < 60000, 'the puzzles stay a few tens of KB');
 });
 
 test('hive: no offensive word in any list', () => {
@@ -139,7 +139,10 @@ test('hive: winnable alone (the other side entering nothing); nothing left to fi
   const end = (x, o, p) => { const m = fresh('z'); m.found = every.slice(); m.by = 'X'.repeat(every.length); m.pts = { X: x, O: o }; const r = E.applyMove(m, p, R.HIVE_GO, E.makeRng('x')); return [r.outcome, r.winner || (r.outcome === 'win' ? p : null), r.note]; };
   assert.deepEqual(end(10, 3, 'X'), ['win', 'X', 'out']); assert.deepEqual(end(10, 30, 'X'), ['win', 'O', 'out'], 'the other player\'s, when theirs is the higher score');
   assert.deepEqual(end(20, 20, 'O'), ['draw', null, 'tie'], 'level: nobody\'s: a square with nothing left never hangs');
-  const most = fresh('most'); most.found = every.filter(w => !R.hivePuzzle(4).words.includes(w)); most.by = 'X'.repeat(most.found.length);
+  // (puzzles share words, so the last word left is one that only a single puzzle has)
+  const count = {}; for (let i = 0; i < R.hiveCount(); i++) for (const w of R.hivePuzzle(i).words) count[w] = (count[w] || 0) + 1;
+  const last = R.hivePuzzle(4).words.find(w => count[w] === 1); assert.ok(last);
+  const most = fresh('most'); most.found = every.filter(w => w !== last); most.by = 'X'.repeat(most.found.length);
   assert.ok(E.applyMove(most, 'X', R.HIVE_GO, E.makeRng('x')).ok); assert.equal(most.pz, 4, 'Go! deals letters with a word still to find');
 });
 

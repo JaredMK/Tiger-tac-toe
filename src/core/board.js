@@ -14,6 +14,7 @@ import { RUN_TYPES, runLog } from '../games/shared/runner.js';
 import { markCoins } from '../games/coins/rules.js';
 import { triviaDeal } from '../games/trivia/rules.js';
 import { TYPES, rulesOf } from '../games/index.js';
+import { noteDealt } from './recentwords.js';
 
 export const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 // The player to move ran out of time. Nothing is played for them. A turn with no move made is missed: it
@@ -184,8 +185,9 @@ export function playMove(state, i, m, rng, opts) {
   const range = sq.mini.type === 'hilo' ? [sq.mini.lo, sq.mini.hi] : null;   // the range before the guess, for the UI
   const bjFrom = sq.mini.type === 'bj' && sq.mini.hand ? sq.mini.hand.cards.length : 0;   // Blackjack: the player's cards before (0: this move deals)
   const bonus = state.lock === i && state.lockBy !== 'open' && !(sq.mini.type === 'trivia' && sq.mini.fresh === p) && !ATT_TYPES.includes(sq.mini.type) && !FINGER_TYPES.includes(sq.mini.type);   // a bonus move within the same turn (Hangman, Risky Rolls); the hold of a Trivia reveal or an attention game's Start is not one
-  const res = applyMove(sq.mini, p, m, rng);
+  const res = applyMove(sq.mini, p, m, rng, state.skip);
   if (!res.ok) return res;
+  if (state.skip && sq.mini.type === 'hive' && res.note === 'go') noteDealt(state.skip, sq.mini);   // (the letters just drawn: core/recentwords.js)
   state.lockBy = null;                                            // (a move made: the square's hold is the move's now)
   const mini = sq.mini;
   if (mini.type === 'trivia' && res.outcome === 'continue') triviaDeal(state, sq, rng);   // a new question once the last was answered right (before the square is judged stuck), from the match's unasked ones

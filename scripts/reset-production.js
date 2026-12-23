@@ -18,7 +18,7 @@ const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 
 const START_RATING = 1200;                                              // (functions/serverRules.js START_RATING)
-const DELETE = ['rooms', 'games', 'gpresence', 'glive', 'presence', 'reacts', 'chat', 'active', 'queue', 'botGames', 'history', 'localHistory',
+const DELETE = ['rooms', 'games', 'words', 'gpresence', 'glive', 'presence', 'reacts', 'chat', 'active', 'queue', 'botGames', 'history', 'localHistory',
   'matchLogs', 'matchLogIndex', 'matchLogRoom', 'stats', 'statsSeen', 'localStats', 'oppStats', 'leaderboard', 'botStats',
   'alertLog', 'alertStats', 'alertState', 'botsLock', 'devices', 'devlog', 'lastSeen', 'reports', 'reportsDay', 'rate', 'skill', 'alertOps', 'statsOwn', 'lastDev', 'mfacts', 'finds', 'devicesDay', 'challenges', 'challengesOut', 'chIndex', 'playerReports', 'playerReportsDay', 'pushTest', 'daily', 'dailyDue', 'dailyQueue', 'lbAll', 'lbWeek', 'lbPair', 'lbMine', 'lbTrend', 'lbRev'];   // (mfacts, finds: the dashboard's rows, a match and a Find Match search each; lastDev: each account's last device; stats, statsOwn: the old counters, read by nothing now)
 const DELETE_IN = ['config/versions', 'config/versionLog'];             // inside a kept root: the settings-version history (every game back to version 1; its settings stay)

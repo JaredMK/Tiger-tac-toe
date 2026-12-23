@@ -13,6 +13,7 @@ import { CPU_ICON } from './art.js';
 import { KEY } from './config.js';
 import { render } from './render.js';
 import { scheduleCpu } from './turns.js';
+import { noteWords } from './words.js';
 
 export const RNG = makeRng(Array.from(crypto.getRandomValues(new Uint32Array(4))).join('.'));   // the page's own randomness, for the engine
 // How long a result stays up once its animation has played (a toast for a plain move, a card for a
@@ -72,6 +73,7 @@ export function save() {
   // already passed (never the mover's again). The animation only shows what is saved.
   const s = state.flash || state.done ? Object.assign({}, state) : state;
   if (s !== state) settleTurn(s);
+  noteWords(state);                                           // (the words this match has dealt: not again soon, ui/words.js)
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* no storage: just play without resume */ }
 }
 function load() {

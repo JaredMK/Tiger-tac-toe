@@ -3,7 +3,7 @@ import { AGAIN_TUNE } from '../../core/tune.js';
 
 export const info = { name: 'Letter Hive', hint: 'New letters every turn: make words with them, always with the centre one. First to the target wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
-export const minVersion = '1.31.0';   // (1.31.0: new letters every turn, drawn at Go!, v 2) the oldest client version that has this game (core/client.js)
+export const minVersion = '1.65.0';   // (1.65.0: 204 letter sets, an older app has 58; 1.31.0: new letters every turn, drawn at Go!, v 2) the oldest client version that has this game (core/client.js)
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const realTime = true;   // its move is a timed burst (core/timer.js moveRate)

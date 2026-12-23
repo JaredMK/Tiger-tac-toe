@@ -1,5 +1,6 @@
 // Five Letters: the rules (pure: no page, no clock; the server runs the same code).
 import { randInt } from '../../core/random.js';
+import { freshest } from '../../core/recentwords.js';
 import { RACE_V, raceDealt, raceSide } from '../../core/race.js';
 import { tuneLive } from '../../core/tune.js';
 import { other } from '../../core/util.js';
@@ -41,7 +42,8 @@ export function wordleUsed(mini, p) {
 }
 export const wordleLeft = (mini, p) => (wordleLimit(mini) ? Math.max(0, wordleLimit(mini) - wordleUsed(mini, p)) : Infinity);
 export function create(type, rng, opts) {
-  const draw = () => WORDS5[randInt(rng, WORDS5.length)].toUpperCase();
+  const list = freshest(WORDS5, opts && opts.skip && opts.skip.w, w => w.toUpperCase());   // (the words these players had lately left out: core/recentwords.js)
+  const draw = () => list[randInt(rng, list.length)].toUpperCase();
   if (raceDealt(type, opts)) {                                    // a race: two different words from the one answer list (as hard as each other), no limit
     const x = draw(); let o = draw();
     for (let k = 0; o === x && k < 50; k++) o = draw();

@@ -24,6 +24,7 @@
 // How many words a phone found in its time is the phone's word (the server cannot watch a burst), so the game is
 // held out of Find Match (core/games.js FIND_MATCH_HOLD).
 import { needRng, randInt } from '../../core/random.js';
+import { freshest } from '../../core/recentwords.js';
 import { goAgain, tune } from '../../core/tune.js';
 import { HIVE_PUZZLES } from './puzzles.js';
 
@@ -85,12 +86,13 @@ export function hiveUp(mini) {
 }
 // Go!'s letters: a puzzle this square has not dealt yet with a word in it still to find, at random by the move's rng;
 // every one dealt here once: round again (never the letters just played); null: no puzzle has a word left to find.
-function hiveDraw(mini, rng) {
+// seen: the puzzles these players had lately (core/recentwords.js), drawn only once the others are gone.
+function hiveDraw(mini, rng, seen) {
   const found = new Set(mini.found), open = k => hivePuzzle(k).words.some(w => !found.has(w));
   for (const round of [false, true]) {
     const skip = new Set(round ? [mini.pz] : mini.used), pool = [];
     for (let k = 0; k < HIVE_PUZZLES.length; k++) if (!skip.has(k)) pool.push(k);
-    while (pool.length) { const k = pool.splice(randInt(rng, pool.length), 1)[0]; if (open(k)) { if (round) mini.used = []; return k; } }
+    while (pool.length) { const from = freshest(pool, seen), k = from[randInt(rng, from.length)]; pool.splice(pool.indexOf(k), 1); if (open(k)) { if (round) mini.used = []; return k; } }
   }
   return null;
 }
@@ -102,11 +104,11 @@ function hiveOut(mini, p) {
 }
 
 export function create(type, rng) { needRng(rng); return { type, v: 2, pz: null, used: [], go: null, found: [], by: '', pts: { X: 0, O: 0 }, n: { X: 0, O: 0 }, last: null }; }   // (no letters until a Go!)
-export function apply(mini, p, m, rng, idx) {
+export function apply(mini, p, m, rng, idx, sc, skip) {   // skip: the match's words dealt lately (core/minis.js applyMove)
   if (m === HIVE_GO) {                                              // Go!: the letters for this burst, drawn now
     if (hiveGo(mini) === p) return { ok: false, reason: 'bad' };    // (drawn already: their burst comes next)
     hiveUp(mini);
-    const k = hiveDraw(mini, needRng(rng));
+    const k = hiveDraw(mini, needRng(rng), skip && skip.v);
     if (k == null) return hiveOut(mini, p);                         // (no word left to find in any puzzle: it cannot happen, kept safe)
     mini.pz = k; mini.used.push(k); mini.go = p;
     return { ok: true, outcome: 'continue', note: 'go', again: true };   // the turn goes on: its burst on these letters

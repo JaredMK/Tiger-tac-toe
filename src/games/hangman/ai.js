@@ -123,11 +123,11 @@ function hangSolo(cand, triedSet, ctx) {
 // allows (iterative deepening from a plain one-letter look, the last depth finished kept), and out of reach worth
 // what the solved game says of sets like it (HH.leaf: fitted to the exact values of 43,000 sets of the word list,
 // `tests/sim/hangman-table.js`: more for a likely hit, for a second likely letter and for a short list). The first
-// letter of a fresh word is from the solved game too (HANG_OPEN: the exact best letters for each word length).
+// letter of a fresh word is a set one (HANG_OPEN: the best for each word length by whole squares played out).
 // A letter in no candidate (a wasted go, to hand the move over) was weighed in the solved game for the 5 and 7 letter
 // lists, the count of such letters left kept: it is the better move in no position, so it is never played.
 const HH = { exact: 10, work: 3e5, depth: 14, leaf: [0.2934, 0.3016, 0.164, 0.7393] };
-const HANG_OPEN = { 5: 'L', 6: 'E', 7: 'N' };   // (the first mover's chance with it: 57.1%, 56.0%, 69.2%; the next best letters 53.6%, 52.8%, 61.5%)
+const HANG_OPEN = { 5: 'A', 6: 'E', 7: 'E' };   // (December 2026, the longer list: too many words to solve exactly, so by play, 1,500 squares a letter, Hard v Hard: the first mover's chance with it 54%, 52%, 58%; the next best 52%, 51%, 54%)
 const HT = {};                                                  // per word length: its words, and where each letter sits in each (a bit per position)
 function hangTable(len) {
   if (HT[len]) return HT[len];
@@ -178,7 +178,7 @@ function hangHard(pm, cand, triedSet, ctx) {
   };
   let move = -1;
   const book = !tried ? HANG_OPEN[len] : null;
-  if (book && n === T.words.length) move = book.charCodeAt(0) - 65;     // a fresh word: the solved game's letter
+  if (book && n === T.words.length) move = book.charCodeAt(0) - 65;     // a fresh word: its set letter
   else {
     const look = d => {                                          // every untried letter at depth d: the best, or -1 when the work ran out
       let best = -1, pick = -1;

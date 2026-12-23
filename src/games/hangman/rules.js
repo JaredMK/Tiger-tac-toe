@@ -1,5 +1,6 @@
 // Hangman: the rules (pure: no page, no clock; the server runs the same code).
 import { randInt } from '../../core/random.js';
+import { freshest } from '../../core/recentwords.js';
 import { RACE_V, raceDealt, raceSide } from '../../core/race.js';
 import { goAgain, tuneLive } from '../../core/tune.js';
 import { WORDS_HANG } from './words.js';
@@ -20,11 +21,12 @@ const distinct = w => new Set(w).size;
 export const hangLetters = (mini, p) => { const part = hangPart(mini, p); return part && Array.isArray(part.letters) ? part.letters : []; };
 export function create(type, rng, opts) {
   const c = tuneLive(type), lo = Math.min(c.minLen, c.maxLen), hi = Math.max(c.minLen, c.maxLen);   // (the admin's settings: the word lengths dealt)
-  const fit = WORDS_HANG.filter(w => w.length >= lo && w.length <= hi), list = fit.length ? fit : WORDS_HANG;
+  const fit = WORDS_HANG.filter(w => w.length >= lo && w.length <= hi), all = fit.length ? fit : WORDS_HANG;
+  const seen = opts && opts.skip && opts.skip.h, list = freshest(all, seen, w => w.toUpperCase());   // (the words these players had lately left out: core/recentwords.js)
   const word = list[randInt(rng, list.length)].toUpperCase();
   if (raceDealt(type, opts)) {                                   // a race: a second word as hard as the first: the same length, the nearest count of distinct letters, never the same word
     const same = [...new Set(WORDS_HANG.map(w => w.toUpperCase()))].filter(w => w.length === word.length && w !== word);
-    const gap = w => Math.abs(distinct(w) - distinct(word)), near = same.length ? Math.min(...same.map(gap)) : 0, pool = same.filter(w => gap(w) === near);
+    const gap = w => Math.abs(distinct(w) - distinct(word)), near = same.length ? Math.min(...same.map(gap)) : 0, pool = freshest(same.filter(w => gap(w) === near), seen);
     const two = pool.length ? pool[randInt(rng, pool.length)] : word;
     const first = rng() < 0.5, blank = () => ({ letters: [], pattern: new Array(word.length).fill(null) });   // (which word is whose: drawn)
     return { type, race: true, rv: RACE_V, len: word.length, side: { X: blank(), O: blank() }, tg: { X: first ? word : two, O: first ? two : word } };

@@ -591,7 +591,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbTrend', 'lbAll', 'premium', 'pro', 'gear']) up[`${node}/${uid}`] = null;
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbTrend', 'lbAll', 'premium', 'pro', 'gear', 'words']) up[`${node}/${uid}`] = null;
   for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`lbRev/${uid}`] = null;
@@ -829,20 +829,31 @@ async function createBotGame(key, uid, id, bot) {
 // admin) is the same game with mode 'friend': the room's games (the released ones, or any for the admin's room),
 // its time per turn and its Super Chaos switch; no queue, no `active` entry (Find Match stays free), the records
 // credited as friend games (finishGame).
+// The words a player was dealt lately in Hangman, Five Letters and Letter Hive (core/recentwords.js), words/{uid}: read by
+// no phone (a match under way has its words in it), skipped for both players as a match is dealt and played.
+const wordsLately = async uids => {
+  const lists = await Promise.all(uids.map(u => db.ref(`words/${u}`).get().then(v => E.readWords(v.val()), () => E.readWords(null))));
+  return E.mergeWords(lists[0], lists[1]);
+};
+// The words this change dealt, taken off the record (they stay in its skip list).
+const takeDealt = rec => { const s = rec && rec.secrets && rec.secrets.skip, f = (s && s.fresh) || null; if (s) delete s.fresh; return f; };
+const wordsDealt = (uids, dealt) => (dealt ? Promise.all(uids.map(u => db.ref(`words/${u}`).transaction(cur => E.packWords(E.addWords(E.readWords(cur), dealt)))))
+  .catch(e => logger.error('words', e && e.message)) : null);
 async function makeGame(key, id, X, O, opts) {
   const bot = opts && opts.bot, daily = opts && opts.daily, friend = (opts && opts.friend) || (daily ? { setup: daily.games ? { games: daily.games } : {}, admin: !!daily.admin, vault: daily.vault || null, code: null } : null);   // (daily.games: a challenge's or a code's picked mini-games, true or false by type)   // (a daily game: as a friend room's match, with no room: every game both have, released or the admin's, none held back)
   const live = await liveTimer();                                // every live game's clock: 5 minutes each, +5 s a move, no options (December 2026)
   const Q = daily ? { mode: 'daily', chaos: false, timer: SOC.DAILY_TIMER } : friend ? { mode: 'friend', chaos: !!friend.setup.chaos, timer: testHeld(friend.setup) ? testRoomTimer(friend.setup, !!friend.admin, live) : live } : Object.assign({}, R.QUEUES[key], R.QUEUES[key] && !R.QUEUES[key].chaos ? { timer: live } : {}), t = now();   // (the clock: a code, core/timer.js timerSpec)
   const rng = seedRng();
   await runConfigNow();
-  const rel = await releasesNow();
+  const humans = [X, O].filter(p => !(bot && p.uid === bot.uid)).map(p => p.uid);
+  const [rel, skip] = await Promise.all([releasesNow(), Q.chaos ? null : wordsLately(humans)]);
   const seat = p => Object.assign({ uid: p.uid, name: p.e.name, record: p.e.rec || { wins: 0, losses: 0, draws: 0 } }, p.e.bot ? { bot: true } : {}, daily && p.account === false ? { guest: true } : {}, R.RATINGS_ENABLED ? { rating: p.e.rating } : {});   // the record for the players' intro
   const players = { X: seat(X), O: seat(O) };
   const on = g => !friend || !friend.setup.games || friend.setup.games[g] !== false;   // (a room: the games its host left on)
   const clients = [X, O].filter(p => !(bot && p.uid === bot.uid)).map(p => p.e.client);   // (a bot plays every game)
   const both = types => E.clientTypes(types, clients, rel);    // only games both players' clients have, on for both their platforms (core/client.js)
   const allowed = friend ? both(withVault(E.allowedTypes(rel, !!friend.admin), friend.vault)) : null;   // (a premium chooser's out-of-lineup games too: vaultOf)
-  let rec, node, avail = null;
+  let rec, node, avail = null, dealt = null;
   if (Q.chaos) {                                                  // Super Chaos, run here (core/scgame.js): the released Super Chaos games (every one when both players are admins, or in the admin's room)
     if (friend && !(SC_OK() && (friend.admin || rel.superchaos === true))) return false;   // (Super Chaos not open to this room's host, or off everywhere)
     const admins = !bot && !friend && (await isAdminUser(X.uid)) && (await isAdminUser(O.uid));
@@ -859,9 +870,10 @@ async function makeGame(key, id, X, O, opts) {
     avail = friend ? E.TYPES.filter(g => allowed.includes(g)) : both(E.findMatchTypes(E.releasedTypes(rel)));   // (what this match could have had: the setup's exclusions are the rest of the room's)
     const types = friend ? avail.filter(on) : avail;
     if (!Array.isArray(types) || !types.length) return false;    // (nothing both clients have and may play: no match)
-    rec = E.newOnlineMatch({ names: { X: X.e.name, O: O.e.name }, games: Object.fromEntries(E.TYPES.map(g => [g, types.includes(g)])), timer: Q.timer }, rng, id);   // released games only, whoever is playing
+    rec = E.newOnlineMatch({ names: { X: X.e.name, O: O.e.name }, games: Object.fromEntries(E.TYPES.map(g => [g, types.includes(g)])), timer: Q.timer }, rng, id, 0, skip);   // released games only, whoever is playing
     if (!rec) return false;
     if (!rec.state.squares.every(q => types.includes(q.mini.type)) || !rec.state.games.every(g => types.includes(g))) { logger.error('makeGame', id, 'dealt outside the clients\' games', rec.state.games); return false; }   // (never expected: the deal and every reset stay within the match's list, which is these)
+    dealt = takeDealt(rec);
     E.armClock(rec.state, [], t + MATCH_GRACE_MS);
     const pub = Object.assign({ mode: Q.mode, queue: key, timer: E.turnSecsOf(Q.timer), players, status: 'playing', created: t, updated: t, state: JSON.stringify(rec.state) }, friend && friend.code ? { room: friend.code } : {}, Q.chaos ? {} : { clock: E.timerSpec(Q.timer) });   // (timer: seconds a turn, 0 for none or a match clock, as older apps read it; clock: the code)
     node = { pub, sec: JSON.stringify(rec.secrets), sides: packSides(rec.sides), dl: E.clockDeadline(rec.state.timer) };
@@ -906,6 +918,7 @@ async function makeGame(key, id, X, O, opts) {
       mlogSafe(ML.mmKey(id), [{ t, k: 'start', mode: lmode, queue: friend ? undefined : key, timer: Q.timer, games: rec.state.squares.map(q => q.mini.type).join(' '), bot: bot ? bot.key : undefined, src: 'srv' }],
         Object.assign({ srv: true, mode: lmode, players: { X: { name: X.e.name, uid: X.uid }, O: { name: O.e.name, uid: O.uid } } }, friend && friend.code ? { room: friend.code } : {})),
       row(),
+      wordsDealt(humans, dealt),
       seenNow([X, O].filter(p => (!bot || p.uid !== bot.uid) && (!friend || p.account)).map(p => 'u:' + p.uid), t).catch(e => logger.error('seen', e)),
     ]);
     if (opts && opts.made) Object.assign(opts.made, { state: rec.state, pub: node.pub });   // (the caller's: what was made, without reading it back)
@@ -1435,7 +1448,7 @@ exports.testAlert = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), asyn
 // `step(rec, side, pub)` returns the engine's answer; on success the new record is written, the turn
 // clock started and, if the match is over, the result recorded afterwards.
 async function changeGame(id, uid, step, what) {   // what: the kind of change, for the match's log ('move', 'pick', 'reveal', 'start', 'open', 'timeout', 'resign', 'bot')
-  let out = { ok: false, reason: 'missing' }, over = false, info = null, who = null, end = null, daily = null;
+  let out = { ok: false, reason: 'missing' }, over = false, info = null, who = null, end = null, daily = null, dealt = null, humans = [];
   const res = await db.ref(`games/${id}`).transaction(cur => {
     if (cur === null) { out = { ok: false, reason: 'missing' }; return cur; }   // (a first guess from an empty cache: retried with the real value)
     const pub = cur.pub;
@@ -1452,6 +1465,7 @@ async function changeGame(id, uid, step, what) {   // what: the kind of change, 
     if (r.entries && (r.rec.state.turn !== turn0 || r.rec.state.winner)) E.armClock(r.rec.state, r.entries, t);
     else if (r.rec.state.turn !== turn0 && E.isDaily(r.rec.state.timer)) E.armClock(r.rec.state, [], t);   // (a daily game's turn passed with nothing to play back, a missed turn: the next day starts now)
     E.dailyLapseDone(r.rec.state);                                // (a daily game's attempt in: its lapse goes with the square let go)
+    dealt = takeDealt(r.rec); humans = ['X', 'O'].map(s => pub.players[s]).filter(p => p && p.uid && !p.bot).map(p => p.uid);   // (a reset's new word, Letter Hive's new letters: each player's list, after the write)
     pub.state = JSON.stringify(r.rec.state); cur.sec = JSON.stringify(r.rec.secrets || {});
     if (r.rec.sides) cur.sides = packSides(r.rec.sides);          // (each side's own parts of the race squares: that side alone reads its node)
     pub.updated = t;
@@ -1476,6 +1490,7 @@ async function changeGame(id, uid, step, what) {   // what: the kind of change, 
   } else if (!['stale', 'early', 'missing', 'same'].includes(out.reason) && await rateOk('reject', uid || id, 20)) ev.push({ t, k: 'reject', s: who || undefined, what: lw, why: out.reason, src: 'srv' });   // (stale, early: the server's own timing checks, not a refusal of anyone's move; a loop of bad moves: logged 20 times a minute at most)
   await Promise.all([
     ev.length ? mlogSafe(ML.mmKey(id), ev) : null,
+    res.committed && out.ok ? wordsDealt(humans, dealt) : null,
     res.committed && out.ok && daily && !over ? dailyChanged(id, daily, t).catch(e => logger.error('daily', id, e)) : null,
     res.committed && over ? finishGame(id).catch(e => logger.error('finishGame', id, e)) : null,
     res.committed && out.ok && info && info.entries && !over ? afterBotChange(id, info).catch(e => logger.error('bot plan', id, e)) : null,   // (a game against a bot: its next move)
@@ -2028,6 +2043,8 @@ exports.recordLocal = onCall(CALL, async req => {
     if (v.lost) up[`localStats/${uid}/minis/${t}/lost`] = ServerValue.increment(v.lost);
   }
   if (Object.keys(up).length) await db.ref().update(up);
+  const words = E.readWords(req.data && req.data.words);           // (the words it dealt: an online match skips them too)
+  if (E.anyWords(words)) await wordsDealt([uid], words);
   await psAdd(uid, E.entryOf(h), 'psl');
   await syncProfile(uid);                                         // (the public profile carries the vs Computer record and the stats page now)
   return { ok: true, result: h.result };

@@ -24,7 +24,22 @@ const path = require('path');
 const PICKS = ('continue auction hideout petunia curtain cabinet machine thunder fountain delight phantom rethink foliage although ' +
   'monarch courage minority kitchen archive century dolphin function payment pigment bathroom compute volcanic wildcat ' +
   'thimble chimney mixture rainbow younger journal formula vampire graphic drawing climber poultry poverty wrinkle banquet ' +
-  'joyride country harmony network novelty liberty empathy carnival factory midnight blanket product butcher trilogy wealthy').split(' ');
+  'joyride country harmony network novelty liberty empathy carnival factory midnight blanket product butcher trilogy wealthy ' +
+  // (December 2026: 146 more, so a set of letters comes round rarely; add to the end only, a square holds its puzzles by number)
+  'anything working whatever brought alright company changed anywhere holding complete following challenge ' +
+  'heading telephone uniform kingdom growling heavily counting confirm identify chairman ' +
+  'worrying chamber fighter paperwork contrary promotion laughed infected faithful believing ' +
+  'blocked convenient healing ambition nickname balcony integrity achieved heavenly bathing ' +
+  'hometown profound graveyard coverage pyramid tougher contempt locking civilized plumber collective ' +
+  'feedback lacking forming combine comeback countdown headline exploit brighter remotely paycheck wormhole ' +
+  'hacking chopping burying haunting voyager coaching borrowing doughnut pollution uncover forgiving ' +
+  'twinkle whacked pavement alphabet rightly mythology luncheon multiply youthful alimony portfolio ' +
+  'turmoil thicker blooming avalanche phenomena backbone frontal brownie footprint pickled frantic ' +
+  'leftover makeover downfall newcomer voltage bouncer warlock outright wartime baloney ' +
+  'midtown outward nightly communal minefield inhaler diligence hyacinth mobility checkout critique ' +
+  'eloquent workmen chowder haywire conveyor voucher converge thyroid microfilm workload farmland ' +
+  'hideaway hangout gearbox childlike auditor populace embankment acronym ' +
+  'compile floorboard roadkill dormitory quotation lightweight benevolent tackled').split(' ');
 const LO = 36, HI = 66, WANT = 48, TOTAL = 200, MAXLEN = 15, RARE = 'jqxz', EVERYDAY = 15, EVERYDAY_PTS = 60;
 // The everyday words among the puzzles' words, marked by hand (the rest of ENABLE's are fair to enter but few would
 // think of them: "ketene", "kabab"): the computer leans to these, so what it finds looks like what a person would
@@ -79,7 +94,86 @@ const COMMON = new Set((
   'continue continuation convivial currency delighted didactic eightieth eminence emitting fountain function henchman henchmen hierarch highchair ' +
   'highlight highlighted hitchhike honorary imbecile imminent impinging infatuation initiation intonation intuition kitchenette lethally lollipop ' +
   'mechanic midnight minority monotony motorboat notation nonunion nonevent novelette recurrence recurrent reprieve tactical taciturn teakettle tempting ' +
-  'tenement terribly tethered thinning thundered tinkerer unbeaten unheeded untether unitarian velveteen volcanic windward workweek wringing'
+  'tenement terribly tethered thinning thundered tinkerer unbeaten unheeded untether unitarian velveteen volcanic windward workweek wringing ' +
+  // (the December 2026 puzzles')
+  'aboard abroad accompany achieved aching acne acronym added ' +
+  'advice affair afford afloat ahead aided aircraft airtight airway alarm alimony alive ' +
+  'allow alpha alphabet alright ambition anew anomaly anyone anything anyway anywhere area armchair arrow ' +
+  'artifact arty athlete attach attack attacked attempt audio audit auditor avalanche average await awake ' +
+  'aware awkward baboon baby back backbone backed bacon baggage baked balcony bald ' +
+  'ballad baloney barber bare barrage bath bathe bathing baton beach beacon beam bear became ' +
+  'become beeper beggar believe believing bellboy benevolent birth birthright blob block ' +
+  'blocked blood bloom blooming blot board boat boatman boil bold bolt bombing bone bonnet bony book booked ' +
+  'booming boon boot booth bore borrow borrowing both bought bounce bouncer boxer brag breach brew brewer ' +
+  'bright brighter broad broth brought brow brown brownie bugging buggy bump bumper ' +
+  'burn burner burning burp bury burying buying cake calm came cameo camp cane canine cannon canoe canon canopy ' +
+  'canyon carve carver catch catchy cave caved ceiling cello cement chad chairman challenge chamber chang ' +
+  'change changed changing channel chant chap charmer chat chatty cheap checked checkout chew ' +
+  'chewed childlike chitchat choke chop chopping chore chow chowder chute cinema civilized clam clay ' +
+  'click clicked clicking cling clinic clipped clock clockwork clone clot clue coaching coal collar collect ' +
+  'collective colony color column comb combine combo come comeback comer comet comic comma comment commerce ' +
+  'common commoner communal company compel competent compile complete component conceive concept conduct cone ' +
+  'confirm conform connect contempt content continuing contrary convene convenience convenient convent ' +
+  'convention converge convey conveyor convict conviction convince convoy cook cookbook cooked cooking cool ' +
+  'copy coral core corral couch countdown counting couple cover coverage covet crack crawl crayon ' +
+  'creek crew cricket critique croak crook crouch crow crowd crowded crowder cuckoo cunning curve cutting damp ' +
+  'dark data dead deaf decade decaf deceive deceived decide decided deciding deck decked ' +
+  'decline declined declining defect defence defend defended define defined definite device dice ' +
+  'died diligence dingo dirt dirty dive dived divide divided dock docked doing dollar dominion donor ' +
+  'donut doom dormitory dough doughnut down downfall download downtown drama drew drool dugout dyed ' +
+  'ebony echelon echo economic effect efficient egghead either elect elective elevate eleven elope eloquent ' +
+  'embankment energy entirety entry envoy envy epic eternity etiquette even evening evenly evergreen ' +
+  'everyday everyone evict eviction evil evoke evolve exile exit exploit eyeball facade faced fade faded faint ' +
+  'fair faith faithful faked fanatic farmland fatal fault feed feedback feel feet feline fell fence fever ' +
+  'fiddle field fifteen fifty fight fighter filed filing filled filling film find fine finite firefighter ' +
+  'firing firm fitted flat flaw fling flirt float flogging flood floorboard flow flowing flown fold ' +
+  'follow following folly fond food fooling foolproof footprint forever forgiving forming fort found fowl ' +
+  'frantic frat freight fright frog frolic front frontal garbage gave gearbox gift give given ' +
+  'giving gloom gloomy glove glow glowing gold golf golfing good govern governor grab grave ' +
+  'graveyard gravy greet grey grim grinning grooming groove groovy grove grow growing growl growling grown grub ' +
+  'grubby gunny habit habitat hack hacked hacking hailed hailing hairline hairy half hall halt hammer hand ' +
+  'handed handing handle handled hang hanged hanging hangout harem hatch hate hating haul hauled haunt haunting ' +
+  'haven haywire head headache headed heading headline headway heal healed healer healing health heap heat ' +
+  'heath heaven heavenly heavily heavy hello helm help hero hidden hideaway higher highly ' +
+  'hiking hilly hind hinge hint hitch hitchhiker hitter hobo holding hole holler hollow holly holy home ' +
+  'hometown hone hope hoping hopping hotel hotter hour hover howl huddle huddled huge hugged hugging ' +
+  'hull hunting hyacinth iced iceman icing idea identified identify ignoring import imprint incentive inclined ' +
+  'income inconvenience inconvenient indigo inefficient infant infect infected infinite inform informing ' +
+  'inhabit inhale inhaled inhaler inhaling integrity invent invention invite invoice ironic ironing irony itch ' +
+  'itchy kayak kicked kicker kicking kidding kill killed killing kilo kilt kind king kingdom knack knock ' +
+  'knocking knowing koala lack lacked lacking land lark laughed lawn layman leaked leave leech ' +
+  'leftover leper lethal level lever licked lifeline lighting lightly lightning lightweight like liked liking ' +
+  'limbo link linking live lived living llama load lobby local locally lock locked locking lodging lofty lone ' +
+  'lonely look looked looking loom looming loony loophole lore lottery love lover lowdown lower loyal lump ' +
+  'lumpy luncheon madman maid mainly makeover mall mammal mane manly manual mate mayday mean meant meat mellow ' +
+  'memo memory menace mere merely merry microfilm midday midlife midtown million mind minefield mingling ' +
+  'minimum mobility mole moly moment momento mood more moreover morn morning morrow mourn move mower muffin ' +
+  'multiply myriad mythology name navel navy negligence neighing neon nerve never newborn newcomer ' +
+  'nickname nifty nightly ninety ninth noble nodding nominee none notary novel novice null nylon obey ' +
+  'obtain ocean oddball oily oink olive omen once only opal option origin other outdoor outgoing ' +
+  'outing outlet outright outward oven overrun owed owner owning pace pack paperwork path pavement ' +
+  'paycheck peace peach peachy peak pebble peck peel peer people pepper perm petite phenomena phenomenon phone ' +
+  'phoning photo pick picked pickle pickled piece pile pill pilot pinch pinching pinpoint pint ' +
+  'pipe pixie plum plumber plume plump point pole police polite ' +
+  'pollution poncho populace portfolio portion potion pound power prep primary print ' +
+  'prior profit profound prom promotion pronto proof proportion pull pulp pupil pure purple pyramid quiet ' +
+  'quieter quit quite quitter quota quotation quote rack radar radiator radio raft railroad ramp rare rear ' +
+  'rebirth recover recovery recruit recruiter redwood reel regret remotely remove remover ' +
+  'renounce require revenge revenue revolt revolve revolver rewrite riff right rightly ring ringing riot ' +
+  'road roadkill robber robe rock role roll roller rooftop root rotary rotor rough ' +
+  'rougher round roundup rowing rubbing ruining rumor running tack tackle tackled tail talked tall tame tarot ' +
+  'team teammate telephone textile than that thaw their thicker thin third thirty thorough threw through ' +
+  'throughout thyroid tiara ticker tidy tiger tighter tightly timid tinkle tinny tiny tiptoe toad together toil ' +
+  'toilet tomboy touch tougher tour toward town traffic trait traitor tray trigger trio trip troll trolley ' +
+  'trot trough trying tuck tulip tummy tumor tuning tunnel turmoil tutor tweet twilight twinkle twitter ' +
+  'tying tyranny tyrant unborn uncle uncommon uncover uneven uniform uniting until upon upper utility valet ' +
+  'valley valve vane vary veggie veil venue verge vibe vice vigil vile vine violet vivid voice voltage vouch ' +
+  'voucher voyage voyager wade wait waiter wake walk wall wallow warlock warm warmer warp warren wart wartime ' +
+  'wary water wave weak weaker wear weary weather weave weaver wedded weed weep weigh weight went wetter ' +
+  'whacked what whatever wheat wheel wheeler when where wherever whether whew while white whole wide ' +
+  'wiggling willing willow window winking with wolf women wood woodland wool word ' +
+  'wore working workload workmen worm wormhole worn worry worrying wound wrap wrapper wreath write writer wrong ' +
+  'yacht yawn year youth youthful yummy'
 ).split(' '));
 
 const src = process.argv[2];
@@ -89,7 +183,7 @@ if (!src || !fs.existsSync(src)) { console.error('usage: node scripts/make-hive-
   const bad = new Set(BADWORDS.concat(BAD_EXTRA, BAD_EXTRA_TOKENS).map(w => String(w).toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean));
   // roots no word of the list may start with, and the ordinary words they would take (as scripts/make-wtiles-words.js)
   const ROOTS = ['nigg', 'nigr', 'fuck', 'cunt', 'shit', 'fagg', 'fagot', 'twat', 'whore', 'slut', 'kike', 'dyke', 'wank', 'jizz', 'bitch', 'bastard', 'retard', 'chink', 'gook', 'wetback', 'piss', 'dildo', 'orgasm', 'penis', 'vagin', 'pussy', 'cocksuck', 'porn', 'rapist', 'tranny', 'spic', 'coon', 'darkie', 'negro', 'beaner', 'nazi'];
-  const KEEP = new Set(['niggle', 'niggled', 'niggler', 'niggles', 'spica', 'spicae', 'spicas', 'spicate', 'spice', 'spiced', 'spicer', 'spicers', 'spicery', 'spices', 'spicey', 'spicier', 'spicily', 'spicing', 'spicula', 'spicule', 'spicy', 'cooncan', 'coontie', 'negroni', 'beanery']);
+  const KEEP = new Set(['niggle', 'niggled', 'niggler', 'niggles', 'spica', 'spicae', 'spicas', 'spicate', 'spice', 'spiced', 'spicer', 'spicers', 'spicery', 'spices', 'spicey', 'spicier', 'spicily', 'spicing', 'spicula', 'spicule', 'spicy', 'negroni', 'beanery']);
   const shape = new RegExp(`^[a-z]{4,${MAXLEN}}$`);
   const words = [...new Set(fs.readFileSync(src, 'utf8').split(/\r?\n/).map(w => w.trim().toLowerCase())
     .filter(w => shape.test(w) && !w.includes('s') && !bad.has(w) && (KEEP.has(w) || !ROOTS.some(r => w.startsWith(r)))))].sort();

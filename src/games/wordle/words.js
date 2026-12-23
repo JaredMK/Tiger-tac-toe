@@ -31,7 +31,59 @@ strip stuck study stuff style sugar suite sunny super sweet swing sword table ta
 thing think third those three threw throw thumb tiger tight timer tired title toast today token tooth topic total touch tough tower trace track
 trade trail train treat trend trial tribe trick tried truck truly trunk trust truth twice uncle under union unity until upper upset urban usual
 valid value video virus visit vital vivid vocal voice waste watch water weigh weird wheat wheel where which while white whole whose woman women
-world worry worse worst worth would wound write wrong wrote yield young youth`.split(/\s+/).filter(w => !BAD5.has(w.toUpperCase()));
+world worry worse worst worth would wound write wrong wrote yield young youth
+abide acorn adapt adobe adore aglow agony aisle alibi alien align alley alloy aloft aloof aloud alpha altar amaze
+amber amend ample amuse angst anime ankle annex annoy anvil apron aptly aroma arson askew aspen atlas atoll atone
+attic audio audit avert await awful awoke azure bacon badge bagel baggy balmy banjo barge baron basil basin batch
+bathe baton beady beech beefy began beige belly berth bison bland blare bleak bleat bleed blimp blink bliss blitz
+blown bluff blunt blurt blush bogus bored bossy botch boxer brace braid brake brash brass bravo brawl brawn briar
+brine brink briny brisk broil broke brood brook broom broth brunt buddy budge buggy bugle built bulge bulky bumpy
+bunny burly burnt bylaw cacao cache cadet camel cameo canal canny canoe caper carat cargo carol carve cater cease
+cedar cello champ chant chaos cheat chewy chick chili chime chimp chirp chive choke chomp chore chuck chunk churn
+chute cider civic clack clamp clang clank clash clasp cleat cling cloak clone clout clove clown cluck clump clung
+cobra cocoa colon comet comfy comic comma conch condo coral corny couch cough cramp crank crate crave crawl craze
+creak creek creep crepe crept crest crimp croak crock crook crude cruel crumb crush crust crypt cubic curly curry
+curse curvy daddy dairy daisy dandy debit decal decay decor decoy deity delta delve depot derby deter digit dimly
+diner disco ditch ditto diver dizzy dodge doing donor donut dozen drank drape dread dried drier drone drool droop
+drown dryer dummy dusky duvet dwell eagle easel eaten eater ebony eerie eject elate elite elope elude elves email
+ember emcee enact envoy epoxy equip erase erode erupt evade evoke exalt excel exert exile fable facet fairy fauna
+feral ferry fetch fewer fiber filth finch fishy fixer fizzy fjord flair flake flaky flank flare flask flick flier
+fling flint flirt flora floss flown fluff fluke flung flunk flush flute foamy foggy folly forte foyer frail frank
+fraud freak fried frill frisk froth frown froze fudge fungi funky furry fussy fuzzy gamma gaudy gauge gauze gavel
+gecko geese genie genre giddy giver gizmo glade gland glare glaze gleam glide glint glitz gloat gloom gloss gnash
+gnome gooey goofy goose gorge gouge gourd graft grate gravy graze greed grill grime grimy groan groom grout growl
+gruff grump grunt guava guild gully gummy guppy gusto gusty hairy handy haste hasty hatch haunt haven havoc hazel
+heard heave hefty heron hilly hinge hippo hitch hoard hoist holly homey horde hound hover humid hunch husky hutch
+hyena hyper icing igloo inbox inert inlet intro irate irony itchy jazzy jerky jiffy joker jolly joust juicy jumbo
+jumpy juror kayak kebab khaki kiosk kitty knack knead kneel knelt koala krill lanky lapel lapse lasso latch latte
+leafy leaky leant leapt leash ledge lefty lemur lever lilac limbo liner lingo livid llama lodge lofty loser lousy
+lucid lumpy lunar lunge lurch lying lyric macro madam madly magma maize mango manic manor marry marsh mason mauve
+meaty medic melon merge merry messy meter midst mimic mince miner minty mirth misty mixer mocha modem moist molar
+moldy mommy moody moose morph mossy motel motif motto mound mourn mousy mower mucky muddy mulch mummy munch mural
+murky mushy musty muted nacho nanny nasal navel needy nerdy newer nicer niche niece ninja ninth noisy nomad notch
+nudge nutty nylon oasis oddly omega onset optic organ otter ounce outdo oxide ozone panda parka paste patio patty
+peach pecan pedal perch peril perky pesky pesto petal petty phony picky piggy pinch pinto piper pivot pixel pixie
+plaid plank plead pleat pluck plumb plume plump plush poach poise poker polka polyp poppy porch pouch prank prawn
+prism probe prone prong prowl proxy prune puffy pulpy puppy puree purge purse pushy putty quack quail quake query
+quest queue quill quilt quirk quota rainy ramen raven rayon razor recap regal rehab reign relay relic renew repay
+repel rerun reset resin retro reuse revel rhino rhyme rider rinse ripen risen ritzy rival roast robin rodeo rogue
+roomy roost rotor rouse rover rowdy ruler rumba rumor rusty sadly saint salon salsa salty samba sandy sassy satin
+saucy sauna saute savor savvy scalp scaly scant scare scarf scary scoff scold scone scoop scoot scorn scout scowl
+scram scrap screw scrub scuba scuff sedan seize sepia serum setup sever shack shady shaft shaky shame shard shark
+shave shawl shear sheen sheer shiny shone shook shove showy shred shrub shrug shush siege sieve silky siren sixty
+skate skier skimp skull skunk slack slant sleek sleet slept slick slime slimy sling slink slosh sloth slump slung
+slurp slush smash smear smoky snack snail snare snarl sneak sneer sniff snoop snore snort snout snowy snuck soapy
+sober soggy sonar sonic soupy spade spawn spear speck spent spicy spiky spill spiny spire splat spoil spoof spook
+spool spoon spout spree sprig spurt squat squid stale stalk stall stank stark stash steal steer stern stilt sting
+stink stint stole stomp stony stool stoop stork stout stray strum strut stump stung stunk stunt surge sushi swamp
+swarm swear sweat sweep swell swept swift swirl swish swoon swoop swore sworn swung syrup tacky taffy taken tango
+tangy tapir tardy tarot tasty taunt tease teddy tempt tenor tenth thief thigh thorn throb thump tiara tidal timid
+titan tonal tonic torch torso totem towel toxic toxin trait tramp trash tread troll troop trout trove truce truer
+tulip tummy tuner tunic tutor twang tweak tweed tweet twine twirl twist udder ultra uncut undid undue unfit unify
+unite untie unzip usage usher using utter vague valet valor valve vapor vault vegan venom venue verge verse vigil
+villa vinyl viper viral visor vista voter vouch vowel wacky wafer wagon waist waive waltz waver weary weave wedge
+whale wharf whiff whine whirl whisk widen widow width wield wince winch windy wiser wispy witch witty woken woven
+wrath wreck wring wrist yacht yearn yeast yodel yummy zebra zesty`.split(/\s+/).filter(w => !BAD5.has(w.toUpperCase()));
 
 // Every valid 5-letter guess (the standard Five Letters guess list, 14855 words), packed five letters per word.
 export const VALID5 = new Set(`aahedaaliiaapasaarghaartiabacaabaciabackabacsabaftabahtabakaabampabandabaseabashabaskabateabayaabbasabbedabbesabbeyabbotabceeabeamabearabeatabeerabeleabengabersabetsabeysabhorabideabiesabiusabjadabjudabledablerablesabletablowabmhoabnetabodeabohmaboilabomaaboonabordaboreabornabortaboutaboveabramabrayabrimabrinabrisabseyabsitabunaabuneaburaaburnabuseabutsabuzzabyesabysmabyssacaisacaraacariaccasacchaaccoyaccraacedyaceneacerbacersacetaacharachedacherachesacheyachooacidsacidyaciesacingaciniackeeackeracmesacmicacnedacnesacockacoelacoldaconeacornacralacredacresacridacronacrosacrylactasactedactinacton

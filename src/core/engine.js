@@ -109,3 +109,4 @@ export { WHEELS, WHEELS_ALL, wheelsOf, WHEEL_SEGS, SKULL, WHEEL_LIMITS, WHEELT, 
 export { wordleMarks, wordleCandidates, wordleLeft, wordleLimit, VALID5_LIST } from '../games/wordle/rules.js';
 export { WORDS5, VALID5, BAD5 } from '../games/wordle/words.js';
 export { redTimeline, redResult } from '../games/redlight/rules.js';
+export { WORD_KEEP, MATCH_KEEP, readWords, packWords, anyWords, addWords, mergeWords, wordsOf } from './recentwords.js';

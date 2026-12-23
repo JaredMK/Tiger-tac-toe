@@ -152,7 +152,7 @@ test('wordle tactics: guesses stay consistent with the feedback and the last wor
   assert.ok(cand.includes('CRANE'));
   assert.ok(cand.every(x => x.startsWith('CRA') && x.endsWith('E') && x[3] !== 'T'));
   const st = cpuMatch('X', [w, 'ttt']);
-  const mv = L.cpuMove(st, cpuRng());
+  const mv = L.localBest(L.publicMini(w), 'X', cpuRng());        // (its guess in this square: on the board it may well play elsewhere, more words fitting now)
   assert.ok(cand.includes(mv.move), `guess ${mv.move} fits`);
   assert.equal(L.playMove(st, 0, mv.move).ok, true);
   const fresh = L.localBest(L.publicMini(L.newMini('wordle', wordRng(L.WORDS5, 'house'))), 'X', cpuRng());
@@ -362,7 +362,8 @@ test('wordle, race v2: the computer finds its own word from the public view alon
     const avg = {};
     for (const level of ['easy', 'normal', 'hard']) {
       let total = 0;
-      for (let g = 0; g < 30; g++) {
+      const N = level === 'easy' ? 30 : 150;                          // (Normal and Hard are a fifth of a guess apart: enough words to tell)
+      for (let g = 0; g < N; g++) {
         const rng = E.makeRng(`w-ai-${level}-${g}`), m = L.newMini('wordle', rng);
         L.applyMove(m, 'X', notIt(m.tg.X, m.tg.O));                     // X's own guess: it must not help or hinder O
         let r, n = 0;
@@ -377,7 +378,7 @@ test('wordle, race v2: the computer finds its own word from the public view alon
         assert.equal(r.outcome, 'win'); assert.equal(r.winner, undefined, `${level}: its own word found`);
         total += n;
       }
-      avg[level] = total / 30;
+      avg[level] = total / N;
     }
     assert.ok(avg.normal <= 5 && avg.hard <= avg.normal + 0.1, `guesses: ${JSON.stringify(avg)}`);
     const m = L.newMini('wordle', E.makeRng('w-need')); m.tg = { X: 'CRANE', O: 'MOUNT' }; L.applyMove(m, 'O', 'COUNT');
