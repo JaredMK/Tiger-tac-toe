@@ -448,6 +448,14 @@
             "pint-cut-short-counts",
             "pint-misclick-no-try"
           ]
+        },
+        {
+          "id": "your-top-cup",
+          "title": "Top Cup",
+          "steps": "Test play a few squares from Admin, Games, Top Cup. Judge whether covering and moving cups is fun, whether the computer feels fair on Normal, and whether covered cups should stay hidden (its Rules setting can show them).",
+          "covers": [
+            "top-cup-new-game"
+          ]
         }
       ]
     }
@@ -1072,6 +1080,31 @@
             "status": "checked",
             "on": "2026-12-22",
             "how": "A test drops hundreds of the computer's pins in both modes and at every level and holds each to land the map draws; 150 first guesses looked at on a map; the map looked at on a 390x844 screen."
+          }
+        },
+        {
+          "id": "top-cup-new-game",
+          "title": "New game: Top Cup",
+          "steps": [
+            "In Admin, Games, Top Cup, tap Test play. Tap a cup in your tray, then a spot: it goes on an empty spot or over any smaller cup, yours or the computer's.",
+            "Tap one of your cups already on the board, then a spot: it moves there and whatever it was covering shows again.",
+            "Three of your cups on top in a row wins the square. Lifting a cup off three of the computer's hands it the square.",
+            "Only the top cup of a spot is drawn, so you have to remember what is underneath. Turn on Show covered cups in its settings and Test play: the covered ones show small in the corner.",
+            "Judge the look: stacking cups in the players' colours with their drawn marks, on its own table."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "top-cup-fairness",
+          "title": "Top Cup: balance and fit",
+          "steps": [
+            "Nothing to do: measured by simulation and in a browser."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "3,000 computer squares at Normal: about 5 turns each, first mover 50%, no draws; Hard beats Normal and Normal beats Easy about 70%. Rules, screen and sound tests pass; played in Chromium at 360x640 with no page errors."
           }
         }
       ]

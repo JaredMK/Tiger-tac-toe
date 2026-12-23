@@ -264,3 +264,4 @@ Format: `YYYY-MM-DD | commit | what changed (and how to test it) | needs iOS bui
 - 2026-12-22 | (this commit) | Drop a Pin: the computer's pins are always on land people live on (land.js LAND, SPECKS; ai.js landAt), small islands drawn on the map. Check item drop-a-pin-computer-on-land | yes
 - 2026-12-22 | (this commit) | Croc Bite: the bottom jaw stays level with the ground, only the top jaw opens (Jared). Check item croc-bite-level-jaw | yes
 - 2026-12-23 | (this commit) | Release checklist: the short list is what 1.46 needs; games not in production's rotation moved to a last "later" group, shown but not counted. New entries: live update keys, App Store Connect, production build | no
+- 2026-12-23 | (this commit) | New mini-game Top Cup (`topcup`, Admin only): three in a row with cups of three sizes that cover smaller ones and can be moved; CLIENT_VERSION 1.60.0. Check items top-cup-new-game, top-cup-fairness | yes
