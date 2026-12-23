@@ -447,9 +447,11 @@
         {
           "id": "your-hippo-lunge",
           "title": "Hippo Gobble",
-          "steps": "Test play it from its admin page. Tap when food drifts in front of the hippo. Judge whether the lunge feels right and the lane is wide enough.",
+          "steps": "Test play it from its admin page. Tap when food drifts in front of the hippo. Judge whether the lunge feels right and the lane is wide enough. Both score bars fill with stripes as you eat. Then turn on Biting the other mark counts as a piece eaten for the other player and see if you like it.",
           "covers": [
-            "hippo-straight-lunge"
+            "hippo-straight-lunge",
+            "hippo-gift-setting",
+            "hippo-live-score-bars"
           ]
         },
         {
@@ -1067,6 +1069,27 @@
             "on": "2026-12-22",
             "how": "Played 600 squares at each computer level with no first-kick win by either player, searched 160 positions a level for a scoring first kick and found none, and looked at the boards in the game."
           }
+        },
+        {
+          "id": "hippo-gift-setting",
+          "title": "Hippo Gobble: the other color counts for the other player",
+          "steps": [
+            "In Admin, Games, Hippo Gobble, under Rules, set Biting the other mark counts as a piece eaten for the other player to on, then tap Test play.",
+            "Bite a piece of the other color: it leaves the pond, a +1 in their color shows and their score goes up.",
+            "Feed them their last piece: your round ends and they win the square.",
+            "Set it back to off: their score never moves on your turn."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "hippo-live-score-bars",
+          "title": "Hippo Gobble: score bars fill as you eat",
+          "steps": [
+            "In Test play, tap Go and eat: your bar and number go up with every bite, striped, and go down when a piece is put back.",
+            "When the round is over the stripes turn solid.",
+            "The computer's round shows the same on its bar."
+          ],
+          "who": "you"
         },
         {
           "id": "hippo-straight-lunge",

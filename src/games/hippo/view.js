@@ -4,11 +4,13 @@
 // dashed: leave them). The hippo is an original drawing in the mover's colour and it never leaves its bank: its body
 // sits in the mud, and a tap shoots its head straight out on its neck, jaws wide, to snap shut on everything right in
 // front of it (the lane it eats flashes, so what was caught is plain); then it draws back. Food eaten is a gulp, a splash and a
-// +1; the other mark bitten is a YUCK! (its eyes crossed out, green about the gills) and the piece put back pops out
+// +1 (with the `gift` setting the other mark's too, a +1 in the other player's colour); the other mark bitten is a YUCK! (its eyes crossed out, green about the gills) and the piece put back pops out
 // of its mouth with a -1. A faint lane in front of it shows what a lunge takes: its head is as wide as the lane.
 // This phone's round is live from Go (ui/round.js), stepped with the engine's own simulation (rules.js: fixed steps,
 // each lunge logged at its step), so it goes in as its inputs and the server plays them through again: a tap anywhere
 // on the game is only the moment the hippo lunges, always straight ahead.
+// The tallies count live as a round plays, this phone's or a replay's: what the round has won so far is striped beyond the
+// solid fill (the page's pending look, ui/progress.js) and turns solid as the round goes on the record (tallyTo).
 // Someone else's round plays here from its inputs, step for step and twice as fast, then its result; the round this
 // phone just played is not replayed to it.
 import { HIP, hippoBefore, hippoCfg, hippoLog, hippoMouth, hippoMs, hippoRaw, hippoReady, hippoStart, hippoStep, hippoUnlog } from './rules.js';
@@ -17,7 +19,7 @@ import { haptic } from '../../net/platform.js';
 import { REDUCED, app, state } from '../../ui/app.js';
 import { shownSq } from '../../ui/chaos.js';
 import { fxAt } from '../../ui/fx.js';
-import { lateAt } from '../../ui/progress.js';
+import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
 import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
@@ -42,13 +44,13 @@ function tick(v, d, loud, own) {
     const b = i >= 0 ? sim.balls[i] : null;
     if (kind === 'lunge') { if (loud) SND.play('hpLunge'); if (own) haptic('tap'); continue; }
     if (kind === 'miss') { v.fx.push({ kind: 'snap', x: 0, y: 0, n: sim.n, hit: false }); if (loud) SND.play('hpSnap'); continue; }
-    if (kind !== 'bite' || !yuck) v.fx.push({ kind, x: b.x, y: b.y, n: sim.n, k: b.k });   // (one YUCK! a bite, however many of the other mark were in it)
+    if (kind !== 'bite' || !yuck) v.fx.push({ kind: kind === 'give' ? 'eat' : kind, x: b.x, y: b.y, n: sim.n, k: b.k });   // (one YUCK! a bite, however many of the other mark were in it)
     if (kind === 'eat') { v.gulpN = sim.n; if (!ate++) { v.fx.push({ kind: 'snap', x: 0, y: 0, n: sim.n, hit: true }); if (loud) SND.play('hpChomp', { rate: 0.9 + Math.min(12, sim.got) * 0.035 }); if (own) haptic('medium'); } }
     else if (kind === 'bite') { if (!yuck++) { v.biteN = sim.n; if (!ate) v.fx.push({ kind: 'snap', x: 0, y: 0, n: sim.n, hit: true }); if (loud) SND.play('hpYuck'); if (own) haptic('error'); } }
-    else if (loud) SND.play('hpSpit');
+    else if (kind === 'spit' && loud) SND.play('hpSpit');
   }
   if (v.fx.length > 40) v.fx.splice(0, v.fx.length - 40);
-  if (sim.end && v.endN == null) { v.endN = sim.n; if (sim.end === 'won') { if (loud) SND.play('hpClear'); if (own) haptic('success'); } else if (sim.end === 'time' && loud) SND.play('thud'); }
+  if (sim.end && v.endN == null) { v.endN = sim.n; if (sim.end === 'won') { if (loud) SND.play('hpClear'); if (own) haptic('success'); } else if (sim.end === 'gift') { if (loud) SND.play('buzz'); if (own) haptic('error'); } else if (sim.end === 'time' && loud) SND.play('thud'); }
 }
 const round = makeRound('hippo', {
   mine: () => !!src && src.mine,
@@ -194,16 +196,14 @@ function scene(c, W, H, P, sim, frac, v, now) {
     const x = f.x * k, y = f.y * k, e = tt / HIPV.splash, fc = (f.k === 0 ? by : q) === 'O' ? P.O : P.X;
     if (f.kind === 'eat') {
       if (e < 1) { c.fillStyle = `rgba(255,255,255,${(0.9 * (1 - e)).toFixed(2)})`; for (let s = 0; s < 6; s++) { const an = s * 1.05 + f.n; c.beginPath(); c.arc(x + Math.cos(an) * (4 + e * 9) * u, y + Math.sin(an) * (4 + e * 9) * u - Math.sin(e * Math.PI) * 2 * u, (1.1 - e * 0.6) * u, 0, 7); c.fill(); } }
-      const g = tt / HIPV.word; word(c, u, P, '+1', x, y - (5 + g * 9) * u, fc, Math.max(0, 1 - g * g));
+      const g = tt / HIPV.word; word(c, u, P, '+1', f.k === 1 ? Math.min(W - 5 * u, x + 19 * u) : x, y - (5 + g * 9) * u, fc, Math.max(0, 1 - g * g));
     } else if (f.kind === 'bite') burst(c, u, Math.max(17 * u, Math.min(W - 17 * u, x)), Math.max(12 * u, y - 10 * u), REDUCED ? 0.4 : tt / HIPV.word, '#fff', P, 'YUCK!');
     else if (f.kind === 'spit') { if (e < 1) { c.strokeStyle = `rgba(255,255,255,${(0.8 * (1 - e)).toFixed(2)})`; c.lineWidth = Math.max(1.5, 0.6 * u); c.beginPath(); c.arc(x, y, (4 + e * 8) * u, 0, 7); c.stroke(); } const g = tt / HIPV.word; word(c, u, P, '-1', x, y + (7 + g * 6) * u, '#fff', Math.max(0, 1 - g * g)); }
   }
   if (sim.end && v && v.endN != null && sim.end !== 'stop') {        // how it ended, over the pond
     const e = Math.min(1, (v.endAtMs != null ? now - v.endAtMs : 0) / 650);
-    burst(c, u, W / 2, 46 * u, REDUCED ? 0.4 : e * 0.74, sim.end === 'won' ? col : '#fff', P, sim.end === 'won' ? 'ALL GONE!' : 'TIME!');
+    burst(c, u, W / 2, 46 * u, REDUCED ? 0.4 : e * 0.74, sim.end === 'won' ? col : sim.end === 'gift' ? (q === 'O' ? P.O : P.X) : '#fff', P, sim.end === 'won' ? 'ALL GONE!' : sim.end === 'gift' ? 'OOPS!' : 'TIME!');
   }
-  c.font = `400 ${Math.round(7.4 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.6 * u; c.strokeStyle = P.ink; c.fillStyle = col;   // the count: eaten of all
-  const txt = `${sim.ate}/${cfg.balls}`; c.strokeText(txt, 3.4 * u, 9.4 * u); c.fillText(txt, 3.4 * u, 9.4 * u);
 }
 // Someone else's round, ready to play from its inputs.
 function repOf(f) {
@@ -220,6 +220,25 @@ function repTo(rep, T, now) {                                       // the repla
   if (rep.sim.end && rep.endAtMs == null) rep.endAtMs = now;
 }
 export function hippoPre(f, zoom) { return f && f.hg && f.hg.steps > 0 && !f.timeout && !REDUCED && !isOwn(f, zoom) ? HIP.pre + hippoMs(f.hg) + (HIP.end[f.hg.end] || 0) : 0; }
+// The tallies through a round: each player's solid fill up to `base` (what is on the record; less when banked pieces have
+// gone back in the pond), the round's own pieces striped beyond it, and the number, written straight onto the page (the
+// page is not redrawn while a round plays). done: the round is over, all of it solid.
+const share = (n, goal) => (100 * Math.max(0, Math.min(1, n / Math.max(1, goal)))).toFixed(1) + '%';
+export const hippoStripe = (base, now, goal) => `--pl:${share(Math.min(base, now), goal)};--pw:${share(Math.max(0, now - base), goal)}`;
+const roundTal = (p, o, goal, base, now) => arcTally(p, o, `<span class="wtal hgbtal">${gaugeBar({ goal, now: Math.min(base, now) }).replace('</i></span>', `</i><u class="wpend" style="${hippoStripe(base, now, goal)}"></u></span>`)}<span class="npts"><b>${now}</b><small>/${goal}</small></span></span>`);
+function tallyTo(sim, done) {
+  if (typeof document === 'undefined' || !document.querySelector) return;
+  for (const [p, base, n] of [[sim.p, sim.from, sim.ate], [other(sim.p), sim.theirs0, sim.theirs]]) {
+    const el = document.querySelector(`.g-hgb .ctal.${p} .hgbtal`), k = `${n}:${done ? 1 : 0}`;
+    if (!el || el.hgk === k) continue;
+    el.hgk = k;
+    const i = el.querySelector('.wbar i'), u = el.querySelector('.wbar u'), b = el.querySelector('.npts b'), solid = done ? n : Math.min(base, n);
+    if (i) i.style.setProperty('--w1', share(solid, sim.c.balls));
+    if (u) { u.style.setProperty('--pl', share(solid, sim.c.balls)); u.style.setProperty('--pw', share(n - solid, sim.c.balls)); }
+    if (b && b.textContent !== String(n)) b.textContent = String(n);
+  }
+}
+const outroOn = (a, zoom, mini) => (outro && outro.sq === zoom && (a ? isOwn(a, zoom) : mineKey && mini.n[mineKey.p] === mineKey.try) ? outro : null);   // this phone's round, just played: until its result has shown
 const go = stage('canvas.hgbcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
@@ -228,29 +247,36 @@ const go = stage('canvas.hgbcv', (c, W, H, now) => {
   if (L) {                                                          // this phone's round
     const ms = now - L.t0; if (L.sim.end && L.endAtMs == null) L.endAtMs = now;
     scene(c, W, H, P, L.sim, ms * HIP.hz / 1000 - Math.floor(ms * HIP.hz / 1000), L, now);
-    drawTimeBar(c, W, H, 1 - L.sim.n / L.sim.max, P);
+    drawTimeBar(c, W, H, 1 - L.sim.n / L.sim.max, P); tallyTo(L.sim);
     return true;
   }
   const a = src.a, pre = a ? hippoPre(a, src.zoom) : 0, start = a ? fxAt('move', a) : null;
   if (pre && start != null) {                                       // someone else's round, as it played
     const rep = repOf(a);
-    if (rep) { const e = Math.max(0, now - start - HIP.pre), T = Math.min(e, rep.ms) * rep.speed / 1000; repTo(rep, T, now); scene(c, W, H, P, rep.sim, rep.sim.end ? 0 : T * HIP.hz - Math.floor(T * HIP.hz), rep, now); drawTimeBar(c, W, H, 1 - rep.sim.n / rep.sim.max, P); return e < pre + 1200; }
+    if (rep) { const e = Math.max(0, now - start - HIP.pre), T = Math.min(e, rep.ms) * rep.speed / 1000; repTo(rep, T, now); scene(c, W, H, P, rep.sim, rep.sim.end ? 0 : T * HIP.hz - Math.floor(T * HIP.hz), rep, now); drawTimeBar(c, W, H, 1 - rep.sim.n / rep.sim.max, P); tallyTo(rep.sim, now - start >= pre); return e < pre + 1200; }
   }
-  const O = outro && outro.sq === src.zoom && (a ? isOwn(a, src.zoom) : mineKey && src.mini.n[mineKey.p] === mineKey.try) ? outro : null;
+  const O = outroOn(a, src.zoom, src.mini);
   if (O) { scene(c, W, H, P, O.L.sim, 0, O.L, now); return now - (O.L.endAtMs || now) < 900; }   // this phone's own, just played: its last moment while it goes in and its result shows
   scene(c, W, H, P, hippoStart(src.mini, src.by), 0, null, now);    // at rest: the pond of the player on the move, as their next round will find it
   return false;
 });
 function words(l) {
   if (l.end === 'won') return 'All gone!';
-  const net = l.to - l.from;
+  const net = l.to - l.from, gave = (l.oa || 0) - (l.ob || 0);
+  if (l.end === 'gift') return 'You fed them their last one!';
+  if (gave) return `${l.got ? `Ate ${l.got}` : 'None eaten'} · gave ${gave}${l.spat ? ` · ${l.spat} put back` : ''}`;
   return `${l.got ? `Ate ${l.got}` : 'Nothing eaten'}${l.spat ? ` · ${l.spat} put back` : l.bites ? ` · ${l.bites} wrong` : ''}${l.spat && net !== l.got ? ` · ${net > 0 ? '+' : ''}${net}` : ''}`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   hook();
   const c = hippoCfg(mini), s = a && a.hg ? a.hg : null, o = { view, locked, turn }, on = round.on(state.zoom), own = !!s && isOwn(a, state.zoom), pre = s ? hippoPre(a, state.zoom) : 0;
   const rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest, by = s ? s.by : turn, mine = !view && !s && !locked && !d;
-  const tal = p => ptsTally(p, o, c.balls, mini.ate[p], s && s.by === p ? s.from : null, pre + 150);
+  const sent = !s && !on ? outroOn(null, state.zoom, mini) : null, sim = on ? round.live.sim : sent ? sent.L.sim : null, was = p => (!s ? null : s.by === p ? s.from : s.ob);   // sent: this phone's round is on its way to the record: its stripes stand until it lands
+  const tal = p => {
+    if (sim) return roundTal(p, o, c.balls, p === sim.p ? sim.from : sim.theirs0, p === sim.p ? sim.ate : sim.theirs);
+    if (pre && repOf(a)) return roundTal(p, o, c.balls, was(p) == null ? mini.ate[p] : was(p), was(p) == null ? mini.ate[p] : was(p));   // a replay: counted on by the frame loop
+    return ptsTally(p, o, c.balls, mini.ate[p], own ? null : was(p), 150);
+  };
   const ok = l && l.to > l.from;
   const wait = !l && mini.final && !on ? `<b class="${mini.final.by}">${mini.final.by}</b> ate them all · one round to answer` : '';
   const line = s ? `<p ${lateAt('hgbline ' + (ok ? 'ok' : 'no'), pre)} role="status">${words(s)}</p>` : `<p class="hgbline${l && !on ? (ok ? ' ok' : ' no') : ''}">${l && !on ? words(l) : wait}</p>`;
@@ -266,7 +292,7 @@ export function miniature(mini, final) {
   const art = '<svg class="thgb" viewBox="0 0 60 44" aria-hidden="true"><rect class="thgbw" x="1" y="1" width="58" height="42" rx="9"/><path class="thgbr" d="M7 9q4-2.500 8 0M44 22q4-2.500 8 0"/><path class="thgbm" d="M2 36q7-3 14 0t14 0 14 0 14 0v2a5 5 0 0 1-5 5h-46a5 5 0 0 1-5-5z"/><ellipse class="thgbb" cx="30" cy="41" rx="13" ry="6.500"/><circle class="thgbb" cx="23.800" cy="30.500" r="2.300"/><circle class="thgbb" cx="36.200" cy="30.500" r="2.300"/><ellipse class="thgbb" cx="30" cy="28.500" rx="7.500" ry="7"/><ellipse class="thgbs" cx="30" cy="21.500" rx="8.200" ry="6.400"/><circle class="thgbe" cx="25.800" cy="27.500" r="1.900"/><circle class="thgbe" cx="34.200" cy="27.500" r="1.900"/><circle class="thgbn" cx="27.300" cy="18.600" r=".9"/><circle class="thgbn" cx="32.700" cy="18.600" r=".9"/><circle class="thgbx" cx="12" cy="18" r="5"/><path class="thgbk" d="M10 16l4 4M14 16l-4 4"/><circle class="thgbo" cx="48.500" cy="11.500" r="5"/><circle class="thgbk" cx="48.500" cy="11.500" r="2"/></svg>';
   return thumbArt(art, barRows(mini.ate, c.balls), 'thgbw2 col', `Hippo Gobble: X has eaten ${mini.ate.X}, O ${mini.ate.O} of ${c.balls} pieces`);
 }
-export function moveText(f, who) { const s = f.hg; return !s ? `${who} played a round` : s.end === 'won' ? `${who} ate the last of their pieces` : `${who} ate ${s.got}${s.spat ? ` and had ${s.spat} put back` : ''}`; }
+export function moveText(f, who) { const s = f.hg; return !s ? `${who} played a round` : s.end === 'won' ? `${who} ate the last of their pieces` : s.end === 'gift' ? `${who} fed the other player their last piece` : `${who} ate ${s.got}${s.spat ? ` and had ${s.spat} put back` : ''}`; }
 // Someone else's round, as it replays: each lunge, meal and wrong bite at its moment (from the inputs), its end, then
 // the result. This phone's own sounded as it was played.
 export function sounds(f, add, won, mini, last) {
@@ -280,9 +306,9 @@ export function sounds(f, add, won, mini, last) {
       hippoStep(sim, d);
       let ate = 0;
       let yuck = 0;
-      for (const [kind] of sim.ev) { if (n++ > 70) break; if (kind === 'eat') { ++got; if (!ate++) add('hpChomp', at(sim.n), 0.9 + Math.min(12, got) * 0.035); } else if (kind === 'bite' && yuck++) continue; else add(kind === 'lunge' ? 'hpLunge' : kind === 'miss' ? 'hpSnap' : kind === 'bite' ? 'hpYuck' : 'hpSpit', at(sim.n)); }
+      for (const [kind] of sim.ev) { if (n++ > 70) break; if (kind === 'give') continue; if (kind === 'eat') { ++got; if (!ate++) add('hpChomp', at(sim.n), 0.9 + Math.min(12, got) * 0.035); } else if (kind === 'bite' && yuck++) continue; else add(kind === 'lunge' ? 'hpLunge' : kind === 'miss' ? 'hpSnap' : kind === 'bite' ? 'hpYuck' : 'hpSpit', at(sim.n)); }
     }
-    if (s.end === 'won') add('hpClear', HIP.pre + rep.ms);
+    if (s.end === 'won') add('hpClear', HIP.pre + rep.ms); else if (s.end === 'gift') add('buzz', HIP.pre + rep.ms);
   }
   add(s.to > s.from ? 'ding' : 'thud', pre + 250);
 }

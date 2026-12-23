@@ -21,15 +21,15 @@ const quiet = (m, p) => { const sim = R.hippoStart(m, p); for (const b of sim.ba
 const lunge = (sim, v) => { const ev = []; R.hippoStep(sim, v); ev.push(...sim.ev); for (let k = 1; k < sim.out; k++) { R.hippoStep(sim, null); ev.push(...sim.ev); } return ev; };
 const rest = sim => { while (!R.hippoReady(sim) && !sim.end) R.hippoStep(sim, null); };
 
-test('hippo: Admin only, skill, a race, real time, a 60 s turn, 1.59.0; its settings; v 3, and a square from before is dealt again', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.realTime, M.turnSecs, M.format], ['admin', 'skill', '1.59.0', false, false, true, 60, 'race']);
+test('hippo: Admin only, skill, a race, real time, a 60 s turn, 1.61.0; its settings; v 3, and a square from before is dealt again', () => {
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.realTime, M.turnSecs, M.format], ['admin', 'skill', '1.61.0', false, false, true, 60, 'race']);
   assert.equal(M.info.name, 'Hippo Gobble'); assert.equal(M.explainer.name, 'Hippo Gobble');
   assert.ok(E.TYPES.includes('hippo') && E.TEST_TYPES.includes('hippo') && E.TIMED_RUN_TYPES.includes('hippo'));
   assert.ok(!E.FIND_MATCH_HOLD.includes('hippo'), 'the server plays the round through again: not held out of Find Match');
   assert.ok(!M.TUNE.some(f => f.k === 'aim'), 'nothing to aim');
   for (const k of ['secs', 'balls', 'hazards', 'speed', 'reach', 'bite', 'lunge', 'cooldown', 'penalty', 'boards', 'even', 'aiReact', 'aiErr', 'aiCare', 'aiReactHard', 'aiErrEasy']) assert.ok(M.TUNE.some(f => f.k === k), k);
   const def = k => M.TUNE.find(f => f.k === k).def;
-  assert.deepEqual([def('secs'), def('balls'), def('hazards'), def('penalty'), def('boards'), def('even'), def('reach'), def('bite'), def('cooldown')], [8, 12, 6, 1, 'race', 'off', 52, 24, 600]);
+  assert.deepEqual([def('secs'), def('balls'), def('hazards'), def('penalty'), def('gift'), def('boards'), def('even'), def('reach'), def('bite'), def('cooldown')], [8, 12, 6, 1, 'off', 'race', 'off', 52, 24, 600]);
   for (const f of ['rules.js', 'ai.js', 'meta.js', 'view.js']) assert.ok(!/hungry/i.test(fs.readFileSync(path.join(__dirname, '../../src/games/hippo', f), 'utf8')), f);
   const m = mini(1); assert.deepEqual([m.v, m.ate, m.n, m.final], [3, { X: 0, O: 0 }, { X: 0, O: 0 }, null]);
   assert.equal(R.stale(m), false); assert.equal(R.stale({ type: 'hippo', seed: 5, ate: { X: 3, O: 1 }, n: { X: 1, O: 1 }, final: null, last: null }), true, 'the swimming hippo\'s square: dealt again');
@@ -189,4 +189,44 @@ test('hippo: nothing hidden; the inputs ride the move, not the square; the flash
   const before = R.hippoBefore(m, f.hg); assert.deepEqual([before.ate.X, before.n.X], [0, 0]); assert.equal(R.hippoCheck(before, 'X', r.move).why, null, 'the replay starts from the square as it was');
   assert.ok(R.flashMs(f, 0, false) >= 500 + R.hippoMs(f.hg)); assert.ok(R.hippoMs(f.hg) <= R.HIP.replayMax); assert.ok(R.flashMs(f, 0, true) > R.flashMs(f, 0, false));
   assert.equal(R.timeoutClose(m, 'O'), null); assert.equal(timeoutClose(m, 'O'), null);
+});
+
+// ---- the setting `gift`: the other mark bitten counts for the other player ----
+test('hippo: gift off (the default, and a square dealt before it): the other mark bitten counts for nobody', () => {
+  const m = mini(31), sim = quiet(m, 'X'), h = sim.balls.find(b => b.k === 1); h.x = R.HIP.px * Q; h.y = sim.lane.by;
+  assert.equal(R.hippoCfg(m).gift, false); assert.ok(!lunge(sim, 0).some(e => e[0] === 'give')); assert.deepEqual([sim.theirs, h.on], [0, true]);
+  const g = go(mini(31), 'X', 1), n = mini(31); E.applyMove(n, 'X', g.move, E.makeRng('a')); assert.equal(n.ate.O, 0);
+});
+test('hippo: gift on: each of the other mark bitten is gone from the pond and counts for the other player; the penalty is its own setting', () => {
+  for (const [penalty, left] of [[1, 1], [0, 2]]) {
+    const m = mini(32, { gift: 'on', penalty }), sim = quiet(m, 'X'), own = sim.balls.filter(b => b.k === 0), haz = sim.balls.filter(b => b.k === 1), x = R.HIP.px * Q, y = sim.lane.by;
+    own[0].x = own[1].x = haz[0].x = x; own[0].y = own[1].y = haz[0].y = y;
+    assert.deepEqual(lunge(sim, 0).map(e => e[0]), ['lunge', 'eat', 'eat', 'bite', 'give'].concat(penalty ? ['spit'] : []));
+    assert.deepEqual([sim.ate, sim.theirs, haz[0].on, sim.end], [left, 1, false, null]);
+  }
+});
+test('hippo: gift on: the round goes on the record for both, checked by the server, and its replay starts from both counts as they were', () => {
+  let gave = 0;
+  for (let s = 0; s < 12; s++) for (const boards of ['race', 'shared']) {
+    const m = mini(40 + s, { gift: 'on', boards }), m0 = clone(m); m.ate = { X: 2, O: 3 }; m0.ate = { X: 2, O: 3 };
+    const r = go(m, 'X', s, 'easy'), res = E.applyMove(m, 'X', r.move, E.makeRng('a')); assert.equal(res.ok, true);
+    assert.deepEqual([m.ate.X, m.ate.O, m.last.ob, m.last.oa], [r.sim.ate, r.sim.theirs, 3, r.sim.theirs]); gave += m.last.oa - 3;
+    assert.equal(r.sim.balls.filter(b => b.k === 1 && !b.on).length, r.sim.bites, 'every one bitten is gone');
+    if (boards === 'shared') assert.equal(R.hippoHazards(m, 'X'), 12 - m.ate.O, 'one pond: what the other player has left');
+    const was = R.hippoBefore(m, m.last); assert.deepEqual([was.ate, was.n], [m0.ate, m0.n]);
+    const again = R.hippoReplay(was, 'X', R.hippoUnlog(r.move.log, r.move.steps), r.move.steps); assert.deepEqual([again.ate, again.theirs], [m.ate.X, m.ate.O]);
+  }
+  assert.ok(gave > 0);
+});
+test('hippo: gift on: the bite that feeds the other player their last piece ends the round and hands them the square; one\'s own last piece in the same bite comes first', () => {
+  const near = (tune, ate) => { for (let s = 0; s < 400; s++) { const m = mini(500 + s, Object.assign({ gift: 'on', penalty: 0 }, tune)); m.ate = clone(ate); const r = R.hippoAi(m, 'X', E.makeRng('g' + s), { react: 5, err: 0, care: 0 }); if (r.move.end === 'gift') return [m, r]; } return null; };
+  const hit = near({}, { X: 0, O: 11 }); assert.ok(hit); const [m, r] = hit, res = E.applyMove(m, 'X', r.move, E.makeRng('a'));
+  assert.deepEqual([res.ok, res.outcome, res.winner, res.note, m.ate.O], [true, 'win', 'O', 'gift', 12]); assert.ok(r.move.steps < 8 * 60);
+  const m2 = mini(33, { gift: 'on', penalty: 0 }); m2.ate = { X: 11, O: 11 }; const sim = quiet(m2, 'X'), x = R.HIP.px * Q; for (const b of sim.balls.slice(0, 2)) { b.x = x; b.y = sim.lane.by; } assert.deepEqual(sim.balls.slice(0, 2).map(b => b.k), [0, 1]);
+  lunge(sim, 0); assert.equal(sim.end, 'won');
+  const m3 = mini(34, { gift: 'on', even: 'on' }); m3.ate = { X: 12, O: 4 }; m3.n = { X: 1, O: 0 }; m3.final = { by: 'X' }; const a = R.hippoAi(m3, 'O', E.makeRng('q'), { react: 5, err: 0, care: 0 }); assert.notEqual(a.move.end, 'gift', 'equal turns: the first has theirs already, the answer is played out'); assert.equal(E.applyMove(m3, 'O', a.move, E.makeRng('a')).winner, 'X');
+});
+test('hippo: gift on: the "?" card says so; a computer that notices never knowingly feeds the last piece', () => {
+  assert.match(M.explainVars({ penalty: 1, gift: 'on' }).penaltyText, /counts for the other player, and one of yours/); assert.match(M.explainVars({ penalty: 0, gift: 'on' }).penaltyText, /counts for the other player\.$/);
+  let fed = 0; for (let s = 0; s < 40; s++) { const m = mini(700 + s, { gift: 'on' }); m.ate.O = 11; if (R.hippoAi(m, 'X', E.makeRng('h' + s), { react: 6, err: 0, care: 1 }).move.end === 'gift') fed++; } assert.equal(fed, 0);
 });

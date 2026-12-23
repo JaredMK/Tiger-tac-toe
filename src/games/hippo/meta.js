@@ -2,7 +2,7 @@
 
 export const info = { name: 'Hippo Gobble', hint: 'Tap and your hippo lunges straight ahead and eats what is right in front. Eat the food with your mark, not the other one. First to eat all of theirs wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it): Admin only on every platform
-export const minVersion = '1.59.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.61.0';   // the oldest client version that has this game (core/client.js)
 export const turnSecs = 60;   // an online turn's time in this game (core/timer.js turnSecs): 60 seconds, against the match's 30
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
@@ -10,13 +10,14 @@ export const superChaos = false;   // (a timed round after Go: Classic only)
 export const realTime = true;   // its move plays back in real time (a round): never sped up past the replay's own speed (core/timer.js moveRate)
 export const explainer = { name: 'Hippo Gobble', play: 'A turn is one round of {secs} seconds. Tap anywhere, at the right moment: your hippo lunges straight ahead and bites everything right in front of it. Food with your mark is eaten, and stays eaten. {penaltyText}', win: 'First to eat all {balls} pieces with their mark.{evenText}' };
 export const explainVars = v => ({
-  penaltyText: Number(v.penalty) > 0 ? `Bite food with the other mark and ${Number(v.penalty) === 1 ? 'one of yours goes' : v.penalty + ' of yours go'} back in the pond. Your round goes on.` : 'Food with the other mark is spat back out.',
+  penaltyText: v.gift === 'on' ? `Bite food with the other mark and it counts for the other player${Number(v.penalty) > 0 ? `, and ${Number(v.penalty) === 1 ? 'one of yours goes' : v.penalty + ' of yours go'} back in the pond` : ''}.`
+    : Number(v.penalty) > 0 ? `Bite food with the other mark and ${Number(v.penalty) === 1 ? 'one of yours goes' : v.penalty + ' of yours go'} back in the pond. Your round goes on.` : 'Food with the other mark is spat back out.',
   evenText: v.even === 'on' && v.boards !== 'shared' ? ' If the first player gets there with a round more played, the other player has one round to answer: clear theirs too and it is a draw.' : '',
 });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 9.500a6.500 5.500 0 0 1 13 0c2 1 3 2.800 3 5a5.500 5.500 0 0 1-5.500 5.500h-8A5.500 5.500 0 0 1 2.500 14.500c0-2.200 1-4 3-5z"/><circle cx="6.200" cy="5.800" r="1.600"/><circle cx="17.800" cy="5.800" r="1.600"/><circle cx="9.300" cy="10" r=".7" fill="currentColor"/><circle cx="14.700" cy="10" r=".7" fill="currentColor"/><path d="M9.500 15.200h.01M14.500 15.200h.01"/></svg>';
 // Its settings (the admin's Games page; core/tune.js). Board: the pieces each player must eat, the other mark's
 // pieces in a pond (race) and whether it is a pond each or one shared pond. Rules: what biting the other mark costs
-// (pieces put back; it never ends the round), equal turns, the food's speed, and the lunge: how far the head shoots
+// (pieces put back) and whether it counts for the other player, equal turns, the food's speed, and the lunge: how far the head shoots
 // out and how wide a lane in front of it is eaten (always straight ahead: a tap only says when). Timing: the lunge's time out, the wait before the
 // next lunge, a round's length. Computer: its hand by level (rules.js hippoAi): how often it looks, how far off its
 // timing is, and how often it notices the other mark in the bite. Defaults by tests/sim/hippo.sim.js.
@@ -26,6 +27,7 @@ export const TUNE = [
   { k: 'hazards', label: 'Pieces with the other mark in your pond (a pond each)', def: 6, min: 0, max: 16, step: 1, group: 'Board' },
   { k: 'boards', label: 'Ponds: a pond each (race) or one shared (the other mark is what the other player has left)', def: 'race', opts: ['race', 'shared'], group: 'Board' },
   { k: 'penalty', label: 'Biting the other mark: your eaten pieces put back in the pond, each (0: none; the round goes on)', def: 1, min: 0, max: 3, step: 1, group: 'Rules' },
+  { k: 'gift', label: 'Biting the other mark counts as a piece eaten for the other player (their last one gives them the square; the pieces put back are the setting above)', def: 'off', opts: ['off', 'on'], group: 'Rules' },
   { k: 'even', label: 'Equal turns (a pond each: the other player answers; both clear: a draw)', def: 'off', opts: ['off', 'on'], group: 'Rules' },
   { k: 'speed', label: 'Food speed (units a second; the pond is 100 wide)', def: 24, min: 6, max: 80, step: 1, group: 'Rules' },
   { k: 'reach', label: 'Lunge reach (units from the hippo\'s neck to its mouth at full stretch; the pond is 95 deep)', def: 52, min: 25, max: 90, step: 1, group: 'Rules' },
