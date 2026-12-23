@@ -1254,7 +1254,7 @@
         {
           "id": "live-app-updates",
           "title": "The app updates itself from the web",
-          "steps": "Build the staging app with the live-update key in place (npm run live:key once, then npm run ios:update -- staging). After the next staging deploy, open the app for half a minute, close it from the app switcher and open it again. Report a problem should show the new build at its foot, your login, settings and games should still be there, and a walkthrough film should still play. Then start a match, put the app away and come back: it must not restart in the middle of the match.",
+          "steps": "Build the staging app (npm run ios:update -- staging; its signing keys are already made). After the next staging deploy, open the app for half a minute, close it from the app switcher and open it again. Report a problem should show the new build at its foot, your login, settings and games should still be there, and a walkthrough film should still play. Then start a match, put the app away and come back: it must not restart in the middle of the match.",
           "who": "you"
         },
         {
