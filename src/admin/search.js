@@ -41,7 +41,7 @@ export const SYNONYMS = {
   growth: 'retention funnel invites new',
 };
 // What a switch says of its state: never a control's name.
-export const STATES = new Set(['on', 'off', 'released', 'admin only', 'launched', 'hidden', 'giving', 'held', 'excluded', 'text and emojis', 'emojis only']);
+export const STATES = new Set(['on', 'off', 'released', 'admin only', 'launched', 'hidden', 'giving', 'held', 'excluded', 'text messages', 'emojis only']);
 // Pages that are not in the menu.
 const EXTRA = [['Lineup history', '#votes/lineup', 'timeline when released left'], ['Ballot history', '#votes/lineup/ballots', 'past votes winners results']];
 const RELEASE_KW = 'release released testing deprioritized ios off coming soon leaving remove from rotation retire date';

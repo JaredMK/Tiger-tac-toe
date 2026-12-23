@@ -59,7 +59,7 @@ function sit(S, x, y) {
 const V = eyeView({
   type: 'safetynet', name: 'Safety Net', cls: 'ey-snet', R, unit: '%', look: 'Fire!', go: 'Set the net',
   ask: () => ['Where does the net go?'], start: () => 720, at: x => x * 10,
-  words: l => (l.band === 0 ? 'Dead center!' : l.band < 3 ? `Caught! ${l.off}% off` : `Missed by ${l.off}%`),
+  words: (l, q) => (l.band === 0 ? 'Dead center!' : `${l.band < 3 ? 'Caught!' : 'Missed!'} ${l.off}% too ${l.v < q.land ? 'short' : 'far'}`),   // (which way to move the net next time)
   peekSounds: () => [['eyBoom', WAIT]], showSounds: (q, l) => [['blWhoosh', Math.max(0, (1 - q.seen) * SN.fly - 420)], [l.band < 3 ? 'eyBounce' : 'eyThump', (1 - q.seen) * SN.fly]], draw,
   icon: '<svg viewBox="0 0 60 44"><path d="M8 34C16 4 32 2 46 24" fill="none" stroke="var(--ink)" stroke-width="2.500" stroke-dasharray="3 5" stroke-linecap="round"/><path d="M30 30h28l-3 8H33z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round"/><path d="M36 30l6 8M44 30l-6 8M44 30l6 8M52 30l-6 8" stroke="var(--ink)" stroke-width="1.500"/><g transform="rotate(-52 8 34)"><rect x="1" y="29" width="18" height="10" rx="3" fill="var(--cabinet)" stroke="var(--ink)" stroke-width="2.500"/></g><circle cx="7" cy="38" r="4.500" fill="var(--wood)" stroke="var(--ink)" stroke-width="2.500"/></svg>',
 });

@@ -60,9 +60,10 @@
         {
           "id": "your-two-phones",
           "title": "A Daily game and chat with a friend",
-          "steps": "Challenge a friend, send text and emojis, finish the game, then tap Rematch. Check the message box stays above the keyboard and that Next game counts correctly.",
+          "steps": "Challenge a friend, send text, finish the game, then tap Rematch. Check the message box stays above the keyboard and that Next game counts correctly.",
           "covers": [
             "match-text-chat",
+            "chat-top-of-board",
             "daily-rematch-existing-first",
             "daily-next-game-count"
           ]
@@ -237,7 +238,8 @@
             "premium-perks-page",
             "premium-perks-profile-link",
             "premium-perks-wording",
-            "premium-free-wording"
+            "premium-free-wording",
+            "premium-features-back"
           ]
         },
         {
@@ -1780,15 +1782,32 @@
           "who": "you"
         },
         {
+          "id": "chat-top-of-board",
+          "title": "Chat at the top of the board",
+          "steps": "In an online match on an iPhone: the chat button is at the right under the board, level with the Leading / Last moves key. Tap it: the chat opens at the top of the board. Tap the message box: the keyboard comes up under the chat, and neither the chat nor the game moves. Try it inside a mini-game too, where the button stays in the bottom right corner.",
+          "who": "you"
+        },
+        {
+          "id": "chat-no-emoji-buttons",
+          "title": "No quick emoji buttons in the chat",
+          "steps": "In an online match with two usernames, open the chat: there are messages and the message box, and no row of emoji buttons. Against a guest, or on a guest account, the emojis take the message box's place, since nothing can be typed there.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Two phones in Chromium on the emulators, and the page's unit tests."
+          }
+        },
+        {
           "id": "match-text-chat",
           "title": "Text chat in online matches",
           "steps": [
-            "Two accounts with usernames, in the same online game: tap the chat button at the bottom right, type a message and send it.",
+            "Two accounts with usernames, in the same online game: tap the chat button (at the right, level with the Leading / Last moves key), type a message and send it.",
             "On the other phone the message shows in a bubble under the header, clear of the names and clocks, and the chat button counts what is unread.",
             "Open the chat there and answer. Check the keyboard never covers the message box.",
             "Try a link, a phone number and a swear word: each is refused with a reason and your text is kept.",
             "Mute the other player: their messages stop popping up. Report them: the report on the admin's Players page shows their last messages.",
-            "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text and emojis to turn it on again."
+            "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text messages to turn it on again."
           ],
           "who": "you"
         }
@@ -2264,6 +2283,90 @@
           "title": "Word Tiles board stays still",
           "steps": "In Word Tiles, pick a rack tile and lay it on the board several times, zoomed in and out. The board must not shake or flicker; only the tile lands. Clear, swap and play a word still work.",
           "who": "you"
+        },
+        {
+          "id": "eye-games-answer-line-whole",
+          "title": "Judge-by-eye games: the result line is never cut",
+          "steps": [
+            "Admin Test play Ramp Up, Lumberjack or Patio Job to the answering go (one side reaches 10 with a go more).",
+            "The result line with its verdict (\"takes it!\", \"not enough\", \"dead level!\") shows whole, a little smaller, with no \"…\"."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "The longest lines of all ten games measured in Chromium (342px at the old size, about 274px now); header and fit checks pass at 320 to 430px. Not seen on an iPhone."
+          }
+        },
+        {
+          "id": "hippo-board-picture-clear-of-title",
+          "title": "Hippo Gobble: board picture clear of its name",
+          "steps": [
+            "Deal Hippo Gobble into the middle square on a small phone (360 or 375 wide).",
+            "Its pond picture sits under the name, not over it."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "scripts/check-miniature-fit.js at 360x640, 375x667 and 430x932: failed before, passes now."
+          }
+        },
+        {
+          "id": "chase-zero-card-line",
+          "title": "Chase Around: a card worth 0 says \"Trap 1 of 3 set\" (or \"Stays put\") instead of \"No move\".",
+          "steps": [
+            "In Chase Around play a Trap (or any card showing 0).",
+            "The line under the track says \"Trap 1 of 3 set\" or \"Stays put\"."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
+        },
+        {
+          "id": "geopin-closer-farther",
+          "title": "Drop a Pin: after a miss the line adds \"closer!\" or \"farther\" against your own guess before it.",
+          "steps": [
+            "In Drop a Pin miss twice.",
+            "The second miss ends in \"closer!\" or \"farther\"."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
+        },
+        {
+          "id": "squads-beams-fort-taken-line",
+          "title": "Squad Up and Beam Down: a move that takes the lead in a fort or ring says so (\"3 soldiers in · a fort taken!\").",
+          "steps": [
+            "In Squad Up or Beam Down make a move that puts you ahead in a fort or ring.",
+            "The line says a fort or ring was taken."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
+        },
+        {
+          "id": "eye-games-miss-direction",
+          "title": "Safety Net, Tippy Tray and Ramp Up: the result says which way you missed (too short/far, too far left/right, too steep/flat).",
+          "steps": [
+            "Miss in Safety Net, Tippy Tray and Ramp Up.",
+            "Each result says which way you were off, and no words are cut."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Game and screen tests pass; line widths measured at 320px; header check at 320 and 430px shows no cut text. Not played by a person."
+          }
         }
       ]
     },
@@ -2416,7 +2519,7 @@
           "title": "Founding member offer for players without an account",
           "steps": [
             "In a private window on staging, not logged in, tap Play, leave the match and go to the main menu: a yellow Free Premium! card asks you to create an account by December 31.",
-            "See what you get opens the perks page with a Create account button. Done brings the card back.",
+            "See what you get opens the perks page with a Create account button. Back (top left) brings the card back.",
             "Create account opens the login screen, which says the same. Make an account: the Thank you! card shows on the main menu.",
             "Not now puts the card away for 3 days (it also comes back once on December 30 and once on December 31). After a couple of finished matches, the results ask too.",
             "It never shows to someone logged in, on a first visit, while Premium is Hidden, while founding members is Held, or from January 1."
@@ -2428,7 +2531,7 @@
           "title": "Thank-you card for founding members",
           "steps": [
             "Open the main menu signed in as a founding member (Premium is hidden, so as the admin for now): a big yellow Thank you! card with your name shows once.",
-            "See what you get opens the Your Premium page. Done goes back to the menu.",
+            "See what you get opens the Your Premium page. Back goes to the menu.",
             "Close and reopen the app: the card does not come back. Another founding account on the same phone gets its own.",
             "A guest, a first visit or a player with bought Premium never sees it."
           ],
@@ -2438,7 +2541,7 @@
           "id": "premium-perks-page",
           "title": "Page of everything Premium gets you",
           "steps": [
-            "Settings, Premium, See everything you get: four perks (customize X and O, vote, unreleased games, games that left). Done returns to Settings.",
+            "Settings, Premium, See everything you get: four perks (customize X and O, vote, unreleased games, games that left). Back returns to Settings.",
             "As a player without Premium it is titled Go Premium and has a Go premium button that opens the prices.",
             "On the smallest iPhone the list scrolls and no text is cut."
           ],
@@ -2471,11 +2574,19 @@
           }
         },
         {
+          "id": "premium-features-back",
+          "title": "Premium features has the same back button as the other profile pages",
+          "steps": [
+            "On your profile open Friends, Stats, Your look and Premium features in turn: each has a Profile button with an arrow at the top left, and it returns to your profile."
+          ],
+          "who": "you"
+        },
+        {
           "id": "premium-perks-profile-link",
           "title": "Premium features button on your profile",
           "steps": [
             "Tap your username on the main menu and scroll down: Premium features is the last button, under Your look.",
-            "It opens the Premium page. Done returns to your profile.",
+            "It opens the Premium page. Back returns to your profile.",
             "Another player's profile has no such button."
           ],
           "who": "you"

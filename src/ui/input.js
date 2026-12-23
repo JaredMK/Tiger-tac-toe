@@ -258,7 +258,7 @@ export function init() {
     if (act === 'news-ok') { SND.play('tap'); newsDone(); return; }
     if (act === 'founder-ok' || act === 'founder-perks') { SND.play('tap'); founderDone(act === 'founder-perks'); render(); return; }   // the founding members' thank-you (ui/perks.js): seen, and on to the perks page or not
     if (act === 'perks') { SND.play('tap'); premiumAskClose(); setPerksOpen(true); render(); return; }   // everything Premium gets you, in place of the Premium card
-    if (act === 'perks-close') { SND.play('tap'); setPerksOpen(false); render(); return; }
+    if (act === 'perks-close') { setPerksOpen(false); render(); return; }
     if (act === 'found-not') { SND.play('tap'); foundDone(false); render(); return; }   // a guest's founding member offer (ui/foundask.js): not now, or on to the sign-up
     if (act === 'found-join') { SND.play('tap'); setPerksOpen(false); foundDone(true); setAfterLogin(null); setLoginMsg(null); state.screen = 'login'; commit(); connectQuiet(); return; }
     if (act === 'perks-go') { SND.play('tap'); setPerksOpen(false); premiumAsk(); return; }

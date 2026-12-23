@@ -1,4 +1,5 @@
 // The main board: the nine squares and their miniatures (each game's view.js: miniature).
+import { pageTop } from './chat.js';
 import { hashSvg } from './hash.js';
 import { dailyNext, dailyNextCount, isDailyMatch } from '../net/daily.js';
 import { isRace, raceView } from '../core/race.js';
@@ -194,13 +195,20 @@ export function boardKey() {
 }
 // After each render: the key hangs under the foot where the screen has room for it (above the home bar), else it sits at
 // the foot's left (.kin). Measured from the page, so it holds on every phone and in the app's safe areas.
+// The chat button stands level with the key, at the right (Jared, December 2026); no room there, or no key on the screen: in
+// its corner at the foot of the screen. Measured on the whole page, never the part a keyboard leaves in sight.
 export function fitBoardKey(app) {
-  const foot = app.querySelector('main.board-scr > .foot.fkey'), key = foot && foot.querySelector('.bkey');
+  const foot = app.querySelector('main.board-scr > .foot.fkey'), key = foot && foot.querySelector('.bkey'), dock = app.querySelector('.rxdock');
+  if (dock) dock.style.bottom = '';
   if (!foot || !key) return;
   foot.classList.remove('kin');
-  const pb = parseFloat(getComputedStyle(app).paddingBottom) || 0, room = innerHeight - pb - foot.getBoundingClientRect().bottom;
-  if (room < key.offsetHeight + 2) foot.classList.add('kin');
+  const H = document.documentElement.clientHeight, pb = parseFloat(getComputedStyle(app).paddingBottom) || 0, room = H - pb - foot.getBoundingClientRect().bottom;
+  if (room < key.offsetHeight + 2) { foot.classList.add('kin'); return; }
+  if (!dock) return;
+  const b = H - pageTop(key) - KEY_DROP - dock.offsetHeight;
+  if (b > parseFloat(getComputedStyle(dock).bottom)) dock.style.bottom = b + 'px';
 }
+const KEY_DROP = 4;                                               // (the button's top under the key's: clear of the foot, its count too)
 // A drawn square's overlay on the board: the old game's tile (its label and miniature as the draw left them), and the
 // Draw stamp over it. Each goes off the page once the shuffle is over (data-bend: sweepBursts), animations or none.
 function drawOver(at) {
