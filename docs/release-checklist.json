@@ -6,7 +6,7 @@
         {
           "id": "your-live-key",
           "title": "Put the live update keys in place",
-          "steps": "In ~/Developer/tiger-tac-toe run \"npm run live:key -- --new\". In GitHub, Settings, Environments, paste each key as an environment secret named LIVE_UPDATE_KEY, one under staging and one under production. The production key has to be there before the 1.46 App Store build, or that build can never update itself.",
+          "steps": "Done December 22, 2026: both keys are saved in GitHub and staging publishes signed updates. Never make new ones. Just tick this.",
           "covers": []
         },
         {
@@ -18,7 +18,7 @@
         {
           "id": "your-live-update",
           "title": "The app updates itself",
-          "steps": "With the new staging build on your phone, wait for the next staging deploy, open the app for half a minute, close it and open it again. The build number (Settings, Report a problem, small print at the bottom) should have changed.",
+          "steps": "Seen working on your iPhone December 22, 2026. Tick this unless a later staging deploy fails to reach the app after you open it for half a minute, close it and open it again.",
           "covers": [
             "live-app-updates"
           ]
@@ -95,7 +95,7 @@
         {
           "id": "your-sandbox-setup",
           "title": "Set up the test account",
-          "steps": "Follow docs/premium-sandbox.md: sign the iPhone in to an Apple sandbox account, log in to a staging test account and check that both prices show.",
+          "steps": "On the staging admin page, Premium, switch Free Premium for founding members to Held. In App Store Connect, Users and Access, Sandbox, make a test account. In the staging app, log out and create a new game account, then open Settings, Premium: both prices should show. Switch founding members back to Giving once all the purchase tests are done.",
           "covers": [
             "sandbox-product-and-environment-setup"
           ]
