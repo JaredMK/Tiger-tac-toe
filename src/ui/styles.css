@@ -6806,6 +6806,59 @@ button.cwc.can.last::after { display: none; }
 .cwline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 20px/28px var(--font-display); letter-spacing: .02em; }
 .tcwv.col .tpic { width: 46cqw; } .tcws { width: 100%; display: block; } .tcwb { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 2; } .tcww { fill: rgba(0, 0, 0, .3); } .tcwd { stroke: var(--ink); stroke-width: 1.1; } .tcwd.X { fill: var(--x); } .tcwd.O { fill: var(--o); }
 /* [/colorwars] */
+/* [strail] Stack Trail (src/games/strail/view.js; its moments are rules.js SKT, on the tray as --pl the chip set
+ * down, --lf the lift, --sp a step, --end the move's end): the tallies (chips left), the tray of n by n spots (sized
+ * from the room it has), the line and the controls' row in their own room. A spot's looks over a move are layers
+ * (.skl), each on show from --a to --b; the stack in hand (.skfly) lies over the spots in the same grid and slides
+ * --dc columns and --dr rows. Its variables are never --x, --y or --o. */
+.g-skt { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 8px; }
+.g-skt > * { flex: none; }
+.g-skt .sktal { display: inline-flex; align-items: center; gap: 6px; } .g-skt .sktal .skh { width: 22px; flex: none; } .g-skt .npts { font-size: 22px; }
+.g-skt .skbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.skboard { --gp: 5px; width: min(100cqw, 100cqh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); gap: var(--gp); padding: 7px; box-sizing: border-box; background: var(--felt-teal); border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); touch-action: none; }
+.skc { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 14%; background: color-mix(in srgb, var(--felt-teal) 66%, #000); box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28); container-type: size; font: inherit; color: inherit; }
+.skl { grid-area: 1 / 1; position: relative; width: 100cqw; height: 100cqh; display: block; font-style: normal; }
+.skst { width: 100%; height: 100%; display: block; overflow: visible; }
+.skst .skf, .skst .ske { stroke: var(--ink); stroke-width: 1.3; }
+.skst .skf.n { fill: color-mix(in srgb, var(--ink) 20%, #fff); } .skst .ske.n { fill: color-mix(in srgb, var(--ink) 48%, #fff); }
+.skst .skf.x { fill: var(--x); } .skst .ske.x { fill: color-mix(in srgb, var(--x) 62%, var(--ink)); }
+.skst .skf.o { fill: var(--o); } .skst .ske.o { fill: color-mix(in srgb, var(--o) 62%, var(--ink)); }
+.skst .skm .tmk { stroke: #fff; } .skst .skm.o .tmk { stroke: var(--ink); }
+.skn { position: absolute; top: 2px; right: 2px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: var(--ink); color: #fff; font: 700 14px/20px var(--font-text); text-align: center; }
+button.skc { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.skc.can { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28), 0 0 0 2.5px #fff; }
+button.skc.can:active .skl, button.skc.to:active .skl { transform: scale(1.08); }
+button.skc.to { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28), 0 0 0 3.5px var(--x); } button.skc.to.O { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28), 0 0 0 3.5px var(--o); }
+button.skc.to::after { content: ''; position: absolute; left: 8%; top: 8%; width: 16%; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-sizing: border-box; pointer-events: none; }
+.skc.from::before, .skc.last::before { content: ''; position: absolute; inset: 3px; border: 2.5px dashed #fff; border-radius: 14%; opacity: .8; pointer-events: none; }
+.skc.at { background: color-mix(in srgb, var(--felt-teal) 40%, #000); }
+.skc.win { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28), 0 0 0 4px #fff; z-index: 1; }
+.skboard.play .skc.win { animation: skwin 360ms var(--end) cubic-bezier(.3, 1.5, .5, 1) both; }
+.skboard.play .skl { animation: var(--ai, none), var(--ao, none); }
+.skl.tap { --ai: sktap var(--pl) cubic-bezier(.3, 1.6, .5, 1) both; }
+.skl.in { --ai: skin 170ms var(--a) cubic-bezier(.3, 1.5, .5, 1) both; }
+.skl.out { --ao: skoff 1ms var(--b) linear forwards; }
+.skfly { min-width: 0; min-height: 0; pointer-events: none; opacity: 0; z-index: 3; display: block; font-style: normal; }
+.skboard.play .skfly { animation: skflyk var(--sp) var(--a) cubic-bezier(.4, 0, .2, 1) both; }
+.skboard.play .skfly.lift { animation: skliftk var(--lf) var(--a) ease-out both; }
+@keyframes sktap { from { transform: translateY(-14%); } to { transform: none; } }
+@keyframes skin { from { opacity: 0; transform: scale(1.06, .9); } 1% { opacity: 1; transform: scale(1.06, .9); } to { opacity: 1; transform: none; } }
+@keyframes skoff { to { opacity: 0; visibility: hidden; } }
+@keyframes skwin { from { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28), 0 0 0 0 #fff; } to { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .28), 0 0 0 4px #fff; } }
+@keyframes skliftk { 0% { opacity: 0; translate: 0 0; } 1% { opacity: 1; translate: 0 0; } 99% { opacity: 1; translate: 0 -10%; } 100% { opacity: 0; translate: 0 -10%; } }
+@keyframes skflyk { 0% { opacity: 0; translate: 0 -10%; } 1% { opacity: 1; translate: 0 -10%; } 99% { opacity: 1; translate: calc(var(--dc) * (100% + var(--gp))) calc(var(--dr) * (100% + var(--gp)) - 10%); } 100% { opacity: 0; translate: calc(var(--dc) * (100% + var(--gp))) calc(var(--dr) * (100% + var(--gp)) - 10%); } }
+.skline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 20px/28px var(--font-display); letter-spacing: .02em; }
+.skctl { display: grid; grid-template-columns: 52px minmax(0, 1fr) 112px; gap: 10px; align-items: center; height: 56px; }   /* Undo, the chips in hand, Place (their room always kept) */
+.skbtn { width: 52px; height: 52px; padding: 9px; margin: 0; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--ink); cursor: pointer; touch-action: manipulation; line-height: 0; }
+.skbtn svg { width: 100%; height: 100%; } .skbtn:disabled { opacity: .35; box-shadow: 0 2px 0 var(--ink); cursor: default; } .skbtn:not(:disabled):active { box-shadow: none; translate: 0 4px; }
+.skgo.big { height: 52px; margin: 0; padding: 0 8px; } .skgo:disabled { opacity: .45; }
+.skhand { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 40px; }
+.skh { flex: 0 1 28px; min-width: 0; aspect-ratio: 1; display: block; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; background: color-mix(in srgb, var(--ink) 20%, #fff); font-style: normal; line-height: 0; }
+.skh.x { background: var(--x); } .skh.o { background: var(--o); } .skh svg { width: 100%; height: 100%; display: block; } .skh.x .tmk { stroke: #fff; } .skh.o .tmk { stroke: var(--ink); }
+.skh.nx { box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--ink); margin: 0 6px 0 4px; }
+@media (prefers-reduced-motion: reduce) { .skboard.play .skfly { animation: none; } }
+.tskv.col .tpic { width: 46cqw; } .tsks { width: 100%; display: block; } .tskb { fill: var(--felt-teal); stroke: var(--ink); stroke-width: 2; } .tskw { fill: rgba(0, 0, 0, .3); } .tske { fill: var(--ink); } .tskd { stroke: var(--ink); stroke-width: 1.1; fill: color-mix(in srgb, var(--ink) 20%, #fff); } .tskd.x { fill: var(--x); } .tskd.o { fill: var(--o); }
+/* [/strail] */
 /* [blox] Blocks: the tallies, the shared 9 by 9 board in its nine boxes (sized from the room it has), the line in its own room, the turn's shapes and Place */
 .g-bx { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 7px; --bxp: var(--x); --bxn: color-mix(in srgb, var(--ink) 42%, var(--stone)); }
 .g-bx.pc-O { --bxp: var(--o); }
