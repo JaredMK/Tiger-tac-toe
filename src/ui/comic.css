@@ -1199,7 +1199,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .sttile.hl { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lb" "nm" "sb"; text-align: center; padding: 8px 4px; }
 .cc .sttile.hl > b.stbig { font: 400 30px/1.1 'Bangers', sans-serif; letter-spacing: .02em; }
 .cc .sttile.hl > span { font-size: 13px; line-height: 1.2; }
-.cc .sttile.hl > small { font-size: 16px; line-height: 1.2; color: #161210; -webkit-text-stroke: .5px #161210; }   /* the box's heading, heavier than Comic Neue's own bold */
+.cc .sttile.hl > small, .cc .sttile.stside > small { font-size: 16px; line-height: 1.2; color: #161210; -webkit-text-stroke: .5px #161210; }   /* the box's heading, heavier than Comic Neue's own bold */
 .cc .stall { align-self: flex-start; display: flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); box-shadow: none; transform: none; font: 700 15px/1.25 'Comic Neue', sans-serif; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cc .sttile > .gic > svg { display: block; width: 22px; height: 22px; }
 .cc .stlist { display: flex; flex-direction: column; gap: 4px; }
@@ -1232,7 +1232,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 /* X and O and Winning lines (December 2026, ui/screens/statspage.js) */
 .cc .sttile.stside { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "ic lb" "ic nm" "ic sb" "ic wr"; row-gap: 1px; }
 .cc .sttile.stside > svg.pc { grid-area: ic; width: 44px; height: 44px; }
-.cc .sttile.stside > b.stbig { grid-area: nm; font: 400 26px/1.1 'Luckiest Guy', 'Bangers', sans-serif; padding-top: 3px; }
+.cc .sttile.stside > b.stbig { grid-area: nm; font: 400 26px/1.1 'Luckiest Guy', 'Bangers', sans-serif; letter-spacing: .02em; padding-top: 3px; }
 .cc .sttile.stside > span { font-size: 13px; line-height: 1.2; white-space: normal; }
 .cc .sttile.stside .strec { white-space: nowrap; }
 .cc .sttile.stside > .stwr { grid-area: wr; font-weight: 700; color: #161210; }
