@@ -1345,8 +1345,6 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .gsh-c { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .gsh-c > small { font: 700 16px/1.1 'Comic Neue', 'Patrick Hand', sans-serif; }
 .cc .pk.needpick:disabled { opacity: .45; }
-.human-scr.cc .hmways.hmsame { padding-top: 0; }
-.human-scr.cc .hmsame > .pn { min-height: 56px; }
 
 /* Your own profile (tap your name; December 2026, ui/screens/profile.js): a hub of three buttons, top to bottom, Game
    History, Stats and Friends, each a panel with a taste of what it opens right under it (the 3 latest games, the overall
@@ -1797,3 +1795,66 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 body:has(.chroot.on) .rotate { display: none !important; }   /* (a phone whose keyboard shrinks the page reads as landscape while someone types) */
 .rbub.txt.on { animation-duration: 8s; }
 .rxdock .rxn { position: absolute; top: -9px; right: -6px; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 4px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 700 15px/19px 'Comic Neue', 'Patrick Hand', sans-serif; text-align: center; pointer-events: none; }
+
+/* ----- The main menu as a hub (December 2026, Jared's pick C: ui/screens/menu.js). Settings at the top left opposite the
+   account; My games (a straight white box of rows, each a button: your turn rows with a red Play, then All games); New game
+   (three tiles, an icon over its word); a row of small white tiles for what is not a game. Fitted a step at a time like the
+   menu before it (data-fit 1 to 4). ----- */
+.cc .menu-top .mset { flex: none; width: 46px; min-width: 46px; height: 46px; padding: 0; display: grid; place-items: center; background: #fff; }
+.cc .menu-top .mset svg { width: 30px; height: 30px; transform: skew(calc(-1 * var(--cc-skew))); }
+.scr.menu.cc.hub .menu-top .menu-right { max-width: 72%; }
+.scr.menu.cc.hub .menu-card { gap: clamp(10px, calc(1.7 * var(--u)), 16px); }
+.scr.menu.cc.hub .title .ttop { font-size: clamp(30px, calc(5 * var(--u)), 44px); }
+.scr.menu.cc.hub .title .chaos { width: min(200px, 56vw); margin: -6px auto -8px; }
+.cc .menu-card :is(.mgames, .mnew) { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; }
+.cc .menu-card .mcap { align-self: flex-start; margin: 0 0 0 4px; padding: 4px 10px 2px; background: var(--ink); color: var(--o); font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .06em;
+  transform: skew(var(--cc-skew)); animation: ccinCap .3s cubic-bezier(.2, .9, .3, 1) backwards .1s; }
+.cc .mghub { width: calc(100% - 6px); background: #fff; border: 3.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); animation: ccpunch .4s cubic-bezier(.2, 1.4, .4, 1) backwards .12s; }
+.cc .mgrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px 5px 12px; border: 0; border-radius: 0; background: #fff; color: var(--ink); text-align: left; cursor: pointer;
+  font: inherit; -webkit-tap-highlight-color: transparent; }
+.cc .mgrow + .mgrow { border-top: 2px dashed #cfc7b4; }
+.cc .mgrow:active { background: #f3ecd9; }
+.cc .mgrow:focus-visible { outline: 3px solid #35c4e0; outline-offset: -3px; }
+.cc .mgrow > .ytdot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
+.cc .mgrow > .mgtx { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.cc .mgrow > .mgtx > b { display: flex; align-items: center; font: 400 20px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 2px .15em 0 0; }
+.cc .mgrow > .mgtx > small { display: flex; max-width: 100%; font: 700 15px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; white-space: nowrap; }
+.cc .mgrow .mgwho { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cc .mgrow .mgleft { flex: none; white-space: pre; }
+.cc .mgrow > em { flex: none; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 7px 10px 4px; background: var(--x); color: #fff; border: 3px solid var(--ink); }
+.cc .mgrow.mgall > em { background: #fff; color: var(--ink); }
+.cc .mgrow .sobadge { margin-left: 8px; min-width: 22px; height: 22px; font-size: 14px; padding: 0 5px; }
+.cc .mtiles { display: flex; gap: 12px; padding-right: 6px; }
+.cc .mtiles > .pn.mtile { flex: 1 1 0; width: auto; min-width: 0; margin: 0; height: clamp(76px, calc(12.5 * var(--u)), 104px); padding: 6px 4px 3px; gap: 2px; }
+.cc .pn.mtile > svg { width: clamp(28px, calc(4.4 * var(--u)), 36px); height: clamp(28px, calc(4.4 * var(--u)), 36px); flex: none; }
+.cc .pn.mtile > b { font-size: clamp(19px, 5.6vw, 23px); overflow: visible; }
+.cc .pn.mtile .ptag { left: 6px; top: -14px; font-size: 16px; padding: 3px 5px 1px; }
+.cc .mbar { display: flex; gap: 10px; width: 100%; padding-right: 6px; box-sizing: border-box; }
+.cc .mbar > .pn.mut { flex: 1 1 0; width: auto; min-width: 0; margin: 0; height: 60px; padding: 4px 2px 2px; gap: 1px; box-shadow: 4px 4px 0 var(--ink); border-width: 3px; }
+.cc .pn.mut > svg { width: 26px; height: 26px; flex: none; }
+.cc .pn.mut > b { font-size: 16px; line-height: 1; letter-spacing: .03em; white-space: nowrap; overflow: visible; text-align: center; padding: 1px .1em 0; }
+.cc .mbar > .pn.mut.mhow { flex-grow: 1.7; }                    /* (its three words on one line beside three one-word tiles) */
+@media (max-width: 349px) { .cc .pn.mut > b { letter-spacing: 0; } .cc .mbar { gap: 7px; } .cc .mbar > .pn.mut { border-width: 2.5px; padding-left: 0; padding-right: 0; } }
+.cc .pn.mut.mvote > svg { color: var(--felt-blue); } .cc .pn.mut.mvote.done > svg { color: var(--green); }
+.cc .pn.mut .sobadge { position: absolute; right: -8px; top: -10px; margin: 0; min-width: 22px; height: 22px; font-size: 14px; padding: 0 5px; background: var(--felt-blue); transform: skew(7deg); }
+.cc .pn.mut .lunew { position: absolute; right: -9px; top: -9px; pointer-events: none; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; color: #fff; background: var(--x);
+  border: 2.5px solid var(--ink); padding: 2px 4px 0; transform: skew(7deg) rotate(8deg); }
+.scr.menu.cc.hub[data-fit] .menu-card { gap: 9px; }
+.scr.menu.cc.hub[data-fit] .mtiles > .pn.mtile { height: 76px; }
+.scr.menu.cc.hub[data-fit] .mgrow { min-height: 48px; padding-top: 4px; padding-bottom: 3px; }
+.scr.menu.cc.hub:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .title .ttop { font-size: 28px; }
+.scr.menu.cc.hub:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .title .chaos { width: min(150px, 46vw); margin: -6px auto -8px; }
+.scr.menu.cc.hub:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .mtiles > .pn.mtile { height: 68px; }
+.scr.menu.cc.hub:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .mbar > .pn.mut { height: 54px; }
+.scr.menu.cc.hub:is([data-fit="3"], [data-fit="4"]) .menu-card { gap: 7px; }
+.scr.menu.cc.hub:is([data-fit="3"], [data-fit="4"]) .mgturn + .mgturn { display: none; }   /* the shortest phones: the one game nearest its deadline; the rest behind All games */
+.scr.menu.cc.hub:is([data-fit="3"], [data-fit="4"]) .mgrow { min-height: 44px; }
+.scr.menu.cc.hub[data-fit="4"] .title .ttop { font-size: 24px; }
+.scr.menu.cc.hub[data-fit="4"] .title .chaos { width: min(120px, 40vw); margin: -5px auto -7px; }
+.scr.menu.cc.hub[data-fit="4"] .mtiles > .pn.mtile { height: 60px; }
+.scr.menu.cc.hub[data-fit="4"] .pn.mtile > svg { width: 24px; height: 24px; }
+.scr.menu.cc.hub[data-fit="4"] .mbar > .pn.mut { height: 50px; }
+.scr.menu.cc.hub[data-fit="4"] .pn.mut > svg { width: 22px; height: 22px; }
+.scr.menu.cc.hub[data-fit="4"] .menu-card .mcap { font-size: 16px; padding: 3px 8px 1px; }
+@media (prefers-reduced-motion: reduce) { .cc .mghub, .cc .menu-card .mcap { animation: none; } }
+.scr.menu.cc.hub:is([data-fit="3"], [data-fit="4"]) .pn.mut .lunew { top: -4px; right: -7px; }

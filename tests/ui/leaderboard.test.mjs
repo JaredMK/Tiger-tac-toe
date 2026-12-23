@@ -153,12 +153,12 @@ test('empty leaderboards explain how to qualify, with one sign-in prompt for gue
   LS.setLb(null);
 });
 
-test('the trophy on the main menu, beside your name; never on a first visit', () => {
+test('the trophy on the main menu, a small Ranks tile; never on a first visit', () => {
   A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Me' }, active: null, ready: true });
   Object.assign(state, { screen: 'menu' });
   R.setLbLive(true);
   const html = renderMenu();
-  assert.match(html, /<div class="menu-right"><button class="btn lbbtn" data-act="leaderboard" aria-label="Leaderboard">/);
+  assert.match(html, /<button class="pn w mut mrank lbbtn" data-act="leaderboard"[^>]*aria-label="Leaderboard">.*?<b>Ranks<\/b>/s);
 });
 
 test('the admin\'s launch switch (features/leaderboard): hidden from players until launched, the admin sees it always', async () => {

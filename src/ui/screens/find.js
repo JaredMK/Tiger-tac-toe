@@ -59,7 +59,7 @@ export function renderFind() {
 export function renderDailySeek() {
   const p = acct.profile || {}, me = esc(p.username || 'You');
   const t0 = (seeking && seeking.at) || Date.now();
-  return `<main class="scr setup acct-scr find-scr dseek-scr cc calm"><div class="bar"><button class="back" data-act="human-go" aria-label="Back to Start a game">${CHEV}Back</button><div class="ttl"><b>Random opponent</b></div></div>
+  return `<main class="scr setup acct-scr find-scr dseek-scr cc calm"><div class="bar"><button class="back" data-act="play-go" aria-label="Back to the main menu">${CHEV}Back</button><div class="ttl"><b>Random opponent</b></div></div>
     <div class="setup-box"><div class="searching" role="status" aria-live="polite"><div class="fmcard"><div class="fmside"><span class="fmface">${toon('X', myGear())}</span><b>${me}</b>${cap(`record ${record(p)}`, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
       <div class="fmside"><span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>${cap('searching', 'fmrec')}</div></div>

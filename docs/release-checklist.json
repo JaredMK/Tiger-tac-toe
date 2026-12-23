@@ -275,6 +275,14 @@
           "covers": [
             "shape-split-cancel-and-confirm"
           ]
+        },
+        {
+          "id": "your-home-screen",
+          "title": "The new home screen",
+          "steps": "Open the game with a daily game on your turn. Judge My games (Play goes straight in), the three New game tiles, Random starting in one tap, Settings at the top left and the small tiles at the bottom. Also look at it logged out.",
+          "covers": [
+            "home-hub-menu"
+          ]
         }
       ]
     },
@@ -1267,6 +1275,31 @@
             "status": "partial",
             "on": "2026-12-22",
             "how": "Automated tests of the signing and the app's logic, and the built app in a browser with a stand-in for the iPhone plugin: it found, downloaded and changed over to a signed update. The real plugin's own refusal and roll-back need an iPhone."
+          }
+        },
+        {
+          "id": "home-hub-menu",
+          "title": "New home screen: My games, New game, Settings at the top",
+          "steps": [
+            "Open the game signed in with a daily game on your turn. Under the logo, My games lists up to two games on your turn, each with Play straight into it, and All games with a count of what else waits.",
+            "Under it, New game has three tiles: Computer, Friend, Random. Random starts the search in one tap (Cancel on its screen; its Back returns here). Logged out, Random asks you to log in first.",
+            "Settings is the cog at the top left, opposite your name. Lineup, Vote, Ranks and How to Play are the small tiles at the bottom.",
+            "With nothing going (or logged out), My games is not there at all.",
+            "Friend opens Play a friend: Challenge a friend, Same phone and the code box. No Random there."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "home-hub-menu-fit",
+          "title": "New home screen fits every iPhone",
+          "steps": [
+            "The hub menu on every iPhone size from the SE to the 16 Pro Max: nothing cut, nothing under the home bar, no scrolling."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "npm run check:menu in Chromium: 28 layouts on 7 iPhone sizes (first visit, nothing going, a game held, the fullest menu with two Your turn rows, Vote and Ranks) all pass; the UI tests were updated to the new menu and pass."
           }
         }
       ]

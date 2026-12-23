@@ -400,12 +400,11 @@ async function chatFlow(host, guest) {
 async function dailyRandomFlow(host, guest) {
   const fails = [];
   for (const p of [host, guest]) await toMenu(p);
-  await host.page.click('[data-act="human-go"]');
-  await shot(host, 'q0-human-daily');
-  await host.page.click('[data-act="rand-go"]');
+  await shot(host, 'q0-menu');                                    // (Random is on the main menu itself: the hub menu, December 2026)
+  await host.page.click('main.menu [data-act="rand-go"]');
   let wait = await until(host, () => window.state.screen === 'dseek', 15000, 'Daily Random: its search screen');   // (Find opponent's own screen, December 2026)
   if (wait) return [wait];
-  await host.page.click('.dseek-scr [data-act="human-go"]').catch(() => {});
+  await host.page.click('.dseek-scr [data-act="play-go"]').catch(() => {});
   await toMenu(host);
   await host.page.click('main.menu [data-act="games"]').catch(() => {});
   wait = await until(host, () => window.state.screen === 'games' && !!document.querySelector('.dgseek [data-act="daily-unseek"]'), 15000, 'Daily Random: the search on Active Games with Cancel');
@@ -414,8 +413,7 @@ async function dailyRandomFlow(host, guest) {
   const clip = await host.ev(() => { const b = document.querySelector('.dgseek [data-act="daily-unseek"]').getBoundingClientRect(), box = document.querySelector('.games-scr .setup-box').getBoundingClientRect(); return b.right + 4 > box.right ? `${Math.round(b.right)} against ${Math.round(box.right)}` : ''; });
   if (clip) fails.push(`Daily Random: the search's Cancel runs past the list's edge (${clip})`);
   await shot(host, 'q1-seeking');
-  await guest.page.click('[data-act="human-go"]');
-  await guest.page.click('[data-act="rand-go"]');
+  await guest.page.click('main.menu [data-act="rand-go"]');
   const paired = await until(guest, () => window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 20000, 'Daily Random: the second player in the game');
   if (paired) fails.push(paired);
   const listed = await until(host, () => !document.querySelector('.dgseek') && document.querySelectorAll('[data-act="daily-open"]').length > 0, 15000, 'Daily Random: the game on the first player\'s Active Games');

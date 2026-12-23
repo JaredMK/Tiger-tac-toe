@@ -420,8 +420,8 @@ export function init() {
       state.screen = 'human'; setNet('idle', ''); setNote(''); setMenuNote(''); commit(); connectQuiet().then(ok => { if (ok) warmSocial(); });   // (its calls woken while the screen is read: net/connect.js warm)
       if (loggedIn()) pushStart(null, true);   // (the app: notifications asked for on Play Human and Active Games too, December 2026: a player who only played by code or Random opponent was never asked, so never told it was their turn)
     } else if (act === 'rand-go') {
-      search.from = 'human';               // Play Human's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
-      if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('human'); return; } if (seeking && !seekBusy) { showSeek(); return; } dailySeek(); return; }   // (a search already on: its screen)
+      search.from = 'menu';                // the main menu's Random: live, Find Match; daily, the next player waiting or the queue (net/daily.js)
+      if (challengeKind === 'daily') { if (!loggedIn()) { needAccount('menu'); return; } if (seeking && !seekBusy) { showSeek(); return; } dailySeek(); return; }   // (a search already on: its screen)
       guardNew(openFind);
     } else if (act === 'live-open') {             // Active Games: the live match under way (held at the page's load, or left for the menu)
       if (activeElsewhere()) openFind(); else resumeMatch();
