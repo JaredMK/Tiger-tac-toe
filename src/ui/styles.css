@@ -7262,7 +7262,7 @@ main.scr.mini:has(.g-hgb.run) .back { visibility: hidden; pointer-events: none; 
 .hgbline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .hgbline.ok { color: var(--green); } .hgbline.no { color: var(--muted); }
 .g-hgb .hgbbtn { height: 54px; }
-.thgbw2.col .tpic { width: 60cqw; } .thgb { width: 100%; display: block; } .thgbw { fill: var(--sea); stroke: var(--ink); stroke-width: 2; } .thgbr { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; opacity: .55; } .thgbm { fill: var(--wood); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .thgbb { fill: var(--purple); stroke: var(--ink); stroke-width: 1.8; } .thgbs { fill: color-mix(in srgb, var(--purple) 62%, #fff); stroke: var(--ink); stroke-width: 1.8; } .thgbe { fill: #fff; stroke: var(--ink); stroke-width: 1.1; } .thgbn { fill: var(--ink); } .thgbx { fill: var(--x); stroke: var(--ink); stroke-width: 1.8; } .thgbo { fill: var(--o); stroke: var(--ink); stroke-width: 1.8; } .thgbk { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; }
+.thgbw2.col .tpic { width: 50cqw; } .thgb { width: 100%; display: block; } .thgbw { fill: var(--sea); stroke: var(--ink); stroke-width: 2; } .thgbr { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; opacity: .55; } .thgbm { fill: var(--wood); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .thgbb { fill: var(--purple); stroke: var(--ink); stroke-width: 1.8; } .thgbs { fill: color-mix(in srgb, var(--purple) 62%, #fff); stroke: var(--ink); stroke-width: 1.8; } .thgbe { fill: #fff; stroke: var(--ink); stroke-width: 1.1; } .thgbn { fill: var(--ink); } .thgbx { fill: var(--x); stroke: var(--ink); stroke-width: 1.8; } .thgbo { fill: var(--o); stroke: var(--ink); stroke-width: 1.8; } .thgbk { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; }
 /* Shark Snack (shark) */
 .g-shk { width: min(var(--gw), 440px); height: min(var(--gh), 620px); display: flex; flex-direction: column; gap: 8px; }
 .g-shk > * { flex: none; }
@@ -8559,6 +8559,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .eycv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .eyline { margin: 4px 0 0; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .3em; font: 400 20px/28px var(--font-display); letter-spacing: .02em; }
 .eyline.note { font: 700 16px/28px var(--font-text); letter-spacing: 0; }
+.eyline.ans { font-size: 16px; }   /* with an answering go's verdict after it the line is at its longest: 16px keeps it whole at 320px */
 .eyline.b-best { color: var(--green); } .eyline.b-good { color: var(--sea); } .eyline.b-ok { color: var(--purple); } .eyline.b-miss { color: var(--muted); }
 .eydial { height: 48px; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 6px; align-items: center; }
 .eystep { height: 44px; margin: 0; padding: 0; border: 3px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); font: 400 28px/1 var(--font-display); touch-action: manipulation; }

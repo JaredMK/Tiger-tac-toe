@@ -253,6 +253,12 @@ test('templates rules: an admin\'s game templates (templates/{uid}/{id}: name, g
   assert.equal(await me.read(`templates/${me.uid}/t1abc`), null);
 });
 test('the live updates\' switch (config/live) is the admin\'s alone, a true or a false; anyone reads it', async () => {
+  const app = initializeApp({ apiKey: 'test', projectId: PROJECT, databaseURL: `https://${NS}.firebaseio.com`, appId: '1:1:web:1' }, 'c' + (++n));
+  const db = D.getDatabase(app);
+  D.connectDatabaseEmulator(db, HOST, PORT, { mockUserToken: { sub: 'uid-admin', user_id: 'uid-admin', admin: true } });
+  const admin = { app, db, write: (p, v) => D.set(D.ref(db, p), v), update: v => D.update(D.ref(db), v), read: p => D.get(D.ref(db, p)).then(s => s.val()) };
+  clients.push(admin);
+  const me = client('uid-player'), anon = client(null);
   await admin.write('config/live', { ios: false });
   assert.deepEqual(await anon.read('config/live'), { ios: false });
   await denied(me.write('config/live', { ios: true }), 'a player at the switch');

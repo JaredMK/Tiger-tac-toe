@@ -607,8 +607,8 @@ function chatEmojiOptions(ids) {
 // The match chat's switch (features/textChat, read by the game: net/releases.js textChat, and by the server: chatSend).
 function chatCard() {
   const on = !!(ctl.features && ctl.features.textChat === true);
-  return `<div class="card ctl" id="chatCard"><div class="row"><h2>Match chat</h2><label class="sw"><input type="checkbox" data-feat="textChat"${on ? ' checked' : ''}><span>${on ? 'Text and emojis' : 'Emojis only'}</span></label></div>
-    <p class="note">On: players type messages to each other in online matches, as well as sending emojis. Off: emojis only. Both players need a username. Swear words, links and phone numbers are refused. A report made in a match carries its last 10 messages (Players, Player reports).</p></div>`;
+  return `<div class="card ctl" id="chatCard"><div class="row"><h2>Match chat</h2><label class="sw"><input type="checkbox" data-feat="textChat"${on ? ' checked' : ''}><span>${on ? 'Text messages' : 'Emojis only'}</span></label></div>
+    <p class="note">On: players type messages to each other in online matches; a guest, or a match with one, has the emojis instead. Off: emojis only. Both players need a username. Swear words, links and phone numbers are refused. A report made in a match carries its last 10 messages (Players, Player reports).</p></div>`;
 }
 function chatEmojiCard() {
   const { ids, busy, canSave, canReset, message } = chatEmojiState();
