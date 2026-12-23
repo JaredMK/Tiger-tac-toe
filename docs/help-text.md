@@ -347,8 +347,8 @@ Walkthrough 2: Get four in a row in any direction.
 ## Fruit Merge [fmerge]
 Category: More skill
 Play: You share one jar. On your turn, slide your fruit along the top and let go to drop it. Two fruit of the same kind that touch merge into a bigger one, and that can set off more merges. Every merge your drop causes scores for you: bigger fruit score more.
-Win: You each get {turns} drops. Most points wins.
-Lineup card: Drop fruit into a shared jar. Two of a kind merge into a bigger one. Chains score big. Most points wins.
+Win: First to {goal} points wins.
+Lineup card: Drop fruit into a shared jar. Two of a kind merge into a bigger one. Chains score big. First to 25 points wins.
 
 ## Fruit Reels [reels]
 Category: More luck

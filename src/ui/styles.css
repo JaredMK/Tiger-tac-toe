@@ -7102,7 +7102,7 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .thumb > svg:is(.tpss, .tbrl, .tcrs) { width: 94%; height: 96%; display: block; }
 .tcrl { stroke: var(--ink); stroke-width: 1; opacity: .5; fill: none; stroke-dasharray: 2 2; }
 .tcrc { stroke: var(--ink); stroke-width: 1.1; } .tcrc.X { fill: var(--x); } .tcrc.O { fill: var(--o); } .tcrs .tcrc.no { fill: var(--paper); stroke-width: 1.7; }
-/* ---------- Fruit Merge (fmerge/view.js): the tallies (drops left as pips, the points), the jar's canvas in the room left, the result line's reserved row ---------- */
+/* ---------- Fruit Merge (fmerge/view.js): the tallies (the points to the goal), the jar's canvas in the room left, the result line's reserved row ---------- */
 .g-fm { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 6px; }
 .g-fm > * { flex: none; }
 .g-fm .fmbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
@@ -7111,15 +7111,12 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .fmcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .fmline { margin: 0; height: 28px; text-align: center; white-space: nowrap; font: 400 22px/28px var(--font-display); letter-spacing: .02em; }
 .fmline.ok.X { color: var(--x); } .fmline.ok.O { color: var(--mo, var(--o)); } .fmline.ok { -webkit-text-stroke: .6px var(--ink); } .fmline.no { color: var(--muted); }
-.g-fm .fmtal { justify-content: space-between; gap: 8px; } .g-fm .npts { font-size: 22px; }
-.g-fm .ctal .pips.fmdrops { gap: 3px; } .g-fm .ctal .pips.fmdrops i { width: 12px; height: 12px; border-width: 2px; } .g-fm .ctal .pips.fmdrops.many i { width: 10px; height: 10px; }
-.g-fm .ctal.X .pips.fmdrops i.on { background: var(--x); } .g-fm .ctal.O .pips.fmdrops i.on { background: var(--o); }
-/* Fruit Merge: let the jar give way to a long score. Keep the drop rows the same height with two to eight drops. */
+/* Fruit Merge: let the jar give way to a long score, each score over its bar. */
 .tart.tfmw .tpic { flex: 1; min-width: 0; }
 .tart.tfmw .tpip { flex: none; width: min-content; gap: 1.4cqw; }
 .tfmw .tfmline { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; font-size: var(--mtn); line-height: 1; font-weight: 900; }
 .tfmw .tfmline svg { width: max(16px, 17cqw); height: max(16px, 17cqw); flex: none; }
-.tfmw .tfmslots { width: 41cqw; height: 10.7cqw; align-self: center; }
+.tart.tfmw .tpip i.tfmbar { display: block; box-sizing: border-box; flex: none; width: 41cqw; height: 8cqw; border: 1.35px solid var(--ink); border-radius: 99px; background: var(--paper); overflow: hidden; align-self: center; } .tart.tfmw .tpip i.tfmbar::after { content: ''; display: block; height: 100%; width: var(--w, 0%); background: var(--x); } .tart.tfmw .tpip i.tfmbar.O::after { background: var(--o); }
 .tfm { width: 100%; display: block; } .tfmj { fill: var(--glass); } .tfmg { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
 .tfk { stroke: var(--ink); stroke-width: 1.6; } .tfk.k0 { fill: #5b7be6; } .tfk.k1 { fill: #d9296b; } .tfk.k2 { fill: #9a5ad6; } .tfk.k3 { fill: #a6d93a; } .tfk.k4 { fill: #f7912a; } .tfk.k5 { fill: #9a6a45; } .tfk.k6 { fill: #ffb394; } .tfk.k7 { fill: #3fae63; }
 /* [/coinrace] */

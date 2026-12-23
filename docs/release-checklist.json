@@ -154,7 +154,6 @@
             "coin-flip-race-board-coins",
             "dice-combo-claimed-boxes",
             "dominoes-ends-and-hand-counts",
-            "fruit-merge-board-total-and-drops",
             "poker-hands-points-and-bars",
             "ride-the-bus-board-calls",
             "seating-customer-preview",
@@ -440,6 +439,14 @@
           "steps": "Test play it from its admin page. Tap when food drifts in front of the hippo. Judge whether the lunge feels right and the lane is wide enough.",
           "covers": [
             "hippo-straight-lunge"
+          ]
+        },
+        {
+          "id": "your-fruit-merge",
+          "title": "Fruit Merge",
+          "steps": "Test play it to the end: first to 25 points wins, with no limit on drops. Say if it feels too long or too short.",
+          "covers": [
+            "fruit-merge-first-to-25"
           ]
         },
         {
@@ -1049,6 +1056,16 @@
             "on": "2026-12-22",
             "how": "Played 600 squares at each computer level with no first-kick win by either player, searched 160 positions a level for a scoring first kick and found none, and looked at the boards in the game."
           }
+        },
+        {
+          "id": "fruit-merge-first-to-25",
+          "title": "Fruit Merge: first to 25 points",
+          "steps": [
+            "In Admin, Games, Fruit Merge, set Kinds handed out back to 3 (staging has it at 1, which makes the race long and one-sided), Save, then tap Test play.",
+            "Drop fruit until someone reaches 25 points: the square is won at that moment. There is no limit on drops, so you can win it even if the other player never plays there.",
+            "Judge the length. Points to win is a setting on the same page."
+          ],
+          "who": "you"
         },
         {
           "id": "hippo-straight-lunge",
@@ -2155,7 +2172,13 @@
           "id": "fruit-merge-board-total-and-drops",
           "title": "Fruit Merge scores and drop markers",
           "steps": "Merge fruit from both sides and compare the exact totals and filled or outlined drop markers on the board. Use the maximum drop allotment and a large score to check what fits.",
-          "who": "you"
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-23",
+            "how": "There are no drops to count any more: first to 25 points.",
+            "by": "your-fruit-merge"
+          }
         },
         {
           "id": "glass-bridge-board-runners",

@@ -88,7 +88,7 @@ Use a staging test match. After each move, return to the tic-tac-toe board. Chec
 | Find the Pair | Turn over a mismatched pair and return to the board. In Race, the closed cards look alike and the other deck reveals only the current flip. Check the winning pair in history. |
 | Five Letters | Compare clues and both players’ numeric guess counts. At zero, the opponent may keep guessing. Test in the square and on the board. |
 | Flood | Grow each player’s area and compare the two visible scores with the grid and target bars. |
-| Fruit Merge | Check the score and filled/outline drop markers after a merge. Try a large score and the maximum drop allotment. |
+| Fruit Merge | Check each player's points and bar after a merge. (No drop markers since December 23: first to 25 points.) |
 | Glass Bridge | In Separate, check each bridge’s runner and that a fallen runner returns to their own start. In Shared, both runners use the same bridge. Untried and safe glass look alike. |
 | Higher/Lower | Check the range, guess markers and each player’s numeric guesses left in the square and on the board. Exhaust one player’s guesses and let the other continue. |
 | Little Wheel | Check that only the wheel and hit markers are shown during play. Confirm the zero-win result in review. |
@@ -198,3 +198,4 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Match chat: the chat button sits level with the board's Leading / Last moves key, and the chat opens at the top of the board so the keyboard comes up under it and the game does not move. Client, needs the iOS build (or arrives as a live update). Test: item `chat-top-of-board`.
 - Match chat: no quick emoji buttons in the chat any more; the emojis show only in the message box's place where nothing can be typed (a guest on either side, or an old app). Client, needs the iOS build (or arrives as a live update). Test: item `chat-no-emoji-buttons`.
 - Premium features (what Premium gets you): a back button at the top left named for where you came from (Profile, Settings or Menu), as on Friends, Stats and Your look, in place of Done at the top right. Client, needs the iOS build (or arrives as a live update). Test: item `premium-features-back`.
+- Fruit Merge: first to 25 points wins, with no limit on drops, so a player can win the square even if the other never plays there. A jar filled over its rim is dealt afresh, points kept. Client and server, `CLIENT_VERSION` 1.60.0 (new online deals need it), needs the iOS build (or arrives as a live update). Test: item `fruit-merge-first-to-25`.
