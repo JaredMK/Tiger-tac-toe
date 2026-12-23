@@ -449,6 +449,14 @@
             "pint-cut-short-counts",
             "pint-misclick-no-try"
           ]
+        },
+        {
+          "id": "your-stack-trail",
+          "title": "Stack Trail",
+          "steps": "Test play a square against the computer. Judge whether the stack, lift and trail are clear to play, the look, the name and the length of a square.",
+          "covers": [
+            "stack-trail-new-game"
+          ]
         }
       ]
     }
@@ -1073,6 +1081,30 @@
             "status": "checked",
             "on": "2026-12-22",
             "how": "A test drops hundreds of the computer's pins in both modes and at every level and holds each to land the map draws; 150 first guesses looked at on a map; the map looked at on a 390x844 screen."
+          }
+        },
+        {
+          "id": "stack-trail-new-game",
+          "title": "New game: Stack Trail",
+          "steps": [
+            "In Admin, Games, Stack Trail, tap Test play. Tap a stack: your chip goes on top and the whole stack is in your hand, shown under the tray.",
+            "Tap a ringed spot for each chip: the bottom chip is left first and your own chip lands last. Undo steps back; Place sends the move.",
+            "Get four of your chips on top in a row (any direction) to win. Covering the other player's chip breaks their line.",
+            "Play one square against the computer on Easy and one on Hard. Watch its move play back: the stack lifts and slides spot to spot.",
+            "Judge the look and the name: chips on a teal tray, nothing like the board game it was inspired by.",
+            "On the smallest phone you have, check the tray, the chips in hand and both buttons show with no scrolling."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "stack-trail-gates",
+          "title": "Stack Trail: access, fit and balance",
+          "steps": "It starts as Admin only and is dealt online only when both apps are 1.60.0 or later. It fits 360x640 with no scrolling, and a square won in it comes back to the board against the computer, on one phone and online.",
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "PENDING"
           }
         }
       ]

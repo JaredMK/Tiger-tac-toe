@@ -934,6 +934,12 @@ Play: Send your squad to a free camp. Its soldiers count at every fort the camp 
 Win: Lock more than half of the forts, or hold the most once all {total} camps are taken. Level on forts, more soldiers wins.
 Lineup card: Send squads to camps that guard several forts at once. Every squad is bigger than the last. Hold the most forts.
 
+## Stack Trail [strail]
+Category: More brain
+Play: Put one of your chips on any stack. Then lift that whole stack and walk it across the tray, a step at a time, dropping its bottom chip on every spot you step on. Your chip lands last, on top. Only the top chip of a stack counts.
+Win: First to get {line} of their chips on top in a row wins. If you both run out of chips, it is a draw.
+Lineup card: Top a stack, lift it and drop a trail of chips. Four of your chips on top in a row wins.
+
 ## Standoff Grid [clash]
 Category: More brain
 Play: Claim a square. Pick the same square as your opponent in the same round and it's blocked for good.
