@@ -223,11 +223,12 @@
         {
           "id": "your-walkthroughs",
           "title": "How-to-play films",
-          "steps": "Open the \"?\" on Castle Smash, Gem Swap and two more. Check the finger and captions would make sense to a new player. On the iPhone, check a film plays online and in Airplane Mode.",
+          "steps": "Open the \"?\" on Castle Smash, Gem Swap and a few you know well. Check the finger and captions would make sense to a new player. On the iPhone, check a film plays online and in Airplane Mode.",
           "covers": [
             "how-to-play-walkthroughs",
             "walkthroughs-from-web",
-            "walkthroughs-offline"
+            "walkthroughs-offline",
+            "walkthroughs-every-game"
           ]
         },
         {
@@ -1205,6 +1206,34 @@
             "status": "checked",
             "on": "2026-12-23",
             "how": "Unit tests, a 500-square simulation (about 5 turns each, first mover 52%), phone-size checks at 320 to 430 wide and squares played to a win on the page against the computer and on one phone all pass. Not played online on two real phones."
+          }
+        },
+        {
+          "id": "walkthroughs-every-game",
+          "title": "How-to-play films for every mini-game",
+          "steps": "Open How to Play and tap any mini-game: a short film with two to four numbered captions plays at the top of its card. Try some of the new ones: Hex, Word Tiles, Pinball, Backgammon Lite, Tank Duel, Pizza Chef. The film and its captions replace the Play and Win text. A card that cannot show its film still has that text.",
+          "who": "you"
+        },
+        {
+          "id": "how-to-play-close-x",
+          "title": "An X to close the How to play card",
+          "steps": "Open any \"?\" card. A small X at its top right closes it. A tap outside the film still closes it too, and \"Tap anywhere to close\" is still at the foot.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Tapped in a browser and measured at 390, 360 and 320 px wide. Not tried on a real iPhone."
+          }
+        },
+        {
+          "id": "premium-star-only",
+          "title": "Premium games show just a star",
+          "steps": "With Premium visible, open How to Play, the Mini-games sheet, the Game lineup and your profile. A Premium game or feature carries a small star with no word, and nothing is cut off.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Looked at in a browser at 390 and 360 px wide."
           }
         }
       ]
