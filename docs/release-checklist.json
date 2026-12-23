@@ -1639,6 +1639,17 @@
             "on": "2026-12-22",
             "how": "Server on the emulators (random opponent, code, join, Daily Random and challenge refused, a match under way left alone) and real taps in Chromium at 360x640. Not run on an iPhone."
           }
+        },
+        {
+          "id": "active-games-computer-last",
+          "title": "Active Games: the computer game is always at the bottom",
+          "steps": "With a computer game and some Daily games going, open Active Games. The computer game sits under its own heading, vs Computer, below Your turn and Their turn, whoever's turn it is.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Automated test with games on both sides' turns, and the page looked at in Chromium at phone size with made-up games."
+          }
         }
       ]
     },

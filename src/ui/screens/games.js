@@ -112,12 +112,12 @@ export const GUEST_KEEP = 'You are playing as a guest. Create an account to keep
 export function guestKeepHtml() {
   return guestPlaying() ? `<div class="acctask guestkeep" role="region" aria-label="Create an account"><p>${GUEST_KEEP}</p><div class="askrow">${panel('guest-acct', 'Create account', { cls: 'g', k: 2 })}</div></div>` : '';
 }
+// The game against the computer is always the last one under way, whoever's turn it is (December 2026, Jared).
 export function renderGames() {
   const g = (loggedIn() || dailyAny()) ? dailyGroups() : { mine: [], theirs: [], done: [] }, t = now();
   const lg = liveGame(), li = lg ? (liveRead(lg), liveInfo[lg.id] || {}) : null, cpu = cpuGame();
   const mine = [], theirs = [];
   if (lg) (li.turn === 'me' ? mine : theirs).push(liveRow(lg));   // (only a turn known to be mine goes under Your turn)
-  if (cpu) (cpu.turn === 'me' ? mine : theirs).push(cpuRow(cpu));
   mine.push(...g.mine.map(x => gameRow(x, t)));
   theirs.push(...g.theirs.map(x => gameRow(x, t)));
   if (loggedIn() && seeking) theirs.unshift(seekRow());
@@ -135,8 +135,9 @@ export function renderGames() {
       ${ch.length ? `<h3 class="hh"><span>Challenges</span></h3><div class="solist dgch">${ch.join('')}</div>` : ''}
       ${sec('Your turn', mine, 'Nothing waiting on you.')}
       ${sec('Their turn', theirs, 'None.', true)}
+      ${cpu ? `<h3 class="hh dghh"><span>vs Computer</span></h3><div class="dglist">${cpuRow(cpu)}</div>` : ''}
       ${g.done.length ? `<h3 class="hh dgrecent"><span>Recent</span></h3><div class="dglist">${g.done.map(x => gameRow(x, t)).join('')}</div>` : ''}
       ${loggedIn() ? `<button class="link dgall dghist" data-act="games-hist">${g.done.length ? 'See all recent games in Game History ›' : 'Finished games are in Game History ›'}</button>` : ''}
-      ${!mine.length && !theirs.length && !ch.length && !dailyAny() ? '<button class="link dgall" data-act="human-go">Play Human ›</button>' : ''}
+      ${!mine.length && !theirs.length && !cpu && !ch.length && !dailyAny() ? '<button class="link dgall" data-act="human-go">Play Human ›</button>' : ''}
     </div></main>`;
 }

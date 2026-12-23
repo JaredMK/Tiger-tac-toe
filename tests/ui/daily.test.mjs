@@ -110,6 +110,25 @@ test('a finished daily game: Rematch and Back to Active Games, never a live sear
   assert.match(w, /challenge waiting/); assert.match(w, /data-act="rematch"/, 'a waiting outgoing challenge still allows the server to find an active game');
   S.setSocial({}); state.online = null; state.winner = null; state.screen = 'games';
 });
+test('Active Games: the computer game is always the last game under way, on either side\'s turn', async () => {
+  const { quitOnBoot, abandonHeld } = await import('../../src/net/tracking.js');
+  const was = D.daily, kept = { ...state };
+  D.setDaily({
+    a: { opp: 'u2', oppName: 'Sam', side: 'X', turn: 'me', sq: '.........', dl: T + 9 * H, upd: T - H },
+    c: { opp: 'u3', oppName: 'May', side: 'X', turn: 'them', sq: '.........', dl: T + 9 * H, upd: T - H },
+    d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', upd: T - H, over: { res: 'win', at: T - H } },
+  });
+  for (const turn of ['X', 'O']) {
+    Object.assign(state, E.newMatch(E.makeRng('cl'), { games: ['ttt'] }), { screen: 'menu', online: null, practice: null, winner: null, stats: { id: 'cl' + turn, mode: 'cpu', sent: false }, turn });
+    quitOnBoot('reload'); state.screen = 'games';
+    const html = G.renderGames(), at = x => { const i = html.indexOf(x); assert.ok(i >= 0, x); return i; };
+    const cpu = at('data-act="continue"');
+    assert.ok(at('vs Sam') < cpu && at('vs May') < cpu, turn + ': under every game against a person');
+    assert.ok(cpu < at('>Recent<'), 'above the finished ones');
+    abandonHeld();
+  }
+  Object.assign(state, kept); D.setDaily(was);
+});
 test('Recent keeps a finished game until it is seen or dismissed; the menu opens Active Games for it', async () => {
   D.setDaily({ d: { opp: 'u4', oppName: 'Bea', side: 'X', turn: null, sq: 'XXXOO....', seq: 9, over: { res: 'loss', how: 'timeout', at: T - H } } });
   assert.match(G.renderGames(), /Recent<\/span><\/h3>/);
