@@ -200,8 +200,5 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Premium features (what Premium gets you): a back button at the top left named for where you came from (Profile, Settings or Menu), as on Friends, Stats and Your look, in place of Done at the top right. Client, needs the iOS build (or arrives as a live update). Test: item `premium-features-back`.
 - New mini-game Top Cup (Admin only): three in a row with stacking cups; a bigger cup covers a smaller one, yours or theirs, and your cups on the board can move. `CLIENT_VERSION` 1.60.0. Client and server, needs the iOS build (or arrives as a live update). Test: items `top-cup-new-game`, `top-cup-fairness`.
 - Number Shuffle (Shared): the board square is a picture, the mystery number as tiles (a digit turned up once it is certain) over a number line closing in from both sides, in place of "32 Orders left". View only. Client, needs the iOS build (or arrives as a live update). Test: item `number-shuffle-picture-tile`.
-<<<<<<< HEAD
 - New mini-game Stack Trail (Admin only; CLIENT_VERSION 1.60.0): put a disc on a stack, lift the stack and walk it over the tray leaving a disc on each spot; four of your discs on top in a row wins. Client and server: needs the iOS build (or arrives as a live update); dealt online only when both apps are 1.60.0 or later. Test: item `stack-trail-new-game`.
-=======
 - Road Hop: a stopwatch strip over the road says "12 seconds to get across" before Go, then counts down with a draining bar, ticking and amber from 5 seconds, red from 3 (it was a thin bar on the road's top edge). View and words only, the 12 seconds unchanged. Client, needs the iOS build (or arrives as a live update). Test: item `road-hop-timer-obvious`.
->>>>>>> origin/staging
