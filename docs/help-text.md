@@ -347,8 +347,8 @@ Walkthrough 2: Get four in a row in any direction.
 ## Fruit Merge [fmerge]
 Category: More skill
 Play: You share one jar. On your turn, slide your fruit along the top and let go to drop it. Two fruit of the same kind that touch merge into a bigger one, and that can set off more merges. Every merge your drop causes scores for you: bigger fruit score more.
-Win: You each get {turns} drops. Most points wins.
-Lineup card: Drop fruit into a shared jar. Two of a kind merge into a bigger one. Chains score big. Most points wins.
+Win: First to {goal} points wins.
+Lineup card: Drop fruit into a shared jar. Two of a kind merge into a bigger one. Chains score big. First to 25 points wins.
 
 ## Fruit Reels [reels]
 Category: More luck
@@ -767,7 +767,7 @@ Walkthrough 3: Land on a skull and you lose what you didn't bank.
 
 ## Road Hop [roadhop]
 Category: More skill
-Play: A turn is one crossing. Tap the arrows to hop a square at a time (Settings has swipes instead). Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, or a token with the other player's mark, ends your turn and you drop what you carry.
+Play: A turn is one crossing, and you have {maxSecs} seconds to make it. Tap the arrows to hop a square at a time. Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, a token with the other player's mark, or running out of time ends your turn and you drop what you carry.
 Win: First to bank {target} tokens.
 Lineup card: Hop across traffic, grab your tokens and bank them on the far side. Mostly skill: your timing, your nerve.
 
@@ -933,6 +933,12 @@ Category: More brain
 Play: Send your squad to a free camp. Its soldiers count at every fort the camp has a path to. Squads grow for both players: one squad of 1, two of 2, three of 3, four of 4. Most soldiers holds a fort, and it locks once nobody can win it back.
 Win: Lock more than half of the forts, or hold the most once all {total} camps are taken. Level on forts, more soldiers wins.
 Lineup card: Send squads to camps that guard several forts at once. Every squad is bigger than the last. Hold the most forts.
+
+## Stack Trail [strail]
+Category: More brain
+Play: Put one of your discs on any stack. Then lift that whole stack and walk it across the tray, a step at a time, dropping its bottom disc on every spot you step on. Your disc lands last, on top. Only the top disc of a stack counts.
+Win: First to get {line} of their discs on top in a row wins. If you both run out of discs, it is a draw.
+Lineup card: Top a stack, lift it and drop a trail of discs. Four of your discs on top in a row wins.
 
 ## Standoff Grid [clash]
 Category: More brain

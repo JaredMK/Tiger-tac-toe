@@ -154,7 +154,6 @@
             "coin-flip-race-board-coins",
             "dice-combo-claimed-boxes",
             "dominoes-ends-and-hand-counts",
-            "fruit-merge-board-total-and-drops",
             "poker-hands-points-and-bars",
             "ride-the-bus-board-calls",
             "seating-customer-preview",
@@ -455,6 +454,14 @@
           ]
         },
         {
+          "id": "your-fruit-merge",
+          "title": "Fruit Merge",
+          "steps": "Test play it to the end: first to 25 points wins, with no limit on drops. Say if it feels too long or too short.",
+          "covers": [
+            "fruit-merge-first-to-25"
+          ]
+        },
+        {
           "id": "your-split-it-hold",
           "title": "Split It",
           "steps": "Let your finger slide off the glass in the middle of a hold: it should count as your try. A quick tap by mistake should not.",
@@ -469,6 +476,14 @@
           "steps": "Test play a few squares from Admin, Games, Top Cup. Judge whether covering and moving cups is fun, whether the computer feels fair on Normal, and whether covered cups should stay hidden (its Rules setting can show them).",
           "covers": [
             "top-cup-new-game"
+          ]
+        },
+        {
+          "id": "your-stack-trail",
+          "title": "Stack Trail",
+          "steps": "Test play a square against the computer. Judge whether the stack, lift and trail are clear to play, the look, the name and the length of a square.",
+          "covers": [
+            "stack-trail-new-game"
           ]
         }
       ]
@@ -1092,6 +1107,16 @@
           "who": "you"
         },
         {
+          "id": "fruit-merge-first-to-25",
+          "title": "Fruit Merge: first to 25 points",
+          "steps": [
+            "In Admin, Games, Fruit Merge, set Kinds handed out back to 3 (staging has it at 1, which makes the race long and one-sided), Save, then tap Test play.",
+            "Drop fruit until someone reaches 25 points: the square is won at that moment. There is no limit on drops, so you can win it even if the other player never plays there.",
+            "Judge the length. Points to win is a setting on the same page."
+          ],
+          "who": "you"
+        },
+        {
           "id": "hippo-straight-lunge",
           "title": "Hippo Gobble: tap to lunge straight ahead",
           "steps": [
@@ -1140,6 +1165,30 @@
             "status": "checked",
             "on": "2026-12-23",
             "how": "3,000 computer squares at Normal: about 5 turns each, first mover 50%, no draws; Hard beats Normal and Normal beats Easy about 70%. Rules, screen and sound tests pass; played in Chromium at 360x640 with no page errors."
+          }
+        },
+        {
+          "id": "stack-trail-new-game",
+          "title": "New game: Stack Trail",
+          "steps": [
+            "In Admin, Games, Stack Trail, tap Test play. Tap a stack: your disc goes on top and the whole stack is in your hand, shown under the tray.",
+            "Tap a ringed spot for each disc: the bottom disc is left first and your own disc lands last. Undo steps back; Place sends the move.",
+            "Get four of your discs on top in a row (any direction) to win. Covering the other player's disc breaks their line.",
+            "Play one square against the computer on Easy and one on Hard. Watch its move play back: the stack lifts and slides spot to spot.",
+            "Judge the look and the name: discs on a teal tray, nothing like the board game it was inspired by.",
+            "On the smallest phone you have, check the tray, the discs in hand and both buttons show with no scrolling."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "stack-trail-gates",
+          "title": "Stack Trail: access, fit and balance",
+          "steps": "It starts as Admin only and is dealt online only when both apps are 1.60.0 or later. It fits 360x640 with no scrolling, and a square won in it comes back to the board against the computer and on one phone.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Unit tests, a 500-square simulation (about 5 turns each, first mover 52%), phone-size checks at 320 to 430 wide and squares played to a win on the page against the computer and on one phone all pass. Not played online on two real phones."
           }
         }
       ]
@@ -2272,7 +2321,13 @@
           "id": "fruit-merge-board-total-and-drops",
           "title": "Fruit Merge scores and drop markers",
           "steps": "Merge fruit from both sides and compare the exact totals and filled or outlined drop markers on the board. Use the maximum drop allotment and a large score to check what fits.",
-          "who": "you"
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-23",
+            "how": "There are no drops to count any more: first to 25 points.",
+            "by": "your-fruit-merge"
+          }
         },
         {
           "id": "glass-bridge-board-runners",
@@ -2294,6 +2349,21 @@
             "status": "checked",
             "on": "2026-12-22",
             "how": "Tests confirm one count of possible orders on a shared square."
+          }
+        },
+        {
+          "id": "road-hop-timer-obvious",
+          "title": "Road Hop: you can see a crossing is timed",
+          "steps": [
+            "Open Road Hop: before Go, a stopwatch strip over the road says \"12 seconds to get across\".",
+            "Tap Go and wait: the seconds count down and the bar drains, amber from 5 with a tick each second, then red from 3 with the road's frame pulsing.",
+            "Let it run out: it says Out of time. The computer's crossing shows the same clock."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "A whole crossing run out in Chromium at 360x640, 390x660, 390x844 and 320x568, and the computer's replay after it: nothing cut, no scrolling; unit tests. The ticks were not listened to."
           }
         },
         {

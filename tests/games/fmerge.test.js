@@ -14,10 +14,10 @@ const Q = R.FM.Q, C = { w: 100, pts: [0, 1, 3, 6, 10, 15, 21, 28] };
 const at = (x, k) => [Math.round(x * Q), Math.round((R.FM.h - R.FM.R[k]) * Q), k];   // a fruit of kind k standing on the floor at x
 const dropAt = (jx, k) => Math.round((jx - R.FM.R[k]) / (C.w - 2 * R.FM.R[k]) * 1000);   // the move that lets a fruit of kind k go over jar x
 
-test('fmerge: Admin only, skill, shared, 1.44.0; its settings; never held out of Find Match (the server runs the drop itself)', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'skill', '1.44.0', false, false, 'shared', 4]);
-  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.44.0') >= 0); assert.ok(E.TYPES.includes('fmerge') && E.TEST_TYPES.includes('fmerge')); assert.ok(!E.FIND_MATCH_HOLD.includes('fmerge'));
-  assert.deepEqual(M.TUNE.filter(f => !f.group.startsWith('Computer')).map(f => [f.k, f.def]), [['turns', 5], ['kinds', 3], ['p2', 1], ['p3', 3], ['p4', 6], ['p5', 10], ['p6', 15], ['p7', 21], ['p8', 28], ['width', 100], ['start', 8]]);
+test('fmerge: Admin only, skill, shared, 1.61.0; its settings; never held out of Find Match (the server runs the drop itself)', () => {
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'skill', '1.61.0', false, false, 'shared', 4]);
+  assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.61.0') >= 0); assert.ok(E.TYPES.includes('fmerge') && E.TEST_TYPES.includes('fmerge')); assert.ok(!E.FIND_MATCH_HOLD.includes('fmerge'));
+  assert.deepEqual(M.TUNE.filter(f => !f.group.startsWith('Computer')).map(f => [f.k, f.def]), [['goal', 25], ['kinds', 3], ['p2', 1], ['p3', 3], ['p4', 6], ['p5', 10], ['p6', 15], ['p7', 21], ['p8', 28], ['width', 100], ['start', 8]]);
   assert.equal(M.info.name, 'Fruit Merge');
   for (const s of [M.info.name, M.info.hint, M.explainer.play, M.explainer.win, M.lineupBlurb]) assert.ok(!/suika|watermelon game/i.test(s), 'its own name and words');
   assert.equal(R.FM_KINDS, 8); assert.equal(R.FM_NAMES.length, 8);
@@ -26,7 +26,7 @@ test('fmerge: Admin only, skill, shared, 1.44.0; its settings; never held out of
 test('fmerge: a fresh square: a seed, a jar of fruit at rest inside the walls (whole units, the small kinds), no points, no drops made', () => {
   for (let s = 1; s <= 25; s++) {
     const m = mini(s);
-    assert.deepEqual([m.score, m.n, m.last, m.v], [{ X: 0, O: 0 }, { X: 0, O: 0 }, null, 1]);
+    assert.deepEqual([m.score, m.n, m.last, m.v], [{ X: 0, O: 0 }, { X: 0, O: 0 }, null, 2]);
     assert.ok(Number.isInteger(m.seed) && m.jar.length >= 1 && m.jar.length <= 8);
     for (const [x, y, k] of m.jar) {
       assert.ok(Number.isInteger(x) && Number.isInteger(y) && Number.isInteger(k) && k >= 0 && k < 8);
@@ -95,7 +95,7 @@ test('fmerge: the physics is plain arithmetic: no trigonometry, no random number
 test('fmerge: the fruit at rest do not overlap (give or take the grid) and nothing is left in the air', () => {
   for (let s = 1; s <= 10; s++) {
     const m = mini(s), rng = E.makeRng('r' + s);
-    for (let i = 0; i < 10 && (m.n.X < 5 || m.n.O < 5); i++) E.applyMove(m, i % 2 ? 'O' : 'X', { x: Math.floor(rng() * 1001) }, rng);
+    for (let i = 0; i < 10; i++) E.applyMove(m, i % 2 ? 'O' : 'X', { x: Math.floor(rng() * 1001) }, rng);
     for (let i = 0; i < m.jar.length; i++) for (let j = i + 1; j < m.jar.length; j++) {
       const a = m.jar[i], b = m.jar[j], d = Math.hypot(a[0] - b[0], a[1] - b[1]) / Q;
       assert.ok(d >= R.FM.R[a[2]] + R.FM.R[b[2]] - 0.6, `fruit ${i} and ${j} overlap by ${(R.FM.R[a[2]] + R.FM.R[b[2]] - d).toFixed(2)}`);
@@ -108,39 +108,41 @@ test('fmerge: a bad move is refused and changes nothing', () => {
   for (const bad of [null, 'drop', {}, { x: -1 }, { x: 1001 }, { x: 12.5 }, { x: '500' }, 500]) { const r = E.applyMove(m, 'X', bad, E.makeRng('b')); assert.equal(r.ok, false); assert.deepEqual(m, before); }
   for (const x of [0, 1000]) assert.ok(E.applyMove(clone(m), 'X', { x }, E.makeRng('b')).ok);
 });
-test('fmerge: each player has `turns` drops; both out: the more points wins, level points are a draw (the square resets)', () => {
-  const end = (sx, so) => { const m = mini(5, { turns: 2, start: 0 }); m.n = { X: 2, O: 1 }; m.score = { X: sx, O: so }; m.jar = []; const r = E.applyMove(m, 'O', { x: 500 }, E.makeRng('e')); return [r.ok, r.outcome, r.winner || null, r.note]; };
-  assert.deepEqual(end(5, 3), [true, 'win', 'X', 'most']); assert.deepEqual(end(2, 6), [true, 'win', 'O', 'most']); assert.deepEqual(end(4, 4), [true, 'draw', null, 'tie']);
-  const m = mini(6, { turns: 2 });
-  assert.ok(E.canMove(m, 'X') && E.canMove(m, 'O')); assert.equal(R.fmLeft(m, 'X'), 2);
-  m.n.X = 2; assert.ok(!E.canMove(m, 'X') && E.canMove(m, 'O'));
-  const before = clone(m), r = E.applyMove(m, 'X', { x: 500 }, E.makeRng('e'));
-  assert.deepEqual([r.ok, r.reason], [false, 'nodrops']); assert.deepEqual(m, before);
+// a jar of one blueberry and a blueberry in hand for whoever drops next: a drop at x 50 merges for a point
+const oneMerge = (m, n0 = 0) => { m.seed = 0; m.jar = [at(50, 0)]; while (R.fmKind(m, n0, 3) !== 0) n0++; m.n = { X: n0, O: 0 }; return { x: dropAt(50, 0) }; };
+test('fmerge: the first to the goal takes the square at once; short of it the square goes on, however many drops were made', () => {
+  for (const p of ['X', 'O']) {
+    const m = mini(5), mv = oneMerge(m); m.score = { X: 24, O: 24 };
+    const r = E.applyMove(m, p, mv, E.makeRng('e')); assert.deepEqual([r.ok, r.outcome, r.winner || p, r.note], [true, 'win', p, 'reached']); assert.equal(m.score[p], 25);
+  }
+  const m = mini(5), mv = oneMerge(m, 200); m.score = { X: 23, O: 24 };
+  const r = E.applyMove(m, 'X', mv, E.makeRng('e')); assert.deepEqual([r.ok, r.outcome, r.note], [true, 'continue', 'merged']);
+  assert.ok(E.canMove(m, 'X') && E.canMove(m, 'O'), 'there is no limit on drops');
 });
-test('fmerge: the square ends as soon as it is decided: a player out of drops with the other ahead loses it', () => {
-  // X is out of drops and behind: O is ahead, nothing X can do: O's
-  let m = mini(8, { turns: 3, start: 0 }); m.jar = []; m.n = { X: 2, O: 1 }; m.score = { X: 2, O: 5 };
-  let r = E.applyMove(m, 'X', { x: 500 }, E.makeRng('e')); assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'O', 'ahead']);
-  // X is out of drops and ahead: O plays on; once O passes X it is O's at once, with drops in hand
-  m = mini(8, { turns: 3, start: 0 }); m.jar = [at(50, 0)]; m.n = { X: 3, O: 0 }; m.score = { X: 0, O: 0 }; m.seed = 0;
-  let n0 = 3; while (R.fmKind(m, n0, 3) !== 0) n0++;
-  m.n.O = n0 - 3; assert.ok(m.n.O < 3, 'a blueberry comes in time');
-  r = E.applyMove(m, 'O', { x: dropAt(50, 0) }, E.makeRng('e')); assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'O', 'ahead']);
-  // level with drops still to come: it goes on
-  m = mini(8, { turns: 3, start: 0 }); m.jar = []; m.n = { X: 3, O: 1 }; m.score = { X: 2, O: 2 };
-  r = E.applyMove(m, 'O', { x: 500 }, E.makeRng('e')); assert.deepEqual([r.outcome, r.note], ['continue', 'none']);
-});
-test('fmerge: a square always ends within its drops, whoever plays when', () => {
-  for (let s = 1; s <= 30; s++) {
-    const m = mini(s), rng = E.makeRng('w' + s);
-    let done = null;
-    for (let i = 0; i < 10 && !done; i++) {
-      const can = ['X', 'O'].filter(p => E.canMove(m, p)); assert.ok(can.length, 'someone can still drop');
-      const p = can[Math.floor(rng() * can.length)], r = E.applyMove(m, p, E.randomLegalMove(m, p, rng), rng);
+test('fmerge: a player alone in the square always wins it: the other one never has to play here', () => {
+  for (const p of ['X', 'O']) for (const level of ['easy', 'normal', 'random']) for (let s = 1; s <= 12; s++) {
+    const m = mini(s), rng = E.makeRng('w' + s); let done = null, i = 0;
+    for (; i < 60 && !done; i++) {
+      assert.ok(E.canMove(m, p));
+      const mv = level === 'random' ? E.randomLegalMove(m, p, rng) : E.localBest(E.publicMini(m, p), p, rng, {}, { level, until: null }).move, r = E.applyMove(m, p, mv, rng);
       assert.ok(r.ok); if (r.outcome !== 'continue') done = r;
     }
-    assert.ok(done, 'over within ten drops'); assert.ok(done.outcome === 'draw' ? m.score.X === m.score.O : m.score[done.winner] > m.score[done.winner === 'X' ? 'O' : 'X']);
+    assert.ok(done, `${level} alone is done within 60 drops`); assert.equal(done.outcome, 'win'); assert.equal(done.winner || p, p); assert.ok(m.score[p] >= 25);
   }
+});
+test('fmerge: a jar filled over its rim is dealt afresh, the points kept, the same on every phone', () => {
+  const full = () => { const m = mini(3); m.jar = []; for (let y = 0; y < 4; y++) for (let x = 0; x < 2; x++) m.jar.push([Math.round((25 + 50 * x) * Q), Math.round((R.FM.h - 20 - 36 * y) * Q), (x + y) % 2 ? 7 : 6]); m.score = { X: 7, O: 9 }; return m; };
+  const m = full(), k = full(); assert.ok(R.fmFull(m.jar));
+  const r = E.applyMove(m, 'X', { x: 500 }, E.makeRng('a')); E.applyMove(k, 'X', { x: 500 }, E.makeRng('b'));
+  assert.equal(r.outcome, 'continue'); assert.equal(m.last.fresh, true); assert.ok(!R.fmFull(m.jar) && m.jar.length >= 1 && m.jar.length <= 8);
+  assert.equal(m.score.X, 7 + m.last.pts); assert.equal(m.score.O, 9); assert.deepEqual(m, k, 'nothing of it from the move\'s rng');
+  const f = {}; R.moveFlash({ x: 500 }, 'X', null, null, m, f); assert.equal(f.fm.fresh, true);
+});
+test('fmerge: a square dealt under the old drop limit plays on to the goal, its points kept', () => {
+  const m = mini(6), mv = oneMerge(m); m.v = 1; m.tune = Object.assign({}, m.tune, { turns: 5 }); delete m.tune.goal; m.n = { X: m.n.X + 5, O: 0 }; while (R.fmKind(m, R.fmDrops(m), 3) !== 0) m.n.X++;
+  m.score = { X: 11, O: 3 }; assert.ok(E.canMove(m, 'X'), 'its drops used up no longer matter');
+  const r = E.applyMove(m, 'X', mv, E.makeRng('e')); assert.deepEqual([r.ok, r.outcome, m.score.X], [true, 'continue', 12]);
+  m.score.X = 24; oneMerge(m); assert.equal(E.applyMove(m, 'X', mv, E.makeRng('e')).outcome, 'win');
 });
 test('fmerge: nothing is hidden (the public view is the square); the flash carries the drop and replays to the same jar and points', () => {
   const m = mini(9);
@@ -177,12 +179,12 @@ test('fmerge: the computer drops legally at every level, the same from the same 
   for (const level of ['normal', 'hard']) { const b = A.best(E.publicMini(m, p), p, E.makeRng('n'), {}, { level, until: null }), k = clone(m); assert.ok(E.applyMove(k, p, b.move, E.makeRng('n')).ok); assert.ok(k.last.pts >= 1, `${level} merges`); }
   const t0 = Date.now(), b = A.best(E.publicMini(mini(2), 'X'), 'X', E.makeRng('h'), {}, { level: 'hard', until: () => 0 });
   assert.ok(R.fmMove(b.move)); assert.ok(Date.now() - t0 < 1500, 'out of time, it still answers soon');
-  assert.equal(A.needs(mini(1), 'X'), 5); const out = mini(1); out.n.X = 5; out.score = { X: 3, O: 1 }; assert.equal(A.needs(out, 'X'), 1); out.score = { X: 1, O: 3 }; assert.equal(A.needs(out, 'X'), 9);
+  const nd = mini(1), all = A.needs(nd, 'X'); assert.ok(all >= 3 && all <= 7, `needs ${all}`); nd.score.X = 24; assert.equal(A.needs(nd, 'X'), 1); assert.equal(A.needs(nd, 'O'), all);
 });
-test('fmerge: the settings: the drops each, the kinds handed out, the jar\'s width, the fruit it starts with', () => {
-  const m = mini(1, { turns: 3, kinds: 1, width: 120, start: 4 }), c = R.fmCfg(m);
-  assert.deepEqual([c.turns, c.kinds, c.w, c.start], [3, 1, 120, 4]); assert.ok(m.jar.length >= 1 && m.jar.length <= 4);
+test('fmerge: the settings: the points to win, the kinds handed out, the jar\'s width, the fruit it starts with', () => {
+  const m = mini(1, { goal: 30, kinds: 1, width: 120, start: 4 }), c = R.fmCfg(m);
+  assert.deepEqual([c.goal, c.kinds, c.w, c.start], [30, 1, 120, 4]); assert.ok(m.jar.length >= 1 && m.jar.length <= 4);
   assert.ok(m.jar.every(f => f[0] / Q <= 120));
   assert.equal(R.fmDropX(c, 0, 0), R.FM.R[0]); assert.ok(Math.abs(R.fmDropX(c, 0, 1000) - (120 - R.FM.R[0])) < 1e-9); assert.equal(R.fmDropX(c, 2, 500), 60);
-  assert.equal(M.explainer.win.replace('{turns}', 5), 'You each get 5 drops. Most points wins.');
+  assert.equal(M.explainer.win.replace('{goal}', 25), 'First to 25 points wins.');
 });

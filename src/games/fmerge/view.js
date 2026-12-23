@@ -5,17 +5,18 @@
 // fmReplay: the same frames and merges as the server's) and shows them at the move's time: the fall, the landing's
 // squash, every merge as a pop with a burst and a "+N" in the mover's colour rising off it. Nothing here is read by
 // the rules. The fruit are original drawings (blueberry, cherry, grape, lime, orange, coconut, peach, melon).
-import { FM, fmCfg, fmDrops, fmKind, fmLeft, fmReplay } from './rules.js';
+import { FM, fmCfg, fmDrops, fmKind, fmReplay } from './rules.js';
 import { ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
 import { blocked } from '../../net/room.js';
 import { N, app, state } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
-import { lateAt, arcTally } from '../../ui/progress.js';
+import { lateAt } from '../../ui/progress.js';
 import { runColours, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt, tokSvg } from '../../ui/thumbs.js';
+import { ptsTally } from '../../ui/tok.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is the drop: played from the flash
@@ -129,36 +130,29 @@ function hook() {
   });
   app.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) drag = null; });
 }
-const words = l => (l.pts > 0 ? `+${l.pts}${l.n > 1 ? ` · chain of ${l.n}` : ''}` : 'No merge');
+const words = l => (l.pts > 0 ? `+${l.pts}${l.n > 1 ? ` · chain of ${l.n}` : ''}` : 'No merge') + (l.fresh ? ' · Jar full, fresh fruit!' : '');
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   hook();
   const cfg = fmCfg(mini), s = a && a.fm ? a.fm : null, o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
-  const by = s ? a.by : rest ? rest.by : turn, left = p => fmLeft(mini, p), mine = !view && !locked && !s && !d && left(turn) > 0, over = !!(sq && sq.owner) || (left('X') === 0 && left('O') === 0);
+  const by = s ? a.by : rest ? rest.by : turn, mine = !view && !locked && !s && !d, over = !!(sq && sq.owner) || mini.score.X >= cfg.goal || mini.score.O >= cfg.goal;
   if (pend && (s || pend.sq !== state.zoom || state.screen !== 'mini')) pend = null;
   const rp = s ? replayOf(s) : null, first = rp ? rp.events.find(e => e.kind === 'merge') : null, t1 = s ? (first ? first.t : s.ms) : null, nth = fmDrops(mini);
-  const tal = p => {
-    const n = left(p), was = s && a.by === p && s.before !== s.after ? s.before : null;
-    const dots = `<span class="pips fmdrops${cfg.turns > 5 ? ' many' : ''}" aria-label="${n} drop${n === 1 ? '' : 's'} left">${Array.from({ length: cfg.turns }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
-    return arcTally(p, o, `<span class="wtal fmtal">${dots}<span class="npts" aria-label="${mini.score[p]} points">${was != null ? `<b class="cnt" data-from="${was}" data-delay="${Math.round(t1)}">${mini.score[p]}</b>` : `<b>${mini.score[p]}</b>`}</span></span>`);
-  };
-  const out = !l && !over && !view && !locked && left(turn) === 0;
-  const line = s ? `<p ${lateAt(`fmline ${s.pts > 0 ? 'ok ' + a.by : 'no'}`, t1)} role="status">${words(s)}</p>` : `<p class="fmline${l ? (l.pts > 0 ? ' ok ' + l.by : ' no') : out ? ' no' : ''}">${l ? words(l) : out ? 'No drops left' : ''}</p>`;
-  src = { mini, a: s ? a : null, by, mine, cfg, zoom: state.zoom, held: s || d || over || left(turn) === 0 ? null : fmKind(mini, nth, cfg.kinds), next: over ? null : fmKind(mini, s || d ? nth : nth + 1, cfg.kinds) };
+  const tal = p => ptsTally(p, o, cfg.goal, mini.score[p], s && a.by === p ? s.before : null, t1);
+  const line = s ? `<p ${lateAt(`fmline ${s.pts > 0 ? 'ok ' + a.by : 'no'}`, t1)} role="status">${words(s)}</p>` : `<p class="fmline${l ? (l.pts > 0 ? ' ok ' + l.by : ' no') : ''}">${l ? words(l) : ''}</p>`;
+  src = { mini, a: s ? a : null, by, mine, cfg, zoom: state.zoom, held: s || d || over ? null : fmKind(mini, nth, cfg.kinds), next: over ? null : fmKind(mini, s || d ? nth : nth + 1, cfg.kinds) };
   go();
   const G = fmGeom(cfg.w);
   return `<div class="g-fm pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="fmbox"><div class="fmfield${mine ? ' live' : ''}" style="aspect-ratio:${G.vw}/${G.vh};width:min(100cqw,${(100 * G.vw / G.vh).toFixed(2)}cqh)"><canvas class="fmcv" aria-label="The jar: ${mini.jar.length} fruit"></canvas></div></div>${line}</div>`;
 }
-// The miniature: the jar beside each player's points and drops, a filled fruit for each drop left.
+// The miniature: the jar beside each player's points and their share of the points to win as a bar.
 export function miniature(mini, final) {
-  const { w, turns } = fmCfg(mini);
+  const { w, goal } = fmCfg(mini);
   const art = `<svg class="tfm" viewBox="-5 ${FM.h - 76} ${w + 10} 81"><rect class="tfmj" x="0" y="${FM.h - 74}" width="${w}" height="74"/>${mini.jar.map(q => `<circle class="tfk k${q[2]}" cx="${(q[0] / FM.Q).toFixed(1)}" cy="${(q[1] / FM.Q).toFixed(1)}" r="${(FM.R[q[2]] - 0.8).toFixed(1)}"/>`).join('')}<path class="tfmg" d="M-3 ${FM.h - 76}L0 ${FM.h - 72}V${FM.h}H${w}V${FM.h - 72}L${w + 3} ${FM.h - 76}"/></svg>`;
   const tally = p => {
-    const left = fmLeft(mini, p);
-    const slots = Array.from({ length: turns }, (_, i) => `<g transform="translate(${5 + 10 * i} 8)"><circle r="3.9" fill="${i < left ? '#ff9742' : 'var(--paper)'}"/><path d="M0 -4Q0 -7 3 -7" fill="none" stroke-linecap="round"/></g>`).join('');
-    return `<div class="tfmline"><svg viewBox="0 0 24 24" aria-hidden="true">${tokSvg(p, 12, 12, 11)}</svg>${mini.score[p]}</div>
-      <svg class="tfmslots" viewBox="0 0 ${turns * 10} 13" stroke="var(--ink)" stroke-width="1.35" aria-hidden="true">${slots}</svg>`;
+    const share = Math.min(1, mini.score[p] / goal);
+    return `<div class="tfmline"><svg viewBox="0 0 24 24" aria-hidden="true">${tokSvg(p, 12, 12, 11)}</svg>${mini.score[p]}</div><i class="tfmbar ${p}" style="--w:${(100 * share).toFixed(1)}%"></i>`;
   };
-  return thumbArt(art, tally('X') + tally('O'), 'tfmw', `Fruit Merge: X ${mini.score.X}, O ${mini.score.O} points; drops left: X ${fmLeft(mini, 'X')}, O ${fmLeft(mini, 'O')}`);
+  return thumbArt(art, tally('X') + tally('O'), 'tfmw', `Fruit Merge: X ${mini.score.X}, O ${mini.score.O} of ${goal} points`);
 }
 export function moveText(f, who) { const s = f.fm; return !s ? `${who} dropped a fruit` : s.pts > 0 ? `${who} scored ${s.pts}` : `${who} dropped a fruit: no merge`; }
 // The fruit let go, its landing, then every merge of the drop as a pop, each higher than the one before.

@@ -21,8 +21,8 @@ const quiet = (m, p) => { const sim = R.hippoStart(m, p); for (const b of sim.ba
 const lunge = (sim, v) => { const ev = []; R.hippoStep(sim, v); ev.push(...sim.ev); for (let k = 1; k < sim.out; k++) { R.hippoStep(sim, null); ev.push(...sim.ev); } return ev; };
 const rest = sim => { while (!R.hippoReady(sim) && !sim.end) R.hippoStep(sim, null); };
 
-test('hippo: Admin only, skill, a race, real time, a 60 s turn, 1.61.0; its settings; v 3, and a square from before is dealt again', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.realTime, M.turnSecs, M.format], ['admin', 'skill', '1.61.0', false, false, true, 60, 'race']);
+test('hippo: Admin only, skill, a race, real time, a 60 s turn, 1.62.0; its settings; v 3, and a square from before is dealt again', () => {
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.realTime, M.turnSecs, M.format], ['admin', 'skill', '1.62.0', false, false, true, 60, 'race']);
   assert.equal(M.info.name, 'Hippo Gobble'); assert.equal(M.explainer.name, 'Hippo Gobble');
   assert.ok(E.TYPES.includes('hippo') && E.TEST_TYPES.includes('hippo') && E.TIMED_RUN_TYPES.includes('hippo'));
   assert.ok(!E.FIND_MATCH_HOLD.includes('hippo'), 'the server plays the round through again: not held out of Find Match');
