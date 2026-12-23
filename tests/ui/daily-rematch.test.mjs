@@ -1,10 +1,11 @@
-// Rematch resolution on the page keeps failures in place and enters the server-selected game.
+// Rematch on the page: Active Games at once, then the server's answer (its game, a line where it differs, or why not).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const stub = () => new Proxy(function () {}, { get: (t,k) => k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : stub(), apply: () => stub(), construct: () => stub(), set: () => true });
 for (const k of ['document','window','localStorage','sessionStorage','navigator','location','history','matchMedia','requestAnimationFrame','cancelAnimationFrame','Element','HTMLElement','CSS','AudioContext','Image','getComputedStyle']) Object.defineProperty(globalThis,k,{value:stub(),configurable:true,writable:true});
 const A=await import('../../src/net/accounts.js'), S=await import('../../src/net/social.js'), C=await import('../../src/net/connect.js'), D=await import('../../src/net/daily.js');
+const {renderGames}=await import('../../src/ui/screens/games.js');
 const {state}=await import('../../src/ui/app.js');
 (await import('../../src/ui/onboard.js')).obState.done=true;
 const deep=()=>new Proxy(function(){},{get:(t,k)=>k==='then'?undefined:deep(),apply:()=>deep()});
@@ -13,7 +14,7 @@ function seed() {
  A.setAcct({user:{uid:'me'},profile:{username:'Jared'},ready:true});
  C.setFb({uid:'me',auth:{currentUser:{uid:'me'}},m:deep(),db:{}});
  Object.assign(state,{screen:'win',winner:'X',online:{kind:'mm',mode:'daily',game:'finished01',me:'X'},setup:{...state.setup,mode:'two'}});
- S.setNote(''); D.dailyReset();
+ S.socialReset(); D.dailyReset();
 }
 
 test('rematch enters an existing or accepted game directly from the server answer',async()=>{
@@ -34,15 +35,44 @@ test('new and already pending rematches return to Active Games with the matching
  }
 });
 
-test('rematch refusal and connection errors preserve the finished game and allow retry',async()=>{
- for(const result of [{ok:false,reason:'blocked'},new Error('offline')]){
+test('Active Games and "sent" show on the tap, before the server answers',async()=>{
+ seed();let release;C.setCall(()=>new Promise(ok=>{release=ok;}));
+ const p=S.dailyRematch('friend','Alex',['ttt']);
+ assert.equal(state.screen,'games');assert.equal(state.online,null);
+ assert.equal(S.note,'Daily challenge sent to Alex.');
+ assert.ok(S.dailyPending('friend'),'listed as sent');
+ assert.match(renderGames(),/data-act="so-cancel" data-id="~friend" disabled/,'nothing to cancel until the server has it');
+ await tick();release({ok:true,id:'challenge01'});await p;
+ assert.equal(S.note,'Daily challenge sent to Alex.');
+});
+
+test('a game already on the list opens with no server call; their waiting challenge is never called sent',async()=>{
+ seed();D.setDaily({going00001:{opp:'friend',name:'Alex',side:'O',turn:'them',upd:1,dl:Date.now()+9e6,seq:1}});
+ let n=0;C.setCall(async()=>{n++;return {ok:true};});
+ await S.dailyRematch('friend','Alex',['ttt']);
+ assert.equal(n,0);assert.equal(state.online.game,'going00001');
+ seed();S.setSocial({chIn:{c1:{from:'friend',name:'Alex',kind:'daily',exp:Date.now()+9e6}}});
+ C.setCall(async()=>({ok:true,game:'accepted01',side:'O'}));
+ const p=S.dailyRematch('friend','Alex',['ttt']);
+ assert.equal(state.screen,'games');assert.match(S.note,/Starting your rematch with Alex/);assert.ok(!S.dailyPending('friend'));
+ await p;assert.equal(state.online.game,'accepted01');
+});
+
+test('a game made after the player has moved on never pulls them in',async()=>{
+ seed();let release;C.setCall(()=>new Promise(ok=>{release=ok;}));
+ const p=S.dailyRematch('friend','Alex',['ttt']);await tick();
+ state.screen='menu';release({ok:true,game:'existing01',side:'O'});await p;
+ assert.equal(state.screen,'menu');assert.equal(state.online,null);assert.ok(!S.dailyPending('friend'));
+});
+
+test('a refusal or a lost connection takes the challenge back and says why; a retry goes through',async()=>{
+ for(const [result,line] of [[{ok:false,reason:'blocked'},/Alex isn't taking challenges/],[{ok:false,reason:'busy'},/to Alex wasn't sent/],[new Error('offline'),/No connection: .*Alex wasn't sent/]]){
   seed();C.setCall(async()=>{if(result instanceof Error)throw result;return result;});
   await S.dailyRematch('friend','Alex',['ttt']);
-  assert.equal(state.screen,'win');assert.equal(state.online.game,'finished01');
-  assert.match(S.note,/Try again/);
+  assert.equal(state.screen,'games');assert.match(S.note,line);assert.ok(!S.dailyPending('friend'));
  }
  seed();C.setCall(async()=>({ok:true,id:'new01'}));
- await S.dailyRematch('friend','Alex',['ttt']);assert.equal(state.screen,'games');
+ await S.dailyRematch('friend','Alex',['ttt']);assert.match(S.note,/sent to Alex/);
 });
 
 test('repeated rematch taps share one in-flight request and an account switch ignores its reply',async()=>{

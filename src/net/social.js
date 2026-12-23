@@ -10,12 +10,12 @@
 import { fb, call, warm } from './connect.js';
 import { connectQuiet, loggedIn, savePref } from './accounts.js';
 import { enterChallengeRoom } from './room.js';
-import { leaveDaily, openDaily, openDailySoon } from './daily.js';
+import { dailyGroups, leaveDaily, openDaily, openDailySoon } from './daily.js';
 import { showNotice } from './moves.js';
 import { shortIntro } from './matchmaking.js';
 import { acct } from './accounts.js';
 import { SND } from '../audio/sound.js';
-import { commit, state } from '../ui/app.js';
+import { commit, setMenuNote, state } from '../ui/app.js';
 import { render } from '../ui/render.js';
 import { friendPick, pickOk } from './releases.js';
 import { pickText } from '../core/games.js';
@@ -219,24 +219,42 @@ export const NOTIFY = [['turn', 'Your turn'], ['remind', 'Reminders'], ['over', 
 export function setNotify(k, on) { if (!NOTIFY.some(n => n[0] === k)) return; social.notify = Object.assign({}, social.notify, { [k]: !!on }); savePref('notify/' + k, !!on); render(); }
 export function setPrivacy(v) { if (!['everyone', 'friends', 'none'].includes(v)) return; social.privacy = v; savePref('challenge', v); render(); }
 
-// A rematch tap accepts a waiting challenge, but ordinary challenges still need Accept.
+// A daily game's Rematch: the server opens the game already going with them, else accepts their waiting challenge, else
+// sends one. Shown at once (December 2026, Jared: it sat on the result for seconds): this phone goes to Active Games on the
+// tap with what it can already tell, and the answer behind it changes that only where it differs.
 let rematching = false;
 export async function dailyRematch(uid, name, pick) {
   if (!loggedIn() || rematching) return;
+  const user = acct.user?.uid, key = `chOut/~${uid}`, sentNote = `Daily challenge sent to ${name}.`, waiting = `A daily challenge to ${name} is already waiting.`;
+  const going = [...dailyGroups().mine, ...dailyGroups().theirs].filter(g => !g.over && g.opp === uid).sort((a, b) => (b.upd || 0) - (a.upd || 0))[0];
+  if (going) { note = ''; await openDaily(going.id); return; }     // (a game with them is on this phone's list: straight into it)
   rematching = true;
-  const user = acct.user?.uid;
-  note = '';
+  const theirs = incoming().some(c => c.daily && c.uid === uid), mine = dailyPending(uid);
+  note = theirs ? `Starting your rematch with ${name}…` : mine ? waiting : sentNote;
+  if (!theirs && !mine) pend[key] = { to: uid, name, kind: 'daily', status: 'pending', exp: now() + 72 * 3600000 };
+  leaveDaily();
+  const here = () => state.screen === 'games' && !state.online;
+  const failed = msg => {
+    delete pend[key]; note = msg;
+    if (msg && !here()) { setMenuNote(msg); showNotice(msg, 3000); }   // (they have moved on: said where they are)
+    render();
+  };
   try {
     if (!(await connectQuiet())) throw new Error('offline');
     if (acct.user?.uid !== user) return;
     const r = await call('dailyRematch', { uid, pick: pickText(pick || friendPick()) });
     if (acct.user?.uid !== user) return;
-    if (!r?.ok) { note = 'Could not open a rematch. Try again.'; showNotice(note, 3000); render(); return; }
-    if (r.game) { await openDaily(r.game, r.side ? { side: r.side } : undefined); return; }
-    note = r.again ? `A daily challenge to ${name} is already waiting.` : `Daily challenge sent to ${name}.`;
-    leaveDaily();
+    if (!r?.ok) { failed(WHY[r?.reason] ? WHY[r.reason](name) : `Your rematch challenge to ${name} wasn't sent. Try again from Game History.`); return; }
+    if (r.game) {                                                  // (a game after all: into it, unless they have opened something else meanwhile: it is on Active Games)
+      delete pend[key]; note = '';
+      if (here()) await openDaily(r.game, r.side ? { side: r.side } : undefined); else render();
+      return;
+    }
+    if (note === sentNote || note.startsWith('Starting your rematch')) note = r.again ? waiting : sentNote;   // (never over a newer line)
+    setTimeout(() => { delete pend[key]; render(); }, 1500);       // (the server's own entry has it by now)
+    render();
   } catch (e) {
-    if (acct.user?.uid === user && !(e && e.details && e.details.online)) { note = 'No connection. Try again.'; showNotice(note, 3000); render(); }
+    if (acct.user?.uid === user) failed(e?.details?.update ? '' : `No connection: your rematch challenge to ${name} wasn't sent. Try again from Game History.`);   // (too old an app: the update screen says it, net/connect.js call)
   } finally { rematching = false; }
 }
 

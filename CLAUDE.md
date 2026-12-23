@@ -329,7 +329,7 @@ Caching (audited November 2026): no service worker and no `server.url`, and Capa
 
 - Premium symbols always follow the player name. The match header uses its compact star inline after the name on both sides, including the opponent profile link.
 
-- Daily Rematch from results or history asks the server to open an active Daily game with that opponent first, accept a pending incoming Daily challenge second, and only then reuse/send an outgoing challenge. The rematch tap authorizes accepting the incoming challenge. Ordinary Challenge still needs explicit acceptance.
+- Daily Rematch from results or history asks the server to open an active Daily game with that opponent first, accept a pending incoming Daily challenge second, and only then reuse/send an outgoing challenge. The rematch tap authorizes accepting the incoming challenge. Ordinary Challenge still needs explicit acceptance. The page never waits on it (23 December 2026, Jared; `net/social.js` `dailyRematch`): the tap goes to Active Games at once with the challenge listed as sent, and the server's answer then opens the game (only if the player is still there), or takes the challenge back with why it wasn't sent; a game with them already on this phone's list opens straight away.
 
 - Daily seen acknowledgements share one coalesced retry timer and are cleared with account resets. Finished or stopped audio sources explicitly disconnect their source/gain nodes and leave the held-source list. Sustained-session checks must include real iPhone heat, frame pacing, input and sound timing.
 

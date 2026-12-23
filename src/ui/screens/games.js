@@ -102,8 +102,9 @@ const codeRow = (c, t) => `<div class="dgrow dgseek dgcode"><span class="dgopen 
 
 // A challenge this player sent, still waiting for the other player to accept (December 2026): under Their turn, as a search
 // is, with the time it has left and Cancel (the Sent list's own `so-cancel`). Accepted, it leaves and its game takes its place.
+// (Shown before the server has it, id '~…', there is nothing to cancel yet: Cancel wakes with the server's own entry.)
 const sentRow = (c, t) => `<div class="dgrow dgseek dgsent"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">vs ${esc(c.name)}${kindTag(c.daily ? 'daily' : 'live')}</span><small>Challenge sent · waiting to accept · ${leftText(c.exp - t)}</small></span></span>
-    <button class="pk sopill" data-act="so-cancel" data-id="${esc(c.id)}" aria-label="Cancel your challenge to ${esc(c.name)}">Cancel</button></div>`;
+    <button class="pk sopill" data-act="so-cancel" data-id="${esc(c.id)}"${c.id[0] === '~' ? ' disabled' : ''} aria-label="Cancel your challenge to ${esc(c.name)}">Cancel</button></div>`;
 
 // A guest with a daily game going (an invited friend, no account yet): the one line that says what an account adds, and
 // the way into it. The games come along (net/accounts.js guestKeepNow).

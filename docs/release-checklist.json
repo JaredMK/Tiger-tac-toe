@@ -1650,6 +1650,17 @@
             "on": "2026-12-23",
             "how": "Automated test with games on both sides' turns, and the page looked at in Chromium at phone size with made-up games."
           }
+        },
+        {
+          "id": "daily-rematch-instant",
+          "title": "Daily Rematch: back on Active Games at once",
+          "steps": "Finish a Daily game and tap Rematch. Active Games opens straight away with the challenge listed and Daily challenge sent to [name] at the top. With no connection, the challenge is taken back and a line says it wasn't sent.",
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Two phones on the test server with every server answer held 3 seconds longer: Active Games came up without waiting for it. Automated tests for a refusal and a lost connection. Not timed on an iPhone."
+          }
         }
       ]
     },
