@@ -35,6 +35,16 @@ test('roadhop controls: the old device setting stays in hopctl.js, unused; no Se
   assert.doesNotMatch(set, /Road Hop|set-hop|hopCtl/, 'no player setting: the controls are the admin\'s (its TUNE `controls`)');
 });
 
+test('roadhop: a crossing says it is timed before Go, in a room that is always there', () => {
+  const st = fresh('clock1'); ctl('pad'); const rest = draw(st), secs = state.squares[4].mini.tune.maxSecs ?? 12;
+  assert.match(rest, new RegExp(`<div class="rhclk" data-low="0" style="--k:1"[^>]*aria-label="${secs} seconds to get across">`), 'full, not running');
+  assert.match(rest, new RegExp(`<b class="rhcs">${secs}</b>.*seconds to get across</span>`));
+  assert.match(draw(st, { locked: true }), /class="rhclk"/, 'its room is there on the other side\'s turn too');
+  assert.doesNotMatch(draw(st, { view: true }), /rhclk/, 'none in a review');
+  const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.rhclk\.on \.rhct \{ visibility: hidden; \}/); assert.match(css, /\.rhclk\[data-low="2"\]/);
+});
+
 test('roadhop controls: the arrow buttons by default, in a room that is there before Go; none with Swipe', () => {
   const st = fresh('pad1'); ctl('pad'); const rest = draw(st);
   assert.match(rest, /<div class="rhctl"><button class="big X rhbtn" data-act="rh-go">Go<\/button><\/div>/, 'Go in the arrows\' room');
@@ -46,6 +56,7 @@ test('roadhop controls: the arrow buttons by default, in a room that is there be
   const run = draw(st), hops = [...run.matchAll(/<button class="big X rhpad rh([urdl])" data-hop="(\d)" aria-label="Hop (\w+)">/g)].map(m => m.slice(1).join(' '));
   assert.deepEqual(hops, ['u 0 forward', 'l 3 left', 'd 2 back', 'r 1 right'], 'up, then left, down, right: the same directions a swipe asks for (0 up, 1 right, 2 down, 3 left)');
   assert.match(run, /<div class="rhctl on">/); assert.doesNotMatch(run, /rhbtn|data-act=/, 'the arrows take Go\'s place and are taken on the press itself, never a click');
+  assert.match(run, /<div class="rhclk on" data-low="0"[^>]*>.*<b class="rhcs">12<\/b>.*<div class="rhbox">/, 'the clock runs, over the road');
   // Swipe chosen: the same attempt, drawn with no arrows (the Hop! button as before)
   ctl('swipe');
   const sw = draw(st);
