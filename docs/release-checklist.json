@@ -183,13 +183,15 @@
         {
           "id": "your-weekly-vote",
           "title": "Weekly vote",
-          "steps": "Open the vote for the first time on the phone: a finger taps over the first card until you flip one, then never again. Flip a card, vote, then change your vote. Judge the layout and wording.",
+          "steps": "Open the vote for the first time on the phone: a finger taps over the first card until you flip one, then never again. Flip a card, vote, then change your vote. Judge the layout and wording. Playtest opens at once, and on a small iPhone the card's back shows its meter above Playtest.",
           "covers": [
             "weekly-vote-mobile-layout",
             "weekly-vote-switch-and-retain",
             "vote-pro-header",
             "weekly-vote-tap-hint",
-            "weekly-vote-back-fits"
+            "weekly-vote-back-fits",
+            "weekly-vote-playtest-instant",
+            "weekly-vote-back-fits-mini"
           ]
         },
         {
@@ -1619,6 +1621,18 @@
           "id": "weekly-vote-back-fits",
           "title": "Weekly Vote card back fits with Playtest",
           "steps": "Open Weekly Vote with an open ballot and flip each of the four cards. The back opens across both cards: the game name, the whole description, the luck to skill meter and Playtest all show, and Playtest covers no words. Flip it back and Vote is where it was.",
+          "who": "you"
+        },
+        {
+          "id": "weekly-vote-playtest-instant",
+          "title": "Weekly Vote Playtest opens at once",
+          "steps": "Open Weekly Vote after the app has sat a few minutes, flip a card and tap Playtest. The game opens straight away, with no wait of several seconds.",
+          "who": "you"
+        },
+        {
+          "id": "weekly-vote-back-fits-mini",
+          "title": "Weekly Vote card back fits on a small iPhone",
+          "steps": "On an iPhone 13 mini (or the Simulator's), flip each Weekly Vote card. The luck to skill meter shows whole above Playtest, as on a bigger iPhone.",
           "who": "you"
         },
         {
