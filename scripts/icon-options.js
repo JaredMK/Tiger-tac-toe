@@ -292,8 +292,9 @@ const APP_ICON_SMALL = () => wrap(CC.O, `<polygon points="102,0 1024,0 1024,1024
 // of the status bar and home indicator. The logo is the caller's (a font), placed in the band `top`..`top + logo`.
 const LAUNCH_W = 1290, LAUNCH_H = 2796;
 const LAUNCH_SAFE = { top: 0.13, bottom: 0.86 };
-function launchArt(W = LAUNCH_W, H = LAUNCH_H) {
-  const cx = W / 2, cy = H * 0.61, k = W / 1024 * 1.08, x0 = W * 0.1, x1 = W * 0.9;
+// `P`: the width the drawing is made for (a phone's), in the middle of a wider picture (an iPad's square one).
+function launchArt(W = LAUNCH_W, H = LAUNCH_H, P = W) {
+  const cx = W / 2, cy = H * 0.61, k = P / 1024 * 1.08, x0 = cx - P * 0.4, x1 = cx + P * 0.4;
   const back = `<polygon points="${x0},0 ${W},0 ${W},${H} ${x1},${H}" fill="${CC.X}"/>`
     + `<g transform="translate(${f(cx - 512)} ${f(cy - 512)})">${sunburst(512, 512, 18, '#fff', 0.17, 0.13)}</g>`
     + halftone(0, 0, 760, INK, 0.22, 44, 16, W, H) + halftone(W, H, 760, INK, 0.26, 44, 16, W, H)
@@ -305,4 +306,5 @@ function launchArt(W = LAUNCH_W, H = LAUNCH_H) {
     + mascot('X', 348, 648, 504, -8, { look: [2.3, -0.6], shadow: 2.6, eyes: 1.25, brows: 1, mouth: 'grin' }) + '</g>';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${CC.O}"/>${back}${fight}</svg>`;
 }
-module.exports = { OPTIONS, PATCHWORK, COMIC, FACEOFF, APP_ICON, APP_ICON_SMALL, INK, launchArt, LAUNCH_W, LAUNCH_H, LAUNCH_SAFE };
+module.exports = { CC, S, sunburst, halftone, ccBurst, mascot, line, star, g, die, card, ball, coin, xMark, oMark, wrap,   // (the drawing pieces: scripts/make-achievements.js)
+  OPTIONS, PATCHWORK, COMIC, FACEOFF, APP_ICON, APP_ICON_SMALL, INK, launchArt, LAUNCH_W, LAUNCH_H, LAUNCH_SAFE };

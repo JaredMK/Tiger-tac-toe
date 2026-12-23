@@ -7,6 +7,7 @@
 // early · +3"), the points filling in; the attempt goes in once the result has been on show (STW.show). No tap: the
 // watch stops by itself STW.late past the target. Someone else's attempt plays from the move: the watch counting from
 // Start to their tap, fading at the same moment, the beat and the reveal.
+import { underWay } from '../../ui/underway.js';
 import { STW, stwBand, stwCfg, stwOff, stwPerfect, stwPts, stwRunMs, stwTarget, stwWaits } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
@@ -29,6 +30,7 @@ export const replay = { synth: () => [] };                         // the move i
 export const STWV = { fog: 600 };                                  // ms: the face dissolving
 const BAND = ['best', 'good', 'ok', 'miss'];
 let live = null;                                                   // this phone's attempt: { sq, p, mini, c, target, t0, stop (ms or null), at (when it stopped, ms from t0), shown }
+underWay(() => (live ? live.sq : null));
 let src = null, skipped = null, hooked = false, raf = 0;
 
 export const stwFmt = ms => (Math.round(Math.max(0, ms) / 10) / 100).toFixed(2);

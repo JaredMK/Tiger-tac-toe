@@ -16,6 +16,7 @@
 // draw(S): S = { c (the canvas, in the scene's units: 0-100 across, 0-60 down, more room round it as the box has:
 // x0, x1, y0, y1), P (the colours), q, ph ('idle' | 'look' | 'set' | 'show'), t (ms into it), v (the guess, null when
 // none), l (the attempt, in 'show'), by, col (the player's colour), mine, now }; true while something moves by itself.
+import { underWay } from './underway.js';
 import { eyeBand, eyeCfg, eyePre, eyeWaits } from '../games/shared/eye.js';
 import { SND, ownPress } from '../audio/sound.js';
 import { attemptMove } from '../net/moves.js';
@@ -49,6 +50,7 @@ function keepSeen(id, v) {
 }
 
 let dr = null, src = null, grab = null, hooked = false;            // dr: this phone's attempt { id, sq, spec, q, ph: 'idle' | 'look' | 'set', t0, v }
+underWay(() => (dr && (dr.ph === 'look' || dr.ph === 'play') ? dr.sq : null));
 export const eyeDraft = () => dr;
 
 // One set of controls for every game here: the page keeps one handler a name, so each goes to the game on screen (src).

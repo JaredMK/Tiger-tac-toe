@@ -7,6 +7,7 @@
 // fixed steps, the finger's place recorded as it changes), so it goes in as its inputs and the server plays them
 // through again. Someone else's go (the computer's, the other phone's) plays here first, from its inputs, then the
 // result; the go this phone just played is not replayed to it (its last moment stays while the result shows).
+import { underWay } from '../../ui/underway.js';
 import { liveRun } from '../../net/live.js';
 import { tune } from '../../core/tune.js';
 import { BRK, brkBroken, brkClampX, brkLog, brkMs, brkRaw, brkRecorder, brkResult, brkShared, brkStart, brkStep, brkTargets, brkTotal, brkUnlog, brkWall } from './rules.js';
@@ -36,6 +37,7 @@ const skipped = new WeakSet();                                   // this phone's
 const trysOf = (sq, p) => { const m = sq.mini; return m.tries ? m.tries[p] : 0; };
 const isOwn = (f, sq) => !!(f && f.brk && live && live.sq === sq && f.brk.by === live.p && f.brk.try === live.try && !f.brk.auto);
 export const brkPinned = () => !!(draft && state.screen === 'mini' && state.zoom === draft.sq && !state.flash);
+underWay(() => (draft ? draft.sq : null));
 // Someone else's go plays first: how long (ms on screen), none for this phone's own.
 export function brkPre(f, sq) { return f && f.brk && !f.brk.auto && !f.timeout && !REDUCED && !isOwn(f, sq) ? brkMs(f.brk) + (BRK.end[f.brk.end] || 0) : 0; }
 // The square as it was before a go (the bricks it broke standing again): a replay starts there.

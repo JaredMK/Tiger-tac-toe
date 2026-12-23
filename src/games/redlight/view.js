@@ -1,5 +1,6 @@
 // The same timestamp log drives the player's walk and the committed replay. The online clock starts
 // on the server. The client can animate footsteps immediately but only gets the real cue near wake-up.
+import { underWay } from '../../ui/underway.js';
 import { redCfg, redResult, redTimeline, redWaits, redWalk, RED_SHOW } from './rules.js';
 import { tune } from '../../core/tune.js';
 import { scene, paint, miniature as tile } from './art.js';
@@ -20,6 +21,7 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 export const ownLine = true;
 export const replay = { synth: () => [] };
 let live = null, pending = null, src = null, skipped = null, hooked = false, raf = 0;
+underWay(() => (live ? live.sq : null));
 export const redPinned = () => !!live;
 const TENSION = 460, STEP = 240, SNORE = 1280;
 const clamp = n => Math.min(1, Math.max(0, n));

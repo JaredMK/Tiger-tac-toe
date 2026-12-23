@@ -12,14 +12,16 @@ import { app, entering, esc, lastView, menuOpen, setEntering, setLastView, setMe
 import { fitBoardKey, renderBoard, reviewSquares } from './board.js';
 import { scJointFrame, scPopup, scShown } from './chaos.js';
 import { clipMount } from './clips.js';
+import { duoOn, restPanel } from './duo.js';
+import { GAME_SCREENS } from './duofit.js';
 import { closeExplain, explainT, renderExplain, renderHowTo, renderPracticeEnd } from './explainer.js';
 import { renderSettings } from './settings.js';
 import { fingPaint } from './finger.js';
 import { anchorFx, animate, fx, fxAt, startFx, swapCancel, swapPrep, swapRun, sweepBursts, zoomPrep, zoomRun } from './fx.js';
 import { refocus, typingIn } from './keyboard.js';
-import { renderMini } from './mini.js';
+import { pauseMenu, renderMini } from './mini.js';
 import { physPaint } from './physics.js';
-import { repMark, repStop } from './replay.js';
+import { repActive, repMark, repStop } from './replay.js';
 import { runPaint } from './runner.js';
 import { renderGate, renderLogin, renderUsername } from './screens/account.js';
 import { gate, gateOn, warmAccount } from '../net/accounts.js';
@@ -102,12 +104,15 @@ function renderNow() {
   if (entering) { startFx('enter', view); fx.enter.from = prev; }   // a new screen: the event for its own entry (the zoom into a square; from which: the board's zoom-out from a square)
   const zp = entering ? zoomPrep(prev, view) : null;           // into a square or back to the board: what the zoom needs of the screen that is going (ui/fx.js), measured before it goes
   const sp = entering && !zp ? swapPrep(prev, view) : null;
+  const duo = duoOn();
+  if (entering && !(duo && app.classList.contains('duo') && GAME_SCREENS.includes(String(prev).split(':')[0]))) boardAt = performance.now();   // (two panels: the board came into view now; a square opened beside it is no entry of its own)
   if (entering && zp) swapCancel();     // between the menus' screens, into a match, into its results: the panel slide or the burst wipe (ui/fx.js)
   if (entering && explainT) closeExplain(true);                 // another screen (Back, a menu, a move): no explainer left over it
   const kept = entering ? [] : [...app.querySelectorAll('[data-keep-scroll]')].map(e => [e.dataset.keepScroll, e.scrollTop]);
   const focus = entering ? null : typingIn();
   const boards = entering ? [] : KEEP_BOARDS.map(sel => [sel, app.querySelector(sel)]).filter(([, e]) => e);
   const stale = matchStale();                                   // (a match with a mini-game this version lacks: its screen alone, no turn bar, menu or reactions around it)
+  app.classList.toggle('duo', duo && !stale);                    // (the two panels' layout: styles.css)
   app.classList.toggle('rxon', reactOn() && !stale);             // (an online match: the reactions' strip at the bottom, kept the whole match)
   let ask = '';
   const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderVotes(state.screen) + renderPremiumAsk(state.screen) + renderPerks(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + (stale ? '' : renderQuick()) + renderMore() + renderReport() + (ask = renderNewAsk() || renderOnlineAsk(!!state.online && !state.winner)) + (stale ? '' : renderFounder(state.screen, lineupOpen || votesOpen || !!ask || busyNow() || !!explainT) || renderFoundAsk(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT) || renderNews(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT)) + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
@@ -267,6 +272,11 @@ export function renderMain() {
   if (state.screen === 'hreview' || state.screen === 'hreview-mini') return renderHistory();
   if (state.screen === 'win' && state.winner && state.practice) return renderPracticeEnd();   // a practice match's end (How to Play's Practice): Practice again or Back to How to Play
   if (state.screen === 'win' && state.winner) { if (!state.practice) { seriesRecord(state); } if (!state.practice) { matchDone(endKey(state)); askMatchDone(endKey(state)); } if (state.online && state.online.room && state.online.role === 'guest') devAct('invite-done', state.online.code); matchEnded((state.id || 'm') + ':' + state.moves + ':' + state.winner); return renderWin(); }   // (the player's stats are refreshed in the background once a match is over)
+  if (!duoOn()) boardWas = null;
+  else {
+    const review = state.screen.startsWith('review');
+    if (!review || state.winner) return renderPanels(review, state.screen.endsWith('mini') && state.zoom != null ? (review ? reviewSquares() : state.squares)[state.zoom] : null);
+  }
   if (state.screen === 'review' && state.winner) return renderBoard(true);
   if (state.screen === 'review-mini' && state.winner && state.zoom != null) {
     const sq = reviewSquares()[state.zoom];
@@ -278,6 +288,18 @@ export function renderMain() {
     if (sq) return renderMini(sq);
   }
   return renderBoard();
+}
+
+// Two panels (ui/duo.js): the square's half first in the page, so a view that looks up its own elements finds its screen
+// before the same game's miniature; then the board's half, and one menu over both. While a move plays in the square, the
+// board stays exactly as it was drawn before it: a claim, a count or whose turn it is never shows there ahead of the move
+// itself. The board's animations count from its own coming into view, not from each square opened beside it.
+let boardAt = 0, boardWas = null;                                 // boardWas: { key, html }, the board as last drawn with no move playing
+export function renderPanels(review, sq, open = state.zoom) {
+  const key = `${review ? 'r' : ''}${state.id || ''}`, moving = !review && !!sq && !!(state.flash || state.done || repActive());
+  const board = moving && boardWas && boardWas.key === key ? boardWas.html : renderBoard(review, { at: boardAt, open: sq ? open : null });
+  boardWas = { key, html: board };
+  return (sq ? renderMini(sq, review, false, true) : restPanel(review)) + board + pauseMenu();
 }
 
 // Setters for the names other modules reassign (an imported name is read-only there).

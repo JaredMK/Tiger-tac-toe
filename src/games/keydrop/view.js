@@ -8,6 +8,7 @@
 // keyhole's edge with sparks (a near miss), or a bump on the wall. The clocks are real time whatever the Animation
 // setting. Someone else's attempt shows their two slides first, each run to where it stopped (KEYD.ax, .ay), then
 // the push.
+import { underWay } from '../../ui/underway.js';
 import { KEYD, keydAt, keydCfg, keydHole, keydMs, keydPre, keydSpeed } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
@@ -27,6 +28,7 @@ export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its two stops: shown from the flash
 export const KEYV = { top: 102, bot: -14, tick: 85, stuck: 8000 };  // the picture's top and bottom on the machine's own scale (the canvas is 100 by top - bot = 116); ms between the ratchet's ticks; a sent attempt never answered is let go
 let aim = null;                                                    // this phone's attempt under way: { sq, p, n, phase 0 ready, 1 sliding right, 2 stopped, 3 sliding up, 4 sent; t0, x, y, tick }
+underWay(() => (aim && aim.phase ? aim.sq : null));
 let src = null, hooked = false, skipped = null;
 const r1 = v => Math.round(v * 10) / 10;
 const live = () => {

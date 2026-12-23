@@ -27,9 +27,10 @@ import { reactCooling, rx, sendReact } from '../net/reactions.js';
 import { friendPick, isVault, releaseAt, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
-  applyMatch, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
+  applyMatch, blocked, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
   setNet, shareRoom, copyInvite, startOnline, validCode, replayLast
 } from '../net/room.js';
+import { attemptIn } from './underway.js';
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
 import { castVote } from '../net/votes.js';
@@ -69,6 +70,7 @@ import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash 
 import { closeReport, openReport } from './report.js';
 import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, dailyRematch, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
 import { setMoreFor } from './screens/social.js';
+import { gcOpen } from '../net/gamecenter.js';
 import { setHeatBy, toggleAllMinis } from './screens/statspage.js';
 import { pushStart } from '../net/push.js';
 import { cancelDailyCode, daily, dailyAck, dailyNext, dailySeek, dailyUnseek, isDailyMatch, leaveDaily, leaveForLater, openDaily, seekBusy, seeking, showSeek } from '../net/daily.js';
@@ -334,6 +336,11 @@ export function init() {
       if (state.winner || !state.squares[i]) { SND.play('error'); return; }
       if (state.practice && i !== PRACTICE_SQ) { SND.play('error'); return; }   // (a practice match: the centre square alone)
       if (lockMine() && state.lock !== i) { SND.play('error'); return; }
+      if (state.screen === 'mini') {               // two panels (ui/duo.js): the board is there to tap while a square is open
+        if (state.zoom === i) return;
+        if (pinned() || (!blocked() && attemptIn(state.zoom))) { SND.play('error'); return; }   // (never out of an attempt under way)
+        liveUnwatch();
+      }
       myTurnStop();                                // (your turn's pulse stops as you open a square: ui/fx.js)
       coachOpen(state);                            // (the first match's tips move on: ui/onboard.js)
       if (!sq0Owned(i) && !remoteTurn() && !cpuTurn()) devStep('tap');   // (the first-run funnel: the first square opened on the board, once)
@@ -497,6 +504,8 @@ export function init() {
       state.screen = 'profhist'; render();
     } else if (act === 'prof-stats' || act === 'prof-friends') {   // your profile's Stats and Friends pages (ui/screens/profile.js)
       if (prof && prof.user) { state.screen = act === 'prof-stats' ? 'profstats' : 'proffriends'; render(); }
+    } else if (act === 'gc-open') {            // your profile's Achievements: Game Center, in the app alone
+      gcOpen(render);
     } else if (act === 'prof-gear') {          // your profile's Your look (premium accessories)
       if (prof && prof.user) { state.screen = 'profgear'; render(); }
     } else if (act === 'gear-set') {           // a piece of your look tapped, or its spot's None (one from each spot: ui/gear.js gearTap, gearClear)

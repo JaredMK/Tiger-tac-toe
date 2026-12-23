@@ -17,6 +17,7 @@
 // its time is up or the turn's clock runs out, and at once when it reaches the target; the turn is held to the square
 // from Go! (the Board button waits). Anyone else's burst is never streamed: its words land in their finder's list one
 // after another, the points counting on (rules.js hiveWordAt), then the line says what it came to.
+import { underWay } from '../../ui/underway.js';
 import { HIVE, HIVE_GO, hiveBeat, hiveCfg, hiveDealAt, hiveFull, hiveFullWord, hiveGo, hivePts, hivePuzzle, hiveShowMs, hiveShown, hiveWhy, hiveWordAt } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
@@ -52,6 +53,7 @@ const orderOf = (zoom, pzn) => { const key = `${zoom}:${pzn}`; if (!lay || lay.k
 // live: { sq, p, mini, pzn (the letters' puzzle), c, pz, from, n (the player's bursts before it), all (the words found
 // before it), w, pts, sum, cur, msg, done, T, t0 }.
 let live = null;
+underWay(() => (live ? live.sq : null));
 const msOf = L => performance.now() - L.t0;
 // The square has moved past this burst (its burst in by other means: a timeout's empty one; the letters not its own).
 function stale(L) {

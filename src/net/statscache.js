@@ -9,6 +9,7 @@ import { render } from '../ui/render.js';
 import { prof } from '../ui/screens/profile.js';
 import { acct, connectQuiet, loggedIn } from './accounts.js';
 import { fb } from './connect.js';
+import { gameCenterOn, gcReport, gcSignIn } from './gamecenter.js';
 
 const STATS_KEY = KEY + '.stats';
 export const STATS_EVERY_MS = 4 * 60 * 1000;                     // the menu's refresh: at most this often (a match end refreshes at once)
@@ -51,7 +52,7 @@ export async function refreshStats(force) {
     const d = await fetchOwnStats(uid);
     if (!acct.user || acct.user.uid !== uid || !d.user) return false;
     dirty = false;
-    writeStats(uid, d);
+    writeStats(uid, d); gcReport(d);
     applyToOpen(uid, d);
     return true;
   } catch (e) { return false; } finally { busy = false; }
@@ -62,7 +63,17 @@ function applyToOpen(uid, d) {
   render();
 }
 // The main menu is on screen: refresh if it has been a few minutes (or a match has ended since).
-export function menuShown() { setTimeout(() => { refreshStats(false); }, 0); }
+export function menuShown() { setTimeout(() => { refreshStats(false); gameCenterMenu(); }, 0); }
+// Game Center (the app alone): asked for on the menu, once someone is logged in; until it has the stats, offered the last
+// ones kept (the sign-in lands after the first read of them).
+let gcTried = 0;
+function gameCenterMenu() {
+  if (!gameCenterOn() || !loggedIn() || !acct.user) return;
+  gcSignIn();
+  if (Date.now() - gcTried < 10000) return;
+  gcTried = Date.now();
+  gcReport(readStats(acct.user.uid));
+}
 // A match is over (the result screen shows): refresh now and again a moment later (the server's tally and history land after the end).
 export function matchEnded(id) {
   if (id && id === lastMatch) return;

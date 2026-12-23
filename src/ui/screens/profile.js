@@ -23,9 +23,12 @@ import { renderBoard } from '../board.js';
 import { RATINGS_ENABLED, premStar } from '../config.js';
 import { lbVisible, premiumVisible, salesOpen } from '../../net/releases.js';
 import { gearMine } from '../../net/gear.js';
+import { gameCenterOn, gcNote } from '../../net/gamecenter.js';
 import { proTag } from '../../net/pro.js';
 import { GEAR_ITEMS, GEAR_SPOTS, SPOT_NAMES, gearIds, gearSvg } from '../gear.js';
+import { duoOn } from '../duo.js';
 import { renderMini } from '../mini.js';
+import { renderPanels } from '../render.js';
 import { tok } from '../tok.js';
 import { accountRow, deleteDialog } from './account-row.js';
 import { viewRec, winPct } from '../pstats.js';
@@ -112,9 +115,10 @@ export let reviewCtx = REVIEW_LIVE;
 export function renderHistory() {
   if (!hist) return renderProfile();
   const mini = state.screen === 'hreview-mini' && hist.zoom != null;      // (read before the past game takes the place of the live state)
+  const duo = duoOn();
   reviewCtx = REVIEW_HIST;
   try {
-    return withView(hist.view, () => (mini ? renderMini(state.squares[hist.zoom], true) : renderBoard(true)));
+    return withView(hist.view, () => (duo ? renderPanels(true, mini ? state.squares[hist.zoom] : null, hist.zoom) : mini ? renderMini(state.squares[hist.zoom], true) : renderBoard(true)));
   } finally { reviewCtx = REVIEW_LIVE; }
 }
 const fmtDate = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
@@ -233,6 +237,8 @@ export function renderProfile() {
         <div class="pcard rec phrec p4c" aria-label="vs Human">${fourStats(p, hum, true)}</div></section>
       <section class="phsec" aria-label="Friends">${go(panel('prof-friends', `Friends${nreq ? `<i class="sobadge" aria-label="${nreq} friend request${nreq === 1 ? '' : 's'}">${nreq}</i>` : ''}`, { cls: 'r', k: 2 }))}
         <div class="popps phfriend">${tops.length ? tops.map((r, i) => oppBtn(r, i + 1, i === 0 && r.games ? 'most played' : '')).join('') : `<div class="popp none">${nfr ? 'No games with a friend yet' : 'No friends yet'}</div>`}</div></section>
+      ${gameCenterOn() ? `<section class="phsec" aria-label="Achievements">${go(panel('gc-open', 'Achievements', { cls: 'w', k: 3, aria: 'Achievements, in Game Center' }))}
+        ${gcNote ? `<p class="hint center phnone" role="status">Sign in to Game Center in your iPhone's Settings first.</p>` : ''}</section>` : ''}
       ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${go(panel('prof-gear', `Your look${premStar('prembadge')}`, { cls: 'g', k: 3, aria: isPremium() ? 'Your look, premium' : 'Your look, a premium feature' }))}
         <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}</div></section>
       <section class="phsec" aria-label="Premium features">${go(panel('perks', 'Premium features', { cls: 'k', k: 4 }))}</section>` : ''}`;     // (everything Premium gets you: ui/perks.js)

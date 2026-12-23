@@ -10,9 +10,11 @@ import { blocked } from '../net/room.js';
 import { state } from './app.js';
 import { clockLeft } from './clock.js';
 import { render } from './render.js';
+import { underWay } from './underway.js';
 
 export function makeRound(type, o) {
   let live = null;
+  underWay(() => (live ? live.sq : null));
   const end = () => { const L = live; if (!L) return; live = null; attemptMove(o.move(L)); render(); };
   return {
     get live() { return live; },

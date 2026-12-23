@@ -1,4 +1,5 @@
 // Snake: the screen, the miniature, the move's words and sounds, and the inputs (swipes, taps and the arrow keys).
+import { underWay } from '../../ui/underway.js';
 import { liveRun } from '../../net/live.js';
 import { fingUnlog } from '../shared/finger.js';
 import { RUNT } from '../shared/runner.js';
@@ -47,6 +48,7 @@ const mySide = () => (state.online ? state.online.me : typeof state.cpu === 'str
 const mine = f => !!f && !f.timeout && (state.online ? f.by === state.online.me : !cpuPlays(f.by));   // a move made on this phone (its run was seen as it was played)
 const fmtN = n => Math.floor(n + 1e-9).toLocaleString('en-US');
 export const snakePinned = () => !!(draft && state.screen === 'mini' && state.zoom === draft.sq);
+underWay(() => (draft ? draft.sq : null));
 
 // ---- Start, the run, its end ----
 function snakeGo() {

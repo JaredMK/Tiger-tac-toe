@@ -154,6 +154,7 @@ import * as mbdR from './marchband/rules.js'; import * as mbdA from './marchband
 import * as bsgR from './birdsong/rules.js'; import * as bsgA from './birdsong/ai.js'; import * as bsgM from './birdsong/meta.js'; add('birdsong', bsgR, bsgA, bsgM);
 import * as tcuR from './topcup/rules.js'; import * as tcuA from './topcup/ai.js'; import * as tcuM from './topcup/meta.js'; add('topcup', tcuR, tcuA, tcuM);
 import * as strailR from './strail/rules.js'; import * as strailA from './strail/ai.js'; import * as strailM from './strail/meta.js'; add('strail', strailR, strailA, strailM);
+import * as abcR from './abctac/rules.js'; import * as abcA from './abctac/ai.js'; import * as abcM from './abctac/meta.js'; add('abctac', abcR, abcA, abcM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);

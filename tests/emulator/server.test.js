@@ -3052,6 +3052,7 @@ test('Daily Random: the first waits in the queue (their own entry, the server\'s
   const pub = await get(`games/${p.game}/pub`);
   assert.equal(pub.mode, 'daily'); assert.deepEqual(Object.values(pub.players).map(x => x.uid).sort(), [a.uid, b.uid].sort());
   assert.equal(await get(`dailyQueue/${a.uid}`), null, 'taken out of the queue');
+  assert.deepEqual([await get(`users/${a.uid}/rnd`), await get(`users/${b.uid}/rnd`)], [1, 1], 'a random opponent met, both (the Stranger Danger achievement)');
   const dp = await pushes(a.uid, 'dstart');
   assert.equal(dp.length, 1, 'the one waiting told'); assert.match(dp[0].title, /Daily game found/); assert.match(dp[0].body, /Your move\.|Dq_Bob moves first\./);
   assert.equal((await c.call('dailySeek', {})).waiting, true);

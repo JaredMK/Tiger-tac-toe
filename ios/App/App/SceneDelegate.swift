@@ -4,6 +4,7 @@ import Capacitor
 final class GameViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(PremiumPlugin())
+        bridge?.registerPluginInstance(GameCenterPlugin())
     }
 }
 

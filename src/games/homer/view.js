@@ -6,6 +6,7 @@
 // lamps over the wall keep the at-bat's pitches. This phone's at-bat is played live from Play ball (the taps are the
 // move: one swing a pitch, the first tap; real time whatever the Animation setting) and goes in when its last pitch is
 // done; anyone else's plays from the move itself, the same pitches and the swings where they were made.
+import { underWay } from '../../ui/underway.js';
 import { HOMER, homerCfg, homerJudge, homerPitches, homerPlan } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
@@ -26,6 +27,7 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its swings: played from the flash, never pressed in
 let live = null;                                                   // this phone's at-bat under way: { sq, p, c, pitches, plan, s: [], res: [], t0, hr }
+underWay(() => (live ? live.sq : null));
 let src = null;                                                    // what the canvas shows now (set by screen)
 let skipped = null, hooked = false;
 // A pitch's word (December 2026, the owner's ask): a swing that is not a home run says how to do better, by how far it

@@ -1883,3 +1883,37 @@ body:has(.chroot.on) .rotate { display: none !important; }   /* (a phone whose k
 .scr.menu.cc.hub[data-fit="4"] .menu-card .mcap { font-size: 16px; padding: 3px 8px 1px; }
 @media (prefers-reduced-motion: reduce) { .cc .mghub, .cc .menu-card .mcap { animation: none; } }
 .scr.menu.cc.hub:is([data-fit="3"], [data-fit="4"]) .pn.mut .lunew { top: -4px; right: -7px; }
+
+/* ===== Two panels (December 2026; ui/duo.js): the board on one half of the screen, the open square on the other =====
+   #app.duo while the window has the room and a match (or a finished one) is on show. The columns are the screen's own
+   halves, each less its side's safe area, so on a folding screen the crease runs between them; past 683px a half the
+   pair stays together in the middle. The left half is a phone's board screen, header and all; the right one a phone's
+   square, which has the screen's whole height (its --hdr is 0). Every size inside follows from --gw, --gh and --s as on
+   a phone. The page as it was, kept for the burst into the results, is laid out the same (.ccghost.duo, ui/fx.js). */
+:root { --half: min(50vw, 683px); }
+:is(#app, .ccghost.full).duo { display: grid; grid-template-columns: calc(var(--half) - var(--sal)) calc(var(--half) - var(--sar)); grid-template-rows: var(--hdr) minmax(0, 1fr); justify-content: center; }
+.duo > .hdr { grid-area: 1 / 1; min-width: 0; }
+.duo > main.board-scr { grid-area: 2 / 1; min-width: 0; --s: min(calc(var(--half) - 2 * var(--bm) - var(--sal)), calc(var(--vh) - var(--hdr) - var(--foot) - var(--rxh) - 2 * var(--pad) - var(--sat) - var(--sab)), 660px); }
+.duo > main.scr.mini, .duo > .duorest { grid-area: 1 / 2 / 3 / 3; min-width: 0; }
+.duo > main.scr.mini { --hdr: 0px; --rxh: 0px; --gw: min(calc(var(--half) - 2 * var(--pad) - var(--sar)), 600px); padding-bottom: var(--pad) !important; }
+.duo > main.scr.mini > .bar .back { display: none; }            /* (the board is right there: a tap on another square goes to it) */
+.duo > main.scr.mini > .bar { padding-left: 4px; }
+#app.duo > .rxdock { right: calc(50vw + 14px); }                 /* (the chat button in the board's half, where its strip is kept) */
+#app.duo ~ .chroot .chpanel { right: calc(50vw + 8px); width: min(400px, calc(var(--half) - 16px)); }
+#app.duo > .flash.pause { position: fixed; z-index: 38; }
+#app.duo > .refused { left: calc(50vw + var(--half) / 2); top: calc(var(--sat) + 8px); }
+/* Held upright: the header runs across both halves, and what is under it keeps a phone's proportions in the middle of the
+   height left, never a page a thousand pixels tall round a small game. */
+@media (orientation: portrait) {
+  .duo > .hdr { grid-area: 1 / 1 / 2 / 3; }
+  .duo > main.scr.mini, .duo > .duorest { grid-area: 2 / 2; align-self: center; width: 100%; height: 100%; max-height: calc(var(--half) * 1.75 + var(--bar) + 40px); }
+  .duo > main.scr.mini { --hdr: 84px; --gh: min(calc(var(--vh) - var(--hdr) - var(--bar) - var(--mini-frame-gap, 0px) - 2 * var(--pad) - var(--sat) - var(--sab)), calc(var(--half) * 1.75)); }
+}
+/* the square open beside the board: on a white plate with an ink edge, under its drawing and the # lines */
+.duo .board .sq.opened::after { content: ''; position: absolute; inset: -7px -3px 0; z-index: -1; background: #fff; border: 3px solid var(--ink); border-radius: 12px; pointer-events: none; }
+/* nothing open: a quiet page with an empty # (information, never a control) */
+.duorest { display: flex; padding: var(--pad); }
+.duobox { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border: 3px dashed color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 6px; }
+.duohash { width: min(38%, 170px); height: auto; aspect-ratio: 1; color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.duobox p { margin: 0; padding: 0 16px; text-align: center; text-wrap: balance; font: 400 24px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; color: color-mix(in srgb, var(--ink) 72%, transparent); }
+.duobox p .cpui { display: inline-block; width: .9em; height: .9em; vertical-align: -.08em; margin-right: .15em; }

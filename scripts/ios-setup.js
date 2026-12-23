@@ -52,9 +52,10 @@ function infoPlist(reversed) {
   let s = rd(p);
   s = s.replace(new RegExp(`\\s*${BEGIN}[\\s\\S]*?${END}`), '');
   s = s.replace(/<string>armv7<\/string>/, '<string>arm64</string>');
-  // Orientation: portrait only (the app is iPhone only; an iPad runs the iPhone app, portrait too).
+  // Orientation: an iPhone upright alone (a folding one's inner screen turns with the hand whatever this says); an iPad all
+  // four ways, which its split windows ask for. Never UIRequiresFullScreen: the page lays itself out in any window (ui/duo.js).
   s = s.replace(/(<key>UISupportedInterfaceOrientations<\/key>\s*<array>)[\s\S]*?(<\/array>)/, '$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$2');
-  s = s.replace(/(<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>)[\s\S]*?(<\/array>)/, '$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$2');
+  s = s.replace(/(<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>)[\s\S]*?(<\/array>)/, '$1' + ['Portrait', 'PortraitUpsideDown', 'LandscapeLeft', 'LandscapeRight'].map(o => `\n\t\t<string>UIInterfaceOrientation${o}</string>`).join('') + '\n\t$2');
   s = s.replace(/\s*<key>UIRequiresFullScreen<\/key>\s*<(true|false)\/>/, '');
   const block = `
 	${BEGIN}
@@ -98,6 +99,8 @@ function entitlements() {
 	</array>
 	<key>aps-environment</key>
 	<string>development</string>
+	<key>com.apple.developer.game-center</key>
+	<true/>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:tictacchaos.com</string>
@@ -106,7 +109,7 @@ function entitlements() {
 </dict>
 </plist>
 `);
-  log('App.entitlements: Sign in with Apple, push notifications (aps-environment: Xcode makes it production for TestFlight and the App Store), applinks:tictacchaos.com and applinks:staging.tictacchaos.com');
+  log('App.entitlements: Sign in with Apple, Game Center, push notifications (aps-environment: Xcode makes it production for TestFlight and the App Store), applinks:tictacchaos.com and applinks:staging.tictacchaos.com');
 }
 
 // ---- the Xcode project (project.pbxproj): the two files it must know, the signing and version settings
@@ -184,31 +187,32 @@ function projectText(s, build) {
   add('/* Begin PBXFileReference section */', 'ref', `\t\t${ID.entRef} /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };`);
   add('/* Begin PBXBuildFile section */', 'build', `\t\t${ID.privBuild} /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ${ID.privRef} /* PrivacyInfo.xcprivacy */; };`);
   add('/* Begin PBXFileReference section */', 'ref', `\t\t${ID.privRef} /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };`);
-  // The local StoreKit plugin belongs to the app target, outside the packages that cap sync manages.
-  // Swift links StoreKit through the import. In-App Purchase has no App.entitlements entry.
+  // The local StoreKit and Game Center plugins belong to the app target, outside the packages that cap sync manages.
+  // Swift links StoreKit and GameKit through the import. In-App Purchase has no App.entitlements entry.
   if (!s.includes('com.apple.InAppPurchase')) {
     const target = /(TargetAttributes = \{\s*504EC3031FED79650016851F = \{\n)/;
     if (!target.test(s)) die('project.pbxproj: the App target attributes were not found');
     s = s.replace(target, '$1\t\t\t\t\t\tSystemCapabilities = {\n\t\t\t\t\t\t\tcom.apple.InAppPurchase = {\n\t\t\t\t\t\t\t\tenabled = 1;\n\t\t\t\t\t\t\t};\n\t\t\t\t\t\t};\n');
   }
-  const storeRef = '5A0F1A00C0DE0000000F0006', storeBuild = '5A0F1A00C0DE0000000F0007';
-  add('/* Begin PBXFileReference section */', 'ref', `\t\t${storeRef} /* PremiumPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumPlugin.swift; sourceTree = "<group>"; };`);
-  add('/* Begin PBXBuildFile section */', 'build', `\t\t${storeBuild} /* PremiumPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = ${storeRef} /* PremiumPlugin.swift */; };`);
-  const sources = s.match(/(\/\* Sources \*\/ = \{\s*isa = PBXSourcesBuildPhase;[\s\S]*?files = \(\n)/);
-  if (!sources) die('project.pbxproj: the Sources build phase was not found');
-  if (!s.includes(`${storeBuild} /* PremiumPlugin.swift in Sources */,`)) s = s.replace(sources[1], `${sources[1]}\t\t\t\t${storeBuild} /* PremiumPlugin.swift in Sources */,\n`);
+  const swift = [['5A0F1A00C0DE0000000F0006', '5A0F1A00C0DE0000000F0007', 'PremiumPlugin.swift'], ['5A0F1A00C0DE0000000F0008', '5A0F1A00C0DE0000000F0009', 'GameCenterPlugin.swift']];
+  for (const [ref, build, name] of swift) {
+    add('/* Begin PBXFileReference section */', 'ref', `\t\t${ref} /* ${name} */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ${name}; sourceTree = "<group>"; };`);
+    add('/* Begin PBXBuildFile section */', 'build', `\t\t${build} /* ${name} in Sources */ = {isa = PBXBuildFile; fileRef = ${ref} /* ${name} */; };`);
+    const sources = s.match(/(\/\* Sources \*\/ = \{\s*isa = PBXSourcesBuildPhase;[\s\S]*?files = \(\n)/);
+    if (!sources) die('project.pbxproj: the Sources build phase was not found');
+    if (!s.includes(`${build} /* ${name} in Sources */,`)) s = s.replace(sources[1], `${sources[1]}\t\t\t\t${build} /* ${name} in Sources */,\n`);
+  }
   // the App group's children, and the Resources build phase's files
   const grp = s.match(/(504EC3061FED79650016851F \/\* App \*\/ = \{\s*isa = PBXGroup;\s*children = \(\n)/);
   if (!grp) die('project.pbxproj: the App group was not found');
-  for (const [id, name] of [[ID.plistRef, 'GoogleService-Info.plist'], [ID.entRef, 'App.entitlements'], [ID.privRef, 'PrivacyInfo.xcprivacy'], [storeRef, 'PremiumPlugin.swift']]) if (!s.includes(`${id} /* ${name} */,`)) s = s.replace(grp[1], `${grp[1]}\t\t\t\t${id} /* ${name} */,\n`);
+  for (const [id, name] of [[ID.plistRef, 'GoogleService-Info.plist'], [ID.entRef, 'App.entitlements'], [ID.privRef, 'PrivacyInfo.xcprivacy'], ...swift.map(([ref, , name]) => [ref, name])]) if (!s.includes(`${id} /* ${name} */,`)) s = s.replace(grp[1], `${grp[1]}\t\t\t\t${id} /* ${name} */,\n`);
   const res = s.match(/(\/\* Resources \*\/ = \{\s*isa = PBXResourcesBuildPhase;[\s\S]*?files = \(\n)/);
   if (!res) die('project.pbxproj: the Resources build phase was not found');
   if (!s.includes(`${ID.plistBuild} /* GoogleService-Info.plist in Resources */,`)) s = s.replace(res[1], `${res[1]}\t\t\t\t${ID.plistBuild} /* GoogleService-Info.plist in Resources */,\n`);
   if (!s.includes(`${ID.privBuild} /* PrivacyInfo.xcprivacy in Resources */,`)) s = s.replace(res[1], `${res[1]}\t\t\t\t${ID.privBuild} /* PrivacyInfo.xcprivacy in Resources */,\n`);
   // signing and versions, in the app target's two configurations (Debug, Release): the ones that name PRODUCT_BUNDLE_IDENTIFIER
-  // iPhone only (December 2026, for the first App Store release: no iPad screenshots or iPad review; an iPad runs the
-  // iPhone app as it is): TARGETED_DEVICE_FAMILY 1.
-  const settings = { CODE_SIGN_ENTITLEMENTS: 'App/App.entitlements', DEVELOPMENT_TEAM: cfg.teamId, CODE_SIGN_STYLE: 'Automatic', PRODUCT_BUNDLE_IDENTIFIER: cfg.bundleId, MARKETING_VERSION: clientVersion(), CURRENT_PROJECT_VERSION: String(build), TARGETED_DEVICE_FAMILY: '1' };
+  // One app for iPhone and iPad (December 2026; iPhone only until then): TARGETED_DEVICE_FAMILY 1,2.
+  const settings = { CODE_SIGN_ENTITLEMENTS: 'App/App.entitlements', DEVELOPMENT_TEAM: cfg.teamId, CODE_SIGN_STYLE: 'Automatic', PRODUCT_BUNDLE_IDENTIFIER: cfg.bundleId, MARKETING_VERSION: clientVersion(), CURRENT_PROJECT_VERSION: String(build), TARGETED_DEVICE_FAMILY: '1,2' };
   let n = 0;
   s = s.replace(/(buildSettings = \{\n)((?:(?!\n\t\t\t\};)[\s\S])*?PRODUCT_BUNDLE_IDENTIFIER[\s\S]*?\n)(\t\t\t\};)/g, (m, a, body, z) => {
     n++;
@@ -231,8 +235,9 @@ function projectText(s, build) {
 // The launch screen (November 2026): the Face-off page (assets/app/launch.png, scripts/make-app-icons.js), a phone-tall
 // picture filling the screen (aspect fill), behind it the game's yellow (--o, #f6c21b) as a fixed sRGB colour, so nothing
 // changes in Dark Mode. iOS caches a launch screen: after changing it, delete the app (or restart the phone) to see the new one.
-// The Splash set's slots (Capacitor's names) and the picture each takes: 3x, 2x, 1x.
-const LAUNCH_SLOTS = [['splash-2732x2732.png', 'launch.png'], ['splash-2732x2732-1.png', 'launch@2x.png'], ['splash-2732x2732-2.png', 'launch@1x.png']];
+// The Splash set's slots (Capacitor's names) and the picture each takes: 3x, 2x, 1x; then an iPad's own, a square (2x, 1x).
+const LAUNCH_SLOTS = [['splash-2732x2732.png', 'launch.png'], ['splash-2732x2732-1.png', 'launch@2x.png'], ['splash-2732x2732-2.png', 'launch@1x.png'], ['splash-ipad@2x.png', 'launch-ipad@2x.png'], ['splash-ipad.png', 'launch-ipad@1x.png']];
+const splashSet = () => ({ images: [['universal', '1x', 2], ['universal', '2x', 1], ['universal', '3x', 0], ['ipad', '1x', 4], ['ipad', '2x', 3]].map(([idiom, scale, i]) => ({ idiom, filename: LAUNCH_SLOTS[i][0], scale })), info: { version: 1, author: 'xcode' } });
 const LAUNCH_BG = '<color key="backgroundColor" red="0.96470588235294119" green="0.76078431372549016" blue="0.10588235294117647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>';
 function art() {
   const icon = path.join(ROOT, 'assets', 'app', 'icon-1024.png'), launch = LAUNCH_SLOTS.map(([, a]) => path.join(ROOT, 'assets', 'app', a));
@@ -241,6 +246,7 @@ function art() {
   fs.copyFileSync(icon, path.join(set, 'AppIcon-512@2x.png'));          // (the template's one slot, Single Size, now the game's icon)
   const splash = path.join(APP, 'Assets.xcassets', 'Splash.imageset');
   LAUNCH_SLOTS.forEach(([slot], i) => fs.copyFileSync(launch[i], path.join(splash, slot)));
+  wr(path.join(splash, 'Contents.json'), JSON.stringify(splashSet(), null, 2) + '\n');
   const sb = path.join(APP, 'Base.lproj', 'LaunchScreen.storyboard');
   let s = rd(sb);
   s = s.replace('contentMode="scaleAspectFit"', 'contentMode="scaleAspectFill"');                          // (the phone-tall picture fills every screen: assets/app/launch.png, its art inside the crop of the shortest iPhone)
