@@ -1364,12 +1364,13 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .prof-scr.cc .pfl { margin-bottom: 4px; }
 .prof-scr.cc .pfind { display: flex; justify-content: center; margin: 12px 0 6px; }
 .prof-scr.cc .pblk { display: flex; justify-content: center; margin: 18px 0 6px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
-/* The in-game menu (December 2026 layout): Resume, Back to active games and Resign (red) stacked; Settings under a rule,
-   flat and small (no outline-and-shadow pair, never skewed): the secondary, admin-ish part. A note on top when it is this
+/* The in-game menu (December 2026 layout): a card of its own width (.pmcardw), Resume and Go home stacked; under a rule, flat
+   and small (no outline-and-shadow pair, never skewed), Settings at the left and Resign at the right, apart: seldom wanted. A note on top when it is this
    player's turn in another game, and a dot on the Menu button for it. */
 .flash.pause .pmlist { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 14px; padding-right: 4px; }
 .flash.pause .pmlist .btn { width: calc(100% - 14px); }
 .flash.pause .pmlist.pmtop { margin-top: 12px; }
+.flash.pause .card .pmlist.pmtop + p { margin-top: 12px; }
 .flash.pause .pmjump { display: flex; align-items: center; gap: 10px; width: calc(100% - 14px); min-height: 48px; padding: 6px 12px; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); transform: skew(var(--cc-skew)); font: 700 16px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); text-align: left; transition: transform .07s, box-shadow .07s; -webkit-tap-highlight-color: transparent; }
 .flash.pause .pmjump:active { transform: skew(var(--cc-skew)) translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .flash.pause .pmjump > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -1377,7 +1378,12 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .flash.pause .pmjump > .pmdot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
 .flash.pause .btn.pmres { background: var(--x); color: #fff; }
 .flash.pause .pmcount { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 5px; border-radius: 11px; background: var(--x); color: #fff; font: 700 13px/1 'Comic Neue', 'Patrick Hand', sans-serif; font-style: normal; vertical-align: 2px; }
-.flash.pause .pmset { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 16px; padding: 10px 0 0; border: 0; border-top: 2px dashed rgba(0, 0, 0, .25); background: none; color: var(--ink); opacity: .78; font: 700 16px/1 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.flash.pause .card.pmcardw { width: min(320px, 100%); max-width: 100%; }
+.flash.pause .pmcardw .pmlist .btn { white-space: nowrap; }
+.flash.pause .pmfoot { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 8px 4px 0; border-top: 2px dashed rgba(0, 0, 0, .25); }
+.flash.pause .pmfoot > .pmset:only-child { margin: 0 auto; }
+.flash.pause .pmset { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--ink); opacity: .78; font: 700 16px/1 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.flash.pause .pmset.pmquit { color: color-mix(in srgb, var(--x) 80%, var(--ink)); opacity: 1; }
 .flash.pause .pmset svg { width: 20px; height: 20px; flex: none; }
 .flash.pause .pmset:active { opacity: 1; }
 .flash.pause .card p.pmturn { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 8px 10px; border: 2.5px solid var(--ink); background: var(--o); font-size: 15px; }

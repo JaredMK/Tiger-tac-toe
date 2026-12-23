@@ -1843,6 +1843,20 @@
             "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text messages to turn it on again."
           ],
           "who": "you"
+        },
+        {
+          "id": "in-game-menu-wider",
+          "title": "Wider menu during a game, Resign out of the way",
+          "steps": [
+            "In a game tap Menu. The card is nearly as wide as the screen, and Resume and Go home are each on one line.",
+            "Under the dashed line are Settings at the left and Resign, small and red, at the right. Resign still asks before it ends the game."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Measured and looked at in Chromium at 320, 375 and 430 px wide, against the computer, with and without a Your turn row: every label on one line, nothing cut, everything on screen, and the Resign question still opens. Not checked on a real iPhone or in a live online match."
+          }
         }
       ]
     },
