@@ -61,13 +61,14 @@ test('no display type under 16 px in the comic stylesheet', () => {
   for (const m of CSS.matchAll(/font: 400 (?:clamp\((\d+)px[^)]*\)|(\d+)px)[^;]*'Bangers'/g)) assert.ok(Number(m[1] || m[2]) >= 16, m[0]);
 });
 
-test('the results: Rematch the one big panel, then Board, Menu and Share as small panels; the facts as burst badges; the celebration', () => {
+test('the results: Rematch the one big panel, then Board and Share as small panels, home a small icon at the top left; the facts as burst badges; the celebration', () => {
   Object.assign(state, board(), { screen: 'win', online: null, cpu: 'O', winner: 'X', winLine: [0, 4, 8], winReason: 'line' });
   for (const i of [0, 4, 8]) state.squares[i].owner = 'X';
   state.squares[2].owner = 'O';
   const html = renderWin();
   assert.match(html, /<main class="scr win-scr cc loud win">/);
-  assert.deepEqual(panels(html).map(p => p.act), ['rematch', 'review', 'menu', 'share-result'], 'Rematch first, then the small panels');
+  assert.deepEqual(panels(html).map(p => p.act), ['menu', 'rematch', 'review', 'share-result'], 'home in the corner, Rematch, then the small panels');
+  assert.match(html, /<button class="pn w endhome" data-act="menu" aria-label="Main menu"/, 'home: an icon alone, named for a screen reader');
   assert.match(html, /class="pn y big" data-act="rematch"[^>]*><i class="ptag"[^>]*>again\?<\/i><b>Rematch!<\/b>/);
   assert.match(html, /<div class="facts"><span class="bbadge w fsq"[^>]*><span>3 squares to 1<\/span><\/span>/);
   assert.doesNotMatch(html, /Three in a row/, 'no "Three in a row" bubble: the board shows the line');

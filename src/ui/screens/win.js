@@ -152,9 +152,12 @@ function rematchNote() {
 }
 // A Find Match game's next: another one (Find Match switched off meanwhile: the main menu).
 function findAgainBtn() { return findVisible() ? BIG('find-again', 'Random opponent', 'another rival') : BIG('menu', 'Main menu', 'play again'); }
-// The small panels under it: the board, the main menu, Share result.
+// The main menu, a home icon alone in the top left corner (December 2026, Jared), as Settings on the main menu. None on a
+// daily game's result: its way out is Back to Active Games.
+const homeBtn = () => (isDailyMatch() ? '' : `<button class="pn w endhome" data-act="${state.online ? 'leave' : 'menu'}" aria-label="Main menu" style="--k:0">${CICON.home}</button>`);
+// The small panels under the big action, sharing its width: the board, Share result.
 function smallRow() {
-  return `<div class="ccsmall endsmall">${smallPanel('review', CICON.board, 'Board', { k: 7, aria: 'View board' })}${isDailyMatch() ? '' : smallPanel(state.online ? 'leave' : 'menu', CICON.home, 'Menu', { cls: 'w fr', k: 8, aria: 'Main menu' })}${shareBtn()}</div>${shareLine()}`;
+  return `<div class="ccsmall endsmall">${smallPanel('review', CICON.board, 'Board', { k: 7, aria: 'View board' })}${shareBtn()}</div>${shareLine()}`;
 }
 // The celebration, never still while the screen is up (each loop endless, in real time): the rays turning and, for a
 // win or a draw, confetti falling behind everything (CSS alone: comic.css .cel).
@@ -201,7 +204,7 @@ function endScreen(w, title, why, acts) {
   // The facts, top to bottom (December 2026, Jared): the rating change, the record against them, the squares (a series
   // running: its score in their place). No "Three in a row" bubble: the board shows the line; other reasons stay.
   const facts = `${why && why !== LINE_WHY ? burstBadge(why, 'y why', 3) : ''}${ratingBadge()}${mmResult() || h2hBadge()}${sv ? seriesBadge(sv) : burstBadge(squaresFact(w), 'w fsq', 6)}`;
-  return `<main class="scr win-scr cc loud ${m.list}">${netBar()}${celebrate(m.list)}<div class="win-card${isMM() ? ' mm' : ''}">
+  return `<main class="scr win-scr cc loud ${m.list}">${netBar()}${celebrate(m.list)}${acts == null ? homeBtn() : ''}<div class="win-card${isMM() ? ' mm' : ''}">
     <div class="endhero"><div class="winburst ccpunch">${endBurst(m)}</div>${hero}</div>
     <h1 class="endttl${shut ? ' cheer' : ''}">${bubble(title, '', 'ccpunch')}</h1>
     <div class="endmid">${boardCard(w === 'draw' ? null : state.winLine)}${factsBox(facts)}</div>

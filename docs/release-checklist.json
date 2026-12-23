@@ -1464,6 +1464,21 @@
             "With only a computer game going, or only games on the other player's turn, My games is one slim row under the New game tiles.",
             "With a game on your turn, a challenge to answer or an unseen result, My games is back on top."
           ]
+        },
+        {
+          "who": "claude",
+          "id": "result-home-top-left",
+          "title": "Match result: Home at the top left",
+          "steps": [
+            "Finish a match (win, lose and draw): a small home button sits in the top left corner and opens the main menu.",
+            "Board and Share are two equal buttons under Rematch.",
+            "A daily game's result has no home button; Back to Active Games is its way out."
+          ],
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "Win, loss, draw, practice end and the lost-connection bar drawn in Chromium at six phone sizes from 320x568 to 430x932: nothing overlaps or is cut by the new buttons. Online and daily results checked by the page tests only, not on a real iPhone."
+          }
         }
       ]
     },
