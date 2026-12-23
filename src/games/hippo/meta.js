@@ -2,7 +2,7 @@
 
 export const info = { name: 'Hippo Gobble', hint: 'Tap and your hippo lunges straight ahead and eats what is right in front. Eat the food with your mark, not the other one. First to eat all of theirs wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it): Admin only on every platform
-export const minVersion = '1.62.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.63.0';   // the oldest client version that has this game (core/client.js)
 export const turnSecs = 60;   // an online turn's time in this game (core/timer.js turnSecs): 60 seconds, against the match's 30
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
