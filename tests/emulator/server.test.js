@@ -3159,6 +3159,20 @@ test('expired Premium: no gear reads by others or writes, sweep clears the badge
   assert.equal(await get(`pro/${m.uid}`), null);
 });
 
+test('make-reviewer.js: flags one ordinary account for App Review and takes it back; never an admin or a member', async () => {
+  const r = await freePlayer('Rev_Acct');
+  const claims = async () => (await r.auth.currentUser.getIdTokenResult(true)).claims;
+  assert.match(await runScript('make-reviewer.js', 'Rev_Acct', 'grant'), /now the review account/);
+  assert.equal((await claims()).premiumTester, true);
+  assert.match(await runScript('make-reviewer.js', 'Rev_Acct', 'revoke'), /no longer the review account/);
+  assert.equal((await claims()).premiumTester, undefined);
+  await runScript('make-admin.js', 'Rev_Acct', 'grant');
+  await assert.rejects(runScript('make-reviewer.js', 'Rev_Acct', 'grant'));
+  await runScript('make-admin.js', 'Rev_Acct', 'revoke');
+  await put(`premium/${r.uid}`, { on: true, via: 'admin', at: 1 });
+  await assert.rejects(runScript('make-reviewer.js', 'Rev_Acct', 'grant'));
+});
+
 test('premium (behind features/premium): the admin grants and takes it by username; the member reads their own, nobody else, nobody writes it', async () => {
   const m = await freePlayer('Prem_Mem'), o = await player('Prem_Other');
   await assert.rejects(m.call('premiumGrant', { name: 'Prem_Mem', on: true }), e => /permission/i.test(String(e.code || e.message)), 'the admin only');

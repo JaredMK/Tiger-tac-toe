@@ -22,6 +22,11 @@ test('only real Auth accounts created before New York midnight get lifetime Prem
   assert.equal(P.earlyGrant({ ...user('uid', 1), metadata: { creationTime: 'invalid' } }), null);
 });
 
+test('an account that tests purchases never becomes a founding member, so it still sees the prices', () => {
+  assert.equal(P.earlyGrant({ ...user('uid', cutoff - 1), customClaims: { premiumTester: true } }), null);
+  assert.deepEqual(P.earlyGrant({ ...user('uid', cutoff - 1), customClaims: { admin: true } }), { at: cutoff - 1 });
+});
+
 test('admin, paid and early grants survive updates and withdrawal of independent sources', () => {
   const admin = { at: 3, by: 'boss' };
   const legacy = { on: true, via: 'admin', ...admin };

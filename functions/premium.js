@@ -8,6 +8,8 @@ const realAccount = user => !!user?.providerData?.some(p => p.providerId && p.pr
 function earlyGrant(user) {
   // Firebase Auth, never the app's profile, joined timestamp, request payload or device clock.
   if (!realAccount(user)) return null;
+  // An account that tests purchases (App Review's, the sandbox testers') must still see the prices.
+  if (user.customClaims?.premiumTester === true) return null;
   const at = Date.parse(user.metadata?.creationTime);
   return at > 0 && at < EARLY_CUTOFF ? { at } : null;
 }

@@ -34,8 +34,19 @@ Run payments against [Tic Tac Chaos staging](https://staging.tictacchaos.com). K
 | Ownership | Leave the original Sandbox Apple Account active. Switch to another Tic Tac Chaos account and attempt restore. The other game account stays free. Sign back into the original game account and restore successfully. Test switching game accounts while an Apple sheet is open as well. |
 | Monthly renewal and expiration | Shorten the sandbox renewal interval and wait for a renewal. Check that the signed V2 notification advances access even with the app closed. Turn off auto-renew and confirm access lasts through the paid period, then expires on both clients. |
 | Refund or revoke | On each paid staging test account, choose **Settings → Premium → Request sandbox refund** and complete Apple's sheet. Check that the signed V2 notification withdraws only the Apple grant. Run a second pass with an overlapping admin grant. It must stay active after an Apple refund, and removing it must leave any valid paid access intact. |
-| Environment isolation | Confirm the transaction appears only in the staging Firebase project. Automated tests cover rejection of a Sandbox transaction in Production and of a Production transaction in staging. A production-targeted TestFlight build also receives sandbox transactions, so use the staging build for these purchases. |
+| Environment isolation | Confirm the transaction appears only in the staging Firebase project. Automated tests cover rejection of a Sandbox transaction in Production (from every account but App Review's, below) and of a Production transaction in staging. A production-targeted TestFlight build also receives sandbox transactions, so use the staging build for these purchases. |
 
 Delete the disposable game accounts after testing, and use Apple's Sandbox Account tools to clear their purchase history before a fresh run. Account deletion removes game access but keeps a hashed record that prevents another game account from claiming the same purchase.
 
-Before a public release, configure the Production V2 notification URL, confirm the App Review purchase walkthrough uses an isolated sandbox backend, and arrange the existing-account backfill in the production Firebase project. Keep Apple sandbox transactions out of production entitlements during review.
+Before a public release, configure the Production V2 notification URL and arrange the existing-account backfill in the production Firebase project.
+
+## App Review's account
+
+Apple reviews purchases in its sandbox, on the production build. Production therefore takes a Sandbox purchase from one kind of account alone: one holding the `premiumTester` claim, read from Firebase Auth at each purchase (`functions/apple-premium.js` `reviewer`). Every other account's Sandbox purchase is refused there, and staging never takes a Production purchase. The account also sees Premium while it is hidden from players, and never becomes a founding member, so it always sees the prices.
+
+1. In the production game, sign up with email and a password, and pick a username (for example AppleReview).
+2. On GitHub: **Actions → Make review account → Run workflow**, on `main`, with that username and `production`.
+3. Log out and in again with it, then check that Settings → Premium shows both prices.
+4. Put the email and password in App Store Connect, App Review Information (never in this repository), with the note in `docs/app-review-note.md`.
+
+Run the same workflow with **revoke** to close it. A purchase already made keeps its Premium until it runs out. App Store Connect has one Sandbox notification URL and it points at staging, so a reviewer's sandbox renewals reach production only when the app checks again (Restore Purchases does).

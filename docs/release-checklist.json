@@ -295,7 +295,7 @@
         {
           "id": "your-store-setup",
           "title": "App Store Connect for 1.46",
-          "steps": "Update the privacy answers for chat messages and purchases (docs/app-privacy-labels.md), and add the two Premium purchases to the 1.46 submission.",
+          "steps": "Update the privacy answers for chat messages and purchases (docs/app-privacy-labels.md), and add the two Premium purchases to the 1.46 submission. For App Review: sign up an email account in the production game, run the Make review account workflow on GitHub with its username (after the release), log in again and check both prices show. Put its login and docs/app-review-note.md in App Review Information.",
           "covers": []
         },
         {
@@ -522,6 +522,17 @@
           "title": "Mini-game header: bigger name, Board as a picture",
           "steps": "Open a few mini-games, one with a short name (Hex) and one with a long name (Backgammon Lite). The name is the biggest text at the top and is never cut off. The button back to the board is a back arrow beside a small tic-tac-toe board, with no word on it, and it still takes you back. Look at a finished square from the final board too.",
           "who": "you"
+        },
+        {
+          "id": "review-account-sandbox-purchases",
+          "title": "App Review’s account can buy Premium on production",
+          "steps": "With the review account on the production build, open Settings, Premium: both prices show and a test purchase turns Premium on. Every other account’s Apple test purchase is refused there.",
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-23",
+            "how": "The server tests pass: production takes a test purchase from the review account alone, only while it holds the flag, and it never becomes a founding member. Not yet bought for real on the production build."
+          }
         },
         {
           "id": "new-games-147-gate",
