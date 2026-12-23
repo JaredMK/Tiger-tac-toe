@@ -182,13 +182,15 @@
         {
           "id": "your-weekly-vote",
           "title": "Weekly vote",
-          "steps": "Open the vote for the first time on the phone: a finger taps over the first card until you flip one, then never again. Flip a card, vote, then change your vote. Judge the layout and wording.",
+          "steps": "Open the vote for the first time on the phone: a finger taps over the first card until you flip one, then never again. Flip a card, vote, then change your vote. Judge the layout and wording. Playtest opens at once, and on a small iPhone the card's back shows its meter above Playtest.",
           "covers": [
             "weekly-vote-mobile-layout",
             "weekly-vote-switch-and-retain",
             "vote-pro-header",
             "weekly-vote-tap-hint",
-            "weekly-vote-back-fits"
+            "weekly-vote-back-fits",
+            "weekly-vote-playtest-instant",
+            "weekly-vote-back-fits-mini"
           ]
         },
         {
@@ -1639,6 +1641,18 @@
           "who": "you"
         },
         {
+          "id": "weekly-vote-playtest-instant",
+          "title": "Weekly Vote Playtest opens at once",
+          "steps": "Open Weekly Vote after the app has sat a few minutes, flip a card and tap Playtest. The game opens straight away, with no wait of several seconds.",
+          "who": "you"
+        },
+        {
+          "id": "weekly-vote-back-fits-mini",
+          "title": "Weekly Vote card back fits on a small iPhone",
+          "steps": "On an iPhone 13 mini (or the Simulator's), flip each Weekly Vote card. The luck to skill meter shows whole above Playtest, as on a bigger iPhone.",
+          "who": "you"
+        },
+        {
           "id": "server-time-lineup-and-votes",
           "title": "Published rotation and server vote clock",
           "steps": "Move the test iPhone clock past a scheduled release or removal and a future ballot. Check that local play uses the last published release switches, including offline, and the server refuses an early ballot playtest. Restore the clock, then compare the lineup after the server actually publishes the change.",
@@ -1860,6 +1874,20 @@
             "Admin, Settings, Match chat: choose Emojis only and check both phones go back to emojis; choose Text messages to turn it on again."
           ],
           "who": "you"
+        },
+        {
+          "id": "in-game-menu-wider",
+          "title": "Wider menu during a game, Resign out of the way",
+          "steps": [
+            "In a game tap Menu. The card is nearly as wide as the screen, and Resume and Go home are each on one line.",
+            "Under the dashed line are Settings at the left and Resign, small and red, at the right. Resign still asks before it ends the game."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Measured and looked at in Chromium at 320, 375 and 430 px wide, against the computer, with and without a Your turn row: every label on one line, nothing cut, everything on screen, and the Resign question still opens. Not checked on a real iPhone or in a live online match."
+          }
         }
       ]
     },
@@ -2266,6 +2294,21 @@
             "status": "checked",
             "on": "2026-12-22",
             "how": "Tests confirm one count of possible orders on a shared square."
+          }
+        },
+        {
+          "id": "road-hop-timer-obvious",
+          "title": "Road Hop: you can see a crossing is timed",
+          "steps": [
+            "Open Road Hop: before Go, a stopwatch strip over the road says \"12 seconds to get across\".",
+            "Tap Go and wait: the seconds count down and the bar drains, amber from 5 with a tick each second, then red from 3 with the road's frame pulsing.",
+            "Let it run out: it says Out of time. The computer's crossing shows the same clock."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "A whole crossing run out in Chromium at 360x640, 390x660, 390x844 and 320x568, and the computer's replay after it: nothing cut, no scrolling; unit tests. The ticks were not listened to."
           }
         },
         {

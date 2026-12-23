@@ -767,7 +767,7 @@ Walkthrough 3: Land on a skull and you lose what you didn't bank.
 
 ## Road Hop [roadhop]
 Category: More skill
-Play: A turn is one crossing. Tap the arrows to hop a square at a time (Settings has swipes instead). Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, or a token with the other player's mark, ends your turn and you drop what you carry.
+Play: A turn is one crossing, and you have {maxSecs} seconds to make it. Tap the arrows to hop a square at a time. Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, a token with the other player's mark, or running out of time ends your turn and you drop what you carry.
 Win: First to bank {target} tokens.
 Lineup card: Hop across traffic, grab your tokens and bank them on the far side. Mostly skill: your timing, your nerve.
 
