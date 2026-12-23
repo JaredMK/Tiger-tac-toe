@@ -168,6 +168,11 @@ export const APP_STORE_ID = '6841026107';   // (its Apple id, App Store Connect)
 export const APP_STORE_PT = '129342784';
 export const storeUrl = (ct = 'share') => `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APP_STORE_PT}&ct=${ct}&mt=8`;
 export const APP_STORE_URL = storeUrl('share');
+// The link a shared result carries (December 2026, the growth plan: a friend who taps it is playing in seconds, in the
+// browser, with no install; the page itself offers the app): the site with a source tag (`?t=`, kept on the device that
+// opens it and on the account made there: net/tracking.js takeTag), so the admin's Growth page counts what each kind of
+// share brings. tag: 'share' the square card, 'story' the tall one.
+export const playLink = tag => `${inviteSite()}?t=${tag}`;
 export function openUpdate() {
   if (NATIVE) { openExternal(APP_STORE_URL); return; }
   try { location.reload(); } catch (e) { /* (nothing else to do) */ }

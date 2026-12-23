@@ -285,7 +285,7 @@ export function init() {
     if (act === 'test-back') { if (sbx.back) sbx.back(); return; }                   // the admin's Test play (ui/sandbox.js): back to the admin page, at any moment
     if (act === 'test-again') { if (sbx.again) sbx.again(); return; }
     if (act === 'practice-back') { practiceEnd(); return; }                             // a practice match's Back to How to Play (ui/explainer.js): at any moment, the computer's turn or a result on show too
-    const free = ['anim-set', 'speed-try', 'set-sound', 'set-music', 'set-vib', 'pause-settings', 'pause', 'pause-games', 'pause-jump', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'set-lb', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
+    const free = ['anim-set', 'speed-try', 'set-sound', 'set-music', 'set-vib', 'pause-settings', 'pause', 'pause-games', 'pause-jump', 'pause-report', 'pause-resume', 'pause-main', 'pause-back', 'pause-leave', 'leave', 'lobby-back', 'menu', 'find-again', 'profile', 'prof-back', 'prof-hist', 'mystats', 'hist-open', 'hist-sq', 'hist-back', 'hist-close', 'leaderboard', 'set-lb', 'rejoin', 'host-retry', 'share', 'copy-invite', 'rematch', 'rematch-cancel', 'share-result', 'share-story', 'timer', 'review', 'review-sq', 'review-back', 'results', 'pview', 'react-open', 'react-send', 'del-account', 'del-cancel', 'del-confirm'];
     if (act === 'set-sound') { setSound(el.dataset.v === 'on'); return; }            // Settings (ui/settings.js): this phone and the account, any time, the menu open or not
     if (act === 'set-music') { setMusic(el.dataset.v === 'on'); return; }
     if (act === 'set-vib') { setVibration(el.dataset.v === 'on'); if (el.dataset.v === 'on') haptic('tap'); return; }
@@ -399,6 +399,7 @@ export function init() {
     } else if (act === 'clock') {                   // the host's timer (ui/screens/setup.js timerRows): a code, core/timer.js timerSpec
       if (isHost()) { state.setup.clock = timerSpec(el.dataset.v); commit(); dbSetup({ clock: state.setup.clock }); }
     } else if (act === 'rematch' && isDailyMatch()) {   // a daily game's rematch: a daily challenge to the same player
+      if (!loggedIn()) { needAccount('menu'); return; }   // (a guest: a rematch is a challenge, an account's)
       const g = daily[state.online.game];
       if (g && g.opp) dailyRematch(g.opp, g.oppName, Array.isArray(state.games) && state.games.length >= PICK_MIN ? state.games : null);
     } else if (act === 'rematch') {               // the same settings again (a Random side drawn again)
@@ -453,6 +454,8 @@ export function init() {
       if (search.on) cancelSearch(); else { state.screen = search.from || 'menu'; commit(); }
     } else if (act === 'find-again') {
       findAgain();
+    } else if (act === 'guest-acct') {              // a guest with a daily game going: on to the sign-up, the game comes along
+      SND.play('tap'); devAct('acct-tap'); setAfterLogin('games'); setLoginMsg(null); state.screen = 'login'; commit(); connectQuiet();
     } else if (act === 'login') {
       premiumAskClose();
       setAfterLogin(null); setLoginMsg(null); state.screen = acct.user && acct.ready && !loggedIn() ? 'username' : 'login'; commit(); connectQuiet();
@@ -534,6 +537,8 @@ export function init() {
       guardNew(() => { hostRoom(null, false, challengeKind); if (state.online && state.online.code) shareRoom(); });
     } else if (act === 'share-result') {          // the win screen: the result card, through the share sheet (ui/sharecard.js)
       shareResult();
+    } else if (act === 'share-story') {           // the same result as a tall card, for a story
+      shareResult(true);
     } else if (act === 'host-retry') {
       hostRoom(state.online && room ? state.online.code : null, !!room, state.online && state.online.roomKind);
     } else if (act === 'join-go') {

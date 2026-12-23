@@ -67,7 +67,7 @@ test('the results: Rematch the one big panel, then Board and Share as small pane
   state.squares[2].owner = 'O';
   const html = renderWin();
   assert.match(html, /<main class="scr win-scr cc loud win">/);
-  assert.deepEqual(panels(html).map(p => p.act), ['menu', 'rematch', 'review', 'share-result'], 'home in the corner, Rematch, then the small panels');
+  assert.deepEqual(panels(html).map(p => p.act), ['menu', 'rematch', 'review', 'share-result', 'share-story'], 'home in the corner, Rematch, then the small panels');
   assert.match(html, /<button class="pn w endhome" data-act="menu" aria-label="Main menu"/, 'home: an icon alone, named for a screen reader');
   assert.match(html, /class="pn y big" data-act="rematch"[^>]*><i class="ptag"[^>]*>again\?<\/i><b>Rematch!<\/b>/);
   assert.match(html, /<div class="facts"><span class="bbadge w fsq"[^>]*><span>3 squares to 1<\/span><\/span>/);

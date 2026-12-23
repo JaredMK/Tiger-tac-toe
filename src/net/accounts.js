@@ -17,7 +17,7 @@ import { render } from '../ui/render.js';
 import { openProfile, prof, setProf } from '../ui/screens/profile.js';
 
 import { challengeKind, listenSocial, socialReset } from './social.js';
-import { dailyClearCache, dailyReset, listenDaily, openDaily } from './daily.js';
+import { dailyAny, dailyClearCache, dailyFresh, dailyReset, listenDaily, openDaily } from './daily.js';
 import { showNotice } from './moves.js';
 import { guardNew } from '../ui/input.js';
 import { pushAccount, pushStart, pushStop } from './push.js';
@@ -133,7 +133,7 @@ export function finishLogin() {
     if (msg && !(acct.user)) { loginMsg = msg; state.screen = 'login'; save(); return; }
   }
   if (!go || !acct.user) return;
-  afterLogin = ['find', 'profile', 'host', 'friend', 'human'].includes(go) ? go : null;
+  afterLogin = ['find', 'profile', 'host', 'friend', 'human', 'games'].includes(go) ? go : null;
   loginFinishing = true;
   if (state.screen !== 'username') state.screen = 'login';   // shows "Logging you in…" until the profile is in
   afterAccount();
@@ -156,10 +156,11 @@ export function onAuthUser(u, again) {
   if (!u) { fb.authM.signInAnonymously(fb.auth).catch(() => {}); return; }   // logged out: a guest again, for friend games
   fb.uid = u.uid;
   const uid = u.isAnonymous ? null : u.uid;
-  if (!again && (acct.user ? acct.user.uid : null) === uid && (acct.ready || uid)) return;
+  if (!again && (acct.user ? acct.user.uid : null) === uid && (acct.ready || uid)) { if (u.isAnonymous && guestDaily.uid !== u.uid) { dailyReset(); guestDailySync(u); } return; }   // (a guest sign-in after a log-out: its own daily list)
   for (const off of acctUnsubs) off();
   acctUnsubs = [];
   socialReset(); dailyReset();
+  guestDailySync(u);
   premiumSync = null;
   acct = { user: uid ? { uid, email: u.email || '' } : null, profile: null, active: null, ready: !uid, admin: false, premium: null, applePremium: null, premiumReady: false };
   gearReset(); proReset();
@@ -190,6 +191,36 @@ export function onAuthUser(u, again) {
     for (const off of listenDaily(uid)) acctUnsubs.push(off);   // the daily games' list (net/daily.js)   // friends, requests, challenges, blocks, the challenge setting (net/social.js)   // the Settings (sound, volume, animation, vibration): the account's, else this device's put on it (ui/settings.js)
   }
   render();
+}
+// A guest's daily games (December 2026: an invited friend plays a daily code's game before signing up). The guest sign-in
+// has a list of its own (daily/{its uid}, readable by it alone), listened to like an account's, so the game is on the
+// menu and Active Games. Signing up or logging in is another uid: the guest's ID token is taken just before the login
+// (guestTokenKeep) and handed to the server once the account has its username (guestKeepNow → functions guestKeep), which
+// moves the games under way to the account. Kept on the device through a sign-in that leaves the page (55 minutes).
+let guestDaily = { uid: null, offs: [] };
+function guestDailySync(u) {
+  for (const off of guestDaily.offs) off();
+  const uid = u && u.isAnonymous ? u.uid : null;
+  guestDaily = { uid, offs: uid && fb && fb.m ? listenDaily(uid) : [] };
+}
+const GUEST_TOK = KEY + '.guestTok', GUEST_TOK_MS = 55 * 60000;
+async function guestTokenKeep() {
+  const u = fb && fb.auth && fb.auth.currentUser;
+  if (!u || !u.isAnonymous || !dailyAny()) return;
+  try { const t = await u.getIdToken(true); localStorage.setItem(GUEST_TOK, JSON.stringify({ t, at: Date.now() })); } catch (e) { /* the games stay the guest's */ }
+}
+let guestKeeping = false;
+function guestKeepNow() {
+  if (guestKeeping) return;
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(GUEST_TOK) || 'null'); } catch (e) { v = null; }
+  if (!v || !v.t) return;
+  if (Date.now() - (v.at || 0) > GUEST_TOK_MS) { try { localStorage.removeItem(GUEST_TOK); } catch (e) { /* no storage */ } return; }
+  guestKeeping = true;
+  call('guestKeep', { token: v.t }).then(r => {
+    try { localStorage.removeItem(GUEST_TOK); } catch (e) { /* no storage */ }
+    if (r && r.moved) { devAct('guest-kept'); dailyFresh(); }
+  }).catch(() => {}).then(() => { guestKeeping = false; });      // (no answer: asked again with the account's next reading, while the token lasts)
 }
 // The server reconciles early signup eligibility even when the Premium screen is hidden.
 export function syncAccountPremium() {
@@ -282,14 +313,14 @@ export function deleteTemplate(id) {
 // Logged in: a username if there is none yet, then wherever the player was heading (no email verification: December 2026).
 export function afterAccount() {
   if (!acct.user || !acct.ready) return;
-  if (loggedIn()) { flushLocal(); flushGuest().then(c => { if (c) refreshStats(true); }).catch(() => {}); }   // local matches still waiting to be recorded; a new account's guest matches from this device (tracking.js)
+  if (loggedIn()) { guestKeepNow(); flushLocal(); flushGuest().then(c => { if (c) refreshStats(true); }).catch(() => {}); }   // local matches still waiting to be recorded; a new account's guest matches from this device (tracking.js)
   if (!acct.profile || !acct.profile.username) { if (state.screen === 'login') { state.screen = 'username'; unameMsg = null; loginFinishing = false; save(); } return; }
   if (state.screen !== 'login' && state.screen !== 'username') return;
   loginFinishing = false;
   const go = afterLogin; afterLogin = null;
   if (go === 'profile') { openProfile(acct.user.uid, 'menu'); return; }
   if (go === 'host') { hostRoom(null, false, challengeKind); return; }       // logged in on the way to hosting: the room opens at once
-  state.screen = go === 'find' ? 'find' : go === 'friend' ? 'friend' : go === 'human' ? 'human' : 'menu';
+  state.screen = go === 'find' ? 'find' : go === 'friend' ? 'friend' : go === 'human' ? 'human' : go === 'games' ? 'games' : 'menu';   // (games: a guest with a daily game going, signed up from Active Games)
   save();
   if (go === 'find') startSearch();             // logged in on the way to Find Match: searching at once
 }
@@ -362,6 +393,7 @@ export async function loginWith(how) {
   try {
     if (!(await connectQuiet())) throw { code: 'auth/network-request-failed' };
     warmAccount();                                              // (the username's call, woken while the sign-in runs)
+    await guestTokenKeep();                                     // (a guest with a daily game going: it comes along into the account)
     const A = fb.authM;
     if (PROVIDERS.includes(how)) {                              // Google or Apple: the provider's own sign-in (net/auth.js: the web's window, the app's native sheet)
       const r = await providerSignIn(fb, how, () => { loginPending(afterLogin || 'menu'); save(); });

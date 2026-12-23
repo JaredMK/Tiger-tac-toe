@@ -836,7 +836,7 @@ async function makeGame(key, id, X, O, opts) {
   const rng = seedRng();
   await runConfigNow();
   const rel = await releasesNow();
-  const seat = p => Object.assign({ uid: p.uid, name: p.e.name, record: p.e.rec || { wins: 0, losses: 0, draws: 0 } }, p.e.bot ? { bot: true } : {}, R.RATINGS_ENABLED ? { rating: p.e.rating } : {});   // the record for the players' intro
+  const seat = p => Object.assign({ uid: p.uid, name: p.e.name, record: p.e.rec || { wins: 0, losses: 0, draws: 0 } }, p.e.bot ? { bot: true } : {}, daily && p.account === false ? { guest: true } : {}, R.RATINGS_ENABLED ? { rating: p.e.rating } : {});   // the record for the players' intro
   const players = { X: seat(X), O: seat(O) };
   const on = g => !friend || !friend.setup.games || friend.setup.games[g] !== false;   // (a room: the games its host left on)
   const clients = [X, O].filter(p => !(bot && p.uid === bot.uid)).map(p => p.e.client);   // (a bot plays every game)
@@ -2150,7 +2150,7 @@ exports.joinRoom = onCall(HOT, async req => {
   }
   if (badGuestName(uname, d.name)) return { ok: false, reason: 'name' };
   if (kind0 === 'daily') {                                      // a daily code: an account with a username, a page that has daily games, room for one more
-    if (!uname) return { ok: false, reason: 'username', kind: 'daily' };
+    if (!uname && d.guest !== true) return { ok: false, reason: 'username', kind: 'daily' };   // (a guest plays too, December 2026: only a page that says it can keep a guest's daily game, `guest`; an older one still needs the account)
     if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) throw new HttpsError('failed-precondition', 'Please update the game to keep playing.', { update: true });   // (thrown: every version's page shows "Please update")
   }
   const name = roomName(uname || d.name, '');
@@ -2194,7 +2194,7 @@ async function autoStart(code) {
   if (!lock.committed) return { ok: true, started: false };
   const h = room.players[hs], g = room.players[gs];
   if ((await dailyRunning(h.uid)) >= SOC.DAILY_MAX || (await dailyRunning(g.uid)) >= SOC.DAILY_MAX) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'dmax' }; }
-  const gid = await startDaily(h.uid, h.client, g.uid, g.client, 'code', room.setup && room.setup.games);   // (the host's picked mini-games, as the room holds them)
+  const gid = await startDaily(h.uid, h.client, g.uid, g.client, 'code', room.setup && room.setup.games, { names: { [h.uid]: h.name, [g.uid]: g.name } });   // (the host's picked mini-games, as the room holds them)
   if (!gid) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'games' }; }
   await db.ref(`rooms/${code}`).update({ status: 'playing', game: gid, starting: null });
   return { ok: true, started: true, game: gid, daily: true };
@@ -2209,7 +2209,8 @@ async function autoStart(code) {
 async function startDaily(aUid, aClient, bUid, bClient, how, games, out) {   // games: a challenge's or a code's picked mini-games (true or false by type); never Daily Random's
   const [aAdmin, bAdmin, aName, bName, ra, rb] = await Promise.all([isAdminUser(aUid), how === 'code' || how === 'random' ? null : isAdminUser(bUid), usernameOf(aUid), usernameOf(bUid), db.ref(`users/${aUid}`).get().then(s => s.val() || {}), db.ref(`users/${bUid}`).get().then(s => s.val() || {})]);
   const admin = how === 'random' ? false : how === 'code' ? !!aAdmin : !!(aAdmin && bAdmin);
-  const a = { uid: aUid, account: true, e: { name: aName || 'Player', client: aClient || bClient, rec: recordOf(ra) } }, b = { uid: bUid, account: true, e: { name: bName || 'Player', client: bClient || aClient, rec: recordOf(rb) } };
+  const seatName = (u, n) => n || roomName(out && out.names && out.names[u], '') || 'Player';   // (a guest in a code's game, no username: the name on their seat in the room)
+  const a = { uid: aUid, account: !!aName || how !== 'code', e: { name: seatName(aUid, aName), client: aClient || bClient, rec: recordOf(ra) } }, b = { uid: bUid, account: !!bName || how !== 'code', e: { name: seatName(bUid, bName), client: bClient || aClient, rec: recordOf(rb) } };
   const [X, O] = crypto.randomInt(2) === 0 ? [a, b] : [b, a];
   const gid = db.ref('games').push().key;
   const pick = how !== 'random' && games && typeof games === 'object' ? games : null;
@@ -2228,6 +2229,45 @@ async function startDaily(aUid, aClient, bUid, bClient, how, games, out) {   // 
   } catch (e) { logger.warn('daily start', gid, e && e.message); }
   return gid;
 }
+// A guest's daily games go with them into their account (December 2026: an invited friend plays a daily code's game before
+// signing up, on the anonymous sign-in every page has; signing up or logging in is another uid). The page sends the guest
+// sign-in's own ID token, taken before the login; verified here, never trusted as a bare uid. Each game still under way
+// moves to the caller: the seat's uid (and name, the caller's username), both players' lists, the turn's reminder. A game
+// against the caller themselves stays where it is. Finished ones are dropped from the guest's list.
+exports.guestKeep = onCall(CALL, async req => {
+  const uid = needLogin(req), tok = String((req.data && req.data.token) || '');
+  if (!tok || tok.length > 4096) return { ok: false, reason: 'token' };
+  let dec = null;
+  try { dec = await admin.auth().verifyIdToken(tok); } catch (e) { return { ok: false, reason: 'token' }; }
+  const old = dec && dec.uid;
+  if (!old || old === uid || !(dec.firebase && dec.firebase.sign_in_provider === 'anonymous')) return { ok: false, reason: 'token' };
+  const [list, uname, running] = await Promise.all([db.ref(`daily/${old}`).get().then(s => s.val() || {}), usernameOf(uid), dailyRunning(uid)]);
+  let moved = 0, room = SOC.DAILY_MAX - running;
+  for (const [gid, e] of Object.entries(list)) {
+    if (!SOC.idOk(gid) || !e || e.over || room <= 0) { await db.ref(`daily/${old}/${gid}`).remove(); continue; }
+    let side = null, pubNow = null;
+    const res = await db.ref(`games/${gid}/pub`).transaction(pub => {
+      side = null;
+      if (pub === null) return pub;
+      if (pub.status !== 'playing' || pub.mode !== 'daily' || !pub.players) return undefined;
+      const s = sideOf(pub, old);
+      if (!s || pub.players[E.other(s)].uid === uid) return undefined;
+      pub.players[s].uid = uid; if (uname) pub.players[s].name = uname; delete pub.players[s].guest;
+      side = s;
+      return pub;
+    }, undefined, false);
+    pubNow = res.committed && side ? res.snapshot.val() : null;
+    if (!pubNow) { await db.ref(`daily/${old}/${gid}`).remove(); continue; }
+    const t = now(), st = parse(pubNow.state), up = Object.assign({ [`daily/${old}/${gid}`]: null }, await dailyIndexUp(gid, pubNow, st, t));
+    const due = (await db.ref(`dailyDue/${gid}`).get()).val();
+    if (due && due.uid === old) up[`dailyDue/${gid}/uid`] = uid;
+    if (typeof e.seen === 'number') up[`daily/${uid}/${gid}/seen`] = e.seen;
+    await db.ref().update(up);
+    moved++; room--;
+  }
+  if (moved) await badgeSync(uid).catch(() => {});
+  return { ok: true, moved };
+});
 // The host takes the other side in the lobby: the seats (and the friend's, if there is one) move over.
 exports.roomSide = onCall(CALL, async req => {
   const uid = needUid(req), d = req.data || {}, code = roomCodeOf(d.code), side = d.side === 'O' ? 'O' : 'X';

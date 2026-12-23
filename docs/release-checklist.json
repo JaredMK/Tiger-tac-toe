@@ -492,6 +492,22 @@
             "premium-sandbox-refund-and-grant-overlap",
             "sandbox-suspended-pro"
           ]
+        },
+        {
+          "id": "your-guest-invite",
+          "title": "Invite a friend who has no account",
+          "steps": "After 1.46. On staging, send yourself a daily code invite and open the link in a private browser window. You should be playing at once as Friend, with no sign-up. Make a move, then create an account from Active Games: the game should still be there under your new name.",
+          "covers": [
+            "guest-invite-play-first"
+          ]
+        },
+        {
+          "id": "your-story-share",
+          "title": "Share a result to an Instagram story",
+          "steps": "After 1.46. Finish a match, tap Story, pick Instagram and Story. The tall card should fill the screen. Tap Share too: its text should end with a tictacchaos.com link, not the App Store.",
+          "covers": [
+            "share-web-link-story-card"
+          ]
         }
       ]
     }
@@ -2345,6 +2361,18 @@
             "on": "2026-12-22",
             "how": "A picked template looked at in a real browser at 390 px wide, and its text colour read from the page."
           }
+        },
+        {
+          "id": "guest-invite-play-first",
+          "title": "An invited friend plays before signing up",
+          "steps": "On staging, share a daily code invite. Open the link in a private browser window with no account: it should go straight into the game under the name Friend. Make a move, go to the menu: the game is under My games and Active Games, with a line offering Create account. Create the account: the same game is still there, now under the new username, and the host sees that name.",
+          "who": "you"
+        },
+        {
+          "id": "share-web-link-story-card",
+          "title": "Share links open the web game; Story card",
+          "steps": "Finish a match. Share: the text ends with Play free and a tictacchaos.com link ending ?t=share, and the picture says Play free at tictacchaos.com. Story: a tall picture goes to the share sheet; on an iPhone pick Instagram, Story, and check the picture fills the screen with room for a link sticker. The four buttons (Board, Menu, Share, Story) fit on one row.",
+          "who": "you"
         }
       ]
     },

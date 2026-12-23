@@ -4,7 +4,7 @@
 .demo .sethelp, .demo .acctrow, .demo .settings .build { display: none !important; }   /* Settings: no support, report or account; no build line */
 .demo .repbtn { display: none !important; }                              /* the in-game menu's Report a problem */
 .demo .gsum, .demo .gsheet-root { display: none !important; }            /* Play Computer: no Mini-games row (the board is fixed) */
-.demo [data-act="share-result"], .demo .shline { display: none !important; }   /* the result card's share (a sandboxed frame cannot always share) */
+.demo [data-act="share-result"], .demo [data-act="share-story"], .demo .shline { display: none !important; }   /* the result card's share (a sandboxed frame cannot always share) */
 .demo .priv { display: none; }                                           /* credits: the privacy page is the site's */
 .demo .demostore { text-decoration: none; color: inherit; display: flex; }
 /* "Get the full game on iPhone": two short lines, never cut off with an ellipsis (a name or line of text is shown whole at 360, 390 and 430 px). */

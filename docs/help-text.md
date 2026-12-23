@@ -1496,6 +1496,10 @@ Line, founding members: Sign up by December 31 to get Premium free.
 Button: Create account
 Not now: Not now
 
+## Guest in a daily game [guestkeep]
+Line: You are playing as a guest. Create an account to keep this game on any device and get told when it is your turn.
+Button: Create account
+
 ## Founding member offer [foundask]
 Last day: Last day to be a founding member
 Heading: Become a founding member

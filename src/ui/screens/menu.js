@@ -6,7 +6,7 @@ import { activeElsewhere, findVisible, resumable } from '../../net/matchmaking.j
 import { requests } from '../../net/social.js';
 import { activeCount, activeDone, activePending, activeWaiting } from './games.js';
 import { holdingLocal } from '../../net/tracking.js';
-import { dailyGroups, leftText, seeking } from '../../net/daily.js';
+import { dailyAny, dailyGroups, leftText, seeking } from '../../net/daily.js';
 import { lbVisible } from '../../net/releases.js';
 import { privacyUrl } from '../../net/platform.js';
 import { esc, menuNote } from '../app.js';
@@ -54,7 +54,7 @@ const ICO = {                                         // (the menu's own drawing
 // in-game menu's Play, `pause-jump`), then All games (Active Games: every game under way, the challenges to answer, a
 // search, the finished ones not yet seen). Its badge counts what waits on this player beyond the rows above it. Nothing
 // under way, waiting, pending or finished: no block at all.
-const turnsNow = () => (loggedIn() ? dailyGroups().mine.filter(g => !g.over) : []);
+const turnsNow = () => ((loggedIn() || dailyAny()) ? dailyGroups().mine.filter(g => !g.over) : []);
 const badge = n => (n > 0 ? `<i class="sobadge" aria-label="${n} waiting">${n}</i>` : '');
 export const MENU_TURNS = 2;
 // Nothing waits on this player (no turn of theirs against a person, no challenge to answer, no result unseen; a game

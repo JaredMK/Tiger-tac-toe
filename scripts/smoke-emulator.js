@@ -369,6 +369,57 @@ async function dailyCodeFlow(host, guest) {
 }
 // Typed chat (December 2026), both phones in the same match: one writes, the other sees the bubble and the count, opens
 // the panel and answers; a refused message comes back with its reason. SMOKE_SHOTS saves t1-t4.
+// An invited friend with no account (December 2026, the growth plan): a fresh phone opens the host's daily code link and is
+// in the game at once as a guest; the game is on its Active Games with the line into the sign-up; signing up from there
+// keeps the game, now under the new username (net/accounts.js guestKeepNow, functions guestKeep).
+async function guestInviteFlow(host) {
+  const fails = [];
+  await toMenu(host);
+  await host.page.click('[data-act="human-go"]');
+  await host.page.click('[data-act="friend-go"]');
+  await host.page.waitForSelector('[data-act="host-share"]', { timeout: 10000 });
+  await host.page.click('[data-act="host-share"]');
+  const open = await until(host, () => window.state.online && window.state.online.code && /Waiting for friend/.test(document.body.textContent), 20000, 'the daily room opened');
+  if (open) return [open];
+  const code = await host.ev(() => window.state.online.code);
+  await host.page.click('[data-act="lobby-back"]'); await toMenu(host);
+  const ctx = await host.page.context().browser().newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await ctx.addInitScript(() => { try { localStorage.setItem('tiger-tac-toe.v4.onboard', JSON.stringify({ done: true, quiet: true, n: 9, speed: true })); } catch (e) { /* (none) */ } });
+  const page = await ctx.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(`friend: ${String(e.message).slice(0, 200)}`));
+  const fr = { name: 'friend', ctx, page, errors, calls: [], ev: (fn, arg) => page.evaluate(fn, arg) };
+  try {
+    await page.goto(`${SITE}/?room=${code}`, { waitUntil: 'load', timeout: 30000 });
+    let bad = await until(fr, () => window.state && window.state.online && window.state.online.mode === 'daily' && ['board', 'mini'].includes(window.state.screen), 30000, 'the guest in the daily game straight from the link');
+    if (bad) return [bad];
+    if (await fr.ev(() => !!(window.acct && window.acct.user))) fails.push('guest invite: the friend should have no account');
+    const gid = await fr.ev(() => window.state.online.game);
+    await sleep(3800); await shot(fr, 'g1-guest-board');
+    await toMenu(fr);
+    await fr.page.click('main.menu [data-act="games"]').catch(() => {});
+    bad = await until(fr, () => window.state.screen === 'games' && !!document.querySelector('.guestkeep [data-act="guest-acct"]') && document.querySelectorAll('[data-act="daily-open"]').length > 0, 15000, 'the guest\'s Active Games: the game and the Create account line');
+    if (bad) return [...fails, bad];
+    await shot(fr, 'g2-guest-games');
+    const stamp = Date.now().toString(36), uname = `gst${stamp}`.slice(0, 15);
+    await fr.page.click('[data-act="guest-acct"]');
+    await fr.page.waitForSelector('#lemail', { timeout: 10000 });
+    await fr.page.fill('#lemail', `smoke-gst-${stamp}@example.com`); await fr.page.fill('#lpass', 'secret-password-1');
+    await fr.page.click('[data-act="login-create"]');
+    await fr.page.waitForSelector('#uname', { timeout: 20000 }).catch(() => {});
+    if (await fr.page.$('#uname')) { await fr.page.fill('#uname', uname); await fr.page.click('[data-act="uname-save"]'); }
+    bad = await until(fr, () => window.acct && window.acct.profile && window.acct.profile.username, 20000, 'the guest\'s new account');
+    if (bad) return [...fails, bad];
+    const kept = await (async () => { for (let k = 0; k < 100; k++) { if (await fr.ev(id => import('/src/net/daily.js').then(m => !!m.daily[id]), gid)) return true; await sleep(200); } return false; })();
+    if (!kept) fails.push('guest invite: the game did not come along into the new account');
+    await host.page.click('main.menu [data-act="games"]').catch(() => {});
+    const named = await (async () => { for (let k = 0; k < 75; k++) { if (await host.ev(([id, n]) => import('/src/net/daily.js').then(m => !!m.daily[id] && m.daily[id].oppName === n), [gid, uname])) return true; await sleep(200); } return false; })();
+    if (!named) fails.push('guest invite: the host does not see the new username');
+    await shot(fr, 'g3-kept');
+    fails.push(...errors);
+  } finally { await ctx.close().catch(() => {}); }
+  await toMenu(host);
+  return fails;
+}
 async function chatFlow(host, guest) {
   const fails = [], need = async (p, fn, what) => { const bad = await until(p, fn, 12000, what); if (bad) fails.push('chat: ' + bad); return !bad; };
   for (const p of [host, guest]) if (!await need(p, () => window.state.screen === 'board' && !!document.querySelector('[data-act="react-open"][aria-label^="Chat"]') && !document.querySelector('.vsintro'), 'the chat button on the board')) return fails;
@@ -615,7 +666,7 @@ async function main() {
       log(`${f.length ? 'FAIL' : 'ok  '} daily game${f.length ? ': ' + f.join('; ') : ''}`);
       fails.push(...f);
     }
-    for (const [name, flow] of [['daily result, Recent, rematch', dailyEndFlow], ['daily code', dailyCodeFlow], ['daily random', dailyRandomFlow]]) {
+    for (const [name, flow] of [['daily result, Recent, rematch', dailyEndFlow], ['daily code', dailyCodeFlow], ['guest invite', guestInviteFlow], ['daily random', dailyRandomFlow]]) {
       if (fails.length || process.env.SMOKE_NO_CHALLENGE) break;
       if (flow1 && name !== flow1) continue;
       const f = await flow(host, guest).catch(e => [`${name}: threw ${e && e.message}`]);

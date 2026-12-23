@@ -12,7 +12,7 @@ import { toonFit, toonT } from '../art.js';
 import { RATINGS_ENABLED } from '../config.js';
 import { record, signed } from './profile.js';
 import { netBar } from '../turnbar.js';
-import { shareBtn, shareLine } from '../sharecard.js';
+import { shareBtn, shareLine, storyBtn } from '../sharecard.js';
 import { CICON, bubble, burstBadge, panel, rays, smallPanel } from '../comic.js';
 import { matchesDone } from '../onboard.js';
 import { askHtml, endKey } from '../acctask.js';
@@ -130,7 +130,7 @@ const BIG = (act, b, sm, extra = '') => panel(act, b, { tag: 'again?', sub: sm, 
 function againBtns() {
   if (isDailyMatch()) {                                             // a daily game: Rematch is a new daily challenge to the same player (never a live search), then back to Active Games
     const g = daily[state.online.game], sent = g && g.opp && dailyPending(g.opp);
-    const big = !g || !g.opp ? '' : BIG('rematch', 'Rematch!', sent ? 'challenge waiting' : 'daily game');
+    const big = !g || !g.opp ? '' : BIG('rematch', 'Rematch!', sent ? 'challenge waiting' : !acct.user ? 'needs an account' : 'daily game');   // (a guest: Rematch goes to the sign-up)
     return `${big}${panel('leave', 'Back to Active Games', { cls: 'w dgback', k: 7 })}`;
   }
   if (isMM() && !state.online.room) return findAgainBtn();
@@ -157,7 +157,7 @@ function findAgainBtn() { return findVisible() ? BIG('find-again', 'Random oppon
 const homeBtn = () => (isDailyMatch() ? '' : `<button class="pn w endhome" data-act="${state.online ? 'leave' : 'menu'}" aria-label="Main menu" style="--k:0">${CICON.home}</button>`);
 // The small panels under the big action, sharing its width: the board, Share result.
 function smallRow() {
-  return `<div class="ccsmall endsmall">${smallPanel('review', CICON.board, 'Board', { k: 7, aria: 'View board' })}${shareBtn()}</div>${shareLine()}`;
+  return `<div class="ccsmall endsmall three">${smallPanel('review', CICON.board, 'Board', { k: 7, aria: 'View board' })}${shareBtn()}${storyBtn()}</div>${shareLine()}`;
 }
 // The celebration, never still while the screen is up (each loop endless, in real time): the rays turning and, for a
 // win or a draw, confetti falling behind everything (CSS alone: comic.css .cel).

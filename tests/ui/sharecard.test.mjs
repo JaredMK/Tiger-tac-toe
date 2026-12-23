@@ -15,7 +15,7 @@ for (const k of ['document', 'window', 'localStorage', 'sessionStorage', 'naviga
 }
 const require = createRequire(import.meta.url);
 const E = require('../engine.js');
-const { APP_STORE_URL, CARD, cardData, cardLook, fitSize, perspective, shareBtn, toonSvg, toonUrl, LAYOUT } = await import('../../src/ui/sharecard.js');
+const { APP_STORE_URL, CARD, STORY, storyBtn, cardData, cardLook, fitSize, perspective, shareBtn, toonSvg, toonUrl, LAYOUT } = await import('../../src/ui/sharecard.js');
 const { renderWin } = await import('../../src/ui/screens/win.js');
 const { renderMenu } = await import('../../src/ui/screens/menu.js');
 (await import('../../src/ui/onboard.js')).obState.done = true;   // (a returning player's menu: the first visit's is tests/ui/onboard.test.mjs)
@@ -23,7 +23,10 @@ const { acct: ACCT } = await import('../../src/net/accounts.js');
 const MM = await import('../../src/net/matchmaking.js');
 const { state } = await import('../../src/ui/app.js');
 
-const SITE = 'https://apps.apple.com/app/apple-store/id6841026107?pt=129342784&ct=share&mt=8';   // (every shared result ends with the App Store link)
+const STORE = 'https://apps.apple.com/app/apple-store/id6841026107?pt=129342784&ct=share&mt=8';
+const { playLink } = await import('../../src/net/platform.js');
+const SITE = playLink('share'), STORY_LINK = playLink('story');
+assert.match(SITE, /^https:\/\/(staging\.)?tictacchaos\.com\/\?t=share$/);   // (every shared result ends with the web game's link, its source tagged: December 2026)
 // A finished match: the owners of the nine squares (X, O or ''), the winner and how.
 function finished(owners, winner, how, names) {
   const st = E.newMatch(E.makeRng('card'), { games: ['ttt'] });
@@ -43,13 +46,13 @@ test('a win against the computer: the result, first person, no code', () => {
   assert.equal(d.outcome, 'win');
   assert.equal(d.title, 'I beat the computer');
   assert.equal(d.sub, undefined, 'no score line on the card');
-  assert.equal(d.text, `I just beat the computer at Tic Tac Chaos! Think you can beat me? Get the game: ${SITE}`);
-  assert.equal(d.link, SITE); assert.equal(APP_STORE_URL, SITE); assert.equal(d.host, undefined, 'no site tag'); assert.equal(d.head, 'I WON!');
+  assert.equal(d.text, `I just beat the computer at Tic Tac Chaos! Think you can beat me? Play free: ${SITE}`);
+  assert.equal(d.link, SITE); assert.equal(APP_STORE_URL, STORE); assert.equal(d.host, undefined, 'no site tag'); assert.equal(d.head, 'I WON!');
   assert.deepEqual(d.owners, ['X', 'X', 'X', 'O', null, 'O', null, null, null]); assert.deepEqual(d.winLine, [0, 1, 2]);
   assert.deepEqual(d.names, { X: 'Alex', O: 'Computer' }, 'the names row keeps the name');
   const lost = cardData(vsCpu(finished('OOOX.X...', 'O', 'line', { X: 'Alex' }), 'O'));
   assert.equal(lost.outcome, 'loss'); assert.equal(lost.title, 'The computer beat me', 'a sentence starts with a capital');
-  assert.equal(lost.text, `The computer just beat me at Tic Tac Chaos! Think you can do better? Get the game: ${SITE}`); assert.equal(lost.head, 'I LOST!');
+  assert.equal(lost.text, `The computer just beat me at Tic Tac Chaos! Think you can do better? Play free: ${SITE}`); assert.equal(lost.head, 'I LOST!');
 });
 test('a loss online: the other player beat me; most squares', () => {
   const st = finished('XXOOXXOOX', 'X', 'most', { X: 'Sam', O: 'Alex' });
@@ -57,7 +60,7 @@ test('a loss online: the other player beat me; most squares', () => {
   const d = cardData(st);
   assert.equal(d.outcome, 'loss');
   assert.equal(d.title, 'Sam beat me');
-  assert.equal(d.text, `Sam just beat me at Tic Tac Chaos! Think you can do better? Get the game: ${SITE}`);
+  assert.equal(d.text, `Sam just beat me at Tic Tac Chaos! Think you can do better? Play free: ${SITE}`);
 });
 test('a draw, a forfeit and a leaver', () => {
   const st = finished('XOXXOOOXX', 'draw', 'blocked', { X: 'Alex', O: 'Sam' });
@@ -65,27 +68,27 @@ test('a draw, a forfeit and a leaver', () => {
   let d = cardData(st);
   assert.equal(d.outcome, 'draw'); assert.equal(d.winner, null);
   assert.equal(d.title, 'I drew with Sam'); assert.equal(d.head, 'DRAW!');
-  assert.equal(d.text, `I just drew with Sam at Tic Tac Chaos! Get the game: ${SITE}`);
+  assert.equal(d.text, `I just drew with Sam at Tic Tac Chaos! Play free: ${SITE}`);
   d = cardData(Object.assign(st, { winner: 'X', winReason: 'timeout' }));
-  assert.equal(d.title, 'I beat Sam'); assert.equal(d.text, `I just beat Sam at Tic Tac Chaos! Think you can beat me? Get the game: ${SITE}`);
+  assert.equal(d.title, 'I beat Sam'); assert.equal(d.text, `I just beat Sam at Tic Tac Chaos! Think you can beat me? Play free: ${SITE}`);
   d = cardData(Object.assign(st, { winner: 'O', winReason: 'resign' }));
   assert.equal(d.title, 'Sam beat me');
 });
 test('two people on one phone: nobody is "me"', () => {
   const d = cardData(finished('XXX.OO...', 'X', 'line', { X: 'Ann', O: 'Bo' }));
   assert.equal(d.outcome, 'named'); assert.equal(d.me, null); assert.equal(d.head, 'ANN WINS!');
-  assert.equal(d.text, `Ann just beat Bo at Tic Tac Chaos! Get the game: ${SITE}`);
+  assert.equal(d.text, `Ann just beat Bo at Tic Tac Chaos! Play free: ${SITE}`);
   const dr = cardData(finished('XOXXOOOXX', 'draw', 'blocked', { X: 'Ann', O: 'Bo' }));
-  assert.equal(dr.text, `Ann and Bo just drew at Tic Tac Chaos! Get the game: ${SITE}`);
+  assert.equal(dr.text, `Ann and Bo just drew at Tic Tac Chaos! Play free: ${SITE}`);
 });
 test('no rematch code on the card or in its link, a friend room included (November 2026)', () => {
   const st = finished('XXXO.O...', 'X', 'line', { X: 'Alex', O: 'Sam' });
   st.online = { kind: 'mm', game: 'g1', room: 'ABCDE', me: 'X' };
   const d = cardData(st);
   assert.equal(d.code, undefined); assert.equal(d.link, SITE);
-  assert.equal(d.text, `I just beat Sam at Tic Tac Chaos! Think you can beat me? Get the game: ${SITE}`);
+  assert.equal(d.text, `I just beat Sam at Tic Tac Chaos! Think you can beat me? Play free: ${SITE}`);
   assert.doesNotMatch(JSON.stringify(d), /ABCDE/);
-  assert.equal(LAYOUT.tag, 'Get it on the App Store');
+  assert.equal(LAYOUT.tag, 'Play free at tictacchaos.com');
 });
 test('the win screen shows Share result in every mode (and the draw screen)', () => {
   const modes = {
@@ -99,7 +102,7 @@ test('the win screen shows Share result in every mode (and the draw screen)', ()
       Object.assign(state, set(finished(owners, winner, how, { X: 'Alex', O: 'Sam' })));
       const html = renderWin();
       assert.equal((html.match(/data-act="share-result"/g) || []).length, 1, `${mode}: one Share result (${winner})`);
-      assert.match(html, /<button class="pn sm c" data-act="share-result" aria-label="Share result"[^>]*>.*?<b>Share<\/b><\/button><\/div><div class="shline" role="status"><\/div>/s, `${mode}: the button (a small panel, last in the row) and its note line`);
+      assert.match(html, /<button class="pn sm c" data-act="share-result" aria-label="Share result"[^>]*>.*?<b>Share<\/b><\/button><button class="pn sm c" data-act="share-story" aria-label="Share to your story"[^>]*>.*?<b>Story<\/b><\/button><\/div><div class="shline" role="status"><\/div>/s, `${mode}: the buttons (small panels, last in the row) and their note line`);
       assert.ok(html.indexOf('data-act="share-result"') > html.indexOf('Main menu'), `${mode}: under the buttons`);
     }
   }
@@ -139,4 +142,14 @@ test('the card is Comic Chaos: Bangers for the headline, Comic Neue for small te
   assert.ok(LAYOUT.headSize >= 200, 'the one word reads in a small chat preview');
   assert.match(src, /'Bangers'/); assert.match(src, /'Comic Neue'/); assert.match(src, /burstPath/); assert.match(src, /halftone/);
   assert.doesNotMatch(src.replace(/\/\/.*$/gm, ''), /rematch|\?room=/i);
+});
+
+test('the story card: tall, its own source tag, the same words', () => {
+  const st = vsCpu(finished('XXXO.O...', 'X', 'line', { X: 'Alex' }), 'O');
+  const d = cardData(st, { tall: true });
+  assert.equal(d.tall, true); assert.equal(d.link, STORY_LINK); assert.match(STORY_LINK, /\?t=story$/);
+  assert.equal(d.text, 'I just beat the computer at Tic Tac Chaos! Think you can beat me? Play free: ' + STORY_LINK);
+  assert.equal(cardData(st).tall, false);
+  assert.equal(STORY, 1920, '9:16 with the card 1080 wide');
+  assert.match(storyBtn(), /data-act="share-story"/);
 });

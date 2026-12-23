@@ -44,7 +44,7 @@ export const proTag = uid => (isPro(uid) ? PRO_TAG : '');
 import { room } from './room.js';
 import { state } from '../ui/app.js';
 export function sideUid(p) {
-  if (state.online) { const pl = room && room.pub && room.pub.players; return pl && pl[p] && !pl[p].bot ? pl[p].uid || null : null; }
+  if (state.online) { const pl = room && room.pub && room.pub.players; return pl && pl[p] && !pl[p].bot && !pl[p].guest ? pl[p].uid || null : null; }
   if (state.cpu === 'X' || state.cpu === 'O') return state.cpu !== p && acct && acct.user ? acct.user.uid : null;
   return null;
 }
