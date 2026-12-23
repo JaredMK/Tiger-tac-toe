@@ -38,7 +38,7 @@ const LV = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 export const GUARD = { easy: 1, normal: 6, hard: 14 };
 function guardOf(pm, level) { const v = tune(pm)['aiGuard' + LV[level]]; return v != null && v !== '' && Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : GUARD[level]; }
 export function best(pm, me, rng, style, ctx) {
-  const level = LV[ctx && ctx.level] ? ctx.level : 'normal', n = pm.n, L = pm.L, o = other(me), until = ctx && ctx.until;
+  const level = LV[ctx && ctx.level] ? ctx.level : 'normal', n = pm.n, L = pm.L, o = other(me), until = ctx && typeof ctx.until === 'function' ? ctx.until : null;
   const all = ranked(pm.st, n, L, me, CAP[level], rng);
   if (!all.length) return null;
   const out = x => ({ move: { c: x.m.c, path: x.m.path }, q: x.end === 'win' ? 1 : 0.08 });
@@ -49,7 +49,7 @@ export function best(pm, me, rng, style, ctx) {
   if (!guard || !canAnswer) { const top = live.filter(x => x.v >= live[0].v - 1e-9); return out(top[Math.floor(rng() * top.length)]); }
   let pick = null, pv = -Infinity;
   for (let i = 0; i < live.length && i < guard; i++) {
-    if (until != null && i > 2 && Date.now() > until) break;
+    if (until && i > 2 && until() <= 0) break;   // (ctx.until: the ms a search may still spend; none: its fixed work)
     const x = live[i], r = reply(x.after, n, L, o, level === 'hard' ? CAP.normal : 12, rng);
     const v = r >= 1e6 ? -1e5 + x.v : level === 'hard' ? x.v - 0.8 * r : x.v;
     if (v > pv + 1e-9 || (Math.abs(v - pv) <= 1e-9 && rng() < 0.5)) { pv = v; pick = x; }

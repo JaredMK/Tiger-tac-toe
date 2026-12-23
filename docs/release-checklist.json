@@ -1131,12 +1131,12 @@
           "id": "stack-trail-new-game",
           "title": "New game: Stack Trail",
           "steps": [
-            "In Admin, Games, Stack Trail, tap Test play. Tap a stack: your chip goes on top and the whole stack is in your hand, shown under the tray.",
-            "Tap a ringed spot for each chip: the bottom chip is left first and your own chip lands last. Undo steps back; Place sends the move.",
-            "Get four of your chips on top in a row (any direction) to win. Covering the other player's chip breaks their line.",
+            "In Admin, Games, Stack Trail, tap Test play. Tap a stack: your disc goes on top and the whole stack is in your hand, shown under the tray.",
+            "Tap a ringed spot for each disc: the bottom disc is left first and your own disc lands last. Undo steps back; Place sends the move.",
+            "Get four of your discs on top in a row (any direction) to win. Covering the other player's disc breaks their line.",
             "Play one square against the computer on Easy and one on Hard. Watch its move play back: the stack lifts and slides spot to spot.",
-            "Judge the look and the name: chips on a teal tray, nothing like the board game it was inspired by.",
-            "On the smallest phone you have, check the tray, the chips in hand and both buttons show with no scrolling."
+            "Judge the look and the name: discs on a teal tray, nothing like the board game it was inspired by.",
+            "On the smallest phone you have, check the tray, the discs in hand and both buttons show with no scrolling."
           ],
           "who": "you"
         },

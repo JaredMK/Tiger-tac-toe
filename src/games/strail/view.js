@@ -88,7 +88,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const n = mini.n, s = a && a.sk ? a.sk : null, o = { view, locked, turn }, on = !view && !locked && !s && !d, end = s ? sktMs(s) : 0;
   const by = s ? s.by : turn, dr = on ? draftFor(state.zoom, turn, mini) : null;
   const left = p => (s && s.by === p ? `<b class="cnt" data-from="${s.left[p] + 1}" data-delay="0">${s.left[p]}</b>` : `<b>${mini.left[p]}</b>`);
-  const tal = p => arcTally(p, o, `<span class="sktal" aria-label="${mini.left[p]} chips left">${chip(p)}<span class="npts">${left(p)}</span></span>`);
+  const tal = p => arcTally(p, o, `<span class="sktal" aria-label="${mini.left[p]} discs left">${chip(p)}<span class="npts">${left(p)}</span></span>`);
   const cellAt = k => `style="grid-area:${Math.floor(k / n) + 1}/${(k % n) + 1}"`, where = k => `Row ${Math.floor(k / n) + 1}, column ${(k % n) + 1}`;
   const win = new Set((s ? s.win : mini.winCells) || []);
   let cells = '', over = '', hand = '', ready = false;
@@ -114,8 +114,8 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     cells = st.map((str, k) => {
       const inner = str ? `<i class="skl">${stackSvg(str)}${count(str)}</i>` : '';
       const mark = `${win.has(k) ? ' win' : ''}${!dr && rest && rest.path && rest.path[rest.path.length - 1] === k ? ' last' : ''}${k === at ? ' at' : ''}${dr && k === dr.c ? ' from' : ''}`;
-      if (next.has(k)) return `<button class="skc to ${turn}${mark}" ${cellAt(k)} data-act="strail-go" data-k="${k}" aria-label="${where(k)}: ${sayStack(str)}. Leave a chip here">${inner}</button>`;
-      if (can && !dr && str) return `<button class="skc can${mark}" ${cellAt(k)} data-act="strail-pick" data-k="${k}" aria-label="${where(k)}: ${sayStack(str)}. Put your chip on it and lift it">${inner}</button>`;
+      if (next.has(k)) return `<button class="skc to ${turn}${mark}" ${cellAt(k)} data-act="strail-go" data-k="${k}" aria-label="${where(k)}: ${sayStack(str)}. Leave a disc here">${inner}</button>`;
+      if (can && !dr && str) return `<button class="skc can${mark}" ${cellAt(k)} data-act="strail-pick" data-k="${k}" aria-label="${where(k)}: ${sayStack(str)}. Put your disc on it and lift it">${inner}</button>`;
       if (dr && k === dr.c && !dr.path.length) return `<button class="skc${mark}" ${cellAt(k)} data-act="strail-pick" data-k="${k}" aria-label="${where(k)}: put the stack back">${inner}</button>`;
       return `<div class="skc${mark}" ${cellAt(k)} role="img" aria-label="${where(k)}: ${sayStack(str)}">${inner}</div>`;
     }).join('');
@@ -124,7 +124,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   }
   const l = s || ((view || d) ? mini.last : null), words = !l || !l.win || !l.win.length ? '' : `${mini.L} in a row!`;
   const line = s ? `<p ${lateAt('skline', end)} role="status">${words}</p>` : `<p class="skline">${words}</p>`;
-  const ctl = view ? '' : `<div class="skctl"><button class="skbtn skundo" data-act="strail-undo" aria-label="Undo"${dr ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4.500 12H14a5.500 5.500 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button><div class="skhand" role="img" aria-label="${dr ? 'Chips in hand' : 'Your chip'}">${hand}</div><button class="skgo big ${turn}" data-act="move" ${ready ? mv({ c: dr.c, path: dr.path.slice() }) : ''}${ready ? '' : ' disabled'}>Place</button></div>`;
+  const ctl = view ? '' : `<div class="skctl"><button class="skbtn skundo" data-act="strail-undo" aria-label="Undo"${dr ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4.500 12H14a5.500 5.500 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button><div class="skhand" role="img" aria-label="${dr ? 'Discs in hand' : 'Your disc'}">${hand}</div><button class="skgo big ${turn}" data-act="move" ${ready ? mv({ c: dr.c, path: dr.path.slice() }) : ''}${ready ? '' : ' disabled'}>Place</button></div>`;
   return `<div class="g-skt pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="skbox"><div class="skboard${s ? ' play' : ''}" style="--n:${n};--pl:${SKT.place}ms;--lf:${SKT.lift}ms;--sp:${SKT.step}ms;--end:${end}ms">${cells}${over}</div></div>${line}${ctl}</div>`;
 }
 // The miniature: the tray with each stack's top as a disc (a taller stack a thicker foot), over each player's best line as a bar.
