@@ -515,6 +515,14 @@
           "steps": "For 1.47. First add the 15 achievements in App Store Connect (docs/game-center.md has every value and picture). Then run a staging build from Xcode on your iPhone, log in and wait on the main menu: a Game Center welcome should show, then banners for what you have already earned. Open your profile and tap Achievements: Game Center should open with all 15.",
           "covers": [
             "game-center-on-iphone"
+            ]
+          },
+          {
+          "id": "your-abc-tac-toe",
+          "title": "ABC Tac Toe",
+          "steps": "Test play a few squares from Admin, Games, ABC Tac Toe. Judge whether drawing the column first is fun, whether the draw is quick enough, and whether going first feels too strong.",
+          "covers": [
+            "abc-tac-toe-new-game"
           ]
         }
       ]
@@ -1265,6 +1273,30 @@
             "status": "checked",
             "on": "2026-12-23",
             "how": "Looked at in a browser at 390 and 360 px wide."
+          }
+        },
+        {
+          "id": "abc-tac-toe-new-game",
+          "title": "New game: ABC Tac Toe",
+          "steps": [
+            "In Admin, Games, ABC Tac Toe, tap Test play. Tap Draw: a tile comes out of the bag and turns over to A, B or C, and that column lights up.",
+            "Tap an empty spot in that column: your mark goes there. No other column can be tapped.",
+            "The small tiles beside each letter show how many are left. A full column's letter never comes up.",
+            "Three in a row wins the square. When nobody can make three any more it is a draw and the square resets."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "abc-tac-toe-balance",
+          "title": "ABC Tac Toe: balance and fit",
+          "steps": [
+            "Nothing to do: measured by simulation and in a browser."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "2,000 computer squares at Normal: about 3.5 turns each, 7% draws, the first mover wins 65% of the decided ones (over the 60% target, as in plain tic-tac-toe). Rules, screen and sound tests pass; squares won against the computer, on one phone and online in the page's own flow tests; looked at in Chromium at 360x640 and 390x844. Not played on a real iPhone."
           }
         }
       ]

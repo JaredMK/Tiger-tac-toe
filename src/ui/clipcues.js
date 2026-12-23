@@ -1,5 +1,6 @@
 // Written by scripts/clips/record.js (npm run clips): each walkthrough's version (its film's hash), length and size, and when each of its captions begins (ms).
 export const CLIP_CUES = {
+  "abctac": {"v":"1e05306c","ms":13591,"size":[504,570],"at":[0,2761,7778]},
   "apple": {"v":"328f09e5","ms":13886,"size":[504,570],"at":[0,4902,8879]},
   "barrel": {"v":"32c12e09","ms":11050,"size":[504,570],"at":[0,1305,3662,6191]},
   "beams": {"v":"9b5fea9d","ms":14063,"size":[504,570],"at":[0,1536,7530]},
