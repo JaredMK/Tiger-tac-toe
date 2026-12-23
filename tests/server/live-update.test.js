@@ -19,7 +19,7 @@ test('the native parts are the ones looked at when NATIVE_MIN was last set', () 
   const deps = Object.entries(JSON.parse(rd('package.json')).dependencies).filter(([d]) => /capacitor|capgo/.test(d)).map(([d, v]) => `${d} ${v.replace(/^[~^]/, '').split('.')[0]}`).sort();
   const swift = fs.readdirSync(path.join(ROOT, 'ios/App/App')).filter(f => f.endsWith('.swift')).sort();
   const seen = crypto.createHash('sha256').update(JSON.stringify([deps, swift.map(f => rd('ios/App/App/' + f)), JSON.parse(rd('capacitor.config.json')).plugins])).digest('hex').slice(0, 12);
-  assert.deepEqual([seen, NATIVE_MIN], ['ea6a8c3aea78', 2612220000], 'a native part changed: see the note above');
+  assert.deepEqual([seen, NATIVE_MIN], ['41e08829b488', 2612220000], 'a native part changed: see the note above');
 });
 
 test('a sealed update opens with its own key, and with nothing else or anything changed it does not', () => {

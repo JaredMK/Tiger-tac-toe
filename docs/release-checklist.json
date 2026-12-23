@@ -510,6 +510,14 @@
           ]
         },
         {
+          "id": "your-game-center",
+          "title": "Game Center achievements",
+          "steps": "For 1.47. First add the 15 achievements in App Store Connect (docs/game-center.md has every value and picture). Then run a staging build from Xcode on your iPhone, log in and wait on the main menu: a Game Center welcome should show, then banners for what you have already earned. Open your profile and tap Achievements: Game Center should open with all 15.",
+          "covers": [
+            "game-center-on-iphone"
+            ]
+          },
+          {
           "id": "your-abc-tac-toe",
           "title": "ABC Tac Toe",
           "steps": "Test play a few squares from Admin, Games, ABC Tac Toe. Judge whether drawing the column first is fun, whether the draw is quick enough, and whether going first feels too strong.",
@@ -3046,6 +3054,35 @@
           "id": "upgrade-144-optional-admin-mini-games",
           "title": "Earlier admin-only mini-game changes when relevant",
           "steps": "If included in your test scope, check Stop Watch and Page Turner scoring and perfect results, Fish Frenzy joystick and drag, Tank Duel fuel reset, Block Drop settling after line clears and Bingo’s card label. The earlier Flood grid and growth options, Takeover early clinch setting, Pool Soccer shot clock and Brick Break time bar are historical notes for this upgrade."
+        }
+      ]
+    },
+    {
+      "title": "Game Center (1.47)",
+      "items": [
+        {
+          "id": "game-center-on-iphone",
+          "title": "Game Center sign-in, banners and the Achievements button on an iPhone",
+          "steps": [
+            "Needs a build from Xcode with the achievements added in App Store Connect.",
+            "Log in: Game Center welcomes you on the main menu, never during a match. Earned achievements show at most three banners.",
+            "Profile, Achievements opens Game Center. Signed out of Game Center in the iPhone's Settings, the button says so."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "game-center-counting",
+          "title": "What each achievement counts, and nothing on the web",
+          "steps": [
+            "Every win counts, against the computer too, and games already played count.",
+            "On the web, or in an app from before 1.47, there is no Achievements button and nothing is sent."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Automatic tests cover all 15 counts, sending each once, and the page without the plugin. The Swift code has not been compiled or run: that needs a Mac."
+          }
         }
       ]
     }

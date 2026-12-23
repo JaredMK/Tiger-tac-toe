@@ -14,6 +14,7 @@
     "share-images": "node scripts/make-share-images.js",
     "sound-mix": "node scripts/sound-mix.js",
     "app-icons": "node scripts/make-app-icons.js",
+    "achievements": "node scripts/make-achievements.js",
     "app-shots": "node scripts/app-screenshots.js",
     "deploy:staging": "node scripts/deploy-staging.js",
     "release": "node scripts/release.js",

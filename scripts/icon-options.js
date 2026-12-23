@@ -306,4 +306,5 @@ function launchArt(W = LAUNCH_W, H = LAUNCH_H, P = W) {
     + mascot('X', 348, 648, 504, -8, { look: [2.3, -0.6], shadow: 2.6, eyes: 1.25, brows: 1, mouth: 'grin' }) + '</g>';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${CC.O}"/>${back}${fight}</svg>`;
 }
-module.exports = { OPTIONS, PATCHWORK, COMIC, FACEOFF, APP_ICON, APP_ICON_SMALL, INK, launchArt, LAUNCH_W, LAUNCH_H, LAUNCH_SAFE };
+module.exports = { CC, S, sunburst, halftone, ccBurst, mascot, line, star, g, die, card, ball, coin, xMark, oMark, wrap,   // (the drawing pieces: scripts/make-achievements.js)
+  OPTIONS, PATCHWORK, COMIC, FACEOFF, APP_ICON, APP_ICON_SMALL, INK, launchArt, LAUNCH_W, LAUNCH_H, LAUNCH_SAFE };
