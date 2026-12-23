@@ -75,7 +75,9 @@ test('lineup and vote playtests appear on the back, accept taps, and keep cards 
         await p.waitForTimeout(500);
         assert.equal(await play.isVisible(), true, `${kind} back at ${width} ${reducedMotion}`);
         const after = await holder.boundingBox();
-        assert.ok(Math.abs(before.height - after.height) < 1 && Math.abs(before.y - after.y) < 1, `${kind} flip keeps card in place ${JSON.stringify({before, after})}`);
+        // A vote card opens out when turned (Jared, 22 December 2026): it grows over its row, never moving off its place.
+        if (kind === 'vote') assert.ok(after.y <= before.y + 1 && after.y + after.height >= before.y + before.height - 1 && after.x <= before.x + 1 && after.x + after.width >= before.x + before.width - 1 && after.x >= 0 && after.x + after.width <= width + 1, `vote flip opens out over its own place ${JSON.stringify({before, after})}`);
+        else assert.ok(Math.abs(before.height - after.height) < 1 && Math.abs(before.y - after.y) < 1, `${kind} flip keeps card in place ${JSON.stringify({before, after})}`);
         assert.ok(await play.evaluate(el => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), `${kind} playtest receives touch`);
         // The tap goes through the app's real handler. Free voting opens its Premium prompt.
         await play.tap();

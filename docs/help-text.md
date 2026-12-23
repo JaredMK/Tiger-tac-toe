@@ -530,9 +530,9 @@ Lineup card: Sow seeds round the board from your pits into your bank. Bank enoug
 
 ## Marble Toss [marble]
 Category: More skill
-Play: Flick up the table to roll a marble: a faster flick rolls further. You get {marbles} marbles a turn. A marble rolling slowly over a hole drops in and scores its number; a fast one skips over. A miss scores nothing.
+Play: Put your finger down anywhere along the edge of the table and flick: the marble rolls, slows and bounces off the walls. You get {marbles} marbles a turn. A marble rolling slowly over a hole drops in and scores its number; a fast one rolls over it.
 Win: First to {target} points.
-Lineup card: Flick marbles up the table into the holes. Each hole scores its number. Reach the target first.
+Lineup card: Roll marbles from any edge of the table. A slow one drops into a hole and scores it. Reach the target first.
 
 ## Marching Band [marchband]
 Category: More skill
