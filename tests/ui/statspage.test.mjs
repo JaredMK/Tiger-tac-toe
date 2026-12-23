@@ -1,5 +1,5 @@
 // A player's stats page (ui/screens/statspage.js) on their profile: the record (Online, vs Computer, All), the mini-games
-// (most and least played, best and worst, every game on a tap), the board heat map with the openers, the highlights; the
+// (most played and won, best and worst, the nemesis, every game on a tap), the board heat map with the openers, the highlights; the
 // same for my own and for anyone's (their public profile carries the vs Computer record and the numbers now).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,7 +30,13 @@ test('someone else\'s stats page: games against people alone, the mini-games pic
   assert.match(html, /<small>Most played<\/small>.*?<b>Tic-Tac-Toe<\/b><span>7 squares<\/span>/s);
   assert.match(html, /<small>Best<\/small>.*?<b>Tic-Tac-Toe<\/b><span>86% won<\/span>/s);
   assert.match(html, /<small>Worst<\/small>.*?<b>Four in a Row<\/b><span>17% won<\/span>/s);
-  assert.match(html, /<small>Least played<\/small>.*?<b>Higher\/Lower<\/b>/s);
+  assert.match(html, /<small>Most won<\/small>.*?<b>Tic-Tac-Toe<\/b><span>6 won<\/span>/s);
+  assert.match(html, /<small>Nemesis<\/small>.*?<b>Four in a Row<\/b><span>5 lost<\/span>/s);
+  assert.doesNotMatch(html, /Least played|<span>X and O<\/span>/);
+  assert.match(html, /<small>Mini-games won<\/small><b class="stbig">8<\/b><span>squares they claimed/);
+  assert.match(html, /<small>Mini-games lost<\/small><b class="stbig">6<\/b><span>squares claimed against them/);
+  const order = ['<span>Highlights', 'As X</small>', 'As O</small>', 'Mini-games won</small>', 'Mini-games lost</small>', 'Comebacks</small>', '<span>Mini-games<', '<span>Board<', '<span>Winning lines<'].map(t => html.indexOf(t));
+  assert.ok(order[0] > 0); assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'Highlights first, X and O leading it');
   assert.equal((html.match(/class="sthc/g) || []).length, 9, 'nine squares');
   assert.match(html, /aria-label="top left: 4 won, 100% of 4">\s*<b>4<\/b><small>100%<\/small>/, 'the wins counted, the win % under them');
   assert.match(html, /aria-label="centre: 0 won, 0% of 4"[^>]*>[\s\S]*?Opens<\/i>/, 'the centre: always lost here, always opened first');
@@ -57,7 +63,7 @@ test('All mini-games ranks current-lineup results by win percentage', async t =>
   const parts = html => html.split('Out of lineup').map(names);
   assert.deepEqual(parts(list()), [['Higher/Lower', 'Tic-Tac-Toe', 'Coin Flip'], ['Dominoes', 'Four in a Row']]);
   assert.match(SP.statsSections(stats, null, 'You'), /All mini-games \(5\)/);
-  assert.doesNotMatch(SP.statsSections(stats, null, 'You').split('All mini-games')[0], /Dominoes|Four in a Row/, 'the four callouts: the lineup alone');
+  assert.doesNotMatch(SP.statsSections(stats, null, 'You').split('All mini-games')[0], /Dominoes|Four in a Row/, 'the callouts: the lineup alone');
   assert.doesNotMatch(SP.statsSections(stats, null, 'Riley'), /Out of lineup|Dominoes/, "someone else's page never names a game that was never released");
   R.setReleases({ c4: true, dominoes: false, platform: { web: { hilo: false } } });
   assert.deepEqual(parts(list()), [['Tic-Tac-Toe', 'Coin Flip', 'Four in a Row'], ['Dominoes', 'Higher/Lower']]);
@@ -123,7 +129,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   assert.match(st, /<b>Stats<\/b><small>Sam · <span class="pjoin">Joined [^<]+<\/span><\/small>/, 'the joined date by the name at the top'); assert.match(st, /data-act="profile" data-uid="me"[^>]*>.*Profile<\/button>/, 'Back: the profile');
   assert.match(st, /class="ptabs"/); assert.match(st, /<b>5-1-0<\/b>/); assert.match(st, /Joined /);
   assert.match(st, /class="sttiles"/); assert.match(st, /class="sthm"/); assert.match(st, /Highlights/);
-  assert.match(st, /<span>X and O<\/span>/); assert.match(st, /<span>Winning lines<\/span>/);
+  assert.match(st, /As X<\/small>/); assert.match(st, /<span>Winning lines<\/span>/);
   // Friends: the requests, every friend with the record against them (most played first), the Top opponents
   state.screen = 'proffriends';
   const fr = P.renderProfFriends();

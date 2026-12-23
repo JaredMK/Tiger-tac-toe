@@ -30,10 +30,10 @@ test('from game history: the same numbers in date order, whatever order the entr
   assert.equal(s.n, 3); assert.equal(s.sb, 2); assert.equal(s.sc, 2); assert.equal(s.po, 0);
   assert.deepEqual(s.h[0], { w: 2, l: 1 }); assert.deepEqual(s.h[3], { w: 1, l: 2 });
 });
-test('the views: most and least played, best and worst (3 squares at least), the square most opened', async () => {
+test('the views: most played, most won, the nemesis, best and worst (3 squares at least), the square most opened', async () => {
   const P = await import('../../src/core/playerstats.js');
   const m = P.miniPicks([{ t: 'a', name: 'A', won: 8, lost: 2 }, { t: 'b', name: 'B', won: 1, lost: 1 }, { t: 'c', name: 'C', won: 1, lost: 4 }]);
-  assert.equal(m.most.t, 'a'); assert.equal(m.least.t, 'b'); assert.equal(m.best.t, 'a'); assert.equal(m.worst.t, 'c', 'B has only 2 squares: not rated');
+  assert.equal(m.most.t, 'a'); assert.equal(m.won.t, 'a'); assert.equal(m.nemesis.t, 'c'); assert.equal(P.miniPicks([{ t: 'a', name: 'A', won: 1, lost: 0 }]).nemesis, null, 'nothing lost: no nemesis'); assert.equal(m.best.t, 'a'); assert.equal(m.worst.t, 'c', 'B has only 2 squares: not rated');
   const v = P.statsView(E.addEntry(null, { at: 1, res: 'win', side: 'X', own: [], pf: { o: 4, fw: 4, d: 0, m: 0 } }));
   assert.deepEqual(v.open, { i: 4, n: 1, pct: 100 }); assert.equal(v.heat[0].pct, null);
 });

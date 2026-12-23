@@ -1186,8 +1186,9 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .sttile { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "lb lb" "ic nm" "ic sb"; column-gap: 8px; align-items: center; padding: 8px 10px; background: #fff; border: 2.5px solid #161210; min-width: 0; }
 .cc .sttile > small { grid-area: lb; font: 700 13px 'Comic Neue', sans-serif; text-transform: uppercase; letter-spacing: .03em; color: #4a3f36; }
 .cc .sttile > .gic { grid-area: ic; width: 34px; height: 34px; }
-.cc .sttile > b { grid-area: nm; font: 700 15px 'Comic Neue', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .2em; }
+.cc .sttile > b { grid-area: nm; font: 700 15px/1.15 'Comic Neue', sans-serif; overflow-wrap: anywhere; }   /* (a long name takes a second line, never cut) */
 .cc .sttile > span { grid-area: sb; font: 400 14px 'Comic Neue', sans-serif; color: #4a3f36; }
+.cc .sttile.wide { grid-column: 1 / -1; }
 .cc .sttile.none > b { grid-area: ic / ic / sb / nm; }
 .cc .sttile.hl { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lb" "nm" "sb"; text-align: center; padding: 8px 4px; }
 .cc .sttile.hl > b.stbig { font: 400 30px/1.1 'Bangers', sans-serif; letter-spacing: .02em; }
@@ -1227,6 +1228,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .sttile.stside > svg.pc { grid-area: ic; width: 44px; height: 44px; }
 .cc .sttile.stside > b.stbig { grid-area: nm; font: 400 26px/1.1 'Luckiest Guy', 'Bangers', sans-serif; padding-top: 3px; }
 .cc .sttile.stside > span { font-size: 13px; line-height: 1.2; white-space: normal; }
+.cc .sttile.stside .strec { white-space: nowrap; }
 .cc .sttile.stside > .stwr { grid-area: wr; font-weight: 700; color: #161210; }
 .cc .stln { position: relative; width: min(100%, 260px); aspect-ratio: 1; margin: 4px auto 2px; color: #161210; }
 .cc .stln > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

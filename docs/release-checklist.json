@@ -1675,6 +1675,17 @@
           "title": "Stats: rating line, lineup split, board switch",
           "steps": "Open your profile, then Stats. Rating history is a line graph on All time, starts at your first recorded day and has no Latest recorded line. Most played, Least played, Best and Worst are all games in the lineup now. Open All mini-games: In lineup and Out of lineup are listed apart. Under Board, tap Wins and Win rate: the numbers, the shading and the line above change. The Highlights headings are bold.",
           "who": "you"
+        },
+        {
+          "id": "stats-highlights-first",
+          "title": "Stats: Highlights first, mini-games won and lost, Nemesis",
+          "steps": "Open your profile, then Stats. Highlights sits right under Rating history and starts with As X and As O, then Mini-games won and Mini-games lost. There is no X and O section. Mini-games shows Most played, Most won, Best, Worst and Nemesis (the game you lost the most squares in), and Least played is gone.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-23",
+            "how": "Opened the page with made-up numbers in Chromium at 320, 360 and 390 px wide: the order, the totals and every name shown whole. Automated tests hold the order and the sums."
+          }
         }
       ]
     },

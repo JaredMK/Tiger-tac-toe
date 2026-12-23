@@ -2,17 +2,17 @@
 // profile.js renderProfile). Every number is counted by src/core/playerstats.js and kept by the server (users/{uid}/ps,
 // copied to profiles/{uid}/ps); the squares per mini-game are the records kept since launch (users/{uid}/minis online,
 // localStats/{uid}/minis vs Computer: ui/pstats.js viewMinis, "the old per-mini-game stats", on show again).
-//   Mini-games: most and least played, best and worst by win % (squares won of squares claimed), all four from the
-//   current lineup alone (Jared, December 2026); then every game played, In lineup and Out of lineup apart.
+//   Highlights (first, right under the rating history: Jared, December 2026): games played as X and as O, each with its
+//   W-L-D and win rate (users/{uid}/sides, friend/sides, localStats/{uid}/sides; ui/pstats.js viewSides); every mini-game
+//   won and lost; comeback wins, match points converted, the best (and current) win streak, shutouts.
+//   Mini-games: most played, most won, best and worst by win % (squares won of squares claimed), the nemesis (most
+//   squares lost), all from the current lineup alone (Jared, December 2026); then every game played, In lineup and Out of lineup apart.
 //   Board: a 3x3 heat map of the squares won at each position (deeper the more won; the win % under each count) or,
 //   by its switch, of the win rate there (deeper the higher; the squares won of those claimed under it), the
 //   square they open first most often, the square they most often win first.
 //   Every section follows the record's tab (vs Human by default: users/{uid}/pso; vs Computer psl; All ps).
-//   X and O (December 2026, Jared's ask): games played as X and as O, each with its W-L-D and win rate (the records by
-//   side the server keeps: users/{uid}/sides, friend/sides, localStats/{uid}/sides; ui/pstats.js viewSides).
 //   Winning lines (December 2026, Jared's ask): the board with every line won on drawn, thicker the more, and the lines
 //   ranked with their share of the wins made by three in a row (ps.ln, ps.lw).
-//   Highlights: comeback wins, match points converted, the best (and current) win streak, shutouts (won with no square lost).
 import { LINES, LINE_NAMES, PS_KEYS, SQUARE_NAMES, miniPicks, statsView } from '../../core/playerstats.js';
 import { esc } from '../app.js';
 import { acct } from '../../net/accounts.js';
@@ -65,11 +65,11 @@ export function statsSections(u, loc, who, view = 'online') {
   const every = (miniPicks(rows)?.all || []).slice().sort(byRate);
   const inL = every.filter(r => current.has(r.t)), outL = every.filter(r => !current.has(r.t) && (who === 'You' || acct.admin || outLineup[r.t]));
   const v = statsView(u[PS_KEYS[view] || 'ps']);
-  const tile = (label, r, sub) => (r ? `<div class="sttile"><small>${label}</small>${gameIcon(r.t)}<b>${esc(r.name)}</b><span>${sub(r)}</span></div>` : `<div class="sttile none"><small>${label}</small><b>–</b></div>`);
+  const tile = (label, r, sub, cls = '') => (r ? `<div class="sttile${cls}"><small>${label}</small>${gameIcon(r.t)}<b>${esc(r.name).replace('/', '/<wbr>')}</b><span>${sub(r)}</span></div>` : `<div class="sttile none${cls}"><small>${label}</small><b>–</b></div>`);
   const listOf = l => `<div class="stlist">${l.map(r => `<div class="strow">${gameIcon(r.t)}<span class="stn">${esc(r.name)}</span><small>${r.won}-${r.lost}</small><span class="stbar" aria-label="${r.pct}% won"><i style="width:${r.pct}%"></i></span><b>${r.pct}%</b></div>`).join('')}</div>`;
   const allList = () => `<h4 class="stsub">In lineup (${inL.length})</h4>${inL.length ? listOf(inL) : '<p class="sohint">No finished squares in the current lineup.</p>'}
       ${outL.length ? `<h4 class="stsub">Out of lineup (${outL.length})</h4>${listOf(outL)}` : ''}`;
-  const minis = inL.length || outL.length ? `<div class="sttiles">${tile('Most played', mp?.most, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Least played', mp?.least, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Best', mp?.best, r => `${r.pct}% won`)}${tile('Worst', mp?.worst, r => `${r.pct}% won`)}</div>
+  const minis = inL.length || outL.length ? `<div class="sttiles">${tile('Most played', mp?.most, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Most won', mp?.won, r => `${r.won} won`)}${tile('Best', mp?.best, r => `${r.pct}% won`)}${tile('Worst', mp?.worst, r => `${r.pct}% won`)}${tile('Nemesis', mp?.nemesis, r => `${r.lost} lost`, ' wide')}</div>
       <button class="stall" data-act="st-all" aria-expanded="${allOpen}">All mini-games (${inL.length + outL.length}) ${allOpen ? '▴' : '▾'}</button>
       ${allOpen ? allList() : ''}`
     : '<p class="sohint">No squares finished yet.</p>';
@@ -89,21 +89,22 @@ export function statsSections(u, loc, who, view = 'online') {
       </ul>`
     : '<p class="sohint">No matches yet.</p>';
   const sd = viewSides(u, loc, view), sn = nGames(sd.X) + nGames(sd.O);
-  const sideCard = p => { const r = sd[p], g = nGames(r); return `<div class="sttile stside" aria-label="As ${p}: ${g} game${g === 1 ? '' : 's'}, ${r.wins} won, ${r.losses} lost, ${r.draws} drawn, ${winPct(r)} won">${toon(p)}<small>As ${p}</small><b class="stbig">${g}</b><span>game${g === 1 ? '' : 's'} · ${recText(r)}</span><span class="stwr">${winPct(r)} won</span></div>`; };
-  const sides = sn ? `<div class="sttiles">${sideCard('X')}${sideCard('O')}</div>` : '<p class="sohint">No games yet.</p>';
+  const sideCard = p => { const r = sd[p], g = nGames(r); return `<div class="sttile stside" aria-label="As ${p}: ${g} game${g === 1 ? '' : 's'}, ${r.wins} won, ${r.losses} lost, ${r.draws} drawn, ${winPct(r)} won">${toon(p)}<small>As ${p}</small><b class="stbig">${g}</b><span>game${g === 1 ? '' : 's'} · <span class="strec">${recText(r)}</span></span><span class="stwr">${winPct(r)} won</span></div>`; };
   const lines = v.lw ? `${linesBoard(v.lines)}
       <div class="stlist stlnl">${v.lines.map((l, i) => `<div class="strow">${lineIcon(l.k)}<span class="stn">${i + 1}. ${LINE_NAMES[l.k]}</span><small>${l.n}</small><span class="stbar" aria-label="${l.pct}% of line wins"><i style="width:${l.pct}%"></i></span><b>${l.pct}%</b></div>`).join('')}</div>`
     : '<p class="sohint">No wins by three in a row yet.</p>';
   const hl = (label, big, sub) => `<div class="sttile hl"><small>${label}</small><b class="stbig">${big}</b><span>${sub}</span></div>`;
-  const highlights = v.n ? `<div class="sttiles">
+  const total = k => rows.reduce((t, r) => t + r[k], 0);   // every mini-game finished, in the lineup or out of it
+  const highlights = sn || v.n || rows.length ? `<div class="sttiles">${sideCard('X')}${sideCard('O')}
+      ${hl('Mini-games won', total('won'), 'squares ' + (who === 'You' ? 'you' : 'they') + ' claimed')}
+      ${hl('Mini-games lost', total('lost'), 'squares claimed against ' + (who === 'You' ? 'you' : 'them'))}
       ${hl('Comebacks', v.cb, 'matches won from match point down')}
       ${hl('Match point', v.mp.n ? pctText(v.mp.pct) : '–', v.mp.n ? `${v.mp.w} of ${v.mp.n} closed out` : 'none yet')}
       ${hl('Win streak', v.best, `best · now ${v.cur}`)}
       ${hl('Shutouts', v.so, 'won without losing a square')}</div>`
-    : '';
-  return `<h3 class="hh"><span>X and O</span></h3>${sides}
+    : '<p class="sohint">No games yet.</p>';
+  return `<h3 class="hh"><span>Highlights</span></h3>${highlights}
     <h3 class="hh"><span>Mini-games</span></h3>${minis}
     <h3 class="hh"><span>Board</span></h3>${board}
-    <h3 class="hh"><span>Winning lines</span></h3>${lines}
-    ${highlights ? `<h3 class="hh"><span>Highlights</span></h3>${highlights}` : ''}`;
+    <h3 class="hh"><span>Winning lines</span></h3>${lines}`;
 }

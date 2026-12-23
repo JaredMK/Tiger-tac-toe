@@ -128,12 +128,15 @@ export function statsView(ps) {
     cb: s.cb, cbn: s.cbn, mp: { n: s.mp.n, w: s.mp.w, pct: pct(s.mp.w, s.mp.n) }, best: s.sb, cur: s.sc, so: s.so,
   };
 }
-// The mini-games picked out: most and least played, best and worst by win % (at least MIN_SQ squares each for the last two).
+// The mini-games picked out: most played, most squares won, the nemesis (most squares lost), best and worst by win % (at
+// least MIN_SQ squares each for the last two).
 export const MIN_SQ = 3;
 export function miniPicks(rows) {
   const r = (rows || []).map(x => Object.assign({}, x, { n: x.won + x.lost, pct: pct(x.won, x.won + x.lost) })).filter(x => x.n > 0);
   if (!r.length) return null;
   const byN = r.slice().sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   const rated = r.filter(x => x.n >= MIN_SQ).sort((a, b) => b.pct - a.pct || b.n - a.n || a.name.localeCompare(b.name));
-  return { all: byN, most: byN[0], least: byN.length > 1 ? byN[byN.length - 1] : null, best: rated[0] || null, worst: rated.length > 1 ? rated[rated.length - 1] : null };
+  // the most of k, a level count to the higher share of it; none at all: null
+  const top = k => r.filter(x => x[k] > 0).sort((a, b) => b[k] - a[k] || a.n - b.n || a.name.localeCompare(b.name))[0] || null;
+  return { all: byN, most: byN[0], won: top('won'), nemesis: top('lost'), best: rated[0] || null, worst: rated.length > 1 ? rated[rated.length - 1] : null };
 }
