@@ -13,7 +13,8 @@ import { NT, esc, menuOpen } from './app.js';
 
 /* ----- The panel stands beside #app, not in it: a render redraws the page, and an input redrawn on an iPhone drops the
  * keyboard mid-word. So it is made once a match, changed in place by syncChat (after every render), and its keys and taps
- * stay its own (the games listen on the document). It keeps to the visual viewport, so it sits on top of the keyboard. ----- */
+ * stay its own (the games listen on the document). It opens at the top of the board, short enough that a phone's keyboard
+ * comes up under it: nothing has to move, so the game stays where it is (Jared, December 2026). ----- */
 let el = null, shown = '', wasOpen = false;
 const $ = s => el.querySelector(s);
 
@@ -23,8 +24,8 @@ function make() {
   el.innerHTML = `<div class="chdim" data-ch="close"></div><section class="chpanel" role="dialog" aria-label="Chat">
     <header class="chtop"><b class="chname"></b><button class="chlink" data-ch="mute"></button><button class="chlink" data-ch="report">Report</button><button class="chx" data-ch="close" aria-label="Close chat">×</button></header>
     <div class="chlist" role="log" aria-live="polite"></div>
-    <div class="chemo" role="group" aria-label="Send a reaction"></div>
     <p class="chnote" role="status"></p>
+    <div class="chemo" role="group" aria-label="Send a reaction"></div>
     <form class="chform"><input class="chin" type="text" maxlength="${TEXT_MAX}" placeholder="Message" aria-label="Message" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button class="chgo" type="submit">Send</button></form></section>`;
   for (const ev of ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) el.addEventListener(ev, e => e.stopPropagation());
   el.addEventListener('keydown', e => { if (e.key === 'Escape') chatOpen(false); });
@@ -46,13 +47,22 @@ function onTap(e) {
   else if (act === 'report') { const uid = sideUid(them); chatOpen(false); if (uid) reportOpen(uid, NT(them), 'chat', null, chat.key); }
   else chatOpen(false);
 }
-// Over the keyboard: the part of the page that shows is the visual viewport's.
+// Where the panel stands on a page `page` tall of which `seen` shows (less with a keyboard up), the header ending at `top`:
+// it keeps KB_SHARE of the page clear for the keyboard from the start, and only a taller keyboard shortens it.
+// How far down the page something lies, whatever a zoom or a slide is doing to it at the moment.
+export function pageTop(n) { let y = 0; for (let k = 0; n && k < 30; k++, n = n.offsetParent) y += n.offsetTop; return y; }
+const KB_SHARE = .47, GAP = 8, TALL = 440, LEAST = 236;
+export function chatBox(page, seen, top) {
+  const end = Math.min(Math.max(page * (1 - KB_SHARE), top + LEAST), seen - GAP), y = Math.max(GAP, Math.min(top, end - LEAST));
+  return { top: Math.round(y), height: Math.round(Math.min(TALL, end - y)) };
+}
 function place() {
   if (!el || !wasOpen) return;
-  const vv = window.visualViewport, h = vv ? vv.height : window.innerHeight, up = window.innerHeight - h > 120;
-  el.style.height = h + 'px';
-  el.style.transform = `translateY(${vv ? vv.offsetTop : 0}px)`;
-  el.classList.toggle('kb', up);
+  const vv = window.visualViewport, page = document.documentElement.clientHeight;
+  if (window.scrollY || (vv && vv.offsetTop > 0 && vv.scale === 1)) window.scrollTo(0, 0);   // (the phone slid the page up for the keyboard: back, the message box shows as it is)
+  const hdr = document.querySelector('#app .hdr'), b = chatBox(page, vv ? vv.height : page, hdr ? pageTop(hdr) + hdr.offsetHeight + GAP : GAP), p = $('.chpanel');
+  p.style.top = b.top + 'px';
+  p.style.height = b.height + 'px';
   toEnd();
 }
 function toEnd() { const l = $('.chlist'); l.scrollTop = l.scrollHeight; }
@@ -68,7 +78,8 @@ function paint() {
   if (put('.chlist', html)) toEnd();
   const cool = reactCooling();
   put('.chemo', chatEmojiIds.map(i => { const o = chatEmoji(i); return o ? `<button data-ch="emoji" data-i="${esc(i)}" aria-label="${esc(o[1])}"${cool ? ' disabled' : ''}>${esc(o[0])}</button>` : ''; }).join(''));
-  put('.chnote', esc(chat.note || (can ? '' : 'Log in to type messages.')));
+  const note = chat.note || (can ? '' : 'Log in to type messages.');
+  put('.chnote', note ? `<span>${esc(note)}</span>` : '');
   $('.chform').hidden = !can;
   if (chat.back || !$('.chin').value) { chat.back = false; if ($('.chin').value !== chat.draft && (!$('.chin').value || document.activeElement !== $('.chin'))) $('.chin').value = chat.draft; }
 }

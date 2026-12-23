@@ -22,6 +22,17 @@ let paths = [];
 C.setFb({ db: {}, m: { ref: (db, p) => p, onValue: (p, fn) => { paths.push(p); return () => { paths = paths.filter(x => x !== p); }; }, set: async () => {}, serverTimestamp: () => 1 } });
 const enter = (game, bot) => { Object.assign(state, { screen: 'board', winner: null, online: { kind: 'mm', mode: 'friend', modeRead: true, game, me: 'X', joined: true } }); Room.setRoom({ pub: { players: { X: { uid: 'me' }, O: { uid: 'them', name: 'Sam', bot: !!bot } } } }); Ch.chatFollow(); };
 
+test('the panel opens at the top of the board and an iPhone keyboard comes up under it without moving it', async () => {
+  const { chatBox } = await import('../../src/ui/chat.js');
+  for (const [page, kb, top] of [[667, 290, 92], [844, 380, 140], [932, 400, 150], [640, 270, 92]]) {
+    const b = chatBox(page, page, top);
+    assert.equal(b.top, top);
+    assert.ok(b.height >= 236, `${page}: ${b.height}`);
+    if (page * .47 >= kb) assert.deepEqual(chatBox(page, page - kb, top), b);
+    assert.ok(((x) => x.top + x.height)(chatBox(page, page - kb, top)) <= page - kb);
+  }
+  const s = chatBox(340, 340, 92); assert.ok(s.top >= 8 && s.top + s.height <= 332);
+});
 test('off: emojis only, no chat read', () => {
   Rel.setTextChat(false); enter('g1');
   assert.equal(Ch.chatOn(), false);

@@ -63,6 +63,7 @@
           "steps": "Challenge a friend, send text and emojis, finish the game, then tap Rematch. Check the message box stays above the keyboard and that Next game counts correctly.",
           "covers": [
             "match-text-chat",
+            "chat-top-of-board",
             "daily-rematch-existing-first",
             "daily-next-game-count"
           ]
@@ -1747,10 +1748,16 @@
           "who": "you"
         },
         {
+          "id": "chat-top-of-board",
+          "title": "Chat at the top of the board",
+          "steps": "In an online match on an iPhone: the chat button is at the right under the board, level with the Leading / Last moves key. Tap it: the chat opens at the top of the board. Tap the message box: the keyboard comes up under the chat, and neither the chat nor the game moves. Try it inside a mini-game too, where the button stays in the bottom right corner.",
+          "who": "you"
+        },
+        {
           "id": "match-text-chat",
           "title": "Text chat in online matches",
           "steps": [
-            "Two accounts with usernames, in the same online game: tap the chat button at the bottom right, type a message and send it.",
+            "Two accounts with usernames, in the same online game: tap the chat button (at the right, level with the Leading / Last moves key), type a message and send it.",
             "On the other phone the message shows in a bubble under the header, clear of the names and clocks, and the chat button counts what is unread.",
             "Open the chat there and answer. Check the keyboard never covers the message box.",
             "Try a link, a phone number and a swear word: each is refused with a reason and your text is kept.",
