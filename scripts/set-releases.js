@@ -64,6 +64,7 @@ const CONFIG_SETS = [
   { id: 'foundingPremium1', path: 'admin/config/premium/early', value: true, env: 'staging' },   // founding members: every account made before Jan 1, 2027 has Premium for life (Jared, December 2026); production's switch is turned on with its release
   { id: 'findOpen1', path: 'features/findMatchAdmin', value: false, env: 'staging' },   // Play Human's Random, Live and Daily, open to every player on staging (December 2026, the owner's choice); production keeps findAdmin1 until asked
   { id: 'findOpen2', path: 'features/findMatchAdmin', value: false, env: 'production' },   // Find opponent open to every player on production too (December 2026, the owner's "turn it on"); applied by the next release
+  { id: 'fmergeKinds3', path: 'config/tune/fmerge/kinds', value: 3, env: 'staging' },   // Fruit Merge hands out 3 kinds again (Jared, December 2026: staging had 1 saved, which gave the first mover 18%); production has nothing saved, so it plays the code's 3
   // The owner's devices (December 2026: devmeta/, functions/statsRules.js metaFor), by the short device ID the admin saw: left out of every stat by default.
   { id: 'own1', path: 'devmeta/0200d915', value: () => ({ nick: "Jared's computer", ex: true, why: 'set', at: Date.now() }) },
   { id: 'own2', path: 'devmeta/70fa84f0', value: () => ({ nick: "Jared's phone", ex: true, why: 'set', at: Date.now() }) },
