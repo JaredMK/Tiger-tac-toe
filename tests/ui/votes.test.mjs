@@ -131,7 +131,7 @@ test('Playtest lives outside the normal games: no "Game in progress", the comput
   const I = await import('../../src/ui/input.js');
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
-  assert.match(src, /act === 'vote-try'\) \{[^\n]*\n[^\n]*premiumAsk\('test'\)[^\n]*\n\s*else practiceStart\(el\.dataset\.t, 'vote'\);/, 'the Playtest tap never goes through guardNew');
+  assert.match(src, /act === 'vote-try'\) \{[^\n]*\n\s*const again = [^\n]*\n[^\n]*premiumAsk\('test'\)[^\n]*\n\s*else practiceStart\(el\.dataset\.t, 'vote'\);/, 'the Playtest tap never goes through guardNew');
   t.mock.method(Date, 'now', () => voteTimes(wk, null).open + 60000);
   const originalCall = call;
   t.after(() => setCall(originalCall));
@@ -228,7 +228,7 @@ test('the first-time tap hint: a finger over the first card of an open vote unti
   assert.equal(tips(), 0, 'gone for good');
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../../src/ui/input.js', import.meta.url), 'utf8');
-  assert.match(src, /act === 'vote-try'\) \{[^\n]*\n\s*voteTipDone\(\);/, 'a Playtest ends the hint');
+  assert.match(src, /act === 'vote-try'\) \{[^\n]*\n\s*const again = [^\n]*\n\s*voteTipDone\(\);/, 'a Playtest ends the hint');
   assert.match(src, /flipCard\(el\);\n[^\n]*closest\('\.vtpage'\)\) voteTipDone\(\);/, 'a vote card turned ends the hint');
   assert.match(readFileSync(new URL('../../src/ui/comic.css', import.meta.url), 'utf8'), /\.vttip \{[^}]*pointer-events: none/, 'it never takes a tap');
 });

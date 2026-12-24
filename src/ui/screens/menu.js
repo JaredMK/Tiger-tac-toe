@@ -19,6 +19,7 @@ import { lineupNew, lineupShown } from '../lineup.js';
 import { VOTE_WORDS, voteMenu } from '../votes.js';
 import { DEMO, storeLink } from '../demo.js';
 import { getAppLink } from '../getapp.js';
+import { foundCallout } from '../foundask.js';
 
 /* ----- main menu ----- */
 // The studio credit at the foot of the main menu: the JarHead Labs jar (assets/brand/jarhad-labs-logo.svg, the studio's logo, without its background) and a link to its X account.
@@ -36,10 +37,11 @@ export function renderMenu() {
     <h1 class="title ccpunch"><span class="sr">Tic Tac Chaos</span><span class="ttop wob" aria-hidden="true">${'TIC TAC'.split('').map((c, k) => c === ' ' ? '<span>&nbsp;</span>' : `<span style="animation-delay:${(k * .09).toFixed(2)}s">${c}</span>`).join('')}</span><span class="chaos wob">${burstSvg('CHAOS!', 'w', 300, 150, 54)}</span></h1>
     ${first ? `<div class="ccpals"><span class="pal X" aria-hidden="true">${toon('X')}</span>${bubble('Win a mini-game to claim a square.<br>Get three in a row to win!', '', 'ccpunch')}<span class="pal O" aria-hidden="true">${toon('O')}</span></div>` : hub && !quietGames() ? myGames() : ''}${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
     ${first ? `${panel('first-go', 'Play!', { tag: 'First time? Play here', cls: 'k firstgo', k: 2, aria: 'First time? Play here: you against the computer' })}
+    ${foundCallout(3)}
     <button class="firstlog" data-act="login" style="--k:4">Have an account? <b>Log in</b></button>` : `${DEMO && held ? panel('continue', 'Continue match', { tag: 'saved', cls: 'g', k: 1 }) : ''}
     ${DEMO ? `${panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 })}
     ${storeLink('c', 3)}
-    <div class="ccsmall">${tile('howto', CICON.help, 'How to play', 'pn sm', 5)}${tile('settings', CICON.cog, 'Settings', 'pn sm w fr', 6)}</div>` : `${newGame()}${hub && quietGames() ? myGames(true) : ''}${moreBar()}`}`}
+    <div class="ccsmall">${tile('howto', CICON.help, 'How to play', 'pn sm', 5)}${tile('settings', CICON.cog, 'Settings', 'pn sm w fr', 6)}</div>` : `${foundCallout(1)}${newGame()}${hub && quietGames() ? myGames(true) : ''}${moreBar()}`}`}
   </div><div class="menu-foot">${first ? '' : getAppLink('menu')}<a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
 }
 const tile = (act, icon, label, cls, k, more = '', attrs = '') => `<button class="${cls}" data-act="${act}" style="--k:${k}"${attrs}>${icon}<b>${label}</b>${more}</button>`;

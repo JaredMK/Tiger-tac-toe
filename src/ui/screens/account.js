@@ -5,7 +5,7 @@ import { esc } from '../app.js';
 import { connectWhy } from '../../net/connect.js';
 import { CHEV, toon } from '../art.js';
 import { bubble, cap } from '../comic.js';
-import { foundingOffer } from '../foundask.js';
+import { FOUND_BY, foundingOffer } from '../foundask.js';
 
 // The sign-in buttons follow each brand's own guidelines, logos included (the one exception to the game's no-logos rule,
 // CLAUDE.md "Original art only"): Google's "G" on a white button with a grey border, Roboto Medium; Apple's mark on a black
@@ -39,12 +39,12 @@ export function renderLogin(gated) {
   }
   const msg = loginMsg ? `<div class="${loginMsg.ok ? 'status ok' : 'warn'}" role="status">${esc(loginMsg.text)}${loginMsg.code ? `<small class="ecode">Error code: ${esc(loginMsg.code)}</small>` : ''}</div>` : '';
   const off = loginBusy ? ' disabled' : '';
-  const offer = !gated && foundingOffer();            // (free Premium for a new account until the end of 2026, ui/foundask.js: said here, and Create account the big button)
+  const offer = !gated && foundingOffer();            // (free Premium for a new account until FOUND_END, ui/foundask.js: said here, and Create account the big button)
   return `<main class="scr setup acct-scr login-scr cc calm">
     <div class="bar">${gated ? '' : `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>`}
       <div class="ttl"><b>Log in</b></div></div>
     <div class="setup-box" data-keep-scroll="login">
-      <div class="acchead"><span class="accfaces" aria-hidden="true">${toon('X')}${toon('O')}</span>${bubble(gated ? 'Staging: for testers on the list only' : offer ? 'Create an account by December 31 and get Premium free!' : 'Log in to play friends online and keep your stats!', '')}</div>
+      <div class="acchead"><span class="accfaces" aria-hidden="true">${toon('X')}${toon('O')}</span>${bubble(gated ? 'Staging: for testers on the list only' : offer ? `Create an account by ${FOUND_BY} and get Premium free!` : 'Log in to play friends online and keep your stats!', '')}</div>
       <button class="sso google" data-act="login-google"${off}>${GOOGLE_G}<span>Continue with Google</span></button>
       ${appleOn() ? `<button class="sso apple" data-act="login-apple"${off}>${APPLE_MARK}<span>Continue with Apple</span></button>` : ''}
       <div class="or">${cap('or with your email', 'w')}</div>
