@@ -9,7 +9,7 @@ export { trackSounds as sounds } from '../../ui/track.js';
 
 // The ladders and the snakes, drawn over the track: a ladder is two rails and its rungs, wood with an ink outline; a
 // snake is an S-curve from its head (on the space that sends a piece down) to the thin tip of its tail, each snake
-// its own colour, with eyes and a forked tongue. Both cast a soft shadow on the board (the light from above).
+// its own color, with eyes and a forked tongue. Both cast a soft shadow on the board (the light from above).
 // hot: the one a move is on right now ('l0', 's1' ...), at: its moment (ms into the move).
 function snlArt(spec, mini, small, hot, at) {
   let out = '';
@@ -53,7 +53,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const lab = joint ? ['X', 'O'].filter(p => joint[p]).map(p => `<b class="${p}">${N(p)}</b> rolled ${joint[p].roll}${joint[p].via ? ` (${esc(joint[p].via)})` : ''}`).join(' · ')
     : ok ? `<b class="${L.by}">${N(L.by)}</b> rolled ${L.roll}${tailOf(L)}` : 'No rolls yet';
   const idx = (list, at) => list.findIndex(x => x[0] === at), hot = one && one.via ? (one.via === 'ladder' ? 'l' + idx(mini.ladders, one.land) : 's' + idx(mini.snakes, one.land)) : null;
-  const T = !joint && L && L.from != null && L.land != null && (one || !view) ? L : null;                 // the last roll's spaces, traced in its colour
+  const T = !joint && L && L.from != null && L.land != null && (one || !view) ? L : null;                 // the last roll's spaces, traced in its color
   const trail = T ? { by: T.by, slots: Array.from({ length: Math.max(0, T.land - T.from) }, (_, k) => T.from - 1 + k), at: one ? trailAt(PLAY.die) : null } : null;
   const top = SNL_SPEC.at(SNL.n - 1), pow = one && fresh ? { x: top[0], y: top[1], d: landAt + (one.via ? SLIDE_MS : 0), cls: 'win' } : null;
   g = `<div class="g-snakes">${trackSvg(SNL_SPEC, { tokens: { X: mini.pos.X - 1, O: mini.pos.O - 1 }, moved: joint ? ['X', 'O'] : a ? a.by : null, finish: 'none', goal: true, cls: 'snl', marks: snlMarks(mini), trail, pow, turn: !a && !view && !sq.owner ? turn : null, overlay: snlArt(SNL_SPEC, mini, false, hot, landAt) })}

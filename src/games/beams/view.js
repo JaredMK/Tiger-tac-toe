@@ -4,7 +4,7 @@
 // it is inside) and a station on every ring's edge with its two counts. Between the tallies stands the wheel, with the
 // numbers it has now and a bulb on its rim for every spin still to come. A tap on a pad is the move: a saucer flies in over it
 // while the wheel spins, then beams down as many aliens as the wheel says, one after another; the stations' counts turn
-// over, and a ring nobody can win back closes in its owner's colour. All of it plays from the move's flash at rules.js
+// over, and a ring nobody can win back closes in its owner's color. All of it plays from the move's flash at rules.js
 // beamTimes.
 import { BMT, beamLeft, beamTally, beamTimes, beamWheel } from './rules.js';
 import { troopNeed, troopResult, troopsDown } from '../shared/troops.js';
@@ -42,7 +42,7 @@ export function beamStations(mini) {
   SPOTS.set(key, out);
   return out;
 }
-// An alien of p's: X's square with two crossed feelers, O's round with one big eye and one feeler (told apart without colour).
+// An alien of p's: X's square with two crossed feelers, O's round with one big eye and one feeler (told apart without color).
 const ALIEN = {
   X: '<path class="bmfeel" d="M-3 -8.6L-1 -5M3 -8.6L1 -5"/><circle class="bmtip" cx="-3" cy="-8.6" r=".9"/><circle class="bmtip" cx="3" cy="-8.6" r=".9"/><path class="bmskin" d="M-5.6 4.8V-2.4A3 3 0 0 1 -2.6 -5.4H2.6A3 3 0 0 1 5.6 -2.4V4.8L3.7 3.4L1.9 4.8L0 3.4L-1.9 4.8L-3.7 3.4Z"/>',
   O: '<path class="bmfeel" d="M0 -8.8V-5"/><circle class="bmtip" cy="-8.8" r="1.1"/><circle class="bmskin" r="6"/>',
@@ -92,7 +92,7 @@ function saucer(mini, l, T) {
   return `<path class="bmbeam ${l.by}" style="--t:${T.beam}ms;--u:${T.down}ms" d="M${h.x - 3} ${h.y + 2}L${c.x - 6.5} ${c.y + 3}H${c.x + 6.5}L${h.x + 3} ${h.y + 2}Z"/>`
     + `<g transform="translate(${h.x} ${h.y})"><g class="bmship ${l.by}" style="--sx:${side * 70}px;--u:${T.down}ms"><g class="bmbob"><path class="bmdome" d="M-4 -1.5A4 4.2 0 0 1 4 -1.5Z"/><ellipse class="bmhull" cy=".4" rx="8.6" ry="2.9"/><circle class="bmbulb" cx="-4.6" cy=".7" r=".9"/><circle class="bmbulb" cy="1.4" r=".9"/><circle class="bmbulb" cx="4.6" cy=".7" r=".9"/></g></g></g>`;
 }
-// The wheel: `w` numbers, each an even share, under a pointer in the mover's colour; a bulb on its rim for each spin of the
+// The wheel: `w` numbers, each an even share, under a pointer in the mover's color; a bulb on its rim for each spin of the
 // square, lit until it is used.
 function wheel(mini, l, T, turn, over, held) {   // `held`: the spin just played, its number kept under the pointer while the result is on show
   const c = tune(mini), q = l || held, k = q ? q.k : Math.min(troopsDown(mini.own), mini.total - 1), w = q ? q.w : beamWheel(c, k), p = q ? q.by : turn, used = over ? mini.total : held && !l ? k + 1 : k;
@@ -124,7 +124,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     + `${rings(mini, now, l, T, winner, a && a.note)}${stations(mini, now, l, T)}${pads(mini, l, T, open)}${saucer(mini, l, T)}</svg></div>`
     + (l ? `<p ${lateAt('trline' + (T.locks.length || winner ? ' ok' : ''), T.locks.length ? T.lockAt : winner || a.note ? T.end : T.down)} role="status">${words(l, T, a)}</p>` : '<p class="trline"></p>') + '</div>';
 }
-// The miniature: the rings in their leader's colour (a heavy edge once locked) with the pads taken, beside each
+// The miniature: the rings in their leader's color (a heavy edge once locked) with the pads taken, beside each
 // player's locked rings as pips.
 export function miniature(mini) {
   const t = beamTally(mini), need = troopNeed(mini.o.length), locks = { X: t.filter(a => a.lock === 'X').length, O: t.filter(a => a.lock === 'O').length };

@@ -99,7 +99,7 @@ test('faces question boards are different, all upright, and have coherent visibl
       for (const f of m.boards[p]) {
         assert.equal(f.length, 6);
         assert.ok(f.every(v => Number.isInteger(v) && v >= 0 && v < 4));
-        assert.equal(f[1] === 0, f[2] === 0, 'no-glasses colour matches the drawing');
+        assert.equal(f[1] === 0, f[2] === 0, 'no-glasses color matches the drawing');
       }
     }
     const pub = E.publicMini(m);

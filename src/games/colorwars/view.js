@@ -1,9 +1,9 @@
 // Color Wars: the screen, the miniature, the move's words and sounds.
-// The field is a dark tray of n by n wells; a circle is a disc in its player's colour with its dots as pips. The
+// The field is a dark tray of n by n wells; a circle is a disc in its player's color with its dots as pips. The
 // mover's own circles are the buttons. A move (rules.js CW) is played from its flash alone: the field as it was
 // (`pre`), the tapped circle's new dot popping in (CW.pop), then the chain wave by wave (CW.wave each): the circles
 // of a wave burst (a ring, the well left empty), a dot flies from each to every neighbour, and as they land the
-// neighbours show their new dots, a captured one turning over to the mover's colour. Each well holds its looks over
+// neighbours show their new dots, a captured one turning over to the mover's color. Each well holds its looks over
 // the move as layers, one on show at a time (from --a to --b ms); the counts change as the last wave lands. All of
 // it is timed from the move's event (the stylesheet's [colorwars] block), nothing from a render.
 // The miniature: the field with its circles (bigger for more dots), over each player's circles as a bar.
@@ -67,7 +67,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const line = s ? `<p ${lateAt('cwline', CW.pop + CW.wave)} role="status">${words}</p>` : `<p class="cwline">${words}</p>`;
   return `<div class="g-cw pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="cwbox"><div class="cwboard${s ? ' play' : ''}" style="--n:${n};--pp:${CW.pop}ms;--wv:${CW.wave}ms">${cells}${over}</div></div>${line}</div>`;
 }
-// The miniature: the field with its circles (each a disc in its player's colour, bigger for more dots), over each player's circles as a bar.
+// The miniature: the field with its circles (each a disc in its player's color, bigger for more dots), over each player's circles as a bar.
 export function miniature(mini, final) {
   const n = mini.n, c = 40 / n, cx = cwCount(mini.own, 'X'), co = cwCount(mini.own, 'O'), goal = mini.goal > 0 ? mini.goal : n * n;
   let wells = '', discs = '';

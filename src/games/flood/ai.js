@@ -4,36 +4,36 @@ import { other } from '../../core/util.js';
 import { FLOOD, floodApply, floodCfg, floodGain, floodHard, floodLegal, floodNear, floodSearch } from './rules.js';
 
 // ---- Hard: the square solved, every move ----
-// The cells not yet in the blob never change colour, so they fall into regions (touching cells of one colour) that
-// are grabbed whole: a colour grabs every region of it that touches the blob. A position is the set of regions
+// The cells not yet in the blob never change color, so they fall into regions (touching cells of one color) that
+// are grabbed whole: a color grabs every region of it that touches the blob. A position is the set of regions
 // grabbed (one 32-bit mask), the mover's score (the other side's follows) and whose move it is; from a fresh board
 // the whole game is a few hundred to a few thousand positions, so every call solves the square exactly
 // (floodSolve), with the players moving in turn.
-// A colour that grabs nothing is a legal move (a pass), and it is the right one when every grab loses and the other
+// A color that grabs nothing is a legal move (a pass), and it is the right one when every grab loses and the other
 // side, were it to move, could only lose too: whoever grabs first there loses the square. Two players who both
 // know it would pass for ever, so such a position is level (0) and FLOOD_PASS sets how often Hard passes when that
 // is its only way not to lose (the rest of the time it grabs, so two computers never stall for good).
 export const FLOOD_PASS = 0.9;
 const MAXR = 31, T_BITS = 15, T_N = 1 << T_BITS;
 const K1 = new Int32Array(T_N), K2 = new Int8Array(T_N), TV = new Int8Array(T_N);
-// The regions of a position: 0 the blob (every owned cell), then one per patch of a colour outside it; each one's
-// size, its neighbours (a mask) and each colour's regions (a mask). null with more regions than a mask holds.
+// The regions of a position: 0 the blob (every owned cell), then one per patch of a color outside it; each one's
+// size, its neighbours (a mask) and each color's regions (a mask). null with more regions than a mask holds.
 export function floodRegions(pm, nc, grow = false) {
   const n0 = Math.round(Math.sqrt(pm.colors.length)), FN = n0 * n0, near = i => floodNear(i, n0);
-  const id = new Int8Array(FN).fill(-1), size = [0], colour = [pm.colors[0]], stack = [];
+  const id = new Int8Array(FN).fill(-1), size = [0], color = [pm.colors[0]], stack = [];
   for (let i = 0; i < FN; i++) if (pm.owner[i] != null) id[i] = 0;
   let n = 1;
   for (let i = 0; i < FN; i++) {
     if (id[i] >= 0) continue;
     if (n > MAXR) return null;
     const k = n++, c = pm.colors[i];
-    size.push(0); colour.push(c); id[i] = k; stack.push(i);
+    size.push(0); color.push(c); id[i] = k; stack.push(i);
     while (stack.length) { const x = stack.pop(); size[k]++; for (const y of near(x)) if (id[y] < 0 && pm.colors[y] === c) { id[y] = k; stack.push(y); } }
   }
   if (n > MAXR) return null;
   const adj = new Int32Array(n), of = new Int32Array(nc);
   for (let i = 0; i < FN; i++) for (const y of near(i)) if (id[y] !== id[i]) adj[id[i]] |= 1 << id[y];
-  for (let k = 1; k < n; k++) if (colour[k] < nc) of[colour[k]] |= 1 << k;
+  for (let k = 1; k < n; k++) if (color[k] < nc) of[color[k]] |= 1 << k;
   return { n, size: Int8Array.from(size), adj, of, nc, grow };
 }
 // The solver on one position's regions. grabs(A, F, sm, so): the best a grab does for the mover (A the regions
@@ -45,8 +45,8 @@ function solver(G, goal) {
   let nodes = 0;
   const gainOf = S => { let g = 0; while (S) { const b = S & -S; S ^= b; g += size[31 - Math.clz32(b)]; } return g; };
   const grow = (F, S) => { while (S) { const b = S & -S; S ^= b; F |= adj[31 - Math.clz32(b)]; } return F; };
-  const canPass = F => { if (noPass) return false; let z = 0;   // (Only colours that grow: no pass)
-     for (let c = 0; c < nc; c++) if (!(F & of[c])) z++; return z >= 2; };   // (the blob's own colour never touches it: a second colour that grabs nothing is the pass)
+  const canPass = F => { if (noPass) return false; let z = 0;   // (Only colors that grow: no pass)
+     for (let c = 0; c < nc; c++) if (!(F & of[c])) z++; return z >= 2; };   // (the blob's own color never touches it: a second color that grabs nothing is the pass)
   const grabs = (A, F, sm, so) => {
     nodes++;
     const h = (Math.imul(A, 0x9e3779b1) ^ Math.imul(sm + 1, 0x85ebca6b)) >>> (32 - T_BITS);
@@ -71,7 +71,7 @@ function solver(G, goal) {
   return { grabs, value, gainOf, grow, canPass, nodes: () => nodes };
 }
 // The square as it stands with `to` to move: { v: 1 | 0 | -1 for the mover, moves: [{ c, gain, v, slips }] }
-// (every legal colour; slips: for a losing grab, the share of the other side's grabs that let the win go).
+// (every legal color; slips: for a losing grab, the share of the other side's grabs that let the win go).
 export function floodSolve(pm, to, cf = floodCfg(pm)) {
   const G = floodRegions(pm, cf.colors, cf.grow);
   if (!G) return null;
@@ -105,7 +105,7 @@ function known(pm, cf, me, chance) {   // me's chance of the square as the moves
   const f = chance > 0.5 ? me : o, c = Math.max(chance, 1 - chance), n = base(f);
   return { [f]: n, [other(f)]: n * c / (1 - c) };
 }
-// Hard's colour: a win (the biggest grab among them); else a level grab, else the pass that keeps it level
+// Hard's color: a win (the biggest grab among them); else a level grab, else the pass that keeps it level
 // (FLOOD_PASS of the time); else the grab the other side is likeliest to go wrong against. With it, what the
 // position is worth before (the mean of moving first here and second) and after the move.
 function hardPick(pm, me, rng, cf) {
@@ -127,7 +127,7 @@ export function needs(pm, p) {
   if (k) return k[p];
   return Math.max(0.5, (floodCfg(pm).goal - pm.score[p]) / 3.2);
 }
-// Each level its own play (TUNE): Easy and Normal the colour that grabs most now, less the other side's best answer
+// Each level its own play (TUNE): Easy and Normal the color that grabs most now, less the other side's best answer
 // weighed by their setting (replyEasy 0: it never minds what it leaves you; reply 60%); Hard the solved game where it can
 // be solved, else the deep search. Their mistakes by level (aiMiss<Level>, `worse` below; the old level-blind `miss`
 // folded into them).
@@ -143,7 +143,7 @@ export function best(pm, me, rng, style, ctx) {
   const b = hard ? floodHard(pm, me, ctx.until) : floodSearch(pm, me, rng, Number.isFinite(w) ? w : 0.6);   // (Hard on a board too broken up to solve: the deep search, as the time allows)
   return { move: b.c, after: b.after, win: b.win };
 }
-// A weaker colour (the level's mistakes, core/ai.js aiSlip): another colour that grabs something, else any other colour
+// A weaker color (the level's mistakes, core/ai.js aiSlip): another color that grabs something, else any other color
 // but the blob's.
 export function worse(pm, me, rng, ctx) {
   const cf = floodCfg(pm), all = floodLegal(pm, cf).filter(c => c !== (ctx && ctx.best));

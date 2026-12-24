@@ -9,7 +9,7 @@ import { blocked } from '../../net/room.js';
 import { N, REDUCED, app, state } from '../../ui/app.js';
 import { physPaint, physPendOn, physResult, physTable, physThumb } from '../../ui/physics.js';
 import { rep, repDue, repNote } from '../../ui/replay.js';
-import { mixCol, rr, runColours } from '../../ui/runner.js';
+import { mixCol, rr, runColors } from '../../ui/runner.js';
 export { physicsSounds as sounds } from '../../ui/physics.js';
 
 // Bowling (reworked November 2026, to Cup Pong's standard; the three sweeps from November 2026): the lane drawn on the
@@ -18,7 +18,7 @@ export { physicsSounds as sounds } from '../../ui/physics.js';
 // bowlWave, the square's periods): the aim (a marker across the lane in front of the pins, on the line from the ball),
 // then the curve (a meter under the ball, left to right: the guide line bends with it as the hook will), then the power
 // (a meter beside the lane, filling up); each stops exactly where it was tapped, with a tick, and stays shown, and the
-// ball leaves on the frame of the third tap. The active meter is in the mover's colour. The roll is the physics'
+// ball leaves on the frame of the third tap. The active meter is in the mover's color. The roll is the physics'
 // recording (the same on both phones and the server), played from the move's event (ui/physics.js): the ball rolls away
 // shrinking and hooks late, its finger holes turning with it, a shadow under it; a pin knocked off its spot topples over
 // the way it was sent, a pin only nudged rocks and stands; what passes the end of the lane drops into the pit; a ball in
@@ -175,7 +175,7 @@ const quad = (c, G, pts) => { c.beginPath(); pts.forEach(([x, y, z], i) => { con
 // Flat, in the art tokens (the art pass, December 2026: the dark hall, its gradients and the lane's gloss are gone):
 // a room's wall, an ink pit, a paper-wood lane with ink edges.
 function drawLane(c, G) {
-  const P = runColours(), g0 = BLANE.gutter, g1 = BLANE.w - BLANE.gutter, n = BLANE.near, f = BLANE.far;
+  const P = runColors(), g0 = BLANE.gutter, g1 = BLANE.w - BLANE.gutter, n = BLANE.near, f = BLANE.far;
   const lane = mixCol(P.wood, P.paper, 0.48), board = mixCol(P.wood, P.paper, 0.2), ink = () => { c.lineWidth = 2; c.strokeStyle = P.ink; c.lineJoin = 'round'; c.stroke(); };
   c.fillStyle = P.wall; c.fillRect(0, 0, G.W, G.H);                                        // the hall: one flat wall (the score board hangs on it over the pit)
   quad(c, G, [[-8, f, -5], [108, f, -5], [108, f, 30], [-8, f, 30]]); c.fillStyle = mixCol(P.ink, P.wall, 0.25); c.fill(); ink();   // the pit's curtain
@@ -244,7 +244,7 @@ function drawPin(c, G, x, y, o, P) {
   path(); c.lineWidth = Math.max(1.5, 0.4 * s); c.lineJoin = 'round'; c.strokeStyle = P.ink; c.stroke();
   c.restore();
 }
-// The ball: the mover's colour, flat, with an ink edge, its three finger holes turning as it rolls (roll: radians turned, head: the way
+// The ball: the mover's color, flat, with an ink edge, its three finger holes turning as it rolls (roll: radians turned, head: the way
 // it is going on the lane), a flat shadow under it on the lane.
 const HOLES = [[-0.3, 0.12, 1], [0.3, 0.12, 1], [0, -0.3, 1]].map(([x, f, z]) => { const n = Math.hypot(x, f, z); return [x / n, f / n, z / n]; });
 function drawBall(c, G, x, y, o, col, P) {
@@ -272,7 +272,7 @@ function drawBall(c, G, x, y, o, col, P) {
 // The three meters (M: metersNow, or the roll's own as it begins; a: their opacity). The guide line from the ball: straight
 // along the aim while it sweeps, then bent as the curve will bend it (rules.js bowlPath), with the aim's marker where it
 // comes to the head pin's row; the curve's meter under the ball (left to right, its middle straight); the power's beside
-// the lane (filling up). The one sweeping is in the mover's colour; a stopped one is paper, held where it stopped;
+// the lane (filling up). The one sweeping is in the mover's color; a stopped one is paper, held where it stopped;
 // every meter a paper pill with an ink outline (no glow).
 const MLAB = ['AIM', 'CURVE', 'POWER'];
 function drawMeters(c, G, M, mini, P, a) {
@@ -348,7 +348,7 @@ function drawFrames(c, G, mini, settled, P) {
     const x0 = p === 'X' ? pad : pad * 2 + pw, y0 = top;
     rr(c, x0, y0, pw, 18 + BH + 8, 8); c.fillStyle = P.stone; c.fill(); c.lineWidth = 2.5; c.strokeStyle = P.ink; c.stroke();   // the board: a flat panel, ink round it
     c.font = `400 15px ${DISPLAY}`; c.textAlign = 'left'; c.lineJoin = 'round';
-    c.lineWidth = 3; c.strokeStyle = P.ink; c.strokeText(p, x0 + 8, y0 + 12); c.fillStyle = P[p]; c.fillText(p, x0 + 8, y0 + 12);   // the player's mark, in their colour, outlined
+    c.lineWidth = 3; c.strokeStyle = P.ink; c.strokeText(p, x0 + 8, y0 + 12); c.fillStyle = P[p]; c.fillText(p, x0 + 8, y0 + 12);   // the player's mark, in their color, outlined
     c.textAlign = 'right'; c.font = `800 14px ${TEXT}`; c.fillStyle = P.ink; c.fillText(`${Math.min(pins, 999)}/${bowlTarget(mini)}`, x0 + pw - 8, y0 + 11);
     c.textAlign = 'center';
     const shown = fs.slice(Math.max(0, fs.length - fit));
@@ -374,7 +374,7 @@ function drawFrames(c, G, mini, settled, P) {
 // settled (the boxes take the roll), by (whose ball), still (nothing in hand: a finished square, a review), now }.
 // Returns true while something of its own is still moving (the sweep, a flick's streak).
 export function drawBowl(g, mini, pos, o = {}) {
-  const c = g.c, P = runColours(), L = PHYSICS.lib, S = L.BOWL, G = geomFor(g.W, g.H), ph = o.ph || null, el = o.el;
+  const c = g.c, P = runColors(), L = PHYSICS.lib, S = L.BOWL, G = geomFor(g.W, g.H), ph = o.ph || null, el = o.el;
   const lay = laneLayer(G);
   if (lay) c.drawImage(lay, 0, 0, G.W, G.H); else drawLane(c, G);
   const col = o.by === 'O' ? P.O : P.X, fx = ph && ph.rec && !REDUCED ? rollFx(ph) : null;

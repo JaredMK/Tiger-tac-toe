@@ -3,7 +3,7 @@
 // ui/stage.js), one line of its own (the order, how many even slices and a dot a cut, giving way to the result's words),
 // the button and the scoring key.
 // This phone's attempt: Start sets the chef off, real time whatever the Animation setting, a bold line in the player's
-// colour across the pizza exactly where he would cut; a tap anywhere on the game (or Cut!) stops him, on the press
+// color across the pizza exactly where he would cut; a tap anywhere on the game (or Cut!) stops him, on the press
 // itself (ui/press.js): he dashes along that line with his cutter, straight through the middle to the far side, then
 // sets off the other way round. After the last cut, a beat (PZ.beat), and the slices part, each with how much bigger or
 // smaller than an equal share it came out, with the words in the line ("94% even · +3") and the points filling in; the
@@ -22,7 +22,7 @@ import { ownMove } from '../../ui/haptics.js';
 import { pressTaken, pressTime, pressTook } from '../../ui/press.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { mixCol, outlined, runColours, runInputAt } from '../../ui/runner.js';
+import { mixCol, outlined, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -131,9 +131,9 @@ function sceneNow(now) {
 
 // ---- the drawing (flat, ink-outlined, the art tokens; red and yellow only on what is a player's) ----
 let P = null;
-function colours() {
+function colors() {
   if (P) return P;
-  const R = runColours(), m = mixCol;
+  const R = runColors(), m = mixCol;
   return (P = { ...R, cloth: m(R.teal, R.paper, 0.62), cloth2: m(R.teal, R.paper, 0.4), pan: m(R.stone, R.paper, 0.25), crust: m(R.wood, R.paper, 0.2), crust2: m(R.wood, R.wood2, 0.45), sauce: m(R.wood2, R.X, 0.4), cheese: m(R.paper, R.wood, 0.17), cheese2: m(R.paper, R.wood, 0.36), meat: m(R.pink, R.wood2, 0.5), meat2: m(R.pink, R.wood2, 0.85), skin: m(R.paper, R.wood, 0.42), cap: m(R.stone, R.wood2, 0.12), hair: m(R.wood2, R.ink, 0.45), steel: m(R.glass, R.ink, 0.12) });
 }
 const disc = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
@@ -176,7 +176,7 @@ function chef(c, x, y, h, by, look, step, mood) {
   const armY = mood > 0 ? -24 : mood < 0 ? 26 : 12; for (const s of [-1, 1]) { const ax = s * (mood > 0 ? 34 : 29) * u, ay = (armY + s * sw * 5) * u; limb(s * 17 * u, 4 * u, ax, ay, 9 * u, '#fff'); disc(c, ax, ay, 5.5 * u); outlined(c, P.skin, P.ink, w); }
   c.beginPath(); c.moveTo(-17 * u, -4 * u); c.quadraticCurveTo(-27 * u, 32 * u, -16 * u, 33 * u); c.lineTo(16 * u, 33 * u); c.quadraticCurveTo(27 * u, 32 * u, 17 * u, -4 * u); c.closePath(); outlined(c, '#fff', P.ink, w);   // the coat
   c.fillStyle = P.ink; for (const [bx, by2] of [[-6, 12], [6, 12], [-6, 22], [6, 22]]) { disc(c, bx * u, by2 * u, 1.9 * u); c.fill(); }
-  c.beginPath(); c.moveTo(-15 * u, -5 * u); c.quadraticCurveTo(0, 5 * u, 15 * u, -5 * u); c.lineTo(5 * u, 5 * u); c.lineTo(0, 12 * u); c.lineTo(-5 * u, 5 * u); c.closePath(); outlined(c, col, P.ink, w);   // the neckerchief, the player's colour
+  c.beginPath(); c.moveTo(-15 * u, -5 * u); c.quadraticCurveTo(0, 5 * u, 15 * u, -5 * u); c.lineTo(5 * u, 5 * u); c.lineTo(0, 12 * u); c.lineTo(-5 * u, 5 * u); c.closePath(); outlined(c, col, P.ink, w);   // the neckerchief, the player's color
   disc(c, 0, -17 * u, 15 * u); outlined(c, P.skin, P.ink, w);                                        // the head
   const ex = look[0] * 3 * u, ey = look[1] * 2 * u; c.fillStyle = P.ink; for (const s of [-1, 1]) { disc(c, s * 5.5 * u + ex, -21 * u + ey, 2.1 * u); c.fill(); }
   c.beginPath(); c.moveTo(ex, -14 * u); c.quadraticCurveTo(7 * u + ex, -18 * u, 13 * u + ex, -11 * u); c.quadraticCurveTo(6 * u + ex, -7 * u, ex, -11 * u); c.quadraticCurveTo(-6 * u + ex, -7 * u, -13 * u + ex, -11 * u); c.quadraticCurveTo(-7 * u + ex, -18 * u, ex, -14 * u); c.closePath(); c.fillStyle = P.hair; c.fill();   // the moustache
@@ -195,7 +195,7 @@ function cutter(c, x, y, a, s, spin) {
 function cloth(c, W, H, S) { const q = S / 9, ox = (W / 2) % q - q, oy = (H / 2) % q - q; c.fillStyle = P.cloth; c.fillRect(0, 0, W, H); c.fillStyle = P.cloth2; for (let i = 0; ox + i * q < W; i++) for (let j = 0; oy + j * q < H; j++) if ((i + j) % 2) c.fillRect(ox + i * q, oy + j * q, q, q); }
 const go = stage('canvas.pzcv', (c, W, H, now) => {
   const s = sceneNow(now); if (!s) return !!live;
-  colours();
+  colors();
   const S = Math.min(W, H), R = S * PZV.r, X = W / 2, Y = H / 2 + S * 0.012, rim = S * PZV.orbit, ease = 1 - (1 - s.part) ** 3;
   cloth(c, W, H, S); disc(c, X, Y + 4, R * 1.07); c.fillStyle = P.ink; c.fill(); disc(c, X, Y, R * 1.07); outlined(c, P.pan, P.ink, 2.5);
   const img = pizzaLayer(R, s.top, `${src ? src.mini.seed : 0}:${s.by}:${s.pizza}`), d = img.width / 2, whole = s.runs.length && s.u >= 1 ? s.runs : s.runs.slice(0, -1), parts = s.part > 0 ? pzSlices(whole.map(r => ((r.to % 1800) + 1800) % 1800)) : [];

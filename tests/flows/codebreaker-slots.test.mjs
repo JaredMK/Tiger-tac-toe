@@ -1,5 +1,5 @@
 // Codebreaker's slots in a real browser (Chromium, Playwright): a practice match on the page served from this checkout,
-// slot 4 tapped first and a colour put in it, then slot 2, then the rest; Submit stays off until all four are filled and
+// slot 4 tapped first and a color put in it, then slot 2, then the rest; Submit stays off until all four are filled and
 // the guess goes in as placed. Real taps, so what the finger hits is tested too: the guess list once lay over the slots
 // (its negative margin and its mask's stacking context) and took every tap, which a render in Node never showed.
 import test from 'node:test';
@@ -26,7 +26,7 @@ function serve() {
   return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok(srv)));
 }
 
-test('Codebreaker: tap slot 4 first, then slot 2: each takes the next colour; Submit once all four are filled', { skip: !chromium && !process.env.CI && 'Playwright is not installed (npm i --no-save playwright && npx playwright install chromium)' }, async () => {
+test('Codebreaker: tap slot 4 first, then slot 2: each takes the next color; Submit once all four are filled', { skip: !chromium && !process.env.CI && 'Playwright is not installed (npm i --no-save playwright && npx playwright install chromium)' }, async () => {
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
   try {
@@ -48,17 +48,17 @@ test('Codebreaker: tap slot 4 first, then slot 2: each takes the next colour; Su
       await p.waitForTimeout(300);
       const slots = () => p.$$eval('.mmslot', a => a.map(s => ({ at: s.classList.contains('at'), c: (s.querySelector('.peg') || { className: '' }).className.match(/\bc(\d)\b/)?.[1] ?? null })));
       const go = () => p.$eval('.mmgo', b => b.disabled);
-      // slot 4 while 1-3 are empty: it is selected, and the colour goes into it
+      // slot 4 while 1-3 are empty: it is selected, and the color goes into it
       await p.tap('.mmslot[data-k="3"]');
       assert.deepEqual((await slots()).map(s => s.at), [false, false, false, true], 'slot 4 selected');
       await p.tap('.mmcol[data-c="0"]');
-      assert.deepEqual((await slots()).map(s => s.c), [null, null, null, '0'], 'the colour went into slot 4');
+      assert.deepEqual((await slots()).map(s => s.c), [null, null, null, '0'], 'the color went into slot 4');
       assert.equal(await go(), true, 'Submit off: slots empty');
       // then slot 2
       await p.tap('.mmslot[data-k="1"]');
       assert.deepEqual((await slots()).map(s => s.at), [false, true, false, false], 'slot 2 selected');
       await p.tap('.mmcol[data-c="1"]');
-      assert.deepEqual((await slots()).map(s => s.c), [null, '1', null, '0'], 'the colour went into slot 2');
+      assert.deepEqual((await slots()).map(s => s.c), [null, '1', null, '0'], 'the color went into slot 2');
       assert.equal(await go(), true, 'Submit off: two slots empty');
       // the rest, by tapping each
       await p.tap('.mmslot[data-k="0"]'); await p.tap('.mmcol[data-c="2"]');

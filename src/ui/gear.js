@@ -6,10 +6,10 @@
 // little baby-ish"; generic styles, nobody's likeness): hats (fedora, flat cap, snapback, pompadour, bucket hat), glasses
 // (aviators, round shades, browline glasses, visor shades, slim shades), neck (chain, leather collar, headphones, bolo
 // tie, turtleneck), hands (fingerless gloves, driving gloves, drumsticks, microphone, rock hands), shoes (high-tops,
-// cowboy boots, biker boots, two-tone shoes, platform boots): ten a spot but neck's nine, forty-nine in all. Each has its one look (no colour choice) and its spot (head, face, neck, hands, feet); a look is one piece a spot at most (or none
+// cowboy boots, biker boots, two-tone shoes, platform boots): ten a spot but neck's nine, forty-nine in all. Each has its one look (no color choice) and its spot (head, face, neck, hands, feet); a look is one piece a spot at most (or none
 // there: December 2026, Jared), so up to GEAR_MAX five, stored by spot ({ head: 'tophat', neck: 'scarf' }), so two hats cannot even be written down.
 // Pure drawing and data: no page, no network. GEAR holds what each side wears right now (net/gear.js syncGear sets it
-// before each draw from the match's players); art.js toonG draws it on every character of that side. Colours keep
+// before each draw from the match's players); art.js toonG draws it on every character of that side. Colors keep
 // clear of red and yellow, which are the players' own.
 // Drawn on the characters' 100 x 100 grid (a hat rises above it: the character's svg does not clip) with inline
 // styles (so the share card's self-contained SVG and a canvas's raster get it too, and the page's .pc rules never

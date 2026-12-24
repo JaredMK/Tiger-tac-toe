@@ -12,7 +12,7 @@ import { clockLeft } from '../../ui/clock.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { drawTimeBar, runCanvas, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, runCanvas, runColors, runInputAt } from '../../ui/runner.js';
 import { FONT, backOut, banner, clamp01, easeOut, impact, jolt, starPath } from '../../ui/runfx.js';
 import { cpuTurn } from '../../ui/turns.js';
 
@@ -26,8 +26,8 @@ import { cpuTurn } from '../../ui/turns.js';
 // inputs (rules.js: the server plays them through again). Someone else's run (the computer's, the other phone's) plays
 // here first, from its inputs, then the result. All on one canvas, drawn every frame: the maze as a slab of wall with
 // the corridors cut into it (cached as a picture of their own, cut close to the maze: munGeom), the dots and the
-// pulsing pellets, the muncher in the player's colour whose mouth chomps as it goes and faces its way, the four spooks
-// each in their colour with eyes on where they go (see-through in the pen, bright blue and shivering while frightened,
+// pulsing pellets, the muncher in the player's color whose mouth chomps as it goes and faces its way, the four spooks
+// each in their color with eyes on where they go (see-through in the pen, bright blue and shivering while frightened,
 // flashing before a fright ends, a pair of eyes going home once eaten), a mover going through a tunnel drawn at both
 // ends, and the moments of a run from its steps' events, each once (munNote): a dot's spark, a pellet's ring over the
 // maze, a spook's worth going up, the knock and the maze's kick at being caught, the stars at the target, TIME!.
@@ -35,7 +35,7 @@ const MUN_END = 700;                                               // the end of
 const MUN_EARLY = 700;                                             // online: a run ends this long before the turn's time is up, so it goes in before the timeout
 const SWIPE = 14;                                                  // px a finger moves to turn the muncher (then again from there: no need to lift)
 const KEYS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
-// The maze's colours: flat, from the page's tokens (munPal reads them once through runColours; the hexes are the same
+// The maze's colors: flat, from the page's tokens (munPal reads them once through runColors; the hexes are the same
 // tokens' values, for a page that cannot be read): a felt-blue slab of wall, paper ways with ink edges, brown dots, blue
 // pellets; the spooks pink, purple, green and teal (never near the players' red and yellow), ink-outlined.
 const SPOOK = ['#f58aa8', '#9a7fd1', '#4e9d3a', '#3f9a95'];       // the chaser, the ambusher, the patroller, the wanderer
@@ -46,7 +46,7 @@ function munPal() {
   if (munPalDone) return;
   munPalDone = true;
   try {
-    const P = runColours();
+    const P = runColors();
     Object.assign(MAZE, { void: mixHex(P.feltBlue, P.ink, 0.3), floor: P.paper, wall: P.feltBlue, edge: P.ink, dot: P.wood2, pel: P.sea, door: P.wood, fright: mixHex(P.feltBlue, P.sea, 0.5), flash: P.paper, pupil: P.ink, ink: P.ink });
     SPOOK.splice(0, 4, P.pink, P.purple, P.green, P.teal);
   } catch (e) { /* no page to read: the hexes above */ }
@@ -278,7 +278,7 @@ function mazeLayer(L, k, w, h, dpr) {
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const cw = k * 0.72, e = Math.max(1.6, k * 0.09), at = (x, y) => [(x + 0.5) * k, (y + 0.5) * k];
-  c.fillStyle = MAZE.wall; c.fillRect(0, 0, w, h);                  // the slab: one flat colour
+  c.fillStyle = MAZE.wall; c.fillRect(0, 0, w, h);                  // the slab: one flat color
   const path = () => {
     c.beginPath();
     for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
@@ -316,7 +316,7 @@ function munDraw(cv, v, now) {
   const { c, W, H } = runCanvas(cv);
   if (W < 2 || H < 2) return;
   munPal();
-  const P = runColours(), sim = v.sim, L = sim.L, { k, ox, oy, band } = munGeom(L, W, H), mw = L.w * k, mh = L.h * k;
+  const P = runColors(), sim = v.sim, L = sim.L, { k, ox, oy, band } = munGeom(L, W, H), mw = L.w * k, mh = L.h * k;
   if (munDraft && v.sim === munDraft.sim) munDraft.geo = { ox, oy, k };
   const fxs = notesOf(sim).fx, col = v.p === 'O' ? P.O : P.X, cellXY = cell => { const x = cell % L.w; return [ox + (x + 0.5) * k, oy + ((cell - x) / L.w + 0.5) * k]; };
   const caughtAt = v.end === 'caught' && v.endAt ? v.endAt : null;
@@ -355,7 +355,7 @@ function munDraw(cv, v, now) {
   for (const g of sim.gh) { const [x, y] = at(g); twice(x, xx => munSpook(c, xx, y, k * 0.45, g, sim, now)); }
   twice(sp.x, xx => munMuncher(c, xx, sp.y, k * 0.47 * (1 + 0.22 * gulp), col, sim, v, now, P));
   c.restore();
-  // over the movers: a spook eaten (its worth going up in the player's colour, shards flying), the knock of being caught, the stars at the target
+  // over the movers: a spook eaten (its worth going up in the player's color, shards flying), the knock of being caught, the stars at the target
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
   for (const x of fxs) {
     const age = now - x.at, X = ox + (x.x / MUN.U + 0.5) * k, Y = oy + (x.y / MUN.U + 0.5) * k;
@@ -383,7 +383,7 @@ function munDraw(cv, v, now) {
   }
   if (v.end === 'time' && v.endAt) banner(c, W, H, 'TIME!', { at: v.endAt }, now, P, 0.4);   // the attempt's limit: the runners' word
 }
-// The muncher: a round fellow in the player's colour, ink-outlined, whose mouth opens and shuts as it goes (shut when
+// The muncher: a round fellow in the player's color, ink-outlined, whose mouth opens and shuts as it goes (shut when
 // it stands), facing its way, a bright eye above the mouth; it swells for a moment on a pellet or a spook; caught: it
 // pales, spins and shrinks away.
 function munMuncher(c, x, y, R, col, sim, v, now, P) {
@@ -401,7 +401,7 @@ function munMuncher(c, x, y, R, col, sim, v, now, P) {
   c.fillStyle = P.ink; c.beginPath(); c.arc(eyeX + fx * R * 0.08, eyeY + fy * R * 0.08, R * 0.12, 0, Math.PI * 2); c.fill();
   c.restore();
 }
-// A spook: a dome on a wavy skirt in its colour with a dark outline and a glint, two eyes looking where it goes;
+// A spook: a dome on a wavy skirt in its color with a dark outline and a glint, two eyes looking where it goes;
 // see-through while it waits in the pen; frightened: bright blue with a pale outline, small eyes and a wavy mouth,
 // shivering (flashing pale as the fright ends); a pair of eyes going home once eaten.
 function munSpook(c, x, y, R, g, sim, now) {

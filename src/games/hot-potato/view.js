@@ -1,7 +1,7 @@
 // Hot Potato: the screen, the miniature, the move's words and sounds, and the bomb's ticks on the board.
 // The square: a table split in two, each player's half with their token and name; the bomb sits on the holder's half
 // (in the middle before the first toss), its fuse lit; under it the tick count and the next tick's chance; the
-// reserved line; Toss (the holder's colour; anyone's before the first toss). A toss: the bomb arcs over to the other
+// reserved line; Toss (the holder's color; anyone's before the first toss). A toss: the bomb arcs over to the other
 // half (HPT.toss) and lands with a wobble.
 // The board: the miniature shows the bomb over the holder's mark and the next tick's chance. After every board turn
 // the bomb ticks (core/board.js tickBombs): it shakes with its fuse flaring (HPT.tick), then either settles or BOOMs (a

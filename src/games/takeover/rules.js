@@ -197,7 +197,7 @@ export function flashMs(f, winLen, won) {
   return TAKEOVER_MS.place + 3 * TAKEOVER_MS.step + TAKEOVER_MS.flip + (won ? TAKEOVER_MS.won : 0);
 }
 // Takeover's moments (ms from the move): the piece lands on its cell (place), then the cells round it turn over to the
-// mover's colour one after the other, clockwise from the top (a `step` apart, each turn `flip` long, its colour
+// mover's color one after the other, clockwise from the top (a `step` apart, each turn `flip` long, its color
 // changing half way); the board full: the winner's cells then ripple out from the last piece (won).
-// (Flood: the blob changes colour, then the cells it grabs fill in wave by wave out from it.)
+// (Flood: the blob changes color, then the cells it grabs fill in wave by wave out from it.)
 export const TAKEOVER_MS = { place: 180, step: 85, flip: 300, won: 1000 };

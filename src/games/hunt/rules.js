@@ -133,7 +133,7 @@ export function hide(m, k, st) {
   m.clues = m.dug.map((d, i) => (d ? huntClue(m, i) : null)); delete m.treasure; return;   // the bands only
 }
 // A dig's timings (ms, at the game's pace; the stylesheet's Treasure Hunt figures are these): the shovel is in and out
-// and the band's colour blooms from the hole at `bloom`; its name has popped by `dig`. The treasure: the chest is up
+// and the band's color blooms from the hole at `bloom`; its name has popped by `dig`. The treasure: the chest is up
 // and its gem comes out at `gem`, all of it over by `found`.
 export const HUNTT = { bloom: 380, dig: 750, gem: 800, found: 1500 };
 export function flashMs(f, winLen, won) {

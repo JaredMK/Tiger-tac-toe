@@ -281,7 +281,7 @@ test('Five Letters: a random move is never a refused word', () => {
 });
 
 // ================================ Race mode v2 (core/race.js, rv 2) ================================
-// Each player their own word from the one answer list (mini.tg, the square's secret), their own guesses and colours in
+// Each player their own word from the one answer list (mini.tg, the square's secret), their own guesses and colors in
 // mini.side[p] (open to both, letters and all), no guess limit; the first to find their own word takes the square.
 const R = require('../../src/games/wordle/rules.js');
 const raceOn = on => E.setTune('wordle', on ? { mode: 'race' } : null);

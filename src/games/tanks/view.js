@@ -1,7 +1,7 @@
 // Tank Duel: the screen, the miniature, the move's words and sounds, and this phone's turn in the making.
 // The field is a canvas, 100 columns across (TANK.w) and TANK.top tall: sky with clouds drifting the way the wind
 // blows, the wind's sign at the top (an arrow and its number), the hills with a grass edge, and two chunky tanks in
-// the players' colours with their drawn marks. A turn is a draft, sent only with Fire: the two arrows drive the tank
+// the players' colors with their drawn marks. A turn is a draft, sent only with Fire: the two arrows drive the tank
 // a column at a time (the fuel left a row of pips between them); a press or a drag anywhere on the field points the
 // barrel at the finger, the further from the tank the more power (a dotted guide with a knob at the finger); the
 // little minus and plus buttons step the angle a degree and the power a point (their numbers between them).
@@ -22,7 +22,7 @@ import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows } from '../../ui/tok.js';
@@ -145,7 +145,7 @@ function cloud(c, x, y, s, P) {                                 // three puffs o
 }
 const go = stage('canvas.tkcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a } = src, P = runColours(), u = W / TANK.w, cfg = tankCfg(mini), X = x => (x + 0.5) * u, Y = y => H - y * u;
+  const { mini, a } = src, P = runColors(), u = W / TANK.w, cfg = tankCfg(mini), X = x => (x + 0.5) * u, Y = y => H - y * u;
   const s = a ? a.tk : null, at = s ? fxAt('move', a) : null, t = s ? (at == null ? Infinity : now - at) : 0, T = s ? tankTimes(s) : null;
   const wind = s ? s.wind : mini.wind, by = s ? a.by : src.by, landed = !s || t >= T.land, out = !!s && s.hit === 'out';
   const H0 = s ? groundOf(s.h0) : null, G = !s ? groundOf(mini.h) : !landed || out ? H0 : memo(`c${s.h0}|${s.x}|${s.y}|${cfg.crater}`, () => tankCarve(H0, s.x, s.y, cfg.crater));

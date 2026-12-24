@@ -9,7 +9,7 @@
 // moves there, on this phone alone; the crosshairs wake once it is chosen; one cover left: chosen already), then taps
 // a cover to shoot: one move. While the other player aims, this phone's own character sits behind its picked cover.
 // A shot (rules.js PBT): the shooter pops up (PBT.pop), the ball flies across the field (PBT.fly) and splats on the
-// cover in the shooter's colour (PBT.splat); then what it shows (PBT.show): a hit, the other player up from behind it,
+// cover in the shooter's color (PBT.splat); then what it shows (PBT.show): a hit, the other player up from behind it,
 // splattered; a miss, the cover falls and the other player peeks out from theirs; and a hit player's covers go back
 // up (PBT.rise). Every moment is timed from the move's event (the field's --pop, --fly, --t; the stylesheet's
 // [paintball] block). Words only in the reserved line. The miniature: both rows as they stand over each player's hits.
@@ -30,9 +30,9 @@ const draftOf = mini => (draft && draft.sq === state.zoom && draft.n === mini.sh
 // flat on the grass under a splash of paint.
 const WALL = '<svg class="pbwsvg" viewBox="0 0 60 50" preserveAspectRatio="none" aria-hidden="true"><path class="pbpost" d="M9 6h7v44H9zM44 6h7v44h-7z"/><rect class="pbplank" x="2" y="9" width="56" height="11" rx="2"/><rect class="pbplank" x="2" y="22" width="56" height="11" rx="2"/><rect class="pbplank" x="2" y="35" width="56" height="11" rx="2"/><path class="pbnail" d="M12.500 14.500h.01M47.500 14.500h.01M12.500 27.500h.01M47.500 27.500h.01M12.500 40.500h.01M47.500 40.500h.01"/></svg>';
 const DOWN = '<svg class="pbwsvg pbdn" viewBox="0 0 60 50" preserveAspectRatio="none" aria-hidden="true"><ellipse class="pbpud" cx="30" cy="40" rx="27" ry="8"/><path class="pbplank" d="M3 36l52-5 1 7-52 5z"/><path class="pbplank" d="M8 44l46-2 0 6-46 1z"/><path class="pbpost" d="M40 27l9-2 2 7-9 2z"/><circle class="pbdrop" cx="14" cy="33" r="3"/><circle class="pbdrop" cx="47" cy="41" r="2.500"/></svg>';
-// A splat of paint (original): a blob with drips, in the shooter's colour.
+// A splat of paint (original): a blob with drips, in the shooter's color.
 const SPLAT = '<svg class="pbsplat" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-15c4-1 5 4 9 3 5-1 8 3 6 7-1 3 4 5 2 9-2 4-6 2-8 5-2 4-7 5-10 2-3-2-6 1-9-2-4-4 0-7-2-11-2-5 2-8 6-8 3 0 3-5 6-5z"/><circle cx="14" cy="13" r="2.600"/><circle cx="-15" cy="-9" r="2"/><circle cx="-3" cy="17" r="1.600"/></svg>';
-// A player (original): shoulders in their colour with their drawn mark, a round head in a helmet and goggles; with
+// A player (original): shoulders in their color with their drawn mark, a round head in a helmet and goggles; with
 // `gun`, the marker held out towards the field (dir 1: down the screen, -1: up it).
 const guy = (p, gun, dir) => `<svg class="pbguy ${p}" viewBox="-20 -22 40 44" aria-hidden="true">${gun ? `<rect class="pbbarrel" x="11" y="${dir > 0 ? 2 : -22}" width="6" height="20" rx="2"/><rect class="pbhop" x="9" y="${dir > 0 ? 0 : -6}" width="10" height="6" rx="2"/>` : ''}<path class="pbbody" d="M-14 22v-8c0-8 6-12 14-12s14 4 14 12v8z"/><g transform="translate(0 13)">${markSvgG(p, 4)}</g><circle class="pbhead" cx="0" cy="-8" r="11"/><path class="pbhelm" d="M-12-8c0-8 5-13 12-13s12 5 12 13z"/><rect class="pbgog" x="-9" y="-11" width="18" height="8" rx="4"/><circle class="pbeye" cx="-4" cy="-7" r="1.600"/><circle class="pbeye" cx="4" cy="-7" r="1.600"/></svg>`;
 // The standing cover a row's shooter stands up behind: the one nearest the middle (public: nothing of a pick in it).

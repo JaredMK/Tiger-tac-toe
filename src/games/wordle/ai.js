@@ -65,7 +65,7 @@ function bestWord(pm, me, rng, style, ctx) {
   return { move: wordleTop(scored, rng).w, q: 1 / cand.length, shared };
 }
 
-// Easy: a word with the commonest letters among those that fit the clues it heeds: each earlier guess's colours are
+// Easy: a word with the commonest letters among those that fit the clues it heeds: each earlier guess's colors are
 // kept in mind with the chance `heed` (%), the rest forgotten; one of the `pool` best by common letters, at random.
 const num = (v, d) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
 function loose(pm, me, rng, heed, pool) {
@@ -87,7 +87,7 @@ export function worse(pm, me, rng, ctx) {
 
 // ---- Hard, Race mode: the word alone ----
 // Nothing the computer learns reaches the other side, so the guess is the one that leaves the fewest words still
-// possible on average (its groups by colouring: the sum of their squares over n), a candidate's own chance of being the
+// possible on average (its groups by coloring: the sum of their squares over n), a candidate's own chance of being the
 // word counted in (a group of one it is in costs nothing). The candidates first; with few enough left (WS.probe) the
 // other answer words too, as probes, taken only when clearly better (WS.margin). Kept to ctx.until (a check every few
 // words), the best so far taken when the time is up.
@@ -114,10 +114,10 @@ function wordleSolo(pm, cand, ctx, rng) {
 }
 
 // ---- Hard: the race for the word ----
-// The word is shared and every guess's colours show both players, so what counts is not how much a guess
+// The word is shared and every guess's colors show both players, so what counts is not how much a guess
 // tells but who finds the word first. The value of a set of candidates for the side to move: the chance its
-// guess is the word (1/n), else, for each colouring the rest could give, what is left of the other side's
-// chances from the group it leaves. Solved over the candidates as guesses (their colourings tabled once per
+// guess is the word (1/n), else, for each coloring the rest could give, what is left of the other side's
+// chances from the group it leaves. Solved over the candidates as guesses (their colorings tabled once per
 // move), every set met kept in a memo, deeper as the budget allows (iterative deepening; a set of 10 or fewer
 // to the end, a bigger one out of reach worth 0.5). At the root with few left every answer word is weighed
 // too: one outside the candidates can leave the other side a set it cannot do much with (one that tells
@@ -141,7 +141,7 @@ function wordleHard(pm, cand, ctx, rng) {
     const scored = cand.map(w => { let sc = 0; for (const ch of new Set(w)) sc += freq[ch]; return { w, v: -sc }; }).sort((a, b) => b.v - a.v);
     return { move: wordleTop(scored, rng).w, q: 1 / n, shared: true };
   }
-  const mk = new Uint8Array(n * n);                              // the colouring of candidate j guessed as i
+  const mk = new Uint8Array(n * n);                              // the coloring of candidate j guessed as i
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) mk[i * n + j] = i === j ? 242 : markCode(cand[i], cand[j]);
   const until = ctx.until, memo = new Map();
   let nodes = 0, work = 0, stop = false;
@@ -158,7 +158,7 @@ function wordleHard(pm, cand, ctx, rng) {
     memo.set(key, { d, v: top, full: m <= WH.exact });
     return top;
   };
-  const split = (S, markOf, d, inS) => {                         // a guess's worth: the groups each colouring leaves the other side
+  const split = (S, markOf, d, inS) => {                         // a guess's worth: the groups each coloring leaves the other side
     const m = S.length, gr = [];
     let own = 0;
     for (const c of S) { const k = markOf(c); if (k === 242) { own++; continue; } (gr[k] || (gr[k] = [])).push(c); }

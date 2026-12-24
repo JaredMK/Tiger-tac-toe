@@ -1,6 +1,6 @@
 // The race tracks (Snakes and Ladders, Candy Race, Bump: src/ui/track.js, src/games/shared/hops.js): the hops' timings
 // (a long move's hops quicker and quicker, the move's length covering them), what a move's screen carries for its
-// animation (the trail in the mover's colour, the ladder or snake lit, the words at their moments, the burst), two
+// animation (the trail in the mover's color, the ladder or snake lit, the words at their moments, the burst), two
 // pieces on one space side by side, and the sounds (a hop a space, the piece set down, the bump).
 // Rendered in Node with the browser's names stubbed (no page needed).
 import test from 'node:test';
@@ -46,7 +46,7 @@ test('Snakes and Ladders: a move up a ladder carries its trail, its ladder lit a
   const f = play(m, 'X', 'roll', fixed(0.4));                       // a 3: space 4, the ladder's foot
   assert.deepEqual([f.roll, f.land, f.to, f.via], [3, 4, 13, 'ladder']);
   const html = playing(m, f), land = P.die + hopAt(3);
-  assert.equal(count(html, /class="trl X go"/g), 3, 'a dot on each space left behind, in the mover\'s colour');
+  assert.equal(count(html, /class="trl X go"/g), 3, 'a dot on each space left behind, in the mover\'s color');
   assert.match(html, new RegExp(`class="ladder hot" style="--d:${land}ms"`));
   assert.match(html, new RegExp(`class="rl2" style="--d:${land}ms">· <b class="snlv lad">Ladder!</b> Up to 13`));
   assert.match(html, new RegExp(`class="d3 d3cube roll v0" style="--dur:${P.die}ms"`), 'the shared 3-D die, thrown in, landing as the piece sets off');

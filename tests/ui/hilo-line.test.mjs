@@ -1,5 +1,5 @@
 // Higher/Lower's square (Shared), November 2026 polish: the number line is the hero. Every guess is a pin on it in its
-// guesser's colour, the newest tagged with its number; a fresh guess flies there from its pad key (ui/cardfly.js) and the
+// guesser's color, the newest tagged with its number; a fresh guess flies there from its pad key (ui/cardfly.js) and the
 // ruled-out side sweeps shut; the pad tells a number still possible from one ruled out and one guessed; the number
 // itself is drawn only once it is found (or the square is over). Rendered in Node, the browser stubbed.
 import test from 'node:test';
@@ -62,7 +62,7 @@ test('later: every guess keeps its pin and its key, only the newest is tagged; n
   assert.doesNotMatch(html, /fresh|shrink|data-cf|class="cnt"| out"| me"|class="use"/, 'no move playing: nothing to animate');
   assert.equal(key(html, 12)[0], 'X up'); assert.equal(key(html, 25)[0], 'O dn'); assert.equal(key(html, 5)[0], 'shut'); assert.equal(key(html, 26)[0], 'shut');
   assert.deepEqual(key(html, 20), ['', ''], 'a number still possible, this phone to move: an open key');
-  assert.match(html, /class="g-hilo t30 tX"/, "the mover's colour under the finger");
+  assert.match(html, /class="g-hilo t30 tX"/, "the mover's color under the finger");
 });
 
 test('found: the line closes onto the number and the card says it; the last guess gone says so in the reserved line', () => {

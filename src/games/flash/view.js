@@ -7,14 +7,14 @@ import { qMark, qPick } from '../../ui/quiz.js';
 import { attentionMiniature } from '../../ui/attention.js';
 export { attentionSounds as sounds, attentionWonAt as wonAt } from '../../ui/attention.js';
 
-// Flash's items: a shape in a colour.
+// Flash's items: a shape in a color.
 const FL_COL = { blue: '#3b87c7', green: '#3f9b4f', purple: '#8d5bd8' };
 const FL_SHAPE = { star: 'M20 3l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6L20 29.6 9.6 35.1l2-11.6-8.5-8.2 11.7-1.7z', heart: 'M20 35S4 25 4 14a8 8 0 0 1 16-2.5A8 8 0 0 1 36 14c0 11-16 21-16 21z', bolt: 'M23 3L8 22h10l-3 15 17-21H21z' };
 export const flArt = (s, c) => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${FL_SHAPE[s]}" fill="${FL_COL[c]}" stroke="#161210" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
 const flG = (s, c, tf) => `<g transform="${tf}"><path d="${FL_SHAPE[s]}" fill="${FL_COL[c]}" stroke="#161210" stroke-width="3.4" stroke-linejoin="round"/></g>`;
 // The miniature's picture: its cards fanned, a shape on each (always these: never a round's).
 const FLASH_ART = () => `<div class="tatt fl"><svg viewBox="0 0 48 44" aria-hidden="true"><g stroke="#161210" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="9" width="22" height="28" rx="4" fill="#fffaf0" transform="rotate(-14 15 23)"/><rect x="22" y="9" width="22" height="28" rx="4" fill="#fffaf0" transform="rotate(14 33 23)"/><rect x="12" y="5" width="24" height="31" rx="4.5" fill="#fffaf0"/></g>${flG('heart', 'purple', 'translate(3.5 18) rotate(-14) scale(.3)')}${flG('bolt', 'green', 'translate(33 14.5) rotate(14) scale(.3)')}${flG('star', 'blue', 'translate(14.5 11) scale(.48)')}</svg></div>`;
-// The card's back (before Start, and once the cards have flashed: the answer's turn): the table's blue, never a player's; a disc with the game's bolt, or the question's mark in the mover's colour.
+// The card's back (before Start, and once the cards have flashed: the answer's turn): the table's blue, never a player's; a disc with the game's bolt, or the question's mark in the mover's color.
 const FL_BOLT = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M23 3L8 22h10l-3 15 17-21H21z" fill="#8d5bd8" stroke="#161210" stroke-width="3" stroke-linejoin="round"/></svg>';
 let flashArt = null;
 export const miniature = (mini, final) => attentionMiniature(mini, final, flashArt || (flashArt = FLASH_ART()));

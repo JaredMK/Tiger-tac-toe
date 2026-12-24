@@ -12,7 +12,7 @@ import { render } from '../../ui/render.js';
 // The table: both players' totals toward the target at the top, then the felt: the muck and the deck (a stack) at its
 // top corners, the mover's five cards in a row, and one result line; one button under it. Deal flies five cards in from
 // the deck, each turning up as it comes; a tap on a card marks it to throw away (it drops a little, dims and is struck
-// through in the mover's colour, with a card's rustle); Draw sends the marked ones to the muck and flies new ones into
+// through in the mover's color, with a card's rustle); Draw sends the marked ones to the muck and flies new ones into
 // their places, then the hand's name and its points pop in the result line, the cards that made the hand ringed in gold
 // and hopping one after the other (the rest dimmed), and the total counts up. Everything is played from the move's
 // flash (`a.poker`), never the square's last; the cards keep their places, so nothing moves when text comes or goes.

@@ -1,13 +1,13 @@
 // Mole Bonk: the screen, the miniature, the move's words and sounds, and this phone's round.
 // The field is a canvas: a lawn with holes in it under a wooden rail (the round's counts and the time bar). Moles
-// (original drawings) pop out of the holes: each wears a hard hat in a player's colour with that player's drawn mark
+// (original drawings) pop out of the holes: each wears a hard hat in a player's color with that player's drawn mark
 // (the mover's own, or the other player's); a bomb mole is charcoal with a lit bomb on its head (never a player's
-// colour). A mole's life, all from the round's own clock: it pops up with a bounce (MOLE.rise), taunts (it sways,
+// color). A mole's life, all from the round's own clock: it pops up with a bounce (MOLE.rise), taunts (it sways,
 // waggles its paws by its ears, sticks its tongue out, says a word), then gives its tell for the last `tell` ms (wide
 // eyes, sweat, a shiver, sinking a little) and drops (MOLE.sink). This phone's round is live from Go (ui/round.js):
 // a tap brings the mallet down where it was made; on a mole that is up it squashes flat with stars, a burst word
-// (BONK! in the bonker's colour; OOPS! for the other player's; BOOM! for a bomb, which ends the round) and the point
-// floating off in its owner's colour; on nothing, a puff of dust and the thud of the grass (no penalty). Anyone
+// (BONK! in the bonker's color; OOPS! for the other player's; BOOM! for a bomb, which ends the round) and the point
+// floating off in its owner's color; on nothing, a puff of dust and the thud of the grass (no penalty). Anyone
 // else's round is never streamed: its result is laid out on a tray, each mole bonked landing in turn.
 import { MOLE, moleCfg, moleHoles, moleRound, moleShowMs } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
@@ -17,7 +17,7 @@ import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { lateAt } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -85,7 +85,7 @@ function mole(c, u, P, who, mood, T, i) {
     c.strokeStyle = '#c9a36b'; c.lineWidth = 0.9 * u; c.beginPath(); c.moveTo(1.5 * u, -33.4 * u); c.quadraticCurveTo(4.5 * u, -37 * u, 6.5 * u, -35 * u); c.stroke();
     c.fillStyle = Math.floor(T / 80) % 2 ? '#fff' : '#9fe8ff'; star(c, 6.5 * u, -35 * u, 2.4 * u, T / 60); c.fill();
     c.strokeStyle = P.ink; c.lineWidth = lw;
-  } else {                                                          // the hard hat in its player's colour, with their mark
+  } else {                                                          // the hard hat in its player's color, with their mark
     c.fillStyle = who === 'O' ? P.O : P.X;
     c.beginPath(); c.ellipse(0, -17.2 * u, 10.2 * u, 9.6 * u, 0, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
     c.beginPath(); c.roundRect(-12 * u, -18.2 * u, 24 * u, 2.8 * u, 1.2 * u); c.fill(); c.stroke();
@@ -178,7 +178,7 @@ function scene(c, u, P, L, ms, by) {                                // a round's
     if (it && dt < MOLEV.word) {
       const who = it.k === 0 ? by : q, col = it.k === 2 ? P.purple : it.k === 0 ? (by === 'O' ? P.O : P.X) : '#fff';
       burst(c, u, h.x, h.y - 31, dt / MOLEV.word, col, P, it.k === 2 ? 'BOOM!' : it.k === 0 ? 'BONK!' : 'OOPS!', it.k === 2 ? 1.5 : 1);
-      if (it.k !== 2) { const f = dt / MOLEV.word; c.font = `400 ${Math.round(8 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.8 * u; c.strokeStyle = P.ink; c.fillStyle = who === 'O' ? P.O : P.X; c.globalAlpha = Math.max(0, 1 - f * f); c.strokeText('+1', (h.x + 14) * u, (h.y - 40 - f * 12) * u); c.fillText('+1', (h.x + 14) * u, (h.y - 40 - f * 12) * u); c.globalAlpha = 1; }   // the point, in the colour of whoever it is for
+      if (it.k !== 2) { const f = dt / MOLEV.word; c.font = `400 ${Math.round(8 * u)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.8 * u; c.strokeStyle = P.ink; c.fillStyle = who === 'O' ? P.O : P.X; c.globalAlpha = Math.max(0, 1 - f * f); c.strokeText('+1', (h.x + 14) * u, (h.y - 40 - f * 12) * u); c.fillText('+1', (h.x + 14) * u, (h.y - 40 - f * 12) * u); c.globalAlpha = 1; }   // the point, in the color of whoever it is for
     }
     if (!it && dt < MOLEV.whiff) { const f = dt / MOLEV.whiff; c.fillStyle = `rgba(255,255,255,${(0.7 * (1 - f)).toFixed(2)})`; for (let s = 0; s < 5; s++) { const an = Math.PI + s * Math.PI / 4; c.beginPath(); c.arc((x + Math.cos(an) * (3 + f * 9)) * u, (y + 2 + Math.sin(an) * (1 + f * 4)) * u, (2.4 - f * 1.4) * u, 0, 7); c.fill(); } }   // a miss: a puff of dust off the grass
     if (dt < MOLEV.mallet) mallet(c, u, P, x, y + (it ? 2 : 0), dt / MOLEV.mallet, by === 'O' ? P.O : P.X);
@@ -189,7 +189,7 @@ function head(c, u, P, x, y, who, s, bonked) { c.save(); c.translate(x * u, y * 
 const go = stage('canvas.mlcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
-  const P = runColours(), u = W / MOLE.w, L = round.live && round.on(src.zoom) ? round.live : null;
+  const P = runColors(), u = W / MOLE.w, L = round.live && round.on(src.zoom) ? round.live : null;
   c.clearRect(0, 0, W, H); lawn(c, W, H, u, P);
   if (L) {                                                          // this phone's round
     const ms = now - L.t0, T = L.c.secs * 1000, q = other(L.p);

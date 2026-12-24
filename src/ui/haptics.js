@@ -65,7 +65,7 @@ for (const n of ['bmStop', 'bmShield']) RESULT_SOUNDS.add(n);   // [beams] resul
 for (const n of ['gpnDrop']) RESULT_SOUNDS.add(n);   // [geopin] results (the pin landing)
 for (const n of ['gumKnock', 'gumPop']) RESULT_SOUNDS.add(n);   // [gumball] results (the gumball in the tray, the bubble's pop)
 for (const n of ['mtMerge']) RESULT_SOUNDS.add(n);   // [mtiles] results
-for (const n of ['pmSwirl']) RESULT_SOUNDS.add(n);   // [paintmix] results (the paints turning into the one colour)
+for (const n of ['pmSwirl']) RESULT_SOUNDS.add(n);   // [paintmix] results (the paints turning into the one color)
 for (const n of ['fmMerge']) RESULT_SOUNDS.add(n);   // [fmerge] results
 for (const n of ['hpChomp', 'hpClear']) RESULT_SOUNDS.add(n);   // [hippo] results
 for (const n of ['hpYuck']) BAD_SOUNDS.add(n);   // [hippo] bad

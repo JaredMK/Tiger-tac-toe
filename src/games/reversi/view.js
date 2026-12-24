@@ -1,5 +1,5 @@
 // Reversi: the screen, the miniature, the move's words and sounds.
-// The board is a green felt of n by n squares; each disc is the player's own token (ui/tok.js: their colour and drawn
+// The board is a green felt of n by n squares; each disc is the player's own token (ui/tok.js: their color and drawn
 // mark). The mover's legal squares carry a dot and are the buttons. A move (rules.js REV): the disc pops down
 // (REV.place), then every disc it trapped turns over one after the other, nearest first (REV.step apart, REV.flip each:
 // the old face narrows away, the new one opens), and both counts change as the last one lands. A pass says so in the
@@ -32,7 +32,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const line = s ? `<p ${lateAt('rvline', end)} role="status">${words}</p>` : `<p class="rvline">${l && l.pass ? words : ''}</p>`;
   return `<div class="g-rv pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="rvbox"><div class="rvboard${s ? ' play' : ''}" style="--n:${n};--pl:${REV.place}ms;--fl:${REV.flip}ms">${mini.cells.map(cell).join('')}</div></div>${line}</div>`;
 }
-// The miniature: the board with its discs (each a disc in its player's colour), over each player's share of the squares.
+// The miniature: the board with its discs (each a disc in its player's color), over each player's share of the squares.
 export function miniature(mini, final) {
   const n = mini.n, c = 40 / n, cx = revCount(mini.cells, 'X'), co = revCount(mini.cells, 'O');
   let lines = '', discs = '';

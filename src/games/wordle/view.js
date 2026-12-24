@@ -11,7 +11,7 @@ import { apply as applyGuess, wordleBest, wordleGuesses, wordleLeft, wordleLimit
 
 // Race mode (core/race.js, `rv: 2`): each player their own word; both players' rows are open, so the square is two
 // boards (ui/race.js): this phone's own rows, the row being typed and the keyboard, large; the other player's rows,
-// letters and colours, smaller under it, their new row turning there as it lands.
+// letters and colors, smaller under it, their new row turning there as it lands.
 // A last guess that missed: 'out' (the other plays on alone) or 'tie' (both out: a draw, the square resets).
 const OUT = new Set(['out', 'tie']);
 // The caption over the guesses left (its one line always there, so nothing moves): this phone's player on the move with
@@ -25,13 +25,13 @@ function caption(mini, turn, view, a) {
 const MARK = { g: 'green', y: 'blue', x: 'grey' };
 // The game's picture away from play (the Game lineup's card, ui/lineup.js gameArt): a fresh square of its own (dealt for the
 // picture alone, never a real square) with one example guess, always CHAOS (a fixed word, never one drawn from the
-// list), coloured against that throwaway square's word. Real play's miniature shows its own guesses only.
+// list), colored against that throwaway square's word. Real play's miniature shows its own guesses only.
 export const PREVIEW_WORD = 'CHAOS';
 export function preview(mini, rng) { if (!mini.race) applyGuess(mini, 'X', PREVIEW_WORD, rng); }
 
-// The miniature: the latest guess in its coloured tiles, its letters as large as the board's other text, the guesses
-// before it (two, or three without a guess limit) as thin strips of their colours above it, and each player's guesses left.
-// A race: each player's best row so far (most greens, then yellows) as coloured tiles, side by side.
+// The miniature: the latest guess in its colored tiles, its letters as large as the board's other text, the guesses
+// before it (two, or three without a guess limit) as thin strips of their colors above it, and each player's guesses left.
+// A race: each player's best row so far (most greens, then yellows) as colored tiles, side by side.
 export function miniature(mini, final) {
   const lim = wordleLimit(mini);
   if (mini.race) {
@@ -48,7 +48,7 @@ const rank = { x: 1, y: 2, g: 3 };
 const bestOf = list => { const b = {}; for (const gs of list) gs.word.split('').forEach((ch, k) => { if ((rank[gs.marks[k]] || 0) > (rank[b[ch]] || 0)) b[ch] = gs.marks[k]; }); return b; };
 // A list of guessed rows, each with its guesser's mark; `fresh`: the newest turns its tiles, one after the other
 // (WT: the timings the stylesheet's .wt.reveal uses), and a row that found the word then hops along its length (.wwin).
-export const WT = { step: 180, flip: 420, land: 210, dance: 1160 };   // ms: a tile's start after the one before, its turn, the moment its colour shows, the solved row's hop
+export const WT = { step: 180, flip: 420, land: 210, dance: 1160 };   // ms: a tile's start after the one before, its turn, the moment its color shows, the solved row's hop
 const solved = gs => gs.marks.every(m => m === 'g');
 const rowsHtml = (list, fresh) => list.map((gs, r) => { const now = fresh && r === list.length - 1; return `<div class="wrow"><span class="wby ${gs.by}">${toon(gs.by)}</span>${gs.word.split('').map((ch, k) =>
   `<i class="wt ${gs.marks[k]}${now ? ' reveal' : ''}${now && solved(gs) ? ' wwin' : ''}"${now ? ` style="--k:${k}"` : ''}>${esc(ch)}</i>`).join('')}</div>`; }).join('');
@@ -62,7 +62,7 @@ function board(own, locked, a, view, race, extra, who) {
   const n = own.length, ownFresh = !!a;
   const dr = state.draft || '', tin = dr ? fxAt('wkey', dr) : null;
   const cur = Array.from({ length: 5 }, (_, k) => `<i class="wt${dr[k] ? ' typed' : ''}${tin != null && k === dr.length - 1 ? ' tin' : ''}"${tin != null && k === dr.length - 1 ? fxAttr(tin) : ''}>${esc(dr[k] || '')}</i>`).join('');
-  const best = bestOf(own), before = ownFresh ? bestOf(own.slice(0, -1)) : best;   // a key takes its new colour as the tile that gives it lands (.kc.kN: N the tile's place in the row)
+  const best = bestOf(own), before = ownFresh ? bestOf(own.slice(0, -1)) : best;   // a key takes its new color as the tile that gives it lands (.kc.kN: N the tile's place in the row)
   const last = ownFresh ? own[n - 1] : null, tileOf = k => (last ? last.word.split('').findIndex((ch, i) => ch === k && last.marks[i] === best[k]) : -1);
   const rows = rowsHtml(own, ownFresh);
   return `<div class="g-wordle${race ? ' race' : ''}">${extra.left || ''}<div class="wlist" id="wlist">${rows || (n ? '' : `<div class="empty">${view ? 'No guesses were made.' : 'No guesses yet'}</div>`)}${extra.ans || ''}</div>

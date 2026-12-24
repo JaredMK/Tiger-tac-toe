@@ -6,7 +6,7 @@ import { N, mv, state } from '../../ui/app.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 
 // Peg Drop: one board, drawn as an SVG (PK: its sizes, 100 across): the seven slots along the top (a chip in the mover's
-// colour waiting in every open one: a tap drops it; a used slot stands empty), six rows of pegs (round studs, the gold
+// color waiting in every open one: a tap drops it; a used slot stands empty), six rows of pegs (round studs, the gold
 // bonus peg with its points over it), and the seven bins along the bottom, each a pocket over a plate that carries its
 // points (shaded light to dark, 1 to 5). The chip falls from its slot and bounces peg to peg along the path the move was
 // given (the left or right at each peg is the server's; only the motion between is drawn here), every peg it touches
@@ -49,7 +49,7 @@ export function plinkoFrames(pl) {
   return out;
 }
 const CHIP_MARK = { X: '<path class="pkmk" d="M-1.9 -1.9L1.9 1.9M1.9 -1.9L-1.9 1.9"/>', O: '<circle class="pkmk" r="1.9"/>' };
-// A chip (its foot at 0,0): its shadow on the board, the disc in its player's colour with a lighter ring and their drawn mark, which turns with it (.pkroll).
+// A chip (its foot at 0,0): its shadow on the board, the disc in its player's color with a lighter ring and their drawn mark, which turns with it (.pkroll).
 const chipG = (p, roll) => `<ellipse class="pksh" cx=".9" cy="${n1(-PK.chip + 1.1)}" rx="${PK.chip}" ry="${PK.chip}"/><g class="pkroll"${roll ? ` style="${roll}"` : ''}><circle class="pkdisc" cy="${-PK.chip}" r="${PK.chip}"/><circle class="pkring" cy="${-PK.chip}" r="${n1(PK.chip - 1.25)}"/><g transform="translate(0 ${-PK.chip})">${CHIP_MARK[p] || ''}</g></g>`;
 const STAR = 'M0 -5 L1.4 -1.6 5 -1.5 2.2 .8 3.1 4.4 0 2.4 -3.1 4.4 -2.2 .8 -5 -1.5 -1.4 -1.6z';
 function plinkoTable(mini, a, o) {
@@ -83,7 +83,7 @@ function plinkoTable(mini, a, o) {
     chip = `<g class="pkchip ${by} drop" style="--path:${name};--d:${dur}ms;transform:translate(${end.x.toFixed(2)}px, ${end.y.toFixed(2)}px)">${chipG(by, `--path:${name}r;--d:${dur}ms;transform:rotate(${end.a.toFixed(1)}deg)`)}</g>`;   // (where it ends, without the motion)
     if (a.kind === 'claim' || a.kind === 'match') burst = `<g class="pkstars" style="--t:${inBin}ms" transform="translate(${n1(end.x)} ${n1(PK.floor - PK.chip)})"><circle class="aring" r="6"/>${[[-17, -15], [16, -17], [-24, -3], [24, -4], [-7, -24], [8, -25]].map(([dx, dy], k) => `<path class="star" d="${STAR}" style="--dx:${dx}px;--dy:${dy}px;--k:${k}"/>`).join('')}</g>`;   // the winning drop: a ring and stars from its bin
   } else if (l && o.view) chip = `<g class="pkchip ${l.by}" style="transform:translate(${n1(pkX(l.bin * 2))}px, ${PK.floor}px)">${chipG(l.by)}</g>`;   // (a square opened shows clear bins; a past game's view keeps its last chip)
-  // the slots: a button each over its place on the board; an open one holds a chip in the mover's colour (pressed, it lights its column), a used one is empty
+  // the slots: a button each over its place on the board; an open one holds a chip in the mover's color (pressed, it lights its column), a used one is empty
   const slots = o.view ? '' : `<div class="pslots" role="group" aria-label="Drop slots">${Array.from({ length: PLINKO.slots }, (_, k) => {
     const gone = pl && pl.slot === k, used = mini.used[k] || gone, back = pl && pl.reset && !gone;   // (all seven used: the others come back as the chip lands)
     return `<button class="${turn}${used ? ' used' : ''}" data-act="move" ${mv(k)}${o.locked || used ? ' disabled' : ''} aria-label="${used ? `Slot ${k + 1}: used` : `Drop from slot ${k + 1}`}"><i class="pkgh${back ? ' pkre' : ''}"${back ? ` style="--t:${inBin + k * 40}ms"` : ''} aria-hidden="true"></i></button>`; }).join('')}</div>`;

@@ -3,17 +3,17 @@ import { shuffle } from '../../core/random.js';
 import { RACE_V, raceDealt, raceSide } from '../../core/race.js';
 import { tune, tuneLive } from '../../core/tune.js';
 
-export const MM = { pegs: 4, colors: 6 };    // Codebreaker: a code of 4 pegs from 6 colours, no colour twice      // Hexapawn: X starts on the bottom row and moves up, O starts on the top row and moves down
-// Codebreaker: one hidden code shared by both players, 4 pegs from 6 colours, no colour twice (in the
-// code or in a guess). Feedback: a solid marker per peg right in colour and place, a hollow one per peg
-// right in colour but in the wrong place. Everything guessed stays on show; the exact code wins.
+export const MM = { pegs: 4, colors: 6 };    // Codebreaker: a code of 4 pegs from 6 colors, no color twice      // Hexapawn: X starts on the bottom row and moves up, O starts on the top row and moves down
+// Codebreaker: one hidden code shared by both players, 4 pegs from 6 colors, no color twice (in the
+// code or in a guess). Feedback: a solid marker per peg right in color and place, a hollow one per peg
+// right in color but in the wrong place. Everything guessed stays on show; the exact code wins.
 export function mmFeedback(guess, code) {
   let solid = 0, common = 0;
   for (let k = 0; k < MM.pegs; k++) { if (guess[k] === code[k]) solid++; if (code.includes(guess[k])) common++; }
   return { solid, hollow: common - solid };
 }
 export function mmValid(g, colors = MM.colors) { return Array.isArray(g) && g.length === MM.pegs && g.every(c => Number.isInteger(c) && c >= 0 && c < colors) && new Set(g).size === MM.pegs; }
-export let MM_ALL = null;                       // every possible code (6 x 5 x 4 x 3 = 360), built once (fewer colours, TUNE: their own list)
+export let MM_ALL = null;                       // every possible code (6 x 5 x 4 x 3 = 360), built once (fewer colors, TUNE: their own list)
 const MM_BY = {};
 export function mmAll(colors = MM.colors) {
   if (MM_BY[colors]) return MM_BY[colors];
@@ -27,8 +27,8 @@ export function mmAll(colors = MM.colors) {
   return (MM_BY[colors] = out);
 }
 export function mmCode(rng, colors = MM.colors) { const cols = shuffle(Array.from({ length: colors }, (_, c) => c), rng); return cols.slice(0, MM.pegs); }
-// Race mode (core/race.js, `rv: 2`): each player cracks a code of their own, dealt from the same colours by the same
-// rule (four different colours; every code as hard as any other), the two codes different (`mini.tg[p]`, the targets:
+// Race mode (core/race.js, `rv: 2`): each player cracks a code of their own, dealt from the same colors by the same
+// rule (four different colors; every code as hard as any other), the two codes different (`mini.tg[p]`, the targets:
 // secret until the square ends, as a Shared square's code is); each player's guesses and markers are their own
 // (`mini.side[p]`: { guesses }), open to both. No guess limit; the first to crack their own code takes the square.
 // Where p's guesses live: the square itself (Shared), or p's own side (Race; null for a side this copy has not got).
@@ -64,7 +64,7 @@ export function mmBestGuess(cand, colors = MM.colors) {
   return best.slice();
 }
 export function create(type, rng, opts) {
-  const colors = tuneLive(type).colors, code = mmCode(rng, colors);   // (the admin's settings: the colours to choose from, the mode)
+  const colors = tuneLive(type).colors, code = mmCode(rng, colors);   // (the admin's settings: the colors to choose from, the mode)
   if (raceDealt(type, opts)) {                                    // a race: a code each, the two different
     let other = mmCode(rng, colors);
     for (let k = 0; k < 40 && other.join() === code.join(); k++) other = mmCode(rng, colors);

@@ -7,9 +7,9 @@ import { arcTally, lateAt } from '../../ui/progress.js';
 import { other } from '../../core/util.js';
 
 // Sniff: a meadow of 7x7 cells and the dog, nothing else of the past: no trail stays in the shared game (its rule).
-// The dog's eight neighbours (inside the field, diagonals too) are the moves, each a lit tile in the mover's colour: a
+// The dog's eight neighbours (inside the field, diagonals too) are the moves, each a lit tile in the mover's color: a
 // tap trots the dog there (its legs going, two little bounds, its nose down sniffing as it arrives), its paw prints
-// in the walker's colour behind it; as it arrives its word lands ("Hotter!", "Colder!" or "Same") with a badge by the
+// in the walker's color behind it; as it arrives its word lands ("Hotter!", "Colder!" or "Same") with a badge by the
 // dog (a flame, a snowflake, a level sign), its nose glowing warm or cold, its tail wagging or its ears down. Once the
 // move is over the prints, the badge and the word are gone. Onto the treasure: it digs (the earth flying), the chest
 // comes up out of the hole and opens, the dog bounds back beside it.
@@ -35,7 +35,7 @@ const fieldCells = () => Array.from({ length: SNIFF.n * SNIFF.n }, (_, c) => { c
 // ----- a dog's trail -----
 // A paw print pointing along +x (a pad and three toes).
 const PAW = '<ellipse cx="-.8" cy="0" rx="1.5" ry="1.35"/><circle cx="1.35" cy="-1.55" r=".68"/><circle cx="2.15" cy="0" r=".7"/><circle cx="1.35" cy="1.55" r=".68"/>';
-// A dog's path: its paw prints in its owner's colour along every step (left, right, left of the line, pointing the way
+// A dog's path: its paw prints in its owner's color along every step (left, right, left of the line, pointing the way
 // it went), over a faint line from cell to cell with a small dot on every cell it has stood on. The step playing now
 // (fresh) leaves its prints one by one as the dog trots. off: a nudge to one side, so two paths along the same cells
 // both show.
@@ -56,7 +56,7 @@ function sniffPath(cells, p, fresh, off) {
   return `<g class="strail">${old}${step}${dots}${paws}</g>`;
 }
 // ----- the dog: an original little hound seen from the side (looking right; turned for the other way), a neckerchief in
-// its player's colour -----
+// its player's color -----
 const SNIFF_DOG = '<g class="sdg">'
   + '<g class="stail"><path class="sto" d="M-6.2 -.6 Q-9.8 -2 -9.2 -6.6"/><path class="sti" d="M-6.2 -.6 Q-9.8 -2 -9.2 -6.6"/></g>'
   + '<rect class="sleg far a" x="-5.7" y="2" width="2.3" height="5.4" rx="1.1"/><rect class="sleg far b" x="2.5" y="2" width="2.3" height="5.4" rx="1.1"/>'
@@ -80,10 +80,10 @@ const badgeAt = (c, r, t, face) => {                              // (over the d
 // The treasure found on cell c by a dog looking `face`: how far the dog bounds back and where the chest stands, in front
 // of its nose (at the field's side both are moved in, to keep inside it).
 const foundAt = (c, face) => { const x = sniffXY(c)[0], back = -5.5 * face, chest = 3 * face, lo = Math.min(x + back - 8.6, x + chest - 9.4), hi = Math.max(x + back + 8.6, x + chest + 9.4), sh = lo < 0 ? -lo : hi > SIZE ? SIZE - hi : 0; return { back: back + sh, chest: chest + sh }; };
-// A dog on its cell. o: p (its owner: 'X' | 'O' | null for the shared dog), tint (the neckerchief's colour: the owner's,
+// A dog on its cell. o: p (its owner: 'X' | 'O' | null for the shared dog), tint (the neckerchief's color: the owner's,
 // or the mover's for the shared dog), from (the cell it walks from, while its step plays), face, sc (its size), sh (a
 // nudge to one side: two dogs on one cell), fsh (the nudge it starts from), r (its last word: 'hot' | 'cold' | 'same' |
-// 'found'), late (the word lands as the dog arrives: timed from the move), ring (a disc of its owner's colour under it).
+// 'found'), late (the word lands as the dog arrives: timed from the move), ring (a disc of its owner's color under it).
 function dogAt(c, o) {
   const [x0, y0] = sniffXY(c), x = x0 + (o.sh || 0), y = y0, walk = o.from != null, [fx, fy] = walk ? sniffXY(o.from) : [x0, y0], sc = o.sc || 0.85;
   const back = o.r === 'found' ? foundAt(c, o.face).back : 0;     // (the treasure found: the dog bounds back, the chest in front of its nose)
@@ -99,7 +99,7 @@ function chestAt(c, face, late) {
   const spark = late ? [[-9, -9], [0, -13], [9, -9], [-12, -1], [12, -1], [-5, -12], [5, -12]].map(([ex, ey], k) => `<path class="sspk" style="--ex:${ex}px;--ey:${ey}px;--t:${t + 80 + k * 30}ms" d="M0 -2.2 L.6 -.6 L2.2 0 L.6 .6 L0 2.2 L-.6 .6 L-2.2 0 L-.6 -.6 Z"/>`).join('') : '';
   return `<g class="schestw" transform="translate(${fx1(cx + foundAt(c, f).chest)} ${cy + 1}) scale(${f} 1)"><ellipse ${lateAt('shole', late ? SNIFF.step + 140 : null, 'sholein')} cx="0" cy="5.6" rx="7.2" ry="2.6"/><g ${lateAt('schest', t, 'srise')}><path class="sglint" d="M0 -9 L1.6 -3 L8 -5 L3 -1 L9 3 L2 2 L0 8 L-2 2 L-9 3 L-3 -1 L-8 -5 L-1.6 -3 Z"/><rect x="-6" y="-2.6" width="12" height="8" rx="1.5" class="sbox"/><path class="sgold" d="M-4.8 -2.6 Q-3.2 -5 -1.6 -2.9 Q0 -5.6 1.8 -2.9 Q3.4 -4.8 4.8 -2.6 Z"/><rect x="-6" y="-.2" width="12" height="1.6" class="sstrap"/><rect x="-1.4" y="-.9" width="2.8" height="3.2" rx=".6" class="slock"/><g ${lateAt('slidw', late ? t + 160 : null, 'slidup')}><path d="M-6 -2.6 Q-6 -8.2 0 -8.2 Q6 -8.2 6 -2.6 Z" class="slid"/></g></g>${spark}</g>`;
 }
-// The cells the dog may step to: a lit tile each, ringed in the mover's colour, an arrow the way it goes.
+// The cells the dog may step to: a lit tile each, ringed in the mover's color, an arrow the way it goes.
 const movesAt = (c, p) => `<g class="smoves ${p}">${sniffDirs(c).map(d => { const to = sniffStep(c, d), [x, y] = sniffXY(to), ar = SNIFF_ANG[d];
   return `<g class="smove" data-act="move" ${mv(d)} role="button" tabindex="0" aria-label="Walk ${SNIFF_WAY[d]}"><rect x="${x - 10}" y="${y - 10}" width="20" height="20" class="shit"/><rect x="${x - 8.6}" y="${y - 8.6}" width="17.2" height="17.2" rx="4.2" class="sstep"/><path class="sarrow" transform="translate(${x} ${y}) rotate(${ar})" d="M0 -4.6 L4.1 .4 L1.5 .4 L1.5 4.4 L-1.5 4.4 L-1.5 .4 L-4.1 .4 Z"/></g>`; }).join('')}</g>`;
 const field = (inner, label) => `<svg class="sfield" viewBox="0 0 ${SIZE} ${SIZE}" ${label ? `role="group" aria-label="${label}"` : 'aria-hidden="true"'}>${fieldCells()}${inner}</svg>`;
@@ -153,8 +153,8 @@ function sniffTable(mini, a, o) {
     : `<p class="arcnote">${o.locked ? waitLine(turn) : ''}</p>`;
   return `<div class="g-arc"><div class="ctals">${tal('X')}${tal('O')}</div><div class="sniff">${field(`${paws}${moves}${found ? chest + dog : dog + chest}${badge}`, 'The field and the dog')}${res}</div></div>`;
 }
-// Super Chaos: a dog each (a disc of its owner's colour under it, its neckerchief theirs), both from the middle, and both
-// trails, each in its owner's colour (sniffPath). The lit tiles are round the mover's own dog; the step playing out walks
+// Super Chaos: a dog each (a disc of its owner's color under it, its neckerchief theirs), both from the middle, and both
+// trails, each in its owner's color (sniffPath). The lit tiles are round the mover's own dog; the step playing out walks
 // that dog and leaves its newest prints (both dogs at once at the round's end when both walked: a.scr.steps).
 // Two dogs on one cell stand side by side.
 const SNIFF_SC = 0.72;
@@ -162,7 +162,7 @@ function sniffScTable(mini, a, o) {
   const s = a && a.sniff ? a.sniff : null, jt = a && a.scr && a.scr.steps ? a.scr.steps : null, turn = o.turn, by = s ? a.by : null;
   const stepOf = p => (jt ? jt[p] || null : p === by ? s : null);
   const twin = mini.paths.X.length > 1 && mini.paths.O.length > 1;   // (both have walked: each path a little to its side)
-  const paws = ['X', 'O'].map(p => sniffPath(mini.paths[p], p, !!stepOf(p), twin ? (p === 'X' ? -1.2 : 1.2) : 0)).join('');   // each dog's whole trail in its own colour; the step playing now leaves its prints
+  const paws = ['X', 'O'].map(p => sniffPath(mini.paths[p], p, !!stepOf(p), twin ? (p === 'X' ? -1.2 : 1.2) : 0)).join('');   // each dog's whole trail in its own color; the step playing now leaves its prints
   const same = mini.dogs.X === mini.dogs.O;
   const fby = jt ? ['X', 'O'].find(p => jt[p] && jt[p].found) || null : s ? by : mini.last && mini.last.by, found = jt ? !!fby : s ? s.found : !!(mini.last && mini.last.found);
   const dog = p => {
@@ -186,7 +186,7 @@ function sniffScTable(mini, a, o) {
 const MINI_DOG = '<g class="tsd"><ellipse class="sear" cx="-6" cy="-1" rx="2.7" ry="4.8" transform="rotate(18 -6 -1)"/><ellipse class="sear" cx="6" cy="-1" rx="2.7" ry="4.8" transform="rotate(-18 6 -1)"/><circle r="6.6" class="shead"/><ellipse cx="0" cy="2.7" rx="3.6" ry="2.7" class="smuz"/><circle cx="-2.4" cy="-1.5" r="1" class="seye"/><circle cx="2.4" cy="-1.5" r="1" class="seye"/><ellipse cx="0" cy="1.7" rx="1.5" ry="1.05" class="snose"/></g>';
 const miniCells = () => `<rect class="tsnbg" x="1.5" y="1.5" width="${SIZE - 3}" height="${SIZE - 3}" rx="10"/>${Array.from({ length: SNIFF.n * SNIFF.n }, (_, c) => ((rowOf(c) + colOf(c)) % 2 ? `<rect class="tsnc" x="${colOf(c) * 20 + 2}" y="${rowOf(c) * 20 + 2}" width="16" height="16" rx="3"/>` : '')).join('')}`;
 const miniAt = (c, k, sh) => { const [x, y] = sniffXY(c), lim = v => Math.max(9 * k, Math.min(SIZE - 9 * k, v)); return [lim(x + (sh || 0)), lim(y)]; };   // (the head kept inside the field)
-// A race miniature's half: one player's little field, their path and their dog, the dog's ring the colour of their last word
+// A race miniature's half: one player's little field, their path and their dog, the dog's ring the color of their last word
 // (hotter orange, colder blue, the same grey; found: gold).
 function sniffMiniField(part, p) {
   if (!part) return `<svg class="tsniff tsn2" viewBox="0 0 ${SIZE} ${SIZE}" aria-hidden="true">${miniCells()}</svg>`;

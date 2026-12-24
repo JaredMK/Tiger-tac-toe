@@ -1,5 +1,5 @@
 // A 100 × 100 illustration inside the celebration's own SVG. A different silhouette
-// for each prize. Paper, copper and pink stand in for gold and rubies on the player-coloured board.
+// for each prize. Paper, copper and pink stand in for gold and rubies on the player-colored board.
 const ink = 'var(--line)', ivory = 'var(--panel)', white = 'var(--spot)', cream = 'var(--bg)',
   copper = 'var(--wood)', brown = 'var(--wood-2)', lilac = 'var(--purple)', blue = 'var(--felt-blue)',
   pink = 'var(--felt-pink)', green = 'var(--green)', mint = 'var(--felt-teal)', ice = 'var(--glass)', sea = 'var(--sea-2)';

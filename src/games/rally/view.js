@@ -3,7 +3,7 @@
 // still parts painted once into a kept layer (`circuitLayer`: mown grass, the road with its striped kerbs, the
 // chequered line, a pond, trees, a stand and tyre stacks, all placed from the circuit itself), and over it each
 // frame this lap's road already covered (from the line to where the car set off: `covered`, faint in the driver's
-// colour), the way driven so far as a faint line, the car's short streak and the car in the mover's colour, and the
+// color), the way driven so far as a faint line, the car's short streak and the car in the mover's color, and the
 // other player's car, faded and a little smaller, waiting where they got to (`rival`). Under it the steering wheel
 // (`.rrwheel`, an SVG turned by the frame loop; a mark at its top, a pointer over it). The car waits where this player
 // got to (rules.js rallyFrom: the line, or the place their last attempt left the road), in the middle of the road and
@@ -25,7 +25,7 @@ import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { flashAnimating, skipFlash } from '../../ui/turns.js';
@@ -182,7 +182,7 @@ function trace(c, pts, upto, tail, col) {
   for (let i = from; i + 3 < upto; i += 2) { c.globalAlpha = 0.55 * (i - from) / (upto - from); c.strokeStyle = col; c.lineWidth = 1.7; c.beginPath(); c.moveTo(pts[i], pts[i + 1]); c.lineTo(pts[i + 2], pts[i + 3]); c.stroke(); }
   c.globalAlpha = 1;
 }
-// This lap's road already covered: the centre line from the line to `upto` points round, faint in the driver's colour.
+// This lap's road already covered: the centre line from the line to `upto` points round, faint in the driver's color.
 function covered(c, tr, upto, col) {
   const end = Math.min(upto, tr.n - 1); if (!(end >= 2)) return;
   c.save(); c.globalAlpha = RRV.cover; c.strokeStyle = col; c.lineWidth = 1.5; c.lineJoin = c.lineCap = 'round';
@@ -221,7 +221,7 @@ function setWheel(fr) {
 const go = stage('canvas.rrcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
-  const P = runColours(), tr = src.tr, L = round.live && round.on(src.zoom) ? round.live : null, col = p => (p === 'O' ? P.O : P.X), cv = c.canvas;
+  const P = runColors(), tr = src.tr, L = round.live && round.on(src.zoom) ? round.live : null, col = p => (p === 'O' ? P.O : P.X), cv = c.canvas;
   c.clearRect(0, 0, W, H); c.drawImage(circuitLayer(tr, cv.width, cv.height, P), 0, 0, W, H);
   c.save(); c.scale(W / RALLY.W, H / RALLY.H);
   let more = false, wheel = 0;
@@ -276,7 +276,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   return `<div class="g-rr pc-${by}"><div class="ctals${c.laps > 5 ? ' two' : ''}">${tal('X')}${tal('O')}</div><div class="rrbox"><div class="rrfield${on ? ' live' : ''}"><canvas class="rrcv" aria-label="The circuit"></canvas></div></div>${line}<div class="rrstrip${on ? ' live' : ''}"><i class="rrptr" aria-hidden="true"></i><div class="rrwh"><div class="rrwheel" style="transform:rotate(${(wheelAt * RRV.lockDeg).toFixed(1)}deg)">${WHEEL}</div>${hub}</div></div></div>`;
 }
 // The miniature: the square's own circuit from above, tiny, with its line, and each player's car as a dot in their
-// colour where they got to on this lap (X to the left of the road's middle, O to the right, so two on one spot both
+// color where they got to on this lap (X to the left of the road's middle, O to the right, so two on one spot both
 // show), beside each player's laps as pips.
 export function miniature(mini, final) {
   const c = rallyCfg(mini), tr = rallyTrack(mini), q = v => Math.round(v * 10) / 10 + 0, S = rallyStart(tr);

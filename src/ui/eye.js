@@ -14,8 +14,8 @@
 // the key's, words(l, q) -> the result, draw(S) (below), peekSounds(q) / showSounds(q, l) -> [[name, ms, rate]], moved(v,
 // q) (this phone's guess moved: a sound of its own), icon: the miniature's picture, extra(S) (html beside the line) }.
 // draw(S): S = { c (the canvas, in the scene's units: 0-100 across, 0-60 down, more room round it as the box has:
-// x0, x1, y0, y1), P (the colours), q, ph ('idle' | 'look' | 'set' | 'show'), t (ms into it), v (the guess, null when
-// none), l (the attempt, in 'show'), by, col (the player's colour), mine, now }; true while something moves by itself.
+// x0, x1, y0, y1), P (the colors), q, ph ('idle' | 'look' | 'set' | 'show'), t (ms into it), v (the guess, null when
+// none), l (the attempt, in 'show'), by, col (the player's color), mine, now }; true while something moves by itself.
 import { underWay } from './underway.js';
 import { eyeBand, eyeCfg, eyePre, eyeWaits } from '../games/shared/eye.js';
 import { SND, ownPress } from '../audio/sound.js';
@@ -30,7 +30,7 @@ import { ownMove } from './haptics.js';
 import { pressTaken, pressTime, pressTook } from './press.js';
 import { lateAt } from './progress.js';
 import { render } from './render.js';
-import { runColours, runInputAt } from './runner.js';
+import { runColors, runInputAt } from './runner.js';
 import { stage } from './stage.js';
 import { thumbArt } from './thumbs.js';
 import { barRows, ptsTally } from './tok.js';
@@ -87,7 +87,7 @@ export function eyeView(spec) {
   }
   const go = stage('canvas.eycv.' + spec.cls, (c, W, H, now) => {
     const f = frame(now); if (!f) return false;
-    const P = runColours(), k = Math.min(W / SW, H / SH), ox = (W - SW * k) / 2, oy = H - SH * k;
+    const P = runColors(), k = Math.min(W / SW, H / SH), ox = (W - SW * k) / 2, oy = H - SH * k;
     c.save(); c.clearRect(0, 0, W, H); c.translate(ox, oy); c.scale(k, k);
     c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = Math.max(0.7, 2 / k); c.strokeStyle = P.ink;
     const S = { c, P, k, q: src.q, by: src.by, col: src.by === 'O' ? P.O : P.X, mine: src.mine, now, x0: -ox / k, x1: (W - ox) / k, y0: -oy / k, y1: SH, lw: c.lineWidth, reduced: REDUCED, b: eyeCfg(src.mini).b, ...f };

@@ -33,5 +33,5 @@ export function dieFace(n) {
 export const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>';
 
-// ---- the drawing: bold ink outlines, flat paper colours, nothing borrowed ----
+// ---- the drawing: bold ink outlines, flat paper colors, nothing borrowed ----
 export const hash01 = j => { const x = Math.sin(j * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

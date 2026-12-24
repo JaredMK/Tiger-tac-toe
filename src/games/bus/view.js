@@ -26,7 +26,7 @@ const BUS_BTN = {
   higher: SVG('<path d="M12 19.5v-14M5.5 11 12 4.5l6.5 6.5" stroke-width="3.6"/>'), lower: SVG('<path d="M12 4.5v14M5.5 13l6.5 6.5 6.5-6.5" stroke-width="3.6"/>'),
   inside: SVG(BARS(5.5, 18.5) + DOT(12)), outside: SVG(BARS(9, 15) + DOT(3.2) + DOT(20.8)),
 };
-// The bus that rides each player's route (their colour, an original drawing), and the flag at its end.
+// The bus that rides each player's route (their color, an original drawing), and the flag at its end.
 const BUS_ART = '<svg viewBox="0 0 30 18" aria-hidden="true"><rect class="bb" x="1.5" y="1.5" width="27" height="12" rx="3.2"/><path class="bw" d="M5 4.5h4.6v3.6H5zM11.6 4.5h4.6v3.6h-4.6zM18.2 4.5h6.3l1.4 3.6h-7.7z"/><circle class="bt" cx="8" cy="14.2" r="2.6"/><circle class="bt" cx="22" cy="14.2" r="2.6"/></svg>';
 const FLAG_ART = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 16.5V2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="ff" d="M4.6 2.6h10.2l-2.6 3.3 2.6 3.3H4.6z"/></svg>';
 const BUS_SAY = { red: 'Red', black: 'Black', higher: 'Higher', lower: 'Lower', inside: 'Inside', outside: 'Outside', S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
@@ -85,7 +85,7 @@ function busTable(mini, a, o) {
     drawn = `<span class="busdrawn${b.right ? ' right' : ' wrong'}" style="--t:${tm.mark}ms;--fl:${tm.fly}ms;--ld:${tm.land}ms"${fly}>${pcard(b.card, { slide: tm.pre, flip: tm.flip })}<b ${lateAt('busmark ' + (b.right ? 'ok' : 'no'), tm.mark)}>${b.right ? TICK : CROSS}</b></span>`;
     res = `<b ${lateAt('busres ' + (b.right ? 'ok' : 'no'), tm.mark)} role="status">${busResult(b, kept)}</b>`;
   }
-  // The question and its answers: the guess being played out (its answer lit in the guesser's colour),
+  // The question and its answers: the guess being played out (its answer lit in the guesser's color),
   // or the question for the player on the move.
   let ask = '';
   if ((b || !o.view) && r < BUS.rounds) {

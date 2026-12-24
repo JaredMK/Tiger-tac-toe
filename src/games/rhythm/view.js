@@ -1,5 +1,5 @@
 // Rhythm Tap: the screen, the miniature, the move's words and sounds, and this phone's round.
-// The stage is a canvas: three lanes in their own colours (never a player's), notes coming down them to the line near
+// The stage is a canvas: three lanes in their own colors (never a player's), notes coming down them to the line near
 // the foot, a pad under each lane. This phone's round is live from Go (ui/round.js): a kick on every beat and a tick
 // between (synthesised, scheduled a little ahead from the round's own clock: no recorded music), two beats counted in,
 // then the notes; a tap on a lane plays the note at the line in that lane, each with its own pitch, so a round played
@@ -13,7 +13,7 @@ import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { lateAt } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -79,8 +79,8 @@ function hook() {
 export const actions = { 'rt-go': () => { ownPress(); if (!round.live) round.start(); } };
 
 // ---- the drawing ----
-// The stage is flat and light, from the page's tokens (runColours): paper, lanes of pale glass between ink lines, each
-// lane's pad and notes in its own colour (sea, green, purple: never a player's) with an ink outline; no glow or gloss.
+// The stage is flat and light, from the page's tokens (runColors): paper, lanes of pale glass between ink lines, each
+// lane's pad and notes in its own color (sea, green, purple: never a player's) with an ink outline; no glow or gloss.
 function lanes(c, W, H, u, P, press, now) {
   c.fillStyle = P.paper; c.fillRect(0, 0, W, H);
   for (let k = 0; k < RHYTHM.lanes; k++) {
@@ -104,11 +104,11 @@ function gem(c, u, lane, y, P, alpha, glow) {
 function word(c, u, x, y, txt, fill, P, size, alpha) {
   c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.font = `400 ${Math.round(size * 0.82 * u)}px 'Luckiest Guy', 'Bangers', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.8 * u; c.strokeStyle = P.ink; c.fillStyle = fill; c.strokeText(txt, x * u, y * u); c.fillText(txt, x * u, y * u); c.restore();
 }
-const jcol = (P, j) => (j === 'perfect' ? P.green : j === 'good' ? P.paper : P.stone), JWORD = { perfect: 'PERFECT', good: 'GOOD', miss: 'MISS' };   // good news green, bad news stone: never a player's colour
+const jcol = (P, j) => (j === 'perfect' ? P.green : j === 'good' ? P.paper : P.stone), JWORD = { perfect: 'PERFECT', good: 'GOOD', miss: 'MISS' };   // good news green, bad news stone: never a player's color
 const go = stage('canvas.rtcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
-  const P = runColours(), u = W / GEO.w, L = round.live && round.on(src.zoom) ? round.live : null;
+  const P = runColors(), u = W / GEO.w, L = round.live && round.on(src.zoom) ? round.live : null;
   c.clearRect(0, 0, W, H);
   if (L) {
     const ms = now - L.t0, T = L.c.secs * 1000;

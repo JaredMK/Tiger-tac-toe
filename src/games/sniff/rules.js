@@ -153,7 +153,7 @@ export function sniffUpgrade(mini) {
 }
 // Super Chaos: one field and one treasure (never in the middle cell), but a dog each, both starting in the
 // middle. A move walks your own dog one step: hotter, colder or the same by your own dog's distance. Both dogs
-// and their paths stay on the board, each in its owner's colour. The first dog onto the treasure wins the
+// and their paths stay on the board, each in its owner's color. The first dog onto the treasure wins the
 // square; both in the same round reset it. Each player's dog, path and last few steps (trails: what the
 // computer remembers) are their own (core/chaos.js merges them player by player).
 export const SNIFF_MID = Math.floor(SNIFF.n * SNIFF.n / 2);

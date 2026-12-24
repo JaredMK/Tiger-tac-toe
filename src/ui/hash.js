@@ -16,7 +16,7 @@ export function hashD(size = 300) {
   return HASH.map(([a, b, c, d]) => `M${f(a[0] * k)} ${f(a[1] * k)}C${[b, c, d].map(p => `${f(p[0] * k)} ${f(p[1] * k)}`).join(' ')}`).join('');
 }
 // The # as inline SVG over its box (a board's own child, absolutely placed by its class). `width`: the stroke in
-// viewBox units (the box is 300 across), coloured by currentColor.
+// viewBox units (the box is 300 across), colored by currentColor.
 export function hashSvg(cls, width = 8) {
   return `<svg class="${cls}" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${hashD()}" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }

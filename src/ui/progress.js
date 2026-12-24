@@ -12,7 +12,7 @@ export const miniGuesses = (mini, left) => `<span class="tguesses">${['X', 'O'].
 // A tally's gauge (December 2026: Risky Rolls' behaviour for every game with a score gauge): the banked fill, `now` of
 // `goal` (from `was`, eased over `ms` at `at` when it has just changed), solid as points are secured; and, for points
 // that can still be lost (a push-your-luck pot, a hand or a word not yet played), a PENDING segment beyond it, striped in
-// the player's colour: `pend` of the goal from `pendFrom`, growing from `pendWas` at `pendAt` (fate 'grow'), shrinking
+// the player's color: `pend` of the goal from `pendFrom`, growing from `pendWas` at `pendAt` (fate 'grow'), shrinking
 // away on a bust (fate 'lost') or fading as the fill takes it on a bank (fate 'bank'); none for a steady one: it just stands.
 // The `.wbar` of Risky Spins, Peg Drop and Apple Pick, which this extends.
 export function gaugeBar(o) {
@@ -31,7 +31,7 @@ export const miniFill = (now, goal, pend, attrs = '') => {
 };
 export const pips = (p, n, goal, fresh, t) => `<span class="pips" aria-label="${n} of ${goal}">${Array.from({ length: goal }, (_, k) => `<i ${lateAt(k < n ? 'on' : '', fresh && k === n - 1 ? t : null, 'fillin')}></i>`).join('')}</span>`;
 // Takeover: the 5x5 board; a tap on an empty cell is the move. The cell pops in, then the cells around it
-// turn over to the mover's colour, one after the other.
+// turn over to the mover's color, one after the other.
 // A bar chart: segments [{ cls, n, n0, label }] across a whole of `total`. With a move (t: ms into it) each
 // segment grows or shrinks from n0 to n, and its number turns over, at t. Always one height: nothing moves.
 export function sbar(segs, total, t, bare) {                         // bare: no numbers in the segments

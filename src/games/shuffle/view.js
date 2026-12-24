@@ -15,7 +15,7 @@ import { flickPad } from '../../ui/flick.js';
 import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { lateAt } from '../../ui/progress.js';
-import { runColours } from '../../ui/runner.js';
+import { runColors } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -78,7 +78,7 @@ const hook = flickPad('.sbfield.live', fl => {
   ownPress(); SND.play('mbFlick', { rate: 0.8 + m.p * 0.3 }); haptic('tap');
   attemptMove(m); go();
 }, d => { drag = d && src && src.mine ? d : null; go(); });
-// The zones' colours are the page's tokens (sky blue, green, purple: never near a player's red or yellow), flat on a flat wood lane.
+// The zones' colors are the page's tokens (sky blue, green, purple: never near a player's red or yellow), flat on a flat wood lane.
 const zcol = (P, z) => [P.sky, P.green, P.purple][z];
 const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 function puck(c, u, X, Y, x, y, col, P, k) {                       // k: 1 on the lane .. 0 gone (dropping away)
@@ -91,7 +91,7 @@ function puck(c, u, X, Y, x, y, col, P, k) {                       // k: 1 on th
 }
 const go = stage('canvas.sbcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, by } = src, P = runColours(), u = W / VIEW.w, cfg = shufCfg(mini), X = x => (x - VIEW.x0) * u, Y = y => (VIEW.y0 + VIEW.h - 2 - y) * u, col = q => (q === 'O' ? P.O : P.X);
+  const { mini, a, by } = src, P = runColors(), u = W / VIEW.w, cfg = shufCfg(mini), X = x => (x - VIEW.x0) * u, Y = y => (VIEW.y0 + VIEW.h - 2 - y) * u, col = q => (q === 'O' ? P.O : P.X);
   const lane = mixHex(P.wood, P.paper, 0.4);
   c.clearRect(0, 0, W, H); c.fillStyle = P.wall; c.fillRect(0, 0, W, H);
   c.fillStyle = mixHex(P.wall, P.ink, 0.55); c.fillRect(X(-4), Y(SHUF.len), 4 * u, Y(VIEW.y0) - Y(SHUF.len)); c.fillRect(X(SHUF.w), Y(SHUF.len), 4 * u, Y(VIEW.y0) - Y(SHUF.len));

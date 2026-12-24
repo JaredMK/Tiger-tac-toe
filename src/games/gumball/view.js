@@ -1,13 +1,13 @@
 // Gumball Guess: the screen, the miniature, the move's words and sounds.
 // One drawing (an SVG, 220 by 196): the machine on the left (a glass globe with every gumball left in it, each at its
 // own spot, gumSpots; a cap, a red body with the coin slot, the crank and the chute, a foot with a tray) and the kid on
-// the right, their shirt in the colour of whoever is guessing. Under it the reserved result line and the colour chips:
-// a chip a colour of the mix, its gumball (each colour has its own shape on it, so no colour is told by hue alone) and
+// the right, their shirt in the color of whoever is guessing. Under it the reserved result line and the color chips:
+// a chip a color of the mix, its gumball (each color has its own shape on it, so no color is told by hue alone) and
 // how many are left; a tap on a chip is the guess.
 // A guess plays from the move's flash alone (rules.js GUMT, mirrored by the stylesheet's [gumball] block through the
 // --coin, --crank ... variables on the game): the quarter drops into the slot, the crank turns once while the pile
 // shakes, the drawn gumball sinks out of the globe and those above it settle a place down, it rolls out of the chute
-// into the tray; right: the kid hops with both arms up, chews, blows a bubble in the gumball's colour that pops;
+// into the tray; right: the kid hops with both arms up, chews, blows a bubble in the gumball's color that pops;
 // wrong: a shrug. The chip's count and the guesser's pip change as the gumball lands in the tray.
 // The miniature: the machine with the gumballs left in its globe, beside each player's right guesses as pips.
 import { GUMT, GUM_COLORS, gumCfg, gumLeft } from './rules.js';
@@ -39,7 +39,7 @@ export function gumSpots(n) {
   out = out || { r: 4, at: Array.from({ length: n }, () => [0, 0]) };
   SPOTS.set(n, out); return out;
 }
-// Each colour's own shape, drawn on its gumball (about a gumball of radius 1).
+// Each color's own shape, drawn on its gumball (about a gumball of radius 1).
 const SHAPE = [
   '<path d="M0 .52C-.75 .02 -.62 -.5 -.3 -.5 -.1 -.5 0 -.34 0 -.26 0 -.34 .1 -.5 .3 -.5 .62 -.5 .75 .02 0 .52z"/>',                                  // pink: a heart
   '<path d="M0 -.6L.17 -.2 .6 -.17 .27 .1 .37 .52 0 .29 -.37 .52 -.27 .1 -.6 -.17 -.17 -.2z"/>',                                                    // blue: a star
@@ -47,7 +47,7 @@ const SHAPE = [
   '<rect x="-.4" y="-.4" width=".8" height=".8" rx=".08"/>',                                                                                        // purple: a square
   '<circle r=".3" fill="none" stroke-width=".22"/>',                                                                                                // white: a ring
 ];
-// A gumball of radius r about 0,0: its colour, its shape, a glint.
+// A gumball of radius r about 0,0: its color, its shape, a glint.
 export const gumBall = (c, r, cls) => `<g class="gumb gc${c}${cls ? ' ' + cls : ''}"><circle class="gumbc" r="${f1(r)}"/><g class="gumsh" transform="scale(${f1(r)})">${SHAPE[c]}</g><path class="gumgl" d="M${f1(-r * 0.62)} ${f1(-r * 0.2)}a${f1(r * 0.66)} ${f1(r * 0.66)} 0 0 1 ${f1(r * 0.42)} ${f1(-r * 0.42)}"/></g>`;
 const at = (x, y, inner) => `<g transform="translate(${x} ${y})">${inner}</g>`;
 // The kid (about their feet's middle at 0,0 ... the head at y 100 in the drawing): legs, shirt, arms on their
@@ -106,7 +106,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const vars = `--coin:${GUMT.coin}ms;--crank:${GUMT.crank}ms;--turn:${GUMT.out - GUMT.crank}ms;--out:${GUMT.out}ms;--rolls:${GUMT.tray - GUMT.out}ms;--tray:${GUMT.tray}ms;--cheer:${GUMT.cheer}ms;--chew:${GUMT.chew}ms;--blow:${GUMT.blow}ms;--pop:${GUMT.pop}ms;--shrug:${GUMT.shrug}ms;--fill:${GUMT.fill}ms`;
   return `<div class="g-gum pc-${by}" style="${vars}"><div class="ctals">${tally('X')}${tally('O')}</div><div class="gumscene">${scene(mini, s, by)}</div>${line}${chips}</div>`;
 }
-// The miniature: the machine (its globe with the gumballs left as dots in their colours, the red body) beside each
+// The miniature: the machine (its globe with the gumballs left as dots in their colors, the red body) beside each
 // player's right guesses as pips.
 export function miniature(mini, final) {
   const c = gumCfg(mini), sp = gumSpots(Math.max(c.n, mini.balls.length)), k = 0.42;

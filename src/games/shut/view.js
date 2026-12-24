@@ -9,9 +9,9 @@ import { render } from '../../ui/render.js';
 import { markSvgG } from '../../ui/thumbs.js';
 
 // One wooden box for the two players: X's rail of tiles along its top, O's along its bottom (each with its owner's
-// plate and colour, the one on the move lit, the other dimmed), the felt between them where the dice are thrown. A
+// plate and color, the one on the move lit, the other dimmed), the felt between them where the dice are thrown. A
 // tile stands on its hinge (its number facing the player) or lies shut in front of it (its back, in its owner's
-// colour; its number stays engraved behind). Roll throws the dice onto the felt (the shared 3-D die): they land, the
+// color; its number stays engraved behind). Roll throws the dice onto the felt (the shared 3-D die): they land, the
 // total pops beside them with a pip for each point, and the open tiles that can still make it light up while the
 // others dim. A tap picks a tile (its pips fill; the move goes in the moment the picks add up to the roll, so a pick
 // never needs a second button): the tiles then fall shut one after the other, a clack each. No tiles make the roll:
@@ -84,7 +84,7 @@ function shutTable(mini, a, o) {
   return `<div class="g-arc shut"><div class="ctals">${tal('X')}${tal('O')}</div><div class="shxbody"><div class="shxbox pc-${now || turn}">${R('X')}${felt}${R('O')}</div>${line}</div>${btn}</div>`;
 }
 // The miniature: both rails drawn as they stand (a wooden rail each, its owner's drawn mark at the left; a tile still
-// up a tall light tile, a tile shut a low slab in its owner's colour in front of its dark place).
+// up a tall light tile, a tile shut a low slab in its owner's color in front of its dark place).
 export function miniature(mini, final) {
   const n = shutN(mini), W = 100, tw = (W - 21) / n;
   const tray = (p, y) => `<g class="tshb ${p}"><rect class="tshw" x="15" y="${y}" width="${W - 15}" height="28" rx="4"/>${mini.up[p].map((u, k) => {

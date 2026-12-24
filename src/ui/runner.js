@@ -222,9 +222,9 @@ function runPointerUp(e) {
   if (runLane(rd.sim, e.clientX < box.left + box.width / 2 ? -1 : 1)) { SND.play('skid'); haptic('tap'); }
 }
 
-// ---- the drawing: the game's own look (bold ink outlines, flat paper colours), nothing borrowed ----
+// ---- the drawing: the game's own look (bold ink outlines, flat paper colors), nothing borrowed ----
 let runPal = null;
-export function runColours() {
+export function runColors() {
   if (runPal) return runPal;
   const cs = getComputedStyle(document.documentElement), v = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
   runPal = { ink: v('--ink', '#161210'), paper: v('--paper', '#fff8e8'), X: v('--x', '#e5432a'), O: v('--o', '#f6c21b'), green: v('--green', '#4e9d3a'), sky: v('--sky', '#58a8cf'),
@@ -250,14 +250,14 @@ function runFrameDraw(cv, sim, rd, now, bar) {   // bar: a run under way or repl
   const view = viewOf(sim.type);
   (sim.type === 'dash' ? view.drawDash : sim.type === 'flap' ? view.drawFlap : sim.type === 'chopper' ? view.drawCave : view.drawLane)(c, W, H, sim, rd, now);
   c.restore();
-  runOverlay(c, W, H, sim, rd, now, runColours());
-  if (rd && rd.phase === 'run' && now - rd.at < 700) banner(c, W, H, 'GO!', rd, now, runColours(), 0.42, (now - rd.at - 580) / 120);   // the count's last word, as the run starts
+  runOverlay(c, W, H, sim, rd, now, runColors());
+  if (rd && rd.phase === 'run' && now - rd.at < 700) banner(c, W, H, 'GO!', rd, now, runColors(), 0.42, (now - rd.at - 580) / 120);   // the count's last word, as the run starts
   if (bar) drawTimeBar(c, W, H, 1 - sim.t / runLimit(sim.cfg, sim.type));
 }
 export const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
 export const outlined = (c, fill, ink, w) => { c.fillStyle = fill; c.fill(); c.lineWidth = w || 2.5; c.strokeStyle = ink; c.stroke(); };
-// Two colours mixed on a canvas (the stylesheet's color-mix for a scene drawn in the art tokens): t of b in a, both
-// '#rgb' or '#rrggbb' (a token's value: runColours); anything else: a as it is.
+// Two colors mixed on a canvas (the stylesheet's color-mix for a scene drawn in the art tokens): t of b in a, both
+// '#rgb' or '#rrggbb' (a token's value: runColors); anything else: a as it is.
 const hex3 = h => { const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return null; const v = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]; return [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16)); };
 export function mixCol(a, b, t) {
   const A = hex3(a), B = hex3(b);
@@ -271,7 +271,7 @@ export function mixCol(a, b, t) {
 export function drawTimeBar(c, W, H, left, P) {
   const f = Math.max(0, Math.min(1, left)), h = Math.max(5, Math.round(Math.min(W, H) * 0.016)), m = Math.max(4, h), w = W - 2 * m;
   if (w < 20) return;
-  P = P || runColours();
+  P = P || runColors();
   c.save();
   c.fillStyle = 'rgba(22, 18, 16, .28)'; c.beginPath(); c.roundRect(m, m, w, h, h / 2); c.fill();
   if (f > 0) { c.fillStyle = f <= 0.25 ? '#e0434f' : f <= 0.5 ? '#f0a020' : '#3aa35a'; c.beginPath(); c.roundRect(m, m, Math.max(h, w * f), h, h / 2); c.fill(); }
@@ -280,7 +280,7 @@ export function drawTimeBar(c, W, H, left, P) {
 }
 // The miniature (November 2026's polish): a small picture of the game (its scene with its runner in it: the Dasher over a
 // rock, the road and its cars from behind, the bird between the posts, the chopper in the cave; the runner in paper,
-// neither player's colour), and under it a bar for each player filling towards the finish in their colour, their drawn
+// neither player's color), and under it a bar for each player filling towards the finish in their color, their drawn
 // mark beside it: the picture and the progress each in their own room, nothing over anything.
 const miniCar = (x, y, cls) => `<g class="${cls}" transform="translate(${x} ${y}) scale(1.25)"><rect class="rmwh" x="-7.6" y="2.2" width="2.6" height="3.4" rx=".8"/><rect class="rmwh" x="5" y="2.2" width="2.6" height="3.4" rx=".8"/><rect x="-5.2" y="-5" width="10.4" height="6.5" rx="2.2"/><rect class="rmwin" x="-3.8" y="-3.2" width="7.6" height="2.7" rx=".9"/><rect x="-7" y="-.8" width="14" height="5.4" rx="1.8"/></g>`;
 export const RUN_SCENES = {

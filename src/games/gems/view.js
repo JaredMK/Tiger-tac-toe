@@ -1,7 +1,7 @@
 // Gem Swap: the screen, the miniature, the move's words and sounds, and the picking and dragging of gems.
 // The board is a tray of gems, one button a cell, sized from the room it has. Six original gems, each its own SHAPE as
-// well as its own colour (a round one, a square-cut one, a triangle, a hexagon, a star and a teardrop: never told apart
-// by colour alone, and none in a player's red or yellow). A tap picks a gem (a ring in the mover's colour), a tap on a
+// well as its own color (a round one, a square-cut one, a triangle, a hexagon, a star and a teardrop: never told apart
+// by color alone, and none in a player's red or yellow). A tap picks a gem (a ring in the mover's color), a tap on a
 // neighbour swaps the two; a drag from a gem towards a neighbour swaps at once. A swap that makes no line is not sent:
 // the two gems nudge towards each other and come back with a soft "no".
 // A move plays from the move itself (its flash), for everyone: the two gems change places (GEMS.swap), then each step
@@ -26,7 +26,7 @@ export const ownLine = true;
 export const replay = { synth: () => [] };                         // a pick is never sent: the swap plays from the move, for everyone
 export const hold = f => (f.kind === 'again' ? 0 : null);         // a swap that keeps the turn ("Go again" on): on to the next the moment it has played
 export const GEMSV = { drag: 0.38, nudge: 240 };                   // a drag this share of a cell swaps; the nudge of a swap refused (ms)
-// The gems (40 by 40): the cut stone's outline, its table (the lighter facet), its colours, and its name for a screen reader.
+// The gems (40 by 40): the cut stone's outline, its table (the lighter facet), its colors, and its name for a screen reader.
 const KINDS = [
   { name: 'round blue gem', o: 'M5.5 20a14.5 14.5 0 1 0 29 0a14.5 14.5 0 1 0-29 0z', i: 'M11.5 20a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0z', c: '#3f8ff0', l: '#a9d0ff' },
   { name: 'square green gem', o: 'M11 5.5h18l5.5 5.5v18l-5.5 5.5H11L5.500 29V11z', i: 'M12.5 12.5h15v15h-15z', c: '#3fbf62', l: '#a8ecb6' },
@@ -161,7 +161,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 }
 // The line under the game's name while a big swap keeps the turn ("Go again on success" on: ui/mini.js heldSub).
 export function heldSub(mini, turn, f, a) { return f ? '' : `<b class="${turn}">${N(turn)}</b> burst a big bunch · goes again`; }
-// The miniature: the tray of gems as it stands (each a small shape in its colour), beside each player's points as a bar.
+// The miniature: the tray of gems as it stands (each a small shape in its color), beside each player's points as a bar.
 const q = v => +v.toFixed(1);
 const MINI = [
   (x, y) => `<circle cx="${x}" cy="${y}" r="3.7"/>`,

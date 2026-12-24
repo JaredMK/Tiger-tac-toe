@@ -10,13 +10,13 @@ import { markSvgG } from '../../ui/thumbs.js';
 // move being shown): a tub of water with its rim, the ducks drifting and bobbing about it on endless loops, each over
 // its shadow on the water (real time: the swimmers' layer, .dukswim, carries the screen's own event, so a move starting
 // or ending never jolts them); a tap on a duck is the move. Everything of a move hangs in the layer over the water
-// (.dukair) and is timed by the move (.dukmv): the rod's tip comes in over the duck in the mover's colour and the hook
+// (.dukair) and is timed by the move (.dukmv): the rod's tip comes in over the duck in the mover's color and the hook
 // runs down its line to the duck's ring (`reach`), lifts it out, swinging, the water rippling and dripping (`lift`),
 // and turns it over to show its bottom (`show`: a number 1 to 5, or a boot), which pops; the catch flies from it down
 // to the row of catches and the total counts on. A pond fished empty fills again: the new ducks float in. Everything
 // of a move comes from its flash, never from the square's last. The values of the ducks still swimming are never in
 // the page (the server keeps them): only the hooked duck's, from its move. The rings on the ducks' heads take the
-// colour of whoever is fishing (.g-duk.pc-X / .pc-O).
+// color of whoever is fishing (.g-duk.pc-X / .pc-O).
 // Each slot's home in the pond (x, y in %: three staggered rows of four) and its drift (a loop of its own length).
 const HOME = Array.from({ length: 12 }, (_, i) => { const r = Math.floor(i / 4), c = i % 4; return [13 + c * 22 + (r % 2) * 11, 26 + r * 26]; });
 const drift = i => `--dd:${(5.2 + ((i * 7) % 5) * 0.55).toFixed(2)}s;--dl:-${((i * 1.37) % 5).toFixed(2)}s;--bd:${(1.6 + ((i * 3) % 4) * 0.2).toFixed(2)}s`;
@@ -49,7 +49,7 @@ function pondView(mini, a, o) {
   } else {
     ducks = left.map(i => (can ? `<button class="dukd" style="${at(HOME[i])};${drift(i)}" data-act="move" ${mv(i)} aria-label="Duck ${i + 1}">${swim(i)}</button>` : duck(i, '', swim(i)))).join('');
   }
-  // the catch so far (the latest few): the shared pond's hooks in their hooker's colour; on a square from before, this
+  // the catch so far (the latest few): the shared pond's hooks in their hooker's color; on a square from before, this
   // pond's owner's; the newest flying down from the duck once its bottom has shown (a refilled pond's list starts again:
   // the move's own value is added)
   let got, who;

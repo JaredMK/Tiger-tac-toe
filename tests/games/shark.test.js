@@ -28,7 +28,7 @@ test('shark: Admin only, skill, a race, real time, a 60 s turn, 1.44.0; its sett
   for (const f of ['rules.js', 'ai.js', 'meta.js', 'view.js']) assert.ok(!/hungry/i.test(fs.readFileSync(path.join(__dirname, '../../src/games/shark', f), 'utf8')), f);
   const m = mini(1); assert.deepEqual(m.ate, { X: 0, O: 0 }); assert.deepEqual(m.n, { X: 0, O: 0 }); assert.equal(m.final, null);
 });
-test('shark: a round\'s start: the player\'s balls left and the other colour\'s, in the pond, away from the shark, moving; the same for both players in number', () => {
+test('shark: a round\'s start: the player\'s balls left and the other color\'s, in the pond, away from the shark, moving; the same for both players in number', () => {
   for (let s = 0; s < 40; s++) {
     const m = mini(s);
     for (const p of ['X', 'O']) {
@@ -63,7 +63,7 @@ test('shark: the balls bounce off the banks and never leave the pond; the shark 
   assert.ok(Math.abs(sim.hv * R.SHK.hz / Q - 28) < 1, 'the setting, in units a second');
   assert.equal(R.sharkCell(-5, 500), 110 * 101, 'a finger off the pond is held to its edge'); assert.equal(R.sharkCell(100, 0), 100);
 });
-test('shark: its own colour is eaten for good; the other colour never ends the round: one of its own swims back out (the default) and it is stunned', () => {
+test('shark: its own color is eaten for good; the other color never ends the round: one of its own swims back out (the default) and it is stunned', () => {
   const m = mini(3), sim = quiet(m, 'X'), own = sim.balls.find(b => b.k === 0), haz = sim.balls.find(b => b.k === 1);
   own.x = sim.hx + sim.R - 10; own.y = sim.hy;                     // just inside the mouth's reach
   R.sharkStep(sim, null);
@@ -72,9 +72,9 @@ test('shark: its own colour is eaten for good; the other colour never ends the r
   R.sharkStep(sim, null); assert.equal(far.on, true, 'just out of reach: not eaten'); assert.deepEqual(sim.ev, []);
   haz.x = sim.hx; haz.y = sim.hy - sim.R + 10; haz.vx = 30; haz.vy = 0;
   R.sharkStep(sim, null);
-  assert.deepEqual([sim.end, sim.ate, sim.bites, sim.spat, sim.balls.length], [null, 0, 1, 1, 29], 'the round goes on; one of its own is back in the sea'); assert.equal(haz.on, true, 'the other colour stays in the sea');
+  assert.deepEqual([sim.end, sim.ate, sim.bites, sim.spat, sim.balls.length], [null, 0, 1, 1, 29], 'the round goes on; one of its own is back in the sea'); assert.equal(haz.on, true, 'the other color stays in the sea');
   assert.deepEqual(sim.ev.map(e => e[0]), ['bite', 'spit']); assert.ok(sim.stun > 0);
-  const back = sim.balls[28]; assert.deepEqual([back.k, back.on, back.safe], [0, true, true], 'the fish coughed out is its own colour, and not eaten again at once');
+  const back = sim.balls[28]; assert.deepEqual([back.k, back.on, back.safe], [0, true, true], 'the fish coughed out is its own color, and not eaten again at once');
   R.sharkStep(sim, null); assert.deepEqual([sim.bites, sim.end], [1, null], 'the fish just bitten is not bitten again while it is still at the mouth');
   assert.ok(!R.SHK_ENDS.includes('bite'), 'no round ends on a wrong bite');
 });
@@ -115,7 +115,7 @@ test('shark: the same inputs give the same round (the phone, the server, a repla
   const left = E.applyMove(m, 'X', { log: '', steps: 5, end: 'stop', got: 0 }, E.makeRng('a')); assert.deepEqual([left.ok, left.outcome, left.note], [true, 'continue', 'none'], 'a round left at once: nothing eaten, the turn passes');
   assert.equal(m.n.X, 1);
 });
-test('shark: what is eaten stays eaten: the next round has that many fewer; the other colour\'s count stays (a pond each)', () => {
+test('shark: what is eaten stays eaten: the next round has that many fewer; the other color\'s count stays (a pond each)', () => {
   const m = mini(11); let total = 0;
   for (let k = 0; k < 4 && total < 16; k++) {
     const r = go(m, 'X', 'k' + k), res = E.applyMove(m, 'X', r.move, E.makeRng('a'));
@@ -126,7 +126,7 @@ test('shark: what is eaten stays eaten: the next round has that many fewer; the 
   }
   assert.ok(total > 0); assert.equal(m.ate.O, 0);
 });
-test('shark: first to eat all of their own takes the square; one shared pond: the other colour is what the other player has left', () => {
+test('shark: first to eat all of their own takes the square; one shared pond: the other color is what the other player has left', () => {
   const m = mini(21, { balls: 3, hazards: 0 }), r = go(m, 'X', 1), res = E.applyMove(m, 'X', r.move, E.makeRng('a'));
   assert.deepEqual([r.move.end, res.outcome, res.note, m.ate.X], ['won', 'win', 'won', 3]);
   const sh = mini(22, { boards: 'shared', balls: 6 });

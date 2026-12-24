@@ -9,12 +9,12 @@
 // element moved by Web Animations through the places' measured middles (`carry`), timed by the move's own event (the
 // square's .gwrap is its host: ui/fx.js anchorFx keeps it there through a redraw). A drop is a marble's click on the
 // others, its pitch a little different each time.
-// The end by an empty side (`v: 2`): once the move's own sowing has played, a second hand, in the colour of the side
+// The end by an empty side (`v: 2`): once the move's own sowing has played, a second hand, in the color of the side
 // whose seeds are left, comes for them and scoops its pits one by one along that side (MANC.sweep each, their
 // pebbles and numbers gone as it takes them), carries them into that side's bank and pours them in (MANC.pour, with
 // the clicks); then both banks count up from 0 to their totals at one pace (the higher over MANC.count, each number
 // ticking), and the verdict lands in the reserved line (MANC.say after): the winner and the count, or a level count's
-// draw, the winner's bank ringed in its colour. All from the move's flash (rules.js mancTimes), the same live, in a
+// draw, the winner's bank ringed in its color. All from the move's flash (rules.js mancTimes), the same live, in a
 // replay and for the computer's move; with reduced motion the board shows the end at once (no hand), the totals and
 // the verdict.
 import { MANC, mancCfg, mancMoves, mancTimes } from './rules.js';

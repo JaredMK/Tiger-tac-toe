@@ -2,7 +2,7 @@
 // Simulations: Paint Mix. Slow, so never part of npm test:
 // npm run sim -- paintmix
 // The computer against itself on tests/sim/duel.js (the targets: a median of 3 to 6 turns each, the first mover 45 to
-// 60% of the decided squares). The computer's level is its eye for colour: the share of all 461 possible mixes (6
+// 60% of the decided squares). The computer's level is its eye for color: the share of all 461 possible mixes (6
 // squirts) it weighs before it takes the nearest (Easy 1%, Normal 3%, Hard 12%); it stands in for a person's eye, so
 // real play decides the bands. December 2026 (3,000 squares a line unless said):
 //   the defaults (7 points, bands 95/85/70 for 3/2/1, equal turns on, difficulty 2), Normal v Normal: 4.96 turns each
@@ -18,8 +18,8 @@
 //   Hard at 100% (every mix weighed: always the perfect one): 3 turns every square and, both perfect, a draw every time
 //     (equal turns off: the first to mix takes every square), so Hard is left a fallible eye
 //   Normal first v Easy: 88%; Easy first v Normal: 13.5%
-// A note on the targets: the pair for a round is drawn together until the two colours are well apart. When only the
-// second player's was drawn again, theirs came out measurably harder (fewer dark, crowded colours: 17.7 recipes within
+// A note on the targets: the pair for a round is drawn together until the two colors are well apart. When only the
+// second player's was drawn again, theirs came out measurably harder (fewer dark, crowded colors: 17.7 recipes within
 // 85% against 20.6) and the first to mix won 56% even with equal turns.
 const test = require('node:test');
 const assert = require('node:assert/strict');

@@ -1,5 +1,5 @@
 'use strict';
-// The iOS app's artwork, drawn like the share images (scripts/make-share-images.js: the game's fonts, colours and X and O
+// The iOS app's artwork, drawn like the share images (scripts/make-share-images.js: the game's fonts, colors and X and O
 // characters) and rendered with the Chromium that Playwright carries. Writes assets/app/*:
 //   icon-1024.png        the App Store icon: Face-off (scripts/icon-options.js APP_ICON, picked November 2026; full-bleed, no transparency;
 //                        Apple rounds the corners), also copied into ios/'s AppIcon set (its one Single Size slot), and
@@ -31,7 +31,7 @@ const ICON = s => `<!doctype html><meta charset="utf-8"><style>html,body{margin:
 // and yellow halves, rays, halftone, clash burst and squaring-up characters (scripts/icon-options.js launchArt), with the
 // game's logo above them as the main menu draws it (TIC TAC in Bangers, white in an ink outline with a hard shadow, over the
 // white CHAOS! burst with its red word). A phone-tall picture the storyboard fills the screen with (aspect fill):
-// everything inside LAUNCH_SAFE, so no iPhone's crop, status bar or home indicator reaches it. Fixed colours only: the
+// everything inside LAUNCH_SAFE, so no iPhone's crop, status bar or home indicator reaches it. Fixed colors only: the
 // launch screen is the same in Dark Mode (the app is always light, Info.plist UIUserInterfaceStyle).
 // An iPad's is a square: the same page at the same height with its sides carried on, so either way up it fills the screen
 // with the logo and the two characters whole.

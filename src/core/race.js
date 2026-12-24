@@ -45,7 +45,7 @@ export function raceView(mini, forSide) {
   return v;
 }
 // A move's flash as the other side may see it: the move itself (`m`), the mover's inputs (`rep`), the feedback and
-// every game field go; `race` (the rules' raceFlash: the shape change, e.g. the new row's colours, "Hot") stays.
+// every game field go; `race` (the rules' raceFlash: the shape change, e.g. the new row's colors, "Hot") stays.
 const FLASH_KEEP = new Set(['kind', 'by', 'next', 'square', 'type', 'pass', 'timeout', 'winner', 'counts', 'newType', 'drawn', 'seq', 'moves', 'after', 'before', 'race', 'recap', 'recapMore']);
 export function raceFlashHide(f, mini) {
   if (!f || (mini && !raceOld(mini)) || f.race && Object.keys(f).every(k => FLASH_KEEP.has(k))) return f;   // (a reworked race: nothing in a move is private)

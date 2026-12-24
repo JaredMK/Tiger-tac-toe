@@ -23,7 +23,7 @@ import { clockLeft } from '../../ui/clock.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { drawTimeBar, outlined, rr, runCanvas, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, outlined, rr, runCanvas, runColors, runInputAt } from '../../ui/runner.js';
 import { banner, impact, jolt, puff, starPath } from '../../ui/runfx.js';
 import { cpuTurn, flashAnimating, skipFlash } from '../../ui/turns.js';
 
@@ -228,11 +228,11 @@ function swDraw(cv, v, now) {
 
 // ---- the drawing: deep space over the home planet, the swarm, the shots and the ship ----
 // Everything on the sky is a plain function of the run as it stands and of its own clock (te: the run's seconds, running
-// on through its end), so a replay draws the very frames the flier saw. The still parts (the sky's colours, the far
+// on through its end), so a replay draws the very frames the flier saw. The still parts (the sky's colors, the far
 // stars, the ringed planet, the home planet's horizon) are painted once into a layer (swBackdrop); the near stars, the
 // swarm, the shots, the bursts and the ship go over it every frame.
 export const SWV = { burst: 0.5, flash: 0.1, go: 0.8, muzzle: 0.08 };   // seconds of the run's clock: an enemy's burst, its white flash, the GO! over the first moments, the flash at the ship's nose (the ship's wreck plays SW_END)
-// The sky's colours all come from the page's tokens (runColours), flat: no glow, gloss or gradient anywhere on it.
+// The sky's colors all come from the page's tokens (runColors), flat: no glow, gloss or gradient anywhere on it.
 const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 let swPal = null;
 function swCols(P) {                                             // (never red or yellow for an enemy: those are the players' ships)
@@ -274,7 +274,7 @@ function swBackdrop(W, H, dpr, k, ox, oy, P) {
   return cv;
 }
 export function drawSwarm(c, W, H, v, now) {
-  const P = runColours(), sim = v.sim, k = Math.min(W / SW.w, H / SW.h), ox = (W - SW.w * k) / 2, oy = (H - SW.h * k) / 2, C = swCols(P);
+  const P = runColors(), sim = v.sim, k = Math.min(W / SW.w, H / SW.h), ox = (W - SW.w * k) / 2, oy = (H - SW.h * k) / 2, C = swCols(P);
   const X = x => ox + x * k, Y = y => oy + (SW.h - y) * k, col = v.p === 'O' ? P.O : P.X;
   const te = sim.t + (v.endAt ? Math.max(0, now - v.endAt) / 1000 : 0), rd = v.endAt ? { at: v.endAt } : null;
   c.save();
@@ -315,7 +315,7 @@ export function drawSwarm(c, W, H, v, now) {
     const x0 = Math.round(W * 0.36); c.save(); c.translate(x0, 0); drawTimeBar(c, W - x0, H, 1 - sim.t / sim.cfg.maxSecs, P); c.restore();
   }
 }
-function swShip(c, x, y, k, lean, col, P, t, still, shotAge) {      // a stubby rocket in the player's colour: a dome, two fins, a flame
+function swShip(c, x, y, k, lean, col, P, t, still, shotAge) {      // a stubby rocket in the player's color: a dome, two fins, a flame
   const R = SW.shipR * k * 1.25, kick = shotAge < SWV.muzzle ? R * 0.14 * (1 - shotAge / SWV.muzzle) : 0;
   c.save(); c.translate(x, y + kick); c.rotate(lean * 0.22);
   if (!still) {
@@ -371,7 +371,7 @@ function swFoe(c, x, y, r, f, sim, P) {
     c.fillStyle = ink; c.beginPath(); c.arc(0, r * 0.42, r * 0.11, 0, Math.PI * 2); c.fill();
   } else {                                                         // a saucer: a wide hull, a glass dome, one big eye on the ship, lights round the rim; its belly glows before a bolt drops
     const look = Math.max(-1, Math.min(1, (sim.x - f.x) / 2)), charge = f.phase === 'hover' ? cl01(1 - (f.fireAt - t) / 0.4) : 0;
-    if (charge > 0) { c.globalAlpha = Math.min(1, 0.4 + charge); c.beginPath(); c.arc(0, r * 0.62, r * (0.25 + 0.4 * charge), 0, Math.PI * 2); outlined(c, C.bolt, ink, 1.5); c.globalAlpha = 1; }   // (its belly lights before a bolt drops: a flat disc in the bolt's colour)
+    if (charge > 0) { c.globalAlpha = Math.min(1, 0.4 + charge); c.beginPath(); c.arc(0, r * 0.62, r * (0.25 + 0.4 * charge), 0, Math.PI * 2); outlined(c, C.bolt, ink, 1.5); c.globalAlpha = 1; }   // (its belly lights before a bolt drops: a flat disc in the bolt's color)
     c.beginPath(); c.arc(0, -r * 0.1, r * 0.72, Math.PI, 0); c.closePath(); outlined(c, P.glass, ink, 1.8);
     c.fillStyle = P.paper; c.beginPath(); c.arc(0, -r * 0.42, r * 0.3, 0, Math.PI * 2); c.fill();
     c.fillStyle = ink; c.beginPath(); c.arc(look * r * 0.12, -r * 0.37, r * 0.16, 0, Math.PI * 2); c.fill();
@@ -382,7 +382,7 @@ function swFoe(c, x, y, r, f, sim, P) {
   }
   c.restore();
 }
-function swShot(c, x, y, k, col, P) {                               // the ship's shot: a short bolt in the player's colour, inked, with a paper core and a fading tail
+function swShot(c, x, y, k, col, P) {                               // the ship's shot: a short bolt in the player's color, inked, with a paper core and a fading tail
   const w = 0.11 * k, h = 0.5 * k;
   c.globalAlpha = 0.3; c.fillStyle = col; rr(c, x - w * 0.7, y - h * 0.2, w * 1.4, h * 1.5, w * 0.7); c.fill(); c.globalAlpha = 1;
   rr(c, x - w, y - h / 2, 2 * w, h, w); outlined(c, col, P.ink, 1.5);

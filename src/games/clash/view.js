@@ -4,7 +4,7 @@ import { esc, mv, state } from '../../ui/app.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { markSvgG } from '../../ui/thumbs.js';
 
-// The 5x5 grid: a tap on an empty cell claims it (it pops in, in the mover's colour). Four in a row lights
+// The 5x5 grid: a tap on an empty cell claims it (it pops in, in the mover's color). Four in a row lights
 // up only at the round's end (a.scr.lines), once both claims are down.
 // A blocked cell is grey, crossed. The round's end where both claimed one cell (a.scr): both marks slam into
 // it from either side, then it turns grey for good; where both claimed different cells (a.scr.both), both pop

@@ -9,12 +9,12 @@ import { raceBoards, raceMe, raceThem, raceThumb } from '../../ui/race.js';
 // Race mode (core/race.js, `rv: 2`): a treasure each, both grids open (ui/race.js raceBoards): this phone's own grid large
 // (its digs against its own treasure, the controls), the other player's smaller under it, their digs in their bands, their
 // newest dig opening there as it lands (from the move's flash). A finished square reviewed shows both treasures.
-// The bands' colours are the shared tokens' values (ui/styles.css :root), never a player's red or yellow nor near them (those
+// The bands' colors are the shared tokens' values (ui/styles.css :root), never a player's red or yellow nor near them (those
 // are the diggers' own, on a dug cell's dot and ring): Found --gold; Hot --mc1 (orange); Warm a pale mix of it with --paper;
 // Cool a pale mix of --sea-2 with --paper; Cold --felt-blue. Text in --ink, white on the dark blue.
 const BAND = [{ name: 'Found!', bg: '#f2b01e', fg: '#161210' }, { name: 'Hot', bg: '#f08a24', fg: '#161210' }, { name: 'Warm', bg: '#f8c790', fg: '#161210' },
   { name: 'Cool', bg: '#acd0dc', fg: '#161210' }, { name: 'Cold', bg: '#4a63ad', fg: '#fff' }];
-// The key under the grid: each band the square's Hint difficulty has, a pill in its colour, hottest first, with how many
+// The key under the grid: each band the square's Hint difficulty has, a pill in its color, hottest first, with how many
 // steps it means (the first in full, "1 step", the rest its numbers alone, "2–3", "6+"; always there: nothing moves).
 const KEYS = {};
 const stepsOf = r => (r.hi == null ? `${r.lo}+` : r.hi === r.lo ? `${r.lo}` : `${r.lo}–${r.hi}`);
@@ -30,7 +30,7 @@ const CHEST = '<svg class="hchest" viewBox="0 0 48 48" aria-hidden="true"><g cla
   + '<path class="hgem" d="M17.5 9h13l5 6.5L24 29 12.5 15.5z"/><path class="hwood hbox" d="M6 25h36v15q0 4-4 4H10q-4 0-4-4z"/><path class="hgold" d="M21 25h6v19h-6z"/><circle class="hlock" cx="24" cy="32" r="3.2"/>'
   + '<path class="hsp" d="M41 3l1.4 3.6L46 8l-3.6 1.4L41 13l-1.4-3.6L36 8l3.6-1.4z"/><path class="hsp s2" d="M6 4l1 2.6L9.6 7.6 7 8.6 6 11.2 5 8.6 2.4 7.6 5 6.6z"/><path class="hsp s3" d="M44 22l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></svg>';
 // A dig's own motion, drawn only in the cell being dug while its move plays (CSS, timed from the move's event; unseen at
-// rest): the shovel in the digger's colour, the clods it throws up, and the band's colour blooming from the hole.
+// rest): the shovel in the digger's color, the clods it throws up, and the band's color blooming from the hole.
 const SHOVEL = p => `<svg class="hshov ${p}" viewBox="0 0 40 40" aria-hidden="true"><path class="hso" d="M30 4L17 21"/><path class="hsh" d="M30 4L17 21"/><path class="hsg" d="M26.5 2.5l6 5"/><path class="hsb" d="M19.5 17.5l5 4.2q1.6 7-6.6 12.6-3.4-9.6 1.6-16.8z"/></svg>`;
 // a dug cell's distance: from the treasure here, or from the clues the host sent (the treasure itself stays with the host)
 function clueAt(mini, i) { return mini.clues ? mini.clues[i] : huntClue(mini, i); }   // a band, 1 to 4
@@ -61,7 +61,7 @@ function oppGrid(mini, p, a, view) {
   }).join('')}</div>`;
 }
 // One cell of a grid to play on. o: dg (dug), k (its band), found (the treasure, shown), open (its dig is playing now),
-// by (who dug it: the shovel's colour, and in a Shared grid the corner dot), dot (draw that dot), last (the newest dig).
+// by (who dug it: the shovel's color, and in a Shared grid the corner dot), dot (draw that dot), last (the newest dig).
 function digCell(i, hn, o, locked) {
   const b = o.dg ? BAND[o.k] || BAND[4] : o.found ? BAND[0] : null;
   const style = b ? ` style="--dbg:${b.bg};--dfg:${b.fg};background:var(--dbg);color:var(--dfg)"` : '';
@@ -87,7 +87,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const opens = i => anim === i || both.includes(i);
   const found = i => i === mini.treasure && (grid.dug[i] || view);
   const by = i => (grid.dug[i] === 'X' || grid.dug[i] === 'O' ? grid.dug[i] : null);   // (who dug the cell: public, the grid's own record)
-  g = `<div class="g-hunt"><div class="hgrid" style="--hn:${hn}">${grid.dug.map((dg, i) => digCell(i, hn, { dg, k: dg ? grid.clues[i] : -1, found: !!found(i), open: opens(i), by: by(i), dot: true, last: !view && mini.last === i }, locked)).join('')}</div>${hkey(grid.hints)}</div>`;   // the colour key under the grid, in every mode
+  g = `<div class="g-hunt"><div class="hgrid" style="--hn:${hn}">${grid.dug.map((dg, i) => digCell(i, hn, { dg, k: dg ? grid.clues[i] : -1, found: !!found(i), open: opens(i), by: by(i), dot: true, last: !view && mini.last === i }, locked)).join('')}</div>${hkey(grid.hints)}</div>`;   // the color key under the grid, in every mode
 
   return g;
 }
@@ -103,5 +103,5 @@ export function sounds(f, add, won, mini, last) {
     return;
   }
   const band = f.band !== undefined ? f.band : 4;
-  add('dig', 0); if (band === 0 || won) { add('thunk', HUNTT.bloom); add('sparkle', HUNTT.gem); } else add('band', HUNTT.bloom, [0, 1100, 880, 660, 440][band] / 880); return;   // (the shovel, then the band's note as its colour blooms; the treasure: the shovel strikes the chest, then the gem's glints)
+  add('dig', 0); if (band === 0 || won) { add('thunk', HUNTT.bloom); add('sparkle', HUNTT.gem); } else add('band', HUNTT.bloom, [0, 1100, 880, 660, 440][band] / 880); return;   // (the shovel, then the band's note as its color blooms; the treasure: the shovel strikes the chest, then the gem's glints)
 }

@@ -1,10 +1,10 @@
 // Hippo Gobble: the screen, the miniature, the move's words and sounds, and this phone's round.
 // The field is a canvas: a pond seen from above with the mover's bank along the bottom. The food is discs in the
-// players' colours with the drawn mark (the mover's own ringed in light: eat these; the other mark's ringed dark and
-// dashed: leave them). The hippo is an original drawing in the mover's colour and it never leaves its bank: its body
+// players' colors with the drawn mark (the mover's own ringed in light: eat these; the other mark's ringed dark and
+// dashed: leave them). The hippo is an original drawing in the mover's color and it never leaves its bank: its body
 // sits in the mud, and a tap shoots its head straight out on its neck, jaws wide, to snap shut on everything right in
 // front of it (the lane it eats flashes, so what was caught is plain); then it draws back. Food eaten is a gulp, a splash and a
-// +1 (with the `gift` setting the other mark's too, a +1 in the other player's colour); the other mark bitten is a YUCK! (its eyes crossed out, green about the gills) and the piece put back pops out
+// +1 (with the `gift` setting the other mark's too, a +1 in the other player's color); the other mark bitten is a YUCK! (its eyes crossed out, green about the gills) and the piece put back pops out
 // of its mouth with a -1. A faint lane in front of it shows what a lunge takes: its head is as wide as the lane.
 // This phone's round is live from Go (ui/round.js), stepped with the engine's own simulation (rules.js: fixed steps,
 // each lunge logged at its step), so it goes in as its inputs and the server plays them through again: a tap anywhere
@@ -21,7 +21,7 @@ import { shownSq } from '../../ui/chaos.js';
 import { fxAt } from '../../ui/fx.js';
 import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -242,7 +242,7 @@ const outroOn = (a, zoom, mini) => (outro && outro.sq === zoom && (a ? isOwn(a, 
 const go = stage('canvas.hgbcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
-  const P = runColours(), L = round.live && round.on(src.zoom) ? round.live : null;
+  const P = runColors(), L = round.live && round.on(src.zoom) ? round.live : null;
   c.clearRect(0, 0, W, H);
   if (L) {                                                          // this phone's round
     const ms = now - L.t0; if (L.sim.end && L.endAtMs == null) L.endAtMs = now;

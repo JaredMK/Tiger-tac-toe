@@ -39,7 +39,7 @@ test('Candy Race: the wheel and the words are the opponent\'s spin, not the view
   const k = ['red', 'yellow', 'green', 'blue'].indexOf(o.flash.color), html = replay('candy', x.mini, o.flash);
   assert.match(html, new RegExp(`Olaf</b> spun ${o.flash.color}`));
   assert.doesNotMatch(html, new RegExp(`spun ${x.mini.last.color}`));
-  assert.ok(html.includes(`--to:${1080 + 360 - (k * 90 + 45)}deg`), 'the wheel stops on the opponent\'s colour');
+  assert.ok(html.includes(`--to:${1080 + 360 - (k * 90 + 45)}deg`), 'the wheel stops on the opponent\'s color');
 });
 test('Bump: the wheel and the words are the opponent\'s spin, not the viewer\'s', () => {
   const m0 = E.newMini('bump', E.makeRng('bp')), x = play(m0, 'X', 'spin', fixed(0.0)), o = play(x.mini, 'O', 'spin', fixed(0.99));

@@ -63,7 +63,7 @@ export function flashMs(f, winLen, won) {
 export const RLT = { spin: 2700, settle: 300, hold: 500, bet: 900 };   // (bet: Super Chaos's bet put down, no spin; hold: until the number's landing pulse is over)
 // Super Chaos: the square's spin is drawn as each round begins (scRound), so a bet spins the wheel at once on
 // the mover's own screen, and two bets placed there in the same round land on the same number: one spin
-// settles both. At the round's end it joins the square's history once (in the colour of each player it hit),
+// settles both. At the round's end it joins the square's history once (in the color of each player it hit),
 // and each player's hits count as usual; both taking the square in the same round resets it, as ever.
 export function scRound(mini, rng) {
   mini.spin = RL.wheel[randInt(needRng(rng), RL.wheel.length)];

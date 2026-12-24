@@ -32,7 +32,7 @@ function raceMatch() {
 const between = (html, a, b) => html.slice(html.indexOf(a), b ? html.indexOf(b) : undefined);
 const row = (html, w) => new RegExp('>' + w.split('').join('</i><i class="wt[^"]*"[^>]*>') + '</i>');
 
-test('Five Letters, race v2: two boards: our rows and keys large, the other player\'s rows (letters and colours) under it; neither word drawn while the square is open', () => {
+test('Five Letters, race v2: two boards: our rows and keys large, the other player\'s rows (letters and colors) under it; neither word drawn while the square is open', () => {
   const m = raceMatch();
   E.applyMove(m, 'X', 'SLATE', g); E.applyMove(m, 'O', 'BLOOM', g); E.applyMove(m, 'O', 'COUNT', g);
   const html = renderMini(state.squares[0]), mine = between(html, 'class="rmain"', 'class="ropp'), theirs = between(html, 'class="ropp');
@@ -40,12 +40,12 @@ test('Five Letters, race v2: two boards: our rows and keys large, the other play
   assert.match(mine, row(mine, 'SLATE')); assert.match(mine, /class="kb"/); assert.match(mine, /aria-label="Your guess"/);
   assert.doesNotMatch(mine, />B<\/i>[^]*>L<\/i>[^]*>O<\/i>[^]*>O<\/i>[^]*>M<\/i>/, 'their rows are not on our board');
   assert.match(theirs, row(theirs, 'BLOOM')); assert.match(theirs, row(theirs, 'COUNT'));
-  assert.match(theirs, /<i class="wt x">C<\/i><i class="wt g">O<\/i><i class="wt g">U<\/i><i class="wt g">N<\/i><i class="wt g">T<\/i>/, "their colours, against their own word");
+  assert.match(theirs, /<i class="wt x">C<\/i><i class="wt g">O<\/i><i class="wt g">U<\/i><i class="wt g">N<\/i><i class="wt g">T<\/i>/, "their colors, against their own word");
   assert.match(mine, /<i class="wt x">S<\/i><i class="wt x">L<\/i><i class="wt g">A<\/i><i class="wt x">T<\/i><i class="wt g">E<\/i>/, 'ours, against ours');
   assert.match(html, /<small class="rnote">2 guesses<\/small>/);
   assert.doesNotMatch(html, row(html, 'CRANE'), 'our word is not drawn'); assert.doesNotMatch(html, row(html, 'MOUNT'), 'nor theirs');
   assert.doesNotMatch(html, /wans|hpips/, 'no answer row, no guesses left');
-  // the keyboard: our own colours alone (their B, M, U never coloured)
+  // the keyboard: our own colors alone (their B, M, U never colored)
   assert.match(mine, /class="key x"[^>]*data-k="S"/); assert.match(mine, /class="key "[^>]*data-k="B"/);
 });
 
@@ -58,7 +58,7 @@ test('Five Letters, race v2: the other player\'s move turns its row on their boa
   assert.doesNotMatch(between(html, 'class="rmain"', 'class="ropp'), /reveal/);
   assert.equal(view.moveText(state.flash, 'Olaf'), 'Olaf tried BLOOM', 'their guess is open');
   const snd = []; view.sounds(state.flash, (n, at) => snd.push(n), false, m, null);
-  assert.deepEqual(snd, E.wordleMarks('BLOOM', 'MOUNT').map(c => ({ g: 'tileG', y: 'tileY', x: 'tileX' })[c]), 'its colours heard (BLOOM against MOUNT)');
+  assert.deepEqual(snd, E.wordleMarks('BLOOM', 'MOUNT').map(c => ({ g: 'tileG', y: 'tileY', x: 'tileX' })[c]), 'its colors heard (BLOOM against MOUNT)');
   E.endFlash(state); state.done = null; state.turn = 'X';
   assert.ok(E.playMove(state, 0, 'SLATE', g).ok);
   html = renderMini(state.squares[0]);
@@ -66,7 +66,7 @@ test('Five Letters, race v2: the other player\'s move turns its row on their boa
   assert.doesNotMatch(between(html, 'class="ropp'), /reveal/);
 });
 
-test('Five Letters, race v2: the miniature is each player\'s best row so far as coloured tiles (most greens, then yellows), no letters; a claimed square reveals both words', () => {
+test('Five Letters, race v2: the miniature is each player\'s best row so far as colored tiles (most greens, then yellows), no letters; a claimed square reveals both words', () => {
   const m = raceMatch();
   for (const w of ['SLATE', 'CRONY', 'BLOOM']) E.applyMove(m, 'X', w, g);   // SLATE xxgxg, CRONY ggxgx (3 greens): the best
   E.applyMove(m, 'O', 'SLATE', g);                                          // xxxyx

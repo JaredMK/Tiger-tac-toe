@@ -35,7 +35,7 @@ import { explainT } from '../../ui/explainer.js';
 import { fx, fxAt, zoomBusy } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { tokSvg } from '../../ui/thumbs.js';
 import { flashAnimating, skipFlash } from '../../ui/turns.js';
@@ -262,7 +262,7 @@ function drawBoulder(c, P, x, h, px, spin, alpha) {
 // The arm's end at an angle (from straight ahead, anticlockwise): where the spoon is.
 const spoon = th => [CS.cat + Math.cos(th) * ARM, CSV.axle + Math.sin(th) * ARM];
 // A catapult in its shooter's frame: a frame on wheels, the throwing arm on its axle with a spoon at the long end and
-// a weight box (in its owner's colour) hanging from the short one.
+// a weight box (in its owner's color) hanging from the short one.
 function drawCatapult(c, P, col, th, px, loaded, ring) {
   const X = CS.cat, lw = Math.max(1.5 * px, 1.3), ux = Math.cos(th), uy = Math.sin(th);
   const beam = (x1, y1, x2, y2, w, fill) => { c.lineCap = 'round'; c.strokeStyle = P.ink; c.lineWidth = w + 2 * lw; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.strokeStyle = fill; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
@@ -277,7 +277,7 @@ function drawCatapult(c, P, col, th, px, loaded, ring) {
   c.fillStyle = '#6f4a2a'; c.strokeStyle = P.ink; c.lineWidth = lw; c.beginPath(); c.arc(0, 2.5, 5.5, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
   c.restore();
   c.fillStyle = P.ink; c.beginPath(); c.arc(X, CSV.axle, 2.2, 0, 7); c.fill();
-  if (ring) { c.strokeStyle = col; c.lineWidth = Math.max(2.4 * px, 2); c.beginPath(); c.arc(ex + uy * 4, ey - ux * 4, CS.r + 4.5, 0, 7); c.stroke(); }   // (this phone's shot to make: the boulder ringed in the shooter's colour)
+  if (ring) { c.strokeStyle = col; c.lineWidth = Math.max(2.4 * px, 2); c.beginPath(); c.arc(ex + uy * 4, ey - ux * 4, CS.r + 4.5, 0, 7); c.stroke(); }   // (this phone's shot to make: the boulder ringed in the shooter's color)
   if (loaded) drawBoulder(c, P, ex + uy * 4, ey - ux * 4, px, 0.4);   // (in the spoon: on the arm, its end the place it leaves from)
 }
 // The dust, splinters, rubble and the crystal's burst: each a picture of the time since its event (never kept).
@@ -310,7 +310,7 @@ function burst(c, P, x, h, u, px) {
 
 const go = stage('canvas.cscv', (c, W, H, now) => {
   if (!src) return false;
-  const P = runColours(), { mini, a } = src;
+  const P = runColors(), { mini, a } = src;
   seen = { W, H };
   if (pend && (now > pend.till || pend.sq !== src.zoom)) pend = null;
   // the shot on show: the flash's, or this phone's own on its way to the server; T: ms into its picture (the intro, the

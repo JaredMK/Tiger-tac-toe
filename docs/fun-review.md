@@ -293,7 +293,7 @@ All earned by playing. Nothing bought, nothing random, nothing lost by taking a 
 | CL-18 | **Daily Board** (C3): one seeded board a day against the computer, one counted try, a spoiler-free share grid | A reason for a second session and something to compare. The engine already deals a whole match from a seed | M | High | New switch |
 | CL-19 | A kind streak: days played, with one free rest day a week; it rests instead of resetting | A habit without the guilt | S on top of CL-18 | Med | With CL-18 |
 | CL-20 | Level badges: beat Easy, Normal, Hard; win streak against each | A ladder for solo players | S | Med | No |
-| CL-21 | Cosmetics earned from the passport and badges: stamp styles for a claim, expressions and hats for X and O, board ink colours | Self-expression, and the two characters are the game's face. Art-heavy | L | Med | No |
+| CL-21 | Cosmetics earned from the passport and badges: stamp styles for a claim, expressions and hats for X and O, board ink colors | Self-expression, and the two characters are the game's face. Art-heavy | L | Med | No |
 | CL-22 | Seasons: a themed look and a featured pack of games for a few weeks | Later, once the basics are measured | L | Med | No |
 
 Not recommended: loot boxes or any random reward, energy or wait timers, paid boosts, streaks that shame, countdown offers.

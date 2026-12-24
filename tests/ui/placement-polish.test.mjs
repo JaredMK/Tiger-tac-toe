@@ -1,5 +1,5 @@
 // Flood, Seating and Shelves (the November 2026 polish, round 2). Flood: the blob dyed in a ripple, each wave of grabbed
-// cells joining at its moment under its player's token, the counts running on with the waves, the cells a colour would
+// cells joining at its moment under its player's token, the counts running on with the waves, the cells a color would
 // grab named for its button's press, the last grab ringed, a win's ripple. Seating: the room with its door, the mover's
 // token from their chip, the customer's walk from the door (ui/cardfly.js), the seat kept for a customer ringed, the +1
 // and the count at its moment, the winner's tables hopping. Shelves: blocks with drawn marks, the mover's from their
@@ -31,14 +31,14 @@ const count = (html, re) => (html.match(re) || []).length;
 // a move through the engine, and its flash as the page would hold it
 const move = (mini, p, m, rng) => { const r = E.applyMove(mini, p, m, rng), f = { type: mini.type, kind: r.outcome === 'win' ? 'claim' : 'move', by: p, note: r.note, winner: r.winner }; E.rulesOf(mini.type).moveFlash(m, p, null, null, mini, f); return { r, f }; };
 
-test('flood: the same five colour buttons, the blob\'s own off; a press names the cells that colour would grab', () => {
+test('flood: the same five color buttons, the blob\'s own off; a press names the cells that color would grab', () => {
   const rng = E.makeRng('fl'), mini = E.newMini('flood', rng), blob = mini.colors[0];
   const html = draw(flood, mini);
   assert.equal(count(html, /<button class="fsw fc\d[^"]*"[^>]* data-act="move"/g), 5);
-  for (let c = 0; c < 5; c++) assert.match(html, new RegExp(`<button class="fsw fc${c}${c === blob ? ' isblob' : ''}"[^>]* data-act="move" data-m='${c}'[^>]*${c === blob ? ' disabled' : ''}>`), `colour ${c}`);
-  assert.equal(count(html, / disabled/g), 1, 'only the blob\'s colour is off on the mover\'s phone');
+  for (let c = 0; c < 5; c++) assert.match(html, new RegExp(`<button class="fsw fc${c}${c === blob ? ' isblob' : ''}"[^>]* data-act="move" data-m='${c}'[^>]*${c === blob ? ' disabled' : ''}>`), `color ${c}`);
+  assert.equal(count(html, / disabled/g), 1, 'only the blob\'s color is off on the mover\'s phone');
   assert.equal(count(draw(flood, mini, { locked: true }), /<button[^>]* disabled/g), 5, 'all off while it is not this phone\'s move');
-  for (let c = 0; c < 5; c++) { if (c === blob) continue; assert.equal(count(html, new RegExp(`class="flc[^"]* w${c}"`, 'g')), FR.floodGain(mini, c), `the cells colour ${c} would grab`); }
+  for (let c = 0; c < 5; c++) { if (c === blob) continue; assert.equal(count(html, new RegExp(`class="flc[^"]* w${c}"`, 'g')), FR.floodGain(mini, c), `the cells color ${c} would grab`); }
   assert.doesNotMatch(draw(flood, mini, { locked: true }), /class="flc[^"]* w\d/, 'no preview off the move');
   assert.match(html, /class="g-arc g-fl tX"/); assert.equal(count(html, /class="flc[^"]* start/g), 1);
 });

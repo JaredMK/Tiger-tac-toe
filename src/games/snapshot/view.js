@@ -18,7 +18,7 @@ export { attentionSounds as sounds, attentionWonAt as wonAt } from '../../ui/att
 // at every redraw, and on both phones).
 const SNAP_MSGS = ['Remember what you saw…', 'Don\'t forget!', 'Hold that thought…'];
 export const snapMsg = r => SNAP_MSGS[Math.min(SNAP_MSGS.length - 1, Math.floor(hash01(r.cells.reduce((s, c) => (s * 31 + c + 1) % 9973, r.level + 7)) * SNAP_MSGS.length))];
-// The grid sits in a tray (the scene alone: the cells, their size and the pattern's colours are as they were). A tapped
+// The grid sits in a tray (the scene alone: the cells, their size and the pattern's colors are as they were). A tapped
 // cell pops under the finger; Submit sends them. The verdict lands T into the move (ui/attention.js): each picked cell
 // turns right (green, a pop, one after the other) or wrong (red, crossed), a missed one shows where it was, and a tick
 // or a cross lands on the tray's corner (a right one's point flies from it to the pip; a wrong grid shakes). Someone

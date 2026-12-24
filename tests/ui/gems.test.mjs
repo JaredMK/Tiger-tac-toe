@@ -43,7 +43,7 @@ test('Gem Swap: on this phone\'s turn every gem is a button of its own act; lock
   assert.equal(count(mine, /class="gsg"/g), 49); assert.equal(count(mine, /<symbol id="gsk\d"/g), 6);
   assert.ok(!mine.includes('data-act="move"') && !/undefined|NaN|\[object/.test(mine));
   assert.deepEqual(V.replay.synth(), []); assert.equal(V.ownLine, true);
-  assert.equal(count(mine, /aria-label="[a-z ]+ gem, row \d, column \d"/g), 49, 'each gem named by its shape and colour');
+  assert.equal(count(mine, /aria-label="[a-z ]+ gem, row \d, column \d"/g), 49, 'each gem named by its shape and color');
 });
 
 test('Gem Swap: a move plays from its flash alone: a layer for the swap, one a step and the board at the end, each in its own time', () => {

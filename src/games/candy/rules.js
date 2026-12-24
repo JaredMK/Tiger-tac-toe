@@ -4,8 +4,8 @@ import { PLAY } from '../../core/timer.js';
 import { tuneLive } from '../../core/tune.js';
 import { HOPS, hopAt } from '../shared/hops.js';
 
-export const CANDY = { len: 12, colors: ['red', 'yellow', 'green', 'blue'], gap: 3 };   // same colour at least 3 spaces apart
-// Candy race track: 12 random colours where any three consecutive spaces differ, so the same colour
+export const CANDY = { len: 12, colors: ['red', 'yellow', 'green', 'blue'], gap: 3 };   // same color at least 3 spaces apart
+// Candy race track: 12 random colors where any three consecutive spaces differ, so the same color
 // is never closer than 3 spaces to itself (or gap: the admin's setting).
 export function candyTrack(rng, gap = CANDY.gap) {
   const track = [];
@@ -22,7 +22,7 @@ export function create(type, rng) {
 export function apply(mini, p, m, rng, idx) {
   const color = CANDY.colors[randInt(needRng(rng), CANDY.colors.length)];
   const from = mini.pos[p];
-  let to = CANDY.len;                                    // the finish, unless a space of that colour is ahead
+  let to = CANDY.len;                                    // the finish, unless a space of that color is ahead
   for (let i = from + 1; i < CANDY.len; i++) if (mini.track[i] === color) { to = i; break; }
   mini.pos[p] = to; mini.last = { by: p, color, from, to };
   if (to === CANDY.len) return { ok: true, outcome: 'win' };

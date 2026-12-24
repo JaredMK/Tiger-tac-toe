@@ -57,7 +57,7 @@ function patternsTable(mini, a, o) {
   const res = t ? `<p ${lateAt('arcres ' + (t.correct ? 'ok' : 'no'), T)} role="status">${theirs ? `<b class="${a.by}">${N(a.by)}</b> ${t.correct ? 'got it right' : t.picked < 0 || t.auto ? 'ran out of time' : 'got it wrong'}` : t.correct ? 'Right!' : t.picked < 0 ? 'Time\'s up' : t.auto ? 'Time\'s up: one crossed out' : 'Wrong: crossed out'}</p>`
     : pick ? `<p class="arcres ${pick.correct ? 'ok' : 'no'}"><b class="${who}">${N(who)}</b> ${pick.correct ? 'got it right' : 'got it wrong'}</p>`
     : `<p class="arcnote">${o.view ? '' : `${isYou(turn) ? `<b class="${turn}">Your</b>` : `<b class="${turn}">${N(turn)}</b>'s`} turn · ${left} option${left === 1 ? '' : 's'} left`}</p>`;
-  const can = !pick && !o.locked && !o.view;                   // this phone's pick to make: the letters in the mover's colour, the gap beckoning
+  const can = !pick && !o.locked && !o.view;                   // this phone's pick to make: the letters in the mover's color, the gap beckoning
   return `<div class="g-arc g-quiz${can ? ' q' + turn : ''}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="patterns">${cardHtml(shown, seq, !!(t && solved))}<div class="popts">${opts}</div>${res}</div></div>`;
 }
 const askOf = puz => (puz.seq.indexOf(null) === puz.seq.length - 1 ? 'What comes next?' : 'What is missing?');

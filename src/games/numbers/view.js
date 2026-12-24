@@ -89,7 +89,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 }
 // The Shared board square (Jared, December 2026, in place of a count of the orders left): the mystery number as a row of
 // tiles, a digit turned up once every order still possible has it there, over a number line with the stretch it can still
-// be in lit and each guess a tick in its player's colour, the nearest on either side an arrow closing in on it.
+// be in lit and each guess a tick in its player's color, the nearest on either side an arrow closing in on it.
 const LINE = { x0: 12, x1: 88, y: 13, h: 10 };                     // (in the drawing's 100 by 26)
 function sharedMini(mini) {
   const r = nsRange(mini, 'X'), tot = r.all.length, lo = r.all[r.lo], hi = r.all[r.hi], hit = mini.g.some(e => e.r === 'eq');

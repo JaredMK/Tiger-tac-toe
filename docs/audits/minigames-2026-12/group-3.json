@@ -653,8 +653,8 @@
         "key": "headcount-02",
         "priority": "low",
         "kind": "clarity",
-        "title": "Distinguish similar creatures without relying solely on colour",
-        "problem": "In all three level-three pairings, the target and decoy use the same drawing with different fills. Players with poor colour discrimination can struggle to tell them apart in motion.",
+        "title": "Distinguish similar creatures without relying solely on color",
+        "problem": "In all three level-three pairings, the target and decoy use the same drawing with different fills. Players with poor color discrimination can struggle to tell them apart in motion.",
         "recommendation": "Try a small second distinction such as the spot pattern. Keep the similar silhouettes and compare difficulty on a phone before adopting it.",
         "evidence": [
           "src/games/headcount/rules.js:23",
@@ -663,7 +663,7 @@
           "src/games/headcount/view.js:60"
         ],
         "confidence": "proposal",
-        "verification": "Compare all target and decoy pairs at game size in greyscale and with colour-vision filters.",
+        "verification": "Compare all target and decoy pairs at game size in greyscale and with color-vision filters.",
         "needsDecision": true
       }
     ]
@@ -682,7 +682,7 @@
         "priority": "medium",
         "kind": "gameplay",
         "title": "Vary which counts appear beside the answer",
-        "problem": "The generator requires a positive count and at least two distinct shapes and colours. It always includes both adjacent counts, so the smallest and largest of four options are never correct. Sometimes the choices alone identify the answer.",
+        "problem": "The generator requires a positive count and at least two distinct shapes and colors. It always includes both adjacent counts, so the smallest and largest of four options are never correct. Sometimes the choices alone identify the answer.",
         "recommendation": "Vary the direction and size of the near misses so all four sorted positions can be right across rounds. Keep one correct choice and three different alternatives.",
         "evidence": [
           "src/games/shared/attention.js:38",

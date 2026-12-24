@@ -91,7 +91,7 @@ function bjTable(mini, a, o) {
     return `<div class="ctal ${p}${!o.view && turn === p ? ' now' : ''}"><b class="${p} tnm">${N(p)}</b><span class="pips" aria-label="${mini.wins[p]} of ${goal} wins">${pips}</span></div>`;
   };
   // The buttons: Deal between hands, Hit and Stand in one. While a move plays out they stay as they were pressed
-  // (the one pressed lit in its player's colour), and only then change: nothing swaps under a hand being played.
+  // (the one pressed lit in its player's color), and only then change: nothing swaps under a hand being played.
   const act = b ? b.act : null, who = b ? a.by : turn, mine = !!h && h.by === turn;
   const btn = (m, label, cls, off) => `<button class="big ${cls}${act === m ? ` chosen ${who}` : ''}" data-act="move" ${mv(m)}${off ? ' disabled' : ''}>${BJ_ICON[m]}<span>${label}</span></button>`;
   const btns = o.view ? '' : (b ? act === 'deal' : !h)

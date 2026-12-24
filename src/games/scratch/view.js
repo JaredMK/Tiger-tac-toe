@@ -4,7 +4,7 @@ import { REDUCED, mv, state, viewer } from '../../ui/app.js';
 import { toon } from '../../ui/art.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 
-// The pictures (original drawings, each in its own colour, on a 24 x 24 box): a square deals `kinds` of them (mini.pics
+// The pictures (original drawings, each in its own color, on a 24 x 24 box): a square deals `kinds` of them (mini.pics
 // names which, by index here; a picture on a card is an index into that list). The names are for the result line and
 // the labels.
 export const PICS = [
@@ -32,7 +32,7 @@ const rubFx = `<span class="scoin" aria-hidden="true"></span>${FLECKS.map(fleck)
 const FOUND = { 2: 'Pair!', 3: 'Three!' };
 const foundSay = (pic, c) => FOUND[Math.min(SCR.need, c)] || pic.name.replace(/^an? /, '').replace(/^./, ch => ch.toUpperCase());
 
-// The miniature: both cards side by side (X's left, O's right, each framed in its player's colour), every panel
+// The miniature: both cards side by side (X's left, O's right, each framed in its player's color), every panel
 // foil until scratched, then its picture; the three of a kind, once shown, tinted and struck through.
 export function miniature(mini, final) {
   const card = (p, x0) => {
@@ -53,8 +53,8 @@ export function miniature(mini, final) {
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   // Both players' tallies up top (name, three pips for the most of any picture on show). Under them this phone's own
   // card, large (two on one phone: the mover's), and the other player's small beside the result line: each a ticket
-  // framed in its player's colour with their face on its tab, the one on the move lit. A card is nine foil panels; a
-  // scratched one shows its picture, and two of a kind on show are ringed in the player's colour. The move just made
+  // framed in its player's color with their face on its tab, the one on the move lit. A card is nine foil panels; a
+  // scratched one shows its picture, and two of a kind on show are ringed in the player's color. The move just made
   // (a: its recorded flash, never the square's last) is scratched off its panel: a coin rubs the foil away band by
   // band, flecks flying, the picture pops, a pair's two panels ring together, and three of a kind are struck through
   // along their line and hop in turn (the game's own winning moment; the claim is the board's). The result line says

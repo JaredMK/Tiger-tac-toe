@@ -2,7 +2,7 @@
 // From the top: the two tallies (points to the target), under each its player's found words (two columns of chips, a
 // full-hive word inked; a box scrolls inside itself once it is full, the newest kept in view; every word a player has
 // found in this square, whatever letters it came from), the time bar, the word being made, the reserved line, the hive
-// (an SVG of seven hexagon cells, the centre one blue: never a player's colour) and the buttons: Go! before a burst,
+// (an SVG of seven hexagon cells, the centre one blue: never a player's color) and the buttons: Go! before a burst,
 // Delete / Shuffle / Enter during it. New letters every turn, hidden until Go!: until then the hive's cells are blank
 // (the centre still marked). Go! is a move (rules.js HIVE_GO, the page's own move control): the letters are drawn by it
 // (online the server's, so this phone waits for its record, "…" in the line) and dealt into the hive from its event,
@@ -213,7 +213,7 @@ function hiveSvg(pz, order, cls, deal) {
   return `<svg class="hvhive${cls ? ' ' + cls : ''}" viewBox="${BOX.join(' ')}" role="group" aria-label="The hive: ${pz.centre.toUpperCase()} in the centre, ${order.join(' ').toUpperCase()} round it">${hiveCells([pz.centre].concat(order), deal)}</svg>`;
 }
 const blankSvg = () => `<svg class="hvhive blank" viewBox="${BOX.join(' ')}" role="img" aria-label="The hive, its letters still hidden">${hiveCells(['', '', '', '', '', '', ''])}</svg>`;
-// The word being made: its letters (the centre letter in the centre's colour), the one just typed popping in, the
+// The word being made: its letters (the centre letter in the centre's color), the one just typed popping in, the
 // caret; `gone`: a refused word on its way out.
 const letters = (pz, w, cls) => [...w].map((ch, i) => `<b class="${ch === pz.centre ? 'mid' : ''}${cls && i === w.length - 1 ? ' ' + cls : ''}">${ch.toUpperCase()}</b>`).join('');
 const entry = (pz, cur, on, fresh, gone) => (gone && !cur ? `<span class="hvout">${letters(pz, gone)}</span>` : letters(pz, cur, fresh ? 'new' : '')) + (on ? '<i class="hvcar"></i>' : '');

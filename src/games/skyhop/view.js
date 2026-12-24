@@ -6,12 +6,12 @@ import { REDUCED, state } from '../../ui/app.js';
 import { hash01 } from '../../ui/art.js';
 import { fingSounds, fingTable } from '../../ui/finger.js';
 import { banner, easeOut, impact, jolt, puff, starPath } from '../../ui/runfx.js';
-import { drawTimeBar, mixCol, outlined, rr, runColours } from '../../ui/runner.js';
+import { drawTimeBar, mixCol, outlined, rr, runColors } from '../../ui/runner.js';
 import { markSvgG } from '../../ui/thumbs.js';
 export { fingerMoveText as moveText } from '../../ui/finger.js';
 
 // The miniature: the shaft between its two stone walls with the bunting at the top, and each player's hopper (a ball
-// in their colour with their drawn mark) at the height they have climbed, on its own side, over a column of that colour
+// in their color with their drawn mark) at the height they have climbed, on its own side, over a column of that color
 // (the climb so far): the picture is the progress.
 const HOP_MINI = { y0: 55, y1: 13 };                                // the picture's y at the bottom and at the top
 export function miniature(mini, final) {
@@ -29,13 +29,13 @@ export function miniature(mini, final) {
 // away below, stars coming out near the top), far and near clouds drifting by at their own pace, a tag on the wall
 // every 10 m, the bunting at the top, the platforms (grassy planks; puffy cloud planks that slide to and fro; biscuits
 // that crumble after one bounce), the burrs to keep clear of, the other player's height as a pennant on the right
-// wall, and the hopper: a round sprout in the player's colour, squashed as it lands and stretched as it flies, its
+// wall, and the hopper: a round sprout in the player's color, squashed as it lands and stretched as it flies, its
 // eyes on where it is going. What a bounce kicks up (dust, leaves, crumbs, the platform's dip) is read from the
 // attempt's own notes (v.ev: ui/finger.js fingStep) against the attempt's clock, so a replay shows what the player saw.
 // Nothing here moves a platform's top or ends, a burr or the hopper from where the rules have them.
 export const HOPV = { squash: 0.15, dip: 0.28, dust: 0.4, crumb: 0.55, confetti: 1100, poof: 480 };   // squash, dip, dust, crumb: seconds of the attempt's clock; confetti, poof: ms after the attempt's end
 export function drawHop(c, W, H, v, now) {
-  const P = runColours(), sim = v.sim, cfg = sim.cfg, Wm = HOP.w;
+  const P = runColors(), sim = v.sim, cfg = sim.cfg, Wm = HOP.w;
   const k = Math.min(W / Wm, H / 11), ox = (W - Wm * k) / 2, cam = hopCam(sim), top = cam + H / k;
   const Y = m => H - (m - cam) * k, f = clamp01(cam / cfg.target);
   const endMs = v.end && v.endAt ? Math.max(0, now - v.endAt) : 0, te = sim.t + Math.min(2000, endMs) / 1000;   // the scene's clock: the attempt's own, running on a little past its end (the dust settles)
@@ -116,7 +116,7 @@ export function drawHop(c, W, H, v, now) {
   hopHopper(c, hx, hy, R, sim, v, now, P, k);
   if (v.end === 'hazard') impact(c, hx, hy, R * 2.3, { at: v.endAt }, now, P, P.purple);   // the burr's burst, once, as the hopper tumbles
   if (v.end === 'fall' && endMs < HOPV.poof && !REDUCED) { const u = endMs / HOPV.poof; for (let j = -2; j <= 2; j++) puff(c, hx + j * k * 0.4 * (0.6 + u), H - k * (0.1 + 0.5 * u) * (1 - Math.abs(j) * 0.25), k * (0.42 - 0.07 * Math.abs(j)) * (0.6 + 0.7 * u), 0.85 * (1 - u)); }   // gone off the bottom: a puff where it went
-  if (v.end === 'top' && v.endAt) {                                // the top: rays, and confetti in the game's colours
+  if (v.end === 'top' && v.endAt) {                                // the top: rays, and confetti in the game's colors
     const u = Math.min(1, endMs / 600);
     c.strokeStyle = P.paper; c.lineWidth = 3; c.lineCap = 'round';
     for (let r = 0; r < 10; r++) { const a = r * Math.PI / 5; c.beginPath(); c.moveTo(hx + Math.cos(a) * R * (1.2 + u), hy + Math.sin(a) * R * (1.2 + u)); c.lineTo(hx + Math.cos(a) * R * (1.6 + 2 * u), hy + Math.sin(a) * R * (1.6 + 2 * u)); c.stroke(); }
@@ -158,7 +158,7 @@ export function drawHop(c, W, H, v, now) {
 }
 function hopCloud(c, x, y, s, alpha) {                           // a cloud: three lobes over a flat foot, a pale shade under it
   c.save(); c.globalAlpha = alpha;
-  const P = runColours();
+  const P = runColors();
   for (const [fill, dy] of [[mixCol(P.glass, P.sky, 0.25), s * 0.1], [P.paper, 0]]) {
     c.fillStyle = fill;
     for (const [dx, ddy, rx, ry] of [[0, 0, 1.1, 0.36], [0.72, -0.2, 0.7, 0.33], [-0.6, -0.1, 0.52, 0.27]]) { c.beginPath(); c.ellipse(x + dx * s, y + ddy * s + dy, rx * s, ry * s, 0, 0, Math.PI * 2); c.fill(); }

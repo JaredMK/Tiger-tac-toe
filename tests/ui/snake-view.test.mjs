@@ -1,5 +1,5 @@
 // Snake's screen (src/games/snake/view.js): the garden in a square scene with the totals above and Start below,
-// the result line in its reserved row, the words of a run (both totals: the other colour's food is the other
+// the result line in its reserved row, the words of a run (both totals: the other color's food is the other
 // player's), the miniature (a small garden, each player's snake and food, their totals big), and the replay's chunks played through to the same run. Rendered in Node with the browser's names stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -94,7 +94,7 @@ test('the replay\'s chunks (replay.synth for the computer, replay.input on the o
   assert.equal(V.replay.input('snk-start', null, r), false, 'the Start press shows on the button');
   assert.equal(V.replay.input('move', 'm=1', r), false);
 });
-test('the miniature: a small garden with each player\'s snake and food of both colours, each total big, public information only, its own classes', () => {
+test('the miniature: a small garden with each player\'s snake and food of both colors, each total big, public information only, its own classes', () => {
   const sq = square({ X: 20, O: 5 }), html = V.miniature(sq.mini, false);
   assert.match(html, /^<div class="tsnk" aria-label="X has 20, O has 5 of 30 points"><svg/);
   assert.match(html, /class="tsnk-s X"/); assert.match(html, /class="tsnk-s O"/); assert.match(html, /class="tsnk-f X"/); assert.match(html, /class="tsnk-f O"/);

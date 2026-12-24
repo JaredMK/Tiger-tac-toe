@@ -157,7 +157,7 @@ export function repMark() {
   if (left <= 0) return;
   const el = [...app.querySelectorAll(`[data-act="${p.act}"]`)].find(e => p.val == null || repVal(e) === p.val);
   if (!el) return;
-  const by = r.by === 'X' || r.by === 'O' ? 'rp' + r.by : 'rpX';   // (in the mover's colour)
+  const by = r.by === 'X' || r.by === 'O' ? 'rp' + r.by : 'rpX';   // (in the mover's color)
   el.classList.add('rpress', by);
   pressTimer = setTimeout(() => el.classList.remove('rpress', by), left);
 }

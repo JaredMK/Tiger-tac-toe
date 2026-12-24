@@ -102,7 +102,7 @@ test('race: a finished square reviewed shows both seas and both ships, the winne
   state.squares[0].owner = 'X'; state.flash = null; state.done = null;
   const review = renderMini(state.squares[0]);
   assert.match(review, /Won by/);
-  assert.equal((mine(review).match(/class="cell sea ship X/g) || []).length, m.len, 'our ship, sunk in our colour');
+  assert.equal((mine(review).match(/class="cell sea ship X/g) || []).length, m.len, 'our ship, sunk in our color');
   assert.equal((theirs(review).match(/class="cell sea ship ghost/g) || []).length, m.len, 'their ship shown now');
   assert.match(V.miniature(m, true), /trace2/);
   // a race square from before the rework (one ship, the other side's part kept apart): drawn without throwing

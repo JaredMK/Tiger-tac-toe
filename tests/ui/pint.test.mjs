@@ -49,7 +49,7 @@ test('the drink in the glass: upright its surface is level at its share; tipped 
   }
 });
 
-test('before an attempt: the hold button in the mover\'s colour, the canvas, an empty reserved line, both tallies; nothing to press on the other side\'s turn', () => {
+test('before an attempt: the hold button in the mover\'s color, the canvas, an empty reserved line, both tallies; nothing to press on the other side\'s turn', () => {
   match();
   let html = renderMini(state.squares[0]);
   assert.match(html, /<div class="g-pnt pc-X">/);

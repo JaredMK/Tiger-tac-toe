@@ -8,7 +8,7 @@ import { REDUCED, app, cpuPlays, state, waitLine } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { repNote } from '../../ui/replay.js';
-import { mixCol, runCanvas, runColours } from '../../ui/runner.js';
+import { mixCol, runCanvas, runColors } from '../../ui/runner.js';
 import { markSvgG } from '../../ui/thumbs.js';
 
 // Cup Pong (November 2026): the table drawn on a canvas in perspective (rules.js pongGeom: the far end narrower, the
@@ -178,10 +178,10 @@ function drawTable(c, G, P) {
   const m0 = pongProject(G, 0, TABLE.y0 + 0.02, 0), m1 = pongProject(G, 0, TABLE.y1 - 0.02, 0);
   c.beginPath(); c.moveTo(m0.X, m0.Y); c.lineTo(m1.X, m1.Y); c.stroke();
 }
-// A cup as a cylinder in the player's colour: its bottom, its body, the rim and the water in it. lift: 0 to 1 of its way
+// A cup as a cylinder in the player's color: its bottom, its body, the rim and the water in it. lift: 0 to 1 of its way
 // up and off (a cup made); wob: a rock about its base (the rim struck); a: its alpha.
 function drawCup(c, G, cx, cy, col, o = {}) {
-  const P = runColours(), lift = o.lift || 0, z0 = lift * 0.45, R = RIM_R, Rb = R * 0.78;
+  const P = runColors(), lift = o.lift || 0, z0 = lift * 0.45, R = RIM_R, Rb = R * 0.78;
   const top = ellipseAt(G, cx, cy, z0 + PONG.cupH, R), bot = ellipseAt(G, cx, cy, z0, Rb), base = pongProject(G, cx, cy, 0);
   c.save();
   if (o.a != null) c.globalAlpha = o.a;
@@ -201,7 +201,7 @@ function drawCup(c, G, cx, cy, col, o = {}) {
 }
 function drawBall(c, X, Y, r, a, ink) {
   c.save(); c.globalAlpha = a;
-  c.beginPath(); c.arc(X, Y, r, 0, Math.PI * 2); c.fillStyle = runColours().paper; c.fill(); c.lineWidth = Math.max(2, r * 0.2); c.strokeStyle = ink; c.stroke();   // (flat paper, ink round it)
+  c.beginPath(); c.arc(X, Y, r, 0, Math.PI * 2); c.fillStyle = runColors().paper; c.fill(); c.lineWidth = Math.max(2, r * 0.2); c.strokeStyle = ink; c.stroke();   // (flat paper, ink round it)
   c.restore();
 }
 function drawShadow(c, G, b) {
@@ -217,14 +217,14 @@ function drawFlick(c, G, aim, power, u, col) {
   const grad = c.createLinearGradient(Hs.X, Hs.Y, ex, ey); grad.addColorStop(0, 'rgba(255,255,255,0)'); grad.addColorStop(1, col);
   c.globalAlpha = 0.75 * (1 - Math.max(0, u - 0.7) / 0.3);
   c.beginPath(); c.moveTo(Hs.X, Hs.Y); c.lineTo(ex, ey); c.lineWidth = 7; c.strokeStyle = grad; c.stroke();
-  c.beginPath(); c.arc(ex, ey, 9, 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = runColours().ink; c.stroke();
+  c.beginPath(); c.arc(ex, ey, 9, 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = runColors().ink; c.stroke();
   c.restore();
 }
 // The splash: drops thrown up out of the cup, and a ring on the water (u: 0 to 1 of it).
 function drawSplash(c, G, cx, cy, u) {
   const top = ellipseAt(G, cx, cy, PONG.cupH, RIM_R);
   c.save(); c.globalAlpha = 1 - u * u;
-  const P = runColours();
+  const P = runColors();
   c.strokeStyle = P.sky; c.lineWidth = 2; ell(c, top, 0.4 + 0.6 * u); c.stroke();
   c.fillStyle = P.glass; c.strokeStyle = P.ink; c.lineWidth = 1.4;
   for (let k = 0; k < 6; k++) {
@@ -236,7 +236,7 @@ function drawSplash(c, G, cx, cy, u) {
 }
 // One frame of the table as it is now (from the last render's state and the move's clock); true when another is wanted.
 function pongFrame(c, G, now) {
-  const Pal = runColours(), mini = src.mini, f = src.f, g = f ? f.pong : null, cupCol = { X: Pal.X, O: Pal.O };
+  const Pal = runColors(), mini = src.mini, f = src.f, g = f ? f.pong : null, cupCol = { X: Pal.X, O: Pal.O };
   const at = f ? fxAt('move', f) : null, t = at == null ? null : now - at, pre = f ? pongPre(f) : 0, P = g ? pongPlan(g, pre) : null;
   const rack = src.rack, up = (g ? g.cups : mini.cups)[rack].slice();
   let more = false;
@@ -300,7 +300,7 @@ export function pongPaint(now) {
 
 // ---- the miniature ----
 // A tiny table in the same perspective, each player's rack of cups at the far end (X's on the left, O's on the right)
-// in their colour: a cup still standing drawn as a cup, one sunk as the ring where it stood; so the barer a rack, the
+// in their color: a cup still standing drawn as a cup, one sunk as the ring where it stood; so the barer a rack, the
 // closer that player is to the square. Each end's mark drawn under its rack (a letter would be too small to read).
 const TPG = { X: [[26, 25], [18, 20], [34, 20]], O: [[74, 25], [66, 20], [82, 20]] };
 export function miniature(mini, final) {

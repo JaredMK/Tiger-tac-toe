@@ -2,7 +2,7 @@
 import { DASH_OBS } from './rules.js';
 import { state } from '../../ui/app.js';
 import { RUNFX, clamp01, cloud, dizzy, distSign, endK, finishFlag, hash, hitNow, impact, puff, shadow } from '../../ui/runfx.js';
-import { mixCol, outlined, rr, runColours, runTable } from '../../ui/runner.js';
+import { mixCol, outlined, rr, runColors, runTable } from '../../ui/runner.js';
 export { runnerMiniature as miniature } from '../../ui/runner.js';
 export { runnerMoveText as moveText } from '../../ui/runner.js';
 export { runnerSounds as sounds } from '../../ui/runner.js';
@@ -16,7 +16,7 @@ function dashFx(sim, now) {
   return f;
 }
 export function drawDash(c, W, H, sim, rd, now) {
-  const P = runColours(), S = H / 10, gy = H * 0.82, rx = W * 0.13, toX = m => rx + (m - sim.d) * S;   // zoomed out (November 2026, again: H / 7.5 before): about 40% more of the course ahead in view
+  const P = runColors(), S = H / 10, gy = H * 0.82, rx = W * 0.13, toX = m => rx + (m - sim.d) * S;   // zoomed out (November 2026, again: H / 7.5 before): about 40% more of the course ahead in view
   const fx = dashFx(sim, now);
   const sky = c.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, mixCol(P.glass, P.sky, 0.3)); sky.addColorStop(1, mixCol(P.glass, P.paper, 0.45));   // (two stops of the art tokens' blues)
   c.fillStyle = sky; c.fillRect(-8, -8, W + 16, H + 16);
@@ -65,7 +65,7 @@ function drawHazard(c, x, gy, S, o, now, P) {
     for (let k = 0; k < 3; k++) {
       const cy = gy - (ob.y + 0.3 + k * 0.7) * S, cx = x + w / 2, flap = Math.sin(now / 90 + k) * S * 0.18;
       c.strokeStyle = P.ink; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx - w * 0.2, cy); c.quadraticCurveTo(cx - w * 0.45, cy - S * 0.3 + flap, cx - w * 0.62, cy - S * 0.05 + flap); c.moveTo(cx + w * 0.2, cy); c.quadraticCurveTo(cx + w * 0.45, cy - S * 0.3 + flap, cx + w * 0.62, cy - S * 0.05 + flap); c.stroke();
-      c.fillStyle = '#f39a3b'; c.beginPath(); c.moveTo(cx - w * 0.22, cy - S * 0.05); c.lineTo(cx - w * 0.42, cy + S * 0.02); c.lineTo(cx - w * 0.22, cy + S * 0.08); c.closePath(); c.fill(); c.lineWidth = 1.5; c.stroke();   // the beak, towards the Dasher (orange, as the Dasher's: a hazard never in a player's colour)
+      c.fillStyle = '#f39a3b'; c.beginPath(); c.moveTo(cx - w * 0.22, cy - S * 0.05); c.lineTo(cx - w * 0.42, cy + S * 0.02); c.lineTo(cx - w * 0.22, cy + S * 0.08); c.closePath(); c.fill(); c.lineWidth = 1.5; c.stroke();   // the beak, towards the Dasher (orange, as the Dasher's: a hazard never in a player's color)
       c.beginPath(); c.ellipse(cx, cy, w * 0.26, S * 0.17, 0, 0, Math.PI * 2); outlined(c, P.purple, P.ink, 2);
       c.fillStyle = P.paper; c.beginPath(); c.arc(cx - w * 0.12, cy - S * 0.04, S * 0.05, 0, Math.PI * 2); c.fill();
     }
@@ -87,7 +87,7 @@ function drawRunner(c, rx, gy, S, sim, rd, now, P, fx) {
   const phase = sim.d * 2.4, onGround = !sim.air && !sim.crash, legA = onGround ? Math.sin(phase) : 0.5, legB = onGround ? Math.sin(phase + Math.PI) : 0.5;
   c.strokeStyle = P.ink; c.lineWidth = 3.5; c.lineCap = 'round';
   c.beginPath(); c.moveTo(-R * 0.3, R * 0.6); c.lineTo(-R * 0.3 + legA * R * 0.5, R * 1.15 - Math.max(0, legA) * R * 0.2); c.moveTo(R * 0.3, R * 0.6); c.lineTo(R * 0.3 + legB * R * 0.5, R * 1.15 - Math.max(0, legB) * R * 0.2); c.stroke();
-  const cape = sim.p === 'O' ? P.O : P.X, wave = Math.sin(now / 70) * R * 0.25, flick = Math.sin(now / 55) * R * 0.3;   // the cape, in the runner's colour (X red, O yellow), streams behind
+  const cape = sim.p === 'O' ? P.O : P.X, wave = Math.sin(now / 70) * R * 0.25, flick = Math.sin(now / 55) * R * 0.3;   // the cape, in the runner's color (X red, O yellow), streams behind
   c.beginPath(); c.moveTo(-R * 0.2, -R * 0.75); c.quadraticCurveTo(-R * 1.4, -R * 0.9 + wave, -R * 2.3, -R * 0.35 + flick);
   c.lineTo(-R * 2.1, R * 0.1 + flick * 0.6); c.lineTo(-R * 2.35, R * 0.45 + wave); c.quadraticCurveTo(-R * 1.3, R * 0.55 + wave * 0.5, -R * 0.35, R * 0.2); c.closePath();
   outlined(c, cape, P.ink, 2.5);

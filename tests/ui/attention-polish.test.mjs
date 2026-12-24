@@ -42,18 +42,18 @@ test('motion is on here; someone else\'s answer goes in inside the pause before 
   for (const n of [1, 2, 7, 12, 30]) for (let i = 0; i < n; i++) assert.ok(attCellAt(i, n) >= ATT_T.cells && attCellAt(i, n) <= ATT_T.cells + ATT_T.cellSpan, 'every cell picked before Submit');
 });
 
-test('before Start: Start alone, in the mover\'s colour; nothing of the round on the page', () => {
+test('before Start: Start alone, in the mover\'s color; nothing of the round on the page', () => {
   for (const type of ATT3) {
     const m = match(type), html = renderMini(state.squares[0]);
     assert.deepEqual(acts(html).filter(a => a[2]), [['att-start', null, true]], `${type}: Start is the one control`);
-    assert.match(html, /<button class="big X" data-act="att-start">Start<\/button>/, 'the same button, in the mover\'s colour');
+    assert.match(html, /<button class="big X" data-act="att-start">Start<\/button>/, 'the same button, in the mover\'s color');
     assert.match(html, new RegExp(`class="att att-${type} pc-X ph-ready"`));
     assert.match(html, />Level 1 of 3/);
     if (type === 'headcount') { assert.doesNotMatch(html, /class="hcr /, 'no creature before Start'); assert.match(html, /class="hcturf"/, 'the meadow'); }
     if (type === 'flash') { assert.doesNotMatch(html, /class="fit"/, 'no card before Start'); assert.ok(!html.includes(m.round.X.q.text), 'nor the question'); assert.match(html, /<div class="flback"><span><svg/, 'the card, face down'); }
     if (type === 'snapshot') assert.doesNotMatch(html, /class="snc (on|sel)/, 'no cell filled before Start');
     state.turn = 'O';
-    assert.match(renderMini(state.squares[0]), new RegExp(`class="att att-${type} pc-O ph-idle"`), 'the other side\'s turn: its colour, nothing to press');
+    assert.match(renderMini(state.squares[0]), new RegExp(`class="att att-${type} pc-O ph-idle"`), 'the other side\'s turn: its color, nothing to press');
     assert.deepEqual(acts(renderMini(state.squares[0])).filter(a => a[2]), []);
   }
 });
@@ -131,7 +131,7 @@ test('someone else\'s round plays first, then their answer goes in as they put i
     const f = state.flash, pre = attPre(f), T = pre + BEAT, html = renderMini(state.squares[0]);
     assert.equal(pre, len + E.ATT.pause);
     assert.equal(animMs(f), pre + E.ATT.show);
-    assert.match(html, new RegExp(`class="att att-${type} pc-O ph-res"`), 'the mover\'s colour');
+    assert.match(html, new RegExp(`class="att att-${type} pc-O ph-res"`), 'the mover\'s color');
     assert.match(html, new RegExp(`class="arcres ok appear" style="--t:${T}ms"[^>]*>(<span class="atr">)?<b class="O">.*?Computer</b> got it right`), 'the line names them, with the verdict');
     assert.match(html, new RegExp(`<span class="tu" style="--u:${len}ms"><i class="atph eye"`), 'the eye while their round plays');
     assert.match(html, new RegExp(`<span class="tf tu2" style="--f:${len}ms;--u:${T}ms"><i class="atph ask"`), 'then the question, until the verdict');

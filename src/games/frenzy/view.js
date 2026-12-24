@@ -1,7 +1,7 @@
 // Fish Frenzy: the screen, the miniature, the move's words and sounds, and this phone's round.
 // The field is a canvas: a comic sea seen from the side (light from above, a sandy floor with weed and rocks,
-// bubbles). The player's fish is an original drawing in their own colour with a pale halo round it; the other fish
-// are never a player's colour and say at a glance what they are to the player's fish AS IT IS NOW: a fish it can eat
+// bubbles). The player's fish is an original drawing in their own color with a pale halo round it; the other fish
+// are never a player's color and say at a glance what they are to the player's fish AS IT IS NOW: a fish it can eat
 // is green with a round eye and a smile; one that would eat it is purple, with a spiked fin, a frown and teeth. A
 // fish that turns from purple to green as the player grows is the cue that it is food now. A bigger fish on its way
 // in shows as a "!" at the edge before it appears. A meal is a gulp, bubbles and its points rising; growing past a
@@ -22,7 +22,7 @@ import { shownSq } from '../../ui/chaos.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -136,7 +136,7 @@ function burst(c, u, x, y, k, col, P, word) {
   c.font = `400 ${Math.round(7.6 * u * s)}px Bangers, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = P.ink; c.fillText(word, 0, u * 0.5);
   c.restore();
 }
-// A fish at (0, 0) facing +x, r its body's half height (px). o: { col, fin (its fins' colour), kind: 'me' | 'food' |
+// A fish at (0, 0) facing +x, r its body's half height (px). o: { col, fin (its fins' color), kind: 'me' | 'food' |
 // 'foe', wag (its tail's swing, -1..1), open (the mouth, 0..1), puff (a gulp, 0..1), ink }.
 function fish(c, r, o) {
   const L = FF.long * r, lw = Math.max(1.5, r * 0.15), foe = o.kind === 'foe', me = o.kind === 'me';
@@ -259,7 +259,7 @@ export function frenzyPre(f, zoom) { return f && f.ff && !f.ff.auto && f.ff.step
 const go = stage('canvas.ffcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
-  const P = runColours(), L = round.live && round.on(src.zoom) ? round.live : null;
+  const P = runColors(), L = round.live && round.on(src.zoom) ? round.live : null;
   c.clearRect(0, 0, W, H);
   if (L) {                                                          // this phone's round
     const ms = now - L.t0; if (L.sim.end && L.endAtMs == null) L.endAtMs = now;

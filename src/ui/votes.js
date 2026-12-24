@@ -1,7 +1,7 @@
 // The weekly vote's own screen (December 2026, premium; net/votes.js; Jared: a button under the Game lineup on the main
 // menu, not a section inside the lineup). The menu's button (voteButton: under the lineup's card, shown only while
 // premium is visible and a vote is planned; a count on it of the votes a premium member has still to cast, "Results"
-// once the vote has closed) opens the screen over the menu, full screen like the lineup, on a page of its own colour
+// once the vote has closed) opens the screen over the menu, full screen like the lineup, on a page of its own color
 // (blue: never the lineup's red and yellow, so the two are told apart at a glance).
 // The screen: a flat strip with the time left ("2d 4h left", then the close day and hour), then a ballot for each
 // vote (which game comes IN, which game goes OUT): the two candidates face to face with a VS burst between them (each
@@ -98,7 +98,7 @@ const FLIP = '<svg viewBox="0 0 24 24"><path d="M5 9a8 8 0 0 1 14-2M19 15a8 8 0 
 function ballot(v, kind, k, tip) {
   const pr = v.plan[kind], a = count(v, kind, pr.a), b = count(v, kind, pr.b), all = a + b, pa = all ? Math.round(100 * a / all) : 50, pb = 100 - pa;
   const done = v.done && v.done[kind], nm = t => esc(INFO[t] ? INFO[t].name : t);
-  // The bar says which game is which (Jared): each end's game named over it beside a chip of its colour, with its percent.
+  // The bar says which game is which (Jared): each end's game named over it beside a chip of its color, with its percent.
   const tug = `<div class="vttug${all ? '' : ' none'}" role="img" aria-label="${all ? `${nm(pr.a)} ${pa}%, ${nm(pr.b)} ${pb}%` : VOTE_WORDS.none}"><span class="vtnums" aria-hidden="true"><span class="a"><i></i><em>${nm(pr.a)}</em>${all ? `<b>${pa}%</b>` : ''}</span><span class="b">${all ? `<b>${pb}%</b>` : ''}<em>${nm(pr.b)}</em><i></i></span></span>
       <span class="vtbar"><i class="a" style="flex-grow:${all ? Math.max(a, all * 0.04) : 1}"></i><i class="b" style="flex-grow:${all ? Math.max(b, all * 0.04) : 1}"></i>${all ? '' : `<span class="z">${VOTE_WORDS.none}</span>`}</span></div>`;
   const head = done ? `${kind === 'add' ? VOTE_WORDS.coming : VOTE_WORDS.leaving}: ${nm(done.win)}` : VOTE_WORDS[kind];

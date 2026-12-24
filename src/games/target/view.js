@@ -1,5 +1,5 @@
 // Target Practice: the screen, the miniature, the move's words and sounds, and this phone's three taps.
-// The field is a canvas: a board with the mover's targets (rings round a spot in the mover's colour; one knocked out
+// The field is a canvas: a board with the mover's targets (rings round a spot in the mover's color; one knocked out
 // is a splintered ring). This phone's throw: a line sweeps across and a tap stops it, a second line sweeps up and
 // down from that moment and a tap stops it, then a circle about their crossing shrinks and grows and a tap stops it
 // (the clocks are real time whatever the Animation setting; a tap anywhere on the field or the Stop button). The
@@ -17,7 +17,7 @@ import { fxAt } from '../../ui/fx.js';
 import { pressTaken, pressTime, pressTook } from '../../ui/press.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { mixCol, runColours, runInputAt } from '../../ui/runner.js';
+import { mixCol, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { flashAnimating, skipFlash } from '../../ui/turns.js';
@@ -77,7 +77,7 @@ function drawDart(c, u, x, y, col, P, k) {                        // k: 0 in the
 }
 const go = stage('canvas.tpcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, by } = src, P = runColours(), u = W / 100, cfg = targetCfg(mini), col = by === 'O' ? P.O : P.X, tg = mini.tg[by];
+  const { mini, a, by } = src, P = runColors(), u = W / 100, cfg = targetCfg(mini), col = by === 'O' ? P.O : P.X, tg = mini.tg[by];
   c.clearRect(0, 0, W, H);
   c.fillStyle = mixCol(P.stone, P.paper, 0.3); c.fillRect(0, 0, W, H);
   c.strokeStyle = P.stone; c.lineWidth = Math.max(1, u * 0.35); for (let k = 1; k < 6; k++) { c.beginPath(); c.moveTo(0, k * H / 6 + (k % 2) * u); c.lineTo(W, k * H / 6 - (k % 2) * u); c.stroke(); }

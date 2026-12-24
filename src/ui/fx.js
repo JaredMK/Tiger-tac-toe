@@ -119,8 +119,8 @@ export function shake(power = 1) {
   try { app.animate([{ translate: '0 0' }, { translate: `${k(-1)} ${k(0.4)}` }, { translate: `${k(0.8)} ${k(-0.6)}` }, { translate: `${k(-0.5)} ${k(0.3)}` }, { translate: `${k(0.25)} 0` }, { translate: '0 0' }], { duration: 240, easing: 'ease-out' }); } catch (e) { /* (no individual transforms: no shake) */ }
 }
 // Your turn (December 2026, the owner's pick of the mock-ups: options 1 and 3, in place of the YOUR TURN! burst that
-// covered the board; the lines' hold-tint replaced by a pulse): the board's # lines flash in this player's colour as the
-// turn comes round, return to ink, and pulse in their colour again every `MYTURN_MS` (about 4 s) until they open a
+// covered the board; the lines' hold-tint replaced by a pulse): the board's # lines flash in this player's color as the
+// turn comes round, return to ink, and pulse in their color again every `MYTURN_MS` (about 4 s) until they open a
 // square (a tap stops it for that turn: myTurnStop); their character in the top bar pops once, with the first pulse.
 // Nothing covers the board or takes a tap, and the other side's turn has none. The first flash is an event (`myturn`,
 // keyed to the turn) started by ui/turns.js turnAlert with the chime and the buzz, which play for that one alone; a
@@ -136,11 +136,11 @@ export function myTurnNow() {
   if (!fx.myturn || fx.myturn.key !== key) startFx('myturn', key);   // (a first look at a turn already running: the same pulse, no pop)
   return fx.myturn.stopped ? null : { me, at: fx.myturn.at, loud: !!fx.myturn.loud };
 }
-// Whose colour the board's # lines and the mini-game's frame take (December 2026, Jared: "which colour am I?"): this
-// player's side for the whole of their turn (the lines solid in their colour, black on the other side's turn; the pulse
+// Whose color the board's # lines and the mini-game's frame take (December 2026, Jared: "which color am I?"): this
+// player's side for the whole of their turn (the lines solid in their color, black on the other side's turn; the pulse
 // above plays over them until they open a square). `inSquare`: a square on show, where this phone's own move's result
 // (state.flash) is still their turn. Null on one phone, to a watcher, in Super Chaos and once the match is over.
-export function myColourNow(inSquare) {
+export function myColorNow(inSquare) {
   const me = mySide();
   if (!me || state.winner || state.sc || state.turn !== me || state.spot) return null;
   if (!inSquare && state.flash) return null;
@@ -154,7 +154,7 @@ export function myTurnStop() {
   if (!fx.myturn || fx.myturn.key !== key) startFx('myturn', key);
   fx.myturn.stopped = true;
 }
-// A quick spray of confetti from a point (an element's middle, else the screen's), in the players' colours.
+// A quick spray of confetti from a point (an element's middle, else the screen's), in the players' colors.
 const CONF = ['var(--x)', 'var(--o)', 'var(--sky, #58a8cf)', 'var(--paper, #fff8e8)', '#4e9d3a'];
 export function confetti(n = 24, from) {
   if (!FX_ON()) return;

@@ -3,7 +3,7 @@
 // button. This phone's attempt: Start sets the watch going (its hand sweeping, the readout counting in hundredths, real
 // time whatever the Animation setting); after `fade` ms the face dissolves (the readout and the hand fade and blur away,
 // a faint "?" left), and a tap anywhere on the game (or Stop) stops it, on the press itself (ui/press.js). After a beat
-// (STW.beat) the watch comes back showing where it stopped, coloured by its band, with the words in the line ("0.04s
+// (STW.beat) the watch comes back showing where it stopped, colored by its band, with the words in the line ("0.04s
 // early · +3"), the points filling in; the attempt goes in once the result has been on show (STW.show). No tap: the
 // watch stops by itself STW.late past the target. Someone else's attempt plays from the move: the watch counting from
 // Start to their tap, fading at the same moment, the beat and the reveal.
@@ -45,7 +45,7 @@ export function stwWords(l) {
   return `${s} · +${l.pts}${a}`;
 }
 // The scoring key under the button: a perfect time (when it wins), then each band and its points; the one an attempt
-// earned lights in the tapper's colour as the result comes back (lit: 'x' the perfect time, 0-2 a band, else none).
+// earned lights in the tapper's color as the result comes back (lit: 'x' the perfect time, 0-2 a band, else none).
 function key(c, lit, at) {
   const chip = (k, html) => `<span ${k === lit ? (at != null ? lateAt('stwk', at, 'hit late') : 'class="stwk hit"') : 'class="stwk"'}>${html}</span>`;
   return `<div class="stwkey" aria-label="Scoring">${c.perfect ? chip('x', '<b>Exact</b> = win') : ''}${c.b.map((b, i) => (c.p[i] > 0 ? chip(i, `<b>±${b}%</b> = ${c.p[i]}`) : '')).join('')}</div>`;

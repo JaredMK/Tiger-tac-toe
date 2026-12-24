@@ -1,4 +1,4 @@
-// Your turn (December 2026, options 1 and 3 of the mock-ups, the pulse): the board's # lines flash in this player's colour as
+// Your turn (December 2026, options 1 and 3 of the mock-ups, the pulse): the board's # lines flash in this player's color as
 // the turn comes round and pulse again every 4 s until they open a square (ui/fx.js myTurnNow/myTurnStop; the first
 // flash from turnAlert's event with the chime and the buzz, their character popping once with it); no burst over the
 // board, never on the other side's turn, never on one phone.
@@ -15,7 +15,7 @@ const E = require('../engine.js');
 const { state } = await import('../../src/ui/app.js');
 const { renderBoard } = await import('../../src/ui/board.js');
 const { renderHeader } = await import('../../src/ui/turnbar.js');
-const { myColourNow, myTurnFx, myTurnNow, myTurnStop } = await import('../../src/ui/fx.js');
+const { myColorNow, myTurnFx, myTurnNow, myTurnStop } = await import('../../src/ui/fx.js');
 const { renderMini } = await import('../../src/ui/mini.js');
 
 function match(cpu) {
@@ -23,7 +23,7 @@ function match(cpu) {
   state.id = 'mt'; state.moves = 3;
 }
 
-test('your turn against the computer: the # pulses in your colour from the turn\'s event; the pop only with the first pulse', () => {
+test('your turn against the computer: the # pulses in your color from the turn\'s event; the pop only with the first pulse', () => {
   match('O'); state.turn = 'X';
   let html = renderBoard();
   assert.match(html, /<div class="board mine mine-X myturn my-X">/, 'a first look at the turn: the pulse starts quietly');
@@ -61,9 +61,9 @@ test('never on the other side\'s turn, during their replay, or on one phone', ()
   assert.doesNotMatch(renderBoard(), /myturn/);
 });
 
-test('which side am I: the # in your colour for the whole turn, black on theirs; your half of the top bar; the game page framed on your turn', () => {
+test('which side am I: the # in your color for the whole turn, black on theirs; your half of the top bar; the game page framed on your turn', () => {
   match('O'); state.turn = 'X';
-  assert.match(renderBoard(), /class="board mine mine-X/, 'your turn: the lines in your colour');
+  assert.match(renderBoard(), /class="board mine mine-X/, 'your turn: the lines in your color');
   myTurnStop();
   assert.match(renderBoard(), /class="board mine mine-X">/, '...still after a square is opened, with no pulse');
   assert.match(renderHeader(), /<header class="hdr t-X me me-X/, 'your half of the VS bar');
@@ -73,11 +73,11 @@ test('which side am I: the # in your colour for the whole turn, black on theirs;
   state.turn = 'X'; state.spot = { square: 2, by: 'O', label: 'x' };
   assert.doesNotMatch(renderBoard(), /mine/, 'their move still glowing on the board');
   state.spot = null; state.zoom = 0; state.screen = 'mini';
-  assert.match(renderMini(state.squares[0]), /class="gwrap mine mine-X"/, 'playing a square on your turn: the page framed in your colour');
+  assert.match(renderMini(state.squares[0]), /class="gwrap mine mine-X"/, 'playing a square on your turn: the page framed in your color');
   state.turn = 'O';
   assert.doesNotMatch(renderMini(state.squares[0]), /gwrap mine/);
   match(null); state.turn = 'X';
-  assert.equal(myColourNow(), null, 'one phone: nobody\'s colour');
+  assert.equal(myColorNow(), null, 'one phone: nobody\'s color');
   assert.doesNotMatch(renderBoard(), /mine/);
   assert.doesNotMatch(renderHeader(), / me /);
 });

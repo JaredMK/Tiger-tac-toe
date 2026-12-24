@@ -23,7 +23,7 @@ import { N, app, state } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { markSvgG, pipRows, thumbArt } from '../../ui/thumbs.js';
 import { flashAnimating, skipFlash } from '../../ui/turns.js';
@@ -269,7 +269,7 @@ function drawHand(c, P, G) {                                       // his hand r
 const lift = t => easeOut(t / PINV.lift);
 const go = stage('canvas.pntcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, mine } = src, P = runColours(), cfg = pintCfg(mini), u = Math.min(W / PINV.w, H / PINV.h), foot = PINV.h + 2;
+  const { mini, a, mine } = src, P = runColors(), cfg = pintCfg(mini), u = Math.min(W / PINV.w, H / PINV.h), foot = PINV.h + 2;
   // what the picture shows now: the level, how far to the mouth (g), the pour, the slosh, the pint's way off or on (drop), the face
   let L = 1, g = 0, pr = 0, phi = 0, drop = 0, mark = mini.mark[src.who], by = src.who, more = false, foam = false, eye = 'open', mouth = 'idle', verdict = null, vk = 0, burst = 0, bob = 0;
   if (a) {

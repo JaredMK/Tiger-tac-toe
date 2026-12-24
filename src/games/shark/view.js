@@ -1,9 +1,9 @@
 // Shark Snack: the screen, the miniature, the move's words and sounds, and this phone's round.
-// The field is a canvas: a patch of sea seen from above. The fish are little fish in their players' colours, each
+// The field is a canvas: a patch of sea seen from above. The fish are little fish in their players' colors, each
 // kind its own shape with the drawn mark on its side (X's are pointed with a forked tail, O's round with a fan tail;
-// the mover's own ringed in light: eat these; the other colour's ringed dark and dashed: keep away), nose first the
+// the mover's own ringed in light: eat these; the other color's ringed dark and dashed: keep away), nose first the
 // way they swim. The shark is an original drawing: a grey torpedo with side fins, its back fin and tail in the
-// mover's colour, eyes at the sides of its head; it turns to the nearest fish of its own colour and its jaw opens,
+// mover's color, eyes at the sides of its head; it turns to the nearest fish of its own color and its jaw opens,
 // teeth out, as that fish comes near; a fish eaten is a gulp, a splash and a +1; a wrong bite is a YUCK! (its eyes
 // crossed out, stars round its head while stunned) and one of its own swims back out.
 // This phone's round is live from Go (ui/round.js), stepped with the engine's own simulation (rules.js: fixed steps,
@@ -18,7 +18,7 @@ import { shownSq } from '../../ui/chaos.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -86,7 +86,7 @@ function mark(c, p, x, y, r, w, ink) {
   for (const [col, lw] of [[ink, w * 2.1], ['#fff', w]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); if (p === 'X') { c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); } else c.arc(x, y, r * 1.1, 0, 7); c.stroke(); }
 }
 // A little fish at (x, y), nose along `ang`: X's is pointed with a forked tail, O's round with a fan tail (so the
-// colour is never the only cue); its mark upright on its side; its tail beats.
+// color is never the only cue); its mark upright on its side; its tail beats.
 function fish(c, u, P, who, x, y, r, own, now, i, ang) {
   const tw = REDUCED ? 0 : Math.sin(now / 95 + i * 1.7) * 0.3, lw = Math.max(1.5, r * 0.2);
   c.fillStyle = 'rgba(6,30,60,.26)'; c.beginPath(); c.ellipse(x + r * 0.18, y + r * 0.32, r * 1.1, r * 0.8, ang, 0, 7); c.fill();
@@ -112,7 +112,7 @@ function burst(c, u, x, y, k, col, P, word) {
   c.restore();
 }
 // The shark from above, its mouth's middle at (0, 0), facing along +x: a grey torpedo with two side fins, its back
-// fin and its tail in the mover's colour (col), gills, and eyes at the sides of its head. Its mouth opens forwards:
+// fin and its tail in the mover's color (col), gills, and eyes at the sides of its head. Its mouth opens forwards:
 // the lower jaw slides out from under the snout, showing the dark of its mouth and a row of teeth.
 // r: the mouth's reach (px); open: 0 shut to 1 wide; gulp: 0..1 through a swallow; sick: a wrong bite just made;
 // T: a clock for what moves (ms); swim: its tail beats.
@@ -218,7 +218,7 @@ export function sharkPre(f, zoom) { return f && f.sk && f.sk.steps > 0 && !f.tim
 const go = stage('canvas.shkcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
-  const P = runColours(), L = round.live && round.on(src.zoom) ? round.live : null;
+  const P = runColors(), L = round.live && round.on(src.zoom) ? round.live : null;
   c.clearRect(0, 0, W, H);
   if (L) {                                                          // this phone's round
     const ms = now - L.t0; if (L.sim.end && L.endAtMs == null) L.endAtMs = now;
@@ -253,9 +253,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const btn = view ? '' : `<button class="big ${turn} shkbtn" data-act="shk-go"${mine && !on ? '' : ' disabled'}>${on ? 'Snack!' : 'Go'}</button>`;
   go();
   if (own && typeof queueMicrotask === 'function' && !skipped.has(a)) queueMicrotask(() => { if (state.flash === a && fxAt('move', a) != null && !skipped.has(a)) { skipped.add(a); skipFlash(); } });   // this phone's own round: seen as it was played, so its result comes at once
-  return `<div class="g-shk pc-${by}${on ? ' run' : ''}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="shkbox"><div class="shkfield${on ? ' live' : ''}"><canvas class="shkcv" aria-label="The sea: fish of both colours and the shark"></canvas></div></div>${line}${btn}</div>`;
+  return `<div class="g-shk pc-${by}${on ? ' run' : ''}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="shkbox"><div class="shkfield${on ? ' live' : ''}"><canvas class="shkcv" aria-label="The sea: fish of both colors and the shark"></canvas></div></div>${line}${btn}</div>`;
 }
-// The miniature: the sea with the shark and a little fish of each colour, over each player's fish eaten as a bar.
+// The miniature: the sea with the shark and a little fish of each color, over each player's fish eaten as a bar.
 export function miniature(mini, final) {
   const c = sharkCfg(mini);
   const art = '<svg class="tshk" viewBox="0 0 60 44" aria-hidden="true"><rect class="tshkw" x="1" y="1" width="58" height="42" rx="9"/><path class="tshkr" d="M7 9q4-2.500 8 0M40 38q4-2.500 8 0"/><path class="tshkf" d="M12 25l-8-7.500q2.500 7.500 0 15z"/><path class="tshkf" d="M22 18l4-8.500 5 8z"/><path class="tshkb" d="M10 25c6-7 16-9 25-6 3 1 5.500 3 7 6-2 3.500-5 5.500-9 6.500-8 2-17 0-23-6.500z"/><path class="tshkm" d="M41.500 26.500l-7 1.200 1.500 1.800 1.200-1.300 1.200 1 1.200-1.200z"/><circle class="tshke" cx="34.500" cy="22.300" r="1.700"/><circle class="tshkn" cx="35" cy="22.300" r=".8"/><path class="tshkg" d="M26.500 21.500v5M28.800 21v5.500"/><path class="tshkx" d="M54.500 11q-4-4.500-8 0l-3-2.500v5l3-2.500q4 4.500 8 0z"/><g class="tshko"><path d="M46 33l-3.500-2.800v5.600z"/><circle cx="50.500" cy="33" r="4.300"/></g></svg>';

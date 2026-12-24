@@ -65,7 +65,7 @@ test('race: their dig lands on their board (the cell opening there), ours untouc
   const x = notMine(m, 'X', 30); E.playMove(state, 0, x, E.makeRng('x'));
   html = renderMini(state.squares[0]);
   assert.match(mainOf(html), new RegExp(`class="dig dug open[^"]*" data-act="move" data-m='${x}'`), 'our dig opens on ours');
-  assert.match(mainOf(html), /class="hshov X"/, 'the shovel in our colour'); assert.doesNotMatch(mainOf(html), /class="hby/, 'no digger dots on a grid of our own');
+  assert.match(mainOf(html), /class="hshov X"/, 'the shovel in our color'); assert.doesNotMatch(mainOf(html), /class="hby/, 'no digger dots on a grid of our own');
   assert.doesNotMatch(oppOf(html), /hoc open/, 'theirs stays still');
 });
 

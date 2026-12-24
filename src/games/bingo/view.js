@@ -10,15 +10,15 @@ import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { markSvgG } from '../../ui/thumbs.js';
 
 // The screen: both players' tallies up top (name, the best line's marks as pips of the card's size), the two cards side by
-// side under them (X's then O's: a header band in the owner's colour with their drawn mark, a grid of its numbers; a called
-// number is daubed in the card owner's colour, the latest call ringed, a square one call from a line dashed in the
-// owner's colour, a square whose number is on a drawn ball ringed in ink), the number tracker, the tray under it (the cage,
+// side under them (X's then O's: a header band in the owner's color with their drawn mark, a grid of its numbers; a called
+// number is daubed in the card owner's color, the latest call ringed, a square one call from a line dashed in the
+// owner's color, a square whose number is on a drawn ball ringed in ink), the number tracker, the tray under it (the cage,
 // a rail, and the drawn numbers as balls, each with dots for the cards it is on: X's, O's, both or none; before the draw,
-// Pick numbers over their empty places, in the mover's colour) and the result line (its row always reserved). A draw plays
+// Pick numbers over their empty places, in the mover's color) and the result line (its row always reserved). A draw plays
 // from its flash (rules.js bingoDrawTimes): the cage turns and the balls roll down the rail one by one. A call plays as it
 // was made, timed from the move (rules.js bingoTimes): the ball pressed pops and flies to its number on the tracker
 // (ui/cardfly.js: the flyer .bgfly is drawn on the tracker's number and comes from the ball, `bgball:k`), the mark stamps
-// onto every card the number is on as it lands (a ring in the caller's colour round each, the second card a beat after
+// onto every card the number is on as it lands (a ring in the caller's color round each, the second card a beat after
 // the first), and a complete line lights cell by cell, is struck through, and its card hops in a gold frame while the
 // other card dims (the game's own winning moment, and whose line it is; the claim is the board's). What animates comes
 // from the move being replayed (a: its recorded flash), never from the square's last result, which may be the viewer's own.
@@ -52,7 +52,7 @@ function card(mini, p, s, t, win, offer, me) {
   const cls = `bgcard ${p}${who ? ' ' + who : ''}${line && !s.won[q] ? ' bgwon' : held ? ' bgwon set' : ''}${lost ? ' bglost' + (s ? '' : ' set') : ''}`;
   return `<div class="${cls}"${s && (line || lost) ? ` style="--t3:${t.strike}ms"` : ''}><div class="bghd"><svg viewBox="-10 -10 20 20" aria-label="${p}">${markSvgG(p, 6.2)}</svg>${tag}</div><div class="bggrid" style="--n:${n}">${cells.join('')}${strike}</div>${stars}</div>`;
 }
-// The number tracker (November 2026): every number of the range in a compact grid, a called one filled in the colour of the
+// The number tracker (November 2026): every number of the range in a compact grid, a called one filled in the color of the
 // player who called it, the latest call ringed. Kept in view between the cards and the tray; a call under replay lands
 // in it with its mark (`s`: the move playing, timed from the move), never before: the ball called flies to its number
 // (the flyer drawn on it, from the tray's ball) and the number fills as it lands.
@@ -73,7 +73,7 @@ function tracker(mini, s, t) {
   }
   return `<div class="bgtk-w" role="group" aria-label="Numbers called"><div class="bgtks" style="--c:${cols}">${cells.join('')}</div></div>`;
 }
-// The cage (original art, drawn here): a wire drum on a wooden stand with its crank (the knob in the mover's colour), a
+// The cage (original art, drawn here): a wire drum on a wooden stand with its crank (the knob in the mover's color), a
 // few balls tumbling inside and a spout at its foot where the drawn balls roll out onto the rail. `spin`: the draw under
 // way (the drum and crank turn from the move).
 const CAGE_BALLS = [[-9, -6, 'a'], [6, -10, 'b'], [10, 5, 'c'], [-4, 9, 'a'], [-12, 6, 'b'], [2, -1, 'c']];
@@ -89,7 +89,7 @@ function cage(spin, t) {
       <path class="bgcrank" d="M${cx} ${cy}L${cx + 30} ${cy - 4}"/><circle class="bgknob" cx="${cx + 30}" cy="${cy - 4}" r="4.4"/></g>
     <circle class="bghub" cx="${cx}" cy="${cy}" r="4"/></svg></div>`;
 }
-// A ball in the tray: its number on a white disc, and the cards it is on (dots in their colours). k: its place in
+// A ball in the tray: its number on a white disc, and the cards it is on (dots in their colors). k: its place in
 // the tray; cls: how it moves now (rolling out of the cage, called, let go); on: it can be tapped (the call).
 function ball(mini, v, k, cls, on, style) {
   const me = mySide(), on2 = ['X', 'O'].filter(p => (mini.cards[p] || []).includes(v));
@@ -116,11 +116,11 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const win = mini.win ? (mini.winCells || null) : null;
   // The tray: the cage at its left, three places for the balls on their rail. Nothing drawn: Pick numbers over the empty
   // places (the move 'draw'); a draw playing: the cage turns and its balls roll out one by one into their places; drawn:
-  // the balls, a tap calls one (ringed in the mover's colour while they can be tapped); a call playing: the one called
+  // the balls, a tap calls one (ringed in the mover's color while they can be tapped); a call playing: the one called
   // pops and flies to the tracker, the others drop away.
   const offer = s ? s.offer : dr ? dr.offer : view ? [] : (mini.offer || []);
   const open = !fb && !locked && !view;
-  const me = mySide();   // this phone's side: its card labelled and framed in its colour, the other's set back
+  const me = mySide();   // this phone's side: its card labelled and framed in its color, the other's set back
   const cards = `<div class="bgwrap"><div class="bgcards">${card(mini, 'X', s, t, win, fb ? [] : offer, me)}${card(mini, 'O', s, t, win, fb ? [] : offer, me)}</div></div>`;
   const balls = offer.map((v, k) => (dr ? ball(mini, v, k, 'bgout', false, `;--t:${td.balls[k]}ms;--d:${td.lands[k] - td.balls[k]}ms`) : ball(mini, v, k, s ? (k === s.k ? 'bgpick' : 'bgdim') : open ? 'go' : '', open)));
   while (balls.length < 3) balls.push('<span class="bgslot"></span>');   // (the tray keeps its shape when fewer numbers are left)
@@ -161,9 +161,9 @@ export function sounds(f, add, won, mini, last) {
   for (let k = 0; k < a.size; k++) add('point', t.line + k * BINGOT.step, RISE[Math.min(k, RISE.length - 1)]);
   add(a.won.X && a.won.O ? 'thud' : 'sparkle', t.strike);
 }
-// The miniature: the two cards side by side, tiny, as they are on the screen: a header band in the owner's colour with
+// The miniature: the two cards side by side, tiny, as they are on the screen: a header band in the owner's color with
 // their drawn mark (an X or an O, no text: both cards are public), the grid under it with each called number daubed in
-// its owner's colour; a complete line ringed in gold and struck through, the other card stepping back.
+// its owner's color; a complete line ringed in gold and struck through, the other card stepping back.
 export function miniature(mini, final) {
   const n = sizeOf(mini), c = 10, gap = 1.6, w = n * c + (n - 1) * gap, f = 2.4, hd = 8, cw = w + 2 * f, ch = hd + w + 2 * f, W = 2 * cw + 6, H = ch + 2;
   const win = mini.win ? (mini.winCells || []) : null, lines = linesOf(mini);

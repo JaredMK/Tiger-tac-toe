@@ -12,7 +12,7 @@ import { clockLeft } from '../../ui/clock.js';
 import { fxAt } from '../../ui/fx.js';
 import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { drawTimeBar, runCanvas, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, runCanvas, runColors, runInputAt } from '../../ui/runner.js';
 import { markSvgG, thumbArt } from '../../ui/thumbs.js';
 import { cpuTurn, flashAnimating, skipFlash } from '../../ui/turns.js';
 
@@ -264,12 +264,12 @@ function paint() {
   if (W < 2 || H < 2) return false;
   return frame(c, geom(W, H), performance.now());
 }
-// The machine's colours: the shared tokens (the art pass, December 2026: flat fills, ink outlines, no gleam, sheen or
-// shaded sides), from the palette (ui/runner.js runColours).
+// The machine's colors: the shared tokens (the art pass, December 2026: flat fills, ink outlines, no gleam, sheen or
+// shaded sides), from the palette (ui/runner.js runColors).
 const cab = P => ({ body: P.cabinet, panel: P.feltBlue, shelf: P.teal, tray: P.wood2, hole: P.ink, wall: P.wood, rail: P.paper, bar: P.paper, barF: P.stone, star: P.sky });
 const SHADE = 'rgba(22,18,16,.22)';                                  // a flat shadow on the shelf (the bar's, a coin's, the dropper's): one tint, hard-edged
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u;
-// A coin about (x, y): its edge showing under its face (it has a thickness: ink), its face flat in its owner's colour
+// A coin about (x, y): its edge showing under its face (it has a thickness: ink), its face flat in its owner's color
 // inside an ink outline, an inner ring and a diamond in ink (a star coin: its middle blue, a paper star on it).
 // kind: a coin's look, (star ? 1 : 0) + 2 x its owner (0 the machine's own: pale, the glass token; 1 X's: the player's
 // red; 2 O's: the player's yellow; a star coin's middle blue inside its owner's rim).
@@ -302,7 +302,7 @@ function coin(c, sp, x, y, R, st, k, sy, a, P) {
   k = k == null ? 1 : k; sy = sy == null ? 1 : sy;
   if (a != null) { if (a <= 0) return; c.globalAlpha = Math.min(1, a); }
   if (sp && sy === 1) { const d = sp.size * k; c.drawImage(sp.k[st] || sp.k[0], x - d / 2, y - d / 2, d, d); }
-  else { c.save(); c.translate(x, y); c.scale(k, k * sy); if (sp) c.drawImage(sp.k[st] || sp.k[0], -sp.size / 2, -sp.size / 2, sp.size, sp.size); else coinArt(c, 0, 0, R, st, P || runColours()); c.restore(); }
+  else { c.save(); c.translate(x, y); c.scale(k, k * sy); if (sp) c.drawImage(sp.k[st] || sp.k[0], -sp.size / 2, -sp.size / 2, sp.size, sp.size); else coinArt(c, 0, 0, R, st, P || runColors()); c.restore(); }
   if (a != null) c.globalAlpha = 1;
 }
 function drawMark(c, p, x, y, r, P, a) {                               // the player's drawn X or O (on the pusher bar: whose machine this is)
@@ -352,7 +352,7 @@ function machineLayer(c, G, P) {
 const trayAt = (e, i, r) => ({ x: clamp(e.x, r * 0.9, 1 - r * 0.9), y: 1 + TRAY * (0.52 + (((i * 7) % 5) - 2) * 0.075) });
 // One frame: true while something moves (another frame wanted: idle, the bar and the dropper always do).
 function frame(c, G, now) {
-  const P = runColours(), mini = src.mini, cfg = src.c, S = G.S, X = u => G.ox + u * S, Y = v => G.oy + v * S, rr = pushR(cfg), R = rr * S, wl = WALL * S;
+  const P = runColors(), mini = src.mini, cfg = src.c, S = G.S, X = u => G.ox + u * S, Y = v => G.oy + v * S, rr = pushR(cfg), R = rr * S, wl = WALL * S;
   const fd = pd && pd.sq === src.zoom ? pd : null, a = fd ? null : src.a, g = a ? a.push : null;
   const at = a ? fxAt('move', a) : null, t = at == null ? null : Math.max(0, now - at);
   const m = g && pushPre(a) && t != null ? replayOf(g, cfg) : null, step = m ? Math.min(m.frames.length - 1, Math.floor(t / 1000 * pushHz(cfg))) : -1;
@@ -424,7 +424,7 @@ function frame(c, G, now) {
   }
   // the coins falling from the dropper (over the shelf's coins, under the dropper)
   for (const [i, f] of fall) { const q = list[i]; if (!q) continue; const e = f.u * f.u; coin(c, sp, lerp(X(f.x0), X(q[0]), e), lerp(Y(-TOP * 0.5), Y(q[1]), e), R, q[2], 1.3 - 0.3 * e); }
-  // the dropper on its rail: a carriage in the mover's colour, the coins still to drop in its window, its spout
+  // the dropper on its rail: a carriage in the mover's color, the coins still to drop in its window, its spout
   const ry = Y(-TOP * 0.5), dw = R * 3.5, dh = Math.min(TOP * S * 0.8, R * 1.7), x = X(dx);
   c.fillStyle = P.ink; c.beginPath(); c.roundRect(x - dw / 2, ry - dh / 2 + 3, dw, dh, 5); c.fill();                    // (its hard shadow)
   c.fillStyle = col; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.lineJoin = 'round';
@@ -433,7 +433,7 @@ function frame(c, G, now) {
   const pr = Math.min(R * 0.42, dw / (2 * n + 1.5)), gap = pr * 2.35, x0 = x - gap * (n - 1) / 2;
   for (let i = 0; i < n; i++) {                                    // (its window: a place for each coin of the move, the ones still to drop in them)
     const on = i < left;
-    c.fillStyle = on ? col : P.ink; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, pr * 0.3);   // (the coins still to drop: the mover's colour, as they will lie on the shelf)
+    c.fillStyle = on ? col : P.ink; c.strokeStyle = P.ink; c.lineWidth = Math.max(1.5, pr * 0.3);   // (the coins still to drop: the mover's color, as they will lie on the shelf)
     c.beginPath(); c.arc(x0 + i * gap, ry + 0.5, pr, 0, 7); c.fill(); c.stroke();
   }
   // the attempt's time bar (from the first coin to the time limit), while coins are still to drop
@@ -441,7 +441,7 @@ function frame(c, G, now) {
   return true;                                                   // (the machine never stops)
 }
 function sparkle(c, x, y, u, R) {                                      // a star coin in the tray: little stars flying off it
-  c.save(); c.globalAlpha = 1 - u * u; c.fillStyle = runColours().paper; c.strokeStyle = runColours().ink; c.lineWidth = 1.5; c.lineJoin = 'round';
+  c.save(); c.globalAlpha = 1 - u * u; c.fillStyle = runColors().paper; c.strokeStyle = runColors().ink; c.lineWidth = 1.5; c.lineJoin = 'round';
   for (let i = 0; i < 6; i++) {
     const an = -Math.PI / 2 + (i - 2.5) * 0.62, d = R * (0.6 + 1.5 * (1 - (1 - u) * (1 - u))), px = x + Math.cos(an) * d, py = y + Math.sin(an) * d * 0.8, r = R * (i % 2 ? 0.26 : 0.38) * (1 - 0.4 * u);
     c.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * 0.4 : r, a2 = k * Math.PI / 4 + u * 2; if (k) c.lineTo(px + Math.cos(a2) * rr, py + Math.sin(a2) * rr); else c.moveTo(px + Math.cos(a2) * rr, py + Math.sin(a2) * rr); }
@@ -450,7 +450,7 @@ function sparkle(c, x, y, u, R) {                                      // a star
   c.restore();
 }
 
-// ---- the miniature: the one machine from above (the shared machine, v 3): its coins in their owners' colours (the
+// ---- the miniature: the one machine from above (the shared machine, v 3): its coins in their owners' colors (the
 // machine's own pale, a star coin blue inside its rim), and each player's points beside it (a square from before: the
 // mover's machine stands in until its next move makes it shared) ----
 export function miniature(mini) {

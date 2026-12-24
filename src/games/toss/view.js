@@ -17,7 +17,7 @@ import { flickPad } from '../../ui/flick.js';
 import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { mixCol, runColours } from '../../ui/runner.js';
+import { mixCol, runColors } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 
@@ -82,7 +82,7 @@ export function tossPath(s, D, t) {
 }
 const go = stage('canvas.tscv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, by } = src, P = runColours(), proj = camera(W, H), col = by === 'O' ? P.O : P.X;
+  const { mini, a, by } = src, P = runColors(), proj = camera(W, H), col = by === 'O' ? P.O : P.X;
   const s = a ? a.ts : null, at = s ? (src.own && pend && pend.sq === src.zoom ? pend.t0 : fxAt('move', a)) : null, t = s ? (at == null ? Infinity : now - at) : 0;
   const wind = s && t < TOSS.fly + TOSS.drop + 200 ? s.wind : mini.wind[by], D = mini.dist, R = mini.bin, bx = TOSS.w / 2, back = D + 34;
   c.clearRect(0, 0, W, H);
@@ -142,7 +142,7 @@ const go = stage('canvas.tscv', (c, W, H, now) => {
   const tip = dir > 0 ? ax0 + aw + 3 : ax0 - 3; c.beginPath(); c.moveTo(tip, ay0); c.lineTo(tip - dir * 9, ay0 - 7); c.lineTo(tip - dir * 9, ay0 + 7); c.closePath(); c.fill();
   c.fillStyle = P.ink; c.fillText(num, dir > 0 ? sx + boxW / 2 - 8 - tw / 2 : sx - boxW / 2 + 8 + tw / 2, sy + 1);
   if (ball && !ball.inBin && ball.y <= D + R + 1) drawBall(ball);   // (over the sign: it is nearer)
-  // the ball waiting to be thrown: low in the middle, ringed in the thrower's colour
+  // the ball waiting to be thrown: low in the middle, ringed in the thrower's color
   if (!s && !(pend && pend.sq === src.zoom) && src.mine) { const [px, py, pk] = proj(bx, 3, 9); c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.arc(px, py, TOSS.r * pk * 1.8, 0, 7); c.stroke(); paper(c, P, px, py, pk, 0.3); }
   return true;                                                     // (the fan never stops)
 });

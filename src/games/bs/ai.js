@@ -6,7 +6,7 @@ import { fleetHeat, fleetHitsBy, fleetOther, fleetTotal } from './fleet.js';
 
 // The shared grid (fleet.js): the computer fires where the other side's ships still most often fit, never at its own;
 // round a hit not yet part of a sunk ship first. Easy: any open cell, or beside a loose hit (aiTargetEasy %); Normal
-// the hottest cell; Hard the hottest, keeping to one colour of a checkerboard while it hunts (every ship of 2 or more
+// the hottest cell; Hard the hottest, keeping to one color of a checkerboard while it hunts (every ship of 2 or more
 // crosses both). needs: the other side's cells still afloat, plus the search to find them.
 function fleetNeeds(pm, p) {
   const total = fleetTotal(pm.sizes || [1]), got = fleetHitsBy(pm, p).length, left = Math.max(0, total - got);
@@ -90,8 +90,8 @@ export function best(pm, me, rng, style, ctx) {
 }
 
 // The search before any hit (every level): a random shot among the open cells some placement still covers, weighted by
-// how many cover it, never in order; for a ship of 2 or more, on one colour of a checkerboard (every placement crosses
-// both), the colour its own misses so far keep to (a random one to start). Once there is a hit, the levels below
+// how many cover it, never in order; for a ship of 2 or more, on one color of a checkerboard (every placement crosses
+// both), the color its own misses so far keep to (a random one to start). Once there is a hit, the levels below
 // target round it: the placements through every hit are the only ones left, so the cells beside it come first and,
 // with a second hit, the line it lies along.
 const bsPar = (k, N) => (Math.floor(k / N) + (k % N)) & 1;
@@ -284,7 +284,7 @@ function bsExact(pm, cand, rng) {
   if (pm.hits.length) {                                          // among equals: beside a hit (the way a person targets)
     const by = ties.filter(x => pm.hits.some(h => (Math.abs(h - x[0]) === 1 && Math.floor(h / N) === Math.floor(x[0] / N)) || Math.abs(h - x[0]) === N));
     if (by.length) ties = by;
-  } else {                                                       // among equals: the search's checkerboard (bsHunt: the colour its misses keep to, a random one to start)
+  } else {                                                       // among equals: the search's checkerboard (bsHunt: the color its misses keep to, a random one to start)
     const misses = pm.revealed.map((r, i) => (r ? i : -1)).filter(i => i >= 0);
     const ones = misses.filter(k => bsPar(k, N)).length, want = ones * 2 > misses.length ? 1 : ones * 2 < misses.length ? 0 : randInt(rng, 2);
     const on = ties.filter(x => bsPar(x[0], N) === want);

@@ -3,7 +3,7 @@
 // and stays face up while it is the one in hand), the wall (face down, its count on it) and the discard pile (its top
 // tile up, the one under it peeking) in the middle, each a tap to take (the pile only in Shared; in a race the wall and
 // pile of whoever is on the move), the move's line, and this phone's own hand at the bottom: the sets it holds first,
-// each on a soft tint in the player's colour, then the pair on a dotted one, then the loose tiles; a tap on a tile with
+// each on a soft tint in the player's color, then the pair on a dotted one, then the loose tiles; a tap on a tile with
 // one taken throws it. A take flies the tile into the hand (a wall tile of one's own turning up as it lands); a throw
 // flies it onto the pile. A winning take lights the whole hand. The tiles are one size whatever the hand holds.
 // The faces are original: Dots (red rings), Bars (green sticks), Stars (blue stars) with their number in the corner, and

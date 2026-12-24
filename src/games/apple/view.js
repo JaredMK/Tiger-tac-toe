@@ -19,7 +19,7 @@ import { spinTicks } from '../../ui/spin.js';
 // viewer's own.
 const SCENE = { w: 280, h: 140, tree: { x: 140, y: 47, rx: 56, ry: 31 }, rim: 100, floor: 131, half: 30, bx: { X: 50, O: 230 } };
 // One tree holds both players' apples (X's red, O's yellow): each player's apple i has its own place on the canopy (a
-// sunflower spread, X's the even places and O's the odd, the first apples nearest the middle, so the colours mix and the
+// sunflower spread, X's the even places and O's the odd, the first apples nearest the middle, so the colors mix and the
 // outermost go first). Each player's bucket stands below it; its apples heap up from the rim in rows (fixed places, filled
 // from the middle of each row outwards: a pile narrowing to its top where the target allows, 4-3-2-1 for ten), every
 // place still to fill drawn as an empty outline, so the pile reads against its goal; the apples smaller the more a
@@ -160,7 +160,7 @@ function orchard(mini, a, lit) {
       ${buckets.join('')}${flying.join('')}${extra.join('')}
     </svg>`;
 }
-// The spinner: n equal segments, a pick's number (an apple under it, in the spinner's colour) on a green by its size, the
+// The spinner: n equal segments, a pick's number (an apple under it, in the spinner's color) on a green by its size, the
 // bird on sky blue, the spill on sand; a peg between every two (the pointer ticks over them); the pointer at the top.
 // hit: the segment a spin stopped on (it lights as the wheel stops, at `t` ms into the move).
 const segShade = v => `hsl(112 42% ${(84 - 11 * v).toFixed(0)}%)`;

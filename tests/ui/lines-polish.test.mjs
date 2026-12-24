@@ -30,11 +30,11 @@ test('tic-tac-toe: the mark just played draws itself stroke by stroke; the other
   const live = draw(ttt, mini, { a: { type: 'ttt', kind: 'move', by: 'O' }, locked: true });
   assert.equal((live.match(/tttmk/g) || []).length, 1, 'one mark being drawn');
   assert.match(live, /<button class="cell O last"[^>]*data-m='0'[^>]*>.*?tttmk.*?<\/button>/, 'the cell just played');
-  assert.match(live, /<path class="ol s1" pathLength="1"[^>]*><path class="fl s1"/, 'the ring: its outline, then its colour, one sweep');
+  assert.match(live, /<path class="ol s1" pathLength="1"[^>]*><path class="fl s1"/, 'the ring: its outline, then its color, one sweep');
   const idle = draw(ttt, mini);
   assert.doesNotMatch(idle, /tttmk/, 'nothing draws itself without a move playing');
   assert.equal((idle.match(/ last"/g) || []).length, 1, 'the mark played last is ringed');
-  assert.match(idle, /class="g-ttt tX open"/, 'open to the mover, their colour for the ghost under the finger');
+  assert.match(idle, /class="g-ttt tX open"/, 'open to the mover, their color for the ghost under the finger');
   assert.match(draw(ttt, mini, { locked: true, turn: 'O' }), /class="g-ttt tO"/, 'not this phone\'s to play: no ghost');
   const x = play('ttt', [['X', 4]]).mini, xl = draw(ttt, x, { a: { type: 'ttt', kind: 'move', by: 'X' }, locked: true });
   assert.match(xl, /class="ol s1"[^>]*><path class="ol s2"[^>]*><path class="fl s1"[^>]*><path class="fl s2"/, 'the X: both outlines under both strokes, the second after the first');
@@ -65,7 +65,7 @@ test('Four in a Row: a button a column over the rail and its holes, the landing 
   const html = draw(c4, mini, { turn: 'O' });
   const cols = html.match(/<button class="c4col[\s\S]*?<\/button>/g);
   assert.equal(cols.length, C4.cols);
-  assert.match(html, /class="g-c4w tO open"/, 'the rail\'s pieces in the mover\'s colour');
+  assert.match(html, /class="g-c4w tO open"/, 'the rail\'s pieces in the mover\'s color');
   assert.match(cols[3], /class="c4col full"[^>]*aria-label="Drop in column 4, full"[^>]* disabled/);
   assert.match(cols[0], /data-m='0'[^>]*style="--land:4"/, 'column 1 lands on the X there');
   assert.match(cols[1], /data-m='1'[^>]*style="--land:5"/);

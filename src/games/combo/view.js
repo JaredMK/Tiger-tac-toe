@@ -13,10 +13,10 @@ import { blocked } from '../../net/room.js';
 import { SND } from '../../audio/sound.js';
 import { dur } from '../../core/timer.js';
 
-// The table: both players' combo cards side by side (a band in the player's colour with their mark, then the six
-// combos, each a little picture of its dice over its name; a claimed one filled in its player's colour and stamped
+// The table: both players' combo cards side by side (a band in the player's color with their mark, then the six
+// combos, each a little picture of its dice over its name; a claimed one filled in its player's color and stamped
 // with their mark, the newest one ringed), the tray where the five dice are thrown (the shared 3-D die, ui/dice.js),
-// one result line and Roll. Between rolls a tap on a die holds it (lifted onto a pad in the mover's colour); Roll
+// one result line and Roll. Between rolls a tap on a die holds it (lifted onto a pad in the mover's color); Roll
 // throws the rest in, landing one after the other. As the last die lands the combos on the mover's own card that the
 // dice make light up, and a tap on one claims it: the dice that make it are ringed in gold and hop, the mover's mark
 // stamps onto the cell and the tally's pip fills as it hits. A last roll that makes nothing greys the dice. The
@@ -30,7 +30,7 @@ const holdsFor = (sq, cur) => {
   return draft.held;
 };
 const markSvg = p => `<svg class="cmbmk ${p}" viewBox="-10 -10 20 20" aria-hidden="true">${markSvgG(p, 6)}</svg>`;
-// A combo's picture: five little dice in a row: the ones alike filled (a full house's pair in a second colour), a
+// A combo's picture: five little dice in a row: the ones alike filled (a full house's pair in a second color), a
 // straight's climbing as steps; the dice it does not need left faint.
 function comboPic(k) {
   const sq = (i, y, cls) => `<rect class="${cls}" x="${1 + i * 10}" y="${y}" width="8" height="8" rx="2.2"/>`;

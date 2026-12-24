@@ -19,12 +19,12 @@ export let echoDraft = null;
 // go in as one move when complete or at the first slip. Someone else's attempt (the computer's, the other
 // phone's) plays as their screen did: the pattern, a beat, their taps, then the result.
 const ECHO_RATES = [1, 1.26, 1.5, 2];   // each pad's note (a pad's tone lasts up to 0.3 s: the result's run of notes starts as the last tap's dies away, ECHO_FX.wave)
-// The pads' shapes (original, drawn here): a diamond, a disc, a triangle, a square; each pad has its own colour, shape,
-// corner of the console and note, so none is told from another by colour alone.
+// The pads' shapes (original, drawn here): a diamond, a disc, a triangle, a square; each pad has its own color, shape,
+// corner of the console and note, so none is told from another by color alone.
 const ECHO_SHAPES = ['<path d="M12 2.4L21.6 12 12 21.6 2.4 12z"/>', '<circle cx="12" cy="12" r="8.8"/>', '<path d="M12 3L21.8 20.2H2.2z"/>', '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="2.8"/>'];
 const shape = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ECHO_SHAPES[k]}</svg>`;
 const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="l" d="M2.2 12c2.6-4.3 5.9-6.4 9.8-6.4s7.2 2.1 9.8 6.4c-2.6 4.3-5.9 6.4-9.8 6.4S4.8 16.3 2.2 12z"/><circle class="p" cx="12" cy="12" r="3.3"/></svg>';
-const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 12.6V4.7a1.7 1.7 0 0 1 3.4 0v5.5l5 1.1c1.200.3 2 1.300 2 2.500v1.700c0 3-2.400 5.400-5.400 5.400h-1.900c-1.600 0-3.100-.8-4-2.100l-3.300-4.600c-.5-.7-.4-1.700.3-2.300.7-.6 1.700-.5 2.300.1z"/></svg>';   // the mover's go: a finger on the hub, in their colour
+const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 12.6V4.7a1.7 1.7 0 0 1 3.4 0v5.5l5 1.1c1.200.3 2 1.300 2 2.500v1.700c0 3-2.400 5.400-5.400 5.400h-1.900c-1.600 0-3.100-.8-4-2.100l-3.300-4.600c-.5-.7-.4-1.700.3-2.300.7-.6 1.700-.5 2.300.1z"/></svg>';   // the mover's go: a finger on the hub, in their color
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.8l4.600 4.600L19.200 7"/></svg>', CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 // The moments of an attempt's result on the screen (ms from the move; pre: someone else's attempt played first, else 0).
 // A pattern beaten: the pads light in a rising run (wave + j x step, a note each), the ding, the level's pip and the words at `ding`.
@@ -41,8 +41,8 @@ export const echoPinned = () => !!(echoDraft && echoDraft.at != null && state.sc
 // The screen: the tallies (each player's patterns beaten as square pips), the console (four chunky pads round a hub on a
 // dark plate), the step pips under it and the result line. What state it is in shows without a word:
 //   watching (the pattern playing): the hub is an eye, the plate plain, a step pip fills in ink as each step lights;
-//   your go (the pads alive): the hub is a finger on the mover's colour, the plate ringed in it, the pips empty again,
-//     the next one ringed, each filling in the mover's colour as its pad is tapped;
+//   your go (the pads alive): the hub is a finger on the mover's color, the plate ringed in it, the pips empty again,
+//     the next one ringed, each filling in the mover's color as its pad is tapped;
 //   the result: a tick or a cross on the hub; a pattern beaten lights the pads in a rising run; a slip shakes the wrong
 //     pad under a cross and shows the right one in a green ring.
 function echoTable(mini, a, o) {
@@ -79,14 +79,14 @@ function echoTable(mini, a, o) {
     const cls = 'epad k' + k + (an ? ' play' : '') + (live ? ' live' : '');
     return `<button class="${cls}"${an ? ` style="--lit:${an}"` : ''} data-act="echo-tap" data-k="${k}" aria-label="Pad ${k + 1}"${live ? '' : ' disabled'}>${shape(k)}${bad === k ? `<i class="ebad tf" style="--f:${F.slip}ms">${CROSS}</i>` : ''}</button>`;
   };
-  // the hub and the plate's ring: an eye while the pattern plays (until `u`), then a finger on the mover's colour (from it)
+  // the hub and the plate's ring: an eye while the pattern plays (until `u`), then a finger on the mover's color (from it)
   const u = fresh ? playEnd : pre ? A.play : null, go = started || !!e;
   const hub = `<div class="ehub" aria-hidden="true">${go && u == null ? '' : `<span class="ehw${u != null ? ' tu' : ''}"${u != null ? ` style="--u:${u}ms"` : ''}>${EYE}</span>`}${go ? `<span class="ehg ${mover}${u != null ? ' tf' : ''}"${u != null ? ` style="--f:${u}ms"` : ''}>${HAND}</span>` : ''}${e && e.pass ? `<span class="ehr tf" style="--f:${F.ding}ms">${TICK}</span>` : ''}</div>`;
   const ring = go ? `<i class="ering ${mover}${u != null ? ' tf' : ''}"${u != null ? ` style="--f:${u}ms"` : ''}></i>` : '';
   const lock = fresh ? `<div class="elock tu" style="--u:${playEnd}ms" aria-hidden="true"></div>` : '';
   const pads = `<div class="epads${mine && !started ? ' idle' : ''}">${ring}${[0, 1, 2, 3].map(pad).join('')}${hub}${lock}</div>`;
   // the step pips: each fills in ink as its step of the pattern lights (and all clear as the pattern ends), then in
-  // the mover's colour as its pad is tapped back, the next one ringed
+  // the mover's color as its pad is tapped back, the next one ringed
   const taps = started ? echoDraft.taps : [];
   const seen = i => `eseen ${(u - i * S).toFixed(0)}ms ${(i * S).toFixed(0)}ms`;
   const steps = mine ? `<div class="esteps ${mover}" aria-label="${taps.length} of ${seq.length} tapped">${seq.map((_, i) => `<i class="${i < taps.length ? 'on' : started && i === taps.length ? 'nx' + (fresh ? ' late' : '') : ''}"${fresh ? ` style="--f:${playEnd}ms;--an:${seen(i)}"` : ''}></i>`).join('')}</div>`

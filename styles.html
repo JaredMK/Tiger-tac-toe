@@ -643,7 +643,7 @@ function screens(key) {
     <div class="c4">${C4.map((row, r) => row.split('').map((c, k) => `<i class="${r === C4_NEW[0] && k === C4_NEW[1] ? 'new' : ''}">${c === '.' ? '' : st.mark(c)}</i>`).join('')).join('')}</div></div>
     <p class="c4note">Mo dropped in column 3 · <b>Rae's turn</b></p>${scorebar(st)}</div></section>`;
   const candy = `${cap('3b', 'Candy race board')}<section class="phone"><div class="screen">
-    <div class="bar"><button class="back-b">‹ Board</button><div class="ttl"><b>Candy Race</b><small>Spin, hop to that colour</small></div></div>
+    <div class="bar"><button class="back-b">‹ Board</button><div class="ttl"><b>Candy Race</b><small>Spin, hop to that color</small></div></div>
     <div class="candywrap">${candyBoard(st)}</div>
     <div class="candyfoot">${wheel()}<button class="spin-b">Spin!</button></div>
     <p class="hint" style="margin-top:14px">Rae is 4 spaces in · Mo is 7</p>${scorebar(st)}</div></section>`;

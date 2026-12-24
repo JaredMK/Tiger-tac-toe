@@ -1,5 +1,5 @@
 // Mystery Face: the screen, the miniature, the move's words and sounds.
-// The board is a grid of cartoon faces (original drawings: a round head in one of four colours, a hat, eyes, a mouth
+// The board is a grid of cartoon faces (original drawings: a round head in one of four colors, a hat, eyes, a mouth
 // and a collar, each in up to four kinds), each a button. A guessed face keeps its clue under it: a tick or a cross on
 // each feature's little icon, or the one feature it shares, or how many match (the square's clue kind). Over the grid,
 // what the clues have pinned down so far: each feature's kind once known. A guess: the face pops (FACES.flip), its
@@ -16,7 +16,7 @@ import { SND, ownPress } from '../../audio/sound.js';
 export const ownLine = true;
 export const hold = f => (REDUCED && f.fc?.v === 2 ? 2600 : null);   // (reduced motion shows the question, its answer and the fallen faces at once: time to read them)
 const SKIN = ['#8fd3f4', '#b9e769', '#ffb3c6', '#ffc46b'], INK = '#161210';
-// A face's parts by feature (60 by 60): 0 hat, 1 eyes, 2 mouth, 3 colour (the head), 4 collar.
+// A face's parts by feature (60 by 60): 0 hat, 1 eyes, 2 mouth, 3 color (the head), 4 collar.
 const HAT = [
   '<path d="M19 17c3-5 19-5 22 0" fill="none" stroke="#161210" stroke-width="2" stroke-linecap="round"/><path d="M27 12c1-3 5-3 6 0" fill="none" stroke="#161210" stroke-width="2" stroke-linecap="round"/>',
   '<path d="M13 21c0-12 34-12 34 0z" fill="#3f9a95" style="fill:var(--felt-teal)" stroke="#161210" stroke-width="2.2" stroke-linejoin="round"/><path d="M40 21h12" stroke="#161210" stroke-width="3" stroke-linecap="round"/>',
@@ -112,10 +112,10 @@ function legacySounds(f, add, won, mini, last) {
 
 // New boards use real feature questions. Draft choices stay on this device and
 // are discarded when the board, player or committed history changes.
-// Four cartoon colours, far apart at a glance (pink, blue, green, yellow); the shirt is plain so only the face carries one.
+// Four cartoon colors, far apart at a glance (pink, blue, green, yellow); the shirt is plain so only the face carries one.
 const FACE_SKIN = ['#ff9ec9', '#6cb6f5', '#7ccb5c', '#ffe566'];
 const FRAME = ['#161210', '#161210', '#397cbd', '#805aa3'];
-const QUESTIONS = ['Hat', 'Glasses', 'Glasses colour', 'Skin colour', 'Hair', 'Mouth'];
+const QUESTIONS = ['Hat', 'Glasses', 'Glasses color', 'Skin color', 'Hair', 'Mouth'];
 let draft, active;
 function keyOf(m, p) {
   return [state.online?.game || state.id || '', state.zoom, p, faceBoard(m, p).map(x => x.join('')).join('-'), m.g[p].length].join('|');
@@ -166,10 +166,10 @@ export const actions = {
     if (move) { ownPress(); attemptMove(move); }
   }
 };
-// Original artwork for the question boards. The glasses colour always belongs
-// to a visible frame. A person without glasses has no hidden frame colour.
+// Original artwork for the question boards. The glasses color always belongs
+// to a visible frame. A person without glasses has no hidden frame color.
 function questionFaceParts(k, neutralTone) {
-  const [hat, glasses, colour, skin, hair, mouth] = k, tone = neutralTone || FACE_SKIN[skin % 4], frame = FRAME[colour % 4];
+  const [hat, glasses, color, skin, hair, mouth] = k, tone = neutralTone || FACE_SKIN[skin % 4], frame = FRAME[color % 4];
   const outline = 'stroke="#161210" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   const heads = `<ellipse cx="10" cy="34" rx="4" ry="5" fill="${tone}" ${outline}/><ellipse cx="50" cy="34" rx="4" ry="5" fill="${tone}" ${outline}/><path d="M11 30C11 7 49 7 49 30v7c0 24-38 24-38 0z" fill="${tone}" ${outline}/>`;
   const hairs = [

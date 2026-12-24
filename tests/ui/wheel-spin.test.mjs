@@ -4,7 +4,7 @@
 // under it. The curve lives twice, in the stylesheet (the keyframes that play it) and in ui/spin.js and rl/view.js
 // (the figures the views time from): held together here. And each game's move as its view draws it: the stop from
 // the move's flash, the points flying to the pot, a skull's moment, the picks on Little Wheel's wheel and board in
-// the picker's colour. Rendered in Node with the browser's names stubbed.
+// the picker's color. Rendered in Node with the browser's names stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -72,7 +72,7 @@ test('Risky Spins: the wheel turns from where it rested to the flash\'s stop; th
   const html = WV.screen({ owner: null, mini }, f, null, mini, false, true, f, null, () => false, () => -1, false, 'O', '');
   const from = -0.37 * 360, end = 1800 - f.wheel.at * 360;
   assert.ok(html.includes(`--from:${from.toFixed(1)}deg;--end:${end.toFixed(1)}deg;--d:${WR.WHEELT.spin}ms`), 'from its rest to the stop the move landed on');
-  assert.match(html, /class="g-arc g-wheels pc-O"/, 'the mover\'s colour (the pointers, the pot)');
+  assert.match(html, /class="g-arc g-wheels pc-O"/, 'the mover\'s color (the pointers, the pot)');
   const ticks = S.spinTicks(from, end, 36, WR.WHEELT.spin), snd = soundsOf(WV, f);
   assert.deepEqual(snd.filter(x => x[0] === 'wheelTick').map(x => x[1]), ticks, 'a tick sound as each peg passes');
   const flicks = [...html.matchAll(/wflick 110ms (\d+)ms/g)].map(x => Number(x[1]));
@@ -117,7 +117,7 @@ test('Little Wheel: the wheel turns on from the pocket it rested on (the flash\'
   assert.ok(html.includes(`--w0:${t.w0.toFixed(1)}deg;--w:${t.w.toFixed(1)}deg;--sp:${E.RLT.spin}ms;--st:${E.RLT.spin + E.RLT.settle}ms`));
   assert.match(html, /class="rlwheel spin"/); assert.doesNotMatch(html, /rlwheel spin fresh/);
   assert.match(RV.screen({ owner: null, mini: m }, f1, null, m, false, true, f1, null, () => false, () => -1, false, 'X', ''), /class="rlwheel spin fresh"/, 'the first spin: the ball comes onto the track');
-  // the picks: on the board and on the wheel in the picker's colour (O's), the rest dimmed; the pocket ringed for the hit
+  // the picks: on the board and on the wheel in the picker's color (O's), the rest dimmed; the pocket ringed for the hit
   assert.match(html, /class="g-rl pc-O dim"/);
   assert.equal((html.match(/class="rlpk O"/g) || []).length, 8, 'the group\'s eight pockets on the rim'); assert.equal((html.match(/class="rloff"/g) || []).length, 17, 'the others washed out');
   assert.equal((html.match(/class="rln [rb] on/g) || []).length, 8); assert.match(html, /class="rlhit O appear"/); assert.match(html, /class="rlres hit O appear"/); assert.match(html, /<span>Hit<\/span>/);
@@ -136,7 +136,7 @@ test('Little Wheel: the wheel turns on from the pocket it rested on (the flash\'
   assert.ok(b.includes(`${pct(V.drop)} {`) && b.includes(`${pct(V.land)} {`), 'the drop and the landing'); assert.ok(frames('rldrop0').includes(`${pct(V.drop)} {`));
 });
 
-test('Little Wheel: a pick being put together shows in the mover\'s colour, on the board and on the wheel; a whole pick dims the rest', () => {
+test('Little Wheel: a pick being put together shows in the mover\'s color, on the board and on the wheel; a whole pick dims the rest', () => {
   const m = E.newMini('rl', E.makeRng('rl-draft'));
   const draw = turn => RV.screen({ owner: null, mini: m }, null, null, m, false, false, null, null, () => false, () => -1, false, turn, '');
   state.zoom = 4;

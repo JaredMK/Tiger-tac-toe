@@ -7,7 +7,7 @@ Hard v Normal (HvN) and Normal v Easy (NvE): share of decided squares won by the
 | ttt | Tic-Tac-Toe | 1 mark ahead, blocks 70% / 2 ahead (wins, blocks, no forks), 8% worst-cell mistakes / solved + traps | 100% (43-0, 257 drawn) | 72.1% (145-56, 99 drawn) | Hard never loses: every decided square is Hard's |
 | c4 | Four in a Row | 3 ahead, blocks 90%, 6% mistakes / 5 ahead, ties random / deep search + book, 4% mistakes | 68.8% (196-89, 15 drawn) | 68.3% (198-92, 10 drawn) | |
 | bs | Sea Battle | fires anywhere, next to a hit 90% / placement-weighted hunt / solved shared race | 46.0% | 75.3% | H≈N: shared sea, luck-bound |
-| wordle | Five Letters | forgets half the colours, common-letter words / common-letter word fitting every clue / race solver | 60.3% | 65.3% | shared race: info helps both |
+| wordle | Five Letters | forgets half the colors, common-letter words / common-letter word fitting every clue / race solver | 60.3% | 65.3% | shared race: info helps both |
 | hangman | Hangman | common English letters, random of 6 / likeliest letter among fitting words / race solver | 49.0% | 61.7% | H≈N: shared word, a letter a turn; Race mode NvE 86% |
 | hex | Hex | reply weighed 90%, blocks 90%, picks of 2 / one reply ahead, ties random / deep search (2k nodes), 12% mistakes | 71.7% | 69.3% | |
 | hilo | Higher/Lower | halves / anywhere in range / race odds | 56.7% | 58.7% | luck-bound (a guess hits 1 in r); Race mode similar |

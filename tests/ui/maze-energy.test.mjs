@@ -1,4 +1,4 @@
-// Maze Runner's energy (ui: games/maze/view.js meter): a pip a square in the mover's colour, the ones a dash spends
+// Maze Runner's energy (ui: games/maze/view.js meter): a pip a square in the mover's color, the ones a dash spends
 // emptying one by one from the move as the runner steps in, the meter's row only where the square has a limit; out of
 // energy: the meter shakes, "Out of energy!" in the line, its sigh once, inside the flash.
 import test from 'node:test';

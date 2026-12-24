@@ -3,7 +3,7 @@
 //   npm run sim -- snake
 // The computer against itself in one square, run after run (X first), with each level's play: how many runs the
 // winner takes (the balance target: about 4 to 6 of their own), how often the first mover wins (under 60%), how
-// often a square is handed over (won by the other player from food of their colour), and Hard against Normal.
+// often a square is handed over (won by the other player from food of their color), and Hard against Normal.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');

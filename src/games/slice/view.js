@@ -1,7 +1,7 @@
 // Fruit Slice: the screen, the miniature, the move's words and sounds, and this phone's round.
 // The field is a canvas: a market awning and sky, the fruit thrown up from below and turning as it flies (original
-// drawings: a melon, an orange, an apple, a lemon, a plum-coloured berry), the bombs black with a lit fuse (never a
-// fruit's colour). This phone's round is live from Go (ui/round.js): a swipe leaves a white trail and whatever fruit
+// drawings: a melon, an orange, an apple, a lemon, a plum-colored berry), the bombs black with a lit fuse (never a
+// fruit's color). This phone's round is live from Go (ui/round.js): a swipe leaves a white trail and whatever fruit
 // it passes through falls in two halves with a splash; a bomb goes off and the round ends there. The time bar runs
 // along the top. Anyone else's round is never streamed: its result is laid out on a tray, the fruit sliced landing
 // one by one, a bang if a bomb ended it, then the points.
@@ -13,7 +13,7 @@ import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { lateAt } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { drawTimeBar, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -57,9 +57,9 @@ export const actions = { 'fs-go': () => { ownPress(); if (!round.live) { SND.pla
 
 // ---- the drawing ----
 // The five fruit (k: 0 watermelon, 1 orange, 2 apple, 3 banana, 4 pineapple), original drawings, each its own outline
-// (`body`), skin details, and the face a cut shows (`face`); juice in its own colour (FS.juice).
+// (`body`), skin details, and the face a cut shows (`face`); juice in its own color (FS.juice).
 const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-// The stall's colours, flat, from the page's tokens (set once from runColours as the stall is first painted): no fruit is
+// The stall's colors, flat, from the page's tokens (set once from runColors as the stall is first painted): no fruit is
 // a player's red or yellow (a green melon, an ochre orange, a pink apple, a pale green banana, a tan pineapple), the
 // bomb and its bang are purple and ink; no gloss on anything.
 let FS = null;
@@ -145,7 +145,7 @@ function burst(c, u, x, y, k, col, P, word) {                     // k: 0..1
 const go = stage('canvas.fscv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
-  const P = runColours(), u = W / SLICE.w, L = round.live && round.on(src.zoom) ? round.live : null;
+  const P = runColors(), u = W / SLICE.w, L = round.live && round.on(src.zoom) ? round.live : null;
   c.clearRect(0, 0, W, H); backdrop(c, W, H, u, P);
   const scene = (L, ms) => {                                      // a round's things in the air and its cuts at `ms`
     L.items.forEach((it, i) => { if (L.hit.has(i)) return; const q = sliceAt(it, ms); if (!q) return; const rot = (ms - it.t) / 260 * (i % 2 ? 1 : -1); if (it.k < 0) bomb(c, u, q[0], q[1], rot, P, now); else fruit(c, u, q[0], q[1], it.k, rot, P); });

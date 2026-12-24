@@ -39,10 +39,10 @@ test('the square: its own root class, the bag\'s count, this phone\'s rack alone
   const h = html();
   assert.match(h, /class="g-arc wtg"/); assert.doesNotMatch(h, /class="g-arc wt"/, 'never Five Letters\' tile class on the root');
   assert.match(h, new RegExp(`class="wtbag" data-anchor="wtbag" aria-label="${m.bagN} tiles in the bag"`));
-  assert.equal((rackOf(h).match(/class="wtt oX"/g) || []).length, 7, 'our seven tiles, in our colour');
+  assert.equal((rackOf(h).match(/class="wtt oX"/g) || []).length, 7, 'our seven tiles, in our color');
   for (const l of 'ZXQJK') assert.doesNotMatch(h, new RegExp(`<b>${l}</b>`), `none of the other rack's letters (${l})`);
   assert.doesNotMatch(h, new RegExp(m.bag.join('')), 'not the bag');
-  assert.match(h, /class="wtboard X"/, 'the board framed in the mover\'s colour'); assert.match(h, /class="wtstar"/);
+  assert.match(h, /class="wtboard X"/, 'the board framed in the mover\'s color'); assert.match(h, /class="wtstar"/);
   assert.equal((h.match(/data-anchor="wtc:\d+"/g) || []).length, 49); assert.equal((h.match(/data-anchor="wts:\d"/g) || []).length, 7);
 });
 

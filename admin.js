@@ -1199,9 +1199,9 @@ const FLASH_DEFAULTS = { n1: 6, n2: 7, n3: 8, ms1: 500, ms2: 500, ms3: 500 };
 const SNAP_DEFAULTS = { c1: 4, r1: 5, k1: 7, c2: 5, r2: 5, k2: 9, c3: 5, r3: 6, k3: 11, show: 5000, wait: 5000 };
 const ATT_CARDS = [
   { id: 'headcount', title: 'Headcount tuning', defaults: HEAD_DEFAULTS, rows: [['n{L}lo', 'Creatures to count: fewest', 1, 30, 1], ['n{L}hi', 'Creatures to count: most', 1, 30, 1], ['d{L}lo', 'Decoys: fewest', 0, 15, 1], ['d{L}hi', 'Decoys: most', 0, 15, 1], ['cross{L}', 'Time to cross the field, moving (ms)', 600, 8000, 10], ['gap{L}', 'Time between starts, about (ms)', 120, 3000, 10]], extra: [],
-    note: 'Creatures cross the field and the player counts the ones asked for. Level 1: decoys of another kind, left and right, uneven with bunches. Level 2: more of both, in all four directions at widely varying speeds, crossing paths often. Level 3: decoys that look like them (the same creature in a near colour), four directions, stopping and starting, in bunches. The computer gets 45%, 30% and 20% right.' },
+    note: 'Creatures cross the field and the player counts the ones asked for. Level 1: decoys of another kind, left and right, uneven with bunches. Level 2: more of both, in all four directions at widely varying speeds, crossing paths often. Level 3: decoys that look like them (the same creature in a near color), four directions, stopping and starting, in bunches. The computer gets 45%, 30% and 20% right.' },
   { id: 'flash', title: 'Flash tuning', defaults: FLASH_DEFAULTS, rows: [['n{L}', 'Cards in a round', 4, 12, 1], ['ms{L}', 'Time per card (ms)', 150, 3000, 10]], extra: [],
-    note: 'Cards flash one at a time, then one question with four options: how many of a shape, or how many of a colour. The computer gets 80%, 70% and 60% right.' },
+    note: 'Cards flash one at a time, then one question with four options: how many of a shape, or how many of a color. The computer gets 80%, 70% and 60% right.' },
   { id: 'snapshot', title: 'Snapshot tuning', defaults: SNAP_DEFAULTS, rows: [['c{L}', 'Columns', 3, 7, 1], ['r{L}', 'Rows', 3, 7, 1], ['k{L}', 'Filled cells', 2, 30, 1]], extra: [['show', 'Time the pattern shows (ms)', 1000, 15000, 100], ['wait', 'Countdown on the blank grid (ms)', 0, 15000, 100]],
     note: 'A pattern shows, then the grid stays blank for a countdown, then the player taps it back in. The computer gets 65%, 50% and 35% right. Never a full row or column, a straight run of 4, one solid rectangle or a symmetric shape.' },
 ];
@@ -1258,7 +1258,7 @@ const ODD_FIELDS = [['d1', 'Level 1 (3x3)'], ['d2', 'Level 2 (4x4)'], ['d3', 'Le
 function oddCard() {
   const raw = ctl.oddCfg || {}, num = (v, d) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
   return `<div class="card ctl" id="oddCard"><h2>Odd One Out tuning</h2>
-    <p class="note">How different the odd tile is at each level, in perceptual units (ΔE 2000: about 1 is the smallest difference most people can see side by side; the same on every colour). Smaller is harder. Meant for a typical player to miss about 25% at level 1, 40% at level 2 and 55% at level 3 within the 5 seconds. Defaults: 4, 2.8, 2. Applies to grids dealt from then on.</p>
+    <p class="note">How different the odd tile is at each level, in perceptual units (ΔE 2000: about 1 is the smallest difference most people can see side by side; the same on every color). Smaller is harder. Meant for a typical player to miss about 25% at level 1, 40% at level 2 and 55% at level 3 within the 5 seconds. Defaults: 4, 2.8, 2. Applies to grids dealt from then on.</p>
     <div class="rform">${ODD_FIELDS.map(([k, label]) => `<label class="rf"><span>${label}</span><input type="number" step="0.1" min="0.5" max="25" data-oddcfg="${k}" value="${num(raw[k], ODD_DEFAULTS[k])}"></label>`).join('')}</div></div>`;
 }
 function readOddCfg() {

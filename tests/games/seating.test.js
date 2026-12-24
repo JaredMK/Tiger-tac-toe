@@ -8,14 +8,14 @@ const A = require('../../src/games/seating/ai.js');
 const R = require('../../src/games/seating/rules.js');
 
 const lcg = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-// A square laid out by hand: n tables, the seats' colours, the occupants and the next customer's colour.
+// A square laid out by hand: n tables, the seats' colors, the occupants and the next customer's color.
 function laid(color, who, next, score) {
   const m = E.newMini('seating', lcg(1));
   m.color = color.slice(); m.who = who.slice(); m.next = next; m.score = Object.assign({ X: 0, O: 0 }, score || {});
   return m;
 }
 
-test('seating: 15 tables for two in four colours by default, nobody seated, a next customer with a seat of their colour; the settings are the admin\'s', () => {
+test('seating: 15 tables for two in four colors by default, nobody seated, a next customer with a seat of their color; the settings are the admin\'s', () => {
   const m = E.newMini('seating', lcg(1));
   assert.equal(m.color.length, 30); assert.ok(m.color.every(c => c >= 0 && c < 4)); assert.ok(m.color.includes(m.next));
   assert.deepEqual(m.score, { X: 0, O: 0 }); assert.equal(m.v, 2); assert.ok(m.who.every(w => w === null));
@@ -23,13 +23,13 @@ test('seating: 15 tables for two in four colours by default, nobody seated, a ne
   try { const t = E.newMini('seating', lcg(2)); assert.equal(t.color.length, 18); assert.ok(t.color.every(c => c < 2)); } finally { E.setTune('seating', null); }
 });
 
-test('seating: a seat only at a table nobody is at; the customer across from a player scores them 1, at an empty table a second customer closes it, with no seat of their colour they leave', () => {
+test('seating: a seat only at a table nobody is at; the customer across from a player scores them 1, at an empty table a second customer closes it, with no seat of their color they leave', () => {
   // tables: 0 [X, empty(c0)], 1 [O, empty(c1)], 2 [empty c0, empty c2], 3 [empty c3, empty c3]
   const base = () => laid([2, 0, 2, 1, 0, 2, 3, 3], ['X', null, 'O', null, null, null, null, null], 0);
   const m = base();
   assert.equal(E.applyMove(m, 'O', 1, lcg(1)).ok, false, 'never a seat at a table someone is at');
   assert.equal(E.applyMove(m, 'O', 0, lcg(1)).ok, false, 'never a seat taken');
-  // O sits at table 3; the customer (colour 0) has two seats of their colour: across from X (seat 1) or table 2's (seat 4)
+  // O sits at table 3; the customer (color 0) has two seats of their color: across from X (seat 1) or table 2's (seat 4)
   let across = 0, pair = 0;
   for (let k = 0; k < 60; k++) {
     const t = base(), r = E.applyMove(t, 'O', 6, E.makeRng('seat' + k));
@@ -39,11 +39,11 @@ test('seating: a seat only at a table nobody is at; the customer across from a p
     assert.equal(t.who[6], 'O'); assert.equal(t.who[7], null, 'the mover\'s seat stays waiting');
   }
   assert.ok(across > 10 && pair > 10, `both outcomes come up (${across}/${pair})`);
-  // the move takes the last seat of the customer's colour: they leave
+  // the move takes the last seat of the customer's color: they leave
   const l = laid([0, 1, 1, 1, 1, 1], [null, null, null, null, null, null], 0);
   const r = E.applyMove(l, 'X', 0, lcg(1));
   assert.deepEqual([r.ok, l.last.left, l.last.z, l.score.X], [true, true, null, 0]);
-  assert.ok(l.color.some((c, i) => !l.who[i] && c === l.next), 'the next colour has a seat');
+  assert.ok(l.color.some((c, i) => !l.who[i] && c === l.next), 'the next color has a seat');
 });
 
 test('seating: the end: no table left to sit at, higher score wins (the seats still waiting score nothing), level resets; or at once when the side behind cannot catch up', () => {
@@ -60,7 +60,7 @@ test('seating: the end: no table left to sit at, higher score wins (the seats st
   assert.equal(R.seatEnd(f.who, f.score), null, 'four tables left: O can still catch up');
 });
 
-test('seating: the public view, the flash and the replay carry the move, the customer and the next colour; a timeout plays nothing', () => {
+test('seating: the public view, the flash and the replay carry the move, the customer and the next color; a timeout plays nothing', () => {
   const st = E.newMatch(lcg(3), { games: ['seating'] }), p = st.turn, i = 4;
   const mini = st.squares[i].mini, seat = R.seatMoves(mini.who)[0];
   const r = E.playMove(st, i, seat, lcg(4));
@@ -74,7 +74,7 @@ test('seating: the public view, the flash and the replay carry the move, the cus
 });
 
 test('seating: the computer: Normal sits where the customer at the door is likeliest to sit across from it and least to score the other side; Easy any free seat; Hard a legal seat, quickly', () => {
-  // the next customer is colour 0. Table 0: X waiting across a colour-0 seat. Free tables: 1 (seats c1 | c0), 2 (c2 | c2).
+  // the next customer is color 0. Table 0: X waiting across a color-0 seat. Free tables: 1 (seats c1 | c0), 2 (c2 | c2).
   const m = laid([3, 0, 1, 0, 2, 2], ['X', null, null, null, null, null], 0);
   const pm = E.publicMini(m);
   // O at seat 2 (c1): the customer's seats are X's waiting one and seat 3, across from O: even. Seat 3 (c0): X's is the

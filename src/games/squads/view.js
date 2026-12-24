@@ -2,10 +2,10 @@
 //
 // A play mat with toy block forts on it, tents (the free camps) between them and a dirt path from each tent to every
 // fort its soldiers would count at. Over the mat the marching order: every squad of the square by its size, the one
-// going out now in the mover's colour. A tap on a tent is the move: the squad marches in from the mover's side a
+// going out now in the mover's color. A tap on a tent is the move: the squad marches in from the mover's side a
 // soldier at a time and the tent gives way to its base, runners go down its paths, then each fort's counts turn over (X's soldiers
 // on the left tower, O's on the right; the pennant is the leader's), and a fort nobody can win back drops its gate and
-// takes its owner's colour. All of it plays from the move's flash at rules.js squadTimes.
+// takes its owner's color. All of it plays from the move's flash at rules.js squadTimes.
 import { SQT, squadFuture, squadSize, squadTally, squadTimes } from './rules.js';
 import { troopNeed, troopResult, troopsDown } from '../shared/troops.js';
 import { N, isYou, mv } from '../../ui/app.js';
@@ -24,7 +24,7 @@ export function squadPlaces(n) {
 const TALL = { 1: 1.7, 2: 1.28 };   // (a small squad's soldiers stand bigger: the base is filled either way)
 // A toy soldier, his feet at 0,0: a coat with a belt, a face and a helmet with a brim.
 const MAN = '<path class="sqbody" d="M-1.55 0V-1.5A1.2 1.2 0 0 1 -.4 -2.6H.4A1.2 1.2 0 0 1 1.55 -1.5V0Z"/><path class="sqbelt" d="M-1.5 -.95H1.5"/><circle class="sqface" cy="-3.1" r="1.05"/><path class="sqhelm" d="M-1.75 -3.2A1.75 1.75 0 0 1 1.75 -3.2Z"/>';
-const BASE = { X: '<rect class="sqbase" x="-5.9" y="-5.7" width="11.8" height="11.6" rx="1.4"/>', O: '<circle class="sqbase" r="6.4"/>' };   // (X's base is square, O's round: told apart without their colours)
+const BASE = { X: '<rect class="sqbase" x="-5.9" y="-5.7" width="11.8" height="11.6" rx="1.4"/>', O: '<circle class="sqbase" r="6.4"/>' };   // (X's base is square, O's round: told apart without their colors)
 const TENT = '<path class="sqsh" d="M-5.2 4.8H5.6L.6 -3.6Z"/><path class="sqtent" d="M-5.4 3.8L0 -4.6L5.4 3.8Z"/><path class="sqdoor" d="M-1.7 3.8L0 -1.4L1.7 3.8Z"/>';
 const WALL = 'M-11.4 7V-6.6H-9.2V-4.8H-7.8V-6.6H-5.4V-4.8H-3.2V-1H-1.2V-2.6H1.2V-1H3.2V-4.8H5.4V-6.6H7.8V-4.8H9.2V-6.6H11.4V7Z';
 const FLAG = p => `<path class="sqflag ${p}" d="M0 -11.6L6.2 -9.6L0 -7.6Z"/>`;
@@ -90,7 +90,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     + `${paths(mini, l, T)}${runners(mini, l, T)}${forts(mini, l, T, winner, a && a.note)}${camps(mini, l, T, open)}</svg></div>`
     + (l ? `<p ${lateAt('trline' + (T.locks.length || winner ? ' ok' : ''), T.locks.length ? T.lockAt : winner || a.note ? T.end : T.in)} role="status">${words(l, T, a)}</p>` : '<p class="trline"></p>') + '</div>';
 }
-// The miniature: the forts in their leader's colour (a heavy edge once locked) and the camps taken, beside each
+// The miniature: the forts in their leader's color (a heavy edge once locked) and the camps taken, beside each
 // player's locked forts as pips.
 export function miniature(mini) {
   const t = squadTally(mini), need = troopNeed(mini.f.length), locks = { X: t.filter(a => a.lock === 'X').length, O: t.filter(a => a.lock === 'O').length };

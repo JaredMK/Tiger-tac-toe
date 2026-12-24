@@ -4,11 +4,11 @@ import { esc } from './app.js';
 // The board's miniatures: what several games' pictures share (ui/board.js thumb draws each game's view.js
 // miniature in a .sq .thumb, about 60-90px wide on a phone; everything sized in cqw). Pure strings, nothing
 // from the page: a miniature is drawn at every board render, so each stays a few elements.
-// Each player's progress as pips, a row each (filled in their colour; sq: square pips, Echo's levels).
+// Each player's progress as pips, a row each (filled in their color; sq: square pips, Echo's levels).
 export const pipRows = (n, goal, sq) => ['X', 'O'].map(p => `<div class="tr ${p}" style="--n:${goal}"><b class="${p}">${p}</b>${Array.from({ length: goal }, (_, k) => `<i class="${sq ? 'psq' : ''}${k < n[p] ? ' on' : ''}"></i>`).join('')}</div>`).join('');
 // A picture on the left, the players' rows on the right.
 export const thumbArt = (art, rows, cls, label) => `<div class="tart${cls ? ' ' + cls : ''}"${label ? ` aria-label="${label}"` : ''}><div class="tpic" aria-hidden="true">${art}</div><div class="tpip">${rows}</div></div>`;
-// A player's token in an SVG scene (a runner, a hopper): a disc in their colour with their letter.
+// A player's token in an SVG scene (a runner, a hopper): a disc in their color with their letter.
 // (No letter in it: at a miniature's size a letter is too small to read, so the disc carries a drawn X or O instead.)
 export const tokSvg = (p, x, y, r) => `<g class="ttok ${p}" transform="translate(${x} ${y})"><circle r="${r}"/>${markSvgG(p, r * 0.5)}</g>`;
 // A drawn X or O mark (no text) of half-size h, centred on 0,0: for a miniature's tokens and rows.

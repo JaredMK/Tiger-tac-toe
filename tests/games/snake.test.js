@@ -11,7 +11,7 @@ const mini = (seed, score) => { const m = E.newMini('snake', E.makeRng('snake-t:
 const clone = v => JSON.parse(JSON.stringify(v));
 const cfg = () => E.tuneLive('snake');
 const foodOf = (s, c) => s.food.filter(f => f && f[2] === c);
-// A run steered greedily for the food of colour c (the tests' own hand): the move it makes and its sim.
+// A run steered greedily for the food of color c (the tests' own hand): the move it makes and its sim.
 function chase(m, p, c, maxTicks) {
   const s = R.snakeStart(m, p);
   for (let n = 0; n < (maxTicks || 400) && !s.end; n++) {
@@ -81,7 +81,7 @@ test('snake: the turn queue: a turn takes effect on the next tick, two may wait 
   R.snakeTick(q, null);
   assert.equal(q.end, 'out'); assert.equal(q.k, 0, 'the tick past the cap is not taken');
 });
-test('snake: food: always red (X\'s) and yellow (O\'s) on the grid, never on the snake; your colour scores for you, the other for the other player, and both grow the snake', () => {
+test('snake: food: always red (X\'s) and yellow (O\'s) on the grid, never on the snake; your color scores for you, the other for the other player, and both grow the snake', () => {
   const m = mini(9);
   for (let i = 0; i < 25; i++) {
     const mm = clone(m); mm.tries.X = i;
@@ -99,7 +99,7 @@ test('snake: food: always red (X\'s) and yellow (O\'s) on the grid, never on the
       assert.notDeepEqual(s.food[0].slice(0, 2), s.food[1].slice(0, 2));
     }
   }
-  // its own colour, then the other: +1 each way, a cell longer each time, and put back the same colour
+  // its own color, then the other: +1 each way, a cell longer each time, and put back the same color
   const s = R.snakeStart(m, 'X'); s.food = [[6, 5, 'X'], [7, 5, 'O']];
   R.snakeTick(s, null);
   assert.deepEqual([s.got, s.gave, s.eaten, s.body.length, s.last], [1, 0, 1, 4, 'eat']);
@@ -108,7 +108,7 @@ test('snake: food: always red (X\'s) and yellow (O\'s) on the grid, never on the
   if (!(xf[0] === 7 && xf[1] === 5)) {
     R.snakeTick(s, null);
     assert.deepEqual([s.got, s.gave, s.eaten, s.body.length, s.last], [1, 1, 2, 5, 'gift']);
-    assert.equal(foodOf(s, 'O').length, 1, 'the other colour put back too');
+    assert.equal(foodOf(s, 'O').length, 1, 'the other color put back too');
   }
   // for O, it is the other way round
   const o = R.snakeStart(m, 'O'); o.food = [[6, 5, 'X'], [0, 0, 'O']];
@@ -160,7 +160,7 @@ test('snake: a move that does not replay as it claims is refused (more points ei
   assert.equal(why({ log: E.fingLog(s.rec), ticks: 2, n: 0, g: 0, end: 'stop' }), null);
   assert.equal(why({ log: E.fingLog(s.rec), ticks: 2, n: 0, g: 0, end: 'out' }), 'replay', 'not at the cap');
 });
-test('snake: a run adds its points to both totals (the mover\'s colour to the mover, the other colour to the other player), counts an attempt; a total at the target wins; a timed-out run adds nothing', () => {
+test('snake: a run adds its points to both totals (the mover\'s color to the mover, the other color to the other player), counts an attempt; a total at the target wins; a timed-out run adds nothing', () => {
   const m = mini(40, { X: 26, O: 2 }), rng = E.makeRng('w');
   const r = R.snakeAi(m, 'X', E.makeRng('win')), res = E.applyMove(m, 'X', r.move, rng), T = cfg().target;
   assert.equal(res.ok, true);
@@ -168,7 +168,7 @@ test('snake: a run adds its points to both totals (the mover\'s colour to the mo
   assert.equal(m.last.ofrom, 2); assert.equal(m.last.oto, 2 + r.move.g); assert.equal(m.score.O, 2 + r.move.g);
   if (m.score.X >= T) { assert.equal(res.outcome, 'win'); assert.equal(res.note, 'top'); assert.equal(r.move.end, 'top'); assert.equal(res.winner, undefined); }
   else { assert.equal(res.outcome, 'continue'); assert.equal(res.note, r.move.n > 0 ? 'up' : 'none'); }
-  // the other colour: the other player +1 (here, O's food eaten by X)
+  // the other color: the other player +1 (here, O's food eaten by X)
   const g = mini(43, { X: 0, O: 4 }), cr = chase(g, 'X', 'O', 60);
   assert.ok(cr.move.g >= 1, 'the chase ate O\'s food');
   const gr = E.applyMove(g, 'X', cr.move, rng);
@@ -181,7 +181,7 @@ test('snake: a run adds its points to both totals (the mover\'s colour to the mo
   E.applyMove(u, 'X', ur.move, rng);
   assert.ok(u.score.X <= T, 'the total never passes the target');
 });
-test('snake: a win for the other player mid-run: the other colour\'s food takes them to the target, the run ends there, and the square is theirs (note gift), through the board too', () => {
+test('snake: a win for the other player mid-run: the other color\'s food takes them to the target, the run ends there, and the square is theirs (note gift), through the board too', () => {
   const T = cfg().target, g = mini(44, { X: 3, O: T - 1 }), cr = chase(g, 'X', 'O', 80);
   assert.equal(cr.move.end, 'gift', 'the run ends on the point that wins it for them'); assert.equal(cr.move.g, 1);
   assert.deepEqual(R.snakeCheck(clone(g), 'X', cr.move).why, null, 'the server sees the same');
@@ -196,7 +196,7 @@ test('snake: a win for the other player mid-run: the other colour\'s food takes 
   // the computer never eats the food that wins the square for the other player when it can help it
   let gifts = 0;
   for (let i = 0; i < 30; i++) { const mm = mini(100 + i, { X: 0, O: T - 1 }); if (R.snakeAi(mm, 'X', E.makeRng('ng' + i)).move.end === 'gift') gifts++; }
-  assert.ok(gifts <= 3, `${gifts} of 30 runs handed the square over`);   // (bombs crowd the grid: a lapse lands on the other colour a little more often)
+  assert.ok(gifts <= 3, `${gifts} of 30 runs handed the square over`);   // (bombs crowd the grid: a lapse lands on the other color a little more often)
 });
 test('snake: the whole move through the board (playMove): the flash carries the run (its log, both totals), and the win claims the square', () => {
   const T = cfg().target, st = E.newMatch(E.makeRng('pm'), { games: ['snake'] });
@@ -244,11 +244,11 @@ test('snake: the replay chunks: the computer\'s run noted as a phone would note 
   assert.ok(many.length > 1 && many.every(v => v.length <= R.SNAKE_REP.valMax));
   assert.equal(many.reduce((n, v) => n + R.snakeChunkParse(v).turns.length, 0), 30);
 });
-test('snake: the computer: steers for its own colour and round the other; Hard is better than Normal, Normal than Easy; Hard keeps to its time (ctx.until)', () => {
+test('snake: the computer: steers for its own color and round the other; Hard is better than Normal, Normal than Easy; Hard keeps to its time (ctx.until)', () => {
   const m = mini(70), avg = (h, k) => { let t = 0, g = 0; for (let i = 0; i < 60; i++) { const mm = clone(m); mm.tries.X = i; const mv = R.snakeAi(mm, 'X', E.makeRng('h' + i), h).move; t += mv.n; g += mv.g; } return k === 'g' ? g / 60 : t / 60; };
   const perfect = avg({ err: 0, grow: 0, slip: 0, safe: true });
   assert.ok(perfect >= 20, `a perfect hand gets ${perfect} a run`);
-  assert.ok(avg({ err: 0, grow: 0, slip: 0, safe: true }, 'g') < 0.5, 'it keeps clear of the other colour');
+  assert.ok(avg({ err: 0, grow: 0, slip: 0, safe: true }, 'g') < 0.5, 'it keeps clear of the other color');
   const normal = avg(R.snakeHand(m, 'normal')), hard = avg(R.snakeHand(m, 'hard')), easy = avg(R.snakeHand(m, 'easy'));
   assert.ok(hard > normal && normal > easy, `hard ${hard} > normal ${normal} > easy ${easy}`);
   assert.ok(normal >= 3 && normal <= 10, `Normal scores about ${normal} a run`);
@@ -279,7 +279,7 @@ test('snake: a square\'s settings are its own (a bigger target, a slower pace, m
   assert.match(meta.explainer.win, /\{target\}/); assert.match(meta.explainer.play, /other player/); assert.equal(meta.turnSecs, 60); assert.equal(meta.realTime, true); assert.equal(meta.category, 'skill');
   assert.ok(!meta.TUNE.some(f => f.k === 'gold' || f.k === 'goldWorth'), 'the golden apples are retired');
 });
-test('snake: a square dealt before the two colours (no v) plays on with the new run, keeping its scores and its old target', () => {
+test('snake: a square dealt before the two colors (no v) plays on with the new run, keeping its scores and its old target', () => {
   const old = { type: 'snake', seed: 12345, score: { X: 30, O: 12 }, tries: { X: 4, O: 4 }, last: { by: 'O', from: 4, to: 12, n: 8, ticks: 90, end: 'wall', ms: 15000, len: 11, try: 3 } };
   assert.equal(R.snakeGoal(old), R.SNAKE.oldTarget);
   const r = R.snakeAi(old, 'X', E.makeRng('old'));

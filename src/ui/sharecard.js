@@ -1,12 +1,12 @@
 import { devAct } from '../net/tracking.js';
 // The growth loop's result card (redesigned December 2026 to read at a glance as a small picture in a chat): a match's result
 // as a square picture (1080 x 1080: a square fills a chat bubble without cropping) in the game's own look (Comic Chaos: an
-// ink-outlined panel, Bangers and Comic Neue, the # board with the X and O characters, the palette's colours). What it says
+// ink-outlined panel, Bangers and Comic Neue, the # board with the X and O characters, the palette's colors). What it says
 // first is who won, in one huge word on a burst, and the whole card changes with it:
 //   a win   "I WON!"   red on a yellow burst, the loud page (the menu's red and yellow, rays, halftone);
 //   a loss  "I LOST!"  blue on a white burst, the results' loss page (sea blue over stone), no rays;
 //   a draw  "DRAW!"    red on a white burst, plain cream paper;
-//   a shared phone (nobody is "me"): "<NAME> WINS!" on the winner's colour, the loud page.
+//   a shared phone (nobody is "me"): "<NAME> WINS!" on the winner's color, the loud page.
 // Under it one caption line (who beat whom), the final board with the winning line struck through, the logo and "Play free
 // at tictacchaos.com". The share text ends with the web game's link (net/platform.js playLink, its source tagged: a tap
 // is playing at once, no install; December 2026, in place of the App Store's link); no rematch code. A second, tall card
@@ -83,7 +83,7 @@ export function toonSvg(p, pal) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fitBox(p).join(' ')}" width="400" height="400"><style>.ol{stroke:${pal.ink};fill:none;stroke-linecap:round;stroke-width:${w}}.fl{stroke:${col};fill:none;stroke-linecap:round;stroke-width:15}.eye{fill:#fff;stroke:${pal.ink};stroke-width:3}.pup{fill:${pal.ink}}.mouth{fill:none;stroke:${pal.ink};stroke-width:3.5;stroke-linecap:round}</style>${toonG(p)}</svg>`;
 }
 export const toonUrl = (p, pal) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(toonSvg(p, pal));
-// The colours, from the page's style tokens (styles.css :root), with the same values as fallbacks.
+// The colors, from the page's style tokens (styles.css :root), with the same values as fallbacks.
 const FALLBACK = { bg: '#f4e6c8', paper: '#fff8e8', panel2: '#efe0bf', ink: '#161210', muted: '#6b5a45', x: '#e5432a', o: '#f6c21b', xs: '#f9c7b6', os: '#fbe39a', green: '#4e9d3a', sea: '#3f8fbf', sea2: '#58a8cf', stone: '#d9c7a6' };
 const TOKEN = { bg: '--bg', paper: '--paper', panel2: '--panel-2', ink: '--ink', muted: '--muted', x: '--x', o: '--o', xs: '--x-soft', os: '--o-soft', green: '--green', sea: '--sea', sea2: '--sea-2', stone: '--stone' };
 export function palette() {
@@ -103,7 +103,7 @@ export const LAYOUT = {
   board: { top: 474, cell: 136, gap: 10 },        // 136 * 3 + 10 * 2 = 428 wide, in a white panel, centred
   footY: 1002, logoSize: 58, tagH: 60, tagSize: 34, tag: 'Play free at tictacchaos.com',
 };
-// The card's colours by its outcome: the page (two colours either side of a slant, or one), rays or none, the burst and its word.
+// The card's colors by its outcome: the page (two colors either side of a slant, or one), rays or none, the burst and its word.
 export function cardLook(outcome, winner, pal) {
   if (outcome === 'win') return { top: pal.x, bottom: pal.o, rays: true, burst: pal.o, word: pal.x };
   if (outcome === 'loss') return { top: pal.sea2, bottom: pal.stone, rays: false, burst: '#ffffff', word: pal.sea };
@@ -139,7 +139,7 @@ function outlined(ctx, text, x, y, size, fill, pal, width, drop) {
   ctx.strokeText(text, x, y);
   ctx.fillStyle = fill; ctx.fillText(text, x, y);
 }
-// The character in a square: its picture, or (no picture) the same mark in the same colours, without the face.
+// The character in a square: its picture, or (no picture) the same mark in the same colors, without the face.
 function mark(ctx, p, img, x, y, s, pal) {
   if (img) { try { ctx.drawImage(img, x, y, s, s); return; } catch (e) { /* (drawn below) */ } }
   const u = s / 100, col = p === 'X' ? pal.x : pal.o;
@@ -152,7 +152,7 @@ function mark(ctx, p, img, x, y, s, pal) {
   };
   pass(p === 'X' ? 26 : 25, pal.ink); pass(15, col);
 }
-// A colour at no opacity (a glow fades to its own colour, never through grey): '#rgb', '#rrggbb' or 'rgb(...)'.
+// A color at no opacity (a glow fades to its own color, never through grey): '#rgb', '#rrggbb' or 'rgb(...)'.
 export function clear(col) {
   const c = String(col).trim();
   if (c[0] === '#') { const h = c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1, 7); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},0)`; }
@@ -185,7 +185,7 @@ export function paintCard(ctx, d, pal, imgs) {
   ctx.fillStyle = pal.ink; ctx.fillRect(0, 0, W, H);                          // (the ink the panel sits on)
   const f = L.frame.inset, fw = W - 2 * f, fh = H - 2 * f, b = L.burst;
   ctx.save(); ctx.beginPath(); ctx.rect(f, f, fw, fh); ctx.clip();
-  ctx.fillStyle = look.bottom; ctx.fillRect(f, f, fw, fh);                     // the page: two colours either side of a slant (the menu's, the loss screen's), or one
+  ctx.fillStyle = look.bottom; ctx.fillRect(f, f, fw, fh);                     // the page: two colors either side of a slant (the menu's, the loss screen's), or one
   if (look.top !== look.bottom) { ctx.fillStyle = look.top; ctx.beginPath(); ctx.moveTo(f, f); ctx.lineTo(W - f, f); ctx.lineTo(W - f, 330 + oy); ctx.lineTo(f, 640 + oy); ctx.closePath(); ctx.fill(); }
   const by = b.y + b.h / 2 + oy;
   if (look.rays) {                                                            // rays out of the headline (a win's alone)
@@ -210,8 +210,8 @@ export function paintCard(ctx, d, pal, imgs) {
   ctx.font = `bold ${cSize}px ${PH}`; const cw = Math.min(L.capW, ctx.measureText(d.title).width + 64);
   box(ctx, cx - cw / 2, L.capY - L.capH / 2, cw, L.capH, [4, 4, 4, 4], '#ffffff', pal, 6);
   ctx.fillStyle = pal.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d.title, cx, L.capY + 2);
-  // the board: a white comic panel, each claimed square a small burst in its colour under its character, the winning
-  // line's bursts in the full colour; the # (ui/hash.js, as on the page) over them; the winning line struck through
+  // the board: a white comic panel, each claimed square a small burst in its color under its character, the winning
+  // line's bursts in the full color; the # (ui/hash.js, as on the page) over them; the winning line struck through
   const { cell, gap, top } = L.board, size = cell * 3 + gap * 2, left = (W - size) / 2, sp = size / 3;
   box(ctx, left - 30, top - 28, size + 60, size + 56, [6, 6, 6, 6], '#ffffff', pal, 10);
   const mid = i => [left + (i % 3) * sp + sp / 2, top + Math.floor(i / 3) * sp + sp / 2];

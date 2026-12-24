@@ -37,17 +37,17 @@ const wrongOf = (answer, n = 4) => Array.from({ length: n }, (_, k) => k).find(k
 
 test('motion is on here', () => { assert.equal(REDUCED, false); assert.equal(QUIZ.beat, 250); });
 
-test('Trivia: the same controls (Reveal, then four answers in order); the answers to tap carry the mover\'s colour', () => {
+test('Trivia: the same controls (Reveal, then four answers in order); the answers to tap carry the mover\'s color', () => {
   const m = match('trivia');
   let html = renderMini(state.squares[0]);
   assert.deepEqual(acts(html), [['trivia-reveal', null]], 'face down: Reveal alone');
-  assert.match(html, /<button class="big X" data-act="trivia-reveal">Reveal<\/button>/, 'the same button, in the mover\'s colour');
+  assert.match(html, /<button class="big X" data-act="trivia-reveal">Reveal<\/button>/, 'the same button, in the mover\'s color');
   assert.ok(!html.includes(m.ask.q), 'the question stays face down');
   assert.equal(E.triviaReveal(state, 0, 'X').ok, true);
   html = renderMini(state.squares[0]);
   assert.deepEqual(acts(html), [['move', 0], ['move', 1], ['move', 2], ['move', 3]], 'four answers, the same moves in the same order');
   assert.equal((html.match(/<button class="topt" data-act="move"/g) || []).length, 4);
-  assert.match(html, /class="g-arc g-quiz qX"/, 'this phone\'s pick to make: the letters in X\'s colour');
+  assert.match(html, /class="g-arc g-quiz qX"/, 'this phone\'s pick to make: the letters in X\'s color');
   assert.match(html, /class="tqcard tqface[^"]*"><small>Science<\/small><p>Question \d+\?<\/p>/, 'the card: its category, its question');
   assert.doesNotMatch(html, /topt right|qmk ok/, 'the right answer is not marked');
 });

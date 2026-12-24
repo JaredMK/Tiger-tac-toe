@@ -294,7 +294,7 @@
         {
           "id": "your-treasure-keys",
           "title": "Treasure Keys",
-          "steps": "Play until a chest opens. Judge the key going into the lock, the jam on a wrong key, the prize and the colours.",
+          "steps": "Play until a chest opens. Judge the key going into the lock, the jam on a wrong key, the prize and the colors.",
           "covers": [
             "treasure-key-insertion",
             "treasure-remove-idle-characters",
@@ -769,7 +769,7 @@
         {
           "id": "mystery-face-skin-colours",
           "title": "Mystery Face · pink, blue, green and yellow faces",
-          "steps": "Open Mystery Face. Every face is pink, blue, green or yellow, easy to tell apart at a glance on the grid and the board tile. Ask a question, Skin colour, and check the four choices match the faces.",
+          "steps": "Open Mystery Face. Every face is pink, blue, green or yellow, easy to tell apart at a glance on the grid and the board tile. Ask a question, Skin color, and check the four choices match the faces.",
           "who": "you"
         },
         {
@@ -908,7 +908,7 @@
         {
           "id": "mystery-face-question-illustrations",
           "title": "Guess Who / Mystery Face · illustrated specific choices",
-          "steps": "Open each question category. Confirm broad categories remain text while specific hat, glasses, frame colour, skin, hair and mouth choices use matching illustrations instead of text labels. Check None/no-hat/no-glasses/bald are clear, selected state and accessible names remain, and Ask this question sends the same feature choice. Verify short-phone fit, face guesses, opponent replay and older clue-based games.",
+          "steps": "Open each question category. Confirm broad categories remain text while specific hat, glasses, frame color, skin, hair and mouth choices use matching illustrations instead of text labels. Check None/no-hat/no-glasses/bald are clear, selected state and accessible names remain, and Ask this question sends the same feature choice. Verify short-phone fit, face guesses, opponent replay and older clue-based games.",
           "who": "you"
         },
         {
@@ -935,7 +935,7 @@
         },
         {
           "id": "review-treasure-colours",
-          "title": "Treasure Keys: coins and confetti colours",
+          "title": "Treasure Keys: coins and confetti colors",
           "steps": "Open a chest that pays coins and one that ends the game. Coins are gold, never the O player's yellow, and the confetti still flies in every direction.",
           "who": "you"
         },
@@ -977,7 +977,7 @@
         {
           "id": "wall-race-wall-confirm",
           "title": "Wall Race: wall preview and Place wall",
-          "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your colour shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640.",
+          "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your color shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640.",
           "who": "you"
         },
         {
@@ -1031,7 +1031,7 @@
           "title": "New game: Chase Around",
           "steps": [
             "In Admin, Games, Chase Around, tap Test play. Tap Draw two, then play one of the two cards.",
-            "Each card shows its three numbers, with the one it plays now lit; the two spaces those cards would take you to are coloured on the track.",
+            "Each card shows its three numbers, with the one it plays now lit; the two spaces those cards would take you to are colored on the track.",
             "Catch the computer by landing on or passing it. Back into it with a Slingshot and you lose. Play Trap three times and you win.",
             "Play one square against the computer on Easy and one on Hard.",
             "On two phones with accounts that can both see it, play it online: the other player's draw, card and run all play back.",
@@ -1109,7 +1109,7 @@
             "In Admin, Games, Drop a Pin, tap Test play.",
             "Tap the photo: it opens large, a drag looks along it, a tap closes it.",
             "Pinch and drag the map, tap to stand a pin, drag the pin to move it, then Guess. It says how far off you were (6k miles away) and the pin stays with its distance.",
-            "The computer's pins stay on the map too, in its colour.",
+            "The computer's pins stay on the map too, in its color.",
             "Land within 500 miles: the flag and the place's name show, and the square is yours.",
             "Use all 5 guesses: you can't guess there any more, and the other player plays on.",
             "On two phones with accounts that can both see it, play it online."
@@ -1214,7 +1214,7 @@
             "Tap one of your cups already on the board, then a spot: it moves there and whatever it was covering shows again.",
             "Three of your cups on top in a row wins the square. Lifting a cup off three of the computer's hands it the square.",
             "Only the top cup of a spot is drawn, so you have to remember what is underneath. Turn on Show covered cups in its settings and Test play: the covered ones show small in the corner.",
-            "Judge the look: stacking cups in the players' colours with their drawn marks, on its own table."
+            "Judge the look: stacking cups in the players' colors with their drawn marks, on its own table."
           ],
           "who": "you"
         },
@@ -1823,7 +1823,7 @@
         {
           "id": "stats-as-x-o-label-match",
           "title": "Stats: As X and As O headings match the other highlights",
-          "steps": "Open your profile, then Stats. In Highlights, As X and As O are the same font, size and colour as Mini-games won, Mini-games lost and Comebacks.",
+          "steps": "Open your profile, then Stats. In Highlights, As X and As O are the same font, size and color as Mini-games won, Mini-games lost and Comebacks.",
           "who": "claude",
           "verified": {
             "status": "checked",
@@ -2494,7 +2494,7 @@
           "verified": {
             "status": "checked",
             "on": "2026-12-22",
-            "how": "A picked template looked at in a real browser at 390 px wide, and its text colour read from the page."
+            "how": "A picked template looked at in a real browser at 390 px wide, and its text color read from the page."
           }
         },
         {

@@ -2,7 +2,7 @@
 import { FLAP } from './rules.js';
 import { state } from '../../ui/app.js';
 import { RUNFX, SMALL, clamp01, cloud, dizzy, endK, finishFlag, hash, hitNow, impact, puff, shadow } from '../../ui/runfx.js';
-import { mixCol, outlined, rr, runColours, runTable } from '../../ui/runner.js';
+import { mixCol, outlined, rr, runColors, runTable } from '../../ui/runner.js';
 export { runnerMiniature as miniature } from '../../ui/runner.js';
 export { runnerMoveText as moveText } from '../../ui/runner.js';
 export { runnerSounds as sounds } from '../../ui/runner.js';
@@ -17,10 +17,10 @@ function flapFx(sim, now) {
   return f;
 }
 // Flap: the sky from the side, the posts with their gaps, the ground with its distance marks, and the
-// bird (in the player's colour): its wing up just after a flap, nose up climbing and down falling; a bob
+// bird (in the player's color): its wing up just after a flap, nose up climbing and down falling; a bob
 // while it holds its height before the first tap; a burst of feathers and a tumble to the ground when it crashes.
 export function drawFlap(c, W, H, sim, rd, now) {
-  const P = runColours(), gh = Math.max(16, H * 0.09), S = Math.min(W / 16, (H - gh) / FLAP.h), gy = H - gh;
+  const P = runColors(), gh = Math.max(16, H * 0.09), S = Math.min(W / 16, (H - gh) / FLAP.h), gy = H - gh;
   const bx = W * 0.27, toX = m => bx + (m - sim.d) * S, toY = y => gy - y * S, fx = flapFx(sim, now);
   const sky = c.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, mixCol(P.glass, P.sky, 0.55)); sky.addColorStop(1, mixCol(P.glass, P.paper, 0.35));   // (two stops of the art tokens' blues)
   c.fillStyle = sky; c.fillRect(-8, -8, W + 16, H + 16);

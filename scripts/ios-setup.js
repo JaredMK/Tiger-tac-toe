@@ -233,7 +233,7 @@ function projectText(s, build) {
 
 // ---- icon and launch screen
 // The launch screen (November 2026): the Face-off page (assets/app/launch.png, scripts/make-app-icons.js), a phone-tall
-// picture filling the screen (aspect fill), behind it the game's yellow (--o, #f6c21b) as a fixed sRGB colour, so nothing
+// picture filling the screen (aspect fill), behind it the game's yellow (--o, #f6c21b) as a fixed sRGB color, so nothing
 // changes in Dark Mode. iOS caches a launch screen: after changing it, delete the app (or restart the phone) to see the new one.
 // The Splash set's slots (Capacitor's names) and the picture each takes: 3x, 2x, 1x; then an iPad's own, a square (2x, 1x).
 const LAUNCH_SLOTS = [['splash-2732x2732.png', 'launch.png'], ['splash-2732x2732-1.png', 'launch@2x.png'], ['splash-2732x2732-2.png', 'launch@1x.png'], ['splash-ipad@2x.png', 'launch-ipad@2x.png'], ['splash-ipad.png', 'launch-ipad@1x.png']];
@@ -250,7 +250,7 @@ function art() {
   const sb = path.join(APP, 'Base.lproj', 'LaunchScreen.storyboard');
   let s = rd(sb);
   s = s.replace('contentMode="scaleAspectFit"', 'contentMode="scaleAspectFill"');                          // (the phone-tall picture fills every screen: assets/app/launch.png, its art inside the crop of the shortest iPhone)
-  s = s.replace(/<color key="backgroundColor" (systemColor="systemBackgroundColor"|red="[^"]*" green="[^"]*" blue="[^"]*")[^/]*\/>/, LAUNCH_BG);   // (a fixed colour, never the system's: the same in Dark Mode)
+  s = s.replace(/<color key="backgroundColor" (systemColor="systemBackgroundColor"|red="[^"]*" green="[^"]*" blue="[^"]*")[^/]*\/>/, LAUNCH_BG);   // (a fixed color, never the system's: the same in Dark Mode)
   s = s.replace(/<image name="Splash" width="\d+" height="\d+"\/>/, '<image name="Splash" width="430" height="932"/>');
   wr(sb, s);
   log('icon (Single Size 1024) and launch screen (the Face-off page, filling the screen) from assets/app/');

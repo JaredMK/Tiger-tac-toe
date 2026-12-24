@@ -13,7 +13,7 @@ import { barRows, ptsTally } from '../../ui/tok.js';
 
 export const ownLine = true;
 export const hold = f => (f.rl3 && f.rl3.wins ? Math.max(0, f.rl3.wins.length - 1) * REELS.line : 0);
-// The pictures (the art pass, December 2026): flat fills from the style tokens with an ink outline, coloured by class in
+// The pictures (the art pass, December 2026): flat fills from the style tokens with an ink outline, colored by class in
 // styles.css (.frsym .frf0..3), never a player's red or yellow: berry cherries, a green-gold lemon, an orange bell, a blue star.
 const ART = [
   '<path class="frst" d="M20 5c-2 6-7 9-9 16M20 5c1 6 5 10 9 15"/><path class="frlf" d="M20 5c4-3 9-2 11 1-4 2-8 2-11-1z"/><circle class="frf0" cx="11" cy="27" r="8"/><circle class="frf0" cx="29" cy="26" r="8"/><path class="frhl" d="M7 24c1-2 3-3 5-3M25 23c1-2 3-3 5-3"/>',

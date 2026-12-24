@@ -19,7 +19,7 @@ const { GAMES } = await import('../../src/games/index.js');
 const { moveSounds } = await import('../../src/audio/sound.js');
 const { RESULT_SOUNDS, BAD_SOUNDS } = await import('../../src/ui/haptics.js');
 const { startFx } = await import('../../src/ui/fx.js');
-const { runColours } = await import('../../src/ui/runner.js');
+const { runColors } = await import('../../src/ui/runner.js');
 const V = await import('../../src/games/barrel/view.js');
 const R = await import('../../src/games/barrel/rules.js');
 const A = await import('../../src/games/barrel/ai.js');
@@ -40,7 +40,7 @@ function recorder() {
   return { g, calls, sets };
 }
 
-test('before a shot: the Fire button in the mover\'s colour, the scene (the sky, two painted layers and the canvas, each the view\'s own), an empty reserved line, both tallies; nothing to press on the other side\'s turn', () => {
+test('before a shot: the Fire button in the mover\'s color, the scene (the sky, two painted layers and the canvas, each the view\'s own), an empty reserved line, both tallies; nothing to press on the other side\'s turn', () => {
   match();
   let html = renderMini(state.squares[0]);
   assert.match(html, /<div class="g-brl pc-X">/);
@@ -108,7 +108,7 @@ test('the one aid is the arrow from the barrel\'s mouth along its aim: no lane, 
   renderMini(state.squares[0]);
   const { g, calls, sets } = recorder(); assert.equal(V.brlPaint(g, 345, 345, performance.now()), true);
   assert.equal(calls.filter(x => x[0] === 'setLineDash').length, 0, 'nothing dashed or dotted');
-  assert.equal(sets.filter(x => x[0] === 'fillStyle' && x[1] === runColours().X).length, 1, 'one shape in the mover\'s colour: the arrow');
+  assert.equal(sets.filter(x => x[0] === 'fillStyle' && x[1] === runColors().X).length, 1, 'one shape in the mover\'s color: the arrow');
   assert.equal(sets.filter(x => x[0] === 'globalAlpha' && x[1] > 0 && x[1] < 0.5).length, 0, 'no shaded lane');
   assert.ok(calls.filter(x => x[0] === 'drawImage').length >= 6, 'the mast, the barrels and the player from their sprites');
 });

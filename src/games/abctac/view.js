@@ -1,6 +1,6 @@
 // ABC Tac Toe: the screen, the miniature, the move's words and sounds.
 // Tic-tac-toe's own board (its cells, drawn marks and winning line) under three column heads, A, B and C, each in a
-// colour of its own (never a player's) with a small tile for each of its letters still in the bag. Under the board the
+// color of its own (never a player's) with a small tile for each of its letters still in the bag. Under the board the
 // bag, the place a drawn tile lies, and Draw. A draw plays from its flash (rules.js ABCT): the bag shakes, a blank tile
 // comes out of it and turns over to its letter, and that column lights up as the letter shows; its empty cells are then
 // the buttons. A mark is drawn as tic-tac-toe's is, and the tile that chose its column goes. Both controls are plain

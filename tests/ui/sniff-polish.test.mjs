@@ -1,6 +1,6 @@
 // Sniff's look and walk (the polish sweep, November 2026; sniff/view.js): the meadow, the dog a drawing in the walker's
-// colour that trots over its step (its prints timed from the move), its word landing with a badge as it arrives, the
-// cells it may step to lit in the mover's colour; nothing of a step left once it is over (the shared game's rule); the
+// color that trots over its step (its prints timed from the move), its word landing with a badge as it arrives, the
+// cells it may step to lit in the mover's color; nothing of a step left once it is over (the shared game's rule); the
 // find (the dig, then the chest); the treasure never in an open square's markup; the miniature a meadow with the dog.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ function match(seed) {
 const stepOf = (m, res) => E.sniffDirs(m.dog).find(d => E.sniffStep(m.dog, d) !== m.treasure && E.sniffRes(m.dog, E.sniffStep(m.dog, d), m.treasure) === res);
 const field = html => html.slice(html.indexOf('<svg class="sfield"'), html.indexOf('</svg>', html.indexOf('<svg class="sfield"')));
 
-test('an open square: the meadow, the dog in the mover\'s colour, the steps lit in it; nothing of the treasure, no trail', () => {
+test('an open square: the meadow, the dog in the mover\'s color, the steps lit in it; nothing of the treasure, no trail', () => {
   const m = match(), html = renderMini(state.squares[0]), f = field(html);
   assert.equal((f.match(/class="scell/g) || []).length, 49); assert.match(f, /class="sdecor"/);
   assert.match(f, /class="sdw c-X"/, 'the neckerchief: the player on the move'); assert.match(f, /class="smoves X"/);
@@ -34,7 +34,7 @@ test('an open square: the meadow, the dog in the mover\'s colour, the steps lit 
   assert.doesNotMatch(f, /schest|sbox|spaw|sbadge|strail/, 'no chest, no prints, no badge');
   const [tx, ty] = [(m.treasure % 7) * 20 + 10, Math.floor(m.treasure / 7) * 20 + 10];
   assert.doesNotMatch(f.replace(/class="scell[^>]*>/g, '').replace(/<g class="smove"[\s\S]*?<\/g>/g, ''), new RegExp(`translate\\(${tx} ${ty}\\)`), 'nothing drawn on the treasure\'s cell');
-  state.turn = 'O'; assert.match(field(renderMini(state.squares[0])), /class="sdw c-O"/, 'the other player on the move: their colour');
+  state.turn = 'O'; assert.match(field(renderMini(state.squares[0])), /class="sdw c-O"/, 'the other player on the move: their color');
 });
 
 test('a step: the dog trots from its cell, its prints timed from the move, the word and its badge at the arrival; all gone after', () => {

@@ -5,7 +5,7 @@
 // player's place shows as their small mark hung on the mast at their barrel's height (a chip at the scene's edge when
 // that is out of sight). Every barrel is an original wooden launcher on an iron arm from the mast: staves, two riveted
 // hoops, a dark mouth with its rim, a bolt it swings on; the top one green-hooped with a star. The player's character
-// peeks out of the barrel they are in and rides its swing, and one short bold arrow in their colour runs from the
+// peeks out of the barrel they are in and rides its swing, and one short bold arrow in their color runs from the
 // barrel's mouth along its aim: nothing else shows where a shot will go (November 2026: the lane, the dotted sight and
 // the catch ring are gone). Behind it all the climb: grass, a town, hills and far peaks at the foot, each falling away
 // at its own pace, clouds in three depths, birds, a balloon and a paper plane on the way, and a sky that deepens from
@@ -47,7 +47,7 @@ import { fx, fxAt } from '../../ui/fx.js';
 import { pressTime } from '../../ui/press.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { tokSvg } from '../../ui/thumbs.js';
 import { dismissFlash, skipFlash } from '../../ui/turns.js';
@@ -402,7 +402,7 @@ function backdrop(cv, W, H, u, dpr, HT, top, P, cam0, vis, rise, kx, ky) {
 // ---- a frame ----
 function paint(g, W, H, now) {
   if (!src) return false;
-  const { mini, a, by, view } = src, P = runColours(), c = barrelCfg(mini), u = W / BRV.span, vis = H / u, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const { mini, a, by, view } = src, P = runColors(), c = barrelCfg(mini), u = W / BRV.span, vis = H / u, dpr = Math.min(2, window.devicePixelRatio || 1);
   const A = artFor(u * dpr, P, c.top), HT = Math.max(1, c.top * c.gap), calm = REDUCED;
   // the scene's memory: a new square, or back after a while away: nothing carried over but the clocks
   const key = `${state.id || ''}|${src.zoom}|${mini.top}|${mini.gap}|${view ? 1 : 0}`, fresh = sc.key !== key || now - sc.last > 600;

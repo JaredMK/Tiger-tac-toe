@@ -1,5 +1,5 @@
 // Darts Cricket: the screen, the miniature, the move's words and sounds, and this phone's two taps.
-// The board is a canvas: a ring of wedges round the bullseye, the numbers in play in their own colours with the
+// The board is a canvas: a ring of wedges round the bullseye, the numbers in play in their own colors with the
 // number in each (the mover's marks as pips by it; a closed number greyed with a tick), the dead wedges dark, the
 // outer band that counts twice lighter. The throw is Bullseye's: a line sweeps across and a tap stops it, a second
 // sweeps up and down and a tap stops it (bullseye/rules.js bullsWave; real time whatever the Animation setting; a tap
@@ -17,7 +17,7 @@ import { fxAt } from '../../ui/fx.js';
 import { pressTaken, pressTime, pressTook } from '../../ui/press.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { mixCol, runColours, runInputAt } from '../../ui/runner.js';
+import { mixCol, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -27,7 +27,7 @@ export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its two stops: shown from the flash
 let aim = null, src = null, hooked = false, skipped = null;       // aim: this phone's throw under way: { sq, p, n, phase 0-2, t0, x }
 underWay(() => (aim && aim.phase ? aim.sq : null));
-// The numbers' wedges, in the page's art tokens (never a player's red or yellow): on the canvas from runColours, in
+// The numbers' wedges, in the page's art tokens (never a player's red or yellow): on the canvas from runColors, in
 // the miniature as the same tokens in CSS.
 const wcol = P => [P.sky, mixCol(P.green, P.paper, 0.35), P.purple, P.pink, P.teal];
 const WCSS = ['var(--sea-2)', 'color-mix(in srgb, var(--green) 65%, var(--paper))', 'var(--purple)', 'var(--felt-pink)', 'var(--felt-teal)'], DEADCSS = 'color-mix(in srgb, var(--ink) 70%, var(--stone))';
@@ -66,7 +66,7 @@ function drawDart(c, u, x, y, col, P, k) {                        // k: 0 in the
 }
 const go = stage('canvas.ckcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, by } = src, P = runColours(), u = W / 100, cfg = cricketCfg(mini), col = by === 'O' ? P.O : P.X, n = mini.nums.length, [cx, cy] = CRK.c;
+  const { mini, a, by } = src, P = runColors(), u = W / 100, cfg = cricketCfg(mini), col = by === 'O' ? P.O : P.X, n = mini.nums.length, [cx, cy] = CRK.c;
   const s = a ? a.ck : null, at = s ? fxAt('move', a) : null, own = !!(s && src.own), pre = CRK.ax + CRK.ay, t = s ? (at == null ? Infinity : now - at) + (own ? pre : 0) : 0, land = pre + CRK.fly;
   const marks = s && t < land ? src.before : mini.marks[by];
   c.clearRect(0, 0, W, H); c.fillStyle = P.stone; c.fillRect(0, 0, W, H);
@@ -133,7 +133,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   go();
   return `<div class="g-ck pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="ckbox"><div class="ckfield${mine ? ' live' : ''}"><canvas class="ckcv" aria-label="The board: ${mini.nums.join(', ')} and the bullseye"></canvas></div></div>${line}${btn}</div>`;
 }
-// The miniature: the board (its numbers' wedges in colour, the dead ones dark, the bullseye), beside each player's marks as a bar.
+// The miniature: the board (its numbers' wedges in color, the dead ones dark, the bullseye), beside each player's marks as a bar.
 export function miniature(mini, final) {
   const c = cricketCfg(mini), n = mini.nums.length, total = (n + 1) * c.hits, P = (r, an) => `${(30 + Math.cos(an) * r).toFixed(1)} ${(30 + Math.sin(an) * r).toFixed(1)}`;
   const wedges = Array.from({ length: n * 2 }, (_, k) => { const w = cricketWedge(mini, k); return `<path d="M30 30L${P(26, w.mid - w.half)}A26 26 0 0 1 ${P(26, w.mid + w.half)}Z" style="fill:${w.num < 0 ? DEADCSS : WCSS[w.num % WCSS.length]}"/>`; }).join('');

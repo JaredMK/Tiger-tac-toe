@@ -12,7 +12,7 @@ function draw(S) {
   const max = !l ? 0 : l.band === 0 ? 0 : l.band === 1 ? 4 : l.band === 2 ? 9 : 34, lean = show ? (l.band === 0 ? 3 * Math.sin(T / 90) * Math.exp(-T / 260) : dir * max * (l.band < 3 ? 1 - Math.exp(-T / 220) * Math.cos(T / 120) : ease(T / 420))) : 0;
   const slide = show && l.band === 3 ? Math.max(0, T - 330) : 0, off = slide > 0;
   if (gone < 1) for (const x of [X0 + 3, X0 + W - 3]) { c.save(); c.translate((x < 50 ? -1 : 1) * gone * 45, 0); c.lineWidth = 2; c.beginPath(); c.moveTo(x - 2, TY + 4); c.lineTo(x - 4, 55); c.moveTo(x + 2, TY + 4); c.lineTo(x + 4, 55); c.stroke(); c.lineWidth = S.lw; rr(c, x - 4.5, TY + 2, 9, 2.6, 1); fillInk(c, P.wood2); c.restore(); }
-  // the hand: a sleeve in the player's colour, a glove, one finger up
+  // the hand: a sleeve in the player's color, a glove, one finger up
   c.save(); if (v == null) c.globalAlpha = 0.6;
   rr(c, fx - 4.2, 52, 8.4, 14, 1); fillInk(c, S.col); rr(c, fx - 4.8, 50.5, 9.6, 3.6, 1.2); fillInk(c, '#fff'); rr(c, fx - 1.5, TY + 2.4, 3, 11, 1.5); fillInk(c, '#fff'); rr(c, fx - 4.2, 44.5, 8.4, 7, 2.8); fillInk(c, '#fff');
   c.beginPath(); c.moveTo(fx - 1.4, 47.5); c.lineTo(fx - 1.4, 50); c.moveTo(fx + 1.4, 47.5); c.lineTo(fx + 1.4, 50); c.stroke(); c.restore();

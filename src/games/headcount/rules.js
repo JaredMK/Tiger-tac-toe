@@ -11,7 +11,7 @@ export { attentionHide as hide, attentionSecret as secret } from '../shared/atte
 // Headcount: creatures cross the field; count the ones asked for, not the decoys. Level 1: 14-20 to count
 // and a few decoys of another kind, left and right, uneven timing with bunches; level 2: 18-25 and more
 // decoys, in all four directions (left, right, up, down) at widely varying speeds, so they cross each
-// other's paths often; level 3: 22-30, decoys that look like them (the same creature in a near colour),
+// other's paths often; level 3: 22-30, decoys that look like them (the same creature in a near color),
 // four directions, stopping and starting, in bunches. Every creature crosses the whole field (in from one
 // edge, out at the other); two going the same way in the same lane never cover each other (a crossing
 // path can: that is the overlap).

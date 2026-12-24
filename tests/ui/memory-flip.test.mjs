@@ -2,7 +2,7 @@
 // face is in the page only while it is on show; the cards a move turned carry the mover's ring (`rv`, the grid's
 // `pc-X`/`pc-O`); a miss marks the grid `miss` (the two shake, then stay up); a pair marks it `hit` and `own-<finder>`,
 // its two cards `win glow` with the finder's drawn mark; a finished square shows the whole deck (`fin`), the pair in its
-// finder's colour; the back is never a player's colour. Rendered in Node with the browser's names stubbed.
+// finder's color; the back is never a player's color. Rendered in Node with the browser's names stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -42,7 +42,7 @@ test('a card\'s face is in the page only while it is on show; every back is the 
   html = renderMini(state.squares[0]);
   assert.equal(faces(html), 1, 'the picked card alone');
   assert.deepEqual(cardsOf(html)[3].filter(c => ['up', 'pick', 'flipup'].includes(c)), ['up', 'pick', 'flipup']);
-  assert.ok(grid(html).includes('pc-X'), 'its ring is the picker\'s colour');
+  assert.ok(grid(html).includes('pc-X'), 'its ring is the picker\'s color');
   state.pick = null; state.pickSq = null;
   assert.ok(m.cards.length === 9);
 });
@@ -65,7 +65,7 @@ test('a miss: the two cards up in the mover\'s ring, the grid marked for their s
   assert.ok(!grid(html).includes('miss'), 'no second shake');
 });
 
-test('a pair: both cards lift in the finder\'s colour with their mark; the finished square shows the deck, the pair the finder\'s', () => {
+test('a pair: both cards lift in the finder\'s color with their mark; the finished square shows the deck, the pair the finder\'s', () => {
   for (const who of ['X', 'O']) {
     const m = match('memory-flip-3'), pr = pairIn(m.cards);
     state.turn = who;
@@ -82,11 +82,11 @@ test('a pair: both cards lift in the finder\'s colour with their mark; the finis
     assert.ok(grid(html).includes('fin') && grid(html).includes(`own-${who}`));
     assert.equal(faces(html), 9, 'the whole deck once the square is won');
     assert.equal(cardsOf(html).filter(c => c.includes('win')).length, 2);
-    assert.match(V.miniature(state.squares[0].mini, true), new RegExp(`class="tg g3 tmem w${who}"`), 'the miniature\'s pair in the finder\'s colour');
+    assert.match(V.miniature(state.squares[0].mini, true), new RegExp(`class="tg g3 tmem w${who}"`), 'the miniature\'s pair in the finder\'s color');
   }
 });
 
-test('the move\'s time covers its animation: the turn and the chime, a pair\'s lift after it; the back is no player\'s colour', () => {
+test('the move\'s time covers its animation: the turn and the chime, a pair\'s lift after it; the back is no player\'s color', () => {
   assert.equal(R.flashMs({}, 4, false), 500);
   assert.ok(R.flashMs({}, 4, true) >= 380 + 560, 'a pair: the chime at 0.38 s and the lift after it');
   const sounds = []; V.sounds({}, (n, at) => sounds.push([n, at]), true);

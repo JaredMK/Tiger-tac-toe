@@ -19,7 +19,7 @@ const shown = part => { const g = lastOf(part); return g && g.res === 'hit' ? [g
 const OUT = new Set(['out', 'tie']);
 // The last guess: this phone's player on the move with one guess left (two people on one phone: whoever holds it).
 const lastWarn = (mini, turn) => !!turn && hiloLimit(mini) && hiloLeft(mini, turn) === 1 && (mySide() == null || mySide() === turn);
-// The miniature: the numbers as a line with the range still open on it and each guess a pin in its guesser's colour
+// The miniature: the numbers as a line with the range still open on it and each guess a pin in its guesser's color
 // (the target never), the range's ends as figures, and each player's guesses left.
 export function miniature(mini, final) {
   if (mini.race) {                                                                        // a race: each player's numbers still possible, a bar that shrinks as they narrow in (and once the square is won, the numbers they were after)
@@ -33,9 +33,9 @@ export function miniature(mini, final) {
   return `<div class="thl thilo" aria-label="${lo === hi ? lo : `Between ${lo} and ${hi}`}">${line}<b>${lo === hi ? lo : `${lo}–${hi}`}</b>${left}</div>`;
 }
 // The number line (the hero of the square): every number from end to end, the window still open on it, and each guess
-// a pin in its guesser's colour where it was made, the newest tagged with its number. A fresh guess (`a`: the move to
+// a pin in its guesser's color where it was made, the newest tagged with its number. A fresh guess (`a`: the move to
 // animate) flies from its pad button to its pin (`o.pad`: this board has the pad; ui/cardfly.js, else it drops in) and
-// the side it ruled out sweeps closed. `o.p`: a race board's player (the window in their colour).
+// the side it ruled out sweeps closed. `o.p`: a race board's player (the window in their color).
 function numLine(part, mini, a, o) {
   const top = hiloTop(mini), span = top - HILO.lo + 1, gs = part.guesses, [lo, hi] = shown(part);
   const x = n => ((n - HILO.lo + 0.5) / span * 100).toFixed(2);
@@ -75,7 +75,7 @@ function board(part, mini, p, locked, a, d, view, turn) {
   const out = n => !!(was && lastG && n !== lastG.n && n >= was[0] && n <= was[1] && (n < lo || n > hi));   // numbers this guess ruled out
   const left = hiloLimit(mini) ? `<div class="hlwrap"><div class="hlcap">Guesses left</div>${guessTallies(mini, hiloLeft, { view, turn })}</div>` : '';   // each player's guesses left (always there: the pad never moves; a race has no limit)
   // The pad: a number still possible is a raised key (pressed flat while it is not this phone's move); one ruled out is
-  // shut (a fresh one shuts in its turn, away from the guess: --d); a guessed one carries its guesser's colour and its answer.
+  // shut (a fresh one shuts in its turn, away from the guess: --d); a guessed one carries its guesser's color and its answer.
   const key = n => {
     const g = by[n], fresh = !!a && !!lastG && n === lastG.n;
     const cls = g ? `${g.by} ${RES[g.res] || ''}${fresh ? ' me' : ''}` : out(n) ? 'shut out' : n < lo || n > hi ? 'shut' : '';
@@ -86,7 +86,7 @@ function board(part, mini, p, locked, a, d, view, turn) {
         <div class="pad">${Array.from({ length: top }, (_, k) => k + 1).map(key).join('')}</div></div>`;
 }
 // The other player's board in a race (read-only, smaller): their range on the number line, narrowing with each guess, their
-// guesses as pins in their colour, and their latest guess and its answer in its own reserved line.
+// guesses as pins in their color, and their latest guess and its answer in its own reserved line.
 function oppBoard(part, mini, p, a, view) {
   const [lo, hi] = shown(part), last = lastOf(part), t = view ? hiloTarget(mini, p) : null;
   const said = last ? `<b class="n">${last.n}</b>${last.res === 'hit' ? '<span class="arrow yes">✓</span> Yes!' : `<span class="arrow ${last.res === 'higher' ? 'up' : 'dn'}">${last.res === 'higher' ? '▲' : '▼'}</span> ${last.res === 'higher' ? 'Higher' : 'Lower'}`}` : 'No guesses yet';

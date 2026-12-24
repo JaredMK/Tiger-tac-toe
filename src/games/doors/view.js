@@ -2,7 +2,7 @@
 // The picture is a canvas the size of its box (ui/stage.js): a comic cutaway of the tower (two towers side by side in
 // the race, X's and O's, built the same): a shingled roof with an attic window and its owner's pennant, brick side
 // walls cut open, and inside them the floors one under the other, each a papered room over a plank slab with its lamps
-// and its doors, every door of a floor a design of its own (DES: a colour, a shape, an emblem: never red or yellow, the
+// and its doors, every door of a floor a design of its own (DES: a color, a shape, an emblem: never red or yellow, the
 // players'), and the ground floor at the bottom with the way out. The still parts are painted once into a layer
 // (towerLayer) and the doors that have changed into sprites (doorSprite); a frame draws the sky, the layer(s), those
 // doors, what is known of the links (a dotted arrow from a dead end to the door it comes out of) and whatever moves.
@@ -31,7 +31,7 @@ import { explainT } from '../../ui/explainer.js';
 import { fx, fxAt, zoomBusy } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { runColours } from '../../ui/runner.js';
+import { runColors } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt, tokSvg } from '../../ui/thumbs.js';
 import { flashAnimating, skipFlash } from '../../ui/turns.js';
@@ -48,7 +48,7 @@ export const replay = { synth: () => [] };                         // the move i
 export const DOORSV = { tw: 100, wall: 7, fh: 62, slab: 7, roof: 36, top: 16, eave: 6, gap: 24, ground: 13, side: 15, head: 5, dh: 35, dw: 15.5, fill: 0.64, rr: 7.2, leg: 4.6, view: 124, ease: 200, minZoom: 0.08, intro: null };
 const V = DOORSV, PRE = doorsPre(), TOWER = V.tw + 2 * V.wall, STRIDE = TOWER + V.gap, PAD = 9;
 const INK = '#161210', CREAM = '#fff6df', DARK = '#231a35';
-// The doors' designs (a floor's doors are all different: doorsLook): the leaf's colour and its shade, the shape of its
+// The doors' designs (a floor's doors are all different: doorsLook): the leaf's color and its shade, the shape of its
 // top, its emblem. Never red or yellow.
 export const DES = [
   { col: '#2aa39b', dk: '#1b7a74', top: 'sq', em: 'star' },       // teal, two panels
@@ -460,7 +460,7 @@ function burst(c, x, y, u, r, col) {                              // a comic bur
   c.restore();
 }
 function puffs(c, x, y, u, spread) { c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 0.5; c.globalAlpha = Math.max(0, 1 - u); for (const s of [-1, 1]) for (const [d, h, r] of [[1, 0.6, 2.4], [1.7, 1.8, 1.7]]) { c.beginPath(); c.arc(x + s * (V.rr * 0.7 + spread * d * u), y - h - 2.4 * u * h, r * (0.6 + 0.7 * u), 0, 7); c.fill(); c.stroke(); } c.globalAlpha = 1; }
-function pennant(c, C, p, y, dir) {                               // a tower's pennant on its pole, in its owner's colour with their mark
+function pennant(c, C, p, y, dir) {                               // a tower's pennant on its pole, in its owner's color with their mark
   const x = V.tw / 2, s = dir || 1;
   c.fillStyle = p === 'O' ? C.O : C.X; c.strokeStyle = INK; c.lineWidth = 0.7; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + s * 13, y + 3.4); c.lineTo(x, y + 6.8); c.closePath(); c.fill(); c.stroke();
   c.strokeStyle = p === 'O' ? INK : '#fff'; c.lineWidth = 0.9; c.lineCap = 'round'; c.beginPath();
@@ -484,7 +484,7 @@ function links(c, mini, r, skip) {
 
 const go = stage('canvas.ddcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a } = src, C = runColours(), F = mini.f, dpr = c.getTransform().a || 1, blind = doorsOpenAll(mini);
+  const { mini, a } = src, C = runColors(), F = mini.f, dpr = c.getTransform().a || 1, blind = doorsOpenAll(mini);
   seen = { W, H };
   if (pend && (now > pend.till || pend.sq !== src.zoom || a)) pend = null;
   // the move on show: T ms into its picture (the intro, then the move: someone else's from the intro, this phone's own
@@ -556,7 +556,7 @@ const go = stage('canvas.ddcv', (c, W, H, now) => {
         else if (open && !st && act && a && !pose.mark && mini.seen && mini.seen[r][s.i] === i) open = 0;   // (the linked door not ajar yet: nobody has come out of it in this move so far)
         if (o) { c.save(); if (i === s.i && pose.shake) c.translate(pose.shake * 0.7, 0); drawDoor(c, look.doors[i], x, fy, w, o); c.restore(); }
         else if (st || open) { const sp = doorSprite(look.doors[i], w, st, open, L.cv.width / L.w); c.drawImage(sp.cv, x - w / 2 - sp.m, fy - V.dh - sp.m, sp.sw, sp.sh); }
-        if (tap && st !== 1) { const d = DES[look.doors[i]], g = Math.min(3.2, (V.tw / kk - w) / 2 - 0.5); topPath(c, d.top, x - w / 2 - g, fy - V.dh - g, w + 2 * g, V.dh + g); c.strokeStyle = INK; c.lineWidth = 2.6; c.lineJoin = 'round'; c.stroke(); c.strokeStyle = src.turn === 'O' ? C.O : C.X; c.lineWidth = 1.5; c.stroke(); }   // (a door this phone can tap: ringed in its player's colour)
+        if (tap && st !== 1) { const d = DES[look.doors[i]], g = Math.min(3.2, (V.tw / kk - w) / 2 - 0.5); topPath(c, d.top, x - w / 2 - g, fy - V.dh - g, w + 2 * g, V.dh + g); c.strokeStyle = INK; c.lineWidth = 2.6; c.lineJoin = 'round'; c.stroke(); c.strokeStyle = src.turn === 'O' ? C.O : C.X; c.lineWidth = 1.5; c.stroke(); }   // (a door this phone can tap: ringed in its player's color)
       }
       if (doorsLinksShown(mini)) links(c, mini, r, act && a && !pose.mark ? s.i : -1);
       if (act && s.down && pose.hatch > 0.01) {                    // the trapdoor under the way down, giving way
@@ -608,7 +608,7 @@ const go = stage('canvas.ddcv', (c, W, H, now) => {
 });
 
 // ---------- the screen ----------
-// A little map of a tower (a tally's, the miniature's): a row a floor, a block a door coloured by its mark, the
+// A little map of a tower (a tally's, the miniature's): a row a floor, a block a door colored by its mark, the
 // runners as dots, the ground under it.
 function mapSvg(mini, p, cls, all) {
   const F = mini.f, who = all ? ['X', 'O'] : [p], RH = 3, R0 = 2.2, G = R0 + F * RH;

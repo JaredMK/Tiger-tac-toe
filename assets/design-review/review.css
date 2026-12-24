@@ -371,7 +371,7 @@ table.eff tr:last-child td { border-bottom: 0; }
 @keyframes gDeal { 0%, 40% { transform: translateY(-40px) rotate(-14deg) scale(.4); opacity: 0; } 50% { transform: rotate(3deg) scale(1.05); opacity: 1; } 55%, 88% { transform: none; opacity: 1; } 96%, 100% { opacity: 0; } }
 .m-draw .word.w2 { font-size: 19px; animation: gWord2 4.6s cubic-bezier(.2, 1.7, .4, 1) infinite; }
 @keyframes gWord2 { 0%, 52% { transform: rotate(-6deg) scale(0); opacity: 0; } 58% { transform: rotate(-6deg) scale(1.2); opacity: 1; } 62%, 86% { transform: rotate(-6deg) scale(1); opacity: 1; } 94%, 100% { opacity: 0; } }
-/* the other side's square: a dotted glow in their colour, a caption pointing at it */
+/* the other side's square: a dotted glow in their color, a caption pointing at it */
 .dG .spot { position: absolute; z-index: 2; pointer-events: none; border-radius: 14px; box-shadow: 0 0 0 4px var(--ink), 0 0 0 9px var(--o), 0 0 0 12px var(--ink); background: radial-gradient(rgba(246, 194, 27, .75) 30%, transparent 32%) 0 0 / 12px 12px; animation: gSpot 1s ease-in-out infinite; scale: .9; }
 @keyframes gSpot { 0%, 100% { opacity: .55; scale: .88; } 50% { opacity: 1; scale: .94; } }
 .dG .cap.ptr { z-index: 4; animation: gPunch .4s cubic-bezier(.2, 1.7, .4, 1) backwards .6s; } .dG .cap.ptr::before { content: ''; position: absolute; right: 30px; top: -14px; border: 7px solid transparent; border-bottom: 10px solid var(--ink); }

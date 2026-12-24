@@ -8,7 +8,7 @@ import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { fxAttr } from '../../ui/fx.js';
 import { render } from '../../ui/render.js';
 
-// Codebreaker pegs: six colours, each with a symbol of its own (so colour is never the only cue).
+// Codebreaker pegs: six colors, each with a symbol of its own (so color is never the only cue).
 const MM_NAMES = ['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Pink'];
 const MM_SYM = [
   '<circle cx="12" cy="12" r="5.6"/>',
@@ -18,7 +18,7 @@ const MM_SYM = [
   '<path d="m12 4.4 2.2 4.8 5.2.6-3.9 3.5 1.1 5.1L12 15.8l-4.6 2.6 1.1-5.1-3.9-3.5 5.2-.6z" stroke-linejoin="round"/>',
   '<path d="M9.6 4.8h4.8v4.8h4.8v4.8h-4.8v4.8H9.6v-4.8H4.8V9.6h4.8z" stroke-linejoin="round"/>',
 ];
-// A move's motion, ms (ui/cardfly.js): a colour flies from the palette into its slot (`put`); a guess sent, its pegs fly
+// A move's motion, ms (ui/cardfly.js): a color flies from the palette into its slot (`put`); a guess sent, its pegs fly
 // from the slots up into their new row, one after the other (`fly`, `gap` apart), and click in as they land; then the
 // markers land (rules.js flashMs: from 450 ms, 250 apart) and, the code cracked, it opens (1450 ms).
 export const MMT = { put: 170, fly: 220, gap: 40 };
@@ -42,7 +42,7 @@ function mmOppBoard(mini, o, end, a) {
   const blanks = '<div class="mmor none"></div>'.repeat(OPP_ROWS - shown.length);
   return `<div class="mmopp" aria-label="${gs.length} guess${gs.length === 1 ? '' : 'es'}">${codeRow}${rows}${blanks}</div>`;
 }
-// A race miniature: each player's best row so far, its pegs over its markers (solid, hollow, open: a 2x2 block in their colour's frame).
+// A race miniature: each player's best row so far, its pegs over its markers (solid, hollow, open: a 2x2 block in their color's frame).
 const mmBestArt = (mini, p) => {
   const b = mmBestRow(mmGuesses(mini, p)) || { solid: 0, hollow: 0, code: null };
   const dots = [[11, 11], [29, 11], [11, 29], [29, 29]].map(([x, y], k) => `<circle class="${k < b.solid ? 'sd' : k < b.solid + b.hollow ? 'hw' : 'no'}" cx="${x}" cy="${y}" r="6.4"/>`).join('');
@@ -50,7 +50,7 @@ const mmBestArt = (mini, p) => {
   return `${pegs}<svg class="mmbest ${p}${b.solid === MM.pegs ? ' done' : ''}" viewBox="0 0 40 40" aria-hidden="true"><rect class="fr" x="1.5" y="1.5" width="37" height="37" rx="9"/>${dots}</svg>`;
 };
 // The miniature: the hidden code's tray over the latest guesses, each row its pegs and markers with its guesser's
-// colour at its edge (the tray opens only on a finished square).
+// color at its edge (the tray opens only on a finished square).
 export function miniature(mini, final) {
   if (mini.race) return raceThumb(p => mmBestArt(mini, p), 'tmmr', `Race: ${['X', 'O'].map(p => { const b = mmBestRow(mmGuesses(mini, p)) || { solid: 0, hollow: 0 }; return `${p} best ${b.solid} solid ${b.hollow} hollow`; }).join(', ')}`);
   const all = mini.guesses || [], last = all.slice(-3), open = final && Array.isArray(mini.code);
@@ -61,7 +61,7 @@ export function miniature(mini, final) {
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, _won, wk, fresh, turn, g) {
   // The hidden code under its shells (open once cracked, or when looking back), every guess with its
-  // markers, then the guess being made: tap a slot (or take the one selected), then a colour; a filled slot is tapped to change it.
+  // markers, then the guess being made: tap a slot (or take the one selected), then a color; a filled slot is tapped to change it.
   const won = !!sq.owner || (a && (a.kind === 'claim' || a.kind === 'match'));
   const open = view || (fresh && a);
   const race = !!mini.race, me = race ? raceMe() : null, end = race && (!!sq.owner || !!view);
@@ -82,7 +82,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, _won, wk, fresh, t
   const dr = mmDraft.slots, full = dr.every(c => c != null);
   const pop = mmPop && mmPop.sq === state.zoom && performance.now() - mmPop.at < 300 ? mmPop.k : -1;
   const slots = dr.map((c, k) => `<button class="mmslot${k === mmDraft.at && !locked ? ' at' : ''}${c != null ? ' full' : ''}" data-act="mmslot" aria-pressed="${k === mmDraft.at && !locked}" data-k="${k}" aria-label="Slot ${k + 1}${c != null ? ', ' + MM_NAMES[c] + ' (tap to change)' : ', empty'}${k === mmDraft.at ? ', selected' : ''}"${cfAnchor('mmslot:' + k)}${k === pop ? fxAttr(mmPop.at) : ''}${locked ? ' disabled' : ''}>${c != null ? mmPeg(c, k === pop ? 'pop' : '', k === pop ? cfFrom('mmcol:' + c, 0, { d: MMT.put }) : '') : ''}</button>`).join('');
-  const nc = tune(mini).colors;                                       // (the colours this square was dealt with: TUNE)
+  const nc = tune(mini).colors;                                       // (the colors this square was dealt with: TUNE)
   const pal = Array.from({ length: nc }, (_, c) => `<button class="mmcol c${c}${dr.includes(c) && dr[mmDraft.at] !== c ? ' used' : ''}" data-act="mmcol" data-c="${c}" aria-label="${MM_NAMES[c]}"${cfAnchor('mmcol:' + c)}${locked || (dr.includes(c) && dr[mmDraft.at] !== c) ? ' disabled' : ''}>${mmPeg(c)}</button>`).join('');
   const cracked = race ? sq.owner === me : won;
   g = `<div class="g-mm${race ? ' mmr2' : ''}${view ? ' mmview' : ''}"><div class="mmcode small${cracked ? ' cracked' : ''}${cracked && flip ? ' fresh' : ''}" aria-label="${race ? 'Your hidden code' : 'The hidden code'}">${code}</div>
@@ -104,14 +104,14 @@ export function sounds(f, add, won, mini, last) {
   for (let k = 0; k < MM.pegs; k++) add('peg', MMT.fly + k * MMT.gap);        // the pegs click into their row as they land
   for (let k = 0; k < n; k++) add('marker', 450 + k * 250); if (won) add('reveal', 1450); return;
 }
-// Codebreaker (December 2026): tap any slot to select it (highlighted; a filled one keeps its colour until another goes in),
-// then tap a colour: it fills the selected slot and the next empty slot is selected (all full: the one just filled stays).
+// Codebreaker (December 2026): tap any slot to select it (highlighted; a filled one keeps its color until another goes in),
+// then tap a color: it fills the selected slot and the next empty slot is selected (all full: the one just filled stays).
 export function mmslotAct(el, e, act) {
   if (zoomedType() !== 'mastermind' || !mmDraft) return;
   mmDraft.at = Number(el.dataset.k);
   render();
 }
-// A colour into the selected slot (no colour twice); returns the slot filled, -1 when it could not go in.
+// A color into the selected slot (no color twice); returns the slot filled, -1 when it could not go in.
 function mmPlace(draft, c) {
   const k = draft.at;
   if (!(k >= 0 && k < MM.pegs) || draft.slots.some((x, j) => x === c && j !== k)) return -1;

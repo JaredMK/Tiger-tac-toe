@@ -18,7 +18,7 @@ import { scHeld, scHint, scLastPlayed, scRecapStage, scShown, scVerdict } from '
 import { clockLeft, fmtClock } from './clock.js';
 import { scHuman } from '../core/chaos.js';
 import { other, PRACTICE_SQ } from '../core/util.js';
-import { BURST_MS, burstPick, burstSvg, drawOld, fxAt, fxAttr, myColourNow, myTurnNow } from './fx.js';
+import { BURST_MS, burstPick, burstSvg, drawOld, fxAt, fxAttr, myColorNow, myTurnNow } from './fx.js';
 import { REPLAY_ICON, pauseMenu } from './mini.js';
 import { coachLine, coachSquare } from './onboard.js';
 import { needsOf } from '../core/ai.js';
@@ -64,7 +64,7 @@ export function waitBand(spot) {
   return { on: !band.out, html };
 }
 // Match drama (December 2026, CL-3): a square that would complete a line for a side (its two partners in a line that
-// side's) glows and carries a "Match point!" caption in that side's colour (both: both); and every open square's
+// side's) glows and carries a "Match point!" caption in that side's color (both: both); and every open square's
 // miniature carries a small pip for the side ahead in it (fewer moves still needed, by its ai.js needs on the public
 // view, never a secret; or the game's own ai.js lead where it has one: Castle Smash), none while level. Classic only, never in a review.
 // Each side's last square played: state.prev (core/board.js playMove), else, for a match from before it, the last move's alone.
@@ -118,7 +118,7 @@ export function renderBoard(review, duo) {
   const stamped = i => state.stamp === i || state.boomSq === i || (!!state.sc && Array.isArray(state.stamps) && state.stamps.includes(i));   // (boomSq: a bomb that went off as a claiming turn ended stamps in with it: Hot Potato)   // (Super Chaos: both players may claim a square in the same round)
   const drawAt = !review && state.drawStamp != null && state.drawId != null && state.squares[state.drawStamp] && !state.squares[state.drawStamp].owner ? fxAt('draw', state.drawId) : null;
   const drawI = drawAt != null && (performance.now() - drawAt) * durRate('ui') < DRAW_MS ? state.drawStamp : null;   // (after it, the new game simply sits there: nothing replays it)
-  const lastP = review ? null : scLastPlayed();                       // Super Chaos: the square each player played last, a badge in their colour on it
+  const lastP = review ? null : scLastPlayed();                       // Super Chaos: the square each player played last, a badge in their color on it
   const rc = !review && state.sc && state.sc.recap;
   const csq = !review && !spot && (!duo || duo.open == null) && state.guided && state.turn === (state.setup && state.setup.human) ? coachSquare(state) : null;   // the first match: the square to tap (ui/onboard.js)
   const lasts = lastOf(state);
@@ -140,12 +140,12 @@ export function renderBoard(review, duo) {
       if (by.length) { lastCap = by.map(p => `<span class="lastcap ${p}" aria-hidden="true">${tok(p)}</span>`).join(''); lastBy = by; }
     }
     if (spot && spot.square === i) cls.push('spot', 'spot-' + spot.by);
-    const lvHere = !review && !spot && liveAt === i;                 // the other side has this square open on their turn (net/live.js): it glows in their colour, live
+    const lvHere = !review && !spot && liveAt === i;                 // the other side has this square open on their turn (net/live.js): it glows in their color, live
     if (lvHere) cls.push('livesq', 'live-' + state.turn);
     const drama = !review && !state.sc && !state.winner && !sq.owner && !plock;
     const mp = drama ? matchPoint(state.squares, i) : '', lead = drama ? leader(sq.mini) : '';
     if (mp) cls.push('mp', 'mp-' + mp);
-    if (lead) cls.push('lead-' + lead);                               // the side ahead in it: the square softly shaded in their colour (comic.css)
+    if (lead) cls.push('lead-' + lead);                               // the side ahead in it: the square softly shaded in their color (comic.css)
     const info = INFO[sq.mini.type];
     const drew = i === drawI && !sq.owner && !vd && !(spot && spot.square === i);   // just drawn and reset: its Draw stamp and shuffle (not under a glow: the next move's square)
     if (drew) cls.push('drawfx');
@@ -180,7 +180,7 @@ export function renderBoard(review, duo) {
   const rl = !sc && !w.on && !spot && !state.guided && !presenting() ? lastTurnEntries() : null;   // your turn online: the other side's last turn, again (net/room.js replayLast; in place of the waiting bar's fade-out)
   const under = !sc && !rl && w.html;
   const mt = myTurnNow();
-  const mc = myColourNow();                                       // your turn: the # in your colour the whole turn (black on theirs)                                         // your turn: the # tinted in your colour, flashed once as it came round (ui/fx.js myTurnNow)
+  const mc = myColorNow();                                       // your turn: the # in your color the whole turn (black on theirs)                                         // your turn: the # tinted in your color, flashed once as it came round (ui/fx.js myTurnNow)
   const hash = mt ? HASH_SVG.replace('<svg ', `<svg${mt.at != null ? fxAttr(mt.at) : ''} `) : HASH_SVG;
   const coach = !under && !spot ? coachLine(state, state.setup && state.setup.human) : '';   // the guided first match's tips (ui/onboard.js): in the hint's room, nothing moves
   const rlBtn = rl ? `<button class="lastrep ${rl[0].by}" data-act="replay-last" aria-label="Replay ${esc(playerName(state, rl[0].by))}'s last move">${REPLAY_ICON}<span>Replay last move</span></button>` : '';

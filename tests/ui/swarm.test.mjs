@@ -102,7 +102,7 @@ test('star swarm: a run\'s voice: a burst sounds by what burst, the shots are tw
   assert.deepEqual(got.slice(1, -2).map(g => g[0]).filter(n => n !== 'swBlast' && n !== 'sparkle' && n !== 'buzz'), heard.slice(0, 220), 'the replay sounds the same voice, from the move\'s inputs');
   assert.ok(got.some(([n, , rate]) => n === 'swPew' && rate === 0.84), 'the replay carries each sound\'s rate');
 });
-test('star swarm: the miniature draws the swarm as itself (jellies with eyes, darts, a saucer) and each ship in its player\'s colour with its shot', () => {
+test('star swarm: the miniature draws the swarm as itself (jellies with eyes, darts, a saucer) and each ship in its player\'s color with its shot', () => {
   const sq = square(), html = V.miniature(sq.mini, false);
   assert.equal((html.match(/class="tsweye"/g) || []).length, 4, 'two jellies, two eyes each');
   assert.equal((html.match(/class="tswfoe b"/g) || []).length, 2); assert.match(html, /class="tswfoe c"/); assert.match(html, /class="tswdome"/);

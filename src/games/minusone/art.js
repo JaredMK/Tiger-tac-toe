@@ -1,5 +1,5 @@
 // Original inked gloves, drawn fingers-up. Rotate the whole drawing to face an opponent.
-// Only the cuff takes the owner's colour. A closed mystery glove is always the same
+// Only the cuff takes the owner's color. A closed mystery glove is always the same
 // silhouette, including when one player has already thrown.
 const art = {
   r: `<path d="M18 64Q5 56 7 38L8 27Q9 14 20 16Q25 9 35 13Q43 10 49 17Q62 16 62 29L61 45Q60 60 49 66Z"/>

@@ -6,7 +6,7 @@ import { REDUCED, state } from '../../ui/app.js';
 import { render } from '../../ui/render.js';
 import { physResult, physTable, physThumb } from '../../ui/physics.js';
 export { physReplay as replay } from '../../ui/physics.js';
-import { mixCol, outlined, rr, runColours } from '../../ui/runner.js';
+import { mixCol, outlined, rr, runColors } from '../../ui/runner.js';
 export { physicsSounds as sounds } from '../../ui/physics.js';
 
 // Mini Golf in a local game: a hole whose layout this device has not had lately (either way round), until
@@ -48,11 +48,11 @@ export const GOLFV = {
   puff: 0.35,                   // a ball into sand: a puff of grains (s)
 };
 const TERRV = { chev: 2.2 };    // a slope's chevrons, half their width (course units)
-// The course's colours, from the page's art tokens (ui/runner.js runColours), worked out once: flat fills, ink round
+// The course's colors, from the page's art tokens (ui/runner.js runColors), worked out once: flat fills, ink round
 // every part; red and yellow are the balls' alone (the windmill's stripe is blue).
 let cols = null;
-const colours = () => { const P = runColours(), turf = mixCol(P.green, P.paper, 0.2); return { ground: mixCol(P.feltGreen, P.ink, 0.3), shrub: P.feltGreen, shrubHi: mixCol(P.feltGreen, P.paper, 0.25), wood: P.wood, woodLo: P.wood2, turf, mow: mixCol(turf, P.paper, 0.14), mat: P.green, rim: P.paper, hole: P.ink, post: P.sky, postLo: P.sea, cap: P.paper, hit: mixCol(P.paper, P.gold, 0.45), flag: P.sea, steel: P.glass, shaft: mixCol(P.wood, P.paper, 0.55), sand: mixCol(P.stone, P.paper, 0.35), sandLo: mixCol(P.stone, P.wood2, 0.4), water: P.sea, waterHi: P.sky, slope: mixCol(turf, P.paper, 0.32), slopeLo: mixCol(P.green, P.ink, 0.3), bank: P.stone, bankLo: mixCol(P.stone, P.ink, 0.25), bankHi: mixCol(P.stone, P.paper, 0.5), blade: P.paper, bladeLo: P.sea }; };
-const COL = new Proxy({}, { get: (_, k) => (cols || (cols = colours()))[k] });
+const colors = () => { const P = runColors(), turf = mixCol(P.green, P.paper, 0.2); return { ground: mixCol(P.feltGreen, P.ink, 0.3), shrub: P.feltGreen, shrubHi: mixCol(P.feltGreen, P.paper, 0.25), wood: P.wood, woodLo: P.wood2, turf, mow: mixCol(turf, P.paper, 0.14), mat: P.green, rim: P.paper, hole: P.ink, post: P.sky, postLo: P.sea, cap: P.paper, hit: mixCol(P.paper, P.gold, 0.45), flag: P.sea, steel: P.glass, shaft: mixCol(P.wood, P.paper, 0.55), sand: mixCol(P.stone, P.paper, 0.35), sandLo: mixCol(P.stone, P.wood2, 0.4), water: P.sea, waterHi: P.sky, slope: mixCol(turf, P.paper, 0.32), slopeLo: mixCol(P.green, P.ink, 0.3), bank: P.stone, bankLo: mixCol(P.stone, P.ink, 0.25), bankHi: mixCol(P.stone, P.paper, 0.5), blade: P.paper, bladeLo: P.sea }; };
+const COL = new Proxy({}, { get: (_, k) => (cols || (cols = colors()))[k] });
 // The course's sizes before the physics library has loaded (nothing is drawn of a hole until then: its walls are the library's).
 const GOLF_SIZE = { w: 100, h: 160, ballR: 2.4, cupR: 3.6, vMax: 95, air: 0.004, roll: 12 };
 const sizes = () => (PHYSICS.lib && PHYSICS.lib.GOLF) || GOLF_SIZE;
@@ -138,7 +138,7 @@ function post(c, g, [x, y, r], P, s, hit) {                       // a post: a r
   c.beginPath(); c.arc(X, Y, R * 0.2, 0, Math.PI * 2); c.fillStyle = P.ink; c.fill();
 }
 function paintCourse(g, hole, seed, ter) {
-  const c = g.c, P = runColours(), S = sizes(), k = g.k, M = GOLF_KERB, X = g.X, Y = g.Y, ink = Math.max(2, 0.7 * k), [sx, sy] = shadowOff(k);
+  const c = g.c, P = runColors(), S = sizes(), k = g.k, M = GOLF_KERB, X = g.X, Y = g.Y, ink = Math.max(2, 0.7 * k), [sx, sy] = shadowOff(k);
   const outer = () => rr(c, X(-M), Y(-M), (S.w + 2 * M) * k, (S.h + 2 * M) * k, M * k * 0.7);
   c.fillStyle = COL.ground; c.fillRect(0, 0, g.W, g.H);                                  // the ground round the course: shrubs where there is room beside it, and the course's shadow on it
   const rnd = i => { const v = Math.sin(i * 12.9898 + (seed || 0) * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -240,7 +240,7 @@ function markNow(roll, rec, id, f, pos, R) {                      // the mark at
   const a = rec.frames[k], b = rec.frames[k + 1];
   return mix(turn(r.at[k], pos[0] - a[2 * i], pos[1] - a[2 * i + 1], R), turn(r.at[k + 1], pos[0] - b[2 * i], pos[1] - b[2 * i + 1], R), f - k);
 }
-// One ball (its shadow is drawn before any ball): its player's colour, the shade away from the lamp, its drawn mark
+// One ball (its shadow is drawn before any ball): its player's color, the shade away from the lamp, its drawn mark
 // where the roll has carried it, the ink outline, the shine. dim: down in the cup, in its dark.
 function ball(c, X, Y, R, p, P, m, dim) {
   if (R <= 0.5) return;
@@ -277,7 +277,7 @@ function flag(c, g, cup, lift, wave, P) {
 // The putter, from above: its head behind the ball, `gap` course units back from the ball's edge (less than nothing:
 // through where the ball stood), square to the aim; the shaft comes up from the head's heel to the hands of whoever
 // stands beside the line (the side with more of the course), so it lies off to that side, its grip the shooter's
-// colour; all over its shadow.
+// color; all over its shadow.
 function drawPutter(g, from, aim, gap, alpha, P, p) {
   const c = g.c, S = sizes(), k = g.k, ux = Math.sin(aim), uy = -Math.cos(aim), [hw, hd] = GOLFV.head, L = GOLFV.stick, d0 = S.ballR + gap;
   let px = -uy, py = ux;
@@ -316,7 +316,7 @@ export function golfSpeedAt(rec, id, t) {
 // sparks, the putter's stroke); o.ring: the player whose ball is to be played (a ring round it). Returns true while
 // something of its own is still moving after the recording's last frame (a drop, the sparks).
 export function drawGolf(g, mini, pos, play, o) {
-  const c = g.c, P = runColours(), L = PHYSICS.lib, S = sizes(), hole = L.HOLES[mini.hole], k = g.k, R = S.ballR, cup = hole.cup;
+  const c = g.c, P = runColors(), L = PHYSICS.lib, S = sizes(), hole = L.HOLES[mini.hole], k = g.k, R = S.ballR, cup = hole.cup;
   const cv = courseLayer(g, mini, hole);
   if (cv) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, 0, 0); c.restore(); } else paintCourse(g, hole, mini.hole, golfTerrainOf(mini));
   const ph = play && play.ph, rec = ph && ph.rec && Array.isArray(ph.rec.frames) && ph.rec.frames.length && !REDUCED ? ph.rec : null;
@@ -381,7 +381,7 @@ export function drawGolf(g, mini, pos, play, o) {
   for (const p of ids) { const h = up(p); ball(c, g.X(pos[p][0]), g.Y(pos[p][1]) - h * R * k * 0.5, R * k * (1 + 0.28 * h), p, P, roll ? markNow(roll, rec, p, f, pos[p], R) : UP, 0); }
   const near = ids.reduce((m, p) => Math.min(m, Math.hypot(pos[p][0] - cup[0], pos[p][1] - cup[1])), Infinity);
   flag(c, g, cup, Math.max(flagUp, smooth((GOLFV.near - near) / (GOLFV.near - GOLFV.far))), wave, P);
-  if (spark) {                                                     // in the cup: sparks round it, in the colour of the ball that went down
+  if (spark) {                                                     // in the cup: sparks round it, in the color of the ball that went down
     const u = spark.u, e = 1 - Math.pow(1 - u, 3), a = Math.max(0, 1 - u * u), X = g.X(cup[0]), Y = g.Y(cup[1]), col = spark.id === 'O' ? P.O : P.X;
     c.save(); c.lineCap = 'round'; c.globalAlpha = a;
     c.beginPath(); c.arc(X, Y, (S.cupR + 1.5 + 9 * e) * k, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = Math.max(1.5, 0.8 * k) * (1 - 0.6 * u); c.stroke();
@@ -409,7 +409,7 @@ export function drawGolf(g, mini, pos, play, o) {
 // line, no landing, no reach: the course and its terrain are read by eye). The power is the bar at the side: its level
 // alone, no marks along it.
 export function drawGolfAim(g, mini, pos, shot, p) {
-  const c = g.c, P = runColours(), S = sizes(), k = g.k, R = S.ballR, from = pos[p], X = g.X, Y = g.Y;
+  const c = g.c, P = runColors(), S = sizes(), k = g.k, R = S.ballR, from = pos[p], X = g.X, Y = g.Y;
   if (!from) return;
   if (shot.power < 0.02) { drawPutter(g, from, shot.aim, 0.8, 1, P, p); return; }   // (a replayed pull not yet begun, or let go of: the putter at the ball, nothing to show)
   const ux = Math.sin(shot.aim), uy = -Math.cos(shot.aim), a0 = R + 1.6, a1 = a0 + GOLFV.arrow, h = 2.6;
@@ -421,7 +421,7 @@ export function drawGolfAim(g, mini, pos, shot, p) {
     c.fillStyle = col; c.fill(); if (lw > 4) { c.strokeStyle = col; c.lineWidth = 2.6; c.stroke(); }
   }
   drawPutter(g, from, shot.aim, 0.8 + shot.power * GOLFV.pull, 1, P, p);
-  // the power: a bar beside the course where there is room, else over its edge on the side away from the ball; its level in the player's colour
+  // the power: a bar beside the course where there is room, else over its edge on the side away from the ball; its level in the player's color
   const M = g.M || 0, right = X(S.w + M), room = g.W - right, mw = 14, mh = Math.min(S.h * k * 0.46, 170), my = Y(S.h / 2) - mh / 2;
   const mx = room >= mw + 10 ? right + (room - mw) / 2 : from[0] > S.w / 2 ? X(0) + 5 : X(S.w) - mw - 5;
   rr(c, mx, my, mw, mh, mw / 2); outlined(c, P.paper, P.ink, 2.5);
@@ -449,7 +449,7 @@ export function golfEventSounds(ph, add) {
   }
 }
 // The miniature: the hole as it stands (its kerb, walls, posts, tee and cup with its flag) and both balls still out,
-// each a disc in its player's colour (no letter: too small to read at this size). Red and yellow are the balls' alone.
+// each a disc in its player's color (no letter: too small to read at this size). Red and yellow are the balls' alone.
 export function miniature(mini, final) {
   const L = PHYSICS.lib;
   if (!L) return physThumb(mini);

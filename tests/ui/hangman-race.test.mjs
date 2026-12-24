@@ -42,9 +42,9 @@ test('Hangman, race v2: two boards: our own word and keys large, the other playe
   assert.match(html, /class="rboards rb-hang"/); assert.match(html, /class="ropp O"/);
   assert.equal(tilesOf(mine), '_PP__', 'our own revealed letters');
   assert.equal(tilesOf(theirs), '_EL__', 'theirs, open to us');
-  assert.match(mine, /class="hmiss" aria-label="Wrong letters: Z"><i class="hx bX">Z<\/i><\/div>/); assert.match(theirs, /class="hmiss" aria-label="Wrong letters: A"><i class="hx bO">A<\/i><\/div>/, 'their wrong letters, a chip each in their colour');
-  assert.match(mine, /class="key hit bX"[^>]*data-m='"P"'[^>]* disabled/); assert.match(mine, /class="key miss bX"[^>]*data-m='"Z"'[^>]* disabled/, 'a key once played: in its guesser\'s colour');
-  assert.match(mine, /<i class="ht on bX"><b>P<\/b><\/i>/, 'a found letter\'s line in its finder\'s colour');
+  assert.match(mine, /class="hmiss" aria-label="Wrong letters: Z"><i class="hx bX">Z<\/i><\/div>/); assert.match(theirs, /class="hmiss" aria-label="Wrong letters: A"><i class="hx bO">A<\/i><\/div>/, 'their wrong letters, a chip each in their color');
+  assert.match(mine, /class="key hit bX"[^>]*data-m='"P"'[^>]* disabled/); assert.match(mine, /class="key miss bX"[^>]*data-m='"Z"'[^>]* disabled/, 'a key once played: in its guesser\'s color');
+  assert.match(mine, /<i class="ht on bX"><b>P<\/b><\/i>/, 'a found letter\'s line in its finder\'s color');
   // the picture: one part of the scarecrow a wrong letter, on the board of the side that guessed it
   assert.equal((mine.match(/<g class="hp/g) || []).length, 1); assert.equal((theirs.match(/<g class="hp/g) || []).length, 1); assert.match(mine, /aria-label="1 wrong letter"/); assert.match(mine, /class="key "[^>]*data-m='"E"'/, 'their letters are not ours');
   assert.match(html, /<small class="rnote">2 of 5 · 1 wrong<\/small>/);

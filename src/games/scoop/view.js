@@ -4,13 +4,13 @@ import { REDUCED, state } from '../../ui/app.js';
 import { hash01 } from '../../ui/art.js';
 import { fingSounds, fingTable, fingThing } from '../../ui/finger.js';
 import { banner, easeOut, impact, jolt, starPath } from '../../ui/runfx.js';
-import { drawTimeBar, mixCol, outlined, rr, runColours } from '../../ui/runner.js';
+import { drawTimeBar, mixCol, outlined, rr, runColors } from '../../ui/runner.js';
 import { fingAt } from '../shared/finger.js';
-// The miniature: the counter with each player's cone (a sleeve in their colour) and their scoops stacked on it, the
+// The miniature: the counter with each player's cone (a sleeve in their color) and their scoops stacked on it, the
 // stack as tall as their share of the target (the dashed line across the top is the target: a full stack reaches it),
 // and under the counter each player's count (in the page, as large as the board's other text; inside the drawing it
 // would shrink with it).
-const SCOOP_FLAVS = 5;   // (the flavours' colours: styles.css .tscoop .f0-.f4)
+const SCOOP_FLAVS = 5;   // (the flavours' colors: styles.css .tscoop .f0-.f4)
 const SCOOP_MINI = { rim: 40, top: 1, r: 6.6 };                     // the cone's rim and the target's line (the picture's y), a scoop's radius
 export function miniature(mini, final) {
   const label = `X at ${fingAt(mini, 'X')}, O at ${fingAt(mini, 'O')} of ${mini.cfg.target}`;
@@ -31,20 +31,20 @@ export function miniature(mini, final) {
 export { fingerMoveText as moveText } from '../../ui/finger.js';
 
 // Scoop Stack: a parlour wall under a scalloped awning, the counter, the cone (a waffle in a paper sleeve of the
-// player's colour) with the stack leaning with its sway, the scoops and the bad things falling to the top of it
+// player's color) with the stack leaning with its sway, the scoops and the bad things falling to the top of it
 // (pebbles; burnt scoops, charred and smoking), a scoop that lands off-centre sliding off, and the misses allowed.
 // What a landing does (the caught scoop's squash, its drops, the splat of a missed one at the bottom edge, a miss's
 // cone crossed out) is read from the attempt's own notes (v.out, v.ev: ui/finger.js fingStep) against the attempt's
 // clock, so a replay shows what the player saw. Nothing here moves a falling thing, the cone or the stack's top
 // sideways from where the rules have them; a catch only squashes the scoop down onto the stack for a moment.
-// The flavours, from the page's art tokens (ui/runner.js runColours; styles.css .tscoop .f0-.f4 the same mixes):
+// The flavours, from the page's art tokens (ui/runner.js runColors; styles.css .tscoop .f0-.f4 the same mixes):
 // strawberry, mint, vanilla, caramel, blueberry, and each one's flat shaded side. None is a player's red or yellow.
 let flavs = null;
-const flavours = () => { if (flavs) return flavs; const P = runColours(), col = [P.pink, mixCol(P.teal, P.paper, 0.45), mixCol(P.paper, P.stone, 0.3), mixCol(P.wood, P.paper, 0.3), mixCol(P.purple, P.paper, 0.2)]; return (flavs = { col, dark: col.map(c => mixCol(c, P.ink, 0.2)), cone: mixCol(P.wood, P.paper, 0.42), coneLo: P.wood }); };
+const flavours = () => { if (flavs) return flavs; const P = runColors(), col = [P.pink, mixCol(P.teal, P.paper, 0.45), mixCol(P.paper, P.stone, 0.3), mixCol(P.wood, P.paper, 0.3), mixCol(P.purple, P.paper, 0.2)]; return (flavs = { col, dark: col.map(c => mixCol(c, P.ink, 0.2)), cone: mixCol(P.wood, P.paper, 0.42), coneLo: P.wood }); };
 const SCOOP_FLAV = new Proxy([], { get: (_, i) => flavours().col[i] }), SCOOP_DARK = new Proxy([], { get: (_, i) => flavours().dark[i] });
 export const SCOOPV = { squash: 0.3, settle: 0.15, drops: 0.34, splat: 0.42, lost: 0.4, cherry: 520, confetti: 1000 };   // squash, settle, drops, splat, lost: seconds of the attempt's clock; cherry, confetti: ms after the attempt's end
 export function drawScoop(c, W, H, v, now) {
-  const P = runColours(), sim = v.sim, Wu = SCOOP.w;
+  const P = runColors(), sim = v.sim, Wu = SCOOP.w;
   const k = Math.min(W / Wu, H / 15.5), ox = (W - Wu * k) / 2, X = x => ox + x * k;
   const endMs = v.end && v.endAt ? Math.max(0, now - v.endAt) : 0, te = sim.t + Math.min(2000, endMs) / 1000;   // the scene's clock: the attempt's own, running on a little past its end
   const stack = v.stack || [], n = stack.length, live = !v.still && !REDUCED;
@@ -72,7 +72,7 @@ export function drawScoop(c, W, H, v, now) {
     c.fillStyle = P.wood; c.fillRect(-10, y, W + 20, H + 20); c.fillStyle = mixCol(P.wood, P.paper, 0.3); c.fillRect(-10, y, W + 20, Math.max(3, k * 0.16)); c.fillStyle = P.ink; c.fillRect(-10, y - 1.5, W + 20, 3);
   }
   const cx = X(sim.x), s = sim.s, R = SCOOP.r * 1.14 * k, lean = i => s * k * Math.pow((i + 1) / Math.max(1, n), 1.6);
-  if (rimY < H + 2 * k) {                                          // the cone: a waffle in a paper sleeve of the player's colour
+  if (rimY < H + 2 * k) {                                          // the cone: a waffle in a paper sleeve of the player's color
     if (tipY < H + 4) { c.fillStyle = 'rgba(22, 18, 16, .2)'; c.beginPath(); c.ellipse(cx, tipY, k * 0.55, Math.max(2, k * 0.1), 0, 0, Math.PI * 2); c.fill(); }
     const path = () => { c.beginPath(); c.moveTo(cx - 0.66 * k, rimY); c.lineTo(cx + 0.66 * k, rimY); c.lineTo(cx, tipY); c.closePath(); };
     path(); c.lineJoin = 'round'; outlined(c, flavours().cone, P.ink, 2.5);
@@ -122,7 +122,7 @@ export function drawScoop(c, W, H, v, now) {
   if (v.end === 'top' && v.endAt) {                                  // the target: a cherry drops onto the top, sprinkles fly
     const u = REDUCED ? 1 : Math.min(1, endMs / SCOOPV.cherry), px = cx + s * k, py = topY - R * 0.9 - (1 - easeOut(u)) * k * 2.2, r = R * 0.42;
     c.strokeStyle = P.ink; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(px, py - r * 0.6); c.quadraticCurveTo(px + r * 0.3, py - r * 2, px + r * 1.3, py - r * 2.3); c.stroke();
-    c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); outlined(c, P.purple, P.ink, 2);   // (a plum-coloured cherry: red is a player's alone)
+    c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); outlined(c, P.purple, P.ink, 2);   // (a plum-colored cherry: red is a player's alone)
     scoopConfetti(c, px, topY - R, k, endMs / SCOOPV.confetti, P);
   }
   c.restore();
@@ -148,7 +148,7 @@ function scoopSplat(c, x, H, k, u, f, P) {                           // a scoop 
   for (let d = 0; d < 5; d++) { const ang = -Math.PI * (0.2 + 0.6 * (d / 4)), sp = k * (1.3 + 0.5 * hash01(d + 3)); c.beginPath(); c.arc(x + Math.cos(ang) * sp * easeOut(u), H - 2 + Math.sin(ang) * sp * easeOut(u) + u * u * k * 1.4, Math.max(1.6, k * 0.1), 0, Math.PI * 2); c.fill(); c.stroke(); }
   c.restore();
 }
-function scoopConfetti(c, x, y, k, u, P) {                           // sprinkles in the flavours' colours (never a player's)
+function scoopConfetti(c, x, y, k, u, P) {                           // sprinkles in the flavours' colors (never a player's)
   if (u >= 1 || REDUCED) return;
   c.save(); c.globalAlpha = 1 - u * u * u;
   for (let j = 0; j < 18; j++) {

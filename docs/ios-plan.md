@@ -210,7 +210,7 @@ settings, `scripts/smoke-browser.js` the web's Google window), so do it by hand,
 
 ## 6. App icon, launch screen and screenshots
 
-All three are drawn from the game's own art (its fonts, colours and X and O characters: `scripts/make-share-images.js`;
+All three are drawn from the game's own art (its fonts, colors and X and O characters: `scripts/make-share-images.js`;
 the studio's logo: `assets/brand/jarhad-labs-logo.svg`). No third-party art anywhere.
 
 - **`npm run app-icons`** (`scripts/make-app-icons.js`, Playwright's Chromium) writes `assets/app/`:
@@ -224,7 +224,7 @@ the studio's logo: `assets/brand/jarhad-labs-logo.svg`). No third-party art anyw
   placeholder `AppIcon-512@2x.png` there: replace it). The same image is the App Store icon in App Store Connect.
 - **The launch screen:** `scripts/ios-setup.js` sets it on every `npm run ios:build`: `launch.png` copied into the three
   `Splash.imageset` slots, the storyboard's image view *Aspect Fill* (the picture fills every iPhone, a shorter one losing
-  some of its top and bottom), its background the game's yellow as a fixed sRGB colour (the same in Dark Mode; the app is
+  some of its top and bottom), its background the game's yellow as a fixed sRGB color (the same in Dark Mode; the app is
   always light). iOS caches a launch screen: delete the app (or restart the phone) to see a new one.
 - **`npm run app-shots`** (`scripts/app-screenshots.js`) serves this folder, stubs `src/env.js` (no project, no network)
   and captures the main menu, the board mid-match, two mini-games (Higher/Lower and Five Letters by default,

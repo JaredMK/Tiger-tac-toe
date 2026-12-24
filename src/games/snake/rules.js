@@ -3,7 +3,7 @@ import { courseSeed, makeRng, randInt } from '../../core/random.js';
 import { tune } from '../../core/tune.js';
 import { fingLog, fingUnlog } from '../shared/finger.js';
 
-// ---------- Snake: one run a turn on a small garden grid, two colours of food ----------
+// ---------- Snake: one run a turn on a small garden grid, two colors of food ----------
 // A move is one run: Start, then the snake sets off from the middle of the grid (three cells long, heading
 // right) and moves exactly one cell every tick, as on the old phones (tune: `tick` ms, `speedUp` ms less for
 // every food eaten in the run, never under `minTick`). A swipe (a tap, a key) queues a turn, and the turn
@@ -11,8 +11,8 @@ import { fingLog, fingUnlog } from '../shared/finger.js';
 // U-turn over two ticks. A turn back into the neck (against the last direction queued, or the snake's own
 // when none is) is ignored, as is a turn that does not change the direction, and a third while two wait.
 // The grid always holds red food (X's) and yellow food (O's), `food` of each; a food eaten makes the snake a
-// cell longer and is put back, the same colour, on a free cell (never on the snake or another food). Your
-// own colour is a point for you; the other colour is a point for the other player (the snake still grows).
+// cell longer and is put back, the same color, on a free cell (never on the snake or another food). Your
+// own color is a point for you; the other color is a point for the other player (the snake still grows).
 // The wall or its own body ends the run, as does the run's time cap (`runCap`) and the turn's clock (the run
 // ends as it stands). The first total at `target` wins the square, and that can be the other player's,
 // reached by food you ate (the run ends there, note 'gift'). Each run starts clean (the length, the speed).
@@ -21,7 +21,7 @@ import { fingLog, fingUnlog } from '../shared/finger.js';
 // and their attempt number), so the same log gives the same run on every phone and on the server: the move
 // goes in as its log, and the server plays it through again (snakeCheck), queue and all, and takes the
 // result only when it is the same, tick for tick. The computer plays the same way, with a hand of its own.
-// A square dealt before the two colours (no `v`: one apple, golden ones) plays on with this run and keeps
+// A square dealt before the two colors (no `v`: one apple, golden ones) plays on with this run and keeps
 // its scores and its old target (35, or the one it was dealt with: snakeGoal).
 export const SNAKE = { n: 11, len: 3, queue: 2, hold: 700, endPause: 850, winPause: 900, oldTarget: 35 };   // n: the grid; len: a fresh snake; queue: the turns that may wait; hold: the result's time after a run; endPause: a crash shows this long before the run goes in
 export const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];   // the direction codes: 0 right, 1 down, 2 left, 3 up (the log's values)
@@ -30,7 +30,7 @@ const other = p => (p === 'X' ? 'O' : 'X');
 export const snakeMaxTicks = cfg => Math.ceil((cfg.runCap * 1000) / cfg.minTick) + 2;
 export const snakeGoal = mini => (mini.v >= 2 || (mini.tune && mini.tune.target != null) ? tune(mini).target : SNAKE.oldTarget);
 const cell = (sim, x, y) => y * sim.n + x;
-// A free cell for a food of colour c (never on the snake, another food or a bomb), from the attempt's seed. A bomb
+// A free cell for a food of color c (never on the snake, another food or a bomb), from the attempt's seed. A bomb
 // (c 'B') never goes in the start lane either: the row the snake sets off along, from its tail to the far wall.
 export function snakePlace(sim, c) {
   const taken = new Set(sim.body.map(([x, y]) => cell(sim, x, y)));
@@ -47,8 +47,8 @@ export function snakePlace(sim, c) {
 export function snakeStart(mini, p) {
   const cfg = tune(mini), n = SNAKE.n, mid = Math.floor(n / 2), body = [], q = other(p);
   for (let i = 0; i < SNAKE.len; i++) body.push([mid - i, mid]);
-  const sim = { type: 'snake', p, cfg, n, body, dir: 0, q: [], food: [], bombs: [], pend: 0, rng: makeRng(`snake2:${mini.seed[p]}:${p}:${mini.tries[p]}`), k: 0, ms: 0, at: [0], got: 0, gave: 0, eaten: 0, from: mini.score[p], ofrom: mini.score[q], goal: snakeGoal(mini), rec: [], end: null, last: null, turned: false };   // q: the turns waiting; got: points for p; gave: points for the other player; eaten: food of both colours
-  for (const c of ['X', 'O']) for (let i = 0; i < Math.max(c === p ? 1 : 0, (c === p ? cfg.ownFood : cfg.oppFood) | 0); i++) { const f = snakePlace(sim, c); if (f) sim.food.push(f); }   // (the mover's colour: ownFood; the other's: oppFood)
+  const sim = { type: 'snake', p, cfg, n, body, dir: 0, q: [], food: [], bombs: [], pend: 0, rng: makeRng(`snake2:${mini.seed[p]}:${p}:${mini.tries[p]}`), k: 0, ms: 0, at: [0], got: 0, gave: 0, eaten: 0, from: mini.score[p], ofrom: mini.score[q], goal: snakeGoal(mini), rec: [], end: null, last: null, turned: false };   // q: the turns waiting; got: points for p; gave: points for the other player; eaten: food of both colors
+  for (const c of ['X', 'O']) for (let i = 0; i < Math.max(c === p ? 1 : 0, (c === p ? cfg.ownFood : cfg.oppFood) | 0); i++) { const f = snakePlace(sim, c); if (f) sim.food.push(f); }   // (the mover's color: ownFood; the other's: oppFood)
   for (let i = 0; i < Math.max(0, cfg.bombs | 0); i++) { const b = snakePlace(sim, 'B'); if (b) sim.bombs.push([b[0], b[1]]); }   // bombs, fixed for the run
   return sim;
 }
@@ -69,7 +69,7 @@ export const snakeNext = sim => { const [hx, hy] = sim.body[0], [dx, dy] = DIRS[
 export const snakeFoodAt = (sim, x, y) => sim.food.findIndex(f => f && f[0] === x && f[1] === y);
 // One tick: the first turn waiting, if any; then a cell forward. Into the wall or the body (the tail cell is
 // free unless the snake eats this tick, since the tail moves on) ends the run; a food eaten grows it by a cell,
-// scores (p's colour: p; the other: the other player) and is put back elsewhere; a total at the target ends
+// scores (p's color: p; the other: the other player) and is put back elsewhere; a total at the target ends
 // the run ('top' for p, 'gift' for the other player); a tick that would pass the run's time cap is not taken
 // ('out'). dir, when given, is queued first (the computer's hand, the tests).
 export function snakeTick(sim, dir) {
@@ -147,14 +147,14 @@ export function snakeRunMs(mini, p, m) {
 }
 
 // ---------- the computer's hand ----------
-// An autopilot: every tick it looks for the shortest way to the nearest food of its own colour, going round
-// the other colour's food as round its body (cells the tail will have left by the time it gets there count as
-// free), and queues that way; with no way, it keeps to the neighbour with the most room, the other colour's
+// An autopilot: every tick it looks for the shortest way to the nearest food of its own color, going round
+// the other color's food as round its body (cells the tail will have left by the time it gets there count as
+// free), and queues that way; with no way, it keeps to the neighbour with the most room, the other color's
 // food still kept clear, and eats it only when every other way is the end of the run (never when that food
 // would win the square for the other player). Hard checks the way ahead leaves it room enough for its whole
 // body (never into a pocket). Like a person it misses a turn now and then (snakeErr: a base chance, more for
 // every food of the run and the faster it goes), going straight a tick longer, which at a wall, its own body
-// or the other colour's food costs it; and after a food, now and then (`aiSlip`), it loses track for a few
+// or the other color's food costs it; and after a food, now and then (`aiSlip`), it loses track for a few
 // ticks (SNAKE_LAPSE: no turns at all), which often ends the run, as a person's run so often ends.
 export function snakeHand(mini, level) {
   const t = tune(mini), hard = level === 'hard', easy = level === 'easy';
@@ -163,7 +163,7 @@ export function snakeHand(mini, level) {
 // The chance the hand misses a turn this tick: its base, more for every food of the run (a longer, faster snake is harder to steer, as a person finds).
 export const snakeErr = (sim, hand) => Math.min(1, (hand.err + hand.grow * sim.eaten) * (sim.cfg.tick / snakeTickMs(sim)));
 const BLOCK = 30000;
-function freeAfter(sim, foe) {                                       // grid[c]: ticks until the cell is free (0: free now); the other colour's food never (foe)
+function freeAfter(sim, foe) {                                       // grid[c]: ticks until the cell is free (0: free now); the other color's food never (foe)
   const g = new Int16Array(sim.n * sim.n), L = sim.body.length;
   sim.body.forEach(([x, y], i) => { g[cell(sim, x, y)] = L - i; });
   if (foe) for (const f of sim.food) if (f && f[2] !== sim.p) g[cell(sim, f[0], f[1])] = BLOCK;
@@ -223,7 +223,7 @@ export function snakePlan(sim, hand) {                               // the dire
     const dirs = [sim.dir, (sim.dir + 1) % 4, (sim.dir + 3) % 4];
     const most = gg => { let best = -1, bestDir = null; for (const d of dirs) { const r = roomVia(sim, gg, d); if (r > best) { best = r; bestDir = d; } } return [best, bestDir]; };
     let [best, bestDir] = most(g);
-    if (best < 0 && sim.ofrom + sim.gave + 1 < sim.goal) [best, bestDir] = most(freeAfter(sim, false));   // (boxed in: the other colour's food rather than the end, unless it wins them the square)
+    if (best < 0 && sim.ofrom + sim.gave + 1 < sim.goal) [best, bestDir] = most(freeAfter(sim, false));   // (boxed in: the other color's food rather than the end, unless it wins them the square)
     want = bestDir;
   }
   return want;
@@ -314,7 +314,7 @@ export const snakeShown = f => !!(f && f.snake && (f.snake.ai || snakeRepOk(f.re
 
 // ---------- the square ----------
 export function create(type, rng) {
-  return { type, v: 2, seed: courseSeed(rng), score: { X: 0, O: 0 }, tries: { X: 0, O: 0 }, last: null };   // v 2: two colours of food; seed: the food's seed (with the player and the attempt's number); score: points so far; tries: runs made
+  return { type, v: 2, seed: courseSeed(rng), score: { X: 0, O: 0 }, tries: { X: 0, O: 0 }, last: null };   // v 2: two colors of food; seed: the food's seed (with the player and the attempt's number); score: points so far; tries: runs made
 }
 // One run: checked (played through again from its log), then its points added, the mover's and the other
 // player's; a timed-out player ('auto') adds nothing. A total at the target wins the square: the mover's
@@ -333,7 +333,7 @@ export function apply(mini, p, m, rng, idx) {
   mini.tries[p] += 1;
   mini.last = last;
   if (to >= goal) return { ok: true, outcome: 'win', note: 'top' };
-  if (oto >= goal) return { ok: true, outcome: 'win', winner: q, note: 'gift' };   // (the other colour's food took them to the target: the square is theirs)
+  if (oto >= goal) return { ok: true, outcome: 'win', winner: q, note: 'gift' };   // (the other color's food took them to the target: the square is theirs)
   return { ok: true, outcome: 'continue', note: last.auto ? 'out' : to > from ? 'up' : 'none' };
 }
 export function moveFlash(m, p, range, bjFrom, mini, flash) {

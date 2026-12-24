@@ -1,5 +1,5 @@
 // Wall Race's wall placing (games/walls/view.js, December 2026): a tap on a gap drafts a wall (a ghost in the mover's
-// colour over that gap and the next), the same gap again or Slide moves it to the other wall over that gap, Cancel drops
+// color over that gap and the next), the same gap again or Slide moves it to the other wall over that gap, Cancel drops
 // it, Place wall sends it; the controls' room is always kept. Rendered in Node with the browser's names stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';

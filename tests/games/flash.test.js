@@ -24,15 +24,15 @@ const P = require('../physics.js');
 E.setPhysics(P);
 E.setPhysics(require('../physics.js'));   // Mini Golf, Pool and Bowling are dealt only with their physics
 
-test('flash: 6, 7 and 8 cards at 0.5 s each, a shape in a colour (never the X or O colours); only "How many [shape]s?" and "How many [colour] items?"; exactly one right option, checked against the cards shown; near-miss wrong options', () => {
+test('flash: 6, 7 and 8 cards at 0.5 s each, a shape in a color (never the X or O colors); only "How many [shape]s?" and "How many [color] items?"; exactly one right option, checked against the cards shown; near-miss wrong options', () => {
   const cfg = E.flashConfig(), kinds = new Set();
-  assert.ok(!E.FLASH.colours.some(c => ['red', 'yellow', 'orange'].includes(c)), 'colours apart from X (red) and O (yellow)');
+  assert.ok(!E.FLASH.colors.some(c => ['red', 'yellow', 'orange'].includes(c)), 'colors apart from X (red) and O (yellow)');
   for (let level = 0; level < 3; level++) {
     for (let k = 0; k < 2000; k++) {
       const r = E.flashRound(level, lcg(k * 11 + level));
       assert.equal(r.items.length, 6 + level); assert.equal(r.ms, 500); assert.equal(r.ms, cfg['ms' + (level + 1)]);
-      assert.ok(r.items.every(it => E.FLASH.shapes.includes(it[0]) && E.FLASH.colours.includes(it[1])));
-      assert.ok(new Set(r.items.map(it => it[0])).size >= 2 && new Set(r.items.map(it => it[1])).size >= 2, 'never one shape or one colour throughout');
+      assert.ok(r.items.every(it => E.FLASH.shapes.includes(it[0]) && E.FLASH.colors.includes(it[1])));
+      assert.ok(new Set(r.items.map(it => it[0])).size >= 2 && new Set(r.items.map(it => it[1])).size >= 2, 'never one shape or one color throughout');
       kinds.add(r.q.kind);
       const truth = answerOf(r.items, r.q.text);
       assert.ok(/^How many ((blue|green|purple) items|(star|heart|bolt)s)\?$/.test(r.q.text), r.q.text);

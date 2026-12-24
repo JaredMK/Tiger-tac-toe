@@ -1,5 +1,5 @@
 // Snake: the computer's play (the autopilot's run, logged like anyone's: rules.js snakeAi). It steers for its own
-// colour of food and round the other colour's. Each level's hand is its settings (Computer: Easy / Normal /
+// color of food and round the other color's. Each level's hand is its settings (Computer: Easy / Normal /
 // Hard: misses a turn, more per food, loses track after a food); Hard never steers into a pocket and may try a few runs
 // within its time (aiTriesHard, 1 by default; ctx.until: the ms it may still spend; null: all of them), keeping the best.
 import { snakeBestOf, snakeGoal, snakeHand, snakeNeeds } from './rules.js';

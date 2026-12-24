@@ -67,7 +67,7 @@ export function worse(pm, me, rng, ctx) {
 // leaves. The first guess is any (all the same).
 // A wait is reported with `after` (the same position: no gain on the board).
 const MMH = { exact: 12, work: 1e5, depth: 12, bits: 30, eps: 1e-9, margin: 0.004 };
-const MMT = {};                                                 // per colour count: every code, feedback between any two (fb[i * n + j]) and each code's index
+const MMT = {};                                                 // per color count: every code, feedback between any two (fb[i * n + j]) and each code's index
 function mmTable(colors) {
   if (MMT[colors]) return MMT[colors];
   const all = mmAll(colors), n = all.length, fb = new Uint8Array(n * n), at = new Map();

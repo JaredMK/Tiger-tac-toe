@@ -15,7 +15,7 @@ import { N, app, state } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { lateAt } from '../../ui/progress.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -103,10 +103,10 @@ function ball(c, u, x, y, r, col, P, alpha, roll) {             // a flat marble
 }
 const go = stage('canvas.mbcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, by } = src, P = runColours(), u = W / MARB.w, col = by === 'O' ? P.O : P.X, cfg = marbleCfg(mini);
+  const { mini, a, by } = src, P = runColors(), u = W / MARB.w, col = by === 'O' ? P.O : P.X, cfg = marbleCfg(mini);
   c.clearRect(0, 0, W, H);
   const wood = mixHex(P.wood, P.paper, 0.28), hole = mixHex(P.wood2, P.ink, 0.55), deep = mixHex(P.wood2, P.ink, 0.8);
-  c.fillStyle = wood; c.fillRect(0, 0, W, H);                      // the table: one flat wood colour from the tokens (no grain)
+  c.fillStyle = wood; c.fillRect(0, 0, W, H);                      // the table: one flat wood color from the tokens (no grain)
   const s = a ? a.mb : null, mineNow = src.mine && !s && !(pend && pend.sq === src.zoom);
   // the strip a marble may be set down in: a paler band along the walls, dashed on its inner edge (brighter on this phone's toss)
   c.save(); c.globalAlpha = mineNow ? 0.6 : 0.28; c.fillStyle = mixHex(P.wood, P.paper, 0.62);

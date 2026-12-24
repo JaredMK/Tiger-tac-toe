@@ -47,7 +47,7 @@ test('the console: four pads, each with its own shape; before Play pattern the h
   for (const k of [0, 1, 2, 3]) assert.match(V.miniature(m), new RegExp(`<i class="k${k}"><svg`));
 });
 
-test('someone else\'s attempt: watched as their screen showed it (eye and ink pips while their pattern plays, then their colour, a finger and their taps), at the pattern\'s own timings', () => {
+test('someone else\'s attempt: watched as their screen showed it (eye and ink pips while their pattern plays, then their color, a finger and their taps), at the pattern\'s own timings', () => {
   const m0 = mini0(), seq = R.echoSeq(m0, 'O', 0), c = play(m0, 'O', seq.slice()), e = c.flash.echo, A = R.echoAim(e), S = R.ECHO.step;
   const html = screen(c.mini, c.flash, true, 'O');
   assert.equal(V.echoPre(c.flash), A.end);
@@ -90,7 +90,7 @@ test('this phone\'s own result: a pattern beaten runs up the pads from the last 
   assert.deepEqual(sounds(out).map(s => s[0]), ['tone'], 'a missed turn: the page\'s own buzz, then the pad it began with');
 });
 
-test('the stylesheet carries the console (pads in colours that are no player\'s) and sound.js the voices', () => {
+test('the stylesheet carries the console (pads in colors that are no player\'s) and sound.js the voices', () => {
   const css = fs.readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
   for (const c of ['.epad.on', '@keyframes padlit', '@keyframes padbad', '@keyframes padhint', '.ehub', '.ering', '.esteps i.nx', '@keyframes eseen', '.tepads i.k3']) assert.ok(css.includes(c), c);
   const padCss = css.split('\n').find(l => l.startsWith('.epad.k0 {'));

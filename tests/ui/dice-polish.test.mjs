@@ -57,12 +57,12 @@ test('Krabs: a round plays roll by roll from the move: the strip turns to the nu
   assert.deepEqual([x.mini.last.result, o.flash.craps.point, o.flash.craps.result], ['lose', 6, 'win']);
   const tim = E.crapsTimes(o.flash.craps.rolls, 6, null), land = k => tim.at[k] + T.land;
   const html = screen(x.mini, o.flash, 'O');   // on X's phone: the square as X left it (X's own round its last), O's round playing
-  // the strip: the first roll's colours until the marker has landed, then 6 wins and 7 is out
+  // the strip: the first roll's colors until the marker has landed, then 6 wins and 7 is out
   const swap = tim.puck + KV.KRABS_T.swap;
   assert.match(html, new RegExp(`<div class="kcells tu" style="--u:${swap}ms"><i class="o">2<svg`)); assert.match(html, new RegExp(`<div class="kcells tf" style="--f:${swap}ms"><i class="x">2</i>`));
   const after = html.slice(html.indexOf('kcells tf'));
   assert.match(after, /<i class="w">6<svg/); assert.match(after, /<i class="o">7<svg/); assert.match(after, /<i class="x">11<\/i>/);
-  assert.match(html, new RegExp(`<b class="kpuck O fly" style="left:40\\.91%;--to:40\\.91%;--t:${tim.puck}ms;--d:${T.puck}ms"`), 'the marker flies onto the 6, in the roller\'s colour');
+  assert.match(html, new RegExp(`<b class="kpuck O fly" style="left:40\\.91%;--to:40\\.91%;--t:${tim.puck}ms;--d:${T.puck}ms"`), 'the marker flies onto the 6, in the roller\'s color');
   // the pairs: O's dice, never X's 1 and 1
   const pairs = [...html.matchAll(/<div class="kpair([^"]*)" style="([^"]*)"[^>]*><div class="kdice">(.*?)<\/div><b class="ktot ([^"]*)" style="--t:(\d+)ms">(\d+)<\/b><\/div>/g)];
   assert.equal(pairs.length, 3);

@@ -7,7 +7,7 @@ import { markSvgG } from '../../ui/thumbs.js';
 // A toss, in the move's time (the stylesheet's coinfly/coinspin/coinsq run 1 s a coin, each coin `gap` after the one
 // before: down at 78%, a small bounce after; rules.js flashMs covers the last one's bounce, and a win's wave after it).
 export const COIN_T = { land: 780, gap: 80, len: 1000 };
-// The miniature: the row of coins, each in its side's colour with its mark drawn (no letters: too small to read), the
+// The miniature: the row of coins, each in its side's color with its mark drawn (no letters: too small to read), the
 // mystery coin white with a drawn question mark; sized to fill the width (styles.css .tcoin, --n).
 const COIN_Q = '<path d="M8.6 9a3.6 3.6 0 1 1 5.2 3.2c-1.2.6-1.8 1.4-1.8 2.6" stroke-width="2.8" stroke-linecap="round" fill="none"/><circle cx="12" cy="18.6" r="1.7"/>';
 export function miniature(mini, final) {
@@ -35,7 +35,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const n = Math.min(coinMax(mini), before.filter(c => c !== (held ? mini.last.by : turn)).length);
   const marked = !view && !a && !d && mini.marks && mini.marks.by === turn ? mini.marks.coins : [];   // the coins this turn's flip will turn, picked as the turn started
   const cn = mini.coins.length, cols = Math.max(5, cn);           // (fewer than five: centred in the five columns)
-  const by = a ? a.by : turn, all = fresh && sq.owner ? sq.owner : '';   // (all: the flip that made them all one side: its wave, in that side's colour)
+  const by = a ? a.by : turn, all = fresh && sq.owner ? sq.owner : '';   // (all: the flip that made them all one side: its wave, in that side's color)
   const row = (cn !== 5 ? `grid-template-columns:repeat(${cols},1fr);${cn > 5 ? 'gap:5px;padding:0 6px;' : ''}` : '') + (all ? `--w:${COIN_T.len + Math.max(0, flipped.length - 1) * COIN_T.gap}ms;` : '');   // (--w: the last coin down, the wave's start)
   g = `<div class="g-coins"><div class="coins${all ? ' all' : ''}"${row ? ` style="${row}"` : ''}>${mini.coins.map((c, i) => {
         const j = flipped.indexOf(i), flip = j >= 0, from = flip ? toss.was[j] : null, to = flip && toss.res[j] ? toss.res[j] : c, mk = marked.includes(i);

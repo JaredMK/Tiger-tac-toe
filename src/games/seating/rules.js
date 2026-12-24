@@ -4,13 +4,13 @@ import { other } from '../../core/util.js';
 import { tune, tuneLive } from '../../core/tune.js';
 
 // ---------- Seating (reworked November 2026) ----------
-// A restaurant of `tables` tables for two; every seat has a colour (one of `colors`). A move: sit in a seat of a table
+// A restaurant of `tables` tables for two; every seat has a color (one of `colors`). A move: sit in a seat of a table
 // nobody is at (never a table the other player is at; a player may have several tables waiting). Then the next customer
-// (their colour always on show) walks in and takes a random empty seat of their colour:
+// (their color always on show) walks in and takes a random empty seat of their color:
 //  - across from a player: that player scores 1 (the table is full);
 //  - at an empty table: a second customer comes in at once and takes the other seat, closing that table;
-//  - no seat of their colour free (the move took the last one): they leave.
-// A player's seat stays open for later customers until its table fills. The next customer's colour is drawn from the
+//  - no seat of their color free (the move took the last one): they leave.
+// A player's seat stays open for later customers until its table fills. The next customer's color is drawn from the
 // empty seats (each seat as likely), only as the move is made (by the server online). The game ends once no table is
 // left to sit at (the seats still waiting then score nothing), or as soon as the side behind can no longer catch up
 // with the points still possible (its score, its seats waiting and one for every table left). The higher score
@@ -26,12 +26,12 @@ export const seatMoves = who => seatFree(who).flatMap(t => [2 * t, 2 * t + 1]);
 // p's seats still waiting for a customer (the table's other seat empty).
 export const seatWaiting = (who, p) => who.filter((w, i) => w === p && !who[seatMate(i)]).length;
 export const seatScore = mini => (mini.score ? { X: mini.score.X || 0, O: mini.score.O || 0 } : { X: 0, O: 0 });
-// The next customer's colour: an empty seat's, each empty seat as likely (null when none is left).
+// The next customer's color: an empty seat's, each empty seat as likely (null when none is left).
 export function seatNext(who, color, rng) {
   const e = who.map((w, i) => (w ? -1 : i)).filter(i => i >= 0);
   return e.length ? color[e[randInt(rng, e.length)]] : null;
 }
-// The customer (colour c) comes in: { z, z2, scorer, left }. z: the seat taken (null: they leave); z2: the second
+// The customer (color c) comes in: { z, z2, scorer, left }. z: the seat taken (null: they leave); z2: the second
 // customer's, at an empty table; scorer: the player across from z.
 export function seatCustomer(who, color, c, rng) {
   const theirs = who.map((w, i) => (!w && color[i] === c ? i : -1)).filter(i => i >= 0);

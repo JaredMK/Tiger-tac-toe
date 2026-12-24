@@ -19,7 +19,7 @@ GAMES.wordle.view = V;   // (the page registers the views in main.js; here by ha
 const LU = await import('../../src/ui/lineup.js');
 const letters = html => (html.match(/<div class="twr">(.*?)<\/div>/) || [])[1].replace(/<[^>]+>/g, '');
 
-test('the lineup card shows the example guess CHAOS, a word the game takes, coloured against its own throwaway square', () => {
+test('the lineup card shows the example guess CHAOS, a word the game takes, colored against its own throwaway square', () => {
   assert.equal(V.PREVIEW_WORD, 'CHAOS');
   assert.ok(W.VALID5.has('CHAOS') && !W.BAD5.has('CHAOS'), 'a word the game takes as a guess');
   const html = LU.gameArt('wordle');

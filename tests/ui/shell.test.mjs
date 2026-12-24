@@ -38,7 +38,7 @@ function match(turn = 'X', tune) {
 const acts = html => [...html.slice(html.indexOf('class="gwrap')).matchAll(/<button class="[^"]*"(?: style="[^"]*")? data-act="([a-z-]+)"(?: data-(?:k|i|m)='?"?([^'" ]*)"?'?)?[^>]*?( disabled)?>/g)].map(m => [m[1], m[2] == null ? null : m[2], !m[3]]);
 const names = f => moveSounds(f).map(s => [s[0], s[1]]);
 
-test('before Start: Start alone, in the mover\'s colour; a cup\'s button for each place, none live; nothing of the round on the page', () => {
+test('before Start: Start alone, in the mover\'s color; a cup\'s button for each place, none live; nothing of the round on the page', () => {
   assert.equal(REDUCED, false);
   const m = match(), html = renderMini(state.squares[0]);
   assert.deepEqual(acts(html).filter(a => a[2]), [['att-start', null, true]], 'Start is the one control');

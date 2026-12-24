@@ -3,14 +3,14 @@ import { runLaneX, runSpeed } from '../shared/runner.js';
 import { LANE } from './rules.js';
 import { state } from '../../ui/app.js';
 import { endK, hash, hitNow, impact, puff, shadow } from '../../ui/runfx.js';
-import { mixCol, outlined, rr, runColours, runTable } from '../../ui/runner.js';
+import { mixCol, outlined, rr, runColors, runTable } from '../../ui/runner.js';
 export { runnerMiniature as miniature } from '../../ui/runner.js';
 export { runnerMoveText as moveText } from '../../ui/runner.js';
 export { runnerSounds as sounds } from '../../ui/runner.js';
 
-// The traffic's colours, from the page's art tokens (no yellow or red: those are the players' cars).
+// The traffic's colors, from the page's art tokens (no yellow or red: those are the players' cars).
 let traffic = null;
-const TRAFFIC = new Proxy([], { get: (_, k) => { if (!traffic) { const P = runColours(); traffic = [P.sky, P.stone, P.paper, mixCol(P.green, P.paper, 0.35), P.purple]; } return k === 'length' ? traffic.length : traffic[k]; } });
+const TRAFFIC = new Proxy([], { get: (_, k) => { if (!traffic) { const P = runColors(); traffic = [P.sky, P.stone, P.paper, mixCol(P.green, P.paper, 0.35), P.purple]; } return k === 'length' ? traffic.length : traffic[k]; } });
 const SKID_MS = 900;                                                         // how long a lane change's tyre marks stay on the road
 // The view's own notes on a run (sim.fx; never the run's): where the car was while it changed lanes (its tyre marks,
 // left on the road behind it), from the frames as they are drawn.
@@ -21,10 +21,10 @@ function laneFx(sim, now) {
   return f;
 }
 // The road from behind and above: the verges and their trees going by, the kerbs, the three lanes, the traffic (seen
-// from behind, as it is overtaken) and the player's car (in their colour, a stripe down its back), each standing on
+// from behind, as it is overtaken) and the player's car (in their color, a stripe down its back), each standing on
 // its own stretch of road (its shadow: where it is, and how long).
 export function drawLane(c, W, H, sim, rd, now) {
-  const P = runColours(), road = { x: W * 0.1, w: W * 0.8 }, laneW = road.w / 3, S = H / 40, cy = H * 0.87, toY = m => cy - (m - sim.d) * S;   // the car low in a tall scene: about 35 m of road ahead in sight
+  const P = runColors(), road = { x: W * 0.1, w: W * 0.8 }, laneW = road.w / 3, S = H / 40, cy = H * 0.87, toY = m => cy - (m - sim.d) * S;   // the car low in a tall scene: about 35 m of road ahead in sight
   const fx = laneFx(sim, now), L = LANE.art * S, moving = sim.t > 0 && !sim.crash && !sim.done, laneX = l => road.x + (l + 0.5) * laneW;
   const road2 = mixCol(P.ink, P.stone, 0.32);                                  // the road: one flat dark grey of the ink and stone tokens
   c.fillStyle = mixCol(P.green, P.glass, 0.5); c.fillRect(-8, -8, W + 16, H + 16);
@@ -34,7 +34,7 @@ export function drawLane(c, W, H, sim, rd, now) {
   }
   c.fillStyle = road2; c.fillRect(road.x, -8, road.w, H + 16);
   c.fillStyle = 'rgba(255, 248, 232, .05)'; for (let l = 0; l < 3; l++) c.fillRect(road.x + l * laneW + laneW * 0.22, -8, laneW * 0.56, H + 16);   // the lanes' worn middles
-  for (let k = -1; k < 20; k++) { const yy = ((k * S * 4 + sim.d * S) % (H + S * 4)) - S * 2; c.fillStyle = k % 2 ? P.ink : P.paper; c.fillRect(road.x - 7, yy, 7, S * 4 + 1); c.fillRect(road.x + road.w, yy, 7, S * 4 + 1); }   // the kerbs, in neither player's colour
+  for (let k = -1; k < 20; k++) { const yy = ((k * S * 4 + sim.d * S) % (H + S * 4)) - S * 2; c.fillStyle = k % 2 ? P.ink : P.paper; c.fillRect(road.x - 7, yy, 7, S * 4 + 1); c.fillRect(road.x + road.w, yy, 7, S * 4 + 1); }   // the kerbs, in neither player's color
   c.strokeStyle = P.ink; c.lineWidth = 2; c.beginPath(); for (const x of [road.x - 7, road.x, road.x + road.w, road.x + road.w + 7]) { c.moveTo(x, -8); c.lineTo(x, H + 8); } c.stroke();
   c.strokeStyle = P.paper; c.lineWidth = 3; c.setLineDash([S * 2, S * 2]); c.lineDashOffset = -((sim.d * S) % (S * 4));
   for (let l = 1; l < 3; l++) { c.beginPath(); c.moveTo(road.x + l * laneW, -8); c.lineTo(road.x + l * laneW, H + 8); c.stroke(); }

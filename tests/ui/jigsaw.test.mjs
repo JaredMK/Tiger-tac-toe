@@ -46,7 +46,7 @@ test('the square opens on the board and Draw a piece: the centre piece alone is 
   assert.equal((html.match(/class="jgcell"/g) || []).length, 8, 'eight empty slots');
   assert.match(html, new RegExp(`<g id="jgs${m.seed}">`), 'the sheet is in the page once, for the pieces to be cut from');
   assert.match(screen(m, null, { locked: true }), /jgdraw" data-act="jig-draw" disabled/, 'not this phone\'s turn: shown but off');
-  assert.match(screen(m, null, { turn: 'O' }), /g-jig pc-O/, 'the mover\'s colour');
+  assert.match(screen(m, null, { turn: 'O' }), /g-jig pc-O/, 'the mover\'s color');
   assert.doesNotMatch(html, /Draw a piece to|Tap |tap /, 'no help text in the game');
 });
 

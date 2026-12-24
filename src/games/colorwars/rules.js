@@ -8,7 +8,7 @@
 // as soon as the other player has no circle left, and the mover takes the square; with the count at 4 it always comes
 // to rest (dots only ever leave the field), and whatever the count it is cut after `CW.maxWaves` waves, any circle
 // still over being held one under the count. The square is also the mover's once the chain has come to rest with
-// `goal` circles or more in their colour (9 of the 25 by default; 0: only by taking every circle, which runs 25 to 60
+// `goal` circles or more in their color (9 of the 25 by default; 0: only by taking every circle, which runs 25 to 60
 // turns each: tests/sim/colorwars.sim.js). Each player starts with `start` circles of `sdots` dots, X's at seeded
 // cells and O's at the same cells turned half way round the field (never touching, the two sides three steps apart
 // where the field has the room): the same start for both, so nothing but the first move sets them apart. Nothing

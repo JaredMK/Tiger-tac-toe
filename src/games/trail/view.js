@@ -1,6 +1,6 @@
 // Trail Race: the screen, the miniature, the move's words and sounds, and this phone's trail in hand.
 // The board is an SVG grid: X's trail a thick red line up from the bottom row, O's a yellow one down from the top,
-// each with its token at its head; the far row of each is tinted in its colour. The mover's next squares carry a dot
+// each with its token at its head; the far row of each is tinted in its color. The mover's next squares carry a dot
 // (forward or sideways from the head, or from the last square lined up): a tap lines a square up (drawn dashed), and
 // the move goes in when the turn's squares are all lined up, or at Done with fewer; Undo takes the last one back.
 // Only the move is sent. It then plays from the move, for everyone: the new squares one by one (TRAIL.step), and a

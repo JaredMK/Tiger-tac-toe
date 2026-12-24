@@ -47,7 +47,7 @@ export function cloud(c, x, y, s = 1) {
   c.fillStyle = '#ffffff';
   for (const [dx, dy, rx, ry] of [[0, 0, 32, 12], [21, -6, 21, 11], [-17, -3, 15, 8.5]]) { c.beginPath(); c.ellipse(x + dx * s, y + dy * s, rx * s, ry * s, 0, 0, Math.PI * 2); c.fill(); }
 }
-// A soft round puff (dust, smoke, a wing's air): rgb its colour, a its strength.
+// A soft round puff (dust, smoke, a wing's air): rgb its color, a its strength.
 export function puff(c, x, y, r, a, rgb = '255, 255, 255') { if (a <= 0 || r <= 0) return; c.fillStyle = `rgba(${rgb}, ${a})`; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
 // The crash's jolt: the whole scene kicks and settles (a little in Normal, more in Speed by its effects setting; none
 // with reduced motion). Call inside a save/restore, before the scene is drawn.

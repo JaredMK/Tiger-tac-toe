@@ -38,7 +38,7 @@ const scene = html => html.split('class="aspin"')[0];                           
 const bucketOf = (html, p) => scene(html).split(/<g class="bk(?=[ "])/).slice(1).find(g => g.includes(`class="bkband ${p}"`));   // a bucket's own markup
 const soundsOf = (f, mini) => { const out = []; V.sounds(f, (n, at, rate) => out.push([n, at, rate]), false, mini, null); return out; };
 
-test('one tree holds both players\' apples in their colours, each player\'s bucket under it, labelled', () => {
+test('one tree holds both players\' apples in their colors, each player\'s bucket under it, labelled', () => {
   const html = still(square(0, 0));
   assert.equal(count(scene(html), /class="apl X"/g), 10, 'X\'s ten on the tree'); assert.equal(count(scene(html), /class="apl O"/g), 10, 'O\'s ten on the tree');
   assert.match(html, /<g class="bklab X" transform="translate\(35 [^>]*aria-label="X"><path class="bkmk"/); assert.match(html, /<g class="bklab O" transform="translate\(215 [^>]*aria-label="O"><circle class="bkmk"/);   // (X's left, O's right, each band with its player's drawn mark)
@@ -115,7 +115,7 @@ test('the spinner turns with weight (ui/spin.js) from where it rested to the fla
   assert.deepEqual([...html.matchAll(/wflick 110ms (\d+)ms/g)].map(x => Number(x[1])), ticks, 'and the pointer flicks at the same moments');
   const gaps = ticks.slice(1).map((x, k) => x - ticks[k]);
   assert.ok(gaps[gaps.length - 1] >= 1.5 * gaps[0], 'slower and slower: never bunched at the stop');
-  assert.match(html, /class="g-arc g-apple pc-O"/, 'the spinner\'s colour (the pointer, the wheel\'s apples)');
+  assert.match(html, /class="g-arc g-apple pc-O"/, 'the spinner\'s color (the pointer, the wheel\'s apples)');
   const hit = html.match(/<path class="ahit" d="([^"]+)" style="--t:(\d+)ms"/), segs = [...html.matchAll(/<path d="([^"]+)" class="aseg/g)].map(x => x[1]);
   assert.ok(hit, 'the lit segment'); assert.equal(hit[1], segs[a.seg], 'the one the pointer stopped on'); assert.equal(Number(hit[2]), R.APPLET.spin, 'as the wheel stops');
   assert.doesNotMatch(still(square(2, 4)), /class="ahit"|wflick/, 'a wheel at rest: nothing lit, nothing flicking');

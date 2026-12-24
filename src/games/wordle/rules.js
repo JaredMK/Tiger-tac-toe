@@ -25,7 +25,7 @@ export function wordleMarks(guess, word) {
 // once both have used every guess without finding it, the square is a draw and resets (December 2026, as Higher/Lower;
 // before, a last miss handed the square to the other player). (A square from before: no limit.)
 // Race mode (core/race.js, `rv: 2`): each player their own word from the same answer list (`mini.tg[p]`, hidden as a
-// Shared square's word is: secret/hide), their own guesses and colours (`mini.side[p]`: { guesses: [{ by, word, marks }] },
+// Shared square's word is: secret/hide), their own guesses and colors (`mini.side[p]`: { guesses: [{ by, word, marks }] },
 // open to both, letters and all), and no guess limit: the first to find their own word takes the square.
 export const wordleLimit = mini => (mini && !mini.race && Number.isInteger(mini.limit) ? mini.limit : 0);   // 0: no limit (a race never has one)
 // The word p is after: the square's (Shared), or p's own (Race; undefined where this copy has not got it: the public state).

@@ -1,6 +1,6 @@
 // Stack Trail: the screen, the miniature, the move's words and sounds.
 // A teal tray of n by n spots; a stack is drawn as its chips one on another, bottom first (a plain stone grey, a
-// player's chip in their colour, the top one with their drawn mark), its height beside it. A turn is a draft on this
+// player's chip in their color, the top one with their drawn mark), its height beside it. A turn is a draft on this
 // phone: a tap on a stack (`strail-pick`) puts the mover's chip on it and lifts it (the spot is left empty, the chips
 // in hand show under the tray in the order they will be left, the next one ringed), then a tap on a ringed spot
 // (`strail-go`) leaves the bottom chip there, and so on; Undo takes a step back, and Place sends the whole walk once

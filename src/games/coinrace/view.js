@@ -1,12 +1,12 @@
 // Coin Flip Race: the screen, the miniature, the move's words and sounds.
 // Two trays of coins on one table: this phone's player's at the bottom (against the computer the person's; two on one
 // phone, or a watcher: X's), the other player's at the top. A coin is two-sided: right side up it shows its owner's
-// colour and drawn mark, wrong side up a plain silver back. A flip (rules.js CRT) tosses every wrong coin of the
+// color and drawn mark, wrong side up a plain silver back. A flip (rules.js CRT) tosses every wrong coin of the
 // mover's together, each a beat after the one before: it rises spinning end over end and lands on the side the move
 // drew (the flash's `tossed` and `res`), a ring bursting off each one that lands right, a clink as each comes down; a
 // single last coin goes higher and slower. Each tally counts "7/10" on as the coins land. Everything is timed from the
 // move's event (the coins' --k, the row's --w; the stylesheet's [coinrace] block mirrors CRT).
-// The miniature: the right-side coins filled in each player's colour.
+// The miniature: the right-side coins filled in each player's color.
 import { CRT, raceMs, raceRight, raceWrong } from './rules.js';
 import { N, NT, mv } from '../../ui/app.js';
 import { mySide } from '../../ui/haptics.js';

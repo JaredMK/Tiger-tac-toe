@@ -1,6 +1,6 @@
 // Treasure Hunt's Hint difficulty on the page (the admin's `hints`, rules.js HUNT_HINTS): the key under the grid names the
 // square's own bands (the default exactly as it always was; 'hard' every band a step wider; 'harder' Hot, Warm and Cold
-// alone), a dug cell shows its wide band in its colour, Shared and Race alike, the miniatures too, and the "?" explainer
+// alone), a dug cell shows its wide band in its color, Shared and Race alike, the miniatures too, and the "?" explainer
 // says how far each band reaches while the setting is not 'normal'.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,9 +19,9 @@ const V = await import('../../src/games/hunt/view.js');
 const { GAMES } = await import('../../src/games/index.js');
 GAMES.hunt.view = V;   // (the page registers the views in main.js; here by hand)
 
-// The key as it was before the setting existed, character for character (its colours: the art pass's token values, December 2026).
+// The key as it was before the setting existed, character for character (its colors: the art pass's token values, December 2026).
 const OLD_KEY = '<div class="hkey" aria-label="Key: Hot 1 step, Warm 2–3 steps, Cool 4–5 steps, Cold 6+ steps"><span style="background:#f08a24;color:#161210"><b>Hot</b>1 step</span><span style="background:#f8c790;color:#161210"><b>Warm</b>2–3</span><span style="background:#acd0dc;color:#161210"><b>Cool</b>4–5</span><span style="background:#4a63ad;color:#fff"><b>Cold</b>6+</span></div>';
-const COLOUR = { Hot: '#f08a24', Warm: '#f8c790', Cool: '#acd0dc', Cold: '#4a63ad' };
+const COLOR = { Hot: '#f08a24', Warm: '#f8c790', Cool: '#acd0dc', Cold: '#4a63ad' };
 function deal(tuneSet, seed) {
   E.setTune('hunt', tuneSet);
   Object.assign(state, E.newMatch(E.makeRng(seed || 'hunt-hints'), { games: ['hunt'], vs: 'cpu' }), { screen: 'mini', zoom: 0, cpu: 'O', sc: null, flash: null, done: null, spot: null, winner: null, online: null, turn: 'X', stamp: null, lock: null });
@@ -42,7 +42,7 @@ test('hints: the default is as it always was: the key, character for character, 
   assert.equal(keyOf(renderMini(state.squares[0])), OLD_KEY, 'Race');
 });
 
-test('hints: hard: the key names the wider bands; a dig two steps away is Hot, five Warm, eight Cool, in its colour, on the miniature too', () => {
+test('hints: hard: the key names the wider bands; a dig two steps away is Hot, five Warm, eight Cool, in its color, on the miniature too', () => {
   const m = deal({ hints: 'hard' });
   assert.deepEqual(m.tune, { hints: 'hard' });
   m.treasure = 0;                                                // (in a corner: every distance to 10 on the grid)
@@ -54,10 +54,10 @@ test('hints: hard: the key names the wider bands; a dig two steps away is Hot, f
   html = renderMini(state.squares[0]);
   for (const [d, name] of want) {
     const c = cellAt(html, stepsAway(t, d));
-    assert.match(c[0], new RegExp(`--dbg:${COLOUR[name]}`), `${d} steps: ${name}'s colour`); assert.match(c[1], new RegExp(`<span>${name}</span>`), `${d} steps: ${name}`);
+    assert.match(c[0], new RegExp(`--dbg:${COLOR[name]}`), `${d} steps: ${name}'s color`); assert.match(c[1], new RegExp(`<span>${name}</span>`), `${d} steps: ${name}`);
   }
   const mini = V.miniature(m, false);
-  for (const [, name] of want) assert.match(mini, new RegExp(`background:${COLOUR[name]}`), `the miniature: ${name}`);
+  for (const [, name] of want) assert.match(mini, new RegExp(`background:${COLOR[name]}`), `the miniature: ${name}`);
   state.flash = { band: E.huntClue(m, stepsAway(t, 2)) };
   assert.equal(V.moveText(state.flash, 'Xena'), 'Xena dug · Hot');
 });
@@ -83,7 +83,7 @@ test('hints: harder: Hot, Warm and Cold alone (no Cool); three steps away is Hot
   html = renderMini(state.squares[0]);
   assert.deepEqual(pills(html).map(p => p[0]), ['Hot', 'Warm', 'Cold']);
   assert.match(cellAt(html, near)[1], /<span>Hot<\/span>/, 'our dig three steps away: Hot');
-  assert.match(html.slice(html.indexOf('class="ropp')), new RegExp(`background:${COLOUR.Hot}`), 'their dig two steps away: Hot on their board');
+  assert.match(html.slice(html.indexOf('class="ropp')), new RegExp(`background:${COLOR.Hot}`), 'their dig two steps away: Hot on their board');
   const fill = (s, p) => Number(s.match(new RegExp(`class="thth ${p}"[\\s\\S]*?class="thfill" x="9.5" y="([\\d.]+)"`))[1]);
   const thumb = V.miniature(r, false);
   assert.equal(fill(thumb, 'X'), fill(thumb, 'O'), 'both thermometers at Hot');

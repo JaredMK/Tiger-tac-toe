@@ -13,7 +13,7 @@ export const scExplainer = { name: 'Five Letters', play: "Guess a 5-letter word.
 export const TUNE = [
   MODE_TUNE,
   { k: 'limit', label: 'Guesses each (Shared mode)', def: 5, min: 2, max: 12, step: 1, group: 'Rules' },
-  { k: 'aiHeedEasy', label: "Easy: how much of each earlier guess's colours it keeps in mind (% of the guesses; the rest forgotten)", def: 50, min: 0, max: 100, step: 5, group: 'Computer: Easy' },
+  { k: 'aiHeedEasy', label: "Easy: how much of each earlier guess's colors it keeps in mind (% of the guesses; the rest forgotten)", def: 50, min: 0, max: 100, step: 5, group: 'Computer: Easy' },
   { k: 'aiPoolEasy', label: 'Easy: picks at random among this many of the words with the commonest letters that fit what it remembers', def: 8, min: 1, max: 40, step: 1, group: 'Computer: Easy' },
   { k: 'aiPoolNormal', label: 'Normal: picks at random among this many of the words with the commonest letters that fit every clue', def: 2, min: 1, max: 20, step: 1, group: 'Computer: Normal' },
 ];

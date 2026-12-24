@@ -24,18 +24,18 @@ export const ATT_TYPES = ['headcount', 'flash', 'snapshot', 'shell'];
 export const ATT = { goal: 3, aiOk: { headcount: [0.45, 0.3, 0.2], flash: [0.8, 0.7, 0.6], snapshot: [0.65, 0.5, 0.35] }, pause: 900, show: 1600, answerMs: { headcount: 15000, flash: 12000, snapshot: 20000, shell: SHELL.answerMs }, slackMs: 2500 };   // pause: someone else's round, then their answer; show: the result and the right answer; answerMs: online, the answer must come this long after the round has played (plus slackMs for the connection), or counts as out of time (core/verify.js)
 export const attOk = (type, level, t) => { const a = t && t.ai1 != null ? [t.ai1, t.ai2, t.ai3, t.ai4, t.ai5].filter(v => v != null).map(v => v / 100) : ATT.aiOk[type] || ATT.aiOk.headcount; return a[Math.min(level, a.length - 1)]; };   // (t: the square's settings, ai1-ai3 in %)
 
-// Flash: cards flash one at a time in the middle (a shape in a colour; never the X or O colours), each
-// for 0.5 s, then one question with 4 options: "How many [shape]s?" or "How many [colour] items?". Level
+// Flash: cards flash one at a time in the middle (a shape in a color; never the X or O colors), each
+// for 0.5 s, then one question with 4 options: "How many [shape]s?" or "How many [color] items?". Level
 // 1 flashes 6 cards, level 2 7, level 3 8. The wrong options are near misses: one off, the count of a
-// neighbouring shape or colour, two off.
-export const FLASH = { shapes: ['star', 'heart', 'bolt'], colours: ['blue', 'green', 'purple'], on: 0.78 };   // on: the part of each card's time it shows (then a blank, so a repeat flashes twice)
+// neighbouring shape or color, two off.
+export const FLASH = { shapes: ['star', 'heart', 'bolt'], colors: ['blue', 'green', 'purple'], on: 0.78 };   // on: the part of each card's time it shows (then a blank, so a repeat flashes twice)
 export const plural = s => s + 's';
 export function flashRound(level, rng, cfg) {
   cfg = cfg || flashConfig();
-  const L = Math.min(level, 2) + 1, N = cfg['n' + L], ms = cfg['ms' + L], S = FLASH.shapes, C = FLASH.colours;
+  const L = Math.min(level, 2) + 1, N = cfg['n' + L], ms = cfg['ms' + L], S = FLASH.shapes, C = FLASH.colors;
   for (let tries = 0; tries < 200; tries++) {
     const items = Array.from({ length: N }, () => [S[randInt(rng, 3)], C[randInt(rng, 3)]]);
-    if (new Set(items.map(it => it[0])).size < 2 || new Set(items.map(it => it[1])).size < 2) continue;   // (never a round of one shape or one colour)
+    if (new Set(items.map(it => it[0])).size < 2 || new Set(items.map(it => it[1])).size < 2) continue;   // (never a round of one shape or one color)
     const s = S[randInt(rng, 3)], c = C[randInt(rng, 3)];
     const q = rng() < 0.5 ? { kind: 'colour', c, text: `How many ${c} items?` } : { kind: 'shape', s, text: `How many ${plural(s)}?` };   // the two questions there are, at every level
     const truth = flashAnswer(items, q);
@@ -50,7 +50,7 @@ export function flashRound(level, rng, cfg) {
       for (const v of [truth + 2, truth - 2, truth + 3, truth - 3, truth + 4, truth - 4]) if (ok(v) && !wrong.includes(v) && wrong.length < 3) wrong.push(v);
       if (wrong.length < 3) continue;
       opts = shuffle([truth].concat(wrong), rng);
-    } else {                                                    // items: those next to it in the order, then the same shape in another colour, the same colour as another shape
+    } else {                                                    // items: those next to it in the order, then the same shape in another color, the same color as another shape
       const [ts, tc] = truth.split(':'), k = q.kind === 'nth' ? q.i : q.kind === 'after' ? items.findIndex(it => (q.s ? it[0] === q.s : it[1] === q.c)) + 1 : (() => { let j = -1; items.forEach((it, x) => { if (it[0] === q.s) j = x; }); return j - 1; })();
       const cands = [items[k - 1], items[k + 1], items[k - 2], items[k + 2]].filter(Boolean).map(it => it.join(':'))
         .concat(C.filter(x => x !== tc).map(x => ts + ':' + x), S.filter(x => x !== ts).map(x => x + ':' + tc), shuffle(S.flatMap(a => C.map(b => a + ':' + b)), rng));

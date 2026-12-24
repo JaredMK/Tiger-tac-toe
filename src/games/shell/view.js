@@ -7,7 +7,7 @@
 // in front (rules.js SHELL.arc: most of a cup's height apart where two cross) and no cup is ever hidden.
 // A round: the ball's cup lifts (the ball on show), comes down over it, a beat, the swaps (each cup leaning into its
 // slide, a streak behind a fast one, a little squash as it lands), the cups settle; then a cup is tapped (each cup's
-// place is a button over the canvas). The pick: a ring in the picker's colour, the cup trembling for a beat
+// place is a button over the canvas). The pick: a ring in the picker's color, the cup trembling for a beat
 // (SHELL.tense), then it lifts: the ball on a comic burst, or nothing, and the ball's own cup lifts to show where it was.
 import { ATT } from '../shared/attention.js';
 import { SHELL, shellArc, shellAt, shellEase, shellLift, shellOk, shellPlan } from './rules.js';
@@ -16,11 +16,11 @@ import { REDUCED, app, mv, state } from '../../ui/app.js';
 import { ATT_T, attStartAct, attTable } from '../../ui/attention.js';
 import { fxAt } from '../../ui/fx.js';
 import { qPick } from '../../ui/quiz.js';
-import { runCanvas, runColours } from '../../ui/runner.js';
+import { runCanvas, runColors } from '../../ui/runner.js';
 import { thumbArt } from '../../ui/thumbs.js';
 export { attentionSounds as sounds, attentionWonAt as wonAt } from '../../ui/attention.js';
 
-// The picture's own figures: the cups' blue (the table's, never a player's colour), the ball, the mat; a cup's shape
+// The picture's own figures: the cups' blue (the table's, never a player's color), the ball, the mat; a cup's shape
 // (its height to its width, how far it lifts and tips, how much it leans and squashes); the moments after the verdict
 // (the ball's own cup lifting after a wrong pick, the burst's pop).
 export const SHELLV = { tall: 1.12, wide: 0.84, lift: 0.74, tip: 0.13, lean: 0.009, squash: 0.07, other: 360, pop: 620 };
@@ -83,7 +83,7 @@ function drawCup(c, x, y, cw, ch, q, Pal) {
   const bw = cw / 2, tw = cw * 0.33, rim = ch * 0.1, lw = Math.max(2.6, cw * 0.07), sq = q.sq || 0;
   c.save(); c.translate(x, y); c.rotate(q.rot || 0); c.scale(1 + sq * 0.6, 1 - sq);
   CUP_PATH(c, bw, tw, ch, rim);
-  c.fillStyle = Pal.sea; c.fill();                                                                // one flat blue (the style tokens': never a player's colour)
+  c.fillStyle = Pal.sea; c.fill();                                                                // one flat blue (the style tokens': never a player's color)
   c.save(); c.clip();
   c.fillStyle = Pal.paper; c.fillRect(-bw - 2, -ch * 0.34, cw + 4, ch * 0.12);                    // the band round it
   c.fillStyle = Pal.ink; c.fillRect(-bw - 2, -ch * 0.34 - 1.2, cw + 4, 2.2); c.fillRect(-bw - 2, -ch * 0.22 - 1, cw + 4, 2.2);
@@ -95,7 +95,7 @@ function drawCup(c, x, y, cw, ch, q, Pal) {
 function burstPath(c, x, y, r, k) { c.beginPath(); for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2 + k, rr = i % 2 ? r * 0.62 : r; if (i) c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); else c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); }
 // One frame; true when another is wanted.
 function shellFrame(c, W, H, now) {
-  const Pal = runColours(), s = src, n = s.n, G = shellGeom(W, H, n);
+  const Pal = runColors(), s = src, n = s.n, G = shellGeom(W, H, n);
   const at = s.mode === 'res' && s.a ? fxAt('move', s.a) : null;
   const sc = shellScene(Object.assign({}, s, { t: s.mode === 'live' ? now - s.at : 0, tm: s.mode === 'res' ? (at == null ? 1e9 : now - at) : 0 }));
   c.clearRect(0, 0, W, H);
@@ -108,7 +108,7 @@ function shellFrame(c, W, H, now) {
     c.fillStyle = `rgba(22,18,16,${0.22 - 0.1 * l})`;
     c.beginPath(); c.ellipse(p.x + p.cw * 0.06, p.y + p.ch * 0.03, p.cw * (0.56 - 0.12 * l), p.ch * (0.11 - 0.03 * l), 0, 0, Math.PI * 2); c.fill();
   }
-  if (sc.pick) {                                                                                   // the pick: a ring in the picker's colour under its cup
+  if (sc.pick) {                                                                                   // the pick: a ring in the picker's color under its cup
     const p = pos[sc.pick.cup], col = s.who === 'O' ? Pal.O : Pal.X;
     c.save(); c.globalAlpha = sc.pick.ring;
     c.beginPath(); c.ellipse(p.x, p.y + p.ch * 0.02, p.cw * 0.7, p.ch * 0.2, 0, 0, Math.PI * 2);

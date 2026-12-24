@@ -19,7 +19,7 @@ import { fxAt } from '../../ui/fx.js';
 import { pressTime } from '../../ui/press.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { flashAnimating, skipFlash } from '../../ui/turns.js';
@@ -74,7 +74,7 @@ export const actions = { 'ky-hold': () => {} };                    // (the hold 
 // ---- the drawing ----
 const clamp = u => (u <= 0 ? 0 : u >= 1 ? 1 : u), ease = u => { const k = clamp(u); return 1 - (1 - k) * (1 - k); };
 const kindOf = i => (i * 5 + 2) % KEYD.kinds;
-// The machine's colours are the page's tokens (runColours), flat: a cabinet-blue wall, wood shelves, glass-pale plates and key.
+// The machine's colors are the page's tokens (runColors), flat: a cabinet-blue wall, wood shelves, glass-pale plates and key.
 const fill = (P, kind) => [P.purple, P.teal, P.green, P.sky, P.gold, P.pink][kind];
 const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 let KY = null;
@@ -102,7 +102,7 @@ function drawKey(c, u, x, y, P, k, col, turn) {                   // its tip at 
 }
 const go = stage('canvas.kydcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, by } = src, P = runColours(), u = W / 100, cfg = keydCfg(mini), col = by === 'O' ? P.O : P.X, wall = mini.wall[by];
+  const { mini, a, by } = src, P = runColors(), u = W / 100, cfg = keydCfg(mini), col = by === 'O' ? P.O : P.X, wall = mini.wall[by];
   const Y = y => (KEYV.top - y) * u, n = mini.cols * mini.rows;
   const sc = Math.min(1, mini.cols > 1 ? KEYD.span / (mini.cols - 1) / 29 : 1, mini.rows > 1 ? KEYD.span / (mini.rows - 1) / 29 : 1), pr = 5.2 * sc;
   const s = a ? a.kd : null, at = s ? fxAt('move', a) : null, own = !!(s && src.own), pre = keydPre();
@@ -148,7 +148,7 @@ const go = stage('canvas.kydcv', (c, W, H, now) => {
   c.strokeStyle = K.box; c.lineCap = 'round'; c.lineWidth = u * 2.2; c.beginPath(); c.moveTo(KEYD.x0 * u, Y(KEYD.y0)); c.lineTo(KEYD.max * u, Y(KEYD.y0)); c.stroke();
   c.strokeStyle = K.shade; c.lineWidth = u * 1.3; c.beginPath(); c.moveTo(kx * u, Y(KEYD.y0)); c.lineTo(kx * u, Y(KEYD.max)); c.stroke();
   c.fillStyle = P.stone; c.strokeStyle = P.ink; c.lineWidth = u * 0.55; c.lineCap = 'butt'; c.beginPath(); c.rect((kx - 2.6) * u, Y(KEYD.y0) - 2 * u, 5.2 * u, 4 * u); c.fill(); c.stroke();
-  if (!s && aim && src.mine && aim.sq === src.zoom && aim.phase < 4) {   // which way the next hold goes: chevrons along that rail, in the mover's colour
+  if (!s && aim && src.mine && aim.sq === src.zoom && aim.phase < 4) {   // which way the next hold goes: chevrons along that rail, in the mover's color
     const upw = aim.phase >= 2, ph = (now / 420) % 1;
     c.save(); c.strokeStyle = col; c.lineWidth = u * 1.5; c.lineCap = 'round'; c.lineJoin = 'round';
     for (let k = 0; k < 3; k++) { const d = (7 + k * 4.2) * u, al = 0.25 + 0.75 * (1 - Math.abs(((ph * 3 - k) % 3 + 3) % 3 - 1) / 2); c.globalAlpha = slide ? 0.9 : al; const x = kx * u + (upw ? 0 : d), y = Y(ky) - (upw ? d : 0); c.beginPath(); if (upw) { c.moveTo(x - 1.7 * u, y + 1.5 * u); c.lineTo(x, y); c.lineTo(x + 1.7 * u, y + 1.5 * u); } else { c.moveTo(x - 1.5 * u, y - 1.7 * u); c.lineTo(x, y); c.lineTo(x - 1.5 * u, y + 1.7 * u); } c.stroke(); }

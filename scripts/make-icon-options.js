@@ -16,7 +16,7 @@ const ROUNDS = [
 ];
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'assets', 'icon-options');
 
-// Stand-in neighbours on the home screen: flat colours with a plain white shape, nobody's app.
+// Stand-in neighbours on the home screen: flat colors with a plain white shape, nobody's app.
 const STAND = [['#3a7bd5', 'M30 70V30h40v40z'], ['#f2994a', 'M50 25l25 45H25z'], ['#27ae60', 'M50 22a28 28 0 1 0 .1 0z'], ['#eb5757', 'M28 30h44v10H28zM28 46h44v10H28zM28 62h30v10H28z'],
   ['#9b51e0', 'M50 24l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z'], ['#2d9cdb', 'M25 60q25-40 50 0z'], ['#f2c94c', 'M30 30h40v40H30zM40 40v20h20V40z'], ['#4f4f4f', 'M35 25h30v50H35z'],
   ['#56ccf2', 'M25 50h50M50 25v50'], ['#219653', 'M30 65l20-35 20 35z'], ['#bb6bd9', 'M30 30l40 40M70 30L30 70'], ['#f2994a', 'M50 28a22 22 0 1 0 .1 0zM50 40a10 10 0 1 0 .1 0z']];

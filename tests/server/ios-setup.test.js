@@ -84,7 +84,7 @@ test('the committed iOS project: the client\'s version, light appearance, the cr
   const set = JSON.parse(fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Assets.xcassets', 'Splash.imageset', 'Contents.json'), 'utf8'));
   assert.deepEqual(Object.fromEntries(set.images.map(i => [(i.idiom === 'ipad' ? 'ipad ' : '') + i.scale, i.filename])), { 'ipad 2x': LAUNCH_SLOTS[3][0], 'ipad 1x': LAUNCH_SLOTS[4][0], '3x': LAUNCH_SLOTS[0][0], '2x': LAUNCH_SLOTS[1][0], '1x': LAUNCH_SLOTS[2][0] });
   // The launch screen (November 2026): the Face-off page filling the screen (aspect fill) over a fixed yellow, the same in
-  // Dark Mode (no system colour), and ios-setup writes it so every build.
+  // Dark Mode (no system color), and ios-setup writes it so every build.
   const sb = fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'Base.lproj', 'LaunchScreen.storyboard'), 'utf8');
   assert.match(sb, /image="Splash"/); assert.match(sb, /contentMode="scaleAspectFill"/);
   assert.match(sb, /<color key="backgroundColor" red="0\.9647\d*" green="0\.7607\d*" blue="0\.1058\d*" alpha="1" colorSpace="custom" customColorSpace="sRGB"\/>/, 'the game\'s yellow, fixed');

@@ -23,10 +23,10 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     : !L ? 'No spins yet' : L.moves && !a ? spun(L.moves) + (kn ? ' · both went home!' : '')
     : kn ? (kn.length === 2 ? 'Same space: both went home!' : `${W(L.by)} bumped ${W(kn[0])} home!`)
     : `${W(L.by)} spun ${L.spin}${L.bumped ? bumpWords(L) : ''}`;
-  // the spaces a spin can reach from where the mover's piece stands (1, 2 or 3 on), outlined in its colour while a spin is awaited
+  // the spaces a spin can reach from where the mover's piece stands (1, 2 or 3 on), outlined in its color while a spin is awaited
   const marks = {}, pos = mini.pos[turn];
   if (!a && !view && !taken(sq)) for (let s = 1; s <= BUMP.max; s++) if (pos + s <= BUMP.n) marks[pos + s - 1] = `reach ${turn}`;
-  const T = !scr && L && L.from != null && L.to != null && !L.moves && (one || !view) ? L : null;   // the last spin's spaces, traced in its colour
+  const T = !scr && L && L.from != null && L.to != null && !L.moves && (one || !view) ? L : null;   // the last spin's spaces, traced in its color
   const trail = T ? { by: T.by, slots: Array.from({ length: Math.max(0, T.to - T.from) }, (_, i) => T.from - 1 + i), at: one ? trailAt(SPIN3_MS) : null } : null;
   const hit = one ? BUMP_SPEC.at(one.to - 1) : null;
   const pow = one && one.bumped ? { x: hit[0], y: hit[1], d: landAt, cls: 'hit' } : one && fresh ? { x: hit[0], y: hit[1], d: landAt, cls: 'win' } : null;

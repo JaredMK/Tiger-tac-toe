@@ -1,14 +1,14 @@
 // Shark Snack: the rules (pure: no page, no clock; the server runs the same code).
-// Each player has `balls` little fish of their own colour to eat (X's red, O's yellow: here the players' colours are
+// Each player has `balls` little fish of their own color to eat (X's red, O's yellow: here the players' colors are
 // the fish's). A move is ONE round, played in real time on the mover's phone: a patch of sea seen from above, the
-// mover's fish still to eat swimming about it with fish of the OTHER colour among them, and the mover's shark, which
-// swims towards the finger at its top speed. A fish of its own colour that it touches is eaten, for good
-// (`mini.ate[p]`: the next round has that many fewer). A fish of the other colour is a wrong bite: it never ends the
+// mover's fish still to eat swimming about it with fish of the OTHER color among them, and the mover's shark, which
+// swims towards the finger at its top speed. A fish of its own color that it touches is eaten, for good
+// (`mini.ate[p]`: the next round has that many fewer). A fish of the other color is a wrong bite: it never ends the
 // round; the shark coughs `penalty` of its own eaten fish back into the sea (the setting, 1; 0: none; nothing eaten
 // yet: nothing to cough back) and is stunned for `stun` ms. The round ends after `secs` seconds. First to have eaten
 // all of their own takes the square.
-// Boards: 'race' (the default: a sea each; the other colour's fish in it are `hazards`, the same number every
-// round, for both) or 'shared' (one sea: the other colour's fish are the very ones the other player still has to
+// Boards: 'race' (the default: a sea each; the other color's fish in it are `hazards`, the same number every
+// round, for both) or 'shared' (one sea: the other color's fish are the very ones the other player still has to
 // eat, so a player who is ahead leaves the other an emptier, easier sea). Equal turns (`even`, race only): a player
 // who clears their sea having played a round more than the other does not take the square yet: the other player has
 // one round to answer; clearing theirs too is a draw (the square resets), else the square is the first's.
@@ -39,11 +39,11 @@ export function sharkCfg(mini) {
 }
 export const sharkMaxSteps = c => Math.round(c.secs * SHK.hz);
 export function create(type, rng) { return { type, seed: Math.floor(needRng(rng)() * 1e9), ate: { X: 0, O: 0 }, n: { X: 0, O: 0 }, final: null, last: null }; }
-// How many of the other colour are in p's pond.
+// How many of the other color are in p's pond.
 export const sharkHazards = (mini, p, c) => { const cc = c || sharkCfg(mini); return cc.boards === 'shared' ? Math.max(0, cc.balls - mini.ate[other(p)]) : cc.hazards; };
 
 // ---- a round ----
-// Its start: the shark in the pond's middle, p's balls still to eat (k 0) and the other colour's (k 1) at drawn
+// Its start: the shark in the pond's middle, p's balls still to eat (k 0) and the other color's (k 1) at drawn
 // places away from it, each with a drawn heading and a speed within a fifth of the setting.
 export function sharkStart(mini, p) {
   const c = sharkCfg(mini), Q = SHK.Q, r = makeRng(`shark:${mini.seed}:${p}:${mini.n[p]}`), rad = Math.round(SHK.ball * Q), W = SHK.W * Q, H = SHK.H * Q;
@@ -149,14 +149,14 @@ export function flashMs(f, winLen, won) { return (f.sk && !f.timeout ? SHK.pre +
 // ---------- the computer: a hand on the shark ----------
 // It stands in for a finger. Every `react` steps it looks again and puts its finger somewhere: on the own ball it can
 // reach soonest (where that ball will be when it gets there, off by up to `err` units), or, when a ball of the other
-// colour is about to reach its mouth and it NOTICES (`care`: the share of looks on which it does), away from that
-// ball. A way that runs by a ball of the other colour is passed over for a clearer one, when it notices.
+// color is about to reach its mouth and it NOTICES (`care`: the share of looks on which it does), away from that
+// ball. A way that runs by a ball of the other color is passed over for a clearer one, when it notices.
 const fold = (v, lo, hi) => { const span = hi - lo; let u = (v - lo) % (2 * span); if (u < 0) u += 2 * span; return lo + (u > span ? 2 * span - u : u); };   // a ball's place after bouncing between two banks
 export function sharkHand(mini, level) { const c = sharkCfg(mini); return c.ai[level] || c.ai.normal; }
 function look(sim, rng, hand) {
   const Q = SHK.Q, lo = sim.rad, xh = sim.W - sim.rad, yh = sim.H - sim.rad, at = (b, k) => [fold(b.x + b.vx * k, lo, xh), fold(b.y + b.vy * k, lo, yh)];
   const sees = rng() < hand.care, danger = sim.R + 3 * Q, cell = (x, y) => sharkCell(x / Q, y / Q), clampX = x => Math.max(5 * Q, Math.min(sim.W - 5 * Q, x)), clampY = y => Math.max(5 * Q, Math.min(sim.H - 5 * Q, y));
-  if (sees) {                                                     // a ball of the other colour closing on the mouth: away from where it will be
+  if (sees) {                                                     // a ball of the other color closing on the mouth: away from where it will be
     let worst = null, wd = Infinity;
     for (const b of sim.balls) {
       if (!b.on || b.k !== 1 || b.safe) continue;
@@ -177,7 +177,7 @@ function look(sim, rng, hand) {
     let k = Math.hypot(b.x - sim.hx, b.y - sim.hy) / sim.hv, x = b.x, y = b.y;
     for (let i = 0; i < 2; i++) { [x, y] = at(b, k); k = Math.hypot(x - sim.hx, y - sim.hy) / sim.hv; }   // where it will be when the shark gets there
     let score = k;
-    if (sees) for (const h of sim.balls) {                        // a ball of the other colour by the way there, or by the meal
+    if (sees) for (const h of sim.balls) {                        // a ball of the other color by the way there, or by the meal
       if (!h.on || h.k !== 1) continue;
       for (const f of [0.5, 1]) { const [zx, zy] = at(h, k * f), mx = sim.hx + (x - sim.hx) * f, my = sim.hy + (y - sim.hy) * f; if (Math.hypot(zx - mx, zy - my) < danger + 2 * Q) score += 50; }
     }

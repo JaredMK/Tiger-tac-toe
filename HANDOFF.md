@@ -83,7 +83,7 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
 ## Open items and pending decisions (ask Jared before acting)
 - Premium: the owner confirmed both $0.99/month and $12.99 lifetime, plus free lifetime for real Firebase Auth accounts created before midnight New York time on January 1, 2027. App Store Connect setup and iPhone sandbox testing are pending. Accessory choices and the PRO star in matches are awaiting his view.
 - Background music: five synthesised loop options made (not in the repo); awaiting his pick. Not built.
-- Colour decisions open: Codebreaker red/yellow pegs, Candy Race red/yellow tiles, Fruit Reels lemon/cherry colours.
+- Color decisions open: Codebreaker red/yellow pegs, Candy Race red/yellow tiles, Fruit Reels lemon/cherry colors.
 - Analytics concern: 57% of visitors never start a match; D1 retention ~7.7%.
 - `check:headers` and `check:minitext` not re-run since art audit 3.
 

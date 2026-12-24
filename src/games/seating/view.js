@@ -5,10 +5,10 @@ import { arcTally, lateAt } from '../../ui/progress.js';
 import { markSvgG, thumbArt } from '../../ui/thumbs.js';
 import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 
-// The restaurant: tables for two, each seat a colour. A tap on a seat of a table nobody is at is the move: the mover
-// sits (a pop); the customer at the door (their colour always on show) walks in and sits in a seat of their colour:
+// The restaurant: tables for two, each seat a color. A tap on a seat of a table nobody is at is the move: the mover
+// sits (a pop); the customer at the door (their color always on show) walks in and sits in a seat of their color:
 // across from a player, that player's +1 pops over the table; at an empty table, a second customer follows them in and
-// takes the other seat; with no seat of their colour, they walk through and out. Then the next customer steps up to the
+// takes the other seat; with no seat of their color, they walk through and out. Then the next customer steps up to the
 // door. Everything is timed from the move (rules.js seatTimes) and played from its flash, never the square's last.
 export const SEAT_COL = ['var(--sea)', 'var(--green)', 'var(--purple)', 'var(--felt-pink)', '#1fb5a8', 'var(--wood-2)', '#5b6573', 'color-mix(in srgb, var(--purple) 40%, #fff)'];   // the default four and the brown on the art tokens (never a player's red or yellow); the rest as they were, clear of them
 export const SEAT_NAMES = ['blue', 'green', 'purple', 'pink', 'teal', 'brown', 'grey', 'lilac'];
@@ -36,7 +36,7 @@ function seatingTable(mini, a, o) {
       inner = `<b${sits ? cfFrom('stal:' + w, 0) : ''}>${markSvg(w)}</b>`;
     } else if (can) inner = `<i class="sgh ${turn}">${markSvg(turn)}</i>`;   // (what a tap here would seat: the mover's token, shown under the finger)
     if (last && (i === last.seat || i === last.z || i === last.z2)) cls += ' last';
-    if (!w && !open && !o.view) cls += ' wait';                                // the seat across from a player, kept for a customer of its colour
+    if (!w && !open && !o.view) cls += ' wait';                                // the seat across from a player, kept for a customer of its color
     const label = `Table ${tbl + 1}, ${i % 2 ? 'right' : 'left'} seat, ${cname(c)}${w === 'Z' ? ', a customer' : w ? ', ' + esc(N(w)) : ''}`;
     return `<button class="${cls}" style="${st}" data-act="move" ${mv(i)} aria-label="${label}"${can ? '' : ' disabled'}>${inner}</button>`;
   };
@@ -51,7 +51,7 @@ function seatingTable(mini, a, o) {
     const st = (now ? `--t:${t.pop}ms;` : came && pair ? `--t:${t.landed}ms;` : '') + (wins ? `--w:${t.end + (wonN++) * 45}ms` : '');
     return `<div class="stbl${scored ? ' sc ' + scored : ''}${pair ? ' pair' : ''}${isFree ? ' free' : ''}${waits ? ' w' + waits : ''}${now ? ' got' : ''}${came ? ' mv' : ''}${wins ? ' won' : ''}"${st ? ` style="${st}"` : ''}>${seat(2 * k)}<span class="stop"></span>${seat(2 * k + 1)}${pop}</div>`;
   }).join('');
-  // the door: the customer coming in next stands in it, their colour named beside it; during a move the one who was
+  // the door: the customer coming in next stands in it, their color named beside it; during a move the one who was
   // there walks off to their seat (the flight starts from here) and the next steps up as they sit
   const inDoor = c => (c == null ? '' : guest(c)), named = c => (c == null ? '<span class="snone">Nobody</span>' : `<b>${cname(c)}</b>`);
   const next = s
@@ -60,11 +60,11 @@ function seatingTable(mini, a, o) {
   const sayAt = s ? (s.scorer ? t.pop : t.landed) : 0;
   const res = s ? `<p ${lateAt('arcres ' + (s.scorer ? 'ok' : ''), sayAt)} role="status">${s.scorer ? `+1 for <b class="${s.scorer}">${N(s.scorer)}</b>!` : s.z2 != null ? 'A pair took an empty table' : s.left ? `No ${cname(s.c)} seat: they left` : `A ${cname(s.c)} customer sat down`}</p>`
     : `<p class="arcnote">${o.view ? '' : o.locked ? waitLine(turn) : ''}</p>`;
-  const leave = s && s.left && s.c != null && !REDUCED ? `<span class="sleave" style="--t:${t.walk}ms">${guest(s.c)}</span>` : '';   // no seat of their colour: in at the door, a look round the room, and out again
+  const leave = s && s.left && s.c != null && !REDUCED ? `<span class="sleave" style="--t:${t.walk}ms">${guest(s.c)}</span>` : '';   // no seat of their color: in at the door, a look round the room, and out again
   return `<div class="g-arc g-seat t${turn}${o.locked || o.view ? '' : ' open'}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="seating" style="--rows:${rows}"><div class="sdoor"><span class="snext"><span class="snl">Next customer:</span>${next}</span></div><div class="stbls" style="--n:${who.length / 2}">${tables}${leave}</div>${res}</div></div>`;
 }
 const markSvg = p => `<svg class="smk ${p}" viewBox="-10 -10 20 20" aria-hidden="true">${markSvgG(p, 6)}</svg>`;
-// The next customer sits above the scores. Every empty seat of that colour stands out, including seats across from players.
+// The next customer sits above the scores. Every empty seat of that color stands out, including seats across from players.
 export function miniature(mini, final) {
   const who = mini.who, n = who.length / 2, cols = 3, rows = Math.ceil(n / cols), W = cols * 22, H = rows * 12, sc = seatScore(mini);
   const next = final || mini.last?.end ? null : mini.next;

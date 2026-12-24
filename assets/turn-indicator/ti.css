@@ -89,7 +89,7 @@ h1 { font-size: clamp(36px, 8vw, 56px); line-height: 1; margin: 0 0 10px; color:
 .o-now.go .burst { animation: bIn 1s cubic-bezier(.3, 1.4, .5, 1) both; }
 @keyframes bIn { 0% { scale: .2; rotate: -14deg; opacity: 0; } 18% { scale: 1.08; rotate: 3deg; opacity: 1; } 30% { scale: 1; rotate: 0deg; } 82% { opacity: 1; } 100% { scale: .85; opacity: 0; } }
 
-/* ---- 1: the # lines flash in your colour, then hold a soft tint ---- */
+/* ---- 1: the # lines flash in your color, then hold a soft tint ---- */
 .o-lines.mine .hash path { stroke: color-mix(in srgb, var(--x) 62%, var(--ink)); }
 .o-lines.go .hash path { animation: lFlash .9s var(--ease) both; }
 .o-lines.go .hash { animation: lGlow .9s ease-out both; }

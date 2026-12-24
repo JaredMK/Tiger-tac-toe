@@ -4,7 +4,7 @@ import { RACE_V, raceDealt, raceSide } from '../../core/race.js';
 import { tuneLive } from '../../core/tune.js';
 
 export const MEMORY = { shapes: ['circle', 'square', 'triangle', 'diamond'], colors: ['green', 'yellow', 'purple', 'orange'] };
-// 9 cards: one matching pair plus seven other, all-different shape/colour combinations (pairs: TUNE's count
+// 9 cards: one matching pair plus seven other, all-different shape/color combinations (pairs: TUNE's count
 // of matching pairs, the rest all different).
 export function memoryDeck(rng, pairs = 1) {
   const combos = [];

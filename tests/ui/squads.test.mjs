@@ -49,7 +49,7 @@ test('squads view: a whole square drawn move by move, to its end; the miniature 
     const f = { sq: m.last, by: m.last.by, note: r.note, winner: r.winner }; assert.ok(V.moveText(f, 'Xena') != null);
   }
 });
-test('squads view: its lock buzzes as a result; no global class or player-colour variable borrowed', () => {
+test('squads view: its lock buzzes as a result; no global class or player-color variable borrowed', () => {
   assert.ok(RESULT_SOUNDS.has('sqGate'));
   const src = readFileSync(new URL('../../src/games/squads/view.js', import.meta.url), 'utf8'); assert.ok(!/class="(back|big|stop|on2|sq|board)"/.test(src)); assert.ok(!/--[xyo]:/.test(src));
 });

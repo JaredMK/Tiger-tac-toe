@@ -13,7 +13,7 @@ import { haptic } from '../../net/platform.js';
 // The screen: both players' tallies up top (name, the tiles in their hand as a small face-down stack and their count),
 // the table (an SVG: the line of played tiles laid as on a real table, end to end, doubles crosswise, snaking down the
 // felt in rows; the first tile stays where it was laid and the line grows both ways from it, so no tile ever moves;
-// each tile's divider carries a dot in its placer's colour), the row under it (the boneyard, a face-down stack with its
+// each tile's divider carries a dot in its placer's color), the row under it (the boneyard, a face-down stack with its
 // count, which is the Draw button when nothing in the hand fits, or Pass once the boneyard is empty; the result line in
 // its own reserved room) and the viewer's own hand (tappable tiles, the ones that fit lit; the other player's tiles are
 // never drawn face up, only counted). A tap on a tile that fits one end (or starts the line) plays it; one that fits both
@@ -84,7 +84,7 @@ const S = 0.27;
 const PIPS = [[], [[0, 0]], [[-S, -S], [S, S]], [[-S, -S], [0, 0], [S, S]], [[-S, -S], [S, -S], [-S, S], [S, S]], [[-S, -S], [S, -S], [0, 0], [-S, S], [S, S]], [[-S, -S], [S, -S], [-S, 0], [S, 0], [-S, S], [S, S]]];
 const half = (v, cx, r) => PIPS[Math.max(0, Math.min(6, v))].map(([x, y]) => `<circle class="dpip" cx="${(cx + x).toFixed(2)}" cy="${y.toFixed(2)}" r="${r}"/>`).join('');
 // A tile glyph, horizontal about the origin: its face, the divider, the pips of each half, and (by: who placed it) the
-// divider's dot in their colour.
+// divider's dot in their color.
 export const tileG = (t, by, cls) => `<g class="dtl${cls ? ' ' + cls : ''}"><rect class="dface" x="-1" y="-.5" width="2" height="1" rx=".16"/><path class="ddiv" d="M0 -.38V.38"/>${half(t[0], -0.5, 0.095)}${half(t[1], 0.5, 0.095)}${by ? `<circle class="dby ${by}" r=".09"/>` : ''}</g>`;
 const BACK_G = '<g class="dtl back"><rect class="dback" x="-1" y="-.5" width="2" height="1" rx=".16"/><rect class="dbackin" x="-.82" y="-.32" width="1.64" height=".64" rx=".1"/></g>';
 const SHADE = '<rect class="dshd" x="-1" y="-.5" width="2" height="1" rx=".16"/>';   // a tile's thickness: its lower edge, drawn under it (the light from above, whichever way the tile lies)
@@ -98,7 +98,7 @@ function flyTile(t, p, by, box, from) {
   return `<span class="domfly" style="${st}"${cfFrom(from, 0, { go: true, wait: from.startsWith('tile:'), d: DOMT.slide })} aria-hidden="true"><svg viewBox="${(-bw / 2).toFixed(2)} ${(-bh / 2).toFixed(2)} ${bw} ${bh}"><g transform="rotate(${p.rot})">${tileG(t, by)}</g></svg></span>`;
 }
 // A tile on the table at its place in the layout (p), turned the way it lies, its thickness under it (o.ring: the tile
-// laid last, haloed in its player's colour; o.wave: ms into the move it hops, the line's wave as the last tile goes out).
+// laid last, haloed in its player's color; o.wave: ms into the move it hops, the line's wave as the last tile goes out).
 function placed(t, p, by, cls, style, o = {}) {
   const at = `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${p.rot})`, ghost = cls === 'dghost';
   const body = `${ghost ? '' : `<g transform="translate(${p.x.toFixed(2)} ${(p.y + 0.1).toFixed(2)}) rotate(${p.rot})">${SHADE}</g>`}<g transform="${at}">${o.ring ? `<rect class="dlastr ${o.ring}" x="-1.13" y="-.63" width="2.26" height="1.26" rx=".26"/>` : ''}${tileG(t, by)}</g>`;
@@ -136,7 +136,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   // the table: every tile where the layout puts it, the one just placed sliding in from its player's side
   const L = domLayout(mini.line, left), box = L.box;
   let fly = '';                                                   // the tile just laid, flying from the hand (or the other player's stack) to its place (card motion)
-  const lp = !dm && mini.last && mini.last.kind === 'play' && !d ? mini.last : null;   // the tile laid last, while it is the latest move: haloed in its player's colour
+  const lp = !dm && mini.last && mini.last.kind === 'play' && !d ? mini.last : null;   // the tile laid last, while it is the latest move: haloed in its player's color
   const out = dm && dm.kind === 'play' && dm.left === 0 && !dm.blocked && !REDUCED, newK = dm && dm.kind === 'play' ? dm.pos + left : -1;   // the last tile out: the line hops, a wave out from it
   const tiles = mini.line.map((tl, k) => {
     const pos = k - left, byT = tl[2] === 'X' || tl[2] === 'O' ? tl[2] : null, isNew = dm && dm.kind === 'play' && dm.pos === pos;

@@ -1,5 +1,5 @@
 // Hex and Takeover (the November 2026 polish). Hex: one drawing under a layer of buttons, the four goal edges in their
-// players' colours, the stone played dropping in (once, from the move), the last stone ringed, touching stones joined and
+// players' colors, the stone played dropping in (once, from the move), the last stone ringed, touching stones joined and
 // each side's best chain threaded (from the public cells alone), a win's line from edge to edge. Takeover: the piece
 // lands, the cells round it turn over clockwise with a rising tick each, the counts turning with them, a tap's preview on
 // every empty cell, the full board's ripple. Rendered in Node with the browser's names stubbed.
@@ -28,7 +28,7 @@ const draw = (view, mini, o = {}) => view.screen({ owner: o.owner || null, mini 
 const sounds = (view, f, mini) => { const out = []; view.sounds(f, (n, ms, rate) => out.push([n, ms, rate]), f.kind === 'claim', mini, null); return out; };
 const count = (html, re) => (html.match(re) || []).length;
 
-test('hex: a button a cell over one drawing; the goal edges in their players\' colours with a chip of the mark on each', () => {
+test('hex: a button a cell over one drawing; the goal edges in their players\' colors with a chip of the mark on each', () => {
   const { mini } = play('hex', [['X', 5], ['O', 6]]);
   const html = draw(hex, mini);
   assert.equal(count(html, /<button class="hexc/g), 16); assert.equal(count(html, /<button class="hexc [XO]"[^>]* disabled/g), 2, 'a played cell takes no tap');

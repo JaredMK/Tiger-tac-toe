@@ -16,7 +16,7 @@ import { lateAt } from '../../ui/progress.js';
 import { markSvgG } from '../../ui/thumbs.js';
 import { render } from '../../ui/render.js';
 import { rep, repNote } from '../../ui/replay.js';
-import { drawTimeBar, outlined, runCanvas, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, outlined, runCanvas, runColors, runInputAt } from '../../ui/runner.js';
 import { FONT, backOut, banner, clamp01, dizzy, easeOut, hash, impact, jolt, puff, shadow, starPath } from '../../ui/runfx.js';
 import { cpuTurn } from '../../ui/turns.js';
 
@@ -26,8 +26,8 @@ import { cpuTurn } from '../../ui/turns.js';
 // a run: after a short moment the snake sets off to the right, snapping a cell a tick (no gliding between
 // cells); a swipe anywhere on the screen (or a tap: above or below it while it runs across, left or right
 // of it while it runs up or down; or the arrow keys) queues a turn for the next tick (two may wait: the
-// rules' queue, rules.js snakeQueue). Food eaten grows it: its own colour a point for the mover, the other
-// colour a point for the other player; the wall, a bomb or its own tail ends the run, as
+// rules' queue, rules.js snakeQueue). Food eaten grows it: its own color a point for the mover, the other
+// color a point for the other player; the wall, a bomb or its own tail ends the run, as
 // does the run's time cap or the turn's clock (the run ends as it stands); the end shows a moment, then
 // the run goes in as its log (rules.js: the turns at their ticks), which the server plays through again.
 // While it runs, the phone notes the run in chunks for the other side's replay (ui/replay.js, the move's
@@ -69,7 +69,7 @@ function queueTurn(fd, dir) {                                     // (the rules'
 // sounds (loud) and, for this phone's own run alone (own), its buzzes: the other side's run never buzzes this phone.
 function tickEvents(fd, sim, now, loud, own) {
   if (sim.turned && loud) SND.play('snkTurn');
-  if (sim.last === 'eat' || sim.last === 'gift') {                // its own colour: a point for the mover; the other colour: a point for the other player
+  if (sim.last === 'eat' || sim.last === 'gift') {                // its own color: a point for the mover; the other color: a point for the other player
     const [x, y] = sim.body[0], c = sim.ate.c;
     const [dx, dy] = DIRS[sim.dir], full = new Set(sim.body.map(([bx, by]) => by * sim.n + bx));
     const to = [[0, -1], [0, 1], [-1, 0], [1, 0]].find(([ux, uy]) => !(ux === dx && uy === dy) && x + ux >= 0 && y + uy >= 0 && x + ux < sim.n && y + uy < sim.n && !full.has((y + uy) * sim.n + x + ux)) || [0, -1];
@@ -245,7 +245,7 @@ function loop(now) {
     const txt = `${fmtN(v.sim.from + v.sim.got)} / ${fmtN(v.sim.goal)}`;
     if (hud.textContent !== txt) { hud.textContent = txt; if (!v.still && v.sim.k > 0 && !REDUCED && typeof hud.animate === 'function') hud.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 240, easing: 'cubic-bezier(.4, 0, .2, 1)' }); }   // (the count pops as a point lands, from the tick that scored it)
   }
-  const live2 = fd ? fd.sim : v.rr ? v.rr.sim : null;              // a run playing here (this phone's or a replay's): both totals as it goes (food of the other colour is the other player's)
+  const live2 = fd ? fd.sim : v.rr ? v.rr.sim : null;              // a run playing here (this phone's or a replay's): both totals as it goes (food of the other color is the other player's)
   if (live2) for (const p of ['X', 'O']) {
     const row = app.querySelector(`.snk-prog.${p} .rbar i`), at = p === live2.p ? live2.from + live2.got : live2.ofrom + live2.gave;
     if (!row) continue;
@@ -259,9 +259,9 @@ function loop(now) {
 // ---- the drawing ----
 // The garden from straight above, lit from the top left: a mown lawn of 11 by 11 cells (painted once into a layer:
 // the checks, tufts of grass, the wall's shade along the top and left) under a fence rail that holds the count and
-// the attempt's time bar, so neither ever lies over a food or a bomb. On it the food (a berry in its player's colour
-// with their mark; one put back pops in), the bombs, and the snake: an ink-outlined body in the player's colour,
-// banded, with a tapered tail and a head whose eyes follow the nearest food of its own colour. It stands exactly on
+// the attempt's time bar, so neither ever lies over a food or a bomb. On it the food (a berry in its player's color
+// with their mark; one put back pops in), the bombs, and the snake: an ink-outlined body in the player's color,
+// banded, with a tapered tail and a head whose eyes follow the nearest food of its own color. It stands exactly on
 // its cells as the last tick left it (no gliding between cells, as on the old phones): what moves between ticks is
 // only feel, never where anything is (the head's small pop at each tick, a lump going down the body a cell a tick
 // after a food, the food's bob). The effects of the moment: a food's burst and whose point it was, the star and the
@@ -315,7 +315,7 @@ function markOn(c, x, y, h, p, col, w) {
 export function draw(cv, v, now) {
   const { c, W, H } = runCanvas(cv);
   if (W < 2 || H < 2) return;
-  const P = runColours(), sim = v.sim, n = sim.n, k = Math.min(W / n, H / (n + SNKV.band)), S = n * k, ox = (W - S) / 2, oy = H - S;   // (the rail takes what the garden leaves at the top)
+  const P = runColors(), sim = v.sim, n = sim.n, k = Math.min(W / n, H / (n + SNKV.band)), S = n * k, ox = (W - S) / 2, oy = H - S;   // (the rail takes what the garden leaves at the top)
   const cx = x => ox + (x + 0.5) * k, cy = y => oy + (y + 0.5) * k, lw = f => Math.max(1.2, k * f);
   if (draft && v.sim === draft.sim) draft.geom = { ox, oy, k, W, H };
   const nt = notesOf(sim, now), fxs = v.fx || [], calm = v.still || REDUCED;
@@ -324,7 +324,7 @@ export function draw(cv, v, now) {
   c.save();
   if (dead && v.endAt) jolt(c, W, H, { crash: true }, { at: v.endAt }, now);   // a crash kicks the garden (the rail over it stays still)
   c.drawImage(lawnLayer(n, k, Math.min(2, window.devicePixelRatio || 1)), ox, oy, S, S);
-  // the food: a round berry in its player's colour with their mark on it and a leaf (a gentle bob while a run is on; one just put back pops in)
+  // the food: a round berry in its player's color with their mark on it and a leaf (a gentle bob while a run is on; one just put back pops in)
   sim.food.forEach((f, i) => {
     if (!f) return;
     const [fx, fy, fc] = f, born = nt.born.get(i), bk = born && !REDUCED ? clamp01((now - born) / SNKV.born) : 1, s = bk < 1 ? Math.max(0.05, backOut(bk)) : 1;
@@ -365,7 +365,7 @@ export function draw(cv, v, now) {
   c.save(); c.translate(k * 0.07, k * 0.11); c.globalAlpha = 0.17;   // its shadow on the lawn, down and to the right
   trace(L - 1); c.strokeStyle = P.ink; c.lineWidth = w + o; c.stroke();
   c.restore();
-  if (taper) { tail(); c.fillStyle = P.ink; c.fill(); c.lineWidth = o; c.strokeStyle = P.ink; c.stroke(); }   // the ink first, all of it; then the colour over it, so no outline crosses the body
+  if (taper) { tail(); c.fillStyle = P.ink; c.fill(); c.lineWidth = o; c.strokeStyle = P.ink; c.stroke(); }   // the ink first, all of it; then the color over it, so no outline crosses the body
   trace(bodyTo); c.strokeStyle = P.ink; c.lineWidth = w + o; c.stroke();
   c.fillStyle = P.ink; for (const i of lumps) { c.beginPath(); c.arc(path[i][0], path[i][1], w * SNKV.lump + o / 2, 0, Math.PI * 2); c.fill(); }
   if (taper) { tail(); c.fillStyle = col; c.fill(); }
@@ -378,7 +378,7 @@ export function draw(cv, v, now) {
     c.beginPath(); c.moveTo(path[i][0] + nx * h, path[i][1] + ny * h); c.lineTo(path[i][0] - nx * h, path[i][1] - ny * h); c.stroke();
   }
   c.globalAlpha = 1;
-  // the head: a little bigger, a small pop at every tick, its eyes on the nearest food of its own colour, the tongue out when one is close
+  // the head: a little bigger, a small pop at every tick, its eyes on the nearest food of its own color, the tongue out when one is close
   const ate = fxs.length && fxs[fxs.length - 1].kind === 'eat' ? clamp01(1 - (now - fxs[fxs.length - 1].at) / 220) : 0;
   const pop = calm || sim.end ? 0 : 1 - clamp01((now - nt.tickAt) / SNKV.pop), hr = w * 0.64 * (1 + 0.07 * pop + (REDUCED ? 0 : 0.16 * ate));
   let lx = dx, ly = dy;
@@ -434,7 +434,7 @@ export function draw(cv, v, now) {
     const t = (now - x.at) / MAX_FX_MS;
     if (t < 0 || t > 1) continue;
     const X = cx(x.x), Y = cy(x.y);
-    if (x.kind === 'eat') {                                         // juice flying, a ring, and the point with whose it is: "+1" in the mover's colour, or "+1" and the other player's mark in theirs
+    if (x.kind === 'eat') {                                         // juice flying, a ring, and the point with whose it is: "+1" in the mover's color, or "+1" and the other player's mark in theirs
       const fc = x.c === 'O' ? P.O : P.X, e = easeOut(t * 1.7);
       c.save();
       if (!REDUCED) for (let i = 0; i < 7; i++) { const a = i * 0.9 + x.x + x.y, r = k * (0.25 + 0.75 * e) * (0.8 + 0.4 * hash(i + x.x * 9)); c.globalAlpha = clamp01(1.5 - t * 2.4); c.beginPath(); c.arc(X + Math.cos(a) * r, Y + Math.sin(a) * r + k * 0.5 * t * t, k * 0.075 * (1 - t * 0.6), 0, Math.PI * 2); outlined(c, fc, P.ink, 1.2); }
@@ -456,7 +456,7 @@ export function draw(cv, v, now) {
       c.save(); c.globalAlpha = clamp01(1.2 - t * 1.8); c.beginPath(); c.arc(X, Y, k * (0.4 + 1.0 * e), 0, Math.PI * 2); outlined(c, P.stone, P.ink, 2); c.beginPath(); c.arc(X, Y, k * (0.2 + 0.6 * e), 0, Math.PI * 2); outlined(c, P.paper, P.ink, 1.5); c.restore();
       impact(c, X, Y, k * 1.05, { at: x.at }, now, P, P.paper);
       if (!REDUCED) for (let i = 0; i < 5; i++) { const a = i * 1.3 + 0.4, r = k * (0.3 + 0.9 * e); puff(c, X + Math.cos(a) * r, Y + Math.sin(a) * r * 0.7 - k * 0.9 * t, k * (0.22 + 0.25 * t), 0.5 * (1 - t), '70, 64, 66'); }
-    } else if (x.kind === 'win') {                                  // the target: stars out of the head, in gold and the winner's colour
+    } else if (x.kind === 'win') {                                  // the target: stars out of the head, in gold and the winner's color
       const fc = x.c === 'O' ? P.O : P.X, e = easeOut(t);
       c.save(); c.globalAlpha = clamp01(1.6 - t * 1.6); c.lineWidth = Math.max(1.5, k * 0.06); c.strokeStyle = P.ink;
       for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.4, r = k * (0.6 + (1.5 + (i % 3) * 0.5) * e); starPath(c, X + Math.cos(a) * r, Y + Math.sin(a) * r - k * 0.5 * e, k * (0.27 + 0.1 * (i % 2)), 5, a + t * 3); c.fillStyle = i % 2 ? P.paper : fc; c.fill(); c.stroke(); }
@@ -467,7 +467,7 @@ export function draw(cv, v, now) {
 }
 
 // ---- the square: both players' totals, the garden, a line of words, Start ----
-// A run can move both totals: the mover's by their own colour, the other player's by the other colour (s.ofrom -> s.oto).
+// A run can move both totals: the mover's by their own color, the other player's by the other color (s.ofrom -> s.oto).
 const rowSpan = (s, p) => (s.by === p ? [s.from, s.to] : [s.ofrom == null ? s.to : s.ofrom, s.oto == null ? s.to : s.oto]);
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const s = a && a.snake ? a.snake : null, T = snakeGoal(mini), l = mini.last, zoom = state.zoom;

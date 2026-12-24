@@ -37,7 +37,7 @@ const screen = (mini, flash, turn, owner) => V.screen({ owner: owner || null, mi
 const coins = html => [...html.matchAll(/<span class="(coin [^"]*)" style="([^"]*)"/g)].map(x => ({ cls: x[1].split(' '), st: x[2], }));
 const start = { type: 'coins', coins: ['O', 'X', '?', 'X', 'O'], last: null };
 
-test('at rest: every coin its drawn side, the coins the next flip turns ringed in the mover\'s colour', () => {
+test('at rest: every coin its drawn side, the coins the next flip turns ringed in the mover\'s color', () => {
   const m = clone(start); m.marks = { by: 'X', coins: [0, 2, 4] };
   const html = screen(m, null, 'X'), cs = coins(html);
   assert.deepEqual(cs.map(c => c.cls[1]), ['O', 'X', 'm', 'X', 'O']);

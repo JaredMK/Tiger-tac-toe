@@ -27,7 +27,7 @@ function roadTable(mini, a, o) {
   const other = p => (p === 'X' ? 'O' : 'X'), lead = (b, p) => b[p].len > b[other(p)].len;
   const winner = rd && o.fresh && a.winner ? a.winner : null, blocks = rd ? [rd.block].concat(rd.more || []).filter(k => k != null) : [];
   const runAt = runFrom(blocks.length);
-  // each player's longest road by their name, on the leader's colour (the move's change turning over as the road lands)
+  // each player's longest road by their name, on the leader's color (the move's change turning over as the road lands)
   const chip = (p, b, cls = '', st = '') => `<b class="rlen${lead(b, p) ? ' lead' : ''}${cls}"${st}>${b[p].len}</b>`;
   const tal = p => arcTally(p, o, `<span class="rtl" aria-label="longest road ${best[p].len}"><small>road</small><span class="rlenw">${rd && (was[p].len !== best[p].len || lead(was, p) !== lead(best, p)) ? chip(p, was, ' tu', ` style="--u:${ROAD_T.land}ms"`) + chip(p, best, ' tf', ` style="--f:${ROAD_T.land}ms"`) : chip(p, best)}</span></span>`);
   const line = (k, cls, extra = '', flip = false) => { const e = ROAD_SEGS[k].map(ROAD_PT), [p, q] = flip ? [e[1], e[0]] : e; return `<line class="${cls}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"${extra}/>`; };

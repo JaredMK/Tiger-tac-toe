@@ -1,7 +1,7 @@
 // Mystery Face uses separate question boards in v2. Each player asks one feature or guesses.
 // Only the server holds target indices. Saved v1 squares retain their original clue-based rules.
 // The legacy rules below describe the v1 board. All rules are pure and run on the server.
-// A board of faces (`faces[i]`: the kind of each of its features, e.g. [hat, eyes, mouth, colour, collar]), no two the
+// A board of faces (`faces[i]`: the kind of each of its features, e.g. [hat, eyes, mouth, color, collar]), no two the
 // same. Separate (the default): each player has a mystery face of their own among them (`tg.X`, `tg.O`: never the same
 // face; hidden, the server's alone online: `secret`/`hide`); a move guesses one face (its number) and the clue comes
 // back: for each feature, whether the mystery face has the same kind (`g[p]`: [{ f, m: [0/1 a feature] }]). The clues
@@ -11,12 +11,12 @@
 import { needRng, randInt, shuffle } from '../../core/random.js';
 import { tuneLive } from '../../core/tune.js';
 
-export const FACES = { names: ['hat', 'eyes', 'mouth', 'colour', 'collar'], flip: 240, mark: 170, hold: 520 };   // ms: the guessed face popping, each feature's mark after it, the clue on show
+export const FACES = { names: ['hat', 'eyes', 'mouth', 'color', 'collar'], flip: 240, mark: 170, hold: 520 };   // ms: the guessed face popping, each feature's mark after it, the clue on show
 export const FACE_TRAITS = [
   { key: 'hat', label: 'Hat', values: ['No hat', 'Cap', 'Top hat', 'Beanie'] },
   { key: 'glasses', label: 'Glasses', values: ['No glasses', 'Round', 'Square', 'Sunglasses'] },
-  { key: 'glassesColor', label: 'Glasses colour', values: ['No glasses', 'Black', 'Blue', 'Purple'] },
-  { key: 'skin', label: 'Skin colour', values: ['Pink', 'Blue', 'Green', 'Yellow'] },
+  { key: 'glassesColor', label: 'Glasses color', values: ['No glasses', 'Black', 'Blue', 'Purple'] },
+  { key: 'skin', label: 'Skin color', values: ['Pink', 'Blue', 'Green', 'Yellow'] },
   { key: 'hair', label: 'Hair', values: ['Short', 'Long', 'Curly', 'Bald'] },
   { key: 'mouth', label: 'Mouth', values: ['Smile', 'Straight', 'Open', 'Frown'] }
 ].map(t => ({ ...t, name: t.label }));
@@ -34,9 +34,9 @@ function pool() {
   if (facePool) return facePool;
   facePool = [];
   for (let hat = 0; hat < 4; hat++) for (let glasses = 0; glasses < 4; glasses++)
-    for (const colour of glasses ? [1, 2, 3] : [0])
+    for (const color of glasses ? [1, 2, 3] : [0])
       for (let skin = 0; skin < 4; skin++) for (let hair = 0; hair < 4; hair++) for (let mouth = 0; mouth < 4; mouth++)
-        facePool.push([hat, glasses, colour, skin, hair, mouth]);
+        facePool.push([hat, glasses, color, skin, hair, mouth]);
   return facePool;
 }
 export function create(type, rng) {

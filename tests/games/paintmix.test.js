@@ -26,21 +26,21 @@ test('paintmix: Admin only, skill, a race; its settings (the target, three bands
 });
 
 test('paintmix: the paints mix as paints do: orange, green, purple, brown; white tints, black shades; amounts in proportion alone', () => {
-  for (const k of R.PM_KEYS) assert.deepEqual(mix({ [k]: 1 }), R.PM_PAINT[k].c, `${k} alone is its own colour`);
+  for (const k of R.PM_KEYS) assert.deepEqual(mix({ [k]: 1 }), R.PM_PAINT[k].c, `${k} alone is its own color`);
   const [or, og, ob] = mix({ r: 1, y: 1 }); assert.ok(or > 200 && og > 50 && og < 140 && ob < 80, `red and yellow: orange (${[or, og, ob]})`);
   const [gr, gg, gb] = mix({ y: 1, b: 1 }); assert.ok(gg > gr + 20 && gg > gb + 40, `yellow and blue: green (${[gr, gg, gb]})`);
   const [pr, pg, pb] = mix({ r: 1, b: 1 }); assert.ok(pb > pg + 20 && pr > pg + 5, `red and blue: purple (${[pr, pg, pb]})`);
   const [br, bg, bb] = mix({ r: 1, y: 1, b: 1 }); assert.ok(br > bg && bg > bb && br < 140, `all three: brown (${[br, bg, bb]})`);
   const sum = c => c[0] + c[1] + c[2];
   for (const k of ['r', 'y', 'b']) { assert.ok(sum(mix({ [k]: 1, w: 1 })) > sum(mix({ [k]: 1 })), 'white tints'); assert.ok(sum(mix({ [k]: 1, k: 1 })) < sum(mix({ [k]: 1 })), 'black shades'); assert.ok(sum(mix({ [k]: 1, w: 2 })) > sum(mix({ [k]: 1, w: 1 }))); }
-  assert.deepEqual(mix({ r: 2, b: 2, w: 2 }), mix({ r: 1, b: 1, w: 1 }), 'the same proportions, the same colour');
+  assert.deepEqual(mix({ r: 2, b: 2, w: 2 }), mix({ r: 1, b: 1, w: 1 }), 'the same proportions, the same color');
   for (const m of R.paintAll(6)) for (const v of R.paintMix(m)) assert.ok(Number.isInteger(v) && v >= 0 && v <= 255);
   assert.equal(R.paintAll(6).length, 461); assert.equal(R.paintAll(8).length, 1286);
   assert.equal(R.paintMatch([10, 20, 30], [10, 20, 30]), 100); assert.equal(R.paintMatch([0, 0, 0], [255, 255, 255]), 0);
-  assert.ok(R.paintMatch(mix({ r: 3, y: 1 }), mix({ r: 2, y: 1 })) > R.paintMatch(mix({ r: 3, y: 1 }), mix({ b: 1 })), 'nearer colours match better');
+  assert.ok(R.paintMatch(mix({ r: 3, y: 1 }), mix({ r: 2, y: 1 })) > R.paintMatch(mix({ r: 3, y: 1 }), mix({ b: 1 })), 'nearer colors match better');
 });
 
-test('paintmix: a target comes from the square\'s public seed, the player and the round: as hard for both, never the same colour, always a mix that can be made', () => {
+test('paintmix: a target comes from the square\'s public seed, the player and the round: as hard for both, never the same color, always a mix that can be made', () => {
   for (const [diff, squirts] of [[1, 6], [2, 6], [3, 6], [3, 4], [2, 8], [1, 4]]) {
     E.setTune('paintmix', { diff, squirts });
     try {
@@ -110,7 +110,7 @@ test('paintmix: equal turns: the first to the target waits for one answer; more 
   r = E.applyMove(m, 'O', recipeFor(m, 'O', 1), E.makeRng('x')); assert.deepEqual([r.outcome, r.note, m.final], ['win', 'won', null]);
 });
 
-test('paintmix: the record and the flash: nothing hidden, the whole mix on the move (the recipe, both colours, the match, the points)', () => {
+test('paintmix: the record and the flash: nothing hidden, the whole mix on the move (the recipe, both colors, the match, the points)', () => {
   const st = E.newMatch(E.makeRng('i'), { games: ['paintmix'] }), p = st.turn, mini = st.squares[4].mini;
   assert.deepEqual(JSON.parse(JSON.stringify(E.publicMini(mini))).seed, mini.seed);
   const rec = recipeFor(mini, p, 2);

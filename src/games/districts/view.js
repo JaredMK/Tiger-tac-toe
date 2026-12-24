@@ -5,7 +5,7 @@ import { N, esc, isYou, mv, state, waitLine } from '../../ui/app.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 
-// Districts: the map's regions on a sheet, each shaded in its leader's colour (darker and sealed with a heavy outline
+// Districts: the map's regions on a sheet, each shaded in its leader's color (darker and sealed with a heavy outline
 // once locked: the spots left cannot change its leader), and its spots; a spot on a border counts for every region it
 // touches. Each region carries a small plate at a free place in it (distLabels): X's pieces touching it against
 // O's, and a padlock once it is locked. A tap on an empty spot is the move: the piece drops onto its spot (land), the

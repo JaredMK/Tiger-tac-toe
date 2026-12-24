@@ -11,7 +11,7 @@ const bank = n => ({ questions: Array.from({ length: n }, (_, i) => ({ id: 'q' +
 test.before(() => E.setTriviaBank(bank(40)));
 
 /* ===================================== Odd One Out ===================================== */
-test('odd one out: exactly one tile differs, in lightness (and a touch in hue), by the admin\'s difference for its level (ΔE 2000, the same on every colour); 3x3, then 4x4, then 5x5, smaller each time; a wrong tap shows the odd one; three finds win', () => {
+test('odd one out: exactly one tile differs, in lightness (and a touch in hue), by the admin\'s difference for its level (ΔE 2000, the same on every color); 3x3, then 4x4, then 5x5, smaller each time; a wrong tap shows the odd one; three finds win', () => {
   const m = E.newMini('oddone', lcg(61));
   for (const p of ['X', 'O']) {
     const g = m.grid[p];

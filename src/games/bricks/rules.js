@@ -1,5 +1,5 @@
 // Brick Break: the rules (pure: no page, no clock; the server runs the same code).
-// The target-brick race (v 2, November 2026): each player has `targets` bricks of their own colour somewhere in the wall,
+// The target-brick race (v 2, November 2026): each player has `targets` bricks of their own color somewhere in the wall,
 // never in the row nearest the paddle, and wins by breaking all of THEIR OWN before the other player's are all broken.
 // Two modes (the `boards` setting): SHARED, one wall for both (mini.wall.S) holding both players' targets, where any
 // plain brick is broken by either ball and stays broken for both, but a target breaks only for its owner's ball: the

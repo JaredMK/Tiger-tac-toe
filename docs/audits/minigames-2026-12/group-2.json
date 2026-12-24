@@ -44,7 +44,7 @@
   },
   {
     "id": "oddone",
-    "summary": "The colour puzzle works locally, but a public board and device-only reveal timer weaken fairness online. Keep the timed experience and make the server own its start.",
+    "summary": "The color puzzle works locally, but a public board and device-only reveal timer weaken fairness online. Keep the timed experience and make the server own its start.",
     "verdict": "fix",
     "verified": [
       "The local online-record fixture carried both unrevealed grids. The saved position field was absent, as the current test requires.",
@@ -56,7 +56,7 @@
         "priority": "high",
         "kind": "validation",
         "title": "Reveal and the five-second limit are local only",
-        "problem": "The online record carries the complete tile colours for both sides before Reveal. The reveal timestamp lives on one phone. A pick can be accepted without a server start or a matching answer window, so a resumed Daily turn on another device cannot reliably enforce the original clock.",
+        "problem": "The online record carries the complete tile colors for both sides before Reveal. The reveal timestamp lives on one phone. A pick can be accepted without a server start or a matching answer window, so a resumed Daily turn on another device cannot reliably enforce the original clock.",
         "recommendation": "Issue the grid to the mover on a recorded Reveal. Persist its expiry, bind it to the active turn, and publish the completed grid with the replay. Evaluate eligibility for competitive matchmaking until the timer is enforced.",
         "evidence": [
           "src/games/oddone/rules.js:68",
@@ -382,7 +382,7 @@
         "priority": "medium",
         "kind": "clarity",
         "title": "Explain which seat to leave open",
-        "problem": "The text mentions the next customer but omits their random choice among empty seats of their colour. Sitting on the matching seat can remove the very chance to score. The miniature highlights matches while the open board uses seat colour and the customer name.",
+        "problem": "The text mentions the next customer but omits their random choice among empty seats of their color. Sitting on the matching seat can remove the very chance to score. The miniature highlights matches while the open board uses seat color and the customer name.",
         "recommendation": "Tell players to leave a matching seat opposite them. Explain that the guest picks any matching vacancy and a pair closes an empty table. Reuse the miniature’s outline on matching seats, distinguishing them from legal player taps.",
         "evidence": [
           "src/games/seating/meta.js:7",
@@ -392,7 +392,7 @@
           "src/games/seating/view.js:67"
         ],
         "confidence": "confirmed",
-        "verification": "Source comparison. With one matching seat left, test choosing it versus sitting opposite. Repeat with a match opposite the opponent, multiple matches and eight colours on a small phone.",
+        "verification": "Source comparison. With one matching seat left, test choosing it versus sitting opposite. Repeat with a match opposite the opponent, multiple matches and eight colors on a small phone.",
         "needsDecision": false
       }
     ]

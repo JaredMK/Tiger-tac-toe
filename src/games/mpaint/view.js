@@ -1,5 +1,5 @@
 // Maze Paint: the screen, the miniature, the move's words and sounds, and this phone's rolls.
-// The maze is a chunky grid: ink walls, a cream floor, the paint in the players' colours (a cell painted over is dry
+// The maze is a chunky grid: ink walls, a cream floor, the paint in the players' colors (a cell painted over is dry
 // and carries a dot: it stays). A roll is a swipe anywhere on the game (its longer way decides: up, right, down or
 // left), an arrow key, or one of the four arrow buttons under the maze (an arrow whose way is walled is greyed); the
 // roll is the move itself, so there is no draft and nothing is sent but the way. A move plays from the move, for

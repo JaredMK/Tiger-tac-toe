@@ -40,7 +40,7 @@ export function renderHeader() {
   // nothing moves, and always fully lit.
   const rc = rx.card && !menuOpen ? rx.card : null;              // (not over the in-game menu)
   const rbub = `<span class="rbub${rc ? ` on rx-${rc.side}${rc.text ? ' txt' : ''}` : ''}"${rc ? fxAttr(rc.at, 'rt') : ''} aria-live="polite">${rc ? esc(rc.e) : ''}</span>`;   // straight out of the sender's character: a child of the top bar, so the greyed side never dims it
-  const me = !sc ? mySide() : null;                              // whose side this phone plays: its half of the VS bar in its colour, the other greyed (December 2026)
+  const me = !sc ? mySide() : null;                              // whose side this phone plays: its half of the VS bar in its color, the other greyed (December 2026)
   const mt = myTurnNow();                                         // your turn come round: your character pops (ui/fx.js myTurnNow), once
   const side = p => `<div class="tside ${p}${p === t ? ' on' : ''}${mt && mt.me === p && mt.loud ? ' mypop' : ''}"><span class="tg">${mt && mt.me === p && mt.loud ? toon(p).replace('<svg ', `<svg${fxAttr(mt.at)} `) : toon(p)}</span>${quickOpp(p) ? `<b class="nm nmlink"><span class="nmt">${N(p)}</span>${isPro(sideUid(p)) ? PRO_STAR : ''}<i class="nmgo" aria-hidden="true">›</i></b>` : `<b class="nm"><span class="nmt">${N(p)}</span>${isPro(sideUid(p)) ? PRO_STAR : ''}</b>`}${pclk(p)}${quickOpp(p) ? `<button class="tsopen" data-act="qp-open" data-side="${p}" aria-label="${esc(quickOpp(p).name)}'s profile"></button>` : ''}</div>`;
   return `<header class="hdr t-${t}${me ? ` me me-${me}` : ''}${clock || ml ? ' has-clock' : ''}${ml ? ' mclock' : ''}">

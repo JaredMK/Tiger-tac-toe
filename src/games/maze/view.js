@@ -1,28 +1,28 @@
 // Maze Runner: the screen, the miniature, the move's words and sounds.
 // The maze is a canvas the size of its box: fog over every cell no runner has passed, a paper floor and inked walls
 // where one has, the flag in its corner (on show from the start: the runners know where they are heading), the door
-// in the opposite corner, the runners as discs in their colours. Over it, an arrow button on each cell the mover's
+// in the opposite corner, the runners as discs in their colors. Over it, an arrow button on each cell the mover's
 // runner can dash towards (placed by the frame loop, where the camera has them). A dash plays cell by cell
 // (MAZE.step each), the fog lifting as the runner passes; a dead end bumps it (a burst), the flag waves.
 // The camera (MAZEV): a maze whose cells would come out under MAZEV.min px in its box is not shrunk: the box shows a
 // window of it at that size, following the runner (eased, a touch wider while it dashes), never past the maze's edge,
 // with a pointer at the box's edge towards the flag while the flag is out of sight. A maze that fits is shown whole.
 // Separate mazes: the big one is the mover's, and each tally carries a little map of its player's maze as far as they
-// have seen it; shared: one maze, both runners; one runner: one maze, the runner drawn in the colour of whoever moves it.
+// have seen it; shared: one maze, both runners; one runner: one maze, the runner drawn in the color of whoever moves it.
 // The win (the dash that reaches the flag): a beat on the flag, then the camera draws back to the whole maze as the fog
 // lifts off it in a ripple out from the flag (a ring running ahead of it, each cell fading in: the rules' `rev`, the cells
 // still in fog), then the winner's runner does its victory dance on the flag (two hops with its arms pumping, a spin, a
 // pose on a burst with sparkles: MAZE.dance), and stands there arms up from then on (a finished square's review shows the
 // maze whole with the winner on the flag). All of it timed from the move (rules.js MAZE, mazeRevealAt, mazeDanceAt).
 // Energy (November 2026, a square with a `cap`): a meter under the maze, its own row (none at all for a square with no
-// limit, so nothing shifts within a square): a bolt and a pip a square in the colour of the player on the move, each
+// limit, so nothing shifts within a square): a bolt and a pip a square in the color of the player on the move, each
 // pip emptying as the runner steps into a square (timed from the move), live and in replays; out of it, the meter
 // shakes, the runner sags and puffs on the cell where it stopped, and "Out of energy!" fills the result line (MAZE.tired).
 import { DIRS, MAZE, mazeDanceAt, mazeGeo, mazeLeft, mazeRevealAt, mazeSeen, mazeStep, mazeWays } from './rules.js';
 import { N, REDUCED, mv } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
-import { runColours } from '../../ui/runner.js';
+import { runColors } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { tok } from '../../ui/tok.js';
 
@@ -98,7 +98,7 @@ export function heldSub(mini, turn, f, a) { return f ? '' : `<b class="${turn}">
 // ---- the drawing ----
 const go = stage('canvas.mzcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, who } = src, G = mazeGeo(mini), w = G.w, P = runColours();
+  const { mini, a, who } = src, G = mazeGeo(mini), w = G.w, P = runColors();
   const seen = mazeSeen(mini, who), s = a ? a.mz : null, at = s ? fxAt('move', a) : null, t = s ? (at == null ? Infinity : now - at) : 0;
   const k = s ? Math.max(0, Math.min(s.path.length, t / MAZE.step)) : 0, hid = new Set(s ? s.fresh.filter(cc => s.path.indexOf(cc) + 1 > k + 0.4) : []);
   // the win: time since the dash landed on the flag (tw), the reveal's ripple (each fogged cell's moment, by its distance
@@ -218,7 +218,7 @@ function puffs(c, cx, cy, r, q, P) {
 const seg = (d, a, b) => Math.max(0, Math.min(1, (d - a) / (b - a)));
 // The winner's victory dance, `d` ms into it (Infinity: its pose, kept): two hops (a squash, up with the arms pumping, a
 // squash on landing), a spin (the disc turning on its upright axis), then the pose: a little jump to arms up on a burst
-// with sparkles. Drawn at the cell's middle (cx, cy) in cell size u, in the runner's colour, a size that reads on a whole
+// with sparkles. Drawn at the cell's middle (cx, cy) in cell size u, in the runner's color, a size that reads on a whole
 // maze however small its cells (it grows as it starts: the star of the moment), kept inside the box W by H with room
 // for its hops and its arms (the flag is in a corner).
 function dancer(c, W, H, cx0, cy0, u0, p, P, d) {
@@ -247,7 +247,7 @@ function dancer(c, W, H, cx0, cy0, u0, p, P, d) {
     c.restore();
   }
   const col = p === 'O' ? P.O : P.X, bx = cx, by = cy + y, cs = Math.cos(turn);
-  // the arms: from the disc's sides, up and out as `arm` rises (1: straight up in a V), a hand in the runner's colour
+  // the arms: from the disc's sides, up and out as `arm` rises (1: straight up in a V), a hand in the runner's color
   for (const side of [-1, 1]) {
     const an = -Math.PI / 2 + side * (0.35 + (1 - arm) * 1.5), sx0 = bx + side * r * 0.82 * Math.abs(cs || 0.0001), sy0 = by - r * 0.1, L = r * 1.15;
     const hx = sx0 + Math.cos(an) * L, hy = sy0 + Math.sin(an) * L;

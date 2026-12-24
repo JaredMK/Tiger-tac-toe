@@ -36,7 +36,7 @@ function play(mini, p, ...top) {
 const screen = (mini, flash, turn, o = {}) => V.screen({ owner: null, mini }, flash, o.d || null, mini, !!o.view, !!flash || !!o.view, flash, null, false, () => -1, false, turn, '');
 const count = (html, re) => (html.match(re) || []).length;
 
-test('a fresh table: an empty slot on each side\'s mat, a deck each, the Flip button in the mover\'s colour, empty pips; nothing of the decks', () => {
+test('a fresh table: an empty slot on each side\'s mat, a deck each, the Flip button in the mover\'s color, empty pips; nothing of the decks', () => {
   const m = E.newMini('war', E.makeRng('w-ui'));
   const html = screen(m, null, 'X');
   assert.equal(count(html, /class="wrc wrempty"/g), 2);
@@ -126,13 +126,13 @@ test('an opponent\'s replay shows the opponent\'s cards and verdict, never the v
   assert.match(html, /Dealer's round/); assert.match(html, /class="g-war pc-O"/); assert.match(html, /class="wrlab wrwho O"/);
 });
 
-test('the miniature: the last flip\'s two cards face to face (the player\'s ringed in their colour) and the pips; the same from the hidden square', () => {
+test('the miniature: the last flip\'s two cards face to face (the player\'s ringed in their color) and the pips; the same from the hidden square', () => {
   const m0 = E.newMini('war', E.makeRng('w-ui5'));
   const fresh = V.miniature(m0, false);
   assert.equal(count(fresh, /tcd cdb/g), 2, 'two backs before any flip'); assert.match(fresh, /class="twar"/);
   const x = play(m0, 'X', 'QD', 'QC', ...DOWN, '9S', '5H');
   const html = V.miniature(x.mini, false);
-  assert.match(html, /<i class="tcd X suS"><b>9<\/b>/); assert.match(html, /<i class="tcd red suH"><b>5<\/b>/);   // (su<S|H|D|C>: the four-colour deck)
+  assert.match(html, /<i class="tcd X suS"><b>9<\/b>/); assert.match(html, /<i class="tcd red suH"><b>5<\/b>/);   // (su<S|H|D|C>: the four-color deck)
   assert.doesNotMatch(html, /<b>Q<\/b>/, 'the last pair alone');
   assert.equal(count(html, /<i class=" on">/g), 2);
   const hidden = clone(x.mini); hideMini(hidden, 0, state);

@@ -3,9 +3,9 @@ import { randInt } from '../../core/random.js';
 import { other } from '../../core/util.js';
 import { seatCfg, seatCustomer, seatEnd, seatFree, seatMate, seatMoves, seatNext, seatScore, seatWaiting } from './rules.js';
 
-// What a seat is worth now: the next customer's colour is known, so for each seat the computer could take, the chance
+// What a seat is worth now: the next customer's color is known, so for each seat the computer could take, the chance
 // that customer sits across from it (+1) less the chance they sit across from the other side's waiting seat (-1), every
-// empty seat of their colour as likely. (A waiting seat's later chances do not depend on its colour: a customer's colour
+// empty seat of their color as likely. (A waiting seat's later chances do not depend on its color: a customer's color
 // is drawn from the empty seats, so each empty seat is as likely as any to be the one taken, 1 in the seats left.)
 export function seatNow(pm, me, i) {
   const o = other(me), who = pm.who, c = pm.next;
@@ -19,7 +19,7 @@ export function seatNow(pm, me, i) {
   }
   return n ? (mine - theirs) / n : 0;
 }
-// Seats alike for the choice: the same colour and the same colour across (one of each kind is weighed for all).
+// Seats alike for the choice: the same color and the same color across (one of each kind is weighed for all).
 const kindOf = (pm, i) => pm.color[i] * 16 + pm.color[seatMate(i)];
 // Normal: the seat worth most now (between equals, at random).
 export function seatPick(pm, me, rng) {
@@ -28,12 +28,12 @@ export function seatPick(pm, me, rng) {
   for (const i of ms) { const v = seatNow(pm, me, i); if (v > bv + 1e-9) { bv = v; best = [i]; } else if (Math.abs(v - bv) <= 1e-9) best.push(i); }
   return { move: best[randInt(rng, best.length)], v: bv };
 }
-// Hard: two plies weighed exactly (nothing hidden is used: the colours and seats are all public, the customers' choices
-// and the next colour taken at their odds). For each kind of seat: every seat the customer could take, then every colour
+// Hard: two plies weighed exactly (nothing hidden is used: the colors and seats are all public, the customers' choices
+// and the next color taken at their odds). For each kind of seat: every seat the customer could take, then every color
 // the next customer could be, then the other side's best seat by Normal's measure (its chance of scoring now, less the
 // chance it hands the computer one); the position then valued by the score and the seats left waiting, each worth its
 // chance of a customer before the end (about the customers still to come over the empty seats, the same for every seat
-// whatever its colour).
+// whatever its color).
 export const SEAT_AI = { wait: 1 };
 function waitWorth(who) {
   const empty = who.filter(w => !w).length, free = seatFree(who).length;
@@ -49,7 +49,7 @@ function hard2(pm, me, i) {
     const end = seatEnd(w, sc);
     if (end) { total += end.winner === me ? 4 : end.winner === 'draw' ? 0 : -4; continue; }
     const k = waitWorth(w), base = (sc[me] - sc[o]) + k * (seatWaiting(w, me) - seatWaiting(w, o));
-    // the next colour, each empty seat as likely; the other side's reply: its best seat now
+    // the next color, each empty seat as likely; the other side's reply: its best seat now
     const empty = w.map((x, z) => (x ? -1 : z)).filter(z => z >= 0), byColor = {};
     for (const z of empty) byColor[color[z]] = (byColor[color[z]] || 0) + 1;
     let reply = 0;
@@ -90,7 +90,7 @@ export function best(pm, me, rng, style, ctx) {
   const b = lvl === 'hard' ? seatHard(pm, me, rng) : seatPick(pm, me, rng);
   return { move: b.move, q: seatWinNow(pm, me, b.move) };
 }
-// q: the chance this move ends the square in me's favour (each seat of the customer's colour as likely; the next draw
+// q: the chance this move ends the square in me's favour (each seat of the customer's color as likely; the next draw
 // changes nothing of the end).
 export function seatWinNow(pm, me, i) {
   const who = pm.who.slice(); who[i] = me;

@@ -1,8 +1,8 @@
 // Wall Race: the screen, the miniature, the move's words and sounds.
-// The board is a grid of squares with a gap between them for the walls. X's far side is the top (a band in X's colour
+// The board is a grid of squares with a gap between them for the walls. X's far side is the top (a band in X's color
 // there), O's the bottom. On your turn the squares your pawn can step to carry a dot (a button each), and, while you
 // have walls, every gap between two squares is a button. A wall is a draft (December 2026, Jared: one tap placed it, at
-// a place hard to foresee): a tap on a gap shows the wall it would make as a ghost in the mover's colour, two squares long
+// a place hard to foresee): a tap on a gap shows the wall it would make as a ghost in the mover's color, two squares long
 // over that gap and the next one along (back the other way where that will not fit); a tap on the same gap again, or
 // Slide, moves it to the other wall covering that gap; Cancel drops it; Place wall sends it. A step is a draft too
 // (December 2026, Jared: confirm as in Hex): a tap on a dotted square shows the pawn there as a ghost, a tap on it again
@@ -99,9 +99,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 }
 // Both players started with the same stock. Placed walls stay on the board and leave empty slots in the side racks.
 function wallRack(p, left, stock) {
-  const colour = p === 'X' ? 'var(--x)' : 'var(--o)', step = Math.min(9, 42 / stock);
-  const rack = Array.from({ length: stock }, (_, i) => `<rect x="-5.3" y="${(8 + i * step).toFixed(1)}" width="10.6" height="5.5" rx="1.5" fill="${i < left ? colour : 'none'}" opacity="${i < left ? 1 : 0.35}"/>`).join('');
-  return `<g transform="translate(${p === 'X' ? -8 : 68} ${((52 - step * stock) / 2).toFixed(1)})" stroke="var(--ink)" stroke-width="1.25"><g stroke="${colour}">${markSvgG(p, 3.6)}</g>${rack}</g>`;
+  const color = p === 'X' ? 'var(--x)' : 'var(--o)', step = Math.min(9, 42 / stock);
+  const rack = Array.from({ length: stock }, (_, i) => `<rect x="-5.3" y="${(8 + i * step).toFixed(1)}" width="10.6" height="5.5" rx="1.5" fill="${i < left ? color : 'none'}" opacity="${i < left ? 1 : 0.35}"/>`).join('');
+  return `<g transform="translate(${p === 'X' ? -8 : 68} ${((52 - step * stock) / 2).toFixed(1)})" stroke="var(--ink)" stroke-width="1.25"><g stroke="${color}">${markSvgG(p, 3.6)}</g>${rack}</g>`;
 }
 export function miniature(mini, final) {
   const n = mini.n, u = 60 / n; let out = `<rect class="twlb" x="1" y="1" width="58" height="58" rx="5"/><rect class="twlx" x="3" y="3" width="54" height="${(u * 0.3).toFixed(1)}"/><rect class="twlo" x="3" y="${(57 - u * 0.3).toFixed(1)}" width="54" height="${(u * 0.3).toFixed(1)}"/>`;

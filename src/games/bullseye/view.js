@@ -12,7 +12,7 @@ import { fx, fxAt } from '../../ui/fx.js';
 import { pressTime } from '../../ui/press.js';
 import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { mixCol, runCanvas, runColours } from '../../ui/runner.js';
+import { mixCol, runCanvas, runColors } from '../../ui/runner.js';
 
 // Bullseye (the dartboard on its wall, drawn on a canvas: rules.js bullsGeom, the wall face on, the floor under it,
 // the dart in the hand at this end, big and near; the aim is two taps again, November 2026): a vertical line sweeps
@@ -25,7 +25,7 @@ import { mixCol, runCanvas, runColours } from '../../ui/runner.js';
 // shrinking as it goes away towards the wall and turning to point at it, its shadow on the wall closing in and
 // darkening as it nears; it sticks with a thunk and quivers, a ring bursting from where it hit (a bullseye: a gold
 // star burst, the bull flashing), and the thrower's points count on at that moment. Every dart thrown stays where
-// it landed, its flights in its player's colour. Someone else's throw shows their two taps first (bullsPre: their
+// it landed, its flights in its player's color. Someone else's throw shows their two taps first (bullsPre: their
 // lines sweep from the edges and stop where they stopped, bullsAim, the button reading Stop then Throw!).
 // Online, this phone's own dart leaves the hand at once and drifts out along its aim until the server's record
 // lands (where it lands is known: the lines' crossing; the points are the server's); the flight goes on from
@@ -169,9 +169,9 @@ function launchPos(l, dt) {
 }
 const dartLen = w => LEN / (1 + DEPTH * w);                      // its length as drawn (wall units) at that depth
 // A dart: its tip at (X, Y) pixels, pointing along dir, L pixels long: the point, the barrel, the shaft and the flights
-// in its player's colour. shade: a flat shadow of it instead.
+// in its player's color. shade: a flat shadow of it instead.
 function drawDart(c, X, Y, dir, L, col, ink, shade, alpha, Pal) {
-  Pal = Pal || runColours();
+  Pal = Pal || runColors();
   c.save();
   c.translate(X, Y); c.rotate(Math.atan2(-dir[1], -dir[0]) - Math.PI / 2);   // (its own y runs from the tip back to the flights)
   if (alpha != null) c.globalAlpha = alpha;
@@ -198,7 +198,7 @@ function drawDart(c, X, Y, dir, L, col, ink, shade, alpha, Pal) {
 // The wall, the floor under it and the board with its three rings (cfg: their radii).
 function drawScene(c, G, cfg, Pal, glow) {
   const X = x => G.ox + x * G.k, Y = y => G.oy + y * G.k, k = G.k, fy = Y(BULLS.wall);
-  c.fillStyle = Pal.wall; c.fillRect(0, 0, G.W, fy);                                       // the wall: one flat colour (the art tokens)
+  c.fillStyle = Pal.wall; c.fillRect(0, 0, G.W, fy);                                       // the wall: one flat color (the art tokens)
   c.fillStyle = Pal.wood; c.fillRect(0, fy, G.W, G.H - fy);                                  // the floor: boards running away to the wall, drawn as lines
   c.strokeStyle = Pal.wood2; c.lineWidth = Math.max(1.5, 0.5 * k);
   for (let i = -9; i <= 9; i++) { c.beginPath(); c.moveTo(X(50 + i * 9), fy); c.lineTo(X(50 + i * 17), G.H + 2); c.stroke(); }
@@ -235,7 +235,7 @@ function drawBurst(c, G, g, u, Pal) {
   c.restore();
 }
 // The two aiming lines on the wall (ln: x, y wall fractions, null: not yet; setX, setY: stopped; col: the thrower's
-// colour; al: its opacity): a sweeping one solid, a stopped one dashed, a ring where they cross.
+// color; al: its opacity): a sweeping one solid, a stopped one dashed, a ring where they cross.
 function drawLines(c, G, ln, col, Pal, al) {
   const k = G.k, X = x => G.ox + x * k, Y = y => G.oy + y * k, wx = ln.x == null ? null : X(ln.x * BULLS.w), wy = ln.y == null ? null : Y(ln.y * BULLS.wall), top = Y(0), bot = Y(BULLS.wall), left = X(0), right = X(BULLS.w);
   const line = (x0, y0, x1, y1, set) => {
@@ -266,7 +266,7 @@ function drawLines(c, G, ln, col, Pal, al) {
 }
 // One frame of the wall as it is now (from the last render's state and the move's clock); true when another is wanted.
 function bullsFrame(c, G, now) {
-  const Pal = runColours(), mini = src.mini, f = src.f, g = f ? f.bull : null, col = { X: Pal.X, O: Pal.O }, cfg = cfgOf(mini), k = G.k;
+  const Pal = runColors(), mini = src.mini, f = src.f, g = f ? f.bull : null, col = { X: Pal.X, O: Pal.O }, cfg = cfgOf(mini), k = G.k;
   const at = f ? fxAt('move', f) : null, t = at == null ? null : now - at, pre = f ? bullsPre(f) : 0, P = g ? bullsPlan(pre) : null;
   const X = x => G.ox + x * k, Y = y => G.oy + y * k;
   let more = false, fly = null, flyBy = null;
@@ -340,7 +340,7 @@ export function bullsPaint(now) {
 
 // ---- the miniature ----
 // The board itself, small (its surround, the two rings, the bullseye), with the darts in it as dots in their
-// players' colours, and beside it each player's points (the goal in the label: a "/7" beside them would be too small).
+// players' colors, and beside it each player's points (the goal in the label: a "/7" beside them would be too small).
 export function miniature(mini, final) {
   const c = cfgOf(mini), pts = mini.pts || { X: 0, O: 0 }, goal = tune(mini).goal, s = 24 / c.board;
   const dots = dartsOf(mini).filter(([, x, y]) => Math.hypot(x - AT[0], y - AT[1]) <= c.board * 1.25).map(([p, x, y]) => `<circle class="tbd ${p}" cx="${(30 + (x - AT[0]) * s).toFixed(1)}" cy="${(30 + (y - AT[1]) * s).toFixed(1)}" r="3.4"/>`).join('');

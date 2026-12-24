@@ -12,18 +12,18 @@ const seq = list => { let i = 0; return () => list[i++ % list.length]; };   // a
 const pick = (m, k) => seq([(k + 0.5) / m.balls.length]);                   // the draw that takes the k-th gumball out
 const where = (m, c) => m.balls.indexOf(c);
 
-test('gumball: Admin only, luck, one shared machine, 1.44.0; 20 gumballs in 4 colours; its settings', () => {
+test('gumball: Admin only, luck, one shared machine, 1.44.0; 20 gumballs in 4 colors; its settings', () => {
   assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'luck', '1.44.0', false, false, 'shared', 2]);
   assert.deepEqual(M.AI_LEVELS, { miss: { easy: 60 } });
   assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.44.0') >= 0); assert.ok(E.TYPES.includes('gumball') && E.TEST_TYPES.includes('gumball')); assert.ok(!E.FIND_MATCH_HOLD.includes('gumball'));
   assert.deepEqual(M.TUNE.map(f => [f.k, f.def]), [['balls', 20], ['colors', 4], ['goal', 2], ['again', 'off']]);
-  assert.deepEqual(R.GUM_COLORS, ['pink', 'blue', 'green', 'purple', 'white'], 'candy colours: never the players\' red or yellow');
+  assert.deepEqual(R.GUM_COLORS, ['pink', 'blue', 'green', 'purple', 'white'], 'candy colors: never the players\' red or yellow');
   const m = mini();
   assert.deepEqual([m.balls.length, m.pal.length, m.got, m.fills, m.last], [20, 4, { X: 0, O: 0 }, 1, null]);
   assert.deepEqual(R.gumCfg(m), { n: 20, k: 4, goal: 2 });
   for (const [balls, colors] of [[12, 3], [16, 5], [24, 5]]) { const k = mini(1, { balls, colors }); assert.equal(k.balls.length, balls); assert.equal(k.pal.length, colors); }
 });
-test('gumball: a fill is uneven on purpose (about 8/6/4/2), every colour of the mix in it, and differs square to square', () => {
+test('gumball: a fill is uneven on purpose (about 8/6/4/2), every color of the mix in it, and differs square to square', () => {
   const seen = new Set(), tops = [];
   for (let g = 0; g < 300; g++) {
     const m = mini(g), left = R.gumLeft(m), cnt = m.pal.map(c => left[c]).sort((a, b) => b - a);
@@ -50,11 +50,11 @@ test('gumball: a guess draws one gumball evenly from those left; right is a poin
   assert.deepEqual([m.last.by, m.last.guess, m.last.out, m.last.hit, m.last.from, m.last.to], ['O', wrong, out, false, 0, 0]);
   const counts = [0, 0, 0, 0, 0], rng = E.makeRng('even'), left = R.gumLeft(m);   // the draw is even over the gumballs left
   for (let i = 0; i < 6000; i++) { const k = clone(m); E.applyMove(k, 'X', k.balls[0], rng); counts[k.last.out]++; }
-  for (let c = 0; c < 5; c++) assert.ok(Math.abs(counts[c] / 6000 - left[c] / 18) < 0.03, `colour ${c}: ${counts[c]} of 6000, ${left[c]} of 18 left`);
+  for (let c = 0; c < 5; c++) assert.ok(Math.abs(counts[c] / 6000 - left[c] / 18) < 0.03, `color ${c}: ${counts[c]} of 6000, ${left[c]} of 18 left`);
   const edge = clone(m); E.applyMove(edge, 'X', edge.balls[0], seq([0.999999999]));
   assert.equal(edge.last.k, 17);
 });
-test('gumball: a guess that is no colour, or a colour with none left, is refused and changes nothing', () => {
+test('gumball: a guess that is no color, or a color with none left, is refused and changes nothing', () => {
   const m = mini(), was = clone(m), absent = [0, 1, 2, 3, 4].find(c => !m.pal.includes(c));
   for (const bad of ['pink', -1, 5, 1.5, null, undefined, {}, [], '0', { c: 1 }]) assert.deepEqual(E.applyMove(m, 'X', bad, E.makeRng('b')), { ok: false, reason: 'bad' }, String(bad));
   assert.deepEqual(E.applyMove(m, 'X', absent, E.makeRng('b')), { ok: false, reason: 'none' });
@@ -111,17 +111,17 @@ test('gumball: nothing is hidden (the gumball is drawn at the move); the flash c
   assert.equal(R.gumMs({ hit: false }), T.tray + T.shrug); assert.equal(R.gumMs({ hit: false, refill: true }), T.tray + Math.max(T.shrug, T.fill)); assert.equal(R.gumMs(null), 0);
   assert.ok(T.coin <= T.crank && T.crank < T.out && T.out < T.tray);
 });
-test('gumball: the computer: Normal and Hard guess the colour there is most of (a tie: either); Easy guesses any colour left more often than not; always legal', () => {
+test('gumball: the computer: Normal and Hard guess the color there is most of (a tie: either); Easy guesses any color left more often than not; always legal', () => {
   const m = mini(); m.balls = [0, 0, 0, 0, 0, 1, 1, 3, 3, 3]; m.pal = [0, 1, 3];
   for (const level of ['normal', 'hard']) for (let i = 0; i < 40; i++) assert.equal(E.localBest(E.publicMini(m, 'O'), 'O', E.makeRng('ai' + level + i), {}, { level, until: () => 5 }).move, 0);
   const tie = clone(m); tie.balls = [0, 0, 0, 3, 3, 3, 1]; const seen = new Set();
   for (let i = 0; i < 60; i++) seen.add(A.best(tie, 'X', E.makeRng('t' + i), {}, { level: 'normal' }).move);
   assert.deepEqual([...seen].sort(), [0, 3]);
   let off = 0; for (let i = 0; i < 400; i++) { const b = E.localBest(E.publicMini(m, 'X'), 'X', E.makeRng('easy' + i), {}, { level: 'easy', until: null }); assert.ok([0, 1, 3].includes(b.move)); assert.ok(E.applyMove(clone(m), 'X', b.move, E.makeRng('z')).ok); if (b.move !== 0) off++; }
-  assert.ok(off > 100 && off < 240, `Easy off the best colour ${off} of 400 (60% of its guesses any colour left)`);
+  assert.ok(off > 100 && off < 240, `Easy off the best color ${off} of 400 (60% of its guesses any color left)`);
   for (const level of ['easy', 'normal', 'hard']) for (let g = 0; g < 30; g++) { const k = mini(g, g % 2 ? { colors: 5, balls: 12 } : null); for (const p of ['X', 'O']) { const b = E.localBest(E.publicMini(k, p), p, E.makeRng('l' + g), {}, { level, until: () => 5 }); assert.ok(E.applyMove(clone(k), p, b.move, E.makeRng('z')).ok); assert.ok(b.q >= 0 && b.q <= 1); } }
 });
-test('gumball: the computer\'s figures: needs is the turns to its right guesses at the best colour\'s share, q the chance this guess takes the square', () => {
+test('gumball: the computer\'s figures: needs is the turns to its right guesses at the best color\'s share, q the chance this guess takes the square', () => {
   const m = mini(); m.balls = [0, 0, 0, 0, 0, 1, 1, 3, 3, 3];
   assert.equal(A.needs(m, 'X'), 4); assert.equal(A.best(m, 'X', E.makeRng('q')).q, 0);
   m.got.X = 1; assert.equal(A.needs(m, 'X'), 2); assert.equal(A.best(m, 'X', E.makeRng('q')).q, 0.5); assert.equal(A.needs(m, 'O'), 4);

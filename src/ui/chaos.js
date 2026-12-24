@@ -57,7 +57,7 @@ export function scWaiting() { const sc = live() && state.sc; return !!sc && !sta
 export const scHeld = () => { const sc = live() && state.sc; return !!sc && !!sc.online && !sc.recap && !state.winner && sc.deadline == null; };
 export function scRecapStage() { return live() && state.sc.recap && scUi.round === state.sc.recap.round ? scUi.stage : null; }
 // Both players moved in this square and the recap plays both moves together in it (Mini Golf's shots, Bump, Candy
-// Race, Sniff, ...): the opponent's side, so it is framed like any replay of theirs (banner, their colour, Skip); else null.
+// Race, Sniff, ...): the opponent's side, so it is framed like any replay of theirs (banner, their color, Skip); else null.
 export function scJointFrame() {
   const rc = live() && state.sc.recap;
   if (!rc || state.screen !== 'mini' || state.zoom == null || !['replay', 'resolve'].includes(scRecapStage())) return null;

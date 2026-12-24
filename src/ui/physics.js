@@ -21,7 +21,7 @@ import { scShown } from './chaos.js';
 import { arcTally, lateAt, pips } from './progress.js';
 import { render } from './render.js';
 import { repNote, repOn } from './replay.js';
-import { runCanvas, runColours } from './runner.js';
+import { runCanvas, runColors } from './runner.js';
 
 // Mini Golf, Pool and Bowling: the physics games. The table is drawn on a canvas. In Golf and Pool a shot
 // is a drag back from anywhere on the table (a slingshot: pull away from where the ball should go, further
@@ -184,7 +184,7 @@ function poolPop(ph, el) {
   return { s, label, done: t >= T };
 }
 function poolPopLabel(g, ph, a) {
-  const c = g.c, P = runColours(), S = PHYSICS.lib.POOL, [x, y] = ph.at, size = Math.max(12, S.ballR * g.k * 1.3);
+  const c = g.c, P = runColors(), S = PHYSICS.lib.POOL, [x, y] = ph.at, size = Math.max(12, S.ballR * g.k * 1.3);
   const up = y < S.h * 0.18, ty = g.Y(y) + (up ? 1 : -1) * (S.ballR * g.k + size * 0.9);   // above the ball (below it at the top rail)
   c.save(); c.globalAlpha = a; c.font = `${Math.max(14, size).toFixed(0)}px 'Luckiest Guy', 'Arial Black', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.lineWidth = Math.max(3, size / 5); c.strokeStyle = P.ink; c.lineJoin = 'round'; c.strokeText('+1 ball', g.X(x), ty);
@@ -193,7 +193,7 @@ function poolPopLabel(g, ph, a) {
 }
 // Super Chaos: a golf shot locked in, as a still arrow from the ball (its length the power).
 function drawLocked(g, from, shot) {
-  const c = g.c, P = runColours(), S = PHYS_S('golf'), X = g.X(from[0]), Y = g.Y(from[1]), len = (0.12 + 0.3 * shot.power) * S.h * g.k;
+  const c = g.c, P = runColors(), S = PHYS_S('golf'), X = g.X(from[0]), Y = g.Y(from[1]), len = (0.12 + 0.3 * shot.power) * S.h * g.k;
   const hx = X + Math.sin(shot.aim) * len, hy = Y - Math.cos(shot.aim) * len;
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';              // paper over ink, as every guide is
   c.lineWidth = 6; c.strokeStyle = P.ink; c.beginPath(); c.moveTo(X, Y); c.lineTo(hx, hy); c.stroke();
@@ -202,7 +202,7 @@ function drawLocked(g, from, shot) {
   c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx + Math.sin(shot.aim + 2.6) * 10, hy - Math.cos(shot.aim + 2.6) * 10); c.lineTo(hx + Math.sin(shot.aim - 2.6) * 10, hy - Math.cos(shot.aim - 2.6) * 10); c.closePath(); c.fillStyle = P.paper; c.fill(); c.lineWidth = 2; c.strokeStyle = P.ink; c.stroke();
   c.restore();
 }
-// ---- the drawing: bold ink outlines and flat colours, like the rest of the game ----
+// ---- the drawing: bold ink outlines and flat colors, like the rest of the game ----
 export function physBall(g, x, y, r, fill, label, ink) {
   const c = g.c, X = g.X(x), Y = g.Y(y), R = r * g.k;
   c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); c.lineWidth = Math.max(1.5, R * 0.2); c.strokeStyle = ink; c.stroke();
@@ -210,9 +210,9 @@ export function physBall(g, x, y, r, fill, label, ink) {
 }
 export function physSkull(g, x, y, r) {                                 // the black ball's mark: a little skull
   const c = g.c, X = g.X(x), Y = g.Y(y), R = r * g.k;
-  c.fillStyle = runColours().paper; c.beginPath(); c.arc(X, Y - R * 0.12, R * 0.42, 0, Math.PI * 2); c.fill();
+  c.fillStyle = runColors().paper; c.beginPath(); c.arc(X, Y - R * 0.12, R * 0.42, 0, Math.PI * 2); c.fill();
   c.fillRect(X - R * 0.26, Y + R * 0.1, R * 0.52, R * 0.3);
-  c.fillStyle = runColours().ink; c.beginPath(); c.arc(X - R * 0.16, Y - R * 0.16, R * 0.11, 0, Math.PI * 2); c.arc(X + R * 0.16, Y - R * 0.16, R * 0.11, 0, Math.PI * 2); c.fill();
+  c.fillStyle = runColors().ink; c.beginPath(); c.arc(X - R * 0.16, Y - R * 0.16, R * 0.11, 0, Math.PI * 2); c.arc(X + R * 0.16, Y - R * 0.16, R * 0.11, 0, Math.PI * 2); c.fill();
 }
 // The shot being lined up (Pool's cue or Mini Golf's putter drawn back with the pull, the sight line the other way,
 // the power meter at the side: each game's own drawing), or the ring that says letting go here plays nothing.
@@ -224,7 +224,7 @@ function drawAim(g, mini, pos, dr) {
   const X = g.X(from[0]), Y = g.Y(from[1]);
   if (dr.scene) { const r = c.canvas.getBoundingClientRect(); dr.ball = [r.left + X, r.top + Y]; }   // (where the ball is on the screen: a pull back to it is no shot)
   if (dr.scene && physCancel(dr, shot)) {                          // back at the ball, or hardly pulled: let go here and nothing is played (a ring says so)
-    const P = runColours();
+    const P = runColors();
     c.save(); c.beginPath(); c.arc(X, Y, dr.cancel || PHYS_CANCEL_PX, 0, Math.PI * 2);
     c.lineWidth = 5; c.strokeStyle = P.ink; c.stroke();              // (paper dashes on an ink ring: it reads on any cloth)
     c.setLineDash([4, 4]); c.lineWidth = 2.5; c.strokeStyle = P.paper; c.stroke(); c.restore();

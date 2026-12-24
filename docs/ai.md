@@ -93,8 +93,8 @@ change is possible or none was found.
 | Four in a Row | A threat-aware search (win in 1, loss in 2, forced replies, parity) with a 323-position book | Heuristic | 75.2% [71.6, 78.5] from random openings; about level on a long clock |
 | Hex | 5x5 solved, no swap rule (the book written under it keeps only its non-swap answers): a 190-position book into an exact search | Exact where winning | 57.4% [53.0, 61.7] from random openings |
 | Takeover | 5x5 solved (a 51-position book, then exact) | Exact in turn | 55.6% [52.5, 58.7] from random openings |
-| Flood | Every position solved over colour regions, including the pass where grabbing first loses | Exact in turn | 61.0% [57.9, 64.0] |
-| Seating | Reworked November 2026 (customers score the player they sit across from): Hard weighs two plies exactly, the customer's seat and the next colour at their odds, then the other side's best reply | Not solved | Level with Normal (49.7% in 3,000 squares, sides swapped); Normal beats Easy 65% |
+| Flood | Every position solved over color regions, including the pass where grabbing first loses | Exact in turn | 61.0% [57.9, 64.0] |
+| Seating | Reworked November 2026 (customers score the player they sit across from): Hard weighs two plies exactly, the customer's seat and the next color at their odds, then the other side's best reply | Not solved | Level with Normal (49.7% in 3,000 squares, sides swapped); Normal beats Easy 65% |
 | Roads | Every edge two moves deep, the best three a third; the last 6 edges solved | Heuristic above 6 edges | 56.1% [53.0, 59.1] |
 | Dominoes | A determinised search over the unseen tiles, the other hand constrained by what its draws and passes imply; never reads the other hand | Heuristic | 53.8% [52.2, 55.3] |
 | Districts | Exact from 10 empty spots; the first mover takes about 95% of decided squares | Exact late | 50.8% [47.7, 53.9] |

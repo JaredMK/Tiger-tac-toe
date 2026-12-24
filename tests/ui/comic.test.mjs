@@ -182,7 +182,7 @@ test('the remaining screens are Comic Chaos (calm); their dialogs and cards are 
   assert.match(settingsBody({ report: true, reportAct: 'pause-report' }), /class="setquiet" type="button" data-act="pause-report">Report a problem</);
   state.setup.vs = 'same';
   assert.match(renderSetup(), /<main class="scr setup cc calm sameset">/, 'Same phone (restored): its own calm screen');
-  assert.match(CSS, /\.cc \.sameset \.slot \.field input \{ background: transparent; \}/, 'Same phone: each player\'s box one solid colour, the name field included');
+  assert.match(CSS, /\.cc \.sameset \.slot \.field input \{ background: transparent; \}/, 'Same phone: each player\'s box one solid color, the name field included');
   const rule = sel => { const m = new RegExp(sel.replace(/[.()[\]]/g, '\\$&') + '[^{]*\\{([^}]*)\\}').exec(CSS); return m ? m[1] : ''; };
   assert.match(rule('.flash.pause .card, .excard'), /box-shadow: none/, 'a dialog\'s card: flat');
   assert.match(CSS, /\n\.cc \.pcard \{[^}]*box-shadow: none/, 'a stats card: flat');

@@ -1,6 +1,6 @@
 // Pool Soccer: the screen, the miniature, the move's words and sounds, and this phone's flick in the making.
 // The pitch is a canvas seen from above: mown stripes, chalk lines, a goal with its net at each end, chunky discs in
-// the players' colours carrying their drawn marks, a classic ball. This phone's player attacks up the screen (the
+// the players' colors carrying their drawn marks, a classic ball. This phone's player attacks up the screen (the
 // pitch is turned round for O: `flipped`), on one phone X does.
 // A flick is a pull-back, as a slingshot: press anywhere on the pitch (the nearest of the mover's discs is taken),
 // drag away from where the disc should go and let go. While pulling, the disc shows a band back to the finger's pull
@@ -19,7 +19,7 @@ import { blocked, mySide } from '../../net/room.js';
 import { N, app, state } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { ptsTally } from '../../ui/tok.js';
@@ -120,7 +120,7 @@ function net(c, u, P, X, Y, c2, top, bulge) {                       // a goal: i
   c.strokeStyle = P.ink; c.lineWidth = Math.max(1.6, u * 0.6); c.lineJoin = 'round'; c.beginPath(); c.moveTo(xa, yl); c.lineTo(xa, yl + d * 0.82); c.quadraticCurveTo((xa + xb) / 2, yl + d + b * 2, xb, yl + d * 0.82); c.lineTo(xb, yl); c.stroke();
   for (const px of [xa, xb]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(px, yl, PS.post * u, 0, 7); c.fill(); c.stroke(); }
 }
-function boards(c, u, P, X, Y, c2, top) {                           // a shut goal: hoarding across its mouth, flat and in no player's colour
+function boards(c, u, P, X, Y, c2, top) {                           // a shut goal: hoarding across its mouth, flat and in no player's color
   const half = c2.gw / 2, xa = Math.min(X(PS.w / 2 - half), X(PS.w / 2 + half)), w = c2.gw * u, yl = Y(top ? PS.h : 0), dir = Y(top ? PS.h + 1 : -1) > yl ? 1 : -1, h = 5 * u, y0 = dir > 0 ? yl : yl - h, st = w / 9;
   c.fillStyle = '#fff'; c.fillRect(xa, y0, w, h);
   c.save(); c.beginPath(); c.rect(xa, y0, w, h); c.clip(); c.fillStyle = P.ink;
@@ -130,7 +130,7 @@ function boards(c, u, P, X, Y, c2, top) {                           // a shut go
 }
 const go = stage('canvas.psccv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, by } = src, P = runColours(), u = W / VW, cfg = a && a.ps && a.ps.cfg ? Object.assign({}, psCfg(mini), a.ps.cfg) : psCfg(mini), f = flipped();
+  const { mini, a, by } = src, P = runColors(), u = W / VW, cfg = a && a.ps && a.ps.cfg ? Object.assign({}, psCfg(mini), a.ps.cfg) : psCfg(mini), f = flipped();
   const X = x => ((f ? PS.w - x : x) + PSV.padX) * u, Y = y => (PS.h + PSV.padY - (f ? PS.h - y : y)) * u;
   const s = a ? a.ps : null, t0 = s ? fxAt('move', a) : null, t = s ? (t0 == null ? Infinity : now - t0) : 0, run = s ? psPlay(mini, s) : null;
   const tEnd = s ? psMs(s) : 0, tg = s && s.goal ? t - tEnd : -1;
@@ -147,7 +147,7 @@ const go = stage('canvas.psccv', (c, W, H, now) => {
   c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(px0 + pw / 2, py0 + ph / 2, 0.9 * u, 0, 7); c.fill();
   const bw = (cfg.gw + 22) * u, bh = 20 * u;
   c.strokeRect(px0 + pw / 2 - bw / 2, py0, bw, bh); c.strokeRect(px0 + pw / 2 - bw / 2, py0 + ph - bh, bw, bh);
-  // the goal lines in the colour of the side defending them
+  // the goal lines in the color of the side defending them
   for (const top of [false, true]) {
     const yl = Y(top ? PS.h : 0), half = cfg.gw / 2;
     c.strokeStyle = top ? P.O : P.X; c.lineWidth = Math.max(2, 0.9 * u); c.beginPath(); c.moveTo(X(PS.w / 2 - half), yl); c.lineTo(X(PS.w / 2 + half), yl); c.stroke();

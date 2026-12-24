@@ -1,5 +1,5 @@
 // Merge Tiles: the screen, the miniature, the move's words and sounds, and this phone's swipe.
-// The board is an ink tray of n by n wells; a tile is a rounded block tinted by its value (cool colours of the game's
+// The board is an ink tray of n by n wells; a tile is a rounded block tinted by its value (cool colors of the game's
 // own, mint through teal and blue to plum: never a player's red or yellow), its number in Bangers. A swipe anywhere on
 // the board, or one of the four arrow buttons under it, is the move (the arrows are the move's controls: a replay
 // presses the one that was used). A move (rules.js MT), all from its flash: every tile slides from where it was
@@ -21,7 +21,7 @@ export const ownLine = true;
 const other = p => (p === 'X' ? 'O' : 'X');
 const DIR_NAME = { u: 'up', d: 'down', l: 'left', r: 'right' };
 const ARROW = { u: 'M12 19V6M6 11l6-6 6 6', d: 'M12 5v13M6 13l6 6 6-6', l: 'M19 12H6M11 6l-6 6 6 6', r: 'M5 12h13M13 6l6 6-6 6' };
-// A tile's tint: its step up the scale (2 is 1, 4 is 2 ... capped at the last colour).
+// A tile's tint: its step up the scale (2 is 1, 4 is 2 ... capped at the last color).
 export const mtStep = v => Math.max(1, Math.min(9, Math.round(Math.log2(Math.max(2, v)))));
 // ---- this phone's swipe: anywhere on a live board ----
 let drag = null, hooked = false;

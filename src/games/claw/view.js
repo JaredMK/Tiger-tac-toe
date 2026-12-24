@@ -8,7 +8,7 @@ import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { repNote } from '../../ui/replay.js';
-import { runCanvas, runColours } from '../../ui/runner.js';
+import { runCanvas, runColors } from '../../ui/runner.js';
 import { markSvgG } from '../../ui/thumbs.js';
 
 // Claw Machine (November 2026; one shared machine from v 2): the case both players play drawn on a canvas (its frame,
@@ -23,8 +23,8 @@ import { markSvgG } from '../../ui/thumbs.js';
 // prize rattles down the chute, drops out of the door in the machine's base and hops onto its winner's shelf there
 // (each player's prizes won, beside their mark: `got`); a slip drops it back part way, with a bounce; a miss rides
 // back to the chute empty. The moments are rules.js clawTimes (CLAWT); the machine itself is a kept layer (machineLayer).
-// A prize's colour: one of the shared tokens (styles.css :root), never a player's red or yellow. On the canvas from the
-// palette (ui/runner.js runColours), in the miniature as the token itself.
+// A prize's color: one of the shared tokens (styles.css :root), never a player's red or yellow. On the canvas from the
+// palette (ui/runner.js runColors), in the miniature as the token itself.
 export const PRIZE_TOK = ['green', 'sea', 'pink', 'purple', 'teal', 'stone'];
 const PRIZE_VAR = { green: '--green', sea: '--sea', pink: '--felt-pink', purple: '--purple', teal: '--felt-teal', stone: '--stone' };
 export const PRIZE_COL = PRIZE_TOK.map(k => `var(${PRIZE_VAR[k]})`);
@@ -69,7 +69,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 // The machine is a designed picture, lit from the top left: the cabinet (its head with a row of bulbs, the glass case,
 // the base with the prize door under the chute and a shelf for each player's prizes won), painted once into a layer
 // (machineLayer: per size and goal); over it each frame the prizes on the floor with their shadows, the claw on its
-// cable under its carriage (a lamp on it in the mover's colour), the prize it holds swaying as it is carried, and the
+// cable under its carriage (a lamp on it in the mover's color), the prize it holds swaying as it is carried, and the
 // glass's gleam in front of it all. Everything across the case keeps the rules' units (G.X: a prize's x and the claw's
 // are the very numbers the grab is worked out from); only the heights are the picture's own.
 function schedule() { if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }
@@ -83,7 +83,7 @@ function geom(W, H) {
 }
 const prizeH = k => CLAW_KINDS[k].w * (k === 'ball' ? 2 : k === 'box' ? 1.5 : 1.7);
 const lw = (s, k) => Math.max(1.5, s * k);
-// A prize about (0, 0), w and h in px (its half width and its height): flat colour, a bold outline, a shade on the
+// A prize about (0, 0), w and h in px (its half width and its height): flat color, a bold outline, a shade on the
 // side away from the light, a gleam towards it.
 function prizeArt(c, k, w, h, col, P, s) {
   c.lineWidth = lw(s, 0.5); c.strokeStyle = P.ink; c.fillStyle = col; c.lineJoin = 'round';
@@ -127,7 +127,7 @@ function drawPrize(c, G, p, px, py, P, o) {
   c.restore();
 }
 const shadow = (c, x, y, rx, ry, a) => { c.fillStyle = `rgba(22,18,16,${a})`; c.beginPath(); c.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, 7); c.fill(); };
-// A drawn X or O in its player's colour, outlined (a shelf's label).
+// A drawn X or O in its player's color, outlined (a shelf's label).
 function drawMark(c, p, x, y, r, P) {
   c.save(); c.lineCap = 'round';
   for (const [w, col] of [[r * 0.66, P.ink], [r * 0.36, p === 'X' ? P.X : P.O]]) {
@@ -144,7 +144,7 @@ function basePlan(G, goal) {
   const shelf = (p, i) => { const x = x0 + i * (w + gap), mk = Math.min(h * 0.4, 3.8), pitch = (w - 2 * mk - 3) / goal; return { p, x, y: y0, w, h, mk, pitch, k: z => Math.min(1, pitch * 0.94 / (2 * z.w), (h - 2) / (prizeH(z.k) + 2.6)), slot: n => ({ x: x + 2 * mk + 2.4 + pitch * (n + 0.5), y: y0 + h - 1.1 }) }; };
   return { door, X: shelf('X', 0), O: shelf('O', 1) };
 }
-// The machine's colours: the shared tokens (the art audit: flat, no gloss, no shaded sides), from the palette.
+// The machine's colors: the shared tokens (the art audit: flat, no gloss, no shaded sides), from the palette.
 const cab = P => ({ body: P.cabinet, glass: P.glass, floor: P.stone, lip: P.wood, metal: P.paper, metalD: P.stone, hole: P.ink });
 function chuteFront(c, G, P) {                                      // the chute's front panel (drawn again over a prize falling into it)
   const s = G.s, x = G.X(0.6), w = (CLAW.chute - 0.6) * s, y = G.Y(G.floor - 7.5), h = (G.gb - G.floor + 7.5) * s;
@@ -208,7 +208,7 @@ function drawClaw(c, G, x, y, shut, P, xc, col, held) {
   const cx = G.X(x), cy = G.Y(y), s = G.s, open = 4.6 * s, tight = (held ? clamp(held * 0.62, 1.8, 4) : 1.5) * s, sp = lerp(open, tight, shut), kx = G.X(xc == null ? x : xc), ry = G.Y(G.rail);
   const CAB = cab(P);
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-  // the carriage on the rail: its wheels, its lamp in the mover's colour
+  // the carriage on the rail: its wheels, its lamp in the mover's color
   c.fillStyle = CAB.metalD; c.strokeStyle = P.ink; c.lineWidth = lw(s, 0.5);
   for (const d of [-1, 1]) { c.beginPath(); c.arc(kx + d * 2.5 * s, ry - 1.5 * s, 1.1 * s, 0, 7); c.fill(); c.stroke(); }
   c.fillStyle = P.wood2; c.beginPath(); c.roundRect(kx - 4.2 * s, ry - 1.5 * s, 8.4 * s, 4.2 * s, 1.1 * s); c.fill(); c.stroke();
@@ -229,7 +229,7 @@ function drawClaw(c, G, x, y, shut, P, xc, col, held) {
 }
 function sparkles(c, x, y, u, s, n, R) {                             // a burst of little four-point stars, u 0..1 of its life
   if (u <= 0 || u >= 1) return;
-  c.save(); c.globalAlpha = 1 - u * u; c.fillStyle = runColours().gold; c.strokeStyle = 'rgba(22,18,16,.55)'; c.lineWidth = Math.max(0.8, s * 0.25);
+  c.save(); c.globalAlpha = 1 - u * u; c.fillStyle = runColors().gold; c.strokeStyle = 'rgba(22,18,16,.55)'; c.lineWidth = Math.max(0.8, s * 0.25);
   for (let i = 0; i < n; i++) {
     const an = -Math.PI / 2 + (i - (n - 1) / 2) * (Math.PI * 1.5 / n) + (i % 2) * 0.2, d = R * (0.35 + 0.65 * (1 - (1 - u) * (1 - u))), px = x + Math.cos(an) * d, py = y + Math.sin(an) * d - R * 0.1 * u, r = s * (i % 2 ? 1.3 : 1.9) * (1 - u * 0.5);
     c.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * 0.38 : r, a2 = k * Math.PI / 4 + u * 2; if (k) c.lineTo(px + Math.cos(a2) * rr, py + Math.sin(a2) * rr); else c.moveTo(px + Math.cos(a2) * rr, py + Math.sin(a2) * rr); }
@@ -245,7 +245,7 @@ function dust(c, x, y, u, s) {                                        // a littl
 }
 const easeIn = u => u * u, easeOut = u => 1 - (1 - u) * (1 - u), unit = (t, a, b) => clamp((t - a) / Math.max(1, b - a), 0, 1);
 function frame(c, G, W, H, now) {
-  const P = runColours(), sc = src, mini = sc.mini, f = sc.f, cs = clawCase(mini), cfg = clawCfg(mini), goal = cfg.goal, s = G.s, X = G.X, Y = G.Y;
+  const P = runColors(), sc = src, mini = sc.mini, f = sc.f, cs = clawCase(mini), cfg = clawCfg(mini), goal = cfg.goal, s = G.s, X = G.X, Y = G.Y;
   c.clearRect(0, 0, W, H);
   const lay = machineLayer(c, G, P, goal);
   if (lay) c.drawImage(lay, 0, 0, W, H); else paintMachine(c, G, P, goal);
@@ -388,7 +388,7 @@ export const replay = { synth: () => [] };
 // chute) over each player's mark and a pip for every prize of the goal (a picture: no figures) ----
 export function miniature(mini, final) {
   const goal = clawCfg(mini).goal, k = 0.86, ox = 7, fl = 33, n1 = v => v.toFixed(1);
-  const pz = z => {                                                // a prize on the floor: a ball, a box, a star or a plush, in its colour
+  const pz = z => {                                                // a prize on the floor: a ball, a box, a star or a plush, in its color
     const x = ox + z.x * k, w = z.w * k * 1.12, col = PRIZE_COL[z.c % PRIZE_COL.length];
     if (z.k === 'box') return `<rect x="${n1(x - w)}" y="${n1(fl - w * 1.5)}" width="${n1(2 * w)}" height="${n1(w * 1.5)}" fill="${col}"/>`;
     if (z.k === 'ball') return `<circle cx="${n1(x)}" cy="${n1(fl - w)}" r="${n1(w)}" fill="${col}"/>`;

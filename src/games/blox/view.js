@@ -1,6 +1,6 @@
 // Blocks: the screen, the miniature, the move's words and sounds, and this phone's shape in hand.
 // The shared board is a 9 by 9 or 6 by 6 grid in nine boxes, as on a number puzzle: the blocks it was dealt with are
-// plain stone, every block a player laid is in that player's colour. Under it the turn's three shapes (a shape with no
+// plain stone, every block a player laid is in that player's color. Under it the turn's three shapes (a shape with no
 // room anywhere is greyed) and Place. The mover taps a shape to pick it up and taps or drags on the board to put its
 // ghost where they want it (the marked, filled block is the anchor; the ghost keeps inside the board; over taken cells it is hatched and cannot be placed; the
 // rows, columns and boxes it would clear light up); only Place is the move (`{ k, r, c }`), so trying places costs
@@ -112,7 +112,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const ctl = `<div class="bxctl" style="--k:${offer.length}">${tray}<button class="big ${turn} bxgo" data-act="bx-go"${mine && gh && gh.ok ? '' : ' disabled'}>Place</button></div>`;
   return `<div class="g-bx pc-${by}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="bxwrap"><div class="bxgrid${mine ? ' live' : ''}${s ? ' play' : ''}" style="--pl:${BLOX.place}ms;--cl:${BLOX.clear}ms"${mine ? '' : ` role="img" aria-label="The board: ${mini.cells.filter(Boolean).length} of ${B9 * B9} cells filled"`}>${boxes}</div></div>${line}${ctl}</div>`;
 }
-// The miniature: the board as tinted cells (stone for the dealt blocks, each player's own in their colour) in its nine boxes, beside each player's clears as pips.
+// The miniature: the board as tinted cells (stone for the dealt blocks, each player's own in their color) in its nine boxes, beside each player's clears as pips.
 export function miniature(mini, final) {
   const c = bloxCfg(mini), B9 = c.n, u = 4.6, gap = 0.9, at = i => 1.6 + i * u + Math.floor(i / c.box) * gap;
   let cells = '';

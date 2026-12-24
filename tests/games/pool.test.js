@@ -36,7 +36,7 @@ test('pool: the fixed layout; a pocketed ball is gone; own ball down means anoth
   const r4 = E.applyMove(scratch, 'X', { aim: -Math.PI / 2, power: 0.5 });
   assert.deepEqual([r4.outcome, r4.note], ['continue', 'scratch']); assert.deepEqual(scratch.balls.cue, P.POOL.start.cue); assert.ok(!scratch.down.cue);
   assert.ok(scratch.last.scratch);
-  // a scratch with nothing pocketed: a new extra ball in the shooter's colour, on a free spot; nothing for the other side
+  // a scratch with nothing pocketed: a new extra ball in the shooter's color, on a free spot; nothing for the other side
   assert.deepEqual([scratch.last.back, scratch.last.added], ['x4', true]); assert.deepEqual(E.poolIds(scratch), ['cue', 'x1', 'x2', 'x3', 'x4', 'o1', 'o2', 'o3', 'black']); assert.deepEqual(scratch.pocketed, { X: 0, O: 0 });
   assert.equal(E.poolLeft('X', scratch), 4); assert.equal(E.poolLeft('O', scratch), 3);
   // a second scratch in a row (the cue ball sent into the pocket again): another, x5; O's scratch adds an o4

@@ -5,7 +5,7 @@ import { goAgain, tune, tuneLive } from '../../core/tune.js';
 // ---------- Coin Pusher (November 2026; reworked the same month: a live machine and a dropper to time; one shared machine from v 3) ----------
 // ONE MACHINE FOR BOTH (v 3, November 2026): the shelf (`mini.coins`, an array) and the pusher are both players'. Each coin
 // knows whose it is (`[x, y, star, owner]`: owner 0 the machine's own neutral coins, 1 X's, 2 O's): a player's dropped
-// coins are in their colour and score for them whenever they go over the front edge, on anyone's turn; the machine's own
+// coins are in their color and score for them whenever they go over the front edge, on anyone's turn; the machine's own
 // coins score for the player whose move pushed them off. Both totals can change on any move (`last.pts` the mover's,
 // `last.opp` the other's). The end: the first total to reach `target` wins at once (December 2026). A square dealt before
 // (v 2: a machine each) takes the mover's machine as the shared one, every coin on it neutral, at its next move (pushUp).

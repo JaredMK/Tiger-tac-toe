@@ -11,7 +11,7 @@ const grid = n => (n === 5 ? '' : ` style="grid-template-columns:repeat(${n},1fr
 export function takeRing(i, n) { const r = Math.floor(i / n), c = i % n, out = []; if (r > 0) out.push(i - n); if (c < n - 1) out.push(i + 1); if (r < n - 1) out.push(i + n); if (c > 0) out.push(i - 1); return out; }
 // The cells a move turned (taken empty, or turned over from the other player), in that order.
 export const takeWave = (tk, n) => takeRing(tk.at, n).filter(k => tk.took.includes(k) || tk.flipped.includes(k));
-const flipAt = k => T.place + k * T.step;                           // the k-th cell's turn begins (its colour changes half way through)
+const flipAt = k => T.place + k * T.step;                           // the k-th cell's turn begins (its color changes half way through)
 const endAt = T.place + 3 * T.step + T.flip;                        // the ripple over: a full board's payoff begins
 // A cell's mark, drawn (Four in a Row's discs carry the same ones): white strokes for X, an ink ring for O.
 const mark = p => `<svg class="tkm ${p}" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20 20)">${markSvgG(p, p === 'X' ? 7 : 9)}</g></svg>`;   // (the shared drawn mark, ui/thumbs.js)
@@ -50,7 +50,7 @@ function takeTable(mini, a, o) {
     : `<p class="arcnote">${o.view || !o.locked ? '' : waitLine(turn)}</p>`;
   return `<div class="g-arc g-tk t${turn}${o.locked ? '' : ' open'}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="takeover"><div class="tkgrid"${grid(n)}>${cells}</div>${bar}${res}</div></div>`;
 }
-// The board in small with each player's cells in their colour, and under it the bar of who holds how much.
+// The board in small with each player's cells in their color, and under it the bar of who holds how much.
 export function miniature(mini, final) {
   const total = mini.cells.length, pct = p => (100 * takeCount(mini.cells, p) / total).toFixed(1);
   return `<div class="ttk"><div class="tg gtk"${grid(takeSide(mini.cells))}>${mini.cells.map(c => `<i class="${c || ''}"></i>`).join('')}</div><div class="ttkbar" aria-hidden="true"><i class="X" style="width:${pct('X')}%"></i><i class="O" style="width:${pct('O')}%"></i></div></div>`;

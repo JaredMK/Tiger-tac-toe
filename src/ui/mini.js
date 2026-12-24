@@ -18,7 +18,7 @@ import { scJointFrame, scWaiting } from './chaos.js';
 import { waitBand } from './board.js';
 import { qBtn } from './explainer.js';
 import { fingPinned } from './finger.js';
-import { animMs, fxAt, fxAttr, myColourNow } from './fx.js';
+import { animMs, fxAt, fxAttr, myColorNow } from './fx.js';
 import { rep, repActive, repSkipBtn } from './replay.js';
 import { isRace, raceFlashHide, raceView } from '../core/race.js';
 // A move's flash as this phone may see it: another side's move in a race square is redacted (core/race.js raceFlashHide).
@@ -66,14 +66,14 @@ export function renderMini(sq, review, popup, duo) {
       sub = `${summary(d)} · ${next}`;
     }
   }
-  const repl = !popup && !review && !view && rep && rep.sq === state.zoom && (rep.by === 'X' || rep.by === 'O') ? rep.by : null;   // someone else's move replaying here (Classic): framed in their colour, a REPLAY tag in the title (December 2026)
+  const repl = !popup && !review && !view && rep && rep.sq === state.zoom && (rep.by === 'X' || rep.by === 'O') ? rep.by : null;   // someone else's move replaying here (Classic): framed in their color, a REPLAY tag in the title (December 2026)
   if (repl) sub = `<span class="repltag ${repl}">${REPLAY_ICON}Replay</span>${sub && !/Waiting for/.test(sub) ? ' ' + sub : ''}`;   // (whose move it is: the turn bubble over it says so)
   const back = popup ? `<span class="back rtag ${turn}" aria-hidden="true">${REPLAY_ICON}</span>`
     : review ? `<button class="back" data-act="${reviewCtx.mback}" aria-label="Back to the final board">${boardBack()}</button>`
     : `<button class="back${state.practice || (!f && !d && ((mini.type === 'trivia' && lockMine()) || attPinned() || fingPinned() || (FINGER_TYPES.includes(mini.type) && lockMine()))) ? ' gone' : ''}" data-act="back" aria-label="Back to the board"${f || d || lockMine() || cpuTurn() || pinned() || repActive() ? ' disabled' : ''}>${boardBack()}</button>`;
   const wb = state.sc && !popup && !review && !view && !f && !d ? waitBand(null) : { on: false, html: '' };   // Super Chaos: waiting in the square (a shot or a spin locked in), the board's own band over the game
-  const mine = !popup && !review && !view && !repl ? myColourNow(true) : null;   // your turn: the game's page framed in your colour
-  const banner = popup ? `<div class="repban ${turn}" role="status">${REPLAY_ICON}<span>${joint ? 'Both moves' : `<b>${N(turn)}</b>'s move`} — replay</span></div>` : '';   // Super Chaos's replay: whose move it is, in their colour, on the pop-up's edge (the whole pop-up: a tap skips to its end)
+  const mine = !popup && !review && !view && !repl ? myColorNow(true) : null;   // your turn: the game's page framed in your color
+  const banner = popup ? `<div class="repban ${turn}" role="status">${REPLAY_ICON}<span>${joint ? 'Both moves' : `<b>${N(turn)}</b>'s move`} — replay</span></div>` : '';   // Super Chaos's replay: whose move it is, in their color, on the pop-up's edge (the whole pop-up: a tap skips to its end)
   return `<main class="scr mini${popup ? ` screplay rep-${turn}` : ''}${repl ? ` repl rep-${repl}` : ''}"${popup ? ` role="dialog" aria-label="${esc(playerName(state, turn))}'s move — replay"` : ''}>${popup ? banner : duo ? '' : netBar()}
     <div class="bar${view && sq.owner ? ' won won-' + sq.owner : ''}" role="${view ? 'status' : 'presentation'}">${back}
       <div class="ttl" style="--n:${info.name.replace(/&\w+;/g, '&').length}"><b>${info.name}</b><small${view ? ' class="won"' : ''}>${sub}</small></div>${qBtn(mini.type)}</div>

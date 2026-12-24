@@ -1,11 +1,11 @@
 'use strict';
 // Simulations: Seating (reworked November 2026). Slow, so never part of npm test:
 // npm run sim -- seating
-// The settings (meta.js TUNE) were picked here: 15 tables, 4 colours. Normal against Normal over 3,000 squares: the winner
+// The settings (meta.js TUNE) were picked here: 15 tables, 4 colors. Normal against Normal over 3,000 squares: the winner
 // takes about 5.0 moves, the first mover wins about 57% of decided squares; Hard against Hard about 58%. An even count of
 // tables ties about half the squares (every customer either scores, closes an empty table or leaves, so with nobody
 // leaving the points add up to the tables' parity): the tables are odd. Tried: 11 tables 3.7 moves, 13: 4.3-4.5,
-// 17: 5.6-5.7; 2 to 8 colours barely move it (more colours, a few more points). Skill: Normal beats Easy about 65% with
+// 17: 5.6-5.7; 2 to 8 colors barely move it (more colors, a few more points). Skill: Normal beats Easy about 65% with
 // sides swapped; Hard (a two-ply look-ahead) is level with Normal (about 50%): the next customer is the one thing to
 // read, and Normal reads it.
 const test = require('node:test');

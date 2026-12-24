@@ -20,7 +20,7 @@ export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 export const AI_LEVELS = { miss: { easy: 70, normal: 30 } };
 export const TUNE = [
   { k: 'faces', label: 'Faces on the board', def: 16, min: 9, max: 20, step: 1, group: 'Board' },
-  { k: 'traits', label: 'Features (hat, eyes, mouth, colour, collar)', def: 5, min: 3, max: 5, step: 1, group: 'Legacy squares' },
+  { k: 'traits', label: 'Features (hat, eyes, mouth, color, collar)', def: 5, min: 3, max: 5, step: 1, group: 'Legacy squares' },
   { k: 'vals', label: 'Kinds of each old feature', def: 3, min: 2, max: 4, step: 1, group: 'Legacy squares' },
   { k: 'clue', label: 'Clue (which: a tick or cross on each feature; one: one feature in common; count: how many match)', def: 'which', opts: ['which', 'one', 'count'], group: 'Legacy squares' },
   { k: 'boards', label: 'Mystery faces (separate: one each; shared: one for both)', def: 'separate', opts: ['separate', 'shared'], group: 'Legacy squares' },

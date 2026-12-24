@@ -39,9 +39,9 @@ export const scarecrow = (n, fresh) => `<svg class="hsc" viewBox="0 0 120 130" r
 const patOf = (mini, p) => { const part = hangPart(mini, p); return part && Array.isArray(part.pattern) ? part.pattern : blankPart(mini).pattern; };
 // The miniature: the word's blanks with the letters found so far, and under it the scarecrow as far as it is drawn
 // beside the last five wrong letters crossed out (all of them in the label), each letter as large as the board's other text. A race: each player's word as
-// blanks, the ones they have revealed filled in their colour (letters against length), side by side.
+// blanks, the ones they have revealed filled in their color (letters against length), side by side.
 const TICK = '<svg class="hgk" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.4l2 2L8 2.8"/></svg>';
-// The race miniature: a row each, X over O, each word on one line of blanks, filled in its player's colour as revealed.
+// The race miniature: a row each, X over O, each word on one line of blanks, filled in its player's color as revealed.
 export function miniature(mini, final) {
   if (mini.race) {
     const n = hangLen(mini) || 5;
@@ -56,7 +56,7 @@ export function miniature(mini, final) {
 }
 // A word's tiles: each letter shown where `shown(ch, i)` says (its own pattern, or the word in a finished square), the
 // letter just played turning in; `muted(i)`: a letter shown only because the square is over (never found).
-// by(ch): who found the letter (its blank's line takes their colour); win: the word was just completed (its letters hop along it).
+// by(ch): who found the letter (its blank's line takes their color); win: the word was just completed (its letters hop along it).
 function tiles(len, shown, justL, muted, by, win) {
   let kk = 0;
   return Array.from({ length: len }, (_, i) => {
@@ -66,10 +66,10 @@ function tiles(len, shown, justL, muted, by, win) {
 }
 const SIDE = p => (p === 'X' || p === 'O' ? p : '');
 const byOf = letters => { const m = {}; for (const x of letters) if (x.hit && SIDE(x.by)) m[x.l] = x.by; return ch => m[ch] || null; };
-// The wrong letters, each a struck chip in its guesser's colour, the newest dropping onto the end of the row.
+// The wrong letters, each a struck chip in its guesser's color, the newest dropping onto the end of the row.
 const wrongList = (letters, justL) => letters.filter(x => !x.hit).map(x => `<i class="hx${SIDE(x.by) ? ' b' + x.by : ''}${x.l === justL ? ' new' : ''}">${esc(x.l)}</i>`).join('');
 const missRow = (letters, justL) => { const w = letters.filter(x => !x.hit); return `<div class="hmiss"${w.length ? ` aria-label="Wrong letters: ${esc(w.map(x => x.l).join(', '))}"` : ''}>${w.length ? wrongList(letters, justL) : '<span class="hnone">No wrong letters yet</span>'}</div>`; };
-// A key once played: right or wrong, in its guesser's colour, the one just missed shaking.
+// A key once played: right or wrong, in its guesser's color, the one just missed shaking.
 const keyCls = (letters, justL) => { const got = {}; for (const x of letters) got[x.l] = (x.hit ? 'hit' : 'miss') + (SIDE(x.by) ? ' b' + x.by : ''); return k => (got[k] || '') + (k === justL && got[k] && got[k].startsWith('miss') ? ' shake' : ''); };
 const nWrong = letters => letters.filter(x => !x.hit).length;
 const missed = (letters, justL) => !!justL && letters.some(x => x.l === justL && !x.hit);

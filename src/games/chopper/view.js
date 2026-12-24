@@ -3,17 +3,17 @@ import { runWalls } from '../shared/runner.js';
 import { CHOP } from './rules.js';
 import { state } from '../../ui/app.js';
 import { clamp01, distSign, endK, finishFlag, hash, hitNow, impact, puff } from '../../ui/runfx.js';
-import { mixCol, outlined, rr, runColours, runTable } from '../../ui/runner.js';
+import { mixCol, outlined, rr, runColors, runTable } from '../../ui/runner.js';
 export { runnerMiniature as miniature } from '../../ui/runner.js';
 export { runnerMoveText as moveText } from '../../ui/runner.js';
 export { runnerSounds as sounds } from '../../ui/runner.js';
 
 // Chopper: the cave from the side, its rock above and below (closing in from the edges in the grace
 // stretch; lit along its edge by the chopper's lamp), the blocks, a sign every 100 m, and the chopper (in
-// the player's colour): rotor turning, tilted with the climb, its wash under it while it climbs; a burst,
+// the player's color): rotor turning, tilted with the climb, its wash under it while it climbs; a burst,
 // a spin and smoke when it crashes.
 export function drawCave(c, W, H, sim, rd, now) {
-  const P = runColours(), S = Math.min(W / 20, H / CHOP.h), Sx = S / CHOP.k, oy = (H - CHOP.h * S) / 2;   // (along the cave, Chopper's metres: CHOP.k to a metre on the screen)
+  const P = runColors(), S = Math.min(W / 20, H / CHOP.h), Sx = S / CHOP.k, oy = (H - CHOP.h * S) / 2;   // (along the cave, Chopper's metres: CHOP.k to a metre on the screen)
   const bx = W * 0.25, toX = m => bx + (m - sim.d) * Sx, toY = y => oy + (CHOP.h - y) * S, cy = toY(sim.y);
   const rock = mixCol(P.wood2, P.ink, 0.18);                                   // the cave, in the wood and stone tokens: flat
   c.fillStyle = mixCol(P.stone, P.paper, 0.45); c.fillRect(-8, -8, W + 16, H + 16);

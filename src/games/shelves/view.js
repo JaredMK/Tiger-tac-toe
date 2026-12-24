@@ -39,7 +39,7 @@ function shelfTable(mini, a, o) {
     : `<p class="arcnote">${o.view ? '' : o.locked ? waitLine(turn) : ''}</p>`;
   return `<div class="g-arc g-shf t${turn}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="shelves" style="--n:${nS}"><div class="shcase">${rows}</div>${res}</div></div>`;
 }
-// The miniature: the bookcase in small, each block in its colour, and at each shelf's end who is on it (a dot each).
+// The miniature: the bookcase in small, each block in its color, and at each shelf's end who is on it (a dot each).
 export function miniature(mini, final) {
   const per = shelfCfg(mini).per, nS = mini.cells.length / per, row = r => mini.cells.slice(r * per, r * per + per);
   return `<div class="tshelf" aria-label="Shelves: X on ${shelfOn(mini.cells, 'X', per)}, O on ${shelfOn(mini.cells, 'O', per)} of ${nS}">${Array.from({ length: nS }, (_, r) => `<span style="grid-template-columns:repeat(${per},1fr) auto auto">${row(r).map(w => `<i class="${w || ''}"></i>`).join('')}${['X', 'O'].map(p => `<u class="${row(r).includes(p) ? p : ''}"></u>`).join('')}</span>`).join('')}</div>`;

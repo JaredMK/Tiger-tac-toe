@@ -46,7 +46,7 @@ function turn(st, i, m, rng) {
 const mini = (type, rng) => L.newMini(type, rng || lcg(11));
 
 // ================================== Candy race ==================================
-test('candy: twelve random colours with the same colour never within two spaces of itself', () => {
+test('candy: twelve random colors with the same color never within two spaces of itself', () => {
   const rng = lcg(3);
   const seen = new Set();
   for (let k = 0; k < 10000; k++) {
@@ -59,13 +59,13 @@ test('candy: twelve random colours with the same colour never within two spaces 
       seen.add(track[i]);
     }
   }
-  assert.deepEqual([...seen].sort(), [...L.CANDY.colors].sort(), 'every colour gets used');
+  assert.deepEqual([...seen].sort(), [...L.CANDY.colors].sort(), 'every color gets used');
   const m = mini('candy');
   for (let i = 2; i < m.track.length; i++) assert.ok(new Set(m.track.slice(i - 2, i + 1)).size === 3, 'newMini uses the spaced track');
   assert.deepEqual(m.pos, { X: -1, O: -1 });
 });
 
-test('candy: the token hops to the next space of the spun colour, sharing a space is fine', () => {
+test('candy: the token hops to the next space of the spun color, sharing a space is fine', () => {
   const m = Object.assign(mini('candy'), { track: ['red', 'blue', 'green', 'red', 'blue', 'yellow', 'red', 'green', 'blue', 'red', 'yellow', 'green'] });
   assert.deepEqual(L.applyMove(m, 'X', 1, colorRng('blue')), { ok: true, outcome: 'continue', note: 'spin' });
   assert.equal(m.pos.X, 1);
@@ -80,13 +80,13 @@ test('candy: the token hops to the next space of the spun colour, sharing a spac
   assert.equal(m.pos.X, 5);
 });
 
-test('candy: no space of that colour ahead means the finish, which wins', () => {
+test('candy: no space of that color ahead means the finish, which wins', () => {
   const m = Object.assign(mini('candy'), { track: ['red', 'blue', 'green', 'red', 'blue', 'yellow', 'red', 'green', 'blue', 'red', 'yellow', 'green'] });
   m.pos.X = 9;                                // the last blue is 8
   assert.equal(L.applyMove(m, 'X', 1, colorRng('blue')).outcome, 'win');
   assert.equal(m.pos.X, L.CANDY.len);
   const n = Object.assign(mini('candy'), { track: ['red', 'green', 'yellow', 'red', 'green', 'yellow', 'red', 'green', 'yellow', 'red', 'green', 'yellow'] });
-  assert.equal(L.applyMove(n, 'O', 1, colorRng('blue')).outcome, 'win', 'a colour missing from the track finishes at once');
+  assert.equal(L.applyMove(n, 'O', 1, colorRng('blue')).outcome, 'win', 'a color missing from the track finishes at once');
   assert.equal(L.applyMove(n, 'X', 1, colorRng('red')).outcome, 'continue');
   assert.equal(n.pos.X, 0);
 });

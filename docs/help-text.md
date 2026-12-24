@@ -188,10 +188,10 @@ Walkthrough 3: Reach the finish first to win.
 
 ## Candy Race [candy]
 Category: More luck
-Play: Spin and jump to the next space of that colour.
+Play: Spin and jump to the next space of that color.
 Win: Reach the finish first.
-Lineup card: Spin and jump to the next space of that colour. Reach the finish first.
-Walkthrough 1: Tap Spin. You jump to the next space of that colour.
+Lineup card: Spin and jump to the next space of that color. Reach the finish first.
+Walkthrough 1: Tap Spin. You jump to the next space of that color.
 Walkthrough 2: Reach the finish first to win.
 
 ## Castle Smash [castle]
@@ -233,15 +233,15 @@ Walkthrough 4: Win enough prizes first to win.
 
 ## Codebreaker [mastermind]
 Category: More brain
-Play: Guess the 4-colour code. Black marker means right colour and spot; white marker means right colour, wrong spot.
+Play: Guess the 4-color code. Black marker means right color and spot; white marker means right color, wrong spot.
 Win: Crack the code.
-Super Chaos Play: Guess the 4-colour code. Black marker means right colour and spot; white marker means right colour, wrong spot.
+Super Chaos Play: Guess the 4-color code. Black marker means right color and spot; white marker means right color, wrong spot.
 Super Chaos Win: Crack the code.
-Race Play: Each of you has your own hidden 4-colour code. Black marker means right colour and spot; white marker means right colour, wrong spot. The other player's guesses show under yours.
+Race Play: Each of you has your own hidden 4-color code. Black marker means right color and spot; white marker means right color, wrong spot. The other player's guesses show under yours.
 Race Win: Crack your code first.
-Lineup card: Crack the hidden four-colour code. The markers tell you how close each guess is.
-Walkthrough 1: Fill the slots with colours, then tap Submit.
-Walkthrough 2: Black: right colour and place. White: right colour, wrong place.
+Lineup card: Crack the hidden four-color code. The markers tell you how close each guess is.
+Walkthrough 1: Fill the slots with colors, then tap Submit.
+Walkthrough 2: Black: right color and place. White: right color, wrong place.
 Walkthrough 3: Crack the hidden code first to win.
 
 ## Coin Flip [coins]
@@ -429,10 +429,10 @@ Walkthrough 3: Get enough right first to win.
 
 ## Flood [flood]
 Category: More brain
-Play: Pick a colour. The blob grows into it, and every square it grabs is yours.{growText}
+Play: Pick a color. The blob grows into it, and every square it grabs is yours.{growText}
 Win: Get {goal} squares first.
-Lineup card: Pick a colour and your blob grows into it. Every square it grabs is yours. Grab enough first.
-Walkthrough 1: Tap a colour. Your blob changes and takes the cells it touches.
+Lineup card: Pick a color and your blob grows into it. Every square it grabs is yours. Grab enough first.
+Walkthrough 1: Tap a color. Your blob changes and takes the cells it touches.
 Walkthrough 2: Their blob grows from the other corner.
 Walkthrough 3: Reach the target size first to win.
 
@@ -500,10 +500,10 @@ Walkthrough 3: Get across first to win.
 
 ## Gumball Guess [gumball]
 Category: More luck
-Play: One machine, {balls} gumballs. The chips show how many of each colour are left. Tap the colour you think comes out next. The gumball is gone either way.{goAgain}
+Play: One machine, {balls} gumballs. The chips show how many of each color are left. Tap the color you think comes out next. The gumball is gone either way.{goAgain}
 Win: Guess right {goal} times.
-Lineup card: Guess the colour of the next gumball out of the machine. Count what is left: two right guesses win.
-Walkthrough 1: Tap the colour you think comes out next.
+Lineup card: Guess the color of the next gumball out of the machine. Count what is left: two right guesses win.
+Walkthrough 1: Tap the color you think comes out next.
 Walkthrough 2: Guess right for a point.
 Walkthrough 3: Get enough right first to win.
 
@@ -714,7 +714,7 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Maze Paint [mpaint]
 Category: More brain
-Play: {boardText} Swipe to roll your paint ball: it keeps rolling until it hits a wall, and paints every space it crosses in your colour. You get {rollsText} a turn.{overText}
+Play: {boardText} Swipe to roll your paint ball: it keeps rolling until it hits a wall, and paints every space it crosses in your color. You get {rollsText} a turn.{overText}
 Win: {winText}
 Lineup card: Roll a paint ball through a maze you share. Hold more than half of it to win. Mostly skill.
 Walkthrough 1: Swipe to roll your ball. It paints until it hits a wall.
@@ -815,10 +815,10 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Paint Mix [paintmix]
 Category: More skill
-Play: Match your colour. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The nearer your mix, the more you score: a {band1}% match or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.
+Play: Match your color. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The nearer your mix, the more you score: a {band1}% match or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.
 Win: First to {target} points.{evenText}
-Lineup card: Squirt red, yellow, blue, black and white into the bowl to match your colour. The nearer your mix, the more you score.
-Walkthrough 1: Tap the paints to match the colour on the card.
+Lineup card: Squirt red, yellow, blue, black and white into the bowl to match your color. The nearer your mix, the more you score.
+Walkthrough 1: Tap the paints to match the color on the card.
 Walkthrough 2: Tap Mix. A closer match scores more.
 Walkthrough 3: Reach the target first to win.
 
@@ -978,7 +978,7 @@ Play: Place a disc so that a straight line of the other player's discs is trappe
 Win: When neither player can move, most discs wins.
 Lineup card: Trap the other player's discs between yours to flip them. All skill: every move is yours to read.
 Walkthrough 1: Tap a dot. Trap their discs between yours.
-Walkthrough 2: Every disc you trap turns to your colour.
+Walkthrough 2: Every disc you trap turns to your color.
 Walkthrough 3: Have the most discs at the end to win.
 
 ## Rhythm Tap [rhythm]
@@ -1110,7 +1110,7 @@ Category: More brain
 Play: Take a seat at an empty table. You can see who's coming in next. If they sit across from you, you score.
 Win: Most customers seated across from you.
 Lineup card: Take a seat at an empty table. Score when a customer sits across from you. Most customers wins.
-Walkthrough 1: See the next customer's colour? Sit across from a match.
+Walkthrough 1: See the next customer's color? Sit across from a match.
 Walkthrough 2: They may sit with you. That's a point.
 Walkthrough 3: Have the most points at the end to win.
 
@@ -1125,10 +1125,10 @@ Walkthrough 3: Reach the target first to win.
 
 ## Shark Snack [shark]
 Category: More skill
-Play: A turn is one round of {secs} seconds. Drag or tap and your shark swims to your finger. Touch a fish of your colour to eat it: eaten fish stay eaten. {penaltyText}
-Win: First to eat all {balls} fish of their colour.{evenText}
-Lineup card: Steer your shark and snap up every little fish of your colour. Bite the other colour and one of yours swims free.
-Walkthrough 1: Drag to swim. Eat the fish in your colour.
+Play: A turn is one round of {secs} seconds. Drag or tap and your shark swims to your finger. Touch a fish of your color to eat it: eaten fish stay eaten. {penaltyText}
+Win: First to eat all {balls} fish of their color.{evenText}
+Lineup card: Steer your shark and snap up every little fish of your color. Bite the other color and one of yours swims free.
+Walkthrough 1: Drag to swim. Eat the fish in your color.
 Walkthrough 2: Bite one of theirs and you cough some back up.
 Walkthrough 3: Eat all of yours first to win.
 
@@ -1189,10 +1189,10 @@ Walkthrough 3: Reach the top first to win.
 
 ## Snake [snake]
 Category: More skill
-Play: Swipe to turn. Eat your colour for a point; the other colour scores for the other player. The wall, a bomb or your tail ends the run.
+Play: Swipe to turn. Eat your color for a point; the other color scores for the other player. The wall, a bomb or your tail ends the run.
 Win: First to {target} points.
-Lineup card: Swipe to steer and eat your colour. The wall, a bomb or your tail ends the run. Reach the target first.
-Walkthrough 1: Swipe to turn. Eat the food in your colour.
+Lineup card: Swipe to steer and eat your color. The wall, a bomb or your tail ends the run. Reach the target first.
+Walkthrough 1: Swipe to turn. Eat the food in your color.
 Walkthrough 2: Walls, bombs and your own tail end your run.
 Walkthrough 3: Reach the points target first to win.
 
@@ -1361,7 +1361,7 @@ Race Play: Each of you has your own treasure on your own map. Dig a square: it t
 Race Win: Dig up your treasure first.
 Lineup card: Dig for buried treasure. Each dig tells you how close you are. Dig it up to win.
 Walkthrough 1: Tap a square to dig.
-Walkthrough 2: The colour tells you how close the treasure is.
+Walkthrough 2: The color tells you how close the treasure is.
 Walkthrough 3: Dig it up first to win.
 
 ## Treasure Keys [treasure]

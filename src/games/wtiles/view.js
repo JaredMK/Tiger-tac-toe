@@ -8,7 +8,7 @@ import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
 import { mySide } from '../../net/room.js';
 
-// The shared board (v 2: the premium squares tinted and named, the tiles laid so far, each in the colour of whoever
+// The shared board (v 2: the premium squares tinted and named, the tiles laid so far, each in the color of whoever
 // laid it, the last word played ringed), the reserved line and the bag (its count) under it, this phone's own rack (its
 // side alone: online from its side's node, net/room.js; against the computer the player's) and the controls: Clear, Swap
 // and Play (with the word's points once it is a word). A tap on a rack tile lifts it, a tap on an empty square flies it

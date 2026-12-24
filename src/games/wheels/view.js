@@ -6,7 +6,7 @@ import { spinTicks } from '../../ui/spin.js';
 
 // Risky Spins: the square's wheels side by side, two (the safe one and the risky one; a square dealt before November 2026 has three, and
 // is drawn with its three: wheelsOf), no names, no averages: ten equal segments each, each
-// wheel in its own colour, a segment's shade set by its points (the same on every wheel: 1 palest, 10 darkest),
+// wheel in its own color, a segment's shade set by its points (the same on every wheel: 1 palest, 10 darkest),
 // a skull's segment near black with a skull on it (no value's shade comes near it: the darkest value, 9, keeps
 // about half its lightness), the 10 gold (never a dark shade that could pass for a skull), so the risk reads at a glance. Above them the turn's pot (+N), under
 // them the result line and Bank (its row always reserved). A tap on a wheel spins it: a few turns, slowing,

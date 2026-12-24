@@ -11,7 +11,7 @@
 //   3x3, a corner each: median 13;   4x4 with a burst count of 3: median 8;   a field dealt full of circles: a
 //   median of 8 to 10 on 4x4 but wild (a fifth of the squares won within two turns, the first mover up to 75%)
 // (a dot a turn fills a field slowly, and the last circles take a long chase). So the square is also won by HOLDING
-// `goal` circles once the chain has come to rest ("fill the field with your colour"), with a start of several loaded
+// `goal` circles once the chain has come to rest ("fill the field with your color"), with a start of several loaded
 // circles so the clash comes at once. The goal by simulation (Normal v Normal, turns each: mean (median), first mover):
 //   5x5, 3 circles of 3, goal 9 (the default): 6.5 (6), 58%, no square under 3.5 turns     [1,000 squares]
 //   5x5, 3 circles of 3, goal 10: 8.3 (8), 57%;   goal 11: 10.6 (10.5), 53%;   goal 8: 4.3 (4.5), 75% (too near the start)

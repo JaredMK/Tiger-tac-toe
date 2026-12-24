@@ -1,5 +1,5 @@
 // Block Drop: the screen, the miniature, the move's words and sounds, and this phone's piece in hand.
-// The mover's board is a grid of chunky blocks (original pieces of two, three and four cells in their own colours,
+// The mover's board is a grid of chunky blocks (original pieces of two, three and four cells in their own colors,
 // never a player's). New battle squares put the piece in hand and the next one in a rail, and five controls on one row
 // under the board, all the same size (Hold, left, turn, right, Drop), leaving every main-board row playable (saved
 // squares retain their spawn space). A tap on a column lines up the landing shadow, Turn rotates it, Drop drops it

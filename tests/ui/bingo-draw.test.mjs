@@ -84,13 +84,13 @@ test('the miniature: the two cards and each owner\'s drawn mark, no text', () =>
   assert.match(svg, /class="tbgl X"/); assert.match(svg, /class="tbgl O"/);
 });
 
-test('the number tracker: every number of the range in a compact grid, each called one filled in its caller\'s colour, the latest ringed; a call under replay lands in it with its mark', () => {
+test('the number tracker: every number of the range in a compact grid, each called one filled in its caller\'s color, the latest ringed; a call under replay lands in it with its mark', () => {
   const m = E.newMini('bingo', E.makeRng('bgtk')), rng = E.makeRng('bgtk2');
   const d = play(m, 'X', 'draw', rng);
   const c1 = play(d.mini, 'X', 0, rng);                                // X calls the first ball
   const html = screen(c1.mini, null, false, 'O');
   assert.equal((html.match(/class="bgtk[ "]/g) || []).length, m.range, 'every number of the range');
-  assert.equal((html.match(/class="bgtk on X last"/g) || []).length, 1, 'the one called: X\'s colour, ringed');
+  assert.equal((html.match(/class="bgtk on X last"/g) || []).length, 1, 'the one called: X\'s color, ringed');
   assert.equal((html.match(/class="bgtk"/g) || []).length, m.range - 1, 'the rest uncalled');
   const d2 = play(c1.mini, 'O', 'draw', rng), c2 = play(d2.mini, 'O', 0, rng);
   const h2 = screen(c2.mini, null, false, 'X');
@@ -115,10 +115,10 @@ test('before the call: the drawn balls can be tapped (ringed: go) only by the mo
   assert.match(cell(html, 'X', 3), /bgoff/); assert.match(cell(html, 'O', 3), /bgoff/); assert.match(cell(html, 'O', 12), /bgoff/);
   assert.match(cell(html, 'X', 3), /bgneed/, 'X has 1 and 2: 3 would make the row');
   assert.doesNotMatch(cell(html, 'O', 12), /bgneed/); assert.doesNotMatch(cell(html, 'X', 4), /bgoff|bgneed/);
-  assert.match(screen(m, null, false, 'O'), /g-bingo pc-O/, 'the mover\'s colour on Pick numbers, the knob and the rings');
+  assert.match(screen(m, null, false, 'O'), /g-bingo pc-O/, 'the mover\'s color on Pick numbers, the knob and the rings');
 });
 
-test('a call on both cards: the ball flies from its place to its number on the tracker, X\'s mark lands with it and O\'s a beat after, each ringed in the caller\'s colour, a plop each; the words name the cards', () => {
+test('a call on both cards: the ball flies from its place to its number on the tracker, X\'s mark lands with it and O\'s a beat after, each ringed in the caller\'s color, a plop each; the words name the cards', () => {
   const m0 = fixed(X9, O9, [1, 11], ['X', 'O'], [20, 3, 12]), c = play(m0, 'O', 1, E.makeRng('x'));
   const T = R.bingoTimes(c.flash.bingo), B = R.BINGOT, html = screen(c.mini, c.flash, true, 'X');
   assert.deepEqual(T.daub, { X: B.land, O: B.land + B.gap });
@@ -166,7 +166,7 @@ test('the tracker is three rows of nine for 1 to 26 (wider grids for longer rang
 });
 
 // ----- whose card is whose (December 2026, Jared): against the computer or online, this phone's card says Your card and is
-// framed in its colour, the other says Their card and is set back (its offered numbers ringed, never pulsing); a ball's
+// framed in its color, the other says Their card and is set back (its offered numbers ringed, never pulsing); a ball's
 // dot for this phone's card is the bigger; the words say your / their card. Two on one phone: none of it. -----
 test('whose card: Your card and Their card from this phone, the ball\'s dots and words to match; nothing of it on one phone shared by two', () => {
   const m = fixed(X9, O9, [1, 2, 11], ['X', 'O', 'X'], [3, 20, 12]);

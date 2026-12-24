@@ -3,13 +3,13 @@ import { needRng, randInt } from '../../core/random.js';
 import { ODD_DEFAULTS } from './meta.js';
 import { goAgain, tune, tuneLive } from '../../core/tune.js';
 
-// Odd One Out: a grid of tiles of one colour, one of them a different shade (a little lighter or
-// darker, and a touch off in hue, so it is fair with colours hard to tell apart). A player's grid grows
+// Odd One Out: a grid of tiles of one color, one of them a different shade (a little lighter or
+// darker, and a touch off in hue, so it is fair with colors hard to tell apart). A player's grid grows
 // with their finds: 3x3, then 4x4, then 5x5, the difference smaller each time. The difference is set in
 // perceptual units (CIEDE2000, ΔE: about 1 is the smallest difference most people can see side by side),
-// the same on every base colour (a step of lightness looks bigger on some hues than others): the admin's
+// the same on every base color (a step of lightness looks bigger on some hues than others): the admin's
 // values (config/oddone), level by level. The odd tile's place is kept apart from the public state
-// online; the tiles' colours are what the page draws. The grid waits greyed until the player taps
+// online; the tiles' colors are what the page draws. The grid waits greyed until the player taps
 // Reveal; then they have secs seconds to pick ('auto': no pick, wrong). Someone else's pick replays as
 // their screen showed it: the grey grid, the shades (show), a pause, the pick.
 export const ODD = { goal: 3, sizes: [3, 4, 5], hueRatio: 0.375, aiFind: [0.75, 0.6, 0.45], reveal: 900, secs: 5, show: 350, pause: 700 };   // aiFind: the computer finds it as often as a typical player is meant to (misses about 25%, 40%, 55%)
@@ -22,7 +22,7 @@ export function oddNorm(raw) {
 }
 export function setOddConfig(raw) { ODD_CFG.cfg = raw && typeof raw === 'object' ? oddNorm(raw) : null; }
 export const oddConfig = () => Object.assign({}, ODD_CFG.cfg || ODD_DEFAULTS);
-// Colour arithmetic: HSL to sRGB (0-255, as a screen shows it), to CIELAB (D65), and the CIEDE2000 difference.
+// Color arithmetic: HSL to sRGB (0-255, as a screen shows it), to CIELAB (D65), and the CIEDE2000 difference.
 export function hslRgb(h, s, l) {
   s /= 100; l /= 100;
   const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));

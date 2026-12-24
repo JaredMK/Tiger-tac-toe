@@ -19,7 +19,7 @@ const jag = (cx, cy, r, n, amp, seed) => {          // a lumpy, irregular burst:
   }).join(' ');
 };
 const line = (x1, y1, x2, y2, col, w) => `<path d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
-const xMark = (cx, cy, r, col, w, ow) => {             // an X: ink outline under its colour
+const xMark = (cx, cy, r, col, w, ow) => {             // an X: ink outline under its color
   const a = [cx - r, cy - r, cx + r, cy + r], b = [cx + r, cy - r, cx - r, cy + r];
   return (ow ? line(...a, INK, w + ow) + line(...b, INK, w + ow) : '') + line(...a, col, w) + line(...b, col, w);
 };
@@ -76,7 +76,7 @@ function toybox() {
     + `<circle cx="${c[2]}" cy="${c[2]}" r="70" fill="${OR}"/><circle cx="${c[2]}" cy="${c[2]}" r="44" fill="none" stroke="${BG}" stroke-width="12"/>`
     + oMark(c[1], c[0], 52, OR, 30, 0));
 }
-// 4. Patchwork: the whole icon is the board, nine squares each its own colour and pattern (one game each), set
+// 4. Patchwork: the whole icon is the board, nine squares each its own color and pattern (one game each), set
 // crooked; the X in the middle. Drawn by quilt() below, which also makes its variations (PATCHWORK).
 const PW = { T: '#e5432a', M: '#f6c21b', C: '#2346d8', P: '#ff5fa2', L: '#9ee03a', CR: '#fff1d0', OR: '#ff8a1f', GR: '#2f9e55', SKY: '#58a8cf', BG: '#4e9d3a' };
 const PAT = {                                       // a tile's pattern, in the tile's own 400-unit square
@@ -90,8 +90,8 @@ const PAT = {                                       // a tile's pattern, in the 
 const TILES = [[PW.T, 'stripes', PW.CR], [PW.M, 'dots', INK], [PW.C, 'none'], [PW.P, 'checks', '#ff86b9'], [PW.CR, 'none'], [PW.L, 'zig', PW.GR], [PW.GR, 'dots', PW.L], [INK, 'none'], [PW.OR, 'stripes', PW.M]];
 const face = (cx, cy, r) => eye(cx - r * 0.24, cy - r * 0.12, r * 0.17, r * 0.22, r * 0.04, r * 0.05) + eye(cx + r * 0.24, cy - r * 0.12, r * 0.17, r * 0.22, r * 0.04, r * 0.05)
   + `<path d="M${f(cx - r * 0.16)} ${f(cy + r * 0.2)}Q${cx} ${f(cy + r * 0.34)} ${f(cx + r * 0.16)} ${f(cy + r * 0.2)}" stroke="${INK}" stroke-width="${f(r * 0.07)}" stroke-linecap="round" fill="none"/>`;
-// o: tiles (nine [colour, pattern, pattern colour]), step (a tile's size), rot (the board's turn), gap (the gutter),
-// radius (a tile's corners: a quilt of separate tiles), marks ([tile, 'X'|'O', colour, size, face]), pop (a tile
+// o: tiles (nine [color, pattern, pattern color]), step (a tile's size), rot (the board's turn), gap (the gutter),
+// radius (a tile's corners: a quilt of separate tiles), marks ([tile, 'X'|'O', color, size, face]), pop (a tile
 // knocked up off the board, drawn last), bg (what shows between tiles).
 function quilt(o) {
   const step = o.step || 400, x0 = 512 - step * 1.5, gap = o.gap == null ? 40 : o.gap, rad = o.radius || 0, sc = step / 400;
@@ -163,7 +163,7 @@ const PATCHWORK = [
   { id: 'pw-closeup', name: 'Close-up', draw: () => quilt({ step: 520, rot: -8, gap: 46, marks: [[4, 'X', PW.T, 120], [7, 'O', PW.M, 64, false, 0, -150]] }), why: 'Zoomed in on the middle square: the X is twice the size, so it reads at 40 px, the neighbours spilling off the edges.' },
   { id: 'pw-popout', name: 'Pop-out', draw: () => quilt({ pop: 4, popRot: 15, marks: PW_MARKS2 }), why: 'The middle square knocked up off the board, the X on it: something is always happening on this board.' },
   { id: 'pw-faces', name: 'Faces', draw: () => quilt({ marks: [[4, 'X', PW.T, 116, true], [7, 'O', PW.M, 86, true], [5, 'O', PW.CR, 86, true]] }), why: 'The game\'s own X and O characters on the board: the most personality, and the link to the art inside the app.' },
-  { id: 'pw-house', name: 'House colours', draw: () => quilt({ tiles: HOUSE, marks: [[4, 'X', PW.T, 110], [5, 'O', PW.CR, 82], [7, 'O', PW.M, 82]] }), why: 'Only the game\'s own colours (tomato, mustard, sky, green, cream): it matches the app the moment it opens.' },
+  { id: 'pw-house', name: 'House colors', draw: () => quilt({ tiles: HOUSE, marks: [[4, 'X', PW.T, 110], [5, 'O', PW.CR, 82], [7, 'O', PW.M, 82]] }), why: 'Only the game\'s own colors (tomato, mustard, sky, green, cream): it matches the app the moment it opens.' },
   { id: 'pw-quilt', name: 'Quilt', draw: () => quilt({ rot: -5, gap: 34, radius: 44, bg: INK, marks: PW_MARKS2 }), why: 'Nine separate rounded tiles like a set of stickers: a softer, toy-like take that still reads as a board.' },
 ];
 // Round 3 (November 2026): the icon in the game's own Comic Chaos look (src/ui/comic.css, art.js toonG, fx.js burstSvg):

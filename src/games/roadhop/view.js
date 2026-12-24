@@ -1,7 +1,7 @@
 // Road Hop: the screen, the miniature, the move's words and sounds, and this phone's attempt.
 // The field is a canvas, seen from above: the near kerb at the bottom, the lanes of the mover's own road, the far
-// kerb at the top. Cars (never a player's colour) run along their lanes; tokens lie on the road, each a disc in its
-// owner's colour with their drawn mark: the mover's own ringed in light (pick these up), the other player's ringed
+// kerb at the top. Cars (never a player's color) run along their lanes; tokens lie on the road, each a disc in its
+// owner's color with their drawn mark: the mover's own ringed in light (pick these up), the other player's ringed
 // dark and dashed (never touch). The hopper is the mover's own disc: it hops a square at a time, in an arc with a
 // shadow, the tokens it carries stacked on its back. This phone's attempt is live from Go (ui/round.js), stepped with
 // the engine's own simulation (rules.js: fixed steps, each hop logged at its step), so it goes in as its inputs and the
@@ -21,7 +21,7 @@ import { tune } from '../../core/tune.js';
 const hopMode = mini => tune(mini).controls === 'swipe' ? 'swipe' : 'pad';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { skipFlash } from '../../ui/turns.js';
@@ -120,7 +120,7 @@ export const actions = { 'rh-go': () => { ownPress(); if (!round.live) { SND.pla
 
 const HOP_NAMES = ['forward', 'right', 'back', 'left'], HOP_ARROW = ['M4 15l8-8 8 8', 'M9 4l8 8-8 8', 'M4 9l8 8 8-8', 'M15 4 7 12l8 8'];
 // ---- the drawing (u: a square in pixels; row 0 is the near kerb, at the bottom) ----
-// The cars' colours are the page's tokens (never a player's red or yellow), the road and the grass mixes of them.
+// The cars' colors are the page's tokens (never a player's red or yellow), the road and the grass mixes of them.
 const cars = P => [P.cabinet, P.teal, P.purple, P.paper, P.stone, P.sea];
 const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 function mark(c, p, x, y, r, w, ink) {
@@ -145,7 +145,7 @@ function scene(c, W, H, P, sim, frac, v, now) {
   c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1.5, u * 0.05); c.setLineDash([u * 0.32, u * 0.3]);
   for (let r = 2; r <= sim.c.lanes; r++) { c.beginPath(); c.moveTo(0, Y(r - 1)); c.lineTo(W, Y(r - 1)); c.stroke(); }
   c.setLineDash([]);
-  for (let x = 0; x < RH.cols; x++) { c.fillStyle = x % 2 ? (by === 'O' ? P.O : P.X) : P.paper; c.fillRect(x * u, Y(sim.c.lanes + 1), u, u * 0.16); }   // the far kerb's edge: a banner in the mover's colour
+  for (let x = 0; x < RH.cols; x++) { c.fillStyle = x % 2 ? (by === 'O' ? P.O : P.X) : P.paper; c.fillRect(x * u, Y(sim.c.lanes + 1), u, u * 0.16); }   // the far kerb's edge: a banner in the mover's color
   c.fillStyle = P.ink; c.fillRect(0, Y(sim.c.lanes + 1) + u * 0.16, W, Math.max(1.5, u * 0.04));
   for (const tk of sim.tok) {                                                                        // the tokens on the road
     const x = (tk[1] + 0.5) * u, y = Y(tk[0]) + u * 0.5, own = tk[2] === by;
@@ -199,7 +199,7 @@ export function rhPre(f, zoom) { return f && f.rh && !f.rh.auto && !f.timeout &&
 const go = stage('canvas.rhcv', (c, W, H, now) => {
   round.tick(now);
   if (!src) return false;
-  const P = runColours(), L = round.live && round.on(src.zoom) ? round.live : null;
+  const P = runColors(), L = round.live && round.on(src.zoom) ? round.live : null;
   c.clearRect(0, 0, W, H);
   if (L) {                                                          // this phone's attempt
     const ms = now - L.t0; if (L.sim.end && L.endAtMs == null) L.endAtMs = now;

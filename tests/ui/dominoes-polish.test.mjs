@@ -1,6 +1,6 @@
 // Dominoes' look and feel (the polish sweep, November 2026; src/games/dominoes/view.js), rendered in Node with the
 // browser's names stubbed (motion on): every tile on the felt has its thickness under it; the tile laid last is haloed
-// in its player's colour, live as it lands and at rest until the next move; the last tile out sends a wave of hops out
+// in its player's color, live as it lands and at rest until the next move; the last tile out sends a wave of hops out
 // along the line; the hand's tiles are four across at most while it holds eight or fewer (two rows, large); a tile
 // picked up or put back plays its own tick, a tile played its slide and its click, never the interface's tap. The
 // controls are as they were: a tap on a hand tile, an end button where it fits both, the boneyard's Draw or Pass.
@@ -26,7 +26,7 @@ const setup = () => { state.online = null; state.cpu = ['O']; state.screen = 'mi
 const draw = (mini, f, o = {}) => V.screen(state.squares[0], f || null, null, mini, !!o.view, !!f || !!o.locked, f || null, null, () => false, () => -1, false, o.turn || 'X', '');
 const slots = html => [...html.matchAll(/<g class="dslot([^"]*)"[^>]*>(.*?)<\/g><\/g>(?=<g class="dslot|<\/svg>)/g)].map(m => ({ cls: m[1].trim(), body: m[2] }));
 
-test('the table: every tile has its thickness under it; the tile laid last is haloed in its player\'s colour until the next move', () => {
+test('the table: every tile has its thickness under it; the tile laid last is haloed in its player\'s color until the next move', () => {
   setup();
   const mini = sq({ line: [[6, 2, 'O'], [2, 5, 'X'], [5, 5, 'O']], left: 1, hands: { X: [id(0, 0), id(3, 5)], O: [id(1, 1)] }, pile: [1, 2, 3], last: { by: 'O', kind: 'play', t: id(2, 6), tile: [6, 2], e: 'L', pos: -1, left: 1, pile: 3 } });
   state.squares[0] = { owner: null, mini };

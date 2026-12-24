@@ -18,7 +18,7 @@ import { WT_WORDS } from './words.js';
 // bag; an empty bag is a fresh one (shuffled), so nobody runs out. Swap (the turn) puts the whole rack back, shuffles
 // the bag and draws again; `WT.stall` (4) swaps in a row (two each: the board has no room left for either) end the square
 // for the higher score, level a draw (the square resets). No blank tiles. The first total at `target` wins the square. Never dealt to two
-// people on one phone (meta.js samePhone: false). Each tile laid keeps whose it was (`own`: the board's colours). A
+// people on one phone (meta.js samePhone: false). Each tile laid keeps whose it was (`own`: the board's colors). A
 // draft is the phone's own: a timeout plays nothing. A square from before the rework (v 1: a board and a bag each) is
 // dealt again as the record is read (`stale`, core/records.js fullState).
 // "Go again on success" (core/tune.js AGAIN_TUNE) on: a word played keeps the turn.

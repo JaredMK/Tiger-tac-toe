@@ -56,7 +56,7 @@ main.board-scr::before, main.scr.mini::before { content: ''; position: absolute;
 .board .lastcap { position: relative; flex: none; display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; min-width: 20px; min-height: 20px; margin-right: .22em; vertical-align: -.2em; border-radius: 50%; border: 2px solid var(--ink); pointer-events: none; }   /* (December 2026: in the label's own line, before the name, so it never covers it; the name wraps beside it) */
 .board .lastcap .pc { width: 82%; height: 82%; }
 .board .lastcap.X { background: var(--x-soft); } .board .lastcap.O { background: var(--o-soft); }
-/* the other side's square, about to be played: a ringed, dotted square in their colour and a flat caption */
+/* the other side's square, about to be played: a ringed, dotted square in their color and a flat caption */
 .board .sq.spot::before { inset: 5%; border-radius: 14px; opacity: 1;
   background: radial-gradient(color-mix(in srgb, var(--spot) 60%, transparent) 30%, transparent 32%) 0 0 / 11px 11px;
   box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--spot), 0 0 0 10px var(--ink); animation: ccspot 1s ease-in-out infinite; }
@@ -88,7 +88,7 @@ main.board-scr::before, main.scr.mini::before { content: ''; position: absolute;
 .rxdock .rbtn:active, .rxdock .rbtn.cool { transform: skew(var(--cc-skew)) translate(3px, 3px); box-shadow: var(--cc-sh-in); }
 
 /* the mini-game frame: Board and "Learn to play" are skewed panels, the name a flat caption, the game on a raised cream page */
-/* The outward colour ring and button shadows need real space below the header,
+/* The outward color ring and button shadows need real space below the header,
    including when a held-turn instruction wraps. The game's --gh deducts this gap too. */
 main.scr.mini:not(.screplay) { --mini-frame-gap: 16px; }
 main.scr.mini:not(.screplay) > .bar { height: calc(var(--bar) + var(--mini-frame-gap)); padding-bottom: var(--mini-frame-gap); }
@@ -486,7 +486,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .find-scr.cc .searching .btn, .find-scr.cc .searching .primary { min-width: 160px; }
 .find-scr.cc .botoffer { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 4px 0 8px; animation: coachin .3s cubic-bezier(.3, 1.4, .5, 1) both; }   /* about 20 s alone: the computer offered (screens/find.js) */
 .find-scr.cc .botoffer .pn { min-width: 240px; height: 64px; } .find-scr.cc .botoffer .bub { font-size: 17px; }
-/* Find Match (December 2026, screens/find.js): the VS card (flat information: an ink frame, the players' colours, no shadow),
+/* Find Match (December 2026, screens/find.js): the VS card (flat information: an ink frame, the players' colors, no shadow),
    the state shouted under it, Cancel and Search panels. */
 .find-scr.cc .searching { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 8px 0 12px; text-align: center; }
 .find-scr.cc .fmcard { position: relative; width: 100%; max-width: 380px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: 14px 8px 12px; border: 3.5px solid var(--ink); background: linear-gradient(108deg, var(--x) 0 50%, var(--o) 50%); }
@@ -673,7 +673,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .hdr:not(.mclock) .tside .nm { grid-row: 1 / span 2; }   /* no match clock: the name alone, centred beside its character */
 
 /* ---------- The live layer (December 2026, net/live.js) ----------
-   The square the other side has open on their turn glows in their colour with a live dot ("[name] is here": flat
+   The square the other side has open on their turn glows in their color with a live dot ("[name] is here": flat
    information, never a panel); the waiting bar under the board carries Watch (tappable: a small skewed panel, 44px). */
 .board .sq.livesq::before { inset: 5%; border-radius: 14px; opacity: 1; box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--lv, var(--x)); animation: cclive 1.4s ease-in-out infinite; }
 .board .sq.live-X { --lv: var(--x); } .board .sq.live-O { --lv: var(--o); }
@@ -735,7 +735,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .gsh-body > .tpls { margin-bottom: 14px; }
 .cc .gsum small { white-space: nowrap; }
 /* Your turn (fx.js myTurnNow, December 2026: the owner's pick, options 1 and 3 of the mock-ups, then a pulse in place of the
-   held tint): the # lines flash in this player's colour as the turn comes round, return to ink, and pulse again every 4 s
+   held tint): the # lines flash in this player's color as the turn comes round, return to ink, and pulse again every 4 s
    (MYTURN_MS) until they open a square; their character in the top bar pops once, with the first pulse. Never over the
    board, never a tap. One endless loop from the turn's event (data-fx), so a redraw keeps its phase. */
 .board.mine-X { --mt: var(--x); } .board.mine-O { --mt: #f0b400; }
@@ -748,9 +748,9 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .hdr .tside.mypop .pc[data-fx] { animation: myPop .75s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 90%; }
 @keyframes myPop { 0% { transform: none; } 30% { transform: translateY(-10px) scale(1.6) rotate(-8deg); } 60% { transform: translateY(0) scale(1.2); } 100% { transform: none; } }
 /* Which side am I (December 2026, Jared's picks 1 and 3 of the mock-ups): this phone's half of the top bar's VS panel
-   solid in its colour and the other half greyed, the whole match (.hdr.me, ui/turnbar.js); on this player's turn the
-   board's # lines are in their colour (with an ink edge, so yellow reads on the cream) and back to black on the other
-   side's (.board.mine, board.js myColourNow), and a square's game page is framed in their colour while they play it
+   solid in its color and the other half greyed, the whole match (.hdr.me, ui/turnbar.js); on this player's turn the
+   board's # lines are in their color (with an ink edge, so yellow reads on the cream) and back to black on the other
+   side's (.board.mine, board.js myColorNow), and a square's game page is framed in their color while they play it
    (.gwrap.mine, ui/mini.js; a still ring, never the replay's pulsing one). */
 .hdr.me-X .tbar { background: linear-gradient(104deg, var(--x) 0 50%, #e9e1cf 50%); }
 .hdr.me-O .tbar { background: linear-gradient(104deg, #e9e1cf 0 50%, var(--o) 50%); }
@@ -796,7 +796,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .board .sq .lab .leadp { position: absolute; top: 0; right: 0; width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--ink); pointer-events: none; }
 .board .sq .lab .leadp::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-50%, -58%); border: 2.5px solid transparent; border-bottom: 3.5px solid var(--ink); border-top: 0; }
 .board .sq .lab .leadp.X { background: var(--x); } .board .sq .lab .leadp.O { background: var(--o); }
-/* the side ahead in an open square: a soft glow in their colour filling nearly the whole square, inside the # lines, lighter than a won square's (December 2026, Jared's ask); a glow, match point, live or coach ring wins */
+/* the side ahead in an open square: a soft glow in their color filling nearly the whole square, inside the # lines, lighter than a won square's (December 2026, Jared's ask); a glow, match point, live or coach ring wins */
 .board .sq:is(.lead-X, .lead-O):not(.mp, .spot, .livesq, .coachsq)::before { opacity: 1; inset: 2%; border-radius: 18%; background: radial-gradient(farthest-corner, var(--ldc) 50%, transparent 100%); }
 .board .sq.lead-X { --ldc: color-mix(in srgb, var(--x) 24%, transparent); } .board .sq.lead-O { --ldc: color-mix(in srgb, var(--o) 32%, transparent); }
 @media (prefers-reduced-motion: reduce) { .board .sq.mp::before { animation: none; } }
@@ -840,7 +840,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 /* The other side's square (spot): the ring is drawn round the square's own box, outside it (under the # lines between
    squares), so it never crosses the title or the drawing: it once sat 5% inside and its corner ran through the name. It
    pulses by its opacity alone (a scale would bring it in over the name). The halftone dots stop at the letters (a halo
-   in the page's colour round the name). */
+   in the page's color round the name). */
 .board .sq.spot::before { inset: 0; border-radius: 10px; box-shadow: 0 0 0 2.5px var(--ink), 0 0 0 6px var(--spot), 0 0 0 8.5px var(--ink); animation-name: ccspot2; }
 @keyframes ccspot2 { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
 .board .sq.spot .lab > .lnm { text-shadow: 0 0 2px var(--bg), 0 0 3px var(--bg), 1.5px 0 0 var(--bg), -1.5px 0 0 var(--bg), 0 1.5px 0 var(--bg), 0 -1.5px 0 var(--bg); }
@@ -890,7 +890,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lusoonc.mys .lustk { background: var(--x); color: #fff; }
 /* The weekly vote (premium, ui/votes.js): its button on the main menu under the Game lineup's card, and its own screen:
    the lineup's full-screen page in blue, a ballot a vote (two candidates face to face, a VS burst, one tug-of-war bar).
-   Information is flat; only Vote, Playtest and Done are panels. The two sides' colours are nobody's: teal and purple. */
+   Information is flat; only Vote, Playtest and Done are panels. The two sides' colors are nobody's: teal and purple. */
 .menu-top .menu-left { position: relative; }
 .cc .menu-top .vtbtn { height: 36px; min-width: 0; padding: 0 12px 0 8px; display: flex; align-items: center; gap: 6px; background: #fff; color: var(--ink); }
 .cc .menu-top .lucard + .vtbtn { position: absolute; left: 0; top: calc(100% + 12px); }   /* (under the lineup's card, out of the row: Play never moves for it) */
@@ -936,7 +936,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtc .lusm > .lumys { width: 100%; height: 100%; }
 .vtname { display: grid; place-items: center; min-height: 2.1em; font: 400 18px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; text-align: center; padding: 0 19px; box-sizing: border-box; width: 100%; overflow-wrap: break-word; }
 .vtflip { position: absolute; right: -2px; bottom: 3px; width: 18px; height: 18px; color: var(--ink); opacity: .6; } .vtflip svg { width: 100%; height: 100%; display: block; }
-.vtc.a .luface { box-shadow: 0 5px 0 var(--va); } .vtc.b .luface { box-shadow: 0 5px 0 var(--vb); }   /* (its side's colour, the bar's, as a flat stripe under the card) */
+.vtc.a .luface { box-shadow: 0 5px 0 var(--va); } .vtc.b .luface { box-shadow: 0 5px 0 var(--vb); }   /* (its side's color, the bar's, as a flat stripe under the card) */
 .vtc.mine .luface { outline: 3px solid var(--ink); outline-offset: 0; }
 .vtc.lost { opacity: .5; }
 .vtwin { position: absolute; z-index: 2; pointer-events: none; right: -12px; top: -12px; width: 124px; height: 50px; display: grid; place-items: center; background: var(--cc-burst) center / 100% 100% no-repeat; transform: rotate(8deg); font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; white-space: nowrap; animation: ccpunch .5s cubic-bezier(.2, 1.7, .4, 1) backwards .5s; }
@@ -1260,7 +1260,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .dgsnap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 40px; height: 40px; padding: 2px; background: #161210; }
 .cc .dgsnap > i { background: #fff; }
 .cc .dgsnap > i.X { background: var(--x, #e5432a); } .cc .dgsnap > i.O { background: var(--o, #f6c21b); }
-.cc .dgsnap > i.lX { background: color-mix(in srgb, var(--x, #e5432a) 32%, #fff); } .cc .dgsnap > i.lO { background: color-mix(in srgb, var(--o, #f6c21b) 38%, #fff); }   /* a side ahead in an open square: a light tint of its colour, never the held square's full one */
+.cc .dgsnap > i.lX { background: color-mix(in srgb, var(--x, #e5432a) 32%, #fff); } .cc .dgsnap > i.lO { background: color-mix(in srgb, var(--o, #f6c21b) 38%, #fff); }   /* a side ahead in an open square: a light tint of its color, never the held square's full one */
 .cc .dgtx { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .cc .dgnm { display: flex; align-items: center; gap: 5px; font: 700 16px 'Comic Neue', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cc .dgme { display: inline-block; width: 18px; height: 18px; flex: none; } .cc .dgme .pc { width: 100%; height: 100%; }
@@ -1410,7 +1410,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .hdrrow .menubtn.mndot { position: relative; }
 .hdrrow .menubtn.mndot::after { content: ''; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--x); border: 2.5px solid var(--ink); animation: pmdot 1.2s ease-in-out infinite; }
 @keyframes pmdot { 50% { transform: scale(.75); } }
-/* Someone else's move replaying here (Classic, December 2026): the game framed in their colour and a REPLAY tag in the
+/* Someone else's move replaying here (Classic, December 2026): the game framed in their color and a REPLAY tag in the
    title's line, so a replay is never mistaken for one's own turn (no layout change: a ring and the line's own room). */
 main.scr.mini.repl.rep-X { --rc: var(--x); } main.scr.mini.repl.rep-O { --rc: var(--o); }
 main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0 0 0 8px var(--rc), 0 0 0 10.5px var(--ink), 6px 6px 0 10.5px var(--ink); animation: replring 1.6s ease-in-out infinite; }
@@ -1427,8 +1427,8 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .human-scr .hmjoinbtn { margin-top: 12px; }
 .human-scr .hmjoinbtn[hidden] { display: none !important; }
 
-/* Same phone (December 2026, the owner's ask): each player's box one solid colour: the name field takes its box's own
-   colour (it was white, so the box read as a darker top over a lighter bottom); its ink outline still marks it as a field. */
+/* Same phone (December 2026, the owner's ask): each player's box one solid color: the name field takes its box's own
+   color (it was white, so the box read as a darker top over a lighter bottom); its ink outline still marks it as a field. */
 .cc .sameset .slot .field input { background: transparent; }
 
 /* Active Games: how many are your turn and theirs (December 2026, the owner's pick A): a small burst right after the heading,
@@ -1484,7 +1484,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .review-scr .hacts .btn.hab { flex: 0 1 auto; max-width: 100%; padding: 2px 22px 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* Replay last move (December 2026): on this player's turn online, in the board's foot (the hint's room: nothing moves),
-   a skewed panel with the other side's colour on its edge: their last turn played back again (net/room.js replayLast). */
+   a skewed panel with the other side's color on its edge: their last turn played back again (net/room.js replayLast). */
 .foot.frep { justify-content: center; }
 .foot .lastrep { flex: none; display: flex; align-items: center; gap: 7px; height: 38px; min-height: 0; padding: 3px 14px 0; position: relative;
   border: 2.5px solid var(--ink); border-radius: 2px; background: #fff; color: var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: skew(var(--cc-skew));

@@ -249,7 +249,7 @@
           "kind": "clarity",
           "title": "Grey can also mean a surplus copy",
           "problem": "Both explainers say grey means the letter is absent. A repeated letter can have a green and a grey tile in the same guess.",
-          "recommendation": "Use wording such as “Grey means no more copies of that letter.” Keep the current colour priority on the keyboard.",
+          "recommendation": "Use wording such as “Grey means no more copies of that letter.” Keep the current color priority on the keyboard.",
           "evidence": [
             "src/games/wordle/meta.js:9",
             "src/games/wordle/meta.js:10",
@@ -462,7 +462,7 @@
       "summary": "Explain the shortcut to the finish and validate the spin command. Leave the palette decision open.",
       "verdict": "fix",
       "verified": [
-        "Reviewed gap 1–4, consecutive spins, shared positions, the finish probability calculation and synchronized spinner, trail and landing sounds (tests/games/candy.test.js:68–115, ai.js:4–10, view.js:17–43). The track is public and the spin colour comes from the rules.",
+        "Reviewed gap 1–4, consecutive spins, shared positions, the finish probability calculation and synchronized spinner, trail and landing sounds (tests/games/candy.test.js:68–115, ai.js:4–10, view.js:17–43). The track is public and the spin color comes from the rules.",
         "Local Node tested two moves through applyOnlineMove. Packing and reopening preserved the square and both replay snapshots were present."
       ],
       "findings": [
@@ -471,7 +471,7 @@
           "priority": "low",
           "kind": "validation",
           "title": "Any move value triggers a spin",
-          "problem": "The move implementation ignores its input. A malformed command advances the token through the same engine used by valid spins. It does not let a player select the colour.",
+          "problem": "The move implementation ignores its input. A malformed command advances the token through the same engine used by valid spins. It does not let a player select the color.",
           "recommendation": "Require the numeric 1 that the view and computer emit, before consuming randomness. Check any saved replay formats first.",
           "evidence": [
             "src/games/candy/rules.js:22",
@@ -487,7 +487,7 @@
           "priority": "medium",
           "kind": "clarity",
           "title": "A winning spin can have no matching tile",
-          "problem": "No matching tile ahead sends the player directly to the finish. A colour can even be absent on the opening spin. The explainer only describes jumping to a matching space.",
+          "problem": "No matching tile ahead sends the player directly to the finish. A color can even be absent on the opening spin. The explainer only describes jumping to a matching space.",
           "recommendation": "Add “No matching space ahead? Go straight to the finish.” Keep the existing rule.",
           "evidence": [
             "src/games/candy/meta.js:8",
@@ -502,9 +502,9 @@
           "key": "candy-03",
           "priority": "low",
           "kind": "clarity",
-          "title": "Track colours overlap the player colours",
+          "title": "Track colors overlap the player colors",
           "problem": "Red and yellow are both destinations and player identities. HANDOFF lists this palette as an open owner choice.",
-          "recommendation": "Review alternate colours or matching symbols on the wheel and track with the owner. Preserve legacy spin values and replay labels.",
+          "recommendation": "Review alternate colors or matching symbols on the wheel and track with the owner. Preserve legacy spin values and replay labels.",
           "evidence": [
             "src/games/candy/rules.js:7",
             "src/games/candy/view.js:11",
@@ -606,7 +606,7 @@
       "defaultRelease": "released",
       "retired": false,
       "group": 1,
-      "summary": "Restore editing with four colours, distinguish exploratory guesses from possible answers and keep the palette decision separate.",
+      "summary": "Restore editing with four colors, distinguish exploratory guesses from possible answers and keep the palette decision separate.",
       "verdict": "fix",
       "verified": [
         "Reviewed four distinct pegs, feedback counts, separate Race codes, secret stripping, per-slot controls, marker timing and replay of submitted rows (rules.js:10–15,66–88,108–113, view.js:54–91,102–140, tests/games/mastermind.test.js:94,222–286).",
@@ -617,9 +617,9 @@
           "key": "mastermind-01",
           "priority": "medium",
           "kind": "bug",
-          "title": "A full four-colour row cannot be corrected",
-          "problem": "With the allowed four-colour setting, using all four pegs disables every palette option except the selected slot’s existing colour. Tapping a filled slot only selects it. The player cannot change the order after placing the last peg.",
-          "recommendation": "Allow a used colour to swap positions or let a player clear a selected slot. Keep the unique-colour rule and the committed guess replay.",
+          "title": "A full four-color row cannot be corrected",
+          "problem": "With the allowed four-color setting, using all four pegs disables every palette option except the selected slot’s existing color. Tapping a filled slot only selects it. The player cannot change the order after placing the last peg.",
+          "recommendation": "Allow a used color to swap positions or let a player clear a selected slot. Keep the unique-color rule and the committed guess replay.",
           "evidence": [
             "src/games/mastermind/meta.js:15",
             "src/games/mastermind/view.js:84",
@@ -628,7 +628,7 @@
             "src/games/mastermind/view.js:115"
           ],
           "confidence": "confirmed",
-          "verification": "Source trace. Choose four colours, fill 0,1,2,3, select slot one and try to change to 1,0,2,3 without submitting or exiting. Repeat in Race and at six colours.",
+          "verification": "Source trace. Choose four colors, fill 0,1,2,3, select slot one and try to change to 1,0,2,3 without submitting or exiting. Repeat in Race and at six colors.",
           "needsDecision": false
         },
         {
@@ -644,7 +644,7 @@
             "src/games/mastermind/rules.js:48"
           ],
           "confidence": "confirmed",
-          "verification": "Node with six colours, row 0,1,2,3 and feedback three solid, zero hollow left eight answers. Normal with the split option chose 0,1,3,4 outside the eight and reported q=0.125.",
+          "verification": "Node with six colors, row 0,1,2,3 and feedback three solid, zero hollow left eight answers. Normal with the split option chose 0,1,3,4 outside the eight and reported q=0.125.",
           "needsDecision": false
         },
         {
@@ -652,31 +652,31 @@
           "priority": "low",
           "kind": "clarity",
           "title": "The explainer omits the no-repeat rule",
-          "problem": "The editor and rules require four different colours. The directions describe a four-colour code without stating this constraint.",
-          "recommendation": "Say “Use four different colours” in the regular, Race and simultaneous explainers.",
+          "problem": "The editor and rules require four different colors. The directions describe a four-color code without stating this constraint.",
+          "recommendation": "Say “Use four different colors” in the regular, Race and simultaneous explainers.",
           "evidence": [
             "src/games/mastermind/meta.js:9",
             "src/games/mastermind/rules.js:15",
             "src/games/mastermind/view.js:86"
           ],
           "confidence": "confirmed",
-          "verification": "Check how a first-time player interprets a disabled colour after using it once.",
+          "verification": "Check how a first-time player interprets a disabled color after using it once.",
           "needsDecision": false
         },
         {
           "key": "mastermind-04",
           "priority": "low",
           "kind": "clarity",
-          "title": "Red and yellow pegs share the players’ colours",
-          "problem": "The full pegs have distinct shapes, but the tiny board rows rely on colour and include both player colours. The owner has left the palette open.",
-          "recommendation": "Review alternate peg colours with the owner while preserving the six symbols, stored indices and replay order.",
+          "title": "Red and yellow pegs share the players’ colors",
+          "problem": "The full pegs have distinct shapes, but the tiny board rows rely on color and include both player colors. The owner has left the palette open.",
+          "recommendation": "Review alternate peg colors with the owner while preserving the six symbols, stored indices and replay order.",
           "evidence": [
             "src/games/mastermind/view.js:12",
             "src/games/mastermind/view.js:58",
             "HANDOFF.md:78"
           ],
           "confidence": "proposal",
-          "verification": "Compare rows on the board and inside the game, including four-colour settings and reduced colour discrimination.",
+          "verification": "Compare rows on the board and inside the game, including four-color settings and reduced color discrimination.",
           "needsDecision": true
         }
       ]
@@ -1061,7 +1061,7 @@
       "defaultRelease": "admin",
       "retired": false,
       "group": 2,
-      "summary": "The colour puzzle works locally, but a public board and device-only reveal timer weaken fairness online. Keep the timed experience and make the server own its start.",
+      "summary": "The color puzzle works locally, but a public board and device-only reveal timer weaken fairness online. Keep the timed experience and make the server own its start.",
       "verdict": "fix",
       "verified": [
         "The local online-record fixture carried both unrevealed grids. The saved position field was absent, as the current test requires.",
@@ -1073,7 +1073,7 @@
           "priority": "high",
           "kind": "validation",
           "title": "Reveal and the five-second limit are local only",
-          "problem": "The online record carries the complete tile colours for both sides before Reveal. The reveal timestamp lives on one phone. A pick can be accepted without a server start or a matching answer window, so a resumed Daily turn on another device cannot reliably enforce the original clock.",
+          "problem": "The online record carries the complete tile colors for both sides before Reveal. The reveal timestamp lives on one phone. A pick can be accepted without a server start or a matching answer window, so a resumed Daily turn on another device cannot reliably enforce the original clock.",
           "recommendation": "Issue the grid to the mover on a recorded Reveal. Persist its expiry, bind it to the active turn, and publish the completed grid with the replay. Evaluate eligibility for competitive matchmaking until the timer is enforced.",
           "evidence": [
             "src/games/oddone/rules.js:68",
@@ -1435,7 +1435,7 @@
           "priority": "medium",
           "kind": "clarity",
           "title": "Explain which seat to leave open",
-          "problem": "The text mentions the next customer but omits their random choice among empty seats of their colour. Sitting on the matching seat can remove the very chance to score. The miniature highlights matches while the open board uses seat colour and the customer name.",
+          "problem": "The text mentions the next customer but omits their random choice among empty seats of their color. Sitting on the matching seat can remove the very chance to score. The miniature highlights matches while the open board uses seat color and the customer name.",
           "recommendation": "Tell players to leave a matching seat opposite them. Explain that the guest picks any matching vacancy and a pair closes an empty table. Reuse the miniature’s outline on matching seats, distinguishing them from legal player taps.",
           "evidence": [
             "src/games/seating/meta.js:7",
@@ -1445,7 +1445,7 @@
             "src/games/seating/view.js:67"
           ],
           "confidence": "confirmed",
-          "verification": "Source comparison. With one matching seat left, test choosing it versus sitting opposite. Repeat with a match opposite the opponent, multiple matches and eight colours on a small phone.",
+          "verification": "Source comparison. With one matching seat left, test choosing it versus sitting opposite. Repeat with a match opposite the opponent, multiple matches and eight colors on a small phone.",
           "needsDecision": false
         }
       ]
@@ -2615,8 +2615,8 @@
           "key": "headcount-02",
           "priority": "low",
           "kind": "clarity",
-          "title": "Distinguish similar creatures without relying solely on colour",
-          "problem": "In all three level-three pairings, the target and decoy use the same drawing with different fills. Players with poor colour discrimination can struggle to tell them apart in motion.",
+          "title": "Distinguish similar creatures without relying solely on color",
+          "problem": "In all three level-three pairings, the target and decoy use the same drawing with different fills. Players with poor color discrimination can struggle to tell them apart in motion.",
           "recommendation": "Try a small second distinction such as the spot pattern. Keep the similar silhouettes and compare difficulty on a phone before adopting it.",
           "evidence": [
             "src/games/headcount/rules.js:23",
@@ -2625,7 +2625,7 @@
             "src/games/headcount/view.js:60"
           ],
           "confidence": "proposal",
-          "verification": "Compare all target and decoy pairs at game size in greyscale and with colour-vision filters.",
+          "verification": "Compare all target and decoy pairs at game size in greyscale and with color-vision filters.",
           "needsDecision": true
         }
       ]
@@ -2648,7 +2648,7 @@
           "priority": "medium",
           "kind": "gameplay",
           "title": "Vary which counts appear beside the answer",
-          "problem": "The generator requires a positive count and at least two distinct shapes and colours. It always includes both adjacent counts, so the smallest and largest of four options are never correct. Sometimes the choices alone identify the answer.",
+          "problem": "The generator requires a positive count and at least two distinct shapes and colors. It always includes both adjacent counts, so the smallest and largest of four options are never correct. Sometimes the choices alone identify the answer.",
           "recommendation": "Vary the direction and size of the near misses so all four sorted positions can be right across rounds. Keep one correct choice and three different alternatives.",
           "evidence": [
             "src/games/shared/attention.js:38",
@@ -4698,8 +4698,8 @@
       "summary": "The uneven draw supports a simple counting strategy. Fix the chip layout on nonstandard refills.",
       "verdict": "fix",
       "verified": [
-        "Checked random draws without replacement, go-again, refill, empty-colour rejection and majority-colour AI against tests/games/gumball.test.js.",
-        "Compared refill markup to lateAt and the three-, four- and five-colour grid styles."
+        "Checked random draws without replacement, go-again, refill, empty-color rejection and majority-color AI against tests/games/gumball.test.js.",
+        "Compared refill markup to lateAt and the three-, four- and five-color grid styles."
       ],
       "findings": [
         {
@@ -4716,7 +4716,7 @@
             "src/ui/styles.css:7109"
           ],
           "confidence": "confirmed",
-          "verification": "Set colours to five and goal to four. Empty the machine without winning and inspect the refill flash on a narrow screen. Repeat with three colours. Expect one row, one style attribute and the correct count.",
+          "verification": "Set colors to five and goal to four. Empty the machine without winning and inspect the refill flash on a narrow screen. Repeat with three colors. Expect one row, one style attribute and the correct count.",
           "needsDecision": false
         }
       ]
@@ -4759,7 +4759,7 @@
       "defaultRelease": "admin",
       "retired": false,
       "group": 6,
-      "summary": "Keep the colour model, undo and preview options. Show the actual deciding totals and isolate unfinished recipes.",
+      "summary": "Keep the color model, undo and preview options. Show the actual deciding totals and isolate unfinished recipes.",
       "verdict": "fix",
       "verified": [
         "Checked target shape, input validation, sampled computer recipes, undo and clear, and flash timing against tests/games/paintmix.test.js.",

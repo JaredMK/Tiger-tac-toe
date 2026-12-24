@@ -21,7 +21,7 @@ import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -50,7 +50,7 @@ export function ptWords(l) {
   return `Page ${pg} · ${l.off} off${l.pts ? ' · +' + l.pts : ''}${a}`;
 }
 // The scoring key under the button: the exact page (when it wins), then each band in pages and its points; the one an
-// attempt earned lights in the player's colour as the result shows (lit: 'x' the exact page, 0-2 a band, else none).
+// attempt earned lights in the player's color as the result shows (lit: 'x' the exact page, 0-2 a band, else none).
 function key(c, lit, at) {
   const chip = (k, html) => `<span ${k === lit ? (at != null ? lateAt('ptk', at, 'hit late') : 'class="ptk hit"') : 'class="ptk"'}>${html}</span>`;
   return `<div class="ptkey" aria-label="Scoring, by pages off the target">${c.perfect ? chip('x', '<b>Exact</b> = win') : ''}${c.b.map((b, i) => (c.p[i] > 0 ? chip(i, `<b>±${Math.round(b * c.pages / 100)}</b> pg = ${c.p[i]}`) : '')).join('')}</div>`;
@@ -241,7 +241,7 @@ function arrows(c, g, sc, P, W) {
   a(-1, sc.d < 0); a(1, sc.d > 0);
 }
 function palette(by) {
-  const R = runColours();
+  const R = runColors();
   return { ...R, edge: '#f3ead6', stripe: 'rgba(120,96,64,.35)', shade: '#efe4cc', hot: 'rgba(78,157,58,.35)', cover: R.cabinet, col: by === 'O' ? R.O : R.X };
 }
 const go = stage('canvas.ptcv', (c, W, H, now) => {

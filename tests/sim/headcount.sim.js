@@ -18,7 +18,7 @@ test('headcount: the count is what crossed; decoys never count; every creature c
       assert.equal(E.attTruth('headcount', r), targets.length, 'the answer: the ones asked for, counted');
       assert.ok(targets.length >= cfg['n' + L + 'lo'] && targets.length <= cfg['n' + L + 'hi'], `level ${L}: ${targets.length} to count`);
       assert.ok(decoys.length >= cfg['d' + L + 'lo'] && decoys.length <= cfg['d' + L + 'hi'], `level ${L}: ${decoys.length} decoys`);
-      assert.ok(decoys.every(o => o.k === r.d) && r.d !== r.t, 'decoys: another kind (or colour)');
+      assert.ok(decoys.every(o => o.k === r.d) && r.d !== r.t, 'decoys: another kind (or color)');
       assert.equal(L === 3, look.has(r.d), 'level 3 alone: decoys that look like them');
       assert.equal(E.headAsk(r), `How many ${E.HEAD_KINDS[r.t][1]}?`);
       for (const o of r.items) {

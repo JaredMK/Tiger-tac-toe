@@ -6,7 +6,7 @@
 import { esc } from './app.js';
 
 // A panel: the screen's way into something. `tag` its caption tag (on the panel's top edge), `sub` a short line under the
-// label; `cls` its colour (k ink, r red, y yellow, c cyan, w white) and kind; `k` its place in the entrance.
+// label; `cls` its color (k ink, r red, y yellow, c cyan, w white) and kind; `k` its place in the entrance.
 export function panel(act, label, { tag = '', sub = '', cls = 'w', k = 0, attrs = '', on = false, aria = '' } = {}) {
   return `<button class="pn ${cls}${on ? ' on' : ''}" data-act="${act}"${attrs}${aria ? ` aria-label="${aria}"` : ''} style="--k:${k}">${tag ? `<i class="ptag" aria-hidden="true">${tag}</i>` : ''}<b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
 }

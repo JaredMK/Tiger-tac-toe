@@ -1,7 +1,7 @@
 // Brick Break: the screen, the miniature, the move's words and sounds, and the inputs.
 // A square opens on the wall as it stands for the player on the move (the one wall both share, or their own): plain
-// bricks in stone, each player's target bricks in that player's colour with their drawn mark (the mover's own lit, a
-// broken one a dashed ghost in its colour), the paddle under it with the ball on it, and Start below. Over the field
+// bricks in stone, each player's target bricks in that player's color with their drawn mark (the mover's own lit, a
+// broken one a dashed ghost in its color), the paddle under it with the ball on it, and Start below. Over the field
 // each player's row: a bar of their targets broken and how many are left. Start begins one go: the ball is served and the finger, anywhere on the screen, slides
 // the paddle (a drag, one to one with the field). The go is stepped here with the engine's own simulation (rules.js:
 // fixed steps, the finger's place recorded as it changes), so it goes in as its inputs and the server plays them
@@ -23,7 +23,7 @@ import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
 import { markSvgG } from '../../ui/thumbs.js';
-import { drawTimeBar, outlined, rr, runCanvas, runColours, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, outlined, rr, runCanvas, runColors, runInputAt } from '../../ui/runner.js';
 import { banner, impact, jolt, starPath } from '../../ui/runfx.js';
 import { cpuTurn, skipFlash } from '../../ui/turns.js';
 
@@ -215,14 +215,14 @@ function brkRepFrame(now) {
   return false;
 }
 
-// ---- the drawing: the field between its rails, the player's own wall in their colour, the paddle and the ball ----
+// ---- the drawing: the field between its rails, the player's own wall in their color, the paddle and the ball ----
 // Everything is a plain function of the go as it stands, the view's notes of it (brkTick: the bricks just broken, the
 // bounces, the ball's last places) and the go's own clock (te: its seconds, running on through its end), so a replay
 // draws the very frames the player saw. The still parts (the stone either side, the field, its rails, the pit under the
 // paddle) are painted once into a layer (brkBackdrop); the wall, the paddle, the ball and their effects go over it.
 export const BRKV = { shard: 0.45, flash: 0.08, ring: 0.22, spark: 0.24, go: 0.7, trail: 8, padH: 0.42 };   // seconds: a broken brick's pieces, its flash, a bounce's ring, the paddle's sparks, the GO! before the serve; trail: the ball's places kept; padH: the paddle's body as drawn (its top is the rules' line)
 const cl01 = u => Math.max(0, Math.min(1, u)), ease = u => 1 - (1 - cl01(u)) ** 3;
-const rgbOf = h => {                                             // a colour's parts, from '#rgb', '#rrggbb' or 'rgb(r, g, b)'
+const rgbOf = h => {                                             // a color's parts, from '#rgb', '#rrggbb' or 'rgb(r, g, b)'
   const t = String(h).trim(), m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(t), q = m ? null : /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(t);
   if (q) return [+q[1], +q[2], +q[3]];
   if (!m) return null;
@@ -231,13 +231,13 @@ const rgbOf = h => {                                             // a colour's p
 };
 const mix = (a, b, t) => { const A = rgbOf(a), B = rgbOf(b); return A && B ? `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})` : a; };
 const shades = new Map();
-// A wall's colours, a row at a time: the player's own colour, deep at the top and paler row by row ([body, lip]).
+// A wall's colors, a row at a time: the player's own color, deep at the top and paler row by row ([body, lip]).
 function brkShades(col, rows, P) {
   const key = `${col}|${rows}`;
   if (!shades.has(key)) shades.set(key, Array.from({ length: rows }, (_, i) => { const t = rows > 1 ? i / (rows - 1) : 0, body = t < 0.25 ? mix(col, P.ink, 0.14 * (1 - t / 0.25)) : mix(col, P.paper, 0.4 * ((t - 0.25) / 0.75)); return [body, mix(body, P.ink, 0.22)]; }));
   return shades.get(key);
 }
-// The arena's colours, all from the page's tokens (runColours), flat: a blue felt field in a darker surround, stone rails.
+// The arena's colors, all from the page's tokens (runColors), flat: a blue felt field in a darker surround, stone rails.
 let brkPal = null;
 function brkCols(P) {
   if (!brkPal) brkPal = { field: P.feltBlue, dot: mix(P.feltBlue, P.paper, 0.14), shade: mix(P.feltBlue, P.ink, 0.45), base: mix(P.feltBlue, P.ink, 0.66), blockA: mix(P.feltBlue, P.ink, 0.5), blockB: mix(P.feltBlue, P.ink, 0.58), pit: mix(P.feltBlue, P.ink, 0.5), hatch: mix(P.feltBlue, P.ink, 0.3), ghost: mix(P.feltBlue, P.paper, 0.3) };
@@ -275,7 +275,7 @@ function brkBackdrop(W, H, dpr, k, ox, oy, P) {
 export function brkDraw(cv, v, now) {
   const { c, W, H } = runCanvas(cv);
   if (W < 2 || H < 2) return;
-  const P = runColours(), sim = v.sim, k = Math.min(W / BRK.w, H / BRK.h), ox = (W - BRK.w * k) / 2, oy = (H - BRK.h * k) / 2;
+  const P = runColors(), sim = v.sim, k = Math.min(W / BRK.w, H / BRK.h), ox = (W - BRK.w * k) / 2, oy = (H - BRK.h * k) / 2;
   const X = x => ox + x * k, Y = y => oy + (BRK.h - y) * k, col = v.p === 'O' ? P.O : P.X, C = brkCols(P);
   if (draft && v.sim === draft.sim) draft.kpx = k;
   const te = sim.t + (v.endAt ? Math.max(0, now - v.endAt) / 1000 : 0), rd = v.endAt ? { at: v.endAt } : null, lw = Math.max(1.5, Math.min(2.4, k * 0.085));
@@ -298,7 +298,7 @@ export function brkDraw(cv, v, now) {
     if (t0 != null && te - t0 < BRKV.shard) fresh.push([x + w / 2, y + h / 2, w, h, (te - t0) / BRKV.shard, own[idx] ? tsh(own[idx]) : sh[i], idx, own[idx]]);
   }
   c.save(); c.setLineDash([3, 3]); c.strokeStyle = C.ghost; c.lineWidth = 1; c.stroke(); c.restore();
-  for (const [x, y, o] of ghosts) {                                 // a broken target: its place kept, dashed in its owner's colour with a tick
+  for (const [x, y, o] of ghosts) {                                 // a broken target: its place kept, dashed in its owner's color with a tick
     c.save(); c.setLineDash([4, 3]); c.strokeStyle = tcol(o); c.globalAlpha = 0.75; c.lineWidth = Math.max(1.5, lw * 0.9); c.beginPath(); rbox(x, y, w, h, 3); c.stroke(); c.setLineDash([]);
     c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(1.6, h * 0.14); c.beginPath(); c.moveTo(x + w / 2 - h * 0.3, y + h * 0.52); c.lineTo(x + w / 2 - h * 0.08, y + h * 0.72); c.lineTo(x + w / 2 + h * 0.32, y + h * 0.28); c.stroke(); c.restore();
   }
@@ -310,7 +310,7 @@ export function brkDraw(cv, v, now) {
     c.fillStyle = sh[i][1]; for (const [x, y] of xs) c.fillRect(x + lw * 0.5, y + h * 0.64, w - lw, h * 0.36 - lw * 0.5);
     c.beginPath(); for (const [x, y] of xs) rbox(x, y, w, h, rad); c.lineWidth = lw; c.strokeStyle = P.ink; c.stroke();
   }
-  for (let idx = 0; idx < sim.wall.length; idx++) if (sim.wall[idx] && own[idx]) {   // the targets standing: each in its owner's colour with their drawn mark; the mover's own lit, the other player's set back
+  for (let idx = 0; idx < sim.wall.length; idx++) if (sim.wall[idx] && own[idx]) {   // the targets standing: each in its owner's color with their drawn mark; the mover's own lit, the other player's set back
     const o = own[idx], mine = o === v.p, [x, y] = at(Math.floor(idx / sim.cols), idx % sim.cols), body = mine ? tcol(o) : mix(tcol(o), C.shade, 0.25), cx = x + w / 2, cy = y + h / 2, m = h * 0.27;
     const hitAt = v.blocked && v.blocked[idx] != null ? te - v.blocked[idx] : 9, shake = hitAt < 0.18 && !REDUCED ? Math.sin(hitAt * 70) * (1 - hitAt / 0.18) * k * 0.05 : 0;
     c.save(); c.translate(shake, 0);
@@ -356,7 +356,7 @@ export function brkDraw(cv, v, now) {
     c.beginPath(); c.arc(bx, by, r, 0, Math.PI * 2); outlined(c, P.paper, P.ink, Math.max(1.4, Math.min(2.2, r * 0.34)));
   }
   if (v.end === 'miss' && v.endAt) impact(c, X(Math.max(0.5, Math.min(BRK.w - 0.5, sim.x))), Y(0.2), k * 0.95, rd, now, P, P.stone);   // the ball gone into the pit
-  if (v.end === 'clear' && v.endAt && !REDUCED) {                   // the last target down: stars fly out from the wall, in its owner's colour
+  if (v.end === 'clear' && v.endAt && !REDUCED) {                   // the last target down: stars fly out from the wall, in its owner's color
     const col = sim.won === 'O' ? P.O : sim.won === 'X' ? P.X : (v.p === 'O' ? P.O : P.X);
     const u = Math.min(1, (now - v.endAt) / BRK.end.clear), cx = X(BRK.w / 2), cy = Y(BRK.top - (sim.rows * BRK.bh) / 2);
     c.globalAlpha = 1 - u * u * u;
@@ -383,7 +383,7 @@ function brkShards(c, cx, cy, w, h, u, sh, idx, P, lw, star) {            // a b
     rr(c, -w * 0.15, -h * 0.2, w * 0.3, h * 0.4, 1.5); c.fillStyle = i % 2 ? sh[0] : sh[1]; c.fill(); c.lineWidth = Math.max(1, lw * 0.7); c.strokeStyle = P.ink; c.stroke();
     c.restore();
   }
-  if (star) for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + idx, d = q * w * 0.9; starPath(c, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75, h * (0.34 - 0.14 * u), 5, a + u * 4); outlined(c, i % 2 ? P.paper : star, P.ink, 1.3); }   // a target: stars in its colour
+  if (star) for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + idx, d = q * w * 0.9; starPath(c, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75, h * (0.34 - 0.14 * u), 5, a + u * 4); outlined(c, i % 2 ? P.paper : star, P.ink, 1.3); }   // a target: stars in its color
   c.fillStyle = P.paper;
   for (let i = 0; i < 4; i++) { const a = hash01(idx * 3 + i + 40) * Math.PI * 2, d = q * w * (0.5 + 0.5 * hash01(idx + i + 60)); c.beginPath(); c.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7, Math.max(1, h * 0.12 * (1 - u)), 0, Math.PI * 2); c.fill(); }
   c.restore();
@@ -457,7 +457,7 @@ export function sounds(f, add, won, mini, last) {
   }
   add(b.auto ? 'thud' : b.to > b.from ? 'ding' : 'thud', pre + 250);
 }
-// The miniature. A shared wall: the one wall centred (plain bricks faint, each player's targets standing in their colour,
+// The miniature. A shared wall: the one wall centred (plain bricks faint, each player's targets standing in their color,
 // a broken one a dashed outline). A wall each: the two fields side
 // by side under their players' drawn marks, each with its own targets standing, its paddle and ball.
 const MINI_W = 42, MINI_H = 26;

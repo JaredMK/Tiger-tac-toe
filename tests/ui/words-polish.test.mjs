@@ -1,9 +1,9 @@
 // Five Letters and Hangman, the look-and-feel pass (November 2026), Shared mode: what each move shows, from the move
 // alone. Five Letters: a typed letter pops into its box from its key's own event, a guessed row turns tile by tile and
-// each key takes its colour as its tile lands, the row that finds the word hops along its length (and the move lasts
+// each key takes its color as its tile lands, the row that finds the word hops along its length (and the move lasts
 // that long), the row being typed carries the mover's mark. Hangman: every wrong letter draws the next part of the
-// scarecrow and drops a struck chip in its guesser's colour, a right letter drops into each blank it fills with a
-// chime each, the line under a found letter and a played key take their guesser's colour, a right letter says so.
+// scarecrow and drops a struck chip in its guesser's color, a right letter drops into each blank it fills with a
+// chime each, the line under a found letter and a played key take their guesser's color, a right letter says so.
 // Rendered in Node, the browser stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,7 +43,7 @@ test('Five Letters: the row being typed carries the mover\'s mark; a typed lette
   assert.doesNotMatch(renderMini(state.squares[0]), /tin/, 'a letter taken back: no pop');
 });
 
-test('Five Letters: a guess turns its tiles one after the other, each key taking its colour as its tile lands; the word found hops, and the move lasts it', () => {
+test('Five Letters: a guess turns its tiles one after the other, each key taking its color as its tile lands; the word found hops, and the move lasts it', () => {
   const m = match('wordle', { word: 'CRANE' });
   assert.ok(E.playMove(state, 0, 'CARES', g).ok);                    // g y y y x
   let html = renderMini(state.squares[0]);
@@ -61,7 +61,7 @@ test('Five Letters: a guess turns its tiles one after the other, each key taking
   assert.ok(E.playMs(state.flash, 4) >= wordle.WT.dance + 4 * 70 + 450, 'the move lasts the hop');
 });
 
-test('Hangman: a wrong letter draws the next part of the scarecrow, drops its chip and strikes its key, all in the guesser\'s colour', () => {
+test('Hangman: a wrong letter draws the next part of the scarecrow, drops its chip and strikes its key, all in the guesser\'s color', () => {
   const m = match('hangman', { word: 'THUNDER', letters: [] });
   assert.equal((renderMini(state.squares[0]).match(/<g class="hp/g) || []).length, 0, 'no wrong letter: the field alone');
   assert.match(renderMini(state.squares[0]), /class="hmiss"><span class="hnone">/);
@@ -86,7 +86,7 @@ test('Hangman: a wrong letter draws the next part of the scarecrow, drops its ch
   assert.match(html, /<i class="hx bX new">I<\/i>/, 'its chip still lands');
 });
 
-test('Hangman: a right letter drops into every blank it fills, a chime each, its line and key in the finder\'s colour, and says so; the last one makes the word hop', () => {
+test('Hangman: a right letter drops into every blank it fills, a chime each, its line and key in the finder\'s color, and says so; the last one makes the word hop', () => {
   const m = match('hangman', { word: 'BANANA', letters: [] });
   state.turn = 'O';
   assert.ok(E.playMove(state, 0, 'A', g).ok);
@@ -101,7 +101,7 @@ test('Hangman: a right letter drops into every blank it fills, a chime each, its
   E.endFlash(state); state.done = null; state.flash = null; state.turn = 'X';
   assert.ok(E.playMove(state, 0, 'B', g).ok); E.endFlash(state); state.done = null; state.flash = null; state.turn = 'X';
   html = renderMini(state.squares[0]);
-  assert.match(html, /<i class="ht on bX"><b>B<\/b><\/i><i class="ht on bO"><b>A<\/b><\/i><i class="ht"><\/i>/, 'each found letter keeps its finder\'s colour; nothing drops again');
+  assert.match(html, /<i class="ht on bX"><b>B<\/b><\/i><i class="ht on bO"><b>A<\/b><\/i><i class="ht"><\/i>/, 'each found letter keeps its finder\'s color; nothing drops again');
   assert.ok(E.playMove(state, 0, 'N', g).ok);
   assert.equal(state.flash.kind, 'claim');
   html = renderMini(state.squares[0]);

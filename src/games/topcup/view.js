@@ -1,5 +1,5 @@
 // Top Cup: the screen, the miniature, the move's words and sounds, and the pick of a cup.
-// A wooden tray of nine spots. A spot shows only its top cup (an upturned cup in its owner's colour with their drawn
+// A wooden tray of nine spots. A spot shows only its top cup (an upturned cup in its owner's color with their drawn
 // mark, bigger by size); what it covers is not drawn unless the square's `peek` is on (a row of small cups in the
 // spot's corner). Under the tray the mover's cups still in hand, one button a size with how many are left. A tap picks
 // a cup (from the hand, or one of the mover's own top cups on the tray when cups may be moved) and every spot it may
@@ -20,7 +20,7 @@ export const replay = { synth: () => [] };                         // the move i
 const NAMES = { 2: ['small', 'large'], 3: ['small', 'medium', 'large'], 4: ['small', 'medium', 'large', 'giant'] };
 const sizeName = (s, n) => (NAMES[n] || NAMES[3])[s - 1] || 'large';
 const scale = (s, n) => (n > 1 ? 0.5 + 0.46 * (s - 1) / (n - 1) : 0.9);
-// An upturned cup of size s (of n sizes) in p's colour, their mark on its side.
+// An upturned cup of size s (of n sizes) in p's color, their mark on its side.
 const cup = (p, s, n, cls) => `<i class="tcuc ${p}${cls ? ' ' + cls : ''}" style="--k:${scale(s, n).toFixed(2)}" aria-hidden="true"><svg viewBox="0 0 100 100"><path class="tcub" d="M27 20Q50 11 73 20L87 80Q50 94 13 80Z"/><path class="tcur" d="M16.5 66Q50 79 83.5 66L87 80Q50 94 13 80Z"/><g transform="translate(50 44)">${markSvgG(p, 12)}</g></svg></i>`;
 let sel = null;                                                    // this phone's pick: { sq, p, sig, key } (key 's2' a cup from the hand, 'f4' the top cup of spot 4)
 const sig = (mini, p) => mini.cells.join('') + mini.hand[p].join('');
@@ -64,7 +64,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const line = say ? `<p ${lateAt('tculine ' + say[1], T)} role="status">${say[0]}</p>` : '<p class="tculine"></p>';
   return `<div class="g-tcu pc-${who}"><div class="ctals two">${arcTally('X', o, left('X'))}${arcTally('O', o, left('O'))}</div><div class="tcubox"><div class="tcugrid">${Array.from({ length: 9 }, (_, i) => spot(i)).join('')}</div></div>${line}<div class="tcutray" style="--n:${n}">${tray}</div></div>`;
 }
-// The miniature: the tray from above, each spot's top cup a disc in its owner's colour, bigger by size, with their mark.
+// The miniature: the tray from above, each spot's top cup a disc in its owner's color, bigger by size, with their mark.
 export function miniature(mini, final) {
   const n = mini.sizes, u = 20; let out = '<rect class="ttcb" x="1" y="1" width="58" height="58" rx="6"/><path class="ttcl" d="M20 4v52M40 4v52M4 20h52M4 40h52"/>', X = 0, O = 0;
   mini.cells.forEach((cell, i) => {

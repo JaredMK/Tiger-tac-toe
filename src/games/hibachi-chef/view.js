@@ -1,12 +1,12 @@
 // Hibachi Chef: the screen, the miniature, the move's words and sounds.
 // The scene: a row of diners behind a counter (each a button: a tap throws at that diner), the chef at the hibachi grill
-// in front, wearing the mover's colour. A throw (rules.js HBT): the chef's spatula flicks (HBT.flick), a shrimp arcs over
+// in front, wearing the mover's color. A throw (rules.js HBT): the chef's spatula flicks (HBT.flick), a shrimp arcs over
 // to the diner tapped (HBT.fly) and lands. As it lands one diner opens wide (the move's `open`): the target, and they
-// catch it (a chomp), smile and sit down behind the counter for good with a napkin in the thrower's colour and their
+// catch it (a chomp), smile and sit down behind the counter for good with a napkin in the thrower's color and their
 // token over the seat (HBT.sit); anyone else, and the shrimp bounces off the target and away (HBT.bounce) while the
 // diner who did open stays open-mouthed, ringed, until the result clears. Every moment is timed from the move's event
 // (the scene's --t0/--fly/--t: the stylesheet's [hibachi-chef] block). Words only in the reserved line.
-// The miniature: the row of heads (a seated diner a disc in their feeder's colour with the drawn mark), the chef's hat
+// The miniature: the row of heads (a seated diner a disc in their feeder's color with the drawn mark), the chef's hat
 // behind the grill, and each player's catches as pips.
 import { HBT, hbCfg, hbLand, hbStanding } from './rules.js';
 import { mv } from '../../ui/app.js';
@@ -30,7 +30,7 @@ const FACES = `<g class="hbf0"><circle class="hbeye" cx="23" cy="31" r="2.400"/>
 const diner = k => `<svg class="hbfig" viewBox="0 0 60 84" aria-hidden="true"><path class="hbbody" d="M6 84c0-18 8-27 24-27s24 9 24 27z"/><path class="hbbib" d="M19 58l11 15 11-15c-3-1.500-7-2-11-2s-8 .5-11 2z"/><circle class="hbhead" cx="30" cy="32" r="19"/>${HAIR[k % HAIR.length]}${FACES}</svg>`;
 // The shrimp (original): a curled body with its segments and a fan of tail.
 const SHRIMP = '<svg class="hbshr" viewBox="-16 -16 32 32" aria-hidden="true"><path class="hbsb" d="M-9 5c-4-9 3-17 11-15 7 2 10 9 7 15-2 4-7 5-10 3 4-1 6-4 5-7-1-4-6-5-9-2-2 2-2 5-1 8z"/><path class="hbsl" d="M-2-9l2 5M4-7l-1 5M8-2l-4 2"/><path class="hbst" d="M-9 5l-5 5 6 1-1 5 5-6z"/></svg>';
-// The chef (original, 120 by 96): a tall white hat, a headband in the mover's colour, a white jacket, one arm out with
+// The chef (original, 120 by 96): a tall white hat, a headband in the mover's color, a white jacket, one arm out with
 // the spatula (the arm that flicks), behind a steel grill with its sizzle.
 const CHEF = `<svg class="hbchefsvg" viewBox="0 0 120 96" aria-hidden="true">
 <path class="hbjacket" d="M30 96c0-20 10-30 30-30s30 10 30 30z"/><path class="hbline2" d="M60 68v14M53 76h14"/>
@@ -60,7 +60,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     <div class="hbscene${s ? ' throw' : ''}" style="--n:${n};--t0:${HBT.flick}ms;--fly:${HBT.fly}ms;--t:${land}ms;--sit:${HBT.sit}ms;--bnc:${HBT.bounce}ms"><div class="hbrow">${mini.seat.map(one).join('')}</div><div class="hbcounter"></div><div class="hbchef">${CHEF}</div><div class="hbgrill">${GRILL}</div>${food}</div>${line}</div>`;
 }
 // The miniature: the row of diners' heads over the counter (standing: a face; seated: lower, a disc in their feeder's
-// colour with the drawn mark), the chef's hat behind the grill, the catches as pips beside it.
+// color with the drawn mark), the chef's hat behind the grill, the catches as pips beside it.
 export function miniature(mini, final) {
   const c = hbCfg(mini), n = mini.seat.length, r = Math.min(9.5, 46 / n), up = hbStanding(mini).length, f = v => v.toFixed(1);
   const head = (who, i) => { const x = (i + 0.5) * 100 / n; return who ? tokSvg(who, f(x), 21, f(r * 0.8)) : `<g transform="translate(${f(x)} 15)"><circle class="thbh" r="${f(r)}"/><circle class="thbe" cx="${f(-r * 0.36)}" cy="${f(-r * 0.08)}" r="${f(r * 0.17)}"/><circle class="thbe" cx="${f(r * 0.36)}" cy="${f(-r * 0.08)}" r="${f(r * 0.17)}"/><path class="thbm" d="M${f(-r * 0.32)} ${f(r * 0.42)}q${f(r * 0.32)} ${f(r * 0.34)} ${f(r * 0.64)} 0"/></g>`; };

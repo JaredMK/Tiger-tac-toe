@@ -26,7 +26,7 @@ export function tttLine(run, p, animate) {
   return `<svg class="tttline${animate ? ' draw' : ''}" viewBox="0 0 3 3" preserveAspectRatio="none" aria-hidden="true"><path class="tttlo" ${at}/><path class="tttlc ${p}" ${at}/></svg>`;
 }
 export function miniature(mini, final) {
-  const last = !final && Number.isInteger(mini.last) ? mini.last : -1;   // the mark played last, lit in its colour
+  const last = !final && Number.isInteger(mini.last) ? mini.last : -1;   // the mark played last, lit in its color
   return `<div class="tg g3">${mini.cells.map((c, i) => `<i class="${c || ''}${c && i === last ? ' last' : ''}">${c ? toonT(c) : ''}</i>`).join('')}</div>`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {

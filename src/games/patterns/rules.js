@@ -7,7 +7,7 @@ import { tune, tuneLive } from '../../core/tune.js';
 // Nothing is written by hand: each template is a rule (a number sequence, a shape changing step by step,
 // dots counted by a rule), the sequence is built from it and the answer is the rule's own value at the
 // gap. The wrong options are near misses of it: a step too far or too short, the wrong operation, the
-// wrong turn, the colours in the wrong order, a shape or fill that should not have changed. Every puzzle
+// wrong turn, the colors in the wrong order, a shape or fill that should not have changed. Every puzzle
 // is then checked against a set of simple rules (any that fits what is shown, and is borne out by it,
 // gives an answer): exactly one option may be such an answer, and no two options look alike. A puzzle
 // that fails is thrown away and another made. One puzzle per square, shared, as Trivia's question: a
@@ -18,8 +18,8 @@ import { tune, tuneLive } from '../../core/tune.js';
 // the secrets). A right pick scores and deals that player their next; the first to the goal takes the square. Everything
 // else is open: both players' puzzles, cross-outs and scores. No try caps (none in Shared either).
 // Items: a number { n }, a shape { g, r, z, c, f } (g: 0 a circle, 1 an arrow, 3-8 a polygon of that many
-// sides; r its turn in degrees; z its size 1-5; c its colour 0-5; f 1 solid, 0 outline), dots { d, c }.
-export const PATTERNS = { goal: 3, aiRight: 0.6, options: 4, colours: 6, maxN: 999, maxDots: 16, reveal: 1050,
+// sides; r its turn in degrees; z its size 1-5; c its color 0-5; f 1 solid, 0 outline), dots { d, c }.
+export const PATTERNS = { goal: 3, aiRight: 0.6, options: 4, colors: 6, maxN: 999, maxDots: 16, reveal: 1050,
   mix: [['num', 40], ['shape', 38], ['dots', 22]], middle: 0.25 };
 // A square's own (the admin's settings: the target, the kinds' mix, the gap in the middle, the computer's
 // rate; PATTERNS without a type): { goal, aiRight, mix, middle }.
@@ -81,7 +81,7 @@ export function patSolve3(m) {
   const col = k => m.map(r => r.map((x, j) => (j === k ? r[3] : x)));
   return [0, 1, 2].map(k => { const c = col(k); return det(c[0][0], c[0][1], c[0][2], c[1][0], c[1][1], c[1][2], c[2][0], c[2][1], c[2][2]) / D; });
 }
-// One feature of a shape (or dots' colour) across the sequence: the values it may take at the gap,
+// One feature of a shape (or dots' color) across the sequence: the values it may take at the gap,
 // from the rules it might follow (the same all along, adding a step (turns: round the circle), or a
 // repeating cycle of 2 or 3), each one that fits and is borne out.
 export function patFeature(vals, gap, kind) {
@@ -105,8 +105,8 @@ export function patFitting(puz, opts) {
   const gap = puz.seq.indexOf(null), seq = puz.seq;
   if (puz.fam === 'num' || puz.fam === 'dots') {
     const key = puz.fam === 'num' ? 'n' : 'd', fits = new Set(patFits(seq.map(it => (it ? it[key] : null)), gap));
-    const colours = puz.fam === 'dots' ? patFeature(seq.map(it => (it ? it.c : null)), gap, 'cat') : null;
-    return opts.map((o, k) => (fits.has(o[key]) && (!colours || colours.has(o.c)) ? k : -1)).filter(k => k >= 0);
+    const colors = puz.fam === 'dots' ? patFeature(seq.map(it => (it ? it.c : null)), gap, 'cat') : null;
+    return opts.map((o, k) => (fits.has(o[key]) && (!colors || colors.has(o.c)) ? k : -1)).filter(k => k >= 0);
   }
   const feats = { g: 'cat', r: 'turn', z: 'num', c: 'cat', f: 'cat' }, sets = {};
   for (const [f, kind] of Object.entries(feats)) sets[f] = patFeature(seq.map(it => (it ? (f === 'r' ? patRot(it) : it[f]) : null)), gap, kind);
@@ -156,10 +156,10 @@ export function patNumPuzzle(rng, fam, middle = PATTERNS.middle) {
   const vals = Array.from({ length: len }, (_, i) => t.at(i)), ans = vals[gap];
   const max = fam === 'dots' ? PATTERNS.maxDots : PATTERNS.maxN, min = fam === 'dots' ? 1 : 0;
   if (vals.some(v => v < min || v > max)) return null;
-  const colour = patRange(rng, 0, PATTERNS.colours - 1);
-  const make = v => (fam === 'dots' ? patDots(v, colour) : patNum(v));
+  const color = patRange(rng, 0, PATTERNS.colors - 1);
+  const make = v => (fam === 'dots' ? patDots(v, color) : patNum(v));
   const misses = patNumMisses(t, gap, ans, vals.map((v, i) => (i === gap ? null : v)), rng).filter(v => Number.isInteger(v) && v >= min && v <= max && v !== ans).map(make);
-  if (fam === 'dots' && rng() < 0.5) misses.splice(2, 0, patDots(ans, (colour + 1 + randInt(rng, PATTERNS.colours - 1)) % PATTERNS.colours));   // sometimes: the right count, the wrong colour
+  if (fam === 'dots' && rng() < 0.5) misses.splice(2, 0, patDots(ans, (color + 1 + randInt(rng, PATTERNS.colors - 1)) % PATTERNS.colors));   // sometimes: the right count, the wrong color
   return { fam, rule: t.rule + (mid ? ' (gap)' : ''), seq: vals.map((v, i) => (i === gap ? null : make(v))), ans: make(ans), misses, ordered: true };
 }
 export function patDotsTemplate(rng) {
@@ -171,15 +171,15 @@ export function patDotsTemplate(rng) {
 }
 // A shape template: the features that change (and how), the rest fixed.
 export function patShapePuzzle(rng, middle = PATTERNS.middle) {
-  const kind = patPick(rng, ['turn', 'sides', 'size', 'colour', 'fill', 'sides+fill', 'turn+colour']);
-  const c0 = randInt(rng, PATTERNS.colours), base = { g: patPick(rng, [0, 3, 4, 5, 6]), r: 0, z: 3, c: c0, f: 1 };
+  const kind = patPick(rng, ['turn', 'sides', 'size', 'color', 'fill', 'sides+fill', 'turn+color']);
+  const c0 = randInt(rng, PATTERNS.colors), base = { g: patPick(rng, [0, 3, 4, 5, 6]), r: 0, z: 3, c: c0, f: 1 };
   let len = 5, at, rule = kind;
   const cycle = shuffle([0, 1, 2, 3, 4, 5], rng).slice(0, 3), turnStep = patPick(rng, [45, 90, -45, -90]), r0 = patPick(rng, [0, 45, 90, 180, 270]);
   const grow = rng() < 0.6, s0 = patPick(rng, [3, 4]), fill0 = randInt(rng, 2);
   if (kind === 'turn') at = i => ({ ...base, g: 1, r: r0 + turnStep * i });
   else if (kind === 'sides') at = i => ({ ...base, g: grow ? s0 + i : 8 - i });
   else if (kind === 'size') at = i => ({ ...base, z: grow ? 1 + i : 5 - i });
-  else if (kind === 'colour') { len = 6; at = i => ({ ...base, c: cycle[i % 3] }); }
+  else if (kind === 'color') { len = 6; at = i => ({ ...base, c: cycle[i % 3] }); }
   else if (kind === 'fill') at = i => ({ ...base, f: (fill0 + i) % 2 });
   else if (kind === 'sides+fill') at = i => ({ ...base, g: s0 + i, f: (fill0 + i) % 2 });
   else { len = 6; at = i => ({ ...base, g: 1, r: r0 + turnStep * i, c: cycle[i % 3] }); }
@@ -191,10 +191,10 @@ export function patShapePuzzle(rng, middle = PATTERNS.middle) {
   if (turns) own.push(v(ans, { r: after.r }), v(ans, { r: before.r }), v(ans, { r: ans.r + 180 }), v(ans, { r: ans.r + (Math.abs(turnStep) === 90 ? 45 : 90) }));   // the wrong turn
   if (kind.includes('sides')) own.push(v(ans, { g: after.g }), v(ans, { g: before.g }));              // a side too many, or too few
   if (kind === 'size') own.push(v(ans, { z: after.z }), v(ans, { z: before.z }), v(ans, { z: ans.z + (grow ? -2 : 2) }));   // a size too far, or too short
-  if (kind.includes('colour')) own.push(v(ans, { c: cycle[(cycle.indexOf(ans.c) + 1) % 3] }), v(ans, { c: cycle[(cycle.indexOf(ans.c) + 2) % 3] }));   // the colours in the wrong order
+  if (kind.includes('color')) own.push(v(ans, { c: cycle[(cycle.indexOf(ans.c) + 1) % 3] }), v(ans, { c: cycle[(cycle.indexOf(ans.c) + 2) % 3] }));   // the colors in the wrong order
   if (kind.includes('fill')) own.push(v(ans, { f: 1 - ans.f }));                                     // the wrong fill
   if (!kind.includes('fill')) other.push(v(ans, { f: 1 - ans.f }));
-  if (!kind.includes('colour')) other.push(v(ans, { c: (ans.c + 3) % PATTERNS.colours }), v(ans, { c: (ans.c + 1) % PATTERNS.colours }));
+  if (!kind.includes('color')) other.push(v(ans, { c: (ans.c + 3) % PATTERNS.colors }), v(ans, { c: (ans.c + 1) % PATTERNS.colors }));
   if (!kind.includes('sides') && !turns) other.push(v(ans, { g: ans.g === 0 ? 4 : ans.g === 8 ? 7 : ans.g + 1 }));
   if (kind !== 'size') other.push(v(ans, { z: ans.z === 3 ? 2 : 3 }));
   const ok = o => o.z >= 1 && o.z <= 5 && (o.g === 0 || o.g === 1 || (o.g >= 3 && o.g <= 8));

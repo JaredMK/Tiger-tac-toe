@@ -1,6 +1,6 @@
 // Home Run Heroes: the screen, the miniature, the move's words and sounds, and this phone's at-bat.
 // The field is a canvas, seen from behind the plate: the outfield wall and its crowd, the grass, the mound with the
-// pitcher, the plate with the batter in the mover's colour. An at-bat runs on its own clock (rules.js homerPlan): for
+// pitcher, the plate with the batter in the mover's color. An at-bat runs on its own clock (rules.js homerPlan): for
 // each pitch the pitcher winds up (HOMER.wind), the ball comes in growing for its time in the air, and the bat swings
 // at the tap. A home run sails over the wall with a star burst, a hit drops into the outfield, a miss goes by; the
 // lamps over the wall keep the at-bat's pitches. This phone's at-bat is played live from Play ball (the taps are the
@@ -19,7 +19,7 @@ import { pressTaken, pressTime, pressTook } from '../../ui/press.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { flashAnimating, skipFlash } from '../../ui/turns.js';
@@ -100,17 +100,17 @@ export const actions = { 'hr-go': (el, e) => { if (pressTaken('hr-go')) return; 
 
 // ---- the drawing ----
 const lerp = (a, b, u) => a + (b - a) * u, clamp01 = u => Math.max(0, Math.min(1, u));
-// (the park's colours are the page's tokens, flat, every shape inked: ui/runner.js runColours)
+// (the park's colors are the page's tokens, flat, every shape inked: ui/runner.js runColors)
 const mixHex = (a, b, t) => { const h = v => { let x = String(v).trim().replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); const n = parseInt(x, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 // One frame of an at-bat at time t (ms from its start; null: nothing under way): o = { by, pitches, plan, s, res, hr0, goal }.
 function draw(c, W, H, o, t) {
-  const P = runColours(), col = o.by === 'O' ? P.O : P.X;
+  const P = runColors(), col = o.by === 'O' ? P.O : P.X;
   const wallY = H * 0.2, moundX = W / 2, moundY = H * 0.4, plateX = W / 2, plateY = H * 0.86, u = Math.min(W, H) / 100;
   c.clearRect(0, 0, W, H);
   const grass = mixHex(P.green, P.paper, 0.22), dirt = mixHex(P.wood, P.paper, 0.3);
   c.lineJoin = 'round';
   c.fillStyle = P.glass; c.fillRect(0, 0, W, wallY);
-  // the crowd: rows of dots over the wall (sea, purple, teal, paper: never a player's colour)
+  // the crowd: rows of dots over the wall (sea, purple, teal, paper: never a player's color)
   c.strokeStyle = P.ink; c.lineWidth = 0.45 * u;
   for (let r = 0; r < 3; r++) for (let k = 0; k * 9 * u < W + 9 * u; k++) { c.fillStyle = [P.sea, P.purple, P.teal, P.paper][(k * 7 + r * 3) % 4]; c.beginPath(); c.arc(k * 9 * u + (r % 2) * 4.5 * u, wallY - (2.4 + r * 4.4) * u, 2.6 * u, 0, 7); c.fill(); c.stroke(); }
   c.fillStyle = P.ink; c.fillRect(0, wallY - 2.3 * u, W, 0.9 * u); c.fillStyle = P.wall; c.fillRect(0, wallY - 1.5 * u, W, 5 * u); c.fillStyle = P.ink; c.fillRect(0, wallY + 3.5 * u, W, 0.9 * u);
@@ -130,7 +130,7 @@ function draw(c, W, H, o, t) {
   c.fillStyle = P.paper; c.beginPath(); c.arc(moundX, moundY - 10.5 * u, 2.6 * u, 0, 7); c.fill(); c.stroke();
   c.beginPath(); c.moveTo(moundX, moundY - 8 * u); c.lineTo(moundX, moundY - 2.5 * u); c.moveTo(moundX, moundY - 2.5 * u); c.lineTo(moundX - 2.2 * u, moundY + 0.8 * u); c.moveTo(moundX, moundY - 2.5 * u); c.lineTo(moundX + 2.2 * u, moundY + 0.8 * u);
   c.moveTo(moundX, moundY - 7 * u); c.lineTo(moundX + Math.cos(arm) * 4.4 * u, moundY - 7 * u + Math.sin(arm) * 4.4 * u); c.stroke();
-  // the batter: a figure left of the plate in the mover's colour, the bat swung through at the tap
+  // the batter: a figure left of the plate in the mover's color, the bat swung through at the tap
   const sw = q && dt != null && dt !== undefined ? clamp01((t - (q.c + dt)) / HOMER.swing) : 0, bx = plateX - 15 * u, by = plateY - 6 * u;
   c.fillStyle = col; c.beginPath(); c.arc(bx, by - 15 * u, 4 * u, 0, 7); c.fill(); c.stroke();
   c.lineWidth = 1.6 * u; c.beginPath(); c.moveTo(bx, by - 11 * u); c.lineTo(bx, by - 1 * u); c.moveTo(bx, by - 1 * u); c.lineTo(bx - 3.4 * u, by + 6 * u); c.moveTo(bx, by - 1 * u); c.lineTo(bx + 3.4 * u, by + 6 * u); c.stroke();

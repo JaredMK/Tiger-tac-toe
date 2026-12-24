@@ -13,7 +13,7 @@ import { mySide } from '../../net/room.js';
 // while it is the one in hand), the shared deck (face down, its count on it) and the shared pile (its top card up, the
 // one under it peeking out: the pile is open) in the middle, each a tap to take, the move's line, and this phone's own
 // hand at the bottom (its own side alone: online from its side's node, net/room.js; against the computer the
-// player's): the melds first, each ringed in the player's colour, then the cards left; a tap on a card of the seven
+// player's): the melds first, each ringed in the player's color, then the cards left; a tap on a card of the seven
 // throws it. A take flies the card into the taker's hand (a deck card of one's own turning up as it lands; the other
 // side's a back, unless it came off the pile), the hand making room; a throw flies it onto the pile, the hand closing
 // up, and a new meld lights as it lands (the tally's pip filling with it). A square won: both hands are on the record

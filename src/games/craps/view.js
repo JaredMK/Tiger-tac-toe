@@ -12,9 +12,9 @@ import { pipRows } from '../../ui/thumbs.js';
 //   the strip: the totals 2 to 12, the ones that win this roll green with a tick, the ones that are out dark with a
 //     cross (the first roll: 7 and 11 win, 2, 3 and 12 are out; once a number is set: that number wins, 7 is out and
 //     the rest do nothing, dimmed), a ring on the total just rolled;
-//   the marker: a puck in the roller's colour that flies from the dice onto the number to roll again;
+//   the marker: a puck in the roller's color that flies from the dice onto the number to roll again;
 //   the felt: each roll's two dice thrown in (the shared 3-D die), their total popping beside them as they land, in
-//     the colour of what it did; the round's last pair hops (won) or dims (out) and the felt glows with it;
+//     the color of what it did; the round's last pair hops (won) or dims (out) and the felt glows with it;
 //   under it the round's totals in a row (a fixed height: the latest on show) and the line for the result.
 // One button, always there, so nothing moves. KRABS_T: a quick roll's shorter tumble, the result's pip after its words.
 export const KRABS_T = { quickLand: 420 + CRAPS_QUICK_MORE, pip: 180, swap: 260 };
@@ -44,7 +44,7 @@ function crapsTable(mini, a, o) {
   const tRes = play ? landAt(tim, n - 1) : 0;                       // the round's result: as its last pair lands
   const wins = c && c.wins ? c.wins : mini.wins;                   // (a round playing: the rounds won as its move left them, the mover's pip filling in)
   const tal = p => arcTally(p, o, pips(p, Math.min(tune(mini).goal, wins[p]), tune(mini).goal, !!(c && c.result === 'win' && a.by === p), tRes + KRABS_T.pip));
-  // the strip: the first roll's colours, then (a number set) that number's, swapped as the marker lands on it
+  // the strip: the first roll's colors, then (a number set) that number's, swapped as the marker lands on it
   const setNow = c && c.point != null && c.was == null, swap = setNow && play ? tim.puck + KRABS_T.swap : null;
   const pt = shown ? (shown.point != null ? shown.point : null) : mini.point != null ? mini.point : null;
   const strip = swap != null ? cells(null, ' tu', `--u:${swap}ms`) + cells(pt, ' tf', `--f:${swap}ms`) : cells(pt);

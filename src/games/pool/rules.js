@@ -104,7 +104,7 @@ export function poolReach(power, vMax) {
   if (i + 1 >= tab.length) return i < tab.length && f - i < 1e-9 ? tab[i] : Infinity;
   return tab[i] + (tab[i + 1] - tab[i]) * (f - i);
 }
-export function create(type, rng) {   // the fixed layout: the cue ball, three of each colour, the black
+export function create(type, rng) {   // the fixed layout: the cue ball, three of each color, the black
   const L = PHYSICS.lib, st = L ? L.POOL.start : { cue: [50, 140], black: [50, 50], x1: [34, 68], x2: [66, 68], x3: [50, 84], o1: [50, 68], o2: [34, 84], o3: [66, 84] };
   return { type, balls: Object.fromEntries(POOLG.order.filter(id => st[id]).map(id => [id, st[id].slice()])), down: {}, pocketed: { X: 0, O: 0 }, last: null };
 }

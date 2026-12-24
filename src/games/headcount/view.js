@@ -13,7 +13,7 @@ import { render } from '../../ui/render.js';
 import { attentionMiniature } from '../../ui/attention.js';
 export { attentionSounds as sounds, attentionWonAt as wonAt } from '../../ui/attention.js';
 
-// The creatures, drawn facing right (bold ink outlines, flat colours).
+// The creatures, drawn facing right (bold ink outlines, flat colors).
 const HC_ART = {
   beetle: c => `<ellipse cx="19" cy="20" rx="11" ry="9" fill="${c || '#4e9d3a'}"/><path d="M19 11v18" stroke="#161210" stroke-width="2"/><circle cx="32" cy="20" r="5" fill="#161210"/><path d="M10 12l-4-4M18 11l-1-5M26 12l3-5M10 28l-4 4M18 29l-1 5M26 28l3 5" stroke="#161210" stroke-width="2.4" stroke-linecap="round"/>`,
   ladybird: c => `<path d="M8 20a11 10 0 0 1 22 0a11 10 0 0 1-22 0z" fill="${c || '#e5432a'}"/><circle cx="32" cy="20" r="5" fill="#161210"/><path d="M19 10v20" stroke="#161210" stroke-width="2"/><circle cx="14" cy="15" r="2.3" fill="#161210"/><circle cx="24" cy="15" r="2.3" fill="#161210"/><circle cx="14" cy="25" r="2.3" fill="#161210"/><circle cx="24" cy="25" r="2.3" fill="#161210"/>`,
@@ -21,10 +21,10 @@ const HC_ART = {
   acorn: () => `<path d="M11 18h18q0 14-9 17q-9-3-9-17z" fill="#d6a35c"/><path d="M9 18q11-10 22 0z" fill="#7a4a22"/><path d="M20 9v-4" stroke="#161210" stroke-width="2.4" stroke-linecap="round"/>`,
   leaf: () => `<path d="M20 4q14 10 0 32q-14-22 0-32z" fill="#e08a2c"/><path d="M20 8v28" stroke="#161210" stroke-width="1.8"/>`,
 };
-const HC_LOOK = { gbeetle: ['beetle', '#4e9d3a'], bbeetle: ['beetle', '#3b87c7'], tbeetle: ['beetle', '#2b9fa8'], rladybird: ['ladybird', '#e5432a'], oladybird: ['ladybird', '#f39a2a'], gmouse: ['mouse', '#a3a1ad'], bmouse: ['mouse', '#a0703f'] };   // the look-alikes: one creature in two near colours
+const HC_LOOK = { gbeetle: ['beetle', '#4e9d3a'], bbeetle: ['beetle', '#3b87c7'], tbeetle: ['beetle', '#2b9fa8'], rladybird: ['ladybird', '#e5432a'], oladybird: ['ladybird', '#f39a2a'], gmouse: ['mouse', '#a3a1ad'], bmouse: ['mouse', '#a0703f'] };   // the look-alikes: one creature in two near colors
 export const hcArt = k => { const [b, c] = HC_LOOK[k] || [k]; const a = HC_ART[b](c); return `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#161210" stroke-width="2.4" stroke-linejoin="round">${a}</g></svg>`; };
 // The meadow the creatures cross: mown bands, tufts and a few pebbles in the grass's own greens (the scene alone: a
-// creature is drawn over it exactly as it always was, the same size, colours and outline).
+// creature is drawn over it exactly as it always was, the same size, colors and outline).
 const HC_TUFTS = [[9, 14], [31, 8], [58, 17], [83, 11], [18, 39], [44, 33], [71, 43], [93, 36], [7, 63], [35, 58], [62, 68], [86, 61], [22, 86], [49, 91], [76, 84], [95, 90]];
 const HC_TURF = `<svg class="hcturf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="1"><path stroke="#93c568" d="${HC_TUFTS.map(([x, y]) => `M${x} ${y}l-1.8-3.2M${x} ${y}v-4.2M${x} ${y}l1.8-3.2`).join('')}"/><path stroke="#c2e49a" d="${HC_TUFTS.filter((_, i) => i % 3 === 0).map(([x, y]) => `M${x + 5} ${y + 6}l-1.4-2.6M${x + 5} ${y + 6}l1.4-2.6`).join('')}"/></g><g fill="#9ccb72"><ellipse cx="27" cy="23" rx="2.6" ry="1.5"/><ellipse cx="66" cy="55" rx="3" ry="1.7"/><ellipse cx="13" cy="78" rx="2.2" ry="1.3"/><ellipse cx="88" cy="74" rx="2.6" ry="1.5"/></g></svg>`;
 // The miniature's picture: a patch of the meadow with a few of its creatures on their way (always these: never a round's).

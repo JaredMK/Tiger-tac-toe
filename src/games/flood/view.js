@@ -4,10 +4,10 @@ import { N, mv, state, waitLine } from '../../ui/app.js';
 import { arcTally, lateAt, sbar } from '../../ui/progress.js';
 import { markSvgG } from '../../ui/thumbs.js';
 
-// Flood: the grid (6x6 by default; its side --fn) of colour tiles; the blob is one joined shape, and every cell a player has grabbed carries their
-// token (a disc in their colour with their drawn mark). The colour buttons below (not the blob's own). A move: the
-// blob takes the colour in a ripple out from its start, then the cells it grabs join it wave by wave, each with a
-// token dropping on; the count by the name and the bar under the grid run on as the waves land. Pressing a colour
+// Flood: the grid (6x6 by default; its side --fn) of color tiles; the blob is one joined shape, and every cell a player has grabbed carries their
+// token (a disc in their color with their drawn mark). The color buttons below (not the blob's own). A move: the
+// blob takes the color in a ripple out from its start, then the cells it grabs join it wave by wave, each with a
+// token dropping on; the count by the name and the bar under the grid run on as the waves land. Pressing a color
 // rings the cells it would grab (the stylesheet's :has rule: no control changes).
 const FLOOD_COL = ['#4a63ad', '#3f9a95', '#9a7fd1', '#4e9d3a', '#f58aa8'];   // the shared tokens' values (ui/styles.css :root): --felt-blue, --felt-teal, --purple, --green, --felt-pink; never a player's red or yellow
 const FLOOD_NAMES = ['blue', 'teal', 'purple', 'green', 'pink'];
@@ -35,7 +35,7 @@ function floodTable(mini, a, o) {
   const depth = fl ? dyeDepth(mini.owner, waveOf, n) : null, maxD = depth ? Math.max(1, ...Object.values(depth)) : 1, dyeStep = Math.min(42, (T.wave0 - 170) / maxD);
   const lastOf = {};                                                 // the cells grabbed last, ringed (a finished square shows the grid alone)
   if (!fl && !o.view && mini.last && Array.isArray(mini.last.waves)) mini.last.waves.forEach(w => w.forEach(i => { lastOf[i] = 1; }));
-  const would = {};                                                  // what each colour would grab now: ringed while its button is pressed
+  const would = {};                                                  // what each color would grab now: ringed while its button is pressed
   if (!o.view && !o.locked) for (let c = 0; c < nc; c++) if (c !== blob) floodWaves(mini.colors, mini.owner, c).forEach(w => w.forEach(i => { would[i] = c; }));
   const winner = fl && o.fresh ? a.by : null;                        // the square just won: the winner's tokens hop in a ripple out from the start
   const cells = mini.colors.map((c, i) => {
@@ -68,9 +68,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   g = floodTable(mini, a, { view, locked, turn, fresh: !!fresh, zoom: state.zoom, done: !!d }); return g;
 }
 export function moveText(f, who) {
-  return f.flood ? `${who} went ${FLOOD_NAMES[f.flood.color]} · +${f.flood.gain}` : `${who} picked a colour`;
+  return f.flood ? `${who} went ${FLOOD_NAMES[f.flood.color]} · +${f.flood.gain}` : `${who} picked a color`;
 }
-// The dye's splash as the colour is picked; a drop for each wave of cells as it joins, each a little higher; nothing
+// The dye's splash as the color is picked; a drop for each wave of cells as it joins, each a little higher; nothing
 // grabbed: a dull thud once the dye has run.
 export function sounds(f, add, won, mini, last) {
   if (!f.flood) return;

@@ -2,7 +2,7 @@
 // The photo at the top (a tap opens it over the whole game, where a drag looks along it; a tap closes it), the world
 // map under it on a canvas (ui/stage.js), the reserved result line, and Guess. The map: a drag moves it once it is
 // zoomed, two fingers (or +, − and the wheel) zoom about where they are, a tap stands this phone's draft pin there and
-// a drag that starts on that pin moves it. Only Guess sends it. Every pin dropped stays, in its player's colour with
+// a drag that starts on that pin moves it. Only Guess sends it. Every pin dropped stays, in its player's color with
 // how far off it was said to be.
 // A guess plays from its flash for everyone (rules.js GPT): the pin falls, its miles pop out, and where the place is no
 // longer a secret (a find, a draw, a points turn) a line runs to the flag there with the place's name. The map eases
@@ -20,7 +20,7 @@ import { NT, REDUCED, app, state } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
-import { runColours } from '../../ui/runner.js';
+import { runColors } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { markSvgG, thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -175,7 +175,7 @@ function label(c, text, x, y, u, P, fill, taken, W, H, must) {    // a small sig
 }
 const go = stage('canvas.gpncv', (c, W, H, now) => {
   if (!src) return false;
-  const P = runColours(), { mini, l, a } = src, at = a ? fxAt('move', a) : null, t = !a || at == null || REDUCED ? Infinity : (now - at) * durRate('move', 'geopin');
+  const P = runColors(), { mini, l, a } = src, at = a ? fxAt('move', a) : null, t = !a || at == null || REDUCED ? Infinity : (now - at) * durRate('move', 'geopin');
   let more = !!a && t < GPT.flag + 700;
   if (a && src.home !== a && (!src.own || (gpShown(l) && t >= GPT.say))) { src.home = a; move = REDUCED ? null : { from: { ...cam }, to: { k: 1, x: 180, y: MAPH / 2 }, t0: now }; if (REDUCED) cam = { k: 1, x: 180, y: MAPH / 2 }; }
   if (move) { const u = out((now - move.t0) / GPNV.ease), f = move.from, g = move.to; cam = { k: f.k * Math.pow(g.k / f.k, u), x: f.x + (g.x - f.x) * u, y: f.y + (g.y - f.y) * u }; if (u >= 1) move = null; else more = true; zoomed(); }

@@ -190,7 +190,7 @@ test('pusher: someone else\'s move sounds from its events (a clink and a tick a 
   listed(['pshDrop', 'pshTray', 'pshStar', 'pshGone']);
 });
 
-test('pusher: the miniature shows the one machine, each coin in its owner\'s colour (the machine\'s own pale, star coins blue), both players\' points beside it', () => {
+test('pusher: the miniature shows the one machine, each coin in its owner\'s color (the machine\'s own pale, star coins blue), both players\' points beside it', () => {
   const mini = E.newMini('pusher', E.makeRng('pm')); mini.score.X = 6; mini.score.O = 12;
   mini.coins[0][3] = 1; mini.coins[1][3] = 2;
   const html = pusher.miniature(mini, false), stars = mini.coins.filter(q => q[2]).length;

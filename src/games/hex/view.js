@@ -55,14 +55,14 @@ function frame(n) {
   const left = [mB]; for (let r = n - 1; r >= 0; r--) left.push(vert(r * n, n, 4), vert(r * n, n, 5));
   const loop = line([...top, ...right.slice(1), ...bottom.slice(1), ...left.slice(1)]) + 'Z';
   const tick = (m, dx, dy) => line([m, [m[0] + dx * (BAND + INK), m[1] + dy * (BAND + INK)]]);
-  // the two blunt corners (top left, bottom right), where an X edge turns into an O edge: each colour's wedge up to the mitre, on an ink one
+  // the two blunt corners (top left, bottom right), where an X edge turns into an O edge: each color's wedge up to the mitre, on an ink one
   const wedge = (v, sx, w) => [v, [v[0] - sx * w, v[1]], [v[0] - sx * w, v[1] - sx * w / Math.sqrt(3)], [v[0] - sx * w / 2, v[1] - sx * w * 0.866]];
   const corner = (v, sx, k) => { const a = wedge(v, sx, (BAND + INK) * k), b = wedge(v, sx, BAND * k); return { ink: line(a) + 'Z', X: line([b[0], b[1], b[2]]) + 'Z', O: line([b[0], b[2], b[3]]) + 'Z' }; };
   const H = HH * (0.75 * n + 0.25), r0 = Math.ceil((n - 1) / 2), c0 = Math.floor((n - 1) / 2), cy = r => HH / 2 + 0.75 * HH * r;
   const chips = [['O', c0 + 0.5, -BAND / 2], ['O', n - 1 - c0 + (n - 1) / 2 + 0.5, H + BAND / 2], ['X', r0 / 2 - BAND / 2, cy(r0)], ['X', n + (n - 1 - r0) / 2 + BAND / 2, cy(n - 1 - r0)]];
   return (FRAMES[n] = { loop, O: [line(top), line(bottom)], X: [line(left), line(right)], ticks: tick(mT, 0.5, -0.866) + tick(mB, -0.5, 0.866), corners: k => [corner(vert(0, n, 5), 1, k), corner(vert(br, n, 2), -1, k)], chips });
 }
-// The chains (public: the stones on the board alone). Every pair of touching stones of one colour, and each side's
+// The chains (public: the stones on the board alone). Every pair of touching stones of one color, and each side's
 // best chain: the one reaching furthest across towards its own two edges (X columns, O rows; then the bigger), as a
 // path from its near end to its far end. Purely for the eye: the rules know nothing of it.
 export function hexChains(cells) {
@@ -87,8 +87,8 @@ export function hexChains(cells) {
 }
 const MARK = { X: '<path class="hxm" d="M-.15 -.15 .15 .15M.15 -.15 -.15 .15"/>', O: '<circle class="hxm" r=".135"/>' };
 const LIP = `<polyline class="hxhi" points="${[5, 0, 1].map(k => `${num(VERT[k][0] * 0.78)},${num(VERT[k][1] * HH * 0.78)}`).join(' ')}"/><polyline class="hxlo" points="${[2, 3, 4].map(k => `${num(VERT[k][0] * 0.78)},${num(VERT[k][1] * HH * 0.78)}`).join(' ')}"/>`;
-// The picture: the slab, the four goal edges in their players' colours with a chip of the mark on each, the cells, the
-// stones (touching ones of a colour joined), the best chains' threads and the winning line. o: { anim (the cell just
+// The picture: the slab, the four goal edges in their players' colors with a chip of the mark on each, the cells, the
+// stones (touching ones of a color joined), the best chains' threads and the winning line. o: { anim (the cell just
 // played, dropping in), last (ringed), win (the winning cells from edge to edge), fresh (the win just made), turn, small }.
 function hexArt(cells, o) {
   const n = hexSize(cells), F = frame(n), B = hexBox(n), ch = hexChains(cells), at = i => { const [x, y] = ctr(i, n); return `translate(${num(x)} ${num(y)})`; };

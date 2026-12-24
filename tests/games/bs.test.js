@@ -217,13 +217,13 @@ test('bs: the computer searches at random on a checkerboard for a ship of 2 or m
       firsts.add(mv);
     }
     assert.ok(firsts.size >= 6, `${level}: first shots spread (${firsts.size} cells)`);
-    // a whole search: every miss on one checkerboard colour
+    // a whole search: every miss on one checkerboard color
     const m = L.newMini('bs', lcg(99)), N = 4, par = k => (Math.floor(k / N) + (k % N)) & 1, misses = [];
     for (let t = 0; t < 30 && !m.hits.length; t++) {
       const mv = L.localBest(L.publicMini(m), 'X', lcg(500 + t), null, { level, until: null }).move;
       L.applyMove(m, 'X', mv); if (!m.hits.includes(mv)) misses.push(mv);
     }
-    assert.ok(new Set(misses.map(par)).size <= 1, `${level}: the search keeps to one colour (${misses})`);
+    assert.ok(new Set(misses.map(par)).size <= 1, `${level}: the search keeps to one color (${misses})`);
     // after a hit: the next shot is beside it (when the first hit is not the whole ship)
     if (m.hits.length && m.len > 1) {
       const h = m.hits[0], mv = L.localBest(L.publicMini(m), 'X', lcg(9), null, { level, until: null }).move;

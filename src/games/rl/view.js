@@ -38,7 +38,7 @@ export function rlTicks(n, from) {
   const dropAt = RLV.drop * (RLT.spin + RLT.settle) / RLT.spin;
   return passTimes(u => wheel(u) - RLV.ball * (1 - RL_EB(u)) - RL_STEP / 2, RL_STEP, RLT.spin, { u0: RLV.wind, u1: Math.min(1, dropAt), gap: 58 });   // (the ball over the wheel: a pocket's edge every step, half a step from its middle)
 }
-// picks: { X: bet, O: bet } to show on the wheel (each covered pocket's stretch of the rim in its picker's colour;
+// picks: { X: bet, O: bet } to show on the wheel (each covered pocket's stretch of the rim in its picker's color;
 // with `full`, a whole pick, the pockets nobody covers are dimmed, so a ball that lands in a lit one is a hit at a glance);
 // spin: { n, from, hit: 'X' | 'O' | 'XO' | '' } the move playing.
 function rlWheel(n, spin, picks, full) {
@@ -50,7 +50,7 @@ function rlWheel(n, spin, picks, full) {
     return by.map((p, j) => { const b0 = a0 + (by.length > 1 ? j * RL_STEP / 2 : 0) + 0.9, b1 = (by.length > 1 ? a0 + (j + 1) * RL_STEP / 2 : a1) - 0.9; return `<path class="rlpk ${p}" d="M${rlPt(95.6, b0)}A95.6 95.6 0 0 1 ${rlPt(95.6, b1)}"/>`; }).join('');
   }).join('') : '';
   const tEnd = RLT.spin + RLT.settle;
-  const glow = spin && spin.hit ? `<path class="rlhit ${spin.hit} appear" style="--t:${tEnd}ms" d="${rlWedge(-RL_STEP / 2, RL_STEP / 2, 57, 93)}"/>` : '';   // the pocket that came up, under the pointer: ringed in the colour of whoever it is a hit for, as the ball settles
+  const glow = spin && spin.hit ? `<path class="rlhit ${spin.hit} appear" style="--t:${tEnd}ms" d="${rlWedge(-RL_STEP / 2, RL_STEP / 2, 57, 93)}"/>` : '';   // the pocket that came up, under the pointer: ringed in the color of whoever it is a hit for, as the ball settles
   const style = t ? `--w0:${t.w0.toFixed(1)}deg;--w:${w.toFixed(1)}deg;--sp:${RLT.spin}ms;--st:${tEnd}ms` : `--w:${w.toFixed(1)}deg`;
   return `<svg class="rlwheel${spin ? ' spin' : ''}${spin && spin.from == null ? ' fresh' : ''}" style="${style}" viewBox="-100 -104 200 208" role="img" aria-label="${n == null ? 'The wheel' : `The wheel: ${n}${n === 0 ? ', green' : rlRed(n) ? ', light' : ', dark'}`}">
     <circle class="shd" cy="4.5" r="99"/><circle class="rim" r="99"/><g class="rlw">${RL_FACE}${marks}<circle class="rin" r="92"/><circle class="hub" r="56"/><circle class="cone" r="38"/><path class="spoke" d="M0 -40V40M-40 0H40"/><circle class="cap" r="12"/><circle class="caph" cx="-3.5" cy="-3.5" r="3"/></g>${glow}
@@ -78,13 +78,13 @@ function rlTable(mini, a, o) {
   const res = sh ? `<p ${lateAt('rlres', spin ? tEnd : null)}>${num(sh.n)}<span>${['X', 'O'].filter(p => sh.bets[p]).map(p => `${W(p)} ${one(sh.bets[p], sh.hit[p])}`).join(' · ')}</span></p>`
     : pend ? `<p class="rlres"><span>${W(pend.by)} picked ${rlBetText(pend.bet)} · waiting for the spin</span></p>`
     : cur ? `<p ${lateAt('rlres ' + (cur.hit ? 'hit ' + (curBy || '') : 'miss'), spin ? tEnd : null)}>${num(n)}<span>${one(cur.bet, cur.hit)}</span></p>` : '<p class="rlres">&nbsp;</p>';
-  // The bet on the board: the move playing out (both players' in a shared spin, each in their colour), a bet
+  // The bet on the board: the move playing out (both players' in a shared spin, each in their color), a bet
   // waiting for its spin, else the one being put together on this phone.
   if (!rlDraft || rlDraft.sq !== o.zoom || o.moved) rlDraft = { sq: o.zoom, nums: [], bet: null };   // a fresh bet after every spin
   const marks = spin ? (spin.shared ? spin.bets : { [a.by]: spin.bet }) : pend ? { [pend.by]: pend.bet } : null;
   const dr = o.view || marks ? { nums: [], bet: null } : rlDraft;
   const covers = (bet, k) => !!bet && (Array.isArray(bet) ? bet.includes(k) : bet !== 'zero' && rlCovers(bet, k));
-  const tint = !(spin && !spin.shared);                          // a bet waiting for its spin, or the shared spin: each in its player's colour
+  const tint = !(spin && !spin.shared);                          // a bet waiting for its spin, or the shared spin: each in its player's color
   const mk = k => (!marks ? '' : !tint ? (covers(marks[a.by], k) ? ' on' : '') : ['X', 'O'].filter(p => covers(marks[p], k)).map(p => ' on m' + p).join(''));
   const on = k => dr.nums.includes(k) || (dr.bet && dr.bet !== 'zero' && rlCovers(dr.bet, k));
   const gOn = g => (marks ? (!tint ? (marks[a.by] === g ? ' on' : '') : ['X', 'O'].filter(p => marks[p] === g).map(p => ' on m' + p).join('')) : dr.bet === g ? ' on' : '');
@@ -114,7 +114,7 @@ function rlTable(mini, a, o) {
   const bigTxt = !spin ? '' : anyHit ? 'Hit' : 'Miss';
   const bigCls = !spin ? '' : zeroHit ? 'zero' : anyHit ? 'hit' + (hitter.length === 1 ? ' ' + hitter : '') : 'miss';
   const big = spin ? `<b ${lateAt('rlbig ' + bigCls, tEnd)} role="status">${bigTxt}</b>` : '';
-  // Beside the wheel, under the result: the recent spins (a hit in the spinner's colour, a miss
+  // Beside the wheel, under the result: the recent spins (a hit in the spinner's color, a miss
   // plain). While a spin plays, the row before it stays; the new one takes its place as the ball lands.
   const chips = list => (list.length ? list.map(x => `<i class="sp ${x.n === 0 ? 'g' : rlRed(x.n) ? 'r' : 'b'}${x.hit ? ' hit ' + (x.by || '') : ''}" title="${x.n}${x.hit ? ': a hit' : ''}">${x.n}</i>`).join('') : '<small>No spins yet</small>');
   const all = (mini.spins || []).map(x => (typeof x === 'number' ? { n: x, hit: false } : x)).filter(x => x && Number.isInteger(x.n)), HIST = 4;

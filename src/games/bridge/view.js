@@ -20,7 +20,7 @@ export const hold = f => (f.kind === 'again' ? 0 : null);         // a hop that 
 const SHARDS = '<svg class="gbsh" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 4l9 3-4 6zM22 3l7 5-9 2zM30 14l7-2-3 8zM12 15l8 2-6 5z"/></svg>';
 // The far bank's flag: a pole planted in the ground, a checkered flag flying from it.
 const FLAG = '<svg class="gbflag" viewBox="0 0 24 40" aria-hidden="true"><path class="gbfk" d="M5 4.5q5-2.6 9.5 0t9 0v12q-4.5 2.6-9 0t-9.5 0z"/><path class="gbfc" d="M5 4.5L9.8 3.2V9.2L5 10.5zM9.8 9.2L14.5 10.5V16.5L9.8 15.2zM14.5 4.5L19 5.8V11.8L14.5 10.5zM19 11.8L23.5 10.5V16.5L19 17.8z"/><path class="gbfo" d="M5 4.5q5-2.6 9.5 0t9 0v12q-4.5 2.6-9 0t-9.5 0z"/><path class="gbpole" d="M5 3v36"/><circle class="gbknob" cx="5" cy="2.7" r="2.2"/></svg>';
-// The winner's arms (drawn only for the victory: up from behind the token, a hand in their colour) and the sparkles of
+// The winner's arms (drawn only for the victory: up from behind the token, a hand in their color) and the sparkles of
 // the dance's pose.
 const ARM = '<svg viewBox="0 0 12 15" aria-hidden="true"><path class="gbarml" d="M11 13.6Q6.4 12.6 4.2 4.9"/><circle class="gbhand" cx="4" cy="3.5" r="3"/></svg>';
 const SPARKS = '<svg class="gbsp" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-21-13l1.6 3.8 3.8 1.6-3.8 1.6-1.6 3.8-1.6-3.8-3.8-1.6 3.8-1.6zM20-17l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3zM-24 10l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM23 6l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5zM-3-28l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z"/></svg>';

@@ -18,7 +18,7 @@ import { ANIM, dur, durRate } from '../../core/timer.js';
 // The board: a wooden frame round the track's n points in a row, with a tray at each end: the left one holds O's pieces
 // borne off (and, on a square from before, X's waiting to start at its top), the right one X's off (O's waiting). Each
 // tray carries its owner's mark and a socket for each piece still to come; each side's home zone (its last points) is
-// tinted in its colour over a band along the bottom. X travels left to right, O right to left (the marks and arrows
+// tinted in its color over a band along the bottom. X travels left to right, O right to left (the marks and arrows
 // under the board). Pieces stack up from the bottom of their point (one side to a point: a lone enemy is hit, two
 // block). The dice are the shared 3-D die (ui/dice.js), thrown in under the board. The turn before is marked while
 // nothing is under way: a ring on each piece it moved and a ghost where each came from. A hit bursts where it lands; a
@@ -291,12 +291,12 @@ function table(mini, a, o) {
   // the trays: the left one O's, the right one X's, each with its owner's mark and a socket a piece (a square from before: plain, its top the other side's waiting pieces)
   const tray = (side, p) => `<i class="bglz ${side} ${p}${offOf(p) >= BGL.pieces ? ' full' : ''}" style="width:${wd}%">${v2 && !v3 ? markSvg(p) : ''}</i>`;
   const sockets = v2 ? ['X', 'O'].map(p => [0, 1, 2].map(i => `<i class="bglso" style="${cellStyle(p === 'X' ? n + 1 : 0, SLOTS - 1 - i, c)}"></i>`).join('')).join('') : '';
-  // the bar (v 3): X's at the top of the left tray, O's at the top of the right, each a framed place in its owner's colour
-  // labelled BAR, framed solid with pieces on it; the trays' lower halves, OFF, are where pieces borne off go (the owner's colour too)
+  // the bar (v 3): X's at the top of the left tray, O's at the top of the right, each a framed place in its owner's color
+  // labelled BAR, framed solid with pieces on it; the trays' lower halves, OFF, are where pieces borne off go (the owner's color too)
   const onBar = p => view.pos[p].filter(x => x <= 0).length;
   const bar = v3 ? ['X', 'O'].map(p => `<i class="bglbr ${p}${onBar(p) ? ' on' : ''}" style="${cellStyle(p === 'X' ? 0 : n + 1, 0, c)};height:${(300 / SLOTS).toFixed(3)}%"><b>BAR</b></i><i class="bglof ${p}" style="${cellStyle(p === 'X' ? n + 1 : 0, 3, c)};height:${(300 / SLOTS).toFixed(3)}%"><b>OFF</b></i>`).join('') : '';
   const zones = tray('l', 'O') + tray('r', 'X') + bar
-    + (v2 ? ['X', 'O'].map(p => { const h = bglHome(mini), from = p === 'X' ? n - h + 1 : 1; return `<i class="bglhm ${p}" style="left:${(from * 100 / c).toFixed(3)}%;width:${(h * 100 / c).toFixed(3)}%"></i>`; }).join('') : '');   // each side's home zone: its last points tinted in its colour over a band along the bottom
+    + (v2 ? ['X', 'O'].map(p => { const h = bglHome(mini), from = p === 'X' ? n - h + 1 : 1; return `<i class="bglhm ${p}" style="left:${(from * 100 / c).toFixed(3)}%;width:${(h * 100 / c).toFixed(3)}%"></i>`; }).join('') : '');   // each side's home zone: its last points tinted in its color over a band along the bottom
   const host = !b && dr && dr.at != null ? fxAttr(dr.at) : '';    // (the draft's step: its slide timed from the tap)
   const board = `<div class="bglw"><div class="bglb" style="--c:${c}"${host} role="img" aria-label="The track: ${n} points">${zones}${pts}${sockets}${trail}${pieces}${rings}${bams}</div></div>`;
   const arrows = `<div class="bglar" aria-hidden="true"><span class="X">${markSvg('X')}<svg viewBox="0 0 40 12"><path d="M2 6h33M29 1.5l6 4.5-6 4.5"/></svg></span><span class="O"><svg viewBox="0 0 40 12"><path d="M38 6H5M11 1.5L5 6l6 4.5"/></svg>${markSvg('O')}</span></div>`;

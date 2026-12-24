@@ -110,10 +110,10 @@ test('the miniature: the shared wall alone, standing and broken targets, or two 
   assert.equal(count(two, /class="tbrkp X"/g), 1); assert.equal(count(two, /class="tbrkp O"/g), 1); assert.equal(count(two, /class="tbrko"/g), 2);
   assert.match(two.split('<g class="tbrkw O">')[0], /class="tbrkp X"/, 'X\'s paddle in X\'s half');
   const old = V.miniature({ type: 'bricks', seed: { X: 1, O: 1 }, wall: { X: Array(35).fill(1), O: Array(35).fill(1) }, tries: { X: 0, O: 0 }, last: null }, false);
-  assert.equal(count(old, /class="tbrkn own"/g), 2, 'a square from before: each wall whole in its player\'s colour');
+  assert.equal(count(old, /class="tbrkn own"/g), 2, 'a square from before: each wall whole in its player\'s color');
 });
 // The polish sweep (November 2026): a go's sounds come from one voice, live and in a replay; the bricks of one flight
-// crack higher and higher; the miniature's walls are each in their player's colour.
+// crack higher and higher; the miniature's walls are each in their player's color.
 test('a go\'s voice: every brick, bounce and the serve sound once; the bricks of one flight climb, the paddle starts the scale again', () => {
   // (a sharp hand: the Hard of before the levels pass, whose go breaks bricks in flights)
   const m = square(), r = play(m, 'X', { react: [0.072, 0.12], aim: 0.165, lapse: 0, steer: true }), log = R.brkUnlog(r.move.log, r.move.steps), sim = R.brkStart(m, 'X'), voice = V.brkVoice(), heard = [];

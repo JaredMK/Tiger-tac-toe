@@ -72,7 +72,7 @@ test('strail view: its sounds exist; no global class borrowed; nothing of the ga
   assert.ok(RESULT_SOUNDS.has('skLine'));
   const src = readFileSync(new URL('../../src/games/strail/view.js', import.meta.url), 'utf8'); assert.ok(!/' (back|stop|on2)'/.test(src)); assert.ok(!/qawale|pebble/i.test(src));
   const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8'), blk = css.slice(css.indexOf('/* [strail]'), css.indexOf('/* [/strail] */'));
-  assert.ok(blk.length > 500); assert.ok(!/--(x|y|o):/.test(blk), 'its own variables are never the players\' colours');
+  assert.ok(blk.length > 500); assert.ok(!/--(x|y|o):/.test(blk), 'its own variables are never the players\' colors');
   const t = V.miniature(match(), 4); assert.match(t, /tskv/); assert.equal((t.match(/class="tskd x"/g) || []).length, 2); assert.equal((t.match(/class="tskd o"/g) || []).length, 2);
   assert.deepEqual(V.sktBest(state.squares[4].mini.st, 4, 4), { X: 2, O: 2 });
   assert.equal(V.replay.synth().length, 0); assert.equal(V.ownLine, true);

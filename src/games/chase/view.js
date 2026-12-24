@@ -4,7 +4,7 @@
 // it each player's five cards (X's on the left, O's on the right) with what the card does for them next and a pip a
 // time played, so nothing has to be remembered. Under it the reserved result line and the pair: Draw over two empty
 // slots, then two cards, each with its three values and the one it would give now lit; the space each would land on is
-// ringed in the card's colour.
+// ringed in the card's color.
 // A move plays from its flash alone (`flash.chs`, rules.js CHT, on the game as --go, --land, --run, --hops): a draw
 // flies the two cards from the deck (ui/cardfly.js); a play lifts the card, hops its runner a space at a time, then the
 // end: a star burst and the loser knocked off the track, or a cage dropped on the loser.
@@ -22,7 +22,7 @@ export function heldSub(mini, turn, f) { return f ? '' : isYou(turn) ? `<b class
 const R = 98, f1 = v => Number(v.toFixed(1));
 const num = v => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0'), say = x => (x.win ? 'WIN' : num(x.v));
 const aria = x => (x.win ? 'win' : x.v < 0 ? `${-x.v} back` : `${x.v}`);
-// Each card's picture (24 by 24, ink on the card's colour): a whistle, a slingshot, a cage, a shoe, a bolt.
+// Each card's picture (24 by 24, ink on the card's color): a whistle, a slingshot, a cage, a shoe, a bolt.
 const PIC = [
   '<path class="f" d="M3 9h10l7-3v4l-3 1.500a5.500 5.500 0 1 1-10.500 .5L3 12z"/><circle class="k" cx="11.500" cy="14" r="1.800"/><path d="M8 5.500V3M12 5.500l1-2.500"/>',
   '<path class="f" d="M10.300 21v-7.500L5 8.500V4h2.500v3.500l4.500 4 4.500-4V4H19v4.500l-5.300 5V21z"/><path d="M6.200 4q5.800 6 11.600 0"/>',

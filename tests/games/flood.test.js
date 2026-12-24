@@ -21,15 +21,15 @@ function cpuSquare(t, seed, guard = 400) {                        // the compute
 }
 
 /* ===================================== Flood ===================================== */
-test('flood: six by six, five colours, the blob starts as the top-left cell alone; a colour grows it; the cells grabbed go to the mover; 18 wins', () => {
+test('flood: six by six, five colors, the blob starts as the top-left cell alone; a color grows it; the cells grabbed go to the mover; 18 wins', () => {
   for (let k = 0; k < 50; k++) { const m = E.newMini('flood', lcg(k)); assert.equal(m.colors.length, 36); assert.ok(m.colors.every(c => c >= 0 && c < 5)); assert.ok(m.colors[1] !== m.colors[0] && m.colors[6] !== m.colors[0], 'the blob is one cell to begin with'); assert.equal(m.owner[0], '-'); }
   const m = E.newMini('flood', lcg(1));
   m.colors = [0, 1, 1, 2, 3, 4, 2, 1, 3, 3, 4, 0, 2, 2, 2, 3, 4, 1, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0];
-  assert.equal(E.applyMove(m, 'X', 0).ok, false, 'not the blob\'s own colour');
+  assert.equal(E.applyMove(m, 'X', 0).ok, false, 'not the blob\'s own color');
   const r = E.applyMove(m, 'X', 1);
   assert.equal(r.note, 'grow'); assert.deepEqual(m.last.waves.map(w => w.slice().sort((a, b) => a - b)), [[1], [2, 7]], 'the 1s joined to the blob, in waves out from it');
   assert.equal(m.score.X, 3); assert.deepEqual([m.owner[1], m.owner[2], m.owner[7], m.owner[0]], ['X', 'X', 'X', '-']);
-  assert.ok([0, 1, 2, 7].every(i => m.colors[i] === 1), 'the whole blob in the new colour');
+  assert.ok([0, 1, 2, 7].every(i => m.colors[i] === 1), 'the whole blob in the new color');
   E.applyMove(m, 'O', 2);                                              // 2s next to the blob: 3 (via 2), 6, 12, 13, 14 ...
   assert.ok(m.score.O >= 3 && m.owner[3] === 'O' && m.owner[6] === 'O', `O's grab (${m.score.O})`);
   assert.equal(m.last.waves.flat().length, m.score.O);
@@ -46,7 +46,7 @@ test('flood: the computer looks two moves ahead, always grows the blob when it c
   const m = E.newMini('flood', lcg(9)), pm = E.publicMini(m);
   const b = E.floodSearch(pm, 'X', null);
   const gains = [0, 1, 2, 3, 4].filter(c => c !== m.colors[0]).map(c => E.floodGain(pm, c));
-  assert.ok(Math.max(...gains) === 0 || b.gain > 0, 'a colour that grabs something');
+  assert.ok(Math.max(...gains) === 0 || b.gain > 0, 'a color that grabs something');
   let total = 0; const N = 40;
   for (let k = 0; k < N; k++) { const { n, owner } = cpuSquare('flood', 100 + k); assert.ok(owner, `decided (${n} moves)`); total += n; }
   assert.ok(total / N / 2 >= 3 && total / N / 2 <= 8, `about ${(total / N / 2).toFixed(1)} moves a player`);
@@ -66,11 +66,11 @@ function tunedPlay(t, seed, guard = 400) {                        // (the comput
   assert.ok(n < guard, `${t}: the square is decided`);
   return st;
 }
-test('flood: the admin\'s settings: three colours, 12 to win and mistakes deal a square that plays by them', () => {
+test('flood: the admin\'s settings: three colors, 12 to win and mistakes deal a square that plays by them', () => {
   E.setTune('flood', { colors: 3, goal: 12, aiMissNormal: 20 });
   try {
     const m = E.newMini('flood', lcg(1));
-    assert.ok(m.colors.every(c => c < 3)); assert.equal(E.applyMove(m, 'X', 3).ok, false, 'a fourth colour is no move');
+    assert.ok(m.colors.every(c => c < 3)); assert.equal(E.applyMove(m, 'X', 3).ok, false, 'a fourth color is no move');
     const st = tunedPlay('flood', 5), sq = st.squares[4].mini;
     assert.ok(Math.max(sq.score.X, sq.score.O) >= 12 && Math.min(sq.score.X, sq.score.O) < 12, `won at 12 (${sq.score.X} to ${sq.score.O})`);
   } finally { E.setTune('flood', null); }
@@ -80,7 +80,7 @@ test('flood: the admin\'s settings: three colours, 12 to win and mistakes deal a
 test('flood: the Hard computer searches deeper (a forced win Normal misses), legal moves, within its time', () => {
   const hard = { level: 'hard', until: null }, normal = { level: 'normal', until: null };
   const R = require('../../src/games/flood/rules.js');                 // (the search itself)
-  const pm = { type: 'flood', colors: [1, 4, 4, 4, 1, 3, 1, 1, 2, 1, 1, 4, 1, 4, 1, 4, 1, 1, 1, 2, 0, 4, 3, 3, 2, 0, 3, 4, 2, 0, 1, 3, 0, 2, 0, 3], owner: ['-', null, null, null, null, null, 'X', 'X', null, null, null, null, 'O', null, null, null, null, null, 'O', null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], score: { X: 2, O: 2 } };   // O to move: colour 2 wins by force; Normal (two moves deep) plays 4 and X wins by force
+  const pm = { type: 'flood', colors: [1, 4, 4, 4, 1, 3, 1, 1, 2, 1, 1, 4, 1, 4, 1, 4, 1, 1, 1, 2, 0, 4, 3, 3, 2, 0, 3, 4, 2, 0, 1, 3, 0, 2, 0, 3], owner: ['-', null, null, null, null, null, 'X', 'X', null, null, null, null, 'O', null, null, null, null, null, 'O', null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], score: { X: 2, O: 2 } };   // O to move: color 2 wins by force; Normal (two moves deep) plays 4 and X wins by force
   const h = R.floodHard(pm, 'O');
   assert.ok(h.c === 2 && h.v >= R.FLOOD_HARD.win - 36, `a forced win seen (${h.c}: ${h.v} at depth ${h.depth})`);
   const w = E.localPlain(pm, 'O', lcg(1), {}, hard);
@@ -88,7 +88,7 @@ test('flood: the Hard computer searches deeper (a forced win Normal misses), leg
   assert.equal(E.localPlain(pm, 'O', lcg(1), {}, normal).move, 4, 'Normal as before');
   const a = E.floodApply(pm, 4, 'O');
   assert.ok(R.floodHard({ type: 'flood', colors: a.colors, owner: a.owner, score: a.score }, 'X').v >= R.FLOOD_HARD.win - 36, 'after Normal\'s move X wins by force');
-  // the goal reached is a win now; legal moves everywhere (the admin's colours and goal too), the mistake rate still applied, quickly
+  // the goal reached is a win now; legal moves everywhere (the admin's colors and goal too), the mistake rate still applied, quickly
   const near = E.newMini('flood', lcg(2)); near.score = { X: 17, O: 10 };
   const nw = E.localPlain(E.publicMini(near), 'X', lcg(1), {}, hard);
   assert.ok(nw.win && nw.move !== near.colors[0] && E.floodGain(E.publicMini(near), nw.move) > 0);
@@ -102,7 +102,7 @@ test('flood: the Hard computer searches deeper (a forced win Normal misses), leg
     for (let i = 0; i < k; i++) { const mv = E.randomLegalMove(b, p, r); if (E.applyMove(b, p, mv, r).outcome !== 'continue') break; p = E.other(p); }
     if (b.score.X >= R.floodCfg(b).goal || b.score.O >= R.floodCfg(b).goal) continue;
     const t0 = performance.now(); const mv = E.localPlain(E.publicMini(b), p, lcg(k), {}, hard).move; const ms = performance.now() - t0;
-    assert.ok(Number.isInteger(mv) && mv >= 0 && mv < R.floodCfg(b).colors && mv !== b.colors[0], `a legal colour (${mv})`);
+    assert.ok(Number.isInteger(mv) && mv >= 0 && mv < R.floodCfg(b).colors && mv !== b.colors[0], `a legal color (${mv})`);
     assert.ok(ms < 150, `a Hard move in ${ms.toFixed(1)} ms`);
   }
   const sq = E.newMini('flood', lcg(2)); sq.tune = { aiMissHard: 50 };
@@ -141,7 +141,7 @@ test('flood: Hard solves the square: never a won square lost, a pass where every
     checked++; if (s.v === 0) level++;
   }
   assert.ok(checked >= 20, `positions checked (${checked}, ${level} level)`);
-  // Hard, to move in a square it has won by the solver, takes it against the deep search of before and against random colours
+  // Hard, to move in a square it has won by the solver, takes it against the deep search of before and against random colors
   let won = 0, played = 0, passes = 0;
   for (let g = 0; g < 40; g++) {
     const rng = E.makeRng('flood-solved' + g), b = E.newMini('flood', rng), me = g % 2 ? 'X' : 'O', s0 = A.floodSolve(E.publicMini(b), me), first = s0 ? s0.v : null;   // (null: a board in more than 31 regions, left to the deep search)
@@ -164,7 +164,7 @@ test('flood: Hard solves the square: never a won square lost, a pass where every
   if (v === 1) assert.ok(E.needsOf(lb.after, 'O') > 5 * E.needsOf(lb.after, 'X'), 'a won square counts as won after Hard\'s move');
 });
 
-test('flood: the grid size setting deals 4x4 to 8x8, the target held to just over half; Only colours that grow refuses a colour that grabs nothing', () => {
+test('flood: the grid size setting deals 4x4 to 8x8, the target held to just over half; Only colors that grow refuses a color that grabs nothing', () => {
   const R = require('../../src/games/flood/rules.js'), A = require('../../src/games/flood/ai.js');
   try {
     for (const size of [4, 5, 6, 7, 8]) {
@@ -181,10 +181,10 @@ test('flood: the grid size setting deals 4x4 to 8x8, the target held to just ove
     E.setTune('flood', { growOnly: 'on' });
     for (let k = 0; k < 40; k++) {
       const m = E.newMini('flood', lcg(400 + k)), pm = E.publicMini(m), legal = R.floodLegal(pm);
-      assert.ok(legal.length && legal.every(c => E.floodGain(pm, c) > 0), 'only colours that grab something');
+      assert.ok(legal.length && legal.every(c => E.floodGain(pm, c) > 0), 'only colors that grab something');
       const dead = [0, 1, 2, 3, 4].find(c => c !== m.colors[0] && E.floodGain(pm, c) === 0);
       if (dead != null) assert.equal(E.applyMove(m, 'X', dead).reason, 'nogrow');
-      for (const level of ['easy', 'normal', 'hard']) assert.ok(legal.includes(E.localBest(pm, 'X', lcg(k), {}, { level, until: null }).move), level + ' picks a growing colour');
+      for (const level of ['easy', 'normal', 'hard']) assert.ok(legal.includes(E.localBest(pm, 'X', lcg(k), {}, { level, until: null }).move), level + ' picks a growing color');
       const w = A.worse(pm, 'X', lcg(k), { best: legal[0] }); if (w != null) assert.ok(legal.includes(w));
       const s = A.floodSolve(pm, 'X'); if (s) assert.ok(s.moves.every(x => x.gain > 0), 'no pass for Hard');
     }

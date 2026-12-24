@@ -18,7 +18,7 @@ import { render } from '../../ui/render.js';
 // countdown. Someone else's pick (the computer's, the other phone's) plays as their screen did: the grey
 // grid, the shades, a short pause, their pick. A pick is pressed in from the tap; a quarter of a second later
 // (ui/quiz.js QUIZ.beat) the odd tile is ringed (found: in green under a tick, and its point flies to the pip) and a
-// wrong one shakes under a cross; the grid keeps its place and its size throughout. The tiles are flat colour, always:
+// wrong one shakes under a cross; the grid keeps its place and its size throughout. The tiles are flat color, always:
 // nothing is drawn over a tile while its shade is still to be judged.
 const ODD_KEY = 'ttt-odd-revealed';
 let oddDraft = null;                                           // { id, sq, at, secs, timer }: the reveal under way (at: Date.now(), so a reload carries on the countdown)
@@ -67,7 +67,7 @@ function oddTable(mini, a, o) {
     : `<p class="arcnote">${o.view ? '' : `${isYou(who) ? 'Your' : W(who) + "'s"} turn`}</p>`;
   const go = mine && !open;
   const btn = o.view ? '' : `<div class="cbtns one${go ? '' : ' hold'}"><button class="big${go ? ' ' + turn : ''}" data-act="odd-reveal"${go ? '' : ' disabled tabindex="-1" aria-hidden="true"'}>Reveal</button></div>`;   // the row stays (hidden) so the grid never moves
-  // (open: the shades are up and the bar runs, both from the Reveal's own moment, in real time: the tiles pop as they show, already in their colours)
+  // (open: the shades are up and the bar runs, both from the Reveal's own moment, in real time: the tiles pop as they show, already in their colors)
   return `<div class="g-arc g-quiz${mine ? ' q' + turn : ''}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="odd"${open ? fxAttr(startPerf, 'rt') : ''}><div class="ogrid${!shown && !open ? ' wait' : open ? ' open' : ''}" style="grid-template-columns:repeat(${n}, 1fr)">${tiles}</div>${res}</div>${btn}</div>`;
 }
 const ODD_GRID = `<div class="todd">${Array.from({ length: 9 }, (_, k) => (k === 2 ? '<i class="odd"></i>' : '<i></i>')).join('')}</div>`;   // a grid with one tile off (a fixed corner: the square's own odd tile stays hidden)

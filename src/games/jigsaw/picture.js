@@ -1,6 +1,6 @@
 // Puzzle Build: the picture and its cut (pure: a seed in, SVG markup out; no page, no clock, no Math.random).
-// The picture is original procedural art in the game's comic style (thick ink outlines, flat colours): one of several
-// scenes (SCENES), each drawn afresh from the seed (its colours, where things stand, how many), half of them mirrored.
+// The picture is original procedural art in the game's comic style (thick ink outlines, flat colors): one of several
+// scenes (SCENES), each drawn afresh from the seed (its colors, where things stand, how many), half of them mirrored.
 // It is drawn on a sheet 300 by 300 with a margin of PIC.pad all round (the pieces' outer knobs show a little of it),
 // and it is made to be cut up: every part of the sheet holds something, and long things (a string of bubbles, a beam,
 // a road, a row of hills, a tail of smoke) run on from one piece into the next, so a careful look finds a piece's
@@ -72,7 +72,7 @@ function island(rng) {
   s += G(fx, 292, span(rng, -30, -10), 1, P('M-18 0Q0 -14 18 0Q0 14 -18 0Z', '#ff9f6b') + P('M-18 0l-10 -8v16z', '#ff9f6b') + C(9, -2, 2, INK, { bare: 1 })) + P(`M${at(fx - 22, 312)}q${at(22, -12)} ${at(44, 0)}`, null, { s: '#eaf8ff', w: 3 });
   return s;
 }
-// A rocket among planets: a starry sky with drifts of colour, a ringed planet, a cratered moon, a comet, the rocket on
+// A rocket among planets: a starry sky with drifts of color, a ringed planet, a cratered moon, a comet, the rocket on
 // its long trail of puffs from the ground, and the grey ground with its craters and a flag.
 function rocket(rng) {
   const dark = pick(rng, ['#1d2540', '#231d3f', '#14283a']), drift = pick(rng, [['#3a2f6b', '#2a3a7a'], ['#4a2a5e', '#2f3f80'], ['#1f4a66', '#3a2f6b']]);

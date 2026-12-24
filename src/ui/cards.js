@@ -6,8 +6,8 @@ import { cfFrom } from './cardfly.js';
 
 /* ----- the card games and the wheel: Blackjack, Ride the Bus, Roulette ----- */
 // Playing cards: each suit drawn as a shape (the same on every phone), the rank big in the corner so it
-// reads at phone size. A four-colour deck (November 2026): every card, chip and miniature carries `su<S|H|D|C>`
-// beside `red` (the rule's colour, Ride the Bus's), coloured by the `--suit-*` tokens (spades ink, hearts red,
+// reads at phone size. A four-color deck (November 2026): every card, chip and miniature carries `su<S|H|D|C>`
+// beside `red` (the rule's color, Ride the Bus's), colored by the `--suit-*` tokens (spades ink, hearts red,
 // diamonds blue, clubs green). A card in play slides in (.slide, at --d) and turns face up (.flip, at --f), each
 // from its own moment in the move (ms after it); a face-down card shows its back.
 export const SUIT_PATH = {

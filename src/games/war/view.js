@@ -12,7 +12,7 @@ import { pipRows, thumbArt, tinyCard } from '../../ui/thumbs.js';
 // online). The page plays it back card by card from the move's flash (warPlan in the engine: the turn clock
 // and the sounds use it too): the round before is swept off, the player's card and the dealer's fly in from
 // their decks and turn face up together, they clash, and the higher one is lifted and ringed (the player's in
-// their colour) while the other dims, the verdict between the rows; a round won sends a token from the verdict
+// their color) while the other dims, the verdict between the rows; a round won sends a token from the verdict
 // to each pip it fills. On a tie "War!" bursts in (with the pips the war is worth), three cards go down each
 // side to the drum, and the next pair turns. The table keeps the last round's cards once the move is over.
 // One button, always there, so nothing moves.
@@ -69,7 +69,7 @@ function warTable(mini, a, o) {
   const deck = s => `<span class="wrdeck"${cfAnchor('deck:' + s)} aria-hidden="true">${pcard(null, { down: true })}</span>`;
   // the verdict between the rows: "War!" at each tie (gone as the next pair is judged), the result at the end
   const stake = worth > 1 ? `<span class="wrstake" aria-label="worth ${worth}">${'<i></i>'.repeat(worth)}</span>` : '';
-  const res = (r, p) => `wrres ${r.result === 'win' ? 'ok ' + p : 'no'}`;   // (a round won carries its winner's face and colour; the dealer's has neither)
+  const res = (r, p) => `wrres ${r.result === 'win' ? 'ok ' + p : 'no'}`;   // (a round won carries its winner's face and color; the dealer's has neither)
   let mid = '';
   if (w) {
     if (anim) mid = plan.battles.slice(0, -1).map((t, k) => `<div class="wrres war" style="--f:${t.judge}ms;--u:${plan.battles[k + 1].judge}ms" role="status"><span>War!</span>${stake}</div>`).join('');
@@ -80,7 +80,7 @@ function warTable(mini, a, o) {
     <div class="wrfelt"><div class="wrrow wrdealer"><div class="wrside"><span class="wrlab">Dealer</span>${deck('d')}</div>${side('d')}</div><div class="wrmid">${EMBLEM}<span class="wrsrc"${cfAnchor('wr:res')}></span>${mid}</div><div class="wrrow wrplayer"><div class="wrside"><span class="wrlab wrwho ${by}" aria-label="${by}'s cards">${toon(by)}</span>${deck('p')}</div>${side('p')}</div></div>
     ${btn}</div>`;
 }
-// The miniature: the last flip's two cards face to face (the player's, ringed in their colour, against the dealer's;
+// The miniature: the last flip's two cards face to face (the player's, ringed in their color, against the dealer's;
 // two backs before any), and each player's rounds won as pips. (The cards turned are public; the decks never show.)
 export function miniature(mini, final) {
   const l = mini.last, b = l && Array.isArray(l.battles) && l.battles.length ? l.battles[l.battles.length - 1] : null, goal = tune(mini).goal;

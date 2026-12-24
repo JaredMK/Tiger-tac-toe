@@ -4,10 +4,10 @@ import { pinTableOf } from './rules.js';
 import { PHYSICS } from '../shared/physics.js';
 import { state } from '../../ui/app.js';
 import { fingSounds, fingTable } from '../../ui/finger.js';
-import { drawTimeBar, mixCol, outlined, rr, runColours } from '../../ui/runner.js';
+import { drawTimeBar, mixCol, outlined, rr, runColors } from '../../ui/runner.js';
 export { fingerMoveText as moveText } from '../../ui/finger.js';
 
-// Pinball: the square's table in portrait, drawn flat in the art tokens (ui/runner.js runColours: a felt-blue
+// Pinball: the square's table in portrait, drawn flat in the art tokens (ui/runner.js runColors: a felt-blue
 // playfield in a cabinet-blue case, paper rails, ink round every part, hard offset shadows; no gradients, glows or
 // chrome; red and yellow only for the mover's own things: the flippers, the plunger, the lights lit). What never moves is
 // drawn once on a layer of its own and kept (the cabinet, the playfield and its printed art, the rails and
@@ -78,7 +78,7 @@ function pinFlipper(c, x1, y1, x2, y2, rb, rt, fill, P, ink) {     // a flipper:
   if (fill) outlined(c, fill, P.ink, ink * 1.4); else c.fill();
 }
 export function drawPin(c, W, H, v, now) {
-  const P = runColours(), L = PHYSICS.lib, T = L.PIN, TB = v.table || L.pinTable(null), cfg = v.cfg || {}, F = TB.flip;
+  const P = runColors(), L = PHYSICS.lib, T = L.PIN, TB = v.table || L.pinTable(null), cfg = v.cfg || {}, F = TB.flip;
   const { k, X, Y } = pinGeo(W, H, T), fx = v.fx || pinFxNew();
   const col = v.p === 'O' ? P.O : P.X, ink = Math.max(1.5, 1.1 * k), ball = v.ball, bR = T.ballR, sh = 0.9 * k;
   const felt = P.feltBlue, dark = mixCol(felt, P.ink, 0.45), print = mixCol(felt, P.paper, 0.16), shade = 'rgba(22,18,16,.3)';
@@ -98,7 +98,7 @@ export function drawPin(c, W, H, v, now) {
   const ln = TB.lane, pull = v.pull || 0, shotAge = fx.shot ? now - fx.shot : 1e9;
   for (let s = 0; s < 6; s++) {                                     // the lane's lights: they fill with the pull (the launch's strength), and run up the lane as the ball goes
     const y = 152 - s * 15, on = v.waiting ? pull > (s + 0.5) / 6.5 : shotAge < 420 && Math.abs(shotAge / 60 - s) < 1.2;
-    c.fillStyle = on ? col : print;                                 // (lit in the mover's colour, as every meter of a move is)
+    c.fillStyle = on ? col : print;                                 // (lit in the mover's color, as every meter of a move is)
     c.beginPath(); c.moveTo(X(ln.serve[0] - 1.9), Y(y + 1.5)); c.lineTo(X(ln.serve[0]), Y(y - 1.5)); c.lineTo(X(ln.serve[0] + 1.9), Y(y + 1.5)); c.closePath(); c.fill();
   }
   if (fx.drain && now - fx.drain < 450) {                           // the ball lost: the apron round the drain flashes
@@ -106,7 +106,7 @@ export function drawPin(c, W, H, v, now) {
   }
   const allAge = fx.all ? now - fx.all : 1e9, party = allAge < 900 ? 0.5 + 0.5 * Math.sin(allAge / 45) : 0;   // every target lit: the lights dance
   const fresh = v.flash && now - v.flash.at < 600 ? v.flash : null;
-  for (const tg of TB.targets) {                                    // the targets: a rollover is a light in the playfield, a standup a round post; lit ones in the player's colour, a paper ring round them
+  for (const tg of TB.targets) {                                    // the targets: a rollover is a light in the playfield, a standup a round post; lit ones in the player's color, a paper ring round them
     const [x, y] = tg.spin ? L.pinSpinAt(tg, v.t || 0, cfg) : [tg.x, tg.y], lit = !!(v.lit && v.lit[tg.id]), isNew = fresh && fresh.id === tg.id, age = isNew ? (now - fresh.at) / 600 : 1;
     const r = (tg.kind === 'roll' ? Math.min(tg.r, 3.3) : tg.r) * k;
     if (lit) { c.strokeStyle = P.paper; c.lineWidth = Math.max(1.5, 0.6 * k); c.beginPath(); c.arc(X(x), Y(y), r * (1.5 + 0.6 * party), 0, TAU); c.stroke(); }   // (a flat ring, never a glow; it dances when every target is lit)
@@ -154,7 +154,7 @@ export function drawPin(c, W, H, v, now) {
   const spring = shotAge < 160 ? -3.2 * Math.sin((shotAge / 160) * Math.PI) : 0, py = ln.serve[1] + bR + 0.6 + pull * 8 + spring;   // the plunger: pulled down with the finger, sprung up through the launch
   c.fillStyle = P.stone; c.fillRect(X(ln.serve[0] - 0.6), Y(py), 1.2 * k, Y(T.h) - Y(py));
   c.strokeStyle = P.ink; c.lineWidth = 1.5; c.beginPath(); for (let s = 0; s <= 6; s++) { const yy = py + 2 + s * ((T.h - py - 3) / 6); c.lineTo(X(ln.serve[0] + (s % 2 ? 1.7 : -1.7)), Y(yy)); } c.stroke();
-  rr(c, X(ln.serve[0] - 2.4), Y(py), 4.8 * k, 2 * k, 0.8 * k); outlined(c, col, P.ink, ink);   // (its knob: the mover's colour)
+  rr(c, X(ln.serve[0] - 2.4), Y(py), 4.8 * k, 2 * k, 0.8 * k); outlined(c, col, P.ink, ink);   // (its knob: the mover's color)
   if (ball) {                                                       // the ball: flat steel with an ink edge, a shadow under it and a streak behind it when it flies
     const bx = X(ball[0]), by = Y(ball[1]) + (v.waiting ? pull * 8 * k : 0), R = bR * k, vel = v.vel, sp = vel ? Math.hypot(vel[0], vel[1]) : 0;
     if (sp > 170) { const n = Math.min(1, (sp - 170) / 250), tx = (-vel[0] / sp) * R * (1.2 + 2.2 * n), ty = (-vel[1] / sp) * R * (1.2 + 2.2 * n); for (let s = 1; s <= 3; s++) { c.fillStyle = `rgba(255,248,232,${0.22 * n * (1 - s / 4)})`; c.beginPath(); c.arc(bx + (tx * s) / 3, by + (ty * s) / 3, R * (1 - s * 0.13), 0, TAU); c.fill(); } }
@@ -167,7 +167,7 @@ export function drawPin(c, W, H, v, now) {
   if (!v.still && !v.end && TB.maxSecs) drawTimeBar(c, W, H, 1 - (v.t || 0) / TB.maxSecs, P);   // the ball's time limit (the attempt's own clock: live, or the replay's)
 }
 // The miniature: the table small (its top arch, its bumpers, the flippers) with the square's targets on it, each
-// in the colour of who has lit it (both halves when both have), and beside it each player's count (of the seven: the
+// in the color of who has lit it (both halves when both have), and beside it each player's count (of the seven: the
 // targets on the table show how many).
 export function miniature(mini, final) {
   const n = mini.lit.X.length, TB = pinTableOf(mini);

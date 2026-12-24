@@ -5,7 +5,7 @@ import { poolIds, poolLeft, poolRank, poolReach, poolSight } from './rules.js';
 import { REDUCED, state } from '../../ui/app.js';
 import { physResult, physTable } from '../../ui/physics.js';
 export { physReplay as replay } from '../../ui/physics.js';
-import { mixCol, outlined, rr, runColours } from '../../ui/runner.js';
+import { mixCol, outlined, rr, runColors } from '../../ui/runner.js';
 export { physicsSounds as sounds } from '../../ui/physics.js';
 
 // The table (November 2026, the polish pass): seen from straight above, as a pool table is aimed on (a camera at an
@@ -23,8 +23,8 @@ const POOLV = {
   stroke: 0.05, follow: 0.13, fade: 0.2,   // the cue's stroke at the shot: up to the ball, on through it, gone (s)
   stick: 66, pull: 15,          // the cue's length, and how far a full pull draws it back from the ball (table units)
 };
-// The table's colours, from the page's art tokens (ui/runner.js runColours): flat fills, ink round every part.
-const colours = P => ({ floor: mixCol(P.wood2, P.ink, 0.55), wood: P.wood, woodLo: P.wood2, cushion: mixCol(P.feltGreen, P.ink, 0.32), cloth: P.feltGreen, slope: mixCol(P.feltGreen, P.ink, 0.5), line: mixCol(P.feltGreen, P.paper, 0.35), hole: P.ink, cue: P.paper, black: P.ink });
+// The table's colors, from the page's art tokens (ui/runner.js runColors): flat fills, ink round every part.
+const colors = P => ({ floor: mixCol(P.wood2, P.ink, 0.55), wood: P.wood, woodLo: P.wood2, cushion: mixCol(P.feltGreen, P.ink, 0.32), cloth: P.feltGreen, slope: mixCol(P.feltGreen, P.ink, 0.5), line: mixCol(P.feltGreen, P.paper, 0.35), hole: P.ink, cue: P.paper, black: P.ink });
 // The table's sizes before the physics library has loaded (the miniature draws at once): physics-sim.js POOL's, which takes over once it is in.
 const POOL_TABLE = { w: 100, h: 180, ballR: 3.9, pockets: [[0, 0, 8.4], [100, 0, 8.4], [0, 90, 8.4], [100, 90, 8.4], [0, 180, 8.4], [100, 180, 8.4]] };
 const sizes = () => (PHYSICS.lib && PHYSICS.lib.POOL) || POOL_TABLE;
@@ -37,7 +37,7 @@ function holeAt([x, y], S) {
 // ---- the table, painted once ----
 let layer = null;                                                 // { key, cv }: the table as painted for a canvas of this size
 function paintTable(g) {
-  const c = g.c, P = runColours(), COL = colours(P), S = sizes(), k = g.k, M = g.M || POOL_RAIL, X = g.X, Y = g.Y, CU = POOLV.cushion, ink = Math.max(2.5, 0.75 * k);
+  const c = g.c, P = runColors(), COL = colors(P), S = sizes(), k = g.k, M = g.M || POOL_RAIL, X = g.X, Y = g.Y, CU = POOLV.cushion, ink = Math.max(2.5, 0.75 * k);
   const outer = () => rr(c, X(-M), Y(-M), (S.w + 2 * M) * k, (S.h + 2 * M) * k, M * k * 0.9);
   c.fillStyle = COL.floor; c.fillRect(0, 0, g.W, g.H);                                   // the floor round the table, and the table's shadow on it
   c.fillStyle = P.ink; rr(c, X(-M) + 0.9 * k, Y(-M) + 1.2 * k, (S.w + 2 * M) * k, (S.h + 2 * M) * k, M * k * 0.9); c.fill();
@@ -144,7 +144,7 @@ function markNow(roll, rec, id, f, pos, R) {                      // the mark at
   const a = rec.frames[k], b = rec.frames[k + 1];
   return mix(turn(r.at[k], pos[0] - a[2 * i], pos[1] - a[2 * i + 1], R), turn(r.at[k + 1], pos[0] - b[2 * i], pos[1] - b[2 * i + 1], R), f - k);   // (rolled on from the frame before and back from the one after)
 }
-// One ball: its shadow is drawn before any ball (ballShadow), then the ball: its flat colour, its mark where the roll
+// One ball: its shadow is drawn before any ball (ballShadow), then the ball: its flat color, its mark where the roll
 // has carried it, the ink outline (no shading, no shine).
 function ballShadow(c, X, Y, R) {
   c.beginPath(); c.ellipse(X + R * POOLV.light[0], Y + R * POOLV.light[1], R * 1.04, R * 1.0, 0, 0, Math.PI * 2); c.fill();
@@ -181,7 +181,7 @@ function ball(c, X, Y, R, id, P, m, dim) {
 // played, el seconds into it (the roll of the marks, a pocketed ball's drop into its hole, the cue's stroke). Returns
 // true while something of its own is still moving after the recording's last frame (a drop, the cue).
 export function drawPool(g, mini, pos, pop, play) {
-  const c = g.c, P = runColours(), S = sizes(), R = S.ballR, k = g.k;
+  const c = g.c, P = runColors(), S = sizes(), R = S.ballR, k = g.k;
   const cv = tableLayer(g);
   if (cv) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, 0, 0); c.restore(); } else paintTable(g);
   const rec = play && play.ph && play.ph.rec && Array.isArray(play.ph.rec.frames) && play.ph.rec.frames.length && !REDUCED ? play.ph.rec : null;
@@ -248,7 +248,7 @@ function drawCue(g, from, aim, gap, alpha, P) {
 // 2026: the struck ball's way, the white's way on and its way off a rail are not shown); a pocket: the white is going down. A shot too soft to get there
 // (poolReach) stops short, with no ghost. The power is the meter at the side.
 export function drawPoolAim(g, mini, pos, shot, p) {
-  const c = g.c, P = runColours(), S = sizes(), k = g.k, R = S.ballR, from = pos.cue;
+  const c = g.c, P = runColors(), S = sizes(), k = g.k, R = S.ballR, from = pos.cue;
   if (!from) return;
   const sight = poolSight(pos, shot.aim, S), reach = poolReach(shot.power, tune(mini).vMax), short = reach < sight.t, t = short ? reach : sight.t;
   const [ux, uy] = sight.dir, X = g.X, Y = g.Y, end = [from[0] + ux * t, from[1] + uy * t];
@@ -272,12 +272,12 @@ export function drawPoolAim(g, mini, pos, shot, p) {
   const mh = Math.min(bot - top, 190), mx = room >= 26 ? right + (room - mw) / 2 : X(S.w + M / 2) - mw / 2 + 0.6 * k, my = top + (bot - top - mh) / 2;
   rr(c, mx, my, mw, mh, mw / 2); outlined(c, P.paper, P.ink, 2.5);
   const fill = (mh - 6) * shot.power;
-  if (fill > 2) { rr(c, mx + 3, my + mh - 3 - fill, mw - 6, fill, Math.min(4, (mw - 6) / 2)); c.fillStyle = P[p] || P.green; c.fill(); }   // (the power in the shooter's colour, as every meter of a move is)
+  if (fill > 2) { rr(c, mx + 3, my + mh - 3 - fill, mw - 6, fill, Math.min(4, (mw - 6) / 2)); c.fillStyle = P[p] || P.green; c.fill(); }   // (the power in the shooter's color, as every meter of a move is)
   c.strokeStyle = P.ink; c.lineWidth = 1.5;
   for (const q of [0.25, 0.5, 0.75]) { c.beginPath(); c.moveTo(mx + 2, my + mh - 3 - (mh - 6) * q); c.lineTo(mx + mw * 0.45, my + mh - 3 - (mh - 6) * q); c.stroke(); }
   c.restore();
 }
-// The miniature: the table as it stands (the pockets and the balls left, each in its side's colour, no numbers on them)
+// The miniature: the table as it stands (the pockets and the balls left, each in its side's color, no numbers on them)
 // and beside it each side's balls still to sink, its mark and the count. Drawn from this file's own copy of the table's
 // sizes before the physics library has loaded (the board shows Pool at once, its felt, rails, pockets and balls).
 export function miniature(mini, final) {

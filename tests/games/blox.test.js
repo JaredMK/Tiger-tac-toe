@@ -51,7 +51,7 @@ test('blox: the offer: three shapes of different families from the seed and the 
   const tight = empty(4); tight.cells = tight.cells.map((v, k) => (k === 40 ? null : (Math.floor(k / 9) + (k % 9)) % 9 === 0 ? null : 'N'));   // single holes only: nothing but the single block fits
   for (let t = 0; t < 200; t++) { tight.t = t; const o = R.bloxOffer(tight); assert.ok(o.some(id => R.bloxAny(tight.cells, R.SHAPES[id])), 'a crowded board is still dealt a shape that fits'); }
 });
-test('blox: a move places one shape of the offer on empty cells in the mover\'s colour; anything else is refused', () => {
+test('blox: a move places one shape of the offer on empty cells in the mover\'s color; anything else is refused', () => {
   const m = empty(5), k = offerWith(m, BOX4.id), t0 = m.t;
   const r = E.applyMove(m, 'X', { k, r: 3, c: 4 }, E.makeRng('a'));
   assert.deepEqual([r.ok, r.outcome, r.note], [true, 'continue', 'place']);

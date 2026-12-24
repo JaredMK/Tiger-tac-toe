@@ -74,7 +74,7 @@ function triviaTable(mini, a, o) {
   const fl = ownFlip(t, o);                                    // this phone's own reveal: the card turns up
   const f0 = flipT ? TRIVIA.flip - TQF.lead : fl != null ? 0 : null;   // someone else's reveal: face down, then turned up
   const card = f0 != null ? tqFlip(tqFront(shown), TQBACK, f0) : tqFront(shown);
-  const can = !pick && !o.locked && !o.view;                   // this phone's pick to make: the letters in the mover's colour
+  const can = !pick && !o.locked && !o.view;                   // this phone's pick to make: the letters in the mover's color
   return `<div class="g-arc g-quiz${can ? ' q' + turn : ''}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="trivia"${fl != null ? fxAttr(fl) : ''}>${card}<div class="topts${f0 != null ? ' deal' : ''}"${f0 != null ? ` style="--f0:${f0}ms"` : ''}>${opts}</div>${res}</div></div>`;
 }
 // The card's turn: someone else's starts TQF.lead before TRIVIA.flip is up (the face is round and the answers are being

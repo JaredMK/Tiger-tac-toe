@@ -3,7 +3,7 @@
 // A press anywhere on the game slides the held fruit along the top under the finger; letting go drops it (the move).
 // A drop plays from its move alone: the view runs the rules' own simulation again from the jar before it (rules.js
 // fmReplay: the same frames and merges as the server's) and shows them at the move's time: the fall, the landing's
-// squash, every merge as a pop with a burst and a "+N" in the mover's colour rising off it. Nothing here is read by
+// squash, every merge as a pop with a burst and a "+N" in the mover's color rising off it. Nothing here is read by
 // the rules. The fruit are original drawings (blueberry, cherry, grape, lime, orange, coconut, peach, melon).
 import { FM, fmCfg, fmDrops, fmKind, fmReplay } from './rules.js';
 import { ownPress } from '../../audio/sound.js';
@@ -13,14 +13,14 @@ import { blocked } from '../../net/room.js';
 import { N, app, state } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
-import { runColours, runInputAt } from '../../ui/runner.js';
+import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt, tokSvg } from '../../ui/thumbs.js';
 import { ptsTally } from '../../ui/tok.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is the drop: played from the flash
-// The fruit's colours (body, shade, detail), smallest first: none of them a player's red or yellow.
+// The fruit's colors (body, shade, detail), smallest first: none of them a player's red or yellow.
 export const FRUIT = [['#5b7be6', '#3f58bd', '#27367d'], ['#d9296b', '#a81750', '#5c8a2a'], ['#9a5ad6', '#7038ad', '#c9a2f2'], ['#a6d93a', '#7cab1f', '#e6f7a8'], ['#f7912a', '#cf6c0e', '#4f9a35'], ['#9a6a45', '#70482b', '#3d2515'], ['#ffb394', '#ee8b74', '#5c9a3a'], ['#3fae63', '#237a41', '#1c5c31']];
 const TOP = 27, WALL = 4, BASE = 5;                                // the room over the rim (the held fruit), the glass's thickness, the jar's foot (jar units)
 export const fmGeom = w => ({ vw: w + 2 * WALL, vh: TOP + FM.h + BASE, x0: WALL, y0: TOP });
@@ -59,7 +59,7 @@ const text = (c, s, x, y, px, fill, P) => { c.font = `400 ${Math.round(px)}px Ba
 
 const go = stage('canvas.fmcv', (c, W, H, now) => {
   if (!src) return false;
-  const { mini, a, cfg } = src, P = runColours(), G = fmGeom(cfg.w), u = W / G.vw, X = x => (G.x0 + x) * u, Y = y => (G.y0 + y) * u, col = src.by === 'O' ? P.O : P.X;
+  const { mini, a, cfg } = src, P = runColors(), G = fmGeom(cfg.w), u = W / G.vw, X = x => (G.x0 + x) * u, Y = y => (G.y0 + y) * u, col = src.by === 'O' ? P.O : P.X;
   c.clearRect(0, 0, W, H);
   // the jar: its glass, its rim's lip and its foot
   const jx = X(0), jy = Y(0), jw = cfg.w * u, jh = FM.h * u, lw = Math.max(3, 1.1 * u);
@@ -83,7 +83,7 @@ const go = stage('canvas.fmcv', (c, W, H, now) => {
   c.strokeStyle = P.ink; c.lineWidth = lw; c.lineJoin = 'round'; c.lineCap = 'round';
   c.beginPath(); c.moveTo(jx - lw / 2 - 2.2 * u, jy - 5.5 * u); c.lineTo(jx - lw / 2, jy - 2.5 * u); c.lineTo(jx - lw / 2, jy + jh + lw / 2); c.lineTo(jx + jw + lw / 2, jy + jh + lw / 2); c.lineTo(jx + jw + lw / 2, jy - 2.5 * u); c.lineTo(jx + jw + lw / 2 + 2.2 * u, jy - 5.5 * u); c.stroke();
   c.strokeStyle = 'rgba(22,18,16,.3)'; c.lineWidth = Math.max(1, 0.5 * u); c.setLineDash([2.4 * u, 2.4 * u]); c.beginPath(); c.moveTo(jx + 2 * u, jy); c.lineTo(jx + jw - 2 * u, jy); c.stroke(); c.setLineDash([]);
-  // the merges: a burst and the points rising off each, in the mover's colour
+  // the merges: a burst and the points rising off each, in the mover's color
   if (rp) for (const e of rp.events) {
     if (e.kind !== 'merge') continue;
     const d = t - e.t; if (d < 0 || d > 900) continue;

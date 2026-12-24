@@ -43,7 +43,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const body = l ? cutSvg(shape, l, by, !!s) : `<polygon class="spshape ${by}" points="${pts(shape)}"/>`;
   const line = l ? `<p ${s ? lateAt('spline ' + (l.pts ? 'ok' : 'no'), SPLIT.say) : `class="spline ${l.pts ? 'ok' : 'no'}"`} role="status">${words(c, l)}</p>` : '<p class="spline"></p>';
   // The scoring bands' key (the owner's ask, December 2026): one chip a band that scores, from the square's own settings;
-  // the band a cut just earned lights up in the cutter's colour as its figures land (SPLIT.say), and stays lit in review.
+  // the band a cut just earned lights up in the cutter's color as its figures land (SPLIT.say), and stays lit in review.
   const hitBand = l && !l.miss && l.pts ? l.band : -1;
   const key = c.bands.map((bd, i) => (bd[1] > 0 ? `<span ${i === hitBand ? (s ? lateAt('spk', SPLIT.say, 'hit late') : 'class="spk hit"') : 'class="spk"'}><b>±${bd[0]}%</b> = ${bd[1]} ${bd[1] === 1 ? 'pt' : 'pts'}</span>` : '')).join('');
   const keyOfTurn = mine ? matchingTurn(mini, turn) : null;

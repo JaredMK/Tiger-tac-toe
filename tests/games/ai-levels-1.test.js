@@ -68,7 +68,7 @@ test('Hangman: Easy guesses the common letters of English, Normal the letter in 
   assert.ok(/^[A-Z]$/.test(pick('hangman', pm, 'X', 'hard')));
 });
 
-test('Five Letters: Easy forgets some of the colours (its guesses may not fit them), Normal and Hard always fit them', () => {
+test('Five Letters: Easy forgets some of the colors (its guesses may not fit them), Normal and Hard always fit them', () => {
   const m = E.newMini('wordle', lcg(8)); withT(m);
   E.applyMove(m, 'X', m.word === 'CRANE' ? 'SLOTH' : 'CRANE', lcg(9)); E.applyMove(m, 'O', m.word === 'MOIST' ? 'DUCKY' : 'MOIST', lcg(9));
   const pm = E.publicMini(m), cand = E.wordleCandidates(pm);

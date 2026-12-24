@@ -1,13 +1,13 @@
 // Maze Paint: the rules (pure: no page, no clock; the server runs the same code).
 // A small maze of open cells and walls, dealt from the square's rng. A paint ball rolls: a move is one roll, a way
 // ('n', 'e', 's', 'w'), and the ball runs that way until a wall or the maze's edge stops it, painting the cell it left
-// and every cell it passes in the mover's colour. A roll that cannot move a single cell is refused. A turn is `rolls`
+// and every cell it passes in the mover's color. A roll that cannot move a single cell is refused. A turn is `rolls`
 // rolls, `raceRolls` in a race (the turn held between them, `again`, `mini.run`; a turn out of time ends where it stands: 'end').
 // Boards (`boards`):
 //   'shared' (the default): one maze for both, of an odd count of open cells, and a ball each, started at opposite
 //     corners (the balls pass through each other; one ball rolled by both in turn was tried and dropped: whoever is
 //     ahead can keep dragging it away from the paint the other needs, and the square never ends). `over` on (the
-//     default): a cell in the other player's colour is painted over, once: the second coat is dry and stays
+//     default): a cell in the other player's color is painted over, once: the second coat is dry and stays
 //     ('x'/'o'), so every cell changes hands once at most and the square must end. `over` off: a painted cell stays
 //     its painter's. The first to hold MORE THAN HALF of the open cells takes the square, on the roll that does it (it
 //     cannot be lost again within the turn, so that is the same as holding it when the turn ends).

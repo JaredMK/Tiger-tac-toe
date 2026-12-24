@@ -2,7 +2,7 @@
 // Each junk row of a v4 square has `battleGaps` gaps (the admin's), a v3 one a single gap.
 // The line-race description below applies to saved v2 and earlier squares.
 // Block Drop: the rules (pure: no page, no clock; the server runs the same code).
-// Each player their own board (`grid[p]`: rows from the bottom, each cell 0 or a piece's colour) and their own run of
+// Each player their own board (`grid[p]`: rows from the bottom, each cell 0 or a piece's color) and their own run of
 // pieces (the k-th piece of a player is the same wherever it is worked out: `blockKind`, from the square's public
 // seed). A turn is `pieces` pieces, one a move (the turn is held between them, `again`): a move is where to drop the
 // piece, `{ r, c }` (its turn of four, its left column); it falls straight down and rests on what is there. A full
@@ -21,7 +21,7 @@
 import { makeRng, needRng } from '../../core/random.js';
 import { tune, tuneLive } from '../../core/tune.js';
 
-export const BLOCKS = { fall: 300, clear: 300, sink: 240, hold: 380, junkCol: 9 };   // ms: the piece's fall, a cleared row's flash, the blocks above dropping into the gap; the colour of a junk cell
+export const BLOCKS = { fall: 300, clear: 300, sink: 240, hold: 380, junkCol: 9 };   // ms: the piece's fall, a cleared row's flash, the blocks above dropping into the gap; the color of a junk cell
 // How far each block above a cleared row drops once the rows have gone: the number of cleared rows under it.
 export const blockSink = (cleared, y) => cleared.reduce((n, r) => n + (r < y ? 1 : 0), 0);
 const sinks = bd => !bd.over && bd.cleared.length > 0 && (bd.was.some((row, y) => !bd.cleared.includes(y) && blockSink(bd.cleared, y) && row.some(v => v)) || bd.at.some(([, y]) => !bd.cleared.includes(y) && blockSink(bd.cleared, y)));

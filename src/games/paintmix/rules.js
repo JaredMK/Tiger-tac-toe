@@ -1,13 +1,13 @@
 // Paint Mix: the rules (pure: no page, no clock; the server runs the same code).
-// Each player their own score and their own targets: a colour to match for each of their rounds (`paintTarget`: a recipe
+// Each player their own score and their own targets: a color to match for each of their rounds (`paintTarget`: a recipe
 // drawn from the square's public seed, the player and their round's number, so every phone and the server have the same
 // one; both players' round n has the same shape of recipe (as many paints, in the same amounts: as hard), never the same
-// colour: the second would copy the first). A move is a recipe, `{ r, y, b, k, w }`: squirts of red, yellow, blue, black
+// color: the second would copy the first). A move is a recipe, `{ r, y, b, k, w }`: squirts of red, yellow, blue, black
 // and white, 1 to `squirts` in all. The paints mix as paints do (`paintMix`: each paint's absorption over its scattering,
-// channel by channel, averaged by amount and strength, then back to a colour: Kubelka and Munk's sum; only + - * / and
+// channel by channel, averaged by amount and strength, then back to a color: Kubelka and Munk's sum; only + - * / and
 // the square root, so every phone and the server get the very same whole numbers): red and yellow make orange, yellow
 // and blue green, red and blue purple, all three brown; white tints, black shades. How near the mix is to the target
-// (`paintMatch`: a weighted colour distance as a match of 0 to 100%) picks the band and its points (95% and up: 3, 85%:
+// (`paintMatch`: a weighted color distance as a match of 0 to 100%) picks the band and its points (95% and up: 3, 85%:
 // 2, 70%: 1); first to the target score wins. A target is always a mix that can be made, so 100% is always there.
 // Equal turns (`even`, on by default: every mix adds about the same, so without it the first to mix takes 64% of the
 // squares): a player who reaches the target having mixed once more than the other (`mini.final`: their points, uncapped,
@@ -19,7 +19,7 @@ import { makeRng, needRng, randInt } from '../../core/random.js';
 import { tune } from '../../core/tune.js';
 
 export const PM_KEYS = ['r', 'y', 'b', 'k', 'w'];
-// The paints: each one's own colour (what a pot shows and a squirt of it alone mixes to) and its strength in a mix (in tenths).
+// The paints: each one's own color (what a pot shows and a squirt of it alone mixes to) and its strength in a mix (in tenths).
 export const PM_PAINT = { r: { name: 'Red', c: [226, 40, 70], s: 10 }, y: { name: 'Yellow', c: [252, 214, 28], s: 16 }, b: { name: 'Blue', c: [44, 84, 208], s: 10 }, k: { name: 'Black', c: [46, 42, 44], s: 6 }, w: { name: 'White', c: [250, 248, 242], s: 25 } };
 const ksOf = v => { const R = Math.max(5, v) / 255; return (1 - R) * (1 - R) / (2 * R); };
 const KS = {}; for (const k of PM_KEYS) KS[k] = PM_PAINT[k].c.map(ksOf);
@@ -41,14 +41,14 @@ export function paintRecipe(m, max) {
   return sum >= 1 && sum <= max ? out : null;
 }
 export const paintSum = m => PM_KEYS.reduce((s, k) => s + (m[k] || 0), 0);
-// The colour a recipe mixes to: [r, g, b], whole numbers 0..255 (an empty bowl: its white enamel).
+// The color a recipe mixes to: [r, g, b], whole numbers 0..255 (an empty bowl: its white enamel).
 export function paintMix(m) {
   let tot = 0; const acc = [0, 0, 0];
   for (const k of PM_KEYS) { const n = m[k] || 0; if (!n) continue; const w = n * PM_PAINT[k].s; tot += w; for (let i = 0; i < 3; i++) acc[i] += w * KS[k][i]; }
   if (!tot) return [244, 241, 232];
   return acc.map(a => { const q = a / tot; return Math.max(0, Math.min(255, Math.round(255 * (1 + q - Math.sqrt(q * q + 2 * q))))); });
 }
-// How far apart two colours look (red, green and blue weighted as the eye weighs them), and that as a match, 0..100 (whole).
+// How far apart two colors look (red, green and blue weighted as the eye weighs them), and that as a match, 0..100 (whole).
 export function paintDist(a, b) { const rm = (a[0] + b[0]) / 2, dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); }
 export function paintMatch(a, b) { return Math.max(0, 100 - Math.round(paintDist(a, b) / PM.per)); }
 // The shapes of recipe a target is drawn from, by difficulty (the amounts, largest first; the paints are drawn per player).
@@ -63,13 +63,13 @@ function drawRecipe(shape, r) {
   shape.forEach((n, i) => { m[ks[i]] = n; });
   return m;
 }
-// p's target for their round n (their next one when n is left out): { m: the recipe, c: its colour }.
+// p's target for their round n (their next one when n is left out): { m: the recipe, c: its color }.
 export function paintTarget(mini, p, n) {
   const c = paintCfg(mini), k = n == null ? mini.n[p] : n;
   const pool = (SHAPES[c.diff] || SHAPES[2]).filter(s => s.reduce((a, b) => a + b, 0) <= c.squirts), sr = makeRng(`paintmix:${mini.seed}:s:${k}`);
   const shape = pool[randInt(sr, pool.length)];
   const draw = (q, a) => { const m = drawRecipe(shape, makeRng(`paintmix:${mini.seed}:${q}:${k}:${a}`)); return { m, c: paintMix(m) }; };
-  let x = null, o = null;                                          // the pair is drawn together until the two colours are well apart (both anew: neither player's is the one that had to give way)
+  let x = null, o = null;                                          // the pair is drawn together until the two colors are well apart (both anew: neither player's is the one that had to give way)
   for (let a = 0; a < PM.tries; a++) { x = draw('X', a); o = draw('O', a); if (paintMatch(o.c, x.c) <= 100 - PM.far) break; }
   return p === 'X' ? x : o;
 }
@@ -114,6 +114,6 @@ export function publicView(mini) {
 }
 export function randomMove(mini, p, rng, from, empties) { if (paintWaits(mini, p)) return 'claim'; const all = paintAll(paintCfg(mini).squirts); return Object.assign({}, all[randInt(needRng(rng), all.length)]); }
 export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.pm = mini.last ? JSON.parse(JSON.stringify(mini.last)) : null; }
-// The move's moments (ms): the last squirt in and the swirl begun, the swirl done (the colour), the bowl beside the target, the figures in.
+// The move's moments (ms): the last squirt in and the swirl begun, the swirl done (the color), the bowl beside the target, the figures in.
 export function paintTimes(l) { const mixAt = paintSum(l.m) * PMT.drop + PMT.pre, col = mixAt + PMT.swirl, side = col + PMT.slide; return { mixAt, col, side, say: side + PMT.count }; }
 export function flashMs(f, winLen, won) { return (f && f.pm ? paintTimes(f.pm).say : PMT.swirl + PMT.slide + PMT.count) + PMT.hold + (won ? 500 : 0); }

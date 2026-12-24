@@ -34,35 +34,35 @@ const cpuRng = () => lcg(314);
 // ================================ Codebreaker ================================
 const mmMini = code => ({ type: 'mastermind', code, guesses: [] });
 
-test('mastermind: feedback against known examples, including all the right colours in all the wrong spots', () => {
+test('mastermind: feedback against known examples, including all the right colors in all the wrong spots', () => {
   const code = [0, 1, 2, 3];
   const cases = [
     [[0, 1, 2, 3], 4, 0, 'exact'],
-    [[1, 0, 3, 2], 0, 4, 'all four colours, every one in the wrong spot'],
+    [[1, 0, 3, 2], 0, 4, 'all four colors, every one in the wrong spot'],
     [[3, 2, 1, 0], 0, 4, 'reversed: all wrong spots'],
     [[1, 2, 3, 0], 0, 4, 'rotated: all wrong spots'],
     [[0, 1, 3, 2], 2, 2, 'two right, two swapped'],
     [[0, 4, 5, 1], 1, 1, 'one right spot, one wrong spot'],
-    [[4, 5, 0, 1], 0, 2, 'two colours, both misplaced'],
+    [[4, 5, 0, 1], 0, 2, 'two colors, both misplaced'],
     [[4, 5, 2, 3], 2, 0, 'two right in place, two absent'],
     [[0, 5, 4, 3], 2, 0],
     [[5, 4, 1, 0], 0, 2],
   ];
   for (const [g, solid, hollow, why] of cases) assert.deepEqual(L.mmFeedback(g, code), { solid, hollow }, `${JSON.stringify(g)} ${why || ''}`);
-  // with only 6 colours and 4 pegs, at least two of any guess's colours are in the code
+  // with only 6 colors and 4 pegs, at least two of any guess's colors are in the code
   for (const g of L.mmAll()) { const f = L.mmFeedback(g, code); assert.ok(f.solid + f.hollow >= 2 && f.solid + f.hollow <= 4); }
   // the markers are symmetric in count: guess vs code and code vs guess give the same result
   const rng = lcg(4);
   for (let k = 0; k < 200; k++) { const a = L.mmAll()[Math.floor(rng() * 360)], b = L.mmAll()[Math.floor(rng() * 360)]; assert.deepEqual(L.mmFeedback(a, b), L.mmFeedback(b, a)); }
 });
 
-test('mastermind: a hidden code of 4 different colours from 6; guesses must be 4 different colours too', () => {
+test('mastermind: a hidden code of 4 different colors from 6; guesses must be 4 different colors too', () => {
   assert.deepEqual(L.MM, { pegs: 4, colors: 6 });
   assert.equal(L.mmAll().length, 360, '6 x 5 x 4 x 3 codes');
   const rng = lcg(9);
   for (let k = 0; k < 50; k++) {
     const m = L.newMini('mastermind', rng);
-    assert.equal(m.code.length, 4); assert.equal(new Set(m.code).size, 4, 'no repeated colour');
+    assert.equal(m.code.length, 4); assert.equal(new Set(m.code).size, 4, 'no repeated color');
     assert.ok(m.code.every(c => c >= 0 && c < 6));
   }
   const m = mmMini([0, 1, 2, 3]);
@@ -140,7 +140,7 @@ test('mastermind tactics: only codes consistent with every feedback, the best mi
   assert.ok(L.needsOf(pm, 'X') < fresh); assert.equal(L.needsOf(pm, 'X'), L.needsOf(pm, 'O'));
 });
 
-test('mastermind: a timed-out random move is a valid 4-colour guess', () => {
+test('mastermind: a timed-out random move is a valid 4-color guess', () => {
   const rng = lcg(21);
   for (let k = 0; k < 40; k++) {
     const m = L.newMini('mastermind', rng);
@@ -150,13 +150,13 @@ test('mastermind: a timed-out random move is a valid 4-colour guess', () => {
   }
 });
 
-test('mastermind: the admin\'s settings (colours, the computer ignoring the clues) are dealt into the square and played by', () => {
+test('mastermind: the admin\'s settings (colors, the computer ignoring the clues) are dealt into the square and played by', () => {
   E.setTune('mastermind', { colors: 4, aiMissNormal: 60 });
   const m = E.newMini('mastermind', E.makeRng('mm-tune'));
   E.setTune('mastermind', null);
   assert.equal(m.tune.colors, 4); assert.equal(m.tune.aiMissNormal, 60);
   assert.ok(m.code.every(c => c < 4));
-  assert.equal(E.applyMove(m, 'X', [0, 1, 2, 5], anyRng()).ok, false, 'a colour not in play');
+  assert.equal(E.applyMove(m, 'X', [0, 1, 2, 5], anyRng()).ok, false, 'a color not in play');
   assert.equal(E.applyMove(m, 'X', [3, 2, 1, 0], anyRng()).ok, true);
   assert.equal(E.mmAll().length, 360, 'the default list stays as it was');
   const pm = E.publicMini(m);
@@ -213,13 +213,13 @@ test('mastermind, Hard: the race for the code: legal guesses, the last candidate
 });
 
 // ============================== Race mode (core/race.js, rv 2) ==============================
-// A code each from the same colours by the same rule, the two different (mini.tg, secret until the square ends); each
+// A code each from the same colors by the same rule, the two different (mini.tg, secret until the square ends); each
 // player's guesses and markers their own (mini.side[p], open to both). No guess limit; the first to crack their own wins.
 const raceOn = on => E.setTune('mastermind', on ? { mode: 'race' } : null);
 const raceMini = (rng = lcg(3)) => { raceOn(true); try { return L.newMini('mastermind', rng); } finally { raceOn(false); } };
 const wrongOf = code => { const g = code.slice(); [g[0], g[1]] = [g[1], g[0]]; return g; };   // two pegs swapped: 2 solid, 2 hollow
 
-test('mm race: dealt by the admin setting with a code each, from the same colours, the two different; two people on one phone play Shared', () => {
+test('mm race: dealt by the admin setting with a code each, from the same colors, the two different; two people on one phone play Shared', () => {
   const m = raceMini();
   assert.equal(m.race, true); assert.equal(m.rv, 2); assert.equal(m.guesses, undefined); assert.equal(m.code, undefined);
   assert.deepEqual(m.side, { X: { guesses: [] }, O: { guesses: [] } });
@@ -229,7 +229,7 @@ test('mm race: dealt by the admin setting with a code each, from the same colour
     assert.ok(E.mmValid(r.tg.X) && E.mmValid(r.tg.O), 'both by the same rule'); assert.notDeepEqual(r.tg.X, r.tg.O, `seed ${s}: two different codes`);
   }
   E.setTune('mastermind', { mode: 'race', colors: 5 });
-  try { const r = L.newMini('mastermind', lcg(4)); assert.ok(E.mmValid(r.tg.X, 5) && E.mmValid(r.tg.O, 5), 'the same colours: the setting'); } finally { raceOn(false); }
+  try { const r = L.newMini('mastermind', lcg(4)); assert.ok(E.mmValid(r.tg.X, 5) && E.mmValid(r.tg.O, 5), 'the same colors: the setting'); } finally { raceOn(false); }
   raceOn(true);
   try {
     assert.equal(L.newMini('mastermind', lcg(3), { shared: true }).race, undefined, 'Same phone: Shared');

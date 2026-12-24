@@ -7,7 +7,7 @@ import { arcTally, lateAt } from '../../ui/progress.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 
 // The table: a felt with two arms reaching in, the house's from the top (a dark sleeve) and the player's from the
-// bottom (a sleeve and cuff in their colour), a reserved result line between them, and the three throw buttons under it.
+// bottom (a sleeve and cuff in their color), a reserved result line between them, and the three throw buttons under it.
 // A tap on a throw is the move: both fists pump three times (RPST.shake), open to their throws with a pop (the
 // house's at random), then the verdict (RPST.judge later): the winner's hand strikes forward over a burst while the
 // loser's is knocked back and greys; a tie bumps the two together and apart. The tally's pip fills as the strike
@@ -15,7 +15,7 @@ import { pipRows, thumbArt } from '../../ui/thumbs.js';
 // result is on show; nothing moves when a line comes or goes.
 // (Reduced motion: the stylesheet plays none of it, each thing shown as it ends up.)
 // Original drawings (64x78, fingers up): a gloved hand making each throw, a fist (rock), an open hand (paper), two
-// fingers (scissors), over a cuff that takes its owner's colour.
+// fingers (scissors), over a cuff that takes its owner's color.
 const CUFF = '<path class="rpcf" d="M17 60h30v14a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3z"/><path class="rpl" d="M17 66h30"/>';
 const ART = {
   r: '<path class="rpg" d="M12 37c0-8 5-13 12-13h16c7 0 12 5 12 13v13c0 8-6 13-14 13H26c-8 0-14-5-14-13z"/><path class="rpl" d="M22 25v9M32 24v10M42 25v9"/><path class="rpg" d="M12 43c6-4 15-3 19 3 2 4-1 8-5 8-5 0-9-1-14-3z"/>',
@@ -77,7 +77,7 @@ export function heldSub(mini, turn, f, a) {
   return mini.tie === turn ? `${who} tied · throw again` : `${who} won · goes again`;
 }
 // The miniature: the last throw's two hands face to face (the house's above, pointing down, its cuff dark; the
-// thrower's below, its cuff in their colour; two fists before any throw), beside each player's wins as pips.
+// thrower's below, its cuff in their color; two fists before any throw), beside each player's wins as pips.
 export function miniature(mini, final) {
   const goal = rpsCfg(mini).goal, l = mini.last;
   const hand = (k, cls) => `<span class="trpsh ${cls}">${rpsSvg(k)}</span>`;

@@ -56,7 +56,7 @@ export function seatOf(spec, slot, p, shared) {
   const [x, y] = spec.at(slot), d = p === 'X' ? -1 : 1;
   return shared ? [x + d * SHARE.dx, y + d * SHARE.dy, SHARE.s] : [x, y, 1];
 }
-// Candy Race: each colour has its own shape too (on its spaces and on the wheel), so a colour is never told by its hue alone.
+// Candy Race: each color has its own shape too (on its spaces and on the wheel), so a color is never told by its hue alone.
 export const CANDY_SYM = {
   red: '<circle class="sym" r="2.1"/>',
   yellow: '<path class="sym" d="M0,-2.7 L.8,-.9 2.7,-.8 1.2,.5 1.7,2.4 0,1.3 -1.7,2.4 -1.2,.5 -2.7,-.8 -.8,-.9Z"/>',
@@ -67,9 +67,9 @@ const STAR = 'M0,-3 L.9,-1 3,-.9 1.4,.6 1.9,2.7 0,1.5 -1.9,2.7 -1.4,.6 -3,-.9 -.
 // A burst at a space (the finish reached, a piece bumped): eight rays and a star that pop and are gone. d: its moment (ms into the move).
 const burst = (x, y, cls, d) => `<g class="tburst ${cls}" transform="translate(${x},${y})"><g style="--d:${Math.round(d)}ms">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path class="ray" transform="rotate(${a})" d="M0,-5.2 L0,-8"/>`).join('')}<path class="bst" d="${STAR}" transform="scale(1.5)"/></g></g>`;
 // opts: colors (per space, or none for plain numbered spaces), tokens {X, O} as slots (null = none),
-// moved (the token hopping right now), finish 'colours' | 'flag' | 'none', mini (board miniature), marks { space: class }
+// moved (the token hopping right now), finish 'colors' | 'flag' | 'none', mini (board miniature), marks { space: class }
 // (a ladder's foot, a snake's head, the spaces in reach), trail { by, slots, at } (the spaces a move left behind: a dot
-// on each in the mover's colour, `at` each one's moment in ms while the move plays, none once it has), pow { x, y, d, cls }
+// on each in the mover's color, `at` each one's moment in ms while the move plays, none once it has), pow { x, y, d, cls }
 // (a burst), sym (Candy Race's shapes), home (Bump's Start is a little house), turn (the player to move: their piece bobs)
 export function trackSvg(spec, opts) {
   const { n, at } = spec, S = TRACK.size, half = S / 2, R = TRACK.rowPitch / 2, lip = TRACK.lip, mini = !!opts.mini;
@@ -110,7 +110,7 @@ export function trackSvg(spec, opts) {
   const pill = (i, cls, inner) => { const [x, y] = at(i); return `<g class="${cls}" transform="translate(${x},${y})"><rect class="lip" x="-5.8" y="${-3.9 + lip}" width="11.6" height="7.8" rx="2.6"/>${inner}</g>`; };
   const start = pill(-1, 'start', `${opts.home ? '<path class="roof" d="M-6.6,-3.3 L0,-7.6 L6.6,-3.3Z"/>' : ''}<rect class="pill" x="-5.8" y="-3.9" width="11.6" height="7.8" rx="2.6"/>${mini ? '' : `<text class="lbl" y=".1">${opts.startLabel || 'START'}</text>`}`);
   const cols = ['var(--cr)', 'var(--cy)', 'var(--cg)', 'var(--cb)'];
-  const finishFace = opts.finish === 'colours'
+  const finishFace = opts.finish === 'colors'
     ? cols.map((c, k) => `<rect x="${-5.8 + k * 2.9}" y="-3.9" width="2.9" height="7.8" fill="${c}"/>`).join('')
     : [0, 1, 2, 3].map(k => [0, 1].map(j => `<rect x="${-5.8 + k * 2.9}" y="${-3.9 + j * 3.9}" width="2.9" height="3.9" fill="${(k + j) % 2 ? '#e8e8e8' : '#222'}"/>`).join('')).join('');
   const fid = `fin-${spec.n}-${spec.perRow}-${mini ? 'm' : 'f'}`;

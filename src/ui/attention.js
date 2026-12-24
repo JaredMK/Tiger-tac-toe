@@ -25,8 +25,8 @@ import { cpuTurn } from './turns.js';
 // their answer, then the result. Nothing around the play area moves as the words change: each area keeps
 // its size from Start to the result.
 // The polish pass (November 2026; the rounds themselves untouched: the same things for the same times at the same
-// sizes): Start and Submit carry the mover's colour; the words' line leads with the phase (an eye while the round
-// plays, a "?" in the mover's colour once it is the answer's turn); an answer is pressed in at once and its verdict
+// sizes): Start and Submit carry the mover's color; the words' line leads with the phase (an eye while the round
+// plays, a "?" in the mover's color once it is the answer's turn); an answer is pressed in at once and its verdict
 // lands QUIZ.beat later (ui/quiz.js: the tick or the cross, the result's words, the ding or the thud and the buzz), a
 // right one's point flying from the answer (the view's anchor 'qpick') to the pip, which fills as it lands; someone
 // else's answer is put in as they would (ATT_T: the digits typed, the option pressed, the cells picked) before theirs.
@@ -63,7 +63,7 @@ export function attTable(mini, a, o) {
   if (!round) return `<div class="g-arc"><div class="ctals">${tal('X')}${tal('O')}</div><p class="arcnote">No round here.</p></div>`;
   if (started) attArm(type, round);
   const len = attMs(type, round), since = started ? Date.now() - attDraft.at : 0, playing = started && since < len, answering = started && !playing;
-  const who = shown ? (f ? a.by : shown.by) || turn : turn;   // whose round is on the screen: its colour on the controls, the timer and the question's mark
+  const who = shown ? (f ? a.by : shown.by) || turn : turn;   // whose round is on the screen: its color on the controls, the timer and the question's mark
   const c = { o, f, a, shown, pre, T, fresh: !!f && !REDUCED, who, started, playing, answering, live, round, len, startPerf: started ? performance.now() - since : null };   // fresh: a move's verdict still to land (T into it)
   const view = viewOf(type);
   const v = type === 'headcount' ? view.headView(c) : type === 'flash' ? view.flashView(c) : type === 'shell' ? view.shellView(c) : view.snapView(c);
@@ -84,7 +84,7 @@ export function attTable(mini, a, o) {
     : mine ? `<span>Level ${round.level + 1} of ${goal}${v.watch ? ' · ' + (v.watchHtml || esc(v.watch)) : ''}</span>`
     : o.view ? '' : `<span>${isYou(turn) ? 'Your' : W(turn) + "'s"} turn</span>`;   // (each in one span: the box is a grid, and a picture in the line stays in the line)
   const go = mine && !started, sub = type === 'snapshot' && answering;
-  const btn = o.view ? '' : `<div class="cbtns one${go || sub ? '' : ' hold'}">${go ? `<button class="big ${turn}" data-act="att-start"${live && attStarting == null ? '' : ' disabled'}>Start</button>` : sub ? `<button class="big ${turn}" data-act="snap-submit"${live ? '' : ' disabled'}>Submit</button>` : '<button class="big" disabled tabindex="-1" aria-hidden="true">Start</button>'}</div>`;   // the row stays (hidden) so nothing moves; Start and Submit in the mover's colour
+  const btn = o.view ? '' : `<div class="cbtns one${go || sub ? '' : ' hold'}">${go ? `<button class="big ${turn}" data-act="att-start"${live && attStarting == null ? '' : ' disabled'}>Start</button>` : sub ? `<button class="big ${turn}" data-act="snap-submit"${live ? '' : ' disabled'}>Submit</button>` : '<button class="big" disabled tabindex="-1" aria-hidden="true">Start</button>'}</div>`;   // the row stays (hidden) so nothing moves; Start and Submit in the mover's color
   const phase = shown ? 'res' : playing ? 'watch' : answering ? 'ans' : mine ? 'ready' : 'idle';
   return `<div class="g-arc"><div class="ctals">${tal('X')}${tal('O')}</div><div class="att att-${type} pc-${who} ph-${phase}"><div class="atstage">${v.stage}</div><p class="atwords">${words}</p>${v.input}</div>${btn}</div>`;
 }

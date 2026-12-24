@@ -73,7 +73,7 @@ test('a replay plays the mover\'s drop from its flash: their chip, the pegs it t
   assert.equal(count(html.slice(0, html.indexOf('lit O')), /<g class="pkbin /g) - 1, pl.bin, 'the bin the move landed in');
   assert.match(html, new RegExp(`<b class="cnt" data-from="${o.mini.pts.O - pl.pts}" data-delay="${t.bin}" data-ms="350">${o.mini.pts.O}</b>`), 'the total counts up as it lands');
   assert.match(html, new RegExp(`class="arcres[^"]* appear" style="--t:${t.bin}ms"`), 'the words in the reserved line, as it lands');
-  assert.match(html, /class="pboard pc-O"/, 'the mover\'s colour on the board (a touched peg, the lit column and plate)');
+  assert.match(html, /class="pboard pc-O"/, 'the mover\'s color on the board (a touched peg, the lit column and plate)');
   const snd = soundsOf(o.flash);
   assert.deepEqual(snd.filter(s => s[0] === 'peg').map(s => s[1]), t.touch, 'a click as each peg is touched');
   assert.ok(new Set(snd.filter(s => s[0] === 'peg').map(s => s[2].toFixed(3))).size >= 4, 'never the same click six times');
@@ -90,7 +90,7 @@ test('the bonus peg: gold with its points over it; touched, it bursts at its tou
   assert.deepEqual(soundsOf(r.flash).filter(s => s[0] === 'ding').map(s => s[1]), [at]);
   assert.match(html, /\(bonus \+2\)/);
 });
-test('the slots: a chip in the mover\'s colour in every open one, a used one empty and off; the slot just dropped from is empty while its chip falls', () => {
+test('the slots: a chip in the mover\'s color in every open one, a used one empty and off; the slot just dropped from is empty while its chip falls', () => {
   const m = fresh(); m.used = [true, false, false, true, false, false, false];
   const html = still(m, 'O'), btns = [...html.matchAll(/<button class="([^"]*)" data-act="move" data-m=["'&quot;]*(\d)[^>]*>/g)];
   assert.equal(btns.length, 7);

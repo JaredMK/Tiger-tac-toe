@@ -3,7 +3,7 @@
 // piece lands, a region's padlock stamped at the moment it locks (with the piece, or as the grey piece shuts it), the
 // last piece ringed, the winner's regions lighting up. Roads: a tap on an open edge the move as ever, the road laid
 // from the end that joins the mover's roads, each longest road as a figure on a chip by the name (the leader's in
-// their colour) turning over as the road lands, a barrier dropped across the blocked edge, the last road marked, a
+// their color) turning over as the road lands, a barrier dropped across the blocked edge, the last road marked, a
 // light run along the winner's road. Rendered in Node with the browser's names stubbed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -63,7 +63,7 @@ test('districts: the control is a tap on an open spot, one a spot, the move its 
   assert.equal(count(html, /data-act="move"/g), mini.who.length, 'every empty spot');
   mini.who.forEach((_, k) => assert.ok(html.includes(`data-act="move" data-m='${k}' role="button"`), `spot ${k}`));
   assert.equal(count(html, /class="dhit" r="5\.5"/g), mini.who.length, 'the tap target as it was (the map itself is drawn larger)');
-  assert.match(html, /class="dmap go tX"/, 'open to the mover: the hollows breathe in their colour');
+  assert.match(html, /class="dmap go tX"/, 'open to the mover: the hollows breathe in their color');
   E.applyMove(mini, 'X', 3, E.makeRng('m'));
   const after = draw(dist, mini, { turn: 'O' });
   assert.equal(count(after, /data-act="move"/g), mini.who.filter(w => !w).length, 'a taken spot takes no tap');
@@ -174,7 +174,7 @@ test('roads: the road is laid once, with its move, from the end that joins the m
   const [p, q] = G.segs[k].map(v => G.pts[v]);
   assert.ok(live.includes(`class="rseg X draw" x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}"`), 'drawn from the corner it joins on');
   assert.equal(count(live, /class="rblk drop last"/g), 1, 'its barrier'); assert.equal(count(live, /class="rdot pop"/g), 2, 'the road\'s two corners');
-  assert.match(live, new RegExp(`class="rlen lead tu" style="--u:${roads.ROAD_T.land}ms">1</b><b class="rlen lead tf" style="--f:${roads.ROAD_T.land}ms">2</b>`), 'the road\'s length turns over as it lands, on the leader\'s colour');
+  assert.match(live, new RegExp(`class="rlen lead tu" style="--u:${roads.ROAD_T.land}ms">1</b><b class="rlen lead tf" style="--f:${roads.ROAD_T.land}ms">2</b>`), 'the road\'s length turns over as it lands, on the leader\'s color');
   assert.match(live, /X's road: 2/);
   assert.equal(count(live, /class="rglow X in"/g), 1, 'the glow reaches the new edge alone'); assert.equal(count(live, /class="rglow X"/g), 1, 'the edge already glowing stays as it was');
   assert.deepEqual(sounds(roads, f, mini), [['pieceSlide', 0, undefined], ['knock', roads.ROAD_T.block, undefined], ['point', roads.ROAD_T.land + 70, undefined], ['domClick', roads.ROAD_T.land, undefined]], 'the slide, the barrier, the longer road, and last the road\'s click: the move\'s buzz');
@@ -182,7 +182,7 @@ test('roads: the road is laid once, with its move, from the end that joins the m
   const idle = draw(roads, mini, { turn: 'O' });
   assert.doesNotMatch(idle, /draw"| in"|drop| pop"| tf"| tu"|rshine/, 'nothing plays without a move');
   assert.equal(count(idle, /class="rnew"/g), 1, 'the last road\'s centre line'); assert.equal(count(idle, /class="rblk last"/g), 1, 'the last barrier');
-  assert.equal(count(idle, /class="rlen lead"/g), 1); assert.match(idle, /class="ctal X"[^]*?class="rlen lead">2<\/b>[^]*class="rlen">0<\/b>/, 'the longer road\'s figure on its player\'s colour');
+  assert.equal(count(idle, /class="rlen lead"/g), 1); assert.match(idle, /class="ctal X"[^]*?class="rlen lead">2<\/b>[^]*class="rlen">0<\/b>/, 'the longer road\'s figure on its player\'s color');
 });
 
 test('roads: a square won runs a light along the winner\'s road with a rising note an edge, inside the move\'s time', () => {

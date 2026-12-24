@@ -1,6 +1,6 @@
 'use strict';
 // The link-preview image (1200x630), the home-screen icon (180x180) and the favicons (the app's icon), drawn in the game's own
-// style (its fonts, colours and X and O characters; src/ui/art.js, fx.js, styles.css) and rendered with the
+// style (its fonts, colors and X and O characters; src/ui/art.js, fx.js, styles.css) and rendered with the
 // Chromium that Playwright carries. Writes assets/share/*; the site build copies them in.
 //   node scripts/make-share-images.js [icons]        (npm run share-images; icons: the icons alone)
 const fs = require('node:fs');
@@ -111,6 +111,6 @@ async function main() {
   await b.close();
   console.log('Wrote', fs.readdirSync(OUT).join(', '));
 }
-// The drawing (the colours, the X and O characters, the burst, the fonts): shared with the app's icons (scripts/make-app-icons.js).
+// The drawing (the colors, the X and O characters, the burst, the fonts): shared with the app's icons (scripts/make-app-icons.js).
 module.exports = { INK, CREAM, PAPER, X, O, SKY, GREEN, fonts, toonX, toonO, svg, burst, ol2, chaos };
 if (require.main === module) main();

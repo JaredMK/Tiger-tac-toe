@@ -1,6 +1,6 @@
 // Mancala Race's screen (ui: games/mancala/view.js), rendered in Node with the browser's names stubbed. The end by an
 // empty side plays from the move's flash alone (rules.js mancTimes): the swept pits keep their seeds until the sweep's
-// hand (in their side's colour) takes them, pit by pit; the seeds pour into their bank; both banks count up from 0 at
+// hand (in their side's color) takes them, pit by pit; the seeds pour into their bank; both banks count up from 0 at
 // one pace; the winner's bank is ringed and the verdict lands in the reserved line; every moment and sound of it, and
 // the won chime, inside flashMs. A move that does not end the square draws as it did.
 import test from 'node:test';
@@ -46,7 +46,7 @@ test('Mancala: the end by an empty side: the swept pits keep their seeds until t
   });
   assert.ok(cell(html, 'O:2').includes('<b class="mcn"></b>') && cell(html, 'X:5').includes('<b class="mcn"></b>'), 'the empty pits stay empty');
   const hands = html.match(/<span class="mchand[^"]*"[^>]*>.*?<\/span>/g) || [];
-  assert.deepEqual(hands.map(h => h.match(/class="(mchand[^"]*)"/)[1]), ['mchand X', 'mchand mcsw O'], 'the sowing\'s hand, then the sweep\'s in the colour of the side it sweeps');
+  assert.deepEqual(hands.map(h => h.match(/class="(mchand[^"]*)"/)[1]), ['mchand X', 'mchand mcsw O'], 'the sowing\'s hand, then the sweep\'s in the color of the side it sweeps');
   const sw = hands[1];
   assert.equal(count(sw, /class="mcj"/g), 7); assert.equal(count(sw, new RegExp(`--u:${T.drop}ms`, 'g')), 7, 'the seeds leave the hand as they pour into the bank');
   assert.deepEqual((sw.match(/--t:(\d+)ms/g) || []).map(x => Number(x.slice(4, -2))), [T.scoop[0], T.scoop[1], T.scoop[1], T.scoop[2], T.scoop[2], T.scoop[2], T.scoop[3]], 'each joins the hand at its pit\'s scoop');

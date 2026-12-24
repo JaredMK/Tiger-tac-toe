@@ -209,8 +209,8 @@
     "summary": "The uneven draw supports a simple counting strategy. Fix the chip layout on nonstandard refills.",
     "verdict": "fix",
     "verified": [
-      "Checked random draws without replacement, go-again, refill, empty-colour rejection and majority-colour AI against tests/games/gumball.test.js.",
-      "Compared refill markup to lateAt and the three-, four- and five-colour grid styles."
+      "Checked random draws without replacement, go-again, refill, empty-color rejection and majority-color AI against tests/games/gumball.test.js.",
+      "Compared refill markup to lateAt and the three-, four- and five-color grid styles."
     ],
     "findings": [
       {
@@ -227,7 +227,7 @@
           "src/ui/styles.css:7109"
         ],
         "confidence": "confirmed",
-        "verification": "Set colours to five and goal to four. Empty the machine without winning and inspect the refill flash on a narrow screen. Repeat with three colours. Expect one row, one style attribute and the correct count.",
+        "verification": "Set colors to five and goal to four. Empty the machine without winning and inspect the refill flash on a narrow screen. Repeat with three colors. Expect one row, one style attribute and the correct count.",
         "needsDecision": false
       }
     ]
@@ -262,7 +262,7 @@
   },
   {
     "id": "paintmix",
-    "summary": "Keep the colour model, undo and preview options. Show the actual deciding totals and isolate unfinished recipes.",
+    "summary": "Keep the color model, undo and preview options. Show the actual deciding totals and isolate unfinished recipes.",
     "verdict": "fix",
     "verified": [
       "Checked target shape, input validation, sampled computer recipes, undo and clear, and flash timing against tests/games/paintmix.test.js.",
