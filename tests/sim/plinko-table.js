@@ -11,9 +11,9 @@
 // look-ahead Hard plays now, plinkoDeep at depth 3, 0.014%; depth 4, 0.011%).
 const E = require('../engine.js');
 const A = require('../../src/games/plinko/ai.js');
-const { PLINKO, plinkoBonusPts, plinkoPegs, plinkoTouches, plinkoWays, plinkoOpen } = require('../../src/games/plinko/rules.js');
+const { PLINKO, plinkoBonusPts, plinkoPegs, plinkoTouches, plinkoWays, plinkoOpen, PLINKO_BONUS_ROW } = require('../../src/games/plinko/rules.js');
 
-const PEGS = plinkoPegs().filter(q => q.r >= 2), NP = PEGS.length, NS = PLINKO.slots, NU = 1 << NS, FULL = NU - 1;
+const PEGS = plinkoPegs().filter(q => q.r >= PLINKO_BONUS_ROW), NP = PEGS.length, NS = PLINKO.slots, NU = 1 << NS, FULL = NU - 1;
 const pegIx = b => PEGS.findIndex(q => q.x === b.x && q.r === b.r);
 const WAYS = Array.from({ length: NS }, (_, k) => plinkoWays(k).map(w => ({ bin: w.bin, p: w.p, pegs: plinkoTouches(k, w.path).map((x, r) => pegIx({ x, r: r + 1 })) })));
 function plinkoTable(pm) {
