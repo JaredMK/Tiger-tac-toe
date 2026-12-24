@@ -1,6 +1,5 @@
 // The walkthroughs' scripts (games.js says how one is written): the games played one tap at a time (a button, a cell,
 // a card).
-import { echoLens } from '/src/games/echo/rules.js';
 import { tune } from '/src/core/tune.js';
 import { wins, later, smart, finish } from './play.js';
 
@@ -42,14 +41,16 @@ export const SCRIPTS = {
     },
   },
   echo: {
+    tall: true,
     async play(h) {
-      const seq = [0, 3, 1, 2, 2, 0, 1, 3, 0, 2], go = async tap => {
-        const n = echoLens(tune(h.mini()))[h.mini().level.X];
-        await h.tap(h.q('[data-act="echo-play"]'), 600); await h.wait(n * (tune(h.mini()).step || 650) + 150); if (tap) h.cue();
-        for (const k of seq.slice(0, n)) await h.tap(await h.until(() => h.q(`.epad.live[data-k="${k}"]:not(:disabled)`)), 260);
+      const go = async (n, tap) => {
+        await h.tap(await h.until(() => h.q(`[data-act="echo-bet"][data-n="${n}"]`)), 500); await h.tap(h.q('[data-act="echo-go"]'), 600);
+        const seq = (await h.until(() => h.mini().bet)).seq;
+        await h.wait(n * (tune(h.mini()).step || 450) + 250); if (tap) h.cue();
+        for (const k of seq) await h.tap(await h.until(() => h.q(`.epad.live[data-k="${k}"]:not(:disabled)`)), 260);
       };
-      h.set(m => { m.base = seq.slice(); }); h.cue(); await h.wait(900); await go(true); await h.mine();
-      h.cut(); h.set(m => { m.level.X = 1; }); await h.wait(600); h.roll(); h.cue(); await h.wait(500); await go(false); await h.mine(); await h.wait(900);
+      h.cue(); await h.wait(900); await go(5, true); h.cue(); await h.mine();
+      h.cut(); h.set(m => { m.pts.X = 19; }); await h.wait(600); h.roll(); await h.wait(500); await go(6, false); await h.mine(); await h.wait(900);
     },
   },
   craps: {
@@ -101,6 +102,15 @@ export const SCRIPTS = {
       h.cue(); await h.wait(800); await roll(5); await roll(4); h.cue(); await h.wait(300); await h.move('bank'); await h.mine(); await h.wait(200);
       await later(h, m => { m.bank.X = 14; m.bank.O = 11; }); await roll(6); await h.move('roll', m => m.last && m.last.kind === 'bust'); await h.mine();
       await later(h, m => { m.bank.X = 14; m.bank.O = 16; }); await roll(6); await roll(5); await h.move('bank'); await h.won();
+    },
+  },
+  balloon: {
+    async play(h) {
+      const pump = async () => { await h.move('pump', m => m.last && m.last.kind === 'pump'); await h.wait(250); };
+      h.cue(); await h.wait(800); await pump(); await pump(); h.cue(); await h.wait(300); await pump(); await pump(); await pump();
+      h.cue(); await h.wait(500); await h.move('go'); await h.mine(); await h.wait(200);
+      await later(h, m => { m.bank.X = 9; m.bank.O = 6; });
+      await pump(); await pump(); await pump(); await pump(); await pump(); await h.move('pump', m => m.last && m.last.kind === 'pop'); await h.mine();
     },
   },
   bridge: {

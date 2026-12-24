@@ -73,7 +73,8 @@ for (const n of ['skChomp', 'skClear']) RESULT_SOUNDS.add(n);   // [shark] resul
 for (const n of ['skYuck']) BAD_SOUNDS.add(n);   // [shark] bad
 for (const n of ['ffGrow', 'ffTop']) RESULT_SOUNDS.add(n);   // [frenzy] results
 for (const n of ['ffChomp']) BAD_SOUNDS.add(n);   // [frenzy] bad
-for (const n of ['pgMock']) BAD_SOUNDS.add(n);   // Pig's pig-out
+for (const n of ['pgMock']) BAD_SOUNDS.add(n);
+BAD_SOUNDS.add('bnPop');   // [balloon] the burst   // Pig's pig-out
 //
 for (const n of []) RESULT_SOUNDS.add(n);   // [rally] results
 for (const n of []) BAD_SOUNDS.add(n);   // [rally] bad

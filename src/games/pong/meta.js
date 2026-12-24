@@ -14,15 +14,15 @@ export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 export const goAgainText = { on: ' Sink one? Throw again.', off: '' };
 export const TUNE = [
   AGAIN_TUNE,
-  { k: 'spread', label: 'Throw scatter (table lengths)', def: 0.06, min: 0.02, max: 0.15, step: 0.002, group: 'Rules' },
-  { k: 'rimIn', label: 'Rim balls that drop in (%)', def: 25, min: 0, max: 100, step: 1, group: 'Rules' },
+  { k: 'spread', label: 'Throw scatter (table lengths; 0 = lands where flicked)', def: 0, min: 0, max: 0.15, step: 0.002, group: 'Rules' },
+  { k: 'rimIn', label: 'Rim that drops in (% of its width, from the cup)', def: 25, min: 0, max: 100, step: 1, group: 'Rules' },
   { k: 'flickMin', label: 'Flick speed for a short throw (px/ms)', def: 0.4, min: 0.1, max: 1.5, step: 0.05, group: 'Rules' },
   { k: 'flickMax', label: 'Flick speed for the longest throw (px/ms)', def: 1.7, min: 0.6, max: 4, step: 0.05, group: 'Rules' },
   { k: 'angleGain', label: 'Flick angle gain', def: 1, min: 0.5, max: 2, step: 0.05, group: 'Rules' },
-  { k: 'aiLooseEasy', label: "Easy: aim and power error (% of Normal's; it throws at any cup)", def: 200, min: 10, max: 1500, step: 10, group: 'Computer: Easy' },
-  { k: 'aiAim', label: "Normal: aim error (it throws at any cup)", def: 0.06, min: 0, max: 0.1, step: 0.001, group: 'Computer: Normal' },
-  { k: 'aiPower', label: "Normal: power error", def: 0.08, min: 0, max: 0.1, step: 0.001, group: 'Computer: Normal' },
-  { k: 'aiLooseHard', label: "Hard: aim and power error (% of Normal's; it aims where a throw is likeliest to sink one)", def: 10, min: 0, max: 200, step: 5, group: 'Computer: Hard' },
+  { k: 'aiLooseEasy', label: "Easy: aim and power error (% of Normal's; it throws at any cup)", def: 150, min: 10, max: 1500, step: 10, group: 'Computer: Easy' },
+  { k: 'aiAim', label: "Normal: aim error (it throws at any cup)", def: 0.11, min: 0, max: 0.3, step: 0.001, group: 'Computer: Normal' },
+  { k: 'aiPower', label: "Normal: power error", def: 0.13, min: 0, max: 0.3, step: 0.001, group: 'Computer: Normal' },
+  { k: 'aiLooseHard', label: "Hard: aim and power error (% of Normal's; it aims where a throw is likeliest to sink one)", def: 70, min: 0, max: 200, step: 5, group: 'Computer: Hard' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/pong): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
 export const lineupBlurb = 'Flick to throw the ball into the cups. Sink all three of your cups first.';

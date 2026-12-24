@@ -10,68 +10,72 @@ const bank = n => ({ questions: Array.from({ length: n }, (_, i) => ({ id: 'q' +
 test.before(() => E.setTriviaBank(bank(40)));
 
 /* ===================================== Echo ===================================== */
-test('echo: one 10-step pattern per square, shared by both players; the levels are its first 4, 6, 8 and 10 steps; an attempt is judged in order; a failed level plays again unchanged; beating all four wins', () => {
+const bet = (m, p, n, rng) => E.applyMove(m, p, { bet: n }, rng || lcg(n + 3));
+test('echo (the bet): a turn is the bet and then the attempt; a pattern made scores the bet, a slip scores nothing; first to the target, alone too', () => {
   const m = E.newMini('echo', lcg(2));
-  assert.equal(m.base.length, 10); assert.equal(m.seqs, undefined, 'no pattern of each player\'s own');
-  assert.ok(m.base.every(k => k >= 0 && k < 4));
-  assert.deepEqual([0, 1, 2, 3].map(l => E.echoSeq(m, 'X', l)), [4, 6, 8, 10].map(n => m.base.slice(0, n)));
-  assert.deepEqual(E.echoSeq(m, 'O', 2), E.echoSeq(m, 'X', 2), 'the same for both players');
-  const s0 = E.echoSeq(m, 'X', 0);
-  const wrong = s0.slice(0, 2).concat((s0[2] + 1) % 4);
-  assert.deepEqual(E.applyMove(m, 'X', wrong), { ok: true, outcome: 'continue', note: 'fail' });
-  assert.deepEqual([m.last.failAt, m.last.pass, m.level.X], [2, false, 0], 'wrong at the third step: no progress');
-  assert.deepEqual(m.last.seq, s0, 'the attempt keeps the pattern it was at (for the replay)');
-  assert.deepEqual(E.echoSeq(m, 'X', 0), s0, 'the same pattern waits for the next attempt');
-  assert.equal(E.applyMove(m, 'X', s0.slice(0, 3)).note, 'fail', 'short of the end: a fail');
-  assert.equal(m.last.failAt, 3);
-  assert.deepEqual(E.applyMove(m, 'X', s0), { ok: true, outcome: 'continue', note: 'pass' });
-  assert.equal(m.level.X, 1, 'on to the 6-step pattern');
-  assert.equal(E.applyMove(m, 'X', 'auto').note, 'fail', 'a timeout: a failed attempt');
-  assert.equal(m.last.len, 6);
-  for (const bad of [[0, 1, 2, 3, 0, 1, 2], 'pass', 7, [-1], [4]]) assert.equal(E.applyMove(m, 'X', bad).ok, false, `refused: ${JSON.stringify(bad)}`);
-  for (let l = 1; l < 4; l++) { const r = E.applyMove(m, 'X', m.base.slice(0, [4, 6, 8, 10][l])); assert.equal(r.note, 'pass'); assert.equal(r.outcome, l < 3 ? 'continue' : 'win', `pattern ${l + 1}`); }
-  assert.equal(m.level.X, 4); assert.equal(m.level.O, 0);
-  assert.equal(E.applyMove(m, 'X', [0]).reason, 'done');
-  // a square dealt before the change keeps each player's own patterns
-  const old = { type: 'echo', level: { X: 0, O: 1 }, seqs: { X: E.echoSeqs(lcg(5)), O: E.echoSeqs(lcg(6)) }, last: null };
-  assert.equal(E.applyMove(old, 'O', old.seqs.O[1]).note, 'pass');
-  // the computer's attempts: right as often as the length allows, and its taps come from the pattern
-  const rng = lcg(9);
-  for (const [level, want] of [[0, 0.95], [1, 0.85], [2, 0.7], [3, 0.55]]) {
-    let pass = 0;
-    for (let k = 0; k < 1500; k++) {
-      const mm = E.newMini('echo', lcg(k + 1)); mm.level.O = level;
-      const plan = E.localBest(E.publicMini(mm), 'O', rng), taps = E.cpuEcho(mm, 'O', plan.move, rng);
-      const r = E.applyMove(mm, 'O', taps);
-      assert.equal(r.ok, true);
-      if (r.note === 'pass' || r.outcome === 'win') pass++;
-    }
-    assert.ok(Math.abs(pass / 1500 - want) < 0.05, `level ${level}: ${pass / 1500} passed (wanted ~${want})`);
-  }
+  assert.equal(m.v, 2); assert.deepEqual(m.pts, { X: 0, O: 0 }); assert.equal(m.bet, null);
+  for (const bad of [{ bet: 3 }, { bet: 16 }, { bet: 4.5 }, { bet: '5' }, [0, 1, 2, 3], 'auto', 7, null]) assert.equal(E.applyMove(m, 'X', bad, lcg(1)).ok, false, `refused before a bet: ${JSON.stringify(bad)}`);
+  assert.deepEqual(bet(m, 'X', 6), { ok: true, outcome: 'continue', note: 'bet', again: true });
+  assert.equal(m.bet.by, 'X'); assert.equal(m.bet.n, 6); assert.equal(m.bet.seq.length, 6); assert.ok(m.bet.seq.every(k => k >= 0 && k < 4));
+  assert.equal(E.applyMove(m, 'X', { bet: 5 }, lcg(1)).ok, false, 'no second bet');
+  for (const bad of [[0, 1, 2, 3, 0, 1, 2], 'pass', [-1], [4]]) assert.equal(E.applyMove(m, 'X', bad).ok, false, `refused: ${JSON.stringify(bad)}`);
+  const seq = m.bet.seq.slice();
+  const r = E.applyMove(m, 'X', seq);
+  assert.equal(r.ok, true); assert.equal(r.note, 'pass'); assert.ok(!r.again, 'the turn ends');
+  assert.equal(m.pts.X, 6); assert.equal(m.bet, null); assert.deepEqual([m.last.len, m.last.pass, m.last.from, m.last.to], [6, true, 0, 6]);
+  // a slip, a short attempt and a timeout score nothing
+  bet(m, 'X', 15); const s2 = m.bet.seq.slice();
+  assert.equal(E.applyMove(m, 'X', s2.slice(0, 2).concat((s2[2] + 1) % 4)).note, 'fail'); assert.deepEqual([m.last.failAt, m.pts.X], [2, 6]);
+  bet(m, 'X', 4); assert.equal(E.applyMove(m, 'X', m.bet.seq.slice(0, 3)).note, 'fail'); assert.equal(m.last.failAt, 3);
+  bet(m, 'X', 4); assert.equal(E.rulesOf('echo').timeoutClose(m, 'X'), 'auto'); assert.equal(E.applyMove(m, 'X', 'auto').note, 'fail'); assert.equal(m.pts.X, 6);
+  assert.equal(E.rulesOf('echo').timeoutClose(m, 'X'), null, 'nothing begun: nothing played for a player out of time');
+  // one player alone reaches the target; the other never plays here
+  let out = null, turns = 0;
+  while (!out || out.outcome !== 'win') { bet(m, 'X', 7, lcg(turns + 50)); out = E.applyMove(m, 'X', m.bet.seq.slice()); turns++; assert.ok(turns < 10); }
+  assert.ok(m.pts.X >= 25); assert.equal(m.pts.O, 0);
 });
-test('echo: someone else\'s attempt replays as it looked (the pattern, a beat, their taps), and the move\'s time includes it', () => {
+test('echo (the bet): the pattern is drawn with the bet and is not on the square before it; an old square is dealt again; the computer by level', () => {
+  const m = E.newMini('echo', lcg(3));
+  assert.ok(!JSON.stringify(m).includes('seq'), 'no pattern before a bet');
+  assert.equal(E.rulesOf('echo').stale({ type: 'echo', level: { X: 1, O: 0 }, base: [0, 1, 2, 3] }), true);
+  assert.equal(E.rulesOf('echo').stale(m), false);
+  const rng = lcg(9), sum = { easy: 0, normal: 0, hard: 0 }, n = 600;
+  for (const level of ['easy', 'normal', 'hard']) {
+    for (let k = 0; k < n; k++) {
+      const mm = E.newMini('echo', lcg(k + 1));
+      const b = E.localBest(E.publicMini(mm), 'O', rng, undefined, { level });
+      assert.ok(b.move && Number.isInteger(b.move.bet) && b.move.bet >= 4 && b.move.bet <= 15, `a bet: ${JSON.stringify(b.move)}`);
+      assert.equal(E.applyMove(mm, 'O', b.move, rng).again, true);
+      const plan = E.localBest(E.publicMini(mm), 'O', rng, undefined, { level }), taps = E.cpuEcho(mm, 'O', plan.move, rng);
+      const r = E.applyMove(mm, 'O', taps);
+      assert.equal(r.ok, true); sum[level] += mm.pts.O;
+    }
+  }
+  assert.ok(sum.hard > sum.normal && sum.normal > sum.easy, `points a turn rise with the level: ${JSON.stringify(sum)}`);
+});
+test('echo: someone else\'s attempt replays as it looked (the pattern, a beat, their taps), and the move\'s time includes it; a bet is a short flash', () => {
   const A = E.echoAim({ seq: [0, 1, 2, 3, 0, 1], taps: [0, 1, 3] });
   assert.equal(A.play, 6 * E.ECHO.step); assert.equal(A.t0, A.play + E.ECHO.gap);
   assert.deepEqual([0, 1, 2].map(A.tap), [A.t0, A.t0 + E.ECHO.tap, A.t0 + 2 * E.ECHO.tap]);
   assert.equal(A.end, A.tap(2) + E.ECHO.gap, 'the result a beat after the last tap');
   const st = E.newMatch(lcg(4), { games: Object.fromEntries(E.TYPES.map(t => [t, t === 'echo'])) });
-  E.playMove(st, 4, E.echoSeq(st.squares[4].mini, st.turn, 0), lcg(5));
-  assert.equal(st.flash.echo.seq.length, 4);
+  const p = st.turn;
+  assert.equal(E.playMove(st, 4, { bet: 5 }, lcg(5)).ok, true);
+  assert.equal(st.flash.echo.bet, 5); assert.equal(E.playMs(st.flash), E.ECHO.bet);
+  E.endFlash(st); assert.equal(st.turn, p, 'the turn is held for the attempt');
+  E.playMove(st, 4, st.squares[4].mini.bet.seq.slice(), lcg(6));
+  assert.equal(st.flash.echo.seq.length, 5);
   assert.equal(E.playMs(st.flash), E.echoAim(st.flash.echo).end + E.ECHO.result + (st.flash.kind === 'claim' ? 600 : 0));
 });
-
-/* ---------- the admin's Mini-game Settings ---------- */
-test('echo: the admin\'s settings: patterns of 3, 6, 9 and 12 steps at a slower pace, and the computer\'s rates, deal a square that plays by them', () => {
-  E.setTune('echo', { start: 3, add: 3, step: 600, ai1: 100, ai2: 100, ai3: 100, ai4: 100 });
+test('echo: the admin\'s settings: the bets allowed, the target and the pace', () => {
+  E.setTune('echo', { minBet: 3, maxBet: 8, target: 10, step: 600 });
   try {
     const m = E.newMini('echo', lcg(2));
-    assert.equal(m.base.length, 12);
-    assert.deepEqual([0, 1, 2, 3].map(l => E.echoSeq(m, 'X', l).length), [3, 6, 9, 12]);
-    for (let l = 0; l < 4; l++) { const plan = E.localBest(E.publicMini(m), 'O', lcg(l)), taps = E.cpuEcho(m, 'O', plan.move, lcg(l)); assert.equal(E.applyMove(m, 'O', taps).note, 'pass', 'the computer at 100%'); }
-    assert.equal(m.level.O, 4);
+    assert.equal(E.applyMove(m, 'X', { bet: 9 }, lcg(1)).ok, false); assert.equal(E.applyMove(m, 'X', { bet: 3 }, lcg(1)).ok, true);
+    E.applyMove(m, 'X', m.bet.seq.slice());
+    E.applyMove(m, 'X', { bet: 8 }, lcg(2)); assert.equal(E.applyMove(m, 'X', m.bet.seq.slice()).outcome, 'win');
     const st = E.newMatch(lcg(4), { games: Object.fromEntries(E.TYPES.map(t => [t, t === 'echo'])) });
-    E.playMove(st, 4, E.echoSeq(st.squares[4].mini, st.turn, 0), lcg(5));
+    E.playMove(st, 4, { bet: 3 }, lcg(5)); E.endFlash(st); E.playMove(st, 4, st.squares[4].mini.bet.seq.slice(), lcg(5));
     assert.equal(st.flash.echo.step, 600); assert.equal(E.echoAim(st.flash.echo).play, 3 * 600);
   } finally { E.setTune('echo', null); }
-  assert.equal(E.newMini('echo', lcg(2)).base.length, 10);
 });

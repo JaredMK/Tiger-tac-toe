@@ -124,7 +124,8 @@ test('Treasure Hunt and Sea Battle: Easy digs or fires from some of the clues al
 test('Trivia, Bullseye, Cup Pong, Echo, Odd One Out, Dash, Pool: the levels\' own rates and errors, Easy below Normal below Hard', () => {
   const d = t => E.tuneDefaults(t);
   assert.ok(d('trivia').knowEasy < d('trivia').know && d('trivia').know < d('trivia').knowHard);
-  for (const t of ['bullseye', 'echo', 'oddone']) assert.ok(d(t).aiSkillEasy < 100 && d(t).aiSkillHard > 100, t);
+  for (const t of ['bullseye', 'oddone']) assert.ok(d(t).aiSkillEasy < 100 && d(t).aiSkillHard > 100, t);
+  assert.ok(d('echo').aiPassEasy < d('echo').aiPass && d('echo').aiPass <= d('echo').aiPassHard);   // (Echo's bet, v 2: how surely each level repeats a pattern)
   assert.ok(d('pong').aiLooseEasy > 100 && d('pong').aiLooseHard < 100);
   assert.ok(d('dash').aiRunsEasy > d('dash').aiRuns && d('dash').aiRuns > d('dash').aiRunsHard);
   assert.ok(d('pool').aiAimEasy > d('pool').aiAim && d('pool').aiAim > d('pool').aiAimHard);

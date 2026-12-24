@@ -18,7 +18,7 @@ import { fxAt } from '../../ui/fx.js';
 import { swipeMove, swipeStart, swipeTap } from '../../ui/hopctl.js';
 import { tune } from '../../core/tune.js';
 // The controls are the admin's (December 2026: its TUNE `controls`, 'pad' the arrow buttons, the default, or 'swipe'), never the player's.
-const hopMode = mini => tune(mini).controls === 'swipe' ? 'swipe' : 'pad';
+const hopMode = mini => tune(mini).controls === 'pad' ? 'pad' : 'swipe';   // tap and swipe unless the admin chose the buttons
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
 import { runColors, runInputAt } from '../../ui/runner.js';

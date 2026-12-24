@@ -354,10 +354,11 @@
         {
           "id": "your-chase-around",
           "title": "Chase Around",
-          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards and the look are what you pictured.",
+          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards (new numbers, 14 spaces) and the look are what you pictured, and that squares end in about 4 turns each.",
           "covers": [
             "circle-chase-new-game",
-            "chase-around-rename"
+            "chase-around-rename",
+            "chase-around-rebalance"
           ]
         },
         {
@@ -532,6 +533,26 @@
           "steps": "Not part of 1.46: it needs the next App Store build. After \"npm run ios:update -- staging\", run it from Xcode on an iPad or the iPad simulator, and on the iPhone Duo simulator (Xcode 27.1). The board and the mini-game should sit side by side; turn it and fold it part way through a game.",
           "covers": [
             "ipad-and-fold-app"
+          ]
+        },
+        {
+          "id": "your-balloon-launch",
+          "title": "Balloon Launch",
+          "steps": "Play a square against the computer. Pump, let go once and burst once. Judge the balloon growing and changing, the flight, the burst and the risk.",
+          "covers": [
+            "balloon-launch-new-game"
+          ]
+        },
+        {
+          "id": "your-five-reworks",
+          "title": "Echo, Shelves, Cup Pong and Road Hop, reworked",
+          "steps": "Play a square of each against the computer. Judge whether Echo's bet and Shelves' wheel are fun, whether Cup Pong now feels smooth, and whether tap and swipe suit Road Hop. Check Districts is gone.",
+          "covers": [
+            "echo-bet",
+            "shelves-wheel",
+            "cup-pong-exact-landing",
+            "roadhop-tap-swipe",
+            "districts-retired"
           ]
         },
         {
@@ -1360,6 +1381,41 @@
           }
         },
         {
+          "id": "balloon-launch-new-game",
+          "title": "Balloon Launch: pump, let go, burst",
+          "steps": [
+            "Admin account on staging: Play Computer with only Balloon Launch ticked (it is under Testing).",
+            "Pump a few times: the balloon swells, its face gets more worried and it creaks. Let go: it shoots up, deflating, and scores the height it reaches.",
+            "Pump until it bursts: POP, nothing scored, the turn passes.",
+            "Judge the look and feel of the growing balloon, the flight and the burst, and whether the risk feels fair."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "balloon-launch-balance",
+          "title": "Balloon Launch: balance and fit",
+          "steps": [
+            "Nothing to do: measured by simulation and in a browser."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "3,000 computer squares at Normal: about 4.75 turns each (median 4.5), the first mover wins 54%. Hard beats Normal 61% and Normal beats Easy 65% (a game of luck). One player alone always wins the square. Rules tests pass; header, miniature fit and miniature text checks pass at 320 to 430 px; played in Chromium at 360x640 with no errors or scrolling. Not played on a real iPhone."
+          }
+        },
+        {
+          "id": "chase-around-rebalance",
+          "title": "Chase Around: new card numbers, shorter squares",
+          "steps": "Admin, Games, Chase Around: press Reset to defaults if you ever saved its settings. Then play a few squares against the computer. The track has 14 spaces. The cards read Warm-up 0, 2, 5; Slingshot -1, -1, 9; Trap -2, 0, WIN; Jog 1, 1, 1; Sprint 5, 1, 0. A square should take about 4 turns each, most end by one runner catching the other, and both cards you draw should feel worth weighing. A first Trap steps back 2 and says Trap 1 of 3 set.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Simulated: Normal v Normal 4.0 turns each (median 4), first mover 54%, 7 in 10 by a catch; the game's rule, screen and simulation tests pass. Whether it is fun is yours to judge."
+          }
+        },
+        {
           "id": "tall-order-new-game",
           "title": "New game: Tall Order (the sliding block tower)",
           "steps": [
@@ -1380,7 +1436,7 @@
           "verified": {
             "status": "checked",
             "on": "2026-12-24",
-            "how": "3,000 computer squares at Normal: about 4.3 turns each (median 4), the first mover wins 58%; Hard beats Normal 70%, Normal beats Easy 71%. Rules, screen and sound-mix tests pass; played against the computer in Chromium at 360x640, 375x667 and 390x844 with nothing cut or scrolling. The computer's timing stands in for a finger: whether the block's speed feels right is Jared's call. Not played on a real iPhone."
+            "how": "3,000 computer squares at Normal: about 4.3 turns each (median 4), the first mover wins 58%; Hard beats Normal 70%, Normal beats Easy 71%. One player alone always wins the square. Rules and screen tests pass; header checks pass at 320, 360, 390 and 430 px, miniature fit and text checks pass; a square won against the computer, on one phone and online in the page's own flow tests; looked at in Chromium at 360x640 and 375x667. The computer's timing stands in for a finger: whether the block's speed feels right is Jared's call. Not played on a real iPhone."
           }
         }
       ]
@@ -3038,6 +3094,52 @@
             "on": "2026-12-24",
             "how": "Code guard on the attempt clock; Echo tests pass. Not played on a phone."
           }
+        },
+        {
+          "id": "echo-bet",
+          "title": "Echo: say how many steps you can repeat",
+          "steps": [
+            "Open Echo. Pick a number from 4 to 15, watch the pattern, repeat it.",
+            "All right: that many points. One wrong pad: nothing.",
+            "First to 25 points takes the square. One player alone can win it."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "shelves-wheel",
+          "title": "Shelves: the wheel version",
+          "steps": [
+            "Tap a shelf. The wheel gives 1 to 4 of your boxes, which land on it.",
+            "A full shelf goes to whoever has more boxes on it. Three of five shelves wins."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "cup-pong-exact-landing",
+          "title": "Cup Pong: the ball lands exactly where you flick",
+          "steps": [
+            "Flick at a cup: the same flick always lands in the same place.",
+            "Online, your own ball flies at once, with no hang at the top.",
+            "The rim near the cup drops in. The outer rim bounces out."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "roadhop-tap-swipe",
+          "title": "Road Hop: tap to hop forward, swipe sideways or back",
+          "steps": [
+            "Start a crossing. A tap anywhere hops forward. A swipe left, right or down hops that way.",
+            "No arrow buttons by default (the admin page can bring them back)."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "districts-retired",
+          "title": "Districts is retired",
+          "steps": [
+            "Admin page, All games: Districts is under Deprioritized and is dealt to nobody."
+          ],
+          "who": "you"
         }
       ]
     },

@@ -5,7 +5,7 @@ import { applyMove, canMove, publicMini, randomLegalMove } from './minis.js';
 import { makeRng, needRng, randInt } from './random.js';
 import { other, PRACTICE_SQ } from './util.js';
 import { fingPlay } from '../games/shared/finger.js';
-import { ECHO, echoSeq } from '../games/echo/rules.js';
+import { ECHO } from '../games/echo/rules.js';
 import { aiOf, metaOf, slipMode } from '../games/index.js';
 import { aiMiss } from './tune.js';
 import { aiWeights, levelCfg, levelOf } from './aiw.js';
@@ -187,7 +187,8 @@ export function moveGain(pm, me, local) {
 }
 // Echo: the computer's attempt as taps, from its decision to pass or to slip (at a random step).
 export function cpuEcho(mini, me, plan, rng) {
-  const seq = echoSeq(mini, me, mini.level[me]);
+  const seq = (mini.bet && mini.bet.seq) || [];
+  if (!seq.length) return 'auto';
   if (plan.echo === 'pass') return seq.slice();
   const at = Math.min(seq.length - 1, Math.floor(plan.at * seq.length));
   let wrong = randInt(needRng(rng), ECHO.pads - 1); if (wrong >= seq[at]) wrong++;

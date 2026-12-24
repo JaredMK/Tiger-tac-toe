@@ -81,6 +81,16 @@ Walkthrough 2: They come the other way.
 Walkthrough 3: Land on a lone piece to send it back.
 Walkthrough 4: Get all your pieces off the board first to win.
 
+## Balloon Launch [balloon]
+Category: More luck
+Play: Pump the balloon as often as you dare, then let it go. More air flies higher and scores more, but every pump might burst it for nothing.{maxText}
+Win: First to {target} points.
+Lineup card: Pump your balloon as big as you dare, then let it fly for points. Pump once too often and it bursts.
+Walkthrough 1: Pump air into the balloon.
+Walkthrough 2: The fuller it is, the more it may burst.
+Walkthrough 3: Let go: it flies up and scores its height.
+Walkthrough 4: A burst scores nothing.
+
 ## Barrel Launch [barrel]
 Category: More skill
 Play: Each player has their own column of barrels, and every barrel swings. Tap to fire from your barrel. Land in the barrel above and you fire again. Miss and you drop back into your barrel, and your turn ends.{rampText}
@@ -369,12 +379,12 @@ Walkthrough 3: Get close enough first to win.
 
 ## Echo [echo]
 Category: More brain
-Play: Watch the pattern once, then tap it back.
-Win: Beat all four patterns.
-Lineup card: Watch the pattern once, then tap it back. Beat all four patterns first.
-Walkthrough 1: Tap Play and watch the pattern.
-Walkthrough 2: Tap it back in the same order. It gets longer.
-Walkthrough 3: Finish the whole pattern first to win.
+Play: Bet how many steps you can repeat, {minBet} to {maxBet}. Watch the pattern once, then tap it back.
+Win: Get it right and score your bet. Slip and score nothing. First to {target} points.
+Lineup card: Call how long a pattern you can tap back. Right scores your call, a slip scores nothing.
+Walkthrough 1: Bet how many steps you can repeat.
+Walkthrough 2: Watch the pattern, then tap it back in order.
+Walkthrough 3: Right scores your bet. A slip scores nothing.
 
 ## Find the Pair [memory]
 Category: More brain
@@ -1021,10 +1031,10 @@ Walkthrough 3: Land on a skull and you lose what you didn't bank.
 
 ## Road Hop [roadhop]
 Category: More skill
-Play: A turn is one crossing, and you have {maxSecs} seconds to make it. Tap the arrows to hop a square at a time. Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, a token with the other player's mark, or running out of time ends your turn and you drop what you carry.
+Play: A turn is one crossing, and you have {maxSecs} seconds to make it. {hopText} Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, a token with the other player's mark, or running out of time ends your turn and you drop what you carry.
 Win: First to bank {target} tokens.
 Lineup card: Hop across traffic, grab your tokens and bank them on the far side. Mostly skill: your timing, your nerve.
-Walkthrough 1: Tap the arrows to hop. Pick up tokens with your mark.
+Walkthrough 1: Tap to hop forward, swipe sideways. Grab your tokens.
 Walkthrough 2: Get across to bank them. A hit and you drop them.
 Walkthrough 3: Bank enough tokens first to win.
 
@@ -1143,12 +1153,12 @@ Walkthrough 3: Pick right enough times first to win.
 
 ## Shelves [shelves]
 Category: More brain
-Play: Put a mark on a shelf. A grey mark lands somewhere after each move.
-Win: Be on the most shelves.
-Lineup card: Put your marks on the shelves while grey marks land at random. Be on the most shelves to win.
-Walkthrough 1: Tap a shelf to place your block.
-Walkthrough 2: A grey block drops in after each move.
-Walkthrough 3: Lead on the most shelves to win.
+Play: Pick a shelf. The wheel says how many of your boxes go on it, 1 to {wheel}. A full shelf goes to whoever has more boxes on it.
+Win: Win {need} of the {n} shelves.
+Lineup card: Pick a shelf and the wheel drops 1 to 4 of your boxes on it. A full shelf is won by whoever has more boxes there.
+Walkthrough 1: Tap a shelf.
+Walkthrough 2: The wheel says how many of your boxes land on it.
+Walkthrough 3: A full shelf goes to whoever has more boxes. Win most shelves.
 
 ## Ship, Captain & Crew [scc]
 Category: More luck
