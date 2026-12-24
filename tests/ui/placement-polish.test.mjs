@@ -119,40 +119,33 @@ test('seating: the mover\'s token comes from their chip, the customer walks from
   assert.match(mn, /class="tsf"/); assert.equal(count(mn, /class="tsd/g), mini.who.length);
 });
 
-test('shelves: the same spot buttons in order; blocks carry drawn marks; the mover\'s block comes from their chip and the grey one drops after it', () => {
-  const rng = E.makeRng('sh'), mini = E.newMini('shelves', rng), n = mini.cells.length;
+test('shelves: a button a shelf; the wheel lands on the roll, the boxes drop one by one after it, a full shelf is tagged', () => {
+  const rng = E.makeRng('sh'), mini = E.newMini('shelves', rng), per = 5, n = mini.cells.length / per;
   const html = draw(shelves, mini);
-  const ms = [...html.matchAll(/<button class="shs[^"]*"[^>]* data-act="move" data-m='(\d+)'/g)].map(m => Number(m[1]));
-  assert.deepEqual(ms, Array.from({ length: n }, (_, i) => i), 'a button a spot, in order');
-  assert.equal(count(html, /<button[^>]* disabled/g), 0); assert.equal(count(html, /class="shgh X"/g), n);
+  const ms = [...html.matchAll(/<button class="shrow[^"]*" data-act="move" data-m='(\d+)'/g)].map(m => Number(m[1]));
+  assert.deepEqual(ms, Array.from({ length: n }, (_, i) => i), 'a button a shelf, in order');
+  assert.equal(count(html, /<button[^>]* disabled/g), 0); assert.equal(count(html, /<span class="shs[ "]/g), n * per);
   assert.equal(count(draw(shelves, mini, { locked: true }), /<button[^>]* disabled/g), n);
-  const { f } = move(mini, 'X', 4, rng), g = f.shelf.grey;
+  assert.equal(count(html, /class="shw"[^>]*>(<i [^>]*>\d<\/i>){4}/g), 1, 'the wheel shows its numbers');
+  const { f } = move(mini, 'X', 2, rng), sh = f.shelf;
   const live = draw(shelves, mini, { a: f, locked: true });
-  assert.match(live, /<button class="shs X pop"[^>]* data-m='4'[^>]* disabled><span class="shb X" data-cf="shtal:X" data-cfat="0"><svg class="shmk X"/, 'the block flies from the mover\'s chip');
-  assert.match(live, new RegExp(`<button class="shs G drop" style="--t:${PLACE_MS.mark}ms"[^>]* data-m='${g}'[^>]*><span class="shb G"></span>`), 'the grey block drops once theirs is down');
-  assert.match(live, /data-anchor="shtal:X"/); assert.match(live, new RegExp(`class="shsc bump"[^>]*><b class="cnt" data-from="0" data-delay="${PLACE_MS.mark - 60}"[^>]*>1</b><small>/7</small>`), 'on one shelf now: the count turns as the block lands');
-  assert.equal(count(live, /<i class="on X fillin"/g), 1, 'that shelf\'s tag fills in'); assert.doesNotMatch(live, /<b>[XO]<\/b>/, 'no letter marks');
-  assert.match(live, /<b class="X">[^<]*<\/b> (is|are) on 1 shelf/);
+  assert.equal(count(live, /class="shs X drop"/g), sh.put); assert.equal(count(live, /class="run hit"/g), 1);
+  assert.match(live, new RegExp(`class="shs X drop" style="--t:${HR.SHELFT.spin}ms"`), 'the first box lands as the wheel stops');
+  assert.match(live, /role="status">\d on/); assert.doesNotMatch(live, /<b>[XO]<\/b>/, 'no letter marks');
   const idle = draw(shelves, mini, { turn: 'O' });
-  assert.equal(count(idle, /class="shs [XG] last"/g), 2, 'the block placed last and its grey one, ringed'); assert.doesNotMatch(idle, /data-cf=|fillin|class="cnt"|pop|drop/);
+  assert.doesNotMatch(idle, /fillin|class="cnt"|drop|run/);
   const snd = sounds(shelves, f, mini);
-  assert.deepEqual(snd.map(x => x[0]), ['pieceSlide', 'c4drop', 'point', 'thud']); assert.ok(snd.every(x => SFX[x[0]] && x[1] < HR.flashMs(f, 0, false)));
-  const { f: f2 } = move(mini, 'O', 3, rng);   // the same shelf as X's: O is new on it; then X again on a shelf it is on: no rising note
-  const free = mini.cells.map((c, i) => (c ? -1 : i)).filter(i => i >= 3 && i < 6);
-  if (free.length) { const { f: f3 } = move(mini, 'X', free[0], rng); assert.ok(!sounds(shelves, f3, mini).some(x => x[0] === 'point'), 'a second block on a shelf: no new shelf'); assert.doesNotMatch(draw(shelves, mini, { a: f3, locked: true }), /class="cnt"/); }
-  assert.ok(f2.shelf);
+  assert.equal(snd.filter(x => x[0] === 'c4drop').length, sh.put); assert.ok(snd.every(x => SFX[x[0]] && x[1] < HR.flashMs(f, 0, false)));
+  mini.cells.splice(0, 5, 'O', 'O', 'O', 'X', null);
+  const { f: f2 } = move(mini, 'X', 0, rng);
+  assert.equal(f2.shelf.took, 'O'); const took = draw(shelves, mini, { a: f2, locked: true });
+  assert.equal(count(took, /<i class="on O fillin"/g), 1, 'the shelf\'s tag fills in for its owner'); assert.match(took, /shelf lost/);
+  assert.ok(sounds(shelves, f2, mini).some(x => x[0] === 'thud'));
   const mn = shelves.miniature(mini);
-  assert.equal(count(mn, /<u class="[XO]?"><\/u>/g), 14, 'two tags a shelf'); assert.doesNotMatch(mn.replace(/aria-label="[^"]*"/g, ''), />[^<]+</, 'a picture, no text');
+  assert.equal(count(mn, /<u class="[XO]?"><\/u>/g), n, 'a tag a shelf'); assert.doesNotMatch(mn.replace(/aria-label="[^"]*"/g, ''), />[^<]+</, 'a picture, no text');
 });
 
-test('shelves and seating: a win\'s payoff starts once the move has played and ends inside the won move\'s time', () => {
-  const rng = E.makeRng('shw'), mini = E.newMini('shelves', rng); let p = 'X', last = null;
-  for (let n = 0; n < 40; n++) { const e = mini.cells.map((c, i) => (c ? -1 : i)).filter(i => i >= 0); last = move(mini, p, e[Math.floor(rng() * e.length)], rng); if (last.r.outcome !== 'continue') break; p = p === 'X' ? 'O' : 'X'; }
-  if (last.r.outcome === 'win') {
-    const live = draw(shelves, mini, { a: last.f, locked: true, fresh: true, turn: p }), w = [...live.matchAll(/--w:(\d+)ms/g)].map(m => Number(m[1]));
-    assert.equal(count(live, new RegExp(`<i class="on ${last.r.winner}[^"]* won"`, 'g')), HR.shelfOn(mini.cells, last.r.winner));
-    assert.ok(Math.min(...w) >= HR.flashMs(last.f, 0, false)); assert.ok(Math.max(...w) + 420 <= HR.flashMs(last.f, 0, true) + 1);
-  }
+test('seating: a win\'s payoff starts once the move has played and ends inside the won move\'s time', () => {
   const r2 = E.makeRng('sew'), sm = E.newMini('seating', r2); let q = 'X', l2 = null;
   for (let n = 0; n < 60; n++) { const ms = SR.seatMoves(sm.who); if (!ms.length) break; l2 = move(sm, q, ms[Math.floor(r2() * ms.length)], r2); if (l2.r.outcome !== 'continue') break; q = q === 'X' ? 'O' : 'X'; }
   if (l2.r.outcome === 'win') {

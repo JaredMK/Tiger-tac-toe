@@ -82,7 +82,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   };
   const hand = offer ? offer.map(card).join('')
     : view ? '' : `<i class="chsslot"></i><i class="chsslot"></i><button class="primary chsdraw" data-act="move" ${mv(CHASE_DRAW)}${locked ? ' disabled' : ''}>Draw 2</button>`;
-  const words = !l ? '' : l.end === 'catch' ? 'Caught!' : l.end === 'trap' ? 'Trapped!' : l.end === 'backed' ? 'Backed right into them!' : l.v ? `${num(l.v)}` : l.k != null && CHASE_CARDS[l.k].id === 'trap' ? `Trap ${Math.min(3, l.i + 1)} of 3 set` : 'Stays put';
+  const words = !l ? '' : l.end === 'catch' ? 'Caught!' : l.end === 'trap' ? 'Trapped!' : l.end === 'backed' ? 'Backed right into them!' : l.k != null && CHASE_CARDS[l.k].id === 'trap' && c.trapWins ? `Trap ${Math.min(3, l.i + 1)} of 3 set${l.v ? ` · ${num(l.v)}` : ''}` : l.v ? `${num(l.v)}` : 'Stays put';
   const cls = 'chsline' + (l && l.end ? ' chsend' : '');
   const line = play ? `<p ${lateAt(cls, chaseSay(play))} role="status">${words}</p>` : `<p class="${cls}">${pick ? '' : words}</p>`;
   const vars = play ? `--go:${CHT.go}ms;--land:${chaseLand(play)}ms;--run:${Math.max(1, Math.abs(play.v)) * CHT.hop}ms;--hop:${CHT.hop}ms;--hops:${Math.max(1, Math.abs(play.v))};--stay:${CHT.stay}ms;--catch:${CHT.catch}ms;--trap:${CHT.trap}ms` : '';
