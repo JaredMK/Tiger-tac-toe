@@ -224,3 +224,4 @@ Until the next iOS build is submitted, add every staged behavior change to this 
 - Free Premium callout on the main menu, on a first visit too, for a player with no account (tap: sign up); the offer's date is January 1 everywhere it is named. Client, no native change (arrives as a live update). Test: item `free-premium-menu-callout`.
 - Stop Watch: the time shows in the very moment it is stopped (it took about half a second), and the button on top of the watch presses in and springs back. View and timing only. Client, no native change (arrives as a live update). Admin only. Test: item `stopwatch-instant-stop`.
 - Admin's Schedule & votes page lists who voted for each game by name, this week and last week. Admin page and database rules only, no app change. Test: item `admin-who-voted`.
+- Fruit Merge: staging's saved Kinds handed out goes back to 3 (it was 1). A setting only, no client change. Admin only. Test: item `fruit-merge-three-kinds`.
