@@ -192,7 +192,7 @@ test('roads: the square ends at once when the other player could not even tie wi
   const c2 = new Array(n).fill('B'); for (const k of path) c2[k] = 'X';
   let opened = 0; for (let k = 0; k < n && opened < 14; k++) if (c2[k] === 'B') { c2[k] = null; opened++; }
   const m2 = mk(c2); const r2 = E.applyMove(m2, 'O', c2.indexOf(null), E.makeRng('rd-b'));
-  const open2 = m2.segs.filter(c => c === null).length, k2 = R.roadPlacements(open2, 'O', 'X', 1);
+  const open2 = m2.segs.filter(c => c === null).length, k2 = R.roadPlacements(open2, 'O', 'O', 1, true);
   assert.equal(r2.outcome === 'win' && r2.note === 'decided', R.roadReach(m2.segs, 'O', k2) < E.roadLongest(m2.segs, 'X').len, 'decided exactly when O cannot tie with the placements it has left');
 });
 
@@ -245,4 +245,29 @@ test('roads: never decided while the side behind can still tie in the best case 
       p = p === 'X' ? 'O' : 'X';
     }
   }
+});
+
+// December 2026 (the mini-game audit's roads-01): turns alternate on the main board, not in this square, so the side
+// behind may get every placement left here. The early end must not rule out a road they could still build alone.
+test('roads: the early end allows for the side behind placing every line left (the leader may never come back)', () => {
+  assert.equal(R.roadPlacements(4, 'O', 'O', 1, true), 2, '4 open, O alone: O, a block, O, a block');
+  assert.equal(R.roadPlacements(5, 'O', 'O', 1, true), 3);
+  assert.equal(R.roadPlacements(6, 'O', 'O', 0, true), 6, 'no blocks: every line');
+  let checked = 0;
+  for (let g = 0; g < 300; g++) {
+    const rng = E.makeRng('rd-alone' + g), m = E.newMini('roads', rng);
+    let p = 'X';
+    for (let k = 0; k < 60; k++) {
+      const mv = E.randomLegalMove(m, p, rng), before = m.segs.slice(), r = E.applyMove(m, p, mv, rng);
+      if (r.outcome === 'win' && r.note === 'decided') {
+        const l = r.winner === 'X' ? 'O' : 'X', open = m.segs.filter(c => c === null).length, nb = (m.tune && m.tune.blocks != null) ? m.tune.blocks : 1;
+        assert.ok(R.roadReach(m.segs, l, R.roadPlacements(open, l, l, nb, true)) < E.roadLongest(m.segs, r.winner).len, 'the loser could not tie even placing every line left');
+        checked++;
+      }
+      if (r.outcome !== 'continue') break;
+      if (rng() < 0.5) p = p === 'X' ? 'O' : 'X';                              // (the same player often moves twice running)
+      void before;
+    }
+  }
+  assert.ok(checked > 20, 'early ends seen: ' + checked);
 });

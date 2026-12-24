@@ -46,7 +46,8 @@ function freeCells(c, taken) { const out = []; for (let r = 1; r <= c.lanes; r++
 // player's (the squares a hopper may never enter): a road dealt or refilled is always one that can be crossed.
 export function rhOpen(lanes, toks, p) {
   const W = RH.cols, H = lanes + 2, seen = new Set(['3,0']), todo = [[3, 0]], shut = (x, y) => toks.some(t => t[0] === y && t[1] === x && t[2] !== p);
-  while (todo.length) { const [x, y] = todo.shift(); for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if (nx < 0 || nx >= W || ny < 0 || ny >= H || seen.has(k) || shut(nx, ny)) continue; seen.add(k); todo.push([nx, ny]); } }
+  while (todo.length) { const [x, y] = todo.shift(); if (y === H - 1) continue;   /* the far kerb ends the crossing: never a way back into the lanes */
+    for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if (nx < 0 || nx >= W || ny < 0 || ny >= H || seen.has(k) || shut(nx, ny)) continue; seen.add(k); todo.push([nx, ny]); } }
   return toks.every(t => t[2] !== p || seen.has(t[1] + ',' + t[0])) && Array.from({ length: W }, (_, x) => x).some(x => seen.has(x + ',' + (H - 1)));
 }
 export function create(type, rng) {
@@ -58,6 +59,7 @@ export function create(type, rng) {
     for (let k = 0; k < own + opp; k++) { const free = freeCells({ lanes }, cells); if (!free.length) break; cells.push(free[randInt(r, free.length)]); }
     for (const p of ['X', 'O']) mini.tok[p] = cells.map((cell, k) => [cell[0], cell[1], k < own ? p : other(p)]);
     if (rhOpen(lanes, mini.tok.X, 'X')) break;
+    if (tries === 39) for (const p of ['X', 'O']) mini.tok[p] = mini.tok[p].filter(t => t[2] === p);   // (never found: the road goes without the other player's tokens)
   }   // the same squares on both roads: the first for the road's own player, the rest the other player's
   return mini;
 }
@@ -172,7 +174,8 @@ function rhDist(sim, goals) {
   const W = RH.cols, H = sim.c.lanes + 2, dist = Array(W * H).fill(999), todo = [];
   const shut = (x, y) => sim.tok.some(t => t[0] === y && t[1] === x && t[2] !== sim.p);
   for (const [x, y] of goals) { dist[y * W + x] = 0; todo.push([x, y]); }
-  while (todo.length) { const [x, y] = todo.shift(); for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (nx < 0 || nx >= W || ny < 0 || ny >= H || shut(nx, ny) || dist[ny * W + nx] <= dist[y * W + x] + 1) continue; dist[ny * W + nx] = dist[y * W + x] + 1; todo.push([nx, ny]); } }
+  while (todo.length) { const [x, y] = todo.shift(); if (y === H - 1) continue;   /* the far kerb ends the crossing: never a way back into the lanes */
+    for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (nx < 0 || nx >= W || ny < 0 || ny >= H || shut(nx, ny) || dist[ny * W + nx] <= dist[y * W + x] + 1) continue; dist[ny * W + nx] = dist[y * W + x] + 1; todo.push([nx, ny]); } }
   return dist;
 }
 // The hop to make now (0-3), or null to wait: the first of the quickest way to a square `dist` calls 0, planned

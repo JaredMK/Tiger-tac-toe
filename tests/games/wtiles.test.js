@@ -152,8 +152,12 @@ test('wtiles: a stuck board (four swaps in a row, two each) ends the square for 
   for (const p of ['X', 'O', 'X']) { r = E.applyMove(m, p, 'swap', E.makeRng('s' + p + m.swaps)); assert.equal(r.outcome, 'continue'); }
   r = E.applyMove(m, 'O', 'swap', E.makeRng('s4'));
   assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'X', 'stuck']);
-  const d = laid(empty(), 'QQQQQQQ'); d.score = { X: 5, O: 5 }; d.swaps = 3;
+  const d = laid(empty(), 'QQQQQQQ'); d.score = { X: 5, O: 5 }; d.swaps = 3; d.sw = { X: 1, O: 2 };
   assert.deepEqual([E.applyMove(d, 'X', 'swap', E.makeRng('d')).outcome], ['draw']);
+  // December 2026: one player's swaps alone never end it (a leader could swap four times and take the square)
+  const a = laid(empty(), 'QQQQQQQ'); a.score = { X: 12, O: 9 };
+  for (let k = 0; k < 8; k++) assert.equal(E.applyMove(a, 'X', 'swap', E.makeRng('a' + k)).outcome, 'continue');
+  assert.deepEqual(E.publicMini(a).sw, { X: 8, O: 0 });
 });
 
 test('wtiles 11x11 (December 2026): the default board, its premium squares the same from every side, the first word through its centre, a word across the old 7x7 edge', () => {

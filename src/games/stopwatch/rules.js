@@ -20,7 +20,7 @@ export const STW = { late: 3000, show: 1800, beat: 450 };   // ms: how long past
 export function stwCfg(mini) {
   const t = tune(mini), lo = Math.min(t.tMin, t.tMax), hi = Math.max(t.tMin, t.tMax);
   const b1 = Math.min(t.b1, t.b2, t.b3), b3 = Math.max(t.b1, t.b2, t.b3), b2 = Math.min(Math.max(t.b2, b1), b3);
-  return { goal: t.goal, even: t.even !== 'off', perfect: t.perfect !== 'off', lo, hi, fade: t.fade, b: [b1, b2, b3], p: [t.p1, t.p2, t.p3], ai: { easy: t.aiErrEasy, normal: t.aiErr, hard: t.aiErrHard } };
+  return { goal: t.goal, even: t.even !== 'off', perfect: t.perfect !== 'off', lo, hi, fade: t.fade, b: [b1, b2, b3], p: t.p1 > 0 || t.p2 > 0 || t.p3 > 0 ? [t.p1, t.p2, t.p3] : [1, 0, 0]   /* (never a square nobody can score in: the nearest band is worth a point at least) */, ai: { easy: t.aiErrEasy, normal: t.aiErr, hard: t.aiErrHard } };
 }
 export function create(type, rng) { return { type, seed: randInt(needRng(rng), 1e9), pts: { X: 0, O: 0 }, n: { X: 0, O: 0 }, final: null, last: null }; }
 // The target (whole seconds) of p's attempt n (default: the next).

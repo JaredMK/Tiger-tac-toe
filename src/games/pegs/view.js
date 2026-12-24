@@ -60,7 +60,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     return off ? `<button class="pjbar ${p} way" data-act="move" ${mv({ k: off.k, to: off.to })} aria-label="Jump home">${toks}</button>` : `<div class="pjbar ${p}" role="img" aria-label="${p}: ${mini.home[p]} of ${n} home">${toks}</div>`;
   };
   const say = s ? (s.home ? ['Home!', 'ok'] : s.jump ? ['Jump!', 'ok'] : null) : null, hopping = live && mini.hop && mini.hop.by === turn;
-  const line = say ? `<p ${lateAt('pjline ' + say[1], T)} role="status">${say[0]}</p>` : hopping ? `<p class="pjline"><button class="btn pjstop" data-act="move" ${mv('stop')}>End turn</button></p>` : '<p class="pjline"></p>';
+  const line = say ? `<p ${lateAt('pjline ' + say[1], T)} role="status">${say[0]}</p>` : hopping ? `<p class="pjline"><button class="btn pjstop" data-act="move" ${mv('stop')}>End turn</button></p>` : live && !all.length ? `<p class="pjline"><button class="btn pjstop" data-act="move" ${mv('pass')}>No move: pass</button></p>` : '<p class="pjline"></p>';   // (blocked, which is rare: the one move is a pass, and it needs a button)
   return `<div class="g-pj pc-${s ? a.by : turn}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="pjbox">${bar('X')}<div class="pjgrid" style="--rows:${R};--cols:${C}">${grid}</div>${bar('O')}</div>${line}</div>`;
 }
 export function heldSub(mini, turn, f, a) { return f ? '' : `<b class="${turn}">${N(turn)}</b> may jump again`; }

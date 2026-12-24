@@ -152,7 +152,7 @@ export function pongProject(G, x, y, z = 0) { const s = G.s(y); return { X: G.cx
 // Returns { aim, power } (the move), or null for a swipe that is not a throw (too short, or sideways).
 export function pongFlick(G, dx, dy, v, t) {
   if (!(dy >= 14) || Math.abs(dx) > dy * 1.8) return null;
-  const gain = t && t.angleGain != null ? t.angleGain : 1, lo = t && t.flickMin != null ? t.flickMin : 0.4, hi = t && t.flickMax != null ? t.flickMax : 1.7;
+  const gain = t && t.angleGain != null ? t.angleGain : 1, lo = t && t.flickMin != null ? t.flickMin : 0.4, hi0 = t && t.flickMax != null ? t.flickMax : 1.7, hi = hi0 > lo ? hi0 : lo + 1.3;   /* (a top speed set at or under the softest: the usual spread above it) */
   const power = Math.max(0, Math.min(1, (v - lo) / Math.max(0.05, hi - lo)));
   const d = pongDist(power), want = Math.atan2(dx * gain, dy), [hx, hy, hz] = PONG.hand, Hs = pongProject(G, hx, hy, hz);
   const screenAngle = th => { const P = pongProject(G, Math.sin(th) * d, Math.cos(th) * d, 0); return Math.atan2(P.X - Hs.X, Hs.Y - P.Y); };   // (the throw's distance is from the table's origin, as the rules reckon it)

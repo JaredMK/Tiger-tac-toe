@@ -65,7 +65,7 @@ test('dominoes: placing: the first tile starts the line (and the opener draws on
   assert.equal(m.played.X, 3); assert.equal(m.played.O, 2);
 });
 
-test('dominoes: drawing: with nothing that fits, tiles come off the boneyard until one does and the turn goes on (again); the boneyard running out first ends the turn as a pass; a pass alone only once it is empty', () => {
+test('dominoes: drawing: with nothing that fits, tiles come off the boneyard until one does and the turn goes on (again); a player stuck with the boneyard empty ends the square on the pips, so one player alone always finishes it', () => {
   const m = sq({ line: [[3, 4, 'X']], hands: { X: [id(0, 0), id(1, 1)], O: [id(2, 2), id(5, 5), id(6, 6)] }, pile: [id(4, 6), id(1, 2), id(5, 6)] });   // the pile is drawn from its end: 5-6, then 1-2, then 4-6
   assert.equal(E.applyMove(m, 'O', 'pass', lcg(1)).reason, 'draw', 'tiles in the boneyard: a draw, not a pass');
   assert.deepEqual(E.applyMove(m, 'O', 'draw', lcg(1)), { ok: true, outcome: 'continue', note: 'draw', again: true });
@@ -73,15 +73,15 @@ test('dominoes: drawing: with nothing that fits, tiles come off the boneyard unt
   assert.deepEqual(m.hands.O, [id(1, 2), id(2, 2), id(5, 5), id(4, 6), id(5, 6), id(6, 6)]);
   assert.equal(E.applyMove(m, 'O', 'draw', lcg(1)).reason, 'canplay');
   assert.equal(E.applyMove(m, 'O', { t: id(4, 6) }, lcg(1)).ok, true); assert.deepEqual(R.domEnds(m), [3, 6]);
-  // X: nothing fits, the boneyard empty: a pass (O can still play its 5-6 or 6-6: not blocked)
+  // X: nothing fits, the boneyard empty: stuck. The square ends there on the pips, though O could still play its 5-6
+  // or 6-6 (December 2026: a pass never waits for a player who may not come back): X holds 2 pips, O far more
   assert.equal(E.applyMove(m, 'X', 'draw', lcg(1)).reason, 'empty');
-  assert.deepEqual(E.applyMove(m, 'X', 'pass', lcg(1)), { ok: true, outcome: 'continue', note: 'pass' });
-  assert.deepEqual(m.last, { by: 'X', kind: 'pass', left: 2, pile: 0 });
-  // a draw that runs the boneyard dry without a fit ends the turn (no again), as a pass
+  assert.deepEqual(E.applyMove(m, 'X', 'pass', lcg(1)), { ok: true, outcome: 'win', winner: 'X', note: 'blocked' });
+  assert.equal(m.last.blocked, true); assert.equal(m.last.pips.X, 2);
+  // a draw that runs the boneyard dry without a fit ends the square the same way
   const m2 = sq({ line: [[3, 4, 'X']], hands: { X: [id(0, 0)], O: [id(2, 2), id(3, 5)] }, pile: [id(1, 1), id(0, 1)] });
   const r = E.applyMove(m2, 'X', 'draw', lcg(1));
-  assert.deepEqual(r, { ok: true, outcome: 'continue', note: 'pass' }); assert.deepEqual(m2.last, { by: 'X', kind: 'draw', drew: 2, fits: false, left: 3, pile: 0 });
-  assert.equal(E.randomLegalMove(m2, 'X', lcg(2)), 'pass'); assert.deepEqual(E.randomLegalMove(m2, 'O', lcg(2)), { t: id(3, 5), e: 'L' });
+  assert.deepEqual(r, { ok: true, outcome: 'win', winner: 'X', note: 'blocked' }); assert.equal(m2.last.fits, false); assert.deepEqual(m2.last.pips, { X: 3, O: 12 });
   assert.equal(E.randomLegalMove(sq({ hands: { X: [id(0, 0)], O: [] }, pile: [1] }), 'O', lcg(3)), 'draw');
 });
 

@@ -28,9 +28,9 @@ export function pmSlot(i, n) { const a = i * 2.39996, d = n <= 1 ? 0 : 10.5 * Ma
 const seqOf = m => { const out = []; for (const k of PM_KEYS) for (let i = 0; i < (m[k] || 0); i++) out.push(k); return out; };
 const counts = seq => { const m = { r: 0, y: 0, b: 0, k: 0, w: 0 }; for (const k of seq) m[k]++; return m; };
 let draft = null;                                                  // this phone's bowl being filled: { sq, p, n (the round), seq: [paints in the order squirted] }
-const draftOf = (sq, p, mini) => (draft && draft.sq === sq && draft.p === p && draft.n === mini.n[p] ? draft : null);
+const draftOf = (sq, p, mini) => (draft && draft.sq === sq && draft.p === p && draft.n === mini.n[p] && draft.seed === mini.seed ? draft : null);   // (the square's own seed: a bowl never carries into another match or a square dealt again)
 const live = () => { const sq = state.squares && state.squares[state.zoom], m = sq && sq.mini; return m && m.type === 'paintmix' && !sq.owner && !state.flash && !state.done && !blocked() && !paintWaits(m, state.turn) ? m : null; };
-function here() { const m = live(); if (!m) return null; let d = draftOf(state.zoom, state.turn, m); if (!d) d = draft = { sq: state.zoom, p: state.turn, n: m.n[state.turn], seq: [] }; return { m, d }; }
+function here() { const m = live(); if (!m) return null; let d = draftOf(state.zoom, state.turn, m); if (!d) d = draft = { sq: state.zoom, p: state.turn, n: m.n[state.turn], seed: m.seed, seq: [] }; return { m, d }; }
 function plop() {                                                  // the dollop just squirted pops in (from the tap itself, once: never from a redraw)
   const el = typeof document !== 'undefined' && document.querySelector && document.querySelector('.pmblob.nw');
   if (el && el.animate) el.animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 190, easing: 'ease-out' });
@@ -52,7 +52,8 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const mine = !view && !locked && !s && !d, dr = mine && !waits ? draftOf(state.zoom, turn, mini) : null;
   const seq = l ? seqOf(l.m) : dr ? dr.seq : [], n = seq.length, T = s ? paintTimes(s) : null;
   const target = l ? l.t : paintTarget(mini, turn).c, mixed = l ? l.c : paintMix(counts(seq));
-  const tal = p => ptsTally(p, o, c.target, mini.score[p], s && s.by === p ? s.from : null, T ? T.say : 0);
+  const raw = p => (mini.raw && mini.raw[p] != null ? Math.max(mini.raw[p], mini.score[p]) : mini.score[p]);   // (the true total, past the target too: an answer has to beat it; the bar stops at the target)
+  const tal = p => ptsTally(p, o, c.target, raw(p), s && s.by === p ? s.from : null, T ? T.say : 0);
   // the bowl: its rim and measure marks, the dollops (dropping in one by one while a move plays), the blended color
   const marks = Array.from({ length: c.squirts }, (_, i) => { const ang = Math.PI * (0.5 + (i - (c.squirts - 1) / 2) * 0.19), x = BOWL.x + Math.cos(ang) * 43, y = BOWL.y + Math.sin(ang) * 43; return `<circle class="pmmk${i < n ? ' on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3"${s && i < n ? ` style="--t:${i * PMT.drop}ms"` : ''}/>`; }).join('');
   const blobs = seq.map((k, i) => { const [x, y, r] = pmSlot(i, n); return `<circle class="pmblob${s ? ' late' : ''}${!l && i === n - 1 ? ' nw' : ''}${k === 'w' ? ' wh' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${c.preview && !l ? r * 0.55 : r}" fill="${rgb(PM_PAINT[k].c)}"${s ? ` style="--t:${i * PMT.drop}ms"` : ''}/>`; }).join('');

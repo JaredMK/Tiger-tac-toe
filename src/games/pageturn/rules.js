@@ -24,7 +24,7 @@ export const PT = { open: 650, beat: 450, show: 1800, gap: 380, rep: 7000, holds
 export function ptCfg(mini) {
   const t = tune(mini), pages = Math.max(100, Math.round(t.pages / 2) * 2);
   const b1 = Math.min(t.b1, t.b2, t.b3), b3 = Math.max(t.b1, t.b2, t.b3), b2 = Math.min(Math.max(t.b2, b1), b3);
-  return { pages, leaves: pages / 2, gap: Math.min(t.gap, pages / 3), goal: t.goal, even: t.even !== 'off', perfect: t.perfect !== 'off', b: [b1, b2, b3], p: [t.p1, t.p2, t.p3],
+  return { pages, leaves: pages / 2, gap: Math.min(t.gap, pages / 3), goal: t.goal, even: t.even !== 'off', perfect: t.perfect !== 'off', b: [b1, b2, b3], p: t.p1 > 0 || t.p2 > 0 || t.p3 > 0 ? [t.p1, t.p2, t.p3] : [1, 0, 0]   /* (never a square nobody can score in: the nearest band is worth a point at least) */,
     v0: t.v0, acc: t.acc, vmax: Math.max(t.v0, t.vmax), ai: { easy: t.aiErrEasy, normal: t.aiErr, hard: t.aiErrHard } };
 }
 export function create(type, rng) { return { type, seed: randInt(needRng(rng), 1e9), pts: { X: 0, O: 0 }, n: { X: 0, O: 0 }, final: null, last: null }; }

@@ -148,9 +148,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const target = on ? live.target : other ? other.target : rest ? rest.target : stwTarget(mini, by);
   const reveal = other ? stwRunMs(other) + STW.beat : null;
   const tal = p => {
-    if (on && live.p === p) { const add = live.shown ? stwPts(live.c, stwBand(live.c, stwOff(live.target, live.stop))) : 0; return ptsTally(p, { view, turn }, c.goal, Math.min(c.goal, mini.pts[p] + add), add ? Math.min(c.goal, mini.pts[p]) : null, 0); }
-    if (other && other.by === p) return ptsTally(p, { view, turn }, c.goal, Math.min(c.goal, other.to), Math.min(c.goal, other.from), reveal);
-    return ptsTally(p, { view, turn }, c.goal, Math.min(c.goal, mini.pts[p]));
+    if (on && live.p === p) { const add = live.shown ? stwPts(live.c, stwBand(live.c, stwOff(live.target, live.stop))) : 0; return ptsTally(p, { view, turn }, c.goal, mini.pts[p] + add, add ? mini.pts[p] : null, 0); }   // (the true total, past the goal too: an answer has to beat it; the bar stops at the goal)
+    if (other && other.by === p) return ptsTally(p, { view, turn }, c.goal, other.to, other.from, reveal);
+    return ptsTally(p, { view, turn }, c.goal, mini.pts[p]);
   };
   // the watch's look now (the live loop and someone else's replay repaint it frame by frame)
   let fc = '', read = 0;

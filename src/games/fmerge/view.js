@@ -110,7 +110,7 @@ const go = stage('canvas.fmcv', (c, W, H, now) => {
 function hook() {
   if (hooked || !app || typeof app.addEventListener !== 'function') return;
   hooked = true;
-  const live = () => { const sq = state.squares && state.squares[state.zoom], mini = sq && sq.mini; return state.screen === 'mini' && mini && mini.type === 'fmerge' && src && src.mine && !pend && !state.flash && !state.done && !blocked() ? mini : null; };
+  const live = () => { if (pend && performance.now() - pend.t0 > 6000) pend = null; const sq = state.squares && state.squares[state.zoom], mini = sq && sq.mini; return state.screen === 'mini' && mini && mini.type === 'fmerge' && src && src.mine && !pend && !state.flash && !state.done && !blocked() ? mini : null; };
   const xOf = e => {
     const cv = app.querySelector('canvas.fmcv'); if (!cv || !src) return aim;
     const b = cv.getBoundingClientRect(), G = fmGeom(src.cfg.w), r = FM.R[src.held] || FM.R[0], jx = (e.clientX - b.left) / Math.max(1, b.width) * G.vw - G.x0;
@@ -135,7 +135,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   hook();
   const cfg = fmCfg(mini), s = a && a.fm ? a.fm : null, o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
   const by = s ? a.by : rest ? rest.by : turn, mine = !view && !locked && !s && !d, over = !!(sq && sq.owner) || mini.score.X >= cfg.goal || mini.score.O >= cfg.goal;
-  if (pend && (s || pend.sq !== state.zoom || state.screen !== 'mini')) pend = null;
+  if (pend && (s || pend.sq !== state.zoom || state.screen !== 'mini' || performance.now() - pend.t0 > 6000)) pend = null;   // (a drop the server never took, refused or lost, lets go after 6 s: it once blocked every retry)
   const rp = s ? replayOf(s) : null, first = rp ? rp.events.find(e => e.kind === 'merge') : null, t1 = s ? (first ? first.t : s.ms) : null, nth = fmDrops(mini);
   const tal = p => ptsTally(p, o, cfg.goal, mini.score[p], s && a.by === p ? s.before : null, t1);
   const line = s ? `<p ${lateAt(`fmline ${s.pts > 0 ? 'ok ' + a.by : 'no'}`, t1)} role="status">${words(s)}</p>` : `<p class="fmline${l ? (l.pts > 0 ? ' ok ' + l.by : ' no') : ''}">${l ? words(l) : ''}</p>`;

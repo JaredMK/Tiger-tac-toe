@@ -97,9 +97,10 @@ export function roadReach(segs, p, k, need) {
 }
 // How many placements p still has, the other player `next` on the move: the open lines taken in turn, one line and then
 // `nb` blocks a move (fewer once none are left), so every placement also costs the open lines the blocks take.
-export function roadPlacements(open, p, next, nb) {
+// `alone`: the most p could ever place here, every placement left being theirs (the other player never coming back).
+export function roadPlacements(open, p, next, nb, alone) {
   let n = 0, e = open, t = next;
-  while (e > 0) { if (t === p) n++; e -= 1; e -= Math.min(nb, e); t = other(t); }
+  while (e > 0) { if (t === p) n++; e -= 1; e -= Math.min(nb, e); if (!alone) t = other(t); }
   return n;
 }
 // The computer: lengthen its own longest road, and take the line that would lengthen the other player's most.
@@ -133,7 +134,7 @@ export function apply(mini, p, m, rng, idx) {   // a line; then a random open li
     for (const w of ['X', 'O']) {
       const l = other(w);
       if (len[w] <= len[l]) continue;
-      const k = roadPlacements(open, l, other(p), nb);            // (December 2026: every placement of theirs is one line, and every move also blocks `nb`)
+      const k = roadPlacements(open, l, l, nb, true);             // (every placement of theirs is one line, and every move also blocks `nb`; the best case is every placement left being theirs: turns alternate on the board, not in this square, so the side ahead may never play here again)
       if (roadReach(mini.segs, l, k, len[w]) < len[w]) return { ok: true, outcome: 'win', note: 'decided', winner: w, counts: { X: len.X, O: len.O } };
     }
     return { ok: true, outcome: 'continue', note: 'road' };

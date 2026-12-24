@@ -19,7 +19,7 @@ export const shutN = mini => (Array.isArray(mini.up && mini.up.X) ? mini.up.X.le
 // The open tiles of a box (their numbers), and what they add up to.
 export const shutOpen = up => up.reduce((a, u, k) => (u ? a.concat(k + 1) : a), []);
 export const shutLeft = up => shutOpen(up).reduce((a, b) => a + b, 0);
-export const shutDice = (up, cfg) => (shutLeft(up) <= cfg.oneDie ? 1 : 2);   // how many dice the next roll takes
+export const shutDice = (up, cfg) => { const open = shutOpen(up), left = shutLeft(up); return left <= 1 ? 1 : open.length && open[0] > 6 ? 2 : left <= cfg.oneDie ? 1 : 2; };   // (a lone 1 needs one die and tiles all over 6 need two, whatever the setting: a box can always be shut)   // how many dice the next roll takes
 // Every set of open tiles adding up to `total`, each as a sorted list of numbers.
 export function shutWays(up, total) {
   const open = shutOpen(up), out = [];

@@ -10,7 +10,7 @@ import { tuneLive } from '../../core/tune.js';
 // already, passes. A random starter tile is on the table from the deal (December 2026: it replaced the opener's draw, so
 // neither side starts the line and no tempo needs giving back; a square dealt before, with an empty line and `openDraw`,
 // plays on under its old rule). The first hand emptied wins the square ('out'); the game blocked (neither can play,
-// the boneyard empty) goes to the fewer pips in hand ('blocked'); equal pips are a draw (the square resets, note 'tie').
+// the boneyard empty, or the mover has to pass with it empty: December 2026, so one player alone always ends it) goes to the fewer pips in hand ('blocked'); equal pips are a draw (the square resets, note 'tie').
 // The line is kept as placed: line[k] = [a, b, by], a the value facing the left end, b the right, by who laid it; `left`
 // counts the tiles placed on the left end (the view's snake keeps the first tile in place and grows both ways from it).
 // Hands: HANDS_PUBLIC says whether both hands ride in the public view (the state both phones hold) or stay with the
@@ -95,13 +95,13 @@ export function apply(mini, p, m, rng, idx) {
       while (mini.pile.length && !fits) { const k = mini.pile.pop(); drew.push(k); hand.push(k); fits = domFits(mini, k).length > 0; }   // tiles come one by one until one fits, or the boneyard is empty
       hand.sort((a, b) => a - b);
       mini.last = { by: p, kind: 'draw', drew: drew.length, fits, left: hand.length, pile: mini.pile.length };
-      const end = blocked(mini, p);
+      const end = blocked(mini, p, !fits);                                      // (the boneyard ran out with nothing that fits: the mover is stuck, and the square ends on the pips)
       if (end) return end;
       return fits ? { ok: true, outcome: 'continue', note: 'draw', again: true } : { ok: true, outcome: 'continue', note: 'pass' };   // a tile fits: the turn goes on and it is played; the boneyard ran out first: the turn ends as a pass
     }
     if (pileN > 0) return { ok: false, reason: 'draw' };                        // (tiles in the boneyard: a draw, not a pass)
     mini.last = { by: p, kind: 'pass', left: hand.length, pile: 0 };
-    return blocked(mini, p) || { ok: true, outcome: 'continue', note: 'pass' };
+    return blocked(mini, p, true) || { ok: true, outcome: 'continue', note: 'pass' };
   }
   const mv = parseMove(mini, m);
   if (!mv) return { ok: false, reason: 'bad' };
@@ -131,9 +131,12 @@ export function apply(mini, p, m, rng, idx) {
   if (!hand.length) return { ok: true, outcome: 'win', note: 'out' };
   return blocked(mini, p) || { ok: true, outcome: 'continue', note: 'play' };
 }
-// The game blocked: the boneyard empty and neither side able to play. Fewer pips in hand takes the square; level, a draw.
-function blocked(mini, p) {
-  if (domPile(mini) > 0 || domCanPlay(mini, 'X') || domCanPlay(mini, 'O')) return null;
+// The game blocked: the boneyard empty and neither side able to play, or (`stuck`, December 2026) the mover has just
+// had to pass with it empty: a pass never waits for the other player, who may not come back to this square, so the
+// square ends there. Fewer pips in hand takes the square; level, a draw.
+function blocked(mini, p, stuck) {
+  if (domPile(mini) > 0) return null;
+  if (stuck ? domCanPlay(mini, p) : (domCanPlay(mini, 'X') || domCanPlay(mini, 'O'))) return null;
   const pips = { X: handPips(mini, 'X'), O: handPips(mini, 'O') };
   mini.last = Object.assign(mini.last || { by: p }, { blocked: true, pips });
   if (pips.X === pips.O) return { ok: true, outcome: 'draw', note: 'tie' };

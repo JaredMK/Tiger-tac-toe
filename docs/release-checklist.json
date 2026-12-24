@@ -2835,6 +2835,97 @@
             "Judge the feel: is a flick easy to control, is the softest toss too long, are the holes too easy or too hard."
           ],
           "who": "you"
+        },
+        {
+          "id": "unreleased-dominoes-stuck-ends",
+          "title": "Dominoes: stuck with the pile empty ends the game on pips",
+          "steps": [
+            "With the pile empty and no tile that fits, the button reads Count and the square ends: fewest pips in hand wins.",
+            "A player whose opponent never plays there always finishes the square."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and 200 squares played by one player alone: every one ended."
+          }
+        },
+        {
+          "id": "unreleased-roads-early-end",
+          "title": "Roads: the early end no longer assumes the other player takes turns there",
+          "steps": [
+            "A square is only called early when the side behind could not tie even by placing every line left."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, with the earlier audit's case added."
+          }
+        },
+        {
+          "id": "unreleased-wtiles-lone-swaps",
+          "title": "Word Tiles: one player's swaps alone never end the square",
+          "steps": [
+            "The square ends as stuck only when both players have swapped twice with no word between."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests: eight swaps in a row by one player change nothing."
+          }
+        },
+        {
+          "id": "unreleased-roadhop-open-road",
+          "title": "Road Hop: every road dealt has a way to each of your tokens and to the far side",
+          "steps": [
+            "The far kerb no longer counts as a way back into the lanes."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "20,000 deals checked, and automatic tests."
+          }
+        },
+        {
+          "id": "unreleased-shark-frenzy-draw-replay",
+          "title": "Shark Snack and Fish Frenzy: a level answering round replays the round that was played",
+          "steps": [],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Same fix as Hippo Gobble's; automatic tests pass. Not watched on a phone."
+          }
+        },
+        {
+          "id": "unreleased-paintmix-stopwatch-tallies",
+          "title": "Paint Mix and Stop Watch: the score shows past the target, and a bowl never carries into another match",
+          "steps": [
+            "On an answering turn the leader's real total shows (for example 9/7), the bar stopping at the target.",
+            "Squirts left in the bowl are gone in a new match."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Automatic tests pass. The display was not looked at on a phone."
+          }
+        },
+        {
+          "id": "unreleased-small-guards",
+          "title": "Small guards: Peg Jump pass button, Fruit Merge retry, Shut the Box dice, Cup Pong flick speeds, Stop Watch and Page Turner zero points",
+          "steps": [
+            "Each only matters in a rare position or an unusual admin setting."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests pass."
+          }
         }
       ]
     },

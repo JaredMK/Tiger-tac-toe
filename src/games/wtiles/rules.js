@@ -210,7 +210,8 @@ export function apply(mini, p, m, rng, idx) {
     mini.plays[p] += 1;
     mini.swaps = (mini.swaps || 0) + 1;
     mini.last = { by: p, kind: 'swap', from, to: from, swaps: mini.swaps };
-    if (mini.swaps >= WT.stall) {                                 // the board stuck (two swaps each in a row): the higher score takes it, level a draw
+    const sw = mini.sw = mini.sw || { X: 0, O: 0 }; sw[p] = (sw[p] || 0) + 1;
+    if (sw.X >= WT.stall / 2 && sw.O >= WT.stall / 2) {           // the board stuck: BOTH have swapped twice since the last word (December 2026: never one player's four swaps alone, which let a leader end the square by swapping): the higher score takes it, level a draw
       const q = p === 'X' ? 'O' : 'X', a = mini.score[p], b = mini.score[q];
       mini.last.stuck = true;
       if (a === b) return { ok: true, outcome: 'draw', note: 'tie' };
@@ -222,7 +223,7 @@ export function apply(mini, p, m, rng, idx) {
   if (!ch.ok) return { ok: false, reason: ch.reason === 'word' ? 'word' : 'bad' };
   for (const [c, l] of m) { board[c] = l; mini.own[c] = p; rack.splice(rack.indexOf(l), 1); }
   draw(mini, p, rng);
-  mini.score[p] = from + ch.score; mini.plays[p] += 1; mini.swaps = 0;
+  mini.score[p] = from + ch.score; mini.plays[p] += 1; mini.swaps = 0; mini.sw = { X: 0, O: 0 };
   mini.last = { by: p, kind: 'word', t: m.map(([c, l]) => [c, l]), words: ch.words.map(x => ({ w: x.w, s: x.s })), all: ch.all, pts: ch.score, from, to: mini.score[p] };
   if (mini.score[p] >= cfg.target) return { ok: true, outcome: 'win', note: 'word' };
   if (goAgain(mini)) return { ok: true, outcome: 'continue', note: 'word', again: true };   // ("Go again on success" on: another word)
@@ -237,7 +238,7 @@ export function sideMerge(mini, p, part) { if (part && Array.isArray(part.rack))
 // What the board may show (and the computer for `forSide` may know): the board, whose tiles, the scores, the bag's
 // count, and forSide's own rack alone.
 export function publicView(mini, forSide) {
-  const v = { type: 'wtiles', v: mini.v, board: mini.board.slice(), own: (mini.own || []).slice(), rack: {}, bagN: mini.bagN, swaps: mini.swaps || 0, score: { X: mini.score.X, O: mini.score.O }, plays: { X: mini.plays.X, O: mini.plays.O }, last: mini.last ? JSON.parse(JSON.stringify(mini.last)) : null };
+  const v = { type: 'wtiles', v: mini.v, board: mini.board.slice(), own: (mini.own || []).slice(), rack: {}, bagN: mini.bagN, swaps: mini.swaps || 0, sw: { X: (mini.sw && mini.sw.X) || 0, O: (mini.sw && mini.sw.O) || 0 }, score: { X: mini.score.X, O: mini.score.O }, plays: { X: mini.plays.X, O: mini.plays.O }, last: mini.last ? JSON.parse(JSON.stringify(mini.last)) : null };
   if (forSide && mini.rack && Array.isArray(mini.rack[forSide])) v.rack[forSide] = mini.rack[forSide].slice();
   return v;
 }

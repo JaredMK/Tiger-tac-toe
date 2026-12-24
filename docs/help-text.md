@@ -73,7 +73,7 @@ Walkthrough 3: Fill your bucket first to win.
 
 ## Backgammon Lite [bglite]
 Category: More luck
-Play: Your 3 pieces start on your first point. Roll two dice. Each die moves a piece that many points; a double moves four times. Land on a lone enemy piece to knock it onto the bar. A piece on the bar must come back in before any other piece moves: it enters on the point the die shows, counted from its own start, unless two or more enemy pieces hold that point. No way in? The turn ends. Two of your pieces on a point block it. Once all your pieces are in your home zone, the last {home} points, any roll that takes it past the last point bears a piece off.{goAgain}
+Play: Roll two dice. Each die moves one of your 3 pieces that many points; a double moves four times. Land on a lone enemy piece to send it to the bar: it has to come back in before any other piece of that side moves. Two of your pieces on a point block it. Once all your pieces are in the last {home} points, a roll past the end takes a piece off.{goAgain}
 Win: Move all 3 of your pieces off first.
 Lineup card: Race three pieces round the track by dice, knocking lone ones off. Bear all three off first.
 Walkthrough 1: Tap Roll, then a piece, then where it goes.
@@ -342,8 +342,8 @@ Walkthrough 3: Lock more than half of the regions to win.
 
 ## Dominoes [dominoes]
 Category: More brain
-Play: A random tile starts the line. Put down a tile that matches either end of it. Nothing fits? Draw one from the pile, or pass when it is empty.
-Win: Empty your hand first. If the game blocks, the fewest pips in hand wins.
+Play: A random tile starts the line. Put down a tile that matches either end of it. Nothing fits? Draw from the pile until one does.
+Win: Empty your hand first. Stuck with the pile empty? The game ends and the fewest pips in hand wins.
 Lineup card: Match a tile to either end of the line, or draw. Empty your hand first to win.
 Walkthrough 1: Tap a tile, then the matching end of the line.
 Walkthrough 2: Nothing fits? Draw.
@@ -1415,7 +1415,7 @@ Walkthrough 2: A tie is a war: flip again for more. Win your rounds first.
 ## Word Tiles [wtiles]
 Category: More brain
 Play: Make one word from your tiles on the shared board, in a row or a column. The first goes through the centre; every other word joins the tiles already there. Tinted squares count extra. No word? Swap your tiles.{goAgain}
-Win: First to {target} points. If neither of you can play (two swaps each in a row), the higher score wins.
+Win: First to {target} points. If you both swap twice with no word between, the higher score wins.
 List dl: Double letter: that tile counts twice.
 List tl: Triple letter: that tile counts three times.
 List dw: Double word: the whole word counts twice.

@@ -36,5 +36,5 @@ export function best(pm, me, rng, style, ctx) {
     q = bestQ;
   } else target = PONG.cups[up[randInt(rng, up.length)]];
   const a = pongAimXY(target[0], target[1]);
-  return { move: { aim: Math.max(-1, Math.min(1, a.aim + gauss(rng) * eAim)), power: Math.max(0, Math.min(1, a.power + gauss(rng) * ePower)) }, q };
+  return { move: { aim: Math.max(-1, Math.min(1, a.aim + gauss(rng) * eAim)), power: Math.max(0, Math.min(1, a.power + gauss(rng) * ePower)) }, q: up.length === 1 ? q : goAgain(pm) ? Math.pow(q, up.length) : 0 };   // (q is the chance this turn takes the SQUARE: one throw sinks one cup)
 }

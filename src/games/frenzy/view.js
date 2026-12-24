@@ -244,8 +244,8 @@ function scene(c, W, H, P, sim, frac, v, now, rest) {
 // Someone else's round, ready to play from its inputs.
 function repOf(f) {
   if (reps.has(f)) return reps.get(f);
-  const sq = shownSq(f.square), b = f.ff; let rep = null;
-  if (sq && b && !b.auto && b.steps > 0) { const raw = frenzyRaw(b), ms = frenzyMs(b); rep = Object.assign(notes(), { p: b.by, mini0: frenzyBefore(sq.mini, b), log: frenzyUnlog(b.log, b.steps) || [], steps: b.steps, ms, speed: ms > 0 ? raw / ms : 1, end: b.end, sim: null, k: 0 }); }
+  const sq = shownSq(f.square), was = f.drawn || (sq && sq.mini), b = f.ff; let rep = null;   // (a level answer has reset the square by now: the round was played in the flash's)
+  if (was && was.type === 'frenzy' && b && !b.auto && b.steps > 0) { const raw = frenzyRaw(b), ms = frenzyMs(b); rep = Object.assign(notes(), { p: b.by, mini0: frenzyBefore(was, b), log: frenzyUnlog(b.log, b.steps) || [], steps: b.steps, ms, speed: ms > 0 ? raw / ms : 1, end: b.end, sim: null, k: 0 }); }
   reps.set(f, rep); return rep;
 }
 function repTo(rep, T, now) {                                       // the replay stepped on to T seconds into the round
