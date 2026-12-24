@@ -36,7 +36,7 @@ test('battle controls fit phones and garbage visibly rises before the top-out re
   const before=await col();await p.tap('[data-act="bd-left"]');assert.ok(await col()<=before);await p.tap('[data-act="bd-right"]');assert.equal(await col(),before);
   await p.tap('[data-act="bd-drop"]');await p.waitForFunction(()=>window.state.squares[4].mini.k.X===1&&!window.state.flash);
   assert.equal(await p.locator('[data-act="bd-hold"]').isEnabled(),true);
-  assert.match(await p.locator('.bdnx').textContent(),/2 left/);assert.equal(await p.locator('[data-act="bd-end"]').isEnabled(),true);
+  assert.match(await p.locator('.bdnx').textContent(),/2 left/);assert.equal(await p.locator('[data-act="bd-end"]').count(),0,'no End turn: every piece is dropped');
   const pocket=await p.evaluate(()=>{const m=window.state.squares[4].mini;return {current:m.current.X,held:m.held.X}});
   await p.tap('[data-act="bd-hold"]');await p.waitForSelector('.bdpocket.swapped');
   assert.match(await p.locator('.bdline').textContent(),/Pieces swapped/);
@@ -50,7 +50,10 @@ test('battle controls fit phones and garbage visibly rises before the top-out re
   assert.match(hints.on.line,/Clears 1 row, sends 2 junk!/);assert.equal(hints.on.full,1);assert.equal(hints.on.soon,'2');assert.match(hints.on.next,/2 left/);
   assert.equal(hints.off.line,'');assert.equal(hints.off.full,0);assert.equal(hints.off.soon,'');assert.match(hints.off.next,/Last\s*piece/);
   assert.ok(hints.clear>=3.5,'the outline stands clear of the floor');assert.ok(hints.floor,'its bottom side is drawn');
-  await p.tap('[data-act="bd-end"]');await p.waitForFunction(()=>window.state.turn==='O'&&!window.state.squares[4].mini.run&&!window.state.flash);
+  // Still held to the square with pieces left; the two still owed (the hold used up none) end the turn.
+  await p.tap('[data-act="bd-drop"]');await p.waitForFunction(()=>window.state.squares[4].mini.k.X===2&&!window.state.flash);
+  assert.deepEqual(await p.evaluate(()=>{const m=window.state.squares[4].mini;return [window.state.turn,m.run.by,m.run.left]}),['X','X',1]);
+  await p.tap('[data-act="bd-drop"]');await p.waitForFunction(()=>window.state.turn==='O'&&!window.state.squares[4].mini.run&&!window.state.flash);
   // Replay a recorded attack while the engine also holds a completed result.
   await p.evaluate(async()=>{const s=window.state;s.screen='mini';s.zoom=4;s.turn='X';const m=s.squares[4].mini,was=m.grid.O.map(r=>r.slice());was[0][0]=5;const after=was.map(r=>r.slice());after.pop();after.pop();after.unshift(after[0].map((_,i)=>i===2?0:30),after[0].map((_,i)=>i===3?0:30));m.grid.O=after;m.sent.X=2;const bd={battle:true,by:'X',kind:4,was:m.grid.X.map(r=>r.slice()),at:[[0,0]],cleared:[0],over:false,junk:2,enemyWas:was,enemyAfter:after,topped:null,sentFrom:0,sentTo:2,from:0,to:1,left:4};s.flash={kind:'move',type:'blocks',square:4,by:'X',bd};s.done={};(await import('/src/ui/fx.js')).startFx('move',s.flash);window.render()});
   await p.waitForSelector('.bdopwell .lift');const first=await p.locator('.bdopwell .lift').first().evaluate(e=>getComputedStyle(e).transform);

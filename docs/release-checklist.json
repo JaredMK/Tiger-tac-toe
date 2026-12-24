@@ -328,7 +328,8 @@
             "block-drop-landing-outline",
             "block-drop-last-piece",
             "block-drop-clear-preview",
-            "block-drop-board-colors"
+            "block-drop-board-colors",
+            "block-drop-full-turn"
           ]
         },
         {
@@ -1051,6 +1052,12 @@
           "id": "block-drop-board-colors",
           "title": "Block Drop: whose board is whose",
           "steps": "Each board has a frame and a light tint in its player's color, red for X and yellow for O. Check it as X and as O.",
+          "who": "you"
+        },
+        {
+          "id": "block-drop-full-turn",
+          "title": "Block Drop: every turn drops all its pieces",
+          "steps": "Play a turn. There is no End turn button: you drop all 3 pieces before the turn passes. Tap Hold first: it still says 3 left.",
           "who": "you"
         },
         {

@@ -139,7 +139,7 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Block Drop [blocks]
 Category: More brain
-Play: You get up to {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with {gapText} in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop.
+Play: You drop {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with {gapText} in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop, and it never uses up a piece.
 Win: Push the other player above the top of their board. If your own piece cannot fit, you lose the square.
 Lineup card: Clear rows to send junk to the other stack. Push their blocks above the top to win.
 Walkthrough 1: Turn and move the piece, then tap Drop.

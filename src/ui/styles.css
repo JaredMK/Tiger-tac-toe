@@ -7504,7 +7504,6 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .bdopponent > small { height: 1.3em; font: 700 12px/1.3 var(--font-text); white-space: nowrap; }
 .bdopwell { --u: calc(100cqw / var(--c)); width: min(100cqw, calc(42cqh * var(--c) / var(--r))); height: 42cqh; flex: none; position: relative; container-type: inline-size; border: 2px solid var(--ink); border-top-style: dashed; background: var(--glass); overflow: hidden; }
 .bdopponent .bdnx { width: 100%; height: 54px; flex: none; }
-.bdopponent .bdend.btn { width: 100%; min-width: 0; height: 44px; padding: 0 2px; font-size: 15px !important; white-space: normal; }
 .g-bd .bdctl.battle { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); gap: 7px; }   /* one row, every control the same width: Hold (v 4), left, turn, right, Drop */
 .g-bd .bdctl.battle > button { min-width: 0; width: 100%; height: 56px; padding: 0; margin: 0; }
 .g-bd .bdshift.btn { display: grid; place-items: center; } .g-bd .bdshift svg { width: 28px; height: 28px; }
@@ -7544,13 +7543,12 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .g-bd.roomy .bdopponent > b, .g-bd.roomy .bdopponent > small { flex: none; }
 /* Fit the full opponent grid into its rail after reserving the labels and controls.
    Keep the content, not its border, in the board's ratio so every cell stays square. */
-.g-bd.roomy .bdopwell { box-sizing: content-box; width: min(calc(100cqw - 6px), calc((100cqh - 190px) * var(--c) / var(--r))); height: auto; aspect-ratio: var(--c) / var(--r); }
+.g-bd.roomy .bdopwell { box-sizing: content-box; width: min(calc(100cqw - 6px), calc((100cqh - 143px) * var(--c) / var(--r))); height: auto; aspect-ratio: var(--c) / var(--r); }
 .g-bd.roomy .bdopponent:not(:has(.bdpocket)) .bdopwell { width: min(calc(100cqw - 6px), calc((100cqh - 41px) * var(--c) / var(--r))); }
 .g-bd.roomy .bdpocket { height: 40px; flex: none; flex-direction: row; gap: 4px; align-items: center; }
 .g-bd.roomy .bdcurrent { height: 40px; flex: 1; min-width: 0; }
 .g-bd.roomy .bdpocket .bdnext { max-width: 100%; height: auto; max-height: 24px; }
 .g-bd.roomy .bdopponent .bdnx { height: 56px; }
-.g-bd.roomy .bdend { margin-top: auto; }
 .g-bd.roomy .bdopponent > b { font-size: 13px; }
 .g-bd.roomy .bdopponent > small { font-size: 11px; }
 .g-bd.roomy .bdnx { height: 54px; border-width: 1.5px; gap: 1px; }

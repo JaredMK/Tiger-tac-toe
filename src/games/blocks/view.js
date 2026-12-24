@@ -37,8 +37,6 @@ export const actions = {
   'bd-hold': () => { const mini = cur(); if (!mini || !blockCanHold(mini, draft.p)) return; ownPress(); attemptMove('hold'); },
   'bd-left': () => shiftPiece(-1),
   'bd-right': () => shiftPiece(1),
-  'bd-end': () => { const mini = cur(); if (!mini || mini.run?.by !== draft.p) return; ownPress(); attemptMove('end'); },
-
   'bd-col': b => { const mini = cur(); if (!mini) return; const kind = blockKind(mini, draft.p, draft.k), w = blockWide(blockCells(kind, draft.r)); draft.c = fit(mini, kind, draft.r, Number(b.dataset.c) - Math.floor((w - 1) / 2)); ownPress(); SND.play('rtTick'); haptic('tap'); render(); },
   'bd-turn': () => { const mini = cur(); if (!mini) return; const kind = blockKind(mini, draft.p, draft.k); draft.r = (draft.r + 1) % KINDS[kind].rot.length; draft.c = fit(mini, kind, draft.r, draft.c); ownPress(); SND.play('bdTurn'); haptic('tap'); render(); },
   'bd-drop': () => { const mini = cur(); if (!mini) return; ownPress(); attemptMove({ r: draft.r, c: draft.c }); },
@@ -116,7 +114,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     let blocks = before.map((row, y) => row.map((k, x) => k ? cell(x, y + soon, k, rising ? 'lift' : '', rising ? `;--n:${s.junk};--t:${attackAt}ms` : '') : '').join('')).join('');
     if (rising) blocks += (s.enemyAfter || mini.grid[p]).slice(0, s.junk).map((row, y) => row.map((k, x) => k ? cell(x, y, k, 'junkin', `;--n:${s.junk};--t:${attackAt}ms`) : '').join('')).join('');
     if (soon) blocks += `<i class="bdsoon" style="--n:${soon}"></i>`;   // their stack as it would stand on the junk
-    foe = `<aside class="bdopponent" aria-label="${NT(p)}'s stack"><b class="${p}">${N(p)}</b><div class="bdopwell of${p} v2${s?.hit ? ' topped' : ''}" style="--c:${cols};--r:${rows};--t:${attackEnd}ms">${blocks}</div><small>${rising ? `<span class="tf" style="--f:${attackAt}ms">+${s.junk} junk</span>` : soon ? `<b class="bdwarn">+${plan.junk} junk</b>` : 'Opponent'}</small>${pocket}${view ? '' : next}${view ? '' : `<button class="btn bdend" data-act="bd-end"${mine && mini.run?.by === turn ? '' : ' disabled'}>End turn</button>`}</aside>`;
+    foe = `<aside class="bdopponent" aria-label="${NT(p)}'s stack"><b class="${p}">${N(p)}</b><div class="bdopwell of${p} v2${s?.hit ? ' topped' : ''}" style="--c:${cols};--r:${rows};--t:${attackEnd}ms">${blocks}</div><small>${rising ? `<span class="tf" style="--f:${attackAt}ms">+${s.junk} junk</span>` : soon ? `<b class="bdwarn">+${plan.junk} junk</b>` : 'Opponent'}</small>${pocket}${view ? '' : next}</aside>`;
   }
   return `<div class="g-bd pc-${by}${battle(mini) ? ' battle' : ''}${roomy ? ' roomy' : ''}">${roomy ? `<div class="bdsummary"><b class="${by}">${N(by)}</b><span>Stack ${numberAt(stackHeight(s ? s.was : mini.grid[by]), stackHeight(mini.grid[by]), attackAt)}/${rows}</span><span>${numberAt(s?.sentFrom ?? (mini.sent?.[by] || 0), mini.sent?.[by] || 0, attackEnd)} junk sent</span></div>` : `<div class="ctals">${tal('X')}${tal('O')}</div>`}<div class="bdbox${battle(mini) ? ' bdduel' : ''}">${battle(mini) ? `<div class="bdmain">${field}</div>${foe}` : field}</div>${line}${ctl}</div>`;
 
