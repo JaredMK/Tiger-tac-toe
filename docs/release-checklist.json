@@ -1320,6 +1320,21 @@
             "on": "2026-12-23",
             "how": "Automatic tests cover the lists and the skipping of recent words, in local play and on the online record. Not played by hand on two phones."
           }
+        },
+        {
+          "id": "bingo-warn-only-their-card",
+          "title": "Bingo: a warning before calling a number only on their card",
+          "steps": [
+            "In Bingo, tap Pick numbers. When one of the numbers is only on their card and another is not, tap that one.",
+            "Nothing is called: the ball gets a white ring and the line below says it is only on their card.",
+            "Tap it again to call it, or tap another ball to call that one instead."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Real taps in a browser at 320, 360 and 390 px wide: the warning whole, nothing moved, a double tap only warned, the second tap called it, another ball was called at once."
+          }
         }
       ]
     },

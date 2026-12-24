@@ -3,8 +3,12 @@
 // replay press them (an opponent's or the computer's turn replays as two moves: Pick numbers pressed, the cage turning and
 // its balls rolling out from the draw's recorded flash, then the chosen ball pressed and called).
 import { BINGOT, BINGO_DRAW, bingoBest, bingoDrawTimes, bingoDrawn, bingoMarks, bingoPool, bingoSize, bingoTimes, linesOf } from './rules.js';
+import { SND, ownPress } from '../../audio/sound.js';
+import { attemptMove, setTapEl } from '../../net/moves.js';
+import { haptic } from '../../net/platform.js';
+import { blocked, mySide } from '../../net/room.js';
 import { N, isYou, mv, state, waitLine } from '../../ui/app.js';
-import { mySide } from '../../net/room.js';
+import { render } from '../../ui/render.js';
 import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
 import { markSvgG } from '../../ui/thumbs.js';
@@ -90,13 +94,36 @@ function cage(spin, t) {
     <circle class="bghub" cx="${cx}" cy="${cy}" r="4"/></svg></div>`;
 }
 // A ball in the tray: its number on a white disc, and the cards it is on (dots in their colors). k: its place in
-// the tray; cls: how it moves now (rolling out of the cage, called, let go); on: it can be tapped (the call).
-function ball(mini, v, k, cls, on, style) {
+// the tray; cls: how it moves now (rolling out of the cage, called, let go); on: it can be tapped (the call); ask: the tap warns first (bg-warn).
+function ball(mini, v, k, cls, on, style, ask) {
   const me = mySide(), on2 = ['X', 'O'].filter(p => (mini.cards[p] || []).includes(v));
   const dots = on2.map(p => `<i class="bgdot ${p}${me ? (p === me ? ' mine' : ' theirs') : ''}"></i>`).join('');   // (this phone's card's dot the bigger, ringed in white)
   const say = me ? (on2.length === 2 ? ', on both cards' : on2[0] === me ? ', on your card' : on2.length ? ', on their card' : ', on no card') : '';
-  return `<span class="bgslot"><button class="bgball ${BALL_TONE[v % 3]}${cls ? ' ' + cls : ''}" data-act="move" ${mv(k)}${on ? '' : ' disabled'} style="--k:${k}${style || ''}" aria-label="Call ${v}${say}"${cfAnchor('bgball:' + k)}><span class="bgface"><b>${v}</b><span class="bgdots" aria-hidden="true">${dots}</span></span></button></span>`;
+  return `<span class="bgslot"><button class="bgball ${BALL_TONE[v % 3]}${cls ? ' ' + cls : ''}" ${ask ? `data-act="bg-warn" data-k="${k}"` : `data-act="move" ${mv(k)}`}${on ? '' : ' disabled'} style="--k:${k}${style || ''}" aria-label="Call ${v}${say}"${cfAnchor('bgball:' + k)}><span class="bgface"><b>${v}</b><span class="bgdots" aria-hidden="true">${dots}</span></span></button></span>`;
 }
+// A number only on the other player's card (December 2026, Jared: calling one is likely a slip): the first tap calls
+// nothing, it marks the ball and the line under the tray says so; a second tap on it calls it, another ball drops the
+// warning. No warning where every number drawn is only on theirs: there is nothing better to pick. This phone's alone:
+// never sent, never in a replay (synth: the ball called, pressed once).
+let warned = null;                                                 // { key, k, at }: the ball warned about, on the draw it was made for
+const WARN_MS = 350;                                               // a second tap sooner than this is the same double tap, not a yes
+const warnKey = m => JSON.stringify([state.zoom, state.turn, m.offer, m.called]);
+const warnOf = m => (warned && warned.key === warnKey(m) ? warned : null);
+export function bingoHelps(mini, p) {                              // the places in the tray p is warned about: numbers only on the other card, unless they all are
+  const other = p === 'X' ? 'O' : 'X', offer = mini.offer || [];
+  const ks = offer.map((v, k) => k).filter(k => !mini.cards[p].includes(offer[k]) && mini.cards[other].includes(offer[k]));
+  return ks.length < offer.length ? ks : [];
+}
+function warnAct(el) {
+  const sq = state.squares && state.squares[state.zoom], m = sq && sq.mini, k = +el.dataset.k;
+  if (!m || m.type !== 'bingo' || state.flash || state.done || blocked() || !bingoHelps(m, state.turn).includes(k)) return;
+  const w = warnOf(m), now = performance.now();
+  if (!w || w.k !== k) { warned = { key: warnKey(m), k, at: now }; SND.play('buzz'); haptic('medium'); render(); return; }
+  if (now - w.at < WARN_MS) return;
+  warned = null; setTapEl(el); attemptMove(k); setTapEl(null);
+}
+export const actions = { 'bg-warn': el => { ownPress(); warnAct(el); } };
+export const replay = { synth: m => [[0, 'move', `m=${JSON.stringify(m)}`]] };
 const cardOf = p => { const me = mySide(); return me ? `<b class="${p}">${p === me ? 'your' : 'their'}</b> card` : `<b class="${p}">${p}</b>'s card`; };
 export function bingoWords(a, who) {   // the result line's words for a call (a: its flash's bingo, or the square's last): which card it marked, whose line it made
   if (a.won && a.won.X && a.won.O) return 'Both lines!';
@@ -122,13 +149,15 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const open = !fb && !locked && !view;
   const me = mySide();   // this phone's side: its card labelled and framed in its color, the other's set back
   const cards = `<div class="bgwrap"><div class="bgcards">${card(mini, 'X', s, t, win, fb ? [] : offer, me)}${card(mini, 'O', s, t, win, fb ? [] : offer, me)}</div></div>`;
-  const balls = offer.map((v, k) => (dr ? ball(mini, v, k, 'bgout', false, `;--t:${td.balls[k]}ms;--d:${td.lands[k] - td.balls[k]}ms`) : ball(mini, v, k, s ? (k === s.k ? 'bgpick' : 'bgdim') : open ? 'go' : '', open)));
+  const helps = open ? bingoHelps(mini, turn) : [], warn = helps.length ? warnOf(mini) : null;
+  const balls = offer.map((v, k) => (dr ? ball(mini, v, k, 'bgout', false, `;--t:${td.balls[k]}ms;--d:${td.lands[k] - td.balls[k]}ms`) : ball(mini, v, k, s ? (k === s.k ? 'bgpick' : 'bgdim') : open ? (warn && warn.k === k ? 'go bgask' : 'go') : '', open, '', helps.includes(k))));
   while (balls.length < 3) balls.push('<span class="bgslot"></span>');   // (the tray keeps its shape when fewer numbers are left)
   const pick = !offer.length && !view ? `<button class="bgdraw" data-act="move" ${mv(BINGO_DRAW)}${open && bingoPool(mini).length ? '' : ' disabled'}>Pick numbers</button>` : '';
   const left = bingoPool(mini).length, drawn = bingoDrawn(mini), by = fb ? fb.by : turn;
   const res = s ? `<p ${lateAt('arcres ' + (s.won.X || s.won.O ? 'line' : s.hit.X >= 0 || s.hit.O >= 0 ? '' : 'no'), s.won.X || s.won.O ? t.line : t.land)} role="status">${bingoWords(s)}</p>`
     : dr ? `<p class="arcnote"><b class="${dr.by}">${N(dr.by)}</b> picks numbers</p>`
     : (view || d) && l ? `<p class="arcnote"><b class="${l.by}">${N(l.by)}</b> called ${l.n}</p>`
+    : warn ? `<p class="arcnote bgwarn" role="status"><b>${offer[warn.k]}</b> is only on ${me ? 'their' : `${turn === 'X' ? 'O' : 'X'}'s`} card. Tap again to call</p>`
     : `<p class="arcnote">${view ? '' : locked ? waitLine(turn) : `${isYou(turn) ? `<b class="${turn}">Your</b>` : `<b class="${turn}">${N(turn)}</b>'s`} ${drawn ? 'call' : 'turn'} · ${left} number${left === 1 ? '' : 's'} left`}</p>`;
   g = `<div class="g-arc g-bingo pc-${by === 'O' ? 'O' : 'X'}"><div class="ctals">${tal('X')}${tal('O')}</div>
       ${cards}

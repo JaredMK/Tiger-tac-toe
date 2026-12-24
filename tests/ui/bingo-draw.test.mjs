@@ -28,7 +28,7 @@ function play(mini, p, move, rng) {
   return { mini: m, flash };
 }
 const screen = (mini, flash, locked, turn) => V.screen({ owner: null, mini }, flash, null, mini, false, !!locked, flash, null, false, () => -1, false, turn || 'X', '');
-const balls = html => [...html.matchAll(/class="bgball [abc][^"]*"[^>]*data-m='(\d+)'[^>]*aria-label="Call (\d+)"/g)].map(m => Number(m[2]));
+const balls = html => [...html.matchAll(/class="bgball [abc][^"]*"[^>]*data-(?:m='|k=")(\d+)['"][^>]*aria-label="Call (\d+)"/g)].map(m => Number(m[2]));
 
 test('the square opens on the cards and Pick numbers (the move "draw", the control the replay presses), never a number of the offer', () => {
   const m = E.newMini('bingo', E.makeRng('bgv'));
@@ -186,4 +186,20 @@ test('whose card: Your card and Their card from this phone, the ball\'s dots and
   } finally { state.cpu = was; }
   const css = fs.readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
   for (const c of ['.bgcard .bgwho', '.bgcard.mine', '.bgcard.theirs', '.bgdot.mine']) assert.ok(css.includes(c), c);
+});
+
+test('a number only on the other card asks first (bg-warn); one of yours, on both or on neither is called at once; no asking when every number drawn is only theirs, on a locked square or in a replay', () => {
+  const m = clone(E.newMini('bingo', E.makeRng('bgw')));
+  m.cards.X = [1, 2, 3, 4, 5, 6, 7, 8, 9]; m.cards.O = [1, 11, 12, 13, 14, 15, 16, 17, 18]; m.called = []; m.callBy = [];
+  const acts = html => [...html.matchAll(/class="bgball [^"]*" data-act="([a-z-]+)"/g)].map(x => x[1]);
+  m.offer = [11, 2, 20];
+  assert.deepEqual(V.bingoHelps(m, 'X'), [0]); assert.deepEqual(V.bingoHelps(m, 'O'), [1]);
+  assert.deepEqual(acts(screen(m, null, false, 'X')), ['bg-warn', 'move', 'move']);
+  assert.deepEqual(acts(screen(m, null, false, 'O')), ['move', 'bg-warn', 'move']);
+  assert.deepEqual(acts(screen(m, null, true, 'X')), ['move', 'move', 'move'], 'the other side\'s turn');
+  m.offer = [1, 2, 20]; assert.deepEqual(V.bingoHelps(m, 'X'), [], 'on both cards: yours too');
+  m.offer = [11, 12, 13]; assert.deepEqual(V.bingoHelps(m, 'X'), [], 'nothing better to pick');
+  m.offer = [11]; assert.deepEqual(V.bingoHelps(m, 'X'), []);
+  assert.deepEqual(V.replay.synth(0), [[0, 'move', repOf(0)]], 'a replay presses the ball called, never the warning');
+  assert.deepEqual(V.replay.synth('draw'), [[0, 'move', repOf('draw')]]);
 });
