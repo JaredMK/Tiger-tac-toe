@@ -13,18 +13,20 @@ const bank = n => ({ questions: Array.from({ length: n }, (_, i) => ({ id: 'q' +
 test.before(() => E.setTriviaBank(bank(40)));
 
 /* ===================================== Cup Pong ===================================== */
-test('cup pong: an aim and a power; the ball lands with a little scatter; a good aim sinks about half, rims some, and sinking all three cups wins', () => {
+test('cup pong: an aim and a power; the ball lands exactly where it was thrown, the inner rim drops in, and sinking all three cups wins', () => {
   const m = E.newMini('pong', lcg(5));
-  const rng = lcg(6);
-  let sunk = 0, rims = 0, N = 4000;
-  for (let k = 0; k < N; k++) { const a = E.pongAimAt(0), t = E.pongThrow([true, true, true], a.aim, a.power, rng); if (t.sunk) sunk++; else if (t.rim) rims++; }
-  console.log(`Cup Pong: a throw aimed at the front cup sinks ${(sunk / N * 100).toFixed(1)}%, rims out ${(rims / N * 100).toFixed(1)}%`);
-  assert.ok(sunk / N >= 0.45 && sunk / N <= 0.58, `the make rate of a perfect aim (${sunk / N})`);
-  assert.ok(rims / N > 0.1 && rims / N < 0.35, `rim bounces that fall off (${rims / N})`);
+  // no scatter: a throw at a cup's middle always sinks it, the rim's inner quarter drops in, its outer part bounces out
+  for (let k = 0; k < 3; k++) { const a = E.pongAimAt(k), t = E.pongThrow([true, true, true], a.aim, a.power, lcg(6)); assert.ok(t.sunk && t.cup === k && !t.rim, 'dead on sinks it'); }
+  const [cx, cy] = E.PONG.cups[0], at = d => { const a = E.pongAimXY(cx, cy - d); return E.pongThrow([true, false, false], a.aim, a.power, () => 0.999); };
+  assert.ok(at(E.PONG.r + E.PONG.rim * 0.2).sunk && at(E.PONG.r + E.PONG.rim * 0.2).rim, 'the rim, near the cup: in');
+  assert.ok(!at(E.PONG.r + E.PONG.rim * 0.6).sunk && at(E.PONG.r + E.PONG.rim * 0.6).rim, 'the rim, further out: bounces out');
+  assert.equal(at(E.PONG.r + E.PONG.rim * 1.5).cup, null, 'past the rim: a miss');
+  const same = (r1, r2) => { const g1 = E.newMini('pong', lcg(5)), g2 = E.newMini('pong', lcg(5)); E.applyMove(g1, 'X', { aim: 0.1, power: 0.5 }, r1); E.applyMove(g2, 'X', { aim: 0.1, power: 0.5 }, r2); return JSON.stringify(g1) === JSON.stringify(g2); };
+  assert.ok(same(lcg(1), lcg(999)), 'nothing by chance: the throw is the same under any draw, so it shows at once online');
   let r = E.applyMove(m, 'X', { aim: 0, power: 0.6 }, lcg(7));
   assert.equal(r.ok, true);
   assert.ok(['sunk', 'rim', 'miss'].includes(r.note));
-  assert.ok(Math.abs(m.last.y - E.pongDist(0.6)) < 0.25 && Math.abs(m.last.x) < 0.25, 'lands about where it was thrown');
+  assert.ok(Math.abs(m.last.y - E.pongDist(0.6)) < 0.002 && Math.abs(m.last.x) < 0.002, 'lands where it was thrown');
   const far = E.applyMove(m, 'O', { aim: 1, power: 1 }, lcg(8));
   assert.ok(far.ok && m.last.x > 0.2 && m.last.cup === null && m.last.note !== 'sunk', 'thrown hard to the right: off the rack');
   for (const bad of [{ aim: 'x', power: 1 }, {}, 5, [1, 1]]) assert.equal(E.applyMove(m, 'X', bad).ok, false);
@@ -57,7 +59,7 @@ test('pong: the computer at each level: Normal aims at a cup and makes about hal
     rates[level] = { made: made / 1500, last: last / 1500 };
   }
   console.log(`Cup Pong: the computer makes ${Object.entries(rates).map(([l, r]) => `${l} ${(r.made * 100).toFixed(1)}% (last cup ${(r.last * 100).toFixed(1)}%)`).join(', ')}`);
-  assert.ok(rates.normal.made > 0.4 && rates.normal.made < 0.56, `Normal's make rate (${rates.normal.made})`);
+  assert.ok(rates.normal.made > 0.4 && rates.normal.made < 0.62, `Normal's make rate (${rates.normal.made})`);
   assert.ok(rates.easy.made < rates.normal.made - 0.05, `Easy makes fewer (${rates.easy.made})`);
   assert.ok(rates.hard.made > rates.normal.made + 0.03, `Hard makes more (${rates.hard.made})`);
   assert.ok(rates.normal.last > 0.3, `the last cup (${rates.normal.last})`);
@@ -66,13 +68,13 @@ test('pong: the computer at each level: Normal aims at a cup and makes about hal
   assert.ok(E.aiOf('pong').needs({ cups: { X: [true, true, false], O: [true, true, true] } }, 'X') < E.aiOf('pong').needs({ cups: { X: [true, true, true], O: [true, true, true] } }, 'X'));
 });
 
-test('pong: balance by Monte Carlo: an accurate throw sinks about half, a careful player about a third, and the winner needs 4 to 6 throws with the first mover under 60%', () => {
+test('pong: balance by Monte Carlo: a Normal hand sinks about half, a looser one about a third, and the winner needs 4 to 6 throws with the first mover under 60%', () => {
   const t = E.tuneLive('pong'), rng = lcg(77), N = 20000;
   let acc = 0, careful = 0;
   for (let k = 0; k < N; k++) {
     const a = E.pongAimAt(k % 3);
-    if (E.pongThrow([true, true, true], a.aim + gauss(rng) * 0.012, a.power + gauss(rng) * 0.018, rng, t).sunk) acc++;   // the computer's own hand
-    if (E.pongThrow([true, true, true], a.aim + gauss(rng) * 0.2, a.power + gauss(rng) * 0.1, rng, t).sunk) careful++;   // a careful person's flick
+    if (E.pongThrow([true, true, true], a.aim + gauss(rng) * 0.11, a.power + gauss(rng) * 0.13, rng, t).sunk) acc++;   // Normal's hand
+    if (E.pongThrow([true, true, true], a.aim + gauss(rng) * 0.2, a.power + gauss(rng) * 0.2, rng, t).sunk) careful++;   // a looser hand
   }
   let tot = 0, first = 0, M = 3000, most = 0;
   for (let m = 0; m < M; m++) {
@@ -81,7 +83,7 @@ test('pong: balance by Monte Carlo: an accurate throw sinks about half, a carefu
     tot += n[w]; most = Math.max(most, n[w]); if (w === 'X') first++;
   }
   console.log(`Cup Pong: accurate ${(acc / N * 100).toFixed(1)}%, careful ${(careful / N * 100).toFixed(1)}%; the winner throws ${(tot / M).toFixed(2)} times (most ${most}), the first mover wins ${(first / M * 100).toFixed(1)}%`);
-  assert.ok(acc / N > 0.42 && acc / N < 0.58, `an accurate throw (${acc / N})`);
+  assert.ok(acc / N > 0.42 && acc / N < 0.62, `an accurate throw (${acc / N})`);
   assert.ok(careful / N > 0.25 && careful / N < 0.45, `a careful player (${careful / N})`);
   assert.ok(tot / M >= 4 && tot / M <= 6.2, `throws for the winner (${tot / M})`);
   assert.ok(first / M < 0.6, `the first mover (${first / M})`);

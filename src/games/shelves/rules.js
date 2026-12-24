@@ -1,58 +1,59 @@
 // Shelves: the rules (pure: no page, no clock; the server runs the same code).
-import { needRng } from '../../core/random.js';
-import { other } from '../../core/util.js';
-import { PLACE_MS, randomEmpty } from '../shared/placement.js';
+import { needRng, randInt } from '../../core/random.js';
 import { tune, tuneLive } from '../../core/tune.js';
 
-// Shelves: 7 shelves of 3 spots. A move puts your mark on an open spot; then a grey mark lands on a random
-// open spot (drawn as the move is made). Once every spot is filled, each player scores the shelves they
-// are on (up to 7); higher wins, and a tie is a draw (the square resets: a tie never goes to either player).
-// The first mover wins nearly every square that is not a draw (99.6% between the computer players, solved
-// exactly), so Shelves stays Admin only until it is rebalanced.
-export const SHELF = { n: 7, per: 3 };
-// A square's own (the admin's settings: shelves, spots a shelf, the computer's mistakes; SHELF without a type).
-// The shelves: from its cells.
-export const shelfCfg = m => Object.assign({}, SHELF, tune(m));
-export const shelfOn = (cells, p, per = SHELF.per) => { let n = 0; for (let s = 0; s * per < cells.length; s++) if (cells.slice(s * per, s * per + per).includes(p)) n++; return n; };
-// The computer: a shelf it is not on yet, more so one the other player is missing too, and one nearly full.
-export function shelfPick(pm, me, rng) {
-  const o = other(me), c = pm.cells, per = shelfCfg(pm).per;
-  let best = null;
-  for (let i = 0; i < c.length; i++) {
-    if (c[i]) continue;
-    const s = Math.floor(i / per), row = c.slice(s * per, s * per + per);
-    const mineOn = row.includes(me), theirsOn = row.includes(o), filled = row.filter(Boolean).length;
-    let v = mineOn ? 0 : 10 + (theirsOn ? 0 : 5) + 3 * filled;
-    if (mineOn && !theirsOn && filled === per - 1) v += 6;   // the last spot on a shelf they are missing: theirs no more
-    v += rng ? rng() * 0.5 : 0;
-    if (!best || v > best.v) best = { i, v };
-  }
-  return best;
+// Shelves (v 2, December 2026: the wheel): `n` shelves of `per` spots, filled from the left. A move picks a shelf
+// with room; then the wheel says how many boxes of the mover's go on it (1 to `wheel`, the move's rng: the
+// server's online; never more than the room left). A full shelf belongs to whoever has more boxes on it (the
+// spots are an odd number, so never level); the first to hold more than half the shelves takes the square, on
+// whoever's move it happens. One player alone fills every shelf and wins. The first version (a mark a spot and a
+// grey mark after it; be on the most shelves) gave the first mover nearly every square: a square from then is
+// dealt again as the record is read (`stale`).
+export const SHELF = { n: 5, per: 5, wheel: 4 };
+export const SHELFT = { spin: 760, box: 170, take: 380, hold: 420 };   // the wheel, each box landing, a shelf taken, the hold
+export const shelfCfg = m => { const c = Object.assign({}, SHELF, tune(m)); if (m && m.cells && c.n * c.per !== m.cells.length) c.n = Math.round(m.cells.length / c.per); return c; };
+const row = (cells, s, per) => cells.slice(s * per, s * per + per);
+// A shelf: how many boxes each has on it, the room left, and whose it is once full.
+export function shelfAt(cells, s, per) {
+  const r = row(cells, s, per), x = r.filter(c => c === 'X').length, o = r.filter(c => c === 'O').length, room = per - x - o;
+  return { X: x, O: o, room, own: room ? null : x > o ? 'X' : o > x ? 'O' : null };
 }
+// The shelves p holds (full, with more boxes on).
+export const shelfOn = (cells, p, per = SHELF.per) => { let n = 0; for (let s = 0; s * per < cells.length; s++) if (shelfAt(cells, s, per).own === p) n++; return n; };
+export const shelfNeed = n => Math.floor(n / 2) + 1;
+export const shelfOpen = (cells, per) => { const out = []; for (let s = 0; s * per < cells.length; s++) if (shelfAt(cells, s, per).room) out.push(s); return out; };
+export const stale = mini => mini.v !== 2;
 export function create(type, rng) {
-  const c = tuneLive(type);                                  // (the admin's settings: shelves, spots a shelf)
-  return { type, cells: new Array(c.n * c.per).fill(null), last: null };
+  const c = Object.assign({}, SHELF, tuneLive(type));
+  return { type, v: 2, cells: new Array(c.n * c.per).fill(null), last: null };
 }
-export function apply(mini, p, m, rng, idx) {   // a spot; then a grey mark on a random open one; once full, most shelves
-  if (!Number.isInteger(m) || m < 0 || m >= mini.cells.length || mini.cells[m]) return { ok: false, reason: 'bad' };
-  mini.cells[m] = p;
-  const g = randomEmpty(mini.cells, needRng(rng));
-  if (g != null) mini.cells[g] = 'G';
-  mini.last = { by: p, at: m, grey: g };
-  if (mini.cells.includes(null)) return { ok: true, outcome: 'continue', note: 'mark' };
-  const per = shelfCfg(mini).per, x = shelfOn(mini.cells, 'X', per), y = shelfOn(mini.cells, 'O', per);
-  if (x === y) return { ok: true, outcome: 'draw', note: 'tie', counts: { X: x, O: y } };
-  return { ok: true, outcome: 'win', note: 'full', winner: x > y ? 'X' : 'O', counts: { X: x, O: y } };
+// The boxes go on (worked out on the cells given): where they went and whose the shelf is now.
+export function shelfPut(cells, per, p, s, k) {
+  const at = [];
+  for (let i = s * per; i < s * per + per && at.length < k; i++) if (!cells[i]) { cells[i] = p; at.push(i); }
+  return { at, took: shelfAt(cells, s, per).own };
+}
+export function apply(mini, p, m, rng) {
+  const c = shelfCfg(mini), per = c.per, n = mini.cells.length / per;
+  if (!Number.isInteger(m) || m < 0 || m >= n || !shelfAt(mini.cells, m, per).room) return { ok: false, reason: 'bad' };
+  const roll = 1 + randInt(needRng(rng), Math.max(1, c.wheel)), put = shelfPut(mini.cells, per, p, m, roll);
+  mini.last = { by: p, s: m, roll, put: put.at.length, from: put.at[0], took: put.took };
+  const need = shelfNeed(n), x = shelfOn(mini.cells, 'X', per), o = shelfOn(mini.cells, 'O', per), counts = { X: x, O: o };
+  if (x >= need || o >= need) { const w = x >= need ? 'X' : 'O'; return { ok: true, outcome: 'win', note: w === p ? 'shelves' : 'gift', winner: w, counts }; }
+  if (!shelfOpen(mini.cells, per).length) return { ok: true, outcome: 'draw', note: 'tie', counts };   // (only with an even number of shelves or spots: the admin's settings keep them odd)
+  return { ok: true, outcome: 'continue', note: put.took ? 'took' : 'boxes', counts };
 }
 export function publicView(mini) {
-  return { type: 'shelves', cells: mini.cells.slice() };
+  return { type: 'shelves', v: mini.v, cells: mini.cells.slice(), tune: mini.tune };
 }
-export function randomMove(mini, p, rng, from, empties) {
-  return from(empties(mini.cells, c => !c));
+export function randomMove(mini, p, rng) {
+  const open = shelfOpen(mini.cells, shelfCfg(mini).per); return open[randInt(needRng(rng), open.length)];
 }
 export function moveFlash(m, p, range, bjFrom, mini, flash) {
-  const l = mini.last, per = shelfCfg(mini).per; flash.shelf = { at: l.at, grey: l.grey, on: { X: shelfOn(mini.cells, 'X', per), O: shelfOn(mini.cells, 'O', per) } }; return;
+  const l = mini.last, per = shelfCfg(mini).per;
+  flash.shelf = { s: l.s, roll: l.roll, put: l.put, from: l.from, took: l.took, on: { X: shelfOn(mini.cells, 'X', per), O: shelfOn(mini.cells, 'O', per) } };
 }
+export const shelfTimes = sh => { const boxes = SHELFT.spin + (sh ? sh.put : 0) * SHELFT.box; return { boxes, end: boxes + (sh && sh.took ? SHELFT.take : 0) }; };
 export function flashMs(f, winLen, won) {
-  return PLACE_MS.mark + (f.shelf && f.shelf.grey != null ? PLACE_MS.drop : 0) + PLACE_MS.hold + (won ? 600 : 0);
+  return shelfTimes(f.shelf).end + SHELFT.hold + (won ? 600 : 0);
 }

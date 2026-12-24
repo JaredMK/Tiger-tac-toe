@@ -22,6 +22,8 @@ state.setup = Object.assign({}, state.setup, { names: { X: 'Xena', O: 'Olaf' } }
 
 const clone = v => JSON.parse(JSON.stringify(v));
 const mini0 = () => E.newMini('echo', E.makeRng('echo-ui'));
+// a square with p's bet of n steps made (v 2: the pattern is drawn with the bet)
+const betOf = (p, n) => { const m = mini0(); assert.equal(E.applyMove(m, p, { bet: n }, E.makeRng('bet' + n)).again, true); return m; };
 function play(mini, p, move, kind) {
   const m = clone(mini), res = E.applyMove(m, p, move, E.makeRng('x'));
   assert.equal(res.ok, true);
@@ -36,7 +38,7 @@ const sounds = f => { const out = []; V.sounds(f, (n, ms, r) => out.push([n, ms,
 
 test('the console: four pads, each with its own shape; before Play pattern the hub is an eye, the plate plain, the pads off and one empty pip a step', () => {
   assert.equal(REDUCED, false);
-  const m = mini0(), html = screen(m, null, false, 'X');
+  const m = betOf('X', 4), html = screen(m, null, false, 'X');
   const p = pads(html);
   assert.deepEqual(p.map(x => x.cls), ['epad k0', 'epad k1', 'epad k2', 'epad k3']); assert.ok(p.every(x => / disabled/.test(x.attrs)), 'nothing to tap before the pattern has played');
   assert.equal(new Set([...html.matchAll(/<button class="epad k\d[^>]*><svg viewBox="0 0 24 24" aria-hidden="true">(<[^>]+>)<\/svg>/g)].map(x => x[1])).size, 4, 'four different shapes');
@@ -48,7 +50,7 @@ test('the console: four pads, each with its own shape; before Play pattern the h
 });
 
 test('someone else\'s attempt: watched as their screen showed it (eye and ink pips while their pattern plays, then their color, a finger and their taps), at the pattern\'s own timings', () => {
-  const m0 = mini0(), seq = R.echoSeq(m0, 'O', 0), c = play(m0, 'O', seq.slice()), e = c.flash.echo, A = R.echoAim(e), S = R.ECHO.step;
+  const m0 = betOf('O', 4), seq = m0.bet.seq.slice(), c = play(m0, 'O', seq.slice()), e = c.flash.echo, A = R.echoAim(e), S = R.ECHO.step;
   const html = screen(c.mini, c.flash, true, 'O');
   assert.equal(V.echoPre(c.flash), A.end);
   assert.match(html, new RegExp(`<span class="ehw tu" style="--u:${A.play}ms">`)); assert.match(html, new RegExp(`<span class="ehg O tf" style="--f:${A.play}ms">`)); assert.match(html, new RegExp(`<i class="ering O tf" style="--f:${A.play}ms">`));
@@ -69,25 +71,37 @@ test('someone else\'s attempt: watched as their screen showed it (eye and ink pi
 });
 
 test('this phone\'s own result: a pattern beaten runs up the pads from the last tap\'s note; the last pattern lights all four twice more; a slip marks the pad tapped, buzzes at once and shows the right pad with its note', () => {
-  const m0 = mini0(), seq = R.echoSeq(m0, 'X', 0), ok = play(m0, 'X', seq.slice());
+  const m0 = betOf('X', 4), seq = m0.bet.seq.slice(), ok = play(m0, 'X', seq.slice());
   assert.equal(V.echoPre(ok.flash), 0, 'made here: nothing replayed first');
   const html = screen(ok.mini, ok.flash, true, 'X'), p = pads(html), F = V.echoFx(ok.flash.echo, 0);
   assert.deepEqual(F, { wave: V.ECHO_FX.wave, ding: V.ECHO_FX.wave + V.ECHO_FX.ding, slip: 0, hint: V.ECHO_FX.hint });
   [0, 1, 2, 3].forEach(k => assert.equal(p[k].attrs.match(/--lit:([^"]*)"/)[1], `padlit ${V.ECHO_FX.lit}ms ${F.wave + k * V.ECHO_FX.step}ms`));
-  assert.match(html, /<span class="ehg X">/); assert.match(html, /<i class="ering X">/); assert.match(html, />Pattern 1 beaten!</);
+  assert.match(html, /<span class="ehg X">/); assert.match(html, /<i class="ering X">/); assert.match(html, />Made 4! \+4</);
   assert.equal((html.match(/<div class="esteps X">(.*?)<\/div>/)[1].match(/<i class="on">/g) || []).length, seq.length);
   assert.deepEqual(sounds(ok.flash).map(s => s[0]), ['tone', 'tone', 'tone', 'tone', 'ding']);
-  const last = play(Object.assign(clone(m0), { level: { X: 3, O: 0 } }), 'X', R.echoSeq(m0, 'X', 3), 'claim');
+  const last = play(Object.assign(clone(m0), { pts: { X: 22, O: 0 } }), 'X', seq.slice(), 'claim');
   assert.ok(pads(screen(last.mini, last.flash, true, 'X')).every(x => (x.attrs.match(/padlit/g) || []).length === 3), 'the square won: the run, then all four pads together, twice');
   // a slip at the second step
   const wrong = (seq[1] + 1) % 4, no = play(m0, 'X', [seq[0], wrong]), h2 = screen(no.mini, no.flash, true, 'X'), q = pads(h2), G = V.echoFx(no.flash.echo, 0);
   assert.equal(no.flash.echo.failAt, 1);
   assert.ok(q[wrong].attrs.includes('cardshake .45s 0ms, padbad 1ms 0ms forwards')); assert.match(h2, new RegExp(`data-k="${wrong}"[^>]*>.*?<i class="ebad tf" style="--f:0ms">`));
   assert.ok(q[seq[1]].attrs.includes(`padhint .7s ${G.hint}ms`), 'the pad it should have been');
-  assert.match(h2, /<div class="esteps X"><i class="on"><\/i><i class="no"><\/i><i class=""><\/i><i class=""><\/i><\/div>/); assert.match(h2, />Slipped at step 2 of 4</); assert.doesNotMatch(h2, /class="ehr/);
+  assert.match(h2, /<div class="esteps X"><i class="on"><\/i><i class="no"><\/i><i class=""><\/i><i class=""><\/i><\/div>/); assert.match(h2, />Slipped at step 2 of 4 · 0</); assert.doesNotMatch(h2, /class="ehr/);
   assert.deepEqual(sounds(no.flash), [['buzz', 0, undefined], ['tone', G.hint, [1, 1.26, 1.5, 2][seq[1]]]]);
   const out = Object.assign({}, play(m0, 'X', 'auto').flash, { timeout: true });
   assert.deepEqual(sounds(out).map(s => s[0]), ['tone'], 'a missed turn: the page\'s own buzz, then the pad it began with');
+});
+
+test('the bet: before a bet the pads give way to the numbers 4 to 15 and one button; the flash of a bet is short and silent but for its click', () => {
+  const m = mini0(), html = screen(m, null, false, 'X');
+  assert.deepEqual([...html.matchAll(/data-act="echo-bet" data-n="(\d+)"/g)].map(x => +x[1]), [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+  assert.match(html, /data-act="echo-go"/); assert.doesNotMatch(html, /data-act="echo-play"/);
+  const m2 = mini0(), res = E.applyMove(m2, 'O', { bet: 9 }, E.makeRng('b')), f = { kind: 'move', by: 'O', square: 0, type: 'echo', note: res.note };
+  GAMES.echo.rules.moveFlash({ bet: 9 }, 'O', null, 0, m2, f);
+  assert.deepEqual(f.echo, { bet: 9 }); assert.equal(V.echoPre(f), 0); assert.equal(V.hold(f), 0);
+  assert.deepEqual(sounds(f).map(x => x[0]), ['ccPick']);
+  assert.doesNotMatch(JSON.stringify(E.publicMini(mini0())), /seq/);
+  assert.match(V.miniature(m2), /techow/);
 });
 
 test('the stylesheet carries the console (pads in colors that are no player\'s) and sound.js the voices', () => {

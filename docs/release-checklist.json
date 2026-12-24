@@ -534,6 +534,18 @@
           "covers": [
             "ipad-and-fold-app"
           ]
+        },
+        {
+          "id": "your-five-reworks",
+          "title": "Echo, Shelves, Cup Pong and Road Hop, reworked",
+          "steps": "Play a square of each against the computer. Judge whether Echo's bet and Shelves' wheel are fun, whether Cup Pong now feels smooth, and whether tap and swipe suit Road Hop. Check Districts is gone.",
+          "covers": [
+            "echo-bet",
+            "shelves-wheel",
+            "cup-pong-exact-landing",
+            "roadhop-tap-swipe",
+            "districts-retired"
+          ]
         }
       ]
     }
@@ -3018,6 +3030,52 @@
             "on": "2026-12-24",
             "how": "Code guard on the attempt clock; Echo tests pass. Not played on a phone."
           }
+        },
+        {
+          "id": "echo-bet",
+          "title": "Echo: say how many steps you can repeat",
+          "steps": [
+            "Open Echo. Pick a number from 4 to 15, watch the pattern, repeat it.",
+            "All right: that many points. One wrong pad: nothing.",
+            "First to 25 points takes the square. One player alone can win it."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "shelves-wheel",
+          "title": "Shelves: the wheel version",
+          "steps": [
+            "Tap a shelf. The wheel gives 1 to 4 of your boxes, which land on it.",
+            "A full shelf goes to whoever has more boxes on it. Three of five shelves wins."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "cup-pong-exact-landing",
+          "title": "Cup Pong: the ball lands exactly where you flick",
+          "steps": [
+            "Flick at a cup: the same flick always lands in the same place.",
+            "Online, your own ball flies at once, with no hang at the top.",
+            "The rim near the cup drops in. The outer rim bounces out."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "roadhop-tap-swipe",
+          "title": "Road Hop: tap to hop forward, swipe sideways or back",
+          "steps": [
+            "Start a crossing. A tap anywhere hops forward. A swipe left, right or down hops that way.",
+            "No arrow buttons by default (the admin page can bring them back)."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "districts-retired",
+          "title": "Districts is retired",
+          "steps": [
+            "Admin page, All games: Districts is under Deprioritized and is dealt to nobody."
+          ],
+          "who": "you"
         }
       ]
     },

@@ -1,111 +1,76 @@
-// Shelves: the computer's play.
+// Shelves: the computer's play (v 2, the wheel).
 import { other } from '../../core/util.js';
-import { raceNeeds } from '../shared/placement.js';
 import { randInt } from '../../core/random.js';
-import { shelfCfg, shelfOn, shelfPick } from './rules.js';
+import { shelfAt, shelfCfg, shelfNeed, shelfOn, shelfOpen } from './rules.js';
 
-export function needs(pm, p) {
-  const e = pm.cells.filter(c => !c).length, per = shelfCfg(pm).per; return e ? raceNeeds(shelfOn(pm.cells, p, per) - shelfOn(pm.cells, other(p), per), e / 4, 1) : Infinity;
-}
-// Each level (TUNE): Normal the plain pick (shelfPick: a shelf it is not on yet, the emptier of the other side the
-// better, the last spot of a shelf the other side lacks); Easy the same with its "keeps you off shelves" setting
-// (blockEasy off: it never minds where you are, only where it is not yet); Hard the square solved. Their mistakes by
-// level (aiMiss<Level>, `worse` below; the old level-blind `miss` folded into them).
-export function shelfEasy(pm, me, rng) {
-  const c = pm.cells, per = shelfCfg(pm).per;
-  let best = null;
-  for (let i = 0; i < c.length; i++) {
-    if (c[i]) continue;
-    const s = Math.floor(i / per), row = c.slice(s * per, s * per + per);
-    const v = (row.includes(me) ? 0 : 10 + 3 * row.filter(Boolean).length) + (rng ? rng() * 0.5 : 0);
-    if (!best || v > best.v) best = { i, v };
+// A shelf as the mover sees it: [mine, theirs]. A position: every shelf, sorted (shelves are alike).
+const shelvesOf = (pm, me, per) => { const o = other(me), out = []; for (let s = 0; s * per < pm.cells.length; s++) { const a = shelfAt(pm.cells, s, per); out.push([a[me], a[o]]); } return out; };
+// How a position looks to the mover without playing on: shelves held, and a share of each open shelf by its lead.
+function look(sh, per, need) {
+  let v = 0, mine = 0, theirs = 0;
+  for (const [a, b] of sh) {
+    if (a + b >= per) { if (a > b) mine++; else if (b > a) theirs++; continue; }
+    const half = Math.floor(per / 2) + 1;
+    v += a >= half ? 1 : b >= half ? -1 : 0.8 * (a - b) / (per - a - b + 1);   // (more than half the spots: it cannot be lost)
   }
+  if (mine >= need) return 1; if (theirs >= need) return -1;
+  return Math.max(-0.95, Math.min(0.95, (mine - theirs + v) / need));
+}
+const MEMO = new Map();                                          // settings -> Map(position -> its value for the mover)
+// The value of a position for the player to move: +1 the square, -1 the other's; the wheel's numbers as likely.
+function solve(sh, c, need, depth, memo, clock) {
+  let mine = 0, theirs = 0, open = 0;
+  for (const [a, b] of sh) { if (a + b >= c.per) { if (a > b) mine++; else if (b > a) theirs++; } else open++; }
+  if (mine >= need) return 1; if (theirs >= need) return -1; if (!open) return 0;
+  if (depth <= 0 || clock.out) return look(sh, c.per, need);
+  const key = sh.map(x => x[0] * 8 + x[1]).sort((x, y) => x - y).join(',') + '|' + (depth > 90 ? 'x' : depth);
+  const got = memo.get(key); if (got !== undefined) return got;
+  if (clock.until && (++clock.n & 127) === 0 && clock.until() <= 0) clock.out = true;
+  let best = -Infinity; const seen = new Set();
+  for (let s = 0; s < sh.length; s++) {
+    const [a, b] = sh[s]; if (a + b >= c.per) continue;
+    const kind = a * 8 + b; if (seen.has(kind)) continue; seen.add(kind);
+    let v = 0;
+    for (let k = 1; k <= c.wheel; k++) {
+      const next = sh.map((x, i) => (i === s ? [x[1], Math.min(c.per - b, a + k)] : [x[1], x[0]]));   // (the other side's view)
+      v -= solve(next, c, need, depth - 1, memo, clock) / c.wheel;
+    }
+    if (v > best) best = v;
+  }
+  if (!clock.out) memo.set(key, best);
   return best;
 }
-export function best(pm, me, rng, style, ctx) {
-  const cf = shelfCfg(pm), level = (ctx && ctx.level) || 'normal';
-  const b = level === 'hard' ? shelfSolve(pm, me, cf, ctx.until) : level === 'easy' && cf.blockEasy !== 'on' ? shelfEasy(pm, me, rng) : shelfPick(pm, me, rng), a = pm.cells.slice(); a[b.i] = me; return { move: b.i, after: { type: 'shelves', cells: a } };
-}
-// A weaker spot (the level's mistakes, core/ai.js aiSlip): a spot on a shelf it already holds (a mark that adds
-// nothing), else any other empty spot.
-export function worse(pm, me, rng, ctx) {
-  const per = shelfCfg(pm).per, e = pm.cells.map((c, i) => (c || i === (ctx && ctx.best) ? -1 : i)).filter(i => i >= 0);
-  if (!e.length) return null;
-  const wasted = e.filter(i => { const s = Math.floor(i / per); return pm.cells.slice(s * per, s * per + per).includes(me); }), pool = wasted.length ? wasted : e;
-  return pool[randInt(rng, pool.length)];
-}
-// ---- Hard: the square solved ----
-// A shelf is only how many spots are filled and who is on it, and shelves are alike, so a position is a
-// multiset of shelf kinds: a few thousand on the usual board, every one solved exactly (expectimax over the
-// grey mark, from the mover's side, with a memo). A board too big for that (the admin's settings) is searched
-// a few moves deep with a plain eval at the leaves, deeper while the clock allows.
-const SHELF_MEMO = new Map();                                    // shelves and spots -> Map(position -> its value for the mover)
-const KIND = (f, m, t) => f * 4 + m + 2 * t;                     // f spots filled, m: the mover is on it, t: the other player is
-const POW = Array.from({ length: 20 }, (_, k) => 3 * Math.pow(8, k));   // (a kind's place in a position's number)
-export function shelfSolve(pm, me, cf, until) {
-  const per = cf.per, cells = pm.cells, n = Math.ceil(cells.length / per), o = other(me);
-  const K = 4 * (per + 1), counts = new Array(K).fill(0), shelves = [];   // shelves: each shelf's kind, to turn a kind back into a spot
-  for (let s = 0; s < n; s++) {
-    const row = cells.slice(s * per, s * per + per);
-    const k = KIND(row.filter(Boolean).length, row.includes(me) ? 1 : 0, row.includes(o) ? 1 : 0); shelves.push(k); counts[k]++;
+// Each shelf's value for the mover, looking `depth` moves on (Infinity: the square solved).
+export function shelfValues(pm, me, depth, until) {
+  const c = shelfCfg(pm), sh = shelvesOf(pm, me, c.per), need = shelfNeed(sh.length), clock = { until, n: 0, out: false };
+  const id = [sh.length, c.per, c.wheel].join(':'); let memo = MEMO.get(id); if (!memo) { memo = new Map(); MEMO.set(id, memo); }
+  if (memo.size > 300000) memo.clear();
+  const out = [];
+  for (const s of shelfOpen(pm.cells, c.per)) {
+    const [a, b] = sh[s]; let v = 0;
+    for (let k = 1; k <= c.wheel; k++) v -= solve(sh.map((x, i) => (i === s ? [x[1], Math.min(c.per - b, a + k)] : [x[1], x[0]])), c, need, depth - 1, memo, clock) / c.wheel;
+    out.push({ s, v });
   }
-  const tie = 0;                                                  // a tie is a draw (the square resets): nobody's
-  let bound = 1; for (let j = 1; j <= n; j++) bound = bound * (4 * per - 1 + j) / j;   // multisets of n shelves over the 4 * per kinds a shelf can be
-  let memo = SHELF_MEMO.get(per + ':' + n); if (!memo) { memo = new Map(); SHELF_MEMO.set(per + ':' + n, memo); }   // what is solved is kept for every later move and square (the same shelves: the same positions)
-  if (memo.size > 400000) memo.clear();
-  let nodes = 0, out = false;
-  const tick = () => { if (until && (++nodes & 255) === 0 && until() <= 0) out = true; };
-  // value for the mover: +1 a win, -1 a loss, 0 a reset
-  const solve = (c, t, depth) => {
-    let empty = 0, on = 0, off = 0, canM = 0, canT = 0;
-    for (let k = 0; k < K; k++) { if (!c[k]) continue; const f = Math.floor(k / 4), m = k & 1, th = (k >> 1) & 1; empty += c[k] * (per - f); on += m * c[k]; off += th * c[k]; if (f < per) { canM += (1 - m) * c[k]; canT += (1 - th) * c[k]; } }
-    if (!empty) return on > off ? 1 : off > on ? -1 : t;
-    if (depth === 0) return Math.max(-0.9, Math.min(0.9, (on - off + 0.5 * (canM - canT)) / n));
-    let key = t + 1; for (let k = 0; k < K; k++) if (c[k]) key += c[k] * POW[k]; key = key * 64 + (depth === Infinity ? 63 : depth);   // (counts under 8, kinds under 17, depth under 63: a number)
-    const got = memo.get(key); if (got !== undefined) return got;
-    tick();
-    let bestV = -Infinity;
-    for (let k = 0; k < K && !out; k++) {
-      if (!c[k] || Math.floor(k / 4) >= per) continue;
-      const kk = (k | 1) + 4; c[k]--; c[kk]++;                       // my mark: one more filled, me on it
-      let v = 0;
-      if (empty === 1) v = -solve(swap(c), -t, depth);              // the last spot: no grey
-      else {
-        for (let j = 0; j < K; j++) {
-          if (!c[j]) continue;
-          const f = Math.floor(j / 4), w = c[j] * (per - f) / (empty - 1);
-          if (!w) continue;
-          c[j]--; c[j + 4]++;
-          v -= w * solve(swap(c), -t, depth - 1);
-          c[j + 4]--; c[j]++;
-          if (out) break;
-        }
-      }
-      c[kk]--; c[k]++;
-      if (v > bestV) bestV = v;
-    }
-    if (!out) memo.set(key, bestV);
-    return bestV;
-  };
-  const swap = c => { const s = new Array(K).fill(0); for (let k = 0; k < K; k++) if (c[k]) s[(k & ~3) + ((k & 1) << 1) + ((k >> 1) & 1)] = c[k]; return s; };
-  const pick = depth => {                                        // the kind to mark, by the value after it
-    let top = null;
-    for (let k = 0; k < K && !out; k++) {
-      if (!counts[k] || Math.floor(k / 4) >= per) continue;
-      const c = counts.slice(); c[k]--; c[(k | 1) + 4]++;
-      let v = 0, empty = 0; for (let j = 0; j < K; j++) empty += c[j] * (per - Math.floor(j / 4));
-      if (!empty) v = -solve(swap(c), -tie, depth);
-      else for (let j = 0; j < K; j++) { if (!c[j]) continue; const w = c[j] * (per - Math.floor(j / 4)) / empty; if (!w) continue; c[j]--; c[j + 4]++; v -= w * solve(swap(c), -tie, depth - 1); c[j + 4]--; c[j]++; if (out) break; }
-      if (out) break;                                            // (the clock: this kind's value is not whole)
-      if (!top || v > top.v) top = { k, v };
-    }
-    return top;
-  };
-  let got = null;
-  if (bound <= 60000) { if (until) got = pick(2); const ex = pick(Infinity); if (!out || !got) got = ex; }   // (with a clock, a quick look first: the solve may be cut short)
-  else if (!until) got = pick(4);
-  else for (let d = 2; !out && d <= 2 * n * per; d++) { const r = pick(d); if (!out || !got) got = r; }
-  if (!got) return shelfPick(pm, me, null);                      // (no time at all: the ordinary pick)
-  const s = shelves.indexOf(got.k), at = cells.findIndex((c, i) => !c && Math.floor(i / per) === s);
-  return { i: at, v: got.v };
+  return out;
+}
+// The turns still needed: the shelves short of the square, each about a turn and a half, less the leads it has.
+export function needs(pm, p) {
+  const c = shelfCfg(pm), n = pm.cells.length / c.per, need = shelfNeed(n);
+  let lead = 0; for (let s = 0; s < n; s++) { const a = shelfAt(pm.cells, s, c.per); if (a.room) lead += Math.max(0, a[p] - a[other(p)]) / c.per; }
+  return Math.max(0.3, (need - shelfOn(pm.cells, p, c.per)) * (c.per / (c.wheel + 1)) * 0.6 - lead);
+}
+// Easy looks no further than the boxes now (`aiLookEasy` 1), Normal a move on, Hard solves the square where it
+// is small enough (the usual 5 shelves of 5), else looks four moves on, within ctx.until.
+export function best(pm, me, rng, style, ctx) {
+  const c = shelfCfg(pm), level = (ctx && ctx.level) || 'normal', n = pm.cells.length / c.per;
+  const small = n * c.per <= 25;
+  const depth = level === 'hard' ? (small ? Infinity : 4) : level === 'easy' ? Number(c.aiLookEasy) || 1 : Number(c.aiLookNormal) || 2;
+  const vals = shelfValues(pm, me, depth === Infinity ? 99 : depth, level === 'hard' && ctx ? ctx.until : null);
+  let top = null; for (const x of vals) { const v = x.v + (rng ? rng() * 0.01 : 0); if (!top || v > top.v) top = { s: x.s, v }; }
+  return { move: top.s, i: top.s, v: top.v };
+}
+// A weaker pick (the level's mistakes, core/ai.js aiSlip): any other shelf with room.
+export function worse(pm, me, rng, ctx) {
+  const open = shelfOpen(pm.cells, shelfCfg(pm).per).filter(s => s !== (ctx && ctx.best));
+  return open.length ? open[randInt(rng, open.length)] : null;
 }

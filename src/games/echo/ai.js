@@ -1,16 +1,35 @@
-// Echo: the computer's play.
+// Echo: the computer's play. It bets, then repeats the pattern right as often as its length allows.
 import { tune } from '../../core/tune.js';
-import { ECHO } from './rules.js';
+import { echoCfg } from './rules.js';
 
-// How often it beats each pattern (the admin's settings, in %; ECHO's without a type).
-const aiPass = pm => { const t = tune(pm); return t.ai1 ? [t.ai1, t.ai2, t.ai3, t.ai4].map(x => x / 100) : ECHO.aiPass; };
-export function needs(pm, p) {
-  const q = aiPass(pm); let n = 0; for (let l = pm.level[p]; l < ECHO.lengths.length; l++) n += 1 / q[l]; return Math.max(1, n);
-}
 const num = (v, d) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
-// By level: Easy and Hard beat each pattern that share of Normal's rate (aiSkillEasy / aiSkillHard %, at most 99%).
-const skill = (pm, lv) => (lv === 'easy' ? num(tune(pm).aiSkillEasy, 80) : lv === 'hard' ? num(tune(pm).aiSkillHard, 122) : 100) / 100;
-export function best(pm, me, rng, style, ctx) {   // it beats a pattern as often as its length allows (its taps come from the pattern itself: see cpuEcho)
-  const a = aiPass(pm), q = Math.min(0.99, a[Math.min(pm.level[me], a.length - 1)] * skill(pm, ctx && ctx.level));
-  return { move: { echo: rng() < q ? 'pass' : 'fail', at: rng() }, q };
+const SUF = { easy: 'Easy', hard: 'Hard' };
+// A level's hand: how often it repeats the smallest bet right, how much less often for each step more, and how far
+// from its best bet it strays (the admin's settings).
+function hand(pm, lv) {
+  const t = tune(pm), s = SUF[lv] || '', d = lv === 'easy' ? [85, 9, 4] : lv === 'hard' ? [98, 5, 0] : [94, 7, 2];
+  return { pass: num(t['aiPass' + s], d[0]) / 100, drop: num(t['aiDrop' + s], d[1]) / 100, wild: num(t['aiWild' + s], d[2]) };
+}
+export const echoOdds = (pm, lv, n) => { const h = hand(pm, lv), c = echoCfg(tune(pm)); return Math.max(0.03, Math.min(0.99, h.pass - h.drop * (n - c.lo))); };
+// The bet worth most on average, never more than it needs to win.
+function bestBet(pm, lv, need) {
+  const c = echoCfg(tune(pm)); let b = c.lo, bv = -1;
+  for (let n = c.lo; n <= c.hi; n++) { const v = Math.min(n, need) * echoOdds(pm, lv, n); if (v > bv + 1e-9) { bv = v; b = n; } }
+  return { n: b, v: bv };
+}
+const left = (pm, p) => Math.max(1, echoCfg(tune(pm)).target - ((pm.pts && pm.pts[p]) || 0));
+export function needs(pm, p) {
+  const need = left(pm, p), far = bestBet(pm, 'normal', 99);
+  return Math.max(1, need / Math.max(0.5, far.v));
+}
+export function best(pm, me, rng, style, ctx) {
+  const lv = (ctx && ctx.level) || 'normal', c = echoCfg(tune(pm)), need = left(pm, me);
+  if (pm.bet && pm.bet.by === me) {                              // the attempt (its taps come from the pattern itself: core/ai.js cpuEcho)
+    const q = echoOdds(pm, lv, pm.bet.n);
+    return { move: { echo: rng() < q ? 'pass' : 'fail', at: rng() }, q: pm.bet.n >= need ? q : 0 };
+  }
+  const b = bestBet(pm, lv, need), w = hand(pm, lv).wild;
+  let n = b.n + (w ? Math.round((rng() * 2 - 1) * w) : 0);
+  n = Math.max(c.lo, Math.min(c.hi, n));
+  return { move: { bet: n }, q: n >= need ? echoOdds(pm, lv, n) : 0 };
 }
