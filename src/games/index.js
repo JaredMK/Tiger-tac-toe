@@ -155,6 +155,12 @@ import * as bsgR from './birdsong/rules.js'; import * as bsgA from './birdsong/a
 import * as tcuR from './topcup/rules.js'; import * as tcuA from './topcup/ai.js'; import * as tcuM from './topcup/meta.js'; add('topcup', tcuR, tcuA, tcuM);
 import * as strailR from './strail/rules.js'; import * as strailA from './strail/ai.js'; import * as strailM from './strail/meta.js'; add('strail', strailR, strailA, strailM);
 import * as abcR from './abctac/rules.js'; import * as abcA from './abctac/ai.js'; import * as abcM from './abctac/meta.js'; add('abctac', abcR, abcA, abcM);
+import * as rf4R from './rollfour/rules.js'; import * as rf4A from './rollfour/ai.js'; import * as rf4M from './rollfour/meta.js'; add('rollfour', rf4R, rf4A, rf4M);
+import * as iceR from './thinice/rules.js'; import * as iceA from './thinice/ai.js'; import * as iceM from './thinice/meta.js'; add('thinice', iceR, iceA, iceM);
+import * as plkR from './plank/rules.js'; import * as plkA from './plank/ai.js'; import * as plkM from './plank/meta.js'; add('plank', plkR, plkA, plkM);
+import * as rkgR from './ringking/rules.js'; import * as rkgA from './ringking/ai.js'; import * as rkgM from './ringking/meta.js'; add('ringking', rkgR, rkgA, rkgM);
+import * as pipR from './pipes/rules.js'; import * as pipA from './pipes/ai.js'; import * as pipM from './pipes/meta.js'; add('pipes', pipR, pipA, pipM);
+import * as koR from './knockout/rules.js'; import * as koA from './knockout/ai.js'; import * as koM from './knockout/meta.js'; add('knockout', koR, koA, koM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);
