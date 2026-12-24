@@ -354,10 +354,11 @@
         {
           "id": "your-chase-around",
           "title": "Chase Around",
-          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards and the look are what you pictured.",
+          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards (new numbers, 14 spaces) and the look are what you pictured, and that squares end in about 4 turns each.",
           "covers": [
             "circle-chase-new-game",
-            "chase-around-rename"
+            "chase-around-rename",
+            "chase-around-rebalance"
           ]
         },
         {
@@ -527,6 +528,42 @@
           ]
         },
         {
+          "id": "your-ipad-and-fold",
+          "title": "iPad and iPhone Duo",
+          "steps": "Not part of 1.46: it needs the next App Store build. After \"npm run ios:update -- staging\", run it from Xcode on an iPad or the iPad simulator, and on the iPhone Duo simulator (Xcode 27.1). The board and the mini-game should sit side by side; turn it and fold it part way through a game.",
+          "covers": [
+            "ipad-and-fold-app"
+          ]
+        },
+        {
+          "id": "your-balloon-launch",
+          "title": "Balloon Launch",
+          "steps": "Play a square against the computer. Pump, let go once and burst once. Judge the balloon growing and changing, the flight, the burst and the risk.",
+          "covers": [
+            "balloon-launch-new-game"
+          ]
+        },
+        {
+          "id": "your-five-reworks",
+          "title": "Echo, Shelves, Cup Pong and Road Hop, reworked",
+          "steps": "Play a square of each against the computer. Judge whether Echo's bet and Shelves' wheel are fun, whether Cup Pong now feels smooth, and whether tap and swipe suit Road Hop. Check Districts is gone.",
+          "covers": [
+            "echo-bet",
+            "shelves-wheel",
+            "cup-pong-exact-landing",
+            "roadhop-tap-swipe",
+            "districts-retired"
+          ]
+        },
+        {
+          "id": "your-tall-order",
+          "title": "Tall Order",
+          "steps": "Test play a few squares from Admin, Games, Tall Order. Judge the block's speed (too fast or too slow to line up?), whether losing the top floor on a miss feels fair, and whether 9 floors is the right length.",
+          "covers": [
+            "tall-order-new-game"
+          ]
+        },
+        {
           "id": "your-shared-board-six",
           "title": "Six new shared-board games",
           "steps": "Test play each from Admin, Games: Roll Four, Thin Ice, Tippy Plank, Water Works, King of the Ring, Knockout. Judge which are fun enough to keep, whether the pull-back flick feels right on a phone, and whether Knockout is too kind to whoever goes first.",
@@ -537,14 +574,6 @@
             "water-works-new-game",
             "king-of-the-ring-new-game",
             "knockout-new-game"
-          ]
-        },
-        {
-          "id": "your-ipad-and-fold",
-          "title": "iPad and iPhone Duo",
-          "steps": "Not part of 1.46: it needs the next App Store build. After \"npm run ios:update -- staging\", run it from Xcode on an iPad or the iPad simulator, and on the iPhone Duo simulator (Xcode 27.1). The board and the mini-game should sit side by side; turn it and fold it part way through a game.",
-          "covers": [
-            "ipad-and-fold-app"
           ]
         }
       ]
@@ -1188,11 +1217,25 @@
           "id": "fruit-merge-first-to-25",
           "title": "Fruit Merge: first to 25 points",
           "steps": [
-            "In Admin, Games, Fruit Merge, set Kinds handed out back to 3 (staging has it at 1, which makes the race long and one-sided), Save, then tap Test play.",
+            "In Admin, Games, Fruit Merge, tap Test play.",
             "Drop fruit until someone reaches 25 points: the square is won at that moment. There is no limit on drops, so you can win it even if the other player never plays there.",
             "Judge the length. Points to win is a setting on the same page."
           ],
           "who": "you"
+        },
+        {
+          "id": "fruit-merge-three-kinds",
+          "title": "Fruit Merge: three kinds of fruit handed out again",
+          "steps": [
+            "In Admin, Games, Fruit Merge, Kinds handed out reads 3 on staging.",
+            "In Test play the fruit you are handed varies between blueberry, cherry and grape."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "The deploy writes 3 to staging's saved setting; the value was read back from staging's database after the deploy. Production has no saved value and uses the game's default of 3."
+          }
         },
         {
           "id": "hippo-straight-lunge",
@@ -1348,6 +1391,65 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Real taps in a browser at 320, 360 and 390 px wide: the warning whole, nothing moved, a double tap only warned, the second tap called it, another ball was called at once."
+          }
+        },
+        {
+          "id": "balloon-launch-new-game",
+          "title": "Balloon Launch: pump, let go, burst",
+          "steps": [
+            "Admin account on staging: Play Computer with only Balloon Launch ticked (it is under Testing).",
+            "Pump a few times: the balloon swells, its face gets more worried and it creaks. Let go: it shoots up, deflating, and scores the height it reaches.",
+            "Pump until it bursts: POP, nothing scored, the turn passes.",
+            "Judge the look and feel of the growing balloon, the flight and the burst, and whether the risk feels fair."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "balloon-launch-balance",
+          "title": "Balloon Launch: balance and fit",
+          "steps": [
+            "Nothing to do: measured by simulation and in a browser."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "3,000 computer squares at Normal: about 4.75 turns each (median 4.5), the first mover wins 54%. Hard beats Normal 61% and Normal beats Easy 65% (a game of luck). One player alone always wins the square. Rules tests pass; header, miniature fit and miniature text checks pass at 320 to 430 px; played in Chromium at 360x640 with no errors or scrolling. Not played on a real iPhone."
+          }
+        },
+        {
+          "id": "chase-around-rebalance",
+          "title": "Chase Around: new card numbers, shorter squares",
+          "steps": "Admin, Games, Chase Around: press Reset to defaults if you ever saved its settings. Then play a few squares against the computer. The track has 14 spaces. The cards read Warm-up 0, 2, 5; Slingshot -1, -1, 9; Trap -2, 0, WIN; Jog 1, 1, 1; Sprint 5, 1, 0. A square should take about 4 turns each, most end by one runner catching the other, and both cards you draw should feel worth weighing. A first Trap steps back 2 and says Trap 1 of 3 set.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Simulated: Normal v Normal 4.0 turns each (median 4), first mover 54%, 7 in 10 by a catch; the game's rule, screen and simulation tests pass. Whether it is fun is yours to judge."
+          }
+        },
+        {
+          "id": "tall-order-new-game",
+          "title": "New game: Tall Order (the sliding block tower)",
+          "steps": [
+            "In Admin, Games, Tall Order, tap Test play. Tap Start: a block slides left and right under the crane.",
+            "Tap anywhere to drop it. The part over the floor below stays as your floor; the part hanging off falls away, and your next block is that much narrower. A drop dead on says PERFECT! and loses nothing.",
+            "Keep dropping until a block misses the tower. It knocks the top floor off, a fresh wide deck is set on top, and your turn ends.",
+            "Both players build the same tower. The first with 9 floors of their own color in it wins the square."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "tall-order-balance",
+          "title": "Tall Order: balance and fit",
+          "steps": [
+            "Nothing to do: measured by simulation and in a browser."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "3,000 computer squares at Normal: about 4.3 turns each (median 4), the first mover wins 58%; Hard beats Normal 70%, Normal beats Easy 71%. One player alone always wins the square. Rules and screen tests pass; header checks pass at 320, 360, 390 and 430 px, miniature fit and text checks pass; a square won against the computer, on one phone and online in the page's own flow tests; looked at in Chromium at 360x640 and 375x667. The computer's timing stands in for a finger: whether the block's speed feels right is Jared's call. Not played on a real iPhone."
           }
         }
       ]
@@ -3007,6 +3109,52 @@
           }
         },
         {
+          "id": "echo-bet",
+          "title": "Echo: say how many steps you can repeat",
+          "steps": [
+            "Open Echo. Pick a number from 4 to 15, watch the pattern, repeat it.",
+            "All right: that many points. One wrong pad: nothing.",
+            "First to 25 points takes the square. One player alone can win it."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "shelves-wheel",
+          "title": "Shelves: the wheel version",
+          "steps": [
+            "Tap a shelf. The wheel gives 1 to 4 of your boxes, which land on it.",
+            "A full shelf goes to whoever has more boxes on it. Three of five shelves wins."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "cup-pong-exact-landing",
+          "title": "Cup Pong: the ball lands exactly where you flick",
+          "steps": [
+            "Flick at a cup: the same flick always lands in the same place.",
+            "Online, your own ball flies at once, with no hang at the top.",
+            "The rim near the cup drops in. The outer rim bounces out."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "roadhop-tap-swipe",
+          "title": "Road Hop: tap to hop forward, swipe sideways or back",
+          "steps": [
+            "Start a crossing. A tap anywhere hops forward. A swipe left, right or down hops that way.",
+            "No arrow buttons by default (the admin page can bring them back)."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "districts-retired",
+          "title": "Districts is retired",
+          "steps": [
+            "Admin page, All games: Districts is under Deprioritized and is dealt to nobody."
+          ],
+          "who": "you"
+        },
+        {
           "id": "roll-four-new-game",
           "title": "New game: Roll Four",
           "steps": [
@@ -3479,6 +3627,36 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Automatic tests, the menu fit check on every iPhone size, and looked at on phone and desktop sizes in a browser."
+          }
+        },
+        {
+          "id": "stopwatch-instant-stop",
+          "title": "Stop Watch shows your time the moment you stop it",
+          "steps": [
+            "Playtest Stop Watch, tap Start, then tap Stop! after the time has faded.",
+            "The time shows at once, and the button on top of the stopwatch goes in and springs back.",
+            "A moment later the points and how far off you were show, with nothing on the page moving."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and a real browser at two phone sizes: the time was showing in the tap itself, before anything else ran. How it feels on a real iPhone was not checked."
+          }
+        },
+        {
+          "id": "admin-who-voted",
+          "title": "Admin: see who voted for each game",
+          "steps": [
+            "On the admin page, open Schedule & votes.",
+            "Under each game's count in Current votes, the players who voted for it are listed by name.",
+            "Last week's names are in last week's row, further down."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, a real database test that only the admin can read the ballots, and looked at with made-up votes at phone and desktop sizes. Not looked at with real votes."
           }
         }
       ]

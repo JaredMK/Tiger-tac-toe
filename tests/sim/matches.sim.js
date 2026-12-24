@@ -137,7 +137,7 @@
         return nums;
       }
       case 'bullseye': return { x: Math.round(rng() * 1000) / 1000, y: Math.round(rng() * 1000) / 1000 };
-      case 'echo': { const seq = L.echoSeq(m, p, m.level[p]); return rng() < 0.5 ? seq.slice() : seq.slice(0, Math.floor(rng() * seq.length)).concat(Math.floor(rng() * 4)); }
+      case 'echo': { const b = m.bet && m.bet.by === p ? m.bet : null; if (!b) return { bet: 4 + Math.floor(rng() * 4) }; const seq = b.seq; return rng() < 0.5 ? seq.slice() : seq.slice(0, Math.floor(rng() * seq.length)).concat(Math.floor(rng() * 4)); }
       case 'plinko': { const open = L.plinkoOpen(m); return open[Math.floor(rng() * open.length)]; }
       case 'pong': return { aim: rng() * 2 - 1, power: rng() };
       case 'trivia': { if (!m.ask) return 'auto'; const left = [0, 1, 2, 3].filter(k => !(m.crossed || []).includes(k)); return left.length ? left[Math.floor(rng() * left.length)] : 'auto'; }

@@ -156,9 +156,12 @@ async function hop(h, stop) {
   await h.tap('[data-act="rh-go"]', 600);
   for (const [n, d] of moves) {
     if (stop && h.clock() - t0 > stop) return;
-    await h.glide(await h.until(() => h.q(`[data-hop="${d}"]`)), 70);
-    await h.until(() => !get() || get().sim.n >= n - 1, 9000); if (!get()) return;
-    h.press(); await h.wait(20); h.lift();
+    // Tap anywhere to hop forward; a short swipe hops sideways or back (the finger already down, so the flick is on time).
+    const r = box(h), c = [r.left + r.width / 2, r.top + r.height * 0.62], w = [[0, 0], [1, 0], [0, 1], [-1, 0]][d];
+    await h.glide([c[0] - w[0] * 12, c[1] - w[1] * 12], 70); if (d) h.press();
+    await h.until(() => !get() || get().sim.n >= n - 1, 9000); if (!get()) { if (d) h.lift(); return; }
+    if (d) await h.glide([c[0] + w[0] * 14, c[1] + w[1] * 14], 16); else { h.press(); await h.wait(20); }
+    h.lift();
   }
 }
 

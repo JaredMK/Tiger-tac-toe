@@ -5,6 +5,7 @@ import { targetCfg, targetLine, targetRing } from '/src/games/target/rules.js';
 import { CRK, cricketCfg, cricketSpot } from '/src/games/cricket/rules.js';
 import { KEYD, keydCfg, keydHole, keydSpeed } from '/src/games/keydrop/rules.js';
 import { barrelAim, barrelCfg, barrelTarget } from '/src/games/barrel/rules.js';
+import { tallAligns, tallTop } from '/src/games/tallorder/rules.js';
 import { stwTarget } from '/src/games/stopwatch/rules.js';
 import { ptCfg, ptFlips } from '/src/games/pageturn/rules.js';
 import { PZ, pzAt } from '/src/games/pizza/rules.js';
@@ -116,6 +117,18 @@ export const SCRIPTS = {
       h.cue(); await hit(0, 0);
       await h.wait(400); h.cue(); await hit(1, -150);
       await h.wait(500); h.cue(); await hit(2, 0); await h.won();
+    },
+  },
+  tallorder: {
+    set: m => { m.fl = [[40, 20, 'O'], [41, 17, 'O'], [40, 20, 'N'], [40, 20, 'X'], [41, 17, 'X'], [42, 14, 'X'], [40, 20, 'N'], [40, 20, 'X'], [41, 18, 'X'], [41, 16, 'X'], [40, 20, 'N']]; m.n = 12; },
+    async play(h) {
+      const b = 'main .gwrap .tobtn', L = () => peek('tallorder').live;
+      // a drop `off` ms from the moment the block is dead on the floor below
+      const drop = async off => { const i = L().drops.length; await h.until(() => L() && L().at[i]); const l = L(), al = tallAligns(l.c, i, tallTop(l.c, l.fl), l.n0 + i, 9000).filter(t => t > 700)[0]; await stop(h, l.t0 + l.at[i].s + al + off); };
+      h.cue(); await h.wait(500); await h.tap(b, 600); await h.until(L); await h.glide(b, 60);
+      await h.wait(250); h.cue(); await drop(0);
+      await h.wait(250); h.cue(); await drop(45);
+      await h.wait(300); h.cue(); await drop(0); await h.won();
     },
   },
   keydrop: {

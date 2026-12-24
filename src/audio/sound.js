@@ -658,6 +658,11 @@ SND.setVolume = function (pct) {
 try { const v = Number(localStorage.getItem(KEY + '.vol')); if (localStorage.getItem(KEY + '.vol') != null && Number.isFinite(v)) SND.volume = Math.max(0, Math.min(100, v)) / 100; } catch (e) { /* no storage: full volume */ }
 try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* not here: the silent switch is the phone's own */ }
 // ----- The six games of December 2026 (and Road Race's wheel): each game's own sounds between its two marks (one block a game, so they merge cleanly). -----
+// [balloon] Balloon Launch: its sounds (names start `bn`): the pump's stroke, the rubber's creak as it stretches (played higher the fuller it is), the bang, and the air sputtering out as it flies (played slower for a longer flight)
+def('bnPump', 0.22, (c, d, t) => { sfxNoise(c, d, t, .16, { f: 900, to: 2600, q: .9, vol: .4, att: .02 }); sfxTone(c, d, t + .13, 260, .05, { to: 190, vol: .22, att: .003 }); }, { level: .36, vary: true });
+def('bnCreak', 0.3, (c, d, t) => { sfxTone(c, d, t, 520, .12, { to: 700, type: 'triangle', vol: .34, att: .02 }); sfxTone(c, d, t + .11, 690, .16, { to: 880, type: 'triangle', vol: .3, att: .02 }); sfxNoise(c, d, t, .26, { f: 2100, q: 6, vol: .1, att: .03 }); }, { level: .34 });
+def('bnPop', 0.34, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 3200, q: .5, vol: .8, att: .001 }); sfxNoise(c, d, t + .02, .22, { f: 1100, to: 380, q: .7, vol: .4, att: .004 }); sfxTone(c, d, t, 420, .09, { to: 210, type: 'triangle', vol: .5, att: .001 }); }, { level: .6 });
+def('bnFly', 1.0, (c, d, t) => { for (let i = 0; i < 16; i++) { const k = i / 16, at = t + k * k * .5 + k * .46; sfxTone(c, d, at, 340 + 520 * k + (i % 2) * 60, .05 - .02 * k, { to: 300 + 480 * k, type: 'triangle', vol: .36 * (1 - .6 * k), att: .004 }); sfxNoise(c, d, at, .04, { f: 1500 + 2200 * k, q: 1.6, vol: .14 * (1 - .5 * k), att: .003 }); } }, { level: .44 });
 // [pint] Split It: its sounds (names start `pn`)
 def('pnGulp', 0.1, (c, d, t) => { sfxTone(c, d, t, 210, .08, { to: 120, vol: .5, att: .004 }); sfxNoise(c, d, t, .03, { f: 700, q: 1.2, vol: .14, att: .002 }); }, { level: .36, vary: true });   // Split It (December 2026): a gulp as the drink goes down; the gasp as the glass comes away; the drink sloshing to rest; a split's chime, a perfect one's run, a miss's low note; the fresh pint sliding up into the hand
 def('pnStop', 0.2, (c, d, t) => { sfxNoise(c, d, t, .02, { f: 2400, q: 1.5, vol: .3, att: .001 }); sfxNoise(c, d, t + .03, .15, { f: 1500, to: 700, q: .8, vol: .26, att: .03 }); }, { level: .32 });
@@ -1079,9 +1084,23 @@ let ownDown = false, ownUp = -1e9;
 export function ownPress() { ownDown = true; }
 // Every control plays its tap sound when pressed (whether or not the game takes the press). The moves
 // and card turns play their own sounds, from their events. A press on a disabled control is an error.
-const GAME_ACT = /^(ice|tpk|wwp|pint|gems|castle|tanks|jig|hive|stw|pt|ey|rl|mo|tk|wl|gpn|pizza|tcu|strail)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
+// [tallorder] Tall Order: its sounds (names start `to`)
+// Start: a crane's two-note hoot. A block let go: a short falling whoosh. It lands: a blocky thunk (higher up a run).
+// A perfect drop: a bright two-note ring. A cut piece: a small snap. A miss: a falling whistle; the floors it knocks
+// off: a rumble of knocks; the new deck: a plank's clap. The winning floor: a rising run of four notes.
+def('toGo', 0.26, (c, d, t) => { sfxTone(c, d, t, 392, .1, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .11, 523, .14, { type: 'triangle', vol: .42, att: .004 }); }, { level: .4 });
+def('toDrop', 0.14, (c, d, t) => sfxNoise(c, d, t, .12, { f: 1900, to: 600, q: 1.1, vol: .3, att: .01 }), { level: .3 });
+def('toLand', 0.2, (c, d, t) => { sfxTone(c, d, t, 300, .13, { to: 170, type: 'triangle', vol: .7, att: .001 }); sfxNoise(c, d, t, .05, { f: 900, filter: 'lowpass', vol: .4, att: .001 }); }, { level: .46 });
+def('toPerfect', 0.36, (c, d, t) => { sfxTone(c, d, t, 784, .16, { type: 'sine', vol: .4, att: .003 }); sfxTone(c, d, t + .08, 1047, .26, { type: 'sine', vol: .4, att: .003 }); sfxTone(c, d, t + .08, 2094, .16, { type: 'sine', vol: .1, att: .003 }); }, { level: .44 });
+def('toChip', 0.1, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 2400, q: 1.6, vol: .4, att: .001 }); sfxTone(c, d, t, 620, .06, { to: 380, type: 'triangle', vol: .25, att: .001 }); }, { level: .32, vary: true });
+def('toMiss', 0.5, (c, d, t) => sfxTone(c, d, t, 900, .46, { to: 240, type: 'sine', vol: .4, att: .02 }), { level: .38 });
+def('toCrash', 0.5, (c, d, t) => { for (let k = 0; k < 4; k++) { sfxTone(c, d, t + k * .09, 240 - k * 28, .12, { to: 110, type: 'triangle', vol: .55, att: .001 }); sfxNoise(c, d, t + k * .09, .07, { f: 700, filter: 'lowpass', vol: .4, att: .001 }); } }, { level: .46 });
+def('toDeck', 0.16, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 1500, q: .9, vol: .45, att: .001 }); sfxTone(c, d, t, 260, .12, { to: 200, type: 'triangle', vol: .4, att: .001 }); }, { level: .36 });
+def('toWin', 0.62, (c, d, t) => { [523, 659, 784, 1047].forEach((f, k) => sfxTone(c, d, t + k * .1, f, k === 3 ? .3 : .12, { type: 'triangle', vol: .45, att: .004 })); }, { level: .5 });
+// [/tallorder]
+const GAME_ACT = /^(ice|tpk|wwp|tall|pint|gems|castle|tanks|jig|hive|stw|pt|ey|rl|mo|tk|wl|gpn|pizza|tcu|strail)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
 const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pick': null, 'tw-place': null, wtzoom: null, wtpan: null, 'tw-q': null, 'tw-dir': null, 'tp-stop': null, 'tl-go': null, 'tl-undo': null, 'tl-done': null, 'ns-d': null, 'ns-s': null, 'ns-clr': null, 'bd-col': null, 'bd-turn': null, 'bd-drop': null, 'rr-go': null, 'rt-go': null, 'fs-go': null, 'ck-stop': null, 'hr-go': null, explain: 'open', 'explain-close': 'close', pause: 'open', 'pause-resume': 'close', zoom: null, move: null, pick: null,
-  'echo-tap': null, 'echo-play': null, bulls: null, bowl: null, 'run-go': null, 'fing-start': null, 'odd-reveal': null, 'trivia-reveal': null, 'att-start': null, 'hc-key': null, 'snap-cell': null, 'snap-submit': null, pokmark: null, domtile: null, hpsel: 'select',   // a game's own inputs: each plays its own sound (from its handler or its move), never the click as well
+  'echo-tap': null, 'echo-play': null, 'echo-bet': null, 'echo-go': null, bulls: null, bowl: null, 'run-go': null, 'fing-start': null, 'odd-reveal': null, 'trivia-reveal': null, 'att-start': null, 'hc-key': null, 'snap-cell': null, 'snap-submit': null, pokmark: null, domtile: null, hpsel: 'select',   // a game's own inputs: each plays its own sound (from its handler or its move), never the click as well
   mmcol: 'peg', mmslot: 'peg', rlnum: 'peg', rlgrp: 'peg', rlzero: 'peg', key: 'key', bksp: 'key', enter: 'key', side: 'toggle', kind: 'toggle', 'anim-set': 'toggle', lside: 'toggle', timer: 'toggle', adv: 'toggle',
   'set-sound': 'toggle', 'set-vib': 'toggle', settings: 'open', 'settings-back': 'close', 'pause-settings': 'open', 'games-all': 'select', 'games-none': 'deselect', share: 'copy', back: 'tap' };   // (back: the Board button in a square, a plain tap)
 TAP_SOUND['brl-fire'] = null;

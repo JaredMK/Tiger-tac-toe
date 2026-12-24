@@ -16,7 +16,7 @@
 import { makeRng, needRng, randInt } from '../../core/random.js';
 import { tune } from '../../core/tune.js';
 
-export const STW = { late: 3000, show: 1800, beat: 450 };   // ms: how long past the target the watch stops by itself; the result on show; the beat before the reveal
+export const STW = { late: 3000, show: 1800, beat: 300 };   // ms: how long past the target the watch stops by itself; the result on show; the beat from the stopped time to its verdict
 export function stwCfg(mini) {
   const t = tune(mini), lo = Math.min(t.tMin, t.tMax), hi = Math.max(t.tMin, t.tMax);
   const b1 = Math.min(t.b1, t.b2, t.b3), b3 = Math.max(t.b1, t.b2, t.b3), b2 = Math.min(Math.max(t.b2, b1), b3);

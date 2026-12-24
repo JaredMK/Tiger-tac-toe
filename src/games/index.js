@@ -155,6 +155,8 @@ import * as bsgR from './birdsong/rules.js'; import * as bsgA from './birdsong/a
 import * as tcuR from './topcup/rules.js'; import * as tcuA from './topcup/ai.js'; import * as tcuM from './topcup/meta.js'; add('topcup', tcuR, tcuA, tcuM);
 import * as strailR from './strail/rules.js'; import * as strailA from './strail/ai.js'; import * as strailM from './strail/meta.js'; add('strail', strailR, strailA, strailM);
 import * as abcR from './abctac/rules.js'; import * as abcA from './abctac/ai.js'; import * as abcM from './abctac/meta.js'; add('abctac', abcR, abcA, abcM);
+import * as balloonR from './balloon/rules.js'; import * as balloonA from './balloon/ai.js'; import * as balloonM from './balloon/meta.js'; add('balloon', balloonR, balloonA, balloonM);
+import * as tallR from './tallorder/rules.js'; import * as tallA from './tallorder/ai.js'; import * as tallM from './tallorder/meta.js'; add('tallorder', tallR, tallA, tallM);
 import * as rf4R from './rollfour/rules.js'; import * as rf4A from './rollfour/ai.js'; import * as rf4M from './rollfour/meta.js'; add('rollfour', rf4R, rf4A, rf4M);
 import * as iceR from './thinice/rules.js'; import * as iceA from './thinice/ai.js'; import * as iceM from './thinice/meta.js'; add('thinice', iceR, iceA, iceM);
 import * as plkR from './plank/rules.js'; import * as plkA from './plank/ai.js'; import * as plkM from './plank/meta.js'; add('plank', plkR, plkA, plkM);

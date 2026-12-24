@@ -1,5 +1,5 @@
 // Chase Around: the rules (pure: no page, no clock; the server runs the same code).
-// One circular track of `spaces` (18) for both players, who start on opposite sides and run the same way round: each is
+// One circular track of `spaces` (14) for both players, who start on opposite sides and run the same way round: each is
 // chasing the other. A turn is two moves, as Bingo's: 'draw' turns up two cards from the deck (drawn with the move's rng,
 // the server's online: nothing exists before it, so nothing is hidden; the turn is held to the square, `again`), then the
 // card played, 0 or 1 (its place in the pair); the other goes back. How far a card moves its player depends on how many
@@ -7,7 +7,7 @@
 // Landing on or passing the other player catches them and takes the square; backing into them hands it over (note
 // 'backed', `winner`); the Trap's 3rd play takes it wherever they stand (note 'trap'). Both players see everything: the
 // pair, and what each has played (`n`). A turn out of time with a pair drawn puts both cards back ('auto').
-// The cards are Jared's first table; every value, the deck's odds and the track are settings (meta.js TUNE).
+// The cards are cards.js's table; every value, the deck's odds and the track are settings (meta.js TUNE).
 import { needRng } from '../../core/random.js';
 import { tune, tuneLive } from '../../core/tune.js';
 import { CHASE_CARDS } from './cards.js';
@@ -21,7 +21,7 @@ export { CHASE_CARDS };
 export const CHT = { deal: 160, fly: 300, go: 420, hop: 210, stay: 460, catch: 700, trap: 900, hold: 420, drawHold: 60 };
 const int = (v, lo, hi, d) => { const x = Math.round(Number(v)); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
 export function cfgOf(t) {
-  const n = 2 * int(Number(t.spaces) / 2, 4, 15, 9);
+  const n = 2 * int(Number(t.spaces) / 2, 4, 15, 7);
   const odds = CHASE_CARDS.map(c => int(t[c.id + 'Odds'], 0, 9, c.odds));
   return {
     n, vals: CHASE_CARDS.map(c => c.vals.map((v, i) => int(t[c.id + (i + 1)], -9, 12, v))),
