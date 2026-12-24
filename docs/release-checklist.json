@@ -1502,6 +1502,20 @@
             "on": "2026-12-24",
             "how": "3,000 computer squares at Normal: about 4.3 turns each (median 4), the first mover wins 58%; Hard beats Normal 70%, Normal beats Easy 71%. One player alone always wins the square. Rules and screen tests pass; header checks pass at 320, 360, 390 and 430 px, miniature fit and text checks pass; a square won against the computer, on one phone and online in the page's own flow tests; looked at in Chromium at 360x640 and 375x667. The computer's timing stands in for a finger: whether the block's speed feels right is Jared's call. Not played on a real iPhone."
           }
+        },
+        {
+          "id": "peg-drop-gold-peg-lower",
+          "title": "Peg Drop: the gold peg stays out of the top two rows",
+          "steps": [
+            "Open Peg Drop against the computer: the gold +2 peg is in the third row of pegs or lower.",
+            "Hit it: the new gold peg is also in the third row or lower."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests: 200 new squares and 2,000 new gold pegs after a hit, all in rows 3 to 6. A square already going when this arrives can keep a gold peg in row 2 until it is hit."
+          }
         }
       ]
     },
