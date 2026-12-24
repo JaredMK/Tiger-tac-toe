@@ -3865,6 +3865,21 @@
             "on": "2026-12-24",
             "how": "Automatic tests, and the real admin page in a browser at computer and phone size with made-up data: the list, Cancel, Apply, and only that game's settings sent. No real push to production was made."
           }
+        },
+        {
+          "id": "rematch-new-game",
+          "title": "Rematch asks for a new game, even with one under way",
+          "steps": [
+            "With a daily game under way against a friend, open a finished game against them and tap Rematch. You land on Active Games with the challenge listed as sent, not in the game under way.",
+            "On the friend's phone, the finished game's Rematch says they want one too. Tapping it starts one new game, and no second request goes back.",
+            "Rematch beside a finished game on Active Games does the same."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automated tests on the real server handlers and the page: Rematch with a game under way sends one request, the other Rematch accepts it into one new game, no request back, and two taps at once still make one game. Not tried on two real phones."
+          }
         }
       ]
     }

@@ -46,7 +46,7 @@ test('Active Games: the rows, the urgency and the miss warning, Rematch on a fin
   assert.ok(html.indexOf('vs Tom') < html.indexOf('vs Sam'), 'soonest deadline first');
   assert.match(html, /class="dgurg low">Your turn · (1h|59m) left/); assert.match(html, /1 miss: miss again and you lose/);
   assert.match(html, /Their turn · moved 2h ago/); assert.match(html, /You won/);
-  assert.match(html, /data-act="so-chdaily" data-uid="u4" data-name="Bea"[^>]*>Rematch/);
+  assert.match(html, /data-act="so-rematch" data-uid="u4" data-name="Bea"[^>]*>Rematch/);
   assert.doesNotMatch(html, /vs Old/, 'past 14 days: gone');
   { const m = renderMenu();
     assert.equal((m.match(/class="mgrow mgturn" data-act="pause-jump"/g) || []).length, 2, 'My games: the two games on my turn, one tap from their boards');
@@ -107,7 +107,9 @@ test('a finished daily game: Rematch and Back to Active Games, never a live sear
   assert.match(w, /missed two turns/); assert.doesNotMatch(w, /resigned/);
   S.setSocial({ chOut: { c9: { to: 'u3', name: 'May', exp: Date.now() + H, status: 'pending', kind: 'daily' } } });
   w = renderWin();
-  assert.match(w, /challenge waiting/); assert.match(w, /data-act="rematch"/, 'a waiting outgoing challenge still allows the server to find an active game');
+  assert.match(w, /challenge waiting/); assert.match(w, /data-act="rematch"/, 'a waiting outgoing challenge still leaves Rematch: theirs may have come since');
+  S.setSocial({ chIn: { c8: { from: 'u3', name: 'May', exp: Date.now() + H, kind: 'daily' } } });
+  assert.match(renderWin(), /they want one too/, 'they asked first: the tap starts it');
   S.setSocial({}); state.online = null; state.winner = null; state.screen = 'games';
 });
 test('Active Games: the computer game is always the last game under way, on either side\'s turn', async () => {

@@ -2735,19 +2735,23 @@ async function withDailyFriend(a, b, work) {
   try { return await work(); }
   finally { await ref.transaction(cur => cur === null ? null : cur.token === token ? null : undefined, undefined, false); }   // (null: a first guess from an empty cache; undefined there would leave the lock on for its whole lease)
 }
-// A tap on Rematch authorizes accepting this friend's invitation. Ordinary challenge sends still wait for Accept.
+// A tap on Rematch asks for a new game, whatever games the two have under way (December 2026, Jared): their challenge
+// waiting for this player is accepted by it, else one is sent. Ordinary challenge sends still wait for Accept. A game the
+// two started in the last REMATCH_JUST_MS is this rematch already made (both tapped at once, or the first answer was
+// lost and the tap repeated): that game, never a second request.
+const REMATCH_JUST_MS = 30000;
 exports.dailyRematch = onCall(HOT, async req => {
   const { uid } = await needNamed(req), to = needOther(req.data, uid);
   await needCurrent(req);
   if (!await rateOk('dailyRematch', uid, SOC.CHALLENGE_PER_MIN)) return { ok: false, reason: 'rate' };
   if (await blockedEither(uid, to)) return { ok: false, reason: 'blocked' };
   return withDailyFriend(uid, to, async () => {
-    const rows = (await db.ref(`daily/${uid}`).get()).val() || {};
-    for (const [id, row] of Object.entries(rows).sort((a, b) => (b[1]?.upd || 0) - (a[1]?.upd || 0))) {
-      if (!row || row.opp !== to || row.over) continue;
+    const rows = (await db.ref(`daily/${uid}`).get()).val() || {}, since = now() - REMATCH_JUST_MS;
+    for (const [id, row] of Object.entries(rows)) {
+      if (!row || row.opp !== to || row.over || !(row.upd >= since)) continue;
       const pub = (await db.ref(`games/${id}/pub`).get()).val();
-      if (pub?.mode === 'daily' && pub.status === 'playing' && sideOf(pub, uid) && sideOf(pub, to))
-        return { ok: true, game: id, daily: true, again: true };
+      if (pub?.mode === 'daily' && pub.status === 'playing' && pub.created >= since && sideOf(pub, uid) && sideOf(pub, to))
+        return { ok: true, game: id, side: sideOf(pub, uid), daily: true, again: true };
     }
     const incoming = (await db.ref(`challenges/${uid}`).get()).val() || {};
     for (const [id, c] of Object.entries(incoming)) {

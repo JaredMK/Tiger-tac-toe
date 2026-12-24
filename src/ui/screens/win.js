@@ -5,7 +5,7 @@ import { other } from '../../core/util.js';
 import { connected } from '../../net/connect.js';
 import { findVisible, isMM } from '../../net/matchmaking.js';
 import { daily, dailyAck, isDailyMatch } from '../../net/daily.js';
-import { dailyPending } from '../../net/social.js';
+import { dailyAsked, dailyPending } from '../../net/social.js';
 import { lobby, room } from '../../net/room.js';
 import { N, esc, save, state, isYou } from '../app.js';
 import { toonFit, toonT } from '../art.js';
@@ -129,8 +129,8 @@ const bigSub = v => (!v ? 'same again?' : v.over ? 'new series' : v.decider ? 'w
 const BIG = (act, b, sm, extra = '') => panel(act, b, { tag: 'again?', sub: sm, cls: `y big${extra}`, k: 6 });
 function againBtns() {
   if (isDailyMatch()) {                                             // a daily game: Rematch is a new daily challenge to the same player (never a live search), then back to Active Games
-    const g = daily[state.online.game], sent = g && g.opp && dailyPending(g.opp);
-    const big = !g || !g.opp ? '' : BIG('rematch', 'Rematch!', sent ? 'challenge waiting' : !acct.user ? 'needs an account' : 'daily game');   // (a guest: Rematch goes to the sign-up)
+    const g = daily[state.online.game], asked = g && g.opp && dailyAsked(g.opp), sent = g && g.opp && dailyPending(g.opp);   // (asked: they tapped Rematch first, so this tap starts it)
+    const big = !g || !g.opp ? '' : BIG('rematch', 'Rematch!', asked ? 'they want one too' : sent ? 'challenge waiting' : !acct.user ? 'needs an account' : 'daily game');   // (a guest: Rematch goes to the sign-up)
     return `${big}${panel('leave', 'Back to Active Games', { cls: 'w dgback', k: 7 })}`;
   }
   if (isMM() && !state.online.room) return findAgainBtn();

@@ -122,13 +122,13 @@ export function guardNew(go, local = false) {
 export function closeNewAsk() { newAsk = null; SND.play('ccBack'); render(); }
 // Starting a game against a person, with this version too old for that (config/online: ui/update.js): the card instead.
 // Games already under way are never asked here. guardOnline: the same for a link, back on the menu.
-const PEOPLE = new Set(['host', 'host-share', 'join', 'search-go', 'find-again', 'so-ch', 'so-chdaily', 'so-yes', 'ask-leave']);
+const PEOPLE = new Set(['host', 'host-share', 'join', 'search-go', 'find-again', 'so-ch', 'so-rematch', 'so-yes', 'ask-leave']);
 function startsOnline(act) {
   if (PEOPLE.has(act)) return true;
   if (act === 'find-go') return !activeElsewhere();
   if (act === 'rand-go') return challengeKind === 'daily' ? !seeking : !activeElsewhere();
   if (act === 'host-retry') return !(state.online && room);      // (a room already open: only the line to it is made again)
-  if (act === 'rematch') return !!state.online && !isDailyMatch();   // (a daily rematch may open a game already going: the server says)
+  if (act === 'rematch') return !!state.online && !isDailyMatch();   // (a daily rematch may accept their request, which an older app may do: the server says)
   return false;
 }
 const playCpu = () => guardNew(() => { state.setup.mode = 'two'; state.setup.vs = 'cpu'; normSetup(state.setup); normCpu(state.setup); state.screen = 'setup'; setAdvOpen(false); commit(); }, true);
@@ -720,7 +720,7 @@ function socialAct(act, el) {
   if (act === 'so-kind') { setChallengeKind(el.dataset.v); return; }   // Play a Friend's Live | Daily: what a Challenge sends
   if (act === 'so-frmore') { tplMore(el); return; }             // (the friends list's "N more")
   if (act === 'so-ch') { setMoreFor(null); if (challengeKind === 'daily') challenge(uid, name, 'daily'); else guardNew(() => challenge(uid, name, 'live')); return; }
-  if (act === 'so-chdaily') { challenge(uid, name, 'daily').then(() => { if (state.screen !== 'friend' && state.screen !== 'games') { state.screen = 'games'; commit(); } }); return; }   // (a daily challenge starts nothing now: its note on Play a Friend or Your games)
+  if (act === 'so-rematch') { dailyRematch(uid, name); return; }   // (Recent's Rematch: a new daily game asked for, or theirs accepted)
   if (act === 'so-unsend') { cancelSent(); return; }
   if (act === 'so-cancel') { cancelOut(id); return; }            // (the Sent list's Cancel: off the list at once)
   if (act === 'so-done') { sentDone(); return; }

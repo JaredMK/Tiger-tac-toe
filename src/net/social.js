@@ -10,7 +10,7 @@
 import { fb, call, warm } from './connect.js';
 import { connectQuiet, loggedIn, savePref } from './accounts.js';
 import { enterChallengeRoom } from './room.js';
-import { dailyGroups, leaveDaily, openDaily, openDailySoon } from './daily.js';
+import { leaveDaily, openDaily, openDailySoon } from './daily.js';
 import { showNotice } from './moves.js';
 import { shortIntro } from './matchmaking.js';
 import { acct } from './accounts.js';
@@ -88,6 +88,7 @@ export const incoming = (t = now()) => Object.entries(shown('chIn')).filter(([, 
 const gamesN = g => (typeof g === 'string' && g.trim() ? g.trim().split(/\s+/).length : 0);   // (a challenge's picked mini-games: how many, shown to the one challenged)
 export const requests = () => Object.entries(shown('reqs')).map(([uid, r]) => ({ uid, name: (r && r.name) || 'Player', at: (r && r.at) || 0 })).sort((a, b) => b.at - a.at);
 export const outgoing = (t = now()) => Object.entries(shown('chOut')).filter(([, c]) => c && c.status === 'pending' && live(c, t)).map(([id, c]) => ({ id, uid: c.to, name: c.name || 'Player', exp: c.exp, daily: c.kind === 'daily' }));
+export const dailyAsked = uid => incoming().some(c => c.daily && c.uid === uid);      // (theirs to this player, waiting: a Rematch accepts it)
 export const dailyPending = uid => outgoing().some(c => c.daily && c.uid === uid);   // (a daily challenge to them still waiting: no second, December 2026)
 export const friendList = () => Object.entries(shown('friends')).map(([uid, f]) => ({ uid, name: (f && f.name) || 'Player' })).sort((a, b) => a.name.localeCompare(b.name));
 export const blockedList = () => Object.entries(shown('blocks')).map(([uid, b]) => ({ uid, name: (b && b.name) || 'Player' })).sort((a, b) => a.name.localeCompare(b.name));
@@ -219,17 +220,15 @@ export const NOTIFY = [['turn', 'Your turn'], ['remind', 'Reminders'], ['over', 
 export function setNotify(k, on) { if (!NOTIFY.some(n => n[0] === k)) return; social.notify = Object.assign({}, social.notify, { [k]: !!on }); savePref('notify/' + k, !!on); render(); }
 export function setPrivacy(v) { if (!['everyone', 'friends', 'none'].includes(v)) return; social.privacy = v; savePref('challenge', v); render(); }
 
-// A daily game's Rematch: the server opens the game already going with them, else accepts their waiting challenge, else
-// sends one. Shown at once (December 2026, Jared: it sat on the result for seconds): this phone goes to Active Games on the
+// A daily game's Rematch: always a new game (December 2026, Jared), however many are under way with them: the server
+// accepts their waiting challenge (their own Rematch), else sends one. Shown at once (December 2026, Jared: it sat on the result for seconds): this phone goes to Active Games on the
 // tap with what it can already tell, and the answer behind it changes that only where it differs.
 let rematching = false;
 export async function dailyRematch(uid, name, pick) {
   if (!loggedIn() || rematching) return;
   const user = acct.user?.uid, key = `chOut/~${uid}`, sentNote = `Daily challenge sent to ${name}.`, waiting = `A daily challenge to ${name} is already waiting.`;
-  const going = [...dailyGroups().mine, ...dailyGroups().theirs].filter(g => !g.over && g.opp === uid).sort((a, b) => (b.upd || 0) - (a.upd || 0))[0];
-  if (going) { note = ''; await openDaily(going.id); return; }     // (a game with them is on this phone's list: straight into it)
   rematching = true;
-  const theirs = incoming().some(c => c.daily && c.uid === uid), mine = dailyPending(uid);
+  const theirs = dailyAsked(uid), mine = dailyPending(uid);
   note = theirs ? `Starting your rematch with ${name}…` : mine ? waiting : sentNote;
   if (!theirs && !mine) pend[key] = { to: uid, name, kind: 'daily', status: 'pending', exp: now() + 72 * 3600000 };
   leaveDaily();
@@ -245,7 +244,7 @@ export async function dailyRematch(uid, name, pick) {
     const r = await call('dailyRematch', { uid, pick: pickText(pick || friendPick()) });
     if (acct.user?.uid !== user) return;
     if (!r?.ok) { failed(WHY[r?.reason] ? WHY[r.reason](name) : `Your rematch challenge to ${name} wasn't sent. Try again from Game History.`); return; }
-    if (r.game) {                                                  // (a game after all: into it, unless they have opened something else meanwhile: it is on Active Games)
+    if (r.game) {                                                  // (their request accepted, a new game: into it, unless they have opened something else meanwhile: it is on Active Games)
       delete pend[key]; note = '';
       if (here()) await openDaily(r.game, r.side ? { side: r.side } : undefined); else render();
       return;
