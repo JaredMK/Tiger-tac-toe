@@ -1369,6 +1369,10 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .friend-scr.cc .sopick { display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 0; }
 .friend-scr.cc .sopick .adv-h { height: 48px; }
 .friend-scr.cc .setup-box { gap: 16px; }
+/* The friends, every one: past three the list scrolls in its own box, the fourth row half in view (social.js FR_ROWS). */
+.friend-scr.cc .frlist.long { height: 236px; overflow-y: auto; padding-bottom: 4px; }
+.friend-scr.cc .frlist.long .sorow { flex: none; }
+.friend-scr.cc .frlist .tplcue { --tcb: var(--bg); transition: none; }
 .friend-scr.cc .sopick .pickwarn:empty { display: none; }
 .friend-scr.cc .mkh { margin: 0 2px; font: 700 20px/1.2 'Comic Neue', sans-serif; color: var(--ink); text-transform: none; letter-spacing: 0; text-align: left; }
 .friend-scr.cc .pk.sopill.mkinv { width: auto; min-height: 50px; margin: 4px 10px 0 6px; font-size: 20px; }

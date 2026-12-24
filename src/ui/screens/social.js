@@ -18,7 +18,7 @@ import { pushSupported } from '../../net/push.js';
 // The test notification's answer (net/push.js pushTest), shown under its button until the screen is left.
 import { joinCode } from '../../net/room.js';
 import { pickOk } from '../../net/releases.js';
-import { friendGamesRow, pickLine } from './setup.js';
+import { cueHtml, friendGamesRow, pickLine } from './setup.js';
 import { readStats } from '../../net/statscache.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
@@ -54,12 +54,14 @@ export function renderHuman() {
 // Challenge a friend (Play Human's): find a player by username, the challenges and requests waiting, your friends.
 // The challenges waiting on this player, Accept or Decline: on Active Games (December 2026; never on Play Human).
 export const incomingRows = (t = now()) => incoming(t).map(c => `<div class="sorow soin wide">${nameBtn(c.uid, c.name)}<small class="sosub">${c.daily ? 'daily game · ' : ''}${c.n ? `${c.n} mini-games · ` : ''}challenges you · <b class="sotime${c.daily ? ' long' : ''}" data-exp="${c.exp}">${leftText(c.exp - t)}</b></small><span class="sobtns">${pill('so-yes', answering === c.id ? 'Starting…' : 'Accept', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`, 'go')}${pill('so-no', 'Decline', ` data-id="${esc(c.id)}"${answering ? ' disabled' : ''}`)}${more(c.uid, c.name, 'challenge', c.id)}</span></div>`);
-// The friends Challenge a friend shows (December 2026): the three played most (this device's copy of the opponents'
-// tally), then by name; none: no section.
-export function topFriends(friends) {
+// The friends Challenge a friend shows: every one (December 2026, Jared: only three showed), the most played first (this
+// device's copy of the opponents' tally), then by name; none: no section. Past FR_ROWS the list scrolls in its own box, the
+// next row half in view and "N more" over it (setup.js tplCue), so the search and the invite stay in reach.
+export const FR_ROWS = 3;
+export function friendsPlayed(friends) {
   const me = acct && acct.user && acct.user.uid, st = me ? readStats(me) : null;
   const games = new Map(((st && (st.oppsAll || st.opps)) || []).map(r => [r.uid, r.games || 0]));
-  return friends.slice().sort((a, b) => (games.get(b.uid) || 0) - (games.get(a.uid) || 0)).slice(0, 3);
+  return friends.slice().sort((a, b) => (games.get(b.uid) || 0) - (games.get(a.uid) || 0));
 }
 // Challenge a friend (December 2026, Jared: the page was confusing): the games to draw from, the friends, a username
 // search, then one way to invite someone new (the share sheet, else copied: net/room.js shareRoom); yellow is Challenge's alone.
@@ -80,9 +82,9 @@ export function renderFriend() {
     ];
     const friends = friendList();
     const ok = pickOk();
-    const fr = topFriends(friends);
+    const fr = friendsPlayed(friends), long = fr.length > FR_ROWS;
     top = `<div class="sopick">${friendGamesRow()}<i class="pickwarn" role="status">${ok ? '' : pickLine}</i></div>
-      ${fr.length ? `<div class="sosec sofr"><h3 class="mkh">Friends</h3><div class="solist">${fr.map(f => row(f.uid, f.name, chBtn(f.uid, f.name, 'Challenge'))).join('')}</div></div>` : ''}
+      ${fr.length ? `<div class="sosec sofr"><h3 class="mkh">Friends</h3><div class="solist frlist${long ? ' long' : ''}"${long ? ' data-keep-scroll="friends" role="group" aria-label="Friends"' : ''}>${long ? cueHtml('up', 0, 'so-frmore', 'friends') : ''}${fr.map(f => row(f.uid, f.name, chBtn(f.uid, f.name, 'Challenge'))).join('')}${long ? cueHtml('dn', fr.length - FR_ROWS, 'so-frmore', 'friends') : ''}</div></div>` : ''}
       <div class="sosec"><h3 class="mkh">Search by username</h3><label class="sosearch"><span class="sr">Search for a player by username</span><input id="sosearch" type="search" value="${esc(search.q)}" maxlength="16" placeholder="Enter their username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
       <div class="sores" aria-live="polite">${res}</div></div>
       <div class="sosec soinv">${pill('host-share', 'Invite someone new', ok ? '' : ' disabled', 'needpick mkinv')}<p class="sohint mkc">Sends them a link and a code</p></div>

@@ -1746,6 +1746,21 @@
             "on": "2026-12-23",
             "how": "Win, loss, draw, practice end and the lost-connection bar drawn in Chromium at six phone sizes from 320x568 to 430x932: nothing overlaps or is cut by the new buttons. Online and daily results checked by the page tests only, not on a real iPhone."
           }
+        },
+        {
+          "id": "challenge-friend-all-friends",
+          "title": "Challenge a friend: scroll through every friend",
+          "steps": [
+            "Open Friend on the main menu, then Challenge a friend, with more than three friends on the account.",
+            "Friends shows three and part of the fourth, with \"N more\" over it. Drag the list, or tap \"N more\": every friend is there, the most played first.",
+            "Search by username and Invite someone new stay just under the list."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and the real page in a browser at five phone sizes with eleven made-up friends: scrolled to the last one, tapped N more, and the place kept when the page redraws. Not felt on an iPhone."
+          }
         }
       ]
     },

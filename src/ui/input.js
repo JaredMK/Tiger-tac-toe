@@ -65,7 +65,7 @@ import { runGo } from './runner.js';
 import { closeQuick, openQuick, quick, quickGone } from './screens/quickprof.js';
 import { hist, loadRatingHistory, openHistory, openProfile, prof, profileBack, setGearTab, setHist } from './screens/profile.js';
 import { openLeaderboard } from './screens/leaderboard.js';
-import { chaosSetup, friendPicker, setGames, setupTypes, tplAct, tplCue } from './screens/setup.js';
+import { chaosSetup, friendPicker, setGames, setupTypes, tplAct, tplCue, tplMore } from './screens/setup.js';
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
 import { closeReport, openReport } from './report.js';
 import { challengeKind, setChallengeKind, setNotify, answer, cancelOut, cancelSent, challenge, dailyRematch, warmSocial, friendAdd, friendAnswer, friendDrop, reportClose, reportOpen, reportSend, reportSet, searchInput, sentDone, setBlock, setNote, setPrivacy } from '../net/social.js';
@@ -643,7 +643,7 @@ export function init() {
     }
   });
   app.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button:not(:disabled)'); if (b) tapPop(b); }, { passive: true });   // every press pops under the finger (ui/fx.js: its own scale, the Effects intensity)
-  app.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('tpllist')) tplCue(e.target.classList.contains('long') ? e.target : null); }, { passive: true, capture: true });   // (the templates list's "N more")
+  app.addEventListener('scroll', e => { if (e.target.classList && (e.target.classList.contains('tpllist') || e.target.classList.contains('frlist'))) tplCue(e.target.classList.contains('long') ? e.target : null); }, { passive: true, capture: true });   // (the templates' and the friends list's "N more")
   app.addEventListener('pointerdown', e => {
     const sc = e.target.closest && e.target.closest('[data-keep-scroll]');
     const typing = e.target.closest && e.target.closest('input:not([type="checkbox"]), textarea, select');   // a text field may scroll up for the keyboard
@@ -718,6 +718,7 @@ function socialAct(act, el) {
   const uid = el.dataset.uid, name = el.dataset.name || 'Player', id = el.dataset.id;
   if (act === 'so-login') { needAccount('friend'); return; }
   if (act === 'so-kind') { setChallengeKind(el.dataset.v); return; }   // Play a Friend's Live | Daily: what a Challenge sends
+  if (act === 'so-frmore') { tplMore(el); return; }             // (the friends list's "N more")
   if (act === 'so-ch') { setMoreFor(null); if (challengeKind === 'daily') challenge(uid, name, 'daily'); else guardNew(() => challenge(uid, name, 'live')); return; }
   if (act === 'so-chdaily') { challenge(uid, name, 'daily').then(() => { if (state.screen !== 'friend' && state.screen !== 'games') { state.screen = 'games'; commit(); } }); return; }   // (a daily challenge starts nothing now: its note on Play a Friend or Your games)
   if (act === 'so-unsend') { cancelSent(); return; }
