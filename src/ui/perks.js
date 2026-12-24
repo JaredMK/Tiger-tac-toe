@@ -9,7 +9,7 @@ import { esc, state } from './app.js';
 import { CHEV, toon } from './art.js';
 import { KEY } from './config.js';
 import { DEMO } from './demo.js';
-import { foundingOffer } from './foundask.js';
+import { FOUND_BY, foundingOffer } from './foundask.js';
 import { firstVisit, obState } from './onboard.js';
 
 const SEEN_KEY = KEY + '.founder';
@@ -57,7 +57,7 @@ export function renderPerks(screen) {
   if (perksOpen && (screen !== openOn || !premiumVisible())) perksOpen = false;
   if (!perksOpen) return '';
   const member = isPremium(), founder = member && acct.premium.via === 'early', offer = !member && foundingOffer();
-  const line = founder ? 'Founding member' : member ? 'All yours' : offer ? 'Free with an account by December 31' : 'Everything you get';
+  const line = founder ? 'Founding member' : member ? 'All yours' : offer ? `Free with an account by ${FOUND_BY}` : 'Everything you get';
   return `<div class="lupage pkpage cc loud" role="dialog" aria-modal="true" aria-label="What Premium gets you">
     <div class="luhead"><button class="back" data-act="perks-close">${CHEV}${BACK_TO[openOn] || 'Back'}</button><h1 class="lutitle"><span>${member ? 'Your' : offer ? 'Free' : salesOpen() ? 'Go' : 'About'}</span> <span>Premium</span></h1></div>
     <div class="lubody" data-keep-scroll="perks"><p class="pkline">${line}</p>

@@ -3106,7 +3106,7 @@
           "id": "founding-member-guest-offer",
           "title": "Founding member offer for players without an account",
           "steps": [
-            "In a private window on staging, not logged in, tap Play, leave the match and go to the main menu: a yellow Free Premium! card asks you to create an account by December 31.",
+            "In a private window on staging, not logged in, tap Play, leave the match and go to the main menu: a yellow Free Premium! card asks you to create an account by January 1.",
             "See what you get opens the perks page with a Create account button. Back (top left) brings the card back.",
             "Create account opens the login screen, which says the same. Make an account: the Thank you! card shows on the main menu.",
             "Not now puts the card away for 3 days, and it shows once more on December 30 and on December 31. After a couple of finished matches, the results ask too.",
@@ -3348,6 +3348,21 @@
             "status": "checked",
             "on": "2026-12-23",
             "how": "Automatic tests cover all 15 counts, sending each once, and the page without the plugin. The Swift code has not been compiled or run: that needs a Mac."
+          }
+        },
+        {
+          "id": "free-premium-menu-callout",
+          "title": "Free Premium callout on the main menu",
+          "steps": [
+            "In a private browser window, the home page shows Free Premium! Create an account by January 1, under Play!.",
+            "Tap it: the sign-up screen opens and says the same date.",
+            "Signed in, the callout is gone. Every other place that names the offer's date now says January 1 too."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, the menu fit check on every iPhone size, and looked at on phone and desktop sizes in a browser."
           }
         }
       ]

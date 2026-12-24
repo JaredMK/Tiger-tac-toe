@@ -1501,7 +1501,7 @@ mills does: Its sails turn while a ball rolls and knock it away. Time your shot.
 
 ## Create an account prompt [acctask]
 Line: Create an account to keep your stats.
-Line, founding members: Sign up by December 31 to get Premium free.
+Line, founding members: Sign up by {date} to get Premium free.
 Button: Create account
 Not now: Not now
 
@@ -1512,11 +1512,14 @@ Button: Create account
 ## Founding member offer [foundask]
 Last day: Last day to be a founding member
 Heading: Become a founding member
+Date: January 1
+Menu callout: Free Premium!
+Menu callout, line 2: Create an account by <strong>{date}</strong>
 Create account: Create account
 See more: See what you get
 Not now: Not now
-Login screen: Create an account by December 31 and get Premium free!
-Perks page: Free with an account by December 31
+Login screen: Create an account by {date} and get Premium free!
+Perks page: Free with an account by {date}
 
 ## Credits [credits]
 Trivia: <p>Trivia questions from the <a href="https://opentdb.com" target="_blank" rel="noopener noreferrer">Open Trivia Database</a>, opentdb.com, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
