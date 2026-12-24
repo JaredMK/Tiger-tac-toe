@@ -106,7 +106,8 @@ function echoTable(mini, a, o) {
 // attempt goes in when it is complete, or at the first slip.
 function echoTap(el) {
   if (!echoDraft || echoDraft.at == null || echoDraft.sq !== state.zoom || state.flash || state.done || blocked()) return;
-  const k = Number(el.dataset.k), seq = echoSeq(state.squares[state.zoom].mini, state.turn, echoDraft.level);
+  const mini0 = state.squares[state.zoom].mini, k = Number(el.dataset.k), seq = echoSeq(mini0, state.turn, echoDraft.level);
+  if (echoDraft.at >= 0 && performance.now() - echoDraft.at < seq.length * (tune(mini0).step || ECHO.step)) return;   // the pattern is still playing: a tap counts for nothing yet (it could be followed light by light)
   SND.play('tone', { rate: ECHO_RATES[k] }); haptic('tap');
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   clearTimeout(el.offTimer); el.offTimer = setTimeout(() => el.classList.remove('on'), 220);

@@ -31,6 +31,7 @@ let launch = null;                             // this phone's throw let go onli
 let pongRep = null;                            // someone else's flick replayed by the shared system's inputs stage (ui/replay.js): { sq, p, aim, power, at }
 let src = null;                                // what the last render drew: { mini, f, by, turn, view, zoom, cups, rack }
 let raf = 0, geom = null, lastF = null, popAt = 0;
+let grab = null;                               // the ball in the hand as the finger moves it, and where it was let go: { sq, pos: [x, y, z], at (ms, once let go) } (the view's alone: the throw is the flick, wherever the ball was)
 // Someone else's throw (the computer's, the other phone's): their flick shows first, PONG.pre ms (none for a flick the
 // shared replay already pressed here, pongRep; none for this phone's own, which it just made).
 export function pongPre(f) {
@@ -82,14 +83,23 @@ function pongRead(d, x, y, now) {
   const cv = d.area.querySelector('canvas'), H = cv ? cv.offsetHeight || 400 : 400, mini = state.squares && state.squares[state.zoom] ? state.squares[state.zoom].mini : null;
   return pongFlick(pongGeom(cv ? cv.offsetWidth || 360 : 360, H), x - d.x0, d.y0 - y, v, tune(mini));
 }
+// The ball under the finger: it moves as the finger has moved since it touched down, at the hand's own depth (so
+// its size never changes), kept on the canvas. Table units, from the screen (pongProject, the other way round).
+function grabAt(d, x, y) {
+  const cv = d.area.querySelector('canvas'), W = cv ? cv.offsetWidth || 360 : 360, H = cv ? cv.offsetHeight || 400 : 400, G = pongGeom(W, H);
+  const [hx, hy, hz] = HAND, h = pongProject(G, hx, hy, hz), r = PONG.ballR * h.s;
+  const X = Math.max(r, Math.min(W - r, h.X + (x - d.x0))), Y = Math.max(r, Math.min(H - r, h.Y + (y - d.y0)));
+  return [(X - G.cx) / h.s, hy, G.hC - (Y - G.Yh) / h.s];
+}
 function pongRelease(e) {
   if (!pongDrag || e.pointerId !== pongDrag.id) return;
   const d = pongDrag; pongDrag = null;
   const r = pongRead(d, e.clientX, e.clientY, performance.now());
-  if (!r || state.screen !== 'mini' || state.flash || blocked()) return;   // too short, or sideways: not a throw (the ball stays in the hand)
+  if (!r || state.screen !== 'mini' || state.flash || blocked()) { grab = null; popAt = performance.now(); schedulePaint(); return; }   // too short, or sideways: not a throw (the ball stays in the hand)
   repNote('pong', `aim=${r.aim}|power=${r.power}`);
   const sq = state.zoom;
-  launch = { sq, p: state.turn, at: performance.now(), aim: r.aim, power: r.power };
+  grab = { sq, pos: grabAt(d, e.clientX, e.clientY), at: performance.now() };   // the ball flies from where the finger let it go
+  launch = { sq, p: state.turn, at: performance.now(), aim: r.aim, power: r.power, from: grab.pos };
   if (state.online) SND.play('pongThrow');                        // (the whoosh at the flick itself: the server's record, and the flight's sounds, come after)
   attemptMove({ aim: r.aim, power: r.power });
   if (!state.online) launch = null;                               // (here, the move played at once: the flight is the flash's, from this same frame)
@@ -158,8 +168,8 @@ export function ballAt(G, g, P, t, start) {
 }
 // This phone's own online throw before the record: the ball tossed up out of the hand along the aim, hanging at the top.
 function launchPos(l, dt) {
-  const u = clamp01(dt / LAUNCH_MS), th = l.aim * PONG.angle, bob = dt > LAUNCH_MS ? 0.012 * Math.sin((dt - LAUNCH_MS) / 180) : 0;
-  return [HAND[0] + Math.sin(th) * 0.1 * u, HAND[1] + Math.cos(th) * 0.1 * u, HAND[2] + 0.09 * Math.sin(Math.PI / 2 * u) + bob];
+  const u = clamp01(dt / LAUNCH_MS), th = l.aim * PONG.angle, bob = dt > LAUNCH_MS ? 0.012 * Math.sin((dt - LAUNCH_MS) / 180) : 0, h = l.from || HAND;
+  return [h[0] + Math.sin(th) * 0.1 * u, h[1] + Math.cos(th) * 0.1 * u, h[2] + 0.09 * Math.sin(Math.PI / 2 * u) + bob];
 }
 function ellipseAt(G, x, y, z, r) {                       // a circle of radius r on the table (at height z), as drawn: its centre and radii
   const C = pongProject(G, x, y, z), n = pongProject(G, x, y - r, z), f = pongProject(G, x, y + r, z);
@@ -246,7 +256,7 @@ function pongFrame(c, G, now) {
   const items = [];                                            // what stands on the table, drawn far to near: { d (depth: its y), draw }
   let ball = null, lifting = null;
   if (g && t != null) {
-    const start = launch && launch.sq === src.zoom && launch.p === f.by && at - launch.at < 8000 && at > launch.at ? launchPos(launch, at - launch.at) : HAND;
+    const start = launch && launch.sq === src.zoom && launch.p === f.by && at - launch.at < 8000 && at > launch.at ? launchPos(launch, at - launch.at) : grab && grab.at && grab.sq === src.zoom && Math.abs(at - grab.at) < 400 ? grab.pos : HAND;
     ball = ballAt(G, g, P, t, start);
     if (g.sunk && t >= P.lift) lifting = clamp01((t - P.lift) / PONG.lift);
     if (g.sunk) up[g.cup] = lifting == null || lifting < 1;   // the cup made stands until it is lifted off
@@ -254,6 +264,8 @@ function pongFrame(c, G, now) {
   } else if (src.pend && launch) {
     const l = launch, p = launchPos(l, now - l.at);
     ball = { x: p[0], y: p[1], z: p[2], a: 1 }; more = true;
+  } else if (!src.view && pongDrag && grab && !grab.at && grab.sq === src.zoom) {
+    ball = { x: grab.pos[0], y: grab.pos[1], z: grab.pos[2], a: 1 };   // in the hand, under the finger
   } else if (!src.view) {
     const pop = popAt && now - popAt < POP_MS ? Math.sin(Math.PI * (now - popAt) / POP_MS) * 0.3 : 0;   // back in the hand: a small pop
     ball = { x: HAND[0], y: HAND[1], z: HAND[2], a: 1, pop }; more = pop > 0;
@@ -322,6 +334,7 @@ export function init() {
     ownPress();
     const now = performance.now();
     pongDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, area, pts: [[now, e.clientX, e.clientY]] };
+    grab = { sq: state.zoom, pos: HAND.slice(), at: 0 };
     try { area.setPointerCapture(e.pointerId); } catch (err) { /* no capture: the move and up still reach the page */ }
     e.preventDefault();
   });
@@ -330,9 +343,10 @@ export function init() {
     const d = pongDrag, now = performance.now();
     d.pts.push([now, e.clientX, e.clientY]);
     while (d.pts.length > 2 && now - d.pts[1][0] > 160) d.pts.shift();   // (the oldest sample kept is the last one at least 80 ms back: pongRead)
+    if (grab && !grab.at) { grab.pos = grabAt(d, e.clientX, e.clientY); schedulePaint(); }
     const cv = d.area.querySelector('canvas'), r = cv && cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
     if (r && (e.clientY < r.top || e.clientX < r.left - 8 || e.clientX > r.right + 8)) pongRelease(e);   // the finger leaves the table: the throw goes
   });
   app.addEventListener('pointerup', pongRelease);
-  app.addEventListener('pointercancel', e => { if (pongDrag && e.pointerId === pongDrag.id) pongDrag = null; });
+  app.addEventListener('pointercancel', e => { if (pongDrag && e.pointerId === pongDrag.id) { pongDrag = null; grab = null; schedulePaint(); } });
 }

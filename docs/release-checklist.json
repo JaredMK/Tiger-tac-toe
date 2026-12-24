@@ -2941,6 +2941,36 @@
             "on": "2026-12-24",
             "how": "Automatic tests pass."
           }
+        },
+        {
+          "id": "cup-pong-ball-follows-finger",
+          "title": "Cup Pong: the ball moves under your finger while you swipe and flies from where you let it go.",
+          "steps": [
+            "Open Cup Pong (admin) and press on the table.",
+            "Drag: the ball moves under your finger.",
+            "Flick up and let go: the ball flies from where you let go, with no jump back to the start."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Drag and throw played in headless Chromium at 390x760 with screenshots; the game and view tests pass. Not felt on a real iPhone."
+          }
+        },
+        {
+          "id": "echo-no-taps-while-playing",
+          "title": "Echo: taps do nothing while the pattern is still playing.",
+          "steps": [
+            "Open Echo and press Play pattern.",
+            "Tap pads while the pattern is still lighting up: nothing happens.",
+            "After it ends, tap the pattern back as usual."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Code guard on the attempt clock; Echo tests pass. Not played on a phone."
+          }
         }
       ]
     },
