@@ -582,6 +582,14 @@
           ]
         },
         {
+          "id": "your-history-line",
+          "title": "History Line",
+          "steps": "Play a square. Judge the bigger cards, and dragging one onto the line.",
+          "covers": [
+            "history-line-drag-feel"
+          ]
+        },
+        {
           "id": "your-backgammon",
           "title": "Backgammon Lite, friendlier",
           "steps": "Play a square against the computer. Judge whether dragging a piece feels right under your finger, whether the green spaces make it clear where you can go, and whether there is enough time to Undo.",
@@ -3762,6 +3770,30 @@
             "on": "2026-12-24",
             "how": "Automatic tests, and tapped and dragged in a real browser at phone sizes: near taps, both dice in one go, doubles, hits, moving off the end, winning, Undo and the computer's replay. Not checked on a real iPhone."
           }
+        },
+        {
+          "id": "history-line-bigger-cards",
+          "title": "History Line: bigger cards placed on a line",
+          "steps": [
+            "Open History Line. Events are cards with their year on a tag; your hand is two columns of cards.",
+            "Tap a card, then a slot: the slot opens and the card stands there with a question mark. Tap it again to take it back. Place sends it.",
+            "Place one wrong on purpose: it shows its year, then moves to its own place."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Played in a browser at eight sizes from 320x568 to an iPad's two panels: taps, a touch drag, a right and a wrong placement, a long line; every event title fits. tests/ui/timeline.test.mjs."
+          }
+        },
+        {
+          "id": "history-line-drag-feel",
+          "title": "History Line: dragging a card on an iPhone",
+          "steps": [
+            "Drag a card from your hand onto the line. The slot under it turns green, and it stays there when you let go.",
+            "With a long line, hold the card near the top or bottom edge: the line rolls."
+          ],
+          "who": "you"
         },
         {
           "id": "backgammon-drag-feel",

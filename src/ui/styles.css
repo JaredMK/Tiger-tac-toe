@@ -7060,53 +7060,74 @@ button.pbw.own:not(:disabled):active .pbcov { scale: .95; }
 .tpbw.col .tpic { width: 62cqw; } .tpb { width: 100%; display: block; } .tpbg { fill: #97d674; stroke: var(--ink); stroke-width: 1.3; } .tpbp { fill: var(--wood-2); stroke: var(--ink); stroke-width: .8; } .tpbk { fill: var(--wood); stroke: var(--ink); stroke-width: 1.1; } .tpbr.X .tpbk.dn { fill: var(--o); } .tpbr.O .tpbk.dn { fill: var(--x); } .tpbs { fill: var(--sea); stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
 /* [/paintball] */
 /* [timeline] History Line (src/games/timeline/view.js; its moments are rules.js TLT, on the pieces as --t, --j the
-   verdict, --pl, --mv, --dl). The line down the screen (rows share its room: --rows), the gaps between them, the mover's
-   hand under it, Place. Flat rows, ink outlines; a row's left edge in its placer's color while its move plays. */
-.g-hy { width: min(var(--gw), 460px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 6px; --pc: var(--x); }
+   verdict, --pl, --mv, --dl). The line down the screen as cards, a slot between every two, the mover's hand under it two
+   cards across with Place as its last cell. White cards, ink outlines, flat shadows; the placer's color on their card's
+   year tag alone. */
+.g-hy { width: min(var(--gw), 460px); height: min(var(--gh), 760px); display: flex; flex-direction: column; gap: 6px; --pc: var(--x); --hc: 52px; }
 .g-hy.pc-O { --pc: var(--o); }
 .g-hy > * { flex: none; }
 .g-hy .hybox { flex: 1 1 0; min-height: 90px; container-type: size; }
-.hyboard { position: relative; height: 100cqh; display: flex; flex-direction: column; padding: 0; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); overflow: hidden;
-  --rh: clamp(26px, calc((100cqh - 46px) / (var(--rows) + (var(--rows) + 1) * .34)), 30px); --fs: max(var(--txt-min, 14px), min(calc(var(--rh) * .56), 14.5px)); }   /* (rows share the room down to 26px, the type never under --txt-min: a longer line scrolls) */
-/* Which way time runs, always on show (December 2026): "↑ Earlier" over the line, "↓ Later" under it, outside the scroll. */
-.hyend { flex: none; height: 18px; display: flex; align-items: center; gap: 4px; padding: 0 10px; font: 400 14px/1 var(--font-display); letter-spacing: .04em; color: var(--muted); background: var(--panel-2); }
-.hyend.top { border-bottom: 2px solid var(--ink); padding-top: 2px; } .hyend.bot { border-top: 2px solid var(--ink); padding-top: 2px; }
-/* The line itself: centred while it fits, scrolling once it does not (a long line: --rh at its floor) */
+/* --ch a card's height, --sl a slot's: the slots share what room the cards leave, down to a thin one, then the line scrolls */
+.hyboard { position: relative; height: 100cqh; display: flex; flex-direction: column; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 14px; background: color-mix(in srgb, var(--sea) 14%, var(--paper)); overflow: hidden;
+  --ch: clamp(44px, 15cqh, 56px); --sl: clamp(14px, calc((100cqh - 62px - var(--rows) * var(--ch)) / (var(--rows) + 1)), 38px); }
+/* Which way time runs, always on show: "↑ Earlier" over the line, "↓ Later" under it, outside the scroll. */
+.hyend { flex: none; height: 22px; display: flex; align-items: center; justify-content: center; font: 400 15px/1 var(--font-display); letter-spacing: .04em; color: var(--ink); background: var(--paper); }
+.hyend.top { border-bottom: 2px solid var(--ink); } .hyend.bot { border-top: 2px solid var(--ink); }
 .hyscroll { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
-.hylist { position: relative; flex: none; margin: auto 0; display: flex; flex-direction: column; padding: 2px 4px 2px 16px; }
-.hylist::before { content: ''; position: absolute; left: 8px; top: 4px; bottom: 4px; width: 3px; border-radius: 2px; background: var(--ink); opacity: .8; }
-.hyrow, .hytry { position: relative; flex: none; height: var(--rh); display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 7px; background: #fff; font-size: var(--fs); line-height: 1; }
-.hyrow::before { content: ''; position: absolute; left: -12.5px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--ink); }
-.hyy { flex: none; min-width: 3.2em; font: 400 1.12em/1 var(--font-display); letter-spacing: .02em; }
-.hyt { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; padding-right: .15em; }
-.hygap { position: relative; flex: none; height: calc(var(--rh) * .34); min-height: 0; margin: 0; padding: 0; border: 0; background: none; display: block; width: 100%; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
-.hygap > i { position: absolute; left: 0; right: 0; top: 50%; height: 0; border-top: 2.5px dashed transparent; }
+.hylist { position: relative; flex: none; margin: auto 0; display: flex; flex-direction: column; padding: 3px 10px; }
+.hylist::before { content: ''; position: absolute; left: 50px; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--ink); }   /* (time's own line, through the year tags) */
+.hyrow { position: relative; flex: none; width: 100%; height: var(--ch); display: flex; align-items: stretch; min-width: 0; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff; box-shadow: 0 3px 0 var(--ink); overflow: hidden; color: var(--ink); text-align: left; }
+.hyy { position: relative; flex: none; width: 78px; display: grid; place-items: center; border-right: 2.5px solid var(--ink); background: color-mix(in srgb, var(--sea) 32%, #fff); font: 400 25px/1 var(--font-display); letter-spacing: .02em; }
+.hyy > i { grid-area: 1 / 1; font-style: normal; }
+.hyt { flex: 1 1 0; min-width: 0; align-self: center; padding: 0 9px; font: 700 clamp(15px, 4.4cqw, 18px)/1.12 var(--font-text); text-wrap: balance; }
+.hygap { position: relative; flex: none; display: block; width: 100%; height: var(--sl); margin: 0; padding: 0; border: 0; background: none; font: inherit; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
 button.hygap.live { cursor: pointer; z-index: 2; }
-button.hygap.live::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, min(26px, calc(var(--rh) * 1.1))); translate: 0 -50%; }   /* (the tap's room: the gap and half a row either side) */
-button.hygap.live > i { border-top-color: color-mix(in srgb, var(--ink) 45%, transparent); }
-button.hygap.live > i::after { content: '+'; position: absolute; right: 2px; top: 50%; translate: 0 -54%; width: 1.3em; height: 1.3em; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; font: 700 calc(var(--fs) * .95)/1 var(--font-text); }
-button.hygap.on > i { border-top: 4px solid var(--pc); }
-button.hygap.on > i::after { content: ''; background: var(--pc); }
-.hygap.bad > i { border-top: 3px solid var(--ink); animation: hybad .5s var(--t) both; }
-@keyframes hybad { from { opacity: 0; } 30% { opacity: 1; } to { opacity: .0; } }
-.hyboard.play .hyrow.new { border-left: 6px solid var(--pc); animation: hyin var(--pl) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; }
-.hyboard.play .hyrow.new .hyy { animation: appearin .2s var(--j) both; }
-.hyboard.play .hyrow.new.ok { animation: hyin var(--pl) cubic-bezier(.3, 1.4, .5, 1) both, hyok .5s var(--j) both; }
-.hyrow.last { border-left: 6px solid var(--muted); } .hyrow.last.ok { border-left-color: var(--green); }
-@keyframes hyin { from { opacity: 0; scale: 1.12 1.5; } to { opacity: 1; scale: 1; } }
-@keyframes hyok { 0% { background: #fff; } 35% { background: color-mix(in srgb, var(--green) 45%, #fff); } 100% { background: #fff; } }
-.hytry { position: absolute; left: 16px; right: 4px; top: calc(2px + var(--at) * var(--rh) * 1.34 - var(--rh) * .33); z-index: 3; border-left: 6px solid var(--pc); box-shadow: 0 3px 0 var(--ink); animation: hyin var(--pl) cubic-bezier(.3, 1.4, .5, 1) both, hygone .22s var(--j) forwards; }
-@keyframes hygone { to { opacity: 0; scale: .9; visibility: hidden; } }
+button.hygap.live::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--sl) + var(--ch)); translate: 0 -50%; }   /* (the tap's room: the slot and half a card either side) */
+button.hygap.live > i { position: absolute; left: 0; right: 0; top: max(4px, 50% - 14px); bottom: max(1px, 50% - 17px); border: 2.5px dashed var(--ink); border-radius: 9px; background: #fff; }
+button.hygap.live > i::after { content: '+'; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 24px; height: 24px; box-sizing: border-box; display: grid; place-items: center; border: 2.5px solid var(--ink); border-radius: 50%; background: #fff; font: 700 20px/1 var(--font-text); color: var(--ink); }
+button.hygap.live.over > i, button.hygap.live.over > i::after { background: var(--green); border-style: solid; }
+button.hygap.live:active > i { background: color-mix(in srgb, var(--green) 40%, #fff); }
+.hygap.on, .hygap.tried { height: calc(var(--ch) + 20px); display: flex; align-items: center; }
+button.hygap.live.on::after { height: 100%; }
+.hyrow:is(.set, .hytry, .new) > .hyy { background: var(--pc); }
+.hyrow.set { border-style: dashed; animation: popx .2s both; }
+.hyrow.set > .hyy { border-right-style: dashed; }
+.hyq, .hyv { transform-origin: 50% 50%; }
+.hyboard:not(.play) .hyq { display: none; }
+/* A placement played: the card set down, a beat, then its year turns up */
+.hyboard.play .hyrow.new.ok { animation: hyin var(--pl) cubic-bezier(.3, 1.3, .5, 1) both, hyok .6s var(--j) both; }
+.hyboard.play .hytry { animation: hyin var(--pl) cubic-bezier(.3, 1.3, .5, 1) both, hyshake .3s var(--j) both; }
+.hyboard.play .hyq { animation: hyqout .12s var(--j) both; }
+.hyboard.play .hyv { animation: hyvin .26s var(--j) cubic-bezier(.3, 1.6, .5, 1) both; }
+.hyboard.play .hygap.tried { overflow: hidden; margin: 0 -4px; padding: 0 4px; width: auto; animation: hyshut calc(var(--mv) * .5) calc(var(--j) + var(--mv) * .5) ease-in both; }
+.hyboard.play .hyrow.new.no { animation: hyopen calc(var(--mv) * .5) calc(var(--j) + var(--mv) * .5) ease-out both; }
+@keyframes hyin { from { opacity: 0; transform: translateY(26px) scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes hyok { 0%, 100% { background: #fff; } 35% { background: color-mix(in srgb, var(--green) 55%, #fff); } }
+@keyframes hyshake { 0%, 100% { translate: 0 0; } 20% { translate: -4px 0; } 45% { translate: 4px 0; } 70% { translate: -3px 0; } }
+@keyframes hyqout { to { opacity: 0; } }
+@keyframes hyvin { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
+@keyframes hyshut { from { height: calc(var(--ch) + 20px); opacity: 1; } 99% { opacity: 0; } to { height: var(--sl); opacity: 0; } }
+@keyframes hyopen { from { height: 0; opacity: 0; border-width: 0; } to { height: var(--ch); opacity: 1; } }
+/* The last one placed keeps a tick or a cross on its tag's corner until the next */
+.hyrow.last::after { position: absolute; right: 6px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; box-sizing: border-box; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; font: 700 15px/1 var(--font-text); color: #fff; }
+.hyrow.last.ok::after { content: '✓'; background: var(--green); } .hyrow.last.no::after { content: '✕'; background: var(--muted); }
+.hyrow.last > .hyt { padding-right: 36px; }
 .hysay { margin: 0; height: 24px; text-align: center; white-space: nowrap; font: 400 20px/26px var(--font-display); letter-spacing: .02em; }
 .hysay.ok { color: var(--green); } .hysay.no { color: var(--muted); }
-.hyhand { display: grid; grid-template-rows: repeat(var(--h, 5), 25px); gap: 3px; }
-.hycard { display: flex; align-items: center; min-width: 0; height: 25px; margin: 0; padding: 0 8px; box-sizing: border-box; border: 2px solid var(--ink); border-left: 7px solid var(--pc); border-radius: 7px; background: #fff; font: 700 var(--txt-min, 14px)/1 var(--font-text); color: var(--ink); text-align: left; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
-button.hycard { cursor: pointer; box-shadow: 0 2px 0 var(--ink); }
-button.hycard.sel { background: var(--ink); color: var(--o); box-shadow: none; translate: 0 2px; }
+/* The hand: two cards across, Place in the last cell of the last row */
+.hyhand { position: relative; z-index: 3; display: grid; grid-template: repeat(var(--h, 3), var(--hc)) / 1fr 1fr; gap: 8px; padding-bottom: 4px; container-type: inline-size; }
+.hycard { position: relative; display: flex; align-items: center; min-width: 0; margin: 0; padding: 0; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff; box-shadow: 0 4px 0 var(--ink); color: var(--ink); text-align: left; overflow: hidden; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
+.hycard::before { content: ''; flex: none; align-self: stretch; width: 9px; background: var(--pc); border-right: 2.5px solid var(--ink); }
+.hycard .hyt { padding: 0 6px 0 8px; font-size: clamp(14px, 4.3cqw, 17px); line-height: 1.1; }
+button.hycard { cursor: grab; touch-action: none; }
+button.hycard.sel { background: var(--ink); color: var(--gold); box-shadow: none; translate: 0 3px; }
+button.hycard.held { z-index: 5; cursor: grabbing; background: #fff; color: var(--ink); box-shadow: 0 7px 0 var(--ink); translate: none; pointer-events: none; }
 button.hycard:disabled { opacity: .6; }
-.hyhand.play .hycard.new { animation: hyin var(--dl) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; }
-.g-hy .hybtn { height: 46px; }
-@media (max-height: 700px) { .hyhand { grid-template-rows: repeat(var(--h, 5), 24px); gap: 2px; } .hycard { height: 24px; font-size: var(--txt-min, 14px); } .g-hy .hybtn { height: 42px; } }
+.hyhand.play .hycard.new { animation: hyin var(--dl) var(--t) cubic-bezier(.3, 1.3, .5, 1) both; }
+.g-hy .hybtn { grid-area: var(--h, 3) / 2; width: 100%; height: 100%; min-height: 0; margin: 0; }
+@container (max-height: 260px) { .hyend { height: 18px; } .hyboard { --ch: 42px; } }
+@media (max-height: 700px) { .g-hy { --hc: 44px; gap: 4px; } .hyhand { gap: 6px; } }
+@media (max-width: 340px) { .g-hy { --hc: 50px; } .hyhand { gap: 5px; } .hycard .hyt { line-height: 1.02; } }   /* (the longest titles take three lines there) */
 .thyw.col .tpic { width: 46cqw; } .thy { width: 100%; display: block; } .thys { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; } .thyd { fill: var(--ink); } .thyr { fill: #fff; stroke: var(--ink); stroke-width: 1.8; } .thyn { fill: var(--gold); stroke: var(--ink); stroke-width: 1.8; } .thya { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* [/timeline] */
 /* [roadhop] Road Hop: the tallies, the road (a canvas, 7 squares across by its lanes and two kerbs), the line, Go */
