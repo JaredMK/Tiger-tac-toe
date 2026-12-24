@@ -30,18 +30,19 @@ const go = m => { const r = E.playMove(state, 4, m, E.makeRng('p')); assert.ok(r
 const heard = f => { const a = []; V.sounds(f, (n, at, rate) => a.push([n, at, rate])); return a; };
 
 test('chase view: Draw first; then the pair, each card with its three numbers and the one it plays now', () => {
-  match(); let h = renderMini(state.squares[4]); assert.match(h, /chsdraw/); assert.equal((h.match(/<button class="chscard/g) || []).length, 0); assert.equal((h.match(/class="chspad"/g) || []).length, 18);
+  match(); let h = renderMini(state.squares[4]); assert.match(h, /chsdraw/); assert.equal((h.match(/<button class="chscard/g) || []).length, 0); assert.equal((h.match(/class="chspad"/g) || []).length, 14);
   match({ offer: [1, 2], n: { X: [0, 2, 1, 0, 0], O: [0, 0, 0, 0, 0] } }); h = renderMini(state.squares[4]);
   const cards = h.match(/<button class="chscard[\s\S]*?<\/button>/g); assert.equal(cards.length, 2); assert.ok(cards.every(c => !/ disabled/.test(c)));
-  assert.match(cards[0], /Slingshot[\s\S]*class="now">\+6</); assert.match(cards[1], /Trap[\s\S]*class="now">0<[\s\S]*class=" w">WIN</);
+  assert.match(cards[0], /Slingshot[\s\S]*class="now">\+9</); assert.match(cards[1], /Trap[\s\S]*class="now">0<[\s\S]*class=" w">WIN</);
   assert.match(h, /chspad to k1/, 'where a card would take this player is marked');
 });
 test('chase view: a play runs from the move\'s flash; a catch, the trap and a stumble', () => {
-  match({ offer: [3, 0], pos: { X: 0, O: 2 } }); let f = go(0), h = renderMini(state.squares[4]);
+  match({ offer: [3, 0], pos: { X: 0, O: 1 } }); let f = go(0), h = renderMini(state.squares[4]);
   assert.match(h, /chsrun c-X run/); assert.match(h, /chsrun c-O knocked/); assert.match(h, /chsstar/); assert.match(h, /Caught!/);
-  assert.deepEqual(heard(f).map(x => x[0]), ['chsPlay', 'chsStep', 'chsStep', 'chsCatch']); assert.equal(heard(f).at(-1)[1], R.CHT.go + 2 * R.CHT.hop);
+  assert.deepEqual(heard(f).map(x => x[0]), ['chsPlay', 'chsStep', 'chsCatch']); assert.equal(heard(f).at(-1)[1], R.CHT.go + R.CHT.hop);
   match({ offer: [2, 0], n: { X: [0, 0, 2, 0, 0], O: [0, 0, 0, 0, 0] } }); f = go(0); h = renderMini(state.squares[4]); assert.match(h, /chscage/); assert.match(h, /c-O caged/); assert.match(h, /Trapped!/); assert.ok(heard(f).some(x => x[0] === 'chsCage'));
-  match({ offer: [2, 0] }); f = go(0); assert.match(renderMini(state.squares[4]), /c-X trip/); assert.deepEqual(heard(f).map(x => x[0]), ['chsPlay', 'chsTrip']);
+  match({ offer: [0, 3] }); f = go(0); h = renderMini(state.squares[4]); assert.match(h, /c-X trip/); assert.match(h, /Stays put/); assert.deepEqual(heard(f).map(x => x[0]), ['chsPlay', 'chsTrip']);
+  match({ offer: [2, 0] }); f = go(0); h = renderMini(state.squares[4]); assert.match(h, /Trap 1 of 3 set · [-−]2/); assert.equal(state.squares[4].mini.pos.X, 12);
   match({ offer: [1, 0], pos: { X: 5, O: 4 } }); go(0); assert.match(renderMini(state.squares[4]), /c-X run knocked/, 'backed in: the mover is the one caught');
 });
 test('chase view: its sounds exist, a result\'s and a stumble\'s buzz; no global class borrowed; the miniature shows both runners', () => {
