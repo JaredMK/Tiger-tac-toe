@@ -3658,6 +3658,21 @@
             "on": "2026-12-24",
             "how": "Automatic tests, a real database test that only the admin can read the ballots, and looked at with made-up votes at phone and desktop sizes. Not looked at with real votes."
           }
+        },
+        {
+          "id": "barrel-next-in-view",
+          "title": "Barrel Launch: the next barrel is always in view",
+          "steps": [
+            "Playtest Barrel Launch and fire at the barrel above.",
+            "The whole next barrel is on screen, and you see the character fly up and drop into it.",
+            "On a short phone everything is a little smaller; nothing zooms in or out during the shot."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests over six screen sizes and three barrel distances, and before and after pictures in a real browser at staging's barrel distance. Not checked on a real iPhone."
+          }
         }
       ]
     }
