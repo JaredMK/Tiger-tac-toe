@@ -1,7 +1,6 @@
 // Backgammon Lite: the screen, the miniature, the move's words and sounds, and the inputs.
 import { BGL, BGLT, bglDice, bglBar, bglHome, bglLegal, bglPlayable, bglStep, bglTimes, bglTo, bglV2 } from './rules.js';
-import { N, REDUCED, mv, state, waitLine, zoomedType } from '../../ui/app.js';
-import { dieFace } from '../../ui/art.js';
+import { N, REDUCED, app, mv, state, waitLine, zoomedType } from '../../ui/app.js';
 import { DIE_BOUNCE, die3d } from '../../ui/dice.js';
 import { fxAttr } from '../../ui/fx.js';
 import { arcTally, lateAt, pips } from '../../ui/progress.js';
@@ -19,32 +18,39 @@ import { ANIM, dur, durRate } from '../../core/timer.js';
 // borne off (and, on a square from before, X's waiting to start at its top), the right one X's off (O's waiting). Each
 // tray carries its owner's mark and a socket for each piece still to come; each side's home zone (its last points) is
 // tinted in its color over a band along the bottom. X travels left to right, O right to left (the marks and arrows
-// under the board). Pieces stack up from the bottom of their point (one side to a point: a lone enemy is hit, two
+// across the top). Pieces stack up from the bottom of their point (one side to a point: a lone enemy is hit, two
 // block). The dice are the shared 3-D die (ui/dice.js), thrown in under the board. The turn before is marked while
 // nothing is under way: a ring on each piece it moved and a ghost where each came from. A hit bursts where it lands; a
 // side with every piece off: its tray is framed in gold and its pieces hop. Every piece has a cell (column, slot of 6) worked out from the positions alone (bglCells),
 // so a move is drawn as the change between the cells before and after it: the piece slides, a hit piece flies home
 // after it lands, a piece borne off slides into its tray. A piece that moves several times in one turn slides once
 // for each step, one after the other (a wrapper a step, nested: hops).
-// The move flow (November 2026, the backgammon-app way): after the roll the dice show (four for a double) and every
-// piece that can move glows; a tap on one picks it (one piece alone that can move is picked already) and a ring shows
-// on each point it can reach, labelled with the die it would use (one ring a die; bearing off: a ring in the tray, the
-// smallest die that does it); a tap on a ring plays that step here at once: the piece slides, its die greys, the
-// pieces that can move glow again for the dice left. A die no piece can use is crossed out, the line under the dice
-// saying so ("No move for the 6"). Undo takes back the steps of this turn, one choice at a time (any forced step
-// after it with it). A step that is the only one possible plays itself after a short beat (BGLV.auto). Once no die
-// is left that a piece can use, the whole turn goes in as one move ({ steps }: rules.js bglTurn) a beat after its last
-// slide (BGLV.commit; Undo still open until then). Its flash then shows nothing new here: the steps have played
-// (seenOf: straight to its result). A timeout before that plays nothing: the draft is never sent.
+// The move flow (reworked December 2026: friendlier): after the roll every piece that can move is ringed green, and green
+// means nothing else here. A tap picks one (one alone that can move is picked already) and every space it can reach is
+// lit whole, with how many spaces that is: one a die, and the total of several dice in one go (jumps). A tap anywhere
+// near a piece or a lit space counts as a tap on it (nearest), or the piece is dragged there (follow, dropAct). The step
+// plays here at once: the piece slides (a dropped one is there already), its die greys, the pieces that can move are
+// ringed again. A die no piece can use is crossed out, the line under the dice saying so ("No move for the 6"). Undo
+// takes back the steps of this turn, one choice at a time (any forced step after it with it). A step that is the only
+// one possible plays itself after a short beat (BGLV.auto). Once no die is left that a piece can use, the whole turn
+// goes in as one move ({ steps }: rules.js bglTurn) a beat after its last slide (BGLV.commit: Undo open until then). Its
+// flash then shows nothing new here: the steps have played (seenOf: straight to its result). A timeout before that
+// plays nothing: the draft is never sent.
 // Someone else's turn replays the same way: their taps (logged as they made them: the piece picked, the ring, Undo,
 // a step that played itself) pressed in turn through the same draft (replay.input), the computer's from its move
 // (replay.synth); a flash that no draft has shown (a reload, a turn from an older client) plays its steps one after
 // the other from the flash itself.
-const SLOTS = 6;
-export const BGLV = { auto: 400, commit: 450 };   // ms at the game's pace: a forced step's beat before it plays; the beat after the last slide before the turn goes in
+const SLOTS = 8;
+// ms at the game's pace: a forced step's beat before it plays; the beat before the next step of a jump of several dice;
+// the beat after the last slide before the turn goes in (long enough to take it back with Undo)
+export const BGLV = { auto: 400, next: 60, commit: 1000 };
+// Touch: how near a tap has to be (columns), how far a press travels before it is a drag (px), how high over the finger
+// the piece rides (columns).
+const TOUCH = { near: 1.3, drag: 8, lift: 0.8 };
 // The turn being played on this phone (or replayed): { sq, p, sig (the square as the turn found it), steps: [{ d, k, auto }],
 // pick (the piece picked), at (when the last step or undo began), from (the cells before it), hit (the piece it hit),
-// off, done (sent), rep (the replay it shows), autoFor, commitT }.
+// off, slide (ms the step's slide takes: 0 for a piece dropped by hand), queue (a jump's dice still to play), done (sent),
+// rep (the replay it shows), autoFor, commitT }.
 export let bglDraft = null;
 const sigOf = mini => JSON.stringify([mini.pos, mini.dice]);
 const keyOf = steps => steps.map(s => (Array.isArray(s) ? s : [s.d, s.k]).join('.')).join(',');
@@ -71,6 +77,26 @@ function dests(c, p, k) {
   }
   return out;
 }
+// Where piece k can go with several of its dice in one go: { path: [d...], v (the total), to }, for each place no single
+// die reaches. Where the order of the dice would matter (a hit on one way and not the other) it is left out: the player
+// takes that one die at a time.
+function jumps(c, p, k, singles) {
+  const found = new Map(), key = to => (to > c.n ? 'off' : to), have = new Set(singles.map(x => key(x.to)));
+  const walk = (at, path, v) => {
+    for (const x of dests(at, p, k)) {
+      const next = cloneMini(at), way = path.concat(x.d), sum = v + x.v;
+      bglStep(next, p, x.d, k);
+      const to = next.pos[p][k], pos = JSON.stringify(next.pos), old = found.get(key(to));
+      if (path.length && !have.has(key(to))) {
+        if (!old) found.set(key(to), { path: way, v: sum, to, pos });
+        else if (old.pos !== pos) old.mixed = true;
+      }
+      if (to <= c.n) walk(next, way, sum);
+    }
+  };
+  walk(c, [], 0);
+  return [...found.values()].filter(x => !x.mixed);
+}
 // The dice still unused that no piece can use now.
 const deadOf = (c, ms) => (c.dice ? c.dice.v.map((v, d) => d).filter(d => c.dice.v[d] && !c.dice.used[d] && !ms.some(x => c.dice.v[x.d] === c.dice.v[d])) : []);
 function deadLine(v, ds) {
@@ -79,22 +105,24 @@ function deadLine(v, ds) {
   if (v.length === 4) return `No move for the ${vals[0]}${ds.length > 1 ? 's' : ''} left`;
   return ds.length > 1 ? `No move for the ${vals[0]} or the ${vals[1]}` : `No move for the ${vals[0]}`;
 }
-function newDraft(sq, p, mini, r) { return { sq, p, sig: sigOf(mini), steps: [], pick: null, at: null, from: null, hit: null, off: false, done: false, rep: r || null, autoFor: -1, commitT: null }; }
-// A step added to the draft (a tap on a ring, a forced step, or a replayed one): false if it is not legal there.
-function addStep(dr, mini, d, k, auto) {
+function newDraft(sq, p, mini, r) { return { sq, p, sig: sigOf(mini), steps: [], pick: null, at: null, from: null, hit: null, off: false, slide: BGLT.slide, queue: [], done: false, rep: r || null, autoFor: -1, commitT: null }; }
+// A step added to the draft (a tap on a ring, a forced step, or a replayed one): false if it is not legal there. drop:
+// the piece was let go there by hand, so it does not slide (dropAct).
+function addStep(dr, mini, d, k, auto, drop) {
   const c = played(mini, dr);
   if (!c.dice || c.dice.by !== dr.p || !bglLegal(c, dr.p, d, k)) return false;
   dr.from = bglCells(c.pos, c.n);
   const res = bglStep(c, dr.p, d, k);
   dr.steps.push({ d, k, auto: !!auto }); dr.at = performance.now(); dr.pick = null;
-  dr.hit = res.hit ? other(dr.p) + res.hit.k : null; dr.off = res.to > c.n;
+  dr.hit = res.hit ? other(dr.p) + res.hit.k : null; dr.off = res.to > c.n; dr.slide = drop ? 0 : BGLT.slide;
+  if (drop) { const cells = bglCells(c.pos, c.n); dr.from[dr.p + k] = cells[dr.p + k]; }
   const S = durRate('ui'), at = ms => ({ at: dur(ms) / 1000 });
-  SND.play('pieceSlide');
-  SND.play('clack', at(BGLT.slide - 60));
-  if (res.hit) SND.play('thud', at(BGLT.slide + 40));
-  if (dr.off) SND.play('ding', at(BGLT.slide - 80));
+  if (!drop) SND.play('pieceSlide');
+  SND.play('clack', at(Math.max(0, dr.slide - 60)));
+  if (res.hit) SND.play('thud', at(dr.slide + 40));
+  if (dr.off) SND.play('ding', at(Math.max(0, dr.slide - 80)));
   clearTimeout(dr.buzzT); dr.buzzT = null;
-  if (!dr.rep && (res.hit || dr.off)) dr.buzzT = setTimeout(() => { dr.buzzT = null; haptic('medium'); }, (BGLT.slide - 40) / S);   // (this phone's own step: a hit or a piece off buzzes as it lands)
+  if (!dr.rep && (res.hit || dr.off)) dr.buzzT = setTimeout(() => { dr.buzzT = null; haptic('medium'); }, Math.max(0, dr.slide - 40) / S);   // (this phone's own step: a hit or a piece off buzzes as it lands)
   return true;
 }
 // Undo: the steps back to before the last one chosen (the forced ones after it go with it).
@@ -103,7 +131,7 @@ function undoStep(dr, mini) {
   const c = played(mini, dr);
   while (dr.steps.length && dr.steps[dr.steps.length - 1].auto) dr.steps.pop();
   dr.steps.pop();
-  dr.from = bglCells(c.pos, c.n); dr.at = performance.now(); dr.hit = null; dr.off = false; dr.pick = null;
+  dr.from = bglCells(c.pos, c.n); dr.at = performance.now(); dr.hit = null; dr.off = false; dr.pick = null; dr.slide = BGLT.slide; dr.queue = []; dr.autoFor = -1;
   clearTimeout(dr.commitT); dr.commitT = null; clearTimeout(dr.buzzT); dr.buzzT = null;
   SND.play('swish');
   return true;
@@ -115,12 +143,13 @@ function canAct(dr) {
   return !!sq && sigOf(sq.mini) === dr.sig;
 }
 const pace = ms => dur(ms);
-// After a step here: once no die is left to use, the turn goes in a beat after its slide.
+// After a step here: once no die is left to use, the turn goes in a beat after its slide (a shorter one where every step
+// was forced: nothing to take back).
 function afterStep(dr, mini) {
   const c = played(mini, dr);
   if (optsOf(c, dr.p).length) return;
   clearTimeout(dr.commitT);
-  dr.commitT = setTimeout(() => { dr.commitT = null; send(dr); }, pace(BGLT.slide + (dr.hit ? BGLT.hit : 0) + BGLV.commit));
+  dr.commitT = setTimeout(() => { dr.commitT = null; send(dr); }, pace(dr.slide + (dr.hit ? BGLT.hit : 0) + (dr.steps.every(s => s.auto) ? BGLV.auto : BGLV.commit)));
 }
 function send(dr) {
   if (!canAct(dr)) return;
@@ -128,21 +157,23 @@ function send(dr) {
   const r = attemptMove({ steps: dr.steps.map(s => [s.d, s.k]) });
   if (r && typeof r === 'object' && r.ok === false) { dr.done = false; dr.steps = []; dr.from = null; dr.at = null; render(); }   // (refused here: the turn from its start again)
 }
-// A forced step (the only one possible) plays itself after a beat, once the slide before it has landed.
+// A forced step (the only one possible), or the next of a jump's dice, plays itself after a beat, once the slide before
+// it has landed.
 function armAuto(dr, mini, ms) {
-  if (dr.rep || dr.done || dr.commitT || ms.length !== 1 || dr.autoFor === dr.steps.length) return;
+  if (dr.rep || dr.done || dr.commitT || (ms.length !== 1 && !dr.queue.length) || dr.autoFor === dr.steps.length) return;
   dr.autoFor = dr.steps.length;
-  const n = dr.steps.length, left = dr.at == null ? 0 : Math.max(0, dr.at + pace(BGLT.slide + (dr.hit ? BGLT.hit : 0)) - performance.now());
+  const n = dr.steps.length, left = dr.at == null ? 0 : Math.max(0, dr.at + pace(dr.slide + (dr.hit ? BGLT.hit : 0)) - performance.now());
   setTimeout(() => {
     if (!canAct(dr) || dr.steps.length !== n) { if (dr.autoFor === n && dr.steps.length === n) dr.autoFor = -1; return; }   // (not now: the next look at the square arms it again)
     const sq = state.squares[dr.sq], c = played(sq.mini, dr), now = optsOf(c, dr.p);
-    if (now.length !== 1) return;
-    const x = now[0], k = topAt(c, dr.p, c.pos[dr.p][x.k]);
+    const x = dr.queue.length ? dr.queue.shift() : now.length === 1 ? now[0] : null;
+    if (!x) return;
+    const k = topAt(c, dr.p, c.pos[dr.p][x.k]);
     if (!addStep(dr, sq.mini, x.d, k, true)) return;
     repNote('bglauto', `n=${x.d}.${k}`);                          // (the other side's replay plays it too)
     afterStep(dr, sq.mini);
     render();
-  }, left + pace(BGLV.auto));
+  }, left + pace(dr.queue.length ? BGLV.next : BGLV.auto));
 }
 // Each piece's cell: { 'X0': [col, slot], ... } for positions pos on a track of n points.
 export function bglCells(pos, n) {
@@ -226,11 +257,12 @@ function table(mini, a, o) {
   const ms = me ? optsOf(view, me) : [];
   // the pieces that can move (every piece at a place one can move from), the one picked and where it can go
   const movable = new Map();                                       // place -> the piece a tap moves
-  for (const x of ms) { const at0 = view.pos[me][x.k]; if (!movable.has(at0)) movable.set(at0, topAt(view, me, at0)); }
+  if (!(dr && dr.queue.length)) for (const x of ms) { const at0 = view.pos[me][x.k]; if (!movable.has(at0)) movable.set(at0, topAt(view, me, at0)); }
   let pick = dr && dr.pick != null && movable.has(view.pos[me][dr.pick]) ? movable.get(view.pos[me][dr.pick]) : null;
   if (pick == null && movable.size === 1) pick = [...movable.values()][0];   // (one piece alone can move: picked already)
-  const to = me && pick != null ? dests(view, me, pick) : [];
+  const to = me && pick != null ? dests(view, me, pick) : [], far = to.length && !dr.rep ? jumps(view, me, pick, to) : [];
   if (dr && !dr.rep && live) {
+    hook();
     armAuto(dr, mini, ms);
     if (!ms.length && dr.steps.length && !dr.commitT) afterStep(dr, mini);   // (the turn played out but not sent: it goes in now)
   }
@@ -245,7 +277,7 @@ function table(mini, a, o) {
     for (let i = tb.steps.length - 1; i >= 0; i--) { const s = tb.steps[i]; pos[tb.by][s.k] = s.from; if (s.hit) pos[q][s.hit.k] = s.hit.from; list.unshift(clonePos(pos)); }
     const cells = list.map(p => bglCells(p, n));
     tb.steps.forEach((s, i) => addHops(H, cells[i], cells[i + 1], T.steps[i].go, s.hit ? q + s.hit.k : null, T.steps[i].hitAt, tb.by + s.k, T.steps[i].at));
-  } else if (dr && dr.from && dr.at != null && !REDUCED) addHops(H, dr.from, now, 0, dr.hit, BGLT.slide);
+  } else if (dr && dr.from && dr.at != null && !REDUCED) addHops(H, dr.from, now, 0, dr.hit, dr.slide);
   const pickedKey = me && pick != null ? me + pick : null;
   // the turn before, marked while nothing is under way: a ring on each piece it moved, a ghost where each came from
   const lt = !b && !dr && mini.last && (mini.last.kind === 'turn' || mini.last.kind === 'use') && mini.last.pos ? turnOf(mini.last) : null;
@@ -260,7 +292,7 @@ function table(mini, a, o) {
   // a side with every piece off: its pieces hop in its tray (as the last one lands, when a move is playing)
   const offOf = p => view.pos[p].filter(x => x > n).length;
   const champ = ['X', 'O'].find(p => offOf(p) >= BGL.pieces) || null;
-  const champAt = !champ || REDUCED ? null : anim ? T.slid : dr && dr.at != null && dr.off ? BGLT.slide : null;
+  const champAt = !champ || REDUCED ? null : anim ? T.slid : dr && dr.at != null && dr.off ? dr.slide : null;
   const pieces = ['X', 'O'].flatMap(p => [0, 1, 2].map(k => {
     const key = p + k, [col, slot] = now[key], hs = H[key];
     let cls = `bglp ${p}${hs && hs.length ? ' mv' : ''}${moved.has(key) ? ' last' : ''}${p === champ ? ` won${champAt != null ? ' late' : ''}` : ''}`;
@@ -268,15 +300,19 @@ function table(mini, a, o) {
     if (p === me && movable.has(view.pos[p][k])) {
       const tk = movable.get(view.pos[p][k]);
       cls += ' can' + (pickedKey === p + tk && tk === k ? ' pick' : '');
-      return `<button class="${cls}" style="${st}" data-act="bglpk" data-k="${tk}" aria-label="${pickedKey === p + tk ? 'Picked' : 'Pick this piece'}">${inner}</button>`;
+      const held = drag && drag.on && drag.tf && pickedKey === p + tk && tk === k;   // (drawn again in the middle of a drag: it stays under the finger)
+      return `<button class="${cls}${held ? ' held' : ''}" style="${st}${held ? ';transform:' + drag.tf : ''}" data-act="bglpk" data-k="${tk}" aria-label="${pickedKey === p + tk ? 'Picked' : 'Pick this piece'}">${inner}</button>`;
     }
     return `<span class="${cls}" style="${st}">${inner}</span>`;
   })).join('');
-  // a ring on each place the picked piece can reach, labelled with its die (a tap there plays it)
-  const dieLab = v => `<b class="bglld">${dieFace(v)}</b>`;
+  // a disc on each place the picked piece can reach with how many spaces that is (a tap there plays it)
+  const dieLab = v => `<b class="bglld">${v}</b>`;
   let rings = to.map(x => {
     const [col, slot] = landing(view, me, pick, x.v), off = x.to > n;
-    return `<button class="bglg ${me}${off ? ' off' : ''}" style="${cellStyle(col, slot, c)}" data-act="bglto" data-n="${x.d}.${pick}" aria-label="${off ? 'Bear off' : 'Move'} with the ${x.v}"><i>${dieLab(x.v)}</i></button>`;
+    return `<button class="bglg ${me}${off ? ' off' : ''}" style="${cellStyle(col, slot, c)}" data-act="bglto" data-n="${x.d}.${pick}" aria-label="${off ? 'Move off the end' : 'Move'} with the ${x.v}"><i>${dieLab(x.v)}</i></button>`;
+  }).join('') + far.map(x => {                                      // (several dice in one go: the total)
+    const [col, slot] = landing(view, me, pick, x.to - view.pos[me][pick]), off = x.to > n;
+    return `<button class="bglg far ${me}${off ? ' off' : ''}" style="${cellStyle(col, slot, c)}" data-act="bgljump" data-n="${x.path.join('-')}.${pick}" aria-label="${off ? 'Move off the end' : 'Move'} with ${x.path.length} dice, ${x.v} in all"><i><b class="bglld">${x.v}</b></i></button>`;
   }).join('');
   if (anim) rings += tb.steps.map((s, i) => {                       // (a turn played from its flash: each step's ring and die, from the pick to the landing)
     const [col, slot] = bglCells(stepPos(tb, i + 1), n)[tb.by + s.k], st = T.steps[i];
@@ -285,21 +321,26 @@ function table(mini, a, o) {
   // a hit: a burst where the piece lands on the other's (the flash's steps, or the draft's latest)
   let bams = '';
   if (anim) bams = tb.steps.map((s, i) => { if (!s.hit) return ''; const [col, slot] = bglCells(stepPos(tb, i + 1), n)[tb.by + s.k]; return `<i class="bglbam" style="${cellStyle(col, slot, c)};--t:${Math.round(T.steps[i].hitAt)}ms" aria-hidden="true"></i>`; }).join('');
-  else if (dr && dr.hit && dr.at != null && dr.steps.length && !REDUCED) { const [col, slot] = now[dr.p + dr.steps[dr.steps.length - 1].k]; bams = `<i class="bglbam" style="${cellStyle(col, slot, c)};--t:${BGLT.slide}ms" aria-hidden="true"></i>`; }
+  else if (dr && dr.hit && dr.at != null && dr.steps.length && !REDUCED) { const [col, slot] = now[dr.p + dr.steps[dr.steps.length - 1].k]; bams = `<i class="bglbam" style="${cellStyle(col, slot, c)};--t:${dr.slide}ms" aria-hidden="true"></i>`; }
+  const pc = tb ? tb.by : b ? b.by : dr ? dr.p : turn;
   const v2 = bglV2(mini), v3 = bglBar(mini), wd = (100 / c).toFixed(3);
+  // the spaces the picked piece can go to, lit whole
+  const lit = to.concat(far).map(x => { const [col] = landing(view, me, pick, x.to - view.pos[me][pick]); return `<i class="bglcl ${me}" data-c="${col}" style="left:${(col * 100 / c).toFixed(3)}%;width:${wd}%"></i>`; }).join('');
   const pts = Array.from({ length: n }, (_, i) => `<i class="bglpt${i % 2 ? ' b' : ''}" style="left:${((i + 1) * 100 / c).toFixed(3)}%;width:${wd}%"></i>`).join('');
   // the trays: the left one O's, the right one X's, each with its owner's mark and a socket a piece (a square from before: plain, its top the other side's waiting pieces)
   const tray = (side, p) => `<i class="bglz ${side} ${p}${offOf(p) >= BGL.pieces ? ' full' : ''}" style="width:${wd}%">${v2 && !v3 ? markSvg(p) : ''}</i>`;
   const sockets = v2 ? ['X', 'O'].map(p => [0, 1, 2].map(i => `<i class="bglso" style="${cellStyle(p === 'X' ? n + 1 : 0, SLOTS - 1 - i, c)}"></i>`).join('')).join('') : '';
-  // the bar (v 3): X's at the top of the left tray, O's at the top of the right, each a framed place in its owner's color
-  // labelled BAR, framed solid with pieces on it; the trays' lower halves, OFF, are where pieces borne off go (the owner's color too)
+  // the trays' lower halves, END, are where pieces that have gone all the way stand; a piece that was hit waits in a frame
+  // in its color, HIT, at the top of its start-side tray (v 3; no frame while nobody is waiting)
   const onBar = p => view.pos[p].filter(x => x <= 0).length;
-  const bar = v3 ? ['X', 'O'].map(p => `<i class="bglbr ${p}${onBar(p) ? ' on' : ''}" style="${cellStyle(p === 'X' ? 0 : n + 1, 0, c)};height:${(300 / SLOTS).toFixed(3)}%"><b>BAR</b></i><i class="bglof ${p}" style="${cellStyle(p === 'X' ? n + 1 : 0, 3, c)};height:${(300 / SLOTS).toFixed(3)}%"><b>OFF</b></i>`).join('') : '';
+  const bar = v3 ? ['X', 'O'].map(p => `${onBar(p) ? `<i class="bglbr ${p} on" style="${cellStyle(p === 'X' ? 0 : n + 1, 0, c)};height:50%"><b>HIT</b></i>` : ''}<i class="bglof ${p}" style="${cellStyle(p === 'X' ? n + 1 : 0, SLOTS / 2, c)};height:50%"><b>END</b></i>`).join('') : '';
   const zones = tray('l', 'O') + tray('r', 'X') + bar
-    + (v2 ? ['X', 'O'].map(p => { const h = bglHome(mini), from = p === 'X' ? n - h + 1 : 1; return `<i class="bglhm ${p}" style="left:${(from * 100 / c).toFixed(3)}%;width:${(h * 100 / c).toFixed(3)}%"></i>`; }).join('') : '');   // each side's home zone: its last points tinted in its color over a band along the bottom
+    + (v2 ? [pc].map(p => { const h = bglHome(mini), from = p === 'X' ? n - h + 1 : 1; return `<i class="bglhm ${p}" style="left:${(from * 100 / c).toFixed(3)}%;width:${(h * 100 / c).toFixed(3)}%"></i>`; }).join('') : '');   // the home zone of whoever is on the move: its last points tinted in its color over a band along the bottom (the two overlap: never both)
+  // which way each side goes: its mark and a long arrow over the points, the one on the move's bold
+  const L = n * 20, lane = (p, y) => `<g class="${p}${p === pc ? ' now' : ''}" transform="translate(${p === 'X' ? 0 : L} ${y})${p === 'X' ? '' : ' scale(-1 1)'}"><g transform="translate(11 0)">${markSvgG(p, 5)}</g><path class="k" d="M24 0H${L - 8}M${L - 16} -6l8 6-8 6"/><path class="c" d="M24 0H${L - 8}M${L - 16} -6l8 6-8 6"/></g>`;
+  const way = `<svg class="bglway" viewBox="0 0 ${L} 38" style="left:${wd}%;width:${(n * 100 / c).toFixed(3)}%" aria-hidden="true">${lane('X', 10)}${lane('O', 28)}</svg>`;
   const host = !b && dr && dr.at != null ? fxAttr(dr.at) : '';    // (the draft's step: its slide timed from the tap)
-  const board = `<div class="bglw"><div class="bglb" style="--c:${c}"${host} role="img" aria-label="The track: ${n} points">${zones}${pts}${sockets}${trail}${pieces}${rings}${bams}</div></div>`;
-  const arrows = `<div class="bglar" aria-hidden="true"><span class="X">${markSvg('X')}<svg viewBox="0 0 40 12"><path d="M2 6h33M29 1.5l6 4.5-6 4.5"/></svg></span><span class="O"><svg viewBox="0 0 40 12"><path d="M38 6H5M11 1.5L5 6l6 4.5"/></svg>${markSvg('O')}</span></div>`;
+  const board = `<div class="bglw"><div class="bglb" style="--c:${c}"${host} role="img" aria-label="The track: ${n} spaces">${zones}${pts}${lit}${way}${sockets}${trail}${pieces}${rings}${bams}</div></div>`;
   // the dice: the roll's tumbling in; the turn's greying one by one as each is used (crossed: no move for it)
   const rollNow = b && b.kind === 'roll' && !REDUCED;
   let dd = null;
@@ -314,26 +355,26 @@ function table(mini, a, o) {
     });
   } else if (view.dice && view.dice.by === (dr ? dr.p : turn)) {
     const dead = dr && champ !== dr.p ? deadOf(view, optsOf(view, dr.p)) : [], last = dr && dr.steps.length && dr.at != null ? dr.steps[dr.steps.length - 1].d : null;
-    dd = view.dice.v.map((v, d) => ({ v, cls: view.dice.used[d] ? (d === last && !REDUCED ? ' spend' : ' used') : dead.includes(d) ? ' dead' : (me && to.some(x => x.d === d) ? ' sel' : ''), t: d === last ? BGLT.slide : null }));
+    dd = view.dice.v.map((v, d) => ({ v, cls: view.dice.used[d] ? (d === last && !REDUCED ? ' spend' : ' used') : dead.includes(d) ? ' dead' : (me && to.some(x => x.d === d) ? ' sel' : ''), t: d === last ? dr.slide : null }));
   }
   const nd = dd ? dd.filter(x => x.v).length : 0;                  // (the shared 3-D die: a roll's dice thrown in, landing one after the other)
   const dice = dd ? dd.map((x, d) => (x.v ? `<span class="bgldie${x.cls}"${x.t != null ? ` style="--ts:${Math.round(x.t)}ms"` : ''} role="img" aria-label="${x.v}${/used|spend/.test(x.cls) ? ', used' : /dead/.test(x.cls) ? ', no move' : ''}">${die3d(x.v, { roll: x.roll ? bglLand(d, nd) : 0, v: d })}</span>` : '')).join('') : '';
   const W = p => `<b class="${p}">${N(p)}</b>`;
   // the tallies: a pip a piece off, filling as the piece reaches its tray (a move playing, or the draft's step)
-  const offAt = anim ? T.offAt : dr && dr.off && dr.at != null && !REDUCED ? BGLT.slide - 60 : null, offBy = anim ? tb.by : dr ? dr.p : null;
+  const offAt = anim ? T.offAt : dr && dr.off && dr.at != null && !REDUCED ? Math.max(0, dr.slide - 60) : null, offBy = anim ? tb.by : dr ? dr.p : null;
   const tal = p => arcTally(p, o, pips(p, offOf(p), BGL.pieces, offAt != null && offBy === p, offAt));
   let say = '', ok = '', sayAt = null;
-  if (b && b.kind === 'roll') { if (b.stuck) ok = 'no'; say = b.stuck ? (b.bar ? 'Blocked: no way in. The turn passes' : 'No move: the turn passes') : b.one ? `Opening roll: ${b.v[0]}` : b.v.length === 4 ? `Double ${b.v[0]}: four moves` : `${W(b.by)} rolled ${b.v[0]} and ${b.v[1]}`; sayAt = rollNow ? BGLT.roll : null; }
+  if (b && b.kind === 'roll') { if (b.stuck) ok = 'no'; say = b.stuck ? (b.bar ? 'No way back in: the turn passes' : 'No move: the turn passes') : b.one ? `Opening roll: ${b.v[0]}` : b.v.length === 4 ? `Double ${b.v[0]}: four moves` : `${W(b.by)} rolled ${b.v[0]} and ${b.v[1]}`; sayAt = rollNow ? BGLT.roll : null; }
   else if (tb) {
     const hi = tb.steps.findIndex(s => s.hit), oi = tb.steps.findIndex(s => s.off);
-    if (hi >= 0) { say = bglBar(mini) ? 'Hit! Onto the bar' : 'Hit! Back to the start'; ok = 'ok'; sayAt = T.steps[hi].hitAt; }
+    if (hi >= 0) { say = bglBar(mini) ? 'Hit! It has to start over' : 'Hit! Back to the start'; ok = 'ok'; sayAt = T.steps[hi].hitAt; }
     else if (oi >= 0) { say = champ === tb.by ? 'Last piece off!' : tb.steps.filter(s => s.off).length > 1 ? 'Pieces off!' : 'A piece off!'; ok = 'ok'; sayAt = champ === tb.by ? T.slid : T.steps[oi].land; }
     else if (tb.lost.length) { say = deadLine(tb.v, tb.lost); sayAt = T.deadAt; }
     else if (tb.again) { say = 'Roll again'; sayAt = T.slid; }
     if (!anim) sayAt = null;
   } else if (dr) {
-    if (dr.hit && dr.steps.length) { say = bglBar(mini) ? 'Hit! Onto the bar' : 'Hit! Back to the start'; ok = 'ok'; sayAt = dr.at != null && !REDUCED ? BGLT.slide : null; }   // (the draft's step: said as the piece lands)
-    else if (dr.off && dr.steps.length) { say = champ === dr.p ? 'Last piece off!' : 'A piece off!'; ok = 'ok'; sayAt = dr.at != null && !REDUCED ? BGLT.slide - 60 : null; }
+    if (dr.hit && dr.steps.length) { say = bglBar(mini) ? 'Hit! It has to start over' : 'Hit! Back to the start'; ok = 'ok'; sayAt = dr.at != null && !REDUCED ? dr.slide : null; }   // (the draft's step: said as the piece lands)
+    else if (dr.off && dr.steps.length) { say = champ === dr.p ? 'Last piece off!' : 'A piece off!'; ok = 'ok'; sayAt = dr.at != null && !REDUCED ? Math.max(0, dr.slide - 60) : null; }
     else if (champ !== dr.p) say = deadLine(view.dice ? view.dice.v : [], deadOf(view, optsOf(view, dr.p)));
   }
   const res = say ? `<p ${lateAt('arcres ' + ok, sayAt)}${!tb && !b && sayAt != null ? host : ''} role="status">${say}</p>`
@@ -344,8 +385,7 @@ function table(mini, a, o) {
   if (!o.view) btn = inPlay && !(b && b.kind === 'roll')
     ? `<div class="cbtns one"><button class="big bglundo" data-act="bglundo"${live && dr.steps.some(s => !s.auto) ? '' : ' disabled'}>Undo</button></div>`
     : `<div class="cbtns one"><button class="big ${turn}" data-act="move" ${mv('roll')}${o.locked || inPlay || b ? ' disabled' : ''}>Roll</button></div>`;
-  const pc = tb ? tb.by : b ? b.by : dr ? dr.p : turn;
-  return `<div class="g-arc g-bgl pc-${pc}"><div class="ctals"${host}>${tal('X')}${tal('O')}</div><div class="bgl" style="--c:${c}">${board}${arrows}<div class="bgldice"${host}>${dice}</div>${res}</div>${btn}</div>`;
+  return `<div class="g-arc g-bgl pc-${pc}"><div class="ctals"${host}>${tal('X')}${tal('O')}</div><div class="bgl" style="--c:${c}">${board}<div class="bgldice"${host}>${dice}</div>${res}</div>${btn}</div>`;
 }
 // The positions after the first i steps of a turn's flash (its pos is after them all).
 function stepPos(tb, i) {
@@ -376,8 +416,8 @@ export function moveText(f, who) {
   if (!b) return `${who} played`;
   const rolled = b.v.length === 4 ? `a double ${b.v[0]}` : b.v.filter(Boolean).join(' and ');
   if (b.kind === 'roll') return b.stuck ? `${who} rolled ${rolled}: no move` : `${who} rolled ${rolled}`;
-  if (b.kind === 'turn') { const st = b.steps || []; return `${who} moved ${st.map(s => b.v[s.d]).join(', ')}${st.some(s => s.hit) ? ' and hit' : st.some(s => s.off) ? ' and bore a piece off' : ''}`; }
-  return `${who} moved ${b.v[b.d]}${b.hit ? ' and hit' : b.off ? ' and bore a piece off' : ''}`;
+  if (b.kind === 'turn') { const st = b.steps || []; return `${who} moved ${st.map(s => b.v[s.d]).join(', ')}${st.some(s => s.hit) ? ' and hit' : st.some(s => s.off) ? ' and got a piece off' : ''}`; }
+  return `${who} moved ${b.v[b.d]}${b.hit ? ' and hit' : b.off ? ' and got a piece off' : ''}`;
 }
 // The roll: the rattle, a light click as the first die touches down, the thunk of the last (a thud for no move); each
 // step: the piece's slide, its click as it lands, a hit's thump as the other piece flies home, a ding for a piece off
@@ -400,6 +440,7 @@ export function sounds(f, add, won, mini, last) {
 export function bglpkAct(el) {
   const dr = bglDraft, k = Number(el.dataset.k);
   if (!canAct(dr) || !(k >= 0 && k < BGL.pieces)) return;
+  dr.queue = [];
   dr.pick = dr.pick === k ? null : k;
   SND.play('select');
   render();
@@ -409,10 +450,111 @@ export function bgltoAct(el) {
   const dr = bglDraft, m = /^(\d)\.(\d)$/.exec(el.dataset.n || '');
   if (!canAct(dr) || !m) return;
   const mini = state.squares[dr.sq].mini;
+  dr.queue = [];
   if (!addStep(dr, mini, Number(m[1]), Number(m[2]), false)) { SND.play('error'); return; }
   haptic('tap');
   afterStep(dr, mini);
   render();
+}
+// A total tapped: the first of its dice played now, the others after it one by one (armAuto); Undo takes them all back.
+export function bgljumpAct(el) {
+  const dr = bglDraft, w = wayOf(el);
+  if (!canAct(dr) || !w) return;
+  const mini = state.squares[dr.sq].mini;
+  if (!addStep(dr, mini, w.path[0], w.k, false)) { SND.play('error'); return; }
+  dr.queue = w.path.slice(1).map(d => ({ d, k: w.k }));
+  haptic('tap');
+  render();
+}
+// The dice and the piece a ring stands for: data-n "die.piece", or "die-die.piece".
+function wayOf(el) { const m = /^([\d-]+)\.(\d)$/.exec(el.dataset.n || ''); return m ? { path: m[1].split('-').map(Number), k: Number(m[2]) } : null; }
+// A piece let go by hand on a space it can go to: every die of the way at once, the piece already there.
+function dropAct(el) {
+  const dr = bglDraft, w = wayOf(el);
+  if (!canAct(dr) || !w) return;
+  const mini = state.squares[dr.sq].mini, c = played(mini, dr), before = bglCells(c.pos, c.n);
+  dr.queue = [];
+  let hit = null;
+  for (let i = 0; i < w.path.length; i++) {
+    if (!addStep(dr, mini, w.path[i], w.k, i > 0, true)) break;
+    repNote(i ? 'bglauto' : 'bglto', `n=${w.path[i]}.${w.k}`);
+    hit = dr.hit || hit;
+  }
+  dr.hit = hit; dr.from = Object.assign(before, { [dr.p + w.k]: dr.from[dr.p + w.k] });
+  haptic('tap');
+  afterStep(dr, mini);
+  render();
+}
+// ---------- Touch: a tap anywhere near counts, and a piece can be dragged ----------
+let hooked = false, drag = null, eat = false;                       // drag: { id, k, x, y, on, tf }; eat: the click that ends a drag is not a tap
+const boardEl = () => app.querySelector('.g-bgl .bglb');
+// The button (a piece that can move, a place it can go) nearest a point of the board: by its column first, so the whole
+// height of a space is its button.
+function nearest(board, x, y, sel) {
+  const u = board.clientWidth / (parseFloat(board.style.getPropertyValue('--c')) || 12);
+  let best = null, score = Infinity;
+  for (const el of board.querySelectorAll(sel)) {
+    const q = el.getBoundingClientRect(), dx = Math.abs(x - q.left - q.width / 2) / u, dy = Math.abs(y - q.top - q.height / 2) / u;
+    if (dx <= TOUCH.near && dx + dy * 0.2 < score) { score = dx + dy * 0.2; best = el; }
+  }
+  return best;
+}
+const PIECES = 'button.bglp', PLACES = 'button.bglg';
+// The piece under the finger: written straight onto the page, with the space it would drop on lit.
+function follow(x, y) {
+  const board = boardEl(), el = board && board.querySelector('.bglp.pick');
+  if (!el) return;
+  const q = board.getBoundingClientRect(), u = el.offsetWidth;
+  drag.tf = `translate(${Math.round(x - q.left - board.clientLeft - el.offsetLeft - u / 2)}px,${Math.round(y - q.top - board.clientTop - el.offsetTop - el.offsetHeight / 2 - u * TOUCH.lift)}px)`;
+  el.classList.add('held'); el.style.transform = drag.tf;
+  const over = under(board, x, y);
+  for (const g of board.querySelectorAll(PLACES)) g.classList.toggle('over', g === over);
+  const col = over ? Math.round((over.offsetLeft) / u) : -1;
+  for (const i of board.querySelectorAll('.bglcl')) i.classList.toggle('over', Number(i.dataset.c) === col);
+}
+// The place a piece let go at a point drops on: none well above or below the board.
+function under(board, x, y) {
+  const q = board.getBoundingClientRect(), room = q.height * 0.25;
+  return y < q.top - room || y > q.bottom + room ? null : nearest(board, x, y, PLACES);
+}
+function hook() {
+  if (hooked || !app || typeof app.addEventListener !== 'function') return;
+  hooked = true;
+  app.addEventListener('pointerdown', e => {
+    if (drag) return;
+    const board = e.target.closest && e.target.closest('.g-bgl .bglb');
+    if (!board || !canAct(bglDraft)) return;
+    const el = nearest(board, e.clientX, e.clientY, PIECES + ',' + PLACES);
+    if (el && el.matches(PIECES)) drag = { id: e.pointerId, k: Number(el.dataset.k), x: e.clientX, y: e.clientY, on: false, tf: '' };
+  }, { passive: true });
+  app.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!canAct(bglDraft)) { drag = null; render(); return; }
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < TOUCH.drag) return;
+      drag.on = true;
+      try { app.setPointerCapture(e.pointerId); } catch (_) { /* (the pointer is gone already) */ }
+      bglDraft.pick = drag.k; bglDraft.queue = [];
+      SND.play('select');
+      render();
+    }
+    follow(e.clientX, e.clientY);
+  }, { passive: true });
+  const end = drop => e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const was = drag, board = boardEl(), el = drop && was.on && board ? under(board, e.clientX, e.clientY) : null;
+    drag = null;
+    if (!was.on) return;
+    eat = true; setTimeout(() => { eat = false; }, 80);
+    if (el && canAct(bglDraft)) dropAct(el); else render();
+  };
+  app.addEventListener('pointerup', end(true)); app.addEventListener('pointercancel', end(false));
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('click', e => {
+    if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); return; }
+    const board = e.isTrusted && e.detail && e.target.closest && e.target.closest('.g-bgl .bglb');   // (a finger's or a mouse's tap; a key press is its own button's)
+    const el = board && nearest(board, e.clientX, e.clientY, PIECES + ',' + PLACES);
+    if (el && el !== e.target.closest('button')) { e.stopPropagation(); e.preventDefault(); el.click(); }
+  }, true);
 }
 export function bglundoAct() {
   const dr = bglDraft;
@@ -452,7 +594,7 @@ function replaySynth(m, mini) {
   return out;
 }
 export const replay = { input: replayInput, synth: replaySynth };
-export const actions = { bglpk: bglpkAct, bglto: bgltoAct, bglundo: bglundoAct };
+export const actions = { bglpk: bglpkAct, bglto: bgltoAct, bgljump: bgljumpAct, bglundo: bglundoAct };
 // The title bar's line while the turn is held to the square (ui/mini.js heldSub): the turn under way (dice to use), or,
 // with Go again on success on, a piece borne off and the next roll to come.
 export function heldSub(mini, turn, f, a) {

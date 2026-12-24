@@ -162,7 +162,7 @@ test('Rock Paper Scissors: both fists pump, open at the show, and the verdict st
 const bgl = (pos, dice, last, ver) => { const m = E.newMini('bglite', E.makeRng('b')); m.v = ver || 2; m.rolled = true; m.n = 8; if (m.v < 4) m.tune = Object.assign({}, m.tune, { home: 3 });   // (v 2, before the bar, unless a version is given; laid on 8 points with the home zone of 3 those squares were dealt with)
    m.pos = clone(pos); m.dice = dice ? { by: dice.by, v: dice.v, used: dice.v.map(() => false), off: 0 } : null; m.last = last || null; return m; };
 test('Backgammon Lite: the controls are as they were: Roll; a piece that can move is its button; the picked piece\'s rings carry die.piece; Undo in Roll\'s place', () => {
-  assert.deepEqual(BV.BGLV, { auto: 400, commit: 450 }, 'the forced step\'s beat and the turn\'s beat before it goes in');
+  assert.deepEqual(BV.BGLV, { auto: 400, next: 60, commit: 1000 }, 'the forced step\'s beat, a jump\'s next die, and the turn\'s beat before it goes in');
   const m0 = E.newMini('bglite', E.makeRng('b')); here(m0); state.turn = 'X';
   let h = screen(BV, m0, null, 'X');
   assert.match(h, /<div class="cbtns one"><button class="big X" data-act="move" data-m='"roll"'>Roll<\/button><\/div>/); assert.equal(count(h, /<button/g), 1);
@@ -174,11 +174,28 @@ test('Backgammon Lite: the controls are as they were: Roll; a piece that can mov
   BV.bglDraft.pick = 1; h = screen(BV, m, null, 'X');
   assert.match(h, /<button class="bglp X can pick" style="[^"]*" data-act="bglpk" data-k="1" aria-label="Picked">/);
   assert.deepEqual([...h.matchAll(/<button class="bglg X" style="[^"]*" data-act="bglto" data-n="(\d\.\d)" aria-label="Move with the (\d)">/g)].map(x => [x[1], x[2]]), [['0.1', '2'], ['1.1', '3']], 'a ring a die, labelled die.piece');
+  assert.equal(count(h, /data-act="bgljump"/g), 0, 'the two dice hit different pieces on the way: no total');
+  const free = bgl({ X: [1, 3, 6], O: [2, 2, 2] }, { by: 'X', v: [2, 3] }); here(free); screen(BV, free, null, 'X'); BV.bglDraft.pick = 1; h = screen(BV, free, null, 'X');
+  assert.match(h, /<button class="bglg far X" style="[^"]*" data-act="bgljump" data-n="0-1\.1" aria-label="Move with 2 dice, 5 in all"><i><b class="bglld">5<\/b>/, 'and the two dice in one go, with their total');
+  assert.deepEqual([...h.matchAll(/<i class="bglcl X" data-c="(\d+)"/g)].map(x => Number(x[1])), [5, 6, 8], 'each of those spaces lit whole');
   assert.equal(count(h, /class="bgldie sel"/g), 2, 'the dice the picked piece can use, ringed');
+  here(m);
   // looking on (the other side's dice out): pieces and rings are not buttons
   assert.equal(count(screen(BV, m, null, 'X', { locked: true }), /data-act="bglpk"|data-act="bglto"/g), 0);
   // the replay presses the same taps
   assert.deepEqual(BV.replay.synth({ steps: [[1, 1], [0, 0]] }, m).map(x => x.slice(1)), [['bglpk', 'k=1'], ['bglto', 'n=1.1'], ['bglpk', 'k=0'], ['bglto', 'n=0.0']]);
+});
+
+test('Backgammon Lite: a jump of several dice is left out where their order matters (a hit one way and not the other), and stops at the end', () => {
+  // X on 3 with a 1 and a 2: over 4 it hits O's lone piece, over 5 it does not
+  const m = bgl({ X: [3, 3, 3], O: [5, 1, 1] }, { by: 'X', v: [1, 2] }); here(m); state.turn = 'X';
+  screen(BV, m, null, 'X'); BV.bglDraft.pick = 2;
+  let h = screen(BV, m, null, 'X');
+  assert.equal(count(h, /data-act="bglto"/g), 2); assert.equal(count(h, /data-act="bgljump"/g), 0);
+  // a double: two, three and four dice, each once
+  const d = bgl({ X: [1, 1, 1], O: [1, 1, 1] }, { by: 'X', v: [1, 1, 1, 1] }); here(d);
+  h = screen(BV, d, null, 'X');
+  assert.deepEqual([...h.matchAll(/data-act="bgljump" data-n="([\d-]+)\.\d"/g)].map(x => x[1]), ['0-1', '0-1-2', '0-1-2-3']);
 });
 
 test('Backgammon Lite: the roll throws the shared die; a turn played from its flash slides each piece in turn, a hit bursts where it lands and its words are one line', () => {
@@ -211,7 +228,7 @@ test('Backgammon Lite: the turn before is marked while nothing is under way; the
   assert.equal(count(h, /class="bglp X last"/g), 2, 'the two pieces it moved'); assert.equal(count(h, /class="bglp O[^"]*last/g), 0);
   assert.equal(count(h, /<i class="bgltr X"/g), 1, 'a ghost where a piece came from (the other place has a piece on it again)');
   assert.match(h, /<i class="bglz l O" style="[^"]*"><svg class="bglmk O"/); assert.match(h, /<i class="bglz r X" style="[^"]*"><svg class="bglmk X"/); assert.equal(count(h, /<i class="bglso"/g), 6);
-  assert.equal(count(h, /<i class="bglhm [XO]"/g), 2);
+  assert.equal(count(h, /<i class="bglhm [XO]"/g), 1, 'the home zone of whoever is on the move alone'); assert.match(h, /<i class="bglhm O"/);
   // once the next roll is out the marks are gone (the draft's own turn)
   const r = play('bglite', t.mini, 'O', 'roll', faces(1, 2)); here(r.mini); state.turn = 'O';
   assert.doesNotMatch(screen(BV, r.mini, null, 'O'), /bgltr| last"/);
@@ -228,19 +245,19 @@ test('Backgammon Lite: the turn before is marked while nothing is under way; the
   assert.match(mm, /^<div class="tbglm" aria-label="Backgammon Lite: X has 1 of 3 off, O has 1 of 3 off"><svg class="tbgl"/); assert.equal(count(mm, /class="ttok [XO]"/g), 6); assert.equal(count(mm, /class="tbglpt/g), 8); assert.equal(count(mm, /class="tbglh [XO]"/g), 2);
 });
 
-test('Backgammon Lite bar (v 3): a framed BAR at the top of each start-side tray with a hit piece waiting in it; the hit is "Onto the bar"; a blocked roll says so', () => {
+test('Backgammon Lite bar (v 3): a hit piece waits in a frame, HIT, at the top of its start-side tray; the hit says it has to start over; a blocked roll says so', () => {
   const m = bgl({ X: [2, 1, 1], O: [0, 1, 1] }, null, null, 3); here(m); state.turn = 'X';
   const h = screen(BV, m, null, 'X');
-  assert.match(h, /<i class="bglbr X" style="[^"]*"><b>BAR<\/b><\/i>/, "X's bar, empty: dashed");
-  assert.match(h, /<i class="bglbr O on" style="[^"]*"><b>BAR<\/b><\/i>/, "O's bar holds a piece: marked on");
-  assert.match(h, /<i class="bglof X"[^>]*><b>OFF<\/b>/); assert.doesNotMatch(h, /<i class="bglz [^"]*"[^>]*><svg/, 'no owner mark in the trays: the zones name themselves');
+  assert.doesNotMatch(h, /<i class="bglbr X/, "nobody of X's waiting: no frame");
+  assert.match(h, /<i class="bglbr O on" style="[^"]*"><b>HIT<\/b><\/i>/, "O's bar holds a piece: marked on");
+  assert.match(h, /<i class="bglof X"[^>]*><b>END<\/b>/); assert.doesNotMatch(h, /<i class="bglz [^"]*"[^>]*><svg/, 'no owner mark in the trays: the zones name themselves');
   assert.deepEqual(BV.bglCells({ X: [2, 1, 1], O: [0, 1, 1] }, 8).O0, [9, 0], "O's bar piece in the top slot of the right tray");
   assert.match(screen(BV, bgl({ X: [2, 1, 1], O: [6, 1, 1] }, null, null, 2), null, 'X'), /<i class="bglhm X"/, 'a v 2 square keeps its own look');
   assert.doesNotMatch(screen(BV, bgl({ X: [2, 1, 1], O: [6, 1, 1] }, null, null, 2), null, 'X'), /bglbr/, 'and has no bar');
   const mm = bgl({ X: [2, 1, 1], O: [6, 1, 1] }, { by: 'X', v: [1, 5] }, null, 3); here(mm); state.turn = 'O';
   const t = play('bglite', mm, 'X', { steps: [[0, 0], [1, 1]] }, E.makeRng('z'));
-  assert.match(screen(BV, t.mini, t.flash, 'O'), /Hit! Onto the bar/);
+  assert.match(screen(BV, t.mini, t.flash, 'O'), /Hit! It has to start over/);
   const st = bgl({ X: [0, 4, 5], O: [6, 6, 1] }, null, null, 3); here(st); state.turn = 'X';
   const sr = play('bglite', st, 'X', 'roll', faces(3, 3));
-  assert.match(screen(BV, sr.mini, sr.flash, 'X'), /Blocked: no way in/);
+  assert.match(screen(BV, sr.mini, sr.flash, 'X'), /No way back in: the turn passes/);
 });

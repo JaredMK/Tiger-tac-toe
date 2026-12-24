@@ -579,6 +579,14 @@
             "king-of-the-ring-new-game",
             "knockout-new-game"
           ]
+        },
+        {
+          "id": "your-backgammon",
+          "title": "Backgammon Lite, friendlier",
+          "steps": "Play a square against the computer. Judge whether dragging a piece feels right under your finger, whether the green spaces make it clear where you can go, and whether there is enough time to Undo.",
+          "covers": [
+            "backgammon-drag-feel"
+          ]
         }
       ]
     }
@@ -3731,6 +3739,31 @@
             "on": "2026-12-24",
             "how": "Automatic tests, and a real browser with five games at phone and tablet sizes: the board fits, updates after each move, and goes back to the same game. Not checked on a real phone."
           }
+        },
+        {
+          "id": "backgammon-friendlier",
+          "title": "Backgammon Lite: easier to move and to follow",
+          "steps": [
+            "Playtest Backgammon Lite and roll. Every piece that can move is ringed green.",
+            "Tap or drag one: each space it can reach lights up with how many spaces that is, both dice together too. A tap near a space counts.",
+            "Undo takes a move back for about a second after the last one.",
+            "The long arrows show which way each side goes. A piece that is hit waits in a frame marked HIT, and END is where pieces come off."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and tapped and dragged in a real browser at phone sizes: near taps, both dice in one go, doubles, hits, moving off the end, winning, Undo and the computer's replay. Not checked on a real iPhone."
+          }
+        },
+        {
+          "id": "backgammon-drag-feel",
+          "title": "Backgammon Lite: dragging on a real iPhone",
+          "steps": [
+            "Drag a piece with a finger: it rides just above the finger and drops on the lit space under it.",
+            "The page does not scroll or select anything while you drag."
+          ],
+          "who": "you"
         }
       ]
     }

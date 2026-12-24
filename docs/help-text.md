@@ -73,13 +73,13 @@ Walkthrough 3: Fill your bucket first to win.
 
 ## Backgammon Lite [bglite]
 Category: More luck
-Play: Roll two dice. Each die moves one of your 3 pieces that many points; a double moves four times. Land on a lone enemy piece to send it to the bar: it has to come back in before any other piece of that side moves. Two of your pieces on a point block it. Once all your pieces are in the last {home} points, a roll past the end takes a piece off.{goAgain}
-Win: Move all 3 of your pieces off first.
-Lineup card: Race three pieces round the track by dice, knocking lone ones off. Bear all three off first.
-Walkthrough 1: Tap Roll, then a piece, then where it goes.
+Play: Roll two dice, then tap or drag your pieces that many spaces. A double gives four moves. Land on a lone enemy piece and it has to start over, before its side can move anything else. Two enemy pieces together block a space. Once all 3 of yours are in your last {home} spaces, move them off the end.{goAgain}
+Win: Get all 3 of your pieces off the end first.
+Lineup card: Roll dice to race three pieces across the board, sending lone ones back. Get all three off first.
+Walkthrough 1: Roll, then tap or drag a piece to a green space.
 Walkthrough 2: They come the other way.
 Walkthrough 3: Land on a lone piece to send it back.
-Walkthrough 4: Get all your pieces off the board first to win.
+Walkthrough 4: Get all your pieces off the end first to win.
 
 ## Balloon Launch [balloon]
 Category: More luck
