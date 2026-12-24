@@ -285,7 +285,7 @@ async function dailyEndFlow(host, guest) {
   if (bad) fails.push(bad);
   await shot(waiter, 'e3-menu-finished');
   await waiter.page.click('main.menu [data-act="games"]');
-  bad = await until(waiter, () => !!document.querySelector('.games-scr .dgrecent') && !!document.querySelector('.games-scr [data-act="games-hist"]') && !!document.querySelector('.dgrow [data-act="so-chdaily"]') && !!document.querySelector('.dgrow [data-act="daily-ack"]'), 10000, 'Recent: the finished game with Rematch and its dismiss');
+  bad = await until(waiter, () => !!document.querySelector('.games-scr .dgrecent') && !!document.querySelector('.games-scr [data-act="games-hist"]') && !!document.querySelector('.dgrow [data-act="so-rematch"]') && !!document.querySelector('.dgrow [data-act="daily-ack"]'), 10000, 'Recent: the finished game with Rematch and its dismiss');
   if (bad) fails.push(bad);
   await shot(waiter, 'e4-active-recent');
   await waiter.page.click(`[data-act="daily-open"][data-id="${hi.id}"]`);

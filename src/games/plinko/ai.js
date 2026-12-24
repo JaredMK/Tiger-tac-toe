@@ -2,7 +2,7 @@
 import { randInt } from '../../core/random.js';
 import { tune } from '../../core/tune.js';
 import { other } from '../../core/util.js';
-import { PLINKO, plinkoBonusPts, plinkoDist, plinkoExp, plinkoOpen, plinkoPegs, plinkoTouches, plinkoWays } from './rules.js';
+import { PLINKO, plinkoBonusPts, plinkoDist, plinkoExp, plinkoOpen, PLINKO_BONUS_ROW, plinkoPegs, plinkoTouches, plinkoWays } from './rules.js';
 
 export function needs(pm, p) {
   const e = Array.from({ length: PLINKO.slots }, (_, k) => plinkoExp(pm, k)), best = Math.max(...plinkoOpen(pm).map(k => e[k])), mean = e.reduce((x, y) => x + y, 0) / e.length; return Math.max(1, (pm.target - pm.pts[p]) / ((best + mean) / 2));
@@ -60,7 +60,7 @@ export function plinkoHard(pm, me) {
 
 // ---- Hard: the look-ahead ----
 // Everything in the square shows: the bins, both scores, the slots locked, the bonus peg; the only chance is the
-// chip's way down and where a hit bonus peg goes next (any other peg below the top row, each as likely). The square's
+// chip's way down and where a hit bonus peg goes next (any other peg below the top two rows, each as likely). The square's
 // exact value (the chance the player to move wins it, both dropping their best, over 590,000 positions of scores,
 // slots and peg) is worked out in tests/sim/plinko-table.js, too slow to build for every square (a tenth of a second);
 // Hard plays this instead, measured there against it: it gives up 0.014% of a square a drop on average (the reckoning
@@ -76,7 +76,7 @@ function geo() {
   // per slot: its ways down as { bin, the pegs touched (a bit each, PEGS' order, two words), chance }
   const W8 = [];
   for (let k = 0; k < PLINKO.slots; k++) W8.push(plinkoWays(k).map(w => { const t = plinkoTouches(k, w.path); let lo = 0, hi = 0; t.forEach((x, r) => { const i = pegIx({ x, r: r + 1 }); if (i >= 0) { if (i < 30) lo |= 1 << i; else hi |= 1 << (i - 30); } }); return { bin: w.bin, lo, hi, p: w.p }; }));
-  return (GEO = { NP: PEGS.length, NU: 1 << PLINKO.slots, FULL: (1 << PLINKO.slots) - 1, pegIx, W8 });
+  return (GEO = { NP: PEGS.length, G0: PEGS.findIndex(q => q.r >= PLINKO_BONUS_ROW), NU: 1 << PLINKO.slots, FULL: (1 << PLINKO.slots) - 1, pegIx, W8 });
 }
 export const DEEP = { depth: 3 };
 const LOOSE = new Map();
@@ -84,10 +84,10 @@ function looseTable(pm) {
   const T = pm.target, bonus = plinkoBonusPts(pm), key = T + '|' + bonus + '|' + pm.vals.join(',');
   let e = LOOSE.get(key);
   if (e) return e;
-  const { W8, NP, NU, FULL } = geo(), NS = PLINKO.slots, D = [];   // per slot: [points, chance], the peg anywhere
+  const { W8, NP, G0, NU, FULL } = geo(), NS = PLINKO.slots, D = [], ND = NP - G0;   // per slot: [points, chance], the peg anywhere it can be drawn (ND pegs, from G0 on)
   for (let k = 0; k < NS; k++) {
     const m = new Map();
-    for (const w of W8[k]) { let n = 0; for (let g = 0; g < NP; g++) n += g < 30 ? (w.lo >>> g) & 1 : (w.hi >>> (g - 30)) & 1; const v = pm.vals[w.bin]; m.set(v, (m.get(v) || 0) + w.p * (1 - n / NP)); if (n) m.set(v + bonus, (m.get(v + bonus) || 0) + w.p * n / NP); }
+    for (const w of W8[k]) { let n = 0; for (let g = G0; g < NP; g++) n += g < 30 ? (w.lo >>> g) & 1 : (w.hi >>> (g - 30)) & 1; const v = pm.vals[w.bin]; m.set(v, (m.get(v) || 0) + w.p * (1 - n / ND)); if (n) m.set(v + bonus, (m.get(v + bonus) || 0) + w.p * n / ND); }
     D.push([...m]);
   }
   const DS = new Int32Array(NS + 1), X = [], P = [];

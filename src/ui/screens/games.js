@@ -33,7 +33,7 @@ export function gameRow(g, t = now()) {
   const warn = !g.over && g.turn === 'me' && g.miss >= 1 ? '<span class="dgwarn">1 miss: miss again and you lose</span>' : '';
   return `<div class="dgrow${g.turn === 'me' && !g.over ? ' mine' : ''}"><button class="dgopen" data-act="daily-open" data-id="${esc(g.id)}" aria-label="Your daily game against ${esc(g.oppName)}">
       ${snap(g.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side)}</i>vs ${esc(g.oppName)}${g.over ? '' : kindTag('daily')}</span><small>${sub}</small>${warn}</span></button>
-      ${g.over && g.opp ? `<button class="pk sopill" data-act="so-chdaily" data-uid="${esc(g.opp)}" data-name="${esc(g.oppName)}" aria-label="Rematch ${esc(g.oppName)}: a daily challenge">Rematch</button>` : ''}${g.over ? `<button class="dgx" data-act="daily-ack" data-id="${esc(g.id)}" aria-label="Dismiss the finished game against ${esc(g.oppName)}">×</button>` : ''}</div>`;
+      ${g.over && g.opp ? `<button class="pk sopill" data-act="so-rematch" data-uid="${esc(g.opp)}" data-name="${esc(g.oppName)}" aria-label="Rematch ${esc(g.oppName)}: a daily challenge">Rematch</button>` : ''}${g.over ? `<button class="dgx" data-act="daily-ack" data-id="${esc(g.id)}" aria-label="Dismiss the finished game against ${esc(g.oppName)}">×</button>` : ''}</div>`;
 }
 
 // The live online match under way (one at a time): its id and side, from the server's `active` (Find Match) or the match

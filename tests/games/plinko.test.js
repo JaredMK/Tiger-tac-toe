@@ -39,8 +39,12 @@ test('plinko: bins worth 5, 3, 3, 2, 2, 1, 1 in a random order per square; each 
     orders.add(m.vals.join(''));
     assert.deepEqual(m.pts, { X: 0, O: 0 }); assert.equal(m.target, 12);
     assert.deepEqual(m.used, [false, false, false, false, false, false, false]);
-    assert.ok(m.bonus.r >= 2 && m.bonus.r <= 6 && m.bonus.x % 2 === (m.bonus.r - 1) % 2 && m.bonus.x >= 0 && m.bonus.x <= 12, 'the bonus peg is a peg, below the top row');
+    assert.ok(m.bonus.r >= 3 && m.bonus.r <= 6 && m.bonus.x % 2 === (m.bonus.r - 1) % 2 && m.bonus.x >= 0 && m.bonus.x <= 12, 'the bonus peg is a peg, below the top two rows');
   }
+  // drawn again after a hit: every peg of rows 3 to 6 comes up, none of rows 1 and 2, never the one just hit
+  const rows = new Set(), r0 = lcg(3); let was = { x: 6, r: 3 };
+  for (let k = 0; k < 2000; k++) { const b = E.plinkoBonus(r0, was); assert.ok(b.r >= 3 && b.r <= 6 && !(b.x === was.x && b.r === was.r)); rows.add(b.r + ':' + b.x); was = b; }
+  assert.equal(rows.size, E.plinkoPegs().filter(q => q.r >= 3).length);
   assert.ok(orders.size > 50, `the order is drawn per square (${orders.size} orders in 200)`);
   E.setPlinkoConfig({ target: 20 }); assert.equal(E.newMini('plinko', lcg(1)).target, 20, 'the admin\'s target, copied into the square');
   E.setPlinkoConfig({ target: 999 }); assert.equal(E.newMini('plinko', lcg(1)).target, 12, 'out of range: the default');
@@ -118,8 +122,8 @@ test('plinko: the Hard computer drops where the square is likeliest won: the slo
   assert.ok(performance.now() - t0 < 150, 'five Hard moves on five fresh squares (each its own table, the first call ever among them) under 150 ms');
   { const pm = sq(0), t1 = performance.now(); for (let k = 0; k < 20; k++) A.best(pm, 'X', lcg(k), {}, ctx); assert.ok(performance.now() - t1 < 100, 'twenty more on a square met before under 100 ms'); }
   const near = sq(1, { pts: { X: 10, O: 0 } });                   // bins 1 2 1 3 2 3 5: two points to go
-  assert.equal(A.best(near, 'X', lcg(1), {}, ctx).move, 5, 'the slot that lands 2 or more every time (3 or 5 either side)');
-  assert.equal(A.best(near, 'X', lcg(1), {}, ctx).q, 1); assert.equal(A.best(near, 'X', lcg(1), {}, {}).move, 5);
+  assert.equal(A.best(near, 'X', lcg(1), {}, ctx).move, 6, 'the slot that lands 2 or more every time (the only one: slot 5 misses once in 64)');
+  assert.equal(A.best(near, 'X', lcg(1), {}, ctx).q, 1); assert.equal(A.best(near, 'X', lcg(1), {}, {}).move, 6);
   const far = sq(21, { pts: { X: 9, O: 0 } });                     // bins 1 1 2 2 3 3 5
   const h = A.best(far, 'X', lcg(1), {}, ctx), n = A.best(far, 'X', lcg(1), {}, {});
   assert.ok(h.q >= n.q - 1e-9, 'three points to go: Hard\'s slot finishes at least as often as the most points to expect (' + h.q.toFixed(3) + ' vs ' + n.q.toFixed(3) + ')');

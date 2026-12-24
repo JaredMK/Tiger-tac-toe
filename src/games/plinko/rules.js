@@ -7,7 +7,7 @@ import { PLINKO_DEFAULTS } from './meta.js';
 // for each square. Each player has their own points; the first to the target (12: the admin's
 // config/plinko, copied into each square as dealt) wins. A slot dropped from, by either player, is locked
 // until all seven have been used; then they all open again. One peg (drawn at random, never in the top
-// row, where a slot would hit it every time) is the bonus peg: +2 (the admin's, tune(mini).bonus) when the chip touches it; once hit,
+// two rows, where it is easily hit) is the bonus peg: +2 (the admin's, tune(mini).bonus) when the chip touches it; once hit,
 // another peg is drawn, there from the next turn until it is hit in turn. The chip's position runs in
 // half-slots (0 to 12, a slot at an even one); at every peg it goes left or right, 50/50, except against
 // a wall, where it can only go inward.
@@ -19,7 +19,9 @@ export function setPlinkoConfig(raw) { PLINKO_CFG.cfg = raw && typeof raw === 'o
 export const plinkoConfig = () => Object.assign({}, PLINKO_CFG.cfg || PLINKO_DEFAULTS);
 // the pegs: row r (1 to 6) has them at the half-slots of r's parity (the top row over the slots)
 export function plinkoPegs() { const out = []; for (let r = 1; r <= PLINKO.rows; r++) for (let x = (r - 1) % 2; x <= (PLINKO.slots - 1) * 2; x += 2) out.push({ x, r }); return out; }
-export function plinkoBonus(rng, not) { const pegs = plinkoPegs().filter(q => q.r >= 2 && !(not && q.x === not.x && q.r === not.r)); return pegs[randInt(rng, pegs.length)]; }
+// the bonus peg's rows: never the top two (a square dealt before may still show one in row 2, until it is hit)
+export const PLINKO_BONUS_ROW = 3;
+export function plinkoBonus(rng, not) { const pegs = plinkoPegs().filter(q => q.r >= PLINKO_BONUS_ROW && !(not && q.x === not.x && q.r === not.r)); return pegs[randInt(rng, pegs.length)]; }
 // where the chip touches a peg in each row on its way down (the half-slot, row 1 first)
 export function plinkoTouches(slot, path) { let x = slot * 2; return path.map(right => { const at = x; x += right ? 1 : -1; return at; }); }
 // every way down from a slot (the walls included), each with its chance: [{ path, bin, p }]
