@@ -3673,6 +3673,21 @@
             "on": "2026-12-24",
             "how": "Automatic tests over six screen sizes and three barrel distances, and before and after pictures in a real browser at staging's barrel distance. Not checked on a real iPhone."
           }
+        },
+        {
+          "id": "test-play-board-view",
+          "title": "Admin Test play: see the game as its square on the board",
+          "steps": [
+            "On the admin page, open a game and tap Test play.",
+            "Tap Board in the bar at the bottom: the whole board shows, with your game in the middle square as it stands.",
+            "Tap Game, or the board itself, to go back. The game is as you left it."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and a real browser with five games at phone and tablet sizes: the board fits, updates after each move, and goes back to the same game. Not checked on a real phone."
+          }
         }
       ]
     }

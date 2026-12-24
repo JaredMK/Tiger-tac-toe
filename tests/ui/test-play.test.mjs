@@ -67,3 +67,26 @@ test('Red Light Green Light starts Test play at the configured skill and lets th
     assert.deepEqual(state.practice, { type: 'redlight', test: true });
   } finally { globalThis.location = previous; }
 });
+
+test('Test play: Board shows the game as its square on the main board, takes no move, and keeps the board from before a move while it plays', () => {
+  Object.assign(sbx, { on: true, type: 'ttt', cfg: null, status: 'on', level: 'hard' });
+  SB.restart();
+  if (MM.mmIntro) MM.closeIntro();
+  assert.equal(SB.renderSandboxBoard(), '', 'the game alone to start');
+  const squares = state.squares, practice = state.practice;
+  SB.showBoard(true);
+  const before = SB.renderSandboxBoard();
+  assert.match(before, /board-scr sbxview/);
+  assert.equal((before.match(/class="lnm"/g) || []).length, 9);
+  assert.doesNotMatch(before, /data-act="zoom"|plock/, 'only to look at, nothing greyed');
+  assert.equal(state.squares, squares); assert.equal(state.practice, practice, 'the match is left as it was');
+  assert.equal(E.playMove(state, 4, 0, () => 0.5).ok !== false, true);
+  assert.ok(state.flash || state.done, 'the move is on show');
+  assert.equal(SB.renderSandboxBoard(), before, 'nothing of the move until it is over');
+  state.flash = null; state.done = null;
+  assert.notEqual(SB.renderSandboxBoard(), before, 'then the square as it stands');
+  SB.showBoard(false);
+  assert.equal(SB.renderSandboxBoard(), '');
+  SB.showBoard(true); SB.restart();
+  assert.equal(sbx.board, false, 'a fresh game opens on the game');
+});
