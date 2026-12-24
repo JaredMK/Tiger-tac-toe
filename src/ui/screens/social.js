@@ -141,19 +141,19 @@ export function friendRequests() {
   if (!rs.length) return '';
   return `<h3 class="hh hreq"><span>Friend requests</span><small>${rs.length}</small></h3><div class="solist soreqs">${rs.map(r => row(r.uid, r.name, `${pill('so-fyes', 'Accept', uidA(r.uid, r.name), 'go')}${pill('so-fno', 'Decline', uidA(r.uid, r.name))}${more(r.uid, r.name, 'friend')}`, 'wants to be friends', true)).join('')}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
 }
-// Another player's profile: Challenge, Add or Remove friend (Block and Report at its foot, profileSafety).
+// Another player's profile: Challenge and Add friend (Remove friend, Block and Report at its foot, profileSafety).
 export function profileActions(uid, name) {
   if (!loggedIn() || !uid || (acct.user && uid === acct.user.uid)) return '';
   const a = uidA(uid, name), blk = isBlocked(uid);
   if (blk) return note ? `<p class="sonote" role="status">${esc(note)}</p>` : '';
-  return `<div class="soprof" role="group" aria-label="${esc(name)}">${blk ? '' : chBtn(uid, name, 'Challenge', 'Challenge sent')}${blk ? '' : isFriend(uid) ? pill('so-unfriend', 'Remove friend', a) : requested(uid) ? '<button class="pk sopill sosent" disabled>Friend request sent</button>' : askedMe(uid) ? pill('so-fyes', 'Accept friend', a) : pill('so-add', 'Add friend', a)}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
+  return `<div class="soprof" role="group" aria-label="${esc(name)}">${blk ? '' : chBtn(uid, name, 'Challenge', 'Challenge sent')}${blk ? '' : isFriend(uid) ? '' : requested(uid) ? '<button class="pk sopill sosent" disabled>Friend request sent</button>' : askedMe(uid) ? pill('so-fyes', 'Accept friend', a) : pill('so-add', 'Add friend', a)}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
 }
-// Block or Unblock and Report: small quiet links at the foot of another player's profile, never up by their name (Jared,
-// December 2026).
+// Remove friend, Block or Unblock, and Report: small quiet links at the foot of another player's profile, never up by their
+// name (Jared, December 2026).
 export function profileSafety(uid, name) {
   if (!loggedIn() || !uid || (acct.user && uid === acct.user.uid)) return '';
-  const a = uidA(uid, name), blk = isBlocked(uid);
-  return `<div class="soprofx" role="group" aria-label="Block or report ${esc(name)}"><button class="soqlink" data-act="${blk ? 'so-unblock' : 'so-block'}"${a}>${blk ? 'Unblock' : 'Block'}</button><button class="soqlink" data-act="so-report"${a} data-where="profile">Report</button></div>`;
+  const a = uidA(uid, name), blk = isBlocked(uid), fr = !blk && isFriend(uid);
+  return `<div class="soprofx" role="group" aria-label="${fr ? 'Remove, block' : 'Block'} or report ${esc(name)}">${fr ? `<button class="soqlink" data-act="so-unfriend"${a}>Remove friend</button>` : ''}<button class="soqlink" data-act="${blk ? 'so-unblock' : 'so-block'}"${a}>${blk ? 'Unblock' : 'Block'}</button><button class="soqlink" data-act="so-report"${a} data-where="profile">Report</button></div>`;
 }
 
 // An incoming challenge, over the menus (never over a match): the first one waiting, its clock, Accept or Decline, and

@@ -1761,6 +1761,21 @@
             "on": "2026-12-24",
             "how": "Automatic tests, and the real page in a browser at five phone sizes with eleven made-up friends: scrolled to the last one, tapped N more, and the place kept when the page redraws. Not felt on an iPhone."
           }
+        },
+        {
+          "id": "profile-remove-friend-foot",
+          "title": "A friend's profile: Remove friend at the bottom",
+          "steps": [
+            "Open a friend's profile (tap their name). At the top is Challenge alone; Remove friend is not there.",
+            "Scroll to the bottom: Remove friend is a small link beside Block and Report. Tapping it removes them, and Add friend comes back at the top.",
+            "On the profile of someone who is not a friend, Add friend is at the top as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and the real page in a browser at five phone sizes with made-up players: the top, the bottom, and removing a friend. Not tried on an iPhone."
+          }
         }
       ]
     },

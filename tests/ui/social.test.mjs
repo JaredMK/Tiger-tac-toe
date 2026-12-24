@@ -137,10 +137,11 @@ test('Settings: no "who can challenge me" and no Blocked row (it is on Friends);
   assert.match(pr, /data-act="prof-friends"[^>]*>[\s\S]*Friends<\/button>/, 'Back: Friends');
 });
 
-test('another player\'s profile: Challenge, Add friend (or Remove), Block, Report; a blocked player: Unblock and Report alone; none on my own', () => {
+test('another player\'s profile: Challenge, Add friend at the top, Remove friend, Block, Report at the foot; a blocked player: Unblock and Report alone; none on my own', () => {
   signIn(); seed();
   assert.deepEqual(acts(V.profileActions('u5', 'Kim')), ['so-ch', 'so-add']);
-  assert.deepEqual(acts(V.profileActions('f1', 'Sam')), ['so-ch', 'so-unfriend']);
+  assert.deepEqual(acts(V.profileActions('f1', 'Sam')), ['so-ch'], 'a friend: no Remove friend up by their name');
+  assert.deepEqual(acts(V.profileSafety('f1', 'Sam')), ['so-unfriend', 'so-block', 'so-report'], 'Remove friend at the foot');
   assert.deepEqual(acts(V.profileActions('r1', 'Maya')), ['so-ch', 'so-fyes']);
   assert.deepEqual(acts(V.profileActions('b1', 'Troll')), []);
   assert.deepEqual(acts(V.profileSafety('u5', 'Kim')), ['so-block', 'so-report'], 'Block and Report at the foot, as quiet links');
