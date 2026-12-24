@@ -9,7 +9,7 @@ export const superChaos = false;   // one shared grid, a pipe a turn: Classic on
 export const explainer = { name: 'Water Works', play: 'You share one tap and one grid. Each turn you get a pipe: turn it and lay it on an empty spot, or in place of any dry pipe. Pipes with water in them can\'t be changed.', win: 'Bring the water to your own garden first. Careful: water their garden and they win. If no garden can be reached any more, it\'s a draw.' };
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5M8 3.500h8"/><path d="M12 7v4H5v6"/><path d="M12 11h7v6"/><path d="M3 20.500c1.300-2 2.700-2 4 0M17 20.500c1.300-2 2.700-2 4 0"/></svg>';
 // Its settings (the admin's Games page; core/tune.js). The computer's mistakes (levelTune): any lay of the pipe.
-export const AI_LEVELS = { miss: { easy: 50, normal: 12, hard: 0 }, think: { normal: 200, hard: 350 } };
+export const AI_LEVELS = { miss: { easy: 60, normal: 12, hard: 0 }, think: { normal: 200, hard: 350 } };
 export const TUNE = [
   { k: 'width', label: 'Grid width (cells; odd, the tap over the middle)', def: 5, opts: [3, 5, 7], group: 'Board' },
   { k: 'height', label: 'Grid height (cells)', def: 3, min: 2, max: 5, step: 1, group: 'Board' },

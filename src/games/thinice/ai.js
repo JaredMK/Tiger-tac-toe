@@ -53,7 +53,7 @@ function search(pos, p, me, d, a, b, until) {
 }
 // The turns p still needs: a smash for each step the other penguin has left.
 export function needs(pm, p) { return Math.max(1, iceSteps(pm, other(p)).length); }
-const LV = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, LOOK = { easy: 1, normal: 1, hard: 3 }, LOOSE = { easy: 6, normal: 1.5, hard: 0 };
+const LV = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, LOOK = { easy: 1, normal: 1, hard: 2 }, LOOSE = { easy: 4, normal: 1.5, hard: 0 };
 export function best(pm, me, rng, style, ctx) {
   const level = LV[ctx && ctx.level] ? ctx.level : 'normal', t = tune(pm), lk = Number(t['aiLook' + LV[level]]), ls = Number(t['aiLoose' + LV[level]]);
   const look = Number.isFinite(lk) && lk >= 1 ? Math.min(4, Math.round(lk)) : LOOK[level], loose = Number.isFinite(ls) && t['aiLoose' + LV[level]] !== '' ? Math.max(0, ls) : LOOSE[level];

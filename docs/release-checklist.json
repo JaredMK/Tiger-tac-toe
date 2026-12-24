@@ -172,7 +172,8 @@
             "leaderboard-two-column-layout",
             "match-premium-after-name",
             "premium-name-character-spacing",
-            "premium-pro-badge-placements", "profile-top-avatars"
+            "premium-pro-badge-placements",
+            "profile-top-avatars"
           ]
         },
         {
@@ -523,6 +524,19 @@
           "steps": "Test play a few squares from Admin, Games, ABC Tac Toe. Judge whether drawing the column first is fun, whether the draw is quick enough, and whether going first feels too strong.",
           "covers": [
             "abc-tac-toe-new-game"
+          ]
+        },
+        {
+          "id": "your-shared-board-six",
+          "title": "Six new shared-board games",
+          "steps": "Test play each from Admin, Games: Roll Four, Thin Ice, Tippy Plank, Water Works, King of the Ring, Knockout. Judge which are fun enough to keep, whether the pull-back flick feels right on a phone, and whether Knockout is too kind to whoever goes first.",
+          "covers": [
+            "roll-four-new-game",
+            "thin-ice-new-game",
+            "tippy-plank-new-game",
+            "water-works-new-game",
+            "king-of-the-ring-new-game",
+            "knockout-new-game"
           ]
         },
         {
@@ -2991,6 +3005,72 @@
             "on": "2026-12-24",
             "how": "Code guard on the attempt clock; Echo tests pass. Not played on a phone."
           }
+        },
+        {
+          "id": "roll-four-new-game",
+          "title": "New game: Roll Four",
+          "steps": [
+            "In Admin, Games, Roll Four, tap Test play. Tap Roll: two dice land and the numbers you can cover light up.",
+            "Tap a lit number: your piece goes on it. A number for each die, or one piece on their total.",
+            "Tap a number the computer holds: its piece is bumped off and yours can't be bumped back.",
+            "Four of your pieces in a row wins the square."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "thin-ice-new-game",
+          "title": "New game: Thin Ice",
+          "steps": [
+            "In Admin, Games, Thin Ice, tap Test play. Tap a dotted tile next to your penguin: it is marked as your step.",
+            "Tap any other tile: it is marked to smash. Tap Smash!: the penguin slides and the tile cracks and sinks.",
+            "Undo takes the picks back before Smash!.",
+            "A penguin with no step left loses the square; trapping yourself loses it too."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "tippy-plank-new-game",
+          "title": "New game: Tippy Plank",
+          "steps": [
+            "In Admin, Games, Tippy Plank, tap Test play. Two things are on show: tap one, a crate or a balloon.",
+            "Tap a dotted spot on the plank: it lands there and the plank leans. The gauge under it shows how near it is to tipping.",
+            "Crates push down, balloons lift, further from the middle counts more.",
+            "The plank tipped down on your side wins the square."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "water-works-new-game",
+          "title": "New game: Water Works",
+          "steps": [
+            "In Admin, Games, Water Works, tap Test play. Tap a dotted spot: your pipe shows there. Tap it again to turn it.",
+            "Tap Lay: the pipe is bolted down and water runs into it.",
+            "Each tally shows how many squares your garden is from the water.",
+            "Water reaching your garden wins the square; watering theirs gives it to them."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "king-of-the-ring-new-game",
+          "title": "New game: King of the Ring",
+          "steps": [
+            "In Admin, Games, King of the Ring, tap Test play. Press near the bottom of the ice, pull back and let go: a stone slides up the ice.",
+            "Stones stay where they stop and knock each other along.",
+            "A stone that stops short of the dashed line is taken away.",
+            "Two of your stones inside the ring at once wins the square."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "knockout-new-game",
+          "title": "New game: Knockout",
+          "steps": [
+            "In Admin, Games, Knockout, tap Test play. Pull back on one of your discs and let go: it slides the other way.",
+            "On each player's first flick a rail is up and nothing can fall off; after that a disc over the edge is gone.",
+            "Knock all of the computer's discs off to win the square. Your own can fall off too.",
+            "Going first wins about two squares in three between two computers: judge whether it feels unfair."
+          ],
+          "who": "you"
         }
       ]
     },

@@ -20,10 +20,10 @@ export const TUNE = [
   { k: 'power', label: 'Max power (%: a full throw\'s speed)', def: 100, min: 60, max: 140, step: 5, group: 'Board' },
   { k: 'aiAng', label: 'Aim error (degrees)', def: 2.5, min: 0, max: 15, step: 0.25, group: 'Computer: Normal' },
   { k: 'aiPow', label: 'Power error (points of 100)', def: 5, min: 0, max: 30, step: 0.5, group: 'Computer: Normal' },
-  { k: 'aiAngHard', label: 'Aim error (degrees)', def: 1.25, min: 0, max: 15, step: 0.25, group: 'Computer: Hard' },
-  { k: 'aiPowHard', label: 'Power error (points of 100)', def: 2.5, min: 0, max: 30, step: 0.5, group: 'Computer: Hard' },
-  { k: 'aiAngEasy', label: 'Aim error (degrees)', def: 4.5, min: 0, max: 15, step: 0.25, group: 'Computer: Easy' },
-  { k: 'aiPowEasy', label: 'Power error (points of 100)', def: 9, min: 0, max: 30, step: 0.5, group: 'Computer: Easy' },
+  { k: 'aiAngHard', label: 'Aim error (degrees)', def: 2, min: 0, max: 15, step: 0.25, group: 'Computer: Hard' },
+  { k: 'aiPowHard', label: 'Power error (points of 100)', def: 4, min: 0, max: 30, step: 0.5, group: 'Computer: Hard' },
+  { k: 'aiAngEasy', label: 'Aim error (degrees)', def: 3.5, min: 0, max: 15, step: 0.25, group: 'Computer: Easy' },
+  { k: 'aiPowEasy', label: 'Power error (points of 100)', def: 7, min: 0, max: 30, step: 0.5, group: 'Computer: Easy' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/ringking).
 export const lineupBlurb = 'Slide stones up shared ice and knock theirs away. Two of yours in the ring at once wins.';

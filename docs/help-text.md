@@ -616,6 +616,24 @@ Walkthrough 1: Hold to slide the key across. Let go under a keyhole.
 Walkthrough 2: Hold again to raise it. Let go at the keyhole.
 Walkthrough 3: Win enough prizes first to win.
 
+## King of the Ring [ringking]
+Category: More skill
+Play: Each turn, slide one stone up the ice: press near the bottom, pull back like a slingshot and let go. Stones stay where they stop, and you can knock theirs out of the ring, or off the ice. A stone that stops short of the line is taken away.
+Win: Have {goal} of your stones inside the ring at once. Careful: knock {goal} of theirs in and they win.
+Lineup card: Slide stones up shared ice and knock theirs away. Two of yours in the ring at once wins.
+Walkthrough 1: Pull back and let go to slide a stone.
+Walkthrough 2: Knock theirs out of the ring.
+Walkthrough 3: Hold the ring with your stones to win.
+
+## Knockout [knockout]
+Category: More skill
+Play: Each turn, flick one of your discs: pull back on it like a slingshot and let go. Discs knock each other along, and the table has no rim: a disc that slides over the edge is gone for good. Careful: yours can fall off too. A rail is up for the first flick each, so nobody falls off at once.
+Win: Knock all of their discs off the table.
+Lineup card: Flick your discs across a round table and knock theirs off the edge. Last one with a disc wins.
+Walkthrough 1: Pull back on your disc and let go.
+Walkthrough 2: Knock their discs off the table.
+Walkthrough 3: Clear all of theirs to win.
+
 ## Krabs [craps]
 Category: More luck
 Play: Roll until your round is won or lost. On the first roll, 7 or 11 wins and 2, 3 or 12 loses. Any other number is your point: rolling it again wins, rolling a 7 loses.{goAgain}
@@ -1055,6 +1073,15 @@ Walkthrough 1: Tap rock, paper or scissors to play the house.
 Walkthrough 2: A tie? Throw again.
 Walkthrough 3: Get your wins first.
 
+## Roll Four [rollfour]
+Category: More luck
+Play: Roll the dice. Put a piece on a number for each die, or one piece on their total.{bumpText} A die that matches nothing is lost.
+Win: Get {line} of your pieces in a row. If nobody can any more, it's a draw.
+Lineup card: Roll two dice and cover the numbers they show. Bump their pieces off. Four in a row wins.
+Walkthrough 1: Roll the dice.
+Walkthrough 2: Cover a number you rolled. You can bump theirs.
+Walkthrough 3: Line up your pieces to win.
+
 ## Rummy Lite [rummy]
 Category: More luck
 Play: Take the top card of the pile or the deck, then throw one onto the pile. A meld is three of a kind, or three in a row in one suit (an ace is low or high).{goAgain}
@@ -1307,6 +1334,15 @@ Walkthrough 2: Tap again to stop the one going up and down.
 Walkthrough 3: Tap once more while the circle is small.
 Walkthrough 4: Knock out all your targets first to win.
 
+## Thin Ice [thinice]
+Category: More brain
+Play: Slide your penguin one step, {stepText}. Then smash any ice tile with no penguin on it.{meltText}
+Win: Trap the other penguin: when it has no step left, you win. Careful: trap yourself and they win.
+Lineup card: Two penguins, one ice sheet. Slide a step, smash a tile, and trap the other penguin.
+Walkthrough 1: Slide your penguin a step.
+Walkthrough 2: Then smash a tile of ice.
+Walkthrough 3: Trap them so they cannot move.
+
 ## Thirty-One [t31]
 Category: More luck
 Play: You hold 3 cards. Take the top card of the pile or the deck, then let one go. Only your best suit counts: ace 11, ten and pictures 10, others their number.{goAgain}
@@ -1323,6 +1359,15 @@ Win: Three in a row. No line left? The square resets.
 Lineup card: Place your mark. Three in a row wins.
 Walkthrough 1: Tap an empty square to place your mark.
 Walkthrough 2: Get three in a row to win.
+
+## Tippy Plank [plank]
+Category: More luck
+Play: You share one seesaw. Each turn, pick one of the things on show, a crate or a balloon, and put it on any empty spot. Crates push down, balloons lift, and things further from the middle count more. Each spot holds one thing.
+Win: Tip the plank all the way down on your side. If every spot fills first, the side it leans to wins. Dead level is a draw.
+Lineup card: One seesaw for both of you. Place crates and balloons to tip it down on your side.
+Walkthrough 1: Pick a weight.
+Walkthrough 2: Set it on the plank.
+Walkthrough 3: Tip the plank down on your side to win.
 
 ## Tippy Tray [tippytray]
 Category: More skill
@@ -1411,6 +1456,15 @@ Win: Win {goal} rounds.
 Lineup card: Flip your card against the dealer's: the higher card wins the round. Win enough rounds first.
 Walkthrough 1: Tap Flip. The higher card wins the round.
 Walkthrough 2: A tie is a war: flip again for more. Win your rounds first.
+
+## Water Works [pipes]
+Category: More brain
+Play: You share one tap and one grid. Each turn you get a pipe: turn it and lay it on an empty spot, or in place of any dry pipe. Pipes with water in them can't be changed.
+Win: Bring the water to your own garden first. Careful: water their garden and they win. If no garden can be reached any more, it's a draw.
+Lineup card: One tap, one grid of pipes. Lay and swap pipes to bring the water to your garden first.
+Walkthrough 1: Tap a square to lay your pipe. Tap again to turn it.
+Walkthrough 2: Lay it to grow the line from the tap.
+Walkthrough 3: Get water to your garden first.
 
 ## Word Tiles [wtiles]
 Category: More brain

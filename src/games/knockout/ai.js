@@ -8,7 +8,7 @@
 // flicks too (its own error either way), so it prefers the flick that forgives it, within ctx.until.
 import { gaussOf } from '../../core/random.js';
 import { other } from '../../core/util.js';
-import { KO, koCfg, koCount, koEnd, koMine, koRun, koSide } from './rules.js';
+import { KO, koCfg, koCfgFor, koCount, koEnd, koMine, koRun, koSide } from './rules.js';
 
 const left = until => (typeof until === 'function' ? until() : Infinity);
 const RAD10 = 1800 / Math.PI;
@@ -31,10 +31,10 @@ export function koWorth(c, r, me) {
 export function needs(pm, p) { const c = koCfg(pm), n = koCount(c, pm.ds); return Math.max(1, n[other(p)] * 1.6 + (n[other(p)] - n[p]) * 0.5); }
 const LV = { easy: ['aiAngEasy', 'aiPowEasy'], normal: ['aiAng', 'aiPow'], hard: ['aiAngHard', 'aiPowHard'] };
 export function best(pm, me, rng, style, ctx) {
-  const c = koCfg(pm), level = LV[ctx && ctx.level] ? ctx.level : 'normal', until = ctx && typeof ctx.until === 'function' ? ctx.until : null;
+  const c = koCfgFor(pm, me), level = LV[ctx && ctx.level] ? ctx.level : 'normal', until = ctx && typeof ctx.until === 'function' ? ctx.until : null;
   const err = [Number(c.t[LV[level][0]]) || 0, Number(c.t[LV[level][1]]) || 0];
   let cands = koCands(c, pm.ds, me, level === 'hard' ? [100, 80, 62, 46] : [100, 75, 50]);
-  if (level === 'easy') { const few = []; for (let i = 0; i < 5 && cands.length; i++) few.push(cands.splice(Math.floor(rng() * cands.length), 1)[0]); cands = few; }
+  if (level === 'easy') { const few = []; for (let i = 0; i < 9 && cands.length; i++) few.push(cands.splice(Math.floor(rng() * cands.length), 1)[0]); cands = few; }
   const scored = [];
   for (const m of cands) { if (scored.length && left(until) <= 0) break; scored.push({ m, v: koWorth(c, koRun(c, pm.ds, m.k, m.a, m.p, false), me) }); }
   scored.sort((a, b) => b.v - a.v);

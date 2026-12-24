@@ -16,13 +16,13 @@ import { tune, tuneLive } from '../../core/tune.js';
 import { other } from '../../core/util.js';
 import { dcos, dsin } from '../ringking/rules.js';
 
-export const KO = { c: 60, hz: 120, cap: 1200, e: 0.9, v0: 190, mu: 85, pmin: 5 };
+export const KO = { c: 60, hz: 120, cap: 1200, e: 0.9, eRail: 0.5, v0: 115, mu: 85, pmin: 5 };
 export const KOT = { pre: 240, hold: 380, win: 500 };             // ms: the wind-up, the result, a win's moment
 const r2 = v => Math.round(v * 100) / 100 + 0;
 const DEG10 = 0.0017453292519943296;
 export function koCfg(mini) {
   const t = tune(mini), num = (v, d, lo, hi) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
-  return { discs: Math.round(num(t.discs, 3, 2, 4)), maxTurns: Math.round(num(t.maxTurns, 10, 4, 30)), R: num(t.tableR, 52, 40, 58), edge: num(t.edge, 10, 7, 30), rd: num(t.discR, 6.5, 5, 8), friction: num(t.friction, 100, 50, 200), power: num(t.power, 100, 25, 140), t };
+  return { rail: Math.round(num(t.rail, 1, 0, 3)), discs: Math.round(num(t.discs, 3, 2, 4)), maxTurns: Math.round(num(t.maxTurns, 10, 4, 30)), R: num(t.tableR, 52, 40, 58), edge: num(t.edge, 10, 7, 30), rd: num(t.discR, 6.5, 5, 8), friction: num(t.friction, 100, 50, 200), power: num(t.power, 100, 60, 140), t };
 }
 // The start: X's discs dealt at random on the bottom half of the table (whole units, at least `edge` inside the rim
 // line, clear of the middle line and of each other), O's the same turned half way round the table: the same for both,
@@ -38,6 +38,9 @@ export function koStart(c, rng) {
   while (out.length < n) out.push([(out.length - (n - 1) / 2) * (gap + 4), -c.R * 0.5]);   // (never needed at the settings' sizes: a plain row)
   return out.map(q => [KO.c + q[0], KO.c + q[1]]).concat(out.map(q => [KO.c - q[0], KO.c - q[1]]));
 }
+// The rail is up for each player's own first `rail` flicks in the square (no disc can be knocked off by them).
+export const koShut = (mini, c, p) => (mini.n && mini.n[p] || 0) < c.rail;
+export const koCfgFor = (mini, p) => { const c = koCfg(mini); if (koShut(mini, c, p)) c.shut = true; return c; };
 export const koSide = (c, i) => (i < c.discs ? 'X' : 'O');
 export function koCount(c, ds) { const n = { X: 0, O: 0 }; ds.forEach((d, i) => { if (d) n[koSide(c, i)]++; }); return n; }
 export const koMine = (c, ds, p) => ds.map((d, i) => (d && koSide(c, i) === p ? i : -1)).filter(i => i >= 0);
@@ -79,7 +82,10 @@ export function koRun(c, ds, idx, a, p, rec) {
     for (let i = 0; i < N; i++) {
       if (gone[i]) continue;
       const dx = x[i] - KO.c, dy = y[i] - KO.c;
-      if (dx * dx + dy * dy > R2) { gone[i] = true; note(s, 'o', Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]), x[i], y[i], i); vx[i] = 0; vy[i] = 0; }
+      if (c.shut) {                                                 // the rail is up: a disc bounces off the edge
+        const lim = c.R - c.rd, d2 = dx * dx + dy * dy;
+        if (d2 > lim * lim) { const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, vn = vx[i] * nx + vy[i] * ny; x[i] = KO.c + nx * lim; y[i] = KO.c + ny * lim; if (vn > 0) { vx[i] -= (1 + KO.eRail) * vn * nx; vy[i] -= (1 + KO.eRail) * vn * ny; if (vn > 6) note(s, 'w', vn, x[i], y[i], i); } }
+      } else if (dx * dx + dy * dy > R2) { gone[i] = true; note(s, 'o', Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]), x[i], y[i], i); vx[i] = 0; vy[i] = 0; }
     }
     if (rec && s % 2 === 0) snap();
     if (!moving) break;
@@ -93,15 +99,19 @@ export function create(type, rng) { const c = koCfg({ type, tune: tuneLive(type)
 export const koOk = (m, c, ds, p) => !!m && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).length === 3 && Number.isInteger(m.k) && Number.isInteger(m.a) && Number.isInteger(m.p)
   && m.k >= 0 && m.k < ds.length && !!ds[m.k] && koSide(c, m.k) === p && m.a >= 0 && m.a < 3600 && m.p >= 1 && m.p <= 100;
 // Who a flick's outcome takes the square for: null (play on), 'X', 'O' or 'draw'.
-export function koEnd(c, ds, p) { const n = koCount(c, ds), q = other(p); return !n.X && !n.O ? 'draw' : !n[q] ? p : !n[p] ? q : null; }
+export function koEnd(c, ds, p) {
+  const q = other(p);
+  const n = koCount(c, ds); return !n.X && !n.O ? 'draw' : !n[q] ? p : !n[p] ? q : null;
+}
 export function apply(mini, p, m, rng, idx) {
-  const c = koCfg(mini);
+  const c = koCfgFor(mini, p);
   if (!koOk(m, c, mini.ds, p)) return { ok: false, reason: 'bad' };
   const q = other(p), was = mini.ds.map(d => (d ? d.slice() : 0)), from = koCount(c, mini.ds);
   const r = koRun(c, mini.ds, m.k, m.a, m.p, false);
   mini.ds = r.ds; mini.n[p]++;
   const to = koCount(c, r.ds), end = koEnd(c, r.ds, p);
   mini.last = { by: p, k: m.k, a: m.a, p: m.p, was, from, to, steps: r.steps };
+  if (c.shut) mini.last.shut = true;
   if (end === 'draw') return { ok: true, outcome: 'draw', note: 'tie' };
   if (end === p) return { ok: true, outcome: 'win', note: 'cleared' };
   if (end) return { ok: true, outcome: 'win', winner: q, note: 'gift' };
@@ -118,7 +128,7 @@ export function publicView(mini) { return JSON.parse(JSON.stringify(mini)); }   
 export function randomMove(mini, p, rng, from, empties) { const c = koCfg(mini); return { k: from(koMine(c, mini.ds, p)), a: Math.floor(rng() * 3600), p: 30 + Math.floor(rng() * 60) }; }
 export function moveFlash(m, p, range, bjFrom, mini, flash) {
   const c = koCfg(mini);
-  flash.ko = Object.assign(JSON.parse(JSON.stringify(mini.last)), { cfg: { discs: c.discs, R: c.R, rd: c.rd, friction: c.friction, power: c.power } });
+  flash.ko = Object.assign(JSON.parse(JSON.stringify(mini.last)), { cfg: Object.assign({ discs: c.discs, R: c.R, rd: c.rd, friction: c.friction, power: c.power }, mini.last.shut ? { shut: true } : null) });
 }
 export const koMs = s => KOT.pre + s.steps / KO.hz * 1000;
 export function flashMs(f, winLen, won) { return f.ko ? koMs(f.ko) + KOT.hold + (won ? KOT.win : 0) : 0; }

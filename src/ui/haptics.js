@@ -44,6 +44,8 @@ for (const n of ['hbCatch']) RESULT_SOUNDS.add(n);   // [hibachi-chef] results
 for (const n of ['brkStar']) RESULT_SOUNDS.add(n);   // Brick Break: one of the mover's own target bricks broken
 for (const n of ['mlBonk']) RESULT_SOUNDS.add(n);   // [moles] results
 for (const n of ['cwTake']) RESULT_SOUNDS.add(n);   // [colorwars] results
+for (const n of ['r4Bump', 'iceSplash', 'iceTrap', 'tpkCrate', 'tpkBalloon', 'tpkTip', 'wwpLay', 'wwpBloom', 'sldOut', 'sldIn']) RESULT_SOUNDS.add(n);   // [rollfour] [thinice] [plank] [pipes] [ringking] [knockout] results
+for (const n of ['sldOff']) BAD_SOUNDS.add(n);   // a disc of the flicker's own gone
 for (const n of ['abcTurn']) RESULT_SOUNDS.add(n);   // [abctac] results (the tile's letter)
 for (const n of ['skLine']) RESULT_SOUNDS.add(n);   // [strail] results
 for (const n of ['bxClear']) RESULT_SOUNDS.add(n);   // [blox] results
