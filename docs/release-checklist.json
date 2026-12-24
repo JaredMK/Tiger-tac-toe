@@ -1187,11 +1187,25 @@
           "id": "fruit-merge-first-to-25",
           "title": "Fruit Merge: first to 25 points",
           "steps": [
-            "In Admin, Games, Fruit Merge, set Kinds handed out back to 3 (staging has it at 1, which makes the race long and one-sided), Save, then tap Test play.",
+            "In Admin, Games, Fruit Merge, tap Test play.",
             "Drop fruit until someone reaches 25 points: the square is won at that moment. There is no limit on drops, so you can win it even if the other player never plays there.",
             "Judge the length. Points to win is a setting on the same page."
           ],
           "who": "you"
+        },
+        {
+          "id": "fruit-merge-three-kinds",
+          "title": "Fruit Merge: three kinds of fruit handed out again",
+          "steps": [
+            "In Admin, Games, Fruit Merge, Kinds handed out reads 3 on staging.",
+            "In Test play the fruit you are handed varies between blueberry, cherry and grape."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "The deploy writes 3 to staging's saved setting; the value was read back from staging's database after the deploy. Production has no saved value and uses the game's default of 3."
+          }
         },
         {
           "id": "hippo-straight-lunge",
@@ -3458,6 +3472,36 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Automatic tests, the menu fit check on every iPhone size, and looked at on phone and desktop sizes in a browser."
+          }
+        },
+        {
+          "id": "stopwatch-instant-stop",
+          "title": "Stop Watch shows your time the moment you stop it",
+          "steps": [
+            "Playtest Stop Watch, tap Start, then tap Stop! after the time has faded.",
+            "The time shows at once, and the button on top of the stopwatch goes in and springs back.",
+            "A moment later the points and how far off you were show, with nothing on the page moving."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and a real browser at two phone sizes: the time was showing in the tap itself, before anything else ran. How it feels on a real iPhone was not checked."
+          }
+        },
+        {
+          "id": "admin-who-voted",
+          "title": "Admin: see who voted for each game",
+          "steps": [
+            "On the admin page, open Schedule & votes.",
+            "Under each game's count in Current votes, the players who voted for it are listed by name.",
+            "Last week's names are in last week's row, further down."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, a real database test that only the admin can read the ballots, and looked at with made-up votes at phone and desktop sizes. Not looked at with real votes."
           }
         }
       ]

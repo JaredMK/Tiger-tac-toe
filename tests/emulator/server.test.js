@@ -3267,6 +3267,9 @@ test('weekly votes (premium): a member votes and changes it; a free player canno
     assert.deepEqual([tl.piggy, tl.reels], [0, 1]);
     assert.equal((await m.read(`voteBallot/${wk}/${m.uid}`)).add, 'reels', 'the member reads their ballot');
     await denied(f.read(`voteBallot/${wk}/${m.uid}`), 'someone else\'s ballot');
+    await denied(f.read(`voteBallot/${wk}`), 'nor the whole week\'s');
+    assert.equal((await boss.read(`voteBallot/${wk}`))[m.uid].add, 'reels', 'the admin sees who voted for what');
+    await denied(boss.write(`voteBallot/${wk}/${m.uid}/add`, 'piggy'), 'but never changes a ballot');
     await denied(m.write(`voteTally/${wk}/add/piggy`, 9), 'the counts are the server\'s');
   }
   // A vote two weeks ago, never closed: the sweep settles it and puts it live at once.

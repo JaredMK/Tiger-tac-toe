@@ -232,7 +232,7 @@
     },
     "voteTally": { ".read": true },
     "voteDone": { ".read": true },
-    "voteBallot": { "$wk": { "$uid": { ".read": "auth != null && auth.uid === $uid" } } },
+    "voteBallot": { ".read": "auth != null && auth.token.admin === true", "$wk": { "$uid": { ".read": "auth != null && auth.uid === $uid" } } },
     "gear": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",

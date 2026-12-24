@@ -2,11 +2,12 @@
 // The screen: the two tallies, the target on a card, a big stopwatch with its readout, the reserved result line and the
 // button. This phone's attempt: Start sets the watch going (its hand sweeping, the readout counting in hundredths, real
 // time whatever the Animation setting); after `fade` ms the face dissolves (the readout and the hand fade and blur away,
-// a faint "?" left), and a tap anywhere on the game (or Stop) stops it, on the press itself (ui/press.js). After a beat
-// (STW.beat) the watch comes back showing where it stopped, colored by its band, with the words in the line ("0.04s
-// early · +3"), the points filling in; the attempt goes in once the result has been on show (STW.show). No tap: the
+// a faint "?" left), and a tap anywhere on the game (or Stop) stops it, on the press itself (ui/press.js): the time it
+// stopped at is on show in that same frame, and the button on top of the watch goes in and springs back (it does at
+// Start too). A beat later (STW.beat) comes the verdict: the band's color, the words in the line ("0.04s early · +3"),
+// the points filling in; the attempt goes in once the result has been on show (STW.show). No tap: the
 // watch stops by itself STW.late past the target. Someone else's attempt plays from the move: the watch counting from
-// Start to their tap, fading at the same moment, the beat and the reveal.
+// Start to their tap, fading at the same moment, the time as it stops, the beat and the verdict.
 import { underWay } from '../../ui/underway.js';
 import { STW, stwBand, stwCfg, stwOff, stwPerfect, stwPts, stwRunMs, stwTarget, stwWaits } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
@@ -27,7 +28,11 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is the moment of a tap: played from the flash, never pressed in
-export const STWV = { fog: 600 };                                  // ms: the face dissolving
+export const STWV = { fog: 600, down: 90, up: 170, pop: 180 };     // ms: the face dissolving; the watch's button held in, then springing back; the stopped time's bump
+// The watch's own button, t ms after it was pressed: 1 right in, 0 out. The stopped time's size, t ms after the stop.
+// Both are worked out from the attempt's clock, never a CSS animation: a redraw can't play them again.
+export const stwPress = t => (t < 0 || t >= STWV.down + STWV.up ? 0 : t < STWV.down ? 1 : (1 - (t - STWV.down) / STWV.up) ** 2);
+export const stwPop = t => (t < 0 || t >= STWV.pop ? 1 : 1 + 0.16 * (1 - t / STWV.pop) ** 2);
 const BAND = ['best', 'good', 'ok', 'miss'];
 let live = null;                                                   // this phone's attempt: { sq, p, mini, c, target, t0, stop (ms or null), at (when it stopped, ms from t0), shown }
 underWay(() => (live ? live.sq : null));
@@ -51,11 +56,11 @@ function key(c, lit, at) {
   return `<div class="stwkey" aria-label="Scoring">${c.perfect ? chip('x', '<b>Exact</b> = win') : ''}${c.b.map((b, i) => (c.p[i] > 0 ? chip(i, `<b>±${b}%</b> = ${c.p[i]}`) : '')).join('')}</div>`;
 }
 const litOf = (c, l) => (!l || l.ms == null ? null : c.perfect && stwPerfect(l.target, l.ms) ? 'x' : stwBand(c, stwOff(l.target, l.ms)) < 3 ? stwBand(c, stwOff(l.target, l.ms)) : null);
-// What the watch shows at t ms from Start: { read: the time shown, hide: dissolved, stop: stopped, reveal: the result back, band }.
-function face(c, target, ms, t) {
+// What the watch shows at t ms from Start: { read: the time shown, hide: dissolved (never once stopped), stop: stopped, reveal: the verdict in, band, press: its button, pop: the time's size }.
+export function face(c, target, ms, t) {
   const run = ms == null ? target * 1000 + STW.late : ms, stopped = t >= run, reveal = t >= run + STW.beat;
   const band = stwBand(c, stwOff(target, ms));
-  return { read: Math.min(t, run), hide: t >= c.fade && !reveal, fog: t >= c.fade && !reveal && t < c.fade + STWV.fog, stop: stopped, reveal, band, run };
+  return { read: Math.min(t, run), hide: t >= c.fade && !stopped, stop: stopped, reveal, band, run, press: stopped ? stwPress(t - run) : stwPress(t), pop: stopped ? stwPop(t - run) : 1 };
 }
 function paint(f, target) {
   const root = app && app.querySelector ? app.querySelector('.g-stw') : null; if (!root) return;
@@ -64,6 +69,7 @@ function paint(f, target) {
   if (w) {
     w.classList.toggle('stwgone', f.hide); w.classList.toggle('stwhalt', f.stop); w.classList.toggle('stwrev', f.reveal);
     for (const b of BAND) w.classList.toggle('b-' + b, f.reveal && BAND[f.band] === b);
+    w.style.setProperty('--press', f.press.toFixed(2)); w.style.setProperty('--pop', f.pop.toFixed(3));
     w.style.setProperty('--sec', ((f.read / 1000) % 60 * 6).toFixed(1) + 'deg');
   }
 }
@@ -94,8 +100,10 @@ function stop(at = performance.now()) {
   const L = live; if (!L || L.stop !== undefined) return false;
   const t = Math.round(at - L.t0); if (t < 0) return false;
   L.stop = Math.min(t, L.target * 1000 + STW.late); L.at = L.stop;
+  // the stopped watch goes straight onto the page: nothing is redrawn between the tap and the time showing (the verdict's redraw comes a beat later)
+  paint(face(L.c, L.target, L.stop, L.stop), L.target);
+  const btn = app.querySelector('.g-stw .stwbtn'); if (btn) btn.classList.add('stwdown');
   SND.play('stwClick', { rate: 1.2 }); haptic('tap');
-  render();
   return true;
 }
 function tick(now) {
@@ -153,8 +161,8 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     return ptsTally(p, { view, turn }, c.goal, mini.pts[p]);
   };
   // the watch's look now (the live loop and someone else's replay repaint it frame by frame)
-  let fc = '', read = 0;
-  if (on) { const ff = face(live.c, live.target, live.stop, performance.now() - live.t0); read = ff.read; fc = `${ff.hide ? ' stwgone' : ''}${ff.stop ? ' stwhalt' : ''}${ff.reveal ? ' stwrev b-' + BAND[ff.band] : ''}`; }
+  let fc = '', read = 0, vars = '';
+  if (on) { const ff = face(live.c, live.target, live.stop, performance.now() - live.t0); read = ff.read; vars = `;--press:${ff.press.toFixed(2)};--pop:${ff.pop.toFixed(3)}`; fc = `${ff.hide ? ' stwgone' : ''}${ff.stop ? ' stwhalt' : ''}${ff.reveal ? ' stwrev b-' + BAND[ff.band] : ''}`; }
   else if (other) { read = 0; }
   else if (rest) { read = rest.ms == null ? rest.target * 1000 + STW.late : rest.ms; fc = ` stwhalt stwrev b-${BAND[rest.band]}`; }
   const lineL = on ? (live.shown ? { ...live, ms: live.stop, pts: stwPts(live.c, stwBand(live.c, stwOff(live.target, live.stop))) } : null) : rest;
@@ -168,7 +176,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   go();
   return `<div class="g-stw pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div>` +
     `<div class="stwtgt"><span>Target</span><b>${target}.00</b><small>sec</small></div>` +
-    `<div class="stwbox${on ? ' live' : ''}"><div class="stwface${fc}" style="--sec:${((read / 1000) % 60 * 6).toFixed(1)}deg">${WATCH}<b class="stwread">${stwFmt(read)}</b><i class="stwq" aria-hidden="true">?</i></div></div>` +
+    `<div class="stwbox${on ? ' live' : ''}"><div class="stwface${fc}" style="--sec:${((read / 1000) % 60 * 6).toFixed(1)}deg${vars}">${WATCH}<b class="stwread">${stwFmt(read)}</b><i class="stwq" aria-hidden="true">?</i></div></div>` +
     `${line}${btn}${key(c, kl, other ? reveal : null)}</div>`;
 }
 // The miniature: a little stopwatch beside each player's points as bars.

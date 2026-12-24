@@ -634,7 +634,7 @@ test('Weekly votes: live counts and winners leave unsaved controls alone, and su
   const { voteWeeks } = await import('../../src/core/votes.js');
   const [last, wk] = voteWeeks(Date.now());
   const db = mockDb({ votes: { [wk]: { add: { a: 'split', b: 'pint' }, leave: { a: 'ttt', b: 'c4' } } } });
-  const listeners = new Map(), paths = [last, wk].flatMap(w => [`voteTally/${w}`, `voteDone/${w}`]);
+  const listeners = new Map(), paths = [last, wk].flatMap(w => [`voteTally/${w}`, `voteDone/${w}`, `voteBallot/${w}`]);
   db.fb.dbM.onValue = (path, receive, fail) => {
     assert.ok(!listeners.has(path), 'one listener per path');
     listeners.set(path, { send: val => receive({ val: () => val }), fail });
@@ -643,7 +643,7 @@ test('Weekly votes: live counts and winners leave unsaved controls alone, and su
   A.ready(); A.ctl = ctl0(); A.fb = db.fb;
   draw('#votes');
   for (let i = 0; i < 100 && !listeners.size; i++) await new Promise(ok => setTimeout(ok, 5));
-  assert.deepEqual([...listeners.keys()], paths, 'just the two weeks of counts and results, no ballots');
+  assert.deepEqual([...listeners.keys()], paths, 'just the two weeks of counts, results and ballots');
   const planner = draw('#votes');
   assert.match(planner, /Current votes[\s\S]*Coming in[\s\S]*Loading…[\s\S]*Leaving[\s\S]*Loading…[\s\S]*id="voteSched"/);
   assert.match(planner, /data-vresult="add"/);
@@ -691,6 +691,41 @@ test('Weekly votes: live counts and winners leave unsaved controls alone, and su
     await new Promise(ok => setImmediate(ok));
     assert.deepEqual([...listeners.keys()], paths, 'returning subscribes once');
   } finally { app.querySelector = query; draw('#overview'); }
+});
+
+test('Weekly votes: who voted, by name, under each count; never an account ID', async () => {
+  const { voteWeeks } = await import('../../src/core/votes.js');
+  const { votesPage } = await import('../../src/admin/votes.js');
+  const [last, wk] = voteWeeks(Date.now()), plan = { add: { a: 'split', b: 'pint' }, leave: { a: 'ttt', b: 'c4' } };
+  const db = mockDb({ votes: { [last]: plan, [wk]: plan }, 'users/uidA/username': 'Sam', 'users/uidB/username': 'Ana', 'users/uidC/username': '<b>x' });
+  const listeners = new Map(), reads = [], get = db.fb.dbM.get;
+  db.fb.dbM.get = p => { reads.push(p); return get(p); };
+  db.fb.dbM.onValue = (path, receive) => { listeners.set(path, val => receive({ val: () => val })); return () => listeners.delete(path); };
+  A.ready(); A.ctl = ctl0(); A.fb = db.fb;
+  draw('#votes');
+  const settle = async ok => { for (let i = 0; i < 100 && !ok(); i++) await new Promise(r => setTimeout(r, 5)); };
+  await settle(() => listeners.size);
+  const query = app.querySelector, current = {}, res = { dataset: { vresult: 'add' } };
+  const row = { classList: { contains: () => true }, querySelectorAll: () => [res] };
+  app.querySelector = sel => sel === `[data-vcurrent="${wk}"]` ? current : sel === `[data-vwk="${last}"]` ? row : query(sel);
+  try {
+    listeners.get(`voteTally/${wk}`)({ add: { split: 3, pint: 1 }, leave: { c4: 1 } });
+    assert.match(current.innerHTML, /Loading names/);
+    listeners.get(`voteBallot/${wk}`)({ uidA: { add: 'split', leave: 'c4' }, uidB: { add: 'split' }, uidC: { add: 'pint' } });
+    await settle(() => /Sam/.test(current.innerHTML));
+    assert.match(current.innerHTML, /Shape Split<\/span> <b class="lg">3<\/b><\/div><div class="vwho">Ana, Sam, 1 no longer listed<\/div>/, 'a deleted account still counts');
+    assert.match(current.innerHTML, /Split It<\/span> <b class="lg">1<\/b><\/div><div class="vwho">&lt;b&gt;x<\/div>/);
+    assert.match(current.innerHTML, /<b class="lg">0<\/b><\/div><div class="vcount">.*<b class="lg">1<\/b><\/div><div class="vwho">Sam<\/div>/, 'no list under a game with no votes');
+    assert.doesNotMatch(current.innerHTML, /uid[ABC]/);
+    listeners.get(`voteTally/${last}`)({ add: { pint: 2 } });
+    listeners.get(`voteBallot/${last}`)({ uidA: { add: 'pint' }, uidD: { add: 'pint' } });
+    await settle(() => /Unknown/.test(res.innerHTML));
+    assert.match(res.innerHTML, /<b>Split It<\/b><div class="vwho">Sam, Unknown player<\/div>/, 'last week in its own row');
+    assert.equal(reads.filter(p => p === 'users/uidA/username').length, 1, 'a name is read once');
+  } finally { app.querySelector = query; draw('#overview'); }
+  const html = votesPage({ plans: { [wk]: plan }, tallies: { [wk]: { add: { split: 1 } } }, done: {}, ballots: { [wk]: null }, voters: {} },
+    { now: Date.now(), names: { split: 'Shape Split' }, released: () => false, depri: () => false });
+  assert.equal(html.match(/Names unavailable/g).length, 1, 'this week\'s names in Current votes alone');
 });
 
 test('Lineup history loads only its read-only sources, with a route back to the planner', async () => {
@@ -742,7 +777,7 @@ test('Weekly votes: lock at the close, follow the new week and wait for the serv
     assert.equal(voteWindow(close).wake, monday);
     Date.now = () => monday;
     tick();
-    assert.deepEqual([...listeners.keys()], [wk, next].flatMap(w => [`voteTally/${w}`, `voteDone/${w}`]));
+    assert.deepEqual([...listeners.keys()], [wk, next].flatMap(w => [`voteTally/${w}`, `voteDone/${w}`, `voteBallot/${w}`]));
     assert.match(app.innerHTML, new RegExp(`ph-open" data-vwk="${next}"`));
     assert.match(app.innerHTML, new RegExp(`data-vcurrent="${next}"`));
     assert.match(app.innerHTML, /Leaving<\/h3>No ballot this week/);

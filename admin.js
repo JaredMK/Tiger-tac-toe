@@ -362,7 +362,7 @@ async function vtLoad() {
     return;
   }
   if (vt.active !== active) return; // left or refreshed during the read
-  vtWatch({ sched, plans: plans || {}, tallies: {}, done: {} });
+  vtWatch({ sched, plans: plans || {}, tallies: {}, done: {}, ballots: {}, voters: {} });
 }
 // One wake-up at the close, then at the start of the next New York week. Re-arm after a schedule change.
 function vtClock() {
@@ -399,13 +399,26 @@ function vtWatch(data) {
       const update = value => {
         if (vt.active !== active) return;
         into[wk] = value;
+        if (into === data.ballots) vtNames(data, wk);
         VOTES.syncVoteResults(app, wk, data, GAMES, Date.now());
       };
       active.push(M.onValue(M.ref(fb.db, `${path}/${wk}`), snap => update(snap.val() || {}), () => update(null)));
     };
     watch('voteTally', data.tallies);
     watch('voteDone', data.done);
+    watch('voteBallot', data.ballots);
   }
+}
+// The voters' names, each account read once: names stay out of the ballots, and only the voters' are read.
+async function vtNames(data, wk) {
+  const M = fb.dbM, fresh = Object.keys(data.ballots[wk] || {}).filter(uid => !(uid in data.voters));
+  if (!fresh.length) return;
+  for (const uid of fresh) data.voters[uid] = undefined;
+  await Promise.all(fresh.map(async uid => {
+    data.voters[uid] = await M.get(M.ref(fb.db, `users/${uid}/username`)).then(s => s.val(), () => null);
+  }));
+  if (vt.data !== data) return;
+  for (const w of Object.keys(data.ballots)) VOTES.syncVoteResults(app, w, data, GAMES, Date.now());   // (a voter of both weeks is read once)
 }
 async function vtSched() {
   const data = vt.data; if (!data) return;

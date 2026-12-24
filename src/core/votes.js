@@ -7,7 +7,7 @@
 //   are the admin's (config/votes). A level count (none cast included) is settled by a coin the server tosses.
 //   Nodes: config/votes { close: { d, h }, live: { d, h } } (d 0 Sunday … 6 Saturday, h 0-23; admin write),
 //   votes/{wk} { add: { a, b }, leave: { a, b } } (the plan; admin write, public read), voteTally/{wk}/{add|leave}/{type}
-//   (counts; the server's), voteBallot/{wk}/{uid} { add, leave } (the owner's to read, the server's to write),
+//   (counts; the server's), voteBallot/{wk}/{uid} { add, leave } (the owner's and the admin's to read, the server's to write),
 //   voteDone/{wk} { add: { win, tie, a, b }, leave: …, at, live } (the result, then when it went live; the server's).
 import { lbWeek } from './leaderboard.js';
 
