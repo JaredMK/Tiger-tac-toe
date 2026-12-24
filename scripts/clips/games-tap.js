@@ -41,6 +41,7 @@ export const SCRIPTS = {
     },
   },
   echo: {
+    tall: true,
     async play(h) {
       const go = async (n, tap) => {
         await h.tap(await h.until(() => h.q(`[data-act="echo-bet"][data-n="${n}"]`)), 500); await h.tap(h.q('[data-act="echo-go"]'), 600);
