@@ -1051,7 +1051,21 @@ let ownDown = false, ownUp = -1e9;
 export function ownPress() { ownDown = true; }
 // Every control plays its tap sound when pressed (whether or not the game takes the press). The moves
 // and card turns play their own sounds, from their events. A press on a disabled control is an error.
-const GAME_ACT = /^(pint|gems|castle|tanks|jig|hive|stw|pt|ey|rl|mo|tk|wl|gpn|pizza|tcu|strail)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
+// [tallorder] Tall Order: its sounds (names start `to`)
+// Start: a crane's two-note hoot. A block let go: a short falling whoosh. It lands: a blocky thunk (higher up a run).
+// A perfect drop: a bright two-note ring. A cut piece: a small snap. A miss: a falling whistle; the floors it knocks
+// off: a rumble of knocks; the new deck: a plank's clap. The winning floor: a rising run of four notes.
+def('toGo', 0.26, (c, d, t) => { sfxTone(c, d, t, 392, .1, { type: 'triangle', vol: .4, att: .004 }); sfxTone(c, d, t + .11, 523, .14, { type: 'triangle', vol: .42, att: .004 }); }, { level: .4 });
+def('toDrop', 0.14, (c, d, t) => sfxNoise(c, d, t, .12, { f: 1900, to: 600, q: 1.1, vol: .3, att: .01 }), { level: .3 });
+def('toLand', 0.2, (c, d, t) => { sfxTone(c, d, t, 300, .13, { to: 170, type: 'triangle', vol: .7, att: .001 }); sfxNoise(c, d, t, .05, { f: 900, filter: 'lowpass', vol: .4, att: .001 }); }, { level: .46 });
+def('toPerfect', 0.36, (c, d, t) => { sfxTone(c, d, t, 784, .16, { type: 'sine', vol: .4, att: .003 }); sfxTone(c, d, t + .08, 1047, .26, { type: 'sine', vol: .4, att: .003 }); sfxTone(c, d, t + .08, 2094, .16, { type: 'sine', vol: .1, att: .003 }); }, { level: .44 });
+def('toChip', 0.1, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 2400, q: 1.6, vol: .4, att: .001 }); sfxTone(c, d, t, 620, .06, { to: 380, type: 'triangle', vol: .25, att: .001 }); }, { level: .32, vary: true });
+def('toMiss', 0.5, (c, d, t) => sfxTone(c, d, t, 900, .46, { to: 240, type: 'sine', vol: .4, att: .02 }), { level: .38 });
+def('toCrash', 0.5, (c, d, t) => { for (let k = 0; k < 4; k++) { sfxTone(c, d, t + k * .09, 240 - k * 28, .12, { to: 110, type: 'triangle', vol: .55, att: .001 }); sfxNoise(c, d, t + k * .09, .07, { f: 700, filter: 'lowpass', vol: .4, att: .001 }); } }, { level: .46 });
+def('toDeck', 0.16, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 1500, q: .9, vol: .45, att: .001 }); sfxTone(c, d, t, 260, .12, { to: 200, type: 'triangle', vol: .4, att: .001 }); }, { level: .36 });
+def('toWin', 0.62, (c, d, t) => { [523, 659, 784, 1047].forEach((f, k) => sfxTone(c, d, t + k * .1, f, k === 3 ? .3 : .12, { type: 'triangle', vol: .45, att: .004 })); }, { level: .5 });
+// [/tallorder]
+const GAME_ACT = /^(tall|pint|gems|castle|tanks|jig|hive|stw|pt|ey|rl|mo|tk|wl|gpn|pizza|tcu|strail)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
 const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pick': null, 'tw-place': null, wtzoom: null, wtpan: null, 'tw-q': null, 'tw-dir': null, 'tp-stop': null, 'tl-go': null, 'tl-undo': null, 'tl-done': null, 'ns-d': null, 'ns-s': null, 'ns-clr': null, 'bd-col': null, 'bd-turn': null, 'bd-drop': null, 'rr-go': null, 'rt-go': null, 'fs-go': null, 'ck-stop': null, 'hr-go': null, explain: 'open', 'explain-close': 'close', pause: 'open', 'pause-resume': 'close', zoom: null, move: null, pick: null,
   'echo-tap': null, 'echo-play': null, bulls: null, bowl: null, 'run-go': null, 'fing-start': null, 'odd-reveal': null, 'trivia-reveal': null, 'att-start': null, 'hc-key': null, 'snap-cell': null, 'snap-submit': null, pokmark: null, domtile: null, hpsel: 'select',   // a game's own inputs: each plays its own sound (from its handler or its move), never the click as well
   mmcol: 'peg', mmslot: 'peg', rlnum: 'peg', rlgrp: 'peg', rlzero: 'peg', key: 'key', bksp: 'key', enter: 'key', side: 'toggle', kind: 'toggle', 'anim-set': 'toggle', lside: 'toggle', timer: 'toggle', adv: 'toggle',

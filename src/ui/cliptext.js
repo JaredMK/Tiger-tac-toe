@@ -56,6 +56,7 @@ export const CLIP_TEXT = {
   hilo: ['Tap a number to guess the hidden one.', 'Higher or lower? Every guess narrows it for both of you.', 'Guess it first to win.'],
   hippo: ['Tap to chomp the food right in front of your hippo.', 'Food with your mark stays eaten. Theirs makes you spit.', 'Eat all of yours first to win.'],
   hive: ['Tap Go for your letters.', 'Make words that use the blue letter, then tap Enter.', 'Reach the points target first to win.'],
+  tallorder: ['Tap Start. A block slides over the tower.', 'Tap to drop it. Line it up with the floor below.', 'Whatever hangs off falls away.', 'Keep going until you miss. Enough floors of your own wins.'],
   homer: ['Tap Play ball.', 'Tap anywhere to swing as the ball reaches the plate.', 'Too early or too late is a miss.', 'Hit enough home runs first to win.'],
   'hot-potato': ['Tap Toss to pass the bomb.', 'It ticks after every turn, anywhere on the board.', 'If it blows up while they hold it, you win the square.'],
   hunt: ['Tap a square to dig.', 'The color tells you how close the treasure is.', 'Dig it up first to win.'],

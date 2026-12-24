@@ -1287,6 +1287,16 @@ Walkthrough 1: Tap an empty square. You take it and the ones around it.
 Walkthrough 2: You can take your opponent's squares too.
 Walkthrough 3: Own the most when the board is full.
 
+## Tall Order [tallorder]
+Category: More skill
+Play: One tower for both players. A block slides left and right: tap to drop it. Whatever hangs off the floor below falls away, so your next block is narrower. Keep dropping until a block misses: it knocks {crumble} floor(s) off the top, and your turn ends.
+Win: First with {goal} floors of your own in the tower.
+Lineup card: Stop the sliding block over the shared tower. Overhang falls off. A miss ends your run.
+Walkthrough 1: Tap Start. A block slides over the tower.
+Walkthrough 2: Tap to drop it. Line it up with the floor below.
+Walkthrough 3: Whatever hangs off falls away.
+Walkthrough 4: Keep going until you miss. Enough floors of your own wins.
+
 ## Tank Duel [tanks]
 Category: More skill
 Play: Drive if you like, drag on the field to set your barrel's angle and power, then fire. The wind (its arrow and number are at the top) bends the shot. A blast hurts any tank near it, yours too: a direct hit takes {hitDmg}.{goAgain}

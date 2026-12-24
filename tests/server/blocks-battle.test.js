@@ -28,7 +28,7 @@ function setup(top = false) {
   return { f, pub, play };
 }
 test('Daily Block Drop derives two garbage rows from its own clear and ignores claimed attack fields', async () => {
-  const { pub, play } = setup(), before = pub();
+  const { f, pub, play } = setup(), before = pub();
   assert.equal((await play({ r: 0, c: -1 })).ok, false);
   assert.deepEqual(pub(), before);
   assert.equal((await play({ r: 0, c: 0, junk: 99, winner: 'O', holes: [0, 0, 0] })).ok, true);
@@ -37,7 +37,7 @@ test('Daily Block Drop derives two garbage rows from its own clear and ignores c
   assert.equal(m.last.holes.length, 2);
   assert.equal(m.grid.O[0].filter(x => x === 30).length, 3);
   assert.equal(m.run.left, 4); assert.equal(st.turn, 'X'); assert.equal(st.squares[0].owner, null);
-  const packed = E.matchRecord(E.fullState({ state: st, secrets: {} }));
+  const packed = E.matchRecord(E.fullState({ state: st, secrets: JSON.parse(f.get('games/battleDaily/sec')) }))   // (the match's own secrets: the board may hold games with hidden parts);
   assert.deepEqual(packed.state.squares[0].mini, m, 'reopening keeps battle stacks and five-piece run');
 });
 test('Daily Block Drop ends a square when its authoritative garbage row raises the opponent above the ceiling', async () => {
@@ -58,7 +58,7 @@ test('Daily Block Drop derives Hold state and preserves its use through server r
   assert.equal(m.last.hold, true);
   assert.equal((await play('hold')).ok, false);
   assert.deepEqual(pub(), st);
-  const packed = E.matchRecord(E.fullState({ state: st, secrets: {} }));
+  const packed = E.matchRecord(E.fullState({ state: st, secrets: JSON.parse(f.get('games/battleDaily/sec')) }))   // (the match's own secrets: the board may hold games with hidden parts);
   assert.deepEqual(packed.state.squares[0].mini, m);
   assert.equal((await play('end')).ok, true);
   // A later turn on the same square does not make the same active piece holdable twice.
