@@ -16,6 +16,7 @@ const SETS = [
   { id: 'rel3', set: { shelves: false, hex: false } },   // Shelves admin only (a tie is a draw now, and its first mover wins nearly every other square); Hex admin only (5x5 with the swap rule, the first mover still over 60%)
   { id: 'rel4', set: lineup() },   // the launch lineup (December 2026): these 18 released on the web and iOS, every other mini-game admin only
   { id: 'rel5', set: { wheels: false } },   // Risky Spins admin only at launch (out of the lineup; rel4 had released it where it already ran: staging)
+  { id: 'districtsRetired1', set: { districts: false, 'depri/districts': true } },   // Districts retired (Jared, December 2026: Squad Up and Beam Down replace it): Deprioritized, dealt to nobody
   { id: 'allStagingGames1', env: 'staging', project: 'tic-tac-chaos-staging', set: stagingAllGames() },   // Jared's staging-only request; applied once so later admin edits stay put
 ];
 // The launch lineup: LAUNCH released (and any iOS-off switch of theirs cleared), every other game (TYPES and the retired ones)
@@ -49,6 +50,8 @@ async function verifyStagingAllGames(db, set) {
 const TUNE_SETS = [
   { id: 'tune1', type: 'bowling', set: { target: 35 } },   // Bowling's pins to win: 35 (the game reads it: bowlTarget)
   { id: 't31v2', type: 't31', set: { target: 30 } },       // Thirty-One's rework (one deck of 32, three suits dealt): 30 to win; a target saved for the old 52-card game (26) would end a square in two turns
+  { id: 'pongExact1', type: 'pong', set: { spread: 0, aiAim: 0.11, aiPower: 0.13, aiLooseHard: 70, aiLooseEasy: 150 } },   // Cup Pong: the ball lands where it was flicked (December 2026); the computer's hand retuned for it
+  { id: 'roadhopSwipe1', type: 'roadhop', set: { controls: 'swipe' } },   // Road Hop: tap to hop forward, swipe sideways or back (December 2026, Jared)
 ];
 // Database values set by a request, each once (its mark in meta/config): the value, or a function giving it at that moment.
 const CONFIG_SETS = [

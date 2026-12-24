@@ -21,9 +21,9 @@ import { markSvgG } from '../../ui/thumbs.js';
 // a make drops into the cup (seen through the opening) and splashes, and the cup lifts off the table; a rim ball
 // hops off the rim (the cup rocks) into the cup or onto the table; a ball on the table rolls to the edge and falls
 // off. Someone else's throw shows their flick first (pongPre: a finger's streak from the ball), then the flight.
-// Online, this phone's own throw leaves the hand at once and hangs at the top of its toss until the server's record
-// lands (its landing is the server's draw: CLAUDE.md, moves whose result the server draws); the flight then goes on
-// from there. The result's word goes in the reserved line under the table, never over it.
+// A throw lands exactly where it was flicked (December 2026: no scatter), so online this phone's own throw flies at
+// once like a local one; only a square still dealt with a scatter hangs at the top of its toss until the server's
+// record lands. The result's word goes in the reserved line under the table, never over it.
 const HAND = PONG.hand, RIM_R = PONG.r + PONG.rim, LAUNCH_MS = 240, POP_MS = 260, WOB_MS = 320, SPLASH_MS = 420;
 export const pongWord = g => (g.sunk ? 'Splash!' : g.rim ? 'Rim out' : 'Miss');
 let pongDrag = null;                           // the swipe under way: { id, x0, y0, pts: [[ms, x, y]...], area }
@@ -100,9 +100,11 @@ function pongRelease(e) {
   const sq = state.zoom;
   grab = { sq, pos: grabAt(d, e.clientX, e.clientY), at: performance.now() };   // the ball flies from where the finger let it go
   launch = { sq, p: state.turn, at: performance.now(), aim: r.aim, power: r.power, from: grab.pos };
-  if (state.online) SND.play('pongThrow');                        // (the whoosh at the flick itself: the server's record, and the flight's sounds, come after)
   attemptMove({ aim: r.aim, power: r.power });
-  if (!state.online) launch = null;                               // (here, the move played at once: the flight is the flash's, from this same frame)
+  // The move played at once (local play, and online now that a throw lands exactly where it was flicked, so the phone
+  // works it out itself): the flight is the flash's, from this same frame. Only a square still dealt with a scatter
+  // waits for the server: the whoosh at the flick, the ball hanging until the record lands.
+  if (state.flash) launch = null; else if (state.online) SND.play('pongThrow');
   pongPaint(performance.now());                                   // the ball leaves on this frame
 }
 

@@ -17,7 +17,7 @@ function duel(type, lx, lo, N, tuneSet, opts) {
       for (let k = 0; k < (o.cap || 3000); k++) {
         if (fresh) n[p]++;
         const b = E.localBest(E.publicMini(m, p), p, rng, {}, { level: lv[p], until: null });
-        const r = E.applyMove(m, p, b.move, rng);
+        const r = E.applyMove(m, p, b.move && b.move.echo ? E.cpuEcho(m, p, b.move, rng) : b.move, rng);   // (Echo: its taps from its plan)
         if (!r.ok) throw new Error(`${type}: the computer's move was refused (${r.reason}): ${JSON.stringify(b.move)}`);
         out.moves++;
         if (r.outcome !== 'continue') {

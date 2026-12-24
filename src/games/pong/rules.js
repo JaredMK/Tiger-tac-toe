@@ -12,18 +12,20 @@ import { goAgain, tune } from '../../core/tune.js';
 // (splash), then the cup is lifted off (lift); a rim ball hops off the rim (hop) into the cup or onto the
 // table; a ball on the table rolls to the edge and off it (rollPer ms a table length, rollMin to rollMax),
 // then settle. pre: someone else's throw shows their flick first (the view's pongPre), outside flashMs.
-export const PONG = { cups: [[0, 0.825], [-0.085, 0.93], [0.085, 0.93]], r: 0.055, rim: 0.03, rimIn: 0.25, spread: 0.06, angle: 0.35, near: 0.5, far: 1.1, goal: 3, fly: 820, drop: 190, hop: 380, splash: 300, lift: 400, rollPer: 1200, rollMin: 320, rollMax: 820, bounce: 170, settle: 110, pre: 280, cupH: 0.12, ballR: 0.034, hand: [0, 0.06, 0.05] };
+export const PONG = { cups: [[0, 0.825], [-0.085, 0.93], [0.085, 0.93]], r: 0.055, rim: 0.03, rimIn: 0.25, spread: 0, angle: 0.35, near: 0.5, far: 1.1, goal: 3, fly: 820, drop: 190, hop: 380, splash: 300, lift: 400, rollPer: 1200, rollMin: 320, rollMax: 820, bounce: 170, settle: 110, pre: 280, cupH: 0.12, ballR: 0.034, hand: [0, 0.06, 0.05] };
 export const pongDist = power => PONG.near + (PONG.far - PONG.near) * power;
 export function pongThrow(cups, aim, power, rng, t) {   // (t: the square's settings: spread, rimIn)
   const spread = t ? t.spread : PONG.spread, rimIn = t ? t.rimIn / 100 : PONG.rimIn;
   const g = () => { const u = Math.max(1e-9, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };   // (Box-Muller)
   const th = aim * PONG.angle, d = pongDist(power);
-  const x = Math.sin(th) * d + g() * spread, y = Math.cos(th) * d + g() * spread;
+  // (December 2026: no scatter by default: the ball lands exactly where it was flicked, so nothing is drawn by chance and the
+  // throw shows at once online; a square dealt with a scatter keeps it)
+  const x = Math.sin(th) * d + (spread > 0 ? g() * spread : 0), y = Math.cos(th) * d + (spread > 0 ? g() * spread : 0);
   let cup = null, best = Infinity;
   cups.forEach((up, k) => { if (!up) return; const dd = Math.hypot(x - PONG.cups[k][0], y - PONG.cups[k][1]); if (dd < best) { best = dd; cup = k; } });
   if (cup == null || best > PONG.r + PONG.rim) return { x, y, cup: null, rim: false, sunk: false };
   if (best <= PONG.r) return { x, y, cup, rim: false, sunk: true };
-  return { x, y, cup, rim: true, sunk: rng() < rimIn };
+  return { x, y, cup, rim: true, sunk: best <= PONG.r + PONG.rim * rimIn };   // (the rim's inner part drops in, its outer part bounces out: never a draw of chance)
 }
 // The throw that lands on a table point with no scatter (the computer's aim, before its own error), and on a cup's centre.
 export const pongAimXY = (x, y) => ({ aim: Math.max(-1, Math.min(1, Math.atan2(x, y) / PONG.angle)), power: Math.max(0, Math.min(1, (Math.hypot(x, y) - PONG.near) / (PONG.far - PONG.near))) });

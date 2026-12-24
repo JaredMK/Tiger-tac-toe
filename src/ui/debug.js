@@ -16,7 +16,6 @@ import { runSecs, runSpeed } from '../games/shared/runner.js';
 import { BULLS } from '../games/bullseye/rules.js';
 import { markCoins } from '../games/coins/rules.js';
 import { diceSlot } from '../games/dice/rules.js';
-import { echoSeq } from '../games/echo/rules.js';
 import { echoDraft } from '../games/echo/view.js';
 import { floodGain } from '../games/flood/rules.js';
 import { headAt, headAxis, headU } from '../games/headcount/rules.js';
@@ -106,7 +105,6 @@ const names = {
   menuOpen: () => menuOpen,
   BULLS: () => BULLS,
   attemptMove: () => attemptMove,
-  echoSeq: () => echoSeq,
   endFlash: () => endFlash,
   floodGain: () => floodGain,
   VALID5: () => VALID5,
