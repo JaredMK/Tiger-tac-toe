@@ -3771,6 +3771,22 @@
             "The page does not scroll or select anything while you drag."
           ],
           "who": "you"
+        },
+        {
+          "id": "admin-game-statuses",
+          "title": "Admin: five statuses for games, and a box that hides the deprioritized ones",
+          "steps": [
+            "On the admin page open All games. Each game is under In lineup, Out of lineup, Ready for release, Testing or Deprioritized, with a tag that says so.",
+            "Hide deprioritized is ticked to start with. Untick it and those games show at the bottom.",
+            "Open a game that is not in the lineup and pick another status: its tag and group change.",
+            "In Schedule & votes, the Coming in lists show the Ready for release games first."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and the real admin page in a browser at computer and phone size with made-up data: the groups, the box, and statuses saved to the test database."
+          }
         }
       ]
     }

@@ -2658,7 +2658,7 @@ test('Compare environments, bulk apply: all or nothing, one request, logged on b
 test('scheduled days: the minute sweep releases a game on its release date and switches a removed one off, logged; the host\'s code is the one it drew, a friend arriving first finds it once open', async () => {
   const ny = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(Date.now() - 86400000));
   const before = await get('releases');
-  await patch('releases', { bingo: false, soon: { bingo: ny }, retire: { all: { war: ny } } });
+  await patch('releases', { bingo: false, war: true, soon: { bingo: ny }, retire: { all: { war: ny } } });
   const r = await sweep();
   assert.ok(r.scheduled >= 2, JSON.stringify(r));
   assert.equal(await get('releases/bingo'), true, 'released on its day');
@@ -2668,6 +2668,16 @@ test('scheduled days: the minute sweep releases a game on its release date and s
   const log = Object.values(await get('admin/scheduleLog') || {});
   assert.ok(log.some(e => e.t === 'bingo' && e.what === 'released') && log.some(e => e.t === 'war' && e.what === 'retired'));
   assert.equal((await sweep()).scheduled, 0, 'once');
+  // Out of lineup: a game that leaves the lineup is stamped, but not one the admin moved to Testing or Ready for release (0 first);
+  // a release ends both marks.
+  const seen = async (path, ok, what) => { for (let i = 0; i < 100; i++) { if (ok(await get(path))) return; await new Promise(r => setTimeout(r, 100)); } assert.fail(`${what}: ${path} is ${JSON.stringify(await get(path))}`); };
+  await seen('outLineup/war', v => v > 0, 'a removal day stamps it');
+  await patch('releases', { bingo: true, 'ready/war': true, war: true });
+  await seen('outLineup/war', v => v === null, 'released: no longer out'); await seen('releases/ready/war', v => v === null, 'released: no longer waiting');
+  await put('outLineup/war', 0); await put('releases/war', false); await put('releases/bingo', false);
+  await seen('outLineup/bingo', v => v > 0, 'the one after it is stamped'); await new Promise(r => setTimeout(r, 500));
+  assert.equal(await get('outLineup/war'), 0, 'moved to Testing by the admin: never premium');
+  await put('outLineup', null);
   await put('releases', before);
   const host = await player('CodeHost'), friend = await player('CodeFriend');
   assert.deepEqual(await friend.call('joinRoom', { code: 'QWRTY', name: 'F' }), { ok: false, reason: 'missing' }, 'before the room is open: missing (the page asks again)');

@@ -37,7 +37,9 @@ test('a deprioritized game: off the admin\'s checklist and How to Play; a Testin
 });
 test('the core: status, the admin\'s deal, the lineup\'s Coming soon', () => {
   const rel = { depri: { hex: true, ttt: true }, soon: { hex: true, maze: '2999-01-01' } };
-  assert.equal(G.gameStatus('hex', rel), 'depri'); assert.equal(G.gameStatus('maze', rel), 'testing'); assert.equal(G.gameStatus('ttt', rel), 'released');
+  assert.equal(G.gameStatus('hex', rel), 'depri'); assert.equal(G.gameStatus('maze', rel), 'ready', 'Coming soon: ready for release');
+  assert.equal(G.gameStatus('pint', rel), 'testing'); assert.equal(G.gameStatus('pint', { ready: { pint: true } }, { pint: 5 }), 'ready'); assert.equal(G.gameStatus('pint', {}, { pint: 5 }), 'out');
+  assert.ok(G.allowedTypes({ ready: { pint: true } }, true).includes('pint') && !G.allowedTypes({ ready: { pint: true } }, false).includes('pint'), 'ready: dealt as a testing game is'); assert.equal(G.gameStatus('ttt', rel), 'released');
   assert.equal(G.depriOn('ttt', rel), false, 'never a released game');
   assert.ok(!G.allowedTypes(rel, true).includes('hex') && G.allowedTypes(rel, true).includes('maze'), 'the admin\'s rooms and local matches');
   assert.ok(!G.allowedTypes(rel, false).includes('hex'));

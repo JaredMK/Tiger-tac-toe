@@ -344,8 +344,10 @@ exports.releaseAtSync = onValueWritten({ ref: '/releases/{type}' }, async event 
 exports.outLineupSync = onValueWritten({ ref: '/releases/{type}' }, async event => {
   const t = event.params.type;
   if (!E.TYPES.includes(t)) return;
-  const v = E.outLineupWrite(t, event.data.before.val(), event.data.after.val(), Date.parse(event.time) || now());
+  const cur = (await db.ref(`outLineup/${t}`).get()).val();
+  const v = E.outLineupWrite(t, event.data.before.val(), event.data.after.val(), Date.parse(event.time) || now(), cur);
   if (v !== undefined) await db.ref(`outLineup/${t}`).set(v);
+  if (v === null) await db.ref(`releases/ready/${t}`).remove();   // released, by any path: Ready for release is done with
 });
 // The out-of-lineup games a chooser may pick (a challenge, a code, the room it opens): a premium member's while premium
 // is launched (features/premium; the admin already picks any game: allowedTypes). [] for anyone else.

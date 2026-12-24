@@ -19,6 +19,9 @@ test('out of lineup: vaultOn, vaultTypes, outLineupWrite and the lineup section'
   assert.equal(outLineupWrite('pint', null, false, 42), undefined, 'an admin-only game never released: nothing');
   assert.equal(outLineupWrite('ttt', null, false, 42), 42, 'released by the code, switched off: stamped');
   assert.equal(outLineupWrite('ttt', true, true, 42), undefined);
+  assert.equal(outLineupWrite('ttt', true, false, 42, 0), undefined, 'the admin made it Testing or Ready: left at 0');
+  assert.equal(outLineupWrite('ttt', true, false, 42, 7), 42);
+  assert.equal(vaultOn('ttt', { ttt: false }, { ttt: 0 }), false);
   const L = lineup({ ttt: false, c4: true }, 'web', () => true, '2026-12-21', { ttt: 3 });
   assert.deepEqual(L.out, ['ttt']);
   assert.ok(L.now.includes('c4') && !L.now.includes('ttt'));

@@ -101,8 +101,8 @@ test('the Games list: every mini-game once, alphabetical, with its icon, categor
   const row = t => (html.match(new RegExp(`<li><a class="grow" href="#games/${t}"[\\s\\S]*?</a></li>`)) || [''])[0];
   assert.match(row('ttt'), /class="gico"[^>]*><svg/, 'the icon');
   assert.match(row('ttt'), /Brain · 9 settings</, 'the category and the settings count (its own three, Easy\'s and Normal\'s look-ahead and Easy\'s blocking, and the computer\'s six: a mistake rate and a thinking time a level)');
-  assert.match(row('ttt'), /badge rel">Released</); assert.doesNotMatch(row('ttt'), /badge chg/);
-  assert.match(row('hex'), /badge rel">Released</, 'released in the database although admin only in the code');
+  assert.match(row('ttt'), /badge rel">In lineup</); assert.doesNotMatch(row('ttt'), /badge chg/);
+  assert.match(row('hex'), /badge rel">In lineup</, 'released in the database although admin only in the code');
   assert.match(row('pig'), /badge adm">Testing</, 'un-released in the database'); assert.match(row('pig'), /badge chg">changed</, 'a TUNE value saved');
   assert.match(row('dash'), /badge adm">Testing</); assert.doesNotMatch(row('dash'), /badge chg/);
   assert.match(row('c4'), /badge ios">iOS off</); assert.doesNotMatch(row('ttt'), /badge ios/);
@@ -111,7 +111,7 @@ test('the Games list: every mini-game once, alphabetical, with its icon, categor
   assert.doesNotMatch(row('ttt'), /badge race/);
   assert.doesNotMatch(html, /id="clientsCard"|id="scCard"|id="animCard"/, 'nothing that is not a game\'s on the Games page');
   assert.doesNotMatch(html, /id="compareCard"|id="qualityCard"|data-gf=/, 'the numbers are on Game stats');
-  assert.deepEqual([...html.matchAll(/data-gshow="(\w+)" aria-pressed="(\w+)"/g)].map(m => m[1] + ':' + m[2]), ['all:true', 'released:false', 'testing:false', 'depri:false'], 'the status filter');
+  assert.deepEqual([...html.matchAll(/data-gshow="(\w+)" aria-pressed="(\w+)"/g)].map(m => m[1] + ':' + m[2]), ['all:true', 'released:false', 'out:false', 'ready:false', 'testing:false', 'depri:false'], 'the status filter');
   const stats = draw('#gamestats');
   assert.ok(stats.indexOf('id="qualityCard"') > 0 && stats.indexOf('id="qualityCard"') < stats.indexOf('id="compareCard"'), 'the games\' numbers');
   assert.match(stats, /data-gf="version"/, 'the settings-version filter');
@@ -488,18 +488,25 @@ test('Players: people and their devices together; a person\'s page has their dev
   assert.equal(kpiOf(draw('#overview'), 'active'), '4', 'counted again at once');
 });
 
-test('statuses: the Games list in three groups (Released, Testing, Deprioritized, each alphabetical); a game\'s page sets its status; Deprioritized only for a game not released', async () => {
+test('statuses: the Games list in five groups (In lineup, Out of lineup, Ready for release, Testing, Deprioritized, each alphabetical); Hide deprioritized; a game\'s page sets its status', async () => {
   await A.loadMetas();
   const db = mockDb(); A.fb = db.fb;
-  A.ctl = Object.assign(ctl0(), { releases: { hex: false, maze: false, ttt: true, depri: { hex: true, ttt: true }, soon: { maze: true } } });
+  A.ctl = Object.assign(ctl0(), { releases: { hex: false, maze: false, ttt: true, depri: { hex: true, ttt: true }, soon: { bridge: true }, ready: { tanks: true, ttt: true } }, outLineup: { war: 5, coins: 0, ttt: 7 } });
+  Object.assign(A.ctl.releases, { war: false, coins: false, bridge: false, tanks: false });
   let list = draw('#games');
+  assert.match(list, /data-hidedep="1" checked><span>Hide deprioritized \(1\)</);
+  assert.ok(!list.includes('id="ggrp-depri"') && !list.includes('class="grow" href="#games/hex"'), 'hidden to start with');
+  A.gamesShow = 'depri'; list = draw('#games'); assert.match(list, /class="grow" href="#games\/hex"/, 'its own filter still shows them'); A.gamesShow = 'all';
+  A.hideDepri = false; list = draw('#games');
+  assert.deepEqual(['ttt', 'war', 'bridge', 'tanks', 'coins', 'maze', 'hex'].map(A.statusOf), ['released', 'out', 'ready', 'ready', 'testing', 'testing', 'depri'], 'voted in (Coming soon): ready by itself; 0: never out of lineup');
+  assert.deepEqual([...list.matchAll(/id="ggrp-(\w+)"/g)].map(m => m[1]), ['released', 'out', 'ready', 'testing', 'depri']);
   const hR = list.indexOf('id="ggrp-released"'), hT = list.indexOf('id="ggrp-testing"'), hD = list.indexOf('id="ggrp-depri"');
   assert.ok(hR > 0 && hR < hT && hT < hD, 'Released, then Testing, then Deprioritized');
   const at = t => list.indexOf(`class="grow" href="#games/${t}"`);
   assert.ok(at('ttt') > hR && at('ttt') < hT, 'a released game flagged: still Released');
   assert.ok(at('maze') > hT && at('maze') < hD); assert.ok(at('hex') > hD, 'hex deprioritized');
   assert.match(list, /id="ggrp-depri">Deprioritized <small>1<\/small>/);
-  for (const k of ['released', 'testing', 'depri']) {
+  for (const k of ['released', 'out', 'ready', 'testing', 'depri']) {
     const seg = list.slice(list.indexOf(`id="ggrp-${k}"`)).split('<h3 class="ggrp"')[0];
     const names = [...seg.matchAll(/class="grow" href="#games\/(\w+)"/g)].map(m => E.GAMES[m[1]].meta.info.name);
     assert.deepEqual(names, names.slice().sort((a, b) => a.localeCompare(b)), `${k}: alphabetical`);
@@ -509,6 +516,7 @@ test('statuses: the Games list in three groups (Released, Testing, Deprioritized
   let html = draw('#games/hex');
   assert.match(html, /role="radiogroup" aria-label="Status"/);
   assert.match(html, /value="depri" data-rel="hex" checked><b>Deprioritized</);
+  A.ctl.releases.soon.maze = true;
   // Deprioritize a Testing game with Coming soon on: releases/{t} false, the flag set, Coming soon cleared
   const radio = (t, v) => ({ type: 'radio', value: v, dataset: { rel: t }, closest: () => null, insertAdjacentElement() {} });
   await A.saveRelease(radio('maze', 'depri'));
@@ -519,8 +527,18 @@ test('statuses: the Games list in three groups (Released, Testing, Deprioritized
   assert.deepEqual(db.writes.splice(0), [['releases/maze', true], ['releases/depri/maze', null]]);
   assert.equal(A.statusOf('maze'), 'released');
   await A.saveRelease(radio('maze', 'testing'));
-  assert.deepEqual(db.writes.splice(0), [['releases/maze', false]]);
+  assert.deepEqual(db.writes.splice(0), [['outLineup/maze', 0], ['releases/maze', false]], 'marked first, so the server does not stamp it out of lineup');
   assert.equal(A.statusOf('maze'), 'testing');
+  await A.saveRelease(radio('maze', 'ready'));
+  assert.deepEqual(db.writes.splice(0), [['releases/maze', false], ['releases/ready/maze', true]]);
+  assert.equal(A.statusOf('maze'), 'ready');
+  await A.saveRelease(radio('maze', 'out'));
+  { const w = db.writes.splice(0); assert.equal(w[0][0], 'outLineup/maze'); assert.ok(w[0][1] > 0); assert.deepEqual(w.slice(1), [['releases/maze', false], ['releases/ready/maze', null]]); }
+  assert.equal(A.statusOf('maze'), 'out');
+  await A.saveRelease(radio('maze', 'ready')); db.writes.splice(0); assert.equal(A.statusOf('maze'), 'ready');
+  await A.saveRelease(radio('maze', 'released'));
+  assert.deepEqual(db.writes.splice(0), [['releases/maze', true], ['releases/ready/maze', null]]);
+  await A.saveRelease(radio('maze', 'out')); db.writes.splice(0);
   await A.saveRelease(radio('maze', 'bogus')); assert.equal(db.writes.length, 0, 'an unknown status: nothing written');
 });
 test('Leaving soon: a switch and a date on a released game\'s Release card, saved to releases/leaving and cleared; never on a game not released; un-releasing clears it; a badge on Games', async () => {
@@ -549,7 +567,7 @@ test('Leaving soon: a switch and a date on a released game\'s Release card, save
   assert.deepEqual(db.writes.pop(), ['releases/leaving/pig', null], 'not released: never set');
   // un-released (Testing): the flag goes with it
   await A.saveRelease({ type: 'radio', value: 'testing', dataset: { rel: 'war' }, closest: () => null, insertAdjacentElement() {} });
-  assert.deepEqual(db.writes.splice(0), [['releases/war', false], ['releases/leaving/war', null]]);
+  assert.deepEqual(db.writes.splice(0), [['outLineup/war', 0], ['releases/war', false], ['releases/leaving/war', null]]);
   assert.equal(A.ctl.releases.leaving.war, undefined);
 });
 test('Coming soon: a switch and a release date beside Released and iOS; never for a game released everywhere; a date come says it goes live', async () => {

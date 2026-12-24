@@ -7,14 +7,17 @@ export function releasedTypes(releases) { return TYPES.filter(t => isReleased(t,
 // games list cut down to them (in place), so a match never draws a game its players may not see.
 // (the admin: every game but the ones they have deprioritized, depriOn below)
 export function allowedTypes(releases, admin) { return admin ? TYPES.filter(t => !depriOn(t, releases)) : releasedTypes(releases); }
-// A game's status on the admin's Games page: 'released', 'testing' (admin only, as the code or the switch has it) or
+// A game's status on the admin's Games page (24 December 2026): 'released' (In lineup), 'depri', 'ready' (Ready for release:
+// releases/ready/{type} true, or Coming soon, as a game voted in is; dealt as a testing game is), 'out' (Out of lineup,
+// outAt below) or 'testing' (admin only, as the code or the switch has it).
 // 'depri' (Deprioritized, December 2026: releases/depri/{type} true on a game that is not released). A deprioritized
 // game stays in the code and the registry (its admin page, its stats, Test play), but is dealt to nobody, the admin
 // included: off the admin's Mini-games checklists, templates, How to Play and Practice, the Game lineup (Coming soon too)
 // and the server's deal (allowedTypes). Only a game not released can be deprioritized: releasing one clears the flag (the
 // admin's page), and a flag left on a released game is ignored.
 export function depriOn(t, releases) { const d = releases && releases.depri; return !!(d && typeof d === 'object' && d[t] === true) && !isReleased(t, releases); }
-export const gameStatus = (t, releases) => (isReleased(t, releases) ? 'released' : depriOn(t, releases) ? 'depri' : 'testing');
+export const readyOn = (t, releases) => !isReleased(t, releases) && !depriOn(t, releases) && (!!(releases && releases.ready && releases.ready[t] === true) || !!soonFlag(t, releases));
+export const gameStatus = (t, releases, out) => (isReleased(t, releases) ? 'released' : depriOn(t, releases) ? 'depri' : readyOn(t, releases) ? 'ready' : outAt(t, out) ? 'out' : 'testing');
 // Find Match deals only games whose result the server can verify (security review F3). A game is held
 // back here while its result still rests on what the phone says: it stays in local play and friend rooms
 // (where the players know each other) until its family is hardened (a run re-simulated from its inputs,
@@ -130,10 +133,11 @@ export function outAt(t, out) { const v = out && typeof out === 'object' ? Numbe
 export function vaultOn(t, releases, out) { return outAt(t, out) > 0 && TYPES.includes(t) && !SC_ONLY.includes(t) && !isReleased(t, releases) && !soonFlag(t, releases) && !depriOn(t, releases); }
 export const vaultTypes = (releases, out) => TYPES.filter(t => vaultOn(t, releases, out));
 // What outLineup/{type} becomes when releases/{type} changes from `before` to `after` (undefined: leave it): the moment a
-// released game turned off, or null once it is released again.
-export function outLineupWrite(t, before, after, now) {
+// released game turned off, or null once it is released again. `cur` is what it holds: 0 is the admin's word that the game
+// is not going out of the lineup (un-released as Testing or Ready for release), written just before the switch.
+export function outLineupWrite(t, before, after, now, cur) {
   const b = isReleased(t, { [t]: before }), a = isReleased(t, { [t]: after });
-  if (b && !a) return now;
+  if (b && !a) return cur === 0 ? undefined : now;
   if (!b && a) return null;
   return undefined;
 }
