@@ -103,6 +103,15 @@ export const SCRIPTS = {
       await later(h, m => { m.bank.X = 14; m.bank.O = 16; }); await roll(6); await roll(5); await h.move('bank'); await h.won();
     },
   },
+  balloon: {
+    async play(h) {
+      const pump = async () => { await h.move('pump', m => m.last && m.last.kind === 'pump'); await h.wait(250); };
+      h.cue(); await h.wait(800); await pump(); await pump(); h.cue(); await h.wait(300); await pump(); await pump(); await pump();
+      h.cue(); await h.wait(500); await h.move('go'); await h.mine(); await h.wait(200);
+      await later(h, m => { m.bank.X = 9; m.bank.O = 6; });
+      await pump(); await pump(); await pump(); await pump(); await pump(); await h.move('pump', m => m.last && m.last.kind === 'pop'); await h.mine();
+    },
+  },
   bridge: {
     async play(h) {
       const safe = h.mini().bad.map(b => [0, 1, 2].find(i => !b.includes(i)));

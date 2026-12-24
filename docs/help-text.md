@@ -81,6 +81,16 @@ Walkthrough 2: They come the other way.
 Walkthrough 3: Land on a lone piece to send it back.
 Walkthrough 4: Get all your pieces off the board first to win.
 
+## Balloon Launch [balloon]
+Category: More luck
+Play: Pump the balloon as often as you dare, then let it go. More air flies higher and scores more, but every pump might burst it for nothing.{maxText}
+Win: First to {target} points.
+Lineup card: Pump your balloon as big as you dare, then let it fly for points. Pump once too often and it bursts.
+Walkthrough 1: Pump air into the balloon.
+Walkthrough 2: The fuller it is, the more it may burst.
+Walkthrough 3: Let go: it flies up and scores its height.
+Walkthrough 4: A burst scores nothing.
+
 ## Barrel Launch [barrel]
 Category: More skill
 Play: Each player has their own column of barrels, and every barrel swings. Tap to fire from your barrel. Land in the barrel above and you fire again. Miss and you drop back into your barrel, and your turn ends.{rampText}

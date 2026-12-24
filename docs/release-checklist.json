@@ -533,6 +533,14 @@
           "covers": [
             "ipad-and-fold-app"
           ]
+        },
+        {
+          "id": "your-balloon-launch",
+          "title": "Balloon Launch",
+          "steps": "Play a square against the computer. Pump, let go once and burst once. Judge the balloon growing and changing, the flight, the burst and the risk.",
+          "covers": [
+            "balloon-launch-new-game"
+          ]
         }
       ]
     }
@@ -1349,6 +1357,30 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Real taps in a browser at 320, 360 and 390 px wide: the warning whole, nothing moved, a double tap only warned, the second tap called it, another ball was called at once."
+          }
+        },
+        {
+          "id": "balloon-launch-new-game",
+          "title": "Balloon Launch: pump, let go, burst",
+          "steps": [
+            "Admin account on staging: Play Computer with only Balloon Launch ticked (it is under Testing).",
+            "Pump a few times: the balloon swells, its face gets more worried and it creaks. Let go: it shoots up, deflating, and scores the height it reaches.",
+            "Pump until it bursts: POP, nothing scored, the turn passes.",
+            "Judge the look and feel of the growing balloon, the flight and the burst, and whether the risk feels fair."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "balloon-launch-balance",
+          "title": "Balloon Launch: balance and fit",
+          "steps": [
+            "Nothing to do: measured by simulation and in a browser."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "3,000 computer squares at Normal: about 4.75 turns each (median 4.5), the first mover wins 54%. Hard beats Normal 61% and Normal beats Easy 65% (a game of luck). One player alone always wins the square. Rules tests pass; header, miniature fit and miniature text checks pass at 320 to 430 px; played in Chromium at 360x640 with no errors or scrolling. Not played on a real iPhone."
           }
         }
       ]
