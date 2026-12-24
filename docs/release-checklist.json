@@ -172,7 +172,8 @@
             "leaderboard-two-column-layout",
             "match-premium-after-name",
             "premium-name-character-spacing",
-            "premium-pro-badge-placements", "profile-top-avatars"
+            "premium-pro-badge-placements",
+            "profile-top-avatars"
           ]
         },
         {
@@ -3399,6 +3400,21 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Automatic tests, the menu fit check on every iPhone size, and looked at on phone and desktop sizes in a browser."
+          }
+        },
+        {
+          "id": "stopwatch-instant-stop",
+          "title": "Stop Watch shows your time the moment you stop it",
+          "steps": [
+            "Playtest Stop Watch, tap Start, then tap Stop! after the time has faded.",
+            "The time shows at once, and the button on top of the stopwatch goes in and springs back.",
+            "A moment later the points and how far off you were show, with nothing on the page moving."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and a real browser at two phone sizes: the time was showing in the tap itself, before anything else ran. How it feels on a real iPhone was not checked."
           }
         }
       ]
