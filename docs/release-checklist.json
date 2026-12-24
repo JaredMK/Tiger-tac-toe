@@ -172,7 +172,7 @@
             "leaderboard-two-column-layout",
             "match-premium-after-name",
             "premium-name-character-spacing",
-            "premium-pro-badge-placements"
+            "premium-pro-badge-placements", "profile-top-avatars"
           ]
         },
         {
@@ -1845,6 +1845,12 @@
             "on": "2026-12-23",
             "how": "Opened the page with made-up numbers in Chromium at 360, 390 and 430 px wide: the headings match and no text is cut."
           }
+        },
+        {
+          "id": "profile-top-avatars",
+          "title": "Profile: the player's X and O at the top",
+          "steps": "Open your profile: your X and O stand at the top right, beside your name and PRO tag, wearing your look. Change your look and go back: they change too. Open a friend's profile: theirs show the same way, and a player without Premium has plain ones.",
+          "who": "you"
         }
       ]
     },

@@ -18,11 +18,11 @@ import { acct, connectQuiet, isPremium, needAccount, pendingMe } from '../../net
 import { fb, serverNow } from '../../net/connect.js';
 import { fetchOwnStats, readStats, writeStats } from '../../net/statscache.js';
 import { NAV_SCREENS, RNG, commit, esc, state, withView } from '../app.js';
-import { CHEV, toon } from '../art.js';
+import { CHEV, toon, toonFit } from '../art.js';
 import { renderBoard } from '../board.js';
 import { RATINGS_ENABLED, premStar } from '../config.js';
 import { lbVisible, premiumVisible, salesOpen } from '../../net/releases.js';
-import { gearMine } from '../../net/gear.js';
+import { gearMine, gearRefresh, playerGear } from '../../net/gear.js';
 import { gameCenterOn, gcNote } from '../../net/gamecenter.js';
 import { proTag } from '../../net/pro.js';
 import { GEAR_ITEMS, GEAR_SPOTS, SPOT_NAMES, gearIds, gearSvg } from '../gear.js';
@@ -52,6 +52,7 @@ export async function openProfile(uid, back, name, sub) {
   if (name && !own) prof.name = String(name).slice(0, 24);       // (opened from a row that names them: the name and their buttons show at once, the record as it comes)
   const kept = own ? readStats(uid) : null;                      // the last stats kept on this device: shown at once, refreshed in place below (a "Loading…" only when there is no copy)
   if (kept) { prof.user = kept.user; prof.hist = kept.hist; prof.local = kept.local; prof.opps = kept.opps; prof.oppsAll = kept.oppsAll || kept.opps; prof.lb = kept.lb || null; prof.cached = true; }
+  if (!own) gearRefresh(uid, render);
   state.screen = own && SUB_SCREENS.includes(sub) ? sub : 'profile'; commit();   // (sub: one of your profile's pages, straight there: a friend request's notification opens Friends; it shows the profile until the record is in)
   if (!(await connectQuiet())) { if (!prof.cached) prof.error = 'No connection. Check your internet and try again.'; render(); return; }
   try {
@@ -150,8 +151,8 @@ export function renderProfGear() {
 let gearTab = GEAR_SPOTS[0];
 export function setGearTab(t) { if (!GEAR_SPOTS.includes(t)) return false; gearTab = t; return true; }
 export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends', 'profgear'];
-const page = (backHtml, title, sub, body, keep, after = '') => `<main class="scr setup acct-scr prof-scr cc calm">
-    <div class="bar">${backHtml}<div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>
+const page = (backHtml, title, sub, body, keep, after = '', side = '') => `<main class="scr setup acct-scr prof-scr cc calm">
+    <div class="bar">${backHtml}<div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${side}</div>
     <div class="setup-box" data-keep-scroll="${keep}">${body}</div>${after}</main>`;
 const toHub = p => `<button class="back" data-act="profile" data-uid="${esc(p.uid || '')}" aria-label="Back to your profile">${CHEV}Profile</button>`;
 // The vs Computer record: mine, or the public profile's (December 2026).
@@ -248,9 +249,12 @@ export function renderProfile() {
   }
   const name = esc(u ? u.username : own ? 'My Profile' : p.name || 'Profile');
   const badge = proTag(own ? acct.user?.uid : p.uid);
-  const heading = badge ? `<span class="prof-title"><span>${name}</span>${badge}</span>` : name;
+  const heading = `<span class="prof-title" style="--n:${Math.max(6, (u ? u.username : own ? 'My Profile' : p.name || 'Profile').length)}"><span>${name}</span>${badge}</span>`;
+  // Their X and O at the top right, wearing what they wear (December 2026, Jared).
+  const look = p.error ? null : playerGear(own ? acct.user?.uid : p.uid, render);
+  const pals = p.error ? '' : `<span class="profpals" aria-hidden="true">${toonFit('X', look)}${toonFit('O', look)}</span>`;
   return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, heading, !own && u ? joinedLine(u) : '',
-    `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '');
+    `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '', pals);
 }
 // Your stats (the profile's Stats button): the record by Online / vs Computer / All, then the stats page (ui/screens/
 // statspage.js): mini-games, the board heat map, highlights.

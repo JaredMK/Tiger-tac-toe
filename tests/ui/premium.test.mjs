@@ -86,11 +86,11 @@ test('the tag sits by the name: the menu chip, the leaderboard, a profile; a sta
   A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 5 });
   Profile.setProf({ uid: 'me1', own: true, user: { ...user, username: 'sam' }, hist: [], opps: [] });
   const ownTitle = Profile.renderProfile().match(/<div class="ttl">.*?<\/div>/)?.[0];
-  assert.match(ownTitle, /class="prof-title"><span>sam<\/span><mark class="protag"/);
+  assert.match(ownTitle, /class="prof-title" style="--n:\d+"><span>sam<\/span><mark class="protag"/);
   assert.doesNotMatch(ownTitle, /<small>/);
   Profile.setProf({ uid: 'u2', own: false, user, hist: [], opps: [] });
   const otherTitle = Profile.renderProfile().match(/<div class="ttl">.*?<\/div>/)?.[0];
-  assert.match(otherTitle, /class="prof-title"><span>pat<\/span><mark class="protag"[^>]*>.*?<\/b><small><span class="pjoin">Joined /);
+  assert.match(otherTitle, /class="prof-title" style="--n:\d+"><span>pat<\/span><mark class="protag"[^>]*>.*?<\/b><small><span class="pjoin">Joined /);
   Profile.setProf(null); A.acct.premium = null;
   state.screen = 'board'; state.online = { kind: 'mm', me: 'X' };
   RM.setRoom({ pub: { players: { X: { uid: 'me1', name: 'sam' }, O: { uid: 'u2', name: 'pat' } } } });

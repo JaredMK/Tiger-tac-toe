@@ -1748,9 +1748,14 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .hdr .tside .nm .nmt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hdr .tside.O .nm { justify-content: flex-end; }
 .hdr .tside .nm .prostar { position: static; flex: none; margin: 0; width: 15px; height: 15px; padding: 0; border-radius: 50%; font: 700 11px/15px sans-serif; text-align: center; letter-spacing: 0; pointer-events: none; }
-.prof-scr .prof-title { display: inline-flex; max-width: 100%; align-items: center; gap: 8px; }
+.prof-scr .bar:has(.prof-title) .ttl { container-type: inline-size; }
+/* (the name as big as its room takes, whole on one line but for the widest; PRO beside it, or under it where there is no room) */
+.prof-scr .prof-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: clamp(18px, calc((100cqw - 26px) / (var(--n, 8) * .53)), 32px); }
 .prof-scr .prof-title > span { min-width: 0; }
 .prof-scr .prof-title .protag { margin: 0; -webkit-text-stroke: 0; }
+.prof-scr .bar .profpals { flex: none; display: flex; align-items: center; gap: 4px; margin-left: auto; padding-right: 4px; }   /* the player's X and O at the top of their profile */
+main.scr.cc.prof-scr > .bar:has(.profpals) .ttl small { display: block; overflow: visible; white-space: normal; -webkit-line-clamp: none; line-height: 1.15; }   /* (Joined Nov 3, 2026 whole: two lines where it must) */
+.prof-scr .bar .profpals .pc { display: block; width: clamp(40px, 13vw, 56px); height: clamp(40px, 13vw, 56px); }
 
 /* Voting keeps the vote below the card and practice on its back. */
 .vtacts, .vtc.a .vtacts { grid-template-columns: minmax(0, 1fr); }

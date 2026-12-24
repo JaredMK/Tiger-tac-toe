@@ -85,7 +85,7 @@ test('your profile: Game History, Stats and Friends, then Log out and Delete acc
   acct.user = { uid: 'me', email: 'me@example.com' }; acct.profile = { username: 'me_too' };
   setProf({ uid: 'me', own: true, user: { username: 'me_too', wins: 2, losses: 1, draws: 0, games: 3, joined: 1700000000000 }, hist: [], local: {}, opps: [], view: 'online', back: 'menu' });
   let html = renderProfile();
-  assert.match(html, /<div class="ttl"><b>me_too<\/b><\/div>/);
+  assert.match(html, /<div class="ttl"><b><span class="prof-title" style="--n:6"><span>me_too<\/span><\/span><\/b><\/div>/);
   const at = a => html.indexOf('data-act="' + a + '"');
   assert.ok(at('prof-hist') > 0 && at('prof-hist') < at('prof-stats') && at('prof-stats') < at('prof-friends') && at('prof-friends') < at('logout'), 'top to bottom: Game History, Stats, Friends, the account');
   assert.match(html, /<div class="acctrow"[^>]*><span class="setname">Account<\/span><span class="setctl"><button class="pk" data-act="logout">Log out<\/button><button class="delq" data-act="del-account">Delete account<\/button><\/span><\/div>/, 'a compact Account row: Log out a pill, Delete account a quiet link');
@@ -105,7 +105,7 @@ test("someone else's profile: their public record, no game history, no opponents
   acct.user = { uid: 'me', email: 'me@example.com' }; acct.profile = { username: 'me_too' };
   setProf({ uid: 'them', own: false, user: { username: 'Zed_99', wins: 4, losses: 2, draws: 1, games: 7, friend: { wins: 1, losses: 0, draws: 0, games: 1 }, joined: 1700000000000 }, hist: null, local: null, opps: null, view: 'online', back: 'menu' });
   const html = renderProfile();
-  assert.match(html, /<b>Zed_99<\/b><small><span class="pjoin">Joined /);
+  assert.match(html, /<span>Zed_99<\/span><\/span><\/b><small><span class="pjoin">Joined /);
   assert.doesNotMatch(html, /Player profile/, 'no "Player profile" under the name');
   assert.match(html, /<b>5-2-1<\/b>/, 'Find Match and friend games together');
   assert.doesNotMatch(html, /Find Match 4-2-1|Friends 1-0-0/, 'no Find Match / Friends split any more (December 2026)');

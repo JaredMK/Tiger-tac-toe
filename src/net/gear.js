@@ -38,6 +38,19 @@ function lookOf(uid, again) {
   return null;
 }
 
+// Any player's look, for the characters at the top of their profile (null: none, or not read yet; `again` redraws).
+export const playerGear = (uid, again) => (premiumVisible() ? lookOf(uid, again) : null);
+// Their profile opened again: what they wear now, read behind the look already on show.
+export function gearRefresh(uid, again) {
+  if (!others.has(uid) || others.get(uid) instanceof Promise || !configured() || !fb || !fb.db) return;
+  fb.m.get(fb.m.ref(fb.db, `gear/${uid}`)).then(s => {
+    if (!others.has(uid) || others.get(uid) instanceof Promise) return;
+    const was = JSON.stringify(others.get(uid)), now = gearOf(s.val());
+    others.set(uid, now);
+    if (JSON.stringify(now) !== was && again) again();
+  }).catch(() => {});
+}
+
 // What each side wears for the screen about to be drawn. `again`: called when a look read from the server lands.
 export function gearFor(again) {
   const none = { X: null, O: null };
