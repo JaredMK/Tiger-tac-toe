@@ -3701,7 +3701,13 @@ body.sbx .scr { --vh: calc(100vh - var(--sbxh)); }
 .sbxbar .sbxlvl { flex: none; display: flex; gap: 2px; }
 .sbxbar .sbxlvl .btn { padding: 4px 6px 2px; }
 .sbxbar .sbxlvl .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-@media (max-width: 379px) { .sbxbar .sbxname { display: none; } .sbxbar .sbxlvl { margin-right: auto; } }
+.sbxbar .sbxi { display: none; }
+@media (max-width: 429px) { .sbxbar .sbxname { display: none; } .sbxbar .sbxlvl { margin-right: auto; } }
+@media (max-width: 379px) { .sbxbar { gap: 4px; padding-left: 5px; padding-right: 5px; } .sbxbar .sbxw { display: none; } .sbxbar .sbxi { display: inline; font: 700 20px/1 sans-serif; } }
+@media (max-width: 339px) { .sbxbar .btn, .sbxbar .sbxlvl .btn { padding-left: 4px; padding-right: 4px; } .sbxbar .sbxsee { min-width: 50px; } }
+/* its Board view: the main board in its usual place, over the game (which stays under it as it was) */
+#app > main.board-scr.sbxview { position: absolute; left: 0; right: 0; top: calc(var(--sat) + var(--hdr)); bottom: 0; z-index: 7; background: var(--bg); }
+.sbxbar .sbxsee { min-width: 58px; }
 .sbxwait .card { max-width: 340px; padding: 18px; text-align: center; }
 /* Whose move it is (board.js waitBand): waiting dims the board under a translucent band with the other side's
    character bouncing, its name and the countdown. The band lies over the board (absolute, no layout of its

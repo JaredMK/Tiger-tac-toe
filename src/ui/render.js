@@ -35,7 +35,7 @@ import { renderBlocked, renderNotify, renderChallenge, renderChallengeBanner, re
 import { renderGames } from './screens/games.js';
 import { renderLeaderboard } from './screens/leaderboard.js';
 import { hist, renderHistory, renderProfFriends, renderProfGear, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
-import { renderSandbox } from './sandbox.js';
+import { renderSandbox, renderSandboxBoard } from './sandbox.js';
 import { renderGameSheet, renderSetup } from './screens/setup.js';
 import { fitLineupArt, lineupOpen, renderLineup } from './lineup.js';
 import { renderVotes, votesOpen } from './votes.js';
@@ -286,7 +286,7 @@ export function renderMain() {
   if (state.screen === 'mini' && state.zoom != null) {
     const sq = scShown(state.zoom) || state.squares[state.zoom];   // (Super Chaos's recap: the square before its claim or reset)
     if (sq && (scPopup() || scJointFrame())) return renderBoard() + renderMini(sq, false, true);   // the recap's replay of the computer's move: a pop-up over the board
-    if (sq) return renderMini(sq);
+    if (sq) return renderMini(sq) + renderSandboxBoard();      // (the admin's Test play: its Board view over the game, ui/sandbox.js)
   }
   return renderBoard();
 }
