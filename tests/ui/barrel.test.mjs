@@ -137,6 +137,25 @@ test('the scene keeps one clock a column and one camera through a shot and every
   } finally { performance.now = real; }
 });
 
+test('the next barrel is always in view: a box too short for the gap shows more of the column, so a caught shot is seen up over the rim and in; a tall enough one keeps its scale', () => {
+  const m = match(), boxes = [[360, 250], [360, 330], [345, 345], [390, 420], [430, 600], [320, 200]], seen = [];
+  for (const [gap, amp] of [[30, 40], [52, 40], [80, 70]]) {
+    m.gap = gap; m.tune = Object.assign({}, m.tune, { gap, amp });
+    const c = R.barrelCfg(m), tg = R.barrelTarget(m, c, 0); let top = 0;
+    assert.equal(c.gap, gap); assert.equal(c.amp, amp);
+    for (let k = 0; k < 60; k++) for (const th of [tg.phi - 4, tg.phi, tg.phi + 4]) for (let T = BARREL.pre; T < BARREL.pre + BARREL.fly; T += 8) {
+      const o = V.brlPose(m, c, { from: 0, hit: true, th }, T, t => t + k * c.period / 60); top = Math.max(top, o.y + BRV.tok);
+    }
+    for (const [W, H] of boxes) {
+      const span = V.brlSpan(c, W, H), above = (1 - BRV.focus) * H * span / W;                    // units in view above the mover's barrel
+      assert.ok(above >= top + 0.5, `gap ${gap} in ${W}x${H}: ${above.toFixed(1)} units in view, the flight reaches ${top.toFixed(1)}`);
+      assert.ok(span >= BRV.span); seen.push(span === BRV.span);
+    }
+  }
+  assert.ok(seen.includes(true) && seen.includes(false), 'wider only where it must be');
+  m.gap = 52; m.tune = Object.assign({}, m.tune, { gap: 52, amp: 40 }); assert.equal(V.brlSpan(R.barrelCfg(m), 345, 390), BRV.span);
+});
+
 test('the miniature: each climb advances one mark on its own track, right up to the finish', () => {
   const m = match(), html = V.miniature(m, false);
   assert.match(html, /aria-label="Barrel Launch: X 0, O 0 of 7 barrels up"/);
