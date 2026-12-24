@@ -3787,6 +3787,22 @@
             "on": "2026-12-24",
             "how": "Automatic tests, and the real admin page in a browser at computer and phone size with made-up data: the groups, the box, and statuses saved to the test database."
           }
+        },
+        {
+          "id": "admin-push-one-game",
+          "title": "Admin: push one game's settings to production",
+          "steps": [
+            "On the staging admin page open All games and pick a game. Push to production is beside Test play.",
+            "Press it: a list shows each setting that differs, with production's value now and after. Nothing is copied until you press Apply; Cancel closes it.",
+            "With an unsaved change on the page it asks you to save first.",
+            "It copies that game's settings, lineup card and words only, and never releases a game or takes one out."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and the real admin page in a browser at computer and phone size with made-up data: the list, Cancel, Apply, and only that game's settings sent. No real push to production was made."
+          }
         }
       ]
     }

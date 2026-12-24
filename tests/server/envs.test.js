@@ -72,3 +72,20 @@ test('the page: differences only by default, grouped by game, release switches m
   html = V.envsPage({ err: { message: 'x', details: { setup: true, peer: 'tic-tac-chaos', account: 'sa@x.iam.gserviceaccount.com', role: 'roles/firebasedatabase.admin' } }, names: games });
   assert.match(html, /gcloud projects add-iam-policy-binding tic-tac-chaos/); assert.match(html, /sa@x\.iam\.gserviceaccount\.com/);
 });
+
+test('one game\'s push: that game\'s settings that differ alone, its own card, words and runner node, never a release switch', async () => {
+  const V = await import('../../src/admin/envs.js');
+  const games = { war: 'War', rps: 'Rock Paper Scissors', dash: 'Dash', pig: 'Risky Rolls' };
+  const side = (env, values) => ({ env, values, times: { tune: {}, log: [] } });
+  const data = { roots: ENV.ROOTS,
+    here: side('staging', { releases: { rps: true, soon: { dash: true } }, 'config/tune': { rps: { goal: 4, again: 'on' }, war: { goal: 5 } }, 'config/lineup': { rps: { blurb: 'New' } }, 'config/text': { rps: { play: 'Throw.' } }, 'config/run': { dash: { speed: 3 }, lane: { speed: 9 } }, 'config/pig': { target: 60 } }),
+    peer: side('production', { releases: { rps: false }, 'config/tune': { rps: { goal: 3, again: 'on', aiMissEasy: 5 }, war: { goal: 3 } } }) };
+  const paths = t => [...V.gamePaths(data, games, t)].sort();
+  assert.deepEqual(paths('rps'), ['config/lineup/rps/blurb', 'config/text/rps/play', 'config/tune/rps/aiMissEasy', 'config/tune/rps/goal']);
+  assert.deepEqual(paths('dash'), ['config/run/dash/speed']); assert.deepEqual(paths('pig'), ['config/pig/target']); assert.deepEqual(paths('war'), ['config/tune/war/goal']);
+  const c = { t: 'rps', names: games, data }, html = V.pushCard(c);
+  assert.match(html, /Copy 4 settings from staging to production\?/); assert.match(html, /Only Rock Paper Scissors/); assert.match(html, /data-envgo/); assert.doesNotMatch(html, /releases\//);
+  assert.match(V.pushCard({ t: 'rps', names: games, data: { ...data, peer: { ...data.here, env: 'production' } } }), /Nothing to push/);
+  assert.match(V.pushCard({ t: 'rps', names: games, busy: true }), /Reading staging and production/);
+  assert.match(V.pushCard({ t: 'rps', names: games, result: { ok: false, changed: ['config/tune/rps/goal'], to: 'production' } }), /Nothing applied/);
+});

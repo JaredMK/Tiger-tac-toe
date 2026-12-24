@@ -86,8 +86,26 @@ export function envPicked(data, games, sel, to) {
   const toProd = to !== 'staging';
   return envRows(data, games).filter(r => r.diff && sel.has(r.path)).map(r => ({ path: r.path, from: toProd ? r.stage : r.prod, was: toProd ? r.prod : r.stage, release: !!r.release, group: r.group, game: r.game, key: r.key, label: r.label }));
 }
+// One game's push to production (December 2026, a game's page on staging): the paths of that game's settings that differ,
+// its settings, its tuning card, its lineup card and its words. Never a release switch: whether production deals the game
+// is set there.
+const RUNNERS = ['dash', 'lane', 'flap', 'chopper'];
+export function gamePaths(data, games, t) {
+  const run = RUNNERS.includes(t) ? `config/run/${t}/` : null;
+  return new Set(envRows(data, games).filter(r => r.diff && !r.release && (r.game === t || (run && r.path.startsWith(run)))).map(r => r.path));
+}
+// What the game's page shows for it: c { t, busy, err, data, applying, result, names, label }.
+export function pushCard(c) {
+  if (c.busy) return '<p class="note" role="status">Reading staging and production…</p>';
+  if (c.err) return setupCard(c.err);
+  if (c.result) return resultCard(c.result);
+  if (!c.data) return '';
+  const items = envPicked(c.data, c.names, gamePaths(c.data, c.names, c.t), 'production');
+  if (!items.length) return `<div class="card envres ok" role="status"><b>Nothing to push.</b> Production already has ${esc(c.names[c.t] || c.t)}'s settings.</div>`;
+  return confirmCard(items, 'production', 'staging', c.applying, c.label, c.names, `Only ${esc(c.names[c.t] || c.t)}. Its release switches are not touched. "Not set" means the game's default.`);
+}
 // The one confirm: every change, grouped by section, the target's value now and after; release switches first and marked.
-function confirmCard(items, to, from, busy, label, names) {
+function confirmCard(items, to, from, busy, label, names, note) {
   const gn = g => (names && names[g]) || g;
   const groups = new Map();
   for (const it of items) { if (!groups.has(it.group)) groups.set(it.group, []); groups.get(it.group).push(it); }
@@ -97,6 +115,7 @@ function confirmCard(items, to, from, busy, label, names) {
   const list = order.map(g => `<h3>${esc(gn(g))}</h3><table class="envba"><thead><tr><th>Setting</th><th>${esc(to)} now</th><th>${esc(to)} after</th></tr></thead><tbody>${groups.get(g).map(it => `<tr class="${it.release ? 'envrel' : ''}"><td>${it.release ? '<b class="relmark">LIVE</b> ' : ''}${lbl(it)}<br><small class="dim">${esc(it.path)}</small></td><td>${show(it.was)}</td><td>${show(it.from)}</td></tr>`).join('')}</tbody></table>`).join('');
   return `<div class="envask" role="dialog" aria-modal="true" aria-label="Apply these changes?"><div class="card envconf"><h2>Copy ${items.length} setting${items.length === 1 ? '' : 's'} from ${esc(from)} to ${esc(to)}?</h2>
     ${rel ? `<p class="relwarn"><b class="relmark">LIVE</b> ${rel} release switch${rel === 1 ? '' : 'es'}: what ${esc(to)}'s players are dealt changes at once.</p>` : ''}
+    ${note ? `<p class="note">${note}</p>` : ''}
     <p class="note">All of them are written together in one update, or none are. If either side changed since this page read it, nothing is written.</p>
     <div class="envlist">${list}</div>
     <div class="row"><button class="btn" data-envno${busy ? ' disabled' : ''}>Cancel</button><button class="btn go${rel ? ' warn' : ''}" data-envgo${busy || !items.length ? ' disabled' : ''}>${busy ? 'Applying…' : `Apply ${items.length} change${items.length === 1 ? '' : 's'} to ${esc(to)}`}</button></div></div></div>`;

@@ -494,6 +494,38 @@ async function envApply() {
   await envLoad();
   window.scrollTo(0, 0);
 }
+// ---------- Push one game to production (December 2026, a game's page, staging only): that game's settings alone, by the same two
+// server calls (envCompare, envApply). Drawn in place (pushDraw), never by a redraw, so nothing typed on the page is lost. ----------
+let push = null;                                                 // { t, busy, err, data, applying, result }: the game's page it belongs to
+const pushHtml = t => (push && push.t === t && ENVS ? ENVS.pushCard(Object.assign({ names: GAMES, label: envLabel }, push)) : '');
+function pushDraw() { const h = document.getElementById('pushBox'); if (h && push && h.dataset.game === push.t) h.innerHTML = pushHtml(push.t); }
+async function pushOpen(t, btn) {
+  if (!STAGING || (push && (push.busy || push.applying))) return;
+  const page = document.getElementById('gamePage');
+  if (page && page.classList.contains('dirty')) { said(btn, false, 'Save first: only saved settings are pushed'); return; }
+  const mine = push = { t, busy: true };
+  try {
+    if (!ENVS) ENVS = await import('./src/admin/envs.js');
+    pushDraw();
+    mine.data = (await fb.fnM.httpsCallable(fb.fns, 'envCompare')({})).data;
+  } catch (e) { mine.err = { message: e.message, details: e.details || null }; }
+  mine.busy = false;
+  if (push === mine) pushDraw();
+}
+async function pushGo() {
+  const mine = push;
+  if (!STAGING || !mine || !mine.data || mine.applying || mine.data.peer.env !== 'production') return;
+  const items = ENVS.envPicked(mine.data, GAMES, ENVS.gamePaths(mine.data, GAMES, mine.t), 'production');
+  if (!items.length) return;
+  mine.applying = true; pushDraw();
+  try {
+    const r = (await fb.fnM.httpsCallable(fb.fns, 'envApply')({ to: 'peer', items: items.map(i => ({ path: i.path, from: i.from === undefined ? null : i.from, was: i.was === undefined ? null : i.was })) })).data;
+    mine.result = Object.assign({ to: 'production' }, r);
+    if (r.ok) env.data = null;                                   // (the Staging vs production page reads both again when next opened)
+  } catch (e) { mine.result = { ok: false, error: e.message, to: 'production' }; }
+  mine.applying = false; mine.data = null;
+  if (push === mine) pushDraw();
+}
 // ---------- Game text (December 2026): every game's words, edited here and read by the game as it starts ----------
 // (src/admin/gametext.js draws it from core/gametext.js's fields). The drafts are the page's (txt.drafts: game -> field ->
 // value); typing patches the field, its count and the game's marks in place (no redraw) and saves that game a moment
@@ -725,7 +757,7 @@ const onGamesList = h => /^#games\/?$/.test(h);
 window.addEventListener('hashchange', e => {
   if (view.status !== 'ready') { lastHash = location.hash; return; }
   const from = lastHash, to = location.hash;
-  lastHash = to; navOpen = false; srchIdx = null;           // (the search reads the page's values afresh)
+  lastHash = to; navOpen = false; srchIdx = null; push = null;           // (the search reads the page's values afresh)
   if (onGamesList(from)) {                                  // leaving the list: its scroll stays, with the game opened (the hash's)
     const m = /^#games\/([\w-]+)/.exec(to);
     if (m) gamesMemo = { y: gamesMemo && gamesMemo.live != null ? gamesMemo.live : window.scrollY, t: m[1] };
@@ -1466,8 +1498,9 @@ function gamePage(t) {
   const ver = BAL ? BAL.versionCard(t, ctl.versions, ctl.versionLog, k => { const f = tuneList(t).find(x => x.k === k); return f ? f.label : k; }) : '';
   return `<div class="gpage" id="gamePage" data-game="${t}">${releaseCard(t)}${lineupCard(t)}${modeCard(t)}${own}
     <div class="card ctl" id="tuneCard"><h2>Settings</h2>${presetRow(t)}${body}
-      <div class="tbar"><button class="btn go" data-gamesave="${t}"${any ? '' : ' disabled'}>Save</button><button class="btn" data-tunereset="${t}">Reset to defaults</button><button class="btn tplay" data-testplay="${t}" title="Opens the game alone in a new tab with this page's values, saved or not (the live settings are not touched)">Test play</button><span class="unsaved" role="status"></span></div>
-      <p class="note">Save (a new settings version): every value on this page${own ? ' (the tuning card\'s too)' : ''}${isRaceGame(t) ? ', the Mode included,' : ''} to the game and the server at once, for squares dealt from then on; only what differs from the defaults is kept. Reset to defaults: every value on this page back to the code's${own ? ' (the tuning card\'s too)' : ''}. Test play: a game of it alone against the computer ${['redlight', 'minusone'].includes(t) ? 'at the selected skill (match uses the last Test play level)' : 'on Hard'}, in a new tab, with the values as they are here, saved or not; back here when it ends.</p></div>${ver}</div>`;
+      <div class="tbar"><button class="btn go" data-gamesave="${t}"${any ? '' : ' disabled'}>Save</button><button class="btn" data-tunereset="${t}">Reset to defaults</button><button class="btn tplay" data-testplay="${t}" title="Opens the game alone in a new tab with this page's values, saved or not (the live settings are not touched)">Test play</button>${STAGING ? `<button class="btn" data-gamepush="${t}" title="Copies this game's saved settings to production, after showing what would change">Push to production</button>` : ''}<span class="unsaved" role="status"></span></div>
+      ${STAGING ? `<div id="pushBox" data-game="${t}">${pushHtml(t)}</div>` : ''}
+      <p class="note">Save (a new settings version): every value on this page${own ? ' (the tuning card\'s too)' : ''}${isRaceGame(t) ? ', the Mode included,' : ''} to the game and the server at once, for squares dealt from then on; only what differs from the defaults is kept. Reset to defaults: every value on this page back to the code's${own ? ' (the tuning card\'s too)' : ''}. Test play: a game of it alone against the computer ${['redlight', 'minusone'].includes(t) ? 'at the selected skill (match uses the last Test play level)' : 'on Hard'}, in a new tab, with the values as they are here, saved or not; back here when it ends.${STAGING ? ' Push to production: copies this game\'s saved settings, card and words to the live game, after showing you what would change. It never releases a game or takes one out.' : ''}</p></div>${ver}</div>`;
 }
 // A game's presets (its meta.js PRESETS: { name: { k: value, ... } }, e.g. Shell Game's Gentle, Normal, Brutal): a button
 // each, which fills those settings' fields on the page (marked unsaved, as any edit: nothing is saved until Save, and
@@ -2193,6 +2226,11 @@ app.addEventListener('click', e => {
   if (b.dataset.abexport) { abExport(); return; }
   if (b.dataset.txsaveall !== undefined) { txSave(Object.keys(txt.drafts), true); return; }
   if (b.dataset.envapply !== undefined) { if (env.sel.size) { env.confirm = true; render(); } return; }
+  if (b.dataset.gamepush) { pushOpen(b.dataset.gamepush, b); return; }
+  if (push && b.closest('#pushBox') && (b.dataset.envgo !== undefined || b.dataset.envno !== undefined)) {
+    if (b.dataset.envgo !== undefined) pushGo(); else if (!push.applying) { push.data = null; pushDraw(); }
+    return;
+  }
   if (b.dataset.envgo !== undefined) { envApply(); return; }
   if (b.dataset.envno !== undefined) { if (!env.applying) { env.confirm = false; render(); } return; }
   if (b.dataset.envload !== undefined) { env.msg = ''; envLoad(); return; }
