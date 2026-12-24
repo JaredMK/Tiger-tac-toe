@@ -150,6 +150,14 @@ let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') 
   await go('#gamestats'); check(await p.locator('#compareCard [data-tb="compare"] tbody tr').count() > 5, 'Game stats: the comparison table');
   await go('#games'); check(await p.locator('#gamesCard .grow').count() > 50, 'All games: the list');
   await p.click('[data-gshow="testing"]'); check(await p.locator('#ggrp-released').count() === 0 && await p.locator('#ggrp-testing').count() === 1, 'All games: the Testing filter'); await p.click('[data-gshow="all"]');
+  await go('#games/dash'); await p.click('#relCard .st-ready'); await p.waitForTimeout(500);
+  check((await get('releases/ready/dash')) === true && await p.locator('#relCard .st-ready input').isChecked(), 'Ready for release is saved by the admin under the rules');
+  await p.click('#relCard .st-depri'); await p.waitForTimeout(500);
+  check((await get('releases/ready/dash')) === null && (await get('releases/depri/dash')) === true, 'Deprioritized takes its place');
+  await go('#games'); check(await p.locator('#ggrp-ready').count() === 0 && await p.locator('#ggrp-depri').count() === 0, 'All games: the deprioritized hidden');
+  await p.click('[data-hidedep]'); check(await p.locator('#ggrp-depri').count() === 1, 'and shown again with the box unticked');
+  if (SHOTS) { await p.screenshot({ path: `${SHOTS}/games-all.png` }); await go('#games/dash'); await p.locator('#relCard').screenshot({ path: `${SHOTS}/status-card.png` }); await go('#games'); }
+  await p.click('[data-hidedep]');
   await go('#games/pig'); check(await p.locator('#relCard').count() === 1 && await p.locator('[data-gamesave="pig"]').count() === 1 && await p.locator('#gameStats').count() === 1, 'a game\'s page: its settings as ever, its numbers under them');
   for (const [h, ids] of Object.entries({ rules: ['timerCard', 'findCard', 'animCard', 'templatesCard'], computer: ['aiCard', 'botsCard'], alerts: ['alertsCard'], news: ['newsCard'], chat: ['chatCard', 'chatEmojiCard'], leaderboard: ['lbCard'], premium: ['premCard'], access: ['ownerCard', 'clientsCard'], votes: ['upcomingCard', 'voteSched'] })) {
     await go('#' + h); await p.waitForTimeout(400); const miss = []; for (const id of ids) if (await p.locator('#' + id).count() !== 1) miss.push(id);

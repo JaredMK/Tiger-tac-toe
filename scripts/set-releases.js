@@ -42,7 +42,7 @@ async function verifyStagingAllGames(db, set) {
   const releases = (await db.ref('releases').get()).val() || {};
   const types = Object.keys(set).filter(t => !t.includes('/') && set[t] === true);
   const bad = types.filter(t => releases[t] !== true || ['web', 'ios'].some(p => releases.platform?.[p]?.[t] === false));
-  const flags = ['soon', 'leaving', 'retire', 'depri'].filter(k => releases[k] != null);
+  const flags = ['soon', 'leaving', 'retire', 'depri', 'ready'].filter(k => releases[k] != null);
   if (bad.length || flags.length) throw new Error(`Staging release verification failed: games ${bad.join(', ') || 'none'}, uncleared flags ${flags.join(', ') || 'none'}.`);
   console.log(`Verified ${types.length} registered games released on web and iOS in ${PROJECT}; cleared Coming soon, Leaving soon, removal schedules, deprioritized flags and platform-off switches.`);
 }
