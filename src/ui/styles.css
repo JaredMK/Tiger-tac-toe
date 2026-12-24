@@ -4106,6 +4106,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .bgcage.spin svg { animation: bgshake .12s var(--t, 0ms) 7 alternate ease-in-out both; }   /* (and the whole cage rattles on its stand) */
 @keyframes bgspin { from { transform: none; } to { transform: rotate(720deg); } }
 @keyframes bgtumble { from { transform: none; } to { transform: translate(4px, -6px); } }
+.g-bingo .arcnote.bgwarn { align-self: center; max-width: 100%; padding: 0 12px; background: #fff; border: 2px solid var(--ink); border-radius: 10px; color: var(--ink); font-size: 17px; line-height: 28px; box-sizing: border-box; }
 @keyframes bgshake { from { transform: none; } to { transform: translate(.8px, -1.2px) rotate(.8deg); } }
 .bgballs { flex: 1 1 auto; min-width: 0; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 0 10px 8px; container-type: inline-size; }
 .bgballs::before { content: ''; position: absolute; left: -18px; right: 0; bottom: 0; height: 10px; border: 2.5px solid var(--ink); border-radius: 6px; background: var(--wood); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28); }   /* the rail: the balls roll down it from the spout and sit on it */
@@ -4122,6 +4123,9 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 @keyframes bgglow { from { box-shadow: inset -4px -5px 0 rgba(0, 0, 0, .18), 0 0 0 2px var(--pc), 0 0 0 4px var(--ink); } to { box-shadow: inset -4px -5px 0 rgba(0, 0, 0, .18), 0 0 0 4.5px var(--pc), 0 0 0 6.5px var(--ink); } }
 @keyframes bgbob { from { translate: 0 1px; } to { translate: 0 -2px; } }
 .bgball:not(:disabled):active { scale: .92; }
+.bgball.go.bgask { animation: none; box-shadow: inset -4px -5px 0 rgba(0, 0, 0, .18), 0 0 0 3px #fff, 0 0 0 6px var(--ink); }   /* a number only on the other card, tapped once: it waits for a second tap (view.js warnAct) */
+.bgball.go.bgask .bgface { animation: bgshake .3s ease-in-out both; }
+@keyframes bgshake { 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
 .bgball:disabled { opacity: 1; }
 .bgdots { display: flex; gap: 3px; height: 8px; }
 .bgdot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink); } .bgdot.X { background: var(--x); } .bgdot.O { background: var(--o); }

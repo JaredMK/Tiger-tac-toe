@@ -1063,6 +1063,7 @@ TAP_SOUND['lu-flip'] = null;   // a Game lineup card turning over: its own flip 
 TAP_SOUND['mp-go'] = null;   // [mpaint] Maze Paint's arrows: the roll's own sounds
 TAP_SOUND['hgb-go'] = null;   // [hippo] Hippo Gobble's Go and, in a round, Chomp!: the round's own sounds (go, the lunge)
 TAP_SOUND['ff-go'] = null;   // [frenzy] Fish Frenzy's Go: the round's own start sound
+TAP_SOUND['bg-warn'] = null;   // [bingo] a number only on the other card: the warning's own sound, or the call's
 TAP_SOUND['bx-pick'] = null; TAP_SOUND['bx-at'] = null; TAP_SOUND['bx-go'] = null;   // [blox] Blocks: picking a shape, moving its ghost and Place play their own sounds
 // A press on a Comic Chaos screen (main.cc): the bam for the one big action, the zip going back, the pip-pip for an
 // option picked, the blip for every other panel.
