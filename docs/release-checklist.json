@@ -3416,6 +3416,21 @@
             "on": "2026-12-24",
             "how": "Automatic tests, and a real browser at two phone sizes: the time was showing in the tap itself, before anything else ran. How it feels on a real iPhone was not checked."
           }
+        },
+        {
+          "id": "admin-who-voted",
+          "title": "Admin: see who voted for each game",
+          "steps": [
+            "On the admin page, open Schedule & votes.",
+            "Under each game's count in Current votes, the players who voted for it are listed by name.",
+            "Last week's names are in last week's row, further down."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, a real database test that only the admin can read the ballots, and looked at with made-up votes at phone and desktop sizes. Not looked at with real votes."
+          }
         }
       ]
     }
