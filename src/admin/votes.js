@@ -2,7 +2,8 @@
 // go live, New York's times: config/votes) and a planner of weeks, last week's to WEEKS_AHEAD ahead: for each, the two
 // games that may come IN (not released) and the two that may LEAVE (released), saved to votes/{wk}; this week's and last
 // week's counts (voteTally) and result (voteDone). A week that has closed is read only. Live updates change the
-// results in place so they never replace the planner controls. The rules are src/core/votes.js's, the server's too.
+// results in place so they never replace the planner controls. Under each count, who voted for that game, by name
+// (voteBallot, the admin's to read: this week's in Current votes, last week's in its row). The rules are src/core/votes.js's, the server's too.
 import { voteSched, voteTimes, votePhase, votePlan, voteWeeks, weekAdd, VOTE_DAYS, dayHour } from '../core/votes.js';
 import { lbWeek } from '../core/leaderboard.js';
 
@@ -46,7 +47,22 @@ function select(id, list, val, names, off) {
   return `<select id="${id}"${off ? ' disabled' : ''}><option value="">—</option>${list.map(t => `<option value="${esc(t)}"${t === val ? ' selected' : ''}>${esc(names[t] || t)}</option>`).join('')}${val && !list.includes(val) ? `<option value="${esc(val)}" selected>${esc(names[val] || val)}</option>` : ''}</select>`;
 }
 
-function result(kind, pr, tally, done, names, summary = false) {
+// Who voted for a game, by name: under its count. n is the count: a deleted account's vote still counts, but its ballot is gone.
+function voters(kind, type, n, wk, data) {
+  const ballots = data.ballots?.[wk];
+  if (!n) return '';
+  if (ballots === undefined) return '<div class="vwho dim">Loading names…</div>';
+  if (ballots === null) return '<div class="vwho dim">Names unavailable. Refresh to retry.</div>';
+  const list = Object.keys(ballots).filter(uid => ballots[uid]?.[kind] === type)
+    .map(uid => { const name = data.voters?.[uid]; return name === undefined ? '…' : name || 'Unknown player'; })
+    .sort((a, b) => a.localeCompare(b));
+  if (n > list.length) list.push(`${n - list.length} no longer listed`);
+  return `<div class="vwho">${list.map(esc).join(', ')}</div>`;
+}
+
+// summary: the Current votes card's form. named: the one-line form lists the voters too.
+function result(kind, wk, data, names, { summary = false, named = false } = {}) {
+  const pr = votePlan(data.plans[wk])[kind], tally = data.tallies?.[wk], done = data.done?.[wk];
   if (tally === null || done === null) return 'Results unavailable. Refresh to retry.';
   if (tally === undefined) return 'Loading…';
   const n = t => Math.max(0, Number(tally && tally[kind] && tally[kind][t]) || 0);
@@ -54,10 +70,13 @@ function result(kind, pr, tally, done, names, summary = false) {
   const winner = d ? ` · winner <b>${esc(names[d.win] || d.win)}</b>${d.tie ? ' (level: coin toss)' : ''}` : '';
   if (summary) {
     const total = n(pr.a) + n(pr.b);
-    const candidate = t => `<div class="vcount"><span>${esc(names[t] || t)}</span> <b class="lg">${n(t)}</b></div>`;
+    const candidate = t => `<div class="vcount"><span>${esc(names[t] || t)}</span> <b class="lg">${n(t)}</b></div>${voters(kind, t, n(t), wk, data)}`;
     return `${candidate(pr.a)}${candidate(pr.b)}<div class="note">${total} vote${total === 1 ? '' : 's'}${winner}</div>`;
   }
-  return `${esc(names[pr.a] || pr.a)} <b>${n(pr.a)}</b> – <b>${n(pr.b)}</b> ${esc(names[pr.b] || pr.b)}${winner}`;
+  return `${esc(names[pr.a] || pr.a)} <b>${n(pr.a)}</b> – <b>${n(pr.b)}</b> ${esc(names[pr.b] || pr.b)}${winner}${[pr.a, pr.b].map(t => {
+    const who = named ? voters(kind, t, n(t), wk, data) : '';
+    return who && `<div class="vwhos"><b>${esc(names[t] || t)}</b>${who}</div>`;
+  }).join('')}`;
 }
 
 function currentVotes(wk, data, names, now) {
@@ -66,7 +85,7 @@ function currentVotes(wk, data, names, now) {
   if (!plan) return title + '<p class="note">No ballots scheduled for this week.</p>';
   const ph = adminVotePhase(wk, data, now), { close } = voteTimes(wk, data.sched);
   const ballot = (k, label) => `<section><h3>${label}</h3>${plan[k]
-    ? result(k, plan[k], data.tallies?.[wk], data.done?.[wk], names, true)
+    ? result(k, wk, data, names, { summary: true })
     : 'No ballot this week.'}</section>`;
   return `<div class="row">${title}<span class="badge">${PHASE[ph]}</span></div>
     <p class="note">${ph === 'open' ? 'Closes' : 'Closed'} ${esc(fmt(close))} New York time</p>
@@ -92,10 +111,10 @@ export function syncVoteResults(app, wk, data, names, now) {
   if (current) current.innerHTML = currentVotes(wk, data, names, now);
   const row = app.querySelector(`[data-vwk="${wk}"]`);
   if (!row) return;
-  const plan = votePlan(data.plans[wk]), done = data.done[wk], ph = adminVotePhase(wk, data, now);
+  const plan = votePlan(data.plans[wk]), ph = adminVotePhase(wk, data, now);
   for (const el of row.querySelectorAll('[data-vresult]')) {
     const k = el.dataset.vresult;
-    if (plan?.[k]) el.innerHTML = result(k, plan[k], data.tallies[wk], done, names);
+    if (plan?.[k]) el.innerHTML = result(k, wk, data, names, { named: wk !== lbWeek(now) });
   }
   if (row.classList.contains('ph-' + ph)) return;
   row.className = 'card ctl vweek ph-' + ph;
@@ -105,7 +124,7 @@ export function syncVoteResults(app, wk, data, names, now) {
   }
 }
 
-// data: { sched, plans, tallies, done }; o: { now, names, released(t), depri(t), msg: { [wk|'sched']: { ok, text } } }
+// data: { sched, plans, tallies, done, ballots: { [wk]: { uid: { add, leave } } }, voters: { uid: name } }; o: { now, names, released(t), depri(t), msg: { [wk|'sched']: { ok, text } } }
 export function votesPage(data, o) {
   const s = voteSched(data && data.sched), names = o.names, now = o.now;
   const types = Object.keys(names).sort((a, b) => String(names[a]).localeCompare(String(names[b])));
@@ -119,10 +138,9 @@ export function votesPage(data, o) {
     <div class="fields"><label>Voting closes ${dsel('vsCd', s.close.d)} ${hsel('vsCh', s.close.h)}</label><label>Winners go live ${dsel('vsLd', s.live.d)} ${hsel('vsLh', s.live.h)}</label><button class="btn" data-act="vsched">Save schedule</button></div>${note('sched')}
     <p class="note dim">Players: everyone sees both votes and the counts; only premium members playtest and vote. A level count is settled by a coin toss. At the close the winner coming in is marked Coming soon and the one leaving Leaving soon; at go-live one is released and the other taken out.</p></div>`;
   const rows = weeks.map(wk => {
-    const v = voteTimes(wk, s), done = data?.done?.[wk], ph = adminVotePhase(wk, data, now), p = votePlan(data && data.plans && data.plans[wk]) || {}, locked = ph === 'closed' || ph === 'live';
-    const tally = data?.tallies?.[wk];
+    const v = voteTimes(wk, s), ph = adminVotePhase(wk, data, now), p = votePlan(data && data.plans && data.plans[wk]) || {}, locked = ph === 'closed' || ph === 'live';
     const dup = [p.add, p.leave].filter(Boolean).flatMap(pr => [pr.a, pr.b]).filter(t => (used[t] || []).length > 1);
-    const pair = (k, list, pr) => `<div class="vpair"><span class="vlab">${k === 'add' ? 'Coming in' : 'Leaving'}</span>${select(`v-${k}a-${wk}`, list, pr && pr.a, names, locked)} <span class="dim">or</span> ${select(`v-${k}b-${wk}`, list, pr && pr.b, names, locked)}${(ph !== 'soon') && pr ? `<div class="vres" data-vresult="${k}">${result(k, pr, tally, done, names)}</div>` : ''}</div>`;
+    const pair = (k, list, pr) => `<div class="vpair"><span class="vlab">${k === 'add' ? 'Coming in' : 'Leaving'}</span>${select(`v-${k}a-${wk}`, list, pr && pr.a, names, locked)} <span class="dim">or</span> ${select(`v-${k}b-${wk}`, list, pr && pr.b, names, locked)}${(ph !== 'soon') && pr ? `<div class="vres" data-vresult="${k}">${result(k, wk, data, names, { named: wk !== lbWeek(now) })}</div>` : ''}</div>`;
     return `<div class="card ctl vweek ph-${ph}" data-vwk="${wk}"><div class="row"><h3>Week of ${esc(day(v.open))}${wk === lbWeek(now) ? ' <span class="badge">this week</span>' : ''}</h3><span class="badge" data-vphase>${esc(PHASE[ph])}</span></div>
       <p class="note dim">Closes ${esc(fmt(v.close))} · goes live ${esc(fmt(v.live))}</p>
       ${pair('add', inList, p.add)}${pair('leave', outList, p.leave)}
