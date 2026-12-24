@@ -7443,7 +7443,23 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 /* the pieces' colors (the art pass, December 2026): tokens that are nobody's, never a player's red or yellow, on a pale board */
 .k1 { --bk: var(--felt-teal); } .k2 { --bk: var(--purple); } .k3 { --bk: var(--green); } .k4 { --bk: var(--wood); } .k9 { --bk: color-mix(in srgb, var(--ink) 42%, var(--stone)); }
 .bdc.k5, .bdnext.k5, .tbd.v2 .k5 { --bk: var(--sea-2); } .bdc.k6, .bdnext.k6, .tbd.v2 .k6 { --bk: var(--felt-pink); } .bdc.k7, .bdnext.k7, .tbd.v2 .k7 { --bk: var(--purple); } .bdc.k8, .bdnext.k8, .tbd.v2 .k8 { --bk: var(--green); } .bdgrid.v2 .bdc.k9, .bdnext.k9, .tbd.v2 .k9 { --bk: var(--felt-teal); } .bdc.k10, .bdnext.k10, .tbd.v2 .k10 { --bk: var(--felt-blue); } .bdc.k11, .bdnext.k11, .tbd.v2 .k11 { --bk: var(--wood); } .bdc.k30, .tbd.v2 .k30 { --bk: color-mix(in srgb, var(--ink) 42%, var(--stone)); }   /* the seven tetrominoes (v 2: I O T S Z J L), and their junk rows */
-.bdc.ghost { background: transparent; border-style: dashed; border-color: color-mix(in srgb, var(--ink) 60%, transparent); box-shadow: none; }
+/* where the piece will land: one solid outline round a pale fill of its own color, clear of the well's frame (view.js ghostEdges) */
+.bdc.ghost { --go: color-mix(in srgb, var(--bk) 62%, var(--ink)); --gw3: 3px; --fr: 4px; border: 0 solid var(--go); border-radius: 0; box-shadow: none; background: linear-gradient(var(--ctl, transparent) 0 0) 0 0 / var(--gw3) var(--gw3) no-repeat, linear-gradient(var(--ctr, transparent) 0 0) 100% 0 / var(--gw3) var(--gw3) no-repeat, linear-gradient(var(--cbr, transparent) 0 0) 100% 100% / var(--gw3) var(--gw3) no-repeat, linear-gradient(var(--cbl, transparent) 0 0) 0 100% / var(--gw3) var(--gw3) no-repeat, color-mix(in srgb, var(--bk) 34%, #fff); }
+.ghost.et { border-top-width: var(--gw3); } .ghost.er { border-right-width: var(--gw3); } .ghost.eb { border-bottom-width: var(--gw3); } .ghost.el { border-left-width: var(--gw3); }
+.ghost.et.el { border-top-left-radius: 22%; } .ghost.et.er { border-top-right-radius: 22%; } .ghost.eb.er { border-bottom-right-radius: 22%; } .ghost.eb.el { border-bottom-left-radius: 22%; }
+.ghost.ctl { --ctl: var(--go); } .ghost.ctr { --ctr: var(--go); } .ghost.cbr { --cbr: var(--go); } .ghost.cbl { --cbl: var(--go); }
+.ghost.wb { bottom: calc(var(--u) * var(--y) + var(--fr)); height: calc(var(--u) - var(--fr)); } .ghost.wl { left: calc(var(--u) * var(--x) + var(--fr)); width: calc(var(--u) - var(--fr)); } .ghost.wr { width: calc(var(--u) - var(--fr)); }
+/* whose board it is: a frame and a light tint in that player's color, yours and theirs alike */
+.ofX { --pc: var(--x); } .ofO { --pc: var(--o); }
+.g-bd .bdgrid { border-radius: 10px; box-shadow: 0 0 0 3px var(--pc), 0 0 0 4.5px var(--ink); } .g-bd .bdwell, .g-bd .bdopwell { background-color: color-mix(in srgb, var(--pc) 16%, #fff); }
+.g-bd .bdopwell { border: 3px solid var(--pc); outline: 1.5px solid var(--ink); }
+/* a drop here fills these rows (.bdfull), and this much junk would rise under the other stack (.bdsoon) */
+.bdfull { position: absolute; left: 3.5px; right: 3.5px; bottom: calc(var(--u) * var(--y)); height: var(--u); box-sizing: border-box; border: 3px solid var(--green); background: color-mix(in srgb, var(--green) 45%, transparent); pointer-events: none; animation: bdglow 900ms ease-in-out infinite alternate; }
+.bdsoon { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * var(--n)); box-sizing: border-box; border-top: 2px solid var(--ink); background: repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--stone) 4px 8px); pointer-events: none; animation: bdglow 900ms ease-in-out infinite alternate; }
+@keyframes bdglow { from { opacity: .5; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bdfull, .bdsoon { animation: none; } }
+.bdnx.bdlast { border-style: solid; background: var(--ink); color: var(--paper); gap: 0; } .bdlast b { font: 400 19px/21px var(--font-display); }
+.bdwarn { color: var(--green); }
 .bdc.drop { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both; }
 @keyframes bdfall { from { transform: translateY(calc(var(--u) * var(--from) * -1)); } 85% { transform: translateY(0) scaleY(.9); } to { transform: none; } }
 .bdc.clr { animation: bdclr 300ms var(--t) ease-out forwards; } .bdc.drop.clr { animation: bdfall 300ms cubic-bezier(.5, 0, .9, .6) both, bdclr 300ms var(--t) ease-out forwards; }
@@ -7513,15 +7529,15 @@ main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }
 .bdsummary { display: flex; align-items: center; justify-content: center; gap: 12px; height: 24px; min-width: 0; font: 700 13px/24px var(--font-text); }
 .bdsummary > b { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 17px/24px var(--font-display); }
 .bdsummary > span { white-space: nowrap; }
-.g-bd.roomy .bdgrid { --u: min(calc(100cqw / var(--c)), calc(100cqh / var(--r))); height: calc(var(--u) * var(--r)); }
+.g-bd.roomy .bdgrid { --u: min(calc((100cqw - 9px) / var(--c)), calc((100cqh - 9px) / var(--r))); height: calc(var(--u) * var(--r)); }
 .g-bd.roomy .bdsky { display: none; }
 .g-bd.roomy .bdduel { grid-template-columns: minmax(0, 1fr) 74px; gap: 5px; }
 .g-bd.roomy .bdopponent { gap: 3px; justify-content: flex-start; }
 .g-bd.roomy .bdopponent > b, .g-bd.roomy .bdopponent > small { flex: none; }
 /* Fit the full opponent grid into its rail after reserving the labels and controls.
    Keep the content, not its border, in the board's ratio so every cell stays square. */
-.g-bd.roomy .bdopwell { box-sizing: content-box; width: min(calc(100cqw - 4px), calc((100cqh - 188px) * var(--c) / var(--r))); height: auto; aspect-ratio: var(--c) / var(--r); }
-.g-bd.roomy .bdopponent:not(:has(.bdpocket)) .bdopwell { width: min(calc(100cqw - 4px), calc((100cqh - 39px) * var(--c) / var(--r))); }
+.g-bd.roomy .bdopwell { box-sizing: content-box; width: min(calc(100cqw - 6px), calc((100cqh - 190px) * var(--c) / var(--r))); height: auto; aspect-ratio: var(--c) / var(--r); }
+.g-bd.roomy .bdopponent:not(:has(.bdpocket)) .bdopwell { width: min(calc(100cqw - 6px), calc((100cqh - 41px) * var(--c) / var(--r))); }
 .g-bd.roomy .bdpocket { height: 40px; flex: none; flex-direction: row; gap: 4px; align-items: center; }
 .g-bd.roomy .bdcurrent { height: 40px; flex: 1; min-width: 0; }
 .g-bd.roomy .bdpocket .bdnext { max-width: 100%; height: auto; max-height: 24px; }

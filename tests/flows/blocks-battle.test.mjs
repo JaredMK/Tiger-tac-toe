@@ -42,6 +42,14 @@ test('battle controls fit phones and garbage visibly rises before the top-out re
   assert.match(await p.locator('.bdline').textContent(),/Pieces swapped/);
   await p.waitForFunction(()=>!window.state.flash);
   assert.deepEqual(await p.evaluate(()=>{const m=window.state.squares[4].mini;return {current:m.current.X,held:m.held.X,k:m.k.X,left:m.run.left}}),{current:pocket.held,held:pocket.current,k:1,left:2});
+  // The landing outline is whole and clear of the frame on the floor; a drop that fills a row says so, theirs shows the junk; the last piece says it is the last.
+  const hints=await p.evaluate(()=>{const s=window.state,m=s.squares[4].mini,keep=JSON.stringify(m),look=()=>({line:document.querySelector('.bdline').textContent,full:document.querySelectorAll('.bdfull').length,soon:document.querySelector('.bdsoon')?.style.getPropertyValue('--n')||'',next:document.querySelector('.bdnx').textContent});
+   m.current.X=4;m.grid.X=m.grid.X.map((r,y)=>r.map((_,x)=>y<1&&x>3?5:0));m.run={by:'X',left:2};window.render();document.querySelector('.bdcol[data-c="0"]').click();
+   const on=look(),well=document.querySelector('.bdwell').getBoundingClientRect(),g=[...document.querySelectorAll('.bdc.ghost')],low=Math.max(...g.map(e=>e.getBoundingClientRect().bottom)),floor=g.every(e=>parseFloat(getComputedStyle(e).borderBottomWidth)>=2);
+   m.grid.X[0][6]=0;m.run.left=1;window.render();const off=look();s.squares[4].mini=JSON.parse(keep);window.render();return {on,off,clear:well.bottom-low,floor}});
+  assert.match(hints.on.line,/Clears 1 row, sends 2 junk!/);assert.equal(hints.on.full,1);assert.equal(hints.on.soon,'2');assert.match(hints.on.next,/2 left/);
+  assert.equal(hints.off.line,'');assert.equal(hints.off.full,0);assert.equal(hints.off.soon,'');assert.match(hints.off.next,/Last\s*piece/);
+  assert.ok(hints.clear>=3.5,'the outline stands clear of the floor');assert.ok(hints.floor,'its bottom side is drawn');
   await p.tap('[data-act="bd-end"]');await p.waitForFunction(()=>window.state.turn==='O'&&!window.state.squares[4].mini.run&&!window.state.flash);
   // Replay a recorded attack while the engine also holds a completed result.
   await p.evaluate(async()=>{const s=window.state;s.screen='mini';s.zoom=4;s.turn='X';const m=s.squares[4].mini,was=m.grid.O.map(r=>r.slice());was[0][0]=5;const after=was.map(r=>r.slice());after.pop();after.pop();after.unshift(after[0].map((_,i)=>i===2?0:30),after[0].map((_,i)=>i===3?0:30));m.grid.O=after;m.sent.X=2;const bd={battle:true,by:'X',kind:4,was:m.grid.X.map(r=>r.slice()),at:[[0,0]],cleared:[0],over:false,junk:2,enemyWas:was,enemyAfter:after,topped:null,sentFrom:0,sentTo:2,from:0,to:1,left:4};s.flash={kind:'move',type:'blocks',square:4,by:'X',bd};s.done={};(await import('/src/ui/fx.js')).startFx('move',s.flash);window.render()});

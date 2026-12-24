@@ -316,7 +316,7 @@
         {
           "id": "your-block-drop",
           "title": "Block Drop battle",
-          "steps": "Play a full square. Judge the row of five controls (Hold, left, turn, right, Drop), the board size, 3 pieces a turn, and the two junk rows (three gaps in each) you send for each cleared line.",
+          "steps": "Play a full square. Judge the row of five controls (Hold, left, turn, right, Drop), the board size, 3 pieces a turn, and the two junk rows (three gaps in each) you send for each cleared line. Check the landing outline, the Last piece sign, the green rows when a drop will clear, and each board's color.",
           "covers": [
             "block-drop-battle-tuned",
             "block-drop-larger-board",
@@ -324,7 +324,11 @@
             "block-drop-double-junk",
             "block-drop-hold-piece",
             "block-drop-controls-row",
-            "block-drop-junk-gaps"
+            "block-drop-junk-gaps",
+            "block-drop-landing-outline",
+            "block-drop-last-piece",
+            "block-drop-clear-preview",
+            "block-drop-board-colors"
           ]
         },
         {
@@ -1015,6 +1019,30 @@
           "id": "block-drop-controls-row",
           "title": "Block Drop: one row of equal controls, Hold included",
           "steps": "Open Block Drop on your turn. Under the board are five buttons of the same size: Hold, left, turn, right, Drop. Tap Hold: the piece in hand goes onto the button, and a second tap before you drop does nothing. Check nothing touches the frame's edge or scrolls.",
+          "who": "you"
+        },
+        {
+          "id": "block-drop-landing-outline",
+          "title": "Block Drop: a clear landing outline",
+          "steps": "Open Block Drop on your turn and move a piece about, on the floor and against both walls. Its landing shape is one solid outline filled with a pale tint of its color, whole on every side.",
+          "who": "you"
+        },
+        {
+          "id": "block-drop-last-piece",
+          "title": "Block Drop: Last piece",
+          "steps": "Drop two pieces. The Next box turns black and reads Last piece for the third.",
+          "who": "you"
+        },
+        {
+          "id": "block-drop-clear-preview",
+          "title": "Block Drop: see a clear before you drop",
+          "steps": "Line a piece up to fill a row. The row glows green, the line under the board says Clears 1 row, sends 2 junk!, and the other board shows its stack raised on striped junk. Move the piece away and it all goes.",
+          "who": "you"
+        },
+        {
+          "id": "block-drop-board-colors",
+          "title": "Block Drop: whose board is whose",
+          "steps": "Each board has a frame and a light tint in its player's color, red for X and yellow for O. Check it as X and as O.",
           "who": "you"
         },
         {
