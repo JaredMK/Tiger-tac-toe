@@ -2181,6 +2181,17 @@
             "on": "2026-12-23",
             "how": "Real taps in a browser on a planned vote, and tests/ui/votes.test.mjs."
           }
+        },
+        {
+          "id": "color-spelling",
+          "title": "Color is spelled the American way everywhere",
+          "steps": "Open Learn to play in a few games that mention colors, such as Flood, Codebreaker and Seating. Every one says color.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Searched every file and the live settings on staging and production, full test suite passed, and a new test fails if the old spelling returns. Not looked at on a phone."
+          }
         }
       ]
     },
