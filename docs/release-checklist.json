@@ -3673,6 +3673,21 @@
             "on": "2026-12-24",
             "how": "Automatic tests over six screen sizes and three barrel distances, and before and after pictures in a real browser at staging's barrel distance. Not checked on a real iPhone."
           }
+        },
+        {
+          "id": "bin-shot-no-frozen-paper",
+          "title": "Bin Shot and Shuffleboard: nothing frozen before the computer goes",
+          "steps": [
+            "Playtest Bin Shot, throw, and watch the wait before the computer throws.",
+            "No paper ball hangs near the bin; the next paper you see is the computer's own throw.",
+            "Do the same in Shuffleboard: no puck stands on the lane that should not be there."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "In a real browser with a real swipe: Bin Shot by an automatic test that fails without the fix, Shuffleboard by before and after pictures. Not checked on a real iPhone."
+          }
         }
       ]
     }
