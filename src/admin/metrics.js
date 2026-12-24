@@ -77,6 +77,12 @@ export const DEFS = {
   askMade: ['Account created', 'Accounts made (a username picked) on a device after a tap on the prompt.'],
   askConv: ['Prompt conversion', 'Accounts created after a tap on the prompt, for every prompt shown.'],
   madeOther: ['Accounts made otherwise', 'Accounts made (a username picked) with no tap on the prompt before it.'],
+  learnPeople: ['Players who tapped it', 'Of the players who played a match that has ended, the ones who tapped Learn to play inside a mini-game at least once. A card that opened by itself is not a tap.'],
+  learnMatches: ['Matches with a tap', 'Of the matches that have ended, the ones where Learn to play was tapped at least once inside a mini-game.'],
+  voteOpeners: ['Opened the vote', 'Players who opened the Weekly vote screen while voting was open.'],
+  voteTriers: ['Tapped Playtest', 'Of the players who opened the vote, the ones who tapped Playtest there at least once, premium or not.'],
+  votePlays: ['Playtests opened', 'Times a premium member tapped Playtest on the vote screen. Playtest again on the end card is not counted.'],
+  voteAsks: ['Playtest taps without premium', 'Times a free player tapped Playtest on the vote screen and was shown the Go premium card instead.'],
 };
 export const label = k => (DEFS[k] || [k])[0];
 export const tip = k => (DEFS[k] || ['', ''])[1];
@@ -305,6 +311,34 @@ const people = rows => ({ v: rows.length, rows, kind: 'people' });
 const matchesM = rows => ({ v: rows.length, rows, kind: 'matches' });
 const eventsM = rows => ({ v: rows.length, rows, kind: 'events' });
 const findsM = rows => ({ v: rows.length, rows, kind: 'finds' });
+// ---------- Learn to play and the vote's Playtest: are they used (December 2026, Jared) ----------
+// Learn to play: the taps kept on each play of a match's row (hX, hO; noteHelp in net/tracking.js), so they reach back to when
+// those began. A tap is its side's player; a row with no sides (one phone's) is its one person's.
+const tapsOf = e => (e.hX || 0) + (e.hO || 0);
+const ended = S => S.matches().filter(m => m.t1);
+const pidOn = (m, side) => { const w = m.who.filter(x => !x.bot), at = w.find(x => x.s === side) || (w.length === 1 ? w[0] : null); return at ? at.pid : null; };
+const tappers = (m, e) => ['X', 'O'].filter(s => e['h' + s] > 0).map(s => pidOn(m, s)).filter(Boolean);
+const known = (S, ids) => S.people().filter(p => ids.has(p.id));
+function learnShare(S) {
+  const of = new Set(), by = new Set();
+  for (const m of ended(S)) { for (const w of m.who) if (w.pid) of.add(w.pid); for (const e of m.sq) for (const p of tappers(m, e)) by.add(p); }
+  const rows = known(S, by), n = known(S, of).length;
+  return { v: ratio(rows.length, n), rows, kind: 'people', n: rows.length, of: n };
+}
+const actPeople = (S, list) => known(S, new Set(list.map(e => e.dev.pid)));
+const voteOpeners = S => actPeople(S, acts(S, 'vote-open').concat(acts(S, 'vote-try')));   // (a Playtest tap is a visit too, its opening the evening before or not)
+function voteTriers(S) { const rows = actPeople(S, acts(S, 'vote-try')), of = voteOpeners(S).length; return { v: ratio(rows.length, of), rows, kind: 'people', n: rows.length, of }; }
+// A row a mini-game: the plays of it in ended matches, the ones with a Learn to play tap, the taps and who made them; and the
+// vote's Playtest taps, by members and by free players. Only games with something to count.
+export function helpRows(S) {
+  const G = new Map(), acc = t => { if (!G.has(t)) G.set(t, { t, plays: 0, tapped: [], taps: 0, ids: new Set(), tries: [], asks: [] }); return G.get(t); };
+  for (const m of ended(S)) if (!m.sc) for (const e of m.sq) {
+    const a = acc(e.t); a.plays++;
+    if (tapsOf(e)) { a.tapped.push(Object.assign({ m }, e)); a.taps += tapsOf(e); for (const p of tappers(m, e)) a.ids.add(p); }
+  }
+  for (const e of acts(S, 'vote-try')) if (e.gt) acc(e.gt)[e.ch === 'ask' ? 'asks' : 'tries'].push(e);
+  return [...G.values()].map(a => Object.assign(a, { people: known(S, a.ids), share: ratio(a.tapped.length, a.plays) }));
+}
 const METRICS = {
   active: S => people(S.active()),
   newPlayers: S => people(S.newPlayers()),
@@ -355,6 +389,12 @@ const METRICS = {
   askMade: S => eventsM(acts(S, 'acct-made', 'prompt')),
   askConv: S => { const made = acts(S, 'acct-made', 'prompt'), shown = acts(S, 'acct-shown'); return { v: ratio(made.length, shown.length), rows: made, kind: 'events', n: made.length, of: shown.length }; },
   madeOther: S => eventsM(acts(S, 'acct-made', 'other')),
+  learnPeople: S => learnShare(S),
+  learnMatches: S => { const all = ended(S), rows = all.filter(m => m.sq.some(tapsOf)); return { v: ratio(rows.length, all.length), rows, kind: 'matches', n: rows.length, of: all.length }; },
+  voteOpeners: S => people(voteOpeners(S)),
+  voteTriers: S => voteTriers(S),
+  votePlays: S => eventsM(acts(S, 'vote-try', 'play')),
+  voteAsks: S => eventsM(acts(S, 'vote-try', 'ask')),
 };
 export function metric(S, id) {
   if (!METRICS[id]) throw new Error('No such metric: ' + id);

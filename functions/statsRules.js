@@ -201,6 +201,7 @@ function checkDev(d, t) {
   } else if (d.ev === 'act') {                                    // a rematch, share or invite event (counted per day: actUpdates)
     if (!idOk(d.o) || !ACTS.includes(d.act)) return null;
     ev.act = d.act; if (CHANNELS.includes(d.ch)) ev.ch = d.ch;
+    if (d.act === 'vote-try' && typeof d.gt === 'string' && /^[a-z0-9-]{2,16}$/.test(d.gt)) ev.gt = d.gt;   // (the mini-game playtested)
     k = 'q' + d.o;
   } else if (d.ev === 'report' || d.ev === 'mlog') {               // a "Report a problem" (its note), or an event for the match's log only: always with its match
     if (!idOk(d.o) || !match()) return null;
@@ -272,8 +273,8 @@ function reportText(r, who, env) {
 // The first-run steps and the events a phone reports (devlog 'step' and 'act'): the funnel, retention, invites and shares
 // are worked out from the devices' events by the dashboard (src/admin/metrics.js).
 const STEPS = ['play', 'tap', 'move', 'claim', 'own'];   // claim: any player's stamp (including older clients), own: this player's stamp
-const ACTS = ['rematch', 'share', 'invite', 'invite-open', 'invite-join', 'invite-done', 'acct-shown', 'acct-no', 'acct-tap', 'acct-made', 'guest-kept'];   // (acct-*: a guest's "Create an account" prompt on the results, shown, Not now, tapped; and an account made, ch 'prompt' after a tap on it, else 'other')
-const CHANNELS = ['share', 'copy', 'prompt', 'other', 'story'];   // (story: the result's tall card, Share to Story)
+const ACTS = ['rematch', 'share', 'invite', 'invite-open', 'invite-join', 'invite-done', 'acct-shown', 'acct-no', 'acct-tap', 'acct-made', 'guest-kept', 'vote-open', 'vote-try'];   // (acct-*: a guest's "Create an account" prompt on the results, shown, Not now, tapped; and an account made, ch 'prompt' after a tap on it, else 'other'; vote-open: the Weekly vote opened while voting is open; vote-try: Playtest tapped there, ch 'play' a member's, 'ask' a free player's: the Go premium card)
+const CHANNELS = ['share', 'copy', 'prompt', 'other', 'story', 'play', 'ask'];   // (story: the result's tall card, Share to Story)
 const dayNum = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;
 
 module.exports = {

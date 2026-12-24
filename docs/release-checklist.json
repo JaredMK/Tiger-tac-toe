@@ -2562,6 +2562,20 @@
             "on": "2026-12-23",
             "how": "300 squares for each pair of levels in every mini-game, then 600 whole matches: Hard beats Normal about three in four, Normal beats Easy nine in ten. Hard's square choice was tested over 4,800 matches against 12 changed versions of itself and kept, since none played better."
           }
+        },
+        {
+          "id": "admin-learn-and-playtest-use",
+          "title": "Growth shows whether Learn to play and the vote's Playtest are used",
+          "steps": [
+            "Admin, Growth, the Learn to play and Playtest card: players and matches with a Learn to play tap, players who opened the vote and tapped Playtest, and a table by mini-game.",
+            "Include my devices adds your own taps. Playtest is counted only from this version on."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Automatic tests cover the counting, the server's check of each event and the page. No real player taps have been seen on it yet."
+          }
         }
       ]
     },
