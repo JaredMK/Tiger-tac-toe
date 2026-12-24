@@ -1612,6 +1612,8 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .pktx { display: grid; gap: 3px; font: 700 16px/1.25 'Comic Neue', sans-serif; }
 .pktx > b { font: 400 21px/1.1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
 .pkgo { display: block; margin: 18px auto 0; }
+.pkfoot { position: relative; z-index: 1; flex: none; display: grid; justify-items: center; padding: 12px 16px calc(14px + var(--sab, 0px)); border-top: 3px solid var(--ink); background: var(--paper); }
+.pkfoot .btn { margin: 0; min-height: 50px; min-width: min(100%, 280px); }
 /* What's new (ui/news.js): the admin's message over the main menu and the list of recent updates. */
 #app > .newsask .card { max-width: min(92vw, 420px); }
 .newsask h2 { overflow-wrap: anywhere; }

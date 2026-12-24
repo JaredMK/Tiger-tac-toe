@@ -3670,7 +3670,7 @@
           "title": "Free Premium callout on the main menu",
           "steps": [
             "In a private browser window, the home page shows Free Premium! Create an account by January 1, under Play!.",
-            "Tap it: the sign-up screen opens and says the same date.",
+            "Tap it: the Free Premium page opens (see item free-premium-callout-perks); its Create account leads to the sign-up, which says the same date.",
             "Signed in, the callout is gone. Every other place that names the offer's date now says January 1 too."
           ],
           "who": "claude",
@@ -3678,6 +3678,21 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Automatic tests, the menu fit check on every iPhone size, and looked at on phone and desktop sizes in a browser."
+          }
+        },
+        {
+          "id": "free-premium-callout-perks",
+          "title": "The Free Premium callout shows what you get first",
+          "steps": [
+            "In a private browser window, tap Free Premium! on the home page: a page titled Free Premium lists what Premium gets you.",
+            "Create account stays in view at the bottom, however the list is scrolled. Tap it: the sign-up screen opens.",
+            "Menu, at the top left, goes back to the home page."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and tapped through at three phone sizes and a desktop size in a browser: the callout, the page, Menu back, and Create account to the sign-up."
           }
         },
         {
