@@ -3,6 +3,12 @@
 // npm run sim -- knockout
 // The computer against itself on tests/sim/duel.js (the targets: a median of 3 to 6 turns each, the first mover 45 to
 // 60% of the decided squares). IT DOES NOT MEET THE FIRST-MOVER TARGET and says so instead of asserting it: Normal v Normal the first to flick wins about 66 to 69% of the decided squares (Hard v Hard 81%, Easy v Easy 60%): the first clean hit leaves three discs against two. Admin only until a rule brings it under 60%.
+// Tried 24 December 2026 and measured, none of them kept: every setting alone (rail 0 to 3, discs 2 to 4, table, disc size,
+// friction, power, where discs start: 61 to 75%, or mostly draws); a rail up for the flicks after a knock-off (62 to 66%,
+// longer); softer bounces (62 to 65%, half draws); the first knock-off wins (96%: the first clean shot nearly always knocks
+// a disc off); a computer that also weighs the answer and retreats to the middle (65 to 67% where it plays better than
+// Easy); an answering flick with 2 of 3 to knock off (60%, a third drawn, Hard v Hard 86%). Kills trade one for one, so
+// the player who shoots first makes the last one: a game of tempo whatever the numbers.
 // December 2026, the defaults:
 //   normal v normal: turns each 5.32 (median 5), the winner's 5.65 (median 5), first mover 66.0%, draws 6.0%
 //   hard v hard: turns each 4.58 (median 4), the winner's 4.99 (median 4), first mover 81.0%, draws 5.5%
