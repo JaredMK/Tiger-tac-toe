@@ -231,8 +231,8 @@ function loadModel(read, oldTypes) {
     ]),
   ]);
   sec('other', 'acctask', 'Create an account prompt', [
-    fld('Line', region(ASK, /foundingOffer\(\) \? '[^']*' : '([^']*)'/, 'sq')),
-    fld('Line, founding members', region(ASK, /foundingOffer\(\) \? '([^']*)'/, 'sq')),
+    fld('Line', region(ASK, /foundingOffer\(\) \? `[^`]*` : '([^']*)'/, 'sq')),
+    fld('Line, founding members', region(ASK, /foundingOffer\(\) \? `([^`]*)`/, 'tpl', { date: '${FOUND_BY}' })),
     fld('Button', region(ASK, /panel\('acct-ask', '([^']*)'/, 'sq')),
     fld('Not now', region(ASK, /data-act="acct-not">([^<]*)<\/button>/, 'tpl')),
   ]);
@@ -243,11 +243,14 @@ function loadModel(read, oldTypes) {
   sec('other', 'foundask', 'Founding member offer', [   // (to a player with no account: ui/foundask.js)
     fld('Last day', region(FOUND, /class="fmlead">\$\{[^?]*\? '([^']*)'/, 'sq')),
     fld('Heading', region(FOUND, /class="fmlead">\$\{[^?]*\? '[^']*' : '([^']*)'/, 'sq')),
+    fld('Date', region(FOUND, /export const FOUND_BY = '([^']*)'/, 'sq')),
+    fld('Menu callout', region(FOUND, /class="fdstar"[^>]*>★<\/i><span><b>([^<]*)</, 'tpl')),
+    fld('Menu callout, line 2', region(FOUND, /<small>(.*?)<\/small>/, 'tpl', { date: '${FOUND_BY}' })),
     fld('Create account', region(FOUND, /data-act="found-join" autofocus>([^<]*)</, 'tpl')),
     fld('See more', region(FOUND, /data-act="perks">([^<]*)</, 'tpl')),
     fld('Not now', region(FOUND, /data-act="found-not">([^<]*)</, 'tpl')),
-    fld('Login screen', region(ACCOUNT, /: offer \? '([^']*)'/, 'sq')),
-    fld('Perks page', region(PERKSJS, /offer \? '(Free with [^']*)'/, 'sq')),
+    fld('Login screen', region(ACCOUNT, /: offer \? `([^`]*)`/, 'tpl', { date: '${FOUND_BY}' })),
+    fld('Perks page', region(PERKSJS, /offer \? `(Free with [^`]*)`/, 'tpl', { date: '${FOUND_BY}' })),
   ]);
   sec('other', 'credits', 'Credits', [
     fld('Trivia', after(EXPLAINER, /visibleTypes\(\)\.includes\('trivia'\) \? (?=')/)),

@@ -228,3 +228,24 @@ test('the "Create an account" prompt: shown, Not now, tapped, accounts made afte
   assert.deepEqual([conv.n, conv.of], [1, 3]); assert.equal(conv.v, 1 / 3);
   for (const id of ['askShown', 'askNo', 'askTap', 'askMade', 'askConv', 'madeOther']) assert.ok(X.label(id) && X.tip(id), id + ': labelled and defined');
 });
+
+test('Learn to play taps in matches and the vote\'s Playtest: who used them, by player and by mini-game', () => {
+  const w = world(), a = H('a'), b = H('b'), c = H('c'), d = H('d');
+  const rows = Object.values(w.matches).flatMap(x => Object.entries(x)), tap = (id, i, o) => { const r = rows.find(([k]) => k === id)[1], sq = JSON.parse(r.sq); Object.assign(sq[i], o); r.sq = JSON.stringify(sq); };
+  tap('l_a1', 0, { hX: 2 }); tap('l_a1', 1, { hX: 1 });         // a guest, against the computer (a row with no sides)
+  tap('g1', 0, { hO: 1 });                                       // device c's side in a friend match, given up part way
+  tap('l_d1', 0, { hX: 5 });                                     // mine
+  const act = (t, act, ch, gt) => Object.assign({ t, ev: 'act', act }, ch ? { ch } : {}, gt ? { gt } : {});
+  Object.assign(w.logs[a], { v1: act(day(1), 'vote-open'), v2: act(day(1), 'vote-try', 'ask', 'pig') });
+  Object.assign(w.logs[b], { v1: act(day(1), 'vote-open'), v2: act(day(1), 'vote-try', 'play', 'c4'), v3: act(day(1), 'vote-try', 'play', 'c4') });
+  Object.assign(w.logs[c], { v1: act(day(1), 'vote-open') });
+  Object.assign(w.logs[d], { v1: act(day(0), 'vote-try', 'play', 'c4') });
+  const M = X.build(w, NOW), S = X.scope(M, { range: '30' }), share = id => { const m = X.metric(S, id); return [m.n, m.of]; };
+  assert.deepEqual(share('learnPeople'), [2, 3]); assert.deepEqual(X.metric(S, 'learnPeople').rows.map(p => p.id).sort(), ['d:' + a, 'd:' + c]);
+  assert.deepEqual(share('learnMatches'), [2, 3], 'of the ended matches');
+  assert.equal(val(S, 'voteOpeners'), 3); assert.deepEqual(share('voteTriers'), [2, 3]);
+  assert.deepEqual([val(S, 'votePlays'), val(S, 'voteAsks')], [2, 1]);
+  const by = Object.fromEntries(X.helpRows(S).map(r => [r.t, [r.plays, r.tapped.length, r.taps, r.people.length, r.tries.length, r.asks.length]]));
+  assert.deepEqual(by, { ttt: [3, 2, 3, 2, 0, 0], c4: [1, 1, 1, 1, 2, 0], pig: [1, 0, 0, 0, 0, 1] });
+  assert.equal(val(X.scope(M, { range: '30', mine: true }), 'votePlays'), 3, 'mine only when asked for');
+});

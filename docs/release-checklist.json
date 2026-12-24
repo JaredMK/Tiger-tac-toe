@@ -172,7 +172,7 @@
             "leaderboard-two-column-layout",
             "match-premium-after-name",
             "premium-name-character-spacing",
-            "premium-pro-badge-placements"
+            "premium-pro-badge-placements", "profile-top-avatars"
           ]
         },
         {
@@ -1845,6 +1845,12 @@
             "on": "2026-12-23",
             "how": "Opened the page with made-up numbers in Chromium at 360, 390 and 430 px wide: the headings match and no text is cut."
           }
+        },
+        {
+          "id": "profile-top-avatars",
+          "title": "Profile: the player's X and O at the top",
+          "steps": "Open your profile: your X and O stand at the top right, beside your name and PRO tag, wearing your look. Change your look and go back: they change too. Open a friend's profile: theirs show the same way, and a player without Premium has plain ones.",
+          "who": "you"
         }
       ]
     },
@@ -2562,6 +2568,20 @@
             "on": "2026-12-23",
             "how": "300 squares for each pair of levels in every mini-game, then 600 whole matches: Hard beats Normal about three in four, Normal beats Easy nine in ten. Hard's square choice was tested over 4,800 matches against 12 changed versions of itself and kept, since none played better."
           }
+        },
+        {
+          "id": "admin-learn-and-playtest-use",
+          "title": "Growth shows whether Learn to play and the vote's Playtest are used",
+          "steps": [
+            "Admin, Growth, the Learn to play and Playtest card: players and matches with a Learn to play tap, players who opened the vote and tapped Playtest, and a table by mini-game.",
+            "Include my devices adds your own taps. Playtest is counted only from this version on."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Automatic tests cover the counting, the server's check of each event and the page. No real player taps have been seen on it yet."
+          }
         }
       ]
     },
@@ -3122,7 +3142,7 @@
           "id": "founding-member-guest-offer",
           "title": "Founding member offer for players without an account",
           "steps": [
-            "In a private window on staging, not logged in, tap Play, leave the match and go to the main menu: a yellow Free Premium! card asks you to create an account by December 31.",
+            "In a private window on staging, not logged in, tap Play, leave the match and go to the main menu: a yellow Free Premium! card asks you to create an account by January 1.",
             "See what you get opens the perks page with a Create account button. Back (top left) brings the card back.",
             "Create account opens the login screen, which says the same. Make an account: the Thank you! card shows on the main menu.",
             "Not now puts the card away for 3 days, and it shows once more on December 30 and on December 31. After a couple of finished matches, the results ask too.",
@@ -3364,6 +3384,21 @@
             "status": "checked",
             "on": "2026-12-23",
             "how": "Automatic tests cover all 15 counts, sending each once, and the page without the plugin. The Swift code has not been compiled or run: that needs a Mac."
+          }
+        },
+        {
+          "id": "free-premium-menu-callout",
+          "title": "Free Premium callout on the main menu",
+          "steps": [
+            "In a private browser window, the home page shows Free Premium! Create an account by January 1, under Play!.",
+            "Tap it: the sign-up screen opens and says the same date.",
+            "Signed in, the callout is gone. Every other place that names the offer's date now says January 1 too."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, the menu fit check on every iPhone size, and looked at on phone and desktop sizes in a browser."
           }
         }
       ]

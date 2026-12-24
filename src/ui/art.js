@@ -22,7 +22,7 @@ function toonBase(p) {
 }
 export const toon = (p, g) => `<svg class="pc p${esc(p)}" viewBox="0 0 100 100" aria-hidden="true">${toonG(p, g === undefined ? GEAR[p] : g)}</svg>`;
 // The character kept whole inside its frame, whatever it wears (gear.js fitBox): a claimed square, the results' board.
-export const toonFit = p => toon(p).replace('viewBox="0 0 100 100"', `viewBox="${fitBox(p).join(' ')}"`);
+export const toonFit = (p, g = GEAR[p]) => toon(p, g).replace('viewBox="0 0 100 100"', `viewBox="${fitBox(p, g).join(' ')}"`);
 export const toonT = p => `${toon(p)}<b class="sr">${esc(p)}</b>`;                 // the character, with its letter for screen readers
 export const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>';
 export function dieFace(n) {

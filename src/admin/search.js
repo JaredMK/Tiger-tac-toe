@@ -39,6 +39,7 @@ export const SYNONYMS = {
   matches: 'match games played logs',
   health: 'errors reports crashes',
   growth: 'retention funnel invites new',
+  'learn to play and playtest': 'how to play help question mark taps vote test play usage',
 };
 // What a switch says of its state: never a control's name.
 export const STATES = new Set(['on', 'off', 'released', 'admin only', 'launched', 'hidden', 'giving', 'held', 'excluded', 'text messages', 'emojis only']);

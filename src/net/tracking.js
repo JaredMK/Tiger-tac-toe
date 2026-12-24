@@ -392,9 +392,9 @@ export function devStep(step) {
   return true;
 }
 const inviteDoneSeen = new Set();
-export function devAct(act, ch) {
+export function devAct(act, ch, gt) {                        // (gt: the mini-game, for a vote's Playtest)
   if (act === 'invite-done') { if (inviteDoneSeen.has(ch)) return; inviteDoneSeen.add(ch); ch = undefined; }   // (once per room this visit: its first match finished)
-  devEvent(Object.assign({ ev: 'act', act, o: randHex(8) }, ch ? { ch } : {}));
+  devEvent(Object.assign({ ev: 'act', act, o: randHex(8) }, ch ? { ch } : {}, gt ? { gt } : {}));
 }
 // Still playing: every 10 minutes while a match is under way on screen, so a long match stays one session.
 export function devPulse() {

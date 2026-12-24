@@ -104,7 +104,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   P.setProf({ uid: 'me', own: true, user: Object.assign({}, user, { local: undefined, lminis: undefined }), local: { wins: 2, losses: 0, draws: 0, minis: { ttt: { won: 2, lost: 0 } } }, hist, opps: oppsAll.slice(0, 3), oppsAll, view: 'all', back: 'menu' });
   A.setAcct({ user: { uid: 'me', email: '' }, profile: { username: 'Sam' }, active: null, ready: true });
   const html = P.renderProfile();
-  assert.match(html, /<div class="ttl"><b>Sam<\/b><\/div>/, 'the username alone at the top');
+  assert.match(html, /<div class="ttl"><b><span class="prof-title" style="--n:6"><span>Sam<\/span><\/span><\/b><\/div>/, 'the username alone at the top');
   // top to bottom: the three buttons, each with its taste right under it
   const at = t => { const i = html.indexOf(t); assert.ok(i >= 0, t); return i; };
   const order = ['data-act="prof-hist"', 'class="hlist phrecent"', 'data-act="prof-stats"', 'class="pcard rec phrec p4c"', 'data-act="prof-friends"', 'class="popps phfriend"', 'class="acctrow"'].map(at);
@@ -168,7 +168,7 @@ test('someone else\'s profile: every section reads their games against people', 
   const html = P.renderProfile();
   assert.doesNotMatch(html, /data-act="pview"/);
   assert.match(html, /aria-label="Record"><div class="p4 n3"><div class="p4s"><b>4<\/b>[\s\S]*?<b>3-1-0<\/b><small>W\/L\/D<\/small>/);
-  assert.match(html, /<div class="ttl"><b>[^<]*<\/b><small><span class="pjoin">Joined /, 'the joined date under their name at the top');
+  assert.match(html, /<div class="ttl"><b><span class="prof-title"[^>]*><span>[^<]*<\/span><\/span><\/b><small><span class="pjoin">Joined /, 'the joined date under their name at the top');
   assert.doesNotMatch(html, /p4c[^>]*>[\s\S]{0,600}pjoin/, 'not in the record box');
   assert.match(html, /aria-label="top left: 1 won, 100% of 1"/, 'the board: the vs Human matches alone');
   assert.match(html, /<span>7 squares<\/span>/, 'the mini-games: Tic-Tac-Toe vs Human alone (6 won, 1 lost)');

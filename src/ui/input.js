@@ -33,7 +33,7 @@ import {
 import { attemptIn } from './underway.js';
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
-import { castVote } from '../net/votes.js';
+import { castVote, voteNow } from '../net/votes.js';
 import { setVotesOpen, votesOpen, voteTipDone } from './votes.js';
 import { founderDone, setPerksOpen } from './perks.js';
 import { premiumAsk, premiumAskClose, goPremium, premiumAction } from './premium.js';
@@ -580,12 +580,15 @@ export function init() {
       setVotesOpen(false); setLineupOpen(!lineupOpen); render();
     } else if (act === 'votes') {                // the main menu's Vote button, under the lineup's: open or shut the weekly vote's screen (ui/votes.js)
       setLineupOpen(false); setVotesOpen(!votesOpen); render();
+      if (votesOpen && voteNow()?.phase === 'open') devAct('vote-open');   // (the admin's Growth page: how many who open the vote playtest)
     } else if (act === 'vote') {                 // the weekly vote (net/votes.js): a premium member's ballot, shown at once
       SND.play('tap');
       if (!isPremium()) premiumAsk('vote'); else castVote(el.dataset.kind, el.dataset.t);   // (not a member: the same screen, the tap opens Go premium, ui/premium.js)
     } else if (act === 'vote-try') {             // the vote's Playtest: that game alone against the computer, back to the vote after (ui/explainer.js)
+      const again = state.screen === 'win';
       voteTipDone(); if (!isPremium()) { SND.play('tap'); premiumAsk('test'); }   // (the first-time tap hint is done with, ui/votes.js)
       else practiceStart(el.dataset.t, 'vote');   // (never asks about a game in progress: the playtest puts it aside and gives it back)
+      if (!again) devAct('vote-try', isPremium() ? 'play' : 'ask', el.dataset.t);   // (counted on the admin's Growth page; not the end card's Playtest again)
     } else if (act === 'prem-open') {
       SND.play('tap'); premiumAsk();
     } else if (act === 'prem-go') {

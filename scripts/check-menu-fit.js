@@ -23,7 +23,7 @@ srv.listen(0, '127.0.0.1', async () => {
       document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = `:root { --sat: ${t}px !important; --sab: ${b}px !important; }`; document.head.appendChild(s); });
     }, [sat, sab]);
     const p = await ctx.newPage();
-    for (const [cont, find, first] of [[false, false, true], [false, false], [true, false], [true, true]]) {
+    for (const [cont, find, first, offer] of [[false, false, true], [false, false, true, true], [false, false], [false, false, false, true], [true, false], [true, false, false, true], [true, true]]) {
       if (!first) await p.evaluate(() => localStorage.setItem('tiger-tac-toe.v4.onboard', JSON.stringify({ done: true, quiet: true, n: 9, speed: true })));
       await p.goto(url); await p.waitForSelector(first ? '[data-act="first-go"]' : '[data-act="cpu-go"]', { timeout: 20000 });
       if (cont && !(await p.$('main.menu [data-act="games"]'))) {
@@ -32,6 +32,14 @@ srv.listen(0, '127.0.0.1', async () => {
         await p.reload(); await p.waitForSelector('main.menu [data-act="games"]', { timeout: 20000 });
       }
       await p.waitForTimeout(1200);                                   // (the panels' entrances)
+      if (offer) {                                                    // (free Premium's callout, to a player with no account: ui/foundask.js)
+        await p.evaluate(async () => {
+          const R = await import('/src/net/releases.js'), O = await import('/src/ui/onboard.js'), F = await import('/src/ui/foundask.js'), D = await import('/src/ui/render.js');
+          R.setPremiumLive(true); R.setFoundersOn(true); R.setPremiumSale(null); O.obState.quiet = false; F.foundDone(false); D.render();
+        });
+        await p.waitForTimeout(900);
+        if (Date.now() < Date.parse('2027-01-02T05:00:00Z') && !(await p.$('main.menu .fdcall'))) { console.log('FAIL no callout'); bad++; }
+      }
       if (find) await p.evaluate(async () => {                        // (the fullest: signed in, two daily games on this player's turn (My games' rows), a count on All games, and every small tile: the vote and the leaderboard too)
         const A = await import('/src/net/accounts.js'), D = await import('/src/net/daily.js'), R = await import('/src/ui/render.js');
         A.acct.user = A.acct.user || { uid: 'me' }; A.acct.profile = Object.assign(A.acct.profile || {}, { username: 'Maximilian_Long' });
@@ -55,16 +63,16 @@ srv.listen(0, '127.0.0.1', async () => {
         for (const { e, r } of rs) if (r.top < sat - 0.5 || r.bottom > H - sab + 0.5 || r.left < -0.5 || r.right > W + 0.5) out.push(`${e} outside (${Math.round(r.top)}-${Math.round(r.bottom)} of ${sat}-${H - sab})`);
         for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i].r, b = rs[j].r; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(`${rs[i].e} over ${rs[j].e}`); }
         for (const e of document.querySelectorAll('main.menu .pn')) { const r = e.getBoundingClientRect(); for (const c of e.querySelectorAll('b, svg')) { const q = c.getBoundingClientRect(); if (q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5 || q.left < r.left - 0.5 || q.right > r.right + 0.5) out.push(`${e.dataset.act}: its ${c.tagName.toLowerCase()} spills out`); } }
-        for (const e of document.querySelectorAll('main.menu .mgrow b, main.menu .mgrow em, main.menu .mgleft')) if (e.scrollWidth > e.clientWidth + 1) out.push(`text cut: ${e.textContent.trim()}`);
+        for (const e of document.querySelectorAll('main.menu .fdcall b, main.menu .fdcall small, main.menu .mgrow b, main.menu .mgrow em, main.menu .mgleft')) if (e.scrollWidth > e.clientWidth + 1) out.push(`text cut: ${e.textContent.trim()}`);
         for (const e of document.querySelectorAll('main.menu .pn b, main.menu .pn span')) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push(`text cut: ${e.textContent.trim()}`);
         const sc = [...document.querySelectorAll('#app, #app *')].filter(e => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY));
         if (sc.length) out.push('scrolls: ' + sc.map(e => e.className || e.id).join(', '));
         if (document.scrollingElement.scrollHeight > H + 1) out.push('the page scrolls');
         return { out, acts: rs.map(x => x.e).join(' '), fit: (document.querySelector('main.menu') || {}).dataset.fit || 0 };
       }, [sat, sab]);
-      console.log(`${r.out.length ? 'FAIL' : 'ok  '} ${name} ${w}x${h} ${first ? 'first visit' : cont ? 'a game held' : 'nothing held'}${find ? ' + counts' : ''} (fit ${r.fit})${r.out.length ? ': ' + r.out.join('; ') : ''}`);
+      console.log(`${r.out.length ? 'FAIL' : 'ok  '} ${name} ${w}x${h} ${first ? 'first visit' : cont ? 'a game held' : 'nothing held'}${find ? ' + counts' : ''}${offer ? ' + free Premium' : ''} (fit ${r.fit})${r.out.length ? ': ' + r.out.join('; ') : ''}`);
       if (r.out.length) bad++;
-      if ((r.out.length || process.env.MENU_ALL) && process.env.MENU_SHOTS) { await p.screenshot({ path: path.join(process.env.MENU_SHOTS, `${name.replace(/\W+/g, '_')}-${first ? 'first' : cont ? 'held' : 'plain'}${find ? '-counts' : ''}.png`) }); }
+      if ((r.out.length || process.env.MENU_ALL) && process.env.MENU_SHOTS) { await p.screenshot({ path: path.join(process.env.MENU_SHOTS, `${name.replace(/\W+/g, '_')}-${first ? 'first' : cont ? 'held' : 'plain'}${find ? '-counts' : ''}${offer ? '-offer' : ''}.png`) }); }
     }
     await ctx.close();
   }

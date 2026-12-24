@@ -145,6 +145,12 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   assert.doesNotMatch(P.renderProfile(), /prof-gear|data-act="perks"/);
   R.setPremiumLive(true);
   assert.match(P.renderProfile(), /data-act="prof-gear"/);
+  // the player's X and O at the top right of their profile, wearing their look; a look not theirs to wear, bare
+  const pals = () => P.renderProfile().match(/<span class="profpals"[\s\S]*?<\/span><\/div>/)[0];
+  assert.equal((pals().match(/class="gear"/g) || []).length, 2);
+  A.acct.premium = null;
+  assert.equal((pals().match(/class="gear"/g) || []).length, 0);
+  A.acct.premium = { via: 'admin', at: 1, until: null };
   assert.match(P.renderProfile(), /data-act="prof-gear"[\s\S]*data-act="perks"[^>]*><b>Premium features</, 'the way back to everything Premium gets you, last');
   assert.match(P.renderProfile(), /data-act="prof-gear"[^>]*><b>Your look<i class="pstar prembadge"[^>]*aria-label="Premium">[\s\S]*?<\/i><\/b><i class="phgo"/, 'the Premium star rides in the Your look bar, which ends in an arrow');
 });
@@ -159,4 +165,25 @@ test('a claimed square holds the whole dressed character: the drawing grows only
     assert.equal(w, h);
     for (const id of Object.values(look)) { const [l, t, r, b] = G.GEAR_BOUNDS[id][p]; assert.ok(l >= x && t >= y && r <= x + w && b <= y + h, `${p} ${id}`); }
   }
+});
+
+test('someone else\'s profile: their X and O at the top in their own look, once it is read; changed since, the new one', async () => {
+  const C = await import('../../src/net/connect.js');
+  const db = { 'pro/pat1': true, 'gear/pat1': { head: 'cowboy' }, 'gear/bob1': { head: 'cowboy' } };
+  const read = r => Promise.resolve({ val: () => db[r] ?? null, exists: () => db[r] != null });
+  C.setFb({ db: {}, m: { ref: (d, p) => p, get: read } });
+  R.setPremiumLive(true); A.acct.user = { uid: 'me1' };
+  const settle = () => new Promise(r => setTimeout(r, 20));
+  const show = async uid => {
+    P.setProf({ uid, own: false, user: { username: uid }, hist: [], opps: [] });
+    for (let i = 0; i < 3; i++) { P.renderProfile(); await settle(); }
+    return P.renderProfile().match(/<span class="profpals"[\s\S]*?<\/span><\/div>/)[0];
+  };
+  const before = await show('pat1');
+  assert.equal((before.match(/class="gear"/g) || []).length, 2);
+  db['gear/pat1'] = { head: 'beanie' };
+  NG.gearRefresh('pat1'); await settle();
+  assert.notEqual(await show('pat1'), before);
+  assert.doesNotMatch(await show('bob1'), /class="gear"/, 'no Premium: plain');
+  P.setProf(null); C.setFb(null); NG.gearReset(); R.setPremiumLive(false);
 });

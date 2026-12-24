@@ -273,6 +273,19 @@ export function gameStats(ctx, t) {
     <h3>By settings version</h3>${T.html('gver', vCols, g.byVersion, ctx.ts('gver'), { bare: true, note: 'Every Save of this page\'s settings starts a new version; squares are filed under the version they were dealt with. The same numbers as the comparison table on Games.' })}</div>`;
 }
 
+// Learn to play in matches and Playtest on the Weekly vote: are people using them (December 2026, Jared).
+function helpCard(ctx) {
+  const name = r => ctx.names[r.t] || r.t;
+  const cols = [C('name', 'Mini-game', name, { html: r => `<a href="#games/${esc(r.t)}">${esc(name(r))}</a>` }), C('plays', 'Plays', r => r.plays, { num: true, tip: 'Times it was played in matches that have ended.' }),
+    C('share', 'Plays with a tap %', r => (r.share == null ? null : Math.round(r.share * 100)), { num: true, tip: 'Of its plays, the ones where Learn to play was tapped.', html: r => (r.share == null ? '–' : drillLink(ctx, 'lt:' + r.t, `${name(r)}: plays with a Learn to play tap`, 'squares', r.tapped, pct(r.share))) }),
+    C('taps', 'Learn to play taps', r => r.taps, { num: true }), C('who', 'Players who tapped', r => r.people.length, { num: true, html: r => drillLink(ctx, 'lp:' + r.t, `${name(r)}: tapped Learn to play`, 'people', r.people) }),
+    C('tries', 'Vote playtests', r => r.tries.length, { num: true, tip: X.tip('votePlays'), html: r => drillLink(ctx, 'vt:' + r.t, `${name(r)}: vote playtests`, 'events', r.tries) }),
+    C('asks', 'Without premium', r => r.asks.length, { num: true, tip: X.tip('voteAsks'), html: r => drillLink(ctx, 'va:' + r.t, `${name(r)}: Playtest taps without premium`, 'events', r.asks) })];
+  return `<div class="card" id="helpCard"><h2>Learn to play and Playtest</h2><h3>Learn to play, during matches</h3>${kpis(ctx, ['learnPeople', 'learnMatches'])}
+    <h3>Playtest, on the Weekly vote</h3>${kpis(ctx, ['voteOpeners', 'voteTriers', 'votePlays', 'voteAsks'])}
+    <h3>By mini-game</h3>${T.html('help', cols, X.helpRows(ctx.S), ctx.ts('help', { sort: { k: 'taps', dir: -1 } }), { note: 'Learn to play counts taps on the button inside a mini-game, once the match has ended; a card that opens by itself the first time is not a tap. Playtest is counted from the version that added this card, so earlier taps are not here. The mode filter does not apply to Playtest.' })}</div>`;
+}
+
 // ---------- Growth: where players come from, the first run, coming back, inviting ----------
 export function growth(ctx) {
   const S = ctx.S, cell = (n, of) => (n == null ? '<span class="dim">not yet</span>' : `${n}${of ? ` <small class="dim">${pct(n / of)}</small>` : ''}`);
@@ -286,6 +299,7 @@ export function growth(ctx) {
     <div class="grid2"><div class="card"><h2>First run</h2>${funnel(ctx, ['fOpened', ...Object.values(X.FUNNEL)])}<p class="note">Each step counts new players who reached it at least once, even in a later match. Older versions did not track Play! or wins by the player. A claim seen can belong to either side.</p></div>
       <div class="card"><h2>Invites</h2>${funnel(ctx, ['invitesSent', 'inviteOpens', 'inviteJoins', 'inviteDone'])}${kpis(ctx, ['rematches', 'shares'])}</div>
       <div class="card" id="askCard"><h2>Create an account</h2>${funnel(ctx, ['askShown', 'askTap', 'askMade'])}${kpis(ctx, ['askConv', 'askNo', 'madeOther'])}<p class="note">The prompt guests see on a result screen, and the accounts made after a tap on it.</p></div></div>
+    ${helpCard(ctx)}
     <div class="card"><h2>Sources</h2>${T.html('sources', srcCols, X.sourceRows(S), ctx.ts('sources', { sort: { k: 'people', dir: -1 } }), { note: 'A link with ?t=name (tictacchaos.com/?t=reddit) tags whoever first opens the game with it. (none): no tag.' })}</div>
     <div class="card"><h2>By the day they were first seen</h2>${T.html('cohorts', coCols, X.cohortRows(S), ctx.ts('cohorts', { sort: { k: 'day', dir: -1 } }), { note: 'First-run steps and retention for each day\'s new players. D1, D7, D30: used the game again exactly that many days later; "not yet" until the day has come.' })}</div>`;
 }

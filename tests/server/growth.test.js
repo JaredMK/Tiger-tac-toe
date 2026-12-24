@@ -22,6 +22,14 @@ test('the "Create an account" prompt\'s events (shown, Not now, tapped, an accou
   assert.equal(S.checkDev({ dev: 'd1234567890ab', ev: 'act', act: 'acct-made', ch: 'other', o: 'abcdef12' }, T).ev.ch, 'other');
 });
 
+test('the Weekly vote\'s events: opened, and Playtest tapped with its mini-game', () => {
+  const at = o => S.checkDev(Object.assign({ dev: 'd1234567890ab', ev: 'act', o: 'abcdef12' }, o), T).ev;
+  assert.deepEqual(at({ act: 'vote-open' }), { t: T, ev: 'act', act: 'vote-open' });
+  assert.deepEqual(at({ act: 'vote-try', ch: 'play', gt: 'hot-potato' }), { t: T, ev: 'act', act: 'vote-try', ch: 'play', gt: 'hot-potato' });
+  assert.equal(at({ act: 'vote-try', ch: 'ask', gt: '<b>x</b>' }).gt, undefined, 'only a mini-game\'s id');
+  assert.equal(at({ act: 'share', gt: 'ttt' }).gt, undefined, 'only on a Playtest');
+});
+
 test('a guest\'s match carried over to a new account keeps when it ended (recordLocal)', () => {
   const R = require('../../functions/serverRules.js'), E = { ttt: 1 };
   const sq = o => ({ owner: o, mini: { type: 'ttt' } });
