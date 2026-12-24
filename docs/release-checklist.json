@@ -354,10 +354,11 @@
         {
           "id": "your-chase-around",
           "title": "Chase Around",
-          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards and the look are what you pictured.",
+          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards (new numbers, 14 spaces) and the look are what you pictured, and that squares end in about 4 turns each.",
           "covers": [
             "circle-chase-new-game",
-            "chase-around-rename"
+            "chase-around-rename",
+            "chase-around-rebalance"
           ]
         },
         {
@@ -1361,6 +1362,17 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Real taps in a browser at 320, 360 and 390 px wide: the warning whole, nothing moved, a double tap only warned, the second tap called it, another ball was called at once."
+          }
+        },
+        {
+          "id": "chase-around-rebalance",
+          "title": "Chase Around: new card numbers, shorter squares",
+          "steps": "Admin, Games, Chase Around: press Reset to defaults if you ever saved its settings. Then play a few squares against the computer. The track has 14 spaces. The cards read Warm-up 0, 2, 5; Slingshot -1, -1, 9; Trap -2, 0, WIN; Jog 1, 1, 1; Sprint 5, 1, 0. A square should take about 4 turns each, most end by one runner catching the other, and both cards you draw should feel worth weighing. A first Trap steps back 2 and says Trap 1 of 3 set.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Simulated: Normal v Normal 4.0 turns each (median 4), first mover 54%, 7 in 10 by a catch; the game's rule, screen and simulation tests pass. Whether it is fun is yours to judge."
           }
         }
       ]
