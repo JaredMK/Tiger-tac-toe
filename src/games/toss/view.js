@@ -29,7 +29,7 @@ const hook = flickPad('.tsfield.live', fl => {
   if (!mini || mini.type !== 'toss' || !src || !src.mine || state.flash || state.done || blocked()) return;
   const m = tossScreenFlick(fl.ang, fl.v, tune(mini));
   if (!m) return;                                                // (slower than the softest throw: nothing, the turn kept)
-  pend = { sq: state.zoom, m, t0: performance.now() };
+  pend = { sq: state.zoom, m, t0: performance.now(), n: mini.n.X + mini.n.O };
   ownPress(); SND.play('pongThrow', { rate: 0.9 + m.p * 0.25 }); haptic('tap');
   attemptMove(m); go();
 });
@@ -151,7 +151,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   hook();
   const c = tossCfg(mini), s = a && a.ts ? a.ts : null, own = !!s && ownMove(a), o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
   const by = s ? a.by : rest ? rest.by : turn, mine = !view && !locked && !s && !d, land = TOSS.fly + (s && (s.in || s.kind === 'rimout') ? TOSS.drop : 0);
-  if (pend && (s || pend.sq !== state.zoom) && !(s && own)) pend = null;
+  if (pend && ((s || pend.sq !== state.zoom) && !(s && own) || (!s && mini.n.X + mini.n.O !== pend.n))) pend = null;   // (the last: this phone's throw is on the record and has played, never left hanging on the other side's turn)
   const tal = p => arcTally(p, o, pips(p, mini.in[p], c.goal, !!(s && s.in && a.by === p), land));
   const line = s ? `<p ${lateAt('tsline ' + (s.in ? 'ok' : 'no'), land)} role="status">${words(s)}</p>` : `<p class="tsline${l ? (l.in ? ' ok' : ' no') : ''}">${l ? words(l) : ''}</p>`;
   src = { mini, a: s ? a : null, by, own, mine, zoom: state.zoom, rest };
