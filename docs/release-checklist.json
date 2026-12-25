@@ -637,6 +637,14 @@
           "covers": [
             "long-shot-new-game"
           ]
+        },
+        {
+          "id": "your-pool-aim",
+          "title": "Pool's angle and power",
+          "steps": "Play a few shots in Pool on your iPhone. Drag the cue to aim, then slide the power bar and let go. Judge whether the cue is easy to aim exactly and whether the bar is a good size.",
+          "covers": [
+            "pool-angle-then-power"
+          ]
         }
       ]
     }
@@ -4105,9 +4113,9 @@
           "id": "pool-guides-first-wall",
           "title": "Pool: short guide lines, never past the first wall",
           "steps": [
-            "Open Pool and pull back to line up a shot. The dashed line shows the white ball's path to the first ball or wall, and stops there.",
+            "Open Pool and turn the cue. The dashed line shows the white ball's path to the first ball or wall, and stops there.",
             "When it reaches a ball, a short solid line shows where that ball goes, and a short dotted line where the white ball goes. Neither bounces off a wall.",
-            "Let go: the balls set off along the lines."
+            "Set the power and let go: the balls set off along the lines."
           ],
           "who": "claude",
           "verified": {
@@ -4194,6 +4202,18 @@
             "A powder keg, a sky bomb or a rocket sends the gnome farther and is then gone. A trampoline bounces it. Landing on spikes stops it.",
             "The first gnome past the finish line wins. If that player has had one more launch, the other gets one launch to go farther.",
             "Play alone in the square (the opponent never plays there): you can still win it."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "pool-angle-then-power",
+          "title": "Pool: set the angle first, then the power",
+          "steps": [
+            "Open Pool on your turn. Drag the cue around the white ball to set the angle, then let go. Nothing is shot yet and a power bar appears beside the table.",
+            "Drag the cue again to change the angle.",
+            "Drag the grip on the power bar up and down. The cue pulls back as the power goes up. Let go to shoot.",
+            "Slide the grip back to the bottom and let go: no shot is taken.",
+            "Watch the computer shoot: its cue turns first, then its power bar fills."
           ],
           "who": "you"
         }

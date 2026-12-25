@@ -18,6 +18,7 @@ import { rhHit, rhStart } from '/src/games/roadhop/rules.js';
 import { hivePuzzle } from '/src/games/hive/rules.js';
 import { blockTry } from '/src/games/blocks/rules.js';
 import { PHYSICS } from '/src/games/shared/physics.js';
+import { poolLook } from '/src/ui/physics.js';
 import { gpPlace } from '/src/games/geopin/rules.js';
 import { MAPH, mapY } from '/src/games/geopin/view.js';
 
@@ -241,6 +242,15 @@ async function shot(h, s) {
   await h.glide(from, 600); h.press(); await h.wait(150);
   await h.glide([from[0] - Math.sin(s.aim) * len, from[1] + Math.cos(s.aim) * len], 1000); await h.wait(450); h.lift(); h.hide();
 }
+// Pool: the cue taken near its butt and turned round the white, then the power bar slid up and let go.
+async function poolShot(h, s) {
+  const { cue, at } = poolLook(), butt = a => [at.ball[0] - Math.sin(a) * 38 * at.k, at.ball[1] + Math.cos(a) * 38 * at.k], from = cue.aim;
+  const by = Math.atan2(Math.sin(s.aim - from), Math.cos(s.aim - from)), wide = Math.abs(by) < 0.25 ? [from + (by < 0 ? 0.3 : -0.3), from + by] : [from + by];   // (a small turn: out the other way first, so it is seen)
+  await h.glide(butt(from), 600); h.press(); await h.wait(150);
+  let a = from; for (const to of wide) { const a0 = a; for (let i = 1; i <= 8; i++) { a = a0 + (to - a0) * i / 8; await h.glide(butt(a), 1000 / wide.length / 8); } }
+  await h.wait(200); h.lift(); await h.wait(250);
+  await h.glide(at.grip(0), 500); h.press(); await h.wait(120); await h.glide(at.grip(s.power), 800); await h.wait(300); h.lift(); h.hide();
+}
 const plan = h => smart(h, 'X', 'hard');
 
 // ---------- Letter Hive, Block Drop, Drop a Pin ----------
@@ -303,9 +313,9 @@ export const SCRIPTS = {
   },
   pool: {
     async play(h) {
-      h.cue(); await h.wait(500); await shot(h, plan(h)); h.cue(); await h.wait(900); await h.mine(); await h.wait(700);
+      h.cue(); await h.wait(500); await poolShot(h, plan(h)); h.cue(); await h.wait(900); await h.mine(); await h.wait(700);
       await later(h, m => { m.balls = { cue: [50, 110], x3: [76, 40], o1: [30, 60], black: [40, 90] }; m.pocketed.X = 2; m.pocketed.O = 2; });
-      await shot(h, plan(h)); await h.won();
+      await poolShot(h, plan(h)); await h.won();
     },
   },
   pusher: {

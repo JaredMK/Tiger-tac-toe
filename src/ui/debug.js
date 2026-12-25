@@ -42,7 +42,7 @@ import { KEY } from './config.js';
 import { EXPLAIN, explainT } from './explainer.js';
 import { fingDraft, fingDraw, fingFinish, fingFrame, fingPre, fingRep, setFingDraw, setFingFrame } from './finger.js';
 import { BURSTS, animMs, burstPick, fxAt } from './fx.js';
-import { physDraft, physPull, physRaf, physRepOn, physStill } from './physics.js';
+import { physDraft, physPull, poolLook, physRaf, physRepOn, physStill } from './physics.js';
 import { render, setRender } from './render.js';
 import { rep, repActive, repSkip, repTake } from './replay.js';
 import { runDraft, runPre, runShow } from './runner.js';
@@ -74,6 +74,7 @@ const names = {
   newMini: () => newMini,
   physDraft: () => physDraft,
   physPull: () => physPull,
+  poolLook: () => poolLook,
   room: () => room,
   applyMatch: () => applyMatch,
   connected: () => connected,

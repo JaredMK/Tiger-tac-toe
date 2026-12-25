@@ -4,7 +4,7 @@ import { PHYSICS } from '../shared/physics.js';
 import { poolIds, poolLeft, poolRank, poolGuide } from './rules.js';
 import { REDUCED, state } from '../../ui/app.js';
 import { physResult, physTable } from '../../ui/physics.js';
-export { physReplay as replay } from '../../ui/physics.js';
+export { poolReplay as replay } from '../../ui/physics.js';
 import { mixCol, outlined, rr, runColors } from '../../ui/runner.js';
 export { physicsSounds as sounds } from '../../ui/physics.js';
 
@@ -22,6 +22,8 @@ const POOLV = {
   drop: 0.26,                   // a pocketed ball's roll down into the hole, in s
   stroke: 0.05, follow: 0.13, fade: 0.2,   // the cue's stroke at the shot: up to the ball, on through it, gone (s)
   stick: 66, pull: 15,          // the cue's length, and how far a full pull draws it back from the ball (table units)
+  bar: 28, barMax: 300, barPad: 34, knob: 13,   // the power bar beside the table (px): its width, its greatest height, the room kept over and under it, half its grip's height
+  turn: 34, turnHalf: 0.3,      // the arrows by the cue that say it turns: how far behind the ball (table units), and half their arc (radians)
 };
 // The table's colors, from the page's art tokens (ui/runner.js runColors): flat fills, ink round every part.
 const colors = P => ({ floor: mixCol(P.wood2, P.ink, 0.55), wood: P.wood, woodLo: P.wood2, cushion: mixCol(P.feltGreen, P.ink, 0.32), cloth: P.feltGreen, slope: mixCol(P.feltGreen, P.ink, 0.5), line: mixCol(P.feltGreen, P.paper, 0.35), hole: P.ink, cue: P.paper, black: P.ink });
@@ -242,11 +244,13 @@ function drawCue(g, from, aim, gap, alpha, P) {
   for (const d of [1.1, 3.4]) { const A = at(d0 + d); c.beginPath(); c.moveTo(A[0] + px * w(d) * k, A[1] + py * w(d) * k); c.lineTo(A[0] - px * w(d) * k, A[1] - py * w(d) * k); c.stroke(); }
   c.restore();
 }
-// A shot being lined up (this phone's pull, or someone else's in their replay): the cue behind the white, drawn back
-// with the power, and the guides (December 2026; rules.js poolGuide, the simulation's own way of moving): the white's way,
-// dashed, to the first thing it meets and a ghost of it there; off a ball, a short stretch of the struck ball's way, a
-// solid line, and of the white's way on, fine dots. Nothing past a cushion. A way that reaches a ball or a pocket ends
-// in a ring there, one that runs out of speed in a bar. The power is the meter at the side.
+// A shot being lined up (this phone's, or someone else's in their replay), in two drags: the cue is turned round the
+// white, then the power bar beside the table is dragged. The cue lies behind the white, drawn back with the power, and
+// the guides (December 2026; rules.js poolGuide, the simulation's own way of moving) show where the balls go: the
+// white's way, dashed, to the first thing it meets and a ghost of it there; off a ball, a short stretch of the struck
+// ball's way, a solid line, and of the white's way on, fine dots. Nothing past a cushion. A way that reaches a ball or a
+// pocket ends in a ring there, one that runs out of speed in a bar. With no power set yet the guides are a full shot's.
+// shot.turn: the cue not turned yet (small arrows by it say it can be); shot.bar false: no power bar.
 export function drawPoolAim(g, mini, pos, shot, p) {
   const c = g.c, P = runColors(), S = sizes(), k = g.k, R = S.ballR, from = pos.cue;
   if (!from) return;
@@ -257,7 +261,6 @@ export function drawPoolAim(g, mini, pos, shot, p) {
   };
   const ring = (at, r, dash) => { c.beginPath(); c.setLineDash(dash || []); c.arc(X(at[0]), Y(at[1]), r * k, 0, Math.PI * 2); c.fillStyle = 'rgba(255,248,232,.19)'; c.fill(); c.strokeStyle = P.ink; c.lineWidth = 4.6; c.stroke(); c.strokeStyle = P.paper; c.lineWidth = 2; c.stroke(); c.setLineDash([]); };
   c.save(); c.lineCap = 'round';
-  if (shot.power < 0.02) { drawCue(g, from, shot.aim, 0.9, 1, P); c.restore(); return; }   // (a replayed pull not yet begun, or let go of: the cue at the ball, nothing to sight)
   const way = (w, head, dash, lw, big) => {                        // one way: from under the ball it leaves (head) to the ring it ends in, and how it ends
     const [a, b] = w.pts, d = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (!big && d < head + 5) return;                              // (a ball that hardly moves: no line, only clutter by the ghost)
@@ -267,20 +270,47 @@ export function drawPoolAim(g, mini, pos, shot, p) {
     if (ends) ring(b, r, w.end === 'pocket' ? [4, 4] : null);
     else if (w.end === 'stop' && to > head) line([[b[0] - uy * 1.6, b[1] + ux * 1.6], [b[0] + uy * 1.6, b[1] - ux * 1.6]], null, lw);   // as far as it rolls: a bar across the line
   };
-  const G = poolGuide(pos, shot.aim, shot.power, tune(mini).vMax, S);
+  const G = poolGuide(pos, shot.aim, shot.power < POOL_MIN ? 1 : shot.power, tune(mini).vMax, S);
   if (G.on) way(G.on, R, [0.1, 6], 2.2);
   if (G.ball) way(G.ball, R + 0.8, null, 2.5);
   way(G.cue, R + 1.2, [6, 6], 2.5, true);
   drawCue(g, from, shot.aim, 0.9 + shot.power * POOLV.pull, 1, P);
-  // the power: a meter beside the table where there is room, else lying in the right rail between its top two pockets (never over the cloth)
-  const M = g.M || POOL_RAIL, right = X(S.w + M), room = g.W - right, rail = M * k;
-  const mw = room >= 26 ? 14 : Math.max(8, Math.min(14, rail - 5)), top = Y(S.pockets[1][2] + 3), bot = Y(S.h / 2 - S.pockets[3][2] - 3);
-  const mh = Math.min(bot - top, 190), mx = room >= 26 ? right + (room - mw) / 2 : X(S.w + M / 2) - mw / 2 + 0.6 * k, my = top + (bot - top - mh) / 2;
-  rr(c, mx, my, mw, mh, mw / 2); outlined(c, P.paper, P.ink, 2.5);
-  const fill = (mh - 6) * shot.power;
-  if (fill > 2) { rr(c, mx + 3, my + mh - 3 - fill, mw - 6, fill, Math.min(4, (mw - 6) / 2)); c.fillStyle = P[p] || P.green; c.fill(); }   // (the power in the shooter's color, as every meter of a move is)
+  if (shot.turn) drawTurn(g, from, shot.aim, P);
+  c.restore();
+  if (shot.bar !== false) drawPower(g, shot.power, P, P[p] || P.green);
+}
+// The arrows by the cue before it has been turned: a short arc across it, a head at each end.
+function drawTurn(g, from, aim, P) {
+  const c = g.c, r = POOLV.turn * g.k, mid = aim + Math.PI / 2, X = g.X(from[0]), Y = g.Y(from[1]), h = 2.6 * g.k;
+  for (const side of [-1, 1]) {
+    const a0 = mid + side * 0.09, a1 = mid + side * POOLV.turnHalf, x = X + Math.cos(a1) * r, y = Y + Math.sin(a1) * r, t = a1 + side * Math.PI / 2;
+    for (const [col, lw] of [[P.ink, 6.5], [P.paper, 3]]) {
+      c.strokeStyle = col; c.lineWidth = lw; c.lineJoin = 'round';
+      c.beginPath(); c.arc(X, Y, r, a0, a1, side < 0); c.stroke();
+      c.beginPath(); c.moveTo(x - Math.cos(t - 0.75) * h, y - Math.sin(t - 0.75) * h); c.lineTo(x, y); c.lineTo(x - Math.cos(t + 0.75) * h, y - Math.sin(t + 0.75) * h); c.stroke();
+    }
+  }
+}
+// The power bar's place in the strip kept beside the table (ui/physics.js physDrawNow, g.bar its middle): its left edge,
+// top and height, and the power a finger at height y on the canvas sets, from its foot (none) to its top (all of it).
+export const POOL_STRIP = 54, POOL_MIN = 0.05;   // the strip's width (px), always kept so the table never moves; the least power that is a shot
+export function poolBar(g) {
+  const h = Math.min(POOLV.barMax, g.H - 2 * POOLV.barPad), y = (g.H - h) / 2, lo = y + h - POOLV.knob - 4, hi = y + POOLV.knob + 4;
+  return { x: g.bar - POOLV.bar / 2, y, w: POOLV.bar, h, lo, hi, at: v => lo + (hi - lo) * v, power: q => Math.max(0, Math.min(1, (lo - q) / (lo - hi))) };
+}
+function drawPower(g, power, P, color) {
+  if (!Number.isFinite(g.bar)) return;
+  const c = g.c, b = poolBar(g), at = b.at(power), k = POOLV.knob, kw = b.w + 12;
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  rr(c, b.x, b.y, b.w, b.h, b.w / 2); outlined(c, P.paper, P.ink, 3);
+  if (power > 0) { c.save(); rr(c, b.x + 1.5, b.y + 1.5, b.w - 3, b.h - 3, b.w / 2 - 1.5); c.clip(); c.fillStyle = color; c.fillRect(b.x, at, b.w, b.y + b.h - at); c.restore(); }   // (the shooter's color, as every meter of a move is)
   c.strokeStyle = P.ink; c.lineWidth = 1.5;
-  for (const q of [0.25, 0.5, 0.75]) { c.beginPath(); c.moveTo(mx + 2, my + mh - 3 - (mh - 6) * q); c.lineTo(mx + mw * 0.45, my + mh - 3 - (mh - 6) * q); c.stroke(); }
+  for (const q of [0.25, 0.5, 0.75]) { const y = b.at(q); c.beginPath(); c.moveTo(b.x + 5, y); c.lineTo(b.x + b.w - 5, y); c.stroke(); }
+  c.fillStyle = P.ink; rr(c, g.bar - kw / 2 + 2, at - k + 3, kw, 2 * k, 7); c.fill();   // the grip, over its hard shadow, with an arrow up and an arrow down
+  rr(c, g.bar - kw / 2, at - k, kw, 2 * k, 7); outlined(c, P.paper, P.ink, 3);
+  c.lineWidth = 2.5; c.beginPath();
+  for (const s of [-1, 1]) { c.moveTo(g.bar - 6, at + s * 3); c.lineTo(g.bar, at + s * 8); c.lineTo(g.bar + 6, at + s * 3); }
+  c.stroke();
   c.restore();
 }
 // The miniature: the table as it stands (the pockets and the balls left, each in its side's color, no numbers on them)

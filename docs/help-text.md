@@ -976,10 +976,10 @@ Walkthrough 3: Reach the target first to win.
 
 ## Pool [pool]
 Category: More skill
-Play: Drag to aim and shoot.{goAgain} Sink the white and a ball comes back for you: one of your sunk balls, or a new one if none is sunk.
+Play: Drag the cue to aim. Then drag the power bar up or down and let go to shoot. Slide it back to the bottom to cancel.{goAgain} Sink the white and a ball comes back for you: one of your sunk balls, or a new one if none is sunk.
 Win: Sink all your balls on the table first. Sink the black ball and you lose. If both last balls go in on the same shot, it's a draw.
-Lineup card: Drag to aim and shoot. Sink all your balls first, and never the black.
-Walkthrough 1: Pull back from the white ball, then let go to shoot.
+Lineup card: Aim the cue, set the power and shoot. Sink all your balls first, and never the black.
+Walkthrough 1: Turn the cue to aim, then slide the power bar and let go.
 Walkthrough 2: Sink the balls with your mark.
 Walkthrough 3: Sink all of yours first to win.
 

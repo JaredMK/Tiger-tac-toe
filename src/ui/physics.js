@@ -23,9 +23,11 @@ import { render } from './render.js';
 import { repNote, repOn } from './replay.js';
 import { runCanvas, runColors } from './runner.js';
 
-// Mini Golf, Pool and Bowling: the physics games. The table is drawn on a canvas. In Golf and Pool a shot
+// Mini Golf, Pool and Bowling: the physics games. The table is drawn on a canvas. In Golf a shot
 // is a drag back from anywhere on the table (a slingshot: pull away from where the ball should go, further
-// for more power; the aim line and the power meter show it), let go to shoot. In Bowling it is a flick up
+// for more power; the aim line and the power meter show it), let go to shoot. In Pool it is two
+// drags (December 2026): the cue is turned round the white from anywhere on the table, then the power bar beside it is
+// dragged up or down and let go to shoot. In Bowling it is a flick up
 // the lane (bowling/view.js: its angle the aim, its speed the power; the lane drawn in perspective by
 // its own drawBowl). The shot plays out in physics.js
 // (Matter.js) wherever the move is made (this phone in a local match, the server in Find Match); the
@@ -158,8 +160,8 @@ function physDrawNow(cv, now) {
   const dr = physDraft && physDraft.sq === state.zoom && !ph ? physDraft : physRep && physRep.sq === state.zoom && !ph ? physRep : null;
   const { c, W, H } = runCanvas(cv);
   if (W < 2 || H < 2) return false;
-  const S = PHYS_S(mini.type), M = mini.type === 'pool' ? viewOf('pool').POOL_RAIL : mini.type === 'golf' ? viewOf('golf').GOLF_KERB : 0, k = Math.min(W / (S.w + 2 * M), H / (S.h + 2 * M)), ox = (W - S.w * k) / 2, oy = (H - S.h * k) / 2;   // the pool table keeps a rail of one width all round, the golf course its kerb
-  const g = { c, W, H, k, M, X: x => ox + x * k, Y: y => oy + y * k };
+  const S = PHYS_S(mini.type), M = mini.type === 'pool' ? viewOf('pool').POOL_RAIL : mini.type === 'golf' ? viewOf('golf').GOLF_KERB : 0, strip = mini.type === 'pool' ? viewOf('pool').POOL_STRIP : 0, k = Math.min((W - strip) / (S.w + 2 * M), H / (S.h + 2 * M)), ox = (W - strip - S.w * k) / 2, oy = (H - S.h * k) / 2;   // the pool table keeps a rail of one width all round, the golf course its kerb; Pool's power bar has a strip of its own beside the table
+  const g = { c, W, H, k, M, X: x => ox + x * k, Y: y => oy + y * k, bar: ox + (S.w + M) * k + strip / 2 };
   const el = ph && at != null ? (now - at) / 1000 : null;
   const pop = mini.type === 'pool' && fph && ph.back && fr && fr.done ? poolPop(ph, el) : null;   // a scratch: the white back and a ball for the shooter popping onto the table once the shot is over
   if (pop) { if (ph.cue) pos.cue = ph.cue; pos[ph.back] = pop.s > 0 ? ph.at : null; }
@@ -168,7 +170,12 @@ function physDrawNow(cv, now) {
   let golfBusy = false;                                            // (Mini Golf: a holed ball's drop and its sparks, a post's pop, the putter's stroke: frames wanted past the recording's last)
   if (mini.type === 'golf') golfBusy = viewOf('golf').drawGolf(g, mini, pos, ph && el != null ? { ph, el } : null, { ring: !ph && !dr && !f && !d && !sq.owner && !state.winner && !(state.sc && mini.aim) ? state.turn : null }); else if (mini.type === 'pool') poolBusy = viewOf('pool').drawPool(g, mini, pos, pop ? { id: ph.back, s: pop.s, cue: !!ph.scratch } : null, ph && el != null ? { ph, el } : null); else bowlMore = drawBowl(g, mini, pos, { ph: fr ? ph : null, el: fr ? el : null, flash: !!fph, settled: !fph || !!(fr && fr.done), by: ph ? (fph ? f.by : pd.p) : state.turn, now });   // (Bowling: its lane in perspective, the roll's box filled in once the pins have settled; true while its sweep or a replayed flick's streak still moves)
   if (pop && pop.label > 0) poolPopLabel(g, ph, pop.label);
-  if (dr) drawAim(g, mini, pos, dr);
+  const cue = mini.type === 'pool' && !ph && !f && !d && !repOn(state.zoom) && pos.cue && cv.parentNode.dataset.live ? poolAimOf(mini) : null;   // (Pool: this phone's shot to line up, the cue lying where it was last turned to)
+  if (cue) {
+    const r = cv.getBoundingClientRect(), bar = viewOf('pool').poolBar(g);
+    poolAt = { ball: [r.left + g.X(pos.cue[0]), r.top + g.Y(pos.cue[1])], k, edge: r.left + g.X(S.w + M), power: y => bar.power(y - r.top), grip: v => [r.left + g.bar, r.top + bar.at(v)] };
+    viewOf('pool').drawPoolAim(g, mini, pos, { aim: cue.aim, power: dr && dr.bar ? dr.power : 0, bar: cue.set, turn: !cue.set && !dr }, state.turn);
+  } else if (dr) drawAim(g, mini, pos, dr);
   else if (mini.type === 'golf' && mini.aim && state.sc && !ph) for (const p of Object.keys(mini.aim)) if (pos[p]) drawLocked(g, pos[p], mini.aim[p]);   // Super Chaos: a shot locked in, waiting for the round's end
   return !!(dr || bowlMore || (fr && !fr.done) || (pop && !pop.done) || poolBusy || golfBusy);
 }
@@ -217,26 +224,50 @@ export function physSkull(g, x, y, r) {                                 // the b
 // The shot being lined up (Pool's cue or Mini Golf's putter drawn back with the pull, the sight line the other way,
 // the power meter at the side: each game's own drawing), or the ring that says letting go here plays nothing.
 function drawAim(g, mini, pos, dr) {
-  const c = g.c, S = PHYS_S(mini.type), from = physFrom(mini, dr.p, pos);
+  const c = g.c, from = physFrom(mini, dr.p, pos);
   if (!from) return;
   const shot = dr.shot ? Object.assign({ px: dr.shot.power * PHYS_PULL * g.H }, mini.type === 'pool' || mini.type === 'golf' ? physRepNow(dr) : dr.shot) : physPull(dr);   // (a replay: the shot as the other side had it lined up; Pool's and Mini Golf's glides from each reading to the next)
-  if (mini.type === 'pool') dr.cancel = Math.max(16, S.ballR * g.k * 1.9);   // (Pool: back at the ball is on the ball, at the size it is drawn)
   const X = g.X(from[0]), Y = g.Y(from[1]);
   if (dr.scene) { const r = c.canvas.getBoundingClientRect(); dr.ball = [r.left + X, r.top + Y]; }   // (where the ball is on the screen: a pull back to it is no shot)
   if (dr.scene && physCancel(dr, shot)) {                          // back at the ball, or hardly pulled: let go here and nothing is played (a ring says so)
     const P = runColors();
-    c.save(); c.beginPath(); c.arc(X, Y, dr.cancel || PHYS_CANCEL_PX, 0, Math.PI * 2);
+    c.save(); c.beginPath(); c.arc(X, Y, PHYS_CANCEL_PX, 0, Math.PI * 2);
     c.lineWidth = 5; c.strokeStyle = P.ink; c.stroke();              // (paper dashes on an ink ring: it reads on any cloth)
     c.setLineDash([4, 4]); c.lineWidth = 2.5; c.strokeStyle = P.paper; c.stroke(); c.restore();
     return;
   }
-  if (mini.type === 'pool') { viewOf('pool').drawPoolAim(g, mini, pos, shot, dr.p); return; }   // Pool: the cue, the guides (where the balls will go), the meter (games/pool/view.js)
+  if (mini.type === 'pool') { viewOf('pool').drawPoolAim(g, mini, pos, shot, dr.p); return; }   // Pool: the cue, the guides (where the balls will go), the power bar (games/pool/view.js); here someone else's, in a replay
   viewOf('golf').drawGolfAim(g, mini, pos, shot, dr.p);                           // Mini Golf: the putter, a short aim arrow, the power bar (games/golf/view.js)
 }
 // A pull let go back at the ball (within PHYS_CANCEL_PX of it on the screen) or hardly pulled at all: no shot.
 const PHYS_CANCEL_PX = 30, PHYS_CANCEL_POWER = 0.05;
 function physCancel(dr, shot) {
-  return shot.power < PHYS_CANCEL_POWER || (!!dr.ball && Math.hypot(dr.x - dr.ball[0], dr.y - dr.ball[1]) < (dr.cancel || PHYS_CANCEL_PX));
+  return shot.power < PHYS_CANCEL_POWER || (!!dr.ball && Math.hypot(dr.x - dr.ball[0], dr.y - dr.ball[1]) < PHYS_CANCEL_PX);
+}
+// Pool's shot being lined up on this phone: the way the cue points and whether it has been turned yet (set: the power bar
+// is out), kept through a visit to the board until the shot is played. It starts pointing up the table, or at its middle
+// from the far half. poolAt: where the white, the strip beside the table and the bar are on the screen, as last drawn.
+let poolCue = null, poolAt = null;
+export const poolLook = () => ({ cue: poolCue, at: poolAt });   // (the walkthrough's film and the browser checks look)
+const POOL_TAP_PX = 6;                                         // a press on the power bar that goes no further than this is a tap, never a shot
+function poolAimOf(mini) {
+  const key = [state.zoom, state.turn, mini.balls.cue, POOLG.order.map(id => mini.balls[id])].join('|');
+  if (!poolCue || poolCue.key !== key) {
+    const S = PHYS_S('pool'), [x, y] = mini.balls.cue;
+    poolCue = { key, aim: y > S.h * 0.6 ? 0 : Math.atan2(S.w / 2 - x, y - S.h / 2) || 0, set: false };
+  }
+  return poolCue;
+}
+// The finger moved: on the bar, the power it stands at; anywhere else, the cue turned about the white by as much as the
+// finger has gone round it (so it follows from wherever it was taken, and never jumps; too near the ball it waits).
+export function poolDrag(dr, x, y, at = poolAt, cue = poolCue) {
+  dr.x = x; dr.y = y; dr.far = Math.max(dr.far || 0, Math.hypot(x - dr.x0, y - dr.y0));
+  if (dr.bar) { dr.power = dr.far > POOL_TAP_PX ? at.power(y) : 0; return; }
+  const dx = x - at.ball[0], dy = y - at.ball[1];
+  if (Math.hypot(dx, dy) < 14) { dr.ang = null; return; }
+  const a = Math.atan2(dy, dx);
+  if (dr.ang != null) { let da = a - dr.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; cue.aim = Math.atan2(Math.sin(cue.aim + da), Math.cos(cue.aim + da)); }
+  dr.ang = a;
 }
 function physFrom(mini, p, pos) { return mini.type === 'golf' ? pos[p] : mini.type === 'pool' ? pos.cue : pos.ball || PHYSICS.lib.BOWL.start; }
 // The pull as a shot: the aim away from the finger (0 straight up the table), the power from the length.
@@ -293,6 +324,8 @@ function physRepNow(dr) {
 }
 const physReplaySynth = m => (m && typeof m === 'object' && Number.isFinite(m.aim) ? [0.2, 0.5, 0.8].map((k, i) => [i * 280, 'drag', `a=${m.aim},p=${(m.power * k).toFixed(3)}`]).concat([[900, 'aim', `a=${m.aim},p=${m.power}`]]) : null);
 export const physReplay = { input: physReplayInput, synth: physReplaySynth };
+const poolReplaySynth = m => (m && typeof m === 'object' && Number.isFinite(m.aim) ? [[0, 'drag', `a=${(m.aim - 0.3).toFixed(3)},p=0`], [230, 'drag', `a=${m.aim},p=0`], [480, 'drag', `a=${m.aim},p=${(m.power * 0.5).toFixed(3)}`], [690, 'drag', `a=${m.aim},p=${m.power}`], [900, 'aim', `a=${m.aim},p=${m.power}`]] : null);   // Pool: the cue turned, then the power
+export const poolReplay = { input: physReplayInput, synth: poolReplaySynth };
 // The recording's own sounds (the balls meeting, a cushion, a bumper, a pin, a pocket...), at their moments.
 export function physEventSounds(ph, add, type) {
   if (!ph || !ph.rec || REDUCED) return;
@@ -444,6 +477,21 @@ function physJoined(f) {
   if (fx.move.end < j.end - 1) { joined = null; SND.cut(j.tag); j.timers.forEach(clearTimeout); if (j.moment) j.moment(); }
 }
 
+// Pool's finger let go: off the table, the cue stays as it was turned and the power bar comes out; off the bar, the shot,
+// or none when it was slid back to nothing.
+function poolUp(dr, e) {
+  poolDrag(dr, e.clientX, e.clientY);
+  physDraft = null;
+  try { dr.scene.releasePointerCapture(e.pointerId); } catch (err) { /* released already */ }
+  const cue = poolCue;
+  if (!cue || dr.sq !== state.zoom) { physPaint(); return; }
+  if (!dr.bar) { cue.set = true; physPaint(); return; }
+  if (dr.power < viewOf('pool').POOL_MIN || blocked() || state.flash || state.done) { physPaint(); return; }
+  const m = physShot({ aim: cue.aim, power: dr.power });
+  repNote('aim', `a=${m.aim},p=${m.power}`);
+  attemptMove(m);
+}
+
 let swallowAt = -1e9;
 // Its listeners: main.js calls this once, in the page's original order of listeners.
 export function init() {
@@ -453,18 +501,21 @@ export function init() {
     if (!scene || !scene.dataset.live || scene.classList.contains('bowling') || physDraft || blocked() || state.flash || state.done || physPend) return;
     e.preventDefault(); ownPress();
     physDraft = { sq: state.zoom, p: state.turn, pointer: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, scene };
+    if (scene.classList.contains('pool')) { if (!poolCue || !poolAt) { physDraft = null; return; } physDraft.bar = poolCue.set && e.clientX > poolAt.edge; poolDrag(physDraft, e.clientX, e.clientY); }   // (Pool: the strip beside the table is the power once the cue has been turned)
     try { scene.setPointerCapture(e.pointerId); } catch (err) { /* no capture: the move and up still reach the page */ }
     physPaint();
   });
   app.addEventListener('pointermove', e => {
     const dr = physDraft;
     if (!dr || dr.pointer !== e.pointerId) return;
+    if (dr.scene.classList.contains('pool')) { poolDrag(dr, e.clientX, e.clientY); return; }   // (a replay of it is made from the move: poolReplay)
     dr.x = e.clientX; dr.y = e.clientY;
     if (!dr.noted || performance.now() - dr.noted > 150) { const s = physPull(dr); dr.noted = performance.now(); repNote('drag', `a=${s.aim.toFixed(3)},p=${s.power.toFixed(3)}`); }   // the pull as it grows, for the other side's replay
   });
   app.addEventListener('pointerup', e => {
     const dr = physDraft;
     if (!dr || dr.pointer !== e.pointerId) return;
+    if (dr.scene.classList.contains('pool')) { poolUp(dr, e); return; }
     dr.x = e.clientX; dr.y = e.clientY;
     const shot = physPull(dr);
     physDraft = null;

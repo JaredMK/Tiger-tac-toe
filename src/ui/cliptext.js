@@ -94,7 +94,7 @@ export const CLIP_TEXT = {
   plinko: ['Tap an open slot to drop your chip.', 'Hit the gold peg for bonus points.', 'Reach the target score first to win.'],
   poker: ['Tap Deal.', 'Tap cards you don\'t want, then Draw. Better hands score more.', 'Reach the target first to win.'],
   pong: ['Swipe up at a cup to throw the ball.', 'They throw at your cups too.', 'Sink all their cups first to win.'],
-  pool: ['Pull back from the white ball, then let go to shoot.', 'Sink the balls with your mark.', 'Sink all of yours first to win.'],
+  pool: ['Turn the cue to aim, then slide the power bar and let go.', 'Sink the balls with your mark.', 'Sink all of yours first to win.'],
   proll: ['Pick a number.', 'It rolls before a 7? You score its points.', 'A 7 comes first? You get nothing.', 'Reach the target first to win.'],
   psoccer: ['Pull back on one of your discs, like a slingshot.', 'Let go to flick it at the ball.', 'Knock the ball into the goal at the top to win.'],
   pusher: ['Tap to drop your coins.', 'They push others over the edge. Yours score for you.', 'Reach the target first to win.'],

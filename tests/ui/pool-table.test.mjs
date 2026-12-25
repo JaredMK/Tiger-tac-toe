@@ -33,7 +33,7 @@ function ctx() {
   });
   return { c, calls, arcs };
 }
-const G = () => { const x = ctx(), k = 3; return Object.assign(x, { g: { c: x.c, W: 360, H: 582, k, M: V.POOL_RAIL, X: v => 10 + v * k, Y: v => 21 + v * k } }); };
+const G = () => { const x = ctx(), k = 3; return Object.assign(x, { g: { c: x.c, W: 360, H: 582, k, M: V.POOL_RAIL, X: v => 10 + v * k, Y: v => 21 + v * k, bar: 345 } }); };
 const flashOf = (mini, p, shot) => { const r = E.applyMove(mini, p, shot, E.makeRng('pt')); assert.equal(r.ok, true); const f = { type: 'pool', by: p, kind: r.outcome === 'win' ? 'claim' : 'move' }; E.rulesOf('pool').moveFlash(shot, p, null, null, mini, f); return f; };
 
 test('Pool: a ball pocketed drops into its hole after the recording lets it go; the cue strokes as the shot starts; then nothing more is wanted', () => {
@@ -94,3 +94,22 @@ test('Pool: each sound from its event, once: the cue as the shot starts, the bal
   assert.deepEqual(H.movePlan(Object.assign({}, f1, { winner: null }), s1).map(x => x[0]), ['tap', 'medium'], 'a ball down: the tap, then the result\'s buzz');
 });
 const await_haptics = await import('../../src/ui/haptics.js');
+
+test('Pool: the angle and the power are two drags: the finger turns the cue about the white, the bar beside the table sets the power, a tap there sets none', () => {
+  const at = { ball: [200, 300], power: y => Math.max(0, Math.min(1, (500 - y) / 200)) }, cue = { aim: 0, set: false };
+  const go = (dr, ...pts) => { for (const [x, y] of pts) U.poolDrag(dr, x, y, at, cue); return dr; };
+  go({ x0: 200, y0: 400 }, [200, 400]); assert.equal(cue.aim, 0, 'taken, not turned');
+  go({ x0: 200, y0: 400 }, [200, 400], [100, 300]); assert.ok(Math.abs(cue.aim - Math.PI / 2) < 1e-9, 'the butt round to the left: the shot to the right');
+  cue.aim = 0.5; go({ x0: 200, y0: 200 }, [200, 200], [200, 305], [200, 200]); assert.ok(Math.abs(cue.aim - 0.5) < 1e-9, 'no jump when the finger crosses the white');
+  cue.aim = 3; go({ x0: 200, y0: 400 }, [200, 400], [100, 300]); assert.ok(Math.abs(cue.aim) <= Math.PI && P && E.physShot ? E.physShot({ aim: cue.aim, power: 1 }) : true, 'always an aim a shot can have');
+  const was = cue.aim, b = { bar: true, x0: 380, y0: 500 };
+  go(b, [380, 497]); assert.equal(b.power, 0, 'a tap on the bar');
+  go(b, [380, 400]); assert.equal(b.power, 0.5); go(b, [380, 340]); assert.equal(b.power, 0.8); go(b, [380, 500]); assert.equal(b.power, 0, 'slid back: no shot');
+  assert.equal(cue.aim, was, 'the power never turns the cue');
+});
+
+test('Pool: a replayed shot turns the cue first, then sets the power, and ends on the very shot', () => {
+  const steps = V.replay.synth({ aim: 0.4, power: 0.8 }).map(([t, act, v]) => [t, act, ...v.match(/-?[\d.]+/g).map(Number)]);
+  assert.ok(steps[0][2] !== 0.4 && steps[0][3] === 0); assert.deepEqual(steps[1].slice(2), [0.4, 0]);
+  assert.deepEqual(steps.at(-1).slice(1), ['aim', 0.4, 0.8]);
+});
