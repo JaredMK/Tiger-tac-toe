@@ -19,7 +19,7 @@ const withTune = (t, fn) => { E.setTune('gems', Object.assign({}, OFF, t)); try 
 
 test('gems: Admin only, brain; a 7x7 board of six kinds, 32 to win, nothing hidden', () => {
   assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder], ['admin', 'brain', '1.30.0', false]);
-  assert.deepEqual(E.gameFields('gems').map(f => f.k), ['again', 'againAt', 'target', 'even', 'size', 'kinds', 'aiEasy', 'aiNormal', 'aiHard']);
+  assert.deepEqual(E.gameFields('gems').map(f => f.k), ['moves', 'again', 'againAt', 'target', 'even', 'size', 'kinds', 'aiEasy', 'aiNormal', 'aiHard']);
   E.setTune('gems', null); const m = E.newMini('gems', E.makeRng('a')); E.setTune('gems', OFF);
   assert.deepEqual([m.n, m.kinds, m.b.length, m.pts, m.last, m.tune], [7, 6, 49, { X: 0, O: 0 }, null, undefined]);
   assert.equal(R.gemsCfg(m).even, true, 'Equal turns on by default');
@@ -263,4 +263,36 @@ test('gems: a board in play always has a swap to make: thousands of moves at eve
   for (let k = 0; k < 40; k++) { const g = R.gemsShuffle(dead, n, 3, E.makeRng('dead' + k)); assert.ok(sound(g, n)); boards++; }
   assert.ok(boards > 5000, `boards checked: ${boards}`);
   console.log(`  ${boards} boards checked, ${shuffles} shuffles in play`);
+});
+
+test('gems: Swaps per turn: a turn holds that many; the points add up; a turn run out part way ends with what it has', () => {
+  assert.equal(E.gameFields('gems').find(f => f.k === 'moves').def, 1);
+  assert.equal(M.explainVars({ moves: 1 }).movesText, ''); assert.equal(M.explainVars({ moves: 3 }).movesText, ' You get 3 swaps per turn.');
+  withTune({ moves: 3, target: 80 }, () => {
+    const rng = E.makeRng('mv'), m = E.newMini('gems', rng), go = p => E.applyMove(m, p, E.randomLegalMove(m, p, rng), rng);
+    assert.equal(R.timeoutClose(m, 'X'), null, 'nothing begun: a missed turn');
+    assert.equal(E.applyMove(m, 'X', 'end', rng).ok, false);
+    assert.deepEqual([go('X'), go('X'), go('X')].map(r => !!r.again), [true, true, false]);
+    assert.deepEqual([m.turns.X, m.go, R.gemsLeft(m, 'X')], [1, null, 3]);
+    assert.ok(go('O').again); assert.equal(R.gemsLeft(m, 'O'), 2); assert.equal(R.gemsLeft(E.publicMini(m, 'O'), 'O'), 2);
+    assert.equal(R.timeoutClose(m, 'O'), 'end');
+    const pts = m.pts.O, r = E.applyMove(m, 'O', 'end', rng); assert.deepEqual([r.outcome, !!r.again, m.pts.O, m.go], ['continue', false, pts, null]);
+    assert.ok(go('O').again); assert.deepEqual([m.turns.O, R.gemsLeft(m, 'O')], [2, 2], 'the next turn is a whole one');
+  });
+  withTune({ moves: 2, again: 'on', againAt: 4 }, () => {          // a go-again gives the swap back
+    for (let g = 0; g < 30; g++) { const rng = E.makeRng('mg' + g), m = E.newMini('gems', rng), r = E.applyMove(m, 'X', E.randomLegalMove(m, 'X', rng), rng); assert.equal(R.gemsLeft(m, 'X'), r.outcome === 'win' ? 2 : m.last.n >= 4 ? 2 : 1); }
+  });
+});
+test('gems: Swaps per turn with Equal turns: the leader plays the turn out, the answer is a whole turn; a timed-out turn settles', () => {
+  withTune({ even: 'on', moves: 2, target: 20 }, () => {
+    const at = (X, O, k) => { const rng = E.makeRng('me' + k), m = E.newMini('gems', rng); m.pts = { X, O }; return [m, p => E.applyMove(m, p, E.randomLegalMove(m, p, rng), rng), rng]; };
+    let [m, go, rng] = at(19, 0, 1), r = go('X');
+    assert.ok(m.pts.X >= 20 && r.again && !m.final, 'the target reached with a swap left: still the turn');
+    r = go('X'); assert.deepEqual([r.note, m.final], ['reached', { by: 'X', pts: m.pts.X }]);
+    m.final.pts = 60; m.pts.X = 60;
+    assert.ok(go('O').again); r = go('O'); assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'X', 'held']);
+    [m, go, rng] = at(19, 0, 2); go('X'); r = E.applyMove(m, 'X', R.timeoutClose(m, 'X'), rng); assert.deepEqual([r.outcome, r.note, m.final.by], ['continue', 'reached', 'X']);
+    m.final.pts = 60; m.pts.X = 60; go('O'); r = E.applyMove(m, 'O', R.timeoutClose(m, 'O'), rng); assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'X', 'held']);
+    [m, go] = at(19, 0, 3); m.turns = { X: 0, O: 1 }; r = go('X'); assert.deepEqual([r.outcome, r.note], ['win', 'won'], 'the second to move wins at once');
+  });
 });

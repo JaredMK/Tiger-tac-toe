@@ -1,4 +1,4 @@
-// Squad Up and Beam Down: what the two share. Both are played on spots that each count for the one, two or three
+// Squad Up's counting (Beam Down shared it until December 2026). It is played on spots that each count for the one, two or three
 // areas they touch (`spots[i].r`), a placement putting some number of the mover's troops on a free spot; an area is held
 // by whoever has more troops counting there. A square's record: `own` a character a spot ('.', 'X' or 'O'), `num` the troops
 // on each, `total` the placements the square lasts.

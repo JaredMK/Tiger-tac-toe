@@ -20,8 +20,17 @@ export const RKT = { pre: 240, lift: 260, hold: 380, win: 500 };   // ms: the wi
 const r2 = v => Math.round(v * 100) / 100 + 0;
 export function rkCfg(mini) {
   const t = tune(mini), num = (v, d, lo, hi) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
-  return { goal: Math.round(num(t.goal, 2, 2, 4)), stones: Math.round(num(t.stones, 5, 3, 8)), maxTurns: Math.round(num(t.maxTurns, 12, 4, 30)), ringR: num(t.ringR, 18, 14, 30), rs: num(t.stoneR, 5.5, 4, 7), friction: num(t.friction, 100, 50, 200), power: num(t.power, 100, 60, 140), t };
+  return { goal: Math.round(num(t.goal, 2, 2, 4)), stones: Math.round(num(t.stones, 5, 3, 8)), maxTurns: Math.round(num(t.maxTurns, 12, 4, 30)), ringR: num(t.ringR, 18, 14, 30), rs: num(t.stoneR, 5.5, 4, 7), friction: num(t.friction, 100, 50, 200), power: num(t.power, 100, 60, 140), t,
+    controls: t.controls === 'pull' ? 'pull' : 'taps', tapMs: [num(t.spotMs, 1700, 600, 4000), num(t.aimMs, 1900, 600, 4000), num(t.powMs, 1500, 600, 4000)] };
 }
+// The three-tap throw (the view's alone: the move stays { x, a, p }, so the server, the replays and the computer are as
+// they were). Three things sweep to and fro in real time, each stopped by a tap: the stone along the starting line
+// (left to right), then the aim (from RKTAP.a1, up the left, to RKTAP.a0, up the right), then the power (RKTAP.p0 to
+// p1). rkWave is where a sweep stands (0 to 1) `ms` after it began, `per` its time there and back; rkTapVal the value
+// stop k (0 the place, 1 the aim, 2 the power) makes there.
+export const RKTAP = { a0: 550, a1: 1250, p0: 30, p1: 100, show: 55 };
+export function rkWave(ms, per) { const f = ((ms / Math.max(1, per)) % 1 + 1) % 1; return f < 0.5 ? 2 * f : 2 - 2 * f; }
+export const rkTapVal = (k, u) => (k === 0 ? Math.round(RK.x0 + u * (RK.x1 - RK.x0)) : k === 1 ? Math.round(RKTAP.a1 - u * (RKTAP.a1 - RKTAP.a0)) : Math.round(RKTAP.p0 + u * (RKTAP.p1 - RKTAP.p0)));
 // Sine and cosine by arithmetic alone (Pool Soccer's): the angle brought within a quarter turn, then the series.
 export const dsin = a0 => {
   const TAU = 6.283185307179586, PI = 3.141592653589793;

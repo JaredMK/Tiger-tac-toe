@@ -103,12 +103,12 @@ Walkthrough 4: Reach the top barrel first to win.
 
 ## Beam Down [beams]
 Category: More luck
-Play: Pick a landing pad, then the wheel spins for how many of your aliens land there. They count for every ring the pad is inside. The wheel starts with just a 1 and gains a number {growText}, up to {wheel}. Whoever has the most aliens in a ring holds it, and it locks once nobody can win it back.
-Win: Lock more than half of the rings, or hold the most after {total} spins. Tied on rings? More aliens wins.
-Lineup card: Pick a landing pad where the rings overlap, then spin the wheel for how many aliens you get. Hold the most rings.
-Walkthrough 1: Tap a landing pad, then see how many aliens land.
-Walkthrough 2: They count in every ring around that pad.
-Walkthrough 3: Lock more than half of the rings to win.
+Play: Pick a landing pad, then spin the wheel to see how many of your aliens land. Where two planets overlap, they count on both. Land {need} aliens on a planet to win it.
+Win: Win 3 of the 5 planets. If the pads run out, whoever has more planets wins.
+Lineup card: Pick a landing pad, then spin for how many aliens land. Get 4 on a planet to win it. Win 3 planets.
+Walkthrough 1: Tap a landing pad. The wheel says how many of your aliens land.
+Walkthrough 2: Where two planets overlap, they count on both.
+Walkthrough 3: Fill your row of dots to win a planet. Win three planets.
 
 ## Bin Shot [toss]
 Category: More skill
@@ -195,6 +195,15 @@ Lineup card: Spin and move 1, 2 or 3 spaces. Land on your opponent to send them 
 Walkthrough 1: Tap Spin to move your piece.
 Walkthrough 2: Land on the other player to send them back.
 Walkthrough 3: Reach the finish first to win.
+
+## Bunch Pop [bunch]
+Category: More brain
+Play: Tap a block. It pops with every block of the same color touching it, and you get a point for each one. The blocks above fall and new ones drop in.{movesText}
+Win: First to {target} points.{evenText}
+Lineup card: Tap a bunch of same-colored blocks to pop them. Every block is a point. Reach the target first.
+Walkthrough 1: Tap a block. Touching blocks of the same color pop with it.
+Walkthrough 2: Each block is a point. A bigger bunch is worth more.
+Walkthrough 3: Reach the target first to win.
 
 ## Candy Race [candy]
 Category: More luck
@@ -291,7 +300,7 @@ Walkthrough 3: Hold enough circles, or take them all, to win.
 
 ## Croc Bite [crocbite]
 Category: More skill
-Play: A croc opens its jaws for a moment, then snaps them shut. Guess how many degrees wide they were. The closer you are, the more points: within {b1}° scores {p1}, within {b2}° {p2}, within {b3}° {p3}.
+Play: A croc opens its jaws for a moment, then snaps them shut. Guess how many degrees wide they were. The closer you are, the more points: exactly right scores {pExact}, within {bNear}° {pNear}, within {b1}° {p1}, within {b2}° {p2}, within {b3}° {p3}.
 Win: First to {goal} points.{evenText}
 Lineup card: A croc opens wide for a moment. Guess the angle of its bite in degrees. Closest scores most.
 Walkthrough 1: Tap Open wide and watch the jaws.
@@ -372,9 +381,9 @@ Walkthrough 3: Get out of the bottom floor first to win.
 Category: More brain
 Play: Look at the street photo and drop a pin on the map where you think it was taken. Tap the photo to see it bigger, pinch the map to zoom.{playText}
 Win: {winText}
-Lineup card: A street photo from somewhere on Earth. Drop a pin on the map and land close enough to win.
-Walkthrough 1: Look at the photo. Where was it taken?
-Walkthrough 2: Tap the map to drop your pin, then tap Guess.
+Lineup card: A new street photo every guess. Drop a pin where you think it was taken. Land close enough to win.
+Walkthrough 1: Tap the map where you think the photo was taken. Tap Guess.
+Walkthrough 2: See where it was. Every guess gets a new photo.
 Walkthrough 3: Get close enough first to win.
 
 ## Echo [echo]
@@ -492,7 +501,7 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Gem Swap [gems]
 Category: More brain
-Play: Swap two gems side by side to line up three or more of a kind. They burst, new gems drop in, and anything that lines up then bursts too. Every gem burst is a point.{goAgain}
+Play: Swap two gems side by side to line up three or more of a kind. They burst, new gems drop in, and anything that lines up then bursts too. Every gem burst is a point.{movesText}{goAgain}
 Win: First to {target} points.{evenText}
 Lineup card: Swap two gems to line up three or more. Every gem burst is a point. Reach the target first.
 Walkthrough 1: Tap a gem, then the one next to it, to swap them.
@@ -628,10 +637,10 @@ Walkthrough 3: Win enough prizes first to win.
 
 ## King of the Ring [ringking]
 Category: More skill
-Play: Each turn, slide one stone up the ice: press near the bottom, pull back like a slingshot and let go. Stones stay where they stop, and you can knock theirs out of the ring, or off the ice. A stone that stops short of the line is taken away.
+Play: Each turn, slide one stone up the ice. {throwText} Stones stay where they stop, and you can knock theirs out of the ring, or off the ice. A stone that stops short of the line is taken away.
 Win: Have {goal} of your stones inside the ring at once. Careful: knock {goal} of theirs in and they win.
 Lineup card: Slide stones up shared ice and knock theirs away. Two of yours in the ring at once wins.
-Walkthrough 1: Pull back and let go to slide a stone.
+Walkthrough 1: Three taps: place, aim, then power.
 Walkthrough 2: Knock theirs out of the ring.
 Walkthrough 3: Hold the ring with your stones to win.
 
@@ -760,7 +769,7 @@ Walkthrough 3: Reach the flag first to win.
 
 ## Merge Tiles [mtiles]
 Category: More brain
-Play: Swipe up, down, left or right: every tile slides that way. Two equal tiles that meet merge into one of double the value, and you score that value. A new tile appears after each swipe.{boardsText}
+Play: Swipe up, down, left or right: every tile slides that way. Two equal tiles that meet merge into one of double the value, and you score that value. A new tile appears after each swipe.{movesText}{boardsText}
 Win: First to {target} points.
 Lineup card: Swipe to slide the tiles: equal ones merge and score. Grab the big merges before the other player does.
 Walkthrough 1: Swipe to slide every tile. Equal tiles join and score.
@@ -1153,7 +1162,7 @@ Walkthrough 3: Have the most points at the end to win.
 
 ## Shape Split [split]
 Category: More skill
-Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The closer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
+Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The closer to half and half, the more you score: a perfect 50/50 is {ptsPerfect}, within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
 Win: First to {target} points.
 Lineup card: Cut your shape in two with one straight line. The closer to half and half, the more you score.
 Walkthrough 1: Drag one straight line across the shape.
@@ -1437,6 +1446,15 @@ Lineup card: One key opens the chest. Each wrong key disappears. Who will get th
 Walkthrough 1: Tap a key to try it in the lock.
 Walkthrough 2: A wrong key is gone. That leaves fewer to try.
 Walkthrough 3: Find the right key and the prize is yours.
+
+## Triple Up [tripleup]
+Category: More brain
+Play: Tap a tile to raise its number by one. When three or more tiles with the same number touch, they combine into one tile that is one higher, and you get a point for each tile that combined. New tiles drop in, and anything that matches then combines too. {tapText}
+Win: First to {target} points.{evenText}
+Lineup card: Tap a number to raise it. Three of the same touching combine for points. Reach the target first.
+Walkthrough 1: Tap a tile to raise it by one.
+Walkthrough 2: Three or more of the same number touching combine.
+Walkthrough 3: Reach the points to win.
 
 ## Trivia [trivia]
 Category: More brain

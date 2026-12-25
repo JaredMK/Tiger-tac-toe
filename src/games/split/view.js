@@ -29,7 +29,7 @@ function cutSvg(shape, l, by, anim) {
   };
   return `${part(0)}${part(1)}<line class="spcut${anim ? ' go' : ''}" pathLength="1" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
 }
-const words = (c, l) => (l.miss ? 'Missed the shape' : `${Math.round(l.pct)} / ${100 - Math.round(l.pct)}${l.pts ? ` · +${l.pts}` : ' · no points'}`);
+const words = (c, l) => (l.miss ? 'Missed the shape' : `${l.perf ? 'Perfect! ' : ''}${Math.round(l.pct)} / ${100 - Math.round(l.pct)}${l.pts ? ` · +${l.pts}` : ' · no points'}`);
 const matchingTurn = (mini, turn) => mini?.type === 'split' && JSON.stringify([
   state.online?.game || state.stats?.id, state.zoom, state.moves, turn, mini.seed, mini.n[turn],
 ]);
@@ -44,8 +44,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const line = l ? `<p ${s ? lateAt('spline ' + (l.pts ? 'ok' : 'no'), SPLIT.say) : `class="spline ${l.pts ? 'ok' : 'no'}"`} role="status">${words(c, l)}</p>` : '<p class="spline"></p>';
   // The scoring bands' key (the owner's ask, December 2026): one chip a band that scores, from the square's own settings;
   // the band a cut just earned lights up in the cutter's color as its figures land (SPLIT.say), and stays lit in review.
-  const hitBand = l && !l.miss && l.pts ? l.band : -1;
-  const key = c.bands.map((bd, i) => (bd[1] > 0 ? `<span ${i === hitBand ? (s ? lateAt('spk', SPLIT.say, 'hit late') : 'class="spk hit"') : 'class="spk"'}><b>±${bd[0]}%</b> = ${bd[1]} ${bd[1] === 1 ? 'pt' : 'pts'}</span>` : '')).join('');
+  const best = c.perfect > c.bands[0][1], hitBand = l && !l.miss && l.pts ? (l.perf && best ? 'p' : l.band) : -1;
+  const chip = (i, w, n) => (n > 0 ? `<span ${i === hitBand ? (s ? lateAt('spk', SPLIT.say, 'hit late') : 'class="spk hit"') : 'class="spk"'}><b>${w}</b> = ${n}${best ? '' : n === 1 ? ' pt' : ' pts'}</span>` : '');
+  const key = (best ? chip('p', '50/50', c.perfect) : '') + c.bands.map((bd, i) => chip(i, `±${bd[0]}%`, bd[1])).join('');
   const keyOfTurn = mine ? matchingTurn(mini, turn) : null;
   if (draft && draft.turn !== keyOfTurn) draft = null;
   src = { mine, turn, key: keyOfTurn, shape };

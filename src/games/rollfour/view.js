@@ -25,7 +25,7 @@ const LOCK = '<svg class="rf4lock" viewBox="0 0 12 12" aria-hidden="true"><path 
 const words = s => (s.none ? 'No match!' : s.rolled ? '' : s.line ? 'Four in a row!' : s.bump ? 'Bumped!' : s.lost ? `No spot for the ${s.lost}` : '');
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const s = a && a.r4 ? a.r4 : null, roll = s && (s.rolled || s.none) ? s : null, put = s && !roll ? s : null, o = { view, locked, turn }, n = mini.n;
-  const dice = roll ? null : view || d ? null : r4Dice(mini), open = !locked && !view && !roll, can = open && dice ? r4Cells(mini, turn, dice) : [];
+  const dice0 = roll ? null : view || d ? null : r4Dice(mini), open = !locked && !view && !roll, can = open && dice0 ? r4Cells(mini, turn, dice0) : [], dice = dice0 && open && !can.length ? null : dice0;   // (dice a timed-out turn left that fit nothing of this player's: Roll again)
   const by = s ? a.by : turn, at = R4T.land + R4T.judge;
   const tal = p => arcTally(p, o, pips(p, r4Best(mini, p), mini.line));
   const cells = mini.nums.map((v, i) => {

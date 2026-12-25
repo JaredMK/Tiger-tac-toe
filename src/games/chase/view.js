@@ -3,7 +3,7 @@
 // round, both players as runners on it (a disc with their drawn mark on running legs), the deck in the middle. Beside
 // it each player's five cards (X's on the left, O's on the right) with what the card does for them next and a pip a
 // time played, so nothing has to be remembered. Under it the reserved result line and the pair: Draw over two empty
-// slots, then two cards, each with its three values and the one it would give now lit; the space each would land on is
+// slots, then two cards, each with its three values, labelled 1st, 2nd and 3rd for the play they belong to, the one it would give now lit and the ones used up struck out; the space each would land on is
 // ringed in the card's color.
 // A move plays from its flash alone (`flash.chs`, rules.js CHT, on the game as --go, --land, --run, --hops): a draw
 // flies the two cards from the deck (ui/cardfly.js); a play lifts the card, hops its runner a space at a time, then the
@@ -14,6 +14,7 @@ import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { markSvgG, thumbArt } from '../../ui/thumbs.js';
 import { tok } from '../../ui/tok.js';
+import { mySide } from '../../ui/haptics.js';
 
 export const ownLine = true;
 export const hold = f => (f.kind === 'again' ? 0 : null);   // (a pair drawn: pick at once)
@@ -21,6 +22,7 @@ export function heldSub(mini, turn, f) { return f ? '' : isYou(turn) ? `<b class
 
 const R = 98, f1 = v => Number(v.toFixed(1));
 const num = v => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0'), say = x => (x.win ? 'WIN' : num(x.v));
+const TIMES = ['1st', '2nd', '3rd'];   // which play of the card each of its numbers is for
 const aria = x => (x.win ? 'win' : x.v < 0 ? `${-x.v} back` : `${x.v}`);
 // Each card's picture (24 by 24, ink on the card's color): a whistle, a slingshot, a cage, a shoe, a bolt.
 const PIC = [
@@ -35,31 +37,33 @@ const deg = (n, i) => 180 + i * 360 / n;
 const xy = (n, i, r = R) => { const a = deg(n, i) * Math.PI / 180; return [f1(Math.cos(a) * r), f1(Math.sin(a) * r)]; };
 
 // A runner: turned to its space about the middle, its own way up again, hopping while it runs.
-function runner(p, n, from, to, s, end) {
+function runner(p, n, from, to, s, end, idle) {
   const step = 360 / n, a1 = deg(n, from) + (to - from) * step, runs = s && s.by === p && s.v;
   const vars = `--a0:${f1(deg(n, from))}deg;--a1:${f1(a1)}deg;--b0:${f1(-deg(n, from))}deg;--b1:${f1(-a1)}deg`;
-  const cls = `chsrun c-${p}${runs ? ' run' : ''}${s && s.by === p && !s.v && s.end !== 'trap' ? ' trip' : ''}${end}`;
-  return `<g class="${cls}" style="${vars}"><g transform="translate(${R} 0)"><g class="chsup"><g class="chsout"><g class="chshop">` +
+  const cls = `chsrun c-${p}${runs ? ' run' : ''}${s && s.by === p && !s.v && s.end !== 'trap' ? ' trip' : ''}${end}${idle ? ' idle' : ''}`;
+  return `<g class="${cls}" style="${vars}"><g transform="translate(${R} 0)"><g class="chsup">${idle ? '<circle class="chshalo" r="16"/>' : ''}<g class="chsout"><g class="chshop">` +
     `<path class="chsleg l" d="M-4 9v8h-4"/><path class="chsleg r" d="M4 9v8h4"/><circle class="chsdisc" r="12.500"/><g class="${p}">${markSvgG(p, 5.6)}</g></g>` +
     '</g></g></g></g>';
 }
-function track(mini, c, s, marks) {
+function track(mini, c, s, marks, idle) {
   const n = c.n, l = s || mini.last, end = l && l.end, win = end ? (end === 'backed' ? other(l.by) : l.by) : null, lose = win && other(win);
   const pads = Array.from({ length: n }, (_, i) => { const [x, y] = xy(n, i), m = marks.filter(q => q.at === i); return `<circle class="chspad${m.length ? ` to k${m[0].k}` : ''}" cx="${x}" cy="${y}" r="${n > 20 ? 10 : 12}"/>`; }).join('');
   const chev = Array.from({ length: 6 }, (_, i) => `<path class="chsway" transform="rotate(${30 + i * 60}) translate(77 0)" d="M-4.500 -3L0 3 4.500 -3"/>`).join('');
   const [ex, ey] = win ? xy(n, mini.pos[lose]) : [0, 0], hit = end === 'catch' || end === 'backed';
   const star = Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8, r = i % 2 ? 15 : 29; return `${f1(Math.cos(a) * r)},${f1(Math.sin(a) * r)}`; }).join(' ');
-  const man = p => { const mine = l && l.by === p && !l.draw && !l.none, from = mine ? l.from : mini.pos[p]; return runner(p, n, from, mine ? l.from + l.v : from, s, p === lose ? (hit ? ' knocked' : ' caged') : ''); };
+  const man = p => { const mine = l && l.by === p && !l.draw && !l.none, from = mine ? l.from : mini.pos[p]; return runner(p, n, from, mine ? l.from + l.v : from, s, p === lose ? (hit ? ' knocked' : ' caged') : '', p === idle); };
   const cage = end === 'trap' ? `<g transform="translate(${ex} ${ey})"><g class="chscage"><path class="b" d="M-19 -6q19 -26 38 0v25h-38z"/><path d="M-9.500 -15v34M0 -19v38M9.500 -15v34M-22 19h44"/><circle cx="0" cy="-22" r="3.500"/></g></g>` : '';
   return `<svg class="chsring" viewBox="-120 -120 240 240" role="img" aria-label="The track, ${n} spaces: ${NT('X')} ${chaseGap(mini, 'X', n)} behind ${NT('O')}, ${NT('O')} ${chaseGap(mini, 'O', n)} behind ${NT('X')}"><circle class="chsroad" r="${R}"/><circle class="chsroad in" r="${R}"/>${pads}${chev}` +
-    `${hit ? `<g transform="translate(${ex} ${ey})"><polygon class="chsstar" points="${star}"/></g>` : ''}${win ? man(lose) + man(win) : man('X') + man('O')}${cage}</svg>`;
+    `${hit ? `<g transform="translate(${ex} ${ey})"><polygon class="chsstar" points="${star}"/></g>` : ''}${win ? man(lose) + man(win) : idle === 'X' ? man('O') + man('X') : man('X') + man('O')}${cage}</svg>`;
 }
-// A player's five cards: the picture, what it does the next time, a pip a time played.
+// A player's five cards: whose they are (a tinted panel in their color, "You" or "Them" on this phone's own match), the
+// picture, what it does the next time, a pip in their color a time played, the card they played last ringed (Jared, 25 December 2026).
 function book(mini, c, p, s) {
-  return `<div class="chsbook ${p}" aria-label="${NT(p)}'s cards">${tok(p, 'chswho')}${CHASE_CARDS.map((q, k) => {
+  const me = mySide(), who = me ? (p === me ? 'You' : 'Them') : '', l = mini.last && !mini.last.draw && !mini.last.none && mini.last.by === p ? mini.last.k : null;
+  return `<div class="chsbook ${p}${me ? (p === me ? ' mine' : ' theirs') : ''}" aria-label="${NT(p)}'s cards"><span class="chswho">${tok(p)}${who ? `<b>${who}</b>` : ''}</span>${CHASE_CARDS.map((q, k) => {
     if (!c.odds[k]) return '';
     const cnt = mini.n[p][k], fresh = s && s.by === p && s.k === k && !s.draw, x = chaseNext(c, cnt, k), t = fresh ? CHT.go : null;
-    return `<div class="chsrow k${k}" aria-label="${q.name}: played ${cnt}, next ${aria(x)}"><span class="chsic">${pic(k)}</span><b class="chsnx${x.win ? ' w' : ''}">${say(x)}</b><span class="chspp">${[0, 1, 2].map(i => `<i ${lateAt(i < cnt ? 'on' : '', fresh && i === cnt - 1 ? t : null, 'fillin')}></i>`).join('')}</span></div>`;
+    return `<div class="chsrow k${k}${l === k ? ' last' : ''}" aria-label="${q.name}: played ${cnt}, next ${aria(x)}"><span class="chsic">${pic(k)}</span><b class="chsnx${x.win ? ' w' : ''}">${say(x)}</b><span class="chspp">${[0, 1, 2].map(i => `<i ${lateAt(i < cnt ? 'on' : '', fresh && i === cnt - 1 ? t : null, 'fillin')}></i>`).join('')}</span></div>`;
   }).join('')}</div>`;
 }
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn) {
@@ -76,7 +80,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const marks = pick ? mini.offer.map(k => ({ k, ...chaseMove(c, gap, mini.n[by][k], k) })).filter(x => x.end !== 'trap').map(x => ({ k: x.k, at: ((mini.pos[by] + x.v) % n + n) % n })) : [];
   const card = (k, i) => {
     const q = CHASE_CARDS[k], at = cnt(k), x = chaseNext(c, at, k), mine = play ? play.m === i : false;
-    const vals = [0, 1, 2].map(j => `<i class="${(j === at ? 'now' : '') + (chaseNext(c, j, k).win ? ' w' : '')}">${say(chaseNext(c, j, k))}</i>`).join('');
+    const vals = [0, 1, 2].map(j => `<i class="${(j === at ? 'now' : j < at ? 'used' : '') + (chaseNext(c, j, k).win ? ' w' : '')}"><small>${TIMES[j]}</small><b>${say(chaseNext(c, j, k))}</b></i>`).join('');   // each number under the play it belongs to (Jared, 25 December 2026); the ones already used struck out
     const fly = s && s.draw ? cfFrom('chsdeck', i * CHT.deal, { wait: true, d: CHT.fly }) : '';
     return `<button class="chscard k${k}${play ? (mine ? ' pick' : ' chsoff') : ''}" data-act="move" ${mv(i)}${locked || view || !pick ? ' disabled' : ''}${fly} aria-label="${q.name}: ${aria(x)} now. 1st, 2nd and 3rd time: ${[0, 1, 2].map(j => aria(chaseNext(c, j, k))).join(', ')}"><span class="chscn">${pic(k)}<b>${q.name}</b></span><span class="chsvals">${vals}</span></button>`;
   };
@@ -89,7 +93,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const left = chaseLeft(chaseDeck(mini, c)) - (offer && !play ? 2 : play ? 1 : 0);   // the cards in the deck as the screen stands: a pair out of it, or the card just played gone
   const vars = play ? `--go:${CHT.go}ms;--land:${chaseLand(play)}ms;--run:${Math.max(1, Math.abs(play.v)) * CHT.hop}ms;--hop:${CHT.hop}ms;--hops:${Math.max(1, Math.abs(play.v))};--stay:${CHT.stay}ms;--catch:${CHT.catch}ms;--trap:${CHT.trap}ms` : '';
   return `<div class="g-chs pc-${by}${play ? ' play' : ''}" style="${vars}"><div class="ctals">${tally('X')}${tally('O')}</div>` +
-    `<div class="chsscene">${book(mini, c, 'X', s)}<div class="chsmid">${track(mini, c, play, marks)}<span class="chsdeck"${cfAnchor('chsdeck')} aria-label="${Math.max(0, left)} cards left in the deck"><i></i><i></i><b>${Math.max(0, left)}</b></span></div>${book(mini, c, 'O', s)}</div>${line}<div class="chshand">${hand}</div></div>`;
+    `<div class="chsscene">${book(mini, c, 'X', s)}<div class="chsmid">${track(mini, c, play, marks, !play && !view && !locked && !(l && l.end) && (!mySide() || turn === mySide()) ? turn : null)}<span class="chsdeck"${cfAnchor('chsdeck')} aria-label="${Math.max(0, left)} cards left in the deck"><i></i><i></i><b>${Math.max(0, left)}</b></span></div>${book(mini, c, 'O', s)}</div>${line}<div class="chshand">${hand}</div></div>`;
 }
 // The miniature: the track with both runners on it, as big as its space allows (how far each is behind the other is
 // there to see, so no bars).

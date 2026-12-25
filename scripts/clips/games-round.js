@@ -441,7 +441,7 @@ export const SCRIPTS = {
     async play(h) {
       const g = gpPlace(h.mini().ph);
       h.cue(); await h.wait(900); await pin(h, clamp(g.lat - 14, -50, 65), g.lon > 0 ? g.lon - 38 : g.lon + 38); h.cue(); await h.mine(); await h.wait(700);
-      await later(h, () => {}); await pin(h, g.lat, g.lon); await h.won();
+      await later(h, () => {}); const n = gpPlace(h.mini().ph); await h.wait(500); await pin(h, n.lat, n.lon); await h.won();
     },
   },
 };

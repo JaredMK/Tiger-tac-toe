@@ -23,7 +23,9 @@ for (const n of ['stwBest', 'stwGood']) RESULT_SOUNDS.add(n);   // [stopwatch] r
 for (const n of ['stwMiss']) BAD_SOUNDS.add(n);   // [stopwatch] bad
 //
 for (const n of ['gsPop']) RESULT_SOUNDS.add(n);   // [gems] results
+for (const n of ['bunPop']) RESULT_SOUNDS.add(n);   // [bunch] results
 for (const n of []) BAD_SOUNDS.add(n);   // [gems] bad
+for (const n of ['tupJoin']) RESULT_SOUNDS.add(n);   // [tripleup] results
 //
 for (const n of ['csBreak', 'csCrumble', 'csCrack', 'csSmash']) RESULT_SOUNDS.add(n);   // [castle] results
 for (const n of ['csDud']) BAD_SOUNDS.add(n);   // [castle] bad

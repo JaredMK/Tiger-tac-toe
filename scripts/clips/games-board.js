@@ -5,7 +5,7 @@ import { state } from '/src/ui/app.js';
 import { SLIDE } from '/src/ui/slidegame.js';
 import { r4Cells } from '/src/games/rollfour/rules.js';
 import { KO } from '/src/games/knockout/rules.js';
-import { RK } from '/src/games/ringking/rules.js';
+import { RK, rkCfg, rkTapVal, rkWave } from '/src/games/ringking/rules.js';
 import { smart } from './play.js';
 
 // Would this move of mine take the square as it lies in `was`?
@@ -22,7 +22,33 @@ async function pull(h, sel, pad, H, from, m, ms = 900) {
   await h.glide(put([from[0] - Math.cos(w) * len, from[1] - Math.sin(w) * len]), ms); await h.wait(450); h.lift(); h.hide();
 }
 
+// King of the Ring's three taps: each sweep stopped as it stands on the throw's own place, aim and power.
+function meets(f, t, want, near) { for (let k = 0; k < 9000; k++) if (Math.abs(f(t + k) - want) <= near) return t + k; throw new Error('the sweep never gets to ' + want); }
+async function stop(h, t) { await h.when(t, h.press); await h.wait(110); h.lift(); }
+async function taps(h, m, cue) {
+  const per = rkCfg(h.mini()).tapMs, want = [m.x, m.a, m.p], near = [0.5, 1, 0.5], f = h.q('canvas.rkgcv').getBoundingClientRect();
+  await h.glide([f.left + f.width / 2, f.bottom - f.height * 0.3], 600);
+  for (let k = 0; k < 3; k++) { await stop(h, meets(t => rkTapVal(k, rkWave(t - window.__peek.ringking().tap.t0, per[k])), h.clock() + 500, want[k], near[k])); if (cue && k < 2) await h.wait(250); }
+  h.hide();
+}
+
 export const SCRIPTS = {
+  tripleup: {
+    async play(h) {
+      // A tap whose outcome fits `ok`, nearest the middle of the tray; the new tiles are chosen with it.
+      const tap = async (ok, ms = 600) => {
+        const m = h.mini(), n = m.n, list = [];
+        for (let i = 0; i < n * n; i++) { try { h.luck('X', i, ok); list.push(i); } catch (e) { /* (not this tile) */ } }
+        if (!list.length) throw new Error('no such tap'); const mid = i => Math.abs(Math.floor(i / n) - 2) + Math.abs(i % n - 2), c = list.sort((a, b) => mid(a) - mid(b))[0];
+        h.luck('X', c, ok); await h.tap(h.q(`[data-act="tup-cell"][data-i="${c}"]`), ms); await h.until(() => !state.flash && !!h.q('[data-act="tup-cell"]')); await h.wait(350);
+      };
+      h.cue(); await h.wait(900); await tap(m => m.last.n === 0, 700);
+      h.cue(); await h.wait(300); await tap(m => m.last.n === 3 && m.last.steps.length === 1); await h.wait(300);
+      h.cut(); h.set(m => { m.pts = { X: 46, O: 38 }; m.turns = { X: 0, O: 1 }; m.run = null; m.last = null; }); await h.wait(700); h.roll(); h.cue(); await h.wait(500);
+      const c = (() => { const m = h.mini(); for (let i = 0; i < m.n * m.n; i++) { try { h.luck('X', i, (x, r, st) => !!st.squares[4].owner); return i; } catch (e) { /* (not this tile) */ } } throw new Error('no winning tap'); })();
+      h.luck('X', c, (x, r, st) => !!st.squares[4].owner); await h.tap(h.q(`[data-act="tup-cell"][data-i="${c}"]`), 600); await h.won();
+    },
+  },
   rollfour: {
     async play(h) {
       const roll = (ok) => h.move('roll', ok || (m => !!m.dice)), cover = async () => { await h.until(() => h.qa('.rf4c.way').length); await h.wait(500); await h.move(smart(h)); await h.mine(); };
@@ -67,8 +93,8 @@ export const SCRIPTS = {
   ringking: {
     tall: true,
     async play(h) {
-      const thrw = (m, ms) => pull(h, 'canvas.rkgcv', [3, 3], RK.h, [m.x, RK.y0], m, ms);
-      h.cue(); await h.wait(1000); await thrw(smart(h), 1000); h.cue(); await h.mine(); await h.them(smart(h, 'O')); await h.wait(300);
+      const thrw = m => taps(h, m);
+      h.cue(); await h.wait(1000); await thrw(smart(h)); h.cue(); await h.mine(); await h.them(smart(h, 'O')); await h.wait(300);
       const win = await last(h, sure(h)); await thrw(win); await h.won();
     },
   },

@@ -8,16 +8,18 @@
 // (MT.spawn); a board with no swipe left wipes and is dealt afresh (MT.wipe). The tile that last appeared is ringed.
 // A board each (race): the big board is the mover's, the other player's stands small beside the arrows.
 // The miniature: the board with its tinted tiles over each player's points as a bar.
-import { MT, mtBoard, mtKey, mtMs, mtSlide } from './rules.js';
+import { MT, mtBoard, mtKey, mtLeft, mtMs, mtSlide } from './rules.js';
+import { movesPerTurn } from '../../core/tune.js';
 import { SND } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { blocked } from '../../net/room.js';
-import { N, app, mv, state } from '../../ui/app.js';
+import { N, app, isYou, mv, state } from '../../ui/app.js';
 import { lateAt } from '../../ui/progress.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally, tok } from '../../ui/tok.js';
 
 export const ownLine = true;
+export const hold = f => (f.kind === 'again' ? 0 : null);         // (several swipes per turn: on to the next the moment one has played)
 const other = p => (p === 'X' ? 'O' : 'X');
 const DIR_NAME = { u: 'up', d: 'down', l: 'left', r: 'right' };
 const ARROW = { u: 'M12 19V6M6 11l6-6 6 6', d: 'M12 5v13M6 13l6 6 6-6', l: 'M19 12H6M11 6l-6 6 6 6', r: 'M5 12h13M13 6l6 6-6 6' };
@@ -82,8 +84,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const fly = s && s.gain ? `<b class="mtfly f${s.by}" style="--t:${MT.slide}ms" aria-hidden="true">+${s.gain}</b>` : '';
   const btn = dir => `<button class="mtarw ${dir}" data-act="move" ${mv(dir)} aria-label="Swipe ${DIR_NAME[dir]}"${can.has(dir) ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ARROW[dir]}"/></svg></button>`;
   const W = p => `<b class="${p}">${N(p)}</b>`, l = s || rest, fin = race && mini.final ? mini.final.by : null;
-  const words = !l ? '' : l.fresh ? 'No swipe left: new board!' : fin && l.by === fin && !d ? `${W(other(fin))} gets one swipe to answer` : s && s.gain ? `+${s.gain}` : '';
-  const line = s ? `<p ${lateAt('mtline', l.fresh ? end - MT.wipe : MT.slide)} role="status">${words}</p>` : `<p class="mtline">${l && (l.fresh || fin) ? words : ''}</p>`;
+  const moves = movesPerTurn(mini), k = mtLeft(mini, turn), left = moves > 1 && !view && !d ? `${k} swipe${k === 1 ? '' : 's'} left` : '';
+  const words = !l ? '' : l.fresh ? 'No swipe left: new board!' : fin && l.by === fin && !d ? `${W(other(fin))} gets one ${moves > 1 ? 'turn' : 'swipe'} to answer` : s && s.gain ? `+${s.gain}` : '';
+  const line = s ? `<p ${lateAt('mtline', l.fresh ? end - MT.wipe : MT.slide)} role="status">${words}</p>` : `<p class="mtline">${(l && (l.fresh || fin) && words) || left}</p>`;
   const opp = race ? `<div class="mtopp ${other(key)}" role="img" aria-label="${other(key)}'s board">${tok(other(key), 'mtot')}${smallBoard(mini.bd[other(key)].cells, n, 'mtos')}</div>` : '';
   return `<div class="g-mt pc-${by}${race ? ' race' : ''}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="mtbox"><div class="mtboard${s ? ' play' : ''}${mine ? ' live' : ''}" style="--n:${n};--sl:${MT.slide}ms;--pp:${MT.pop}ms;--sp:${MT.spawn}ms;--wp:${MT.wipe}ms" role="img" aria-label="${label}"><div class="mtin">${wells(n)}${tiles}</div></div>${fly}</div><div class="mtpad">${btn('l')}${btn('u')}${btn('d')}${btn('r')}${opp}</div>${line}</div>`;
 }
@@ -93,7 +96,9 @@ export function miniature(mini, final) {
   const art = race ? `<span class="tmtr">${smallBoard(mini.bd.X.cells, n, 'tmts')}${smallBoard(mini.bd.O.cells, n, 'tmts')}</span>` : smallBoard(mini.bd.S.cells, n, 'tmts');
   return thumbArt(art, barRows(mini.score, mini.target), 'tmtw0 col' + (race ? ' race' : ''), `Merge Tiles: X ${mini.score.X} points, O ${mini.score.O}, of ${mini.target}`);
 }
-export function moveText(f, who) { const s = f.mt; return s ? `${who} swiped ${DIR_NAME[s.dir] || ''}${s.gain ? ` and scored ${s.gain}` : ''}` : `${who} swiped`; }
+// The line under the game's name while a turn of several swipes goes on (ui/mini.js heldSub; the line under the board counts them).
+export function heldSub(mini, turn, f, a) { return f ? '' : isYou(turn) ? `<b class="${turn}">Your</b> turn` : `<b class="${turn}">${N(turn)}</b>'s turn`; }
+export function moveText(f, who) { const s = f.mt; return s ? `${who} swiped ${DIR_NAME[s.dir] || ''}${s.gain ? ` and scored ${s.gain}` : ''}` : `${who} ran out of time`; }
 // The slide's whoosh, a pop for each tile made (higher for a bigger one) and its points' chime, the new tile's tick.
 export function sounds(f, add, won, mini, last) {
   const s = f.mt; if (!s) return;

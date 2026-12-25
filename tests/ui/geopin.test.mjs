@@ -27,16 +27,17 @@ function match(o = {}) {
 }
 const go = m => { const r = E.playMove(state, 4, m, E.makeRng('p')); assert.ok(r.ok, JSON.stringify(r)); state.flash.at = Date.now(); return state.flash; };
 const heard = f => { const a = []; V.sounds(f, (n, at) => a.push([n, at])); return a; };
-const near = (m, d) => { const q = R.gpPlace(R.gpPhoto(m, 'X')); return { lat: q.lat + (q.lat > 0 ? -d : d), lon: q.lon }; };
+const near = (m, d) => { const q = R.gpPlace(m.ph); return { lat: q.lat + (q.lat > 0 ? -d : d), lon: q.lon }; };
 
 test('geopin view: the photo with its credit, the map and a Guess that waits for a pin; nothing names the place', () => {
   const m = match(), h = renderMini(state.squares[4]), name = R.gpPlace(m.ph).name;
   assert.match(h, new RegExp(`<img src="${V.photoFile(m.ph)}"`)); assert.match(h, /canvas class="gpncv"/); assert.match(h, /gpngo" data-act="gpn-go" disabled/); assert.match(h, /class="gpnbig" hidden/); assert.match(h, /Photo: <a href="https:\/\/api\.panoramax\.xyz/);
-  assert.ok(!h.includes(name)); assert.equal((h.match(/<b>5<\/b> left/g) || []).length, 2);
+  assert.ok(!h.includes(name)); assert.equal((h.match(/<b>0<\/b> guesses/g) || []).length, 2);
 });
-test('geopin view: a guess says how far off it was and the place stays a secret; a find names it', () => {
-  let m = match(), f = go(near(m, 30)), h = renderMini(state.squares[4]); const name = R.gpPlace(m.ph).name;
-  assert.match(h, /gpnline no[^>]*>2\.1k miles away</); assert.ok(!h.includes(name)); assert.match(h, /<b>4<\/b> left/); assert.deepEqual(heard(f).map(x => x[0]), ['gpnDrop', 'gpnFar']);
+test('geopin view: a guess says how far off it was and shows its place on its own photo; the next photo comes up after it', () => {
+  let m = match(), was = m.ph, f = go(near(m, 30)), h = renderMini(state.squares[4]);
+  assert.match(h, /gpnline no[^>]*>2\.1k miles away</); assert.ok(h.includes(`<img src="${V.photoFile(was)}"`)); assert.ok(h.includes(`The place: ${R.gpPlace(was).name}`)); assert.match(h, /<b>1<\/b> guess</); assert.deepEqual(heard(f).map(x => x[0]), ['gpnDrop', 'gpnFar', 'gpnPin']);
+  state.flash = state.done = null; state.turn = 'X'; h = renderMini(state.squares[4]); assert.notEqual(m.ph, was); assert.ok(h.includes(`<img src="${V.photoFile(m.ph)}"`)); assert.ok(!h.includes(R.gpPlace(m.ph).name) && !/miles away/.test(h));
   m = match(); f = go(near(m, 1)); h = renderMini(state.squares[4]); assert.match(h, /Found it!/); assert.ok(h.includes(`The place: ${R.gpPlace(f.gp.ph).name}`)); assert.deepEqual(heard(f).map(x => x[0]), ['gpnDrop', 'ding', 'sparkle']);
   assert.ok(R.flashMs(f) > R.GPT.flag + 1000); for (const [n] of heard(f)) assert.ok(SFX[n], n); assert.ok(RESULT_SOUNDS.has('gpnDrop'));
 });

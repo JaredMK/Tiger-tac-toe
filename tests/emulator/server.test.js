@@ -2866,6 +2866,18 @@ async function dailyGame(an, bn) {
   const pl = s => (by[a.uid] === s ? a : b);
   return { a, b, r, gid: ok.game, pub, st, X: pl('X'), O: pl('O') };
 }
+test('Drop a Pin online: the next photo is one neither player has had, in another game under way too, and joins both their lists', async () => {
+  const g = await dailyGame('Pin_Ann', 'Pin_Bob'), me = g.st.turn === 'X' ? g.X : g.O, n = require('../../src/games/geopin/photos.js').PHOTOS.length;
+  g.st.squares[0] = { owner: null, mini: { type: 'geopin', v: 2, mode: 'radius', ph: 0, used: [0], n: { X: 0, O: 0 }, guesses: [], last: null } };
+  await patch(`games/${g.gid}/pub`, { state: JSON.stringify(g.st) });
+  // (had since this game was dealt, in others: between them every photo but the last three)
+  const all = Array.from({ length: n - 3 }, (_, i) => i);
+  await put(`words/${g.a.uid}`, { p: all.filter(i => i % 2).join(' ') }); await put(`words/${g.b.uid}`, { p: all.filter(i => !(i % 2)).join(' ') });
+  const r = await me.call('move', { game: g.gid, square: 0, move: { lat: -50, lon: -140 } }); assert.equal(r.ok, true, JSON.stringify(r));
+  const m = (await gameState(g.gid)).squares[0].mini; assert.equal(m.last.ph, 0); assert.ok(m.ph >= n - 3, `photo ${m.ph}`);
+  for (const p of [g.a, g.b]) { const l = E.readWords(await get(`words/${p.uid}`)).p; assert.ok(l.slice(0, 2).includes(m.ph)); }
+  await denied(me.read(`words/${me.uid}`), 'no phone reads the list');
+});
 test('a daily challenge: open 3 days, a push; accepted, the match is made at once (a day a move, no room), on both players\' lists; an older client is refused', async () => {
   const { a, b, r, gid, pub, st } = await dailyGame('Dy_Ann', 'Dy_Bob');
   assert.ok(r.exp - Date.now() > 71 * 3600000, 'three days to answer');

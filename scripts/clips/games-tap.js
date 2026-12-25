@@ -223,7 +223,8 @@ export const SCRIPTS = {
   },
   beams: {
     async play(h) {
-      h.cue(); await h.wait(900); await h.move(1); h.cue(); await h.mine(); await h.them(smart(h, 'O')); await h.wait(200);
+      h.cue(); await h.wait(700); await h.move(h.mini().c.findIndex(c => c.r.length === 1), m => m.last.n === 2); await h.mine(); await h.wait(200);
+      h.cue(); await h.move(0, m => m.last.n === 3); await h.mine(); await h.wait(200);
       await finish(h);
     },
   },

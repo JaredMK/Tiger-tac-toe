@@ -56,7 +56,7 @@ test('Pool: a ball pocketed drops into its hole after the recording lets it go; 
   assert.ok(balls(after.x) < balls(mid.x), 'one ball fewer on the table');
 });
 
-test('Pool: the sight line draws for a ball, a rail, a pocket and a shot too soft to arrive; the table at rest draws every ball', () => {
+test('Pool: the guides draw for a ball, a rail, a pocket and a shot too soft to arrive; the table at rest draws every ball', () => {
   const mini = E.newMini('pool', E.makeRng('pt2')), pos = U.physStill(mini);
   const still = G(); assert.equal(V.drawPool(still.g, mini, pos, null, null), false, 'the table at rest: one drawing, no more wanted');
   assert.ok(still.arcs.filter(a => Math.abs(a[2] - P.POOL.ballR * 3) < 0.01).length >= 8 * 2, 'all eight balls (each its disc and its outline)');
@@ -65,6 +65,8 @@ test('Pool: the sight line draws for a ball, a rail, a pocket and a shot too sof
     assert.doesNotThrow(() => V.drawPoolAim(x.g, mini, pos, { aim, power }, 'X'), `${what}: drawn`);
     assert.ok(x.calls.stroke > 8 && x.calls.closePath >= 6, `${what}: the line, the cue and the meter`);
   }
+  { const two = { cue: [50, 140], x1: [54, 100] }, way = (b) => { const y = G(); V.drawPoolAim(y.g, Object.assign({}, mini, { balls: b }), b, { aim: 0, power: 0.8 }, 'X'); return y.calls.lineTo; };
+    assert.ok(way(two) > way({ cue: [50, 140] }), 'a ball hit: its way and the white\'s way on are drawn too'); }
   const lone = { cue: [50, 90] }, x = G();
   assert.doesNotThrow(() => V.drawPoolAim(x.g, Object.assign({}, mini, { balls: lone }), lone, { aim: -Math.PI / 2, power: 0.7 }, 'O'), 'into a pocket: drawn');
 });

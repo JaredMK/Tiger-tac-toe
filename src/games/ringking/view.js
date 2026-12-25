@@ -1,11 +1,13 @@
 // King of the Ring: the screen, the miniature, the move's words and sounds.
 // The ice is a canvas seen from above (ui/slidegame.js): a pale sheet, the ring near its far end (blue and white with
 // a green middle: never a player's color), the line a stone must pass, and every stone a chunky disc in its owner's
-// color with their drawn mark. Both players throw up the sheet from the near end. A throw is a pull-back: press near
-// the bottom (the stone stands under the finger, along the starting line), drag back and let go. A stone that will be
+// color with their drawn mark. Both players throw up the sheet from the near end. A throw is three taps anywhere on
+// the ice (25 December 2026, Jared; rules.js RKTAP): the stone slides to and fro along the starting line and a tap
+// stops it, an arrow sweeps left to right and a tap sets the aim, a meter runs up and down and a tap sets the power
+// and throws. (The setting `controls` 'pull' is the first way: press near the bottom, drag back and let go.) A stone that will be
 // lifted for the throw (the mover's furthest, with the most on the ice) is drawn faint. The move plays from its
 // flash for everyone, the rules' own motion run again from the stones before it.
-import { RK, RKT, rkCfg, rkCount, rkIn, rkLift, rkMs, rkOwner, rkRun } from './rules.js';
+import { RK, RKT, RKTAP, rkCfg, rkCount, rkIn, rkLift, rkMs, rkOwner, rkRun, rkTapVal } from './rules.js';
 import { N, state } from '../../ui/app.js';
 import { lateAt } from '../../ui/progress.js';
 import { slideGame } from '../../ui/slidegame.js';
@@ -13,7 +15,7 @@ import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { ptsTally } from '../../ui/tok.js';
 
 export const ownLine = true;
-export const replay = { synth: () => [] };                         // the pull is never sent: the throw plays from the move
+export const replay = { synth: () => [] };                         // the taps are never sent: the throw plays from the move
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const base = s => (s.lift >= 0 ? s.was.filter((q, i) => i !== s.lift) : s.was);
 const S = slideGame({
@@ -23,6 +25,7 @@ const S = slideGame({
   run(mini, s, c) { const b = base(s), r = rkRun(c, b, s.by === 'X' ? 1 : 2, s.x, s.a, s.p, true); return { frames: r.frames, ev: r.ev, own: b.map(rkOwner).concat([s.by]), idx: b.length }; },
   grab: (mini, c, by, q) => { const x = clamp(Math.round(q[0]), RK.x0, RK.x1); return { idx: -1, at: [x, RK.y0], x }; },
   okPull: (g, a) => a >= RK.a0 && a <= RK.a1,
+  taps: c => (c.controls === 'pull' ? null : { per: c.tapMs, val: rkTapVal, at: x => [x, RK.y0], show: RKTAP.show, move: v => ({ x: v[0], a: v[1], p: v[2] }) }),
   toMove: (g, a, p) => ({ x: g.x, a, p }),
   msOf: rkMs, tail: () => RKT.hold, r: c => c.rs,
   alpha: (d, i) => (!d.s && d.src.mine && d.src.lift === i ? 0.4 : null),
