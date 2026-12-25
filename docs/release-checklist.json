@@ -354,11 +354,12 @@
         {
           "id": "your-chase-around",
           "title": "Chase Around",
-          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards (new numbers, 14 spaces) and the look are what you pictured, and that squares end in about 4 turns each.",
+          "steps": "Admin, Games, Chase Around: press Reset to defaults if you ever saved its settings. Play a few squares against the computer. The deck in the middle of the track starts at 20 (four of each card) and drops by one each turn: the card played is used up, the other goes back. The cards read Warm-up 0, 2, 4; Slingshot -1, -1, 9; Trap -2, 0, WIN; Jog 1, 1, 4; Sprint 5, 1, 0. Squares should take about 4 to 5 turns each and end in different ways (a Sprint, a big Slingshot, Jog or Warm-up, or the third Trap). In a long square the deck runs out and the line says Deck shuffled.",
           "covers": [
             "circle-chase-new-game",
             "chase-around-rename",
-            "chase-around-rebalance"
+            "chase-around-rebalance",
+            "chase-around-one-deck"
           ]
         },
         {
@@ -1370,9 +1371,20 @@
           "steps": "Admin, Games, Chase Around: press Reset to defaults if you ever saved its settings. Then play a few squares against the computer. The track has 14 spaces. The cards read Warm-up 0, 2, 5; Slingshot -1, -1, 9; Trap -2, 0, WIN; Jog 1, 1, 1; Sprint 5, 1, 0. A square should take about 4 turns each, most end by one runner catching the other, and both cards you draw should feel worth weighing. A first Trap steps back 2 and says Trap 1 of 3 set.",
           "who": "you",
           "verified": {
-            "status": "partial",
+            "status": "replaced",
             "on": "2026-12-24",
             "how": "Simulated: Normal v Normal 4.0 turns each (median 4), first mover 54%, 7 in 10 by a catch; the game's rule, screen and simulation tests pass. Whether it is fun is yours to judge."
+          }
+        },
+        {
+          "id": "chase-around-one-deck",
+          "title": "Chase Around: one real deck of cards",
+          "steps": "Admin, Games, Chase Around: press Reset to defaults if you ever saved its settings. Play a few squares against the computer. The deck in the middle of the track starts at 20 (four of each card) and drops by one each turn: the card played is used up, the other goes back. The cards read Warm-up 0, 2, 4; Slingshot -1, -1, 9; Trap -2, 0, WIN; Jog 1, 1, 4; Sprint 5, 1, 0. Squares should take about 4 to 5 turns each and end in different ways (a Sprint, a big Slingshot, Jog or Warm-up, or the third Trap). In a long square the deck runs out and the line says Deck shuffled.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-25",
+            "how": "Rules and unit tests, 4,000 simulated squares per level (turn length, first mover, which card ends a square), the computer's levels. Not played by a person; the feel is Jared's to judge."
           }
         }
       ]

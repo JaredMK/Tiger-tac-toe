@@ -8495,6 +8495,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .chsway { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .chsdeck { position: absolute; left: 50%; top: 50%; width: min(17cqw, 17cqh); height: min(23cqw, 23cqh); translate: -50% -50%; }
 .chsdeck i { position: absolute; inset: 0; border: 2.5px solid var(--ink); border-radius: 5px; background: var(--felt-teal); } .chsdeck i + i { translate: 3px -3px; background: var(--felt-teal) radial-gradient(var(--glass) 24%, transparent 26%) 0 0 / 7px 7px; }
+.chsdeck b { position: absolute; inset: 0; translate: 3px -3px; display: grid; place-items: center; font: 400 max(16px, min(8cqw, 8cqh)) var(--font-display); color: var(--ink); -webkit-text-stroke: 3px var(--paper, #fff); paint-order: stroke fill; }
 .chsdisc { stroke: var(--ink); stroke-width: 3; } .c-X > .chsdisc, .c-X .chsdisc { fill: var(--x); } .c-O > .chsdisc, .c-O .chsdisc { fill: var(--o); }
 .chsrun .tmk { stroke: #fff; } .chsrun.c-O .tmk { stroke: var(--ink); }
 .chsleg { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
