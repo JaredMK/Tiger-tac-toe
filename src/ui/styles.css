@@ -7854,6 +7854,51 @@ button.gsc { cursor: pointer; touch-action: none; }
 .gsv { animation: tfrom 1ms var(--f, 0ms) both, tuntil 1ms var(--u, 0ms) both; } .gsv.fin { animation: tfrom 1ms var(--f, 0ms) both; }
 @media (prefers-reduced-motion: reduce) { .gsl:not(.fin):not(.still), .gsw:not(.fin), .gsv:not(.fin) { display: none; } }
 .tart.tgsw { gap: 3cqw; width: 94cqw; } .tgsw .tpic { width: 52cqw; } .tgsw .tpip { width: auto; flex: 1; min-width: 0; } .tgs { width: 100%; display: block; } .tgsb { fill: #2a2140; stroke: var(--ink); stroke-width: 2; } .tgsk { stroke: var(--ink); stroke-width: .9; stroke-linejoin: round; }
+/* [tripleup] Triple Up */
+/* The tallies, the tray of numbered tiles (a square sized from its box; a tile is --tu, placed by --gc and --gr), the
+   result's line and the taps left. A move is layers (.tul), each on show from --f to --u; its moments mirror rules.js TUP
+   (bump 170, join 240, fall 220: --tb, --tj, --tf on .g-tup). Tints .v1 to .v10: the game's own cool scale. */
+.g-tup { width: min(var(--gw), 440px); height: min(var(--gh), 600px); display: flex; flex-direction: column; gap: 6px; }
+.g-tup > * { flex: none; }
+.g-tup.pc-X { --tupp: var(--x); } .g-tup.pc-O { --tupp: var(--o); }
+.g-tup .tubox { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; container-type: size; }
+.g-tup .tubox > * { flex: none; }
+.tugrid { --tu: min(calc((100cqw - 8px) / var(--n)), calc((100cqh - 78px) / var(--n))); box-sizing: content-box; position: relative; width: calc(var(--tu) * var(--n)); height: calc(var(--tu) * var(--n)); border: 3.5px solid var(--ink); border-radius: 14px; background: var(--felt-blue, #2f5d8a); box-shadow: 0 5px 0 var(--ink); overflow: hidden; }
+.tul { position: absolute; inset: 0; animation: tfrom 1ms var(--f, 0ms) both, tuntil 1ms var(--u, 0ms) both; }
+.tul.still { animation: none; }
+.tul.fin { animation: tfrom 1ms var(--f, 0ms) both; }
+.tuc { position: absolute; left: calc(var(--tu) * var(--gc)); top: calc(var(--tu) * var(--gr)); width: var(--tu); height: var(--tu); margin: 0; padding: 0; border: 0; background: none; display: block; font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+.tuc > b { position: absolute; inset: 5% 5% 11% 5%; display: grid; place-items: center; border: 2.5px solid var(--ink); border-radius: 20%; background: var(--tuk, #e2f6e4); color: var(--tut, var(--ink)); box-shadow: 0 calc(var(--tu) * .07) 0 var(--ink); font: 400 calc(var(--tu) * .52)/1 var(--font-display); letter-spacing: .02em; }
+button.tuc { cursor: pointer; touch-action: manipulation; }
+button.tuc:active > b, .tuc.pend > b { transform: translateY(calc(var(--tu) * .06)); box-shadow: 0 calc(var(--tu) * .01) 0 var(--ink); }
+.tuc.pend > b { outline: 3px solid var(--tupp, #fff); outline-offset: -1px; }
+.tuc.v1, .ttuc.v1 { --tuk: #e2f6e4; } .tuc.v2, .ttuc.v2 { --tuk: #b3ead0; } .tuc.v3, .ttuc.v3 { --tuk: #7fdcd2; } .tuc.v4, .ttuc.v4 { --tuk: #6cc0ee; } .tuc.v5, .ttuc.v5 { --tuk: #8aa2f2; }
+.tuc.v6, .ttuc.v6 { --tuk: #a98bea; } .tuc.v7, .ttuc.v7 { --tuk: #cf86dc; } .tuc.v8, .ttuc.v8 { --tuk: #6a55c4; --tut: #fff; } .tuc.v9, .ttuc.v9 { --tuk: #3a2f86; --tut: #fff; } .tuc.v10, .ttuc.v10 { --tuk: #1d1838; --tut: #fff; }
+.tuc.bump > b { animation: tubump var(--tb, 170ms) cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes tubump { 0% { transform: translateY(calc(var(--tu) * .06)) scale(.9); } 60% { transform: scale(1.14); } 100% { transform: none; } }
+.tuc.join { animation: tujoin var(--tj, 240ms) var(--t, 0ms) cubic-bezier(.5, 0, .8, .4) both; }
+@keyframes tujoin { 0% { transform: none; opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(calc(var(--tu) * var(--dx, 0)), calc(var(--tu) * var(--dy, 0))) scale(.6); opacity: 0; } }
+.tuc.made { z-index: 1; animation: tfrom 1ms var(--t, 0ms) both, tumade .22s var(--t, 0ms) cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes tumade { from { transform: scale(1.3); } }
+.tuc.drop { animation: tudrop var(--tf, 220ms) var(--t, 0ms) cubic-bezier(.45, 0, .85, .55) both; }
+@keyframes tudrop { 0% { transform: translateY(calc(var(--tu) * var(--d, 1) * -1)); } 84% { transform: none; } 92% { transform: translateY(calc(var(--tu) * .04)) scaleY(.92); } 100% { transform: none; } }
+.tuline { margin: 0; width: 100%; height: 28px; display: grid; place-items: center; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; color: var(--green); }
+.tuline > * { grid-area: 1 / 1; min-width: 0; max-width: 100%; }
+.tuw { animation: tfrom 1ms var(--f, 0ms) both, tuntil 1ms var(--u, 0ms) both, tuwin .22s var(--f, 0ms) cubic-bezier(.3, 1.6, .5, 1) both; }
+.tuw.fin { animation: tfrom 1ms var(--f, 0ms) both, tuwin .22s var(--f, 0ms) cubic-bezier(.3, 1.6, .5, 1) both; }
+.tuw.note { animation: none; color: var(--ink); font: 700 17px/28px var(--font-text); letter-spacing: 0; max-width: calc(100% - 112px); }
+@keyframes tuwin { from { transform: scale(.6); } }
+.tutaps { margin: 0; height: 26px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 15px/1 var(--font-text); color: var(--ink); }
+.tupips { display: inline-flex; gap: 5px; }
+.tupips i { width: 22px; height: 14px; border: 2.5px solid var(--ink); border-radius: 5px; background: #fff; }
+.tupips i.on { background: var(--tupp, var(--ink)); }
+.tupips i.on.out { animation: tuout .2s ease-in both; }
+@keyframes tuout { to { background: #fff; } }
+.g-tup .tun { display: inline-grid; } .g-tup .tun > b { grid-area: 1 / 1; }
+.tuv { animation: tfrom 1ms var(--f, 0ms) both, tuntil 1ms var(--u, 0ms) both; } .tuv.fin { animation: tfrom 1ms var(--f, 0ms) both; }
+@media (prefers-reduced-motion: reduce) { .tul:not(.fin):not(.still), .tuw:not(.fin), .tuv:not(.fin) { display: none; } }
+.tart.ttuw { gap: 3cqw; width: 94cqw; } .ttuw .tpic { width: 52cqw; } .ttuw .tpip { width: auto; flex: 1; min-width: 0; } .ttu { width: 100%; display: block; } .ttub { fill: var(--felt-blue, #2f5d8a); stroke: var(--ink); stroke-width: 2; } .ttuc { fill: var(--tuk, #e2f6e4); stroke: var(--ink); stroke-width: .9; }
+/* [/tripleup] */
 .g-gs .gsbox { position: relative; }
 .gshint { position: absolute; right: 2px; bottom: 0; height: 28px; padding: 0 12px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 400 16px/1 var(--font-display); letter-spacing: .04em; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
 .gshint:active { transform: translate(2px, 2px); box-shadow: none; }
@@ -8779,6 +8824,8 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .g-eye .eygo { height: 54px; margin: 0; }
 .eykey { height: 26px; display: flex; justify-content: center; align-items: center; gap: 6px; }
 .eyk { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 14px/18px var(--font-text); } .eyk b { font-weight: 700; margin-right: 3px; }
+.eykey.more { gap: 4px; } .eykey.more .eyk { padding: 0 6px; }   /* (Croc Bite: five chips in the one row) */
+@media (max-width: 359px) { .eykey.more { gap: 3px; } .eykey.more .eyk { padding: 0 3px; } }
 .g-eye.pc-X .eyk.hit { background: var(--x-soft); border-color: var(--x); } .g-eye.pc-O .eyk.hit { background: var(--o-soft); border-color: #b8860b; }
 .eyk.hit.late { animation: stwhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 @media (max-height: 700px) { .g-eye { gap: 5px; } .eytgt { height: 38px; } .eytgt b { font-size: 26px; } .g-eye .eygo { height: 48px; } .eydial { height: 44px; } }

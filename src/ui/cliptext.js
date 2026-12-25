@@ -138,6 +138,7 @@ export const CLIP_TEXT = {
   tippytray: ['Slide to where the pudding would balance.', 'See how far off you were.', 'Closer scores more. Reach the target first to win.'],
   balloon: ['Pump air into the balloon.', 'The fuller it gets, the more likely it bursts.', 'Let go: it flies up and scores its height.', 'If it bursts, you get no points.'],
   abctac: ['Draw a tile: A, B or C.', 'Put your mark in that column.', 'Get three in a row first to win.'],
+  tripleup: ['Tap a tile to raise it by one.', 'Three or more of the same number touching combine.', 'Reach the points to win.'],
   rollfour: ['Roll the dice.', 'Cover a number you rolled. You can bump theirs.', 'Line up your pieces to win.'],
   thinice: ['Slide your penguin a step.', 'Then smash a tile of ice.', 'Trap them so they can\'t move.'],
   plank: ['Pick a weight.', 'Set it on the plank.', 'Tip the plank down on your side to win.'],

@@ -176,9 +176,11 @@ export function eyeView(spec) {
   const step = d => { const L = live(); if (!L || L.ph !== 'set') return; const [lo, hi] = R.spec.range(L.q), by = spec.num ? 1 : Math.max(1, Math.round((hi - lo) / 200)); if (set((L.v == null ? spec.start(L.q) : L.v) + d * by)) { keepSeen(L.id, L.v); if (spec.let) spec.let(L.v, L.q); } };
 
   const words = (l, q) => (l.v == null ? 'Too few taps · +0' : `${spec.words(l, q)} · +${l.pts}`) + (l.ans ? ANS[l.ans] : '');
-  const litOf = l => (l && l.band < 3 ? l.band : null);
+  const litOf = l => (!l ? null : l.top != null ? 't' + l.top : l.band < 3 ? l.band : null);
   function key(c, lit, at) {
-    return `<div class="eykey" aria-label="Scoring">${c.b.map((b, i) => (c.p[i] > 0 ? `<span ${i === lit ? (at != null ? lateAt('eyk', at, 'hit late') : 'class="eyk hit"') : 'class="eyk"'}><b>±${b}${spec.unit}</b> = ${c.p[i]}</span>` : '')).join('')}</div>`;
+    const chip = (i, words, pts) => `<span ${i === lit ? (at != null ? lateAt('eyk', at, 'hit late') : 'class="eyk hit"') : 'class="eyk"'}><b>${words}</b> = ${pts}</span>`;
+    const top = (c.top || []).map(([w, pts], i) => (pts > c.p[0] ? chip('t' + i, i ? `±${w}${spec.unit}` : 'Exact', pts) : '')).join('');
+    return `<div class="eykey${top ? ' more' : ''}" aria-label="Scoring">${top}${c.b.map((b, i) => (c.p[i] > 0 ? chip(i, `±${b}${spec.unit}`, c.p[i]) : '')).join('')}</div>`;
   }
 
   function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn) {

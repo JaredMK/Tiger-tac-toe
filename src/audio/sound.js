@@ -804,6 +804,14 @@ def('bunNo', 0.14, (c, d, t) => { sfxTone(c, d, t, 280, .1, { to: 210, vol: .4, 
 def('bunWipe', 0.5, (c, d, t) => { for (let k = 0; k < 6; k++) { sfxNoise(c, d, t + k * .06, .03, { f: 900 + k * 260, q: 1.5, vol: .4 }); sfxTone(c, d, t + k * .06, 420 + k * 80, .05, { vol: .2, type: 'triangle' }); } }, { level: .42 });
 // [/bunch]
 //
+// [tripleup] Triple Up: its sounds (names start `tup`)
+// A tile tapped up one: a short wooden tick with a rising note. Tiles combining: a bright two-note click (played a note
+// higher with each step of a chain). Tiles landing: a soft clack.
+def('tupTap', 0.1, (c, d, t) => { sfxTone(c, d, t, 660, .08, { to: 880, vol: .4, type: 'triangle' }); sfxNoise(c, d, t, .02, { f: 2600, q: 1.6, vol: .22 }); }, { level: .38, vary: true });
+def('tupJoin', 0.24, (c, d, t) => { sfxTone(c, d, t, 784, .12, { to: 988, vol: .45, type: 'triangle' }); sfxTone(c, d, t + .07, 1175, .14, { vol: .32, type: 'sine' }); sfxNoise(c, d, t, .03, { f: 3400, q: 1.2, vol: .2 }); }, { level: .48 });
+def('tupLand', 0.09, (c, d, t) => { sfxNoise(c, d, t, .035, { f: 1000, q: 1.2, vol: .5 }); sfxTone(c, d, t, 280, .06, { to: 190, vol: .3, type: 'triangle' }); }, { level: .34, vary: true });
+// [/tripleup]
+//
 // [castle] Castle Smash: its sounds (names start `cs`)
 def('csPull', 0.3, (c, d, t) => { sfxTone(c, d, t, 92, .26, { to: 132, type: 'sawtooth', vol: .2, att: .03 }); sfxNoise(c, d, t + .02, .24, { f: 700, to: 1300, q: 5, vol: .22, att: .04 }); }, { level: .3 });
 def('csFling', 0.3, (c, d, t) => { sfxTone(c, d, t, 210, .07, { to: 120, type: 'triangle', vol: .6 }); sfxNoise(c, d, t, .03, { f: 1800, q: 1, vol: .35, att: .001 }); sfxNoise(c, d, t + .03, .24, { f: 500, to: 2200, q: 1.2, vol: .3, att: .05 }); }, { level: .5 });
@@ -1106,7 +1114,7 @@ def('toCrash', 0.5, (c, d, t) => { for (let k = 0; k < 4; k++) { sfxTone(c, d, t
 def('toDeck', 0.16, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 1500, q: .9, vol: .45, att: .001 }); sfxTone(c, d, t, 260, .12, { to: 200, type: 'triangle', vol: .4, att: .001 }); }, { level: .36 });
 def('toWin', 0.62, (c, d, t) => { [523, 659, 784, 1047].forEach((f, k) => sfxTone(c, d, t + k * .1, f, k === 3 ? .3 : .12, { type: 'triangle', vol: .45, att: .004 })); }, { level: .5 });
 // [/tallorder]
-const GAME_ACT = /^(bunch|ice|tpk|wwp|tall|pint|gems|castle|tanks|jig|hive|stw|pt|ey|rl|mo|tk|wl|gpn|pizza|tcu|strail)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
+const GAME_ACT = /^(tup|bunch|ice|tpk|wwp|tall|pint|gems|castle|tanks|jig|hive|stw|pt|ey|rl|mo|tk|wl|gpn|pizza|tcu|strail)-/;   // a control of one of these games (its data-act starts with the game's prefix) plays the game's own sound, never the interface's tap
 const TAP_SOUND = { 'golf-key': 'open', 'ky-hold': null, 'mj-pick': null, 'pj-pick': null, 'tw-place': null, wtzoom: null, wtpan: null, 'tw-q': null, 'tw-dir': null, 'tp-stop': null, 'tl-go': null, 'tl-undo': null, 'tl-done': null, 'ns-d': null, 'ns-s': null, 'ns-clr': null, 'bd-col': null, 'bd-turn': null, 'bd-drop': null, 'rr-go': null, 'rt-go': null, 'fs-go': null, 'ck-stop': null, 'hr-go': null, explain: 'open', 'explain-close': 'close', pause: 'open', 'pause-resume': 'close', zoom: null, move: null, pick: null,
   'echo-tap': null, 'echo-play': null, 'echo-bet': null, 'echo-go': null, bulls: null, bowl: null, 'run-go': null, 'fing-start': null, 'odd-reveal': null, 'trivia-reveal': null, 'att-start': null, 'hc-key': null, 'snap-cell': null, 'snap-submit': null, pokmark: null, domtile: null, hpsel: 'select',   // a game's own inputs: each plays its own sound (from its handler or its move), never the click as well
   mmcol: 'peg', mmslot: 'peg', rlnum: 'peg', rlgrp: 'peg', rlzero: 'peg', key: 'key', bksp: 'key', enter: 'key', side: 'toggle', kind: 'toggle', 'anim-set': 'toggle', lside: 'toggle', timer: 'toggle', adv: 'toggle',

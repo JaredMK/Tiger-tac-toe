@@ -300,7 +300,7 @@ Walkthrough 3: Hold enough circles, or take them all, to win.
 
 ## Croc Bite [crocbite]
 Category: More skill
-Play: A croc opens its jaws for a moment, then snaps them shut. Guess how many degrees wide they were. The closer you are, the more points: within {b1}° scores {p1}, within {b2}° {p2}, within {b3}° {p3}.
+Play: A croc opens its jaws for a moment, then snaps them shut. Guess how many degrees wide they were. The closer you are, the more points: exactly right scores {pExact}, within {bNear}° {pNear}, within {b1}° {p1}, within {b2}° {p2}, within {b3}° {p3}.
 Win: First to {goal} points.{evenText}
 Lineup card: A croc opens wide for a moment. Guess the angle of its bite in degrees. Closest scores most.
 Walkthrough 1: Tap Open wide and watch the jaws.
@@ -1162,7 +1162,7 @@ Walkthrough 3: Have the most points at the end to win.
 
 ## Shape Split [split]
 Category: More skill
-Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The closer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
+Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The closer to half and half, the more you score: a perfect 50/50 is {ptsPerfect}, within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
 Win: First to {target} points.
 Lineup card: Cut your shape in two with one straight line. The closer to half and half, the more you score.
 Walkthrough 1: Drag one straight line across the shape.
@@ -1446,6 +1446,15 @@ Lineup card: One key opens the chest. Each wrong key disappears. Who will get th
 Walkthrough 1: Tap a key to try it in the lock.
 Walkthrough 2: A wrong key is gone. That leaves fewer to try.
 Walkthrough 3: Find the right key and the prize is yours.
+
+## Triple Up [tripleup]
+Category: More brain
+Play: Tap a tile to raise its number by one. When three or more tiles with the same number touch, they combine into one tile that is one higher, and you get a point for each tile that combined. New tiles drop in, and anything that matches then combines too. {tapText}
+Win: First to {target} points.{evenText}
+Lineup card: Tap a number to raise it. Three of the same touching combine for points. Reach the target first.
+Walkthrough 1: Tap a tile to raise it by one.
+Walkthrough 2: Three or more of the same number touching combine.
+Walkthrough 3: Reach the points to win.
 
 ## Trivia [trivia]
 Category: More brain
