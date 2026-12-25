@@ -1,8 +1,10 @@
 // Chase Around: the rules (pure: no page, no clock; the server runs the same code).
 // One circular track of `spaces` (14) for both players, who start on opposite sides and run the same way round: each is
-// chasing the other. A turn is two moves, as Bingo's: 'draw' turns up two cards from the deck (drawn with the move's rng,
-// the server's online: nothing exists before it, so nothing is hidden; the turn is held to the square, `again`), then the
-// card played, 0 or 1 (its place in the pair); the other goes back. How far a card moves its player depends on how many
+// chasing the other. ONE deck of cards for both (25 December 2026, Jared, v 2: `deck`, the cards of each kind still in
+// it, public; a square from before is dealt again, `stale`): a turn is two moves, as Bingo's: 'draw' turns up two cards
+// from the deck (drawn with the move's rng, the server's online: the deck has no order before it, so nothing is hidden;
+// the turn is held to the square, `again`), then the card played, 0 or 1 (its place in the pair): it is used up, the
+// other goes back into the deck. A deck that cannot make a pair is every card shuffled together again (`last.shuffle`). How far a card moves its player depends on how many
 // times that player has played that card in this square: the 1st, 2nd or 3rd time (every time after the 3rd as the 3rd).
 // Landing on or passing the other player catches them and takes the square; backing into them hands it over (note
 // 'backed', `winner`); the Trap's 3rd play takes it wherever they stand (note 'trap'). Both players see everything: the
@@ -43,7 +45,22 @@ export function chaseMove(c, gap, cnt, k) {
   if (-x.v >= c.n - gap) return { ...x, v: gap - c.n, end: 'backed' };
   return { ...x, end: null };
 }
-// Every pair the deck can turn up, with its chance: [i, j, p].
+// The deck as it stands (the cards of each kind left), and every pair IT can turn up, with its chance: [i, j, p]: two
+// cards drawn one after the other, the second of another kind unless `twins`.
+export const chaseDeck = (mini, c = chaseCfg(mini)) => (Array.isArray(mini.deck) && mini.deck.length === 5 ? mini.deck : c.odds);
+export const chaseLeft = d => d.reduce((s, v) => s + v, 0);
+export function deckPairs(c, d) {
+  const T = chaseLeft(d), out = [];
+  for (let i = 0; i < 5; i++) for (let j = c.twins ? i : i + 1; j < 5; j++) {
+    if (!d[i] || !d[j]) continue;
+    const p = i === j ? (d[i] > 1 ? d[i] * (d[i] - 1) / (T * (T - 1)) : 0) : c.twins ? 2 * d[i] * d[j] / (T * (T - 1)) : d[i] * d[j] / T * (1 / (T - d[i]) + 1 / (T - d[j]));
+    if (p) out.push([i, j, p]);
+  }
+  return out;
+}
+// The deck a draw is made from: as it stands, or every card again once it cannot make a pair.
+export function chaseDrawFrom(c, d) { const pairs = deckPairs(c, d); return pairs.length ? { deck: d, pairs, shuffle: false } : { deck: c.odds.slice(), pairs: deckPairs(c, c.odds), shuffle: true }; }
+// Every pair the whole deck turns up, by its kinds' shares alone (the computer's long view, ai.js solve): [i, j, p].
 export function chasePairs(c) {
   const out = []; let z = 0;
   for (let i = 0; i < 5; i++) for (let j = c.twins ? i : i + 1; j < 5; j++) { const p = c.odds[i] * c.odds[j] * (i === j ? 1 : 2); if (p) { out.push([i, j, p]); z += p; } }
@@ -51,17 +68,18 @@ export function chasePairs(c) {
 }
 export function create(type) {
   const c = cfgOf(tuneLive(type));
-  return { type, v: 1, pos: { X: 0, O: c.n / 2 }, n: { X: [0, 0, 0, 0, 0], O: [0, 0, 0, 0, 0] }, offer: null, last: null };
+  return { type, v: 2, pos: { X: 0, O: c.n / 2 }, n: { X: [0, 0, 0, 0, 0], O: [0, 0, 0, 0, 0] }, deck: c.odds.slice(), offer: null, last: null };
 }
 const drawn = mini => Array.isArray(mini.offer) && mini.offer.length === 2;
 export function apply(mini, p, m, rng) {
   const c = chaseCfg(mini);
   if (m === CHASE_DRAW) {
     if (drawn(mini)) return { ok: false, reason: 'drawn' };
-    const pairs = chasePairs(c), r = needRng(rng); let x = r(), at = pairs[pairs.length - 1];
+    const from = chaseDrawFrom(c, chaseDeck(mini, c)), pairs = from.pairs, r = needRng(rng); let x = r(), at = pairs[pairs.length - 1];
     for (const q of pairs) if ((x -= q[2]) < 0) { at = q; break; }
+    mini.deck = from.deck.slice();
     mini.offer = r() < 0.5 ? [at[0], at[1]] : [at[1], at[0]];
-    mini.last = { by: p, draw: true, offer: mini.offer.slice() };
+    mini.last = { by: p, draw: true, offer: mini.offer.slice(), shuffle: from.shuffle };
     return { ok: true, outcome: 'continue', note: 'draw', again: true };
   }
   if (m === 'auto') {   // out of time with a pair drawn: both go back
@@ -74,12 +92,14 @@ export function apply(mini, p, m, rng) {
   const offer = mini.offer.slice(), k = offer[m], gap = chaseGap(mini, p, c.n), x = chaseMove(c, gap, mini.n[p][k], k), from = mini.pos[p];
   mini.pos[p] = ((from + x.v) % c.n + c.n) % c.n;
   mini.n[p][k]++;
+  mini.deck = chaseDeck(mini, c).map((v, i) => (i === k ? Math.max(0, v - 1) : v));   // the card played is used up; the other is back in the deck
   mini.offer = null;
   mini.last = { by: p, m, k, offer, i: x.i, v: x.v, from, gap, end: x.end || '' };
   if (x.end === 'backed') return { ok: true, outcome: 'win', note: 'backed', winner: other(p) };
   if (x.end) return { ok: true, outcome: 'win', note: x.end };
   return { ok: true, outcome: 'continue', note: 'ran' };
 }
+export const stale = mini => mini.v !== 2;   // (a square from before the one deck: dealt again as the record is read)
 export function timeoutClose(mini, p) { return drawn(mini) ? 'auto' : null; }
 export function publicView(mini) { return JSON.parse(JSON.stringify(mini)); }   // (nothing hidden: a pair is drawn at its own move)
 export function randomMove(mini, p, rng, from) { return drawn(mini) ? from([0, 1]) : CHASE_DRAW; }

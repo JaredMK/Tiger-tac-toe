@@ -14,12 +14,12 @@ const old = (o, tune) => mini(o, { ...CHASE_FIRST, ...(tune || {}) });
 const play = (m, p, k) => { m.offer = [k, k === 3 ? 0 : 3]; return R.apply(m, p, 0, null); };
 const [WARM, SLING, TRAP, JOG, SPRINT] = [0, 1, 2, 3, 4];
 
-test('chase: Admin only, shared, 1.65.0; the table of cards; 14 spaces, on opposite sides', () => {
-  assert.deepEqual([M.release, M.minVersion, M.placeholder, M.superChaos, M.format], ['admin', '1.65.0', false, false, 'shared']);
+test('chase: Admin only, shared, 1.66.0; the table of cards; 14 spaces, on opposite sides', () => {
+  assert.deepEqual([M.release, M.minVersion, M.placeholder, M.superChaos, M.format], ['admin', '1.66.0', false, false, 'shared']);
   assert.ok(E.cmpVersion(E.CLIENT_VERSION, M.minVersion) >= 0); assert.ok(E.TYPES.includes('chase') && E.TEST_TYPES.includes('chase')); assert.ok(!E.FIND_MATCH_HOLD.includes('chase'));
   const m = mini(), c = R.chaseCfg(m);
-  assert.deepEqual(c.vals, [[0, 2, 5], [-1, -1, 9], [-2, 0, 0], [1, 1, 1], [5, 1, 0]]);
-  assert.deepEqual([c.odds, c.n, c.trapWins, c.twins, m.pos, m.offer], [[2, 4, 4, 2, 3], 14, true, false, { X: 0, O: 7 }, null]);
+  assert.deepEqual(c.vals, [[0, 2, 4], [-1, -1, 9], [-2, 0, 0], [1, 1, 4], [5, 1, 0]]);
+  assert.deepEqual([c.odds, c.n, c.trapWins, c.twins, m.pos, m.offer, m.v, m.deck], [[4, 4, 4, 4, 4], 14, true, false, { X: 0, O: 7 }, null, 2, [4, 4, 4, 4, 4]]);
   assert.deepEqual([R.chaseGap(m, 'X'), R.chaseGap(m, 'O')], [7, 7]);
   const f = R.chaseCfg(old()); assert.deepEqual([f.n, f.vals, f.odds], [18, [[1, 2, 3], [-1, -1, 6], [0, 0, 0], [2, 2, 2], [3, 0, 1]], [3, 3, 2, 3, 3]]);
 });
@@ -45,8 +45,22 @@ test('chase: the first deck: Trap comes up two thirds as often as the others, ei
   for (const k of [WARM, SLING, JOG, SPRINT]) { assert.ok(n[TRAP] / n[k] > 0.62 && n[TRAP] / n[k] < 0.78, `${n}`); }
   for (let k = 0; k < 5; k++) assert.ok(Math.abs(first[k] / n[k] - 0.5) < 0.03);
   const d = [0, 0, 0, 0, 0]; for (let i = 0; i < 20000; i++) { const m = mini(); R.apply(m, 'X', 'draw', rng); m.offer.forEach(k => d[k]++); }
-  assert.ok(d[TRAP] / d[JOG] > 1.6 && d[SLING] / d[WARM] > 1.6 && d[SPRINT] > d[JOG] && d[SPRINT] < d[TRAP], `${d}`);
+  for (let k = 0; k < 5; k++) assert.ok(Math.abs(d[k] / 40000 - 0.2) < 0.02, `${d}`);   // four of each: every kind as likely
   const t = old({}, { twins: 'on' }); let same = 0; for (let i = 0; i < 500; i++) { t.offer = null; R.apply(t, 'X', 'draw', rng); if (t.offer[0] === t.offer[1]) same++; } assert.ok(same > 50);
+});
+test('chase: one deck for both: the card played is used up, the other goes back; a kind run out never comes up; a deck that cannot make a pair is shuffled whole again', () => {
+  const m = mini(), rng = E.makeRng('one');
+  R.apply(m, 'X', 'draw', rng); assert.deepEqual(m.deck, [4, 4, 4, 4, 4]); const [a, b] = m.offer;
+  R.apply(m, 'X', 0, rng); assert.equal(m.deck[a], 3); assert.equal(m.deck[b], 4); assert.equal(R.chaseLeft(m.deck), 19);
+  R.apply(m, 'O', 'draw', rng); R.apply(m, 'O', 0, rng); assert.equal(R.chaseLeft(m.deck), 18);   // the same deck for the other player
+  const gone = mini({ deck: [3, 0, 0, 2, 4] }); for (let i = 0; i < 300; i++) { gone.offer = null; R.apply(gone, 'X', 'draw', rng); assert.ok(!gone.offer.includes(SLING) && !gone.offer.includes(TRAP)); assert.equal(gone.last.shuffle, false); }
+  for (const deck of [[0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [0, 3, 0, 0, 0]]) { const e = mini({ deck }); const r = R.apply(e, 'X', 'draw', rng); assert.ok(r.ok); assert.equal(e.last.shuffle, true); assert.deepEqual(e.deck, [4, 4, 4, 4, 4]); assert.notEqual(e.offer[0], e.offer[1]); }
+  const tw = mini({ deck: [0, 3, 0, 0, 0] }, { twins: 'on' }); R.apply(tw, 'X', 'draw', rng); assert.deepEqual([tw.last.shuffle, tw.offer], [false, [SLING, SLING]]);
+  const pub = R.publicView(m); assert.deepEqual(pub.deck, m.deck);   // nothing hidden: the deck has no order until a draw
+  assert.equal(R.stale({ v: 1 }), true); assert.equal(R.stale(m), false);
+  // A whole square through the engine: the deck only ever holds what was not played since the last shuffle.
+  const s = mini(); let p = 'X', used = [0, 0, 0, 0, 0];
+  for (let i = 0; i < 400; i++) { const mv = R.randomMove(s, p, rng, x => x[Math.floor(rng() * x.length)]), r = R.apply(s, p, mv, rng); assert.ok(r.ok); if (s.last.draw && s.last.shuffle) used = [0, 0, 0, 0, 0]; if (s.last.k != null && !s.last.draw) used[s.last.k]++; assert.deepEqual(s.deck, used.map(u => 4 - u)); if (r.outcome !== 'continue') break; if (!r.again) p = R.other(p); }
 });
 test('chase: each card runs by the times that player has played it (the 4th as the 3rd), the other player\'s apart', () => {
   for (const [k, want] of [[WARM, [1, 2, 3, 3]], [JOG, [2, 2, 2, 2]], [SPRINT, [3, 0, 1, 1]], [SLING, [-1, -1, 6, 6]]]) {

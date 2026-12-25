@@ -2,18 +2,15 @@
 // Simulations: Chase Around. Slow, so never part of npm test:
 // npm run sim -- chase
 // The computer against itself on tests/sim/duel.js (the targets: a median of 3 to 6 turns each, the first mover 45 to
-// 60% of the decided squares). Hard and Normal play the exact solution (ai.js solve), Normal slipping 35% of the time,
-// Easy a rule of thumb slipping 70%.
-// 24 December 2026, the second table of cards on 14 spaces (cards.js), 3,000 squares each:
-//   Normal v Normal 4.0 turns each (median 4), first mover 54%, every square decided; seven squares in ten end by a
-//   catch, the rest by the 3rd Trap. Hard v Hard 4.6 (median 4.5), 60%. Easy v Easy 3.8 (3.5), 50%.
-//   Hard first beats Normal 76%, second 63%; Normal first beats Easy 71.5%, second 66% (levels.js: 69% and 66 to 71%).
-//   12 spaces 3.3 turns (52%); 16: 4.6 (57.5%); 18: 4.7 (58%); the Trap never winning: 4.6 turns (53%): the chase
-//   ends a square by itself now. One player alone takes 4.8 turns.
-// The first table (CHASE_FIRST: 18 spaces, the Trap doing nothing twice): Normal v Normal 7.2 turns each (median 7),
-//   first mover 59-60%, two squares in three ended by the 3rd Trap (three in four at perfect play); with the Trap never
-//   winning 10.9 turns each and one square in a hundred past 31: running forward is attack and defence at once, so the
-//   chase alone does not end a square.
+// 60% of the decided squares). Hard and Normal look three plays ahead with the deck as it stands and judge the rest by
+// the solved long view (ai.js), Normal slipping 35% of the time; Easy a rule of thumb slipping 70%.
+// 25 December 2026, ONE deck of 20 cards (four of each kind, a card played used up) on 14 spaces (cards.js):
+//   Normal v Normal 4.7 turns each (median 4.5), first mover 54 to 56%, every square decided; squares end by Sprint 35%,
+//   the 3rd Trap 22%, Jog 15%, Slingshot 13%, Warm-up 11%, backing in 3%; the deck is shuffled in one square in twenty.
+//   Hard v Hard 5.9 (median 6), 60%. Easy v Easy 4.3 (3.5), 51%. levels.js: Hard v Normal 74%, Normal v Easy 69%.
+//   The Trap never winning: 5.1 turns (52%). One player alone takes 4.5 turns.
+// The first table (CHASE_FIRST: 18 spaces, the Trap doing nothing twice) ended two squares in three by the 3rd Trap:
+//   running forward is attack and defence at once, so the chase alone does not end a square.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { duel, line } = require('./duel.js');
@@ -30,5 +27,5 @@ test('chase: the levels: Hard beats Normal and Normal beats Easy from the first 
   assert.ok(hn.first > 0.62 && ne.first > 0.62 && nh.first < 0.53 && en.first < 0.53);
 });
 test('chase: other settings (reported)', () => {
-  for (const [n, t, l] of [['hard v hard', null, 'hard'], ['easy v easy', null, 'easy'], ['the first table', CHASE_FIRST], ['12 spaces', { spaces: 12 }], ['16 spaces', { spaces: 16 }], ['18 spaces', { spaces: 18 }], ['Trap an even share', { trapOdds: 3, slingOdds: 3 }], ['the Trap never wins', { trapWins: 'off' }], ['two of a kind can come up', { twins: 'on' }]]) console.log(line(n, duel('chase', l || 'normal', l || 'normal', 1500, t || undefined)));
+  for (const [n, t, l] of [['hard v hard', null, 'hard'], ['easy v easy', null, 'easy'], ['the first table', CHASE_FIRST], ['12 spaces', { spaces: 12 }], ['16 spaces', { spaces: 16 }], ['18 spaces', { spaces: 18 }], ['three of each kind', { warmOdds: 3, slingOdds: 3, trapOdds: 3, jogOdds: 3, sprintOdds: 3 }], ['the Trap never wins', { trapWins: 'off' }], ['two of a kind can come up', { twins: 'on' }]]) console.log(line(n, duel('chase', l || 'normal', l || 'normal', 1500, t || undefined)));
 });
