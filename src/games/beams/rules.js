@@ -1,88 +1,88 @@
-// Beam Down (beams): one patch of space for both players: the force fields of its planets are rings that overlap, with landing
-// pads inside them. A move is a free pad; then the wheel spins for how many of the mover's aliens beam down onto it. The wheel starts
-// with only a 1 on it and gains a number every round (or every spin: TUNE grow) up to 1 to 5, every number as likely as
-// the next. A pad's aliens count for every ring it is inside, and more aliens holds a ring. A ring nobody could win
-// back any more is locked (shared/troops.js); locking more than half takes the square, else whoever holds more once every spin is
-// used (as many: more aliens counting in them); level is a draw and the square resets. The pad is chosen before the spin; the spin is the move's rng (the server's online).
+// Beam Down (beams): five planets for both players, each overlapping its neighbors, with landing pads on them. A move is
+// a free pad; then the wheel spins for how many of the mover's aliens beam down there, 0 to 4, every number as likely (0: nobody
+// lands and the pad stays free). They count on
+// the planet the pad is on, or on both planets where two overlap. The first to land `need` aliens on a planet wins it and
+// it is closed; the first with three planets takes the square. If the pads run out first, more planets takes it and the
+// same number is a draw (the square resets). The pad is chosen before the spin; the spin is the move's rng (the server's online).
+//
+// (December 2026, v: 2, Jared: "difficult to tell what's going on ... simplify this game": it was a random tangle of rings up
+// to three deep, a wheel that grew, and rings that locked "once nobody can win them back". A square from before is dealt
+// again as the record is read, `stale`.)
 import { needRng, randInt } from '../../core/random.js';
 import { tune, tuneLive } from '../../core/tune.js';
-import { troopPut, troopResult, troopTally, troopsDown } from '../shared/troops.js';
 
-export const BMF = { W: 100, H: 110 };
-// How many numbers the wheel has for spin k (0 the first).
-export const beamWheel = (c, k) => Math.min(c.wheel, (c.grow === 'turn' ? k : Math.floor(k / 2)) + 1);
+export const BMF = { W: 100, H: 100, R: 24 };   // the field, and a planet's radius
+export const stale = mini => mini.v !== 2;
 
-// The planets' rings [x, y, r]: a few arrangements, each turned and nudged a little.
-const RINGS = {
-  5: [
-    [[31, 30, 27], [69, 30, 27], [50, 55, 27], [31, 80, 27], [69, 80, 27]],
-    [[50, 28, 26], [28, 47, 26], [72, 47, 26], [36, 80, 26], [64, 80, 26]],
-    [[30, 29, 27], [64, 36, 27], [32, 63, 27], [70, 68, 27], [44, 83, 25]],
-  ],
-  7: [[[50, 25, 23], [25, 40, 23], [75, 40, 23], [50, 55, 23], [25, 70, 23], [75, 70, 23], [50, 85, 23]]],
-};
-const cover = (o, x, y) => o.map(([a, b, r], g) => ({ g, d: r - Math.hypot(a - x, b - y) }));
-// `n` pads, thrown at the field and kept `gap` apart and clear of every ring's edge, a pad inside at least one and at most three
-// rings: a few inside three, most inside two, and every ring with three pads or more.
-export function beamMap(rng, planets, n) {
-  let o, best = null;
-  for (let tries = 0; tries < 12; tries++) {
-    const L = RINGS[planets][randInt(rng, RINGS[planets].length)], fx = rng() < 0.5, fy = rng() < 0.5;
-    o = L.map(([x, y, r]) => [fx ? BMF.W - x : x, fy ? BMF.H - y : y, r]);
-    const pads = [], quota = { 3: Math.round(n * 0.3), 2: Math.round(n * 0.45) }; quota[1] = n - quota[3] - quota[2];
-    for (const gap of [15, 14, 13, 12]) {
-      for (const k of [3, 2, 1]) for (let i = 0; i < 260 && pads.length < n && pads.filter(q => q.r.length === k).length < quota[k]; i++) {
-        const x = 8 + rng() * (BMF.W - 16), y = 8 + rng() * (BMF.H - 16), c = cover(o, x, y), r = c.filter(v => v.d > 0).map(v => v.g);
-        if (r.length !== k || c.some(v => Math.abs(v.d) < 3.2) || pads.some(q => Math.hypot(q.x - x, q.y - y) < gap)) continue;
-        pads.push({ x: Math.round(10 * x) / 10, y: Math.round(10 * y) / 10, r });
-      }
-    }
-    for (let i = 0; i < 600 && pads.length < n; i++) {   // short of some kind: any pad that fits
-      const x = 8 + rng() * (BMF.W - 16), y = 8 + rng() * (BMF.H - 16), c = cover(o, x, y), r = c.filter(v => v.d > 0).map(v => v.g);
-      if (!r.length || r.length > 3 || c.some(v => Math.abs(v.d) < 2.6) || pads.some(q => Math.hypot(q.x - x, q.y - y) < 12)) continue;
-      pads.push({ x: Math.round(10 * x) / 10, y: Math.round(10 * y) / 10, r });
-    }
-    const least = Math.min(...o.map((_, g) => pads.filter(q => q.r.includes(g)).length)), score = pads.length * 10 + Math.min(3, least);
-    if (!best || score > best.score) best = { score, o, c: pads };
-    if (pads.length === n && least >= 3) break;
-  }
-  return { o: best.o, c: best.c };
+// The maps, each set out by hand's rule and the same on both sides: planets' centers, the pairs that overlap (a pad in the middle of
+// each overlap) and the pads of a planet's own, `out` degrees either side of straight away from its overlaps.
+const rad = Math.PI / 180, r1 = v => Math.round(v * 10) / 10;
+const STAR = flip => { const q = Array.from({ length: 5 }, (_, i) => { const a = (72 * i - 90) * rad; return [50 + 27 * Math.cos(a), 52.6 + 27 * Math.sin(a)]; }); return flip ? q.map(([x, y]) => [x, 100 - y]) : q; };
+const MAPS = [
+  { o: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]], join: [[0, 2], [1, 2], [2, 3], [2, 4]], own: [[180, -90, 90], [180, -90, 90], [], [180, -90, 90], [180, -90, 90]] },   // (a die's five)
+  { o: STAR(false), join: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]], own: Array(5).fill([48, -48]) },
+  { o: STAR(true), join: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]], own: Array(5).fill([48, -48]) },
+];
+export const BEAM_MAPS = MAPS.length;
+export function beamMap(k) {
+  const M = MAPS[k] || MAPS[0], o = M.o.map(([x, y]) => [r1(x), r1(y)]), c = M.join.map(([a, b]) => ({ x: r1((o[a][0] + o[b][0]) / 2), y: r1((o[a][1] + o[b][1]) / 2), r: [a, b] }));
+  o.forEach(([x, y], g) => {
+    const near = M.join.filter(j => j.includes(g)).map(j => o[j[0] === g ? j[1] : j[0]]), ax = near.reduce((s, q) => s + q[0] - x, 0), ay = near.reduce((s, q) => s + q[1] - y, 0), away = Math.atan2(-ay, -ax);
+    for (const d of M.own[g]) { const a = away + (d === 180 ? 0 : d * rad); c.push({ x: r1(x + 17.4 * Math.cos(a)), y: r1(y + 17.4 * Math.sin(a)), r: [g] }); }
+  });
+  return { o, c };
 }
-export const beamLeft = mini => mini.total - troopsDown(mini.own);
-// The most, and the average, each spin still to come can beam down.
-export const beamFuture = mini => { const k = troopsDown(mini.own), c = tune(mini); return Array.from({ length: Math.max(0, mini.total - k) }, (_, i) => beamWheel(c, k + i)); };
-export const beamTally = mini => troopTally(mini.o.length, mini.c, mini.own, mini.num, beamFuture(mini));
+export const beamNeed = mini => Math.max(1, tune(mini).need);                  // aliens that win a planet
+export const beamWheel = mini => Math.max(1, tune(mini).wheel);                // the highest number on the wheel
+export const beamBlanks = mini => Math.max(0, tune(mini).blanks);                // the wheel's zeros (nobody lands, the pad stays free)
+export const beamGoal = mini => Math.floor(mini.o.length / 2) + 1;             // planets that take the square
+export const beamWon = (mini, p) => mini.won.split(p).length - 1;
 
 export function create(type, rng) {
-  needRng(rng);
-  const c = tuneLive('beams'), map = beamMap(rng, c.planets === 7 ? 7 : 5, c.total + c.spare), n = map.c.length;
-  return { type, o: map.o, c: map.c, own: '.'.repeat(n), num: Array(n).fill(0), total: Math.min(c.total, n), last: null };
+  needRng(rng); tuneLive('beams');
+  const { o, c } = beamMap(randInt(rng, MAPS.length));
+  return { type, v: 2, o, c, own: '.'.repeat(c.length), num: Array(c.length).fill(0), cnt: { X: Array(5).fill(0), O: Array(5).fill(0) }, won: '.'.repeat(5), last: null };
 }
-export const beamMoves = mini => [...mini.own].map((v, i) => (v === '.' ? i : -1)).filter(i => i >= 0);
+// The pads to pick from: free, and on a planet still open (one whose planets are all won counts for nothing).
+export const beamMoves = mini => [...mini.own].map((v, i) => (v === '.' && mini.c[i].r.some(g => mini.won[g] === '.') ? i : -1)).filter(i => i >= 0);
 export const randomMove = (mini, p, rng) => { const e = beamMoves(mini); return e[randInt(rng, e.length)]; };
+const put = (s, i, v) => s.slice(0, i) + v + s.slice(i + 1);
+// `n` of p's aliens down on pad i, on a copy: the counts, the planets won, and what that makes of the square.
+export function beamPut(mini, i, p, n) {
+  const need = beamNeed(mini), cnt = { X: mini.cnt.X.slice(), O: mini.cnt.O.slice() }, num = mini.num.slice(); num[i] = n;
+  let won = mini.won;
+  for (const g of mini.c[i].r) if (won[g] === '.') { cnt[p][g] = Math.min(need, cnt[p][g] + n); if (cnt[p][g] >= need) won = put(won, g, p); }
+  return { ...mini, own: put(mini.own, i, p), num, cnt, won };
+}
+export function beamResult(mini) {
+  const x = beamWon(mini, 'X'), o = beamWon(mini, 'O'), goal = beamGoal(mini);
+  if (x >= goal || o >= goal) return { win: x >= goal ? 'X' : 'O', note: 'planets' };
+  if (beamMoves(mini).length) return { win: null, note: undefined };
+  return x === o ? { win: null, note: 'tie' } : { win: x > o ? 'X' : 'O', note: 'most' };
+}
 export function apply(mini, p, m, rng) {
   if (!Number.isInteger(m) || m < 0 || m >= mini.own.length) return { ok: false, reason: 'bad' };
   if (mini.own[m] !== '.') return { ok: false, reason: 'taken' };
+  if (!beamMoves(mini).includes(m)) return { ok: false, reason: 'closed' };
   needRng(rng);
-  const k = troopsDown(mini.own), w = beamWheel(tune(mini), k), n = 1 + randInt(rng, w), stop = Math.round(1000 * (0.18 + 0.64 * rng())) / 1000;
-  const was = beamTally(mini), nx = troopPut(mini, m, p, n);
-  mini.own = nx.own; mini.num = nx.num;
-  const tal = beamTally(mini), r = troopResult(tal, beamLeft(mini));
-  mini.last = { by: p, at: m, n, w, k, stop, was: was.map(a => [a.X, a.O, a.lock ? 1 : 0]), now: tal.map(a => [a.X, a.O, a.lock ? 1 : 0]) };
+  const w = beamWheel(mini), n = Math.max(0, 1 + randInt(rng, w + beamBlanks(mini)) - beamBlanks(mini)), stop = Math.round(1000 * (0.18 + 0.64 * rng())) / 1000, nx = n ? beamPut(mini, m, p, n) : { ...mini };
+  mini.last = { by: p, at: m, n, w, z: beamBlanks(mini), stop, was: { cnt: mini.cnt, won: mini.won }, now: { cnt: { X: nx.cnt.X.slice(), O: nx.cnt.O.slice() }, won: nx.won } };
+  mini.own = nx.own; mini.num = nx.num; mini.cnt = nx.cnt; mini.won = nx.won;
+  const r = beamResult(mini);
   if (r.win) return { ok: true, outcome: 'win', ...(r.win === p ? {} : { winner: r.win }), note: r.note };
   return { ok: true, outcome: r.note === 'tie' ? 'draw' : 'continue', note: r.note };
 }
 export const publicView = mini => mini;
 export const timeoutClose = () => null;
 
-// A move's moments (ms): the wheel spins (a wheel with one number on it only nudges round), a beat on its number, the saucer
-// lights its beam and the aliens drop one after another, then the rings' counts tick up, then any lock.
-export const BMT = { spin: 2000, spin1: 900, beat: 320, beam: 260, drop: 150, land: 300, tick: 130, count: 260, lock: 460, hold: 350 };
+// A move's moments (ms): the wheel spins, a beat on its number, the saucer lights its beam and the aliens drop one after
+// another, then the planet's dots fill in one by one (both planets together), then a planet won turns its winner's color.
+export const BMT = { spin: 1700, beat: 320, beam: 260, drop: 170, land: 300, wait: 160, dot: 190, count: 220, win: 520, none: 420, hold: 450 };
 export function beamTimes(l) {
-  const stop = l.w === 1 ? BMT.spin1 : BMT.spin, beam = stop + BMT.beat, down = beam + BMT.beam + BMT.drop * (l.n - 1) + BMT.land;
-  const hits = l.now.map((a, g) => (a[0] !== l.was[g][0] || a[1] !== l.was[g][1] ? g : -1)).filter(g => g >= 0), hit = hits.map((g, i) => ({ g, t: down + BMT.tick * i }));
-  const counted = down + BMT.tick * Math.max(0, hits.length - 1) + BMT.count, locks = l.now.map((a, g) => (a[2] && !l.was[g][2] ? g : -1)).filter(g => g >= 0);
-  return { stop, beam, down, hit, locks, lockAt: counted, end: counted + (locks.length ? BMT.lock : 0) };
+  const stop = BMT.spin, beam = stop + BMT.beat, down = l.n ? beam + BMT.beam + BMT.drop * (l.n - 1) + BMT.land : beam + BMT.none;
+  const hit = l.now.cnt[l.by].map((v, g) => ({ g, from: l.was.cnt[l.by][g], to: v })).filter(h => h.to !== h.from), most = Math.max(0, ...hit.map(h => h.to - h.from));
+  const dots = down + BMT.wait, counted = most ? dots + BMT.dot * (most - 1) + BMT.count : down, wins = [...l.now.won].map((v, g) => (v !== l.was.won[g] ? g : -1)).filter(g => g >= 0);
+  return { stop, beam, down, hit, dots, most, wins, winAt: counted, end: counted + (wins.length ? BMT.win : 0) };
 }
 export function moveFlash(m, p, range, from, mini, flash) { flash.bm = mini.last ? JSON.parse(JSON.stringify(mini.last)) : null; }
 export const flashMs = f => (f && f.bm ? beamTimes(f.bm).end + BMT.hold : 0);

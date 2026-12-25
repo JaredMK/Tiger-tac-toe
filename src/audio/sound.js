@@ -1009,7 +1009,7 @@ def('sqHorn', 0.3, (c, d, t) => { sfxTone(c, d, t, 392, .09, { type: 'triangle',
 def('sqStep', 0.1, (c, d, t) => { sfxNoise(c, d, t, .035, { f: 800, q: .9, vol: .5, att: .001 }); sfxTone(c, d, t, 260, .06, { to: 170, type: 'triangle', vol: .45, att: .002 }); }, { level: .4, vary: true });
 def('sqCount', 0.12, (c, d, t) => { sfxNoise(c, d, t, .015, { f: 2600, q: 1.5, vol: .3, att: .001 }); sfxTone(c, d, t, 587, .1, { type: 'triangle', vol: .42, att: .002 }); }, { level: .4 });
 def('sqGate', 0.42, (c, d, t) => { sfxNoise(c, d, t, .05, { f: 900, q: .8, vol: .6, att: .001 }); sfxTone(c, d, t, 294, .12, { to: 196, type: 'triangle', vol: .55, att: .002 }); [784, 1175].forEach((f, i) => sfxTone(c, d, t + .12 + i * .08, f, .16, { type: 'triangle', vol: .32, att: .003 })); }, { level: .6 });
-// [beams] Beam Down: the saucer's hum, the wheel's tick and stop, the beam, an alien landing, a ring's count, a ring closing.
+// [beams] Beam Down: the saucer's hum, the wheel's tick and stop, the beam, an alien landing, a dot filling in, a planet won.
 def('bmHover', 0.5, (c, d, t) => { sfxTone(c, d, t, 330, .24, { to: 440, vol: .3, att: .06 }); sfxTone(c, d, t + .22, 440, .26, { to: 350, vol: .3, att: .04 }); }, { level: .3 });
 def('bmTick', 0.05, (c, d, t) => { sfxTone(c, d, t, 1050, .035, { to: 820, type: 'triangle', vol: .36, att: .001 }); }, { level: .3 });
 def('bmStop', 0.24, (c, d, t) => { sfxTone(c, d, t, 659, .1, { type: 'triangle', vol: .42, att: .002 }); sfxTone(c, d, t + .07, 988, .15, { type: 'triangle', vol: .36, att: .003 }); }, { level: .5 });

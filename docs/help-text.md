@@ -103,12 +103,12 @@ Walkthrough 4: Reach the top barrel first to win.
 
 ## Beam Down [beams]
 Category: More luck
-Play: Pick a landing pad, then the wheel spins for how many of your aliens land there. They count for every ring the pad is inside. The wheel starts with just a 1 and gains a number {growText}, up to {wheel}. Whoever has the most aliens in a ring holds it, and it locks once nobody can win it back.
-Win: Lock more than half of the rings, or hold the most after {total} spins. Tied on rings? More aliens wins.
-Lineup card: Pick a landing pad where the rings overlap, then spin the wheel for how many aliens you get. Hold the most rings.
-Walkthrough 1: Tap a landing pad, then see how many aliens land.
-Walkthrough 2: They count in every ring around that pad.
-Walkthrough 3: Lock more than half of the rings to win.
+Play: Pick a landing pad, then spin the wheel to see how many of your aliens land. Where two planets overlap, they count on both. Land {need} aliens on a planet to win it.
+Win: Win 3 of the 5 planets. If the pads run out, whoever has more planets wins.
+Lineup card: Pick a landing pad, then spin for how many aliens land. Get 4 on a planet to win it. Win 3 planets.
+Walkthrough 1: Tap a landing pad. The wheel says how many of your aliens land.
+Walkthrough 2: Where two planets overlap, they count on both.
+Walkthrough 3: Fill your row of dots to win a planet. Win three planets.
 
 ## Bin Shot [toss]
 Category: More skill

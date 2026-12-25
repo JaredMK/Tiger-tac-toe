@@ -389,7 +389,7 @@
         {
           "id": "your-squad-beam",
           "title": "Squad Up and Beam Down",
-          "steps": "Test play a square of each from Admin, Games. Judge whether each feels like its own game, and whether the growing squads and the growing wheel are fun.",
+          "steps": "Test play a square of each from Admin, Games. Judge whether each feels like its own game, whether the growing squads are fun, and whether Beam Down now makes sense without explaining (it was made simpler December 25).",
           "covers": [
             "squad-up-new-game",
             "beam-down-new-game"
@@ -1179,9 +1179,7 @@
           "title": "New game: Beam Down",
           "steps": [
             "In Admin, Games, Beam Down, tap Test play. Pick a landing pad, then the wheel spins for how many aliens land there.",
-            "The first round's wheel has only a 1, the next 1 and 2, up to 1 to 5. Those aliens count in every ring the pad is inside.",
-            "A ring nobody can win back locks. Locking more than half of the rings ends the square early.",
-            "Try the setting for the wheel gaining a number every turn in place of every round, and Spins at 12, 14 and 16.",
+            "Replaced December 25, 2026 by the simpler version: follow beam-down-simpler for the rules.",
             "Judge the look: night sky, a saucer and a wheel, nothing like Districts."
           ],
           "who": "you"
@@ -4017,6 +4015,23 @@
             "status": "checked",
             "on": "2026-12-25",
             "how": "200 random shots compared with the real table physics in an automatic test, and the table looked at in a browser at phone size. Not tried with a finger on a real phone."
+          }
+        },
+        {
+          "id": "beam-down-simpler",
+          "title": "Beam Down is simpler: five clear planets, first to 4 aliens wins one",
+          "steps": [
+            "In Admin, Games, Beam Down, tap Test play. There are five planets. Each has a row of red dots and a row of yellow dots in the middle.",
+            "Tap a landing pad. The wheel (0 to 4) says how many of your aliens land, and that many dots fill in on that planet.",
+            "Tap a pad marked x2, where two planets overlap: the dots fill in on both planets.",
+            "Fill all 4 of your dots and the planet turns your color. Win 3 planets and you win the square.",
+            "Spin a 0: nobody lands and the pad can be used again."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Game and screen tests, 6,000 computer games for balance, and screenshots at 320, 360 and 390 px wide. Not played by a person."
           }
         }
       ]

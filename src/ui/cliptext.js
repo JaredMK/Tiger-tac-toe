@@ -4,7 +4,7 @@
 export const CLIP_TEXT = {
   apple: ['Tap Spin. Picked apples drop into your bucket.', 'The bird takes some back.', 'Fill your bucket first to win.'],
   barrel: ['Your barrel swings by itself.', 'Tap when it points at the barrel above.', 'Miss and your turn ends.', 'Reach the top barrel first to win.'],
-  beams: ['Tap a landing pad, then see how many aliens land.', 'They count in every ring around that pad.', 'Lock more than half of the rings to win.'],
+  beams: ['Tap a landing pad. The wheel says how many of your aliens land.', 'Where two planets overlap, they count on both.', 'Fill your row of dots to win a planet. Win three planets.'],
   bglite: ['Roll, then tap or drag a piece to a green space.', 'The other player moves the opposite way.', 'Land on a lone piece to send it back.', 'Get all your pieces off the end first to win.'],
   bingo: ['Tap Pick numbers and the balls roll out.', 'Tap one to call it. It marks both cards if it\'s on them.', 'Complete a line on your card first.'],
   birdsong: ['Tap to hear the two birds sing.', 'Slide to the note halfway between them.', 'Closer scores more. Reach the target first to win.'],

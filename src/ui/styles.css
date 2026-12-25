@@ -8704,24 +8704,27 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .sqwon { animation: sqwon .3s var(--t) ease-in-out; } @keyframes sqwon { 40% { transform: translateY(-2.5px); } }
 .tsqd { display: block; width: 100%; } .tsqr { stroke: var(--wood); stroke-width: 2; } .tsqf { fill: var(--stone); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .tsqf.X { fill: color-mix(in srgb, var(--x) 55%, var(--paper)); } .tsqf.O { fill: color-mix(in srgb, var(--o) 55%, var(--paper)); } .tsqf.X.lock { fill: var(--x); } .tsqf.O.lock { fill: var(--o); } .tsqf.lock { stroke-width: 3.6; }
 .tsqc { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .tsqc.X { fill: var(--x); } .tsqc.O { fill: var(--o); }
-/* [beams] Beam Down: a night sky, force fields, stations and landing pads; the wheel between the tallies (games/beams/view.js; the times BMT) */
+/* [beams] Beam Down: a night sky, five planets that overlap, landing pads and rows of dots; the wheel between the tallies (games/beams/view.js; the times BMT) */
 .g-bmd { --sky: color-mix(in srgb, var(--cabinet) 48%, var(--ink)); }
 .bmtop { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; } .bmtop .ctal { flex-direction: column; flex-wrap: nowrap; align-items: center; } .bmtop .ctal > .tnm { flex: none; max-width: 100%; } .bmtop .ctal > .tnm + * { margin: 0; }
 .bmwheel { display: block; height: auto; overflow: visible; width: clamp(108px, calc(var(--gh) * .22), 140px); }
-.bmwsh { fill: var(--ink); } .bmrim { fill: var(--cabinet); stroke: var(--ink); stroke-width: 2.6; } .bmwb { fill: var(--paper); stroke: var(--ink); stroke-width: 1; } .bmwb.off { fill: var(--ink); }
-.bmseg { stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; } .bmseg.s0, .bmseg.s5 { fill: var(--glass); } .bmseg.s1, .bmseg.s6 { fill: var(--sea-2); } .bmseg.s2, .bmseg.s7 { fill: var(--purple); } .bmseg.s3 { fill: var(--felt-teal); } .bmseg.s4 { fill: var(--felt-pink); }
-.bmwheel text { font: 400 19px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmwheel text.one { font-size: 30px; transform: translateY(-15px); } .bmhub { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+.bmwsh { fill: var(--ink); } .bmrim { fill: var(--cabinet); stroke: var(--ink); stroke-width: 2.6; }
+.bmseg { stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; } .bmseg.z { fill: var(--stone); } .bmseg.s1 { fill: var(--glass); } .bmseg.s2 { fill: var(--sea-2); } .bmseg.s3 { fill: var(--purple); } .bmseg.s5 { fill: var(--felt-pink); } .bmseg.s4 { fill: var(--felt-teal); }
+.bmwheel text { font: 400 22px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmhub { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
 .bmptr { stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .bmptr.X { fill: var(--x); } .bmptr.O { fill: var(--o); } .bmwheel.over { opacity: .55; }
 .bmturn { transform: rotate(var(--from, 0deg)); } .g-bmd.play .bmturn { animation: wspinw var(--ms) both; }
-.bmmap { display: block; width: min(100cqw, calc(100cqh * 106 / 126)); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+.bmmap { display: block; width: min(100cqw, 100cqh); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
 .bmsksh { fill: var(--ink); } .bmsky { fill: var(--sky); stroke: var(--ink); stroke-width: 1.2; } .bmstar { fill: var(--paper); opacity: .75; }
-.bmring { fill: color-mix(in srgb, var(--glass) 9%, transparent); stroke: var(--glass); stroke-width: 1.1; stroke-dasharray: 3 2; } .bmring.X { fill: color-mix(in srgb, var(--x) 22%, transparent); stroke: var(--x); } .bmring.O { fill: color-mix(in srgb, var(--o) 22%, transparent); stroke: var(--o); }
-.bmring.lock { stroke-width: 2.6; stroke-dasharray: none; } .bmring.lock.X { fill: color-mix(in srgb, var(--x) 40%, transparent); } .bmring.lock.O { fill: color-mix(in srgb, var(--o) 40%, transparent); }
-.bmwon { fill: none; stroke: var(--paper); stroke-width: 1.4; opacity: 0; animation: bmwon .35s var(--t) ease-out; } @keyframes bmwon { from { opacity: 1; stroke-width: 6; } to { opacity: 0; } }
-.bmn path { stroke: var(--ink); stroke-width: .9; stroke-linejoin: round; } .bmn.X path { fill: var(--x); } .bmn.O path { fill: var(--o); } .bmn.nil path { fill: var(--paper); }
-.bmn text { font: 400 6.4px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmn.X:not(.nil) text { fill: #fff; } .bmn.nil text { fill: var(--muted); }
-.bmlock path { fill: none; stroke: var(--ink); stroke-width: 1.1; } .bmlock rect { fill: var(--paper); stroke: var(--ink); stroke-width: .8; } .bmlock.in { animation: sqlockin var(--lk) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; }
-.bmpsh { fill: var(--ink); } .bmpad { fill: color-mix(in srgb, var(--cabinet) 50%, var(--glass)); stroke: var(--ink); stroke-width: 1; } .bmlt { fill: var(--paper); stroke: var(--ink); stroke-width: .6; }
+.bmpl { fill: var(--sea); } .bmpl.X { fill: var(--x); } .bmpl.O { fill: var(--o); } .bmedge { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.bmlens { fill: color-mix(in srgb, var(--sea) 45%, var(--paper)); } .bmlens.X { fill: var(--x); } .bmlens.O { fill: var(--o); } .bmlens.off { fill: var(--stone); }
+.bmlit { fill: none; stroke: var(--paper); stroke-width: 2.6; opacity: 0; animation: bmlit var(--ms) var(--t) ease-out; } @keyframes bmlit { from, 60% { opacity: 1; } to { opacity: 0; } }
+.bmplate { fill: var(--ink); } .bmdot.X { fill: color-mix(in srgb, var(--x) 38%, var(--ink)); } .bmdot.O { fill: color-mix(in srgb, var(--o) 38%, var(--ink)); } .bmdot.on.X { fill: var(--x); stroke: var(--paper); stroke-width: .5; } .bmdot.on.O { fill: var(--o); stroke: var(--paper); stroke-width: .5; }
+.bmdot.late { transform-box: fill-box; transform-origin: center; animation: bmdot .26s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes bmdot { from { transform: scale(0); } 55% { transform: scale(1.7); } }
+.bmbadge { fill: var(--paper); stroke: var(--ink); stroke-width: 1.1; } .bmflag.X .tmk, .tbmw.X .tmk { stroke: var(--x); } .bmflag.O .tmk, .tbmw.O .tmk { stroke: #d99a00; } .bmflag.in { animation: sqpop .34s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; }
+.bmx2 { font: 400 6.6px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmspotc { fill: none; stroke: var(--ink); stroke-width: .9; } .bmspot.shut { opacity: .4; }
+.bmgot { display: flex; gap: 5px; } .bmgot i { position: relative; width: 19px; height: 19px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--paper); } .bmgot i.on::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--x); } .ctal.O .bmgot i.on::after { background: var(--o); }
+.bmgot i.late::after { animation: sqpop .3s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; }
+.bmpsh { fill: var(--ink); } .bmpad { fill: color-mix(in srgb, var(--cabinet) 50%, var(--glass)); stroke: var(--ink); stroke-width: 1; }
 .bmmap.go .bmspot.open .bmpad { stroke: var(--paper); stroke-width: 1.3; animation: bmready 1.8s ease-in-out infinite; } .bmmap.go.tX .bmspot.open .bmpad { fill: var(--x-soft); } .bmmap.go.tO .bmspot.open .bmpad { fill: var(--o-soft); } @keyframes bmready { 50% { transform: scale(1.14); } }
 .bmspot.open:active .bmpad, .bmspot.open:focus-visible .bmpad { stroke-width: 2.2; }
 .bmskin { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .bmfeel { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; } .bmtip, .bmskin { fill: inherit; } .bmtip { stroke: var(--ink); stroke-width: .6; }
@@ -8733,8 +8736,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .bmship { opacity: 0; animation: bmship .55s cubic-bezier(.2, .8, .3, 1) forwards, bmgone .32s var(--u) cubic-bezier(.6, 0, .9, .5) forwards; } @keyframes bmship { from { opacity: 1; transform: translateX(var(--sx)); } to { opacity: 1; } } @keyframes bmgone { from { opacity: 1; transform: none; } to { opacity: 1; transform: translate(calc(var(--sx) * -1.6), -14px); } }
 .bmbob { animation: bmbob .8s ease-in-out infinite; } @keyframes bmbob { 50% { transform: translateY(-1.3px); } }
 .bmdome { fill: var(--glass); stroke: var(--ink); stroke-width: .9; } .bmhull { stroke: var(--ink); stroke-width: 1; } .bmship.X .bmhull { fill: var(--x); } .bmship.O .bmhull { fill: var(--o); } .bmbulb { fill: var(--paper); stroke: var(--ink); stroke-width: .5; }
-.tbmd { display: block; width: 100%; } .tbmsky { fill: color-mix(in srgb, var(--cabinet) 48%, var(--ink)); stroke: var(--ink); stroke-width: 2; } .tbmr { fill: color-mix(in srgb, var(--glass) 12%, transparent); stroke: var(--glass); stroke-width: 1.6; }
-.tbmr.X { fill: color-mix(in srgb, var(--x) 32%, transparent); stroke: var(--x); } .tbmr.O { fill: color-mix(in srgb, var(--o) 32%, transparent); stroke: var(--o); } .tbmr.lock { stroke-width: 4.5; } .tbmp { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; } .tbmp.X { fill: var(--x); } .tbmp.O { fill: var(--o); }
+.tbmd { display: block; width: 100%; } .tbmsky { fill: color-mix(in srgb, var(--cabinet) 48%, var(--ink)); stroke: var(--ink); stroke-width: 2; } .tbmr { fill: var(--sea); stroke: var(--ink); stroke-width: 2; } .tbmr.X { fill: var(--x-soft); stroke: var(--x); stroke-width: 4; } .tbmr.O { fill: var(--o-soft); stroke: var(--o); stroke-width: 4; } .tbmb { fill: var(--ink); } .tbmb.X { fill: var(--x); stroke: var(--ink); } .tbmb.O { fill: var(--o); stroke: var(--ink); }
 
 /* [geopin] Drop a Pin (src/games/geopin/view.js): the tallies, the photo, the map (a canvas), the line, Guess; the photo
    opened lies over the whole game. The map keeps the world's own shape; the photo takes the room left. */
