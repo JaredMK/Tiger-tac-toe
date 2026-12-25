@@ -76,7 +76,7 @@ export { PINB, PINB_LIMITS, PINB_KIT, setPinConfig, pinConfig, pinCount, pinDeal
 export { PLINKO_DEFAULTS } from '../games/plinko/meta.js';
 export { PLINKO, plinkoPath, plinkoOdds, PLINKO_LIMITS, PLINKO_CFG, plinkoNorm, setPlinkoConfig, plinkoConfig, plinkoPegs, plinkoBonus, plinkoTouches, plinkoWays, plinkoDist, plinkoExp, plinkoOpen } from '../games/plinko/rules.js';
 export { PONG, pongThrow, pongAimAt, pongAimXY, pongDist } from '../games/pong/rules.js';
-export { POOLG, poolPow, poolMine, poolLeft, poolRank, poolIds, poolOwns, poolFree, poolSpot, poolExtra, poolSight, poolReach } from '../games/pool/rules.js';
+export { POOLG, poolPow, poolMine, poolLeft, poolRank, poolIds, poolOwns, poolFree, poolSpot, poolExtra, poolSight, poolReach, poolRoll, poolGuide, POOL_GUIDE } from '../games/pool/rules.js';
 export { RL, RLT, rlRed, rlBet, rlCovers } from '../games/rl/rules.js';
 export { ROAD, ROAD_SEGS, ROAD_LAYOUTS, ROAD_BY_COUNT, ROAD_CFG, roadGeom, roadsNorm, setRoadsConfig, roadsConfig, roadLongest, roadPick } from '../games/roads/rules.js';
 export { ROADS_DEFAULTS } from '../games/roads/meta.js';
@@ -92,7 +92,7 @@ export { findRun, WINDOWS, windowsOf, lineNeeds, threatScore, pickValued } from 
 export { PHYS_TYPES, PHYSICS, setPhysics, physicsReady, physShot, wrapAim, aimTo, physRun, physLast, physScore, physCandidates, physAi, physRandom, physNeeds } from '../games/shared/physics.js';
 export { raceNeeds, PLACE_MS, randomEmpty } from '../games/shared/placement.js';
 export { RUN_TYPES, RUN_DEFAULTS, RUN_LIMITS, RUN_EXTRA, RUN, RUNT, RUN_CFG, runNorm, setRunConfig, runConfig, runSpeed, runSecs, runAfter, runGrace, runCave, caveHeight, caveWalls, runWalls, weightedPick, runCourse, runCheck, runAuto, normCdf, runAiMean, runAi, runPilot, runNeeds, runLog, runStart, runStepOf, runJump, runRelease, runLane, runLaneX, runInput, runLogOf, runUnlog, runReplayer, runReplayTo, runReplay, overlap, runHit, runStep, runTick, runResult } from '../games/shared/runner.js';
-export { SHELF, SHELFT, shelfOn, shelfAt, shelfNeed, shelfOpen, shelfCfg, shelfTimes } from '../games/shelves/rules.js';
+export { SHELF, SHELFT, shelfOn, shelfAt, shelfMaj, shelfNeed, shelfOpen, shelfCfg, shelfTimes } from '../games/shelves/rules.js';
 export { HOP_DEFAULTS } from '../games/skyhop/meta.js';
 export { HOP_LIMITS, HOP_KIT, setHopConfig, hopConfig, hopPeak, hopCourse, hopPx, hopStart, hopCam, hopStep, hopResult, hopPlan, hopAi } from '../games/skyhop/rules.js';
 export { SNAKE, snakeAi, snakeHand, snakeRunMs, snakeCheck, snakeMaxTicks } from '../games/snake/rules.js';

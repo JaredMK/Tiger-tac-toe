@@ -44,7 +44,8 @@ export function pongPre(f) {
 function pongTable(mini, a, o) {
   const g = a && a.pong ? a.pong : null, l = mini.last, turn = o.turn, rack = g ? a.by : o.view && l ? l.by : turn;
   const pre = g ? pongPre(a) : 0, P = g ? pongPlan(g, pre) : null, still = REDUCED;
-  const cups = p => `<span class="pcups" aria-label="${mini.cups[p].filter(Boolean).length} cups left">${mini.cups[p].map((up, k) => `<i ${g && g.sunk && a.by === p && g.cup === k && !still ? lateAt('on', P.splash, 'out') : `class="${up ? 'on' : ''}"`}></i>`).join('')}</span>`;   // (the cup made empties at the splash, not before)
+  // Each tally: a dot a cup to sink, filled as that player sinks them, so more filled is ahead (25 December 2026, Jared: as every other game's pips). The one just sunk fills at the splash, not before.
+  const cups = p => { const n = mini.cups[p].filter(up => !up).length; return `<span class="pcups" aria-label="${n} of ${mini.cups[p].length} cups sunk">${mini.cups[p].map((up, k) => `<i ${g && g.sunk && a.by === p && k === n - 1 && !still ? lateAt('on', P.splash, 'in') : `class="${k < n ? 'on' : ''}"`}></i>`).join('')}</span>`; };
   const tal = p => arcTally(p, o, cups(p));
   const pend = !g && launchOn(o.zoom), mine = !o.view && !g && !o.locked && !o.done && !pend;
   const standing = mini.cups[rack].filter(Boolean).length;

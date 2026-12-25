@@ -230,7 +230,7 @@ function drawAim(g, mini, pos, dr) {
     c.setLineDash([4, 4]); c.lineWidth = 2.5; c.strokeStyle = P.paper; c.stroke(); c.restore();
     return;
   }
-  if (mini.type === 'pool') { viewOf('pool').drawPoolAim(g, mini, pos, shot, dr.p); return; }   // Pool: the cue, the sight line to the first ball or rail, the meter (games/pool/view.js)
+  if (mini.type === 'pool') { viewOf('pool').drawPoolAim(g, mini, pos, shot, dr.p); return; }   // Pool: the cue, the guides (where the balls will go), the meter (games/pool/view.js)
   viewOf('golf').drawGolfAim(g, mini, pos, shot, dr.p);                           // Mini Golf: the putter, a short aim arrow, the power bar (games/golf/view.js)
 }
 // A pull let go back at the ball (within PHYS_CANCEL_PX of it on the screen) or hardly pulled at all: no shot.

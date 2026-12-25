@@ -23,6 +23,6 @@ export const TUNE = [
   { k: 'ready', label: 'Lines one shape from full at the start (0: every clear must be set up)', def: 4, min: 0, max: 9, step: 1, group: 'Board' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/blox): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Place a shape a turn on one shared board. Fill a row, column or box to clear it. Mostly skill.';
+export const lineupBlurb = 'Place one shape per turn on one shared board. Fill a row, column or box to clear it. Mostly skill.';
 export const luckSkill = 4;
 export const format = 'shared';

@@ -128,3 +128,26 @@ test('mtiles: the computer: legal at every level on every board; Normal takes th
   const out = A.best(E.publicMini(big), 'X', E.makeRng('t'), {}, { level: 'hard', until: () => 0 }).move; assert.ok(R.mtDirs(big.bd.S.cells, 5).includes(out), 'no time at all: still a legal swipe');
   const f = mini(); assert.ok(A.needs(E.publicMini(f), 'X') > 3); const late = clone(f); late.score.X = 18; assert.equal(A.needs(late, 'X'), 1);
 });
+
+test('mtiles: Swipes per turn: a turn holds that many; a turn run out part way ends with what it has; the target wins at once on the shared board', () => {
+  assert.equal(E.gameFields('mtiles').find(f => f.k === 'moves').def, 1);
+  assert.equal(M.explainVars({ moves: 1 }).movesText, ''); assert.equal(M.explainVars({ moves: 2 }).movesText, ' You get 2 swipes per turn.');
+  const m = mini('mv', { moves: 3, target: 200 }), rng = E.makeRng('mv'), go = p => E.applyMove(m, p, E.randomLegalMove(m, p, rng), rng);
+  assert.equal(R.timeoutClose(m, 'X'), null, 'nothing begun: a missed turn'); assert.equal(E.applyMove(m, 'X', 'end', rng).ok, false);
+  assert.deepEqual([go('X'), go('X'), go('X')].map(r => !!r.again), [true, true, false]);
+  assert.deepEqual([m.go, R.mtLeft(m, 'X'), R.mtLeft(m, 'O')], [null, 3, 3]);
+  assert.ok(go('O').again); assert.equal(R.mtLeft(E.publicMini(m, 'O'), 'O'), 2); assert.equal(R.timeoutClose(m, 'O'), 'end');
+  const r = E.applyMove(m, 'O', 'end', rng); assert.deepEqual([r.outcome, !!r.again, m.go], ['continue', false, null]);
+  assert.ok(go('O').again); assert.equal(R.mtLeft(m, 'O'), 2, 'the next turn is a whole one');
+  const w = mini('w', { moves: 3 }); w.score.X = 19; w.bd.S.cells = B(['2 2 0 0', '0 0 0 0', '0 0 0 0', '0 0 0 0']);
+  const x = E.applyMove(w, 'X', 'l', rng); assert.deepEqual([x.outcome, x.note, w.go], ['win', 'reached', null]);
+});
+test('mtiles: Swipes per turn on a board each: equal turns, the leader plays the turn out and the answer is a whole turn', () => {
+  const at = X => { const m = mini('r', { moves: 2, boards: 'race' }); m.score.X = X; return m; }, rng = E.makeRng('r'), any = (m, p) => E.applyMove(m, p, E.randomLegalMove(m, p, rng), rng);
+  let m = at(20), r = any(m, 'X'); assert.deepEqual([r.outcome, r.again, m.final, m.sw.X], ['continue', true, null, 1]);
+  r = any(m, 'X'); assert.deepEqual([r.outcome, !!r.again, r.note, m.final], ['continue', false, 'reached', { by: 'X' }]);
+  m.score.X = 90; r = any(m, 'O'); assert.equal(r.again, true); r = any(m, 'O'); assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'X', 'held']);
+  m = at(20); any(m, 'X'); r = E.applyMove(m, 'X', 'end', rng); assert.deepEqual([r.note, m.final], ['reached', { by: 'X' }]);
+  m.score.X = 90; any(m, 'O'); r = E.applyMove(m, 'O', R.timeoutClose(m, 'O'), rng); assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'X', 'held']);
+  m = at(0); m.final = { by: 'X' }; m.score = { X: 20, O: 30 }; r = any(m, 'O'); assert.deepEqual([r.outcome, r.note], ['win', 'passed']);
+});

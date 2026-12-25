@@ -6,7 +6,7 @@ export const release = 'admin';   // the default (the admin's dashboard can chan
 export const minVersion = '1.25.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
-export const explainer = { name: 'Shuffleboard', play: 'Flick up the lane to slide your puck: a faster flick slides further. It scores the zone it stops in: {z1}, {z2} or {z3}. Too short, off the end or off a side scores nothing.{sharedText}', win: 'First to {target} points.' };
+export const explainer = { name: 'Shuffleboard', play: 'Flick up the lane to slide your puck: a faster flick slides further. It scores the zone it stops in: {z1}, {z2} or {z3}. Too short, off the end or off a side gets no points.{sharedText}', win: 'First to {target} points.' };
 export const explainVars = v => ({ lossText: v.knockLoss >= 100 ? 'all' : v.knockLoss === 50 ? 'half' : `${v.knockLoss}% of`, sharedText: v.boards === 'shared' ? ' The pucks stay on the lane: knock one into a new zone and it scores again for its owner, knock it off and its owner loses {lossText} its points.' : '' });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="2.500" width="11" height="19" rx="1.500"/><path d="M6.500 7h11M6.500 11h11"/><circle cx="12" cy="16.500" r="2.300"/></svg>';
 // Its settings (the admin's Games page; core/tune.js): the target, each zone's points and length (the lane is 100

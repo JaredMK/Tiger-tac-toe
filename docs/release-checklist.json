@@ -559,7 +559,10 @@
             "shelves-wheel",
             "cup-pong-exact-landing",
             "roadhop-tap-swipe",
-            "districts-retired"
+            "districts-retired",
+            "plain-language-sweep",
+            "shelves-spinner-win-at-three",
+            "cup-pong-dots-fill"
           ]
         },
         {
@@ -597,6 +600,14 @@
           "steps": "Play a square against the computer. Judge whether dragging a piece feels right under your finger, whether the green spaces make it clear where you can go, and whether there is enough time to Undo.",
           "covers": [
             "backgammon-drag-feel"
+          ]
+        },
+        {
+          "id": "your-bunch-pop",
+          "title": "Bunch Pop (new)",
+          "steps": "Test play it from its admin page. Pop a few bunches, use both taps of a turn, win a square. Judge the feel, the colors and the pace, and try another Moves per turn setting.",
+          "covers": [
+            "bunch-pop-new-game"
           ]
         }
       ]
@@ -3338,6 +3349,60 @@
             "Going first wins about two squares in three between two computers: judge whether it feels unfair."
           ],
           "who": "you"
+        },
+        {
+          "id": "plain-language-sweep",
+          "title": "Instructions read like normal speech",
+          "steps": [
+            "Open a few Learn to play cards and lineup cards. About 110 lines were reworded.",
+            "Echo says \"A mistake gets no points\"."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "shelves-spinner-win-at-three",
+          "title": "Shelves: spinner, tappable shelves, won at 3",
+          "steps": [
+            "A real spinner sits over the case (1 to 4 and a blank). The shelves you can tap pulse in your color.",
+            "A shelf is won and closed the moment someone has 3 boxes on it. Three shelves win."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "cup-pong-dots-fill",
+          "title": "Cup Pong: dots fill in as you sink cups",
+          "steps": [
+            "Sink a cup: a dot by your name fills in. More filled dots means ahead."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "moves-per-turn-gems-tiles",
+          "title": "Gem Swap and Merge Tiles: moves per turn",
+          "steps": [
+            "Admin, Gem Swap: set Swaps per turn to 2 and Points to win to 56, Save, then Test play. The line under the board counts the swaps left, and the turn passes after the second.",
+            "Admin, Merge Tiles: set Swipes per turn to 2 and Points to win to 48, Save, then Test play. Same count, and Learn to play says how many swipes you get.",
+            "Set both back to 1: the games play exactly as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests cover the turn count, a turn that runs out of time part way and the last answering turn; whole squares played against the computer, on one phone and through the online flow at 1 and 3 moves; screens looked at on a small phone. How many moves feels best is yours to pick."
+          }
+        },
+        {
+          "id": "bunch-pop-new-game",
+          "title": "Bunch Pop: new block popping game (Admin only)",
+          "steps": [
+            "Admin page, All games, Bunch Pop, Test play (or put it in a Play Computer match).",
+            "Tap a block: every same-colored block touching it pops, you get a point for each, the blocks above fall and new ones drop in from the top. A single block alone shakes and does nothing.",
+            "You get 2 taps per turn. The line under the board says how many are left.",
+            "First to 35 wins. If the player who went first gets there first, the other player gets one more turn and the higher score wins.",
+            "On the game's admin page, change Moves per turn and Points to win, Save, Test play again: the new values apply.",
+            "Judge the look, the colors and the sounds, and open Learn to play for the walkthrough."
+          ],
+          "who": "you"
         }
       ]
     },
@@ -3948,6 +4013,22 @@
             "status": "checked",
             "on": "2026-12-25",
             "how": "Automatic tests of the count, the page and the server, and the Stats page in a browser at 320, 360, 390 and 430 px with made-up numbers. Not looked at on a real account."
+          }
+        },
+        {
+          "id": "pool-bounce-guides",
+          "title": "Pool: guide lines show where the balls will bounce",
+          "steps": [
+            "Open Pool and pull back to line up a shot. The dashed line is the white ball's path, around the cushions, to the ball it hits.",
+            "From there a solid line shows where the ball you hit goes, and a dotted line where the white ball goes next. Each follows one cushion.",
+            "Pull back harder and softer: the lines get longer and shorter with the power.",
+            "Let go: the balls follow the lines, unless another moving ball gets in the way."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "200 random shots compared with the real table physics in an automatic test, and the table looked at in a browser at phone size. Not tried with a finger on a real phone."
           }
         }
       ]

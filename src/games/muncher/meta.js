@@ -1,13 +1,13 @@
 // Muncher: its names, its "?" explainer, its icon, its release default and its settings.
 
-export const info = { name: 'Muncher',      hint: 'Swipe to steer round the maze. Eat the dots, dodge the spooks' };
+export const info = { name: 'Muncher',      hint: 'Swipe to steer around the maze. Eat the dots, dodge the spooks' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
 export const minVersion = '1.6.0';   // the oldest client version that has this game (core/client.js: Find Match and friend rooms deal it only when both players' clients do); 1.6.0: the 13 by 15 maze, four spooks, pellets and tunnels (a run from before would not replay the same)
 export const turnSecs = 60;   // an online turn's time in this game (core/timer.js turnSecs): 60 seconds, against the match's 30
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const superChaos = true;   // Super Chaos: dealt in simultaneous rounds (each player's maze is their own: the default fork and merge)
 export const realTime = true;   // its move plays back in real time (a run): never sped up past the replay's own speed (core/timer.js moveRate)
-export const explainer = { name: 'Muncher', play: 'Swipe to steer and eat the dots. Side tunnels wrap round. A power pellet turns the spooks blue: eat one for {ghostDots} dots. A spook ends your run; what you ate stays eaten.', win: 'Eat {target} dots first.' };
+export const explainer = { name: 'Muncher', play: 'Swipe to steer and eat the dots. Side tunnels lead to the other side. A power pellet turns the spooks blue: eat one for {ghostDots} dots. A spook ends your run; what you ate stays eaten.', win: 'Eat {target} dots first.' };
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 7.8 13.5L12 12z" fill="currentColor" fill-opacity=".35"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="20" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="21" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>';
 // Its settings (the admin's Mini-game Settings; core/tune.js): the target, the speeds, the spooks' phases, the pellets,
 // a run's time and the computer's hand. Tuned by tests/sim/muncher.sim.js (November 2026): 75 dots of about 90 (a dot on every
@@ -43,6 +43,6 @@ export const TUNE = [
   { k: 'aiTriesHard', label: 'Hard: runs it tries before choosing the best (as its time allows)', def: 6, min: 1, max: 8, step: 1, group: 'Computer: Hard' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/muncher): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Steer round the maze eating dots. Dodge the spooks, or eat them after a power pellet. Eat enough first.';
+export const lineupBlurb = 'Steer around the maze eating dots. Dodge the spooks, or eat them after a power pellet. Eat enough first.';
 export const luckSkill = 4;
 export const format = 'race';

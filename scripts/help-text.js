@@ -296,7 +296,7 @@ function noCode(read, s, re) {
 function siteValue(read, s) {
   const raw = read(s.file).slice(s.start, s.end);
   if (s.mode === 'lit') return decode(raw);
-  if (s.mode === 'sq') return withPh(decode("'" + raw + "'"), s.ph, true);
+  if (s.mode === 'sq') { try { return withPh(decode("'" + raw + "'"), s.ph, true); } catch (e) { throw new Error(`${s.file}: cannot read back ${raw.slice(0, 120)}`); } }
   if (raw.includes('\\')) throw new Error(`${s.file}: unexpected escape in ${raw}`);
   return withPh(raw, s.ph, true);
 }
@@ -481,5 +481,5 @@ async function main() {
     process.exit(1);
   }
 }
-if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
+if (require.main === module) main().catch(e => { console.error(process.env.HT_DEBUG ? e.stack : e.message); process.exit(1); });
 module.exports = { exportHelp, importHelp, parseDoc };

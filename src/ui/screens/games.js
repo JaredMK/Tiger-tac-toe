@@ -109,7 +109,7 @@ const sentRow = (c, t) => `<div class="dgrow dgseek dgsent"><span class="dgopen 
 // A guest with a daily game going (an invited friend, no account yet): the one line that says what an account adds, and
 // the way into it. The games come along (net/accounts.js guestKeepNow).
 export const guestPlaying = () => !acct.user && dailyGroups().mine.length + dailyGroups().theirs.length > 0;
-export const GUEST_KEEP = 'You are playing as a guest. Create an account to keep this game on any device and get told when it is your turn.';
+export const GUEST_KEEP = 'You are playing as a guest. Create an account to keep this game on any device and get notified when it is your turn.';
 export function guestKeepHtml() {
   return guestPlaying() ? `<div class="acctask guestkeep" role="region" aria-label="Create an account"><p>${GUEST_KEEP}</p><div class="askrow">${panel('guest-acct', 'Create account', { cls: 'g', k: 2 })}</div></div>` : '';
 }

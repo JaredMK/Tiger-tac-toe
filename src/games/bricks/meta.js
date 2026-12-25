@@ -7,7 +7,7 @@ export const turnSecs = 60;   // an online turn's time in this game (core/timer.
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const superChaos = false;   // Super Chaos: not dealt (a timed attempt after Start, which the simultaneous rounds' server path keeps to the finger games)
 export const realTime = true;   // its move plays back in real time (a run, a recording): never sped up past the replay's own speed (core/timer.js moveRate)
-export const explainer = { name: 'Brick Break', play: 'Drag the paddle to bounce the ball into the wall. {targets} of its bricks carry your mark. Broken bricks stay broken. Miss the ball and your go ends.{boardText}', win: 'Break all {targets} of your own bricks first.' };
+export const explainer = { name: 'Brick Break', play: 'Drag the paddle to bounce the ball into the wall. {targets} of its bricks have your mark. Broken bricks stay broken. Miss the ball and your turn ends.{boardText}', win: 'Break all {targets} of your own bricks first.' };
 // The explainer's words for the wall the square has: one for both, or one each.
 export const explainVars = v => ({ boardText: v.boards === 'separate' ? ' You each have your own wall.' : v.theirs === 'break' ? " You share one wall: break the other player's bricks and you help them." : " You share one wall: the other player's bricks don't break for your ball." });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5.5" height="3" rx=".8" fill="currentColor" fill-opacity=".35"/><rect x="9.5" y="3" width="5.5" height="3" rx=".8" fill="currentColor" fill-opacity=".35"/><rect x="16" y="3" width="5" height="3" rx=".8" fill="currentColor" fill-opacity=".35"/><rect x="6" y="7" width="5.5" height="3" rx=".8" fill="currentColor" fill-opacity=".35"/><rect x="12.5" y="7" width="5.5" height="3" rx=".8" fill="currentColor" fill-opacity=".35"/><circle cx="12" cy="14.5" r="1.6" fill="currentColor"/><path d="M7 20h10"/></svg>';
@@ -44,6 +44,6 @@ export const TUNE = [
   { k: 'aiLapseHard', label: "Hard: misses a return (%)", def: 10, min: 0, max: 100, step: 1, group: 'Computer: Hard' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/bricks): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Bounce the ball into the wall. Some bricks carry your mark: break all of yours before the other player breaks theirs.';
+export const lineupBlurb = 'Bounce the ball into the wall. Some bricks have your mark: break all of yours before the other player breaks theirs.';
 export const luckSkill = 4;
 export const format = 'race';

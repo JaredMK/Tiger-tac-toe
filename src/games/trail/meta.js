@@ -5,7 +5,7 @@ export const release = 'admin';   // the default (the admin's dashboard can chan
 export const minVersion = '1.25.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
-export const explainer = { name: 'Trail Race', play: 'Grow your trail by up to {cells} squares a turn: forward or sideways, never back. Both trails are walls: nobody crosses one. If you have no way to go when your turn comes, your trail is rubbed out and you start again from your own edge.', win: 'First to reach the far edge.{evenText}' };
+export const explainer = { name: 'Trail Race', play: 'Grow your trail by up to {cells} squares per turn: forward or sideways, never back. Both trails are walls: nobody crosses one. If you have no way to go when your turn comes, your trail is erased and you start again from your own edge.', win: 'First to reach the far edge.{evenText}' };
 export const explainVars = v => ({ evenText: v.even === 'on' ? ' If the first player gets there first, the other player gets one turn to answer: the shorter trail wins.' : '' });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21v-6h6V9h6V3"/><path d="M15 5l3-2.500L21 5"/></svg>';
 // Its settings (the admin's Games page; core/tune.js): the board's size (6, not the 7 first asked for: with nothing
