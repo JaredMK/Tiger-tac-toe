@@ -2,8 +2,10 @@
 // One canvas (ui/stage.js), everything on it a picture of the move's own clock: the pump's stroke, the balloon
 // swelling (it changes as it fills: limp, a tall teardrop, round, then wide, pale and taut, its face going from
 // sleepy to cheerful to worried to gritted teeth, trembling as the next pump gets riskier), the burst, and the
-// flight: let go, it shoots up a wobbling way, shrinking as its air sputters out behind it, to the height its air
-// earns on the ruler, then falls back as a limp scrap while the points count on.
+// flight: let go, it shoots up a wobbling way into the sky, the picture climbing with it past the clouds (higher
+// the more air it had), shrinking as its air sputters out behind it; its points show only now, counting up beside
+// it as it climbs; then it falls back as a limp scrap while the points count on. Nothing says what the air in a
+// balloon is worth while it is being pumped (25 December 2026, Jared).
 import { BAL, balloonCfg, balloonFly, balloonPop, balloonPts, balloonTop } from './rules.js';
 import { N, REDUCED, isYou, mv } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
@@ -18,7 +20,7 @@ export const replay = { synth: () => [] };                         // one tap a 
 export const hold = f => (f.note === 'pump' ? 0 : null);           // a pump that holds: pump again the moment it has swelled
 
 // The picture's own numbers (scene units: the canvas is 100 across, as tall as its box).
-export const BLV = { ground: 8, pumpX: 19, nozX: 50, nozH: 7, rulerX: 89, top: 9, r0: 4.6, r1: 21, scrap: 3.2, curve: 0.6, shreds: 11, puff: 48, puffLife: 520 };
+export const BLV = { ground: 8, pumpX: 19, nozX: 50, nozH: 7, top: 9, alt0: 42, alt1: 560, eye: 0.6, r0: 4.6, r1: 21, scrap: 3.2, curve: 0.6, shreds: 11, puff: 48, puffLife: 520 };
 const COLORS = ['sea', 'purple', 'teal', 'pink', 'green'];          // never red or yellow: the players' alone
 const FONT = "'Luckiest Guy', 'Arial Black', sans-serif";
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
@@ -32,7 +34,7 @@ export function balloonShape(c, air) {
 }
 // Its face: 0 asleep (no air), 1 cheerful, 2 uneasy, 3 worried, 4 teeth gritted: by the risk of the next pump.
 export function balloonMood(c, n) { if (n < 1) return 0; const r = n >= c.max ? 100 : balloonPop(c, n + 1); return r <= 0 ? 1 : r < 22 ? 2 : r < 42 ? 3 : 4; }
-// How far up the ruler (0 to 1) a balloon worth `pts` gets.
+// How far up (0 to 1, of the highest flight) a balloon worth `pts` gets.
 export const balloonRise = (c, pts) => Math.pow(clamp(pts / Math.max(1, balloonTop(c)), 0, 1), BLV.curve);
 // The flight's way: k 0 to 1 → how far up it has got (fast off the pump, slowing to its top) and how far to the side.
 export function balloonWay(n, k) { const e = 1 - Math.pow(1 - k, 2.4); return { up: e, side: Math.sin(k * Math.PI * (2.5 + 0.35 * n)) * (3 + 7 * k) * (1 - 0.35 * k) + 6 * k }; }
@@ -113,41 +115,47 @@ const go = stage('canvas.blcv', (c, W, H, now) => {
   const { mini, a, by, rest } = src, cfg = balloonCfg(mini), P = runColors(), u = W / 100, Hs = H / u, lw = 3 / u;
   const s = a ? a.bl : null, at = s ? fxAt('move', a) : null, t = s ? (at == null || REDUCED ? Infinity : now - at) : 0;
   const G = Hs - BLV.ground, nozY = G - BLV.nozH, y0 = nozY - 1, yTop = BLV.top, col = by === 'O' ? P.O : P.X;
-  const yOf = pts => y0 - (y0 - yTop) * balloonRise(cfg, pts);
+  const alt = pts => BLV.alt0 + BLV.alt1 * balloonRise(cfg, pts);   // how far above the nozzle a flight ends (scene units)
   let moving = false;
   c.save(); c.clearRect(0, 0, W, H); c.scale(u, u);
-  // the sky, its clouds and far hills, the grass
-  c.fillStyle = mixCol(P.sky, P.paper, 0.5); c.fillRect(0, 0, 100, Hs);
-  c.fillStyle = mixCol(P.sky, P.paper, 0.25); c.fillRect(0, 0, 100, Math.max(0, yTop + 5));
-  const drift = REDUCED ? 0 : (now / 1000) * 0.5;
-  cloud(c, P, ((18 + drift) % 130) - 15, Hs * 0.2, 1); cloud(c, P, ((70 + drift * 0.6) % 130) - 15, Hs * 0.36, 0.75); cloud(c, P, ((44 + drift * 0.8) % 130) - 15, Hs * 0.58, 0.6);
-  c.fillStyle = mixCol(P.feltGreen, P.paper, 0.45); c.beginPath(); c.ellipse(22, G + 3, 34, 10, 0, 0, 7); c.ellipse(80, G + 4, 30, 9, 0, 0, 7); c.fill();
-  c.fillStyle = P.feltGreen; c.fillRect(0, G, 100, BLV.ground + 1); c.fillStyle = P.ink; c.fillRect(0, G - lw / 2, 100, lw);
   // what the move is doing: the air in the balloon, the pump's handle, and what has become of it
-  let air = 0, k = mini.k || 0, on = true, push = 0, mood = null, fly = null, burst = null, peak = null, shown = 0;
-  if (!s) { const n = mini.turn ? mini.turn.n : 0; air = n; mood = balloonMood(cfg, n); shown = n ? balloonPts(cfg, n) : 0; if (rest && rest.kind === 'go') peak = { pts: rest.pts, by: rest.by, k: 1 }; }
+  let air = 0, k = mini.k || 0, on = true, push = 0, mood = null, fly = null, burst = null, peak = null;
+  if (!s) { const n = mini.turn ? mini.turn.n : 0; air = n; mood = balloonMood(cfg, n); }
   else if (s.kind === 'pump') {
     const q = clamp((t - BAL.down * 0.5) / (BAL.swell - BAL.down * 0.5), 0, 1); air = s.n - 1 + back(q); k = s.k;
     push = t < BAL.down ? easeOut(t / BAL.down) : clamp(1 - (t - BAL.down) / (BAL.pump - BAL.down - 60), 0, 1);
-    mood = balloonMood(cfg, q > 0.6 ? s.n : s.n - 1); shown = lerp(balloonPts(cfg, s.n - 1), s.pts, clamp(q, 0, 1)); moving = t < BAL.pump;
+    mood = balloonMood(cfg, q > 0.6 ? s.n : s.n - 1); moving = t < BAL.pump;
   } else if (s.kind === 'pop') {
     const T0 = BAL.down + BAL.snap, q = clamp((t - BAL.down * 0.5) / (T0 - BAL.down * 0.5), 0, 1); k = s.k;
     push = t < BAL.down ? easeOut(t / BAL.down) : clamp(1 - (t - BAL.down) / 320, 0, 1);
-    if (t < T0) { air = s.n - 1 + q * 1.25; mood = 4; shown = s.pts; } else { on = false; burst = t - T0; }
+    if (t < T0) { air = s.n - 1 + q * 1.25; mood = 4; } else { on = false; burst = t - T0; }
     moving = t < T0 + BAL.pop;
   } else {                                                          // let go
     const F = balloonFly(s.pts), q = clamp((t - BAL.off) / F, 0, 1); k = s.k; on = false;
-    fly = { q, F, t: t - BAL.off, after: t - BAL.off - F }; moving = t < BAL.off + F + BAL.hang + BAL.count + 200;
-    if (t >= BAL.off + F) peak = { pts: s.pts, by: a.by, k: clamp((t - BAL.off - F) / 180, 0, 1) };
+    fly = { q, F, t: t - BAL.off, after: t - BAL.off - F }; moving = t < BAL.off + F + BAL.hang + BAL.count + BAL.hold;
+    const A = alt(s.pts), n = s.n, landX = BLV.nozX + 17, landY = G + 2.6;
+    fly.at = kk => { const w = balloonWay(n, kk); return { x: clamp(BLV.nozX + w.side, 12, 88), y: nozY - A * w.up, up: w.up }; };
+    fly.end = fly.at(1);
+    if (q >= 1) {                                                   // out of air: it hangs a moment, then flutters all the way down
+      const fall = clamp((fly.after - BAL.hang) / (BAL.count + BAL.hold - 80), 0, 1), fe = easeIn(fall);
+      fly.fall = fall; fly.pos = { x: lerp(fly.end.x, landX, fe) + Math.sin(fall * Math.PI * 3) * 5 * (1 - fall), y: lerp(fly.end.y, landY, fe) };
+      peak = { pts: s.pts, by: a.by, k: clamp(fly.after / 180, 0, 1) };
+    } else fly.pos = t < BAL.off ? { x: BLV.nozX, y: nozY, up: 0 } : fly.at(q);
   }
   if (!s && air >= 1) moving = true;      // a balloon with air in it is alive: it blinks, sweats and trembles
-  // the ruler: a tick for what each pump more would reach, the numbers that have room
-  const RX = BLV.rulerX;
-  c.fillStyle = P.paper; rr(c, RX - 1.6, yTop - 3, 9.6, y0 - yTop + 6, 2.2); c.fill(); ink(c, P, lw);
-  c.font = `${Math.max(14 / u, 3.6)}px ${FONT}`; c.textAlign = 'left'; c.textBaseline = 'middle';
-  let lastY = Infinity; const fs = Math.max(14 / u, 3.6);
-  for (let n = cfg.max; n >= 1; n--) { const p = balloonPts(cfg, n), y = yOf(p); c.fillStyle = P.ink; c.fillRect(RX - 1.6, y - lw / 2, 2.6, lw); }
-  for (const n of Array.from({ length: cfg.max }, (_, i) => cfg.max - i)) { const p = balloonPts(cfg, n), y = yOf(p); if (Math.abs(lastY - y) < fs * 1.05 && lastY !== Infinity) continue; lastY = y; c.fillStyle = P.ink; c.fillText(String(p), RX + 1.9, y + 0.3); }
+  // The picture climbs with a balloon in flight (and comes back down with what is left of it): everything below is
+  // drawn `cam` lower. The sky is one flat color that deepens with the height; clouds lie up to about two thirds of
+  // the highest flight, stars above them.
+  const cam = fly ? Math.max(0, Hs * BLV.eye - fly.pos.y) : 0, hi = clamp(cam / BLV.alt1, 0, 1);
+  c.fillStyle = mixCol(mixCol(P.sky, P.paper, 0.5), mixCol(P.sea, P.ink, 0.45), Math.pow(hi, 0.8)); c.fillRect(0, 0, 100, Hs);
+  if (hi > 0.45) { c.fillStyle = P.paper; for (let i = 0; i < 26; i++) { const sx = (i * 37.3) % 100, sy = (((i * 53.7) % 140) + cam * 0.12) % (Hs + 10) - 5; c.globalAlpha = clamp((hi - 0.45) / 0.25, 0, 1) * (0.5 + 0.5 * ((i * 7) % 3) / 2); c.beginPath(); c.arc(sx, sy, 0.35 + ((i * 3) % 4) * 0.13, 0, 7); c.fill(); } c.globalAlpha = 1; }
+  c.translate(0, cam);
+  if (cam < 12) { c.fillStyle = mixCol(P.sky, P.paper, 0.25); c.globalAlpha = 1 - cam / 12; c.fillRect(0, -cam, 100, Math.max(0, yTop + 5)); c.globalAlpha = 1; }
+  const drift = REDUCED ? 0 : (now / 1000) * 0.5;
+  cloud(c, P, ((18 + drift) % 130) - 15, Hs * 0.2, 1); cloud(c, P, ((70 + drift * 0.6) % 130) - 15, Hs * 0.36, 0.75); cloud(c, P, ((44 + drift * 0.8) % 130) - 15, Hs * 0.58, 0.6);
+  if (cam > 0) for (let i = 1; i * 29 < BLV.alt1 * 0.66; i++) { const wy = -i * 29 + ((i * 13) % 9), fade = clamp((BLV.alt1 * 0.66 + wy) / 90, 0.25, 1); if (wy + cam < -12 || wy + cam > Hs + 12) continue; c.globalAlpha = fade; cloud(c, P, ((i * 47.7 + drift * (0.5 + (i % 3) * 0.25)) % 130) - 15, wy, 0.55 + ((i * 7) % 5) / 7); c.globalAlpha = 1; }
+  c.fillStyle = mixCol(P.feltGreen, P.paper, 0.45); c.beginPath(); c.ellipse(22, G + 3, 34, 10, 0, 0, 7); c.ellipse(80, G + 4, 30, 9, 0, 0, 7); c.fill();
+  c.fillStyle = P.feltGreen; c.fillRect(0, G, 100, BLV.ground + 1 + cam); c.fillStyle = P.ink; c.fillRect(0, G - lw / 2, 100, lw);
   // the pump: its foot, barrel and handle (down with a stroke), the hose along the grass to the nozzle
   const PX = BLV.pumpX, bh = 17, hy = G - bh - 9 + push * 6.5;
   c.beginPath(); c.moveTo(PX + 2, G - 1.4); c.bezierCurveTo(PX + 12, G + 2.4, BLV.nozX - 12, G + 2.6, BLV.nozX, G - 0.6); c.lineTo(BLV.nozX, nozY + 1); ink(c, P, lw * 2.6); c.strokeStyle = mixCol(P.ink, P.paper, 0.35); c.lineWidth = lw * 1.1; c.stroke();
@@ -161,9 +169,6 @@ const go = stage('canvas.blcv', (c, W, H, now) => {
   // what the last balloon left behind
   if (!s && rest && rest.kind === 'go') scrap(c, P, rest.k, BLV.nozX + 17, G + 2.6, 0.15, lw);
   if (!s && rest && rest.kind === 'pop') for (let i = 0; i < 4; i++) scrap(c, P, rest.k, BLV.nozX - 14 + i * 9.5 + (i % 2) * 3, G + 2.2 + (i % 2) * 1.6, i * 1.3, lw * 0.9);
-  // where the air in it would take it: a pointer on the ruler in the mover's color
-  if (on && shown > 0) { const y = yOf(shown); c.beginPath(); c.moveTo(RX - 2.2, y); c.lineTo(RX - 6.6, y - 2.7); c.lineTo(RX - 6.6, y + 2.7); c.closePath(); c.fillStyle = col; c.fill(); ink(c, P, lw);
-    c.setLineDash([1.2, 1.6]); c.globalAlpha = 0.45; c.beginPath(); c.moveTo(BLV.nozX + 2, y); c.lineTo(RX - 7.4, y); ink(c, P, lw * 0.7); c.setLineDash([]); c.globalAlpha = 1; }
   if (on) {
     const sh0 = balloonShape(cfg, Math.max(0, air)), risk = air >= 1 ? balloonPop(cfg, Math.min(cfg.max, Math.round(air) + 1)) : 0;
     const tr = REDUCED || s ? 0 : risk / 100, jx = Math.sin(now / 38) * tr * 0.9, breathe = REDUCED ? 0 : Math.sin(now / 520) * 0.012 * (air >= 1 ? 1 : 0.4);
@@ -171,12 +176,17 @@ const go = stage('canvas.blcv', (c, W, H, now) => {
     balloon(c, P, cfg, { air, k, x: BLV.nozX + jx, y: nozY, rot: flop + (REDUCED ? 0 : Math.sin(now / 700) * 0.03 * (1 - sh0.limp)) + jx * 0.012, sx: (1 + breathe) * sw, sy: (1 - breathe) * sw, mood, now, lw });
   }
   if (fly) {                                                        // the flight: up its way, shrinking, its air puffing out behind
-    const { q, F } = fly, yEnd = yOf(s.pts), n = s.n, startSh = balloonShape(cfg, n);
-    const at2 = kk => { const w = balloonWay(n, kk); return { x: clamp(BLV.nozX + w.side, 12, RX - 10), y: lerp(nozY, yEnd + BLV.scrap, w.up) }; };
+    const { q, F } = fly, n = s.n, startSh = balloonShape(cfg, n), at2 = fly.at, pc = a.by === 'O' ? P.O : P.X;
+    const tag = (x, y, label, z) => {                               // its points on a flag in the mover's color
+      c.save(); c.translate(x, y); c.scale(z, z); c.font = `${Math.max(20 / u, 5.4)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const wd = c.measureText(label).width + 4.4; rr(c, -wd / 2, -4, wd, 8, 1.8); c.fillStyle = pc; c.fill(); ink(c, P, lw);
+      c.fillStyle = P.ink; c.fillText(label, 0, 0.5); c.restore();
+    };
+    const side = x => (x > 62 ? -1 : 1);
     if (t < BAL.off) {                                              // the instant it is let go: it squashes down on the nozzle
       const z = t / BAL.off; balloon(c, P, cfg, { air: n, k, x: BLV.nozX, y: nozY, sx: 1 + 0.14 * z, sy: 1 - 0.16 * z, mood: 4, now, lw });
     } else if (q < 1) {
-      const pos = at2(q), pre = at2(Math.max(0, q - 0.02)), ang = Math.atan2(pos.x - pre.x, -(pos.y - pre.y) || -0.001), left = n * (1 - easeIn(q)) + 0.25;
+      const pos = fly.pos, pre = at2(Math.max(0, q - 0.02)), ang = Math.atan2(pos.x - pre.x, -(pos.y - pre.y) || -0.001), left = n * (1 - easeIn(q)) + 0.25;
       const life = BLV.puffLife, tt = fly.t;
       for (let i = Math.max(0, Math.ceil((tt - life) / BLV.puff)); i * BLV.puff <= tt; i++) {
         const age = tt - i * BLV.puff, pk = clamp(i * BLV.puff / F, 0, 1), pp = at2(pk), g = age / life, r = (0.9 + 2.6 * g) * (0.55 + 0.45 * startSh.f) * (1 - pk * 0.5);
@@ -186,18 +196,13 @@ const go = stage('canvas.blcv', (c, W, H, now) => {
       const wob = Math.sin(tt / 34) * 0.1;
       balloon(c, P, cfg, { air: left, k, x: pos.x, y: pos.y, rot: ang * 0.9 + wob, sx: 1 - 0.06 + wob * 0.3, sy: 1.08, mood: q < 0.75 ? 4 : 3, now, lw, fly: true });
       c.globalAlpha = 0.5; for (const d of [-1.6, 0, 1.6]) { c.beginPath(); c.moveTo(pos.x + d - Math.sin(ang) * 1.5, pos.y + 2.2); c.lineTo(pos.x + d - Math.sin(ang) * 4, pos.y + 5.6 + Math.abs(d)); ink(c, P, lw * 0.6); } c.globalAlpha = 1;
-    } else {                                                        // out of air: it hangs a moment, then flutters down
-      const end = at2(1), fall = clamp((fly.after - BAL.hang) / (BAL.count + 150), 0, 1), fe = easeIn(fall);
-      const x = lerp(end.x, BLV.nozX + 17, fe) + Math.sin(fall * Math.PI * 3) * 5 * (1 - fall), y = lerp(end.y, G + 2.6, fe);
-      scrap(c, P, k, x, y, 0.15 + (1 - fall) * Math.sin(fall * 16) * 0.9, lw);
+      const cnt = Math.floor(s.pts * pos.up + 0.001);              // the points so far, counting up with the climb
+      if (cnt >= 1) tag(clamp(pos.x + side(pos.x) * 19, 11, 89), pos.y - 6, '+' + cnt, 0.85);
+    } else {
+      const fall = fly.fall;
+      if (peak) { const e = fly.end; c.setLineDash([1.4, 1.4]); c.beginPath(); c.moveTo(4, e.y); c.lineTo(96, e.y); c.globalAlpha = 0.5 * peak.k; ink(c, P, lw * 0.8); c.setLineDash([]); c.globalAlpha = 1; tag(clamp(e.x + side(e.x) * 19, 12, 88), e.y - 6, '+' + peak.pts, 0.85 + 0.35 * back(peak.k)); }
+      scrap(c, P, k, fly.pos.x, fly.pos.y, 0.15 + (1 - fall) * Math.sin(fall * 16) * 0.9, lw);
     }
-  }
-  if (peak) {                                                       // how high it got: a line to the ruler and its points on a flag
-    const y = yOf(peak.pts), z = back(peak.k), pc = peak.by === 'O' ? P.O : P.X, label = '+' + peak.pts;
-    c.setLineDash([1.4, 1.4]); c.beginPath(); c.moveTo(RX - 1.8, y); c.lineTo(RX - 1.8 - 26 * peak.k, y); ink(c, P, lw * 0.8); c.setLineDash([]);
-    c.save(); c.translate(RX - 9, y - 4.6); c.scale(z, z); c.font = `${Math.max(18 / u, 5)}px ${FONT}`; c.textAlign = 'right'; c.textBaseline = 'middle';
-    const wd = c.measureText(label).width + 4; rr(c, -wd + 1.2, -3.6, wd, 7.2, 1.6); c.fillStyle = pc; c.fill(); ink(c, P, lw);
-    c.fillStyle = P.ink; c.fillText(label, -0.6, 0.5); c.restore();
   }
   if (burst != null && burst < BAL.pop) {                           // the burst: a star, the word, the rubber flying
     const sh = balloonShape(cfg, s.n), cx = BLV.nozX, cy = nozY - 2.5 - sh.ry, g = burst / BAL.pop, R = Math.max(sh.rx, sh.ry) * 1.25;
@@ -230,25 +235,23 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const tal = p => {
     const bank = mini.bank[p], mine = by === p; let bar, num = `<b>${bank}</b>`;
     if (s && mine && s.kind === 'go') { const was = bank - s.pts; bar = gaugeBar({ goal, now: bank, was, at: F, ms: BAL.count, pend: s.pts, pendFrom: was, pendAt: F, pendMs: BAL.count, fate: 'bank' }); num = `<b class="cnt" data-from="${was}" data-delay="${F}" data-ms="${BAL.count}">${bank}</b>`; }
-    else if (s && mine && s.kind === 'pop') bar = gaugeBar({ goal, now: bank, pend: s.pts, pendAt: P0, fate: 'lost' });
-    else if (s && mine) bar = gaugeBar({ goal, now: bank, pend: s.pts, pendWas: balloonPts(c, s.n - 1), pendAt: BAL.down, pendMs: BAL.swell - BAL.down, fate: 'grow' });
-    else bar = gaugeBar({ goal, now: bank, pend: mine && n ? balloonPts(c, n) : 0 });
+    else bar = gaugeBar({ goal, now: bank });                     // nothing of the air's worth while it is pumped
     return arcTally(p, o, `<span class="wtal">${bar}<span class="npts" aria-label="${bank} of ${goal} points">${num}<small>/${goal}</small></span></span>`);
   };
   const say = !s ? (rest && (view || d) ? (rest.kind === 'go' ? [`Up it goes! +${rest.pts}`, 'ok'] : ['Pop! Nothing this turn', 'no']) : null)
-    : s.kind === 'go' ? [`Up it goes! +${s.pts}`, 'ok', F] : s.kind === 'pop' ? [s.pts ? `Pop! ${s.pts} lost` : 'Pop! Nothing this turn', 'no', P0] : null;
+    : s.kind === 'go' ? [`Up it goes! +${s.pts}`, 'ok', F] : s.kind === 'pop' ? ['Pop! Nothing this turn', 'no', P0] : null;
   const line = say ? `<p ${lateAt('blline ' + say[1], say[2])} role="status">${say[0]}</p>` : '<p class="blline"></p>';
   // The buttons say what they said until the pump's air is in (nothing of a move shows before its moment).
   const over = !!s && s.kind !== 'pump', T = s && s.kind === 'pump' ? BAL.swell : null;
   const full = k => k >= c.max, enough = k => k > 0 && mini.bank[by] + balloonPts(c, k) >= goal;
   const pumpSub = k => (full(k) ? 'full!' : enough(k) ? 'enough to win' : riskText(balloonPop(c, k + 1)));
-  const goSub = k => (k ? `+${balloonPts(c, k)} point${balloonPts(c, k) === 1 ? '' : 's'}` : '');
+  const goSub = k => (k ? 'watch it fly' : '');                  // never its points: those show only as it flies
   const kNow = over ? n0 : n, stuck = !over && (full(n) || enough(n));
   const pump = `<button class="big ${by} blb" data-act="move" ${mv('pump')}${locked || over || stuck ? ' disabled' : ''}>Pump<small>${over ? pumpSub(n0) : swap(pumpSub(n0), pumpSub(n), T)}</small></button>`;
   const letgo = `<button class="big bank blb" data-act="move" ${mv('go')}${locked || over || !kNow ? ' disabled' : ''}>Let go<small>${over ? goSub(s.kind === 'go' ? s.n : n0) : swap(goSub(n0), goSub(n), T)}</small></button>`;
   src = { mini, a: s ? a : null, by, rest };
   go();
-  const label = s && s.kind === 'go' ? `The balloon flew to ${s.pts}` : s && s.kind === 'pop' ? 'The balloon burst' : n ? `A balloon with ${n} pump${n === 1 ? '' : 's'} of air: worth ${balloonPts(c, n)}` : 'An empty balloon on the pump';
+  const label = s && s.kind === 'go' ? `The balloon flew to ${s.pts}` : s && s.kind === 'pop' ? 'The balloon burst' : n ? `A balloon with ${n} pump${n === 1 ? '' : 's'} of air` : 'An empty balloon on the pump';
   return `<div class="g-bl pc-${by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="blbox"><div class="blfield"><canvas class="blcv" role="img" aria-label="${label}"></canvas></div></div>${line}<div class="blbtns">${pump}${letgo}</div></div>`;
 }
 
@@ -267,10 +270,10 @@ export function moveText(f, who) {
   return f.note === 'pop' ? `${who}'s balloon burst` : f.note === 'go' ? `${who} let go: +${s.pts}` : `${who} pumped`;
 }
 // A pump: the stroke's hiss and the rubber's creak, higher the fuller it is; a burst: the bang; let go: the air
-// sputtering out all the way up (as long as the flight), then its points counted on.
+// sputtering out all the way up (a long flight sputters twice), then its points counted on.
 export function sounds(f, add, won, mini, last) {
   const s = f.bl || {};
-  if (f.note === 'go') { add('bnFly', BAL.off, clamp(1.25 - balloonFly(s.pts || 0) / 2400, 0.7, 1.2)); add('bank', BAL.off + balloonFly(s.pts || 0) + BAL.hang); return; }
+  if (f.note === 'go') { const F = balloonFly(s.pts || 0); add('bnFly', BAL.off, clamp(1.25 - F / 2400, 0.7, 1.2)); if (F > 1500) add('bnFly', BAL.off + F - 1050, 1.15); add('bank', BAL.off + balloonFly(s.pts || 0) + BAL.hang); return; }
   add('bnPump', 0);
   if (f.note === 'pop') { add('bnPop', BAL.down + BAL.snap); return; }
   add('bnCreak', BAL.down, clamp(0.8 + 0.09 * (s.n || 1), 0.8, 1.9));

@@ -60,7 +60,7 @@ export function randomMove(mini, p, rng, from, empties) {
 }
 // A move's moments (ms from the move, Normal pace): a pump's stroke and the balloon's swell; a burst; a flight, longer
 // the higher it goes (`balloonFly`), then its fall back as a limp scrap and the points counting on.
-export const BAL = { down: 150, swell: 430, pump: 560, snap: 170, pop: 1250, off: 160, fly0: 700, flyPt: 55, flyMax: 1500, hang: 260, count: 500, hold: 350 };
+export const BAL = { down: 150, swell: 430, pump: 560, snap: 170, pop: 1250, off: 160, fly0: 950, flyPt: 75, flyMax: 2600, hang: 420, count: 500, hold: 350 };
 export const balloonFly = pts => Math.min(BAL.flyMax, BAL.fly0 + BAL.flyPt * pts);
 export function moveFlash(m, p, range, bjFrom, mini, flash) {
   const l = mini.last; flash.bl = { kind: l.kind, n: l.n, pts: l.pts, risk: l.risk || 0, k: l.k, bank: mini.bank[p] };
