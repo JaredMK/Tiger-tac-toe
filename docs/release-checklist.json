@@ -3909,6 +3909,22 @@
             "on": "2026-12-24",
             "how": "Automated tests on the real server handlers and the page: Rematch with a game under way sends one request, the other Rematch accepts it into one new game, no request back, and two taps at once still make one game. Not tried on two real phones."
           }
+        },
+        {
+          "id": "stats-first-pick",
+          "title": "Stats: First pick, with Worst and Nemesis on the bottom row",
+          "steps": [
+            "Open your profile, then Stats. Under Mini-games there are six highlights, two to a row.",
+            "First pick names the mini-game you most often open first in a match, and in what share of your matches.",
+            "Worst and Nemesis sit side by side on the bottom row.",
+            "Switch vs Human, vs Computer and All: First pick follows the tab."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests of the count, the page and the server, and the Stats page in a browser at 320, 360, 390 and 430 px with made-up numbers. Not looked at on a real account."
+          }
         }
       ]
     }

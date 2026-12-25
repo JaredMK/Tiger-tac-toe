@@ -22,6 +22,20 @@ test('a match added: the heat map, the openers, comebacks, match points and stre
   const db = JSON.parse(JSON.stringify(s)); db.o = { 4: 1, 1: 1 };   // (as the database gives an array with holes back)
   assert.deepEqual(E.readStats(db).o, [0, 1, 0, 0, 1, 0, 0, 0, 0]);
 });
+test('the mini-game opened first: counted by game, of the matches that say which; older order facts without it still count', async () => {
+  const P = await import('../../src/core/playerstats.js');
+  const plays = [{ ...play(4, 1, 'O', 'won', 'O', 9), t: 'c4' }, { ...play(0, 2, 'X', 'won', 'X', 12), t: 'hot-potato' }, { ...play(1, 3, 'X', 'won', 'X', 15), t: 'ttt' }];
+  assert.equal(E.orderFacts(plays, null, 'X').g, 'hot-potato', 'the first square X opened, not the match\'s first');
+  assert.equal(E.orderFacts(plays, null, 'O').g, 'c4');
+  const pf = g => Object.assign({ o: 0, fw: -1, d: 0, m: 0 }, g ? { g } : {});
+  assert.deepEqual(E.cleanPf(pf('ttt')), pf('ttt'));
+  assert.deepEqual(E.cleanPf(pf('a/b')), pf(), 'not a mini-game\'s id: left out, the rest kept');
+  let s = null;
+  for (const g of ['ttt', 'c4', 'c4', null, 'hot-potato']) s = E.addEntry(s, { at: 1, res: 'loss', side: 'X', own: [], pf: pf(g) });
+  assert.equal(s.po, 5); assert.equal(s.ogn, 4);
+  assert.deepEqual(P.statsView(JSON.parse(JSON.stringify(s))).picks, [{ t: 'c4', n: 2, of: 4 }, { t: 'hot-potato', n: 1, of: 4 }, { t: 'ttt', n: 1, of: 4 }]);
+  assert.deepEqual(P.statsView({ v: 4, n: 3, po: 3 }).picks, [], 'stats from before it: none');
+});
 test('from game history: the same numbers in date order, whatever order the entries come in', () => {
   const h = (date, result, side, owners) => ({ date, result, side, final: JSON.stringify({ squares: owners.map(o => ({ owner: o, mini: { type: 'ttt' } })) }) });
   const own = ['X', 'X', 'X', 'O', null, null, null, null, null];

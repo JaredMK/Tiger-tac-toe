@@ -1218,7 +1218,6 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .sttile > .gic { grid-area: ic; width: 34px; height: 34px; }
 .cc .sttile > b { grid-area: nm; font: 700 15px/1.15 'Comic Neue', sans-serif; overflow-wrap: anywhere; }   /* (a long name takes a second line, never cut) */
 .cc .sttile > span { grid-area: sb; font: 400 14px 'Comic Neue', sans-serif; color: #4a3f36; }
-.cc .sttile.wide { grid-column: 1 / -1; }
 .cc .sttile.none > b { grid-area: ic / ic / sb / nm; }
 .cc .sttile.hl { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lb" "nm" "sb"; text-align: center; padding: 8px 4px; }
 .cc .sttile.hl > b.stbig { font: 400 30px/1.1 'Bangers', sans-serif; letter-spacing: .02em; }

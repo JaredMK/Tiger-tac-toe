@@ -2829,13 +2829,14 @@ test('a shared iPhone: registration moves alerts, badge and test pushes to one a
 });
 test('the stats page: a local match with its order facts counts on users/ps and shows on the public profile with the vs Computer record', async () => {
   const p = await player('StatsSue'), q = await player('Looker');
-  const rep = Object.assign(localReport('statsl01', 'X', 'line'), { pf: { o: 4, fw: 0, d: 2, m: -1 } });
+  const rep = Object.assign(localReport('statsl01', 'X', 'line'), { pf: { o: 4, fw: 0, d: 2, m: -1, g: 'ttt' } });
   assert.deepEqual(await p.call('recordLocal', rep), { ok: true, result: 'win' });
   const ps = await get(`users/${p.uid}/ps`);
   assert.equal(ps.n, 1); assert.equal(ps.po, 1); assert.equal(ps.o[4], 1); assert.equal(ps.f[0], 1);
   assert.equal(ps.cb, 1, 'won after being 2 down and the other side at match point first: a comeback');
   assert.equal(ps.h[0].w, 1); assert.equal(ps.h[4].l, 1, 'the centre went to the computer');
-  assert.deepEqual((await get(`localHistory/${p.uid}/l_statsl01`)).pf, { o: 4, fw: 0, d: 2, m: -1 });
+  assert.deepEqual((await get(`localHistory/${p.uid}/l_statsl01`)).pf, { o: 4, fw: 0, d: 2, m: -1, g: 'ttt' });
+  assert.deepEqual(ps.og, { ttt: 1 }, 'the mini-game opened first'); assert.equal(ps.ogn, 1);
   const pub = await q.read(`profiles/${p.uid}`);
   assert.equal(pub.local.wins, 1, 'the vs Computer record on the public profile'); assert.equal(pub.ps.n, 1);
   assert.equal(pub.lminis.ttt ? true : Object.keys(pub.lminis).length > 0, true);

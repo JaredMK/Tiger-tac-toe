@@ -2035,6 +2035,7 @@ exports.recordLocal = onCall(CALL, async req => {
   h.opponent.cpu = rep.cpu;
   if (rep.carried) h.carried = true;
   const pf = E.cleanPf(req.data && req.data.pf);                  // the order facts the phone worked out (core/playerstats.js orderFacts; an older page sends none)
+  if (pf && pf.g && !E.TYPES.includes(pf.g) && !E.OLD_TYPES.includes(pf.g)) delete pf.g;   // (no such mini-game)
   if (pf) h.pf = pf;
   const tx = await db.ref(`localHistory/${uid}/l_${rep.id}`).transaction(cur => (cur ? undefined : h));
   if (!tx.committed) return { ok: true, seen: true };          // reported already

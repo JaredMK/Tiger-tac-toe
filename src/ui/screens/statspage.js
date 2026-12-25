@@ -5,8 +5,9 @@
 //   Highlights (first, right under the rating history: Jared, December 2026): games played as X and as O, each with its
 //   W-L-D and win rate (users/{uid}/sides, friend/sides, localStats/{uid}/sides; ui/pstats.js viewSides); every mini-game
 //   won and lost; comeback wins, match points converted, the best (and current) win streak, shutouts.
-//   Mini-games: most played, most won, best and worst by win % (squares won of squares claimed), the nemesis (most
-//   squares lost), all from the current lineup alone (Jared, December 2026); then every game played, In lineup and Out of lineup apart.
+//   Mini-games: most played, most won, best and worst by win % (squares won of squares claimed), the first pick (the
+//   mini-game most often in the first square they open in a match: ps.og), and last, side by side, the worst and the nemesis
+//   (most squares lost), all from the current lineup alone (Jared, December 2026); then every game played, In lineup and Out of lineup apart.
 //   Board: a 3x3 heat map of the squares won at each position (deeper the more won; the win % under each count) or,
 //   by its switch, of the win rate there (deeper the higher; the squares won of those claimed under it), the
 //   square they open first most often, the square they most often win first.
@@ -14,6 +15,7 @@
 //   Winning lines (December 2026, Jared's ask): the board with every line won on drawn, thicker the more, and the lines
 //   ranked with their share of the wins made by three in a row (ps.ln, ps.lw).
 import { LINES, LINE_NAMES, PS_KEYS, SQUARE_NAMES, miniPicks, statsView } from '../../core/playerstats.js';
+import { INFO } from '../../games/index.js';
 import { esc } from '../app.js';
 import { acct } from '../../net/accounts.js';
 import { outLineup } from '../../net/releases.js';
@@ -65,11 +67,12 @@ export function statsSections(u, loc, who, view = 'online') {
   const every = (miniPicks(rows)?.all || []).slice().sort(byRate);
   const inL = every.filter(r => current.has(r.t)), outL = every.filter(r => !current.has(r.t) && (who === 'You' || acct.admin || outLineup[r.t]));
   const v = statsView(u[PS_KEYS[view] || 'ps']);
-  const tile = (label, r, sub, cls = '') => (r ? `<div class="sttile${cls}"><small>${label}</small>${gameIcon(r.t)}<b>${esc(r.name).replace('/', '/<wbr>')}</b><span>${sub(r)}</span></div>` : `<div class="sttile none${cls}"><small>${label}</small><b>–</b></div>`);
+  const pick = v.picks.find(p => current.has(p.t) && INFO[p.t]);
+  const tile = (label, r, sub) => (r ? `<div class="sttile"><small>${label}</small>${gameIcon(r.t)}<b>${esc(r.name).replace('/', '/<wbr>')}</b><span>${sub(r)}</span></div>` : `<div class="sttile none"><small>${label}</small><b>–</b></div>`);
   const listOf = l => `<div class="stlist">${l.map(r => `<div class="strow">${gameIcon(r.t)}<span class="stn">${esc(r.name)}</span><small>${r.won}-${r.lost}</small><span class="stbar" aria-label="${r.pct}% won"><i style="width:${r.pct}%"></i></span><b>${r.pct}%</b></div>`).join('')}</div>`;
   const allList = () => `<h4 class="stsub">In lineup (${inL.length})</h4>${inL.length ? listOf(inL) : '<p class="sohint">No finished squares in the current lineup.</p>'}
       ${outL.length ? `<h4 class="stsub">Out of lineup (${outL.length})</h4>${listOf(outL)}` : ''}`;
-  const minis = inL.length || outL.length ? `<div class="sttiles">${tile('Most played', mp?.most, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Most won', mp?.won, r => `${r.won} won`)}${tile('Best', mp?.best, r => `${r.pct}% won`)}${tile('Worst', mp?.worst, r => `${r.pct}% won`)}${tile('Nemesis', mp?.nemesis, r => `${r.lost} lost`, ' wide')}</div>
+  const minis = inL.length || outL.length ? `<div class="sttiles">${tile('Most played', mp?.most, r => `${r.n} square${r.n === 1 ? '' : 's'}`)}${tile('Most won', mp?.won, r => `${r.won} won`)}${tile('Best', mp?.best, r => `${r.pct}% won`)}${tile('First pick', pick && Object.assign({ name: INFO[pick.t].name }, pick), r => `${Math.round((100 * r.n) / r.of)}% of matches`)}${tile('Worst', mp?.worst, r => `${r.pct}% won`)}${tile('Nemesis', mp?.nemesis, r => `${r.lost} lost`)}</div>
       <button class="stall" data-act="st-all" aria-expanded="${allOpen}">All mini-games (${inL.length + outL.length}) ${allOpen ? '▴' : '▾'}</button>
       ${allOpen ? allList() : ''}`
     : '<p class="sohint">No squares finished yet.</p>';
