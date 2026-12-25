@@ -60,7 +60,10 @@ test('Daily Block Drop derives Hold state and preserves its use through server r
   assert.deepEqual(pub(), st);
   const packed = E.matchRecord(E.fullState({ state: st, secrets: sec() }));
   assert.deepEqual(packed.state.squares[0].mini, m);
-  assert.equal((await play('end')).ok, true);
+  assert.equal((await play('end')).ok, false, 'a phone cannot end a turn with pieces left');
+  f.time += 2 * 86400000;
+  assert.equal((await f.call(b, 'timeout', { game: 'battleDaily' })).ok, true);
+  assert.equal(pub().squares[0].mini.run ?? null, null, 'out of time, the turn ends as it stands'); assert.equal(pub().turn, 'O');
   // A later turn on the same square does not make the same active piece holdable twice.
   st = pub(); st.turn = 'X'; E.armClock(st, [], f.time);
   f.put('games/battleDaily/pub/state', JSON.stringify(st));

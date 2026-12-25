@@ -6,7 +6,7 @@ export const minVersion = '1.66.0';   // (1.66.0: the bet, v 2, December 2026); 
 export const turnSecs = 60;   // an online turn's time in this game (core/timer.js turnSecs): 60 seconds, against the match's 30
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const superChaos = false;   // never in Super Chaos (a turn is a bet, then the attempt)
-export const explainer = { name: 'Echo', play: 'Bet how many steps you can repeat, {minBet} to {maxBet}. Watch the pattern once, then tap it back.', win: 'Get it right and score your bet. Slip and score nothing. First to {target} points.' };
+export const explainer = { name: 'Echo', play: 'Bet how many steps you can repeat, {minBet} to {maxBet}. Watch the pattern once, then tap it back.', win: 'Get it right and you score your bet. Make a mistake and you get no points. First to {target} points.' };
 export const AI_LEVELS = { miss: false };   // (its levels are its bets and how often it repeats a pattern right)
 export const icon = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" opacity=".55"/><rect x="13" y="13" width="8" height="8" rx="2" opacity=".3"/></svg>';
 // Its settings (the admin's Mini-game Settings; core/tune.js).
@@ -27,6 +27,6 @@ export const TUNE = [
 ];
 export const realTime = true;   // its move plays back in real time (a run, a recording, a timed round): never sped up past the replay's own speed (core/timer.js moveRate)
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/echo): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Call how long a pattern you can tap back. Right scores your call, a slip scores nothing.';
+export const lineupBlurb = 'Pick how long a pattern you can tap back. Get it right for points. A mistake gets no points.';
 export const luckSkill = 4;
 export const format = 'race';

@@ -11,12 +11,12 @@
 // is drawn as one layer a moment (the board as it was, then before each step, then as it ends), each on show only in
 // its own time (`--f` to `--u`), so a gem's whole way down is plain stylesheet animation and a redraw mid-move carries on.
 // Online the new gems are the server's draw: until its record lands the two gems only show pressed.
-import { GEMS, gemsArr, gemsCfg, gemsFrames, gemsMoves, gemsNear, gemsTimes, gemsValid } from './rules.js';
+import { GEMS, gemsArr, gemsCfg, gemsFrames, gemsLeft, gemsMoves, gemsNear, gemsTimes, gemsValid } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
 import { blocked, moveWait } from '../../net/room.js';
-import { N, REDUCED, app, state } from '../../ui/app.js';
+import { N, REDUCED, app, isYou, state } from '../../ui/app.js';
 import { arcTally, gaugeBar } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
 import { thumbArt } from '../../ui/thumbs.js';
@@ -24,7 +24,7 @@ import { barRows } from '../../ui/tok.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // a pick is never sent: the swap plays from the move, for everyone
-export const hold = f => (f.kind === 'again' ? 0 : null);         // a swap that keeps the turn ("Go again" on): on to the next the moment it has played
+export const hold = f => (f.kind === 'again' ? 0 : null);         // a swap that keeps the turn (more swaps in it, or "Go again" on): on to the next the moment it has played
 export const GEMSV = { drag: 0.38, nudge: 240 };                   // a drag this share of a cell swaps; the nudge of a swap refused (ms)
 // The gems (40 by 40): the cut stone's outline, its table (the lighter facet), its colors, and its name for a screen reader.
 const KINDS = [
@@ -153,14 +153,17 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
       const on = pk === i, w = wait && (wait.a === i || wait.b === i), cls = `gsc${on || w ? ' pick' : ''}${w ? ' pend' : ''}${hl && !on && (hl.a === i || hl.c === i) ? ' hint' : ''}`;
       return mine ? `<button class="${cls}" data-act="gems-cell" data-i="${i}" style="${at(i, n)}" aria-pressed="${on}" aria-label="${KINDS[k].name}, row ${Math.floor(i / n) + 1}, column ${i % n + 1}">${gem(k)}</button>` : `<i class="${cls}" data-i="${i}" style="${at(i, n)}">${gem(k)}</i>`;
     }).join('')}</div>`;
-    const fin = mini.final, ans = fin ? (fin.by === 'X' ? 'O' : 'X') : null;
+    const fin = mini.final, left = c.moves > 1 ? swapsLeft(gemsLeft(mini, turn)) : '', ans = fin ? (fin.by === 'X' ? 'O' : 'X') : null;
     if (rest && rest.steps) line = `<span class="gsw fin">${words(rest.n, rest.steps.length - 1)}</span>`;
-    else if (fin && !view) line = `<span class="gsw fin note">${turn === ans ? `Beat ${fin.pts} to take it` : `${fin.pts} to beat`}</span>`;   // (Equal turns: the answer owed; the tally stops at the target, so the total to beat is said here)
+    else if (fin && !view) line = `<span class="gsw fin note">${left ? `Beat ${fin.pts}` : turn === ans ? `Beat ${fin.pts} to take it` : `${fin.pts} to beat`}${left ? ` · ${left}` : ''}</span>`;   // (Equal turns: the answer owed; the tally stops at the target, so the total to beat is said here)
+    else if (left && !view && !d) line = `<span class="gsw fin note">${left}</span>`;   // (several swaps per turn: how many are left)
   }
   return `<div class="g-gs pc-${by}" style="--ts:${GEMS.swap}ms;--tp:${GEMS.pop}ms;--tf:${GEMS.fall}ms;--th:${GEMS.shuffle / 2}ms">${DEFS}<div class="ctals two">${tal('X')}${tal('O')}</div><div class="gsbox"><div class="gsgrid${mine ? ' live' : ''}" style="--n:${n}" role="group" aria-label="The gems">${board}</div><p class="gsline" role="status">${line}</p>${mine ? `<button class="gshint" data-act="gems-hint" aria-label="Hint: show one swap that works">Hint</button>` : ''}</div></div>`;
 }
-// The line under the game's name while a big swap keeps the turn ("Go again on success" on: ui/mini.js heldSub).
-export function heldSub(mini, turn, f, a) { return f ? '' : `<b class="${turn}">${N(turn)}</b> burst a big bunch · goes again`; }
+const swapsLeft = k => `${k} swap${k === 1 ? '' : 's'} left`;
+// The line under the game's name while the turn goes on (ui/mini.js heldSub): a turn of several swaps (the line under
+// the board counts them), or a big swap that keeps it ("Go again on success" on).
+export function heldSub(mini, turn, f, a) { return f ? '' : gemsCfg(mini).moves > 1 ? (isYou(turn) ? `<b class="${turn}">Your</b> turn` : `<b class="${turn}">${N(turn)}</b>'s turn`) : `<b class="${turn}">${N(turn)}</b> burst a big bunch · goes again`; }
 // The miniature: the tray of gems as it stands (each a small shape in its color), beside each player's points as a bar.
 const q = v => +v.toFixed(1);
 const MINI = [
@@ -176,7 +179,7 @@ export function miniature(mini, final) {
   const art = `<svg class="tgs" viewBox="0 0 ${W} ${W}"><rect class="tgsb" x="1" y="1" width="${W - 2}" height="${W - 2}" rx="5"/>${arr.map((k, i) => `<g class="tgsk" fill="${(KINDS[k] || KINDS[0]).c}">${(MINI[k] || MINI[0])(i % n * 10 + 7, Math.floor(i / n) * 10 + 7)}</g>`).join('')}</svg>`;
   return thumbArt(art, barRows(mini.pts, c.target), 'tgsw', `Gem Swap: X ${Math.min(c.target, mini.pts.X)}, O ${Math.min(c.target, mini.pts.O)} of ${c.target} points`);
 }
-export function moveText(f, who) { const s = f.gs; return s ? `${who} swapped for ${s.n}${s.steps.length > 1 ? ' with a combo' : ''}` : `${who} swapped`; }
+export function moveText(f, who) { const s = f.gs; return s ? `${who} swapped for ${s.n}${s.steps.length > 1 ? ' with a combo' : ''}` : `${who} ran out of time`; }
 // The two gems sliding past each other; then each step's burst, a note higher with every step of the cascade, and the
 // gems landing; a chime where the cascade ran three steps or more; the rattle of a shuffle.
 export function sounds(f, add, won, mini, last) {

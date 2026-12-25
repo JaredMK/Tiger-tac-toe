@@ -83,6 +83,17 @@ test('the board shows the wins in each square, or the win rate by its switch', (
   SP.resetStatsPage();
 });
 
+test('First pick: the lineup game opened first most often; Worst and Nemesis side by side on the last row (Jared, December 2026)', async t => {
+  const R = await import('../../src/net/releases.js');
+  t.after(() => R.setReleases({}));
+  R.setReleases({ dominoes: false });
+  const picked = { ...ps, og: { dominoes: 9, c4: 4, ttt: 2 }, ogn: 15 };
+  const html = SP.statsSections({ ...user, ps: picked }, null, 'You', 'all');
+  assert.match(html, /<small>First pick<\/small>.*?<b>Four in a Row<\/b><span>27% of matches<\/span>/s, 'a game out of the lineup is passed over');
+  const tiles = html.slice(html.indexOf('<span>Mini-games<')).split('data-act="st-all"')[0];
+  assert.deepEqual([...tiles.matchAll(/class="sttile[^"]*"><small>([^<]*)</g)].map(m => m[1]), ['Most played', 'Most won', 'Best', 'First pick', 'Worst', 'Nemesis']);
+  assert.match(SP.statsSections(user, null, 'You', 'all'), /class="sttile none"><small>First pick<\/small><b>–<\/b>/, 'nothing counted yet: a dash, the grid the same');
+});
 test('every eligible mini-game on a tap; nothing played yet says so', () => {
   SP.toggleAllMinis();
   const html = P.renderProfile();

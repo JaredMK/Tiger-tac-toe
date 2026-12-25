@@ -10,8 +10,8 @@ const E = require('../engine.js');
 E.setPhysics(require('../physics.js'));
 const { pairing } = require('../sim/levels.js');
 
-// Hard v Easy over a few seeded squares: Hard takes more than `least` of the decided ones.
-const AHEAD = { lane: 0.6, flap: 0.6, takeover: 0.6, flood: 0.6, shelves: 0.6, patterns: 0.6, scratch: 0.6, combo: 0.55, wheels: 0.55, seating: 0.55, districts: 0.6, dominoes: 0.55 };
+// Hard v Easy over a few seeded squares: Hard takes more than `least` of the decided ones. (Shelves left the list with its spinner, 25 December 2026: the spin decides most squares, Hard takes about 55% from Easy over 600.)
+const AHEAD = { lane: 0.6, flap: 0.6, takeover: 0.6, flood: 0.6, patterns: 0.6, scratch: 0.6, combo: 0.55, wheels: 0.55, seating: 0.55, districts: 0.6, dominoes: 0.55 };
 for (const [g, least] of Object.entries(AHEAD)) {
   test(`${g}: Hard beats Easy on seeded squares (its levels play differently)`, () => {
     const r = pairing(g, 'hard', 'easy', 30, null, { seed: 'b2' });

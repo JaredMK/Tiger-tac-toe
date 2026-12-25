@@ -38,7 +38,7 @@ export function poolSpot(mini) {
   }
   return start.slice();
 }
-// ---- the aim, worked out (the sight line the table draws while a shot is lined up: games/pool/view.js) ----
+// ---- the aim, worked out (the guides the table draws while a shot is lined up: poolGuide below, games/pool/view.js) ----
 // What the cue ball meets first on its way along an aim (0 straight up the table, as a shot's): another ball, a pocket
 // or a rail. balls: { id: [x, y] | null } as they stand, the cue among them. Pure geometry on the table's own numbers
 // (the rails where a ball's centre turns back, a ball's width from the cloth's edge; a pocket's reach; two balls'
@@ -47,37 +47,84 @@ export function poolSpot(mini) {
 // ball: id, n (the unit vector from the cue ball's centre to that ball's at the touch: the way the struck ball sets
 // off), cut (how full the hit is: 1 dead on, towards 0 a graze), off (the cue ball's way on from there, a unit vector)
 // and share (how much of the speed each keeps: { obj, cue }); for a rail: off (the way it comes off the cushion).
-export const POOL_BOUNCE = 0.88;                          // the balls' bounce off each other (physics-sim.js ball)
-export function poolSight(balls, aim, S) {
-  S = S || PHYSICS.lib.POOL;
-  const c = balls && balls.cue;
-  if (!c) return null;
-  const ux = Math.sin(aim), uy = -Math.cos(aim), R = S.ballR;
+export const POOL_BOUNCE = 0.88;                          // the balls' bounce off each other, and how much of its speed into a cushion a ball comes back off it with (physics-sim.js ball)
+// The first thing a ball rolling from a point along (ux, uy) meets: a rail, a pocket or a ball (never those in skip).
+function poolMeets(balls, skip, c, ux, uy, S) {
+  const R = S.ballR;
   let best = { kind: 'rail', t: Infinity, off: [ux, uy] };
-  const rail = (t, nx, ny) => { if (t >= 0 && t < best.t) best = { kind: 'rail', t, off: [nx ? -ux : ux, ny ? -uy : uy] }; };
-  if (ux > 1e-9) rail((S.w - R - c[0]) / ux, 1, 0); else if (ux < -1e-9) rail((R - c[0]) / ux, 1, 0);
-  if (uy > 1e-9) rail((S.h - R - c[1]) / uy, 0, 1); else if (uy < -1e-9) rail((R - c[1]) / uy, 0, 1);
-  const meet = (x, y, reach) => {                                 // how far along the aim the cue ball's centre comes within reach of a point
+  const rail = (t, nx) => {                                       // (off a cushion: along it as it came, back from it a little slower, as the simulation has it)
+    t = Math.max(0, t);
+    if (t >= best.t) return;
+    const ox = nx ? -ux * POOL_BOUNCE : ux, oy = nx ? uy : -uy * POOL_BOUNCE, l = Math.hypot(ox, oy);
+    best = { kind: 'rail', t, off: [ox / l, oy / l], keep: l };
+  };
+  if (ux > 1e-9) rail((S.w - R - c[0]) / ux, true); else if (ux < -1e-9) rail((R - c[0]) / ux, true);
+  if (uy > 1e-9) rail((S.h - R - c[1]) / uy, false); else if (uy < -1e-9) rail((R - c[1]) / uy, false);
+  const meet = (x, y, reach, ball) => {                           // how far along the way the ball's centre comes within reach of a point
     const wx = x - c[0], wy = y - c[1], along = wx * ux + wy * uy, off2 = wx * wx + wy * wy - along * along;
-    if (off2 >= reach * reach) return Infinity;
+    if (off2 >= reach * reach || (ball && along <= 0)) return Infinity;   // (a ball it touches already but rolls away from is not in its way)
     const t = along - Math.sqrt(reach * reach - off2);
     return t < 0 ? (wx * wx + wy * wy < reach * reach ? 0 : Infinity) : t;
   };
   for (const [px, py, pr] of S.pockets) { const t = meet(px, py, pr); if (t < best.t) best = { kind: 'pocket', t, pocket: [px, py, pr] }; }
   for (const id of Object.keys(balls)) {
     const b = balls[id];
-    if (id === 'cue' || !b) continue;
-    const t = meet(b[0], b[1], 2 * R);
+    if (!b || skip.includes(id)) continue;
+    const t = meet(b[0], b[1], 2 * R, true);
     if (t < best.t) best = { kind: 'ball', t, id };
   }
   best.dir = [ux, uy]; best.at = [c[0] + ux * best.t, c[1] + uy * best.t];
   if (best.kind === 'ball') {
     const b = balls[best.id], nx = (b[0] - best.at[0]) / (2 * R), ny = (b[1] - best.at[1]) / (2 * R), cut = Math.max(0, ux * nx + uy * ny);
-    const keep = (1 - POOL_BOUNCE) / 2, tx = ux - cut * nx, ty = uy - cut * ny;   // (equal balls: the struck one takes most of the speed along the line of centres, the cue ball keeps what is across it)
+    const keep = (1 - POOL_BOUNCE) / 2, tx = ux - cut * nx, ty = uy - cut * ny;   // (equal balls: the struck one takes most of the speed along the line of centres, the other keeps what is across it)
     const ox = tx + keep * cut * nx, oy = ty + keep * cut * ny, ol = Math.hypot(ox, oy);
     best.n = [nx, ny]; best.cut = cut; best.off = ol > 1e-9 ? [ox / ol, oy / ol] : [0, 0]; best.share = { obj: (1 - keep) * cut, cue: ol };
   }
   return best;
+}
+export function poolSight(balls, aim, S) {
+  S = S || PHYSICS.lib.POOL;
+  return balls && balls.cue ? poolMeets(balls, ['cue'], balls.cue, Math.sin(aim), -Math.cos(aim), S) : null;
+}
+// How far a ball at a speed (table units a second) rolls before it stops, by the table's own slowing (a share of its
+// speed and a steady roll), and the speed it has left after a distance.
+const drag = S => ({ a: S.air * 60, r: S.roll });
+export function poolRoll(v, S) { const { a, r } = drag(S || PHYSICS.lib.POOL); return v / a - (r / (a * a)) * Math.log(1 + (a * v) / r); }
+function poolSlowed(v, dist, S) {
+  const left = poolRoll(v, S) - dist;
+  if (left <= 0) return 0;
+  let lo = 0, hi = v;
+  for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (poolRoll(m, S) < left) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+// Where the balls go (the guides the table draws while a shot is lined up, December 2026): the white's way to the ball
+// it hits, round up to two cushions (cue); then the struck ball's way (ball, its id) and the white's way on (on), each
+// up to its next touch past one cushion, or to where it runs out of speed. Each way is { pts, end }: its corners, the
+// ball's centre at each, and what ends it: 'ball' | 'pocket' | 'rail' (more bounces than are shown) | 'stop'. ball and
+// on are null where the white hits nothing. Every other ball counts as standing still, so a ball knocked into the way
+// meanwhile is not foreseen.
+export const POOL_GUIDE = { cue: 2, ball: 1, on: 1 };      // the cushions each way is followed round
+export function poolGuide(balls, aim, power, vMax, S) {
+  S = S || PHYSICS.lib.POOL;
+  if (!balls || !balls.cue) return null;
+  const way = (from, dir, v, skip, rails) => {
+    const pts = [from.slice()];
+    for (let c = from, d = dir, k = 0; ; k++) {
+      const m = poolMeets(balls, skip, c, d[0], d[1], S), roll = poolRoll(v, S);
+      if (roll < m.t) { pts.push([c[0] + d[0] * roll, c[1] + d[1] * roll]); return { pts, end: 'stop' }; }
+      pts.push(m.at);
+      const now = poolSlowed(v, m.t, S);
+      if (m.kind !== 'rail' || k >= rails) return { pts, end: m.kind, hit: m, v: now };
+      c = m.at; d = m.off; v = now * m.keep;
+    }
+  };
+  const p = Math.max(0, Math.min(1, Number(power) || 0));
+  const cue = way(balls.cue, [Math.sin(aim), -Math.cos(aim)], Math.pow(p, S.curve || 1) * (Number(vMax) || S.vMax), ['cue'], POOL_GUIDE.cue), out = { cue, ball: null, on: null };
+  if (cue.end !== 'ball') return out;
+  const h = cue.hit, gone = ['cue', h.id];
+  out.ball = Object.assign({ id: h.id }, way(balls[h.id], h.n, cue.v * h.share.obj, gone, POOL_GUIDE.ball));
+  out.on = way(h.at, h.off, cue.v * h.share.cue, gone, POOL_GUIDE.on);
+  return out;
 }
 // How far a ball struck at a power rolls on open cloth before it stops (table units; Infinity: further than the table
 // is long, so it reaches whatever is in its way). Measured, not reckoned: the table's own simulation rolls a lone ball

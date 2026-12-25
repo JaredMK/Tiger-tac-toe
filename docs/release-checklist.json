@@ -316,7 +316,7 @@
         {
           "id": "your-block-drop",
           "title": "Block Drop battle",
-          "steps": "Play a full square. Judge the row of five controls (Hold, left, turn, right, Drop), the board size, 3 pieces a turn, and the two junk rows (three gaps in each) you send for each cleared line.",
+          "steps": "Play a full square. Judge the row of five controls (Hold, left, turn, right, Drop), the board size, 3 pieces a turn, and the two junk rows (three gaps in each) you send for each cleared line. Check the landing outline, the Last piece sign, the green rows when a drop will clear, and each board's color.",
           "covers": [
             "block-drop-battle-tuned",
             "block-drop-larger-board",
@@ -324,7 +324,12 @@
             "block-drop-double-junk",
             "block-drop-hold-piece",
             "block-drop-controls-row",
-            "block-drop-junk-gaps"
+            "block-drop-junk-gaps",
+            "block-drop-landing-outline",
+            "block-drop-last-piece",
+            "block-drop-clear-preview",
+            "block-drop-board-colors",
+            "block-drop-full-turn"
           ]
         },
         {
@@ -354,11 +359,12 @@
         {
           "id": "your-chase-around",
           "title": "Chase Around",
-          "steps": "Play a full square. This is your card game idea, so check the rules, the five cards (new numbers, 14 spaces) and the look are what you pictured, and that squares end in about 4 turns each.",
+          "steps": "Admin, Games, Chase Around: press Reset to defaults if you ever saved its settings. Play a few squares against the computer. The deck in the middle of the track starts at 20 (four of each card) and drops by one each turn: the card played is used up, the other goes back. The cards read Warm-up 0, 2, 4; Slingshot -1, -1, 9; Trap -2, 0, WIN; Jog 1, 1, 4; Sprint 5, 1, 0. Squares should take about 4 to 5 turns each and end in different ways (a Sprint, a big Slingshot, Jog or Warm-up, or the third Trap). In a long square the deck runs out and the line says Deck shuffled.",
           "covers": [
             "circle-chase-new-game",
             "chase-around-rename",
-            "chase-around-rebalance"
+            "chase-around-rebalance",
+            "chase-around-one-deck"
           ]
         },
         {
@@ -553,7 +559,55 @@
             "shelves-wheel",
             "cup-pong-exact-landing",
             "roadhop-tap-swipe",
-            "districts-retired"
+            "districts-retired",
+            "plain-language-sweep",
+            "shelves-spinner-win-at-three",
+            "cup-pong-dots-fill"
+          ]
+        },
+        {
+          "id": "your-tall-order",
+          "title": "Tall Order",
+          "steps": "Test play a few squares from Admin, Games, Tall Order. Judge the block's speed (too fast or too slow to line up?), whether losing the top floor on a miss feels fair, and whether 9 floors is the right length.",
+          "covers": [
+            "tall-order-new-game"
+          ]
+        },
+        {
+          "id": "your-shared-board-six",
+          "title": "Six new shared-board games",
+          "steps": "Test play each from Admin, Games: Roll Four, Thin Ice, Tippy Plank, Water Works, King of the Ring, Knockout. Judge which are fun enough to keep, whether the pull-back flick feels right on a phone, and whether Knockout is too kind to whoever goes first.",
+          "covers": [
+            "roll-four-new-game",
+            "thin-ice-new-game",
+            "tippy-plank-new-game",
+            "water-works-new-game",
+            "king-of-the-ring-new-game",
+            "knockout-new-game"
+          ]
+        },
+        {
+          "id": "your-history-line",
+          "title": "History Line",
+          "steps": "Play a square. Judge the bigger cards, and dragging one onto the line.",
+          "covers": [
+            "history-line-drag-feel"
+          ]
+        },
+        {
+          "id": "your-backgammon",
+          "title": "Backgammon Lite, friendlier",
+          "steps": "Play a square against the computer. Judge whether dragging a piece feels right under your finger, whether the green spaces make it clear where you can go, and whether there is enough time to Undo.",
+          "covers": [
+            "backgammon-drag-feel"
+          ]
+        },
+        {
+          "id": "your-bunch-pop",
+          "title": "Bunch Pop (new)",
+          "steps": "Test play it from its admin page. Pop a few bunches, use both taps of a turn, win a square. Judge the feel, the colors and the pace, and try another Moves per turn setting.",
+          "covers": [
+            "bunch-pop-new-game"
           ]
         }
       ]
@@ -998,6 +1052,36 @@
           "who": "you"
         },
         {
+          "id": "block-drop-landing-outline",
+          "title": "Block Drop: a clear landing outline",
+          "steps": "Open Block Drop on your turn and move a piece about, on the floor and against both walls. Its landing shape is one solid outline filled with a pale tint of its color, whole on every side.",
+          "who": "you"
+        },
+        {
+          "id": "block-drop-last-piece",
+          "title": "Block Drop: Last piece",
+          "steps": "Drop two pieces. The Next box turns black and reads Last piece for the third.",
+          "who": "you"
+        },
+        {
+          "id": "block-drop-clear-preview",
+          "title": "Block Drop: see a clear before you drop",
+          "steps": "Line a piece up to fill a row. The row glows green, the line under the board says Clears 1 row, sends 2 junk!, and the other board shows its stack raised on striped junk. Move the piece away and it all goes.",
+          "who": "you"
+        },
+        {
+          "id": "block-drop-board-colors",
+          "title": "Block Drop: whose board is whose",
+          "steps": "Each board has a frame and a light tint in its player's color, red for X and yellow for O. Check it as X and as O.",
+          "who": "you"
+        },
+        {
+          "id": "block-drop-full-turn",
+          "title": "Block Drop: every turn drops all its pieces",
+          "steps": "Play a turn. There is no End turn button: you drop all 3 pieces before the turn passes. Tap Hold first: it still says 3 left.",
+          "who": "you"
+        },
+        {
           "id": "wall-race-wall-confirm",
           "title": "Wall Race: wall preview and Place wall",
           "steps": "Open Wall Race on your turn. Tap a gap between squares: a wall in your color shows where it would go, nothing is placed yet. Tap the same gap again or the arrows button to slide it to the other wall covering that gap; Cancel removes it; Place wall drops it. A pawn step is still one tap. Check the opponent's wall still drops in on replay, and that nothing shifts at 360x640.",
@@ -1414,9 +1498,58 @@
           "steps": "Admin, Games, Chase Around: press Reset to defaults if you ever saved its settings. Then play a few squares against the computer. The track has 14 spaces. The cards read Warm-up 0, 2, 5; Slingshot -1, -1, 9; Trap -2, 0, WIN; Jog 1, 1, 1; Sprint 5, 1, 0. A square should take about 4 turns each, most end by one runner catching the other, and both cards you draw should feel worth weighing. A first Trap steps back 2 and says Trap 1 of 3 set.",
           "who": "you",
           "verified": {
-            "status": "partial",
+            "status": "replaced",
             "on": "2026-12-24",
             "how": "Simulated: Normal v Normal 4.0 turns each (median 4), first mover 54%, 7 in 10 by a catch; the game's rule, screen and simulation tests pass. Whether it is fun is yours to judge."
+          }
+        },
+        {
+          "id": "chase-around-one-deck",
+          "title": "Chase Around: one real deck of cards",
+          "steps": "Admin, Games, Chase Around: press Reset to defaults if you ever saved its settings. Play a few squares against the computer. The deck in the middle of the track starts at 20 (four of each card) and drops by one each turn: the card played is used up, the other goes back. The cards read Warm-up 0, 2, 4; Slingshot -1, -1, 9; Trap -2, 0, WIN; Jog 1, 1, 4; Sprint 5, 1, 0. Squares should take about 4 to 5 turns each and end in different ways (a Sprint, a big Slingshot, Jog or Warm-up, or the third Trap). In a long square the deck runs out and the line says Deck shuffled.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-25",
+            "how": "Rules and unit tests, 4,000 simulated squares per level (turn length, first mover, which card ends a square), the computer's levels. Not played by a person; the feel is Jared's to judge."
+          }
+        },
+        {
+          "id": "tall-order-new-game",
+          "title": "New game: Tall Order (the sliding block tower)",
+          "steps": [
+            "In Admin, Games, Tall Order, tap Test play. Tap Start: a block slides left and right under the crane.",
+            "Tap anywhere to drop it. The part over the floor below stays as your floor; the part hanging off falls away, and your next block is that much narrower. A drop dead on says PERFECT! and loses nothing.",
+            "Keep dropping until a block misses the tower. It knocks the top floor off, a fresh wide deck is set on top, and your turn ends.",
+            "Both players build the same tower. The first with 9 floors of their own color in it wins the square."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "tall-order-balance",
+          "title": "Tall Order: balance and fit",
+          "steps": [
+            "Nothing to do: measured by simulation and in a browser."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "3,000 computer squares at Normal: about 4.3 turns each (median 4), the first mover wins 58%; Hard beats Normal 70%, Normal beats Easy 71%. One player alone always wins the square. Rules and screen tests pass; header checks pass at 320, 360, 390 and 430 px, miniature fit and text checks pass; a square won against the computer, on one phone and online in the page's own flow tests; looked at in Chromium at 360x640 and 375x667. The computer's timing stands in for a finger: whether the block's speed feels right is Jared's call. Not played on a real iPhone."
+          }
+        },
+        {
+          "id": "peg-drop-gold-peg-lower",
+          "title": "Peg Drop: the gold peg stays out of the top two rows",
+          "steps": [
+            "Open Peg Drop against the computer: the gold +2 peg is in the third row of pegs or lower.",
+            "Hit it: the new gold peg is also in the third row or lower."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests: 200 new squares and 2,000 new gold pegs after a hit, all in rows 3 to 6. A square already going when this arrives can keep a gold peg in row 2 until it is hit."
           }
         }
       ]
@@ -1661,6 +1794,36 @@
             "status": "partial",
             "on": "2026-12-23",
             "how": "Win, loss, draw, practice end and the lost-connection bar drawn in Chromium at six phone sizes from 320x568 to 430x932: nothing overlaps or is cut by the new buttons. Online and daily results checked by the page tests only, not on a real iPhone."
+          }
+        },
+        {
+          "id": "challenge-friend-all-friends",
+          "title": "Challenge a friend: scroll through every friend",
+          "steps": [
+            "Open Friend on the main menu, then Challenge a friend, with more than three friends on the account.",
+            "Friends shows three and part of the fourth, with \"N more\" over it. Drag the list, or tap \"N more\": every friend is there, the most played first.",
+            "Search by username and Invite someone new stay just under the list."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and the real page in a browser at five phone sizes with eleven made-up friends: scrolled to the last one, tapped N more, and the place kept when the page redraws. Not felt on an iPhone."
+          }
+        },
+        {
+          "id": "profile-remove-friend-foot",
+          "title": "A friend's profile: Remove friend at the bottom",
+          "steps": [
+            "Open a friend's profile (tap their name). At the top is Challenge alone; Remove friend is not there.",
+            "Scroll to the bottom: Remove friend is a small link beside Block and Report. Tapping it removes them, and Add friend comes back at the top.",
+            "On the profile of someone who is not a friend, Add friend is at the top as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and the real page in a browser at five phone sizes with made-up players: the top, the bottom, and removing a friend. Not tried on an iPhone."
           }
         }
       ]
@@ -3120,6 +3283,126 @@
             "Admin page, All games: Districts is under Deprioritized and is dealt to nobody."
           ],
           "who": "you"
+        },
+        {
+          "id": "roll-four-new-game",
+          "title": "New game: Roll Four",
+          "steps": [
+            "In Admin, Games, Roll Four, tap Test play. Tap Roll: two dice land and the numbers you can cover light up.",
+            "Tap a lit number: your piece goes on it. A number for each die, or one piece on their total.",
+            "Tap a number the computer holds: its piece is bumped off and yours can't be bumped back.",
+            "Four of your pieces in a row wins the square."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "thin-ice-new-game",
+          "title": "New game: Thin Ice",
+          "steps": [
+            "In Admin, Games, Thin Ice, tap Test play. Tap a dotted tile next to your penguin: it is marked as your step.",
+            "Tap any other tile: it is marked to smash. Tap Smash!: the penguin slides and the tile cracks and sinks.",
+            "Undo takes the picks back before Smash!.",
+            "A penguin with no step left loses the square; trapping yourself loses it too."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "tippy-plank-new-game",
+          "title": "New game: Tippy Plank",
+          "steps": [
+            "In Admin, Games, Tippy Plank, tap Test play. Two things are on show: tap one, a crate or a balloon.",
+            "Tap a dotted spot on the plank: it lands there and the plank leans. The gauge under it shows how near it is to tipping.",
+            "Crates push down, balloons lift, further from the middle counts more.",
+            "The plank tipped down on your side wins the square."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "water-works-new-game",
+          "title": "New game: Water Works",
+          "steps": [
+            "In Admin, Games, Water Works, tap Test play. Tap a dotted spot: your pipe shows there. Tap it again to turn it.",
+            "Tap Lay: the pipe is bolted down and water runs into it.",
+            "Each tally shows how many squares your garden is from the water.",
+            "Water reaching your garden wins the square; watering theirs gives it to them."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "king-of-the-ring-new-game",
+          "title": "New game: King of the Ring",
+          "steps": [
+            "In Admin, Games, King of the Ring, tap Test play. Press near the bottom of the ice, pull back and let go: a stone slides up the ice.",
+            "Stones stay where they stop and knock each other along.",
+            "A stone that stops short of the dashed line is taken away.",
+            "Two of your stones inside the ring at once wins the square."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "knockout-new-game",
+          "title": "New game: Knockout",
+          "steps": [
+            "In Admin, Games, Knockout, tap Test play. Pull back on one of your discs and let go: it slides the other way.",
+            "On each player's first flick a rail is up and nothing can fall off; after that a disc over the edge is gone.",
+            "Knock all of the computer's discs off to win the square. Your own can fall off too.",
+            "Going first wins about two squares in three between two computers: judge whether it feels unfair."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "plain-language-sweep",
+          "title": "Instructions read like normal speech",
+          "steps": [
+            "Open a few Learn to play cards and lineup cards. About 110 lines were reworded.",
+            "Echo says \"A mistake gets no points\"."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "shelves-spinner-win-at-three",
+          "title": "Shelves: spinner, tappable shelves, won at 3",
+          "steps": [
+            "A real spinner sits over the case (1 to 4 and a blank). The shelves you can tap pulse in your color.",
+            "A shelf is won and closed the moment someone has 3 boxes on it. Three shelves win."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "cup-pong-dots-fill",
+          "title": "Cup Pong: dots fill in as you sink cups",
+          "steps": [
+            "Sink a cup: a dot by your name fills in. More filled dots means ahead."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "moves-per-turn-gems-tiles",
+          "title": "Gem Swap and Merge Tiles: moves per turn",
+          "steps": [
+            "Admin, Gem Swap: set Swaps per turn to 2 and Points to win to 56, Save, then Test play. The line under the board counts the swaps left, and the turn passes after the second.",
+            "Admin, Merge Tiles: set Swipes per turn to 2 and Points to win to 48, Save, then Test play. Same count, and Learn to play says how many swipes you get.",
+            "Set both back to 1: the games play exactly as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests cover the turn count, a turn that runs out of time part way and the last answering turn; whole squares played against the computer, on one phone and through the online flow at 1 and 3 moves; screens looked at on a small phone. How many moves feels best is yours to pick."
+          }
+        },
+        {
+          "id": "bunch-pop-new-game",
+          "title": "Bunch Pop: new block popping game (Admin only)",
+          "steps": [
+            "Admin page, All games, Bunch Pop, Test play (or put it in a Play Computer match).",
+            "Tap a block: every same-colored block touching it pops, you get a point for each, the blocks above fall and new ones drop in from the top. A single block alone shakes and does nothing.",
+            "You get 2 taps per turn. The line under the board says how many are left.",
+            "First to 35 wins. If the player who went first gets there first, the other player gets one more turn and the higher score wins.",
+            "On the game's admin page, change Moves per turn and Points to win, Save, Test play again: the new values apply.",
+            "Judge the look, the colors and the sounds, and open Learn to play for the walkthrough."
+          ],
+          "who": "you"
         }
       ]
     },
@@ -3520,7 +3803,7 @@
           "title": "Free Premium callout on the main menu",
           "steps": [
             "In a private browser window, the home page shows Free Premium! Create an account by January 1, under Play!.",
-            "Tap it: the sign-up screen opens and says the same date.",
+            "Tap it: the Free Premium page opens (see item free-premium-callout-perks); its Create account leads to the sign-up, which says the same date.",
             "Signed in, the callout is gone. Every other place that names the offer's date now says January 1 too."
           ],
           "who": "claude",
@@ -3528,6 +3811,21 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Automatic tests, the menu fit check on every iPhone size, and looked at on phone and desktop sizes in a browser."
+          }
+        },
+        {
+          "id": "free-premium-callout-perks",
+          "title": "The Free Premium callout shows what you get first",
+          "steps": [
+            "In a private browser window, tap Free Premium! on the home page: a page titled Free Premium lists what Premium gets you.",
+            "Create account stays in view at the bottom, however the list is scrolled. Tap it: the sign-up screen opens.",
+            "Menu, at the top left, goes back to the home page."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and tapped through at three phone sizes and a desktop size in a browser: the callout, the page, Menu back, and Create account to the sign-up."
           }
         },
         {
@@ -3558,6 +3856,179 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Automatic tests, a real database test that only the admin can read the ballots, and looked at with made-up votes at phone and desktop sizes. Not looked at with real votes."
+          }
+        },
+        {
+          "id": "barrel-next-in-view",
+          "title": "Barrel Launch: the next barrel is always in view",
+          "steps": [
+            "Playtest Barrel Launch and fire at the barrel above.",
+            "The whole next barrel is on screen, and you see the character fly up and drop into it.",
+            "On a short phone everything is a little smaller; nothing zooms in or out during the shot."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests over six screen sizes and three barrel distances, and before and after pictures in a real browser at staging's barrel distance. Not checked on a real iPhone."
+          }
+        },
+        {
+          "id": "bin-shot-no-frozen-paper",
+          "title": "Bin Shot and Shuffleboard: nothing frozen before the computer goes",
+          "steps": [
+            "Playtest Bin Shot, throw, and watch the wait before the computer throws.",
+            "No paper ball hangs near the bin; the next paper you see is the computer's own throw.",
+            "Do the same in Shuffleboard: no puck stands on the lane that should not be there."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "In a real browser with a real swipe: Bin Shot by an automatic test that fails without the fix, Shuffleboard by before and after pictures. Not checked on a real iPhone."
+          }
+        },
+        {
+          "id": "test-play-board-view",
+          "title": "Admin Test play: see the game as its square on the board",
+          "steps": [
+            "On the admin page, open a game and tap Test play.",
+            "Tap Board in the bar at the bottom: the whole board shows, with your game in the middle square as it stands.",
+            "Tap Game, or the board itself, to go back. The game is as you left it."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and a real browser with five games at phone and tablet sizes: the board fits, updates after each move, and goes back to the same game. Not checked on a real phone."
+          }
+        },
+        {
+          "id": "backgammon-friendlier",
+          "title": "Backgammon Lite: easier to move and to follow",
+          "steps": [
+            "Playtest Backgammon Lite and roll. Every piece that can move is ringed green.",
+            "Tap or drag one: each space it can reach lights up with how many spaces that is, both dice together too. A tap near a space counts.",
+            "Undo takes a move back for about a second after the last one.",
+            "The long arrows show which way each side goes. A piece that is hit waits in a frame marked HIT, and END is where pieces come off."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and tapped and dragged in a real browser at phone sizes: near taps, both dice in one go, doubles, hits, moving off the end, winning, Undo and the computer's replay. Not checked on a real iPhone."
+          }
+        },
+        {
+          "id": "history-line-bigger-cards",
+          "title": "History Line: bigger cards placed on a line",
+          "steps": [
+            "Open History Line. Events are cards with their year on a tag; your hand is two columns of cards.",
+            "Tap a card, then a slot: the slot opens and the card stands there with a question mark. Tap it again to take it back. Place sends it.",
+            "Place one wrong on purpose: it shows its year, then moves to its own place."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Played in a browser at eight sizes from 320x568 to an iPad's two panels: taps, a touch drag, a right and a wrong placement, a long line; every event title fits. tests/ui/timeline.test.mjs."
+          }
+        },
+        {
+          "id": "history-line-drag-feel",
+          "title": "History Line: dragging a card on an iPhone",
+          "steps": [
+            "Drag a card from your hand onto the line. The slot under it turns green, and it stays there when you let go.",
+            "With a long line, hold the card near the top or bottom edge: the line rolls."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "backgammon-drag-feel",
+          "title": "Backgammon Lite: dragging on a real iPhone",
+          "steps": [
+            "Drag a piece with a finger: it rides just above the finger and drops on the lit space under it.",
+            "The page does not scroll or select anything while you drag."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "admin-game-statuses",
+          "title": "Admin: five statuses for games, and a box that hides the deprioritized ones",
+          "steps": [
+            "On the admin page open All games. Each game is under In lineup, Out of lineup, Ready for release, Testing or Deprioritized, with a tag that says so.",
+            "Hide deprioritized is ticked to start with. Untick it and those games show at the bottom.",
+            "Open a game that is not in the lineup and pick another status: its tag and group change.",
+            "In Schedule & votes, the Coming in lists show the Ready for release games first."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and the real admin page in a browser at computer and phone size with made-up data: the groups, the box, and statuses saved to the test database."
+          }
+        },
+        {
+          "id": "admin-push-one-game",
+          "title": "Admin: push one game's settings to production",
+          "steps": [
+            "On the staging admin page open All games and pick a game. Push to production is beside Test play.",
+            "Press it: a list shows each setting that differs, with production's value now and after. Nothing is copied until you press Apply; Cancel closes it.",
+            "With an unsaved change on the page it asks you to save first.",
+            "It copies that game's settings, lineup card and words only, and never releases a game or takes one out."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-24",
+            "how": "Automatic tests, and the real admin page in a browser at computer and phone size with made-up data: the list, Cancel, Apply, and only that game's settings sent. No real push to production was made."
+          }
+        },
+        {
+          "id": "rematch-new-game",
+          "title": "Rematch asks for a new game, even with one under way",
+          "steps": [
+            "With a daily game under way against a friend, open a finished game against them and tap Rematch. You land on Active Games with the challenge listed as sent, not in the game under way.",
+            "On the friend's phone, the finished game's Rematch says they want one too. Tapping it starts one new game, and no second request goes back.",
+            "Rematch beside a finished game on Active Games does the same."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-24",
+            "how": "Automated tests on the real server handlers and the page: Rematch with a game under way sends one request, the other Rematch accepts it into one new game, no request back, and two taps at once still make one game. Not tried on two real phones."
+          }
+        },
+        {
+          "id": "stats-first-pick",
+          "title": "Stats: First pick, with Worst and Nemesis on the bottom row",
+          "steps": [
+            "Open your profile, then Stats. Under Mini-games there are six highlights, two to a row.",
+            "First pick names the mini-game you most often open first in a match, and in what share of your matches.",
+            "Worst and Nemesis sit side by side on the bottom row.",
+            "Switch vs Human, vs Computer and All: First pick follows the tab."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests of the count, the page and the server, and the Stats page in a browser at 320, 360, 390 and 430 px with made-up numbers. Not looked at on a real account."
+          }
+        },
+        {
+          "id": "pool-bounce-guides",
+          "title": "Pool: guide lines show where the balls will bounce",
+          "steps": [
+            "Open Pool and pull back to line up a shot. The dashed line is the white ball's path, around the cushions, to the ball it hits.",
+            "From there a solid line shows where the ball you hit goes, and a dotted line where the white ball goes next. Each follows one cushion.",
+            "Pull back harder and softer: the lines get longer and shorter with the power.",
+            "Let go: the balls follow the lines, unless another moving ball gets in the way."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "200 random shots compared with the real table physics in an automatic test, and the table looked at in a browser at phone size. Not tried with a finger on a real phone."
           }
         }
       ]

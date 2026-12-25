@@ -14,6 +14,6 @@ export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 export const TUNE = eyeTune({ unit: 'degrees', b: [1.5, 4, 9], max: 45, err: [6, 4, 2.6] });
 export const AI_LEVELS = { miss: false };   // no mistake settings: its levels differ by how far off their guesses are
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/rampup).
-export const lineupBlurb = 'Tilt a skate ramp to the angle asked for, by eye alone, then watch the jump. Closest scores most.';
+export const lineupBlurb = 'Tilt a skate ramp to the angle asked for, just by eye, then watch the jump. Closest scores most.';
 export const luckSkill = 4;
 export const format = 'race';

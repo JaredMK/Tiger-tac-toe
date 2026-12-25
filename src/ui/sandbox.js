@@ -6,9 +6,11 @@
 // page checks the signed-in account first. When the game ends, its result shows a moment, then the page goes back to
 // the admin page (the tab closes, back to the dashboard it came from; else it opens the game's page there). The header's
 // "Back to admin" does so at any moment; a bar at the bottom: the computer's level (Easy, Normal, Hard: a tap starts a
-// fresh game at that level; kept on the device, KEY + '.sbxlvl'; Hard to start), Restart.
+// fresh game at that level; kept on the device, KEY + '.sbxlvl'; Hard to start), Board (the game as its square on the main board, between turns; Game goes back), Restart.
 import { setTune } from '../core/tune.js';
 import { dealable, newState, startPractice } from '../core/match.js';
+import { newMini } from '../core/minis.js';
+import { PRACTICE_SQ } from '../core/util.js';
 import { setBowlConfig } from '../games/bowling/rules.js';
 import { setBullsConfig } from '../games/bullseye/rules.js';
 import { setFlashConfig } from '../games/flash/rules.js';
@@ -27,9 +29,12 @@ import { setWheelsConfig } from '../games/wheels/rules.js';
 import { acct, connectQuiet } from '../net/accounts.js';
 import { NATIVE } from '../net/platform.js';
 import { RNG, commit, cpuTimer, esc, flashTimer, holdTimer, sbx, setCpuPlan, setCpuTimer, setFlashTimer, setHoldTimer, setSpotTimer, spotTimer, state } from './app.js';
+import { renderBoard } from './board.js';
 import { KEY } from './config.js';
-import { repStop } from './replay.js';
+import { STARTER } from './onboard.js';
+import { repActive, repStop } from './replay.js';
 import { render } from './render.js';
+import { loadViews } from './views.js';
 
 // Each tuned game's setter (the admin's cards: config/<name>); a game without settings plays as dealt.
 const APPLY = Object.assign(Object.fromEntries(RUN_TYPES.map(t => [t, c => setRunConfig({ [t]: c })])), {
@@ -81,6 +86,7 @@ export async function sandboxBoot() {
   sbx.status = 'on';
   restart();
   setInterval(watchEnd, 250);
+  dealAround();
 }
 function halt(status, msg) { sbx.status = status; sbx.msg = msg; state.screen = 'sandbox'; render(); paintBar(); }
 // A fresh game: Practice's (the centre square alone, the player X), the computer at the chosen level.
@@ -89,7 +95,7 @@ const stopTimers = () => {
   clearTimeout(flashTimer); setFlashTimer(null); clearTimeout(holdTimer); setHoldTimer(null); repStop();
 };
 export function restart() {
-  stopTimers(); sbx.endAt = 0;
+  stopTimers(); sbx.endAt = 0; sbx.board = false; settled = null;
   const st = newState(RNG);
   if (!startPractice(st, RNG, sbx.type, '', sbx.level || 'hard')) return halt('bad', 'This mini-game could not be dealt.');
   st.practice.test = true;                                       // (the header's Back to admin, the end card's Play again and Back to admin: ui/explainer.js)
@@ -110,9 +116,48 @@ export function leave() {
 export const TEST_END_MS = 3500;
 function watchEnd() {
   if (sbx.status !== 'on' || state.screen !== 'win' || !state.winner) { sbx.endAt = 0; return; }
+  if (sbx.board) showBoard(false);
   if (!sbx.endAt) { sbx.endAt = performance.now(); return; }
   if (performance.now() - sbx.endAt >= TEST_END_MS) leave();
 }
+// The Board view (December 2026, Jared): the main board (renderBoard) laid over the game, which stays under it as it was:
+// the game in the centre square, everyday games round it. While a move plays the board stays as it was before the move,
+// as in a match, and takes the move's result once it is over. The bar's Game, or a tap on the board, goes back.
+let around = null, settled = null;                              // the other eight squares; the board as last drawn with no move playing
+function dealAround() {
+  const types = STARTER.filter(t => t !== sbx.type).slice(0, 8);
+  const deal = () => { around = types.map(t => ({ owner: null, mini: newMini(t, RNG) })); render(); };
+  const wait = loadViews(types);
+  if (wait) wait.then(deal); else deal();
+}
+export function showBoard(on) {
+  sbx.board = !!on && state.screen === 'mini' && !state.winner;
+  render(); paintBar();
+}
+export function renderSandboxBoard() {
+  if (!sbx.on || !state.practice || state.screen !== 'mini' || state.winner) return '';
+  if (!settled || !(state.flash || state.done || repActive())) settled = drawBoard();
+  return sbx.board ? settled : '';
+}
+function drawBoard() {
+  const { squares, practice } = state;
+  try {
+    if (around) { state.squares = around.slice(); state.squares.splice(PRACTICE_SQ, 0, squares[PRACTICE_SQ]); }
+    state.practice = null;                                      // (as players see it: nothing greyed, the lead's shading and the key)
+    return renderBoard(false, { at: null, open: null }).replace('board-scr', 'board-scr sbxview').replace(/ data-act="zoom"| disabled(?=[ >])/g, '');
+  } finally { state.squares = squares; state.practice = practice; }
+}
+// Taps on the Board view are its own: none reaches the game under it.
+function boardTaps() {
+  for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']) {
+    window.addEventListener(ev, e => {
+      if (!e.target.closest || !e.target.closest('.sbxview')) return;
+      e.stopPropagation();
+      if (ev === 'click') showBoard(false);
+    }, true);
+  }
+}
+
 // The screen while it checks or when it cannot run (state.screen 'sandbox', from render.js).
 export function renderSandbox() {
   const name = sbx.type ? esc(INFO[sbx.type].name) : 'Test play';
@@ -127,9 +172,10 @@ function mountBar() {
   bar.addEventListener('click', e => {
     const b = e.target.closest('button[data-sbx]');
     if (!b || b.disabled || sbx.status !== 'on') return;
-    if (b.dataset.sbx === 'back') leave(); else if (b.dataset.lvl) setLevel(b.dataset.lvl); else restart();
+    if (b.dataset.sbx === 'board') showBoard(!sbx.board); else if (b.dataset.sbx === 'back') leave(); else if (b.dataset.lvl) setLevel(b.dataset.lvl); else restart();
   });
   document.body.appendChild(bar);
+  boardTaps();
   paintBar();
 }
 function paintBar() {
@@ -138,6 +184,7 @@ function paintBar() {
   const lvls = LEVELS.map(l => `<button class="btn" data-sbx="level" data-lvl="${l}" aria-pressed="${l === lv}"${on ? '' : ' disabled'}>${LEVEL_NAME[l]}</button>`).join('');
   bar.innerHTML = `<span class="sbxname"><b>Test play</b>${t ? esc(INFO[t].name) : ''}${sbx.cfg ? ' · editor settings' : ''}</span>`
     + `<span class="sbxlvl" role="group" aria-label="Computer difficulty">${lvls}</span>`
-    + `<button class="btn" data-sbx="restart"${on ? '' : ' disabled'}>Restart</button>`
+    + `<button class="btn sbxsee" data-sbx="board" aria-pressed="${!!sbx.board}" aria-label="${sbx.board ? 'Back to the game' : 'See it on the board'}"${on ? '' : ' disabled'}>${sbx.board ? 'Game' : 'Board'}</button>`
+    + `<button class="btn" data-sbx="restart" aria-label="Restart"${on ? '' : ' disabled'}><span class="sbxw">Restart</span><span class="sbxi" aria-hidden="true">↻</span></button>`
     + `<button class="btn" data-sbx="back" aria-label="Back to admin">Admin</button>`;
 }

@@ -1,7 +1,7 @@
 // Pool: the screen, the miniature, the move's words and sounds, and the inputs.
 import { tune } from '../../core/tune.js';
 import { PHYSICS } from '../shared/physics.js';
-import { poolIds, poolLeft, poolRank, poolReach, poolSight } from './rules.js';
+import { poolIds, poolLeft, poolRank, poolGuide } from './rules.js';
 import { REDUCED, state } from '../../ui/app.js';
 import { physResult, physTable } from '../../ui/physics.js';
 export { physReplay as replay } from '../../ui/physics.js';
@@ -243,28 +243,41 @@ function drawCue(g, from, aim, gap, alpha, P) {
   c.restore();
 }
 // A shot being lined up (this phone's pull, or someone else's in their replay): the cue behind the white, drawn back
-// with the power; the sight line from the white to the first thing in its way (rules.js poolSight: exactly where the
-// simulation will take it): a ghost of the white where it first touches a ball or a rail, and nothing after it (December
-// 2026: the struck ball's way, the white's way on and its way off a rail are not shown); a pocket: the white is going down. A shot too soft to get there
-// (poolReach) stops short, with no ghost. The power is the meter at the side.
+// with the power, and the guides (December 2026, Jared: "so you can see where the balls gonna bounce to"; rules.js
+// poolGuide, the simulation's own way of moving): the white's way, dashed, round the cushions to the ball it hits, a
+// ghost of it there; the struck ball's way, a solid line, and the white's way on, fine dots, each round a cushion too.
+// A way ends at the next ball or pocket (a ring), or in a bar where it runs out of speed. The power is the meter at the side.
 export function drawPoolAim(g, mini, pos, shot, p) {
   const c = g.c, P = runColors(), S = sizes(), k = g.k, R = S.ballR, from = pos.cue;
   if (!from) return;
-  const sight = poolSight(pos, shot.aim, S), reach = poolReach(shot.power, tune(mini).vMax), short = reach < sight.t, t = short ? reach : sight.t;
-  const [ux, uy] = sight.dir, X = g.X, Y = g.Y, end = [from[0] + ux * t, from[1] + uy * t];
-  const line = (a, b, dash, w) => {                                // a guide line: paper over an ink edge, so it reads on the cloth and on a ball
-    for (const [col, lw] of [[P.ink, w + 2.6], [P.paper, w]]) { c.beginPath(); c.setLineDash(dash || []); c.moveTo(X(a[0]), Y(a[1])); c.lineTo(X(b[0]), Y(b[1])); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); }
+  const X = g.X, Y = g.Y;
+  const line = (pts, dash, w) => {                                 // a guide line: paper over an ink edge, so it reads on the cloth and on a ball
+    for (const [col, lw] of [[P.ink, w + 2.6], [P.paper, w]]) { c.beginPath(); c.setLineDash(dash || []); pts.forEach((q, i) => (i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1])))); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); }
     c.setLineDash([]);
   };
-  const ring = (at, alpha, dash) => { c.beginPath(); c.setLineDash(dash || []); c.arc(X(at[0]), Y(at[1]), R * k, 0, Math.PI * 2); c.fillStyle = `rgba(255,248,232,${(alpha * 0.2).toFixed(2)})`; c.fill(); c.strokeStyle = P.ink; c.lineWidth = 4.6; c.stroke(); c.strokeStyle = P.paper; c.lineWidth = 2; c.stroke(); c.setLineDash([]); };
+  const ring = (at, r, dash) => { c.beginPath(); c.setLineDash(dash || []); c.arc(X(at[0]), Y(at[1]), r * k, 0, Math.PI * 2); c.fillStyle = 'rgba(255,248,232,.19)'; c.fill(); c.strokeStyle = P.ink; c.lineWidth = 4.6; c.stroke(); c.strokeStyle = P.paper; c.lineWidth = 2; c.stroke(); c.setLineDash([]); };
   c.save(); c.lineCap = 'round';
   if (shot.power < 0.02) { drawCue(g, from, shot.aim, 0.9, 1, P); c.restore(); return; }   // (a replayed pull not yet begun, or let go of: the cue at the ball, nothing to sight)
-  const lead = Math.min(t, R + 1.2);
-  if (t > lead) line([from[0] + ux * lead, from[1] + uy * lead], short ? end : [from[0] + ux * Math.max(lead, t - R), from[1] + uy * Math.max(lead, t - R)], [6, 6], 2.5, 0.95);
-  if (short) { const a = [end[0] - uy * 1.6, end[1] + ux * 1.6], b = [end[0] + uy * 1.6, end[1] - ux * 1.6]; line(a, b, null, 2.5, 0.95); }   // as far as it rolls: a bar across the line
-  else if (sight.kind === 'ball') ring(end, 0.95);              // only the white's path to its first touch: a ghost of it there (December 2026: no struck ball's way, no white's way on)
-  else if (sight.kind === 'rail') ring(end, 0.9);
-  else ring(end, 0.9, [4, 4]);                                   // into a pocket: the white goes down
+  const trim = (pts, head, tail) => {                              // a way without its first and last bit (under the ball it leaves, inside the ring it ends in); null: nothing left to draw
+    const out = pts.map(q => q.slice());
+    for (const [cut, end] of [[head, 0], [tail, 1]]) {
+      const i = end ? out.length - 1 : 0, j = end ? i - 1 : 1, d = Math.hypot(out[j][0] - out[i][0], out[j][1] - out[i][1]);
+      if (d <= cut) { if (out.length < 3) return null; out.splice(i, 1); continue; }
+      out[i] = [out[i][0] + (out[j][0] - out[i][0]) * cut / d, out[i][1] + (out[j][1] - out[i][1]) * cut / d];
+    }
+    return out;
+  };
+  const way = (w, head, dash, lw, big) => {                        // one way, and how it ends
+    if (!big && w.pts.reduce((l, q, i) => l + (i ? Math.hypot(q[0] - w.pts[i - 1][0], q[1] - w.pts[i - 1][1]) : 0), 0) < head + 5) return;   // (a ball that hardly moves: no line, only clutter by the ghost)
+    const ends = w.end !== 'stop' && (big || w.end !== 'rail'), r = big ? R : R * 0.55, pts = trim(w.pts, head, ends ? r : 0), n = w.pts.length, at = w.pts[n - 1], b = w.pts[n - 2];
+    if (pts) line(pts, dash, lw);
+    if (ends) ring(at, r, w.end === 'pocket' ? [4, 4] : null);
+    else if (w.end === 'stop' && pts) { const d = Math.hypot(at[0] - b[0], at[1] - b[1]) || 1, ux = (at[0] - b[0]) / d * 1.6, uy = (at[1] - b[1]) / d * 1.6; line([[at[0] - uy, at[1] + ux], [at[0] + uy, at[1] - ux]], null, lw); }   // as far as it rolls: a bar across the line
+  };
+  const G = poolGuide(pos, shot.aim, shot.power, tune(mini).vMax, S);
+  if (G.on) way(G.on, R, [0.1, 6], 2.2);
+  if (G.ball) way(G.ball, R + 0.8, null, 2.5);
+  way(G.cue, R + 1.2, [6, 6], 2.5, true);
   drawCue(g, from, shot.aim, 0.9 + shot.power * POOLV.pull, 1, P);
   // the power: a meter beside the table where there is room, else lying in the right rail between its top two pockets (never over the cloth)
   const M = g.M || POOL_RAIL, right = X(S.w + M), room = g.W - right, rail = M * k;

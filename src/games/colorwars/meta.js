@@ -21,6 +21,6 @@ export const TUNE = [
   { k: 'goal', label: 'Circles that win at once (0: only by taking every circle; 4 by 4 with 2 circles: 7; 6 by 6: 11)', def: 9, min: 0, max: 36, step: 1, group: 'Rules' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/colorwars): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Load your circles with dots until they burst and take the ones around them. All skill: set off the bigger chain.';
+export const lineupBlurb = 'Load your circles with dots until they burst and take the ones around them. All skill: set off the biggest chain.';
 export const luckSkill = 5;
 export const format = 'shared';

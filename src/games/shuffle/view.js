@@ -74,7 +74,7 @@ const hook = flickPad('.sbfield.live', fl => {
   if (!mini || mini.type !== 'shuffle' || !src || !src.mine || state.flash || state.done || blocked()) return;
   const m = shufScreenFlick(fl.ang, fl.v, tune(mini), shufCfg(mini));
   if (!m) return;                                                // (slower than the softest: nothing, the turn kept)
-  pend = { sq: state.zoom, m, t0: performance.now() };
+  pend = { sq: state.zoom, m, t0: performance.now(), n: mini.n.X + mini.n.O };
   ownPress(); SND.play('mbFlick', { rate: 0.8 + m.p * 0.3 }); haptic('tap');
   attemptMove(m); go();
 }, d => { drag = d && src && src.mine ? d : null; go(); });
@@ -141,7 +141,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const c = shufCfg(mini), s = a && a.sb ? a.sb : null, own = !!s && ownMove(a), o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
   if (s && !mini.shared) noteChalk(state.zoom, Object.assign({ n: mini.n ? mini.n[s.by] : null }, s));
   const by = s ? a.by : rest ? rest.by : turn, mine = !view && !locked && !s && !d, end = s ? shufViewEnd(s) : 0;
-  if (pend && (s || pend.sq !== state.zoom) && !(s && own)) pend = null;
+  if (pend && ((s || pend.sq !== state.zoom) && !(s && own) || (!s && mini.n.X + mini.n.O !== pend.n))) pend = null;   // (the last: this phone's flick is on the record and has played, never left hanging on the other side's turn)
   const tal = p => ptsTally(p, o, c.target, mini.score[p], s ? s.from[p] : null, end);
   const line = s ? `<p ${lateAt('sbline ' + (s.pts > 0 ? 'ok' : 'no'), end)} role="status">${words(s)}</p>` : `<p class="sbline${l ? (l.pts > 0 ? ' ok' : ' no') : ''}">${l ? words(l) : ''}</p>`;
   src = { mini, a: s ? a : null, by, own, mine, zoom: state.zoom, rest };

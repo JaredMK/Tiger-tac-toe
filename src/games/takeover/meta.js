@@ -15,7 +15,7 @@ export const TUNE = [
   { k: 'depth', label: 'How far it looks ahead (1: its own move, 2: your best answer too)', def: 2, opts: [1, 2], group: 'Computer: Normal' },   // (the key from before the levels: Normal's; Hard plays the solved game)
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/takeover): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Take an empty square and every square around it, even your rival\'s. Own the most when it\'s full.';
+export const lineupBlurb = 'Take an empty square and every square around it, even your opponent\'s. Own the most when it\'s full.';
 export const luckSkill = 5;
 export const format = 'shared';
 // The computer's levels (core/tune.js levelTune): its mistakes by level (Hard: the solved game, a slip now and then).

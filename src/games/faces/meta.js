@@ -5,7 +5,7 @@ export const release = 'admin';   // the default (the admin's dashboard can chan
 export const minVersion = '1.49.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
-export const explainer = { name: 'Mystery Face', play: 'You each have a different board of {faces} faces and a hidden mystery person. On your turn, ask about one feature or guess a face. A yes or no answer flips down faces that do not fit. A wrong guess flips down that face and ends your turn.', win: 'First to guess their own mystery person correctly wins the square. One face left? You still need to guess it.' };
+export const explainer = { name: 'Mystery Face', play: 'You each have a different board of {faces} faces and a hidden mystery person. On your turn, ask about one feature or guess a face. A yes or no answer flips down faces that don\'t fit. A wrong guess flips down that face and ends your turn.', win: 'First to guess their own mystery person correctly wins the square. One face left? You still need to guess it.' };
 export function explainerFor(mini) {
   if (!mini || mini.v >= 2) return null;
   return { name: 'Mystery Face', play: 'Tap a face to guess it. ' + (CLUE[mini.clue] || CLUE.which) + ' Use the clues to narrow it down.' + (mini.sep ? ' You each have your own mystery face.' : ' One mystery face for both. Every clue shows for both.'), win: 'First to guess their mystery face wins.' };
@@ -26,6 +26,6 @@ export const TUNE = [
   { k: 'boards', label: 'Mystery faces (separate: one each; shared: one for both)', def: 'separate', opts: ['separate', 'shared'], group: 'Legacy squares' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/faces): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Ask about one feature, flip down faces that do not fit, then guess your mystery person before the other player.';
+export const lineupBlurb = 'Ask about one feature, flip down faces that don\'t fit, then guess your mystery person before the other player.';
 export const luckSkill = 4;
 export const format = 'race';

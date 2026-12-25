@@ -1218,7 +1218,6 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .cc .sttile > .gic { grid-area: ic; width: 34px; height: 34px; }
 .cc .sttile > b { grid-area: nm; font: 700 15px/1.15 'Comic Neue', sans-serif; overflow-wrap: anywhere; }   /* (a long name takes a second line, never cut) */
 .cc .sttile > span { grid-area: sb; font: 400 14px 'Comic Neue', sans-serif; color: #4a3f36; }
-.cc .sttile.wide { grid-column: 1 / -1; }
 .cc .sttile.none > b { grid-area: ic / ic / sb / nm; }
 .cc .sttile.hl { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lb" "nm" "sb"; text-align: center; padding: 8px 4px; }
 .cc .sttile.hl > b.stbig { font: 400 30px/1.1 'Bangers', sans-serif; letter-spacing: .02em; }
@@ -1369,6 +1368,10 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .friend-scr.cc .sopick { display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 0; }
 .friend-scr.cc .sopick .adv-h { height: 48px; }
 .friend-scr.cc .setup-box { gap: 16px; }
+/* The friends, every one: past three the list scrolls in its own box, the fourth row half in view (social.js FR_ROWS). */
+.friend-scr.cc .frlist.long { height: 236px; overflow-y: auto; padding-bottom: 4px; }
+.friend-scr.cc .frlist.long .sorow { flex: none; }
+.friend-scr.cc .frlist .tplcue { --tcb: var(--bg); transition: none; }
 .friend-scr.cc .sopick .pickwarn:empty { display: none; }
 .friend-scr.cc .mkh { margin: 0 2px; font: 700 20px/1.2 'Comic Neue', sans-serif; color: var(--ink); text-transform: none; letter-spacing: 0; text-align: left; }
 .friend-scr.cc .pk.sopill.mkinv { width: auto; min-height: 50px; margin: 4px 10px 0 6px; font-size: 20px; }
@@ -1612,6 +1615,8 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .pktx { display: grid; gap: 3px; font: 700 16px/1.25 'Comic Neue', sans-serif; }
 .pktx > b { font: 400 21px/1.1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
 .pkgo { display: block; margin: 18px auto 0; }
+.pkfoot { position: relative; z-index: 1; flex: none; display: grid; justify-items: center; padding: 12px 16px calc(14px + var(--sab, 0px)); border-top: 3px solid var(--ink); background: var(--paper); }
+.pkfoot .btn { margin: 0; min-height: 50px; min-width: min(100%, 280px); }
 /* What's new (ui/news.js): the admin's message over the main menu and the list of recent updates. */
 #app > .newsask .card { max-width: min(92vw, 420px); }
 .newsask h2 { overflow-wrap: anywhere; }

@@ -7,7 +7,7 @@ export const minVersion = '1.30.0';   // the oldest client version that has this
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const realTime = true;   // its move is one timed hold: replayed as it was made (core/timer.js moveRate)
-export const explainer = { name: 'Split It', play: 'Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop, and wherever it stops counts. Stop the level on the middle of your mark: a split scores 1{perfectText}. One hold a go, and a fresh pint every time.{goAgain}', win: 'First to {goal} points.' };
+export const explainer = { name: 'Split It', play: 'Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop, and wherever it stops counts. Stop the level on the middle of your mark: a split scores 1{perfectText}. One hold per turn, and a full pint every time.{goAgain}', win: 'First to {goal} points.' };
 // {goAgain} in the explainer: the text below while "Go again on success" is on (AGAIN_TUNE), the other while off (ui/explainer.js fillTune).
 export const goAgainText = { on: ' Split it? Go again.', off: '' };
 // {perfectText}: the perfect split's points, said only while "Extra point for a perfect split" is on.

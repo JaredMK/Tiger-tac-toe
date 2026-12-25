@@ -137,10 +137,11 @@ test('Settings: no "who can challenge me" and no Blocked row (it is on Friends);
   assert.match(pr, /data-act="prof-friends"[^>]*>[\s\S]*Friends<\/button>/, 'Back: Friends');
 });
 
-test('another player\'s profile: Challenge, Add friend (or Remove), Block, Report; a blocked player: Unblock and Report alone; none on my own', () => {
+test('another player\'s profile: Challenge, Add friend at the top, Remove friend, Block, Report at the foot; a blocked player: Unblock and Report alone; none on my own', () => {
   signIn(); seed();
   assert.deepEqual(acts(V.profileActions('u5', 'Kim')), ['so-ch', 'so-add']);
-  assert.deepEqual(acts(V.profileActions('f1', 'Sam')), ['so-ch', 'so-unfriend']);
+  assert.deepEqual(acts(V.profileActions('f1', 'Sam')), ['so-ch'], 'a friend: no Remove friend up by their name');
+  assert.deepEqual(acts(V.profileSafety('f1', 'Sam')), ['so-unfriend', 'so-block', 'so-report'], 'Remove friend at the foot');
   assert.deepEqual(acts(V.profileActions('r1', 'Maya')), ['so-ch', 'so-fyes']);
   assert.deepEqual(acts(V.profileActions('b1', 'Troll')), []);
   assert.deepEqual(acts(V.profileSafety('u5', 'Kim')), ['so-block', 'so-report'], 'Block and Report at the foot, as quiet links');
@@ -303,4 +304,15 @@ test('leaving Challenge a friend clears the search and ignores its delayed respo
   } finally {
     C.setCall(was); C.setFb(fb0); S.resetFriendSearch(); state.screen = 'friend';
   }
+});
+
+test('Challenge a friend lists every friend, not the top three; past three the list scrolls and says how many more', () => {
+  signIn(); seed();
+  const names = ['Ann', 'Bob', 'Cat', 'Dan', 'Eve'], friends = Object.fromEntries(names.map((name, i) => ['g' + i, { name }]));
+  S.setSocial({ ...S.social, friends });
+  const html = V.renderFriend();
+  for (const n of names) assert.match(html, new RegExp(`data-act="so-ch[^"]*"[^>]*data-name="${n}"`), n);
+  assert.match(html, /class="solist frlist long" data-keep-scroll="friends"/); assert.match(html, /data-act="so-frmore" data-dir="dn"[^>]*><b>\d more<\/b>/);
+  S.setSocial({ ...S.social, friends: { g0: friends.g0 } });
+  assert.doesNotMatch(V.renderFriend(), /frlist long|so-frmore/, 'three or fewer: the plain list');
 });

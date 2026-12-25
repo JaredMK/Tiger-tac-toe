@@ -21,6 +21,6 @@ export const TUNE = [
   AGAIN_TUNE,
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/gumball): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Guess the color of the next gumball out of the machine. Count what is left: two right guesses win.';
+export const lineupBlurb = 'Guess the color of the next gumball out of the machine. Count what\'s left: two right guesses win.';
 export const luckSkill = 2;
 export const format = 'shared';

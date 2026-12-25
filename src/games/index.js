@@ -107,6 +107,7 @@ import * as trailR from './trail/rules.js'; import * as trailA from './trail/ai.
 import * as keydropR from './keydrop/rules.js'; import * as keydropA from './keydrop/ai.js'; import * as keydropM from './keydrop/meta.js'; add('keydrop', keydropR, keydropA, keydropM);
 import * as pintR from './pint/rules.js'; import * as pintA from './pint/ai.js'; import * as pintM from './pint/meta.js'; add('pint', pintR, pintA, pintM);
 import * as gemsR from './gems/rules.js'; import * as gemsA from './gems/ai.js'; import * as gemsM from './gems/meta.js'; add('gems', gemsR, gemsA, gemsM);
+import * as bunchR from './bunch/rules.js'; import * as bunchA from './bunch/ai.js'; import * as bunchM from './bunch/meta.js'; add('bunch', bunchR, bunchA, bunchM);
 import * as castleR from './castle/rules.js'; import * as castleA from './castle/ai.js'; import * as castleM from './castle/meta.js'; add('castle', castleR, castleA, castleM);
 import * as tanksR from './tanks/rules.js'; import * as tanksA from './tanks/ai.js'; import * as tanksM from './tanks/meta.js'; add('tanks', tanksR, tanksA, tanksM);
 import * as jigsawR from './jigsaw/rules.js'; import * as jigsawA from './jigsaw/ai.js'; import * as jigsawM from './jigsaw/meta.js'; add('jigsaw', jigsawR, jigsawA, jigsawM);
@@ -156,6 +157,13 @@ import * as tcuR from './topcup/rules.js'; import * as tcuA from './topcup/ai.js
 import * as strailR from './strail/rules.js'; import * as strailA from './strail/ai.js'; import * as strailM from './strail/meta.js'; add('strail', strailR, strailA, strailM);
 import * as abcR from './abctac/rules.js'; import * as abcA from './abctac/ai.js'; import * as abcM from './abctac/meta.js'; add('abctac', abcR, abcA, abcM);
 import * as balloonR from './balloon/rules.js'; import * as balloonA from './balloon/ai.js'; import * as balloonM from './balloon/meta.js'; add('balloon', balloonR, balloonA, balloonM);
+import * as tallR from './tallorder/rules.js'; import * as tallA from './tallorder/ai.js'; import * as tallM from './tallorder/meta.js'; add('tallorder', tallR, tallA, tallM);
+import * as rf4R from './rollfour/rules.js'; import * as rf4A from './rollfour/ai.js'; import * as rf4M from './rollfour/meta.js'; add('rollfour', rf4R, rf4A, rf4M);
+import * as iceR from './thinice/rules.js'; import * as iceA from './thinice/ai.js'; import * as iceM from './thinice/meta.js'; add('thinice', iceR, iceA, iceM);
+import * as plkR from './plank/rules.js'; import * as plkA from './plank/ai.js'; import * as plkM from './plank/meta.js'; add('plank', plkR, plkA, plkM);
+import * as rkgR from './ringking/rules.js'; import * as rkgA from './ringking/ai.js'; import * as rkgM from './ringking/meta.js'; add('ringking', rkgR, rkgA, rkgM);
+import * as pipR from './pipes/rules.js'; import * as pipA from './pipes/ai.js'; import * as pipM from './pipes/meta.js'; add('pipes', pipR, pipA, pipM);
+import * as koR from './knockout/rules.js'; import * as koA from './knockout/ai.js'; import * as koM from './knockout/meta.js'; add('knockout', koR, koA, koM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);

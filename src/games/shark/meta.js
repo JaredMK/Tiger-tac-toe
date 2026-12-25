@@ -11,7 +11,7 @@ export const realTime = true;   // its move plays back in real time (a round): n
 export const explainer = { name: 'Shark Snack', play: 'A turn is one round of {secs} seconds. Drag or tap and your shark swims to your finger. Touch a fish of your color to eat it: eaten fish stay eaten. {penaltyText}', win: 'First to eat all {balls} fish of their color.{evenText}' };
 export const explainVars = v => ({
   penaltyText: Number(v.penalty) > 0 ? `Bite a fish of the other color and your shark coughs ${Number(v.penalty) === 1 ? 'one of yours' : v.penalty + ' of yours'} back out. Your round goes on.` : 'Bite a fish of the other color and your shark is stunned for a moment. Your round goes on.',
-  evenText: v.even === 'on' && v.boards !== 'shared' ? ' If the first player gets there with a round more played, the other player has one round to answer: clear theirs too and it is a draw.' : '',
+  evenText: v.even === 'on' && v.boards !== 'shared' ? ' If the first player gets there with a round more played, the other player has one round to answer: clear theirs too and it ends in a draw.' : '',
 });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13c3-4.500 8-6 12.500-5 2.800.6 5 2.200 6.500 4.500-1.500 2.800-4 4.500-7 5-4.500.8-9-.8-12-4.500z"/><path d="M10 8.200l2.500-4.700 2.300 4.600"/><path d="M2.500 13l-1-3.500M2.500 13l-1 3.500"/><path d="M14.500 14.500l1.300-1.500 1.300 1.500 1.300-1.500 1.300 1.300"/><circle cx="16.500" cy="10.600" r=".8" fill="currentColor"/></svg>';
 // Its settings (the admin's Games page; core/tune.js). Board: the fish each player must eat, the other color's

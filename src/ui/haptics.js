@@ -23,6 +23,7 @@ for (const n of ['stwBest', 'stwGood']) RESULT_SOUNDS.add(n);   // [stopwatch] r
 for (const n of ['stwMiss']) BAD_SOUNDS.add(n);   // [stopwatch] bad
 //
 for (const n of ['gsPop']) RESULT_SOUNDS.add(n);   // [gems] results
+for (const n of ['bunPop']) RESULT_SOUNDS.add(n);   // [bunch] results
 for (const n of []) BAD_SOUNDS.add(n);   // [gems] bad
 //
 for (const n of ['csBreak', 'csCrumble', 'csCrack', 'csSmash']) RESULT_SOUNDS.add(n);   // [castle] results
@@ -44,6 +45,8 @@ for (const n of ['hbCatch']) RESULT_SOUNDS.add(n);   // [hibachi-chef] results
 for (const n of ['brkStar']) RESULT_SOUNDS.add(n);   // Brick Break: one of the mover's own target bricks broken
 for (const n of ['mlBonk']) RESULT_SOUNDS.add(n);   // [moles] results
 for (const n of ['cwTake']) RESULT_SOUNDS.add(n);   // [colorwars] results
+for (const n of ['r4Bump', 'iceSplash', 'iceTrap', 'tpkCrate', 'tpkBalloon', 'tpkTip', 'wwpLay', 'wwpBloom', 'sldOut', 'sldIn']) RESULT_SOUNDS.add(n);   // [rollfour] [thinice] [plank] [pipes] [ringking] [knockout] results
+for (const n of ['sldOff']) BAD_SOUNDS.add(n);   // a disc of the flicker's own gone
 for (const n of ['abcTurn']) RESULT_SOUNDS.add(n);   // [abctac] results (the tile's letter)
 for (const n of ['skLine']) RESULT_SOUNDS.add(n);   // [strail] results
 for (const n of ['bxClear']) RESULT_SOUNDS.add(n);   // [blox] results
@@ -79,6 +82,8 @@ BAD_SOUNDS.add('bnPop');   // [balloon] the burst   // Pig's pig-out
 for (const n of []) RESULT_SOUNDS.add(n);   // [rally] results
 for (const n of []) BAD_SOUNDS.add(n);   // [rally] bad
 //
+for (const n of ['toPerfect', 'toWin']) RESULT_SOUNDS.add(n);   // [tallorder] results
+for (const n of ['toCrash']) BAD_SOUNDS.add(n);   // [tallorder] bad
 for (const n of ['blCatch']) RESULT_SOUNDS.add(n);   // [barrel] results
 for (const n of ['blBump']) BAD_SOUNDS.add(n);   // [barrel] bad
 //

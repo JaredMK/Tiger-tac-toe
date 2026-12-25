@@ -6,8 +6,8 @@ export const minVersion = '1.44.0';   // the oldest client version that has this
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const superChaos = false;   // (turns of several rolls on one shared maze: Classic only)
-export const explainer = { name: 'Maze Paint', play: '{boardText} Swipe to roll your paint ball: it keeps rolling until it hits a wall, and paints every space it crosses in your color. You get {rollsText} a turn.{overText}', win: '{winText}' };   // ({boardText}, {rollsText}, {overText}, {winText}: explainVars, by the settings)
-// The explainer's words follow the settings (ui/explainer.js fillTune): a shared maze or one each, the rolls a turn, painting over or not.
+export const explainer = { name: 'Maze Paint', play: '{boardText} Swipe to roll your paint ball: it keeps rolling until it hits a wall, and paints every space it crosses in your color. You get {rollsText} per turn.{overText}', win: '{winText}' };   // ({boardText}, {rollsText}, {overText}, {winText}: explainVars, by the settings)
+// The explainer's words follow the settings (ui/explainer.js fillTune): a shared maze or one each, the rolls per turn, painting over or not.
 export function explainVars(v) {
   const race = v.boards === 'race', rolls = Number(race ? v.raceRolls : v.rolls) || 1, rollsText = rolls === 1 ? 'one roll' : `${rolls} rolls`;
   if (race) return { boardText: 'You each have your own maze.', rollsText, overText: '', winText: `First to paint their whole maze.${v.even !== 'off' ? ' If the first player finishes first, the other player gets their turn to answer: fewer rolls wins.' : ''}` };
@@ -23,8 +23,8 @@ export const TUNE = [
   { k: 'h', label: 'Maze height (cells)', def: 8, min: 4, max: 9, step: 1, group: 'Board' },
   { k: 'walls', label: 'Walls (% of the cells)', def: 22, min: 5, max: 40, step: 1, group: 'Board' },
   { k: 'route', label: 'Maze length: the rolls a plain solver needs to paint it all (the deal picks the nearest it finds)', def: 26, min: 6, max: 60, step: 1, group: 'Board' },
-  { k: 'rolls', label: 'Shared maze: rolls a turn', def: 2, min: 1, max: 4, step: 1, group: 'Rules' },
-  { k: 'raceRolls', label: 'Race: rolls a turn', def: 5, min: 1, max: 8, step: 1, group: 'Rules' },
+  { k: 'rolls', label: 'Shared maze: rolls per turn', def: 2, min: 1, max: 4, step: 1, group: 'Rules' },
+  { k: 'raceRolls', label: 'Race: rolls per turn', def: 5, min: 1, max: 8, step: 1, group: 'Rules' },
   { k: 'over', label: 'Shared maze: painting over the other color', def: 'on', opts: ['on', 'off'], group: 'Rules' },
   { k: 'even', label: 'Race: equal turns (the second player may answer)', def: 'on', opts: ['on', 'off'], group: 'Rules' },
 ];

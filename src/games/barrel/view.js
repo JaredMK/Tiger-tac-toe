@@ -54,16 +54,20 @@ import { dismissFlash, skipFlash } from '../../ui/turns.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is the tap's moment: shown from the flash
-// The scene's numbers (units; ms): how many units it shows across; a barrel's width and length; the character's radius
+// The scene's numbers (units; ms): how many units it shows across (more where the next barrel needs it: `brlSpan`); a barrel's width and length; the character's radius
 // and how far its middle sits beyond the barrel's lip; where the camera keeps the mover's barrel (a share of the height
 // up; the top barrel's own); the arrow (its foot's distance from the barrel's middle, its length, its shaft and head); the camera's climb
 // after a catch and its move when the column on show changes; then how long each effect lasts.
 export const BRV = {
-  span: 118, bw: 15, bl: 19, tok: 5.2, peek: 2.2, focus: 0.21, focusTop: 0.4, ground: -16,
+  span: 118, bw: 15, bl: 19, tok: 5.2, peek: 2.2, focus: 0.21, focusTop: 0.4, ground: -16, clear: 31,
   arrow: { from: 18.6, len: 10.6, w: 2.5, head: 6.4, tip: 5.6, grow: 140 },
   rise: BARREL.land, pan: 380,
   kick: 320, blast: 170, smoke: 460, bits: 560, shake: 150, pop: 340, sink: 110, up: 280, clonk: 320, bump: 380, dizzy: 760, hop: 640, missHold: 560, stuck: 3000,
 };
+// How many units a scene W by H px shows across: BRV.span, or wider (all of it drawn smaller) where the box is too short
+// for its barrels' gap, so a caught shot is in view all the way up over the next barrel's rim and in (BRV.clear above that
+// barrel's middle). From the box and the column alone: the scale never changes during a shot or a climb.
+export const brlSpan = (c, W, H) => Math.max(BRV.span, (c.gap + BRV.clear) / (1 - BRV.focus) * W / Math.max(1, H));
 const HL = BRV.bl / 2, DEG = Math.PI / 180;
 const clamp = v => (v <= 0 ? 0 : v >= 1 ? 1 : v), easeOut = v => { const k = clamp(v); return 1 - (1 - k) * (1 - k); }, easeIn = v => { const k = clamp(v); return k * k; }, easeIO = v => { const k = clamp(v); return k * k * (3 - 2 * k); };
 const dirOf = deg => ({ x: Math.sin(deg * DEG), y: Math.cos(deg * DEG) });
@@ -261,7 +265,9 @@ function cloudArt(g, w, ink, lw) {
   g.restore();
   if (lw) { g.strokeStyle = ink; g.lineWidth = lw; g.beginPath(); g.moveTo(-0.44 * w, base); g.lineTo(0.44 * w, base); g.stroke(); }
 }
-// The strips at the foot of the climb, each `span` units across with its line (the ground's level) at y = 0.
+// The strips at the foot of the climb, each across the scene with its line (the ground's level) at y = 0. The peaks, the
+// hills and the town are drawn for BRV.span across and enlarged to a wider scene (`foot`), so they always reach its sides.
+const foot = (g, S, fn) => { const k = 2 * S / BRV.span; g.save(); g.scale(k, k); fn(BRV.span / 2); g.restore(); };
 function peaksArt(g, S) {
   const pk = [[-58, 24], [-36, 38], [-12, 27], [10, 42], [34, 30], [56, 36]];
   g.fillStyle = COL.peak; g.beginPath(); g.moveTo(-S, 2); for (const [x, h] of pk) { g.lineTo(x - h * 0.75, 2); g.lineTo(x, -h); g.lineTo(x + h * 0.75, 2); } g.lineTo(S, 2); g.closePath(); g.fill();
@@ -333,10 +339,10 @@ function planeArt(g, ink) {                                        // a paper pl
 }
 function moonArt(g) { g.fillStyle = '#fdf6dc'; g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(3.4, -2, 6.2, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; }
 let ART = null;
-function artFor(s, P, top) {
-  const key = `${s.toFixed(2)}|${top}|${P.X}|${P.O}|${P.ink}|${gearKey('X')}|${gearKey('O')}`;   // (new sprites once a side's accessories change or their image has loaded)
+function artFor(s, P, top, span) {
+  const key = `${s.toFixed(2)}|${span.toFixed(1)}|${top}|${P.X}|${P.O}|${P.ink}|${gearKey('X')}|${gearKey('O')}`;   // (new sprites once a side's accessories change or their image has loaded)
   if (ART && ART.key === key) return ART;
-  const ink = P.ink, S = BRV.span / 2, strip = (h, up, fn) => mk(BRV.span, h, s, g => { g.translate(0, up - h / 2); fn(g); });
+  const ink = P.ink, S = span / 2, strip = (h, up, fn) => mk(span, h, s, g => { g.translate(0, up - h / 2); fn(g); });
   ART = {
     key, body: mk(19, 24, s, g => barrelArt(g, ink, false)), prize: mk(19, 24, s, g => barrelArt(g, ink, true)), mouth: mk(15, 6, s, g => mouthArt(g, ink)),
     bolt: mk(6, 6, s, g => { g.beginPath(); g.arc(0, 0, 2.1, 0, 7); g.fillStyle = COL.iron2; g.fill(); g.strokeStyle = ink; g.lineWidth = 0.6; g.stroke(); g.beginPath(); g.arc(0, 0, 0.8, 0, 7); g.fillStyle = COL.iron; g.fill(); g.beginPath(); g.arc(-0.5, -0.6, 1.25, 3.3, 4.9); g.strokeStyle = '#fff'; g.lineWidth = 0.4; g.stroke(); }),
@@ -358,12 +364,12 @@ function paintFar(g, S, top, yT, cam0, vis, HT) {                  // stars and 
   for (let k = 0; k < 90; k++) { const x = (hash01(k * 3 + 1) * 2 - 1) * S, y = cam0 + vis + 2 + hash01(k * 3 + 2) * (HT * FAR.f + 4), al = clamp((y - (cam0 + vis + 2)) / (HT * FAR.f * 0.55)); if (al <= 0) continue; g.globalAlpha = al * (0.55 + 0.45 * hash01(k)); if (k % 5) { g.beginPath(); g.arc(x, Y(y), 0.3 + hash01(k * 3 + 3) * 0.5, 0, 7); g.fill(); } else { star(g, x, Y(y), 1.1 + hash01(k) * 1.2, 4, 0, 0.3); g.fill(); } }
   g.globalAlpha = 1;
   g.save(); g.translate(S * 0.52, Y(hi + vis * 0.8)); moonArt(g); g.restore();
-  g.save(); g.translate(0, Y(BRV.ground)); peaksArt(g, S); g.fillStyle = COL.haze; g.fillRect(-S, 1.5, 2 * S, vis); g.restore();
+  g.save(); g.translate(0, Y(BRV.ground)); foot(g, S, F => peaksArt(g, F)); g.fillStyle = COL.haze; g.fillRect(-S, 1.5, 2 * S, vis); g.restore();
   for (let j = 0; j < 6; j++) { const y = BRV.ground + 50 + (j + 0.5 * hash01(j + 11)) / 6 * (HT * FAR.f * 0.62 + vis * 0.3), x = (hash01(j * 5 + 3) * 2 - 1) * (S - 8), w = 12 + 7 * hash01(j + 2); g.save(); g.translate(x, Y(y)); g.globalAlpha = 0.75; cloudArt(g, w, null, 0); g.restore(); }
 }
 function paintMid(g, S, top, yT, cam0, vis, HT, ink) {            // hills and the town at the foot; clouds, birds, a balloon and a paper plane on the way up
   const Y = y => yT - y, R = HT * MID.f;
-  g.save(); g.translate(0, Y(BRV.ground)); hillsArt(g, S, ink); townArt(g, S, ink); g.fillStyle = COL.meadow; g.fillRect(-S, 2, 2 * S, vis + R); g.restore();
+  g.save(); g.translate(0, Y(BRV.ground)); foot(g, S, F => { hillsArt(g, F, ink); townArt(g, F, ink); }); g.fillStyle = COL.meadow; g.fillRect(-S, 2, 2 * S, vis + R); g.restore();
   for (let j = 0; j < 8; j++) { const y = BRV.ground + 62 + Math.pow((j + 0.3 + 0.4 * hash01(j + 21)) / 8, 1.2) * (R * 0.6 + vis * 0.2), sd = j % 2 ? 1 : -1, x = sd * (20 + hash01(j * 7 + 5) * (S - 30)), w = 15 + 10 * hash01(j + 4); g.save(); g.translate(x, Y(y)); cloudArt(g, w, ink, 0.32); g.restore(); }
   for (const [fn, at, x] of [[birdsArt, 0.2, -30], [balloonArt, 0.43, 38], [planeArt, 0.62, -34]]) { g.save(); g.translate(x, Y(BRV.ground + 70 + R * at)); fn(g, ink); g.restore(); }
 }
@@ -374,14 +380,14 @@ const bd = { cv: null, sky: null, far: null, mid: null, key: '', ty: [null, null
 function backdrop(cv, W, H, u, dpr, HT, top, P, cam0, vis, rise, kx, ky) {
   if (bd.cv !== cv) { const f = cv.parentNode, q = f && f.querySelectorAll ? f.querySelectorAll('.brlbg') : []; Object.assign(bd, { cv, sky: f && f.querySelector ? f.querySelector('.brlsky') : null, far: q[0] || null, mid: q[1] || null, key: '', ty: [null, null, null] }); }
   if (!bd.far || !bd.mid || !bd.far.style) return;
-  const key = `${W}|${H}|${HT}|${top}|${dpr}|${P.ink}`, hOf = L => vis + HT * L.f + 6;
+  const S = W / u / 2, key = `${W}|${H}|${S.toFixed(1)}|${HT}|${top}|${dpr}|${P.ink}`, hOf = L => vis + HT * L.f + 6;
   if (BG.key !== key) {                                             // a new size or climb: painted once, off the page
     BG.key = key;
     [[FAR, paintFar], [MID, paintMid]].forEach(([L, fn], k) => {
       const h = hOf(L), d = Math.min(dpr, L.d, Math.sqrt(4e6 / Math.max(1, W * h * u))), el = document.createElement('canvas');
       el.width = Math.max(1, Math.round(W * d)); el.height = Math.max(1, Math.round(h * u * d)); BG.h[k] = h * u; BG.src[k] = el;
       const g = el.getContext('2d'); g.setTransform(u * d, 0, 0, u * d, el.width / 2, 0); g.lineJoin = 'round'; g.lineCap = 'round';
-      fn(g, BRV.span / 2, top, cam0 + h, cam0, vis, HT, P.ink);
+      fn(g, S, top, cam0 + h, cam0, vis, HT, P.ink);
     });
   }
   if (bd.key !== key) {                                             // (this scene's elements have not been given them yet)
@@ -402,8 +408,8 @@ function backdrop(cv, W, H, u, dpr, HT, top, P, cam0, vis, rise, kx, ky) {
 // ---- a frame ----
 function paint(g, W, H, now) {
   if (!src) return false;
-  const { mini, a, by, view } = src, P = runColors(), c = barrelCfg(mini), u = W / BRV.span, vis = H / u, dpr = Math.min(2, window.devicePixelRatio || 1);
-  const A = artFor(u * dpr, P, c.top), HT = Math.max(1, c.top * c.gap), calm = REDUCED;
+  const { mini, a, by, view } = src, P = runColors(), c = barrelCfg(mini), span = brlSpan(c, W, H), u = W / span, vis = H / u, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const A = artFor(u * dpr, P, c.top, span), HT = Math.max(1, c.top * c.gap), calm = REDUCED;
   // the scene's memory: a new square, or back after a while away: nothing carried over but the clocks
   const key = `${state.id || ''}|${src.zoom}|${mini.top}|${mini.gap}|${view ? 1 : 0}`, fresh = sc.key !== key || now - sc.last > 600;
   if (sc.key !== key) { sc.key = key; for (const p of ['X', 'O']) sc[p] = { tau: mini.c[p], at: now }; }

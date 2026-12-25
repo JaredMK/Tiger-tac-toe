@@ -19,7 +19,7 @@
 // each step of the cascade the cells that went (`x`) and the new gems that came in (`g`: column by column from the left,
 // each column's from the top); the falls follow from those (`gemsFrames`).
 import { needRng, randInt, shuffle } from '../../core/random.js';
-import { goAgain, tune, tuneLive } from '../../core/tune.js';
+import { goAgain, movesPerTurn, tune, tuneLive } from '../../core/tune.js';
 
 // The move's moments (ms; the stylesheet's block mirrors them): the two gems change places (`swap`), then each step of
 // the cascade: its gems burst (`pop`), the rest fall and the new ones drop in (`fall`), a breath (`gap`); a shuffle's
@@ -27,7 +27,7 @@ import { goAgain, tune, tuneLive } from '../../core/tune.js';
 // `settle`: the swaps played on a fresh deal, for nobody, before a square opens (gemsOpen).
 export const GEMS = { swap: 180, pop: 260, fall: 240, gap: 60, shuffle: 640, hold: 320, steps: 40, settle: 8 };
 export const GEMS_DEF = { size: 7, kinds: 6, target: 32, againAt: 6 };   // (the TUNE defaults; tune(mini) holds them too)
-export const gemsCfg = mini => { const t = Object.assign({}, GEMS_DEF, tune(mini)); return { target: t.target, againAt: t.againAt, again: goAgain(mini), even: t.even === 'on', aiEasy: t.aiEasy, aiHard: t.aiHard }; };
+export const gemsCfg = mini => { const t = Object.assign({}, GEMS_DEF, tune(mini)); return { target: t.target, againAt: t.againAt, again: goAgain(mini), moves: movesPerTurn(mini), even: t.even === 'on', aiEasy: t.aiEasy, aiHard: t.aiHard }; };
 export const gemsArr = b => Array.from(String(b || ''), ch => ch.charCodeAt(0) - 48);
 export const gemsStr = g => g.join('');
 // Two cells that touch along a side.
@@ -159,10 +159,17 @@ export function gemsOpen(n, kinds, rng) {
 }
 export function create(type, rng) {
   const t = Object.assign({}, GEMS_DEF, tuneLive(type)), n = Math.max(5, Math.min(8, t.size | 0)), kinds = Math.max(4, Math.min(6, t.kinds | 0));
-  return { type, v: 1, n, kinds, b: gemsStr(gemsOpen(n, kinds, needRng(rng))), pts: { X: 0, O: 0 }, turns: { X: 0, O: 0 }, go: null, final: null, last: null };
+  return { type, v: 1, n, kinds, b: gemsStr(gemsOpen(n, kinds, needRng(rng))), pts: { X: 0, O: 0 }, turns: { X: 0, O: 0 }, go: null, left: 0, final: null, last: null };
 }
+// The swaps p has left: what remains of a turn under way (`left`; a square from before kept no count: one), else a whole turn's.
+export const gemsLeft = (mini, p) => (mini.go === p ? Math.max(1, mini.left || 1) : gemsCfg(mini).moves);
 export function apply(mini, p, m, rng, idx) {
   const n = mini.n, g = gemsArr(mini.b), o = p === 'X' ? 'O' : 'X';
+  if (m === 'end') {                                                // a turn run out part way (timeoutClose): it ends with the swaps made
+    if (mini.go !== p) return { ok: false, reason: 'noturn' };
+    mini.go = null; mini.left = 0;
+    return settle(mini, p, o, 'end');
+  }
   if (!m || typeof m !== 'object' || !Number.isInteger(m.a) || !Number.isInteger(m.b) || m.a < 0 || m.b < 0 || m.a >= n * n || m.b >= n * n) return { ok: false, reason: 'bad' };
   if (!gemsNear(n, m.a, m.b)) return { ok: false, reason: 'apart' };
   if (!gemsValid(g, n, m.a, m.b)) return { ok: false, reason: 'noline' };
@@ -171,27 +178,30 @@ export function apply(mini, p, m, rng, idx) {
   if (gemsLines(after, n).length || !gemsMoves(after, n).length) { after = gemsShuffle(after, n, mini.kinds, r); sh = gemsStr(after); }   // (no swap left, or a cascade cut off at its limit: laid out again)
   mini.last = { by: p, a: m.a, b: m.b, was: mini.b, steps: res.steps.map(s => ({ x: s.x, g: gemsStr(s.g) })), n: res.pts, from, to };
   if (sh) mini.last.sh = sh;
-  if (mini.go !== p) mini.turns[p] = (mini.turns[p] || 0) + 1;    // (a turn begun: one kept by a go-again is the same turn)
-  mini.b = gemsStr(after); mini.pts[p] = to; mini.go = null;
-  const more = c.again && res.pts >= c.againAt, fin = mini.final;
-  if (fin && fin.by === p) return { ok: true, outcome: 'win', note: 'unanswered' };   // (the answer was never made: the square is the leader's)
-  if (fin) {                                                        // the answer: past the leader's total takes it, level is a draw, short leaves it
-    if (to > fin.pts) return { ok: true, outcome: 'win', note: 'passed' };
-    if (more) { mini.go = p; return { ok: true, outcome: 'continue', note: 'combo', again: true }; }
-    return to === fin.pts ? { ok: true, outcome: 'draw', note: 'tie' } : { ok: true, outcome: 'win', winner: o, note: 'held' };
-  }
-  if (to >= c.target) {
-    if (c.even && (mini.turns[p] || 0) > (mini.turns[o] || 0)) { mini.final = { by: p, pts: to }; return { ok: true, outcome: 'continue', note: 'reached' }; }
-    return { ok: true, outcome: 'win', note: 'won' };
-  }
-  if (more) { mini.go = p; return { ok: true, outcome: 'continue', note: 'combo', again: true }; }
-  return { ok: true, outcome: 'continue', note: res.steps.length > 1 ? 'cascade' : 'swap' };
+  const big = c.again && res.pts >= c.againAt, left = gemsLeft(mini, p) - 1 + (big ? 1 : 0);   // (a go-again gives the swap back)
+  if (mini.go !== p) mini.turns[p] = (mini.turns[p] || 0) + 1;    // (a turn begun: its later swaps are the same turn)
+  mini.b = gemsStr(after); mini.pts[p] = to; mini.go = null; mini.left = 0;
+  if (mini.final && mini.final.by === p) return { ok: true, outcome: 'win', note: 'unanswered' };   // (the answer was never made: the square is the leader's)
+  if (mini.final && to > mini.final.pts) return { ok: true, outcome: 'win', note: 'passed' };
+  const reached = !mini.final && to >= c.target, ahead = c.even && (mini.turns[p] || 0) > (mini.turns[o] || 0);
+  if (reached && !ahead) return { ok: true, outcome: 'win', note: 'won' };
+  if (left > 0 && !(reached && c.moves === 1)) {                    // (several swaps a turn: the leader plays the turn out, so both total whole turns; the other way round, the answer wins about 60%)
+    mini.go = p; mini.left = left; return { ok: true, outcome: 'continue', note: big ? 'combo' : 'more', again: true }; }
+  return settle(mini, p, o, res.steps.length > 1 ? 'cascade' : 'swap');
 }
-// A timeout: nothing (a move is one swap: a turn not taken is simply missed).
-export function timeoutClose(mini, p) { return null; }
-export function publicView(mini) { return { type: 'gems', v: mini.v, n: mini.n, kinds: mini.kinds, b: mini.b, pts: { X: mini.pts.X, O: mini.pts.O }, turns: { X: (mini.turns && mini.turns.X) || 0, O: (mini.turns && mini.turns.O) || 0 }, go: mini.go || null, final: mini.final ? { by: mini.final.by, pts: mini.final.pts } : null, last: mini.last ? JSON.parse(JSON.stringify(mini.last)) : null }; }
+// p's turn is over: an answer that did not pass the leader's total is level (a draw) or short; the target reached with a
+// turn more than the other player waits for theirs; else play goes on.
+function settle(mini, p, o, note) {
+  const fin = mini.final, pts = mini.pts[p];
+  if (fin && fin.by === o) return pts === fin.pts ? { ok: true, outcome: 'draw', note: 'tie' } : { ok: true, outcome: 'win', winner: o, note: 'held' };
+  if (!fin && pts >= gemsCfg(mini).target) { mini.final = { by: p, pts }; return { ok: true, outcome: 'continue', note: 'reached' }; }
+  return { ok: true, outcome: 'continue', note };
+}
+// A turn out of time: one part way through (swaps still to make) ends there, its points kept; else nothing (a missed turn).
+export function timeoutClose(mini, p) { return mini.go === p ? 'end' : null; }
+export function publicView(mini) { return { type: 'gems', v: mini.v, n: mini.n, kinds: mini.kinds, b: mini.b, pts: { X: mini.pts.X, O: mini.pts.O }, turns: { X: (mini.turns && mini.turns.X) || 0, O: (mini.turns && mini.turns.O) || 0 }, go: mini.go || null, left: mini.left || 0, final: mini.final ? { by: mini.final.by, pts: mini.final.pts } : null, last: mini.last ? JSON.parse(JSON.stringify(mini.last)) : null }; }
 export function randomMove(mini, p, rng, from, empties) { const all = gemsMoves(gemsArr(mini.b), mini.n); if (!all.length) return null; const m = from(all); return { a: m[0], b: m[1] }; }
-export function moveFlash(m, p, range, bjFrom, mini, flash) { if (mini.last) flash.gs = JSON.parse(JSON.stringify(mini.last)); }
+export function moveFlash(m, p, range, bjFrom, mini, flash) { if (m !== 'end' && mini.last) flash.gs = JSON.parse(JSON.stringify(mini.last)); }
 // The move's moments (ms from the move), for flashMs, the view and the sounds alike: each step's burst (`pop`), its fall
 // (`fall`) and landing (`land`); the cascade's end (`casc`); the shuffle's start (`sh`, null without one); the end.
 export function gemsTimes(l) {

@@ -291,6 +291,12 @@ test('release rules: Deprioritized (releases/depri/{type}) and Leaving soon (rel
   await denied(admin.write('releases/leaving/ttt', 'Friday'), 'a date that is not one');
   await denied(admin.write('releases/leaving/ttt', false), 'false (cleared is nothing)');
   await admin.write('releases/leaving/ttt', null); await admin.write('releases/leaving/war', null);
+  await admin.write('releases/ready/hex', true); await admin.write('releases/ready/hex', null);
+  await denied(me.write('releases/ready/hex', true), 'a player marking a game ready');
+  await denied(admin.write('releases/ready/hex', 'soon'), 'a flag that is not true');
+  await admin.write('outLineup/hex', 0);
+  await denied(admin.write('outLineup/hex', -1), 'a moment before time');
+  await denied(me.write('outLineup/hex', 5), 'a player taking a game out of the lineup');
   await admin.write('releases/depri/hex', null);
   assert.equal(await anon.read('releases/depri/hex'), null, 'cleared');
 });

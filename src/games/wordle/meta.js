@@ -6,8 +6,8 @@ export const release = 'released';   // the default (the admin's dashboard can c
 export const minVersion = '1.46.0';   // Earlier iOS builds award the square to the opponent on a last miss. Gate new deals for both players.
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const superChaos = true;   // Super Chaos: dealt in simultaneous rounds
-export const explainer = { name: 'Five Letters', play: "Guess a 5-letter word. Green: right spot. Blue: wrong spot. Grey: not in the word.", win: "Guess the word first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw." };   // ({limit}: its setting, TUNE below)
-export const raceExplainer = { name: 'Five Letters', play: "You each have your own 5-letter word. Green: right spot. Blue: wrong spot. Grey: not in the word.", win: 'Guess your word first. No guess limit.' };   // Race mode (core/race.js, rv 2)
+export const explainer = { name: 'Five Letters', play: "Guess a 5-letter word. Green: right spot. Blue: wrong spot. Gray: not in the word.", win: "Guess the word first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw." };   // ({limit}: its setting, TUNE below)
+export const raceExplainer = { name: 'Five Letters', play: "You each have your own 5-letter word. Green: right spot. Blue: wrong spot. Gray: not in the word.", win: 'Guess your word first. No guess limit.' };   // Race mode (core/race.js, rv 2)
 export const scExplainer = { name: 'Five Letters', play: "Guess a 5-letter word.", win: "Guess the word first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw." };   // in Super Chaos
 // Its settings (the admin's Mini-game Settings; core/tune.js): the mode and the guesses each, dealt into each square (mode, limit); the rest read through tune(mini).
 export const TUNE = [

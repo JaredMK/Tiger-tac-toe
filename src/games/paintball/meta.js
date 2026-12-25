@@ -25,6 +25,6 @@ export const TUNE = [
   { k: 'rebuild', label: 'A hit player\'s covers are rebuilt', def: 'on', opts: ['on', 'off'], group: 'Rules' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/paintball): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Shoot the cover the other player hides behind. Every miss knocks one down, so the next shot is surer.';
+export const lineupBlurb = 'Shoot the cover the other player hides behind. Every miss knocks one down, so the next shot is easier.';
 export const luckSkill = 1;
 export const format = 'shared';

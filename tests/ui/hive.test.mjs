@@ -188,7 +188,7 @@ test('hive: a square dealt before (its letters dealt with it, no Go!) draws and 
 test('hive: the explainer follows the settings', () => {
   const text = () => { const e = explainOf('hive'); return e.play + ' | ' + e.win; };
   state.screen = 'menu';   // (How to Play's: the settings as they would be dealt now; an open square shows its own)
-  assert.match(text(), /^Each turn deals seven new letters, hidden until you tap Go!, then a burst of 20 seconds\..*4-letter word scores 1, a longer word its length, and a word with all seven letters 7 more\. A word either player has already found scores nothing\. \| First to 40 points\.$/);
+  assert.match(text(), /^Each turn deals seven new letters, hidden until you tap Go!, then a burst of 20 seconds\..*4-letter word scores 1, a longer word scores its length, and a word with all seven letters 7 more\. A word either player has already found scores nothing\. \| First to 40 points\.$/);
   E.setTune('hive', { secs: 30, target: 50, four: 2, bonus: 10, again: 'on' });
   try { assert.match(text(), /burst of 30 seconds.*scores 2,.*seven letters 10 more.*All seven letters in a word\? Go again\. \| First to 50 points\./); } finally { E.setTune('hive', null); }
 });

@@ -12,7 +12,7 @@ export const explainer = { name: 'Hippo Gobble', play: 'A turn is one round of {
 export const explainVars = v => ({
   penaltyText: v.gift === 'on' ? `Bite food with the other mark and it counts for the other player${Number(v.penalty) > 0 ? `, and ${Number(v.penalty) === 1 ? 'one of yours goes' : v.penalty + ' of yours go'} back in the pond` : ''}.`
     : Number(v.penalty) > 0 ? `Bite food with the other mark and ${Number(v.penalty) === 1 ? 'one of yours goes' : v.penalty + ' of yours go'} back in the pond. Your round goes on.` : 'Food with the other mark is spat back out.',
-  evenText: v.even === 'on' && v.boards !== 'shared' ? ' If the first player gets there with a round more played, the other player has one round to answer: clear theirs too and it is a draw.' : '',
+  evenText: v.even === 'on' && v.boards !== 'shared' ? ' If the first player gets there with a round more played, the other player has one round to answer: clear theirs too and it ends in a draw.' : '',
 });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 9.500a6.500 5.500 0 0 1 13 0c2 1 3 2.800 3 5a5.500 5.500 0 0 1-5.500 5.500h-8A5.500 5.500 0 0 1 2.500 14.500c0-2.200 1-4 3-5z"/><circle cx="6.200" cy="5.800" r="1.600"/><circle cx="17.800" cy="5.800" r="1.600"/><circle cx="9.300" cy="10" r=".7" fill="currentColor"/><circle cx="14.700" cy="10" r=".7" fill="currentColor"/><path d="M9.500 15.200h.01M14.500 15.200h.01"/></svg>';
 // Its settings (the admin's Games page; core/tune.js). Board: the pieces each player must eat, the other mark's
@@ -46,6 +46,6 @@ export const TUNE = [
   { k: 'aiCareEasy', label: 'Notices the other mark in the bite (%)', def: 40, min: 0, max: 100, step: 1, group: 'Computer: Easy' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/hippo): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Time your tap: your hippo lunges and eats what is right in front. Gobble your mark; bite the other and one comes back.';
+export const lineupBlurb = 'Time your tap: your hippo lunges and eats what is right in front. Eat your own food. Bite theirs and one comes back.';
 export const luckSkill = 4;
 export const format = 'race';

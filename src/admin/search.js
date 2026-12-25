@@ -45,7 +45,7 @@ export const SYNONYMS = {
 export const STATES = new Set(['on', 'off', 'released', 'admin only', 'launched', 'hidden', 'giving', 'held', 'excluded', 'text messages', 'emojis only']);
 // Pages that are not in the menu.
 const EXTRA = [['Lineup history', '#votes/lineup', 'timeline when released left'], ['Ballot history', '#votes/lineup/ballots', 'past votes winners results']];
-const RELEASE_KW = 'release released testing deprioritized ios off coming soon leaving remove from rotation retire date';
+const RELEASE_KW = 'release released status in lineup out of lineup premium ready for release testing deprioritized ios off coming soon leaving remove from rotation retire date';
 
 const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
 

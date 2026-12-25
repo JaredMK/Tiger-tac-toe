@@ -1,5 +1,5 @@
 // Shelves: the screen, the miniature, the move's words and sounds, and the inputs.
-import { SHELFT, shelfAt, shelfCfg, shelfNeed, shelfOn, shelfTimes } from './rules.js';
+import { SHELFT, shelfAt, shelfCfg, shelfFaces, shelfNeed, shelfOn, shelfTimes } from './rules.js';
 import { mv, state, waitLine } from '../../ui/app.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { markSvgG } from '../../ui/thumbs.js';
@@ -14,7 +14,13 @@ function shelfTable(mini, a, o) {
   const T = shelfTimes(sh), by = sh ? a.by : null, wheel = Math.max(1, cfg.wheel);
   const on = p => shelfOn(c, p, per), bump = p => !!sh && sh.took === p;
   const tal = p => arcTally(p, o, `<span class="shsc${bump(p) ? ' bump' : ''}" style="--t:${T.boxes}ms" aria-label="${on(p)} of ${need} shelves">${bump(p) ? `<b class="cnt" data-from="${on(p) - 1}" data-delay="${T.boxes}" data-ms="120">${on(p)}</b>` : `<b>${on(p)}</b>`}<small>/${need}</small></span>`);
-  const chips = Array.from({ length: wheel }, (_, k) => `<i class="${sh ? 'run' + (sh.roll === k + 1 ? ' hit' : '') : ''}" style="--k:${k};--t:${SHELFT.spin - 40}ms">${k + 1}</i>`).join('');
+  // The spinner: a real wheel, a wedge a face (1 to `wheel`, and its blanks), a pointer at the top. It rests on the last
+  // roll and, as a move plays, turns round to the face that came up.
+  const faces = shelfFaces(cfg), seg = 360 / faces.length, lastFace = sh ? sh.face : mini.last && mini.last.face != null ? mini.last.face : null;
+  const rot = lastFace == null || lastFace < 0 || lastFace >= faces.length ? -seg / 2 : -(lastFace + 0.5) * seg;
+  const pt = (deg, r) => { const t = (deg - 90) * Math.PI / 180; return `${(Math.cos(t) * r).toFixed(2)} ${(Math.sin(t) * r).toFixed(2)}`; };
+  const wedges = faces.map((v, k) => `<path class="shwg ${v ? 'k' + (k % 2) : 'blank'}" d="M0 0L${pt(k * seg, 46)}A46 46 0 0 1 ${pt((k + 1) * seg, 46)}Z"/><text class="shwt${v ? '' : ' blank'}" transform="translate(${pt((k + 0.5) * seg, 29)}) rotate(${((k + 0.5) * seg).toFixed(1)})" text-anchor="middle" dominant-baseline="central">${v || '–'}</text>`).join('');
+  const spinner = `<div class="shw${sh ? ' go' : ''}" style="--rot:${rot.toFixed(1)}deg;--spin:${SHELFT.spin}ms" aria-label="${sh ? (sh.roll ? 'Spun ' + sh.roll : 'Spun a blank') : 'Spinner: 1 to ' + wheel + (faces.includes(0) ? ' or a blank' : '')}"><svg class="shwheel" viewBox="-50 -50 100 100" aria-hidden="true"><g class="shwturn"><circle r="48" class="shwrim"/>${wedges}<circle r="7" class="shwhub"/></g></svg><i class="shwptr" aria-hidden="true"></i></div>`;
   const rows = Array.from({ length: nS }, (_, s) => {
     const st = shelfAt(c, s, per), ids = Array.from({ length: per }, (_, k) => s * per + k);
     const spots = ids.map(i => {
@@ -23,12 +29,12 @@ function shelfTable(mini, a, o) {
     }).join('');
     const took = sh && sh.s === s && sh.took, can = st.room > 0 && !o.locked;
     const tag = `<i class="${st.own ? 'on ' + st.own : ''}${took ? ' fillin' : ''}"${took ? ` style="--t:${T.boxes}ms"` : ''}>${st.own ? mk(st.own) : ''}</i>`;
-    return `<button class="shrow${st.room ? '' : ' full'}${sh && sh.s === s ? ' now' : ''}" data-act="move" ${mv(s)} aria-label="Shelf ${s + 1}: X ${st.X}, O ${st.O}, room for ${st.room}"${can ? '' : ' disabled'}><span class="shspots" style="grid-template-columns:repeat(${per},1fr)">${spots}</span><span class="shon">${tag}</span></button>`;
+    return `<button class="shrow${st.room ? '' : ' full'}${st.own ? ' won-' + st.own + (took ? ' wonnow' : '') : ''}${sh && sh.s === s ? ' now' : ''}" data-act="move" ${mv(s)}${took ? ` style="--t:${T.boxes}ms"` : ''} aria-label="Shelf ${s + 1}: X ${st.X}, O ${st.O}, room for ${st.room}"${can ? '' : ' disabled'}><span class="shspots" style="grid-template-columns:repeat(${per},1fr)">${spots}</span><span class="shon">${tag}</span></button>`;
   }).join('');
-  const word = !sh ? '' : sh.took ? (sh.took === by ? `${sh.put} on · shelf won!` : `${sh.put} on · shelf lost`) : sh.put < sh.roll ? `Room for ${sh.put}` : `${sh.put} on`;
-  const res = sh ? `<p ${lateAt('arcres ' + (sh.took && sh.took !== by ? 'no' : 'ok'), T.boxes - SHELFT.box)} role="status">${word}</p>`
+  const word = !sh ? '' : !sh.roll ? 'Blank: no boxes' : sh.took ? (sh.took === by ? `${sh.put} on · shelf won!` : `${sh.put} on · shelf lost`) : sh.put < sh.roll ? `Room for ${sh.put}` : `${sh.put} on`;
+  const res = sh ? `<p ${lateAt('arcres ' + (!sh.roll || (sh.took && sh.took !== by) ? 'no' : 'ok'), Math.max(SHELFT.spin, T.boxes - SHELFT.box))} role="status">${word}</p>`
     : `<p class="arcnote">${o.view ? '' : o.locked ? waitLine(turn) : ''}</p>`;
-  return `<div class="g-arc g-shf t${by || turn}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="shelves" style="--n:${nS}"><div class="shw${sh ? ' go' : ''}" aria-label="${sh ? 'Rolled ' + sh.roll : 'Wheel: 1 to ' + wheel}">${chips}</div><div class="shcase">${rows}</div>${res}</div></div>`;
+  return `<div class="g-arc g-shf t${by || turn}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="shelves" style="--n:${nS}">${spinner}<div class="shcase">${rows}</div>${res}</div></div>`;
 }
 // The miniature: the bookcase in small, each box in its color, and at each full shelf's end whose it is (a dot).
 export function miniature(mini, final) {
@@ -46,7 +52,8 @@ export const ownLine = true;
 // one that went to the other player).
 export function sounds(f, add, won, mini, last) {
   const sh = f.shelf; if (!sh) return;
-  for (let t = 0; t < SHELFT.spin - 100; t += 130) add('tickSoft', t);
+  for (let t = 0, gap = 70; t < SHELFT.spin - 60; t += gap, gap *= 1.22) add('tickSoft', t);
+  if (!sh.roll) add('thud', SHELFT.spin + 40);
   for (let j = 0; j < sh.put; j++) add('c4drop', SHELFT.spin + j * SHELFT.box + 250);
   if (sh.took) add(sh.took === f.by ? 'point' : 'thud', shelfTimes(sh).boxes + 60);
 }

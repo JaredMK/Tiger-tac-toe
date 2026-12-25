@@ -35,8 +35,8 @@ import { renderBlocked, renderNotify, renderChallenge, renderChallengeBanner, re
 import { renderGames } from './screens/games.js';
 import { renderLeaderboard } from './screens/leaderboard.js';
 import { hist, renderHistory, renderProfFriends, renderProfGear, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
-import { renderSandbox } from './sandbox.js';
-import { renderGameSheet, renderSetup } from './screens/setup.js';
+import { renderSandbox, renderSandboxBoard } from './sandbox.js';
+import { renderGameSheet, renderSetup, tplCue } from './screens/setup.js';
 import { fitLineupArt, lineupOpen, renderLineup } from './lineup.js';
 import { renderVotes, votesOpen } from './votes.js';
 import { renderPremiumAsk } from './premium.js';
@@ -135,6 +135,7 @@ function renderNow() {
   animate();
   busFly();
   try { aimTail(app); } catch (e) { /* (no layout here: the tail at its default) */ }                                             // the turn bubble's tail at the side on the move (ui/turnbar.js)
+  if (state.screen === 'friend') tplCue();                    // (the friends list's "N more", as it stands scrolled)
   if (state.screen === 'menu') { try { fitMenu(app); } catch (e) { /* (a nicety: never what breaks a render) */ } }   // the main menu tightened until it fits the screen less its safe areas (ui/screens/menu.js)
   try { fitBoardKey(app); } catch (e) { /* (a nicety) */ }    // the board's key: under the foot, or at its left where there is no room (ui/board.js)
   fitLineupArt(app);                                          // the Game lineup's art: each board miniature scaled to its card (ui/lineup.js)
@@ -286,7 +287,7 @@ export function renderMain() {
   if (state.screen === 'mini' && state.zoom != null) {
     const sq = scShown(state.zoom) || state.squares[state.zoom];   // (Super Chaos's recap: the square before its claim or reset)
     if (sq && (scPopup() || scJointFrame())) return renderBoard() + renderMini(sq, false, true);   // the recap's replay of the computer's move: a pop-up over the board
-    if (sq) return renderMini(sq);
+    if (sq) return renderMini(sq) + renderSandboxBoard();      // (the admin's Test play: its Board view over the game, ui/sandbox.js)
   }
   return renderBoard();
 }

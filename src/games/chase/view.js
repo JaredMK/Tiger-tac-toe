@@ -8,7 +8,7 @@
 // A move plays from its flash alone (`flash.chs`, rules.js CHT, on the game as --go, --land, --run, --hops): a draw
 // flies the two cards from the deck (ui/cardfly.js); a play lifts the card, hops its runner a space at a time, then the
 // end: a star burst and the loser knocked off the track, or a cage dropped on the loser.
-import { CHASE_CARDS, CHASE_DRAW, CHT, chaseCfg, chaseGap, chaseLand, chaseMove, chaseNext, chaseSay, other } from './rules.js';
+import { CHASE_CARDS, CHASE_DRAW, CHT, chaseCfg, chaseDeck, chaseLeft, chaseGap, chaseLand, chaseMove, chaseNext, chaseSay, other } from './rules.js';
 import { N, NT, isYou, mv } from '../../ui/app.js';
 import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
@@ -84,10 +84,12 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     : view ? '' : `<i class="chsslot"></i><i class="chsslot"></i><button class="primary chsdraw" data-act="move" ${mv(CHASE_DRAW)}${locked ? ' disabled' : ''}>Draw 2</button>`;
   const words = !l ? '' : l.end === 'catch' ? 'Caught!' : l.end === 'trap' ? 'Trapped!' : l.end === 'backed' ? 'Backed right into them!' : l.k != null && CHASE_CARDS[l.k].id === 'trap' && c.trapWins ? `Trap ${Math.min(3, l.i + 1)} of 3 set${l.v ? ` · ${num(l.v)}` : ''}` : l.v ? `${num(l.v)}` : 'Stays put';
   const cls = 'chsline' + (l && l.end ? ' chsend' : '');
-  const line = play ? `<p ${lateAt(cls, chaseSay(play))} role="status">${words}</p>` : `<p class="${cls}">${pick ? '' : words}</p>`;
+  const shuf = !play && mini.last && mini.last.draw && mini.last.shuffle && mini.offer;   // (the draw that found the deck spent: every card shuffled together again)
+  const line = play ? `<p ${lateAt(cls, chaseSay(play))} role="status">${words}</p>` : `<p class="${cls}">${shuf ? 'Deck shuffled' : pick ? '' : words}</p>`;
+  const left = chaseLeft(chaseDeck(mini, c)) - (offer && !play ? 2 : play ? 1 : 0);   // the cards in the deck as the screen stands: a pair out of it, or the card just played gone
   const vars = play ? `--go:${CHT.go}ms;--land:${chaseLand(play)}ms;--run:${Math.max(1, Math.abs(play.v)) * CHT.hop}ms;--hop:${CHT.hop}ms;--hops:${Math.max(1, Math.abs(play.v))};--stay:${CHT.stay}ms;--catch:${CHT.catch}ms;--trap:${CHT.trap}ms` : '';
   return `<div class="g-chs pc-${by}${play ? ' play' : ''}" style="${vars}"><div class="ctals">${tally('X')}${tally('O')}</div>` +
-    `<div class="chsscene">${book(mini, c, 'X', s)}<div class="chsmid">${track(mini, c, play, marks)}<span class="chsdeck"${cfAnchor('chsdeck')} aria-hidden="true"><i></i><i></i></span></div>${book(mini, c, 'O', s)}</div>${line}<div class="chshand">${hand}</div></div>`;
+    `<div class="chsscene">${book(mini, c, 'X', s)}<div class="chsmid">${track(mini, c, play, marks)}<span class="chsdeck"${cfAnchor('chsdeck')} aria-label="${Math.max(0, left)} cards left in the deck"><i></i><i></i><b>${Math.max(0, left)}</b></span></div>${book(mini, c, 'O', s)}</div>${line}<div class="chshand">${hand}</div></div>`;
 }
 // The miniature: the track with both runners on it, as big as its space allows (how far each is behind the other is
 // there to see, so no bars).

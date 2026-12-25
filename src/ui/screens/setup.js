@@ -186,13 +186,14 @@ export function tplSync() {
 // More templates than the list shows (December 2026, Jared: three whole rows looked like all there were): the list ends in
 // half a row, fades at an edge with more past it, and says how many ("5 more ▾", a tap goes on to them). The cues lie in
 // the list itself (sticky), so a drag from one scrolls it; tplCue follows the scroll, in place, never a redraw.
+// Challenge a friend's friends list (ui/screens/social.js) is the same kind of list: `.long`, its rows `.sorow`.
 export const TPL_ROWS = 3;   // (whole rows on show; styles.css .tpllist)
 const cueText = n => `${n} more`;
-const cueHtml = (dir, n) => `<div class="tplcue ${dir}${n ? '' : ' off'}"><button data-act="tpl-more" data-dir="${dir}" aria-label="Show more templates ${dir === 'dn' ? 'below' : 'above'}"${n ? '' : ' tabindex="-1"'}><b>${cueText(n)}</b>${CHEV}</button></div>`;
-export function tplCue(box = app.querySelector && app.querySelector('.tpllist.long')) {
+export const cueHtml = (dir, n, act = 'tpl-more', what = 'templates') => `<div class="tplcue ${dir}${n ? '' : ' off'}"><button data-act="${act}" data-dir="${dir}" aria-label="Show more ${what} ${dir === 'dn' ? 'below' : 'above'}"${n ? '' : ' tabindex="-1"'}><b>${cueText(n)}</b>${CHEV}</button></div>`;
+export function tplCue(box = app.querySelector && app.querySelector('.tpllist.long, .frlist.long')) {
   if (!box || !box.getBoundingClientRect) return;
   const v = box.getBoundingClientRect(), n = { up: 0, dn: 0 };
-  for (const b of box.querySelectorAll('.tplrow')) { const r = b.getBoundingClientRect(); if (r.top < v.top - 6) n.up++; else if (r.bottom > v.bottom + 6) n.dn++; }   // (a row not whole on show counts as more)
+  for (const b of box.querySelectorAll('.tplrow, .sorow')) { const r = b.getBoundingClientRect(); if (r.top < v.top - 6) n.up++; else if (r.bottom > v.bottom + 6) n.dn++; }   // (a row not whole on show counts as more)
   for (const dir of ['up', 'dn']) {
     const c = box.querySelector('.tplcue.' + dir); if (!c) continue;
     c.classList.toggle('off', !n[dir]);
@@ -200,8 +201,8 @@ export function tplCue(box = app.querySelector && app.querySelector('.tpllist.lo
     if (n[dir]) c.querySelector('b').textContent = cueText(n[dir]);   // (none left: it fades out with the words it had)
   }
 }
-function tplMore(el) {
-  const box = el && el.closest && el.closest('.tpllist'); if (!box) return;
+export function tplMore(el) {
+  const box = el && el.closest && el.closest('.tpllist, .frlist'); if (!box) return;
   const by = (box.clientHeight - 30) * (el.dataset.dir === 'up' ? -1 : 1);
   const go = () => box.scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   requestAnimationFrame(() => requestAnimationFrame(go));   // (after ui/input.js has put a tapped list back where it stood)
