@@ -501,7 +501,7 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Gem Swap [gems]
 Category: More brain
-Play: Swap two gems side by side to line up three or more of a kind. They burst, new gems drop in, and anything that lines up then bursts too. Every gem burst is a point.{goAgain}
+Play: Swap two gems side by side to line up three or more of a kind. They burst, new gems drop in, and anything that lines up then bursts too. Every gem burst is a point.{movesText}{goAgain}
 Win: First to {target} points.{evenText}
 Lineup card: Swap two gems to line up three or more. Every gem burst is a point. Reach the target first.
 Walkthrough 1: Tap a gem, then the one next to it, to swap them.
@@ -769,7 +769,7 @@ Walkthrough 3: Reach the flag first to win.
 
 ## Merge Tiles [mtiles]
 Category: More brain
-Play: Swipe up, down, left or right: every tile slides that way. Two equal tiles that meet merge into one of double the value, and you score that value. A new tile appears after each swipe.{boardsText}
+Play: Swipe up, down, left or right: every tile slides that way. Two equal tiles that meet merge into one of double the value, and you score that value. A new tile appears after each swipe.{movesText}{boardsText}
 Win: First to {target} points.
 Lineup card: Swipe to slide the tiles: equal ones merge and score. Grab the big merges before the other player does.
 Walkthrough 1: Swipe to slide every tile. Equal tiles join and score.
