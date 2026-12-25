@@ -4,7 +4,7 @@
 export const CLIP_TEXT = {
   apple: ['Tap Spin. Picked apples drop into your bucket.', 'The bird takes some back.', 'Fill your bucket first to win.'],
   barrel: ['Your barrel swings by itself.', 'Tap when it points at the barrel above.', 'Miss and your turn ends.', 'Reach the top barrel first to win.'],
-  beams: ['Tap a landing pad, then see how many aliens land.', 'They count in every ring around that pad.', 'Lock more than half of the rings to win.'],
+  beams: ['Tap a landing pad. The wheel says how many of your aliens land.', 'Where two planets overlap, they count on both.', 'Fill your row of dots to win a planet. Win three planets.'],
   bglite: ['Roll, then tap or drag a piece to a green space.', 'The other player moves the opposite way.', 'Land on a lone piece to send it back.', 'Get all your pieces off the end first to win.'],
   bingo: ['Tap Pick numbers and the balls roll out.', 'Tap one to call it. It marks both cards if it\'s on them.', 'Complete a line on your card first.'],
   birdsong: ['Tap to hear the two birds sing.', 'Slide to the note halfway between them.', 'Closer scores more. Reach the target first to win.'],
@@ -138,6 +138,7 @@ export const CLIP_TEXT = {
   tippytray: ['Slide to where the pudding would balance.', 'See how far off you were.', 'Closer scores more. Reach the target first to win.'],
   balloon: ['Pump air into the balloon.', 'The fuller it gets, the more likely it bursts.', 'Let go: it flies up and scores its height.', 'If it bursts, you get no points.'],
   abctac: ['Draw a tile: A, B or C.', 'Put your mark in that column.', 'Get three in a row first to win.'],
+  tripleup: ['Tap a tile to raise it by one.', 'Three or more of the same number touching combine.', 'Reach the points to win.'],
   rollfour: ['Roll the dice.', 'Cover a number you rolled. You can bump theirs.', 'Line up your pieces to win.'],
   thinice: ['Slide your penguin a step.', 'Then smash a tile of ice.', 'Trap them so they can\'t move.'],
   plank: ['Pick a weight.', 'Set it on the plank.', 'Tip the plank down on your side to win.'],

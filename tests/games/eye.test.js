@@ -34,7 +34,7 @@ for (const t of IDS) {
     for (const s of [1, -1]) {
       const pts = f => { const m = fresh(t, 'b' + s), c = EYE.eyeCfg(m), r = R.apply(m, 'X', guess(t, m, 'X', f(c), s)); assert.ok(r.ok, r.reason); return m.pts.X; };
       const b = EYE.eyeCfg(fresh(t, 'b' + s)).b;
-      assert.equal(pts(() => 0), 5); assert.equal(pts(() => (b[0] + b[1]) / 2 + 0.4), 3); assert.equal(pts(() => (b[1] + b[2]) / 2), 1);
+      assert.equal(pts(() => 0), t === 'crocbite' ? 10 : 5); assert.equal(pts(() => (b[0] + b[1]) / 2 + 0.4), 3); assert.equal(pts(() => (b[1] + b[2]) / 2), 1);
     }
   });
   test(`${t}: a guess that is none is refused and changes nothing`, () => {
@@ -43,17 +43,17 @@ for (const t of IDS) {
     assert.equal(JSON.stringify(m), was);
   });
   test(`${t}: equal turns: the leader waits; the answer passes, holds or ties; unanswered, the leader takes it; off, first there wins`, () => {
-    const lead = () => { const m = fresh(t, 'e'); R.apply(m, 'X', guess(t, m, 'X', 0)); R.apply(m, 'O', guess(t, m, 'O', 0)); const r = R.apply(m, 'X', guess(t, m, 'X', 0)); assert.equal(r.note, 'reached'); assert.ok(EYE.eyeWaits(m, 'X')); return m; };
+    const lead = () => { const m = fresh(t, 'e', t === 'crocbite' ? { pExact: 5, pNear: 5 } : null); R.apply(m, 'X', guess(t, m, 'X', 0)); R.apply(m, 'O', guess(t, m, 'O', 0)); const r = R.apply(m, 'X', guess(t, m, 'X', 0)); assert.equal(r.note, 'reached'); assert.ok(EYE.eyeWaits(m, 'X')); return m; };
     let m = lead(), r = R.apply(m, 'O', guess(t, m, 'O', EYE.eyeCfg(m).b[2] * 0.9)); assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'X', 'held']);
     m = lead(); r = R.apply(m, 'O', guess(t, m, 'O', 0)); assert.ok(r.outcome === 'draw' || r.note === 'passed' || r.note === 'held');
     m = lead(); m.final.off = m.final.off + 1; r = R.apply(m, 'O', guess(t, m, 'O', 0)); assert.deepEqual([r.outcome, r.winner, r.note], ['win', undefined, 'passed']);
     m = lead(); assert.equal(A.best(m, 'X', E.makeRng('q')).move, 'claim'); r = R.apply(m, 'X', 'claim'); assert.deepEqual([r.outcome, r.note], ['win', 'unanswered']);
-    m = fresh(t, 'e', { even: 'off' }); R.apply(m, 'X', guess(t, m, 'X', 0)); R.apply(m, 'O', guess(t, m, 'O', 0)); assert.equal(R.apply(m, 'X', guess(t, m, 'X', 0)).outcome, 'win');
+    m = fresh(t, 'e', { even: 'off', ...(t === 'crocbite' ? { pExact: 5, pNear: 5 } : null) }); R.apply(m, 'X', guess(t, m, 'X', 0)); R.apply(m, 'O', guess(t, m, 'O', 0)); assert.equal(R.apply(m, 'X', guess(t, m, 'X', 0)).outcome, 'win');
     assert.equal(R.timeoutClose(m, 'O'), null);
   });
   test(`${t}: the public view keeps the square; the flash carries the attempt and its times`, () => {
     const m = fresh(t); R.apply(m, 'X', guess(t, m, 'X', 0)); assert.deepEqual(R.publicView(m), { type: t, seed: m.seed, pts: m.pts, n: m.n, final: m.final, last: m.last });
-    const f = {}; R.moveFlash({}, 'X', null, null, m, f); assert.equal(f.eye.pts, 5); assert.equal(R.flashMs(f), EYE.eyePre(f.eye) + f.eye.tm.show); assert.ok(f.eye.tm.set > 0);
+    const f = {}; R.moveFlash({}, 'X', null, null, m, f); assert.equal(f.eye.pts, t === 'crocbite' ? 10 : 5); assert.equal(R.flashMs(f), EYE.eyePre(f.eye) + f.eye.tm.show); assert.ok(f.eye.tm.set > 0);
   });
   test(`${t}: the computer is never sure: Hard nearer than Normal, Normal nearer than Easy; whole squares end`, () => {
     const err = level => { let s = 0; const N = 1200; for (let i = 0; i < N; i++) { const m = fresh(t, 'a' + i), q = R.roundOf(m, 'X'), mv = A.best(m, 'X', E.makeRng('r' + i), null, { level }).move; assert.ok(R.spec.ok ? R.spec.ok(q, mv) : Number.isInteger(mv.v)); s += R.spec.off(q, R.spec.read ? R.spec.read(q, mv) : mv.v); } return s / N; };
@@ -61,6 +61,14 @@ for (const t of IDS) {
     for (let k = 0; k < 60; k++) { const m = fresh(t, 'w' + k), rng = E.makeRng('w' + k); let p = 'X', r, i = 0; do { r = R.apply(m, p, R.randomMove(m, p, rng)); assert.ok(r.ok, r.reason); p = p === 'X' ? 'O' : 'X'; } while (r.outcome === 'continue' && ++i < 300); assert.notEqual(r.outcome, 'continue'); }
   });
 }
+test('crocbite: exactly right scores 10, within 1 degree 7, then 5, 3 and 1; the other nine have no such points', () => {
+  const at = (d, tune) => { const m = fresh('crocbite', 'top', tune); assert.ok(G.crocbite.R.apply(m, 'X', guess('crocbite', m, 'X', d)).ok); return [m.pts.X, m.last.band, m.last.top]; };
+  assert.deepEqual([0, 1, -1, 2, 3, 4, 8, 9, 17, 18].map(d => at(d)[0]), [10, 7, 7, 5, 5, 3, 3, 1, 1, 0]);
+  assert.deepEqual([at(0), at(1), at(2)], [[10, 0, 0], [7, 0, 1], [5, 0, undefined]]);
+  assert.deepEqual([at(0, { pExact: 0, pNear: 0 }), at(1, { pExact: 0, pNear: 0 })], [[5, 0, undefined], [5, 0, undefined]], 'set to nothing: the best band');
+  const m = fresh('crocbite', 'one'), r = G.crocbite.R.apply(m, 'X', guess('crocbite', m, 'X', 0)); assert.equal(r.note, 'reached', 'all 10 in one guess: the other player still gets to answer');
+  for (const t of IDS) assert.equal(!!EYE.eyeCfg(fresh(t)).top, t === 'crocbite', t);
+});
 test('safetynet: the flight starts at the cannon and comes down where the answer says, the top of it halfway', () => {
   const q = G.safetynet.R.roundOf(fresh('safetynet'), 'X'), at = u => G.safetynet.R.snAt(q, u); assert.deepEqual([at(0)[1], at(1)[0], at(1)[1], at(0.5)[1]], [0, q.land, 0, q.top]);
 });

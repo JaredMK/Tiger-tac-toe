@@ -164,6 +164,7 @@ import * as plkR from './plank/rules.js'; import * as plkA from './plank/ai.js';
 import * as rkgR from './ringking/rules.js'; import * as rkgA from './ringking/ai.js'; import * as rkgM from './ringking/meta.js'; add('ringking', rkgR, rkgA, rkgM);
 import * as pipR from './pipes/rules.js'; import * as pipA from './pipes/ai.js'; import * as pipM from './pipes/meta.js'; add('pipes', pipR, pipA, pipM);
 import * as koR from './knockout/rules.js'; import * as koA from './knockout/ai.js'; import * as koM from './knockout/meta.js'; add('knockout', koR, koA, koM);
+import * as tupR from './tripleup/rules.js'; import * as tupA from './tripleup/ai.js'; import * as tupM from './tripleup/meta.js'; add('tripleup', tupR, tupA, tupM);
 import * as clashR from './clash/rules.js'; import * as clashA from './clash/ai.js'; import * as clashM from './clash/meta.js'; add('clash', clashR, clashA, clashM);
 import * as diceR from './dice/rules.js'; import * as diceA from './dice/ai.js'; import * as diceM from './dice/meta.js'; add('dice', diceR, diceA, diceM);
 import * as hexapawnR from './hexapawn/rules.js'; import * as hexapawnA from './hexapawn/ai.js'; import * as hexapawnM from './hexapawn/meta.js'; add('hexapawn', hexapawnR, hexapawnA, hexapawnM);

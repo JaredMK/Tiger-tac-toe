@@ -391,7 +391,7 @@
         {
           "id": "your-squad-beam",
           "title": "Squad Up and Beam Down",
-          "steps": "Test play a square of each from Admin, Games. Judge whether each feels like its own game, and whether the growing squads and the growing wheel are fun.",
+          "steps": "Test play a square of each from Admin, Games. Judge whether each feels like its own game, whether the growing squads are fun, and whether Beam Down now makes sense without explaining (it was made simpler December 25).",
           "covers": [
             "squad-up-new-game",
             "beam-down-new-game"
@@ -546,9 +546,10 @@
         {
           "id": "your-balloon-launch",
           "title": "Balloon Launch",
-          "steps": "Play a square against the computer. Pump, let go once and burst once. Judge the balloon growing and changing, the flight, the burst and the risk.",
+          "steps": "Play a square against the computer. Pump, let go once and burst once. No points should show until you let go; then the view follows the balloon up into the sky. Judge the balloon growing, the flight, the burst and the risk.",
           "covers": [
-            "balloon-launch-new-game"
+            "balloon-launch-new-game",
+            "balloon-launch-sky-flight"
           ]
         },
         {
@@ -609,6 +610,14 @@
           "steps": "Test play it from its admin page. Pop a few bunches, use both taps of a turn, win a square. Judge the feel, the colors and the pace, and try another Moves per turn setting.",
           "covers": [
             "bunch-pop-new-game"
+          ]
+        },
+        {
+          "id": "your-triple-up",
+          "title": "Triple Up (new)",
+          "steps": "Test play from Admin, Games, Triple Up. Judge whether tapping numbers up and merging them is fun, whether 3 taps per turn and 50 points feel right, and whether the tiles look tappable.",
+          "covers": [
+            "triple-up-new-game"
           ]
         }
       ]
@@ -1181,9 +1190,7 @@
           "title": "New game: Beam Down",
           "steps": [
             "In Admin, Games, Beam Down, tap Test play. Pick a landing pad, then the wheel spins for how many aliens land there.",
-            "The first round's wheel has only a 1, the next 1 and 2, up to 1 to 5. Those aliens count in every ring the pad is inside.",
-            "A ring nobody can win back locks. Locking more than half of the rings ends the square early.",
-            "Try the setting for the wheel gaining a number every turn in place of every round, and Spins at 12, 14 and 16.",
+            "Replaced December 25, 2026 by the simpler version: follow beam-down-simpler for the rules.",
             "Judge the look: night sky, a saucer and a wheel, nothing like Districts."
           ],
           "who": "you"
@@ -1481,6 +1488,17 @@
             "on": "2026-12-24",
             "how": "3,000 computer squares at Normal: about 4.75 turns each (median 4.5), the first mover wins 54%. Hard beats Normal 61% and Normal beats Easy 65% (a game of luck). One player alone always wins the square. Rules tests pass; header, miniature fit and miniature text checks pass at 320 to 430 px; played in Chromium at 360x640 with no errors or scrolling. Not played on a real iPhone."
           }
+        },
+        {
+          "id": "balloon-launch-sky-flight",
+          "title": "Balloon Launch: no points while pumping, flight into the sky",
+          "steps": [
+            "Admin account on staging: Play Computer with only Balloon Launch ticked.",
+            "Pump a few times: nothing on screen says what the balloon is worth (no ruler, no number on Let go, no striped part on your score bar).",
+            "Let go: the view follows the balloon up past the clouds, higher with more air, and the points count up beside it. Then it drops back to the pump and the points go into your score.",
+            "Judge whether the flight feels high enough and long enough."
+          ],
+          "who": "you"
         },
         {
           "id": "chase-around-rebalance",
@@ -3415,6 +3433,17 @@
             "Judge the look, the colors and the sounds, and open Learn to play for the walkthrough."
           ],
           "who": "you"
+        },
+        {
+          "id": "triple-up-new-game",
+          "title": "New game: Triple Up",
+          "steps": [
+            "In Admin, Games, Triple Up, tap Test play. Tap a number tile: it goes up by one and a Taps left pip empties.",
+            "Make three or more of the same number touch: they slide into one tile that is one higher, you get a point per tile, and new tiles drop in from the top.",
+            "After your 3 taps the turn passes. First to 50 points wins the square.",
+            "On the game's admin page, change Points to win and Taps per turn, Save, Test play again: the new numbers apply."
+          ],
+          "who": "you"
         }
       ]
     },
@@ -4041,6 +4070,38 @@
             "status": "checked",
             "on": "2026-12-25",
             "how": "200 random shots compared with the real table physics in an automatic test, and the table looked at in a browser at phone size. Not tried with a finger on a real phone."
+          }
+        },
+        {
+          "id": "croc-split-perfect-points",
+          "title": "Croc Bite and Shape Split: perfect scores more",
+          "steps": [
+            "In Croc Bite, a guess that is exactly right scores 10. One degree off scores 7. The rest is as before: 5, 3 and 1.",
+            "In Shape Split, a cut that shows 50 / 50 scores 5 and says Perfect!. A 51 / 49 cut still scores 3.",
+            "The scoring key at the bottom shows the new points, and the one you earned lights up."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests of every score, computer against computer matches for balance, and both games looked at in a browser at 320, 360 and 390 px. Not tried on a real phone."
+          }
+        },
+        {
+          "id": "beam-down-simpler",
+          "title": "Beam Down is simpler: five clear planets, first to 4 aliens wins one",
+          "steps": [
+            "In Admin, Games, Beam Down, tap Test play. There are five planets. Each has a row of red dots and a row of yellow dots in the middle.",
+            "Tap a landing pad. The wheel (0 to 4) says how many of your aliens land, and that many dots fill in on that planet.",
+            "Tap a pad marked x2, where two planets overlap: the dots fill in on both planets.",
+            "Fill all 4 of your dots and the planet turns your color. Win 3 planets and you win the square.",
+            "Spin a 0: nobody lands and the pad can be used again."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Game and screen tests, 6,000 computer games for balance, and screenshots at 320, 360 and 390 px wide. Not played by a person."
           }
         }
       ]
