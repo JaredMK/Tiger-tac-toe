@@ -1438,6 +1438,15 @@ Walkthrough 1: Tap a key to try it in the lock.
 Walkthrough 2: A wrong key is gone. That leaves fewer to try.
 Walkthrough 3: Find the right key and the prize is yours.
 
+## Triple Up [tripleup]
+Category: More brain
+Play: Tap a tile to raise its number by one. When three or more tiles with the same number touch, they combine into one tile that is one higher, and you get a point for each tile that combined. New tiles drop in, and anything that matches then combines too. {tapText}
+Win: First to {target} points.{evenText}
+Lineup card: Tap a number to raise it. Three of the same touching combine for points. Reach the target first.
+Walkthrough 1: Tap a tile to raise it by one.
+Walkthrough 2: Three or more of the same number touching combine.
+Walkthrough 3: Reach the points to win.
+
 ## Trivia [trivia]
 Category: More brain
 Play: Answer the question.

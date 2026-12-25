@@ -55,7 +55,7 @@ function plan(pm, cells, me, dice, val) {
 }
 export function best(pm, me, rng, style, ctx) {
   const d = r4Dice(pm);
-  if (!d) return { move: 'roll', q: winChance(pm, me) };
+  if (!d || !r4Cells(pm, me, d).length) return { move: 'roll', q: winChance(pm, me) };
   const o = other(me), hard = ctx && ctx.level === 'hard';
   const top = plan(pm, pm.cells, me, d, c2 => score(pm, c2, me) - (hard ? 0.8 * reply(pm, c2, o) : 0));
   return { move: top.first[Math.floor(rng() * top.first.length)], q: top.v >= 1000 ? 1 : 0 };

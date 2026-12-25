@@ -59,7 +59,7 @@ export function r4Open(mini, p) {
 export function apply(mini, p, m, rng, idx) {
   const dice = r4Dice(mini);
   if (m === ROLL4) {
-    if (dice) return { ok: false, reason: 'rolled' };
+    if (dice && r4Cells(mini, p, dice).length) return { ok: false, reason: 'rolled' };   // (dice left by a turn that ran out of time, with nothing on the board for this player: they roll afresh)
     rng = needRng(rng);
     const d = [1 + randInt(rng, 6), 1 + randInt(rng, 6)];
     mini.roll = randInt(rng, 1e6);                                  // (a number of no meaning, never the same under two draws: a phone never takes its own guess at the dice for the server's, net/moves.js predictMove)
@@ -83,6 +83,6 @@ export function apply(mini, p, m, rng, idx) {
 }
 export function timeoutClose() { return null; }
 export function publicView(mini) { const d = r4Dice(mini); return { type: 'rollfour', v: mini.v, n: mini.n, line: mini.line, bump: mini.bump, nums: mini.nums.slice(), cells: mini.cells, dice: d ? d.slice() : null, roll: mini.roll || 0, last: mini.last ? JSON.parse(JSON.stringify(mini.last)) : null }; }
-export function randomMove(mini, p, rng, from, empties) { const d = r4Dice(mini); return d ? from(r4Cells(mini, p, d)) : ROLL4; }
+export function randomMove(mini, p, rng, from, empties) { const d = r4Dice(mini), c = d ? r4Cells(mini, p, d) : []; return c.length ? from(c) : ROLL4; }
 export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.r4 = JSON.parse(JSON.stringify(mini.last)); }
 export function flashMs(f, winLen, won) { const l = f.r4; return !l ? 300 : l.rolled ? R4T.land + R4T.judge : l.none ? R4T.land + R4T.none : R4T.drop + R4T.hold + (won ? R4T.win : 0); }

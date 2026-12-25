@@ -600,6 +600,14 @@
           "covers": [
             "backgammon-drag-feel"
           ]
+        },
+        {
+          "id": "your-triple-up",
+          "title": "Triple Up (new)",
+          "steps": "Test play from Admin, Games, Triple Up. Judge whether tapping numbers up and merging them is fun, whether 3 taps per turn and 50 points feel right, and whether the tiles look tappable.",
+          "covers": [
+            "triple-up-new-game"
+          ]
         }
       ]
     }
@@ -3353,6 +3361,17 @@
           "title": "Cup Pong: dots fill in as you sink cups",
           "steps": [
             "Sink a cup: a dot by your name fills in. More filled dots means ahead."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "triple-up-new-game",
+          "title": "New game: Triple Up",
+          "steps": [
+            "In Admin, Games, Triple Up, tap Test play. Tap a number tile: it goes up by one and a Taps left pip empties.",
+            "Make three or more of the same number touch: they slide into one tile that is one higher, you get a point per tile, and new tiles drop in from the top.",
+            "After your 3 taps the turn passes. First to 50 points wins the square.",
+            "On the game's admin page, change Points to win and Taps per turn, Save, Test play again: the new numbers apply."
           ],
           "who": "you"
         }

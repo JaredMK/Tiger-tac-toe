@@ -48,7 +48,7 @@ export function splitScore(c, cut) {
 const pt = q => Array.isArray(q) && q.length === 2 && q.every(v => typeof v === 'number' && Number.isFinite(v) && v >= SPLIT.lo && v <= SPLIT.hi);
 export function apply(mini, p, m, rng, idx) {
   if (!m || typeof m !== 'object' || !pt(m.a) || !pt(m.b) || Math.hypot(m.a[0] - m.b[0], m.a[1] - m.b[1]) < SPLIT.min) return { ok: false, reason: 'bad' };
-  const c = splitCfg(mini), a = m.a.map(r1), b = m.b.map(r1), cut = splitCut(splitShape(mini, p), a, b), s = splitScore(c, cut), from = mini.score[p];
+  const c = splitCfg(mini), a = m.a.map(v => r1(v) + 0), b = m.b.map(v => r1(v) + 0), cut = splitCut(splitShape(mini, p), a, b), s = splitScore(c, cut), from = mini.score[p];
   mini.score[p] = Math.min(c.target, from + s.pts);
   mini.last = { by: p, n: mini.n[p], a, b, pct: cut.pct, miss: cut.miss, pts: s.pts, band: s.band, from, to: mini.score[p] };
   mini.n[p]++;
@@ -69,7 +69,7 @@ export function splitAim(poly, angle, share) {
   return line((lo + hi) / 2);
 }
 export function randomMove(mini, p, rng, from, empties) {        // (the tests' stand-in: a cut somewhere between 35% and 65%)
-  const r = needRng(rng); return splitAim(splitShape(mini, p), r() * Math.PI, 0.35 + r() * 0.3);
+  const r = needRng(rng), m = splitAim(splitShape(mini, p), r() * Math.PI, 0.35 + r() * 0.3); return m && m.a && m.b ? { ...m, a: m.a.map(v => v + 0), b: m.b.map(v => v + 0) } : m;   // (never a minus zero: a move is plain data)
 }
 export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.sp = JSON.parse(JSON.stringify(mini.last)); }
 export function flashMs(f, winLen, won) { return SPLIT.say + SPLIT.hold + (won ? 500 : 0); }

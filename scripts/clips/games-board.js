@@ -23,6 +23,22 @@ async function pull(h, sel, pad, H, from, m, ms = 900) {
 }
 
 export const SCRIPTS = {
+  tripleup: {
+    async play(h) {
+      // A tap whose outcome fits `ok`, nearest the middle of the tray; the new tiles are chosen with it.
+      const tap = async (ok, ms = 600) => {
+        const m = h.mini(), n = m.n, list = [];
+        for (let i = 0; i < n * n; i++) { try { h.luck('X', i, ok); list.push(i); } catch (e) { /* (not this tile) */ } }
+        if (!list.length) throw new Error('no such tap'); const mid = i => Math.abs(Math.floor(i / n) - 2) + Math.abs(i % n - 2), c = list.sort((a, b) => mid(a) - mid(b))[0];
+        h.luck('X', c, ok); await h.tap(h.q(`[data-act="tup-cell"][data-i="${c}"]`), ms); await h.until(() => !state.flash && !!h.q('[data-act="tup-cell"]')); await h.wait(350);
+      };
+      h.cue(); await h.wait(900); await tap(m => m.last.n === 0, 700);
+      h.cue(); await h.wait(300); await tap(m => m.last.n === 3 && m.last.steps.length === 1); await h.wait(300);
+      h.cut(); h.set(m => { m.pts = { X: 46, O: 38 }; m.turns = { X: 0, O: 1 }; m.run = null; m.last = null; }); await h.wait(700); h.roll(); h.cue(); await h.wait(500);
+      const c = (() => { const m = h.mini(); for (let i = 0; i < m.n * m.n; i++) { try { h.luck('X', i, (x, r, st) => !!st.squares[4].owner); return i; } catch (e) { /* (not this tile) */ } } throw new Error('no winning tap'); })();
+      h.luck('X', c, (x, r, st) => !!st.squares[4].owner); await h.tap(h.q(`[data-act="tup-cell"][data-i="${c}"]`), 600); await h.won();
+    },
+  },
   rollfour: {
     async play(h) {
       const roll = (ok) => h.move('roll', ok || (m => !!m.dice)), cover = async () => { await h.until(() => h.qa('.rf4c.way').length); await h.wait(500); await h.move(smart(h)); await h.mine(); };
