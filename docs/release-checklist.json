@@ -561,7 +561,8 @@
             "districts-retired",
             "plain-language-sweep",
             "shelves-spinner-win-at-three",
-            "cup-pong-dots-fill"
+            "cup-pong-dots-fill",
+            "shelves-books"
           ]
         },
         {
@@ -3966,6 +3967,17 @@
             "on": "2026-12-25",
             "how": "Automatic tests of the count, the page and the server, and the Stats page in a browser at 320, 360, 390 and 430 px with made-up numbers. Not looked at on a real account."
           }
+        },
+        {
+          "id": "shelves-books",
+          "title": "Shelves: books on a bookcase",
+          "steps": [
+            "Admin → All games → Shelves → Test play.",
+            "Each piece is now an upright book in its player's color (red or yellow) with their mark on the spine, standing on a wooden shelf.",
+            "The words say books: 'Get 3 books on a shelf', '2 books on', 'Blank: no books'.",
+            "The square's small picture on the main board shows thin book spines."
+          ],
+          "who": "you"
         }
       ]
     }

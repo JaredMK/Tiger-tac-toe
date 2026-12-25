@@ -119,7 +119,7 @@ test('seating: the mover\'s token comes from their chip, the customer walks from
   assert.match(mn, /class="tsf"/); assert.equal(count(mn, /class="tsd/g), mini.who.length);
 });
 
-test('shelves: a button a shelf; the wheel lands on the roll, the boxes drop one by one after it, a full shelf is tagged', () => {
+test('shelves: a button a shelf; the wheel lands on the roll, the books drop one by one after it, a full shelf is tagged', () => {
   const rng = E.makeRng('sh'), mini = E.newMini('shelves', rng), per = 5, n = mini.cells.length / per;
   const html = draw(shelves, mini);
   const ms = [...html.matchAll(/<button class="shrow[^"]*" data-act="move" data-m='(\d+)'/g)].map(m => Number(m[1]));
@@ -131,7 +131,7 @@ test('shelves: a button a shelf; the wheel lands on the roll, the boxes drop one
   const sh = f.shelf;
   const live = draw(shelves, mini, { a: f, locked: true });
   assert.equal(count(live, /class="shs X drop"/g), sh.put); assert.equal(count(live, /class="shw go"/g), 1, 'the spinner turns');
-  assert.match(live, new RegExp(`class="shs X drop" style="--t:${HR.SHELFT.spin}ms"`), 'the first box lands as the wheel stops');
+  assert.match(live, new RegExp(`class="shs X drop" style="--t:${HR.SHELFT.spin}ms"`), 'the first book lands as the wheel stops');
   assert.match(live, /role="status">\d on/); assert.doesNotMatch(live, /<b>[XO]<\/b>/, 'no letter marks');
   const idle = draw(shelves, mini, { turn: 'O' });
   assert.doesNotMatch(idle, /fillin|class="cnt"|drop|shw go/);
@@ -139,7 +139,7 @@ test('shelves: a button a shelf; the wheel lands on the roll, the boxes drop one
   assert.equal(snd.filter(x => x[0] === 'c4drop').length, sh.put); assert.ok(snd.every(x => SFX[x[0]] && x[1] < HR.flashMs(f, 0, false)));
   mini.cells.splice(0, 5, 'O', 'O', 'X', 'X', null);
   let f2 = move(mini, 'X', 0, rng).f; while (!f2.shelf.put) f2 = move(mini, 'X', 0, rng).f;
-  assert.equal(f2.shelf.took, 'X', 'the third box wins the shelf'); const took = draw(shelves, mini, { a: f2, locked: true });
+  assert.equal(f2.shelf.took, 'X', 'the third book wins the shelf'); const took = draw(shelves, mini, { a: f2, locked: true });
   assert.equal(count(took, /<i class="on X fillin"/g), 1, 'the shelf\'s tag fills in for its owner'); assert.match(took, /shelf won/); assert.match(took, /shrow full won-X wonnow/);
   assert.ok(sounds(shelves, f2, mini).some(x => x[0] === 'point'));
   const mn = shelves.miniature(mini);

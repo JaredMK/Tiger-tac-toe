@@ -8,7 +8,7 @@ E.setPhysics(require('../physics.js'));
 const lcg = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
 const fixed = v => () => v;   // the spinner's five faces (1, 2, 3, 4, blank): 0 -> a 1, .3 -> a 2, .6 -> a 4, .99 -> the blank
 
-test('shelves: five shelves of five; a move is a shelf, the wheel gives 1 to 4 boxes, laid from the left', () => {
+test('shelves: five shelves of five; a move is a shelf, the wheel gives 1 to 4 books, laid from the left', () => {
   const m = E.newMini('shelves', lcg(1));
   assert.equal(m.v, 2); assert.equal(m.cells.length, 25);
   let r = E.applyMove(m, 'X', 2, fixed(0.3));
@@ -22,7 +22,7 @@ test('shelves: five shelves of five; a move is a shelf, the wheel gives 1 to 4 b
   for (const bad of [-1, 5, 1.5, 'a', null, { s: 1 }]) assert.equal(E.applyMove(m, 'X', bad, fixed(0)).ok, false);
 });
 
-test('shelves: a blank adds nothing; three boxes win a shelf at once and the rest of the spin is not laid', () => {
+test('shelves: a blank adds nothing; three books win a shelf at once and the rest of the spin is not laid', () => {
   const m = E.newMini('shelves', lcg(1));
   m.cells.splice(0, 5, 'O', 'O', 'X', null, null);
   let r = E.applyMove(m, 'X', 0, fixed(0.99));
@@ -32,7 +32,7 @@ test('shelves: a blank adds nothing; three boxes win a shelf at once and the res
   assert.equal(m.last.roll, 4); assert.equal(m.last.put, 2); assert.equal(m.last.took, 'X'); assert.equal(r.note, 'took');
   assert.deepEqual(m.cells.slice(0, 5), ['O', 'O', 'X', 'X', 'X']);
   const m2 = E.newMini('shelves', lcg(1)); E.applyMove(m2, 'X', 1, fixed(0.6));
-  assert.deepEqual(m2.cells.slice(5, 10), ['X', 'X', 'X', null, null], 'a 4 stops at the third box');
+  assert.deepEqual(m2.cells.slice(5, 10), ['X', 'X', 'X', null, null], 'a 4 stops at the third book');
   assert.equal(E.shelfAt(m2.cells, 1, 5).own, 'X'); assert.equal(E.shelfAt(m2.cells, 1, 5).room, 0);
   assert.equal(E.applyMove(m2, 'O', 1, fixed(0)).ok, false, 'a won shelf is closed');
 });

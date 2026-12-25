@@ -1180,12 +1180,12 @@ Walkthrough 3: Pick right enough times first to win.
 
 ## Shelves [shelves]
 Category: More luck
-Play: Pick a shelf. The wheel says how many of your boxes go on it, 1 to {wheel}. Get {maj} boxes on a shelf and it is yours.
+Play: Pick a shelf. The wheel says how many of your books go on it, 1 to {wheel}. Get {maj} books on a shelf and it is yours.
 Win: Win {need} of the {n} shelves.
-Lineup card: Pick a shelf and the wheel drops 1 to 4 of your boxes on it. Get 3 boxes on a shelf to win it. Win 3 shelves.
+Lineup card: Pick a shelf and the wheel drops 1 to 4 of your books on it. Get 3 books on a shelf to win it. Win 3 shelves.
 Walkthrough 1: Tap a shelf.
-Walkthrough 2: The wheel says how many of your boxes land on it.
-Walkthrough 3: Get 3 boxes on a shelf to win it. Win 3 shelves to win.
+Walkthrough 2: The wheel says how many of your books land on it.
+Walkthrough 3: Get 3 books on a shelf to win it. Win 3 shelves to win.
 
 ## Ship, Captain & Crew [scc]
 Category: More luck

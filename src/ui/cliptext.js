@@ -115,7 +115,7 @@ export const CLIP_TEXT = {
   seating: ['See the next customer\'s color? Sit across from a match.', 'They may sit with you. That\'s a point.', 'Have the most points at the end to win.'],
   shark: ['Drag to swim. Eat the fish in your color.', 'Bite one of theirs and you cough some back up.', 'Eat all of yours first to win.'],
   shell: ['Tap Start and follow the cup with the ball.', 'Tap the cup you think it\'s under.', 'Pick right enough times first to win.'],
-  shelves: ['Tap a shelf.', 'The wheel says how many of your boxes land on it.', 'Get 3 boxes on a shelf to win it. Win 3 shelves to win.'],
+  shelves: ['Tap a shelf.', 'The wheel says how many of your books land on it.', 'Get 3 books on a shelf to win it. Win 3 shelves to win.'],
   shuffle: ['Swipe up to slide your puck.', 'Too hard and it falls off. Too soft scores nothing.', 'Reach the target first to win.'],
   shut: ['Tap Roll.', 'Tap open tiles that add up to your roll.', 'Shut all your tiles first to win.'],
   skyhop: ['Drag to steer as you bounce up.', 'Fall and your turn ends. Your height still counts.', 'Reach the top first to win.'],
