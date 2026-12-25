@@ -365,7 +365,8 @@
             "chase-around-rename",
             "chase-around-rebalance",
             "chase-around-one-deck",
-            "chase-around-card-labels"
+            "chase-around-card-labels",
+            "chase-around-sides-bounce"
           ]
         },
         {
@@ -1512,6 +1513,17 @@
             "status": "partial",
             "on": "2026-12-25",
             "how": "View test and stills from the re-filmed walkthrough at 360 px wide. Not judged by a person on a phone."
+          }
+        },
+        {
+          "id": "chase-around-sides-bounce",
+          "title": "Chase Around: your runner bounces on your turn, and the two sides look different",
+          "steps": "Play a square of Chase Around against the computer. On your turn your runner hops in place inside a dashed ring, and stops while a move plays. Your cards sit in a panel in your color marked You, the other player's in their color marked Them. A card that has been played shows a filled dot for each time, and the card played last has a ring around it. Check it reads well on the iPhone.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-25",
+            "how": "View test, a no-scroll check at 360x640 and 390x844 in Chromium, and stills from the re-filmed walkthrough. Not judged by a person on a phone."
           }
         },
         {
