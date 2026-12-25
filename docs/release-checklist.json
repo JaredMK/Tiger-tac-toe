@@ -3966,6 +3966,22 @@
             "on": "2026-12-25",
             "how": "Automatic tests of the count, the page and the server, and the Stats page in a browser at 320, 360, 390 and 430 px with made-up numbers. Not looked at on a real account."
           }
+        },
+        {
+          "id": "pool-bounce-guides",
+          "title": "Pool: guide lines show where the balls will bounce",
+          "steps": [
+            "Open Pool and pull back to line up a shot. The dashed line is the white ball's path, around the cushions, to the ball it hits.",
+            "From there a solid line shows where the ball you hit goes, and a dotted line where the white ball goes next. Each follows one cushion.",
+            "Pull back harder and softer: the lines get longer and shorter with the power.",
+            "Let go: the balls follow the lines, unless another moving ball gets in the way."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "200 random shots compared with the real table physics in an automatic test, and the table looked at in a browser at phone size. Not tried with a finger on a real phone."
+          }
         }
       ]
     }
