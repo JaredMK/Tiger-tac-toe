@@ -243,10 +243,10 @@ function drawCue(g, from, aim, gap, alpha, P) {
   c.restore();
 }
 // A shot being lined up (this phone's pull, or someone else's in their replay): the cue behind the white, drawn back
-// with the power, and the guides (December 2026, Jared: "so you can see where the balls gonna bounce to"; rules.js
-// poolGuide, the simulation's own way of moving): the white's way, dashed, round the cushions to the ball it hits, a
-// ghost of it there; the struck ball's way, a solid line, and the white's way on, fine dots, each round a cushion too.
-// A way ends at the next ball or pocket (a ring), or in a bar where it runs out of speed. The power is the meter at the side.
+// with the power, and the guides (December 2026; rules.js poolGuide, the simulation's own way of moving): the white's way,
+// dashed, to the first thing it meets and a ghost of it there; off a ball, a short stretch of the struck ball's way, a
+// solid line, and of the white's way on, fine dots. Nothing past a cushion. A way that reaches a ball or a pocket ends
+// in a ring there, one that runs out of speed in a bar. The power is the meter at the side.
 export function drawPoolAim(g, mini, pos, shot, p) {
   const c = g.c, P = runColors(), S = sizes(), k = g.k, R = S.ballR, from = pos.cue;
   if (!from) return;
@@ -258,21 +258,14 @@ export function drawPoolAim(g, mini, pos, shot, p) {
   const ring = (at, r, dash) => { c.beginPath(); c.setLineDash(dash || []); c.arc(X(at[0]), Y(at[1]), r * k, 0, Math.PI * 2); c.fillStyle = 'rgba(255,248,232,.19)'; c.fill(); c.strokeStyle = P.ink; c.lineWidth = 4.6; c.stroke(); c.strokeStyle = P.paper; c.lineWidth = 2; c.stroke(); c.setLineDash([]); };
   c.save(); c.lineCap = 'round';
   if (shot.power < 0.02) { drawCue(g, from, shot.aim, 0.9, 1, P); c.restore(); return; }   // (a replayed pull not yet begun, or let go of: the cue at the ball, nothing to sight)
-  const trim = (pts, head, tail) => {                              // a way without its first and last bit (under the ball it leaves, inside the ring it ends in); null: nothing left to draw
-    const out = pts.map(q => q.slice());
-    for (const [cut, end] of [[head, 0], [tail, 1]]) {
-      const i = end ? out.length - 1 : 0, j = end ? i - 1 : 1, d = Math.hypot(out[j][0] - out[i][0], out[j][1] - out[i][1]);
-      if (d <= cut) { if (out.length < 3) return null; out.splice(i, 1); continue; }
-      out[i] = [out[i][0] + (out[j][0] - out[i][0]) * cut / d, out[i][1] + (out[j][1] - out[i][1]) * cut / d];
-    }
-    return out;
-  };
-  const way = (w, head, dash, lw, big) => {                        // one way, and how it ends
-    if (!big && w.pts.reduce((l, q, i) => l + (i ? Math.hypot(q[0] - w.pts[i - 1][0], q[1] - w.pts[i - 1][1]) : 0), 0) < head + 5) return;   // (a ball that hardly moves: no line, only clutter by the ghost)
-    const ends = w.end !== 'stop' && (big || w.end !== 'rail'), r = big ? R : R * 0.55, pts = trim(w.pts, head, ends ? r : 0), n = w.pts.length, at = w.pts[n - 1], b = w.pts[n - 2];
-    if (pts) line(pts, dash, lw);
-    if (ends) ring(at, r, w.end === 'pocket' ? [4, 4] : null);
-    else if (w.end === 'stop' && pts) { const d = Math.hypot(at[0] - b[0], at[1] - b[1]) || 1, ux = (at[0] - b[0]) / d * 1.6, uy = (at[1] - b[1]) / d * 1.6; line([[at[0] - uy, at[1] + ux], [at[0] + uy, at[1] - ux]], null, lw); }   // as far as it rolls: a bar across the line
+  const way = (w, head, dash, lw, big) => {                        // one way: from under the ball it leaves (head) to the ring it ends in, and how it ends
+    const [a, b] = w.pts, d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (!big && d < head + 5) return;                              // (a ball that hardly moves: no line, only clutter by the ghost)
+    const ux = (b[0] - a[0]) / (d || 1), uy = (b[1] - a[1]) / (d || 1), at = t => [a[0] + ux * t, a[1] + uy * t];
+    const ends = big ? w.end !== 'stop' : w.end === 'ball' || w.end === 'pocket', r = big ? R : R * 0.55, to = ends ? d - r : d;
+    if (to > head) line([at(head), at(to)], dash, lw);
+    if (ends) ring(b, r, w.end === 'pocket' ? [4, 4] : null);
+    else if (w.end === 'stop' && to > head) line([[b[0] - uy * 1.6, b[1] + ux * 1.6], [b[0] + uy * 1.6, b[1] - ux * 1.6]], null, lw);   // as far as it rolls: a bar across the line
   };
   const G = poolGuide(pos, shot.aim, shot.power, tune(mini).vMax, S);
   if (G.on) way(G.on, R, [0.1, 6], 2.2);

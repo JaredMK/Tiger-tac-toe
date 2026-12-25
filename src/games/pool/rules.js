@@ -97,33 +97,26 @@ function poolSlowed(v, dist, S) {
   for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (poolRoll(m, S) < left) lo = m; else hi = m; }
   return (lo + hi) / 2;
 }
-// Where the balls go (the guides the table draws while a shot is lined up, December 2026): the white's way to the ball
-// it hits, round up to two cushions (cue); then the struck ball's way (ball, its id) and the white's way on (on), each
-// up to its next touch past one cushion, or to where it runs out of speed. Each way is { pts, end }: its corners, the
-// ball's centre at each, and what ends it: 'ball' | 'pocket' | 'rail' (more bounces than are shown) | 'stop'. ball and
-// on are null where the white hits nothing. Every other ball counts as standing still, so a ball knocked into the way
-// meanwhile is not foreseen.
-export const POOL_GUIDE = { cue: 2, ball: 1, on: 1 };      // the cushions each way is followed round
+// Where the balls go (the guides the table draws while a shot is lined up, December 2026): the white's way to the first
+// thing it meets (cue); where that is a ball, the struck ball's way (ball, its id) and the white's way on (on), each a
+// short stretch, POOL_GUIDE at most. No way goes past the first cushion: the bounce is the player's to judge (25
+// December 2026, Jared: "only show the angle until the first wall or less"). Each way is { pts: [from, to], end }, the
+// ball's centre at each, and what ends it: 'ball' | 'pocket' | 'rail' | 'stop' (out of speed) | 'far' (as much as is
+// shown). ball and on are null where the white hits no ball.
+export const POOL_GUIDE = 36;                             // table units (the table is 100 across)
 export function poolGuide(balls, aim, power, vMax, S) {
   S = S || PHYSICS.lib.POOL;
   if (!balls || !balls.cue) return null;
-  const way = (from, dir, v, skip, rails) => {
-    const pts = [from.slice()];
-    for (let c = from, d = dir, k = 0; ; k++) {
-      const m = poolMeets(balls, skip, c, d[0], d[1], S), roll = poolRoll(v, S);
-      if (roll < m.t) { pts.push([c[0] + d[0] * roll, c[1] + d[1] * roll]); return { pts, end: 'stop' }; }
-      pts.push(m.at);
-      const now = poolSlowed(v, m.t, S);
-      if (m.kind !== 'rail' || k >= rails) return { pts, end: m.kind, hit: m, v: now };
-      c = m.at; d = m.off; v = now * m.keep;
-    }
+  const way = (from, dir, v, skip, most) => {
+    const m = poolMeets(balls, skip, from, dir[0], dir[1], S), roll = poolRoll(v, S), t = Math.min(m.t, roll, most);
+    return { pts: [from.slice(), [from[0] + dir[0] * t, from[1] + dir[1] * t]], end: t === m.t ? m.kind : t === roll ? 'stop' : 'far', hit: m };
   };
-  const p = Math.max(0, Math.min(1, Number(power) || 0));
-  const cue = way(balls.cue, [Math.sin(aim), -Math.cos(aim)], Math.pow(p, S.curve || 1) * (Number(vMax) || S.vMax), ['cue'], POOL_GUIDE.cue), out = { cue, ball: null, on: null };
+  const p = Math.max(0, Math.min(1, Number(power) || 0)), v = Math.pow(p, S.curve || 1) * (Number(vMax) || S.vMax);
+  const cue = way(balls.cue, [Math.sin(aim), -Math.cos(aim)], v, ['cue'], Infinity), out = { cue, ball: null, on: null };
   if (cue.end !== 'ball') return out;
-  const h = cue.hit, gone = ['cue', h.id];
-  out.ball = Object.assign({ id: h.id }, way(balls[h.id], h.n, cue.v * h.share.obj, gone, POOL_GUIDE.ball));
-  out.on = way(h.at, h.off, cue.v * h.share.cue, gone, POOL_GUIDE.on);
+  const h = cue.hit, gone = ['cue', h.id], left = poolSlowed(v, h.t, S);
+  out.ball = Object.assign({ id: h.id }, way(balls[h.id], h.n, left * h.share.obj, gone, POOL_GUIDE));
+  out.on = way(h.at, h.off, left * h.share.cue, gone, POOL_GUIDE);
   return out;
 }
 // How far a ball struck at a power rolls on open cloth before it stops (table units; Infinity: further than the table

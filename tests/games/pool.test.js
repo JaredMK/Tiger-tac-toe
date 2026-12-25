@@ -201,7 +201,7 @@ test('pool, the balls meet as circles (November 2026): a struck ball sets off al
   assert.ok(E.poolReach(0.2) < E.poolReach(0.3) && E.poolReach(0.3) < E.poolReach(0.4), 'further with more power');
 });
 
-test('pool, the guides (December 2026): the ways drawn are the ways the balls take, round the cushions too, and end where they run out of speed', () => {
+test('pool, the guides (December 2026): the ways drawn are the ways the balls take, none past the first cushion, short after a hit', () => {
   const R = P.POOL.ballR, rng = lcg(5), off = { cue: [], ball: [], on: [] };
   const near = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
   for (let k = 0; k < 200; k++) {
@@ -210,19 +210,20 @@ test('pool, the guides (December 2026): the ways drawn are the ways the balls ta
     const g = E.poolGuide(balls, aim, power), r = P.run('pool', { balls, down: {} }, 'X', { aim, power });
     for (const w of ['cue', 'ball', 'on']) {
       if (!g[w]) continue;
-      assert.ok(g[w].pts.length <= E.POOL_GUIDE[w] + 2 && g[w].pts.flat().every(Number.isFinite), 'no more cushions than it follows');
+      const [a, b] = g[w].pts, d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      assert.ok(g[w].pts.length === 2 && Number.isFinite(d) && (w === 'cue' || d <= E.POOL_GUIDE + 1e-9), 'one straight stretch, short after a hit');
       const i = r.rec.ids.indexOf(w === 'ball' ? g.ball.id : 'cue'), T = r.rec.frames.filter(f => f[2 * i] != null).map(f => [f[2 * i], f[2 * i + 1]]);
       for (const q of g[w].pts.slice(1)) off[w].push(Math.min(...T.slice(1).map((b, j) => near(q, T[j], b))));
     }
   }
   for (const w in off) {
     const a = off[w].sort((x, y) => x - y), mid = a[a.length >> 1], most = a[Math.floor(a.length * 0.85)];
-    assert.ok(a.length > 100 && mid < 1 && most < R, `${w}: ${a.length} corners and ends, ${mid.toFixed(2)} off the ball's real way at the middle, ${most.toFixed(2)} for 85 in 100`);
+    assert.ok(a.length >= 80 && mid < 1 && most < R, `${w}: ${a.length} corners and ends, ${mid.toFixed(2)} off the ball's real way at the middle, ${most.toFixed(2)} for 85 in 100`);
   }
   for (const power of [0.2, 0.3, 0.4, 0.5]) assert.ok(Math.abs(E.poolRoll(P.POOL.vMax * power * power) - E.poolReach(power)) < 0.3, `power ${power}: a ball's roll worked out is the roll the table gives it`);
   assert.equal(E.poolGuide({ cue: [50, 140] }, 0, 0.3).cue.end, 'stop', 'a soft shot stops short');
   const bank = E.poolGuide({ cue: [50, 140] }, 0.6, 0.9);
-  assert.ok(bank.cue.pts.length === 4 && !bank.ball && !bank.on, 'nothing hit: the white round two cushions, no other way');
+  assert.ok(bank.cue.end === 'rail' && !bank.ball && !bank.on, 'a cushion first: the way ends there');
 });
 
 test('pool, every touch is heard and no pocket is lost: a soft hit and a soft cushion make their events; a pocketed ball is always in the result, however many bounces came first', () => {
