@@ -14,6 +14,8 @@ import { FM, fmCfg, fmKind, fmSim } from '/src/games/fmerge/rules.js';
 import { fmGeom } from '/src/games/fmerge/view.js';
 import { TANK, tankCfg, tankHeights, tankTry } from '/src/games/tanks/rules.js';
 import { TANKV } from '/src/games/tanks/view.js';
+import { LS, lsCfg, lsFly } from '/src/games/longshot/rules.js';
+import { LSV } from '/src/games/longshot/view.js';
 import { MARB, marbleCfg, marbleFlick, marbleRun, marbleSnap } from '/src/games/marble/rules.js';
 import { marblePower } from '/src/games/marble/view.js';
 import { shufCfg } from '/src/games/shuffle/rules.js';
@@ -216,6 +218,32 @@ export const SCRIPTS = {
       h.cue(); await h.wait(300); await shoot(2); await h.mine(); await h.wait(200);
       h.cue(); await h.them(smart(h, 'O', 'normal')); await h.wait(200);
       await later(h, m => { m.hp.O = 20; m.hp.X = Math.min(m.hp.X, 60); }); await shoot(0); await h.won();
+    },
+  },
+  longshot: {
+    tall: true,
+    async play(h) {
+      // (the launch that goes farthest and still does when the finger is a degree or a point off; `ok`: what every one of those must do)
+      const far = (m, ok) => {
+        const c = lsCfg(m); let b = null;
+        for (let a = 16; a <= 74; a++) for (let p = 50; p <= 99; p++) {
+          let worst = Infinity;
+          for (const da of [-1, 0, 1]) for (const dp of [-1, 0, 1]) { const f = lsFly(c, m.it, m.at.X, { a: a + da, p: p + dp }); worst = Math.min(worst, ok(f) ? f.x : -1); }
+          if (worst > 0 && (!b || worst > b.x)) b = { a, p, x: worst };
+        }
+        if (!b) throw new Error('no such launch');
+        return b;
+      };
+      const shoot = async (mv, first) => {
+        const cam = peek('longshot').cam, r = h.q('canvas.lgscv').getBoundingClientRect(), u = r.width / cam.vw, m = h.mini();
+        const put = (a, p) => { const l = p / 100 * LSV.reach, k = a * Math.PI / 180; return [r.left + (m.at.X - cam.x + l * Math.cos(k)) * u, r.bottom - (LSV.ground + LS.cy + l * Math.sin(k)) * u]; };
+        await h.glide(put(22, 45), 600); h.press(); await h.glide(put(mv.a, mv.p), 1100); await h.wait(250); h.lift();
+        if (first) h.cue();
+        await h.tap('main .gwrap .lgsfire', 600); h.hide();
+        if (first) { await h.wait(1300); h.cue(); }
+      };
+      h.cue(); await h.wait(700); await shoot(far(h.mini(), f => f.end !== 'spike' && f.hits.k + f.hits.b + f.hits.r >= 1 && f.n < 900), true); await h.mine(); await h.wait(300);
+      await later(h, m => { m.at = { X: m.len - 75, O: m.len - 260 }; m.n = { X: 3, O: 4 }; }, 900); await shoot(far(h.mini(), f => f.over && f.n < 700)); await h.won();
     },
   },
   fmerge: {

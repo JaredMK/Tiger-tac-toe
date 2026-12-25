@@ -110,6 +110,7 @@ import * as gemsR from './gems/rules.js'; import * as gemsA from './gems/ai.js';
 import * as bunchR from './bunch/rules.js'; import * as bunchA from './bunch/ai.js'; import * as bunchM from './bunch/meta.js'; add('bunch', bunchR, bunchA, bunchM);
 import * as castleR from './castle/rules.js'; import * as castleA from './castle/ai.js'; import * as castleM from './castle/meta.js'; add('castle', castleR, castleA, castleM);
 import * as tanksR from './tanks/rules.js'; import * as tanksA from './tanks/ai.js'; import * as tanksM from './tanks/meta.js'; add('tanks', tanksR, tanksA, tanksM);
+import * as longshotR from './longshot/rules.js'; import * as longshotA from './longshot/ai.js'; import * as longshotM from './longshot/meta.js'; add('longshot', longshotR, longshotA, longshotM);
 import * as jigsawR from './jigsaw/rules.js'; import * as jigsawA from './jigsaw/ai.js'; import * as jigsawM from './jigsaw/meta.js'; add('jigsaw', jigsawR, jigsawA, jigsawM);
 import * as hiveR from './hive/rules.js'; import * as hiveA from './hive/ai.js'; import * as hiveM from './hive/meta.js'; add('hive', hiveR, hiveA, hiveM);
 import * as barrelR from './barrel/rules.js'; import * as barrelA from './barrel/ai.js'; import * as barrelM from './barrel/meta.js'; add('barrel', barrelR, barrelA, barrelM);

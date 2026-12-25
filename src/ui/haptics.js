@@ -30,6 +30,8 @@ for (const n of ['tupJoin']) RESULT_SOUNDS.add(n);   // [tripleup] results
 for (const n of ['csBreak', 'csCrumble', 'csCrack', 'csSmash']) RESULT_SOUNDS.add(n);   // [castle] results
 for (const n of ['csDud']) BAD_SOUNDS.add(n);   // [castle] bad
 //
+for (const n of ['lsBoom', 'lsBang', 'lsBoing', 'lsRocket', 'lsCheer']) RESULT_SOUNDS.add(n);   // [longshot] results
+for (const n of ['lsSpike']) BAD_SOUNDS.add(n);   // [longshot] bad
 for (const n of ['tnBoom', 'tnHit']) RESULT_SOUNDS.add(n);   // [tanks] results
 for (const n of ['tnOut']) BAD_SOUNDS.add(n);   // [tanks] bad
 //

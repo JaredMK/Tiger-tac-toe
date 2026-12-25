@@ -627,6 +627,14 @@
           "covers": [
             "triple-up-new-game"
           ]
+        },
+        {
+          "id": "your-long-shot",
+          "title": "Long Shot (new cannon game)",
+          "steps": "Turn it on in Admin, Test play or a match. Fire a few launches: judge the aiming (drag, then Fire), how the flight looks and sounds, the kegs, bombs, rockets, trampolines and spikes, and whether 800 m feels like the right length. Finish a square, once by passing the other player's answering launch.",
+          "covers": [
+            "long-shot-new-game"
+          ]
         }
       ]
     }
@@ -4121,6 +4129,18 @@
             "Play several squares: no picture comes back.",
             "Land within 500 miles of a picture's place to win the square.",
             "In the iOS app, pictures load quickly. In Airplane Mode the game still works, with the pictures inside the app."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "long-shot-new-game",
+          "title": "Long Shot: new cannon distance game (Admin only)",
+          "steps": [
+            "Open Long Shot. Drag on the field: the barrel follows your finger and the power grows the farther you drag. The minus and plus buttons change the angle and power by one.",
+            "Tap Fire: the gnome flies, bounces and slides to a stop, and your next launch starts from there.",
+            "A powder keg, a sky bomb or a rocket sends the gnome farther and is then gone. A trampoline bounces it. Landing on spikes stops it.",
+            "The first gnome past the finish line wins. If that player has had one more launch, the other gets one launch to go farther.",
+            "Play alone in the square (the opponent never plays there): you can still win it."
           ],
           "who": "you"
         }

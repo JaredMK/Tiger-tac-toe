@@ -703,6 +703,16 @@ Walkthrough 1: Pick the numbers you think will come up.
 Walkthrough 2: Tap Spin. A hit is a point.
 Walkthrough 3: Get enough hits first to win.
 
+## Long Shot [longshot]
+Category: More skill
+Play: Drag on the field to aim your cannon. The farther you drag, the more power. Tap Fire to launch your gnome. Powder kegs, sky bombs, rockets and trampolines send it farther. Spikes stop it. Your next shot starts where your gnome stopped.
+Win: Be the first to get your gnome past the finish line, {len} m away.
+Lineup card: Fire your gnome from a cannon. Hit bombs and trampolines, dodge spikes. First past the finish line wins.
+Walkthrough 1: Drag to aim. Farther is stronger.
+Walkthrough 2: Tap Fire.
+Walkthrough 3: Kegs, bombs and trampolines send you farther. Spikes stop you.
+Walkthrough 4: First past the finish line wins.
+
 ## Lumberjack [lumberjack]
 Category: More skill
 Play: You are asked for a share of the log, like 3/8 or 62%. Drag the saw to that spot, measuring from the left end, then cut. The closer you are, the more points: within {b1}% of the log scores {p1}, within {b2}% of the log {p2}, within {b3}% of the log {p3}.
