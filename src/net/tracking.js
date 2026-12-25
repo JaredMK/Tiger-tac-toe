@@ -12,6 +12,7 @@ import { setupTypes } from '../ui/screens/setup.js';
 import { save, state } from '../ui/app.js';
 import { APP_VERSION, KEY } from '../ui/config.js';
 import { packWords } from '../core/recentwords.js';
+import { deviceWords } from '../ui/words.js';
 
 // ----- anonymous game stats: local matches are reported to the server's `track` function (online
 // matches are counted by the server itself). Only a random id this browser made up goes with them
@@ -419,7 +420,7 @@ function localReport() {
   const final = { squares: state.squares, winner: state.winner, winLine: state.winLine, winReason: state.winReason, resigned: state.resigned || null, counts: state.counts, moves: state.moves, games: state.games, names: { X: playerName(state, 'X'), O: playerName(state, 'O') } };
   let pf = null;
   try { pf = orderFacts(matchStats(state).squares, state.mp, side); } catch (e) { pf = null; }   // the order facts for the stats page (core/playerstats.js)
-  return JSON.parse(JSON.stringify(Object.assign({ id: state.stats.id, side, opponent: { name: playerName(state, opp), cpu: !!(state.cpu && state.cpu.includes(opp)) }, final }, pf ? { pf } : {}, state.skip && state.skip.fresh ? { words: packWords(state.skip.fresh) } : {})));   // (words: what it dealt, so an online match skips them too: core/recentwords.js)
+  return JSON.parse(JSON.stringify(Object.assign({ id: state.stats.id, side, opponent: { name: playerName(state, opp), cpu: !!(state.cpu && state.cpu.includes(opp)) }, final }, pf ? { pf } : {}, state.skip && state.skip.fresh ? { words: packWords({ ...state.skip.fresh, p: deviceWords().p }) } : {})));   // (words: what it dealt, and every photo this phone has shown, so an online match skips them too: core/recentwords.js)
 }
 const localDone = () => !state.online && !state.practice && state.winner && state.stats && state.stats.mode !== 'cvc' && state.stats.mode !== 'chaos' && !(window.TTT_FIREBASE && window.TTT_FIREBASE.uid);   // local matches only (started here; Super Chaos: counted in the game stats only, for now)
 export function reportLocal() {

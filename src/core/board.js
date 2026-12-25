@@ -187,7 +187,7 @@ export function playMove(state, i, m, rng, opts) {
   const bonus = state.lock === i && state.lockBy !== 'open' && !(sq.mini.type === 'trivia' && sq.mini.fresh === p) && !ATT_TYPES.includes(sq.mini.type) && !FINGER_TYPES.includes(sq.mini.type);   // a bonus move within the same turn (Hangman, Risky Rolls); the hold of a Trivia reveal or an attention game's Start is not one
   const res = applyMove(sq.mini, p, m, rng, state.skip);
   if (!res.ok) return res;
-  if (state.skip && sq.mini.type === 'hive' && res.note === 'go') noteDealt(state.skip, sq.mini);   // (the letters just drawn: core/recentwords.js)
+  if (state.skip && (sq.mini.type === 'hive' ? res.note === 'go' : sq.mini.type === 'geopin' && res.outcome === 'continue')) noteDealt(state.skip, sq.mini);   // (the letters, or Drop a Pin's next photo, just drawn: core/recentwords.js)
   state.lockBy = null;                                            // (a move made: the square's hold is the move's now)
   const mini = sq.mini;
   if (mini.type === 'trivia' && res.outcome === 'continue') triviaDeal(state, sq, rng);   // a new question once the last was answered right (before the square is judged stuck), from the match's unasked ones

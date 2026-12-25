@@ -831,7 +831,7 @@ async function createBotGame(key, uid, id, bot) {
 // admin) is the same game with mode 'friend': the room's games (the released ones, or any for the admin's room),
 // its time per turn and its Super Chaos switch; no queue, no `active` entry (Find Match stays free), the records
 // credited as friend games (finishGame).
-// The words a player was dealt lately in Hangman, Five Letters and Letter Hive (core/recentwords.js), words/{uid}: read by
+// The words a player was dealt lately in Hangman, Five Letters and Letter Hive, and every photo they have had in Drop a Pin (core/recentwords.js), words/{uid}: read by
 // no phone (a match under way has its words in it), skipped for both players as a match is dealt and played.
 const wordsLately = async uids => {
   const lists = await Promise.all(uids.map(u => db.ref(`words/${u}`).get().then(v => E.readWords(v.val()), () => E.readWords(null))));
@@ -841,6 +841,10 @@ const wordsLately = async uids => {
 const takeDealt = rec => { const s = rec && rec.secrets && rec.secrets.skip, f = (s && s.fresh) || null; if (s) delete s.fresh; return f; };
 const wordsDealt = (uids, dealt) => (dealt ? Promise.all(uids.map(u => db.ref(`words/${u}`).transaction(cur => E.packWords(E.addWords(E.readWords(cur), dealt)))))
   .catch(e => logger.error('words', e && e.message)) : null);
+const photosHad = async (id, uid) => {
+  const players = (await db.ref(`games/${id}/pub/players`).get()).val() || {}, uids = ['X', 'O'].map(s => players[s]).filter(p => p && p.uid && !p.bot).map(p => p.uid);
+  return uids.includes(uid) ? (await wordsLately(uids)).p : null;
+};
 async function makeGame(key, id, X, O, opts) {
   const bot = opts && opts.bot, daily = opts && opts.daily, friend = (opts && opts.friend) || (daily ? { setup: daily.games ? { games: daily.games } : {}, admin: !!daily.admin, vault: daily.vault || null, code: null } : null);   // (daily.games: a challenge's or a code's picked mini-games, true or false by type)   // (a daily game: as a friend room's match, with no room: every game both have, released or the admin's, none held back)
   const live = await liveTimer();                                // every live game's clock: 5 minutes each, +5 s a move, no options (December 2026)
@@ -1536,7 +1540,11 @@ exports.move = onCall(Object.assign({ cpu: 1 }, HOT), async req => {
   if (d.kind === 'open') return changeGame(id, uid, (rec, side) => E.applyOnlineOpen(rec, side, i), 'open');   // a game with time of its own opened (runners, Sky Hop, Echo, Risky Rolls...): the turn takes its time and is held to the square   // Headcount, Flash, Snapshot, Sky Hop, Scoop Stack, Pinball: Start (held to the square, the round or attempt timed from now; an attention game's round goes back with it; a timeout answers that round)
   if (d.move === undefined) return { ok: false, reason: 'bad' };
   await runConfigNow();
+  // Drop a Pin (its move is a place, { lat, lon }) deals its next photo as the move is made: none either player has had,
+  // in another match under way since this one was dealt too, so both lists are read again first.
+  const had = d.move && typeof d.move === 'object' && d.move.lat !== undefined ? await photosHad(id, uid) : null;
   return changeGame(id, uid, (rec, side) => {
+    if (had && rec.secrets) rec.secrets.skip = E.mergeWords({ p: had }, rec.secrets.skip);
     // What the server holds a phone's move to beyond the game's rules (core/verify.js, security review F3): never a
     // timeout ('auto' is the server's to play), a run with its inputs and no longer than the turn has lasted (the
     // turn's deadline, less its limit, is when it began, after the last move's playback), an attempt after Start

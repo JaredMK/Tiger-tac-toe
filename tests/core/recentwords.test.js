@@ -24,9 +24,9 @@ test('freshest: what was seen is left out; with all of it seen, the half seen lo
 });
 
 test('kept and read back; anything out of shape is left out; two players share a cut evenly', () => {
-  const s = { h: ['WINTER', 'COUNTRY'], w: ['OCEAN'], v: [12, 40] };
+  const s = { h: ['WINTER', 'COUNTRY'], w: ['OCEAN'], v: [12, 40], p: [7, 3] };
   assert.deepEqual(E.readWords(E.packWords(s)), s);
-  assert.deepEqual(E.readWords({ h: 'WINTER <b> winter', w: 'OCEAN TOOLONG', v: '3 x -1' }), { h: ['WINTER'], w: ['OCEAN'], v: [3] });
+  assert.deepEqual(E.readWords({ h: 'WINTER <b> winter', w: 'OCEAN TOOLONG', v: '3 x -1', p: '9 9 y' }), { h: ['WINTER'], w: ['OCEAN'], v: [3], p: [9] });
   for (const junk of [null, 5, 'x', [], { h: 4 }]) assert.equal(E.anyWords(E.readWords(junk)), false);
   assert.deepEqual(E.mergeWords({ h: ['A1', 'A2'] }, { h: ['B1'] }).h, ['A1', 'B1', 'A2']);
   assert.equal(E.addWords({ h: Array.from({ length: 900 }, (_, i) => 'W' + i) }, { h: ['NEW'] }).h.length, E.WORD_KEEP.h);

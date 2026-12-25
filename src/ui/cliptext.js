@@ -46,7 +46,7 @@ export const CLIP_TEXT = {
   fullhouse: ['Tap Curtain up for a quick look at the crowd.', 'Slide to how many people you saw.', 'Closer scores more. Reach the target first to win.'],
   bunch: ['Tap a block. Touching blocks of the same color pop with it.', 'Each block is a point. A bigger bunch is worth more.', 'Reach the target first to win.'],
   gems: ['Tap a gem, then the one next to it, to swap them.', 'Line up three or more and they burst. Each is a point.', 'Reach the target first to win.'],
-  geopin: ['Look at the photo. Where was it taken?', 'Tap the map to drop your pin, then tap Guess.', 'Get close enough first to win.'],
+  geopin: ['Tap the map where you think the photo was taken. Tap Guess.', 'See where it was. Every guess gets a new photo.', 'Get close enough first to win.'],
   golf: ['Pull back from the ball, then let go to putt.', 'One shot per turn. Next turn you putt from there.', 'Sink your ball first to win.'],
   gumball: ['Tap the color you think comes out next.', 'Guess right for a point.', 'Get enough right first to win.'],
   hangman: ['Tap a letter. You both fill in the same word.', 'Reveal the last letter to win.'],

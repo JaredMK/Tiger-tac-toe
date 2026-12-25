@@ -370,9 +370,10 @@
         {
           "id": "your-drop-a-pin",
           "title": "Drop a Pin",
-          "steps": "Play a few squares. This is your photo game, so judge the photos, how easy the map is to pinch and tap on the iPhone, and whether 500 miles and 5 guesses feel right. Try points mode once from Admin.",
+          "steps": "Play a few squares. Every guess has a new picture now, from 666. Judge the pictures, how easy the map is to pinch and tap on the iPhone, and whether landing within 500 miles feels right. Try points mode once from Admin.",
           "covers": [
             "drop-a-pin-new-game",
+            "geopin-new-photo-every-guess",
             "drop-a-pin-points-mode"
           ]
         },
@@ -4048,6 +4049,23 @@
             "status": "checked",
             "on": "2026-12-25",
             "how": "200 random shots compared with the real table physics in an automatic test, and the table looked at in a browser at phone size. Not tried with a finger on a real phone."
+          }
+        },
+        {
+          "id": "geopin-new-photo-every-guess",
+          "title": "Drop a Pin: a new picture for every guess, none repeated",
+          "steps": [
+            "Open Drop a Pin and guess wrong. The map shows where the picture was taken, then a new picture from another place comes up.",
+            "Your opponent's guess uses a new picture too.",
+            "Play several squares: no picture comes back.",
+            "Land within 500 miles of a picture's place to win the square.",
+            "In the iOS app, pictures load quickly. In Airplane Mode the game still works, with the pictures inside the app."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-25",
+            "how": "Automatic tests of the rules, the no-repeat list (on the phone and on a test server with two players), the picture library and the credits; the walkthrough filmed again; played in a browser at 360 and 390 px, a picture that fails to load included. The new pictures were each looked at as thumbnails. Not tried on a real iPhone."
           }
         }
       ]

@@ -125,6 +125,7 @@ function clipsJson() {
   const { CLIP_CUES } = require('../src/ui/clipcues.js'), { CLIP_TEXT } = require('../src/ui/cliptext.js');
   return { games: Object.fromEntries(Object.keys(CLIP_CUES).map(t => [t, { ...CLIP_CUES[t], text: CLIP_TEXT[t] }])) };
 }
+const { PHOTO_APP } = require('../src/games/geopin/photos.js');
 function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scripts/build-app.js: no web-only pages)
   const OUT = out || OUT_SITE;
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -141,7 +142,7 @@ function build(env, sha, out, opts) {   // (opts.app: the iOS app's build, scrip
   if (!process.env.TTC_NO_BUNDLE) bundle(OUT);                   // (TTC_NO_BUNDLE=1: the modules as they are, to measure against) the page's modules and stylesheets bundled, minified and hashed (December 2026: the first load)
   fs.cpSync(path.join(ROOT, 'assets', 'share'), path.join(OUT, 'assets', 'share'), { recursive: true });
   fs.cpSync(path.join(ROOT, 'assets', 'clips'), path.join(OUT, 'assets', 'clips'), { recursive: true });   // the "?" cards' walkthroughs (ui/clips.js): in the app's build too, so they play with no connection
-  fs.cpSync(path.join(ROOT, 'assets', 'geopin'), path.join(OUT, 'assets', 'geopin'), { recursive: true });   // Drop a Pin's photos (src/games/geopin/photos.js), in the app's build too
+  fs.cpSync(path.join(ROOT, 'assets', 'geopin'), path.join(OUT, 'assets', 'geopin'), { recursive: true, filter: f => !(opts && opts.app) || !/\.webp$/.test(f) || parseInt(path.basename(f), 10) <= PHOTO_APP });   // Drop a Pin's photos (src/games/geopin/photos.js); in the app's build the first PHOTO_APP alone, so it stays small (it fetches the rest)
   if (!(opts && opts.app)) fs.writeFileSync(path.join(OUT, 'assets', 'clips', 'clips.json'), JSON.stringify(clipsJson()));   // (their list, by which the app finds the site's newer ones: src/ui/clipdata.js)
   const rhythm = path.join(ROOT, 'assets', 'rhythm');            // Rhythm Tap's music (scripts/rhythm-chart.js): the audio files alone
   if (fs.existsSync(rhythm)) for (const f of fs.readdirSync(rhythm).filter(f => /\.(mp3|wav|m4a|aac|ogg|oga|flac)$/i.test(f))) { fs.mkdirSync(path.join(OUT, 'assets', 'rhythm'), { recursive: true }); fs.copyFileSync(path.join(rhythm, f), path.join(OUT, 'assets', 'rhythm', f)); }

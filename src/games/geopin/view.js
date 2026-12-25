@@ -2,33 +2,38 @@
 // The photo at the top (a tap opens it over the whole game, where a drag looks along it; a tap closes it), the world
 // map under it on a canvas (ui/stage.js), the reserved result line, and Guess. The map: a drag moves it once it is
 // zoomed, two fingers (or +, − and the wheel) zoom about where they are, a tap stands this phone's draft pin there and
-// a drag that starts on that pin moves it. Only Guess sends it. Every pin dropped stays, in its player's color with
-// how far off it was said to be.
-// A guess plays from its flash for everyone (rules.js GPT): the pin falls, its miles pop out, and where the place is no
-// longer a secret (a find, a draw, a points turn) a line runs to the flag there with the place's name. The map eases
-// back to the whole world for someone else's pin and for the flag. No word of the place is on the page before that.
+// a drag that starts on that pin moves it. Only Guess sends it. 
+// A guess plays from its flash for everyone (rules.js GPT): the pin falls, its miles pop out, then a line runs to the
+// flag where the photo was taken, with the place's name. The map eases back to the whole world for someone else's pin and
+// for the flag. No word of the place is on the page before that. Then the next photo comes up on a clean map: every guess
+// has its own. The photo on show is noted on this phone as seen (ui/words.js), whoever's turn it is, and the next one is
+// fetched while the guess before it plays; one that would not load says so, and a tap asks again.
 import { LICENCES, PHOTO_BY, photoLink } from './credits.js';
 import { MINI_LAND, mapRings } from './map.js';
-import { EARTH, GPT, gpLeft, gpPhoto, gpPlace, gpRadius, gpShown } from './rules.js';
+import { EARTH, GPT, PINS, gpLeft, gpPlace, gpRadius, gpUsed } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { durRate } from '../../core/timer.js';
 import { tune } from '../../core/tune.js';
 import { attemptMove } from '../../net/moves.js';
-import { haptic } from '../../net/platform.js';
+import { NATIVE, haptic, siteUrl } from '../../net/platform.js';
 import { blocked } from '../../net/room.js';
 import { NT, REDUCED, app, state } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
 import { runColors } from '../../ui/runner.js';
+import { render } from '../../ui/render.js';
 import { stage } from '../../ui/stage.js';
 import { markSvgG, thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
+import { PHOTO_APP } from './photos.js';
+import { notePhoto } from '../../ui/words.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its pin: drawn from the flash, never pressed in
 export const GPNV = { zoom: 12, tap: 8, grab: 26, ease: 420, step: 2 };   // the closest zoom; a press that moves less than `tap` px is a tap; how near the draft pin a drag takes it; the map's own moves (ms); a press on +
-export const photoFile = i => `assets/geopin/${String(i + 1).padStart(3, '0')}.webp`;
+// (the iOS app has the first PHOTO_APP inside it, so it plays with no connection; the rest are the site's)
+export const photoFile = i => `${NATIVE && i >= PHOTO_APP ? siteUrl() : ''}assets/geopin/${String(i + 1).padStart(3, '0')}.webp`;
 
 // ---- the projection (Miller's, 360 wide; the top edge at 78 north, the bottom at 57 south) ----
 const rad = Math.PI / 180, TOP = 78, FOOT = -57, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -44,7 +49,7 @@ const words = l => (l.hit ? 'Found it!' : l.pts != null ? `+${l.pts} · ${milesT
 // ---- this phone's hand: the map's camera, the draft pin, the photo opened ----
 let cam = { k: 1, x: 180, y: MAPH / 2 }, move = null, src = null, draft = null, big = null, hooked = false, looked = false;   // move: the camera on its way { from, to, t0 }; looked: the last press on the open photo was a drag along it, so its click does not close it
 const held = new Map(); let hand = null;                          // the fingers down on the map; what they are doing
-const keyOf = (mini, turn) => [state.zoom, state.stats && state.stats.id, state.online && state.online.game, state.moves, turn, gpRadius(mini) ? mini.guesses.length : mini.n[turn]].join(':');
+const keyOf = (mini, turn) => [state.zoom, state.stats && state.stats.id, state.online && state.online.game, state.moves, turn, mini.ph].join(':');
 const live = () => !!(src && src.mine && state.screen === 'mini' && !state.flash && !state.done && !blocked());
 const mapEl = () => (app && app.querySelector ? app.querySelector('canvas.gpncv') : null);
 const base = (W, H) => Math.min(W / 360, H / MAPH);
@@ -117,15 +122,22 @@ function hook() {
   };
   window.addEventListener('pointerup', e => up(e, false));
   window.addEventListener('pointercancel', e => up(e, true));
+  app.addEventListener('error', e => {                           // (an image's error does not bubble: heard on the way down)
+    if (!src || !e.target.closest || !e.target.closest('.gpnphoto') || lost === src.photo) return;
+    lost = src.photo; render();
+  }, true);
   app.addEventListener('wheel', e => {
     if (state.screen !== 'mini' || !(e.target.closest && e.target.closest('canvas.gpncv'))) return;
     const r = box(); if (!r) return;
     e.preventDefault(); move = null; cam = zoomAt(cam.k * Math.exp(-e.deltaY / 300), r, ...at(e, r)); zoomed(); go();
   }, { passive: false });
 }
+// The next photo, fetched while the guess before it is still on show; and one that would not load.
+let next = null, lost = null, tries = 0;
+function ahead(ph) { if (next === ph || typeof Image !== 'function') return; next = ph; new Image().src = photoFile(ph); }
 function shut() { big = null; const el = app.querySelector('.gpnbig'); if (el) el.hidden = true; }
 export const actions = {
-  'gpn-photo'() { big = { key: src && src.photo, at: 50 }; const el = app.querySelector('.gpnbig'); if (el) { el.querySelector('.gpnpan').style.setProperty('--at', '50%'); el.hidden = false; SND.play('open'); } },
+  'gpn-photo'() { if (src && lost === src.photo) { lost = null; tries++; render(); return; } big = { key: src && src.photo, at: 50 }; const el = app.querySelector('.gpnbig'); if (el) { el.querySelector('.gpnpan').style.setProperty('--at', '50%'); el.hidden = false; SND.play('open'); } },
   'gpn-shut'(el) { if (looked && el && el.classList && el.classList.contains('gpnpan')) { looked = false; return; } shut(); SND.play('close'); },
   'gpn-in'() { const r = box(); if (r) { const q = draft && src && draft.key === src.key ? { x: draft.lon + 180, y: mapY(draft.lat) } : (move ? move.to : cam); glide({ k: (move ? move.to.k : cam.k) * GPNV.step, x: q.x, y: q.y }, r); } },
   'gpn-out'() { const q = move ? move.to : cam; glide({ k: q.k / GPNV.step, x: q.x, y: q.y }); },
@@ -177,7 +189,7 @@ const go = stage('canvas.gpncv', (c, W, H, now) => {
   if (!src) return false;
   const P = runColors(), { mini, l, a } = src, at = a ? fxAt('move', a) : null, t = !a || at == null || REDUCED ? Infinity : (now - at) * durRate('move', 'geopin');
   let more = !!a && t < GPT.flag + 700;
-  if (a && src.home !== a && (!src.own || (gpShown(l) && t >= GPT.say))) { src.home = a; move = REDUCED ? null : { from: { ...cam }, to: { k: 1, x: 180, y: MAPH / 2 }, t0: now }; if (REDUCED) cam = { k: 1, x: 180, y: MAPH / 2 }; }
+  if (a && src.home !== a && (!src.own || t >= GPT.say)) { src.home = a; move = REDUCED ? null : { from: { ...cam }, to: { k: 1, x: 180, y: MAPH / 2 }, t0: now }; if (REDUCED) cam = { k: 1, x: 180, y: MAPH / 2 }; }
   if (move) { const u = out((now - move.t0) / GPNV.ease), f = move.from, g = move.to; cam = { k: f.k * Math.pow(g.k / f.k, u), x: f.x + (g.x - f.x) * u, y: f.y + (g.y - f.y) * u }; if (u >= 1) move = null; else more = true; zoomed(); }
   cam = fit(cam, W, H);
   const s = base(W, H) * cam.k, X = lo => (lo + 180 - cam.x) * s + W / 2, Y = la => (mapY(la) - cam.y) * s + H / 2;
@@ -188,7 +200,7 @@ const go = stage('canvas.gpncv', (c, W, H, now) => {
   c.stroke();
   const path = landPath(); c.lineJoin = 'round'; c.fillStyle = P.paper; c.strokeStyle = P.ink; c.lineWidth = Math.min(2.2, 1 + cam.k * 0.12) / s; c.stroke(path); c.fill(path, 'evenodd'); c.globalAlpha = 0.4; c.lineWidth = 0.8 / s; c.stroke(path);
   c.restore();
-  const taken = [[0, H - 44, 86, 44]], place = src.shown ? gpPlace(src.ph) : null, all = gpRadius(mini) ? mini.guesses : l ? [l] : [], n = all.length - 1;   // (taken: where no sign goes: the zoom buttons, the pins, the signs before)
+  const taken = [[0, H - 44, 86, 44]], place = src.shown ? gpPlace(src.ph) : null, all = l ? [l] : [], n = all.length - 1;   // (taken: where no sign goes: the zoom buttons, the pins, the signs before)
   if (place && t >= GPT.flag - 200) {
     const u = out((t - GPT.flag + 200) / 500), fx = X(place.lon), fy = Y(place.lat);
     if (gpRadius(mini)) {                                          // the ring that wins, as it lies on this map
@@ -205,7 +217,7 @@ const go = stage('canvas.gpncv', (c, W, H, now) => {
     taken.push([X(g.lon) - r, Y(g.lat) - r * 3, 2 * r, r * 3]);
   });
   if (place) { const x = X(place.lon), y = Y(place.lat); flag(c, x, y, back((t - GPT.flag) / 320) * (t > GPT.flag ? 1 : 0), P, l && Math.abs(X(l.lon) - x) < 24 && X(l.lon) >= x ? -1 : 1); label(c, place.name, x, y, out((t - GPT.flag - 120) / 250), P, P.green, taken, W, H, true); }
-  for (let i = n; i >= 0; i--) { const g = all[i], fresh = i === n && !!l; if (place && cam.k < 3 && !fresh) continue; label(c, milesText(g.mi), X(g.lon), Y(g.lat), fresh ? back((t - GPT.say) / 260) * (t > GPT.say ? 1 : 0) : 1, P, P.paper, taken, W, H, fresh); }
+  if (l) label(c, milesText(l.mi), X(l.lon), Y(l.lat), back((t - GPT.say) / 260) * (t > GPT.say ? 1 : 0), P, P.paper, taken, W, H, true);
   if (draft && src.mine && draft.key === src.key) { pin(c, X(draft.lon), Y(draft.lat), 12, src.turn, P); }
   return more;
 });
@@ -214,36 +226,34 @@ const go = stage('canvas.gpncv', (c, W, H, now) => {
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   hook();
   const c = tune(mini), s = a && a.gp ? a.gp : null, l = s || ((view || d) && mini.last ? mini.last : null), by = l ? l.by : turn, o = { view, locked, turn }, radius = gpRadius(mini);
-  const mine = !view && !locked && !s && !d, ph = l ? l.ph : gpPhoto(mini, turn), key = keyOf(mini, turn), shown = gpShown(l), old = src;
+  const mine = !view && !locked && !s && !d, ph = l ? l.ph : mini.ph, key = keyOf(mini, turn), shown = !!l, old = src;
   if (draft && draft.key !== key) draft = null;
   if (big && big.key !== ph) big = null;
-  const spot = [state.zoom, state.stats && state.stats.id, state.online && state.online.game, radius ? mini.ph : mini.seed].join(':');
+  const spot = [state.zoom, state.stats && state.stats.id, state.online && state.online.game, mini.used[mini.used.length - 1]].join(':');
   if (!old || old.spot !== spot) { cam = { k: 1, x: 180, y: MAPH / 2 }; move = null; held.clear(); hand = null; }   // another square: the whole world again
   src = { mini, l, a: s ? a : null, own: !!s && ownMove(a), shown, ph, photo: ph, mine, turn, key, spot, home: old && s ? old.home : null };
+  if (!view && !d) { if (!l) notePhoto(ph); else if (s && !l.hit) ahead(mini.ph); }
   go();
   const tally = p => {
     if (!radius) return ptsTally(p, o, c.target, mini.score[p], s && a.by === p ? s.from : null, GPT.say);
-    const n = gpLeft(mini, p), used = mini.guesses.filter(q => q.by === p).length;
+    const n = gpLeft(mini, p), used = gpUsed(mini, p);
     return arcTally(p, o, `<span class="gpnleft"><b>${n === Infinity ? used : n}</b> ${n === Infinity ? (used === 1 ? 'guess' : 'guesses') : 'left'}</span>`);
   };
-  const cls = `gpnline ${l && (l.hit || (l.pts != null && l.mi <= 1000)) ? 'ok' : 'no'}`, mineAll = radius && l && !l.hit && !(a && a.note === 'out') ? mini.guesses.filter(q => q.by === l.by) : [],
-    prev = mineAll.length ? mineAll[mineAll.length - (mineAll[mineAll.length - 1].lat === l.lat && mineAll[mineAll.length - 1].lon === l.lon ? 2 : 1)] : null,   // (this player's guess before this one)
-    text = l ? words(l) + (prev && prev.mi !== l.mi ? (l.mi < prev.mi ? ' · closer!' : ' · farther') : '') : '';
-  const line = l ? `<p ${s ? lateAt(cls, GPT.say) : `class="${cls}"`} role="status">${text}${s && !gpShown(s) && a.note === 'out' ? '<small>No guesses left</small>' : ''}</p>` : '<p class="gpnline"></p>';
-  const pins = radius ? mini.guesses.map(q => `${NT(q.by)}, ${milesText(q.mi)} miles away`).join('; ') : '';
-  const who = PHOTO_BY[ph], file = photoFile(ph);
+  const cls = `gpnline ${l && (l.hit || (l.pts != null && l.mi <= 1000)) ? 'ok' : 'no'}`, text = l ? words(l) : '';
+  const line = l ? `<p ${s ? lateAt(cls, GPT.say) : `class="${cls}"`} role="status">${text}${s && a.note === 'out' ? '<small>No guesses left</small>' : ''}</p>` : '<p class="gpnline"></p>';
+  const who = PHOTO_BY[ph], file = photoFile(ph) + (tries ? '?r=' + tries : '');
   return `<div class="g-gpn pc-${by}"><div class="ctals">${tally('X')}${tally('O')}</div>
-    <button class="gpnphoto" data-act="gpn-photo" aria-label="The photo: see it bigger"><img src="${file}" alt="A street photo from somewhere in the world" draggable="false"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
-    <div class="gpnmap"><canvas class="gpncv" role="img" aria-label="The world map.${pins ? ` Pins: ${pins}.` : ''}${shown ? ` The place: ${gpPlace(ph).name.replace(/"/g, '')}.` : ''}"></canvas><span class="gpnzs"><button class="gpnz in" data-act="gpn-in" aria-label="Zoom the map in">+</button><button class="gpnz out" data-act="gpn-out" aria-label="Zoom the map out"${cam.k <= 1.01 ? ' disabled' : ''}>−</button></span></div>${line}
+    <button class="gpnphoto" data-act="gpn-photo" aria-label="${lost === ph ? 'The photo did not load: try again' : 'The photo: see it bigger'}"><img src="${file}" alt="A street photo from somewhere in the world" draggable="false">${lost === ph ? '<b class="gpnlost">The photo didn\'t load.<br>Tap to try again.</b>' : ''}<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+    <div class="gpnmap"><canvas class="gpncv" role="img" aria-label="The world map.${shown ? ` The place: ${gpPlace(ph).name.replace(/"/g, '')}.` : ''}"></canvas><span class="gpnzs"><button class="gpnz in" data-act="gpn-in" aria-label="Zoom the map in">+</button><button class="gpnz out" data-act="gpn-out" aria-label="Zoom the map out"${cam.k <= 1.01 ? ' disabled' : ''}>−</button></span></div>${line}
     ${view ? '' : `<button class="primary gpngo" data-act="gpn-go"${mine && draft ? '' : ' disabled'}>Guess</button>`}
     <div class="gpnbig"${big ? '' : ' hidden'}><div class="gpnpan" data-act="gpn-shut" style="--at:${big ? big.at : 50}%;background-image:url(${file})" role="img" aria-label="The photo, large"></div><button class="gpnx" data-act="gpn-shut" aria-label="Close the photo">×</button><p>Photo: <a href="${photoLink(ph)}" target="_blank" rel="noopener noreferrer">${who[0].replace(/[<>&"]/g, '')}</a>, Panoramax · <a href="${LICENCES[who[1]][1]}" target="_blank" rel="noopener noreferrer">${LICENCES[who[1]][0]}</a></p></div></div>`;
 }
 // The miniature: the world with everyone's pins on it, over how near each player has come (or their points).
 export function miniature(mini) {
-  const radius = gpRadius(mini), c = tune(mini), pins = radius ? mini.guesses.slice(-8) : mini.last ? [mini.last] : [];
-  const near = p => { const q = radius ? mini.guesses.filter(g => g.by === p).map(g => g.mi) : []; return q.length ? Math.max(4, 100 - Math.min(...q) / 80) : 0; };
-  const art = `<svg class="tgpn" viewBox="0 0 360 ${MAPH.toFixed(0)}" aria-hidden="true"><rect class="tgsea" width="360" height="${MAPH.toFixed(0)}" rx="14"/><path class="tgland" d="${MINI_LAND}"/>${pins.map(g => `<g class="tgpin ${g.by}" transform="translate(${clamp(g.lon + 180, 24, 336).toFixed(0)} ${clamp(mapY(g.lat), 24, MAPH - 24).toFixed(0)})"><circle r="21"/>${markSvgG(g.by, 9.5)}</g>`).join('')}</svg>`;
-  return thumbArt(art, radius ? barRows({ X: near('X'), O: near('O') }, 100) : barRows(mini.score, c.target), 'tgpnw col', radius ? `Drop a Pin: ${mini.guesses.length} pins on the map` : `Drop a Pin: X ${mini.score.X}, O ${mini.score.O} of ${c.target} points`);
+  const radius = gpRadius(mini), c = tune(mini), pins = mini.guesses.slice(-PINS);
+  const near = p => { const q = mini.guesses.filter(g => g.by === p).map(g => g.mi); return q.length ? Math.max(4, 100 - Math.min(...q) / 80) : 0; };
+  const art = `<svg class="tgpn" viewBox="0 0 360 ${MAPH.toFixed(0)}" aria-hidden="true"><rect class="tgsea" width="360" height="${MAPH.toFixed(0)}" rx="14"/><path class="tgland" d="${MINI_LAND}"/>${pins.slice(-8).map(g => `<g class="tgpin ${g.by}" transform="translate(${clamp(g.lon + 180, 24, 336).toFixed(0)} ${clamp(mapY(g.lat), 24, MAPH - 24).toFixed(0)})"><circle r="21"/>${markSvgG(g.by, 9.5)}</g>`).join('')}</svg>`;
+  return thumbArt(art, radius ? barRows({ X: near('X'), O: near('O') }, 100) : barRows(mini.score, c.target), 'tgpnw col', radius ? `Drop a Pin: ${gpUsed(mini, 'X') + gpUsed(mini, 'O')} guesses so far` : `Drop a Pin: X ${mini.score.X}, O ${mini.score.O} of ${c.target} points`);
 }
 export function moveText(f, who) { const l = f.gp; return !l ? `${who} dropped a pin` : l.hit ? `${who} found it: ${gpPlace(l.ph).name}` : `${who} guessed: ${milesText(l.mi)} miles away${l.pts != null ? `, +${l.pts}` : ''}`; }
 // The pin's knock, then how it did: the nearer, the higher the note; a ding for a good score, a find's sparkle.
@@ -252,6 +262,5 @@ export function sounds(f, add) {
   add('gpnDrop', GPT.drop);
   if (l.hit) { add('ding', GPT.say); add('sparkle', GPT.flag); return; }
   if (l.pts != null) { add(l.mi <= 600 ? 'ding' : 'gpnFar', GPT.say, l.mi <= 600 ? 1 : 1.35 - Math.min(0.6, l.mi / 12000)); add('gpnPin', GPT.flag); return; }
-  add('gpnFar', GPT.say, 1.4 - Math.min(0.7, l.mi / 10000));
-  if (l.tie) add('gpnPin', GPT.flag);
+  add('gpnFar', GPT.say, 1.4 - Math.min(0.7, l.mi / 10000)); add('gpnPin', GPT.flag);
 }

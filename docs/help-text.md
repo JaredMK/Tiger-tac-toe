@@ -381,9 +381,9 @@ Walkthrough 3: Get out of the bottom floor first to win.
 Category: More brain
 Play: Look at the street photo and drop a pin on the map where you think it was taken. Tap the photo to see it bigger, pinch the map to zoom.{playText}
 Win: {winText}
-Lineup card: A street photo from somewhere on Earth. Drop a pin on the map and land close enough to win.
-Walkthrough 1: Look at the photo. Where was it taken?
-Walkthrough 2: Tap the map to drop your pin, then tap Guess.
+Lineup card: A new street photo every guess. Drop a pin where you think it was taken. Land close enough to win.
+Walkthrough 1: Tap the map where you think the photo was taken. Tap Guess.
+Walkthrough 2: See where it was. Every guess gets a new photo.
 Walkthrough 3: Get close enough first to win.
 
 ## Echo [echo]

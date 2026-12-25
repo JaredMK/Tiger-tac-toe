@@ -1,6 +1,7 @@
 // The "?" explainer pop-up and How to Play (each game's meta.js: explainer).
 import { parkLocal, unparkLocal } from '../net/tracking.js';
 import { dealable, dealOpts, startPractice } from '../core/match.js';
+import { deviceWords } from './words.js';
 import { isRace, raceDealt } from '../core/race.js';
 import { shipWords } from '../games/bs/meta.js';
 import { other } from '../core/util.js';
@@ -185,6 +186,7 @@ function startPracticeMatch(t, from, newsOrigin) {
   closeExplain(true);
   closeIntro();
   const parked = parkLocal() || !!state.practice?.parked;
+  state.skip = deviceWords();                                    // (its words and photos: none dealt lately, ui/words.js)
   const human = startPractice(state, RNG, t, practiceName());
   if (!human) return false;
   if (parked) state.practice.parked = true;

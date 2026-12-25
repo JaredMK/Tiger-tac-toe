@@ -5,6 +5,7 @@ import { BS } from '../games/bs/rules.js';
 import { sniffUpgrade } from '../games/sniff/rules.js';
 import { BULL_DEFAULTS } from '../games/bullseye/meta.js';
 import { BULLS, bullUp } from '../games/bullseye/rules.js';
+import { gpUp } from '../games/geopin/rules.js';
 import { C4 } from '../games/c4/rules.js';
 import { hpMoves } from '../games/hexapawn/rules.js';
 import { PLINKO_DEFAULTS } from '../games/plinko/meta.js';
@@ -77,6 +78,7 @@ export function upgradeMini(mini) {
     if (Number.isInteger(mini.last)) mini.last = at(mini.last);
     if (Array.isArray(mini.winCells)) mini.winCells = mini.winCells.map(at);
   }
+  if (mini && mini.type === 'geopin' && mini.v !== 2) gpUp(mini);   // Drop a Pin from one photo a square: a new one every guess from here (rules.js gpUp)
   if (mini && mini.type === 'bs' && !Array.isArray(mini.hits)) mini.hits = [];   // an empty list does not survive the database
   return mini;
 }
