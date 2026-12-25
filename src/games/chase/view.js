@@ -3,7 +3,7 @@
 // round, both players as runners on it (a disc with their drawn mark on running legs), the deck in the middle. Beside
 // it each player's five cards (X's on the left, O's on the right) with what the card does for them next and a pip a
 // time played, so nothing has to be remembered. Under it the reserved result line and the pair: Draw over two empty
-// slots, then two cards, each with its three values and the one it would give now lit; the space each would land on is
+// slots, then two cards, each with its three values, labelled 1st, 2nd and 3rd for the play they belong to, the one it would give now lit and the ones used up struck out; the space each would land on is
 // ringed in the card's color.
 // A move plays from its flash alone (`flash.chs`, rules.js CHT, on the game as --go, --land, --run, --hops): a draw
 // flies the two cards from the deck (ui/cardfly.js); a play lifts the card, hops its runner a space at a time, then the
@@ -21,6 +21,7 @@ export function heldSub(mini, turn, f) { return f ? '' : isYou(turn) ? `<b class
 
 const R = 98, f1 = v => Number(v.toFixed(1));
 const num = v => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0'), say = x => (x.win ? 'WIN' : num(x.v));
+const TIMES = ['1st', '2nd', '3rd'];   // which play of the card each of its numbers is for
 const aria = x => (x.win ? 'win' : x.v < 0 ? `${-x.v} back` : `${x.v}`);
 // Each card's picture (24 by 24, ink on the card's color): a whistle, a slingshot, a cage, a shoe, a bolt.
 const PIC = [
@@ -76,7 +77,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const marks = pick ? mini.offer.map(k => ({ k, ...chaseMove(c, gap, mini.n[by][k], k) })).filter(x => x.end !== 'trap').map(x => ({ k: x.k, at: ((mini.pos[by] + x.v) % n + n) % n })) : [];
   const card = (k, i) => {
     const q = CHASE_CARDS[k], at = cnt(k), x = chaseNext(c, at, k), mine = play ? play.m === i : false;
-    const vals = [0, 1, 2].map(j => `<i class="${(j === at ? 'now' : '') + (chaseNext(c, j, k).win ? ' w' : '')}">${say(chaseNext(c, j, k))}</i>`).join('');
+    const vals = [0, 1, 2].map(j => `<i class="${(j === at ? 'now' : j < at ? 'used' : '') + (chaseNext(c, j, k).win ? ' w' : '')}"><small>${TIMES[j]}</small><b>${say(chaseNext(c, j, k))}</b></i>`).join('');   // each number under the play it belongs to (Jared, 25 December 2026); the ones already used struck out
     const fly = s && s.draw ? cfFrom('chsdeck', i * CHT.deal, { wait: true, d: CHT.fly }) : '';
     return `<button class="chscard k${k}${play ? (mine ? ' pick' : ' chsoff') : ''}" data-act="move" ${mv(i)}${locked || view || !pick ? ' disabled' : ''}${fly} aria-label="${q.name}: ${aria(x)} now. 1st, 2nd and 3rd time: ${[0, 1, 2].map(j => aria(chaseNext(c, j, k))).join(', ')}"><span class="chscn">${pic(k)}<b>${q.name}</b></span><span class="chsvals">${vals}</span></button>`;
   };

@@ -364,7 +364,8 @@
             "circle-chase-new-game",
             "chase-around-rename",
             "chase-around-rebalance",
-            "chase-around-one-deck"
+            "chase-around-one-deck",
+            "chase-around-card-labels"
           ]
         },
         {
@@ -1489,6 +1490,17 @@
             "status": "partial",
             "on": "2026-12-25",
             "how": "Rules and unit tests, 4,000 simulated squares per level (turn length, first mover, which card ends a square), the computer's levels. Not played by a person; the feel is Jared's to judge."
+          }
+        },
+        {
+          "id": "chase-around-card-labels",
+          "title": "Chase Around: each card says which play its numbers are for",
+          "steps": "Play a square of Chase Around. On each of the two cards you draw, the three numbers sit under 1st, 2nd and 3rd. The one you would get now is in the white box, and the ones you already used are crossed out. Check it is easy to read on the iPhone.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-25",
+            "how": "View test and stills from the re-filmed walkthrough at 360 px wide. Not judged by a person on a phone."
           }
         },
         {

@@ -8562,7 +8562,8 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .chscard:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
 .chscard:disabled { opacity: 1; }
 .chscn { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; } .chscn b { font: 400 21px/1.1 var(--font-display); white-space: nowrap; } .chscn .chspic { width: 34px; height: 34px; flex: none; }
-.chsvals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .chsvals i { font: 400 18px/40px var(--font-display); font-style: normal; text-align: center; border: 2px solid transparent; border-radius: 8px; white-space: nowrap; } .chsvals i.now { background: #fff; border-color: var(--ink); font-size: 25px; } .chsvals i:not(.now) { opacity: .62; }
+.chsvals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .chsvals i { display: flex; flex-direction: column; align-items: center; font: 400 18px/24px var(--font-display); font-style: normal; text-align: center; border: 2px solid transparent; border-radius: 8px; white-space: nowrap; } .chsvals i.now { background: #fff; border-color: var(--ink); font-size: 24px; } .chsvals i:not(.now) > b { opacity: .62; }
+.chsvals small { font: 700 14px/15px var(--font-text); } .chsvals b { font-weight: 400; } .chsvals i.used > b { opacity: .45; text-decoration: line-through; text-decoration-thickness: 2px; } .chsvals i.used > small { opacity: .55; }
 .chsdraw { position: absolute; left: 50%; top: 50%; translate: -50% calc(-50% - 2px); width: min(210px, 64%); height: 60px; margin: 0; }
 .chscard.chsoff { opacity: .4; box-shadow: none; } .chscard.pick { box-shadow: 0 8px 0 var(--ink); transform: translateY(-3px); }
 /* a play (only while its flash is on the square) */
@@ -8583,7 +8584,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .chswho { display: none; } .chsnx.w { font-size: 14px; } .chsvals i.w, .chsvals i.now.w { font-size: 18px; }
 @media (min-height: 760px) { .chsscene { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; } .chsbook { flex-direction: row; align-items: center; } .chsrow { flex: 1 1 0; height: 46px; min-width: 0; } .chswho { display: block; flex: none; width: 24px; height: 24px; } }
 @media (prefers-reduced-motion: reduce) { .g-chs *, .g-chs.play * { animation: none !important; } }
-@media (max-height: 700px) { .g-chs { gap: 6px; } .chshand { height: 108px; } .chsvals i { line-height: 34px; } .chscn .chspic { width: 28px; height: 28px; } }
+@media (max-height: 700px) { .g-chs { gap: 6px; } .chshand { height: 108px; } .chsvals i { line-height: 19px; } .chsvals i.now { font-size: 21px; } .chscn .chspic { width: 28px; height: 28px; } }
 .tart.tchsw { justify-content: center; } .tchsw .tpic { width: min(66cqw, 60cqh); } .tchsw .tpip { display: none; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
 
 /* [pizza] Pizza Chef (src/games/pizza/view.js): the tallies, the table (a canvas, the room left), one row for the order (a dot a cut) and then the result's words, the button, the scoring key. */

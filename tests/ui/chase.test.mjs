@@ -33,7 +33,7 @@ test('chase view: Draw first; then the pair, each card with its three numbers an
   match(); let h = renderMini(state.squares[4]); assert.match(h, /chsdraw/); assert.equal((h.match(/<button class="chscard/g) || []).length, 0); assert.equal((h.match(/class="chspad"/g) || []).length, 14);
   match({ offer: [1, 2], n: { X: [0, 2, 1, 0, 0], O: [0, 0, 0, 0, 0] } }); h = renderMini(state.squares[4]);
   const cards = h.match(/<button class="chscard[\s\S]*?<\/button>/g); assert.equal(cards.length, 2); assert.ok(cards.every(c => !/ disabled/.test(c)));
-  assert.match(cards[0], /Slingshot[\s\S]*class="now">\+9</); assert.match(cards[1], /Trap[\s\S]*class="now">0<[\s\S]*class=" w">WIN</);
+  assert.match(cards[0], /Slingshot[\s\S]*class="used"><small>1st<\/small><b>−1<[\s\S]*class="now"><small>3rd<\/small><b>\+9</); assert.match(cards[1], /Trap[\s\S]*class="now"><small>2nd<\/small><b>0<[\s\S]*class=" w"><small>3rd<\/small><b>WIN</);   // each number under the play it is for
   assert.match(h, /chspad to k1/, 'where a card would take this player is marked');
 });
 test('chase view: a play runs from the move\'s flash; a catch, the trap and a stumble', () => {
