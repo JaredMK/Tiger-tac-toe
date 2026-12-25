@@ -6,8 +6,8 @@ export const minVersion = '1.44.0';   // the oldest client version that has this
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const superChaos = false;   // (a mix a turn, each their own colors: Classic only)
-export const explainer = { name: 'Paint Mix', play: 'Match your color. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The nearer your mix, the more you score: a {band1}% match or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.', win: 'First to {target} points.{evenText}' };
-export const explainVars = v => ({ evenText: v.even !== 'off' ? ' If the first player gets there first, the other player gets one mix to answer: more points wins, then the nearer match.' : '' });
+export const explainer = { name: 'Paint Mix', play: 'Match your color. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The closer your mix, the more you score: a {band1}% match or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.', win: 'First to {target} points.{evenText}' };
+export const explainVars = v => ({ evenText: v.even !== 'off' ? ' If the first player gets there first, the other player gets one mix to answer: more points wins, then the closer match.' : '' });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M12 3c1.600 2.200 2.400 3.600 2.400 4.800a2.400 2.400 0 0 1-4.800 0C9.600 6.600 10.400 5.200 12 3z" fill="currentColor"/></svg>';
 // The computer's levels (core/tune.js levelTune): its level is how many of the possible mixes it weighs (below), so no
 // mistake settings; only the thinking time.
@@ -32,6 +32,6 @@ export const TUNE = [
   { k: 'aiSeeHard', label: 'Its eye for color: the share of all possible mixes it weighs (%; 100: always the best mix)', def: 7, min: 1, max: 100, step: 1, group: 'Computer: Hard' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/paintmix): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Squirt red, yellow, blue, black and white into the bowl to match your color. The nearer your mix, the more you score.';
+export const lineupBlurb = 'Squirt red, yellow, blue, black and white into the bowl to match your color. The closer your mix, the more you score.';
 export const luckSkill = 5;
 export const format = 'race';

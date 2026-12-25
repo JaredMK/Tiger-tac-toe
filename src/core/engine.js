@@ -92,7 +92,7 @@ export { findRun, WINDOWS, windowsOf, lineNeeds, threatScore, pickValued } from 
 export { PHYS_TYPES, PHYSICS, setPhysics, physicsReady, physShot, wrapAim, aimTo, physRun, physLast, physScore, physCandidates, physAi, physRandom, physNeeds } from '../games/shared/physics.js';
 export { raceNeeds, PLACE_MS, randomEmpty } from '../games/shared/placement.js';
 export { RUN_TYPES, RUN_DEFAULTS, RUN_LIMITS, RUN_EXTRA, RUN, RUNT, RUN_CFG, runNorm, setRunConfig, runConfig, runSpeed, runSecs, runAfter, runGrace, runCave, caveHeight, caveWalls, runWalls, weightedPick, runCourse, runCheck, runAuto, normCdf, runAiMean, runAi, runPilot, runNeeds, runLog, runStart, runStepOf, runJump, runRelease, runLane, runLaneX, runInput, runLogOf, runUnlog, runReplayer, runReplayTo, runReplay, overlap, runHit, runStep, runTick, runResult } from '../games/shared/runner.js';
-export { SHELF, SHELFT, shelfOn, shelfAt, shelfNeed, shelfOpen, shelfCfg, shelfTimes } from '../games/shelves/rules.js';
+export { SHELF, SHELFT, shelfOn, shelfAt, shelfMaj, shelfNeed, shelfOpen, shelfCfg, shelfTimes } from '../games/shelves/rules.js';
 export { HOP_DEFAULTS } from '../games/skyhop/meta.js';
 export { HOP_LIMITS, HOP_KIT, setHopConfig, hopConfig, hopPeak, hopCourse, hopPx, hopStart, hopCam, hopStep, hopResult, hopPlan, hopAi } from '../games/skyhop/rules.js';
 export { SNAKE, snakeAi, snakeHand, snakeRunMs, snakeCheck, snakeMaxTicks } from '../games/snake/rules.js';

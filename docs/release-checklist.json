@@ -557,7 +557,10 @@
             "shelves-wheel",
             "cup-pong-exact-landing",
             "roadhop-tap-swipe",
-            "districts-retired"
+            "districts-retired",
+            "plain-language-sweep",
+            "shelves-spinner-win-at-three",
+            "cup-pong-dots-fill"
           ]
         },
         {
@@ -3312,6 +3315,32 @@
             "On each player's first flick a rail is up and nothing can fall off; after that a disc over the edge is gone.",
             "Knock all of the computer's discs off to win the square. Your own can fall off too.",
             "Going first wins about two squares in three between two computers: judge whether it feels unfair."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "plain-language-sweep",
+          "title": "Instructions read like normal speech",
+          "steps": [
+            "Open a few Learn to play cards and lineup cards. About 110 lines were reworded.",
+            "Echo says \"A mistake gets no points\"."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "shelves-spinner-win-at-three",
+          "title": "Shelves: spinner, tappable shelves, won at 3",
+          "steps": [
+            "A real spinner sits over the case (1 to 4 and a blank). The shelves you can tap pulse in your color.",
+            "A shelf is won and closed the moment someone has 3 boxes on it. Three shelves win."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "cup-pong-dots-fill",
+          "title": "Cup Pong: dots fill in as you sink cups",
+          "steps": [
+            "Sink a cup: a dot by your name fills in. More filled dots means ahead."
           ],
           "who": "you"
         }

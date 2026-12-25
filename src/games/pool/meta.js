@@ -5,7 +5,7 @@ export const info = { name: 'Pool',         hint: 'Sink all your balls (three ea
 export const release = 'admin';   // the default (the admin's dashboard can change it)
 export const minVersion = '1.16.0';   // (1.16.0: the first version with its rules as they are now, December 2026 audit; was 1.13.0); (1.13.0: the balls meet as true circles, physics-sim.js POOL: an older client's own play of a shot would not be the server's) the oldest client version that has this game (core/client.js: Find Match and friend rooms deal it only when both players' clients do)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
-export const explainer = { name: 'Pool', play: 'Drag to aim and shoot.{goAgain} Sink the white and a ball comes back for you: one of your sunk balls, or a new one if none is sunk.', win: 'Sink all your balls on the table first. Sink the black ball and you lose. Both last balls down on one shot: a draw.' };
+export const explainer = { name: 'Pool', play: 'Drag to aim and shoot.{goAgain} Sink the white and a ball comes back for you: one of your sunk balls, or a new one if none is sunk.', win: 'Sink all your balls on the table first. Sink the black ball and you lose. If both last balls go in on the same shot, it\'s a draw.' };
 // Its settings (the admin's Mini-game Settings; core/tune.js): dealt into each square; the shots' simulation reads them (physics.js: physOpt).
 // {goAgain} in the explainer: the text below while "Go again on success" is on (AGAIN_TUNE), the other while off (ui/explainer.js fillTune).
 export const goAgainText = { on: ' Sink your own ball to go again.', off: '' };

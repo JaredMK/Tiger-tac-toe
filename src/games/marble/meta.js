@@ -6,9 +6,9 @@ export const release = 'admin';   // the default (the admin's dashboard can chan
 export const minVersion = '1.62.0';   // (1.62.0: December 2026, the roll from any edge, see CLAUDE.md) the oldest client version that has this game (core/client.js)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
-export const explainer = { name: 'Marble Toss', play: 'Put your finger down anywhere along the edge of the table and flick: the marble rolls, slows and bounces off the walls. You get {marbles} marbles a turn. A marble rolling slowly over a hole drops in and scores its number; a fast one rolls over it.', win: 'First to {target} points.' };
+export const explainer = { name: 'Marble Toss', play: 'Put your finger down anywhere along the edge of the table and flick: the marble rolls, slows and bounces off the walls. You get {marbles} marbles per turn. A marble rolling slowly over a hole drops in and scores its number; a fast one rolls over it.', win: 'First to {target} points.' };
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="16" r="5"/><path d="M5.800 14.500a3 3 0 0 1 2.400-1.700"/><circle cx="17.500" cy="6.500" r="3.500"/><path d="M12 12.500l2.500-3"/></svg>';
-// Its settings (the admin's Games page; core/tune.js): the marbles a turn, the target, the table's layout of holes and
+// Its settings (the admin's Games page; core/tune.js): the marbles per turn, the target, the table's layout of holes and
 // what each size of hole scores, the holes' size (100: as drawn), the strip along the walls a marble may be set down
 // in, the roll (speeds, friction, bounce, the speed a marble drops at, a hole's pull), the flick's finger speeds and
 // the computer's hand.

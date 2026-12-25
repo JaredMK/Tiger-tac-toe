@@ -6,7 +6,7 @@ export const minVersion = '1.31.0';   // (1.31.0: a crash keeps the lap's progre
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const realTime = true;   // its move is a timed attempt (core/timer.js moveRate)
-export const explainer = { name: 'Road Race', play: 'Press GO and the car drives itself round the circuit: drag the steering wheel left and right to steer, and let go to straighten up. Leave the road and you crash: your turn is over, and your next one starts from there. Both players race the same circuit.', win: 'First to finish {laps} laps.' };
+export const explainer = { name: 'Road Race', play: 'Press GO and the car drives itself around the track: drag the steering wheel left and right to steer, and let go to straighten up. Leave the road and you crash: your turn is over, and your next one starts from there. Both players race the same track.', win: 'First to finish {laps} laps.' };
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/><path d="M12 14.500V21M9.700 11 3.500 9.500M14.300 11l6.200-1.500"/></svg>';
 // Its settings (the admin's Games page; core/tune.js): the laps to win (3: a crash keeps the lap's progress, so a lap
 // takes fewer turns than when every attempt began at the line), the car's speed and its sharpest turn (the
@@ -25,6 +25,6 @@ export const TUNE = [
   { k: 'aiLapseEasy', label: 'Lapses of attention (in 100 s)', def: 125, min: 0, max: 600, step: 1, group: 'Computer: Easy' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/rally): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Steer your car round the winding road without leaving it. Finish the laps first.';
+export const lineupBlurb = 'Steer your car around the winding road without leaving it. Finish the laps first.';
 export const luckSkill = 4;
 export const format = 'race';

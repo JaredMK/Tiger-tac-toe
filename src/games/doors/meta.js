@@ -8,7 +8,7 @@ export const category = 'luck';   // the game's kind, shown in its "?" explainer
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const explainer = { name: 'Door Drop', play: 'Start on the top floor and pick a door. One door on each floor drops you to the floor below. The rest are dead ends: you come out of another dead end on the same floor. Doors always lead to the same place. Nothing is marked: every door looks the same, tried or not, so remember where you went.{towerText}{goAgain}', win: 'First to the ground floor wins.' };
 // {towerText}: the towers' sentence by the setting; {goAgain}: its sentence only while "Go again on success" is on.
-export const explainVars = v => ({ towerText: v.towers === 'shared' ? ' One tower for both. Watch where your rival goes.' : ' You each have a tower, built the same. Watch where your rival goes.' });
+export const explainVars = v => ({ towerText: v.towers === 'shared' ? ' One tower for both. Watch where the other player goes.' : ' You each have a tower, built the same. Watch where the other player goes.' });
 export const goAgainText = { on: ' Found the way down? Pick again.', off: '' };
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V4h14v17"/><path d="M9.5 21v-6h5v6"/><path d="M8 7.5h2.5v3H8zM13.5 7.5H16v3h-2.5z"/><path d="M12 13.5v-2"/></svg>';
 // Its settings (the admin's Games page; core/tune.js): the floors with doors, how many doors every floor has (one the

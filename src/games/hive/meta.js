@@ -8,7 +8,7 @@ export const category = 'brain';   // the game's kind, shown in its "?" explaine
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const realTime = true;   // its move is a timed burst (core/timer.js moveRate)
 export const turnSecs = 60;   // an online turn's seconds here: the burst and the time to begin it (core/timer.js turnSecs)
-export const explainer = { name: 'Letter Hive', play: 'Each turn deals seven new letters, hidden until you tap Go!, then a burst of {secs} seconds. Tap the letters to make words of 4 letters or more, always with the centre letter; a letter can be used again. A 4-letter word scores {four}, a longer word its length, and a word with all seven letters {bonus} more. A word either player has already found scores nothing.{goAgain}', win: 'First to {target} points.' };
+export const explainer = { name: 'Letter Hive', play: 'Each turn deals seven new letters, hidden until you tap Go!, then a burst of {secs} seconds. Tap the letters to make words of 4 letters or more, always with the center letter; a letter can be used again. A 4-letter word scores {four}, a longer word scores its length, and a word with all seven letters {bonus} more. A word either player has already found scores nothing.{goAgain}', win: 'First to {target} points.' };
 // {goAgain} in the explainer: the text below while "Go again on success" is on (AGAIN_TUNE), the other while off (ui/explainer.js fillTune).
 export const goAgainText = { on: ' All seven letters in a word? Go again.', off: '' };
 // The icon: a little hive of three cells, a letter's strokes in the middle one.
@@ -43,6 +43,6 @@ export const TUNE = [
   { k: 'aiShortEasy', label: 'How likely a word one letter longer is, against one shorter (%)', def: 45, min: 5, max: 150, step: 5, group: 'Computer: Easy' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/hive): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Tap letters to make words with the centre letter. Longer words score more. Reach the target first.';
+export const lineupBlurb = 'Tap letters to make words with the center letter. Longer words score more. Reach the target first.';
 export const luckSkill = 4;
 export const format = 'race';

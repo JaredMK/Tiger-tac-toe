@@ -36,6 +36,6 @@ export const TUNE = [
   { k: 'aiTurnHard', label: 'Rotated pieces turned the right way up (%)', def: 97, min: 5, max: 100, step: 1, group: 'Computer: Hard' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/jigsaw): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Build one picture puzzle together, a piece a go. Place more than half the pieces to win.';
+export const lineupBlurb = 'Build one picture puzzle together, one piece per turn. Place more than half the pieces to win.';
 export const luckSkill = 4;
 export const format = 'shared';

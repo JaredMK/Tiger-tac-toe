@@ -7,7 +7,7 @@ export const category = 'skill';   // the game's kind, shown in its "?" explaine
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const realTime = true;   // its move is one timed tap: replayed as it was made (core/timer.js moveRate)
 export const turnSecs = 60;   // an online turn's time in this game (core/timer.js turnSecs): a target of up to 15 s and its reveal, against the match's 30
-export const explainer = { name: 'Stop Watch', play: 'You get a target time. Tap Start: the watch counts up, then fades away after {fadeSecs}. Tap when you think the target has come. Within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.{perfectText}', win: 'First to {goal} points.{evenText}' };
+export const explainer = { name: 'Stop Watch', play: 'You get a target time. Tap Start: the watch counts up, then fades away after {fadeSecs}. Tap when you think you\'ve reached the target time. Within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.{perfectText}', win: 'First to {goal} points.{evenText}' };
 // {fadeSecs} in the explainer: the fade's time in words (ui/explainer.js fillTune through explainVars).
 export const explainVars = v => ({ perfectText: v.perfect !== 'off' ? ' Stop it on the exact time and you win the square.' : '', evenText: v.even !== 'off' ? ' If the first player gets there first, the other gets one more go to answer: more points wins, then the closer tap.' : '', fadeSecs: `${Math.round((Number(v.fade) || 2000) / 100) / 10} seconds`.replace(/^1 seconds/, '1 second') });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.500M10 2.500h4M12 2.500V6M18.300 6.800l1.400-1.400"/></svg>';
@@ -31,7 +31,7 @@ export const TUNE = [
   { k: 'aiErrEasy', label: 'Counting error (% of the target)', def: 7, min: 0.5, max: 25, step: 0.5, group: 'Computer: Easy' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/stopwatch).
-export const lineupBlurb = 'The watch fades after 2 seconds. Tap when you think the target time has come. Closest scores most.';
+export const lineupBlurb = 'The watch fades after 2 seconds. Tap when you think you\'ve reached the target time. Closest scores most.';
 export const luckSkill = 5;
 export const format = 'race';
 export const AI_LEVELS = { miss: false };   // no mistake settings: its levels differ by their counting error alone

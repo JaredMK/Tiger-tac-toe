@@ -1,11 +1,11 @@
 // Balloon Launch: its names, its "?" explainer, its icon, its release default and its settings.
 
-export const info = { name: 'Balloon Launch', hint: 'Pump it up, then let it fly. A burst scores nothing' };
+export const info = { name: 'Balloon Launch', hint: 'Pump it up, then let it fly. If it bursts, you get no points' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
 export const minVersion = '1.66.0';   // the oldest client version that has this game (core/client.js)
 export const category = 'luck';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
-export const explainer = { name: 'Balloon Launch', play: 'Pump the balloon as often as you dare, then let it go. More air flies higher and scores more, but every pump might burst it for nothing.{maxText}', win: 'First to {target} points.' };
+export const explainer = { name: 'Balloon Launch', play: 'Pump the balloon as often as you dare, then let it go. More air flies higher and scores more, but any pump could burst it, and then you get nothing.{maxText}', win: 'First to {target} points.' };
 // {maxText}: how many pumps a balloon holds.
 export const explainVars = v => ({ maxText: v.maxPumps > 0 && v.maxPumps < 10 ? ` A balloon holds ${v.maxPumps} pumps.` : '' });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.6 0 6 2.600 6 6 0 3.700-3 6.500-6 6.500S6 12.700 6 9c0-3.400 2.400-6 6-6z"/><path d="M10.800 15.500 12 17.500l1.200-2M12 17.500c-1.500 1.500 1.500 2.500 0 4"/></svg>';

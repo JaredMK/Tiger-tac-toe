@@ -20,6 +20,6 @@ export const TUNE = eyeTune({ unit: '% of the beat', b: [1, 2.5, 5.5], max: 30, 
 ] });
 export const AI_LEVELS = { miss: false };   // no mistake settings: its levels differ by how far off their guesses are
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/marchband).
-export const lineupBlurb = 'The drummer drops the sticks. Tap on to keep the band in step at the same beat. Closest scores most.';
+export const lineupBlurb = 'The drummer drops the sticks. Keep tapping to hold the same beat. Closest scores most.';
 export const luckSkill = 5;
 export const format = 'race';

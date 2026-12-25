@@ -20,6 +20,6 @@ export const TUNE = [
   { k: 'cap', label: 'Highest chance (%)', def: 100, min: 1, max: 100, step: 1, group: 'Rules' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/hot-potato): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Toss the bomb to your rival. It ticks after every turn on the board. Be the one not holding it when it blows.';
+export const lineupBlurb = 'Toss the bomb to the other player. It ticks after every turn on the board. Be the one not holding it when it blows.';
 export const luckSkill = 1;
 export const format = 'shared';

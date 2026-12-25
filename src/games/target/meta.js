@@ -6,7 +6,7 @@ export const minVersion = '1.24.0';   // the oldest client version that has this
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const realTime = true;   // its aim is timed taps: replayed as it was made (core/timer.js moveRate)
-export const explainer = { name: 'Target Practice', play: 'One throw is three taps: stop the line sweeping across, stop the line sweeping up and down, then stop the circle as it shrinks and grows. The dart lands somewhere inside the circle: a smaller circle is a surer shot. A hit knocks the target out.', win: 'First to knock out all {targets} of their targets.' };
+export const explainer = { name: 'Target Practice', play: 'One throw is three taps: stop the line sweeping across, stop the line sweeping up and down, then stop the circle as it shrinks and grows. The dart lands somewhere inside the circle: a smaller circle is more accurate. A hit knocks the target out.', win: 'First to knock out all {targets} of their targets.' };
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="3.500"/><path d="M11 13 21 3M17.500 3H21v3.500"/></svg>';
 // Its settings (the admin's Games page; core/tune.js): the targets each player has and their size (the field is 100
 // across), how fast the two lines sweep (ms to cross once), the aiming circle's smallest and largest size and how

@@ -19,6 +19,6 @@ export const TUNE = [
   { k: 'aiLookHard', label: 'Moves it looks ahead (0: just the most flips now; 12 plays a 4 by 4 board out; 6 by 6 stops at 4)', def: 12, min: 0, max: 12, step: 1, group: 'Computer: Hard' },
 ];
 // Its Game lineup card's back (ui/lineup.js; the admin's Lineup card overrides them, config/lineup/reversi): what it is and how to win, where it sits from luck (1) to skill (5), and race (each their own) or shared (head-to-head).
-export const lineupBlurb = 'Trap the other player\'s discs between yours to flip them. All skill: every move is yours to read.';
+export const lineupBlurb = 'Trap the other player\'s discs between yours to flip them. All skill, no luck.';
 export const luckSkill = 5;
 export const format = 'shared';

@@ -77,19 +77,19 @@ Play: Roll two dice, then tap or drag your pieces that many spaces. A double giv
 Win: Get all 3 of your pieces off the end first.
 Lineup card: Roll dice to race three pieces across the board, sending lone ones back. Get all three off first.
 Walkthrough 1: Roll, then tap or drag a piece to a green space.
-Walkthrough 2: They come the other way.
+Walkthrough 2: The other player moves the opposite way.
 Walkthrough 3: Land on a lone piece to send it back.
 Walkthrough 4: Get all your pieces off the end first to win.
 
 ## Balloon Launch [balloon]
 Category: More luck
-Play: Pump the balloon as often as you dare, then let it go. More air flies higher and scores more, but every pump might burst it for nothing.{maxText}
+Play: Pump the balloon as often as you dare, then let it go. More air flies higher and scores more, but any pump could burst it, and then you get nothing.{maxText}
 Win: First to {target} points.
 Lineup card: Pump your balloon as big as you dare, then let it fly for points. Pump once too often and it bursts.
 Walkthrough 1: Pump air into the balloon.
-Walkthrough 2: The fuller it is, the more it may burst.
+Walkthrough 2: The fuller it gets, the more likely it bursts.
 Walkthrough 3: Let go: it flies up and scores its height.
-Walkthrough 4: A burst scores nothing.
+Walkthrough 4: If it bursts, you get no points.
 
 ## Barrel Launch [barrel]
 Category: More skill
@@ -103,8 +103,8 @@ Walkthrough 4: Reach the top barrel first to win.
 
 ## Beam Down [beams]
 Category: More luck
-Play: Pick a landing pad, then the wheel spins for how many of your aliens land there. They count for every ring the pad is inside. The wheel starts with just a 1 and gains a number {growText}, up to {wheel}. Most aliens holds a ring, and it locks once nobody can win it back.
-Win: Lock more than half of the rings, or hold the most after {total} spins. Level on rings, more aliens wins.
+Play: Pick a landing pad, then the wheel spins for how many of your aliens land there. They count for every ring the pad is inside. The wheel starts with just a 1 and gains a number {growText}, up to {wheel}. Whoever has the most aliens in a ring holds it, and it locks once nobody can win it back.
+Win: Lock more than half of the rings, or hold the most after {total} spins. Tied on rings? More aliens wins.
 Lineup card: Pick a landing pad where the rings overlap, then spin the wheel for how many aliens you get. Hold the most rings.
 Walkthrough 1: Tap a landing pad, then see how many aliens land.
 Walkthrough 2: They count in every ring around that pad.
@@ -139,8 +139,8 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Block Drop [blocks]
 Category: More brain
-Play: You drop {battlePieces} pieces a turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with {gapText} in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop, and it never uses up a piece.
-Win: Push the other player above the top of their board. If your own piece cannot fit, you lose the square.
+Play: You drop {battlePieces} pieces per turn. Tap a column, rotate if needed, then drop. Every full row disappears and sends two junk rows with {gapText} in each to the other board. Hold saves the current piece or swaps it with your saved piece, once per drop, and it never uses up a piece.
+Win: Push the other player above the top of their board. If your own piece can't fit, you lose the square.
 Lineup card: Clear rows to send junk to the other stack. Push their blocks above the top to win.
 Walkthrough 1: Turn and move the piece, then tap Drop.
 Walkthrough 2: Fill a row to send junk to their board.
@@ -150,14 +150,14 @@ Walkthrough 3: Push their stack over the top to win.
 Category: More brain
 Play: You both share one board. Each turn you get {offer} shapes: pick one, tap the board to put it where you want it, then Place. Fill a whole row, column or {box}-by-{box} box and it clears: each one counts for you.
 Win: First to {clears} clears.
-Lineup card: Place a shape a turn on one shared board. Fill a row, column or box to clear it. Mostly skill.
+Lineup card: Place one shape per turn on one shared board. Fill a row, column or box to clear it. Mostly skill.
 Walkthrough 1: Tap a shape, then the board, then Place.
 Walkthrough 2: Fill a row, column or box and it clears.
 Walkthrough 3: Get enough clears first to win.
 
 ## Bowling [bowling]
 Category: More skill
-Play: Three meters sweep in turn: tap to stop the aim, then the curve, then the power. A curve hooks the ball late, into the pins. One roll a turn at a fresh rack.
+Play: Three meters sweep in turn: tap to stop the aim, then the curve, then the power. A curve hooks the ball late, into the pins. One roll per turn, with all the pins set up again.
 Win: {target} pins.{evenText}
 Lineup card: Stop the aim, curve and power meters to roll. Knock down enough pins first.
 Walkthrough 1: Tap to stop the aim.
@@ -167,12 +167,12 @@ Walkthrough 4: Every pin is a point. Reach the target to win.
 
 ## Brick Break [bricks]
 Category: More skill
-Play: Drag the paddle to bounce the ball into the wall. {targets} of its bricks carry your mark. Broken bricks stay broken. Miss the ball and your go ends.{boardText}
+Play: Drag the paddle to bounce the ball into the wall. {targets} of its bricks have your mark. Broken bricks stay broken. Miss the ball and your turn ends.{boardText}
 Win: Break all {targets} of your own bricks first.
-Lineup card: Bounce the ball into the wall. Some bricks carry your mark: break all of yours before the other player breaks theirs.
+Lineup card: Bounce the ball into the wall. Some bricks have your mark: break all of yours before the other player breaks theirs.
 Walkthrough 1: Drag to slide the paddle under the ball.
 Walkthrough 2: Break the bricks with your mark on them.
-Walkthrough 3: Miss the ball and your go ends. Broken bricks stay broken.
+Walkthrough 3: Miss the ball and your turn ends. Broken bricks stay broken.
 Walkthrough 4: Break all of yours first to win.
 
 ## Bullseye [bullseye]
@@ -191,7 +191,7 @@ Play: Spin and move 1, 2 or 3 spaces. Land on your opponent to send them back ho
 Win: Reach the finish first.
 Super Chaos Play: Spin and move 1, 2 or 3 spaces. Land on your opponent to send them back home. If players land on the same space together they both go home.
 Super Chaos Win: Reach the finish first.
-Lineup card: Spin and move 1, 2 or 3 spaces. Land on your rival to send them home. Reach the finish first.
+Lineup card: Spin and move 1, 2 or 3 spaces. Land on your opponent to send them home. Reach the finish first.
 Walkthrough 1: Tap Spin to move your piece.
 Walkthrough 2: Land on the other player to send them back.
 Walkthrough 3: Reach the finish first to win.
@@ -215,9 +215,9 @@ Walkthrough 3: Smash the crystal inside to win.
 
 ## Chase Around [chase]
 Category: More brain
-Play: You are chasing each other round one track. On your turn, draw two cards and play one. Its three numbers are how far you run the 1st, 2nd and 3rd time you play that card. Minus runs you backwards.
-Win: Land on or pass the other player.{trapText} Back into them and you lose.
-Lineup card: Chase each other round one track. Draw two cards, play one, and be the first to catch the other.
+Play: You're chasing each other around one track. On your turn, draw two cards and play one. Its three numbers are how far you run the 1st, 2nd and 3rd time you play that card. A minus number moves you backwards.
+Win: Land on or pass the other player.{trapText} Run backwards into them and you lose.
+Lineup card: Chase each other around one track. Draw two cards, play one, and be the first to catch the other.
 Walkthrough 1: Tap Draw, then pick one of the two cards to move.
 Walkthrough 2: Each card changes every time you play it.
 Walkthrough 3: Catch the other player from behind to win.
@@ -229,13 +229,13 @@ Win: Reach 1,000 m first.
 Lineup card: Hold to rise, let go to drop, and dodge the walls. Reach 1,000 m first.
 Walkthrough 1: Hold to rise. Let go to sink.
 Walkthrough 2: A crash ends your run. The distance still counts.
-Walkthrough 3: Next turn you run on from there. Reach the end first to win.
+Walkthrough 3: Next turn you keep going from there. Reach the end first to win.
 
 ## Claw Machine [claw]
 Category: More skill
-Play: The claw sweeps and swings. Drop it on a prize: the more centred, the better the grip. Prizes can slip on the way to the chute.{goAgain}
+Play: The claw sweeps and swings. Drop it on a prize: the closer to its center, the better the grip. Prizes can slip on the way to the chute.{goAgain}
 Win: Win {goal} prizes.
-Lineup card: Drop the swinging claw on a prize: the more centred, the better the grip. Win enough prizes first.
+Lineup card: Drop the swinging claw on a prize: the closer to its center, the better the grip. Win enough prizes first.
 Walkthrough 1: The claw swings by itself.
 Walkthrough 2: Tap Drop when it's over a prize.
 Walkthrough 3: It can slip on the way back.
@@ -273,7 +273,7 @@ Walkthrough 3: Get every coin right side up first.
 
 ## Coin Pusher [pusher]
 Category: More luck
-Play: Tap to drop {perMove} coins a go from the sliding dropper. Your coins score whenever they fall off the front, on anyone's turn. Silver coins score for whoever pushes them off. Stars are worth {starWorth}.{goAgain}
+Play: Tap to drop {perMove} coins per turn from the sliding dropper. Your coins score whenever they fall off the front, on anyone's turn. Silver coins score for whoever pushes them off. Stars are worth {starWorth}.{goAgain}
 Win: First to {target}.
 Lineup card: Drop coins into the machine. Your coins score when they fall off the front. Reach the target first.
 Walkthrough 1: Tap to drop your coins.
@@ -284,9 +284,9 @@ Walkthrough 3: Reach the target first to win.
 Category: More brain
 Play: Tap one of your circles to add a dot. At {burst} dots it bursts: a dot flies to each space beside it, and any circle there becomes yours. Those can burst too.
 Win: {winText}
-Lineup card: Load your circles with dots until they burst and take the ones around them. All skill: set off the bigger chain.
+Lineup card: Load your circles with dots until they burst and take the ones around them. All skill: set off the biggest chain.
 Walkthrough 1: Tap one of your circles to add a dot.
-Walkthrough 2: A full circle bursts and takes over its neighbours.
+Walkthrough 2: A full circle bursts and takes over the ones next to it.
 Walkthrough 3: Hold enough circles, or take them all, to win.
 
 ## Croc Bite [crocbite]
@@ -323,7 +323,7 @@ Win: Reach the finish first.
 Lineup card: Tap to jump, hold to jump higher. Run the course and reach the finish first.
 Walkthrough 1: Tap to jump. Hold to jump higher.
 Walkthrough 2: A crash ends your run. The distance still counts.
-Walkthrough 3: Next turn you run on from there. Reach the end first to win.
+Walkthrough 3: Next turn you keep going from there. Reach the end first to win.
 
 ## Dice Combo [combo]
 Category: More luck
@@ -343,11 +343,11 @@ Walkthrough 4: Claim enough combos first to win.
 
 ## Districts [districts]
 Category: More brain
-Play: Place a piece on any open dot. It counts for every region it touches. A grey piece lands on a random dot after each move. Once nobody can catch the leader of a region, it's locked for them.
+Play: Place a piece on any open dot. It counts for every region it touches. A gray piece lands on a random dot after each move. Once nobody can catch the leader of a region, it's locked for them.
 Win: Lock 3 regions first.
 Lineup card: Place pieces on dots to lead the regions they touch. Lock three regions first to win.
 Walkthrough 1: Tap a spot. It counts in every region it touches.
-Walkthrough 2: A grey piece lands somewhere after each move.
+Walkthrough 2: A gray piece lands somewhere after each move.
 Walkthrough 3: Lock more than half of the regions to win.
 
 ## Dominoes [dominoes]
@@ -380,11 +380,11 @@ Walkthrough 3: Get close enough first to win.
 ## Echo [echo]
 Category: More brain
 Play: Bet how many steps you can repeat, {minBet} to {maxBet}. Watch the pattern once, then tap it back.
-Win: Get it right and score your bet. Slip and score nothing. First to {target} points.
-Lineup card: Call how long a pattern you can tap back. Right scores your call, a slip scores nothing.
+Win: Get it right and you score your bet. Make a mistake and you get no points. First to {target} points.
+Lineup card: Pick how long a pattern you can tap back. Get it right for points. A mistake gets no points.
 Walkthrough 1: Bet how many steps you can repeat.
 Walkthrough 2: Watch the pattern, then tap it back in order.
-Walkthrough 3: Right scores your bet. A slip scores nothing.
+Walkthrough 3: Get it right to score your bet. A mistake gets no points.
 
 ## Find the Pair [memory]
 Category: More brain
@@ -408,11 +408,11 @@ Walkthrough 3: Reach the points target first to win.
 
 ## Five Letters [wordle]
 Category: More brain
-Play: Guess a 5-letter word. Green: right spot. Blue: wrong spot. Grey: not in the word.
+Play: Guess a 5-letter word. Green: right spot. Blue: wrong spot. Gray: not in the word.
 Win: Guess the word first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw.
 Super Chaos Play: Guess a 5-letter word.
 Super Chaos Win: Guess the word first. Use up your {limit} guesses and you can't guess here again. Both out: it's a draw.
-Race Play: You each have your own 5-letter word. Green: right spot. Blue: wrong spot. Grey: not in the word.
+Race Play: You each have your own 5-letter word. Green: right spot. Blue: wrong spot. Gray: not in the word.
 Race Win: Guess your word first. No guess limit.
 Lineup card: Guess the five-letter word. Green is the right spot, blue the wrong spot. Guess it to win.
 Walkthrough 1: Type a five-letter word, then tap Enter.
@@ -426,7 +426,7 @@ Win: Reach the finish first.
 Lineup card: Tap to flap through the gaps. Reach the finish first.
 Walkthrough 1: Tap to flap through the gaps.
 Walkthrough 2: A crash ends your run. The distance still counts.
-Walkthrough 3: Next turn you run on from there. Reach the end first to win.
+Walkthrough 3: Next turn you keep going from there. Reach the end first to win.
 
 ## Flash [flash]
 Category: More brain
@@ -512,7 +512,7 @@ Walkthrough 3: Get across first to win.
 Category: More luck
 Play: One machine, {balls} gumballs. The chips show how many of each color are left. Tap the color you think comes out next. The gumball is gone either way.{goAgain}
 Win: Guess right {goal} times.
-Lineup card: Guess the color of the next gumball out of the machine. Count what is left: two right guesses win.
+Lineup card: Guess the color of the next gumball out of the machine. Count what's left: two right guesses win.
 Walkthrough 1: Tap the color you think comes out next.
 Walkthrough 2: Guess right for a point.
 Walkthrough 3: Get enough right first to win.
@@ -557,7 +557,7 @@ Walkthrough 2: Complete your path across to win.
 
 ## Hibachi Chef [hibachi-chef]
 Category: More luck
-Play: Tap a standing diner to toss them a bite. Each throw, one diner at random opens wide: if it is yours, they catch it, you score and they sit down for good.
+Play: Tap a standing diner to toss them a bite. Each throw, one diner at random opens wide: if it's the one you picked, they catch it, you score and they sit down for good.
 Win: First to {goal} catches.{outText}
 Lineup card: Toss bites to the diners. Only one opens wide each throw. It gets easier as diners sit down.
 
@@ -578,14 +578,14 @@ Walkthrough 3: Guess it first to win.
 Category: More skill
 Play: A turn is one round of {secs} seconds. Tap anywhere, at the right moment: your hippo lunges straight ahead and bites everything right in front of it. Food with your mark is eaten, and stays eaten. {penaltyText}
 Win: First to eat all {balls} pieces with their mark.{evenText}
-Lineup card: Time your tap: your hippo lunges and eats what is right in front. Gobble your mark; bite the other and one comes back.
+Lineup card: Time your tap: your hippo lunges and eats what is right in front. Eat your own food. Bite theirs and one comes back.
 Walkthrough 1: Tap to chomp the food right in front of your hippo.
 Walkthrough 2: Food with your mark stays eaten. Theirs makes you spit.
 Walkthrough 3: Eat all of yours first to win.
 
 ## History Line [timeline]
 Category: More brain
-Play: The line shows events in the order they happened. Pick one of your {hand} events, pick the gap where it belongs, and place it. Right: it stays. Wrong: it moves to its true place and you draw a new event.
+Play: The line shows events in the order they happened. Pick one of your {hand} events, pick the gap where it belongs, and place it. Right: it stays. Wrong: it moves to its right place and you draw a new event.
 Win: Empty your hand first.
 Lineup card: Place each event where it belongs in history. Mostly knowledge; a little luck in the events you draw.
 Walkthrough 1: Tap an event, then where it belongs in time.
@@ -604,9 +604,9 @@ Walkthrough 4: Hit enough home runs first to win.
 
 ## Hook-a-Duck [duck]
 Category: More luck
-Play: Hook a duck from the shared pond. It scores 1 to 5, or a boot scores nothing.{goAgain}
+Play: Hook a duck from the shared pond. It scores 1 to 5, or a boot is worth nothing.{goAgain}
 Win: First to {target} points.
-Lineup card: Hook a duck from the pond: each scores 1 to 5, or a boot scores nothing. Reach the target first.
+Lineup card: Hook a duck from the pond: each scores 1 to 5, or a boot is worth nothing. Reach the target first.
 Walkthrough 1: Tap a duck to hook it. Its points are on the bottom.
 Walkthrough 2: A boot is worth nothing.
 Walkthrough 3: Reach the target first to win.
@@ -615,7 +615,7 @@ Walkthrough 3: Reach the target first to win.
 Category: More luck
 Play: Play here to toss the bomb to the other player. Only the player holding it can play here. After every turn on the board, the bomb may go off.
 Win: If it goes off while the other player holds it, the square is yours.
-Lineup card: Toss the bomb to your rival. It ticks after every turn on the board. Be the one not holding it when it blows.
+Lineup card: Toss the bomb to the other player. It ticks after every turn on the board. Be the one not holding it when it blows.
 
 ## Key Drop [keydrop]
 Category: More skill
@@ -663,7 +663,7 @@ Win: Reach 1,000 m first.
 Lineup card: Swipe or tap the arrows to change lanes and dodge traffic. Reach 1,000 m first.
 Walkthrough 1: Tap the arrows to dodge the traffic.
 Walkthrough 2: A crash ends your run. The distance still counts.
-Walkthrough 3: Next turn you run on from there. Reach the end first to win.
+Walkthrough 3: Next turn you keep going from there. Reach the end first to win.
 
 ## Leftover Pizza [leftover]
 Category: More skill
@@ -676,9 +676,9 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Letter Hive [hive]
 Category: More brain
-Play: Each turn deals seven new letters, hidden until you tap Go!, then a burst of {secs} seconds. Tap the letters to make words of 4 letters or more, always with the centre letter; a letter can be used again. A 4-letter word scores {four}, a longer word its length, and a word with all seven letters {bonus} more. A word either player has already found scores nothing.{goAgain}
+Play: Each turn deals seven new letters, hidden until you tap Go!, then a burst of {secs} seconds. Tap the letters to make words of 4 letters or more, always with the center letter; a letter can be used again. A 4-letter word scores {four}, a longer word scores its length, and a word with all seven letters {bonus} more. A word either player has already found scores nothing.{goAgain}
 Win: First to {target} points.
-Lineup card: Tap letters to make words with the centre letter. Longer words score more. Reach the target first.
+Lineup card: Tap letters to make words with the center letter. Longer words score more. Reach the target first.
 Walkthrough 1: Tap Go for your letters.
 Walkthrough 2: Make words that use the blue letter, then tap Enter.
 Walkthrough 3: Reach the points target first to win.
@@ -714,9 +714,9 @@ Walkthrough 3: Fill your hand with sets and one pair to win.
 
 ## Mancala Race [mancala]
 Category: More brain
-Play: Pick one of your pits. Its seeds are sown one by one round the board: along your side, into your bank, then along the other side.{extraText}{captureText}
-Win: First to bank {target} seeds wins. When a side runs out of seeds, each player banks the seeds left on their side and the bigger bank wins. Level: a draw.
-Lineup card: Sow seeds round the board from your pits into your bank. Bank enough seeds first.
+Play: Pick one of your pits. Its seeds are dropped one by one around the board: along your side, into your bank, then along the other side.{extraText}{captureText}
+Win: First to bank {target} seeds wins. When a side runs out of seeds, each player banks the seeds left on their side and the bigger bank wins. Tied? It's a draw.
+Lineup card: Drop seeds around the board from your pits into your bank. Bank enough seeds first.
 Walkthrough 1: Tap one of your pits to drop its seeds one by one.
 Walkthrough 2: Last seed in your bank? Go again.
 Walkthrough 3: Last seed in your empty pit takes the seeds across from it.
@@ -724,7 +724,7 @@ Walkthrough 4: Bank enough seeds first to win.
 
 ## Marble Toss [marble]
 Category: More skill
-Play: Put your finger down anywhere along the edge of the table and flick: the marble rolls, slows and bounces off the walls. You get {marbles} marbles a turn. A marble rolling slowly over a hole drops in and scores its number; a fast one rolls over it.
+Play: Put your finger down anywhere along the edge of the table and flick: the marble rolls, slows and bounces off the walls. You get {marbles} marbles per turn. A marble rolling slowly over a hole drops in and scores its number; a fast one rolls over it.
 Win: First to {target} points.
 Lineup card: Roll marbles from any edge of the table. A slow one drops into a hole and scores it. Reach the target first.
 Walkthrough 1: Press anywhere along the edge, then flick the marble.
@@ -735,14 +735,14 @@ Walkthrough 3: Reach the points target first to win.
 Category: More skill
 Play: The drummer gives {lead} beats, then drops the sticks. Keep the same beat going: tap {taps} times. The closer your speed is to the drummer’s, the more points: within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.
 Win: First to {goal} points.{evenText}
-Lineup card: The drummer drops the sticks. Tap on to keep the band in step at the same beat. Closest scores most.
+Lineup card: The drummer drops the sticks. Keep tapping to hold the same beat. Closest scores most.
 Walkthrough 1: Tap Start the band and listen to the beat.
 Walkthrough 2: Keep tapping the beat after they stop.
 Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Maze Paint [mpaint]
 Category: More brain
-Play: {boardText} Swipe to roll your paint ball: it keeps rolling until it hits a wall, and paints every space it crosses in your color. You get {rollsText} a turn.{overText}
+Play: {boardText} Swipe to roll your paint ball: it keeps rolling until it hits a wall, and paints every space it crosses in your color. You get {rollsText} per turn.{overText}
 Win: {winText}
 Lineup card: Roll a paint ball through a maze you share. Hold more than half of it to win. Mostly skill.
 Walkthrough 1: Swipe to roll your ball. It paints until it hits a wall.
@@ -775,7 +775,7 @@ Super Chaos Play: Drag back to aim and set power, then let go to lock in your sh
 Super Chaos Win: Sink your ball.
 Lineup card: Drag to aim and putt past slopes, sand, water and windmills. Sink your ball first.
 Walkthrough 1: Pull back from the ball, then let go to putt.
-Walkthrough 2: One shot a turn. Next turn you putt from there.
+Walkthrough 2: One shot per turn. Next turn you putt from there.
 Walkthrough 3: Sink your ball first to win.
 
 ## Minus One [minusone]
@@ -798,18 +798,18 @@ Walkthrough 3: Reach the points target first to win.
 
 ## Muncher [muncher]
 Category: More skill
-Play: Swipe to steer and eat the dots. Side tunnels wrap round. A power pellet turns the spooks blue: eat one for {ghostDots} dots. A spook ends your run; what you ate stays eaten.
+Play: Swipe to steer and eat the dots. Side tunnels lead to the other side. A power pellet turns the spooks blue: eat one for {ghostDots} dots. A spook ends your run; what you ate stays eaten.
 Win: Eat {target} dots first.
-Lineup card: Steer round the maze eating dots. Dodge the spooks, or eat them after a power pellet. Eat enough first.
+Lineup card: Steer around the maze eating dots. Dodge the spooks, or eat them after a power pellet. Eat enough first.
 Walkthrough 1: Swipe to steer and eat the dots.
 Walkthrough 2: A spook ends your run. What you ate still counts.
 Walkthrough 3: Eat enough dots first to win.
 
 ## Mystery Face [faces]
 Category: More brain
-Play: You each have a different board of {faces} faces and a hidden mystery person. On your turn, ask about one feature or guess a face. A yes or no answer flips down faces that do not fit. A wrong guess flips down that face and ends your turn.
+Play: You each have a different board of {faces} faces and a hidden mystery person. On your turn, ask about one feature or guess a face. A yes or no answer flips down faces that don't fit. A wrong guess flips down that face and ends your turn.
 Win: First to guess their own mystery person correctly wins the square. One face left? You still need to guess it.
-Lineup card: Ask about one feature, flip down faces that do not fit, then guess your mystery person before the other player.
+Lineup card: Ask about one feature, flip down faces that don't fit, then guess your mystery person before the other player.
 Walkthrough 1: Pick a feature to ask about.
 Walkthrough 2: Faces that don't fit are crossed out.
 Walkthrough 3: Know who it is? Guess the face to win.
@@ -843,9 +843,9 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Paint Mix [paintmix]
 Category: More skill
-Play: Match your color. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The nearer your mix, the more you score: a {band1}% match or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.
+Play: Match your color. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The closer your mix, the more you score: a {band1}% match or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.
 Win: First to {target} points.{evenText}
-Lineup card: Squirt red, yellow, blue, black and white into the bowl to match your color. The nearer your mix, the more you score.
+Lineup card: Squirt red, yellow, blue, black and white into the bowl to match your color. The closer your mix, the more you score.
 Walkthrough 1: Tap the paints to match the color on the card.
 Walkthrough 2: Tap Mix. A closer match scores more.
 Walkthrough 3: Reach the target first to win.
@@ -854,14 +854,14 @@ Walkthrough 3: Reach the target first to win.
 Category: More luck
 Play: You each hide behind one of your {walls} covers. Tap one of theirs to shoot it: a hit if they are behind it.{knockText}{hideText}
 Win: First to {hits} hits.
-Lineup card: Shoot the cover the other player hides behind. Every miss knocks one down, so the next shot is surer.
+Lineup card: Shoot the cover the other player hides behind. Every miss knocks one down, so the next shot is easier.
 Walkthrough 1: Tap a cover to hide behind, then one to shoot at.
 Walkthrough 2: A miss knocks that cover down.
 Walkthrough 3: Land enough hits first to win.
 
 ## Patio Job [patiojob]
 Category: More skill
-Play: You see one tile and a patio of an odd shape. Guess how many tiles it takes to cover it. The closer you are, the more points: within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.
+Play: You see one tile and an oddly shaped patio. Guess how many tiles it takes to cover it. The closer you are, the more points: within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.
 Win: First to {goal} points.{evenText}
 Lineup card: One tile, one oddly shaped patio. How many tiles will cover it? Closest scores most.
 Walkthrough 1: Slide to how many tiles would cover the patio.
@@ -893,7 +893,7 @@ Walkthrough 3: Reach the target score first to win.
 
 ## Peg Jump Race [pegs]
 Category: More brain
-Play: Move one peg towards the far side: one step forward (straight or diagonal), or a jump over any peg next to it, yours or theirs. After a jump you may jump again with the same peg. A peg that reaches the far side is home.
+Play: Move one peg toward the far side: one step forward (straight or diagonal), or a jump over any peg next to it, yours or theirs. After a jump you can jump again with the same peg. A peg that reaches the far side is home.
 Win: First to get all {pegs} pegs home.
 Lineup card: Step or jump your pegs across the board, over any peg in the way. Get all your pegs home first.
 Walkthrough 1: Tap one of your pegs, then a hole ahead of it.
@@ -914,17 +914,17 @@ Walkthrough 4: Bank enough to reach the target and win.
 Category: More skill
 Play: Tap left or right to flip. One ball per turn.
 Win: Light every target first.
-Lineup card: Tap left or right to flip. One ball a turn. Light every target first.
+Lineup card: Tap left or right to flip. One ball per turn. Light every target first.
 Walkthrough 1: Tap left or right to flip.
 Walkthrough 2: Each target you hit stays lit.
 Walkthrough 3: Light all your targets first to win.
 
 ## Pizza Chef [pizza]
 Category: More skill
-Play: Cut the pizza into {slices} even slices. The chef runs round it, and the line shows where he will cut. Tap to stop him: he cuts straight through the middle, then runs back the other way. {cutsText}. The more even the slices, the more points: up to {p1}.
+Play: Cut the pizza into {slices} even slices. The chef runs around it, and the line shows where he will cut. Tap to stop him: he cuts straight through the middle, then runs back the other way. {cutsText}. The more even the slices, the more points: up to {p1}.
 Win: First to {goal} points.{evenText}
-Lineup card: The chef runs round the pizza. Stop him to cut right across. The more even your slices, the more you score.
-Walkthrough 1: Tap to cut as the line comes round.
+Lineup card: The chef runs around the pizza. Stop him to cut right across. The more even your slices, the more you score.
+Walkthrough 1: Tap to cut as the line comes around.
 Walkthrough 2: Make every slice the same size.
 Walkthrough 3: More even scores more. Reach the target first to win.
 
@@ -958,7 +958,7 @@ Walkthrough 3: Reach the target first to win.
 ## Pool [pool]
 Category: More skill
 Play: Drag to aim and shoot.{goAgain} Sink the white and a ball comes back for you: one of your sunk balls, or a new one if none is sunk.
-Win: Sink all your balls on the table first. Sink the black ball and you lose. Both last balls down on one shot: a draw.
+Win: Sink all your balls on the table first. Sink the black ball and you lose. If both last balls go in on the same shot, it's a draw.
 Lineup card: Drag to aim and shoot. Sink all your balls first, and never the black.
 Walkthrough 1: Pull back from the white ball, then let go to shoot.
 Walkthrough 2: Sink the balls with your mark.
@@ -977,7 +977,7 @@ Walkthrough 3: Knock the ball into the goal at the top to win.
 Category: More brain
 Play: You both build one picture puzzle. Draw a piece: it fits next to a piece on the board.{rotText} Tap its place, or drag it there, within {secs} seconds. Right: it locks in and scores you a point. Wrong or too slow: it goes back in the pile.{edgeText}{goAgain}
 Win: Place more than half of the pieces.
-Lineup card: Build one picture puzzle together, a piece a go. Place more than half the pieces to win.
+Lineup card: Build one picture puzzle together, one piece per turn. Place more than half the pieces to win.
 Walkthrough 1: Tap Draw a piece.
 Walkthrough 2: Tap the spot where it fits.
 Walkthrough 3: Place more than half of the pieces to win.
@@ -986,7 +986,7 @@ Walkthrough 3: Place more than half of the pieces to win.
 Category: More skill
 Play: You are asked for an angle. Drag the skate ramp until it looks right, with no numbers to help, then send the skater. The closer you are, the more points: within {b1}° scores {p1}, within {b2}° {p2}, within {b3}° {p3}.
 Win: First to {goal} points.{evenText}
-Lineup card: Tilt a skate ramp to the angle asked for, by eye alone, then watch the jump. Closest scores most.
+Lineup card: Tilt a skate ramp to the angle asked for, just by eye, then watch the jump. Closest scores most.
 Walkthrough 1: Drag the ramp to the angle asked for.
 Walkthrough 2: See how far off you were.
 Walkthrough 3: Closer scores more. Reach the target first to win.
@@ -1004,7 +1004,7 @@ Walkthrough 3: Reach the finish line first to win.
 Category: More brain
 Play: Place a disc so that a straight line of the other player's discs is trapped between it and another of yours: they all flip to you. No such move? You pass.
 Win: When neither player can move, most discs wins.
-Lineup card: Trap the other player's discs between yours to flip them. All skill: every move is yours to read.
+Lineup card: Trap the other player's discs between yours to flip them. All skill, no luck.
 Walkthrough 1: Tap a dot. Trap their discs between yours.
 Walkthrough 2: Every disc you trap turns to your color.
 Walkthrough 3: Have the most discs at the end to win.
@@ -1032,7 +1032,7 @@ Walkthrough 4: Last: which suit? Get through all four to win.
 Category: More luck
 Play: Roll as many times as you dare, then bank your points. Roll a number you already rolled this turn and you lose them.
 Win: Bank {target} first.
-Lineup card: Roll as often as you dare, then bank. Roll a repeat and lose the lot. Bank the target first.
+Lineup card: Roll as often as you dare, then bank. Roll a repeat and lose it all. Bank the target first.
 Walkthrough 1: Tap Roll to add points to your pot.
 Walkthrough 2: Tap Bank to keep them.
 Walkthrough 3: Roll a number twice in one turn and you lose the pot.
@@ -1049,18 +1049,18 @@ Walkthrough 3: Land on a skull and you lose what you didn't bank.
 
 ## Road Hop [roadhop]
 Category: More skill
-Play: A turn is one crossing, and you have {maxSecs} seconds to make it. {hopText} Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, a token with the other player's mark, or running out of time ends your turn and you drop what you carry.
+Play: A turn is one crossing, and you have {maxSecs} seconds to make it. {hopText} Hop onto the tokens with your mark to pick them up, and reach the far side to bank them. A car, a token with the other player's mark, or running out of time ends your turn and you drop what you're carrying.
 Win: First to bank {target} tokens.
-Lineup card: Hop across traffic, grab your tokens and bank them on the far side. Mostly skill: your timing, your nerve.
+Lineup card: Hop across traffic, grab your tokens and bank them on the far side. Mostly skill and timing.
 Walkthrough 1: Tap to hop forward, swipe sideways. Grab your tokens.
-Walkthrough 2: Get across to bank them. A hit and you drop them.
+Walkthrough 2: Get across to bank them. Get hit and you drop them.
 Walkthrough 3: Bank enough tokens first to win.
 
 ## Road Race [rally]
 Category: More skill
-Play: Press GO and the car drives itself round the circuit: drag the steering wheel left and right to steer, and let go to straighten up. Leave the road and you crash: your turn is over, and your next one starts from there. Both players race the same circuit.
+Play: Press GO and the car drives itself around the track: drag the steering wheel left and right to steer, and let go to straighten up. Leave the road and you crash: your turn is over, and your next one starts from there. Both players race the same track.
 Win: First to finish {laps} laps.
-Lineup card: Steer your car round the winding road without leaving it. Finish the laps first.
+Lineup card: Steer your car around the winding road without leaving it. Finish the laps first.
 Walkthrough 1: Press Go, then turn the wheel to steer.
 Walkthrough 2: Leave the road and you crash. Next turn starts there.
 Walkthrough 3: Finish your laps first to win.
@@ -1153,9 +1153,9 @@ Walkthrough 3: Have the most points at the end to win.
 
 ## Shape Split [split]
 Category: More skill
-Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The nearer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
+Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The closer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
 Win: First to {target} points.
-Lineup card: Cut your shape in two with one straight line. The nearer to half and half, the more you score.
+Lineup card: Cut your shape in two with one straight line. The closer to half and half, the more you score.
 Walkthrough 1: Drag one straight line across the shape.
 Walkthrough 2: The closer to two equal halves, the more points.
 Walkthrough 3: Reach the target first to win.
@@ -1179,13 +1179,13 @@ Walkthrough 2: Tap the cup you think it's under.
 Walkthrough 3: Pick right enough times first to win.
 
 ## Shelves [shelves]
-Category: More brain
-Play: Pick a shelf. The wheel says how many of your boxes go on it, 1 to {wheel}. A full shelf goes to whoever has more boxes on it.
+Category: More luck
+Play: Pick a shelf. The wheel says how many of your boxes go on it, 1 to {wheel}. Get {maj} boxes on a shelf and it is yours.
 Win: Win {need} of the {n} shelves.
-Lineup card: Pick a shelf and the wheel drops 1 to 4 of your boxes on it. A full shelf is won by whoever has more boxes there.
+Lineup card: Pick a shelf and the wheel drops 1 to 4 of your boxes on it. Get 3 boxes on a shelf to win it. Win 3 shelves.
 Walkthrough 1: Tap a shelf.
 Walkthrough 2: The wheel says how many of your boxes land on it.
-Walkthrough 3: A full shelf goes to whoever has more boxes. Win most shelves.
+Walkthrough 3: Get 3 boxes on a shelf to win it. Win 3 shelves to win.
 
 ## Ship, Captain & Crew [scc]
 Category: More luck
@@ -1199,7 +1199,7 @@ Walkthrough 4: Reach the target cargo first to win.
 
 ## Shuffleboard [shuffle]
 Category: More skill
-Play: Flick up the lane to slide your puck: a faster flick slides further. It scores the zone it stops in: {z1}, {z2} or {z3}. Too short, off the end or off a side scores nothing.{sharedText}
+Play: Flick up the lane to slide your puck: a faster flick slides further. It scores the zone it stops in: {z1}, {z2} or {z3}. Too short, off the end or off a side gets no points.{sharedText}
 Win: First to {target} points.
 Lineup card: Flick your puck up the lane and score the zone it stops in. Reach the target first.
 Walkthrough 1: Swipe up to slide your puck.
@@ -1244,9 +1244,9 @@ Walkthrough 3: Reach the top first to win.
 
 ## Snapshot [snapshot]
 Category: More brain
-Play: Memorise the pattern, then tap it back and Submit.
+Play: Memorize the pattern, then tap it back and Submit.
 Win: Get 3 right. The grid gets bigger each time.
-Lineup card: Memorise the pattern, then tap it back. The grid grows each time. Get three right first.
+Lineup card: Memorize the pattern, then tap it back. The grid grows each time. Get three right first.
 Walkthrough 1: Tap Start and memorise the pattern.
 Walkthrough 2: Tap it back, then Submit.
 Walkthrough 3: Get enough right first to win.
@@ -1261,12 +1261,12 @@ Race Play: You each have a dog and your own treasure, the same number of steps f
 Race Win: Be the first dog onto your treasure.
 Lineup card: Move the dog a step and hear hotter, colder or the same. Be the one who finds the treasure.
 Walkthrough 1: Tap a square next to the dog to step there.
-Walkthrough 2: Hotter means nearer. Colder means further away.
+Walkthrough 2: Hotter means nearer. Colder means farther away.
 Walkthrough 3: Find the treasure first to win.
 
 ## Split It [pint]
 Category: More skill
-Play: Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop, and wherever it stops counts. Stop the level on the middle of your mark: a split scores 1{perfectText}. One hold a go, and a fresh pint every time.{goAgain}
+Play: Your pint glass has your mark on it. Hold to drink: the glass tips and the level drops. Let go to stop, and wherever it stops counts. Stop the level on the middle of your mark: a split scores 1{perfectText}. One hold per turn, and a full pint every time.{goAgain}
 Win: First to {goal} points.
 Lineup card: Hold to drink and let go to stop the level on your mark. Score enough splits first.
 Walkthrough 1: Press and hold to drink.
@@ -1275,8 +1275,8 @@ Walkthrough 3: Closer is better. Reach the target first to win.
 
 ## Squad Up [squads]
 Category: More brain
-Play: Send your squad to a free camp. Its soldiers count at every fort the camp has a path to. Squads grow for both players: one squad of 1, two of 2, three of 3, four of 4. Most soldiers holds a fort, and it locks once nobody can win it back.
-Win: Lock more than half of the forts, or hold the most once all {total} camps are taken. Level on forts, more soldiers wins.
+Play: Send your squad to a free camp. Its soldiers count at every fort the camp has a path to. Squads grow for both players: one squad of 1, two of 2, three of 3, four of 4. Whoever has the most soldiers at a fort holds it, and it locks once nobody can win it back.
+Win: Lock more than half of the forts, or hold the most once all {total} camps are taken. Tied on forts? More soldiers wins.
 Lineup card: Send squads to camps that guard several forts at once. Every squad is bigger than the last. Hold the most forts.
 Walkthrough 1: Tap a camp. Its soldiers count at every fort it touches.
 Walkthrough 2: Your squads get bigger every time.
@@ -1285,7 +1285,7 @@ Walkthrough 3: Lock more than half of the forts to win.
 ## Stack Trail [strail]
 Category: More brain
 Play: Put one of your discs on any stack. Then lift that whole stack and walk it across the tray, a step at a time, dropping its bottom disc on every spot you step on. Your disc lands last, on top. Only the top disc of a stack counts.
-Win: First to get {line} of their discs on top in a row wins. If you both run out of discs, it is a draw.
+Win: First to get {line} of their discs on top in a row wins. If you both run out of discs, it's a draw.
 Lineup card: Top a stack, lift it and drop a trail of discs. Four of your discs on top in a row wins.
 Walkthrough 1: Tap a stack to put your disc on top.
 Walkthrough 2: Walk the stack, leaving one disc on each spot.
@@ -1295,7 +1295,7 @@ Walkthrough 3: Get a row with your discs on top to win.
 Category: More brain
 Play: Claim a square. Pick the same square as your opponent in the same round and it's blocked for good.
 Win: {need} in a row.
-Lineup card: Claim squares at the same time as your rival: pick the same one and it's blocked. Get a line first.
+Lineup card: Claim squares at the same time as your opponent: pick the same one and it's blocked. Get a line first.
 
 ## Star Swarm [swarm]
 Category: More skill
@@ -1308,9 +1308,9 @@ Walkthrough 3: Reach the points target first to win.
 
 ## Stop Watch [stopwatch]
 Category: More skill
-Play: You get a target time. Tap Start: the watch counts up, then fades away after {fadeSecs}. Tap when you think the target has come. Within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.{perfectText}
+Play: You get a target time. Tap Start: the watch counts up, then fades away after {fadeSecs}. Tap when you think you've reached the target time. Within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.{perfectText}
 Win: First to {goal} points.{evenText}
-Lineup card: The watch fades after 2 seconds. Tap when you think the target time has come. Closest scores most.
+Lineup card: The watch fades after 2 seconds. Tap when you think you've reached the target time. Closest scores most.
 Walkthrough 1: Tap Start. The watch fades away, so keep counting.
 Walkthrough 2: Tap when you think you've hit the target time.
 Walkthrough 3: Closer scores more. Reach the target first to win.
@@ -1319,7 +1319,7 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 Category: More brain
 Play: Tap an empty square to take it and the squares around it, even your opponent's.
 Win: Own the most when the board is full.{earlyText}
-Lineup card: Take an empty square and every square around it, even your rival's. Own the most when it's full.
+Lineup card: Take an empty square and every square around it, even your opponent's. Own the most when it's full.
 Walkthrough 1: Tap an empty square. You take it and the ones around it.
 Walkthrough 2: You can take your opponent's squares too.
 Walkthrough 3: Own the most when the board is full.
@@ -1346,7 +1346,7 @@ Walkthrough 4: Knock out the other tank to win.
 
 ## Target Practice [target]
 Category: More skill
-Play: One throw is three taps: stop the line sweeping across, stop the line sweeping up and down, then stop the circle as it shrinks and grows. The dart lands somewhere inside the circle: a smaller circle is a surer shot. A hit knocks the target out.
+Play: One throw is three taps: stop the line sweeping across, stop the line sweeping up and down, then stop the circle as it shrinks and grows. The dart lands somewhere inside the circle: a smaller circle is more accurate. A hit knocks the target out.
 Win: First to knock out all {targets} of their targets.
 Lineup card: Stop two sweeping lines and a pulsing circle to throw. Knock out all your targets first.
 Walkthrough 1: Tap to stop the line going across.
@@ -1361,13 +1361,13 @@ Win: Trap the other penguin: when it has no step left, you win. Careful: trap yo
 Lineup card: Two penguins, one ice sheet. Slide a step, smash a tile, and trap the other penguin.
 Walkthrough 1: Slide your penguin a step.
 Walkthrough 2: Then smash a tile of ice.
-Walkthrough 3: Trap them so they cannot move.
+Walkthrough 3: Trap them so they can't move.
 
 ## Thirty-One [t31]
 Category: More luck
-Play: You hold 3 cards. Take the top card of the pile or the deck, then let one go. Only your best suit counts: ace 11, ten and pictures 10, others their number.{goAgain}
+Play: You hold 3 cards. Take the top card of the pile or the deck, then throw one away. Only your best suit counts: ace 11, tens and face cards 10, others their number.{goAgain}
 Win: Reach {target} in one suit.
-Lineup card: Take a card, let one go. Only your best suit counts. Reach the target in one suit first.
+Lineup card: Take a card, throw one away. Only your best suit counts. Reach the target in one suit first.
 Walkthrough 1: Take a card from the deck or the pile.
 Walkthrough 2: Throw one away. Only your best suit counts.
 Walkthrough 3: Reach the target in one suit to win.
@@ -1382,8 +1382,8 @@ Walkthrough 2: Get three in a row to win.
 
 ## Tippy Plank [plank]
 Category: More luck
-Play: You share one seesaw. Each turn, pick one of the things on show, a crate or a balloon, and put it on any empty spot. Crates push down, balloons lift, and things further from the middle count more. Each spot holds one thing.
-Win: Tip the plank all the way down on your side. If every spot fills first, the side it leans to wins. Dead level is a draw.
+Play: You share one seesaw. Each turn, pick one of the things shown, a crate or a balloon, and put it on any empty spot. Crates push down, balloons lift, and things further from the middle count more. Each spot holds one thing.
+Win: Tip the plank all the way down on your side. If every spot fills first, the side it leans to wins. Perfectly level is a draw.
 Lineup card: One seesaw for both of you. Place crates and balloons to tip it down on your side.
 Walkthrough 1: Pick a weight.
 Walkthrough 2: Set it on the plank.
@@ -1409,7 +1409,7 @@ Walkthrough 3: Get three of your cups on top in a row to win.
 
 ## Trail Race [trail]
 Category: More brain
-Play: Grow your trail by up to {cells} squares a turn: forward or sideways, never back. Both trails are walls: nobody crosses one. If you have no way to go when your turn comes, your trail is rubbed out and you start again from your own edge.
+Play: Grow your trail by up to {cells} squares per turn: forward or sideways, never back. Both trails are walls: nobody crosses one. If you have no way to go when your turn comes, your trail is erased and you start again from your own edge.
 Win: First to reach the far edge.{evenText}
 Lineup card: Grow your trail forward or sideways: trails are walls. Reach the far edge first.
 Walkthrough 1: Tap the dots to grow your trail, then tap Done.
@@ -1462,10 +1462,10 @@ Walkthrough 3: Line up your pieces in a row to win.
 
 ## Wall Race [walls]
 Category: More brain
-Play: On your turn step your pawn one square (not diagonally; pawns may share a square), or place one of your {walls} walls on a line between squares to slow the other pawn. A wall is two squares long and may never shut a pawn off from its far side.
+Play: On your turn step your pawn one square (not diagonally; pawns can share a square), or place one of your {walls} walls on a line between squares to slow the other pawn. A wall is two squares long and can never fully block a pawn's way across.
 Win: First pawn to reach the far side wins.
-Lineup card: Step your pawn or drop a wall to slow your rival. First pawn to the far side wins.
-Walkthrough 1: Tap a dot to step towards the far side.
+Lineup card: Step your pawn or drop a wall to slow the other pawn. First pawn to the far side wins.
+Walkthrough 1: Tap a dot to step toward the far side.
 Walkthrough 2: Or tap a gap to put a wall in their way.
 Walkthrough 3: Reach the far side first to win.
 
@@ -1488,7 +1488,7 @@ Walkthrough 3: Get water to your garden first.
 
 ## Word Tiles [wtiles]
 Category: More brain
-Play: Make one word from your tiles on the shared board, in a row or a column. The first goes through the centre; every other word joins the tiles already there. Tinted squares count extra. No word? Swap your tiles.{goAgain}
+Play: Make one word from your tiles on the shared board, in a row or a column. The first goes through the center; every other word joins the tiles already there. Tinted squares count extra. No word? Swap your tiles.{goAgain}
 Win: First to {target} points. If you both swap twice with no word between, the higher score wins.
 List dl: Double letter: that tile counts twice.
 List tl: Triple letter: that tile counts three times.
@@ -1580,7 +1580,7 @@ Button: Create account
 Not now: Not now
 
 ## Guest in a daily game [guestkeep]
-Line: You are playing as a guest. Create an account to keep this game on any device and get told when it is your turn.
+Line: You are playing as a guest. Create an account to keep this game on any device and get notified when it is your turn.
 Button: Create account
 
 ## Founding member offer [foundask]
