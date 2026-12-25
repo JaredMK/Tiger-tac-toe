@@ -14,23 +14,17 @@ import { tune, tuneLive } from '../../core/tune.js';
 export const BMF = { W: 100, H: 100, R: 24 };   // the field, and a planet's radius
 export const stale = mini => mini.v !== 2;
 
-// The maps, each set out by hand's rule and the same on both sides: planets' centers, the pairs that overlap (a pad in the middle of
-// each overlap) and the pads of a planet's own, `out` degrees either side of straight away from its overlaps.
-const rad = Math.PI / 180, r1 = v => Math.round(v * 10) / 10;
-const STAR = flip => { const q = Array.from({ length: 5 }, (_, i) => { const a = (72 * i - 90) * rad; return [50 + 27 * Math.cos(a), 52.6 + 27 * Math.sin(a)]; }); return flip ? q.map(([x, y]) => [x, 100 - y]) : q; };
-const MAPS = [
-  { o: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]], join: [[0, 2], [1, 2], [2, 3], [2, 4]], own: [[180, -90, 90], [180, -90, 90], [], [180, -90, 90], [180, -90, 90]] },   // (a die's five)
-  { o: STAR(false), join: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]], own: Array(5).fill([48, -48]) },
-  { o: STAR(true), join: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]], own: Array(5).fill([48, -48]) },
-];
-export const BEAM_MAPS = MAPS.length;
+// The map: a ring of five planets, either way up. Two pads in every overlap (each counts on both planets) and two of each planet's
+// own, `OUT` degrees either side of straight outwards. Two, so there is an even number of double pads and the first to move
+// never gets the odd one (Jared); every planet has the same pads.
+const rad = Math.PI / 180, r1 = v => Math.round(v * 10) / 10, OUT = 46;
+export const BEAM_MAPS = 2;
 export function beamMap(k) {
-  const M = MAPS[k] || MAPS[0], o = M.o.map(([x, y]) => [r1(x), r1(y)]), c = M.join.map(([a, b]) => ({ x: r1((o[a][0] + o[b][0]) / 2), y: r1((o[a][1] + o[b][1]) / 2), r: [a, b] }));
-  o.forEach(([x, y], g) => {
-    const near = M.join.filter(j => j.includes(g)).map(j => o[j[0] === g ? j[1] : j[0]]), ax = near.reduce((s, q) => s + q[0] - x, 0), ay = near.reduce((s, q) => s + q[1] - y, 0), away = Math.atan2(-ay, -ax);
-    for (const d of M.own[g]) { const a = away + (d === 180 ? 0 : d * rad); c.push({ x: r1(x + 17.4 * Math.cos(a)), y: r1(y + 17.4 * Math.sin(a)), r: [g] }); }
-  });
-  return { o, c };
+  const at = (r, deg) => { const x = 50 + r * Math.cos((deg - 90) * rad), y = 52.6 + r * Math.sin((deg - 90) * rad); return [r1(x), r1(k ? 100 - y : y)]; };
+  const o = Array.from({ length: 5 }, (_, i) => at(27, 72 * i)), mid = 27 * Math.cos(36 * rad), pad = ([x, y], r) => ({ x, y, r });
+  const both = o.flatMap((_, i) => [mid + 6.6, mid - 6.6].map(r => pad(at(r, 72 * i + 36), [i, (i + 1) % 5])));
+  const own = o.flatMap((_, i) => [-OUT, OUT].map(d => { const a = d * rad, x = 27 + 17.4 * Math.cos(a), y = 17.4 * Math.sin(a); return pad(at(Math.hypot(x, y), 72 * i + Math.atan2(y, x) / rad), [i]); }));
+  return { o, c: [...both, ...own] };
 }
 export const beamNeed = mini => Math.max(1, tune(mini).need);                  // aliens that win a planet
 export const beamWheel = mini => Math.max(1, tune(mini).wheel);                // the highest number on the wheel
@@ -40,7 +34,7 @@ export const beamWon = (mini, p) => mini.won.split(p).length - 1;
 
 export function create(type, rng) {
   needRng(rng); tuneLive('beams');
-  const { o, c } = beamMap(randInt(rng, MAPS.length));
+  const { o, c } = beamMap(randInt(rng, BEAM_MAPS));
   return { type, v: 2, o, c, own: '.'.repeat(c.length), num: Array(c.length).fill(0), cnt: { X: Array(5).fill(0), O: Array(5).fill(0) }, won: '.'.repeat(5), last: null };
 }
 // The pads to pick from: free, and on a planet still open (one whose planets are all won counts for nothing).

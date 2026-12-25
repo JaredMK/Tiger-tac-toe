@@ -33,8 +33,9 @@ function planets(mini, l, T) {
   const disc = ([x, y], v) => `<circle class="bmpl${v === '.' ? '' : ' ' + v}" cx="${x}" cy="${y}" r="${R}"/>`;
   const at = g => (T && T.wins.includes(g) ? T.winAt : null);
   // (the part two planets share: paler while either is still open)
-  const lens = mini.c.filter(c => c.r.length > 1).map(c => {
-    const [a, b] = c.r.map(g => mini.o[g]), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy), h = Math.sqrt(R * R - d * d / 4), p = s => `${(c.x - s * dy / d * h).toFixed(2)} ${(c.y + s * dx / d * h).toFixed(2)}`;
+  const pairs = mini.c.filter((c, i) => c.r.length > 1 && mini.c.findIndex(q => q.r.join() === c.r.join()) === i);
+  const lens = pairs.map(c => {
+    const [a, b] = c.r.map(g => mini.o[g]), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, h = Math.sqrt(R * R - d * d / 4), p = s => `${(mx - s * dy / d * h).toFixed(2)} ${(my + s * dx / d * h).toFixed(2)}`;
     const one = w => { const [u, v] = c.r.map(g => w[g]); return `<path class="bmlens${u !== '.' && u === v ? ' ' + u : u !== '.' && v !== '.' ? ' off' : ''}" d="M${p(1)}A${R} ${R} 0 0 0 ${p(-1)}A${R} ${R} 0 0 0 ${p(1)}Z"/>`; };
     return swap(one(was), one(won), T && T.wins.some(g => c.r.includes(g)) ? T.winAt : null);
   }).join('');

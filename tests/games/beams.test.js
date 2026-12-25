@@ -20,6 +20,8 @@ test('beams: the wheel: 0 to 4, every number as likely, by the move\'s rng alone
 test('beams: every map: five planets, each pad well inside one or two of them and apart, four pads or more a planet', () => {
   for (let k = 0; k < R.BEAM_MAPS; k++) {
     const { o, c } = R.beamMap(k); assert.equal(o.length, 5);
+    assert.equal(c.filter(q => q.r.length === 2).length % 2, 0, 'an even number of double pads: nobody gets the odd one');
+    assert.equal(new Set(o.map((_, g) => c.filter(q => q.r.includes(g)).length)).size, 1, 'every planet as many pads');
     o.forEach(([x, y], g) => { assert.ok(x >= 24 && x <= 76 && y >= 24 && y <= 76, `${k}/${g}: ${x} ${y}`); assert.ok(c.filter(q => q.r.includes(g)).length >= 4); });
     c.forEach((q, i) => {
       const inside = o.map(([x, y], g) => (Math.hypot(x - q.x, y - q.y) < R.BMF.R ? g : -1)).filter(g => g >= 0);

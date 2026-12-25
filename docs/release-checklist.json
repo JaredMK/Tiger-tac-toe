@@ -4162,6 +4162,20 @@
             "The square's small picture on the main board shows thin book spines."
           ],
           "who": "you"
+        },
+        {
+          "id": "beam-down-even-doubles",
+          "title": "Beam Down has an even number of x2 pads",
+          "steps": [
+            "In Admin, Games, Beam Down, tap Test play. Every place where two planets overlap has two pads marked x2, ten in all.",
+            "Every planet has the same number of pads."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests of both maps, 6,000 computer games (the first to move wins 56%), and screenshots at 360 and 390 px wide. Not played by a person."
+          }
         }
       ]
     }
