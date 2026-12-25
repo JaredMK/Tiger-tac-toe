@@ -55,7 +55,7 @@ test("the main menu's callout: to anyone with no account, a first visit too, unt
   t.mock.timers.enable({ apis: ['Date'], now: NOW });
   guest();
   const menu = renderMenu();
-  assert.match(menu, /class="fdcall" data-act="found-join"/);
+  assert.match(menu, /class="fdcall" data-act="perks"/);
   assert.match(menu, /Free Premium!.*Create an account by <strong>January 1<\/strong>/);
   guest(); OB._firstReset?.(); OB.obState.began = false; OB.obState.done = false; OB.obState.n = 0;
   assert.equal(OB.firstVisit(null), true);
@@ -92,7 +92,8 @@ test('the login screen and the perks page say it, and send a guest to sign up', 
   P.setPerksOpen(true);
   const page = P.renderPerks('menu');
   assert.match(page, /Free with an account by January 1/);
-  assert.match(page, /data-act="found-join"/);
+  assert.match(page, /class="pkfoot"><button[^>]*data-act="found-join"/, 'its sign-up, always in view');
+  assert.equal(P.PERKS.every(p => page.includes(p.title)), true, 'what Premium gets you');
   assert.doesNotMatch(page, /perks-go/);
   t.mock.timers.setTime(F.FOUND_END + 1);
   assert.doesNotMatch(renderLogin(false), /January 1/);

@@ -5,7 +5,7 @@
 //
 // Included (every admin-controlled settings node a player's game reads):
 //   releases          each game's release switch, its iOS switch (platform/ios), Coming soon and its date (soon),
-//                     Leaving soon (leaving), Remove from rotation days (retire), Deprioritized (depri), and the Super
+//                     Leaving soon (leaving), Remove from rotation days (retire), Deprioritized (depri), Ready for release (ready), and the Super
 //                     Chaos switch (superchaos: Classic only while it is off)
 //   features          Find Match on/off and admin-only (findMatch, findMatchAdmin)
 //   config/tune       every mini-game's settings (the Games page's fields, presets, Go again, Mode, the computer's levels)

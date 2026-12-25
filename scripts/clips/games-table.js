@@ -100,8 +100,16 @@ export const SCRIPTS = {
         if (ring(d)) await h.tap(ring(d));
         await h.wait(500);
       };
-      h.cue(); await h.wait(900); await roll(2, 4); h.cue(); await step(2, 0); await step(1, 1); await h.mine(); await h.wait(200);
-      await later(h, m => { m.pos.X = [4, 4, 6]; m.pos.O = [2, 3, 3]; }); await roll(3, 1); await step(2, 0); await step(1, 1); await h.mine(); await h.wait(300);
+      // The same by hand: the piece dragged onto its space.
+      const drag = async (k, d) => {
+        const p = await h.until(() => h.q(`[data-act="bglpk"][data-k="${k}"]`));
+        await h.glide(p); h.press(); await h.wait(150);
+        const { x, y } = h.at(); await h.glide([x + 12, y - 6], 90);
+        await h.glide(await h.until(() => ring(d)), 650); await h.wait(150); h.lift(); await h.wait(500);
+      };
+      const sent = async () => { await h.until(() => !h.mini().dice); await h.mine(); };   // (the turn goes in a beat after its last step)
+      h.cue(); await h.wait(900); await roll(2, 4); h.cue(); await step(2, 0); await step(1, 1); await sent(); await h.wait(200);
+      await later(h, m => { m.pos.X = [4, 4, 6]; m.pos.O = [2, 3, 3]; }); await roll(3, 1); await drag(2, 0); await step(1, 1); await sent(); await h.wait(300);
       await later(h, m => { m.pos.X = [11, 11, 8]; m.pos.O = [9, 8, 8]; }); await roll(5, 2); if (h.q('[data-act="bglto"]')) await step(2, 0); await h.won();
     },
   },

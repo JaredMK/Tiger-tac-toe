@@ -5,4 +5,5 @@ import { SCRIPTS as C } from './games-table.js';
 import { SCRIPTS as D } from './games-aim.js';
 import { SCRIPTS as F } from './games-live.js';
 import { SCRIPTS as G } from './games-round.js';
-export const SCRIPTS = { ...A, ...B, ...C, ...D, ...F, ...G };
+import { SCRIPTS as H } from './games-board.js';
+export const SCRIPTS = { ...A, ...B, ...C, ...D, ...F, ...G, ...H };

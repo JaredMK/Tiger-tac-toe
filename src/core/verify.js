@@ -39,6 +39,7 @@ export function onlineCheck(mini, p, m, now, since) {
   if (!mini) return { why: 'bad' };
   const type = mini.type, started = mini.started && mini.started[p] != null ? mini.started[p] : null;
   if (m === 'auto') return AUTO_FROM_PHONE.includes(type) ? null : { why: 'auto' };
+  if (type === 'blocks' && m === 'end') return { why: 'auto' };   // (Block Drop: a turn is all its pieces, 24 December 2026; only a turn out of time ends early, and that move is the server's)
   if (RUN_TYPES.includes(type)) {
     if (!m || typeof m !== 'object') return { why: 'bad' };
     if (typeof m.log !== 'string') return { why: 'log' };

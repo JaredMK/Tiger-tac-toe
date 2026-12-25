@@ -17,7 +17,7 @@ function seed() {
  S.socialReset(); D.dailyReset();
 }
 
-test('rematch enters an existing or accepted game directly from the server answer',async()=>{
+test('rematch enters the accepted game directly from the server answer',async()=>{
  seed(); const calls=[];
  C.setCall(async(name,data)=>{calls.push([name,data]);return {ok:true,game:'existing01',side:'O'};});
  await S.dailyRematch('friend','Alex',['ttt']);
@@ -46,11 +46,11 @@ test('Active Games and "sent" show on the tap, before the server answers',async(
  assert.equal(S.note,'Daily challenge sent to Alex.');
 });
 
-test('a game already on the list opens with no server call; their waiting challenge is never called sent',async()=>{
+test('a game under way with them does not stand in for the new one; their waiting challenge is never called sent',async()=>{
  seed();D.setDaily({going00001:{opp:'friend',name:'Alex',side:'O',turn:'them',upd:1,dl:Date.now()+9e6,seq:1}});
- let n=0;C.setCall(async()=>{n++;return {ok:true};});
+ let n=0;C.setCall(async()=>{n++;return {ok:true,id:'new01'};});
  await S.dailyRematch('friend','Alex',['ttt']);
- assert.equal(n,0);assert.equal(state.online.game,'going00001');
+ assert.equal(n,1);assert.equal(state.online,null);assert.equal(state.screen,'games');assert.match(S.note,/Daily challenge sent to Alex/);
  seed();S.setSocial({chIn:{c1:{from:'friend',name:'Alex',kind:'daily',exp:Date.now()+9e6}}});
  C.setCall(async()=>({ok:true,game:'accepted01',side:'O'}));
  const p=S.dailyRematch('friend','Alex',['ttt']);

@@ -11,14 +11,25 @@ function active(f, id, from = a, to = b, status = 'playing') {
   f.put('games/' + id + '/pub', { mode: 'daily', status, players: { X: { uid: from }, O: { uid: to } } });
   f.put('daily/' + from + '/' + id, { opp: to, upd: f.time });
 }
-test('Rematch reopens an existing game before accepting a pending invitation', async () => {
-  const f = setup(), incoming = await send(f, b, a);
-  active(f, 'existingGame');
-  assert.equal((await rematch(f)).game, 'existingGame');
-  assert.equal(f.get('challengesOut/' + b + '/' + incoming.id + '/status'), 'pending');
-  assert.equal(games(f).length, 1);
+test('Rematch asks for a new game while one is under way, and their Rematch confirms it', async () => {
+  const f = setup();
+  active(f, 'existingGame'); f.put('daily/' + b + '/existingGame', { opp: a, upd: f.time });
+  const asked = await rematch(f);
+  assert.equal(asked.ok, true); assert.equal(asked.game, undefined); assert.ok(asked.id);
+  const yes = await rematch(f, b, a);
+  assert.ok(yes.game); assert.notEqual(yes.game, 'existingGame');
+  assert.equal(f.get('challengesOut/' + a + '/' + asked.id + '/status'), 'accepted');
+  assert.equal(Object.keys(f.get('challengesOut/' + b) || {}).length, 0, 'no second request back');
+  assert.equal(games(f).length, 2);
 });
-test('Rematch accepts an incoming Daily challenge and both players reopen that game', async () => {
+test('Once the new game is a minute old, Rematch asks for another', async () => {
+  const f = setup(); await send(f, b, a);
+  const first = await rematch(f);
+  f.time += 60000;
+  const r = await rematch(f);
+  assert.equal(r.game, undefined); assert.ok(r.id); assert.ok(first.game);
+});
+test('Rematch accepts an incoming Daily challenge and a repeated tap opens that game', async () => {
   const f = setup(), incoming = await send(f, b, a);
   const accepted = await rematch(f);
   assert.equal(accepted.ok, true);

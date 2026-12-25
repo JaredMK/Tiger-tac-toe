@@ -5,7 +5,7 @@ const FIREBASE_CONFIG = window.TTC_ENV.config;   // production or staging, by th
 const STAGING = window.TTC_ENV.staging;
 const MODES = [['local', 'Two players'], ['cpu', 'vs Computer'], ['chaos', 'Super Chaos'], ['cvc', 'Computer vs Computer (old)'], ['friend', 'Friend code'], ['match', 'Find Match'], ['bot', 'Find Match vs a bot'], ['casual', 'Casual (old)'], ['ranked', 'Ranked (old)']];
 const MODE_COLORS = { local: 'var(--o)', cpu: 'var(--sky)', chaos: '#d9622b', cvc: 'var(--stone)', friend: 'var(--plum)', match: 'var(--green)', bot: '#2f7f6f', casual: '#8fbf7a', ranked: 'var(--x)' };
-const GAMES = { ttt: 'Tic-tac-toe', abctac: 'ABC Tac Toe', c4: 'Four in a Row', bs: 'Sea Battle', wordle: 'Five Letters', hangman: 'Hangman', hex: 'Hex', hilo: 'Higher/Lower', snakes: 'Snakes and Ladders', memory: 'Find the Pair', candy: 'Candy Race', bump: 'Bump', coins: 'Coin Flip', pig: 'Risky Rolls', hunt: 'Treasure Hunt', mastermind: 'Codebreaker', bj: '21', bus: 'Ride the Bus', rl: 'Little Wheel', bullseye: 'Bullseye', echo: 'Echo', plinko: 'Peg Drop', pong: 'Cup Pong', trivia: 'Trivia', oddone: 'Odd One Out', dash: 'Dash', lane: 'Lane Rush', golf: 'Mini Golf', pool: 'Pool', bowling: 'Bowling', craps: 'Krabs', takeover: 'Takeover', flood: 'Flood', seating: 'Seating', districts: 'Districts', shelves: 'Shelves', roads: 'Roads', flap: 'Flap', chopper: 'Chopper', patterns: 'Patterns', wheels: 'Risky Spins', apple: 'Apple Pick', sniff: 'Sniff', clash: 'Standoff Grid', headcount: 'Headcount', flash: 'Flash', snapshot: 'Snapshot', shell: 'Shell Game', skyhop: 'Sky Hop', scoop: 'Scoop Stack', pinball: 'Pinball', muncher: 'Muncher', swarm: 'Star Swarm', bricks: 'Brick Break', snake: 'Snake', dominoes: 'Dominoes', war: 'War', shut: 'Shut the Box', combo: 'Dice Combo', bglite: 'Backgammon Lite', scc: 'Ship, Captain & Crew', rps: 'Rock Paper Scissors', poker: 'Poker Hands', t31: 'Thirty-One', rummy: 'Rummy Lite', claw: 'Claw Machine', duck: 'Hook-a-Duck', pusher: 'Coin Pusher', wtiles: 'Word Tiles', scratch: 'Scratch & Match', bingo: 'Bingo', piggy: 'Pig', bridge: 'Glass Bridge', reels: 'Fruit Reels', homer: 'Home Run Heroes', stopwatch: 'Stop Watch', pageturn: 'Page Turner', redlight: 'Red Light Green Light', minusone: 'Minus One', treasure: 'Treasure Keys', chase: 'Chase Around', safetynet: 'Safety Net', crocbite: 'Croc Bite', fullhouse: 'Full House', tippytray: 'Tippy Tray', rampup: 'Ramp Up', lumberjack: 'Lumberjack', leftover: 'Leftover Pizza', patiojob: 'Patio Job', marchband: 'Marching Band', birdsong: 'Bird Song', strail: 'Stack Trail', pizza: 'Pizza Chef', geopin: 'Drop a Pin', squads: 'Squad Up', beams: 'Beam Down', maze: 'Maze Runner', split: 'Shape Split', faces: 'Mystery Face', mahjong: 'Mahjong', pegs: 'Peg Jump Race', twist: 'Twist Four', mancala: 'Mancala Race', walls: 'Wall Race', target: 'Target Practice', heads: 'Heads or Tails', proll: 'Point Roll', marble: 'Marble Toss', shuffle: 'Shuffleboard', toss: 'Bin Shot', cricket: 'Darts Cricket', slice: 'Fruit Slice', rhythm: 'Rhythm Tap', rally: 'Road Race', blocks: 'Block Drop', numbers: 'Number Shuffle', trail: 'Trail Race', keydrop: 'Key Drop', pint: 'Split It', gems: 'Gem Swap', castle: 'Castle Smash', tanks: 'Tank Duel', jigsaw: 'Puzzle Build', hive: 'Letter Hive', barrel: 'Barrel Launch', doors: 'Door Drop', 'hot-potato': 'Hot Potato', 'hibachi-chef': 'Hibachi Chef', moles: 'Mole Bonk', reversi: 'Reversi', paintball: 'Paintball', timeline: 'History Line', roadhop: 'Road Hop', coinrace: 'Coin Flip Race', colorwars: 'Color Wars', blox: 'Blocks', gumball: 'Gumball Guess', mtiles: 'Merge Tiles', paintmix: 'Paint Mix', fmerge: 'Fruit Merge', hippo: 'Hippo Gobble', shark: 'Shark Snack', psoccer: 'Pool Soccer', mpaint: 'Maze Paint', frenzy: 'Fish Frenzy', topcup: 'Top Cup' };   // the games in the pool (Hexapawn and the Dice race are gone; their numbers stay in the database)
+const GAMES = { ttt: 'Tic-tac-toe', rollfour: 'Roll Four', thinice: 'Thin Ice', plank: 'Tippy Plank', ringking: 'King of the Ring', pipes: 'Water Works', knockout: 'Knockout', abctac: 'ABC Tac Toe', tallorder: 'Tall Order', balloon: 'Balloon Launch', c4: 'Four in a Row', bs: 'Sea Battle', wordle: 'Five Letters', hangman: 'Hangman', hex: 'Hex', hilo: 'Higher/Lower', snakes: 'Snakes and Ladders', memory: 'Find the Pair', candy: 'Candy Race', bump: 'Bump', coins: 'Coin Flip', pig: 'Risky Rolls', hunt: 'Treasure Hunt', mastermind: 'Codebreaker', bj: '21', bus: 'Ride the Bus', rl: 'Little Wheel', bullseye: 'Bullseye', echo: 'Echo', plinko: 'Peg Drop', pong: 'Cup Pong', trivia: 'Trivia', oddone: 'Odd One Out', dash: 'Dash', lane: 'Lane Rush', golf: 'Mini Golf', pool: 'Pool', bowling: 'Bowling', craps: 'Krabs', takeover: 'Takeover', flood: 'Flood', seating: 'Seating', districts: 'Districts', shelves: 'Shelves', roads: 'Roads', flap: 'Flap', chopper: 'Chopper', patterns: 'Patterns', wheels: 'Risky Spins', apple: 'Apple Pick', sniff: 'Sniff', clash: 'Standoff Grid', headcount: 'Headcount', flash: 'Flash', snapshot: 'Snapshot', shell: 'Shell Game', skyhop: 'Sky Hop', scoop: 'Scoop Stack', pinball: 'Pinball', muncher: 'Muncher', swarm: 'Star Swarm', bricks: 'Brick Break', snake: 'Snake', dominoes: 'Dominoes', war: 'War', shut: 'Shut the Box', combo: 'Dice Combo', bglite: 'Backgammon Lite', scc: 'Ship, Captain & Crew', rps: 'Rock Paper Scissors', poker: 'Poker Hands', t31: 'Thirty-One', rummy: 'Rummy Lite', claw: 'Claw Machine', duck: 'Hook-a-Duck', pusher: 'Coin Pusher', wtiles: 'Word Tiles', scratch: 'Scratch & Match', bingo: 'Bingo', piggy: 'Pig', bridge: 'Glass Bridge', reels: 'Fruit Reels', homer: 'Home Run Heroes', stopwatch: 'Stop Watch', pageturn: 'Page Turner', redlight: 'Red Light Green Light', minusone: 'Minus One', treasure: 'Treasure Keys', chase: 'Chase Around', safetynet: 'Safety Net', crocbite: 'Croc Bite', fullhouse: 'Full House', tippytray: 'Tippy Tray', rampup: 'Ramp Up', lumberjack: 'Lumberjack', leftover: 'Leftover Pizza', patiojob: 'Patio Job', marchband: 'Marching Band', birdsong: 'Bird Song', strail: 'Stack Trail', pizza: 'Pizza Chef', geopin: 'Drop a Pin', squads: 'Squad Up', beams: 'Beam Down', maze: 'Maze Runner', split: 'Shape Split', faces: 'Mystery Face', mahjong: 'Mahjong', pegs: 'Peg Jump Race', twist: 'Twist Four', mancala: 'Mancala Race', walls: 'Wall Race', target: 'Target Practice', heads: 'Heads or Tails', proll: 'Point Roll', marble: 'Marble Toss', shuffle: 'Shuffleboard', toss: 'Bin Shot', cricket: 'Darts Cricket', slice: 'Fruit Slice', rhythm: 'Rhythm Tap', rally: 'Road Race', blocks: 'Block Drop', numbers: 'Number Shuffle', trail: 'Trail Race', keydrop: 'Key Drop', pint: 'Split It', gems: 'Gem Swap', castle: 'Castle Smash', tanks: 'Tank Duel', jigsaw: 'Puzzle Build', hive: 'Letter Hive', barrel: 'Barrel Launch', doors: 'Door Drop', 'hot-potato': 'Hot Potato', 'hibachi-chef': 'Hibachi Chef', moles: 'Mole Bonk', reversi: 'Reversi', paintball: 'Paintball', timeline: 'History Line', roadhop: 'Road Hop', coinrace: 'Coin Flip Race', colorwars: 'Color Wars', blox: 'Blocks', gumball: 'Gumball Guess', mtiles: 'Merge Tiles', paintmix: 'Paint Mix', fmerge: 'Fruit Merge', hippo: 'Hippo Gobble', shark: 'Shark Snack', psoccer: 'Pool Soccer', mpaint: 'Maze Paint', frenzy: 'Fish Frenzy', topcup: 'Top Cup' };   // the games in the pool (Hexapawn and the Dice race are gone; their numbers stay in the database)
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let BAL = null;                                                            // src/admin/balance.js: a game's version card (its saves)
@@ -306,7 +306,7 @@ function votesView() {
   if (vt.msg.loadFailed) return LINEUP_HISTORY_LINK + '<div class="card">Couldn’t load the vote schedule. Select Refresh to retry.</div>';
   if (!vt.data) return LINEUP_HISTORY_LINK + '<div class="card"><p>Loading…</p></div>';
   return LINEUP_HISTORY_LINK +
-    VOTES.votesPage(vt.data, { now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, msg: vt.msg });
+    VOTES.votesPage(vt.data, { now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, status: statusOf, msg: vt.msg });
 }
 const lh = { load: null, sources: null, page: null, error: false };
 function lineupHistoryView(ballots) {
@@ -493,6 +493,38 @@ async function envApply() {
   env.applying = false; env.confirm = false; env.msg = '';
   await envLoad();
   window.scrollTo(0, 0);
+}
+// ---------- Push one game to production (December 2026, a game's page, staging only): that game's settings alone, by the same two
+// server calls (envCompare, envApply). Drawn in place (pushDraw), never by a redraw, so nothing typed on the page is lost. ----------
+let push = null;                                                 // { t, busy, err, data, applying, result }: the game's page it belongs to
+const pushHtml = t => (push && push.t === t && ENVS ? ENVS.pushCard(Object.assign({ names: GAMES, label: envLabel }, push)) : '');
+function pushDraw() { const h = document.getElementById('pushBox'); if (h && push && h.dataset.game === push.t) h.innerHTML = pushHtml(push.t); }
+async function pushOpen(t, btn) {
+  if (!STAGING || (push && (push.busy || push.applying))) return;
+  const page = document.getElementById('gamePage');
+  if (page && page.classList.contains('dirty')) { said(btn, false, 'Save first: only saved settings are pushed'); return; }
+  const mine = push = { t, busy: true };
+  try {
+    if (!ENVS) ENVS = await import('./src/admin/envs.js');
+    pushDraw();
+    mine.data = (await fb.fnM.httpsCallable(fb.fns, 'envCompare')({})).data;
+  } catch (e) { mine.err = { message: e.message, details: e.details || null }; }
+  mine.busy = false;
+  if (push === mine) pushDraw();
+}
+async function pushGo() {
+  const mine = push;
+  if (!STAGING || !mine || !mine.data || mine.applying || mine.data.peer.env !== 'production') return;
+  const items = ENVS.envPicked(mine.data, GAMES, ENVS.gamePaths(mine.data, GAMES, mine.t), 'production');
+  if (!items.length) return;
+  mine.applying = true; pushDraw();
+  try {
+    const r = (await fb.fnM.httpsCallable(fb.fns, 'envApply')({ to: 'peer', items: items.map(i => ({ path: i.path, from: i.from === undefined ? null : i.from, was: i.was === undefined ? null : i.was })) })).data;
+    mine.result = Object.assign({ to: 'production' }, r);
+    if (r.ok) env.data = null;                                   // (the Staging vs production page reads both again when next opened)
+  } catch (e) { mine.result = { ok: false, error: e.message, to: 'production' }; }
+  mine.applying = false; mine.data = null;
+  if (push === mine) pushDraw();
 }
 // ---------- Game text (December 2026): every game's words, edited here and read by the game as it starts ----------
 // (src/admin/gametext.js draws it from core/gametext.js's fields). The drafts are the page's (txt.drafts: game -> field ->
@@ -725,7 +757,7 @@ const onGamesList = h => /^#games\/?$/.test(h);
 window.addEventListener('hashchange', e => {
   if (view.status !== 'ready') { lastHash = location.hash; return; }
   const from = lastHash, to = location.hash;
-  lastHash = to; navOpen = false; srchIdx = null;           // (the search reads the page's values afresh)
+  lastHash = to; navOpen = false; srchIdx = null; push = null;           // (the search reads the page's values afresh)
   if (onGamesList(from)) {                                  // leaving the list: its scroll stays, with the game opened (the hash's)
     const m = /^#games\/([\w-]+)/.exec(to);
     if (m) gamesMemo = { y: gamesMemo && gamesMemo.live != null ? gamesMemo.live : window.scrollY, t: m[1] };
@@ -825,18 +857,20 @@ async function allowEdit(el, email, on) {
 
 // ---------- game releases: Released or Admin only, per mini-game (releases/{type}, read by the game and the server) ----------
 // A game not in the database is as the code has it (TEST_TYPES in src/games/index.js, from each game's meta.js: admin only until released here).
-const TEST_TYPES = ['abctac', 'strail', 'topcup', 'birdsong', 'marchband', 'patiojob', 'leftover', 'lumberjack', 'rampup', 'tippytray', 'fullhouse', 'crocbite', 'safetynet', 'pizza', 'geopin', 'beams', 'squads', 'chase', 'treasure', 'minusone', 'redlight', 'pageturn', 'stopwatch', 'frenzy', 'mpaint', 'psoccer', 'hippo', 'shark', 'fmerge', 'paintmix', 'mtiles', 'gumball', 'blox', 'colorwars', 'coinrace', 'roadhop', 'timeline', 'paintball', 'reversi', 'moles', 'hibachi-chef', 'hot-potato', 'barrel', 'doors', 'pint', 'gems', 'castle', 'tanks', 'jigsaw', 'hive', 'keydrop', 'trail', 'numbers', 'blocks', 'rally', 'rhythm', 'slice', 'cricket', 'toss', 'shuffle', 'marble', 'proll', 'heads', 'target', 'walls', 'mancala', 'twist', 'pegs', 'mahjong', 'faces', 'split', 'maze', 'homer', 'reels', 'bridge', 'piggy', 'shell', 'wtiles', 'claw', 'duck', 'pusher', 'poker', 't31', 'rummy', 'rps', 'shut', 'combo', 'bglite', 'scc', 'bullseye', 'echo', 'plinko', 'pong', 'trivia', 'oddone', 'dash', 'lane', 'golf', 'pool', 'bowling', 'craps', 'takeover', 'flood', 'seating', 'districts', 'shelves', 'roads', 'flap', 'chopper', 'patterns', 'wheels', 'sniff', 'headcount', 'flash', 'snapshot', 'skyhop', 'scoop', 'pinball', 'clash', 'hex', 'apple', 'muncher', 'swarm', 'bricks', 'snake', 'dominoes', 'war', 'scratch', 'bingo'];   // (as engine.js has them; the switches cover every game the stats know)
+const TEST_TYPES = ['rollfour', 'thinice', 'plank', 'ringking', 'pipes', 'knockout', 'tallorder', 'balloon', 'abctac', 'strail', 'topcup', 'birdsong', 'marchband', 'patiojob', 'leftover', 'lumberjack', 'rampup', 'tippytray', 'fullhouse', 'crocbite', 'safetynet', 'pizza', 'geopin', 'beams', 'squads', 'chase', 'treasure', 'minusone', 'redlight', 'pageturn', 'stopwatch', 'frenzy', 'mpaint', 'psoccer', 'hippo', 'shark', 'fmerge', 'paintmix', 'mtiles', 'gumball', 'blox', 'colorwars', 'coinrace', 'roadhop', 'timeline', 'paintball', 'reversi', 'moles', 'hibachi-chef', 'hot-potato', 'barrel', 'doors', 'pint', 'gems', 'castle', 'tanks', 'jigsaw', 'hive', 'keydrop', 'trail', 'numbers', 'blocks', 'rally', 'rhythm', 'slice', 'cricket', 'toss', 'shuffle', 'marble', 'proll', 'heads', 'target', 'walls', 'mancala', 'twist', 'pegs', 'mahjong', 'faces', 'split', 'maze', 'homer', 'reels', 'bridge', 'piggy', 'shell', 'wtiles', 'claw', 'duck', 'pusher', 'poker', 't31', 'rummy', 'rps', 'shut', 'combo', 'bglite', 'scc', 'bullseye', 'echo', 'plinko', 'pong', 'trivia', 'oddone', 'dash', 'lane', 'golf', 'pool', 'bowling', 'craps', 'takeover', 'flood', 'seating', 'districts', 'shelves', 'roads', 'flap', 'chopper', 'patterns', 'wheels', 'sniff', 'headcount', 'flash', 'snapshot', 'skyhop', 'scoop', 'pinball', 'clash', 'hex', 'apple', 'muncher', 'swarm', 'bricks', 'snake', 'dominoes', 'war', 'scratch', 'bingo'];   // (as engine.js has them; the switches cover every game the stats know)
 const isReleased = t => (ctl.releases && typeof ctl.releases[t] === 'boolean' ? ctl.releases[t] : !TEST_TYPES.includes(t));
 // Per platform (src/core/client.js): a released game can be switched off on iOS alone (releases/platform/ios/{type} false);
 // on means as released. The web has no switch of its own: a game is off there by un-releasing it.
 const iosOff = t => !!(ctl.releases && ctl.releases.platform && ctl.releases.platform.ios && ctl.releases.platform.ios[t] === false);
-// A game's status (src/core/games.js gameStatus): Released, Testing (admin only) or Deprioritized (releases/depri/{type}
-// true on a game not released: kept in the code, its page and stats here, but dealt to nobody, the admin included: off the
-// admin's Mini-games checklists, templates, How to Play, Practice and the Game lineup). Releasing a game clears the flag.
+// A game's status (src/core/games.js gameStatus), one of five (24 December 2026, Jared), each worked out from the switches:
+// In lineup (released), Deprioritized (releases/depri/{type}: dealt to nobody, the admin included), Ready for release
+// (releases/ready/{type}, or Coming soon, so a game voted in is ready by itself; dealt as a Testing game is), Out of
+// lineup (outLineup/{type}: was released and left; premium members play it), else Testing (admin only).
 const depriOf = t => !isReleased(t) && !!(ctl.releases && ctl.releases.depri && ctl.releases.depri[t] === true);
-const statusOf = t => (isReleased(t) ? 'released' : depriOf(t) ? 'depri' : 'testing');
-const STATUS = [['released', 'Released'], ['testing', 'Testing'], ['depri', 'Deprioritized']];
-const STATUS_BADGE = { released: ['rel', 'Released'], testing: ['adm', 'Testing'], depri: ['dep', 'Deprioritized'] };
+const flagOn = (node, t) => !!(ctl.releases && ctl.releases[node] && ctl.releases[node][t] === true);
+const statusOf = t => (isReleased(t) ? 'released' : depriOf(t) ? 'depri' : flagOn('ready', t) || soonSet(t) ? 'ready' : outShown(t) ? 'out' : 'testing');
+const STATUS = [['released', 'In lineup'], ['out', 'Out of lineup'], ['ready', 'Ready for release'], ['testing', 'Testing'], ['depri', 'Deprioritized']];
+const STATUS_BADGE = { released: ['rel', 'In lineup'], out: ['out', 'Out of lineup'], ready: ['rdy', 'Ready'], testing: ['adm', 'Testing'], depri: ['dep', 'Deprioritized'] };
 // Leaving soon (releases/leaving/{type}: true, or a plain date; src/core/games.js leavingOn): a banner across the game's
 // card in the Game lineup's In rotation list, on each platform where it is released. A leaving date also takes it out on
 // that New York day (inRotation, and the server's minute sweep sets it to Testing: scheduleDue), as a release date
@@ -890,7 +924,7 @@ function retireCard() {
 function effectiveLine(t) {
   if (!GCORE) return '';
   const eff = GCORE.inRotation(ctl.releases || {}, nyDayAdmin()), w = GCORE.releasedOn(t, eff, 'web'), i = GCORE.releasedOn(t, eff, 'ios');
-  const now = w && i ? 'released on web and iOS' : w ? 'released on the web, not on iOS' : i ? 'released on iOS, not on the web' : depriOf(t) ? 'deprioritized: dealt to nobody' : 'not released (admin only)';
+  const now = w && i ? 'released on web and iOS' : w ? 'released on the web, not on iOS' : i ? 'released on iOS, not on the web' : depriOf(t) ? 'deprioritized: dealt to nobody' : statusOf(t) === 'out' ? 'out of lineup: premium members only' : statusOf(t) === 'ready' ? 'not released yet (admin only until it is)' : 'not released (admin only)';
   const next = [soonDateOf(t) && soonDateOf(t) > nyDayAdmin() ? `releases ${shortDay(soonDateOf(t))}` : '', leaveShown(t) && leaveDateOf(t) && leaveDateOf(t) > nyDayAdmin() ? `leaves ${shortDay(leaveDateOf(t))}` : '', ...RET_PLATS.map(([p, lab]) => (retRaw(p, t) && !retGone(p, t) ? `leaves ${p === 'ios' ? 'iOS ' : ''}${shortDay(retRaw(p, t))}` : ''))].filter(Boolean);
   return `<p class="note eff" id="effLine"><b>Players now:</b> ${esc(now)}${next.length ? ` · scheduled: ${esc(next.join(', '))} (New York day; applied within a minute, no page needed)` : ''}</p>`;
 }
@@ -905,13 +939,12 @@ function releaseCard(t) {
       <label class="rf soondate"><span>Release date</span><input type="date" data-soondate="${t}" value="${esc(soonDateOf(t))}"${soonShown(t) ? '' : ' disabled'}></label></div>
     <div class="row leaverow"><label class="sw leave"><input type="checkbox" data-leaving="${t}"${leaveShown(t) ? ' checked' : ''}${on ? '' : ' disabled'}><span class="${leaveShown(t) ? 'good' : ''}">${leaveShown(t) ? 'Leaving soon' : on ? 'Not leaving' : 'Leaving soon: not released'}</span></label>
       <label class="rf leavedate"><span>Leaving date</span><input type="date" data-leavedate="${t}" value="${esc(leaveDateOf(t))}"${leaveShown(t) ? '' : ' disabled'}></label>${leaveShown(t) && !leaveDateOf(t) && retRaw('all', t) ? `<span class="note" style="margin:0">Banner: the removal day, ${esc(shortDay(retRaw('all', t)))}</span>` : ''}</div>
-    <div class="row outrow"><label class="sw out"><input type="checkbox" data-outl="${t}"${outShown(t) ? ' checked' : ''}${on || depriOf(t) ? ' disabled' : ''}><span class="${outShown(t) ? 'good' : ''}">${outShown(t) ? 'Out of lineup (premium)' : on ? 'Out of lineup: released' : depriOf(t) ? 'Out of lineup: deprioritized' : 'Not out of lineup'}</span></label></div>
     <div class="row retrow"><h3>Remove from rotation</h3>${RET_PLATS.map(([p, lab]) => `<label class="rf"><span>${lab}${retGone(p, t) ? ' (out)' : ''}</span><input type="date" data-retire="${p}" data-rt="${t}" value="${esc(retRaw(p, t))}"></label>${retRaw(p, t) ? `<button class="btn sm" data-retclear="${t}" data-p="${p}">Clear</button>` : ''}`).join('')}</div>
     ${effectiveLine(t)}${soonLate(t) ? `<p class="note warn" id="soonLate">The release date (${esc(soonDateOf(t))}) has come: the game goes live within a minute (the server's sweep releases it).</p>` : ''}
     <p class="note">${esc(catName(t))} · ${esc((m.info && m.info.hint) || '')}${from}</p>
     <p class="note">A tap releases or un-releases at once, for new matches; matches under way are not affected. Admin only: the game exists for nobody but you (not in the Advanced checklist, How to Play, random draws, Find Match or anyone else's rooms); you play it in local matches and friend games you host, and your guest plays it in that match only. Find Match deals released games only, even for you; squares of admin-only games are counted under "Admin-only games (testing)" in the stats. iOS off keeps a released game out of the iOS app (its local matches, and any online match with an iOS player in it) while the web still has it: it only ever takes a released game away from iOS, never gives iOS one the web lacks.</p>
     <p class="note">Coming soon lists the game first in the main menu's Game lineup, on each platform where it is not released (never Released and Coming soon on one platform), with a sticker from its release date as each player's own day has it ("Out today!", "Coming tomorrow", "Coming Wednesday", "Coming Dec 3"; no date, or a date passed: "Coming soon"). On its release date (New York's day) the game is released by itself, everywhere it was coming soon, within a minute (the server's minute sweep writes the switches; no page needs to be open). Releasing it everywhere takes it off Coming soon.</p>
-    <p class="note">Status: Released (everyone), Testing (admin only: you alone see and play it) or Deprioritized (kept in the code, its page and numbers here, but dealt to nobody, you included: off your Mini-games checklists and templates, How to Play, Practice and the Game lineup, Coming soon too). Releasing it clears Deprioritized; deprioritizing takes it off Coming soon.</p>
+    <p class="note">Status: In lineup (released, everyone), Out of lineup (was in the lineup and left: premium members still play it; a game that leaves by a vote or a Leaving date lands here by itself), Ready for release (done, not released yet: you alone play it; a game voted in or marked Coming soon lands here by itself, and a vote's list shows these first), Testing (admin only) or Deprioritized (dealt to nobody, you included; its page and numbers stay here). A game has one status: picking one clears the others, and only a game Ready for release or off on iOS can be Coming soon.</p>
     <p class="note">Leaving soon puts a banner across the game's card in the Game lineup's In rotation list, with its day as each player's own day has it ("Leaving today", "Leaving tomorrow", "Leaving Friday", "Leaving Dec 3"; no date, or a date passed: "Leaving soon"; no date of its own: its Remove from rotation day, where one is set). With a Leaving date the game also leaves on that day by itself (New York's day, within a minute, no page needed: it is set to Testing everywhere and the flag cleared), as a Release date releases it; matches already under way keep it. With no date it is a banner alone. Un-releasing it clears the flag.</p>
     <p class="note">Remove from rotation: from that day (New York's) the game is dealt to no new match, everywhere or on iOS alone, as if un-released there (the server's minute sweep then switches it off and clears the date); matches already under way keep it. Clear: back to what the switches above say. Scheduled removals are listed on Schedule & votes.</p></div>`;
 }
@@ -1036,16 +1069,8 @@ async function saveSoon(el) {
 }
 // Out of lineup (December 2026, Jared): a game that was in the lineup and left it (outLineup/{type}, ms; the server stamps it
 // as the game is un-released and clears it as it is released): shown on everyone's Game lineup, played by premium members.
+// 0: un-released here as Testing or Ready for release, never out of lineup (the server's stamp leaves a 0 alone).
 const outShown = t => Number(ctl.outLineup && ctl.outLineup[t]) > 0;
-async function saveOut(el) {
-  const t = el.dataset.outl; if (!GAMES[t]) return;
-  const on = el.checked && !isReleased(t), at = Date.now();
-  try {
-    await fb.dbM.set(fb.dbM.ref(fb.db, `outLineup/${t}`), on ? at : null);
-    const o = Object.assign({}, ctl.outLineup); if (on) o[t] = at; else delete o[t]; ctl.outLineup = o;
-  } catch (e) { render(); said(el, false, failed(e)); return; }
-  render(); said(app.querySelector(`[data-outl="${t}"]`) || el, true, 'Saved');
-}
 async function saveLeaving(el) {
   const t = el.dataset.leaving || el.dataset.leavedate, dateEl = app.querySelector(`[data-leavedate="${t}"]`), date = dateEl && SOON_RE.test(dateEl.value) ? dateEl.value : '';
   if (!GAMES[t]) return;
@@ -1074,18 +1099,24 @@ async function saveRelease(el) {
   const t = el.dataset.rel, radio = el.type === 'radio', st = radio ? el.value : (el.checked ? 'released' : 'testing'), on = st === 'released', lab = radio ? null : el.nextElementSibling;   // (no confirmation: a tap releases or un-releases at once)
   if (radio && !STATUS.some(([k]) => k === st)) return;
   if (lab) { lab.textContent = on ? 'Released' : 'Admin only'; lab.className = on ? 'good' : ''; }
+  const put = (path, v) => fb.dbM.set(fb.dbM.ref(fb.db, path), v);
   const drop = (node, k) => { const o = Object.assign({}, ctl.releases[node]); delete o[k]; ctl.releases = Object.assign({}, ctl.releases, { [node]: o }); };
   try {
-    await fb.dbM.set(fb.dbM.ref(fb.db, `releases/${t}`), on);
+    if (radio && !on) {   // (before the switch: the server stamps a game out of lineup as it is un-released, but for one marked 0)
+      const at = st === 'out' ? (outShown(t) ? null : Date.now()) : isReleased(t) || (outShown(t) && st !== 'depri') ? 0 : null;
+      if (at !== null) { await put(`outLineup/${t}`, at); ctl.outLineup = Object.assign({}, ctl.outLineup, { [t]: at }); }
+    }
+    await put(`releases/${t}`, on);
     ctl.releases = Object.assign({}, ctl.releases, { [t]: on });
-    { const o = Object.assign({}, ctl.outLineup); if (on) delete o[t]; else if (st !== 'depri' && !o[t]) o[t] = Date.now(); ctl.outLineup = o; }   // (as the server's outLineupSync will have it)
     if (radio) {
-      const dep = st === 'depri', had = !!(ctl.releases.depri && ctl.releases.depri[t]);
-      if (dep !== had) {
-        await fb.dbM.set(fb.dbM.ref(fb.db, `releases/depri/${t}`), dep ? true : null);   // (Deprioritized: a flag on a game not released; released or Testing: none)
-        if (dep) ctl.releases = Object.assign({}, ctl.releases, { depri: Object.assign({}, ctl.releases.depri, { [t]: true }) }); else drop('depri', t);
+      if (on) { const o = Object.assign({}, ctl.outLineup); delete o[t]; ctl.outLineup = o; }   // (as the server's outLineupSync will have it)
+      for (const node of ['depri', 'ready']) {   // each a flag on a game not released, the status picked its own alone
+        const want = st === node, had = flagOn(node, t);
+        if (want === had) continue;
+        await put(`releases/${node}/${t}`, want ? true : null);
+        if (want) ctl.releases = Object.assign({}, ctl.releases, { [node]: Object.assign({}, ctl.releases[node], { [t]: true }) }); else drop(node, t);
       }
-      if (dep && soonSet(t)) { await fb.dbM.set(fb.dbM.ref(fb.db, `releases/soon/${t}`), null); drop('soon', t); }   // (never coming soon)
+      if (!on && st !== 'ready' && soonSet(t)) { await put(`releases/soon/${t}`, null); drop('soon', t); }   // (Coming soon is a game ready for release)
     }
     if (!on && leaveSet(t)) { await fb.dbM.set(fb.dbM.ref(fb.db, `releases/leaving/${t}`), null); drop('leaving', t); }   // (leaving is for a released game)
     await clearSoonIfEverywhere(t);
@@ -1423,19 +1454,24 @@ async function saveAnimCfg(btn, reset) {
 }
 const badge = (cls, text) => `<span class="badge ${cls}">${text}</span>`;
 let gamesShow = 'all';                                     // the list's status filter
+const HIDE_DEP_KEY = 'ttc.admin.hideDepri';                // Hide deprioritized, this browser's: on until switched off
+let hideDepri = (() => { try { return localStorage.getItem(HIDE_DEP_KEY) !== '0'; } catch (e) { return true; } })();
 function gamesIndex() {
   const ts = Object.keys(GAMES).sort((a, b) => GAMES[a].localeCompare(GAMES[b]));   // alphabetical by the shown name
   const row = t => {
     const k = tuneList(t).length + legacyCount(t);
     return `<li><a class="grow" href="#games/${t}">${gameIcon(t)}<span class="gnm"><b>${esc(GAMES[t])}</b><small>${esc(catName(t))} · ${k} setting${k === 1 ? '' : 's'}</small></span><span class="gbadges">${badge(...STATUS_BADGE[statusOf(t)])}${leaveShown(t) ? badge('ret', leaveDateOf(t) ? 'Leaving ' + esc(shortDay(leaveDateOf(t))) : 'Leaving soon') : ''}${iosOff(t) ? badge('ios', 'iOS off') : ''}${soonShown(t) ? badge('soon', soonDateOf(t) ? (soonLate(t) ? 'Releasing now' : 'Releases ' + esc(shortDay(soonDateOf(t)))) : 'Coming soon') : ''}${retBadges(t)}${raceOn(t) ? badge('race', 'Race') : ''}${gameChanged(t) ? badge('chg', 'changed') : ''}</span></a></li>`;
   };
-  // Three groups, each alphabetical: Released, Testing (admin only), Deprioritized (kept, dealt to nobody).
-  const rows = STATUS.filter(([k]) => gamesShow === 'all' || gamesShow === k).map(([k, lab]) => { const g = ts.filter(t => statusOf(t) === k); return g.length ? `<h3 class="ggrp" id="ggrp-${k}">${lab} <small>${g.length}</small></h3><ul class="glist">${g.map(row).join('')}</ul>` : ''; }).join('');
+  // A group a status, each alphabetical; the deprioritized ones left out of All while Hide deprioritized is ticked.
+  const of = k => ts.filter(t => statusOf(t) === k), nDep = of('depri').length;
+  const shown = k => (gamesShow === 'all' ? !(k === 'depri' && hideDepri) : gamesShow === k);
+  const rows = STATUS.filter(([k]) => shown(k)).map(([k, lab]) => { const g = of(k); return g.length ? `<h3 class="ggrp" id="ggrp-${k}">${lab} <small>${g.length}</small></h3><ul class="glist">${g.map(row).join('')}</ul>` : gamesShow === k ? `<p class="note">No games are ${esc(lab.toLowerCase())}.</p>` : ''; }).join('');
   const chip = ([k, lab]) => `<button data-gshow="${k}" aria-pressed="${gamesShow === k}">${lab}</button>`;
-  return `<div class="card" id="gamesCard"><div class="row"><h2>Mini-games</h2><span class="note" style="margin:0">${ts.length} games · ${ts.filter(isReleased).length} released</span></div>
+  return `<div class="card" id="gamesCard"><div class="row"><h2>Mini-games</h2><span class="note" style="margin:0">${ts.length} games · ${ts.filter(isReleased).length} in lineup</span></div>
     <div class="tabs seg" role="group" aria-label="Show">${[['all', 'All'], ...STATUS].map(chip).join('')}</div>
+    <label class="sw hidedep"><input type="checkbox" data-hidedep="1"${hideDepri ? ' checked' : ''}><span>Hide deprioritized${nDep ? ` (${nDep})` : ''}</span></label>
     ${rows}
-    <p class="note">Each game's page: its release switches (the web's Released or Admin only; iOS on or off), its Mode where it has one (Shared or Race), every setting and, where it has one, its tuning card, then Save, Reset to defaults and Test play. A change applies to squares dealt from then on (a square under way keeps the values it was dealt with). "changed": a setting saved with a value other than the code's default.</p></div>`;
+    <p class="note">Each game's page: its release switches (its status; iOS on or off), its Mode where it has one (Shared or Race), every setting and, where it has one, its tuning card, then Save, Reset to defaults and Test play. A change applies to squares dealt from then on (a square under way keeps the values it was dealt with). "changed": a setting saved with a value other than the code's default.</p></div>`;
 }
 // The Mode switch of a race game (core/race.js RACE_TYPES): the TUNE 'mode' setting, shown as a switch of its own at the top
 // of the page, saved with the rest by Save (a square under way keeps its mode; two people on one phone always play Shared).
@@ -1462,8 +1498,9 @@ function gamePage(t) {
   const ver = BAL ? BAL.versionCard(t, ctl.versions, ctl.versionLog, k => { const f = tuneList(t).find(x => x.k === k); return f ? f.label : k; }) : '';
   return `<div class="gpage" id="gamePage" data-game="${t}">${releaseCard(t)}${lineupCard(t)}${modeCard(t)}${own}
     <div class="card ctl" id="tuneCard"><h2>Settings</h2>${presetRow(t)}${body}
-      <div class="tbar"><button class="btn go" data-gamesave="${t}"${any ? '' : ' disabled'}>Save</button><button class="btn" data-tunereset="${t}">Reset to defaults</button><button class="btn tplay" data-testplay="${t}" title="Opens the game alone in a new tab with this page's values, saved or not (the live settings are not touched)">Test play</button><span class="unsaved" role="status"></span></div>
-      <p class="note">Save (a new settings version): every value on this page${own ? ' (the tuning card\'s too)' : ''}${isRaceGame(t) ? ', the Mode included,' : ''} to the game and the server at once, for squares dealt from then on; only what differs from the defaults is kept. Reset to defaults: every value on this page back to the code's${own ? ' (the tuning card\'s too)' : ''}. Test play: a game of it alone against the computer ${['redlight', 'minusone'].includes(t) ? 'at the selected skill (match uses the last Test play level)' : 'on Hard'}, in a new tab, with the values as they are here, saved or not; back here when it ends.</p></div>${ver}</div>`;
+      <div class="tbar"><button class="btn go" data-gamesave="${t}"${any ? '' : ' disabled'}>Save</button><button class="btn" data-tunereset="${t}">Reset to defaults</button><button class="btn tplay" data-testplay="${t}" title="Opens the game alone in a new tab with this page's values, saved or not (the live settings are not touched)">Test play</button>${STAGING ? `<button class="btn" data-gamepush="${t}" title="Copies this game's saved settings to production, after showing what would change">Push to production</button>` : ''}<span class="unsaved" role="status"></span></div>
+      ${STAGING ? `<div id="pushBox" data-game="${t}">${pushHtml(t)}</div>` : ''}
+      <p class="note">Save (a new settings version): every value on this page${own ? ' (the tuning card\'s too)' : ''}${isRaceGame(t) ? ', the Mode included,' : ''} to the game and the server at once, for squares dealt from then on; only what differs from the defaults is kept. Reset to defaults: every value on this page back to the code's${own ? ' (the tuning card\'s too)' : ''}. Test play: a game of it alone against the computer ${['redlight', 'minusone'].includes(t) ? 'at the selected skill (match uses the last Test play level)' : 'on Hard'}, in a new tab, with the values as they are here, saved or not; back here when it ends.${STAGING ? ' Push to production: copies this game\'s saved settings, card and words to the live game, after showing you what would change. It never releases a game or takes one out.' : ''}</p></div>${ver}</div>`;
 }
 // A game's presets (its meta.js PRESETS: { name: { k: value, ... } }, e.g. Shell Game's Gentle, Normal, Brutal): a button
 // each, which fills those settings' fields on the page (marked unsaved, as any edit: nothing is saved until Save, and
@@ -2189,6 +2226,11 @@ app.addEventListener('click', e => {
   if (b.dataset.abexport) { abExport(); return; }
   if (b.dataset.txsaveall !== undefined) { txSave(Object.keys(txt.drafts), true); return; }
   if (b.dataset.envapply !== undefined) { if (env.sel.size) { env.confirm = true; render(); } return; }
+  if (b.dataset.gamepush) { pushOpen(b.dataset.gamepush, b); return; }
+  if (push && b.closest('#pushBox') && (b.dataset.envgo !== undefined || b.dataset.envno !== undefined)) {
+    if (b.dataset.envgo !== undefined) pushGo(); else if (!push.applying) { push.data = null; pushDraw(); }
+    return;
+  }
   if (b.dataset.envgo !== undefined) { envApply(); return; }
   if (b.dataset.envno !== undefined) { if (!env.applying) { env.confirm = false; render(); } return; }
   if (b.dataset.envload !== undefined) { env.msg = ''; envLoad(); return; }
@@ -2279,10 +2321,10 @@ app.addEventListener('change', e => {
   else if (d.feat) saveFeat(e.target);
   else if (d.sale !== undefined) saveSale(e.target);
   else if (d.rel) saveRelease(e.target);
+  else if (d.hidedep) { hideDepri = e.target.checked; try { localStorage.setItem(HIDE_DEP_KEY, hideDepri ? '1' : '0'); } catch (err) { /* this visit only */ } render(); }
   else if (d.relios) saveRelIos(e.target);
   else if (d.soon || d.soondate) saveSoon(e.target);
   else if (d.leaving || d.leavedate) saveLeaving(e.target);
-  else if (d.outl) saveOut(e.target);
   else if (d.retire) saveRetire(e.target, false);
   else dirtyMark(e.target);   // (a select or the Mode switch on a game's page)
 });
@@ -2290,6 +2332,7 @@ if (window.TTT_FIREBASE && window.TTT_FIREBASE.offline) {   // the tests (tests/
   window.TTC_ADMIN = { get ctl() { return ctl; }, set ctl(v) { ctl = v; }, set fb(v) { fb = v; }, get devmeta() { return devmeta; }, get model() { return model; }, get filters() { return filters; }, get scope() { return scopeOf(); },
     seed(o) { devmeta = o.devmeta || {}; ownerToken = o.token || null; templates = o.templates || {}; flagged = o.flagged || null; setRaw(o); },   // the rows a page counts (src/admin/metrics.js build's data)
     ready() { user = { email: 'test', uid: 'admin' }; view = { status: 'ready', error: '' }; if (!raw) setRaw({}); },
+    set hideDepri(v) { hideDepri = v; }, set gamesShow(v) { gamesShow = v; },
     setFilter, tstate, metaPut, exAdd, loadMetas, loadCtl, draw, render, route, gamesIndex, gamePage, saveGame, resetGame, legacyPath, isReleased, iosOff, gameChanged, raceOn, TEST_TYPES, saveRetire, retireList, saveLineup, saveRelease, saveLeaving, statusOf };
 } else boot().catch(() => { app.innerHTML = '<div class="card msg"><h1>Tic Tac Chaos Stats</h1><p>Could not load. Check the connection and reload.</p></div>'; });
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false }); document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });   // (iPhone's pinch)

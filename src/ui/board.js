@@ -204,7 +204,8 @@ export function fitBoardKey(app) {
   if (dock) dock.style.bottom = '';
   if (!foot || !key) return;
   foot.classList.remove('kin');
-  const H = document.documentElement.clientHeight, pb = parseFloat(getComputedStyle(app).paddingBottom) || 0, room = H - pb - foot.getBoundingClientRect().bottom;
+  const H = document.documentElement.clientHeight, pb = parseFloat(getComputedStyle(app).paddingBottom) || 0, end = Math.min(H, app.getBoundingClientRect().bottom);   // (Test play's bar makes the page shorter than the window)
+  const room = end - pb - foot.getBoundingClientRect().bottom;
   if (room < key.offsetHeight + 2) { foot.classList.add('kin'); return; }
   if (!dock) return;
   const b = H - pageTop(key) - KEY_DROP - dock.offsetHeight;
