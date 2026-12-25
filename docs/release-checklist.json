@@ -4049,6 +4049,21 @@
             "on": "2026-12-25",
             "how": "200 random shots compared with the real table physics in an automatic test, and the table looked at in a browser at phone size. Not tried with a finger on a real phone."
           }
+        },
+        {
+          "id": "croc-split-perfect-points",
+          "title": "Croc Bite and Shape Split: perfect scores more",
+          "steps": [
+            "In Croc Bite, a guess that is exactly right scores 10. One degree off scores 7. The rest is as before: 5, 3 and 1.",
+            "In Shape Split, a cut that shows 50 / 50 scores 5 and says Perfect!. A 51 / 49 cut still scores 3.",
+            "The scoring key at the bottom shows the new points, and the one you earned lights up."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests of every score, computer against computer matches for balance, and both games looked at in a browser at 320, 360 and 390 px. Not tried on a real phone."
+          }
         }
       ]
     }

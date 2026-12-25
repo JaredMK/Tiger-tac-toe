@@ -8822,6 +8822,8 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .g-eye .eygo { height: 54px; margin: 0; }
 .eykey { height: 26px; display: flex; justify-content: center; align-items: center; gap: 6px; }
 .eyk { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 14px/18px var(--font-text); } .eyk b { font-weight: 700; margin-right: 3px; }
+.eykey.more { gap: 4px; } .eykey.more .eyk { padding: 0 6px; }   /* (Croc Bite: five chips in the one row) */
+@media (max-width: 359px) { .eykey.more { gap: 3px; } .eykey.more .eyk { padding: 0 3px; } }
 .g-eye.pc-X .eyk.hit { background: var(--x-soft); border-color: var(--x); } .g-eye.pc-O .eyk.hit { background: var(--o-soft); border-color: #b8860b; }
 .eyk.hit.late { animation: stwhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 @media (max-height: 700px) { .g-eye { gap: 5px; } .eytgt { height: 38px; } .eytgt b { font-size: 26px; } .g-eye .eygo { height: 48px; } .eydial { height: 44px; } }

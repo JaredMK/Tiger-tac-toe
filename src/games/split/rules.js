@@ -4,7 +4,7 @@
 // of 100 by 100). A move is one straight line, `{ a: [x, y], b: [x, y] }` (any two points: the cut runs on through
 // them from edge to edge). The shape's area either side is worked out exactly (`splitCut`); how far the split is from
 // 50/50, in points of a percent, picks the band and its points (within 1: 3, within 3: 2, within 6: 1; a line that
-// misses the shape scores nothing). First to the target wins. Nothing is hidden and nothing drawn by chance: the
+// misses the shape scores nothing). A cut that shows as 50 / 50 is perfect and scores more (`ptsPerfect`). First to the target wins. Nothing is hidden and nothing drawn by chance: the
 // server works the same cut out from the same line.
 import { makeRng, needRng, randInt } from '../../core/random.js';
 import { tune } from '../../core/tune.js';
@@ -12,7 +12,7 @@ import { tune } from '../../core/tune.js';
 export const SPLIT = { line: 260, part: 420, say: 520, hold: 700, min: 4, lo: -100, hi: 200 };   // ms: the line drawn, the halves parting, the figures; the shortest line that counts (units); the furthest a point may lie
 export function splitCfg(mini) {
   const t = tune(mini), bands = [[t.band1, t.pts1], [t.band2, t.pts2], [t.band3, t.pts3]].sort((x, y) => x[0] - y[0]);
-  return { target: t.target, bands, corners: t.corners, ai: { easy: t.aiErrEasy, normal: t.aiErr, hard: t.aiErrHard } };
+  return { target: t.target, bands, perfect: Math.max(t.ptsPerfect, bands[0][1]), corners: t.corners, ai: { easy: t.aiErrEasy, normal: t.aiErr, hard: t.aiErrHard } };
 }
 export function create(type, rng) { return { type, seed: randInt(needRng(rng), 1e9), score: { X: 0, O: 0 }, n: { X: 0, O: 0 }, last: null }; }
 const r1 = v => Math.round(v * 10) / 10;
@@ -39,10 +39,12 @@ export function splitCut(poly, a, b) {
   const L = clip(poly, a, b, 1), R = clip(poly, a, b, -1), al = L.length > 2 ? splitArea(L) : 0, ar = R.length > 2 ? splitArea(R) : 0, sum = al + ar;
   return { parts: [L, R], pct: sum > 0 ? r1(100 * al / sum) : 0, miss: !(al > 1e-6 && ar > 1e-6) };
 }
-// What a cut scores: { pts, err (points of a percent from 50/50), band (0 the best, -1 none) }.
+export const splitEven = pct => Math.round(pct) === 50;             // (perfect: what the screen shows as 50 / 50)
+// What a cut scores: { pts, err (points of a percent from 50/50), band (0 the best, -1 none), perf (perfect, and only then) }.
 export function splitScore(c, cut) {
   if (cut.miss) return { pts: 0, err: 50, band: -1 };
   const err = r1(Math.abs(50 - cut.pct)), band = c.bands.findIndex(x => err <= x[0] + 1e-9);
+  if (band === 0 && splitEven(cut.pct)) return { pts: c.perfect, err, band, perf: true };
   return { pts: band < 0 ? 0 : c.bands[band][1], err, band };
 }
 const pt = q => Array.isArray(q) && q.length === 2 && q.every(v => typeof v === 'number' && Number.isFinite(v) && v >= SPLIT.lo && v <= SPLIT.hi);
@@ -50,7 +52,7 @@ export function apply(mini, p, m, rng, idx) {
   if (!m || typeof m !== 'object' || !pt(m.a) || !pt(m.b) || Math.hypot(m.a[0] - m.b[0], m.a[1] - m.b[1]) < SPLIT.min) return { ok: false, reason: 'bad' };
   const c = splitCfg(mini), a = m.a.map(v => r1(v) + 0), b = m.b.map(v => r1(v) + 0), cut = splitCut(splitShape(mini, p), a, b), s = splitScore(c, cut), from = mini.score[p];
   mini.score[p] = Math.min(c.target, from + s.pts);
-  mini.last = { by: p, n: mini.n[p], a, b, pct: cut.pct, miss: cut.miss, pts: s.pts, band: s.band, from, to: mini.score[p] };
+  mini.last = { by: p, n: mini.n[p], a, b, pct: cut.pct, miss: cut.miss, pts: s.pts, band: s.band, from, to: mini.score[p], ...(s.perf ? { perf: true } : null) };
   mini.n[p]++;
   if (mini.score[p] >= c.target) return { ok: true, outcome: 'win', note: 'won' };
   return { ok: true, outcome: 'continue', note: s.pts ? 'cut' : 'off' };

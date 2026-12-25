@@ -300,7 +300,7 @@ Walkthrough 3: Hold enough circles, or take them all, to win.
 
 ## Croc Bite [crocbite]
 Category: More skill
-Play: A croc opens its jaws for a moment, then snaps them shut. Guess how many degrees wide they were. The closer you are, the more points: within {b1}° scores {p1}, within {b2}° {p2}, within {b3}° {p3}.
+Play: A croc opens its jaws for a moment, then snaps them shut. Guess how many degrees wide they were. The closer you are, the more points: exactly right scores {pExact}, within {bNear}° {pNear}, within {b1}° {p1}, within {b2}° {p2}, within {b3}° {p3}.
 Win: First to {goal} points.{evenText}
 Lineup card: A croc opens wide for a moment. Guess the angle of its bite in degrees. Closest scores most.
 Walkthrough 1: Tap Open wide and watch the jaws.
@@ -1162,7 +1162,7 @@ Walkthrough 3: Have the most points at the end to win.
 
 ## Shape Split [split]
 Category: More skill
-Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The closer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
+Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The closer to half and half, the more you score: a perfect 50/50 is {ptsPerfect}, within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
 Win: First to {target} points.
 Lineup card: Cut your shape in two with one straight line. The closer to half and half, the more you score.
 Walkthrough 1: Drag one straight line across the shape.
