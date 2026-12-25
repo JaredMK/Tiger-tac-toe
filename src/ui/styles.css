@@ -8634,7 +8634,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .g-chs > * { flex: none; }
 .g-chs .k0, .g-chs .chspad.k0 { --kc: #7cc466; } .g-chs .k1, .g-chs .chspad.k1 { --kc: var(--purple); } .g-chs .k2, .g-chs .chspad.k2 { --kc: var(--stone); } .g-chs .k3, .g-chs .chspad.k3 { --kc: var(--sea-2); } .g-chs .k4, .g-chs .chspad.k4 { --kc: var(--felt-pink); }
 .chsgo { font: 400 17px/1.1 var(--font-display); white-space: nowrap; margin-left: auto; } .chsgo b { font-weight: 400; font-size: 22px; }
-.chsscene { flex: 1 1 0 !important; min-height: 0; box-sizing: border-box; display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 2px; padding: 6px; background: var(--paper); border: 3.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }
+.chsscene { flex: 1 1 0 !important; min-height: 0; box-sizing: border-box; display: grid; grid-template-columns: 66px minmax(0, 1fr) 66px; gap: 2px; padding: 5px; background: var(--paper); border: 3.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }
 .chsmid { position: relative; min-width: 0; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
 .chsring { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); display: block; overflow: visible; }
 .chsroad { fill: none; stroke: var(--ink); stroke-width: 33; } .chsroad.in { stroke: var(--glass); stroke-width: 26; }
@@ -8651,10 +8651,16 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .chsstar { fill: #fff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .chscage path, .chscage circle { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; } .chscage circle { fill: var(--stone); } .chscage .b { fill: rgba(217, 199, 166, .35); }
 /* a player's cards: what each does next, and how often it has been played */
-.chsbook { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 0; }
-.chsrow { flex: 0 1 46px; min-height: 0; box-sizing: border-box; display: grid; grid-template: 1fr auto / 24px 1fr; align-items: center; gap: 0 1px; padding: 2px 3px 3px; background: var(--kc); border: 2px solid var(--ink); border-radius: 8px; }
-.chsic { display: block; line-height: 0; } .chsic .chspic { width: 22px; height: 22px; } .chsnx { font: 400 17px/1 var(--font-display); text-align: center; white-space: nowrap; }
-.chspp { grid-column: 1 / 3; display: flex; gap: 3px; justify-content: center; } .chspp i { width: 12px; height: 6px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 3px; background: #fff; } .chspp i.on { background: var(--ink); }
+.chsbook { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 0; box-sizing: border-box; padding: 2px; border: 2px solid var(--ink); border-radius: 11px; --bk: var(--x); background: color-mix(in srgb, var(--bk) 30%, #fff); }
+.chsbook.O { --bk: var(--o); background: color-mix(in srgb, var(--bk) 42%, #fff); } .chsbook.theirs .chsrow { opacity: .82; }
+.chswho { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; } .chswho .ntok { --tk: 17px; border-width: 2px; box-shadow: none; } .chswho b { font: 700 14px/17px var(--font-text); white-space: nowrap; }
+.chsrow.last { opacity: 1 !important; box-shadow: 0 0 0 1.5px #fff, 0 0 0 3.5px var(--ink); }
+.chshalo { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 4; opacity: .7; }
+.chsrun.idle .chshop { animation: chsidle 1.15s ease-in-out infinite; } @keyframes chsidle { 0%, 50%, 100% { transform: translate(0, 0) scale(1.04, .95); } 25% { transform: translate(0, -9px) scale(.97, 1.05); } }
+.chsrun.idle .chshalo { animation: chshalo 1.15s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes chshalo { 0%, 50%, 100% { transform: scale(1); opacity: .75; } 25% { transform: scale(1.22); opacity: .25; } }
+.chsrow { flex: 0 1 46px; min-height: 0; box-sizing: border-box; display: grid; grid-template: minmax(0, 1fr) / 19px minmax(0, 1fr) 7px; align-items: center; gap: 0 1px; padding: 1px 3px; background: var(--kc); border: 2px solid var(--ink); border-radius: 8px; }
+.chsic { display: block; line-height: 0; } .chsic .chspic { width: 19px; height: 19px; } .chsnx { font: 400 17px/1 var(--font-display); text-align: center; white-space: nowrap; }
+.chspp { display: flex; flex-direction: column-reverse; gap: 1.5px; justify-content: center; } .chspp i { width: 7px; height: 7px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; background: #fff; opacity: .55; } .chspp i.on { background: var(--ink); opacity: 1; }
 .chspp i.fillin { animation: chsfill .3s var(--t, 0ms) ease-out both; } @keyframes chsfill { from { background: #fff; } }
 .chspic { display: block; overflow: visible; } .chspic path { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; } .chspic .f { fill: #fff; } .chspic .k { fill: var(--ink); }
 .chsline { height: 28px; margin: 0; font: 400 22px/28px var(--font-display); text-align: center; white-space: nowrap; } .chsline.chsend { font-size: 26px; }
@@ -8666,7 +8672,8 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .chscard:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
 .chscard:disabled { opacity: 1; }
 .chscn { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; } .chscn b { font: 400 21px/1.1 var(--font-display); white-space: nowrap; } .chscn .chspic { width: 34px; height: 34px; flex: none; }
-.chsvals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .chsvals i { font: 400 18px/40px var(--font-display); font-style: normal; text-align: center; border: 2px solid transparent; border-radius: 8px; white-space: nowrap; } .chsvals i.now { background: #fff; border-color: var(--ink); font-size: 25px; } .chsvals i:not(.now) { opacity: .62; }
+.chsvals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .chsvals i { display: flex; flex-direction: column; align-items: center; font: 400 18px/24px var(--font-display); font-style: normal; text-align: center; border: 2px solid transparent; border-radius: 8px; white-space: nowrap; } .chsvals i.now { background: #fff; border-color: var(--ink); font-size: 24px; } .chsvals i:not(.now) > b { opacity: .62; }
+.chsvals small { font: 700 14px/15px var(--font-text); } .chsvals b { font-weight: 400; } .chsvals i.used > b { opacity: .45; text-decoration: line-through; text-decoration-thickness: 2px; } .chsvals i.used > small { opacity: .55; }
 .chsdraw { position: absolute; left: 50%; top: 50%; translate: -50% calc(-50% - 2px); width: min(210px, 64%); height: 60px; margin: 0; }
 .chscard.chsoff { opacity: .4; box-shadow: none; } .chscard.pick { box-shadow: 0 8px 0 var(--ink); transform: translateY(-3px); }
 /* a play (only while its flash is on the square) */
@@ -8684,10 +8691,10 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .g-chs.play .chscage { animation: chscage 420ms var(--go) cubic-bezier(.5, 0, .8, .6) both; } @keyframes chscage { 0% { opacity: 0; transform: translate(0, -120px); } 15% { opacity: 1; } 78% { transform: translate(0, 0); } 88% { transform: translate(0, -5px); } 100% { opacity: 1; transform: translate(0, 0); } }
 .g-chs.play .chsrun.caged .chshop { animation: chstrip var(--stay) calc(var(--go) + 380ms) ease-in-out both; }
 /* a tall phone: each player's cards in a row (theirs over the track, this one under the other), so the track has the width */
-.chswho { display: none; } .chsnx.w { font-size: 14px; } .chsvals i.w, .chsvals i.now.w { font-size: 18px; }
-@media (min-height: 760px) { .chsscene { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; } .chsbook { flex-direction: row; align-items: center; } .chsrow { flex: 1 1 0; height: 46px; min-width: 0; } .chswho { display: block; flex: none; width: 24px; height: 24px; } }
+.chsnx.w { font-size: 14px; } .chsvals i.w, .chsvals i.now.w { font-size: 18px; }
+@media (min-height: 760px) { .chsscene { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; } .chsbook { flex-direction: row; align-items: center; } .chsrow { flex: 1 1 0; height: 46px; min-width: 0; } .chswho { flex-direction: column; } .chswho .ntok { --tk: 22px; } }
 @media (prefers-reduced-motion: reduce) { .g-chs *, .g-chs.play * { animation: none !important; } }
-@media (max-height: 700px) { .g-chs { gap: 6px; } .chshand { height: 108px; } .chsvals i { line-height: 34px; } .chscn .chspic { width: 28px; height: 28px; } }
+@media (max-height: 700px) { .g-chs { gap: 6px; } .chshand { height: 108px; } .chsvals i { line-height: 19px; } .chsvals i.now { font-size: 21px; } .chscn .chspic { width: 28px; height: 28px; } }
 .tart.tchsw { justify-content: center; } .tchsw .tpic { width: min(66cqw, 60cqh); } .tchsw .tpip { display: none; } .tchs { display: block; width: 100%; } .tchs .chsroad { stroke-width: 38; } .tchs .chsroad.in { stroke-width: 27; } .tchs .chspad { stroke: none; } .tchs .chsdisc { stroke-width: 6; }
 
 /* [pizza] Pizza Chef (src/games/pizza/view.js): the tallies, the table (a canvas, the room left), one row for the order (a dot a cut) and then the result's words, the button, the scoring key. */
@@ -8749,24 +8756,27 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .sqwon { animation: sqwon .3s var(--t) ease-in-out; } @keyframes sqwon { 40% { transform: translateY(-2.5px); } }
 .tsqd { display: block; width: 100%; } .tsqr { stroke: var(--wood); stroke-width: 2; } .tsqf { fill: var(--stone); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .tsqf.X { fill: color-mix(in srgb, var(--x) 55%, var(--paper)); } .tsqf.O { fill: color-mix(in srgb, var(--o) 55%, var(--paper)); } .tsqf.X.lock { fill: var(--x); } .tsqf.O.lock { fill: var(--o); } .tsqf.lock { stroke-width: 3.6; }
 .tsqc { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; } .tsqc.X { fill: var(--x); } .tsqc.O { fill: var(--o); }
-/* [beams] Beam Down: a night sky, force fields, stations and landing pads; the wheel between the tallies (games/beams/view.js; the times BMT) */
+/* [beams] Beam Down: a night sky, five planets that overlap, landing pads and rows of dots; the wheel between the tallies (games/beams/view.js; the times BMT) */
 .g-bmd { --sky: color-mix(in srgb, var(--cabinet) 48%, var(--ink)); }
 .bmtop { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; } .bmtop .ctal { flex-direction: column; flex-wrap: nowrap; align-items: center; } .bmtop .ctal > .tnm { flex: none; max-width: 100%; } .bmtop .ctal > .tnm + * { margin: 0; }
 .bmwheel { display: block; height: auto; overflow: visible; width: clamp(108px, calc(var(--gh) * .22), 140px); }
-.bmwsh { fill: var(--ink); } .bmrim { fill: var(--cabinet); stroke: var(--ink); stroke-width: 2.6; } .bmwb { fill: var(--paper); stroke: var(--ink); stroke-width: 1; } .bmwb.off { fill: var(--ink); }
-.bmseg { stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; } .bmseg.s0, .bmseg.s5 { fill: var(--glass); } .bmseg.s1, .bmseg.s6 { fill: var(--sea-2); } .bmseg.s2, .bmseg.s7 { fill: var(--purple); } .bmseg.s3 { fill: var(--felt-teal); } .bmseg.s4 { fill: var(--felt-pink); }
-.bmwheel text { font: 400 19px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmwheel text.one { font-size: 30px; transform: translateY(-15px); } .bmhub { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+.bmwsh { fill: var(--ink); } .bmrim { fill: var(--cabinet); stroke: var(--ink); stroke-width: 2.6; }
+.bmseg { stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; } .bmseg.z { fill: var(--stone); } .bmseg.s1 { fill: var(--glass); } .bmseg.s2 { fill: var(--sea-2); } .bmseg.s3 { fill: var(--purple); } .bmseg.s5 { fill: var(--felt-pink); } .bmseg.s4 { fill: var(--felt-teal); }
+.bmwheel text { font: 400 22px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmhub { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
 .bmptr { stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .bmptr.X { fill: var(--x); } .bmptr.O { fill: var(--o); } .bmwheel.over { opacity: .55; }
 .bmturn { transform: rotate(var(--from, 0deg)); } .g-bmd.play .bmturn { animation: wspinw var(--ms) both; }
-.bmmap { display: block; width: min(100cqw, calc(100cqh * 106 / 126)); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+.bmmap { display: block; width: min(100cqw, 100cqh); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
 .bmsksh { fill: var(--ink); } .bmsky { fill: var(--sky); stroke: var(--ink); stroke-width: 1.2; } .bmstar { fill: var(--paper); opacity: .75; }
-.bmring { fill: color-mix(in srgb, var(--glass) 9%, transparent); stroke: var(--glass); stroke-width: 1.1; stroke-dasharray: 3 2; } .bmring.X { fill: color-mix(in srgb, var(--x) 22%, transparent); stroke: var(--x); } .bmring.O { fill: color-mix(in srgb, var(--o) 22%, transparent); stroke: var(--o); }
-.bmring.lock { stroke-width: 2.6; stroke-dasharray: none; } .bmring.lock.X { fill: color-mix(in srgb, var(--x) 40%, transparent); } .bmring.lock.O { fill: color-mix(in srgb, var(--o) 40%, transparent); }
-.bmwon { fill: none; stroke: var(--paper); stroke-width: 1.4; opacity: 0; animation: bmwon .35s var(--t) ease-out; } @keyframes bmwon { from { opacity: 1; stroke-width: 6; } to { opacity: 0; } }
-.bmn path { stroke: var(--ink); stroke-width: .9; stroke-linejoin: round; } .bmn.X path { fill: var(--x); } .bmn.O path { fill: var(--o); } .bmn.nil path { fill: var(--paper); }
-.bmn text { font: 400 6.4px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmn.X:not(.nil) text { fill: #fff; } .bmn.nil text { fill: var(--muted); }
-.bmlock path { fill: none; stroke: var(--ink); stroke-width: 1.1; } .bmlock rect { fill: var(--paper); stroke: var(--ink); stroke-width: .8; } .bmlock.in { animation: sqlockin var(--lk) var(--t) cubic-bezier(.3, 1.4, .5, 1) both; }
-.bmpsh { fill: var(--ink); } .bmpad { fill: color-mix(in srgb, var(--cabinet) 50%, var(--glass)); stroke: var(--ink); stroke-width: 1; } .bmlt { fill: var(--paper); stroke: var(--ink); stroke-width: .6; }
+.bmpl { fill: var(--sea); } .bmpl.X { fill: var(--x); } .bmpl.O { fill: var(--o); } .bmedge { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.bmlens { fill: color-mix(in srgb, var(--sea) 45%, var(--paper)); } .bmlens.X { fill: var(--x); } .bmlens.O { fill: var(--o); } .bmlens.off { fill: var(--stone); }
+.bmlit { fill: none; stroke: var(--paper); stroke-width: 2.6; opacity: 0; animation: bmlit var(--ms) var(--t) ease-out; } @keyframes bmlit { from, 60% { opacity: 1; } to { opacity: 0; } }
+.bmplate { fill: var(--ink); } .bmdot.X { fill: color-mix(in srgb, var(--x) 38%, var(--ink)); } .bmdot.O { fill: color-mix(in srgb, var(--o) 38%, var(--ink)); } .bmdot.on.X { fill: var(--x); stroke: var(--paper); stroke-width: .5; } .bmdot.on.O { fill: var(--o); stroke: var(--paper); stroke-width: .5; }
+.bmdot.late { transform-box: fill-box; transform-origin: center; animation: bmdot .26s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes bmdot { from { transform: scale(0); } 55% { transform: scale(1.7); } }
+.bmbadge { fill: var(--paper); stroke: var(--ink); stroke-width: 1.1; } .bmflag.X .tmk, .tbmw.X .tmk { stroke: var(--x); } .bmflag.O .tmk, .tbmw.O .tmk { stroke: #d99a00; } .bmflag.in { animation: sqpop .34s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; }
+.bmx2 { font: 400 6.6px/1 var(--font-display); text-anchor: middle; fill: var(--ink); } .bmspotc { fill: none; stroke: var(--ink); stroke-width: .9; } .bmspot.shut { opacity: .4; }
+.bmgot { display: flex; gap: 5px; } .bmgot i { position: relative; width: 19px; height: 19px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--paper); } .bmgot i.on::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--x); } .ctal.O .bmgot i.on::after { background: var(--o); }
+.bmgot i.late::after { animation: sqpop .3s var(--t) cubic-bezier(.3, 1.5, .5, 1) both; }
+.bmpsh { fill: var(--ink); } .bmpad { fill: color-mix(in srgb, var(--cabinet) 50%, var(--glass)); stroke: var(--ink); stroke-width: 1; }
 .bmmap.go .bmspot.open .bmpad { stroke: var(--paper); stroke-width: 1.3; animation: bmready 1.8s ease-in-out infinite; } .bmmap.go.tX .bmspot.open .bmpad { fill: var(--x-soft); } .bmmap.go.tO .bmspot.open .bmpad { fill: var(--o-soft); } @keyframes bmready { 50% { transform: scale(1.14); } }
 .bmspot.open:active .bmpad, .bmspot.open:focus-visible .bmpad { stroke-width: 2.2; }
 .bmskin { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .bmfeel { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; } .bmtip, .bmskin { fill: inherit; } .bmtip { stroke: var(--ink); stroke-width: .6; }
@@ -8778,8 +8788,7 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .bmship { opacity: 0; animation: bmship .55s cubic-bezier(.2, .8, .3, 1) forwards, bmgone .32s var(--u) cubic-bezier(.6, 0, .9, .5) forwards; } @keyframes bmship { from { opacity: 1; transform: translateX(var(--sx)); } to { opacity: 1; } } @keyframes bmgone { from { opacity: 1; transform: none; } to { opacity: 1; transform: translate(calc(var(--sx) * -1.6), -14px); } }
 .bmbob { animation: bmbob .8s ease-in-out infinite; } @keyframes bmbob { 50% { transform: translateY(-1.3px); } }
 .bmdome { fill: var(--glass); stroke: var(--ink); stroke-width: .9; } .bmhull { stroke: var(--ink); stroke-width: 1; } .bmship.X .bmhull { fill: var(--x); } .bmship.O .bmhull { fill: var(--o); } .bmbulb { fill: var(--paper); stroke: var(--ink); stroke-width: .5; }
-.tbmd { display: block; width: 100%; } .tbmsky { fill: color-mix(in srgb, var(--cabinet) 48%, var(--ink)); stroke: var(--ink); stroke-width: 2; } .tbmr { fill: color-mix(in srgb, var(--glass) 12%, transparent); stroke: var(--glass); stroke-width: 1.6; }
-.tbmr.X { fill: color-mix(in srgb, var(--x) 32%, transparent); stroke: var(--x); } .tbmr.O { fill: color-mix(in srgb, var(--o) 32%, transparent); stroke: var(--o); } .tbmr.lock { stroke-width: 4.5; } .tbmp { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; } .tbmp.X { fill: var(--x); } .tbmp.O { fill: var(--o); }
+.tbmd { display: block; width: 100%; } .tbmsky { fill: color-mix(in srgb, var(--cabinet) 48%, var(--ink)); stroke: var(--ink); stroke-width: 2; } .tbmr { fill: var(--sea); stroke: var(--ink); stroke-width: 2; } .tbmr.X { fill: var(--x-soft); stroke: var(--x); stroke-width: 4; } .tbmr.O { fill: var(--o-soft); stroke: var(--o); stroke-width: 4; } .tbmb { fill: var(--ink); } .tbmb.X { fill: var(--x); stroke: var(--ink); } .tbmb.O { fill: var(--o); stroke: var(--ink); }
 
 /* [geopin] Drop a Pin (src/games/geopin/view.js): the tallies, the photo, the map (a canvas), the line, Guess; the photo
    opened lies over the whole game. The map keeps the world's own shape; the photo takes the room left. */
@@ -8823,6 +8832,8 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .g-eye .eygo { height: 54px; margin: 0; }
 .eykey { height: 26px; display: flex; justify-content: center; align-items: center; gap: 6px; }
 .eyk { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 14px/18px var(--font-text); } .eyk b { font-weight: 700; margin-right: 3px; }
+.eykey.more { gap: 4px; } .eykey.more .eyk { padding: 0 6px; }   /* (Croc Bite: five chips in the one row) */
+@media (max-width: 359px) { .eykey.more { gap: 3px; } .eykey.more .eyk { padding: 0 3px; } }
 .g-eye.pc-X .eyk.hit { background: var(--x-soft); border-color: var(--x); } .g-eye.pc-O .eyk.hit { background: var(--o-soft); border-color: #b8860b; }
 .eyk.hit.late { animation: stwhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 @media (max-height: 700px) { .g-eye { gap: 5px; } .eytgt { height: 38px; } .eytgt b { font-size: 26px; } .g-eye .eygo { height: 48px; } .eydial { height: 44px; } }

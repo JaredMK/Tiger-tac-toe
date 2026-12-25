@@ -38,7 +38,7 @@ function draw(S) {
 }
 const V = eyeView({
   type: 'crocbite', name: 'Croc Bite', cls: 'ey-croc', R, unit: '°', look: 'Open wide!', go: 'Lock it in', dial: true, num: v => v + '°',
-  ask: () => ['How wide?'], start: () => 75, words: (l, q) => `You said ${l.v}° · it was ${q.deg}°`,
+  ask: () => ['How wide?'], start: () => 75, words: (l, q) => (l.off === 0 ? `Exactly ${q.deg}°!` : `You said ${l.v}° · it was ${q.deg}°`),
   peekSounds: q => [['eyCreak', 0], ['eySnap', CB.open + q.look + CB.shut - 30]], showSounds: () => [['eyCreak', 60]], draw,
   icon: '<svg viewBox="0 0 60 44"><path d="M14 24L52 6c4 0 5 4 2 7L22 26z" fill="#6fae4f" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 25l38 11c4 2 2 6-2 6L10 38z" fill="#4f8a3a" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round"/><path d="M28 23l2 4 2-6 2 4 3-6 2 4 3-6M28 29l3-2 2 4 3-2 2 4 3-2" fill="#fff" stroke="var(--ink)" stroke-width="1.500" stroke-linejoin="round"/><circle cx="20" cy="16" r="5.500" fill="#fff" stroke="var(--ink)" stroke-width="2.500"/><circle cx="21.500" cy="16" r="2" fill="var(--ink)"/><path d="M2 22c6-6 12-6 14-3l-2 18C8 40 2 38 2 38z" fill="#6fae4f" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round"/></svg>',
 });

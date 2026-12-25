@@ -103,12 +103,12 @@ Walkthrough 4: Reach the top barrel first to win.
 
 ## Beam Down [beams]
 Category: More luck
-Play: Pick a landing pad, then the wheel spins for how many of your aliens land there. They count for every ring the pad is inside. The wheel starts with just a 1 and gains a number {growText}, up to {wheel}. Whoever has the most aliens in a ring holds it, and it locks once nobody can win it back.
-Win: Lock more than half of the rings, or hold the most after {total} spins. Tied on rings? More aliens wins.
-Lineup card: Pick a landing pad where the rings overlap, then spin the wheel for how many aliens you get. Hold the most rings.
-Walkthrough 1: Tap a landing pad, then see how many aliens land.
-Walkthrough 2: They count in every ring around that pad.
-Walkthrough 3: Lock more than half of the rings to win.
+Play: Pick a landing pad, then spin the wheel to see how many of your aliens land. Where two planets overlap, they count on both. Land {need} aliens on a planet to win it.
+Win: Win 3 of the 5 planets. If the pads run out, whoever has more planets wins.
+Lineup card: Pick a landing pad, then spin for how many aliens land. Get 4 on a planet to win it. Win 3 planets.
+Walkthrough 1: Tap a landing pad. The wheel says how many of your aliens land.
+Walkthrough 2: Where two planets overlap, they count on both.
+Walkthrough 3: Fill your row of dots to win a planet. Win three planets.
 
 ## Bin Shot [toss]
 Category: More skill
@@ -300,7 +300,7 @@ Walkthrough 3: Hold enough circles, or take them all, to win.
 
 ## Croc Bite [crocbite]
 Category: More skill
-Play: A croc opens its jaws for a moment, then snaps them shut. Guess how many degrees wide they were. The closer you are, the more points: within {b1}° scores {p1}, within {b2}° {p2}, within {b3}° {p3}.
+Play: A croc opens its jaws for a moment, then snaps them shut. Guess how many degrees wide they were. The closer you are, the more points: exactly right scores {pExact}, within {bNear}° {pNear}, within {b1}° {p1}, within {b2}° {p2}, within {b3}° {p3}.
 Win: First to {goal} points.{evenText}
 Lineup card: A croc opens wide for a moment. Guess the angle of its bite in degrees. Closest scores most.
 Walkthrough 1: Tap Open wide and watch the jaws.
@@ -1162,7 +1162,7 @@ Walkthrough 3: Have the most points at the end to win.
 
 ## Shape Split [split]
 Category: More skill
-Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The closer to half and half, the more you score: within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
+Play: Drag one straight line across your shape to cut it into two equal halves. Let go outside the mat to cancel. The closer to half and half, the more you score: a perfect 50/50 is {ptsPerfect}, within {band1}% is {pts1}, within {band2}% is {pts2}, within {band3}% is {pts3}.
 Win: First to {target} points.
 Lineup card: Cut your shape in two with one straight line. The closer to half and half, the more you score.
 Walkthrough 1: Drag one straight line across the shape.

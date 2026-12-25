@@ -364,7 +364,9 @@
             "circle-chase-new-game",
             "chase-around-rename",
             "chase-around-rebalance",
-            "chase-around-one-deck"
+            "chase-around-one-deck",
+            "chase-around-card-labels",
+            "chase-around-sides-bounce"
           ]
         },
         {
@@ -373,8 +375,15 @@
           "steps": "Play a few squares. Every guess has a new picture now, from 666. Judge the pictures, how easy the map is to pinch and tap on the iPhone, and whether landing within 500 miles feels right. Try points mode once from Admin.",
           "covers": [
             "drop-a-pin-new-game",
-            "geopin-new-photo-every-guess",
             "drop-a-pin-points-mode"
+          ]
+        },
+        {
+          "id": "your-drop-a-pin-pictures",
+          "title": "Drop a Pin: a new picture every guess",
+          "steps": "Play a few squares. Each guess shows where the picture was taken, then a new one comes up, and none comes back. Judge the 520 new pictures, and whether landing within 500 miles feels right.",
+          "covers": [
+            "geopin-new-photo-every-guess"
           ]
         },
         {
@@ -390,7 +399,7 @@
         {
           "id": "your-squad-beam",
           "title": "Squad Up and Beam Down",
-          "steps": "Test play a square of each from Admin, Games. Judge whether each feels like its own game, and whether the growing squads and the growing wheel are fun.",
+          "steps": "Test play a square of each from Admin, Games. Judge whether each feels like its own game, whether the growing squads are fun, and whether Beam Down now makes sense without explaining (it was made simpler December 25).",
           "covers": [
             "squad-up-new-game",
             "beam-down-new-game"
@@ -1189,9 +1198,7 @@
           "title": "New game: Beam Down",
           "steps": [
             "In Admin, Games, Beam Down, tap Test play. Pick a landing pad, then the wheel spins for how many aliens land there.",
-            "The first round's wheel has only a 1, the next 1 and 2, up to 1 to 5. Those aliens count in every ring the pad is inside.",
-            "A ring nobody can win back locks. Locking more than half of the rings ends the square early.",
-            "Try the setting for the wheel gaining a number every turn in place of every round, and Spins at 12, 14 and 16.",
+            "Replaced December 25, 2026 by the simpler version: follow beam-down-simpler for the rules.",
             "Judge the look: night sky, a saucer and a wheel, nothing like Districts."
           ],
           "who": "you"
@@ -1521,6 +1528,28 @@
             "status": "partial",
             "on": "2026-12-25",
             "how": "Rules and unit tests, 4,000 simulated squares per level (turn length, first mover, which card ends a square), the computer's levels. Not played by a person; the feel is Jared's to judge."
+          }
+        },
+        {
+          "id": "chase-around-card-labels",
+          "title": "Chase Around: each card says which play its numbers are for",
+          "steps": "Play a square of Chase Around. On each of the two cards you draw, the three numbers sit under 1st, 2nd and 3rd. The one you would get now is in the white box, and the ones you already used are crossed out. Check it is easy to read on the iPhone.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-25",
+            "how": "View test and stills from the re-filmed walkthrough at 360 px wide. Not judged by a person on a phone."
+          }
+        },
+        {
+          "id": "chase-around-sides-bounce",
+          "title": "Chase Around: your runner bounces on your turn, and the two sides look different",
+          "steps": "Play a square of Chase Around against the computer. On your turn your runner hops in place inside a dashed ring, and stops while a move plays. Your cards sit in a panel in your color marked You, the other player's in their color marked Them. A card that has been played shows a filled dot for each time, and the card played last has a ring around it. Check it reads well on the iPhone.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-25",
+            "how": "View test, a no-scroll check at 360x640 and 390x844 in Chromium, and stills from the re-filmed walkthrough. Not judged by a person on a phone."
           }
         },
         {
@@ -4052,6 +4081,38 @@
           }
         },
         {
+          "id": "croc-split-perfect-points",
+          "title": "Croc Bite and Shape Split: perfect scores more",
+          "steps": [
+            "In Croc Bite, a guess that is exactly right scores 10. One degree off scores 7. The rest is as before: 5, 3 and 1.",
+            "In Shape Split, a cut that shows 50 / 50 scores 5 and says Perfect!. A 51 / 49 cut still scores 3.",
+            "The scoring key at the bottom shows the new points, and the one you earned lights up."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests of every score, computer against computer matches for balance, and both games looked at in a browser at 320, 360 and 390 px. Not tried on a real phone."
+          }
+        },
+        {
+          "id": "beam-down-simpler",
+          "title": "Beam Down is simpler: five clear planets, first to 4 aliens wins one",
+          "steps": [
+            "In Admin, Games, Beam Down, tap Test play. There are five planets. Each has a row of red dots and a row of yellow dots in the middle.",
+            "Tap a landing pad. The wheel (0 to 4) says how many of your aliens land, and that many dots fill in on that planet.",
+            "Tap a pad marked x2, where two planets overlap: the dots fill in on both planets.",
+            "Fill all 4 of your dots and the planet turns your color. Win 3 planets and you win the square.",
+            "Spin a 0: nobody lands and the pad can be used again."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Game and screen tests, 6,000 computer games for balance, and screenshots at 320, 360 and 390 px wide. Not played by a person."
+          }
+        },
+        {
           "id": "geopin-new-photo-every-guess",
           "title": "Drop a Pin: a new picture for every guess, none repeated",
           "steps": [
@@ -4061,12 +4122,7 @@
             "Land within 500 miles of a picture's place to win the square.",
             "In the iOS app, pictures load quickly. In Airplane Mode the game still works, with the pictures inside the app."
           ],
-          "who": "claude",
-          "verified": {
-            "status": "partial",
-            "on": "2026-12-25",
-            "how": "Automatic tests of the rules, the no-repeat list (on the phone and on a test server with two players), the picture library and the credits; the walkthrough filmed again; played in a browser at 360 and 390 px, a picture that fails to load included. The new pictures were each looked at as thumbnails. Not tried on a real iPhone."
-          }
+          "who": "you"
         }
       ]
     }

@@ -2,11 +2,13 @@
 // Simulations: Shape Split (slow, never part of npm test: `npm run sim -- split`). The computer against itself, 500
 // squares at Normal (the batch's standard), then by setting and by level. The computer's error stands in for an eye's:
 // 6 points of a percent at Normal (a normal spread), 3 at Hard, 10 at Easy.
+// A perfect cut (25 December 2026, Jared: more than 49/51), 4,000 squares, Normal v Normal, turns each and first mover: 3 points (as
+// before) 4.0, 59%; 4 3.8, 58%; 5 (the default) 3.6, 57%; 6 3.4, 56.5% (one cut wins the square).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { duel, line } = require('./duel.js');
 
-test('split: 500 squares at Normal: the first mover and the turns each (the defaults: bands 1/3/6 for 3/2/1, 6 to win)', () => {
+test('split: 500 squares at Normal: the first mover and the turns each (the defaults: a perfect 50/50 5, bands 1/3/6 for 3/2/1, 6 to win)', () => {
   const r = duel('split', 'normal', 'normal', 500);
   console.log(line('Normal v Normal', r));
   assert.equal(r.open, 0); assert.ok(r.first >= 0.45 && r.first <= 0.6, `first mover ${r.first}`); assert.ok(r.eachMed >= 3 && r.eachMed <= 6, `median turns ${r.eachMed}`);
