@@ -10,7 +10,7 @@ const W = 360, H = 560;
 // What a script reads of a view's own state, to stop a meter where it means to (window.__peek.<game>()).
 const PEEK = {
   bullseye: '{ aim, src }', bowling: '{ live }', target: '{ aim }', cricket: '{ aim }', homer: '{ live }', tallorder: '{ live }', keydrop: '{ aim }', barrel: '{ aim, tauOf }', stopwatch: '{ live }',
-  pageturn: '{ live }', pizza: '{ live }', claw: '{ sweep }', longshot: '{ cam }',
+  pageturn: '{ live }', pizza: '{ live }', claw: '{ sweep }', longshot: '{ cam }', ringking: '{ tap: S.tap() }',
   snake: '{ draft }', swarm: '{ swDraft }', pusher: '{ pd }', blocks: '{ draft }', geopin: '{ cam, draft }', redlight: '{ live }', hive: '{ live }',
   slice: '{ round }', rhythm: '{ round }', rally: '{ round }', moles: '{ round }', roadhop: '{ round }', hippo: '{ round }', shark: '{ round }', frenzy: '{ round }',
 };

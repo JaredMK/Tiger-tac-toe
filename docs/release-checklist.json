@@ -572,7 +572,8 @@
             "districts-retired",
             "plain-language-sweep",
             "shelves-spinner-win-at-three",
-            "cup-pong-dots-fill"
+            "cup-pong-dots-fill",
+            "shelves-books"
           ]
         },
         {
@@ -593,6 +594,7 @@
             "tippy-plank-new-game",
             "water-works-new-game",
             "king-of-the-ring-new-game",
+            "king-of-the-ring-three-taps",
             "knockout-new-game"
           ]
         },
@@ -3386,6 +3388,17 @@
           "who": "you"
         },
         {
+          "id": "king-of-the-ring-three-taps",
+          "title": "King of the Ring: three taps to throw",
+          "steps": [
+            "In Admin, Games, King of the Ring, tap Test play. The stone slides left and right along the bottom: tap to stop it where you want to throw from.",
+            "An arrow then sweeps left to right: tap to set the direction.",
+            "A power bar then runs up and down at the side: tap to set the power, and the stone is thrown.",
+            "Judge whether the three sweeps are too fast or too slow (Admin, the game's page, Timing)."
+          ],
+          "who": "you"
+        },
+        {
           "id": "knockout-new-game",
           "title": "New game: Knockout",
           "steps": [
@@ -4083,6 +4096,21 @@
           ],
           "who": "claude",
           "verified": {
+            "status": "replaced",
+            "on": "2026-12-25",
+            "how": "The lines no longer follow bounces. See pool-guides-first-wall."
+          }
+        },
+        {
+          "id": "pool-guides-first-wall",
+          "title": "Pool: short guide lines, never past the first wall",
+          "steps": [
+            "Open Pool and pull back to line up a shot. The dashed line shows the white ball's path to the first ball or wall, and stops there.",
+            "When it reaches a ball, a short solid line shows where that ball goes, and a short dotted line where the white ball goes. Neither bounces off a wall.",
+            "Let go: the balls set off along the lines."
+          ],
+          "who": "claude",
+          "verified": {
             "status": "checked",
             "on": "2026-12-25",
             "how": "200 random shots compared with the real table physics in an automatic test, and the table looked at in a browser at phone size. Not tried with a finger on a real phone."
@@ -4131,6 +4159,31 @@
             "In the iOS app, pictures load quickly. In Airplane Mode the game still works, with the pictures inside the app."
           ],
           "who": "you"
+        },
+        {
+          "id": "shelves-books",
+          "title": "Shelves: books on a bookcase",
+          "steps": [
+            "Admin → All games → Shelves → Test play.",
+            "Each piece is now an upright book in its player's color (red or yellow) with their mark on the spine, standing on a wooden shelf.",
+            "The words say books: 'Get 3 books on a shelf', '2 books on', 'Blank: no books'.",
+            "The square's small picture on the main board shows thin book spines."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "beam-down-even-doubles",
+          "title": "Beam Down has an even number of x2 pads",
+          "steps": [
+            "In Admin, Games, Beam Down, tap Test play. Every place where two planets overlap has two pads marked x2, ten in all.",
+            "Every planet has the same number of pads."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests of both maps, 6,000 computer games (the first to move wins 56%), and screenshots at 360 and 390 px wide. Not played by a person."
+          }
         },
         {
           "id": "long-shot-new-game",

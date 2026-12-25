@@ -83,3 +83,16 @@ test('King of the Ring: a player alone in the square brings it to an end', () =>
   }
   assert.ok(won >= 10, 'won alone ' + won + ' of ' + N);
 });
+
+test('ringking: the three-tap throw: each sweep covers its range there and back, and every stop makes a move the rules take', () => {
+  const R = E.rulesOf('ringking'), per = 1000;
+  for (let k = 0; k < 3; k++) {
+    const vals = []; for (let ms = 0; ms <= per; ms += 5) vals.push(R.rkTapVal(k, R.rkWave(ms, per)));
+    assert.equal(vals[0], vals[vals.length - 1], 'back where it began after a period');
+    assert.ok(new Set(vals).size > 30, 'it sweeps');
+  }
+  assert.equal(R.rkTapVal(0, 0), R.RK.x0); assert.equal(R.rkTapVal(0, 1), R.RK.x1);
+  assert.ok(R.rkTapVal(1, 0) > 900 && R.rkTapVal(1, 1) < 900, 'the aim sweeps from the left of straight up to the right');
+  for (const u of [0, 0.13, 0.5, 0.77, 1]) for (const v of [0, 0.4, 1]) assert.ok(R.rkOk({ x: R.rkTapVal(0, u), a: R.rkTapVal(1, v), p: R.rkTapVal(2, u) }), 'a legal throw');
+  assert.equal(R.rkCfg({ type: 'ringking' }).controls, 'taps'); assert.equal(R.rkCfg({ type: 'ringking', tune: { controls: 'pull' } }).controls, 'pull');
+});

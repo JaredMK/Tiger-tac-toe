@@ -637,10 +637,10 @@ Walkthrough 3: Win enough prizes first to win.
 
 ## King of the Ring [ringking]
 Category: More skill
-Play: Each turn, slide one stone up the ice: press near the bottom, pull back like a slingshot and let go. Stones stay where they stop, and you can knock theirs out of the ring, or off the ice. A stone that stops short of the line is taken away.
+Play: Each turn, slide one stone up the ice. {throwText} Stones stay where they stop, and you can knock theirs out of the ring, or off the ice. A stone that stops short of the line is taken away.
 Win: Have {goal} of your stones inside the ring at once. Careful: knock {goal} of theirs in and they win.
 Lineup card: Slide stones up shared ice and knock theirs away. Two of yours in the ring at once wins.
-Walkthrough 1: Pull back and let go to slide a stone.
+Walkthrough 1: Three taps: place, aim, then power.
 Walkthrough 2: Knock theirs out of the ring.
 Walkthrough 3: Hold the ring with your stones to win.
 
@@ -1199,12 +1199,12 @@ Walkthrough 3: Pick right enough times first to win.
 
 ## Shelves [shelves]
 Category: More luck
-Play: Pick a shelf. The wheel says how many of your boxes go on it, 1 to {wheel}. Get {maj} boxes on a shelf and it is yours.
+Play: Pick a shelf. The wheel says how many of your books go on it, 1 to {wheel}. Get {maj} books on a shelf and it is yours.
 Win: Win {need} of the {n} shelves.
-Lineup card: Pick a shelf and the wheel drops 1 to 4 of your boxes on it. Get 3 boxes on a shelf to win it. Win 3 shelves.
+Lineup card: Pick a shelf and the wheel drops 1 to 4 of your books on it. Get 3 books on a shelf to win it. Win 3 shelves.
 Walkthrough 1: Tap a shelf.
-Walkthrough 2: The wheel says how many of your boxes land on it.
-Walkthrough 3: Get 3 boxes on a shelf to win it. Win 3 shelves to win.
+Walkthrough 2: The wheel says how many of your books land on it.
+Walkthrough 3: Get 3 books on a shelf to win it. Win 3 shelves to win.
 
 ## Ship, Captain & Crew [scc]
 Category: More luck
