@@ -44,6 +44,7 @@ export const CLIP_TEXT = {
   fmerge: ['Slide the fruit along the top and let go to drop it.', 'Two of the same join into a bigger one and score.', 'You share the jar, so watch what you leave them.', 'Reach the points target first to win.'],
   frenzy: ['Push the stick to swim. Eat the green fish.', 'Purple fish are too big. They end your round.', 'Reach the points target first to win.'],
   fullhouse: ['Tap Curtain up for a quick look at the crowd.', 'Slide to how many people you saw.', 'Closer scores more. Reach the target first to win.'],
+  bunch: ['Tap a block. Touching blocks of the same color pop with it.', 'Each block is a point. A bigger bunch is worth more.', 'Reach the target first to win.'],
   gems: ['Tap a gem, then the one next to it, to swap them.', 'Line up three or more and they burst. Each is a point.', 'Reach the target first to win.'],
   geopin: ['Look at the photo. Where was it taken?', 'Tap the map to drop your pin, then tap Guess.', 'Get close enough first to win.'],
   golf: ['Pull back from the ball, then let go to putt.', 'One shot per turn. Next turn you putt from there.', 'Sink your ball first to win.'],

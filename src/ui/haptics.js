@@ -23,6 +23,7 @@ for (const n of ['stwBest', 'stwGood']) RESULT_SOUNDS.add(n);   // [stopwatch] r
 for (const n of ['stwMiss']) BAD_SOUNDS.add(n);   // [stopwatch] bad
 //
 for (const n of ['gsPop']) RESULT_SOUNDS.add(n);   // [gems] results
+for (const n of ['bunPop']) RESULT_SOUNDS.add(n);   // [bunch] results
 for (const n of []) BAD_SOUNDS.add(n);   // [gems] bad
 for (const n of ['tupJoin']) RESULT_SOUNDS.add(n);   // [tripleup] results
 //

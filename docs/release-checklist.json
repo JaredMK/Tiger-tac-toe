@@ -544,9 +544,10 @@
         {
           "id": "your-balloon-launch",
           "title": "Balloon Launch",
-          "steps": "Play a square against the computer. Pump, let go once and burst once. Judge the balloon growing and changing, the flight, the burst and the risk.",
+          "steps": "Play a square against the computer. Pump, let go once and burst once. No points should show until you let go; then the view follows the balloon up into the sky. Judge the balloon growing, the flight, the burst and the risk.",
           "covers": [
-            "balloon-launch-new-game"
+            "balloon-launch-new-game",
+            "balloon-launch-sky-flight"
           ]
         },
         {
@@ -599,6 +600,14 @@
           "steps": "Play a square against the computer. Judge whether dragging a piece feels right under your finger, whether the green spaces make it clear where you can go, and whether there is enough time to Undo.",
           "covers": [
             "backgammon-drag-feel"
+          ]
+        },
+        {
+          "id": "your-bunch-pop",
+          "title": "Bunch Pop (new)",
+          "steps": "Test play it from its admin page. Pop a few bunches, use both taps of a turn, win a square. Judge the feel, the colors and the pace, and try another Moves per turn setting.",
+          "covers": [
+            "bunch-pop-new-game"
           ]
         },
         {
@@ -1479,6 +1488,17 @@
             "on": "2026-12-24",
             "how": "3,000 computer squares at Normal: about 4.75 turns each (median 4.5), the first mover wins 54%. Hard beats Normal 61% and Normal beats Easy 65% (a game of luck). One player alone always wins the square. Rules tests pass; header, miniature fit and miniature text checks pass at 320 to 430 px; played in Chromium at 360x640 with no errors or scrolling. Not played on a real iPhone."
           }
+        },
+        {
+          "id": "balloon-launch-sky-flight",
+          "title": "Balloon Launch: no points while pumping, flight into the sky",
+          "steps": [
+            "Admin account on staging: Play Computer with only Balloon Launch ticked.",
+            "Pump a few times: nothing on screen says what the balloon is worth (no ruler, no number on Let go, no striped part on your score bar).",
+            "Let go: the view follows the balloon up past the clouds, higher with more air, and the points count up beside it. Then it drops back to the pump and the points go into your score.",
+            "Judge whether the flight feels high enough and long enough."
+          ],
+          "who": "you"
         },
         {
           "id": "chase-around-rebalance",
@@ -3361,6 +3381,34 @@
           "title": "Cup Pong: dots fill in as you sink cups",
           "steps": [
             "Sink a cup: a dot by your name fills in. More filled dots means ahead."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "moves-per-turn-gems-tiles",
+          "title": "Gem Swap and Merge Tiles: moves per turn",
+          "steps": [
+            "Admin, Gem Swap: set Swaps per turn to 2 and Points to win to 56, Save, then Test play. The line under the board counts the swaps left, and the turn passes after the second.",
+            "Admin, Merge Tiles: set Swipes per turn to 2 and Points to win to 48, Save, then Test play. Same count, and Learn to play says how many swipes you get.",
+            "Set both back to 1: the games play exactly as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests cover the turn count, a turn that runs out of time part way and the last answering turn; whole squares played against the computer, on one phone and through the online flow at 1 and 3 moves; screens looked at on a small phone. How many moves feels best is yours to pick."
+          }
+        },
+        {
+          "id": "bunch-pop-new-game",
+          "title": "Bunch Pop: new block popping game (Admin only)",
+          "steps": [
+            "Admin page, All games, Bunch Pop, Test play (or put it in a Play Computer match).",
+            "Tap a block: every same-colored block touching it pops, you get a point for each, the blocks above fall and new ones drop in from the top. A single block alone shakes and does nothing.",
+            "You get 2 taps per turn. The line under the board says how many are left.",
+            "First to 35 wins. If the player who went first gets there first, the other player gets one more turn and the higher score wins.",
+            "On the game's admin page, change Moves per turn and Points to win, Save, Test play again: the new values apply.",
+            "Judge the look, the colors and the sounds, and open Learn to play for the walkthrough."
           ],
           "who": "you"
         },

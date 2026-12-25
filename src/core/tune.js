@@ -78,6 +78,10 @@ export function tuneChanges(type, before, after) {
 // off, every move is one action and the turn ends; on, a success keeps the turn. Read from the square (goAgain(mini)).
 export const AGAIN_TUNE = { k: 'again', label: 'Go again on success', def: 'off', opts: ['off', 'on'], group: 'Rules' };
 export const goAgain = mini => tune(mini).again === 'on';
+// "Moves per turn" (25 December 2026, Jared: Gem Swap and Merge Tiles): how many moves a player makes before the turn
+// passes, 1 by default (the game as it was). Read from the square (movesPerTurn(mini)), so a square keeps its number.
+export const movesTune = (label = 'Moves per turn') => ({ k: 'moves', label, def: 1, min: 1, max: 5, step: 1, group: 'Rules' });
+export const movesPerTurn = mini => Math.max(1, Math.min(5, Math.round(Number(tune(mini).moves)) || 1));
 // The computer's levels in each game (the AI levels pass): every game's settings carry, per difficulty, a mistake
 // rate and a thinking time, added to its TUNE at registration (games/index.js, levelTune) in the groups
 // 'Computer: Easy', 'Computer: Normal' and 'Computer: Hard' (AI_GROUPS; 'Computer' stays for what the levels share).

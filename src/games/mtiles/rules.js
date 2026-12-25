@@ -9,14 +9,15 @@
 // is still the server's: the tile after it. So online the swipe shows when the record lands, not before.)
 // Boards (`boards`): 'shared' (the default: one board for both, bd.S: what a swipe leaves is the other player's to
 // merge) or 'race' (a board each, bd.X and bd.O, dealt alike; the tile after a swipe is the swiper's own next one).
-// A board each is played in equal swipes: the target takes the square outright only for a player who has not swiped
-// more often (`sw`); reached with a swipe in hand (`final = { by }`, note 'reached' still a 'continue'), the other
-// player gets one swipe to answer: more points takes it ('passed'), level is a draw ('tie', the square resets), fewer
+// Swipes per turn (`moves`, 1 by default): a turn holds that many (`go` whose turn is under way, `left` its swipes left).
+// A board each is played in equal turns: the target takes the square outright only for a player who has not had more
+// turns (`sw`); reached with a turn in hand (`final = { by }` once that turn is over, note 'reached' still a 'continue'),
+// the other player gets one turn to answer: more points takes it ('passed'), level is a draw ('tie', the square resets), fewer
 // leaves it ('held', `winner`); the leader swiping there again first takes it ('unanswered').
 // Never stuck: when the board the next swipe is on has no swipe that moves a tile, it is cleared and dealt afresh
 // (`fresh`: the start tiles and a new tile, the scores kept), so the player on the move always has a swipe.
 // Nothing hidden.
-import { tuneLive } from '../../core/tune.js';
+import { movesPerTurn, tuneLive } from '../../core/tune.js';
 
 // A move's moments, ms from the move (view.js and the stylesheet's [mtiles] block mirror them): the tiles slide, the
 // merged ones pop, the new tile appears; a board dealt afresh wipes after them.
@@ -77,41 +78,59 @@ const cfgOf = mini => ({ n: mini.n, target: mini.target, start: mini.start, four
 export function create(type, rng) {
   const c = mtCfg(tuneLive(type)), b = deal(c, rng), bd = {};
   for (const key of c.race ? ['X', 'O'] : ['S']) bd[key] = { cells: b.cells.slice(), nx: b.nx };   // (a board each: dealt alike)
-  const mini = { type, v: 1, n: c.n, target: c.target, start: c.start, four: c.four, bd, score: { X: 0, O: 0 }, last: null };
+  const mini = { type, v: 1, n: c.n, target: c.target, start: c.start, four: c.four, bd, score: { X: 0, O: 0 }, go: null, left: 0, last: null };
   if (c.race) { mini.sw = { X: 0, O: 0 }; mini.final = null; }
   return mini;
 }
+// The swipes p has left: what remains of a turn under way (`go`, `left`), else a whole turn's (the Swipes per turn setting).
+export const mtLeft = (mini, p) => (mini.go === p ? Math.max(1, mini.left || 1) : movesPerTurn(mini));
 export function canMove(mini, p) { return true; }                // (the board the next swipe is on always has one: apply deals it afresh otherwise)
 export function apply(mini, p, m, rng, idx) {
+  if (m === 'end') {                                              // a turn run out part way (timeoutClose): it ends with the swipes made
+    if (mini.go !== p) return { ok: false, reason: 'noturn' };
+    mini.go = null; mini.left = 0;
+    return settle(mini, p) || { ok: true, outcome: 'continue', note: 'end' };
+  }
   const n = mini.n, key = mtKey(mini, p), b = mini.bd[key], s = typeof m === 'string' ? mtSlide(b.cells, n, m) : null;
   if (!s || !s.moved) return { ok: false, reason: 'bad' };
   const before = b.cells.slice(), from = mini.score[p], c = cfgOf(mini);
   b.cells = s.cells; mini.score[p] = from + s.gain;
   const last = { by: p, dir: m, key, before, was: b.nx, moves: s.moves, gain: s.gain, from, to: mini.score[p], sp: null, fresh: null };
   mini.last = last;
-  if (!mini.bd.S) {                                               // a board each: equal swipes
-    const q = p === 'X' ? 'O' : 'X', fin = mini.final;
-    mini.sw[p]++;
-    if (fin && fin.by === q) {                                      // the answer: more takes it, level is a draw, fewer leaves it
-      b.nx = -1;
-      if (mini.score[p] > mini.score[q]) return { ok: true, outcome: 'win', note: 'passed' };
-      return mini.score[p] === mini.score[q] ? { ok: true, outcome: 'draw', note: 'tie' } : { ok: true, outcome: 'win', winner: q, note: 'held' };
-    }
-    if (fin && fin.by === p) { b.nx = -1; return { ok: true, outcome: 'win', note: 'unanswered' }; }   // (the leader swiped there again before any answer)
-    if (mini.score[p] >= mini.target && mini.sw[p] > mini.sw[q]) mini.final = { by: p };   // reached with a swipe in hand: the other player gets one to answer
-    else if (mini.score[p] >= mini.target) { b.nx = -1; return { ok: true, outcome: 'win', note: 'reached' }; }
-  } else if (mini.score[p] >= mini.target) { b.nx = -1; return { ok: true, outcome: 'win', note: 'reached' }; }
+  const left = mtLeft(mini, p) - 1, begun = mini.go === p;
+  mini.go = left > 0 ? p : null; mini.left = left;
+  const over = r => { b.nx = -1; mini.go = null; mini.left = 0; return r; };
+  if (!mini.bd.S) {                                               // a board each: equal turns
+    const q = p === 'X' ? 'O' : 'X';
+    if (!begun) mini.sw[p]++;
+    if (mini.final && mini.final.by === p) return over({ ok: true, outcome: 'win', note: 'unanswered' });   // (the leader swiped there again before any answer)
+    if (mini.final && mini.score[p] > mini.score[q]) return over({ ok: true, outcome: 'win', note: 'passed' });
+    if (!mini.final && mini.score[p] >= mini.target && mini.sw[p] <= mini.sw[q]) return over({ ok: true, outcome: 'win', note: 'reached' });
+    const end = left > 0 ? null : settle(mini, p);
+    if (end && end.outcome !== 'continue') return over(end);
+  } else if (mini.score[p] >= mini.target) return over({ ok: true, outcome: 'win', note: 'reached' });
   last.sp = spawn(b.cells, c, rng); b.nx = last.sp ? last.sp[0] : -1;
   if (!mtDirs(b.cells, n).length) {                               // no swipe left on it: the board is dealt afresh
     const f = deal(c, rng); b.cells = f.cells; b.nx = f.nx;
     last.fresh = { cells: f.cells.slice(), nx: f.nx };
   }
-  return { ok: true, outcome: 'continue', note: mini.final && mini.final.by === p && mini.sw[p] > 0 && last.to >= mini.target ? 'reached' : s.gain ? 'merge' : 'slide' };
+  return { ok: true, outcome: 'continue', note: mini.final ? 'reached' : s.gain ? 'merge' : 'slide', again: left > 0 };
 }
-export function timeoutClose(mini, p) { return null; }          // (a move is one swipe: nothing is ever under way)
+// A board each, p's turn over: an answer that did not pass the leader's score is level (a draw) or short; the target
+// reached with a turn in hand waits for the other player's (`final`). null: play goes on.
+function settle(mini, p) {
+  const q = p === 'X' ? 'O' : 'X';
+  if (mini.bd.S) return null;
+  if (mini.final) return mini.score[p] === mini.score[q] ? { ok: true, outcome: 'draw', note: 'tie' } : { ok: true, outcome: 'win', winner: q, note: 'held' };
+  if (mini.score[p] < mini.target) return null;
+  mini.final = { by: p };
+  return { ok: true, outcome: 'continue', note: 'reached' };
+}
+// A turn out of time: one part way through (swipes still to make) ends there, its points kept; else nothing (a missed turn).
+export function timeoutClose(mini, p) { return mini.go === p ? 'end' : null; }
 export function publicView(mini) { return JSON.parse(JSON.stringify(mini)); }   // (nothing hidden)
 export function randomMove(mini, p, rng, from, empties) { const d = mtDirs(mtBoard(mini, p).cells, mini.n); return d.length ? from(d) : null; }
-export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.mt = JSON.parse(JSON.stringify(mini.last)); }
+export function moveFlash(m, p, range, bjFrom, mini, flash) { if (m !== 'end') flash.mt = JSON.parse(JSON.stringify(mini.last)); }
 // A move, played: the slide, the pops where tiles merged, the new tile; then the wipe of a board dealt afresh.
 export const mtMs = l => MT.slide + (l && l.gain ? MT.pop : 0) + (l && l.sp ? MT.spawn : 0) + (l && l.fresh ? MT.wipe : 0);
-export function flashMs(f, winLen, won) { return mtMs(f.mt) + MT.hold + (won ? MT.win : 0); }
+export function flashMs(f, winLen, won) { return !f.mt ? 0 : mtMs(f.mt) + MT.hold + (won ? MT.win : 0); }

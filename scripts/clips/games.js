@@ -10,6 +10,7 @@ import { bowlMeterU, bowlPeriods, bowlWave } from '/src/games/bowling/rules.js';
 import * as brick from '/src/games/bricks/view.js';
 import { BRK, brkAimCol, brkLanding } from '/src/games/bricks/rules.js';
 import { gemsArr, gemsMoves } from '/src/games/gems/rules.js';
+import { bunchAll, bunchArr } from '/src/games/bunch/rules.js';
 import { pintCfg, pintTime } from '/src/games/pint/rules.js';
 import { psCands, psWorth } from '/src/games/psoccer/ai.js';
 import { PS, psCfg, psCfgFor, psIndex, psRun } from '/src/games/psoccer/rules.js';
@@ -118,6 +119,23 @@ export const SCRIPTS = {
       await h.mine(); h.cut();
       h.set(m => { const own = m.tg.X, keep = own[own.length - 1]; for (const k of own) if (k !== keep) m.wall.S[k] = 0; for (const k of m.tg.O.slice(3)) m.wall.S[k] = 0; for (let k = keep % 8; k < 64; k += 8) if (k !== keep && !m.tg.O.includes(k)) m.wall.S[k] = 0; m.last = null; });
       await h.wait(700); h.roll(); h.cue(); await go(null); await h.won();
+    },
+  },
+  bunch: {
+    async play(h) {
+      // the biggest bunch of at least `lo` blocks that is not over `hi`, tapped at one of its blocks
+      const pop = async (lo, hi, ok) => {
+        const m = h.mini(), all = bunchAll(bunchArr(m.b), m.n, 2).map(q => q.cells).filter(q => q.length >= lo && q.length <= hi).sort((a, b) => b.length - a.length);
+        for (const q of all) {
+          const i = q[Math.floor(q.length / 2)];
+          try { h.luck('X', i, ok || (() => true)); } catch (e) { continue; }
+          await h.tap(h.q(`[data-act="bunch-cell"][data-i="${i}"]`), 600); return;
+        }
+        throw new Error('no such bunch');
+      };
+      h.cue(); await h.wait(900); await pop(3, 5); await h.mine(); await h.wait(300); h.cue(); await pop(4, 9); await h.mine(); h.cut();
+      h.set(m => { m.pts = { X: 31, O: 26 }; m.turns = { X: 3, O: 4 }; m.run = null; m.final = null; m.last = null; }); await h.wait(700); h.roll(); h.cue();
+      await pop(4, 12, wins); await h.won();
     },
   },
   gems: {
