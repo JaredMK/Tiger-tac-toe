@@ -14,6 +14,8 @@
 // a 4 early on and the race even-paced again (71%): the 20% of 4s matters. A board each (race) is a pure race of
 // equal-sized turns (the first mover 66 to 70% at any target), so it is played in equal swipes (rules.js): 50%, with
 // draws (28% at 20 points, 17% at 28): shared is the default, for the play on one board and no draws.
+// Swipes per turn (25 December 2026; shared, 1,500 squares and more): 2 at 48 points 3.8 turns each (median 4), first mover 57%;
+// 3 at 80 points 3.3 (3.5), 62%, over the target. A board each: 2 at 56 points 4.8, 52%; 3 at 80 points 4.8, 56%.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');
@@ -37,6 +39,8 @@ test('mtiles: the other levels, sizes and settings (reported)', () => {
   console.log(line('hard (first) v normal', duel('mtiles', 'hard', 'normal', 300)));
   console.log(line('normal (first) v hard', duel('mtiles', 'normal', 'hard', 300)));
   console.log(line('normal (first) v easy', duel('mtiles', 'normal', 'easy', 1000)));
+  console.log(line('2 swipes per turn, 48 points', duel('mtiles', 'normal', 'normal', 1000, { moves: 2, target: 48 })));
+  console.log(line('3 swipes per turn, 80 points', duel('mtiles', 'normal', 'normal', 1000, { moves: 3, target: 80 })));
   console.log(line('24 points', duel('mtiles', 'normal', 'normal', 2000, { target: 24 })));
   console.log(line('8 start tiles, 40 points', duel('mtiles', 'normal', 'normal', 1000, { start: 8, target: 40 })));
   console.log(line('new tiles always a 2', duel('mtiles', 'normal', 'normal', 1000, { fourPct: 0 })));

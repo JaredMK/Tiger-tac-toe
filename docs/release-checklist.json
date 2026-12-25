@@ -3355,6 +3355,21 @@
             "Sink a cup: a dot by your name fills in. More filled dots means ahead."
           ],
           "who": "you"
+        },
+        {
+          "id": "moves-per-turn-gems-tiles",
+          "title": "Gem Swap and Merge Tiles: moves per turn",
+          "steps": [
+            "Admin, Gem Swap: set Swaps per turn to 2 and Points to win to 56, Save, then Test play. The line under the board counts the swaps left, and the turn passes after the second.",
+            "Admin, Merge Tiles: set Swipes per turn to 2 and Points to win to 48, Save, then Test play. Same count, and Learn to play says how many swipes you get.",
+            "Set both back to 1: the games play exactly as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-25",
+            "how": "Automatic tests cover the turn count, a turn that runs out of time part way and the last answering turn; whole squares played against the computer, on one phone and through the online flow at 1 and 3 moves; screens looked at on a small phone. How many moves feels best is yours to pick."
+          }
         }
       ]
     },

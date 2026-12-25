@@ -17,6 +17,8 @@
 // "Go again on success" at its default of 6 gems keeps the turn on nearly half the swaps (a square is over in 2.2
 // turns each); 10 gems suits it better (3.9 turns each, the first mover 58%).
 // Levels: Hard beats Normal about three squares in five (71% moving first, 48% moving second); Normal beats Easy 73%.
+// Swaps per turn (25 December 2026; 1,500 squares): 2 at 32 points 3.0 turns each, at 56 4.9 (median 5), first mover 48%;
+// 3 at 80 points 4.8 (5), 47%. The leader plays its turn out before the answer: stopping it at the target gave the answer 60%.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');
@@ -66,5 +68,6 @@ test('gems: by target, kinds, board, switch and level', () => {
   T('a 6x6 board, 26 to win', { size: 6, target: 26 }); T('an 8x8 board, 36 to win', { size: 8, target: 36 });
   T('Equal turns on, 3,000 squares', { even: 'on' }, 'normal', 'normal', 3000);
   T('Go again on (6 gems)', { again: 'on' }); T('Go again on, 8 gems', { again: 'on', againAt: 8 }); T('Go again on, 9 gems', { again: 'on', againAt: 9 }); T('Go again on, 10 gems', { again: 'on', againAt: 10 });
+  T('2 swaps per turn, 56 to win', { moves: 2, target: 56 }); T('3 swaps per turn, 80 to win', { moves: 3, target: 80 });
   T('Hard v Hard', null, 'hard', 'hard'); T('Easy v Easy', null, 'easy', 'easy'); T('Hard v Normal', null, 'hard', 'normal'); T('Normal v Hard', null, 'normal', 'hard'); T('Normal v Easy', null, 'normal', 'easy'); T('Easy v Normal', null, 'easy', 'normal');
 });
