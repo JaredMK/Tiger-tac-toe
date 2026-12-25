@@ -16,17 +16,23 @@
 // A flick: press on the table, drag away from where the disc should go, let go. While pulling the disc shows a band
 // back along the pull and a dotted arrow the way it will leave, its length and the side meter the power. The pull is
 // this phone's alone and never sent: the move is the game's own (toMove).
+// Three taps in place of the pull (King of the Ring, 25 December 2026): a spec may give taps(c) → null (the pull) or
+// { per: [ms there and back, a stop], val(k, u), at(x), show, move(v) }: three sweeps in real time, each stopped by a
+// press anywhere on the table, taken on the press itself at its own moment (ui/press.js): the disc along its starting
+// line, then the aim, then the power; the third sends move([place, angle, power]). slideWave is the sweep's own.
 import { ownPress } from '../audio/sound.js';
 import { attemptMove } from '../net/moves.js';
 import { haptic } from '../net/platform.js';
 import { blocked } from '../net/room.js';
 import { app, state } from './app.js';
 import { fxAt } from './fx.js';
+import { pressTime } from './press.js';
 import { runColors, runInputAt } from './runner.js';
 import { stage } from './stage.js';
 
 export const SLIDE = { reach: 40, min: 8, arrow: 44, stuck: 6000 };
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+export function slideWave(ms, per) { const f = ((ms / Math.max(1, per)) % 1 + 1) % 1; return f < 0.5 ? 2 * f : 2 - 2 * f; }
 // The pull as an angle and a power: (dx, dy) the finger's way from its press, table units in the table's own frame.
 export function slidePull(dx, dy) {
   const len = Math.sqrt(dx * dx + dy * dy), p = Math.round(clamp(len / SLIDE.reach, 0, 1) * 100);
@@ -51,7 +57,9 @@ export function slideDisc(c, u, P, x, y, r, p, hi, alpha) {
 }
 export function slideGame(spec) {
   const VW = spec.W + 2 * spec.padX, VH = spec.H + 2 * spec.padY, RUNS = new WeakMap();
-  let src = null, hooked = false, drag = null, pend = null;
+  let src = null, hooked = false, drag = null, pend = null, tap = null;   // tap: the three stops under way { sq, k (the sweep running), t0 (its start), v (the stops made), done }
+  const tapsOf = mini => (spec.taps ? spec.taps(spec.cfg(mini, null)) : null);
+  const tapAt = (T, now) => T.val(tap.k, slideWave(now - tap.t0, T.per[tap.k]));
   const flip = () => !!(spec.flip && spec.flip());
   const runOf = (mini, s, c) => { if (!RUNS.has(s)) RUNS.set(s, spec.run(mini, s, c)); return RUNS.get(s); };
   const liveMini = () => {
@@ -71,6 +79,15 @@ export function slideGame(spec) {
     app.addEventListener('pointerdown', e => {
       if (state.screen !== 'mini' || !runInputAt(e.target) || !e.target.closest || !e.target.closest(spec.live) || e.target.closest('button')) return;
       const mini = liveMini(), q = mini && at(e); if (!q) return;
+      const T = tapsOf(mini);
+      if (T) {                                                     // a stop: the sweep running is taken where it stood as the finger came down
+        e.preventDefault();
+        if (!tap || tap.done || tap.sq !== state.zoom) return;
+        const t = pressTime(e); tap.v.push(tapAt(T, t)); ownPress(); haptic('tap');
+        if (tap.k < 2) { tap.k++; tap.t0 = t; }
+        else { tap.done = true; const m = T.move(tap.v); if (m) { pend = { sq: tap.sq, t0: performance.now() }; attemptMove(m); } else tap = null; }
+        go(); return;
+      }
       const g = spec.grab(mini, spec.cfg(mini, null), src.by, q); if (!g) return;
       drag = { id: e.pointerId, g, x0: q[0], y0: q[1], dx: 0, dy: 0, sq: state.zoom };
       e.preventDefault(); ownPress(); haptic('tap'); go();
@@ -108,7 +125,12 @@ export function slideGame(spec) {
     else { const q = spec.rest(mini, cfg); pos = q.pos.slice(); own = q.own.slice(); }
     const dr = drag && src.mine && drag.sq === src.zoom ? drag : null, pl = dr ? moveOf(dr) : null;
     if (dr && dr.g.idx < 0) { pos.push(dr.g.at[0], dr.g.at[1]); own.push(by); }   // a new disc waiting where it will leave from
-    const sel = dr ? (dr.g.idx < 0 ? own.length - 1 : dr.g.idx) : pull ? pull.idx : -1;
+    const T = !s && src.mine && spec.taps ? spec.taps(cfg) : null;
+    if (tap && (!T || tap.sq !== src.zoom || (tap.done && !pend))) tap = null;
+    if (T && !tap && !pend && liveMini()) tap = { sq: src.zoom, k: 0, t0: now, v: [], done: false };
+    const tp = T && tap ? { x: tap.v.length > 0 ? tap.v[0] : tapAt(T, now), a: tap.v.length > 1 ? tap.v[1] : tap.k === 1 ? tapAt(T, now) : null, p: tap.v.length > 2 ? tap.v[2] : tap.k === 2 ? tapAt(T, now) : null } : null;
+    if (tp) { const q = T.at(tp.x); pos.push(q[0], q[1]); own.push(by); if (!tap.done) more = true; }
+    const sel = tp ? own.length - 1 : dr ? (dr.g.idx < 0 ? own.length - 1 : dr.g.idx) : pull ? pull.idx : -1;
     d.pos = pos; d.own = own; d.sel = sel;
     const aim = (idx, a10, p, col, band) => {
       const rad = a10 * Math.PI / 1800, ux = Math.cos(rad), uy = Math.sin(rad), x0 = pos[2 * idx], y0 = pos[2 * idx + 1], L = r + 3 + SLIDE.arrow * p / 100;
@@ -128,29 +150,31 @@ export function slideGame(spec) {
     };
     const colOf = p => (p === 'O' ? P.O : P.X);
     if (pull && pos[2 * pull.idx] > -900) aim(pull.idx, pull.a, pull.p, colOf(own[pull.idx]));
+    if (tp && tp.a != null) aim(sel, tp.a, tp.p != null ? tp.p : T.show, colOf(by));
     if (dr && pl) { const bl = Math.sqrt(dr.dx * dr.dx + dr.dy * dr.dy) || 1, bk = Math.min(bl, SLIDE.reach) / bl; aim(sel, pl.a, pl.p, colOf(by), [dr.dx * bk, dr.dy * bk]); }
     for (let i = 0; i < own.length; i++) {
       let x = pos[2 * i], y = pos[2 * i + 1]; if (x <= -900) continue;
       if (i === sel) { const m2 = pull || pl, back = m2 ? (pull ? Math.sin(Math.min(1, pull.k) * Math.PI / 2) : 1) * 3.2 * m2.p / 100 : 0, rad = m2 ? m2.a * Math.PI / 1800 : 0; x -= Math.cos(rad) * back; y -= Math.sin(rad) * back; }
       const can = src.mine && !dr && !pend && own[i] === by && (!spec.mineOnly || spec.mineOnly(d, i));
-      slideDisc(c, u, P, X(x), Y(y), r * u, own[i], can || (i === sel && !!dr), spec.alpha ? spec.alpha(d, i) : null);
+      slideDisc(c, u, P, X(x), Y(y), r * u, own[i], can || (i === sel && (!!dr || !!tp)), spec.alpha ? spec.alpha(d, i) : null);
     }
-    if (dr) {                                                      // the power meter while pulling: a bar up the table's side
-      const p = pl ? pl.p : 0, mw = 2.6 * u, mh = Math.min(46, spec.H * 0.4) * u, mx = W - mw - 1.2 * u, my = H / 2 + mh / 2;
+    if (dr || (tp && tp.p != null)) {                              // the power meter while pulling, or while the power sweeps: a bar up the table's side
+      const p = tp ? tp.p : pl ? pl.p : 0, mw = 2.6 * u, mh = Math.min(46, spec.H * 0.4) * u, mx = W - mw - 1.2 * u, my = H / 2 + mh / 2;
       c.fillStyle = 'rgba(22,18,16,.55)'; c.fillRect(mx, my - mh, mw, mh); c.fillStyle = colOf(by); c.fillRect(mx, my - mh * p / 100, mw, mh * p / 100);
       c.strokeStyle = P.ink; c.lineWidth = Math.max(1.2, 0.4 * u); c.strokeRect(mx, my - mh, mw, mh);
-      more = true;
+      if (dr) more = true;
     }
     if (spec.over && spec.over(d)) more = true;
     if (pend && now - pend.t0 < SLIDE.stuck) more = more || !!s;
     return more;
   });
   return {
-    hook, go, runOf,
+    hook, go, runOf, tap: () => tap,
     sync(next) {
       const s = next.a ? next.a[spec.flash] : null;
       if (pend && (s || pend.sq !== state.zoom || performance.now() - pend.t0 > SLIDE.stuck)) pend = null;
       if (drag && (!next.mine || drag.sq !== state.zoom)) drag = null;
+      if (tap && ((!next.mine && !pend) || tap.sq !== state.zoom)) tap = null;
       src = next; go();
     },
   };

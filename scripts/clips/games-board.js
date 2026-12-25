@@ -5,7 +5,7 @@ import { state } from '/src/ui/app.js';
 import { SLIDE } from '/src/ui/slidegame.js';
 import { r4Cells } from '/src/games/rollfour/rules.js';
 import { KO } from '/src/games/knockout/rules.js';
-import { RK } from '/src/games/ringking/rules.js';
+import { RK, rkCfg, rkTapVal, rkWave } from '/src/games/ringking/rules.js';
 import { smart } from './play.js';
 
 // Would this move of mine take the square as it lies in `was`?
@@ -20,6 +20,16 @@ async function pull(h, sel, pad, H, from, m, ms = 900) {
   const w = m.a / 1800 * Math.PI, len = m.p / 100 * SLIDE.reach;
   await h.glide(put(from), 600); await h.wait(150); h.press(); await h.wait(150);
   await h.glide(put([from[0] - Math.cos(w) * len, from[1] - Math.sin(w) * len]), ms); await h.wait(450); h.lift(); h.hide();
+}
+
+// King of the Ring's three taps: each sweep stopped as it stands on the throw's own place, aim and power.
+function meets(f, t, want, near) { for (let k = 0; k < 9000; k++) if (Math.abs(f(t + k) - want) <= near) return t + k; throw new Error('the sweep never gets to ' + want); }
+async function stop(h, t) { await h.when(t, h.press); await h.wait(110); h.lift(); }
+async function taps(h, m, cue) {
+  const per = rkCfg(h.mini()).tapMs, want = [m.x, m.a, m.p], near = [0.5, 1, 0.5], f = h.q('canvas.rkgcv').getBoundingClientRect();
+  await h.glide([f.left + f.width / 2, f.bottom - f.height * 0.3], 600);
+  for (let k = 0; k < 3; k++) { await stop(h, meets(t => rkTapVal(k, rkWave(t - window.__peek.ringking().tap.t0, per[k])), h.clock() + 500, want[k], near[k])); if (cue && k < 2) await h.wait(250); }
+  h.hide();
 }
 
 export const SCRIPTS = {
@@ -83,8 +93,8 @@ export const SCRIPTS = {
   ringking: {
     tall: true,
     async play(h) {
-      const thrw = (m, ms) => pull(h, 'canvas.rkgcv', [3, 3], RK.h, [m.x, RK.y0], m, ms);
-      h.cue(); await h.wait(1000); await thrw(smart(h), 1000); h.cue(); await h.mine(); await h.them(smart(h, 'O')); await h.wait(300);
+      const thrw = m => taps(h, m);
+      h.cue(); await h.wait(1000); await thrw(smart(h)); h.cue(); await h.mine(); await h.them(smart(h, 'O')); await h.wait(300);
       const win = await last(h, sure(h)); await thrw(win); await h.won();
     },
   },

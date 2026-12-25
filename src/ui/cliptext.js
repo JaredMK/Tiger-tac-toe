@@ -143,7 +143,7 @@ export const CLIP_TEXT = {
   thinice: ['Slide your penguin a step.', 'Then smash a tile of ice.', 'Trap them so they can\'t move.'],
   plank: ['Pick a weight.', 'Set it on the plank.', 'Tip the plank down on your side to win.'],
   pipes: ['Tap a square to lay your pipe. Tap again to turn it.', 'Lay it to grow the line from the tap.', 'Get water to your garden first.'],
-  ringking: ['Pull back and let go to slide a stone.', 'Knock theirs out of the ring.', 'Hold the ring with your stones to win.'],
+  ringking: ['Three taps: place, aim, then power.', 'Knock theirs out of the ring.', 'Hold the ring with your stones to win.'],
   knockout: ['Pull back on your disc and let go.', 'Knock their discs off the table.', 'Clear all of theirs to win.'],
   topcup: ['Pick a cup and put it on a spot.', 'A bigger cup covers a smaller one, even theirs.', 'Get three of your cups on top in a row to win.'],
   toss: ['Swipe up to throw. The fan blows it sideways.', 'Aim into the wind.', 'Get enough in the bin first to win.'],

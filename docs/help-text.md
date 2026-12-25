@@ -637,10 +637,10 @@ Walkthrough 3: Win enough prizes first to win.
 
 ## King of the Ring [ringking]
 Category: More skill
-Play: Each turn, slide one stone up the ice: press near the bottom, pull back like a slingshot and let go. Stones stay where they stop, and you can knock theirs out of the ring, or off the ice. A stone that stops short of the line is taken away.
+Play: Each turn, slide one stone up the ice. {throwText} Stones stay where they stop, and you can knock theirs out of the ring, or off the ice. A stone that stops short of the line is taken away.
 Win: Have {goal} of your stones inside the ring at once. Careful: knock {goal} of theirs in and they win.
 Lineup card: Slide stones up shared ice and knock theirs away. Two of yours in the ring at once wins.
-Walkthrough 1: Pull back and let go to slide a stone.
+Walkthrough 1: Three taps: place, aim, then power.
 Walkthrough 2: Knock theirs out of the ring.
 Walkthrough 3: Hold the ring with your stones to win.
 

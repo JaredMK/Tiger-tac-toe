@@ -3378,6 +3378,17 @@
           "who": "you"
         },
         {
+          "id": "king-of-the-ring-three-taps",
+          "title": "King of the Ring: three taps to throw",
+          "steps": [
+            "In Admin, Games, King of the Ring, tap Test play. The stone slides left and right along the bottom: tap to stop it where you want to throw from.",
+            "An arrow then sweeps left to right: tap to set the direction.",
+            "A power bar then runs up and down at the side: tap to set the power, and the stone is thrown.",
+            "Judge whether the three sweeps are too fast or too slow (Admin, the game's page, Timing)."
+          ],
+          "who": "you"
+        },
+        {
           "id": "knockout-new-game",
           "title": "New game: Knockout",
           "steps": [
