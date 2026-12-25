@@ -600,6 +600,14 @@
           "covers": [
             "backgammon-drag-feel"
           ]
+        },
+        {
+          "id": "your-bunch-pop",
+          "title": "Bunch Pop (new)",
+          "steps": "Test play it from its admin page. Pop a few bunches, use both taps of a turn, win a square. Judge the feel, the colors and the pace, and try another Moves per turn setting.",
+          "covers": [
+            "bunch-pop-new-game"
+          ]
         }
       ]
     }
@@ -3353,6 +3361,19 @@
           "title": "Cup Pong: dots fill in as you sink cups",
           "steps": [
             "Sink a cup: a dot by your name fills in. More filled dots means ahead."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "bunch-pop-new-game",
+          "title": "Bunch Pop: new block popping game (Admin only)",
+          "steps": [
+            "Admin page, All games, Bunch Pop, Test play (or put it in a Play Computer match).",
+            "Tap a block: every same-colored block touching it pops, you get a point for each, the blocks above fall and new ones drop in from the top. A single block alone shakes and does nothing.",
+            "You get 2 taps per turn. The line under the board says how many are left.",
+            "First to 35 wins. If the player who went first gets there first, the other player gets one more turn and the higher score wins.",
+            "On the game's admin page, change Moves per turn and Points to win, Save, Test play again: the new values apply.",
+            "Judge the look, the colors and the sounds, and open Learn to play for the walkthrough."
           ],
           "who": "you"
         }

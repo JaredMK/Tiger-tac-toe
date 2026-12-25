@@ -196,6 +196,15 @@ Walkthrough 1: Tap Spin to move your piece.
 Walkthrough 2: Land on the other player to send them back.
 Walkthrough 3: Reach the finish first to win.
 
+## Bunch Pop [bunch]
+Category: More brain
+Play: Tap a block. It pops with every block of the same color touching it, and you get a point for each one. The blocks above fall and new ones drop in.{movesText}
+Win: First to {target} points.{evenText}
+Lineup card: Tap a bunch of same-colored blocks to pop them. Every block is a point. Reach the target first.
+Walkthrough 1: Tap a block. Touching blocks of the same color pop with it.
+Walkthrough 2: Each block is a point. A bigger bunch is worth more.
+Walkthrough 3: Reach the target first to win.
+
 ## Candy Race [candy]
 Category: More luck
 Play: Spin and jump to the next space of that color.
