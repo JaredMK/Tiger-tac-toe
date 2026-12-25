@@ -4088,6 +4088,21 @@
           ],
           "who": "claude",
           "verified": {
+            "status": "replaced",
+            "on": "2026-12-25",
+            "how": "The lines no longer follow bounces. See pool-guides-first-wall."
+          }
+        },
+        {
+          "id": "pool-guides-first-wall",
+          "title": "Pool: short guide lines, never past the first wall",
+          "steps": [
+            "Open Pool and pull back to line up a shot. The dashed line shows the white ball's path to the first ball or wall, and stops there.",
+            "When it reaches a ball, a short solid line shows where that ball goes, and a short dotted line where the white ball goes. Neither bounces off a wall.",
+            "Let go: the balls set off along the lines."
+          ],
+          "who": "claude",
+          "verified": {
             "status": "checked",
             "on": "2026-12-25",
             "how": "200 random shots compared with the real table physics in an automatic test, and the table looked at in a browser at phone size. Not tried with a finger on a real phone."
