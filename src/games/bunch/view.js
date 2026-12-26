@@ -73,8 +73,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     line = say.map(([w, t], k) => `<span class="bunw${k + 1 < say.length ? '' : ' fin'}" style="--f:${t}ms${k + 1 < say.length ? `;--u:${say[k + 1][1]}ms` : ''}">${w}</span>`).join('');
   } else {
     const arr = bunchArr(mini.b), wait = sent && sent.sq === state.zoom && moveWait && !view ? new Set(sent.cells) : null;
+    const size = new Map(), lone = i => { if (!size.has(i)) { const g = bunchOf(arr, n, i); for (const k of g) size.set(k, g.length); } return size.get(i) < c.min; };   // (a block with no bunch cannot be popped: set back, so what can be tapped is plain)
     board = `<div class="bunl still">${arr.map((k, i) => {
-      const cls = `bunc${wait && wait.has(i) ? ' pend' : ''}`;
+      const cls = `bunc${wait && wait.has(i) ? ' pend' : ''}${lone(i) ? ' lone' : ''}`;
       return mine ? `<button class="${cls}" data-act="bunch-cell" data-i="${i}" style="${at(i, n)}" aria-label="${(KINDS[k] || KINDS[0]).name} block, row ${Math.floor(i / n) + 1}, column ${i % n + 1}">${block(k)}</button>` : `<i class="${cls}" data-i="${i}" style="${at(i, n)}">${block(k)}</i>`;
     }).join('')}</div>`;
     const fin = mini.final, ans = fin ? (fin.by === 'X' ? 'O' : 'X') : null, run = mini.run && mini.run.by === turn ? mini.run : null;

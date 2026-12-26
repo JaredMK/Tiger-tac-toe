@@ -40,7 +40,7 @@ function goAct() {
   const move = { s: dr.s, b: can.length ? dr.b : -1 }; draft = null; attemptMove(move);
 }
 export const actions = { 'ice-cell': el => { ownPress(); cellAct(el); }, 'ice-undo': () => { ownPress(); undoAct(); }, 'ice-go': () => { ownPress(); goAct(); } };
-const pips = (p, n) => `<span class="icepips" role="img" aria-label="${n} ${n === 1 ? 'step' : 'steps'} open">${Array.from({ length: 8 }, (_, k) => `<i class="${p}${k < n ? ' on' : ''}"></i>`).join('')}</span>`;
+const pips = (p, n) => `<span class="icefree${n <= 1 ? ' low' : ''}" aria-label="${n} ${n === 1 ? 'step' : 'steps'} open"><b>${n}</b> ${n === 1 ? 'step open' : 'steps open'}</span>`;   // (words, not pips: a row of pips read as a score)
 const words = l => (l.w === l.by ? 'Trapped!' : l.w ? 'Stuck yourself!' : '');
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const n = mini.n, s = a && a.ice ? a.ice : null, o = { view, locked, turn }, open = !view && !locked && !s && !d;

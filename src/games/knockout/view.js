@@ -31,7 +31,7 @@ const S = slideGame({
   msOf: koMs, tail: () => KOT.hold + FALL, r: c => c.rd,
   bg(d) {
     const { c, u, P, X, Y, W, H, cfg } = d, cx = X(KO.c), cy = Y(KO.c), R = cfg.R * u;
-    c.fillStyle = '#2b2622'; c.fillRect(0, 0, W, H);
+    c.fillStyle = P.teal; c.fillRect(0, 0, W, H);   // (a teal floor round the table, from the art tokens: never a black box)
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(cx + 1.2 * u, cy + 2.2 * u, R, 0, 7); c.fill();
     c.fillStyle = P.wood; c.strokeStyle = P.ink; c.lineWidth = Math.max(2, 0.9 * u); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fill(); c.stroke();
     c.strokeStyle = P.wood2; c.lineWidth = Math.max(1, 0.5 * u); for (const k of [0.72, 0.4]) { c.beginPath(); c.arc(cx, cy, R * k, 0, 7); c.stroke(); }

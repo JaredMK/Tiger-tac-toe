@@ -36,7 +36,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const free = open ? plankFree(mini) : [], pk = open ? picked(mini, state.zoom) : -1, lean = plankLean(k, mini.sp), T = PLKT.drop;
   const ended = !!(mini.last && (mini.last.over || mini.last.full)), over = ended && mini.last.over;
   const ang = plankAngle(lean, mini.tip, over), from = s ? plankAngle(s.from, mini.tip, false) : ang;
-  const tal = p => arcTally(p, o, `<span class="tpkside">${p === 'X' ? '◀ left' : 'right ▶'}</span>`);
+  const tal = p => arcTally(p, o, `<span class="tpkside">${p === 'X' ? '◀ wins on the left' : 'wins on the right ▶'}</span>`);
   const spots = mini.sp.map((v, i) => {
     const pos = plankPos(k, i), fresh1 = s && s.at === i, name = `Spot ${Math.abs(pos)} on ${pos < 0 ? NT('X') : NT('O')}'s side`;
     const inner = `<i class="tpkn">${Math.abs(pos)}</i>${v ? `<span class="tpkon${fresh1 ? ' drop' : ''}"${fresh1 ? ` style="--t:${T}ms"` : ''}>${thing(v)}</span>` : ''}`;

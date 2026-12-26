@@ -4364,6 +4364,23 @@
             "on": "2026-12-26",
             "how": "The statuses this sets were compared game by game with production's, and staging's database is read back after the deploy. The admin page itself was not opened."
           }
+        },
+        {
+          "id": "new-games-fable-pass",
+          "title": "New games: clearer screens after the Fable pass",
+          "steps": [
+            "Thin Ice: each name shows a number and 'steps open' (how many ways that penguin can still move).",
+            "Tippy Plank: the names say 'wins on the left' and 'wins on the right'.",
+            "Knockout: the table sits on a teal floor, not a black box.",
+            "Bunch Pop: blocks with no matching neighbor are faded, so the bunches you can pop stand out.",
+            "Triple Up, Gem Swap and other games that play a move in steps: the board never blinks empty for a moment."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-26",
+            "how": "All 29 new games played against the computer in a browser at 375x667 and their screens looked at; the five changes checked in a browser at 360x640, the blank-frame fix by watching every frame of 12 Triple Up moves."
+          }
         }
       ]
     }
