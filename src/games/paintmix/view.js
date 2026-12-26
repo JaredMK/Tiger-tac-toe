@@ -7,11 +7,12 @@
 // chip and dabs the mix onto it, edge to edge with the target; the match counts up, then the points land (the band's
 // chip lit, the tally counting on). Red and yellow are paints here, so nothing but the tallies' own gauges wears a
 // player's color: the mover is marked by their token (on the chip, on Mix) and by ink outlines.
-// The miniature: the bowl (the last mix in it; three dollops before any) over each player's points as a bar.
+// The miniature: a painter's palette with the next color to match as its big blob and a tiny dot for each paint there is
+// to mix (this phone's player's color, else the player on the move's; a finished square its last one), over the points as bars.
 import { PM_KEYS, PM_PAINT, PMT, paintCfg, paintMix, paintSum, paintTarget, paintTimes, paintWaits } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { haptic } from '../../net/platform.js';
-import { blocked } from '../../net/room.js';
+import { blocked, mySide } from '../../net/room.js';
 import { N, mv, state } from '../../ui/app.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
@@ -88,10 +89,11 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   return `<div class="g-pm" style="${vars}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="pmbox">${art}</div>${line}<div class="pmlegend" aria-label="Scoring: how near a match scores">${key}</div>${pots}${btns}</div>`;
 }
 // The miniature: the bowl with the last mix in it (three dollops before any), over each player's points as a bar.
+const DOTS = [[11, 29], [18, 17.5], [30, 11], [43, 11], [54.5, 17]];   // the five paints along the palette's edge, in PM_KEYS' order
 export function miniature(mini, final) {
-  const c = paintCfg(mini), l = mini.last;
-  const inside = l ? `<circle cx="30" cy="30" r="20" fill="${rgb(l.c)}"/>` : ['r', 'y', 'b'].map((k, i) => `<circle class="tpmd" cx="${[22, 38, 30][i]}" cy="${[25, 25, 38][i]}" r="8.500" fill="${rgb(PM_PAINT[k].c)}"/>`).join('');
-  const art = `<svg class="tpm" viewBox="0 0 60 60"><circle class="tpmr" cx="30" cy="30" r="26"/><circle class="tpmw" cx="30" cy="30" r="20"/>${inside}<circle class="tpme" cx="30" cy="30" r="20"/></svg>`;
+  const c = paintCfg(mini), l = mini.last, p = mySide() || (state.turn === 'O' ? 'O' : 'X');
+  const next = l && (final || paintWaits(mini, p)) ? l.t : paintTarget(mini, p).c;
+  const art = `<svg class="tpm" viewBox="0 0 68 58"><path class="tpmp" fill-rule="evenodd" d="M35 3C16 3 3 14 3 29s13 26 30 26c8 0 9-4 8-8s1-7 7-7h7c7 0 10-5 10-12C65 13 52 3 35 3zM19 38.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9z"/><circle class="tpmt" cx="36" cy="29" r="11.500" fill="${rgb(next)}"/>${PM_KEYS.map((k, i) => `<circle class="tpmd" cx="${DOTS[i][0]}" cy="${DOTS[i][1]}" r="4" fill="${rgb(PM_PAINT[k].c)}"/>`).join('')}</svg>`;
   return thumbArt(art, barRows(mini.score, c.target), 'tpmw col', `Paint Mix: X ${mini.score.X}, O ${mini.score.O} of ${c.target} points`);
 }
 export function moveText(f, who) { const l = f.pm; return !l ? `${who} took the square` : `${who} mixed a ${l.pct}% match for ${l.pts}`; }

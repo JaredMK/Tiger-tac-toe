@@ -4248,6 +4248,20 @@
           "who": "you"
         },
         {
+          "id": "paint-mix-palette-icon",
+          "title": "Paint Mix: the small picture is a painter's palette",
+          "steps": [
+            "Look at Paint Mix on the main board, in the Game lineup and in the weekly vote: a palette with one big blob and five tiny dots (red, yellow, blue, black, white) over the X and O bars, not a plain circle.",
+            "Open the square: the color to match is the same as the big blob."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-26",
+            "how": "Screenshots of the board at 360x640, 375x667 and 430x932, the miniature fit check, and the Paint Mix, miniature, lineup and vote tests. Not checked on a real iPhone."
+          }
+        },
+        {
           "id": "paint-mix-perfect-five",
           "title": "Paint Mix: a perfect match scores 5, first to 12",
           "steps": [

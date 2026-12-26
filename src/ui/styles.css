@@ -8506,7 +8506,7 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .pmn { position: absolute; right: -5px; top: -7px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 2px 4px 0; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font: 400 15px/16px var(--font-display); font-style: normal; text-align: center; visibility: hidden; } .pmn.on { visibility: visible; }
 .g-pm .cbtns .big { height: 50px; font-size: 19px; } .g-pm .cbtns .big:disabled { opacity: .45; }
 .pmgo { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: #fff; white-space: nowrap; } .pmgo .ntok { --tk: 24px; box-shadow: 0 0 0 2px #fff; }
-.tpmw.col .tpic { width: 44cqw; } svg.tpm { width: 100%; display: block; } .tpmr { fill: #fbf8ef; stroke: var(--ink); stroke-width: 3.5; } .tpmw .tpmw, circle.tpmw { fill: #e6dfcd; } .tpme { fill: none; stroke: var(--ink); stroke-width: 3; } .tpmd { stroke: var(--ink); stroke-width: 2; }
+.tpmw.col .tpic { width: 52cqw; } svg.tpm { width: 100%; display: block; } .tpmp { fill: color-mix(in srgb, var(--wood) 45%, #fbf8ef); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .tpmt { stroke: var(--ink); stroke-width: 2.5; } .tpmd { stroke: var(--ink); stroke-width: 1.6; }
 /* Red Light Green Light. All of the paper between the header and the home bar is a hold surface. */
 main.scr.mini:has(.g-redlight), main.scr.mini:has(.g-redlight) * { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: none; }
