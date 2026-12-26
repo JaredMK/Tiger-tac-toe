@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '../..');
 const source = fs.readFileSync(path.join(root, 'scripts/set-releases.js'), 'utf8');
 const runScript = vm.compileFunction(source.replace('\n(async () => {', '\nreturn (async () => {'), ['require', 'process', 'console', '__dirname']);
 const mark = 'meta/releases/allStagingGames1';
-function fixture(project = 'tic-tac-chaos-staging', target = 'staging') {
+function fixture(project = 'tic-tac-chaos-staging', target = 'staging', only = mark) {
   const data = { releases: { ttt: false, dice: false, hexapawn: false, superchaos: false,
     platform: { web: { ttt: false, redlight: false }, ios: { ttt: false, treasure: false } },
     soon: { treasure: '2099-01-01' }, leaving: { ttt: '2020-01-01' }, retire: { all: { c4: '2020-01-01' }, ios: { minusone: '2020-01-01' } }, depri: { redlight: true } },
@@ -22,7 +22,7 @@ function fixture(project = 'tic-tac-chaos-staging', target = 'staging') {
   const f = { data, writes, apps, logs, corruptRead: false, verificationReads: 0 };
   const db = { ref: (p = '') => ({ get: async () => ({ val: () => {
     if(p === 'releases') { f.verificationReads++; return f.corruptRead ? { ...get(p), ttt:false } : get(p); }
-    return p.startsWith('meta/') && p !== mark ? { at: 1 } : get(p);
+    return p.startsWith('meta/') && p !== only ? { at: 1 } : get(p);
   } }), update: async values => { assert.equal(p, ''); writes.push(structuredClone(values)); for(const [k,v] of Object.entries(values))put(k,v); } }) };
   const admin = { initializeApp: app => apps.push(app), database: () => db, app: () => ({ delete: async () => {} }) };
   const req = id => id.includes('firebase-admin') ? admin : require(id);
@@ -82,4 +82,23 @@ test('staging release fails loudly if read-back does not show the requested rele
   const f=fixture(); f.corruptRead=true;
   await assert.rejects(f.run(),/script exited 1/);
   assert.ok(f.logs.some(s=>s.includes('Staging release verification failed: games ttt')));
+});
+
+const match = 'meta/releases/stagingMatchesProd1';
+test('staging takes production\'s statuses in one write: 18 released, Districts deprioritized, the rest Testing, none Out of lineup', async () => {
+  const f = fixture(undefined, undefined, match);
+  f.data.outLineup = { bj: 1797872427819 };
+  await f.run();
+  assert.equal(f.writes.length, 1);
+  assert.ok(Object.keys(f.writes[0]).every(k => k.startsWith('releases/') || k.startsWith('outLineup/') || k === match));
+  const by = {};
+  for (const t of E.TYPES.concat(E.OLD_TYPES)) (by[G.gameStatus(t, f.data.releases, f.data.outLineup)] ??= []).push(t);
+  assert.deepEqual(Object.keys(by).sort(), ['depri', 'released', 'testing']);
+  assert.equal(by.released.length, 18);
+  assert.deepEqual(by.depri, ['districts']);
+  await f.run();
+  assert.equal(f.writes.length, 1, 'once');
+  const prod = fixture('tic-tac-chaos', 'production', match);
+  await prod.run();
+  assert.deepEqual(prod.writes, [], 'never production');
 });

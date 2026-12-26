@@ -18,6 +18,7 @@ const SETS = [
   { id: 'rel5', set: { wheels: false } },   // Risky Spins admin only at launch (out of the lineup; rel4 had released it where it already ran: staging)
   { id: 'districtsRetired1', set: { districts: false, 'depri/districts': true } },   // Districts retired (Jared, December 2026: Squad Up and Beam Down replace it): Deprioritized, dealt to nobody
   { id: 'allStagingGames1', env: 'staging', project: 'tic-tac-chaos-staging', set: stagingAllGames() },   // Jared's staging-only request; applied once so later admin edits stay put
+  { id: 'stagingMatchesProd1', env: 'staging', project: 'tic-tac-chaos-staging', set: stagingAsProduction(), also: notOutOfLineup() },   // every game's status on staging as production has it (26 December 2026, Jared: staging only)
 ];
 // The launch lineup: LAUNCH released (and any iOS-off switch of theirs cleared), every other game (TYPES and the retired ones)
 // admin only. tests/server/release-lineup.test.js holds ALL to the registry.
@@ -38,6 +39,16 @@ function stagingAllGames() {
   }
   return out;
 }
+// Production's statuses as read on 26 December 2026: these 18 In lineup, Districts Deprioritized, every other game Testing.
+function stagingAsProduction() {
+  const live = ['apple', 'bingo', 'bs', 'bullseye', 'c4', 'candy', 'castle', 'coins', 'gems', 'hangman', 'hilo', 'hunt', 'pig', 'plinko', 'snakes', 'split', 'takeover', 'wordle'];
+  const out = { soon: null, leaving: null, retire: null, ready: null, platform: null, depri: { districts: true } };
+  for (const t of ALL) out[t] = live.includes(t);
+  return out;
+}
+// outLineup/{t} 0 in the same update as the un-release: the server's outLineupSync then leaves the game Testing instead of
+// stamping it Out of lineup (as the admin page's own Testing button does).
+function notOutOfLineup() { return Object.fromEntries(ALL.map(t => [`outLineup/${t}`, 0])); }
 async function verifyStagingAllGames(db, set) {
   const releases = (await db.ref('releases').get()).val() || {};
   const types = Object.keys(set).filter(t => !t.includes('/') && set[t] === true);
@@ -79,12 +90,12 @@ const ENV = process.env.TARGET || (PROJECT === 'tic-tac-chaos' ? 'production' : 
 (async () => {
   admin.initializeApp({ projectId: PROJECT, databaseURL: `https://${PROJECT}-default-rtdb.firebaseio.com` });
   const db = admin.database();
-  for (const { id, set, env, project } of SETS) {
+  for (const { id, set, env, project, also } of SETS) {
     if (env && env !== ENV) continue;
     if (project && project !== PROJECT) continue;
     const mark = `meta/releases/${id}`;
     if ((await db.ref(mark).get()).val()) { console.log(`Release set ${id}: applied already.`); continue; }
-    await db.ref().update(Object.assign(Object.fromEntries(Object.entries(set).map(([t, on]) => [`releases/${t}`, on])), { [mark]: { at: Date.now() } }));
+    await db.ref().update(Object.assign(Object.fromEntries(Object.entries(set).map(([t, on]) => [`releases/${t}`, on])), also, { [mark]: { at: Date.now() } }));
     if (id === 'allStagingGames1') await verifyStagingAllGames(db, set);
     console.log(`Release set ${id}: ${Object.entries(set).map(([t, on]) => `${t} ${on === null ? 'cleared' : on ? 'released' : 'admin only'}`).join(', ')}.`);
   }

@@ -4291,6 +4291,19 @@
             "on": "2026-12-26",
             "how": "The game's own tests, the computer against itself over 1,500 squares, a launch played in headless Chromium at 390x844 with screenshots, and the walkthrough film made again. The feel of the two taps and the sweeps' speed were not tried on a real iPhone."
           }
+        },
+        {
+          "id": "staging-statuses-match-production",
+          "title": "Staging's game statuses match production (staging only)",
+          "steps": [
+            "On staging's admin page, open All games: In lineup holds the same 18 games as production, Deprioritized holds Districts, every other game is Testing and Out of lineup is empty."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-26",
+            "how": "The statuses this sets were compared game by game with production's, and staging's database is read back after the deploy. The admin page itself was not opened."
+          }
         }
       ]
     }
