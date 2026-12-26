@@ -14,8 +14,7 @@ import { FM, fmCfg, fmKind, fmSim } from '/src/games/fmerge/rules.js';
 import { fmGeom } from '/src/games/fmerge/view.js';
 import { TANK, tankCfg, tankHeights, tankTry } from '/src/games/tanks/rules.js';
 import { TANKV } from '/src/games/tanks/view.js';
-import { LS, lsCfg, lsFly } from '/src/games/longshot/rules.js';
-import { LSV } from '/src/games/longshot/view.js';
+import { lsCfg, lsFly, lsSweep } from '/src/games/longshot/rules.js';
 import { MARB, marbleCfg, marbleFlick, marbleRun, marbleSnap } from '/src/games/marble/rules.js';
 import { marblePower } from '/src/games/marble/view.js';
 import { shufCfg } from '/src/games/shuffle/rules.js';
@@ -234,16 +233,17 @@ export const SCRIPTS = {
         if (!b) throw new Error('no such launch');
         return b;
       };
+      // (two taps on the field: the first as the barrel swings through the angle, the second as the meter runs through the power)
       const shoot = async (mv, first) => {
-        const cam = peek('longshot').cam, r = h.q('canvas.lgscv').getBoundingClientRect(), u = r.width / cam.vw, m = h.mini();
-        const put = (a, p) => { const l = p / 100 * LSV.reach, k = a * Math.PI / 180; return [r.left + (m.at.X - cam.x + l * Math.cos(k)) * u, r.bottom - (LSV.ground + LS.cy + l * Math.sin(k)) * u]; };
-        await h.glide(put(22, 45), 600); h.press(); await h.glide(put(mv.a, mv.p), 1100); await h.wait(250); h.lift();
+        const c = lsCfg(h.mini()), a = () => peek('longshot').aim;
+        await h.glide('main .gwrap .lgsfield', 600);
+        await stop(h, meets(t => lsSweep(c, t - a().t0).a, h.clock() + 700, mv.a, 0));
         if (first) h.cue();
-        await h.tap('main .gwrap .lgsfire', 600); h.hide();
+        await stop(h, meets(t => lsSweep(c, t - a().t0).p, h.clock() + 600, mv.p, 0)); h.hide();
         if (first) { await h.wait(1300); h.cue(); }
       };
-      h.cue(); await h.wait(700); await shoot(far(h.mini(), f => f.end !== 'spike' && f.hits.k + f.hits.b + f.hits.r >= 1 && f.n < 900), true); await h.mine(); await h.wait(300);
-      await later(h, m => { m.at = { X: m.len - 75, O: m.len - 260 }; m.n = { X: 3, O: 4 }; }, 900); await shoot(far(h.mini(), f => f.over && f.n < 700)); await h.won();
+      h.cue(); await h.wait(700); await shoot(far(h.mini(), f => f.hits.k + f.hits.b + f.hits.r + f.hits.t >= 2 && f.n > 300 && f.n < 840), true); await h.mine(); await h.wait(300);
+      await later(h, m => { m.at = { X: m.len - 75, O: m.len - 260 }; m.n = { X: 3, O: 4 }; }, 900); await shoot(far(h.mini(), f => f.over && f.n < 560)); await h.won();
     },
   },
   fmerge: {

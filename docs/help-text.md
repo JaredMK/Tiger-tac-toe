@@ -705,12 +705,12 @@ Walkthrough 3: Get enough hits first to win.
 
 ## Long Shot [longshot]
 Category: More skill
-Play: Drag on the field to aim your cannon. The farther you drag, the more power. Tap Fire to launch your gnome. Powder kegs, sky bombs, rockets and trampolines send it farther. Spikes stop it. Your next shot starts where your gnome stopped.
-Win: Be the first to get your gnome past the finish line, {len} m away.
-Lineup card: Fire your gnome from a cannon. Hit bombs and trampolines, dodge spikes. First past the finish line wins.
-Walkthrough 1: Drag to aim. Farther is stronger.
-Walkthrough 2: Tap Fire.
-Walkthrough 3: Kegs, bombs and trampolines send you farther. Spikes stop you.
+Play: Your cannon swings up and down while the power meter runs up and down. Tap once to stop the angle. Tap again to stop the power and launch your cat. Powder kegs, sky bombs, rockets and trampolines send it farther. Spikes stop it. Your next launch starts where your cat stopped.
+Win: Be the first to get your cat past the finish line, {len} m away.
+Lineup card: Launch your cat from a cannon. Bombs and trampolines send it flying, spikes stop it. First past the finish line wins.
+Walkthrough 1: Tap to stop the angle.
+Walkthrough 2: Tap again to stop the power and launch.
+Walkthrough 3: Kegs, bombs and trampolines send it farther. Spikes stop it.
 Walkthrough 4: First past the finish line wins.
 
 ## Lumberjack [lumberjack]

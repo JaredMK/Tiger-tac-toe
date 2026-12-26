@@ -20,10 +20,10 @@ test('longshot: Admin only, skill, shared; its settings; the deal: a course in o
   for (const f of E.gameFields('longshot')) assert.equal(R.LS_DEF[f.k], f.def, `${f.k}: the rules' default is the setting's`);
   for (let g = 0; g < 200; g++) {
     const m = E.newMini('longshot', E.makeRng('d' + g));
-    assert.deepEqual([m.v, m.len, m.at, m.n, m.sp, m.final, m.last], [1, 800, { X: 0, O: 0 }, { X: 0, O: 0 }, 0, null, null]);
+    assert.deepEqual([m.v, m.len, m.at, m.n, m.sp, m.final, m.last], [2, 1800, { X: 0, O: 0 }, { X: 0, O: 0 }, 0, null, null]);
     assert.ok(Number.isInteger(m.seed));
     const count = k => m.it.filter(q => q[0] === k).length;
-    assert.deepEqual(['s', 't', 'k', 'b', 'r'].map(count), [13, 5, 5, 8, 3]);
+    assert.deepEqual(['s', 't', 'k', 'b', 'r'].map(count), [26, 10, 9, 15, 4]);
     for (let i = 0; i < m.it.length; i++) {
       const q = m.it[i]; assert.ok(Number.isInteger(q[1]) && Number.isInteger(q[2]) && q[1] >= LS.first && q[1] <= m.len - LS.tail, `at ${q[1]}`);
       if (i) assert.ok(q[1] >= m.it[i - 1][1], 'in order along the course');
@@ -31,6 +31,15 @@ test('longshot: Admin only, skill, shared; its settings; the deal: a course in o
     }
     for (const lvl of ['stk', 'br']) { const xs = m.it.filter(q => lvl.includes(q[0])).map(q => q[1]); for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 11, `two on a level ${xs[i] - xs[i - 1]} apart`); }
   }
+});
+
+test('longshot: the two sweeps: each runs there and back between its ends, both from the same moment; a square from before is dealt again', () => {
+  assert.deepEqual([0, 250, 500, 750, 1000, 1250].map(ms => R.lsWave(ms, 1000)), [0, 0.5, 1, 0.5, 0, 0.5]);
+  const c = R.lsCfg(E.newMini('longshot', E.makeRng('sw'))); assert.deepEqual([c.aimMs, c.powMs], [1700, 1100]);
+  let lo = [99, 999], hi = [0, 0], turned = 0, was = null;
+  for (let ms = 0; ms < 6000; ms += 7) { const s = R.lsSweep(c, ms); assert.ok(R.lsOk(s), JSON.stringify(s)); lo = [Math.min(lo[0], s.a), Math.min(lo[1], s.p)]; hi = [Math.max(hi[0], s.a), Math.max(hi[1], s.p)]; if (was && Math.abs(s.a - was.a) > 2) turned++; was = s; }
+  assert.deepEqual([lo, hi, turned], [[LS.amin, LS.pmin], [LS.amax, LS.pmax], 0], 'every angle and power can be stopped on, and the barrel never jumps');
+  assert.equal(R.stale({ v: 1 }), true); assert.equal(R.stale(E.newMini('longshot', E.makeRng('st'))), false);
 });
 
 test('longshot: a move is an angle and a power, whole numbers in range; anything else is refused and changes nothing', () => {
@@ -44,7 +53,7 @@ test('longshot: a move is an angle and a power, whole numbers in range; anything
 test('longshot: the flight: the same launch twice is the same to the last bit; on bare ground it bounces, slides and stops, always forward; more power goes farther', () => {
   const m = course([]);
   const a = fly(m, { a: 45, p: 100 }), b = fly(m, { a: 45, p: 100 });
-  assert.deepEqual(a, b); assert.equal(a.end, 'stop'); assert.deepEqual(a.used, []); assert.ok(a.x > 90 && a.x < 140, `a bare full shot goes ${a.x}`);
+  assert.deepEqual(a, b); assert.equal(a.end, 'stop'); assert.deepEqual(a.used, []); assert.ok(a.x > 140 && a.x < 200, `a bare full shot goes ${a.x}`);
   assert.ok(fly(m, { a: 45, p: 60 }).x < fly(m, { a: 45, p: 80 }).x && fly(m, { a: 45, p: 80 }).x < a.x);
   for (let ang = LS.amin; ang <= LS.amax; ang += 7) for (let p = LS.pmin; p <= LS.pmax; p += 16) { const f = fly(m, { a: ang, p }, 300); assert.ok(f.x >= 300 + LS.min && f.n < LS.cap && f.end === 'stop', `${ang}, ${p}: ${f.x}`); }
   const tr = {}; R.lsFly(R.lsCfg(m), m.it, 0, { a: 45, p: 100 }, tr);
@@ -54,7 +63,7 @@ test('longshot: the flight: the same launch twice is the same to the last bit; o
   assert.ok(!/Math\.(sin|cos|tan|atan|atan2|pow|exp|log|random)\b/.test(src), 'plain arithmetic alone: the same on every phone and the server');
 });
 
-test('longshot: the things: spikes stop a gnome dead, a trampoline throws it on, a keg and a sky bomb blast it farther and are used up, a rocket carries it', () => {
+test('longshot: the things: spikes stop a cat dead, a trampoline throws it on, a keg and a sky bomb blast it farther and are used up, a rocket carries it', () => {
   const bare = course([]), base = fly(bare, { a: 45, p: 100 }), land = (() => { const tr = {}; R.lsFly(R.lsCfg(bare), bare.it, 0, { a: 45, p: 100 }, tr); return tr.ev.find(e => e[1] === 'bounce')[2]; })();
   const at = Math.round(land);
   const sp = fly(course([['s', at, 0]]), { a: 45, p: 100 }); assert.equal(sp.end, 'spike'); assert.equal(sp.hits.s, 1); assert.ok(Math.abs(sp.x - land) < 1 && sp.x < base.x);
@@ -68,7 +77,7 @@ test('longshot: the things: spikes stop a gnome dead, a trampoline throws it on,
   const far = fly(course([['s', Math.round(base.x) - 3, 0]]), { a: 45, p: 100 }); assert.equal(far.end, 'spike'); assert.ok(far.x <= base.x);
 });
 
-test('longshot: a launch moves the cannon to where the gnome stopped; what was used up is replaced near where it stood, by the square\'s seed alone', () => {
+test('longshot: a launch moves the cannon to where the cat stopped; what was used up is replaced near where it stood, by the square\'s seed alone', () => {
   const m = course([['k', 20, 0], ['s', 400, 0], ['t', 500, 0]]), twin = clone(m);
   const r = R.apply(m, 'X', { a: 12, p: 100 }, E.makeRng('one')), r2 = R.apply(twin, 'X', { a: 12, p: 100 }, E.makeRng('another'));
   assert.ok(r.ok && r.outcome === 'continue'); assert.deepEqual(m, twin, 'nothing by chance at a move');
@@ -77,7 +86,7 @@ test('longshot: a launch moves the cannon to where the gnome stopped; what was u
   assert.ok(Math.abs(kegs[0][1] - 20) <= LS.near && kegs[0][1] >= LS.first && Math.abs(kegs[0][1] - m.at.X) >= 10 && Math.abs(kegs[0][1] - m.at.O) >= 10, `the new keg at ${kegs[0][1]}`);
   assert.deepEqual(m.last.it0, [['k', 20, 0], ['s', 400, 0], ['t', 500, 0]], 'the course as it was rides the move');
   assert.deepEqual(m.it.map(q => q[1]), m.it.map(q => q[1]).slice().sort((a, b) => a - b));
-  // the next launch starts where the gnome stopped
+  // the next launch starts where the cat stopped
   const from = m.at.X; R.apply(m, 'X', { a: 45, p: 100 }, E.makeRng('r')); assert.equal(m.last.from, from); assert.ok(m.at.X > from);
 });
 
@@ -110,7 +119,7 @@ test('longshot: nothing is hidden and the flash carries the launch with the cour
   const st = E.newMatch(E.makeRng('fl'), { games: ['longshot'] }); st.turn = 'X';
   const mini = st.squares[4].mini; assert.deepEqual(R.publicView(mini), mini);
   assert.ok(E.playMove(st, 4, { a: 40, p: 90 }, E.makeRng('s')).ok);
-  const f = st.flash, l = f.ls; assert.ok(l && l.by === 'X' && l.a === 40 && l.p === 90 && Array.isArray(l.it0) && l.len === 800);
+  const f = st.flash, l = f.ls; assert.ok(l && l.by === 'X' && l.a === 40 && l.p === 90 && Array.isArray(l.it0) && l.len === 1800);
   const T = R.lsTimes(l); assert.equal(T.fire, R.LST.pre); assert.ok(Math.abs(T.fly - l.n / LS.hz * 1000) < 1e-6); assert.equal(R.flashMs(f), T.end); assert.ok(T.end > T.land);
   assert.equal(R.flashMs({ ls: { by: 'X', claim: 1 } }), 0); assert.equal(R.timeoutClose(mini, 'X'), null);
 });
@@ -122,7 +131,7 @@ test('longshot: the computer: a legal launch at every level, claims an unanswere
   }
   const m = course([], 80); R.apply(m, 'X', { a: 45, p: 90 }, E.makeRng('r'));
   assert.deepEqual(A.best(m, 'X', E.makeRng('c'), {}, { level: 'normal' }), { move: 'claim', q: 1 }); assert.equal(A.needs(m, 'X'), 1);
-  const fresh = E.newMini('longshot', E.makeRng('n')); assert.equal(A.needs(fresh, 'X'), 5); fresh.at.X = 700; assert.equal(A.needs(fresh, 'X'), 1);
+  const fresh = E.newMini('longshot', E.makeRng('n')); assert.equal(A.needs(fresh, 'X'), 4); fresh.at.X = 1700; assert.equal(A.needs(fresh, 'X'), 1);
   // the mean gain of a first launch by level, over 40 courses
   const gain = level => { let sum = 0; for (let g = 0; g < 40; g++) { const mm = E.newMini('longshot', E.makeRng('lv' + g)), b = A.best(mm, 'X', E.makeRng(level + ':' + g), {}, { level }); sum += R.lsFly(R.lsCfg(mm), mm.it, 0, b.move).x; } return sum / 40; };
   const e = gain('easy'), n = gain('normal'), h = gain('hard'); assert.ok(e < n && n < h, `easy ${e.toFixed(0)}, normal ${n.toFixed(0)}, hard ${h.toFixed(0)}`);

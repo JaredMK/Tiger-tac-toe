@@ -632,10 +632,11 @@
         },
         {
           "id": "your-long-shot",
-          "title": "Long Shot (new cannon game)",
-          "steps": "Turn it on in Admin, Test play or a match. Fire a few launches: judge the aiming (drag, then Fire), how the flight looks and sounds, the kegs, bombs, rockets, trampolines and spikes, and whether 800 m feels like the right length. Finish a square, once by passing the other player's answering launch.",
+          "title": "Long Shot (cat cannon game)",
+          "steps": "Turn it on in Admin, Test play or a match. Launch a few times on your iPhone: the barrel and the power meter both move, tap once to stop the angle and again to stop the power and launch. Judge whether the two taps feel right and how fast the sweeps are, how the cat's flight looks and sounds, and whether 1,800 m (about 5 launches) is the right length. Finish a square.",
           "covers": [
-            "long-shot-new-game"
+            "long-shot-new-game",
+            "long-shot-cat-two-taps"
           ]
         },
         {
@@ -4257,6 +4258,22 @@
             "status": "checked",
             "on": "2026-12-26",
             "how": "Automated tests of the list a rematch sends from the result screen and Game History. Not played by a person."
+          }
+        },
+        {
+          "id": "long-shot-cat-two-taps",
+          "title": "Long Shot: a cat, two taps to launch, longer and wilder flights",
+          "steps": [
+            "Open a Long Shot square on your turn: the cannon swings up and down and the power meter runs up and down at the same time.",
+            "Tap once (the field or the button): the angle stops and the button says Launch!. Tap again: the power stops and the cat is launched.",
+            "The cat flies far, bounces, and each keg, sky bomb, rocket, trampoline and spike patch it meets shows a burst, a word and a sound. The picture draws back when it flies high.",
+            "Watch the computer's launch: its barrel and meter run to where it stopped them, then the same flight plays."
+          ],
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-26",
+            "how": "The game's own tests, the computer against itself over 1,500 squares, a launch played in headless Chromium at 390x844 with screenshots, and the walkthrough film made again. The feel of the two taps and the sweeps' speed were not tried on a real iPhone."
           }
         }
       ]

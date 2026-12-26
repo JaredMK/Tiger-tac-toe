@@ -1,11 +1,11 @@
 // Long Shot: the rules (pure: no page, no clock; the server runs the same code).
-// One long course for both players, `len` meters from the start to the finish line. Each player has a gnome and a
+// One long course for both players, `len` meters from the start to the finish line. Each player has a cat and a
 // cannon; `at[p]` is how far along the course p's cannon stands (both start at 0). A move is one launch, `{ a, p }`:
 // the barrel's angle (whole degrees, LS.amin to LS.amax) and the power (a whole number, LS.pmin to LS.pmax: that share
-// of the full `speed`). The gnome flies in fixed steps (LS.hz a second) of plain arithmetic alone (+, -, *, / and
+// of the full `speed`). The cat flies in fixed steps (LS.hz a second) of plain arithmetic alone (+, -, *, / and
 // sqrt; the angle through Tank Duel's dsin/dcos, never the built-in sine: the same to the last bit on every phone and the
 // server), bounces along the ground losing speed, slides and stops; the cannon is set down where it stopped, and the
-// player's next launch starts from there. The first gnome past the finish line takes the square, so a player alone
+// player's next launch starts from there. The first cat past the finish line takes the square, so a player alone
 // always wins it. Equal turns (`even`, on by default: every launch gains about the same and the first to launch also
 // gets to the kegs first, which gave them two squares in three): a player over the line with a launch more than the
 // other waits (`final`: { by, x }) for one answering launch: farther than `x` takes the square ('passed'), exactly as
@@ -13,11 +13,11 @@
 // next move there ('claim', 'unanswered'). The ground runs on past the line, bare, so the finishing launch still
 // counts for how far it goes.
 // Things on the course (`it`: [kind, x, y] each, in whole meters):
-//   's' spikes (on the ground): a gnome that comes down on them, or slides into them, stops dead;
-//   't' a trampoline (on the ground): throws the gnome back up, higher than it came down;
-//   'k' a powder keg (on the ground): touched, it blasts the gnome up and forward, and is used up;
-//   'b' a sky bomb (floating): touched, it kicks the gnome up and forward, and is used up;
-//   'r' a rocket (floating): touched, it carries the gnome forward a while, and is used up.
+//   's' spikes (on the ground): a cat that comes down on them, or slides into them, stops dead;
+//   't' a trampoline (on the ground): throws the cat back up, higher than it came down;
+//   'k' a powder keg (on the ground): touched, it blasts the cat up and forward, and is used up;
+//   'b' a sky bomb (floating): touched, it kicks the cat up and forward, and is used up;
+//   'r' a rocket (floating): touched, it carries the cat forward a while, and is used up.
 // Spikes and trampolines stay. A keg, bomb or rocket used up is gone for both players, and a new one of its kind
 // appears near where it stood (its place from the square's public `seed` and the count of
 // those replaced so far, `sp`: nothing is drawn by chance at a move, so the move shows at once online and the server
@@ -28,25 +28,33 @@ import { tune, tuneLive } from '../../core/tune.js';
 import { other } from '../../core/util.js';
 import { dcos, dsin } from '../tanks/rules.js';
 
-// (R: the gnome, a ball this big; cy, bar: the cannon's pivot above the ground and its barrel's length; cap: the most
-// steps a flight may take; vmax: the fastest a gnome ever goes forward; rest: a landing slower than this slides
+// (R: the cat, a ball this big; cy, bar: the cannon's pivot above the ground and its barrel's length; cap: the most
+// steps a flight may take; vmax: the fastest a cat ever goes forward; rest: a landing slower than this slides
 // instead of bouncing; sw, tw: half a spike patch's and half a trampoline's width; kr, br: a keg's and a floating
 // thing's size; ky: a keg's middle above the ground; first, tail: nothing stands this near the start or the finish;
 // near: a replaced thing appears within this far of where the old one stood; min: the least a launch gains.)
-export const LS = { hz: 120, R: 3.5, cy: 5.5, bar: 8, amin: 10, amax: 80, pmin: 20, pmax: 100, cap: 1440, vmax: 62, rest: 9, sw: 5, tw: 6, kr: 4, ky: 4, br: 4.5, first: 18, tail: 10, near: 30, min: 2 };
+export const LS = { hz: 120, R: 3.5, cy: 5.5, bar: 8, amin: 10, amax: 80, pmin: 20, pmax: 100, cap: 2400, vmax: 68, rest: 9, sw: 5, tw: 6, kr: 4, ky: 4, br: 4.5, first: 18, tail: 10, near: 30, min: 2 };
 // The move's moments (ms; a base figure each): the fuse before the shot, the flight at its own time, the stop, the hold.
-export const LST = { pre: 420, stop: 900, win: 1500, hold: 500 };
-export const LS_DEF = { len: 800, spikes: 13, tramps: 5, kegs: 5, bombs: 8, rockets: 3, speed: 50, gravity: 45, bounce: 45, grip: 65, slide: 45, kegKick: 20, bombKick: 16, tramp: 22, rocketSecs: 4, even: 'on',
-  aiAng: 4, aiPow: 6, aiAngHard: 2.5, aiPowHard: 3.5, aiAngEasy: 9, aiPowEasy: 13 };
+export const LST = { pre: 700, stop: 900, win: 1500, hold: 500 };
+export const LS_DEF = { len: 1800, spikes: 26, tramps: 10, kegs: 9, bombs: 15, rockets: 4, speed: 60, gravity: 45, bounce: 55, grip: 80, slide: 45, kegKick: 34, bombKick: 28, tramp: 30, rocketSecs: 4, even: 'on', aimMs: 1700, powMs: 1100,
+  aiAng: 4, aiPow: 6, aiAngHard: 2.5, aiPowHard: 3.5, aiAngEasy: 14, aiPowEasy: 22 };
 export function lsCfg(mini) {
   const t = Object.assign({}, LS_DEF, tune(mini));
   return { len: (mini && mini.len) || t.len, speed: t.speed, gravity: t.gravity, bounce: t.bounce / 100, grip: t.grip / 100, slide: t.slide, kegKick: t.kegKick, bombKick: t.bombKick, tramp: t.tramp, ride: Math.round(t.rocketSecs / 10 * LS.hz),
-    even: t.even !== 'off', ai: { easy: [t.aiAngEasy, t.aiPowEasy], normal: [t.aiAng, t.aiPow], hard: [t.aiAngHard, t.aiPowHard] }, t };
+    even: t.even !== 'off', aimMs: t.aimMs, powMs: t.powMs, ai: { easy: [t.aiAngEasy, t.aiPowEasy], normal: [t.aiAng, t.aiPow], hard: [t.aiAngHard, t.aiPowHard] }, t };
 }
 const DEG = 0.017453292519943295, r1 = v => Math.round(v * 10) / 10 + 0;
 const GROUND = { s: 1, t: 1, k: 1 }, USED = { k: 1, b: 1, r: 1 };
 // A whole number from the square's seed and a count (whole-number arithmetic alone: the same everywhere).
 export function lsHash(a, b) { let h = (a ^ Math.imul(b + 1, 0x9E3779B1)) | 0; h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B); h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35); return (h ^ (h >>> 16)) >>> 0; }
+
+// The launch's two sweeps (the view's alone: the move is still the angle and the power they were stopped at): the
+// barrel swings up and down between LS.amin and LS.amax, `aimMs` there and back, and the power meter runs up and down
+// between LS.pmin and LS.pmax, `powMs` there and back, both at once from the same moment. lsWave is where a sweep
+// stands (0 to 1) `ms` after it began; lsSweep the angle and the power at that moment.
+export function lsWave(ms, per) { const f = ((ms / Math.max(1, per)) % 1 + 1) % 1; return f < 0.5 ? 2 * f : 2 - 2 * f; }
+export const lsSweep = (c, ms) => ({ a: Math.round(LS.amin + lsWave(ms, c.aimMs) * (LS.amax - LS.amin)), p: Math.round(LS.pmin + lsWave(ms + c.powMs * 0.3, c.powMs) * (LS.pmax - LS.pmin)) });
+export const stale = mini => mini.v !== 2;                        // (a square from before the bouncier course: dealt again as the record is read, core/records.js)
 
 // ---- the deal ----
 // The course: the things on the ground one to a stretch (so no two stand nearer than 12), the floating ones likewise.
@@ -66,11 +74,11 @@ function deal(t, r) {
 }
 export function create(type, rng) {
   const t = Object.assign({}, LS_DEF, tuneLive(type)), r = needRng(rng);
-  return { type, v: 1, seed: randInt(r, 0x7fffffff), len: t.len, at: { X: 0, O: 0 }, n: { X: 0, O: 0 }, it: deal(t, r), sp: 0, final: null, last: null };
+  return { type, v: 2, seed: randInt(r, 0x7fffffff), len: t.len, at: { X: 0, O: 0 }, n: { X: 0, O: 0 }, it: deal(t, r), sp: 0, final: null, last: null };
 }
 
 // ---- the flight ----
-// A gnome fired from the cannon at `x0` at angle `a` and power `p` over the things `it`: { x where it ended (to a
+// A cat fired from the cannon at `x0` at angle `a` and power `p` over the things `it`: { x where it ended (to a
 // tenth; past the finish line the ground runs on, bare), end: 'stop' | 'spike' | 'time', over: it passed the line, n the steps it took, used: the places in `it` of what it used up,
 // hits: how many of each kind it met }. With `tr` (an object), every step's place goes onto tr.path ([x, y, ...]) and
 // what happened onto tr.ev ([step, kind, x, y, strength]: 'bounce', 't', 'k', 'b', 'r', 'ride' (a rocket letting go),
@@ -85,8 +93,8 @@ export function lsFly(c, it, x0, m, tr) {
     if (path) path.push(x, y);
     if (!over && x >= L) { over = true; note('finish'); }
     if (ride > 0) {                                                // on a rocket: straight ahead, a little upwards
-      x += 60 * dt; y += 8 * dt; ride--;
-      if (!ride) { vx = 40; vy = 8; air = true; note('ride'); }
+      x += 72 * dt; y += 9 * dt; ride--;
+      if (!ride) { vx = 54; vy = 14; air = true; note('ride'); }
       continue;
     }
     if (air) { vy -= g; x += vx * dt; y += vy * dt; } else {
@@ -96,7 +104,7 @@ export function lsFly(c, it, x0, m, tr) {
     }
     // what it touches: the floating things and the kegs by their roundness, the spikes and trampolines by the ground
     let hit = false;
-    while (lo < it.length && it[lo][1] < x - 12) lo++;             // (the list is in order along the course and a gnome only goes forward)
+    while (lo < it.length && it[lo][1] < x - 12) lo++;             // (the list is in order along the course and a cat only goes forward)
     for (let i = lo; i < it.length && !hit; i++) {
       const q = it[i], k = q[0], dx = x - q[1]; if (dx < -12) break;
       if (gone[i]) continue;
@@ -185,7 +193,7 @@ export function timeoutClose(mini, p) { return null; }
 export function publicView(mini) { return JSON.parse(JSON.stringify(mini)); }
 export function randomMove(mini, p, rng, from, empties) { if (lsWaits(mini, p)) return 'claim'; const r = needRng(rng); return { a: 20 + randInt(r, 51), p: 50 + randInt(r, 51) }; }
 export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.ls = Object.assign(JSON.parse(JSON.stringify(mini.last)), { len: lsCfg(mini).len }); }
-// The move's moments (ms from the move): the shot (`fire`), the gnome at rest or over the line (`land`), its end.
+// The move's moments (ms from the move): the shot (`fire`), the cat at rest or over the line (`land`), its end.
 export function lsTimes(s) {
   const fire = LST.pre, fly = s.n / LS.hz * 1000, land = fire + fly;
   return { fire, fly, land, end: land + (s.to >= (s.len || Infinity) ? LST.win : LST.stop) + LST.hold };
