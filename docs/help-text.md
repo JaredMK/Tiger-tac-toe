@@ -862,7 +862,7 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 
 ## Paint Mix [paintmix]
 Category: More skill
-Play: Match your color. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The closer your mix, the more you score: a {band1}% match or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.
+Play: Match your color. Tap the pots to squirt paint into the bowl, up to {squirts} squirts, then tap Mix. The closer your mix, the more you score: a perfect 100% match is {ptsPerfect}, {band1}% or better is {pts1}, {band2}% is {pts2}, {band3}% is {pts3}.
 Win: First to {target} points.{evenText}
 Lineup card: Squirt red, yellow, blue, black and white into the bowl to match your color. The closer your mix, the more you score.
 Walkthrough 1: Tap the paints to match the color on the card.

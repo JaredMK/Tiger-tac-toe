@@ -6,7 +6,7 @@ import { paintAll, paintCfg, paintMatch, paintMix, paintTarget, paintWaits } fro
 
 const MIXED = {};                                                  // every recipe's color, by bowl size (worked out once)
 function mixes(max) { return MIXED[max] || (MIXED[max] = paintAll(max).map(m => ({ m, c: paintMix(m) }))); }
-const WORTH = 1.4;                                                // what a mix makes on average at Normal with the default bands (tests/sim/paintmix.sim.js: 7 points in 5 mixes)
+const WORTH = 1.5;                                                // what a mix makes on average at Normal with the default bands (tests/sim/paintmix.sim.js: 12 points in 7 to 8 mixes)
 export function needs(pm, p) { const c = paintCfg(pm), left = c.target - pm.score[p]; return paintWaits(pm, p) ? 1 : left <= 0 ? 0 : Math.max(1, left / (WORTH * c.bands[0][1] / 3)); }
 export function best(pm, me, rng, style, ctx) {
   if (paintWaits(pm, me)) return { move: 'claim', q: 1 };
@@ -16,6 +16,6 @@ export function best(pm, me, rng, style, ctx) {
   const weigh = x => { const v = paintMatch(x.c, t); if (v > top) { top = v; pick = x; } };
   if (see >= 100) { for (const x of all) { weigh(x); if (top === 100) break; } }
   else { const n = Math.max(2, Math.round(all.length * see / 100)); for (let i = 0; i < n; i++) weigh(all[Math.floor(rng() * all.length)]); }
-  const band = c.bands.find(b => top >= b[0]), pts = band ? band[1] : 0;
-  return { move: Object.assign({}, pick.m), q: pts >= left ? 0.7 : left <= c.bands[0][1] ? 0.15 : 0 };
+  const band = c.bands.find(b => top >= b[0]), pts = top === 100 ? c.perfect : band ? band[1] : 0;
+  return { move: Object.assign({}, pick.m), q: pts >= left ? 0.7 : left <= c.perfect ? 0.15 : 0 };
 }

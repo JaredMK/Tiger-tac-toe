@@ -52,6 +52,7 @@ const TUNE_SETS = [
   { id: 't31v2', type: 't31', set: { target: 30 } },       // Thirty-One's rework (one deck of 32, three suits dealt): 30 to win; a target saved for the old 52-card game (26) would end a square in two turns
   { id: 'pongExact1', type: 'pong', set: { spread: 0, aiAim: 0.11, aiPower: 0.13, aiLooseHard: 70, aiLooseEasy: 150 } },   // Cup Pong: the ball lands where it was flicked (December 2026); the computer's hand retuned for it
   { id: 'roadhopSwipe1', type: 'roadhop', set: { controls: 'swipe' } },   // Road Hop: tap to hop forward, swipe sideways or back (December 2026, Jared)
+  { id: 'paintmixPerfect1', type: 'paintmix', set: { target: 12, ptsPerfect: 5 } },   // Paint Mix: 5 points for a perfect 100% match, first to 12 (26 December 2026, Jared)
 ];
 // Database values set by a request, each once (its mark in meta/config): the value, or a function giving it at that moment.
 const CONFIG_SETS = [

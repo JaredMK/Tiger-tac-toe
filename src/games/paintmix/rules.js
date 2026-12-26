@@ -8,7 +8,7 @@
 // the square root, so every phone and the server get the very same whole numbers): red and yellow make orange, yellow
 // and blue green, red and blue purple, all three brown; white tints, black shades. How near the mix is to the target
 // (`paintMatch`: a weighted color distance as a match of 0 to 100%) picks the band and its points (95% and up: 3, 85%:
-// 2, 70%: 1); first to the target score wins. A target is always a mix that can be made, so 100% is always there.
+// 2, 70%: 1; a perfect 100%: 5, `perfect`, `last.perf`); first to the target score (12) wins. A target is always a mix that can be made, so 100% is always there.
 // Equal turns (`even`, on by default: every mix adds about the same, so without it the first to mix takes 64% of the
 // squares): a player who reaches the target having mixed once more than the other (`mini.final`: their points, uncapped,
 // and that last mix's match) does not take the square yet: the other player has one mix to answer. Reaching the target
@@ -29,7 +29,7 @@ export const PM = { per: 3, far: 34, tries: 40, max: 8 };     // distance units 
 
 export function paintCfg(mini) {
   const t = tune(mini), bands = [[t.band1, t.pts1], [t.band2, t.pts2], [t.band3, t.pts3]].sort((x, y) => y[0] - x[0]);
-  return { target: t.target, even: t.even !== 'off', squirts: Math.max(3, Math.min(PM.max, t.squirts)), bands, diff: t.diff, preview: t.preview === 'on', see: { easy: t.aiSeeEasy, normal: t.aiSee, hard: t.aiSeeHard } };
+  return { target: t.target, even: t.even !== 'off', squirts: Math.max(3, Math.min(PM.max, t.squirts)), bands, perfect: Math.max(t.ptsPerfect, bands[0][1]), diff: t.diff, preview: t.preview === 'on', see: { easy: t.aiSeeEasy, normal: t.aiSee, hard: t.aiSeeHard } };
 }
 export function create(type, rng) { return { type, seed: randInt(needRng(rng), 1e9), score: { X: 0, O: 0 }, raw: { X: 0, O: 0 }, n: { X: 0, O: 0 }, final: null, last: null }; }
 // A recipe as its five whole counts, or null (not a recipe: a count missing, negative or not whole, none at all, more than `max`).
@@ -76,6 +76,7 @@ export function paintTarget(mini, p, n) {
 // What a mix scores against its target: { pct, pts, band (0 the best, -1 none) }.
 export function paintScore(c, mix, target) {
   const pct = paintMatch(mix, target), band = c.bands.findIndex(x => pct >= x[0]);
+  if (pct === 100) return { pct, pts: c.perfect, band: 0, perf: true };
   return { pct, pts: band < 0 ? 0 : c.bands[band][1], band };
 }
 // Every recipe a bowl of `max` squirts can hold (the computer's list, the tests').
@@ -96,7 +97,7 @@ export function apply(mini, p, m, rng, idx) {
   if (!rec) return { ok: false, reason: 'bad' };
   const t = paintTarget(mini, p), mix = paintMix(rec), s = paintScore(c, mix, t.c), from = mini.score[p], f = mini.final;
   mini.raw[p] += s.pts; mini.score[p] = Math.min(c.target, mini.raw[p]);
-  mini.last = { by: p, n: mini.n[p], m: rec, c: mix, t: t.c, pct: s.pct, pts: s.pts, band: s.band, from, to: mini.score[p] };
+  mini.last = { by: p, n: mini.n[p], m: rec, c: mix, t: t.c, pct: s.pct, pts: s.pts, band: s.band, ...(s.perf ? { perf: true } : null), from, to: mini.score[p] };
   mini.n[p]++;
   const there = mini.raw[p] >= c.target;
   if (f && f.by === o) {                                           // the answer: there too with more points takes it; level on points, the nearer last mix; level on both, a draw

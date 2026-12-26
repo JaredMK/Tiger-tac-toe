@@ -195,12 +195,12 @@ export const SCRIPTS = {
     },
   },
   paintmix: {
-    set: m => { m.score = { X: 4, O: 3 }; m.n = { X: 1, O: 2 }; },
+    set: m => { m.score = { X: 8, O: 6 }; m.raw = { X: 8, O: 6 }; m.n = { X: 2, O: 3 }; },
     async play(h) {
       const r = paintTarget(h.mini(), 'X').m, all = Object.keys(r).filter(k => r[k]);
       h.cue(); await h.wait(1100);
       h.cue(); for (const k of all) for (let i = 0; i < r[k]; i++) await h.tap(`main .gwrap .pmpot[data-v="${k}"]`, i ? 80 : 420);
-      await h.wait(200); await h.tap('main .gwrap .pmgo', 500); h.cue(); await h.wait(4400);
+      await h.wait(200); await h.tap('main .gwrap .pmgo', 500); h.cue(); await h.wait(3300);
     },
   },
   tanks: {

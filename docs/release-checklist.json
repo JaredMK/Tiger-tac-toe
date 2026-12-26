@@ -4216,6 +4216,21 @@
             "Watch the computer shoot: its cue turns first, then its power bar fills."
           ],
           "who": "you"
+        },
+        {
+          "id": "paint-mix-perfect-five",
+          "title": "Paint Mix: a perfect match scores 5, first to 12",
+          "steps": [
+            "Open Paint Mix from How to Play and tap Practice: each score reads out of 12 and the key under the bowl starts with 100% = 5.",
+            "Match a color exactly: the line says 100% match and +5, and the 100% chip lights.",
+            "Make a close mix of 95 to 99%: it still scores 3."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-26",
+            "how": "The game's own tests, 3,000 simulated squares, the key measured at 320, 360 and 390 px, and the walkthrough film showing the +5. Not played on a real iPhone."
+          }
         }
       ]
     }

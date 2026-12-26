@@ -77,8 +77,8 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     line = `<p ${s ? lateAt('pmline ' + (l.pts ? 'ok' : 'no'), T.side) : `class="pmline ${l.pts ? 'ok' : 'no'}"`} role="status">${pct}% match<span ${s ? lateAt('pmtail', T.say) : 'class="pmtail"'}>${tail}</span></p>`;
   } else if (waits) line = `<p class="pmline note">${W(turn)} was not answered</p>`;
   else if (!view && mini.final) line = `<p class="pmline note">${W(mini.final.by)} is there: one mix to answer</p>`;
-  const hitBand = l && l.pts ? l.band : -1;
-  const key = c.bands.map((bd, i) => (bd[1] > 0 ? `<span ${i === hitBand ? (s ? lateAt('pmk', T.say, 'hit late') : 'class="pmk hit"') : 'class="pmk"'}><b>${bd[0]}%+</b> = ${bd[1]}</span>` : '')).join('');
+  const best = c.perfect > c.bands[0][1], hitBand = !l || !l.pts ? -1 : l.perf && best ? 0 : l.band + (best ? 1 : 0);   // (the chips: a perfect match first, where it scores more)
+  const key = [...(best ? [[100, c.perfect]] : []), ...c.bands].map((bd, i) => (bd[1] > 0 ? `<span ${i === hitBand ? (s ? lateAt('pmk', T.say, 'hit late') : 'class="pmk hit"') : 'class="pmk"'}><b>${bd[0]}%${bd[0] < 100 ? '+' : ''}</b> = ${bd[1]}</span>` : '')).join('');
   const m = counts(dr ? dr.seq : []), can = mine && !waits && n < c.squirts;
   const pots = `<div class="pmpots">${PM_KEYS.map(k => pot(k, mine ? m[k] : 0, can)).join('')}</div>`;
   const go = waits ? `<button class="big pmgo" data-act="move" ${mv('claim')}${mine ? '' : ' disabled'}>${tok(turn)}Take it</button>`
