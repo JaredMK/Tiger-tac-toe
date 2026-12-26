@@ -839,6 +839,7 @@ def('lsRocket', 0.62, (c, d, t) => { sfxNoise(c, d, t, .6, { f: 700, to: 2600, q
 def('lsSpike', 0.34, (c, d, t) => { sfxNoise(c, d, t, .03, { f: 3600, q: 2, vol: .55, att: .001 }); sfxTone(c, d, t, 330, .1, { to: 300, type: 'triangle', vol: .45, att: .001 }); sfxTone(c, d, t + .08, 300, .24, { to: 150, type: 'triangle', vol: .4, att: .01 }); }, { level: .5 });
 def('lsStop', 0.2, (c, d, t) => { sfxNoise(c, d, t, .16, { f: 520, to: 260, q: .9, filter: 'lowpass', vol: .5, att: .01 }); sfxTone(c, d, t + .04, 150, .12, { to: 100, type: 'triangle', vol: .3, att: .005 }); }, { level: .32 });
 def('lsCheer', 0.7, (c, d, t) => { [523, 659, 784, 1047].forEach((f, k) => sfxTone(c, d, t + k * .09, f, .3, { to: f * 1.01, type: 'triangle', vol: .4 - k * .04, att: .005 })); sfxNoise(c, d, t + .3, .36, { f: 6000, to: 3200, q: 4, vol: .12, att: .03 }); }, { level: .56 });
+def('lsMeow', 0.5, (c, d, t) => { sfxTone(c, d, t, 520, .16, { to: 900, type: 'triangle', vol: .5, att: .02 }); sfxTone(c, d, t + .15, 900, .32, { to: 430, type: 'triangle', vol: .5, att: .005 }); sfxTone(c, d, t, 1050, .16, { to: 1810, type: 'triangle', vol: .16, att: .02 }); sfxTone(c, d, t + .15, 1810, .3, { to: 870, type: 'triangle', vol: .16, att: .005 }); }, { level: .4 });   // the cat's yowl as it leaves the barrel
 // [/longshot]
 //
 // [tanks] Tank Duel: its sounds (names start `tn`)

@@ -350,6 +350,7 @@ export const MIX = {
   lsSpike: [0.588, 0, -18],
   lsStop: [0.291, 1, -23.1],
   lsCheer: [0.35, 0, -16.5],
+  lsMeow: [0.278, 0, -17.1],
   tnTick: [0.325, 0, -20.1],
   tnTrack: [0.714, 1, -21.3],
   tnLoad: [0.539, 0, -21.5],

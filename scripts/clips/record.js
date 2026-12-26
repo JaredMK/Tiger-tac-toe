@@ -10,7 +10,7 @@ const W = 360, H = 560;
 // What a script reads of a view's own state, to stop a meter where it means to (window.__peek.<game>()).
 const PEEK = {
   bullseye: '{ aim, src }', bowling: '{ live }', target: '{ aim }', cricket: '{ aim }', homer: '{ live }', tallorder: '{ live }', keydrop: '{ aim }', barrel: '{ aim, tauOf }', stopwatch: '{ live }',
-  pageturn: '{ live }', pizza: '{ live }', claw: '{ sweep }', longshot: '{ cam }', ringking: '{ tap: S.tap() }',
+  pageturn: '{ live }', pizza: '{ live }', claw: '{ sweep }', longshot: '{ cam, aim }', ringking: '{ tap: S.tap() }',
   snake: '{ draft }', swarm: '{ swDraft }', pusher: '{ pd }', blocks: '{ draft }', geopin: '{ cam, draft }', redlight: '{ live }', hive: '{ live }',
   slice: '{ round }', rhythm: '{ round }', rally: '{ round }', moles: '{ round }', roadhop: '{ round }', hippo: '{ round }', shark: '{ round }', frenzy: '{ round }',
 };
@@ -64,7 +64,7 @@ async function film(b, srv, type, stills) {
   fs.writeFileSync(txt, list.map((s, i) => `file '${s.n}'\nduration ${(Math.max(1, (i + 1 < times.length ? times[i + 1] : ms) - times[i]) / 1000).toFixed(4)}`).join('\n') + `\nfile '${list[list.length - 1].n}'\n`);
   const even = v => 2 * Math.round(v / 2), tallness = even(WIDE * clip.height / clip.width);
   const vf = `fps=${FPS},scale=${WIDE}:${tallness}:flags=lanczos,format=yuv420p`, mp4 = path.join(OUT, type + '.mp4');
-  for (const crf of [27, 31, 35]) {   // (a busy film, a sea full of fish: a little softer, so no film weighs more than BIGGEST)
+  for (const crf of [27, 31, 35, 38]) {   // (a busy film, a sea full of fish: a little softer, so no film weighs more than BIGGEST)
     await run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', txt, '-vf', vf, '-t', (ms / 1000).toFixed(3), '-c:v', 'libx264', '-profile:v', 'main', '-preset', 'slow', '-crf', String(crf), '-g', '90', '-threads', '1', '-an', '-movflags', '+faststart', mp4]);
     if (fs.statSync(mp4).size < BIGGEST) break;
   }

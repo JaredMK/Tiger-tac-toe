@@ -6,7 +6,7 @@
 import { gaussOf } from '../../core/random.js';
 import { LS, lsCfg, lsFly, lsWaits } from './rules.js';
 
-const AVG = 160;                                                   // (meters a Normal launch gains, about: tests/sim/longshot.sim.js)
+const AVG = 450;                                                   // (meters a Normal launch gains, about: tests/sim/longshot.sim.js)
 const clampI = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
 const worth = (c, f) => f.x;
 // Every candidate launch from where `me` stands: [{ a, p, v }] with v where it ends.

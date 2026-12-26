@@ -8015,21 +8015,12 @@ button.bunc:active .bung { transform: translateY(5%); }
 .lgsline { margin: 0; height: 24px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 20px/26px var(--font-display); letter-spacing: .02em; }
 .lgsline.ok { color: var(--green); } .lgsline.near { color: var(--wood-2); } .lgsline.no { color: var(--muted); } .lgsline.note { font: 700 15px/24px var(--font-text); letter-spacing: 0; }
 .g-lgs .lgsm b { min-width: 3ch; } .g-lgs .wtal small { min-width: 0; }
-.lgsrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
-.lgsset { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; align-items: center; min-width: 0; }
-.g-lgs .lgsb { width: 44px; min-width: 0; height: 44px; padding: 0; display: grid; place-items: center; border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); touch-action: manipulation; }
-.g-lgs .lgsb svg { width: 22px; height: 22px; } .g-lgs .lgsb:disabled { opacity: .4; box-shadow: none; }
-.g-lgs .lgsb:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
-.lgsang > b { text-align: center; font: 400 22px/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.lgsbar { position: relative; height: 26px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--paper); overflow: hidden; display: grid; place-items: center; min-width: 0; }
-.lgsbar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w, 0%); background: var(--sea-2); }
-.lgsbar b { position: relative; font: 400 18px/1 var(--font-display); font-variant-numeric: tabular-nums; }
-.g-lgs .lgsfire { height: 48px; min-width: 0; width: 100%; font: 400 24px/1 var(--font-display); letter-spacing: .04em; }
-@media (max-height: 700px) { .g-lgs { gap: 5px; } .g-lgs .lgsb { height: 40px; } .g-lgs .lgsfire { height: 44px; } }
-/* the miniature: the course as a strip with its finish flag and each gnome's hat where it stands, each one's meters as a bar */
+.g-lgs .lgsfire { height: 54px; min-width: 0; width: 100%; font: 400 24px/1 var(--font-display); letter-spacing: .04em; }
+@media (max-height: 700px) { .g-lgs { gap: 5px; } .g-lgs .lgsfire { height: 46px; } }
+/* the miniature: the course as a strip with its finish flag and each cat's head where it stands, each one's meters as a bar */
 .tlgsw .tpic { width: 46cqw; } .tlgsw .tlgs { width: 100%; display: block; } .tlgss { fill: var(--glass); stroke: var(--ink); stroke-width: 2.4; } .tlgsg { fill: var(--green); }
 .tlgsg { stroke: var(--ink); stroke-width: 1.6; } .tlgsa { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .5 5; } .tlgsp { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; } .tlgsf { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
-.tlgsh path, .tlgsh circle { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .tlgsh circle { fill: var(--paper); } .tlgsh.X path { fill: var(--x); } .tlgsh.O path { fill: var(--o); }
+.tlgsh path, .tlgsh circle { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .tlgsh.X path, .tlgsh.X circle { fill: var(--x); } .tlgsh.O path, .tlgsh.O circle { fill: var(--o); }
 /* [/longshot] */
 /* [tanks] Tank Duel */
 /* (games/tanks/view.js: the field is a canvas, 100 across (TANK.w) and at least 72 tall (TANK.top; more sky on a taller
