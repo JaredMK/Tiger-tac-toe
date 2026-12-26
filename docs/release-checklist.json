@@ -4231,6 +4231,20 @@
             "on": "2026-12-26",
             "how": "The game's own tests, 3,000 simulated squares, the key measured at 320, 360 and 390 px, and the walkthrough film showing the +5. Not played on a real iPhone."
           }
+        },
+        {
+          "id": "rematch-includes-new-games",
+          "title": "Rematch includes games released since the last match",
+          "steps": [
+            "Finish a daily game that was dealt before a new game joined the lineup, then tap Rematch (or Rematch from Game History).",
+            "The new match can deal the new game. A game you turned off in Challenge a friend stays off."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-26",
+            "how": "Automated tests of the list a rematch sends from the result screen and Game History. Not played by a person."
+          }
         }
       ]
     }

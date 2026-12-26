@@ -4,7 +4,7 @@ import { busyNow } from './busy.js';
 import { flipNewsCard, newsDone, openNewsHistory, refreshNewsHistory } from './news.js';
 import { startChaos } from '../core/chaos.js';
 import { settleTurn } from '../core/board.js';
-import { PICK_MIN, restrictGames, freshGames } from '../core/games.js';
+import { restrictGames, freshGames } from '../core/games.js';
 import { levelOf } from '../core/aiw.js';
 import { DEMO } from './demo.js';
 import { NAME_MAX, dealable, normCpu, normLocal, normSetup, seatLocal, startCpu, startMatch } from '../core/match.js';
@@ -24,7 +24,7 @@ import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, 
 import { attemptMove, dbOpen, setTapEl, tapEl } from '../net/moves.js';
 import { chatOn, chatOpen } from '../net/chat.js';
 import { reactCooling, rx, sendReact } from '../net/reactions.js';
-import { friendPick, isVault, releaseAt, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
+import { friendPick, isVault, releaseAt, rematchPick, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
   applyMatch, blocked, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
@@ -408,7 +408,7 @@ export function init() {
     } else if (act === 'rematch' && isDailyMatch()) {   // a daily game's rematch: a daily challenge to the same player
       if (!loggedIn()) { needAccount('menu'); return; }   // (a guest: a rematch is a challenge, an account's)
       const g = daily[state.online.game];
-      if (g && g.opp) dailyRematch(g.opp, g.oppName, Array.isArray(state.games) && state.games.length >= PICK_MIN ? state.games : null);
+      if (g && g.opp) dailyRematch(g.opp, g.oppName, rematchPick(state.games));
     } else if (act === 'rematch') {               // the same settings again (a Random side drawn again)
       devAct('rematch');
       if (state.online) { rematchOnline(); return; }
@@ -515,7 +515,7 @@ export function init() {
     } else if (act === 'intro-close') {
       closeIntro();
     } else if (act === 'hist-rematch') {        // a past game's Rematch (Game History): a daily challenge with that game's mini-games
-      { const g = hist && hist.view && hist.view.games; dailyRematch(el.dataset.uid, el.dataset.name, Array.isArray(g) && g.length >= PICK_MIN ? g : null); }
+      { const g = hist && hist.view && hist.view.games; dailyRematch(el.dataset.uid, el.dataset.name, rematchPick(g)); }
     } else if (act === 'qp-open') {             // the opponent's quick profile, over the game (ui/screens/quickprof.js)
       openQuick(el.dataset.side);
     } else if (act === 'qp-close') {

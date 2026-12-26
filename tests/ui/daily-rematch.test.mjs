@@ -85,3 +85,22 @@ test('repeated rematch taps share one in-flight request and an account switch ig
  release({ok:true,game:'existing01',side:'O'});await first;
  assert.equal(state.screen,'menu');assert.equal(state.online,null);
 });
+
+test('a rematch adds the games released since the finished match, less any turned off',async()=>{
+ const R=await import('../../src/net/releases.js');
+ const old=R.friendTypes().filter(t=>!['gems','bunch','barrel'].includes(t)).slice(0,10);
+ R.setReleases({...Object.fromEntries(old.map(t=>[t,true])),gems:true,bunch:true,barrel:false,ttt:true});
+ R.setReleaseAt({gems:5,bunch:6,barrel:7});
+ state.setup={...state.setup,foff:['bunch']};
+ const nine=old.slice(0,9);
+ assert.deepEqual(R.rematchPick(nine),[...nine,'gems'],'the new game; not the one turned off, the unreleased one, or one left out from before release moments');
+ assert.deepEqual(R.rematchPick([...nine,'gems']),[...nine,'gems'],'never twice');
+ assert.equal(R.rematchPick(['ttt']),null,'too short: the friend set');
+ assert.equal(R.rematchPick(undefined),null);
+});
+
+test('the result screen and Game History both send that list',async()=>{
+ const src=(await import('node:fs')).readFileSync(new URL('../../src/ui/input.js',import.meta.url),'utf8');
+ assert.match(src,/dailyRematch\(g\.opp, g\.oppName, rematchPick\(state\.games\)\)/);
+ assert.match(src,/dailyRematch\(el\.dataset\.uid, el\.dataset\.name, rematchPick\(g\)\)/);
+});

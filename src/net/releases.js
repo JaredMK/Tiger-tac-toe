@@ -87,6 +87,11 @@ export const friendTypes = same => visibleTypes().filter(t => !SC_ONLY.includes(
 // An out-of-lineup game is OFF until picked (kept as setup.fon, the ones turned on), so a premium member's friend games stay the lineup by default.
 export const friendOn = setup => new Set(setup && Array.isArray(setup.fon) ? setup.fon : []);
 export function friendPick(same) { const off = friendOff(state.setup), on = friendOn(state.setup); return friendTypes(same).filter(t => (isVault(t) ? on.has(t) : !off.has(t))); }
+// A rematch's mini-games: the finished match's own list, plus every released game added to the lineup since release moments
+// were kept (releaseAt) that it lacks, unless this player turned it off (December 2026, Jared: a new game counts as ticked
+// for rematches). A list too short to deal from, or none: null, so the friend picker's set is used.
+export const rematchPick = games => (Array.isArray(games) && games.length >= PICK_MIN
+  ? games.concat(friendPick().filter(t => releaseAt[t] && isReleased(t, releases) && !games.includes(t))) : null);
 export const pickOk = same => friendPick(same).length >= PICK_MIN;
 export const testBadge = t => (isVault(t) ? premStar('vlt') : !isReleased(t, releases) ? '<i class="tst">Testing</i>' : platformOff(t, releases, PLATFORM) ? `<i class="tst">Off on ${PLATFORM === 'ios' ? 'iOS' : PLATFORM}</i>` : '');   // (only the admin ever sees one)
 // Super Chaos (simultaneous rounds) is off everywhere for now, admins included (core/config.js SUPER_CHAOS_ENABLED):
