@@ -4170,6 +4170,20 @@
           }
         },
         {
+          "id": "leftover-pizza-perfect-points",
+          "title": "Leftover Pizza: bonus for a perfect guess",
+          "steps": [
+            "In Admin, Games, Leftover Pizza, tap Test play. Guess the percent exactly: it scores 10. One point off scores 7. Two off scores 5.",
+            "The game is now first to 12 points, not 10."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-26",
+            "how": "Rules test for every distance; 3,000 computer squares: 3.1 turns each, first mover 50%. Not tried on a real phone."
+          }
+        },
+        {
           "id": "beam-down-simpler",
           "title": "Beam Down is simpler: five clear planets, first to 4 aliens wins one",
           "steps": [

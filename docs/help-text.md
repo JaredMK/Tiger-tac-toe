@@ -676,7 +676,7 @@ Walkthrough 3: Next turn you keep going from there. Reach the end first to win.
 
 ## Leftover Pizza [leftover]
 Category: More skill
-Play: A pizza box opens for a moment. Guess what percent of the pizza is left. The closer you are, the more points: within {b1} points scores {p1}, within {b2} points {p2}, within {b3} points {p3}.
+Play: A pizza box opens for a moment. Guess what percent of the pizza is left. The closer you are, the more points: exactly right scores {pExact}, within {bNear} point {pNear}, within {b1} points {p1}, within {b2} points {p2}, within {b3} points {p3}.
 Win: First to {goal} points.{evenText}
 Lineup card: A half-eaten pizza flashes up. What percent is left in the box? Closest scores most.
 Walkthrough 1: Tap Open the box for a quick look.
