@@ -76,3 +76,25 @@ test('Share invite and Copy invite, tapped: the one text with the code and the /
     await a.ctx.close();
   } finally { await browser.close(); srv.close(); }
 });
+
+test("the ad's link /?play=friend&t=friends: Play a friend, on a first visit too; Back is the main menu, a reload the menu", { skip: !chromium && !process.env.CI && 'Playwright is not installed' }, async () => {
+  const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 660 }, hasTouch: true, isMobile: true });   // (a new phone: nothing kept, so the menu would be the one Play)
+    await ctx.route('**/src/env.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.TTC_ENV={};' }));
+    await ctx.route(/gstatic|firebase|cdnjs|googleapis|recaptcha/, r => r.abort());
+    const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(String(e.message)));
+    await p.goto(base + '/?play=friend&t=friends', { waitUntil: 'load' });
+    await p.waitForSelector('main.human-scr [data-act="friend-go"]', { timeout: 20000 });
+    if (process.env.SHOT) await p.waitForTimeout(900).then(() => p.screenshot({ path: process.env.SHOT }));
+    assert.ok(await p.isVisible('[data-act="same-go"]'), 'Same phone: a friend beside them, no account');
+    assert.deepEqual(await p.evaluate(() => [location.pathname + location.search, localStorage.getItem('tiger-tac-toe.v4.tag')]), ['/', 'friends'], 'the address tidied, the source kept for the Growth page');
+    await p.tap('[data-act="menu"]');
+    await p.waitForSelector('main.menu.first [data-act="first-go"]');
+    await p.goto(base + '/?t=rivalry', { waitUntil: 'load' });
+    await p.waitForSelector('main.menu.first [data-act="first-go"]');   // (the other ads' links: the menu as ever)
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  } finally { await browser.close(); srv.close(); }
+});
