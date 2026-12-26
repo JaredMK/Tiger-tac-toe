@@ -12,7 +12,7 @@ import { RATINGS_ENABLED } from '../config.js';
 import { record } from './profile.js';
 import { myGear } from '../../net/gear.js';
 import { proSide } from '../../net/pro.js';
-import { seeking } from '../../net/daily.js';
+import { seekMs } from '../../net/daily.js';
 import { acceptShuffle } from '../../net/social.js';
 
 export function renderIntro() {
@@ -58,12 +58,11 @@ export function renderFind() {
 // it is up: into the game (net/daily.js seekPaired).
 export function renderDailySeek() {
   const p = acct.profile || {}, me = esc(p.username || 'You');
-  const t0 = (seeking && seeking.at) || Date.now();
   return `<main class="scr setup acct-scr find-scr dseek-scr cc calm"><div class="bar"><button class="back" data-act="play-go" aria-label="Back to the main menu">${CHEV}Back</button><div class="ttl"><b>Random opponent</b></div></div>
     <div class="setup-box"><div class="searching" role="status" aria-live="polite"><div class="fmcard"><div class="fmside"><span class="fmface">${toon('X', myGear())}</span><b>${me}</b>${cap(`record ${record(p)}`, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
       <div class="fmside"><span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>${cap('searching', 'fmrec')}</div></div>
-      <div class="fmshout"><h2>Searching…</h2>${cap(`<span id="dswait">${fmtClock(Math.max(0, Date.now() - t0))}</span>`, 'fmclock')}</div>
+      <div class="fmshout"><h2>Searching…</h2>${cap(`<span id="dswait">${fmtClock(seekMs())}</span>`, 'fmclock')}</div>
       <p class="fmhint dsleave">You can leave this screen. We'll notify you when we find an opponent.</p>
       ${panel('daily-unseek', 'Cancel search', { cls: 'w fmcancel', k: 2 })}</div></div></main>`;
 }

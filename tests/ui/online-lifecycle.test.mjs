@@ -221,3 +221,45 @@ test('Daily Random pairing received while the search call is pending opens after
   await searching; await flush();
   assert.equal(state.online.game, a);
 });
+
+// Jared, 26 December 2026: Random opponent counted to five and started over; cancelled and tapped again, it stood at 0:00.
+test('a search cancelled and started again: the new search reaches the server after the cancel, and its clock is its own', async () => {
+  const { fmtClock } = await import('../../src/ui/clock.js');
+  mock.timers.reset(); mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 1e12 });
+  D.listenDaily(uid);
+  const q = 'dailyQueue/' + uid, sent = [];
+  C.setCall((name, d) => { const p = Promise.withResolvers(); sent.push({ name, ...p }); return p.promise; });
+  const first = D.dailySeek(); await flush();
+  mock.timers.tick(5000);
+  emit(q, { at: 1e12 + 9000, ticket: 't1' });                 // the server's own time for it, this phone's clock behind
+  assert.equal(fmtClock(D.seekMs()), '0:05', 'the count goes on');
+  sent[0].resolve({ ok: true, waiting: true }); await first; await flush();
+  assert.equal(D.seeking.ticket, 't1'); assert.equal(fmtClock(D.seekMs()), '0:05');
+  mock.timers.tick(1000); assert.equal(fmtClock(D.seekMs()), '0:06');
+
+  D.dailyUnseek(); assert.equal(D.seeking, null); assert.equal(state.screen, 'menu');
+  const again = D.dailySeek(); await flush();
+  assert.equal(state.screen, 'dseek');
+  assert.deepEqual(sent.map(x => x.name), ['dailySeek', 'dailyUnseek'], 'held until the cancel has answered');
+  mock.timers.tick(3000);
+  emit(q, null); assert.equal(fmtClock(D.seekMs()), '0:03', "the cancel's own word does not end the new search");
+  sent[1].resolve({ ok: true }); await flush(); await flush();
+  assert.equal(sent[2].name, 'dailySeek');
+  sent[2].resolve({ ok: true, waiting: true }); await again; await flush();
+  emit(q, { at: 1e12 + 20000, ticket: 't2' });
+  assert.equal(D.seeking.ticket, 't2'); assert.equal(fmtClock(D.seekMs()), '0:03');
+
+  // cancelled before its first request has answered: the cancel goes after it, and a search never sent is never sent
+  D.dailyUnseek(); D.dailySeek(); D.dailyUnseek(); await flush();
+  assert.equal(D.seeking, null); assert.equal(sent[3].name, 'dailyUnseek');
+  sent[3].resolve({ ok: true }); await flush(); await flush();
+  assert.deepEqual(sent.slice(4).map(x => x.name), ['dailyUnseek']);
+  sent[4].resolve({ ok: true }); await flush();
+
+  // gone from the queue with no game: the screen says so, never Searching for nobody
+  const last = D.dailySeek(); await flush();
+  sent[5].resolve({ ok: true, waiting: true }); await last; emit(q, { at: 1, ticket: 't3' });
+  emit(q, null); mock.timers.tick(3900); assert.equal(state.screen, 'dseek');
+  mock.timers.tick(200); assert.equal(state.screen, 'menu'); assert.equal(D.seeking, null); assert.match(app.menuNote, /search stopped/);
+  mock.timers.reset(); mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+});

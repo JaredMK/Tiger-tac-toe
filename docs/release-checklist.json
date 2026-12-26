@@ -4277,6 +4277,22 @@
           }
         },
         {
+          "id": "random-search-cancel-again",
+          "title": "Random opponent: cancel, then search again",
+          "steps": [
+            "On the main menu tap Random. The clock counts up without starting over, even past five seconds.",
+            "Tap Cancel search and tap Random again straight away. The clock counts up from 0:00 and keeps going.",
+            "Tap Back, then Random again: the same search, its clock still running.",
+            "With a second account, tap Random on another phone: the two are paired."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-26",
+            "how": "A test plays the server's slow and out-of-order answers through the page's own search code. Not tried on a real iPhone or with two real players."
+          }
+        },
+        {
           "id": "rematch-includes-new-games",
           "title": "Rematch includes games released since the last match",
           "steps": [

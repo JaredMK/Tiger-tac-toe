@@ -2,7 +2,7 @@
 import { liveTick } from '../net/live.js';
 import { render } from './render.js';
 import { incoming, leftText, sentTick } from '../net/social.js';
-import { checkDailyCodes, seeking } from '../net/daily.js';
+import { checkDailyCodes, seekMs, seeking } from '../net/daily.js';
 import { applyOnlineTimeout } from '../core/records.js';
 import { armClock, clockDeadline, clockLeft as timesLeft, isDaily, matchClock, turnLimit } from '../core/timer.js';
 import { SND } from '../audio/sound.js';
@@ -67,7 +67,7 @@ export function tick() {
   const w = search.on && document.getElementById('mmwait');
   if (w) w.textContent = fmtClock(Date.now() - search.since);
   const dw = state.screen === 'dseek' && seeking && document.getElementById('dswait');   // (Random opponent's daily search: its clock)
-  if (dw) dw.textContent = fmtClock(Math.max(0, Date.now() - (seeking.at || Date.now())));
+  if (dw) dw.textContent = fmtClock(seekMs());
   const el = document.getElementById('clock');
   if (el) {
     const left = clockLeft();
