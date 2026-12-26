@@ -26,6 +26,7 @@ import { connectQuiet, finishLogin, gateStart, hadAccount, redirectPending } fro
 import { connected, init as connectInit } from './net/connect.js';
 import { checkResume, freshVisit, openFind, resumable } from './net/matchmaking.js';
 import { fetchReleases } from './net/releases.js';
+import { warmSocial } from './net/social.js';
 import { closeSeat, init as roomInit, joinCode, joinName, joinRoom, resumeOnline, setJoinCode, setJoinName } from './net/room.js';
 import { chunkFailed, devAct, devAudio, devError, devOpen, devPulse, init as trackingInit, quitOnBoot, takeTag } from './net/tracking.js';
 import { devShort, ownerLink } from './net/owner.js';
@@ -151,7 +152,9 @@ function boot() {
   try { const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (quitOnBoot(nav && nav.type)) save(); } catch (e) { /* (never worth a failed start) */ }   // a local match left behind by a close or reload: ended as 'closed' with its quit facts (net/tracking.js)
   if (state.screen !== 'join' && !joinAsk) freshVisit();      // a fresh visit: the main menu (a join link: joining, or its question over the match it would leave)
   const play = !link && playLink(url);                        // the empty-queue alert's link: straight into Find Match
-  if (play) tidyLink();
+  const withFriend = !link && playWord(url) === 'friend';     // an ad's link (/?play=friend&t=friends, December 2026): Play a friend, a first visit's too, whose menu has Play against the computer alone
+  if (play || withFriend) tidyLink();
+  if (withFriend && state.screen === 'menu') { state.screen = 'human'; connectQuiet().then(ok => { if (ok) warmSocial(); }); }   // (Back is the main menu as ever; a match held stays held)
   if (state.flash && !state.spot) playFlash(true);           // a result still on show at the reload: its move has played, the result finishes
   commit();                                                   // (a match that ended as the page loaded is reported like any other)
   if (resumable) checkResume();                               // (a match held for Resume that has ended meanwhile: its button goes)
@@ -164,7 +167,8 @@ function boot() {
   if (autoJoin) guardOnline(() => joinRoom(autoJoin, joinName.trim() || 'Friend', false));
   onAppLink(openLink);                                        // the app: a link opened while it runs (a Universal Link to tictacchaos.com/join/CODE or /?room=CODE)
 }
-const playLink = url => { try { return new URL(url, 'https://tictacchaos.com/').searchParams.get('play') === 'find'; } catch (e) { return false; } };
+const playWord = url => { try { return new URL(url, 'https://tictacchaos.com/').searchParams.get('play'); } catch (e) { return null; } };   // a link's ?play=: 'find' or 'friend'
+const playLink = url => playWord(url) === 'find';
 // A join link's code: the room joined at once (the name kept from before, else "Friend"; the code is the link's), or, with
 // a match under way, the question whether to leave it first. Returns the code to join now, or null.
 function roomLink(link) {

@@ -2914,6 +2914,20 @@
             "on": "2026-12-24",
             "how": "Automatic tests cover the counting, the server's check of each event and the page. No real player taps have been seen on it yet."
           }
+        },
+        {
+          "id": "friend-ad-link-opens-play-a-friend",
+          "title": "The Friends ad's link opens Play a friend",
+          "steps": [
+            "Open https://staging.tictacchaos.com/?play=friend&t=friends in a private window: Play a friend opens at once, with Challenge a friend, Same phone and the code box.",
+            "Back shows the main menu. The other ads' links (?t=reviews, ?t=rivalry) open the main menu as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-26",
+            "how": "Opened as a brand-new visitor in headless Chromium at 390x660 by an automated test, with Back and another ad's link. Not opened inside Instagram's own browser."
+          }
         }
       ]
     },
