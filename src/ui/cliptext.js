@@ -132,7 +132,7 @@ export const CLIP_TEXT = {
   swarm: ['Drag to fly. Your ship fires by itself.', 'One hit ends your turn. Your points still count.', 'Reach the points target first to win.'],
   t31: ['Take a card from the deck or the pile.', 'Throw one away. Only your best suit counts.', 'Reach the target in one suit to win.'],
   takeover: ['Tap an empty square. You take it and the ones around it.', 'You can take your opponent\'s squares too.', 'Own the most when the board is full.'],
-  longshot: ['Drag to aim. Farther is stronger.', 'Tap Fire.', 'Kegs, bombs and trampolines send you farther. Spikes stop you.', 'First past the finish line wins.'],
+  longshot: ['Tap to stop the angle.', 'Tap again to stop the power and launch.', 'Kegs, bombs and trampolines send it farther. Spikes stop it.', 'First past the finish line wins.'],
   tanks: ['Drag on the field to aim. Further is stronger.', 'Tap Fire.', 'You can drive first with the arrows.', 'Knock out the other tank to win.'],
   target: ['Tap to stop the line going across.', 'Tap again to stop the one going up and down.', 'Tap once more while the circle is small.', 'Knock out all your targets first to win.'],
   timeline: ['Tap an event, then where it belongs in time.', 'Wrong spot? It moves, and you draw another.', 'Place all your events first to win.'],
