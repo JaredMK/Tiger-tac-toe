@@ -1607,6 +1607,19 @@
             "on": "2026-12-24",
             "how": "Automatic tests: 200 new squares and 2,000 new gold pegs after a hit, all in rows 3 to 6. A square already going when this arrives can keep a gold peg in row 2 until it is hit."
           }
+        },
+        {
+          "id": "abctac-board-tile-marks",
+          "title": "ABC Tac Toe: the board tile shows the X and O marks",
+          "steps": [
+            "Play a few moves in ABC Tac Toe, then go back to the main board: its square shows each X in red and each O in yellow where they were played, not an empty grid."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-26",
+            "how": "Screenshots of the board at 360x640, 390x844 and 430x932 with marks played, the miniature fit and text checks, and the game's own tests. Not checked on a real iPhone."
+          }
         }
       ]
     },

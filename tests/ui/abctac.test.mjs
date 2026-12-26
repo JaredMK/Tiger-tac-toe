@@ -49,3 +49,8 @@ test('abctac view: during a draw the last mark is not drawn again; the miniature
   const h = V.miniature({ cells: ['X', null, null, null, 'O', null, null, null, null], offer: 1 }); assert.equal((h.match(/tabm X/g) || []).length, 1); assert.equal((h.match(/tabc abk1/g) || []).length, 2); assert.ok(!/NaN|undefined/.test(h));
   assert.ok(!/tabc abk/.test(V.miniature({ cells: Array(9).fill(null), offer: 1 }, true)));
 });
+test('abctac miniature: every mark has a color in the stylesheet (markSvgG draws it with none, so without one the square looks blank)', async () => {
+  const { readFileSync } = await import('node:fs'); const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
+  for (const re of [/\.tabm \.tmk \{ stroke: #fff/, /\.tabm\.O \.tmk \{ stroke: var\(--ink\)/, /\.tabc\.X \{ fill: var\(--x\)/, /\.tabc\.O \{ fill: var\(--o\)/]) assert.match(css, re);
+  const h = V.miniature({ cells: ['X', null, null, null, 'O', null, null, null, null], offer: null }); assert.match(h, /tabc X"/); assert.match(h, /tabc O"/);
+});
