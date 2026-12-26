@@ -579,9 +579,10 @@
         {
           "id": "your-tall-order",
           "title": "Tall Order",
-          "steps": "Test play a few squares from Admin, Games, Tall Order. Judge the block's speed (too fast or too slow to line up?), whether losing the top floor on a miss feels fair, and whether 9 floors is the right length.",
+          "steps": "Test play a few squares from Admin, Games, Tall Order. Judge the block's speed (too fast or too slow to line up?), whether losing the top floor on a miss feels fair, and whether 9 floors is the right length. Also set Floors to win to 20 or more: each score shows as a bar with a count, and the board's small picture shows the top of the tower with each player's floors as a number.",
           "covers": [
-            "tall-order-new-game"
+            "tall-order-new-game",
+            "tallorder-tall-targets"
           ]
         },
         {
@@ -1606,6 +1607,21 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Automatic tests: 200 new squares and 2,000 new gold pegs after a hit, all in rows 3 to 6. A square already going when this arrives can keep a gold peg in row 2 until it is hit."
+          }
+        },
+        {
+          "id": "tallorder-tall-targets",
+          "title": "Tall Order: scores and the board picture at a tall target",
+          "steps": [
+            "Admin, All games, Tall Order: set Floors of your own to win to 20 or 30 and press Test play.",
+            "Each player's score is a bar with a count (27/30), not a row of tiny dots. At 12 floors or fewer it is still a dot per floor.",
+            "Press Board: the small picture shows the top of the tower, closer when the tower is narrow and never cut off when it leans, with each player's floors as a number after their bar."
+          ],
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-26",
+            "how": "Screenshots in Chromium at 320, 360 and 430 px wide with targets of 9, 15 and 30; the miniature fit and text checks; unit tests. Not looked at on an iPhone."
           }
         }
       ]

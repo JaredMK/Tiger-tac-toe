@@ -44,4 +44,11 @@ test('tallorder: the words', () => {
   assert.equal(V.tallWords({ end: 'win', drops: [{ kind: 'trim' }] }), 'Tower won!');
   const mini = E.newMini('tallorder', E.makeRng('m')); mini.fl = [[40, 20, 'X'], [42, 15, 'O'], [40, 20, 'N']];
   const html = V.miniature(mini, false); assert.ok(/ttof X/.test(html) && /ttof O/.test(html) && /ttof N/.test(html));
+  assert.match(html, /class="ttn">1</);                                    // each player's floors as a number after their bar
+  // A tower that has leaned and grown narrow stays inside the picture, shown closer (fewer floors, never fewer than three).
+  const lean = E.newMini('tallorder', E.makeRng('m')); lean.fl = Array.from({ length: 20 }, (_, k) => [70 + k * 0.4, 6, k % 2 ? 'O' : 'X']);
+  const lh = V.miniature(lean, false), vb = lh.match(/viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/).slice(1).map(Number), rects = [...lh.matchAll(/<rect class="ttof [XO]" x="([\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="(\d+)"/g)].map(m => m.slice(1).map(Number));
+  assert.ok(rects.length >= 3 && rects.length < 6);
+  for (const [x, y, w] of rects) assert.ok(x >= vb[0] && x + w <= vb[0] + vb[2] && y >= vb[1], 'a floor inside the picture');
+  assert.ok(!/ttog/.test(lh), 'no ground under a tower whose foot is out of the picture');
 });

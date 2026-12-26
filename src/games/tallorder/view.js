@@ -18,17 +18,16 @@ import { clockLeft } from '../../ui/clock.js';
 import { fxAt } from '../../ui/fx.js';
 import { pressTaken, pressTime, pressTook } from '../../ui/press.js';
 import { ownMove } from '../../ui/haptics.js';
-import { arcTally, lateAt } from '../../ui/progress.js';
+import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
 import { runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
-import { barRows } from '../../ui/tok.js';
 import { flashAnimating, skipFlash } from '../../ui/turns.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its taps: played from the flash, never pressed in
-export const TALLV = { fh: 7, deck: 2.4, hang: 5, topAt: 36, ground: 7, drop: 0.5, chip: 520, ease: 0.14 };   // site units: a storey's height, a deck's, the gap a sliding block hangs over the tower, how far down the canvas the tower's top is held, the ground strip; the share of a landing spent falling; ms a cut-off piece tumbles; the camera's ease a frame
+export const TALLV = { fh: 7, deck: 2.4, hang: 5, topAt: 36, ground: 7, drop: 0.5, chip: 520, ease: 0.14, pips: 12 };   // site units: a storey's height, a deck's, the gap a sliding block hangs over the tower, how far down the canvas the tower's top is held, the ground strip; the share of a landing spent falling; ms a cut-off piece tumbles; the camera's ease a frame
 let live = null;                                                   // this phone's run under way: { sq, p, c, was, fl, n0, t: [], drops: [], at: [], t0, over }
 underWay(() => (live ? live.sq : null));
 let src = null;                                                    // what the canvas shows now (set by screen)
@@ -233,7 +232,13 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const fl = tallFloors(mini), cnt = p => (on ? tallCount(live.fl, p) : tallCount(fl, p));
   // (someone else's run: each new floor's pip as that floor lands, never the result ahead of the tower)
   const lands = s && !own ? (() => { const plan = tallPlan(s.drops), out = {}; let k = s.from[a.by]; s.drops.forEach((q, i) => { if (q.kind !== 'miss') out[k++] = TALL.pre + plan.at[i].d + TALL.land * TALLV.drop; }); return out; })() : null;
-  const tal = p => { const n = Math.min(c.goal, cnt(p)); return arcTally(p, o, `<span class="pips" aria-label="${n} of ${c.goal}">${Array.from({ length: c.goal }, (_, k) => `<i ${lateAt(k < n ? 'on' : '', lands && a.by === p && lands[k] != null ? lands[k] : null, 'fillin')}></i>`).join('')}</span>`); };
+  // Up to TALLV.pips floors to win, a pip a floor; a taller target, a gauge with its count (thirty pips are specks on a phone).
+  const tal = p => {
+    const n = Math.min(c.goal, cnt(p));
+    if (c.goal <= TALLV.pips) return arcTally(p, o, `<span class="pips" aria-label="${n} of ${c.goal}">${Array.from({ length: c.goal }, (_, k) => `<i ${lateAt(k < n ? 'on' : '', lands && a.by === p && lands[k] != null ? lands[k] : null, 'fillin')}></i>`).join('')}</span>`);
+    const ts = lands && a.by === p ? Object.values(lands) : [], was = ts.length ? Math.min(c.goal, s.from[p]) : n, t0 = ts.length ? Math.min(...ts) : 0, t1 = ts.length ? Math.max(...ts) : 0;
+    return arcTally(p, o, `<span class="wtal">${gaugeBar({ goal: c.goal, now: n, was, at: t0, ms: Math.max(300, t1 - t0) })}<span class="npts" aria-label="${n} of ${c.goal}">${was !== n ? `<b class="cnt" data-from="${was}" data-delay="${Math.round(t0)}">${n}</b>` : `<b>${n}</b>`}<small>/${c.goal}</small></span></span>`);
+  };
   const l = s || ((view || d) && mini.last ? mini.last : null), n = placed(l);
   const cls = l ? (n ? ' ok' : ' no') : '';
   const line = s && !own ? `<p ${lateAt('toline' + cls, end)} role="status">${tallWords(l)}</p>` : `<p class="toline${cls}">${on ? '' : tallWords(l)}</p>`;
@@ -242,13 +247,21 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   go();
   return `<div class="g-to pc-${src.by}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="tofield${on ? ' live' : ''}"><canvas class="tocv" aria-label="The tower"></canvas></div>${line}${btn}</div>`;
 }
-// The miniature: the top of the tower, each floor in its builder's color, over each player's floors as a bar.
+// The miniature: the top of the tower, each floor in its builder's color, over each player's floors as a bar with its count.
+// The picture follows the tower (it can lean a long way off the middle) and widens to hold a wide one, so nothing is cut.
 export function miniature(mini, final) {
-  const c = tallCfg(mini), fl = tallFloors(mini), X = tallCount(fl, 'X'), O = tallCount(fl, 'O'), show = fl.slice(-6);
-  let y = 55, art = `<svg class="tto" viewBox="34 5 32 54"><path class="ttog" d="M35 57h30"/><rect class="ttof N" x="${50 - c.width / 2 - 1.5}" y="55" width="${c.width + 3}" height="3" rx=".8"/>`;
-  show.forEach(f => { const h = f[2] === 'N' ? 2.4 : 7, w = Math.max(1.5, f[1]); y -= h; art += `<rect class="ttof ${f[2]}" x="${f[0].toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx=".6"/>`; });
+  const c = tallCfg(mini), fl = tallFloors(mini), X = tallCount(fl, 'X'), O = tallCount(fl, 'O');
+  const bx = 50 - c.width / 2 - 1.5, bw = c.width + 3;
+  // (a tower grown narrow is shown closer: fewer floors, each bigger, never fewer than three)
+  const fit = k => { const show = fl.slice(-k), base = fl.length <= k, lo = Math.min(...show.map(f => f[0]), base ? bx : 100), hi = Math.max(...show.map(f => f[0] + Math.max(1.5, f[1])), base ? bx + bw : 0), w = Math.max(16, hi - lo + 6); return { show, base, lo, hi, w, h: w * 54 / 32 }; };
+  let v = fit(6); if (v.h < 48) v = fit(Math.max(3, Math.min(6, Math.floor((v.h - 5) / 7))));
+  const { show, base, lo, hi } = v, w = Math.max(v.w, 32 * (show.reduce((t, f) => t + (f[2] === 'N' ? 2.4 : 7), 0) + 6) / 54), h = w * 54 / 32, x0 = (lo + hi) / 2 - w / 2;
+  let y = 55, art = `<svg class="tto" viewBox="${x0.toFixed(1)} ${(59 - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}">${base ? `<path class="ttog" d="M${(x0 + 1).toFixed(1)} 57h${(w - 2).toFixed(1)}"/><rect class="ttof N" x="${bx}" y="55" width="${bw}" height="3" rx=".8"/>` : ''}`;
+  show.forEach(f => { const fh = f[2] === 'N' ? 2.4 : 7, fw = Math.max(1.5, f[1]); y -= fh; art += `<rect class="ttof ${f[2]}" x="${f[0].toFixed(1)}" y="${y.toFixed(1)}" width="${fw.toFixed(1)}" height="${fh}" rx=".6"/>`; });
   art += '</svg>';
-  return thumbArt(art, barRows({ X, O }, c.goal), 'ttow col', `Tall Order: X ${X} floors, O ${O}, first to ${c.goal}`);
+  const n = { X: Math.min(c.goal, X), O: Math.min(c.goal, O) };
+  const rows = ['X', 'O'].map(p => `<div class="tr nbar ${p}"><b class="${p}">${p}</b><i class="nb" style="--w:${(100 * n[p] / Math.max(1, c.goal)).toFixed(1)}%"></i><span class="ttn">${n[p]}</span></div>`).join('');
+  return thumbArt(art, rows, 'ttow col', `Tall Order: X ${X} floors, O ${O}, first to ${c.goal}`);
 }
 export function moveText(f, who) { const s = f.tall, n = placed(s); return n ? `${who} added ${n} floor${n === 1 ? '' : 's'}` : `${who} missed`; }
 // Someone else's run, each drop at its moment. A run played here had its sounds live.

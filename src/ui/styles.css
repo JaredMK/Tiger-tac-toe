@@ -8983,6 +8983,8 @@ button.tcuh { cursor: pointer; touch-action: manipulation; } button.tcuh:active 
 .g-to .ctal .pips { gap: 3px; flex: 1 1 100%; max-width: 100%; min-width: 0; } .g-to .ctal .pips i { flex: 0 1 13px; min-width: 0; width: auto; height: auto; aspect-ratio: 1; border-width: 2px; box-sizing: border-box; }   /* nine floors a side: the pips share the tally's width, so all show on the narrowest phone */
 @media (max-width: 349px) { .g-to .ctal .pips { gap: 2px; } }
 .ttow.col .tpic { width: 25cqw; } .tto { width: 100%; display: block; }
+.g-to .wtal { gap: 8px; } .g-to .wtal .wbar { height: 14px; } .g-to .wtal small { min-width: 0; }   /* a target past twelve floors: a gauge and its count in the pips' place */
+.ttow .tpip .tr .ttn { flex: none; min-width: 2ch; text-align: right; font: 400 var(--mt)/1 var(--font-display); font-variant-numeric: tabular-nums; padding-top: .12em; }   /* each player's floors as a number after their bar: a bar alone says little at a tall target */
 .ttog { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; fill: none; }
 .ttof { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; } .ttof.X { fill: var(--x); } .ttof.O { fill: var(--o); } .ttof.N { fill: var(--stone); }
 /* [/tallorder] */
