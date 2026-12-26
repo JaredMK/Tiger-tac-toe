@@ -4277,6 +4277,22 @@
           }
         },
         {
+          "id": "challenge-few-games-not-grey",
+          "title": "Challenge is never grey without a reason",
+          "steps": [
+            "Play a friend, Challenge a friend, Games to draw from: leave fewer than 9 games picked. That page says \"Pick at least 9\".",
+            "Open your profile, then Friends. Every Challenge button is yellow, except a friend already challenged (Sent).",
+            "Tap Challenge. The list of games opens and says \"Pick at least 9\".",
+            "Tap Select all, then Done. Tap Challenge next to a friend: the challenge goes."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-26",
+            "how": "A browser test at iPhone size plays the steps up to the Challenge buttons working again, with made-up friends. The challenge itself was not sent; its sending is unchanged."
+          }
+        },
+        {
           "id": "random-search-cancel-again",
           "title": "Random opponent: cancel, then search again",
           "steps": [

@@ -25,9 +25,11 @@ const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-
 const pill = (act, label, attrs = '', cls = '') => `<button class="pk sopill${cls ? ' ' + cls : ''}" data-act="${act}"${attrs}>${label}</button>`;
 // The challenge button: a daily challenge to this player already waiting (until accepted, declined or expired: net/social.js
 // dailyPending) shows Sent, never a second (December 2026).
-// Fewer than PICK_MIN mini-games picked (Challenge a friend's Mini-games row): every Challenge disabled (.needpick, kept in step in place: setup.js setGames).
+// Fewer than PICK_MIN mini-games picked: on Challenge a friend, where the Mini-games row says so, every Challenge is disabled
+// (.needpick, kept in step in place: setup.js setGames). Anywhere else (your Friends page, a profile) nothing would say why, so
+// it stays live and a tap opens that Mini-games list (ui/input.js so-ch; December 2026, Jared: "Why is challenge greyed out?").
 // (sent: the same button, greyed and disabled, "Sent" or the caller's words: the profile's "Challenge sent", December 2026)
-export const chBtn = (uid, name, label, sentLabel = 'Sent') => challengeKind === 'daily' && dailyPending(uid) ? `<button class="pk sopill sosent" disabled aria-label="Daily challenge sent to ${esc(name)}">${sentLabel}</button>` : pill('so-ch', label, uidA(uid, name) + (pickOk() ? '' : ' disabled'), 'go needpick');
+export const chBtn = (uid, name, label, sentLabel = 'Sent') => challengeKind === 'daily' && dailyPending(uid) ? `<button class="pk sopill sosent" disabled aria-label="Daily challenge sent to ${esc(name)}">${sentLabel}</button>` : pill('so-ch', label, uidA(uid, name) + (state.screen === 'friend' && !pickOk() ? ' disabled' : ''), 'go needpick');
 const uidA = (uid, name) => ` data-uid="${esc(uid)}" data-name="${esc(name)}"`;
 
 // A player's row: the name (opens their profile) and its buttons.

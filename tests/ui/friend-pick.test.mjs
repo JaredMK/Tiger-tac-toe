@@ -53,6 +53,10 @@ test('Challenge a friend: one Mini-games row at the top (All N), its sheet; unde
   assert.match(few, /data-act="so-ch" data-uid="f1" data-name="Sam" disabled/, 'a Challenge disabled');
   assert.match(few, /data-act="host-share" disabled/); assert.doesNotMatch(html, /host-copy/, 'one way to invite: Invite someone new');
   assert.equal(R.pickOk(), false);
+  state.screen = 'proffriends';                                     // (a page without the Mini-games row: nothing there would say why, so never greyed)
+  assert.doesNotMatch(V.chBtn('f1', 'Sam', 'Challenge'), /disabled/, 'live on the Friends page; a tap opens the list');
+  assert.doesNotMatch(V.profileActions('u5', 'Kim'), /data-act="so-ch"[^>]*disabled/, 'and on a profile');
+  state.screen = 'friend';
   setAdvOpen(true);
   V.renderFriend();
   const sheet = renderGameSheet();

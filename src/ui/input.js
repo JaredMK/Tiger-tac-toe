@@ -24,7 +24,7 @@ import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, 
 import { attemptMove, dbOpen, setTapEl, tapEl } from '../net/moves.js';
 import { chatOn, chatOpen } from '../net/chat.js';
 import { reactCooling, rx, sendReact } from '../net/reactions.js';
-import { friendPick, isVault, releaseAt, rematchPick, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
+import { friendPick, isVault, pickOk, releaseAt, rematchPick, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
   applyMatch, blocked, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
@@ -719,6 +719,7 @@ function socialAct(act, el) {
   if (act === 'so-login') { needAccount('friend'); return; }
   if (act === 'so-kind') { setChallengeKind(el.dataset.v); return; }   // Play a Friend's Live | Daily: what a Challenge sends
   if (act === 'so-frmore') { tplMore(el); return; }             // (the friends list's "N more")
+  if (act === 'so-ch' && !pickOk()) { setMoreFor(null); setNote(''); state.screen = 'friend'; setAdvOpen(true); commit(); return; }   // (too few mini-games picked to challenge with: Challenge a friend with its list open, which says "Pick at least 9")
   if (act === 'so-ch') { setMoreFor(null); if (challengeKind === 'daily') challenge(uid, name, 'daily'); else guardNew(() => challenge(uid, name, 'live')); return; }
   if (act === 'so-rematch') { dailyRematch(uid, name); return; }   // (Recent's Rematch: a new daily game asked for, or theirs accepted)
   if (act === 'so-unsend') { cancelSent(); return; }
