@@ -34,13 +34,14 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 }
 // The title bar's line once a tile is out: the letter, while its column waits.
 export function heldSub(mini, turn, f, a) { const c = abcOffer(mini); return f || c == null ? '' : `<b class="${turn}">${N(turn)}</b> drew ${ABC_COLS[c]}`; }
-// The miniature: the board under its three lettered heads, the column of a tile that is out tinted.
+// The miniature: the board under its three lettered heads, each played cell filled in its player's color with their drawn
+// mark (ui/thumbs.js draws it unstroked: its color is the stylesheet's, .tabm), the column of a tile that is out tinted.
 export function miniature(mini, final) {
   const out = final ? null : abcOffer(mini); let g = '';
   ABC_COLS.forEach((L, c) => { g += `<rect class="tabk abk${c}" x="${c * 21 + 1}" y="1" width="19" height="17" rx="4"/><text class="tabl" x="${c * 21 + 10.5}" y="15.500">${L}</text>`; });
   mini.cells.forEach((v, i) => {
     const x = i % 3 * 21 + 1, y = Math.floor(i / 3) * 17 + 21;
-    g += `<rect class="tabc${out === i % 3 && !v ? ' abk' + out : ''}" x="${x}" y="${y}" width="19" height="15" rx="3"/>${v ? `<g class="tabm ${v}" transform="translate(${x + 9.5} ${y + 7.5})">${markSvgG(v, 4.6)}</g>` : ''}`;
+    g += `<rect class="tabc${v ? ' ' + v : out === i % 3 ? ' abk' + out : ''}" x="${x}" y="${y}" width="19" height="15" rx="3"/>${v ? `<g class="tabm ${v}" transform="translate(${x + 9.5} ${y + 7.5})">${markSvgG(v, 4.8)}</g>` : ''}`;
   });
   return `<div class="tabcw" aria-label="ABC Tac Toe: ${mini.cells.filter(v => v === 'X').length} X and ${mini.cells.filter(v => v === 'O').length} O marks"><svg viewBox="0 0 63 72" aria-hidden="true">${g}</svg></div>`;
 }

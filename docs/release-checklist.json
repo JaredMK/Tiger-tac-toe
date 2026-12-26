@@ -1624,6 +1624,19 @@
             "on": "2026-12-26",
             "how": "Screenshots in Chromium at 320, 360 and 430 px wide with targets of 9, 15 and 30; the miniature fit and text checks; unit tests. Not looked at on an iPhone."
           }
+        },
+        {
+          "id": "abctac-board-tile-marks",
+          "title": "ABC Tac Toe: the board tile shows the X and O marks",
+          "steps": [
+            "Play a few moves in ABC Tac Toe, then go back to the main board: its square shows each X in red and each O in yellow where they were played, not an empty grid."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-26",
+            "how": "Screenshots of the board at 360x640, 390x844 and 430x932 with marks played, the miniature fit and text checks, and the game's own tests. Not checked on a real iPhone."
+          }
         }
       ]
     },
