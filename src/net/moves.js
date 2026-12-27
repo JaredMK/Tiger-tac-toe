@@ -99,6 +99,7 @@ function rollbackMove(reason) {
   physDrop();                                             // (a physics shot playing here: taken back)
   const shown = !!predicted;
   predicted = null;
+  for (const t in GAMES) { const v = GAMES[t].view; if (v && v.refused) v.refused(); }   // (a view already showing its own move takes it back: Gem Swap)
   moveRejected(reason);
   if (shown && room && room.match) {
     clearTimeout(flashTimer); setFlashTimer(null); clearTimeout(holdTimer); setHoldTimer(null); setPresentingSeq(null);

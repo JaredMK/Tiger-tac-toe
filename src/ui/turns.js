@@ -162,6 +162,8 @@ export function playFlash(played, speed, holdMax, holdAt, elapsed) {
   const f = state.flash;
   if (!f || state.spot || fxAt('move', f) != null) return;     // while the square glows on the board, the move has not played yet
   const rs = speed || (rep && rep.stage === 'move' && !rep.f ? rep.speed : 1);
+  const view = viewOf(f.type);
+  if (view && view.begin && !played && !elapsed) view.begin(f, durRate('move', f.type, rs));   // (a view that has already shown part of this phone's own move takes the flash on from there: Gem Swap)
   const sp = durRate('move', f.type, rs), el = Math.max(0, elapsed || 0), anim = dur(animMs(f), 'move', f.type, rs);   // (el: real ms of the move already gone; anim: its animation on screen)
   const ms = played ? 0 : Math.max(0, anim - el);
   startFx('move', f, performance.now() - (played ? animMs(f) : el));

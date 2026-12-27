@@ -411,7 +411,8 @@ export function applyMatch(r) {
     // Opening a daily game cold or replaying a square that reset: wait for the old game's
     // replay hooks as well as the board. Newer records queue as usual during presentation.
     const e = missed[0], rest = missed.slice(1);
-    const wait = loadViews(squareTypes(st.squares).concat(missed.map(m => m.type)));
+    const own = e.by === o.me && viewOf(e.type).settling, settle = own ? own() : null;   // (this phone's own move still sliding into place there: its record, a heavy redraw, waits for the slide's end: Gem Swap)
+    const wait = settle ? settle.then(() => loadViews(squareTypes(st.squares))) : loadViews(squareTypes(st.squares).concat(missed.map(m => m.type)));
     if (!wait) presentEntry(st, e, rest);
     else {
       const game = o.game;

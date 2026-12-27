@@ -204,10 +204,11 @@ export function randomMove(mini, p, rng, from, empties) { const all = gemsMoves(
 export function moveFlash(m, p, range, bjFrom, mini, flash) { if (m !== 'end' && mini.last) flash.gs = JSON.parse(JSON.stringify(mini.last)); }
 // The move's moments (ms from the move), for flashMs, the view and the sounds alike: each step's burst (`pop`), its fall
 // (`fall`) and landing (`land`); the cascade's end (`casc`); the shuffle's start (`sh`, null without one); the end.
-export function gemsTimes(l) {
+// `lead`: when the first burst comes, for a swap already made on its own phone's screen (view.js begin); else the slide's length.
+export function gemsTimes(l, lead = GEMS.swap) {
   const k = l && l.steps ? l.steps.length : 0, per = GEMS.pop + GEMS.fall + GEMS.gap;
-  const steps = Array.from({ length: k }, (_, i) => { const pop = GEMS.swap + i * per; return { pop, fall: pop + GEMS.pop, land: pop + GEMS.pop + GEMS.fall }; });
-  const casc = GEMS.swap + k * per, sh = l && l.sh ? casc : null;
+  const steps = Array.from({ length: k }, (_, i) => { const pop = lead + i * per; return { pop, fall: pop + GEMS.pop, land: pop + GEMS.pop + GEMS.fall }; });
+  const casc = lead + k * per, sh = l && l.sh ? casc : null;
   return { steps, casc, sh, end: casc + (sh != null ? GEMS.shuffle : 0) };
 }
-export function flashMs(f, winLen, won) { return f.gs ? gemsTimes(f.gs).end + GEMS.hold + (won ? 500 : 0) : 0; }
+export function flashMs(f, winLen, won) { return f.gs ? gemsTimes(f.gs, f.lead).end + GEMS.hold + (won ? 500 : 0) : 0; }

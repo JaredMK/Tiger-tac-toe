@@ -9,6 +9,7 @@ const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPr
 for (const k of ['document', 'window', 'localStorage', 'sessionStorage', 'navigator', 'location', 'history', 'matchMedia', 'requestAnimationFrame', 'cancelAnimationFrame', 'Element', 'HTMLElement', 'CSS', 'AudioContext', 'Image', 'getComputedStyle']) {
   try { Object.defineProperty(globalThis, k, { value: stub(), configurable: true, writable: true }); } catch (e) { /* (kept) */ }
 }
+Object.defineProperty(globalThis, 'window', { value: new Proxy(function () {}, { get: (t, k) => (k === 'matchMedia' ? () => ({ matches: false }) : k === 'length' ? 0 : stub()), apply: () => stub(), set: () => true }), configurable: true, writable: true });   // (motion not reduced: a swap slides)
 mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 1.7e12 });
 Object.defineProperty(globalThis, 'performance', { value: { now: () => Date.now() - 1.7e12 + 1e5 }, configurable: true, writable: true });
 const require = createRequire(import.meta.url);
@@ -40,7 +41,7 @@ test('Gem Swap: on this phone\'s turn every gem is a button of its own act; lock
   const mini = E.newMini('gems', E.makeRng('v1')), mine = draw(mini), locked = draw(mini, { locked: true }), view = draw(mini, { view: true });
   assert.equal(count(mine, /<button class="gsc[^"]*" data-act="gems-cell" data-i="\d+"/g), 49); assert.ok(mine.includes('gsgrid live'));
   assert.equal(count(locked, /<button/g), 0); assert.equal(count(view, /<button/g), 0); assert.ok(!locked.includes('gsgrid live'));
-  assert.equal(count(mine, /class="gsg"/g), 49); assert.equal(count(mine, /<symbol id="gsk\d"/g), 6);
+  assert.equal(count(mine, /class="gsg gsk\d"/g), 49); assert.equal(count(V.gemStyles(), /\.gsk\d\{background-image:url\("data:image\/svg\+xml,/g), 6); assert.ok(!mine.includes('<use'), 'a gem is one kept picture, not a drawing a cell');
   assert.ok(!mine.includes('data-act="move"') && !/undefined|NaN|\[object/.test(mine));
   assert.deepEqual(V.replay.synth(), []); assert.equal(V.ownLine, true);
   assert.equal(count(mine, /aria-label="[a-z ]+ gem, row \d, column \d"/g), 49, 'each gem named by its shape and color');
@@ -62,7 +63,7 @@ test('Gem Swap: a move plays from its flash alone: a layer for the swap, one a s
       assert.equal(count(l, /class="gsc[ "]/g), 49 + st.x.length);
     });
     const fin = layers[K + 1]; assert.ok(fin.startsWith(` fin" style="--f:${T.casc}ms"`));
-    const kinds = [...fin.matchAll(/href="#gsk(\d)"/g)].map(x => x[1]).join(''); assert.equal(kinds, mini.b, 'the last layer is the board the move left');
+    const kinds = [...fin.matchAll(/gsg gsk(\d)"/g)].map(x => x[1]).join(''); assert.equal(kinds, mini.b, 'the last layer is the board the move left');
     // the points count on burst by burst, the line says each step's total
     let acc = 0; const tot = s.steps.map(st => (acc += st.x.length));
     assert.deepEqual([...html.matchAll(/<b class="gsv[^"]*" style="[^"]*">(\d+)<\/b>/g)].map(x => +x[1]), [0, ...tot]);
@@ -76,7 +77,7 @@ test('Gem Swap: a move plays from its flash alone: a layer for the swap, one a s
 test('Gem Swap: a shuffle swirls the board the cascade left out and the board laid out again in; the sounds follow the same moments', () => {
   const { mini, flash } = played(1, true, 5), s = flash.gs, T = R.gemsTimes(s), html = draw(mini, { a: flash, locked: true }), K = s.steps.length;
   assert.equal(count(html, /<div class="gsl[ "]/g), K + 3); assert.ok(html.includes(`gsl swirl" style="--f:${T.sh}ms;--u:${T.sh + R.GEMS.shuffle / 2}ms"`)); assert.ok(html.includes(`gsl fin unswirl" style="--f:${T.sh + R.GEMS.shuffle / 2}ms"`));
-  const fin = html.split('gsl fin unswirl')[1]; assert.equal([...fin.matchAll(/href="#gsk(\d)"/g)].map(x => x[1]).join(''), s.sh); assert.equal(mini.b, s.sh);
+  const fin = html.split('gsl fin unswirl')[1]; assert.equal([...fin.matchAll(/gsg gsk(\d)"/g)].map(x => x[1]).join(''), s.sh); assert.equal(mini.b, s.sh);
   assert.ok(html.includes('Shuffle!'));
   const out = []; V.sounds(flash, (n, ms, rate) => out.push([n, ms, rate]));
   assert.deepEqual(out[0].slice(0, 2), ['gsSwap', 0]); assert.deepEqual(out.filter(x => x[0] === 'gsPop').map(x => x[1]), T.steps.map(t => t.pop)); assert.deepEqual(out[out.length - 1].slice(0, 2), ['gsShuffle', T.sh]);
@@ -95,7 +96,7 @@ test('Gem Swap: the miniature is the board itself, a shape a gem, beside each pl
   const scr = draw(mini, { view: true }); assert.ok(scr.includes('aria-label="32 of 32"') && scr.includes('<b>32</b><small>/32</small>'));
 });
 
-test('Gem Swap: a tap picks a gem, a tap on a neighbour swaps; a swap that makes no line is never sent; online the two gems only show pressed until the server answers', async () => {
+test('Gem Swap: a tap picks a gem, a tap on a neighbour swaps; a swap that makes no line is never sent; online the two gems slide at once and their line bursts before the server answers', async () => {
   const sent = [];
   C.setFb({ fns: {}, uid: 'u-x', fnM: {}, db: {}, m: new Proxy({}, { get: () => () => Promise.resolve({ val: () => null }) }) });
   C.setConnected(true);
@@ -121,13 +122,32 @@ test('Gem Swap: a tap picks a gem, a tap on a neighbour swaps; a swap that makes
   assert.deepEqual(heard, ['gsPick', 'gsNo']); assert.equal(sent.length, 0); assert.equal(count(shown(), /class="gsc pick/g), 0); assert.equal(state.flash, null);
   // a gem far from the picked one moves the pick there
   tap(no[0]); tap(n * n - 1); assert.ok(shown().includes(`class="gsc pick" data-act="gems-cell" data-i="${n * n - 1}"`)); tap(n * n - 1);
-  // a swap that makes a line goes to the server as { a, b }; until it answers the two gems show pressed, nothing else moves
+  // a swap that makes a line: the two gems slide at once with their sound, before anything is sent
   heard.length = 0; tap(ok[0]); tap(ok[1]);
+  assert.deepEqual(heard, ['gsPick', 'gsSwap']); assert.equal(sent.length, 0);
+  assert.equal(count(shown(), /class="gsc slide" data-i="\d+" data-fx="/g), 2); assert.equal(count(shown(), /data-act="gems-cell"/g), 0); assert.ok(!shown().includes('gsgrid live'));
+  tap(0); tap(ok[0]); assert.equal(heard.length, 2, 'nothing else is taken while it slides');
+  // then it goes to the server as { a, b }, and a quick answer would wait for the slide to end
+  mock.timers.tick(20);
   assert.deepEqual(sent.map(x => [x[0], x[1].square, x[1].move]), [['move', 4, { a: ok[0], b: ok[1] }]]);
-  assert.ok(Rm.moveWait); assert.equal(state.flash, null); assert.equal(state.squares[4].mini.b, mini.b, 'the board waits for the server\'s gems');
-  const wait = shown();
-  assert.equal(count(wait, /class="gsc pick pend"/g), 2); assert.ok(wait.includes(`class="gsc pick pend" data-i="${ok[0]}"`) && wait.includes(`class="gsc pick pend" data-i="${ok[1]}"`)); assert.equal(count(wait, /<button/g), 0);
-  assert.ok(!heard.includes('gsSwap') && !heard.includes('error'));
+  assert.ok(Rm.moveWait); assert.ok(V.settling() instanceof Promise);
+  // in place, still no answer: the line it makes bursts here; the new gems are the server's
+  mock.timers.tick(R.GEMS.swap); assert.deepEqual(heard.slice(1), ['gsSwap', 'gsPop']); assert.equal(V.settling(), null);
+  const g2 = g.slice(); [g2[ok[0]], g2[ok[1]]] = [g2[ok[1]], g2[ok[0]]];
+  assert.equal(count(shown(), /class="gsc( slide)? pop"/g), R.gemsLines(g2, n).length); assert.equal(state.flash, null); assert.equal(state.squares[4].mini.b, mini.b, 'the board waits for the server\'s gems');
+  // the record joins there: the flash begins that far into its burst, the swap's and the burst's sounds not heard again
+  mock.timers.tick(100);
+  const after = JSON.parse(JSON.stringify(mini)), r = E.applyMove(after, 'X', { a: ok[0], b: ok[1] }, E.makeRng('srv')); assert.ok(r.ok);
+  const mk = () => { const f = { by: 'X', type: 'gems', square: 4 }; R.moveFlash(null, 'X', null, null, after, f); return f; }, f = mk(), whole = mk();
+  V.begin(f, 1); assert.ok(f.lead <= -100 && f.lead >= -R.GEMS.pop, String(f.lead)); assert.equal(R.flashMs(whole) - R.flashMs(f), R.GEMS.swap - f.lead);
+  const add = fl => { const out = []; V.sounds(fl, (nm, ms) => out.push([nm, ms])); return out; };
+  assert.equal(add(whole).length - add(f).length, 2); assert.ok(!add(f).some(x => x[0] === 'gsSwap') && add(f).every(x => x[1] >= 0));
+  const html = V.screen(4, f, null, after, false, true, f, true, false, null, false, 'X');
+  assert.equal(count(html, /<div class="gsl[ "]/g), after.last.steps.length + 1, 'no layer for a slide already made'); assert.ok(!/undefined|NaN/.test(html));
+  V.begin(whole, 1); assert.equal(whole.lead, undefined, 'another\'s move, or the same one shown again, plays whole');
+  // refused: the two gems go back, and the board can be played again
+  heard.length = 0; tap(ok[0]); Rm.setMoveWait(null); tap(ok[0]); tap(ok[1]); V.refused();
+  assert.equal(count(shown(), /class="gsc unslide"/g), 2); mock.timers.tick(R.GEMS.swap + 40); assert.equal(count(shown(), /unslide|class="gsc slide/g), 0); assert.ok(shown().includes('gsgrid live'));
   answer({ ok: true }); await Promise.resolve(); await Promise.resolve();
   Rm.setMoveWait(null); state.online = null;
 });

@@ -671,6 +671,14 @@
           "covers": [
             "paintmix-mixes-per-turn"
           ]
+        },
+        {
+          "id": "your-gem-swap-feel",
+          "title": "Gem Swap's swaps",
+          "steps": "On your iPhone, play a few turns of Gem Swap from its Test play, then in an online game. Judge whether the gem sticks to your finger, whether the swap feels instant, and whether anything still stutters, especially on a long combo.",
+          "covers": [
+            "gem-swap-smooth"
+          ]
         }
       ]
     }
@@ -3562,6 +3570,19 @@
             "Make three or more of the same number touch: they slide into one tile that is one higher, you get a point per tile, and new tiles drop in from the top.",
             "After your 3 taps the turn passes. First to 50 points wins the square.",
             "On the game's admin page, change Points to win and Taps per turn, Save, Test play again: the new numbers apply."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "gem-swap-smooth",
+          "title": "Gem Swap: swaps follow your finger and start at once",
+          "steps": [
+            "Admin page, All games, Gem Swap, Test play. Drag a gem slowly: it moves with your finger and its neighbor moves the other way.",
+            "Let go early: both gems slide back and nothing is played.",
+            "Drag farther, or flick: the swap finishes from where your finger had it, with no pause, and the line bursts right after.",
+            "Tap a gem, then the one next to it: the swap starts on the second tap.",
+            "Try a swap that makes no line: the gems lean and go back.",
+            "Play it in a daily game against a friend: your swap and its burst start without waiting for the server."
           ],
           "who": "you"
         }
