@@ -669,7 +669,8 @@
           "title": "Paint Mix: change your mix or finish",
           "steps": "On staging's admin page, Paint Mix, Rules, set Mixes per turn to 2 and Test play it. Judge whether the choice between changing your mix and finishing feels good, and whether 12 points is right.",
           "covers": [
-            "paintmix-change-or-finish"
+            "paintmix-change-or-finish",
+            "paintmix-try-again-finalize"
           ]
         },
         {
@@ -4505,6 +4506,18 @@
             "Tap Finish to keep it, or add paint, tap paint in the bowl to take it out, and tap Mix! again for the same color.",
             "Only the last mix counts. A 100% match finishes by itself. The computer gets the same chance.",
             "Set it back to 1: the game plays as before."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "paintmix-try-again-finalize",
+          "title": "Paint Mix: after a mix, just the percent, the points and two buttons",
+          "steps": [
+            "Admin page, All games, Paint Mix, Rules: set Mixes per turn to 2, then Test play.",
+            "Mix once: you see the percent in big type with its points beside it, and the scoring chip it earns lit under it (no chip lit and 0 pts when it earns nothing). No sentences.",
+            "Two buttons: Try again and Finalize. Finalize keeps the mix. Try again brings the bowl back with your paints; Keep N% there keeps the mix you made, Mix! mixes the changed bowl.",
+            "A 100% match gives no choice: the points land right away.",
+            "The computer's turn shows the same result with nothing to tap. With Mixes per turn at 1 a mix scores at once, shown the same way."
           ],
           "who": "you"
         }

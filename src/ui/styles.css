@@ -8469,7 +8469,7 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .g-hilo .hist.hwarn { align-content: center; font-weight: 700; color: var(--ink); }
 
 /* [paintmix] Paint Mix: tallies, the table (an SVG: the target's chip, the bowl), the result line, the bands' key, the five
-   pots, Undo / Clear / Mix. Times from the rules' PMT (set on .g-pm by the view while a mix plays): --tm the swirl's
+   pots, Undo / Clear / Mix (a mix that can be changed: Try again / Finalize). Times from the rules' PMT (set on .g-pm by the view while a mix plays): --tm the swirl's
    start, --tw its length, --tc the color (the slide's start), --tl the slide, --ts the bowl alongside. Red and yellow are
    paints here: no state wears a player's color (ink outlines, the players' tokens). */
 .g-pm { width: min(var(--gw), 440px); height: min(var(--gh), 580px); display: flex; flex-direction: column; gap: 8px; }
@@ -8498,11 +8498,23 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .pmline b { font-weight: 400; } .pmline .cnt { display: inline-block; min-width: 1.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .pmline.ok .pmtail { color: var(--green); } .pmline.no .pmtail { color: var(--muted); }
 .pmline.note { font: 700 16px/28px var(--font-text); letter-spacing: 0; } .pmline.note b { font-weight: 700; }
-.pmlegend { height: 24px; display: flex; justify-content: center; align-items: center; gap: 6px; }
-.pmk { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 clamp(12px, 3.6vw, 14px)/18px var(--font-text); }
-.pmk b { font-weight: 700; } .pmk.hit { background: var(--ink); color: #fff; }
-.pmk.hit.late { animation: pmhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
-@keyframes pmhit { from { background: #fff; color: var(--ink); transform: scale(1); } 60% { transform: scale(1.14); } to { transform: scale(1); } }
+/* Paint Mix's result: the percent, big, and its points on a pill (green once they count, white while the mix can still
+   be changed, grey for none); under it the scoring chips, the one earned lit and bigger, the rest set back. */
+.g-pm .pmline { height: 38px; line-height: 38px; } .g-pm .pmline.note { line-height: 38px; }
+.g-pm .pmline.res { display: flex; align-items: center; justify-content: center; gap: 10px; overflow: visible; font-size: 34px; }
+.g-pm .pmpct { padding: 0 .08em; } .g-pm .pmtail { display: inline-flex; align-items: center; gap: 8px; }
+.pmpts { display: inline-block; box-sizing: border-box; height: 30px; padding: 1px 11px 0; border: 2.5px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 400 21px/25px var(--font-display); letter-spacing: .03em; }
+.pmpts.ok { background: var(--green); color: #fff; box-shadow: 0 2px 0 var(--ink); } .pmpts.no { border-color: var(--muted); border-style: dashed; background: none; color: var(--muted); }
+.pmans { font: 700 16px/30px var(--font-text); font-style: normal; letter-spacing: 0; color: var(--ink); }
+.pmlegend { height: 34px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.pmk { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 3px 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; font: 700 14px/18px var(--font-text); }
+.pmk b { font-weight: 700; } .pmk i { box-sizing: border-box; min-width: 20px; height: 20px; padding: 1px 5px 0; border-radius: 999px; background: var(--ink); color: #fff; font: 400 15px/19px var(--font-display); font-style: normal; text-align: center; }
+.pmk.off { opacity: .4; } .pmk.offlate { animation: pmoff .25s var(--t, 0ms) ease-out both; }
+@keyframes pmoff { from { opacity: 1; } }
+.pmk.hit { background: var(--ink); color: #fff; transform: scale(1.22); box-shadow: 0 2px 0 var(--ink); } .pmk.hit i { background: var(--green); }
+.pmk.hit.late { animation: pmhit .3s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; } .pmk.hit.late i { animation: pmhiti .3s var(--t, 0ms) both; }
+@keyframes pmhit { from { background: #fff; color: var(--ink); transform: scale(1); box-shadow: none; } 60% { transform: scale(1.36); } }
+@keyframes pmhiti { from { background: var(--ink); } }
 .pmpots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .pmpot { position: relative; height: clamp(54px, 11dvh, 80px); margin: 0; padding: 4px 0 2px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fffaf0; box-shadow: 0 4px 0 var(--ink); cursor: pointer; touch-action: manipulation; display: grid; place-items: center; }
 .pmpot svg { height: 100%; max-width: 100%; display: block; overflow: visible; }
@@ -8511,7 +8523,7 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .pmtin { fill: #d9d4c7; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .pmlab { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .pmtop { stroke: var(--ink); stroke-width: 2.2; } .pmdrip { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .pmsh { fill: none; }
 .pmn { position: absolute; right: -5px; top: -7px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 2px 4px 0; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font: 400 15px/16px var(--font-display); font-style: normal; text-align: center; visibility: hidden; } .pmn.on { visibility: visible; }
 .g-pm .cbtns .big { height: 50px; font-size: 19px; } .g-pm .cbtns .big:disabled { opacity: .45; }
-.pmgo { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: #fff; white-space: nowrap; } .pmgo .ntok { --tk: 24px; box-shadow: 0 0 0 2px #fff; }
+.pmgo { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: #fff; white-space: nowrap; } .pmkeep { background: var(--ink); color: #fff; white-space: nowrap; } .g-pm .cbtns.three .pmkeep { font-size: 17px; padding-left: 2px; padding-right: 2px; } .pmgo .ntok { --tk: 24px; box-shadow: 0 0 0 2px #fff; }
 .tpmw.col .tpic { width: 52cqw; } svg.tpm { width: 100%; display: block; } .tpmp { fill: color-mix(in srgb, var(--wood) 45%, #fbf8ef); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .tpmt { stroke: var(--ink); stroke-width: 2.5; } .tpmd { stroke: var(--ink); stroke-width: 1.6; }
 /* [palette] Palette Duel: each player's guesses in a list under their tally (`.palls` > `.pall`: it scrolls inside itself and
    stands at its newest row: a column-reverse box holds its scroll at the foot), then Paint Mix's table, pots and buttons
