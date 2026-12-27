@@ -663,6 +663,14 @@
           "covers": [
             "pool-angle-then-power"
           ]
+        },
+        {
+          "id": "your-paintmix-mixes",
+          "title": "Paint Mix with two mixes per turn",
+          "steps": "On staging's admin page, Paint Mix, Rules, set Mixes per turn to 2 and Test play it. Judge whether two mixes feels better than one and whether 12 points is still right.",
+          "covers": [
+            "paintmix-mixes-per-turn"
+          ]
         }
       ]
     }
@@ -4448,6 +4456,17 @@
             "Tap Lock the … nobody wears, or use the switches.",
             "In the game, your profile, Your look: locked pieces have a padlock and a progress bar. Tap one: it says the challenge and how far along you are, and doesn't go on.",
             "A piece you already wear, or whose challenge you have done, isn't locked."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "paintmix-mixes-per-turn",
+          "title": "Paint Mix: a second mix per turn (admin setting)",
+          "steps": [
+            "Admin page, All games, Paint Mix, Rules: set Mixes per turn to 2, then Test play.",
+            "Mix once: your points count, a new color comes up and the line says 1 mix left this turn.",
+            "Mix again: those points add on, then it's the computer's turn, and it mixes twice too.",
+            "Set it back to 1: the game plays as before."
           ],
           "who": "you"
         }

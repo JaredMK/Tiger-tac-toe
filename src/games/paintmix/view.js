@@ -9,17 +9,19 @@
 // player's color: the mover is marked by their token (on the chip, on Mix) and by ink outlines.
 // The miniature: a painter's palette with the next color to match as its big blob and a tiny dot for each paint there is
 // to mix (this phone's player's color, else the player on the move's; a finished square its last one), over the points as bars.
-import { PM_KEYS, PM_PAINT, PMT, paintCfg, paintMix, paintSum, paintTarget, paintTimes, paintWaits } from './rules.js';
+import { PM_KEYS, PM_PAINT, PMT, paintCfg, paintLeft, paintMix, paintSum, paintTarget, paintTimes, paintWaits } from './rules.js';
+import { movesPerTurn } from '../../core/tune.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { haptic } from '../../net/platform.js';
 import { blocked, mySide } from '../../net/room.js';
-import { N, mv, state } from '../../ui/app.js';
+import { N, isYou, mv, state } from '../../ui/app.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
 import { markSvgG, thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally, tok } from '../../ui/tok.js';
 
 export const ownLine = true;
+export const hold = f => (f.kind === 'again' ? 0 : null);         // (several mixes per turn: on to the next color once a mix has been read, PMT.hold)
 export const replay = { synth: () => [] };                         // the mix plays from the move: its squirts go in, then the swirl (never the filling, the undoing)
 export const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 const BOWL = { x: 147, y: 62, rim: 47, r: 39, slide: -24 };       // the bowl on the table; how far it slides to the chip
@@ -81,13 +83,15 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const art = paintTable({ seq, l, s, target, mixed, squirts: c.squirts, preview: c.preview, by });
   // the words: the match counting up as the bowl comes alongside, then the points
   const W = p => `<b>${N(p)}</b>`, ansWords = { passed: ' · takes it!', held: ' · not enough', tie: ' · dead level!' };
+  const k = paintLeft(mini, turn);                                 // the mixes left in this turn (Mixes per turn)
   let line = '<p class="pmline"></p>';
   if (l) {
     const pct = s ? `<b class="cnt" data-from="0" data-delay="${Math.round(T.side)}" data-ms="${PMT.count}">${l.pct}</b>` : `<b>${l.pct}</b>`;
     const tail = `${l.pts ? ` · +${l.pts}` : ' · no points'}${l.ans ? ansWords[l.ans] : ''}`;
     line = `<p ${s ? lateAt('pmline ' + (l.pts ? 'ok' : 'no'), T.side) : `class="pmline ${l.pts ? 'ok' : 'no'}"`} role="status">${pct}% match<span ${s ? lateAt('pmtail', T.say) : 'class="pmtail"'}>${tail}</span></p>`;
   } else if (waits) line = `<p class="pmline note">${W(turn)} was not answered</p>`;
-  else if (!view && mini.final) line = `<p class="pmline note">${W(mini.final.by)} is there: one mix to answer</p>`;
+  else if (!view && mini.final) line = `<p class="pmline note">${W(mini.final.by)} is there: ${k > 1 ? `${k} mixes` : 'one mix'} to answer</p>`;
+  else if (!view && movesPerTurn(mini) > 1) line = `<p class="pmline note">${k} mix${k === 1 ? '' : 'es'} left this turn</p>`;
   const best = c.perfect > c.bands[0][1], hitBand = !l || !l.pts ? -1 : l.perf && best ? 0 : l.band + (best ? 1 : 0);   // (the chips: a perfect match first, where it scores more)
   const key = [...(best ? [[100, c.perfect]] : []), ...c.bands].map((bd, i) => (bd[1] > 0 ? `<span ${i === hitBand ? (s ? lateAt('pmk', T.say, 'hit late') : 'class="pmk hit"') : 'class="pmk"'}><b>${bd[0]}%${bd[0] < 100 ? '+' : ''}</b> = ${bd[1]}</span>` : '')).join('');
   const m = counts(dr ? dr.seq : []), can = mine && !waits && n < c.squirts;
@@ -98,6 +102,8 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const vars = T ? `--tm:${T.mixAt}ms;--tw:${PMT.swirl}ms;--tc:${T.col}ms;--tl:${PMT.slide}ms;--ts:${T.side}ms` : '';
   return `<div class="g-pm" style="${vars}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="pmbox">${art}</div>${line}<div class="pmlegend" aria-label="Scoring: how near a match scores">${key}</div>${pots}${btns}</div>`;
 }
+// The line under the game's name while a turn of several mixes goes on (ui/mini.js heldSub; the line under the table counts them).
+export function heldSub(mini, turn, f, a) { return f ? '' : isYou(turn) ? `<b class="${turn}">Your</b> turn` : `<b class="${turn}">${N(turn)}</b>'s turn`; }
 // The miniature: the bowl with the last mix in it (three dollops before any), over each player's points as a bar.
 const DOTS = [[11, 29], [18, 17.5], [30, 11], [43, 11], [54.5, 17]];   // the five paints along the palette's edge, in PM_KEYS' order
 export function miniature(mini, final) {
