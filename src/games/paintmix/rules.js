@@ -14,9 +14,9 @@
 // and that last mix's match) does not take the square yet: the other player has one mix to answer. Reaching the target
 // too, the one with more points takes it ('passed' or 'held'); level on points, the nearer of the two last mixes; level
 // on both, a draw (the square resets). An answer never made (the leader moves there again first) leaves it the leader's.
-// Mixes per turn (`moves`, 1 by default, the admin's): a turn holds that many (`go` whose turn is under way, `left` its
-// mixes left), each with a target of its own and its points added. Equal turns are then whole turns (`turns` begun): the
-// leader plays theirs out, and the other player's whole turn is the answer (won at once if it passes the leader).
+// Mixes per turn (`moves`, 1 by default, the admin's): with 2 or more a turn is still ONE color, mixed up to that many
+// times: a mix that isn't perfect stays open (`go` whose, `left` mixes still in hand, `last.open`: nothing scored yet) and
+// the player changes it and mixes again, or finishes ('done'). The last mix made is the one that counts, better or worse.
 // Nothing is hidden and nothing drawn by chance: the server works the same mix out from the same recipe.
 import { makeRng, needRng, randInt } from '../../core/random.js';
 import { movesPerTurn, tune } from '../../core/tune.js';
@@ -26,15 +26,15 @@ export const PM_KEYS = ['r', 'y', 'b', 'k', 'w'];
 export const PM_PAINT = { r: { name: 'Red', c: [226, 40, 70], s: 10 }, y: { name: 'Yellow', c: [252, 214, 28], s: 16 }, b: { name: 'Blue', c: [44, 84, 208], s: 10 }, k: { name: 'Black', c: [46, 42, 44], s: 6 }, w: { name: 'White', c: [250, 248, 242], s: 25 } };
 const ksOf = v => { const R = Math.max(5, v) / 255; return (1 - R) * (1 - R) / (2 * R); };
 const KS = {}; for (const k of PM_KEYS) KS[k] = PM_PAINT[k].c.map(ksOf);
-// ms: a squirt going in (each), the pause before the swirl, the swirl, the bowl's slide to the target, the match counting up, the result's hold.
-export const PMT = { drop: 95, pre: 160, swirl: 760, slide: 380, count: 520, hold: 800 };
+// ms: a squirt going in (each), the pause before the swirl, the swirl, the bowl's slide to the target, the match counting up, the result's hold. done: the beat before a finished mix's points land.
+export const PMT = { drop: 95, done: 260, pre: 160, swirl: 760, slide: 380, count: 520, hold: 800 };
 export const PM = { per: 3, far: 34, tries: 40, max: 8 };     // distance units a point of match; how far apart the two players' targets must be (match points); tries at it; the most squirts a bowl holds
 
 export function paintCfg(mini) {
   const t = tune(mini), bands = [[t.band1, t.pts1], [t.band2, t.pts2], [t.band3, t.pts3]].sort((x, y) => y[0] - x[0]);
   return { target: t.target, even: t.even !== 'off', squirts: Math.max(3, Math.min(PM.max, t.squirts)), bands, perfect: Math.max(t.ptsPerfect, bands[0][1]), diff: t.diff, preview: t.preview === 'on', see: { easy: t.aiSeeEasy, normal: t.aiSee, hard: t.aiSeeHard } };
 }
-export function create(type, rng) { return { type, seed: randInt(needRng(rng), 1e9), score: { X: 0, O: 0 }, raw: { X: 0, O: 0 }, n: { X: 0, O: 0 }, turns: { X: 0, O: 0 }, go: null, left: 0, final: null, last: null }; }
+export function create(type, rng) { return { type, seed: randInt(needRng(rng), 1e9), score: { X: 0, O: 0 }, raw: { X: 0, O: 0 }, n: { X: 0, O: 0 }, go: null, left: 0, final: null, last: null }; }
 // A recipe as its five whole counts, or null (not a recipe: a count missing, negative or not whole, none at all, more than `max`).
 export function paintRecipe(m, max) {
   if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
@@ -93,54 +93,49 @@ export function paintAll(max) {
 const other = p => (p === 'X' ? 'O' : 'X');
 // A player waiting on the other's answer has nothing to mix: their next move there takes the square ('claim').
 export const paintWaits = (mini, p) => !!(mini.final && mini.final.by === p);
-// The mixes p has left: what remains of a turn under way (`go`, `left`), else a whole turn's (the Mixes per turn setting).
+// p has a mix open: their color mixed once or more, still to be changed or finished (Mixes per turn).
+export const paintOpen = (mini, p) => !!(mini.go === p && mini.last && mini.last.by === p && mini.last.open);
+// The mixes p has left on this color: what remains of a turn under way, else a whole turn's (the Mixes per turn setting).
 export const paintLeft = (mini, p) => (mini.go === p ? Math.max(1, mini.left || 1) : movesPerTurn(mini));
 export function apply(mini, p, m, rng, idx) {
-  const c = paintCfg(mini), o = other(p), begun = mini.go === p;
-  if (m === 'end') {                                              // a turn run out part way (timeoutClose): it ends with the mixes made
-    if (!begun) return { ok: false, reason: 'noturn' };
-    mini.go = null; mini.left = 0;
-    return settle(mini, p, c) || { ok: true, outcome: 'continue', note: 'end' };
+  const c = paintCfg(mini);
+  if (m === 'done') {                                             // finished: the open mix counts as it is
+    if (!paintOpen(mini, p)) return { ok: false, reason: 'noturn' };
+    const { open, ...last } = mini.last;
+    mini.last = Object.assign(last, { done: true });
+    return score(mini, p, c);
   }
   if (paintWaits(mini, p)) { mini.last = null; return { ok: true, outcome: 'win', note: 'unanswered' }; }   // (the answer was never made: the square is the leader's)
   const rec = paintRecipe(m, c.squirts);
   if (!rec) return { ok: false, reason: 'bad' };
-  const t = paintTarget(mini, p), mix = paintMix(rec), s = paintScore(c, mix, t.c), from = mini.score[p], f = mini.final;
-  mini.raw[p] += s.pts; mini.score[p] = Math.min(c.target, mini.raw[p]);
-  mini.last = { by: p, n: mini.n[p], m: rec, c: mix, t: t.c, pct: s.pct, pts: s.pts, band: s.band, ...(s.perf ? { perf: true } : null), from, to: mini.score[p] };
-  const left = paintLeft(mini, p) - 1;
-  mini.turns = turnsOf(mini); if (!begun) mini.turns[p]++;
+  const t = paintTarget(mini, p), mix = paintMix(rec), s = paintScore(c, mix, t.c), from = mini.score[p], left = paintLeft(mini, p) - 1;
+  mini.last = { by: p, n: mini.n[p], m: rec, c: mix, t: t.c, pct: s.pct, pts: s.pts, band: s.band, ...(s.perf ? { perf: true } : null), from, to: from };
+  if (left > 0 && !s.perf) { mini.go = p; mini.left = left; mini.last.open = true; return { ok: true, outcome: 'continue', note: 'open', again: true }; }
+  return score(mini, p, c);
+}
+// The turn's mix (`last`) counts: its points go on, and the square is won, waits for an answer or plays on.
+function score(mini, p, c) {
+  const o = other(p), s = mini.last, f = mini.final;
+  mini.go = null; mini.left = 0;
+  mini.raw[p] += s.pts; mini.score[p] = Math.min(c.target, mini.raw[p]); s.to = mini.score[p];
   mini.n[p]++;
-  mini.go = left > 0 ? p : null; mini.left = left;
-  const won = f ? mini.raw[p] >= c.target && mini.raw[p] > f.raw : mini.raw[p] >= c.target && !(c.even && mini.turns[p] > mini.turns[o]);
-  if (won) { mini.go = null; mini.left = 0; if (f) mini.last.ans = 'passed'; return { ok: true, outcome: 'win', note: f ? 'passed' : 'won' }; }   // (nothing left to answer, or the answer is already past the leader: at once, mixes left or not)
-  const note = s.pts ? 'mixed' : 'off';
-  if (left > 0) return { ok: true, outcome: 'continue', note, again: true };
-  return settle(mini, p, c) || { ok: true, outcome: 'continue', note };
-}
-// p's turn over without the square won in it (`last` is its last mix): an answer level on points goes to the nearer last
-// mix, level on both a draw, else it fell short; the target reached with a turn more made waits for the other player's
-// whole turn (`final`). null: play goes on.
-function settle(mini, p, c) {
-  const f = mini.final, l = mini.last, there = mini.raw[p] >= c.target;
-  if (f) {
-    const d = there ? (mini.raw[p] - f.raw) || (l.pct - f.pct) : -1;
-    l.ans = d > 0 ? 'passed' : d < 0 ? 'held' : 'tie';
-    return d > 0 ? { ok: true, outcome: 'win', note: 'passed' } : d < 0 ? { ok: true, outcome: 'win', winner: f.by, note: 'held' } : { ok: true, outcome: 'draw', note: 'tie' };
+  const there = mini.raw[p] >= c.target;
+  if (f && f.by === o) {                                           // the answer: there too with more points takes it; level on points, the nearer last mix; level on both, a draw
+    const d = there ? (mini.raw[p] - f.raw) || (s.pct - f.pct) : -1;
+    s.ans = d > 0 ? 'passed' : d < 0 ? 'held' : 'tie';
+    return d > 0 ? { ok: true, outcome: 'win', note: 'passed' } : d < 0 ? { ok: true, outcome: 'win', winner: o, note: 'held' } : { ok: true, outcome: 'draw', note: 'tie' };
   }
-  if (!there) return null;
-  mini.final = { by: p, raw: mini.raw[p], pct: l.pct }; l.reached = true;
-  return { ok: true, outcome: 'continue', note: 'reached' };
+  if (!there) return { ok: true, outcome: 'continue', note: s.pts ? 'mixed' : 'off' };
+  if (c.even && mini.n[p] > mini.n[o]) { mini.final = { by: p, raw: mini.raw[p], pct: s.pct }; s.reached = true; return { ok: true, outcome: 'continue', note: 'reached' }; }
+  return { ok: true, outcome: 'win', note: 'won' };
 }
-// The turns each player has begun (a square dealt before the setting: one mix a turn, so its mixes).
-const turnsOf = mini => Object.assign({ X: 0, O: 0 }, mini.turns || mini.n);
-// A turn out of time: one part way through (mixes still to make) ends there, its points kept; else nothing (a bowl being filled is this phone's alone).
-export function timeoutClose(mini, p) { return mini.go === p ? 'end' : null; }
+// A turn out of time: an open mix counts as it is; else nothing (a bowl being filled is this phone's alone).
+export function timeoutClose(mini, p) { return paintOpen(mini, p) ? 'done' : null; }
 export function publicView(mini) {
-  return { type: 'paintmix', seed: mini.seed, score: { X: mini.score.X, O: mini.score.O }, raw: { X: mini.raw.X, O: mini.raw.O }, n: { X: mini.n.X, O: mini.n.O }, turns: turnsOf(mini), go: mini.go || null, left: mini.left || 0, final: mini.final ? Object.assign({}, mini.final) : null, last: mini.last ? JSON.parse(JSON.stringify(mini.last)) : null };
+  return { type: 'paintmix', seed: mini.seed, score: { X: mini.score.X, O: mini.score.O }, raw: { X: mini.raw.X, O: mini.raw.O }, n: { X: mini.n.X, O: mini.n.O }, go: mini.go || null, left: mini.left || 0, final: mini.final ? Object.assign({}, mini.final) : null, last: mini.last ? JSON.parse(JSON.stringify(mini.last)) : null };
 }
-export function randomMove(mini, p, rng, from, empties) { if (paintWaits(mini, p)) return 'claim'; const all = paintAll(paintCfg(mini).squirts); return Object.assign({}, all[randInt(needRng(rng), all.length)]); }
-export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.pm = m !== 'end' && mini.last ? JSON.parse(JSON.stringify(mini.last)) : null; }
-// The move's moments (ms): the last squirt in and the swirl begun, the swirl done (the color), the bowl beside the target, the figures in.
-export function paintTimes(l) { const mixAt = paintSum(l.m) * PMT.drop + PMT.pre, col = mixAt + PMT.swirl, side = col + PMT.slide; return { mixAt, col, side, say: side + PMT.count }; }
+export function randomMove(mini, p, rng, from, empties) { if (paintOpen(mini, p)) return 'done'; if (paintWaits(mini, p)) return 'claim'; const all = paintAll(paintCfg(mini).squirts); return Object.assign({}, all[randInt(needRng(rng), all.length)]); }
+export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.pm = mini.last ? JSON.parse(JSON.stringify(mini.last)) : null; }
+// The move's moments (ms; an open mix finished as it is has only its points to land): the last squirt in and the swirl begun, the swirl done (the color), the bowl beside the target, the figures in.
+export function paintTimes(l) { if (l.done) return { mixAt: 0, col: 0, side: 0, say: PMT.done }; const mixAt = paintSum(l.m) * PMT.drop + PMT.pre, col = mixAt + PMT.swirl, side = col + PMT.slide; return { mixAt, col, side, say: side + PMT.count }; }
 export function flashMs(f, winLen, won) { return (f && f.pm ? paintTimes(f.pm).say : PMT.swirl + PMT.slide + PMT.count) + PMT.hold + (won ? 500 : 0); }

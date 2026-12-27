@@ -127,48 +127,42 @@ test('paintmix: a perfect 100% match scores 5, a 99% one its band\'s 3; first to
   } finally { E.setTune('paintmix', null); }
 });
 
-// Runs a scripted square on the first seed whose targets have a recipe for every score it asks for (a few have none worth 3 short of the perfect one).
-function onSeed(name, play) { for (let k = 0; ; k++) try { return play(name + k); } catch (e) { if (k > 60 || !/^a recipe worth/.test(e.message)) throw e; } }
-
-test('paintmix: Mixes per turn (1 by default): a turn holds that many, each with its own color and its points added; out of time part way keeps them', () => {
+test('paintmix: Mixes per turn (1 by default): one color; a mix stays open to be changed or finished, and only the last one counts, better or worse', () => {
   const one = E.newMini('paintmix', E.makeRng('one')); assert.equal(R.paintLeft(one, 'X'), 1);
+  assert.equal(E.applyMove(one, 'X', 'done', E.makeRng('x')).ok, false, 'nothing to finish');
+  assert.ok(!E.applyMove(one, 'X', recipeFor(one, 'X', 1), E.makeRng('x')).again); assert.equal(one.score.X, 1);
   E.setTune('paintmix', { moves: 2 });
   try {
-    onSeed('two', seed => {
-    const m = E.newMini('paintmix', E.makeRng(seed)), go = (p, pts) => { const r = E.applyMove(m, p, recipeFor(m, p, pts), E.makeRng('x')); assert.ok(r.ok); return r; };
+    const m = E.newMini('paintmix', E.makeRng('two')), go = (p, mv) => { const r = E.applyMove(m, p, typeof mv === 'number' ? recipeFor(m, p, mv) : mv, E.makeRng('x')); assert.ok(r.ok, r.reason); return r; };
     const t0 = R.paintTarget(m, 'X').c;
-    let r = go('X', 3); assert.deepEqual([r.outcome, r.again, m.go, m.left, m.score.X], ['continue', true, 'X', 1, 3]);
-    assert.notDeepEqual(R.paintTarget(m, 'X').c, t0, 'the second mix has a color of its own');
-    assert.equal(R.paintLeft(E.publicMini(m), 'X'), 1, 'the mixes left are on the public record');
-    r = go('X', 2); assert.deepEqual([!!r.again, m.go, m.score.X, m.turns.X, m.n.X], [false, null, 5, 1, 2]);
-    assert.equal(R.timeoutClose(m, 'O'), null, 'nothing mixed yet: a missed turn');
-    assert.equal(E.applyMove(m, 'O', 'end', E.makeRng('x')).ok, false);
-    go('O', 3); assert.equal(R.timeoutClose(m, 'O'), 'end');
-    r = E.applyMove(m, 'O', 'end', E.makeRng('x')); assert.deepEqual([r.outcome, r.note, !!r.again, m.go, m.score.O], ['continue', 'end', false, null, 3]);
-    const f = {}; R.moveFlash('end', 'O', null, null, m, f); assert.equal(f.pm, null, 'the last mix never plays again');
-    // the leader plays the turn out, then the other player has a whole turn to answer
-    go('X', 5); r = go('X', 2); assert.deepEqual([r.note, m.raw.X, m.final.raw], ['reached', 12, 12]);
-    r = go('O', 5); assert.deepEqual([r.outcome, r.again], ['continue', true], 'short with a mix left: still answering');
-    r = go('O', 3); assert.deepEqual([r.outcome, r.winner, m.last.ans], ['win', 'X', 'held']);
-    });
+    let r = go('X', 1); assert.deepEqual([r.outcome, r.note, r.again, m.go, m.left, m.score.X, m.last.pts, m.last.open], ['continue', 'open', true, 'X', 1, 0, 1, true], 'shown, not scored');
+    assert.deepEqual(R.paintTarget(m, 'X').c, t0, 'the same color to match');
+    assert.ok(R.paintOpen(E.publicMini(m), 'X') && !R.paintOpen(m, 'O'), 'open on the public record');
+    r = go('X', 2); assert.deepEqual([!!r.again, m.go, m.score.X, m.n.X, m.last.open], [false, null, 2, 1, undefined], 'the second mix alone counts');
+    assert.notDeepEqual(R.paintTarget(m, 'X').c, t0, 'the next turn: a new color');
+    go('O', 2); r = go('O', 'done'); assert.deepEqual([r.outcome, !!r.again, m.go, m.score.O, m.n.O, m.last.done, m.last.from, m.last.to], ['continue', false, null, 2, 1, true, 0, 2], 'finished as it was');
+    const f = { }; R.moveFlash('done', 'O', null, null, m, f); assert.ok(R.flashMs(f) < 1300, 'the mix never plays again: its points land');
+    go('X', 2); go('X', 0); assert.equal(m.score.X, 2, 'a worse second mix counts too');
+    r = go('O', 5); assert.deepEqual([!!r.again, m.score.O], [false, 7], 'a perfect match has nothing to improve: the turn ends');
+    go('X', 1); assert.deepEqual([R.timeoutClose(m, 'X'), R.timeoutClose(m, 'O')], ['done', null], 'out of time: the open mix counts');
   } finally { E.setTune('paintmix', null); }
 });
 
-test('paintmix: Mixes per turn: an answer past the leader wins at once, a level one goes to the nearer last mix; out of time answering falls short; a lone player wins; a square from before plays on', () => {
-  E.setTune('paintmix', { moves: 2, target: 6 });
+test('paintmix: Mixes per turn: equal turns, the answer a whole turn; a square dealt before the setting plays on; the computer never swaps for a mix it sees is worse', () => {
+  E.setTune('paintmix', { moves: 2, target: 5 });
   try {
-    onSeed('ans', seed => {
-    const lead = () => { const m = E.newMini('paintmix', E.makeRng(seed)); for (const pts of [3, 3]) assert.ok(E.applyMove(m, 'X', recipeFor(m, 'X', pts), E.makeRng('x')).ok); assert.equal(m.final.raw, 6); return m; };
-    const go = (m, p, pts) => E.applyMove(m, p, recipeFor(m, p, pts), E.makeRng('x'));
-    let m = lead(); go(m, 'O', 5); let r = go(m, 'O', 2); assert.deepEqual([r.outcome, r.note, r.winner], ['win', 'passed', undefined]);
-    m = lead(); go(m, 'O', 5); r = go(m, 'O', 1); assert.deepEqual([r.outcome, r.winner], ['win', 'X'], 'level on points: X\'s last mix was nearer');
-    m = lead(); go(m, 'O', 5); r = E.applyMove(m, 'O', 'end', E.makeRng('x')); assert.deepEqual([r.outcome, r.winner, r.note], ['win', 'X', 'held']);
-    m = lead(); r = E.applyMove(m, 'X', 'claim', E.makeRng('x')); assert.deepEqual([r.outcome, r.note], ['win', 'unanswered']);
-    m = E.newMini('paintmix', E.makeRng('pass')); m.raw.O = m.score.O = 5; m.turns.X = 1; r = go(m, 'O', 5); assert.deepEqual([r.outcome, r.note, m.go], ['win', 'won', null], 'as many turns: at once, a mix still in hand');
-    });
+    const m = E.newMini('paintmix', E.makeRng('ans')), go = (p, mv) => E.applyMove(m, p, typeof mv === 'number' ? recipeFor(m, p, mv) : mv, E.makeRng('x'));
+    let r = go('X', 5); assert.deepEqual([r.note, m.final.raw], ['reached', 5]);
+    r = go('O', 2); assert.deepEqual([r.outcome, r.again], ['continue', true], 'short, but with a mix left');
+    r = go('O', 'done'); assert.deepEqual([r.outcome, r.winner, m.last.ans], ['win', 'X', 'held']);
+    for (const level of ['easy', 'normal', 'hard']) for (let k = 0; k < 40; k++) {
+      const q = E.newMini('paintmix', E.makeRng(level + k)), rng = E.makeRng('b' + k), best = () => E.localBest(E.publicMini(q), 'X', rng, {}, { level, until: null }).move;
+      if (!E.applyMove(q, 'X', best(), rng).again) continue;
+      const was = q.last.pct, b = best(); assert.ok(E.applyMove(q, 'X', b, rng).ok); assert.ok(b === 'done' || q.last.pct > was);
+    }
   } finally { E.setTune('paintmix', null); }
-  const old = E.newMini('paintmix', E.makeRng('old')); delete old.turns; delete old.go; delete old.left; old.n = { X: 3, O: 3 }; old.raw = { X: 11, O: 0 }; old.score = { X: 11, O: 0 };
-  const r = E.applyMove(old, 'X', recipeFor(old, 'X', 5), E.makeRng('x')); assert.deepEqual([r.note, old.turns, old.final.by], ['reached', { X: 4, O: 3 }, 'X']);
+  const old = E.newMini('paintmix', E.makeRng('old')); delete old.go; delete old.left; old.n = { X: 3, O: 3 }; old.raw = { X: 11, O: 0 }; old.score = { X: 11, O: 0 };
+  const r = E.applyMove(old, 'X', recipeFor(old, 'X', 5), E.makeRng('x')); assert.deepEqual([r.note, old.final.by], ['reached', 'X']);
 });
 
 test('paintmix: the record and the flash: nothing hidden, the whole mix on the move (the recipe, both colors, the match, the points)', () => {

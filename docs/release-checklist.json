@@ -666,10 +666,10 @@
         },
         {
           "id": "your-paintmix-mixes",
-          "title": "Paint Mix with two mixes per turn",
-          "steps": "On staging's admin page, Paint Mix, Rules, set Mixes per turn to 2 and Test play it. Judge whether two mixes feels better than one and whether 12 points is still right.",
+          "title": "Paint Mix: change your mix or finish",
+          "steps": "On staging's admin page, Paint Mix, Rules, set Mixes per turn to 2 and Test play it. Judge whether the choice between changing your mix and finishing feels good, and whether 12 points is right.",
           "covers": [
-            "paintmix-mixes-per-turn"
+            "paintmix-change-or-finish"
           ]
         },
         {
@@ -4487,6 +4487,23 @@
             "Admin page, All games, Paint Mix, Rules: set Mixes per turn to 2, then Test play.",
             "Mix once: your points count, a new color comes up and the line says 1 mix left this turn.",
             "Mix again: those points add on, then it's the computer's turn, and it mixes twice too.",
+            "Set it back to 1: the game plays as before."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-27",
+            "how": "Jared chose one color with a chance to change the mix instead: see paintmix-change-or-finish."
+          }
+        },
+        {
+          "id": "paintmix-change-or-finish",
+          "title": "Paint Mix: change your mix or finish (admin setting)",
+          "steps": [
+            "Admin page, All games, Paint Mix, Rules: set Mixes per turn to 2, then Test play.",
+            "Mix once: you see your match and what it's worth, and your color stays next to the target.",
+            "Tap Finish to keep it, or add paint, tap paint in the bowl to take it out, and tap Mix! again for the same color.",
+            "Only the last mix counts. A 100% match finishes by itself. The computer gets the same chance.",
             "Set it back to 1: the game plays as before."
           ],
           "who": "you"

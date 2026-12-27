@@ -17,9 +17,9 @@
 //     9.5 (9), 50.1%
 //   Easy v Easy: 8.6 turns (median 9), 48.7%; Hard v Hard: 5.9 (6), 51.1%
 //   Hard beats Normal about 74%, Normal Easy about 67% (Easy at 2%: 79%, a longer square sets the levels further apart)
-//   Mixes per turn (the admin's, 1 by default; 27 December 2026): 2 mixes, first to 12: 3.9 turns each (median 4), first
-//     mover 49.1%, draws 0.3%, so the 12 points stay right for 2; 16 points 5.1 (5); 20 points 6.4 (6; equal turns off:
-//     60.0%); 3 mixes, 20 points: 4.4 (4), 49.9%; 28: 6.1 (6). 2 mixes at 12: Hard beats Normal 76%, Normal Easy 67%
+//   Mixes per turn (the admin's, 1 by default; one color, the last mix counts; 27 December 2026): 2 mixes, first to 12:
+//     4.1 turns each (median 4), first mover 52.4%, draws 1.7%; 20 points 6.9 (7); 3 mixes: 12 points 3.4 (3), 50%, 7%
+//     draws; 20 points 5.5 (6). 2 mixes at 12: Hard beats Normal 74%, Normal Easy 69%
 //   Hard at 100% (every mix weighed: always the perfect one): both perfect, a draw every time (equal turns off: the
 //     first to mix takes every square), so Hard is left a fallible eye
 // A note on the targets: the pair for a round is drawn together until the two colors are well apart. When only the
@@ -40,7 +40,7 @@ test('paintmix: by setting and by level (reported)', () => {
   const T = (label, t, a = 'normal', b = 'normal', n = 3000) => console.log(line(label, duel('paintmix', a, b, n, t)));
   T('equal turns off', { even: 'off' });
   for (const target of [10, 14]) { T(`${target} points`, { target }); T(`${target} points, equal turns off`, { target, even: 'off' }); }
-  for (const [moves, target] of [[2, 12], [2, 16], [2, 20], [3, 20], [3, 28]]) T(`${moves} mixes per turn, ${target} points`, { moves, target });
+  for (const [moves, target] of [[2, 12], [2, 20], [3, 12], [3, 20]]) T(`${moves} mixes per turn, ${target} points`, { moves, target });
   for (const diff of [1, 3]) T(`difficulty ${diff}`, { diff });
   T('8 squirts', { squirts: 8 }); T('bands 95/90/80', { band2: 90, band3: 80 });
   for (const see of [5, 8]) T(`an eye of ${see}%, equal turns off`, { aiSee: see, even: 'off' });
