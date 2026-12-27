@@ -55,7 +55,7 @@ export const CLIP_TEXT = {
   hex: ['Tap a hex, then Confirm. Red joins left to right.', 'Complete your path across to win.'],
   'hibachi-chef': ['Tap a diner to throw them a shrimp.', 'They only catch it if their mouth opens.', 'Land enough catches first to win.'],
   hilo: ['Tap a number to guess the hidden one.', 'Higher or lower? Every guess narrows it for both of you.', 'Guess it first to win.'],
-  hippo: ['Tap to chomp the food right in front of your hippo.', 'Food with your mark stays eaten. Theirs makes you spit.', 'Eat all of yours first to win.'],
+  hippo: ['Tap to chomp the food right in front of your hippo.', 'Food with your mark stays eaten. Theirs makes you spit.', 'Eat enough of yours first to win.'],
   hive: ['Tap Go for your letters.', 'Make words that use the blue letter, then tap Enter.', 'Reach the points target first to win.'],
   tallorder: ['Tap Start. A block slides over the tower.', 'Tap to drop it. Line it up with the floor below.', 'Whatever hangs off falls away.', 'Keep going until you miss. Enough floors of your own wins.'],
   homer: ['Tap Play ball.', 'Tap anywhere to swing as the ball reaches the plate.', 'Too early or too late is a miss.', 'Hit enough home runs first to win.'],

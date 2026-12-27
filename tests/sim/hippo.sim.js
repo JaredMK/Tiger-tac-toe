@@ -19,6 +19,9 @@
 //   THE OTHER MARK COUNTING FOR THE OTHER PLAYER (`gift`, off by default) shortens a square a lot, both counts going up on
 //   every turn: on with the other defaults 2.2 turns each, first mover 62% (nothing put back: 1.6, 76%). 18 pieces and
 //   5 s rounds bring it back: 4.0 turns (median 4), 58%.
+//   PIECES TO WIN (`goal`, 27 December 2026; 0, the default: all in the pond) needs more of the other mark as the pond
+//   fills: 50 in the pond, 35 to win: 6 of the other mark 1.3 turns each (first mover 88%), 16: 2.1 (67%), 25: 6.4 (median
+//   5.5; 55%); 20 and 14 to win with 10: 2.4 (57%).
 //   Equal turns (a pond each): 5.6 turns, first mover 47%, 10.5% of squares drawn (reset): off by default.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -55,6 +58,7 @@ test('hippo gobble: other settings and levels (reported)', () => {
   console.log(line('bites count for the other player', duel('hippo', 'normal', 'normal', 1500, { gift: 'on' }, { cap: 400 })));
   console.log(line('the same, 18 pieces, a 5 s round', duel('hippo', 'normal', 'normal', 1500, { gift: 'on', balls: 18, secs: 5 }, { cap: 400 })));
   console.log(line('the same, nothing put back', duel('hippo', 'normal', 'normal', 1500, { gift: 'on', penalty: 0 }, { cap: 400 })));
+  for (const [balls, goal, hazards] of [[20, 12, 6], [20, 14, 10], [50, 35, 6], [50, 35, 16], [50, 35, 25]]) console.log(line(`${balls} in the pond, ${goal} to win, ${hazards} of the other mark`, duel('hippo', 'normal', 'normal', 600, { balls, goal, hazards }, { cap: 400 })));
   console.log(line('equal turns', duel('hippo', 'normal', 'normal', 1000, { even: 'on' }, { cap: 400 })));
 });
 test('hippo gobble: the levels: Hard beats Normal, Normal beats Easy (the first mover alternating)', () => {

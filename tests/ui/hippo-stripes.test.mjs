@@ -26,3 +26,8 @@ test('hippo: someone else\'s round opens on both counts as they were before it, 
   const f = { square: 0, hg: JSON.parse(JSON.stringify(mini.last)) }, html = screen(sq, f, false, mini, false, true, f, true, null, null, null, 'O');
   assert.equal(html.split('wpend').length - 1, 2); assert.match(html, /<b>3<\/b>[\s\S]*<b>4<\/b>/);
 });
+test('hippo: the tallies and the result line count to the food to win, not to all of it', () => {
+  E.setTune('hippo', { balls: 50, goal: 35 }); const mini = E.newMini('hippo', E.makeRng('hg')); E.setTune('hippo', null);
+  mini.ate = { X: 7, O: 0 }; const sq = { mini, owner: null }; state.squares[0] = sq; state.zoom = 0; state.turn = 'X';
+  assert.match(screen(sq, null, false, mini, false, true, null, false, null, null, null, 'X'), /7 of 35/);
+});

@@ -202,7 +202,7 @@ function scene(c, W, H, P, sim, frac, v, now) {
   }
   if (sim.end && v && v.endN != null && sim.end !== 'stop') {        // how it ended, over the pond
     const e = Math.min(1, (v.endAtMs != null ? now - v.endAtMs : 0) / 650);
-    burst(c, u, W / 2, 46 * u, REDUCED ? 0.4 : e * 0.74, sim.end === 'won' ? col : sim.end === 'gift' ? (q === 'O' ? P.O : P.X) : '#fff', P, sim.end === 'won' ? 'ALL GONE!' : sim.end === 'gift' ? 'OOPS!' : 'TIME!');
+    burst(c, u, W / 2, 46 * u, REDUCED ? 0.4 : e * 0.74, sim.end === 'won' ? col : sim.end === 'gift' ? (q === 'O' ? P.O : P.X) : '#fff', P, sim.end === 'won' ? sim.c.goal < sim.c.balls ? 'GOT THEM!' : 'ALL GONE!' : sim.end === 'gift' ? 'OOPS!' : 'TIME!');
   }
 }
 // Someone else's round, ready to play from its inputs.
@@ -233,8 +233,8 @@ function tallyTo(sim, done) {
     if (!el || el.hgk === k) continue;
     el.hgk = k;
     const i = el.querySelector('.wbar i'), u = el.querySelector('.wbar u'), b = el.querySelector('.npts b'), solid = done ? n : Math.min(base, n);
-    if (i) i.style.setProperty('--w1', share(solid, sim.c.balls));
-    if (u) { u.style.setProperty('--pl', share(solid, sim.c.balls)); u.style.setProperty('--pw', share(n - solid, sim.c.balls)); }
+    if (i) i.style.setProperty('--w1', share(solid, sim.c.goal));
+    if (u) { u.style.setProperty('--pl', share(solid, sim.c.goal)); u.style.setProperty('--pw', share(n - solid, sim.c.goal)); }
     if (b && b.textContent !== String(n)) b.textContent = String(n);
   }
 }
@@ -260,8 +260,8 @@ const go = stage('canvas.hgbcv', (c, W, H, now) => {
   scene(c, W, H, P, hippoStart(src.mini, src.by), 0, null, now);    // at rest: the pond of the player on the move, as their next round will find it
   return false;
 });
-function words(l) {
-  if (l.end === 'won') return 'All gone!';
+function words(l, c) {
+  if (l.end === 'won') return c.goal < c.balls ? `Got to ${c.goal}!` : 'All gone!';
   const net = l.to - l.from, gave = (l.oa || 0) - (l.ob || 0);
   if (l.end === 'gift') return 'You fed them their last one!';
   if (gave) return `${l.got ? `Ate ${l.got}` : 'None eaten'} · gave ${gave}${l.spat ? ` · ${l.spat} put back` : ''}`;
@@ -273,13 +273,13 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest, by = s ? s.by : turn, mine = !view && !s && !locked && !d;
   const sent = !s && !on ? outroOn(null, state.zoom, mini) : null, sim = on ? round.live.sim : sent ? sent.L.sim : null, was = p => (!s ? null : s.by === p ? s.from : s.ob);   // sent: this phone's round is on its way to the record: its stripes stand until it lands
   const tal = p => {
-    if (sim) return roundTal(p, o, c.balls, p === sim.p ? sim.from : sim.theirs0, p === sim.p ? sim.ate : sim.theirs);
-    if (pre && repOf(a)) return roundTal(p, o, c.balls, was(p) == null ? mini.ate[p] : was(p), was(p) == null ? mini.ate[p] : was(p));   // a replay: counted on by the frame loop
-    return ptsTally(p, o, c.balls, mini.ate[p], own ? null : was(p), 150);
+    if (sim) return roundTal(p, o, c.goal, p === sim.p ? sim.from : sim.theirs0, p === sim.p ? sim.ate : sim.theirs);
+    if (pre && repOf(a)) return roundTal(p, o, c.goal, was(p) == null ? mini.ate[p] : was(p), was(p) == null ? mini.ate[p] : was(p));   // a replay: counted on by the frame loop
+    return ptsTally(p, o, c.goal, mini.ate[p], own ? null : was(p), 150);
   };
   const ok = l && l.to > l.from;
-  const wait = !l && mini.final && !on ? `<b class="${mini.final.by}">${mini.final.by}</b> ate them all · one round to answer` : '';
-  const line = s ? `<p ${lateAt('hgbline ' + (ok ? 'ok' : 'no'), pre)} role="status">${words(s)}</p>` : `<p class="hgbline${l && !on ? (ok ? ' ok' : ' no') : ''}">${l && !on ? words(l) : wait}</p>`;
+  const wait = !l && mini.final && !on ? `<b class="${mini.final.by}">${mini.final.by}</b> got there · one round to answer` : '';
+  const line = s ? `<p ${lateAt('hgbline ' + (ok ? 'ok' : 'no'), pre)} role="status">${words(s, c)}</p>` : `<p class="hgbline${l && !on ? (ok ? ' ok' : ' no') : ''}">${l && !on ? words(l, c) : wait}</p>`;
   src = { mini, a: s ? a : null, by, mine, zoom: state.zoom };
   const btn = view ? '' : `<button class="big ${turn} hgbbtn" data-act="hgb-go"${on || (mine && !on) ? '' : ' disabled'}>${on ? 'Chomp!' : 'Go'}</button>`;
   go();
@@ -290,7 +290,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
 export function miniature(mini, final) {
   const c = hippoCfg(mini);
   const art = '<svg class="thgb" viewBox="0 0 60 44" aria-hidden="true"><rect class="thgbw" x="1" y="1" width="58" height="42" rx="9"/><path class="thgbr" d="M7 9q4-2.500 8 0M44 22q4-2.500 8 0"/><path class="thgbm" d="M2 36q7-3 14 0t14 0 14 0 14 0v2a5 5 0 0 1-5 5h-46a5 5 0 0 1-5-5z"/><ellipse class="thgbb" cx="30" cy="41" rx="13" ry="6.500"/><circle class="thgbb" cx="23.800" cy="30.500" r="2.300"/><circle class="thgbb" cx="36.200" cy="30.500" r="2.300"/><ellipse class="thgbb" cx="30" cy="28.500" rx="7.500" ry="7"/><ellipse class="thgbs" cx="30" cy="21.500" rx="8.200" ry="6.400"/><circle class="thgbe" cx="25.800" cy="27.500" r="1.900"/><circle class="thgbe" cx="34.200" cy="27.500" r="1.900"/><circle class="thgbn" cx="27.300" cy="18.600" r=".9"/><circle class="thgbn" cx="32.700" cy="18.600" r=".9"/><circle class="thgbx" cx="12" cy="18" r="5"/><path class="thgbk" d="M10 16l4 4M14 16l-4 4"/><circle class="thgbo" cx="48.500" cy="11.500" r="5"/><circle class="thgbk" cx="48.500" cy="11.500" r="2"/></svg>';
-  return thumbArt(art, barRows(mini.ate, c.balls), 'thgbw2 col', `Hippo Gobble: X has eaten ${mini.ate.X}, O ${mini.ate.O} of ${c.balls} pieces`);
+  return thumbArt(art, barRows(mini.ate, c.goal), 'thgbw2 col', `Hippo Gobble: X has eaten ${mini.ate.X}, O ${mini.ate.O} of ${c.goal} pieces`);
 }
 export function moveText(f, who) { const s = f.hg; return !s ? `${who} played a round` : s.end === 'won' ? `${who} ate the last of their pieces` : s.end === 'gift' ? `${who} fed the other player their last piece` : `${who} ate ${s.got}${s.spat ? ` and had ${s.spat} put back` : ''}`; }
 // Someone else's round, as it replays: each lunge, meal and wrong bite at its moment (from the inputs), its end, then

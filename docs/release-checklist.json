@@ -1320,6 +1320,21 @@
           "who": "you"
         },
         {
+          "id": "hippo-food-to-win",
+          "title": "Hippo Gobble: food to win, apart from the food in the pond",
+          "steps": [
+            "In Admin, Games, Hippo Gobble: under Board, Pieces with your mark in the pond goes up to 60; under Rules, Pieces to win is how many of them you need (0: all of them, as before).",
+            "Set 50 in the pond, 35 to win and 25 of the other mark, then tap Test play: the pond has 50 of yours, the scores count to 35, and the round ends as you reach it.",
+            "Learn to play says 35 of the 50 pieces."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-27",
+            "how": "Automatic tests cover the win at 35 with food still in the pond, a shared pond, equal turns, bites that count for the other player and squares dealt before. Played part of a round with 50, 35 and 25 in a browser at 390 and 360 px wide. Not played on a phone."
+          }
+        },
+        {
           "id": "hippo-live-score-bars",
           "title": "Hippo Gobble: score bars fill as you eat",
           "steps": [

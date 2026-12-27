@@ -4,20 +4,21 @@
 // straight ahead: its head shoots out `reach` units and its jaws snap shut on everything right in front of it, the
 // whole lane `bite` across from the bank to as far as it reached (hippoLane); then it draws back, and it cannot lunge
 // again until `cooldown` ms after the tap. There is no aim: neither the tap's place nor the hippo ever moves it.
-// Each player has `balls` pieces of food of their own mark to eat (X's red, O's yellow). A move is ONE round, played
+// Each player has `balls` pieces of food of their own mark in the pond (X's red, O's yellow) and needs `goal` of them
+// eaten to win (a setting of its own; 0, the default: all of them). A move is ONE round, played
 // in real time on the mover's phone: the mover's food still to eat and food of the OTHER mark bounce about the whole
 // pond. Food of the mover's own mark caught in a bite is eaten, for good (`mini.ate[p]`: the next round has that many
 // fewer). Food of the other mark caught in a bite is a penalty and NEVER ends the round: for each one, `penalty` of
 // the mover's eaten pieces are put back into the pond (the setting, 1; 0: none; nothing eaten: nothing to put back),
-// and the piece itself is spat out and bounces on. The round ends after `secs` seconds (or the moment the last piece
-// is eaten). First to have eaten all of their own takes the square.
+// and the piece itself is spat out and bounces on. The round ends after `secs` seconds (or the moment the
+// piece that wins is eaten). First to have eaten `goal` of their own takes the square.
 // `gift` (a setting, off): on, food of the other mark that is bitten is eaten and counts for the OTHER player
 // (`mini.ate[other]`), and `penalty` applies as ever; it is gone from the pond. The bite that feeds the other player
-// their last piece ends the round there (end 'gift') and hands them the square (`winner`, note 'gift').
+// the last piece they need ends the round there (end 'gift') and hands them the square (`winner`, note 'gift').
 // Boards: 'race' (the default: a pond each; the other mark's food in it is `hazards` pieces, the same number every
 // round, for both) or 'shared' (one pond: the other mark's food is the very pieces the other player still has to
-// eat). Equal turns (`even`, race only): a player who clears their pond having played a round more than the other
-// does not take the square yet: the other player has one round to answer; clearing theirs too is a draw (the square
+// eat). Equal turns (`even`, race only): a player who gets there having played a round more than the other
+// does not take the square yet: the other player has one round to answer; getting there too is a draw (the square
 // resets), else the square is the first's.
 // A round is worked out here in fixed steps of whole-number arithmetic (HIP.hz a second), so the same inputs give the
 // same round on every phone and the server: the phone sends its lunges (the log: [step, 0] for each one), with what it says came of it, and the server plays
@@ -43,8 +44,9 @@ const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
 export function hippoCfg(mini) {
   const t = tune(mini), boards = t.boards === 'shared' ? 'shared' : 'race';
   const hand = s => ({ react: Math.max(1, Math.round(num(t['aiReact' + s], 260) * HIP.hz / 1000)), err: Math.max(0, num(t['aiErr' + s], 90)) * HIP.hz / 1000, care: Math.max(0, Math.min(100, num(t['aiCare' + s], 75))) / 100 });
-  const reach = Math.max(25, Math.min(90, num(t.reach, 52)));
-  return { balls: Math.max(1, Math.round(num(t.balls, 12))), hazards: Math.max(0, Math.round(num(t.hazards, 6))), speed: Math.max(4, num(t.speed, 24)), reach, bite: Math.max(6, num(t.bite, 24)),
+  const reach = Math.max(25, Math.min(90, num(t.reach, 52))), balls = Math.max(1, Math.round(num(t.balls, 12))), want = Math.round(num(t.goal, 0));
+  return { balls, goal: want > 0 ? Math.min(want, balls) : balls,   // goal: the pieces that win (0, or more than there are: all of them)
+    hazards: Math.max(0, Math.round(num(t.hazards, 6))), speed: Math.max(4, num(t.speed, 24)), reach, bite: Math.max(6, num(t.bite, 24)),
     lunge: Math.max(30, num(t.lunge, 130)), cooldown: Math.max(200, num(t.cooldown, 600)), secs: Math.max(3, num(t.secs, 8)),
     penalty: Math.max(0, Math.min(3, Math.round(num(t.penalty, 1)))), gift: t.gift === 'on', boards, even: t.even === 'on' && boards === 'race', ai: { easy: hand('Easy'), normal: hand(''), hard: hand('Hard') } };
 }
@@ -76,7 +78,7 @@ export function hippoStart(mini, p) {
     balls.push({ x, y, vx: Math.round(ux / d * v) || 1, vy: Math.round(uy / d * v) || 1, k: i < left ? 0 : 1, on: true });
   }
   const out = Math.max(2, Math.round(c.lunge * HIP.hz / 1000));
-  return { c, p, n: 0, max: hippoMaxSteps(c), balls, ate: mini.ate[p], from: mini.ate[p], theirs: mini.ate[other(p)], theirs0: mini.ate[other(p)], got: 0, spat: 0, bites: 0, lunges: 0, L: null, cool: 0, end: left ? null : 'won', ev: [],
+  return { c, p, n: 0, max: hippoMaxSteps(c), balls, ate: mini.ate[p], from: mini.ate[p], theirs: mini.ate[other(p)], theirs0: mini.ate[other(p)], got: 0, spat: 0, bites: 0, lunges: 0, L: null, cool: 0, end: mini.ate[p] >= c.goal ? 'won' : null, ev: [],
     out, cd: Math.max(out + HIP.hold + HIP.back, Math.round(c.cooldown * HIP.hz / 1000)), lane: hippoLane(c), sv: Math.max(1, Math.round(c.speed * Q / HIP.hz)), rad, W, F };
 }
 export const hippoReady = sim => !sim.end && !sim.L && sim.cool <= 0;   // it may lunge now
@@ -106,7 +108,7 @@ export function hippoStep(sim, v) {
     }
     for (const i of wrong) {
       const b = sim.balls[i]; sim.bites += 1; L.hit += 1; sim.ev.push(['bite', i]);
-      if (sim.c.gift) { b.on = false; if (sim.theirs < sim.c.balls) { sim.theirs += 1; sim.ev.push(['give', i]); } }   // eaten, for the other player (none of theirs left to eat: it counts for nobody)
+      if (sim.c.gift) { b.on = false; if (sim.theirs < sim.c.goal) { sim.theirs += 1; sim.ev.push(['give', i]); } }   // eaten, for the other player (they have all they need already: it counts for nobody)
       b.vy = -Math.abs(b.vy); b.y = Math.max(lo, Math.min(b.y, Z.by)); if (b.x < mx) b.vx = -Math.abs(b.vx); else b.vx = Math.abs(b.vx);   // spat out from the far end of the lunge: on up the pond, away from the mouth
       for (let j = 0; j < sim.c.penalty && sim.ate > 0; j++) {       // one of its own goes back into the pond, out of the mouth
         const d = DIRS[sim.spat % DIRS.length]; sim.ate -= 1; sim.spat += 1;
@@ -115,7 +117,7 @@ export function hippoStep(sim, v) {
       }
     }
     if (!L.hit) sim.ev.push(['miss', -1]);
-    if (sim.ate >= sim.c.balls) sim.end = 'won'; else if (sim.theirs > sim.theirs0 && sim.theirs >= sim.c.balls) sim.end = 'gift';
+    if (sim.ate >= sim.c.goal) sim.end = 'won'; else if (sim.theirs > sim.theirs0 && sim.theirs >= sim.c.goal) sim.end = 'gift';
   }
   if (L && sim.n - L.n0 >= sim.out + HIP.hold + HIP.back) sim.L = null;
   if (!sim.end && sim.n >= sim.max) sim.end = 'time';
@@ -157,12 +159,12 @@ export function apply(mini, p, m, rng, idx) {
   if (ch.why) return { ok: false, reason: ch.why };
   const from = mini.ate[p], sim = ch.sim, answering = !!(mini.final && mini.final.by === q), unanswered = !!(mini.final && mini.final.by === p);
   mini.ate[p] = sim.ate; mini.ate[q] = sim.theirs;
-  mini.last = { by: p, log: m.log, steps: sim.n, end: ch.end, from, to: sim.ate, ob: sim.theirs0, oa: sim.theirs, got: sim.got, spat: sim.spat, bites: sim.bites, lunges: sim.lunges, try: mini.n[p], of: c.balls };
+  mini.last = { by: p, log: m.log, steps: sim.n, end: ch.end, from, to: sim.ate, ob: sim.theirs0, oa: sim.theirs, got: sim.got, spat: sim.spat, bites: sim.bites, lunges: sim.lunges, try: mini.n[p], of: c.goal };
   mini.n[p] += 1;
-  const done = sim.ate >= c.balls;
+  const done = sim.ate >= c.goal;
   if (unanswered) return { ok: true, outcome: 'win', note: 'unanswered' };   // (the answer was never made: the square is the first's)
   if (answering) { mini.final = null; return done ? { ok: true, outcome: 'draw', note: 'tie' } : { ok: true, outcome: 'win', winner: q, note: 'held' }; }
-  if (ch.end === 'gift') return { ok: true, outcome: 'win', winner: q, note: 'gift' };   // (it fed the other player their last piece)
+  if (ch.end === 'gift') return { ok: true, outcome: 'win', winner: q, note: 'gift' };   // (it fed the other player the last piece they needed)
   if (done) {
     if (c.even && mini.n[p] > mini.n[q]) { mini.final = { by: p }; return { ok: true, outcome: 'continue', note: 'reached' }; }
     return { ok: true, outcome: 'win', note: 'won' };
@@ -192,7 +194,7 @@ function look(sim, rng, hand, waited) {
     const x = fold(b.x + b.vx * k, lo, xh), y = fold(b.y + b.vy * k, lo, yh);
     if (x >= Z.x0 && x <= Z.x1 && y >= Z.y) { if (b.k === 0) sc += 1; else if (sees) wrong += 1; }
   }
-  sc -= wrong * (!sim.c.gift ? HIP_AI.bad : sim.theirs + wrong >= sim.c.balls ? HIP_AI.last : HIP_AI.give);
+  sc -= wrong * (!sim.c.gift ? HIP_AI.bad : sim.theirs + wrong >= sim.c.goal ? HIP_AI.last : HIP_AI.give);
   return sc >= Math.max(HIP_AI.least, HIP_AI.want - HIP_AI.tire * waited);
 }
 export function hippoAi(mini, p, rng, hand) {

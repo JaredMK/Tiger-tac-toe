@@ -21,13 +21,13 @@ const quiet = (m, p) => { const sim = R.hippoStart(m, p); for (const b of sim.ba
 const lunge = (sim, v) => { const ev = []; R.hippoStep(sim, v); ev.push(...sim.ev); for (let k = 1; k < sim.out; k++) { R.hippoStep(sim, null); ev.push(...sim.ev); } return ev; };
 const rest = sim => { while (!R.hippoReady(sim) && !sim.end) R.hippoStep(sim, null); };
 
-test('hippo: Admin only, skill, a race, real time, a 60 s turn, 1.63.0; its settings; v 3, and a square from before is dealt again', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.realTime, M.turnSecs, M.format], ['admin', 'skill', '1.63.0', false, false, true, 60, 'race']);
+test('hippo: Admin only, skill, a race, real time, a 60 s turn, 1.71.0; its settings; v 3, and a square from before is dealt again', () => {
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.realTime, M.turnSecs, M.format], ['admin', 'skill', '1.71.0', false, false, true, 60, 'race']);
   assert.equal(M.info.name, 'Hippo Gobble'); assert.equal(M.explainer.name, 'Hippo Gobble');
   assert.ok(E.TYPES.includes('hippo') && E.TEST_TYPES.includes('hippo') && E.TIMED_RUN_TYPES.includes('hippo'));
   assert.ok(!E.FIND_MATCH_HOLD.includes('hippo'), 'the server plays the round through again: not held out of Find Match');
   assert.ok(!M.TUNE.some(f => f.k === 'aim'), 'nothing to aim');
-  for (const k of ['secs', 'balls', 'hazards', 'speed', 'reach', 'bite', 'lunge', 'cooldown', 'penalty', 'boards', 'even', 'aiReact', 'aiErr', 'aiCare', 'aiReactHard', 'aiErrEasy']) assert.ok(M.TUNE.some(f => f.k === k), k);
+  for (const k of ['secs', 'balls', 'goal', 'hazards', 'speed', 'reach', 'bite', 'lunge', 'cooldown', 'penalty', 'boards', 'even', 'aiReact', 'aiErr', 'aiCare', 'aiReactHard', 'aiErrEasy']) assert.ok(M.TUNE.some(f => f.k === k), k);
   const def = k => M.TUNE.find(f => f.k === k).def;
   assert.deepEqual([def('secs'), def('balls'), def('hazards'), def('penalty'), def('gift'), def('boards'), def('even'), def('reach'), def('bite'), def('cooldown')], [8, 12, 6, 1, 'off', 'race', 'off', 52, 24, 600]);
   for (const f of ['rules.js', 'ai.js', 'meta.js', 'view.js']) assert.ok(!/hungry/i.test(fs.readFileSync(path.join(__dirname, '../../src/games/hippo', f), 'utf8')), f);
@@ -36,7 +36,7 @@ test('hippo: Admin only, skill, a race, real time, a 60 s turn, 1.63.0; its sett
   assert.equal(R.stale(Object.assign(clone(m), { v: 2 })), true, 'the aimed lunge\'s square: dealt again');
   const old = { id: 'st', turn: 'X', squares: Array.from({ length: 9 }, (_, i) => ({ owner: null, mini: i ? E.newMini('ttt', E.makeRng('t' + i)) : { type: 'hippo', seed: 5, ate: { X: 3, O: 1 }, n: { X: 1, O: 1 }, final: null, last: null } })) };
   const full = E.fullState({ state: clone(old) }); assert.deepEqual([full.squares[0].mini.type, full.squares[0].mini.v, full.squares[0].mini.ate], ['hippo', 3, { X: 0, O: 0 }], 'as the record is read');
-  const txt = M.explainer.play + M.explainer.win; for (const k of ['{secs}', '{balls}', '{penaltyText}']) assert.ok(txt.includes(k), k);
+  const txt = M.explainer.play + M.explainer.win; for (const k of ['{secs}', '{winText}', '{penaltyText}']) assert.ok(txt.includes(k), k);
   assert.match(M.explainVars({ penalty: 1 }).penaltyText, /one of yours goes back/); assert.match(M.explainVars({ penalty: 0 }).penaltyText, /spat back out/);
 });
 test('hippo: a round\'s start: the player\'s food left and the other mark\'s, all over the pond above the bank, moving; the hippo ready', () => {
@@ -229,4 +229,17 @@ test('hippo: gift on: the bite that feeds the other player their last piece ends
 test('hippo: gift on: the "?" card says so; a computer that notices never knowingly feeds the last piece', () => {
   assert.match(M.explainVars({ penalty: 1, gift: 'on' }).penaltyText, /counts for the other player, and one of yours/); assert.match(M.explainVars({ penalty: 0, gift: 'on' }).penaltyText, /counts for the other player\.$/);
   let fed = 0; for (let s = 0; s < 40; s++) { const m = mini(700 + s, { gift: 'on' }); m.ate.O = 11; if (R.hippoAi(m, 'X', E.makeRng('h' + s), { react: 6, err: 0, care: 1 }).move.end === 'gift') fed++; } assert.equal(fed, 0);
+});
+test('hippo: the food to win is a setting of its own (0, the default and a square dealt before it: all of it): 50 in the pond, 35 to win', () => {
+  assert.equal(R.hippoCfg(mini(1)).goal, 12); assert.equal(R.hippoCfg(mini(1, { goal: 40 })).goal, 12, 'never more than there is');
+  const old = mini(2, { balls: 20 }); assert.deepEqual(old.tune, { balls: 20 }); assert.equal(R.hippoCfg(old).goal, 20);
+  const T = { balls: 50, goal: 35 }, m = mini(60, T); assert.deepEqual([R.hippoCfg(m).balls, R.hippoCfg(m).goal], [50, 35]);
+  assert.equal(R.hippoStart(m, 'X').balls.filter(b => b.k === 0).length, 50);
+  let res = null; for (let k = 0; k < 60 && (!res || res.outcome === 'continue'); k++) { assert.ok(m.ate.X < 35); res = E.applyMove(m, 'X', go(m, 'X', 'w' + k).move, E.makeRng('a')); assert.equal(res.ok, true); }
+  assert.deepEqual([res.outcome, res.note, m.last.end, m.last.of], ['win', 'won', 'won', 35], 'a player alone gets there'); assert.ok(m.ate.X >= 35 && m.ate.X < 50);
+  const near = mini(61, T); near.ate.X = 34; const sim = quiet(near, 'X'); assert.equal(sim.balls.filter(b => b.k === 0).length, 16); sim.balls[0].x = R.HIP.px * Q; sim.balls[0].y = sim.lane.by; lunge(sim, 0); assert.deepEqual([sim.end, sim.ate], ['won', 35], 'the round ends on that bite, food still in the pond');
+  const sh = mini(62, Object.assign({ boards: 'shared' }, T)); sh.ate.O = 30; assert.equal(R.hippoHazards(sh, 'X'), 20, 'one shared pond: the other mark is what is left of theirs, all of it');
+  const ev = mini(63, Object.assign({ even: 'on' }, T)); ev.ate = { X: 36, O: 3 }; ev.n = { X: 1, O: 0 }; ev.final = { by: 'X' }; const again = go(ev, 'X', 1); assert.deepEqual([again.move.steps, again.move.end], [0, 'won']); assert.equal(E.applyMove(ev, 'X', again.move, E.makeRng('a')).note, 'unanswered');
+  const gi = mini(64, Object.assign({ gift: 'on', penalty: 0 }, T)); gi.ate.O = 34; const gs = quiet(gi, 'X'), b = gs.balls.find(q => q.k === 1); b.x = R.HIP.px * Q; b.y = gs.lane.by; lunge(gs, 0); assert.deepEqual([gs.end, gs.theirs], ['gift', 35]);
+  assert.equal(M.explainVars({ balls: 50, goal: 35 }).winText, '35 of the 50 pieces'); assert.equal(M.explainVars({ balls: 12, goal: 0 }).winText, 'all 12 pieces');
 });

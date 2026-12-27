@@ -6,7 +6,7 @@
 import { hippoAi, hippoCfg, hippoHand } from './rules.js';
 
 export const HIP_GAIN = 5.6;   // pieces the computer gains a round, about (Normal: tests/sim/hippo.sim.js)
-export function needs(pm, p) { const c = hippoCfg(pm); return Math.max(1, (c.balls - pm.ate[p]) / HIP_GAIN); }
+export function needs(pm, p) { const c = hippoCfg(pm); return Math.max(1, (c.goal - pm.ate[p]) / HIP_GAIN); }
 export function best(pm, me, rng, style, ctx) {
   const level = ctx && ctx.level === 'hard' ? 'hard' : ctx && ctx.level === 'easy' ? 'easy' : 'normal';
   const r = hippoAi(pm, me, rng, hippoHand(pm, level));
