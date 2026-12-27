@@ -9,7 +9,7 @@ import { tallAligns, tallTop } from '/src/games/tallorder/rules.js';
 import { stwTarget } from '/src/games/stopwatch/rules.js';
 import { ptCfg, ptFlips } from '/src/games/pageturn/rules.js';
 import { PZ, pzAt } from '/src/games/pizza/rules.js';
-import { paintTarget } from '/src/games/paintmix/rules.js';
+import { paintMix, paintTarget } from '/src/games/paintmix/rules.js';
 import { FM, fmCfg, fmKind, fmSim } from '/src/games/fmerge/rules.js';
 import { fmGeom } from '/src/games/fmerge/view.js';
 import { TANK, tankCfg, tankHeights, tankTry } from '/src/games/tanks/rules.js';
@@ -191,6 +191,16 @@ export const SCRIPTS = {
         await stop(h, L.leg + t); const to = Math.round(pzAt(c, i, a, L.st.d, L.t[i])); cuts.push(((to % 1800) + 1800) % 1800); a = to + 1800;
       }
       h.hide(); await h.wait(PZ.cut); h.cue(); await h.won();
+    },
+  },
+  palette: {
+    set: m => { m.t = paintMix({ r: 0, y: 2, b: 1, k: 0, w: 1 }); },
+    async play(h) {
+      const pot = (k, ms) => h.tap(`main .gwrap .pmpot[data-v="${k}"]`, ms), mix = () => h.tap('main .gwrap .pmgo', 450);
+      h.cue(); await h.wait(900); await pot('y', 420); await pot('b', 380); await h.wait(200); await mix(); await h.mine(); await h.wait(200);
+      h.cue(); await h.them({ r: 0, y: 1, b: 1, k: 0, w: 1 }); await h.wait(500);
+      h.cue(); await h.tap('main .gwrap .pall.O .palg', 500); await h.wait(600); await pot('y', 500); await h.wait(450);
+      h.cue(); await mix(); await h.won();
     },
   },
   paintmix: {

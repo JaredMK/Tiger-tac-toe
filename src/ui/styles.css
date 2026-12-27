@@ -8508,6 +8508,28 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .g-pm .cbtns .big { height: 50px; font-size: 19px; } .g-pm .cbtns .big:disabled { opacity: .45; }
 .pmgo { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: #fff; white-space: nowrap; } .pmgo .ntok { --tk: 24px; box-shadow: 0 0 0 2px #fff; }
 .tpmw.col .tpic { width: 52cqw; } svg.tpm { width: 100%; display: block; } .tpmp { fill: color-mix(in srgb, var(--wood) 45%, #fbf8ef); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .tpmt { stroke: var(--ink); stroke-width: 2.5; } .tpmd { stroke: var(--ink); stroke-width: 1.6; }
+/* [palette] Palette Duel: each player's guesses in a list under their tally (`.palls` > `.pall`: it scrolls inside itself and
+   stands at its newest row: a column-reverse box holds its scroll at the foot), then Paint Mix's table, pots and buttons
+   (its classes, the block above). A guess: the color mixed with its % on it, a dot a squirt; `.top` the closest so far. */
+.g-pal { width: min(var(--gw), 440px); height: min(var(--gh), 640px); display: flex; flex-direction: column; gap: 6px; }
+.g-pal > * { flex: none; }
+.g-pal .pmpot { height: clamp(48px, calc(var(--gh) * .115), 76px); grid-template-rows: minmax(0, 1fr); }
+.g-pal .pmline { height: 26px; line-height: 28px; }
+.g-pal .pmbox { height: clamp(96px, calc(var(--gh) * .25), 184px); display: grid; place-items: center; container-type: size; }
+.g-pal .pmblob[data-act] { cursor: pointer; }
+.g-pal .cbtns .big { height: 46px; font-size: 19px; } .g-pal .cbtns .big:disabled { opacity: .45; }
+.palls { flex: 1 1 0 !important; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pall { min-height: 0; display: flex; flex-direction: column-reverse; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--card); scrollbar-width: none; }
+.pall::-webkit-scrollbar { display: none; }
+.pall > div { flex: none; margin-bottom: auto; padding: 6px 7px; display: grid; gap: 5px; }
+.palg { display: flex; align-items: center; gap: 6px; min-width: 0; height: 28px; margin: 0; padding: 0 4px 0 0; border: 0; background: none; text-align: left; touch-action: manipulation; cursor: pointer; }
+.palg > b { flex: none; box-sizing: border-box; width: 56px; height: 26px; border: 2px solid var(--ink); border-radius: 8px; display: grid; place-items: center; font: 400 18px/1 var(--font-display); letter-spacing: .02em; }
+.palg:not(:disabled) > b { box-shadow: 0 2px 0 var(--ink); translate: 0 -1px; } .palg:not(:disabled):active > b { box-shadow: none; translate: 0 1px; }
+.palg.top > b { outline: 2.5px solid var(--ink); outline-offset: 1.5px; }
+.palg .pald { flex: 1; min-width: 0; display: flex; gap: 2px; font-style: normal; } .palg .pald > i { flex: 0 1 13px; min-width: 0; aspect-ratio: 1; border: 1.5px solid var(--ink); border-radius: 50%; }
+.palg.nw { animation: palnew .26s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes palnew { from { opacity: 0; transform: scale(.6); } }
+.tpalw.col .tpic { width: 50cqw; } svg.tpal { width: 100%; display: block; } .tpalc { stroke: var(--ink); stroke-width: 3; } .tpalc.no { fill: #fbf8ef; stroke-dasharray: 5 4; }
 /* Red Light Green Light. All of the paper between the header and the home bar is a hold surface. */
 main.scr.mini:has(.g-redlight), main.scr.mini:has(.g-redlight) * { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: none; }

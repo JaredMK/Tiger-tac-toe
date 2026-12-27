@@ -21,18 +21,18 @@ import { barRows, ptsTally, tok } from '../../ui/tok.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the mix plays from the move: its squirts go in, then the swirl (never the filling, the undoing)
-const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+export const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 const BOWL = { x: 147, y: 62, rim: 47, r: 39, slide: -24 };       // the bowl on the table; how far it slides to the chip
 const CHIP = { x: 12, y: 12, w: 78, h: 100, strip: 24, rx: 9 };
 // Where the i-th dollop lies in the bowl (a sunflower's spiral: the first in the middle), and how big.
 export function pmSlot(i, n) { const a = i * 2.39996, d = n <= 1 ? 0 : 10.5 * Math.sqrt(i + 0.25); return [BOWL.x + Math.cos(a) * d, BOWL.y + Math.sin(a) * d, n <= 3 ? 12 : n <= 5 ? 10.5 : 9.5]; }
-const seqOf = m => { const out = []; for (const k of PM_KEYS) for (let i = 0; i < (m[k] || 0); i++) out.push(k); return out; };
-const counts = seq => { const m = { r: 0, y: 0, b: 0, k: 0, w: 0 }; for (const k of seq) m[k]++; return m; };
+export const seqOf = m => { const out = []; for (const k of PM_KEYS) for (let i = 0; i < (m[k] || 0); i++) out.push(k); return out; };
+export const counts = seq => { const m = { r: 0, y: 0, b: 0, k: 0, w: 0 }; for (const k of seq) m[k]++; return m; };
 let draft = null;                                                  // this phone's bowl being filled: { sq, p, n (the round), seq: [paints in the order squirted] }
 const draftOf = (sq, p, mini) => (draft && draft.sq === sq && draft.p === p && draft.n === mini.n[p] && draft.seed === mini.seed ? draft : null);   // (the square's own seed: a bowl never carries into another match or a square dealt again)
 const live = () => { const sq = state.squares && state.squares[state.zoom], m = sq && sq.mini; return m && m.type === 'paintmix' && !sq.owner && !state.flash && !state.done && !blocked() && !paintWaits(m, state.turn) ? m : null; };
 function here() { const m = live(); if (!m) return null; let d = draftOf(state.zoom, state.turn, m); if (!d) d = draft = { sq: state.zoom, p: state.turn, n: m.n[state.turn], seed: m.seed, seq: [] }; return { m, d }; }
-function plop() {                                                  // the dollop just squirted pops in (from the tap itself, once: never from a redraw)
+export function plop() {                                                  // the dollop just squirted pops in (from the tap itself, once: never from a redraw)
   const el = typeof document !== 'undefined' && document.querySelector && document.querySelector('.pmblob.nw');
   if (el && el.animate) el.animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 190, easing: 'ease-out' });
 }
@@ -41,10 +41,33 @@ export const actions = {
   'pm-undo': () => { const h = here(); if (!h || !h.d.seq.length) return; ownPress(); h.d.seq.pop(); SND.play('cardSlide'); haptic('tap'); render(); },
   'pm-clr': () => { const h = here(); if (!h || !h.d.seq.length) return; ownPress(); h.d.seq = []; SND.play('cardSlide'); render(); },
 };
+// The table: the target's chip and the bowl. seq: the paints in the bowl in order; l: the mix being shown (null: still
+// filling); s: the move while it plays (l then); mixed: the bowl's color; by: whose target it is (null: both players');
+// tap: the act a dollop still lying unmixed answers to (Palette Duel: a tap takes it out).
+export function paintTable({ seq, l, s, target, mixed, squirts, preview, by, tap }) {
+  const n = seq.length;
+  // the bowl: its rim and measure marks, the dollops (dropping in one by one while a move plays), the blended color
+  const marks = Array.from({ length: squirts }, (_, i) => { const ang = Math.PI * (0.5 + (i - (squirts - 1) / 2) * 0.19), x = BOWL.x + Math.cos(ang) * 43, y = BOWL.y + Math.sin(ang) * 43; return `<circle class="pmmk${i < n ? ' on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3"${s && i < n ? ` style="--t:${i * PMT.drop}ms"` : ''}/>`; }).join('');
+  const blobs = seq.map((k, i) => { const [x, y, r] = pmSlot(i, n); return `<circle class="pmblob${s ? ' late' : ''}${!l && i === n - 1 ? ' nw' : ''}${k === 'w' ? ' wh' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${preview && !l ? r * 0.55 : r}" fill="${rgb(PM_PAINT[k].c)}"${s ? ` style="--t:${i * PMT.drop}ms"` : ''}${tap && !l ? ` data-act="${tap}" data-i="${i}"` : ''}/>`; }).join('');
+  const fin = l ? `<circle class="pmfin${s ? ' go' : ''}" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}" fill="${rgb(mixed)}"/>` : preview && n ? `<circle class="pmfin" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}" fill="${rgb(mixed)}"/>` : '';
+  // the swirl: an arm of each paint in the recipe winding into the middle, turning as the dollops smear into the one color
+  const arms = s ? PM_KEYS.filter(k => l.m[k]) : [], arm = `M${BOWL.x} ${BOWL.y}m0-5a5 5 0 0 1 5 5a10 10 0 0 1-10 10a16 16 0 0 1-16-16a23 23 0 0 1 23-23a30 30 0 0 1 30 30`;
+  const swirl = s ? `<g class="pmswl" clip-path="url(#pmwellc)"><g class="pmarms">${arms.map((k, i) => `<path d="${arm}" stroke="${rgb(PM_PAINT[k].c)}" transform="rotate(${Math.round(360 * i / arms.length)} ${BOWL.x} ${BOWL.y})"/>`).join('')}</g></g>` : '';
+  const bowl = `<g class="pmbowl${l ? (s ? ' go' : ' at') : ''}"><circle class="pmrim" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.rim}"/><circle class="pmwell" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}"/>${fin && !l ? fin : ''}<g class="pmblobs${l ? (s ? ' go' : ' gone') : ''}">${blobs}</g>${swirl}${l ? fin : ''}<circle class="pmedge" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}"/>${marks}</g>`;
+  // the chip: the target, its owner's mark on the strip; a mix dabbed onto it, edge to edge with the target
+  const dab = l ? `<g clip-path="url(#pmclip)"><circle class="pmdab${s ? ' go' : ''}" cx="${CHIP.x + CHIP.w - 17}" cy="${CHIP.y + (CHIP.h - CHIP.strip) / 2}" r="25" fill="${rgb(mixed)}"/></g>` : '';
+  const top = CHIP.h - CHIP.strip, R = CHIP.rx;
+  // the strip: whose color it is (their token), or both players' tokens where the color is shared (by null: Palette Duel)
+  const token = (p, x) => `<g class="pmown ${p}" transform="translate(${x} ${CHIP.y + CHIP.h - CHIP.strip / 2})"><circle r="8"/>${markSvgG(p, 3.6)}</g>`, midX = CHIP.x + CHIP.w / 2;
+  const own = by ? token(by, midX) : token('X', midX - 13) + token('O', midX + 13);
+  const chip = `<g class="pmchip"><rect class="pmcard" x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${CHIP.h}" rx="${R}"/><rect x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${top}" fill="${rgb(target)}" clip-path="url(#pmclip)"/>${dab}<path class="pmstrip" d="M${CHIP.x} ${CHIP.y + top}h${CHIP.w}"/><rect class="pmcard ol" x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${CHIP.h}" rx="${R}"/>${own}</g>`;
+  const defs = `<defs><clipPath id="pmclip"><path d="M${CHIP.x} ${CHIP.y + R}a${R} ${R} 0 0 1 ${R}-${R}h${CHIP.w - 2 * R}a${R} ${R} 0 0 1 ${R} ${R}v${top - R}h-${CHIP.w}z"/></clipPath><clipPath id="pmwellc"><circle cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}"/></clipPath></defs>`;
+  return `<svg class="pmsvg" viewBox="0 0 200 124" role="img" aria-label="The color to match, and the mixing bowl">${defs}${chip}${bowl}</svg>`;
+}
 // A pot of paint (a squat tin seen from the front: the paint in its open top, a drip down its side).
-const pot = (k, n, on) => {
+export const pot = (k, n, on, act = 'pm-add') => {
   const c = rgb(PM_PAINT[k].c);
-  return `<button class="pmpot" data-act="pm-add" data-v="${k}"${on ? '' : ' disabled'} aria-label="${PM_PAINT[k].name}${n ? `: ${n} in the bowl` : ''}"><svg viewBox="0 0 44 46" aria-hidden="true"><path class="pmtin" d="M6 14v22c0 3.600 6.300 6.500 16 6.500s16-2.900 16-6.500V14z"/><path class="pmlab" d="M6 22v9c0 3.600 6.300 6.500 16 6.500s16-2.900 16-6.500v-9c0 3.600-6.300 6.500-16 6.500S6 25.600 6 22z" fill="${c}"/><ellipse class="pmtop" cx="22" cy="14" rx="16" ry="6.500" fill="${c}"/><path class="pmdrip" d="M30 18.500c0 3 .300 6.500 2.200 6.500s2.200-3.200 2.300-8.200z" fill="${c}"/><ellipse class="pmsh" cx="17" cy="12.500" rx="6" ry="1.800"/></svg><i class="pmn${n ? ' on' : ''}">${n || ''}</i></button>`;
+  return `<button class="pmpot" data-act="${act}" data-v="${k}"${on ? '' : ' disabled'} aria-label="${PM_PAINT[k].name}${n ? `: ${n} in the bowl` : ''}"><svg viewBox="0 0 44 46" aria-hidden="true"><path class="pmtin" d="M6 14v22c0 3.600 6.300 6.500 16 6.500s16-2.900 16-6.500V14z"/><path class="pmlab" d="M6 22v9c0 3.600 6.300 6.500 16 6.500s16-2.900 16-6.500v-9c0 3.600-6.300 6.500-16 6.500S6 25.600 6 22z" fill="${c}"/><ellipse class="pmtop" cx="22" cy="14" rx="16" ry="6.500" fill="${c}"/><path class="pmdrip" d="M30 18.500c0 3 .300 6.500 2.200 6.500s2.200-3.200 2.300-8.200z" fill="${c}"/><ellipse class="pmsh" cx="17" cy="12.500" rx="6" ry="1.800"/></svg><i class="pmn${n ? ' on' : ''}">${n || ''}</i></button>`;
 };
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const c = paintCfg(mini), s = a && a.pm ? a.pm : null, o = { view, locked, turn };
@@ -55,20 +78,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const target = l ? l.t : paintTarget(mini, turn).c, mixed = l ? l.c : paintMix(counts(seq));
   const raw = p => (mini.raw && mini.raw[p] != null ? Math.max(mini.raw[p], mini.score[p]) : mini.score[p]);   // (the true total, past the target too: an answer has to beat it; the bar stops at the target)
   const tal = p => ptsTally(p, o, c.target, raw(p), s && s.by === p ? s.from : null, T ? T.say : 0);
-  // the bowl: its rim and measure marks, the dollops (dropping in one by one while a move plays), the blended color
-  const marks = Array.from({ length: c.squirts }, (_, i) => { const ang = Math.PI * (0.5 + (i - (c.squirts - 1) / 2) * 0.19), x = BOWL.x + Math.cos(ang) * 43, y = BOWL.y + Math.sin(ang) * 43; return `<circle class="pmmk${i < n ? ' on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3"${s && i < n ? ` style="--t:${i * PMT.drop}ms"` : ''}/>`; }).join('');
-  const blobs = seq.map((k, i) => { const [x, y, r] = pmSlot(i, n); return `<circle class="pmblob${s ? ' late' : ''}${!l && i === n - 1 ? ' nw' : ''}${k === 'w' ? ' wh' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${c.preview && !l ? r * 0.55 : r}" fill="${rgb(PM_PAINT[k].c)}"${s ? ` style="--t:${i * PMT.drop}ms"` : ''}/>`; }).join('');
-  const fin = l ? `<circle class="pmfin${s ? ' go' : ''}" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}" fill="${rgb(mixed)}"/>` : c.preview && n ? `<circle class="pmfin" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}" fill="${rgb(mixed)}"/>` : '';
-  // the swirl: an arm of each paint in the recipe winding into the middle, turning as the dollops smear into the one color
-  const arms = s ? PM_KEYS.filter(k => l.m[k]) : [], arm = `M${BOWL.x} ${BOWL.y}m0-5a5 5 0 0 1 5 5a10 10 0 0 1-10 10a16 16 0 0 1-16-16a23 23 0 0 1 23-23a30 30 0 0 1 30 30`;
-  const swirl = s ? `<g class="pmswl" clip-path="url(#pmwellc)"><g class="pmarms">${arms.map((k, i) => `<path d="${arm}" stroke="${rgb(PM_PAINT[k].c)}" transform="rotate(${Math.round(360 * i / arms.length)} ${BOWL.x} ${BOWL.y})"/>`).join('')}</g></g>` : '';
-  const bowl = `<g class="pmbowl${l ? (s ? ' go' : ' at') : ''}"><circle class="pmrim" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.rim}"/><circle class="pmwell" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}"/>${fin && !l ? fin : ''}<g class="pmblobs${l ? (s ? ' go' : ' gone') : ''}">${blobs}</g>${swirl}${l ? fin : ''}<circle class="pmedge" cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}"/>${marks}</g>`;
-  // the chip: the target, its owner's mark on the strip; a mix dabbed onto it, edge to edge with the target
-  const dab = l ? `<g clip-path="url(#pmclip)"><circle class="pmdab${s ? ' go' : ''}" cx="${CHIP.x + CHIP.w - 17}" cy="${CHIP.y + (CHIP.h - CHIP.strip) / 2}" r="25" fill="${rgb(mixed)}"/></g>` : '';
-  const top = CHIP.h - CHIP.strip, R = CHIP.rx;
-  const chip = `<g class="pmchip"><rect class="pmcard" x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${CHIP.h}" rx="${R}"/><rect x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${top}" fill="${rgb(target)}" clip-path="url(#pmclip)"/>${dab}<path class="pmstrip" d="M${CHIP.x} ${CHIP.y + top}h${CHIP.w}"/><rect class="pmcard ol" x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${CHIP.h}" rx="${R}"/><g class="pmown ${by}" transform="translate(${CHIP.x + CHIP.w / 2} ${CHIP.y + CHIP.h - CHIP.strip / 2})"><circle r="8"/>${markSvgG(by, 3.6)}</g></g>`;
-  const defs = `<defs><clipPath id="pmclip"><path d="M${CHIP.x} ${CHIP.y + R}a${R} ${R} 0 0 1 ${R}-${R}h${CHIP.w - 2 * R}a${R} ${R} 0 0 1 ${R} ${R}v${top - R}h-${CHIP.w}z"/></clipPath><clipPath id="pmwellc"><circle cx="${BOWL.x}" cy="${BOWL.y}" r="${BOWL.r}"/></clipPath></defs>`;
-  const art = `<svg class="pmsvg" viewBox="0 0 200 124" role="img" aria-label="The color to match, and the mixing bowl">${defs}${chip}${bowl}</svg>`;
+  const art = paintTable({ seq, l, s, target, mixed, squirts: c.squirts, preview: c.preview, by });
   // the words: the match counting up as the bowl comes alongside, then the points
   const W = p => `<b>${N(p)}</b>`, ansWords = { passed: ' · takes it!', held: ' · not enough', tie: ' · dead level!' };
   let line = '<p class="pmline"></p>';

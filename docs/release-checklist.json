@@ -641,6 +641,14 @@
           ]
         },
         {
+          "id": "your-palette-duel",
+          "title": "Palette Duel (new)",
+          "steps": "Test play it from its admin page, then play a square against a friend or the computer. Judge whether the color is the right difficulty (about 4 guesses each for the computer), whether reading both lists of guesses is easy on your phone, and whether starting from a guess feels right.",
+          "covers": [
+            "palette-duel-new-game"
+          ]
+        },
+        {
           "id": "your-pool-aim",
           "title": "Pool's angle and power",
           "steps": "Play a few shots in Pool on your iPhone. Drag the cue to aim, then slide the power bar and let go. Judge whether the cue is easy to aim exactly and whether the bar is a good size.",
@@ -4395,6 +4403,19 @@
             "on": "2026-12-26",
             "how": "All 29 new games played against the computer in a browser at 375x667 and their screens looked at; the five changes checked in a browser at 360x640, the blank-frame fix by watching every frame of 12 Triple Up moves."
           }
+        },
+        {
+          "id": "palette-duel-new-game",
+          "title": "Palette Duel: one color, both players guess (Admin only)",
+          "steps": [
+            "Admin page, All games, Palette Duel, Test play.",
+            "Tap paints into the bowl and tap Mix: your guess lands in the list under your name with its color, its % match and a dot for each squirt. The computer's guesses land in the list under its name.",
+            "Tap any guess, yours or the computer's: its paints go into the bowl. Tap a splash in the bowl to take it out.",
+            "A color that was already guessed says Already guessed and can't be mixed again.",
+            "The first 100% match wins the square, for either player.",
+            "On the main board the square shows the color, the closest guess and a bar for each player's closest guess."
+          ],
+          "who": "you"
         }
       ]
     }

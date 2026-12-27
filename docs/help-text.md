@@ -878,6 +878,16 @@ Walkthrough 1: Tap a cover to hide behind, then one to shoot at.
 Walkthrough 2: A miss knocks that cover down.
 Walkthrough 3: Land enough hits first to win.
 
+## Palette Duel [palette]
+Category: More brain
+Play: You and your opponent are matching the same color. Tap the paints to put up to {squirts} squirts in the bowl, then tap Mix. Every guess stays on show with its paints and its % match, so you can both learn from it. Tap a guess to start from its paints, and tap a splash in the bowl to take it out.
+Win: First to {need}% wins.
+Lineup card: You both mix paint to match the same color, and see every guess and how close it came. First to a 100% match wins.
+Walkthrough 1: Tap the paints to match the color on the card, then tap Mix.
+Walkthrough 2: You share the color and see each other’s guesses and % match.
+Walkthrough 3: Tap a guess to start from it, then change a paint.
+Walkthrough 4: First to a 100% match wins.
+
 ## Patio Job [patiojob]
 Category: More skill
 Play: You see one tile and an oddly shaped patio. Guess how many tiles it takes to cover it. The closer you are, the more points: within {b1}% scores {p1}, within {b2}% {p2}, within {b3}% {p3}.
