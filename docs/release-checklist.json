@@ -248,6 +248,14 @@
             "home-hub-menu",
             "home-hub-quiet"
           ]
+        },
+        {
+          "id": "your-outfit-challenges",
+          "title": "Outfit challenges",
+          "steps": "On staging's admin page, Premium, Outfit challenges: read who wears what in production and lock the ones nobody wears. Then open Your look and tap a few locked pieces. Judge whether the challenges are fair and which ones you'd change.",
+          "covers": [
+            "outfit-challenges"
+          ]
         }
       ]
     },
@@ -272,14 +280,6 @@
           "steps": "Once 1.46 is live in the App Store, and before December 31 (the offer names that date): in production Admin, Premium, set Founding members to Giving first, then set Premium to Launched. Leave Paid Premium on Not selling until 1.47. Check one account shows as a founding member. In Community, Chat, turn on text for typed chat (it is emojis only in production now).",
           "covers": [
             "founding-members-on"
-          ]
-        },
-        {
-          "id": "your-outfit-challenges",
-          "title": "Outfit challenges",
-          "steps": "On staging's admin page, Premium, Outfit challenges: read who wears what in production and lock the ones nobody wears. Then open Your look and tap a few locked pieces. Judge whether the challenges are fair and which ones you'd change.",
-          "covers": [
-            "outfit-challenges"
           ]
         }
       ]
