@@ -3273,6 +3273,25 @@ test('accessories (premium): a member dresses up while premium; anyone signed in
   assert.equal((await m.read(`gear/${m.uid}`)).head, 'tophat', 'saved for renewal');
 });
 
+test('outfit challenges: the admin counts who wears what in production and locks what nobody wears; a worn piece is refused; production is only read', async () => {
+  const peer = async (method, path, body) => { const r = await fetch(`http://${DB_HOST}/${path}.json?ns=${PROJECT}-peer-default-rtdb`, { method, headers: { Authorization: 'Bearer owner' }, body: body === undefined ? undefined : JSON.stringify(body) }); if (!r.ok) throw new Error(`${method} ${path}: ${r.status}`); return r.json(); };
+  await put('config/gearLocks', null);
+  await peer('PUT', 'gear', { secretUid1: { head: 'tophat', feet: 'boots' }, secretUid2: { head: 'tophat' } });
+  const boss = await player('LockBoss'); await runScript('make-admin.js', 'LockBoss', 'grant'); await boss.auth.currentUser.getIdToken(true);
+  const plain = await player('LockPlain');
+  await assert.rejects(plain.call('gearLock', {}), e => /permission/i.test(String(e.code || e.message)), 'the admin alone');
+  await denied(plain.write('config/gearLocks/wizard', null), 'no phone writes the list');
+  const c = await boss.call('gearLock', {});
+  assert.deepEqual([c.players, c.counts, c.locks], [2, { tophat: 2, boots: 1 }, {}]);
+  assert.doesNotMatch(JSON.stringify(c), /secretUid/, 'totals alone');
+  const l = await boss.call('gearLock', { lock: ['wizard', 'tophat', 'scarf', '../x', 5] });
+  assert.deepEqual([l.worn, l.locks], [['tophat'], { wizard: true, scarf: true }]);
+  assert.deepEqual(await plain.read('config/gearLocks'), { wizard: true, scarf: true }, 'every page reads the list');
+  assert.deepEqual((await boss.call('gearLock', { unlock: ['scarf'] })).locks, { wizard: true });
+  assert.equal(await peer('GET', 'config/gearLocks'), null, 'nothing written there');
+  await put('config/gearLocks', null); await peer('PUT', 'gear', null);
+});
+
 test('weekly votes (premium): a member votes and changes it; a free player cannot; a vote past its time goes live at the sweep', async () => {
   const t = Date.now(), wk = E.lbWeek(t), old = E.weekAdd(wk, -2);
   await put('features/premium', true);

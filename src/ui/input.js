@@ -63,7 +63,7 @@ import { scJointFrame, scPopup, scSkip } from './chaos.js';
 import { rep, repActive, repNote, repSkip, repVal } from './replay.js';
 import { runGo } from './runner.js';
 import { closeQuick, openQuick, quick, quickGone } from './screens/quickprof.js';
-import { hist, loadRatingHistory, openHistory, openProfile, prof, profileBack, setGearTab, setHist } from './screens/profile.js';
+import { hist, loadRatingHistory, openHistory, openProfile, prof, profileBack, gearLocked, setGearTab, setHist } from './screens/profile.js';
 import { openLeaderboard } from './screens/leaderboard.js';
 import { chaosSetup, friendPicker, setGames, setupTypes, tplAct, tplCue, tplMore } from './screens/setup.js';
 import { cpuStop, cpuTurn, dismissFlash, flashAnimating, scheduleCpu, skipFlash } from './turns.js';
@@ -508,8 +508,9 @@ export function init() {
       gcOpen(render);
     } else if (act === 'prof-gear') {          // your profile's Your look (premium accessories)
       if (prof && prof.user) { state.screen = 'profgear'; render(); }
-    } else if (act === 'gear-set') {           // a piece of your look tapped, or its spot's None (one from each spot: ui/gear.js gearTap, gearClear)
-      if (tapGear(el.dataset.item, el.dataset.spot)) { SND.play('ccPick'); render(); } else SND.play('error');
+    } else if (act === 'gear-set') {           // (a locked one says how to unlock it: ui/gearlocks.js) a piece of your look tapped, or its spot's None (one from each spot: ui/gear.js gearTap, gearClear)
+      if (gearLocked(el.dataset.item)) { SND.play('ccBlip'); render(); }
+      else if (tapGear(el.dataset.item, el.dataset.spot)) { SND.play('ccPick'); render(); } else SND.play('error');
     } else if (act === 'gear-tab') {           // Your look's class tabs (hat, glasses, neck, hands, shoes)
       if (setGearTab(el.dataset.spot)) { SND.play('ccPick'); render(); }
     } else if (act === 'intro-close') {

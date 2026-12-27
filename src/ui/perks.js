@@ -8,6 +8,7 @@ import { premiumVisible, salesOpen } from '../net/releases.js';
 import { esc, state } from './app.js';
 import { CHEV, toon } from './art.js';
 import { KEY } from './config.js';
+import { gearLocks } from './gearlocks.js';
 import { DEMO } from './demo.js';
 import { FOUND_BY, foundingOffer, foundShown } from './foundask.js';
 import { firstVisit, obState } from './onboard.js';
@@ -19,7 +20,7 @@ const cast = () => `<span class="pkcast" aria-hidden="true">${toon('X', LOOKS.X)
 
 const icon = d => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 export const PERKS = [
-  { art: cast, title: 'Customize your X and O', text: 'Mix and match hats, glasses, and more.' },
+  { art: cast, title: 'Customize your X and O', get text() { return Object.keys(gearLocks).length ? 'Mix and match hats, glasses, and more. Some you unlock by playing.' : 'Mix and match hats, glasses, and more.'; } },
   { art: () => icon('<path d="M8 25v15h32V25M5 25h8m22 0h8"/><path d="m16 20 6 6 11-14"/>'), title: 'Vote for games', text: 'Every week help pick which game joins the lineup and which one leaves.' },
   { art: () => icon('<path d="M19 6h10M21 6v13L9 38a3 3 0 0 0 3 4h24a3 3 0 0 0 3-4L27 19V6"/><path d="M15 30h18"/>'), title: 'Play unreleased games', text: 'Playtest the new games up for the vote before they join the lineup.' },
   { art: () => icon('<path d="M7 9h34v9H7zM10 18v21h28V18"/><path d="M19 26h10"/>'), title: 'Keep the games that left', text: 'Games out of the lineup stay open to you. Add them to matches against the computer or friends.' }

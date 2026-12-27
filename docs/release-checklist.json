@@ -273,6 +273,14 @@
           "covers": [
             "founding-members-on"
           ]
+        },
+        {
+          "id": "your-outfit-challenges",
+          "title": "Outfit challenges",
+          "steps": "On staging's admin page, Premium, Outfit challenges: read who wears what in production and lock the ones nobody wears. Then open Your look and tap a few locked pieces. Judge whether the challenges are fair and which ones you'd change.",
+          "covers": [
+            "outfit-challenges"
+          ]
         }
       ]
     },
@@ -4414,6 +4422,17 @@
             "A color that was already guessed says Already guessed and can't be mixed again.",
             "The first 100% match wins the square, for either player.",
             "On the main board the square shows the color, the closest guess and a bar for each player's closest guess."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "outfit-challenges",
+          "title": "Outfit challenges: unworn pieces unlocked by playing",
+          "steps": [
+            "Staging's admin page, Premium, Outfit challenges: it shows how many players wear each piece in production.",
+            "Tap Lock the … nobody wears, or use the switches.",
+            "In the game, your profile, Your look: locked pieces have a padlock and a progress bar. Tap one: it says the challenge and how far along you are, and doesn't go on.",
+            "A piece you already wear, or whose challenge you have done, isn't locked."
           ],
           "who": "you"
         }

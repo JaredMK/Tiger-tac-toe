@@ -1715,6 +1715,15 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .gcard.on .gghost .ol { stroke: #8d8473; } .prof-scr .gcard.on .gghost .fl { stroke: #5d564b; }
 .prof-scr .gcard:active:not(.on):not(:disabled) { transform: skew(-5deg) translate(4px, 4px); box-shadow: none; }
 .prof-scr .gcard:disabled { opacity: .4; box-shadow: none; }
+/* A locked piece (27 December 2026: ui/gearlocks.js): set back, a padlock in its corner, how far along its challenge is along its foot; under the cards, how the one tapped is unlocked. */
+.prof-scr .gcard.glock .gghost { opacity: .45; }
+.prof-scr .gcard.glock { background: #e9e4da; }
+.prof-scr .gcard.glock.ask { box-shadow: 0 0 0 3px var(--sky), 4px 4px 0 3px var(--ink); }
+.prof-scr .gcard .glpad { position: absolute; top: 3px; right: 4px; width: 18px; height: 18px; color: var(--ink); }
+.prof-scr .gcard .glbar { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 6px; box-sizing: border-box; border: 1.5px solid var(--ink); background: #fff; overflow: hidden; }
+.prof-scr .gcard .glbar u { display: block; height: 100%; background: var(--felt-teal, #38b6c8); }
+.prof-scr .glhow { min-height: 42px; margin: 2px 0 0; display: grid; align-content: center; text-align: center; font: 700 16px/1.25 'Comic Neue', sans-serif; color: var(--ink); }
+.prof-scr .glhow b { font: 400 18px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
 .prof-scr .gearhint { margin: 18px auto 0; max-width: 320px; text-align: center; }
 @media (max-width: 359px) { .prof-scr .grows { padding: 0 2px; } .prof-scr .grow { gap: 10px 7px; } .prof-scr .gtabs { gap: 4px; } .prof-scr .gtab b { font-size: 14px; letter-spacing: 0; } }
 

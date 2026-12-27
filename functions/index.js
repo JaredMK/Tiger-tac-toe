@@ -1393,6 +1393,32 @@ exports.envCopy = onCall(CALL, async req => {
   return { ok: true, at };
   } catch (e) { envFail('The copy', e); }
 });
+// ---------- Locked accessories (27 December 2026: the admin page's Premium, Outfit challenges; src/ui/gearlocks.js) ----------
+// Who wears each piece in PRODUCTION, from either environment's admin page (staging reads it through peerOf): totals alone,
+// never a name or an account. A stored look counts whether or not its owner's Premium is on. With d.lock (piece ids) or
+// d.unlock, this environment's own config/gearLocks is changed: a piece somebody wears, as counted in this very call, is
+// refused (`worn`), and nothing is ever written to the other environment.
+const GEAR_ID = /^[a-z]{2,20}$/;
+exports.gearLock = onCall(Object.assign({ timeoutSeconds: 60 }, CALL), async req => {
+  const uid = needAdmin(req), d = req.data || {};
+  const list = v => (Array.isArray(v) ? [...new Set(v)].filter(id => typeof id === 'string' && GEAR_ID.test(id)).slice(0, 100) : []);
+  const prod = ENV.envOf(projectId) === 'production' ? { db, project: projectId } : peerOf();
+  let looks;
+  try { looks = (await inTime(prod.db.ref('gear').get())).val() || {}; } catch (e) { await noPeer(e, prod.project); }
+  const counts = {};
+  let players = 0;
+  for (const look of Object.values(looks)) {
+    const on = look && typeof look === 'object' ? Object.values(look).filter(id => typeof id === 'string' && GEAR_ID.test(id)) : [];
+    if (on.length) players++;
+    for (const id of on) counts[id] = (counts[id] || 0) + 1;
+  }
+  const lock = list(d.lock), worn = lock.filter(id => counts[id]), set = {};
+  for (const id of lock) if (!counts[id]) set[id] = true;
+  for (const id of list(d.unlock)) set[id] = null;
+  const ref = db.ref('config/gearLocks');
+  if (Object.keys(set).length) { await ref.update(set); logger.info('gear: locks changed', { uid, set }); }
+  return { ok: true, from: ENV.envOf(prod.project), players, counts, worn, locks: (await ref.get()).val() || {} };
+});
 // Many settings applied at once (the page's checkboxes and Apply, December 2026): d { to: 'here' | 'peer', items: [{ path,
 // from, was }] } (from: the source's value the page showed, was: the target's). Every item is checked first: a path this
 // page may copy, none twice or inside another (envRules applyProblem), and both sides still as the page showed them; any
