@@ -208,7 +208,7 @@ with their HTML entities decoded, and dropping anything time-sensitive (current 
 records, "as of" facts, prices, recent years), adult or crude, from niche-fandom categories, or too long
 for a phone screen. The file in the repository is three such fetches merged (the last,
 December 2026, everything the database had that passed), then read through by hand with the wrong, ambiguous,
-dated, crude, repeated or too-niche ones taken out: 1,778 questions across 18 categories. The game never calls the API. The same
+dated, crude, repeated or too-niche ones taken out: 1,774 questions across 18 categories. The game never calls the API. The same
 credit is under How to Play in the game.
 
 Mini Golf, Pool, Bowling and Pinball run on [Matter.js](https://brm.io/matter-js) (MIT licence, by Liam Brummitt

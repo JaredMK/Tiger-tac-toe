@@ -4786,7 +4786,7 @@
           "verified": {
             "status": "checked",
             "on": "2026-12-28",
-            "how": "The automatic tests (many squares in a row with no repeat, for one player and for two online), the new puzzles and questions looked at on a 360 px screen, and the online flows with two phones on the test server. Every year in History Line checked against Wikidata or Wikipedia, every new trivia question read through. Not played in a real match on a phone."
+            "how": "The automatic tests (many squares in a row with no repeat, for one player and for two online), the new puzzles and questions looked at on a 360 px screen, and the online flows with two phones on the test server. Every year in History Line checked against Wikidata or Wikipedia, every new trivia question read through, and the 157 least certain answers looked up on Wikipedia (4 that could not be confirmed taken out). Not played in a real match on a phone."
           }
         }
       ]
