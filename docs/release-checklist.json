@@ -2128,6 +2128,20 @@
             "on": "2026-12-28",
             "how": "The release's flow tests for online play, which failed on staging for these two games, pass; the tests for a truly quiet record still pass."
           }
+        },
+        {
+          "id": "track-piece-bob-cheap",
+          "title": "The bobbing piece in Snakes and Ladders, Candy Race and Bump",
+          "steps": [
+            "On your turn your piece still bobs on its space, exactly as before.",
+            "It no longer makes the browser redraw the whole track 60 times a second while it waits for you."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "Measured in Chrome before and after: the piece's highest and lowest points, its place and its size are the same to the hundredth of a pixel in all three games, and the idle load dropped from 57 to 70% of a slowed phone's main thread to under 10%. In WebKit (iPhone) the drawing is unchanged."
+          }
         }
       ]
     },

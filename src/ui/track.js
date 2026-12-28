@@ -124,7 +124,7 @@ export function trackSvg(spec, opts) {
     const kn = Array.isArray(opts.knocked) ? opts.knocked.includes(p) : opts.knocked === p;
     const moved = Array.isArray(opts.moved) ? opts.moved.includes(p) : opts.moved === p;   // (Super Chaos's round end: both pieces hopping at once)
     shadows += `<g class="tsh ${p}" style="transform:translate(${x}px,${y}px) scale(${s})"><ellipse cy="${r * .82}" rx="${r * .98}" ry="${r * .42}"/></g>`;
-    tokens += `<g class="tok ${p}${moved ? ' moved' : ''}${kn ? ' knocked' : ''}${opts.turn === p && !mini ? ' turn' : ''}" data-slot="${slot}" data-x="${x}" data-y="${y}" data-s="${s}" style="transform:translate(${x}px,${y}px) scale(${s})"><circle class="tkl" cy="${r * .2}" r="${r}"/><circle class="tkd" r="${r}"/><g class="pc p${p}" transform="translate(${-r * .98} ${-r * .98}) scale(${r * 1.96 / 100})">${toonG(p)}</g></g>`;
+    tokens += `<g class="tok ${p}${moved ? ' moved' : ''}${kn ? ' knocked' : ''}${opts.turn === p && !mini ? ' turn' : ''}" data-slot="${slot}" data-x="${x}" data-y="${y}" data-s="${s}" style="transform:translate(${x}px,${y}px) scale(${s});--tkx:${x}px;--tky:${y}px;--tks:${s}"><circle class="tkl" cy="${r * .2}" r="${r}"/><circle class="tkd" r="${r}"/><g class="pc p${p}" transform="translate(${-r * .98} ${-r * .98}) scale(${r * 1.96 / 100})">${toonG(p)}</g></g>`;
   }
   const pow = opts.pow && !mini ? burst(opts.pow.x, opts.pow.y, opts.pow.cls || '', opts.pow.d) : '';
   return `<svg class="track${mini ? ' small' : ''}${opts.cls ? ' ' + opts.cls : ''}" viewBox="0 0 ${spec.w} ${spec.h}" aria-hidden="true"><path class="path" d="${d}"/>${arrows}${spaces}${trail}${opts.overlay || ''}${nums}${start}${finish}${shadows}${pow}${tokens}</svg>`;

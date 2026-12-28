@@ -686,8 +686,12 @@ main.scr.mini.inrun .back { visibility: hidden; pointer-events: none; }
 .track .snake.hot > g { animation: snkgulp .45s var(--d, 0ms) cubic-bezier(.2, .9, .3, 1.2) both; }
 @keyframes snkgulp { 40% { scale: 1.4; } }
 .track .tok.knocked { animation: none; }
-.track .tok.turn { animation: tokbob 1.1s ease-in-out infinite; }   /* the piece of the player to move bobs on its space (its own `translate`: the piece's place is its transform) */
-@keyframes tokbob { 50% { translate: 0 -1.3px; } }
+.track .tok.turn { animation: tokbob 1.1s ease-in-out infinite; }   /* the piece of the player to move bobs on its space */
+/* (its whole transform, from the place ui/track.js writes on the piece as --tkx, --tky and --tks: a browser can run that
+   without painting. As `translate` alone on a piece inside an SVG, Chromium laid the track out and painted it again 60
+   times a second: 57 to 70% of a slow phone's main thread for as long as a player looked at Snakes and Ladders, Candy
+   Race or Bump on their turn. December 2026.) */
+@keyframes tokbob { 0%, 100% { transform: translate(var(--tkx, 0px), var(--tky, 0px)) scale(var(--tks, 1)); } 50% { transform: translate(var(--tkx, 0px), calc(var(--tky, 0px) - 1.3px)) scale(var(--tks, 1)); } }
 /* the result line's second part (the ladder, the snake, the bump): it pops in as the piece gets there */
 .dielab .rl2 { display: inline-block; }
 .dielab.late .rl2 { animation: rlpop .28s var(--d, 0ms) cubic-bezier(.2, .9, .3, 1.3) both; }

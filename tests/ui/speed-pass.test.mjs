@@ -79,6 +79,16 @@ test('the board\'s your-turn pulse animates opacity alone, on its own copy of th
   assert.match(read('src/ui/board.js'), /hashSvg\('hpulse'/, 'the board draws the pulse\'s copy');
 });
 
+test('the bobbing piece of a race track animates its whole transform, which a browser runs without painting', () => {
+  const css = read('src/ui/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const kf = css.match(/@keyframes tokbob\s*\{([\s\S]*?\})\s*\}/);
+  assert.ok(kf, 'the bob\'s keyframes');
+  const props = [...new Set([...kf[1].matchAll(/([a-z-]+)\s*:/g)].map(m => m[1]))];
+  assert.deepEqual(props, ['transform'], 'transform alone: `translate` by itself on a piece inside an SVG is laid out and painted every frame in Chromium (the whole track, 60 times a second)');
+  assert.match(kf[1], /var\(--tkx[^)]*\)[\s\S]*var\(--tky[^)]*\)[\s\S]*var\(--tks[^)]*\)/, 'from the place the track writes on the piece');
+  assert.match(read('src/ui/track.js'), /transform:translate\(\$\{x\}px,\$\{y\}px\) scale\(\$\{s\}\);--tkx:\$\{x\}px;--tky:\$\{y\}px;--tks:\$\{s\}/, 'the piece carries its place for the keyframes, the same figures as its transform');
+});
+
 // The page's kind and a mini-game screen's marks, as classes (never #app:has(…) or main:has(…): tests/ui/css-has.test.mjs).
 const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : stub()), apply: () => stub(), construct: () => stub(), set: () => true });
 for (const k of ['document', 'window', 'localStorage', 'sessionStorage', 'navigator', 'location', 'history', 'matchMedia', 'requestAnimationFrame', 'cancelAnimationFrame', 'Element', 'HTMLElement', 'CSS', 'AudioContext', 'Image', 'fetch', 'performance']) {
