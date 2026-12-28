@@ -65,9 +65,13 @@ test('both panels where there is room, one screen on a phone', { skip }, async (
       await lay(p, NINE);
       let b = await boxes(p);
       assert.equal(!!b.rest, two, at + ': an empty half beside the board, or none');
+      await p.evaluate(() => { window.tapLog = []; for (const t of ['touchstart', 'touchend', 'touchcancel', 'contextmenu', 'click']) document.addEventListener(t, e => window.tapLog.push(`${Math.round(performance.now())} ${t} ${e.target.className || e.target.tagName}`), true); });
       await p.tap(square(2)); await p.waitForTimeout(500);
+      // One tap, never a second: a busy machine may show it late (28 December 2026: it failed once on GitHub, in a release,
+      // and never again in 600 tries there), but a tap that is lost fails, and says what the page saw of it.
+      await p.waitForSelector('#app .gwrap', { timeout: 5000 }).catch(() => {});
       b = await boxes(p);
-      assert.ok(b.mini, at + ': the square is open');
+      assert.ok(b.mini, at + ': the square is open ' + (b.mini ? '' : JSON.stringify(await p.evaluate(() => { const s = window.state; return { saw: window.tapLog, now: Math.round(performance.now()), screen: s.screen, zoom: s.zoom, turn: s.turn, lock: s.lock, flash: !!s.flash }; }))));
       assert.equal(!!b.board, two, at + ': the board beside it, or gone');
       assert.equal(b.scroll, false, at + ': nothing scrolls');
       if (two) {
