@@ -89,6 +89,7 @@ async function phone(browser, name) {
       const d = route.request().method() === 'POST' ? (route.request().postDataJSON() || {}).data || {} : {};
       if (d.move === undefined) return route.continue();
       const k = n++ % 3;
+      if (k < 2) log(`  bad line: ${name}'s move ${k ? 'lost its answer' : 'never arrived'}`);
       if (k === 0) return route.abort('internetdisconnected');
       if (k === 1) { await route.fetch().catch(() => {}); return route.abort('connectionreset'); }
       return route.continue();

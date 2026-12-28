@@ -75,7 +75,8 @@
           "covers": [
             "online-move-recovery",
             "online-first-read-recovery",
-            "live-match-menu-resume"
+            "live-match-menu-resume",
+            "online-move-kept-sent"
           ]
         },
         {
@@ -4636,6 +4637,17 @@
             "Needs a new build of the app from Xcode on the phone that sends.",
             "Play a friend, Challenge a friend, Invite someone new, then AirDrop it to another iPhone: it offers to open the game (or the website without the app) and joins the room.",
             "Send another one with Messages: the words, the code and the link all still arrive."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "online-move-kept-sent",
+          "title": "A move on a weak connection is never lost",
+          "steps": [
+            "In a daily game, turn on Airplane Mode right after opening a mini-game (within 2 seconds) and make your move, or make a move and turn it on at once.",
+            "The move stays on the board. After a few seconds the bar at the top says the connection is lost or that your move is still being sent.",
+            "Turn Airplane Mode off: the move goes in by itself, once, and it's the other player's turn.",
+            "Make a move in Airplane Mode the same way, close the app, turn Airplane Mode off and open the app again: the move goes in without you making it again."
           ],
           "who": "you"
         }
