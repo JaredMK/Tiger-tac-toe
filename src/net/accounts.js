@@ -5,7 +5,7 @@ import { PLATFORM } from './platform.js';
 import { PROVIDERS, appleRevoke, providerSignIn, providerSignOut } from './auth.js';
 import { NET_MS, call, configured, connectStep, fb, loadFirebase, setConnectWhy, warm } from './connect.js';
 import { enterMatched, holdResume, resumeAccount, search, startSearch, stopSearch } from './matchmaking.js';
-import { hostRoom } from './room.js';
+import { hostRoom, inviteKeep, inviteKept, joinCode, joinRoom, setJoinCode, setJoinInvite } from './room.js';
 import { fetchReleases, fetchStagingMode } from './releases.js';
 import { clearStats, refreshStats } from './statscache.js';
 import { devAct, devError, flushGuest, flushLocal, guestSignedUp, pendingLocal, testerTag, track } from './tracking.js';
@@ -133,7 +133,7 @@ export function finishLogin() {
     if (msg && !(acct.user)) { loginMsg = msg; state.screen = 'login'; save(); return; }
   }
   if (!go || !acct.user) return;
-  afterLogin = ['find', 'profile', 'host', 'friend', 'human', 'games'].includes(go) ? go : null;
+  afterLogin = ['find', 'profile', 'host', 'friend', 'human', 'games', 'join'].includes(go) ? go : null;
   loginFinishing = true;
   if (state.screen !== 'username') state.screen = 'login';   // shows "Logging you in…" until the profile is in
   afterAccount();
@@ -321,6 +321,12 @@ export function afterAccount() {
   const go = afterLogin; afterLogin = null;
   if (go === 'profile') { openProfile(acct.user.uid, 'menu'); return; }
   if (go === 'host') { hostRoom(null, false, challengeKind); return; }       // logged in on the way to hosting: the room opens at once
+  if (go === 'join') {                                                       // logged in from the join screen (an invite's link, or a typed code): into the room under the username
+    const code = /^[A-Z]{5}$/.test(joinCode) ? joinCode : inviteKept();
+    inviteKeep(null); setJoinInvite(false); state.screen = 'join'; state.online = null;
+    if (code) { setJoinCode(code); guardNew(() => joinRoom(code, acct.profile.username, false)); } else save();
+    return;
+  }
   state.screen = go === 'find' ? 'find' : go === 'friend' ? 'friend' : go === 'human' ? 'human' : go === 'games' ? 'games' : 'menu';   // (games: a guest with a daily game going, signed up from Active Games)
   save();
   if (go === 'find') startSearch();             // logged in on the way to Find Match: searching at once

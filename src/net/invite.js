@@ -4,8 +4,8 @@
 // only the link (or keeps the text and drops a link it turned into a preview). The link is the site's own (staging's on
 // staging, production's in the app: net/platform.js inviteSite); /join/CODE opens the join flow on the web (firebase.json
 // redirects it to /?room=CODE) and in the app (a Universal Link: scripts/build-site.js aasa), and ?room=CODE still works
-// (ui/input.js linkCode reads both). Shared as this one text, with no separate url field (net/platform.js shareText),
-// and copied as the same text (net/room.js copyInvite).
+// (ui/input.js linkCode reads both). Shared as this one text, with no separate url field (net/platform.js shareText;
+// the app hands AirDrop the link alone, since AirDrop saves a text as a file), and copied as the same text (net/room.js copyInvite).
 import { inviteSite } from './platform.js';
 
 export const INVITE_HEAD = 'Join my Tic Tac Chaos game!';

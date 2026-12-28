@@ -365,7 +365,7 @@ export const SCRIPTS = {
   scoop: {
     async play(h) {
       h.cue(); await h.wait(300); const go = follow(h, r => r.steps > 600, 8000); await h.wait(4500); h.cue(); await go;
-      await near(h, playing, m => { m.stack.X = Array.from({ length: 21 }, (_, i) => i % 4); m.stack.O = [0, 2, 1, 3, 1, 0, 2, 3, 1, 2, 0]; }); await follow(h, wonRun); await h.won();
+      await near(h, playing, m => { m.stack.X = Array.from({ length: m.cfg.target - 1 }, (_, i) => i % 4); m.stack.O = [0, 2, 1, 3, 1, 0, 2, 3, 1, 2, 0]; }); await follow(h, wonRun); await h.won();
     },
   },
   pinball: {

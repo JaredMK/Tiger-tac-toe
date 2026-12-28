@@ -2,7 +2,7 @@
 // the match as the server runs it (a games/{id} match like Find Match's: net/matchmaking.js reads it, the moves go to
 // the server), and the opponent's moves played back on this phone.
 import { copyText, shareText } from './platform.js';
-import { buildInvite } from './invite.js';
+import { buildInvite, inviteLink } from './invite.js';
 import { pickText, restrictGames } from '../core/games.js';
 import { NAME_MAX, playerName } from '../core/match.js';
 import { upgradeMini } from '../core/minis.js';
@@ -14,7 +14,7 @@ import { echoPinned } from '../games/echo/view.js';
 import { oddPinned } from '../games/oddone/view.js';
 import { TYPES, viewOf } from '../games/index.js';
 import { SND, matchEndSound } from '../audio/sound.js';
-import { acct, connectQuiet, loggedIn, setAfterLogin } from './accounts.js';
+import { acct, connectQuiet, hadAccount, loggedIn, redirectPending, setAfterLogin } from './accounts.js';
 import { call, connectFirebase, connected, fb, serverNow } from './connect.js';
 import { heldSeat, isMM, listenGame, onGameValue, resignMM } from './matchmaking.js';
 import { scFollow } from './chaos.js';
@@ -709,12 +709,12 @@ export function quitMatch() {
   commit();
 }
 // The invite (Share invite, Copy invite): the one text net/invite.js buildInvite makes, the code and the /join/CODE link in
-// it, shared as that text alone with no separate url field (some apps share the url instead of the text) and copied as the
-// same text. The link joins at once; the code goes in the Join screen.
+// it, shared as that text alone with no separate url field (some apps share the url instead of the text; AirDrop alone
+// gets the link, net/platform.js shareText) and copied as the same text. The link joins at once; the code goes in the Join screen.
 export async function shareRoom() {
   const text = buildInvite(state.online.code);
   devAct('invite', 'share');                                      // (the growth events: an invite sent, by its channel)
-  try { if (await shareText(text)) return; }                      // (the share sheet: the app's or the browser's, net/platform.js)
+  try { if (await shareText(text, inviteLink(state.online.code))) return; }                      // (the share sheet: the app's or the browser's, net/platform.js)
   catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(String(e.message || '')))) return; }
   await copyInvite(true);                                          // (no share sheet here: the invite is copied instead)
 }
@@ -758,6 +758,20 @@ export function init() {
 // Setters for the names other modules reassign (an imported name is read-only there).
 export function setAwayNote(v) { awayNote = v; }
 export function setJoinCode(v) { joinCode = v; }
+// A join link opened (main.js, ui/input.js's Leave & Join), 28 December 2026, Jared: someone with no account is asked
+// first, on the join screen (ui/screens/online.js renderJoin): Log in or create account, or a name to play as a guest.
+// It no longer seats them as "Friend" unasked. Someone logged in, or whose saved sign-in is on its way back, joins at
+// once as before (the server seats an account under its username). The code is kept on the device while they sign in
+// (a sign-in that leaves the page comes back to it: accounts.js afterAccount 'join').
+export let joinInvite = false;
+const INVITE_KEY = KEY + '.joinLink';
+export function setJoinInvite(v) { joinInvite = !!v; }
+export function inviteKeep(code) { try { if (code) localStorage.setItem(INVITE_KEY, code); else localStorage.removeItem(INVITE_KEY); } catch (e) { /* no storage */ } }
+export function inviteKept() { try { const c = localStorage.getItem(INVITE_KEY) || ''; return /^[A-Z]{5}$/.test(c) ? c : ''; } catch (e) { return ''; } }
+export function linkJoin(code) {
+  if (loggedIn() || hadAccount() || redirectPending()) { joinInvite = false; joinRoom(code, joinName.trim() || 'Friend', false); return; }
+  joinInvite = true; joinCode = code; state.online = null; state.screen = 'join'; setNet('idle', ''); commit();
+}
 export function setJoinName(v) { joinName = v; }
 export function setMoveTimer(v) { moveTimer = v; }
 export function setMoveWait(v) { moveWait = v; }

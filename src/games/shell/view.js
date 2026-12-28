@@ -101,7 +101,7 @@ function shellFrame(c, W, H, now) {
   c.clearRect(0, 0, W, H);
   const box = (y, h) => { c.beginPath(); if (c.roundRect) c.roundRect(1.5, y, W - 3, h, 13); else c.rect(1.5, y, W - 3, h); };
   c.fillStyle = Pal.ink; box(5.5, H - 7); c.fill();                                                // the mat: one flat panel in an ink frame, its hard shadow under it
-  c.fillStyle = Pal.stone; c.strokeStyle = Pal.ink; c.lineWidth = 3; box(1.5, H - 7); c.fill(); c.stroke();
+  c.fillStyle = Pal.wood; c.strokeStyle = Pal.ink; c.lineWidth = 3; box(1.5, H - 7); c.fill(); c.stroke();
   const pos = sc.cups.map((q, i) => { const k = 1 + 0.07 * q.z; return { i, q, x: G.x(q.x), y: G.y0 + q.z * G.ch, k, cw: G.cw * k, ch: G.ch * k }; });
   for (const p of pos) {                                                                           // each cup's shadow on the mat (smaller under a lifted one)
     const l = p.q.lift || 0;

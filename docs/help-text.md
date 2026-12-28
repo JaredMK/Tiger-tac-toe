@@ -1618,6 +1618,13 @@ Line, founding members: Sign up by {date} to get Premium free.
 Button: Create account
 Not now: Not now
 
+## Joining a friend with no account [joinask]
+Heading: Your friend invited you to play!
+Account button: Log in or create account
+Account line: Keep your games and stats on any device.
+Divider: or play as a guest
+Guest button: Play as a guest
+
 ## Guest in a daily game [guestkeep]
 Line: You are playing as a guest. Create an account to keep this game on any device and get notified when it is your turn.
 Button: Create account

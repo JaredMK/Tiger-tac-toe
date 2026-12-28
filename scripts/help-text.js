@@ -236,6 +236,13 @@ function loadModel(read, oldTypes) {
     fld('Button', region(ASK, /panel\('acct-ask', '([^']*)'/, 'sq')),
     fld('Not now', region(ASK, /data-act="acct-not">([^<]*)<\/button>/, 'tpl')),
   ]);
+  sec('other', 'joinask', 'Joining a friend with no account', [   // (the join screen's choice: ui/screens/online.js renderJoin)
+    fld('Heading', region('src/ui/screens/online.js', /export const JOIN_LEAD = '([^']*)'/, 'sq')),
+    fld('Account button', region('src/ui/screens/online.js', /export const JOIN_ACCT = '([^']*)'/, 'sq')),
+    fld('Account line', region('src/ui/screens/online.js', /export const JOIN_WHY = '([^']*)'/, 'sq')),
+    fld('Divider', region('src/ui/screens/online.js', /export const JOIN_OR = '([^']*)'/, 'sq')),
+    fld('Guest button', region('src/ui/screens/online.js', /export const JOIN_GUEST = '([^']*)'/, 'sq')),
+  ]);
   sec('other', 'guestkeep', 'Guest in a daily game', [   // (an invited friend playing before signing up: ui/screens/games.js)
     fld('Line', region('src/ui/screens/games.js', /export const GUEST_KEEP = '([^']*)'/, 'sq')),
     fld('Button', region('src/ui/screens/games.js', /panel\('guest-acct', '([^']*)'/, 'sq')),
