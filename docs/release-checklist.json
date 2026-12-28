@@ -277,6 +277,14 @@
           "covers": [
             "board-previews-pass"
           ]
+        },
+        {
+          "id": "your-hard-computer",
+          "title": "The Hard computer",
+          "steps": "Play two or three matches against the computer on Hard. It picks its squares better now. Judge whether it is as hard as you want.",
+          "covers": [
+            "hard-computer-feel"
+          ]
         }
       ]
     },
@@ -4788,6 +4796,31 @@
             "on": "2026-12-28",
             "how": "The automatic tests (many squares in a row with no repeat, for one player and for two online), the new puzzles and questions looked at on a 360 px screen, and the online flows with two phones on the test server. Every year in History Line checked against Wikidata or Wikipedia, every new trivia question read through, and the 157 least certain answers looked up on Wikipedia (4 that could not be confirmed taken out). Not played in a real match on a phone."
           }
+        },
+        {
+          "id": "hard-computer-picks-squares",
+          "title": "Hard computer picks its squares better",
+          "steps": [
+            "Play the computer on Hard. It now chooses which square to play with a judgment trained on thousands of practice matches.",
+            "Inside each mini-game it plays exactly as before, its mistakes included. Normal and Easy are unchanged.",
+            "Admin, Computer, Computer difficulty has a new column, Trained judgment: 1 for Hard, 0 for Normal and Easy."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "1,000 matches of the new Hard against the old Hard on the 19 live games with production's settings: it won 70% (661 won, 85 drawn, 254 lost). Hard against Normal: 82% of 500 matches (70% with the old way). Normal against the old Normal: 49% of 800, so no change. The full tests, and a Hard match played in a browser. Not played by a person."
+          }
+        },
+        {
+          "id": "hard-computer-feel",
+          "title": "Is Hard as hard as you want?",
+          "steps": [
+            "Play two or three matches against the computer on Hard.",
+            "It should be harder to beat than before, because it chooses its squares better. It still makes the same mistakes inside the mini-games.",
+            "Too hard, or still too easy? Say so. Turning it off is one number on the admin page: Computer, Computer difficulty, Trained judgment, Hard, 0."
+          ],
+          "who": "you"
         }
       ]
     }

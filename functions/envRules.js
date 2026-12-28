@@ -9,7 +9,7 @@
 //                     Chaos switch (superchaos: Classic only while it is off)
 //   features          Find Match on/off and admin-only (findMatch, findMatchAdmin)
 //   config/tune       every mini-game's settings (the Games page's fields, presets, Go again, Mode, the computer's levels)
-//   config/ai         the computer's difficulty (each level's Search, Sharpness, Mistakes, Risk) and the search's weights
+//   config/ai         the computer's difficulty (each level's Search, Sharpness, Mistakes, Risk, Trained judgment) and the search's weights
 //   config/anim       the pace (Animation speed, Speed's multiplier and effects)
 //   config/timer      Find Match's and friend games' default timer
 //   config/lineup     the Game lineup cards' backs (blurb, luck/skill, format)
