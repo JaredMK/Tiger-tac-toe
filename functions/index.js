@@ -1471,13 +1471,15 @@ exports.testAlert = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), asyn
 // One change to a game, run as a transaction on games/{id} (public and hidden parts together).
 // `step(rec, side, pub)` returns the engine's answer; on success the new record is written, the turn
 // clock started and, if the match is over, the result recorded afterwards.
-async function changeGame(id, uid, step, what) {   // what: the kind of change, for the match's log ('move', 'pick', 'reveal', 'start', 'open', 'timeout', 'resign', 'bot')
+async function changeGame(id, uid, step, what, again) {   // what: the kind of change, for the match's log ('move', 'pick', 'reveal', 'start', 'open', 'timeout', 'resign', 'bot')
   let out = { ok: false, reason: 'missing' }, over = false, info = null, who = null, end = null, daily = null, dealt = null, humans = [];
   const res = await db.ref(`games/${id}`).transaction(cur => {
     if (cur === null) { out = { ok: false, reason: 'missing' }; return cur; }   // (a first guess from an empty cache: retried with the real value)
     const pub = cur.pub;
+    const side = uid && pub ? sideOf(pub, uid) : null;
+    const rep = again && side ? again(parse(pub.state), side) : null;   // (a move sent again after its answer was lost: answered, never played twice, the one that ended the match too)
+    if (rep && (rep.ok || pub.status === 'playing')) { out = rep; return undefined; }
     if (!pub || pub.status !== 'playing') { out = { ok: false, reason: 'over' }; return undefined; }
-    const side = uid ? sideOf(pub, uid) : null;
     if (uid && !side) { out = { ok: false, reason: 'not-player' }; return undefined; }
     who = side;
     const rec = { state: parse(pub.state), secrets: parse(cur.sec), sides: sidesOf(cur) }, turn0 = rec.state.turn;
@@ -1503,6 +1505,7 @@ async function changeGame(id, uid, step, what) {   // what: the kind of change, 
     if (pub.mode === 'daily') daily = { pub: { players: pub.players }, st: r.rec.state, turn0, missed: r.missed || null };   // (each player's list, and their notifications: after the write)
     return cur;
   }, undefined, false);
+  if (out.again) return out;
   if (!res.committed && out.ok) out = { ok: false, reason: 'busy' };
   const t = now(), lw = what || 'move', ev = [];
   if (out.ok) {
@@ -1577,7 +1580,7 @@ exports.move = onCall(Object.assign({ cpu: 1 }, HOT), async req => {
       : E.onlineCheck(sq.mini, side, d.move, now(), t && t.limit && t.deadline != null ? E.turnBegan(t) : null);
     if (chk && chk.why) return { ok: false, reason: chk.why };
     return E.applyOnlineMove(rec, side, i, chk && chk.move !== undefined ? chk.move : d.move, seedRng(), { rep: d.rep, at: now() });   // (at: the server's clock, the square's time: core/board.js sqEntry)   // (rep: the mover's inputs before the move, checked and kept by the engine for the other phone's replay)
-  }, 'move');
+  }, 'move', (st, side) => E.moveAgain(st, side, d.seq));
 });
 const MATCH_CLOCK_LATE_MS = 1500;   // a move reaching the server this long after a match clock's zero counts as too late (the connection's slack)
 // The turn's time is up: the player on the move misses the turn (a move under way ends as it stands), or
@@ -1871,7 +1874,7 @@ exports.voteCast = onCall(CALL, async req => {
   const r = await db.ref(`voteBallot/${wk}/${uid}/${kind}`).transaction(cur => { was = cur || null; return d.type; });
   if (!r.committed) return { ok: false, reason: 'busy' };
   if (was !== d.type) {
-    const up = { [`voteTally/${wk}/${kind}/${d.type}`]: ServerValue.increment(1) };
+    const up = { [`voteTally/${wk}/${kind}/${d.type}`]: ServerValue.increment(1), [`users/${uid}/voted/${wk}`]: true };   // (voted: the weeks this player voted in, for the outfit challenges: src/ui/gearlocks.js)
     if (was) up[`voteTally/${wk}/${kind}/${was}`] = ServerValue.increment(-1);
     await db.ref().update(up);
   }
@@ -2242,7 +2245,8 @@ async function autoStart(code) {
   if ((await dailyRunning(h.uid)) >= SOC.DAILY_MAX || (await dailyRunning(g.uid)) >= SOC.DAILY_MAX) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'dmax' }; }
   const gid = await startDaily(h.uid, h.client, g.uid, g.client, 'code', room.setup && room.setup.games, { names: { [h.uid]: h.name, [g.uid]: g.name } });   // (the host's picked mini-games, as the room holds them)
   if (!gid) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'games' }; }
-  await db.ref(`rooms/${code}`).update({ status: 'playing', game: gid, starting: null });
+  await db.ref().update({ [`rooms/${code}/status`]: 'playing', [`rooms/${code}/game`]: gid, [`rooms/${code}/starting`]: null,
+    [`users/${h.uid}/inv/${crypto.createHash('sha256').update(g.uid).digest('hex').slice(0, 16)}`]: true });   // (inv: each different friend who joined from this player's invite, no account ID kept: the outfit challenges, src/ui/gearlocks.js)
   return { ok: true, started: true, game: gid, daily: true };
 }
 // A daily game for two players (an accepted daily challenge, a daily code, Daily Random): the sides drawn, made at once

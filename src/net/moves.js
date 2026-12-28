@@ -8,11 +8,11 @@ import { makeRng } from '../core/random.js';
 import { PHYS_TYPES, physicsReady } from '../games/shared/physics.js';
 import { setTriviaFlip, triviaFlip } from '../games/trivia/view.js';
 import { SND } from '../audio/sound.js';
-import { NET_MS, call, connected, fb } from './connect.js';
+import { call, connected, fb } from './connect.js';
 import { isMM, recheckGame } from './matchmaking.js';
+import { onSending, sendMove, sending } from './sendmove.js';
 import {
-  blocked, moveTimer, moveWait, parseMatch, presentEntry, presentingSeq, remoteTurn, room, setMoveTimer,
-  setMoveWait, setPresentingSeq, showLatest
+  blocked, cantMove, moveTimer, moveWait, parseMatch, presentEntry, remoteTurn, room, setMoveWait, setPresentingSeq, showLatest
 } from './room.js';
 import { N, RNG, commit, flashTimer, holdTimer, noticeTimer, setFlashTimer, setHoldTimer, setNoticeTimer, state } from '../ui/app.js';
 import { startFx } from '../ui/fx.js';
@@ -22,6 +22,7 @@ import { repTake } from '../ui/replay.js';
 import { playFlash } from '../ui/turns.js';
 import { devStep, matchLog } from './tracking.js';
 import { scRequest } from './chaos.js';
+import { noteNet } from '../ui/turnbar.js';
 
 // ---------- moves: a request to the server ----------
 // a move request from this phone, or the move itself when the game is played here
@@ -45,7 +46,7 @@ export function attemptMove(m) {
 // Flood, Takeover, a Backgammon turn, a Dice Combo claim, a Shut the Box flip...). A move that rolls, spins or deals is
 // left to the server, as before, its control shown pressed until the record lands.
 const PREDICT = ['ttt', 'c4', 'hex', 'hexapawn'];
-export let predicted = null;                            // { seq, entry, squares }: the move shown here, not yet confirmed
+export let predicted = null;                            // { seq, entry, squares, state }: the move shown here, not yet confirmed (state: the match as it stands after it)
 function predictable(mini) {
   if (PREDICT.includes(mini.type)) return true;
   const R = rulesOf(mini.type), meta = (GAMES[mini.type] || {}).meta || {};
@@ -113,39 +114,56 @@ export function stopMoves() {
   predicted = null; sendSeq = null; moveTok++;
   physDrop(true);
 }
-export const RECHECK_MS = 1500;                        // a move the server took and the record still does not show after this: read it again (net/matchmaking.js recheckGame)
+export const RECHECK_MS = 1500, RECHECKS = 6;           // a move the server took and the record still does not show after this: read it again (net/matchmaking.js recheckGame), up to RECHECKS times
 export let tapEl = null;                                // the control just tapped (set by the tap, read by dbMove)
 export async function dbMove(i, m, rep) {
   const pressed = tapEl; tapEl = null;
-  if (blocked() || !fb || !room || i == null) { tapHeld(i); return false; }   // (never silently: the player hears and reads why, and the match log keeps it)
+  if (cantMove() || !fb || !room || i == null) { tapHeld(i); return false; }   // (never silently: the player hears and reads why, and the match log keeps it)
   setMoveWait(Date.now());
   const shot = isMM() && launchShot(i, m);                       // a physics shot: its motion from now, the server's result to come
   if (isMM() && pressed && !shot) pressed.classList.add('pend'); else render();   // online: the press shows on the control at once (no redraw until the server answers)
-  clearTimeout(moveTimer); setMoveTimer(setTimeout(() => { if (moveWait) { setMoveWait(null); render(); } }, NET_MS.move));
   if (!isMM()) { setMoveWait(null); render(); return false; }   // (a lobby: no match to move in)
   const pr = shot ? null : predictMove(i, m, rep);               // the server checks and makes the move
   if (pr && !pr.ok) { setMoveWait(null); moveRejected(pr.reason); render(); return true; }   // refused by the rules here: nothing is sent
-  if (pr) { predicted = { seq: pr.seq, entry: pr.entry, squares: pr.squares }; presentEntry(pr.rec.state, pr.entry, []); }   // shown now
-  clearTimeout(moveTimer); setMoveTimer(setTimeout(() => { if (moveWait) { setMoveWait(null); render(); } }, NET_MS.call));
+  if (pr) { predicted = { seq: pr.seq, entry: pr.entry, squares: pr.squares, state: pr.rec.state }; presentEntry(pr.rec.state, pr.entry, []); }   // shown now
   const tok = ++moveTok; sendSeq = (parseMatch(room.match) || { state: { seq: 0 } }).state.seq;
   const sent = sendSeq, o = state.online, game = o.game;
   const current = () => state.online === o && o.game === game && tok === moveTok;
-  try {
-    const r = await call('move', Object.assign({ game, square: i, move: m }, rep ? { rep } : {}));
-    if (!current()) return true;
-    if (!r.ok) { rollbackMove(r.reason); matchLog({ k: 'reject', q: i, why: r.reason || 'refused' }); if (!['notword', 'notallowed'].includes(r.reason)) recheckGame('refused'); }   // (a refusal may be a stale board: read the record again)
-    else if (sendSeq === sent) clearTimeout(recheckT), recheckT = setTimeout(() => {   // taken, but not on the record here yet: a quiet socket?
-      const cur = room && room.match ? parseMatch(room.match) : null;
-      if (current() && cur && cur.state && cur.state.seq <= sent) recheckGame('unseen');
-    }, RECHECK_MS);
-  }
-  catch (e) {
-    if (!current()) return true;
-    rollbackMove('network'); matchLog({ k: 'reject', q: i, why: String((e && (e.code || e.message)) || 'network').slice(0, 60) });
-  }
-  sendSeq = null; clearTimeout(moveTimer); setMoveWait(null); render();
+  // The move waits for its answer however long the line takes (net/sendmove.js sends it again until the server has it), and
+  // the controls stay shut until the record shows it: a board from before the move never asks for it a second time.
+  let r = null, err = null;
+  try { r = await sendMove(Object.assign({ game, square: i, move: m, seq: sent }, rep ? { rep } : {})); } catch (e) { err = e; }
+  if (!current()) return true;
+  if (r && r.ok) { if (sendSeq === sent) awaitRecord(sent, current); return true; }
+  rollbackMove(err ? 'network' : r.reason);
+  matchLog({ k: 'reject', q: i, why: err ? String(err.code || err.message || 'network').slice(0, 60) : r.reason || 'refused' });
+  if (err || !['notword', 'notallowed'].includes(r.reason)) recheckGame('refused');   // (a refusal may be a stale board: read the record again)
+  freeMove();
   return true;
 }
+function freeMove() { sendSeq = null; clearTimeout(recheckT); clearTimeout(moveTimer); setMoveWait(null); render(); }
+// Taken by the server, but not on the record here yet (a quiet socket?): read again until it is (moveSeen frees the
+// controls as it lands), then let go all the same.
+function awaitRecord(sent, current, n = 0) {
+  clearTimeout(recheckT);
+  recheckT = setTimeout(() => {
+    if (!current() || sendSeq !== sent) return;
+    if (n >= RECHECKS) { freeMove(); return; }
+    recheckGame('unseen');
+    awaitRecord(sent, current, n + 1);
+  }, n ? 2 * RECHECK_MS : RECHECK_MS);
+}
+// A match opened while a move made in it is still going out (left for the menu, or the app closed, before the server
+// answered): the controls wait for that move too (net/matchmaking.js onGameValue).
+export function joinSending(st) {
+  const o = state.online, s = isMM() ? sending(o.game) : null;
+  if (!s || moveWait || predicted || !st || st.winner || st.turn !== o.me || s.data.seq !== st.seq) return;
+  const sent = s.data.seq, tok = ++moveTok, current = () => state.online === o && o.game === s.data.game && tok === moveTok;
+  sendSeq = sent; setMoveWait(Date.now());
+  s.promise.then(r => { if (!current()) return; if (r.ok) { if (sendSeq === sent) awaitRecord(sent, current); } else { recheckGame('refused'); freeMove(); } },
+    () => { if (current()) freeMove(); });
+}
+onSending(() => { if (state.online) { noteNet(); render(); } });
 // A tap the phone could not send (the move before still on its way, the other side on the move, the line down): the error
 // sound and a short note say so, and the match log keeps why (the admin's Match inspector), so a tap never just dies.
 // (The controls are disabled while the phone is blocked, so this is the odd tap that lands between a change and its redraw.)

@@ -389,12 +389,12 @@ Walkthrough 3: Get close enough first to win.
 
 ## Echo [echo]
 Category: More brain
-Play: Bet how many steps you can repeat, {minBet} to {maxBet}. Watch the pattern once, then tap it back.
-Win: Get it right and you score your bet. Make a mistake and you get no points. First to {target} points.
+Play: Pick how many steps you can repeat, {minBet} to {maxBet}. Watch the pattern once, then tap it back.
+Win: Get it right and you score that many points. Make a mistake and you get no points. First to {target} points.
 Lineup card: Pick how long a pattern you can tap back. Get it right for points. A mistake gets no points.
-Walkthrough 1: Bet how many steps you can repeat.
+Walkthrough 1: Pick how many steps you can repeat.
 Walkthrough 2: Watch the pattern, then tap it back in order.
-Walkthrough 3: Get it right to score your bet. A mistake gets no points.
+Walkthrough 3: Get it right to score that many. A mistake gets no points.
 
 ## Find the Pair [memory]
 Category: More brain

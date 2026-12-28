@@ -17,7 +17,7 @@ export { LEVELS, LEVEL_NAME, levelOf, AI_DEFAULTS, AI_LIMITS, AI_CFG, aiNorm, se
 export { mc2Pick } from './mc2.js';
 export { registerTunes, tuneFields, gameFields, tuneDefaults, tuneValue, tuneNorm, setTune, setTunes, tuneLive, tuneSnap, tune, setTuneVersions, tuneVersion, tuneVersions, miniVersion, tuneChanges, levelTune, aiMiss, aiThink, aiMissKey, aiThinkKey, AI_GROUPS, TUNE_GROUPS, AI_LEVELS_LIST } from './tune.js';
 export { gaussOf, makeRng, needRng, randInt, randomType, shuffle } from './random.js';
-export { resignLocal, RECENT_MAX, MATCH_FIELDS, secretOf, hideMini, matchRecord, fullState, settle, applyOnlineMove, applyOnlineTimeout, applyOnlinePick, applyOnlineReveal, applyOnlineStart, applyOnlineOpen, applyOnlineGo, newOnlineMatch, applyOnlineResign, applyChaosSubmit, applyChaosDeadline, applyChaosBegin, scReady, roomDue, applyRoomSweep, SC_ROOM, scResyncPlan, parseMatch, packMatch, matchTxn } from './records.js';
+export { resignLocal, RECENT_MAX, MATCH_FIELDS, secretOf, hideMini, matchRecord, fullState, settle, applyOnlineMove, moveAgain, applyOnlineTimeout, applyOnlinePick, applyOnlineReveal, applyOnlineStart, applyOnlineOpen, applyOnlineGo, newOnlineMatch, applyOnlineResign, applyChaosSubmit, applyChaosDeadline, applyChaosBegin, scReady, roomDue, applyRoomSweep, SC_ROOM, scResyncPlan, parseMatch, packMatch, matchTxn } from './records.js';
 export { SC_GAME, newScGame, scSideState, applyScMove, applyScTimeout, applyScBot, applyScBegin, applyScResign, applyScStart, scDue, scPublicState, scSideView, scFinal } from './scgame.js';
 export { onlineCheck, AUTO_FROM_PHONE, TIMED_RUN_TYPES, timedRunMs } from './verify.js';
 export { matchStats, boardVersions, topOpponents, oppTally } from './stats.js';

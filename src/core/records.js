@@ -164,6 +164,15 @@ export function applyOnlineMove(rec, side, i, m, rng, opts) {   // opts.rep: the
   const entries = [settle(full, rec.state.squares && rec.state.squares[i])];
   return { ok: true, rec: matchRecord(full), entries };
 }
+// A phone's request to move says how many actions the record held as the move was made (`seq`), so one sent again (its
+// answer lost on a weak connection: net/sendmove.js) is never played twice. null: the record stands where the move was
+// made, play it (or an older app, which says nothing); { ok, again }: this very move is on the record already;
+// { ok: false, 'stale' }: the match has moved on without it.
+export function moveAgain(state, side, seq) {
+  if (!Number.isInteger(seq) || !state || (state.seq || 0) === seq) return null;
+  const e = (state.recent || []).find(x => x.seq === seq + 1);
+  return e && e.by === side && !e.timeout ? { ok: true, again: true } : { ok: false, reason: 'stale' };
+}
 // The player on the move ran out of time (core/board.js timeoutMove): nothing is played for them. A missed
 // turn passes (no entry: nothing to play back; timer.miss tells the phones), a second miss in a row loses the
 // match; a move under way ends as it stands (its closing move, a Risky Rolls bank or a Blackjack stand, is

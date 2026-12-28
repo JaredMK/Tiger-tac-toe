@@ -5,6 +5,7 @@ import { heldSeat, setFindOn, setFindAdminOnly } from './matchmaking.js';
 import { NATIVE, clientInfo } from './platform.js';
 import { setFoundersOn, setLbLive, setPremiumLive, setPremiumSale, setTextChat, setReleaseAt, setOutLineup, setReleases, setTimerDefault } from './releases.js';
 import { presenceUp, setNet } from './room.js';
+import { sendNow } from './sendmove.js';
 import { commit, state } from '../ui/app.js';
 import { render } from '../ui/render.js';
 import { mustUpdate, openOnlineAsk } from '../ui/update.js';
@@ -107,7 +108,7 @@ export function onConnected(on) {
   if (on && state.online && state.online.me) presenceUp();
   // A held live match still has a running server clock. Every new socket needs its own disconnect hook.
   if (on && heldSeat()) presenceUp(heldSeat());
-  if (on) lostClear(); else lostWatch();
+  if (on) { lostClear(); sendNow(); } else lostWatch();   // (a move still going out goes at once: net/sendmove.js)
   if (state.online) render();
 }
 // The connection lost during an online match: after NET_LOST.afterMs without it (a blip never shows), the banner
@@ -141,6 +142,7 @@ export function init() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !fb) return;
     if (state.online || heldSeat() || !connected) bounce();
+    sendNow();
     tick();
   });
 }

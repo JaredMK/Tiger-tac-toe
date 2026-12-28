@@ -5,6 +5,7 @@ import { chatEmoji } from '../core/chat-emojis.js';
 import { chat, chatOn } from '../net/chat.js';
 import { chatEmojiIds, reactCooling, reactOn, rx } from '../net/reactions.js';
 import { awayNote, net, presence, room } from '../net/room.js';
+import { sendingSlow } from '../net/sendmove.js';
 import { N, NAV_SCREENS, esc, menuOpen, state, isYou } from './app.js';
 import { toon } from './art.js';
 import { scTurnText } from './chaos.js';
@@ -80,6 +81,7 @@ function netInfo() {
   if (net.status === 'error') return { cls: 'error', html: `${esc(net.msg)} <button class="btn" data-act="leave">Leave game</button>` };
   if (net.status === 'connecting') return { cls: 'connecting', html: esc(net.msg || 'Connecting…') };
   if (!connected) return netLost ? { cls: 'lost', html: 'Connection lost — reconnecting…' } : null;   // (a blip shows nothing: net/connect.js lostWatch, after NET_LOST.afterMs)
+  if (o.game && sendingSlow(o.game)) return { cls: 'note', html: 'Slow connection. Still sending your move…' };
   if (awayNote) return { cls: 'note', html: esc(awayNote) };
   if (o.me && o.joined && o.mode !== 'daily' && room && room.status === 'playing' && !state.winner && presence) {   // (presence null: not read yet; a daily game: being away is the normal state, never said, December 2026)
     const them = other(o.me), p = presence[them];

@@ -325,6 +325,8 @@ jobs:
         run: node scripts/backfill-trend.js
       - name: Back-fill the premium tags (pro/, once; the proSync trigger keeps them from then on)
         run: node scripts/backfill-pro.js
+      - name: Note the weekly votes players already voted in, for the outfit challenges (users/…/voted, once; voteCast keeps them from then on)
+        run: node scripts/backfill-voted.js
       - name: Check existing usernames against the word list (once per rules version)
         run: node scripts/check-usernames.js
       - name: Release switches set by request (once each)
