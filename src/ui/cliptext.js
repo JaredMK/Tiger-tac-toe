@@ -36,7 +36,7 @@ export const CLIP_TEXT = {
   dominoes: ['Tap a tile, then the matching end of the line.', 'Nothing fits? Draw.', 'Empty your hand first to win.'],
   doors: ['Tap a door. A dead end sends you out of another door.', 'The right door drops you down a floor.', 'Get out of the bottom floor first to win.'],
   duck: ['Tap a duck to hook it. Its points are on the bottom.', 'A boot is worth nothing.', 'Reach the target first to win.'],
-  echo: ['Bet how many steps you can repeat.', 'Watch the pattern, then tap it back in order.', 'Get it right to score your bet. A mistake gets no points.'],
+  echo: ['Pick how many steps you can repeat.', 'Watch the pattern, then tap it back in order.', 'Get it right to score that many. A mistake gets no points.'],
   faces: ['Pick a feature to ask about.', 'Faces that don\'t fit are crossed out.', 'Know who it is? Guess the face to win.'],
   flap: ['Tap to flap through the gaps.', 'A crash ends your run. The distance still counts.', 'Next turn you keep going from there. Reach the end first to win.'],
   flash: ['Tap Start and remember each card.', 'Answer the question about them.', 'Get enough right first to win.'],

@@ -104,15 +104,15 @@ function echoTable(mini, a, o) {
     : e ? `<div class="${sc}">${seq.map((_, i) => `<i class="${i < e.taps.length && (e.pass || i < e.failAt) ? 'on' : i === e.failAt && !e.pass && i < e.taps.length ? 'no' : ''}"></i>`).join('')}</div>` : '<div class="esteps"></div>';
   const who = p => `<b class="${p}">${N(p)}</b>`;
   const note = picking ? '<p class="arcnote">How many steps?</p>'
-    : trying ? `<p class="arcnote">Bet: ${seq.length} steps</p>`
-    : pre ? `<p class="arcnote">${who(mover)} bet ${e.len}</p>`
-    : fb ? `<p class="arcnote">${who(mover)} bet ${fb.bet}</p>`
+    : trying ? `<p class="arcnote">Picked: ${seq.length} steps</p>`
+    : pre ? `<p class="arcnote">${who(mover)} picked ${e.len}</p>`
+    : fb ? `<p class="arcnote">${who(mover)} picked ${fb.bet}</p>`
     : e ? '<p class="arcnote"></p>' : bet ? `<p class="arcnote">${who(mover)} bet ${bet.n}</p>` : o.view ? '<p class="arcnote"></p>' : `<p class="arcnote">${who(turn)} is choosing a bet</p>`;
   const res = e ? `<p ${lateAt('arcres ' + (e.pass ? 'ok' : 'no'), e.pass ? F.ding : pre)} role="status">${e.pass ? (pre ? `${who(mover)} made ${e.len} · +${e.len}` : `Made ${e.len}! +${e.len}`) : `${pre ? who(mover) + ' slipped' : 'Slipped'} at step ${e.failAt + 1} of ${e.len} · 0`}</p>`
     : l && l.len && !mine ? `<p class="arcres ${l.pass ? 'ok' : 'no'}">${l.pass ? `${who(l.by)} made ${l.len} · +${l.len}` : `${who(l.by)} slipped at step ${l.failAt + 1} of ${l.len}`}</p>` : '<p class="arcres"></p>';
   const goBtn = trying && !started;
   const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
-  const play = o.view ? '' : picking ? `<div class="cbtns one"><button class="big eplay ${mover}" data-act="echo-go">${PLAY}Bet ${betPick} · Play</button></div>`
+  const play = o.view ? '' : picking ? `<div class="cbtns one"><button class="big eplay ${mover}" data-act="echo-go">${PLAY}Pick ${betPick} · Play</button></div>`
     : `<div class="cbtns one${goBtn ? '' : ' hold'}"><button class="big eplay ${mover}" data-act="echo-play"${goBtn ? '' : ' disabled tabindex="-1" aria-hidden="true"'}>${PLAY}Play pattern</button></div>`;   // the row stays (hidden) so the pads never move
   return `<div class="g-arc g-echo"><div class="ctals">${tal('X')}${tal('O')}</div><div class="echo"${fxAttr(fresh ? echoDraft.at : null, 'rt')}>${note}${pads}${steps}${res}</div>${play}</div>`;
 }
@@ -146,10 +146,10 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   g = echoTable(mini, a, { view, locked, turn, zoom: state.zoom }); return g;
 }
 export function moveText(f, who) {
-  return f.echo ? (f.echo.bet ? `${who} bet ${f.echo.bet}` : f.echo.pass ? `${who} made ${f.echo.len}` : `${who} slipped at step ${f.echo.failAt + 1}`) : `${who} tried`;
+  return f.echo ? (f.echo.bet ? `${who} picked ${f.echo.bet}` : f.echo.pass ? `${who} made ${f.echo.len}` : `${who} slipped at step ${f.echo.failAt + 1}`) : `${who} tried`;
 }
 export const hold = f => (f.echo && f.echo.bet ? 0 : null);     // a bet: straight on to its pattern
-export function heldSub(mini, turn, f, a) { const b = echoBet(mini, turn); return f || !b ? '' : `<b class="${turn}">${N(turn)}</b> bet ${b.n}`; }
+export function heldSub(mini, turn, f, a) { const b = echoBet(mini, turn); return f || !b ? '' : `<b class="${turn}">${N(turn)}</b> picked ${b.n}`; }
 // Someone else's attempt: their pattern's notes, then their taps'. The result: a pattern beaten runs up the four pads' notes
 // and dings; a slip buzzes with the wrong tap (a missed turn has the page's own buzz) and the right pad's note follows.
 export function sounds(f, add, won, mini, last) {

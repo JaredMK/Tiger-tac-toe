@@ -61,11 +61,16 @@ function isGuest() { return !!state.online && state.online.role === 'guest'; }
 export function mySide() { return state.online ? state.online.me : state.cpu && state.cpu.length === 1 ? other(state.cpu) : null; }   // a match the computer plays both sides of has no side here
 export function remoteTurn() { return !!state.online && !state.winner && state.turn !== state.online.me; }
 // nothing to tap: the computer or the other player is on the move, a move of ours is still being written, or the line is down
+<<<<<<< HEAD
 // (a blip in the connection, under NET_LOST.afterMs, shuts nothing: a move made in it is kept and sent, net/sendmove.js)
 export function blocked() { return cantMove() || (!!state.online && !connected && (netLost || !!state.sc)); }
 // ...the same but for the line: an attempt played through a lost connection still goes in (net/moves.js dbMove keeps it).
 export function cantMove() { return cpuTurn() || remoteTurn() || !!moveWait || scWaiting(); }   // (Super Chaos: the move is in for this round)
 export function pinned() { return echoPinned() || oddPinned() || attPinned() || fingPinned() || !!viewOf('redlight').redPinned?.(); }   // an attempt under way that the player has started (Echo's pattern played, Odd One Out's grid revealed): they stay in the square until it goes in
+=======
+export function blocked() { return cpuTurn() || remoteTurn() || !!moveWait || (!!state.online && !connected) || scWaiting(); }   // (Super Chaos: the move is in for this round)
+export function pinned() { return echoPinned() || oddPinned() || attPinned() || fingPinned() || !!viewOf('redlight').redPinned?.() || !!viewOf('bullseye').bullsPinned?.(); }   // an attempt under way that the player has started (Echo's pattern played, Odd One Out's grid revealed): they stay in the square until it goes in
+>>>>>>> origin/staging
 export function lockMine() { return state.lock != null && (mySide() == null || state.turn === mySide()); }
 export function setNet(status, msg) { net = { status, msg: msg || '' }; noteNet(); if (status === 'error' || status === 'idle') { startBusy = false; startTap = null; startNote = null; } }   // (an error, or out of the room: Start game is a button again)
 export function roomRef(path) { return fb.m.ref(fb.db, 'rooms/' + state.online.code + (path ? '/' + path : '')); }
