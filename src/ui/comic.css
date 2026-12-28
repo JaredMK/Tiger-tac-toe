@@ -1966,3 +1966,12 @@ body:has(.chroot.on) .rotate { display: none !important; }   /* (a phone whose k
 .duohash { width: min(38%, 170px); height: auto; aspect-ratio: 1; color: color-mix(in srgb, var(--ink) 22%, transparent); }
 .duobox p { margin: 0; padding: 0 16px; text-align: center; text-wrap: balance; font: 400 24px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; color: color-mix(in srgb, var(--ink) 72%, transparent); }
 .duobox p .cpui { display: inline-block; width: .9em; height: .9em; vertical-align: -.08em; margin-right: .15em; }
+
+/* [join choice, 28 December 2026] The join screen for someone with no account: Log in or create account first, or a
+   name to play as a guest (ui/screens/online.js renderJoin). */
+.join-scr .jlead { margin: 0; text-align: center; font: 400 26px/1.1 'Bangers', sans-serif; letter-spacing: .5px; color: var(--ink); }
+.join-scr .jwhy { margin: -4px 0 0; text-align: center; font: 700 16px/1.25 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); }
+.join-scr .setup-box .primary.jacct { width: calc(100% - 24px); align-self: center; height: 60px; font-size: 26px !important; }
+.join-scr .jor { font: 700 16px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); margin-top: 4px; }
+.join-scr .setup-box .btn.jguest { width: calc(100% - 24px); align-self: center; height: 54px; font-size: 22px; }
+@media (max-width: 350px) { .join-scr .setup-box .primary.jacct { font-size: 22px !important; } }

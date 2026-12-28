@@ -67,6 +67,16 @@ test('Share invite and Copy invite, tapped: the one text with the code and the /
     await w.p.waitForFunction(() => state.screen === 'join', null, { timeout: 15000 });
     const j = await w.p.evaluate(async () => ({ code: (await import('/src/net/room.js')).joinCode, path: location.pathname + location.search }));
     assert.equal(j.code, CODE); assert.equal(j.path, '/', 'tidied: a reload is not a second join');
+    // someone with no account is asked first (28 December 2026): nobody is seated as "Friend" unasked
+    const ask = await w.p.evaluate(() => ({ online: !!state.online, acct: !!document.querySelector('[data-act="join-acct"]'), name: document.querySelector('#jname') && document.querySelector('#jname').value, code: !!document.querySelector('#jcode'), guest: !!document.querySelector('[data-act="join"]') }));
+    assert.deepEqual(ask, { online: false, acct: true, name: '', code: false, guest: true }, 'the link stops on the choice: Log in or create account, or a name to play as a guest');
+    await w.p.tap('[data-act="join"]'); await w.p.waitForTimeout(200);
+    assert.equal(await w.p.evaluate(() => !!state.online), false, 'no name typed: not joined');
+    assert.match(await w.p.evaluate(() => document.querySelector('main').textContent), /Type your name to play as a guest/);
+    await w.p.tap('[data-act="join-acct"]'); await w.p.waitForFunction(() => state.screen === 'login', null, { timeout: 5000 });
+    await w.p.tap('[data-act="menu"]'); await w.p.waitForFunction(() => state.screen === 'join', null, { timeout: 5000 });
+    assert.equal(await w.p.evaluate(() => !!document.querySelector('[data-act="join-acct"]')), true, 'Back from the login: the choice again, the invite kept');
+    await w.p.fill('#jname', 'Robin'); await w.p.tap('[data-act="join"]'); await w.p.waitForFunction(() => state.online && state.online.name === 'Robin', null, { timeout: 5000 });
     await w.ctx.close();
     // the iOS app's shell: the native Share plugin and Clipboard, the production site's address in the link
     const a = await page(browser, base, APP);

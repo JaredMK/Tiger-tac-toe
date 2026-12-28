@@ -27,7 +27,7 @@ import { connected, init as connectInit } from './net/connect.js';
 import { checkResume, freshVisit, openFind, resumable } from './net/matchmaking.js';
 import { fetchReleases } from './net/releases.js';
 import { warmSocial } from './net/social.js';
-import { closeSeat, init as roomInit, joinCode, joinName, joinRoom, resumeOnline, setJoinCode, setJoinName } from './net/room.js';
+import { closeSeat, init as roomInit, joinCode, joinName, joinRoom, linkJoin, resumeOnline, setJoinCode, setJoinName } from './net/room.js';
 import { chunkFailed, devAct, devAudio, devError, devOpen, devPulse, init as trackingInit, quitOnBoot, takeTag } from './net/tracking.js';
 import { devShort, ownerLink } from './net/owner.js';
 import { app, clockTimer, commit, save, setClockTimer, setMenuNote, state } from './ui/app.js';
@@ -164,12 +164,12 @@ function boot() {
     connectQuiet().then(() => { setAcctLoading(false); finishLogin(); commit(); if (play && !joinAsk) guardOnline(openFind); });
   }
   else if (play) guardOnline(openFind);                          // (a saved local match: the question first, ui/input.js guardNew)
-  if (autoJoin) guardOnline(() => joinRoom(autoJoin, joinName.trim() || 'Friend', false));
+  if (autoJoin) guardOnline(() => linkJoin(autoJoin));        // (someone with no account is asked first: log in, create an account, or play as a guest; net/room.js linkJoin)
   onAppLink(openLink);                                        // the app: a link opened while it runs (a Universal Link to tictacchaos.com/join/CODE or /?room=CODE)
 }
 const playWord = url => { try { return new URL(url, 'https://tictacchaos.com/').searchParams.get('play'); } catch (e) { return null; } };   // a link's ?play=: 'find' or 'friend'
 const playLink = url => playWord(url) === 'find';
-// A join link's code: the room joined at once (the name kept from before, else "Friend"; the code is the link's), or, with
+// A join link's code: the room joined at once by someone logged in, someone with no account asked first (net/room.js linkJoin), or, with
 // a match under way, the question whether to leave it first. Returns the code to join now, or null.
 function roomLink(link) {
   if (state.online && state.online.code === link) return null;            // the same room: carry on in it
@@ -182,7 +182,7 @@ function roomLink(link) {
 // the alert's Find Match link opens Find Match.
 function openLink(url) {
   const link = linkCode(url);
-  if (link) { const code = roomLink(link); commit(); if (code) guardOnline(() => joinRoom(code, joinName.trim() || 'Friend', false)); return; }
+  if (link) { const code = roomLink(link); commit(); if (code) guardOnline(() => linkJoin(code)); return; }
   if (playLink(url) && !matchUnderway()) guardOnline(openFind);
 }
 
