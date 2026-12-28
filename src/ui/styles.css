@@ -8747,6 +8747,9 @@ main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: n
 .chsvals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .chsvals i { display: flex; flex-direction: column; align-items: center; font: 400 18px/24px var(--font-display); font-style: normal; text-align: center; border: 2px solid transparent; border-radius: 8px; white-space: nowrap; } .chsvals i.now { background: #fff; border-color: var(--ink); font-size: 24px; } .chsvals i:not(.now) > b { opacity: .62; }
 .chsvals small { font: 700 14px/15px var(--font-text); } .chsvals b { font-weight: 400; } .chsvals i.used > b { opacity: .45; text-decoration: line-through; text-decoration-thickness: 2px; } .chsvals i.used > small { opacity: .55; }
 .chsdraw { position: absolute; left: 50%; top: 50%; translate: -50% calc(-50% - 2px); width: min(210px, 64%); height: 60px; margin: 0; }
+.chscard { position: relative; } .chstag { position: absolute; left: 50%; top: -11px; translate: -50% 0; padding: 0 9px; font: 700 14px/20px var(--font-text); font-style: normal; white-space: nowrap; color: #fff; background: var(--ink); border-radius: 10px; pointer-events: none; }   /* the card handed on by the other player (28 December 2026) */
+.chsdraw.one { left: calc(75% + 3px); width: calc(50% - 30px); padding-inline: 0; white-space: nowrap; }
+.g-chs.play .chscard.chson .chstag { animation: chstagin var(--go) ease-out both; } @keyframes chstagin { from { opacity: 0; } }
 .chscard.chsoff { opacity: .4; box-shadow: none; } .chscard.pick { box-shadow: 0 8px 0 var(--ink); transform: translateY(-3px); }
 /* a play (only while its flash is on the square) */
 .g-chs.play .chscard.pick { animation: chspick var(--go) cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes chspick { from { transform: none; } 45% { transform: translateY(-9px) scale(1.04); } to { transform: translateY(-3px); } }

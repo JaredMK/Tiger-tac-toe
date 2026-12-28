@@ -3,7 +3,7 @@
 // once for a square's settings (`solve`, a fraction of a second, kept) with both sides then playing their better card.
 // Easy judges the two cards by what each leaves (`turns`: the turns a side still needs). Normal and Easy slip by their
 // mistake rates (core/ai.js aiSlip).
-import { CHASE_DRAW, TRAP, chaseCfg, chaseDeck, chaseDrawFrom, chaseGap, chaseMove, chaseNext, chasePairs, other } from './rules.js';
+import { CHASE_DRAW, TRAP, chaseCfg, chaseDeck, chaseDrawFrom, chaseDraws, chaseGap, chaseKeep, chaseMove, chaseNext, chasePairs, other } from './rules.js';
 
 const shares = pairs => [0, 1, 2, 3, 4].map(k => pairs.reduce((s, q) => s + (q[0] === k || q[1] === k ? q[2] : 0), 0));
 // About how many turns a side needs: the spaces at the best of each pair as its cards stand, or the Traps still to play
@@ -47,7 +47,7 @@ export function solve(c) {
 // The one deck (v 2): the solved game above knows the kinds' shares but not which cards are used up, so Hard and Normal
 // look `LOOK` plays ahead with the deck as it really stands (the pairs it can turn up, a card gone once played, the
 // shuffle) and judge what lies beyond by the solved game. The mover's chance of winning by playing card k:
-const LOOK = 3;
+const LOOK = 3, LOOK_PASS = 4;
 function ahead(c, S, gap, a, b, deck, k, depth) {
   const x = chaseMove(c, gap, a[k], k); if (x.end) return x.end === 'backed' ? 0 : 1;
   if (depth <= 1) return S.play(gap, a, b, k);
@@ -61,6 +61,20 @@ function ahead(c, S, gap, a, b, deck, k, depth) {
   }
   return 1 - v;
 }
+// Pass the card (v 3): the card not played goes to the other player, who draws one to go with it. The mover's chance of
+// winning by playing k and handing j on, `deck` the deck once both are out of it: the other player's better play of j
+// or the card they draw, and so on `depth` plays deep, then the solved long view.
+function aheadPass(c, S, gap, a, b, deck, k, j, depth) {
+  const x = chaseMove(c, gap, a[k], k); if (x.end) return x.end === 'backed' ? 0 : 1;
+  if (depth <= 1) return S.play(gap, a, b, k);
+  const a2 = a.slice(); a2[k]++;
+  const from = chaseDraws(c, deck, j), g = c.n - gap + x.v; let v = 0;
+  for (const [i, p] of from.draws) {
+    const d2 = from.deck.map((n, q) => (q === i ? Math.max(0, n - 1) : n));
+    v += p * Math.max(aheadPass(c, S, g, b, a2, d2, j, i, depth - 1), aheadPass(c, S, g, b, a2, d2, i, j, depth - 1));
+  }
+  return 1 - v;
+}
 export function needs(pm, p) {
   const c = chaseCfg(pm), pairs = chaseDrawFrom(c, chaseDeck(pm, c)).pairs;
   return turns(c, pairs, shares(pairs), chaseGap(pm, p, c.n), pm.n[p]);
@@ -68,9 +82,13 @@ export function needs(pm, p) {
 export function best(pm, me, rng, style, ctx) {
   const c = chaseCfg(pm), deck = chaseDeck(pm, c), pairs = chaseDrawFrom(c, deck).pairs, gap = chaseGap(pm, me, c.n), a = pm.n[me], b = pm.n[other(me)];
   const wins = k => { const x = chaseMove(c, gap, a[k], k); return x.end === 'trap' || x.end === 'catch'; };
-  if (!pm.offer) return { move: CHASE_DRAW, q: pairs.reduce((s, [i, j, p]) => s + (wins(i) || wins(j) ? p : 0), 0) };   // q: the chance this turn takes the square
+  const keep = chaseKeep(pm, c);
+  if (!pm.offer) return { move: CHASE_DRAW, q: keep != null ? (wins(keep) ? 1 : chaseDraws(c, deck, keep).draws.reduce((s, [i, p]) => s + (wins(i) ? p : 0), 0)) : pairs.reduce((s, [i, j, p]) => s + (wins(i) || wins(j) ? p : 0), 0) };   // q: the chance this turn takes the square
   let worth;
-  if (!ctx || ctx.level !== 'easy') { const S = solve(c); worth = k => ahead(c, S, gap, a, b, deck, k, LOOK); }
+  if ((!ctx || ctx.level !== 'easy') && c.pass) {
+    const S = solve(c), o = pm.offer, d2 = deck.slice(); for (const i of keep != null ? [o[1]] : o) d2[i] = Math.max(0, d2[i] - 1);
+    worth = k => aheadPass(c, S, gap, a, b, d2, k, k === o[0] ? o[1] : o[0], LOOK_PASS);
+  } else if (!ctx || ctx.level !== 'easy') { const S = solve(c); worth = k => ahead(c, S, gap, a, b, deck, k, LOOK); }
   else {
     const share = shares(pairs);
     worth = k => {
