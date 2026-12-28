@@ -11,7 +11,7 @@
 //
 // What it is shown, all of it public: for each of the nine squares who holds it, and for an open one the turns each
 // side still needs there (the game's own `needs`) and which game it is (a few learned numbers a game: how its `needs`
-// really turn into wins; a game it has not met takes the average game's); for the candidate, its tactics' reckoning of
+// really turn into wins; a game it was not trained on takes the average game's); for the candidate, its tactics' reckoning of
 // the move (the chance it claims the square now or hands it over, the needs it leaves) and the plain score's parts
 // (the square's worth on the board, the move's gain, its score). The squares are read through the board's eight lines
 // (every line the same small net, either way round, then summed and maxed), so it knows the board's shape from the
@@ -27,9 +27,11 @@ import { JUDGE } from './judge-data.js';
 const L31 = Math.log(31), phi = x => Math.log1p(x < 30 ? x : 30) / L31;   // a count of turns on a scale that flattens out (Infinity: the top, with its own flag)
 const IN = 16, GF = 7;
 // The open squares holding a game it was not trained on that it will still judge, each as the average game (a game
-// not met has numbers of its own in the network, fitted by hiding one square's game in ten). More than this many on
-// the board and cpuMove chooses by the playouts instead.
-const UNMET = 0;
+// not met has numbers of its own in the network, fitted by hiding one square's game in ten): all nine. Measured
+// against the old Hard (docs/ai.md): two such games among the live ones 73%, where leaving those boards to the
+// playouts took 60%; a board of nothing but games it had never met, 60%. (Fewer, and cpuMove would choose a board
+// with more of them by the playouts: the training tools can set it, `unmet` in the numbers given to setJudge.)
+const UNMET = 9;
 let DATA = JUDGE, M = null;
 // Another set of numbers for the network (the training tools: a network still being tried; null: the game's own again).
 export function setJudge(data) { DATA = data || JUDGE; M = null; }
@@ -118,9 +120,8 @@ export function judgeCore(own, type, a, b, cs, moves) {
 }
 // Has the network been trained on this game?
 export const judgeKnows = type => { const m = model(); return !!m && m.known.has(type); };
-// Will the network judge this board? Not with more games on it that it was not trained on than it will take as the
-// average game (UNMET): its judgment of a board of games it has never met is worse than the playouts' (measured,
-// docs/ai.md), and cpuMove chooses by those instead.
+// Will the network judge this board? Not without its numbers, and not with more games on the board that it was not
+// trained on than it takes as the average game (UNMET: as shipped, it judges every board).
 export function judgeReads(state) {
   const m = model();
   if (!m) return false;
@@ -142,11 +143,16 @@ export function judgeValues(state, me, cands) {
   }
   return judgeCore(own, type, a, b, cands.map(c => judgeCand(c, a[c.square], b[c.square], me)), state.moves || 0);
 }
-// The candidate to play: the one the network rates highest (the first of equals); -1 without the network.
-export function judgePick(state, me, cands) {
-  const v = judgeValues(state, me, cands);
-  if (!v) return -1;
+// The candidate to play, from the network's values (judgeValues): the one it rates highest, the first of equals.
+// (No hand rule on top: letting the plain score choose among candidates within half a point of its best, or two
+// points, cost matches, and so would always finishing a square it is about to win: docs/ai.md.)
+export function judgeBest(v) {
   let k = 0;
   for (let i = 1; i < v.length; i++) if (v[i] > v[k]) k = i;
   return k;
+}
+// The candidate to play (its place among cands); -1 where the network does not judge the board.
+export function judgePick(state, me, cands) {
+  const v = judgeValues(state, me, cands);
+  return v ? judgeBest(v) : -1;
 }

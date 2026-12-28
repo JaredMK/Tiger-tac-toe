@@ -18,6 +18,6 @@ export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 export const lineupBlurb = 'Claim hexes. X joins left to right, O top to bottom. Complete your path first.';
 export const luckSkill = 5;
 export const format = 'shared';
-// The computer's levels (core/tune.js levelTune): no mistakes by default (December 2026: Hard plays its best move
-// every time; ai.js worse is what a mistake rate set on the admin's page plays).
-export const AI_LEVELS = { think: { hard: 250 } };
+// The computer's levels (core/tune.js levelTune): Hard slips now and then to a good-looking cell that is not its best
+// (ai.js worse), else on a board this small it would never lose a square.
+export const AI_LEVELS = { miss: { hard: 12 }, think: { hard: 250 } };

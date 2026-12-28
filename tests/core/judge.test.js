@@ -1,7 +1,7 @@
 'use strict';
 // The computer's trained judgment (src/core/judge.js, judge-data.js; docs/ai.md): Hard's choice of square. Its numbers
-// are of the shape the arithmetic expects, it judges a turned or mirrored board the same, it steps aside for a game it
-// was not trained on, and Hard chooses by it. Plain node --test.
+// are of the shape the arithmetic expects, it judges a turned or mirrored board the same, a game it was not trained
+// on is judged as the average game, and Hard chooses by it. Plain node --test.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');
@@ -62,7 +62,7 @@ test('the judgment: a share of matches for every candidate, the same on a turned
   assert.ok(seen > 40);
 });
 
-test('Hard chooses its square by the judgment; a game it was not trained on, or the setting off, and it chooses by its playouts', () => {
+test('Hard chooses its square by the judgment, a game it was not trained on judged as the average game; the setting off, and it chooses by its playouts', () => {
   const st = E.newMatch(lcg(3), { games: LINEUP.slice(0, 9) });
   E.localForget();
   const m = E.cpuMove(st, lcg(11), null, { level: 'hard' });
@@ -74,12 +74,24 @@ test('Hard chooses its square by the judgment; a game it was not trained on, or 
   E.setAiWeights({ hardJudge: 0 });
   try { const off = E.cpuMove(E.newMatch(lcg(3), { games: LINEUP.slice(0, 9) }), lcg(11), null, { level: 'hard' }); assert.ok(off.mc && !off.judge, 'the setting off: its playouts'); }
   finally { E.setAiWeights(null); }
+  // a game it was not trained on: judged all the same, as the average game (and exactly as any other game it does not know would be)
+  const st2 = E.newMatch(lcg(5), { games: LINEUP.slice(0, 9) }), own = new Int8Array(9), a = Float64Array.from({ length: 9 }, (_, j) => 3 + j / 4), b = Float64Array.from({ length: 9 }, (_, j) => 5 - j / 4);
+  const cs = [0, 4, 8].map(j => ({ square: j, q: 0.1, ql: 0, kind: 3, aa: a[j] - 1, ab: b[j], value: 6.5, gain: 0.1, score: 0.65, close: 0, safe: 0 }));
+  const types = st2.squares.map(s => s.mini.type), unknown = types.map((t, j) => (j === 4 ? 'no-such-game' : t)), other = types.map((t, j) => (j === 4 ? 'another-unknown' : t));
+  assert.equal(E.judgeKnows('no-such-game'), false);
+  const vu = E.judgeCore(own, unknown, a, b, cs, 9);
+  assert.deepEqual(E.judgeCore(own, other, a, b, cs, 9), vu, 'any game it does not know: the same average game');
+  assert.notDeepEqual(E.judgeCore(own, types, a, b, cs, 9), vu, 'a game it knows is judged as itself');
   const not = E.TYPES.find(t => !JUDGE.trained.includes(t) && !E.SC_ONLY.includes(t) && E.dealable(t));
   if (not) {
-    assert.equal(E.judgeKnows(not), false);
-    const st2 = E.newMatch(lcg(5), { games: LINEUP.slice(0, 8).concat(not) });
-    assert.ok(st2.squares.some(s => s.mini.type === not));
-    const p = E.cpuMove(st2, lcg(11), null, { level: 'hard' });
-    assert.ok(p.mc && !p.judge, `${not} on the board: its playouts`);
+    const st3 = E.newMatch(lcg(5), { games: LINEUP.slice(0, 8).concat(not) });
+    assert.ok(st3.squares.some(s => s.mini.type === not));
+    assert.equal(E.judgeReads(st3), true);
+    const p = E.cpuMove(st3, lcg(11), null, { level: 'hard' });
+    assert.ok(p.judge && !p.mc, `${not} on the board: still by the judgment`);
   }
+  // (the training tools can make it leave a board with too many such games to the playouts: `unmet`)
+  E.setJudge(Object.assign({}, JUDGE, { trained: LINEUP.slice(0, 8), unmet: 0 }));
+  try { E.localForget(); const p = E.cpuMove(E.newMatch(lcg(3), { games: LINEUP.slice(0, 9) }), lcg(11), null, { level: 'hard' }); assert.ok(p.mc && !p.judge, 'unmet 0 and a game outside its list: its playouts'); }
+  finally { E.setJudge(null); E.localForget(); }
 });

@@ -10,7 +10,7 @@ import { aiOf, metaOf, slipMode } from '../games/index.js';
 import { aiMiss } from './tune.js';
 import { aiWeights, levelCfg, levelOf } from './aiw.js';
 import { mc2Pick } from './mc2.js';
-import { judgeReads, judgeValues } from './judge.js';
+import { judgeBest, judgeReads, judgeValues } from './judge.js';
 
 /* ===================== Computer player =====================
  * The computer plays fairly: every decision starts from publicMini(), which holds only what a
@@ -296,7 +296,7 @@ export function cpuMove(state, rng, style, opts) {
   if (opts.seen && search && pool.length > 1) opts.seen(state, me, pool, st);   // (the training tools' window on a decision: the candidates, before the square is chosen; scripts/ai-judge-data.js)
   if (search && pool.length > 1) {
     const jv = byJudge ? judgeValues(state, me, pool) : null;       // the square the trained judgment rates highest
-    if (jv) { let k = 0; for (let i = 1; i < jv.length; i++) if (jv[i] > jv[k]) k = i; const c = pool[k]; best = { square: c.square, move: c.local.move, score: c.score, value: c.value, gain: c.gain, judge: { p: jv.map(v => Number(v.toFixed(3))) } }; }
+    if (jv) { const c = pool[judgeBest(jv)]; best = { square: c.square, move: c.local.move, score: c.score, value: c.value, gain: c.gain, judge: { p: jv.map(v => Number(v.toFixed(3))) } }; }
     else if (L.search > 0) best = mc2Pick(state, me, pool, rng, { playouts: L.search, explore: w.explore, fresh: w.fresh, prog: w.prog, drop: w.drop, close: 1, safe: 1 }, st, clock ? () => Math.max(0, t0 + budget - clock()) : null);
   }
   return done();

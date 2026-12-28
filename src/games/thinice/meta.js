@@ -10,7 +10,7 @@ export const explainer = { name: 'Thin Ice', play: 'Slide your penguin one step,
 export const explainVars = v => ({ stepText: v && v.steps === 'orth' ? 'up, down or sideways' : 'any direction', meltText: v && v.melt === 'on' ? ' The tile you leave sinks too.' : '' });
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-3 5 1 5-3 4 3-2 6H5z"/><path d="M10 13l1.500 3-2 2M15 12.500l-1 2.500"/><ellipse cx="12" cy="6" rx="2.800" ry="3.500" fill="currentColor"/></svg>';
 // Its settings (the admin's Games page; core/tune.js). The computer's mistakes (levelTune): a step and a smash at random.
-export const AI_LEVELS = { miss: { easy: 28, normal: 12 }, think: { normal: 200, hard: 400 } };
+export const AI_LEVELS = { miss: { easy: 28, normal: 12, hard: 18 }, think: { normal: 200, hard: 400 } };
 export const TUNE = [
   { k: 'size', label: 'Ice sheet size (tiles a side)', def: 5, min: 4, max: 6, step: 1, group: 'Board' },
   { k: 'holes', label: 'Tiles already gone at the start (in mirrored pairs, never beside a penguin)', def: 8, min: 0, max: 10, step: 2, group: 'Board' },

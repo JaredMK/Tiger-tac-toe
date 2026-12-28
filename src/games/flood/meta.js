@@ -23,5 +23,5 @@ export const TUNE = [
 export const lineupBlurb = 'Pick a color and your blob grows into it. Every square it grabs is yours. Grab enough first.';
 export const luckSkill = 4;
 export const format = 'shared';
-// The computer's levels (core/tune.js levelTune): its mistakes by level (Hard: none, December 2026).
-export const AI_LEVELS = { miss: { easy: 20, normal: 6 } };
+// The computer's levels (core/tune.js levelTune): its mistakes by level.
+export const AI_LEVELS = { miss: { easy: 20, normal: 6, hard: 2 } };

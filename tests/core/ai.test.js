@@ -63,7 +63,7 @@ test('levels: Hard takes a match-winning square and blocks one, like Normal; wit
   const block = board([T('X', 'X', null, 'O', 'O'), 'ttt', 'ttt', 'ttt', 'ttt', T('O', 'O')], [null, null, null, 'O', 'O'], 'X');
   const mb = E.cpuMove(block, lcg(5), null, { level: 'hard' });
   assert.equal(mb.square, 5); assert.equal(mb.move, 2);
-  const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [], 'X');
+  E.setTune('c4', { aiMissHard: 0 }); const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [], 'X'); E.setTune('c4', null);   // (Four in a Row's Hard without its own mistakes: they cut the playouts short)
   searching(() => {
     E.localForget(); const h1 = E.cpuMove(st, lcg(11), null, { level: 'hard' });
     E.localForget(); const h2 = E.cpuMove(st, lcg(11), null, { level: 'hard' });
@@ -78,7 +78,7 @@ test('levels: Hard takes a match-winning square and blocks one, like Normal; wit
   });
 });
 test('the match search compares the candidates on the same luck: the difference between two of them is known from fewer playouts', () => {
-  const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [null, 'X', null, null, 'O'], 'X');
+  E.setTune('c4', { aiMissHard: 0 }); const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [null, 'X', null, null, 'O'], 'X'); E.setTune('c4', null);
   let PB = null, ST = null;
   searching(() => E.cpuMove(st, lcg(4), null, { level: 'hard', seen: (s, me, pool, style) => { PB = E.mc2Problem(s, me, pool); ST = style; } }));
   E.localForget();
@@ -101,7 +101,7 @@ test('the match search compares the candidates on the same luck: the difference 
   assert.ok(Array.from(a).every(v => v >= 0 && v <= 1));
 });
 test('levels: Hard keeps to its time budget with a clock, and still answers', () => {
-  const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [], 'X');
+  E.setTune('c4', { aiMissHard: 0 }); const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [], 'X'); E.setTune('c4', null);   // (Four in a Row's Hard without its own mistakes: they cut the playouts short)
   searching(() => {
     const m = E.cpuMove(st, lcg(2), null, { level: 'hard', clock: () => performance.now(), budget: 30 });
     E.localForget();
@@ -139,7 +139,7 @@ test('catching up: a square the other side is well ahead in, with little chance 
     const behind = board([pig(0, 0), null, null, null, pig(13, 42)], [], 'X');   // the centre: O needs one more turn, X four
     for (let i = 0; i < 9; i++) if (i !== 0 && i !== 4) behind.squares[i].owner = null;
     behind.squares.forEach((s, i) => { if (i !== 0 && i !== 4) s.mini = pig(0, 0); });
-    const go = E.cpuMove(behind, lcg(5), null, { level: level === 'easy' ? 'normal' : level });
+    const go = searching(() => E.cpuMove(behind, lcg(5), null, { level: level === 'easy' ? 'normal' : level }));   // (the plain score's rule and the search's: Hard with its judgment off)
     assert.notEqual(go.square, 4, `${level}: builds elsewhere, not in the centre O has nearly won`);
   }
   const threat = board([null, pig(0, 0), null, null, pig(13, 42), null, null, pig(0, 0)], [null, 'O', null, null, null, null, null, 'O'], 'X');

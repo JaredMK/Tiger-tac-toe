@@ -20,9 +20,9 @@
 // closeTo, safeLead). Pure: the clock, where there is one, is passed in (until: the ms left), every random choice
 // from the rng (one draw a round).
 //
-// Who chooses by it: a level with Search and without the trained judgment (Normal), and Hard when a game its
-// judgment was not trained on is on the board (judge.js). The model is the limit, not the playouts: it is far too
-// sure of itself, and in whole matches its choice wins no more than the plain score's (docs/ai.md).
+// Who chooses by it: a level with Search and without the trained judgment (Normal; Hard with its judgment switched
+// off). The model is the limit, not the playouts: it is far too sure of itself, and in whole matches its choice
+// wins no more than the plain score's (docs/ai.md).
 import { LINES } from './board.js';
 import { AI, CATCH, catchUp, needsOf } from './ai.js';
 import { publicMini } from './minis.js';
