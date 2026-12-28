@@ -2,6 +2,7 @@
 // skipped, on this phone and online, and the list itself never reaches a phone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as E from '../../src/core/engine.js';
 import { freshest, noteDealt } from '../../src/core/recentwords.js';
 import { newMini } from '../../src/core/minis.js';
@@ -14,6 +15,9 @@ const WORD_GAMES = ['hangman', 'wordle', 'hive'];
 
 test('the lists: enough words that a repeat is rare', () => {
   assert.ok(new Set(WORDS_HANG).size >= 1000, 'Hangman'); assert.ok(new Set(WORDS5).size >= 1500, 'Five Letters'); assert.ok(hive.hiveCount() >= 200, 'Letter Hive');
+  const qs = JSON.parse(readFileSync(new URL('../../trivia.json', import.meta.url), 'utf8')).questions;
+  assert.ok(qs.length >= 1700, 'Trivia'); assert.ok(new Set(qs.map(q => q.id.slice(0, 6))).size === qs.length, 'each question its own key');
+  for (const q of qs) assert.equal(new Set([q.a, ...q.wrong].map(a => a.toLowerCase())).size, 4, q.q);
 });
 
 test('freshest: what was seen is left out; with all of it seen, the half seen longest ago', () => {
@@ -24,9 +28,9 @@ test('freshest: what was seen is left out; with all of it seen, the half seen lo
 });
 
 test('kept and read back; anything out of shape is left out; two players share a cut evenly', () => {
-  const s = { h: ['WINTER', 'COUNTRY'], w: ['OCEAN'], v: [12, 40], p: [7, 3] };
+  const s = { h: ['WINTER', 'COUNTRY'], w: ['OCEAN'], v: [12, 40], p: [7, 3], t: ['12fd1a'], e: [5, 188], s: ['00ab12'], c: ['ffaa00'] };
   assert.deepEqual(E.readWords(E.packWords(s)), s);
-  assert.deepEqual(E.readWords({ h: 'WINTER <b> winter', w: 'OCEAN TOOLONG', v: '3 x -1', p: '9 9 y' }), { h: ['WINTER'], w: ['OCEAN'], v: [3], p: [9] });
+  assert.deepEqual(E.readWords({ h: 'WINTER <b> winter', w: 'OCEAN TOOLONG', v: '3 x -1', p: '9 9 y', t: '12fd1a q7', e: '4 -2', s: 'zz', c: '' }), { h: ['WINTER'], w: ['OCEAN'], v: [3], p: [9], t: ['12fd1a'], e: [4], s: [], c: [] });
   for (const junk of [null, 5, 'x', [], { h: 4 }]) assert.equal(E.anyWords(E.readWords(junk)), false);
   assert.deepEqual(E.mergeWords({ h: ['A1', 'A2'] }, { h: ['B1'] }).h, ['A1', 'B1', 'A2']);
   assert.equal(E.addWords({ h: Array.from({ length: 900 }, (_, i) => 'W' + i) }, { h: ['NEW'] }).h.length, E.WORD_KEEP.h);
@@ -72,6 +76,33 @@ test('online: both players\' words are skipped, the match remembers its own, and
     const st = E.fullState(JSON.parse(JSON.stringify(rec)));
     assert.deepEqual(st.skip.h, skip.h); assert.equal(st.skip.fresh, undefined);
   }
+});
+
+test('Trivia: no question a player had lately, Shared and Race, until every other has come; the match carries only its own games\' lists', () => {
+  const bank = { questions: Array.from({ length: 120 }, (_, i) => ({ id: (i + 4096).toString(16).padStart(6, '0') + 'aaaa', cat: 'C' + (i % 3), diff: i % 2 ? 'easy' : 'medium', q: `Q${i}?`, a: 'R' + i, wrong: ['A' + i, 'B' + i, 'C' + i] })) };
+  E.setTriviaBank(bank);
+  try {
+    for (const mode of ['shared', 'race']) {
+      E.setTune('trivia', { mode });
+      const skip = E.readWords(null), rng = E.makeRng('tq' + mode), seen = new Set();
+      for (let k = 0; k < 12; k++) {
+        const st = { squares: [{ mini: newMini('trivia', rng, { skip }) }], skip }; E.triviaDeal(st, st.squares[0], rng);
+        const ids = E.wordsOf(st.squares[0].mini).t; assert.equal(ids.length, mode === 'race' ? 2 : 1);
+        for (const q of ids) { assert.ok(!seen.has(q), `${mode}: again after ${seen.size}`); seen.add(q); assert.ok(skip.t.includes(q) && skip.fresh.t.includes(q)); }
+      }
+    }
+    E.setTune('trivia', null);
+    const had = { ...E.readWords(null), t: bank.questions.slice(0, 60).map(q => q.id.slice(0, 6)), p: [1, 2, 3], h: ['OCEAN'] };
+    const rec = E.newOnlineMatch({ names: { X: 'A', O: 'B' }, games: only('trivia', 'timeline', 'patterns', 'palette'), timer: 30 }, E.makeRng('tm'), 'tm', 0, had), { skip } = rec.secrets;
+    assert.ok(skip.t.length > 60 && skip.e.length > 10 && skip.s.length && skip.c.length); assert.deepEqual([skip.p, skip.h], [[], []], 'no list of a game the match cannot deal');
+    const lately = bank.questions.slice(0, 60).map(q => q.id.slice(0, 6)); for (const q of skip.fresh.t) assert.ok(!lately.includes(q));
+    const open = JSON.stringify({ ...rec, secrets: null }); assert.ok(!/"skip"|"fresh"/.test(open));
+  } finally { E.setTune('trivia', null); E.setTriviaBank(null); }
+});
+
+test('Palette Duel: another color each time', () => {
+  const skip = E.readWords(null), seen = new Set(), rng = E.makeRng('pal');
+  for (let k = 0; k < 60; k++) { const m = newMini('palette', rng, { skip }), c = m.t.join(); assert.ok(!seen.has(c)); seen.add(c); }
 });
 
 test('a match without a list carries none', () => {

@@ -9,6 +9,7 @@
 // The target (`mini.t`, its color alone: the recipe that made it is never kept) is drawn at the deal from the colors a
 // day's color comes from in Perfect Palette: 2 to 4 paints, 4 to `hard` squirts, clearly a color (never a gray or a
 // mud), and no mix of 3 squirts or fewer makes it. Nothing is hidden and nothing by chance at a move.
+import { colorKey, freshest } from '../../core/recentwords.js';
 import { needRng, randInt } from '../../core/random.js';
 import { tune, tuneLive } from '../../core/tune.js';
 import { PM, PM_KEYS, PMT, paintAll, paintMatch, paintMix, paintRecipe, paintSum, paintTimes } from '../paintmix/rules.js';
@@ -36,9 +37,10 @@ export function palTargets(hard) {
     return paintSum(m) >= 4 && q.length >= 2 && q.length <= 4 && q.reduce(gcd) === 1 && m.k <= 1 && hi - Math.min(...c) >= 60 && hi >= 90 && !small.some(s => paintMatch(s, c) === 100);
   }));
 }
-export function create(type, rng) {
+export function create(type, rng, opts) {
   const mini = { type, t: null, g: [], last: null }, all = palTargets(palCfg(mini, tuneLive('palette')).hard);
-  mini.t = paintMix(all[randInt(needRng(rng), all.length)]);
+  const list = freshest(all, opts && opts.skip && opts.skip.c, m => colorKey(paintMix(m)));   // (the colors these players had lately left out)
+  mini.t = paintMix(list[randInt(needRng(rng), list.length)]);
   return mini;
 }
 export function apply(mini, p, m, rng, idx) {
