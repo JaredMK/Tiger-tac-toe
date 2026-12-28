@@ -119,7 +119,10 @@ cards: { pig, bulls, wheels, plinko }, ai }` from the public nodes `config/tune`
 records carry the games by name), and prints, for decisions it was not fitted to, how much more often its pick won
 its playouts than the plain score's pick did. That figure is noisy (a quarter of a point either way on 8,000
 decisions): whether one network is better than another is settled by matches, 1,200 or more. `docs/ai-ref.txt` names
-the engine the matches are played against; move it on once a new network is in.
+the engine the matches are played against; move it on once a new network is in. The practice data of December
+2026 is kept outside the repository (the project's shared files, `ai-judge/`: 6 MB packed), so new practice
+matches can be added to it rather than started over; it was made with the 13 built-in Hard mistake rates off, which
+the game has on.
 
 **The switch.** A level's fifth setting (`hardJudge` 1, `normalJudge` 0, `easyJudge` 0; `config/ai`, the admin's
 Computer difficulty card). Off, Hard chooses by the match search as it did before.
