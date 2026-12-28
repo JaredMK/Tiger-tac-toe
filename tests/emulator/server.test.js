@@ -551,6 +551,24 @@ test('a Find Match game: all mini-games, 30 seconds a turn, hidden values hidden
   await denied(peek.read(`oppStats/${g.X.uid}/${g.O.uid}`), "another's top opponents");
 });
 
+test('a move sent again (its answer lost on a weak connection) is answered and never played twice, the one that wins the match too', async () => {
+  const g = await pairUp(await player('Again'), await player('Twice'));
+  await nearWin(g.id, 'X');
+  const seq = (await gameState(g.id)).seq || 0, mv = { game: g.id, square: 4, move: 0, seq };
+  const both = await Promise.all([g.X.call('move', mv), g.X.call('move', mv)]);   // (the first still on its way as the second goes)
+  assert.ok(both.every(r => r.ok), JSON.stringify(both));
+  let s = await gameState(g.id);
+  assert.equal(s.seq, seq + 1, 'played once'); assert.equal(s.turn, 'O');
+  assert.deepEqual(await g.X.call('move', Object.assign({}, mv, { move: 1, seq: seq - 1 })), { ok: false, reason: 'stale' });
+  assert.equal((await g.O.call('move', { game: g.id, square: 4, move: 1, seq: seq + 1 })).ok, true);
+  assert.equal((await g.X.call('move', mv)).ok, true, 'a late repeat, the other side having moved since');
+  const win = { game: g.id, square: 2, move: 2, seq: seq + 2 };
+  assert.equal((await g.X.call('move', win)).ok, true);
+  await recorded(g.id);
+  assert.equal((await g.X.call('move', win)).ok, true, 'the winning move, sent again after the match is over');
+  s = await gameState(g.id);
+  assert.equal(s.winner, 'X'); assert.equal(s.seq, seq + 3);
+});
 test('Find the Pair over the server: the first card is turned up for both, the second completes the move', async () => {
   const a = await player('Mia'), b = await player('Ned');
   const g = await pairUp(a, b, 'casual', 60);

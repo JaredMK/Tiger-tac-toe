@@ -75,7 +75,8 @@
           "covers": [
             "online-move-recovery",
             "online-first-read-recovery",
-            "live-match-menu-resume"
+            "live-match-menu-resume",
+            "online-move-kept-sent"
           ]
         },
         {
@@ -264,7 +265,8 @@
           "steps": "Open Your look and tap a few locked pieces. Judge whether the challenges are the right difficulty. Take off something you were already wearing and put it back on. If you finish a challenge, see whether you like the card that pops up after the match.",
           "covers": [
             "outfit-challenges-all",
-            "outfit-unlocked-card"
+            "outfit-unlocked-card",
+            "outfit-shades-swap"
           ]
         },
         {
@@ -1496,6 +1498,28 @@
             "status": "checked",
             "on": "2026-12-28",
             "how": "All 157 films were filmed again from today's game at production's settings and compared with the old ones as picture sheets. 20 were out of date and replaced; the rest matched. Not watched on a real iPhone."
+          }
+        },
+        {
+          "id": "echo-pick-not-bet",
+          "title": "Echo says Pick, not Bet",
+          "steps": "Open Echo (Learn to play, and a square). Its card, film captions, the button (\"Pick 6 · Play\") and the line (\"Picked: 6 steps\", \"Sam picked 6\") say pick, never bet.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "Read in the re-made film's stills and held by the unit tests. Not on a real iPhone."
+          }
+        },
+        {
+          "id": "walkthroughs-restyled-13",
+          "title": "Films of the 13 restyled games made again",
+          "steps": "Open Learn to play for Mystery Face, Blocks, Snapshot, Odd One Out, Trail Race, Water Works, Roads, Top Cup, Target Practice, Shell Game, Page Turner, Number Shuffle and Ship, Captain & Crew: each film shows the game's new look.",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "Filmed again after the restyle; all 13 scripts ran to their win. Four looked at as picture sheets, the rest by their run alone."
           }
         },
         {
@@ -3651,6 +3675,14 @@
             "Play it in a daily game against a friend: your swap and its burst start without waiting for the server."
           ],
           "who": "you"
+        },
+        {
+          "id": "outfit-shades-swap",
+          "title": "Round shades and Aviators swapped challenges",
+          "steps": [
+            "Your look, Glasses: Round shades asks for 25 games against random opponents, Aviators for 50 wins as O."
+          ],
+          "who": "you"
         }
       ]
     },
@@ -4652,6 +4684,32 @@
             "Send another one with Messages: the words, the code and the link all still arrive."
           ],
           "who": "you"
+        },
+        {
+          "id": "online-move-kept-sent",
+          "title": "A move on a weak connection is never lost",
+          "steps": [
+            "In a daily game, turn on Airplane Mode right after opening a mini-game (within 2 seconds) and make your move, or make a move and turn it on at once.",
+            "The move stays on the board. After a few seconds the bar at the top says the connection is lost or that your move is still being sent.",
+            "Turn Airplane Mode off: the move goes in by itself, once, and it's the other player's turn.",
+            "Make a move in Airplane Mode the same way, close the app, turn Airplane Mode off and open the app again: the move goes in without you making it again."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "bullseye-first-tap-locks",
+          "title": "Bullseye: your first tap counts",
+          "steps": [
+            "Open a Bullseye square and tap once to stop the first line. The Board button goes grey: you can't pick another square.",
+            "Go home from the menu, or close and reopen the game, then go back into the match: it opens that square again with the first line where you stopped it.",
+            "Tap again to throw: the turn passes as usual, and your next throw starts with two moving lines."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "In a browser against the computer, and in a daily game with two players on the test servers: leaving, reloading and the throw after. Not checked on a real iPhone."
+          }
         },
         {
           "id": "match-point-pop",

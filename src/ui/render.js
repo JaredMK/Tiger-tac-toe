@@ -101,6 +101,7 @@ function renderNow() {
   // menu left open would refuse every tap there). After the match, View board's Menu opens it as ever.
   if (menuOpen && (matchStale() || !['board', 'mini', 'review', 'review-mini'].includes(state.screen) || (state.winner && (state.screen === 'board' || state.screen === 'mini')))) setMenuOpen(false);
   for (const t in GAMES) { const v = GAMES[t].view; if (v && typeof v.boardWatch === 'function') { try { v.boardWatch(); } catch (e) { /* (a nicety: never what breaks a render) */ } } }   // a game that acts on the board's turns notes what it shows now (Hot Potato's ticks), before the draw
+  if (state.screen === 'board') for (const t in GAMES) { const v = GAMES[t].view, i = v && typeof v.holdSq === 'function' ? v.holdSq() : null; if (i != null) { state.screen = 'mini'; state.zoom = i; break; } }   // an attempt already begun this turn: back into its square (Bullseye's stopped line)
   const view = state.screen + ':' + state.zoom, prev = lastView;
   setEntering(view !== lastView); setLastView(view);
   if (entering) { startFx('enter', view); fx.enter.from = prev; }   // a new screen: the event for its own entry (the zoom into a square; from which: the board's zoom-out from a square)

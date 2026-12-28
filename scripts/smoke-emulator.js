@@ -9,6 +9,7 @@
 //   node scripts/smoke-emulator.js ttt,c4     (inside emulators:exec, or with the emulators already running: one or more games)
 // Options: SMOKE_GAMES=ttt,c4 (the games), SMOKE_PORT (the page's port, 8788), SMOKE_SHOTS=dir (screenshots on a failure),
 // SMOKE_HEADFUL=1, SMOKE_MOVES=n (moves a game), SMOKE_LAG=ms (every callable's answer held back that long: a slow server),
+// SMOKE_BAD_LINE=1 (a weak connection: of every three requests to `move`, one never arrives and one loses its answer; no move may be lost or played twice),
 // SMOKE_NO_CSP=1 (the page without the live site's Content Security Policy, which is sent by default). Part of the release checks (scripts/release.js) and of the Deploy workflow's tests.
 // It also times Start game (the tap to "Starting…", to the server's answer, to both boards) and reports them.
 const fs = require('node:fs');
@@ -82,6 +83,18 @@ async function phone(browser, name) {
   page.on('request', req => { const u = req.url(); if (u.includes('/us-central1/')) started.set(req, Date.now()); });   // every callable's round trip, timed from the page
   page.on('requestfinished', req => { const t0 = started.get(req); if (t0 == null) return; started.delete(req); calls.push({ fn: req.url().split('/').pop().split('?')[0], ms: Date.now() - t0, at: t0 }); });
   page.on('requestfailed', req => { const t0 = started.get(req); if (t0 == null) return; started.delete(req); calls.push({ fn: req.url().split('/').pop().split('?')[0] + '!failed', ms: Date.now() - t0, at: t0 }); });
+  if (process.env.SMOKE_BAD_LINE) {                              // (net/sendmove.js sends it again)
+    let n = 0;
+    await page.route('**/us-central1/move', async route => {
+      const d = route.request().method() === 'POST' ? (route.request().postDataJSON() || {}).data || {} : {};
+      if (d.move === undefined) return route.continue();
+      const k = n++ % 3;
+      if (k < 2) log(`  bad line: ${name}'s move ${k ? 'lost its answer' : 'never arrived'}`);
+      if (k === 0) return route.abort('internetdisconnected');
+      if (k === 1) { await route.fetch().catch(() => {}); return route.abort('connectionreset'); }
+      return route.continue();
+    });
+  }
   if (LAG) await page.route('**/us-central1/**', async route => { await sleep(LAG); await route.continue(); });   // (a slow server: every callable's answer held back, the record arriving first as it does live)
   await page.goto(SITE + '/', { waitUntil: 'load', timeout: 30000 });
   await page.waitForFunction(() => typeof window.state === 'object' && document.querySelector('[data-act="cpu-go"]'), null, { timeout: 20000 }).catch(e => { throw new Error(`${name}: the page did not boot (${e.message.split('\n')[0]}); errors: ${errors.join(' | ') || 'none'}`); });
@@ -364,9 +377,46 @@ async function dailyCodeFlow(host, guest) {
   if (!fails.length) {
     await host.page.click(`[data-act="daily-open"][data-id="${gid}"]`).catch(() => host.page.click('[data-act="daily-open"]'));
     fails.push(...await chatFlow(host, guest).catch(e => [`chat: threw ${e && e.message}`]));
+    if (!fails.length) fails.push(...await movesFlow(host, guest).catch(e => [`moves: threw ${e && e.message}`]));
   }
   for (const p of [host, guest]) await toMenu(p);
   return fails;
+}
+// Moves in the daily game both phones are in: every attemptMove is one move on the server's record, never none and never
+// two (SMOKE_BAD_LINE: with requests and answers lost too, net/sendmove.js), and the mover's controls come free after it.
+async function movesFlow(host, guest) {
+  let sent = 0;
+  for (let k = 0; k < 24 && sent < 6; k++) {
+    const st = JSON.parse(await host.ev(() => window.room.match.state));
+    if (st.winner) break;
+    const mover = (await host.ev(() => window.state.online.me)) === st.turn ? host : guest;
+    for (const p of [host, guest]) await p.ev(() => { const b = document.querySelector('[data-act="intro-close"], [data-act="explain-close"]'); if (b) b.click(); });
+    const bad = await until(mover, () => window.state.turn === window.state.online.me && !window.state.flash && !window.state.done && !window.state.spot && !window.moveWait && ['board', 'mini'].includes(window.state.screen), 30000, `move ${sent + 1}: the player on the move can play`);
+    if (bad) return [bad];
+    const r = await mover.ev(() => {
+      const s = window.state, me = s.online.me, from = JSON.parse(window.room.match.state).seq;
+      for (const i of s.lock != null ? [s.lock] : [...s.squares.keys()].filter(q => !s.squares[q].owner)) {
+        if (!['ttt', 'c4', 'pig', 'coins', 'war', 'rps', 'snakes', 'candy', 'bump', 'hilo'].includes(s.squares[i].mini.type)) continue;   // (games whose plain moves need no Start and no draft)
+        const m = window.randomLegalMove(s.squares[i].mini, me, window.RNG);
+        if (m == null) continue;
+        s.screen = 'mini'; s.zoom = i; window.attemptMove(m);
+        return { from, type: s.squares[i].mini.type };
+      }
+      return null;
+    });
+    if (!r) { log('  (no plain game left to move in)'); break; }
+    sent++;
+    for (const p of [host, guest]) {
+      await p.ev(v => { window.smokeFrom = v; }, r.from);
+      const late = await until(p, () => JSON.parse(window.room.match.state).seq > window.smokeFrom, 30000, `move ${sent} (${r.type}) on the record at ${p.name}`);
+      if (late) return [late];
+    }
+    await sleep(1500);                                            // (a repeat of it would have landed by now)
+    const now = JSON.parse(await host.ev(() => window.room.match.state)).seq;
+    if (now !== r.from + 1) return [`move ${sent} (${r.type}): the record went from ${r.from} to ${now}, not one move on`];
+  }
+  log(`  ${sent} moves, each saved once`);
+  return sent ? [] : ['no move was made'];
 }
 // Typed chat (December 2026), both phones in the same match: one writes, the other sees the bubble and the count, opens
 // the panel and answers; a refused message comes back with its reason. SMOKE_SHOTS saves t1-t4.

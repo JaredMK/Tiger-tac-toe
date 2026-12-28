@@ -4,6 +4,8 @@ import { acct, connectQuiet, loggedIn, needAccount } from './accounts.js';
 import { bounce, call, fb, restGet, warm } from './connect.js';
 import { devError } from './tracking.js';
 import { liveListen } from './live.js';
+import { joinSending } from './moves.js';
+import { sending } from './sendmove.js';
 import { listenReacts, reactsKnown } from './reactions.js';
 import {
   applyMatch, awayNote, leaveRoom, lossNow, moveTimer, moveWait, net, pendingRoom, presUnsub, presence, presenceUp,
@@ -361,6 +363,7 @@ export function onGameValue(pub, before = room) {
   }
   if (presenting()) { setPendingRoom(room); return; }
   applyMatch(room);
+  if (!pub.chaos && sending(o.game)) joinSending(parseMatch(room.match)?.state);   // (a move made before this match was left: still going out)
 }
 // The side reveal that opens every match (Find Match, a friend room's, Play Computer's, Same phone's): who is X and who
 // is O, "You" on this phone's side (none on a shared phone), about 3 seconds (or until tapped), then the board. Find

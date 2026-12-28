@@ -40,7 +40,7 @@ import { other } from '../../core/util.js';
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
-import { blocked } from '../../net/room.js';
+import { blocked, cantMove } from '../../net/room.js';
 import { N, REDUCED, app, state } from '../../ui/app.js';
 import { hash01 } from '../../ui/art.js';
 import { fx, fxAt } from '../../ui/fx.js';
@@ -133,7 +133,7 @@ function finish(sh) {
   if (!sh.ok) return;                                              // (a record still on its way: screen, when it lands)
   shot = null;
   const sq = state.squares && state.squares[state.zoom], m = sq && sq.mini;
-  if (!m || m.type !== 'barrel' || state.screen !== 'mini' || state.zoom !== sh.sq || state.flash || state.done || state.winner || sq.owner || state.turn !== sh.p || blocked() || !src || src.view) return;   // (anything else: the next redraw has it right)
+  if (!m || m.type !== 'barrel' || state.screen !== 'mini' || state.zoom !== sh.sq || state.flash || state.done || state.winner || sq.owner || state.turn !== sh.p || cantMove() || !src || src.view) return;   // (anything else: the next redraw has it right)
   aim = { sq: sh.sq, p: sh.p, n: m.n[sh.p], phase: 0, at: 0 }; src.mine = true;
   const fd = app && app.querySelector ? app.querySelector('.brlfield') : null, b = app && app.querySelector ? app.querySelector('.brlbtn') : null;
   if (fd && fd.classList) fd.classList.add('live'); if (b) b.disabled = false;

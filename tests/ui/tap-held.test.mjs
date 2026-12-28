@@ -1,5 +1,5 @@
 // A tap never just dies online. A move the phone cannot send at that moment (the move before still on its way, the other
-// side on the move, the line down) says so: the error sound and a short note (net/moves.js tapHeld). And a result or a
+// side on the move) says so: the error sound and a short note (net/moves.js tapHeld). And a result or a
 // glow left on show with no timer to end it (a timer chain broken in the background, a view's exception) is cleared by
 // the clock's watchdog after STUCK_MS, so the board's taps work again (ui/clock.js stuckWatch). Rendered in Node with the
 // browser's names stubbed.
@@ -44,14 +44,15 @@ function online(turn) {
   played.length = 0;
 }
 
-test('a tap the phone cannot send says so: the other side on the move, the line down, the move before still on its way', async () => {
+test('a tap the phone cannot send says so: the other side on the move, the move before still on its way; with the line down it is kept and sent', async () => {
   online('O');                                                       // the other side's turn (the phone's board a step behind: the control still enabled)
   assert.equal(await M.dbMove(0, 4, null), false);
   assert.equal(state.notice, 'Waiting for Bo');
   assert.deepEqual(played, ['error']);
-  online('X'); C.setConnected(false); mock.timers.tick(500);
-  assert.equal(await M.dbMove(0, 4, null), false);
-  assert.equal(state.notice, 'No connection'); C.setConnected(true);
+  online('X'); C.setConnected(false); mock.timers.tick(500);        // the line down: the move is kept and sent (net/sendmove.js; tests/ui/move-save.test.mjs)
+  assert.equal(await M.dbMove(0, 4, null), true);
+  assert.equal(state.notice, null); C.setConnected(true);
+  played.length = 0;
   online('X'); R.setMoveWait(Date.now());
   mock.timers.tick(500);
   assert.equal(await M.dbMove(0, 4, null), false);

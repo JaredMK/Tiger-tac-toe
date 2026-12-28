@@ -32,7 +32,7 @@ export const GEAR_CHALLENGES = {
   tophat: ['win', 50], cowboy: ['random', 10], beanie: ['play', 50], wizard: ['win', 100], chef: ['minis', 20],
   fedora: ['comeback', 5], flatcap: ['people', 25], snapback: ['lines', 8], pompadour: ['row', 5], bucket: ['asO', 100],
   glasses: ['play', 100], shades: ['rivals', 10], monocle: ['shutout', 5], stars: ['row', 7], goggles: ['squares', 250],
-  aviators: ['random', 25], rounds: ['asO', 50], browline: ['minis', 15], visor: ['comeback', 10], slims: ['rivals', 5],
+  aviators: ['asO', 50], rounds: ['random', 25], browline: ['minis', 15], visor: ['comeback', 10], slims: ['rivals', 5],
   scarf: ['win', 25], bowtie: ['asX', 25], necktie: ['play', 200], bandana: ['random', 15], chain: ['win', 200],
   collar: ['asX', 100], headphones: ['lines', 6], bolo: ['rivals', 3], turtleneck: ['shutout', 10],
   mitts: ['play', 25], boxing: ['people', 50], gloves: ['minis', 10], poms: ['win', 20], foam: ['row', 6],
