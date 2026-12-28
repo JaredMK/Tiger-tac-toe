@@ -263,7 +263,8 @@
           "steps": "Open Your look and tap a few locked pieces. Judge whether the challenges are the right difficulty. Take off something you were already wearing and put it back on. If you finish a challenge, see whether you like the card that pops up after the match.",
           "covers": [
             "outfit-challenges-all",
-            "outfit-unlocked-card"
+            "outfit-unlocked-card",
+            "outfit-shades-swap"
           ]
         },
         {
@@ -3670,6 +3671,14 @@
             "Tap a gem, then the one next to it: the swap starts on the second tap.",
             "Try a swap that makes no line: the gems lean and go back.",
             "Play it in a daily game against a friend: your swap and its burst start without waiting for the server."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "outfit-shades-swap",
+          "title": "Round shades and Aviators swapped challenges",
+          "steps": [
+            "Your look, Glasses: Round shades asks for 25 games against random opponents, Aviators for 50 wins as O."
           ],
           "who": "you"
         }
