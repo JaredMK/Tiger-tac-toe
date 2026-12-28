@@ -98,7 +98,7 @@ export function anchorFx() {
   for (const a of app.getAnimations({ subtree: true })) {
     if (!css(a) || a.id === ZOOM_ID) continue;                       // (the board's zoom into and out of a square keeps its own time: zoomKeep)
     const el = a.effect && a.effect.target, host = el && el.closest ? el.closest('[data-fx]') : null;
-    if (el && el.closest && el.closest('main.zstay')) continue;      // (the board that stays under its open square: as it was, never set by the square's events)
+    if (el && el.closest && el.closest('main.zstay')) continue;      // (the board standing in for the zoom into its square: as it was, never set by the square's events)
     const at = host ? Number(host.dataset.fx) : fx.enter ? fx.enter.at : null;
     if (at == null) continue;
     const kind = host ? host.dataset.fxk : '', timing = a.effect && a.effect.getTiming ? a.effect.getTiming() : {};
@@ -304,7 +304,7 @@ export function zoomLeft() {
 }
 // Either way, how much of the zoom under way is left (the computer acts once its square is open: turns.js).
 export const zoomBusy = () => (zoom ? Math.max(0, zoom.end - performance.now()) : 0);
-export const LIVE_MAIN = ':scope > main.scr:not(.zstay)';        // the screen on show (never the board that stays under its open square: render.js boardStays)
+export const LIVE_MAIN = ':scope > main.scr:not(.zstay)';        // the screen on show (never the board standing in for the zoom into its square: render.js boardStays)
 const rectOf = e => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
 const sqSquare = g => { const s = Math.min(g.width, g.height); return { left: g.left + (g.width - s) / 2, top: g.top + (g.height - s) / 2, width: s, height: s }; };   // the game's area: its middle square, where the tile lands
 const good = r => r && r.width > 1 && r.height > 1 && Number.isFinite(r.left + r.top);
@@ -338,30 +338,10 @@ function zoomEnd(z, landed) {
   if (!z || zoom !== z) return;
   zoom = null;
   clearTimeout(z.timer);
-  if (z.stays && z.ghost) { for (const a of z.ghost.getAnimations ? z.ghost.getAnimations() : []) if (!a.animationName) a.cancel(); if (z.ghost.parentNode) { z.ghost.classList.add('zpark'); parkAnims(z.ghost); } z.ghost = null; }   // (the board that stays under its square, render.js boardStays: out of sight from here on, its fade let go, its loops stopped)
   for (const e of [z.ghost, z.tile]) if (e && e.parentNode) e.remove();
   for (const e of [z.liveMain, z.liveSq]) if (e && e.getAnimations) for (const a of e.getAnimations()) if (a.id === ZOOM_ID) a.cancel();   // (cut short: the new screen as it is meant to be)
   const m = app.querySelector(LIVE_MAIN);
   if (landed && z.dir === 'in' && m && m.querySelector('canvas')) render();   // (a canvas drawn while the screen was scaled: drawn once more at its exact size)
-}
-// The board that stays under its open square is out of sight, but a browser goes on working its animations out, frame
-// after frame (a claimed square's blinking eyes, the your-turn pulse: measured at 4x CPU, 40 to 50% of the main thread
-// inside every square, against 1% with no board there). So they are stopped where they stand as it goes out of sight,
-// and set going again as it comes back (render.js boardStays), when anchorFx puts each where its event has it.
-const held = typeof WeakSet === 'function' ? new WeakSet() : null;
-export function parkAnims(el) {
-  if (!held || !el || !el.getAnimations) return;
-  for (const a of el.getAnimations({ subtree: true })) {
-    try { if (a.playState === 'running' || a.pending) { a.pause(); held.add(a); } } catch (e) { /* (gone meanwhile) */ }
-  }
-}
-export function unparkAnims(el) {
-  if (!held || !el || !el.getAnimations) return;
-  for (const a of el.getAnimations({ subtree: true })) {
-    if (!held.has(a)) continue;
-    held.delete(a);
-    try { a.play(); } catch (e) { /* (gone meanwhile) */ }
-  }
 }
 export function zoomCancel() { if (zoom) zoomEnd(zoom); }
 // Before a new screen goes in (render.js): what the zoom needs of the screen that is going. Null: no zoom.
@@ -435,7 +415,7 @@ export function zoomRun(o) {
       const tile = tileOf(o.oldSq, R, false);                        // (before the square leaves its board)
       o.oldSq.style.visibility = 'hidden';                          // the tile has lifted off it
       z.stays = !!o.stays;
-      z.ghost = o.stays ? o.old : ghostOf(o, false);                 // (the board that stays where it is, render.js boardStays: itself the stand-in, nothing moved or worked out again)
+      z.ghost = o.stays ? o.old : ghostOf(o, false);                 // (the board left where it is, render.js boardStays: itself the stand-in, nothing moved or worked out again; gone with the zoom's end like any stand-in)
       const go = `${(R.left + R.width / 2 - o.oldRect.left).toFixed(1)}px ${(R.top + R.height / 2 - o.oldRect.top).toFixed(1)}px`;
       z.ghost.animate([{ transformOrigin: go, transform: 'none', opacity: 1 }, { transformOrigin: go, transform: 'scale(.94)', opacity: 0 }], { duration: o.D, easing: ZOOM.ease, fill: 'both' }).startTime = t0;
       z.tile = tile;
@@ -459,7 +439,7 @@ export function zoomRun(o) {
     }
     z.timer = setTimeout(() => zoomEnd(z, true), o.D + 400);               // (whatever happens: a page out of sight holds animations back)
     zoomKeep();
-  } catch (e) { zoomCancel(); if (o.old && o.old.parentNode && (o.stays ? o.dir === 'in' && !o.old.classList.contains('zpark') : !o.old.closest('#app'))) o.old.remove(); }
+  } catch (e) { zoomCancel(); if (o.old && o.old.parentNode && (o.stays || !o.old.closest('#app'))) o.old.remove(); }
 }
 /* ----- Comic Chaos's screen changes (December 2026): a panel slide between the menus' screens, a burst wipe into a
  * match and into its results. From the screen change itself (render.js, once: a redraw of the same screen never plays
@@ -499,7 +479,7 @@ export function swapPrep(prev, view) {
     const o = Object.assign({}, k, { D, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, bg: cs.background, pad: cs.padding, duo: app.classList.contains('duo') });
     if (!good(o.rect)) return null;
     if (k.kind === 'slide') { o.old = app.querySelector(LIVE_MAIN); if (!o.old) return null; o.oldRect = rectOf(o.old); o.snap = animSnap(o.old); }
-    else { o.olds = [...app.children].filter(e => !e.classList.contains('explain') && !e.classList.contains('zstay')); o.snap = animSnap(app); }   // (never the board that stays, out of sight, under an open square: render.js boardStays)
+    else { o.olds = [...app.children].filter(e => !e.classList.contains('explain') && !e.classList.contains('zstay')); o.snap = animSnap(app); }   // (never the board standing in for a zoom still going: render.js boardStays)
     return o;
   } catch (e) { return null; }
 }

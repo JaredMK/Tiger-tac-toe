@@ -3,8 +3,8 @@
 //     always made anew, and a redraw with nothing changed restyles next to nothing;
 //   - a small change (a line of text, a button going disabled) never restyles the whole page (the browser's own
 //     count: the stylesheet rules that caused it are held by tests/ui/css-has.test.mjs);
-//   - the board stays under its open square: out of sight, not to be pressed, its animations stopped, and it is the
-//     very same board again on the way back; never with reduced motion, never left behind on another screen;
+//   - the board stands in for its own zoom into a square (nothing copied or moved), cannot be pressed on its way out,
+//     and is off the page once the zoom has landed; never with reduced motion, never left behind on another screen;
 //   - a tap after a drag is not lost (a redraw from inside a finger's press swallows nothing).
 // Run by npm run test:flows.
 import test from 'node:test';
@@ -145,82 +145,82 @@ test('a screen drawn again keeps what did not change; a canvas is made anew; sma
   } finally { await browser.close(); srv.close(); }
 });
 
-test('the board stays under its open square, out of sight, and is the same board on the way back', { skip }, async () => {
+test('the board stands in for its own zoom into a square, and is off the page once the zoom has landed', { skip }, async () => {
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}`, browser = await chromium.launch();
   try {
     const { ctx, p, errors } = await boardPage(browser, base);
     await lay(p); await p.waitForTimeout(700);
-    await p.evaluate(() => { window.__sq = [...document.querySelectorAll('.board > .sq')]; window.__board = document.querySelector('.board'); });
+    await p.evaluate(() => { window.__board = document.querySelector('.board'); });
     const look = () => p.evaluate(() => {
-      const parked = document.querySelector('#app > main.zstay'), live = document.querySelector('#app > main.scr:not(.zstay)');
-      const inBoard = document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('main.board-scr'));
-      let hits = 0;
-      for (let y = 3; y < innerHeight; y += 11) for (let x = 3; x < innerWidth; x += 11) { const e = document.elementFromPoint(x, y); if (e && e.closest('main.zstay')) hits++; }
+      const under = document.querySelector('#app > main.zstay');
       return {
-        screen: window.state.screen, parked: !!parked, out: !!parked && parked.classList.contains('zpark'), order: [...document.querySelectorAll('#app > main')].map(m => (m.classList.contains('zstay') ? 'board under' : m.classList.contains('mini') ? 'square' : 'board')).join(', '),
-        shown: !!document.querySelector('#app > main:not(.zstay) .board'), seen: parked && parked.querySelector('.sq').checkVisibility ? parked.querySelector('.sq').checkVisibility() : null,
-        hits, running: inBoard.filter(a => a.playState === 'running').length, stopped: inBoard.filter(a => a.playState === 'paused').length,
-        sameBoard: window.__board === document.querySelector('.board'), sameSq: window.__sq.map(e => e.isConnected && !!live && live.contains(e)), hidden: parked ? parked.getAttribute('aria-hidden') : null,
+        screen: window.state.screen + ':' + window.state.zoom, under: !!under, order: [...document.querySelectorAll('#app > main')].map(m => (m.classList.contains('zstay') ? 'board under' : m.classList.contains('mini') ? 'square' : 'board')).join(', '),
+        boards: document.querySelectorAll('#app .board').length, shown: !!document.querySelector('#app > main:not(.zstay) .board'), sameBoard: !!under && under.contains(window.__board), hidden: under ? under.getAttribute('aria-hidden') : null,
+        fading: under ? under.getAnimations().length : 0, ghosts: document.querySelectorAll('body > .zghost').length,
       };
     });
-    let s = await look();
-    assert.equal(s.parked, false);
-    assert.ok(s.running >= 2, `the board's own animations run (a claimed square's blink: ${s.running})`);
+    assert.equal((await look()).under, false);
 
     await p.tap(square(0));                                         // Tic-Tac-Toe
     await p.waitForFunction(() => window.state.screen === 'mini', null, { timeout: 8000 });
     await p.evaluate(() => window.render());                         // a redraw part way through the zoom (a clock, the server)
-    s = await look();
-    assert.equal(s.parked, true, 'the board is still on the page as the zoom goes in');
-    assert.ok(await p.evaluate(() => document.querySelector('#app > main.zstay').getAnimations().length > 0), 'its fade is not cut off by a redraw part way');
+    let s = await look();
+    assert.equal(s.under, true, 'the board is still on the page as the zoom goes in');
+    assert.equal(s.order, 'square, board under', 'the square\'s screen first, the board after it');
+    assert.equal(s.sameBoard, true, 'it is the very board that was on show: nothing was copied or moved');
+    assert.equal(s.ghosts, 0, 'no copy of the board was made for the zoom');
+    assert.equal(s.hidden, 'true');
+    assert.equal(s.shown, false, 'no board counts as on show');
+    assert.ok(s.fading > 0, 'its fade is not cut off by a redraw part way');
+    // a press that reaches the board on its way out does nothing
+    const pressed = await p.evaluate(() => { const b = document.querySelector('#app > main.zstay .board > .sq:nth-child(6)'); if (b) b.click(); return window.state.screen + ':' + window.state.zoom; });
+    assert.equal(pressed, 'mini:0', 'a click on the board that is leaving opens nothing');
     await p.waitForTimeout(900);
     s = await look();
-    assert.equal(s.order, 'square, board under', 'the square\'s screen first, the board after it');
-    assert.equal(s.out, true, 'out of sight once the zoom has landed');
-    assert.equal(s.shown, false, 'no board on show');
-    assert.equal(s.hidden, 'true');
-    if (s.seen != null) assert.equal(s.seen, false, 'nothing of it is drawn');
-    assert.equal(s.hits, 0, 'no point of the screen presses it');
-    assert.equal(s.running, 0, 'its animations are stopped while it is out of sight');
-    assert.equal(s.sameBoard, true, 'it is the very board that was on show');
-    await p.evaluate(() => { window.render(); window.render(); });   // redraws of the open square leave it be
-    s = await look();
-    assert.equal(s.order, 'square, board under');
-    assert.equal(s.running, 0);
+    assert.equal(s.under, false, 'the zoom has landed: the board has left the page');
+    assert.equal(s.boards, 0, 'no board anywhere on the page while a square is open (what looks for a board element finds none)');
+    assert.equal(s.order, 'square');
+    await p.evaluate(() => { window.render(); window.render(); });
+    assert.equal((await look()).order, 'square');
 
     await p.tap('main.mini .gwrap [data-act="move"]:not(:disabled) >> nth=4');   // a move in the square
     await p.waitForFunction(() => window.state.screen === 'board', null, { timeout: 15000 });
     await p.waitForTimeout(150);
     s = await look();
-    assert.equal(s.parked, false, 'back on the board: nothing under it');
-    assert.equal(s.sameBoard, true, 'and it is the same board, never built again');
-    assert.deepEqual(s.sameSq.slice(1), [true, true, true, true, true, true, true, true], 'the squares that did not change are the same elements');
-    assert.equal(s.stopped, 0, 'its animations are going again');
-    assert.ok(s.running >= 2);
-    const mark = await p.evaluate(() => document.querySelector('.board > .sq:nth-child(1) .thumb, .board > .sq:nth-child(1)').innerHTML.length);
-    assert.ok(mark > 0, 'the square just played is drawn');
+    assert.equal(s.order, 'board', 'back on the board: one screen');
+    assert.equal(s.boards, 1);
+    assert.ok(await p.evaluate(() => document.querySelector('.board > .sq:nth-child(1)').innerHTML.length > 0), 'the square just played is drawn');
 
-    // leaving a square for another screen leaves no board behind
+    // leaving for another screen part way through the zoom leaves no board behind
     await p.waitForFunction(() => window.state.screen === 'board' && window.state.turn === 'X' && !window.state.flash && !window.state.spot && !window.state.done, null, { timeout: 30000 });
     await p.waitForTimeout(500);
     const open = await p.evaluate(() => window.state.squares.findIndex(q => q && !q.owner));
     await p.tap(square(open));
     await p.waitForFunction(() => window.state.screen === 'mini', null, { timeout: 8000 });
-    await p.waitForTimeout(700);
-    assert.equal((await look()).out, true);
+    assert.equal((await look()).under, true);
     await p.evaluate(() => { window.state.screen = 'menu'; window.state.zoom = null; window.render(); });
     await p.waitForTimeout(100);
     assert.equal(await p.evaluate(() => document.querySelectorAll('#app main.zstay, #app .board').length), 0, 'the menu: no board left on the page');
+    // and back out of a square before the zoom in has landed: one board, the live one
+    await p.evaluate(() => { const st = window.state; st.screen = 'board'; st.zoom = null; window.render(); });
+    await p.waitForTimeout(500);
+    await p.tap(square(open));
+    await p.waitForFunction(() => window.state.screen === 'mini', null, { timeout: 8000 });
+    await p.evaluate(() => { const st = window.state; st.screen = 'board'; st.zoom = null; window.render(); });
+    s = await look();
+    assert.equal(s.under, false, 'back out before the zoom landed: the stand-in is gone');
+    assert.equal(s.boards, 1, 'and there is one board');
+    await p.waitForTimeout(600);
+    assert.equal((await look()).order, 'board');
     assert.deepEqual(errors, []);
     await ctx.close();
 
-    // reduced motion: no zoom, so no board kept
+    // reduced motion: no zoom, so the board is simply replaced
     const q = await boardPage(browser, base, { reduced: true });
     await lay(q.p); await q.p.waitForTimeout(400);
     await q.p.tap(square(0));
     await q.p.waitForFunction(() => window.state.screen === 'mini', null, { timeout: 8000 });
-    await q.p.waitForTimeout(300);
-    assert.equal(await q.p.evaluate(() => document.querySelectorAll('#app .board').length), 0, 'reduced motion: the board is not kept');
+    assert.equal(await q.p.evaluate(() => document.querySelectorAll('#app .board').length), 0, 'reduced motion: the board is gone at once');
     assert.deepEqual(q.errors, []);
     await q.ctx.close();
   } finally { await browser.close(); srv.close(); }

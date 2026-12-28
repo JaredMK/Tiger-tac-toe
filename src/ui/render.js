@@ -17,7 +17,7 @@ import { GAME_SCREENS } from './duofit.js';
 import { closeExplain, explainT, renderExplain, renderHowTo, renderPracticeEnd } from './explainer.js';
 import { renderSettings } from './settings.js';
 import { fingPaint } from './finger.js';
-import { anchorFx, animate, fx, fxAt, startFx, swapCancel, swapPrep, swapRun, sweepBursts, unparkAnims, zoomPrep, zoomRun } from './fx.js';
+import { anchorFx, animate, fx, fxAt, startFx, swapCancel, swapPrep, swapRun, sweepBursts, zoomPrep, zoomRun } from './fx.js';
 import { refocus, typingIn } from './keyboard.js';
 import { pauseMenu, renderMini } from './mini.js';
 import { physPaint } from './physics.js';
@@ -126,7 +126,7 @@ function renderNow() {
   const ban = stale ? '' : renderChallengeBanner();
   app.classList.toggle('chbanon', !!ban);                        // (a challenge's banner over the page: a list's end scrolls clear of it, comic.css; a class here, never #app:has(.chban))
   const html = (stale ? '' : renderHeader()) + mainHtml + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderVotes(state.screen) + renderPremiumAsk(state.screen) + renderPerks(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + ban + (stale ? '' : renderQuick()) + renderMore() + renderReport() + (ask = renderNewAsk() || renderOnlineAsk(!!state.online && !state.winner)) + (stale ? '' : renderFounder(state.screen, lineupOpen || votesOpen || !!ask || busyNow() || !!explainT) || renderFoundAsk(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT) || renderUnlocked(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT) || renderNews(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT)) + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
-  if (entering && zp && canMorph() && boardStays(zp, html)) { /* into a square or back out of it: the board stayed (below) */ }
+  if (entering && zp && canMorph() && boardStays(zp, html)) { /* into a square: the board is its own zoom's stand-in (below) */ }
   else if (entering || !canMorph()) { parked = null; app.innerHTML = html; }   // a new screen: all of it made anew
   else {                                                         // the same screen again: only what changed is (morph, below)
     const fresh = document.createElement('div');
@@ -280,7 +280,7 @@ function morphRun(op, P, F, before) {
   for (let k = eo, j = en; k < P.length; k++, j++) morphNode(P[k], F[j]);
 }
 function morphKids(op, np) {
-  const top = op === M.root, out = top && parked ? parked.el : null;   // (the board that stays under its square is no part of the square's screen: left be, and last)
+  const top = op === M.root, out = top && parked ? parked.el : null;   // (the board standing in for the zoom is no part of the square's screen: left be, and last)
   const P = out ? [...op.childNodes].filter(c => c !== out) : [...op.childNodes], F = [...np.childNodes];
   const stay = P.map(o => M.keep.get(o) || M.chain.get(o) || null);         // each old child that must stay: the new one it stays as
   if (!stay.some(Boolean)) return morphRun(op, P, F, out);
@@ -318,7 +318,7 @@ function tidy(root, legacy) {
   if (typeof root.getAnimations === 'function') for (const a of root.getAnimations({ subtree: true })) {
     const t = a.effect && a.effect.target;
     if (!t || t === root || a.id || legacy(t)) continue;           // (the screen's own shake; the zoom's and the slide's, which keep themselves; a kept board's)
-    if (parked && parked.el !== root && parked.el.contains(t)) continue;   // (the board that stays under its square: its fade as the zoom goes in, its loops stopped, are the zoom's to end)
+    if (parked && parked.el !== root && parked.el.contains(t)) continue;   // (the board standing in for the zoom: its fade is the zoom's to end)
     try { if (a.transitionProperty != null) a.finish(); } catch (e) { /* (gone meanwhile) */ }
   }
   for (const e of scrolled) {
@@ -335,45 +335,31 @@ function tidy(root, legacy) {
   const ev = typeof window !== 'undefined' ? window.event : null, pt = ev && PRESS.test(ev.type) && (ev.pointerType === 'mouse' || ev.type.startsWith('mouse')) ? ev.target : null;
   if (pt && pt.nodeType === 1 && pt.isConnected && root.contains(pt) && !legacy(pt)) swallow = { el: pt, until: performance.now() + 700 };
 }
-/* ----- The board stays under its open square (December 2026) -----
- * Opening a square used to take the board's screen off the page, put it back in a stand-in for the zoom and throw it
- * away, and coming back built the whole board again: the browser worked out the look and the place of the board's 500
- * elements twice a turn (about 60 ms each on a slow phone, right as each zoom should start). Now the board's screen never
- * leaves the page: on the way in it stays where it is, out of the flow, as the zoom's own stand-in, and is then put out
- * of sight (styles.css main.zstay, .zpark; fx.js zoomEnd); on the way back it takes the new board's markup the way a
- * redraw of one screen does (morph, above), so only the square just played is made anew. Everything else on the page
- * (the top bar, the square's screen, the pop-ups) is made anew at both, as a new screen always is. Only with the zoom
- * (so not with reduced motion or two panels), and only for the same board (the match, or its review): any other screen
- * takes the page whole, and the board with it. The square's screen comes first in the page, the board after it, as with
- * two panels: what looks up its own elements finds the square's. */
-let parked = null;                                                  // { el, key }: the board's screen under its open square
-const stayKey = () => `${state.screen.startsWith('hreview') ? 'h' : state.screen.startsWith('review') ? 'r' : 'b'}:${state.id || ''}`;   // (the match's board, its review's, a past game's: each its own)
+/* ----- The board stands in for its own zoom (December 2026) -----
+ * Opening a square used to take the board's screen off the page and put it into a stand-in for the zoom, where the
+ * browser worked out the look and the place of its 500 elements all over again (about 60 ms on a slow phone, right as
+ * the zoom should start). Now the board's screen stays where it is for the length of the zoom, out of the flow (its
+ * place written on it, styles.css main.zstay), as the zoom's own stand-in, and leaves the page as the zoom ends, like
+ * any stand-in (fx.js zoomEnd). Everything else on the page is made anew, as a new screen always is. The square's
+ * screen comes first in the page and the board after it, as with two panels: what looks up its own elements finds the
+ * square's. Only with the zoom (so not with reduced motion or two panels). The way back builds the board again, as
+ * before: a board kept hidden under the open square was tried (it saved a little more on the way back) and dropped,
+ * because every lookup of a board element while a square is open then found the hidden one (the online smoke's own
+ * way back to the menu did). */
+let parked = null;                                                  // { el }: the board standing in for the zoom into its square, while it is on the page
 function boardStays(zp, html) {
+  if (zp.dir !== 'in') return false;
+  const old = zp.old, r = zp.oldRect;
+  if (!old || old.parentNode !== app || !old.classList.contains('board-scr')) return false;
   const fresh = document.createElement('div');
   fresh.innerHTML = html;
-  const now = fresh.querySelector(':scope > main.scr');
-  if (!now) return false;
-  if (zp.dir === 'in') {
-    const old = zp.old, r = zp.oldRect;
-    if (!old || old.parentNode !== app || !old.classList.contains('board-scr')) return false;
-    old.classList.add('zstay'); old.setAttribute('aria-hidden', 'true');
-    old.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    for (const c of [...app.childNodes]) if (c !== old) c.remove();
-    for (const c of [...fresh.childNodes]) app.insertBefore(c, old);
-    parked = { el: old, key: stayKey() };
-    zp.stays = true;
-    return true;
-  }
-  const p = parked;
-  parked = null;
-  if (!p || p.el.parentNode !== app || p.key !== stayKey() || !now.classList.contains('board-scr') || !p.el.classList.contains('zpark')) { if (p && p.el.parentNode) p.el.remove(); return false; }
-  for (const c of [...app.childNodes]) if (c !== p.el) c.remove();   // (the square's screen with them: the zoom holds it, and stands it in)
-  let after = false;
-  for (const c of [...fresh.childNodes]) { if (c === now) after = true; else app.insertBefore(c, after ? null : p.el); }
-  M = { root: app, keep: new Map(), chain: new Map(), pairs: [], moving: movingIn(p.el) };
-  try { morphNode(p.el, now); } finally { M = null; }
-  unparkAnims(p.el);                                              // (its loops, stopped while it was out of sight: fx.js)
-  tidy(p.el, () => false);
+  if (!fresh.querySelector(':scope > main.scr')) return false;
+  old.classList.add('zstay'); old.setAttribute('aria-hidden', 'true');
+  old.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  for (const c of [...app.childNodes]) if (c !== old) c.remove();
+  for (const c of [...fresh.childNodes]) app.insertBefore(c, old);
+  parked = { el: old };
+  zp.stays = true;
   return true;
 }
 // The new screen put in place around the kept boards: everything else is replaced, but a kept board and

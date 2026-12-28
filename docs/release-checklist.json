@@ -2087,16 +2087,16 @@
         },
         {
           "id": "speed-board-stays-under-square",
-          "title": "The board stays in place under an open square",
+          "title": "Opening a square starts its zoom sooner",
           "steps": [
-            "Opening a square no longer throws the board away and builds it again on the way back: it stays hidden under the square.",
-            "Check a few squares in a row, the computer's replays, and a square opened and left again without a move: the board comes back right every time."
+            "Opening a square no longer copies the whole board into a stand-in before the zoom starts: the board itself fades out in place, then leaves the page.",
+            "Check a few squares in a row, the computer's replays, and a square opened and left again without a move: the zoom looks as before and the board comes back right every time."
           ],
           "who": "claude",
           "verified": {
             "status": "partial",
             "on": "2026-12-28",
-            "how": "Browser tests hold that the hidden board cannot be seen, pressed or focused, that its animations are stopped while hidden, and that it is the same board on the way back; checked in Chrome and in WebKit on Linux. Not with reduced motion or two panels (they keep the old way). Not tried on a real iPhone.",
+            "how": "Browser tests hold that the board on its way out cannot be pressed, that no copy is made, and that it is off the page once the zoom has landed; all 158 mini-games opened and closed in Chrome and in WebKit on Linux. A first version kept the board hidden under the open square; it was dropped because a release tool that looks for board buttons tripped on it. Not with reduced motion or two panels (they keep the old way). Not tried on a real iPhone.",
             "by": "your-speed-pass"
           }
         },

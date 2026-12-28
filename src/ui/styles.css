@@ -4057,11 +4057,10 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .zghost > .scr { flex: 1; min-height: 0; }
 .sq.ztile { position: fixed; z-index: 1; margin: 0; pointer-events: none; transition: none; }
 .zghost *, .sq.ztile * { pointer-events: none; }
-/* The board that stays under its open square (ui/render.js boardStays): the board's own screen, left where it is but out of
-   the flow (its place written on it), under the square's screen: the stand-in of the zoom in, then out of sight (.zpark)
-   until the way back, when it is the board again with only what changed made anew. */
+/* The board standing in for the zoom into its square (ui/render.js boardStays): the board's own screen, left where it is
+   but out of the flow (its place written on it), under the square's screen, for the length of the zoom; then it leaves
+   the page (fx.js zoomEnd). */
 #app > main.zstay { position: fixed; z-index: 0; margin: 0; }
-#app > main.zstay.zpark { opacity: 0; content-visibility: hidden; }   /* (content-visibility: nothing inside is drawn, animated, pressed or focused, and its layout is kept for the way back. Nothing here that its 500 elements inherit, visibility or pointer-events: each would be worked out again for all of them, in and out. Where a browser has no content-visibility (iOS before 18): out of sight by its opacity, its animations stopped by fx.js zoomEnd, the square's screen over it taking every tap; a key press that reaches it is let go, ui/input.js) */
 
 /* ===== New mini-games (November 2026 batch): each game appends its block after this line ===== */
 /* ---- Dominoes (November 2026): the snake of tiles on the table (an SVG sized by the room left), the boneyard, the viewer's own hand ---- */

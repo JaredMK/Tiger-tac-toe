@@ -223,7 +223,7 @@ export function init() {
   onIntroClosed(scheduleCpu);                                     // the computer moves once the side reveal is gone
 
   /* ----- input ----- */
-  app.addEventListener('focusin', e => { const t = e.target; if (t && t.closest && t.closest('main.zstay') && typeof t.blur === 'function') t.blur(); });   // the board that stays under its open square (ui/render.js boardStays) is out of sight: nothing on it is focused or pressed
+  app.addEventListener('focusin', e => { const t = e.target; if (t && t.closest && t.closest('main.zstay') && typeof t.blur === 'function') t.blur(); });   // the board standing in for the zoom into its square (ui/render.js boardStays) is on its way out: nothing on it is focused or pressed
   app.addEventListener('click', e => {
     if (e.target && e.target.closest && e.target.closest('main.zstay')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (busyNow()) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // signing in, setting up or deleting the account: nothing under the busy overlay is tapped (ui/busy.js)
