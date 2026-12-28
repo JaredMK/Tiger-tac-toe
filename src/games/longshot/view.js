@@ -25,6 +25,7 @@ import { mixCol, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows } from '../../ui/tok.js';
+import { keepStop, stopKey, stopsIn } from '../../ui/stops.js';
 import { underWay } from '../../ui/underway.js';
 
 export const ownLine = true;
@@ -37,9 +38,8 @@ export const replay = { synth: () => [] };                         // the two st
 // first is the same tap; dial: the angle dial's radius, meters; run: someone else's barrel and meter take this long to
 // reach where they were stopped; pop: a stopped sweep's pop.)
 export const LSV = { wide: 70, close: 60, far: 230, top: 20, back: 15, lead: 0.3, ground: 13, zoom: 600, big: 1.55, kick: 260, word: 760, stuck: 8000, gap: 140, dial: 17, run: 420, pop: 260 };
-let aim = null;                                                    // this phone's launch in the making: { sq, k, p, t0 (the sweeps began), a (the angle once stopped, else null), t1 (when), pw, sent }
+let aim = null;                                                    // this phone's launch in the making: { sq, key (ui/stops.js), pr (its practice), p, t0 (the sweeps began), a (the angle once stopped, else null), t1 (when), pw, sent }
 const aimWas = { X: null, O: null };                               // each player's last launch made on this phone: its replay shows it as it was stopped
-const aimKey = mini => `${state.id || ''}|${state.moves || 0}|${mini.n.X},${mini.n.O}|${mini.at.X},${mini.at.O}`;
 let src = null, hooked = false, cam = null;
 const clamp = u => (u <= 0 ? 0 : u >= 1 ? 1 : u), ease = u => { const k = clamp(u); return 1 - (1 - k) * (1 - k); }, back = u => { const k = clamp(u) - 1; return 1 + k * k * (2.6 * k + 1.6); };
 const live = () => {
@@ -65,7 +65,7 @@ function label() {                                                 // the button
 function tap(e) {
   const mini = live(); if (!mini) return;
   const t = e ? pressTime(e) : performance.now(), sw = lsSweep(lsCfg(mini), t - aim.t0);
-  if (aim.a == null) { aim.a = sw.a; aim.t1 = t; ownPress(); SND.play('lsTick', { rate: 0.9 }); haptic('tap'); label(); go(); return; }
+  if (aim.a == null) { aim.a = sw.a; aim.t1 = t; keepStop({ a: aim.a }); ownPress(); SND.play('lsTick', { rate: 0.9 }); haptic('tap'); label(); go(); return; }
   if (t - aim.t1 < LSV.gap) return;
   aim.pw = sw.p; aim.t2 = t; aim.sent = performance.now(); aimWas[aim.p] = { a: aim.a, pw: aim.pw };
   ownPress(); SND.play('lsTick', { rate: 1.3 }); haptic('medium'); go();
@@ -391,7 +391,11 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const c = lsCfg(mini), s = a && a.ls ? a.ls : null, fly = s && !s.claim ? s : null, o = { view, locked, turn }, rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest;
   const by = s ? a.by : rest ? rest.by : turn, mine = !view && !locked && !s && !d, T = fly ? lsTimes(fly) : null, waits = lsWaits(mini, turn);
   if (aim && aim.sent && (s || performance.now() - aim.sent > LSV.stuck)) aim = null;
-  if (mine && !waits && !(aim && aim.sq === state.zoom && aim.k === aimKey(mini) && aim.p === turn)) aim = { sq: state.zoom, k: aimKey(mini), p: turn, t0: performance.now(), a: null, t1: 0, pw: 0, sent: 0 };
+  const key = stopKey(state.zoom, mini, turn);
+  if (mine && !waits && !(aim && aim.key === key && aim.pr === state.practice && !aim.sent)) {   // a new launch, or one begun before (a launch the server refused too): its angle where it was stopped
+    const was = stopsIn(state.zoom);
+    aim = { sq: state.zoom, key, pr: state.practice, p: turn, t0: performance.now(), a: was ? was.a : null, t1: 0, pw: 0, sent: 0 };
+  }
   const tal = p => {
     const now = meters(mini.at[p]), was = fly && fly.by === p ? meters(fly.from) : now, moved = was !== now;
     return arcTally(p, o, `<span class="wtal">${gaugeBar({ goal: c.len, now: Math.min(c.len, now), was: Math.min(c.len, was), at: T ? T.fire : 0, ms: T ? Math.max(300, T.fly) : 300 })}<span class="npts lgsm" aria-label="${now} of ${c.len} meters">${moved ? `<b class="cnt" data-from="${was}" data-delay="${Math.round(T.land)}">${now}</b>` : `<b>${now}</b>`}<small>m</small></span></span>`);

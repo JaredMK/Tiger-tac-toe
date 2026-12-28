@@ -29,7 +29,7 @@ export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its taps: played from the flash, never pressed in
 export const TALLV = { fh: 7, deck: 2.4, hang: 5, topAt: 36, ground: 7, drop: 0.5, chip: 520, ease: 0.14, pips: 12 };   // site units: a storey's height, a deck's, the gap a sliding block hangs over the tower, how far down the canvas the tower's top is held, the ground strip; the share of a landing spent falling; ms a cut-off piece tumbles; the camera's ease a frame
 let live = null;                                                   // this phone's run under way: { sq, p, c, was, fl, n0, t: [], drops: [], at: [], t0, over }
-underWay(() => (live ? live.sq : null));
+underWay(() => (live ? live.sq : null), () => finish());   // (the page hidden: it goes in as it stands)
 let src = null;                                                    // what the canvas shows now (set by screen)
 let skipped = null, hooked = false, cam = null, camKey = null;
 

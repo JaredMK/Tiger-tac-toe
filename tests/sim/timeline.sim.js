@@ -9,6 +9,8 @@
 //   hand 5 (the default), Normal v Normal (about 78% right): 6.4 turns each (median 6), first mover 63%
 //   hand 5, Hard v Hard (nearly always right): 5.0 turns (median 4.5), 74% · Easy v Easy (about half right): 9.9 turns (median 9), 59%
 //   hand 4: 4.6 turns (median 4.5), 66% · hand 3: 3.1 turns (median 2.5), 72%
+// December 2026, the bank of 908 events drawn by era (rules.js ERA), 1,500 squares: hand 5 Normal 6.4 turns (median 6), 63%;
+//   Hard 5.0, 70%; Easy 9.8, 59%; Hard beats Normal 78%, Normal Easy 77%: as before.
 // Suggested, not applied: keep the hand at 5 and give the second player their turn to answer (both out: a draw); or
 // accept it as a knowledge game where going first matters.
 const test = require('node:test');

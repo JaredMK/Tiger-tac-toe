@@ -8,6 +8,7 @@
 // keyhole's edge with sparks (a near miss), or a bump on the wall. The clocks are real time whatever the Animation
 // setting. Someone else's attempt shows their two slides first, each run to where it stopped (KEYD.ax, .ay), then
 // the push.
+import { keepStop, stopKey, stopsIn } from '../../ui/stops.js';
 import { underWay } from '../../ui/underway.js';
 import { KEYD, keydAt, keydCfg, keydHole, keydMs, keydPre, keydSpeed } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
@@ -26,8 +27,8 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its two stops: shown from the flash
-export const KEYV = { top: 102, bot: -14, tick: 85, stuck: 8000 };  // the picture's top and bottom on the machine's own scale (the canvas is 100 by top - bot = 116); ms between the ratchet's ticks; a sent attempt never answered is let go
-let aim = null;                                                    // this phone's attempt under way: { sq, p, n, phase 0 ready, 1 sliding right, 2 stopped, 3 sliding up, 4 sent; t0, x, y, tick }
+export const KEYV = { top: 102, bot: -14, tick: 85 };  // the picture's top and bottom on the machine's own scale (the canvas is 100 by top - bot = 116); ms between the ratchet's ticks
+let aim = null;                                                    // this phone's attempt under way: { sq, key (ui/stops.js), pr (its practice), p, phase 0 ready, 1 sliding right, 2 stopped, 3 sliding up, 4 sent; t0, x, y, tick }
 underWay(() => (aim && aim.phase ? aim.sq : null));
 let src = null, hooked = false, skipped = null;
 const r1 = v => Math.round(v * 10) / 10;
@@ -51,7 +52,7 @@ function release(at = performance.now()) {
   const m = live(); if (!m) { aim.phase--; label(); return false; }  // (the square was left mid-hold: that hold is not spent)
   const v = keydSpeed(keydCfg(m), m.n[aim.p]), t = Math.max(0, at - aim.t0);
   SND.play('kyStop', { rate: aim.phase === 1 ? 1 : 1.18 }); haptic('tap');
-  if (aim.phase === 1) { aim.x = r1(keydAt(KEYD.x0, v.x, t)); aim.phase = 2; label(); go(); return true; }
+  if (aim.phase === 1) { aim.x = r1(keydAt(KEYD.x0, v.x, t)); aim.phase = 2; keepStop({ x: aim.x }); label(); go(); return true; }
   aim.y = r1(keydAt(KEYD.y0, v.y, t)); aim.phase = 4; aim.t0 = performance.now(); label();
   attemptMove({ x: aim.x, y: aim.y });                             // (the move may redraw the screen at once and drop the aim: nothing of it is read after)
   go();
@@ -189,8 +190,11 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   hook();
   const c = keydCfg(mini), s = a && a.kd ? a.kd : null, own = !!s && ownMove(a), o = { view, locked, turn };
   const by = s ? a.by : (view || d) && mini.last ? mini.last.by : turn, mine = !view && !locked && !s && !d;
-  if (mine && aim && aim.phase === 4 && performance.now() - aim.t0 > KEYV.stuck) aim = null;
-  if (mine && !(aim && aim.sq === state.zoom && aim.p === turn && aim.n === mini.n[turn])) aim = { sq: state.zoom, p: turn, n: mini.n[turn], phase: 0, t0: performance.now(), tick: 0 };
+  const key = stopKey(state.zoom, mini, turn);
+  if (mine && !(aim && aim.key === key && aim.pr === state.practice && aim.phase < 4)) {   // a new attempt, or one begun before (one the server refused too): the key where its first slide stopped
+    const was = stopsIn(state.zoom);
+    aim = { sq: state.zoom, key, pr: state.practice, p: turn, phase: was ? 2 : 0, t0: performance.now(), x: was ? was.x : undefined, tick: 0 };
+  }
   if (!mine && aim && s) aim = null;
   // An attempt made here was aimed here: its flash starts at the push and ends with it (the slides are not played again).
   if (s && own && skipped !== a && flashAnimating()) { skipped = a; setTimeout(() => { if (state.flash === a) skipFlash(); }, KEYD.push + (s.hit >= 0 ? KEYD.drop : 0) + 520); }

@@ -27,7 +27,7 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its swings: played from the flash, never pressed in
 let live = null;                                                   // this phone's at-bat under way: { sq, p, c, pitches, plan, s: [], res: [], t0, hr }
-underWay(() => (live ? live.sq : null));
+underWay(() => (live ? live.sq : null), () => finish());   // (the page hidden: it goes in as it stands)
 let src = null;                                                    // what the canvas shows now (set by screen)
 let skipped = null, hooked = false;
 // A pitch's word (December 2026, the owner's ask): a swing that is not a home run says how to do better, by how far it

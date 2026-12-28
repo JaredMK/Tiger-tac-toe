@@ -4743,6 +4743,51 @@
             "Open the square and come back: it keeps going at the same pace."
           ],
           "who": "you"
+        },
+        {
+          "id": "timed-stops-lock",
+          "title": "Darts Cricket, Target Practice, Long Shot, Key Drop: the first stop counts",
+          "steps": [
+            "Open one of them in a match against the computer and make the first stop (the first line, the cannon's angle, the key's first slide). The Board button goes grey.",
+            "Go home from the menu, or reload, then go back into the match: the same square opens with that stop where you made it.",
+            "Finish the move: the turn passes, and the next turn starts from the beginning."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "In a browser against the computer, each game: the Board button, going home and back, a reload, the finished move and the next turn. Not checked on a real iPhone."
+          }
+        },
+        {
+          "id": "attempts-finish-where-they-are",
+          "title": "Bowling, King of the Ring, Find the Pair and every live round: no leaving for a fresh try",
+          "steps": [
+            "Bowling and King of the Ring: make the first stop, then go home or reload. The same square opens with that stop as you made it.",
+            "Find the Pair: turn up one card. It stays up, and you can't go to another square.",
+            "Start a run or a timed round (Dash, Snake, Mole Bonk): the Board button and Go home don't leave it. Reload in the middle: it counts as it stood and the turn passes."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "In a browser against the computer: the Board button, Go home and a reload in 26 games. Not checked online or on a real iPhone."
+          }
+        },
+        {
+          "id": "question-pools-no-repeats",
+          "title": "Trivia, History Line, Patterns and Palette Duel: bigger lists and no repeats",
+          "steps": [
+            "Play a few History Line and Trivia squares in a row, against the computer or online: no event or question you had lately comes back.",
+            "Play Patterns: more kinds of puzzles, and no puzzle you had lately in another color.",
+            "History Line: a square never has two events from the same year."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "The automatic tests (many squares in a row with no repeat, for one player and for two online), the new puzzles and questions looked at on a 360 px screen, and the online flows with two phones on the test server. Every year in History Line checked against Wikidata or Wikipedia, every new trivia question read through, and the 157 least certain answers looked up on Wikipedia (4 that could not be confirmed taken out). Not played in a real match on a phone."
+          }
         }
       ]
     }

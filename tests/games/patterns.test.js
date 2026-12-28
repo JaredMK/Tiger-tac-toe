@@ -21,9 +21,22 @@ test('patterns: 1,000 puzzles, every one with exactly one option that fits its r
     if (puz.seq.indexOf(null) !== puz.seq.length - 1) middle++;
     kinds[g.rule.replace(' (gap)', '')] = 1; fams[puz.fam] = (fams[puz.fam] || 0) + 1;
   }
-  for (const k of ['add', 'subtract', 'multiply', 'alternate', 'squares', 'fibonacci', 'two sequences', 'turn', 'sides', 'size', 'color', 'fill', 'dots add', 'dots double', 'dots triangle', 'dots +2 -1']) assert.ok(kinds[k], `the ${k} kind comes up`);
+  for (const k of ['add', 'subtract', 'multiply', 'alternate', 'squares', 'fibonacci', 'two sequences', 'turn', 'sides', 'size', 'color', 'fill', 'dots add', 'dots double', 'dots triangle', 'dots alternate', 'dots less', 'growing steps', 'sides+color', 'size+fill', 'size+color', 'turn+fill', 'turn+size']) assert.ok(kinds[k], `the ${k} kind comes up`);
   assert.ok(fams.num > 300 && fams.shape > 300 && fams.dots > 120, `every family often: ${JSON.stringify(fams)}`);
   assert.ok(middle > 150 && middle < 350, `missing-middle puzzles about a quarter of the time (${middle})`);
+});
+test('patterns: no puzzle a player had lately comes again, in any color; the simplest ones are no longer a big share', () => {
+  const { patSeenKey } = require('../../src/core/recentwords.js'), skip = E.readWords(null), rng = E.makeRng('pat-seen'), seen = [];
+  for (let k = 0; k < 60; k++) {                                          // sixty squares, one after another
+    const m = E.newMini('patterns', rng, { skip }), put = () => { const key = patSeenKey(m.puz.seq); if (seen.at(-1) !== key) { assert.ok(!seen.includes(key), `${m.rule} again after ${seen.length}`); seen.push(key); } };
+    put();
+    for (let j = 0; j < 2; j++) { assert.equal(E.applyMove(m, 'X', m.answer, rng, skip).note, 'right'); put(); E.noteDealt(skip, m); }
+  }
+  assert.equal(seen.length, 180);
+  assert.equal(patSeenKey([{ d: 1, c: 2 }, { d: 2, c: 2 }, null]), patSeenKey([{ d: 1, c: 5 }, { d: 2, c: 5 }, null]), 'another color, the same puzzle');
+  assert.notEqual(patSeenKey([{ d: 1, c: 2 }, { d: 2, c: 2 }, null]), patSeenKey([{ d: 1, c: 2 }, { d: 3, c: 2 }, null]));
+  const count = {}; for (let k = 0; k < 4000; k++) { const key = patSeenKey(E.patPuzzle(rng).puz.seq); count[key] = (count[key] || 0) + 1; }
+  assert.ok(Math.max(...Object.values(count)) < 80, 'none more than 2% of all puzzles');
 });
 test('patterns: a wrong pick is crossed out for both and the puzzle stays; the right one scores and a new puzzle comes; 3 right wins', () => {
   const rng = E.makeRng('pat-rules'), m = E.newMini('patterns', rng), first = JSON.stringify(m.puz);

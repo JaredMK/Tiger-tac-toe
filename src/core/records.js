@@ -62,7 +62,7 @@ export function matchRecord(full) {
     if (rs) for (const p of ['X', 'O']) if (rs[p]) sides[p][i] = JSON.parse(JSON.stringify(rs[p]));
     if (!sq.owner) for (const p of ['X', 'O']) { const part = sidePartOf(sq.mini, p); if (part) sides[p][i] = JSON.parse(JSON.stringify(part)); }
   });
-  if (full.skip) secrets.skip = Object.assign(trimWords(full.skip, MATCH_KEEP), full.skip.fresh ? { fresh: full.skip.fresh } : {});   // (the words dealt lately, those in play among them: the server's alone, core/recentwords.js)
+  if (full.skip) secrets.skip = Object.assign(trimWords(full.skip, MATCH_KEEP, full.games), full.skip.fresh ? { fresh: full.skip.fresh } : {});   // (the words dealt lately, those in play among them: the server's alone, core/recentwords.js)
   const state = {};
   for (const k of MATCH_FIELDS) if (full[k] !== undefined) state[k] = JSON.parse(JSON.stringify(full[k]));
   if (!Array.isArray(state.recent)) state.recent = [];

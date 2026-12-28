@@ -7,6 +7,7 @@ import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
 import { blocked } from '../../net/room.js';
 import { N, REDUCED, app, state } from '../../ui/app.js';
+import { keepStop, stopKey, stopsIn } from '../../ui/stops.js';
 import { physPaint, physPendOn, physResult, physTable, physThumb } from '../../ui/physics.js';
 import { rep, repDue, repNote } from '../../ui/replay.js';
 import { mixCol, rr, runColors } from '../../ui/runner.js';
@@ -45,17 +46,20 @@ export function bowlNote(mini, turn) {
 }
 
 // ---- the three taps ----
-const liveKey = () => `${state.zoom}:${state.moves}:${state.turn}`;
+const liveKey = () => stopKey(state.zoom, state.squares[state.zoom].mini, state.turn);
+// A new roll, or one begun before (ui/stops.js): the meters already stopped stay where they were.
+function fresh(key, now) { const w = stopsIn(state.zoom), v = w ? [w.aim, w.curve].filter(Number.isFinite) : []; return { key, pr: state.practice, k: v.length, t0: now, v }; }
 const periodsOf = mini => bowlPeriods(tune(mini));
 // A tap (the press itself, anywhere on the game area): stops the meter sweeping, and the third rolls.
 function bowlTap() {
   const sq = state.squares && state.squares[state.zoom];
   if (state.screen !== 'mini' || !sq || sq.mini.type !== 'bowling' || sq.owner || state.flash || state.done || blocked() || !physicsReady() || physPendOn() || rep) return false;
   const now = performance.now(), key = liveKey();
-  if (!live || live.key !== key) live = { key, k: 0, t0: now, v: [] };
+  if (!live || live.key !== key || live.pr !== state.practice) live = fresh(key, now);
   if (live.k > 2) return false;
   const k = live.k, val = bowlMeter(k, bowlWave(now - live.t0, periodsOf(sq.mini)[k], k));
   live.v[k] = val; live.k = k + 1; live.t0 = now;
+  if (live.k < 3) keepStop({ aim: live.v[0], curve: live.v[1] });
   SND.play('mark'); haptic('tap');
   repNote('bowl', `${BOWL_PHASES[k]}=${val}`);
   if (live.k === 3) attemptMove(bowlShot({ aim: live.v[0], curve: live.v[1], power: live.v[2] }));   // the ball leaves on this frame (the move's flash here; online, the roll played at once: ui/physics.js physLaunch)
@@ -116,7 +120,7 @@ function metersNow(mini, now, mine) {
   }
   if (!mine) { live = null; return null; }
   const key = liveKey();
-  if (!live || live.key !== key) live = { key, k: 0, t0: now, v: [] };
+  if (!live || live.key !== key || live.pr !== state.practice || (live.k > 2 && !blocked() && !physPendOn())) live = fresh(key, now);   // (a roll the server refused: its last tap is to make again)
   const u = live.v.map((x, k) => bowlMeterU(k, x));
   if (live.k < 3) u[live.k] = bowlWave(now - live.t0, per[live.k], live.k);
   return { k: live.k, u, by: state.turn };

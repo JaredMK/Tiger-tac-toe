@@ -35,6 +35,8 @@ import { scWaiting } from '../ui/chaos.js';
 import { DRAW_MS, STAMP_MS } from '../ui/board.js';
 import { KEY } from '../ui/config.js';
 import { fingPinned } from '../ui/finger.js';
+import { stopPinned } from '../ui/stops.js';
+import { attemptIn } from '../ui/underway.js';
 import { fxAt, startFx, zoomBusy, zoomLeft } from '../ui/fx.js';
 import { render } from '../ui/render.js';
 import { loadViews, squareTypes } from '../ui/views.js';
@@ -65,7 +67,7 @@ export function remoteTurn() { return !!state.online && !state.winner && state.t
 export function blocked() { return cantMove() || (!!state.online && !connected && (netLost || !!state.sc)); }
 // ...the same but for the line: an attempt played through a lost connection still goes in (net/moves.js dbMove keeps it).
 export function cantMove() { return cpuTurn() || remoteTurn() || !!moveWait || scWaiting(); }   // (Super Chaos: the move is in for this round)
-export function pinned() { return echoPinned() || oddPinned() || attPinned() || fingPinned() || !!viewOf('redlight').redPinned?.() || !!viewOf('bullseye').bullsPinned?.(); }   // an attempt under way that the player has started (Echo's pattern played, Odd One Out's grid revealed): they stay in the square until it goes in
+export function pinned() { return echoPinned() || oddPinned() || attPinned() || fingPinned() || !!viewOf('redlight').redPinned?.() || stopPinned() || (state.screen === 'mini' && !state.flash && attemptIn(state.zoom)); }   // an attempt under way that the player has started (Echo's pattern played, Odd One Out's grid revealed): they stay in the square until it goes in
 export function lockMine() { return state.lock != null && (mySide() == null || state.turn === mySide()); }
 export function setNet(status, msg) { net = { status, msg: msg || '' }; noteNet(); if (status === 'error' || status === 'idle') { startBusy = false; startTap = null; startNote = null; } }   // (an error, or out of the room: Start game is a button again)
 export function roomRef(path) { return fb.m.ref(fb.db, 'rooms/' + state.online.code + (path ? '/' + path : '')); }

@@ -35,7 +35,7 @@ export const stwPress = t => (t < 0 || t >= STWV.down + STWV.up ? 0 : t < STWV.d
 export const stwPop = t => (t < 0 || t >= STWV.pop ? 1 : 1 + 0.16 * (1 - t / STWV.pop) ** 2);
 const BAND = ['best', 'good', 'ok', 'miss'];
 let live = null;                                                   // this phone's attempt: { sq, p, mini, c, target, t0, stop (ms or null), at (when it stopped, ms from t0), shown }
-underWay(() => (live ? live.sq : null));
+underWay(() => (live ? live.sq : null), () => finish());   // (the page hidden: it goes in as it stands)
 let src = null, skipped = null, hooked = false, raf = 0;
 
 export const stwFmt = ms => (Math.round(Math.max(0, ms) / 10) / 100).toFixed(2);

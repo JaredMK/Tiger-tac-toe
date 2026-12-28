@@ -35,7 +35,7 @@ export const replay = { synth: () => [] };                         // the move i
 export const PZV = { r: 0.335, orbit: 0.39, chef: 0.21, part: 0.1, open: 320 };
 const BAND = ['best', 'good', 'ok', 'miss'], TAU = Math.PI * 2, rad = t => (t / 10 - 90) * Math.PI / 180;   // (a tenth of a degree clockwise from the top, as a canvas angle)
 let live = null;                                                   // this phone's attempt: { sq, p, mini, c, st, top, t: [ms], leg (when this run began), cutAt, end (when the last cut lands), res, shown }
-underWay(() => (live ? live.sq : null));
+underWay(() => (live ? live.sq : null), () => finish());   // (the page hidden: it goes in as it stands)
 let src = null, skipped = null, hooked = false;
 
 // ---- words ----

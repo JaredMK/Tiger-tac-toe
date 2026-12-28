@@ -1,6 +1,7 @@
 // Patterns: the rules (pure: no page, no clock; the server runs the same code).
 import { needRng, randInt, shuffle } from '../../core/random.js';
 import { RACE_V, raceDealt, raceOld } from '../../core/race.js';
+import { patSeenKey } from '../../core/recentwords.js';
 import { tune, tuneLive } from '../../core/tune.js';
 
 // ---------- Patterns: sequence puzzles, made by rules ----------
@@ -119,7 +120,7 @@ export function patFitting(puz, opts) {
 // ----- the templates: a rule, the sequence from it, the answer at the gap, and its near misses -----
 // A number template: { rule, len, at(i) } and its near misses (values around the answer).
 export function patNumTemplate(rng) {
-  const kind = patPick(rng, ['add', 'add', 'mul', 'alt', 'square', 'fib', 'two']);
+  const kind = patPick(rng, ['add', 'add', 'mul', 'alt', 'square', 'grow', 'fib', 'two']);
   if (kind === 'add') {
     const down = rng() < 0.3, d = patRange(rng, 2, 9) * (down ? -1 : 1), a = down ? patRange(rng, 40, 80) : patRange(rng, 1, 20);
     return { rule: down ? 'subtract' : 'add', len: 5, at: i => a + d * i, steps: [d] };
@@ -130,7 +131,8 @@ export function patNumTemplate(rng) {
     const a = patRange(rng, 2, 15);
     return { rule: 'alternate', len: 6, at: i => a + Math.ceil(i / 2) * d1 + Math.floor(i / 2) * d2, steps: [d1, d2] };
   }
-  if (kind === 'square') { const s = patRange(rng, 1, 6); return { rule: 'squares', len: 5, at: i => (i + s) * (i + s), steps: [] }; }
+  if (kind === 'square') { const s = patRange(rng, 1, 7), more = patPick(rng, [0, 0, 1, 2, 3, -1]); return { rule: 'squares', len: 5, at: i => (i + s) * (i + s) + more, steps: [] }; }
+  if (kind === 'grow') { const a = patRange(rng, 1, 20), d = patRange(rng, 1, 6), g = patRange(rng, 1, 4); return { rule: 'growing steps', len: 5, at: i => a + d * i + g * i * (i - 1) / 2, steps: [g] }; }   // (+3, +5, +7, ...)
   if (kind === 'fib') {
     const a = patRange(rng, 1, 4), b = patRange(rng, 1, 5), x = [a, b];
     for (let i = 2; i < 8; i++) x.push(x[i - 1] + x[i - 2]);
@@ -163,26 +165,24 @@ export function patNumPuzzle(rng, fam, middle = PATTERNS.middle) {
   return { fam, rule: t.rule + (mid ? ' (gap)' : ''), seq: vals.map((v, i) => (i === gap ? null : make(v))), ans: make(ans), misses, ordered: true };
 }
 export function patDotsTemplate(rng) {
-  const kind = patPick(rng, ['add', 'add', 'double', 'triangle', 'alt']);
-  if (kind === 'add') { const d = patRange(rng, 1, 3), a = patRange(rng, 1, 3); return { rule: 'dots add', len: 5, at: i => a + d * i, steps: [d] }; }
-  if (kind === 'double') return { rule: 'dots double', len: 5, at: i => Math.pow(2, i), steps: [], mul: 2 };
-  if (kind === 'alt') { const a = patRange(rng, 1, 3); return { rule: 'dots +2 -1', len: 6, at: i => a + Math.ceil(i / 2) * 2 - Math.floor(i / 2), steps: [2, -1] }; }
-  return { rule: 'dots triangle', len: 5, at: i => (i + 1) * (i + 2) / 2, steps: [] };
+  const kind = patPick(rng, ['add', 'add', 'less', 'double', 'triangle', 'alt', 'alt']);
+  if (kind === 'add') { const d = patRange(rng, 1, 3), a = patRange(rng, 1, 5); return { rule: 'dots add', len: 5, at: i => a + d * i, steps: [d] }; }
+  if (kind === 'less') { const d = patRange(rng, 1, 3), end = patRange(rng, 1, 4); return { rule: 'dots less', len: 5, at: i => end + d * (4 - i), steps: [-d] }; }
+  if (kind === 'double') { const down = rng() < 0.5; return { rule: 'dots double', len: 5, at: i => Math.pow(2, down ? 4 - i : i), steps: [], mul: down ? 0 : 2 }; }
+  if (kind === 'alt') { const [d, e] = patPick(rng, [[2, -1], [3, -1], [3, -2], [1, 2], [2, 1], [1, 3], [3, 1], [-1, 2], [-1, 3]]), a = patRange(rng, 2, 5); return { rule: 'dots alternate', len: 6, at: i => a + Math.ceil(i / 2) * d + Math.floor(i / 2) * e, steps: [d, e] }; }
+  const a = patRange(rng, 1, 5), d = patRange(rng, 1, 2);
+  return { rule: 'dots triangle', len: 5, at: i => a + d * i + i * (i + 1) / 2, steps: [] };   // (+2, +3, +4, ...)
 }
 // A shape template: the features that change (and how), the rest fixed.
 export function patShapePuzzle(rng, middle = PATTERNS.middle) {
-  const kind = patPick(rng, ['turn', 'sides', 'size', 'color', 'fill', 'sides+fill', 'turn+color']);
+  const kind = patPick(rng, ['turn', 'sides', 'size', 'color', 'fill', 'sides+fill', 'sides+color', 'size+fill', 'size+color', 'turn+fill', 'turn+color', 'turn+size']);
   const c0 = randInt(rng, PATTERNS.colors), base = { g: patPick(rng, [0, 3, 4, 5, 6]), r: 0, z: 3, c: c0, f: 1 };
-  let len = 5, at, rule = kind;
-  const cycle = shuffle([0, 1, 2, 3, 4, 5], rng).slice(0, 3), turnStep = patPick(rng, [45, 90, -45, -90]), r0 = patPick(rng, [0, 45, 90, 180, 270]);
-  const grow = rng() < 0.6, s0 = patPick(rng, [3, 4]), fill0 = randInt(rng, 2);
-  if (kind === 'turn') at = i => ({ ...base, g: 1, r: r0 + turnStep * i });
-  else if (kind === 'sides') at = i => ({ ...base, g: grow ? s0 + i : 8 - i });
-  else if (kind === 'size') at = i => ({ ...base, z: grow ? 1 + i : 5 - i });
-  else if (kind === 'color') { len = 6; at = i => ({ ...base, c: cycle[i % 3] }); }
-  else if (kind === 'fill') at = i => ({ ...base, f: (fill0 + i) % 2 });
-  else if (kind === 'sides+fill') at = i => ({ ...base, g: s0 + i, f: (fill0 + i) % 2 });
-  else { len = 6; at = i => ({ ...base, g: 1, r: r0 + turnStep * i, c: cycle[i % 3] }); }
+  let len = 5;
+  const cycle = shuffle([0, 1, 2, 3, 4, 5], rng).slice(0, 3), turnStep = patPick(rng, [45, 90, 135, -45, -90, -135]), r0 = patPick(rng, [0, 45, 90, 135, 180, 225, 270, 315]);
+  const grow = rng() < 0.5, s0 = patPick(rng, [3, 4]), fill0 = randInt(rng, 2), has = k => kind.includes(k);
+  if (has('color')) { if (!has('sides') && !has('size')) len = 6; } else if (!has('fill')) base.f = fill0;   // (three colors in turn want two rounds of them, but the sides and the sizes only have five)
+  const at = i => Object.assign({}, base, has('turn') ? { g: 1, r: r0 + turnStep * i } : null, has('sides') ? { g: grow ? s0 + i : s0 + 4 - i } : null, has('size') ? { z: grow ? 1 + i : 5 - i } : null,
+    has('color') ? { c: cycle[i % (len === 5 ? 2 : 3)] } : null, has('fill') ? { f: (fill0 + i) % 2 } : null);
   const mid = rng() < middle, gap = mid ? patRange(rng, 1, len - 2) : len - 1;
   const items = Array.from({ length: len }, (_, i) => { const s = at(i); return patShape(s.g, s.r, s.z, s.c, s.f); }), ans = items[gap];
   const v = (o, ch) => patShape(ch.g != null ? ch.g : o.g, ch.r != null ? ch.r : o.r, ch.z != null ? ch.z : o.z, ch.c != null ? ch.c : o.c, ch.f != null ? ch.f : o.f);
@@ -190,13 +190,13 @@ export function patShapePuzzle(rng, middle = PATTERNS.middle) {
   const own = [], other = [];                                          // near misses along the rule's own change first, then a feature that should not have changed
   if (turns) own.push(v(ans, { r: after.r }), v(ans, { r: before.r }), v(ans, { r: ans.r + 180 }), v(ans, { r: ans.r + (Math.abs(turnStep) === 90 ? 45 : 90) }));   // the wrong turn
   if (kind.includes('sides')) own.push(v(ans, { g: after.g }), v(ans, { g: before.g }));              // a side too many, or too few
-  if (kind === 'size') own.push(v(ans, { z: after.z }), v(ans, { z: before.z }), v(ans, { z: ans.z + (grow ? -2 : 2) }));   // a size too far, or too short
+  if (has('size')) own.push(v(ans, { z: after.z }), v(ans, { z: before.z }), v(ans, { z: ans.z + (grow ? -2 : 2) }));   // a size too far, or too short
   if (kind.includes('color')) own.push(v(ans, { c: cycle[(cycle.indexOf(ans.c) + 1) % 3] }), v(ans, { c: cycle[(cycle.indexOf(ans.c) + 2) % 3] }));   // the colors in the wrong order
   if (kind.includes('fill')) own.push(v(ans, { f: 1 - ans.f }));                                     // the wrong fill
   if (!kind.includes('fill')) other.push(v(ans, { f: 1 - ans.f }));
   if (!kind.includes('color')) other.push(v(ans, { c: (ans.c + 3) % PATTERNS.colors }), v(ans, { c: (ans.c + 1) % PATTERNS.colors }));
   if (!kind.includes('sides') && !turns) other.push(v(ans, { g: ans.g === 0 ? 4 : ans.g === 8 ? 7 : ans.g + 1 }));
-  if (kind !== 'size') other.push(v(ans, { z: ans.z === 3 ? 2 : 3 }));
+  if (!has('size')) other.push(v(ans, { z: ans.z === 3 ? 2 : 3 }));
   const ok = o => o.z >= 1 && o.z <= 5 && (o.g === 0 || o.g === 1 || (o.g >= 3 && o.g <= 8));
   const misses = shuffle(own.filter(ok), rng).slice(0, 2).concat(shuffle(other.filter(ok), rng), own.filter(ok));
   if (items.some(o => o.z < 1 || o.z > 5 || (o.g !== 0 && o.g !== 1 && (o.g < 3 || o.g > 8)))) return null;
@@ -204,18 +204,20 @@ export function patShapePuzzle(rng, middle = PATTERNS.middle) {
 }
 // A puzzle: { fam, seq (null at the gap), opts }, the right option's place (answer) and the rule's name,
 // checked: the right option the only one any fitting rule gives, the four options all different to look at.
-export function patPuzzle(rng, avoid, cfg = PATTERNS) {
+// seen: the puzzles these players had lately (patSeenKey, a Set; core/recentwords.js), passed over while others can be made.
+const seenOf = skip => (skip && skip.s && skip.s.length ? new Set(skip.s) : null);
+export function patPuzzle(rng, avoid, cfg = PATTERNS, seen = null) {
   const { mix, middle } = cfg;
   for (let tries = 0; tries < 200; tries++) {
     let fam = mix[0][0]; { let r = rng() * mix.reduce((s, x) => s + x[1], 0); for (const [f, w] of mix) { r -= w; if (r < 0) { fam = f; break; } } }
     if (fam === avoid && tries < 20) continue;                        // (not the same kind twice running, if it can be helped)
     const p = fam === 'shape' ? patShapePuzzle(rng, middle) : patNumPuzzle(rng, fam, middle);
-    if (!p) continue;
-    const seen = new Set([patKey(p.ans)]), wrong = [];
+    if (!p || (seen && tries < 60 && seen.has(patSeenKey(p.seq)))) continue;
+    const used = new Set([patKey(p.ans)]), wrong = [];
     for (const m of p.misses) {                                       // near misses first (each template orders its own), each looking unlike the rest
       const k = patKey(m);
-      if (seen.has(k)) continue;
-      seen.add(k); wrong.push(m);
+      if (used.has(k)) continue;
+      used.add(k); wrong.push(m);
       if (wrong.length === PATTERNS.options - 1) break;
     }
     if (wrong.length < PATTERNS.options - 1) continue;
@@ -234,44 +236,44 @@ export const patPuzOf = (mini, p) => (mini && mini.race ? (patPart(mini, p) || {
 // Race: a pair of puzzles made by the same rule (the kind, the template, a gap in the middle or at the end), different
 // to look at: the i-th of each player's ladder. ref: a puzzle already made ({ puz, rule }), its partner wanted.
 const gapMid = rule => / \(gap\)$/.test(rule || '');
-export function patPuzzleLike(rng, ref, cf) {
+export function patPuzzleLike(rng, ref, cf, seen) {
   const like = { mix: [[ref.puz.fam, 1]], middle: gapMid(ref.rule) ? 1 : 0 }, key = JSON.stringify(ref.puz.seq);
   let near = null;
   for (let t = 0; t < 80; t++) {
-    const g = patPuzzle(rng, undefined, like);
+    const g = patPuzzle(rng, undefined, like, seen);
     if (!g || JSON.stringify(g.puz.seq) === key) continue;
     if (g.rule === ref.rule) return g;
     if (!near) near = g;                                           // (the same kind and gap, another template: kept in case)
   }
-  return near || patPuzzle(rng, undefined, cf);
+  return near || patPuzzle(rng, undefined, cf, seen);
 }
-export function patRacePair(rng, cf, avoid) {
-  let a = null; while (!a) a = patPuzzle(rng, avoid, cf);
-  return [a, patPuzzleLike(rng, a, cf)];
+export function patRacePair(rng, cf, avoid, seen) {
+  let a = null; while (!a) a = patPuzzle(rng, avoid, cf, seen);
+  return [a, patPuzzleLike(rng, a, cf, seen)];
 }
 const setPuz = (m, p, g) => { m.side[p].puz = g.puz; m.side[p].crossed = []; m.tg[p] = g.answer; m.tr[p] = g.rule; };
 // Race: p's next puzzle: the partner of the other's made before, else a new pair (its partner kept for the other).
-function patRaceNext(m, p, rng, cf) {
+function patRaceNext(m, p, rng, cf, seen) {
   const o = p === 'X' ? 'O' : 'X';
   if (!m.pq) m.pq = { X: [], O: [] };
   const q = m.pq[p] || (m.pq[p] = []);
   if (q.length) { setPuz(m, p, q.shift()); return; }
-  const [a, b] = patRacePair(rng, cf, m.side[p].puz && m.side[p].puz.fam);
+  const [a, b] = patRacePair(rng, cf, m.side[p].puz && m.side[p].puz.fam, seen);
   setPuz(m, p, a);
   (m.pq[o] || (m.pq[o] = [])).push(b);
 }
 export function create(type, rng, opts) {
-  const r = needRng(rng), t = tuneLive(type), cf = patCfg({ type, tune: t });
+  const r = needRng(rng), t = tuneLive(type), cf = patCfg({ type, tune: t }), seen = seenOf(opts && opts.skip);
   if (raceDealt(type, opts)) {                                    // a race: each player their own puzzle, made by the same rule (core/race.js)
-    const [a, b] = patRacePair(r, cf);
+    const [a, b] = patRacePair(r, cf, undefined, seen);
     const m = { type, right: { X: 0, O: 0 }, race: true, rv: RACE_V, puz: { race: true }, side: { X: { puz: null, crossed: [], last: null }, O: { puz: null, crossed: [], last: null } }, tg: { X: null, O: null }, tr: { X: null, O: null }, pq: { X: [], O: [] } };   // (puz: only that the square has puzzles, core/minis.js canMove)
     setPuz(m, 'X', a); setPuz(m, 'O', b);
     return m;
   }
-  let g = null; while (!g) g = patPuzzle(r, undefined, cf);
+  let g = null; while (!g) g = patPuzzle(r, undefined, cf, seen);
   return { type, right: { X: 0, O: 0 }, puz: g.puz, answer: g.answer, rule: g.rule, crossed: [], last: null };
 }
-export function apply(mini, p, m, rng, idx) {   // the square's puzzle: a wrong pick is crossed out and it stays; the right one scores and a new one comes (a race: p's own puzzle)
+export function apply(mini, p, m, rng, idx, x, skip) {   // the square's puzzle: a wrong pick is crossed out and it stays; the right one scores and a new one comes (a race: p's own puzzle)
   const race = mini.race && !raceOld(mini);
   const puz = race ? patPuzOf(mini, p) : mini.puz, right = race ? mini.tg && mini.tg[p] : mini.answer;
   if (!puz || !Array.isArray(puz.opts)) return { ok: false, reason: 'bad' };
@@ -294,10 +296,10 @@ export function apply(mini, p, m, rng, idx) {   // the square's puzzle: a wrong 
   mini.right[p] += 1;
   const cf = patCfg(mini);
   if (mini.right[p] >= cf.goal) return { ok: true, outcome: 'win', note: 'right' };   // (a race: the puzzle stays, for the review)
-  const r = needRng(rng);
-  if (race) { patRaceNext(mini, p, r, cf); return { ok: true, outcome: 'continue', note: 'right' }; }   // a race: p's next puzzle (the other's stays as it is)
+  const r = needRng(rng), seen = seenOf(skip);
+  if (race) { patRaceNext(mini, p, r, cf, seen); return { ok: true, outcome: 'continue', note: 'right' }; }   // a race: p's next puzzle (the other's stays as it is)
   let next = null;
-  while (!next) next = patPuzzle(r, puz.fam, cf);                 // a new puzzle (made here: the server, online), not the same kind as this one if it can be helped
+  while (!next) next = patPuzzle(r, puz.fam, cf, seen);                 // a new puzzle (made here: the server, online), not the same kind as this one if it can be helped
   mini.puz = next.puz; mini.answer = next.answer; mini.rule = next.rule; mini.crossed = [];
   return { ok: true, outcome: 'continue', note: 'right' };
 }

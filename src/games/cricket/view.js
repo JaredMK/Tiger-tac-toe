@@ -5,6 +5,7 @@
 // sweeps up and down and a tap stops it (bullseye/rules.js bullsWave; real time whatever the Animation setting; a tap
 // anywhere on the board or the Stop button), and the dart lands where they cross. Someone else's throw shows their
 // two stops first, each run straight to where it was made (CRK.ax, CRK.ay), then the dart.
+import { keepStop, stopKey, stopsIn } from '../../ui/stops.js';
 import { underWay } from '../../ui/underway.js';
 import { bullsWave } from '../bullseye/rules.js';
 import { CRK, cricketCfg, cricketMs, cricketWedge } from './rules.js';
@@ -25,7 +26,7 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its two stops: shown from the flash
-let aim = null, src = null, hooked = false, skipped = null;       // aim: this phone's throw under way: { sq, p, n, phase 0-2, t0, x }
+let aim = null, src = null, hooked = false, skipped = null;       // aim: this phone's throw under way: { sq, key (ui/stops.js), pr (its practice), phase 0-2, t0, x }
 underWay(() => (aim && aim.phase ? aim.sq : null));
 // The numbers' wedges, in the page's art tokens (never a player's red or yellow): on the canvas from runColors, in
 // the miniature as the same tokens in CSS.
@@ -39,7 +40,7 @@ function stop(at = performance.now()) {
   if (!aim || !m || m.type !== 'cricket' || aim.sq !== state.zoom || aim.phase > 1 || state.flash || state.done || blocked() || !src || !src.mine) return false;
   const c = cricketCfg(m), now = Math.max(at, aim.t0), v = r1(lineAt(c, now - aim.t0)), ph = aim.phase;
   SND.play('mark', { rate: 1 + ph * 0.12 }); haptic('tap');
-  if (ph === 0) { aim.x = v; aim.phase = 1; aim.t0 = now; }
+  if (ph === 0) { aim.x = v; aim.phase = 1; aim.t0 = now; keepStop({ x: v }); }
   else { const mv = { x: aim.x / 100, y: v / 100 }; aim.y = v; aim.phase = 2; if (state.online) SND.play('dartThrow'); attemptMove(mv); }   // (the move may redraw at once and drop the aim: nothing of it is read after)
   go();
   return true;
@@ -119,7 +120,11 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   hook();
   const c = cricketCfg(mini), s = a && a.ck ? a.ck : null, own = !!s && ownMove(a), o = { view, locked, turn }, total = (mini.nums.length + 1) * c.hits;
   const by = s ? a.by : (view || d) && mini.last ? mini.last.by : turn, mine = !view && !locked && !s && !d;
-  if (mine && !(aim && aim.sq === state.zoom && aim.p === turn && aim.n === mini.n[turn])) aim = { sq: state.zoom, p: turn, n: mini.n[turn], phase: 0, t0: performance.now() };
+  const key = stopKey(state.zoom, mini, turn);
+  if (mine && !(aim && aim.key === key && aim.pr === state.practice && aim.phase < 2)) {   // a new throw, or one begun before (a throw the server refused too): its line where it was stopped
+    const was = stopsIn(state.zoom);
+    aim = { sq: state.zoom, key, pr: state.practice, phase: was ? 1 : 0, t0: performance.now(), x: was ? was.x : undefined };
+  }
   if (!mine && aim && s) aim = null;
   if (s && own && skipped !== a && flashAnimating()) { skipped = a; setTimeout(() => { if (state.flash === a) skipFlash(); }, CRK.fly + CRK.stick + CRK.hold); }
   const land = (own ? 0 : CRK.ax + CRK.ay) + CRK.fly, ok = l => !!(l.add || l.sc);

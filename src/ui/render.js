@@ -61,6 +61,7 @@ import { playFlash } from './turns.js';
 import { syncGear } from '../net/gear.js';
 import { watchApplePremium } from '../net/apple-premium.js';
 import { proWatch } from '../net/pro.js';
+import { stopSq } from './stops.js';
 
 // A screen that throws while drawing must never leave the page stuck on what it showed before (a square's view, a
 // result): the error goes to the device log (`devError('render')`, the admin's Match inspector), what was on show
@@ -101,7 +102,7 @@ function renderNow() {
   // menu left open would refuse every tap there). After the match, View board's Menu opens it as ever.
   if (menuOpen && (matchStale() || !['board', 'mini', 'review', 'review-mini'].includes(state.screen) || (state.winner && (state.screen === 'board' || state.screen === 'mini')))) setMenuOpen(false);
   for (const t in GAMES) { const v = GAMES[t].view; if (v && typeof v.boardWatch === 'function') { try { v.boardWatch(); } catch (e) { /* (a nicety: never what breaks a render) */ } } }   // a game that acts on the board's turns notes what it shows now (Hot Potato's ticks), before the draw
-  if (state.screen === 'board') for (const t in GAMES) { const v = GAMES[t].view, i = v && typeof v.holdSq === 'function' ? v.holdSq() : null; if (i != null) { state.screen = 'mini'; state.zoom = i; break; } }   // an attempt already begun this turn: back into its square (Bullseye's stopped line)
+  if (state.screen === 'board') { const i = stopSq(); if (i != null) { state.screen = 'mini'; state.zoom = i; } }   // a move already begun this turn, its first stop made: back into its square (ui/stops.js)
   const view = state.screen + ':' + state.zoom, prev = lastView;
   setEntering(view !== lastView); setLastView(view);
   if (entering) { startFx('enter', view); fx.enter.from = prev; }   // a new screen: the event for its own entry (the zoom into a square; from which: the board's zoom-out from a square)

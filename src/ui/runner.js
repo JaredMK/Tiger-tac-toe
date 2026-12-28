@@ -33,7 +33,7 @@ export const fmtM = n => Math.round(n).toLocaleString('en-US');
 // (3-2-1), 'run', 'crash' (the tumble or spin-out playing), 'finish' (the flourish). at: when the phase
 // began; last: the last frame's time.
 export let runDraft = null;
-underWay(() => (runDraft ? runDraft.sq : null));
+underWay(() => (runDraft ? runDraft.sq : null), () => { if (runDraft.phase === 'count') runStop(); else runEnd(runDraft.phase === 'run'); });   // (the page hidden mid-run: the run ends there, its distance kept)
 // The run just made on this phone: its bar filled as it went, so its result does not grow it again from
 // the start (the other phone, which never saw the run, sees the bar grow); while the move is on its way
 // to the server, the bar stays where the run ended.

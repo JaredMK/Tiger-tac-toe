@@ -6,6 +6,7 @@
 // throw goes in with the third tap; the dart flies in from below and sticks where the server drew it inside the
 // circle: a burst for a hit, a puff for a miss. Someone else's throw shows their three stops first, each run straight
 // to where it was made (TARGET.ax, .ay, .ac), then the dart.
+import { keepStop, stopKey, stopsIn } from '../../ui/stops.js';
 import { underWay } from '../../ui/underway.js';
 import { TARGET, targetCfg, targetLine, targetMs, targetRing } from './rules.js';
 import { SND, ownPress } from '../../audio/sound.js';
@@ -24,7 +25,7 @@ import { flashAnimating, skipFlash } from '../../ui/turns.js';
 
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its three stops: shown from the flash
-let aim = null;                                                    // this phone's throw under way: { sq, p, n, phase 0-3, t0, x, y, r }
+let aim = null;                                                    // this phone's throw under way: { sq, key (ui/stops.js), pr (its practice), phase 0-3, t0, x, y, r }
 underWay(() => (aim && aim.phase ? aim.sq : null));
 let src = null, hooked = false, skipped = null;
 const r1 = v => Math.round(v * 10) / 10;
@@ -35,8 +36,8 @@ function stop(at = performance.now()) {
   const c = targetCfg(m), now = Math.max(at, aim.t0), t = now - aim.t0;
   const ph = aim.phase;
   SND.play('tpTick', { rate: 1.12 + ph * 0.12 }); haptic('tap');
-  if (ph === 0) { aim.x = r1(targetLine(c, t)); aim.phase = 1; aim.t0 = now; }
-  else if (ph === 1) { aim.y = r1(targetLine(c, t)); aim.phase = 2; aim.t0 = now; }
+  if (ph === 0) { aim.x = r1(targetLine(c, t)); aim.phase = 1; aim.t0 = now; keepStop({ x: aim.x }); }
+  else if (ph === 1) { aim.y = r1(targetLine(c, t)); aim.phase = 2; aim.t0 = now; keepStop({ x: aim.x, y: aim.y }); }
   else { const mv = { x: aim.x, y: aim.y, r: r1(targetRing(c, t)) }; aim.r = mv.r; aim.phase = 3; attemptMove(mv); }   // (the move may redraw the screen at once and drop the aim: nothing of it is read after)
   go();
   return true;
@@ -112,7 +113,11 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   hook();
   const c = targetCfg(mini), s = a && a.tp ? a.tp : null, own = !!s && ownMove(a), o = { view, locked, turn }, n = mini.tg.X.length;
   const by = s ? a.by : (view || d) && mini.last ? mini.last.by : turn, mine = !view && !locked && !s && !d;
-  if (mine && !(aim && aim.sq === state.zoom && aim.p === turn && aim.n === mini.n[turn])) aim = { sq: state.zoom, p: turn, n: mini.n[turn], phase: 0, t0: performance.now() };
+  const key = stopKey(state.zoom, mini, turn);
+  if (mine && !(aim && aim.key === key && aim.pr === state.practice && aim.phase < 3)) {   // a new throw, or one begun before (a throw the server refused too): its lines where they were stopped
+    const was = stopsIn(state.zoom);
+    aim = { sq: state.zoom, key, pr: state.practice, phase: !was ? 0 : was.y == null ? 1 : 2, t0: performance.now(), x: was ? was.x : undefined, y: was ? was.y : undefined };
+  }
   if (!mine && aim && s) aim = null;
   // A throw made here was aimed here: its flash starts at the dart and ends with it (the stops are not played again).
   if (s && own && skipped !== a && flashAnimating()) { skipped = a; setTimeout(() => { if (state.flash === a) skipFlash(); }, TARGET.fly + 480); }

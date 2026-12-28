@@ -54,7 +54,7 @@ test('Bingo: a number only on the other card warns on the first tap and is calle
       await deal();
       await p.waitForSelector('.bgballs');                                  // (the games' views load in the background)
       const before = await look();
-      await p.tap('.bgball[aria-label^="Call 17,"]'); await p.tap('.bgball[aria-label^="Call 17,"]');   // (twice at once: one warning)
+      await p.evaluate(() => { const q = '.bgball[aria-label^="Call 17,"]'; document.querySelector(q).click(); document.querySelector(q).click(); });   // (twice at once: one warning. Both in the page: two taps from here could come more than the double tap's 350 ms apart on a busy machine, and the test failed now and then)
       const warned = await look();
       if (process.env.SHOTS) { await p.waitForTimeout(400); await p.screenshot({ path: `${process.env.SHOTS}/bingo-${vp.width}.png` }); }
       assert.deepEqual(warned.called, [], 'nothing called yet');
