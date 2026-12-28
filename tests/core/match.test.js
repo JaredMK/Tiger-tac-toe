@@ -231,6 +231,23 @@ test('consecutive local matches start their own clocks, pick numbers and first m
   assert.equal(st.resigned, null, 'a later finish must not be logged as a resignation');
 });
 
+// 28 December 2026: a side is two moves down in a square once the other has taken two more turns in it, the play still open.
+test('two moves down: noted for the side behind, kept through a record, cleared when the square is dealt again', () => {
+  const st = L.newMatch(null, { games: ['ttt'] });
+  const move = (i, m) => { assert.ok(L.playMove(st, i, m).ok); L.endFlash(st); };
+  move(0, 0); move(1, 0); assert.equal(st.squares[0].dn, undefined, 'one turn ahead: nothing noted');
+  move(0, 4); assert.deepEqual(st.squares[0].dn, { O: 1 });
+  Object.assign(st, { id: 'm', seq: 0, recent: [] });
+  assert.deepEqual(L.fullState(L.matchRecord(st)).squares[0].dn, { O: 1 }, 'an online match keeps it between moves');
+  move(0, 8); move(2, 0); move(0, 5); move(3, 0); move(0, 2);
+  const e = st.sqlog.find(x => x.i === 0);
+  assert.deepEqual([e.end, e.w, e.dO, e.dX], ['won', 'O', 1, undefined], 'O came back and won it');
+  move(1, 4); assert.equal(st.squares[1].dn, undefined, 'level again: nothing');
+  const won = L.newMatch(null, { games: ['ttt'] });
+  won.squares[0].mini = oneMove(); L.playMove(won, 0, 0);
+  assert.equal(won.sqlog[0].dO, undefined, 'won at once: nobody was two down');
+});
+
 test('every main-board line is detected', () => {
   for (const line of L.LINES) {
     const st = L.newMatch(lcg(3));

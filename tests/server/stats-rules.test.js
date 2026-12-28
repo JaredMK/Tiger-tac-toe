@@ -90,8 +90,8 @@ test('stats: the match data: setup, every play (square, pick, follows, times, si
   assert.deepEqual(JSON.parse(row.sq).map(e => [e.i, e.k, e.hX || 0]), [[4, 1, 2], [0, 2, 0]]);
   assert.ok(S.ABANDONED.includes('left'));
   // nonsense is dropped, the rest kept
-  const bad = S.checkEnd({ squares: [{ t: 'ttt', end: 'open', X: 1, O: 0, i: 12, k: -1, s: -5, jX: 'a', hO: 3 }], reason: 'left', ab: 40, mp: 'Z' }, E.TYPES);
-  assert.deepEqual(bad.squares[0], { t: 'ttt', end: 'open', w: null, X: 1, O: 0, v: 1, hO: 3 });
+  const bad = S.checkEnd({ squares: [{ t: 'ttt', end: 'open', X: 1, O: 0, i: 12, k: -1, s: -5, jX: 'a', hO: 3, dX: 2, dO: 1 }], reason: 'left', ab: 40, mp: 'Z' }, E.TYPES);
+  assert.deepEqual(bad.squares[0], { t: 'ttt', end: 'open', w: null, X: 1, O: 0, v: 1, hO: 3, dO: 1 });
   assert.deepEqual([bad.ab, bad.mp], [undefined, undefined]);
   // the setup: what the checklist offered and left out, the nine dealt, the level, the first mover, a rematch's match
   const su = S.factSetup({ av: ['ttt', 'c4', 'bs', 'nope'], ex: ['bs'], b: st.squares.map(q => q.mini.type), lv: 'hard', f1: 'X', rp: 'l_abcdef12' }, E.TYPES);

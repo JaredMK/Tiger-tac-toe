@@ -68,13 +68,14 @@ function checkEnd(d, types) {
 
 // A play's own facts (December 2026, core/board.js sqEntry), each kept only when it holds together: its square i, pick
 // number k, oj, start and end s and e (ms after the match's first move), and per side its time (mX, mO), the turns that
-// followed the other side in (jX, jO), the turns run out there (toX, toO) and the "?" taps on this phone (hX, hO).
+// followed the other side in (jX, jO), the turns run out there (toX, toO), two moves down there (dX, dO: 1) and the "?" taps on this phone (hX, hO).
 const msOk = v => Number.isFinite(v) && v >= 0 && v <= MAX_MS;
 function playFacts(e) {
   const out = {};
   if (Number.isInteger(e.i) && e.i >= 0 && e.i <= 8) out.i = e.i;
   if (count(e.k, 999)) out.k = e.k;
   if (e.oj === 1) out.oj = 1;
+  for (const k of ['dX', 'dO']) if (e[k] === 1) out[k] = 1;
   for (const k of ['s', 'e', 'mX', 'mO']) if (msOk(e[k])) out[k] = Math.round(e[k]);
   for (const k of ['jX', 'jO', 'toX', 'toO', 'hX', 'hO']) if (count(e[k], 999)) out[k] = e[k];
   return out;

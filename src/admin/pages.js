@@ -7,6 +7,7 @@
 // admin.js reads the data, keeps the filters and the tables' states, and handles the taps.
 import * as X from './metrics.js';
 import * as T from './table.js';
+import { COMEBACKS, COMEBACKS_ON } from './comebacks.js';   // (scripts/comeback-sim.js --write)
 
 export { X, T };
 const esc = T.esc;
@@ -101,7 +102,7 @@ const eventCols = ctx => [tm('t', 'When', e => e.t), C('who', 'Player', e => (ct
   C('what', 'Event', e => (e.ev === 'act' ? e.act + (e.ch ? ' (' + e.ch + ')' : '') : e.ev === 'step' ? 'first ' + e.step : e.ev)), C('msg', 'Message', e => e.msg || ''), C('b', 'Build', e => e.b || ''), C('g', 'Match', e => e.g || '')];
 const squareCols = ctx => [C('game', 'Game', e => ctx.names[e.t] || e.t, { html: e => `<a href="#games/${esc(e.t)}">${esc(ctx.names[e.t] || e.t)}</a>` }), C('v', 'Version', e => e.v || 1, { num: true }), C('end', 'Ended', e => ({ won: 'Claimed', draw: 'Reset', open: 'Left open' }[e.end])),
   C('w', 'Winner', e => e.w || ''), C('moves', 'Winner\'s moves', e => (e.end === 'won' ? e[e.w] : null), { num: true }), C('all', 'Moves, both', e => e.X + e.O, { num: true }), C('secs', 'Seconds', e => (Number.isFinite(e.ms) ? Math.round(e.ms / 1000) : null), { num: true }),
-  C('f', 'First mover', e => e.f || ''), C('fw', 'First mover won', e => (e.end === 'won' && e.f ? (e.f === e.w ? 'Yes' : 'No') : '')), C('mode', 'Mode', e => X.MODE_LABEL[e.m.mode] || e.m.mode), tm('t0', 'Match started', e => e.m.t0)];
+  C('f', 'First mover', e => e.f || ''), C('fw', 'First mover won', e => (e.end === 'won' && e.f ? (e.f === e.w ? 'Yes' : 'No') : '')), C('dn', 'Two moves down', e => ['X', 'O'].filter(s => e['d' + s] === 1).join(', ')), C('mode', 'Mode', e => X.MODE_LABEL[e.m.mode] || e.m.mode), tm('t0', 'Match started', e => e.m.t0)];
 const findCols = ctx => [tm('t', 'When', r => r.t), C('who', 'Player', r => (ctx.S.M.people.get(r.pid) || {}).name || '', { html: r => personLink(ctx, r.pid, 'Account') }), C('k', 'Ended', r => ({ people: 'Paired with a person', bot: 'Took the computer', cancel: 'Gave up' }[r.k] || r.k)), C('s', 'Wait (s)', r => Math.round(r.ms / 100) / 10, { num: true })];
 const reportCols = ctx => [tm('at', 'When', r => r.at), C('who', 'Player', r => (ctx.S.M.people.get(r.pid) || {}).name || '', { html: r => personLink(ctx, r.pid, 'Guest') }), C('where', 'Where', r => (r.g ? (r.mode || '') + ' match' : r.where || ''), { html: r => (r.g ? `<a href="#matches/${encodeURIComponent(r.g.startsWith('l') ? 'l_' + r.g.slice(1) : r.g.slice(1))}">${esc(r.mode || '')} match</a>` : esc(r.where || '')) }),
   C('note', 'Note', r => r.note || ''), C('client', 'Client', r => [r.p, r.cv, r.v].filter(Boolean).join(' '))];
@@ -230,6 +231,9 @@ const flagsHtml = s => s.flags.map(f => `<span class="bflag ${f}" title="${f ===
 // The games' quality (December 2026, for the rotation): every number counted from the match rows (metrics.js gameQuality), under
 // every filter, the opponent type and the board position included; sortable, filterable, CSV like every table.
 const pctC = v => (v == null ? null : Math.round(v * 100));
+// The comebacks (28 December 2026, Jared: which games to remove): the computer against itself, from two turns behind (scripts/comeback-sim.js).
+const cbTest = r => (COMEBACKS[r.t] ? COMEBACKS[r.t][0] : null);
+const cbCol = () => C('cbt', 'Comeback % (computer test)', cbTest, { num: true, tip: `The computer against itself (${COMEBACKS_ON}): one side takes the first two turns, then they alternate. How often the side two moves down still won the square. Low means two moves in a row nearly decide it. Not from real matches, so the filters do not change it.`, html: r => (cbTest(r) == null ? '–' : `${cbTest(r)}% <span class="dim">of ${COMEBACKS[r.t][1]}</span>`) });
 export function gamesQuality(ctx) {
   const rows = X.gameQuality(ctx.S).filter(r => ctx.names[r.t]).map(r => Object.assign(r, { name: ctx.names[r.t], rel: ctx.released(r.t) }));
   const P = (k, label, get, tip, of) => C(k, label, r => pctC(get(r)), { num: true, tip, html: of ? r => (get(r) == null ? '–' : `${pctC(get(r))}% <span class="dim">of ${of(r)}</span>`) : undefined });
@@ -243,6 +247,7 @@ export function gamesQuality(ctx) {
     C('turns', 'Turns (median)', r => r.turns, { num: true, tip: 'Both sides\' turns to complete the mini-game, including draws. Unfinished plays are excluded, even when moves were made.' }),
     P('dr', 'Draw %', r => r.drawRate, 'Of its finished plays, the ones drawn (the square dealt again)'),
     P('fm', 'First mover wins %', r => r.firstMover, 'Of its won plays, the ones won by the side that moved first in it', r => r.fmOf),
+    P('cb', 'Comeback %', r => r.comeback, 'Real matches: of the times a player was two moves down in a square (the other had taken two more turns in it) and somebody went on to win it, how often that player won it. Low means two moves in a row nearly decide it. Counted from late December 2026 on; older matches did not record it.', r => r.comebackOf), cbCol(),
     P('hw', 'Human beats AI %', r => r.humanWin, 'Of its won plays against the computer (vs Computer, Find Match\'s bot), the ones the person won', r => r.humanOf),
     C('pick', 'Avg pick order', r => (r.pick == null ? null : Math.round(r.pick * 10) / 10), { num: true, tip: 'When its plays began: 1 is the match\'s first square played' }),
     C('help', 'Help taps / play', r => (r.help == null ? null : Math.round(r.help * 100) / 100), { num: true, tip: 'The "?" tapped inside the square, a play' }),
@@ -255,7 +260,7 @@ export function gamesCompare(ctx) {
     C('n', 'Completed squares', r => r.n, { num: true, tip: X.tip('squares'), html: r => drillLink(ctx, 'sq:' + r.t, `${r.name}: squares`, 'squares', r.rows, r.n) }),
     C('p25', 'Moves 25%', r => r.moves.p25, { num: true }), C('med', 'Moves median', r => r.moves.med, { num: true, tip: X.tip('moves') }), C('p75', 'Moves 75%', r => r.moves.p75, { num: true }),
     C('secs', 'Seconds median', r => (r.secs.med == null ? null : Math.round(r.secs.med)), { num: true, tip: X.tip('secs') }), C('reset', 'Reset %', r => (r.resetRate == null ? null : Math.round(r.resetRate * 100)), { num: true, tip: X.tip('resets') }),
-    C('open', 'Left open %', r => (r.openRate == null ? null : Math.round(r.openRate * 100)), { num: true, tip: X.tip('open') }), C('fm', 'First mover wins %', r => (r.firstMover == null ? null : Math.round(r.firstMover * 100)), { num: true, tip: X.tip('firstMover') }),
+    C('open', 'Left open %', r => (r.openRate == null ? null : Math.round(r.openRate * 100)), { num: true, tip: X.tip('open') }), C('fm', 'First mover wins %', r => (r.firstMover == null ? null : Math.round(r.firstMover * 100)), { num: true, tip: X.tip('firstMover') }), cbCol(),
     C('flags', 'Flags', r => (r.n ? r.flags.join(' ') : ''), { html: r => (r.n ? flagsHtml(r) : '') })];
   return `<div class="card" id="compareCard"><h2>Compare the games</h2>${T.html('compare', cols, rows, ctx.ts('compare', { sort: { k: 'n', dir: -1 }, filt: { rel: 'Released' }, open: true }), { stickyFirst: true, note: 'Each game\'s squares in finished matches, for the settings version picked in the filters. The Status filter starts on Released: clear it for every game. Tap a game for its settings and its numbers by version.' })}</div>`;
 }

@@ -143,6 +143,8 @@ export const SQ_GAP_MS = 120000;
 // s and e (its first move and its end, ms after the match's first move), per side: the time spent on its turns there (mX, mO),
 // the turns that followed the other side into the square it had just played (jX, jO: the play's first turn too) and the turns
 // missed while held there (toX, toO). The side that began it is f (who picked it: whoever opens a square moves in it).
+// dX, dO (1): that side was two moves down there, the other side having taken two more turns in it with the play still open
+// (28 December 2026, Jared: how often a side comes back from it, the admin's Comeback %).
 export function sqEntry(sq, mini, end, w, i, at, state) {
   const e = Object.assign({ t: mini.type, end, w, X: sq.mv ? sq.mv.X : 0, O: sq.mv ? sq.mv.O : 0, v: miniVersion(mini) }, isRace(mini) ? { race: 1 } : {}, RUN_TYPES.includes(mini.type) ? runLog(mini) : {});   // (race: a Race mode square; a runner: its runs and crashes, for the tuning)
   if (sq.f === 'X' || sq.f === 'O') e.f = sq.f;
@@ -156,11 +158,12 @@ export function sqEntry(sq, mini, end, w, i, at, state) {
     if (sq.mt && sq.mt[p] > 0) e['m' + p] = Math.round(sq.mt[p]);
     if (sq.j && sq.j[p] > 0) e['j' + p] = sq.j[p];
     if (sq.to && sq.to[p] > 0) e['to' + p] = sq.to[p];
+    if (sq.dn && sq.dn[p]) e['d' + p] = 1;
   }
   return e;
 }
 // A square's play under way, cleared when the square is dealt again (a draw): its facts start over with the new game.
-const PLAY_KEYS = ['mv', 'f', 'ms', 'k', 'oj', 's0', 'mt', 'j', 'to'];
+const PLAY_KEYS = ['mv', 'f', 'ms', 'k', 'oj', 's0', 'mt', 'j', 'to', 'dn'];
 export function clearPlay(sq) { for (const k of PLAY_KEYS) delete sq[k]; sq.mv = { X: 0, O: 0 }; }
 // The side with a line of its own two claimed squares and the third open (a match point), the first time it happens
 // (state.mp, with the move count: who reached match point first). The claimer is checked first: a claim can give both.
@@ -223,6 +226,7 @@ export function playMove(state, i, m, rng, opts) {
   const sm = priv ? undefined : repMove(m), rep = priv ? null : repNorm(opts.rep);   // the replay: the move (small enough to ride) and the mover's inputs before it (core/replay.js)
   if (sm !== undefined) flash.m = sm;
   if (rep) flash.rep = rep;
+  if (outcome === 'continue' && !again) for (const q of ['X', 'O']) if (sq.mv[other(q)] - sq.mv[q] >= 2) (sq.dn = sq.dn || {})[q] = 1;   // (the turn over and the play still open: q is two moves down in it)
   if (outcome === 'win') {
     const w = res.winner || p;                   // a mini-game may hand the square to the other player
     sq.owner = w;

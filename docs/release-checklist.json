@@ -4957,6 +4957,21 @@
             "on": "2026-12-28",
             "how": "Made it happen on the live site in a phone-sized browser (Paint Mix had no tag, Gem Swap did), then the same steps on the fixed game: both have it. A test covers it."
           }
+        },
+        {
+          "id": "admin-comeback-numbers",
+          "title": "How often a player comes back from two moves down",
+          "steps": [
+            "Admin, Game stats, Game quality. Two new columns: Comeback % and Comeback % (computer test). Tap the ? beside each for what it means.",
+            "Comeback % comes from real matches and starts empty: only matches played after this went live record it.",
+            "The computer test has a number for nearly every game now. It is in Compare the games too, with the games that are not released."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "Automatic tests for the note a match keeps, its row and the number on the page. The computer test played up to 400 squares of each game with production's settings. Not seen yet with real matches."
+          }
         }
       ]
     }

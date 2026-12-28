@@ -455,7 +455,8 @@ function setupChooser(m) {
 // there), per game: exclusion (unique setup choosers who left it out at least once, of those offered it), play and never-played (of the matches it was dealt into,
 // with a setup on their row: played, or never), started but not finished (plays left open when the match ended), the finished
 // plays' median length (its first move to its end) and turns, draws, the first mover's wins, the human's wins against the
-// computer, the average pick number, "?" taps a play, and rematches after the finished matches it was played in. Super Chaos apart.
+// computer, the comebacks (of the times a side was two moves down in a square that was then won, dX/dO, the ones that side won),
+// the average pick number, "?" taps a play, and rematches after the finished matches it was played in. Super Chaos apart.
 export function gameQuality(S) {
   const f = S.f, posOk = i => f.pos === 'all' || posOf(i) === f.pos;
   const oppOk = m => f.opp === 'all' || (f.opp === 'ai') === AI_MODES.includes(m.mode);
@@ -486,12 +487,13 @@ export function gameQuality(S) {
     const fm = won.filter(e => e.f === 'X' || e.f === 'O'), hum = won.map(e => ({ e, h: humanSide(e.m) })).filter(x => x.h);
     const len = done.map(e => (Number.isFinite(e.e) && Number.isFinite(e.s) ? e.e - e.s : Number.isFinite(e.ms) ? e.ms : null)).filter(v => v != null);
     const turns = done.filter(e => Number.isInteger(e.X) && e.X >= 0 && Number.isInteger(e.O) && e.O >= 0 && e.X + e.O > 0).map(e => e.X + e.O);
+    const downs = won.flatMap(e => ['X', 'O'].filter(s => e['d' + s] === 1).map(s => e.w === s));   // (a side each: both can have been two down in one play)
     const ks = p.filter(e => Number.isInteger(e.k)).map(e => e.k), withHelp = p.filter(e => Number.isInteger(e.k));
     return { t: a.t, plays: p.length, rows: p,
       exclusion: ratio(a.ex.size, a.av.size), exCount: a.ex.size, exOf: a.av.size, exUnknown: a.exUnknown, playRate: ratio(a.played, a.board), neverRate: ratio(a.board - a.played, a.board), boardOf: a.board,
       unfinished: ratio(p.filter(e => e.end === 'open').length, p.length), secs: quant(len.map(v => v / 1000), 0.5), turns: quant(turns, 0.5), turnsOf: turns.length,
       drawRate: ratio(done.filter(e => e.end === 'draw').length, done.length), firstMover: ratio(fm.filter(e => e.f === e.w).length, fm.length), fmOf: fm.length,
-      humanWin: ratio(hum.filter(x => x.e.w === x.h).length, hum.length), humanOf: hum.length, pick: mean(ks),
+      humanWin: ratio(hum.filter(x => x.e.w === x.h).length, hum.length), humanOf: hum.length, comeback: ratio(downs.filter(Boolean).length, downs.length), comebackOf: downs.length, pick: mean(ks),
       help: withHelp.length ? withHelp.reduce((s, e) => s + (e.hX || 0) + (e.hO || 0), 0) / withHelp.length : null, rematch: ratio(a.rem, a.remOf), remOf: a.remOf };
   });
 }

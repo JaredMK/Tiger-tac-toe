@@ -179,6 +179,20 @@ test('game quality: exclusion, play and never-played, unfinished, length, draws,
   assert.deepEqual(X.normFilters({ opp: 'x', pos: 'y' }).opp + X.normFilters({ pos: 'y' }).pos, 'allall');
 });
 
+// 28 December 2026 (Jared): how often a player two moves down in a square still wins it.
+test('comebacks: of the times a side was two moves down in a square that was then won, the ones that side won', () => {
+  const plays = [
+    { t: 'ttt', end: 'won', w: 'X', X: 4, O: 2, dO: 1 }, { t: 'ttt', end: 'won', w: 'O', X: 4, O: 4, dO: 1 },
+    { t: 'ttt', end: 'won', w: 'X', X: 5, O: 5, dX: 1, dO: 1 },                  // both were, at different times: one of the two came back
+    { t: 'ttt', end: 'draw', X: 4, O: 2, dO: 1 }, { t: 'ttt', end: 'open', X: 2, O: 0, dO: 1 }, { t: 'ttt', end: 'won', w: 'X', X: 3, O: 2 },
+    { t: 'c4', end: 'won', w: 'X', X: 4, O: 3 }
+  ];
+  const raw = { t0: day(1), t1: day(1) + 60000, end: 'line', m: 'cpu', sq: JSON.stringify(plays), who: [{ s: 'X', u: 'p1' }] };
+  const q = Object.fromEntries(X.gameQuality(X.scope(X.build({ matches: { [day(1)]: { test: raw } } }, NOW), { range: '7' })).map(r => [r.t, r]));
+  assert.deepEqual([q.ttt.comeback, q.ttt.comebackOf], [2 / 4, 4], 'draws and squares left open do not count');
+  assert.deepEqual([q.c4.comeback, q.c4.comebackOf], [null, 0]);
+});
+
 test('game exclusions count unique setup choosers only when that game was offered, retaining unknown historical hosts', () => {
   const S0 = require('../../functions/statsRules.js'), T = ['ttt', 'c4'], matches = { [S0.periodKeys(day(1)).d]: {} };
   const add = (id, who, su, mode = 'cpu', own = false) => {
