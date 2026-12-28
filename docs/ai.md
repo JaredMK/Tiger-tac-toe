@@ -325,6 +325,7 @@ search.
 |---|---|---|---|---|---|
 | **new Hard** | **old Hard** | the 19 live games | 1000 | **70.3%** | [67.4, 73.1] |
 | new Hard | old Hard | 17 of them (without Four in a Row and Castle Smash, the slow two) | 1200 | 71.5% | [68.8, 73.9] |
+| new Hard | old Hard | the 19, on a phone's clock (300 ms a decision, both) | 200 | 70.8% | [64.1, 76.6] |
 | new Hard | new Normal | the 19 live games | 500 | 81.7% | [78.1, 84.8] |
 | new Hard, the judgment off | new Normal | the 19 live games | 500 | 69.5% | [65.3, 73.4] |
 | new Normal | old Normal | the 17 | 800 | 49.1% | [45.6, 52.5] |
