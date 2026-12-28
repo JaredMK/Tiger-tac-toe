@@ -2,7 +2,7 @@
 // the match as the server runs it (a games/{id} match like Find Match's: net/matchmaking.js reads it, the moves go to
 // the server), and the opponent's moves played back on this phone.
 import { copyText, shareText } from './platform.js';
-import { buildInvite } from './invite.js';
+import { buildInvite, inviteLink } from './invite.js';
 import { pickText, restrictGames } from '../core/games.js';
 import { NAME_MAX, playerName } from '../core/match.js';
 import { upgradeMini } from '../core/minis.js';
@@ -715,12 +715,12 @@ export function quitMatch() {
   commit();
 }
 // The invite (Share invite, Copy invite): the one text net/invite.js buildInvite makes, the code and the /join/CODE link in
-// it, shared as that text alone with no separate url field (some apps share the url instead of the text) and copied as the
-// same text. The link joins at once; the code goes in the Join screen.
+// it, shared as that text alone with no separate url field (some apps share the url instead of the text; AirDrop alone
+// gets the link, net/platform.js shareText) and copied as the same text. The link joins at once; the code goes in the Join screen.
 export async function shareRoom() {
   const text = buildInvite(state.online.code);
   devAct('invite', 'share');                                      // (the growth events: an invite sent, by its channel)
-  try { if (await shareText(text)) return; }                      // (the share sheet: the app's or the browser's, net/platform.js)
+  try { if (await shareText(text, inviteLink(state.online.code))) return; }                      // (the share sheet: the app's or the browser's, net/platform.js)
   catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(String(e.message || '')))) return; }
   await copyInvite(true);                                          // (no share sheet here: the invite is copied instead)
 }

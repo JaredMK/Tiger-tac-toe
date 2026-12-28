@@ -32,7 +32,11 @@ export function inviteSite() {
 export function privacyUrl() { return NATIVE ? siteUrl() + 'privacy.html' : 'privacy.html'; }
 export function photoCreditsUrl() { return NATIVE ? siteUrl() + 'photo-credits.html' : 'photo-credits.html'; }   // who took Drop a Pin's photos (scripts/photo-credits.js)
 // Share a text (the invite): the share sheet (the app's Share plugin, or the browser's), else false (the caller copies it).
-export async function shareText(text) {
+// AirDrop saves a plain text as a file on the other phone, so the app's own InviteShare plugin hands AirDrop the link alone and
+// every other app the text; an app from before it (and the web, whose share sheet cannot tell them apart) shares the text.
+export async function shareText(text, url) {
+  const inv = url && plugin('InviteShare');
+  if (inv) { await inv.share({ text, url }); return true; }
   const sh = plugin('Share');
   if (sh) { await sh.share({ text }); return true; }
   if (typeof navigator !== 'undefined' && navigator.share) { await navigator.share({ text }); return true; }

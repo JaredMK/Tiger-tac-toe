@@ -3,6 +3,7 @@
 // plugin's credential into the same Firebase web SDK (signInWithCredential), never through a popup or a redirect.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 const calls = [];
 globalThis.window = { Capacitor: { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {
@@ -60,6 +61,15 @@ test('the app: Share invite and Copy invite go through the native Share plugin a
   const want = 'Join my Tic Tac Chaos game! Code: NPQRS https://tictacchaos.com/join/NPQRS';
   assert.equal(buildInvite('NPQRS'), want);
   assert.deepEqual(calls, [['share', { text: want }], ['copy', { string: want }]], 'the text alone to the share sheet (no url field), the same text copied');
+  // An app with its own invite sheet: the text for every app, the /join link for AirDrop, which would save a text as a file.
+  const { Plugins } = window.Capacitor;
+  Plugins.InviteShare = { share: async o => { calls.push(['invite', o]); return { shared: true }; } };
+  calls.length = 0;
+  await shareRoom();
+  assert.deepEqual(calls, [['invite', { text: want, url: 'https://tictacchaos.com/join/NPQRS' }]]);
+  delete Plugins.InviteShare;
+  const swift = readFileSync(new URL('../../ios/App/App/InviteSharePlugin.swift', import.meta.url), 'utf8');
+  assert.match(swift, /if activityType == \.airDrop \{ return url \}\s*return text/);
   state.online = null;
 });
 

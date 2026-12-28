@@ -21,7 +21,7 @@ import { fxAt } from '../../ui/fx.js';
 import { ownMove } from '../../ui/haptics.js';
 import { lateAt } from '../../ui/progress.js';
 import { render } from '../../ui/render.js';
-import { runColors, runInputAt } from '../../ui/runner.js';
+import { mixCol, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -248,6 +248,10 @@ const go = stage('canvas.ptcv', (c, W, H, now) => {
   const sc = sceneNow(now); if (!sc) return false;
   const P = palette(sc.by), g = geo(W, H, sc.c), L = g.L;
   c.clearRect(0, 0, W, H);
+  // the room (the design pass, December 2026: the book hung on a bare page): a pale teal wall over a wooden desk, one ink-framed panel
+  { const dy = Math.round(H * 0.6); c.save(); c.beginPath(); if (c.roundRect) c.roundRect(2, 2, W - 4, H - 6, 12); else c.rect(2, 2, W - 4, H - 6); c.fillStyle = P.ink; c.translate(0, 3); c.fill(); c.translate(0, -3);
+    c.fillStyle = mixCol(P.wall, P.paper, 0.6); c.fill(); c.lineWidth = 3; c.strokeStyle = P.ink; c.stroke(); c.clip();
+    c.fillStyle = P.wood; c.fillRect(0, dy, W, H - dy); c.fillStyle = P.ink; c.fillRect(0, dy - 1.5, W, 3); c.restore(); }
   // the leaves in the air: each change of the spread sends that many leaves over (at most four a frame), each its own flight
   if (anim.key !== sc.key) { anim.key = sc.key; anim.s = sc.s; anim.leaves = []; }
   if (sc.s !== anim.s) {

@@ -86,6 +86,14 @@
             "web-iphone-app-promo",
             "settings-support-and-report"
           ]
+        },
+        {
+          "id": "your-airdrop-invite",
+          "title": "AirDrop an invite to another iPhone",
+          "steps": "With a new build from Xcode: Play a friend, Challenge a friend, Invite someone new, AirDrop. The other phone should open the game and join. Then send one with Messages: the words and the code should still be there.",
+          "covers": [
+            "invite-airdrop-link"
+          ]
         }
       ]
     },
@@ -1476,6 +1484,17 @@
           "title": "How-to-play films for every mini-game",
           "steps": "Open How to Play and tap any mini-game: a short film with two to four numbered captions plays at the top of its card. Try some of the new ones: Hex, Word Tiles, Pinball, Backgammon Lite, Tank Duel, Pizza Chef. The film and its captions replace the Play and Win text. A card that cannot show its film still has that text.",
           "who": "you"
+        },
+        {
+          "id": "walkthroughs-audit-dec28",
+          "title": "How-to-play films checked against today's game",
+          "steps": "Open the Learn to play card of Cup Pong, Gem Swap, Glass Bridge, Maze Runner, Claw Machine, Shell Game, Croc Bite, Leftover Pizza, Shape Split and Word Tiles. Each film should look like the game as it plays now (for example Cup Pong's dots fill as cups are sunk, Word Tiles counts to 50, Croc Bite's scoring key starts with Exact = 10).",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "All 157 films were filmed again from today's game at production's settings and compared with the old ones as picture sheets. 20 were out of date and replaced; the rest matched. Not watched on a real iPhone."
+          }
         },
         {
           "id": "how-to-play-close-x",
@@ -4491,6 +4510,24 @@
           }
         },
         {
+          "id": "unreleased-games-design-pass",
+          "title": "Unreleased games: 13 bare or gray screens restyled",
+          "steps": [
+            "Mystery Face: the faces stand on a blue table, a ruled-out face is a dark blue card, the buttons are bold with a green confirm button.",
+            "Blocks: the starting blocks are blue on pale cells, not gray-brown on white.",
+            "Snapshot sits in a wooden tray; Odd One Out's tiles are blue striped card backs before Reveal.",
+            "Trail Race is on a lawn with each far row in its player's color; Roads is a green map; Top Cup a teal table; Water Works a lawn.",
+            "Target Practice has a pale teal wall, Shell Game a wooden table, Page Turner a wall and a desk behind the book.",
+            "Number Shuffle's empty places and Ship, Captain & Crew's cards are pale blue, not gray dashes."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "All 158 games screenshotted in a browser at 375x667 to pick the weak ones; each of the 13 restyled games screenshotted again after the change. Look only, no rules changed. Not checked on a real iPhone."
+          }
+        },
+        {
           "id": "palette-duel-new-game",
           "title": "Palette Duel: one color, both players guess (Admin only)",
           "steps": [
@@ -4589,6 +4626,16 @@
             "Finish a challenge (Premium account): a few seconds after the match, a card on the result screen shows your X and O wearing the new piece and the challenge you did.",
             "Wear it puts it on for your matches. Not now closes the card and the piece stays unlocked on Your look.",
             "Two challenges finished in one match show on one card. The card shows once, and never for pieces you earned before this arrived."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "invite-airdrop-link",
+          "title": "AirDrop an invite",
+          "steps": [
+            "Needs a new build of the app from Xcode on the phone that sends.",
+            "Play a friend, Challenge a friend, Invite someone new, then AirDrop it to another iPhone: it offers to open the game (or the website without the app) and joins the room.",
+            "Send another one with Messages: the words, the code and the link all still arrive."
           ],
           "who": "you"
         }
