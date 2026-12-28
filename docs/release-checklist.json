@@ -4685,7 +4685,6 @@
           "who": "you"
         },
         {
-<<<<<<< HEAD
           "id": "online-move-kept-sent",
           "title": "A move on a weak connection is never lost",
           "steps": [
@@ -4695,7 +4694,8 @@
             "Make a move in Airplane Mode the same way, close the app, turn Airplane Mode off and open the app again: the move goes in without you making it again."
           ],
           "who": "you"
-=======
+        },
+        {
           "id": "bullseye-first-tap-locks",
           "title": "Bullseye: your first tap counts",
           "steps": [
@@ -4709,7 +4709,6 @@
             "on": "2026-12-28",
             "how": "In a browser against the computer, and in a daily game with two players on the test servers: leaving, reloading and the throw after. Not checked on a real iPhone."
           }
->>>>>>> origin/staging
         }
       ]
     }
