@@ -156,6 +156,10 @@ test("hosting: the host is Player 1 and the friend Player 2, X and O drawn when 
   acct.profile = null; acct.user = null;
   form = renderJoin();
   assert.match(form, /id="jname"/, 'a guest enters a name'); assert.match(form, /id="jcode"/);
+  // someone with no account is asked to log in or create an account first, playing as a guest the other choice (28 December 2026)
+  assert.ok(form.indexOf('data-act="join-acct"') > 0 && form.indexOf('data-act="join-acct"') < form.indexOf('id="jname"'), 'Log in or create account comes first');
+  assert.match(form, /<button class="primary jacct" data-act="join-acct">Log in or create account<\/button>/); assert.match(form, /<button class="btn jguest" data-act="join">Play as a guest<\/button>/);
+  assert.doesNotMatch(form, /value="Friend"/, 'no name filled in for them');
 });
 test('the side reveal: "You are X" against the computer or online; on a shared phone, who is which; the computer waits for it', () => {
   Object.assign(state, board(), { screen: 'board', online: null });

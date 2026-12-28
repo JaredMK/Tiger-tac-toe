@@ -27,7 +27,7 @@ import { reactCooling, rx, sendReact } from '../net/reactions.js';
 import { friendPick, isVault, pickOk, releaseAt, rematchPick, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
-  applyMatch, blocked, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinName,
+  applyMatch, blocked, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinInvite, setJoinName, inviteKeep, linkJoin,
   setNet, shareRoom, copyInvite, startOnline, validCode, replayLast
 } from '../net/room.js';
 import { attemptIn } from './underway.js';
@@ -157,7 +157,7 @@ async function leaveAndJoin(code) {
   setMenuNote('');
   setJoinCode(code); state.online = null; state.setup.mode = 'two'; state.screen = 'join'; setNet('idle', '');
   commit();
-  joinRoom(code, joinName.trim() || 'Friend', false);              // (the link joins at once)
+  linkJoin(code);                                                  // (the link joins at once; someone with no account is asked first)
 }
 
 // A local match just started (Play Computer, Same phone, a rematch): the side reveal first, "You are X" (or O) against
@@ -401,6 +401,8 @@ export function init() {
       toggleCredits();
     } else if (act === 'settings') {
       state.screen = 'settings'; commit();
+    } else if (act === 'menu' && afterLogin === 'join' && (state.screen === 'login' || state.screen === 'username')) {   // (the login opened from the join screen: Back is the join screen, the invite kept)
+      setAfterLogin(null); state.screen = 'join'; commit();
     } else if (act === 'menu') {
       state.screen = 'menu'; state.confirm = null; setMenuNote(''); commit();
     } else if (act === 'timer') {
@@ -554,12 +556,20 @@ export function init() {
     } else if (act === 'host-retry') {
       hostRoom(state.online && room ? state.online.code : null, !!room, state.online && state.online.roomKind);
     } else if (act === 'join-go') {
-      state.screen = 'join'; state.online = null; setNet('idle', ''); render();
+      state.screen = 'join'; state.online = null; setJoinInvite(false); setNet('idle', ''); render();
     } else if (act === 'join') {
       const nameEl = document.getElementById('jname'), codeEl = document.getElementById('jcode');
       if (loggedIn()) setJoinName(acct.profile.username);          // (a logged-in player always plays under their username)
-      else setJoinName((nameEl ? nameEl.value : joinName).trim().slice(0, NAME_MAX) || 'Friend'); setJoinCode((codeEl ? codeEl.value : joinCode).toUpperCase().replace(/[^A-Z]/g, ''));
+      else setJoinName((nameEl ? nameEl.value : joinName).trim().slice(0, NAME_MAX)); setJoinCode((codeEl ? codeEl.value : joinCode).toUpperCase().replace(/[^A-Z]/g, ''));
+      if (!loggedIn() && !nameEl && validCode(joinCode)) { linkJoin(joinCode); return; }   // (Play a friend's code box, no account: the same choice as an invite's link)
+      if (!joinName) { SND.play('error'); setNet('error', 'Type your name to play as a guest.'); commit(); const f = document.getElementById('jname'); if (f) f.focus(); return; }   // (a guest picks a name: never seated as "Friend" unasked, 28 December 2026)
       guardNew(() => joinRoom(joinCode, joinName, false));
+    } else if (act === 'join-acct') {             // the join screen's Log in or create account: the login, then straight into the room under the username (accounts.js afterAccount 'join')
+      const codeEl = document.getElementById('jcode'), nameEl = document.getElementById('jname');
+      if (nameEl) setJoinName(nameEl.value.trim().slice(0, NAME_MAX));
+      setJoinCode((codeEl ? codeEl.value : joinCode).toUpperCase().replace(/[^A-Z]/g, ''));
+      inviteKeep(/^[A-Z]{5}$/.test(joinCode) ? joinCode : null); setNet('idle', '');
+      needAccount('join');
     } else if (act === 'rejoin') {
       if (state.online) joinRoom(null, null, true);
     } else if (act === 'share') {
@@ -684,7 +694,7 @@ export function init() {
   });
   app.addEventListener('keydown', e => {
     if (busyNow()) { e.preventDefault(); return; }
-    if (e.key === 'Enter' && e.target && e.target.id === 'jcode') { e.preventDefault(); const b = app.querySelector('[data-act="join"]'); if (b) b.click(); }
+    if (e.key === 'Enter' && e.target && (e.target.id === 'jcode' || e.target.id === 'jname')) { e.preventDefault(); const b = app.querySelector('[data-act="join"]'); if (b) b.click(); }
     if (e.key === 'Enter' && e.target && (e.target.id === 'lpass' || e.target.id === 'lemail')) { e.preventDefault(); loginWith('email'); }
     if (e.key === 'Enter' && e.target && e.target.id === 'uname') { e.preventDefault(); saveUsername(); }
   });
