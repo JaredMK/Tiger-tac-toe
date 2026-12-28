@@ -149,7 +149,9 @@ function awaitRecord(sent, current, n = 0) {
   recheckT = setTimeout(() => {
     if (!current() || sendSeq !== sent) return;
     if (n >= RECHECKS) { freeMove(); return; }
-    recheckGame('unseen');
+    // (a record already here, held back while a move still plays (matchmaking.js onGameValue), is not a quiet one)
+    const rec = room && room.match ? parseMatch(room.match) : null;
+    if (!(rec && rec.state && rec.state.seq > sent)) recheckGame('unseen');
     awaitRecord(sent, current, n + 1);
   }, n ? 2 * RECHECK_MS : RECHECK_MS);
 }
