@@ -74,11 +74,19 @@ export function renderMini(sq, review, popup, duo) {
   const wb = state.sc && !popup && !review && !view && !f && !d ? waitBand(null) : { on: false, html: '' };   // Super Chaos: waiting in the square (a shot or a spin locked in), the board's own band over the game
   const mine = !popup && !review && !view && !repl ? myColorNow(true) : null;   // your turn: the game's page framed in your color
   const banner = popup ? `<div class="repban ${turn}" role="status">${REPLAY_ICON}<span>${joint ? 'Both moves' : `<b>${N(turn)}</b>'s move`} — replay</span></div>` : '';   // Super Chaos's replay: whose move it is, in their color, on the pop-up's edge (the whole pop-up: a tap skips to its end)
-  return `<main class="scr mini${popup ? ` screplay rep-${turn}` : ''}${repl ? ` repl rep-${repl}` : ''}"${popup ? ` role="dialog" aria-label="${esc(playerName(state, turn))}'s move — replay"` : ''}>${popup ? banner : duo ? '' : netBar()}
+  return `<main class="scr mini${popup ? ` screplay rep-${turn}` : ''}${repl ? ` repl rep-${repl}` : ''}${scrMarks(g)}"${popup ? ` role="dialog" aria-label="${esc(playerName(state, turn))}'s move — replay"` : ''}>${popup ? banner : duo ? '' : netBar()}
     <div class="bar${view && sq.owner ? ' won won-' + sq.owner : ''}" role="${view ? 'status' : 'presentation'}">${back}
       <div class="ttl" style="--n:${info.name.replace(/&\w+;/g, '&').length}"><b>${info.name}</b><small${view ? ' class="won"' : ''}>${sub}</small></div>${qBtn(mini.type)}</div>
     <div class="gwrap${mine ? ` mine mine-${mine}` : ''}"${f ? fxAttr(fxAt('move', f), 'm') : fxAttr(d ? fxAt('back', d) : null)}>${g}</div>${wb.html}${f ? renderFlash(f) : ''}${repSkipBtn() || (joint ? '<button class="rskip late" data-act="rep-skip" aria-label="Skip the replay">Skip</button>' : '')}${popup || duo ? '' : pauseMenu()}</main>`;   // the move's animations count from the move
 }
+// What a game's own markup asks of its whole screen, as classes on the screen itself (styles.css `main.scr.mini.allhold`,
+// `.inrun`): `allhold`, the whole screen is the controller (a runner, a finger game, Brick Break, Red Light Green Light, and
+// Road Hop, Hippo Gobble, Shark Snack and Fish Frenzy while a go is on: no scrolling or selecting anywhere on it); `inrun`,
+// a go under way (no Board button until it is in). Read from the markup as it is drawn, never by `main.scr.mini:has(…)`
+// in the stylesheet: a :has() that high, with every element under it as its subject, made Chromium restyle the whole
+// screen whenever an element was put on it or a text changed (December 2026; tests/ui/css-has.test.mjs).
+const HOLD_ALL = /class="(?:[^"]* )?(?:runner|fing|brkw|g-redlight)(?: [^"]*)?"/, IN_RUN = /class="(?:[^"]* )?(?:g-rh|g-hgb|g-shk|g-ff|g-redlight|brkw)(?: [^"]*)? run(?: [^"]*)?"/, RUN_HOLD = /class="(?:[^"]* )?(?:g-rh|g-hgb|g-shk|g-ff)(?: [^"]*)? run(?: [^"]*)?"/;
+export const scrMarks = g => (g ? `${HOLD_ALL.test(g) || RUN_HOLD.test(g) ? ' allhold' : ''}${IN_RUN.test(g) ? ' inrun' : ''}` : '');
 // Classic online never waits on this phone's own move: from the tap, through its play here (a physics shot's local
 // simulation, a run, an attempt), until the server's record of it lands, nothing says "Waiting for" this phone's own
 // side or "Sending your move" (the header neither: the pressed control shows the press, ui/input.js). The views say who

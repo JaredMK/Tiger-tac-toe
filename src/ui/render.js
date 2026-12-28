@@ -17,7 +17,7 @@ import { GAME_SCREENS } from './duofit.js';
 import { closeExplain, explainT, renderExplain, renderHowTo, renderPracticeEnd } from './explainer.js';
 import { renderSettings } from './settings.js';
 import { fingPaint } from './finger.js';
-import { anchorFx, animate, fx, fxAt, startFx, swapCancel, swapPrep, swapRun, sweepBursts, zoomPrep, zoomRun } from './fx.js';
+import { anchorFx, animate, fx, fxAt, startFx, swapCancel, swapPrep, swapRun, sweepBursts, unparkAnims, zoomPrep, zoomRun } from './fx.js';
 import { refocus, typingIn } from './keyboard.js';
 import { pauseMenu, renderMini } from './mini.js';
 import { physPaint } from './physics.js';
@@ -62,6 +62,7 @@ import { syncGear } from '../net/gear.js';
 import { watchApplePremium } from '../net/apple-premium.js';
 import { proWatch } from '../net/pro.js';
 import { stopSq } from './stops.js';
+import { wobbleSync } from './wobble.js';
 
 // A screen that throws while drawing must never leave the page stuck on what it showed before (a square's view, a
 // result): the error goes to the device log (`devError('render')`, the admin's Match inspector), what was on show
@@ -87,8 +88,9 @@ export function render() {
   try { musicSync(); } catch (e) { /* (the music follows the screen: never what breaks a render) */ }   // board or square (audio/music.js)
   try { syncChat(); } catch (e) { devError('chat', e && e.message); }   // the chat panel beside the page (ui/chat.js)
   try { liveNote(); } catch (e) { /* (the live layer is a nicety: never what breaks a render) */ }   // this phone's open square, for the other side (net/live.js)
+  try { wobbleSync(); } catch (e) { /* (a look: never what breaks a render) */ }   // the title's boil ticks only while it is on the page (ui/wobble.js)
 }
-export const drawn = () => !renderFails && !!app.querySelector('main');   // (a screen of the game is up, not the card below: net/liveupdate.js)
+export const drawn = () => !renderFails && !!app.querySelector('main:not(.zstay)');   // (a screen of the game is up, not the card below: net/liveupdate.js)
 function fallback(e) {
   app.innerHTML = `<main class="scr"><div class="card" style="margin:24px auto;max-width:360px;padding:20px;text-align:center"><b>Something went wrong drawing this screen.</b><p class="muted" style="margin:10px 0 16px">${esc(String(e && e.message || e).slice(0, 120))}</p><button class="primary" data-act="${state.online ? 'leave' : 'menu'}">Main menu</button></div></main>`;
 }
@@ -119,12 +121,19 @@ function renderNow() {
   app.classList.toggle('duo', duo && !stale);                    // (the two panels' layout: styles.css)
   app.classList.toggle('rxon', reactOn() && !stale);             // (an online match: the reactions' strip at the bottom, kept the whole match)
   let ask = '';
-  const html = (stale ? '' : renderHeader()) + renderMain() + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderVotes(state.screen) + renderPremiumAsk(state.screen) + renderPerks(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + (stale ? '' : renderChallengeBanner()) + (stale ? '' : renderQuick()) + renderMore() + renderReport() + (ask = renderNewAsk() || renderOnlineAsk(!!state.online && !state.winner)) + (stale ? '' : renderFounder(state.screen, lineupOpen || votesOpen || !!ask || busyNow() || !!explainT) || renderFoundAsk(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT) || renderUnlocked(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT) || renderNews(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT)) + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
-  if (!boards.length) app.innerHTML = html;
-  else {
+  const mainHtml = renderMain(), kinds = pageKinds(mainHtml);
+  for (const k in kinds) app.classList.toggle('pg-' + k, kinds[k]);   // the page behind the screen: comic.css #app.pg-loud … (classes, never #app:has(> main…))
+  const ban = stale ? '' : renderChallengeBanner();
+  app.classList.toggle('chbanon', !!ban);                        // (a challenge's banner over the page: a list's end scrolls clear of it, comic.css; a class here, never #app:has(.chban))
+  const html = (stale ? '' : renderHeader()) + mainHtml + (stale ? '' : renderReactDock()) + renderGameSheet() + renderLineup(state.screen) + renderVotes(state.screen) + renderPremiumAsk(state.screen) + renderPerks(state.screen) + renderExplain() + renderIntro() + renderJoinAsk() + ban + (stale ? '' : renderQuick()) + renderMore() + renderReport() + (ask = renderNewAsk() || renderOnlineAsk(!!state.online && !state.winner)) + (stale ? '' : renderFounder(state.screen, lineupOpen || votesOpen || !!ask || busyNow() || !!explainT) || renderFoundAsk(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT) || renderUnlocked(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT) || renderNews(state.screen, lineupOpen || votesOpen || perksOpen || !!ask || busyNow() || !!explainT)) + (refusedNote && state.online ? `<div class="refused" role="status">${esc(refusedNote)}</div>` : '') + renderBusy();
+  if (entering && zp && canMorph() && boardStays(zp, html)) { /* into a square or back out of it: the board stayed (below) */ }
+  else if (entering || !canMorph()) { parked = null; app.innerHTML = html; }   // a new screen: all of it made anew
+  else {                                                         // the same screen again: only what changed is (morph, below)
     const fresh = document.createElement('div');
     fresh.innerHTML = html;
-    graft(app, fresh, boards.map(([sel, old]) => [old, fresh.querySelector(sel), sel]).filter(([old, now, sel]) => now && (PATCH_BOARDS.has(sel) || sameShape(old, now)) && sameChain(old, now, app, fresh)).map(([old, now, sel]) => { if (PATCH_BOARDS.has(sel)) patched.add(old); return [old, now]; }));
+    const pairs = boards.map(([sel, old]) => [old, fresh.querySelector(sel), sel]).filter(([old, now, sel]) => now && (PATCH_BOARDS.has(sel) || sameShape(old, now)) && sameChain(old, now, app, fresh)).map(([old, now, sel]) => { if (PATCH_BOARDS.has(sel)) patched.add(old); return [old, now]; });
+    try { morph(app, fresh, pairs); }
+    catch (e) { devError('morph', `${state.screen}${state.zoom != null ? ' ' + state.zoom : ''}: ${e && e.message}`); app.innerHTML = html; }   // (never expected: the screen made anew, as before December 2026)
   }
   if (explainT) clipMount();                                   // the "?" card's walkthrough goes on in the card drawn afresh
   swapRun(sp);
@@ -189,6 +198,183 @@ function syncNode(a, b) {
   syncAttrs(a, b);
   if (!b.children.length) { if (a.textContent !== b.textContent) a.textContent = b.textContent; return; }
   for (let k = 0; k < b.children.length; k++) syncNode(a.children[k], b.children[k]);
+}
+/* ----- The same screen drawn again: only what changed is made anew (December 2026) -----
+ * Until then every redraw of a screen threw its whole page away and built it again (innerHTML), so the browser worked
+ * out the look and the place of every element afresh each time: 25 to 100 ms on a slow phone for a clock tick, a glow on
+ * one square or a room update, each one a hitch in whatever was moving. Now the new page is parsed aside and laid over the
+ * one on show: an element that is the same stays; one whose attributes changed takes the new ones and its children are
+ * gone through in turn; only what differs in kind is put in new. The page ends up exactly as innerHTML would leave it,
+ * and what an element carries besides its markup is made to match a fresh one's:
+ *  - its animations: every one is set by its event, never by when its element was made (fx.js anchorFx), so one running on
+ *    a kept element is where a fresh one would be put. An element whose own event changed (data-fx) is made anew with all
+ *    inside it, so what had played for the event before plays for the new one. A transition a changed attribute would
+ *    start is finished at once (a fresh element has none), and an element a script is animating (a card's flight, a
+ *    piece's hops, a hand sowing) is made anew, so the view that started it starts it again as it always has;
+ *  - a canvas, a field, a film: always made anew (what is drawn or typed in one is not in its markup);
+ *  - a list scrolled goes back to its top unless it asks to keep its place (data-keep-scroll), and a focused button lets
+ *    go, as when both were made anew;
+ *  - a press: a redraw from inside a mouse's press (a control taken on the press itself) used to replace the pressed
+ *    element, so no click ever followed; a kept element's click is swallowed that once. (A finger's tap is clicked on
+ *    whatever is under it as it lifts: that click came before and comes now.) A redraw that merely lands while a mouse
+ *    button is down (a timer, the server) no longer loses the click.
+ * The boards of KEEP_BOARDS keep their own, older ways (their attributes and data-fx followed in place, their canvases
+ * kept), and so does everything they sit in. A new screen (`entering`) is still made anew, and so is any page where the
+ * morph throws (logged as a device error, `morph`). `setMorph(false)` turns it off (the tests, a comparison). */
+// The kinds of page the screens on show stand on: a Comic Chaos screen's loud or calm one, a lost match's (comic.css
+// #app.pg-loud, .pg-calm, .pg-loss, in that order, as the rules they stand in for), from the classes of each screen as drawn.
+export function pageKinds(html) {
+  const k = { loud: false, calm: false, loss: false };
+  for (const m of String(html).matchAll(/<main class="([^"]*)"/g)) {
+    const c = ` ${m[1]} `, cc = c.includes(' cc ');
+    if (cc && c.includes(' scr ') && c.includes(' loud ')) k.loud = true;
+    if (cc && c.includes(' scr ') && c.includes(' calm ')) k.calm = true;
+    if (cc && c.includes(' win-scr ') && c.includes(' loss ')) k.loss = true;
+  }
+  return k;
+}
+let morphOn = true, M = null;
+export function setMorph(v) { morphOn = !!v; }
+const canMorph = () => morphOn && typeof Node !== 'undefined' && app instanceof Node && typeof app.isEqualNode === 'function';
+const STATEFUL = /^(?:CANVAS|INPUT|TEXTAREA|SELECT|VIDEO|AUDIO|IFRAME|OBJECT|EMBED)$/;
+const STATEFUL_IN = 'canvas, input, textarea, select, video, audio, iframe, object, embed';
+const first = e => { const c = e.getAttribute('class'); if (!c) return ''; const k = c.indexOf(' '); return k < 0 ? c : c.slice(0, k); };
+// Two nodes in the same place that can be one: of a kind (the tag, the id, the leading class), of the same event.
+function same(o, n) {
+  if (o.nodeType !== n.nodeType) return false;
+  if (o.nodeType !== 1) return o.nodeType === 3 || o.nodeType === 8;
+  if (o.tagName !== n.tagName || STATEFUL.test(o.tagName) || M.moving.has(o)) return false;
+  return o.getAttribute('data-fx') === n.getAttribute('data-fx') && o.getAttribute('data-fxk') === n.getAttribute('data-fxk') && o.id === n.id && first(o) === first(n);
+}
+// The elements a script is animating (a card's flight, a piece's hops, a hand sowing: Web Animations with no id; the
+// zoom's and the slide's carry one and keep themselves): always made anew, as every element was before, since the view
+// that started one starts it again on the element it finds new (some remember the element they started: Mancala's
+// hand, Glass Bridge's jump).
+function movingIn(root) {
+  const out = new Set();
+  if (typeof root.getAnimations !== 'function') return out;
+  for (const a of root.getAnimations({ subtree: true })) {
+    const t = a.effect && a.effect.target;
+    if (t && t !== root && !a.id && a.animationName == null && a.transitionProperty == null) out.add(t);
+  }
+  return out;
+}
+const holdsMoving = o => { for (const t of M.moving) if (o.contains(t)) return true; return false; };
+function morphNode(o, n) {
+  if (o.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
+  if (M.keep.get(o) === n) { if (patched.has(o)) patchNode(o, n, 2); else syncNode(o, n); return; }   // a kept board: as ever
+  if (M.chain.get(o) === n) { syncAttrs(o, n); morphKids(o, n); return; }                             // what a kept board sits in: never replaced
+  if (o.isEqualNode(n) && !o.querySelector(STATEFUL_IN) && !holdsMoving(o)) return;   // (the same markup: it stays whole, unless it holds a canvas, a field or an element a script is animating, which are gone down to and made anew)
+  syncAttrs(o, n);
+  morphKids(o, n);
+}
+// A run of children with no kept board among them: the same ones from the start and from the end stay, the middle is put in new.
+function morphRun(op, P, F, before) {
+  let a = 0, eo = P.length, en = F.length;
+  while (a < eo && a < en && same(P[a], F[a])) a++;
+  while (eo > a && en > a && same(P[eo - 1], F[en - 1])) { eo--; en--; }
+  for (let k = 0; k < a; k++) morphNode(P[k], F[k]);
+  for (let k = a; k < eo; k++) P[k].remove();
+  const ref = eo < P.length ? P[eo] : before;
+  for (let k = a; k < en; k++) op.insertBefore(F[k], ref);
+  for (let k = eo, j = en; k < P.length; k++, j++) morphNode(P[k], F[j]);
+}
+function morphKids(op, np) {
+  const top = op === M.root, out = top && parked ? parked.el : null;   // (the board that stays under its square is no part of the square's screen: left be, and last)
+  const P = out ? [...op.childNodes].filter(c => c !== out) : [...op.childNodes], F = [...np.childNodes];
+  const stay = P.map(o => M.keep.get(o) || M.chain.get(o) || null);         // each old child that must stay: the new one it stays as
+  if (!stay.some(Boolean)) return morphRun(op, P, F, out);
+  let oi = 0, ni = 0;
+  for (let k = 0; k < P.length; k++) {
+    if (!stay[k]) continue;
+    const nk = F.indexOf(stay[k], ni);
+    if (nk < 0) { graft(op, np, M.pairs.filter(([old]) => op.contains(old))); return; }   // (two boards the other way round: the older way, which moves them)
+    morphRun(op, P.slice(oi, k), F.slice(ni, nk), P[k]);
+    morphNode(P[k], F[nk]);
+    oi = k + 1; ni = nk + 1;
+  }
+  morphRun(op, P.slice(oi), F.slice(ni), out);
+}
+const scrolled = new Set();                                         // what has been scrolled on this page (a scroll does not show in the markup)
+let scrollHooked = false, swallow = null;
+const PRESS = /^(?:pointerdown|pointerup|mousedown|mouseup|touchstart|touchend)$/;
+function morph(root, fresh, pairs) {
+  if (!scrollHooked) {
+    scrollHooked = true;
+    root.addEventListener('scroll', e => { if (e.target && e.target.nodeType === 1) scrolled.add(e.target); }, { passive: true, capture: true });
+    window.addEventListener('pointerdown', () => { swallow = null; }, true);   // (a new press: its click is its own, never the one before's)
+    window.addEventListener('click', e => { const w = swallow, t = e.target; swallow = null; if (w && performance.now() < w.until && t && t.nodeType === 1 && (t === w.el || w.el.contains(t) || t.contains(w.el))) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
+  if (parked && parked.el.parentNode !== root) parked = null;
+  M = { root, keep: new Map(), chain: new Map(), pairs, moving: movingIn(root) };
+  if (parked) for (const t of [...M.moving]) if (parked.el.contains(t)) M.moving.delete(t);
+  for (const [old, now] of pairs) { M.keep.set(old, now); for (let a = old.parentNode, b = now.parentNode; a !== root && b !== fresh; a = a.parentNode, b = b.parentNode) M.chain.set(a, b); }
+  const legacy = e => { for (const [old] of pairs) if (old.contains(e)) return true; return false; };
+  try { morphKids(root, fresh); } finally { M = null; }
+  tidy(root, legacy);
+}
+// What the elements that stayed carry besides their markup: as fresh ones.
+function tidy(root, legacy) {
+  if (typeof root.getAnimations === 'function') for (const a of root.getAnimations({ subtree: true })) {
+    const t = a.effect && a.effect.target;
+    if (!t || t === root || a.id || legacy(t)) continue;           // (the screen's own shake; the zoom's and the slide's, which keep themselves; a kept board's)
+    if (parked && parked.el !== root && parked.el.contains(t)) continue;   // (the board that stays under its square: its fade as the zoom goes in, its loops stopped, are the zoom's to end)
+    try { if (a.transitionProperty != null) a.finish(); } catch (e) { /* (gone meanwhile) */ }
+  }
+  for (const e of scrolled) {
+    if (!e.isConnected) { scrolled.delete(e); continue; }
+    if (e.hasAttribute('data-keep-scroll') || legacy(e)) continue;
+    if (e.scrollTop) e.scrollTop = 0;
+    if (e.scrollLeft) e.scrollLeft = 0;
+    scrolled.delete(e);
+  }
+  const f = document.activeElement;
+  if (f && f !== document.body && root.contains(f) && !STATEFUL.test(f.tagName) && !legacy(f) && typeof f.blur === 'function') f.blur();
+  // (a mouse's press alone: a browser sends no click once the pressed element has left the page, but a finger's tap is
+  // clicked on whatever lies under it as it lifts, so on a phone the click always came, to the new element, and still does)
+  const ev = typeof window !== 'undefined' ? window.event : null, pt = ev && PRESS.test(ev.type) && (ev.pointerType === 'mouse' || ev.type.startsWith('mouse')) ? ev.target : null;
+  if (pt && pt.nodeType === 1 && pt.isConnected && root.contains(pt) && !legacy(pt)) swallow = { el: pt, until: performance.now() + 700 };
+}
+/* ----- The board stays under its open square (December 2026) -----
+ * Opening a square used to take the board's screen off the page, put it back in a stand-in for the zoom and throw it
+ * away, and coming back built the whole board again: the browser worked out the look and the place of the board's 500
+ * elements twice a turn (about 60 ms each on a slow phone, right as each zoom should start). Now the board's screen never
+ * leaves the page: on the way in it stays where it is, out of the flow, as the zoom's own stand-in, and is then put out
+ * of sight (styles.css main.zstay, .zpark; fx.js zoomEnd); on the way back it takes the new board's markup the way a
+ * redraw of one screen does (morph, above), so only the square just played is made anew. Everything else on the page
+ * (the top bar, the square's screen, the pop-ups) is made anew at both, as a new screen always is. Only with the zoom
+ * (so not with reduced motion or two panels), and only for the same board (the match, or its review): any other screen
+ * takes the page whole, and the board with it. The square's screen comes first in the page, the board after it, as with
+ * two panels: what looks up its own elements finds the square's. */
+let parked = null;                                                  // { el, key }: the board's screen under its open square
+const stayKey = () => `${state.screen.startsWith('hreview') ? 'h' : state.screen.startsWith('review') ? 'r' : 'b'}:${state.id || ''}`;   // (the match's board, its review's, a past game's: each its own)
+function boardStays(zp, html) {
+  const fresh = document.createElement('div');
+  fresh.innerHTML = html;
+  const now = fresh.querySelector(':scope > main.scr');
+  if (!now) return false;
+  if (zp.dir === 'in') {
+    const old = zp.old, r = zp.oldRect;
+    if (!old || old.parentNode !== app || !old.classList.contains('board-scr')) return false;
+    old.classList.add('zstay'); old.setAttribute('aria-hidden', 'true');
+    old.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    for (const c of [...app.childNodes]) if (c !== old) c.remove();
+    for (const c of [...fresh.childNodes]) app.insertBefore(c, old);
+    parked = { el: old, key: stayKey() };
+    zp.stays = true;
+    return true;
+  }
+  const p = parked;
+  parked = null;
+  if (!p || p.el.parentNode !== app || p.key !== stayKey() || !now.classList.contains('board-scr') || !p.el.classList.contains('zpark')) { if (p && p.el.parentNode) p.el.remove(); return false; }
+  for (const c of [...app.childNodes]) if (c !== p.el) c.remove();   // (the square's screen with them: the zoom holds it, and stands it in)
+  let after = false;
+  for (const c of [...fresh.childNodes]) { if (c === now) after = true; else app.insertBefore(c, after ? null : p.el); }
+  M = { root: app, keep: new Map(), chain: new Map(), pairs: [], moving: movingIn(p.el) };
+  try { morphNode(p.el, now); } finally { M = null; }
+  unparkAnims(p.el);                                              // (its loops, stopped while it was out of sight: fx.js)
+  tidy(p.el, () => false);
+  return true;
 }
 // The new screen put in place around the kept boards: everything else is replaced, but a kept board and
 // the elements it sits in never leave the page (taken out even for a moment, its animations start over).
@@ -289,7 +475,7 @@ export function renderMain() {
   }
   if (state.screen === 'mini' && state.zoom != null) {
     const sq = scShown(state.zoom) || state.squares[state.zoom];   // (Super Chaos's recap: the square before its claim or reset)
-    if (sq && (scPopup() || scJointFrame())) return renderBoard() + renderMini(sq, false, true);   // the recap's replay of the computer's move: a pop-up over the board
+    if (sq && (scPopup() || scJointFrame())) return renderBoard().replace('<main class="scr board-scr', '<main class="scr board-scr underrep') + renderMini(sq, false, true);   // the recap's replay of the computer's move: a pop-up over the board
     if (sq) return renderMini(sq) + renderSandboxBoard();      // (the admin's Test play: its Board view over the game, ui/sandbox.js)
   }
   return renderBoard();

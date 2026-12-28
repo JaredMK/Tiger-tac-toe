@@ -33,6 +33,7 @@ export function renderMenu() {
   const held = holdingLocal();
   const first = !held && !resumable && !activeElsewhere() && !acctLoading && !(acct.user && !acct.ready) && !acct.user && !pendingMe() && firstVisit(null);   // a first visit (ui/onboard.js): one big Play alone, straight onto the starter board, and a small Log in; never with an account in or coming back
   const hub = !first && !DEMO;
+  const ga = first ? '' : getAppLink('menu');                    // (the web's Get the iPhone app link: with it the foot is .hasapp, comic.css)
   return `<main class="scr menu cc loud${first ? ' first' : ''}${hub ? ' hub' : ''}">${rays()}${menuTop(first)}<div class="menu-card">
     <h1 class="title ccpunch"><span class="sr">Tic Tac Chaos</span><span class="ttop wob" aria-hidden="true">${'TIC TAC'.split('').map((c, k) => c === ' ' ? '<span>&nbsp;</span>' : `<span style="animation-delay:${(k * .09).toFixed(2)}s">${c}</span>`).join('')}</span><span class="chaos wob">${burstSvg('CHAOS!', 'w', 300, 150, 54)}</span></h1>
     ${first ? `<div class="ccpals"><span class="pal X" aria-hidden="true">${toon('X')}</span>${bubble('Win a mini-game to claim a square.<br>Get three in a row to win!', '', 'ccpunch')}<span class="pal O" aria-hidden="true">${toon('O')}</span></div>` : hub && !quietGames() ? myGames() : ''}${menuNote ? `<div class="notice" role="status">${esc(menuNote)}</div>` : ''}
@@ -42,7 +43,7 @@ export function renderMenu() {
     ${DEMO ? `${panel('cpu-go', 'New match', { tag: 'vs computer', cls: 'k', k: 2 })}
     ${storeLink('c', 3)}
     <div class="ccsmall">${tile('howto', CICON.help, 'How to play', 'pn sm', 5)}${tile('settings', CICON.cog, 'Settings', 'pn sm w fr', 6)}</div>` : `${foundCallout(1)}${newGame()}${hub && quietGames() ? myGames(true) : ''}${moreBar()}`}`}
-  </div><div class="menu-foot">${first ? '' : getAppLink('menu')}<a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
+  </div><div class="menu-foot${ga ? ' hasapp' : ''}">${ga}<a class="credit" href="${JARHEAD_URL}" target="_blank" rel="noopener noreferrer" aria-label="by JarHead Labs, on X (opens in a new tab)">${JARHEAD_LOGO}<span>by JarHead Labs</span></a>${DEMO ? '' : `<a class="privacy" href="${privacyUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">Privacy</a>`}</div></main>`;
 }
 const tile = (act, icon, label, cls, k, more = '', attrs = '') => `<button class="${cls}" data-act="${act}" style="--k:${k}"${attrs}>${icon}<b>${label}</b>${more}</button>`;
 const ICO = {                                         // (the menu's own drawings: ink strokes in the tile's color)

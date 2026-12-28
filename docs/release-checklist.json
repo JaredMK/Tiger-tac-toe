@@ -95,6 +95,14 @@
           "covers": [
             "invite-airdrop-link"
           ]
+        },
+        {
+          "id": "your-speed-pass",
+          "title": "The game feels quicker",
+          "steps": "Play a few turns in different games on your iPhone. Opening a square and coming back to the board should feel quicker, and nothing else should have changed. Look at the board's lines pulsing on your turn: they now fade a glowing copy in and out instead of growing.",
+          "covers": [
+            "speed-feel-on-iphone"
+          ]
         }
       ]
     },
@@ -2049,6 +2057,76 @@
             "status": "checked",
             "on": "2026-12-24",
             "how": "Automatic tests, and the real page in a browser at five phone sizes with made-up players: the top, the bottom, and removing a friend. Not tried on an iPhone."
+          }
+        },
+        {
+          "id": "speed-feel-on-iphone",
+          "title": "The game feels quicker, and nothing else changed",
+          "steps": [
+            "On your iPhone, open and close squares and play a few turns in different games, against the computer and online.",
+            "Opening a square and coming back to the board should feel quicker than before. Nothing should flicker, no tap should be lost, and every animation should play once, as before.",
+            "On your turn the board's lines still pulse in your color every few seconds. The pulse now fades a thicker glowing copy of the lines in and out, where the lines used to grow: say if you want the old look back.",
+            "The main menu's title still wobbles as before."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "speed-redraw-in-place",
+          "title": "A screen drawn again changes only what changed",
+          "steps": [
+            "Before, every redraw built the whole page again. Now only what changed is replaced, so a redraw is 3 to 4 times cheaper.",
+            "Nothing to do here unless something looks stale or stuck on a screen: then tell me which game and what you did."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-28",
+            "how": "All 158 mini-games played in Chrome with the new redraw, each screen compared with one built from scratch (no differences, no errors); the unit tests and the browser tests pass; a turn played in WebKit, the iPhone's engine, on Linux. Not tried on a real iPhone: that is your item speed-feel-on-iphone.",
+            "by": "your-speed-pass"
+          }
+        },
+        {
+          "id": "speed-board-stays-under-square",
+          "title": "The board stays in place under an open square",
+          "steps": [
+            "Opening a square no longer throws the board away and builds it again on the way back: it stays hidden under the square.",
+            "Check a few squares in a row, the computer's replays, and a square opened and left again without a move: the board comes back right every time."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-28",
+            "how": "Browser tests hold that the hidden board cannot be seen, pressed or focused, that its animations are stopped while hidden, and that it is the same board on the way back; checked in Chrome and in WebKit on Linux. Not with reduced motion or two panels (they keep the old way). Not tried on a real iPhone.",
+            "by": "your-speed-pass"
+          }
+        },
+        {
+          "id": "speed-idle-load",
+          "title": "The phone does less while nothing moves",
+          "steps": [
+            "Before, the page drew 60 frames a second on every screen because of the title's wobble, even inside a match. Now it only works when something is moving.",
+            "A long session should leave the phone cooler. This is the hardest one to judge: I could not measure heat or battery here."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-28",
+            "how": "Measured in Chrome: screens where nothing moves went from 60 frames a second to none. In WebKit on Linux the main menu's frame rate tripled. Heat and battery on a real iPhone not measured.",
+            "by": "your-speed-pass"
+          }
+        },
+        {
+          "id": "online-record-no-needless-reread",
+          "title": "No needless reconnect after an online move",
+          "steps": [
+            "Online, in games with a long animation (Heads or Tails, Gumball Guess), the app re-read the match and bounced its connection 1.5 seconds after a move, although the move's record had already arrived.",
+            "Nothing to see: this was failing two of the release's automatic tests."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "The release's flow tests for online play, which failed on staging for these two games, pass; the tests for a truly quiet record still pass."
           }
         }
       ]

@@ -44,7 +44,7 @@ function optBtn(text, k, s) {
   if (s.crossed.has(k)) { cls += ' out'; mark = qMark('no'); }                                  // crossed out before: struck through, not to be picked again
   else if (mine) { cls += (pick.correct ? ' right' : ' wrong out fresh') + (s.fresh ? ' late' : ''); mark = qMark(pick.correct ? 'ok' : 'no', s.fresh); }   // the pick: pressed in, then right (it glows) or wrong (it shakes and is struck through)
   else if (s.right === k) { cls += ' right'; mark = qMark('ok'); }
-  return `<button class="${cls}"${mine && s.fresh ? ` style="--t:${s.T}ms"` : ''} data-act="move" ${mv(k)}${s.dis(k) ? ' disabled' : ''} aria-label="${LETTERS[k]}: ${esc(text)}${s.crossed.has(k) || (mine && !pick.correct) ? ' (crossed out)' : ''}"><b${mine && s.fresh && pick.correct ? qPick() : ''}>${LETTERS[k]}${mark}</b><span>${esc(text)}</span></button>`;
+  return `<button class="${cls}"${mine && s.fresh ? ` style="--t:${s.T}ms"` : ''} data-act="move" ${mv(k)}${s.dis(k) ? ' disabled' : ''} aria-label="${LETTERS[k]}: ${esc(text)}${s.crossed.has(k) || (mine && !pick.correct) ? ' (crossed out)' : ''}"><b class="qlt"${mine && s.fresh && pick.correct ? qPick() : ''}>${LETTERS[k]}${mark}</b><span>${esc(text)}</span></button>`;
 }
 function triviaTable(mini, a, o) {
   if (mini.race) return raceOld(mini) ? `<div class="g-arc"><div class="trivia"><p class="arcnote">This square is being dealt again.</p></div></div>` : triviaRace(mini, a, o);

@@ -385,7 +385,7 @@ function table(mini, a, o) {
   if (!o.view) btn = inPlay && !(b && b.kind === 'roll')
     ? `<div class="cbtns one"><button class="big bglundo" data-act="bglundo"${live && dr.steps.some(s => !s.auto) ? '' : ' disabled'}>Undo</button></div>`
     : `<div class="cbtns one"><button class="big ${turn}" data-act="move" ${mv('roll')}${o.locked || inPlay || b ? ' disabled' : ''}>Roll</button></div>`;
-  return `<div class="g-arc g-bgl pc-${pc}"><div class="ctals"${host}>${tal('X')}${tal('O')}</div><div class="bgl" style="--c:${c}">${board}<div class="bgldice"${host}>${dice}</div>${res}</div>${btn}</div>`;
+  return `<div class="g-arc g-bgl pc-${pc}"><div class="ctals"${host}>${tal('X')}${tal('O')}</div><div class="bgl" style="--c:${c}">${board}<div class="bgldice${dd && dd.filter(x => x.v).length >= 4 ? ' four' : ''}"${host}>${dice}</div>${res}</div>${btn}</div>`;
 }
 // The positions after the first i steps of a turn's flash (its pos is after them all).
 function stepPos(tb, i) {

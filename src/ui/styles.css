@@ -227,8 +227,12 @@ svg text { text-rendering: geometricPrecision; }   /* laid out at its true size,
 .gwrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* a game: a long press selects nothing and opens no callout or magnifier */
 input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-main.scr.mini:has(.runner), main.scr.mini:has(.runner) * { touch-action: none; }   /* a runner: the whole screen is the controller */
-main.scr.mini:has(.fing), main.scr.mini:has(.fing) * { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* Sky Hop, Scoop Stack, Pinball: likewise, and a long press does nothing */
+/* The whole screen is the controller (a runner, Sky Hop, Scoop Stack, Pinball, Brick Break, Red Light Green Light; Road Hop,
+   Hippo Gobble, Shark Snack and Fish Frenzy while a go is on): no scrolling or selecting anywhere on it, and a long press
+   does nothing. `allhold` is set on the screen from the game's own markup (ui/mini.js scrMarks), `inrun` while a go is
+   under way (no Board button until it is in). Never `main.scr.mini:has(…)` here: tests/ui/css-has.test.mjs. */
+main.scr.mini.allhold, main.scr.mini.allhold * { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+main.scr.mini.inrun .back { visibility: hidden; pointer-events: none; }
 
 .g-ttt {
   width: var(--g); height: var(--g);
@@ -901,7 +905,12 @@ b.O { box-shadow: inset 0 -.38em 0 var(--o-soft); }
 .pc .mouth { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
 .pc .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
 .pO .eyes { animation-delay: 1.7s; }
-@media (prefers-reduced-motion: no-preference) { .wob { filter: url(#tboil); } }
+/* The wobble (the title's boiling lines): the filters of index.html, whose noise ui/wobble.js draws again 8 times a second
+   while something that wobbles is on the page. The title's letters hop and its burst wiggles, so each of those wears the
+   filter itself (#tboilt, the same with more room round a letter's shadow) and none is laid over the title as a whole: a
+   filter over moving things is worked out again at every frame of theirs, on the processor (December 2026: the menu kept a
+   phone flat out). */
+@media (prefers-reduced-motion: no-preference) { .wob { filter: url(#tboil); } .ttop.wob, .chaos.wob { filter: none; } .ttop.wob > span, .chaos.wob > svg { filter: url(#tboilt); } }
 
 /* buttons: chunky, outlined, squash when pressed */
 .primary, .btn, .big, .menubtn, .back, .link, .spin-b {
@@ -2422,9 +2431,9 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
 @keyframes flwon { 0% { transform: none; } 40% { transform: translateY(-30%) scale(1.25); box-shadow: 0 0 0 2.5px #fff, 0 6px 0 rgba(22, 18, 16, .3); } 100% { transform: none; } }
 @keyframes fldim { to { opacity: .4; } }
 /* a color's button pressed (or under the pointer): the cells it would grab ringed in the mover's color */
-.g-fl:has(.fc0:not(:disabled):active) .flc.w0, .g-fl:has(.fc1:not(:disabled):active) .flc.w1, .g-fl:has(.fc2:not(:disabled):active) .flc.w2, .g-fl:has(.fc3:not(:disabled):active) .flc.w3, .g-fl:has(.fc4:not(:disabled):active) .flc.w4,
+.g-fl:has(.fc0:enabled:active) .flc.w0, .g-fl:has(.fc1:enabled:active) .flc.w1, .g-fl:has(.fc2:enabled:active) .flc.w2, .g-fl:has(.fc3:enabled:active) .flc.w3, .g-fl:has(.fc4:enabled:active) .flc.w4,
 .g-fl:has(.fc0.rpress) .flc.w0, .g-fl:has(.fc1.rpress) .flc.w1, .g-fl:has(.fc2.rpress) .flc.w2, .g-fl:has(.fc3.rpress) .flc.w3, .g-fl:has(.fc4.rpress) .flc.w4 { z-index: 1; box-shadow: inset 0 0 0 3px var(--pc), inset 0 0 0 5px #fff; filter: brightness(1.12); }
-@media (hover: hover) { .g-fl:has(.fc0:not(:disabled):hover) .flc.w0, .g-fl:has(.fc1:not(:disabled):hover) .flc.w1, .g-fl:has(.fc2:not(:disabled):hover) .flc.w2, .g-fl:has(.fc3:not(:disabled):hover) .flc.w3, .g-fl:has(.fc4:not(:disabled):hover) .flc.w4 { z-index: 1; box-shadow: inset 0 0 0 3px var(--pc), inset 0 0 0 5px #fff; } }
+@media (hover: hover) { .g-fl:has(.fc0:enabled:hover) .flc.w0, .g-fl:has(.fc1:enabled:hover) .flc.w1, .g-fl:has(.fc2:enabled:hover) .flc.w2, .g-fl:has(.fc3:enabled:hover) .flc.w3, .g-fl:has(.fc4:enabled:hover) .flc.w4 { z-index: 1; box-shadow: inset 0 0 0 3px var(--pc), inset 0 0 0 5px #fff; } }
 .flsc { display: inline-flex; align-items: baseline; justify-content: center; gap: 1px; min-width: 50px; height: 26px; border-radius: 8px; background: var(--paper); border: 2.5px solid var(--ink); font: 400 18px/1 var(--font-display); padding: 5px 5px 0; box-sizing: border-box; margin-left: auto; flex: none; font-variant-numeric: tabular-nums; }
 .g-arc .ctal .flsc small { font: 400 11px/1 var(--font-display); color: var(--muted); }
 @media (max-width: 345px) { .flsc { font-size: 16px; min-width: 45px; padding: 5px 3px 0; } .g-arc .ctal .flsc small { font-size: 10px; } }   /* (a narrow phone: the name keeps its room beside the count) */
@@ -3052,7 +3061,7 @@ div.popp { border-bottom-color: transparent; }   /* (no one there yet: a blank r
    (.qX / .qO on the game: this phone's pick to make) and presses in under the finger; a pick (.late, --t: its verdict's
    moment into the move) stays pressed in, its letter inked, until the verdict: right, it lifts and glows green under a
    tick; wrong, it shakes under a cross and is struck through. The verdict's badge (.qmk) sits over the letter. */
-.qX :is(.topt, .popt):not(:disabled) b { background: var(--x); color: #fff; } .qO :is(.topt, .popt):not(:disabled) b { background: var(--o); }
+.qX :is(.topt, .popt):not(:disabled) > .qlt { background: var(--x); color: #fff; } .qO :is(.topt, .popt):not(:disabled) > .qlt { background: var(--o); }   /* (.qlt, .dtsvg, .palp, .rvi, .pmpsv, .clipai: what a disabled or enabled button changes inside it is named by a class, never by its tag alone: with `:disabled b` or `:not(:disabled) svg` anywhere in the sheet, every button that goes on or off has every b, i and svg inside it restyled, and the board's nine squares do at each turn: tests/ui/css-has.test.mjs) */
 :is(.topt, .popt):not(:disabled):active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
 .qmk { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-style: normal; }
 .qmk svg { width: 72%; height: 72%; display: block; fill: none; stroke: #fff; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -3683,7 +3692,7 @@ main.scr.mini.screplay * { cursor: pointer; }   /* (a tap anywhere skips to the 
 .lpbs { position: absolute; right: 5px; bottom: 5px; z-index: 2; display: flex; gap: 2px; pointer-events: none; }   /* Super Chaos: the square each player played last */
 .lpb { width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: 400 10px/15px var(--font-display); font-style: normal; text-align: center; box-shadow: 0 1px 0 var(--ink); }
 .lpb.X { background: var(--x); } .lpb.O { background: var(--o); }
-.board-scr:has(+ .screplay) .board { filter: saturate(.6) brightness(.8); }
+.board-scr.underrep .board { filter: saturate(.6) brightness(.8); }   /* (.underrep: the board under Super Chaos's replay pop-up, set as it is drawn, ui/render.js; never `.board-scr:has(+ .screplay)`, which had the whole board restyled whenever anything beside it on the page came or went) */
 
 /* a move's result in words: in the header's turn line, in place of the turn (never over the game) */
 .hdr .turn .tswap { display: grid; place-items: center; min-width: 0; height: 100%; }
@@ -4044,6 +4053,11 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .zghost > .scr { flex: 1; min-height: 0; }
 .sq.ztile { position: fixed; z-index: 1; margin: 0; pointer-events: none; transition: none; }
 .zghost *, .sq.ztile * { pointer-events: none; }
+/* The board that stays under its open square (ui/render.js boardStays): the board's own screen, left where it is but out of
+   the flow (its place written on it), under the square's screen: the stand-in of the zoom in, then out of sight (.zpark)
+   until the way back, when it is the board again with only what changed made anew. */
+#app > main.zstay { position: fixed; z-index: 0; margin: 0; }
+#app > main.zstay.zpark { opacity: 0; content-visibility: hidden; }   /* (content-visibility: nothing inside is drawn, animated, pressed or focused, and its layout is kept for the way back. Nothing here that its 500 elements inherit, visibility or pointer-events: each would be worked out again for all of them, in and out. Where a browser has no content-visibility (iOS before 18): out of sight by its opacity, its animations stopped by fx.js zoomEnd, the square's screen over it taking every tap; a key press that reaches it is let go, ui/input.js) */
 
 /* ===== New mini-games (November 2026 batch): each game appends its block after this line ===== */
 /* ---- Dominoes (November 2026): the snake of tiles on the table (an SVG sized by the room left), the boneyard, the viewer's own hand ---- */
@@ -4080,7 +4094,7 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .domtile { position: relative; width: var(--tw); height: calc(var(--tw) / 2); padding: 0; border: 0; background: transparent; border-radius: 8px; transition: transform .12s; -webkit-tap-highlight-color: transparent; }
 .domtile svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .domtile.dim { opacity: .45; } .domtile:disabled { cursor: default; }
-.domtile:not(:disabled) svg { filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)); }   /* a tile that fits: lit */
+.domtile:not(:disabled) > .dtsvg { filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)); }   /* a tile that fits: lit */
 .domtile:not(:disabled):active { transform: translateY(-4px); }
 .domtile.sel { transform: translateY(-7px); } .domtile.sel .dface { fill: var(--o-soft); stroke-width: .13; }
 .domhand.two { height: auto; padding: 0; align-content: flex-start; --tw: min(42px, calc((100cqw - (var(--cols) - 1) * 6px) / var(--cols))); } .domhand .dhn { width: 100%; text-align: center; font-size: var(--txt-min); font-weight: 800; line-height: 1; margin-bottom: -2px; } .domhand .dhn b { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
@@ -4409,14 +4423,14 @@ main.scr.mini > .wband { left: 0; right: 0; }   /* Super Chaos: waiting in the s
 .tmun .mr.X i s { background: var(--x); } .tmun .mr.O i s { background: var(--o); }
 .tmun .mr span { text-align: right; font-variant-numeric: tabular-nums; }
 /* Brick Break (games/bricks/view.js): the players' walls as bars, the field (a canvas), a line of words, Start */
-main.scr.mini:has(.brkw), main.scr.mini:has(.brkw) * { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* a drag anywhere slides the paddle; a long press does nothing */
+/* (a drag anywhere slides the paddle, a long press does nothing: the screen's `allhold`, ui/mini.js scrMarks) */
 .brkw { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 8px; }
 .brkw > .rprogs { flex: none; }
 .brkscene { position: relative; flex: 1; min-height: 160px; width: 100%; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--felt-blue) 34%, var(--ink)); touch-action: none; user-select: none; -webkit-user-select: none; }
 .brkscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .brkscene .brkhud { top: 5px; line-height: 22px; color: var(--paper); text-shadow: var(--ol1), 0 3px 0 var(--ink); transform-origin: 0 50%; }   /* the go's count: paper figures with an ink outline, in the room over the wall's top row; it pops from its left edge as it rises (bricks/view.js brkCount) */
 .atwords.brkwords { height: 40px; min-height: 40px; max-height: 40px; font-size: 14px; flex: none; }
-main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }   /* a go under way: held to the square until it goes in */
+/* (a go under way: held to the square until it goes in: the screen's `inrun`) */
 .tbrk { width: 90cqw; } .tbrk svg { width: 100%; height: auto; display: block; overflow: visible; }   /* the miniature: each player's wall, paddle and ball */
 .tbrk .tbrkf { fill: var(--felt-blue); stroke: var(--ink); stroke-width: 1.6; }
 .tbrk .tbrkb { fill: var(--stone); stroke: var(--ink); stroke-width: .5; } .tbrk .tbrkw.X .tbrkb { fill: var(--x); } .tbrk .tbrkw.O .tbrkb { fill: var(--o); }   /* each wall in its player's color, as on the field */
@@ -4436,6 +4450,10 @@ main.scr.mini:has(.brkw.run) .back { visibility: hidden; pointer-events: none; }
    a claim's tint under its stamp, the last-played square, the opponent's chosen square (spot), Super Chaos's wins. */
 .board { gap: 0; }
 .board > .hash { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); pointer-events: none; z-index: 2; overflow: visible; }
+/* A space is one button and nothing inside it takes the pointer, so the cursor over it is the button's own, and what is
+   inside keeps one of its own: a button's cursor changes as it goes on and off (button:disabled, above) and is inherited,
+   so each turn all nine spaces had every element of their miniatures worked out again (400 of them) for a cursor. */
+.board > .sq > * { pointer-events: none; cursor: default; }
 .board .sq { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: calc(var(--s) * .05); isolation: isolate; overflow: visible; }
 .board .sq:nth-child(2n) { border-radius: 0; }
 .board .sq:active:not(:disabled) { transform: scale(.95); box-shadow: none; }
@@ -5706,7 +5724,7 @@ button.bglg i { animation: bglring 1s ease-in-out infinite alternate; } button.b
 .bglp.can.held::before { transform: scale(1.3); }
 /* the dice (the shared 3-D die, its size the row's --ds): spent ones dimmed, one no piece can use crossed out, the ones the picked piece can use ringed */
 .bgldice { --ds: 40px; flex: none; height: 54px; display: flex; align-items: center; justify-content: center; gap: 18px; }
-.bgldice:has(> :nth-child(4)) { --ds: 34px; gap: 12px; }
+.bgldice.four { --ds: 34px; gap: 12px; }   /* (a double's four dice: the class from the view, never :has(> :nth-child(4)), which every element put on any page would answer to) */
 .bgldie { position: relative; flex: none; width: var(--ds); height: var(--ds); line-height: 0; }
 .bgldie .d3 { --ds: inherit; }
 .bgldie.used { opacity: .3; filter: grayscale(1); }
@@ -6825,7 +6843,7 @@ button.rvc.can { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button.rvc.can > i { width: 30cqw; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed var(--ink); background: var(--x); opacity: .55; }
 button.rvc.can.O > i { background: var(--o); }
 button.rvc.can:active > i { opacity: 1; transform: scale(1.5); }
-button.rvc.can:disabled > i { opacity: .2; }
+button.rvc.can:disabled > .rvi { opacity: .2; }
 .rvboard.play .rvc.new > .rvd { animation: rvdrop var(--pl) cubic-bezier(.3, 1.5, .5, 1) both; }
 .rvboard.play .rvc.flip > .rvd.old { animation: rvout calc(var(--fl) / 2) var(--t) ease-in both; }
 .rvboard.play .rvc.flip > .rvd.nw { animation: rvin calc(var(--fl) / 2) calc(var(--t) + var(--fl) / 2) cubic-bezier(.3, 1.4, .5, 1) both; }
@@ -7167,8 +7185,7 @@ button.hycard:disabled { opacity: .6; }
 .g-rh > * { flex: none; }
 .g-rh .rhbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
 .rhfield { position: relative; width: min(100cqw, calc(100cqh * 7 / var(--rows, 7))); aspect-ratio: 7 / var(--rows, 7); border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: color-mix(in srgb, var(--cabinet) 40%, var(--ink)); touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-main.scr.mini:has(.g-rh.run), main.scr.mini:has(.g-rh.run) * { touch-action: none; -webkit-user-select: none; user-select: none; }
-main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }   /* an attempt under way: held to the square until it goes in */
+/* (an attempt under way: the whole screen its controller and no Board button until it goes in: the screen's `allhold` and `inrun`, ui/mini.js scrMarks) */
 /* the crossing's clock: a strip over the road, full and worded before Go, draining from it; red with the road's frame at the end */
 .rhclk { --cc: var(--green); display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 8px; box-sizing: border-box; border-radius: 10px; background: var(--ink); color: var(--paper, #fffaf0); }
 .rhclk > svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -7415,8 +7432,7 @@ main.scr.mini:has(.g-rh.run) .back { visibility: hidden; pointer-events: none; }
 .g-hgb > * { flex: none; }
 .g-hgb .hgbbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
 .hgbfield { position: relative; width: min(100cqw, calc(100cqh * 100 / 110)); aspect-ratio: 100 / 110; border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #4aa9d6; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-main.scr.mini:has(.g-hgb.run), main.scr.mini:has(.g-hgb.run) * { touch-action: none; -webkit-user-select: none; user-select: none; }
-main.scr.mini:has(.g-hgb.run) .back { visibility: hidden; pointer-events: none; }   /* a round under way: held to the square until it goes in */
+/* (a round under way: the whole screen its controller and no Board button until it goes in: the screen's `allhold` and `inrun`, ui/mini.js scrMarks) */
 .hgbcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hgbline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .hgbline.ok { color: var(--green); } .hgbline.no { color: var(--muted); }
@@ -7430,8 +7446,7 @@ main.scr.mini:has(.g-hgb.run) .back { visibility: hidden; pointer-events: none; 
 .g-shk > * { flex: none; }
 .g-shk .shkbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
 .shkfield { position: relative; width: min(100cqw, calc(100cqh * 100 / 110)); aspect-ratio: 100 / 110; border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #3c93c8; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-main.scr.mini:has(.g-shk.run), main.scr.mini:has(.g-shk.run) * { touch-action: none; -webkit-user-select: none; user-select: none; }
-main.scr.mini:has(.g-shk.run) .back { visibility: hidden; pointer-events: none; }   /* a round under way: held to the square until it goes in */
+/* (a round under way: the whole screen its controller and no Board button until it goes in: the screen's `allhold` and `inrun`, ui/mini.js scrMarks) */
 .shkcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .shkline { margin: 0; height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .shkline.ok { color: var(--green); } .shkline.no { color: var(--muted); }
@@ -7443,8 +7458,7 @@ main.scr.mini:has(.g-shk.run) .back { visibility: hidden; pointer-events: none; 
 .g-ff > * { flex: none; }
 .g-ff .ffbox { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
 .fffield { position: relative; width: min(100cqw, calc(100cqh * 100 / 120)); aspect-ratio: 100 / 120; border: 3.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: var(--sea-2); touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-main.scr.mini:has(.g-ff.run), main.scr.mini:has(.g-ff.run) * { touch-action: none; -webkit-user-select: none; user-select: none; }
-main.scr.mini:has(.g-ff.run) .back { visibility: hidden; pointer-events: none; }   /* a round under way: held to the square until it goes in */
+/* (a round under way: the whole screen its controller and no Board button until it goes in: the screen's `allhold` and `inrun`, ui/mini.js scrMarks) */
 .ffcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ffline { margin: 0; height: 26px; text-align: center; white-space: nowrap; font: 400 21px/28px var(--font-display); letter-spacing: .02em; }
 .ffline.ok { color: var(--green); } .ffline.no { color: var(--muted); }
@@ -8459,8 +8473,8 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 /* Higher/Lower: group the caption and tallies so the pad stays put as each player guesses. */
 .g-hilo .hlwrap { flex: none; display: flex; flex-direction: column; gap: 2px; }
 .g-hilo .hlcap { text-align: center; font-weight: 700; font-size: 14px; line-height: 16px; color: var(--ink); }
-.g-hilo:not(.t30):has(.hlcap) .pad button { height: clamp(28px, calc((var(--gh) - 268px) / 4 - 8px), 52px); }
-.g-hilo.t30:has(.hlcap) .pad button { height: clamp(26px, calc((var(--gh) - 248px) / 5 - 7px), 46px); }
+.g-hilo:not(.t30) > .hlwrap ~ .pad button { height: clamp(28px, calc((var(--gh) - 268px) / 4 - 8px), 52px); }
+.g-hilo.t30 > .hlwrap ~ .pad button { height: clamp(26px, calc((var(--gh) - 248px) / 5 - 7px), 46px); }
 .hleft .gleft { font: 400 20px/1 var(--font-display); color: var(--ink); min-width: 2ch; text-align: center; }
 .tguesses { display: flex; align-items: center; gap: 8cqw; }
 .tguesses > span { display: inline-flex; align-items: center; gap: 2cqw; }
@@ -8518,7 +8532,7 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .pmpots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .pmpot { position: relative; height: clamp(54px, 11dvh, 80px); margin: 0; padding: 4px 0 2px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fffaf0; box-shadow: 0 4px 0 var(--ink); cursor: pointer; touch-action: manipulation; display: grid; place-items: center; }
 .pmpot svg { height: 100%; max-width: 100%; display: block; overflow: visible; }
-.pmpot:disabled { box-shadow: 0 1px 0 var(--ink); translate: 0 3px; cursor: default; } .pmpot:disabled svg { opacity: .45; }
+.pmpot:disabled { box-shadow: 0 1px 0 var(--ink); translate: 0 3px; cursor: default; } .pmpot:disabled > .pmpsv { opacity: .45; }
 .pmpot:not(:disabled):active { box-shadow: none; translate: 0 4px; }
 .pmtin { fill: #d9d4c7; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .pmlab { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .pmtop { stroke: var(--ink); stroke-width: 2.2; } .pmdrip { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .pmsh { fill: none; }
 .pmn { position: absolute; right: -5px; top: -7px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 2px 4px 0; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font: 400 15px/16px var(--font-display); font-style: normal; text-align: center; visibility: hidden; } .pmn.on { visibility: visible; }
@@ -8541,15 +8555,14 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .pall > div { flex: none; margin-bottom: auto; padding: 6px 7px; display: grid; gap: 5px; }
 .palg { display: flex; align-items: center; gap: 6px; min-width: 0; height: 28px; margin: 0; padding: 0 4px 0 0; border: 0; background: none; text-align: left; touch-action: manipulation; cursor: pointer; }
 .palg > b { flex: none; box-sizing: border-box; width: 56px; height: 26px; border: 2px solid var(--ink); border-radius: 8px; display: grid; place-items: center; font: 400 18px/1 var(--font-display); letter-spacing: .02em; }
-.palg:not(:disabled) > b { box-shadow: 0 2px 0 var(--ink); translate: 0 -1px; } .palg:not(:disabled):active > b { box-shadow: none; translate: 0 1px; }
+.palg:not(:disabled) > .palp { box-shadow: 0 2px 0 var(--ink); translate: 0 -1px; } .palg:not(:disabled):active > .palp { box-shadow: none; translate: 0 1px; }
 .palg.top > b { outline: 2.5px solid var(--ink); outline-offset: 1.5px; }
 .palg .pald { flex: 1; min-width: 0; display: flex; gap: 2px; font-style: normal; } .palg .pald > i { flex: 0 1 13px; min-width: 0; aspect-ratio: 1; border: 1.5px solid var(--ink); border-radius: 50%; }
 .palg.nw { animation: palnew .26s var(--t, 0ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes palnew { from { opacity: 0; transform: scale(.6); } }
 .tpalw.col .tpic { width: 50cqw; } svg.tpal { width: 100%; display: block; } .tpalc { stroke: var(--ink); stroke-width: 3; } .tpalc.no { fill: #fbf8ef; stroke-dasharray: 5 4; }
 /* Red Light Green Light. All of the paper between the header and the home bar is a hold surface. */
-main.scr.mini:has(.g-redlight), main.scr.mini:has(.g-redlight) * { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-main.scr.mini:has(.g-redlight.run) .back { visibility: hidden; pointer-events: none; }
+/* (the screen's `allhold`, and `inrun` while a run is on: ui/mini.js scrMarks) */
 .g-redlight { width: min(var(--gw), 440px); height: min(var(--gh), 720px); display: flex; flex-direction: column; gap: 8px; }
 .g-redlight .rl-pct { font: 400 20px/1 var(--font-display); min-width: 2.2em; text-align: right; }
 .g-redlight .rl-scene { display: block; width: 100%; min-height: 0; flex: 1 1 0; }

@@ -40,7 +40,9 @@ test('the "?" card: an X in its corner closes it, and with a film the Play and W
   const js = read('src/ui/explainer.js'), css = read('src/ui/comic.css');
   assert.match(js, /<button class="exx" data-act="explain-close" aria-label="Close">/);
   assert.match(js, /Tap anywhere to close/i);
-  assert.match(css, /\.excard:has\(\.clip\) > \.exline:is\(\.play, \.win\) \{ display: none; \}/, 'no film (it failed to load, a race square): the words are there');
+  assert.match(css, /\.excard\.hasclip > \.exline:is\(\.play, \.win\) \{ display: none; \}/, 'no film (it failed to load, a race square): the words are there');
+  assert.match(js, /class="excard\$\{clip \? ' hasclip' : ''\}/, 'the card says so itself where it has a film');
+  assert.match(read('src/ui/clips.js'), /classList\.remove\('hasclip'\)/, 'and no longer once its film did not come');
 });
 
 test('the site serves the films and its policy lets them play from memory', () => {

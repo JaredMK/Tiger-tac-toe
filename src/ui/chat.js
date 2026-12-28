@@ -83,6 +83,7 @@ function paint() {
   const note = chat.note || (can ? '' : 'Log in to type messages.');
   put('.chnote', note ? `<span>${esc(note)}</span>` : '');
   $('.chform').hidden = !type;
+  $('.chpanel').classList.toggle('noform', !type);               // (the note in the flow where there is no message box: comic.css)
   if (chat.back || !$('.chin').value) { chat.back = false; if ($('.chin').value !== chat.draft && (!$('.chin').value || document.activeElement !== $('.chin'))) $('.chin').value = chat.draft; }
 }
 // After every render: the messages followed, the panel shown, changed or put away.
@@ -90,11 +91,11 @@ export function syncChat() {
   chatFollow();
   const open = chatOn() && rx.tray && !menuOpen;
   if (!open) {
-    if (wasOpen) { wasOpen = false; $('.chin').blur(); el.classList.remove('on'); if (window.scrollTo) window.scrollTo(0, 0); }
+    if (wasOpen) { wasOpen = false; $('.chin').blur(); el.classList.remove('on'); document.body.classList.remove('chaton'); if (window.scrollTo) window.scrollTo(0, 0); }
     return;
   }
   if (!el) make();
   if (shown !== chat.key) { shown = chat.key; $('.chin').value = chat.draft; }
   paint();
-  if (!wasOpen) { wasOpen = true; el.classList.add('on'); place(); }
+  if (!wasOpen) { wasOpen = true; el.classList.add('on'); document.body.classList.add('chaton'); place(); }   // (body.chaton: no "Rotate your phone" while someone types, comic.css)
 }

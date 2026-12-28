@@ -119,7 +119,7 @@ export const BOARD_BURST = [320, 500];           // when the two bursts on the b
 // tile flick away to one side as the new game's label and miniature deal in from the other (DRAW_SHUFFLE), all over by
 // DRAW_MS. In base time, like the stamp: it plays at the game's pace (Speed's too). The old game is drawn from the
 // move's own record of it (drawOld: the flash's `drawn`); without it (none kept), the stamp and the deal alone.
-const HASH_SVG = hashSvg('hash', 7);   // the board's #: drawn over the spaces, never taking a tap (each space is its whole button)
+const HASH_SVG = hashSvg('hash', 7), PULSE_SVG = hashSvg('hpulse', 13);   // (hpulse: the same lines thick, for your turn's pulse: comic.css)   // the board's #: drawn over the spaces, never taking a tap (each space is its whole button)
 export const DRAW_MS = 1150;
 export const DRAW_SHUFFLE = [620, 760];          // the old game flicks away, the new one deals in (ms after the stamp starts)
 // `duo`: this board is one of two panels (ui/duo.js): { at: when it came into view, open: the square open beside it }.
@@ -197,7 +197,7 @@ export function renderBoard(review, duo) {
   const under = !sc && !rl && w.html;
   const mt = myTurnNow();
   const mc = myColorNow();                                       // your turn: the # in your color the whole turn (black on theirs)                                         // your turn: the # tinted in your color, flashed once as it came round (ui/fx.js myTurnNow)
-  const hash = mt ? HASH_SVG.replace('<svg ', `<svg${mt.at != null ? fxAttr(mt.at) : ''} `) : HASH_SVG;
+  const hash = mt ? HASH_SVG.replace('<svg ', `<svg${mt.at != null ? fxAttr(mt.at) : ''} `) + PULSE_SVG.replace('<svg ', `<svg${mt.at != null ? fxAttr(mt.at) : ''} `) : HASH_SVG;   // (your turn: the lines, and over them the thick glowing ones its pulse fades in and out)
   const coach = !under && !spot ? coachLine(state, state.setup && state.setup.human) : '';   // the guided first match's tips (ui/onboard.js): in the hint's room, nothing moves
   const rlBtn = rl ? `<button class="lastrep ${rl[0].by}" data-act="replay-last" aria-label="Replay ${esc(playerName(state, rl[0].by))}'s last move">${REPLAY_ICON}<span>Replay last move</span></button>` : '';
   const key = !sc && !state.guided && !state.practice ? boardKey() : '';   // the key at the foot's left: what the last-move tokens and the lead shading mean
@@ -216,7 +216,7 @@ export function boardKey() {
 // The chat button stands level with the key, at the right (Jared, December 2026); no room there, or no key on the screen: in
 // its corner at the foot of the screen. Measured on the whole page, never the part a keyboard leaves in sight.
 export function fitBoardKey(app) {
-  const foot = app.querySelector('main.board-scr > .foot.fkey'), key = foot && foot.querySelector('.bkey'), dock = app.querySelector('.rxdock');
+  const foot = app.querySelector('main.board-scr:not(.zstay) > .foot.fkey'), key = foot && foot.querySelector('.bkey'), dock = app.querySelector('.rxdock');
   if (dock) dock.style.bottom = '';
   if (!foot || !key) return;
   foot.classList.remove('kin');

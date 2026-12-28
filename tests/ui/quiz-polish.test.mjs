@@ -57,7 +57,7 @@ test('Trivia: a right pick is pressed in, then ticked; its point flies to the pi
   const k = m.answer;
   assert.equal(E.playMove(state, 0, k, E.makeRng('a')).ok, true);
   const html = renderMini(state.squares[0]);
-  assert.match(html, new RegExp(`<button class="topt right late" style="--t:250ms" data-act="move" data-m='${k}' disabled[^>]*><b data-anchor="qpick">[A-D]<i class="qmk ok appear">`), 'pressed in until 250 ms, then the tick; the point flies from its letter');
+  assert.match(html, new RegExp(`<button class="topt right late" style="--t:250ms" data-act="move" data-m='${k}' disabled[^>]*><b class="qlt" data-anchor="qpick">[A-D]<i class="qmk ok appear">`), 'pressed in until 250 ms, then the tick; the point flies from its letter');
   assert.match(html, /<i class="on fillin" style="--t:550ms;--k:0"><b class="qtok" data-cf="qpick" data-cfat="250" data-cfgo="" data-cfd="300"><\/b><\/i>/, 'the point lands on the pip at 550 ms');
   assert.doesNotMatch(html, /g-quiz q[XO]/, 'no answer left to tap: the letters go plain');
   assert.match(html, /class="arcres ok appear" style="--t:250ms"[^>]*>Right!</);
@@ -71,12 +71,12 @@ test('Trivia: a wrong pick shakes under a cross and is struck; the right answer 
   const k = wrongOf(m.answer);
   assert.equal(E.playMove(state, 0, k, E.makeRng('a')).ok, true);
   const html = renderMini(state.squares[0]);
-  assert.match(html, new RegExp(`<button class="topt wrong out fresh late" style="--t:250ms" data-act="move" data-m='${k}' disabled[^>]*><b>[A-D]<i class="qmk no appear">`));
+  assert.match(html, new RegExp(`<button class="topt wrong out fresh late" style="--t:250ms" data-act="move" data-m='${k}' disabled[^>]*><b class="qlt">[A-D]<i class="qmk no appear">`));
   assert.doesNotMatch(html, /topt right|qmk ok|qtok|data-anchor="qpick"/, 'nothing of the right answer, nothing flies');
   assert.deepEqual(names(state.flash), [['tap', 0], ['thud', 250]]);
   E.endFlash(state); state.done = null; state.turn = 'X';
   const h2 = renderMini(state.squares[0]);
-  assert.match(h2, new RegExp(`<button class="topt out" data-act="move" data-m='${k}' disabled[^>]*><b>[A-D]<i class="qmk no">`), 'crossed out from now on, its cross kept');
+  assert.match(h2, new RegExp(`<button class="topt out" data-act="move" data-m='${k}' disabled[^>]*><b class="qlt">[A-D]<i class="qmk no">`), 'crossed out from now on, its cross kept');
   assert.equal((h2.match(/<button class="topt" data-act="move"/g) || []).length, 3, 'three left to tap');
 });
 
@@ -104,7 +104,7 @@ test('Patterns: the same controls (four options in order); a right pick\'s pictu
   const k = m.answer;
   assert.equal(E.playMove(state, 0, k, E.makeRng('a')).ok, true);
   html = renderMini(state.squares[0]);
-  assert.match(html, new RegExp(`<button class="popt right late" style="--t:250ms" data-act="move" data-m='${k}' disabled[^>]*><b data-anchor="qpick">[A-D]<i class="qmk ok appear">.*?</i></b><svg viewBox="0 0 100 100" aria-hidden="true" data-anchor="ppick">`), 'the pick: ticked; its letter and its picture are where the point and the copy fly from');
+  assert.match(html, new RegExp(`<button class="popt right late" style="--t:250ms" data-act="move" data-m='${k}' disabled[^>]*><b class="qlt" data-anchor="qpick">[A-D]<i class="qmk ok appear">.*?</i></b><svg viewBox="0 0 100 100" aria-hidden="true" data-anchor="ppick">`), 'the pick: ticked; its letter and its picture are where the point and the copy fly from');
   assert.match(html, /<div class="pseq wave" style="--n:\d+;--w:610ms"/);
   assert.match(html, /<span class="patit gap filled late" style="--k:\d+;--t:550ms"><b class="tu" style="--u:550ms">\?<\/b><span class="pfly" data-cf="ppick" data-cfat="250" data-cfd="300">/, 'the gap keeps its ? until the picture lands in it');
   assert.match(html, /<i class="on fillin" style="--t:550ms;--k:0"><b class="qtok" data-cf="qpick" data-cfat="250"/);
@@ -118,7 +118,7 @@ test('Patterns: a wrong pick shakes under a cross and is struck; the right optio
   const k = wrongOf(m.answer);
   assert.equal(E.playMove(state, 0, k, E.makeRng('a')).ok, true);
   let html = renderMini(state.squares[0]);
-  assert.match(html, new RegExp(`<button class="popt wrong out fresh late" style="--t:250ms" data-act="move" data-m='${k}' disabled[^>]*><b>[A-D]<i class="qmk no appear">`));
+  assert.match(html, new RegExp(`<button class="popt wrong out fresh late" style="--t:250ms" data-act="move" data-m='${k}' disabled[^>]*><b class="qlt">[A-D]<i class="qmk no appear">`));
   assert.doesNotMatch(html, /popt right|qmk ok|qtok|pfly|pseq wave|patit gap filled/);
   assert.match(html, />Wrong: crossed out</);
   assert.deepEqual(names(state.flash), [['tap', 0], ['thud', 250]]);

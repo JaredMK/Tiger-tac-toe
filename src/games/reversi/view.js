@@ -24,7 +24,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     if (s && k === s.at) return `<div class="rvc has new" role="img" aria-label="${label}: ${v}">${tok(v, 'rvd')}</div>`;
     if (flipAt.has(k)) return `<div class="rvc has flip" style="--t:${flipAt.get(k)}ms" role="img" aria-label="${label}: ${v}">${tok(other(v), 'rvd old')}${tok(v, 'rvd nw')}</div>`;
     if (v) return `<div class="rvc has${rest && rest.at === k ? ' last' : ''}" role="img" aria-label="${label}: ${v}">${tok(v, 'rvd')}</div>`;
-    if (can.has(k)) return `<button class="rvc can ${turn}" data-act="move" ${mv(k)} aria-label="${label}: place a disc here"${locked ? ' disabled' : ''}><i></i></button>`;
+    if (can.has(k)) return `<button class="rvc can ${turn}" data-act="move" ${mv(k)} aria-label="${label}: place a disc here"${locked ? ' disabled' : ''}><i class="rvi"></i></button>`;
     return `<div class="rvc" role="img" aria-label="${label}: empty"></div>`;
   };
   const l = s || ((view || d) ? rest : rest && rest.pass ? rest : null), W = p => `<b class="${p}">${N(p)}</b>`;

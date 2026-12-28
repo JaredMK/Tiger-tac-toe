@@ -144,12 +144,13 @@ export async function dbMove(i, m, rep) {
 function freeMove() { sendSeq = null; clearTimeout(recheckT); clearTimeout(moveTimer); setMoveWait(null); render(); }
 // Taken by the server, but not on the record here yet (a quiet socket?): read again until it is (moveSeen frees the
 // controls as it lands), then let go all the same.
+const recordHas = sent => { const st = room && room.match ? (parseMatch(room.match) || {}).state : null; return !!(st && st.seq > sent && (st.recent || []).some(e => e.seq > sent && e.by === state.online.me)); };   // the record as last received, shown yet or not
 function awaitRecord(sent, current, n = 0) {
   clearTimeout(recheckT);
   recheckT = setTimeout(() => {
     if (!current() || sendSeq !== sent) return;
     if (n >= RECHECKS) { freeMove(); return; }
-    recheckGame('unseen');
+    if (!recordHas(sent)) recheckGame('unseen');   // (here already, waiting its turn behind a move still playing, net/matchmaking.js onGameValue: nothing to read again, no socket to bounce)
     awaitRecord(sent, current, n + 1);
   }, n ? 2 * RECHECK_MS : RECHECK_MS);
 }
