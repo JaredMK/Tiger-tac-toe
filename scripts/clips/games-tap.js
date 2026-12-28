@@ -115,10 +115,11 @@ export const SCRIPTS = {
   },
   bridge: {
     async play(h) {
-      const safe = h.mini().bad.map(b => [0, 1, 2].find(i => !b.includes(i)));
+      // (one bridge for both, or a bridge each: the settings decide)
+      const mine = m => (m.sep ? m.bad.X : m.bad), safe = mine(h.mini()).map((b, r) => h.mini().n[r] && [...Array(h.mini().n[r]).keys()].find(i => !b.includes(i)));
       h.cue(); await h.wait(800); await h.move(safe[0]); await h.landed(200); await h.move(safe[1]); await h.landed(200);
-      h.cue(); await h.wait(300); await h.move(h.mini().bad[2][0]); await h.mine();
-      await later(h, m => { m.at.X = 3; m.at.O = 2; for (let r = 0; r < 4; r++) m.seen[r][safe[r]] = 1; }); await h.move(safe[4]); await h.landed(200); await h.move(safe[5]); await h.won();
+      h.cue(); await h.wait(300); await h.move(mine(h.mini())[2][0]); await h.mine();
+      await later(h, m => { m.at.X = 3; m.at.O = 2; const seen = m.sep ? m.seen.X : m.seen; for (let r = 0; r < 4; r++) seen[r][safe[r]] = 1; }); await h.move(safe[4]); await h.landed(200); await h.move(safe[5]); await h.won();
     },
   },
   reels: {

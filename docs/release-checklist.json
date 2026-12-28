@@ -1468,6 +1468,17 @@
           "who": "you"
         },
         {
+          "id": "walkthroughs-audit-dec28",
+          "title": "How-to-play films checked against today's game",
+          "steps": "Open the Learn to play card of Cup Pong, Gem Swap, Glass Bridge, Maze Runner, Claw Machine, Shell Game, Croc Bite, Leftover Pizza, Shape Split and Word Tiles. Each film should look like the game as it plays now (for example Cup Pong's dots fill as cups are sunk, Word Tiles counts to 50, Croc Bite's scoring key starts with Exact = 10).",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "All 157 films were filmed again from today's game at production's settings and compared with the old ones as picture sheets. 20 were out of date and replaced; the rest matched. Not watched on a real iPhone."
+          }
+        },
+        {
           "id": "how-to-play-close-x",
           "title": "An X to close the How to play card",
           "steps": "Open any \"?\" card. A small X at its top right closes it. A tap outside the film still closes it too, and \"Tap anywhere to close\" is still at the foot.",

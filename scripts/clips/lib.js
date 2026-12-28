@@ -42,8 +42,11 @@ async function pageStart([type, cfg, hand]) {
   for (let k = 0; k < 100 && !physicsReady(); k++) await new Promise(r => setTimeout(r, 100));
   window.__W = { G, M, T, E: await import('/src/core/engine.js') };
   T.setTunes(cfg.tune);                                       // (the settings the live game runs at)
-  for (const [k, f, g] of [['bulls', 'bullseye', 'setBullsConfig'], ['wheels', 'wheels', 'setWheelsConfig'], ['plinko', 'plinko', 'setPlinkoConfig'], ['pig', 'pig', 'setPigConfig'], ['bowling', 'bowling', 'setBowlConfig']]) {
-    const m = await import('/src/games/' + f + '/rules.js'); if (m[g] && cfg[k]) m[g](cfg[k]);
+  // (the tuning cards, as main.js loadConfigs reads them)
+  for (const [k, f, g] of [['bulls', 'bullseye/rules', 'setBullsConfig'], ['wheels', 'wheels/rules', 'setWheelsConfig'], ['plinko', 'plinko/rules', 'setPlinkoConfig'], ['pig', 'pig/rules', 'setPigConfig'], ['bowling', 'bowling/rules', 'setBowlConfig'],
+    ['run', 'shared/runner', 'setRunConfig'], ['skyhop', 'skyhop/rules', 'setHopConfig'], ['scoop', 'scoop/rules', 'setScoopConfig'], ['roads', 'roads/rules', 'setRoadsConfig'], ['oddone', 'oddone/rules', 'setOddConfig'],
+    ['headcount', 'headcount/rules', 'setHeadConfig'], ['flash', 'flash/rules', 'setFlashConfig'], ['snapshot', 'snapshot/rules', 'setSnapConfig'], ['pinball', 'pinball/rules', 'setPinConfig']]) {
+    const m = await import('/src/games/' + f + '.js'); if (m[g] && cfg[k]) m[g](cfg[k]);
   }
   const TM = await import('/src/core/timer.js'); if (cfg.anim) TM.setAnimSpeed(cfg.anim.speed);
   SND.muted = true;

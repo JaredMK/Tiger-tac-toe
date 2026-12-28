@@ -15,7 +15,7 @@ import { pintCfg, pintTime } from '/src/games/pint/rules.js';
 import { psCands, psWorth } from '/src/games/psoccer/ai.js';
 import { PS, psCfg, psCfgFor, psIndex, psRun } from '/src/games/psoccer/rules.js';
 import { PSV } from '/src/games/psoccer/view.js';
-import { splitAim, splitShape } from '/src/games/split/rules.js';
+import { splitAim, splitCfg, splitShape } from '/src/games/split/rules.js';
 import { tune } from '/src/core/tune.js';
 import { makeRng } from '/src/core/random.js';
 
@@ -144,7 +144,8 @@ export const SCRIPTS = {
         const m = h.mini(), g = gemsArr(m.b), list = gemsMoves(g, m.n).map(q => { let a = q; try { h.luck('X', { a: q[0], b: q[1] }, ok); } catch (e) { a = null; } return a; }).filter(Boolean);
         if (!list.length) throw new Error('no such swap'); const mid = q => Math.abs(Math.floor(q[0] / m.n) - 3) + Math.abs(q[0] % m.n - 3), [a, b] = list.sort((x, y) => mid(x) - mid(y))[0];
         const cell = i => h.q(`[data-act="gems-cell"][data-i="${i}"]`);
-        await h.tap(cell(a), 600); await h.wait(260); h.luck('X', { a, b }, ok); await h.tap(cell(b), 260);
+        const was = m.last; await h.tap(cell(a), 600); await h.wait(260); h.luck('X', { a, b }, ok); await h.tap(cell(b), 260);
+        await h.until(() => h.mini().last !== was, 3000);   // (the move is made as the two gems finish changing places)
       };
       h.cue(); await h.wait(900); await swap(1, m => m.last.n === 3); h.cue(); await h.mine(); await h.wait(200);
       await swap(1, m => m.last.n >= 6 && m.last.n <= 8 && m.last.steps.length === 2); await h.mine(); h.cut();
@@ -189,7 +190,7 @@ export const SCRIPTS = {
         await h.glide(inside[0], 600); await h.wait(150); h.press(); await h.wait(150); await h.glide(inside[inside.length - 1], 1100); await h.wait(250); h.lift(); h.hide();
       };
       h.cue(); await h.wait(1000); await cut(0.5, 0.45); h.cue(); await h.mine(); await h.wait(200); await cut(1.2, 0.5); await h.mine(); h.cut();
-      h.set(m => { m.score = { X: 6, O: 7 }; m.last = null; }); await h.wait(700); h.roll(); h.cue(); await cut(0.2, 0.503); await h.won();
+      h.set(m => { const need = splitCfg(m).target - 5; m.score = { X: need, O: need + 1 }; m.last = null; }); await h.wait(700); h.roll(); h.cue(); await cut(0.2, 0.503); await h.won();   // (a perfect cut scores 5)
     },
   },
   bj: {
