@@ -276,7 +276,8 @@
             "outfit-unlocked-card",
             "outfit-shades-swap",
             "outfit-challenges-varied",
-            "outfit-look-less-text"
+            "outfit-look-less-text",
+            "outfit-challenges-no-named-game"
           ]
         },
         {
@@ -3803,7 +3804,7 @@
           "id": "outfit-challenges-varied",
           "title": "Outfit challenges are more varied",
           "steps": [
-            "Your look: tap locked pieces on each tab. There are now challenges for inviting friends, weekly votes, shutting out your opponent, winning a named mini-game, corners, the center, diagonals and rivals.",
+            "Your look: tap locked pieces on each tab. There are now challenges for inviting friends, weekly votes, shutting out your opponent, corners, the center, diagonals and rivals.",
             "Vote in the weekly vote: Bow tie unlocks (votes you cast before count).",
             "Send an invite code to a friend who joins: Pom-poms unlocks (only friends who join from now on count)."
           ],
@@ -4804,6 +4805,15 @@
           "steps": [
             "Open Your look: nothing is written under the outfits.",
             "Tap a locked piece: only its challenge and how far along you are shows, without the piece's name."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "outfit-challenges-no-named-game",
+          "title": "No outfit challenge is about one mini-game",
+          "steps": [
+            "Your look: tap the locked pieces on each tab. None names a mini-game; 14 have a new challenge, such as winning 100 luck mini-games or 10 matches with the top row.",
+            "A piece you had already unlocked with a mini-game challenge is still unlocked."
           ],
           "who": "you"
         },

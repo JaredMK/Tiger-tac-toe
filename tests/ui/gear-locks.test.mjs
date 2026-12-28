@@ -13,6 +13,7 @@ const mem = new Map();
 globalThis.localStorage = globalThis.sessionStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
 const { GEAR_ITEMS } = await import('../../src/ui/gear.js');
 const L = await import('../../src/ui/gearlocks.js');
+const { INFO, TYPES } = await import('../../src/games/index.js');
 const NG = await import('../../src/net/gear.js');
 const A = await import('../../src/net/accounts.js');
 const R = await import('../../src/net/releases.js');
@@ -22,9 +23,9 @@ const { state } = await import('../../src/ui/app.js');
 
 const nobody = { user: {}, local: null, oppsAll: [] };
 const rec = n => ({ wins: n, losses: n, draws: 0 });
-const minis = Object.fromEntries(['ttt', 'c4', 'pig', 'war', 'rps', 'hangman', 'hilo', 'bump', 'candy', 'coins', 'claw', 'wordle', 'mastermind', 'plinko', 'snakes', 'pool', 'golf', 'bj', 'gems', 'bingo', 'takeover', 'rl', 'bullseye', 'bs'].map(t => [t, { won: 30, lost: 1 }]));
-const veteran = { user: { ...rec(400), sides: { X: rec(100), O: rec(100) }, rnd: 60, minis, inv: { a: true, b: true, c: true, d: true, e: true }, voted: { '2026-W01': true, '2026-W02': true, '2026-W03': true, '2026-W04': true, '2026-W05': true },
-  ps: { n: 400, sb: 12, so: 12, cb: 12, ln: Array(8).fill(10), h: Array.from({ length: 9 }, () => ({ w: 60, l: 1 })), mp: { n: 40, w: 30 } }, pso: { so: 4 } }, local: null, oppsAll: Array.from({ length: 20 }, () => ({ wins: 10, losses: 1 })) };
+const minis = Object.fromEntries(['ttt', 'c4', 'pig', 'war', 'rps', 'hangman', 'hilo', 'bump', 'candy', 'coins', 'claw', 'wordle', 'mastermind', 'plinko', 'snakes', 'pool', 'golf', 'bj', 'gems', 'bingo', 'takeover', 'rl', 'bullseye', 'bs'].map(t => [t, { won: 60, lost: 1 }]));
+const veteran = { user: { ...rec(400), sides: { X: rec(100), O: rec(100) }, rnd: 60, draws: 20, minis, inv: { a: true, b: true, c: true, d: true, e: true }, voted: { '2026-W01': true, '2026-W02': true, '2026-W03': true, '2026-W04': true, '2026-W05': true },
+  ps: { n: 400, sb: 12, so: 12, cb: 12, ln: Array(8).fill(10), lw: 80, o: Array(9).fill(4), h: Array.from({ length: 9 }, () => ({ w: 60, l: 1 })), mp: { n: 40, w: 30 } }, pso: { so: 4, sb: 6 } }, local: null, oppsAll: Array.from({ length: 20 }, () => ({ wins: 10, losses: 1 })) };
 
 test('every piece has its own challenge, in words, none met at the start and all of them within reach', () => {
   assert.deepEqual(Object.keys(L.GEAR_CHALLENGES).sort(), Object.keys(GEAR_ITEMS).sort());
@@ -48,17 +49,30 @@ test('Jared\'s own challenges, as he gave them', () => {
 test('the ones asked for: shutting out, voting and inviting, and few alike', () => {
   const kinds = Object.values(L.GEAR_CHALLENGES).map(c => c[0]), n = k => kinds.filter(x => x === k).length;
   for (const k of ['shutout', 'shutPeople', 'vote', 'invite']) assert.ok(n(k), k);
-  for (const k of new Set(kinds)) if (k !== 'game') assert.ok(n(k) <= 3, `${k}: ${n(k)}`);
-  const games = Object.values(L.GEAR_CHALLENGES).filter(c => c[0] === 'game').map(c => c[2]);
-  assert.equal(new Set(games).size, games.length, 'a different mini-game each');
-  assert.equal(L.challengeText('gloves'), 'Win Rock Paper Scissors 25 times');
+  for (const k of new Set(kinds)) assert.ok(n(k) <= 3, `${k}: ${n(k)}`);
   const d = u => ({ user: u, local: null, oppsAll: [{ wins: 4, losses: 0 }, { wins: 2, losses: 3 }] });
-  assert.equal(L.challengeCount('gloves', { ...d({ minis: { rps: { won: 4 } } }), local: { minis: { rps: { won: 3 } } } }), 7, 'against people and the computer');
+  assert.equal(L.challengeText('gloves'), 'Win 100 luck mini-games');
+  assert.equal(L.challengeCount('gloves', { ...d({ minis: { rps: { won: 4 }, bullseye: { won: 9 } } }), local: { minis: { rps: { won: 3 }, war: { won: 2 } } } }), 9, 'every luck one, against people and the computer');
+  assert.equal(L.challengeText('visor'), 'Win 10 matches with the top row');
+  assert.equal(L.challengeCount('mitts', d({ minis: { rps: { won: 4 }, bullseye: { won: 9 } } })), 9);
+  assert.equal(L.challengeCount('browline', d({})), 2);
   assert.equal(L.challengeCount('necktie', d({ voted: { '2026-W52': true } })), 1);
   assert.equal(L.challengeCount('platforms', d({ inv: { x: true, y: true } })), 2);
   assert.equal(L.challengeCount('bandana', d({})), 4);
   assert.equal(L.challengeCount('mic', d({})), 1);
   assert.equal(L.challengeCount('slims', d({ ps: { h: [{ w: 9 }, { w: 9 }] } })), 0, 'every square');
+});
+
+test('no challenge names a mini-game: one can be voted out of the lineup', () => {
+  for (const id of Object.keys(L.GEAR_CHALLENGES)) for (const t of TYPES) assert.ok(!L.challengeText(id).toLowerCase().includes(INFO[t].name.toLowerCase()), `${id}: ${INFO[t].name}`);
+});
+
+test('a piece earned by a challenge that went, or worn, is kept for the member', () => {
+  const { keepOld } = createRequire(import.meta.url)('../../scripts/backfill-gearkeep.js');
+  const on = { on: true }, minis = { rps: { won: 20 }, war: { won: 24 } };
+  assert.deepEqual(keepOld({ c: { hands: 'mitts', head: 'wizard' } }, { a: on, b: { on: false }, gone: on }, { a: { minis }, b: { minis: { rps: { won: 90 } } }, c: {} }, { a: { minis: { rps: { won: 5 } } } }),
+    { 'gearKeep/a/gloves': true, 'gearKeep/c/mitts': true });
+  assert.deepEqual(keepOld(null, null, null, null), {});
 });
 
 test('the votes cast before are noted, for the accounts there are', () => {

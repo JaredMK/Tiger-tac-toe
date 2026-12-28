@@ -5,8 +5,8 @@
 // achievements are), all of them numbers that only grow: games played before count, and a piece earned stays earned.
 // Held on the phone alone: the rules take any piece from a member (a look is only a look). Pure.
 import { viewMinis, viewRec, viewSides, games } from './pstats.js';
-import { readStats } from '../core/playerstats.js';
-import { INFO } from '../games/index.js';
+import { LINE_NAMES, readStats } from '../core/playerstats.js';
+import { GAMES } from '../games/index.js';
 import { GEAR_ITEMS } from './gear.js';
 
 const ps = d => readStats(d.user && d.user.ps);
@@ -16,7 +16,8 @@ const minis = d => viewMinis(d.user, d.local, 'all');
 const opps = d => (d.oppsAll || []).filter(Boolean);
 const won = (d, ...at) => at.reduce((t, i) => t + ps(d).h[i].w, 0);        // squares won at these positions of the board
 const keys = o => Object.keys(o && typeof o === 'object' ? o : {}).length;
-// The kinds of challenge: its words for a goal of n (and a mini-game's name), and how many the player has.
+// The kinds of challenge: its words for a goal of n (and its third part), and how many the player has. None names a
+// mini-game: one can be voted out of the lineup (28 December 2026, Jared); `kind` counts every luck, skill or brain one.
 const KINDS = {
   play: [n => `Finish ${n} matches`, d => games(rec(d, 'all'))],
   win: [n => `Win ${n} matches`, d => rec(d, 'all').wins],
@@ -27,39 +28,47 @@ const KINDS = {
   rival: [n => `Beat the same player ${n} times`, d => Math.max(0, ...opps(d).map(o => Number(o.wins) || 0))],
   invite: [n => s(n, 'Invite a friend who joins your game', 'Invite # friends who join your games'), d => keys(d.user && d.user.inv)],          // (users/{uid}/inv: functions/index.js autoStart)
   vote: [n => s(n, 'Vote in a weekly vote', 'Vote in # different weekly votes'), d => keys(d.user && d.user.voted)],                             // (users/{uid}/voted/{week}: functions/index.js voteCast)
+  opponents: [n => `Play against ${n} different players`, d => opps(d).filter(games).length],
+  rowPeople: [n => `Win ${n} matches in a row against people`, d => readStats(d.user && d.user.pso).sb],
+  draws: [n => s(n, 'Finish a match in a draw', 'Finish # matches in a draw'), d => rec(d, 'all').draws],
   row: [n => `Win ${n} matches in a row`, d => ps(d).sb],
   asO: [n => `Win ${n} matches as O`, d => viewSides(d.user, d.local, 'all').O.wins],
   both: [n => `Win ${n} matches as X and ${n} as O`, d => { const v = viewSides(d.user, d.local, 'all'); return Math.min(v.X.wins, v.O.wins); }],
   minis: [n => `Win ${n} different mini-games`, d => minis(d).filter(m => m.won).length],
   master: [n => `Win ${n} different mini-games 10 times each`, d => minis(d).filter(m => m.won >= 10).length],
   squares: [n => `Win ${n} mini-games`, d => minis(d).reduce((t, m) => t + m.won, 0)],
-  game: [(n, name) => `Win ${name} ${n} times`, (d, t) => { const m = minis(d).find(x => x.t === t); return m ? m.won : 0; }],
+  kind: [(n, k) => `Win ${n} ${k} mini-games`, (d, k) => minis(d).reduce((t, m) => t + (GAMES[m.t].meta.category === k ? m.won : 0), 0)],
+  same: [n => `Win the same mini-game ${n} times`, d => Math.max(0, ...minis(d).map(m => m.won))],
   lines: [n => (n === 8 ? 'Win on all 8 lines of the board' : `Win on ${n} different lines of the board`), d => ps(d).ln.filter(Boolean).length],
   diag: [n => `Win on a diagonal ${n} times`, d => ps(d).ln[6] + ps(d).ln[7]],
+  across: [(n, k) => `Win ${n} matches with the ${LINE_NAMES[k].toLowerCase()}`, (d, k) => ps(d).ln[k]],
+  threes: [n => `Win ${n} matches with three in a row`, d => ps(d).lw],
   center: [n => `Win the center square ${n} times`, d => won(d, 4)],
   corners: [n => `Win ${n} corner squares`, d => won(d, 0, 2, 6, 8)],
+  edges: [n => `Win ${n} side squares (not corners)`, d => won(d, 1, 3, 5, 7)],
+  starts: [n => (n === 9 ? 'Make your first move on each of the 9 squares' : `Make your first move on ${n} different squares`), d => ps(d).o.filter(Boolean).length],
   sweep: [n => `Win every square on the board ${n} times`, d => Math.min(...ps(d).h.map(q => q.w))],
   shutout: [n => `Win ${n} matches where your opponent gets no squares`, d => ps(d).so],
   shutPeople: [n => `Win ${n} matches against people who get no squares`, d => readStats(d.user && d.user.pso).so],
   comeback: [n => `Win ${n} times after your opponent reaches match point first`, d => ps(d).cb],
   point: [n => `Reach match point first and win, ${n} times`, d => ps(d).mp.w],
 };
-// Each piece's kind, goal and, for `game`, the mini-game: one that has been in the lineup (a member can always pick it).
+// Each piece's kind, goal and, for `kind`, which (`across`: the line, core/playerstats.js LINES).
 // (Jared's own: wizard, chef, fedora, snapback, pompadour, bucket, glasses, shades; rounds and aviators as he swapped them.
 // The rest: as few alike as can be, fitted to the piece: 28 December 2026, Jared found the first ones repetitive.)
 export const GEAR_CHALLENGES = {
   tophat: ['shutout', 10], cowboy: ['invite', 3], beanie: ['center', 50], wizard: ['win', 100], chef: ['minis', 20],
   fedora: ['comeback', 5], flatcap: ['vote', 2], snapback: ['lines', 8], pompadour: ['row', 5], bucket: ['asO', 100],
-  glasses: ['play', 100], shades: ['rivals', 10], monocle: ['game', 20, 'mastermind'], stars: ['shutout', 5], goggles: ['game', 25, 'bs'],
-  aviators: ['asO', 50], rounds: ['random', 25], browline: ['game', 20, 'wordle'], visor: ['game', 25, 'bullseye'], slims: ['sweep', 10],
-  scarf: ['game', 20, 'snakes'], bowtie: ['vote', 1], necktie: ['vote', 5], bandana: ['rival', 10], chain: ['win', 200],
-  collar: ['game', 25, 'war'], headphones: ['master', 5], bolo: ['game', 20, 'hilo'], turtleneck: ['shutPeople', 3],
-  mitts: ['game', 20, 'candy'], boxing: ['people', 50], gloves: ['game', 25, 'rps'], poms: ['invite', 1], foam: ['row', 7],
-  fingerless: ['game', 25, 'pig'], driving: ['game', 20, 'rl'], drumsticks: ['point', 25], mic: ['revenge', 5], horns: ['squares', 500],
-  boots: ['game', 20, 'plinko'], sneakers: ['play', 200], skates: ['diag', 20], flippers: ['corners', 100], slippers: ['game', 20, 'hangman'],
-  hightops: ['game', 25, 'c4'], western: ['comeback', 10], biker: ['row', 10], twotone: ['both', 50], platforms: ['invite', 5],
+  glasses: ['play', 100], shades: ['rivals', 10], monocle: ['kind', 50, 'brain'], stars: ['shutout', 5], goggles: ['starts', 9],
+  aviators: ['asO', 50], rounds: ['random', 25], browline: ['opponents', 15], visor: ['across', 10, 0], slims: ['sweep', 10],
+  scarf: ['across', 10, 4], bowtie: ['vote', 1], necktie: ['vote', 5], bandana: ['rival', 10], chain: ['win', 200],
+  collar: ['rowPeople', 5], headphones: ['master', 5], bolo: ['draws', 3], turtleneck: ['shutPeople', 3],
+  mitts: ['same', 50], boxing: ['people', 50], gloves: ['kind', 100, 'luck'], poms: ['invite', 1], foam: ['row', 7],
+  fingerless: ['edges', 100], driving: ['threes', 75], drumsticks: ['point', 25], mic: ['revenge', 5], horns: ['squares', 500],
+  boots: ['across', 10, 2], sneakers: ['play', 200], skates: ['diag', 20], flippers: ['corners', 100], slippers: ['draws', 1],
+  hightops: ['kind', 50, 'skill'], western: ['comeback', 10], biker: ['row', 10], twotone: ['both', 50], platforms: ['invite', 5],
 };
-export const challengeText = id => { const c = GEAR_CHALLENGES[id]; return c ? KINDS[c[0]][0](c[1], c[2] && INFO[c[2]].name) : ''; };
+export const challengeText = id => { const c = GEAR_CHALLENGES[id]; return c ? KINDS[c[0]][0](c[1], c[2]) : ''; };
 // How far along (never past the goal); null while the stats are not in.
 export function challengeCount(id, d) {
   const c = GEAR_CHALLENGES[id];
