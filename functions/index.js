@@ -1874,7 +1874,7 @@ exports.voteCast = onCall(CALL, async req => {
   const r = await db.ref(`voteBallot/${wk}/${uid}/${kind}`).transaction(cur => { was = cur || null; return d.type; });
   if (!r.committed) return { ok: false, reason: 'busy' };
   if (was !== d.type) {
-    const up = { [`voteTally/${wk}/${kind}/${d.type}`]: ServerValue.increment(1) };
+    const up = { [`voteTally/${wk}/${kind}/${d.type}`]: ServerValue.increment(1), [`users/${uid}/voted/${wk}`]: true };   // (voted: the weeks this player voted in, for the outfit challenges: src/ui/gearlocks.js)
     if (was) up[`voteTally/${wk}/${kind}/${was}`] = ServerValue.increment(-1);
     await db.ref().update(up);
   }
@@ -2245,7 +2245,8 @@ async function autoStart(code) {
   if ((await dailyRunning(h.uid)) >= SOC.DAILY_MAX || (await dailyRunning(g.uid)) >= SOC.DAILY_MAX) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'dmax' }; }
   const gid = await startDaily(h.uid, h.client, g.uid, g.client, 'code', room.setup && room.setup.games, { names: { [h.uid]: h.name, [g.uid]: g.name } });   // (the host's picked mini-games, as the room holds them)
   if (!gid) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'games' }; }
-  await db.ref(`rooms/${code}`).update({ status: 'playing', game: gid, starting: null });
+  await db.ref().update({ [`rooms/${code}/status`]: 'playing', [`rooms/${code}/game`]: gid, [`rooms/${code}/starting`]: null,
+    [`users/${h.uid}/inv/${crypto.createHash('sha256').update(g.uid).digest('hex').slice(0, 16)}`]: true });   // (inv: each different friend who joined from this player's invite, no account ID kept: the outfit challenges, src/ui/gearlocks.js)
   return { ok: true, started: true, game: gid, daily: true };
 }
 // A daily game for two players (an accepted daily challenge, a daily code, Daily Random): the sides drawn, made at once

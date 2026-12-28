@@ -224,12 +224,13 @@ Walkthrough 3: Smash the crystal inside to win.
 
 ## Chase Around [chase]
 Category: More brain
-Play: You are chasing each other around one track. On your turn, draw two cards from the deck and play one: it is used up, the other goes back. Its three numbers are how far you run the 1st, 2nd and 3rd time you play that card. A minus number moves you backwards.
+Play: You are chasing each other around one track. {passText} The three numbers on a card are how far you run the 1st, 2nd and 3rd time you play that card. A minus number moves you backwards.
 Win: Land on or pass the other player.{trapText} Run backwards into them and you lose.
-Lineup card: Chase each other around one track. Draw two cards, play one, and be the first to catch the other.
+Lineup card: Chase each other around one track. Play one of your two cards and pass the other on. First to catch the other wins.
 Walkthrough 1: Tap Draw, then pick one of the two cards to move.
-Walkthrough 2: Each card changes every time you play it.
-Walkthrough 3: Catch the other player from behind to win.
+Walkthrough 2: The card you don't play is passed to the other player.
+Walkthrough 3: Each card changes every time you play it.
+Walkthrough 4: Catch the other player from behind to win.
 
 ## Chopper [chopper]
 Category: More skill

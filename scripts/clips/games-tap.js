@@ -170,8 +170,8 @@ export const SCRIPTS = {
   chase: {
     async play(h) {
       const draw = async (a, b) => { await h.move('draw', m => m.offer.includes(a) && m.offer.includes(b)); await h.landed(700); }, play = k => h.move(h.mini().offer.indexOf(k));
-      h.cue(); await h.wait(800); await draw(4, 0); h.cue(); await h.wait(300); await play(4); await h.mine(); await h.wait(300);
-      await later(h, m => { m.pos.X = 5; m.pos.O = 11; m.n.X = [0, 2, 0, 1, 1]; }); await draw(1, 0); await play(1); await h.won();
+      h.cue(); await h.wait(800); await draw(4, 0); await h.wait(300); await play(4); h.cue(); await h.mine(); await h.wait(300);
+      await later(h, m => { m.pos.X = 5; m.pos.O = 11; m.n.X = [0, 2, 0, 1, 1]; m.keep = 0; m.offer = null; }); await h.wait(500); await draw(1, 0); h.cue(); await h.wait(300); await play(1); await h.won();
     },
   },
   mancala: {

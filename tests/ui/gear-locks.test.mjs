@@ -22,8 +22,9 @@ const { state } = await import('../../src/ui/app.js');
 
 const nobody = { user: {}, local: null, oppsAll: [] };
 const rec = n => ({ wins: n, losses: n, draws: 0 });
-const minis = Object.fromEntries(['ttt', 'c4', 'pig', 'war', 'rps', 'hangman', 'hilo', 'bump', 'candy', 'coins', 'claw', 'wordle', 'mastermind', 'plinko', 'snakes', 'pool', 'golf', 'bj', 'gems', 'bingo', 'takeover'].map(t => [t, { won: 30, lost: 1 }]));
-const veteran = { user: { ...rec(400), sides: { X: rec(100), O: rec(100) }, rnd: 60, minis, ps: { n: 400, sb: 12, so: 12, cb: 12, ln: Array(8).fill(3) } }, local: null, oppsAll: Array.from({ length: 20 }, () => ({ wins: 1 })) };
+const minis = Object.fromEntries(['ttt', 'c4', 'pig', 'war', 'rps', 'hangman', 'hilo', 'bump', 'candy', 'coins', 'claw', 'wordle', 'mastermind', 'plinko', 'snakes', 'pool', 'golf', 'bj', 'gems', 'bingo', 'takeover', 'rl', 'bullseye', 'bs'].map(t => [t, { won: 30, lost: 1 }]));
+const veteran = { user: { ...rec(400), sides: { X: rec(100), O: rec(100) }, rnd: 60, minis, inv: { a: true, b: true, c: true, d: true, e: true }, voted: { '2026-W01': true, '2026-W02': true, '2026-W03': true, '2026-W04': true, '2026-W05': true },
+  ps: { n: 400, sb: 12, so: 12, cb: 12, ln: Array(8).fill(10), h: Array.from({ length: 9 }, () => ({ w: 60, l: 1 })), mp: { n: 40, w: 30 } }, pso: { so: 4 } }, local: null, oppsAll: Array.from({ length: 20 }, () => ({ wins: 10, losses: 1 })) };
 
 test('every piece has its own challenge, in words, none met at the start and all of them within reach', () => {
   assert.deepEqual(Object.keys(L.GEAR_CHALLENGES).sort(), Object.keys(GEAR_ITEMS).sort());
@@ -42,6 +43,27 @@ test('Jared\'s own challenges, as he gave them', () => {
   const t = Object.fromEntries(['snapback', 'chef', 'fedora', 'wizard', 'pompadour', 'bucket', 'glasses', 'shades'].map(id => [id, L.challengeText(id)]));
   assert.deepEqual(t, { snapback: 'Win on all 8 lines of the board', chef: 'Win 20 different mini-games', fedora: 'Win 5 times after your opponent reaches match point first', wizard: 'Win 100 matches',
     pompadour: 'Win 5 matches in a row', bucket: 'Win 100 matches as O', glasses: 'Finish 100 matches', shades: 'Beat 10 different players' });
+});
+
+test('the ones asked for: shutting out, voting and inviting, and few alike', () => {
+  const kinds = Object.values(L.GEAR_CHALLENGES).map(c => c[0]), n = k => kinds.filter(x => x === k).length;
+  for (const k of ['shutout', 'shutPeople', 'vote', 'invite']) assert.ok(n(k), k);
+  for (const k of new Set(kinds)) if (k !== 'game') assert.ok(n(k) <= 3, `${k}: ${n(k)}`);
+  const games = Object.values(L.GEAR_CHALLENGES).filter(c => c[0] === 'game').map(c => c[2]);
+  assert.equal(new Set(games).size, games.length, 'a different mini-game each');
+  assert.equal(L.challengeText('gloves'), 'Win Rock Paper Scissors 25 times');
+  const d = u => ({ user: u, local: null, oppsAll: [{ wins: 4, losses: 0 }, { wins: 2, losses: 3 }] });
+  assert.equal(L.challengeCount('gloves', { ...d({ minis: { rps: { won: 4 } } }), local: { minis: { rps: { won: 3 } } } }), 7, 'against people and the computer');
+  assert.equal(L.challengeCount('necktie', d({ voted: { '2026-W52': true } })), 1);
+  assert.equal(L.challengeCount('platforms', d({ inv: { x: true, y: true } })), 2);
+  assert.equal(L.challengeCount('bandana', d({})), 4);
+  assert.equal(L.challengeCount('mic', d({})), 1);
+  assert.equal(L.challengeCount('slims', d({ ps: { h: [{ w: 9 }, { w: 9 }] } })), 0, 'every square');
+});
+
+test('the votes cast before are noted, for the accounts there are', () => {
+  const { votedOf } = createRequire(import.meta.url)('../../scripts/backfill-voted.js');
+  assert.deepEqual(votedOf({ '2026-W52': { a: { add: 'pig' }, gone: { add: 'war' } } }, u => u === 'a'), { 'users/a/voted/2026-W52': true });
 });
 
 test('every piece asks for its challenge, but never once worn, kept for good or earned', () => {
@@ -89,30 +111,32 @@ test('a challenge just done says so once, with what it took; old ones, kept ones
   R.setPremiumLive(true);
   try {
     assert.equal(R.premiumVisible() && A.isPremium(), true, 'a member who sees Premium');
-    assert.equal(U.noteUnlocks('u1', at(25)), false, 'the first look only takes note');
+    assert.equal(U.noteUnlocks('u1', at(50)), false, 'the first look only takes note');
     assert.equal(U.renderUnlocked('win', false), '');
-    assert.equal(U.noteUnlocks('u1', at(26)), false, 'nothing new');
-    assert.equal(U.noteUnlocks('u1', at(50)), true);
+    assert.equal(U.noteUnlocks('u1', at(51)), false, 'nothing new');
+    assert.equal(U.noteUnlocks('u1', at(100)), true);
     const h = U.renderUnlocked('win', false);
-    for (const t of ['Top hat', 'Win 50 matches', 'Glasses', 'Finish 100 matches', 'New outfits', 'Wear them']) assert.ok(h.includes(t), t);
-    assert.ok(!h.includes('Scarf'), 'earned before: never announced');
+    for (const t of ['Wizard hat', 'Win 100 matches', 'Sneakers', 'Finish 200 matches', 'New outfits', 'Wear them']) assert.ok(h.includes(t), t);
+    assert.ok(!h.includes('Glasses'), 'earned before: never announced');
     assert.equal(U.renderUnlocked('win', true), '', 'never over another card');
     assert.equal(U.renderUnlocked('board', false), '', 'never in a match');
     assert.ok(U.renderUnlocked('menu', false), 'left for the menu first: there');
     U.unlockDone(false);
     assert.equal(U.renderUnlocked('win', false), '', 'once');
-    assert.equal(U.noteUnlocks('u1', at(50)), false);
+    assert.equal(U.noteUnlocks('u1', at(100)), false);
     U._unlockReset();
-    assert.equal(U.noteUnlocks('u1', at(50)), false, 'nor after a reload');
-    NG.setGearKeep({ sneakers: true });
-    assert.equal(U.noteUnlocks('u1', at(75)), true);
+    assert.equal(U.noteUnlocks('u1', at(100)), false, 'nor after a reload');
+    NG.setGearKeep({ chain: true });
+    assert.equal(U.noteUnlocks('u1', at(200)), false, 'kept for good: theirs already');
+    const plus = (n, u) => ({ ...at(n), user: { ...rec(n), ...u } }), v1 = { voted: { '2026-W52': true } }, v2 = { voted: { '2026-W51': true, '2026-W52': true } };
+    assert.equal(U.noteUnlocks('u1', plus(200, v1)), true);
     const one = U.renderUnlocked('win', false);
-    assert.ok(one.includes('High-tops') && one.includes('Wear it') && one.includes('New outfit<'), one);
+    assert.ok(one.includes('Bow tie') && one.includes('Wear it') && one.includes('New outfit<'), one);
     U.unlockDone(false);
     acct.premium = null;
-    assert.equal(U.noteUnlocks('u1', at(100)), false, 'no Premium: taken note of alone');
+    assert.equal(U.noteUnlocks('u1', plus(200, v2)), false, 'no Premium: taken note of alone');
     acct.premium = { on: true, via: 'early' };
-    assert.equal(U.noteUnlocks('u1', at(100)), false);
+    assert.equal(U.noteUnlocks('u1', plus(200, v2)), false);
     assert.equal(U.noteUnlocks('u2', at(400)), false, 'another account starts its own');
   } finally { Object.assign(acct, { user: was.user, profile: was.profile, premium: was.premium }); NG.setGearKeep(null); U._unlockReset(); }
 });

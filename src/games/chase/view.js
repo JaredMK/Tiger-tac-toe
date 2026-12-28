@@ -8,7 +8,7 @@
 // A move plays from its flash alone (`flash.chs`, rules.js CHT, on the game as --go, --land, --run, --hops): a draw
 // flies the two cards from the deck (ui/cardfly.js); a play lifts the card, hops its runner a space at a time, then the
 // end: a star burst and the loser knocked off the track, or a cage dropped on the loser.
-import { CHASE_CARDS, CHASE_DRAW, CHT, chaseCfg, chaseDeck, chaseLeft, chaseGap, chaseLand, chaseMove, chaseNext, chaseSay, other } from './rules.js';
+import { CHASE_CARDS, CHASE_DRAW, CHT, chaseCfg, chaseGap, chaseKeep, chaseLand, chaseMove, chaseNext, chaseSay, chaseShown, other } from './rules.js';
 import { N, NT, isYou, mv } from '../../ui/app.js';
 import { cfAnchor, cfFrom } from '../../ui/cardfly.js';
 import { arcTally, lateAt } from '../../ui/progress.js';
@@ -75,22 +75,26 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     const g = chaseGap(mini, p, n); return [g, play ? (play.by === p ? play.gap : n - play.gap) : g];
   };
   const tally = p => { const [g, was] = go(p); return arcTally(p, { view, turn: by }, `<span class="chsgo">${was !== g ? `<b class="cnt" data-from="${was}" data-delay="${CHT.go}" data-ms="${Math.max(1, Math.abs(play.v)) * CHT.hop}">${g}</b>` : `<b>${g}</b>`} to go</span>`); };
-  const offer = play ? play.offer : mini.offer, pick = !play && mini.offer && !view;
+  const keep = chaseKeep(mini, c), wait = !play && !mini.offer && keep != null && !(l && l.end);   // a card handed on, waiting for whoever plays here next
+  const offer = play ? play.offer : mini.offer || (wait ? [keep] : null), pick = !play && mini.offer && !view;
+  const passed = i => (play ? c.pass && play.m !== i : keep != null && i === 0);   // the card handed on: the one not played, then the first of the next pair
   const cnt = k => (play && play.k === k ? play.i : Math.min(2, mini.n[by][k])), gap = chaseGap(mini, by, n);
   const marks = pick ? mini.offer.map(k => ({ k, ...chaseMove(c, gap, mini.n[by][k], k) })).filter(x => x.end !== 'trap').map(x => ({ k: x.k, at: ((mini.pos[by] + x.v) % n + n) % n })) : [];
   const card = (k, i) => {
     const q = CHASE_CARDS[k], at = cnt(k), x = chaseNext(c, at, k), mine = play ? play.m === i : false;
     const vals = [0, 1, 2].map(j => `<i class="${(j === at ? 'now' : j < at ? 'used' : '') + (chaseNext(c, j, k).win ? ' w' : '')}"><small>${TIMES[j]}</small><b>${say(chaseNext(c, j, k))}</b></i>`).join('');   // each number under the play it belongs to (Jared, 25 December 2026); the ones already used struck out
-    const fly = s && s.draw ? cfFrom('chsdeck', i * CHT.deal, { wait: true, d: CHT.fly }) : '';
-    return `<button class="chscard k${k}${play ? (mine ? ' pick' : ' chsoff') : ''}" data-act="move" ${mv(i)}${locked || view || !pick ? ' disabled' : ''}${fly} aria-label="${q.name}: ${aria(x)} now. 1st, 2nd and 3rd time: ${[0, 1, 2].map(j => aria(chaseNext(c, j, k))).join(', ')}"><span class="chscn">${pic(k)}<b>${q.name}</b></span><span class="chsvals">${vals}</span></button>`;
+    const fly = s && s.draw && !(s.kept && i === 0) ? cfFrom('chsdeck', s.kept ? 0 : i * CHT.deal, { wait: true, d: CHT.fly }) : '';
+    const tag = passed(i) ? `<em class="chstag">${play ? 'Passed on' : 'Passed'}</em>` : '';
+    return `<button class="chscard k${k}${play ? (mine ? ' pick' : c.pass ? ' chson' : ' chsoff') : ''}${passed(i) ? ' chspassed' : ''}" data-act="move" ${mv(i)}${locked || view || !pick ? ' disabled' : ''}${fly} aria-label="${passed(i) ? 'Passed card. ' : ''}${q.name}: ${aria(x)} now. 1st, 2nd and 3rd time: ${[0, 1, 2].map(j => aria(chaseNext(c, j, k))).join(', ')}"><span class="chscn">${pic(k)}<b>${q.name}</b></span><span class="chsvals">${vals}</span>${tag}</button>`;
   };
-  const hand = offer ? offer.map(card).join('')
+  const hand = wait ? `${card(keep, 0)}<i class="chsslot"></i>${view ? '' : `<button class="primary chsdraw one" data-act="move" ${mv(CHASE_DRAW)}${locked ? ' disabled' : ''}>Draw 1</button>`}`
+    : offer ? offer.map(card).join('')
     : view ? '' : `<i class="chsslot"></i><i class="chsslot"></i><button class="primary chsdraw" data-act="move" ${mv(CHASE_DRAW)}${locked ? ' disabled' : ''}>Draw 2</button>`;
   const words = !l ? '' : l.end === 'catch' ? 'Caught!' : l.end === 'trap' ? 'Trapped!' : l.end === 'backed' ? 'Backed right into them!' : l.k != null && CHASE_CARDS[l.k].id === 'trap' && c.trapWins ? `Trap ${Math.min(3, l.i + 1)} of 3 set${l.v ? ` · ${num(l.v)}` : ''}` : l.v ? `${num(l.v)}` : 'Stays put';
   const cls = 'chsline' + (l && l.end ? ' chsend' : '');
   const shuf = !play && mini.last && mini.last.draw && mini.last.shuffle && mini.offer;   // (the draw that found the deck spent: every card shuffled together again)
   const line = play ? `<p ${lateAt(cls, chaseSay(play))} role="status">${words}</p>` : `<p class="${cls}">${shuf ? 'Deck shuffled' : pick ? '' : words}</p>`;
-  const left = chaseLeft(chaseDeck(mini, c)) - (offer && !play ? 2 : play ? 1 : 0);   // the cards in the deck as the screen stands: a pair out of it, or the card just played gone
+  const left = chaseShown(mini, c) - (play && !c.pass ? 1 : 0);   // the cards in the deck as the screen stands: the ones turned up are out of it
   const vars = play ? `--go:${CHT.go}ms;--land:${chaseLand(play)}ms;--run:${Math.max(1, Math.abs(play.v)) * CHT.hop}ms;--hop:${CHT.hop}ms;--hops:${Math.max(1, Math.abs(play.v))};--stay:${CHT.stay}ms;--catch:${CHT.catch}ms;--trap:${CHT.trap}ms` : '';
   return `<div class="g-chs pc-${by}${play ? ' play' : ''}" style="${vars}"><div class="ctals">${tally('X')}${tally('O')}</div>` +
     `<div class="chsscene">${book(mini, c, 'X', s)}<div class="chsmid">${track(mini, c, play, marks, !play && !view && !locked && !(l && l.end) && (!mySide() || turn === mySide()) ? turn : null)}<span class="chsdeck"${cfAnchor('chsdeck')} aria-label="${Math.max(0, left)} cards left in the deck"><i></i><i></i><b>${Math.max(0, left)}</b></span></div>${book(mini, c, 'O', s)}</div>${line}<div class="chshand">${hand}</div></div>`;
@@ -106,7 +110,7 @@ export function miniature(mini) {
 }
 export function moveText(f, who) {
   const l = f.chs; if (!l || l.none) return `${who} ran out of time`;
-  if (l.draw) return `${who} drew two cards`;
+  if (l.draw) return l.kept ? `${who} drew a card` : `${who} drew two cards`;
   const q = CHASE_CARDS[l.k].name;
   return l.end === 'catch' ? `${who} played ${q}: caught!` : l.end === 'trap' ? `${who} played ${q}: trapped!` : l.end === 'backed' ? `${who} played ${q} and backed into the other player` : `${who} played ${q}: ${num(l.v)}`;
 }
@@ -114,7 +118,7 @@ export function moveText(f, who) {
 // catch, the cage's clang, or a stumble.
 export function sounds(f, add) {
   const l = f.chs; if (!l || l.none) return;
-  if (l.draw) { add('cardSlide', 0); add('cardSlide', CHT.deal); return; }
+  if (l.draw) { add('cardSlide', 0); if (!l.kept) add('cardSlide', CHT.deal); return; }
   add('chsPlay', 0);
   const v = Math.abs(l.v);
   for (let i = 0; i < v; i++) add('chsStep', CHT.go + (i + 0.55) * CHT.hop, l.v > 0 ? 1 + i * 0.05 : 0.9 - i * 0.06);

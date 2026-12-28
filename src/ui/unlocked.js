@@ -13,7 +13,7 @@ import { DEMO } from './demo.js';
 import { GEAR_ITEMS, gearOf } from './gear.js';
 import { GEAR_CHALLENGES, challengeCount, challengeText } from './gearlocks.js';
 
-const KNOWN_KEY = KEY + '.unlocked';
+const KNOWN_KEY = KEY + '.unlocked2';                    // (2: the challenges of 28 December 2026)
 let known = null;                                    // { uid, ids }: as stored (this visit's memory, for a device with no storage)
 let fresh = [];                                      // the pieces to announce
 let preview = false;                                 // staging's ?unlock= link: the card shown on demand, whoever is looking

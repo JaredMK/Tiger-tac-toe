@@ -9,6 +9,10 @@
 // Landing on or passing the other player catches them and takes the square; backing into them hands it over (note
 // 'backed', `winner`); the Trap's 3rd play takes it wherever they stand (note 'trap'). Both players see everything: the
 // pair, and what each has played (`n`). A turn out of time with a pair drawn puts both cards back ('auto').
+// Pass the card (28 December 2026, Jared, v 3, `pass` on by default: "like rummy where the card you don't pick the other
+// player gets and they also draw a card"): the card NOT played is not put back: it is handed on (`keep`, public) to
+// whoever plays here next, who draws ONE card to go with it and plays one of the two, handing the other on in turn. The
+// square's first draw is still two cards. The deck never holds the card handed on. `pass` off: the rule as it was.
 // The cards are cards.js's table; every value, the deck's odds and the track are settings (meta.js TUNE).
 import { needRng } from '../../core/random.js';
 import { tune, tuneLive } from '../../core/tune.js';
@@ -28,7 +32,7 @@ export function cfgOf(t) {
   return {
     n, vals: CHASE_CARDS.map(c => c.vals.map((v, i) => int(t[c.id + (i + 1)], -9, 12, v))),
     odds: odds.filter(Boolean).length >= 2 ? odds : CHASE_CARDS.map(c => c.odds),   // (a deck of fewer than two kinds could not make a pair)
-    trapWins: t.trapWins !== 'off', twins: t.twins === 'on',
+    trapWins: t.trapWins !== 'off', twins: t.twins === 'on', pass: t.pass !== 'off',
   };
 }
 export const chaseCfg = mini => cfgOf(tune(mini));
@@ -66,15 +70,35 @@ export function chasePairs(c) {
   for (let i = 0; i < 5; i++) for (let j = c.twins ? i : i + 1; j < 5; j++) { const p = c.odds[i] * c.odds[j] * (i === j ? 1 : 2); if (p) { out.push([i, j, p]); z += p; } }
   return out.map(([i, j, p]) => [i, j, p / z]);
 }
+// The card handed on to whoever plays here next (null: none, so the next draw is two cards).
+export const chaseKeep = (mini, c = chaseCfg(mini)) => (c.pass && Number.isInteger(mini.keep) && mini.keep >= 0 && mini.keep < 5 ? mini.keep : null);
+// The one card drawn to go with the card handed on: { deck, draws: [kind, chance], shuffle }: another kind than `keep`
+// unless `twins`; a deck with none to give is every card shuffled together again (but the one handed on).
+export function chaseDraws(c, d, keep) {
+  const of = dk => { const ok = dk.map((v, i) => (v > 0 && (c.twins || i !== keep) ? v : 0)), T = chaseLeft(ok); return T ? ok.map((v, i) => [i, v / T]).filter(q => q[1]) : null; };
+  const now = of(d); if (now) return { deck: d, draws: now, shuffle: false };
+  const full = c.odds.map((v, i) => (i === keep ? Math.max(0, v - 1) : v));
+  return { deck: full, draws: of(full) || [[keep, 1]], shuffle: true };
+}
+// The cards in the deck as the screen should count them: the ones turned up and not yet played are out of it.
+export function chaseShown(mini, c = chaseCfg(mini)) { const n = chaseLeft(chaseDeck(mini, c)); return Math.max(0, n - (drawn(mini) ? (chaseKeep(mini, c) != null ? 1 : 2) : 0)); }
 export function create(type) {
   const c = cfgOf(tuneLive(type));
-  return { type, v: 2, pos: { X: 0, O: c.n / 2 }, n: { X: [0, 0, 0, 0, 0], O: [0, 0, 0, 0, 0] }, deck: c.odds.slice(), offer: null, last: null };
+  return { type, v: 3, pos: { X: 0, O: c.n / 2 }, n: { X: [0, 0, 0, 0, 0], O: [0, 0, 0, 0, 0] }, deck: c.odds.slice(), offer: null, keep: null, last: null };
 }
 const drawn = mini => Array.isArray(mini.offer) && mini.offer.length === 2;
 export function apply(mini, p, m, rng) {
   const c = chaseCfg(mini);
   if (m === CHASE_DRAW) {
     if (drawn(mini)) return { ok: false, reason: 'drawn' };
+    const keep = chaseKeep(mini, c);
+    if (keep != null) {   // the card handed on, and one drawn to go with it
+      const from = chaseDraws(c, chaseDeck(mini, c), keep), r = needRng(rng); let x = r(), at = from.draws[from.draws.length - 1];
+      for (const q of from.draws) if ((x -= q[1]) < 0) { at = q; break; }
+      mini.deck = from.deck.slice(); mini.offer = [keep, at[0]];
+      mini.last = { by: p, draw: true, kept: true, offer: mini.offer.slice(), shuffle: from.shuffle };
+      return { ok: true, outcome: 'continue', note: 'draw', again: true };
+    }
     const from = chaseDrawFrom(c, chaseDeck(mini, c)), pairs = from.pairs, r = needRng(rng); let x = r(), at = pairs[pairs.length - 1];
     for (const q of pairs) if ((x -= q[2]) < 0) { at = q; break; }
     mini.deck = from.deck.slice();
@@ -82,7 +106,7 @@ export function apply(mini, p, m, rng) {
     mini.last = { by: p, draw: true, offer: mini.offer.slice(), shuffle: from.shuffle };
     return { ok: true, outcome: 'continue', note: 'draw', again: true };
   }
-  if (m === 'auto') {   // out of time with a pair drawn: both go back
+  if (m === 'auto') {   // out of time with a pair drawn: both go back (a card handed on waits for the next player)
     if (!drawn(mini)) return { ok: false, reason: 'bad' };
     mini.last = { by: p, none: true }; mini.offer = null;
     return { ok: true, outcome: 'continue', note: 'none' };
@@ -92,14 +116,16 @@ export function apply(mini, p, m, rng) {
   const offer = mini.offer.slice(), k = offer[m], gap = chaseGap(mini, p, c.n), x = chaseMove(c, gap, mini.n[p][k], k), from = mini.pos[p];
   mini.pos[p] = ((from + x.v) % c.n + c.n) % c.n;
   mini.n[p][k]++;
-  mini.deck = chaseDeck(mini, c).map((v, i) => (i === k ? Math.max(0, v - 1) : v));   // the card played is used up; the other is back in the deck
-  mini.offer = null;
+  const keep = chaseKeep(mini, c), j = offer[1 - m], out = !c.pass ? [k] : keep != null ? [offer[1]] : [k, j];   // the cards that leave the deck: the one played; handing on, every card turned up from it
+  const deck = chaseDeck(mini, c).slice(); for (const i of out) deck[i] = Math.max(0, deck[i] - 1);
+  mini.deck = deck; mini.offer = null; mini.keep = c.pass ? j : null;
   mini.last = { by: p, m, k, offer, i: x.i, v: x.v, from, gap, end: x.end || '' };
+  if (c.pass) mini.last.pass = j;
   if (x.end === 'backed') return { ok: true, outcome: 'win', note: 'backed', winner: other(p) };
   if (x.end) return { ok: true, outcome: 'win', note: x.end };
   return { ok: true, outcome: 'continue', note: 'ran' };
 }
-export const stale = mini => mini.v !== 2;   // (a square from before the one deck: dealt again as the record is read)
+export const stale = mini => mini.v !== 3;   // (a square from before the card handed on: dealt again as the record is read)
 export function timeoutClose(mini, p) { return drawn(mini) ? 'auto' : null; }
 export function publicView(mini) { return JSON.parse(JSON.stringify(mini)); }   // (nothing hidden: a pair is drawn at its own move)
 export function randomMove(mini, p, rng, from) { return drawn(mini) ? from([0, 1]) : CHASE_DRAW; }
@@ -107,5 +133,5 @@ export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.chs = mini.l
 // When the runner has stopped, and when the whole move has played.
 export const chaseLand = l => CHT.go + (l.end === 'trap' ? 0 : l.v ? Math.abs(l.v) * CHT.hop : CHT.stay);
 export const chaseSay = l => chaseLand(l) + (l.end === 'trap' ? 420 : 0);
-export function chaseMs(l) { return !l || l.none ? 0 : l.draw ? CHT.deal + CHT.fly : chaseLand(l) + (l.end === 'trap' ? CHT.trap : l.end ? CHT.catch : 0); }
+export function chaseMs(l) { return !l || l.none ? 0 : l.draw ? (l.kept ? 0 : CHT.deal) + CHT.fly : chaseLand(l) + (l.end === 'trap' ? CHT.trap : l.end ? CHT.catch : 0); }
 export function flashMs(f) { return chaseMs(f.chs) + (f.chs && f.chs.draw ? CHT.drawHold : CHT.hold); }

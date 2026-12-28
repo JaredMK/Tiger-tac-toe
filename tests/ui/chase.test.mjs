@@ -61,3 +61,14 @@ test('chase view: on your turn your runner bounces; the sides say You and Them, 
   state.flash = null; h = renderMini(state.squares[4]); assert.equal((h.match(/chsrow k\d last/g) || []).length, 1);
   match(); state.cpu = null; state.turn = 'O'; h = renderMini(state.squares[4]); assert.match(h, /class="chsrun c-O idle"/); assert.doesNotMatch(h, /<b>You<\/b>|mine|theirs/);   // two on one phone: whoever is on the move
 });
+
+test('chase view: the card not played is passed on: it waits with Draw 1, then leads the next pair, tagged', () => {
+  match({ offer: [3, 0] }); let f = go(0), h = renderMini(state.squares[4]);
+  let cards = h.match(/<button class="chscard[\s\S]*?<\/button>/g); assert.equal(cards.length, 2); assert.match(cards[0], /pick/); assert.match(cards[1], /chson chspassed[\s\S]*Passed on/); assert.doesNotMatch(h, /chsoff/);
+  assert.equal(state.squares[4].mini.keep, 0); assert.match(h, /aria-label="18 cards left in the deck"/);
+  state.flash = null; state.done = null; state.turn = 'X'; h = renderMini(state.squares[4]);   // whoever plays here next: the card waits, one to draw
+  cards = h.match(/<button class="chscard[\s\S]*?<\/button>/g); assert.equal(cards.length, 1); assert.match(cards[0], /chspassed[^>]* disabled[\s\S]*Warm-up[\s\S]*>Passed</); assert.match(h, /chsdraw one[^>]*>Draw 1</); assert.equal((h.match(/class="chsslot"/g) || []).length, 1);
+  f = go('draw'); assert.deepEqual(heard(f).map(x => x[0]), ['cardSlide']); assert.equal(R.flashMs(f), R.CHT.fly + R.CHT.drawHold); assert.match(V.moveText(f, 'Xena'), /drew a card/);
+  state.flash = null; h = renderMini(state.squares[4]); cards = h.match(/<button class="chscard[\s\S]*?<\/button>/g); assert.equal(cards.length, 2); assert.match(cards[0], /chspassed/); assert.doesNotMatch(cards[1], /chspassed/); assert.ok(cards.every(c => !/ disabled/.test(c))); assert.match(h, /aria-label="17 cards left in the deck"/);
+  E.setTune('chase', { pass: 'off' }); try { match({ offer: [3, 0] }); go(0); h = renderMini(state.squares[4]); assert.match(h, /chsoff/); assert.doesNotMatch(h, /chstag/); state.flash = null; state.done = null; assert.match(renderMini(state.squares[4]), />Draw 2</); } finally { E.setTune('chase', null); }
+});

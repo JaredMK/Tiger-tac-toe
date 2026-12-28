@@ -21,7 +21,7 @@ export const CLIP_TEXT = {
   c4: ['Tap a column to drop your piece in.', 'Get four in a row in any direction.'],
   candy: ['Tap Spin. You jump to the next space of that color.', 'Reach the finish first to win.'],
   castle: ['Drag back anywhere to aim your catapult. Further is stronger.', 'Let go to fling a boulder at the other castle.', 'Smash the crystal inside to win.'],
-  chase: ['Tap Draw, then pick one of the two cards to move.', 'Each card changes every time you play it.', 'Catch the other player from behind to win.'],
+  chase: ['Tap Draw, then pick one of the two cards to move.', 'The card you don\'t play is passed to the other player.', 'Each card changes every time you play it.', 'Catch the other player from behind to win.'],
   chopper: ['Hold to rise. Let go to sink.', 'A crash ends your run. The distance still counts.', 'Next turn you keep going from there. Reach the end first to win.'],
   claw: ['The claw swings by itself.', 'Tap Drop when it\'s over a prize.', 'It can slip on the way back.', 'Win enough prizes first to win.'],
   coinrace: ['Tap Flip to toss all your coins.', 'Coins that land right side up stay.', 'Get every coin right side up first.'],
