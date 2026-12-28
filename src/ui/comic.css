@@ -1735,7 +1735,6 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .gcard .glbar { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 6px; box-sizing: border-box; border: 1.5px solid var(--ink); background: #fff; overflow: hidden; }
 .prof-scr .gcard .glbar u { display: block; height: 100%; background: var(--felt-teal, #38b6c8); }
 .prof-scr .glhow { min-height: 42px; margin: 2px 0 0; display: grid; align-content: center; text-align: center; font: 700 16px/1.25 'Comic Neue', sans-serif; color: var(--ink); }
-.prof-scr .glhow b { font: 400 18px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
 .prof-scr .gearhint { margin: 18px auto 0; max-width: 320px; text-align: center; }
 @media (max-width: 359px) { .prof-scr .grows { padding: 0 2px; } .prof-scr .grow { gap: 10px 7px; } .prof-scr .gtabs { gap: 4px; } .prof-scr .gtab b { font-size: 14px; letter-spacing: 0; } }
 

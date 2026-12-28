@@ -275,7 +275,8 @@
             "outfit-challenges-all",
             "outfit-unlocked-card",
             "outfit-shades-swap",
-            "outfit-challenges-varied"
+            "outfit-challenges-varied",
+            "outfit-look-less-text"
           ]
         },
         {
@@ -4794,6 +4795,15 @@
             "Tap a locked piece: it says the challenge and how far along you are, and doesn't go on.",
             "Take off a piece you were wearing when this arrived, then put it back on: it still goes on.",
             "Admin page, Premium, Outfit challenges: all 49 challenges in one list."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "outfit-look-less-text",
+          "title": "Your look: no hint, no piece name under the outfits",
+          "steps": [
+            "Open Your look: nothing is written under the outfits.",
+            "Tap a locked piece: only its challenge and how far along you are shows, without the piece's name."
           ],
           "who": "you"
         },

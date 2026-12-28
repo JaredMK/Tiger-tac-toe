@@ -91,7 +91,7 @@ test('Your look: a locked piece shows a padlock, a tap says what unlocks it and 
   assert.match(h, /<p class="glhow" role="status"><\/p>/, 'no words until one is tapped');
   assert.equal(P.gearLocked('wizard'), true);
   h = P.renderProfGear();
-  assert.match(h, /Win 100 matches \(3 of 100\)/);
+  assert.match(h, /<p class="glhow" role="status"><span>Win 100 matches \(3 of 100\)<\/span><\/p>/, 'the challenge alone, no name');
   assert.equal(NG.gearMine.look, null);
   assert.equal(P.gearLocked('fedora'), false);
   assert.doesNotMatch(P.renderProfGear(), /3 of 100\)/, 'another tap: the words go');

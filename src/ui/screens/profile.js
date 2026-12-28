@@ -148,7 +148,7 @@ export function renderProfGear() {
   const row = `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('<path class="gno" d="M24 76 L76 24"/>')}</button>${gearIds(s).map(card).join('')}</div>`;
   // A box under the cards (always the same height) for how the locked one tapped is unlocked; empty until then.
   const ask = prem && gearAsk && GEAR_ITEMS[gearAsk].spot === s ? lockFor(gearAsk, look, p) : null;
-  const how = !prem ? '' : `<p class="glhow" role="status">${ask ? `<b>${GEAR_ITEMS[gearAsk].name}</b><span>${ask.text}${ask.n === null || ask.goal === 1 ? '' : ` (${ask.n} of ${ask.goal})`}</span>` : ''}</p>`;
+  const how = !prem ? '' : `<p class="glhow" role="status">${ask ? `<span>${ask.text}${ask.n === null || ask.goal === 1 ? '' : ` (${ask.n} of ${ask.goal})`}</span>` : ''}</p>`;
   return page(toHub(p), 'Your look', '',
     `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="grows">${tabs}${row}${how}</div>${prem ? '' : `<button class="btn go gearhint gearprem" data-act="prem-open">${salesOpen() ? 'Go premium' : 'About Premium'}</button>`}`, 'profgear');
 }
