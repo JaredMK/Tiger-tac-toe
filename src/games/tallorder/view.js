@@ -258,6 +258,8 @@ export function miniature(mini, final) {
   const { show, base, lo, hi } = v, w = Math.max(v.w, 32 * (show.reduce((t, f) => t + (f[2] === 'N' ? 2.4 : 7), 0) + 6) / 54), h = w * 54 / 32, x0 = (lo + hi) / 2 - w / 2;
   let y = 55, art = `<svg class="tto" viewBox="${x0.toFixed(1)} ${(59 - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}">${base ? `<path class="ttog" d="M${(x0 + 1).toFixed(1)} 57h${(w - 2).toFixed(1)}"/><rect class="ttof N" x="${bx}" y="55" width="${bw}" height="3" rx=".8"/>` : ''}`;
   show.forEach(f => { const fh = f[2] === 'N' ? 2.4 : 7, fw = Math.max(1.5, f[1]); y -= fh; art += `<rect class="ttof ${f[2]}" x="${f[0].toFixed(1)}" y="${y.toFixed(1)}" width="${fw.toFixed(1)}" height="${fh}" rx=".6"/>`; });
+  // (nothing built yet: the crane's rail with the first block hanging over the deck, so a fresh square is a picture too)
+  if (!fl.length) { const top = 59 - h + 3, bw0 = Math.min(c.width, w - 8), by = top + (55 - top) * 0.42; art += `<path class="ttog" d="M${(x0 + 1).toFixed(1)} ${top.toFixed(1)}h${(w - 2).toFixed(1)}"/><path class="ttoc" d="M50 ${top.toFixed(1)}V${by.toFixed(1)}"/><rect class="ttof N ttoh" x="${(50 - bw0 / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw0.toFixed(1)}" height="7" rx=".6"/>`; }
   art += '</svg>';
   const n = { X: Math.min(c.goal, X), O: Math.min(c.goal, O) };
   const rows = ['X', 'O'].map(p => `<div class="tr nbar ${p}"><b class="${p}">${p}</b><i class="nb" style="--w:${(100 * n[p] / Math.max(1, c.goal)).toFixed(1)}%"></i><span class="ttn">${n[p]}</span></div>`).join('');

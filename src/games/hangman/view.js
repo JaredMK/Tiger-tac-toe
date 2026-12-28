@@ -34,10 +34,11 @@ export const HANG_PARTS = PARTS.length;
 const ORDER = PARTS.map((p, i) => i).sort((a, b) => PARTS[a].z - PARTS[b].z || a - b);
 const FIELD = S('gr', 'M5 125c12-3 22-3 34-1s27 3 41 0 22-2 35 0') + S('gs', 'M12 124l-3-7M16 124v-9M20 124l3-7M97 123l-3-7M101 123l1-9M106 123l3-7');
 // n: the wrong letters so far; fresh: the last of them was just played (its part draws itself, timed from the move).
-export const scarecrow = (n, fresh) => `<svg class="hsc" viewBox="0 0 120 130" role="img" aria-label="${n} wrong letter${n === 1 ? '' : 's'}">${FIELD}${ORDER.filter(i => i < n).map(i =>
+export const scarecrow = (n, fresh, ghost) => `<svg class="hsc" viewBox="0 0 120 130" role="img" aria-label="${n} wrong letter${n === 1 ? '' : 's'}">${FIELD}${ghost ? `<g class="hgh" aria-hidden="true">${ORDER.filter(i => i >= n).map(i => `<g class="hp">${PARTS[i].g}</g>`).join('')}</g>` : ''}${ORDER.filter(i => i < n).map(i =>
   `<g class="hp${fresh && i === n - 1 ? (PARTS[i].fly ? ' fly' : ' new') : ''}">${PARTS[i].g}</g>`).join('')}</svg>`;
 const patOf = (mini, p) => { const part = hangPart(mini, p); return part && Array.isArray(part.pattern) ? part.pattern : blankPart(mini).pattern; };
 // The miniature: the word's blanks with the letters found so far, and under it the scarecrow as far as it is drawn
+// (the parts still to come faint behind it, so a fresh square is a picture too)
 // beside the last five wrong letters crossed out (all of them in the label), each letter as large as the board's other text. A race: each player's word as
 // blanks, the ones they have revealed filled in their color (letters against length), side by side.
 const TICK = '<svg class="hgk" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.4l2 2L8 2.8"/></svg>';
@@ -52,7 +53,7 @@ export function miniature(mini, final) {
   const letters = mini.letters;
   const got = new Set(letters.filter(x => x.hit).map(x => x.l));
   const wrong = letters.filter(x => !x.hit).map(x => x.l);
-  return `<div class="thg"><div class="hw" style="--n:${mini.word.length}">${mini.word.split('').map(ch => `<i class="${got.has(ch) ? 'on' : ''}">${got.has(ch) ? esc(ch) : ''}</i>`).join('')}</div><div class="thb">${scarecrow(wrong.length, false)}${wrong.length ? `<div class="hmx" aria-label="Wrong letters: ${esc(wrong.join(', '))}">${wrong.slice(-5).map(l => `<i>${esc(l)}</i>`).join('')}</div>` : ''}</div></div>`;
+  return `<div class="thg"><div class="hw" style="--n:${mini.word.length}">${mini.word.split('').map(ch => `<i class="${got.has(ch) ? 'on' : ''}">${got.has(ch) ? esc(ch) : ''}</i>`).join('')}</div><div class="thb">${scarecrow(wrong.length, false, true)}${wrong.length ? `<div class="hmx" aria-label="Wrong letters: ${esc(wrong.join(', '))}">${wrong.slice(-5).map(l => `<i>${esc(l)}</i>`).join('')}</div>` : ''}</div></div>`;
 }
 // A word's tiles: each letter shown where `shown(ch, i)` says (its own pattern, or the word in a finished square), the
 // letter just played turning in; `muted(i)`: a letter shown only because the square is over (never found).

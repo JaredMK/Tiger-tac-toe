@@ -10,8 +10,8 @@ const path = require('path'), fs = require('fs'), http = require('http');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, '_shots', 'minifit');
 const SIZES = (process.argv[2] || '360x640,375x667,430x932').split(',').map(v => v.split('x').map(Number));
 const ONLY = process.argv[3] && process.argv[3] !== 'shots' ? process.argv[3].split(',') : null, SHOTS = process.argv.includes('shots');
-const MOVES = [3, 9];                                              // mid-game: a few moves in, then more
-const ROTS = [0, 1, 2];                                            // each game in three spaces, one in every row and every column (the room differs by place: a column's width, a row's height, the board's edge)
+const MOVES = process.env.MINIFIT_MOVES ? process.env.MINIFIT_MOVES.split(',').map(Number) : [3, 9];                                              // mid-game: a few moves in, then more
+const ROTS = process.env.MINIFIT_ROTS ? process.env.MINIFIT_ROTS.split(',').map(Number) : [0, 1, 2];                                            // each game in three spaces, one in every row and every column (the room differs by place: a column's width, a row's height, the board's edge)
 // The game in space s on turn k: the space's row and column each moved back k (a diagonal of the board, so every game
 // meets every row and every column), and a batch of fewer than nine games repeated to fill the board.
 const gameAt = (batch, s, k) => batch[(3 * ((Math.floor(s / 3) - k + 3) % 3) + ((s % 3) - k + 3) % 3) % batch.length];
@@ -87,7 +87,7 @@ const srv = http.createServer((req, res) => { let p = decodeURIComponent(new URL
       });
       let any = false;
       res.forEach(r => { const t = gameAt(batch, r.i, rot); if (r.probs.length) { any = true; if (!bad.has(t)) bad.set(t, []); bad.get(t).push(`space ${r.i}, ${moves} moves: ${r.probs.join(' | ')}`); } });
-      if (SHOTS || any) await p.screenshot({ path: path.join(OUT, `board-${W}-r${rot}-${moves}-${k / 9}.png`) });
+      if (SHOTS || any) { const bb = process.env.MINIFIT_CROP ? await p.evaluate(() => { const r = document.querySelector('.board').getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 4), width: innerWidth, height: r.height + 8 }; }) : null; await p.screenshot(Object.assign({ path: path.join(OUT, `board-${W}-r${rot}-${moves}-${k / 9}.png`) }, bb ? { clip: bb } : {})); }
     }
     const scroll = await p.evaluate(() => document.scrollingElement.scrollHeight > innerHeight + 1 || document.scrollingElement.scrollWidth > innerWidth + 1);
     console.log(`viewport ${W}x${H}: ${types.length} games, ${bad.size} with a miniature out of its space or over its title${scroll ? ', the page scrolls' : ''}`);

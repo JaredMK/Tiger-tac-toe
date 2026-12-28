@@ -256,6 +256,14 @@
           "covers": [
             "outfit-challenges-all"
           ]
+        },
+        {
+          "id": "your-board-previews",
+          "title": "Board previews",
+          "steps": "On the board, look at the previews of Higher/Lower and Hangman (in rotation), and as admin Number Shuffle, Mystery Face, Minus One, Balloon Launch, Block Drop, Tall Order and Poker Hands. Judge whether each reads as its game at a glance.",
+          "covers": [
+            "board-previews-pass"
+          ]
         }
       ]
     },
@@ -1686,6 +1694,17 @@
             "on": "2026-12-26",
             "how": "Screenshots of the board at 360x640, 390x844 and 430x932 with marks played, the miniature fit and text checks, and the game's own tests. Not checked on a real iPhone."
           }
+        },
+        {
+          "id": "board-previews-pass",
+          "title": "Clearer board previews for 11 games",
+          "steps": [
+            "Start matches until these land on the board (admin sees them all): Higher/Lower shows a ? on the stretch still open; Hangman shows a faint scarecrow from the start.",
+            "Number Shuffle (race) shows each player's mystery number as ? tiles over a range bar; Mystery Face shows the faces still standing, never only gray tiles.",
+            "Minus One's hands, Balloon Launch's pump and balloon, Block Drop's stacks and Home Run Heroes' ballpark are bigger; Tall Order starts with a block on the crane; Poker Hands starts with card backs.",
+            "Shark Snack's picture no longer touches its title on a small phone."
+          ],
+          "who": "you"
         }
       ]
     },
