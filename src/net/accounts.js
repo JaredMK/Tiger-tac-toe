@@ -6,6 +6,7 @@ import { PROVIDERS, appleRevoke, providerSignIn, providerSignOut } from './auth.
 import { NET_MS, call, configured, connectStep, fb, loadFirebase, setConnectWhy, warm } from './connect.js';
 import { enterMatched, holdResume, resumeAccount, search, startSearch, stopSearch } from './matchmaking.js';
 import { hostRoom } from './room.js';
+import { sendKept } from './sendmove.js';
 import { fetchReleases, fetchStagingMode } from './releases.js';
 import { clearStats, refreshStats } from './statscache.js';
 import { devAct, devError, flushGuest, flushLocal, guestSignedUp, pendingLocal, testerTag, track } from './tracking.js';
@@ -155,6 +156,7 @@ export function onAuthUser(u, again) {
   if (GATED && !again) gateUser(u);                   // staging: is this account on the allowlist?
   if (!u) { fb.authM.signInAnonymously(fb.auth).catch(() => {}); return; }   // logged out: a guest again, for friend games
   fb.uid = u.uid;
+  sendKept();                                                       // (a move the app was closed on before the server had it: net/sendmove.js)
   const uid = u.isAnonymous ? null : u.uid;
   if (!again && (acct.user ? acct.user.uid : null) === uid && (acct.ready || uid)) { if (u.isAnonymous && guestDaily.uid !== u.uid) { dailyReset(); guestDailySync(u); } return; }   // (a guest sign-in after a log-out: its own daily list)
   for (const off of acctUnsubs) off();

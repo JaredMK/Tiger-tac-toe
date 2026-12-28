@@ -20,7 +20,7 @@ import { SND, ownPress } from '../../audio/sound.js';
 import { dur } from '../../core/timer.js';
 import { attemptMove, setTapEl } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
-import { blocked, moveWait } from '../../net/room.js';
+import { blocked, cantMove, moveWait } from '../../net/room.js';
 import { N, REDUCED, app, isYou, state } from '../../ui/app.js';
 import { fxAttr } from '../../ui/fx.js';
 import { arcTally, gaugeBar } from '../../ui/progress.js';
@@ -113,13 +113,15 @@ function trySwap(m, a, b, o = 0) {                                 // o: how muc
 function send(s) {
   if (sent !== s) return;
   const sq = state.squares && state.squares[s.sq];
-  if (state.zoom !== s.sq || !sq || !sq.mini || sq.mini.b !== s.was || state.flash || blocked()) { sent = null; render(); return; }   // (the square left, or the turn gone, in the moment between)
+  if (state.zoom !== s.sq || !sq || !sq.mini || sq.mini.b !== s.was || state.flash || cantMove()) { sent = null; render(); return; }   // (the square left, or the turn gone, in the moment between)
   setTapEl(cell(s.a));                                             // (online: the press is on show already, nothing to redraw for it)
   attemptMove({ a: s.a, b: s.b });
   setTapEl(null);
   if (sent === s && !state.flash && !moveWait) refused();
-  else if (sent === s && state.online) setTimeout(() => { if (sent === s) refused(); }, GEMSV.wait);
+  else if (sent === s && state.online) unanswered(s);
 }
+// (as long as the move is still going out, net/sendmove.js, the gems stay where they were put)
+function unanswered(s) { setTimeout(() => { if (sent !== s) return; if (moveWait) unanswered(s); else refused(); }, GEMSV.wait); }
 // Online, the gems in place and no record yet: the line they make bursts here (its cells are in plain view).
 const popMs = () => dur(GEMS.pop, 'move', 'gems');
 const popCell = (s, i) => cell(i === s.a ? s.b : i === s.b ? s.a : i);   // (the swapped gems' own elements stand in each other's places)

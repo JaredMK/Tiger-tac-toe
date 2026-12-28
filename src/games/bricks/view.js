@@ -14,7 +14,7 @@ import { BRK, brkBroken, brkClampX, brkLog, brkMs, brkRaw, brkRecorder, brkResul
 import { SND, ownPress } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
-import { blocked, remoteTurn } from '../../net/room.js';
+import { blocked, cantMove, remoteTurn } from '../../net/room.js';
 import { N, REDUCED, app, state } from '../../ui/app.js';
 import { hash01 } from '../../ui/art.js';
 import { shownSq } from '../../ui/chaos.js';
@@ -128,7 +128,7 @@ export function brkFinish() {
   const m = brkMove(fd);
   live = { sq: fd.sq, p: fd.p, try: fd.try, view: brkDraftView(fd, performance.now()), at: performance.now() };
   const sq = state.squares && state.squares[fd.sq];
-  if (state.screen === 'mini' && state.zoom === fd.sq && sq && !sq.owner && state.turn === fd.p && !state.flash && !state.done && !blocked()) attemptMove(m);   // (else the turn moved on without it: nothing to send)
+  if (state.screen === 'mini' && state.zoom === fd.sq && sq && !sq.owner && state.turn === fd.p && !state.flash && !state.done && !cantMove()) attemptMove(m);   // (else the turn moved on without it: nothing to send)
   render();
 }
 // The count over the field: set as the go plays (here, or a replay's), with a small pop each time it rises (from the
