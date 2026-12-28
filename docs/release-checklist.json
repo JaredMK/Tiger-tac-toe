@@ -4989,6 +4989,21 @@
             "on": "2026-12-28",
             "how": "Automatic tests for the points, ties, the winning score and games already under way. Played in a phone-sized browser at three sizes. Not played on a real phone or online between two people."
           }
+        },
+        {
+          "id": "bullseye-three-tap-guide",
+          "title": "Bullseye shows you what each tap does",
+          "steps": [
+            "Open Bullseye on your turn. Under the board: 1 Across, 2 Up & down, 3 Accuracy, with the one you are on lit and a line saying what to do.",
+            "Tap through a throw. Each step gets a green check, and the last one says to tap while the circle is small.",
+            "The button says Stop line, Stop line, then Stop circle. It never says Throw! any more."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "A test plays the throw in a phone-sized browser at three sizes and with the accuracy circle off. Not tried on a real phone."
+          }
         }
       ]
     }

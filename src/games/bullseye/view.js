@@ -18,7 +18,7 @@ import { mixCol, runCanvas, runColors } from '../../ui/runner.js';
 // Bullseye (the dartboard on its wall, drawn on a canvas: rules.js bullsGeom, the wall face on, the floor under it,
 // the dart in the hand at this end, big and near; the aim is two taps again, November 2026): a vertical line sweeps
 // left and right across the wall, a tap stops it (the first), then a horizontal line sweeps up and down, a tap
-// stops it (the second, or the Stop / Throw! button under the wall); the dart flies to where they cross and lands
+// stops it (the second, or the button under the wall); the dart flies to where they cross and lands
 // there, exactly. The sweeps are the game's own timing, in real time from the square opening and from the first
 // tap (bullsWave: back and forth, a period each way, the thrower's own: it shortens with every scoring throw of
 // theirs, rules.js); a tap reads where the line is that instant, from the same clock the drawing uses. The throw
@@ -27,7 +27,7 @@ import { mixCol, runCanvas, runColors } from '../../ui/runner.js';
 // darkening as it nears; it sticks with a thunk and quivers, a ring bursting from where it hit (a bullseye: a gold
 // star burst, the bull flashing), and the thrower's points count on at that moment. Every dart thrown stays where
 // it landed, its flights in its player's color. Someone else's throw shows their two taps first (bullsPre: their
-// lines sweep from the edges and stop where they stopped, bullsAim, the button reading Stop then Throw!).
+// lines sweep from the edges and stop where they stopped, bullsAim, the button reading as theirs did).
 // Online, this phone's own dart leaves the hand at once and drifts out along its aim until the server's record
 // lands (where it lands is known: the lines' crossing; the points are the server's); the flight goes on from
 // there. The result's words go in the reserved line under the wall, never over it.
@@ -49,6 +49,15 @@ export function bullsPre(f) {
   if (!f || f.type !== 'bullseye' || !flashOf(f) || REDUCED) return 0;
   const other = f.timeout || (state.online ? f.by !== state.online.me : cpuPlays(f.by));
   return other ? bullsAim(f.bull).fly : 0;
+}
+// The guide under the wall on this phone's own turn: the throw's taps in order (the ones made ticked, the one to make
+// now lit), and what that tap does. Always the height of the line it takes the place of, so the wall never moves.
+function guide(step, circ) {
+  const steps = circ ? ['Across', 'Up & down', 'Accuracy'] : ['Across', 'Up & down'];
+  const say = step === 1 ? 'Tap to stop the line going across.'
+    : step === 2 ? (circ ? 'Now stop the line going up and down.' : 'Stop the line going up and down to throw.')
+    : step === 3 && circ ? 'Tap while the circle is small for better aim.' : '';
+  return `<div class="blguide"><ol>${steps.map((w, i) => `<li class="${i + 1 < step ? 'did' : i + 1 === step ? 'now' : ''}"${i + 1 === step ? ' aria-current="step"' : ''}><i>${i + 1 < step ? '✓' : i + 1}</i>${w}</li>`).join('')}</ol><p role="status">${say}</p></div>`;
 }
 const launchOn = zoom => !!launch && launch.sq === zoom && performance.now() - launch.at < 8000 && (!!moveWait || performance.now() - launch.at < 700);
 function bullsTable(mini, a, o) {
@@ -72,14 +81,17 @@ function bullsTable(mini, a, o) {
     aim = { key, pr: state.practice, t0: now, stage: two ? 3 : 2, x: kept.x, t1: now, y: two ? kept.y : undefined, t2: now };
   }
   const per = Math.round(bullsPeriod(cfgOf(mini), (mini.speed && mini.speed[turn]) || 1));
+  const circ = bullsCircle(mini);                                // (Accuracy as third tap: the circle after the two lines)
+  const step = pend ? THROWN(circ) : aim && aim.key === key ? aim.stage : 1;   // the tap to make now (past the last: thrown)
   const res = g ? `<p ${lateAt('arcres ' + (g.pts ? 'ok' : 'no'), still ? null : P.hit)} role="status">${bullsWord(g)}</p>`
     : o.done && l ? `<p class="arcres ${l.pts ? 'ok' : 'no'}">${bullsWord(l)}</p>`
     : o.view ? `<p class="arcnote">${l ? `<b class="${l.by}">${N(l.by)}</b>: ${bullsWord(l)}` : ''}</p>`
-    : `<p class="arcnote">${mine || pend ? '' : waitLine(turn)}</p>`;
-  const circ = bullsCircle(mini);                                // (Accuracy as third tap: the circle after the two lines)
+    : mine || pend ? guide(step, circ)
+    : `<p class="arcnote">${waitLine(turn)}</p>`;
   src = { mini, f: g ? a : null, turn, view: o.view, zoom: o.zoom, mine, pend, done: o.done, key, per, perY: bullsPeriodY(per), circ };
-  const last = (aim && aim.key === key && aim.stage >= (circ ? 3 : 2)) || pend, swapAt = A ? (A.c0 != null ? A.t2 : A.t1) : 0;   // (the tap that throws: the second, or the third with the circle)
-  const label = A ? `<span class="bswap"><span class="tu" style="--u:${swapAt}ms">Stop</span><span class="tf" style="--f:${swapAt}ms">Throw!</span></span>` : last ? 'Throw!' : 'Stop';   // someone else's throw: the button as theirs read
+  const LINE = 'Stop line', CIRCLE = 'Stop circle';              // (the button names what the tap stops, never "Throw!": the third tap read as a mere go-ahead, and players missed that it sets the accuracy)
+  const label = A && A.c0 != null ? `<span class="bswap"><span class="tu" style="--u:${A.t2}ms">${LINE}</span><span class="tf" style="--f:${A.t2}ms">${CIRCLE}</span></span>`   // someone else's throw: the button as theirs read
+    : circ && !g && step >= 3 ? CIRCLE : LINE;
   const btn = o.view ? '' : `<div class="cbtns one"><button class="big ${g ? a.by : turn}" data-act="bulls"${mine ? '' : ' disabled'}>${label}</button></div>`;
   return `<div class="g-arc${mine ? ' bl-live' : ''}"><div class="ctals">${tal('X')}${tal('O')}</div><div class="bulls${mine ? ' live' : ''}" data-bulls="area"><canvas class="bdcv" data-bulls="cv" aria-label="The dartboard: ${NT('X')} ${mini.pts.X}, ${NT('O')} ${mini.pts.O} of ${goal}"></canvas>${res}</div>${btn}</div>`;
 }
@@ -127,13 +139,13 @@ function bullsTap(at = performance.now()) {
   if (aim.stage === 1) {
     aim.x = r3(bullsWave(t - aim.t0, src.per)); aim.stage = 2; aim.t1 = t; keepStop({ x: aim.x });
     SND.play('mark'); haptic('tap');
-    render();                                                      // (the button reads Throw! now)
+    render();                                                      // (the guide and the button go on to the next tap)
     return true;
   }
   if (aim.stage === 2 && src.circ) {                               // Accuracy as third tap: the second stops the up-down line, and the circle begins
     aim.y = r3(bullsWave(t - aim.t1, src.perY)); aim.stage = 3; aim.t2 = t; keepStop({ x: aim.x, y: aim.y });
     SND.play('mark'); haptic('tap');
-    render();                                                      // (the button reads Throw! now)
+    render();                                                      // (the guide and the button go on to the next tap)
     return true;
   }
   if (aim.stage !== (src.circ ? 3 : 2)) return false;
