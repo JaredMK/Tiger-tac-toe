@@ -88,7 +88,7 @@ test('Your look: a locked piece shows a padlock, a tap says what unlocks it and 
   let h = P.renderProfGear();
   assert.equal((h.match(/class="glpad"/g) || []).length, 9, 'ten hats, one kept');
   assert.match(h, /data-item="wizard"[^>]*aria-label="Wizard hat, locked: Win 100 matches, 3 of 100"/i);
-  assert.match(h, /Tap a locked one/);
+  assert.match(h, /<p class="glhow" role="status"><\/p>/, 'no words until one is tapped');
   assert.equal(P.gearLocked('wizard'), true);
   h = P.renderProfGear();
   assert.match(h, /Win 100 matches \(3 of 100\)/);
