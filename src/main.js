@@ -58,6 +58,7 @@ import { init as runnerInit } from './ui/runner.js';
 import { sandboxBoot, sandboxParams } from './ui/sandbox.js';
 import { acctLoading, setAcctLoading } from './ui/screens/menu.js';
 import { playFlash } from './ui/turns.js';
+import { previewUnlock } from './ui/unlocked.js';
 
 debugInit();
 // CSS alone hides the wobble. Stop the SVG filter's own SMIL clock as well.
@@ -154,6 +155,7 @@ function boot() {
   const play = !link && playLink(url);                        // the empty-queue alert's link: straight into Find Match
   const withFriend = !link && playWord(url) === 'friend';     // an ad's link (/?play=friend&t=friends, December 2026): Play a friend, a first visit's too, whose menu has Play against the computer alone
   if (play || withFriend) tidyLink();
+  if (!link && previewUnlock(url)) tidyLink();                // staging alone: /?unlock=fedora shows the "New outfit unlocked!" card (ui/unlocked.js)
   if (withFriend && state.screen === 'menu') { state.screen = 'human'; connectQuiet().then(ok => { if (ok) warmSocial(); }); }   // (Back is the main menu as ever; a match held stays held)
   if (state.flash && !state.spot) playFlash(true);           // a result still on show at the reload: its move has played, the result finishes
   commit();                                                   // (a match that ended as the page loaded is reported like any other)

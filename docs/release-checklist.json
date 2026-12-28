@@ -4635,6 +4635,7 @@
           "id": "outfit-unlocked-card",
           "title": "\"New outfit unlocked!\" after the match that finishes a challenge",
           "steps": [
+            "Quick look: open https://staging.tictacchaos.com/?unlock=fedora in a browser. The card shows over the main menu.",
             "Finish a challenge (Premium account): a few seconds after the match, a card on the result screen shows your X and O wearing the new piece and the challenge you did.",
             "Wear it puts it on for your matches. Not now closes the card and the piece stays unlocked on Your look.",
             "Two challenges finished in one match show on one card. The card shows once, and never for pieces you earned before this arrived."

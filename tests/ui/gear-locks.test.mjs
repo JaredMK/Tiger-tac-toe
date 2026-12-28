@@ -116,3 +116,22 @@ test('a challenge just done says so once, with what it took; old ones, kept ones
     assert.equal(U.noteUnlocks('u2', at(400)), false, 'another account starts its own');
   } finally { Object.assign(acct, { user: was.user, profile: was.profile, premium: was.premium }); NG.setGearKeep(null); U._unlockReset(); }
 });
+
+test('staging: a ?unlock= link shows the card on demand; never on production', async () => {
+  const U = await import('../../src/ui/unlocked.js'), had = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', { value: {}, configurable: true, writable: true });   // (the stub takes no values)
+  try {
+    window.TTC_ENV = { staging: false };
+    assert.equal(U.previewUnlock('https://tictacchaos.com/?unlock=fedora'), false);
+    assert.equal(U.renderUnlocked('menu', false), '');
+    window.TTC_ENV = { staging: true };
+    assert.equal(U.previewUnlock('https://staging.tictacchaos.com/'), false);
+    assert.equal(U.previewUnlock('https://staging.tictacchaos.com/?unlock=glasses,nope'), true);
+    const h = U.renderUnlocked('menu', false);
+    assert.ok(h.includes('Finish 100 matches') && !h.includes('nope'));
+    U.unlockDone(false);
+    assert.equal(U.renderUnlocked('menu', false), '');
+    U.previewUnlock('https://staging.tictacchaos.com/?unlock');
+    assert.ok(U.renderUnlocked('menu', false).includes('Fedora'));
+  } finally { U._unlockReset(); Object.defineProperty(globalThis, 'window', had); }
+});
