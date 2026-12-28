@@ -28,9 +28,10 @@ const L31 = Math.log(31), phi = x => Math.log1p(x < 30 ? x : 30) / L31;   // a c
 const IN = 16, GF = 7;
 // The open squares holding a game it was not trained on that it will still judge, each as the average game (a game
 // not met has numbers of its own in the network, fitted by hiding one square's game in ten): all nine. Measured
-// against the old Hard (docs/ai.md): two such games among the live ones 73%, where leaving those boards to the
-// playouts took 60%; a board of nothing but games it had never met, 60%. (Fewer, and cpuMove would choose a board
-// with more of them by the playouts: the training tools can set it, `unmet` in the numbers given to setJudge.)
+// against the old Hard (docs/ai.md): with two such games among the live ones 70%, as on the live games alone, where
+// leaving those boards to the playouts took 60%; on boards of nothing but games it had never met, 57%. (Fewer, and
+// cpuMove would choose a board with more of them by the playouts: the training tools can set it, `unmet` in the
+// numbers given to setJudge.)
 const UNMET = 9;
 let DATA = JUDGE, M = null;
 // Another set of numbers for the network (the training tools: a network still being tried; null: the game's own again).

@@ -85,17 +85,21 @@ candidates; no clock and no rng, so the same position always gets the same answe
 **A game it was not trained on** is judged as the average game. The network has numbers for "a game not met",
 fitted by hiding one square's game in ten while it trains, and a game counts as trained once it was met in at
 least 300 of the decisions tried out (`trained` in `judge-data.js`). Measured against the old Hard, 600 matches
-each, with the network trained on 140 games:
+each:
 
 | Boards | How the judgment treats the unknown games | Share |
 |---|---|---|
 | The live games plus Hex and Twist Four, neither trained (one on half the boards, both on a fifth) | Leaves a board with one on it to the playouts | 59.6% [55.6, 63.4] |
 | The same matches | Judges a board with one of them, as the average game | 69.1% [65.3, 72.7] |
 | The same matches | Judges every board | 73.3% [69.6, 76.6] |
-| Twelve games it was never trained on, and nothing else | Judges every board | 60.1% [56.1, 63.9] |
+| The same matches, the network in the game | Judges every board | 70.3% [66.6, 73.8] |
+| Twelve games it was never trained on, and nothing else, the network in the game | Judges every board | 57.2% [53.2, 61.1] |
 
-So it judges every board (`UNMET` in `judge.js`), and a new game does not set Hard back; training it on the game
-is still better (the live games alone: the first table below). This only works once it has met many games: an
+(The first three rows are an earlier network, trained on the same 140 games, with the new side's built-in Hard
+mistake rates off, worth a point or two; the last two are as the game is.)
+
+So it judges every board (`UNMET` in `judge.js`), and a new game or two in the lineup does not set Hard back:
+with Hex and Twist Four in the pool it does as well as on the live games alone (the results below). This only works once it has met many games: an
 early network trained on the 17 live games alone took 40.4% [37.1, 43.9] on boards of 40 games it had never met.
 Seven games are too slow to play out by the thousand and are never trained: Pool, Mini Golf, Hex, Word Tiles,
 Twist Four, Long Shot and Road Hop.
