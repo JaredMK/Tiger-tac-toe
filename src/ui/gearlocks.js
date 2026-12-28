@@ -1,13 +1,11 @@
-// Locked accessories (27 December 2026, Jared: a piece nobody wears yet is won by playing): every piece has a challenge
-// here, and only the pieces in config/gearLocks ({ wizard: true, … }) ask for theirs; the rest are any member's to wear.
-// The list is each environment's own and written by the server alone (functions/index.js gearLock), which counts who
-// wears what in production first and never locks a piece somebody has on; a piece worn here anyway stays wearable.
+// Locked accessories (28 December 2026, Jared: a challenge on every piece, and hard ones): a member wears a piece once its
+// challenge here is done. What a player had on when this arrived is theirs for good (gearKeep/{uid}, written once by
+// scripts/backfill-gearkeep.js), and a piece worn is never locked for its wearer.
 // Every challenge is counted from the stats an account already keeps (net/statscache.js fetchOwnStats, as Game Center's
 // achievements are), all of them numbers that only grow: games played before count, and a piece earned stays earned.
-// Held on the phone alone: the rules take any piece from a member (a look is only a look). Pure but for the kept copy.
+// Held on the phone alone: the rules take any piece from a member (a look is only a look). Pure.
 import { viewMinis, viewRec, viewSides, games } from './pstats.js';
 import { readStats } from '../core/playerstats.js';
-import { KEY } from './config.js';
 import { GEAR_ITEMS } from './gear.js';
 
 const ps = d => readStats(d.user && d.user.ps);
@@ -29,17 +27,18 @@ const KINDS = {
   shutout: [n => s(n, 'Win a match without your opponent getting a square', 'Win # matches without your opponent getting a square'), d => ps(d).so],
   comeback: [n => s(n, 'Win after your opponent reaches match point first', 'Win # times after your opponent reaches match point first'), d => ps(d).cb],
 };
+// (Jared's own: wizard, chef, fedora, snapback, pompadour, bucket, glasses, shades; the rest set to match them)
 export const GEAR_CHALLENGES = {
-  tophat: ['win', 25], cowboy: ['random', 1], beanie: ['play', 10], wizard: ['lines', 8], chef: ['minis', 10],
-  fedora: ['comeback', 1], flatcap: ['play', 25], snapback: ['win', 10], pompadour: ['row', 3], bucket: ['asO', 5],
-  glasses: ['play', 5], shades: ['people', 5], monocle: ['shutout', 1], stars: ['row', 5], goggles: ['minis', 15],
-  aviators: ['random', 5], rounds: ['asO', 10], browline: ['minis', 12], visor: ['comeback', 3], slims: ['rivals', 3],
-  scarf: ['win', 3], bowtie: ['asX', 5], necktie: ['play', 50], bandana: ['random', 3], chain: ['win', 50],
-  collar: ['asX', 10], headphones: ['lines', 5], bolo: ['rivals', 2], turtleneck: ['shutout', 3],
-  mitts: ['play', 3], boxing: ['people', 10], gloves: ['minis', 5], poms: ['win', 5], foam: ['row', 4],
-  fingerless: ['comeback', 2], driving: ['random', 2], drumsticks: ['lines', 3], mic: ['rivals', 5], horns: ['squares', 100],
-  boots: ['people', 3], sneakers: ['play', 15], skates: ['squares', 50], flippers: ['shutout', 2], slippers: ['play', 20],
-  hightops: ['win', 15], western: ['random', 10], biker: ['row', 7], twotone: ['asX', 20], platforms: ['play', 100],
+  tophat: ['win', 50], cowboy: ['random', 10], beanie: ['play', 50], wizard: ['win', 100], chef: ['minis', 20],
+  fedora: ['comeback', 5], flatcap: ['people', 25], snapback: ['lines', 8], pompadour: ['row', 5], bucket: ['asO', 100],
+  glasses: ['play', 100], shades: ['rivals', 10], monocle: ['shutout', 5], stars: ['row', 7], goggles: ['squares', 250],
+  aviators: ['random', 25], rounds: ['asO', 50], browline: ['minis', 15], visor: ['comeback', 10], slims: ['rivals', 5],
+  scarf: ['win', 25], bowtie: ['asX', 25], necktie: ['play', 200], bandana: ['random', 15], chain: ['win', 200],
+  collar: ['asX', 100], headphones: ['lines', 6], bolo: ['rivals', 3], turtleneck: ['shutout', 10],
+  mitts: ['play', 25], boxing: ['people', 50], gloves: ['minis', 10], poms: ['win', 20], foam: ['row', 6],
+  fingerless: ['comeback', 3], driving: ['random', 5], drumsticks: ['lines', 5], mic: ['rivals', 15], horns: ['squares', 500],
+  boots: ['people', 10], sneakers: ['play', 75], skates: ['squares', 100], flippers: ['shutout', 3], slippers: ['asO', 25],
+  hightops: ['win', 75], western: ['random', 50], biker: ['row', 10], twotone: ['asX', 50], platforms: ['play', 300],
 };
 export const challengeText = id => { const c = GEAR_CHALLENGES[id]; return c ? KINDS[c[0]][0](c[1]) : ''; };
 // How far along (never past the goal); null while the stats are not in.
@@ -49,22 +48,11 @@ export function challengeCount(id, d) {
   return Math.min(c[1], Math.max(0, Math.floor(KINDS[c[0]][1](d)) || 0));
 }
 
-// The locks as the server has them, the last read kept on the device.
-const LOCK_KEY = KEY + '.gearLocks';
-const clean = v => Object.fromEntries(Object.keys(v && typeof v === 'object' ? v : {}).filter(id => v[id] === true && GEAR_CHALLENGES[id]).map(id => [id, true]));
-export let gearLocks = (() => { try { return clean(JSON.parse(localStorage.getItem(LOCK_KEY) || 'null')); } catch (e) { return {}; } })();
-export function setGearLocks(v) {   // true: something changed
-  const next = clean(v), was = JSON.stringify(gearLocks);
-  if (JSON.stringify(next) === was) return false;
-  gearLocks = next;
-  try { localStorage.setItem(LOCK_KEY, JSON.stringify(next)); } catch (e) { /* this visit only */ }
-  return true;
-}
-// What still stands between this player and a piece ({ text, n, goal }), null when it is theirs to wear: not locked, on
-// already (`look`), or earned.
-export function lockOn(id, look, d) {
+// What still stands between this player and a piece ({ text, n, goal }), null when it is theirs to wear: on already
+// (`look`), kept for good (`keep`, { id: true }), or earned.
+export function lockOn(id, look, d, keep) {
   const it = GEAR_ITEMS[id];
-  if (!it || !gearLocks[id] || (look && look[it.spot] === id)) return null;
+  if (!it || (look && look[it.spot] === id) || (keep && keep[id] === true)) return null;
   const n = challengeCount(id, d), goal = GEAR_CHALLENGES[id][1];
   return n !== null && n >= goal ? null : { text: challengeText(id), n, goal };
 }

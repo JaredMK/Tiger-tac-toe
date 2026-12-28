@@ -1,8 +1,9 @@
 // Locked accessories (27 December 2026: src/ui/gearlocks.js): every piece has a challenge counted from stats that only
-// grow; only the server's list asks for them; a piece worn or earned is never locked; Your look says what unlocks one and
+// grow; a piece worn, earned or kept for good is never locked; Your look says what unlocks one and
 // puts nothing on. Rendered in Node.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 
 const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : stub()), apply: () => stub(), construct: () => stub(), set: () => true });
 for (const k of ['document', 'window', 'navigator', 'location', 'history', 'matchMedia', 'requestAnimationFrame', 'cancelAnimationFrame', 'Element', 'HTMLElement', 'CSS', 'AudioContext', 'Image', 'getComputedStyle']) {
@@ -21,8 +22,8 @@ const { state } = await import('../../src/ui/app.js');
 
 const nobody = { user: {}, local: null, oppsAll: [] };
 const rec = n => ({ wins: n, losses: n, draws: 0 });
-const minis = Object.fromEntries(['ttt', 'c4', 'pig', 'war', 'rps', 'hangman', 'hilo', 'bump', 'candy', 'coins', 'claw', 'wordle', 'mastermind', 'plinko', 'snakes', 'pool', 'golf', 'bj'].map(t => [t, { won: 20, lost: 1 }]));
-const veteran = { user: { ...rec(200), sides: { X: rec(100), O: rec(100) }, rnd: 20, minis, ps: { n: 400, sb: 12, so: 9, cb: 9, ln: Array(8).fill(3) } }, local: null, oppsAll: Array.from({ length: 9 }, () => ({ wins: 1 })) };
+const minis = Object.fromEntries(['ttt', 'c4', 'pig', 'war', 'rps', 'hangman', 'hilo', 'bump', 'candy', 'coins', 'claw', 'wordle', 'mastermind', 'plinko', 'snakes', 'pool', 'golf', 'bj', 'gems', 'bingo', 'takeover'].map(t => [t, { won: 30, lost: 1 }]));
+const veteran = { user: { ...rec(400), sides: { X: rec(100), O: rec(100) }, rnd: 60, minis, ps: { n: 400, sb: 12, so: 12, cb: 12, ln: Array(8).fill(3) } }, local: null, oppsAll: Array.from({ length: 20 }, () => ({ wins: 1 })) };
 
 test('every piece has its own challenge, in words, none met at the start and all of them within reach', () => {
   assert.deepEqual(Object.keys(L.GEAR_CHALLENGES).sort(), Object.keys(GEAR_ITEMS).sort());
@@ -37,40 +38,44 @@ test('every piece has its own challenge, in words, none met at the start and all
   }
 });
 
-test('a piece asks for its challenge only while the list holds it, and never once worn or earned', () => {
-  L.setGearLocks(null);
-  assert.equal(L.lockOn('wizard', null, nobody), null);
-  assert.equal(L.setGearLocks({ wizard: true, snapback: true, cape: true, scarf: false }), true);
-  assert.deepEqual(L.gearLocks, { wizard: true, snapback: true });
-  assert.deepEqual(L.lockOn('snapback', null, { user: { wins: 3, friend: { wins: 1 } }, local: { wins: 2 } }), { text: 'Win 10 matches', n: 6, goal: 10 });
-  assert.equal(L.lockOn('snapback', { head: 'snapback' }, nobody), null, 'on already: theirs');
-  assert.equal(L.lockOn('snapback', null, veteran), null, 'earned');
-  assert.equal(L.lockOn('scarf', null, nobody), null);
+test('Jared\'s own challenges, as he gave them', () => {
+  const t = Object.fromEntries(['snapback', 'chef', 'fedora', 'wizard', 'pompadour', 'bucket', 'glasses', 'shades'].map(id => [id, L.challengeText(id)]));
+  assert.deepEqual(t, { snapback: 'Win on all 8 lines of the board', chef: 'Win 20 different mini-games', fedora: 'Win 5 times after your opponent reaches match point first', wizard: 'Win 100 matches',
+    pompadour: 'Win 5 matches in a row', bucket: 'Win 100 matches as O', glasses: 'Finish 100 matches', shades: 'Beat 10 different players' });
+});
+
+test('every piece asks for its challenge, but never once worn, kept for good or earned', () => {
+  for (const id of Object.keys(GEAR_ITEMS)) { assert.ok(L.lockOn(id, null, nobody, null), id); assert.equal(L.lockOn(id, null, veteran, null), null, id); }
+  assert.deepEqual(L.lockOn('wizard', null, { user: { wins: 3, friend: { wins: 1 } }, local: { wins: 2 } }), { text: 'Win 100 matches', n: 6, goal: 100 });
+  assert.equal(L.lockOn('wizard', { head: 'wizard' }, nobody), null, 'on already: theirs');
+  assert.equal(L.lockOn('wizard', { head: 'tophat' }, nobody, { wizard: true }), null, 'kept for good, off or on');
+  assert.ok(L.lockOn('tophat', null, nobody, { wizard: true }), 'and only that one');
   assert.equal(L.lockOn('wizard', null, { user: null }).n, null, 'stats not in: still locked, no figure');
 });
 
-test('Your look: a locked piece shows a padlock, a tap says what unlocks it and puts nothing on; no locks, the page as it was', () => {
+test('what players wear as the challenges arrive is kept for them, and nothing else', () => {
+  const { keepOf } = createRequire(import.meta.url)('../../scripts/backfill-gearkeep.js');
+  assert.deepEqual(keepOf({ a: { head: 'wizard', feet: 'boots' }, b: { neck: 'scarf' }, c: { head: 'x/y' }, d: null }), { 'gearKeep/a/wizard': true, 'gearKeep/a/boots': true, 'gearKeep/b/scarf': true });
+  assert.deepEqual(keepOf(null), {});
+});
+
+test('Your look: a locked piece shows a padlock, a tap says what unlocks it and puts nothing on; a kept one goes on', () => {
   R.setPremiumLive(true); A.acct.user = { uid: 'me1' }; A.acct.premium = { via: 'early', at: 1, until: null };
-  NG.setMyGear(null); state.screen = 'profgear'; P.setGearTab('head');
+  NG.setMyGear(null); NG.setGearKeep({ fedora: true }); state.screen = 'profgear'; P.setGearTab('head');
   P.setProf({ uid: 'me1', own: true, user: { username: 'sam', wins: 3 }, hist: [], local: null, oppsAll: [] });
-  L.setGearLocks(null);
-  assert.doesNotMatch(P.renderProfGear(), /glock|glpad|glhow/);
-  L.setGearLocks({ wizard: true, snapback: true });
   let h = P.renderProfGear();
-  assert.equal((h.match(/class="glpad"/g) || []).length, 2);
-  assert.match(h, /data-item="snapback"[^>]*aria-label="Snapback, locked: Win 10 matches, 3 of 10"/i);
+  assert.equal((h.match(/class="glpad"/g) || []).length, 9, 'ten hats, one kept');
+  assert.match(h, /data-item="wizard"[^>]*aria-label="Wizard hat, locked: Win 100 matches, 3 of 100"/i);
   assert.match(h, /Tap a locked one/);
-  assert.equal(P.gearLocked('snapback'), true);
+  assert.equal(P.gearLocked('wizard'), true);
   h = P.renderProfGear();
-  assert.match(h, /Win 10 matches \(3 of 10\)/);
+  assert.match(h, /Win 100 matches \(3 of 100\)/);
   assert.equal(NG.gearMine.look, null);
-  assert.equal(P.gearLocked('tophat'), false);
-  assert.doesNotMatch(P.renderProfGear(), /3 of 10\)/, 'another tap: the words go');
-  P.setGearTab('neck');
-  assert.doesNotMatch(P.renderProfGear(), /glhow/, 'a class with none locked');
-  P.setGearTab('head'); NG.setMyGear({ head: 'snapback' });
-  assert.equal(P.gearLocked('snapback'), false, 'worn: a tap takes it off as ever');
-  assert.match(K.PERKS[0].text, /unlock by playing/);
-  L.setGearLocks(null);
-  assert.doesNotMatch(K.PERKS[0].text, /unlock/);
+  assert.equal(P.gearLocked('fedora'), false);
+  assert.doesNotMatch(P.renderProfGear(), /3 of 100\)/, 'another tap: the words go');
+  NG.setMyGear({ head: 'wizard' });
+  assert.equal(P.gearLocked('wizard'), false, 'worn: a tap takes it off as ever');
+  assert.match(K.PERKS[0].text, /by playing/);
+  NG.gearReset();
+  assert.equal(NG.gearMine.keep, null);
 });

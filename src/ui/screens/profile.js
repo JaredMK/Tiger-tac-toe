@@ -26,7 +26,7 @@ import { gearMine, gearRefresh, playerGear } from '../../net/gear.js';
 import { gameCenterOn, gcNote } from '../../net/gamecenter.js';
 import { proTag } from '../../net/pro.js';
 import { GEAR_ITEMS, GEAR_SPOTS, SPOT_NAMES, gearIds, gearSvg } from '../gear.js';
-import { gearLocks, lockOn } from '../gearlocks.js';
+import { lockOn } from '../gearlocks.js';
 import { duoOn } from '../duo.js';
 import { renderMini } from '../mini.js';
 import { renderPanels } from '../render.js';
@@ -136,7 +136,7 @@ export function renderProfGear() {
   const p = prof || {}, prem = isPremium(), look = myLook() || {}, dis = prem ? '' : ' disabled';
   const ghost = inner => `<svg class="pc pO gghost" viewBox="0 0 100 100" aria-hidden="true"><circle class="ol" cx="50" cy="50" r="32"/><circle class="fl" cx="50" cy="50" r="32"/>${inner}</svg>`;
   const card = id => {
-    const it = GEAR_ITEMS[id], on = look[it.spot] === id, k = lockOn(id, look, p);
+    const it = GEAR_ITEMS[id], on = look[it.spot] === id, k = lockFor(id, look, p);
     const count = k && k.n !== null ? `, ${k.n} of ${k.goal}` : '';
     return `<button class="gcard${on ? ' on' : ''}${k ? ' glock' : ''}${k && gearAsk === id ? ' ask' : ''}" data-act="gear-set" data-item="${id}"${dis} role="radio" aria-checked="${on}" aria-label="${it.name}${k ? `, locked: ${k.text}${count}` : ''}">${ghost(gearSvg('O', { [it.spot]: id }))}${k ? `${LOCK}<i class="glbar" aria-hidden="true"><u style="width:${Math.round(100 * (k.n || 0) / k.goal)}%"></u></i>` : ''}</button>`;
   };
@@ -146,20 +146,21 @@ export function renderProfGear() {
   const s = GEAR_SPOTS.includes(gearTab) ? gearTab : GEAR_SPOTS[0];
   const tabs = `<div class="gtabs" role="tablist" aria-label="Accessory type">${GEAR_SPOTS.map(t => `<button class="gtab${t === s ? ' on' : ''}" role="tab" aria-selected="${t === s}" data-act="gear-tab" data-spot="${t}"${look[t] ? ` aria-label="${SPOT_NAMES[t]}, wearing ${GEAR_ITEMS[look[t]].name}"` : ''}><b>${SPOT_NAMES[t]}</b>${look[t] ? '<i class="gdot" aria-hidden="true"></i>' : ''}</button>`).join('')}</div>`;
   const row = `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('<path class="gno" d="M24 76 L76 24"/>')}</button>${gearIds(s).map(card).join('')}</div>`;
-  // A class with a locked piece keeps a box under its cards (always the same height) for how the one tapped is unlocked.
-  const locked = prem && gearIds(s).some(id => gearLocks[id]), ask = locked && gearAsk && GEAR_ITEMS[gearAsk].spot === s ? lockOn(gearAsk, look, p) : null;
-  const how = !locked ? '' : `<p class="glhow" role="status">${ask ? `<b>${GEAR_ITEMS[gearAsk].name}</b><span>${ask.text}${ask.n === null || ask.goal === 1 ? '' : ` (${ask.n} of ${ask.goal})`}</span>`
-    : gearIds(s).some(id => lockOn(id, look, p)) ? '<span>Tap a locked one to see how to unlock it.</span>' : ''}</p>`;
+  // A box under the cards (always the same height) for how the locked one tapped is unlocked.
+  const ask = prem && gearAsk && GEAR_ITEMS[gearAsk].spot === s ? lockFor(gearAsk, look, p) : null;
+  const how = !prem ? '' : `<p class="glhow" role="status">${ask ? `<b>${GEAR_ITEMS[gearAsk].name}</b><span>${ask.text}${ask.n === null || ask.goal === 1 ? '' : ` (${ask.n} of ${ask.goal})`}</span>`
+    : gearIds(s).some(id => lockFor(id, look, p)) ? '<span>Tap a locked one to see how to unlock it.</span>' : ''}</p>`;
   return page(toHub(p), 'Your look', '',
     `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="grows">${tabs}${row}${how}</div>${prem ? '' : `<button class="btn go gearhint gearprem" data-act="prem-open">${salesOpen() ? 'Go premium' : 'About Premium'}</button>`}`, 'profgear');
 }
 // Which class Your look shows (kept while the page is open; a tap on a tab: ui/input.js gear-tab).
 let gearTab = GEAR_SPOTS[0];
+const lockFor = (id, look, d) => lockOn(id, look, d, gearMine.keep);
 export function setGearTab(t) { if (!GEAR_SPOTS.includes(t)) return false; gearTab = t; gearAsk = null; return true; }
 // A tap on a locked piece says what unlocks it and puts nothing on (true); any other tap clears that (false).
 const LOCK = '<svg class="glpad" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3.2"/><rect x="4" y="10.5" width="16" height="11.5" rx="2" fill="currentColor"/></svg>';
 let gearAsk = null;
-export function gearLocked(id) { gearAsk = id && lockOn(id, myLook(), prof) ? id : null; return !!gearAsk; }
+export function gearLocked(id) { gearAsk = id && lockFor(id, myLook(), prof) ? id : null; return !!gearAsk; }
 export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends', 'profgear'];
 const page = (backHtml, title, sub, body, keep, after = '', side = '') => `<main class="scr setup acct-scr prof-scr cc calm">
     <div class="bar">${backHtml}<div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${side}</div>

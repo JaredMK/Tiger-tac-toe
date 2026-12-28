@@ -12,7 +12,7 @@ import { room } from './room.js';
 import { state } from '../ui/app.js';
 import { gearClear, gearOf, gearTap, setGear } from '../ui/gear.js';
 
-export const gearMine = { look: null };              // this account's own look (from its listener; null none)
+export const gearMine = { look: null, keep: null };  // this account's own look, and the pieces it keeps for good (gearKeep/{uid}: ui/gearlocks.js), each from its listener; null none
 const others = new Map();                            // uid -> look (null none), or the pending read
 const MATCH = ['board', 'mini', 'review', 'review-mini', 'win'];
 
@@ -20,7 +20,8 @@ const MATCH = ['board', 'mini', 'review', 'review-mini', 'win'];
 // unless premium is on show and theirs.
 export const myGear = () => (premiumVisible() && acct && acct.user && isPremium() ? gearMine.look : null);
 export function setMyGear(v) { gearMine.look = gearOf(v); }
-export function gearReset() { gearMine.look = null; others.clear(); }
+export function setGearKeep(v) { gearMine.keep = v && typeof v === 'object' ? v : null; }
+export function gearReset() { gearMine.look = null; gearMine.keep = null; others.clear(); }
 
 function lookOf(uid, again) {
   if (!uid) return null;

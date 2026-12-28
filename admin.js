@@ -1942,34 +1942,31 @@ async function premAct(b, uid) {
   } catch (e) { premMsg = 'Could not change it.'; }
   await premList();
 }
-// ---------- Outfit challenges (27 December 2026: the server's gearLock; the pieces and their challenges, src/ui/gearlocks.js) ----------
-let gearNow = null, gearErr = '', gearAsked = false, GEAR = null, GLOCK = null, gearNote = '';
-async function gearAct(req = {}, said = '') {
+// ---------- Outfit challenges (28 December 2026: the server's gearCount; the pieces and their challenges, src/ui/gearlocks.js) ----------
+let gearNow = null, gearErr = '', gearAsked = false, GEAR = null, GLOCK = null;
+async function gearCount() {
   gearAsked = true;
   try {
     if (!GEAR) [GEAR, GLOCK] = await Promise.all([import('./src/ui/gear.js'), import('./src/ui/gearlocks.js')]);
-    gearNow = (await fb.fnM.httpsCallable(fb.fns, 'gearLock')(req)).data; gearErr = '';
-    gearNote = gearNow.worn.length ? `Somebody wears ${gearNow.worn.map(id => (GEAR.GEAR_ITEMS[id] || {}).name || id).join(', ')} now: not locked.` : said;
+    gearNow = (await fb.fnM.httpsCallable(fb.fns, 'gearCount')({})).data; gearErr = '';
   } catch (e) {
     const d = e.details || {};
     gearErr = d.setup ? `Production can't be read from here. Give ${d.account || "staging's functions account"} the role Firebase Realtime Database Admin on ${d.peer}, as on Staging vs production.` : 'Could not count the outfits.';
   }
   render();
 }
-const gearUnworn = () => Object.keys(GEAR.GEAR_ITEMS).filter(id => !gearNow.counts[id]);
 function gearCard() {
-  if (!gearAsked && fb) setTimeout(gearAct, 0);
+  if (!gearAsked && fb) setTimeout(gearCount, 0);
   let body = `<p class="note">${gearErr ? esc(gearErr) : 'Counting…'}</p>`;
   if (gearNow && !gearErr) {
-    const { counts, locks } = gearNow, all = Object.keys(GEAR.GEAR_ITEMS), free = gearUnworn(), open = free.filter(id => !locks[id]);
-    const row = id => `<tr><td style="white-space:normal"><b>${esc(GEAR.GEAR_ITEMS[id].name)}</b><br><small>${esc(GLOCK.challengeText(id))}</small></td><td>${counts[id] || 0}</td><td><label class="sw"><input type="checkbox" data-gearlock="${id}" aria-label="Lock ${esc(GEAR.GEAR_ITEMS[id].name)}"${locks[id] ? ' checked' : ''}${counts[id] && !locks[id] ? ' disabled' : ''}><span>${locks[id] ? 'Locked' : 'Open'}</span></label></td></tr>`;
-    body = `<p><b>Now: ${free.length} of ${all.length} pieces are worn by nobody in production.</b> ${gearNow.players} player${gearNow.players === 1 ? '' : 's'} there wear${gearNow.players === 1 ? 's' : ''} something. ${all.filter(id => locks[id]).length} locked ${STAGING ? 'on staging' : 'in production'}.</p>
-    <div class="row"><button class="btn" data-act="gearall"${open.length ? '' : ' disabled'}>${open.length ? `Lock the ${open.length} nobody wears` : 'All of those are locked'}</button><button class="btn sm" data-act="gearcount">Count again</button></div>
-    ${gearNote ? `<p class="note">${esc(gearNote)}</p>` : ''}
-    ${GEAR.GEAR_SPOTS.map(s => `<h3>${GEAR.SPOT_NAMES[s]}</h3><div style="overflow-x:auto"><table class="t"><thead><tr><th>Piece and challenge</th><th>Worn</th><th>Lock</th></tr></thead><tbody>${GEAR.gearIds(s).map(row).join('')}</tbody></table></div>`).join('')}`;
+    const counts = gearNow.counts || {}, all = Object.keys(GEAR.GEAR_ITEMS), free = all.filter(id => !counts[id]);
+    const row = id => `<tr><td style="white-space:normal"><b>${esc(GEAR.GEAR_ITEMS[id].name)}</b><br><small>${esc(GLOCK.challengeText(id))}</small></td><td>${counts[id] || 0}</td></tr>`;
+    body = `<p><b>Now: ${free.length} of ${all.length} pieces are worn by nobody in production.</b> ${gearNow.players} player${gearNow.players === 1 ? '' : 's'} there wear${gearNow.players === 1 ? 's' : ''} something.</p>
+    <div class="row"><button class="btn sm" data-act="gearcount">Count again</button></div>
+    ${GEAR.GEAR_SPOTS.map(s => `<h3>${GEAR.SPOT_NAMES[s]}</h3><div style="overflow-x:auto"><table class="t"><thead><tr><th>Piece and challenge</th><th>Worn</th></tr></thead><tbody>${GEAR.gearIds(s).map(row).join('')}</tbody></table></div>`).join('')}`;
   }
   return `<div class="card ctl" id="gearCard"><h2>Outfit challenges</h2>
-    <p class="note">A locked piece shows a padlock on Your look until the player has done its challenge. Games already played count. The counts are always production's. The locks are ${STAGING ? "staging's" : "production's"} own and take effect at once on every open page. A piece somebody wears in production can't be locked.</p>${body}</div>`;
+    <p class="note">Every piece shows a padlock on Your look until the player has done its challenge. Games already played count. What a player was wearing when the challenges arrived is theirs for good. The counts are always production's.</p>${body}</div>`;
 }
 // Paid Premium (config/premiumSale: the moment it opened; none: nothing for sale). Each environment's own, never copied.
 async function saveSale(el) {
@@ -2233,8 +2230,7 @@ app.addEventListener('click', e => {
   if (b.dataset.nick) { devEdit = b.dataset.nick; devMsg = ''; render(); const i = document.getElementById('nickIn'); if (i) { i.focus(); i.select(); } return; }
   if (b.dataset.act === 'nicksave') { nickSave(b); return; }
   if (b.dataset.act === 'nickcancel') { devEdit = null; render(); return; }
-  if (b.dataset.act === 'gearcount') { b.disabled = true; gearAct(); return; }
-  if (b.dataset.act === 'gearall') { b.disabled = true; gearAct({ lock: gearUnworn() }, 'Locked.'); return; }
+  if (b.dataset.act === 'gearcount') { b.disabled = true; gearCount(); return; }
   if (b.dataset.act === 'lbhide') { lbHideAct(b, null); return; }
   if (b.dataset.lbshow) { lbHideAct(b, b.dataset.lbshow); return; }
   if (b.dataset.act === 'vsched') { vtSched(); return; }
@@ -2351,7 +2347,6 @@ app.addEventListener('change', e => {
   else if (d.cfg) saveCfg(e.target);
   else if (d.feat) saveFeat(e.target);
   else if (d.sale !== undefined) saveSale(e.target);
-  else if (d.gearlock) { e.target.disabled = true; gearAct({ [e.target.checked ? 'lock' : 'unlock']: [d.gearlock] }); }
   else if (d.rel) saveRelease(e.target);
   else if (d.hidedep) { hideDepri = e.target.checked; try { localStorage.setItem(HIDE_DEP_KEY, hideDepri ? '1' : '0'); } catch (err) { /* this visit only */ } render(); }
   else if (d.relios) saveRelIos(e.target);

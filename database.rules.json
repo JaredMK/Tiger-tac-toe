@@ -251,6 +251,7 @@
         "$other": { ".validate": false }
       }
     },
+    "gearKeep": { "$uid": { ".read": "auth != null && auth.uid === $uid" } },
     "pro": {
       "$uid": {
         ".read": "auth != null"

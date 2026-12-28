@@ -252,9 +252,9 @@
         {
           "id": "your-outfit-challenges",
           "title": "Outfit challenges",
-          "steps": "On staging's admin page, Premium, Outfit challenges: read who wears what in production and lock the ones nobody wears. Then open Your look and tap a few locked pieces. Judge whether the challenges are fair and which ones you'd change.",
+          "steps": "Open Your look and tap a few locked pieces. Judge whether the challenges are the right difficulty. Take off something you were already wearing and put it back on.",
           "covers": [
-            "outfit-challenges"
+            "outfit-challenges-all"
           ]
         }
       ]
@@ -4480,7 +4480,12 @@
             "In the game, your profile, Your look: locked pieces have a padlock and a progress bar. Tap one: it says the challenge and how far along you are, and doesn't go on.",
             "A piece you already wear, or whose challenge you have done, isn't locked."
           ],
-          "who": "you"
+          "who": "claude",
+          "verified": {
+            "status": "replaced",
+            "on": "2026-12-28",
+            "how": "Replaced by outfit-challenges-all: every piece has a challenge now, and there are no switches."
+          }
         },
         {
           "id": "paintmix-mixes-per-turn",
@@ -4531,6 +4536,17 @@
             "Tap Mix & finalize without changing anything: the first mix scores as it is. Or change the paints first: the new mix scores.",
             "A 100% match scores right away.",
             "Learn to play shows the new film with two attempts. With Mixes per turn at 1 it shows words instead of the film."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "outfit-challenges-all",
+          "title": "Every outfit has a challenge; what you wear stays yours",
+          "steps": [
+            "Your profile, Your look: every piece has a padlock and a progress bar, except the ones you were wearing when this arrived and any whose challenge you have done.",
+            "Tap a locked piece: it says the challenge and how far along you are, and doesn't go on.",
+            "Take off a piece you were wearing when this arrived, then put it back on: it still goes on.",
+            "Admin page, Premium, Outfit challenges: all 49 challenges in one list."
           ],
           "who": "you"
         }

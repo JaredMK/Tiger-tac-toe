@@ -593,7 +593,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbTrend', 'lbAll', 'premium', 'pro', 'gear', 'words']) up[`${node}/${uid}`] = null;
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbTrend', 'lbAll', 'premium', 'pro', 'gear', 'gearKeep', 'words']) up[`${node}/${uid}`] = null;
   for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`lbRev/${uid}`] = null;
@@ -1393,15 +1393,12 @@ exports.envCopy = onCall(CALL, async req => {
   return { ok: true, at };
   } catch (e) { envFail('The copy', e); }
 });
-// ---------- Locked accessories (27 December 2026: the admin page's Premium, Outfit challenges; src/ui/gearlocks.js) ----------
+// ---------- Outfit challenges (28 December 2026: the admin page's Premium; src/ui/gearlocks.js) ----------
 // Who wears each piece in PRODUCTION, from either environment's admin page (staging reads it through peerOf): totals alone,
-// never a name or an account. A stored look counts whether or not its owner's Premium is on. With d.lock (piece ids) or
-// d.unlock, this environment's own config/gearLocks is changed: a piece somebody wears, as counted in this very call, is
-// refused (`worn`), and nothing is ever written to the other environment.
+// never a name or an account. A stored look counts whether or not its owner's Premium is on. Read only.
 const GEAR_ID = /^[a-z]{2,20}$/;
-exports.gearLock = onCall(Object.assign({ timeoutSeconds: 60 }, CALL), async req => {
-  const uid = needAdmin(req), d = req.data || {};
-  const list = v => (Array.isArray(v) ? [...new Set(v)].filter(id => typeof id === 'string' && GEAR_ID.test(id)).slice(0, 100) : []);
+exports.gearCount = onCall(Object.assign({ timeoutSeconds: 60 }, CALL), async req => {
+  needAdmin(req);
   const prod = ENV.envOf(projectId) === 'production' ? { db, project: projectId } : peerOf();
   let looks;
   try { looks = (await inTime(prod.db.ref('gear').get())).val() || {}; } catch (e) { await noPeer(e, prod.project); }
@@ -1412,12 +1409,7 @@ exports.gearLock = onCall(Object.assign({ timeoutSeconds: 60 }, CALL), async req
     if (on.length) players++;
     for (const id of on) counts[id] = (counts[id] || 0) + 1;
   }
-  const lock = list(d.lock), worn = lock.filter(id => counts[id]), set = {};
-  for (const id of lock) if (!counts[id]) set[id] = true;
-  for (const id of list(d.unlock)) set[id] = null;
-  const ref = db.ref('config/gearLocks');
-  if (Object.keys(set).length) { await ref.update(set); logger.info('gear: locks changed', { uid, set }); }
-  return { ok: true, from: ENV.envOf(prod.project), players, counts, worn, locks: (await ref.get()).val() || {} };
+  return { ok: true, from: ENV.envOf(prod.project), players, counts };
 });
 // Many settings applied at once (the page's checkboxes and Apply, December 2026): d { to: 'here' | 'peer', items: [{ path,
 // from, was }] } (from: the source's value the page showed, was: the target's). Every item is checked first: a path this

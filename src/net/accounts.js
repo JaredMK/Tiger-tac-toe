@@ -21,7 +21,7 @@ import { dailyAny, dailyClearCache, dailyFresh, dailyReset, listenDaily, openDai
 import { showNotice } from './moves.js';
 import { guardNew } from '../ui/input.js';
 import { pushAccount, pushStart, pushStop } from './push.js';
-import { gearReset, setMyGear } from './gear.js';
+import { gearReset, setGearKeep, setMyGear } from './gear.js';
 import { proReset } from './pro.js';
 export let acct = { user: null, profile: null, active: null, ready: false };   // the logged-in player (user null: a guest)
 let acctUnsubs = [];
@@ -186,6 +186,7 @@ export function onAuthUser(u, again) {
       render();
     });
     listen('gear', gear => { setMyGear(gear); render(); });
+    listen('gearKeep', keep => { setGearKeep(keep); render(); });
     syncAccountPremium();
     for (const off of listenSocial(uid)) acctUnsubs.push(off);
     for (const off of listenDaily(uid)) acctUnsubs.push(off);   // the daily games' list (net/daily.js)   // friends, requests, challenges, blocks, the challenge setting (net/social.js)   // the Settings (sound, volume, animation, vibration): the account's, else this device's put on it (ui/settings.js)

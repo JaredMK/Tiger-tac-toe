@@ -237,6 +237,8 @@ jobs:
       - name: Staging's rules (production's, gated to the allowlist)
         if: env.TARGET == 'staging'
         run: node scripts/staging-rules.js database.rules.json
+      - name: Keep what each player is wearing for them, before every accessory has a challenge (gearKeep/, once)
+        run: node scripts/backfill-gearkeep.js
       - name: Deploy
         # Again after two minutes if it fails (Google's services can need a few minutes after first use), only what failed.
         # Every function is deployed, changed or not: a fresh stamp gives each attempt a new source hash, so a revision
