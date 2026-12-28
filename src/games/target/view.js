@@ -79,8 +79,8 @@ const go = stage('canvas.tpcv', (c, W, H, now) => {
   if (!src) return false;
   const { mini, a, by } = src, P = runColors(), u = W / 100, cfg = targetCfg(mini), col = by === 'O' ? P.O : P.X, tg = mini.tg[by];
   c.clearRect(0, 0, W, H);
-  c.fillStyle = mixCol(P.stone, P.paper, 0.3); c.fillRect(0, 0, W, H);
-  c.strokeStyle = P.stone; c.lineWidth = Math.max(1, u * 0.35); for (let k = 1; k < 6; k++) { c.beginPath(); c.moveTo(0, k * H / 6 + (k % 2) * u); c.lineTo(W, k * H / 6 - (k % 2) * u); c.stroke(); }
+  c.fillStyle = mixCol(P.wall, P.paper, 0.55); c.fillRect(0, 0, W, H);                     // a pale teal wall with its boards (the design pass, December 2026: it was a bare beige)
+  c.strokeStyle = mixCol(P.wall, P.paper, 0.3); c.lineWidth = Math.max(1, u * 0.35); for (let k = 1; k < 6; k++) { c.beginPath(); c.moveTo(0, k * H / 6 + (k % 2) * u); c.lineTo(W, k * H / 6 - (k % 2) * u); c.stroke(); }
   const s = a ? a.tp : null, at = s ? fxAt('move', a) : null, own = !!(s && src.own), pre = TARGET.ax + TARGET.ay + TARGET.ac;
   const t = s ? (at == null ? Infinity : now - at) + (own ? pre : 0) : 0, land = pre + TARGET.fly;
   tg.forEach((q, i) => drawTarget(c, u, q, mini.tsize, col, P, q.on ? 'on' : s && s.hit === i ? (t < land ? 'on' : Math.min(1, (t - land) / 420)) : 'off'));

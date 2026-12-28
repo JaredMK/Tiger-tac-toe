@@ -1486,6 +1486,17 @@
           "who": "you"
         },
         {
+          "id": "walkthroughs-audit-dec28",
+          "title": "How-to-play films checked against today's game",
+          "steps": "Open the Learn to play card of Cup Pong, Gem Swap, Glass Bridge, Maze Runner, Claw Machine, Shell Game, Croc Bite, Leftover Pizza, Shape Split and Word Tiles. Each film should look like the game as it plays now (for example Cup Pong's dots fill as cups are sunk, Word Tiles counts to 50, Croc Bite's scoring key starts with Exact = 10).",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "All 157 films were filmed again from today's game at production's settings and compared with the old ones as picture sheets. 20 were out of date and replaced; the rest matched. Not watched on a real iPhone."
+          }
+        },
+        {
           "id": "how-to-play-close-x",
           "title": "An X to close the How to play card",
           "steps": "Open any \"?\" card. A small X at its top right closes it. A tap outside the film still closes it too, and \"Tap anywhere to close\" is still at the foot.",
@@ -4496,6 +4507,24 @@
             "status": "checked",
             "on": "2026-12-26",
             "how": "All 29 new games played against the computer in a browser at 375x667 and their screens looked at; the five changes checked in a browser at 360x640, the blank-frame fix by watching every frame of 12 Triple Up moves."
+          }
+        },
+        {
+          "id": "unreleased-games-design-pass",
+          "title": "Unreleased games: 13 bare or gray screens restyled",
+          "steps": [
+            "Mystery Face: the faces stand on a blue table, a ruled-out face is a dark blue card, the buttons are bold with a green confirm button.",
+            "Blocks: the starting blocks are blue on pale cells, not gray-brown on white.",
+            "Snapshot sits in a wooden tray; Odd One Out's tiles are blue striped card backs before Reveal.",
+            "Trail Race is on a lawn with each far row in its player's color; Roads is a green map; Top Cup a teal table; Water Works a lawn.",
+            "Target Practice has a pale teal wall, Shell Game a wooden table, Page Turner a wall and a desk behind the book.",
+            "Number Shuffle's empty places and Ship, Captain & Crew's cards are pale blue, not gray dashes."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "All 158 games screenshotted in a browser at 375x667 to pick the weak ones; each of the 13 restyled games screenshotted again after the change. Look only, no rules changed. Not checked on a real iPhone."
           }
         },
         {

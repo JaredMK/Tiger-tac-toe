@@ -1,5 +1,6 @@
 // The walkthroughs' scripts (games.js says how one is written): the games played by boards, cards and drafts (pick, then place).
 import { domTile } from '/src/games/dominoes/rules.js';
+import { wtCfg } from '/src/games/wtiles/rules.js';
 import { wins, later, smart, finish } from './play.js';
 
 export const SCRIPTS = {
@@ -164,7 +165,7 @@ export const SCRIPTS = {
       const lay = async (word, cells) => { for (let i = 0; i < word.length; i++) { const k = h.mini().rack.X.indexOf(word[i]); await h.tap(h.q(`[data-act="wtr"][data-v="${k}"]`), 280); await h.wait(100); await h.tap(h.q(`[data-act="wtc"][data-v="${cells[i]}"]`), 320); await h.wait(120); } };
       const send = async () => h.tap(await h.until(() => h.qa('[data-act="move"]').find(b => b.dataset.m && b.dataset.m[0] === '[' && !b.disabled)));
       h.cue(); await h.wait(900); await lay('GAME', [59, 60, 61, 62]); await h.wait(200); await send(); await h.mine(); await h.wait(400);
-      await later(h, m => { m.score.X = 97; m.score.O = 71; m.rack.X = ['T', 'N', 'A', 'R', 'S', 'O', 'I']; }, 700); await lay('TN', [51, 73]); await h.wait(200); await send(); await h.won();
+      await later(h, m => { const goal = wtCfg(m).target; m.score.X = goal - 3; m.score.O = Math.round(goal * 0.71); m.rack.X = ['T', 'N', 'A', 'R', 'S', 'O', 'I']; }, 700); await lay('TN', [51, 73]); await h.wait(200); await send(); await h.won();
     },
   },
   pegs: {
