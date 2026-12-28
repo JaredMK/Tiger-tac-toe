@@ -4732,6 +4732,21 @@
             "on": "2026-12-28",
             "how": "In a browser against the computer, and in a daily game with two players on the test servers: leaving, reloading and the throw after. Not checked on a real iPhone."
           }
+        },
+        {
+          "id": "timed-stops-lock",
+          "title": "Darts Cricket, Target Practice, Long Shot, Key Drop: the first stop counts",
+          "steps": [
+            "Open one of them in a match against the computer and make the first stop (the first line, the cannon's angle, the key's first slide). The Board button goes grey.",
+            "Go home from the menu, or reload, then go back into the match: the same square opens with that stop where you made it.",
+            "Finish the move: the turn passes, and the next turn starts from the beginning."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "In a browser against the computer, each game: the Board button, going home and back, a reload, the finished move and the next turn. Not checked on a real iPhone."
+          }
         }
       ]
     }
