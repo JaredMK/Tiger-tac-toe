@@ -64,7 +64,7 @@ export function waitBand(spot) {
   return { on: !band.out, html };
 }
 // Match drama (December 2026, CL-3): a square that would complete a line for a side (its two partners in a line that
-// side's) glows and carries a "Match point!" caption in that side's color (both: both); and every open square's
+// side's) glows, and "Match point!" pops over it for a moment every few seconds, never staying over the scores (mpPop) in that side's color (both: both); and every open square's
 // miniature carries a small pip for the side ahead in it (fewer moves still needed, by its ai.js needs on the public
 // view, never a secret; or the game's own ai.js lead where it has one: Castle Smash), none while level. Classic only, never in a review.
 // Each side's last square played: state.prev (core/board.js playMove), else, for a match from before it, the last move's alone.
@@ -76,6 +76,21 @@ export function matchPoint(squares, i) {
   if (squares[i].owner) return '';
   const pts = ['X', 'O'].filter(p => LINES.some(l => l.includes(i) && l.every(k => k === i || squares[k].owner === p)));
   return pts.join('');
+}
+// "Match point!" on a burst (Jared, December 2026: the caption that stayed at the square's foot covered the scores). It
+// shows for about a second, then again every few seconds (comic.css mppop), and nothing is covered between. All of the
+// board's pops keep one beat: it starts over when a square newly becomes match point, after the claim's own stamp, and
+// runs on through redraws (fxAttr).
+const mpBeat = { at: 0, on: '' };
+export function mpPopAt(squares, now, wait = 0) {
+  const on = squares.map((s, i) => (matchPoint(squares, i) ? i + matchPoint(squares, i) : '')).filter(Boolean);
+  if (on.some(k => !mpBeat.on.split(' ').includes(k))) mpBeat.at = Math.round(now + wait);
+  mpBeat.on = on.join(' ');
+  return mpBeat.at;
+}
+export function mpPop(mp, i, at) {
+  const both = mp === 'XO';
+  return `<div class="mppop ${mp}" aria-hidden="true"${fxAttr(at)}>${burstSvg('Match point!', 'mpb', 150, 78, 21).replace('<polygon', `${both ? `<defs><linearGradient id="mpg${i}"><stop offset=".5" stop-color="var(--x)"/><stop offset=".5" stop-color="var(--o)"/></linearGradient></defs>` : ''}<polygon${both ? ` style="fill:url(#mpg${i})"` : ''}`)}</div>`;
 }
 const leadMemo = new WeakMap();
 export function leader(mini) {
@@ -122,6 +137,7 @@ export function renderBoard(review, duo) {
   const rc = !review && state.sc && state.sc.recap;
   const csq = !review && !spot && (!duo || duo.open == null) && state.guided && state.turn === (state.setup && state.setup.human) ? coachSquare(state) : null;   // the first match: the square to tap (ui/onboard.js)
   const lasts = lastOf(state);
+  const mpAt = review || state.sc || state.winner ? null : mpPopAt(state.squares, performance.now(), stampOn ? (STAMP_MS - el) / durRate('ui') : 0);
   const sqs = state.squares.map((sq, i) => {
     const cls = ['sq'];
     if (i === csq) cls.push('coachsq');
@@ -156,7 +172,7 @@ export function renderBoard(review, duo) {
       + (sq.owner ? `<div class="own-ov${stampOn && stamped(i) ? ' stamp' : ''}"${stampOn && stamped(i) ? fxAttr(stampAt) : ''} aria-hidden="true">${toonFit(sq.owner)}<b class="sr">${esc(sq.owner)}</b></div>` : '')   // a fresh claim stamps in
       + (lastP && (lastP.X === i || lastP.O === i) ? `<div class="lpbs" aria-hidden="true">${['X', 'O'].filter(p => lastP[p] === i).map(p => `<i class="lpb ${p}">${p}</i>`).join('')}</div>` : '')   // (both players' badges at once, in a fixed corner: nothing moves)
       + (vd ? vd.html : '')
-      + (mp && !lvHere && !(spot && spot.square === i) ? `<div class="mpcap ${mp}" aria-hidden="true">Match point!</div>` : '')
+      + (mp && !lvHere && !(spot && spot.square === i) ? mpPop(mp, i, mpAt) : '')
       + (lvHere ? `<div class="live-lab ${state.turn}" role="status" aria-label="${esc(playerName(state, state.turn))} is playing here"><i class="ldot" aria-hidden="true"></i>Live</div>` : '')
       + (spot && spot.square === i ? `<div class="spot-lab ${spot.by}${spot.html ? ' sc' : ''}" role="status">${spot.html ? spot.html : `${cpuPlays(spot.by) ? CPU_ICON : ''}${esc(spot.label)}`}</div>` : '');
     const lastTxt = (lastP ? ['X', 'O'].filter(p => lastP[p] === i) : lastBy).map(p => `, ${esc(playerName(state, p))} played here last`).join('');

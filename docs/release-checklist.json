@@ -131,7 +131,8 @@
             "word-tiles-board-scores",
             "flood-board-scores-only",
             "pool-soccer-board-pitch-only",
-            "brick-break-shared-wall-tile-only"
+            "brick-break-shared-wall-tile-only",
+            "match-point-pop"
           ]
         },
         {
@@ -4732,6 +4733,16 @@
             "on": "2026-12-28",
             "how": "In a browser against the computer, and in a daily game with two players on the test servers: leaving, reloading and the throw after. Not checked on a real iPhone."
           }
+        },
+        {
+          "id": "match-point-pop",
+          "title": "Match point pops up, then gets out of the way",
+          "steps": [
+            "Play until a player needs just one more square: that square glows, and Match point! pops up over it for about a second.",
+            "It pops up again every few seconds. In between, the picture and both scores are fully in view.",
+            "Open the square and come back: it keeps going at the same pace."
+          ],
+          "who": "you"
         },
         {
           "id": "timed-stops-lock",

@@ -789,9 +789,14 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .board .sq.mp-X { --mpc: var(--x); } .board .sq.mp-O { --mpc: var(--o); } .board .sq.mp-XO { --mpc: #f08a1c; }
 .board .sq.mp.spot::before, .board .sq.mp.livesq::before { animation: none; }
 @keyframes mpglow { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--mpc) 45%, transparent); } }
-.mpcap { position: absolute; left: 50%; bottom: 7%; z-index: 3; transform: translateX(-50%) rotate(-4deg); white-space: nowrap; pointer-events: none;
-  padding: 2px 7px 0; border: 2.5px solid var(--ink); background: var(--mpc, var(--x)); color: var(--ink); font: 400 16px/1.1 'Bangers', sans-serif; letter-spacing: .04em; }
-.mpcap.X { --mpc: var(--x); color: #fff; } .mpcap.O { --mpc: var(--o); } .mpcap.XO { background: linear-gradient(90deg, var(--x) 50%, var(--o) 50%); color: var(--ink); }
+/* "Match point!" pops over the square for about a second every 4.5 s; hidden between, so the picture and scores show */
+.mppop { position: absolute; left: 50%; top: 54%; z-index: 3; width: 98%; transform: translate(-50%, -50%) rotate(-6deg); pointer-events: none; opacity: 0; animation: mppop 4.5s linear infinite; }
+.mppop svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mppop .bst { fill: var(--x); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .mppop.O .bst { fill: var(--o); }
+.mppop .bursttxt { font: 400 19px/1 'Bangers', sans-serif; letter-spacing: .03em; transform: translate(-1px, 1px); text-transform: uppercase; fill: #fff; stroke: none; } .mppop:is(.O, .XO) .bursttxt { fill: var(--ink); }
+@keyframes mppop { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(.3); animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); } 5%, 25% { opacity: 1; transform: translate(-50%, -50%) rotate(-6deg); } 28%, 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-6deg) scale(.85); } }
+@keyframes mpshow { 0%, 25% { opacity: 1; } 25.01%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mppop { animation: mpshow 4.5s linear infinite !important; } }   /* (no movement: it only shows and goes) */
 /* The ahead pip (match drama) sits in a thin strip reserved at the right end of the square's label row, beside the name: the strip is there on every open or claimed square (nothing moves when a pip comes or goes), so the pip never covers the miniature, the name or the last-played badge (a disc inline at the name's start). */
 .board-scr .board .sq .lab { position: relative; padding-right: 15px; }   /* (the strip: see "Square titles" at the end) */
 .board .sq .lab .leadp { position: absolute; top: 0; right: 0; width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--ink); pointer-events: none; }
