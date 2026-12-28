@@ -61,7 +61,7 @@ test('paint mix view: after a mix its result stays, the bowl is back, and the ro
 test('paint mix view: a mix in a band lights its chip and says its points; finalized, they score the same way', () => {
   const m = match('b', 2), { l } = play(recipe(m, 'X', 'band')), h = settle(true, 'X');
   assert.ok(new RegExp(`class="pmpts pend">${l.pts} pts?<`).test(h), 'the points it would get'); assert.equal((h.match(/class="pmk hit/g) || []).length, 1, 'one chip lit');
-  const d = play('done'); assert.ok(d.l.done && !d.r.again);
+  const d = play('done'); assert.ok(d.l.done && !d.r.again); assert.ok(/class="pmswl"/.test(d.h), 'the mix plays again'); { const at = []; V.sounds({ pm: d.l }, k => at.push(k)); assert.ok(at.includes('pmSwirl') && at.includes('ding'), 'with its sounds'); }
   assert.ok(pctOf(d.h, l.pct) && new RegExp(`class="pmpts ok">\\+${l.pts}<`).test(d.h), 'the same line, scored');
   assert.equal(live(btns(d.h), 'data-act'), 0, 'nothing to tap once it is final'); assert.equal(m.score.X, l.pts);
 });

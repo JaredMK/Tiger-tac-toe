@@ -711,7 +711,8 @@
           "covers": [
             "paintmix-change-or-finish",
             "paintmix-try-again-finalize",
-            "paintmix-mix-and-finalize"
+            "paintmix-mix-and-finalize",
+            "paintmix-finalize-mixes-again"
           ]
         },
         {
@@ -4773,6 +4774,15 @@
             "Tap Mix & finalize without changing anything: the first mix scores as it is. Or change the paints first: the new mix scores.",
             "A 100% match scores right away.",
             "Learn to play shows the new film with two attempts. With Mixes per turn at 1 it shows words instead of the film."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "paintmix-finalize-mixes-again",
+          "title": "Paint Mix: Mix & finalize with no changes plays the mix again",
+          "steps": [
+            "With Mixes per turn at 2, Test play Paint Mix and mix once (not a perfect match).",
+            "Change nothing and tap Mix & finalize: the paints drop in and mix again, the percent counts up, then the final points land."
           ],
           "who": "you"
         },

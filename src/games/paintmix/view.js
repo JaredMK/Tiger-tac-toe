@@ -77,7 +77,7 @@ export const pot = (k, n, on, act = 'pm-add') => {
   return `<button class="pmpot" data-act="${act}" data-v="${k}"${on ? '' : ' disabled'} aria-label="${PM_PAINT[k].name}${n ? `: ${n} in the bowl` : ''}"><svg class="pmpsv" viewBox="0 0 44 46" aria-hidden="true"><path class="pmtin" d="M6 14v22c0 3.600 6.300 6.500 16 6.500s16-2.900 16-6.500V14z"/><path class="pmlab" d="M6 22v9c0 3.600 6.300 6.500 16 6.500s16-2.900 16-6.500v-9c0 3.600-6.300 6.500-16 6.500S6 25.600 6 22z" fill="${c}"/><ellipse class="pmtop" cx="22" cy="14" rx="16" ry="6.500" fill="${c}"/><path class="pmdrip" d="M30 18.500c0 3 .300 6.500 2.200 6.500s2.200-3.200 2.300-8.200z" fill="${c}"/><ellipse class="pmsh" cx="17" cy="12.500" rx="6" ry="1.800"/></svg><i class="pmn${n ? ' on' : ''}">${n || ''}</i></button>`;
 };
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
-  const c = paintCfg(mini), s = a && a.pm ? a.pm : null, sw = s && !s.done ? s : null, o = { view, locked, turn };
+  const c = paintCfg(mini), s = a && a.pm ? a.pm : null, o = { view, locked, turn };
   const l = s || ((view || d) && mini.last ? mini.last : null), by = l ? l.by : turn;
   const waits = !l && paintWaits(mini, turn);                      // the mover has reached the target and was never answered: the square is theirs to take
   const mine = !view && !locked && !s && !d, dr = mine && !waits ? draftOf(state.zoom, turn, mini) : null;
@@ -88,7 +88,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const target = r ? r.t : paintTarget(mini, turn).c, mixed = r ? r.c : paintMix(counts(seq));
   const raw = p => (mini.raw && mini.raw[p] != null ? Math.max(mini.raw[p], mini.score[p]) : mini.score[p]);   // (the true total, past the target too: an answer has to beat it; the bar stops at the target)
   const tal = p => ptsTally(p, o, c.target, raw(p), s && s.by === p ? s.from : null, T ? T.say : 0);
-  const art = paintTable({ seq, l: r, s: sw, target, mixed, squirts: c.squirts, preview: c.preview, by, tap: edit ? 'pm-out' : null, was: edit ? open.c : null });
+  const art = paintTable({ seq, l: r, s, target, mixed, squirts: c.squirts, preview: c.preview, by, tap: edit ? 'pm-out' : null, was: edit ? open.c : null });
   // the result: the match counting up as the bowl comes alongside, then its points (a pill: "2 pts" while the mix can
   // still be changed, "+2" once it counts, "0 pts" for none) and, under it, the scoring chip it earns lit
   const W = p => `<b>${N(p)}</b>`, ansWords = { passed: 'takes it!', held: 'not enough', tie: 'tied!' };
@@ -96,9 +96,9 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const shown = r || open;                                         // (the last attempt's result stays on show while the bowl is changed for the next)
   if (shown) {
     const r = shown;
-    const pct = sw ? `<b class="cnt" data-from="0" data-delay="${Math.round(T.side)}" data-ms="${PMT.count}">${r.pct}</b>` : `<b>${r.pct}</b>`;
+    const pct = s ? `<b class="cnt" data-from="0" data-delay="${Math.round(T.side)}" data-ms="${PMT.count}">${r.pct}</b>` : `<b>${r.pct}</b>`;
     const kept = r.pts && !r.open, pill = `<b class="pmpts ${kept ? 'ok' : r.pts ? 'pend' : 'no'}">${kept ? `+${r.pts}` : `${r.pts} pt${r.pts === 1 ? '' : 's'}`}</b>`;
-    line = `<p ${sw ? lateAt('pmline res', T.side) : 'class="pmline res"'} role="status"><span class="pmpct">${pct}%</span><span ${sw ? lateAt('pmtail', T.say) : 'class="pmtail"'}>${pill}${r.ans ? `<i class="pmans">${ansWords[r.ans]}</i>` : ''}</span></p>`;
+    line = `<p ${s ? lateAt('pmline res', T.side) : 'class="pmline res"'} role="status"><span class="pmpct">${pct}%</span><span ${s ? lateAt('pmtail', T.say) : 'class="pmtail"'}>${pill}${r.ans ? `<i class="pmans">${ansWords[r.ans]}</i>` : ''}</span></p>`;
   } else if (waits) line = `<p class="pmline note">${W(turn)} was not answered</p>`;
   else if (!view && mini.final) line = `<p class="pmline note">${W(mini.final.by)} is there: one ${movesPerTurn(mini) > 1 ? 'turn' : 'mix'} to answer</p>`;
   else if (mine && movesPerTurn(mini) > 1) line = `<p class="pmline">You get ${movesPerTurn(mini)} attempts</p>`;
@@ -138,10 +138,8 @@ export function moveText(f, who) { const l = f.pm; return !l ? `${who} took the 
 export function sounds(f, add, won, mini, last) {
   const l = f.pm; if (!l) return;
   const T = paintTimes(l), n = paintSum(l.m);
-  if (!l.done) {
-    for (let i = 0; i < n; i++) add('pmSquirt', i * PMT.drop, 0.9 + (i + 1) * 0.05);
-    add('pmSwirl', T.mixAt); add('cardSlide', T.col);
-    for (let i = 0; i < 4; i++) add('rtTick', T.side + i * PMT.count / 4, 1 + i * 0.08);
-  }
+  for (let i = 0; i < n; i++) add('pmSquirt', i * PMT.drop, 0.9 + (i + 1) * 0.05);
+  add('pmSwirl', T.mixAt); add('cardSlide', T.col);
+  for (let i = 0; i < 4; i++) add('rtTick', T.side + i * PMT.count / 4, 1 + i * 0.08);
   if (!l.pts) add('thud', T.say); else { add('ding', T.say); if (l.band === 0) add('sparkle', T.say + 130); }
 }

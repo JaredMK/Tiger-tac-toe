@@ -141,7 +141,7 @@ test('paintmix: Mixes per turn (1 by default): one color; a mix stays open to be
     r = go('X', 2); assert.deepEqual([!!r.again, m.go, m.score.X, m.n.X, m.last.open], [false, null, 2, 1, undefined], 'the second mix alone counts');
     assert.notDeepEqual(R.paintTarget(m, 'X').c, t0, 'the next turn: a new color');
     go('O', 2); r = go('O', 'done'); assert.deepEqual([r.outcome, !!r.again, m.go, m.score.O, m.n.O, m.last.done, m.last.from, m.last.to], ['continue', false, null, 2, 1, true, 0, 2], 'finished as it was');
-    const f = { }; R.moveFlash('done', 'O', null, null, m, f); assert.ok(R.flashMs(f) < 1300, 'the mix never plays again: its points land');
+    const f = { }; R.moveFlash('done', 'O', null, null, m, f); const again = R.flashMs(f); assert.equal(again, R.flashMs({ pm: { ...f.pm, done: undefined } }), 'finished as it was, the mix plays again before its points land');
     go('X', 2); go('X', 0); assert.equal(m.score.X, 2, 'a worse second mix counts too');
     r = go('O', 5); assert.deepEqual([!!r.again, m.score.O], [false, 7], 'a perfect match has nothing to improve: the turn ends');
     go('X', 1); assert.deepEqual([R.timeoutClose(m, 'X'), R.timeoutClose(m, 'O')], ['done', null], 'out of time: the open mix counts');

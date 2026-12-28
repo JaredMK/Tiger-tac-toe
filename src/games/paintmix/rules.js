@@ -26,8 +26,8 @@ export const PM_KEYS = ['r', 'y', 'b', 'k', 'w'];
 export const PM_PAINT = { r: { name: 'Red', c: [226, 40, 70], s: 10 }, y: { name: 'Yellow', c: [252, 214, 28], s: 16 }, b: { name: 'Blue', c: [44, 84, 208], s: 10 }, k: { name: 'Black', c: [46, 42, 44], s: 6 }, w: { name: 'White', c: [250, 248, 242], s: 25 } };
 const ksOf = v => { const R = Math.max(5, v) / 255; return (1 - R) * (1 - R) / (2 * R); };
 const KS = {}; for (const k of PM_KEYS) KS[k] = PM_PAINT[k].c.map(ksOf);
-// ms: a squirt going in (each), the pause before the swirl, the swirl, the bowl's slide to the target, the match counting up, the result's hold. done: the beat before a finished mix's points land.
-export const PMT = { drop: 95, done: 260, pre: 160, swirl: 760, slide: 380, count: 520, hold: 800 };
+// ms: a squirt going in (each), the pause before the swirl, the swirl, the bowl's slide to the target, the match counting up, the result's hold.
+export const PMT = { drop: 95, pre: 160, swirl: 760, slide: 380, count: 520, hold: 800 };
 export const PM = { per: 3, far: 34, tries: 40, max: 8 };     // distance units a point of match; how far apart the two players' targets must be (match points); tries at it; the most squirts a bowl holds
 
 export function paintCfg(mini) {
@@ -136,6 +136,6 @@ export function publicView(mini) {
 }
 export function randomMove(mini, p, rng, from, empties) { if (paintOpen(mini, p)) return 'done'; if (paintWaits(mini, p)) return 'claim'; const all = paintAll(paintCfg(mini).squirts); return Object.assign({}, all[randInt(needRng(rng), all.length)]); }
 export function moveFlash(m, p, range, bjFrom, mini, flash) { flash.pm = mini.last ? JSON.parse(JSON.stringify(mini.last)) : null; }
-// The move's moments (ms; an open mix finished as it is has only its points to land): the last squirt in and the swirl begun, the swirl done (the color), the bowl beside the target, the figures in.
-export function paintTimes(l) { if (l.done) return { mixAt: 0, col: 0, side: 0, say: PMT.done }; const mixAt = paintSum(l.m) * PMT.drop + PMT.pre, col = mixAt + PMT.swirl, side = col + PMT.slide; return { mixAt, col, side, say: side + PMT.count }; }
+// The move's moments (ms; an open mix finished as it is plays its mix again, then its points land): the last squirt in and the swirl begun, the swirl done (the color), the bowl beside the target, the figures in.
+export function paintTimes(l) { const mixAt = paintSum(l.m) * PMT.drop + PMT.pre, col = mixAt + PMT.swirl, side = col + PMT.slide; return { mixAt, col, side, say: side + PMT.count }; }
 export function flashMs(f, winLen, won) { return (f && f.pm ? paintTimes(f.pm).say : PMT.swirl + PMT.slide + PMT.count) + PMT.hold + (won ? 500 : 0); }
