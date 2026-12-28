@@ -130,7 +130,8 @@
             "word-tiles-board-scores",
             "flood-board-scores-only",
             "pool-soccer-board-pitch-only",
-            "brick-break-shared-wall-tile-only"
+            "brick-break-shared-wall-tile-only",
+            "match-point-pop"
           ]
         },
         {
@@ -4649,6 +4650,16 @@
             "Needs a new build of the app from Xcode on the phone that sends.",
             "Play a friend, Challenge a friend, Invite someone new, then AirDrop it to another iPhone: it offers to open the game (or the website without the app) and joins the room.",
             "Send another one with Messages: the words, the code and the link all still arrive."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "match-point-pop",
+          "title": "Match point pops up, then gets out of the way",
+          "steps": [
+            "Play until a player needs just one more square: that square glows, and Match point! pops up over it for about a second.",
+            "It pops up again every few seconds. In between, the picture and both scores are fully in view.",
+            "Open the square and come back: it keeps going at the same pace."
           ],
           "who": "you"
         }
