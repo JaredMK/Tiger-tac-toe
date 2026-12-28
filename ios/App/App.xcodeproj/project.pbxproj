@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5A0F1A00C0DE0000000F000B /* InviteSharePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0F1A00C0DE0000000F000A /* InviteSharePlugin.swift */; };
 		5A0F1A00C0DE0000000F0009 /* GameCenterPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0F1A00C0DE0000000F0008 /* GameCenterPlugin.swift */; };
 		5A0F1A00C0DE0000000F0007 /* PremiumPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0F1A00C0DE0000000F0006 /* PremiumPlugin.swift */; };
 		5A0F1A00C0DE0000000F0005 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5A0F1A00C0DE0000000F0004 /* PrivacyInfo.xcprivacy */; };
@@ -23,6 +24,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		5A0F1A00C0DE0000000F000A /* InviteSharePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InviteSharePlugin.swift; sourceTree = "<group>"; };
 		5A0F1A00C0DE0000000F0008 /* GameCenterPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterPlugin.swift; sourceTree = "<group>"; };
 		5A0F1A00C0DE0000000F0006 /* PremiumPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumPlugin.swift; sourceTree = "<group>"; };
 		5A0F1A00C0DE0000000F0004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -73,6 +75,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				5A0F1A00C0DE0000000F000A /* InviteSharePlugin.swift */,
 				5A0F1A00C0DE0000000F0008 /* GameCenterPlugin.swift */,
 				5A0F1A00C0DE0000000F0006 /* PremiumPlugin.swift */,
 				5A0F1A00C0DE0000000F0004 /* PrivacyInfo.xcprivacy */,
@@ -179,6 +182,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A0F1A00C0DE0000000F000B /* InviteSharePlugin.swift in Sources */,
 				5A0F1A00C0DE0000000F0009 /* GameCenterPlugin.swift in Sources */,
 				5A0F1A00C0DE0000000F0007 /* PremiumPlugin.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,

@@ -86,6 +86,14 @@
             "web-iphone-app-promo",
             "settings-support-and-report"
           ]
+        },
+        {
+          "id": "your-airdrop-invite",
+          "title": "AirDrop an invite to another iPhone",
+          "steps": "With a new build from Xcode: Play a friend, Challenge a friend, Invite someone new, AirDrop. The other phone should open the game and join. Then send one with Messages: the words and the code should still be there.",
+          "covers": [
+            "invite-airdrop-link"
+          ]
         }
       ]
     },
@@ -4589,6 +4597,16 @@
             "Finish a challenge (Premium account): a few seconds after the match, a card on the result screen shows your X and O wearing the new piece and the challenge you did.",
             "Wear it puts it on for your matches. Not now closes the card and the piece stays unlocked on Your look.",
             "Two challenges finished in one match show on one card. The card shows once, and never for pieces you earned before this arrived."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "invite-airdrop-link",
+          "title": "AirDrop an invite",
+          "steps": [
+            "Needs a new build of the app from Xcode on the phone that sends.",
+            "Play a friend, Challenge a friend, Invite someone new, then AirDrop it to another iPhone: it offers to open the game (or the website without the app) and joins the room.",
+            "Send another one with Messages: the words, the code and the link all still arrive."
           ],
           "who": "you"
         }

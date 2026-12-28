@@ -43,11 +43,14 @@ test('ios-setup: StoreKit, the local Premium plugin and both Capacitor bridge en
   assert.match(scene, /registerPluginInstance\(PremiumPlugin\(\)\)/);
   assert.match(fs.readFileSync(path.join(root, 'Base.lproj', 'Main.storyboard'), 'utf8'), /customClass="GameViewController" customModule="App"/);
   assert.match(scene, /registerPluginInstance\(GameCenterPlugin\(\)\)/);
+  assert.match(scene, /registerPluginInstance\(InviteSharePlugin\(\)\)/);
   for (const f of [path.join(root, 'App.entitlements'), path.join(root, '..', '..', '..', 'scripts', 'ios-setup.js')]) assert.match(fs.readFileSync(f, 'utf8'), /<key>com\.apple\.developer\.game-center<\/key>\s*<true\/>/, f);
-  const bare = committed.split('\n').filter(l => !l.includes('GameCenterPlugin.swift')).join('\n');   // (a project from before Game Center)
+  const bare = committed.split('\n').filter(l => !/(GameCenter|InviteShare)Plugin\.swift/.test(l)).join('\n');   // (a project from before Game Center and the invite sheet)
   for (const s of [committed, projectText(committed, 1), projectText(bare, 1)]) {
     assert.match(s, /PBXSourcesBuildPhase;[^)]*GameCenterPlugin\.swift in Sources \*\//);
     assert.equal(s.match(/GameCenterPlugin\.swift/g).length, 6);
+    assert.match(s, /PBXSourcesBuildPhase;[^)]*InviteSharePlugin\.swift in Sources \*\//);
+    assert.equal(s.match(/InviteSharePlugin\.swift/g).length, 6);
     assert.match(s, /com\.apple\.InAppPurchase = \{\s*enabled = 1;/);
     assert.match(s, /PremiumPlugin\.swift \*\/ = \{isa = PBXFileReference;/);
     assert.match(s, /PBXSourcesBuildPhase;[^)]*PremiumPlugin\.swift in Sources \*\//);

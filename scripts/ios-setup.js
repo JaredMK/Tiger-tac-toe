@@ -187,14 +187,14 @@ function projectText(s, build) {
   add('/* Begin PBXFileReference section */', 'ref', `\t\t${ID.entRef} /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };`);
   add('/* Begin PBXBuildFile section */', 'build', `\t\t${ID.privBuild} /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ${ID.privRef} /* PrivacyInfo.xcprivacy */; };`);
   add('/* Begin PBXFileReference section */', 'ref', `\t\t${ID.privRef} /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };`);
-  // The local StoreKit and Game Center plugins belong to the app target, outside the packages that cap sync manages.
+  // The local StoreKit, Game Center and invite-sharing plugins belong to the app target, outside the packages that cap sync manages.
   // Swift links StoreKit and GameKit through the import. In-App Purchase has no App.entitlements entry.
   if (!s.includes('com.apple.InAppPurchase')) {
     const target = /(TargetAttributes = \{\s*504EC3031FED79650016851F = \{\n)/;
     if (!target.test(s)) die('project.pbxproj: the App target attributes were not found');
     s = s.replace(target, '$1\t\t\t\t\t\tSystemCapabilities = {\n\t\t\t\t\t\t\tcom.apple.InAppPurchase = {\n\t\t\t\t\t\t\t\tenabled = 1;\n\t\t\t\t\t\t\t};\n\t\t\t\t\t\t};\n');
   }
-  const swift = [['5A0F1A00C0DE0000000F0006', '5A0F1A00C0DE0000000F0007', 'PremiumPlugin.swift'], ['5A0F1A00C0DE0000000F0008', '5A0F1A00C0DE0000000F0009', 'GameCenterPlugin.swift']];
+  const swift = [['5A0F1A00C0DE0000000F0006', '5A0F1A00C0DE0000000F0007', 'PremiumPlugin.swift'], ['5A0F1A00C0DE0000000F0008', '5A0F1A00C0DE0000000F0009', 'GameCenterPlugin.swift'], ['5A0F1A00C0DE0000000F000A', '5A0F1A00C0DE0000000F000B', 'InviteSharePlugin.swift']];
   for (const [ref, build, name] of swift) {
     add('/* Begin PBXFileReference section */', 'ref', `\t\t${ref} /* ${name} */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ${name}; sourceTree = "<group>"; };`);
     add('/* Begin PBXBuildFile section */', 'build', `\t\t${build} /* ${name} in Sources */ = {isa = PBXBuildFile; fileRef = ${ref} /* ${name} */; };`);
