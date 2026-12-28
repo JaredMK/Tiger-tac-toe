@@ -383,7 +383,8 @@
             "chase-around-rebalance",
             "chase-around-one-deck",
             "chase-around-card-labels",
-            "chase-around-sides-bounce"
+            "chase-around-sides-bounce",
+            "chase-around-smoother-run"
           ]
         },
         {
@@ -1628,6 +1629,17 @@
             "status": "partial",
             "on": "2026-12-25",
             "how": "View test, a no-scroll check at 360x640 and 390x844 in Chromium, and stills from the re-filmed walkthrough. Not judged by a person on a phone."
+          }
+        },
+        {
+          "id": "chase-around-smoother-run",
+          "title": "Chase Around: the run and the deal are smoother",
+          "steps": "Play a square of Chase Around. The two cards deal quickly after Draw. When you play a card your runner glides around the track in one smooth run that speeds up and slows down, with small steps, not a stop and start hop per space. Check it feels smooth on the iPhone.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-28",
+            "how": "Unit and view tests and the re-filmed walkthrough. Timing only, rules unchanged. Not judged by a person on a phone."
           }
         },
         {
