@@ -77,8 +77,13 @@ export function syncGear(again) { const g = gearFor(again); setGear(g.X, g.O); }
 export function tapGear(id, spot) {
   if (!acct || !acct.user || !isPremium() || !configured() || !fb || !fb.db) return false;
   const was = gearMine.look, next = id ? gearTap(was, id) : gearClear(was, spot);
-  if (!next) return false;
-  gearMine.look = gearOf(next);
+  return next ? wearAll(next) : false;
+}
+// A whole look put on at once (the unlock card's Wear it: ui/unlocked.js), written and taken back as a tap's is.
+export function wearAll(look) {
+  if (!acct || !acct.user || !isPremium() || !configured() || !fb || !fb.db) return false;
+  const was = gearMine.look;
+  gearMine.look = gearOf(look);
   fb.m.set(fb.m.ref(fb.db, `gear/${acct.user.uid}`), gearMine.look).catch(() => { gearMine.look = was; });
   return true;
 }

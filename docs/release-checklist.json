@@ -252,9 +252,10 @@
         {
           "id": "your-outfit-challenges",
           "title": "Outfit challenges",
-          "steps": "Open Your look and tap a few locked pieces. Judge whether the challenges are the right difficulty. Take off something you were already wearing and put it back on.",
+          "steps": "Open Your look and tap a few locked pieces. Judge whether the challenges are the right difficulty. Take off something you were already wearing and put it back on. If you finish a challenge, see whether you like the card that pops up after the match.",
           "covers": [
-            "outfit-challenges-all"
+            "outfit-challenges-all",
+            "outfit-unlocked-card"
           ]
         },
         {
@@ -4566,6 +4567,16 @@
             "Tap a locked piece: it says the challenge and how far along you are, and doesn't go on.",
             "Take off a piece you were wearing when this arrived, then put it back on: it still goes on.",
             "Admin page, Premium, Outfit challenges: all 49 challenges in one list."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "outfit-unlocked-card",
+          "title": "\"New outfit unlocked!\" after the match that finishes a challenge",
+          "steps": [
+            "Finish a challenge (Premium account): a few seconds after the match, a card on the result screen shows your X and O wearing the new piece and the challenge you did.",
+            "Wear it puts it on for your matches. Not now closes the card and the piece stays unlocked on Your look.",
+            "Two challenges finished in one match show on one card. The card shows once, and never for pieces you earned before this arrived."
           ],
           "who": "you"
         }
