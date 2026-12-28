@@ -4758,6 +4758,21 @@
             "on": "2026-12-28",
             "how": "In a browser against the computer, each game: the Board button, going home and back, a reload, the finished move and the next turn. Not checked on a real iPhone."
           }
+        },
+        {
+          "id": "attempts-finish-where-they-are",
+          "title": "Bowling, King of the Ring, Find the Pair and every live round: no leaving for a fresh try",
+          "steps": [
+            "Bowling and King of the Ring: make the first stop, then go home or reload. The same square opens with that stop as you made it.",
+            "Find the Pair: turn up one card. It stays up, and you can't go to another square.",
+            "Start a run or a timed round (Dash, Snake, Mole Bonk): the Board button and Go home don't leave it. Reload in the middle: it counts as it stood and the turn passes."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "In a browser against the computer: the Board button, Go home and a reload in 26 games. Not checked online or on a real iPhone."
+          }
         }
       ]
     }

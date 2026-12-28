@@ -50,7 +50,7 @@ function keepSeen(id, v) {
 }
 
 let dr = null, src = null, grab = null, hooked = false;            // dr: this phone's attempt { id, sq, spec, q, ph: 'idle' | 'look' | 'set', t0, v }
-underWay(() => (dr && (dr.ph === 'look' || dr.ph === 'play') ? dr.sq : null));
+underWay(() => (dr && (dr.ph === 'look' || dr.ph === 'play') ? dr.sq : null), () => { if (dr.ph !== 'play') return; const L = dr; dr = null; attemptMove({ t: L.taps }); render(); });   // (a beat being kept: the taps made go in; a look is remembered as had)
 export const eyeDraft = () => dr;
 
 // One set of controls for every game here: the page keeps one handler a name, so each goes to the game on screen (src).

@@ -35,7 +35,7 @@ export const replay = { synth: () => [] };                         // the move i
 export const PTV = { lift: 0.27, depth: 0.17, thick: 0.42, cover: 0.03, foot: 0.05, leafSlow: 260, leafFast: 110, flickGap: 55 };
 const BAND = ['best', 'good', 'ok', 'miss'];
 let live = null;                                                   // this phone's attempt: { sq, p, n, mini, c, target, start, t0 (the open tap), holds, cur: { t0, d } | null, stop (ms from t0) | undefined, shown }
-underWay(() => (live ? live.sq : null));
+underWay(() => (live ? live.sq : null), () => finish());   // (the page hidden: it goes in as it stands)
 let src = null, skipped = null, hooked = false;
 const anim = { key: null, s: null, leaves: [], flick: 0 };          // the leaves in the air (the picture's alone): { at, d, dur }
 const clamp = u => (u <= 0 ? 0 : u >= 1 ? 1 : u), ease = u => { const k = clamp(u); return k * k * (3 - 2 * k); };

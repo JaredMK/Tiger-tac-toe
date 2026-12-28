@@ -21,7 +21,7 @@ import {
   needAccount, saveUsername, setAfterLogin, setLoginMail, setLoginMsg, setLoginPass, setUnameDraft, unameDraft, isPremium
 } from '../net/accounts.js';
 import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, onIntroClosed, openFind, resignMM, resumeMatch, search, showSides, startSearch } from '../net/matchmaking.js';
-import { attemptMove, dbOpen, setTapEl, tapEl } from '../net/moves.js';
+import { attemptMove, dbOpen, setTapEl, showNotice, tapEl } from '../net/moves.js';
 import { chatOn, chatOpen } from '../net/chat.js';
 import { reactCooling, rx, sendReact } from '../net/reactions.js';
 import { friendPick, isVault, pickOk, releaseAt, rematchPick, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
@@ -30,6 +30,7 @@ import {
   applyMatch, blocked, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinInvite, setJoinName, inviteKeep, linkJoin,
   setNet, shareRoom, copyInvite, startOnline, validCode, replayLast
 } from '../net/room.js';
+import { stopPinned } from './stops.js';
 import { attemptIn } from './underway.js';
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
@@ -304,6 +305,8 @@ export function init() {
     if (act === 'pause-back') { setMenuStep('main'); startFx('menu', menuStep); render(); return; }
     if (act === 'pause-leave') { quitMatch(); return; }
     if (act === 'daily-back') { leaveDaily(); return; }
+    // Go home, or Play into another game, with a run or a round under way here: finished first (stops already made are kept: ui/stops.js)
+    if ((act === 'pause-games' || act === 'pause-jump') && state.screen === 'mini' && !state.flash && !blocked() && attemptIn(state.zoom) && !stopPinned()) { setMenuOpen(false); setMenuStep('main'); SND.play('error'); showNotice('Finish your turn here first', 1600); return; }
     if (act === 'pause-jump') {                  // the in-game menu: Play, straight into the game where it is this player's turn
       const id = el.dataset.id; closeReport(); setMenuOpen(false); setMenuStep('main');
       if (!id) { render(); return; }
@@ -340,7 +343,7 @@ export function init() {
       if (lockMine() && state.lock !== i) { SND.play('error'); return; }
       if (state.screen === 'mini') {               // two panels (ui/duo.js): the board is there to tap while a square is open
         if (state.zoom === i) return;
-        if (pinned() || (!blocked() && attemptIn(state.zoom))) { SND.play('error'); return; }   // (never out of an attempt under way)
+        if (pinned()) { SND.play('error'); return; }   // (never out of an attempt under way)
         liveUnwatch();
       }
       myTurnStop();                                // (your turn's pulse stops as you open a square: ui/fx.js)

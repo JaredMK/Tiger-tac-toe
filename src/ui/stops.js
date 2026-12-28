@@ -1,11 +1,12 @@
 // A stop counts from the tap (December 2026). In a game whose move is a few timed stops (Bullseye, Darts Cricket, Target
-// Practice, Long Shot, Key Drop), once the first is made the player is held to the square until the move goes in
+// Practice, Long Shot, Key Drop, Bowling, King of the Ring), once the first is made the player is held to the square until the move goes in
 // (stopPinned: net/room.js pinned), and the stops made are kept on the device, so the menu, another match or a reload never
 // gives a fresh try: back in the match the square opens again as it was left (stopSq: ui/render.js).
 // The last few matches' stops: { match id: { type, at: the turn it belongs to, sq, v: the game's own values } }; an entry
 // counts for nothing once its turn has moved on. Practice never leaves its square: nothing is kept there.
 import { app, state } from './app.js';
 import { KEY } from './config.js';
+import { cpuTurn } from './turns.js';
 
 const KEEP = 12;
 let all = null;
@@ -32,5 +33,7 @@ function now() {
 }
 // The stops already made this turn in square `sq`, or null.
 export function stopsIn(sq) { const h = now(); return h && h.sq === sq ? h.v : null; }
-export function stopSq() { const h = !state.done && !state.spot ? now() : null; return h ? h.sq : null; }
-export const stopPinned = () => state.screen === 'mini' && stopsIn(state.zoom) != null;
+// Find the Pair's first card, turned up (state.pick: on the state itself, and online on the record), holds the player the same way.
+const cardUp = () => { const q = state.pick != null && !state.practice && !state.winner && !state.sc && !state.flash && !cpuTurn() && (!state.online || state.turn === state.online.me) && state.squares && state.squares[state.pickSq]; return q && !q.owner && q.mini && q.mini.type === 'memory' ? state.pickSq : null; };
+export function stopSq() { if (state.done || state.spot) return null; const h = now(); return h ? h.sq : cardUp(); }
+export const stopPinned = () => state.screen === 'mini' && state.zoom != null && (stopsIn(state.zoom) != null || cardUp() === state.zoom);

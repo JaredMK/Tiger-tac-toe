@@ -109,12 +109,13 @@ export function pickAct(el, e, act) {
   const first = state.pick != null && state.pickSq === state.zoom ? state.pick : null;
   if (state.online) {                          // the first card is turned up in the room, for both to see; two cards make the move
     if (blocked()) return;
-    if (first == null || first === i) dbPick(state.zoom, first === i ? null : i);
+    if (first === i) { SND.play('error'); return; }                // (a card turned up stays up: never a free look)
+    if (first == null) dbPick(state.zoom, i);
     else attemptMove([first, i]);
     return;
   }
   if (first == null) { state.pick = i; state.pickSq = state.zoom; startFx('pick', pickKey()); SND.play('flipUp'); }   // the card turns up: its own event
-  else if (first === i) { state.pick = null; state.pickSq = null; }
+  else if (first === i) { SND.play('error'); return; }
   else if (!playMove(state, state.zoom, [first, i], RNG, { rep: repTake(), at: Date.now() }).ok) { state.pick = null; state.pickSq = null; }
   else playFlash();
   commit();

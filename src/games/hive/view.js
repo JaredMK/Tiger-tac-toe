@@ -53,7 +53,7 @@ const orderOf = (zoom, pzn) => { const key = `${zoom}:${pzn}`; if (!lay || lay.k
 // live: { sq, p, mini, pzn (the letters' puzzle), c, pz, from, n (the player's bursts before it), all (the words found
 // before it), w, pts, sum, cur, msg, done, T, t0 }.
 let live = null;
-underWay(() => (live ? live.sq : null));
+underWay(() => (live ? live.sq : null), () => finish());   // (the page hidden: it goes in as it stands)
 const msOf = L => performance.now() - L.t0;
 // The square has moved past this burst (its burst in by other means: a timeout's empty one; the letters not its own).
 function stale(L) {

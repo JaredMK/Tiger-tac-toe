@@ -29,6 +29,7 @@ import { fxAt } from './fx.js';
 import { pressTime } from './press.js';
 import { runColors, runInputAt } from './runner.js';
 import { stage } from './stage.js';
+import { keepStop, stopKey, stopsIn } from './stops.js';
 
 export const SLIDE = { reach: 40, min: 8, arrow: 44, stuck: 6000 };
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -84,7 +85,7 @@ export function slideGame(spec) {
         e.preventDefault();
         if (!tap || tap.done || tap.sq !== state.zoom) return;
         const t = pressTime(e); tap.v.push(tapAt(T, t)); ownPress(); haptic('tap');
-        if (tap.k < 2) { tap.k++; tap.t0 = t; }
+        if (tap.k < 2) { tap.k++; tap.t0 = t; keepStop({ a: tap.v[0], b: tap.v[1] }); }
         else { tap.done = true; const m = T.move(tap.v); if (m) { pend = { sq: tap.sq, t0: performance.now() }; attemptMove(m); } else tap = null; }
         go(); return;
       }
@@ -126,8 +127,8 @@ export function slideGame(spec) {
     const dr = drag && src.mine && drag.sq === src.zoom ? drag : null, pl = dr ? moveOf(dr) : null;
     if (dr && dr.g.idx < 0) { pos.push(dr.g.at[0], dr.g.at[1]); own.push(by); }   // a new disc waiting where it will leave from
     const T = !s && src.mine && spec.taps ? spec.taps(cfg) : null;
-    if (tap && (!T || tap.sq !== src.zoom || (tap.done && !pend))) tap = null;
-    if (T && !tap && !pend && liveMini()) tap = { sq: src.zoom, k: 0, t0: now, v: [], done: false };
+    if (tap && (!T || tap.sq !== src.zoom || tap.pr !== state.practice || (!tap.done && tap.key !== stopKey(src.zoom, mini, by)) || (tap.done && !pend))) tap = null;
+    if (T && !tap && !pend && liveMini()) { const w = stopsIn(src.zoom), v = w ? [w.a, w.b].filter(Number.isFinite) : []; tap = { sq: src.zoom, key: stopKey(src.zoom, mini, by), pr: state.practice, k: v.length, t0: now, v, done: false }; }   // (stops made before this visit: where they were, ui/stops.js)
     const tp = T && tap ? { x: tap.v.length > 0 ? tap.v[0] : tapAt(T, now), a: tap.v.length > 1 ? tap.v[1] : tap.k === 1 ? tapAt(T, now) : null, p: tap.v.length > 2 ? tap.v[2] : tap.k === 2 ? tapAt(T, now) : null } : null;
     if (tp) { const q = T.at(tp.x); pos.push(q[0], q[1]); own.push(by); if (!tap.done) more = true; }
     const sel = tp ? own.length - 1 : dr ? (dr.g.idx < 0 ? own.length - 1 : dr.g.idx) : pull ? pull.idx : -1;

@@ -3,7 +3,7 @@
 // tick(now) (called each frame): o.mine() says whether this phone may start one now; o.begin(mini, p) makes the
 // round's own state; o.step(L, ms) runs it at `ms` from its start and returns false once it is over; o.move(L) is the
 // move it goes in as. A round ends early when the square is left, the match ends or the turn's time runs out (it goes
-// in as it stands). The clock is real time whatever the Animation setting. Only the result is sent: the other phone
+// in as it stands), or the page is hidden. The clock is real time whatever the Animation setting. Only the result is sent: the other phone
 // sees what came of the round, never a stream of it.
 import { attemptMove } from '../net/moves.js';
 import { blocked } from '../net/room.js';
@@ -14,8 +14,8 @@ import { underWay } from './underway.js';
 
 export function makeRound(type, o) {
   let live = null;
-  underWay(() => (live ? live.sq : null));
   const end = () => { const L = live; if (!L) return; live = null; attemptMove(o.move(L)); render(); };
+  underWay(() => (live ? live.sq : null), end);
   return {
     get live() { return live; },
     on: zoom => !!live && live.sq === zoom,
