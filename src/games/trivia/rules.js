@@ -1,6 +1,7 @@
 // Trivia: the rules (pure: no page, no clock; the server runs the same code).
 import { needRng, randInt, shuffle } from '../../core/random.js';
 import { RACE_V, raceDealt, raceOld } from '../../core/race.js';
+import { freshest, noteDealt, triviaKey } from '../../core/recentwords.js';
 import { tune } from '../../core/tune.js';
 
 // Trivia: the questions come from the bank the host sets (trivia.json, from the Open Trivia Database;
@@ -37,7 +38,9 @@ export function triviaUsed(state) {
 }
 // The square's question, when it has none (a new square, or the last one answered right): never one
 // asked before in this match (every question of the bank asked: any again). The answers' order is
-// shuffled; the right one's place goes in answer, and nothing is crossed out yet.
+// shuffled; the right one's place goes in answer, and nothing is crossed out yet. In a match that carries what its players
+// were dealt lately (state.skip, core/recentwords.js) none of those comes while there are others, and this one joins the list.
+const fresh = (state, pool) => freshest(pool, state && state.skip && state.skip.t, q => triviaKey(q.id), 0.25);
 export function triviaDeal(state, sq, rng) {
   const m = sq.mini;
   if (m && m.type === 'trivia' && m.race && !raceOld(m)) { triviaRaceDeal(state, m, rng); return; }
@@ -45,12 +48,14 @@ export function triviaDeal(state, sq, rng) {
   const used = triviaUsed(state);
   let pool = TRIVIA.bank.questions.filter(q => !used.has(q.id));
   if (!pool.length) pool = TRIVIA.bank.questions;
+  pool = fresh(state, pool);
   const q = pool[randInt(rng, pool.length)];
   const opts = shuffle([q.a].concat(q.wrong.slice(0, tune(m).opts - 1)), rng);
   m.ask = { id: q.id, q: q.q, cat: q.cat || '', opts };
   m.answer = opts.indexOf(q.a);
   m.crossed = [];
   m.shown = false; delete m.fresh;
+  if (state.skip) noteDealt(state.skip, m);
 }
 // Race: a question for each player who has none (a new square, or their last answered right), face down. A player's
 // i-th question comes from the band (difficulty and category) of the other's i-th where that one is dealt already, so
@@ -62,6 +67,7 @@ export function triviaRaceDeal(state, m, rng) {
   if (!m.tg) m.tg = { X: null, O: null };
   if (!m.tq) m.tq = {};
   if (!Array.isArray(m.bands)) m.bands = [];
+  let dealt = false;
   const all = TRIVIA.bank.questions, n = tune(m).opts;
   for (const p of ['X', 'O']) {
     const part = m.side[p];
@@ -70,6 +76,7 @@ export function triviaRaceDeal(state, m, rng) {
     let pool = all.filter(q => !used.has(q.id));
     if (!pool.length) pool = all.filter(q => q.id !== oid);         // (every question asked: any again, but never the other's)
     if (!pool.length) pool = all;
+    pool = fresh(state, pool);
     const k = m.right[p] || 0, band = m.bands[k];
     let cands = pool;
     if (band) {
@@ -81,8 +88,9 @@ export function triviaRaceDeal(state, m, rng) {
     const opts = shuffle([q.a].concat(q.wrong.slice(0, n - 1)), rng);
     m.tq[p] = { id: q.id, q: q.q, cat: q.cat || '', opts };
     m.tg[p] = opts.indexOf(q.a);
-    part.ask = { down: true, n: opts.length }; part.shown = false; part.crossed = [];
+    part.ask = { down: true, n: opts.length }; part.shown = false; part.crossed = []; dealt = true;
   }
+  if (dealt && state && state.skip) noteDealt(state.skip, m);
   m.ask = m.side.X && m.side.X.ask && m.side.O && m.side.O.ask ? { down: true, race: true, n } : null;   // (the square has questions: core/minis.js canMove)
   m.shown = false; delete m.fresh;
 }

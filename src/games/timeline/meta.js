@@ -2,7 +2,7 @@
 
 export const info = { name: 'History Line', hint: 'Place each event where it belongs in time. First to empty their hand wins' };
 export const release = 'admin';   // the default (the admin's dashboard can change it): Admin only on every platform
-export const minVersion = '1.39.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.73.0';   // (1.73.0: the bank of 900 events) the oldest client version that has this game (core/client.js)
 export const category = 'brain';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const superChaos = false;   // (one shared line, a placement a turn: Classic only)

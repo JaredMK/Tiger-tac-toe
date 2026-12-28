@@ -11,24 +11,40 @@ const clone = v => JSON.parse(JSON.stringify(v));
 const mini = (seed, tune) => { E.setTune('timeline', tune || null); try { return E.newMini('timeline', E.makeRng('tl-' + (seed || 1))); } finally { E.setTune('timeline', null); } };
 const idOf = y => EVENTS.findIndex(e => e[0] === y);
 
-test('timeline: the bank: about 150 or more events, each a whole year and a short title, no two the same, no year shared', () => {
-  assert.ok(EVENTS.length >= 150, `${EVENTS.length} events`);
-  const titles = new Set(), years = new Set();
+test('timeline: the bank: 900 or so events, each a whole year and a short title, no two the same', () => {
+  assert.ok(EVENTS.length >= 900, `${EVENTS.length} events`);
+  const titles = new Set();
   for (const [y, t] of EVENTS) {
     assert.ok(Number.isInteger(y) && y >= -3000 && y <= 2026 && y !== 0, `${t}: ${y}`); assert.ok(typeof t === 'string' && t.length >= 8 && t.length <= 34, `"${t}" fits a line (${t.length})`);
-    assert.ok(!titles.has(t), t); titles.add(t); assert.ok(!years.has(y), `two events in ${y}`); years.add(y);
+    assert.ok(!titles.has(t), t); titles.add(t);
     assert.ok(!/\b(about|circa|c\.)\s|around \d/i.test(t), `${t}: no approximate dates`);
   }
   assert.equal(yearText(-44), '44 BC'); assert.equal(yearText(1969), '1969');
   assert.equal(EVENTS[idOf(1969)][1], 'First people walk on the Moon'); assert.equal(EVENTS[idOf(1066)][1], 'Battle of Hastings');
 });
-test('timeline: Admin only, brain, shared, 1.39.0; a line of one event, a hand of 5 each (a setting), no event twice', () => {
-  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format], ['admin', 'brain', '1.39.0', false, false, 'shared']);
+test('timeline: Admin only, brain, shared, 1.73.0; a line of one event, a hand of 5 each (a setting), no event twice', () => {
+  assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format], ['admin', 'brain', '1.73.0', false, false, 'shared']);
   assert.equal(M.info.name, 'History Line'); assert.ok(E.TYPES.includes('timeline') && E.TEST_TYPES.includes('timeline'));
   const m = mini();
   assert.equal(m.line.length, 1); assert.equal(m.hand.X.length, 5); assert.equal(m.hand.O.length, 5); assert.equal(new Set(m.line.concat(m.hand.X, m.hand.O)).size, 11);
   assert.equal(mini(1, { hand: 3 }).hand.X.length, 3); assert.equal(R.tlCfg(mini(1, { hand: 3 })).hand, 3);
   assert.deepEqual(E.publicMini(m), m, 'nothing hidden in the square');
+});
+test('timeline: never two events of one year in a square; nothing a player had lately comes again for 25 squares or more; every era about as often as ever', () => {
+  const skip = E.readWords(null), seen = new Set(), rng = E.makeRng('tl-seen'), late = []; let squares = 0, again = false;
+  while (!again && squares < 60) {
+    const m = E.newMini('timeline', rng, { skip });
+    for (const id of m.line.concat(m.hand.X, m.hand.O)) { if (seen.has(id)) again = true; seen.add(id); late.push(R.tlYear(id) >= 1960 ? 1 : 0); }
+    for (let k = 0; k < 6; k++) {                                         // some wrong placements: new events drawn
+      const c = m.hand.X[0], at = [0, m.line.length].find(g => !R.tlFits(m.line, R.tlYear(c), g));
+      if (at == null || !m.hand.X.length) break;
+      const r = E.applyMove(m, 'X', { c, at }, rng, skip); assert.equal(r.note, 'wrong'); if (seen.has(m.last.drew)) again = true; seen.add(m.last.drew); E.noteDealt(skip, m);
+    }
+    const all = m.line.concat(m.hand.X, m.hand.O).map(R.tlYear); assert.equal(new Set(all).size, all.length, 'no year twice in a square');
+    squares++;
+  }
+  assert.ok(squares >= 25, `${squares} squares before a repeat`); assert.equal(R.tlDraw(rng, EVENTS.map((e, i) => i)), null, 'none left: none drawn');
+  const share = late.reduce((n, x) => n + x, 0) / late.length; assert.ok(share > 0.18 && share < 0.34, `since 1960: ${share.toFixed(2)}`);
 });
 test('timeline: right, it stays and the hand is one fewer; wrong, it goes to its own place and a new event is drawn; the line always stays in order', () => {
   const m = mini(); m.line = [idOf(1492), idOf(1789), idOf(1945)]; m.hand.X = [idOf(1066), idOf(1815), idOf(1969), idOf(1903), idOf(2001)];

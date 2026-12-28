@@ -73,7 +73,7 @@ async function api(url) {
   const waitMs = lastCall + GAP_MS - Date.now();
   if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
   lastCall = Date.now();
-  const r = await fetch(url, { headers: { 'User-Agent': 'tic-tac-chaos trivia fetch (github.com/JaredMK/Tiger-tac-toe)' } });
+  const r = await fetch(url, { headers: { 'User-Agent': 'trivia-fetch/1.0' } });
   if (r.status === 429) { lastCall = Date.now() + 5000; return api(url); }   // asked too soon: once more after the gap
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   return r.json();
@@ -89,12 +89,10 @@ const id = q => crypto.createHash('sha1').update(q.question + '|' + q.correct_an
   for (const cat of use) {
     const got = [];
     for (const diff of ['easy', 'medium']) {
-      let want = Math.ceil(PER_CATEGORY * 0.9);                          // more than the cap: some are dropped
-      while (want >= 10 && got.length < PER_CATEGORY * 2) {
-        const amount = Math.min(50, want);
+      let amount = 50, kept = 0;                                          // fifty at a time until there are enough, or the database has no more of this kind
+      while (kept < PER_CATEGORY) {
         const res = await api(`${API}/api.php?amount=${amount}&category=${cat.id}&difficulty=${diff}&type=multiple&token=${token}&encode=base64`);
-        if (res.response_code === 1) { want = Math.floor(amount / 2); continue; }   // not that many left: ask for fewer
-        if (res.response_code === 4) break;                                        // the token has had every question of this kind
+        if (res.response_code === 1 || res.response_code === 4) { if (amount <= 1) break; amount = Math.floor(amount / 2); continue; }   // fewer than that left: ask for fewer
         if (res.response_code === 5) { lastCall = Date.now() + 5000; continue; }   // too soon
         if (res.response_code !== 0) throw new Error(`category ${cat.name} ${diff}: response_code ${res.response_code}`);
         for (const raw of res.results) {
@@ -105,10 +103,9 @@ const id = q => crypto.createHash('sha1').update(q.question + '|' + q.correct_an
           if (why) { note(why); continue; }
           const k = id(q);
           if (seen.has(k)) { note('repeat'); continue; }
-          seen.add(k);
+          seen.add(k); kept++;
           got.push({ id: k, cat: q.category, diff: q.difficulty, q: q.question, a: q.correct_answer, wrong: q.incorrect_answers });
         }
-        break;
       }
     }
     // the cap per category, easy and medium mixed
